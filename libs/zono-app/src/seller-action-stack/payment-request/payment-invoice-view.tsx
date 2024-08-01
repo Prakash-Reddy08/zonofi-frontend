@@ -26,8 +26,9 @@ interface PaymentInvoiceViewProps {
   dateRange?: DateRange;
   paddingTop?: number;
   screen?: string;
-  onAllItemsUpdate: (items: Invoice[]) => void;
   onTotalInvoicesUpdate?: (totalInvoices: number) => void;
+  onPaymentInvoicePress: (item: Invoice) => void;
+  allItems: Invoice[];
   requiredThirdSection?: React.ReactNode;
   shimmerWidth?: number;
   shimmerHeight?: number;
@@ -37,8 +38,9 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
   paddingTop = 0,
   dateRange,
   screen = '',
-  onAllItemsUpdate,
   onTotalInvoicesUpdate = () => {},
+  onPaymentInvoicePress,
+  allItems,
   requiredThirdSection,
   shimmerWidth,
   shimmerHeight,
@@ -48,7 +50,6 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
   const [loading, setLoading] = useState(false);
   const [lastPageNo, setLastPageNo] = useState<number | null>(null);
   const [invoiceList, setInvoiceList] = useState<Invoice[]>([]);
-  const [allItems, setAllItems] = useState<Invoice[]>([]);
 
   const { paginate, config, pageNo, nextPage, resetPageNo } = usePagination();
   const [fetchInvoice, fetchInvoiceResponse] = useLazyGetInvoiceListQuery();
@@ -138,8 +139,8 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
           }
         });
         setLastPageNo(currentPageNo);
+        onTotalInvoicesUpdate(fetchInvoiceResponse?.data?.totalInvoices);
       }
-      onTotalInvoicesUpdate(fetchInvoiceResponse?.data?.totalInvoices);
     }
   }, [fetchInvoiceResponse, config, searchKey, allItems]);
 
@@ -148,31 +149,6 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
       nextPage();
     }
   }, [fetchInvoiceResponse, nextPage]);
-
-  const onPaymentInvoicePress = useCallback(
-    (item: Invoice) => {
-      setAllItems((prevItems) => {
-        const itemExists = prevItems.some(
-          (existingItem) => existingItem.id === item.id
-        );
-        const updatedItems = itemExists
-          ? prevItems.filter((existingItem) => existingItem.id !== item.id)
-          : [...prevItems, item];
-
-        setInvoiceList((prevList) =>
-          prevList.map((invoice) => ({
-            ...invoice,
-            isSelected: updatedItems.some(
-              (existingItem) => existingItem.id === invoice.id
-            ),
-          }))
-        );
-        onAllItemsUpdate(updatedItems);
-        return updatedItems;
-      });
-    },
-    [onAllItemsUpdate]
-  );
 
   const renderItem = useMemo(
     () =>

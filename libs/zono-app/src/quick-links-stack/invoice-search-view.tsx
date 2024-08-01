@@ -17,7 +17,7 @@ interface InvoiceSearchViewProps {
   screen?: string;
   requiredThirdSection?: React.ReactNode;
   allItems?: Invoice[];
-  handleAllItemsUpdate?: (items: Invoice[]) => void;
+  onPaymentInvoicePress: (item: Invoice) => void;
 }
 
 export const InvoiceSearchView: React.FC<InvoiceSearchViewProps> = ({
@@ -25,14 +25,13 @@ export const InvoiceSearchView: React.FC<InvoiceSearchViewProps> = ({
   screen = '',
   requiredThirdSection,
   allItems = [],
-  handleAllItemsUpdate = () => {},
+  onPaymentInvoicePress,
 }) => {
   const [fetchInvoice, fetchInvoiceResponse] = useLazyGetInvoiceListQuery();
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const searchKey = useAppSelector(getSearchKey);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [invoiceList, setInvoiceList] = useState<Invoice[]>([]);
-  const [selectedInvoices, setSelectedInvoices] = useState<Invoice[]>(allItems);
 
   React.useEffect(() => {
     if (searchKey?.length > 2) {
@@ -49,7 +48,7 @@ export const InvoiceSearchView: React.FC<InvoiceSearchViewProps> = ({
         const newInvoices = fetchInvoiceResponse.data.invoices.map(
           (invoice) => ({
             ...invoice,
-            isSelected: selectedInvoices.some(
+            isSelected: allItems.some(
               (existingItem) => existingItem.id === invoice.id
             ),
           })
@@ -59,33 +58,7 @@ export const InvoiceSearchView: React.FC<InvoiceSearchViewProps> = ({
         setInvoiceList(fetchInvoiceResponse.data.invoices);
       }
     }
-  }, [fetchInvoiceResponse, selectedInvoices, dateRange]);
-
-  const onPaymentInvoicePress = useCallback(
-    (item: Invoice) => {
-      setSelectedInvoices((prevSelected) => {
-        const itemExists = prevSelected.some(
-          (selectedItem) => selectedItem.id === item.id
-        );
-        const updatedSelected = itemExists
-          ? prevSelected.filter((selectedItem) => selectedItem.id !== item.id)
-          : [...prevSelected, item];
-
-        setInvoiceList((prevList) =>
-          prevList.map((invoice) => ({
-            ...invoice,
-            isSelected: updatedSelected.some(
-              (selectedItem) => selectedItem.id === invoice.id
-            ),
-          }))
-        );
-
-        handleAllItemsUpdate(updatedSelected);
-        return updatedSelected;
-      });
-    },
-    [handleAllItemsUpdate]
-  );
+  }, [fetchInvoiceResponse, allItems, dateRange]);
 
   const renderInvoiceInfoCard = useCallback(
     (item: Invoice) => (

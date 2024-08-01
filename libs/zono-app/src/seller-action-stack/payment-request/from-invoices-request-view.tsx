@@ -30,14 +30,22 @@ export const FromInvoicesRequestView: React.FC<
     endDate: moment().endOf('day').add(1, 'days').toString(),
   });
 
-  const handleAllItemsUpdate = (updatedItems: Invoice[]) => {
-    setAllItems(updatedItems);
-  };
-
   const handleContinuePress = () => {
     navigation.navigate(ZONOAPPROUTES.PAYMENT_FROM_INVOICES_SCREEN, {
       data: allItems,
       channelName: channelName,
+    });
+  };
+
+  const handlePaymentInvoicePress = (item: Invoice) => {
+    setAllItems((prevItems) => {
+      const itemExists = prevItems.some(
+        (existingItem) => existingItem.id === item.id
+      );
+      const updatedItems = itemExists
+        ? prevItems.filter((existingItem) => existingItem.id !== item.id)
+        : [...prevItems, item];
+      return updatedItems;
     });
   };
 
@@ -73,7 +81,8 @@ export const FromInvoicesRequestView: React.FC<
       <PaymentInvoiceView
         dateRange={dateRange}
         screen={'payment'}
-        onAllItemsUpdate={handleAllItemsUpdate}
+        onPaymentInvoicePress={handlePaymentInvoicePress}
+        allItems={allItems}
       />
       <View
         style={[

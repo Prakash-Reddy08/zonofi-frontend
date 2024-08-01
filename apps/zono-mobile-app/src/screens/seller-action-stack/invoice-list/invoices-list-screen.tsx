@@ -26,12 +26,8 @@ export const InvoicesListScreen: FC<
   const channel = useAppSelector(getCurrentChannel);
   const { channelName } = channel || {};
 
-  const [allItems, setAllItems] = useState<Invoice[]>([]);
   const [totalInvoices, setTotalInvoices] = useState<number>(0);
-
-  const handleAllItemsUpdate = (updatedItems: Invoice[]) => {
-    setAllItems(updatedItems);
-  };
+  const [allItems, setAllItems] = useState<Invoice[]>([]);
 
   const handleContinuePress = () => {
     navigation.navigate(ZONOAPPROUTES.INVOICE_PREVIEW_SCREEN, {
@@ -44,7 +40,19 @@ export const InvoicesListScreen: FC<
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.INVOICE_LIST_SEARCH_SCREEN, {
       allItems,
-      handleAllItemsUpdate,
+      handlePaymentInvoicePress,
+    });
+  };
+
+  const handlePaymentInvoicePress = (item: Invoice) => {
+    setAllItems((prevItems) => {
+      const itemExists = prevItems.some(
+        (existingItem) => existingItem.id === item.id
+      );
+      const updatedItems = itemExists
+        ? prevItems.filter((existingItem) => existingItem.id !== item.id)
+        : [...prevItems, item];
+      return updatedItems;
     });
   };
 
@@ -90,10 +98,11 @@ export const InvoicesListScreen: FC<
 
       <PaymentInvoiceView
         screen={'invoice'}
-        onAllItemsUpdate={handleAllItemsUpdate}
         onTotalInvoicesUpdate={(val) => setTotalInvoices(val)}
         requiredThirdSection={<></>}
         shimmerHeight={ACTUAL_HEIGHT * 0.2}
+        onPaymentInvoicePress={handlePaymentInvoicePress}
+        allItems={allItems}
       />
       <View
         style={[
