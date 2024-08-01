@@ -15,7 +15,7 @@ import {
   BeforeConfirmedOrderStatuses,
   ColumnConfig,
   ColumnKey,
-  useEditOrderMutation,
+  useUpdateQtyOrRemapOrderMutation,
   useAppSelector,
   getWorkspaceId,
   getSelectedPrincipalAccount,
@@ -60,7 +60,7 @@ export const OrderEditList: React.FC<OrderEditListProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  const [editOrder, editOrderResponse] = useEditOrderMutation();
+  const [editOrder, editOrderResponse] = useUpdateQtyOrRemapOrderMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 

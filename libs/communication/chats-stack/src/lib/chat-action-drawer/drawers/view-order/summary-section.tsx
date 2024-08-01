@@ -38,10 +38,21 @@ export const SummarySection: React.FC<SummarySectionProps> = ({ data }) => {
   ];
 
   return (
-    <section className="summary-section" style={{...globalStyles.pL6}}>
+    <section
+      className="summary-section"
+      style={{
+        ...globalStyles.displayFlex,
+        ...globalStyles.flexRowAlCenterJcCenter,
+      }}
+    >
       {summaryData.map(({ header, value, color }, index) => (
         <div style={{ display: 'flex', flex: 1 }} key={index}>
-          <div className="item">
+          <div
+            className="item"
+            style={{
+              marginRight: index === summaryData.length - 1 ? 0 : 8,
+            }}
+          >
             <span
               style={{
                 ...theme.fontConfig.regular,
@@ -65,16 +76,6 @@ export const SummarySection: React.FC<SummarySectionProps> = ({ data }) => {
               {value}
             </span>
           </div>
-          {index !== summaryData.length - 1 && (
-            <div
-              style={{
-                width: '2px',
-                backgroundColor: colors.gray.opacity20,
-                marginLeft: 5,
-                marginRight: 5,
-              }}
-            />
-          )}
         </div>
       ))}
     </section>

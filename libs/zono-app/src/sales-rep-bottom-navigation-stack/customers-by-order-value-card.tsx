@@ -173,7 +173,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
             style={[
               globalStyles.flexRow,
               globalStyles.gap2,
-              { height: parentHeight },
+              { minHeight: parentHeight },
             ]}
           >
             {treeData.map((item, treeIndex) => (
@@ -186,13 +186,14 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
                       globalStyles.borderRd4,
                       globalStyles.alignItemsCenter,
                       globalStyles.flexColAlCenterJcCenter,
+                      globalStyles.flex1,
                       {
                         backgroundColor:
                           chartType === 'top'
                             ? tableChips[treeIndex + index].backGroundColor
                             : tableBottomChips[treeIndex + index]
                                 .backGroundColor,
-                        height: parentHeight / (treeIndex + 1),
+                        maxHeight: parentHeight / (treeIndex + 1),
                       },
                     ]}
                   >

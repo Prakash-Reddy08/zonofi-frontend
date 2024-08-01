@@ -75,7 +75,7 @@ export const bulkImportApi = Api.injectEndpoints({
     >({
       query(args) {
         return {
-          url: `mdm-integration/erp-sync/details/${args?.uploadBatchId}`,
+          url: `mdm-integration/erp-sync/details/${args?.erpBatchId}`,
           method: 'POST',
           params: args?.params,
         };

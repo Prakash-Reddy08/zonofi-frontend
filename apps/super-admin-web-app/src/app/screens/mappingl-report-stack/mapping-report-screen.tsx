@@ -1,10 +1,10 @@
 import {
-  ListingPageBaseLayout,
   ThemeContext,
-  useComponentDidUpdate,
   LinearGradientCard,
   TableSkeleton,
+  colors,
 } from '@zonofi/shared';
+import { getSelectedFilterIds } from '@zonofi/seller-rtk-store';
 import { SummaryCardHeader } from '@zonofi/commerce-common';
 import {
   AppliedSmartFilterView,
@@ -12,7 +12,7 @@ import {
   EmptyView,
   Z_SVGS,
 } from '@zonofi/seller-design-system';
-import React, { useContext, useState, useEffect } from 'react';
+import React, { useContext, useState, useEffect,useMemo } from 'react';
 import { View } from 'react-native';
 
 import {
@@ -28,12 +28,11 @@ import {
   updateAppliedFilters,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import _ from 'lodash';
+import _, { round } from 'lodash';
 import { isEmpty } from 'lodash';
 
 import { MappingReportList } from './mapping-report-list';
-import { AnyAaaaRecord } from 'dns';
-
+import { MappingDonwloadAction } from './mapping-download-action';
 export const MappingReportScreen: React.FC = () => {
   const currentDate = new Date(moment().format());
   const [pageNo, setPageNo] = React.useState(1);
@@ -44,6 +43,7 @@ export const MappingReportScreen: React.FC = () => {
   };
   const [sellerName, setSellerName] = useState('');
   const [selected, setSelected] = useState('');
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
   const columnConfig = useAppSelector(getConfigByTableKey('mappingReport'));
   const [postMappingReport, postMappingReportResponse] =
@@ -54,6 +54,7 @@ export const MappingReportScreen: React.FC = () => {
     startDate: new Date(moment().subtract(7, 'days').format()),
     endDate: new Date(addDays(currentDate)),
   };
+
   const startDate = moment(defaultInitialDates.startDate)
     .format('YYYY-MM-DD')
     .toString();
@@ -70,34 +71,50 @@ export const MappingReportScreen: React.FC = () => {
   const selectedDateFilters = appliedFilters?.calendarInputItem
     ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
     : [];
+  const msgStartDate = !_.isEmpty(selectedDateFilters)
+    ? moment(dateSelectionRange?.startDate).format('YYYY-MM-DD').toString()
+    : startDate;
+  const msgEndDate = !_.isEmpty(selectedDateFilters)
+    ? moment(addDays(dateSelectionRange?.endDate))
+        .format('YYYY-MM-DD')
+        .toString()
+    : endDate;
 
   useEffect(() => {
     setPageNo(1);
     setPageSize(20);
   }, [appliedFilters]);
 
-  let cards: any = [
-   
-
+  const cards: any = [
     {
       heading: 'Mapping',
-      value: 12,
-      color: theme.text.tertiary,
+      value:
+        `${Math.round(
+          postMappingReportResponse?.data?.summary?.mappingPercentage ?? 0
+        )}%` || '0%',
+      color: colors.middleGreen.color,
       isButton: true,
       buttonAction: () => {
         dispatch(
           updateListInputItem({
             value: [
               {
-                id: 'whatsapp',
-                value: 'whatsapp',
+                id: 'MAPPED',
+                value: 'mapped',
                 selected: true,
-                icon: '',
-                parentId: '',
-                eitherOr: false,
+              },
+              {
+                id: 'ORDER_CREATED',
+                value: 'Order created',
+                selected: true,
+              },
+              {
+                id: 'ORDER_SUBMITTED',
+                value: 'Order submitted',
+                selected: true,
               },
             ],
-            key: ListInputItemOptions.adminImportSource,
+            key: ListInputItemOptions.adminOrderStatus,
           })
         );
 
@@ -106,15 +123,18 @@ export const MappingReportScreen: React.FC = () => {
     },
     {
       heading: 'Auto Mapping',
-      value: 12,
-      color: theme.text.tertiary,
+      value:
+        `${Math.round(
+          postMappingReportResponse?.data?.summary?.autoPercentage ?? 0
+        )}%` || '0%',
+      color: colors.mariGold.color,
       isButton: true,
       buttonAction: () => {
         dispatch(
           updateListInputItem({
             value: [
               {
-                id: 'auto',
+                id: 'AUTO',
                 value: 'auto',
                 selected: true,
                 icon: '',
@@ -122,7 +142,35 @@ export const MappingReportScreen: React.FC = () => {
                 eitherOr: false,
               },
             ],
-            key: ListInputItemOptions.adminImportSource,
+            key: ListInputItemOptions.mappingStatus,
+          })
+        );
+
+        dispatch(updateAppliedFilters());
+      },
+    },
+    {
+      heading: 'Manual Mapping',
+      value:
+        `${Math.round(
+          postMappingReportResponse?.data?.summary?.manualPercentage ?? 0
+        )}%` || '0%',
+      color: theme.text.primary,
+      isButton: true,
+      buttonAction: () => {
+        dispatch(
+          updateListInputItem({
+            value: [
+              {
+                id: 'MANUAL',
+                value: 'MANUAL',
+                selected: true,
+                icon: '',
+                parentId: '',
+                eitherOr: false,
+              },
+            ],
+            key: ListInputItemOptions.mappingStatus,
           })
         );
 
@@ -131,8 +179,9 @@ export const MappingReportScreen: React.FC = () => {
     },
     // firstCardConfig,
   ];
+  const commonPayload = useMemo(() => {
+    const status = getSelectedIds(ListInputItemOptions.adminOrderStatus);
 
-  useEffect(() => {
     const mappingStatusCode: InputItem[] =
       appliedFilters?.listInputItem &&
       appliedFilters?.listInputItem[ListInputItemOptions.mappingStatus]?.filter(
@@ -152,7 +201,7 @@ export const MappingReportScreen: React.FC = () => {
     if (_.isEmpty(selectedDateFilters)) {
       setDateSelectionRange(defaultInitialDates);
     }
-    const dateObj = {
+    return {
       startDate: !_.isEmpty(selectedDateFilters)
         ? moment(dateSelectionRange?.startDate).format('YYYY-MM-DD').toString()
         : startDate,
@@ -161,31 +210,32 @@ export const MappingReportScreen: React.FC = () => {
             .format('YYYY-MM-DD')
             .toString()
         : endDate,
+
       pageNumber: pageNo,
       pageSize: pageSize,
+      mappingStatus: mappingStatusCode?.[0]?.id,
+      importSource: adminImportSource?.[0]?.id,
+      sellerName: sellerName,
+      orderStatus: status || [],
     };
-    if (mappingStatusCode?.[0]?.id) {
-      dateObj['mappingStatus'] = mappingStatusCode?.[0]?.id;
-    }
-    if (adminImportSource?.[0]?.id) {
-      dateObj['importSource'] = adminImportSource?.[0]?.id;
-    }
-    if (sellerName) {
-      dateObj['sellerName'] = sellerName;
-    }
-    // on tab switching page no. & page size should have default value
+  }, [appliedFilters, pageSize, pageNo]);
 
-    postMappingReport(dateObj);
-  }, [appliedFilters, pageNo, pageSize]);
+  const extraMessage = `${msgStartDate} to ${msgEndDate}`;
+
+  useEffect(() => {
+    postMappingReport(commonPayload);
+  }, [commonPayload]);
 
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%', zIndex: -1 }}>
-      <SummaryCardHeader
-        heading={'Summary'}
-        cards={cards}
-        setSelected={setSelected}
-        selected={selected}
-      />
+      <div style={{marginRight:8}}>
+        <SummaryCardHeader
+          heading={'Summary'}
+          cards={cards}
+          setSelected={setSelected}
+          selected={selected}
+        />
+      </div>
       <LinearGradientCard
         cardStyle={{
           marginTop: 0,
@@ -195,74 +245,60 @@ export const MappingReportScreen: React.FC = () => {
         }}
       >
         <View style={{ paddingHorizontal: 20, marginVertical: 6.8 }}>
-        <CustomHeader
-          heading={{ text: 'Report' }}
-          left={['heading','newTabs']}
-
-          right={['filter', 'calendar', 'pagination']}
-          filter={{
-            listInputItemOptions: [ListInputItemOptions.mappingStatus,ListInputItemOptions.adminImportSource],
-            stringInputItemOptions: [
-              StringInputItemOptions.sellerName,
-
-            ],
-          }}
-          calendar={{
-            dateSelectionRange: dateSelectionRange,
-            setDateSelectionRange: setDateSelectionRange,
-            open: openCalender,
-            setOpen: setOpenCalender,
-          }}
-          pagination={{
-            pageNo,
-            pageSize,
-            setPageNo,
-            setPageSize,
-            startRecord: postMappingReportResponse?.data?.startRecord??0,
-            endRecord: postMappingReportResponse?.data?.endRecord??0,
-            totalRecords: postMappingReportResponse?.data?.totalRecords??0,
-            lastPage: (postMappingReportResponse?.data?.totalRecords?? 0) / pageSize,
-
-          }}
-        />
+          <CustomHeader
+            heading={{ text: 'Report' }}
+            left={['heading', 'newTabs']}
+            right={['msg', 'filter', 'calendar', 'pagination', 'other']}
+            extraMessage={extraMessage}
+            filter={{
+              listInputItemOptions: [
+                ListInputItemOptions.mappingStatus,
+                ListInputItemOptions.adminImportSource,
+                ListInputItemOptions.adminOrderStatus,
+              ],
+              stringInputItemOptions: [StringInputItemOptions.sellerName],
+            }}
+            calendar={{
+              dateSelectionRange: dateSelectionRange,
+              setDateSelectionRange: setDateSelectionRange,
+              open: openCalender,
+              setOpen: setOpenCalender,
+            }}
+            pagination={{
+              pageNo,
+              pageSize,
+              setPageNo,
+              setPageSize,
+              startRecord: postMappingReportResponse?.data?.startRecord ?? 0,
+              endRecord: postMappingReportResponse?.data?.endRecord ?? 0,
+              totalRecords: postMappingReportResponse?.data?.totalRecords ?? 0,
+              lastPage:
+                (postMappingReportResponse?.data?.totalRecords ?? 0) / pageSize,
+            }}
+            extraJSXElements={[
+              <MappingDonwloadAction
+                downLoadOptions={commonPayload}
+                dateSelectionRange={dateSelectionRange}
+                isDisabled={isEmpty(postMappingReportResponse?.data?.data)}
+              />,
+            ]}
+          />
         </View>
-        <AppliedSmartFilterView/>
+        <AppliedSmartFilterView />
         {postMappingReportResponse?.isLoading ? (
-        <TableSkeleton columnCount={10} />
-      ) : !isEmpty(postMappingReportResponse?.data?.data) ? (
-        <MappingReportList
-          userList={postMappingReportResponse?.data?.data ?? []}
-          columnConfig={columnConfig}
-        />
-      ) : (
-        <EmptyView
-          image={Z_SVGS.InfoIcon}
-          header={'No mapping Report found.'}
-        />
-      )}
+          <TableSkeleton columnCount={10} />
+        ) : !isEmpty(postMappingReportResponse?.data?.data) ? (
+          <MappingReportList
+            userList={postMappingReportResponse?.data?.data ?? []}
+            columnConfig={columnConfig}
+          />
+        ) : (
+          <EmptyView
+            image={Z_SVGS.InfoIcon}
+            header={'No mapping Report found.'}
+          />
+        )}
       </LinearGradientCard>
     </View>
-
-    //    <SummaryCardHeader
-    //     heading={"Summary"}
-    //     cards={cards}
-    //     setSelected={setSelected}
-    //     selected={selected}
-    //   />
-    // <div
-    //     style={{
-    //       paddingLeft: '16px',
-    //       paddingRight: '16px',
-    //       zIndex: 9,
-    //       marginTop: 8,
-    //       marginBottom: 8,
-    //     }}
-    //   >
-   
-    //   </div>
-
-    
-    
-    // </ListingPageBaseLayout>
   );
 };

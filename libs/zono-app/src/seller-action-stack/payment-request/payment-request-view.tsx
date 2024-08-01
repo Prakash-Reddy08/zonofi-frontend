@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ScrollView, View, Text } from 'react-native';
 import {
   Invoice,
+  TrackEventType,
   dispatch,
   getCurrentChannel,
   getWorkspaceId,
@@ -10,6 +11,7 @@ import {
   useLazyDeleteDocumentQuery,
   useLazyGetSignedUrlListQuery,
   usePublishToBotMutation,
+  useTrackEventMutation,
 } from '@zonofi/seller-rtk-store';
 import { PaymentDetailSection } from './payment-detail-section';
 import { isEmpty } from 'lodash';
@@ -70,19 +72,20 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
   const noteRef = React.useRef<AnimatedTextInputRef>(null);
   const QRManageModalRef = useRef<BottomSheetModal>(null);
 
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const [fetchPaymentQRList, fetchPaymentQRListResponse] =
-    useLazyGetSignedUrlListQuery();
-  const [QRcodeData, setQRcodeData] = useState([]);
-  const [invoiceErrorMessage, setInvoiceErrorMessage] = React.useState('');
   const validationRules = [valueRequired, amountValidate];
-
-  const [invoiceState, setInvoiceState] = useState<string>('');
-  const [noteState, setNoteState] = useState<string>('');
-  const [loader, setLoader] = useState(false);
   const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
   const [deleteQrFile, deleteQrFileResponse] = useLazyDeleteDocumentQuery();
   const { fetchChannelDetails } = useFetchChannelDetails();
+  const [fetchPaymentQRList, fetchPaymentQRListResponse] =
+    useLazyGetSignedUrlListQuery();
+  const [trackEventAPI] = useTrackEventMutation();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  
+  const [QRcodeData, setQRcodeData] = useState([]);
+  const [invoiceErrorMessage, setInvoiceErrorMessage] = useState('');
+  const [invoiceState, setInvoiceState] = useState<string>('');
+  const [noteState, setNoteState] = useState<string>('');
+  const [loader, setLoader] = useState(false);
   const [qrSelectedItem, setQrSelectedItem] = useState(null);
 
   useEffect(() => {
@@ -164,6 +167,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
     }
 
     if (screen === 'invoiceview' && allItems.length !== 0) {
+      //@ts-ignore
       sortedPaymentRequestPayload.invoice = allItems.map(
         ({ id, docNumber, invoiceAmount, invoiceDate, inviteId }) => ({
           id,
@@ -202,6 +206,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
 
   useEffect(() => {
     if (postBotMessageAPIResponse.isSuccess) {
+      trackEventAPI({ eventType: TrackEventType.SEND_PAYMENT_REQUEST });
       fetchChannelDetailsApi();
     }
     if (postBotMessageAPIResponse.isError) {
