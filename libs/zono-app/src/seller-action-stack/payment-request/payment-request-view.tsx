@@ -72,21 +72,22 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
   const noteRef = React.useRef<AnimatedTextInputRef>(null);
   const QRManageModalRef = useRef<BottomSheetModal>(null);
 
-  const validationRules = [valueRequired, amountValidate];
-  const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
-  const [deleteQrFile, deleteQrFileResponse] = useLazyDeleteDocumentQuery();
-  const { fetchChannelDetails } = useFetchChannelDetails();
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchPaymentQRList, fetchPaymentQRListResponse] =
     useLazyGetSignedUrlListQuery();
-  const [trackEventAPI] = useTrackEventMutation();
-  const workspaceId = useAppSelector(getWorkspaceId);
-  
   const [QRcodeData, setQRcodeData] = useState([]);
-  const [invoiceErrorMessage, setInvoiceErrorMessage] = useState('');
+  const validationRules = [valueRequired, amountValidate];
+
+  const [invoiceErrorMessage, setInvoiceErrorMessage] = React.useState('');
   const [invoiceState, setInvoiceState] = useState<string>('');
   const [noteState, setNoteState] = useState<string>('');
   const [loader, setLoader] = useState(false);
   const [qrSelectedItem, setQrSelectedItem] = useState(null);
+
+  const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
+  const [deleteQrFile, deleteQrFileResponse] = useLazyDeleteDocumentQuery();
+  const { fetchChannelDetails } = useFetchChannelDetails();
+  const [trackEventAPI] = useTrackEventMutation();
 
   useEffect(() => {
     if (!isEmpty(allItems)) {

@@ -816,6 +816,7 @@
   "NOT_INVITED": "Not Invited",
   "USER_LOCK": "User Locked",
   "SEND_THREAD": "Send Thread",
+  "SEND_MESSAGE": "Send Message",
   "LOCK_USER": "Lock User",
   "SUMMARY": "Summary",
   "ASSIGNED_CFA": "ASSIGNED CFA'S",
@@ -872,5 +873,10 @@
   "REMOVE_QR": "Remove QR",
   "MANAGE_QR": "Manage QR",
   "MARK_AS_DEFAULT_QR": "Mark these as default QR Code",
-  "RUPEE_SIGN": "\u20B9"
+  "RUPEE_SIGN": "\u20B9",
+  "SEND_INVOICE": "Send Invoice",
+  "INVOICE_SELECTED": "Invoices selected",
+  "SEND": "Send",
+  "INVOICE": "Invoice",
+  "SELELCTED": "selected"
 }
