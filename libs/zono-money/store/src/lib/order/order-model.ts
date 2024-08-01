@@ -532,12 +532,20 @@ export interface EditOrderResponse {
   order: OrderDetailsResponse;
 }
 
+
 export interface EditOrderRequest {
   workspaceId: string;
   orderId?: string;
-  customerId: string;
-  lines: UpdatedLine[];
+  customerId?: string;
   poFileId?: string;
+  lines?: any;
+  body?: {
+    orderId?: string;
+    customerId: string;
+    lines?: UpdatedLine[];
+    poFileId?: string;
+    discount?: number;
+  };
 }
 
 export interface UpdatedLine {
