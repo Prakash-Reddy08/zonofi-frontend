@@ -32,7 +32,7 @@ export const initialWorkspaceState: workspaceState = {
     principal: [],
     role: '',
     isBuyer: false,
-    isSeller: true,
+    isSeller: false,
     code: '',
   },
   workspaces: [],
