@@ -314,7 +314,7 @@ export const InvoiceDetailsScreen: React.FC<
         variant={'invoice'}
         selectedId={invoiceDetailsRes.data?.id}
         sellerWorkspaceId={
-          selectedPrincipal.principalWorkspaceId || workspaceId
+          selectedPrincipal?.principalWorkspaceId || workspaceId
         }
       />
     </View>

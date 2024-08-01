@@ -23,6 +23,7 @@ interface InvoiceInfoCardProps {
   screen?: string;
   onPaymentInvoicePress?: (item: Invoice) => void;
   requiredThirdSection?: React.ReactNode;
+  onCloseModal?: () => void;
 }
 
 export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
@@ -31,6 +32,7 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
   screen = '',
   onPaymentInvoicePress,
   requiredThirdSection,
+  onCloseModal,
 }) => {
   const navigation = useNavigation();
   const invoiceStatus = {
@@ -88,6 +90,7 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
         id: item?.id,
       },
     });
+    onCloseModal?.();
   };
 
   const InvoiceInfoCardData = () => {

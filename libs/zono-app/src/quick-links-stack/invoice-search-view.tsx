@@ -19,12 +19,14 @@ interface InvoiceSearchViewProps {
   dateRange?: DateRange;
   screen?: string;
   requiredThirdSection?: React.ReactNode;
+  onCloseModal?: () => void;
 }
 
 export const InvoiceSearchView: React.FC<InvoiceSearchViewProps> = ({
   dateRange,
   screen = '',
   requiredThirdSection,
+  onCloseModal,
 }) => {
   const [fetchInvoice, fetchInvoiceResponse] = useLazyGetInvoiceListQuery();
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -63,6 +65,7 @@ export const InvoiceSearchView: React.FC<InvoiceSearchViewProps> = ({
   const renderInvoiceInfoCard = useCallback(
     (item: Invoice) => (
       <InvoiceInfoCard
+        onCloseModal={onCloseModal}
         key={item.id}
         item={item}
         screen={screen}

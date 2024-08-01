@@ -48,7 +48,10 @@ export const InvoiceSearchModal = forwardRef(
             placeholder={Strings.SEARCH_BY_DOC_NUMBER}
           />
         </View>
-        <InvoiceSearchView dateRange={dateRange} />
+        <InvoiceSearchView
+          dateRange={dateRange}
+          onCloseModal={() => ref?.current?.close()}
+        />
       </BottomSheetModalWrapper>
     );
   }
