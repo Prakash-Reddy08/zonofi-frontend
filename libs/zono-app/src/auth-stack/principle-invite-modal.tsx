@@ -39,7 +39,7 @@ export const PrincipleInviteModal = forwardRef(
       data,
     } = props;
 
-    const snapPoints = React.useMemo(() => ['75%'], []);
+    const snapPoints = React.useMemo(() => ['78%'], []);
     const aftersnapPoints = React.useMemo(() => ['100%'], []);
     const scrollViewRef = React.useRef<KeyboardAwareScrollView>(null);
     const [keyboardSelected, setKeyboardSelected] = React.useState(false);
@@ -145,12 +145,15 @@ export const PrincipleInviteModal = forwardRef(
                 ]}
               >
                 <SVGS.HorizontalLogo height={30} width={88} />
-                {data?.senderWorkspace?.profilePic && (
+                {data?.profilePic && (
                   <>
                     <View style={[globalStyles.verticalLoader]} />
                     <Image
-                      source={data?.senderWorkspace?.profilePic}
-                      style={{ width: 88, height: 36 }}
+                      source={{ uri: data?.profilePic }}
+                      style={{
+                        width: 88,
+                        height: 36,
+                      }}
                     />
                   </>
                 )}
