@@ -505,7 +505,7 @@ export const BulkUploadCfa = ({ fileData, fileName }: any) => {
       >
         <CustomHeader
           left={['heading', 'other']}
-          right={['search', 'filter', 'pagination']}
+          right={['search', 'pagination']}
           heading={{
             text: `Imported ${totalRecords} ${
               totalRecords > 1 ? 'CFAs' : 'CFA'
@@ -515,7 +515,6 @@ export const BulkUploadCfa = ({ fileData, fileName }: any) => {
             fontSize: 16,
             fontFamily: theme.fontConfig.bold.fontFamily,
           }}
-          filter={{}}
           pagination={{
             startRecord: startRecord,
             endRecord: endRecord,
