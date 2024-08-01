@@ -171,9 +171,6 @@ export const SearchView = <T,>({
             renderItem={renderItem}
             ListEmptyComponent={<SearchEmptyView />}
             contentContainerStyle={{ paddingHorizontal: 16 }}
-            ItemSeparatorComponent={() => (
-              <Divider style={[isDividerVisible && globalStyles.divider]} />
-            )}
             extraData={extraData}
           />
         )}

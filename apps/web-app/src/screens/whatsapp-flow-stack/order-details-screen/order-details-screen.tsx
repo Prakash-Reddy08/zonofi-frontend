@@ -98,7 +98,27 @@ export const OrderDetailsScreen: React.FC = () => {
           customerId: inviteId,
           lines: [
             {
-              quantity: selectedLine.quantity + 1,
+              quantity: (selectedLine.quantity - 1).toString(),
+              productVariantId: productVariantId,
+            },
+          ],
+          orderId: selectedLine?.orderId?.toString(),
+        },
+      });
+    };
+
+    const onChangeQuantity = (productVariantId, qty) => {
+      const selectedLine = data?.lines.find(
+        (item) => item?.productVariantId === productVariantId
+      );
+
+      editOrder({
+        workspaceId: seller?.workspaceId,
+        body: {
+          customerId: inviteId,
+          lines: [
+            {
+              quantity: qty.toString(),
               productVariantId: productVariantId,
             },
           ],
@@ -166,6 +186,7 @@ export const OrderDetailsScreen: React.FC = () => {
             sortBy: 'sequence',
             sortDirection: 'ASC',
             customerId: inviteId,
+            includePromotionData: true,
           },
         });
       } else {
@@ -178,6 +199,7 @@ export const OrderDetailsScreen: React.FC = () => {
             includeCustomer: true,
             includePromotions: true,
             customerId: inviteId,
+            includePromotionData: true,
           },
         });
       }
@@ -293,6 +315,7 @@ export const OrderDetailsScreen: React.FC = () => {
         handleAddProductFromSearch={handleAddProductFromSearch}
         handleReplaceProductFromSearch={handleReplaceProductFromSearch}
         setSelectedOrderLineId={setSelectedOrderLineId}
+        onChangeQuantity={onChangeQuantity}
       />
       <ToastComponent onDismiss={onDismiss} />
     </>
