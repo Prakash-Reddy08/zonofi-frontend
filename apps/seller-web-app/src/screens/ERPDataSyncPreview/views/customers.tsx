@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useState } from 'react';
 import { CustomHeader, Z_SVGS } from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
@@ -17,9 +17,8 @@ import './views.scss';
 import TextPair from './text-pair';
 import {
   BulkImportDataRecord,
+  CustomerData,
   ERPMappingSuggested,
-  getWorkspaceId,
-  useAppSelector,
   useErpUploadBatchUpdateMutation,
   useLazyGetBulkImportDataQuery,
 } from '@zonofi/seller-rtk-store';
@@ -38,10 +37,17 @@ export const Customers: React.FC<CustomersProps> = ({
   uploadBatchId,
 }) => {
   const { theme } = useContext(ThemeContext);
-  const workspaceId = useAppSelector(getWorkspaceId);
 
-  const [openCustomerListDrawer, setOpenCustomerListDrawer] = useState(false);
-  // const [customersData, setCustomerData] = useState<BulkImportDataRecord[]>([]);
+  const [editedRecords, setEditedRecords] = useState<
+    Record<string, BulkImportDataRecord>
+  >({});
+  const [openCustomerListDrawer, setOpenCustomerListDrawer] = useState<{
+    open: boolean;
+    editingRecord: BulkImportDataRecord;
+  }>({
+    open: false,
+    editingRecord: null,
+  });
   const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
   const [getCustomersPreviewAPI, getCustomersPreviewAPIResponse] =
     useLazyGetBulkImportDataQuery();
@@ -55,6 +61,29 @@ export const Customers: React.FC<CustomersProps> = ({
     () => {},
     ''
   );
+
+  const verifyAndUpdate = (editedRecord: BulkImportDataRecord) => {
+    const originalRecord =
+      getCustomersPreviewAPIResponse?.data?.records?.filter(
+        (i) => i?.id === editedRecord?.id
+      )?.[0];
+    const isEdited =
+      originalRecord?.toBeProcessed !== editedRecord?.toBeProcessed ||
+      originalRecord?.mapping_selected !== editedRecord?.mapping_selected;
+
+    if (isEdited) {
+      setEditedRecords((prevState) => ({
+        ...prevState,
+        [editedRecord?.id]: editedRecord,
+      }));
+    } else {
+      setEditedRecords((prevState) => {
+        const newState = { ...prevState };
+        delete newState[editedRecord?.id];
+        return newState;
+      });
+    }
+  };
 
   const getFirmNameWithDropdown = (
     item: BulkImportDataRecord,
@@ -78,7 +107,10 @@ export const Customers: React.FC<CustomersProps> = ({
           showCreateNew={true}
           onClickViewAll={() => {
             console.log('clicked');
-            setOpenCustomerListDrawer(true);
+            setOpenCustomerListDrawer({
+              open: true,
+              editingRecord: item,
+            });
           }}
           options={
             (item?.mapping_suggested &&
@@ -96,50 +128,96 @@ export const Customers: React.FC<CustomersProps> = ({
     );
   };
 
-  const renderCheckbox = (value, disabled, index) => {
+  const renderCheckbox = (
+    item: BulkImportDataRecord,
+    disabled: boolean,
+    index: string
+  ) => {
     return (
       <img
         alt="checkbox"
         className="erp-sync-checkbox"
-        src={value ? SHARED_SVGS.CheckBoxZonoBlue : SHARED_SVGS.CheckBoxDefault}
-        onClick={() => {}} //toggleSelection(index)
+        src={
+          item?.toBeProcessed
+            ? SHARED_SVGS.CheckBoxZonoBlue
+            : SHARED_SVGS.CheckBoxDefault
+        }
+        onClick={() => toggleSelection(item)}
         style={{ padding: '0px 32px' }}
       />
     );
   };
 
   const getMappingBasedOnText = (key: string) => {
-    switch (key) {
-      case 'PHONE_NUMBER':
-        return (
-          <span
-            style={{
-              color: '#414854',
-              fontSize: 12,
-              ...theme.fontConfig.italic,
-            }}
-          >
-            Mapping based on{' '}
-            <span style={theme.fontConfig.semiBoldItalic}>Phone Number</span>
-          </span>
-        );
-      default:
-        return null;
-    }
+    const getKey = () => {
+      switch (key) {
+        case 'PHONE_NUMBER':
+          return 'Phone Number';
+        case 'DISTRIBUTOR_CODE':
+          return 'Distributor Code';
+        case 'FIRM_NAME':
+          return 'Firm Name';
+        default:
+          return null;
+      }
+    };
+
+    return (
+      <span
+        style={{
+          color: '#414854',
+          fontSize: 12,
+          ...theme.fontConfig.italic,
+        }}
+      >
+        Mapping based on{' '}
+        <span style={theme.fontConfig.semiBoldItalic}>{getKey()}</span>
+      </span>
+    );
   };
 
-  // const toggleSelection = (index: number) => {
-  //   setCustomerData((prevData) => {
-  //     const newData = [...prevData];
-  //     newData[index] = {
-  //       ...newData[index],
-  //       toBeProcessed: !newData[index].toBeProcessed,
-  //     };
-  //     return newData;
-  //   });
-  // };
+  const toggleSelection = (item: BulkImportDataRecord) => {
+    let temp = { ...item };
+    temp = { ...temp, toBeProcessed: !item?.toBeProcessed };
+    verifyAndUpdate(temp);
+  };
 
-  const getData = () => {
+  const onSelectCustomer = (customer: CustomerData) => {
+    console.log('customer: ', customer);
+
+    let temp = { ...openCustomerListDrawer?.editingRecord };
+
+    const newSuggestedCustomer = {
+      name: customer?.name,
+      gstin: customer?.gstin,
+      phone: customer?.phone,
+      firmName: customer?.companyName,
+      inviteId: customer?.id,
+      distributorCode: customer?.distributorCode,
+    };
+
+    console.log('newSuggestedCustomer: ', newSuggestedCustomer);
+
+    temp = {
+      ...temp,
+      mapping_selected: customer?.id,
+      mapping_suggested: [
+        ...temp?.mapping_suggested,
+        { ...newSuggestedCustomer },
+      ],
+    };
+
+    console.log('temp: ', temp);
+
+    verifyAndUpdate(temp);
+
+    setOpenCustomerListDrawer({
+      open: false,
+      editingRecord: null,
+    });
+  };
+
+  const getData = useCallback(() => {
     return getCustomersPreviewAPIResponse?.data?.records?.map((item, index) => {
       let isMapped = false;
       let mappedTo: ERPMappingSuggested = null;
@@ -149,11 +227,15 @@ export const Customers: React.FC<CustomersProps> = ({
           (i) => i?.inviteId === item?.mapping_selected
         )?.[0];
       }
-      console.log('isMapped: ', index, isMapped);
-      console.log('mappedTo: ', index, mappedTo);
+      let isEdited = editedRecords?.[item?.id];
+
+      if (isEdited) {
+        item = editedRecords[item?.id];
+      }
+
       return {
         sNo: index + 1,
-        updateData: renderCheckbox(item?.toBeProcessed, false, index),
+        updateData: renderCheckbox(item, false, index?.toString()),
         firmName: getFirmNameWithDropdown(item, isMapped, mappedTo),
         customerId: (
           <TextPair
@@ -198,7 +280,7 @@ export const Customers: React.FC<CustomersProps> = ({
         ),
       };
     });
-  };
+  }, [getCustomersPreviewAPIResponse, editedRecords]);
 
   const ConfirmModalContent = () => {
     return (
@@ -242,13 +324,7 @@ export const Customers: React.FC<CustomersProps> = ({
     }
   }, []);
 
-  useEffect(() => {
-    if (getCustomersPreviewAPIResponse.isSuccess) {
-      // setCustomerData(getCustomersPreviewAPIResponse?.data?.records);
-    }
-  }, [getCustomersPreviewAPIResponse]);
-
-  console.log('openCustomerListDrawer: ', openCustomerListDrawer);
+  console.log('editedRecords: ', editedRecords);
 
   return (
     <>
@@ -297,9 +373,15 @@ export const Customers: React.FC<CustomersProps> = ({
         <span>Something went wrong!</span>
       )}
       <CustomerListDrawer
-        open={openCustomerListDrawer}
-        onClose={() => setOpenCustomerListDrawer(false)}
+        open={openCustomerListDrawer?.open}
+        onClose={() =>
+          setOpenCustomerListDrawer({
+            open: false,
+            editingRecord: null,
+          })
+        }
         headingText="View All Customers"
+        onSelect={(selectedCustomer) => onSelectCustomer(selectedCustomer)}
       />
       <Modal
         open={openConfirmationModal}

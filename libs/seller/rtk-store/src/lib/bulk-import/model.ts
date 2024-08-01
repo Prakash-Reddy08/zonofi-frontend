@@ -168,15 +168,15 @@ export interface BulkImportDataRecord {
 }
 
 export interface ERPMappingSuggested {
-  name: string;
-  gstin: string;
-  phone: string;
-  firmName: string;
-  inviteId: string;
-  distributorCode: string;
+  name?: string;
+  gstin?: string;
+  phone?: string;
+  firmName?: string;
+  inviteId?: string;
+  distributorCode?: string;
 
-  productVariantId: string;
-  sku: string;
+  productVariantId?: string;
+  sku?: string;
 }
 
 export interface BulkImportDataMdmerror {
