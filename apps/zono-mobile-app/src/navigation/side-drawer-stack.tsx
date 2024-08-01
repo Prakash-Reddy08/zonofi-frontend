@@ -89,8 +89,8 @@ export const SideDrawerStack: React.FC = () => {
       }
       dispatch(upsertChannel(updatedChannelMetaData));
     }
-  }, []);
-  
+  }, [channelMetadata]);
+
   return (
     <Drawer.Navigator
       screenOptions={{
