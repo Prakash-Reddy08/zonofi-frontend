@@ -2,6 +2,7 @@ import React, { useContext, useEffect, useState } from 'react';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ERPDataSyncProductConfig } from '../configs/products';
 import {
+  ERPMappingSuggested,
   ListInputItemOptions,
   getWorkspaceId,
   useAppSelector,
@@ -120,6 +121,16 @@ export const Products: React.FC<ProductsProps> = ({
 
   const getColumnData = () => {
     return getProductsListAPIResponse?.data?.records?.map((item, index) => {
+      let isMapped = false;
+      let mappedTo: ERPMappingSuggested = null;
+      if (item?.mapping_selected && item?.mapping_selected?.length !== 0) {
+        isMapped = true;
+        mappedTo = item?.mapping_suggested?.filter(
+          (i) => i?.inviteId === item?.mapping_selected
+        )?.[0];
+      }
+      console.log('isMapped: ', index, isMapped);
+      console.log('mappedTo: ', index, mappedTo);
       return {
         sNo: index + 1,
         updateData: renderCheckbox(item?.toBeProcessed, false, index),

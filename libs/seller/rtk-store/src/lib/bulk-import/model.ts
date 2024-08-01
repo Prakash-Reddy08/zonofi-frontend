@@ -95,9 +95,9 @@ export interface BulkImportDataRecord {
   status: any;
   cfa: any;
   upload_status: string;
-  mapping_criteria: any;
-  mapping_suggested: any;
-  mapping_selected: any;
+  mapping_criteria: { criteria: string };
+  mapping_suggested: ERPMappingSuggested[];
+  mapping_selected: string;
   customerDetails_telephone: any;
   customerDetails_email: any;
   customerDetails_CSTNumber: any;
@@ -116,6 +116,15 @@ export interface BulkImportDataRecord {
   customerDetails_countryCode: string;
   customerDetails_cityName: any;
   customerDetails_creditLimitDetails: any;
+}
+
+export interface ERPMappingSuggested {
+  name: string;
+  gstin: string;
+  phone: string;
+  firmName: string;
+  inviteId: string;
+  distributorCode: string;
 }
 
 export interface BulkImportDataMdmerror {
@@ -214,8 +223,8 @@ export interface ListErpUploadsResponseRecord {
 export enum ListErpUploadsStatus {
   PREPARING = 'PREPARING',
   CONFIRMED = 'CONFIRMED',
-  READY_TO_PROCESS = 'READY_TO_PROCESS',
   PROCESSING = 'PROCESSING',
+  READY_TO_PROCESS = 'READY_TO_PROCESS',
   COMPLETED = 'COMPLETED',
 }
 
@@ -342,3 +351,25 @@ export type BulkRecordMappingStatus =
   | 'MAPPING_FOUND'
   | 'MAPPED_PARTIALLY'
   | 'MAPPING_NOT_FOUND';
+
+export interface ERPUploadBatchUpdateRequest {
+  uploadBatchId: string;
+  body: {
+    id: string;
+    phone: string;
+    distributorCode: string;
+    customerDetails_companyName: string;
+
+    parentSku: string;
+
+    mapping_status: any;
+    mapping_criteria: any;
+    mapping_selected: any;
+    toBeProcessed: boolean;
+  };
+  params: {
+    isConfirmed: boolean;
+  };
+}
+
+export interface ERPUploadBatchUpdateResponse {}

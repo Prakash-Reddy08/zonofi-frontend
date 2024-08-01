@@ -82,7 +82,12 @@ export const MappingStatusTag: React.FC<MappingStatusTagProps> = ({
         };
         return (
           <div style={tagStyle}>
-            {/* <img alt="warning-red" src={Z_SVGS.WarningRoundRedSmall} /> */}
+            <img
+              alt="warning-red"
+              src={
+                entity === 'CUSTOMER' ? Z_SVGS.NewCustomer : Z_SVGS.NewProduct
+              }
+            />
             <span style={tagStyleText}>NEW {entity ?? ''}</span>
           </div>
         );

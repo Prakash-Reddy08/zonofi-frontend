@@ -17,8 +17,10 @@ import './views.scss';
 import TextPair from './text-pair';
 import {
   BulkImportDataRecord,
+  ERPMappingSuggested,
   getWorkspaceId,
   useAppSelector,
+  useErpUploadBatchUpdateMutation,
   useLazyGetBulkImportDataQuery,
 } from '@zonofi/seller-rtk-store';
 import { CustomerListDrawer } from '@zonofi/commerce-customers-stack';
@@ -43,6 +45,8 @@ export const Customers: React.FC<CustomersProps> = ({
   const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
   const [getCustomersPreviewAPI, getCustomersPreviewAPIResponse] =
     useLazyGetBulkImportDataQuery();
+  const [updateRecordAPI, updateRecordAPIResponse] =
+    useErpUploadBatchUpdateMutation();
 
   const columns = useReactTableCell(
     ERPDataSyncCustomersConfig,
@@ -109,6 +113,16 @@ export const Customers: React.FC<CustomersProps> = ({
 
   const getData = () => {
     return getCustomersPreviewAPIResponse?.data?.records?.map((item, index) => {
+      let isMapped = false;
+      let mappedTo: ERPMappingSuggested = null;
+      if (item?.mapping_selected && item?.mapping_selected?.length !== 0) {
+        isMapped = true;
+        mappedTo = item?.mapping_suggested?.filter(
+          (i) => i?.inviteId === item?.mapping_selected
+        )?.[0];
+      }
+      console.log('isMapped: ', index, isMapped);
+      console.log('mappedTo: ', index, mappedTo);
       return {
         sNo: index + 1,
         updateData: renderCheckbox(item?.toBeProcessed, false, index),
@@ -118,20 +132,29 @@ export const Customers: React.FC<CustomersProps> = ({
             firstText={
               item?.distributorCode || item.customerDetails_distributorCode
             }
-            secondText={'N/A'}
+            secondText={isMapped ? mappedTo?.distributorCode : 'N/A'}
           />
         ),
-        phone: <TextPair firstText={item?.phone || 'N/A'} secondText={'N/A'} />,
+        phone: (
+          <TextPair
+            firstText={item?.phone || 'N/A'}
+            secondText={
+              isMapped
+                ? '+91 ' + mappedTo?.phone?.slice(3, mappedTo?.phone?.length)
+                : 'N/A'
+            }
+          />
+        ),
         name: (
           <TextPair
             firstText={item?.customerDetails_name || 'N/A'}
-            secondText={'-'}
+            secondText={isMapped ? mappedTo?.name : 'N/A'}
           />
         ),
         gst: (
           <TextPair
             firstText={item?.customerDetails_gstin || 'N/A'}
-            secondText={'-'}
+            secondText={isMapped ? mappedTo?.gstin : 'N/A'}
           />
         ),
         mappingStatus: (

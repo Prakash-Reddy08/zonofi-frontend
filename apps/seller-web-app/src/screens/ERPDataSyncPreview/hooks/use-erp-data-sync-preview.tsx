@@ -16,7 +16,7 @@ export const useERPDataSyncPreview = (
   });
 
   const [steps, setSteps] = useState<string[]>([]);
-  const [activeStep, setActiveStep] = useState<string>('Customers');
+  const [activeStep, setActiveStep] = useState<string>();
 
   const onSkipStep = () => {
     setActiveStep(steps[steps?.indexOf(activeStep) + 1]);
@@ -83,7 +83,7 @@ export const useERPDataSyncPreview = (
           />
         );
       default:
-        return null;
+        return <div></div>;
     }
   };
 
