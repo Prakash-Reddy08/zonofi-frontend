@@ -27,7 +27,7 @@ import {
   DocumentResponse,
   getSelectedPrincipalAccount,
   getWorkspaceId,
-  store,
+  useAppSelector,
   useLazyGetDocumentsQuery,
   useLazyGetInvoiceDetailsQuery,
 } from '@zonofi/seller-rtk-store';
@@ -43,8 +43,8 @@ export const InvoiceDetailsScreen: React.FC<
     useLazyGetInvoiceDetailsQuery();
   const [getUploadedMedia, getUploadedMediaResponse] =
     useLazyGetDocumentsQuery();
-  const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
-  const workspaceId = getWorkspaceId(store.getState());
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [selectedImageUrl, setSelectedImageUrl] = React.useState('');
   const [isZoomModalOpen, setIsZoomModelOpen] = React.useState(false);
   const [moreOptionsOpen, setMoreOptionsOpen] = React.useState(false);
@@ -75,7 +75,7 @@ export const InvoiceDetailsScreen: React.FC<
       try {
         await fetchInvoiceDetails({
           inviteId: invoiceId,
-          workspaceId: selectedPrincipal.principalWorkspaceId || workspaceId,
+          workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
         });
 
         getUploadedMedia({
@@ -281,7 +281,7 @@ export const InvoiceDetailsScreen: React.FC<
         variant={'invoice'}
         selectedId={invoiceDetailsRes.data?.id}
         sellerWorkspaceId={
-          selectedPrincipal.principalWorkspaceId || workspaceId
+          selectedPrincipal?.principalWorkspaceId || workspaceId
         }
       />
     </View>

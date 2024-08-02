@@ -73,7 +73,7 @@ export const PoDetailsProductListItem: React.FC<
 }) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const sellerWorkspaceId = selectedPrincipal?.principalWorkspaceId;
-  const customerId = selectedPrincipal.inviteId;
+  const customerId = selectedPrincipal?.inviteId;
   const [fetchScheme] = useLazyGetSchemeQuery();
   const [deleteLine] = useDeleteFromActiveOrderMutation();
   const [loading, setLoading] = useState(false);
@@ -107,7 +107,7 @@ export const PoDetailsProductListItem: React.FC<
       ...(selectedOrder?.modeOfOrder !== ImportSourceEnum.MANUAL && {
         poFileId: selectedOrder?.poFileId,
       }),
-    }).then(() => {
+    }).finally(() => {
       setLoading(false);
     });
   }, [deleteLine, selectedPrincipal]);
