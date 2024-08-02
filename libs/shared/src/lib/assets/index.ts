@@ -144,7 +144,7 @@ import InfoIcon from './svgs/info-icon.svg';
 import { ReactComponent as KebabMenuIcon2 } from './svgs/Kebab-menu-icon.svg';
 import InvoiceIcon from './svgs/invoices-icon.svg';
 import OrderIcon from './svgs/orders-icon.svg';
-
+import { ReactComponent as CloseCross } from './svgs/close.svg';
 import handwritingFont from './svgs/thumbnails/thumbnail7083951586191850396.png';
 import serifFont from './svgs/thumbnails/thumbnail17476311312496111218.png';
 import comicFont from './svgs/thumbnails/thumbnail13133691290834534467.png';
@@ -178,6 +178,9 @@ import UploadFileIcon from './svgs/upload-file.svg';
 import LeftArrow from './svgs/left-arrow.svg';
 import MinusIcon from './svgs/minus-icon.svg';
 import IconPlus from './svgs/plus-icon.svg';
+import  ReturnIcon from './svgs/return.svg';
+import ZotokIcon from './svgs/brand-logos/zotok.svg';
+import WhatsAppBackground from './svgs/whatsapp-background.svg'
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -355,5 +358,9 @@ export const SHARED_SVGS = {
   LockIcon,
   UploadFileIcon,
   MinusIcon,
-  IconPlus 
+  IconPlus,
+  CloseCross,
+  ReturnIcon,
+  ZotokIcon,
+  WhatsAppBackground,
 };

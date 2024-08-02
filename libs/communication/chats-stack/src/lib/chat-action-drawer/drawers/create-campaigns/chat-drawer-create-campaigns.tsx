@@ -1,4 +1,4 @@
-import React, { useContext, useMemo, useState, useRef } from 'react';
+import React, { useContext, useState, useRef } from 'react';
 import {
   ThemeContext,
   SHARED_SVGS,
@@ -7,20 +7,24 @@ import {
   getDocumentAsync,
   getFileSize,
   colors,
+  Modal,
 } from '@zonofi/shared';
+import { Avatar } from '../../../avatar';
 import {
   useAppSelector,
   getCurrentChannel,
   dispatch,
   closeChatActionDrawer,
   getChatActionDrawer,
+  ActiveCampaignView,
 } from '@zonofi/seller-rtk-store';
+import { COMMS_SVGS } from '@zonofi/communication-components';
 import { ChatDetailsHeader } from './chat-details-header';
 import { DrawerWrapper } from '../../drawer-wrapper';
 import { checkIsValidFile } from '@zonofi/common';
 import './create-campaigns.scss';
 import _ from 'lodash';
-import Draggable from 'react-draggable';
+import { TextField } from '@mui/material';
 import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
 
 interface ChatDrawerForCreateCampaign {}
@@ -36,22 +40,68 @@ export const ChatDrawerForCreateCampaign: React.FC<
 > = () => {
   const { theme } = useContext(ThemeContext);
   const currentChannel = useAppSelector(getCurrentChannel);
-  const [searchActive, setSearchActive] = useState<boolean>(false);
-  const [searchKey, setSearchKey] = useState<string>('');
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const [uploadedFileDetails, setUploadedFileDetails] = useState<File>();
   const [fileUploaded, setFileUploaded] = useState(false);
   const [fileSize, setFileSize] = useState({ size: 0, unit: 'bytes' });
   const [error, setError] = useState('');
+  const [openUploadModal, setOpenUploadModal] = useState(false);
+  const [campaignName, setCampaignName] = useState('');
+  const [campaignDescription, setCampaignDescription] = useState('');
+  const [activeScreen, setActiveScreen] = useState<ActiveCampaignView>(
+    ActiveCampaignView.Campaign_List_View
+  );
   const [fileData, setFileData] = useState<fileData>({
     uri: '',
     type: '',
     data: '',
   });
   const imageRef = useRef(null);
+  const imgRef = useRef(null);
+  const cropperRef = useRef(null);
+
+  const [translateY, setTranslateY] = useState(0);
+  const [translateX, setTranslateX] = useState(0);
+  const [scale, setScale] = useState(1);
+  const dragging = useRef(false);
+  const startX = useRef(0);
+  const startY = useRef(0);
+  const translateYRef = useRef(0);
+  const translateXRef = useRef(0);
+
+  const handleMouseDown = (e) => {
+    dragging.current = true;
+    startX.current = e.clientX;
+    startY.current = e.clientY;
+  };
+
+  const handleMouseMove = (e) => {
+    if (dragging.current) {
+      const diffX = e.clientX - startX.current;
+      const diffY = e.clientY - startY.current;
+      setTranslateX(translateXRef.current + diffX);
+      setTranslateY(translateYRef.current + diffY);
+    }
+  };
+
+  const handleMouseUp = () => {
+    dragging.current = false;
+    translateXRef.current = translateX;
+    translateYRef.current = translateY;
+  };
+
+  const handleWheel = (e) => {
+    e.preventDefault();
+    const newScale = Math.min(Math.max(scale + e.deltaY * -0.01, 0.5), 3);
+    setScale(newScale);
+  };
+
+  const cancelUpload = () => {
+    setUploadedFileDetails(undefined);
+    setFileUploaded(false);
+  };
 
   const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-
   React.useEffect(() => {
     if (uploadedFileDetails) {
       const fileSize = getFileSize(uploadedFileDetails.size);
@@ -68,10 +118,516 @@ export const ChatDrawerForCreateCampaign: React.FC<
 
   const onCloseActionDrawer = () => {
     dispatch(closeChatActionDrawer());
-    setSearchActive(false);
-    setSearchKey('');
   };
-  const data = ['dw'];
+  const data = [];
+
+  React.useEffect(() => {
+    if (_.isEmpty(data)) {
+      setActiveScreen(ActiveCampaignView.EMPTY_VIEW);
+    }
+    return () => {
+      setActiveScreen(ActiveCampaignView.Campaign_List_View)
+    }
+  }, [actionDrawer]);
+
+  React.useEffect(() => {
+    if (imgRef.current && cropperRef.current && fileUploaded) {
+      const img = imgRef.current;
+      const cropper = cropperRef.current;
+
+      if (img && cropper) {
+        const cropperRect = cropper?.getBoundingClientRect();
+        const imgRect = img?.getBoundingClientRect();
+
+        const scaleX = img?.naturalWidth / imgRect.width;
+        const scaleY = img?.naturalHeight / imgRect.height;
+
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = cropperRect.width * scaleX;
+        canvas.height = cropperRect.height * scaleY;
+
+        const x = (cropperRect.left - imgRect.left) * scaleX;
+        const y = (cropperRect.top - imgRect.top) * scaleY;
+
+        ctx &&
+          ctx.drawImage(
+            img,
+            x,
+            y,
+            canvas.width,
+            canvas.height,
+            0,
+            0,
+            canvas.width,
+            canvas.height
+          );
+
+        const base64Image = canvas.toDataURL('image/png');
+        setFileData({
+          ...fileData,
+          uri: base64Image,
+        });
+      }
+    }
+  }, [fileUploaded]);
+
+  const openFileSelector = () => {
+    getDocumentAsync({})
+      .then((result: any) => {
+        const file = result?.output[0].file;
+        setFileData({
+          uri: result?.output[0].uri as string,
+          type: result?.output[0].file.type,
+          data: result?.output[0].data,
+        });
+        setUploadedFileDetails(file);
+        setOpenUploadModal(true);
+      })
+      .catch((err) => {
+        console.log('err: ', err);
+      });
+  };
+
+  const renderUploadModal = () => {
+    return (
+      <div className="uploaded-container">
+        <div
+          style={{
+            ...globalStyles.displayFlex,
+            ...globalStyles.flexColumn,
+            width: '100%',
+          }}
+        >
+          <div
+            style={{
+              ...theme.fontConfig.semiBold,
+              color: 'rgb(71, 85, 105)',
+              ...globalStyles.font18,
+              alignSelf: 'center',
+              zIndex: 10,
+              cursor: 'default',
+            }}
+          >
+            Drag the image to adjust
+          </div>
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenter,
+              alignSelf: 'flex-end',
+              marginTop: -20,
+              cursor: 'pointer',
+            }}
+            onClick={() => openFileSelector()}
+          >
+            <img src={SHARED_SVGS.ReturnIcon} alt="" />
+            <div
+              className="comms-font-size-regular"
+              style={{
+                ...theme.fontConfig.semiBold,
+                color: colors.vividSkyBlue.color,
+                ...globalStyles.mL2,
+              }}
+            >
+              Retake
+            </div>
+          </div>
+        </div>
+
+        <div
+          ref={imageRef}
+          style={{
+            position: 'relative',
+            marginTop: 30,
+            overflow: 'hidden',
+            height: '40vh',
+            borderRadius: 12,
+          }}
+        >
+          <TransformWrapper
+            initialScale={1}
+            minScale={0.5}
+            maxScale={3}
+            limitToBounds={false}
+            doubleClick={{ disabled: true }}
+          >
+            {({ zoomIn, zoomOut, resetTransform, ...rest }) => (
+              <>
+                <TransformComponent>
+                  <img
+                    src={fileData?.uri}
+                    alt="Draggable Zoomable"
+                    onMouseMove={handleMouseMove}
+                    onMouseUp={handleMouseUp}
+                    onMouseLeave={handleMouseUp}
+                    onMouseDown={handleMouseDown}
+                    onWheel={handleWheel}
+                    ref={imgRef}
+                    style={{
+                      width: '100%',
+                      height: '100%',
+                      objectFit: 'cover',
+                      cursor: 'grab',
+                      transform: `translate(${translateX}px, ${translateY}px) scale(${scale})`,
+                    }}
+                    draggable={true}
+                  />
+                </TransformComponent>
+                <div
+                  data-testid="cropper"
+                  className="cropper"
+                  onMouseMove={handleMouseMove}
+                  onMouseUp={handleMouseUp}
+                  onMouseLeave={handleMouseUp}
+                  onMouseDown={handleMouseDown}
+                  onWheel={handleWheel}
+                  ref={cropperRef}
+                />
+                <div className="campaign-zoom-container">
+                  <div
+                    className="campaign-zoom-button"
+                    onClick={() => zoomOut()}
+                  >
+                    <img src={SHARED_SVGS.MinusIcon} alt="" />
+                  </div>
+
+                  <div
+                    className="campaign-zoom-button"
+                    onClick={() => zoomIn()}
+                  >
+                    <img src={SHARED_SVGS.IconPlus} alt="" />
+                  </div>
+                </div>
+              </>
+            )}
+          </TransformWrapper>
+        </div>
+        <div
+          style={{
+            ...globalStyles.displayFlex,
+            ...globalStyles.flexRowAlCenterJcCenter,
+            ...globalStyles.mT20,
+          }}
+        >
+          <div
+            style={{
+              width: '48%',
+              border: `1px dashed ${theme.secondary}`,
+              ...globalStyles.pT12,
+              ...globalStyles.pB12,
+              ...globalStyles.borderRd6,
+              ...globalStyles.mR10,
+              cursor: 'pointer',
+            }}
+            onClick={() => {
+              cancelUpload();
+              setOpenUploadModal(false);
+            }}
+          >
+            <div
+              style={{
+                ...theme.fontConfig.bold,
+                fontSize: 16,
+                color: theme.secondary,
+              }}
+            >
+              Cancel
+            </div>
+          </div>
+          <div
+            style={{
+              width: '48%',
+              ...globalStyles.pT12,
+              ...globalStyles.pB12,
+              ...globalStyles.borderRd6,
+              cursor: 'pointer',
+              background: `linear-gradient(90deg, ${Object.values(
+                theme.gradientButton
+              )})`,
+            }}
+            onClick={() => {
+              setFileUploaded(true);
+              setOpenUploadModal(false);
+            }}
+          >
+            <div
+              style={{
+                ...theme.fontConfig.bold,
+                fontSize: 16,
+                color: theme.primary,
+              }}
+            >
+              Save
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  const renderCreateCampaignView = () => (
+    <main className="chat-drawer-main create-campaign-container">
+      <ChatDetailsHeader onClose={onCloseActionDrawer} />
+      <div className="create-campaign-container">
+        <div className="header-section">
+          <div className="header-content">
+            <div className="back-icon" onClick={() => {}}>
+              <img src={SHARED_SVGS.LeftArrow} alt="" />
+            </div>
+            <div className="title" style={theme.fontConfig.semiBold}>
+              Create Campaign
+            </div>
+          </div>
+        </div>
+        <div className="content-section">
+          <div
+            className="comms-font-size-regular"
+            style={theme.fontConfig.semiBold}
+          >
+            Campaign Details
+          </div>
+          <div className="content-container">
+            <div className="content-left-container">
+              <div
+                style={{
+                  ...theme.fontConfig.semiBold,
+                  ...globalStyles.font12,
+                  ...globalStyles.mB8,
+                }}
+              >
+                Campaign Image
+              </div>
+              <div
+                style={{
+                  ...theme.fontConfig.regular,
+                  ...globalStyles.font12,
+                  color: '#676769',
+                }}
+              >
+                {Strings.CAMPAIGN_FILE_FORMAT_TEXT}
+              </div>
+              {renderUploadButton()}
+              <TextField
+                variant="outlined"
+                inputProps={{
+                  style: { fontSize: 14 },
+                  maxLength: 100,
+                }}
+                InputLabelProps={{ style: { fontSize: 14 } }}
+                InputProps={{
+                  sx: { borderRadius: '10px' },
+                }}
+                label={'Campaign Name'}
+                name={'Campaign Name*'}
+                id={'name'}
+                key={'name'}
+                placeholder={'Enter campaign title'}
+                required={true}
+                onChange={(e) => setCampaignName(e?.target?.value)}
+                value={campaignName}
+                disabled={false}
+                className="text-input"
+                style={{
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                }}
+                error={false}
+                helperText={null}
+              />
+              <TextField
+                variant="outlined"
+                inputProps={{
+                  style: { fontSize: 14 },
+                  maxLength: 150,
+                }}
+                InputLabelProps={{ style: { fontSize: 14 } }}
+                InputProps={{
+                  sx: { borderRadius: '10px' },
+                }}
+                multiline
+                rows={5}
+                label={'Description'}
+                name={'Description'}
+                id={'description*'}
+                key={'description'}
+                placeholder={'Enter Message'}
+                required={true}
+                onChange={(e) => setCampaignDescription(e?.target?.value)}
+                value={campaignDescription}
+                disabled={false}
+                className="text-input"
+                style={{
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                }}
+                fullWidth
+                error={false}
+                helperText={null}
+              />
+            </div>
+            <div className="content-right-container">
+              <div className="preview-container">
+                <div className="preview-header">
+                  <img
+                    src={SHARED_SVGS.ZotokIcon}
+                    alt=""
+                    style={{ ...globalStyles.mR8 }}
+                  />
+                  <div
+                    style={{
+                      ...theme.fontConfig.semiBold,
+                      ...globalStyles.font13,
+                    }}
+                  >
+                    Zotok powered by Zono
+                  </div>
+                </div>
+                <div
+                  className="preview-content"
+                  style={{
+                    backgroundImage: `url(${SHARED_SVGS.WhatsAppBackground})`,
+                  }}
+                >
+                  <div className="bubble-container">
+                    <div className="avatar">
+                      <Avatar
+                        size="below_medium"
+                        title={currentChannel?.channelName}
+                        id={currentChannel?.id}
+                        imgUrl={''}
+                        emoji={currentChannel?.emojiId}
+                        fontClass={'campaign-avtar-font'}
+                      />
+                    </div>
+                    <div className="preview-card">
+                      <div
+                        className="text"
+                        style={{
+                          ...theme.fontConfig.semiBold,
+                        }}
+                      >
+                        You
+                      </div>
+                      {fileData?.uri &&
+                      !_.isEmpty(fileData?.uri) &&
+                      fileUploaded ? (
+                        <div
+                          className="image-container"
+                          style={{
+                            backgroundImage: `url(${fileData?.uri})`,
+                          }}
+                        />
+                      ) : (
+                        <div className="empty-image-container">
+                          <img src={SHARED_SVGS.PhotoIcon} alt="" />
+                          <div
+                            style={{
+                              ...theme.fontConfig.regular,
+                              ...globalStyles.font12,
+                            }}
+                          >
+                            No Image
+                          </div>
+                        </div>
+                      )}
+                      <div
+                        style={{
+                          ...globalStyles.mL16,
+                          ...globalStyles.mR16,
+                        }}
+                      >
+                        <div
+                          style={{
+                            ...theme.fontConfig.regular,
+                            ...globalStyles.font14,
+                            lineHeight: '20px',
+                            ...globalStyles.mT12,
+                          }}
+                        >
+                          {currentChannel.channelName}
+                        </div>
+                        {!_.isEmpty(campaignName) ? (
+                          <div
+                            style={{
+                              ...theme.fontConfig.regular,
+                              ...globalStyles.font14,
+                              ...globalStyles.mT12,
+                              wordWrap: 'break-word',
+                            }}
+                          >
+                            {campaignName}
+                          </div>
+                        ) : (
+                          <div
+                            style={{
+                              ...theme.fontConfig.regular,
+                              ...globalStyles.mT12,
+                              lineHeight: '19px',
+                            }}
+                            className="content-grey"
+                          >
+                            Enter campaign title
+                          </div>
+                        )}
+                        {!_.isEmpty(campaignDescription) ? (
+                          <div
+                            style={{
+                              ...theme.fontConfig.regular,
+                              ...globalStyles.font14,
+                              ...globalStyles.mT12,
+                              wordWrap: 'break-word',
+                            }}
+                          >
+                            {campaignDescription}
+                          </div>
+                        ) : (
+                          <div
+                            style={{
+                              ...theme.fontConfig.regular,
+                              ...globalStyles.mT12,
+                              lineHeight: '19px',
+                            }}
+                            className="content-grey"
+                          >
+                            Enter campaign description here…
+                          </div>
+                        )}
+                        <div
+                          style={{
+                            ...theme.fontConfig.semiBold,
+                            ...globalStyles.mT12,
+                            ...globalStyles.font14,
+                          }}
+                        >
+                          {`🔥Hurry up !!! Get your exclusive quote today.`}
+                        </div>
+                      </div>
+
+                      <div className="hr-line" />
+                      <div
+                        className="bottom-button"
+                        style={{
+                          ...theme.fontConfig.semiBold,
+                          ...globalStyles.font14,
+                        }}
+                      >
+                        Get Quotation
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="footer-container">
+        <div className="continue-button" onClick={() => {}}>
+          Continue
+        </div>
+      </div>
+    </main>
+  );
 
   const renderEmptyView = () => {
     return (
@@ -88,6 +644,9 @@ export const ChatDrawerForCreateCampaign: React.FC<
           <div
             className="create-button comms-font-size-regular"
             style={theme.fontConfig.semiBold}
+            onClick={() => {
+              setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
+            }}
           >
             Create Campaign
           </div>
@@ -96,25 +655,17 @@ export const ChatDrawerForCreateCampaign: React.FC<
     );
   };
   const renderUploadButton = () => {
-    const openFileSelector = () => {
-      getDocumentAsync({})
-        .then((result: any) => {
-          const file = result?.output[0].file;
-          setFileData({
-            uri: result?.output[0].uri as string,
-            type: result?.output[0].file.type,
-            data: result?.output[0].data,
-          });
-          setUploadedFileDetails(file);
-          setFileUploaded(true);
-        })
-        .catch((err) => {
-          console.log('err: ', err);
-        });
-    };
-
-    return fileUploaded ? (
-      <div className="uploaded-container">
+    return fileUploaded && !openUploadModal ? (
+      <div
+        className="uploaded-container"
+        style={{
+          backgroundImage: _.isEmpty(error)
+            ? `url(${fileData?.uri})`
+            : undefined,
+          backgroundSize: 'cover',
+          backgroundRepeat: 'repeat',
+        }}
+      >
         {!_.isEmpty(error) ? (
           <>
             <div
@@ -178,49 +729,13 @@ export const ChatDrawerForCreateCampaign: React.FC<
             </div>
           </>
         ) : (
-          <div
-            ref={imageRef}
-            style={{
-              position: 'relative',
-            }}
-          >
-            <TransformWrapper
-              initialScale={1}
-              minScale={0.5}
-              maxScale={3}
-              limitToBounds={false}
-              doubleClick={{ disabled: true }}
-            >
-              {({ zoomIn, zoomOut, resetTransform, ...rest }) => (
-                <>
-
-                  <TransformComponent>
-                    <img
-                      src={fileData?.uri}
-                      alt="Draggable Zoomable"
-                      style={{
-                        width: '100%',
-                        height: '100%',
-                        objectFit: 'cover',
-                        cursor: 'grab',
-                      }}
-
-                      draggable={true}
-                    />
-                  </TransformComponent>
-                  <div className="zoom-container">
-                    <div className="zoom-button" onClick={() => zoomOut()}>
-                      <img src={SHARED_SVGS.MinusIcon} alt="" />
-                    </div>
-
-                    <div className="zoom-button" onClick={() => zoomIn()}>
-                      <img src={SHARED_SVGS.IconPlus} alt="" />
-                    </div>
-                    {/* <button onClick={() => resetTransform()}>Reset</button> */}
-                  </div>
-                </>
-              )}
-            </TransformWrapper>
+          <div className="close-icon">
+            <COMMS_SVGS.CloseCross
+              height={12}
+              color={colors.gray.primary}
+              onClick={cancelUpload}
+              style={{ cursor: 'pointer' }}
+            />
           </div>
         )}
       </div>
@@ -249,58 +764,38 @@ export const ChatDrawerForCreateCampaign: React.FC<
     );
   };
 
+  const renderView = (selectedView: ActiveCampaignView) => {
+    switch (selectedView) {
+      case ActiveCampaignView.CREATE_CAMPAIGN_VIEW:
+        return renderCreateCampaignView();
+      case ActiveCampaignView.EMPTY_VIEW:
+        return renderEmptyView();
+      default:
+        return null;
+    }
+  };
+
   return (
     <DrawerWrapper open={actionDrawer.open} onClose={onCloseActionDrawer}>
-      {data?.length > 0 ? (
-        <main className="chat-drawer-main create-campaign-container">
-          <ChatDetailsHeader onClose={onCloseActionDrawer} />
-          <div className="create-campaign-container">
-            <div className="header-section">
-              <div className="header-content">
-                <div className="back-icon" onClick={() => {}}>
-                  <img src={SHARED_SVGS.LeftArrow} alt="" />
-                </div>
-                <div className="title" style={theme.fontConfig.semiBold}>
-                  Create Campaign
-                </div>
-              </div>
-            </div>
-            <div className="content-section">
-              <div
-                className="comms-font-size-regular"
-                style={theme.fontConfig.semiBold}
-              >
-                Campaign Details
-              </div>
-              <div className="content-container">
-                <div className="content-left-container">
-                  <div
-                    style={{
-                      ...theme.fontConfig.semiBold,
-                      ...globalStyles.font12,
-                      ...globalStyles.mB8,
-                    }}
-                  >
-                    Campaign Image
-                  </div>
-                  <div
-                    style={{
-                      ...theme.fontConfig.regular,
-                      ...globalStyles.font12,
-                      color: '#676769',
-                    }}
-                  >
-                    {Strings.CAMPAIGN_FILE_FORMAT_TEXT}
-                  </div>
-                  {renderUploadButton()}
-                </div>
-              </div>
-            </div>
-          </div>
-        </main>
-      ) : (
-        renderEmptyView()
-      )}
+      {renderView(activeScreen)}
+      <Modal
+        open={openUploadModal}
+        onClickClose={() => setOpenUploadModal(false)}
+        modalContent={renderUploadModal()}
+        customModalStyle={{
+          width: '48%',
+          height: '65%',
+          borderRadius: 16,
+          minWidth: 480,
+          minHeight: 440,
+          padding: 50,
+          paddingRight: 70,
+          paddingLeft: 70,
+        }}
+        customModalCloseButtonStyle={{
+          color: '#9295A5',
+        }}
+      />
     </DrawerWrapper>
   );
 };
