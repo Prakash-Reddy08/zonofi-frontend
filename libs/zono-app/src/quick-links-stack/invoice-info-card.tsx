@@ -200,7 +200,7 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
       />
     );
   };
-  
+
   return (
     <>
       {screen === 'payment' ? (
@@ -212,10 +212,10 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
             globalStyles.mV4,
             globalStyles.pL16,
             globalStyles.flexRow,
-            item?.isSelected && globalStyles.borderWidth2,
+            item.isSelected && globalStyles.borderWidth2,
             {
               backgroundColor: colors['lightTheme'].secondary,
-              borderColor: item?.isSelected
+              borderColor: item.isSelected
                 ? colors['lightTheme'].brandiesBlue
                 : '',
             },
@@ -224,10 +224,10 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
           <Icon
             type={'material-community'}
             name={
-              item?.isSelected ? 'checkbox-marked' : 'checkbox-blank-outline'
+              item.isSelected ? 'checkbox-marked' : 'checkbox-blank-outline'
             }
             color={
-              item?.isSelected
+              item.isSelected
                 ? colors['lightTheme'].brandiesBlue
                 : colors['lightTheme'].textSecondaryGRey
             }

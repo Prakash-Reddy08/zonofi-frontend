@@ -119,6 +119,7 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
           (existingItem) => existingItem.id === invoice.id
         ),
       }));
+
       if (searchKey?.length > 2) {
         setInvoiceList(newInvoices);
       } else if (
@@ -142,7 +143,13 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
         onTotalInvoicesUpdate(fetchInvoiceResponse?.data?.totalInvoices);
       }
     }
-  }, [fetchInvoiceResponse, config, searchKey, allSelectedItems]);
+  }, [
+    fetchInvoiceResponse,
+    config,
+    searchKey,
+    allSelectedItems,
+    onTotalInvoicesUpdate,
+  ]);
 
   const handleEndReached = useCallback(() => {
     if (!isEmpty(fetchInvoiceResponse?.data?.invoices)) {

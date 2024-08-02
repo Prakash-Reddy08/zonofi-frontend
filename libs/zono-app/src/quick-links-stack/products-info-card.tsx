@@ -251,10 +251,10 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
         globalStyles.mV4,
         globalStyles.pL8,
         globalStyles.flexRow,
-        item?.isSelected && globalStyles.borderWidth2,
+        item.isSelected && globalStyles.borderWidth2,
         {
           backgroundColor: colors['lightTheme'].secondary,
-          borderColor: item?.isSelected
+          borderColor: item.isSelected
             ? colors['lightTheme'].brandiesBlue
             : '',
         },
@@ -262,9 +262,9 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
     >
       <Icon
         type={'material-community'}
-        name={item?.isSelected ? 'checkbox-marked' : 'checkbox-blank-outline'}
+        name={item.isSelected ? 'checkbox-marked' : 'checkbox-blank-outline'}
         color={
-          item?.isSelected
+          item.isSelected
             ? colors['lightTheme'].brandiesBlue
             : colors['lightTheme'].textSecondaryGRey
         }
