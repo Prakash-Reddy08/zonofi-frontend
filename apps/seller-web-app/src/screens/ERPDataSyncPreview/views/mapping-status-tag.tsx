@@ -15,10 +15,6 @@ export const MappingStatusTag: React.FC<MappingStatusTagProps> = ({
   entity,
 }) => {
   const { theme } = useContext(ThemeContext);
-  const mappingStatusTagStyle: React.CSSProperties = {
-    display: 'flex',
-    flexDirection: 'column',
-  };
 
   const getTag = () => {
     let tagStyleText: React.CSSProperties = {
@@ -87,41 +83,40 @@ export const MappingStatusTag: React.FC<MappingStatusTagProps> = ({
         };
         return (
           <div style={tagStyle}>
-            <img
-              alt="warning-red"
-              src={
-                entity === 'INVOICE'
-                  ? Z_SVGS.WarningRoundRedSmall
-                  : entity === 'CUSTOMER'
-                  ? Z_SVGS.NewCustomer
-                  : Z_SVGS.NewProduct
-              }
-            />
+            <img alt="warning-red" src={Z_SVGS.WarningRoundRedSmall} />
             <span style={tagStyleText}>
-              {entity === 'INVOICE' ? 'NOT PROCESSED' : `NEW ${entity ?? ''}`}
+              {entity === 'INVOICE' ? 'NOT PROCESSED' : `DATA NOT FOUND`}
             </span>
           </div>
         );
-      // case 'MAPPING_NOT_FOUND':
-      //   tagStyle = { ...tagStyle, backgroundColor: '#FDE0D9' };
-      //   tagStyleText = {
-      //     ...tagStyleText,
-      //     color: '#DD360C',
-      //   };
-      //   return (
-      //     <div style={tagStyle}>
-      //       <img alt="warning-red" src={Z_SVGS.WarningRoundRedSmall} />
-      //       <span style={tagStyleText}>DATA NOT FOUND</span>
-      //     </div>
-      //   );
+      case 'NEW':
+        tagStyle = {
+          ...tagStyle,
+          backgroundColor: '#E8D8FF',
+        };
+        tagStyleText = {
+          ...tagStyleText,
+          color: '#8C3CFF',
+        };
+        return (
+          <div style={tagStyle}>
+            <img
+              alt="warning-red"
+              src={
+                entity === 'CUSTOMER' ? Z_SVGS.NewCustomer : Z_SVGS.NewProduct
+              }
+            />
+            <span style={tagStyleText}>{`NEW ${entity ?? ''}`}</span>
+          </div>
+        );
       default:
-        return null;
+        return <>-</>;
     }
   };
 
   return (
-    <div style={mappingStatusTagStyle}>
-      {getTag()}
+    <div>
+      <div style={{ display: 'flex' }}>{getTag()}</div>
       {subText && <>{subText}</>}
     </div>
   );

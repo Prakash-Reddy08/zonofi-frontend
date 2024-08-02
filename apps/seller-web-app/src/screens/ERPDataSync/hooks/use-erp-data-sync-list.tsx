@@ -156,6 +156,16 @@ export const useErpDataSyncList = () => {
     });
   };
 
+  const onRefreshList = () => {
+    listErpUploadsAPI({
+      workspaceId,
+      params: {
+        pageNo: pageNo,
+        pageSize: pageSize,
+      },
+    });
+  };
+
   useEffect(() => {
     listErpUploadsAPI({
       workspaceId,
@@ -174,5 +184,6 @@ export const useErpDataSyncList = () => {
     setPageNo,
     pageSize,
     setPageSize,
+    onRefreshList,
   };
 };

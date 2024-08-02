@@ -24,7 +24,7 @@ import {
 } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
 import './views.scss';
-import { confirmModalDummyDataProducts } from '../dummydata';
+import { confirmModalDummyDataProducts } from './modalData';
 import { DropDown } from './drop-down';
 import TextPair from './text-pair';
 import { MappingStatusTag } from './mapping-status-tag';
@@ -122,6 +122,34 @@ export const Products: React.FC<ProductsProps> = ({
     );
   };
 
+  const getMappingBasedOnText = (key: string) => {
+    const getKey = () => {
+      switch (key) {
+        case 'SKU':
+          return 'Sku';
+        case 'PRODUCT_NAME':
+          return 'Product Name';
+        case 'DOC_NUMBER':
+          return 'Doc Number';
+        default:
+          return null;
+      }
+    };
+
+    return (
+      <span
+        style={{
+          color: '#414854',
+          fontSize: 12,
+          ...theme.fontConfig.italic,
+        }}
+      >
+        Mapping based on
+        <span style={theme.fontConfig.semiBoldItalic}>{getKey()}</span>
+      </span>
+    );
+  };
+
   // const toggleSelection = (index) => {
   //   setProductsData((prevData) => {
   //     const newData = [...prevData];
@@ -154,7 +182,15 @@ export const Products: React.FC<ProductsProps> = ({
         margin: getPrice(0, 0),
         packSize: item?.productVariants_packSize || '-',
         mappingStatus: (
-          <MappingStatusTag status={item?.mapping_status} entity="PRODUCT" />
+          <MappingStatusTag
+            status={item?.mapping_status}
+            entity="PRODUCT"
+            subText={
+              isMapped
+                ? getMappingBasedOnText(item?.mapping_criteria?.criteria)
+                : ''
+            }
+          />
         ),
       };
     });

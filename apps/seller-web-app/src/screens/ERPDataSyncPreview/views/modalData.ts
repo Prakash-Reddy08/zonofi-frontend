@@ -1,28 +1,32 @@
 import { Z_SVGS } from '@zonofi/seller-design-system';
 
-export const confirmModalDummyData = [
+export const confirmModalData = [
   {
+    key: 'found',
     img: Z_SVGS.TickGreenRound,
     bgColor: '#DEF8ED',
-    text1: '1 Existing Customer Found',
+    text1: 'X Existing Customer(s) Found',
     text2: 'No changes will be made',
   },
   {
-    img: Z_SVGS.TickGreenRound,
-    bgColor: '#DEF8ED',
-    text1: '1 New customer created',
+    key: 'new',
+    img: Z_SVGS.NewCustomer,
+    bgColor: '#E8D8FF',
+    text1: 'X New customer(s)',
     text2: 'New customer record will be created',
   },
   {
+    key: 'partial',
     img: Z_SVGS.WarningRoundYellowSmall,
     bgColor: '#FFF3DC',
-    text1: '1 Customer Partial Data found ',
+    text1: 'X Customer(s) Partial Data found ',
     text2: 'Customer data will be updated as per the file data',
   },
   {
+    key: 'notFound',
     img: Z_SVGS.WarningRoundRedSmall,
     bgColor: '#FDE0D9',
-    text1: '1 Customer data not found',
+    text1: 'X Customer(s) data not found',
     text2: 'These customer records will not be created.',
   },
 ];

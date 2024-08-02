@@ -168,15 +168,15 @@ export interface BulkImportDataRecord {
 }
 
 export interface ERPMappingSuggested {
-  name: string;
-  gstin: string;
-  phone: string;
-  firmName: string;
-  inviteId: string;
-  distributorCode: string;
+  name?: string;
+  gstin?: string;
+  phone?: string;
+  firmName?: string;
+  inviteId?: string;
+  distributorCode?: string;
 
-  productVariantId: string;
-  sku: string;
+  productVariantId?: string;
+  sku?: string;
 }
 
 export interface BulkImportDataMdmerror {
@@ -402,23 +402,24 @@ export type BulkRecordMappingStatus =
   | 'EXISTING'
   | 'MAPPING_FOUND'
   | 'MAPPED_PARTIALLY'
-  | 'MAPPING_NOT_FOUND';
+  | 'MAPPING_NOT_FOUND'
+  | 'NEW';
 
 export interface ERPUploadBatchUpdateRequest {
   uploadBatchId: string;
   body: {
     id: string;
-    phone: string;
-    distributorCode: string;
-    customerDetails_companyName: string;
+    phone?: string;
+    distributorCode?: string;
+    customerDetails_companyName?: string;
 
-    parentSku: string;
+    parentSku?: string;
 
     mapping_status: any;
     mapping_criteria: any;
     mapping_selected: any;
     toBeProcessed: boolean;
-  };
+  }[];
   params: {
     isConfirmed: boolean;
   };
