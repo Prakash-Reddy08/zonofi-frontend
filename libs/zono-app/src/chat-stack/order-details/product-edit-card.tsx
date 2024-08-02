@@ -19,13 +19,18 @@ import { Tag } from '../../common';
 import { Strings } from '../../constants';
 import { colors, globalStyles } from '../../styles';
 import { AddToOrder } from './add-to-order';
+import { OrderEditActionType } from '../../types';
 
 interface Props {
   // data
   data: ComOrderDataLine;
   isEditable: boolean;
   //actions
-  onSave?: (updatedLine: ComOrderDataLine, isPriceUpdated?: boolean) => void;
+  onSave?: (
+    updatedLine: ComOrderDataLine,
+    isPriceUpdated?: boolean,
+    type?: OrderEditActionType
+  ) => void;
   onDelete?: (item: ComOrderDataLine) => void;
   onRemap?: (orderLine: ComOrderDataLine) => void;
   onOpenDiscountModal?: (line: ComOrderDataLine) => void;
@@ -72,7 +77,8 @@ export const ProductEditCard: React.FC<Props> = ({
         ...data,
         newPrice: Number(price),
       },
-      true
+      true,
+      OrderEditActionType.PRICE
     );
     setIsEdit(false);
   };
@@ -185,12 +191,16 @@ export const ProductEditCard: React.FC<Props> = ({
                   data={data}
                   isEdit={isDiscountEdit}
                   onRemoveDiscount={() => {
-                    onSave({
-                      ...data,
-                      discount: 0,
-                      // @ts-ignore
-                      discountType: data?.lineDiscount?.discountType,
-                    });
+                    onSave(
+                      {
+                        ...data,
+                        discount: 0,
+                        // @ts-ignore
+                        discountType: data?.lineDiscount?.discountType,
+                      },
+                      false,
+                      OrderEditActionType.DISCOUNT
+                    );
                   }}
                 />
               )}

@@ -12,6 +12,7 @@ import {
 import {
   AddProductToOrderModalType,
   InviteUserType,
+  OrderEditActionType,
   ProductCardType,
 } from '../../types';
 import { SearchView } from '../../common';
@@ -41,7 +42,11 @@ const defaultOrderLine: ComOrderDataLine = {
 };
 interface AddProductToOrderSearchViewProps {
   orderLines: ComOrderDataLine[];
-  onSave: (updatedLine: ComOrderDataLine, isPriceUpdated?: boolean) => void;
+  onSave: (
+    updatedLine: ComOrderDataLine,
+    isPriceUpdated?: boolean,
+    type?: OrderEditActionType
+  ) => void;
   onDelete: (item: ComOrderDataLine) => void;
   onAddNewProduct: (product: ProductVariants) => void;
   onRemapProduct: (product: ProductVariants) => void;
@@ -81,6 +86,7 @@ export const AddProductToOrderSearchView: React.FC<
     resetPageNo: () => {},
     searchKey: searchKey,
     customerId: customerId,
+    cfaId: !isDistributor ? orderLines?.[0]?.cfaId : null,
   });
 
   const renderItem = (item: ProductVariants) => {
