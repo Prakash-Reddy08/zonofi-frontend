@@ -52,7 +52,10 @@ export const ProductEditCard: React.FC<Props> = ({
   const [isAddToOrderFocus, setIsAddOrderFocus] = React.useState(false);
   const priceTextInputRef = React.useRef(null);
   const addToOrderRef = React.useRef(null);
-  const loggedInUser = useGetLoggedInUserType();
+  const isDistributor = useGetLoggedInUserType() === 'distributor';
+  const isUserPermittedToEditPrice = useGetIsUserPermitted([
+    'sales_order_price_edit',
+  ]);
 
   const isDistributor = useGetLoggedInUserType() === 'distributor';
   const isUserPermittedToEditPrice = useGetIsUserPermitted([

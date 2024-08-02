@@ -20,7 +20,6 @@ import {
   updateReorderCustomerId,
   useAppSelector,
   useCheckoutOrdersMutation,
-  useEditOrderMutation,
   useGetLoggedInUserType,
   useGetOrderDetailsMutation,
   useGetTrackPODetailsMutation,
