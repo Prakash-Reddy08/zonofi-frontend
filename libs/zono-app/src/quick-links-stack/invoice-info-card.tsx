@@ -200,6 +200,7 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
       />
     );
   };
+  
   return (
     <>
       {screen === 'payment' ? (
