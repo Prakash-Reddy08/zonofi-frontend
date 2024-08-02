@@ -28,8 +28,10 @@ const extractDataFromOrder = (
     customerName,
     customerId,
     total,
-    distributorName,
     notifyToBuyer,
+    createdByName,
+    distributorName,
+    distributorFirmName,
   } = data || {};
   const orderlines: ComOrderDataLine[] = lines?.map((line) => {
     const {
@@ -96,7 +98,8 @@ const extractDataFromOrder = (
     orderNumber: refOrderNumber,
     tax: Number(taxAmount),
     customerId,
-    customerName: customerName || distributorName || '',
+    orderedBy: createdByName || '',
+    customerName: distributorFirmName || distributorName || customerName || '',
     total: Number(total),
     notifyToBuyer: Boolean(notifyToBuyer),
   };
@@ -120,6 +123,8 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): ComOrderData => {
     orderedBy,
     total,
     notifyToBuyer,
+    customerName,
+    customerFirmName,
   } = data || {};
   const polines: ComOrderDataLine[] = lines?.map((line) => {
     const {
@@ -189,7 +194,8 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): ComOrderData => {
     orderNumber: refOrderNumber,
     tax: Number(tax),
     customerId,
-    customerName: orderedBy,
+    orderedBy: orderedBy,
+    customerName: customerFirmName || customerName,
     total: Number(total),
     notifyToBuyer: Boolean(notifyToBuyer),
   };
