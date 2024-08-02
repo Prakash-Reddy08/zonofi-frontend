@@ -8,6 +8,7 @@ import {
 import {
   Invoice,
   getCustomerInvite,
+  useDownloadOrderInvoiceMutation,
   useLazyGetDocumentsQuery,
   useLazyGetInvoiceDetailsQuery,
 } from '@zonofi/zono-money-store';
@@ -30,6 +31,8 @@ export const ViewInvoiceScreen: React.FC = () => {
   const [invoiceMedia, setInvoiceMedia] = useState<
     { url: string; name: string; type: string }[]
   >([]);
+  const [downloadInvoice, downloadInvoiceResponse] =
+    useDownloadOrderInvoiceMutation();
 
   useEffect(() => {
     fetch({
@@ -62,6 +65,41 @@ export const ViewInvoiceScreen: React.FC = () => {
     }
   }, [response]);
 
+  const fetchDownload = () => {
+    const downLoadOptions = {
+      invoiceIds: [invoiceData?.id],
+      downloadType: 'IL',
+      downloadFormat: 'text/csv',
+      includePayment: true,
+      startDate: '',
+      endDate: '',
+    };
+
+    downloadInvoice({
+      workspaceId: seller?.workspaceId,
+      body: {
+        ...downLoadOptions,
+        downloadType: 'AIOCD',
+        includeHeaders: true,
+      },
+    });
+  };
+
+  useEffect(() => {
+    if (downloadInvoiceResponse?.isSuccess && downloadInvoiceResponse?.data) {
+      const blob = new Blob([downloadInvoiceResponse?.data], {
+        type: `text/csv`,
+      });
+      const filename = `${invoiceData?.docNumber}.csv`;
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+  }, [downloadInvoiceResponse.data]);
+
   return (
     // <div className="screen" style={{ background: colors.cultured.color }}>
     //   <div className="container" style={{ height }}>
@@ -86,7 +124,10 @@ export const ViewInvoiceScreen: React.FC = () => {
     //     onPress={onConfirm}
     //   /> */}
     // </div>
-    <ViewInvoiceScreenLayout invoiceData={invoiceData} />
+    <ViewInvoiceScreenLayout
+      fetchDownload={fetchDownload}
+      invoiceData={invoiceData}
+    />
   );
 };
 
