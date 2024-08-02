@@ -1,8 +1,8 @@
-import { Invoice } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import { View, Text } from 'react-native';
+import { Invoice } from '@zonofi/seller-rtk-store';
 import { colors, globalStyles } from '../styles';
-import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
+import { ACTUAL_WIDTH, Strings } from '../constants';
 import moment from 'moment';
 import { getFormattedAmount } from '@zonofi/common';
 import {
@@ -23,6 +23,7 @@ interface InvoiceInfoCardProps {
   screen?: string;
   onPaymentInvoicePress?: (item: Invoice) => void;
   requiredThirdSection?: React.ReactNode;
+  onInfoCardPress?: () => void;
 }
 
 export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
@@ -31,6 +32,7 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
   screen = '',
   onPaymentInvoicePress,
   requiredThirdSection,
+  onInfoCardPress,
 }) => {
   const navigation = useNavigation();
   const invoiceStatus = {
@@ -80,20 +82,10 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
     return <SVGS.LatestInvoice />;
   };
 
-  const onPress = () => {
-    //@ts-ignore
-    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-      screen: ZONOAPPROUTES.INVOICE_DETAILS_SCREEN,
-      params: {
-        id: item?.id,
-      },
-    });
-  };
-
   const InvoiceInfoCardData = () => {
     return (
       <ThreeVerticalSectionsCard
-        onPress={onPress}
+        onPress={onInfoCardPress}
         containerStyles={[globalStyles.flex1, globalStyles.mV5]}
         disabled={screen === 'payment'}
         firstSection={
