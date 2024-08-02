@@ -91,39 +91,6 @@ export const CartScreenModalGroup = forwardRef(
       searchModalRef?.current?.present();
     };
 
-    // {
-    //   "id": 857760,
-    //   "divisionName": "Row crops",
-    //   "proratedLinePrice": 220,
-    //   "proratedLinePriceWithTax": 246.4,
-    //   "status": "MAPPED",
-    //   "orderLineId": 857760,
-    //   "productVariantId": 36872,
-    //   "linePrice": 220,
-    //   "linePriceWithTax": 246.4,
-    //   "discountedLinePrice": 220,
-    //   "discountedLinePriceWithTax": 246.4,
-    //   "unitPrice": 220,
-    //   "discountedUnitPrice": 220,
-    //   "CFA": "Indiranagar",
-    //   "quantity": 1,
-    //   "orderId": 29465,
-    //   "freeQuantity": 0,
-    //   "product": {
-    //     "sku": "406202402",
-    //     "productVariantId": 36872,
-    //     "MOQ": 1,
-    //     "description": "Paddy",
-    //     "name": "",
-    //     "packSize": 1
-    //   },
-    //   "promotionId": 0,
-    //   "CFAId": "5af2d2f7-d210-4f05-bfb3-ab6a9d7a80ba",
-    //   "divisionId": "d125482f-82ff-4f50-accf-3187bc72783a",
-    //   "modeOfOrder": "manual",
-    //   "taxCategory": "GST-12"
-    // }
-
     const showOrderLineDetailModal = (data: POLines) => {
       if (currentTabIndex === 0) {
         const temp: ComOrderDataLine = {
