@@ -143,7 +143,6 @@ export const CustomerCard: React.FC<Props> = ({
   return (
     <TouchableOpacity
       onPress={onCardPress}
-      disabled={isSales && !Boolean(data?.isActive)}
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,
         globalStyles.pH16,
