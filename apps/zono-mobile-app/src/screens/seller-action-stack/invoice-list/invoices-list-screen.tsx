@@ -51,6 +51,7 @@ export const InvoicesListScreen: FC<
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.INVOICE_LIST_SEARCH_SCREEN, {
       type,
+      isHideAddToCartOrOrder: true,
     });
   };
 

@@ -22,7 +22,7 @@ export const useNotificationServices = () => {
         body: body,
         android: {
           channelId,
-          smallIcon: 'ic_launcher_round',
+          smallIcon: 'ic_launcher',
           pressAction: {
             id: 'default',
           },
@@ -36,8 +36,10 @@ export const useNotificationServices = () => {
   }
 
   const navigateToOrderDetailScreen = (
-    orderId: string,
-    customerId?: string
+    orderId: string | number | object,
+    customerId: string | number | object,
+    pofileId?: string | number | object,
+    importSource?: string | number | object
   ) => {
     if (orderId) {
       NavigationService.navigate(ZONOAPPROUTES.ORDER_STACK, {

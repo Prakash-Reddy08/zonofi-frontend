@@ -2,6 +2,7 @@ import Animated, { SlideInRight, SlideOutLeft } from 'react-native-reanimated';
 import {
   AnimatedSearchBar,
   InvoiceSearchView,
+  ProductsScreenSearchView,
   Strings,
   colors,
   globalStyles,
@@ -20,7 +21,7 @@ export const InvoiceListSearchScreen: React.FC<
   const insets = useSafeAreaInsets();
   const { type } = route.params;
 
-  const onClose = () => {
+  const onCancel = () => {
     navigation.canGoBack && navigation.goBack();
   };
 
@@ -43,7 +44,7 @@ export const InvoiceListSearchScreen: React.FC<
         <AnimatedSearchBar
           onPress={() => {
             dispatch(updateSearchKey(''));
-            onClose();
+            onCancel();
           }}
           recentSearchType={
             type === Strings.INVOICE
@@ -60,7 +61,12 @@ export const InvoiceListSearchScreen: React.FC<
         {type === Strings.INVOICE ? (
           <InvoiceSearchView screen={'payment'} requiredThirdSection={<></>} />
         ) : (
-          <></>
+          <ProductsScreenSearchView
+            navigation={navigation}
+            route={route}
+            closeSearch={() => {}}
+            screen={'product'}
+          />
         )}
       </Animated.View>
     </>

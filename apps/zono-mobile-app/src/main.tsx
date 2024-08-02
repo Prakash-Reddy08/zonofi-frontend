@@ -5,7 +5,10 @@ import messaging from '@react-native-firebase/messaging';
 import App from './app/App';
 
 messaging().setBackgroundMessageHandler(async (remoteMessage) => {
-    console.log('setBackgroundMessageHandler remoteMessage ::-------->',remoteMessage)
+  console.log(
+    'setBackgroundMessageHandler remoteMessage ::-------->',
+    remoteMessage
+  );
 });
 
 AppRegistry.registerComponent('Zotok', () => App);

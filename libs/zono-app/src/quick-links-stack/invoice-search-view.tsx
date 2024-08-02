@@ -86,11 +86,11 @@ export const InvoiceSearchView: React.FC<InvoiceSearchViewProps> = ({
         onPaymentInvoicePress={
           screen === 'payment'
             ? (item: Invoice) => dispatch(updateAllSelectedItem(item))
-            : undefined
+            : () => {}
         }
         requiredThirdSection={requiredThirdSection}
         onInfoCardPress={
-          screen === 'payment' ? undefined : () => onInfoCardPress(item)
+          screen === 'payment' ? () => {} : () => onInfoCardPress(item)
         }
       />
     ),
