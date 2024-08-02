@@ -1,3 +1,5 @@
+import { Cfa } from '../products';
+
 interface DropdownInputProps {
   value: string;
   label: string;
@@ -349,7 +351,7 @@ export enum CustomerActions {
   AddCustomer = 'Add Customer',
   BulkUpload = 'Bulk Upload',
   BulkInvite = 'Bulk Invite',
-  DownloadCustomers = 'Download Customers'
+  DownloadCustomers = 'Download Customers',
 }
 
 export interface CustomerData {
@@ -743,8 +745,6 @@ export interface CustomerSearchCFA {
   divisions: CustomerSearchDivision[];
 }
 
-
-
 export interface CustomerSearchDivision {
   id: string;
   name: string;
@@ -894,7 +894,11 @@ export interface AllCustomersAssignedResponse {
   data?: CustomerAssignedDetail[] | null;
   status: string;
   statusCode: number;
+  filters: {
+    cfas: Cfa[];
+  };
 }
+
 export interface CustomerAssignedDetail {
   id: string;
   name: string;
@@ -916,8 +920,9 @@ export interface AllCustomersAssignedParams {
   workspaceId: string;
   teamMemberId: string;
   searchKey?: string;
+  dispatchFilter?: boolean;
+  fulfillmentLocationId?: string[];
 }
-
 export interface DownloadCustomerListRequest {
   workspaceId: string;
   body: {
