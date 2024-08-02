@@ -104,7 +104,7 @@ export const CustomerCard: React.FC<Props> = ({
   };
 
   const onCardPress = () => {
-    if ((isPrincipalOrIsCfa && Boolean(data.isActive)) || isSales) {
+    if (data?.isActive) {
       handleUpdateAndNavigate();
     } else {
       getCustomerDetails({
