@@ -1,0 +1,18 @@
+.header {
+  height: 36px;
+  display: flex;
+  justify-content: space-between;
+
+  &-left {
+    display: flex;
+    gap: 12px;
+    align-items: center
+  };
+}
+
+.table-section {
+  flex: 1;
+  border-radius: 6px;
+  background-color: white;
+  overflow: hidden;
+}
