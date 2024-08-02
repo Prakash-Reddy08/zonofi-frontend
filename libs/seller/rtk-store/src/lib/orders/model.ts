@@ -1343,6 +1343,7 @@ export interface PoOrderDetailsResponse {
   importSource: string;
   poNumber: string;
   customerName: string;
+  customerFirmName?: string;
   total: string;
   totalWithTax: string;
   tax: string;

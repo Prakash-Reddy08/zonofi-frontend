@@ -124,6 +124,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): ComOrderData => {
     total,
     notifyToBuyer,
     customerName,
+    customerFirmName,
   } = data || {};
   const polines: ComOrderDataLine[] = lines?.map((line) => {
     const {
@@ -194,7 +195,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): ComOrderData => {
     tax: Number(tax),
     customerId,
     orderedBy: orderedBy,
-    customerName: customerName,
+    customerName: customerFirmName || customerName,
     total: Number(total),
     notifyToBuyer: Boolean(notifyToBuyer),
   };
