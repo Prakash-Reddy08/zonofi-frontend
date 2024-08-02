@@ -91,9 +91,67 @@ export const CartScreenModalGroup = forwardRef(
       searchModalRef?.current?.present();
     };
 
+    // {
+    //   "id": 857760,
+    //   "divisionName": "Row crops",
+    //   "proratedLinePrice": 220,
+    //   "proratedLinePriceWithTax": 246.4,
+    //   "status": "MAPPED",
+    //   "orderLineId": 857760,
+    //   "productVariantId": 36872,
+    //   "linePrice": 220,
+    //   "linePriceWithTax": 246.4,
+    //   "discountedLinePrice": 220,
+    //   "discountedLinePriceWithTax": 246.4,
+    //   "unitPrice": 220,
+    //   "discountedUnitPrice": 220,
+    //   "CFA": "Indiranagar",
+    //   "quantity": 1,
+    //   "orderId": 29465,
+    //   "freeQuantity": 0,
+    //   "product": {
+    //     "sku": "406202402",
+    //     "productVariantId": 36872,
+    //     "MOQ": 1,
+    //     "description": "Paddy",
+    //     "name": "",
+    //     "packSize": 1
+    //   },
+    //   "promotionId": 0,
+    //   "CFAId": "5af2d2f7-d210-4f05-bfb3-ab6a9d7a80ba",
+    //   "divisionId": "d125482f-82ff-4f50-accf-3187bc72783a",
+    //   "modeOfOrder": "manual",
+    //   "taxCategory": "GST-12"
+    // }
+
     const showOrderLineDetailModal = (data: POLines) => {
-      let selectedLine = extractOrderLineFromPO(data);
-      setselectedLine(selectedLine);
+      if (currentTabIndex === 0) {
+        const temp: ComOrderDataLine = {
+          sequence: '',
+          skuCode: data.product?.sku,
+          title: data.product?.name,
+          moq: data.product?.MOQ,
+          quantity: data.quantity,
+          price: Number(data.unitPrice),
+          newPrice: Number(data.unitPrice),
+          total: Number(data.linePrice),
+          newQty: data.quantity,
+          productVariantId: data.productVariantId,
+          deleted: false,
+          isEdited: false,
+          promotionNames: [],
+          discountedPrice: Number(data?.discountedUnitPrice),
+          discountedTotal: Number(data?.discountedLinePrice),
+          promotionIds: [data.promotionId.toString()],
+          lineTax: (
+            Number(data?.linePriceWithTax) - Number(data?.linePrice)
+          ).toString(),
+        };
+        setselectedLine(temp);
+      } else {
+        const selectedLine = extractOrderLineFromPO(data);
+        setselectedLine(selectedLine);
+      }
       orderLineDetailModalRef?.current?.present();
     };
 
