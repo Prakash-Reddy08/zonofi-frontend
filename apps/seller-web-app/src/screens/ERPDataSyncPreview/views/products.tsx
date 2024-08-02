@@ -83,7 +83,7 @@ export const Products: React.FC<ProductsProps> = ({
             : value?.mapping_status;
         return {
           id: value?.id,
-          parentSku: value?.phone,
+          parentSku: value?.parentSku,
           mapping_status: mapping_status,
           mapping_criteria: value?.mapping_criteria,
           mapping_selected: value?.mapping_selected,
@@ -162,12 +162,13 @@ export const Products: React.FC<ProductsProps> = ({
                     i?.productVariantId?.toString() !== item?.mapping_selected
                 )
                 ?.map((option) => ({
-                  id: option?.inviteId,
-                  text1: option?.firmName,
-                  text2: option?.sku,
+                  id: option?.productVariantId?.toString(),
+                  text1: option?.name,
+                  text2: `sku: ${option?.sku}`,
                 }))) ||
             []
           }
+          optionsCustomClass="drop-down-option-item-column"
         />
       </div>
     );
@@ -416,6 +417,18 @@ export const Products: React.FC<ProductsProps> = ({
     return updateRecordAPIResponse?.isLoading;
   }, [updateRecordAPIResponse]);
 
+  const mappedValue = useMemo(() => {
+    return getProductsPreviewAPIResponse?.data?.records?.filter((i) => {
+      let isEdited = editedRecords?.[i?.id];
+
+      if (isEdited) {
+        i = editedRecords[i?.id];
+      }
+
+      return i?.mapping_selected && i?.mapping_selected?.length !== 0;
+    })?.length;
+  }, [getProductsPreviewAPIResponse, editedRecords]);
+
   useEffect(() => {
     if (uploadBatchId) {
       getProductsPreviewAPI({
@@ -464,33 +477,37 @@ export const Products: React.FC<ProductsProps> = ({
         {getProductsPreviewAPIResponse?.isFetching ? (
           <TableSkeleton columnCount={5} />
         ) : getProductsPreviewAPIResponse?.isSuccess ? (
-          <>
-            <AllInclusiveTable
-              headerPaddingLeft={32}
-              rowPaddingLeft={32}
-              columns={columns}
-              data={getColumnData() || []}
-              wrapperClassName={'fixActionColumn'}
-              showFixedColumnShadow={true}
-            />
-            <Footer
-              progressBar={{
-                totalValue:
-                  getProductsPreviewAPIResponse?.data?.records?.length,
-                mappedValue:
-                  getProductsPreviewAPIResponse?.data?.records?.filter(
-                    (i) =>
-                      i?.mapping_selected && i?.mapping_selected?.length !== 0
-                  )?.length,
-              }}
-              firstButtonText="Skip"
-              onClickFirstButton={() => onSkipStep()}
-              secondButtonText={'Confirm & Continue'}
-              onClickSecondButton={() => setOpenConfirmationModal(true)}
-            />
-          </>
+          getProductsPreviewAPIResponse?.data?.records?.length !== 0 ? (
+            <>
+              <AllInclusiveTable
+                headerPaddingLeft={32}
+                rowPaddingLeft={32}
+                columns={columns}
+                data={getColumnData() || []}
+                wrapperClassName={'fixActionColumn'}
+                showFixedColumnShadow={true}
+              />
+              <Footer
+                progressBar={{
+                  totalValue:
+                    getProductsPreviewAPIResponse?.data?.records?.length,
+                  mappedValue: mappedValue,
+                }}
+                firstButtonText="Skip"
+                onClickFirstButton={() => onSkipStep()}
+                secondButtonText={'Confirm & Continue'}
+                onClickSecondButton={() => setOpenConfirmationModal(true)}
+              />
+            </>
+          ) : (
+            <div className="erp-error-screen">
+              <span style={theme.fontConfig.regular}>No records found</span>
+            </div>
+          )
         ) : (
-          <span>Something went wrong!</span>
+          <div className="erp-error-screen">
+            <span style={theme.fontConfig.regular}>Something went wrong!</span>
+          </div>
         )}
       </div>
 

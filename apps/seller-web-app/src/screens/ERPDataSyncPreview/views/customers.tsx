@@ -420,6 +420,18 @@ export const Customers: React.FC<CustomersProps> = ({
     return updateRecordAPIResponse?.isLoading;
   }, [updateRecordAPIResponse]);
 
+  const mappedValue = useMemo(() => {
+    return getCustomersPreviewAPIResponse?.data?.records?.filter((i) => {
+      let isEdited = editedRecords?.[i?.id];
+
+      if (isEdited) {
+        i = editedRecords[i?.id];
+      }
+
+      return i?.mapping_selected && i?.mapping_selected?.length !== 0;
+    })?.length;
+  }, [getCustomersPreviewAPIResponse, editedRecords]);
+
   useEffect(() => {
     if (uploadBatchId) {
       getCustomersPreviewAPI({
@@ -469,33 +481,38 @@ export const Customers: React.FC<CustomersProps> = ({
       {getCustomersPreviewAPIResponse?.isFetching ? (
         <TableSkeleton columnCount={5} />
       ) : getCustomersPreviewAPIResponse?.isSuccess ? (
-        <>
-          <AllInclusiveTable
-            headerPaddingLeft={32}
-            rowPaddingLeft={32}
-            overrideCellWidth={true}
-            columns={columns}
-            data={getData() || []}
-            wrapperClassName={'fixActionColumn'}
-            showFixedColumnShadow={true}
-          />
-          <Footer
-            progressBar={{
-              totalValue: getCustomersPreviewAPIResponse?.data?.records?.length,
-              mappedValue:
-                getCustomersPreviewAPIResponse?.data?.records?.filter(
-                  (i) =>
-                    i?.mapping_selected && i?.mapping_selected?.length !== 0
-                )?.length,
-            }}
-            firstButtonText="Skip"
-            onClickFirstButton={() => onSkipStep()}
-            secondButtonText={'Confirm & Continue'}
-            onClickSecondButton={() => setOpenConfirmationModal(true)}
-          />
-        </>
+        getCustomersPreviewAPIResponse?.data?.records?.length !== 0 ? (
+          <>
+            <AllInclusiveTable
+              headerPaddingLeft={32}
+              rowPaddingLeft={32}
+              overrideCellWidth={true}
+              columns={columns}
+              data={getData() || []}
+              wrapperClassName={'fixActionColumn'}
+              showFixedColumnShadow={true}
+            />
+            <Footer
+              progressBar={{
+                totalValue:
+                  getCustomersPreviewAPIResponse?.data?.records?.length,
+                mappedValue: mappedValue,
+              }}
+              firstButtonText="Skip"
+              onClickFirstButton={() => onSkipStep()}
+              secondButtonText={'Confirm & Continue'}
+              onClickSecondButton={() => setOpenConfirmationModal(true)}
+            />
+          </>
+        ) : (
+          <div className="erp-error-screen">
+            <span style={theme.fontConfig.regular}>No records found</span>
+          </div>
+        )
       ) : (
-        <span>Something went wrong!</span>
+        <div className="erp-error-screen">
+          <span style={theme.fontConfig.regular}>Something went wrong!</span>
+        </div>
       )}
       <CustomerListDrawer
         open={openCustomerListDrawer?.open}
