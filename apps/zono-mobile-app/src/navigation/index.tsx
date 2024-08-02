@@ -53,7 +53,6 @@ export const AuthNavigator = () => {
 };
 
 export const MainAppNavigator = () => {
-  const isPharmConnect = UltimateConfig.APP === AppName.PHARMCONNECT;
   return (
     <RootStack.Group screenOptions={{ headerShown: false }}>
       <RootStack.Screen
