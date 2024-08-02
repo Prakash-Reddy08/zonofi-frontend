@@ -6,11 +6,14 @@ import {
   dispatch,
   ErrorVariants,
   getCurrentChannel,
+  getSelectedPrincipalAccount,
   getToken,
   showToast,
   store,
   updateCurrentChannel,
+  updateSelectedPrincipal,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   ConversationModalGroup,
@@ -36,7 +39,8 @@ type MessageActionsPressProps = Partial<
 export const ConversationScreen: React.FC = () => {
   const ref = React.useRef<ConversationModalRef>(null);
   const channel = useAppSelector(getCurrentChannel);
-
+  const selectedPrincipal = getSelectedPrincipalAccount(store?.getState());
+  const isDistributor = useGetLoggedInUserType() === 'distributor';
   const {
     channelName,
     customers = [],
@@ -122,7 +126,20 @@ export const ConversationScreen: React.FC = () => {
   } Members`;
 
   const navigation = useNavigation();
+  const onUpdateSelectedPrincipal = () => {
+    dispatch(
+      updateSelectedPrincipal({
+        ...selectedPrincipal,
+        inviteId: '',
+        principalWorkspaceId: '',
+        spaceName: '',
+      })
+    );
+  };
   const onGoBack = () => {
+    if (isDistributor) {
+      onUpdateSelectedPrincipal();
+    }
     dispatch(updateCurrentChannel(''));
     navigation.canGoBack && navigation.goBack();
   };

@@ -1,9 +1,12 @@
 import { useNavigation } from '@react-navigation/native';
 import {
   ChannelDetails,
+  dispatch,
   getSelectedPrincipalAccount,
   getWorkspaceId,
   store,
+  updateSelectedPrincipal,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_WIDTH,
@@ -31,13 +34,29 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
   const { fetchChannelDetails } = useFetchChannelDetails();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const [isloading, setIsloading] = useState(false);
-
+  const isDistributor = useGetLoggedInUserType() === 'distributor';
   const sellerWorkspaceId =
     selectedPrincipal?.principalWorkspaceId ||
     data.sellerWorkspaceId ||
     workspaceId;
 
+  const sellerWorkSpaceName = data?.channelName || '';
+
+  const onUpdateSelectedPrincipal = () => {
+    dispatch(
+      updateSelectedPrincipal({
+        ...selectedPrincipal,
+        inviteId: data.customerId,
+        principalWorkspaceId: sellerWorkspaceId,
+        spaceName: sellerWorkSpaceName,
+      })
+    );
+  };
+
   const handleChannelResponse = () => {
+    if (isDistributor) {
+      onUpdateSelectedPrincipal();
+    }
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
       screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
