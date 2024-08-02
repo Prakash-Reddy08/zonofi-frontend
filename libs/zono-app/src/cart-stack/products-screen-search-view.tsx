@@ -41,7 +41,7 @@ export const ProductsScreenSearchView: React.FC<
       recordsFound={totalProducts}
       searchListElement={(item) => (
         <ProductsInfoCard
-          onPress={(id) => {
+          onProductCardPress={(id) => {
             closeSearch();
             if (!fromCart)
               navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {

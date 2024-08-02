@@ -13,10 +13,12 @@ import {
   clearAppliedFilter,
   dispatch,
   getActivePoOrderFiles,
+  getAllSelectedItems,
   getCategoriesList,
   getIsDistributorFlow,
   getSelectedPrincipalAccount,
   store,
+  updateAllSelectedItem,
   updateCategoriesChipList,
   useAppSelector,
   useGetCfaProductsListMutation,
@@ -89,6 +91,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   const loggedInUserType = useGetLoggedInUserType();
   const isDistributorFlow = useAppSelector(getIsDistributorFlow);
   const isNotDistributor = loggedInUserType !== InviteUserType.DISTRIBUTOR;
+  const allSelectedItems = useAppSelector(getAllSelectedItems);
 
   const cartData = useAppSelector(getActivePoOrderFiles)?.filter(
     (file) => file.importSource === ImportSourceEnum.MANUAL
@@ -182,6 +185,33 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   };
 
   useEffect(() => {
+    if (
+      !config.loading &&
+      !config.paginatedLoading &&
+      FetchProductsResponse?.data
+    ) {
+      let updatedProducts: ProductVariants[];
+      onTotalProductUpdate(totalProducts);
+      if (screen === 'product') {
+        updatedProducts = productsData.map((product) => ({
+          ...product,
+          isSelected: allSelectedItems.some(
+            (existingItem) => existingItem.id === product.id
+          ),
+        }));
+      } else {
+        updatedProducts = productsData;
+      }
+
+      if (pageNo === 1) {
+        setProductsList(updatedProducts);
+      } else {
+        setProductsList((prevData) => [...prevData, ...updatedProducts]);
+      }
+    }
+  }, [FetchProductsResponse, config, allSelectedItems, screen, pageNo]);
+
+  useEffect(() => {
     if (screen !== 'product') {
       collectionList({
         sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
@@ -202,21 +232,6 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   };
 
   useEffect(() => {
-    if (
-      !config.loading &&
-      !config.paginatedLoading &&
-      FetchProductsResponse?.data
-    ) {
-      onTotalProductUpdate(totalProducts);
-      if (pageNo === 1) {
-        setProductsList(productsData);
-      } else {
-        setProductsList((prevData) => [...prevData, ...productsData]);
-      }
-    }
-  }, [productsData]);
-
-  useEffect(() => {
     paginate(
       FetchProductsResponse,
       FetchProductsResponse?.data?.products,
@@ -224,22 +239,27 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     );
   }, [FetchProductsResponse]);
 
+  const onProductCardPress = (id: number) => {
+    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      screen: ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN,
+      params: { id: id },
+    });
+  };
+
   const renderItem = React.useCallback(
     ({ item, index }) => (
       <ProductsInfoCard
-        onPress={(id) => {
-          navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-            screen: ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN,
-            params: { id: id },
-          });
-        }}
+        onProductCardPress={(id) => onProductCardPress(id)}
         isHideAddToCartOrOrder={route?.params?.isHideAddToCartOrOrder}
         item={item}
         index={index}
         screen={screen}
+        onProductItemPress={(item: ProductVariants) =>
+          dispatch(updateAllSelectedItem(item))
+        }
       />
     ),
-    []
+    [screen]
   );
 
   useFocusEffect(
@@ -260,6 +280,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     <>
       <StatusBar translucent backgroundColor={'transparent'} />
       <AnimatedFlashList
+        extraData={productsList}
         data={productsList}
         onScroll={RNAnimated.event(
           [

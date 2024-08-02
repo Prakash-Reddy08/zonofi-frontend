@@ -12,7 +12,6 @@ import {
 import { SVGS } from '../assets';
 import { Tag } from '../common';
 import { Divider } from 'react-native-paper';
-import { useNavigation } from '@react-navigation/native';
 import { camelCase, startCase } from 'lodash';
 import Icon from 'react-native-easy-icon';
 import { TouchableOpacity } from 'react-native';
@@ -34,7 +33,6 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
   requiredThirdSection,
   onInfoCardPress,
 }) => {
-  const navigation = useNavigation();
   const invoiceStatus = {
     PD: {
       color: colors['lightTheme'].limeGreen,

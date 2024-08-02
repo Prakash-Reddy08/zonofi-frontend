@@ -42,6 +42,7 @@ export const InvoicesListScreen: FC<
     navigation.navigate(ZONOAPPROUTES.INVOICE_PREVIEW_SCREEN, {
       data: allSelectedItems,
       channel: channel,
+      type,
     });
   };
 

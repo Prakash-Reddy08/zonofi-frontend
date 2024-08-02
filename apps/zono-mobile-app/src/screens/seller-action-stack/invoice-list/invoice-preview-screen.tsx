@@ -4,6 +4,7 @@ import {
   ACTUAL_WIDTH,
   GradientButton,
   InvoiceInfoCard,
+  ProductsInfoCard,
   Strings,
   TopHeader,
   ZONOAPPROUTES,
@@ -11,7 +12,7 @@ import {
   globalStyles,
 } from '@zonofi/zono-app';
 import {
-  Invoice,
+  MessageType,
   TrackEventType,
   getAllSelectedItems,
   getLoaderState,
@@ -23,8 +24,8 @@ import { isEmpty } from 'lodash';
 import { SellerActionStackNavProps } from 'apps/zono-mobile-app/src/navigation';
 
 interface ThirdSectionProps {
-  onRemovePress: (item: Invoice) => void;
-  item: Invoice;
+  onRemovePress: (item: any) => void;
+  item: any;
 }
 
 const ThirdSection: FC<ThirdSectionProps> = ({ onRemovePress, item }) => (
@@ -49,38 +50,96 @@ const ThirdSection: FC<ThirdSectionProps> = ({ onRemovePress, item }) => (
 export const InvoicePreviewScreen: FC<
   SellerActionStackNavProps<'InvoicePreviewScreen'>
 > = ({ navigation, route }) => {
-  const { data, channel } = route.params;
-  const [invoiceData, setInvoiceData] = useState<Invoice[]>(data || []);
+  const { data, channel, type, isHideAddToCartOrOrder } = route.params;
+  const [selectedData, setSelectedData] = useState<any[]>(data || []);
   const loader = useAppSelector(getLoaderState);
   const allSelectedItems = useAppSelector(getAllSelectedItems);
+
+  const messageData =
+    type === Strings.INVOICE
+      ? allSelectedItems.map((invoice) => {
+          const { id, docNumber, dueDate, invoiceAmount, docs } = invoice;
+          return {
+            id,
+            docNumber,
+            dueDate,
+            invoiceAmount,
+            docs,
+          };
+        })
+      : allSelectedItems.map((product) => {
+          const {
+            id,
+            isActive,
+            minOrderQty,
+            name,
+            price,
+            promotion,
+            sku,
+            taxCategory,
+          } = product;
+          return {
+            id,
+            isActive,
+            minOrderQty,
+            name,
+            price,
+            promotion,
+            sku,
+            taxCategory,
+          };
+        });
 
   const { handleSentPress } = useSendAction({
     allSelectedItems,
     navigation,
     successScreen: ZONOAPPROUTES.CONVERSATION_SCREEN,
-    trackeventType: TrackEventType.SEND_INVOICES,
+    trackeventType:
+      type === Strings.INVOICE
+        ? TrackEventType.SEND_INVOICES
+        : TrackEventType.SEND_PRICE_ENQUIRY,
+    messageType:
+      type === Strings.INVOICE
+        ? MessageType.INVOICE_LIST
+        : MessageType.PRICE_LIST,
+    messageData: messageData,
   });
 
   useEffect(() => {
-    setInvoiceData(data);
+    setSelectedData(data);
   }, [data]);
 
-  const handleRemovePress = (item: Invoice) => {
-    setInvoiceData((prevData) =>
-      prevData.filter((invoice) => invoice.id !== item.id)
+  const handleRemovePress = (item: any) => {
+    setSelectedData((prevData) =>
+      prevData.filter((itemData) => itemData.id !== item.id)
     );
   };
 
-  const renderInvoiceItem = ({ item }: { item: Invoice }) => (
-    <InvoiceInfoCard
-      key={item.id}
-      item={item}
-      screen="preview"
-      requiredThirdSection={
-        <ThirdSection onRemovePress={handleRemovePress} item={item} />
-      }
-    />
-  );
+  const renderSelectedItem = ({ item }: { item: any }) => {
+    if (type === Strings.INVOICE) {
+      return (
+        <InvoiceInfoCard
+          key={item.id}
+          item={item}
+          screen="preview"
+          requiredThirdSection={
+            <ThirdSection onRemovePress={handleRemovePress} item={item} />
+          }
+        />
+      );
+    } else {
+      return (
+        <ProductsInfoCard
+          isHideAddToCartOrOrder={isHideAddToCartOrOrder}
+          item={item}
+          screen="preview"
+          requiredThirdSection={
+            <ThirdSection onRemovePress={handleRemovePress} item={item} />
+          }
+        />
+      );
+    }
+  };
 
   return (
     <View
@@ -92,8 +151,10 @@ export const InvoicePreviewScreen: FC<
     >
       <TopHeader
         headerText={Strings.PREVIEW}
-        onGoBack={navigation.canGoBack ? navigation.goBack : undefined}
-        subHeaderText={`${Strings.SEND_INVOICE} / ${Strings.THREADS} / ${channel?.channelName}`}
+        onGoBack={navigation.canGoBack && navigation.goBack}
+        subHeaderText={`${
+          type === Strings.INVOICE ? Strings.SEND_INVOICE : Strings.SEND_PRICE
+        } / ${Strings.THREADS} / ${channel?.channelName}`}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
         truncateText={false}
       />
@@ -112,17 +173,17 @@ export const InvoicePreviewScreen: FC<
             { color: colors['lightTheme'].black },
           ]}
         >
-          {`${invoiceData.length} ${Strings.INVOICE}${
-            invoiceData.length > 1 ? 's' : ''
-          } ${Strings.SELELCTED}`}
+          {`${selectedData.length} ${
+            type === Strings.INVOICE ? Strings.INVOICE : Strings.PRICE
+          }${selectedData.length > 1 ? 's' : ''} ${Strings.SELELCTED}`}
         </Text>
       </View>
 
       <View style={[globalStyles.flex1, globalStyles.pH16]}>
         <FlatList
-          data={invoiceData}
+          data={selectedData}
           showsVerticalScrollIndicator={false}
-          renderItem={renderInvoiceItem}
+          renderItem={renderSelectedItem}
           contentContainerStyle={globalStyles.pB80}
           keyExtractor={(item) => item.id.toString()}
         />
@@ -138,11 +199,11 @@ export const InvoicePreviewScreen: FC<
       >
         <GradientButton
           onPress={handleSentPress}
-          text={`${Strings.SEND} ${invoiceData.length} ${Strings.INVOICE}${
-            invoiceData.length > 1 ? 's' : ''
-          }`}
+          text={`${Strings.SEND} ${selectedData.length} ${
+            type === Strings.INVOICE ? Strings.INVOICE : Strings.PRICE
+          }${selectedData.length > 1 ? 's' : ''}`}
           gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
-          disabled={isEmpty(invoiceData)}
+          disabled={isEmpty(selectedData)}
           isLoading={loader}
         />
       </View>

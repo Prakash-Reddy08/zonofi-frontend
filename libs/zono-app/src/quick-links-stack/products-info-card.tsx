@@ -22,7 +22,7 @@ import { SVGS } from '../assets';
 
 interface ProductsInfoCardProps {
   item: ProductVariants;
-  onPress: (id: number) => void;
+  onProductCardPress?: (id: number) => void;
   index?: number;
   type?: ProductCardType;
   orderLine?: ComOrderDataLine;
@@ -33,10 +33,12 @@ interface ProductsInfoCardProps {
   isRemap?: boolean;
   isHideAddToCartOrOrder?: boolean;
   screen?: string;
+  onProductItemPress?: (item: ProductVariants) => void;
+  requiredThirdSection?: React.ReactNode;
 }
 const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   item,
-  onPress,
+  onProductCardPress,
   index,
   type = ProductCardType.PRODUCT,
   orderLine,
@@ -47,6 +49,8 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   isRemap,
   isHideAddToCartOrOrder = false,
   screen = '',
+  onProductItemPress,
+  requiredThirdSection,
 }) => {
   const CategoryList = useAppSelector(getCategoriesList);
   const cfaId = item?.cfas ? item?.cfas[0]?.cfaId : '';
@@ -59,7 +63,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
     return (
       <ThreeVerticalSectionsCard
         border={true}
-        onPress={() => onPress(item?.id)}
+        onPress={() => onProductCardPress(item?.id)}
         containerStyles={[
           globalStyles.pV12,
           globalStyles.mV6,
@@ -187,47 +191,52 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
           </View>
         }
         thirdSection={
-          <>
-            <Divider style={[globalStyles.divider, globalStyles.mT10]} />
-            <View
-              style={[
-                globalStyles.flexRowAlCenterJcSpaceBetn,
-                globalStyles.mT12,
-              ]}
-            >
-              <View style={[globalStyles.flexRowAlBaselineJcStart]}>
-                <Text style={[globalStyles.textSecondaryGreyHmedium14]}>
-                  {Strings.PTS}
-                </Text>
-                <Text
-                  style={[
-                    globalStyles.ttHovesDemiBold18,
-                    globalStyles.mL4,
-                    { color: colors['lightTheme'].textPrimary },
-                  ]}
-                >
-                  {getFormattedAmount((item.price ?? 0) / 100)}
-                </Text>
+          requiredThirdSection ? (
+            requiredThirdSection
+          ) : (
+            <>
+              <Divider style={[globalStyles.divider, globalStyles.mT10]} />
+              <View
+                style={[
+                  globalStyles.flexRowAlCenterJcSpaceBetn,
+                  globalStyles.mT12,
+                ]}
+              >
+                <View style={[globalStyles.flexRowAlBaselineJcStart]}>
+                  <Text style={[globalStyles.textSecondaryGreyHmedium14]}>
+                    {Strings.PTS}
+                  </Text>
+                  <Text
+                    style={[
+                      globalStyles.ttHovesDemiBold18,
+                      globalStyles.mL4,
+                      { color: colors['lightTheme'].textPrimary },
+                    ]}
+                  >
+                    {getFormattedAmount((item.price ?? 0) / 100)}
+                  </Text>
+                </View>
+                {!isHideAddToCartOrOrder &&
+                  type === ProductCardType.PRODUCT && (
+                    <AddToCart
+                      selectedOrder={item}
+                      variant={AddToCartVariant.LIST}
+                    />
+                  )}
+                {!isHideAddToCartOrOrder && type === ProductCardType.ORDER && (
+                  <AddToOrder
+                    data={orderLine}
+                    product={item}
+                    isRemap={isRemap}
+                    onSave={onSave}
+                    onDelete={onDelete}
+                    onAddNewProduct={onAddNewProduct}
+                    onRemapProduct={onRemapProduct}
+                  />
+                )}
               </View>
-              {!isHideAddToCartOrOrder && type === ProductCardType.PRODUCT && (
-                <AddToCart
-                  selectedOrder={item}
-                  variant={AddToCartVariant.LIST}
-                />
-              )}
-              {!isHideAddToCartOrOrder && type === ProductCardType.ORDER && (
-                <AddToOrder
-                  data={orderLine}
-                  product={item}
-                  isRemap={isRemap}
-                  onSave={onSave}
-                  onDelete={onDelete}
-                  onAddNewProduct={onAddNewProduct}
-                  onRemapProduct={onRemapProduct}
-                />
-              )}
-            </View>
-          </>
+            </>
+          )
         }
       />
     );
@@ -235,28 +244,29 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
 
   return screen === 'product' ? (
     <TouchableOpacity
-      onPress={() => {}}
+      onPress={() => onProductItemPress(item)}
       activeOpacity={0.7}
       style={[
         globalStyles.borderRd8,
         globalStyles.mV4,
-        globalStyles.pL10,
+        globalStyles.pL8,
         globalStyles.flexRow,
-        // item.isSelected && globalStyles.borderWidth2,
+        item?.isSelected && globalStyles.borderWidth2,
         {
           backgroundColor: colors['lightTheme'].secondary,
-          // borderColor: item.isSelected ? colors['lightTheme'].brandiesBlue : '',
+          borderColor: item?.isSelected
+            ? colors['lightTheme'].brandiesBlue
+            : '',
         },
       ]}
     >
       <Icon
         type={'material-community'}
-        name={'checkbox-blank-outline'}
+        name={item?.isSelected ? 'checkbox-marked' : 'checkbox-blank-outline'}
         color={
-          // item.isSelected
-          //   ? colors['lightTheme'].brandiesBlue
-          //   :
-          colors['lightTheme'].textSecondaryGRey
+          item?.isSelected
+            ? colors['lightTheme'].brandiesBlue
+            : colors['lightTheme'].textSecondaryGRey
         }
         size={16}
         style={[globalStyles.mT32]}

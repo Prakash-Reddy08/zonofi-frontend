@@ -729,6 +729,8 @@ export type SellerActionStackParamList = {
   InvoicePreviewScreen: {
     data: any[];
     channel: any;
+    type: string;
+    isHideAddToCartOrOrder?: boolean;
   };
   InvoiceListSearchScreen: { type: string };
 };
