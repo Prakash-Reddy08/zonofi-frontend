@@ -34,7 +34,7 @@ import {
   ThemeContext,
   colors,
 } from '@zonofi/shared';
-import _, { isArray, isEmpty } from 'lodash';
+import _, { isArray, isEmpty, isNull } from 'lodash';
 import { AddToCart, OfferTooltip } from '@zonofi/seller-design-system';
 import { FindAndMapProduct } from '@zonofi/commerce-orders-stack';
 import { ProductDetailsDrawer } from '@zonofi/commerce-products-stack';
@@ -100,12 +100,12 @@ export const OrdersCart: React.FC = () => {
 
   const getCustomerId = () => {
     let customerId = null;
-    if (loggedInUserType === 'cfa' && selectedCustomer?.id) {
-      customerId = selectedCustomer.id;
-    } else if (loggedInUserType !== 'cfa') {
-      customerId = selectedPrincipal.inviteId;
+    if ((loggedInUserType === 'cfa' || loggedInUserType === 'sales')  && selectedCustomer?.id) {
+      customerId = selectedCustomer?.id;
+    } else if (loggedInUserType !== 'cfa' && selectedPrincipal.inviteId) {
+      customerId = selectedPrincipal?.inviteId;
     }
-    return customerId || '';
+    return customerId;
   };
 
   const createFetchBody = (customerId: string) => ({
@@ -116,7 +116,7 @@ export const OrdersCart: React.FC = () => {
 
   const getCartList = () => {
     const customerId = getCustomerId();
-    if (!_.isNull(customerId) && !_.isEmpty(customerId)) {
+    if (!isNull(customerId)) {
       fetch({
         workspaceId:
           principalWorkspaceDetails?.sellerId ||

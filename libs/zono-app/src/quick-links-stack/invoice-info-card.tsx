@@ -22,6 +22,7 @@ interface InvoiceInfoCardProps {
   isShowCustomerName?: boolean;
   screen?: string;
   onPaymentInvoicePress?: (item: Invoice) => void;
+  requiredThirdSection?: React.ReactNode;
 }
 
 export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
@@ -29,6 +30,7 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
   isShowCustomerName,
   screen = '',
   onPaymentInvoicePress,
+  requiredThirdSection,
 }) => {
   const navigation = useNavigation();
   const invoiceStatus = {
@@ -174,29 +176,36 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
           </View>
         }
         thirdSection={
-          <View
-            style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pT16]}
-          >
-            <HeaderWithSub
-              header={Strings.AMOUNT_PAID}
-              sub={getFormattedAmount(item?.paidAmount)}
-              subColor={colors['lightTheme'].limeGreen}
-              containerStyle={globalStyles.flex1}
-            />
-            <HeaderWithSub
-              header={Strings.BAlANCE_AMOUNT}
-              sub={getFormattedAmount(
-                (item?.invoiceAmount || 0) - (item?.paidAmount || 0)
-              )}
-              subColor={colors['lightTheme'].orange}
-              containerStyle={globalStyles.flex1}
-            />
-            <HeaderWithSub
-              header={Strings.PAYMENT_ID}
-              sub={item?.payments?.[0]?.paymentRefCode || '-'}
-              containerStyle={globalStyles.flex1}
-            />
-          </View>
+          requiredThirdSection ? (
+            requiredThirdSection
+          ) : (
+            <View
+              style={[
+                globalStyles.flexRowAlCenterJcSpaceBetn,
+                globalStyles.pT16,
+              ]}
+            >
+              <HeaderWithSub
+                header={Strings.AMOUNT_PAID}
+                sub={getFormattedAmount(item?.paidAmount)}
+                subColor={colors['lightTheme'].limeGreen}
+                containerStyle={globalStyles.flex1}
+              />
+              <HeaderWithSub
+                header={Strings.BAlANCE_AMOUNT}
+                sub={getFormattedAmount(
+                  (item?.invoiceAmount || 0) - (item?.paidAmount || 0)
+                )}
+                subColor={colors['lightTheme'].orange}
+                containerStyle={globalStyles.flex1}
+              />
+              <HeaderWithSub
+                header={Strings.PAYMENT_ID}
+                sub={item?.payments?.[0]?.paymentRefCode || '-'}
+                containerStyle={globalStyles.flex1}
+              />
+            </View>
+          )
         }
       />
     );

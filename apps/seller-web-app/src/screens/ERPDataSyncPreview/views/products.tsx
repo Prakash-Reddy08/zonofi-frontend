@@ -3,6 +3,7 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ERPDataSyncProductConfig } from '../configs/products';
 import {
   BulkImportDataRecord,
+  ERPMappingSuggested,
   ListInputItemOptions,
   getWorkspaceId,
   useAppSelector,
@@ -23,25 +24,20 @@ import {
 } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
 import './views.scss';
-import { confirmModalDummyDataProducts, optionsArray } from '../dummydata';
+import { confirmModalDummyDataProducts } from './modalData';
 import { DropDown } from './drop-down';
 import TextPair from './text-pair';
-import { ERPData, MappingStatusTagType } from '../model';
 import { MappingStatusTag } from './mapping-status-tag';
 import { ProductListDrawer } from '@zonofi/commerce-products-stack';
 import Footer from './footer';
 
 interface ProductsProps {
-  erpData: ERPData;
-  updateErpData: (updatedData: ERPData) => void;
   onSkipStep: () => any;
   onContinue: () => any;
   uploadBatchId: string;
 }
 
 export const Products: React.FC<ProductsProps> = ({
-  erpData,
-  updateErpData,
   onSkipStep,
   onContinue,
   uploadBatchId,
@@ -49,11 +45,11 @@ export const Products: React.FC<ProductsProps> = ({
   const { theme } = useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
 
-  const [openProductListDrawer, setOpenProductListDrawer] = useState(true);
+  const [openProductListDrawer, setOpenProductListDrawer] = useState(false);
   const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
   // const [productsData, setProductsData] = useState<BulkImportDataRecord[]>([]);
 
-  const [getProductsListAPI, getProductsListAPIResponse] =
+  const [getProductsPreviewAPI, getProductsPreviewAPIResponse] =
     useLazyGetBulkImportDataQuery();
 
   const columns = useReactTableCell(
@@ -64,24 +60,37 @@ export const Products: React.FC<ProductsProps> = ({
     ''
   );
 
-  const getProductDetails = (text) => {
+  const getProductDetails = (
+    item: BulkImportDataRecord,
+    isMapped: boolean,
+    mappedTo: ERPMappingSuggested
+  ) => {
     return (
       <div className="erp-title-with-dropdown">
         <span style={{ ...theme.fontConfig.semiBold, fontSize: '14px' }}>
-          {text}
+          {item?.name}
         </span>
         <DropDown
-          selectedValue={'Bb Royal Toor Dal - Desi, 1 Kg'}
+          master="Products"
+          selectedValue={
+            isMapped ? mappedTo?.firmName : 'Create as New Product'
+          }
           hideAvatar={true}
+          showCreateNew={true}
           onSelectOption={(option) => {
             console.log('selected val: ', option);
           }}
-          options={optionsArray.map((option, index) => ({
-            id: index.toString(),
-            text1: option.name,
-            text2: option.phone,
-          }))}
-          master="Products"
+          options={
+            (item?.mapping_suggested &&
+              item?.mapping_suggested
+                ?.filter((i) => i?.productVariantId !== item?.mapping_selected)
+                ?.map((option, index) => ({
+                  id: option?.productVariantId,
+                  text1: option?.name,
+                  text2: option?.sku,
+                }))) ||
+            []
+          }
           showViewAll={true}
           onClickViewAll={() => {
             console.log('clicked');
@@ -108,8 +117,36 @@ export const Products: React.FC<ProductsProps> = ({
     return (
       <TextPair
         firstText={getFormattedAmount(text1)}
-        secondText={text2 && getFormattedAmount(text2)}
+        secondText={(text2 && getFormattedAmount(text2)) || ''}
       />
+    );
+  };
+
+  const getMappingBasedOnText = (key: string) => {
+    const getKey = () => {
+      switch (key) {
+        case 'SKU':
+          return 'Sku';
+        case 'PRODUCT_NAME':
+          return 'Product Name';
+        case 'DOC_NUMBER':
+          return 'Doc Number';
+        default:
+          return null;
+      }
+    };
+
+    return (
+      <span
+        style={{
+          color: '#414854',
+          fontSize: 12,
+          ...theme.fontConfig.italic,
+        }}
+      >
+        Mapping based on
+        <span style={theme.fontConfig.semiBoldItalic}>{getKey()}</span>
+      </span>
     );
   };
 
@@ -125,24 +162,34 @@ export const Products: React.FC<ProductsProps> = ({
   // };
 
   const getColumnData = () => {
-    return getProductsListAPIResponse?.data?.records?.map((item, index) => {
+    return getProductsPreviewAPIResponse?.data?.records?.map((item, index) => {
+      let isMapped = false;
+      let mappedTo: ERPMappingSuggested = null;
+      if (item?.mapping_selected && item?.mapping_selected?.length !== 0) {
+        isMapped = true;
+        mappedTo = item?.mapping_suggested?.filter(
+          (i) => i?.inviteId === item?.mapping_selected
+        )?.[0];
+      }
+
       return {
         sNo: index + 1,
         updateData: renderCheckbox(item?.toBeProcessed, false, index),
-        productName: getProductDetails(item.name),
-        sku: (
-          <TextPair
-            firstText={item.productVariants_sku}
-            secondText={'N/A'}
-          />
-        ),
-        buyingPrice: getPrice(item.productVariants_MRP, 1),
-        sellingPrice: getPrice(Number(item.productVariants_PTR),1),
-        margin: getPrice(25,1),
-        packSize: item.productVariants_packSize,
+        productName: getProductDetails(item, isMapped, mappedTo),
+        sku: <TextPair firstText={item?.parentSku} secondText={'N/A'} />,
+        buyingPrice: getPrice(item?.productVariants_MRP, 0),
+        sellingPrice: getPrice(Number(item?.productVariants_PTR), 0),
+        margin: getPrice(0, 0),
+        packSize: item?.productVariants_packSize || '-',
         mappingStatus: (
           <MappingStatusTag
-            status={item?.mapping_status as MappingStatusTagType}
+            status={item?.mapping_status}
+            entity="PRODUCT"
+            subText={
+              isMapped
+                ? getMappingBasedOnText(item?.mapping_criteria?.criteria)
+                : ''
+            }
           />
         ),
       };
@@ -179,7 +226,7 @@ export const Products: React.FC<ProductsProps> = ({
   };
 
   useEffect(() => {
-    getProductsListAPI({
+    getProductsPreviewAPI({
       uploadBatchId: uploadBatchId,
       params: {
         entity: 'PRODUCT_MASTER',
@@ -190,10 +237,10 @@ export const Products: React.FC<ProductsProps> = ({
   }, []);
 
   useEffect(() => {
-    if (getProductsListAPIResponse.isSuccess) {
-      // setProductsData(getProductsListAPIResponse.data.records);
+    if (getProductsPreviewAPIResponse.isSuccess) {
+      // setProductsData(getProductsPreviewAPIResponse.data.records);
     }
-  }, [getProductsListAPIResponse]);
+  }, [getProductsPreviewAPIResponse]);
 
   return (
     <>
@@ -230,30 +277,37 @@ export const Products: React.FC<ProductsProps> = ({
         <AppliedSmartFilterView />
       </div>
       <div className="invoice-table">
-        {getProductsListAPIResponse?.isFetching ? (
+        {getProductsPreviewAPIResponse?.isFetching ? (
           <TableSkeleton columnCount={5} />
         ) : (
-          <AllInclusiveTable
-            headerPaddingLeft={32}
-            rowPaddingLeft={32}
-            columns={columns}
-            data={getColumnData() || []}
-            wrapperClassName={'fixActionColumn'}
-            showFixedColumnShadow={true}
-          />
+          <>
+            <AllInclusiveTable
+              headerPaddingLeft={32}
+              rowPaddingLeft={32}
+              columns={columns}
+              data={getColumnData() || []}
+              wrapperClassName={'fixActionColumn'}
+              showFixedColumnShadow={true}
+            />
+            <Footer
+              progressBar={{
+                totalValue:
+                  getProductsPreviewAPIResponse?.data?.records?.length,
+                mappedValue:
+                  getProductsPreviewAPIResponse?.data?.records?.filter(
+                    (i) =>
+                      i?.mapping_selected && i?.mapping_selected?.length !== 0
+                  )?.length,
+              }}
+              firstButtonText="Skip"
+              onClickFirstButton={() => onSkipStep()}
+              secondButtonText={'Confirm & Continue'}
+              onClickSecondButton={() => setOpenConfirmationModal(true)}
+            />
+          </>
         )}
       </div>
-      <Footer
-        progressBar={{
-          percentage: 50,
-          totalValue: 20,
-          mappedValue: 10,
-        }}
-        firstButtonText="Skip"
-        onClickFirstButton={() => onSkipStep()}
-        secondButtonText={'Confirm & Continue'}
-        onClickSecondButton={() => setOpenConfirmationModal(true)}
-      />
+
       <ProductListDrawer
         open={openProductListDrawer}
         onClose={() => setOpenProductListDrawer(false)}

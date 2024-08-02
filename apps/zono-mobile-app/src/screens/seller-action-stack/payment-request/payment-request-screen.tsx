@@ -10,8 +10,8 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
-import { SellerActionStackNavProps } from '../../navigation';
 import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
+import { SellerActionStackNavProps } from 'apps/zono-mobile-app/src/navigation';
 
 const SLIDER_MARGIN = 25;
 const SLIDER_HEIGHT = 36;
