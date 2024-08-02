@@ -12,6 +12,7 @@ interface DropDownProps {
   master: string;
   onSelectOption: (selectedOption: Option) => void;
   options?: Option[];
+  optionsCustomClass?: string;
   hideAvatar?: boolean;
   showViewAll?: boolean;
   onClickViewAll?: () => void;
@@ -25,6 +26,7 @@ export const DropDown: React.FC<DropDownProps> = (props) => {
     master,
     onSelectOption,
     options,
+    optionsCustomClass = '',
     hideAvatar = false,
     showViewAll,
     onClickViewAll,
@@ -157,7 +159,7 @@ export const DropDown: React.FC<DropDownProps> = (props) => {
               <div>
                 {options.map((option) => (
                   <div
-                    className="drop-down-option-item"
+                    className={`drop-down-option-item ${optionsCustomClass}`}
                     onClick={() => {
                       onSelectOption(option);
                       setShowOption(false);

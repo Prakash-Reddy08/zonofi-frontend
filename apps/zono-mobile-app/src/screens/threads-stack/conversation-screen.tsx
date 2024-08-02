@@ -10,10 +10,12 @@ import {
   ErrorVariants,
   getChatActionDrawer,
   getCurrentChannel,
+  getSelectedPrincipalAccount,
   getToken,
   showToast,
   store,
   updateCurrentChannel,
+  updateSelectedPrincipal,
   useAppSelector,
   useParseFileMutation,
   getSelectedMessage,
@@ -51,6 +53,9 @@ export const ConversationScreen: React.FC<
   const loggedInUser = useGetLoggedInUserType();
   const workspaceId = useAppSelector(getWorkspaceId);
   const { fetchChannelDetails } = useFetchChannelDetails();
+  const selectedPrincipal = getSelectedPrincipalAccount(store?.getState());
+  const isDistributor = useGetLoggedInUserType() === 'distributor';
+  const isCustomerThread = channel?.type === ChannelTypeEnum.CUSTOMERTHREAD;
 
   const {
     customers = [],
@@ -210,7 +215,20 @@ export const ConversationScreen: React.FC<
     companyTeamMembers.length
   } Members`;
 
+  const onUpdateSelectedPrincipal = () => {
+    dispatch(
+      updateSelectedPrincipal({
+        ...selectedPrincipal,
+        inviteId: '',
+        principalWorkspaceId: '',
+        spaceName: '',
+      })
+    );
+  };
   const onGoBack = () => {
+    if (isDistributor && isCustomerThread) {
+      onUpdateSelectedPrincipal();
+    }
     dispatch(updateCurrentChannel(''));
     dispatch(closeChatActionDrawer());
     navigation.canGoBack && navigation.goBack();

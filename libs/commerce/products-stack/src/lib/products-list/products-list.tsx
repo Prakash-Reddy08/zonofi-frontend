@@ -67,6 +67,7 @@ export interface ProductsListProps {
   addingProductToOrder?: boolean;
   categoryEdit?: boolean;
   categoryActionType?: string;
+  onSelect?: (selectedProduct: ProductVariants) => any;
 }
 
 export const ProductsList: React.FC<ProductsListProps> = ({
@@ -88,6 +89,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   addingProductToOrder,
   categoryEdit,
   categoryActionType,
+  onSelect,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -853,6 +855,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               color: '#32A7E8',
               fontSize: 13,
             }}
+            onClick={() => onSelect && onSelect(product)}
           >
             <span style={theme.fontConfig.semiBold}>Select</span>
             <Icon

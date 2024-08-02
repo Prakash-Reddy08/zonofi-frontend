@@ -107,9 +107,6 @@ export const OrderDetailsEditScreen: React.FC<
   const userData = getUserData(store.getState());
   const includeArray = ['distributor', 'sales'];
 
-  const subHeaderText = startCase(
-    camelCase(selectedPrincipal?.spaceName || userData.firstName || '')
-  );
   const data: ComOrderData = React.useMemo(() => {
     if (!isPOFile) {
       return extractDataFromOrder(orderResponse.data);
@@ -128,11 +125,20 @@ export const OrderDetailsEditScreen: React.FC<
   const [orderDiscountType, setOrderDiscountType] =
     React.useState<OrderDiscountLevel>(OrderDiscountLevel.ITEM);
   const [selectedLine, setSelectedLine] = React.useState<ComOrderDataLine>();
+  const isDistributor = useGetLoggedInUserType() === 'distributor';
   const [moreOptionsOpen, setMoreOptionsOpen] = React.useState(false);
   const isUserAllowedToEditOrder = useGetIsUserPermitted(['order_write']);
   const isUserAllowedToAcceptOrder = useGetIsUserPermitted([
     'sales_order_accept',
   ]);
+
+  const subHeaderText = startCase(
+    camelCase(
+      isDistributor
+        ? selectedPrincipal?.spaceName || ''
+        : orderDetailsSummary?.customerName || ''
+    )
+  );
 
   const allowEdit = React.useMemo(() => {
     if ([OrderStatusEnum.ADDING_ITEMS, 'Submitted'].includes(data?.status)) {
