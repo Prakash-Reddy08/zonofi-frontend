@@ -75,11 +75,11 @@ export const MappingStatusTag: React.FC<MappingStatusTagProps> = ({
       case 'MAPPING_NOT_FOUND':
         tagStyle = {
           ...tagStyle,
-          backgroundColor: entity === 'INVOICE' ? '#FDE0D9' : '#E8D8FF',
+          backgroundColor: entity === 'INVOICE' ? '#FDE0D9' : '#FDE0D9',
         };
         tagStyleText = {
           ...tagStyleText,
-          color: entity === 'INVOICE' ? '#DD360C' : '#8C3CFF',
+          color: entity === 'INVOICE' ? '#DD360C' : '#DD360C',
         };
         return (
           <div style={tagStyle}>

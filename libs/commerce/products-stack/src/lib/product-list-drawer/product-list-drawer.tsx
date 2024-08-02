@@ -30,12 +30,14 @@ interface ProductListDrawerProps {
   open: boolean;
   onClose?: () => any;
   headingText: string;
+  onSelect: (selectedProduct: ProductVariants) => any;
 }
 
 export const ProductListDrawer: React.FC<ProductListDrawerProps> = ({
   open,
   onClose,
   headingText,
+  onSelect
 }) => {
   const { theme } = useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -208,6 +210,7 @@ export const ProductListDrawer: React.FC<ProductListDrawerProps> = ({
             setSortBy={function (value: string): void {}}
             sortDirection={''}
             setSortDirection={function (value: string): void {}}
+            onSelect={onSelect}
           />
         )}
       </div>
