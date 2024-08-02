@@ -1,19 +1,23 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ERPDataSyncProductConfig } from '../configs/products';
 import {
   BulkImportDataRecord,
   ERPMappingSuggested,
-  ListInputItemOptions,
-  getWorkspaceId,
-  useAppSelector,
+  ErrorVariants,
+  ProductVariants,
+  dispatch,
+  showToast,
+  useErpUploadBatchUpdateMutation,
   useLazyGetBulkImportDataQuery,
 } from '@zonofi/seller-rtk-store';
-import {
-  AppliedSmartFilterView,
-  CustomHeader,
-  Z_SVGS,
-} from '@zonofi/seller-design-system';
+import { CustomHeader, Z_SVGS } from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
   Modal,
@@ -24,7 +28,7 @@ import {
 } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
 import './views.scss';
-import { confirmModalDummyDataProducts } from './modalData';
+import { confirmModalDataProduct } from './modalData';
 import { DropDown } from './drop-down';
 import TextPair from './text-pair';
 import { MappingStatusTag } from './mapping-status-tag';
@@ -43,14 +47,22 @@ export const Products: React.FC<ProductsProps> = ({
   uploadBatchId,
 }) => {
   const { theme } = useContext(ThemeContext);
-  const workspaceId = useAppSelector(getWorkspaceId);
 
-  const [openProductListDrawer, setOpenProductListDrawer] = useState(false);
+  const [editedRecords, setEditedRecords] = useState<
+    Record<string, BulkImportDataRecord>
+  >({});
+  const [openProductListDrawer, setOpenProductListDrawer] = useState<{
+    open: boolean;
+    editingRecord: BulkImportDataRecord;
+  }>({
+    open: false,
+    editingRecord: null,
+  });
   const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
-  // const [productsData, setProductsData] = useState<BulkImportDataRecord[]>([]);
-
   const [getProductsPreviewAPI, getProductsPreviewAPIResponse] =
     useLazyGetBulkImportDataQuery();
+  const [updateRecordAPI, updateRecordAPIResponse] =
+    useErpUploadBatchUpdateMutation();
 
   const columns = useReactTableCell(
     ERPDataSyncProductConfig,
@@ -59,6 +71,53 @@ export const Products: React.FC<ProductsProps> = ({
     () => {},
     ''
   );
+
+  const onConfirm = () => {
+    updateRecordAPI({
+      uploadBatchId,
+      body: Object.keys(editedRecords)?.map((key) => {
+        const value = editedRecords[key];
+        const mapping_status =
+          value?.mapping_status === 'NEW'
+            ? 'MANUALLY_MAPPED'
+            : value?.mapping_status;
+        return {
+          id: value?.id,
+          parentSku: value?.phone,
+          mapping_status: mapping_status,
+          mapping_criteria: value?.mapping_criteria,
+          mapping_selected: value?.mapping_selected,
+          toBeProcessed: value?.toBeProcessed,
+        };
+      }),
+      params: {
+        isConfirmed: true,
+      },
+    });
+  };
+
+  const verifyAndUpdate = (editedRecord: BulkImportDataRecord) => {
+    const originalRecord = getProductsPreviewAPIResponse?.data?.records?.filter(
+      (i) => i?.id === editedRecord?.id
+    )?.[0];
+    const isEdited =
+      originalRecord?.toBeProcessed !== editedRecord?.toBeProcessed ||
+      originalRecord?.mapping_selected !== editedRecord?.mapping_selected ||
+      originalRecord?.mapping_status !== editedRecord?.mapping_status;
+
+    if (isEdited) {
+      setEditedRecords((prevState) => ({
+        ...prevState,
+        [editedRecord?.id]: editedRecord,
+      }));
+    } else {
+      setEditedRecords((prevState) => {
+        const newState = { ...prevState };
+        delete newState[editedRecord?.id];
+        return newState;
+      });
+    }
+  };
 
   const getProductDetails = (
     item: BulkImportDataRecord,
@@ -73,41 +132,58 @@ export const Products: React.FC<ProductsProps> = ({
         <DropDown
           master="Products"
           selectedValue={
-            isMapped ? mappedTo?.firmName : 'Create as New Product'
+            isMapped
+              ? mappedTo?.name
+              : item?.mapping_status === 'NEW'
+              ? 'Create as New Product'
+              : 'Find product'
           }
+          onSelectOption={(option) => {
+            onSelectRecommendedProduct(option?.id, item);
+          }}
           hideAvatar={true}
           showCreateNew={true}
-          onSelectOption={(option) => {
-            console.log('selected val: ', option);
+          showViewAll={true}
+          onClickCreateNew={() => {
+            onSelectCreateNew(item);
+          }}
+          onClickViewAll={() => {
+            console.log('clicked');
+            setOpenProductListDrawer({
+              open: true,
+              editingRecord: item,
+            });
           }}
           options={
             (item?.mapping_suggested &&
               item?.mapping_suggested
-                ?.filter((i) => i?.productVariantId !== item?.mapping_selected)
-                ?.map((option, index) => ({
-                  id: option?.productVariantId,
-                  text1: option?.name,
+                ?.filter(
+                  (i) =>
+                    i?.productVariantId?.toString() !== item?.mapping_selected
+                )
+                ?.map((option) => ({
+                  id: option?.inviteId,
+                  text1: option?.firmName,
                   text2: option?.sku,
                 }))) ||
             []
           }
-          showViewAll={true}
-          onClickViewAll={() => {
-            console.log('clicked');
-            setOpenProductListDrawer(true);
-          }}
         />
       </div>
     );
   };
 
-  const renderCheckbox = (value, disabled, index) => {
+  const renderCheckbox = (item: BulkImportDataRecord, disabled: boolean) => {
     return (
       <img
         alt="checkbox"
         className="erp-sync-checkbox"
-        src={value ? SHARED_SVGS.CheckBoxZonoBlue : SHARED_SVGS.CheckBoxDefault}
-        onClick={() => {}} // toggleSelection(index)
+        src={
+          item?.toBeProcessed
+            ? SHARED_SVGS.CheckBoxZonoBlue
+            : SHARED_SVGS.CheckBoxDefault
+        }
+        onClick={() => toggleSelection(item)}
         style={{ padding: '0px 32px' }}
       />
     );
@@ -136,6 +212,10 @@ export const Products: React.FC<ProductsProps> = ({
       }
     };
 
+    if (!key) {
+      return '';
+    }
+
     return (
       <span
         style={{
@@ -144,41 +224,113 @@ export const Products: React.FC<ProductsProps> = ({
           ...theme.fontConfig.italic,
         }}
       >
-        Mapping based on
+        Mapping based on{' '}
         <span style={theme.fontConfig.semiBoldItalic}>{getKey()}</span>
       </span>
     );
   };
 
-  // const toggleSelection = (index) => {
-  //   setProductsData((prevData) => {
-  //     const newData = [...prevData];
-  //     newData[index] = {
-  //       ...newData[index],
-  //       toBeProcessed: !newData[index].toBeProcessed,
-  //     };
-  //     return newData;
-  //   });
-  // };
+  const toggleSelection = (item: BulkImportDataRecord) => {
+    let temp = { ...item };
+    temp = { ...temp, toBeProcessed: !item?.toBeProcessed };
+    verifyAndUpdate(temp);
+  };
 
-  const getColumnData = () => {
+  const onSelectCreateNew = (recordToUpdate: BulkImportDataRecord) => {
+    let temp = recordToUpdate;
+    temp = {
+      ...temp,
+      mapping_selected: null,
+      mapping_criteria: {
+        criteria: null,
+      },
+      mapping_status: 'NEW',
+    };
+    verifyAndUpdate(temp);
+  };
+
+  const onSelectRecommendedProduct = (
+    selectedProductId: string,
+    recordToUpdate: BulkImportDataRecord
+  ) => {
+    let temp = recordToUpdate;
+    temp = {
+      ...temp,
+      mapping_selected: selectedProductId,
+      mapping_criteria: {
+        criteria: null,
+      },
+      mapping_status: null,
+    };
+    verifyAndUpdate(temp);
+  };
+
+  const onSelectProduct = (product: ProductVariants) => {
+    let temp = { ...openProductListDrawer?.editingRecord };
+
+    const newSuggestedProduct = {
+      productVariantId: product?.id,
+      name: product?.name,
+      sku: product?.sku,
+      buyingPrice: product?.price,
+      sellingPrice: product?.PTR,
+    };
+    temp = {
+      ...temp,
+      mapping_status: 'MAPPING_FOUND',
+      mapping_criteria: {
+        criteria: null,
+      },
+      mapping_selected: product?.id?.toString(),
+      mapping_suggested: [
+        ...(temp?.mapping_suggested || []),
+        { ...newSuggestedProduct },
+      ],
+    };
+
+    verifyAndUpdate(temp);
+
+    setOpenProductListDrawer({
+      open: false,
+      editingRecord: null,
+    });
+  };
+
+  const getColumnData = useCallback(() => {
     return getProductsPreviewAPIResponse?.data?.records?.map((item, index) => {
       let isMapped = false;
       let mappedTo: ERPMappingSuggested = null;
+      let isEdited = editedRecords?.[item?.id];
+
+      if (isEdited) {
+        item = editedRecords[item?.id];
+      }
+
       if (item?.mapping_selected && item?.mapping_selected?.length !== 0) {
         isMapped = true;
         mappedTo = item?.mapping_suggested?.filter(
-          (i) => i?.inviteId === item?.mapping_selected
+          (i) => i?.productVariantId?.toString() === item?.mapping_selected
         )?.[0];
       }
 
       return {
         sNo: index + 1,
-        updateData: renderCheckbox(item?.toBeProcessed, false, index),
+        updateData: renderCheckbox(item, false),
         productName: getProductDetails(item, isMapped, mappedTo),
-        sku: <TextPair firstText={item?.parentSku} secondText={'N/A'} />,
-        buyingPrice: getPrice(item?.productVariants_MRP, 0),
-        sellingPrice: getPrice(Number(item?.productVariants_PTR), 0),
+        sku: (
+          <TextPair
+            firstText={item?.parentSku}
+            secondText={isMapped ? mappedTo?.sku : 'N/A'}
+          />
+        ),
+        buyingPrice: getPrice(
+          item?.productVariants_MRP,
+          isMapped ? mappedTo?.buyingPrice / 100 || 0 : 0
+        ),
+        sellingPrice: getPrice(
+          Number(item?.productVariants_PTR),
+          isMapped ? mappedTo?.sellingPrice / 100 || 0 : 0
+        ),
         margin: getPrice(0, 0),
         packSize: item?.productVariants_packSize || '-',
         mappingStatus: (
@@ -194,92 +346,124 @@ export const Products: React.FC<ProductsProps> = ({
         ),
       };
     });
+  }, [getProductsPreviewAPIResponse, editedRecords]);
+
+  const calculateWarningInfo = () => {
+    let foundCount = 0;
+    let newCreatedCount = 0;
+    let notFoundCount = 0;
+    getProductsPreviewAPIResponse?.data?.records?.forEach((item) => {
+      let isEdited = editedRecords?.[item?.id];
+
+      if (isEdited) {
+        item = editedRecords[item?.id];
+      }
+      if (item?.mapping_status === 'MAPPING_FOUND') {
+        foundCount += 1;
+      } else if (item?.mapping_status === 'NEW') {
+        newCreatedCount += 1;
+      } else if (item?.mapping_status === 'MAPPING_NOT_FOUND') {
+        notFoundCount += 1;
+      }
+    });
+    return { foundCount, newCreatedCount, notFoundCount };
   };
 
   const ConfirmModalContent = () => {
+    const { foundCount, newCreatedCount, notFoundCount } =
+      calculateWarningInfo();
+    const counts = {
+      found: foundCount,
+      new: newCreatedCount,
+      notFound: notFoundCount,
+      partial: 0,
+    };
     return (
       <div className="erp-confirmation-modal-sections">
-        {confirmModalDummyDataProducts.map((item) => (
-          <div className="erp-confirmation-modal-section">
-            <img
-              alt="img"
-              src={item.img}
-              width={18}
-              height={18}
-              style={{
-                padding: '6px',
-                borderRadius: '50%',
-                backgroundColor: item.bgColor,
-              }}
-            />
-            <TextPair
-              style={{ gap: '4px' }}
-              firstText={item.text1}
-              textStyle1={{ fontWeight: 600, color: '#414854' }}
-              secondText={item.text2}
-              textStyle2={{ color: '#758195' }}
-            />
-          </div>
-        ))}
+        {confirmModalDataProduct.map((item) => {
+          const count = counts[item?.key];
+          if (count !== 0) {
+            return (
+              <div className="erp-confirmation-modal-section">
+                <img
+                  alt="img"
+                  src={item.img}
+                  width={18}
+                  height={18}
+                  style={{
+                    padding: '6px',
+                    borderRadius: '50%',
+                    backgroundColor: item.bgColor,
+                  }}
+                />
+                <TextPair
+                  style={{ gap: '4px' }}
+                  firstText={item?.text1?.replace('X', count)}
+                  textStyle1={{ fontWeight: 600, color: '#414854' }}
+                  secondText={item?.text2}
+                  textStyle2={{ color: '#758195' }}
+                />
+              </div>
+            );
+          }
+          return <></>;
+        })}
       </div>
     );
   };
 
+  const isModalBtnDisable = useMemo(() => {
+    return updateRecordAPIResponse?.isLoading;
+  }, [updateRecordAPIResponse]);
+
   useEffect(() => {
-    getProductsPreviewAPI({
-      uploadBatchId: uploadBatchId,
-      params: {
-        entity: 'PRODUCT_MASTER',
-        pageNo: 1,
-        pageSize: 20,
-      },
-    });
+    if (uploadBatchId) {
+      getProductsPreviewAPI({
+        uploadBatchId: uploadBatchId,
+        params: {
+          entity: 'PRODUCT_MASTER',
+          pageNo: 1,
+          pageSize: 20,
+        },
+      });
+    }
   }, []);
 
   useEffect(() => {
-    if (getProductsPreviewAPIResponse.isSuccess) {
-      // setProductsData(getProductsPreviewAPIResponse.data.records);
+    if (updateRecordAPIResponse?.isSuccess) {
+      setOpenConfirmationModal(false);
+      onContinue();
+    } else if (updateRecordAPIResponse?.isError) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'Something went wrong!',
+          responseStatus: 'Error',
+          type: ErrorVariants.DANGER,
+        })
+      );
     }
-  }, [getProductsPreviewAPIResponse]);
+  }, [updateRecordAPIResponse]);
+
+  console.log('editedRecords: ', editedRecords);
 
   return (
     <>
       <div className="erp-sync-preview-custom-header" style={{ zIndex: 0 }}>
         <CustomHeader
           customHeight={50}
-          heading={{ text: 'Products', fontSize: 16 }}
+          left={['heading']}
+          right={[]}
+          heading={{ text: 'Products' }}
           subHeading={{
             text: 'Please map these below products with the Zotok products for synchronization and better experience.',
-            fontSize: 16,
-          }}
-          left={['heading']}
-          right={['search', 'columns', 'filter', 'other']}
-          filter={{
-            listInputItemOptions: [
-              ListInputItemOptions.cfa,
-              ListInputItemOptions.customers,
-              ListInputItemOptions.criteria,
-              ListInputItemOptions.priceListStatus,
-            ],
-          }}
-          columnsFilter={{
-            columns: [],
-          }}
-          search={{
-            handleKeyEnter: () => {},
-            renderSearchCard: null,
-            searchData: [],
-            placeholderText: 'Search by Name, Code',
           }}
         />
-      </div>
-      <div style={{ zIndex: 1, position: 'relative' }}>
-        <AppliedSmartFilterView />
       </div>
       <div className="invoice-table">
         {getProductsPreviewAPIResponse?.isFetching ? (
           <TableSkeleton columnCount={5} />
-        ) : (
+        ) : getProductsPreviewAPIResponse?.isSuccess ? (
           <>
             <AllInclusiveTable
               headerPaddingLeft={32}
@@ -305,13 +489,21 @@ export const Products: React.FC<ProductsProps> = ({
               onClickSecondButton={() => setOpenConfirmationModal(true)}
             />
           </>
+        ) : (
+          <span>Something went wrong!</span>
         )}
       </div>
 
       <ProductListDrawer
-        open={openProductListDrawer}
-        onClose={() => setOpenProductListDrawer(false)}
+        open={openProductListDrawer?.open}
+        onClose={() =>
+          setOpenProductListDrawer({
+            open: false,
+            editingRecord: null,
+          })
+        }
         headingText="View All Products"
+        onSelect={(selectedProduct) => onSelectProduct(selectedProduct)}
       />
       <Modal
         open={openConfirmationModal}
@@ -340,12 +532,20 @@ export const Products: React.FC<ProductsProps> = ({
             >
               <div
                 className="erp-footer-btn-secondary"
-                onClick={() => setOpenConfirmationModal(false)}
+                onClick={() =>
+                  isModalBtnDisable ? {} : setOpenConfirmationModal(false)
+                }
+                aria-disabled={isModalBtnDisable}
               >
                 Cancel
               </div>
-              <div className="erp-footer-btn-primary" onClick={onContinue}>
-                Confirm
+              <div
+                className="erp-footer-btn-primary"
+                onClick={isModalBtnDisable ? null : onConfirm}
+              >
+                {updateRecordAPIResponse?.isLoading
+                  ? 'Please Wait...'
+                  : `Confirm`}
               </div>
             </div>
           </div>

@@ -175,8 +175,10 @@ export interface ERPMappingSuggested {
   inviteId?: string;
   distributorCode?: string;
 
-  productVariantId?: string;
+  productVariantId?: number;
   sku?: string;
+  buyingPrice?: number;
+  sellingPrice?: number;
 }
 
 export interface BulkImportDataMdmerror {
