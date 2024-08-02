@@ -80,7 +80,7 @@ export const SalesRepHomeScreen: React.FC<
     );
   const [openDateRange, setOpenDateRange] = React.useState(false);
   const [dateRange, setDateRange] = React.useState<DateRange>({
-    startDate: moment().subtract(1, 'days').toString(),
+    startDate: moment().subtract(7, 'days').toString(),
     endDate: moment().endOf('day').toString(),
   });
 
