@@ -20,6 +20,7 @@ import { Strings } from '../../constants';
 import { colors, globalStyles } from '../../styles';
 import { AddToOrder } from './add-to-order';
 import { OrderEditActionType } from '../../types';
+import { useGetIsUserPermitted } from '../../hooks';
 
 interface Props {
   // data
@@ -53,17 +54,17 @@ export const ProductEditCard: React.FC<Props> = ({
   const addToOrderRef = React.useRef(null);
   const loggedInUser = useGetLoggedInUserType();
 
-  const isPriceEdit =
+  const isDistributor = useGetLoggedInUserType() === 'distributor';
+  const isUserPermittedToEditPrice = useGetIsUserPermitted([
+    'sales_order_price_edit',
+  ]);
+
+  const isPriceOrDiscountEdit =
+    !isDistributor &&
     isEditable &&
-    !['sales', 'distributor'].includes(loggedInUser) &&
+    isUserPermittedToEditPrice &&
     Boolean(data.productVariantId);
 
-  const isDiscountEdit =
-    isEditable &&
-    ['principal', 'cfa'].includes(loggedInUser) &&
-    Boolean(data.productVariantId);
-
-  const isDiscountApplied = Boolean(data?.lineDiscount?.discount);
   const onChangePrice = (price: string) => {
     setPrice(price);
   };
@@ -189,7 +190,7 @@ export const ProductEditCard: React.FC<Props> = ({
               {data?.productVariantId && data?.lineDiscount?.discount && (
                 <LineDiscountDetails
                   data={data}
-                  isEdit={isDiscountEdit}
+                  isEdit={isPriceOrDiscountEdit}
                   onRemoveDiscount={() => {
                     onSave(
                       {
@@ -272,7 +273,7 @@ export const ProductEditCard: React.FC<Props> = ({
               >
                 {Strings.PTS}
               </Text>
-              {isPriceEdit ? (
+              {isPriceOrDiscountEdit ? (
                 <TextInput
                   ref={priceTextInputRef}
                   style={[
@@ -345,9 +346,8 @@ export const ProductEditCard: React.FC<Props> = ({
         }
         thirdSection={
           Boolean(data.productVariantId) &&
-          isDiscountEdit &&
-          !isDiscountApplied && (
-            <View style={globalStyles.alignSelfFlexEnd}>
+          isPriceOrDiscountEdit && (
+            <View style={[globalStyles.alignSelfFlexEnd, globalStyles.mT12]}>
               <TouchableOpacity onPress={() => onOpenDiscountModal(data)}>
                 <Text
                   style={[
