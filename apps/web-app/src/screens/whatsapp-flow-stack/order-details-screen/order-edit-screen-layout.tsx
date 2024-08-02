@@ -36,6 +36,7 @@ type Props = {
   handleAddProductFromSearch: (id) => void;
   handleReplaceProductFromSearch: (id) => void;
   setSelectedOrderLineId: (id) => void;
+  onChangeQuantity: (id: any, qty: any) => void;
 };
 
 // Drawer Find Product start
@@ -419,17 +420,25 @@ const OrderEditScreenLayout = (props: Props) => {
                     >
                       <img height={12} width={12} src={SVGS.MinusIcon} />
                     </Button>
-                    <span
+                    <input
                       style={{
                         margin: '0px',
-                        width: '22px',
+                        minWidth: '22px',
                         padding: 0,
                         fontSize: '14px',
                         textAlign: 'center',
                       }}
-                    >
-                      {lineItem?.quantity}
-                    </span>
+                      type="number"
+                      defaultValue={lineItem?.quantity}
+                      onChange={(e) =>
+                        e.target.value &&
+                        props?.onChangeQuantity(
+                          lineItem?.productVariantId,
+                          e.target.value
+                        )
+                      }
+                      // value={}
+                    ></input>
                     <Button
                       disableRipple
                       disableFocusRipple
@@ -481,7 +490,7 @@ const OrderEditScreenLayout = (props: Props) => {
             onClose={toggleDrawer(false)}
             onOpen={toggleDrawer(true)}
             swipeAreaWidth={drawerBleeding}
-            disableSwipeToOpen={false}
+            disableSwipeToOpen={true}
             ModalProps={{
               keepMounted: false,
             }}
@@ -523,7 +532,7 @@ const OrderEditScreenLayout = (props: Props) => {
                       margin: 0,
                     }}
                   >
-                    {isSearchDrawer ? 'Search Products' : 'Replace Product'}
+                    {isSearchDrawer ? 'Find Product' : 'Replace Product'}
                   </h3>
                   <Button
                     disableRipple
