@@ -20,7 +20,6 @@ import {
   updateReorderCustomerId,
   useAppSelector,
   useCheckoutOrdersMutation,
-  useEditOrderMutation,
   useGetLoggedInUserType,
   useGetOrderDetailsMutation,
   useGetTrackPODetailsMutation,
@@ -106,10 +105,15 @@ export const OrderDetailsEditScreen: React.FC<
   const customerId = selectedPrincipal?.inviteId || route.params.customerId;
   const isDaybook = route?.params?.fromDaybook;
   const loggedInUser = useGetLoggedInUserType();
+  const isDistributor = loggedInUser === 'distributor';
   const userData = getUserData(store.getState());
   const includeArray = ['distributor', 'sales'];
   const isRoleOrderOperator =
     userData.workspaceRoles.includes('order_operator');
+  const isUserAllowedToEditOrder = useGetIsUserPermitted(['order_write']);
+  const isUserAllowedToAcceptOrder = useGetIsUserPermitted([
+    'sales_order_accept',
+  ]);
 
   const subHeaderText = startCase(
     camelCase(
@@ -147,18 +151,14 @@ export const OrderDetailsEditScreen: React.FC<
   const [isCheckout, setIsCheckout] = useState(false);
 
   const allowEdit = React.useMemo(() => {
-    if (
-      includeArray.includes(loggedInUser) &&
-      data?.status === OrderStatusEnum.ADDING_ITEMS
-    ) {
-      return isCustomerPermittedToCreateOrder;
+    if (isDistributor) {
+      return [OrderStatusEnum.ADDING_ITEMS].includes(data?.status);
     }
-    if (
-      !includeArray.includes(loggedInUser) &&
-      [OrderStatusEnum.ADDING_ITEMS, 'Submitted'].includes(data?.status)
-    ) {
-      return isCFAPermittedToCreateOrder;
+
+    if ([OrderStatusEnum.ADDING_ITEMS, 'Submitted'].includes(data?.status)) {
+      return isUserAllowedToEditOrder;
     }
+
     return false;
   }, [
     loggedInUser,
@@ -724,8 +724,7 @@ export const OrderDetailsEditScreen: React.FC<
         )}
         onOpenDiscountModal={onOpenDiscountModal}
         onAcceptOrder={onAcceptOrder}
-        disabled={includeArray.includes(loggedInUser)}
-        showloader={isCheckout}
+        disabled={!isUserAllowedToAcceptOrder || isDistributor}
       />
     );
   };
@@ -785,7 +784,7 @@ export const OrderDetailsEditScreen: React.FC<
           )
         }
       />
-      {!isRoleOrderOperator && allowEdit && renderFooter()}
+      {!isRoleOrderOperator && allowEdit && !isDistributor && renderFooter()}
       <OrderDetailsEditModalGroup
         downloadId={
           route?.params?.importSource === OrderImportSourceEnum.MANUAL

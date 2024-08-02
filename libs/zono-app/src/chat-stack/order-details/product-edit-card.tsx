@@ -20,6 +20,7 @@ import { Strings } from '../../constants';
 import { colors, globalStyles } from '../../styles';
 import { AddToOrder } from './add-to-order';
 import { OrderEditActionType } from '../../types';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 
 interface Props {
   // data
@@ -51,19 +52,17 @@ export const ProductEditCard: React.FC<Props> = ({
   const [isAddToOrderFocus, setIsAddOrderFocus] = React.useState(false);
   const priceTextInputRef = React.useRef(null);
   const addToOrderRef = React.useRef(null);
-  const loggedInUser = useGetLoggedInUserType();
+  const isDistributor = useGetLoggedInUserType() === 'distributor';
+  const isUserPermittedToEditPrice = useGetIsUserPermitted([
+    'sales_order_price_edit',
+  ]);
 
-  const isPriceEdit =
+  const isPriceOrDiscountEdit =
+    !isDistributor &&
     isEditable &&
-    !['sales', 'distributor'].includes(loggedInUser) &&
+    isUserPermittedToEditPrice &&
     Boolean(data.productVariantId);
 
-  const isDiscountEdit =
-    isEditable &&
-    ['principal', 'cfa'].includes(loggedInUser) &&
-    Boolean(data.productVariantId);
-
-  const isDiscountApplied = Boolean(data?.lineDiscount?.discount);
   const onChangePrice = (price: string) => {
     setPrice(price);
   };
@@ -345,9 +344,8 @@ export const ProductEditCard: React.FC<Props> = ({
         }
         thirdSection={
           Boolean(data.productVariantId) &&
-          isDiscountEdit &&
-          !isDiscountApplied && (
-            <View style={globalStyles.alignSelfFlexEnd}>
+          isPriceOrDiscountEdit && (
+            <View style={[globalStyles.alignSelfFlexEnd, globalStyles.mT12]}>
               <TouchableOpacity onPress={() => onOpenDiscountModal(data)}>
                 <Text
                   style={[

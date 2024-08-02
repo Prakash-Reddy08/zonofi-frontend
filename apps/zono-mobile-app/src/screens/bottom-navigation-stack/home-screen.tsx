@@ -273,9 +273,7 @@ export const HomeScreen: React.FC<
   };
 
   const onWhatsAppClick = () => {
-    Linking.openURL(
-      `whatsapp://send?phone=${userData?.mobile?.slice(1)}&text=Hi`
-    );
+    Linking.openURL(`whatsapp://send?phone=${+917416662501}&text=Hi`);
   };
 
   const onshowCallClick = () => {
