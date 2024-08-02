@@ -106,7 +106,7 @@ export const CustomerCard: React.FC<Props> = ({
   const onCardPress = () => {
     if (
       (isPrincipalOrIsCfa && data?.status === 'A' && Boolean(data.isActive)) ||
-      isSales
+      (isSales && Boolean(data.isActive))
     ) {
       handleUpdateAndNavigate();
     } else {
@@ -146,7 +146,6 @@ export const CustomerCard: React.FC<Props> = ({
   return (
     <TouchableOpacity
       onPress={onCardPress}
-      disabled={isSales && !Boolean(data?.isActive)}
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,
         globalStyles.pH16,

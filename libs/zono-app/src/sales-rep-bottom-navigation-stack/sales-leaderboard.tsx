@@ -101,13 +101,13 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
                 ? globalStyles.flexRowAlCenterJcSpaceAr
                 : globalStyles.flexRowAlCenterJcSpaceBetn,
               globalStyles.gap24,
-              globalStyles.pH18,
+              globalStyles.pH10,
             ]}
           >
             {salesLeaderBoardRes.isError || salesLeaderBoardRes.isLoading ? (
               <ShimmerView
                 height={ACTUAL_HEIGHT * 0.1}
-                width={ACTUAL_WIDTH * 0.75}
+                width={ACTUAL_WIDTH * 0.8}
                 visible={false}
                 shimmerStyle={{ marginVertical: 10, borderRadius: 12 }}
               />
@@ -144,7 +144,11 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
                       <Text
                         style={[
                           globalStyles.ttHovesMedium14,
-                          { color: colors['lightTheme'].primaryTextBlack },
+                          {
+                            color: colors['lightTheme'].primaryTextBlack,
+                            maxWidth: ACTUAL_WIDTH * 0.3,
+                            textAlign: 'center',
+                          },
                         ]}
                       >
                         {startCase(camelCase(data.name || ''))}

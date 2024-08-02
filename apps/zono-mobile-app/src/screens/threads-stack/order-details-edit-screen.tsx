@@ -19,6 +19,7 @@ import {
   updateReOrderProductList,
   updateReorderCustomerId,
   useAppSelector,
+  useCheckoutOrdersMutation,
   useEditOrderMutation,
   useGetLoggedInUserType,
   useGetOrderDetailsMutation,
@@ -47,7 +48,7 @@ import {
   globalStyles,
   useGetIsUserPermitted,
 } from '@zonofi/zono-app';
-import React from 'react';
+import React, { useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { OrderStackNavProps } from '../../navigation';
 import { camelCase, isUndefined, startCase } from 'lodash';
@@ -61,6 +62,8 @@ export const OrderDetailsEditScreen: React.FC<
   const [editOrder, editOrderResponse] = useEditOrderMutation();
   const [approveOrder, approveOrderResponse] = useUpdateOrderMutation();
   const [approvePo, approvePoResponse] = useUpdatePOStatusMutation();
+  const [checkout, checkoutResponse] = useCheckoutOrdersMutation();
+
   // ref
   const orderDetailsEditModalGroupRef =
     React.useRef<OrderDetailsEditModalGroupRefObject>();
@@ -133,6 +136,7 @@ export const OrderDetailsEditScreen: React.FC<
   const isCFAPermittedToCreateOrder = useGetIsUserPermitted([
     'sales_order_write',
   ]);
+  const [isCheckout, setIsCheckout] = useState(false);
 
   const allowEdit = React.useMemo(() => {
     if (
@@ -467,23 +471,32 @@ export const OrderDetailsEditScreen: React.FC<
     });
   };
   const onAcceptOrder = () => {
-    if (route.params?.importSource === OrderImportSourceEnum.MANUAL) {
-      approvePo({
+    if (includeArray.includes(loggedInUser)) {
+      setIsCheckout(true);
+      checkout({
         sellerWorkspaceId,
         customerId: customerId,
-        poFileId: route.params?.poFileId,
-        status: OrderStatusEnum.APPROVED,
+        poFileIds: [route.params?.poFileId],
       });
     } else {
-      approveOrder({
-        workspaceId: sellerWorkspaceId,
-        body: [
-          {
-            orderId: route.params?.orderId,
-            status: OrderStatusEnum.APPROVED,
-          },
-        ],
-      });
+      if (route.params?.importSource === OrderImportSourceEnum.MANUAL) {
+        approvePo({
+          sellerWorkspaceId,
+          customerId: customerId,
+          poFileId: route.params?.poFileId,
+          status: OrderStatusEnum.APPROVED,
+        });
+      } else {
+        approveOrder({
+          workspaceId: sellerWorkspaceId,
+          body: [
+            {
+              orderId: route.params?.orderId,
+              status: OrderStatusEnum.APPROVED,
+            },
+          ],
+        });
+      }
     }
   };
 
@@ -563,17 +576,26 @@ export const OrderDetailsEditScreen: React.FC<
   }, [editOrderResponse]);
 
   React.useEffect(() => {
-    if (approveOrderResponse.isSuccess || approvePoResponse.isSuccess) {
+    if (
+      approveOrderResponse.isSuccess ||
+      approvePoResponse.isSuccess ||
+      checkoutResponse.isSuccess
+    ) {
       dispatch(
         showToast({
           type: ErrorVariants.SUCCESS,
-          message: `Order Approved Successsfully`,
+          message: isCheckout
+            ? `Order submitted Successsfully`
+            : `Order Approved Successsfully`,
           canDisplay: true,
           responseStatus: '',
         })
       );
 
-      setTimeout(() => navigation.goBack(), 200);
+      setTimeout(() => {
+        setIsCheckout(false);
+        navigation.goBack();
+      }, 500);
     } else if (approveOrderResponse.isError || approvePoResponse.isError) {
       dispatch(
         showToast({
@@ -584,7 +606,7 @@ export const OrderDetailsEditScreen: React.FC<
         })
       );
     }
-  }, [approvePoResponse, approveOrderResponse]);
+  }, [approvePoResponse, approveOrderResponse, checkoutResponse]);
 
   const renderHeader = () => (
     <View>
@@ -625,6 +647,7 @@ export const OrderDetailsEditScreen: React.FC<
         onOpenDiscountModal={onOpenDiscountModal}
         onAcceptOrder={onAcceptOrder}
         disabled={includeArray.includes(loggedInUser)}
+        showloader={isCheckout}
       />
     );
   };

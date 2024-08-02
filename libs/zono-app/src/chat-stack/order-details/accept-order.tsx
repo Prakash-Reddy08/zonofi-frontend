@@ -1,4 +1,4 @@
-import { Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
 import { ACTUAL_WIDTH, Strings } from '../../constants';
@@ -17,6 +17,7 @@ interface AcceptOrderProps {
     discountType: OrderDiscountLevel
   ) => void;
   disabled?: boolean;
+  showloader?: boolean;
 }
 
 export const AcceptOrder: React.FC<AcceptOrderProps> = ({
@@ -24,6 +25,7 @@ export const AcceptOrder: React.FC<AcceptOrderProps> = ({
   onAcceptOrder,
   onOpenDiscountModal,
   disabled = false,
+  showloader = false,
 }) => {
   const loggedInUserType = useGetLoggedInUserType();
   const isPrincipalOrIsCfa =
@@ -130,11 +132,15 @@ export const AcceptOrder: React.FC<AcceptOrderProps> = ({
               {Strings.NET_ORD_VAL}
             </Text>
           </View>
-          {!disabled && (
+          {showloader ? (
+            <ActivityIndicator
+              color={colors['lightTheme'].white}
+              size={'small'}
+            />
+          ) : (
             <TouchableOpacity
               style={[globalStyles.flexRowAlCenterJcCenter]}
               onPress={onAcceptOrder}
-              disabled={disabled}
             >
               <Text
                 style={[
@@ -142,7 +148,7 @@ export const AcceptOrder: React.FC<AcceptOrderProps> = ({
                   globalStyles.ttHovesDemiBold16,
                 ]}
               >
-                {Strings.ACCEPT_ORDER}
+                {disabled ? Strings.CHECK_OUT : Strings.ACCEPT_ORDER}
               </Text>
               <Icon
                 type="antdesign"
