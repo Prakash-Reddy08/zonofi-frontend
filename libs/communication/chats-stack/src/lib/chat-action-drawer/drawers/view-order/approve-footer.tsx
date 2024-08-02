@@ -281,7 +281,9 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
             </span>
           </span>
           <span style={{lineHeight:'10px', paddingBottom:'5px'}}>
-            <span
+            {
+              orderSummaryDetails.schemeSavings > 0 && (
+                <span
               style={{
                 ...theme.fontConfig.regular,
                 color: '#2ABB7F',
@@ -293,6 +295,9 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
               {`₹${orderSummaryDetails?.schemeSavings?.toLocaleString() || 0} 
                  Scheme Savings •`}
             </span>
+              )
+            }
+            
 
             {isUserAllowedToEditDiscount && (
               <button

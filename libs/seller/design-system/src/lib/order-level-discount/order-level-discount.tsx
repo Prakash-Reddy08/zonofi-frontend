@@ -7,6 +7,7 @@ import {
   Popover,
   Select,
 } from '@mui/material';
+import { width } from '@mui/system';
 import { DiscountType } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
@@ -158,10 +159,12 @@ export const OrderLevelDiscount = (props: IOrderLevelDiscountProps) => {
               ...theme.fontConfig.regular, }}
         >
           <MenuItem value="percent">
-            <em style={{fontSize:12}}>%</em>
+            <em style={{fontSize:14, ...theme.fontConfig.semiBold,
+            fontWeight:500,}}>%</em>
           </MenuItem>
           <MenuItem value="direct">
-            <em style={{fontSize:12}}>₹</em>
+            <em style={{fontSize:14, ...theme.fontConfig.semiBold,
+            fontWeight:500,}}>₹</em>
           </MenuItem>
         </Select>
         <input
@@ -280,10 +283,20 @@ export const OrderLevelDiscount = (props: IOrderLevelDiscountProps) => {
         vertical: 'bottom',
         horizontal: 'left',
       }}
+      transformOrigin={{
+        vertical: 'top',
+        horizontal: 'left',
+      }}
       anchorEl={props.anchorEl}
       open={props.openDiscountPopup}
       onClose={() => {
         props.handleClose();
+      }}
+      PaperProps={{
+        style: {
+          transform: 'translateY(-58px)', borderRadius:0, right:26, // Add the bottom offset here
+          transition: 'transform 0.3s ease-in-out',
+        },
       }}
       // trigger={props.children}
     >
@@ -291,8 +304,8 @@ export const OrderLevelDiscount = (props: IOrderLevelDiscountProps) => {
         style={{
           background: '#091E42',
           padding: 16,
-          borderTopLeftRadius: 4,
-          borderTopRightRadius: 4,
+          borderTopLeftRadius: 6,
+          borderTopRightRadius: 6,
         }}
       >
         {header()}

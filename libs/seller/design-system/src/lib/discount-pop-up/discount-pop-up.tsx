@@ -20,6 +20,7 @@ export interface IDiscountPopupProps {
   anchorEl: HTMLButtonElement | null;
   id?: string;
   handleClose: () => void;
+  isDiscountApplied: boolean;
 }
 
 export default function DiscountPopupNew(props: IDiscountPopupProps) {
@@ -59,7 +60,7 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
       <div
         style={{ fontSize: 16, color: 'white', ...theme.fontConfig.semiBold, fontWeight:500, }}
       >
-        Add Discount
+        {props.isDiscountApplied ? 'Edit Discount' : 'Add Discount'}
       </div>
       <div
         onClick={() => {
@@ -147,10 +148,10 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
               ...theme.fontConfig.regular,}}
           >
           <MenuItem value="percent">
-            <em style={{ fontSize: 12 }}>%</em>
+            <em style={{ fontSize: 14, ...theme.fontConfig.semiBold, fontWeight:500, }}>%</em>
           </MenuItem>
           <MenuItem value="direct">
-            <em style={{ fontSize: 12 }}>₹</em>
+            <em style={{ fontSize: 14, ...theme.fontConfig.semiBold, fontWeight:500, }}>₹</em>
           </MenuItem>
         </Select>
         <input

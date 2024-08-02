@@ -167,6 +167,7 @@ export default function DiscountDetailsBelowSKU(
           discountDetails={discountDetails}
           anchorEl={anchorEl}
           id={id}
+          isDiscountApplied={Number(discountDetails?.lineDiscount?.discount) > 0}
         ></DiscountPopupNew>
       )}
       {isUserAllowedToEditDiscount && discountRender()}
