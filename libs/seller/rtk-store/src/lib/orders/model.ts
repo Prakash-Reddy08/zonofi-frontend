@@ -592,6 +592,7 @@ export interface LineData {
   discount?: number;
   discountType?: 'direct' | 'percent';
   lineDiscount?: LineDiscount;
+  cfaId?: string;
 }
 
 export interface invoiceLineSummary {
@@ -2099,6 +2100,6 @@ export interface ComOrderDataLine {
   lineDiscount?: LineDiscount;
   lineTax?: string;
   linePrice?: string;
-  
+  cfaId?: string;
   selected?: boolean;
 }

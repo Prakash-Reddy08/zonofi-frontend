@@ -54,6 +54,7 @@ import {
   updateInvoices,
   updateVisits,
   updateMessageHistory,
+  updateAllAssignedCustomers,
 } from './slice';
 import { dispatch } from '../root';
 import { getQueryParams } from '../helpers';
@@ -488,11 +489,45 @@ export const customersApi = Api.injectEndpoints({
       AllCustomersAssignedParams
     >({
       query(arg) {
+        const { dispatchFilter, ...restArgs } = arg;
+        const queryParams = getQueryParams(restArgs);
         return {
-          url: `team/customers`,
+          url: `team/customers?${queryParams}`,
           method: 'GET',
-          params: arg,
         };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then((response) => {
+            if (request?.dispatchFilter) {
+              const mapDataToInputItems = (
+                data: any,
+                idKey: any,
+                valueKey: any,
+                selected?: any
+              ) =>
+                data?.map((x: any) => ({
+                  id: x[idKey],
+                  value: x[valueKey],
+                  selected: x[selected] ?? false,
+                }));
+
+              const cfaInputItems = mapDataToInputItems(
+                response?.data?.filters?.cfas,
+                'id',
+                'supplierName'
+              );
+              dispatch(
+                addListInputItems({
+                  inputItems: cfaInputItems,
+                  key: ListInputItemOptions.cfa,
+                })
+              );
+              // update the assigned custoemrs list
+              dispatch(updateAllAssignedCustomers(response?.data?.data || []));
+            }
+          })
+          .catch((error) => console.log(error));
       },
     }),
     assignTeamMemberOrCustomer: builder.mutation<

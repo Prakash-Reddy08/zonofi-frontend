@@ -320,6 +320,7 @@ export interface FetchProductsParams {
     pageNo: number;
     pageSize: number | undefined;
     customerId?: string;
+    cfaId?: string;
   };
   body: {
     searchKey?: string;
