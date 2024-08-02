@@ -6,6 +6,7 @@ import {
   getPaginationKey,
   getWorkspaceId,
   useAppSelector,
+  useDownloadErpUploadedFileMutation,
   useListErpUploadsMutation,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -24,6 +25,8 @@ export const useErpDataSyncList = () => {
 
   const [listErpUploadsAPI, listErpUploadsAPIResponse] =
     useListErpUploadsMutation();
+  const [downloadFileAPI, downloadFileAPIResponse] =
+    useDownloadErpUploadedFileMutation();
 
   const getStatusTag = (status: ListErpUploadsStatus) => {
     switch (status) {
@@ -165,6 +168,16 @@ export const useErpDataSyncList = () => {
       },
     });
   };
+
+  const onDownloadFile = () => {
+    downloadFileAPI({
+      id: '',
+      params: {
+        sellerWorkspaceId: '',
+        sendSSE: false
+      }
+    })
+  }
 
   useEffect(() => {
     listErpUploadsAPI({
