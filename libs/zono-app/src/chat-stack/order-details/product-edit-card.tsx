@@ -20,7 +20,7 @@ import { Strings } from '../../constants';
 import { colors, globalStyles } from '../../styles';
 import { AddToOrder } from './add-to-order';
 import { OrderEditActionType } from '../../types';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import { useGetIsUserPermitted } from '../../hooks';
 
 interface Props {
   // data
@@ -52,6 +52,11 @@ export const ProductEditCard: React.FC<Props> = ({
   const [isAddToOrderFocus, setIsAddOrderFocus] = React.useState(false);
   const priceTextInputRef = React.useRef(null);
   const addToOrderRef = React.useRef(null);
+  const isDistributor = useGetLoggedInUserType() === 'distributor';
+  const isUserPermittedToEditPrice = useGetIsUserPermitted([
+    'sales_order_price_edit',
+  ]);
+
   const isDistributor = useGetLoggedInUserType() === 'distributor';
   const isUserPermittedToEditPrice = useGetIsUserPermitted([
     'sales_order_price_edit',
@@ -188,7 +193,7 @@ export const ProductEditCard: React.FC<Props> = ({
               {data?.productVariantId && data?.lineDiscount?.discount && (
                 <LineDiscountDetails
                   data={data}
-                  isEdit={isDiscountEdit}
+                  isEdit={isPriceOrDiscountEdit}
                   onRemoveDiscount={() => {
                     onSave(
                       {
@@ -271,7 +276,7 @@ export const ProductEditCard: React.FC<Props> = ({
               >
                 {Strings.PTS}
               </Text>
-              {isPriceEdit ? (
+              {isPriceOrDiscountEdit ? (
                 <TextInput
                   ref={priceTextInputRef}
                   style={[

@@ -109,11 +109,7 @@ export const OrderDetailsEditScreen: React.FC<
   const userData = getUserData(store.getState());
   const includeArray = ['distributor', 'sales'];
   const isRoleOrderOperator =
-    userData.workspaceRoles.includes('order_operator');
-  const isUserAllowedToEditOrder = useGetIsUserPermitted(['order_write']);
-  const isUserAllowedToAcceptOrder = useGetIsUserPermitted([
-    'sales_order_accept',
-  ]);
+    userData?.workspaceRoles?.includes('order_operator');
 
   const subHeaderText = startCase(
     camelCase(
@@ -142,11 +138,9 @@ export const OrderDetailsEditScreen: React.FC<
     React.useState<OrderDiscountLevel>(OrderDiscountLevel.ITEM);
   const [selectedLine, setSelectedLine] = React.useState<ComOrderDataLine>();
   const [moreOptionsOpen, setMoreOptionsOpen] = React.useState(false);
-  const isCustomerPermittedToCreateOrder = useGetIsUserPermitted([
-    'order_write',
-  ]);
-  const isCFAPermittedToCreateOrder = useGetIsUserPermitted([
-    'sales_order_write',
+  const isUserAllowedToEditOrder = useGetIsUserPermitted(['order_write']);
+  const isUserAllowedToAcceptOrder = useGetIsUserPermitted([
+    'sales_order_accept',
   ]);
   const [isCheckout, setIsCheckout] = useState(false);
 
@@ -160,12 +154,7 @@ export const OrderDetailsEditScreen: React.FC<
     }
 
     return false;
-  }, [
-    loggedInUser,
-    data?.status,
-    isCustomerPermittedToCreateOrder,
-    isCFAPermittedToCreateOrder,
-  ]);
+  }, [loggedInUser, data?.status, isUserAllowedToEditOrder]);
 
   const isLoading = React.useMemo(() => {
     if (route?.params?.importSource === OrderImportSourceEnum.MANUAL) {
@@ -724,6 +713,7 @@ export const OrderDetailsEditScreen: React.FC<
         )}
         onOpenDiscountModal={onOpenDiscountModal}
         onAcceptOrder={onAcceptOrder}
+        showloader={isCheckout}
         disabled={!isUserAllowedToAcceptOrder || isDistributor}
       />
     );
