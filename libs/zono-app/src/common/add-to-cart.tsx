@@ -229,11 +229,10 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
 
   const updateQuantity = useCallback(
     (value: number) => {
-      const qty = Math.ceil(value / qtyMultiplier) * qtyMultiplier;
-      setQuantity(qty);
-      sendPostRequest(qty);
+      setQuantity(value);
+      sendPostRequest(value);
     },
-    [sendPostRequest, qtyMultiplier]
+    [sendPostRequest]
   );
 
   const DeleteButton = () => {
