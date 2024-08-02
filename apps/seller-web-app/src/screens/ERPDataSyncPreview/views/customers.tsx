@@ -18,7 +18,7 @@ import { ERPDataSyncCustomersConfig } from '../configs/customers';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { MappingStatusTag } from './mapping-status-tag';
 import { DropDown } from './drop-down';
-import { confirmModalData } from './modalData';
+import { confirmModalDataCustomer } from './modalData';
 import './views.scss';
 import TextPair from './text-pair';
 import {
@@ -77,7 +77,9 @@ export const Customers: React.FC<CustomersProps> = ({
       body: Object.keys(editedRecords)?.map((key) => {
         const value = editedRecords[key];
         const mapping_status =
-          value?.mapping_status === 'NEW' ? null : value?.mapping_status;
+          value?.mapping_status === 'NEW'
+            ? 'MANUALLY_MAPPED'
+            : value?.mapping_status;
         return {
           id: value?.id,
           phone: value?.phone,
@@ -102,7 +104,8 @@ export const Customers: React.FC<CustomersProps> = ({
       )?.[0];
     const isEdited =
       originalRecord?.toBeProcessed !== editedRecord?.toBeProcessed ||
-      originalRecord?.mapping_selected !== editedRecord?.mapping_selected;
+      originalRecord?.mapping_selected !== editedRecord?.mapping_selected ||
+      originalRecord?.mapping_status !== editedRecord?.mapping_status;
 
     if (isEdited) {
       setEditedRecords((prevState) => ({
@@ -131,7 +134,11 @@ export const Customers: React.FC<CustomersProps> = ({
         <DropDown
           master="Customers"
           selectedValue={
-            isMapped ? mappedTo?.firmName : 'Create as New Customer'
+            isMapped
+              ? mappedTo?.firmName
+              : item?.mapping_status === 'NEW'
+              ? 'Create as New Customer'
+              : 'Find customer'
           }
           onSelectOption={(option) => {
             onSelectRecommendedCustomer(option?.id, item);
@@ -151,7 +158,7 @@ export const Customers: React.FC<CustomersProps> = ({
             (item?.mapping_suggested &&
               item?.mapping_suggested
                 ?.filter((i) => i?.inviteId !== item?.mapping_selected)
-                ?.map((option, index) => ({
+                ?.map((option) => ({
                   id: option?.inviteId,
                   text1: option?.firmName,
                   text2:
@@ -164,11 +171,7 @@ export const Customers: React.FC<CustomersProps> = ({
     );
   };
 
-  const renderCheckbox = (
-    item: BulkImportDataRecord,
-    disabled: boolean,
-    index: string
-  ) => {
+  const renderCheckbox = (item: BulkImportDataRecord, disabled: boolean) => {
     return (
       <img
         alt="checkbox"
@@ -302,7 +305,7 @@ export const Customers: React.FC<CustomersProps> = ({
 
       return {
         sNo: index + 1,
-        updateData: renderCheckbox(item, false, index?.toString()),
+        updateData: renderCheckbox(item, false),
         firmName: getFirmNameWithDropdown(item, isMapped, mappedTo),
         customerId: (
           <TextPair
@@ -381,7 +384,7 @@ export const Customers: React.FC<CustomersProps> = ({
     };
     return (
       <div className="erp-confirmation-modal-sections">
-        {confirmModalData.map((item) => {
+        {confirmModalDataCustomer.map((item) => {
           const count = counts[item?.key];
           if (count !== 0) {
             return (

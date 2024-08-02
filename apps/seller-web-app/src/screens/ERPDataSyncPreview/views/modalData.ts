@@ -1,6 +1,6 @@
 import { Z_SVGS } from '@zonofi/seller-design-system';
 
-export const confirmModalData = [
+export const confirmModalDataCustomer = [
   {
     key: 'found',
     img: Z_SVGS.TickGreenRound,
@@ -31,29 +31,33 @@ export const confirmModalData = [
   },
 ];
 
-export const confirmModalDummyDataProducts = [
+export const confirmModalDataProduct = [
   {
+    key: 'found',
     img: Z_SVGS.TickGreenRound,
     bgColor: '#DEF8ED',
-    text1: '1 Existing product Found',
+    text1: 'X Existing product(s) Found',
     text2: 'No changes will be made',
   },
   {
-    img: Z_SVGS.TickGreenRound,
+    key: 'new',
+    img: Z_SVGS.NewProduct,
     bgColor: '#DEF8ED',
-    text1: '1 New product created',
-    text2: 'New product record will be created',
+    text1: 'X New product(s) created',
+    text2: 'New product(s) record will be created',
   },
   {
+    key: 'partial',
     img: Z_SVGS.WarningRoundYellowSmall,
     bgColor: '#FFF3DC',
-    text1: '1 product Partial Data found ',
+    text1: 'X product(s) Partial Data found ',
     text2: 'Product data will be updated as per the file data',
   },
   {
+    key: 'notFound',
     img: Z_SVGS.WarningRoundRedSmall,
     bgColor: '#FDE0D9',
-    text1: '1 product data not found',
+    text1: 'X product(s) data not found',
     text2: 'These product records will not be created.',
   },
 ];
