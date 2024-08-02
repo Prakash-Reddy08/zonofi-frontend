@@ -311,6 +311,7 @@ export interface ProductsRequestParams {
   pageSize?: number;
   customerId?: string;
   sellerWorkspaceId?: number;
+  cfaId?: string;
 }
 
 export interface FetchProductsParams {
