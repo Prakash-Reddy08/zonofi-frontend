@@ -87,7 +87,96 @@ export interface BulkImportDataRecord {
   phone2: string;
   customerDetails_gstin: string;
   customerDetails_name: string;
-  mapping_status: string;
+  mapping_status: BulkRecordMappingStatus;
+
+  isActive: boolean;
+  customerDetails: any;
+  customerGroupCodes: any;
+  status: any;
+  cfa: any;
+  upload_status: string;
+  mapping_criteria: { criteria: string };
+  mapping_suggested: ERPMappingSuggested[] | null;
+  mapping_selected: string;
+  customerDetails_telephone: any;
+  customerDetails_email: any;
+  customerDetails_CSTNumber: any;
+  customerDetails_dlNumber: any;
+  customerDetails_dlExpiry: any;
+  customerDetails_distributorChannel: any;
+  customerDetails_grossCreditLimit: any;
+  customerDetails_creditLimitPeriod: any;
+  customerDetails_shippingAddress_shippingAddress1: any;
+  customerDetails_shippingAddress_shippingAddress2: any;
+
+  customerDetails_physicalAddress_address1: any;
+  customerDetails_physicalAddress_address2: any;
+  customerDetails_postalCode: any;
+  customerDetails_stateCode: any;
+  customerDetails_countryCode: string;
+  customerDetails_cityName: any;
+  customerDetails_creditLimitDetails: any;
+
+  referenceInvoiceNumber: string;
+  refOrderNumber: any;
+  docNumber: string;
+  narration: any;
+  invoiceStatus: any;
+  cfaCode: string;
+  discountRate: any;
+  paymentTerms: any;
+  invoiceDate: string;
+  dueDate: any;
+  invoiceAmount: number;
+  invoiceAmountBase: any;
+  invoiceAmountWithAdjustment: any;
+  disc: any;
+  cgst: any;
+  sgst: any;
+  igst: any;
+  cess: any;
+  irn: any;
+  irnStatus: any;
+  lrDate: any;
+  lrNumber: any;
+  destination: any;
+  numCases: any;
+  TDSRate: any;
+  TDSAmount: any;
+  TCSRate: any;
+  TCSAmount: any;
+  transporterName: any;
+  calculationMethod: any;
+  discountAmount: any;
+  ptrDiscAmt: any;
+  spclDiscAmtPts: any;
+  utgst: any;
+  educationCess: any;
+  debitNoteNumber: any;
+  debitNoteAmt: any;
+  creditNoteOneNumber: any;
+  creditNoteOneAmtPts: any;
+  creditNoteTwoNumber: any;
+  creditNoteTwoAmtPts: any;
+  creditNoteThreeNumber: any;
+  creditNoteThreeAmtPts: any;
+  roundOff: any;
+  PONumber: any;
+  orderDate: any;
+  divisionCode: any;
+  itemList: any;
+}
+
+export interface ERPMappingSuggested {
+  name?: string;
+  gstin?: string;
+  phone?: string;
+  firmName?: string;
+  inviteId?: string;
+  distributorCode?: string;
+
+  productVariantId?: string;
+  sku?: string;
 }
 
 export interface BulkImportDataMdmerror {
@@ -186,8 +275,8 @@ export interface ListErpUploadsResponseRecord {
 export enum ListErpUploadsStatus {
   PREPARING = 'PREPARING',
   CONFIRMED = 'CONFIRMED',
-  READY_TO_PROCESS = 'READY_TO_PROCESS',
   PROCESSING = 'PROCESSING',
+  READY_TO_PROCESS = 'READY_TO_PROCESS',
   COMPLETED = 'COMPLETED',
 }
 
@@ -307,3 +396,33 @@ export interface ErpUploadBatchDetailsShippingAddress {
   shippingAddress1: string;
   shippingAddress2: string;
 }
+
+export type BulkRecordMappingStatus =
+  | 'MANUALLY_MAPPED'
+  | 'EXISTING'
+  | 'MAPPING_FOUND'
+  | 'MAPPED_PARTIALLY'
+  | 'MAPPING_NOT_FOUND'
+  | 'NEW';
+
+export interface ERPUploadBatchUpdateRequest {
+  uploadBatchId: string;
+  body: {
+    id: string;
+    phone?: string;
+    distributorCode?: string;
+    customerDetails_companyName?: string;
+
+    parentSku?: string;
+
+    mapping_status: any;
+    mapping_criteria: any;
+    mapping_selected: any;
+    toBeProcessed: boolean;
+  }[];
+  params: {
+    isConfirmed: boolean;
+  };
+}
+
+export interface ERPUploadBatchUpdateResponse {}

@@ -559,12 +559,9 @@ export const UploadInvoiceScreen: React.FC<
       ...prev,
       invoiceNumber: response?.invoiceNumber ?? prev.invoiceNumber,
       invoiceAmount: response?.invoiceAmount ?? prev.invoiceAmount,
-      invoiceDate: response?.invoiceDate
-        ? parseDate(response?.invoiceDate)?.toDate()
-        : prev?.invoiceDate,
-      dueDate: response?.dueDate
-        ? parseDate(response?.dueDate)?.toDate()
-        : prev?.dueDate,
+      invoiceDate:
+        parseDate(response?.invoiceDate)?.toDate() ?? prev?.invoiceDate,
+      dueDate: parseDate(response?.dueDate)?.toDate() ?? prev?.dueDate,
       note: !isUndefined(response?.note) ? response?.note : '',
     }));
   };
