@@ -143,13 +143,7 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
         onTotalInvoicesUpdate(fetchInvoiceResponse?.data?.totalInvoices);
       }
     }
-  }, [
-    fetchInvoiceResponse,
-    config,
-    searchKey,
-    allSelectedItems,
-    onTotalInvoicesUpdate,
-  ]);
+  }, [fetchInvoiceResponse, config, searchKey, allSelectedItems]);
 
   const handleEndReached = useCallback(() => {
     if (!isEmpty(fetchInvoiceResponse?.data?.invoices)) {

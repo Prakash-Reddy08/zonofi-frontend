@@ -201,44 +201,35 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
     );
   };
 
-  return (
-    <>
-      {screen === 'payment' ? (
-        <TouchableOpacity
-          onPress={() => onPaymentInvoicePress(item)}
-          activeOpacity={0.7}
-          style={[
-            globalStyles.borderRd8,
-            globalStyles.mV4,
-            globalStyles.pL16,
-            globalStyles.flexRow,
-            item.isSelected && globalStyles.borderWidth2,
-            {
-              backgroundColor: colors['lightTheme'].secondary,
-              borderColor: item.isSelected
-                ? colors['lightTheme'].brandiesBlue
-                : '',
-            },
-          ]}
-        >
-          <Icon
-            type={'material-community'}
-            name={
-              item.isSelected ? 'checkbox-marked' : 'checkbox-blank-outline'
-            }
-            color={
-              item.isSelected
-                ? colors['lightTheme'].brandiesBlue
-                : colors['lightTheme'].textSecondaryGRey
-            }
-            size={16}
-            style={[globalStyles.mT32]}
-          />
-          <InvoiceInfoCardData />
-        </TouchableOpacity>
-      ) : (
-        <InvoiceInfoCardData />
-      )}
-    </>
+  return screen === 'payment' ? (
+    <TouchableOpacity
+      onPress={() => onPaymentInvoicePress(item)}
+      activeOpacity={0.7}
+      style={[
+        globalStyles.borderRd8,
+        globalStyles.mV4,
+        globalStyles.flexRow,
+        item.isSelected && globalStyles.borderWidth2,
+        {
+          backgroundColor: colors['lightTheme'].secondary,
+          borderColor: item.isSelected ? colors['lightTheme'].brandiesBlue : '',
+        },
+      ]}
+    >
+      <Icon
+        type={'material-community'}
+        name={item.isSelected ? 'checkbox-marked' : 'checkbox-blank-outline'}
+        color={
+          item.isSelected
+            ? colors['lightTheme'].brandiesBlue
+            : colors['lightTheme'].textSecondaryGRey
+        }
+        size={16}
+        style={[globalStyles.mT32, globalStyles.pL12]}
+      />
+      <InvoiceInfoCardData />
+    </TouchableOpacity>
+  ) : (
+    <InvoiceInfoCardData />
   );
 };

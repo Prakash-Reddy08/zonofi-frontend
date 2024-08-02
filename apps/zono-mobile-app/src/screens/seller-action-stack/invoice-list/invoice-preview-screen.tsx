@@ -23,17 +23,17 @@ import { Divider } from 'react-native-paper';
 import { isEmpty } from 'lodash';
 import { SellerActionStackNavProps } from 'apps/zono-mobile-app/src/navigation';
 
-interface ThirdSectionProps {
-  onRemovePress: (item: any) => void;
+interface RemoveButtonProps {
+  onRemove: (item: any) => void;
   item: any;
 }
 
-const ThirdSection: FC<ThirdSectionProps> = ({ onRemovePress, item }) => (
+const RemoveButton: FC<RemoveButtonProps> = ({ onRemove, item }) => (
   <View style={[globalStyles.alignSelfFlexEnd, globalStyles.pT16]}>
     <TouchableOpacity
       activeOpacity={0.7}
       hitSlop={{ top: 10, right: 10, left: 10, bottom: 10 }}
-      onPress={() => onRemovePress(item)}
+      onPress={() => onRemove(item)}
     >
       <Text
         style={[
@@ -47,99 +47,125 @@ const ThirdSection: FC<ThirdSectionProps> = ({ onRemovePress, item }) => (
   </View>
 );
 
+interface ItemTypeConfig {
+  component: FC<any>;
+  messageType: MessageType;
+  trackEventType: TrackEventType;
+  transformData: (items: any[]) => any[];
+  singularLabel: string;
+  pluralLabel: string;
+  headerLabel: string;
+}
+
+const itemTypeConfigs: Record<string, ItemTypeConfig> = {
+  [Strings.INVOICE]: {
+    component: InvoiceInfoCard,
+    messageType: MessageType.INVOICE_LIST,
+    trackEventType: TrackEventType.SEND_INVOICES,
+    transformData: (items) =>
+      items.map(({ id, docNumber, dueDate, invoiceAmount, docs }) => ({
+        id,
+        docNumber,
+        dueDate,
+        invoiceAmount,
+        docs,
+      })),
+    singularLabel: Strings.INVOICE,
+    pluralLabel: `${Strings.INVOICE}s`,
+    headerLabel: Strings.SEND_INVOICE,
+  },
+  [Strings.PRICE]: {
+    component: ProductsInfoCard,
+    messageType: MessageType.PRICE_LIST,
+    trackEventType: TrackEventType.SEND_PRICE_ENQUIRY,
+    transformData: (items) =>
+      items.map(
+        ({
+          id,
+          isActive,
+          minOrderQty,
+          name,
+          price,
+          promotion,
+          sku,
+          taxCategory,
+        }) => ({
+          id,
+          isActive,
+          minOrderQty,
+          name,
+          price,
+          promotion,
+          sku,
+          taxCategory,
+        })
+      ),
+    singularLabel: Strings.PRICE,
+    pluralLabel: `${Strings.PRICE}s`,
+    headerLabel: Strings.SEND_PRICE,
+  },
+  // Add new types here
+};
+
+const formatSubHeaderText = (type: string, channelName: string) => {
+  const { headerLabel } = itemTypeConfigs[type];
+  return `${headerLabel} / ${Strings.THREADS} / ${channelName}`;
+};
+
+const formatCountText = (type: string, count: number) => {
+  const { singularLabel, pluralLabel } = itemTypeConfigs[type];
+  return `${count} ${count > 1 ? pluralLabel : singularLabel} ${
+    Strings.SELELCTED
+  }`;
+};
+
 export const InvoicePreviewScreen: FC<
   SellerActionStackNavProps<'InvoicePreviewScreen'>
 > = ({ navigation, route }) => {
   const { data, channel, type, isHideAddToCartOrOrder } = route.params;
-  const [selectedData, setSelectedData] = useState<any[]>(data || []);
+  const [selectedItems, setSelectedItems] = useState<any[]>(data || []);
   const loader = useAppSelector(getLoaderState);
   const allSelectedItems = useAppSelector(getAllSelectedItems);
 
-  const messageData =
-    type === Strings.INVOICE
-      ? allSelectedItems.map((invoice) => {
-          const { id, docNumber, dueDate, invoiceAmount, docs } = invoice;
-          return {
-            id,
-            docNumber,
-            dueDate,
-            invoiceAmount,
-            docs,
-          };
-        })
-      : allSelectedItems.map((product) => {
-          const {
-            id,
-            isActive,
-            minOrderQty,
-            name,
-            price,
-            promotion,
-            sku,
-            taxCategory,
-          } = product;
-          return {
-            id,
-            isActive,
-            minOrderQty,
-            name,
-            price,
-            promotion,
-            sku,
-            taxCategory,
-          };
-        });
+  const {
+    component: ItemComponent,
+    messageType,
+    trackEventType,
+    transformData,
+  } = itemTypeConfigs[type];
+
+  const messageData = transformData(allSelectedItems);
 
   const { handleSentPress } = useSendAction({
     allSelectedItems,
     navigation,
     successScreen: ZONOAPPROUTES.CONVERSATION_SCREEN,
-    trackeventType:
-      type === Strings.INVOICE
-        ? TrackEventType.SEND_INVOICES
-        : TrackEventType.SEND_PRICE_ENQUIRY,
-    messageType:
-      type === Strings.INVOICE
-        ? MessageType.INVOICE_LIST
-        : MessageType.PRICE_LIST,
+    trackeventType: trackEventType,
+    messageType: messageType,
     messageData: messageData,
   });
 
   useEffect(() => {
-    setSelectedData(data);
+    setSelectedItems(data);
   }, [data]);
 
-  const handleRemovePress = (item: any) => {
-    setSelectedData((prevData) =>
-      prevData.filter((itemData) => itemData.id !== item.id)
+  const handleRemove = (item: any) => {
+    setSelectedItems((prevItems) =>
+      prevItems.filter((itemData) => itemData.id !== item.id)
     );
   };
 
-  const renderSelectedItem = ({ item }: { item: any }) => {
-    if (type === Strings.INVOICE) {
-      return (
-        <InvoiceInfoCard
-          key={item.id}
-          item={item}
-          screen="preview"
-          requiredThirdSection={
-            <ThirdSection onRemovePress={handleRemovePress} item={item} />
-          }
-        />
-      );
-    } else {
-      return (
-        <ProductsInfoCard
-          isHideAddToCartOrOrder={isHideAddToCartOrOrder}
-          item={item}
-          screen="preview"
-          requiredThirdSection={
-            <ThirdSection onRemovePress={handleRemovePress} item={item} />
-          }
-        />
-      );
-    }
-  };
+  const renderItem = ({ item }: { item: any }) => (
+    <ItemComponent
+      key={item.id}
+      item={item}
+      screen="preview"
+      requiredThirdSection={
+        <RemoveButton onRemove={handleRemove} item={item} />
+      }
+      isHideAddToCartOrOrder={isHideAddToCartOrOrder}
+    />
+  );
 
   return (
     <View
@@ -152,9 +178,7 @@ export const InvoicePreviewScreen: FC<
       <TopHeader
         headerText={Strings.PREVIEW}
         onGoBack={navigation.canGoBack && navigation.goBack}
-        subHeaderText={`${
-          type === Strings.INVOICE ? Strings.SEND_INVOICE : Strings.SEND_PRICE
-        } / ${Strings.THREADS} / ${channel?.channelName}`}
+        subHeaderText={formatSubHeaderText(type, channel?.channelName || '')}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
         truncateText={false}
       />
@@ -173,17 +197,15 @@ export const InvoicePreviewScreen: FC<
             { color: colors['lightTheme'].black },
           ]}
         >
-          {`${selectedData.length} ${
-            type === Strings.INVOICE ? Strings.INVOICE : Strings.PRICE
-          }${selectedData.length > 1 ? 's' : ''} ${Strings.SELELCTED}`}
+          {formatCountText(type, selectedItems.length)}
         </Text>
       </View>
 
       <View style={[globalStyles.flex1, globalStyles.pH16]}>
         <FlatList
-          data={selectedData}
+          data={selectedItems}
           showsVerticalScrollIndicator={false}
-          renderItem={renderSelectedItem}
+          renderItem={renderItem}
           contentContainerStyle={globalStyles.pB80}
           keyExtractor={(item) => item.id.toString()}
         />
@@ -199,11 +221,11 @@ export const InvoicePreviewScreen: FC<
       >
         <GradientButton
           onPress={handleSentPress}
-          text={`${Strings.SEND} ${selectedData.length} ${
-            type === Strings.INVOICE ? Strings.INVOICE : Strings.PRICE
-          }${selectedData.length > 1 ? 's' : ''}`}
+          text={`${Strings.SEND} ${selectedItems.length} ${
+            itemTypeConfigs[type]?.singularLabel
+          }${selectedItems.length > 1 ? 's' : ''}`}
           gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
-          disabled={isEmpty(selectedData)}
+          disabled={isEmpty(selectedItems)}
           isLoading={loader}
         />
       </View>

@@ -249,14 +249,11 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
       style={[
         globalStyles.borderRd8,
         globalStyles.mV4,
-        globalStyles.pL8,
         globalStyles.flexRow,
         item.isSelected && globalStyles.borderWidth2,
         {
           backgroundColor: colors['lightTheme'].secondary,
-          borderColor: item.isSelected
-            ? colors['lightTheme'].brandiesBlue
-            : '',
+          borderColor: item.isSelected ? colors['lightTheme'].brandiesBlue : '',
         },
       ]}
     >
@@ -269,7 +266,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
             : colors['lightTheme'].textSecondaryGRey
         }
         size={16}
-        style={[globalStyles.mT32]}
+        style={[globalStyles.mT32, globalStyles.pL8]}
       />
       <ProductsInfoCardData />
     </TouchableOpacity>
