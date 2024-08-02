@@ -1,6 +1,7 @@
 import { useNavigation } from '@react-navigation/native';
 import {
   ChannelDetails,
+  ChannelTypeEnum,
   dispatch,
   getSelectedPrincipalAccount,
   getWorkspaceId,
@@ -39,7 +40,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
     selectedPrincipal?.principalWorkspaceId ||
     data.sellerWorkspaceId ||
     workspaceId;
-
+  const isCustomerThread = data?.type === ChannelTypeEnum.CUSTOMERTHREAD;
   const sellerWorkSpaceName = data?.channelName || '';
 
   const onUpdateSelectedPrincipal = () => {
@@ -54,7 +55,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
   };
 
   const handleChannelResponse = () => {
-    if (isDistributor) {
+    if (isDistributor && isCustomerThread) {
       onUpdateSelectedPrincipal();
     }
     //@ts-ignore

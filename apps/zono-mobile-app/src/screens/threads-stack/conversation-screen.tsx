@@ -41,6 +41,8 @@ export const ConversationScreen: React.FC = () => {
   const channel = useAppSelector(getCurrentChannel);
   const selectedPrincipal = getSelectedPrincipalAccount(store?.getState());
   const isDistributor = useGetLoggedInUserType() === 'distributor';
+  const isCustomerThread = channel?.type === ChannelTypeEnum.CUSTOMERTHREAD;
+
   const {
     channelName,
     customers = [],
@@ -137,7 +139,7 @@ export const ConversationScreen: React.FC = () => {
     );
   };
   const onGoBack = () => {
-    if (isDistributor) {
+    if (isDistributor && isCustomerThread) {
       onUpdateSelectedPrincipal();
     }
     dispatch(updateCurrentChannel(''));
