@@ -148,9 +148,14 @@ export const OrderDetailsEditScreen: React.FC<
   );
 
   const allowEdit = React.useMemo(() => {
+    if (isDistributor) {
+      return [OrderStatusEnum.ADDING_ITEMS].includes(data?.status);
+    }
+
     if ([OrderStatusEnum.ADDING_ITEMS, 'Submitted'].includes(data?.status)) {
       return isUserAllowedToEditOrder;
     }
+    
     return false;
   }, [loggedInUser, data?.status, isUserAllowedToEditOrder]);
 
@@ -241,27 +246,27 @@ export const OrderDetailsEditScreen: React.FC<
   ) => {
     const updateOrder =
       type === 'quantity' || 'remap' ? replaceOrderLine : editOrder;
-      updateOrder({
-        workspaceId: sellerWorkspaceId,
-        body: {
-          customerId: customerId,
-          lines: [
-            isPriceUpdated
-              ? {
-                  quantity: updatedLine?.newQty?.toString(),
-                  productVariantId: updatedLine?.productVariantId,
-                  unitPrice: updatedLine?.newPrice,
-                }
-              : {
-                  quantity: updatedLine?.newQty?.toString(),
-                  productVariantId: updatedLine?.productVariantId,
-                  discount: updatedLine?.discount,
-                  discountType: updatedLine?.discountType,
-                },
-          ],
-          orderId: updatedLine?.orderId?.toString(),
-        },
-      });
+    updateOrder({
+      workspaceId: sellerWorkspaceId,
+      body: {
+        customerId: customerId,
+        lines: [
+          isPriceUpdated
+            ? {
+                quantity: updatedLine?.newQty?.toString(),
+                productVariantId: updatedLine?.productVariantId,
+                unitPrice: updatedLine?.newPrice,
+              }
+            : {
+                quantity: updatedLine?.newQty?.toString(),
+                productVariantId: updatedLine?.productVariantId,
+                discount: updatedLine?.discount,
+                discountType: updatedLine?.discountType,
+              },
+        ],
+        orderId: updatedLine?.orderId?.toString(),
+      },
+    });
   };
   const onAddNewProduct = (selectedProduct: ProductVariants) => {
     const body: any = {
@@ -696,7 +701,7 @@ export const OrderDetailsEditScreen: React.FC<
         )}
         onOpenDiscountModal={onOpenDiscountModal}
         onAcceptOrder={onAcceptOrder}
-        disabled={!isUserAllowedToAcceptOrder}
+        disabled={!isUserAllowedToAcceptOrder || isDistributor}
       />
     );
   };
@@ -756,7 +761,7 @@ export const OrderDetailsEditScreen: React.FC<
           )
         }
       />
-      {!isRoleOrderOperator && allowEdit && renderFooter()}
+      {!isRoleOrderOperator && allowEdit && !isDistributor && renderFooter()}
       <OrderDetailsEditModalGroup
         downloadId={orderId}
         variant={isPOFile ? 'order' : 'po'}
