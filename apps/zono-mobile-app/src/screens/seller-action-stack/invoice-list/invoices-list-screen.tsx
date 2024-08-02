@@ -26,6 +26,7 @@ import { SellerActionStackNavProps } from 'apps/zono-mobile-app/src/navigation';
 export const InvoicesListScreen: FC<
   SellerActionStackNavProps<'InvoicesListScreen'>
 > = ({ navigation, route }) => {
+  const forceRender = new RNAnimated.Value(0);
   const [totalItems, setTotalItems] = useState<number>(0);
   const channel = useAppSelector(getCurrentChannel);
   const { channelName } = channel || {};
@@ -52,8 +53,6 @@ export const InvoicesListScreen: FC<
       type,
     });
   };
-
-  const forceRender = new RNAnimated.Value(0);
 
   return (
     <View
