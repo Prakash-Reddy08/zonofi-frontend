@@ -57,11 +57,6 @@ export const ProductEditCard: React.FC<Props> = ({
     'sales_order_price_edit',
   ]);
 
-  const isDistributor = useGetLoggedInUserType() === 'distributor';
-  const isUserPermittedToEditPrice = useGetIsUserPermitted([
-    'sales_order_price_edit',
-  ]);
-
   const isPriceOrDiscountEdit =
     !isDistributor &&
     isEditable &&

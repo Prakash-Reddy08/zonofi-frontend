@@ -267,7 +267,7 @@ export const OrderDetailsEditScreen: React.FC<
     });
   };
   const onAddNewProduct = (selectedProduct: ProductVariants) => {
-    let body: any = {
+    const body: any = {
       customerId: customerId,
       lines: [
         {
@@ -278,7 +278,7 @@ export const OrderDetailsEditScreen: React.FC<
       ],
       orderId: route.params?.orderId,
     };
-    editOrder({
+    replaceOrderLine({
       workspaceId: sellerWorkspaceId,
       body: body,
     });

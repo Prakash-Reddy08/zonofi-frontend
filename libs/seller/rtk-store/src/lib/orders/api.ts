@@ -986,9 +986,29 @@ export const ordersApi = Api.injectEndpoints({
         body: args.body,
       }),
     }),
-    editOrder: builder.mutation<UpdateOrderResponse, UpdateOrderRequest>({
+    updateDiscountAndPriceOrder: builder.mutation<
+      UpdateOrderResponse,
+      UpdateOrderRequest
+    >({
       query: (args) => ({
         url: `hub/commerce-v2/orders/update/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
+        method: 'POST',
+        body: args.body,
+      }),
+    }),
+    updateQtyOrRemapOrder: builder.mutation<
+      UpdateOrderResponse,
+      UpdateOrderRequest
+    >({
+      query: (args) => ({
+        url: `hub/commerce-v2/orders/edit/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
+        method: 'POST',
+        body: args.body,
+      }),
+    }),
+    editOrder: builder.mutation<UpdateOrderResponse, UpdateOrderRequest>({
+      query: (args) => ({
+        url: `hub/commerce-v2/orders/edit/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',
         body: args.body,
       }),
@@ -1135,10 +1155,12 @@ export const {
   useCartSummaryMutation,
   useOrderSchemeSummaryMutation,
   useLazyDownloadPOFileDetailsQuery,
-  useEditOrderMutation,
+  useUpdateDiscountAndPriceOrderMutation,
+  useUpdateQtyOrRemapOrderMutation,
   useSuggestedMappingProductsMutation,
   useGetOrdersLogsMutation,
   useUpdatePoFileMutation,
   useUpdatePOStatusMutation,
   useNotifyToBuyerMutation,
+  useEditOrderMutation,
 } = ordersApi;
