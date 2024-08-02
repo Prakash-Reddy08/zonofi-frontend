@@ -24,6 +24,9 @@ import {
   CustomFooter,
   Button,
   WarningModal,
+  ToastType,
+  TostMsg,
+  TableSkeleton,
 } from '@zonofi/shared';
 import {
   AddMemberButton,
@@ -32,6 +35,7 @@ import {
   EmptyView,
   HeaderFeatures,
   SearchCard,
+  Toast,
   Z_PNGS,
 } from '@zonofi/seller-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -41,9 +45,10 @@ import Icon from 'react-native-easy-icon';
 interface AssignCustomerToTeamMemberProps {
   teamMemberId: string;
   actionType?: 'Remove' | 'Assign';
-  toggleAssignedCustomerToMemberAction: () => void;
   assignedCustomerList: any[];
   handlePostAction: () => void;
+  setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>;
+  toastMsg: TostMsg;
 }
 
 const customersColumnConfig = {
@@ -62,9 +67,10 @@ export const AssignCustomerToTeamMember: React.FC<
 > = ({
   teamMemberId,
   actionType = 'Remove',
-  toggleAssignedCustomerToMemberAction,
   assignedCustomerList,
   handlePostAction,
+  setToastMsg,
+  toastMsg,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const [fetchCustomers, customersResponse] = useLazyGetCustomerListQuery();
@@ -94,7 +100,6 @@ export const AssignCustomerToTeamMember: React.FC<
       customerIds: customerIds,
       teamMemberIds: [teamMemberId],
     });
-    setSelectedIds([]);
   };
 
   const assignedCustomerIds = assignedCustomerList?.map((x) => x?.id);
@@ -105,7 +110,6 @@ export const AssignCustomerToTeamMember: React.FC<
       teamMemberIds: [teamMemberId],
       workspaceId,
     });
-    setSelectedIds([]);
   };
 
   const searchTerm = useAppSelector(getSearchKey);
@@ -319,29 +323,54 @@ export const AssignCustomerToTeamMember: React.FC<
   }, [searchTerm, appliedFilters, pageNo, pageSize]);
 
   React.useEffect(() => {
-    if (
-      deleteTeamMemberOrCustomerRes?.isSuccess &&
-      deleteTeamMemberOrCustomerRes?.data
-    ) {
+    if (deleteTeamMemberOrCustomerRes?.isSuccess) {
       handlePostAction();
-      getCustomerData();
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.SUCCESS,
+        msg: `${selectedIds?.length} Customer${
+          selectedIds?.length > 1 ? 's' : ''
+        } Removed Successfully`,
+        title: ToastType.SUCCESS,
+      });
+      setSelectedIds([]);
+    } else if (deleteTeamMemberOrCustomerRes?.error) {
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.ERROR,
+        msg: `Something went wrong`,
+        title: ToastType.ERROR,
+      });
+      setSelectedIds([]);
     }
   }, [deleteTeamMemberOrCustomerRes]);
 
   React.useEffect(() => {
-    if (
-      assignTeamMemberOrCustomerRes?.isSuccess &&
-      assignTeamMemberOrCustomerRes?.data
-    ) {
+    if (assignTeamMemberOrCustomerRes?.isSuccess) {
       handlePostAction();
-      getCustomerData();
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.SUCCESS,
+        msg: `${selectedIds?.length} Customer${
+          selectedIds?.length > 1 ? 's' : ''
+        } Assigned Successfully`,
+        title: ToastType.SUCCESS,
+      });
+      setSelectedIds([]);
+    } else if (deleteTeamMemberOrCustomerRes?.error) {
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.ERROR,
+        msg: `Something went wrong`,
+        title: ToastType.ERROR,
+      });
+      setSelectedIds([]);
     }
   }, [assignTeamMemberOrCustomerRes]);
 
   const getRowCellDataMap = (customers: CustomerData[]) =>
     customers?.map((item: CustomerData) => {
-      const isCustomerAdded =
-         assignedCustomerIds?.includes(item?.id);
+      const isCustomerAdded = assignedCustomerIds?.includes(item?.id);
       return {
         customerName: {
           title: (
@@ -408,33 +437,45 @@ export const AssignCustomerToTeamMember: React.FC<
     [actionType, selectedTab, customersResponse, assignedCustomerList]
   );
 
+  const selectedData = data
+    ?.filter((item: CustomerData) => !assignedCustomerIds?.includes(item?.id))
+    ?.map((x) => x?.id);
+
   const checkboxData = {
     checkboxIcon:
       selectedIds?.length > 0
-        ? selectedIds?.length === data?.length
+        ? (selectedTab === 0 &&
+            selectedData?.every((x) => selectedIds?.includes(x))) ||
+          (selectedTab === 1 && selectedIds?.length === data?.length)
           ? SHARED_SVGS.CheckBoxBlueSVG
           : SHARED_SVGS.Neutral
         : SHARED_SVGS.CheckBoxDefault,
     handleCheckboxClick: () => {
-      const dataLength = data?.filter(
-        (item: CustomerData) =>
-           !assignedCustomerIds?.includes(item?.id)
-      )?.length;
       if (
-        (selectedTab === 0 && dataLength === selectedIds?.length) ||
-        selectedIds?.length === data?.length
+        (selectedTab === 0 &&
+          selectedData?.every((x) => selectedIds?.includes(x))) ||
+        (selectedTab === 1 && selectedIds?.length === data?.length)
       ) {
-        setSelectedIds([]);
+        if (selectedTab === 0) {
+          if (selectedIds?.every((x) => selectedData?.includes(x))) {
+            setSelectedIds([]);
+          } else {
+            const filteredIds = selectedIds?.filter(
+              (y) => !selectedData?.includes(y)
+            );
+            setSelectedIds(filteredIds);
+          }
+        } else {
+          setSelectedIds([]);
+        }
       } else {
         if (selectedTab === 0) {
-          setSelectedIds(
-            data
-              ?.filter(
-                (item: CustomerData) =>
-                   !assignedCustomerIds?.includes(item?.id)
-              )
-              ?.map((x: CustomerData) => x?.id)
-          );
+          const ids_ = data
+            ?.filter(
+              (item: CustomerData) => !assignedCustomerIds?.includes(item?.id)
+            )
+            ?.map((x: CustomerData) => x?.id);
+          setSelectedIds([...selectedIds, ...ids_]);
         } else {
           setSelectedIds(data?.map((x: CustomerData) => x?.id));
         }
@@ -517,21 +558,35 @@ export const AssignCustomerToTeamMember: React.FC<
         />
       </View>
       <AppliedSmartFilterView />
-
-      <AllInclusiveTable
-        data={getRowCellDataMap(data ?? [])}
-        columns={addActionTableConfig}
-        tableContainerStyles={{
-          zIndex: -1,
-        }}
-      />
-      {actionType === 'Remove' && data?.length === 0 && (
-        <EmptyView
-          subHeader={''}
-          image={Z_PNGS.PeopleGray}
-          header={'No Customer Assigned'}
-        />
+      {customersResponse?.isLoading || customersResponse?.isFetching ? (
+        <View
+          // @ts-ignore
+          style={{ height: '72vh' }}
+        >
+          <TableSkeleton
+            // columnCount={Object?.keys(columnConfig)?.length}
+            columnCount={5}
+          />
+        </View>
+      ) : (
+        <>
+          <AllInclusiveTable
+            data={getRowCellDataMap(data ?? [])}
+            columns={addActionTableConfig}
+            tableContainerStyles={{
+              zIndex: -1,
+            }}
+          />
+          {actionType === 'Remove' && data?.length === 0 && (
+            <EmptyView
+              subHeader={''}
+              image={Z_PNGS.PeopleGray}
+              header={'No Customer Assigned'}
+            />
+          )}
+        </>
       )}
+
       {(selectedIds.length > 0 || isLoading) && (
         <CustomFooter
           left={
@@ -595,6 +650,15 @@ export const AssignCustomerToTeamMember: React.FC<
             setOpenWarningModal(false);
           },
         }}
+      />
+      <Toast
+        open={toastMsg.toast}
+        setToast={() =>
+          setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
+        }
+        title={toastMsg.title}
+        description={toastMsg.msg}
+        toastType={toastMsg.toastType}
       />
     </LinearGradientCard>
   );

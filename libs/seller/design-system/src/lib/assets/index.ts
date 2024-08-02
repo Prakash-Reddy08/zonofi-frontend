@@ -146,6 +146,7 @@ import GSProducts from './svgs/GS_Product.svg';
 import GSReturns from './svgs/GS_Return.svg';
 import GSSchemes from './svgs/GS_Schemes.svg';
 import InfoIcon from './svgs/infoIcon.svg';
+import InfoIcon2 from './svgs/infoIcon2.svg';
 import { ReactComponent as Help } from './svgs/help.svg';
 import LogoutCircle from './svgs/logout.svg';
 import LogoutCircleRed from './svgs/logout-circle-red.svg';
@@ -193,6 +194,8 @@ import WarningRoundYellowSmall from './svgs/warning-yellow-small.svg';
 import WarningRoundRedSmall from './svgs/warning-red-small.svg';
 import TickGreenRound from './svgs/tick-green-small.svg';
 import TickBlueRound from './svgs/tick-blue-small.svg';
+import NewCustomer from './svgs/newCustomer.svg';
+import NewProduct from './svgs/fileOk.svg';
 
 export const Z_SVGS = {
   DownloadApp: DownloadApp,
@@ -378,6 +381,9 @@ export const Z_SVGS = {
   WarningRoundRedSmall,
   TickGreenRound,
   TickBlueRound,
+  InfoIcon2,
+  NewCustomer,
+  NewProduct,
 };
 
 export const Z_PNGS = {

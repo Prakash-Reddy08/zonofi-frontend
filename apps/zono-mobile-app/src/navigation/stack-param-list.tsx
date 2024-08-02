@@ -1,6 +1,6 @@
 import { RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { RecentSearchTypes } from '@zonofi/seller-rtk-store';
+import { Invoice, RecentSearchTypes } from '@zonofi/seller-rtk-store';
 import { DateRange, RouteDataType } from '@zonofi/zono-app';
 
 /**
@@ -718,9 +718,15 @@ export type SellerActionStackParamList = {
     orderNumber?: string;
     orderId?: string;
   };
-  PaymentRequestScreen: { customerId?: string; initialPage?: number };
-  PaymentAddQRScreen: { data: string };
+  PaymentRequestScreen: { initialPage?: number };
+  PaymentAddQRScreen: { channelName: string; data?: any };
   PaymentFromInvoicesScreen: { data: any[]; channelName: string };
+  InvoicesListScreen: { screenName: string };
+  InvoicePreviewScreen: {
+    data: any[];
+    channel: any;
+  };
+  InvoiceListSearchScreen: undefined;
 };
 
 /**

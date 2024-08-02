@@ -334,6 +334,14 @@ const Customers: React.FC = () => {
     return status;
   };
 
+  const customerCode =
+    appliedFilters?.stringInputItem &&
+    appliedFilters?.stringInputItem[StringInputItemOptions.customerCode];
+
+  const mobileNumber =
+    appliedFilters?.stringInputItem &&
+    appliedFilters?.stringInputItem[StringInputItemOptions.mobileNumber];
+
   const buildData = async (sortBy?: SortBy) => {
     setIsLoading(true);
     let payloadObj: any = {
@@ -360,15 +368,11 @@ const Customers: React.FC = () => {
       appliedFilters?.listInputItem[ListInputItemOptions.divisions]?.filter(
         (x) => x.selected
       );
-    const customerCode =
-      appliedFilters?.stringInputItem &&
-      appliedFilters?.stringInputItem[StringInputItemOptions.customerCode];
+
     if (customerCode?.length > 0) {
       payloadObj = { ...payloadObj, customerCode: customerCode };
     }
-    const mobileNumber =
-      appliedFilters?.stringInputItem &&
-      appliedFilters?.stringInputItem[StringInputItemOptions.mobileNumber];
+
 
     if (selectedRoutes?.length > 0) {
       payloadObj = {
@@ -527,7 +531,7 @@ const Customers: React.FC = () => {
 
   useEffect(() => {
     setUpdatedColumnConfig(selectedConfig);
-  }, []);
+  }, [selectedConfig]);
 
   useEffect(() => {
     if (
@@ -993,6 +997,15 @@ const Customers: React.FC = () => {
         },
       };
     }
+    payload = {
+      ...payload,
+      body: {
+        ...payload?.body,
+        ...(customerCode?.length > 0 ? { customerCode } : {}),
+        ...(mobileNumber?.length > 0 ? { mobileNumber } : {}),
+      },
+    };
+
     downloadCustomerListAPI(payload);
   };
 

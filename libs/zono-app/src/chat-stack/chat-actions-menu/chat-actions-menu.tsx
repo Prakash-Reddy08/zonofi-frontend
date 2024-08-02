@@ -91,7 +91,16 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
     invoice: {
       title: 'Send Invoices',
       icon: 'InvoiceOption',
-      onPress: () => {},
+      onPress: () => {
+        onHandleShowAction(false);
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+          screen: ZONOAPPROUTES.INVOICE_LIST_SCREEN,
+          params: {
+            screenName: ZONOAPPROUTES.CONVERSATION_SCREEN,
+          },
+        });
+      },
       color: '#FFE2F1',
     },
     template: {
@@ -110,12 +119,10 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
       title: 'Send Payment Request',
       icon: 'Payment',
       onPress: () => {
+        onHandleShowAction(false);
         //@ts-ignore
         navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
           screen: ZONOAPPROUTES.PAYMENT_REQUEST_SCREEN,
-          params: {
-            customerId: currentChannel?.customerId,
-          },
         });
       },
       color: '#FFF8C6',

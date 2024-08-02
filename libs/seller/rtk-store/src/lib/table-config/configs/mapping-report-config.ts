@@ -3,57 +3,60 @@ import { ColumnConfig, MappingReportColumnKey } from '../model';
 export const mappingReportConfig: Record<MappingReportColumnKey, ColumnConfig> =
   {
     sellername: {
-      name: 'SellerName',
+      name: 'Seller Name',
     },
     sellercode: {
-      name: 'sellerCode',
+      name: 'Seller Code',
     },
     buyercode: {
-      name: 'BuyerCode',
+      name: 'Buyer Code',
     },
     buyername: {
-      name: 'BuyerName',
+      name: 'Buyer Name',
+    },
+    importsource:{
+      name:"Import Source"
     },
     uploadedproductname: {
-      name: 'UploadedProductName',
-    },
-    uploadedproductqty: {
-      name: 'UploadedProductQty',
+      name: 'Uploaded Product',
     },
     mappedproductname: {
-      name: 'MappedProductName',
+      name: 'Mapped Product',
+    },
+    uploadedproductqty: {
+      name: 'Uploaded Product Qty',
     },
     mappedproductqty: {
-      name: 'MappedProductQty',
+      name: 'Mapped Product Qty',
     },
     skucode: {
-      name: 'SkuCode',
+      name: 'Sku Code',
     },
     packing: {
       name: 'Packing',
     },
     mappingstatus: {
-      name: 'MappingStatus',
+      name: 'Mapping Status',
     },
     errormessage: {
-      name: 'ErrorMessage',
+      name: 'Error Message',
     },
     orderstatus: {
-      name: 'orderstatus',
+      name: 'Order Status',
     },
     orderid: {
-      name: 'OrderId',
+      name: 'Order Id',
     },
     ordernumber: {
-      name: 'OrderNumber',
+      name: 'Order Number',
     },
     uuid: {
       name: 'UUID',
     },
     mappingendtime: {
-      name: 'MappingEndTime',
+      name: 'Mapping End Time',
     },
     mappingstarttime: {
-      name: 'MappingStartTime',
+      name: 'Mapping Start Time',
     },
   };

@@ -95,7 +95,6 @@ interface useDrawerProps {
   onOpenDropdown?: Record<any, any>;
   dropdownLoading?: Record<any, boolean>;
   disabledInputs?: Record<any, boolean>;
-  openDropDown?: Record<any, boolean>;
 }
 
 export const useDrawer = ({
@@ -118,7 +117,6 @@ export const useDrawer = ({
   selectedOptions,
   customDropdown,
   onChangeSelectedOptions,
-  openDropDown,
 }: useDrawerProps) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -824,7 +822,6 @@ export const useDrawer = ({
               </InputLabel>
               <Select
                 labelId="select-label"
-                open={openDropDown && openDropDown[drawerInput.name]}
                 name={drawerInput?.name}
                 id={drawerInput?.name}
                 key={index}
@@ -849,6 +846,8 @@ export const useDrawer = ({
                   PaperProps: {
                     style: {
                       fontSize: 13,
+                      maxHeight:'22rem',
+                      paddingTop:'8px'
                     },
                   },
                 }}
@@ -884,7 +883,7 @@ export const useDrawer = ({
                   <div style={{ flex: 1 }}>
                     <LoadingSpinner size={'small'} />
                   </div>
-                ): customDropdown && customDropdown[drawerInput?.name]}
+                ): (customDropdown && customDropdown[drawerInput?.name])}
               </Select>
               {errorInput === drawerInput?.name ? (
                 <FormHelperText>Required field</FormHelperText>

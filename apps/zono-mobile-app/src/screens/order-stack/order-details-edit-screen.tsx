@@ -106,9 +106,6 @@ export const OrderDetailsEditScreen: React.FC<
   const userData = getUserData(store.getState());
   const includeArray = ['distributor', 'sales'];
 
-  const subHeaderText = startCase(
-    camelCase(selectedPrincipal?.spaceName || userData.firstName || '')
-  );
   const data: ComOrderData = React.useMemo(() => {
     if (!isPOFile) {
       return extractDataFromOrder(orderResponse.data);
@@ -127,34 +124,27 @@ export const OrderDetailsEditScreen: React.FC<
   const [orderDiscountType, setOrderDiscountType] =
     React.useState<OrderDiscountLevel>(OrderDiscountLevel.ITEM);
   const [selectedLine, setSelectedLine] = React.useState<ComOrderDataLine>();
+  const isDistributor = useGetLoggedInUserType() === 'distributor';
   const [moreOptionsOpen, setMoreOptionsOpen] = React.useState(false);
-  const isCustomerPermittedToCreateOrder = useGetIsUserPermitted([
-    'order_write',
-  ]);
-  const isCFAPermittedToCreateOrder = useGetIsUserPermitted([
-    'sales_order_write',
+  const isUserAllowedToEditOrder = useGetIsUserPermitted(['order_write']);
+  const isUserAllowedToAcceptOrder = useGetIsUserPermitted([
+    'sales_order_accept',
   ]);
 
+  const subHeaderText = startCase(
+    camelCase(
+      isDistributor
+        ? selectedPrincipal?.spaceName || ''
+        : orderDetailsSummary?.customerName || ''
+    )
+  );
+
   const allowEdit = React.useMemo(() => {
-    if (
-      includeArray.includes(loggedInUser) &&
-      data?.status === OrderStatusEnum.ADDING_ITEMS
-    ) {
-      return isCustomerPermittedToCreateOrder;
-    }
-    if (
-      !includeArray.includes(loggedInUser) &&
-      [OrderStatusEnum.ADDING_ITEMS, 'Submitted'].includes(data?.status)
-    ) {
-      return isCFAPermittedToCreateOrder;
+    if ([OrderStatusEnum.ADDING_ITEMS, 'Submitted'].includes(data?.status)) {
+      return isUserAllowedToEditOrder;
     }
     return false;
-  }, [
-    loggedInUser,
-    data?.status,
-    isCustomerPermittedToCreateOrder,
-    isCFAPermittedToCreateOrder,
-  ]);
+  }, [loggedInUser, data?.status, isUserAllowedToEditOrder]);
 
   const isLoading = React.useMemo(() => {
     if (!isPOFile) {
@@ -272,7 +262,7 @@ export const OrderDetailsEditScreen: React.FC<
           unitPrice: selectedProduct?.price,
         },
       ],
-      orderId: orderId,
+      orderId: orderDetailsSummary.lines?.[0]?.orderId,
     };
     editOrder({
       workspaceId: sellerWorkspaceId,
@@ -292,7 +282,7 @@ export const OrderDetailsEditScreen: React.FC<
             orderLineId: selectedLine?.orderLineId,
           },
         ],
-        orderId: orderId.toString(),
+        orderId: orderDetailsSummary.lines?.[0]?.orderId.toString(),
       },
     }).then((editOrderResponse: any) => {
       // res: { data: UpdateOrderResponse } | { error: any }
@@ -624,7 +614,7 @@ export const OrderDetailsEditScreen: React.FC<
         )}
         onOpenDiscountModal={onOpenDiscountModal}
         onAcceptOrder={onAcceptOrder}
-        disabled={includeArray.includes(loggedInUser)}
+        disabled={!isUserAllowedToAcceptOrder}
       />
     );
   };

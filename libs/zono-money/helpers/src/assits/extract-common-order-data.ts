@@ -47,6 +47,10 @@ export const extractDataFromOrder = (
       uploadedQty,
       sequence = '',
       taxLines,
+      lineDiscount,
+      lineTax,
+      linePrice,
+      adjustedPrice,
     } = line || {};
     return {
       sequence: sequence,
@@ -73,6 +77,10 @@ export const extractDataFromOrder = (
       uploadedQuantity: uploadedQty,
       taxCategory: taxLines?.[0]?.taxCategory,
       tax: Number(taxLines?.[0]?.taxAmount),
+      lineDiscount,
+      lineTax,
+      linePrice,
+      adjustedPrice,
     };
   });
 
@@ -138,6 +146,10 @@ export const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
       packSize,
       promotionNames,
       taxLines,
+      lineDiscount,
+      lineTax,
+      linePrice,
+      adjustedPrice,
     } = line || {};
     return {
       sequence: line?.sequence,
@@ -165,6 +177,10 @@ export const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
       uploadedQuantity: uploadedQty,
       taxCategory: taxLines?.[0]?.taxCategory,
       tax: Number(taxLines?.[0]?.taxAmount),
+      lineDiscount,
+      lineTax,
+      linePrice,
+      adjustedPrice,
     };
   });
 

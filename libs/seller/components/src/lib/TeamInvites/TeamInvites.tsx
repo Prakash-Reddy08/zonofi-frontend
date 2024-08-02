@@ -1,6 +1,11 @@
 import React, { useContext, useState } from 'react';
 import { ActivityIndicator, View, Text } from 'react-native';
-import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
+import {
+  ThemeContext,
+  LinearGradientCard,
+  TostMsg,
+  ToastType,
+} from '@zonofi/shared';
 import {
   useAppSelector,
   useLazyGetChannelMembersSentInviteQuery,
@@ -14,6 +19,7 @@ import {
   UseTableConfigSelector,
   useGetIsUserPermitted,
 } from '@zonofi/seller-utilities';
+import { Toast } from '@zonofi/seller-design-system';
 interface TeamInvitesProps {}
 
 export const TeamInvites: React.FC<TeamInvitesProps> = () => {
@@ -29,6 +35,13 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
   const isUserAllowedToUpdateTeamMember = useGetIsUserPermitted([
     'team_member_write',
   ]);
+
+  const [toastMsg, setToastMsg] = React.useState<TostMsg>({
+    toast: false,
+    toastType: ToastType.WARNING,
+    title: '',
+    msg: '',
+  });
 
   const userId = useAppSelector(getUserData)?.id;
   const teamMembers = useAppSelector(getTeamMembers);
@@ -156,6 +169,8 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
           teamInvitesList={teamsList ?? []}
           columnConfig={columnConfig}
           fetchTeams={fetchTeams}
+          setToastMsg={setToastMsg}
+          toastMsg={toastMsg}
         />
       )}
     </LinearGradientCard>

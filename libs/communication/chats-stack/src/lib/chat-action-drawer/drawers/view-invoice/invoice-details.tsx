@@ -1,14 +1,11 @@
 import {
   AllInclusiveTable,
   SHARED_SVGS,
+  TexWithTruncate,
   ThemeContext,
   globalStyles,
 } from '@zonofi/shared';
-import React, {
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import _ from 'lodash';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
@@ -16,9 +13,7 @@ import {
   useAppSelector,
   InvoiceLine,
 } from '@zonofi/seller-rtk-store';
-import {
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import { getFormattedAmount } from '@zonofi/common';
 
 interface InvoiceDetailsProps {
@@ -44,7 +39,7 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
   setSortBy,
   sortDirection,
   setSortDirection,
-  data
+  data,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const searchInputRef = useRef(null);
@@ -82,11 +77,61 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
   const getRowCellDataMap = (invoiceLineData: InvoiceLine[]) => {
     return invoiceLineData.map((item: InvoiceLine) => {
       return {
-        skuCode: !_.isEmpty(item?.skuCode) ? item?.skuCode : item?.sku ?? '-',
-        productTitle: (item?.productTitle || item?.name) ?? '-',
-        orderedQuantity: item?.orderedQuantity ?? '-',
-        invoicedQuantity: item?.invoicedQuantity ?? '-',
-        taxAmount: item?.taxApplied ?? '-',
+        skuCode: (
+          <div
+            className="comms-font-size-regular"
+            style={{
+              ...theme.fontConfig.regular,
+            }}
+          >
+            {!_.isEmpty(item?.skuCode) ? item?.skuCode : item?.sku ?? '-'}
+          </div>
+        ),
+        productTitle: (
+          <div
+            className="comms-font-size-regular"
+            style={{
+              ...theme.fontConfig.regular,
+            }}
+          >
+            <TexWithTruncate
+              title={(item?.productTitle || item?.name) ?? '-'}
+              fontSize={14}
+              truncateValue={20}
+            />
+          </div>
+        ),
+        orderedQuantity: (
+          <div
+            className="comms-font-size-regular"
+            style={{
+              ...theme.fontConfig.regular,
+            }}
+          >
+            {item?.orderedQuantity ?? '-'}
+          </div>
+        ),
+
+        invoicedQuantity: (
+          <div
+            className="comms-font-size-regular"
+            style={{
+              ...theme.fontConfig.regular,
+            }}
+          >
+            {item?.invoicedQuantity ?? '-'}
+          </div>
+        ),
+        taxAmount: (
+          <div
+            className="comms-font-size-regular"
+            style={{
+              ...theme.fontConfig.regular,
+            }}
+          >
+            {item?.taxApplied ?? '-'}
+          </div>
+        ),
         batchAndExpiryDate: (
           <div
             style={{ ...globalStyles.displayFlex, ...globalStyles.flexColumn }}
@@ -111,20 +156,18 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
             </div>
           </div>
         ),
-        invoicedAmount: getFormattedAmount(item?.lineTotalWithTax) ?? '-',
+        invoicedAmount: (
+          <div
+            className="comms-font-size-regular"
+            style={{
+              ...theme.fontConfig.regular,
+            }}
+          >
+            {getFormattedAmount(item?.lineTotalWithTax) ?? '-'}
+          </div>
+        ),
       };
     });
-  };
-
-  const tabData: Record<string, JSX.Element> = {
-    invoicedItems: (
-      <AllInclusiveTable
-        columns={columns}
-        data={getRowCellDataMap(filteredData ?? []) ?? []}
-        minHeight={'72vh'}
-        maxHeight={'72vh'}
-      />
-    ),
   };
 
   useEffect(() => {
@@ -147,39 +190,30 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
   const tabs = ['invoicedItems'];
 
   return data?.length === 0 ? (
-    <section className="main-section">
+    <section className="main-section" style={{ justifyContent: 'center' }}>
       <span
         className="comms-font-size-medium"
-        style={{ ...theme.fontConfig.regular, padding: 16 }}
+        style={{
+          ...theme.fontConfig.regular,
+          padding: 16,
+          alignSelf: 'center',
+        }}
       >
-         Items are not available in this Invoice.
+        Items are not available in this Invoice.
       </span>
     </section>
   ) : (
     <section className="main-section">
       <div className="order-header">
-        <div className="tab-navigator">
-          {tabs.map((tab, index) => (
-            <span
-              key={index}
-              className={`tab ${
-                selectedTab === tab ? 'selected' : ''
-              } comms-font-size-regular`}
-              onClick={() => setSelectedTab(tab)}
-              style={{
-                ...theme.fontConfig.semiBold,
-                ...(selectedTab === tab
-                  ? {
-                      color: theme.secondary,
-                      borderColor: theme.secondary,
-                    }
-                  : { color: '#808285', borderColor: 'transparent' }),
-              }}
-            >
-              {_.startCase(_.camelCase(tab))}
-            </span>
-          ))}
-        </div>
+        <span
+          className={`tab comms-font-size-regular`}
+          style={{
+            ...theme.fontConfig.semiBold,
+            borderColor: 'transparent',
+          }}
+        >
+          Invoiced Items
+        </span>
 
         <div className="search-container">
           <div className="search_bar">
@@ -205,7 +239,14 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
           </div>
         </div>
       </div>
-      {tabData[selectedTab]}
+
+      <AllInclusiveTable
+        columns={columns}
+        data={getRowCellDataMap(filteredData ?? []) ?? []}
+        minHeight={'72vh'}
+        maxHeight={'72vh'}
+        wrapperClassName="fixActionColumn"
+      />
     </section>
   );
 };

@@ -8,7 +8,7 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
-import { SellerActionStackNavProps } from '../../navigation';
+import { SellerActionStackNavProps } from 'apps/zono-mobile-app/src/navigation';
 
 export const PaymentFromInvoicesScreen: React.FC<
   SellerActionStackNavProps<'PaymentFromInvoicesScreen'>
@@ -31,12 +31,16 @@ export const PaymentFromInvoicesScreen: React.FC<
       ]}
     >
       <TopHeader
-        headerText={Strings.BACK}
+        headerText={Strings.PAYMENT_REQUEST}
         onGoBack={handleGoBack}
         subHeaderText={`${Strings.THREADS} / ${channelName}`}
       />
 
-      <PaymentRequestView allItems={data} />
+      <PaymentRequestView
+        allItems={data}
+        navigation={navigation}
+        screen={'invoiceview'}
+      />
     </View>
   );
 };

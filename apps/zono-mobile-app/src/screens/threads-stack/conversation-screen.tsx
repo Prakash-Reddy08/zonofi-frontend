@@ -1,14 +1,19 @@
 import { useNavigation } from '@react-navigation/native';
+import { getConfigValue } from '@zonofi/common';
 import { MessageActionKeys } from '@zonofi/pubnub-common';
 import {
   ChannelTypeEnum,
   dispatch,
   ErrorVariants,
   getCurrentChannel,
+  getSelectedPrincipalAccount,
+  getToken,
   showToast,
+  store,
   updateCurrentChannel,
+  updateSelectedPrincipal,
   useAppSelector,
-  useParseFileMutation,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   ConversationModalGroup,
@@ -20,21 +25,23 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
-import axios from 'axios';
-import { Buffer } from 'buffer';
 import { isEmpty } from 'lodash';
-import React, { useEffect, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { View } from 'react-native';
 import ReactNativeBlobUtil from 'react-native-blob-util';
+import Clipboard from '@react-native-clipboard/clipboard';
 
 type MessageActionsPressProps = Partial<
-  Record<MessageActionKeys, (val?: string) => void>
+  Record<MessageActionKeys, (val?: any) => void>
 > & {
   zoom: (url: string) => void;
 };
 export const ConversationScreen: React.FC = () => {
   const ref = React.useRef<ConversationModalRef>(null);
   const channel = useAppSelector(getCurrentChannel);
+  const selectedPrincipal = getSelectedPrincipalAccount(store?.getState());
+  const isDistributor = useGetLoggedInUserType() === 'distributor';
+  const isCustomerThread = channel?.type === ChannelTypeEnum.CUSTOMERTHREAD;
 
   const {
     channelName,
@@ -47,61 +54,68 @@ export const ConversationScreen: React.FC = () => {
     sellerWorkspaceId,
   } = channel || {};
 
-  const [parseFile, parseResponse] = useParseFileMutation();
+  const accessToken = getToken(store.getState());
 
-  const onParseFile = async (fileSource: string) => {
-    try {
-      // ReactNativeBlobUtil.fetch('GET', fileSource).then(async (response) => {
-      //   const data = await response.base64();
-      //   const fileData = Buffer.from(data, 'base64') as any;
-      //   const formData = new FormData();
-      //   formData.append('file', fileData);
-      //   parseFile({
-      //     sellerWorkspaceId: sellerWorkspaceId,
-      //     body: formData,
-      //   });
-      // });
-      // const response = await ReactNativeBlobUtil.config({
-      //   path: `${ReactNativeBlobUtil.fs.dirs.DownloadDir}/temp`,
-      // }).fetch('GET', fileSource);
-      // const data = await response.base64();
-      // const fileData = Buffer.from(data, 'base64') as any;
-      const response = await axios.get(fileSource, {
-        method: 'GET',
-        responseType: 'blob',
-      });
-      const fileData = response.data;
-      const formData = new FormData();
-      formData.append('file', fileData);
-      parseFile({
-        sellerWorkspaceId: sellerWorkspaceId,
-        body: formData,
-      });
-    } catch (e) {
-      console.error(e);
+  const onParseFile = async ({
+    fileSource,
+    contentType,
+  }: {
+    fileSource: string;
+    contentType: string;
+  }) => {
+    if (fileSource && contentType) {
+      const ext = contentType.split('/')[1];
+      try {
+        const filePath = `${ReactNativeBlobUtil.fs.dirs.CacheDir}/temp.${ext}`;
+
+        await ReactNativeBlobUtil.config({
+          fileCache: true,
+          path: filePath,
+        }).fetch('GET', fileSource);
+        const apiUrl = `${getConfigValue(
+          'API_ENDPOINT'
+        )}hub/bot/api/v1/parse-file?sellerWorkspaceId=${sellerWorkspaceId}`;
+        const response = await ReactNativeBlobUtil.fetch(
+          'POST',
+          apiUrl,
+          {
+            Accept: '*/*',
+            Authorization: `Bearer ${accessToken}`,
+            'Content-Type': 'multipart/form-data',
+          },
+          [
+            {
+              name: 'file',
+              filename: `temp.${ext}`,
+              type: contentType,
+              data: ReactNativeBlobUtil.wrap(filePath),
+            },
+          ]
+        );
+
+        const responseJson = await response.json();
+        const parsedText = responseJson?.parsedText;
+        Clipboard.setString(parsedText || '');
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: 'File parsed successfully',
+            responseStatus: 'Success',
+            type: ErrorVariants.SUCCESS,
+          })
+        );
+      } catch (e) {
+        console.error(e);
+      }
     }
   };
-
-  // console.log('parseResponse', parseResponse);
-
-  useEffect(() => {
-    if (parseResponse?.status && parseResponse.data) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: 'File parsed successfully',
-          responseStatus: 'Success',
-          type: ErrorVariants.SUCCESS,
-        })
-      );
-    }
-  }, [parseResponse]);
 
   const onMessageActionPress: MessageActionsPressProps = {
     delete: () => ref?.current?.onDeleteMessage(),
     forward: () => ref?.current?.onForwardMessage(),
     zoom: (url: string) => ref?.current?.onZoomImage(url),
-    parse: (source: string) => onParseFile(source),
+    parse: (source: { fileSource: string; contentType: string }) =>
+      onParseFile(source),
   };
 
   const allTeamMembers = customers?.flatMap((customer) => customer?.team);
@@ -114,7 +128,20 @@ export const ConversationScreen: React.FC = () => {
   } Members`;
 
   const navigation = useNavigation();
+  const onUpdateSelectedPrincipal = () => {
+    dispatch(
+      updateSelectedPrincipal({
+        ...selectedPrincipal,
+        inviteId: '',
+        principalWorkspaceId: '',
+        spaceName: '',
+      })
+    );
+  };
   const onGoBack = () => {
+    if (isDistributor && isCustomerThread) {
+      onUpdateSelectedPrincipal();
+    }
     dispatch(updateCurrentChannel(''));
     navigation.canGoBack && navigation.goBack();
   };

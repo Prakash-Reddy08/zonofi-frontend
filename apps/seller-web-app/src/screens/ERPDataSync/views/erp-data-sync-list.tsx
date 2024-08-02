@@ -17,7 +17,16 @@ export const ERPDataSyncList: React.FC<ERPDataSyncListProps> = ({
   goToSetup,
 }) => {
   const { theme } = useContext(ThemeContext);
-  const { columns, getData, listErpUploadsAPIResponse } = useErpDataSyncList();
+  const {
+    columns,
+    getData,
+    listErpUploadsAPIResponse,
+    pageNo,
+    setPageNo,
+    pageSize,
+    setPageSize,
+    onRefreshList,
+  } = useErpDataSyncList();
 
   const NewSyncBtn = () => {
     return (
@@ -37,6 +46,20 @@ export const ERPDataSyncList: React.FC<ERPDataSyncListProps> = ({
     );
   };
 
+  const ReloadBtn = () => {
+    return (
+      <div className="erp-refresh-btn">
+        <span
+          style={theme.fontConfig.semiBold}
+          className="erp-refresh-text"
+          onClick={onRefreshList}
+        >
+          Refresh
+        </span>
+      </div>
+    );
+  };
+
   return (
     <div className="erp-data-sync-list">
       <div style={{ padding: '0px 14px' }}>
@@ -44,16 +67,18 @@ export const ERPDataSyncList: React.FC<ERPDataSyncListProps> = ({
           left={['heading']}
           right={['other', 'break', 'pagination']}
           pagination={{
-            startRecord: 0,
-            endRecord: 0,
-            totalRecords: 0,
-            setPageNo: () => {},
-            pageNo: 1,
-            lastPage: 0,
-            pageSize: 20,
-            setPageSize: () => {},
+            startRecord: listErpUploadsAPIResponse?.data?.startRecord ?? 0,
+            endRecord: listErpUploadsAPIResponse?.data?.endRecord ?? 0,
+            totalRecords: listErpUploadsAPIResponse?.data?.totalRecords ?? 0,
+            setPageNo: setPageNo,
+            pageNo: pageNo,
+            lastPage: Math.ceil(
+              listErpUploadsAPIResponse?.data?.totalRecords / pageSize
+            ),
+            pageSize: pageSize,
+            setPageSize: setPageSize,
           }}
-          extraJSXElements={[<NewSyncBtn />]}
+          extraJSXElements={[<ReloadBtn />, <NewSyncBtn />]}
           heading={{
             text: 'ERP Data Sync',
           }}
@@ -61,7 +86,7 @@ export const ERPDataSyncList: React.FC<ERPDataSyncListProps> = ({
       </div>
       {listErpUploadsAPIResponse?.isLoading ? (
         <TableSkeleton columnCount={5} />
-      ) : listErpUploadsAPIResponse?.data?.length === 0 ? (
+      ) : listErpUploadsAPIResponse?.data?.records?.length === 0 ? (
         <EmptyView
           header="No records found"
           image={SHARED_SVGS.InfoIcon}

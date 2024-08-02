@@ -4,6 +4,9 @@ export const ERPDataSyncInvoiceConfig: Record<any, ColumnConfig> = {
   sNo: {
     name: 'S.No',
   },
+  updateData: {
+    name: 'Update Data',
+  },
   invoiceNumber: {
     name: 'Invoice Number',
   },
@@ -21,9 +24,11 @@ export const ERPDataSyncInvoiceConfig: Record<any, ColumnConfig> = {
   },
   invoiceAmt: {
     name: 'Invoice Amt.',
+    alignment: 'flex-end',
   },
   amountPaid: {
     name: 'Amount Paid',
+    alignment: 'flex-end',
   },
   paymentID: {
     name: 'Payment ID',

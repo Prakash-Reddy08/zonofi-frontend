@@ -25,6 +25,7 @@ export interface CreateOrderResponse {
   documentDate: string;
   status: string;
   cfaName: string;
+  distributorFirmName: string;
   orderConfirmationETA: string;
   subTotal: string;
   subTotalWithTax: string;
@@ -486,6 +487,7 @@ export interface OrderData {
   id: number;
   documentDate: string;
   customerId?: string;
+  customerFirmName?: string;
   customerName?: string;
   status: string;
   orderConfirmationETA: string;
@@ -1341,6 +1343,7 @@ export interface PoOrderDetailsResponse {
   importSource: string;
   poNumber: string;
   customerName: string;
+  customerFirmName?: string;
   total: string;
   totalWithTax: string;
   tax: string;
@@ -2063,6 +2066,7 @@ export interface ComOrderData {
   orderNumber?: string;
   customerId: string;
   customerName: string;
+  orderedBy?: string;
   notifyToBuyer: boolean;
 }
 export interface ComOrderDataLine {

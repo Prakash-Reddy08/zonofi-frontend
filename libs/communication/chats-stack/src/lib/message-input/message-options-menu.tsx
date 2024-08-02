@@ -33,8 +33,8 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
   const [iconClass, setIconClass] = useState('');
   const loggedInUser = useGetLoggedInUserType();
   const selectedCustomer = useAppSelector(getSelectedThreadCustomer);
-  const isActive = selectedCustomer
-    ? selectedCustomer?.isActive === 1
+  const isActive = selectedCustomer?.data
+    ? selectedCustomer?.data?.isActive === 1
       ? true
       : false
     : true;

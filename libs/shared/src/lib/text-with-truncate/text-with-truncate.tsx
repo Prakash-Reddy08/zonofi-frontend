@@ -9,12 +9,14 @@ interface TexWithTruncateProps {
   promotionId?: number;
   truncateValue?: number;
   fontFamily?: string;
+  fontSize?: number;
 }
 
 export const TexWithTruncate: React.FC<TexWithTruncateProps> = ({
   title,
   truncateValue = 17,
   fontFamily,
+  fontSize = 16,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -27,7 +29,7 @@ export const TexWithTruncate: React.FC<TexWithTruncateProps> = ({
             fontFamily: fontFamily
               ? fontFamily
               : theme.fontConfig.regular.fontFamily,
-            fontSize: 16,
+            fontSize,
             padding: 0,
             margin: 0,
             marginBottom: 3,
@@ -62,7 +64,7 @@ export const TexWithTruncate: React.FC<TexWithTruncateProps> = ({
         fontFamily: fontFamily
           ? fontFamily
           : theme.fontConfig.regular.fontFamily,
-        fontSize: 16,
+        fontSize,
         padding: 0,
         margin: 0,
         marginBottom: 3,

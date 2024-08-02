@@ -84,6 +84,7 @@ export interface ProductFormDetails {
 }
 
 export interface ProductUpload {
+  id: number;
   productName: string;
   description: string;
   skuCode: string;
@@ -105,7 +106,6 @@ export interface ProductUpload {
   quantity: string;
   packSize: string;
   quantityMultiplier: string;
-
   currentStock: string;
   cfaInventory: string;
   sales: string;
@@ -311,6 +311,7 @@ export interface ProductsRequestParams {
   pageSize?: number;
   customerId?: string;
   sellerWorkspaceId?: number;
+  cfaId?: string;
 }
 
 export interface FetchProductsParams {

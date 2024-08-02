@@ -1,4 +1,8 @@
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import {
+  BottomSheetModal,
+  BottomSheetView,
+  useBottomSheetDynamicSnapPoints,
+} from '@gorhom/bottom-sheet';
 import React, { Ref } from 'react';
 import { BottomSheetModalWrapper } from '.';
 import { colors, globalStyles } from '../styles';
@@ -20,8 +24,13 @@ export const UploadMediaModal = React.forwardRef(
     { onDocumentOpen, onCameraOpen, onGalleryOpen }: UploadMediaModalProps,
     ref: Ref<BottomSheetModal>
   ) => {
-    const snapPoints = React.useMemo(() => ['30%'], []);
-
+    const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
+    const {
+      animatedHandleHeight,
+      animatedSnapPoints,
+      animatedContentHeight,
+      handleContentLayout,
+    } = useBottomSheetDynamicSnapPoints(snapPoints);
     const onClose = () => {
       // @ts-ignore
       ref.current?.close();
@@ -48,7 +57,10 @@ export const UploadMediaModal = React.forwardRef(
     return (
       <BottomSheetModalWrapper
         ref={ref}
-        snapPoints={snapPoints}
+        enableDynamicSizing
+        snapPoints={animatedSnapPoints}
+        handleHeight={animatedHandleHeight}
+        contentHeight={animatedContentHeight}
         backgroundStyle={{
           backgroundColor: colors['lightTheme'].background,
         }}
@@ -58,7 +70,8 @@ export const UploadMediaModal = React.forwardRef(
         onBackdropPress={onClose}
         onDismiss={onClose}
       >
-        <View
+        <BottomSheetView
+          onLayout={handleContentLayout}
           style={[
             globalStyles.flex1,
             { backgroundColor: colors['lightTheme'].background },
@@ -127,7 +140,7 @@ export const UploadMediaModal = React.forwardRef(
               </View>
             ))}
           </View>
-        </View>
+        </BottomSheetView>
       </BottomSheetModalWrapper>
     );
   }

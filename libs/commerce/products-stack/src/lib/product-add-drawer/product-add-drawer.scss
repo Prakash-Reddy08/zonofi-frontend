@@ -4,10 +4,13 @@
     flex-direction: column;
   };
 
-  &-option {
-    cursor: pointer;
-    &:hover {
-      background-color: #e8f4fb;
-    }
+  &-divider {
+    height: 1px;
+    background-color:  #DCDFE4;
+    margin: 12px 0px;
   }
+}
+
+.divisionMenuItem:hover {
+  background-color:  #E8F4FA !important
 }

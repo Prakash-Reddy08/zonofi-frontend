@@ -10,8 +10,8 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
-import { SellerActionStackNavProps } from '../../navigation';
 import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
+import { SellerActionStackNavProps } from 'apps/zono-mobile-app/src/navigation';
 
 const SLIDER_MARGIN = 25;
 const SLIDER_HEIGHT = 36;
@@ -27,31 +27,36 @@ export const PaymentRequestScreen: React.FC<
   //@ts-ignore
   const initialPage = route?.params?.initialPage ?? 0;
 
-  const firmList = [
-    { key: 'first', title: 'Request' },
-    { key: 'second', title: 'From Invoices' },
-  ];
-  const FirstRoute = () => {
+  const firmList = useMemo(
+    () => [
+      { key: 'first', title: 'Request' },
+      { key: 'second', title: 'From Invoices' },
+    ],
+    []
+  );
+
+  const FirstRoute = useCallback(() => {
     return (
       <PaymentRequestView
         navigation={navigation}
         onAddNewQRPress={() =>
           navigation.navigate(ZONOAPPROUTES.PAYMENT_ADD_QR_SCREEN, {
-            data: channelName,
+            channelName: channelName,
           })
         }
-        channel={channel}
+        screen={'paymentview'}
       />
     );
-  };
-  const SecondRoute = () => {
+  }, [navigation, channelName]);
+
+  const SecondRoute = useCallback(() => {
     return (
       <FromInvoicesRequestView
         navigation={navigation}
         channelName={channelName}
       />
     );
-  };
+  }, [navigation, channelName]);
 
   const renderFirm = useCallback(
     (route: { key: string }) => {
