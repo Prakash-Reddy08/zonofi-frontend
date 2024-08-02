@@ -92,8 +92,33 @@ export const CartScreenModalGroup = forwardRef(
     };
 
     const showOrderLineDetailModal = (data: POLines) => {
-      let selectedLine = extractOrderLineFromPO(data);
-      setselectedLine(selectedLine);
+      if (currentTabIndex === 0) {
+        const temp: ComOrderDataLine = {
+          sequence: '',
+          skuCode: data.product?.sku,
+          title: data.product?.name,
+          moq: data.product?.MOQ,
+          quantity: data.quantity,
+          price: Number(data.unitPrice),
+          newPrice: Number(data.unitPrice),
+          total: Number(data.linePrice),
+          newQty: data.quantity,
+          productVariantId: data.productVariantId,
+          deleted: false,
+          isEdited: false,
+          promotionNames: [],
+          discountedPrice: Number(data?.discountedUnitPrice),
+          discountedTotal: Number(data?.discountedLinePrice),
+          promotionIds: [data.promotionId.toString()],
+          lineTax: (
+            Number(data?.linePriceWithTax) - Number(data?.linePrice)
+          ).toString(),
+        };
+        setselectedLine(temp);
+      } else {
+        const selectedLine = extractOrderLineFromPO(data);
+        setselectedLine(selectedLine);
+      }
       orderLineDetailModalRef?.current?.present();
     };
 
