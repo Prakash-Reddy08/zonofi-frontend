@@ -39,6 +39,11 @@
       }
     }
 
+    &-option-item-column {
+      flex-direction: column;
+      gap: 0;
+    }
+
     &-drop-up {
       bottom: 100%;
     }
