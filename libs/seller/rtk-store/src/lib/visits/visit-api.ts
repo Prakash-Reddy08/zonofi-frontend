@@ -26,4 +26,8 @@ export const visitApi = Api.injectEndpoints({
   overrideExisting: true,
 });
 
-export const { useLazyGetVisitsQuery,useGetVisitsQuery, useRecordVisitMutation,  } = visitApi;
+export const {
+  useLazyGetVisitsQuery,
+  useGetVisitsQuery,
+  useRecordVisitMutation,
+} = visitApi;

@@ -161,20 +161,12 @@ export const CustomersScreen = ({ navigation, route }) => {
   };
 
   const fetchAssignedCustomersData = () => {
-    const cfaIds =
-      (
-        appliedFilters?.listInputItem &&
-        appliedFilters?.listInputItem[ListInputItemOptions.cfa]?.filter(
-          (x) => x.selected
-        )
-      )?.map((item) => item.id) || [];
-    console.log(
-      'applied filters => ',
-      Boolean(
-        appliedFilters?.listInputItem?.[ListInputItemOptions.cfa]?.length
+    const cfaIds = ((
+      appliedFilters?.listInputItem &&
+      appliedFilters?.listInputItem[ListInputItemOptions.cfa]?.filter(
+        (x) => x.selected
       )
-    );
-    // @ts-ignore
+    )?.map((item) => item.id) || []) as string[];
     fetchAssignedCustomers({
       workspaceId: workspaceId,
       teamMemberId: inviteId,
@@ -183,9 +175,8 @@ export const CustomersScreen = ({ navigation, route }) => {
             fulfillmentLocationId: cfaIds,
           }
         : {}),
-      dispatchFilter: !Boolean(
-        appliedFilters?.listInputItem?.[ListInputItemOptions.cfa]?.length
-      ),
+      dispatchFilter:
+        appliedFilters?.listInputItem?.[ListInputItemOptions.cfa]?.length !== 0,
     });
   };
 
