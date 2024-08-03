@@ -8,3 +8,4 @@ export * from './send-invoice-config';
 export * from './send-schemes-config';
 export * from './view-invoice-config';
 export * from './view-payment-config';
+export * from './view-products-config';

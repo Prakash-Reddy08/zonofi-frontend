@@ -47,3 +47,4 @@ export * from './visits';
 export * from './bulk-import';
 export * from './helpers';
 export * from './price-list';
+export * from './campaigns';

@@ -130,6 +130,11 @@ import CalendarFaded from './svgs/calender-faded.svg';
 import LockIcon from './svgs/lock.svg';
 import DownIcon from './svgs/down-icon.svg';
 import UpIcon from './svgs/up-icon.svg';
+import New from './svgs/New.svg';
+import offer from './svgs/offer.svg';
+import Special from './svgs/Special.svg';
+import Folder from './svgs/folder.svg';
+import NoProducts from './svgs/NoProducts.svg';
 
 import ZotokLogo from './svgs/ZoTok_Logo.svg';
 import ZotokCircle from './svgs/ZotokCircle.svg';
@@ -363,4 +368,9 @@ export const SHARED_SVGS = {
   ReturnIcon,
   ZotokIcon,
   WhatsAppBackground,
+  New: New,
+  offer: offer,
+  Special: Special,
+  Folder: Folder,
+  NoProducts
 };

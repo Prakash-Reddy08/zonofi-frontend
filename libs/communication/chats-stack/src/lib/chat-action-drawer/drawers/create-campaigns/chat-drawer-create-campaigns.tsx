@@ -17,7 +17,11 @@ import {
   closeChatActionDrawer,
   getChatActionDrawer,
   ActiveCampaignView,
+  getWorkspaceId,
+  useCreateCampaignMutation,
+  getPrincipalWorkspaceDetails
 } from '@zonofi/seller-rtk-store';
+import { ProductDetails } from './product-details';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { ChatDetailsHeader } from './chat-details-header';
 import { DrawerWrapper } from '../../drawer-wrapper';
@@ -48,14 +52,20 @@ export const ChatDrawerForCreateCampaign: React.FC<
   const [openUploadModal, setOpenUploadModal] = useState(false);
   const [campaignName, setCampaignName] = useState('');
   const [campaignDescription, setCampaignDescription] = useState('');
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [activeScreen, setActiveScreen] = useState<ActiveCampaignView>(
     ActiveCampaignView.Campaign_List_View
   );
+  const [createCampaign, createCampaignResponse] = useCreateCampaignMutation()
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const workspaceId = useAppSelector(getWorkspaceId);
+
   const [fileData, setFileData] = useState<fileData>({
     uri: '',
     type: '',
     data: '',
   });
+
   const imageRef = useRef(null);
   const imgRef = useRef(null);
   const cropperRef = useRef(null);
@@ -126,8 +136,8 @@ export const ChatDrawerForCreateCampaign: React.FC<
       setActiveScreen(ActiveCampaignView.EMPTY_VIEW);
     }
     return () => {
-      setActiveScreen(ActiveCampaignView.Campaign_List_View)
-    }
+      setActiveScreen(ActiveCampaignView.Campaign_List_View);
+    };
   }, [actionDrawer]);
 
   React.useEffect(() => {
@@ -173,15 +183,45 @@ export const ChatDrawerForCreateCampaign: React.FC<
     }
   }, [fileUploaded]);
 
+  const fetchCreateCampaign = () => {
+    const formData = new FormData();
+
+    formData.append('name', campaignName);
+    formData.append('description', campaignDescription);
+    selectedIds?.map((id) => {
+      //@ts-ignore
+      formData.append('productVariants[]', id)
+    })
+    uploadedFileDetails && formData.append('file', uploadedFileDetails);
+
+    createCampaign({
+      workspaceId,
+      sellerWorkspaceId:
+        selectedPrincipal?.sellerId || workspaceId,
+      body: formData,
+    });
+  }
+
+  const isContinueEnable =
+    (fileData?.uri &&
+      !_.isEmpty(fileData?.uri) &&
+      !_.isEmpty(campaignName) &&
+      !_.isEmpty(campaignDescription) &&
+      activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW) ||
+    (activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW &&
+      selectedIds?.length > 0);
+
   const openFileSelector = () => {
     getDocumentAsync({})
       .then((result: any) => {
         const file = result?.output[0].file;
+        console.log('file27', file)
         setFileData({
           uri: result?.output[0].uri as string,
           type: result?.output[0].file.type,
           data: result?.output[0].data,
         });
+
         setUploadedFileDetails(file);
         setOpenUploadModal(true);
       })
@@ -381,237 +421,239 @@ export const ChatDrawerForCreateCampaign: React.FC<
             </div>
           </div>
         </div>
-        <div className="content-section">
-          <div
-            className="comms-font-size-regular"
-            style={theme.fontConfig.semiBold}
-          >
-            Campaign Details
-          </div>
-          <div className="content-container">
-            <div className="content-left-container">
-              <div
-                style={{
-                  ...theme.fontConfig.semiBold,
-                  ...globalStyles.font12,
-                  ...globalStyles.mB8,
-                }}
-              >
-                Campaign Image
-              </div>
-              <div
-                style={{
-                  ...theme.fontConfig.regular,
-                  ...globalStyles.font12,
-                  color: '#676769',
-                }}
-              >
-                {Strings.CAMPAIGN_FILE_FORMAT_TEXT}
-              </div>
-              {renderUploadButton()}
-              <TextField
-                variant="outlined"
-                inputProps={{
-                  style: { fontSize: 14 },
-                  maxLength: 100,
-                }}
-                InputLabelProps={{ style: { fontSize: 14 } }}
-                InputProps={{
-                  sx: { borderRadius: '10px' },
-                }}
-                label={'Campaign Name'}
-                name={'Campaign Name*'}
-                id={'name'}
-                key={'name'}
-                placeholder={'Enter campaign title'}
-                required={true}
-                onChange={(e) => setCampaignName(e?.target?.value)}
-                value={campaignName}
-                disabled={false}
-                className="text-input"
-                style={{
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                }}
-                error={false}
-                helperText={null}
-              />
-              <TextField
-                variant="outlined"
-                inputProps={{
-                  style: { fontSize: 14 },
-                  maxLength: 150,
-                }}
-                InputLabelProps={{ style: { fontSize: 14 } }}
-                InputProps={{
-                  sx: { borderRadius: '10px' },
-                }}
-                multiline
-                rows={5}
-                label={'Description'}
-                name={'Description'}
-                id={'description*'}
-                key={'description'}
-                placeholder={'Enter Message'}
-                required={true}
-                onChange={(e) => setCampaignDescription(e?.target?.value)}
-                value={campaignDescription}
-                disabled={false}
-                className="text-input"
-                style={{
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                }}
-                fullWidth
-                error={false}
-                helperText={null}
-              />
+        {activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW ? (
+          <div className="content-section">
+            <div
+              className="comms-font-size-regular"
+              style={theme.fontConfig.semiBold}
+            >
+              Campaign Details
             </div>
-            <div className="content-right-container">
-              <div className="preview-container">
-                <div className="preview-header">
-                  <img
-                    src={SHARED_SVGS.ZotokIcon}
-                    alt=""
-                    style={{ ...globalStyles.mR8 }}
-                  />
-                  <div
-                    style={{
-                      ...theme.fontConfig.semiBold,
-                      ...globalStyles.font13,
-                    }}
-                  >
-                    Zotok powered by Zono
-                  </div>
-                </div>
+            <div className="content-container">
+              <div className="content-left-container">
                 <div
-                  className="preview-content"
                   style={{
-                    backgroundImage: `url(${SHARED_SVGS.WhatsAppBackground})`,
+                    ...theme.fontConfig.semiBold,
+                    ...globalStyles.font12,
+                    ...globalStyles.mB8,
                   }}
                 >
-                  <div className="bubble-container">
-                    <div className="avatar">
-                      <Avatar
-                        size="below_medium"
-                        title={currentChannel?.channelName}
-                        id={currentChannel?.id}
-                        imgUrl={''}
-                        emoji={currentChannel?.emojiId}
-                        fontClass={'campaign-avtar-font'}
-                      />
+                  Campaign Image
+                </div>
+                <div
+                  style={{
+                    ...theme.fontConfig.regular,
+                    ...globalStyles.font12,
+                    color: '#676769',
+                  }}
+                >
+                  {Strings.CAMPAIGN_FILE_FORMAT_TEXT}
+                </div>
+                {renderUploadButton()}
+                <TextField
+                  variant="outlined"
+                  inputProps={{
+                    style: { fontSize: 14 },
+                    maxLength: 100,
+                  }}
+                  InputLabelProps={{ style: { fontSize: 14 } }}
+                  InputProps={{
+                    sx: { borderRadius: '10px' },
+                  }}
+                  label={'Campaign Name'}
+                  name={'Campaign Name*'}
+                  id={'name'}
+                  key={'name'}
+                  placeholder={'Enter campaign title'}
+                  required={true}
+                  onChange={(e) => setCampaignName(e?.target?.value)}
+                  value={campaignName}
+                  disabled={false}
+                  className="text-input"
+                  style={{
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  }}
+                  error={false}
+                  helperText={null}
+                />
+                <TextField
+                  variant="outlined"
+                  inputProps={{
+                    style: { fontSize: 14 },
+                    maxLength: 150,
+                  }}
+                  InputLabelProps={{ style: { fontSize: 14 } }}
+                  InputProps={{
+                    sx: { borderRadius: '10px' },
+                  }}
+                  multiline
+                  rows={5}
+                  label={'Description'}
+                  name={'Description'}
+                  id={'description*'}
+                  key={'description'}
+                  placeholder={'Enter Message'}
+                  required={true}
+                  onChange={(e) => setCampaignDescription(e?.target?.value)}
+                  value={campaignDescription}
+                  disabled={false}
+                  className="text-input"
+                  style={{
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  }}
+                  fullWidth
+                  error={false}
+                  helperText={null}
+                />
+              </div>
+              <div className="content-right-container">
+                <div className="preview-container">
+                  <div className="preview-header">
+                    <img
+                      src={SHARED_SVGS.ZotokIcon}
+                      alt=""
+                      style={{ ...globalStyles.mR8 }}
+                    />
+                    <div
+                      style={{
+                        ...theme.fontConfig.semiBold,
+                        ...globalStyles.font13,
+                      }}
+                    >
+                      Zotok powered by Zono
                     </div>
-                    <div className="preview-card">
-                      <div
-                        className="text"
-                        style={{
-                          ...theme.fontConfig.semiBold,
-                        }}
-                      >
-                        You
-                      </div>
-                      {fileData?.uri &&
-                      !_.isEmpty(fileData?.uri) &&
-                      fileUploaded ? (
-                        <div
-                          className="image-container"
-                          style={{
-                            backgroundImage: `url(${fileData?.uri})`,
-                          }}
+                  </div>
+                  <div
+                    className="preview-content"
+                    style={{
+                      backgroundImage: `url(${SHARED_SVGS.WhatsAppBackground})`,
+                    }}
+                  >
+                    <div className="bubble-container">
+                      <div className="avatar">
+                        <Avatar
+                          size="below_medium"
+                          title={currentChannel?.channelName}
+                          id={currentChannel?.id}
+                          imgUrl={''}
+                          emoji={currentChannel?.emojiId}
+                          fontClass={'campaign-avtar-font'}
                         />
-                      ) : (
-                        <div className="empty-image-container">
-                          <img src={SHARED_SVGS.PhotoIcon} alt="" />
-                          <div
-                            style={{
-                              ...theme.fontConfig.regular,
-                              ...globalStyles.font12,
-                            }}
-                          >
-                            No Image
-                          </div>
-                        </div>
-                      )}
-                      <div
-                        style={{
-                          ...globalStyles.mL16,
-                          ...globalStyles.mR16,
-                        }}
-                      >
+                      </div>
+                      <div className="preview-card">
                         <div
-                          style={{
-                            ...theme.fontConfig.regular,
-                            ...globalStyles.font14,
-                            lineHeight: '20px',
-                            ...globalStyles.mT12,
-                          }}
-                        >
-                          {currentChannel.channelName}
-                        </div>
-                        {!_.isEmpty(campaignName) ? (
-                          <div
-                            style={{
-                              ...theme.fontConfig.regular,
-                              ...globalStyles.font14,
-                              ...globalStyles.mT12,
-                              wordWrap: 'break-word',
-                            }}
-                          >
-                            {campaignName}
-                          </div>
-                        ) : (
-                          <div
-                            style={{
-                              ...theme.fontConfig.regular,
-                              ...globalStyles.mT12,
-                              lineHeight: '19px',
-                            }}
-                            className="content-grey"
-                          >
-                            Enter campaign title
-                          </div>
-                        )}
-                        {!_.isEmpty(campaignDescription) ? (
-                          <div
-                            style={{
-                              ...theme.fontConfig.regular,
-                              ...globalStyles.font14,
-                              ...globalStyles.mT12,
-                              wordWrap: 'break-word',
-                            }}
-                          >
-                            {campaignDescription}
-                          </div>
-                        ) : (
-                          <div
-                            style={{
-                              ...theme.fontConfig.regular,
-                              ...globalStyles.mT12,
-                              lineHeight: '19px',
-                            }}
-                            className="content-grey"
-                          >
-                            Enter campaign description here…
-                          </div>
-                        )}
-                        <div
+                          className="text"
                           style={{
                             ...theme.fontConfig.semiBold,
-                            ...globalStyles.mT12,
+                          }}
+                        >
+                          You
+                        </div>
+                        {fileData?.uri &&
+                        !_.isEmpty(fileData?.uri) &&
+                        fileUploaded ? (
+                          <div
+                            className="image-container"
+                            style={{
+                              backgroundImage: `url(${fileData?.uri})`,
+                            }}
+                          />
+                        ) : (
+                          <div className="empty-image-container">
+                            <img src={SHARED_SVGS.PhotoIcon} alt="" />
+                            <div
+                              style={{
+                                ...theme.fontConfig.regular,
+                                ...globalStyles.font12,
+                              }}
+                            >
+                              No Image
+                            </div>
+                          </div>
+                        )}
+                        <div
+                          style={{
+                            ...globalStyles.mL16,
+                            ...globalStyles.mR16,
+                          }}
+                        >
+                          <div
+                            style={{
+                              ...theme.fontConfig.semiBold,
+                              ...globalStyles.font14,
+                              lineHeight: '20px',
+                              ...globalStyles.mT12,
+                            }}
+                          >
+                            {currentChannel.channelName}
+                          </div>
+                          {!_.isEmpty(campaignName) ? (
+                            <div
+                              style={{
+                                ...theme.fontConfig.regular,
+                                ...globalStyles.font14,
+                                ...globalStyles.mT12,
+                                wordWrap: 'break-word',
+                              }}
+                            >
+                              {campaignName}
+                            </div>
+                          ) : (
+                            <div
+                              style={{
+                                ...theme.fontConfig.regular,
+                                ...globalStyles.mT12,
+                                lineHeight: '19px',
+                              }}
+                              className="content-grey"
+                            >
+                              Enter campaign title
+                            </div>
+                          )}
+                          {!_.isEmpty(campaignDescription) ? (
+                            <div
+                              style={{
+                                ...theme.fontConfig.regular,
+                                ...globalStyles.font14,
+                                ...globalStyles.mT12,
+                                wordWrap: 'break-word',
+                              }}
+                            >
+                              {campaignDescription}
+                            </div>
+                          ) : (
+                            <div
+                              style={{
+                                ...theme.fontConfig.regular,
+                                ...globalStyles.mT12,
+                                lineHeight: '19px',
+                              }}
+                              className="content-grey"
+                            >
+                              Enter campaign description here…
+                            </div>
+                          )}
+                          <div
+                            style={{
+                              ...theme.fontConfig.semiBold,
+                              ...globalStyles.mT12,
+                              ...globalStyles.font14,
+                            }}
+                          >
+                            {`🔥Hurry up !!! Get your exclusive quote today.`}
+                          </div>
+                        </div>
+
+                        <div className="hr-line" />
+                        <div
+                          className="bottom-button"
+                          style={{
+                            ...theme.fontConfig.semiBold,
                             ...globalStyles.font14,
                           }}
                         >
-                          {`🔥Hurry up !!! Get your exclusive quote today.`}
+                          Get Quotation
                         </div>
-                      </div>
-
-                      <div className="hr-line" />
-                      <div
-                        className="bottom-button"
-                        style={{
-                          ...theme.fontConfig.semiBold,
-                          ...globalStyles.font14,
-                        }}
-                      >
-                        Get Quotation
                       </div>
                     </div>
                   </div>
@@ -619,11 +661,56 @@ export const ChatDrawerForCreateCampaign: React.FC<
               </div>
             </div>
           </div>
-        </div>
+        ) : (
+          <ProductDetails
+            setSelectedIds={setSelectedIds}
+            selectedIds={selectedIds}
+          />
+        )}
       </div>
-      <div className="footer-container">
-        <div className="continue-button" onClick={() => {}}>
-          Continue
+      <div
+        className="footer-container"
+        style={{
+          justifyContent:
+            activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW
+              ? 'space-between'
+              : 'flex-end',
+        }}
+      >
+        {activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW && (
+          <div
+            className="footer-left-content"
+            style={theme.fontConfig.semiBold}
+          >
+            {selectedIds?.length > 0
+              ? `${selectedIds?.length} Products Seleected`
+              : 'Select Products'}
+          </div>
+        )}
+
+        <div
+          className="continue-button"
+          style={{
+            ...theme.fontConfig.semiBold,
+            backgroundColor: isContinueEnable ? '#32A7E8' : '#999',
+            cursor: isContinueEnable ? 'pointer' : 'default',
+          }}
+          onClick={() => {
+
+            if (isContinueEnable) {
+              if (activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW) {
+                setActiveScreen(ActiveCampaignView.PRODUCT_SELECT_VIEW);
+              } else {
+
+              }
+
+            }
+             
+          }}
+        >
+          {activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW
+            ? 'Create & Send Campaign'
+            : ' Continue'}
         </div>
       </div>
     </main>
@@ -767,6 +854,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
   const renderView = (selectedView: ActiveCampaignView) => {
     switch (selectedView) {
       case ActiveCampaignView.CREATE_CAMPAIGN_VIEW:
+      case ActiveCampaignView.PRODUCT_SELECT_VIEW:
         return renderCreateCampaignView();
       case ActiveCampaignView.EMPTY_VIEW:
         return renderEmptyView();

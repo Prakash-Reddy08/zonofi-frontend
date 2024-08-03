@@ -168,6 +168,15 @@ export type ChatActionViewPaymentColumnKey =
   | 'totalSettled'
   | 'totalPending';
 
+export type ChatActionViewProductsColumnKey = 
+| 'skuCode'
+| 'productTitle'
+| 'moq'
+| 'margin'
+| 'tax'
+| 'price';
+
+
 export type CustomerReturnDetailsColumnKey =
   | 'batchNumber'
   | 'title'
@@ -1045,6 +1054,7 @@ export type TableKey =
   | 'chatActionSendPricesEdit'
   | 'chatActionViewOrder'
   | 'chatActionViewOrderEdit'
+  | 'chatActionViewProducts'
   | 'chatActionSendInvoices'
   | 'chatActionSendLedger'
   | 'chatActionSendSchemes'
