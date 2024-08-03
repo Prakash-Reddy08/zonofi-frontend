@@ -95,7 +95,8 @@ import {
   PriceListConfig,
   PriceProductListConfig,
   chatActionViewPaymentConfig,
-  chatActionViewProductsConfig
+  chatActionViewProductsConfig,
+  chatActionViewCampaignsConfig,
 } from './configs';
 import { ColumnConfig, ColumnKey, TableKey } from './model';
 import { zoeyDraftListConfig } from './configs/zoey-ai/draft-list-config';
@@ -203,6 +204,7 @@ export const initialTableConfigState: TableConfig = {
     chatActionViewOrder: chatActionViewOrderConfig,
     chatActionViewOrderEdit: chatActionViewOrderEditConfig,
     chatActionViewProducts: chatActionViewProductsConfig,
+    chatActionViewCampaigns: chatActionViewCampaignsConfig,
     chatActionSendInvoices: chatActionSendInvoicesConfig,
     chatActionSendSchemes: chatActionSendSchemesConfig,
     ledgerOutstanding: ledgerOutstandingConfig,

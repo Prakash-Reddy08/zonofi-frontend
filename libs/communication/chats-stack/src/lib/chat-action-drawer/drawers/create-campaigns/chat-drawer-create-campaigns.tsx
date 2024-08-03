@@ -19,8 +19,10 @@ import {
   ActiveCampaignView,
   getWorkspaceId,
   useCreateCampaignMutation,
-  getPrincipalWorkspaceDetails
+  getPrincipalWorkspaceDetails,
+  useLazyGetCampaignByIdQuery,
 } from '@zonofi/seller-rtk-store';
+import { ChatDrawerForViewCampaign } from './chat-drawer-view-campaigns';
 import { ProductDetails } from './product-details';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { ChatDetailsHeader } from './chat-details-header';
@@ -56,7 +58,10 @@ export const ChatDrawerForCreateCampaign: React.FC<
   const [activeScreen, setActiveScreen] = useState<ActiveCampaignView>(
     ActiveCampaignView.Campaign_List_View
   );
-  const [createCampaign, createCampaignResponse] = useCreateCampaignMutation()
+  const [fetchCampaignById, campaignByIdResponse] =
+    useLazyGetCampaignByIdQuery();
+
+  const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
 
@@ -129,16 +134,27 @@ export const ChatDrawerForCreateCampaign: React.FC<
   const onCloseActionDrawer = () => {
     dispatch(closeChatActionDrawer());
   };
-  const data = [];
 
   React.useEffect(() => {
-    if (_.isEmpty(data)) {
-      setActiveScreen(ActiveCampaignView.EMPTY_VIEW);
-    }
     return () => {
       setActiveScreen(ActiveCampaignView.Campaign_List_View);
     };
   }, [actionDrawer]);
+
+  React.useEffect(() => {
+    if (campaignByIdResponse?.data?.data && campaignByIdResponse?.isSuccess) {
+      setCampaignName(campaignByIdResponse?.data?.data?.name ?? '');
+      setCampaignDescription(
+        campaignByIdResponse?.data?.data?.description ?? ''
+      );
+      !_.isEmpty(campaignByIdResponse?.data?.data?.assets) &&
+        setFileData({
+          ...fileData,
+          uri: campaignByIdResponse?.data?.data?.assets?.[0].source,
+        });
+        setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW)  
+    }
+  }, [campaignByIdResponse]);
 
   React.useEffect(() => {
     if (imgRef.current && cropperRef.current && fileUploaded) {
@@ -188,19 +204,26 @@ export const ChatDrawerForCreateCampaign: React.FC<
 
     formData.append('name', campaignName);
     formData.append('description', campaignDescription);
-    selectedIds?.map((id) => {
+    selectedIds?.forEach((id) => {
       //@ts-ignore
-      formData.append('productVariants[]', id)
-    })
-    uploadedFileDetails && formData.append('file', uploadedFileDetails);
+      formData.append('productVariants[]', id);
+    });
+    formData.append('files', uploadedFileDetails);
 
     createCampaign({
       workspaceId,
-      sellerWorkspaceId:
-        selectedPrincipal?.sellerId || workspaceId,
+      sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
       body: formData,
     });
-  }
+  };
+
+  const fetchCampaignDetails = (id: string) => {
+    fetchCampaignById({
+      workspaceId,
+      sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
+      campaignId: id,
+    });
+  };
 
   const isContinueEnable =
     (fileData?.uri &&
@@ -215,7 +238,6 @@ export const ChatDrawerForCreateCampaign: React.FC<
     getDocumentAsync({})
       .then((result: any) => {
         const file = result?.output[0].file;
-        console.log('file27', file)
         setFileData({
           uri: result?.output[0].uri as string,
           type: result?.output[0].file.type,
@@ -413,7 +435,13 @@ export const ChatDrawerForCreateCampaign: React.FC<
       <div className="create-campaign-container">
         <div className="header-section">
           <div className="header-content">
-            <div className="back-icon" onClick={() => {}}>
+            <div className="back-icon" onClick={() => {
+              if (activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW) {
+                setActiveScreen(ActiveCampaignView.Campaign_List_View)
+              } else if (activeScreen ===  ActiveCampaignView.PRODUCT_SELECT_VIEW) {
+                setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW)
+              } 
+            }}>
               <img src={SHARED_SVGS.LeftArrow} alt="" />
             </div>
             <div className="title" style={theme.fontConfig.semiBold}>
@@ -696,16 +724,13 @@ export const ChatDrawerForCreateCampaign: React.FC<
             cursor: isContinueEnable ? 'pointer' : 'default',
           }}
           onClick={() => {
-
             if (isContinueEnable) {
               if (activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW) {
                 setActiveScreen(ActiveCampaignView.PRODUCT_SELECT_VIEW);
               } else {
-
+                fetchCreateCampaign();
               }
-
             }
-             
           }}
         >
           {activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW
@@ -858,6 +883,14 @@ export const ChatDrawerForCreateCampaign: React.FC<
         return renderCreateCampaignView();
       case ActiveCampaignView.EMPTY_VIEW:
         return renderEmptyView();
+      case ActiveCampaignView.Campaign_List_View:
+        return (
+          <ChatDrawerForViewCampaign
+            onCloseActionDrawer={onCloseActionDrawer}
+            setActiveScreen={setActiveScreen}
+            fetchCampaignDetails={fetchCampaignDetails}
+          />
+        );
       default:
         return null;
     }

@@ -1,15 +1,23 @@
 import React, { useContext, useMemo, useState } from 'react';
 import { ThemeContext, colors } from '@zonofi/shared';
-import { useAppSelector, getCurrentChannel } from '@zonofi/seller-rtk-store';
+import {
+  useAppSelector,
+  getCurrentChannel,
+  ActiveCampaignView,
+} from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { Avatar } from '../../../avatar';
-import './chat-details-header.scss'
+import './chat-details-header.scss';
 
 interface ChatDetailsHeader {
   onClose: () => void;
+  setActiveScreen?: React.Dispatch<React.SetStateAction<ActiveCampaignView>>;
 }
 
-export const ChatDetailsHeader: React.FC<ChatDetailsHeader> = ({ onClose }) => {
+export const ChatDetailsHeader: React.FC<ChatDetailsHeader> = ({
+  onClose,
+  setActiveScreen,
+}) => {
   const { theme } = useContext(ThemeContext);
   const currentChannel = useAppSelector(getCurrentChannel);
 
@@ -42,13 +50,32 @@ export const ChatDetailsHeader: React.FC<ChatDetailsHeader> = ({ onClose }) => {
           </div>
         )}
       </div>
-      <div className="header-close">
-        <COMMS_SVGS.CloseCross
-          height={22}
-          color={colors.gray.primary}
-          onClick={onClose}
-          style={{ cursor: 'pointer' }}
-        />
+      <div className="campaign-header-right">
+        <div
+          className="create-campaign-button"
+          onClick={() => {
+            setActiveScreen &&
+              setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
+          }}
+        >
+          <div
+            style={theme.fontConfig.semiBold}
+            className="edit-campaign-button"
+          >
+            +
+          </div>
+          <div style={theme.fontConfig.semiBold} className="edit-campaign-text">
+            Create Campaign
+          </div>
+        </div>
+        <div className="header-close">
+          <COMMS_SVGS.CloseCross
+            height={22}
+            color={colors.gray.primary}
+            onClick={onClose}
+            style={{ cursor: 'pointer' }}
+          />
+        </div>
       </div>
     </section>
   );

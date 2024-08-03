@@ -79,9 +79,6 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
 
   useEffect(() => {
     fetchProductDetails();
-  }, []);
-  useEffect(() => {
-    fetchProductDetails();
   }, [searchKey, sortBy, sortDirection]);
 
   const selectedData = productsResponse?.data?.products

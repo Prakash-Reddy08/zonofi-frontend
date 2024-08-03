@@ -2,15 +2,16 @@ import { Api } from '../api';
 import {
     CreateCampaignRequest,
     CreateCampaignResponse,
+    CampaignListRequest,
+    CampaignListResponse,
+    CampaignRequest,
+    CampaignResponse,
 } from './model';
 
 export const campaginsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
     createCampaign: builder.mutation<CreateCampaignResponse, CreateCampaignRequest>({
-      query(arg) {
-        const { workspaceId, ...remainParams } = arg;
-        const { sellerWorkspaceId, ...body } = remainParams;
-
+      query({ workspaceId, sellerWorkspaceId, body }) {
         return {
           url: `hub/commerce-v2/campaigns/${workspaceId}`,
           method: 'POST',
@@ -19,9 +20,29 @@ export const campaginsApi = Api.injectEndpoints({
         };
       },
     }),
+    getAllCampaigns:  builder.query<CampaignListResponse, CampaignListRequest>({
+      query({ workspaceId, sellerWorkspaceId,}) {
+        return {
+          url: `hub/commerce-v2/campaigns/${workspaceId}`,
+          method: 'GET',
+          params: { sellerWorkspaceId },
+        };
+      },
+    }),
+    getCampaignById:  builder.query<CampaignResponse, CampaignRequest>({
+      query({ workspaceId, campaignId, sellerWorkspaceId }) {
+        return {
+          url: `hub/commerce-v2/campaigns/${workspaceId}/${campaignId}`,
+          method: 'GET',
+          params: { sellerWorkspaceId },
+        };
+      },
+    }),
   }),
 });
 
 export const {
   useCreateCampaignMutation,
+  useLazyGetAllCampaignsQuery,
+  useLazyGetCampaignByIdQuery,
 } = campaginsApi;
