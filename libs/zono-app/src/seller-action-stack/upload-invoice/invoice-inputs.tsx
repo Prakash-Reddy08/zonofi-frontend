@@ -1,5 +1,5 @@
 import React from 'react';
-import { onlyDigits, valueRequired } from '../../helpers';
+import { formatToIndianCurrency, valueRequired } from '../../helpers';
 import { OrderNumbers, UploadInvoiceInputs } from './interface';
 import { InputKeyboardType } from '../../types';
 import { ActivityIndicator, View } from 'react-native';
@@ -53,7 +53,7 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
         label: 'Invoice Amount*',
         prefix: '₹',
         keyboardType: InputKeyboardType.NUMBER,
-        validationRules: [valueRequired, onlyDigits],
+        validationRules: [valueRequired],
       },
       {
         type: 'date',
@@ -69,6 +69,7 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
         type: 'text',
         key: 'note',
         label: 'Note(if any)',
+        textInputheight: 100,
         multiline: true,
       },
       {
@@ -78,7 +79,6 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
     ];
     return items;
   }, [invoiceDetails, isDisableOrderSelection]);
-
   return (
     <View
       style={[
@@ -106,9 +106,18 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
                   <AnimatedTextInput
                     {...inputProps}
                     value={invoiceDetails?.[inputProps.key]}
-                    onChangeText={(text) =>
-                      onUpdateInvoiceDetails(inputProps.key, text)
-                    }
+                    onChangeText={(text) => {
+                      const changedText =
+                        inputProps?.key === 'invoiceAmount'
+                          ? formatToIndianCurrency(text)
+                          : text;
+                      onUpdateInvoiceDetails(inputProps.key, changedText);
+                    }}
+                    labelText={globalStyles.ttHovesMedium14.fontFamily}
+                    bordercolor={colors['lightTheme'].textSecondary}
+                    labeltextColor={colors['lightTheme'].textSecondary}
+                    textFontStyle={globalStyles.ttHovesMedium16}
+                    checkFocus={false}
                   />
                 );
               case 'date':
@@ -125,8 +134,13 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
                       globalStyles.borderWidth1,
                       {
                         backgroundColor: colors['lightTheme'].white,
+                        borderColor: colors['lightTheme'].textSecondary,
                       },
                     ]}
+                    calendarIcon="calendar-month-outline"
+                    underlineColor={'transparent'}
+                    activeUnderlineColor={colors['lightTheme'].textSecondary}
+                    underlineColorAndroid="transparent"
                     // withDateFormatInLabel={false}
                   />
                 );
@@ -156,7 +170,7 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
                         globalStyles.borderWidth1,
                         globalStyles.borderRd12,
                         {
-                          borderColor: colors['lightTheme'].black,
+                          borderColor: colors['lightTheme'].textSecondary,
                         },
                       ]}
                     >
@@ -169,6 +183,18 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
                         onValueChange={(itemValue, itemIndex) => {
                           onUpdateOrderNumber(Number(itemValue));
                         }}
+                        style={[
+                          globalStyles.ttHovesMedium16,
+                          {
+                            color: colors['lightTheme'].primaryTextBlack,
+                          },
+                        ]}
+                        itemStyle={[
+                          globalStyles.ttHovesMedium16,
+                          {
+                            color: colors['lightTheme'].primaryTextBlack,
+                          },
+                        ]}
                         placeholder="Order Number"
                       >
                         {orderList.map((item) => (
@@ -176,10 +202,10 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
                             label={item.refOrderNumber}
                             value={item.orderId}
                             style={[
-                              globalStyles.ttHovesRegular16,
+                              globalStyles.ttHovesMedium16,
                               {
-                                backgroundColor:
-                                  colors['lightTheme'].primaryTextBlack,
+                                color: colors['lightTheme'].primaryTextBlack,
+                                backgroundColor: colors['lightTheme'].white,
                               },
                             ]}
                           />

@@ -25,7 +25,11 @@ interface ViewOrderTableProps {
   data: OrderDataLine[];
   setData: (val: OrderDataLine[]) => void;
   onReplace: (val: string, poFileLineId: string) => void;
-  onSave: (updatedLine: OrderDataLine, isPriceUpdated?: boolean) => void;
+  onSave: (
+    updatedLine: OrderDataLine,
+    isPriceUpdated?: boolean,
+    type?: 'price' | 'quantity' | 'discount' | 'remap'
+  ) => void;
   editLineId: string | number;
   setEditLineId: (val: string | number) => void;
   onDelete: () => void;
@@ -69,11 +73,15 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
       const updatedLine = data?.find((line, index) => {
         return index === listIndex;
       });
-      onSave({
-        ...updatedLine,
-        newQty: updatedQuantity,
-        isEdited: true,
-      });
+      onSave(
+        {
+          ...updatedLine,
+          newQty: updatedQuantity,
+          isEdited: true,
+        },
+        false,
+        'quantity'
+      );
     }
   };
 
@@ -90,7 +98,8 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
             updatedPrice > 0 ? updatedPrice : updatedLine?.discountedPrice,
           isEdited: true,
         },
-        true
+        true,
+        'price'
       );
     }
   };
@@ -113,13 +122,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
   //   setEditLineId(-1);
   // };
   //@ts-ignore
-  console.log(
-    //@ts-ignore
-    BeforeConfirmedOrderStatuses.includes(status),
-    status,
-    'VIEW ORDER TABLE STATUS',
-    BeforeConfirmedOrderStatuses
-  );
+
 
   const getRowCellDataMap = (data: OrderDataLine[]) => {
     const hasMoreThanOneItem = data.length > 1;
@@ -134,7 +137,6 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
         if (item?.price !== item?.discountedPrice) {
           discount = true;
         }
-        console.log(item, status, 'Order details item');
         return {
           ...item,
           sNo: index + 1,
@@ -185,12 +187,16 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                   const updatedLine = data?.find((line, i) => {
                     return i === index;
                   });
-                  onSave({
-                    ...updatedLine,
-                    discountType,
-                    discount,
-                    isEdited: true,
-                  });
+                  onSave(
+                    {
+                      ...updatedLine,
+                      discountType,
+                      discount,
+                      isEdited: true,
+                    },
+                    false,
+                    'discount'
+                  );
                 }
               }}
             />
@@ -243,72 +249,71 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
               </div>
             </div>
           ),
-          price:
-            isEdit && !['distributor', 'sales'].includes(loggedInUser) ? (
-              <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <InputField
-                  prefix="₹ "
-                  theme={theme}
-                  initialVal={item?.newPrice}
-                  onChange={(index, val) => {
-                    setEditLineId(
-                      item?.productVariantId || item?.poFileLineId || ''
-                    );
-                    updatePrice(index, val);
-                  }}
-                  key={index}
-                  itemIndex={index}
-                  activeInput={
-                    activeRowInput === index && activeInputType === 'price'
-                  }
-                  disabled={discount}
-                  activeInputType={'price'}
-                  setActiveInputType={setActiveInputType}
-                  setActiveRowInput={setActiveRowInput}
-                  keyboardHandler={keyboardHandler}
-                  isMappedLine={item?.productVariantId}
-                />
-                <span
-                  style={{
-                    textDecorationLine: 'line-through',
-                    opacity: 0.7,
-                    ...theme.fontConfig.regular,
-                    color: '#808285',
-                    fontSize: 12,
-                    marginTop: 2,
-                    textAlign: 'right',
-                    visibility: discount ? 'visible' : 'hidden',
-                  }}
-                >
-                  {getFormattedAmount(item?.price || 0)}
-                </span>
-              </div>
-            ) : discount ? (
-              <div
+          price: isEdit ? (
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
+              <InputField
+                prefix="₹ "
+                theme={theme}
+                initialVal={item?.newPrice}
+                onChange={(index, val) => {
+                  setEditLineId(
+                    item?.productVariantId || item?.poFileLineId || ''
+                  );
+                  updatePrice(index, val);
+                }}
+                key={index}
+                itemIndex={index}
+                activeInput={
+                  activeRowInput === index && activeInputType === 'price'
+                }
+                disabled={discount}
+                activeInputType={'price'}
+                setActiveInputType={setActiveInputType}
+                setActiveRowInput={setActiveRowInput}
+                keyboardHandler={keyboardHandler}
+                isMappedLine={item?.productVariantId}
+              />
+              <span
                 style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'flex-end',
+                  textDecorationLine: 'line-through',
+                  opacity: 0.7,
+                  ...theme.fontConfig.regular,
+                  color: '#808285',
+                  fontSize: 12,
+                  marginTop: 2,
+                  textAlign: 'right',
+                  visibility: discount ? 'visible' : 'hidden',
                 }}
               >
-                <span>{getFormattedAmount(item?.discountedPrice || 0)}</span>
-                <span
-                  style={{
-                    textDecorationLine: 'line-through',
-                    opacity: 0.7,
-                    ...theme.fontConfig.regular,
-                    color: '#808285',
-                    fontSize: 12,
-                    marginTop: 2,
-                    textAlign: 'right',
-                  }}
-                >
-                  {getFormattedAmount(item?.price || 0)}
-                </span>
-              </div>
-            ) : (
-              <span>{getFormattedAmount(item?.price || 0)}</span>
-            ),
+                {getFormattedAmount(item?.price || 0)}
+              </span>
+            </div>
+          ) : discount ? (
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'flex-end',
+              }}
+            >
+              <span>{getFormattedAmount(item?.discountedPrice || 0)}</span>
+              <span
+                style={{
+                  textDecorationLine: 'line-through',
+                  opacity: 0.7,
+                  ...theme.fontConfig.regular,
+                  color: '#808285',
+                  fontSize: 12,
+                  marginTop: 2,
+                  textAlign: 'right',
+                }}
+              >
+                {getFormattedAmount(item?.price || 0)}
+              </span>
+            </div>
+          ) : (
+            <span>{getFormattedAmount(item?.price || 0)}</span>
+          ),
           total: (
             <span style={{ textAlign: 'right', display: 'block' }}>
               <span

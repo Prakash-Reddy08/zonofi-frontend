@@ -130,6 +130,7 @@ import CalendarFaded from './svgs/calender-faded.svg';
 import LockIcon from './svgs/lock.svg';
 import DownIcon from './svgs/down-icon.svg';
 import UpIcon from './svgs/up-icon.svg';
+import Plus from './svgs/plus.svg';
 import New from './svgs/New.svg';
 import offer from './svgs/offer.svg';
 import Special from './svgs/Special.svg';
@@ -192,6 +193,7 @@ export const SHARED_PNGS = {
 };
 
 export const SHARED_SVGS = {
+  Plus: Plus,
   UpIcon: UpIcon,
   DownIcon: DownIcon,
   CalendarFaded: CalendarFaded,

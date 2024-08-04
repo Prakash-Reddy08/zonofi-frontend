@@ -24,25 +24,25 @@ export const MappingReportList: React.FC<MappingReportList> = ({
 
   const getRowCellDataMap = (userList: MappingReportWorkspace[]) => {
     return userList.map((item: MappingReportWorkspace) => ({
-      sellername: item?.sellername,
-      sellercode:item?.sellercode,
-      buyercode:item?.buyercode,
-      buyername:item?.buyername,
-      importsource:item?.importsource,
-      uploadedproductname:item?.uploadedproductname,
-      uploadedproductqty:item?.uploadedproductqty,
-      mappedproductname:item?.mappedproductname,
-      mappedproductqty: item?.mappedproductqty,
-      skucode: item?.skucode,
-      packing:item?.packing,
-      mappingstatus: item?.mappingstatus,
-      errormessage: item?.errormessage,
-      orderstatus: item?.orderstatus,
-      orderid:item?.orderid,
-      ordernumber: item?.ordernumber,
-      uuid:item?.uuid,
-      mappingendtime: item?.mappingendtime,
-      mappingstarttime:item?.mappingstarttime
+      sellername: item?.sellername || "-",
+      sellercode:item?.sellercode || "-",
+      buyercode:item?.buyercode || "-",
+      buyername:item?.buyername || "-",
+      importsource:item?.importsource || "-",
+      uploadedproductname:item?.uploadedproductname || "-",
+      uploadedproductqty:item?.uploadedproductqty || "-",
+      mappedproductname:item?.mappedproductname || "-",
+      mappedproductqty: item?.mappedproductqty || "-",
+      skucode: item?.skucode || "-",
+      packing:item?.packing || "-",
+      mappingstatus: item?.mappingstatus || "-",
+      errormessage: item?.errormessage || "-",
+      orderstatus: item?.orderstatus || "-",
+      orderid:item?.orderid || "-",
+      ordernumber: item?.ordernumber || "-",
+      uuid:item?.uuid || "-",
+      mappingendtime: item?.mappingendtime || "-",
+      mappingstarttime:item?.mappingstarttime || "-"
     }));
   };
 

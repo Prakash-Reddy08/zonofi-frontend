@@ -40,7 +40,7 @@ export default function DiscountDetailsBelowSKU(
   const id = open ? 'simple-popover' : undefined;
   const loggedInUserType = useGetLoggedInUserType();
   const isUserAllowedToEditDiscount =
-    useGetIsUserPermitted(['order_write', 'sales_order_write']) &&
+    useGetIsUserPermitted(['sales_order_price_edit']) &&
     loggedInUserType !== 'distributor';
 
   const discountValue = () => {
@@ -52,7 +52,6 @@ export default function DiscountDetailsBelowSKU(
   };
 
   const discountRender = () => {
-    console.log(discountDetails, 'DISCOUNT DETAILS');
     let isDiscountApplied = false;
     if (Number(discountDetails?.lineDiscount?.discount) > 0) {
       isDiscountApplied = true;
@@ -103,7 +102,14 @@ export default function DiscountDetailsBelowSKU(
             width: 100,
           }}
         /> */}
-        <span style={{ marginLeft: 0, color:'#2ABB7F' }}><img src={SHARED_SVGS.DiscountIcon} style={{ marginRight: 4 }} alt="" /> {discountValue()} Inline Discount applied</span>
+        <span style={{ marginLeft: 0, color: '#2ABB7F' }}>
+          <img
+            src={SHARED_SVGS.DiscountIcon}
+            style={{ marginRight: 4 }}
+            alt=""
+          />{' '}
+          {discountValue()} Inline Discount applied
+        </span>
         <span
           style={{
             marginLeft: 6,
@@ -112,7 +118,7 @@ export default function DiscountDetailsBelowSKU(
             fontSize: 10,
             borderRadius: 2,
             color: '#0067FF',
-            background:'#FFFFFF',
+            background: '#FFFFFF',
             paddingLeft: 2,
             paddingRight: 2,
           }}
@@ -128,7 +134,7 @@ export default function DiscountDetailsBelowSKU(
             fontSize: 10,
             borderRadius: 2,
             color: '#DD360C',
-            background:'#FFFFFF',
+            background: '#FFFFFF',
             paddingLeft: 2,
             paddingRight: 2,
           }}

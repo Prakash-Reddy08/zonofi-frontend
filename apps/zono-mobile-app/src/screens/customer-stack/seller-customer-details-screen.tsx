@@ -6,12 +6,14 @@ import {
   getWorkspaceId,
   updateSellerCustomerDetails,
   useAppSelector,
+  useGetLoggedInUserType,
   useInActiveCustomerMutation,
   useLazySearchCustomerQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   ChannelMmeberInfo,
   ContactButton,
+  InviteUserType,
   SVGS,
   Strings,
   ThreadDetailSection,
@@ -39,7 +41,8 @@ export const SellerCustomerDetailScreen: React.FC<
   const [fetchCustomerStatus, fetchCustomerStatusRes] =
     useInActiveCustomerMutation();
   const [getCustomerDetails] = useLazySearchCustomerQuery();
-
+  const loggedInUserType = useGetLoggedInUserType();
+  const isNotSales = loggedInUserType !== InviteUserType.SALES_LOWER;
   const [isEnabled, setIsEnabled] = useState(false);
 
   useEffect(() => {
@@ -156,6 +159,10 @@ export const SellerCustomerDetailScreen: React.FC<
     Linking.openURL(`tel:${getSellerCustomer?.telephone?.slice(3) || ''}`);
   };
 
+  const onPressMessage = () => {
+    Linking.openURL(`sms:${getSellerCustomer?.telephone?.slice(3) || ''}`);
+  };
+
   return (
     <View
       style={[
@@ -196,7 +203,7 @@ export const SellerCustomerDetailScreen: React.FC<
               //@ts-ignore
               options={options}
               onPressCall={openDailPaid}
-              onPressMessage={() => {}}
+              onPressMessage={onPressMessage}
             />
             <ThreadDetailSection items={FirmDetailsObj} />
             {!isEmpty(mappedCfsDivisions) && (
@@ -218,7 +225,7 @@ export const SellerCustomerDetailScreen: React.FC<
                 />
               </>
             )}
-            <ThreadDetailSection items={BottomOptionObj} />
+            {isNotSales && <ThreadDetailSection items={BottomOptionObj} />}
           </>
         )}
       </ScrollView>

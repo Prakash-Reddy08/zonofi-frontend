@@ -31,7 +31,11 @@ interface OrderDetailsProps {
   customerId: string;
   allowEdit: boolean;
   isPO: boolean;
-  onSave: (updatedLine: OrderDataLine, isPriceUpdated?: boolean) => void;
+  onSave: (
+    updatedLine: OrderDataLine,
+    isPriceUpdated?: boolean,
+    type?: 'price' | 'quantity' | 'discount' | 'remap'
+  ) => void;
   editLineId: string | number;
   setEditLineId: (val: string | number) => void;
   onDelete: () => void;
@@ -125,7 +129,12 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
       else {
         fetchProducts({
           workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-          params: { pageNo: 1, pageSize: 40, customerId: customerId },
+          params: {
+            pageNo: 1,
+            pageSize: 40,
+            customerId: customerId,
+            cfaId: data?.lines?.[0]?.cfaId,
+          },
           body: { searchKey: value },
         });
       }

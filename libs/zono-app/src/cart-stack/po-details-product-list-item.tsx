@@ -107,7 +107,7 @@ export const PoDetailsProductListItem: React.FC<
       ...(selectedOrder?.modeOfOrder !== ImportSourceEnum.MANUAL && {
         poFileId: selectedOrder?.poFileId,
       }),
-    }).then(() => {
+    }).finally(() => {
       setLoading(false);
     });
   }, [deleteLine, selectedPrincipal]);

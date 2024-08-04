@@ -58,13 +58,13 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
           ]}
           nativeID="summary-card-value-text"
         >
-          {heading === 'Total Orders' || heading === 'Total Invoiced Qty'
+          {heading === 'Total Orders' || heading === 'Total Invoiced Qty' || heading==="Mapping" ||  heading === "Auto Mapping" || heading ==="Manual Mapping"
             ? value
             : Number(value) < 0
             ? `-${getCalculatedAmount(Math.abs(Number(value)).toString())}`
             : getCalculatedAmount(value)}
-          {heading === 'Total Orders' ||
-            (heading === 'Total Invoiced Qty' ? null : (
+          {heading === 'Total Orders' || 
+            (heading === 'Total Invoiced Qty'|| heading==="Mapping"  ||  heading === "Auto Mapping" || heading ==="Manual Mapping" ? null : (
               <TogglePopUp
                 heading={heading}
                 value={getFormattedAmount(Number(value))}

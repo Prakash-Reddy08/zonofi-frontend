@@ -22,7 +22,8 @@ export const ERPDataSyncPreview: React.FC = () => {
     useErpUploadBatchDetailsMutation();
 
   const { steps, activeStep, getActiveStep } = useERPDataSyncPreview(
-    erpBatchDetailsAPIResponse?.data
+    erpBatchDetailsAPIResponse?.data,
+    erpBatchDetailsAPIResponse?.isSuccess
   );
 
   useEffect(() => {
@@ -69,6 +70,10 @@ export const ERPDataSyncPreview: React.FC = () => {
       >
         {erpBatchDetailsAPIResponse?.isLoading ? (
           <TableSkeleton columnCount={5} />
+        ) : erpBatchDetailsAPIResponse?.isError ? (
+          <div className="erp-error-screen">
+            <span style={theme.fontConfig.regular}>Something went wrong!</span>
+          </div>
         ) : (
           getActiveStep(activeStep)
         )}
