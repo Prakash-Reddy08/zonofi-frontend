@@ -511,6 +511,8 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
           <AllInclusiveTable
             columns={columns}
             data={getRowCellDataMap(productsResponse?.data?.products ?? [])}
+            headerPaddingLeft={30}
+            rowPaddingLeft={30}
           />
         )}
       </div>

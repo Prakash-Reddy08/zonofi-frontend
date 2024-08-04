@@ -167,7 +167,7 @@ main.campaigns-container {
      
   }
   .campaigns-list-container {
-    height: 85vh;
+    height: 90vh;
   }
 
 }
@@ -498,6 +498,7 @@ main.create-campaign-container {
     position: absolute;
     width: 100%;
     top: 93.5vh;
+    z-index: 200;
     .footer-left-content {
       font-size: 14px;
       margin-left: 20px;
@@ -516,6 +517,7 @@ main.create-campaign-container {
       border-radius: 54px;
       cursor: pointer;
       margin-right: 20px;
+      font-size: 14px;
     }
   }
 }
@@ -566,7 +568,7 @@ main.create-campaign-container {
 .campaign-preview-empty-container {
   border: 1px dashed #cfd3d8;
   background: #4481b41a 0% 0% no-repeat padding-box;
-  border-radius: 8px;
+  border-radius: 6px;
   height: 50px;
   width: 50px;
   margin-right: 16px;
@@ -579,6 +581,6 @@ main.create-campaign-container {
 .campaign-preview-container {
   height: 50px;
   width: 50px;
-  border-radius: 8px;
+  border-radius: 6px;
   margin-right: 16px;
 }

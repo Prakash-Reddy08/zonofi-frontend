@@ -6,7 +6,14 @@ export interface CreateCampaignRequest {
   body: any;
 }
 
-export interface CreateCampaignResponse {}
+interface Message {
+  message: string;
+}    
+
+export interface CreateCampaignResponse {
+  statusCode: number;
+  message: Message;
+}
 
 export interface CampaignListRequest {
   workspaceId: string;

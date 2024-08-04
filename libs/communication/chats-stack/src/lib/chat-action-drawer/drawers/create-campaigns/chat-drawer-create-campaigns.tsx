@@ -8,6 +8,8 @@ import {
   getFileSize,
   colors,
   Modal,
+  TostMsg,
+  ToastType,
 } from '@zonofi/shared';
 import { Avatar } from '../../../avatar';
 import {
@@ -32,6 +34,7 @@ import './create-campaigns.scss';
 import _ from 'lodash';
 import { TextField } from '@mui/material';
 import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
+import { Toast } from '@zonofi/seller-design-system';
 
 interface ChatDrawerForCreateCampaign {}
 
@@ -64,6 +67,13 @@ export const ChatDrawerForCreateCampaign: React.FC<
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
+
+  const [toastMsg, setToastMsg] = useState<TostMsg>({
+    toast: false,
+    toastType: ToastType.WARNING,
+    title: '',
+    msg: '',
+  });
 
   const [fileData, setFileData] = useState<fileData>({
     uri: '',
@@ -121,11 +131,14 @@ export const ChatDrawerForCreateCampaign: React.FC<
     if (uploadedFileDetails) {
       const fileSize = getFileSize(uploadedFileDetails.size);
       if (fileSize.size > 5 && fileSize.unit === 'mb') {
+        setFileUploaded(true);
         setError(Strings.FILE_SIZE_EXCEEDED_ERROR);
       } else if (!checkIsValidFile(uploadedFileDetails, ALLOWED_MIME_TYPES)) {
+        setFileUploaded(true);
         setError(Strings.INVALID_FILE_FORMAT_ERROR);
       } else {
         setFileSize(fileSize);
+        setOpenUploadModal(true);
         setError('');
       }
     }
@@ -135,7 +148,19 @@ export const ChatDrawerForCreateCampaign: React.FC<
     dispatch(closeChatActionDrawer());
   };
 
+  const clearData = () => {
+    setCampaignDescription('');
+    setCampaignName('');
+    setFileData({
+      uri: '',
+      type: '',
+      data: '',
+    });
+    setFileUploaded(false);
+  };
+
   React.useEffect(() => {
+    clearData();
     return () => {
       setActiveScreen(ActiveCampaignView.Campaign_List_View);
     };
@@ -147,12 +172,17 @@ export const ChatDrawerForCreateCampaign: React.FC<
       setCampaignDescription(
         campaignByIdResponse?.data?.data?.description ?? ''
       );
-      !_.isEmpty(campaignByIdResponse?.data?.data?.assets) &&
-        setFileData({
-          ...fileData,
-          uri: campaignByIdResponse?.data?.data?.assets?.[0].source,
-        });
-        setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW)  
+      setFileData({
+        ...fileData,
+        uri: campaignByIdResponse?.data?.data?.assets?.[0]?.source ?? '',
+      });
+      if (campaignByIdResponse?.data?.data?.assets?.[0]?.source) {
+        setFileUploaded(true);
+      } else {
+        setFileUploaded(false);
+      }
+
+      setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
     }
   }, [campaignByIdResponse]);
 
@@ -199,6 +229,19 @@ export const ChatDrawerForCreateCampaign: React.FC<
     }
   }, [fileUploaded]);
 
+  const base64ToFile = (dataURI: string, fileName: string) => {
+    const base64String = dataURI.split(',')[1];
+    const binaryString = window.atob(base64String);
+    const len = binaryString.length;
+    const byteArray = new Uint8Array(len);
+    for (let i = 0; i < len; i++) {
+      byteArray[i] = binaryString.charCodeAt(i);
+    }
+    const blob = new Blob([byteArray], { type: 'image/png' });
+    const filename = fileName.replace(/\.[^/.]+$/, '') + '.png';
+    return new File([blob], filename, { type: 'image/png' });
+  };
+
   const fetchCreateCampaign = () => {
     const formData = new FormData();
 
@@ -208,7 +251,12 @@ export const ChatDrawerForCreateCampaign: React.FC<
       //@ts-ignore
       formData.append('productVariants[]', id);
     });
-    formData.append('files', uploadedFileDetails);
+
+    const file = base64ToFile(
+      fileData?.uri,
+      uploadedFileDetails?.name?.slice(0, 25) ?? 'image.png'
+    );
+    formData.append('files', file);
 
     createCampaign({
       workspaceId,
@@ -216,6 +264,34 @@ export const ChatDrawerForCreateCampaign: React.FC<
       body: formData,
     });
   };
+
+  React.useEffect(() => {
+    if (createCampaignResponse?.isSuccess && createCampaignResponse?.data) {
+      console.log('created');
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.SUCCESS,
+        msg: 'Campaign Created Successfully',
+        title: ToastType.SUCCESS,
+      });
+      setActiveScreen(ActiveCampaignView.Campaign_List_View);
+    } else if (createCampaignResponse?.isError) {
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.ERROR,
+        msg:
+          createCampaignResponse?.data?.message?.message ??
+          'Somthing Went Wrong',
+        title: ToastType.ERROR,
+      });
+      setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
+    }
+    if (toastMsg) {
+      setTimeout(() => {
+        setToastMsg({ ...toastMsg, title: '', msg: '', toast: false });
+      }, 5000);
+    }
+  }, [createCampaignResponse]);
 
   const fetchCampaignDetails = (id: string) => {
     fetchCampaignById({
@@ -245,7 +321,6 @@ export const ChatDrawerForCreateCampaign: React.FC<
         });
 
         setUploadedFileDetails(file);
-        setOpenUploadModal(true);
       })
       .catch((err) => {
         console.log('err: ', err);
@@ -435,13 +510,19 @@ export const ChatDrawerForCreateCampaign: React.FC<
       <div className="create-campaign-container">
         <div className="header-section">
           <div className="header-content">
-            <div className="back-icon" onClick={() => {
-              if (activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW) {
-                setActiveScreen(ActiveCampaignView.Campaign_List_View)
-              } else if (activeScreen ===  ActiveCampaignView.PRODUCT_SELECT_VIEW) {
-                setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW)
-              } 
-            }}>
+            <div
+              className="back-icon"
+              onClick={() => {
+                if (activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW) {
+                  clearData();
+                  setActiveScreen(ActiveCampaignView.Campaign_List_View);
+                } else if (
+                  activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW
+                ) {
+                  setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
+                }
+              }}
+            >
               <img src={SHARED_SVGS.LeftArrow} alt="" />
             </div>
             <div className="title" style={theme.fontConfig.semiBold}>
@@ -889,6 +970,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
             onCloseActionDrawer={onCloseActionDrawer}
             setActiveScreen={setActiveScreen}
             fetchCampaignDetails={fetchCampaignDetails}
+            clearData={clearData}
           />
         );
       default:
@@ -916,6 +998,15 @@ export const ChatDrawerForCreateCampaign: React.FC<
         customModalCloseButtonStyle={{
           color: '#9295A5',
         }}
+      />
+      <Toast
+        open={toastMsg.toast}
+        setToast={() =>
+          setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
+        }
+        title={toastMsg.title}
+        description={toastMsg.msg}
+        toastType={toastMsg.toastType}
       />
     </DrawerWrapper>
   );

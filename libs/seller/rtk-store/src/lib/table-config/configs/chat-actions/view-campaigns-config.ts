@@ -6,11 +6,13 @@ export const chatActionViewCampaignsConfig: Record<
 > = {
   campaignName: {
     name: 'Campaign Name',
+    isComponent: true,
   },
   createdDate: {
     name: 'Created Date',
+    alignment: 'flex-start',
   },
-  products: { name: 'Products' },
+  products: { name: 'Products', alignment: 'flex-start' },
   action: {
     name: '',
     alignment: 'flex-end',

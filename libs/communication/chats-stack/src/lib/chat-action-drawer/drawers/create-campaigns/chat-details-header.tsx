@@ -1,4 +1,4 @@
-import React, { useContext, useMemo, useState } from 'react';
+import React, { useContext } from 'react';
 import { ThemeContext, colors } from '@zonofi/shared';
 import {
   useAppSelector,
@@ -12,11 +12,13 @@ import './chat-details-header.scss';
 interface ChatDetailsHeader {
   onClose: () => void;
   setActiveScreen?: React.Dispatch<React.SetStateAction<ActiveCampaignView>>;
+  clearData?: () => void
 }
 
 export const ChatDetailsHeader: React.FC<ChatDetailsHeader> = ({
   onClose,
   setActiveScreen,
+  clearData
 }) => {
   const { theme } = useContext(ThemeContext);
   const currentChannel = useAppSelector(getCurrentChannel);
@@ -54,6 +56,7 @@ export const ChatDetailsHeader: React.FC<ChatDetailsHeader> = ({
         <div
           className="create-campaign-button"
           onClick={() => {
+            clearData && clearData()
             setActiveScreen &&
               setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
           }}
