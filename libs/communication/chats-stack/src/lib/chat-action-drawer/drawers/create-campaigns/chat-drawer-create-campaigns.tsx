@@ -156,6 +156,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
       type: '',
       data: '',
     });
+    setSelectedIds([])
     setFileUploaded(false);
   };
 
@@ -176,6 +177,10 @@ export const ChatDrawerForCreateCampaign: React.FC<
         ...fileData,
         uri: campaignByIdResponse?.data?.data?.assets?.[0]?.source ?? '',
       });
+      setSelectedIds(
+        campaignByIdResponse?.data?.data?.productVariants?.map((x) => x?.id) ??
+          []
+      );
       if (campaignByIdResponse?.data?.data?.assets?.[0]?.source) {
         setFileUploaded(true);
       } else {
@@ -257,7 +262,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
       uploadedFileDetails?.name?.slice(0, 25) ?? 'image.png'
     );
     formData.append('files', file);
-    setSelectedIds([])
+    setSelectedIds([]);
     createCampaign({
       workspaceId,
       sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
@@ -837,6 +842,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
             className="create-button comms-font-size-regular"
             style={theme.fontConfig.semiBold}
             onClick={() => {
+              setSelectedIds([])
               setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
             }}
           >
