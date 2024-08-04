@@ -257,7 +257,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
       uploadedFileDetails?.name?.slice(0, 25) ?? 'image.png'
     );
     formData.append('files', file);
-
+    setSelectedIds([])
     createCampaign({
       workspaceId,
       sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
