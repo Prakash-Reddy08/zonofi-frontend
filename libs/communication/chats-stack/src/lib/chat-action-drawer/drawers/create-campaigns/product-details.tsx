@@ -259,7 +259,6 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
       //    const discAmt = (orgPrice / 100) * disc;
       //    discountedPrice = orgPrice - discAmt;
       //  }
-      console.log('product', product);
       return {
         id: product?.id,
         skuCode: {

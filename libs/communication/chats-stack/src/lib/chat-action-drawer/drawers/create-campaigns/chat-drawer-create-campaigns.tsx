@@ -267,7 +267,6 @@ export const ChatDrawerForCreateCampaign: React.FC<
 
   React.useEffect(() => {
     if (createCampaignResponse?.isSuccess && createCampaignResponse?.data) {
-      console.log('created');
       setToastMsg({
         toast: true,
         toastType: ToastType.SUCCESS,
