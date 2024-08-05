@@ -1,6 +1,6 @@
 import { MappedTemplate, MsgTemplate, Template } from '@zonofi/common';
-import { isEmpty, isUndefined, startCase } from 'lodash';
-import { ReactNode } from 'react';
+import { isUndefined, startCase } from 'lodash';
+import { ReactNode, useMemo } from 'react';
 import { replacePlaceholders } from '../functions';
 import { FileParams } from './interface';
 
@@ -38,47 +38,53 @@ const mapComponentsToParams = (template: Template): MappedTemplate => {
   });
 };
 
-export const renderComponent = (
+export const useRenderComponent = (
   template: MsgTemplate,
   templateUI: TemplateComponentsProps
 ): ReactNode[] => {
-  const templateValues = Object.entries(template)?.[0];
-  const temp = templateValues?.[0] || '';
-  const templateName = temp.split('_').map(startCase).join(' ');
-  const currentTemplate = templateValues?.[1];
-  const data = mapComponentsToParams(currentTemplate);
+  const renderComponent = useMemo(() => {
+    const templateValues = Object.entries(template)?.[0];
+    const temp = templateValues?.[0] || '';
+    const templateName = temp.split('_').map(startCase).join(' ');
+    const currentTemplate = templateValues?.[1];
+    const data = mapComponentsToParams(currentTemplate);
 
-  const ui: ReactNode[] = data.map(({ type, text = '', parameters }) => {
-    const textParameters = parameters
-      .map(({ text }) => text)
-      .filter((x) => !isUndefined(x));
-    const imageParameters: FileParams[] = parameters
-      .map(({ image }) => image)
-      .filter((x) => !isUndefined(x));
-    const documentParameters: FileParams[] = parameters
-      .map(({ document }) => document)
-      .filter((x) => !isUndefined(x));
+    const ui: ReactNode[] = data.map(
+      ({ type, text = '', parameters }, index) => {
+        const textParameters = parameters
+          .map(({ text }) => text)
+          .filter((x) => !isUndefined(x));
+        const imageParameters: FileParams[] = parameters
+          .map(({ image }) => image)
+          .filter((x) => !isUndefined(x));
+        const documentParameters: FileParams[] = parameters
+          .map(({ document }) => document)
+          .filter((x) => !isUndefined(x));
 
-    let templateType: TemplateComponentsType = 'body';
+        let templateType: TemplateComponentsType = 'body';
 
-    switch (type) {
-      case 'HEADER':
-        if (imageParameters.length > 0) templateType = 'image';
-        else if (documentParameters.length > 0) templateType = 'document';
-        else templateType = 'header';
-        break;
-      case 'BODY':
-        templateType = 'body';
-        break;
-      default:
-        break;
-    }
+        switch (type) {
+          case 'HEADER':
+            if (imageParameters.length > 0) templateType = 'image';
+            else if (documentParameters.length > 0) templateType = 'document';
+            else templateType = 'header';
+            break;
+          case 'BODY':
+            templateType = 'body';
+            break;
+          default:
+            break;
+        }
 
-    const result = replacePlaceholders(text, textParameters);
-    return templateUI[templateType](templateName, result, [
-      ...imageParameters,
-      ...documentParameters,
-    ]);
-  });
-  return ui;
+        const result = replacePlaceholders(text, textParameters);
+        return templateUI[templateType](templateName, result, [
+          ...imageParameters,
+          ...documentParameters,
+        ]);
+      }
+    );
+    return ui;
+  }, [template, templateUI]);
+
+  return renderComponent;
 };

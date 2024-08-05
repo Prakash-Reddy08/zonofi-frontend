@@ -24,8 +24,8 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
           ...(variant === 'sender' ? { right: posX } : { left: posX }),
         }}
       >
-        {actions.map((action) => (
-          <ActionItem {...action} />
+        {actions.map((action, index) => (
+          <ActionItem key={index} {...action} />
         ))}
       </div>
     )

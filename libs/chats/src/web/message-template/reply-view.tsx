@@ -6,8 +6,8 @@ import {
   MessageTemplateProps,
   TemplateComponentsProps,
   chatStyles,
-  renderComponent,
   useGetMessageData,
+  useRenderComponent,
 } from '../../common';
 
 export const ReplyView: React.FC<MessageTemplateProps> = ({
@@ -16,6 +16,8 @@ export const ReplyView: React.FC<MessageTemplateProps> = ({
 }) => {
   const { variant, userName, userNameColor, template, msgId } =
     useGetMessageData(envelope);
+
+  const renderedComponents = useRenderComponent(template, TemplateComponents);
 
   return (
     <div
@@ -29,7 +31,7 @@ export const ReplyView: React.FC<MessageTemplateProps> = ({
       >
         {variant === 'sender' ? 'You' : userName}
       </div>
-      {renderComponent(template, TemplateComponents)}
+      {renderedComponents}
     </div>
   );
 };

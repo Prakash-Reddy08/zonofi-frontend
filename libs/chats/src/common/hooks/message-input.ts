@@ -11,7 +11,6 @@ import {
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { isUndefined } from 'lodash';
-import { usePubNub } from 'pubnub-react';
 import { useCallback, useMemo, useState } from 'react';
 import uuid from 'react-native-uuid';
 import moment from 'moment';
@@ -28,7 +27,6 @@ import { usePublishMessage } from './publish-message';
 import { getPresignedUrl } from '../functions';
 
 export const useMessageInputCore = () => {
-  const pubnub = usePubNub();
   const loggedInUser = useGetLoggedInUserType();
   const { publishMessage } = usePublishMessage();
 

@@ -1,12 +1,19 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { EmptyConversationView } from './empty-conversation-view';
 import { UnreadCountBubble } from './unread-count-bubble';
-import { isEmpty } from 'lodash';
+import { isEmpty, throttle } from 'lodash';
 import { chatStyles, MessageListProps, useMessageListCore } from '../../common';
 import { FlashList } from '@shopify/flash-list/src';
-import { displayDateTime, MessageEnvelope } from '@zonofi/common';
-import { View, Text, ActivityIndicator, StyleSheet } from 'react-native';
-import { conversationStyles } from '../styles';
+import { displayDateTime, MessageEnvelope, theme } from '@zonofi/common';
+import {
+  View,
+  Text,
+  ActivityIndicator,
+  StyleSheet,
+  NativeSyntheticEvent,
+  NativeScrollEvent,
+} from 'react-native';
+import { ACTUAL_WIDTH, conversationStyles } from '../styles';
 import { msgListStyles } from './styles';
 import { MessageItem } from '../message-item';
 import { getShowLoader, useAppSelector } from '@zonofi/seller-rtk-store';
@@ -16,20 +23,30 @@ export const MessageList: React.FC<MessageListProps> = ({
   navigateToIssueThread,
 }) => {
   const {
-    setScrolledBottom,
-    setUnreadMessages,
-    unreadMessages,
-    messages,
     channelId,
+    prevChannelId,
+    scrolledBottom,
+    setScrolledBottom,
+    unreadMessages,
+    setUnreadMessages,
+    messages,
     initMessagesLoaded,
     fetchHistory,
     fetchingMessages,
+    hasNewMessages,
+    goToBottom,
+    toBottom,
   } = useMessageListCore({ isZoey: false });
 
   const flatlistRef =
     React.useRef<FlashList<(string | MessageEnvelope)[]>>(null);
   const [loadMore, setLoadMore] = useState(false);
   const showLoader = useAppSelector(getShowLoader);
+
+  async function fetchMoreHistory() {
+    await fetchHistory();
+    setLoadMore(false);
+  }
 
   const groupedMessages: (string | MessageEnvelope)[] = Object.entries(
     messages
@@ -43,10 +60,15 @@ export const MessageList: React.FC<MessageListProps> = ({
     const index = groupedMessages.findIndex(
       (item) => typeof item !== 'string' && item.message._id === msgId
     );
-    console.log('scrollToItem', msgId, index);
     if (index !== -1) {
       flatlistRef.current?.scrollToIndex({ animated: true, index });
     }
+  };
+
+  const scrollToBottom = () => {
+    if (!flatlistRef.current) return;
+    flatlistRef.current?.scrollToOffset({ offset: 0 });
+    toBottom();
   };
 
   const renderItem = ({ item }: { item: MessageEnvelope | string }) => {
@@ -82,21 +104,57 @@ export const MessageList: React.FC<MessageListProps> = ({
     }
   };
 
+  const handleScrollBottom = throttle(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      const scrolledBottom = event.nativeEvent.contentOffset.y < 30;
+      if (scrolledBottom) setUnreadMessages(0);
+      setScrolledBottom(scrolledBottom);
+    },
+    500
+  );
+
+  const handleScroll = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      event.persist();
+      handleScrollBottom(event);
+    },
+    [handleScrollBottom]
+  );
+
+  useEffect(() => {
+    if (goToBottom) scrollToBottom();
+    if (prevChannelId !== channelId) scrollToBottom();
+    if (!scrolledBottom) return;
+    if (hasNewMessages) scrollToBottom();
+  }, [channelId, goToBottom, hasNewMessages, prevChannelId, scrolledBottom]);
+
   return (
     <>
       <UnreadCountBubble
-        unreadMessages={0}
-        scrollToBottom={function (): void {
-          throw new Error('Function not implemented.');
-        }}
+        unreadMessages={unreadMessages}
+        scrollToBottom={scrollToBottom}
       />
       {!fetchingMessages && isEmpty(messages) ? (
         <EmptyConversationView />
+      ) : fetchingMessages && isEmpty(messages) ? (
+        <View
+          style={[
+            conversationStyles.flex1,
+            conversationStyles.flexColumnAlCenterJcCenter,
+          ]}
+        >
+          <Text
+            style={[chatStyles.fontSemiBold16, { color: theme.text.secondary }]}
+          >
+            Message loading...
+          </Text>
+          <ActivityIndicator size="large" color={theme.text.secondary} />
+        </View>
       ) : (
         <View style={conversationStyles.flex1}>
           {showLoader && (
-            <View style={conversationStyles.loaderStyle}>
-              <ActivityIndicator size="large" color="grey" />
+            <View style={styles.loaderStyle}>
+              <ActivityIndicator size="large" color={theme.text.highlight} />
             </View>
           )}
           <FlashList
@@ -111,32 +169,16 @@ export const MessageList: React.FC<MessageListProps> = ({
             estimatedItemSize={300}
             keyExtractor={(_, index) => index.toString()}
             onEndReached={() => {
-              fetchingMessages && isEmpty(messages)
-                ? setLoadMore(false)
-                : setLoadMore(true);
+              if (!loadMore || !initMessagesLoaded[channelId]) return;
+              fetchMoreHistory();
             }}
             keyboardShouldPersistTaps={'handled'}
-            // ListEmptyComponent={ListEmptyComponent}
-            // ListFooterComponent={
-            //   loadMore ? (
-            //     <ActivityIndicator size="large" color={colors.textSecondary} />
-            //   ) : null
-            // }
-            // onScroll={handleScroll}
-            // onContentSizeChange={(_, contentHeight) => {
-            //   if (
-            //     contentHeight <= listHeight.current &&
-            //     !paginationEnd &&
-            //     !currentChannelInitMessagesLoaded
-            //   ) {
-            //     if (!fetchingMessages) fetchHistory();
-            //   } else {
-            //     setInitMessagesLoaded((curr) => ({ ...curr, [channel]: true }));
-            //   }
-            // }}
-            // onLayout={(ev) => {
-            //   listHeight.current = ev.nativeEvent.layout.height;
-            // }}
+            onScroll={handleScroll}
+            ListFooterComponent={
+              loadMore ? (
+                <ActivityIndicator size="large" color={theme.text.highlight} />
+              ) : null
+            }
           />
         </View>
       )}
@@ -146,4 +188,12 @@ export const MessageList: React.FC<MessageListProps> = ({
 
 const styles = StyleSheet.create({
   list: { paddingHorizontal: 4 },
+  loaderContainer: {},
+  loaderStyle: {
+    position: 'absolute',
+    top: ACTUAL_WIDTH / 2,
+    left: 0,
+    right: 0,
+    zIndex: 1,
+  },
 });

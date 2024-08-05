@@ -4,13 +4,14 @@ import { ChatSVGS, UnreadCountBubbleProps, chatStyles } from '../../common';
 
 export const UnreadCountBubble: React.FC<UnreadCountBubbleProps> = ({
   unreadMessages,
+  scrollToBottom,
 }) => {
   const unreadCountTheme = theme.chat.unreadCount;
   if (unreadMessages === 0) return null;
   return (
     <div
       className="pn-msg-list__unread"
-      //   onClick={() => scrollToBottom()}
+      onClick={scrollToBottom}
       style={{
         ...chatStyles.fontRegular12,
         background: unreadCountTheme.background,

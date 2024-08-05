@@ -8,8 +8,8 @@ import {
   MessageVariant,
   TemplateComponentsProps,
   chatStyles,
-  renderComponent,
   useGetMessageData,
+  useRenderComponent,
 } from '../../common';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { conversationStyles } from '../styles';
@@ -43,6 +43,11 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
     repliedForMessage,
   } = useGetMessageData(envelope);
 
+  const renderedComponents = useRenderComponent(
+    template,
+    TemplateComponents(variant, onLongPress)
+  );
+
   return (
     <View
       style={[
@@ -72,7 +77,7 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
       {repliedForMessage && (
         <ReplyView envelope={repliedForMessage} scrollToItem={scrollToItem} />
       )}
-      {renderComponent(template, TemplateComponents(variant, onLongPress))}
+      {renderedComponents}
       <View style={[conversationStyles.flexRowAlCenter]}>
         {variant === 'sender' && (
           <>
@@ -140,8 +145,9 @@ const TemplateComponents = (
           {text}
         </Text>
       )}
-      {file?.map(({ link, filename }) => (
+      {file?.map(({ link, filename }, index) => (
         <ImageView
+          key={index}
           link={link}
           filename={filename}
           templateName={templateName}
@@ -190,8 +196,9 @@ const TemplateComponents = (
           {text}
         </Text>
       )}
-      {file?.map(({ link, filename }) => (
+      {file?.map(({ link, filename }, index) => (
         <DocumentView
+          key={index}
           link={link}
           filename={filename || templateName}
           onLongPress={onLongPress}
@@ -204,7 +211,7 @@ const TemplateComponents = (
 export const styles = StyleSheet.create({
   container: {
     borderRadius: 12,
-    padding: 4,
+    padding: 8,
     maxWidth: 250,
     gap: 4,
   },

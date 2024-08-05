@@ -8,8 +8,8 @@ import {
   MessageVariant,
   TemplateComponentsProps,
   chatStyles,
-  renderComponent,
   useGetMessageData,
+  useRenderComponent,
 } from '../../common';
 import { DocumentView } from './document-view';
 import { Button } from '@mui/material';
@@ -36,6 +36,11 @@ const MessageTemplateView = forwardRef(
       isForwarded,
       repliedForMessage,
     } = useGetMessageData(envelope);
+
+    const renderedComponents = useRenderComponent(
+      template,
+      TemplateComponents(variant)
+    );
 
     return (
       <div
@@ -67,7 +72,7 @@ const MessageTemplateView = forwardRef(
         {repliedForMessage && (
           <ReplyView envelope={repliedForMessage} scrollToItem={scrollToItem} />
         )}
-        {renderComponent(template, TemplateComponents(variant))}
+        {renderedComponents}
         <span
           className="chat-flexRowAlCenter message-footer comms-font-size-mini"
           style={{
@@ -134,8 +139,9 @@ const TemplateComponents = (
           {text}
         </div>
       )}
-      {file?.map(({ link, filename }) => (
+      {file?.map(({ link, filename }, index) => (
         <ImageView
+          key={index}
           link={link}
           filename={filename}
           templateName={templateName}
@@ -183,8 +189,12 @@ const TemplateComponents = (
           {text}
         </div>
       )}
-      {file?.map(({ link, filename }) => (
-        <DocumentView link={link} filename={filename || templateName} />
+      {file?.map(({ link, filename }, index) => (
+        <DocumentView
+          key={index}
+          link={link}
+          filename={filename || templateName}
+        />
       ))}
     </div>
   ),

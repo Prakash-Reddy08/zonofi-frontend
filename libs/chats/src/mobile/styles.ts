@@ -34,16 +34,14 @@ export const conversationStyles = StyleSheet.create({
     flexDirection: 'column',
     alignItems: 'flex-end',
   },
+  flexColumnAlCenterJcCenter: {
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   flexRowAlCenterJcFlexStart: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'flex-start',
-  },
-  loaderStyle: {
-    position: 'absolute',
-    top: ACTUAL_WIDTH / 2,
-    left: 0,
-    right: 0,
-    zIndex: 1,
   },
 });

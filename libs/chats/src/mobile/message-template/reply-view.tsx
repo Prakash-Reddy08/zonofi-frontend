@@ -6,8 +6,8 @@ import {
   MessageTemplateProps,
   TemplateComponentsProps,
   chatStyles,
-  renderComponent,
   useGetMessageData,
+  useRenderComponent,
 } from '../../common';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 
@@ -18,6 +18,8 @@ export const ReplyView: React.FC<MessageTemplateProps> = ({
   const { variant, userName, userNameColor, template, msgId } =
     useGetMessageData(envelope);
 
+  const renderedComponents = useRenderComponent(template, TemplateComponents);
+
   return (
     <TouchableOpacity
       style={[styles.container, { borderLeftColor: userNameColor }]}
@@ -26,7 +28,7 @@ export const ReplyView: React.FC<MessageTemplateProps> = ({
       <Text style={[chatStyles.fontSemiBold12, { color: userNameColor }]}>
         {variant === 'sender' ? 'You' : userName}
       </Text>
-      {renderComponent(template, TemplateComponents)}
+      {renderedComponents}
     </TouchableOpacity>
   );
 };

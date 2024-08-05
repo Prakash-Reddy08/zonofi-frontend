@@ -10,6 +10,8 @@ import {
   updateMessagesByChannelId,
   dispatch,
   updateChannelPagination,
+  getIsScrollToBottom,
+  updateScrollToBottom,
 } from '@zonofi/seller-rtk-store';
 import { isUndefined } from 'lodash';
 import { FetchMessagesResponse } from 'pubnub';
@@ -45,6 +47,7 @@ export const useMessageListCore = ({
   const user = getUserData(store.getState());
   const userId = user?.id;
   const channel = useAppSelector(getCurrentChannel);
+  const goToBottom = useAppSelector(getIsScrollToBottom);
 
   const zoeyChannel = useAppSelector(getZoeyChannel) || `${userId}_inbound_v1`;
   const channelId = isZoey ? zoeyChannel : channel?.id;
@@ -52,6 +55,7 @@ export const useMessageListCore = ({
   const messages = useAppSelector(
     getCurrentChannelMessages(channelId)
   ) as MessageEnvelope[];
+  const prevMessages = usePrevious(messages);
   const setMessages = useCallback(
     (messages: MessageEnvelope[]) => {
       dispatch(updateMessagesByChannelId({ channelId, messages }));
@@ -77,6 +81,12 @@ export const useMessageListCore = ({
     Record<string, boolean>
   >({});
   const [fetchingMessages, setFetchingMessages] = useState(false);
+
+  const toBottom = () => {
+    setUnreadMessages(0);
+    setScrolledBottom(true);
+    dispatch(updateScrollToBottom(false));
+  };
 
   const updateMediaUrl = useCallback(async (envelope: MessageEnvelope) => {
     const message = envelope?.message as unknown as MessagePayload;
@@ -159,14 +169,29 @@ export const useMessageListCore = ({
     }
   }, [channelId, initMessagesLoaded, messages.length, prevChannelId]);
 
+  useEffect(() => {
+    if (!messages?.length || scrolledBottom) return;
+    if (messages.length - (prevMessages || [])?.length !== 1) return;
+    if (
+      Number(messages.slice(-1)[0]?.timetoken) >
+      Number(prevMessages?.slice(-1)[0]?.timetoken)
+    )
+      setUnreadMessages((unread) => unread + 1);
+  }, [messages, prevMessages, scrolledBottom]);
+
   return {
     channelId,
+    prevChannelId,
+    scrolledBottom,
     setScrolledBottom,
-    setUnreadMessages,
     unreadMessages,
+    setUnreadMessages,
     messages: groupMessagesByDay(messages),
     initMessagesLoaded,
     fetchHistory,
     fetchingMessages,
+    hasNewMessages: (prevMessages?.length || 0) !== messages.length,
+    goToBottom,
+    toBottom,
   };
 };

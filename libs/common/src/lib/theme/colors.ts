@@ -25,7 +25,7 @@ const colorsCommon = {
   water: '#CCF1FF',
   mistyRose: '#FFE5DE',
   lemonChiffon: '#FFF8C6',
-  gray90Opacity: '#808285e6',
+  gray90Opacity: '#808285',
   lavenderGray: '#bcc6d1',
 };
 

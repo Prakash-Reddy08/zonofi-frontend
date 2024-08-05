@@ -22,6 +22,8 @@ export const msgListStyles = StyleSheet.create({
     position: 'absolute',
     top: 20,
     zIndex: 10,
+    flexDirection: 'row',
+    alignContent: 'center',
   },
   dateContainer: {
     marginVertical: 8,

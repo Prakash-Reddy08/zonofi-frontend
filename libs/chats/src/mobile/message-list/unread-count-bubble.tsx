@@ -6,13 +6,11 @@ import { msgListStyles } from './styles';
 
 export const UnreadCountBubble: React.FC<UnreadCountBubbleProps> = ({
   unreadMessages,
+  scrollToBottom,
 }) => {
   if (unreadMessages === 0) return null;
   return (
-    <Pressable
-      style={msgListStyles.unread}
-      // onPress={scrollToBottom}
-    >
+    <Pressable style={msgListStyles.unread} onPress={scrollToBottom}>
       <Text
         style={[
           chatStyles.fontRegular12,
@@ -21,7 +19,7 @@ export const UnreadCountBubble: React.FC<UnreadCountBubbleProps> = ({
       >
         {unreadMessages} new message{unreadMessages > 1 ? 's' : ''}
       </Text>
-      <ChatSVGS.ArrowDown />
+      <ChatSVGS.ArrowDown color={theme.chat.unreadCount.text} />
     </Pressable>
   );
 };

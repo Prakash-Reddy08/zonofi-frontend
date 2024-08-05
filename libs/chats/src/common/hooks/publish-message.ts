@@ -7,6 +7,7 @@ import {
   getWorkspaceId,
   PublishMessagePayload,
   store,
+  updateScrollToBottom,
   upsertMessage,
   usePublishMessageMutation,
   usePublishToBotMutation,
@@ -40,7 +41,11 @@ export const usePublishMessage = () => {
         };
         if (inviteIds?.length) payload.inviteIds = inviteIds;
         else payload.channelId = channel;
-        await publish(payload).unwrap();
+        await publish(payload)
+          .unwrap()
+          .then(() => {
+            dispatch(updateScrollToBottom(true));
+          });
       } else {
         dispatch(
           upsertMessage({
@@ -57,6 +62,7 @@ export const usePublishMessage = () => {
               channel,
               message.text || message.type
             );
+            dispatch(updateScrollToBottom(true));
           }
         });
       }
@@ -77,7 +83,10 @@ export const usePublishMessage = () => {
       body: { formData, sellerWorkspaceId },
     })
       .unwrap()
-      .then(() => onSuccess && onSuccess())
+      .then(() => {
+        onSuccess && onSuccess();
+        dispatch(updateScrollToBottom(true));
+      })
       .catch((e) => console.error(e));
   };
 

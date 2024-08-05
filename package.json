@@ -136,6 +136,8 @@
     "@bugsnag/plugin-react": "^7.18.0",
     "@emotion/react": "^11.11.4",
     "@emotion/styled": "^11.11.5",
+    "@firebase/app": "^0.10.7",
+    "@firebase/messaging": "^0.12.10",
     "@gorhom/bottom-sheet": "^4",
     "@material-ui/icons": "^4.11.3",
     "@microsoft/fetch-event-source": "^2.0.1",

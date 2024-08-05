@@ -61,5 +61,6 @@ export enum ChatActionType {
   PRODUCT_DETAILS = 'Product Details',
   ACCEPT_CUSTOMER = 'Accept and create Customer',
   SEND_TEMPLATE = 'Send Template',
+  SEND_CAMPAIGNS = 'Send Campaigns',
   NONE = 'None',
 }
