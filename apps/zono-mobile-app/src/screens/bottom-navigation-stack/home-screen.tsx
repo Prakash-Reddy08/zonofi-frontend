@@ -57,6 +57,7 @@ import { useCopilot } from 'react-native-copilot';
 import { emitter } from '../../app/App';
 import UltimateConfig from 'react-native-ultimate-config';
 import { useFocusEffect } from '@react-navigation/native';
+import { getConfigValue } from '@zonofi/common';
 
 const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.84;
 
@@ -263,7 +264,7 @@ export const HomeScreen: React.FC<
   };
 
   const onWhatsAppClick = () => {
-    Linking.openURL(`whatsapp://send?phone=${+917416662501}&text=Hi`);
+    Linking.openURL(`${getConfigValue('WAPP_REDIRECT')}&text=Hi`);
   };
 
   const onshowCallClick = () => {

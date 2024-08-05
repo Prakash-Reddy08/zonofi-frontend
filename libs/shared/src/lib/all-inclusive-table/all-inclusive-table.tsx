@@ -70,6 +70,7 @@ interface AllInclusiveTableProps {
   data?: any;
   ExpandableComponent?: any;
   isExpandable?: any;
+  colSpan?: number;
   headerPaddingLeft?: any;
   rowPaddingLeft?: any;
   wrapperClassName?: any;
@@ -111,6 +112,7 @@ export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
   rowPaddingLeft,
   modifiedRowIndices = [],
   showFixedColumnShadow,
+  colSpan,
 }) => {
   if (!containerRef) {
     containerRef = useRef<HTMLTableElement>(null);
@@ -141,9 +143,9 @@ export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
         totalSubRowCounts: row.getParentRow()?.subRows.length || 0,
       }),
       ...(row?.original?.style ? row?.original.style : {}),
-      border: isSelected ? '1px solid #3A94F5' : 'none',
+      border: isSelected ? '1px solid #3A94F5' : '1px solid transparent',
     };
-
+ 
     return styleObj;
   };
 
@@ -183,17 +185,17 @@ export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
         ? theme.dropDown.background
         : theme.table.secondRow,
       ...(row?.original?.style ? row?.original.style : {}),
-      borderTop: isSelected ? '1px solid #3A94F5' : 'none',
-      borderBottom: isSelected ? '1px solid #3A94F5' : 'none',
+      borderTop: isSelected ? '1px solid #3A94F5' : '1px solid transparent',
+      borderBottom: isSelected ? '1px solid #3A94F5' : '1px solid transparent',
     };
     const boxShadowStyle = isSelected
       ? { boxShadow: '0px 2px 0px #DDDDDD' }
       : {};
     const borderStyle = isSelected
       ? {
-          borderLeft: cellIndex === 0 ? '1px solid #3A94F5' : 'none',
+          borderLeft: cellIndex === 0 ? '1px solid #3A94F5' : '1px solid transparent',
           borderRight:
-            cellIndex === totalCells - 1 ? '1px solid #3A94F5' : 'none',
+            cellIndex === totalCells - 1 ? '1px solid #3A94F5' : '1px solid transparent',
         }
       : {};
     const borderRadiusStyle = isSelected
@@ -374,7 +376,7 @@ export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
 
             return row.getCanExpand() ? (
               <tr key={row.id}>
-                <td>
+                <td colSpan={colSpan && colSpan} >
                   <ExpandableComponent row={row} />
                 </td>
               </tr>
