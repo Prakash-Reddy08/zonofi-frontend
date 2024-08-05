@@ -1,13 +1,10 @@
-import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
 import { ACTUAL_WIDTH, Strings } from '../../constants';
 import { colors, globalStyles } from '../../styles';
-import {
-  ComOrderDataLine,
-  useGetLoggedInUserType,
-} from '@zonofi/seller-rtk-store';
-import { InviteUserType, OrderDiscountLevel } from '../../types';
+import { ComOrderDataLine } from '@zonofi/seller-rtk-store';
+import { OrderDiscountLevel } from '../../types';
 import { useGetIsUserPermitted } from '../../hooks';
 
 interface AcceptOrderProps {
@@ -18,7 +15,6 @@ interface AcceptOrderProps {
     discountType: OrderDiscountLevel
   ) => void;
   disabled?: boolean;
-  showloader?: boolean;
 }
 
 export const AcceptOrder: React.FC<AcceptOrderProps> = ({
@@ -26,7 +22,6 @@ export const AcceptOrder: React.FC<AcceptOrderProps> = ({
   onAcceptOrder,
   onOpenDiscountModal,
   disabled = false,
-  showloader = false,
 }) => {
   const isUserPermittedToEditPrice = useGetIsUserPermitted([
     'sales_order_price_edit',
@@ -55,31 +50,6 @@ export const AcceptOrder: React.FC<AcceptOrderProps> = ({
           globalStyles.pV8,
         ]}
       >
-        {/* <TouchableOpacity style={[globalStyles.flexRow]}>
-          <Text
-            style={[
-              globalStyles.ttHovesMedium10,
-              { color: colors['lightTheme'].brandiesBlue },
-            ]}
-          >
-            {Strings.VIEW_BREAKUP}
-          </Text>
-          <Icon
-            name={'up'}
-            type="antdesign"
-            color={colors['lightTheme'].brandiesBlue}
-            size={10}
-            style={[globalStyles.pL4, globalStyles.mT3]}
-          />
-        </TouchableOpacity>
-        <Text
-          style={[
-            globalStyles.ttHovesMedium10,
-            { color: colors['lightTheme'].textSecondaryGRey },
-          ]}
-        >
-          |
-        </Text> */}
         {isUserPermittedToEditPrice && (
           <TouchableOpacity
             onPress={() => {
@@ -133,15 +103,11 @@ export const AcceptOrder: React.FC<AcceptOrderProps> = ({
               {Strings.NET_ORD_VAL}
             </Text>
           </View>
-          {showloader ? (
-            <ActivityIndicator
-              color={colors['lightTheme'].white}
-              size={'small'}
-            />
-          ) : (
+          {!disabled && (
             <TouchableOpacity
               style={[globalStyles.flexRowAlCenterJcCenter]}
               onPress={onAcceptOrder}
+              disabled={disabled}
             >
               <Text
                 style={[
@@ -149,7 +115,7 @@ export const AcceptOrder: React.FC<AcceptOrderProps> = ({
                   globalStyles.ttHovesDemiBold16,
                 ]}
               >
-                {disabled ? Strings.CHECK_OUT : Strings.ACCEPT_ORDER}
+                {Strings.ACCEPT_ORDER}
               </Text>
               <Icon
                 type="antdesign"
