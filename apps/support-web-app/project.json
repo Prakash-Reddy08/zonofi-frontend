@@ -5,48 +5,17 @@
   "projectType": "application",
   "targets": {
     "build": {
-      "executor": "@nx/webpack:webpack",
+      "executor": "@nx/vite:build",
       "outputs": ["{options.outputPath}"],
       "options": {
-        "compiler": "babel",
         "outputPath": "dist/apps/support-web-app",
-        "index": "apps/support-web-app/src/index.html",
-        "baseHref": "/",
-        "main": "apps/support-web-app/src/main.ts",
-        "polyfills": "apps/support-web-app/src/polyfills.ts",
+        "buildLibsFromSource": true,
+        "skipTypeCheck": false,
         "tsConfig": "apps/support-web-app/tsconfig.app.json",
-        "assets": [
-          "apps/support-web-app/src/favicon.ico",
-          "apps/support-web-app/src/assets"
-        ],
-        "styles": [],
-        "scripts": [],
-        "progress": true
-      },
-      "configurations": {
-        "production": {
-          "fileReplacements": [
-            {
-              "replace": "apps/support-web-app/src/environments/environment.ts",
-              "with": "apps/support-web-app/src/environments/environment.prod.ts"
-            }
-          ],
-          "optimization": false,
-          "outputHashing": "all",
-          "sourceMap": false,
-          "namedChunks": false,
-          "extractLicenses": true,
-          "vendorChunk": false,
-          "webpackConfig": "apps/support-web-app/webpack.config.prod.js"
-        },
-        "development": {
-          "extractLicenses": false,
-          "optimization": false,
-          "sourceMap": true,
-          "vendorChunk": true,
-          "outputHashing": "none",
-          "webpackConfig": "apps/support-web-app/webpack.config.dev.js"
-        }
+        "configFile": "apps/support-web-app/vite.config.ts",
+        "watch": true,
+        "generatePackageJson": true,
+        "includeDevDependenciesInPackageJson": true
       }
     },
     "serve": {
@@ -63,6 +32,21 @@
         "production": {
           "buildTarget": "support-web-app:build:production",
           "hmr": false
+        }
+      }
+    },
+    "preview": {
+      "executor": "@nx/vite:preview-server",
+      "defaultConfiguration": "development",
+      "options": {
+        "buildTarget": "support-web-app:build"
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "support-web-app:build:development"
+        },
+        "production": {
+          "buildTarget": "support-web-app:build:production"
         }
       }
     },

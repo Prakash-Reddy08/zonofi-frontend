@@ -45,6 +45,9 @@
       "@zonofi/commerce-payments-stack": [
         "libs/commerce/payments-stack/src/index.ts"
       ],
+      "@zonofi/commerce-price-list-stack": [
+        "libs/commerce/price-list-stack/src/index.ts"
+      ],
       "@zonofi/commerce-products-stack": [
         "libs/commerce/products-stack/src/index.ts"
       ],
@@ -171,8 +174,7 @@
       ],
       "@zonofi/zono-money-whatsapp-stack": [
         "libs/zono-money/whatsapp-stack/src/index.ts"
-      ],
-      "@zonofi/commerce-price-list-stack": ["libs/commerce/price-list-stack/src/index.ts"]
+      ]
     }
   },
   "exclude": ["node_modules", "tmp"]
