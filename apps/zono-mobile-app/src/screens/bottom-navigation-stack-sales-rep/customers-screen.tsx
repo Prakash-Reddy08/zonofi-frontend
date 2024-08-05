@@ -2,10 +2,12 @@ import { DrawerActions, useFocusEffect } from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list/src';
 import {
   ListInputItemOptions,
+  clearAppliedFilter,
   dispatch,
   getAppliedFilters,
   getUserData,
   updateIsDistributorFlow,
+  updateListInputItem,
   updateSelectedPrincipal,
   useAppSelector,
   useGetLoggedInUserType,
@@ -22,9 +24,11 @@ import {
   CustomerCard,
   CustomerSearchModal,
   EmptyStateView,
+  FilterChip,
   InviteUserType,
   RNSmartFilter,
   SVGS,
+  SalesCfaAppliedFilter,
   Strings,
   TopHeader,
   colors,
@@ -80,10 +84,20 @@ export const CustomersScreen = ({ navigation, route }) => {
 
   const [loading, setLoading] = useState(false);
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const selectedSalesCfa = React.useMemo(
+    () =>
+      (appliedFilters?.listInputItem &&
+        appliedFilters?.listInputItem[ListInputItemOptions.salesCfa]?.filter(
+          (x) => x.selected
+        )) ||
+      [],
+    [appliedFilters?.listInputItem]
+  );
+
   const filerList = React.useMemo(
     () =>
       isSales
-        ? [ListInputItemOptions.cfa]
+        ? [ListInputItemOptions.salesCfa]
         : [
             ListInputItemOptions.divisions,
             ListInputItemOptions.customerStatus,
@@ -175,8 +189,9 @@ export const CustomersScreen = ({ navigation, route }) => {
             fulfillmentLocationId: cfaIds,
           }
         : {}),
-      dispatchFilter:
-        appliedFilters?.listInputItem?.[ListInputItemOptions.cfa]?.length !== 0,
+      dispatchFilter: !Boolean(
+        appliedFilters?.listInputItem?.[ListInputItemOptions.salesCfa]?.length
+      ),
     });
   };
 
@@ -275,6 +290,14 @@ export const CustomersScreen = ({ navigation, route }) => {
     getCustomerDivisions();
   }, []);
 
+  useFocusEffect(
+    React.useCallback(() => {
+      return () => {
+        dispatch(clearAppliedFilter());
+      };
+    }, [])
+  );
+
   useFocusEffect(() => {
     dispatch(updateSelectedPrincipal());
     dispatch(updateIsDistributorFlow(false));
@@ -301,11 +324,21 @@ export const CustomersScreen = ({ navigation, route }) => {
         onFilterClick={showFilter}
       />
       <View style={[globalStyles.flex1, globalStyles.mH16, globalStyles.mT16]}>
+        {isSales ? (
+          !isEmpty(selectedSalesCfa) && (
+            <View style={[globalStyles.mTMinus10]}>
+              <SalesCfaAppliedFilter openFilters={showFilter} />
+            </View>
+          )
+        ) : (
+          <View style={[globalStyles.mB10, globalStyles.mTMinus10]}>
+            <AppliedFilters openFilters={showFilter} />
+          </View>
+        )}
         {isSales && (
           <Text
             style={[
               globalStyles.ttHovesMedium12,
-              globalStyles.pV8,
               globalStyles.pB12,
               {
                 color: colors['lightTheme'].textPrimaryGrey,
@@ -317,9 +350,6 @@ export const CustomersScreen = ({ navigation, route }) => {
             {Strings.SElECT_CUSTOMER_TEXT}
           </Text>
         )}
-        <View style={[globalStyles.mB10, globalStyles.mTMinus10]}>
-          <AppliedFilters openFilters={showFilter} />
-        </View>
         {fetchAssignedCustomersResponse.isLoading ||
         fetchAssignedCustomersResponse.isFetching ||
         (pageNo === 1 && loading) ? (

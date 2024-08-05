@@ -1,10 +1,11 @@
 import React, { FC, useEffect, useState } from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, Animated as RNAnimated } from 'react-native';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
   GradientButton,
   PaymentInvoiceView,
+  ProductsView,
   Strings,
   TopHeader,
   ZONOAPPROUTES,
@@ -22,14 +23,16 @@ import { Divider } from 'react-native-paper';
 import { isEmpty } from 'lodash';
 import { SellerActionStackNavProps } from 'apps/zono-mobile-app/src/navigation';
 
-export const InvoicesListScreen: FC<
-  SellerActionStackNavProps<'InvoicesListScreen'>
-> = ({ navigation, route }) => {
+export const ListScreen: FC<SellerActionStackNavProps<'ListScreen'>> = ({
+  navigation,
+  route,
+}) => {
+  const forceRender = new RNAnimated.Value(0);
   const [totalItems, setTotalItems] = useState<number>(0);
   const channel = useAppSelector(getCurrentChannel);
   const { channelName } = channel || {};
   const allSelectedItems = useAppSelector(getAllSelectedItems);
-  const { screenName } = route.params;
+  const { screenName, type } = route.params;
 
   useEffect(() => {
     if (screenName === ZONOAPPROUTES.CONVERSATION_SCREEN) {
@@ -38,15 +41,43 @@ export const InvoicesListScreen: FC<
   }, [screenName]);
 
   const handleContinuePress = () => {
-    navigation.navigate(ZONOAPPROUTES.INVOICE_PREVIEW_SCREEN, {
+    navigation.navigate(ZONOAPPROUTES.PREVIEW_SCREEN, {
       data: allSelectedItems,
       channel: channel,
+      type,
     });
   };
 
   const handleSearchModalPress = () => {
     //@ts-ignore
-    navigation.navigate(ZONOAPPROUTES.INVOICE_LIST_SEARCH_SCREEN);
+    navigation.navigate(ZONOAPPROUTES.LIST_SEARCH_SCREEN, {
+      type,
+      isHideAddToCartOrOrder: true,
+    });
+  };
+
+  const renderView = () => {
+    if (type === Strings.INVOICE) {
+      return (
+        <PaymentInvoiceView
+          screen="invoice"
+          onTotalInvoicesUpdate={setTotalItems}
+          requiredThirdSection={<></>}
+          shimmerHeight={ACTUAL_HEIGHT * 0.2}
+        />
+      );
+    }
+    return (
+      <ProductsView
+        screen="product"
+        navigation={navigation}
+        route={route}
+        headerTransparentOnScroll={forceRender}
+        paddingbottom={globalStyles.pB80.paddingBottom}
+        shimmerHeight={ACTUAL_HEIGHT * 0.2}
+        onTotalProductUpdate={setTotalItems}
+      />
+    );
   };
 
   return (
@@ -58,7 +89,9 @@ export const InvoicesListScreen: FC<
       ]}
     >
       <TopHeader
-        headerText={Strings.SEND_INVOICE}
+        headerText={
+          type === Strings.INVOICE ? Strings.SEND_INVOICE : Strings.SEND_PRICE
+        }
         onGoBack={navigation.canGoBack && navigation.goBack}
         subHeaderText={`${Strings.THREADS} / ${channelName}`}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.7}
@@ -85,16 +118,14 @@ export const InvoicesListScreen: FC<
             },
           ]}
         >
-          {`${allSelectedItems.length}/${totalItems} ${Strings.INVOICE_SELECTED}`}
+          {`${allSelectedItems.length}/${totalItems} ${
+            type === Strings.INVOICE
+              ? Strings.INVOICE_SELECTED
+              : Strings.PRODUCT_SELECTED
+          }`}
         </Text>
       </View>
-
-      <PaymentInvoiceView
-        screen={'invoice'}
-        onTotalInvoicesUpdate={(val) => setTotalItems(val)}
-        requiredThirdSection={<></>}
-        shimmerHeight={ACTUAL_HEIGHT * 0.2}
-      />
+      {renderView()}
       <View
         style={[
           globalStyles.posAbsolute,

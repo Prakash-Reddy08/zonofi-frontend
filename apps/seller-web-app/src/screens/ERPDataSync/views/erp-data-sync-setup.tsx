@@ -78,7 +78,7 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
                 Select the sync type
               </span>
               <div className="erp-data-sync-types">
-                <div
+                {/* <div
                   className={`erp-data-sync-type-box erp-data-sync-disabled ${
                     selectedType === 'setup' && 'erp-data-sync-type-active'
                   }`}
@@ -99,7 +99,7 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
                       className="erp-data-sync-selected-tick"
                     />
                   )}
-                </div>
+                </div> */}
                 <div
                   className={`erp-data-sync-type-box ${
                     selectedType === 'upload' && 'erp-data-sync-type-active'

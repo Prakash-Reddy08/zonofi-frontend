@@ -2,6 +2,7 @@ import Animated, { SlideInRight, SlideOutLeft } from 'react-native-reanimated';
 import {
   AnimatedSearchBar,
   InvoiceSearchView,
+  ProductsScreenSearchView,
   Strings,
   colors,
   globalStyles,
@@ -14,13 +15,39 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { SellerActionStackNavProps } from 'apps/zono-mobile-app/src/navigation';
 
-export const InvoiceListSearchScreen: React.FC<
-  SellerActionStackNavProps<'InvoiceListSearchScreen'>
-> = ({ navigation }) => {
+export const ListSearchScreen: React.FC<
+  SellerActionStackNavProps<'ListSearchScreen'>
+> = ({ navigation, route }) => {
   const insets = useSafeAreaInsets();
+  const { type } = route.params;
 
-  const onClose = () => {
+  const onCancel = () => {
     navigation.canGoBack && navigation.goBack();
+  };
+
+  const recentSearchType =
+    type === Strings.INVOICE
+      ? RecentSearchTypes.Invoice
+      : RecentSearchTypes.PRODUCTS;
+
+  const placeholder =
+    type === Strings.INVOICE
+      ? Strings.SEARCH_BY_DOC_NUMBER
+      : Strings.SEARCH_BY_SKU_OR_PRODUCT;
+
+  const renderSearchView = () => {
+    if (type === Strings.INVOICE) {
+      return (
+        <InvoiceSearchView screen="payment" requiredThirdSection={<></>} />
+      );
+    }
+    return (
+      <ProductsScreenSearchView
+        navigation={navigation}
+        route={route}
+        screen="product"
+      />
+    );
   };
 
   return (
@@ -42,13 +69,13 @@ export const InvoiceListSearchScreen: React.FC<
         <AnimatedSearchBar
           onPress={() => {
             dispatch(updateSearchKey(''));
-            onClose();
+            onCancel();
           }}
-          recentSearchType={RecentSearchTypes.Invoice}
-          placeholder={Strings.SEARCH_BY_DOC_NUMBER}
+          recentSearchType={recentSearchType}
+          placeholder={placeholder}
           searchBarBackGroundColor={colors['lightTheme'].white}
         />
-        <InvoiceSearchView screen={'payment'} requiredThirdSection={<></>} />
+        {renderSearchView()}
       </Animated.View>
     </>
   );

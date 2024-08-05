@@ -85,6 +85,7 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
           <span
             style={{
               ...theme.fontConfig.semiBold,
+              fontWeight:500,
               color: theme.text.primary,
               padding: 0,
               margin: 0,
@@ -119,6 +120,7 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
       <span
         style={{
           ...theme.fontConfig.semiBold,
+          fontWeight:500,
           color: theme.text.primary,
           padding: 0,
           margin: 0,

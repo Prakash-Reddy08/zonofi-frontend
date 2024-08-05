@@ -721,12 +721,18 @@ export type SellerActionStackParamList = {
   PaymentRequestScreen: { initialPage?: number };
   PaymentAddQRScreen: { channelName: string; data?: any };
   PaymentFromInvoicesScreen: { data: any[]; channelName: string };
-  InvoicesListScreen: { screenName: string };
-  InvoicePreviewScreen: {
+  ListScreen: {
+    screenName: string;
+    type: string;
+    isHideAddToCartOrOrder?: boolean;
+  };
+  PreviewScreen: {
     data: any[];
     channel: any;
+    isHideAddToCartOrOrder?: boolean;
+    type?: string;
   };
-  InvoiceListSearchScreen: undefined;
+  ListSearchScreen: { type?: string; isHideAddToCartOrOrder?: boolean };
 };
 
 /**

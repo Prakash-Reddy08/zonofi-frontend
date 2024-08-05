@@ -16,7 +16,6 @@ import {
   FeedsModal,
   OrdersAndDashboardInfo,
   PlaceOrderBanner,
-  PoweredBy,
   Strings,
   ZONOAPPROUTES,
   colors,
@@ -47,7 +46,6 @@ import {
   updateCategoriesChipList,
   updateIsDistributorFlow,
   updateSelectedChipCategory,
-  updateSelectedPrincipal,
   updateSellerCustomerDetails,
   updateSubCategoriesChipList,
   useAppSelector,
@@ -59,6 +57,7 @@ import { useCopilot } from 'react-native-copilot';
 import { emitter } from '../../app/App';
 import UltimateConfig from 'react-native-ultimate-config';
 import { useFocusEffect } from '@react-navigation/native';
+import { getConfigValue } from '@zonofi/common';
 
 const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.84;
 
@@ -67,12 +66,9 @@ export const HomeScreen: React.FC<
 > = ({ navigation }) => {
   const [guidedTourComplete, setGuidedTourComplete] = React.useState(true);
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
-  const userData = getUserData(store?.getState());
 
   const loggedInUserType = useGetLoggedInUserType();
   const isSales = loggedInUserType === InviteUserType.SALES_LOWER;
-  const isPrincipalOrIsCfa =
-    loggedInUserType === InviteUserType.PRINCIPAL || InviteUserType.CFA_LOWER;
   const isDistributor = loggedInUserType === InviteUserType.DISTRIBUTOR;
 
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
@@ -268,7 +264,7 @@ export const HomeScreen: React.FC<
   };
 
   const onWhatsAppClick = () => {
-    Linking.openURL(`whatsapp://send?phone=${+917416662501}&text=Hi`);
+    Linking.openURL(`whatsapp://send?phone=${getConfigValue('WAPP_PLATFORM_NUMBER')}&text=Hi`);
   };
 
   const onshowCallClick = () => {
@@ -294,10 +290,10 @@ export const HomeScreen: React.FC<
         headerText={selectedPrincipalAccount?.spaceName}
         subHeaderText={subHeaderText()}
         onGoBack={onGoBack}
-        onCartClick={!isPrincipalOrIsCfa && navigateToCart}
+        onCartClick={navigateToCart}
         onWhatsAppClick={isDistributor && onWhatsAppClick}
-        onClikInfoIcon={isPrincipalOrIsCfa && onClickInfo}
-        onshowCallClick={isPrincipalOrIsCfa && onshowCallClick}
+        onClikInfoIcon={!isDistributor && onClickInfo}
+        onshowCallClick={!isDistributor && onshowCallClick}
       />
       <ScrollView>
         <View

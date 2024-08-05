@@ -746,7 +746,9 @@
   "YOU_ARE_ADDED": "You have been added as a team member of",
   "NEW_INVITE": "NEW INVITE",
   "CONNECTED_SELLERS": "CONNECTED SELLERS",
+  "CONNECTED_SELLERS_X": "CONNECTED SELLERX",
   "PRINCIPLE_ACCOUNT": "Principle Accounts",
+  "PRINCIPLE_ACCOUNT_X": "Principle AccountX",
   "SALES_REP": "Sales Rep",
   "TYPE_MSG": "Type your message...",
   "SEND_TEMPLATE_ONLY": "You can send only template messages",
@@ -879,5 +881,7 @@
   "INVOICE_SELECTED": "Invoices selected",
   "SEND": "Send",
   "INVOICE": "Invoice",
-  "SELELCTED": "selected"
+  "SELELCTED": "selected",
+  "SEND_PRICE": "Send Price",
+  "PRODUCT_SELECTED": "Products selected"
 }

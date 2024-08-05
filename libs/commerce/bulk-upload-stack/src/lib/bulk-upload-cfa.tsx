@@ -35,7 +35,7 @@ import {
 import Icon from 'react-native-easy-icon';
 import { useNavigate } from 'react-router-dom';
 import { CfaAddDrawer } from '@zonofi/commerce-cfa-stack';
-import { isObject } from 'lodash';
+import { isObject, isUndefined } from 'lodash';
 import { getConfigValue } from '@zonofi/common';
 
 interface SortBy {
@@ -211,7 +211,7 @@ export const BulkUploadCfa = ({ fileData, fileName }: any) => {
       }
     }
 
-    if (searchText?.length !== 0) {
+    if (searchText?.length !== 0 && !isUndefined(searchText)) {
       onChangePageSize(20);
       filteredData = filteredData.filter(
         (data) =>
@@ -277,9 +277,6 @@ export const BulkUploadCfa = ({ fileData, fileName }: any) => {
     }
     setEditedRecords(arr);
     setConvertedData(newData);
-    parseData(newData, startRecord, endRecord)?.then((res) =>
-      setEditableData(res)
-    );
   };
 
   const handleDelete = (id: number) => {
@@ -287,9 +284,6 @@ export const BulkUploadCfa = ({ fileData, fileName }: any) => {
       (i: CfaUpload, index: number) => i?.id !== id
     );
     setConvertedData(newData);
-    parseData(newData, startRecord, endRecord)?.then((res) =>
-      setEditableData(res)
-    );
   };
 
   const onChangePageNo = (newPageNo: number) => {

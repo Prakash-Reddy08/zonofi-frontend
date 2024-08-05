@@ -1,6 +1,6 @@
 import React, { useCallback } from 'react';
 import { QuickLinksStackNavProps } from '../../navigation';
-import { View, Animated as RNAnimated } from 'react-native';
+import { Animated as RNAnimated } from 'react-native';
 import {
   ProductsView,
   Route,
@@ -20,9 +20,6 @@ import {
   dispatch,
   useAppSelector,
   getSelectedPrincipalAccount,
-  getUserData,
-  addListInputItems,
-  ListInputItemOptions,
   getIsDistributorFlow,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
@@ -39,14 +36,13 @@ export const ProductsScreen: React.FC<
   const productsScreenFilterBottomSheetModalRef =
     React.useRef<BottomSheetModal>(null);
 
-  const userData = useAppSelector(getUserData);
   const productsScreenSearchFilterBottomSheetModalRef =
     React.useRef<BottomSheetModal>(null);
   const forceRender = new RNAnimated.Value(0);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const isDistributorFlow = useAppSelector(getIsDistributorFlow);
-  
-  const FirstRoute = (props) => {
+
+  const FirstRoute = () => {
     return (
       <ProductsView
         navigation={navigation}
@@ -55,7 +51,7 @@ export const ProductsScreen: React.FC<
       />
     );
   };
-  const SecondRoute = (props) => (
+  const SecondRoute = () => (
     <SchemesView
       route={route}
       navigation={navigation}
