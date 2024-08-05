@@ -1,0 +1,50 @@
+.report-drop-down {}
+
+.order-card {
+  padding: 14px 20px;
+  max-width: 216px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background-color: white;
+  border: 1px solid #C9CCD680;
+  border-left: 6px solid #34A7E8;
+  border-radius: 8px;
+}
+
+.report-drop-down {
+  padding: 8px 12px;
+  border: 1px solid #C9CCD680;
+  border-radius: 6px;
+  background-color: #FFFFFF;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.option-list {
+  width: 100%;
+  max-height: 400px;
+  position: absolute;
+  z-index: 100;
+  padding: 12px 0px;
+  background-color: #FFFFFF;
+  border: 1px solid #DFE0E0;
+  box-shadow: 0px 3px 12px #00000029;
+  display: flex;
+  overflow: auto;
+  flex-direction: column;
+  border-radius: 6px;
+
+  &-item {
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+
+    &:hover {
+      background-color: #E8F4FA;
+    }
+  }
+}
