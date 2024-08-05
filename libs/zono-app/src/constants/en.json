@@ -879,5 +879,7 @@
   "INVOICE_SELECTED": "Invoices selected",
   "SEND": "Send",
   "INVOICE": "Invoice",
-  "SELELCTED": "selected"
+  "SELELCTED": "selected",
+  "SEND_PRICE": "Send Price",
+  "PRODUCT_SELECTED": "Products selected"
 }
