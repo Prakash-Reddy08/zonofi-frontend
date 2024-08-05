@@ -98,7 +98,7 @@ export const BulkUploadScreen: React.FC<any> = () => {
           />
         ) : screen === 'Ledger' ? (
           <BulkUploadLedger
-            convertedData={convertedData}
+            fileData={convertedData}
             fileName={fileName}
             screen={screen}
           />

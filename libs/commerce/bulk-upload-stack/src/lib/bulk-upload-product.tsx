@@ -45,7 +45,7 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { useNavigate } from 'react-router-dom';
 import { ProductAddDrawer } from '@zonofi/commerce-products-stack';
-import { isArray, isObject } from 'lodash';
+import { isArray, isObject, isUndefined } from 'lodash';
 import dayjs from 'dayjs';
 
 interface BulkUploadProductProps {
@@ -226,9 +226,6 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
     }
     setEditedRecords(arr);
     setConvertedData(newData);
-    parseData(newData, startRecord, endRecord)?.then((res) =>
-      setEditableData(res)
-    );
   };
 
   const handleDelete = (selectedItemId: number) => {
@@ -236,9 +233,6 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
       (product: ProductUpload, index: number) => product?.id !== selectedItemId
     );
     setConvertedData(newData);
-    parseData(newData, startRecord, endRecord)?.then((res) =>
-      setEditableData(res)
-    );
   };
 
   const columns = useReactTableCell(
@@ -314,7 +308,7 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
       }
     }
 
-    if (searchText?.length !== 0) {
+    if (searchText?.length !== 0 && !isUndefined(searchText)) {
       onChangePageSize(20);
       filteredData = filteredData.filter(
         (data) =>
