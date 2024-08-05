@@ -16,7 +16,6 @@ import {
   FeedsModal,
   OrdersAndDashboardInfo,
   PlaceOrderBanner,
-  PoweredBy,
   Strings,
   ZONOAPPROUTES,
   colors,
@@ -47,7 +46,6 @@ import {
   updateCategoriesChipList,
   updateIsDistributorFlow,
   updateSelectedChipCategory,
-  updateSelectedPrincipal,
   updateSellerCustomerDetails,
   updateSubCategoriesChipList,
   useAppSelector,
@@ -67,12 +65,9 @@ export const HomeScreen: React.FC<
 > = ({ navigation }) => {
   const [guidedTourComplete, setGuidedTourComplete] = React.useState(true);
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
-  const userData = getUserData(store?.getState());
 
   const loggedInUserType = useGetLoggedInUserType();
   const isSales = loggedInUserType === InviteUserType.SALES_LOWER;
-  const isPrincipalOrIsCfa =
-    loggedInUserType === InviteUserType.PRINCIPAL || InviteUserType.CFA_LOWER;
   const isDistributor = loggedInUserType === InviteUserType.DISTRIBUTOR;
 
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
@@ -294,10 +289,10 @@ export const HomeScreen: React.FC<
         headerText={selectedPrincipalAccount?.spaceName}
         subHeaderText={subHeaderText()}
         onGoBack={onGoBack}
-        onCartClick={!isPrincipalOrIsCfa && navigateToCart}
+        onCartClick={navigateToCart}
         onWhatsAppClick={isDistributor && onWhatsAppClick}
-        onClikInfoIcon={isPrincipalOrIsCfa && onClickInfo}
-        onshowCallClick={isPrincipalOrIsCfa && onshowCallClick}
+        onClikInfoIcon={!isDistributor && onClickInfo}
+        onshowCallClick={!isDistributor && onshowCallClick}
       />
       <ScrollView>
         <View
