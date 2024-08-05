@@ -264,7 +264,7 @@ export const HomeScreen: React.FC<
   };
 
   const onWhatsAppClick = () => {
-    Linking.openURL(`${getConfigValue('WAPP_REDIRECT')}&text=Hi`);
+    Linking.openURL(`whatsapp://send?phone=${getConfigValue('WAPP_PLATFORM_NUMBER')}&text=Hi`);
   };
 
   const onshowCallClick = () => {
