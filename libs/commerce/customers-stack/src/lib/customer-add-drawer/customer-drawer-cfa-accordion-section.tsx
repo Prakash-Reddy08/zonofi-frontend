@@ -268,7 +268,7 @@ export const CustomerDrawerCfaAccordionSection: React.FC<
             >
               <div
                 style={theme.fontConfig.semiBold}
-                className="comms-font-size-semi-bold"
+                className="comms-font-size-regular"
               >
                 {data?.supplierName}
               </div>
@@ -278,7 +278,7 @@ export const CustomerDrawerCfaAccordionSection: React.FC<
                   opacity: 0.6,
                   fontSize: 12,
                 }}
-                className="comms-font-size-semi-bold"
+                className="comms-font-size-regular"
               >{`${assignedDivisionsCount} of ${totalDivisionCount} divisions assigned`}</div>
             </div>
           </div>
@@ -542,7 +542,7 @@ export const CustomerDrawerCfaAccordionSection: React.FC<
                 >
                   <div
                     style={theme.fontConfig.semiBold}
-                    className="comms-font-size-semi-bold"
+                    className="comms-font-size-regular"
                   >
                     {option?.label}
                   </div>
@@ -552,7 +552,7 @@ export const CustomerDrawerCfaAccordionSection: React.FC<
                       opacity: 0.6,
                       fontSize: 12,
                     }}
-                    className="comms-font-size-semi-bold"
+                    className="comms-font-size-regular"
                   >{`${option?.totalDivisions} Divisions`}</div>
                 </div>
               </div>

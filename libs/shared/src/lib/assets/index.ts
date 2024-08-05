@@ -98,7 +98,7 @@ import ColorPicker from './svgs/colorPicker.png';
 import Popular from './svgs/popular.svg';
 import { ReactComponent as PromotionPurple } from './svgs/promotionPurple.svg';
 import PromotionPurplePath from './svgs/promotionPurple.svg';
-import AddButton from './addButton.svg';
+import AddButton from './svgs/addButton.svg';
 import Resize from './svgs/resize.svg';
 import WhatsApp from './svgs/whatsapp-grey.svg';
 import Instagram from './svgs/instagram.svg';
@@ -123,8 +123,21 @@ import ArrowUp from './svgs/arrow-down.svg';
 import Warning from './svgs/warning-icon.svg';
 import AddCircle from './svgs/add-circle.svg';
 import UncheckedBox from './svgs/unchecked_checkbox.svg';
-import CalendarIcon from './svgs/calendarIcon.svg'
+import CalendarIcon from './svgs/calendarIcon.svg';
 import TrashIcon from './svgs/trash_can.svg';
+import EditIcon from './svgs/edit-icon.svg';
+import CalendarFaded from './svgs/calender-faded.svg';
+import LockIcon from './svgs/lock.svg';
+import DownIcon from './svgs/down-icon.svg';
+import UpIcon from './svgs/up-icon.svg';
+import Plus from './svgs/plus.svg';
+import TrendingUp from './svgs/trending-up.svg'
+import DownLoad from './svgs/download.svg'
+import New from './svgs/New.svg';
+import offer from './svgs/offer.svg';
+import Special from './svgs/Special.svg';
+import Folder from './svgs/folder.svg';
+import NoProducts from './svgs/NoProducts.svg';
 
 import ZotokLogo from './svgs/ZoTok_Logo.svg';
 import ZotokCircle from './svgs/ZotokCircle.svg';
@@ -137,7 +150,9 @@ import AssignTeamMember from './svgs/assign-team-member.svg';
 import { ReactComponent as AssignTeamMember_ } from './svgs/assign-team-member.svg';
 import InfoIcon from './svgs/info-icon.svg';
 import { ReactComponent as KebabMenuIcon2 } from './svgs/Kebab-menu-icon.svg';
-
+import InvoiceIcon from './svgs/invoices-icon.svg';
+import OrderIcon from './svgs/orders-icon.svg';
+import { ReactComponent as CloseCross } from './svgs/close.svg';
 import handwritingFont from './svgs/thumbnails/thumbnail7083951586191850396.png';
 import serifFont from './svgs/thumbnails/thumbnail17476311312496111218.png';
 import comicFont from './svgs/thumbnails/thumbnail13133691290834534467.png';
@@ -160,15 +175,33 @@ import sportsFont from './svgs/thumbnails/thumbnail7949599943738276975.png';
 import corporateFont from './svgs/thumbnails/thumbnail6312515763031018624.png';
 import monospaced from './svgs/thumbnails/thumbnail766958209385564619.png';
 import searchIcon from './svgs/search-icon.svg';
-
+import { ReactComponent as detailsBlue } from './svgs/detailsBlue.svg';
+import { ReactComponent as otherInfoBlue } from './svgs/otherInfoBlue.svg';
 import DefaultSize from './pngs/default-size.png';
 import AcceptTick from './svgs/acceptTick.svg';
+import Location from './svgs/location-pin.svg';
+import PhoneIcon from './svgs/phone-icon.svg';
+import UserIcon from './svgs/user-icon.svg';
+import UploadFileIcon from './svgs/upload-file.svg';
+import LeftArrow from './svgs/left-arrow.svg';
+import MinusIcon from './svgs/minus-icon.svg';
+import IconPlus from './svgs/plus-icon.svg';
+import  ReturnIcon from './svgs/return.svg';
+import ZotokIcon from './svgs/brand-logos/zotok.svg';
+import WhatsAppBackground from './svgs/whatsapp-background.svg'
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
 };
 
 export const SHARED_SVGS = {
+  Download: DownLoad,
+  TrendingUp: TrendingUp,
+  Plus: Plus,
+  UpIcon: UpIcon,
+  DownIcon: DownIcon,
+  CalendarFaded: CalendarFaded,
+  EditIcon: EditIcon,
   TrashIcon: TrashIcon,
   CalendarIcon: CalendarIcon,
   UncheckedBox: UncheckedBox,
@@ -311,6 +344,7 @@ export const SHARED_SVGS = {
   Info,
   ArrowRight,
   ArrowLeft,
+  LeftArrow,
   ArrowUp,
   ArrowDown,
   ZotokCircle,
@@ -324,5 +358,25 @@ export const SHARED_SVGS = {
   InfoIcon,
   KebabMenuIcon2,
   AcceptTick,
-  searchIcon
+  searchIcon,
+  InvoiceIcon,
+  OrderIcon,
+  detailsBlue,
+  otherInfoBlue,
+  Location,
+  PhoneIcon,
+  UserIcon,
+  LockIcon,
+  UploadFileIcon,
+  MinusIcon,
+  IconPlus,
+  CloseCross,
+  ReturnIcon,
+  ZotokIcon,
+  WhatsAppBackground,
+  New: New,
+  offer: offer,
+  Special: Special,
+  Folder: Folder,
+  NoProducts
 };

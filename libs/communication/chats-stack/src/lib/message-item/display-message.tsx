@@ -21,6 +21,7 @@ import {
   ChatActionType,
   MessageType,
   AppId,
+  getChatActionDrawer,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, colors } from '@zonofi/shared';
 import { OrderAppMsg } from './order-app-msg';
@@ -41,7 +42,7 @@ import {
   messageTemplateSchema,
 } from '@zonofi/pubnub-common';
 import { MessageTemplate } from './message-template';
-import _ from 'lodash';
+import _, { isArray } from 'lodash';
 
 interface DisplayMessageProps {
   messageType: MessageType;
@@ -74,6 +75,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
 }) => {
   const pubnub = usePubNub();
   const { theme } = useContext(ThemeContext);
+  const actionDrawer = useAppSelector(getChatActionDrawer);
 
   const currentChannel = useAppSelector(getAllChannelsAndThreads)?.[channel];
   const { type: channelType, appId } = currentChannel || {};
@@ -207,9 +209,9 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     [MessageType.PRICE_LIST]: (
       <PriceListMessage
         data={
-          data?.isBatmanFlow
-            ? (data as BatmanPriceEnquiry)?.productListForSelectedDivision
-            : (data as PriceListMessageItem[])
+          isArray(data)
+            ? (data as PriceListMessageItem[])
+            : (data as BatmanPriceEnquiry)?.productListForSelectedDivision || []
         }
         text={msgText}
         isOwn={isOwn}
@@ -267,6 +269,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
             updateChatActionDrawer({
               open: true,
               type: ChatActionType.VIEW_INVOICE,
+              animations: true,
               entityId: id,
               customerId: currentChannel?.customerId || '',
             })
@@ -318,6 +321,8 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
             updateChatActionDrawer({
               open: true,
               type: ChatActionType.VIEW_INVOICE,
+              animations:
+                actionDrawer.type === ChatActionType.NONE ? true : false,
               entityId: id,
               customerId: currentChannel?.customerId || '',
             })
@@ -351,6 +356,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         text={initialText}
       />
     ),
+    [MessageType.LEDGER]: <MessageTemplate template={msgTemplate} />,
   };
 
   const getMessageContents = () => {

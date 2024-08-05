@@ -172,9 +172,6 @@ export const SearchView = <T,>({
             keyboardShouldPersistTaps={'handled'}
             ListEmptyComponent={<SearchEmptyView />}
             contentContainerStyle={{ paddingHorizontal: 16 }}
-            ItemSeparatorComponent={() => (
-              <Divider style={[isDividerVisible && globalStyles.divider]} />
-            )}
             extraData={extraData}
           />
         )}

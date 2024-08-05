@@ -1,6 +1,7 @@
 import { SVGS } from '@zonofi/commerce-design-system';
+import { titleTruncate } from '@zonofi/common';
 import { ColumnConfig, CustomerData, Location } from '@zonofi/seller-rtk-store';
-import { CustomSvg, titleTruncate } from '@zonofi/shared';
+import { CustomSvg } from '@zonofi/shared';
 import React from 'react';
 
 export const cfaColumnConfig: Record<any, ColumnConfig> = {

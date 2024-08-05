@@ -35,7 +35,7 @@ import {
 import React from 'react';
 import { TooltipItem } from '../actions-tooltip';
 import { getMessageActionIcons } from '../messageActions';
-import { isEmpty } from 'lodash';
+import { isArray, isEmpty } from 'lodash';
 import { MessageTemplate } from '../message-template/message-template';
 
 interface Props {
@@ -85,10 +85,11 @@ export const DisplayMessage: React.FC<Props> = ({
     data,
     type,
     sId,
-    media,
+    media = [],
     rFor,
     sType,
     text: msgText = '',
+    fileUrl,
     source,
   } = getModifiedMessage() || {};
   const fname = user?.fName || '';
@@ -171,10 +172,6 @@ export const DisplayMessage: React.FC<Props> = ({
     x: XOffSet,
   });
 
-  const copyEditedText = (
-    Object.entries(actions?.['updated'] || {}).pop() || []
-  ).shift() as string;
-
   const onLayoutChange = (e: LayoutChangeEvent) => {
     setTooltipPosition({
       y: e.nativeEvent.layout.y,
@@ -197,8 +194,6 @@ export const DisplayMessage: React.FC<Props> = ({
     messageEnvelope,
     onHideTooltip,
     onMessageActionPress,
-    copyEditedText,
-    text,
   });
 
   const actionItems = Object.fromEntries(
@@ -277,9 +272,9 @@ export const DisplayMessage: React.FC<Props> = ({
     [MessageType.PRICE_LIST]: (
       <PriceListMessage
         data={
-          (data?.isBatmanFlow
-            ? (data as BatmanPriceEnquiry)?.productListForSelectedDivision
-            : (data as PriceListMessageItem[])) || []
+          isArray(data)
+            ? (data as PriceListMessageItem[])
+            : (data as BatmanPriceEnquiry)?.productListForSelectedDivision || []
         }
         text={initialText}
         isOwn={isOwn}
@@ -332,11 +327,26 @@ export const DisplayMessage: React.FC<Props> = ({
         onLongPress={onLongPress}
       />
     ),
-    [MessageType.INVOICE]: (
+    [MessageType.INVOICE]: (data as InvoiceMessage)?.orderId ? (
       <OrderCard
         data={data as InvoiceMessage}
         type={MessageType.INVOICE}
         isOwn={isOwn}
+        latestTimeToken={messageTimetoken}
+        isForwarded={initialType === 'forward'}
+      />
+    ) : (
+      <InvoiceListMessage
+        data={[
+          {
+            id: (data as InvoiceMessage)?.invoiceId,
+            docNumber: (data as InvoiceMessage)?.invoiceNumber,
+            dueDate: (data as InvoiceMessage)?.dueDate,
+            invoiceAmount: (data as InvoiceMessage)?.invoiceAmount,
+          },
+        ]}
+        isOwn={isOwn}
+        fname={fname}
         latestTimeToken={messageTimetoken}
         isForwarded={initialType === 'forward'}
       />

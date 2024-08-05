@@ -1,6 +1,7 @@
 apply plugin: "com.android.application"
 apply plugin: 'com.google.gms.google-services'
 apply plugin: "com.facebook.react"
+apply plugin: 'kotlin-android'
 
 // project.ext.envConfigFiles = [
 //     devdebug: '../../environments/.env.pharma.dev',
@@ -210,11 +211,13 @@ android {
 }
 
 dependencies {
-    
     androidTestImplementation('com.wix:detox:+')
     implementation 'androidx.appcompat:appcompat:1.1.0'
     implementation "com.facebook.react:react-native:+"  // From node_modules
-    
+
+    implementation "org.jetbrains.kotlin:kotlin-stdlib:$rootProject.ext.kotlinVersion"
+    implementation "com.google.zxing:core:3.5.2"
+
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
 

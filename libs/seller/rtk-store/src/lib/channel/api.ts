@@ -26,6 +26,7 @@ import {
   CheckWhatsAppSyncStatusResponse,
   CommonThreadsRequest,
   CommonThreadsResponse,
+  ParseFileRequest,
 } from './model';
 import { commsSlice, updateChannelMemberRoleLoader } from './slice';
 import { ErrorVariants, showToast } from '@zonofi/seller-rtk-store';
@@ -514,6 +515,20 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
+    parseFile: builder.mutation<string, ParseFileRequest>({
+      query(arg) {
+        const { sellerWorkspaceId, body } = arg;
+        return {
+          url: `hub/bot/api/v1/parse-file`,
+          method: 'POST',
+          params: { sellerWorkspaceId },
+          body: body,
+        };
+      },
+      transformResponse: (response: { parsedText: string }) => {
+        return response.parsedText;
+      },
+    }),
   }),
 });
 
@@ -542,4 +557,5 @@ export const {
   useCheckWhatsAppSyncStatusMutation,
   useSyncWhatsAppGroupsMutation,
   useLazyGetCommonThreadsQuery,
+  useParseFileMutation,
 } = communicationApi;

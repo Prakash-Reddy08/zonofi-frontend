@@ -20,7 +20,8 @@ export type MessageActionKeys =
   | 'thread'
   | 'delete'
   | 'star'
-  | 'pin';
+  | 'pin'
+  | 'parse';
 
 export interface MessageActionInterface {
   tooltip: string;
@@ -28,12 +29,14 @@ export interface MessageActionInterface {
   condition: boolean;
 }
 
+const ImageFiles = ['svg', 'gif', 'jpeg', 'jpg', 'png', 'webp', 'bmp'];
+
 export const useGetMessageActionsMap = (
   icons: Record<MessageActionKeys, JSX.Element>,
   envelope: MessageEnvelope
 ): Record<string, MessageActionInterface> => {
   const { message, actions, channel } = envelope;
-  const { text, type, sType, sId, template } = message || {};
+  const { text, type, sType, sId, template, media = [] } = message || {};
   const isIssue = type === MessageType.ISSUE;
   const messageType = type === MessageType.ISSUE ? sType || type : type;
   const currentChannel = getAllChannelsAndThreads(store.getState())?.[
@@ -113,6 +116,16 @@ export const useGetMessageActionsMap = (
           (channelType !== ChannelTypeEnum.CUSTOMERTHREAD ||
             [MessageType.TEXT].includes(messageType)),
       },
+      parse: {
+        tooltip: 'Parse File',
+        icon: icons['parse'],
+        condition: media.some(
+          (x) =>
+            x.cntType.includes('image') ||
+            x.cntType.includes('pdf') ||
+            ImageFiles.includes(x.cntType)
+        ),
+      },
       star: { tooltip: 'Star Message', icon: icons['star'], condition: false },
       pin: { tooltip: 'Pin Message', icon: icons['pin'], condition: false },
     };
@@ -121,19 +134,19 @@ export const useGetMessageActionsMap = (
       [ChannelTypeEnum.APP]: [],
       [ChannelTypeEnum.PRINCIPAL]: ['copy', 'forward', 'thread'],
       [ChannelTypeEnum.CUSTOMER]: isPrinicpalTeamMember
-        ? ['copy', 'edit', 'forward', 'thread', 'delete']
-        : ['copy', 'edit', 'forward', 'delete'],
+        ? ['copy', 'parse', 'edit', 'forward', 'thread', 'delete']
+        : ['copy', 'parse', 'edit', 'forward', 'delete'],
       [ChannelTypeEnum.THREAD]: [],
       [ChannelTypeEnum.CUSTOMERTHREAD]: isWeb()
-        ? ['copy', 'reply', 'forward', 'thread', 'delete']
-        : ['copy', 'reply', 'forward', 'delete'],
+        ? ['copy', 'parse', 'reply', 'forward', 'thread', 'delete']
+        : ['copy', 'parse', 'reply', 'forward', 'delete'],
       [ChannelTypeEnum.ISSUETHREAD]: isWeb()
-        ? ['copy', 'edit', 'reply', 'forward', 'delete']
-        : ['copy', 'reply', 'forward', 'delete'],
+        ? ['copy', 'parse', 'edit', 'reply', 'forward', 'delete']
+        : ['copy', 'parse', 'reply', 'forward', 'delete'],
       [ChannelTypeEnum.ZOAI]: [],
       [ChannelTypeEnum.GROUPTHREAD]: isWeb()
-        ? ['copy', 'edit', 'reply', 'forward', 'delete']
-        : ['copy', 'reply', 'forward', 'delete'],
+        ? ['copy', 'parse', 'edit', 'reply', 'forward', 'delete']
+        : ['copy', 'parse', 'reply', 'forward', 'delete'],
     };
     const result: Record<string, MessageActionInterface> = Object.fromEntries(
       channelActions?.[channelType as ChannelTypeEnum]?.map((action) => [
@@ -155,6 +168,7 @@ export const useGetMessageActionsMap = (
     loggedInUser,
     status,
     ownThread,
+    media,
     isPrinicpalTeamMember,
   ]);
   return messageActions;

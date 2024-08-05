@@ -1,4 +1,5 @@
-import { ThemeContext, Tag, hash } from '@zonofi/shared';
+import { hash } from '@zonofi/common';
+import { ThemeContext, Tag } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { View } from 'react-native';
 

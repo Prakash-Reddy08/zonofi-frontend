@@ -8,7 +8,6 @@ import {
   CriteriaEnum,
   ListInputItemOptions,
   Pricing,
-  addEditPriceListDetails,
   dispatch,
   getAppliedFilters,
   getConfigByTableKey,
@@ -70,7 +69,7 @@ export const PriceList: React.FC = () => {
   const pagination = useAppSelector(getPaginationKey);
   const [pageSize, setPageSize] = useState(pagination);
   const [pageNo, setPageNo] = useState(1);
-  const priceListPermission = useGetIsUserPermitted(['price_list_write'])
+  const priceListPermission = useGetIsUserPermitted(['price_list_write']);
 
   useEffect(() => {
     getConigDetails({
@@ -97,7 +96,7 @@ export const PriceList: React.FC = () => {
           cfaIds: getSelectedIds(ListInputItemOptions.cfa),
           criteria: getSelectedIds(ListInputItemOptions.criteria),
           customerIds: getSelectedIds(ListInputItemOptions.customers),
-          status: getSelectedIds(ListInputItemOptions.priceListStatus)[0]
+          status: getSelectedIds(ListInputItemOptions.priceListStatus)[0],
         },
       });
     }
@@ -167,13 +166,6 @@ export const PriceList: React.FC = () => {
         sortDirection: 'ASC', // "DESC"
       },
     });
-
-    dispatch(
-      addEditPriceListDetails({
-        priceList: [],
-        getPriceListProducts: [],
-      })
-    );
   }, []);
 
   // const navigateFunctions = useAppSelector(getNavigateFunctions);
@@ -200,7 +192,7 @@ export const PriceList: React.FC = () => {
               src={SHARED_SVGS.AddCircle}
               width="12px"
               height="12px"
-              style={{marginTop:'2px'}}
+              style={{ marginTop: '2px' }}
             />
             <span
               style={{
@@ -360,7 +352,7 @@ export const PriceList: React.FC = () => {
             showSearchCard: showSearchCard,
             isLoading: priceListResonse?.isLoading,
           }}
-          extraJSXElements={ priceListPermission? [<CreatePriceList />] : null}
+          extraJSXElements={priceListPermission ? [<CreatePriceList />] : null}
         />
       </div>
       {showWarning && (

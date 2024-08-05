@@ -1,10 +1,6 @@
+import { titleTruncate } from '@zonofi/common';
 import { COMMS_SVGS } from '@zonofi/communication-components';
-import {
-  ThemeContext,
-  colors,
-  openFileInNewTab,
-  titleTruncate,
-} from '@zonofi/shared';
+import { ThemeContext, colors, openFileInNewTab } from '@zonofi/shared';
 import React, { useState } from 'react';
 import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';

@@ -110,6 +110,7 @@
     "pubnub-react": "*",
     "redux-flipper": "*",
     "react-native-shadow-2": "*",
-    "zod": "*"
+    "zod": "*",
+    "react-content-loader": "*"
   }
 }

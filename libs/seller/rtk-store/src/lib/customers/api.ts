@@ -50,6 +50,7 @@ import {
   updatePatyAccountBook,
   updateInviteId,
   addRemindersData,
+  updateSelectedThreadCustomer,
   updateInvoices,
   updateVisits,
   updateMessageHistory,
@@ -149,6 +150,9 @@ export const customersApi = Api.injectEndpoints({
       },
       async onQueryStarted(id, { dispatch, queryFulfilled }) {
         try {
+          dispatch(
+            updateSelectedThreadCustomer({ isLoading: true, data: null })
+          );
           const { data } = await queryFulfilled;
           dispatch(getSearchedList(data));
         } catch (err) {
@@ -516,7 +520,7 @@ export const customersApi = Api.injectEndpoints({
               dispatch(
                 addListInputItems({
                   inputItems: cfaInputItems,
-                  key: ListInputItemOptions.cfa,
+                  key: ListInputItemOptions.salesCfa,
                 })
               );
               // update the assigned custoemrs list

@@ -5,10 +5,10 @@ import {
   Avatar,
   AllInclusiveTable,
   colors,
-  titleTruncate,
   fontConfig,
   CustomPopUp,
   AddActionModal,
+  TostMsg,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { Toast, ToastType, Z_SVGS } from '@zonofi/seller-design-system';
@@ -33,11 +33,14 @@ import { AssignCustomerToTeamMember } from './AssignCustomerToTeamMember';
 import { isEmpty } from 'lodash';
 import WarningModal from '../Settings/warningModal';
 import { getTag } from '../MyAccount/selectDropDown';
+import { titleTruncate } from '@zonofi/common';
 
 interface TeamInvitesListProps {
   teamInvitesList: TeamMember[];
   columnConfig: Record<ColumnKey, ColumnConfig>;
   fetchTeams: () => void;
+  setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>
+  toastMsg: TostMsg
 }
 
 enum InviteStatus {
@@ -60,6 +63,8 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
   teamInvitesList,
   columnConfig,
   fetchTeams,
+  setToastMsg,
+  toastMsg
 }) => {
   const [selectedTab, setSelectedTab] = useState(0);
   const currentTheme = useContext(ThemeContext);
@@ -808,21 +813,16 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
       <AddActionModal
         isOpen={openAddActionModal}
         onClose={() => setOpenAddActionModal(false)}
-        headerText={
-          assignedCustomerToTeamMember.actionType === 'Assign'
-            ? 'Assign customers'
-            : 'Remove customers'
-        }
+        headerText={'Manage customers'}
         subHeader={<AddActionSubHeader />}
       >
         <AssignCustomerToTeamMember
           assignedCustomerList={assignedCustomerToTeamMember.customerList}
           teamMemberId={assignedCustomerToTeamMember.teamMemberId}
           actionType={assignedCustomerToTeamMember.actionType}
-          toggleAssignedCustomerToMemberAction={
-            toggleAssignedCustomerToMemberAction
-          }
           handlePostAction={fetchTeams}
+          setToastMsg={setToastMsg}
+          toastMsg={toastMsg}
         />
       </AddActionModal>
     </>

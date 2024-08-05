@@ -28,6 +28,7 @@ import {
   ChatDrawerForCreateCustomer,
   ChatDrawerForCreateOrder,
   ChatDrawerForSendTemplate,
+  ChatDrawerForCreateCampaign,
 } from './drawers';
 import './chat-action-drawer.scss';
 import { usePublishMessage } from '@zonofi/pubnub-common';
@@ -133,10 +134,12 @@ export const ChatActionDrawer: React.FC = () => {
       return <ChatDrawerForCreateOrder publishMessage={onPublishMessage} />;
     case ChatActionType.SEND_LEDGER:
       return <ChatActionsLedgersDrawer publishMessage={onPublishMessage} />;
+    case ChatActionType.SEND_CAMPAIGNS:
+      return <ChatDrawerForCreateCampaign />;
     // case ChatActionType.VIEW_ORDER:
     //   return <ChatActionViewOrderDrawer />;
-    case ChatActionType.VIEW_INVOICE:
-      return <ChatActionViewInvoiceDrawer />;
+    // case ChatActionType.VIEW_INVOICE:
+    //   return <ChatActionViewInvoiceDrawer />;
     case ChatActionType.PRODUCT_DETAILS:
       return <ChatActionProductDetails />;
     case ChatActionType.ACCEPT_CUSTOMER:

@@ -19,8 +19,8 @@ import { Tag } from '../../common';
 import { Strings } from '../../constants';
 import { colors, globalStyles } from '../../styles';
 import { AddToOrder } from './add-to-order';
-import { OrderEditActionType } from '../../types';
 import { useGetIsUserPermitted } from '../../hooks';
+import { OrderEditActionType } from '../../types';
 
 interface Props {
   // data
@@ -228,7 +228,9 @@ export const ProductEditCard: React.FC<Props> = ({
               globalStyles.gap8,
             ]}
           >
-            <View style={[globalStyles.flex1, isEditable && globalStyles.gap6]}>
+            <View
+              style={[globalStyles.flex1, isEditable && globalStyles.gap10]}
+            >
               <Text
                 style={[
                   globalStyles.ttHovesMedium12,
@@ -247,7 +249,7 @@ export const ProductEditCard: React.FC<Props> = ({
               >
                 <Text
                   style={[
-                    globalStyles.ttHovesMedium14,
+                    globalStyles.ttHovesDemiBold16,
                     { color: colors['lightTheme'].textPrimary },
                   ]}
                 >
@@ -262,7 +264,7 @@ export const ProductEditCard: React.FC<Props> = ({
                 />
               </TouchableOpacity>
             </View>
-            <View style={[globalStyles.flex1, isEditable && globalStyles.gap6]}>
+            <View style={[globalStyles.flex1, isEditable && globalStyles.gap4]}>
               <Text
                 style={[
                   globalStyles.ttHovesMedium12,
@@ -308,7 +310,7 @@ export const ProductEditCard: React.FC<Props> = ({
                 </Text>
               )}
             </View>
-            <View style={[globalStyles.flex1, isEditable && globalStyles.gap6]}>
+            <View style={[globalStyles.flex1, isEditable && globalStyles.gap4]}>
               <Text
                 style={[
                   globalStyles.ttHovesMedium12,

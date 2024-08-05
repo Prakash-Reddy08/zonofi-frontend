@@ -51,14 +51,15 @@ export const PaymentDetailsScreen: React.FC = () => {
   const [sortBy, setSortBy] = useState('date');
 
   useEffect(() => {
-    fetch({
-      paymentId: paymentId,
-      includeSettlement: true,
-      workspaceId:
-        selectedCustomerDetails.id || principalWorkspaceDetails.customerId,
-      sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
-    });
-  }, []);
+    if (paymentId && principalWorkspaceDetails?.sellerId)
+      fetch({
+        paymentId: paymentId,
+        includeSettlement: true,
+        workspaceId:
+          selectedCustomerDetails.id || principalWorkspaceDetails.customerId,
+        sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
+      });
+  }, [paymentId, principalWorkspaceDetails?.sellerId]);
 
   useEffect(() => {
     if (response?.isSuccess && response?.data) {

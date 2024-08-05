@@ -35,6 +35,9 @@ export const BottomCustomers: React.FC<{
     ordersValue: {
       name: 'Order Value',
     },
+    orderCount: {
+      name: 'No. of Orders',
+    },
   };
 
   const getRowCellDataMap = (data: CustomersByOrderValueResponse[]) => {
@@ -53,6 +56,7 @@ export const BottomCustomers: React.FC<{
         ordersValue: getCalculatedAmount(
           String(Number(item?.totalValue) / 100)
         ),
+        orderCount: item?.totalOrders,
       };
     });
   };

@@ -99,16 +99,16 @@ export const CartScreenModalGroup = forwardRef(
           title: data.product?.name,
           moq: data.product?.MOQ,
           quantity: data.quantity,
-          price: Number(data.unitPrice),
-          newPrice: Number(data.unitPrice),
-          total: Number(data.linePrice),
+          price: Number(data.unitPriceWithTax),
+          newPrice: Number(data.unitPriceWithTax),
+          total: Number(data.linePriceWithTax),
           newQty: data.quantity,
           productVariantId: data.productVariantId,
           deleted: false,
           isEdited: false,
           promotionNames: [],
-          discountedPrice: Number(data?.discountedUnitPrice),
-          discountedTotal: Number(data?.discountedLinePrice),
+          discountedPrice: Number(data?.discountedUnitPriceWithTax),
+          discountedTotal: Number(data?.discountedLinePriceWithTax),
           promotionIds: [data.promotionId.toString()],
           lineTax: (
             Number(data?.linePriceWithTax) - Number(data?.linePrice)
@@ -154,7 +154,7 @@ export const CartScreenModalGroup = forwardRef(
       if (deleteLines.length > 0) {
         deletePo({
           workspaceId: selectedPrincipal.principalWorkspaceId,
-          poFileLineIds: deleteLines?.map((x) => x.poFileLineId),
+          poFileLineIds: deleteLines?.map((x) => x.poFileLineId || x.id),
           poFileId: deletePoId,
           customerId: selectedPrincipal?.inviteId,
         });

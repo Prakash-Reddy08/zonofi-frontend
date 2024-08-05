@@ -84,6 +84,7 @@ export interface ProductFormDetails {
 }
 
 export interface ProductUpload {
+  id: number;
   productName: string;
   description: string;
   skuCode: string;
@@ -105,7 +106,6 @@ export interface ProductUpload {
   quantity: string;
   packSize: string;
   quantityMultiplier: string;
-
   currentStock: string;
   cfaInventory: string;
   sales: string;
@@ -186,6 +186,7 @@ export interface ProductSKUsRequest {
 }
 
 export interface ProductVariants {
+  isSelected?: boolean;
   facets: any[];
   taxCategory: ProductsTaxCategory;
   enabled?: boolean;
@@ -311,6 +312,7 @@ export interface ProductsRequestParams {
   pageSize?: number;
   customerId?: string;
   sellerWorkspaceId?: number;
+  cfaId?: string;
 }
 
 export interface FetchProductsParams {
@@ -803,6 +805,7 @@ export interface DownloadProductListRequest {
     inventoryFilter: string;
     stockFilter: string;
     divisionIds: any[];
+    schemeType: string[];
     cfaIds: any[];
     categoryCodes: any[];
     statusFilter: string;

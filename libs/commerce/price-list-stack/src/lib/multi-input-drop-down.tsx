@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import Checkbox from '@mui/material/Checkbox';
 import TextField from '@mui/material/TextField';
 import Autocomplete, { createFilterOptions } from '@mui/material/Autocomplete';
@@ -74,6 +74,7 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
   } = props;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const [borderColor, setBorderColor] = useState('#626F86');
 
   return (
     <div
@@ -97,18 +98,23 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
         multiple
         value={value}
         disableCloseOnSelect
-        // ListboxProps={{
-        //   style: { maxHeight: '10rem' },
-        // }}
         limitTags={4}
         options={options}
         sx={{
           '& fieldset': {
             border: 'none',
           },
-          '& .MuiAutocomplete-tag': {
-            fontFamily: theme.fontConfig.semiBold,
-            fontSize: 14,
+          '& MuiAutocomplete-inputRoot' : {
+            fontFamily:"Segoe-UI",
+            fontSize:"12px",
+            fontWeight:'500',
+          }
+        }}
+        ListboxProps={{
+          sx: {
+            '& .MuiAutocomplete-option[aria-selected="true"]': {
+              backgroundColor: 'white',
+            },
           },
         }}
         style={{ width: '100%' }}
@@ -143,7 +149,7 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
                 }}
               >
                 <Checkbox
-                style={{padding:'0px'}}
+                  style={{ padding: '0px', textTransform: 'capitalize' }}
                   icon={uncheckedIcon}
                   checkedIcon={checkedIcon}
                   checked={
@@ -153,10 +159,16 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
                 {setAvatar ? (
                   setAvatar
                 ) : (
-                  <Avatar cfa={true} title={option.name} size={16} />
+                  <Avatar cfa={true} title={option.name} size={24} />
                 )}
-                <span style={{ fontFamily: 'Segoe-UI', fontSize: '14px' }}>
-                  {option.name}{' '}
+                <span
+                  style={{
+                    fontFamily: 'Segoe-UI',
+                    fontSize: '14px',
+                    textTransform: 'capitalize',
+                  }}
+                >
+                  {option.name}
                 </span>
               </div>
             </li>
@@ -170,11 +182,13 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
             InputProps={{
               ...params.InputProps,
               endAdornment: null,
+              onFocus: () => setBorderColor('#33A7E8'),
+              onBlur: () => setBorderColor('#626F86'),
               sx: {
                 minHeight: '88px',
                 maxHeight: '88px',
                 alignItems: 'flex-start',
-                border: '1px solid #B3B9C4',
+                border: `1px solid ${borderColor}`,
                 overflow: 'auto',
                 borderRadius: '6px',
               },
@@ -186,9 +200,10 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
                   color: '#BFC0C2',
                   opacity: 1,
                   fontSize: '14px',
+                  fontFamily: 'Segoe-UI',
                 },
               },
-              style: { padding: 0 },
+              style: { padding: 0, fontFamily:"Segoe-UI" },
             }}
           />
         )}
@@ -203,7 +218,11 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
                   <Avatar cfa={true} title={option.name} size={16} />
                 )
               }
-              label={option.name}
+              label={
+                <span style={{ textTransform: 'capitalize' }}>
+                  {option.name}
+                </span>
+              }
               deleteIcon={closeIcon}
               {...getTagProps({ index })}
               style={{

@@ -13,7 +13,6 @@ import {
   AddToCart,
   SchemeTypes,
   NewTag,
-  Tag,
   getSchemeStatusConfig,
   getSchemeStartEndDates,
   AddToCartVariant,
@@ -39,6 +38,7 @@ export const SchemeDetailsScreen: React.FC<
   QuickLinksStackNavProps<'SchemeDetailsScreen'>
 > = ({ route }) => {
   const schemeId = route?.params?.id;
+  const isHideAddToCartOrOrder = route?.params?.isHideAddToCartOrOrder;
 
   const [fetchSchemeDetails, fetchSchemeDetailsResponse] =
     useLazyGetSchemeQuery();
@@ -429,20 +429,22 @@ export const SchemeDetailsScreen: React.FC<
           </View>
         </View>
       </ScrollView>
-      <View
-        style={[
-          globalStyles.width100,
-          globalStyles.p12,
-          globalStyles.topBorderR8,
-          { backgroundColor: colors['lightTheme'].secondary },
-        ]}
-      >
-        <AddToCart
-          selectedOrder={cartProduct}
-          isDisabled={status !== Strings.ACTIVE}
-          variant={AddToCartVariant.DETAILS}
-        />
-      </View>
+      {!isHideAddToCartOrOrder && (
+        <View
+          style={[
+            globalStyles.width100,
+            globalStyles.p12,
+            globalStyles.topBorderR8,
+            { backgroundColor: colors['lightTheme'].secondary },
+          ]}
+        >
+          <AddToCart
+            selectedOrder={cartProduct}
+            isDisabled={status !== Strings.ACTIVE}
+            variant={AddToCartVariant.DETAILS}
+          />
+        </View>
+      )}
     </SafeAreaView>
   );
 };

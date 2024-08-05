@@ -38,7 +38,7 @@ export const InvoiceSummary: React.FC<InvoiceSummaryProps> = ({
         endDate: moment(dateRange.endDate).format('YYYY-MM-DD') + ' 23:59:59',
         ...(selectedPrincipal?.inviteId && isNotDistributor
           ? { inviteId: selectedPrincipal?.inviteId }
-          : {}),
+          : []),
       },
     });
   }, [dateRange]);

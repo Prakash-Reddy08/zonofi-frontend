@@ -23,8 +23,8 @@ import { SVGS } from '../assets';
 import { NofiticationBell } from '../bottom-navigation-stack/notification-bell';
 import { CartCountButton } from '../cart-stack';
 import { ACTUAL_WIDTH, Strings } from '../constants';
-import { titleTruncate } from '../helpers';
 import { colors, globalStyles } from '../styles';
+import { titleTruncate } from '@zonofi/common';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Toast } from './toast';
 
@@ -62,6 +62,8 @@ export interface TopHeaderProps {
   blurryBackground?: boolean;
   showBorderBottom?: boolean;
   headerTextWidth?: number;
+  subHeaderTextWidth?: number;
+  truncateText?: boolean;
 }
 
 export const TopHeader: React.FC<TopHeaderProps> = ({
@@ -92,6 +94,8 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   blurryBackground = true,
   showBorderBottom = false,
   headerTextWidth,
+  subHeaderTextWidth,
+  truncateText = true,
 }) => {
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const showAppliedFilter = useAppSelector(getFiltersActive);
@@ -108,7 +112,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           {
             color: colors['lightTheme'].grey,
             letterSpacing: -0.12,
-            maxWidth: ACTUAL_WIDTH * 0.5,
+            maxWidth: subHeaderTextWidth || ACTUAL_WIDTH * 0.5,
           },
         ]}
       >
@@ -171,7 +175,9 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                 },
               ]}
             >
-              {titleTruncate(startCase(camelCase(headerText)), 18)}
+              {truncateText
+                ? titleTruncate(startCase(camelCase(headerText)), 18)
+                : headerText}
             </Text>
             {getSubHeaderText()}
           </View>

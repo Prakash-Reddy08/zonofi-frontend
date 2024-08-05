@@ -27,6 +27,7 @@ interface AddProductToOrderModalProps {
   onAddNewProduct: (product: ProductVariants) => void;
   onRemapProduct: (product: ProductVariants) => void;
   customerId: string;
+  cfaId: string;
 }
 
 export const AddProductToOrderModal = forwardRef(
@@ -39,6 +40,7 @@ export const AddProductToOrderModal = forwardRef(
       onRemapProduct,
       customerId,
       type,
+      cfaId,
     } = props;
     const snapPoints = React.useMemo(() => ['100%'], []);
     const insets = useSafeAreaInsets();
@@ -88,6 +90,7 @@ export const AddProductToOrderModal = forwardRef(
           onRemapProduct={onRemapProduct}
           searchType={type}
           customerId={customerId}
+          cfaId={cfaId}
         />
         {/* <Toast /> */}
       </BottomSheetModalWrapper>

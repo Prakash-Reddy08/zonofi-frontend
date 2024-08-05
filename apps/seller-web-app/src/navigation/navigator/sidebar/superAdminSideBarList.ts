@@ -35,4 +35,10 @@ export const superAdminSideBarList = [
     icon: SHARED_SVGS.supportUsersSideBarIcon,
     disabled: true,
   },
+  {
+    path: USERS_LIST?.MAPPING_REPORT,
+    name: 'Mapping Report',
+    icon: SHARED_SVGS.supportUsersSideBarIcon,
+    disabled: true,
+  },
 ];

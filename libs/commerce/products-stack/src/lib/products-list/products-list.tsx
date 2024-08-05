@@ -3,7 +3,6 @@ import { View, TouchableOpacity, Image, Text, StyleSheet } from 'react-native';
 import {
   colors,
   ThemeContext,
-  titleTruncate,
   AllInclusiveTable,
   CustomPopUp,
   Tag,
@@ -40,7 +39,7 @@ import {
 import Popup from 'reactjs-popup';
 import { Hoverable } from 'react-native-web-hover';
 import Icon from 'react-native-easy-icon';
-import { getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount, titleTruncate } from '@zonofi/common';
 
 export interface ProductsListProps {
   data: ProductVariants[];
@@ -68,6 +67,7 @@ export interface ProductsListProps {
   addingProductToOrder?: boolean;
   categoryEdit?: boolean;
   categoryActionType?: string;
+  onSelect?: (selectedProduct: ProductVariants) => any;
 }
 
 export const ProductsList: React.FC<ProductsListProps> = ({
@@ -89,6 +89,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   addingProductToOrder,
   categoryEdit,
   categoryActionType,
+  onSelect,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -847,6 +848,27 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           fromAddProduct: true,
           addingProductToOrder: addingProductToOrder,
         },
+        select: (
+          <div
+            style={{
+              cursor: 'pointer',
+              color: '#32A7E8',
+              fontSize: 13,
+            }}
+            onClick={() => onSelect && onSelect(product)}
+          >
+            <span style={theme.fontConfig.semiBold}>Select</span>
+            <Icon
+              type="font-awesome5"
+              name="arrow-circle-right"
+              size={12}
+              style={{
+                marginLeft: 6,
+              }}
+              color={'#32A7E8'}
+            />
+          </div>
+        ),
         action: (
           <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
             <Popup
@@ -1053,6 +1075,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       currentActiveIndex={tableParams.currentActiveIndex}
       listItemRefs={tableParams.listItemRefs}
       wrapperClassName="fixActionColumn"
+      showFixedColumnShadow={onSelect && true}
     />
   );
 };
