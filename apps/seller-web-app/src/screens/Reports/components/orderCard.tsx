@@ -1,6 +1,6 @@
 import React, { useContext } from 'react';
 import './components.scss';
-import { ThemeContext } from '@zonofi/shared';
+import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 
 const OrderCard = () => {
   const { theme } = useContext(ThemeContext);
@@ -24,15 +24,35 @@ const OrderCard = () => {
       >
         15
       </span>
-      <span
-        style={{
-          ...theme.fontConfig.semiBold,
-          fontSize: '12px',
-          color: '#606060',
-        }}
-      >
-        200.5% Up from Yesterday
-      </span>
+      <div style={{ display: 'flex' }}>
+        <img
+          alt="trending-up"
+          src={SHARED_SVGS.TrendingUp}
+          style={{ marginRight: '4px' }}
+        />
+        <span>
+          <span
+            style={{
+              ...theme.fontConfig.semiBold,
+              fontSize: '12px',
+              color: '#3FC227',
+            }}
+          >
+            {' '}
+            200.5%{' '}
+          </span>
+          <span
+            style={{
+              ...theme.fontConfig.semiBold,
+              fontSize: '12px',
+              color: '#606060',
+            }}
+          >
+            {' '}
+            Up from Yesterday
+          </span>
+        </span>
+      </div>
     </div>
   );
 };

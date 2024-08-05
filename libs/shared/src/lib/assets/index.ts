@@ -131,6 +131,8 @@ import LockIcon from './svgs/lock.svg';
 import DownIcon from './svgs/down-icon.svg';
 import UpIcon from './svgs/up-icon.svg';
 import Plus from './svgs/plus.svg';
+import TrendingUp from './svgs/trending-up.svg'
+import DownLoad from './svgs/download.svg'
 
 import ZotokLogo from './svgs/ZoTok_Logo.svg';
 import ZotokCircle from './svgs/ZotokCircle.svg';
@@ -182,6 +184,8 @@ export const SHARED_PNGS = {
 };
 
 export const SHARED_SVGS = {
+  Download: DownLoad,
+  TrendingUp: TrendingUp,
   Plus: Plus,
   UpIcon: UpIcon,
   DownIcon: DownIcon,

@@ -94,6 +94,9 @@ const TableSection = () => {
             setPageSize: () => {},
             pageSize: 5,
           }}
+          search={{
+            placeholderText: 'Search',
+          }}
         />
       </div>
       <AppliedSmartFilterView />
