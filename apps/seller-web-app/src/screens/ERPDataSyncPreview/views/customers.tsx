@@ -318,7 +318,9 @@ export const Customers: React.FC<CustomersProps> = ({
         ),
         phone: (
           <TextPair
-            firstText={item?.phone || 'N/A'}
+            firstText={
+              '+91 ' + item?.phone?.slice(3, item?.phone?.length) || 'N/A'
+            }
             secondText={
               isMapped
                 ? '+91 ' + mappedTo?.phone?.slice(3, mappedTo?.phone?.length)
@@ -476,6 +478,7 @@ export const Customers: React.FC<CustomersProps> = ({
           }}
           subHeading={{
             text: 'Please map these below customers with the Zotok customers for synchronization and better experience.',
+            textColor: '#44546F',
           }}
         />
       </div>

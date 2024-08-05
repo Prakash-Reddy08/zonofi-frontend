@@ -206,8 +206,16 @@ export const Invoices: React.FC<InvoicesProps> = ({ uploadBatchId }) => {
   };
 
   const mappedValue = useMemo(() => {
-    return 0;
-  }, []);
+    return getInvoicesPreviewAPIResponse?.data?.records?.filter((i) => {
+      let isEdited = editedRecords?.[i?.id];
+
+      if (isEdited) {
+        i = editedRecords[i?.id];
+      }
+
+      return i?.mapping_selected && i?.mapping_selected?.length !== 0;
+    })?.length;
+  }, [getInvoicesPreviewAPIResponse, editedRecords]);
 
   const isModalBtnDisable = useMemo(() => {
     return updateRecordAPIResponse?.isLoading;
