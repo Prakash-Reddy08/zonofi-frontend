@@ -247,8 +247,9 @@ export const OrderDetailsEditScreen: React.FC<
     isPriceUpdated?: boolean,
     type?: OrderEditActionType
   ) => {
-    const updateOrder =
-      type === 'quantity' || 'remap' ? replaceOrderLine : editOrder;
+    const updateOrder = ['quantity', 'remap'].includes(type)
+      ? replaceOrderLine
+      : editOrder;
     updateOrder({
       workspaceId: sellerWorkspaceId,
       body: {

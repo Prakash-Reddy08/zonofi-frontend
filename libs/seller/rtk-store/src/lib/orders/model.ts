@@ -2069,6 +2069,7 @@ export interface ComOrderData {
   customerName: string;
   orderedBy?: string;
   notifyToBuyer: boolean;
+  cfaId?: string;
 }
 export interface ComOrderDataLine {
   sequence: string | number;
@@ -2091,7 +2092,6 @@ export interface ComOrderDataLine {
   uploadedQuantity?: number;
   packSize?: number;
   promotionNames: Array<string>;
-
   discountedPrice: number;
   discountedTotal: number;
   promotionIds: string[];
@@ -2100,6 +2100,5 @@ export interface ComOrderDataLine {
   lineDiscount?: LineDiscount;
   lineTax?: string;
   linePrice?: string;
-  cfaId?: string;
   selected?: boolean;
 }
