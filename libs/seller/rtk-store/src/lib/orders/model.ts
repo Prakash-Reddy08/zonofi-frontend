@@ -25,7 +25,7 @@ export interface CreateOrderResponse {
   documentDate: string;
   status: string;
   cfaName: string;
-  distributorFirmName:string;
+  distributorFirmName: string;
   orderConfirmationETA: string;
   subTotal: string;
   subTotalWithTax: string;
@@ -487,7 +487,7 @@ export interface OrderData {
   id: number;
   documentDate: string;
   customerId?: string;
-  customerFirmName?:string;
+  customerFirmName?: string;
   customerName?: string;
   status: string;
   orderConfirmationETA: string;
@@ -592,6 +592,7 @@ export interface LineData {
   discount?: number;
   discountType?: 'direct' | 'percent';
   lineDiscount?: LineDiscount;
+  cfaId?: string;
 }
 
 export interface invoiceLineSummary {
@@ -1343,6 +1344,7 @@ export interface PoOrderDetailsResponse {
   importSource: string;
   poNumber: string;
   customerName: string;
+  customerFirmName?: string;
   total: string;
   totalWithTax: string;
   tax: string;
@@ -2065,7 +2067,9 @@ export interface ComOrderData {
   orderNumber?: string;
   customerId: string;
   customerName: string;
+  orderedBy?: string;
   notifyToBuyer: boolean;
+  cfaId?: string;
 }
 export interface ComOrderDataLine {
   sequence: string | number;
@@ -2088,7 +2092,6 @@ export interface ComOrderDataLine {
   uploadedQuantity?: number;
   packSize?: number;
   promotionNames: Array<string>;
-
   discountedPrice: number;
   discountedTotal: number;
   promotionIds: string[];
@@ -2097,6 +2100,5 @@ export interface ComOrderDataLine {
   lineDiscount?: LineDiscount;
   lineTax?: string;
   linePrice?: string;
-  
   selected?: boolean;
 }

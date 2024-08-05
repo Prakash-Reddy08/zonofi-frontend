@@ -137,6 +137,10 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     }
   }, [appliedFilters, datesChanged]);
 
+  const divisionIds = getSelectedFilterIds(
+    appliedFilters,
+    ListInputItemOptions.divisions
+  );
   const headDivisionIds = getSelectedFilterIds(
     appliedFilters,
     ListInputItemOptions.headDivision
@@ -147,15 +151,29 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     ListInputItemOptions.orderStatus
   );
 
+  const customerIds = getSelectedFilterIds(
+    appliedFilters,
+    ListInputItemOptions.customers
+  );
+  const importSource = getSelectedFilterIds(
+    appliedFilters,
+    ListInputItemOptions.importSource
+  )[0];
+
   React.useEffect(() => {
     fetchOrderFilters({
       workspaceId: sellerWorkspaceId,
       customerId: customerId,
-      includeCFA: true,
-      includeDivision: true,
-      includeProductInfo: true,
       startDate: moment(dateRange?.startDate?.toString()).format().toString(),
       endDate: moment(dateRange?.endDate?.toString()).format().toString(),
+      filterModel: {
+        divisionIds,
+        headDivisionIds,
+        cfaIds,
+        status,
+        customerIds,
+        importSource,
+      },
     });
   }, []);
 
@@ -191,7 +209,14 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
               .add(1, 'days')
               .startOf('day')
               .format(),
-        filterModel: { cfaIds, headDivisionIds, status },
+        filterModel: {
+          cfaIds,
+          headDivisionIds,
+          status,
+          divisionIds,
+          customerIds,
+          importSource,
+        },
       },
     });
     setDatesChanged?.(false);

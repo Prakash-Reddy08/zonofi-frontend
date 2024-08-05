@@ -10,6 +10,7 @@ export interface EmptyViewProps {
   header: string;
   subHeader?: string | JSX.Element;
   action?: { text: string; function: () => void };
+  minHeight?: string;
 }
 
 export const EmptyView: React.FC<EmptyViewProps> = ({
@@ -17,12 +18,21 @@ export const EmptyView: React.FC<EmptyViewProps> = ({
   header,
   subHeader,
   action,
+  minHeight,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
   return (
-    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+    <View
+     // @ts-ignore
+      style={{
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        minHeight,
+      }}
+    >
       <View
         style={{
           justifyContent: 'space-between',

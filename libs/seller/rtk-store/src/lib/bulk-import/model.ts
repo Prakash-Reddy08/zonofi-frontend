@@ -175,8 +175,10 @@ export interface ERPMappingSuggested {
   inviteId?: string;
   distributorCode?: string;
 
-  productVariantId?: string;
+  productVariantId?: number;
   sku?: string;
+  buyingPrice?: number;
+  sellingPrice?: number;
 }
 
 export interface BulkImportDataMdmerror {
@@ -415,9 +417,9 @@ export interface ERPUploadBatchUpdateRequest {
 
     parentSku?: string;
 
-    mapping_status: any;
-    mapping_criteria: any;
-    mapping_selected: any;
+    mapping_status?: any;
+    mapping_criteria?: any;
+    mapping_selected?: any;
     toBeProcessed: boolean;
   }[];
   params: {
@@ -425,4 +427,15 @@ export interface ERPUploadBatchUpdateRequest {
   };
 }
 
-export interface ERPUploadBatchUpdateResponse {}
+export interface ERPUploadBatchUpdateResponse {
+  message: string;
+  records: BulkImportDataRecord[];
+}
+
+export interface DownloadErpUploadedFileRequest {
+  id: string;
+  params: {
+    sellerWorkspaceId: string;
+    sendSSE: boolean;
+  };
+}

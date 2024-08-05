@@ -92,8 +92,33 @@ export const CartScreenModalGroup = forwardRef(
     };
 
     const showOrderLineDetailModal = (data: POLines) => {
-      let selectedLine = extractOrderLineFromPO(data);
-      setselectedLine(selectedLine);
+      if (currentTabIndex === 0) {
+        const temp: ComOrderDataLine = {
+          sequence: '',
+          skuCode: data.product?.sku,
+          title: data.product?.name,
+          moq: data.product?.MOQ,
+          quantity: data.quantity,
+          price: Number(data.unitPriceWithTax),
+          newPrice: Number(data.unitPriceWithTax),
+          total: Number(data.linePriceWithTax),
+          newQty: data.quantity,
+          productVariantId: data.productVariantId,
+          deleted: false,
+          isEdited: false,
+          promotionNames: [],
+          discountedPrice: Number(data?.discountedUnitPriceWithTax),
+          discountedTotal: Number(data?.discountedLinePriceWithTax),
+          promotionIds: [data.promotionId.toString()],
+          lineTax: (
+            Number(data?.linePriceWithTax) - Number(data?.linePrice)
+          ).toString(),
+        };
+        setselectedLine(temp);
+      } else {
+        const selectedLine = extractOrderLineFromPO(data);
+        setselectedLine(selectedLine);
+      }
       orderLineDetailModalRef?.current?.present();
     };
 
@@ -129,7 +154,7 @@ export const CartScreenModalGroup = forwardRef(
       if (deleteLines.length > 0) {
         deletePo({
           workspaceId: selectedPrincipal.principalWorkspaceId,
-          poFileLineIds: deleteLines?.map((x) => x.poFileLineId),
+          poFileLineIds: deleteLines?.map((x) => x.poFileLineId || x.id),
           poFileId: deletePoId,
           customerId: selectedPrincipal?.inviteId,
         });

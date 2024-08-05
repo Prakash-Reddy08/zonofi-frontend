@@ -5,11 +5,15 @@ import Icon from 'react-native-easy-icon';
 import React, { ForwardedRef } from 'react';
 import { ComOrderDataLine, ProductVariants } from '@zonofi/seller-rtk-store';
 import { Strings } from '../../constants';
-import { InputKeyboardType } from '../../types';
+import { InputKeyboardType, OrderEditActionType } from '../../types';
 
 interface Props {
   data: ComOrderDataLine;
-  onSave: (updatedLine: ComOrderDataLine, isPriceUpdated?: boolean) => void;
+  onSave: (
+    updatedLine: ComOrderDataLine,
+    isPriceUpdated?: boolean,
+    type?: OrderEditActionType
+  ) => void;
   onDelete: (item: ComOrderDataLine) => void;
   onAddNewProduct?: (product: ProductVariants) => void;
   onRemapProduct?: (product: ProductVariants) => void;
@@ -40,7 +44,11 @@ export const AddToOrder = React.forwardRef(
 
     const updateQuantity = () => {
       if (quantity) {
-        onSave({ ...data, newQty: quantity });
+        onSave(
+          { ...data, newQty: quantity },
+          false,
+          OrderEditActionType.QUANTITY
+        );
       } else {
         // delete
         onDelete(data);
@@ -48,12 +56,20 @@ export const AddToOrder = React.forwardRef(
     };
 
     const onIncrease = () => {
-      onSave({ ...data, newQty: data.quantity + productMOQ });
+      onSave(
+        { ...data, newQty: data.quantity + productMOQ },
+        false,
+        OrderEditActionType.QUANTITY
+      );
     };
 
     const onDecrease = () => {
       if (data.quantity - productMOQ >= productMOQ) {
-        onSave({ ...data, newQty: data.quantity - productMOQ });
+        onSave(
+          { ...data, newQty: data.quantity - productMOQ },
+          false,
+          OrderEditActionType.QUANTITY
+        );
       }
     };
 
