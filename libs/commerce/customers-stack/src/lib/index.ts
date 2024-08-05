@@ -4,3 +4,4 @@ export * from './customer-details-drawer/customer-details-drawer';
 export * from './customer-search-card/customer-search-card';
 export * from './customers-data';
 export * from './download-customers-drawer/download-customers-drawer';
+export * from './customer-list-drawer/customer-list-drawer';

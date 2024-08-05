@@ -411,6 +411,7 @@ export interface CustomerData {
   closingBalance?: number;
   orderCount: OrderCount;
   stateName?: string;
+  isLoading?: boolean;
   teamCustomers?: AssignedTeamMember[];
 }
 
@@ -466,6 +467,7 @@ export interface CustomerSearchListRequest {
   pageSize?: number;
   customerGroupIds?: string[];
   customerCode?: string;
+
   inviteIds?: any[];
   pinCodes?: string[];
   includeCustomerGroupAssignments?: number;
@@ -808,11 +810,13 @@ export interface CustomerDetailsData {
   address: string;
   pincode: string;
   cityName: string;
+  name: string;
   state: string;
   customerName: string;
   isActive: boolean;
   status: string;
   telephone: string;
+  creditLimitPeriod: number;
 }
 
 export interface CreateCustomerRequest {

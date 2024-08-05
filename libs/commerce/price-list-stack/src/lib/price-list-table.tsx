@@ -23,7 +23,9 @@ import { TexitWithBgColor } from './text-with-bg-color';
 import IconWithText from './icon-with-text';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
-import { Tooltip, TooltipProps, styled, tooltipClasses } from '@mui/material';
+import { tooltipClasses } from '@mui/material/Tooltip';
+import { styled } from '@mui/system';
+import { Tooltip, TooltipProps } from '@mui/material';
 export interface PriceListStackProps {
   priceListApiCall: () => void;
   configName?: string;
@@ -97,7 +99,7 @@ export function PriceListTable(props: PriceListStackProps) {
                     updatePriceListReq({
                       sellerWorkspaceId: selectedPrincipal,
                       priceListId: priceListId,
-                      isDeactivate: true,
+                      isDeactivate: isActive ? true : false,
                     });
                     priceListApiCall();
                   }}
@@ -106,18 +108,18 @@ export function PriceListTable(props: PriceListStackProps) {
                     type={'font-awesome'}
                     name={'toggle-off'}
                     size={14}
-                    color= {isActive ? "#414854" :"#DD360C"}
+                    color= {!isActive ? "#414854" :"#DD360C"}
                   />
                   <Text
                     style={[
                       {
                         fontSize: 14,
-                        color: isActive ? '#414854' : '#DD360C',
+                        color: !isActive ? '#414854' : '#DD360C',
                         ...theme.fontConfig.regular,
                       },
                     ]}
                   >
-                    {isActive ? 'Activate' :'Deactivate'}
+                    { !isActive ? 'Activate' :'Deactivate'}
                   </Text>
                 </TouchableOpacity>
               )}

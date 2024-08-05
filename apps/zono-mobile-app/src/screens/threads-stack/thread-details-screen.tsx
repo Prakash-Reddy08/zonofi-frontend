@@ -39,6 +39,7 @@ import { isEmpty } from 'lodash';
 import { ThreadsStackNavProps } from '../../navigation';
 import { getConfigValue } from '@zonofi/common';
 import Clipboard from '@react-native-clipboard/clipboard';
+import moment from 'moment';
 
 export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
   navigation,
@@ -49,6 +50,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     selectedPrincipalAccount,
     userData,
     isSalesOrPricipal,
+    appliedFilters,
   } = useChannelDetails();
 
   const {
@@ -65,7 +67,10 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     channelRole,
   } = channel || {};
 
-  const { principalWorkspaceId: sellerWorkSpaceId } = selectedPrincipalAccount;
+  const {
+    principalWorkspaceId: sellerWorkSpaceId,
+    inviteId: principalInviteId,
+  } = selectedPrincipalAccount;
   const { inviteId, id: userId } = userData;
 
   const [customerSelected, setCustomerSelected] = useState<
@@ -95,12 +100,13 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [memberList, setMemberList] = useState([]);
   const [loading, setloading] = useState(false);
+  const [invoiceCount, setInvoiceCount] = useState(0);
+  const [orderCount, setOrderCount] = useState(0);
 
   const [fetchAddTeamMember] = useLazyTeamsSearchQuery();
 
   const {
     getChannelDetails,
-    getChannelDetailsResponse,
     leaveChannel,
     leaveChannelResponse,
     removeChannelMember,
@@ -112,10 +118,24 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     addChannelMembers,
     addChannelMembersResponse,
     getCommonThreadsApi,
+    fetchInvoice,
+    fetchInvoiceResponse,
+    fetchOrders,
+    fetchOrdersResponse,
   } = useThreadApiCalls();
 
   const isThread = threadTypes.includes(type);
   const showArchive = isThread && userId === ownerId;
+  const [showAll, setShowAll] = useState(false);
+  const sortField = appliedFilters?.sortField;
+
+  const [dateRange, setDateRange] = useState<{
+    startDate: string;
+    endDate: string;
+  }>({
+    startDate: moment().subtract(30, 'days').toString(),
+    endDate: moment().endOf('day').toString(),
+  });
 
   useEffect(() => {
     if (!isEmpty(customers)) {
@@ -130,30 +150,24 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
 
   //doing api call for the thread details
   useEffect(() => {
+    if (type === ChannelTypeEnum.CUSTOMERTHREAD) {
+      getInvoiceList();
+      fetchOrderApi();
+    }
     fetchChannelDetails();
   }, []);
 
-  //Various api respnse success
-  useEffect(() => {
-    handleApiResponses();
-  }, [
-    getChannelDetailsResponse.isSuccess,
-    leaveChannelResponse.isSuccess,
-    removeChannelMemberResponse.isSuccess,
-    changeMemberCustomerRoleResponse.isSuccess,
-    archiveChannelThreadResponse.isSuccess,
-    addChannelMembersResponse.isSuccess,
-  ]);
-
-  const onUpdateSelectedPrincipal = () => {
-    dispatch(
-      updateSelectedPrincipal({
-        ...selectedPrincipalAccount,
-        inviteId: customerId,
-        principalWorkspaceId: sId,
-        spaceName: channelName,
-      })
-    );
+  const getInvoiceList = () => {
+    fetchInvoice({
+      workspaceId: sellerWorkSpaceId || sId || workSpaceId,
+      inviteId: principalInviteId || customerId,
+      pageNo: 1,
+      pageSize: 20,
+      endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),
+      startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
+      sortBy: sortField.field,
+      sortDirection: sortField.direction,
+    });
   };
 
   const fetchChannelDetails = () => {
@@ -163,6 +177,49 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
       sellerWorkspaceId: sellerWorkSpaceId || sId || workSpaceId,
     });
   };
+
+  const fetchOrderApi = () => {
+    fetchOrders({
+      params: {
+        workspaceId:
+          selectedPrincipalAccount.principalWorkspaceId || sId || workSpaceId,
+      },
+      body: {
+        workspaceId:
+          selectedPrincipalAccount.principalWorkspaceId || sId || workSpaceId,
+        customerId: customerId,
+        pageNo: 1,
+        pageSize: 20,
+        skip: 1,
+        sortBy: sortField.field,
+        sortDirection: sortField.direction,
+        includeSummary: true,
+        includeInvoice: true,
+        includeProductInfo: true,
+        includeCFA: true,
+        includeDivision: true,
+        includeStatus: true,
+        startDate: moment(dateRange?.startDate?.toString())
+          .startOf('day')
+          .format(),
+        endDate: moment(dateRange?.endDate?.toString())
+          .add(1, 'days')
+          .startOf('day')
+          .format(),
+      },
+    });
+  };
+
+  //Various api respnse success
+  useEffect(() => {
+    handleApiResponses();
+  }, [
+    leaveChannelResponse,
+    removeChannelMemberResponse,
+    changeMemberCustomerRoleResponse,
+    archiveChannelThreadResponse,
+    addChannelMembersResponse,
+  ]);
 
   const handleApiResponses = () => {
     if (leaveChannelResponse.isSuccess) {
@@ -181,6 +238,26 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     if (addChannelMembersResponse.isSuccess) {
       ref.current?.addmemberModalModalClose();
     }
+  };
+
+  useEffect(() => {
+    if (fetchInvoiceResponse.isSuccess) {
+      setInvoiceCount(fetchInvoiceResponse.data?.totalInvoices ?? 0);
+    }
+    if (fetchOrdersResponse.isSuccess) {
+      setOrderCount(fetchOrdersResponse.data?.totalRecords ?? 0);
+    }
+  }, [fetchInvoiceResponse, fetchOrdersResponse]);
+
+  const onUpdateSelectedPrincipal = () => {
+    dispatch(
+      updateSelectedPrincipal({
+        ...selectedPrincipalAccount,
+        inviteId: customerId,
+        principalWorkspaceId: sId,
+        spaceName: channelName,
+      })
+    );
   };
 
   //on Click of goBack
@@ -278,6 +355,8 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
         if (!isEmpty(data)) {
           setMemberList(data);
         }
+      }).catch((error)=>{
+        setloading(false);
       });
   };
 
@@ -302,7 +381,6 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     );
   };
 
-  const [showAll, setShowAll] = useState(false);
   const ContactDetails = generateContactDetails({
     channelRole,
     onAddMembers,
@@ -336,6 +414,8 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
   const TransactionDetailsObj = generateTransactionDetails({
     onOrderPress,
     onInvoicePress,
+    invoiceCount: invoiceCount,
+    orderCount: orderCount,
   });
 
   // -----  Media details obj -----

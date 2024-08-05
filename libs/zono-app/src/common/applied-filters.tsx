@@ -33,7 +33,7 @@ interface FilterChipProps {
   onPress?: () => void;
 }
 
-const FilterChip: React.FC<FilterChipProps> = ({
+export const FilterChip: React.FC<FilterChipProps> = ({
   filterText,
   onClear,
   onPress,

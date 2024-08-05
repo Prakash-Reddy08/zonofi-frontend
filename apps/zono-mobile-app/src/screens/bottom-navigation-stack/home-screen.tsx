@@ -16,7 +16,6 @@ import {
   FeedsModal,
   OrdersAndDashboardInfo,
   PlaceOrderBanner,
-  PoweredBy,
   Strings,
   ZONOAPPROUTES,
   colors,
@@ -68,12 +67,9 @@ export const HomeScreen: React.FC<
 > = ({ navigation }) => {
   const [guidedTourComplete, setGuidedTourComplete] = React.useState(true);
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
-  const userData = getUserData(store?.getState());
 
   const loggedInUserType = useGetLoggedInUserType();
   const isSales = loggedInUserType === InviteUserType.SALES_LOWER;
-  const isPrincipalOrIsCfa =
-    loggedInUserType === InviteUserType.PRINCIPAL || InviteUserType.CFA_LOWER;
   const isDistributor = loggedInUserType === InviteUserType.DISTRIBUTOR;
 
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
@@ -177,16 +173,11 @@ export const HomeScreen: React.FC<
     });
   };
 
-  const navigateToOrderDetails = (
-    orderId: number,
-    poFileId?: string,
-    importSource?: string,
-    customerId?: string
-  ) => {
+  const navigateToOrderDetails = (orderId: string, customerId?: string) => {
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
       screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
-      params: { orderId, poFileId, importSource, customerId },
+      params: { orderId, customerId },
     });
   };
   const navigateToReturnDetails = (id: number) => {
@@ -274,7 +265,9 @@ export const HomeScreen: React.FC<
   };
 
   const onWhatsAppClick = () => {
-    Linking.openURL(`${getConfigValue('WAPP_REDIRECT')}&text=Hi`);
+    Linking.openURL(
+      `whatsapp://send?phone=${getConfigValue('WAPP_PLATFORM_NUMBER')}&text=Hi`
+    );
   };
 
   const onshowCallClick = () => {
@@ -300,10 +293,10 @@ export const HomeScreen: React.FC<
         headerText={selectedPrincipalAccount?.spaceName}
         subHeaderText={subHeaderText()}
         onGoBack={onGoBack}
-        onCartClick={!isPrincipalOrIsCfa && navigateToCart}
+        onCartClick={navigateToCart}
         onWhatsAppClick={isDistributor && onWhatsAppClick}
-        onClikInfoIcon={isPrincipalOrIsCfa && onClickInfo}
-        onshowCallClick={isPrincipalOrIsCfa && onshowCallClick}
+        onClikInfoIcon={!isDistributor && onClickInfo}
+        onshowCallClick={!isDistributor && onshowCallClick}
       />
       <ScrollView>
         <View

@@ -10,3 +10,5 @@ export * from './product-details';
 export * from './create-customer/chat-drawer-create-customer';
 export * from './send-payment-link';
 export * from './send-template/chat-action-send-template-drawer';
+export * from './view-payment';
+export * from './create-campaigns';

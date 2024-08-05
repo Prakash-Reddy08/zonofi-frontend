@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   TextInput,
@@ -7,13 +7,13 @@ import {
   Text,
 } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import Icon from 'react-native-easy-icon';
 import { SVGS } from '../assets';
 import { useMessageInputCore } from '@zonofi/pubnub-common';
 import { getReplyingToMessage, useAppSelector } from '@zonofi/seller-rtk-store';
 import { ReplyMessageView } from './reply-message-view';
 import { isEmpty } from 'lodash';
 import { ACTUAL_HEIGHT, Strings } from '../constants';
+import { ChatActionsButton, ChatActionsMenu } from './chat-actions-menu';
 
 interface MessageInputProps {
   hidden?: boolean;
@@ -57,6 +57,11 @@ export const MessageInput: React.FC<MessageInputProps> = ({
     setText(newText);
   };
 
+  const [showActionsMenu, setShowActionsMenu] = useState(false);
+  const onHandleShowAction = (isShow: boolean) => {
+    setShowActionsMenu(isShow);
+  };
+
   return hidden ? (
     <View
       style={[
@@ -94,15 +99,16 @@ export const MessageInput: React.FC<MessageInputProps> = ({
     >
       {isReplyMessageExist && <ReplyMessageView message={replyToMessage} />}
       <View
-        style={[globalStyles.flexRowAlCenterJcFlexStart, globalStyles.pH16]}
+        style={[
+          globalStyles.flexRowAlCenterJcFlexStart,
+          globalStyles.pH8,
+          globalStyles.gap4,
+        ]}
       >
-        {/* <Icon
-          type="antdesign"
-          name="pluscircle"
-          color={colors['lightTheme'].brandiesBlue}
-          size={34}
-        /> */}
-
+        <ChatActionsButton
+          isRotated={showActionsMenu}
+          setIsRotated={setShowActionsMenu}
+        />
         <View
           style={[
             globalStyles.flex1,
@@ -165,6 +171,9 @@ export const MessageInput: React.FC<MessageInputProps> = ({
         /> */}
         </View>
       </View>
+      {showActionsMenu && (
+        <ChatActionsMenu onHandleShowAction={onHandleShowAction} />
+      )}
     </View>
   );
 };

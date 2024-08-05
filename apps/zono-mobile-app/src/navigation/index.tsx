@@ -39,6 +39,7 @@ import { PubNubProvider } from 'pubnub-react';
 import React, { useEffect } from 'react';
 import moment from 'moment-timezone';
 import { CustomerStack } from './customer-stack';
+import { SellerActionStack } from './seller-action-stack';
 
 const RootStack = createNativeStackNavigator<RootStackParamList>();
 
@@ -127,6 +128,10 @@ export const SalesAppNavigator = () => {
       <RootStack.Screen
         name={ZONOAPPROUTES.THREADS_STACK}
         component={ThreadsStack}
+      />
+      <RootStack.Screen
+        name={ZONOAPPROUTES.SELLER_ACTION_STACK}
+        component={SellerActionStack}
       />
     </RootStack.Group>
   );

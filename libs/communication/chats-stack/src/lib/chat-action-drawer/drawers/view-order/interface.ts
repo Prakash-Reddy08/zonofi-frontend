@@ -47,6 +47,7 @@ export interface OrderDataLine {
   discountType?: DiscountType;
   discount?: number;
   lineDiscount?: LineDiscount;
+  cfaId?: string;
 }
 
 export type DiscountType = 'percent' | 'direct';

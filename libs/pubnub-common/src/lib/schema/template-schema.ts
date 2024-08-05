@@ -37,7 +37,10 @@ const buttonSchema = z.object({
 export const linkSchema = z.object({
   link: z.string(),
 });
-
+export const documentSchema = z.object({
+  link: z.string(),
+  fileName: z.string().optional(),
+});
 const componentSchema = z.object({
   type: componentTypeSchema,
   example: exampleSchema.optional(),
@@ -51,7 +54,7 @@ const parameterSchema = z.object({
   type: parameterTypeSchema,
   payload: z.string().optional(),
   image: linkSchema.optional(),
-  document: linkSchema.optional(),
+  document: documentSchema.optional(),
 });
 
 const paramsSchema = z.object({

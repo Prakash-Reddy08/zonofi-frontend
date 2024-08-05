@@ -38,6 +38,10 @@ export const FilterContainer: React.FC<FilterContainerProps> = ({
   onSearch,
 }) => {
   const pagerView = React.useRef<PagerView>();
+  const [currentPageIndex, setCurrentPageIndex] = React.useState(0);
+  const onUpdateCurrentPageIndex = (index: number) => {
+    setCurrentPageIndex(index);
+  };
 
   return (
     <View style={[globalStyles.flexColumn, globalStyles.flex1]}>
@@ -57,6 +61,7 @@ export const FilterContainer: React.FC<FilterContainerProps> = ({
           stringInputItemOptions={stringInputItemOptions}
           hideSort={hideSort}
           onPressOption={(index) => {
+            onUpdateCurrentPageIndex(index);
             pagerView?.current?.setPage(index);
           }}
         />
@@ -68,6 +73,7 @@ export const FilterContainer: React.FC<FilterContainerProps> = ({
           stringInputItemOptions={stringInputItemOptions}
           sortFilters={sortFilters}
           onSearch={onSearch}
+          currentPageIndex={currentPageIndex}
         />
       </View>
       <ApplyFilterButton

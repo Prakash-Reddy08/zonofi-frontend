@@ -117,7 +117,7 @@ export const useSmartFilter = () => {
       },
     ],
     [ListInputItemOptions.invoiceStatus]: [
-      { id: 'all', value: 'All', selected: true, eitherOr: true },
+      { id: '', value: 'All', selected: true, eitherOr: true },
       { id: 'PD', value: 'Paid', selected: false, eitherOr: true },
       {
         id: 'P',

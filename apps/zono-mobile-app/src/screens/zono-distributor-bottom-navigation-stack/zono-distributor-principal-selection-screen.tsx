@@ -197,7 +197,12 @@ export const ZonoDistributorPrincipalSelectionScreen: React.FC<
         type: 'sellers',
       })) || [];
     data.push({
-      title: `${linkedWorkSpaces?.length || 0} ${Strings.CONNECTED_SELLERS}`,
+      title: `${
+        linkedWorkSpaces?.length || 0
+      } ${Strings.CONNECTED_SELLERS_X.replace(
+        'X',
+        linkedWorkSpaces?.length > 1 ? 'S' : ''
+      )}`,
       data: sellersWithTypes,
     });
     setData(data);
@@ -207,9 +212,12 @@ export const ZonoDistributorPrincipalSelectionScreen: React.FC<
     <>
       <TopHeader
         headerText="Buy"
-        subHeaderText={`${linkedWorkSpaces?.length ?? 0} ${
-          Strings.PRINCIPLE_ACCOUNT
-        }`}
+        subHeaderText={`${
+          linkedWorkSpaces?.length ?? 0
+        } ${Strings.PRINCIPLE_ACCOUNT_X.replace(
+          'X',
+          linkedWorkSpaces?.length > 1 ? 's' : ''
+        )}`}
         onOpenMenuDrawer={() => {
           navigation?.dispatch(DrawerActions?.toggleDrawer());
         }}

@@ -22,10 +22,10 @@ import {
   colors,
   formatAddress,
   globalStyles,
-  hash,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { isEmpty } from 'lodash';
+import { hash } from '@zonofi/common';
 
 interface SellerCustomerDetailScreenProps {
   navigation: any;
@@ -159,6 +159,10 @@ export const SellerCustomerDetailScreen: React.FC<
     Linking.openURL(`tel:${getSellerCustomer?.telephone?.slice(3) || ''}`);
   };
 
+  const onPressMessage = () => {
+    Linking.openURL(`sms:${getSellerCustomer?.telephone?.slice(3) || ''}`);
+  };
+
   return (
     <View
       style={[
@@ -199,7 +203,7 @@ export const SellerCustomerDetailScreen: React.FC<
               //@ts-ignore
               options={options}
               onPressCall={openDailPaid}
-              onPressMessage={() => {}}
+              onPressMessage={onPressMessage}
             />
             <ThreadDetailSection items={FirmDetailsObj} />
             {!isEmpty(mappedCfsDivisions) && (

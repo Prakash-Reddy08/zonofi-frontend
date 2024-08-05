@@ -7,6 +7,7 @@ import {
   Popover,
   Select,
 } from '@mui/material';
+import { width } from '@mui/system';
 import { DiscountType } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
@@ -72,16 +73,33 @@ export const OrderLevelDiscount = (props: IOrderLevelDiscountProps) => {
         display: 'flex',
         width: '100%',
         justifyContent: 'space-between',
-        marginBottom: 18,
+        marginBottom: 18, gap:10,
       }}
     >
-      <div style={{ fontSize: 16, color: 'white' }}>
-        <span style={{ ...theme.fontConfig.semiBold }}>
+      <div style={{ fontSize: 14, color: 'white' }}>
+        <span style={{ ...theme.fontConfig.semiBold, fontWeight:500, }}>
           Order Level Discount:
         </span>{' '}
         <span style={{ ...theme.fontConfig.regular }}>
           Please enter and apply the discount percentage below
         </span>
+      </div>
+      <div
+        onClick={() => {
+          props.handleClose();
+          
+        }}
+        style={{ cursor: 'pointer' }}
+      >
+        <Image
+          resizeMode="contain"
+          source={{ uri: SHARED_SVGS.CrossIcon }}
+          style={{
+            height: 16,
+            width: 16,
+            tintColor: 'white',
+          }}
+        />{' '}
       </div>
     </div>
   );
@@ -127,13 +145,26 @@ export const OrderLevelDiscount = (props: IOrderLevelDiscountProps) => {
           label="Discount Type"
           //@ts-ignore
           onChange={(e) => setDiscountType(e.target.value)}
-          sx={{ backgroundColor: 'white', height: 28 }}
+          sx={{ backgroundColor: 'white', height: 36, paddingTop: '8px',
+            paddingBottom: '8px', border:'none', borderRadius:0, borderTopLeftRadius:4, borderBottomLeftRadius:4,
+            '& .MuiOutlinedInput-notchedOutline': {
+          border: 'none'
+          },
+          '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+            border: 'none'
+          },
+          '&:hover .MuiOutlinedInput-notchedOutline': {
+            border: 'none'
+          },
+              ...theme.fontConfig.regular, }}
         >
           <MenuItem value="percent">
-            <em>%</em>
+            <em style={{fontSize:14, ...theme.fontConfig.semiBold,
+            fontWeight:500,}}>%</em>
           </MenuItem>
           <MenuItem value="direct">
-            <em>₹</em>
+            <em style={{fontSize:14, ...theme.fontConfig.semiBold,
+            fontWeight:500,}}>₹</em>
           </MenuItem>
         </Select>
         <input
@@ -146,11 +177,13 @@ export const OrderLevelDiscount = (props: IOrderLevelDiscountProps) => {
             borderTopRightRadius: 4,
             borderBottomRightRadius: 4,
             color: '#091E42',
-            paddingTop: 4,
-            paddingBottom: 4,
-            ...theme.fontConfig.bold,
+            paddingTop: 8,
+            paddingBottom: 8,
+            ...theme.fontConfig.semiBold,
+            fontWeight:500,
             fontSize: 14,
             width: 250,
+            paddingLeft:'10px',
           }}
           type="number"
           value={discountInputValue}
@@ -164,7 +197,7 @@ export const OrderLevelDiscount = (props: IOrderLevelDiscountProps) => {
           }}
         />
         {applyBtn()}
-        {cancelBtn()}
+        {/* {cancelBtn()} */}
       </div>
     </div>
   );
@@ -183,10 +216,11 @@ export const OrderLevelDiscount = (props: IOrderLevelDiscountProps) => {
             !_.isUndefined(discountInputValue) &&
             discountInputValue > props?.orderValue
               ? 'grey'
-              : '#0067FF',
+              : 'rgb(52, 167, 232)',
           ...theme.fontConfig.semiBold,
+          fontWeight:500,
           fontSize: 14,
-          height: 28,
+          height: 36,
           color: 'white',
           cursor: 'pointer',
           textTransform: 'none',
@@ -219,7 +253,7 @@ export const OrderLevelDiscount = (props: IOrderLevelDiscountProps) => {
   const cancelBtn = () => (
     <div
       style={{
-        display: 'flex',
+        display: 'none',
         // justifyContent: 'flex-end',
       }}
     >
@@ -249,10 +283,20 @@ export const OrderLevelDiscount = (props: IOrderLevelDiscountProps) => {
         vertical: 'bottom',
         horizontal: 'left',
       }}
+      transformOrigin={{
+        vertical: 'top',
+        horizontal: 'left',
+      }}
       anchorEl={props.anchorEl}
       open={props.openDiscountPopup}
       onClose={() => {
         props.handleClose();
+      }}
+      PaperProps={{
+        style: {
+          transform: 'translateY(-58px)', borderRadius:0, right:26, // Add the bottom offset here
+          transition: 'transform 0.3s ease-in-out',
+        },
       }}
       // trigger={props.children}
     >
@@ -260,8 +304,8 @@ export const OrderLevelDiscount = (props: IOrderLevelDiscountProps) => {
         style={{
           background: '#091E42',
           padding: 16,
-          borderTopLeftRadius: 4,
-          borderTopRightRadius: 4,
+          borderTopLeftRadius: 6,
+          borderTopRightRadius: 6,
         }}
       >
         {header()}

@@ -24,6 +24,8 @@
     android:networkSecurityConfig="@xml/network_security_config"
     android:filterTouchesWhenObscured="true"
     >
+      <meta-data android:name="com.google.firebase.messaging.default_notification_icon"
+        android:resource="@mipmap/ic_notification" />
       <activity
         android:name=".MainActivity"
         android:label="${APP_NAME}"
@@ -43,9 +45,12 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent-filter>
+            <intent-filter>
+              <action android:name="android.intent.action.SEND" />
+              <category android:name="android.intent.category.DEFAULT" />
+              <data android:mimeType="*/*" />
+            </intent-filter>
       </activity>
-      <meta-data android:name="com.google.firebase.messaging.default_notification_icon" 
-      android:resource="@mipmap/ic_launcher_round" />
 
     </application>
     <queries>
@@ -54,6 +59,11 @@
       <!-- If you don't know the MIME type in advance, set "mimeType" to "*/*". -->
       <data android:mimeType="*/*" />
       <!-- <data android:mimeType="text/csv" /> -->
+    </intent>
+    <intent>
+      <action android:name="android.intent.action.SEND" />
+      <!-- If you don't know the MIME type in advance, set "mimeType" to "*/*". -->
+      <data android:mimeType="*/*" />
     </intent>
   </queries>
 </manifest>

@@ -372,11 +372,15 @@ export interface SchemeListMessageItem {
 export interface ActionDrawer {
   open: boolean;
   type: ChatActionType | null;
+  subType?: string;
   suggestions?: string[];
   timetoken?: string;
   entityId?: string;
   customerId?: string;
   isRedirectFromZoAI?: boolean;
+  animations?: boolean;
+  tab?: number;
+  onClickNavigation?: () => void;
 }
 
 export interface BotMessage {
@@ -395,12 +399,15 @@ export enum ChatActionType {
   SEND_ORDERS = 'Send Orders',
   SEND_INVOICES = 'Send Invoices',
   SEND_LEDGER = 'Send Ledger',
+  SEND_CAMPAIGNS = 'Send Campaigns',
   SEND_PAYMENT_REQUEST = 'Send Payment Request',
   REVIEW_PAYMENT_INVOICE = 'Review Invoices',
   CREATE_INVOICE = 'Upload Invoice',
   CREATE_INVOICE_ACTION = 'Upload Invoice Action',
   VIEW_ORDER = 'View Order',
+  VIEW_PAYMENT = 'View Payment',
   DETAILS = 'Details',
+  SUMMARY = 'Summary',
   DOWNLOAD_INVOICE = 'Download Invoice',
   VIEW_INVOICE = 'View Invoice',
   PAYMENT_RECEIVED = 'Payment Received',
@@ -408,4 +415,5 @@ export enum ChatActionType {
   PRODUCT_DETAILS = 'Product Details',
   ACCEPT_CUSTOMER = 'Accept and create Customer',
   SEND_TEMPLATE = 'Send Template',
+  NONE = 'None'
 }

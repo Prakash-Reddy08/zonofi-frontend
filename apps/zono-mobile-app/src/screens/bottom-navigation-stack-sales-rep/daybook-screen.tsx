@@ -114,20 +114,12 @@ export const DayBookScreen: React.FC<
     }
   }, [route]);
 
-  const navigateToOrderDetails = (
-    orderId: number,
-    poFileId?: string,
-    importSource?: string,
-    customerId?: string,
-    fromDaybook?: boolean
-  ) => {
+  const navigateToOrderDetails = (orderId: string, customerId?: string) => {
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
       screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
       params: {
         orderId,
-        poFileId,
-        importSource,
         customerId,
         fromDaybook: true,
       },
@@ -181,6 +173,17 @@ export const DayBookScreen: React.FC<
     return <ComingSoonPlaceholder featureName={Strings.PAYMENTS} />;
   };
 
+  const FourthRoute = (props: { absoluteHeaderHeight: number }) => {
+    return (
+      <CheckInsView
+        navigate={(id) => {}}
+        paddingTop={props?.absoluteHeaderHeight}
+        headerTransparentOnScroll={headerTransparentOnScroll}
+        dateRange={dateRange}
+      />
+    );
+  };
+
   let renderScene: any;
   const commonRoutes = {
     first: FirstRoute,
@@ -195,6 +198,7 @@ export const DayBookScreen: React.FC<
     renderScene = SceneMap({
       ...commonRoutes,
       third: ThirdRoute,
+      fourth: FourthRoute,
     });
   }
 
@@ -209,6 +213,7 @@ export const DayBookScreen: React.FC<
       ...salesSceneList,
       { key: 'second', title: Strings.INVOICES },
       { key: 'third', title: Strings.PAYMENTS },
+      { key: 'fourth', title: Strings.CHECKINS },
     ];
   }
 

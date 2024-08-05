@@ -95,8 +95,15 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
       appliedFilters,
       ListInputItemOptions.cfaPrincipalCustomers
     );
+    const invoiceStatusFilterId = getSelectedFilterIds(
+      appliedFilters,
+      ListInputItemOptions.invoiceStatus
+    )?.[0];
 
-    fetchInvoiceList(selectedInvoiceStatus.id, inviteIdFilter);
+    fetchInvoiceList(
+      selectedInvoiceStatus.id || invoiceStatusFilterId,
+      inviteIdFilter
+    );
   }, [dateRange, appliedFilters, pageNo, selectedInvoiceStatus]);
 
   const fetchInvoiceList = (
@@ -114,6 +121,7 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
       sortBy: sortField?.field ? sortField?.field : 'createdDate',
       sortDirection:
         sortField.direction && sortField?.field ? sortField?.direction : 'DESC',
+      dispatchFilter: isEmpty(invoiceStatusFilter) && isEmpty(inviteIdFilter),
     }).then(() => {
       setLoading(false);
     });
@@ -167,7 +175,7 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
 
   return (
     <>
-      {screen !== 'Daybook' ? (
+      {screen != 'Daybook' ? (
         <View style={[{ height: 'auto' }]}>
           <ScrollView
             horizontal={true}
@@ -223,7 +231,10 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
             ))}
           </ScrollView>
         </View>
-      ) : null}
+      ) : (
+        <></>
+      )}
+
       {pageNo === 1 && loading ? (
         <ListShimmerLoader paddingTop={paddingTop} />
       ) : (

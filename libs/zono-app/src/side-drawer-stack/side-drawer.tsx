@@ -23,28 +23,24 @@ import {
 } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
-import { getFormattedName, titleTruncate } from '../helpers';
+import { getFormattedName } from '../helpers';
 import { ScrollView } from 'react-native-gesture-handler';
 import React from 'react';
-import { InviteUserType } from '../types';
 import { Divider } from 'react-native-paper';
 import { TouchableOpacity } from 'react-native';
-import Icon from 'react-native-easy-icon';
 import { useGetHeaderText } from '../hooks';
+import { titleTruncate } from '@zonofi/common';
+import { InviteUserType } from '../types';
 
 export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
   props
 ) => {
   const user = useAppSelector(getUserData);
-  // const isSalesRoleEnabled = user.inviteUserType === InviteUserType.SALES;
 
   const workspace = getWorkspace(store.getState());
-  const workspaceName = workspace?.spaceName;
   const [fetchProfilePic, profilePicRes] = useLazyGetDocumentsQuery();
   const [height, setHeight] = React.useState(50);
   const loggedInUserType = useGetLoggedInUserType();
-  const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
-
   const { subHeaderText } = useGetHeaderText();
 
   const onLayoutChange = (event: LayoutChangeEvent) => {

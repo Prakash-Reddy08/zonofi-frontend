@@ -15,7 +15,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 
 interface ConversationProps {
-  setDetailsDrawer: (val: boolean) => void;
+  setDetailsDrawer: (val?: boolean) => void;
   addCustomerModal?: () => void;
 }
 
@@ -24,14 +24,14 @@ export const Conversation: React.FC<ConversationProps> = ({
   addCustomerModal,
 }) => {
   const channel = useAppSelector(getCurrentChannel);
-  const { id: currentChannelId, type, isActive } = channel || {};
+  const { id: currentChannelId, type, } = channel || {};
   const threadTypes = [
     ChannelTypeEnum.THREAD,
     ChannelTypeEnum.ISSUETHREAD,
     ChannelTypeEnum.CUSTOMERTHREAD,
   ] as string[];
 
-  const isClosedThread = threadTypes.includes(type) && !isActive;
+  const isClosedThread = threadTypes.includes(type) && !channel?.isActive;
 
   const canType = useMemo(
     () =>
@@ -46,7 +46,7 @@ export const Conversation: React.FC<ConversationProps> = ({
   return (
     <Chat>
       {!_.isEmpty(currentChannelId) && (
-        <ChatHeader openDetailsDrawer={ () => setDetailsDrawer(true)} />
+        <ChatHeader setDetailsDrawer={setDetailsDrawer} />
       )}
       <MessageList addCustomerModal={addCustomerModal} />
       <MessageInput hidden={!canType} />

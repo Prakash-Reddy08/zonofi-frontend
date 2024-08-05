@@ -6,20 +6,19 @@ export const chatActionViewInvoiceConfig: Record<
 > = {
   skuCode: {
     name: 'SKU Code',
-    isHyperlink: true,
   },
   productTitle: {
     name: 'Product Title',
     isComponent: true,
   },
-  batchAndExpiryDate: {
-    name: 'Batch / Expiry Date',
-    isComponent: true,
-  },
-  pts: {
-    name: 'PTS',
-    alignment: 'flex-end',
-  },
+  // batchAndExpiryDate: {
+  //   name: 'Batch / Expiry Date',
+  //   isComponent: true,
+  // },
+  // pts: {
+  //   name: 'PTS',
+  //   alignment: 'flex-end',
+  // },
   orderedQuantity: {
     name: 'Ordered Qty',
     alignment: 'flex-end',
@@ -31,6 +30,7 @@ export const chatActionViewInvoiceConfig: Record<
   taxAmount: {
     name: 'Tax Amt.',
     alignment: 'flex-end',
+    isVisible: false
   },
   invoicedAmount: {
     name: 'Invoiced Amt.',

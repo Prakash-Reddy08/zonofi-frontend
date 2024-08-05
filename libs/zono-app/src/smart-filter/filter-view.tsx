@@ -13,6 +13,7 @@ import PagerView from 'react-native-pager-view';
 import { Ref, forwardRef, useMemo } from 'react';
 import { isEmpty, isUndefined } from 'lodash';
 import { SearchFilterList } from './search-filter-list';
+import { View } from 'react-native';
 
 interface FilterViewProps {
   stringInputItemOptions: StringInputItemOptions[];
@@ -20,6 +21,7 @@ interface FilterViewProps {
   searchListInputItemOptions: ListInputItemOptions[];
   sortFilters: SortFilter[];
   onSearch?: (searchKey: string) => void;
+  currentPageIndex?: number;
 }
 
 export const FilterView = forwardRef(
@@ -32,6 +34,7 @@ export const FilterView = forwardRef(
       sortFilters,
       stringInputItemOptions = [],
       onSearch,
+      currentPageIndex,
     } = props;
 
     const filteredListInputOptions = listInputItemOptions?.filter(
@@ -80,18 +83,24 @@ export const FilterView = forwardRef(
       filteredListInputOptions,
       searchListInputItemOptions,
     ]);
+    const currentPage = useMemo(
+      () => pages?.find((_, index) => index === currentPageIndex),
+      [pages, currentPageIndex]
+    );
 
     return (
-      <PagerView
-        style={[globalStyles.flex60Percent, globalStyles.mH12]}
-        initialPage={0}
-        ref={ref}
-        orientation="vertical"
-        scrollEnabled={false}
-        useNext={false}
-      >
-        {pages}
-      </PagerView>
+      // <PagerView
+      //   style={[globalStyles.flex60Percent, globalStyles.mH12]}
+      //   initialPage={0}
+      //   ref={ref}
+      //   orientation="vertical"
+      //   scrollEnabled={false}
+      //   useNext={false}
+      // >
+      <View style={[globalStyles.flex60Percent, globalStyles.mH12]}>
+        {Boolean(currentPage) && currentPage}
+      </View>
+      // </PagerView>
     );
   }
 );

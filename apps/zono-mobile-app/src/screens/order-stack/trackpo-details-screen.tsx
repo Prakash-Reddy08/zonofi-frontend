@@ -15,7 +15,6 @@ import {
   Toast,
   colors,
   globalStyles,
-  titleTruncate,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
@@ -34,6 +33,7 @@ import {
 import moment from 'moment';
 import { useFocusEffect } from '@react-navigation/native';
 import _ from 'lodash';
+import { titleTruncate } from '@zonofi/common';
 
 export const TrackPODetailsScreen: React.FC<
   OrderStackNavProps<'TrackPODetailsScreen'>

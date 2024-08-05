@@ -55,6 +55,7 @@ export const CalendarComponent: React.FC<Props> = ({
           setHighlight(true);
           calendar?.setOpen(true);
         }}
+        open={calendar?.open}
         onClose={() => {
           setHighlight(false);
           calendar?.setOpen(false);

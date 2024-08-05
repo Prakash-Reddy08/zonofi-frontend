@@ -11,7 +11,8 @@ export type toastDataType = {
     | 'approved'
     | 'sent'
     | 'uploaded'
-    | 'notified';
+    | 'notified'
+    | 'parsed';
   entity:
     | 'folder'
     | 'channel'
@@ -20,7 +21,8 @@ export type toastDataType = {
     | 'order'
     | 'file'
     | `input`
-    | 'buyer';
+    | 'buyer'
+    | 'ledger';
   status?: MultiToastType;
 };
 

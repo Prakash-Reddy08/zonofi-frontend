@@ -52,6 +52,7 @@ interface AddProductToOrderSearchViewProps {
   onRemapProduct: (product: ProductVariants) => void;
   searchType: AddProductToOrderModalType;
   customerId: string;
+  cfaId: string;
 }
 
 export const AddProductToOrderSearchView: React.FC<
@@ -64,6 +65,7 @@ export const AddProductToOrderSearchView: React.FC<
   onRemapProduct,
   searchType,
   customerId,
+  cfaId,
 }) => {
   const [fetchProducts, fetchProductsResponse] = useGetProductsListMutation();
   const [fetchProductsByTeamMember, productsByTeamMemberResponse] =
@@ -86,7 +88,7 @@ export const AddProductToOrderSearchView: React.FC<
     resetPageNo: () => {},
     searchKey: searchKey,
     customerId: customerId,
-    cfaId: !isDistributor ? orderLines?.[0]?.cfaId : null,
+    cfaId: !isDistributor ? cfaId : null,
   });
 
   const renderItem = (item: ProductVariants) => {
@@ -98,7 +100,7 @@ export const AddProductToOrderSearchView: React.FC<
       <ProductsInfoCard
         type={ProductCardType.ORDER}
         isRemap={searchType === AddProductToOrderModalType.REMAP_PRODUCT}
-        onPress={() => {}}
+        onProductCardPress={() => {}}
         item={item}
         orderLine={foundOrderLine || defaultOrderLine}
         onSave={onSave}
