@@ -520,7 +520,7 @@ export const customersApi = Api.injectEndpoints({
               dispatch(
                 addListInputItems({
                   inputItems: cfaInputItems,
-                  key: ListInputItemOptions.cfa,
+                  key: ListInputItemOptions.salesCfa,
                 })
               );
               // update the assigned custoemrs list

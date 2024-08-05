@@ -2,6 +2,7 @@ import { DrawerActions, useFocusEffect } from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list/src';
 import {
   ListInputItemOptions,
+  clearAppliedFilter,
   dispatch,
   getAppliedFilters,
   getUserData,
@@ -83,7 +84,7 @@ export const CustomersScreen = ({ navigation, route }) => {
   const filerList = React.useMemo(
     () =>
       isSales
-        ? [ListInputItemOptions.cfa]
+        ? [ListInputItemOptions.salesCfa]
         : [
             ListInputItemOptions.divisions,
             ListInputItemOptions.customerStatus,
@@ -275,6 +276,14 @@ export const CustomersScreen = ({ navigation, route }) => {
     getCustomerDivisions();
   }, []);
 
+  useFocusEffect(
+    React.useCallback(() => {
+      return () => {
+        dispatch(clearAppliedFilter());
+      };
+    }, [])
+  );
+  
   useFocusEffect(() => {
     dispatch(updateSelectedPrincipal());
     dispatch(updateIsDistributorFlow(false));
