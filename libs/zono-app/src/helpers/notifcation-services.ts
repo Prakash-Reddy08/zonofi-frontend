@@ -2,6 +2,8 @@ import notifee, { EventType } from '@notifee/react-native';
 import { NavigationService } from './navigation-service';
 import { ZONOAPPROUTES } from '../constants';
 import messaging from '@react-native-firebase/messaging';
+import { ImportSourceEnum } from '../types';
+import { dispatch, updateSelectedPrincipal } from '@zonofi/seller-rtk-store';
 
 export const useNotificationServices = () => {
   async function onDisplayNotification(
@@ -36,35 +38,44 @@ export const useNotificationServices = () => {
   }
 
   const navigateToOrderDetailScreen = (
-    orderId: string | number | object,
-    customerId: string | number | object,
+    workspaceId?: string | number | object,
+    orderId?: string | number | object,
+    customerId?: string | number | object,
     pofileId?: string | number | object,
     importSource?: string | number | object
   ) => {
-    if (orderId) {
-      NavigationService.navigate(ZONOAPPROUTES.ORDER_STACK, {
-        screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
-        params: {
-          orderId,
-          customerId,
-        },
-      });
-    }
+    dispatch(
+      updateSelectedPrincipal({
+        principalWorkspaceId: String(workspaceId),
+        inviteId: String(customerId),
+        customerName: '',
+        id: '',
+        workspaceId: '',
+      })
+    );
+    NavigationService.navigate(ZONOAPPROUTES.ORDER_STACK, {
+      screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
+      params: {
+        orderId: importSource == ImportSourceEnum.MANUAL ? orderId : pofileId,
+      },
+    });
   };
 
   const foregroundEventListener = () => {
     return notifee.onForegroundEvent(({ type, detail }) => {
       switch (type) {
         case EventType.PRESS:
+          const { data } = detail.notification;
           if (
-            typeof detail.notification.data?.id === 'string' ||
-            typeof detail.notification.data?.orderId === 'string'
+            typeof data?.id === 'string' ||
+            typeof data?.orderId === 'string'
           ) {
             navigateToOrderDetailScreen(
-              detail.notification.data?.orderId,
-              detail.notification.data?.pofileId,
-              detail.notification.data?.importSource,
-              detail.notification.data?.customerId
+              data?.principalWorkspaceId,
+              data?.orderId,
+              data?.inviteId,
+              data?.poNumber,
+              data?.orderType
             );
           }
           break;
@@ -82,7 +93,7 @@ export const useNotificationServices = () => {
         );
       });
     } catch (error) {
-      return null;
+      return () => {};
     }
   };
 
@@ -94,16 +105,15 @@ export const useNotificationServices = () => {
     const initialNotification = await notifee.getInitialNotification();
 
     if (initialNotification) {
-      if (initialNotification.notification?.data?.id) {
-        NavigationService.navigate(ZONOAPPROUTES.ORDER_STACK, {
-          screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
-          params: {
-            orderId:
-              initialNotification.notification.data?.id ||
-              initialNotification.notification.data?.pofileId,
-            customerId: initialNotification.notification.data?.customerIds,
-          },
-        });
+      const { data } = initialNotification.notification;
+      if (typeof data?.id === 'string' || typeof data?.orderId === 'string') {
+        navigateToOrderDetailScreen(
+          data?.principalWorkspaceId,
+          data?.orderId,
+          data?.inviteId,
+          data?.poNumber,
+          data?.orderType
+        );
       }
     }
   }
@@ -112,17 +122,35 @@ export const useNotificationServices = () => {
     messaging()
       .getInitialNotification()
       .then(async (notification) => {
+        const { data } = notification || {};
         if (
-          notification &&
-          (typeof notification?.data?.id === 'string' ||
-            typeof notification?.data?.orderId === 'string')
+          data &&
+          (typeof data?.id === 'string' || typeof data?.orderId === 'string')
         ) {
           navigateToOrderDetailScreen(
-            notification.data?.orderId,
-            notification.data?.id
+            data?.principalWorkspaceId,
+            data?.orderId,
+            data?.inviteId,
+            data?.poNumber,
+            data?.orderType
           );
         }
       });
+  };
+
+  const onBackgroundNotification = () => {
+    messaging().onNotificationOpenedApp((remoteMessage) => {
+      const { data } = remoteMessage;
+      if (typeof data?.id === 'string' || typeof data?.orderId === 'string') {
+        navigateToOrderDetailScreen(
+          data?.principalWorkspaceId,
+          data?.orderId,
+          data?.inviteId,
+          data?.poNumber,
+          data?.orderType
+        );
+      }
+    });
   };
 
   return {
@@ -131,5 +159,6 @@ export const useNotificationServices = () => {
     onAppBootstrap,
     onAppOpenedInitialiNotification,
     onMessagingInitialNotification,
+    onBackgroundNotification,
   };
 };

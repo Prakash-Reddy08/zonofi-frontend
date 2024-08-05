@@ -22,7 +22,6 @@ import SpInAppUpdates, {
   IAUUpdateKind,
   StartUpdateOptions,
 } from 'sp-react-native-in-app-updates';
-// import Config from 'react-native-ultimate-config';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 const theme = {
@@ -42,6 +41,7 @@ const App = () => {
     onAppBootstrap,
     onAppOpenedInitialiNotification,
     onNotificationListener,
+    onBackgroundNotification,
   } = useNotificationServices();
   // const [riskDetected, setRiskDetected] = useState(false);
   // const [risk, setRisk] = useState('');
@@ -101,6 +101,7 @@ const App = () => {
   React.useEffect(() => {
     onAppBootstrap();
     onAppOpenedInitialiNotification();
+    onBackgroundNotification();
     const unsubforegroundEventListener = foregroundEventListener();
     const unsubNotificationListener = onNotificationListener();
 

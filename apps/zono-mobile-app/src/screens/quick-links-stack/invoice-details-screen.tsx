@@ -304,6 +304,7 @@ export const InvoiceDetailsScreen: React.FC<
       <InvoiceDownloadModal
         ref={invoiceDownloadModalRef}
         invoices={[
+          //@ts-ignore
           {
             invoiceId: invoiceDetailsRes.data?.id,
             invoiceNumber: invoiceDetailsRes.data?.docNumber,
