@@ -86,7 +86,7 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
         onHandleShowAction(false);
         //@ts-ignore
         navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
-          screen: ZONOAPPROUTES.INVOICE_LIST_SCREEN,
+          screen: ZONOAPPROUTES.LIST_SCREEN,
           params: {
             screenName: ZONOAPPROUTES.CONVERSATION_SCREEN,
             type: Strings.PRICE,
@@ -110,7 +110,7 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
         onHandleShowAction(false);
         //@ts-ignore
         navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
-          screen: ZONOAPPROUTES.INVOICE_LIST_SCREEN,
+          screen: ZONOAPPROUTES.LIST_SCREEN,
           params: {
             screenName: ZONOAPPROUTES.CONVERSATION_SCREEN,
             type: Strings.INVOICE,

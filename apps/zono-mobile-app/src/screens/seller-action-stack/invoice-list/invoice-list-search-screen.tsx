@@ -15,8 +15,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { SellerActionStackNavProps } from 'apps/zono-mobile-app/src/navigation';
 
-export const InvoiceListSearchScreen: React.FC<
-  SellerActionStackNavProps<'InvoiceListSearchScreen'>
+export const ListSearchScreen: React.FC<
+  SellerActionStackNavProps<'ListSearchScreen'>
 > = ({ navigation, route }) => {
   const insets = useSafeAreaInsets();
   const { type } = route.params;

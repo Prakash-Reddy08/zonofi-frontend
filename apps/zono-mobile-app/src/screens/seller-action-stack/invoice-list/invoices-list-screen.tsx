@@ -23,8 +23,8 @@ import { Divider } from 'react-native-paper';
 import { isEmpty } from 'lodash';
 import { SellerActionStackNavProps } from 'apps/zono-mobile-app/src/navigation';
 
-export const InvoicesListScreen: FC<
-  SellerActionStackNavProps<'InvoicesListScreen'>
+export const ListScreen: FC<
+  SellerActionStackNavProps<'ListScreen'>
 > = ({ navigation, route }) => {
   const forceRender = new RNAnimated.Value(0);
   const [totalItems, setTotalItems] = useState<number>(0);
@@ -40,7 +40,7 @@ export const InvoicesListScreen: FC<
   }, [screenName]);
 
   const handleContinuePress = () => {
-    navigation.navigate(ZONOAPPROUTES.INVOICE_PREVIEW_SCREEN, {
+    navigation.navigate(ZONOAPPROUTES.PREVIEW_SCREEN, {
       data: allSelectedItems,
       channel: channel,
       type,
@@ -49,7 +49,7 @@ export const InvoicesListScreen: FC<
 
   const handleSearchModalPress = () => {
     //@ts-ignore
-    navigation.navigate(ZONOAPPROUTES.INVOICE_LIST_SEARCH_SCREEN, {
+    navigation.navigate(ZONOAPPROUTES.LIST_SEARCH_SCREEN, {
       type,
       isHideAddToCartOrOrder: true,
     });

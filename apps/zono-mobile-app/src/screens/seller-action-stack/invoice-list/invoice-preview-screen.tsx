@@ -119,8 +119,8 @@ const formatCountText = (type: string, count: number) => {
   }`;
 };
 
-export const InvoicePreviewScreen: FC<
-  SellerActionStackNavProps<'InvoicePreviewScreen'>
+export const PreviewScreen: FC<
+  SellerActionStackNavProps<'PreviewScreen'>
 > = ({ navigation, route }) => {
   const { data, channel, type, isHideAddToCartOrOrder } = route.params;
   const [selectedItems, setSelectedItems] = useState<any[]>(data || []);
