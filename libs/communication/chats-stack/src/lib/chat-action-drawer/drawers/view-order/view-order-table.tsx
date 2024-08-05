@@ -7,6 +7,7 @@ import {
   Theme,
   ThemeContext,
   amountValidate,
+  CustomSvg,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useEffect, useRef, useState } from 'react';
@@ -19,6 +20,15 @@ import {
   BeforeConfirmedOrderStatuses,
 } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
+import {
+  Button,
+  ClickAwayListener,
+  Grow,
+  MenuItem,
+  MenuList,
+  Paper,
+  Popper,
+} from '@mui/material';
 
 interface ViewOrderTableProps {
   columnConfig: Record<string, ColumnConfig>;
@@ -139,7 +149,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
         }
         return {
           ...item,
-          sNo: index + 1,
+          sNo: <span style={{fontSize:'14px'}}>{index + 1 }</span> ,
           packSize: item?.packSize,
           skuCode: (
             <div
@@ -318,7 +328,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
             <span style={{ textAlign: 'right', display: 'block' }}>
               <span
                 className="comms-font-size-regular"
-                style={{ ...theme.fontConfig.bold }}
+                style={{ ...theme.fontConfig.semiBold, fontWeight:500 }}
               >
                 {discount
                   ? getFormattedAmount(item?.discountedTotal)
@@ -327,7 +337,8 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
               {item?.total - item?.discountedTotal ? (
                 <span
                   style={{
-                    ...theme.fontConfig.semiBold,
+                    ...theme.fontConfig.semiBold, 
+                    fontWeight:500,
                     color: '#2ABB7F',
                     display: 'block',
                     fontSize: 12,
@@ -347,15 +358,45 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
             ) : isEdit ? (
               <Popup
                 trigger={
-                  <span
-                    style={{
-                      color: '#9295a5',
-                      fontSize: 24,
-                      cursor: 'pointer',
-                    }}
-                  >
-                    &#8942;
-                  </span>
+                  // <span
+                  //   style={{
+                  //     color: '#6265a5',
+                  //     fontSize: 20,
+                  //     cursor: 'pointer',
+                  //   }}
+                  // >
+                  //   &#8942;
+                  // </span>
+                  <Button
+              
+              id="composition-button"
+              
+              style={{ minWidth: 'unset' }}
+              sx={
+                {
+                      '&.MuiButton-root:hover': {
+                        background: '#DCF0FB 0% 0% no-repeat padding-box',
+                      },
+                      padding: '0px 0px',
+                      minWidth: '32px',
+                      marginRight: '12px',
+                    }
+              }
+            >
+              {/* <img
+                src={SHARED_SVGS.KebabMenuIcon2}
+                style={{ width: 30, height: 30 }}
+              /> */}
+              <CustomSvg
+                svg={SHARED_SVGS.KebabMenuIcon2}
+                height={30}
+                width={30}
+                colors={{
+                  fill: theme.filter.text,
+                }}
+              />
+              {/* <MoreVertIcon /> */}
+            </Button>
                 }
                 position={['left bottom']}
                 on={['click']}
@@ -371,7 +412,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                     flexDirection: 'column',
                     justifyContent: 'end',
                     alignItems: 'center',
-                    gap: 4,
+                    gap: 0,
                     backgroundColor: '#fff',
                     border: '1px solid #efefef',
                     boxShadow: '0px 2px 10px 3px #0000001c',
@@ -409,7 +450,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                         padding: 8,
                         cursor: 'pointer',
                         display: 'flex',
-                        gap: 10,
+                        gap: 4,
                         alignItems: 'center',
                         ...theme.fontConfig.regular,
                       }}
@@ -425,7 +466,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                         width={24}
                         height={24}
                       />
-                      <span className="comms-font-size-small">Delete</span>
+                      <span className="comms-font-size-small" style={{paddingRight:'8px'}}>Delete</span>
                     </div>
                   )}
                 </div>
@@ -531,7 +572,7 @@ const InputField = ({
           display: 'flex',
           borderRadius: 4,
           borderWidth: 1,
-          borderColor: activeInput ? '#0067FF' : `${theme.secondary}80`,
+          borderColor: activeInput ? '#0067FF' : '#DCDFE4',
           borderStyle: 'solid',
           minWidth: 40,
           maxWidth: 65,
@@ -545,7 +586,7 @@ const InputField = ({
       >
         {prefix && (
           <span
-            style={{ paddingLeft: 10, paddingRight:0, paddingTop: 4, paddingBottom: 4 }}
+            style={{ paddingLeft: 10, paddingRight:0, paddingTop: 8, paddingBottom: 8 }}
             className="comms-font-size-small"
           >
             {prefix}
@@ -558,8 +599,9 @@ const InputField = ({
             width: '100%',
             background: 'inherit',
             padding: 4,
-            paddingTop: 6,
-            paddingBottom: 6,
+            paddingTop: 8,
+            paddingBottom: 8,
+            paddingLeft:0,
           }}
           className="comms-font-size-small"
           ref={ref}
