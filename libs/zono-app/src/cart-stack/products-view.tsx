@@ -23,7 +23,6 @@ import {
   useGetLoggedInUserType,
   useGetProductsList,
   useGetProductsListMutation,
-  useLazyCollectionListQuery,
   useLazyListCartQuery,
 } from '@zonofi/seller-rtk-store';
 import _, { isUndefined } from 'lodash';
@@ -65,7 +64,6 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     useGetCfaProductsListMutation();
 
   const [fetchCart] = useLazyListCartQuery();
-  const [collectionList] = useLazyCollectionListQuery();
 
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
@@ -165,12 +163,6 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
       });
     }
   };
-
-  useEffect(() => {
-    collectionList({
-      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
-    });
-  }, []);
 
   useEffect(() => {
     if (refreshing) {

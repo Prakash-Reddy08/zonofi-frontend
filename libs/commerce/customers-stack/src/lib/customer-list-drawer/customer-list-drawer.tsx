@@ -208,6 +208,7 @@ export const CustomerListDrawer: React.FC<CustomerListDrawerProps> = ({
             headerPaddingLeft={32}
             rowPaddingLeft={32}
             overrideCellWidth={true}
+            showFixedColumnShadow={true}
           />
         )}
       </div>

@@ -270,3 +270,10 @@ export enum OrderDiscountLevel {
   ITEM = 'item',
   ORDER = 'order',
 }
+
+export enum OrderEditActionType {
+  PRICE = 'price',
+  QUANTITY = 'quantity',
+  DISCOUNT = 'discount',
+  REMAP = 'remap',
+}

@@ -29,7 +29,8 @@ export type ColumnKey =
   | ChatActionSendPricesEditColumnKey
   | ZoeyPendingInvoiceColumnKey
   | PriceListColumnKey
-  | PriceProductListColumnKey;
+  | PriceProductListColumnKey
+  | ChatActionViewCampaignColumnKey;
 
 export type PriceListColumnKey =
   | 'name'
@@ -167,6 +168,20 @@ export type ChatActionViewPaymentColumnKey =
   | 'amountCleared'
   | 'totalSettled'
   | 'totalPending';
+
+export type ChatActionViewProductsColumnKey =
+  | 'skuCode'
+  | 'productTitle'
+  | 'moq'
+  | 'margin'
+  | 'tax'
+  | 'price';
+
+export type ChatActionViewCampaignColumnKey =
+  | 'campaignName'
+  | 'createdDate'
+  | 'products'
+  | 'action';
 
 export type CustomerReturnDetailsColumnKey =
   | 'batchNumber'
@@ -1045,6 +1060,8 @@ export type TableKey =
   | 'chatActionSendPricesEdit'
   | 'chatActionViewOrder'
   | 'chatActionViewOrderEdit'
+  | 'chatActionViewProducts'
+  | 'chatActionViewCampaigns'
   | 'chatActionSendInvoices'
   | 'chatActionSendLedger'
   | 'chatActionSendSchemes'

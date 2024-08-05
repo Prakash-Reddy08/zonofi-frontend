@@ -32,6 +32,7 @@ const extractDataFromOrder = (
     createdByName,
     distributorName,
     distributorFirmName,
+    fullFillmentLocationId,
   } = data || {};
   const orderlines: ComOrderDataLine[] = lines?.map((line) => {
     const {
@@ -69,7 +70,6 @@ const extractDataFromOrder = (
       productVariantId: productVariant?.id,
       deleted: false,
       isEdited: false,
-
       discountedPrice: Number(discountedUnitPrice),
       discountedTotal: Number(discountedLinePriceWithTax),
       promotionIds: promotionIds,
@@ -102,6 +102,7 @@ const extractDataFromOrder = (
     customerName: distributorFirmName || distributorName || customerName || '',
     total: Number(total),
     notifyToBuyer: Boolean(notifyToBuyer),
+    cfaId: fullFillmentLocationId,
   };
 };
 
@@ -198,6 +199,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): ComOrderData => {
     customerName: customerFirmName || customerName,
     total: Number(total),
     notifyToBuyer: Boolean(notifyToBuyer),
+    cfaId: lines[0].cfaId,
   };
 };
 

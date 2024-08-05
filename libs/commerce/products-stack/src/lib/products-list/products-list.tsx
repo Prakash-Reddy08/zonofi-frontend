@@ -1075,6 +1075,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       currentActiveIndex={tableParams.currentActiveIndex}
       listItemRefs={tableParams.listItemRefs}
       wrapperClassName="fixActionColumn"
+      showFixedColumnShadow={onSelect && true}
     />
   );
 };
