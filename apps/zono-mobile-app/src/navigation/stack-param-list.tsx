@@ -1,6 +1,6 @@
 import { RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Invoice, RecentSearchTypes } from '@zonofi/seller-rtk-store';
+import { RecentSearchTypes } from '@zonofi/seller-rtk-store';
 import { DateRange, RouteDataType } from '@zonofi/zono-app';
 
 /**
@@ -746,6 +746,7 @@ export type SellerActionStackParamList = {
  * @property route - Represents the route prop provided by the React Navigation library for the specified screen.
  *   - The type of the route prop corresponds to the navigation parameters defined in SellerActionStackParamList for the given screen.
  */
+
 export type SellerActionStackNavProps<
   T extends keyof SellerActionStackParamList
 > = {

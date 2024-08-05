@@ -2,7 +2,6 @@ import React from 'react';
 import { SafeAreaView, Animated as RNAnimated } from 'react-native';
 import {
   ACTUAL_WIDTH,
-  CustomerCFAsDivisionSelectionModal,
   CustomerFirmAddressView,
   CustomerFirmCFAsDivisionView,
   CustomerFirmDetailsView,
@@ -12,7 +11,6 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
-import Icon from 'react-native-easy-icon';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { CustomerStackNavProps } from '../../navigation';
 

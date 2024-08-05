@@ -21,7 +21,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Divider } from 'react-native-paper';
 import { isEmpty } from 'lodash';
-import { SellerActionStackNavProps } from 'apps/zono-mobile-app/src/navigation';
+import { SellerActionStackNavProps } from '../../../navigation';
 
 interface RemoveButtonProps {
   onRemove: (item: any) => void;
@@ -119,9 +119,10 @@ const formatCountText = (type: string, count: number) => {
   }`;
 };
 
-export const PreviewScreen: FC<
-  SellerActionStackNavProps<'PreviewScreen'>
-> = ({ navigation, route }) => {
+export const PreviewScreen: FC<SellerActionStackNavProps<'PreviewScreen'>> = ({
+  navigation,
+  route,
+}) => {
   const { data, channel, type, isHideAddToCartOrOrder } = route.params;
   const [selectedItems, setSelectedItems] = useState<any[]>(data || []);
   const loader = useAppSelector(getLoaderState);

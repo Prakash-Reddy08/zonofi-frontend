@@ -28,7 +28,6 @@ import {
   AcceptOrder,
   AddProductToOrderModalType,
   DiscountType,
-  InviteUserType,
   ListShimmerLoader,
   MoreOptionTootlip,
   OrderDetailSummaryCard,
