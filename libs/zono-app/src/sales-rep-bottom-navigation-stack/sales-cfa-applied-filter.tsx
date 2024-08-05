@@ -1,5 +1,4 @@
 import { ScrollView } from 'react-native';
-import { globalStyles } from '../styles';
 import React from 'react';
 import {
   InputItem,
@@ -57,12 +56,9 @@ export const SalesCfaAppliedFilter: React.FC<Props> = ({ openFilters }) => {
   );
 
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-    >
+    <ScrollView horizontal showsHorizontalScrollIndicator={false}>
       {selectedSalesCfa.map((item, index) => (
-        <FilterChip 
+        <FilterChip
           key={index}
           filterText={item.value}
           onClear={() => onClear(item)}

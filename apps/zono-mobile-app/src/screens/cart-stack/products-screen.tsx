@@ -22,7 +22,6 @@ import {
   getSelectedPrincipalAccount,
   getIsDistributorFlow,
 } from '@zonofi/seller-rtk-store';
-import _ from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   ProductsScreenFilterModal,
