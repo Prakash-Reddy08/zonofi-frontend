@@ -39,7 +39,7 @@ const App = () => {
   const {
     foregroundEventListener,
     onAppBootstrap,
-    onAppOpenedInitialiNotification,
+    onAppOpenedInitialNotification,
     onNotificationListener,
     onBackgroundNotification,
   } = useNotificationServices();
@@ -100,7 +100,7 @@ const App = () => {
 
   React.useEffect(() => {
     onAppBootstrap();
-    onAppOpenedInitialiNotification();
+    onAppOpenedInitialNotification();
     onBackgroundNotification();
     const unsubforegroundEventListener = foregroundEventListener();
     const unsubNotificationListener = onNotificationListener();

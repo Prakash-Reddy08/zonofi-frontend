@@ -6,22 +6,24 @@ import { ImportSourceEnum } from '../types';
 import { dispatch, updateSelectedPrincipal } from '@zonofi/seller-rtk-store';
 
 export const useNotificationServices = () => {
-  async function onDisplayNotification(
+  const createChannel = async () => {
+    return notifee.createChannel({
+      id: 'orders',
+      name: 'Orders',
+      sound: 'default',
+    });
+  };
+
+  const displayNotification = async (
     title: string,
     body: string,
     data: { [key: string]: string | number | object }
-  ) {
+  ) => {
     try {
-      const channelId = await notifee.createChannel({
-        id: 'orders',
-        name: 'Orders',
-        sound: 'default',
-      });
-
-      // Display a notification
+      const channelId = await createChannel();
       await notifee.displayNotification({
-        title: title,
-        body: body,
+        title,
+        body,
         android: {
           channelId,
           smallIcon: 'ic_launcher',
@@ -30,12 +32,12 @@ export const useNotificationServices = () => {
           },
           sound: 'default',
         },
-        data: data,
+        data,
       });
     } catch (error) {
-      console.log('error ::---->', error);
+      console.error('Error displaying notification:', error);
     }
-  }
+  };
 
   const navigateToOrderDetailScreen = (
     workspaceId?: string | number | object,
@@ -56,100 +58,62 @@ export const useNotificationServices = () => {
     NavigationService.navigate(ZONOAPPROUTES.ORDER_STACK, {
       screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
       params: {
-        orderId: importSource == ImportSourceEnum.MANUAL ? orderId : pofileId,
+        orderId: importSource === ImportSourceEnum.MANUAL ? orderId : pofileId,
       },
     });
   };
 
+  const handleNotificationPress = (data: any) => {
+    if (typeof data?.id === 'string' || typeof data?.orderId === 'string') {
+      navigateToOrderDetailScreen(
+        data?.principalWorkspaceId,
+        data?.orderId,
+        data?.inviteId,
+        data?.poNumber,
+        data?.orderType
+      );
+    }
+  };
+
   const foregroundEventListener = () => {
     return notifee.onForegroundEvent(({ type, detail }) => {
-      switch (type) {
-        case EventType.PRESS:
-          const { data } = detail.notification;
-          if (
-            typeof data?.id === 'string' ||
-            typeof data?.orderId === 'string'
-          ) {
-            navigateToOrderDetailScreen(
-              data?.principalWorkspaceId,
-              data?.orderId,
-              data?.inviteId,
-              data?.poNumber,
-              data?.orderType
-            );
-          }
-          break;
+      if (type === EventType.PRESS) {
+        handleNotificationPress(detail.notification.data);
       }
     });
   };
 
   const onNotificationListener = () => {
-    try {
-      return messaging().onMessage(async (remoteMessage) => {
-        await onDisplayNotification(
-          remoteMessage.notification.title,
-          remoteMessage.notification.body,
-          { ...remoteMessage.data }
-        );
-      });
-    } catch (error) {
-      return () => {};
+    return messaging().onMessage(async (remoteMessage) => {
+      await displayNotification(
+        remoteMessage.notification.title,
+        remoteMessage.notification.body,
+        { ...remoteMessage.data }
+      );
+    });
+  };
+
+  const onAppBootstrap = async () => {
+    await messaging().registerDeviceForRemoteMessages();
+  };
+
+  const onAppOpenedInitialNotification = async () => {
+    const initialNotification = await notifee.getInitialNotification();
+    if (initialNotification) {
+      handleNotificationPress(initialNotification.notification.data);
     }
   };
 
-  async function onAppBootstrap() {
-    await messaging().registerDeviceForRemoteMessages();
-  }
-
-  async function onAppOpenedInitialiNotification() {
-    const initialNotification = await notifee.getInitialNotification();
-
-    if (initialNotification) {
-      const { data } = initialNotification.notification;
-      if (typeof data?.id === 'string' || typeof data?.orderId === 'string') {
-        navigateToOrderDetailScreen(
-          data?.principalWorkspaceId,
-          data?.orderId,
-          data?.inviteId,
-          data?.poNumber,
-          data?.orderType
-        );
-      }
+  const onMessagingInitialNotification = async () => {
+    const notification = await messaging().getInitialNotification();
+    if (notification?.data) {
+      handleNotificationPress(notification.data);
     }
-  }
-
-  const onMessagingInitialNotification = () => {
-    messaging()
-      .getInitialNotification()
-      .then(async (notification) => {
-        const { data } = notification || {};
-        if (
-          data &&
-          (typeof data?.id === 'string' || typeof data?.orderId === 'string')
-        ) {
-          navigateToOrderDetailScreen(
-            data?.principalWorkspaceId,
-            data?.orderId,
-            data?.inviteId,
-            data?.poNumber,
-            data?.orderType
-          );
-        }
-      });
   };
 
   const onBackgroundNotification = () => {
-    messaging().onNotificationOpenedApp((remoteMessage) => {
-      const { data } = remoteMessage;
-      if (typeof data?.id === 'string' || typeof data?.orderId === 'string') {
-        navigateToOrderDetailScreen(
-          data?.principalWorkspaceId,
-          data?.orderId,
-          data?.inviteId,
-          data?.poNumber,
-          data?.orderType
-        );
-      }
+    return messaging().onNotificationOpenedApp((remoteMessage) => {
+      handleNotificationPress(remoteMessage.data);
     });
   };
 
@@ -157,7 +121,7 @@ export const useNotificationServices = () => {
     foregroundEventListener,
     onNotificationListener,
     onAppBootstrap,
-    onAppOpenedInitialiNotification,
+    onAppOpenedInitialNotification,
     onMessagingInitialNotification,
     onBackgroundNotification,
   };
