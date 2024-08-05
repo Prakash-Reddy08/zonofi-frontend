@@ -263,6 +263,7 @@ export enum ChatActionType {
   SEND_ORDERS = 'Send Orders',
   SEND_INVOICES = 'Send Invoices',
   SEND_LEDGER = 'Send Ledger',
+  SEND_CAMPAIGNS = 'Send Campaigns',
   SEND_PAYMENT_REQUEST = 'Send Payment Request',
   REVIEW_PAYMENT_INVOICE = 'Review Invoices',
   CREATE_INVOICE = 'Upload Invoice',

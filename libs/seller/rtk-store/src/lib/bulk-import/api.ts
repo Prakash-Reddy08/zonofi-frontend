@@ -5,6 +5,7 @@ import {
   BulkImportListRequest,
   BulkImportListResponse,
   BulkUploadRequest,
+  DownloadErpUploadedFileRequest,
   ERPUploadBatchUpdateRequest,
   ERPUploadBatchUpdateResponse,
   ErpFileUploadRequest,
@@ -71,6 +72,17 @@ export const bulkImportApi = Api.injectEndpoints({
         };
       },
     }),
+    downloadErpUploadedFile: builder.mutation<
+      any,
+      DownloadErpUploadedFileRequest
+    >({
+      query(arg) {
+        return {
+          url: `mdm-integration/erp-sync/details/file-download/${arg?.id}`,
+          params: arg?.params,
+        };
+      },
+    }),
     erpUploadBatchDetails: builder.mutation<
       ErpUploadBatchDetailsResponse,
       ErpUploadBatchDetailsRequest
@@ -107,4 +119,5 @@ export const {
   useListErpUploadsMutation,
   useErpUploadBatchDetailsMutation,
   useErpUploadBatchUpdateMutation,
+  useDownloadErpUploadedFileMutation,
 } = bulkImportApi;

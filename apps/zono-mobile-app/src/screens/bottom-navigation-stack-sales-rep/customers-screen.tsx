@@ -80,6 +80,17 @@ export const CustomersScreen = ({ navigation, route }) => {
 
   const [loading, setLoading] = useState(false);
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const filerList = React.useMemo(
+    () =>
+      isSales
+        ? [ListInputItemOptions.cfa]
+        : [
+            ListInputItemOptions.divisions,
+            ListInputItemOptions.customerStatus,
+            ListInputItemOptions.onboardingStatus,
+          ],
+    [isSales]
+  );
 
   const fetchCustomersData = async () => {
     setLoading(true);
@@ -150,9 +161,22 @@ export const CustomersScreen = ({ navigation, route }) => {
   };
 
   const fetchAssignedCustomersData = () => {
+    const cfaIds = ((
+      appliedFilters?.listInputItem &&
+      appliedFilters?.listInputItem[ListInputItemOptions.cfa]?.filter(
+        (x) => x.selected
+      )
+    )?.map((item) => item.id) || []) as string[];
     fetchAssignedCustomers({
       workspaceId: workspaceId,
       teamMemberId: inviteId,
+      ...(cfaIds?.length
+        ? {
+            fulfillmentLocationId: cfaIds,
+          }
+        : {}),
+      dispatchFilter:
+        appliedFilters?.listInputItem?.[ListInputItemOptions.cfa]?.length !== 0,
     });
   };
 
@@ -274,7 +298,7 @@ export const CustomersScreen = ({ navigation, route }) => {
           navigation?.dispatch(DrawerActions?.toggleDrawer())
         }
         onSearchClick={onSearchModalPress}
-        onFilterClick={!isSales && showFilter}
+        onFilterClick={showFilter}
       />
       <View style={[globalStyles.flex1, globalStyles.mH16, globalStyles.mT16]}>
         {isSales && (
@@ -374,14 +398,7 @@ export const CustomersScreen = ({ navigation, route }) => {
         ref={searchModalRef}
         onCheckInModalPress={onCheckInModalPress}
       />
-      <RNSmartFilter
-        ref={filterModalRef}
-        listInputItemOptions={[
-          ListInputItemOptions.divisions,
-          ListInputItemOptions.customerStatus,
-          ListInputItemOptions.onboardingStatus,
-        ]}
-      />
+      <RNSmartFilter ref={filterModalRef} listInputItemOptions={filerList} />
     </View>
   );
 };

@@ -13,7 +13,6 @@ import {
 import { useAppSelector } from '../../root';
 import { FetchProductsParams, ProductVariants } from '../model';
 import { getSelectedPrincipalAccount } from '../../user-preference';
-import { getUserData } from '../../auth';
 import { getSelectedChipCategory } from '../slice';
 import { useGetLoggedInUserType } from '../../helpers';
 import { getWorkspaceId } from '../../workspace';
@@ -25,6 +24,7 @@ interface useGetProductsListProps {
   resetPageNo: () => void;
   searchKey?: string;
   customerId?: string;
+  cfaId?: string;
 }
 export const useGetProductsList = ({
   fetchProducts,
@@ -33,42 +33,40 @@ export const useGetProductsList = ({
   resetPageNo,
   searchKey = '',
   customerId,
+  cfaId,
 }: useGetProductsListProps) => {
   const appliedFilters = useAppSelector(getAppliedFilters);
   const selectedSortField = appliedFilters?.sortField;
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [productsData, setProductsData] = useState<ProductVariants[]>([]);
-  // const isSalesRoleEnabled =
-  //   useAppSelector(getUserData).inviteUserType === 'Sales';
   const loggedInUserType = useGetLoggedInUserType();
-  const isSalesOrPrincipal = loggedInUserType !== 'distributor';
-  const isSales = loggedInUserType === 'sales';
+  const isNotDistributor = loggedInUserType !== 'distributor';
   const Categories = useAppSelector(getFilters)?.listInputItem?.['Categories'];
 
   const selectedCategory = useAppSelector(getSelectedChipCategory);
 
-  const getData = (
-    filter: {
-      inventoryFilter: string;
-      stockFilter: string;
-      divisionIds: (string | number)[];
-      cfaIds?: (string | number)[];
-      statusFilter: string;
-      collectionIds: (string | number)[];
-      skuCode: string;
-      categoryCodes: string[];
-    },
-    composition: string
-  ) => {
+  const getData = (filter: {
+    inventoryFilter: string;
+    stockFilter: string;
+    divisionIds: (string | number)[];
+    cfaIds: (string | number)[];
+    statusFilter: string;
+    collectionIds: (string | number)[];
+    skuCode: string;
+    categoryCodes: string[];
+  }) => {
+    if (cfaId) {
+      filter.cfaIds = [cfaId];
+    }
     fetchProducts({
-      workspaceId: isSalesOrPrincipal
+      workspaceId: isNotDistributor
         ? workspaceId
         : selectedPrincipal?.principalWorkspaceId || '',
       params: {
         pageNo: pageNo,
         pageSize: 20,
-        customerId: selectedPrincipal?.inviteId || '',
+        customerId: selectedPrincipal?.inviteId || customerId || '',
       },
       body: {
         searchKey: searchKey,
@@ -79,7 +77,7 @@ export const useGetProductsList = ({
         includeCfas: true,
         sortDirection: selectedSortField.direction,
         sortBy: selectedSortField.field,
-        ...(isSalesOrPrincipal
+        ...(isNotDistributor
           ? { customerId: selectedPrincipal?.inviteId || customerId || '' }
           : {}),
         ...filter,
@@ -93,13 +91,14 @@ export const useGetProductsList = ({
 
   const getSearchedProductsData = (searchKey: string) => {
     fetchProducts({
-      workspaceId: isSalesOrPrincipal
+      workspaceId: isNotDistributor
         ? workspaceId
         : selectedPrincipal?.principalWorkspaceId || '',
       params: {
         pageNo: pageNo,
         pageSize: 20,
         customerId: selectedPrincipal?.inviteId || customerId || '',
+        cfaId: cfaId,
       },
       body: {
         searchKey: searchKey,
@@ -111,7 +110,7 @@ export const useGetProductsList = ({
         sortBy: '',
         sortDirection: SortDirection.ASCENDING,
         skuCode: '',
-        ...(isSalesOrPrincipal
+        ...(isNotDistributor
           ? { customerId: selectedPrincipal?.inviteId || customerId || '' }
           : {}),
       },
@@ -131,8 +130,6 @@ export const useGetProductsList = ({
 
   const getProducts = () => {
     const stringFilters = appliedFilters?.stringInputItem as StringInputItem;
-    const composition =
-      (stringFilters || {})[StringInputItemOptions.composition] || '';
     const skuCode = (stringFilters || {})[StringInputItemOptions.skuCode] || '';
     const listInputItems = appliedFilters?.listInputItem as ListInputItem;
 
@@ -165,26 +162,23 @@ export const useGetProductsList = ({
             ? [selectedCategory?.categoryCode]
             : [],
       };
-      getData(filterResult, composition);
+      getData(filterResult);
     } else {
-      getData(
-        {
-          inventoryFilter: '',
-          stockFilter: '',
-          divisionIds: [],
-          cfaIds: [],
-          statusFilter: '',
-          collectionIds: [],
-          skuCode: '',
-          categoryCodes:
-            selectedCategory?.categoryCode === 'All'
-              ? []
-              : selectedCategory?.categoryCode
-              ? [selectedCategory?.categoryCode]
-              : [],
-        },
-        composition
-      );
+      getData({
+        inventoryFilter: '',
+        stockFilter: '',
+        divisionIds: [],
+        cfaIds: [],
+        statusFilter: '',
+        collectionIds: [],
+        skuCode: '',
+        categoryCodes:
+          selectedCategory?.categoryCode === 'All'
+            ? []
+            : selectedCategory?.categoryCode
+            ? [selectedCategory?.categoryCode]
+            : [],
+      });
     }
   };
 

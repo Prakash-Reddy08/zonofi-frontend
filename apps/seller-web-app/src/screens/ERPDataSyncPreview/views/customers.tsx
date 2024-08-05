@@ -191,6 +191,7 @@ export const Customers: React.FC<CustomersProps> = ({
     const getKey = () => {
       switch (key) {
         case 'PHONE_NUMBER':
+        case 'DISTRIBUTOR_PHONE':
           return 'Phone Number';
         case 'DISTRIBUTOR_CODE':
           return 'Distributor Code';

@@ -182,7 +182,6 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
       };
       formData.append('activity', JSON.stringify(activity));
       formData.append('file', uploadedFileDetails);
-
       fetchInvoiceParsedData({
         sellerWorkspaceId:
           selectedPrincipal?.principalWorkspaceId || workspaceId,

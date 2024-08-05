@@ -29,8 +29,9 @@ export const ListShimmerLoader: React.FC<ListShimmerLoaderProps> = ({
       ]}
       showsVerticalScrollIndicator={false}
     >
-      {items.map((val) => (
+      {items.map((_, index) => (
         <ShimmerView
+          key={index}
           height={height || ACTUAL_HEIGHT * 0.25}
           width={width || ACTUAL_WIDTH * 0.9}
           visible={false}

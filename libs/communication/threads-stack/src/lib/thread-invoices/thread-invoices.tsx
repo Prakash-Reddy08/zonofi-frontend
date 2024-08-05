@@ -48,6 +48,7 @@ export const getInvoicePayload = (
     pageSize: 100,
     sortBy: 'orderDate',
     sortDirection: 'DESC',
+    
     workspaceId: selectedPrincipal?.sellerId,
     inviteId: channel?.customerId,
   };

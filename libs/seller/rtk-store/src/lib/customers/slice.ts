@@ -396,20 +396,6 @@ export const customersSlice = createSlice({
         customersSlice.caseReducers.updateCustomerSummary(state, action);
       }
     );
-    builder.addMatcher(
-      customersApi.endpoints.getAllAssignedCustomers.matchFulfilled,
-      (state, action) => {
-        const updatedAction = {
-          payload: action.payload?.data || [],
-          type: action.type,
-        };
-
-        customersSlice.caseReducers.updateAllAssignedCustomers(
-          state,
-          updatedAction
-        );
-      }
-    );
   },
 });
 
