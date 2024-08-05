@@ -25,6 +25,31 @@ export const ListSearchScreen: React.FC<
     navigation.canGoBack && navigation.goBack();
   };
 
+  const recentSearchType =
+    type === Strings.INVOICE
+      ? RecentSearchTypes.Invoice
+      : RecentSearchTypes.PRODUCTS;
+
+  const placeholder =
+    type === Strings.INVOICE
+      ? Strings.SEARCH_BY_DOC_NUMBER
+      : Strings.SEARCH_BY_SKU_OR_PRODUCT;
+
+  const renderSearchView = () => {
+    if (type === Strings.INVOICE) {
+      return (
+        <InvoiceSearchView screen="payment" requiredThirdSection={<></>} />
+      );
+    }
+    return (
+      <ProductsScreenSearchView
+        navigation={navigation}
+        route={route}
+        screen="product"
+      />
+    );
+  };
+
   return (
     <>
       <Animated.View
@@ -46,28 +71,11 @@ export const ListSearchScreen: React.FC<
             dispatch(updateSearchKey(''));
             onCancel();
           }}
-          recentSearchType={
-            type === Strings.INVOICE
-              ? RecentSearchTypes.Invoice
-              : RecentSearchTypes.PRODUCTS
-          }
-          placeholder={
-            type === Strings.INVOICE
-              ? Strings.SEARCH_BY_DOC_NUMBER
-              : Strings.SEARCH_BY_SKU_OR_PRODUCT
-          }
+          recentSearchType={recentSearchType}
+          placeholder={placeholder}
           searchBarBackGroundColor={colors['lightTheme'].white}
         />
-        {type === Strings.INVOICE ? (
-          <InvoiceSearchView screen={'payment'} requiredThirdSection={<></>} />
-        ) : (
-          <ProductsScreenSearchView
-            navigation={navigation}
-            route={route}
-            closeSearch={() => {}}
-            screen={'product'}
-          />
-        )}
+        {renderSearchView()}
       </Animated.View>
     </>
   );

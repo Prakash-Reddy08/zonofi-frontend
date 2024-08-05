@@ -23,9 +23,10 @@ import { Divider } from 'react-native-paper';
 import { isEmpty } from 'lodash';
 import { SellerActionStackNavProps } from 'apps/zono-mobile-app/src/navigation';
 
-export const ListScreen: FC<
-  SellerActionStackNavProps<'ListScreen'>
-> = ({ navigation, route }) => {
+export const ListScreen: FC<SellerActionStackNavProps<'ListScreen'>> = ({
+  navigation,
+  route,
+}) => {
   const forceRender = new RNAnimated.Value(0);
   const [totalItems, setTotalItems] = useState<number>(0);
   const channel = useAppSelector(getCurrentChannel);
@@ -53,6 +54,30 @@ export const ListScreen: FC<
       type,
       isHideAddToCartOrOrder: true,
     });
+  };
+
+  const renderView = () => {
+    if (type === Strings.INVOICE) {
+      return (
+        <PaymentInvoiceView
+          screen="invoice"
+          onTotalInvoicesUpdate={setTotalItems}
+          requiredThirdSection={<></>}
+          shimmerHeight={ACTUAL_HEIGHT * 0.2}
+        />
+      );
+    }
+    return (
+      <ProductsView
+        screen="product"
+        navigation={navigation}
+        route={route}
+        headerTransparentOnScroll={forceRender}
+        paddingbottom={globalStyles.pB80.paddingBottom}
+        shimmerHeight={ACTUAL_HEIGHT * 0.2}
+        onTotalProductUpdate={setTotalItems}
+      />
+    );
   };
 
   return (
@@ -100,24 +125,7 @@ export const ListScreen: FC<
           }`}
         </Text>
       </View>
-      {type === Strings.INVOICE ? (
-        <PaymentInvoiceView
-          screen={'invoice'}
-          onTotalInvoicesUpdate={(val) => setTotalItems(val)}
-          requiredThirdSection={<></>}
-          shimmerHeight={ACTUAL_HEIGHT * 0.2}
-        />
-      ) : (
-        <ProductsView
-          screen={'product'}
-          navigation={navigation}
-          route={route}
-          headerTransparentOnScroll={forceRender}
-          paddingbottom={globalStyles.pB80.paddingBottom}
-          shimmerHeight={ACTUAL_HEIGHT * 0.2}
-          onTotalProductUpdate={(val) => setTotalItems(val)}
-        />
-      )}
+      {renderView()}
       <View
         style={[
           globalStyles.posAbsolute,

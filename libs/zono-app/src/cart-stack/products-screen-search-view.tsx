@@ -17,7 +17,7 @@ import { ZONOAPPROUTES } from '../constants';
 interface ProductsScreenSearchViewProps {
   navigation?: any;
   route?: any;
-  closeSearch: () => void;
+  closeSearch?: () => void;
   fromCart?: boolean;
   screen?: string;
 }
