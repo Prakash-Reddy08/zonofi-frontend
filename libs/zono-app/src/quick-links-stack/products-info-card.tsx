@@ -14,7 +14,11 @@ import { AddToCart, NewTag } from '../common';
 import { PromotionTag } from '../cart-stack';
 import { getFormattedAmount } from '@zonofi/common';
 import React from 'react';
-import { AddToCartVariant, ProductCardType } from '../types';
+import {
+  AddToCartVariant,
+  OrderEditActionType,
+  ProductCardType,
+} from '../types';
 import _ from 'lodash';
 import Divider from '../common/divider';
 import { AddToOrder } from '../chat-stack';
@@ -26,7 +30,11 @@ interface ProductsInfoCardProps {
   index?: number;
   type?: ProductCardType;
   orderLine?: ComOrderDataLine;
-  onSave?: (updatedLine: ComOrderDataLine, isPriceUpdated?: boolean) => void;
+  onSave?: (
+    updatedLine: ComOrderDataLine,
+    isPriceUpdated?: boolean,
+    type?: OrderEditActionType
+  ) => void;
   onDelete?: (item: ComOrderDataLine) => void;
   onAddNewProduct?: (item: ProductVariants) => void;
   onRemapProduct?: (product: ProductVariants) => void;
@@ -52,7 +60,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
     ? item?.isActiveForOrderCfaIds?.includes(cfaId)
     : true;
   const isCfa = useGetLoggedInUserType() == 'cfa';
-  
+
   return (
     <ThreeVerticalSectionsCard
       border={true}

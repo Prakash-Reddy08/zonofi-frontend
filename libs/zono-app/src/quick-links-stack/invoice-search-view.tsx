@@ -1,11 +1,13 @@
-import React from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   Invoice,
   RecentSearchTypes,
+  dispatch,
+  getAllSelectedItems,
   getSearchKey,
   getSelectedPrincipalAccount,
   getWorkspaceId,
-  store,
+  updateAllSelectedItem,
   useAppSelector,
   useLazyGetInvoiceListQuery,
 } from '@zonofi/seller-rtk-store';
@@ -14,17 +16,22 @@ import { DateRange } from '../types';
 import { InvoiceInfoCard } from './invoice-info-card';
 
 interface InvoiceSearchViewProps {
-  dateRange: DateRange;
+  dateRange?: DateRange;
+  screen?: string;
+  requiredThirdSection?: React.ReactNode;
 }
 
 export const InvoiceSearchView: React.FC<InvoiceSearchViewProps> = ({
   dateRange,
+  screen = '',
+  requiredThirdSection,
 }) => {
-  const [fetchInvoice, fetchInvoiceInvoiceResponse] =
-    useLazyGetInvoiceListQuery();
-  const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
+  const [fetchInvoice, fetchInvoiceResponse] = useLazyGetInvoiceListQuery();
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const searchKey = useAppSelector(getSearchKey);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const [invoiceList, setInvoiceList] = useState<Invoice[]>([]);
+  const allSelectedItems = useAppSelector(getAllSelectedItems);
 
   React.useEffect(() => {
     if (searchKey?.length > 2) {
@@ -35,16 +42,50 @@ export const InvoiceSearchView: React.FC<InvoiceSearchViewProps> = ({
     }
   }, [dateRange, searchKey]);
 
+  useEffect(() => {
+    if (fetchInvoiceResponse.isSuccess && fetchInvoiceResponse.data) {
+      if (screen === 'payment') {
+        const newInvoices = fetchInvoiceResponse.data.invoices.map(
+          (invoice) => ({
+            ...invoice,
+            isSelected: allSelectedItems.some(
+              (existingItem) => existingItem.id === invoice.id
+            ),
+          })
+        );
+        setInvoiceList(newInvoices);
+      } else {
+        setInvoiceList(fetchInvoiceResponse.data.invoices);
+      }
+    }
+  }, [fetchInvoiceResponse, allSelectedItems, dateRange]);
+
+  const renderInvoiceInfoCard = useCallback(
+    (item: Invoice) => (
+      <InvoiceInfoCard
+        key={item.id}
+        item={item}
+        screen={screen}
+        onPaymentInvoicePress={
+          screen === 'payment'
+            ? (item: Invoice) => dispatch(updateAllSelectedItem(item))
+            : undefined
+        }
+        requiredThirdSection={requiredThirdSection}
+      />
+    ),
+    [screen, requiredThirdSection]
+  );
+
   return (
     <SearchView<Invoice>
       recentSearchType={RecentSearchTypes.Invoice}
-      searchedResponseItems={fetchInvoiceInvoiceResponse?.data?.invoices}
+      searchedResponseItems={invoiceList ?? []}
       isLoading={
-        fetchInvoiceInvoiceResponse?.isLoading ||
-        fetchInvoiceInvoiceResponse.isFetching
+        fetchInvoiceResponse?.isLoading || fetchInvoiceResponse.isFetching
       }
-      recordsFound={fetchInvoiceInvoiceResponse?.data?.invoices?.length}
-      searchListElement={(item: Invoice) => <InvoiceInfoCard item={item} />}
+      recordsFound={fetchInvoiceResponse?.data?.invoices?.length}
+      searchListElement={renderInvoiceInfoCard}
     />
   );
 };

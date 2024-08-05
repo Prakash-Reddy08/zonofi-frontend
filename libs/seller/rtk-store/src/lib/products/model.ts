@@ -311,6 +311,7 @@ export interface ProductsRequestParams {
   pageSize?: number;
   customerId?: string;
   sellerWorkspaceId?: number;
+  cfaId?: string;
 }
 
 export interface FetchProductsParams {
@@ -319,6 +320,7 @@ export interface FetchProductsParams {
     pageNo: number;
     pageSize: number | undefined;
     customerId?: string;
+    cfaId?: string;
   };
   body: {
     searchKey?: string;

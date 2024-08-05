@@ -52,7 +52,6 @@ export default function DiscountDetailsBelowSKU(
   };
 
   const discountRender = () => {
-    console.log(discountDetails, 'DISCOUNT DETAILS');
     let isDiscountApplied = false;
     if (Number(discountDetails?.lineDiscount?.discount) > 0) {
       isDiscountApplied = true;
@@ -123,7 +122,7 @@ export default function DiscountDetailsBelowSKU(
             fontSize: 10,
             borderRadius: 2,
             color: '#0067FF',
-            background:'#FFFFFF',
+            background: '#FFFFFF',
             paddingLeft: 2,
             paddingRight: 2,
           }}
