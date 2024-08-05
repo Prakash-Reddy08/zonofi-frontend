@@ -912,7 +912,11 @@ const OrderEditScreenLayout = (props: Props) => {
                   }}
                 ></li>
                 <li style={{ width: '90px', textAlign: 'right' }}>
-                  {orderData?.lines?.length}
+                  {props?.orderData?.lines?.length < 10
+                    ? props?.orderData?.lines?.length
+                        .toString()
+                        .padStart(2, '0')
+                    : props?.orderData?.lines?.length}
                 </li>
               </ul>
               <ul
