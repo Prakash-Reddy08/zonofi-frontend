@@ -70,6 +70,7 @@ interface AllInclusiveTableProps {
   data?: any;
   ExpandableComponent?: any;
   isExpandable?: any;
+  colSpan?: number;
   headerPaddingLeft?: any;
   rowPaddingLeft?: any;
   wrapperClassName?: any;
@@ -111,6 +112,7 @@ export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
   rowPaddingLeft,
   modifiedRowIndices = [],
   showFixedColumnShadow,
+  colSpan,
 }) => {
   if (!containerRef) {
     containerRef = useRef<HTMLTableElement>(null);
@@ -374,7 +376,7 @@ export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
 
             return row.getCanExpand() ? (
               <tr key={row.id}>
-                <td>
+                <td colSpan={colSpan && colSpan} >
                   <ExpandableComponent row={row} />
                 </td>
               </tr>

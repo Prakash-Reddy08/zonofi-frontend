@@ -71,6 +71,7 @@ import Active from './active.svg';
 import ComingSoon from './comming-soon.svg';
 import { ReactComponent as PaymentIcon } from './payment.svg';
 import { ReactComponent as ZoeyMic } from './zoeyMic.svg';
+import { ReactComponent as CampaignIcon } from './campaign.svg'; 
 import { ReactComponent as TickCircle } from './tick-circle.svg';
 import { ReactComponent as Globe } from './globe.svg';
 import { ReactComponent as Redirect } from './redirect.svg';
@@ -124,6 +125,7 @@ export const COMMS_SVGS = {
     ? CheckboxNeutralSVG
     : CheckboxNeutralZonoBlueSVG,
   CheckboxUncheckedSVG,
+  CampaignIcon,
   ReplyArrow,
   RightArrow,
   Order,

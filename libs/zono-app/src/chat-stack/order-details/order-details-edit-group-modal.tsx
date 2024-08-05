@@ -116,6 +116,7 @@ export const OrderDetailsEditModalGroup = forwardRef(
           onSave={onSave}
           onRemapProduct={onRemapProduct}
           customerId={orderSummary?.customerId}
+          cfaId={orderSummary?.cfaId}
         />
         <AddOrderDiscountModal
           ref={orderDiscountModalRef}

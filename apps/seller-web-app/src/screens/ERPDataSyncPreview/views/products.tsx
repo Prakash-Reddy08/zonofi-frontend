@@ -470,6 +470,7 @@ export const Products: React.FC<ProductsProps> = ({
           heading={{ text: 'Products' }}
           subHeading={{
             text: 'Please map these below products with the Zotok products for synchronization and better experience.',
+            textColor: '#44546F',
           }}
         />
       </div>

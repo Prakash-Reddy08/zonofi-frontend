@@ -14,7 +14,7 @@ export const ERPDataSyncInvoiceConfig: Record<any, ColumnConfig> = {
     name: 'Invoice Date',
   },
   coNumber: {
-    name: 'CO Number',
+    name: 'IRN',
   },
   customerName: {
     name: 'Customer Name',
@@ -30,11 +30,8 @@ export const ERPDataSyncInvoiceConfig: Record<any, ColumnConfig> = {
     name: 'Amount Paid',
     alignment: 'flex-end',
   },
-  paymentID: {
-    name: 'Payment ID',
-  },
   mappingStatus: {
-    name: 'Mapping Status',
+    name: 'Status',
     isComponent: true,
   },
 };

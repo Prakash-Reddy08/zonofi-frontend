@@ -15,11 +15,10 @@ import { ACTUAL_HEIGHT, Strings, ZONOAPPROUTES } from '../constants';
 import { GradientButton } from '../common';
 import {
   CustomerAssignedDetail,
-  SelectedPrincipal,
   dispatch,
   getSelectedAssignedCustomer,
-  getSelectedPrincipalAccount,
   getUserData,
+  getWorkspaceId,
   updateVisitedCustomers,
   useAppSelector,
   useRecordVisitMutation,
@@ -66,7 +65,7 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
   const pagerViewRef = React.useRef<PagerView>();
   const userDetails = useAppSelector(getUserData);
   const selectedAssignedCustomer = useAppSelector(getSelectedAssignedCustomer);
-  const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [isLoading, setIsLoading] = React.useState(false);
 
   const showAlert = () => {
@@ -153,6 +152,7 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
           lat: position.coords.latitude.toString(),
           lng: position.coords.longitude.toString(),
           visitedDateTime: moment().toISOString(),
+          workspaceId,
         });
       },
       (error) => {

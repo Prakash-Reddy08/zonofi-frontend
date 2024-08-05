@@ -13,6 +13,7 @@ import { ThemeContext } from '../contexts/ThemeContext';
 import MuiModal from '@mui/material/Modal';
 import { colors } from '../colors/colors';
 import { SxProps, Theme } from '@mui/material';
+import { SHARED_SVGS } from '../assets';
 
 export enum ModalType {
   NATIVE = 'Native',
@@ -56,16 +57,15 @@ export const Modal: React.FC<ModalProps> = ({
           ]}
         >
           {modalContent}
-          <View style={styles.closeButtonContainer}>
-            <View>
-              <Icon
-                onPress={onClickClose}
-                type="antdesign"
-                name="closecircleo"
-                size={25}
-                style={customModalCloseButtonStyle}
-              />
-            </View>
+          <View
+            style={{ ...styles.closeButtonContainer, display: 'flex', gap: 12 }}
+          >
+            <SHARED_SVGS.CloseCross
+              height={22}
+              color={colors.gray.primary}
+              onClick={onClickClose}
+              style={{ cursor: 'pointer' }}
+            />
           </View>
         </View>
       </View>

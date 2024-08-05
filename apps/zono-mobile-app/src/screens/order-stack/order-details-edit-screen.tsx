@@ -108,11 +108,6 @@ export const OrderDetailsEditScreen: React.FC<
   const sellerWorkspaceId =
     selectedPrincipal?.principalWorkspaceId || workspaceId;
   const customerId = selectedPrincipal?.inviteId || routeCustomerId;
-  const loggedInUser = useGetLoggedInUserType();
-  const userData = getUserData(store.getState());
-  const includeArray = ['distributor', 'sales'];
-  const isRoleOrderOperator =
-    userData.workspaceRoles.includes('order_operator');
 
   const data: ComOrderData = React.useMemo(() => {
     if (!isPOFile) {
@@ -149,15 +144,23 @@ export const OrderDetailsEditScreen: React.FC<
 
   const allowEdit = React.useMemo(() => {
     if (isDistributor) {
-      return [OrderStatusEnum.ADDING_ITEMS].includes(data?.status);
+      return ([OrderStatusEnum.ADDING_ITEMS] as string[]).includes(
+        data?.status
+      );
     }
-
     if ([OrderStatusEnum.ADDING_ITEMS, 'Submitted'].includes(data?.status)) {
       return isUserAllowedToEditOrder;
     }
-    
     return false;
-  }, [loggedInUser, data?.status, isUserAllowedToEditOrder]);
+  }, [isDistributor, data?.status, isUserAllowedToEditOrder]);
+
+  const allowAccept = React.useMemo(
+    () =>
+      !isDistributor &&
+      [OrderStatusEnum.ADDING_ITEMS, 'Submitted'].includes(data?.status) &&
+      isUserAllowedToAcceptOrder,
+    [data?.status, isDistributor, isUserAllowedToAcceptOrder]
+  );
 
   const isLoading = React.useMemo(() => {
     if (!isPOFile) {
@@ -244,8 +247,9 @@ export const OrderDetailsEditScreen: React.FC<
     isPriceUpdated?: boolean,
     type?: OrderEditActionType
   ) => {
-    const updateOrder =
-      type === 'quantity' || 'remap' ? replaceOrderLine : editOrder;
+    const updateOrder = ['quantity', 'remap'].includes(type)
+      ? replaceOrderLine
+      : editOrder;
     updateOrder({
       workspaceId: sellerWorkspaceId,
       body: {
@@ -280,7 +284,7 @@ export const OrderDetailsEditScreen: React.FC<
       ],
       orderId: orderDetailsSummary.lines?.[0]?.orderId,
     };
-    editOrder({
+    replaceOrderLine({
       workspaceId: sellerWorkspaceId,
       body: body,
     });
@@ -701,7 +705,7 @@ export const OrderDetailsEditScreen: React.FC<
         )}
         onOpenDiscountModal={onOpenDiscountModal}
         onAcceptOrder={onAcceptOrder}
-        disabled={!isUserAllowedToAcceptOrder || isDistributor}
+        disabled={!allowAccept}
       />
     );
   };
@@ -761,7 +765,7 @@ export const OrderDetailsEditScreen: React.FC<
           )
         }
       />
-      {!isRoleOrderOperator && allowEdit && !isDistributor && renderFooter()}
+      {allowAccept && renderFooter()}
       <OrderDetailsEditModalGroup
         downloadId={orderId}
         variant={isPOFile ? 'order' : 'po'}
