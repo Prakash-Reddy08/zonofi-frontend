@@ -38,7 +38,7 @@ export const Footer = (props: FooterProps) => {
   }));
 
   const percentage = useMemo(() => {
-    return (mappedValue / totalValue) * 100;
+    return Math.round((mappedValue / totalValue) * 100);
   }, [mappedValue, totalValue]);
 
   return (

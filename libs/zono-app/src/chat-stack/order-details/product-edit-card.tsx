@@ -20,13 +20,18 @@ import { Strings } from '../../constants';
 import { colors, globalStyles } from '../../styles';
 import { AddToOrder } from './add-to-order';
 import { useGetIsUserPermitted } from '../../hooks';
+import { OrderEditActionType } from '../../types';
 
 interface Props {
   // data
   data: ComOrderDataLine;
   isEditable: boolean;
   //actions
-  onSave?: (updatedLine: ComOrderDataLine, isPriceUpdated?: boolean) => void;
+  onSave?: (
+    updatedLine: ComOrderDataLine,
+    isPriceUpdated?: boolean,
+    type?: OrderEditActionType
+  ) => void;
   onDelete?: (item: ComOrderDataLine) => void;
   onRemap?: (orderLine: ComOrderDataLine) => void;
   onOpenDiscountModal?: (line: ComOrderDataLine) => void;
@@ -47,15 +52,17 @@ export const ProductEditCard: React.FC<Props> = ({
   const [isAddToOrderFocus, setIsAddOrderFocus] = React.useState(false);
   const priceTextInputRef = React.useRef(null);
   const addToOrderRef = React.useRef(null);
-  const loggedInUser = useGetLoggedInUserType();
+  const isDistributor = useGetLoggedInUserType() === 'distributor';
   const isUserPermittedToEditPrice = useGetIsUserPermitted([
     'sales_order_price_edit',
   ]);
 
   const isPriceOrDiscountEdit =
-    isEditable && isUserPermittedToEditPrice && Boolean(data.productVariantId);
+    !isDistributor &&
+    isEditable &&
+    isUserPermittedToEditPrice &&
+    Boolean(data.productVariantId);
 
-  const isDiscountApplied = Boolean(data?.lineDiscount?.discount);
   const onChangePrice = (price: string) => {
     setPrice(price);
   };
@@ -69,7 +76,8 @@ export const ProductEditCard: React.FC<Props> = ({
         ...data,
         newPrice: Number(price),
       },
-      true
+      true,
+      OrderEditActionType.PRICE
     );
     setIsEdit(false);
   };
@@ -182,12 +190,16 @@ export const ProductEditCard: React.FC<Props> = ({
                   data={data}
                   isEdit={isPriceOrDiscountEdit}
                   onRemoveDiscount={() => {
-                    onSave({
-                      ...data,
-                      discount: 0,
-                      // @ts-ignore
-                      discountType: data?.lineDiscount?.discountType,
-                    });
+                    onSave(
+                      {
+                        ...data,
+                        discount: 0,
+                        // @ts-ignore
+                        discountType: data?.lineDiscount?.discountType,
+                      },
+                      false,
+                      OrderEditActionType.DISCOUNT
+                    );
                   }}
                 />
               )}
@@ -334,8 +346,7 @@ export const ProductEditCard: React.FC<Props> = ({
         }
         thirdSection={
           Boolean(data.productVariantId) &&
-          isPriceOrDiscountEdit &&
-          !isDiscountApplied && (
+          isPriceOrDiscountEdit && (
             <View style={[globalStyles.alignSelfFlexEnd, globalStyles.mT12]}>
               <TouchableOpacity onPress={() => onOpenDiscountModal(data)}>
                 <Text

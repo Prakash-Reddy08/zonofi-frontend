@@ -142,6 +142,7 @@ export const colors = {
   titaniumYellow: { color: '#ebf10d' },
   seaGreenCrayola: { color: '#0df1c1' },
   vividOrchid: { color: '#d20df1' },
+  vividSkyBlue: {color: '#32A7E8'},
   blue: { color: '#0d5cf1' },
   byzontine: { color: '#a72ea4' },
   uclaBlue: { color: '#5b6997' },
