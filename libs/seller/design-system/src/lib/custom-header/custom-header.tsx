@@ -120,6 +120,7 @@ export interface CustomHeaderProps {
     searchKeyboardHandler?: boolean;
     searchActiveScreen?: string;
   };
+  middleText?:string;
   share?: JSX.Element;
   extraJSXElements?: React.ReactNode[];
   textJsxElement?: JSX.Element;
@@ -143,6 +144,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   heading,
   subHeading,
   tabs,
+  middleText,
   search,
   filter,
   calendar,
@@ -566,6 +568,13 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           })
         )}
       </View>
+      {middleText?
+      <View style={{width:600,
+
+           
+            ...theme.fontConfig.semiBold}}>
+         {middleText}
+      </View>:<View/>}
       <View style={styles.right}>
         {right?.map((x, i) => {
           return (

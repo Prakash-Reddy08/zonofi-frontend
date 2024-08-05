@@ -1,6 +1,7 @@
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
+  DownloadItem,
   ImageZoomModal,
   InvoiceDownloadModal,
   InvoiceInfoCard,
@@ -10,6 +11,7 @@ import {
   Strings,
   TopHeader,
   colors,
+  getDocTypeIcon,
   globalStyles,
 } from '@zonofi/zono-app';
 import {
@@ -26,7 +28,7 @@ import {
   DocumentResponse,
   getSelectedPrincipalAccount,
   getWorkspaceId,
-  store,
+  useAppSelector,
   useLazyGetDocumentsQuery,
   useLazyGetInvoiceDetailsQuery,
 } from '@zonofi/seller-rtk-store';
@@ -43,8 +45,8 @@ export const InvoiceDetailsScreen: React.FC<
     useLazyGetInvoiceDetailsQuery();
   const [getUploadedMedia, getUploadedMediaResponse] =
     useLazyGetDocumentsQuery();
-  const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
-  const workspaceId = getWorkspaceId(store.getState());
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [selectedImageUrl, setSelectedImageUrl] = React.useState('');
   const [isZoomModalOpen, setIsZoomModelOpen] = React.useState(false);
   const [moreOptionsOpen, setMoreOptionsOpen] = React.useState(false);
@@ -75,7 +77,7 @@ export const InvoiceDetailsScreen: React.FC<
       try {
         await fetchInvoiceDetails({
           inviteId: invoiceId,
-          workspaceId: selectedPrincipal.principalWorkspaceId || workspaceId,
+          workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
         });
 
         getUploadedMedia({
@@ -154,12 +156,15 @@ export const InvoiceDetailsScreen: React.FC<
                   fileName.lastIndexOf('.') + 1
                 );
                 fileName = fileName.slice(0, fileName.lastIndexOf('.'));
-
+                const isImage =
+                  fileExtension.includes('jpeg') ||
+                  fileExtension.includes('png');
                 return (
                   <TouchableOpacity
                     onPress={() => {
-                      if (item.url) onZoomImage(item.url);
+                      if (isImage && item?.url) onZoomImage(item.url);
                     }}
+                    disabled={!isImage}
                     style={[
                       globalStyles.borderWidth1,
                       globalStyles.borderRd12,
@@ -168,17 +173,30 @@ export const InvoiceDetailsScreen: React.FC<
                       },
                     ]}
                   >
-                    <Image
-                      source={{ uri: item.url }}
-                      style={[
-                        globalStyles.borderRdTop12,
-                        {
-                          width: ACTUAL_WIDTH * 0.34,
-                          height: ACTUAL_HEIGHT * 0.12,
-                        },
-                      ]}
-                      resizeMode="stretch"
-                    />
+                    {isImage ? (
+                      <Image
+                        source={{ uri: item.url }}
+                        style={[
+                          globalStyles.borderRdTop12,
+                          {
+                            width: ACTUAL_WIDTH * 0.34,
+                            height: ACTUAL_HEIGHT * 0.12,
+                          },
+                        ]}
+                        resizeMode="stretch"
+                      />
+                    ) : (
+                      <View
+                        style={[
+                          globalStyles.flex1,
+                          globalStyles.flexColAlCenterJcCenter,
+                          globalStyles.pH26,
+                          globalStyles.pV42,
+                        ]}
+                      >
+                        {getDocTypeIcon(fileExtension)}
+                      </View>
+                    )}
                     <View
                       style={[
                         globalStyles.p8,
@@ -197,14 +215,29 @@ export const InvoiceDetailsScreen: React.FC<
                       >
                         {`${titleTruncate(fileName, 20)}.${fileExtension}`}
                       </Text>
-                      <Text
-                        style={[
-                          globalStyles.ttHovesMedium8,
-                          { color: colors['lightTheme'].brandiesBlue },
-                        ]}
-                      >
-                        {Strings.VIEW}
-                      </Text>
+                      {isImage ? (
+                        <Text
+                          style={[
+                            globalStyles.ttHovesMedium8,
+                            { color: colors['lightTheme'].brandiesBlue },
+                          ]}
+                        >
+                          {Strings.VIEW}
+                        </Text>
+                      ) : (
+                        <View style={globalStyles.alignSelfFlexStart}>
+                          <DownloadItem
+                            fileName={fileName}
+                            format={fileExtension}
+                            onClose={() => {}}
+                            apiEndPoint={item.url}
+                            isUrl={true}
+                            isShowText={false}
+                            iconColor={colors['lightTheme'].grey}
+                            isSignedUrl={true}
+                          />
+                        </View>
+                      )}
                     </View>
                   </TouchableOpacity>
                 );
@@ -281,7 +314,7 @@ export const InvoiceDetailsScreen: React.FC<
         variant={'invoice'}
         selectedId={invoiceDetailsRes.data?.id}
         sellerWorkspaceId={
-          selectedPrincipal.principalWorkspaceId || workspaceId
+          selectedPrincipal?.principalWorkspaceId || workspaceId
         }
       />
     </View>

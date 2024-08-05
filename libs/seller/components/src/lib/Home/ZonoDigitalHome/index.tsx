@@ -5,6 +5,7 @@ import {
   getLinkedWorkspaces,
   getSelectedPrincipalAccount,
   getUserData,
+  getWorkspace,
   getWorkspaceId,
   updateSelectedPrincipal,
   useAppSelector,
@@ -44,8 +45,9 @@ const defaultDateRange = {
 export const ZonoDigitalHome: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const scrollPosition = useRef(new Animated.Value(0)).current;
-  const linkedWorkspaces = useAppSelector(getLinkedWorkspaces);
-  const workspaceId = useAppSelector(getWorkspaceId);
+  const workspace = useAppSelector(getWorkspace);
+  const workspaceId = workspace.id;
+  const linkedWorkspaces = workspace.principal;
   const selectedLinkedWorkSpace = useAppSelector(getSelectedPrincipalAccount);
   const isCfa = useAppSelector(getUserData).inviteUserType === 'CFA';
   const [orderTimeRange, setOrderTimeRange] = useState(defaultDateRange);
@@ -93,20 +95,20 @@ export const ZonoDigitalHome: React.FC = () => {
     const formattedEndDate = moment(orderTimeRange.endDate).format(
       'YYYY-MM-DD'
     );
-
-    fetchCumulativeOrders({
-      principalWorkspaceId: linkedWorkspaces?.[0]?.principalWorkspaceId ?? '',
-      sellerWorkspaceId:
-        linkedWorkspaces?.[0]?.principalWorkspaceId ?? workspaceId,
-      params: {
-        customerWorkspaceId: workspaceId,
-      },
-      body: {
-        startDate: formattedStartDate,
-        endDate: formattedEndDate,
-      },
-    });
-  }, [orderTimeRange]);
+    if (linkedWorkspaces.length > 0)
+      fetchCumulativeOrders({
+        principalWorkspaceId: linkedWorkspaces?.[0]?.principalWorkspaceId ?? '',
+        sellerWorkspaceId:
+          linkedWorkspaces?.[0]?.principalWorkspaceId ?? workspaceId,
+        params: {
+          customerWorkspaceId: workspaceId,
+        },
+        body: {
+          startDate: formattedStartDate,
+          endDate: formattedEndDate,
+        },
+      });
+  }, [orderTimeRange, linkedWorkspaces]);
 
   useEffect(() => {
     const formattedStartDate = moment(returnTimeRange.startDate).format(
@@ -115,19 +117,19 @@ export const ZonoDigitalHome: React.FC = () => {
     const formattedEndDate = moment(returnTimeRange.endDate).format(
       'YYYY-MM-DD'
     );
-
-    fetCumulativeReturns({
-      principalWorkspaceId: linkedWorkspaces?.[0]?.principalWorkspaceId ?? '',
-      params: {
-        customerWorkspaceId: workspaceId,
-        sellerWorkspaceId: linkedWorkspaces?.[0]?.principalWorkspaceId ?? '',
-      },
-      body: {
-        startDate: formattedStartDate,
-        endDate: formattedEndDate,
-      },
-    });
-  }, [returnTimeRange]);
+    if (linkedWorkspaces.length > 0)
+      fetCumulativeReturns({
+        principalWorkspaceId: linkedWorkspaces?.[0]?.principalWorkspaceId ?? '',
+        params: {
+          customerWorkspaceId: workspaceId,
+          sellerWorkspaceId: linkedWorkspaces?.[0]?.principalWorkspaceId ?? '',
+        },
+        body: {
+          startDate: formattedStartDate,
+          endDate: formattedEndDate,
+        },
+      });
+  }, [returnTimeRange, linkedWorkspaces]);
 
   const summary = useMemo(
     () => [

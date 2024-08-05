@@ -35,7 +35,7 @@ import {
 import Icon from 'react-native-easy-icon';
 import { useNavigate } from 'react-router-dom';
 import { CfaAddDrawer } from '@zonofi/commerce-cfa-stack';
-import { isObject } from 'lodash';
+import { isObject, isUndefined } from 'lodash';
 import { getConfigValue } from '@zonofi/common';
 
 interface SortBy {
@@ -88,7 +88,6 @@ export const BulkUploadCfa = ({ fileData, fileName }: any) => {
   const [startRecord, setStartRecord] = useState(1);
   const [endRecord, setEndRecord] = useState(pageSize);
   const [editedRecords, setEditedRecords] = useState<CfaUpload[]>([]);
-  const [deletedProductsIds, setDeletedProductsIds] = useState<number[]>([]);
   const [currentEditId, setCurrentEditId] = useState<number>();
   const [proceedModal, setProceedModal] = useState<boolean>(false);
   const [successModal, setSuccessModal] = useState<boolean>(false);
@@ -182,6 +181,10 @@ export const BulkUploadCfa = ({ fileData, fileName }: any) => {
   }, [fileData]);
 
   useEffect(() => {
+    setTotalRecords(convertedData?.length);
+  }, [convertedData]);
+
+  useEffect(() => {
     parseData(convertedData, startRecord, endRecord).then((res) =>
       setEditableData(res)
     );
@@ -208,7 +211,7 @@ export const BulkUploadCfa = ({ fileData, fileName }: any) => {
       }
     }
 
-    if (searchText?.length !== 0) {
+    if (searchText?.length !== 0 && !isUndefined(searchText)) {
       onChangePageSize(20);
       filteredData = filteredData.filter(
         (data) =>
@@ -252,12 +255,10 @@ export const BulkUploadCfa = ({ fileData, fileName }: any) => {
   }, [searchText]);
 
   const handleEdit = (data: CfaUpload) => {
-    const ModifiedData = convertedData
-      ?.map((i: any) => {
-        const obj = editedRecords?.find((obj) => obj.id === i.id);
-        return obj ? obj : i;
-      })
-      ?.filter((i: CfaUpload) => !deletedProductsIds?.includes(Number(i?.id)));
+    const ModifiedData = convertedData?.map((i: any) => {
+      const obj = editedRecords?.find((obj) => obj.id === i.id);
+      return obj ? obj : i;
+    });
 
     const newData = ModifiedData?.map((i: any) => {
       if (i?.id === currentEditId) {
@@ -276,9 +277,6 @@ export const BulkUploadCfa = ({ fileData, fileName }: any) => {
     }
     setEditedRecords(arr);
     setConvertedData(newData);
-    parseData(newData, startRecord, endRecord)?.then((res) =>
-      setEditableData(res)
-    );
   };
 
   const handleDelete = (id: number) => {
@@ -286,9 +284,6 @@ export const BulkUploadCfa = ({ fileData, fileName }: any) => {
       (i: CfaUpload, index: number) => i?.id !== id
     );
     setConvertedData(newData);
-    parseData(newData, startRecord, endRecord)?.then((res) =>
-      setEditableData(res)
-    );
   };
 
   const onChangePageNo = (newPageNo: number) => {
@@ -507,8 +502,8 @@ export const BulkUploadCfa = ({ fileData, fileName }: any) => {
           left={['heading', 'other']}
           right={['search', 'pagination']}
           heading={{
-            text: `Imported ${totalRecords} ${
-              totalRecords > 1 ? 'CFAs' : 'CFA'
+            text: `Imported ${fileData?.length} ${
+              fileData?.length > 1 ? 'CFAs' : 'CFA'
             }`,
           }}
           headingStyle={{

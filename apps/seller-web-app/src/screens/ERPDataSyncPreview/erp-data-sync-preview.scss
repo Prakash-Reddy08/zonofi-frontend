@@ -49,7 +49,7 @@
   align-items: center;
   justify-content: center;
   padding: 10px 0;
-  min-width: 180px;
+  min-width: 200px;
   border-radius: 6px;
   background-color: #33a7e8;
   cursor: pointer;
@@ -61,7 +61,7 @@
   align-items: center;
   justify-content: center;
   padding: 10px 0;
-  min-width: 180px;
+  min-width: 200px;
   border-radius: 6px;
   border: 1px solid #33a7e8;
   color: #33a7e8;
@@ -123,4 +123,11 @@
     flex: 1;
     overflow: auto;
   }
+}
+
+.erp-error-screen {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex: 1;
 }

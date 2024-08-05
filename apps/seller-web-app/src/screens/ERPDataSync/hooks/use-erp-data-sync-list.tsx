@@ -6,6 +6,7 @@ import {
   getPaginationKey,
   getWorkspaceId,
   useAppSelector,
+  useDownloadErpUploadedFileMutation,
   useListErpUploadsMutation,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -24,41 +25,57 @@ export const useErpDataSyncList = () => {
 
   const [listErpUploadsAPI, listErpUploadsAPIResponse] =
     useListErpUploadsMutation();
+  const [downloadFileAPI, downloadFileAPIResponse] =
+    useDownloadErpUploadedFileMutation();
 
   const getStatusTag = (status: ListErpUploadsStatus) => {
     switch (status) {
       case ListErpUploadsStatus.PREPARING:
       case ListErpUploadsStatus.CONFIRMED:
-      case ListErpUploadsStatus.READY_TO_PROCESS:
       case ListErpUploadsStatus.PROCESSING:
         return (
-          <div
+          <span
             style={{
-              padding: 2,
+              padding: '4px 7px',
               backgroundColor: '#5100C61A',
               borderRadius: 4,
-              paddingLeft: 4,
-              paddingRight: 4,
-              ...theme.fontConfig.bold,
+              color: '#5100C6',
+              fontSize: 10,
+              ...theme.fontConfig.medium,
             }}
           >
-            <span style={{ color: '#5100C6', fontSize: 10 }}>PROCESSING</span>
-          </div>
+            PROCESSING
+          </span>
+        );
+      case ListErpUploadsStatus.READY_TO_PROCESS:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+              ...theme.fontConfig.medium,
+            }}
+          >
+            READY
+          </span>
         );
       case ListErpUploadsStatus.COMPLETED:
         return (
-          <div
+          <span
             style={{
-              padding: 2,
+              padding: '4px 7px',
               backgroundColor: '#4F9E521A',
               borderRadius: 4,
-              paddingLeft: 4,
-              paddingRight: 4,
-              ...theme.fontConfig.bold,
+              color: '#4F9E52',
+              fontSize: 10,
+              ...theme.fontConfig.medium,
             }}
           >
-            <span style={{ color: '#4F9E52', fontSize: 10 }}>SUCCESSFUL</span>
-          </div>
+            COMPLETED
+          </span>
         );
       default:
         return <>-</>;
@@ -114,15 +131,20 @@ export const useErpDataSyncList = () => {
 
   const getData = (data: ListErpUploadsResponse) => {
     return data?.records?.map((item, index) => {
+      const isActive =
+        item?.status === ListErpUploadsStatus.COMPLETED ||
+        item?.status === ListErpUploadsStatus.READY_TO_PROCESS;
       return {
         sNo: index + 1,
         fileName: {
           title: item?.fileName ? item?.fileName : '<Not Available>',
-          isHyperLink: true,
+          isHyperLink: isActive ? true : false,
           navigate: () => {
-            navigate(
-              `${ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.path}?batchId=${item?.id}`
-            );
+            isActive
+              ? navigate(
+                  `${ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.path}?batchId=${item?.id}`
+                )
+              : null;
           },
         },
         createdData: moment(item?.createdAt).format('DD/MM/YYYY,  hh:mm a'),
@@ -136,6 +158,26 @@ export const useErpDataSyncList = () => {
       };
     });
   };
+
+  const onRefreshList = () => {
+    listErpUploadsAPI({
+      workspaceId,
+      params: {
+        pageNo: pageNo,
+        pageSize: pageSize,
+      },
+    });
+  };
+
+  const onDownloadFile = () => {
+    downloadFileAPI({
+      id: '',
+      params: {
+        sellerWorkspaceId: '',
+        sendSSE: false
+      }
+    })
+  }
 
   useEffect(() => {
     listErpUploadsAPI({
@@ -155,5 +197,6 @@ export const useErpDataSyncList = () => {
     setPageNo,
     pageSize,
     setPageSize,
+    onRefreshList,
   };
 };

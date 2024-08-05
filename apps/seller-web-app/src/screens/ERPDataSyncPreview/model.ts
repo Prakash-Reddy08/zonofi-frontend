@@ -1,3 +1,5 @@
+import { BulkRecordMappingStatus } from '@zonofi/seller-rtk-store';
+
 export interface ERPDataCustomers {
   firmName: string;
   updateData: boolean;
@@ -10,7 +12,7 @@ export interface ERPDataCustomers {
   uploadedName: string;
   gst: string;
   uploadedGst: string;
-  mappingStatus: MappingStatusTagType;
+  mappingStatus: BulkRecordMappingStatus;
 }
 
 export interface ERPDataProducts {
@@ -22,7 +24,7 @@ export interface ERPDataProducts {
   sellingPrice: { firstPrice: number; secondPrice: number };
   margin: number;
   packSize: number;
-  mappingStatus: MappingStatusTagType;
+  mappingStatus: BulkRecordMappingStatus;
   mappingMsg: string;
 }
 
@@ -36,7 +38,7 @@ export interface ERPDataInvoices {
   invoiceAmt: number;
   amountPaid: number;
   paymentID: string;
-  mappingStatus: MappingStatusTagType;
+  mappingStatus: BulkRecordMappingStatus;
   mappingMsg: string;
 }
 
@@ -52,8 +54,27 @@ export type ActiveStep =
   | 'Products'
   | 'Invoices';
 
-export type MappingStatusTagType =
-  | 'MAPPED'
-  | 'PARTIALLY_MAPPED'
-  | 'UNMAPPED'
-  | 'MANUALLY_MAPPED';
+export enum MasterEnum {
+  'BATCH_MASTER' = 'BATCH_MASTER',
+  'CFA_MASTER' = 'CFA_MASTER',
+  'CUSTOMER_MASTER' = 'CUSTOMER_MASTER',
+  'DIVISION_MASTER' = 'DIVISION_MASTER',
+  'HEADER_DIVISION_MASTER' = 'Head HEADER_DIVISION_MASTER',
+  'PRODUCT_MASTER' = 'PRODUCT_MASTER',
+  'LEDGER_DETAILS' = 'LEDGER_DETAILS',
+  'ORDER_INBOUND' = 'ORDER_INBOUND',
+  'RETURN_ORDER_INBOUND' = 'RETURN_ORDER_INBOUND',
+  'INVOICE_INBOUND' = 'INVOICE_INBOUND',
+}
+export enum MasterToStepperEnum {
+  'BATCH_MASTER' = 'Batchs',
+  'CFA_MASTER' = 'CFAs',
+  'CUSTOMER_MASTER' = 'Customers',
+  'DIVISION_MASTER' = 'Divisions',
+  'HEADER_DIVISION_MASTER' = 'Head Divisions',
+  'PRODUCT_MASTER' = 'Products',
+  'LEDGER_DETAILS' = 'Ledgers',
+  'ORDER_INBOUND' = 'Orders',
+  'RETURN_ORDER_INBOUND' = 'Returns',
+  'INVOICE_INBOUND' = 'Invoices',
+}

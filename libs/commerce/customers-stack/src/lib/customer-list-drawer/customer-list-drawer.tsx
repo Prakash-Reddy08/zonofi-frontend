@@ -2,6 +2,7 @@ import { Drawer, IconButton } from '@mui/material';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
   ColumnConfig,
+  CustomerData,
   getWorkspaceId,
   useAppSelector,
   useLazyGetCustomerListQuery,
@@ -20,12 +21,14 @@ interface CustomerListDrawerProps {
   open: boolean;
   onClose?: () => any;
   headingText: string;
+  onSelect: (selectedCustomer: CustomerData) => any;
 }
 
 export const CustomerListDrawer: React.FC<CustomerListDrawerProps> = ({
   open,
   onClose,
   headingText,
+  onSelect,
 }) => {
   const { theme } = useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -84,6 +87,7 @@ export const CustomerListDrawer: React.FC<CustomerListDrawerProps> = ({
               color: '#32A7E8',
               fontSize: 13,
             }}
+            onClick={() => onSelect(customer)}
           >
             <span style={theme.fontConfig.semiBold}>Select</span>
             <Icon
@@ -100,6 +104,12 @@ export const CustomerListDrawer: React.FC<CustomerListDrawerProps> = ({
       };
     });
   };
+
+  useEffect(() => {
+    if (open) {
+      setSearchKey('');
+    }
+  }, [open]);
 
   useEffect(() => {
     customersListAPI({
@@ -171,6 +181,7 @@ export const CustomerListDrawer: React.FC<CustomerListDrawerProps> = ({
       <div
         style={{
           display: 'flex',
+          justifyContent: 'center',
           flex: 1,
           overflow: 'hidden',
         }}
@@ -197,6 +208,7 @@ export const CustomerListDrawer: React.FC<CustomerListDrawerProps> = ({
             headerPaddingLeft={32}
             rowPaddingLeft={32}
             overrideCellWidth={true}
+            showFixedColumnShadow={true}
           />
         )}
       </div>

@@ -16,14 +16,22 @@ export const visitApi = Api.injectEndpoints({
       }),
     }),
     recordVisit: builder.mutation<RecordCheckInResponse, RecordCheckInRequest>({
-      query: (RecordCheckInRequest) => ({
-        url: `visit`,
-        method: 'POST',
-        body: RecordCheckInRequest,
-      }),
+      query: (args) => {
+        const { workspaceId, ...body } = args;
+        return {
+          url: `visit`,
+          method: 'POST',
+          params: { workspaceId },
+          body: body,
+        };
+      },
     }),
   }),
   overrideExisting: true,
 });
 
-export const { useLazyGetVisitsQuery,useGetVisitsQuery, useRecordVisitMutation,  } = visitApi;
+export const {
+  useLazyGetVisitsQuery,
+  useGetVisitsQuery,
+  useRecordVisitMutation,
+} = visitApi;
