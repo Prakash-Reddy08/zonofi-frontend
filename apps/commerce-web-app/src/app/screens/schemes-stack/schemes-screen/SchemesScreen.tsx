@@ -46,7 +46,7 @@ import {
   getConfigByTableKey,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { UseTableConfigSelector } from '@zonofi/seller-utilities';
+import { UseTableConfigSelector, useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import Icon from 'react-native-easy-icon';
 import {
   AppliedSmartFilterView,

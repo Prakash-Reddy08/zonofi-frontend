@@ -4,7 +4,6 @@ import {
   ColumnKey,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { SVGS } from '@zonofi/commerce-design-system';
 import {
   AllInclusiveTable,
   SHARED_SVGS,
@@ -12,7 +11,6 @@ import {
   getLedgerDocType,
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
-import { View } from 'react-native';
 import { currencyFormat } from '@zonofi/common';
 
 /* eslint-disable-next-line */
@@ -70,12 +68,11 @@ export const PaymentInfoList: React.FC<PaymentInfoListProps> = ({
   );
 
   return (
-    <View style={{ zIndex: -1, flex: 1 }}>
-      <AllInclusiveTable
-        data={getRowCellDataMap(data) ?? []}
-        columns={newColumns}
-      />
-    </View>
+    <AllInclusiveTable
+      data={getRowCellDataMap(data) ?? []}
+      columns={newColumns}
+      wrapperClassName={'fixActionColumn'}
+    />
   );
 };
 

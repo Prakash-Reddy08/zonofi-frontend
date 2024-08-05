@@ -1,6 +1,4 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
 import {
   PaymentPaymentSummaryStatus,
   PaymentsList,
@@ -266,150 +264,127 @@ export const PaymentsScreen: React.FC = () => {
       : paymentsResponse?.data?.payments;
 
   return (
-    <LinearGradient
-      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      start={{ y: 0.0, x: 0.0 }}
-      end={{ y: 1.0, x: 0.0 }}
+    <div
       style={{
-        width: '100%',
         overflow: 'hidden',
-        height: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        flex: 1,
+        padding: '8px 12px',
       }}
     >
-      <View
-        style={[
-          styles.summaryCard,
-          {
-            margin: 8,
-          },
-        ]}
+      <div
+        style={{
+          ...styles.summaryCard,
+        }}
       >
-        <Text
+        <span
           style={{
-            fontSize: 20,
+            fontSize: '20px',
             color: theme.enableEdit ? '#9295A5' : theme.text.primary,
             fontFamily: theme.fontConfig.semiBold.fontFamily,
-            marginLeft: 10,
+            marginLeft: '10px',
           }}
         >
           Payments
-        </Text>
+        </span>
         <PaymentSummaryCardGroup summaryData={summaryData} />
-      </View>
-      <LinearGradient
-        colors={[
-          theme.table.linearGradient.primary,
-          theme.table.linearGradient.secondary,
-        ]}
-        start={{ y: 0.0, x: 0.0 }}
-        end={{ y: 1.0, x: 0.0 }}
+      </div>
+      <div
         style={{
-          height: '100%',
-          marginHorizontal: 8,
-          borderRadius: 4,
+          position: 'relative',
+          zIndex: '1',
+          backgroundColor: 'white',
+          borderRadius: '4px',
+          marginTop: '8px',
         }}
       >
-        <View style={{ paddingHorizontal: 20, paddingVertical: 4 }}>
-          <CustomHeader
-            left={[]}
-            right={[
-              'search',
-              'filter',
-              'columns',
-              'calendar',
-              'other',
-              'pagination',
-            ]}
-            filter={{
-              listInputItemOptions: [ListInputItemOptions.paymentStatus],
-              stringInputItemOptions: [],
-            }}
-            calendar={{
-              dateSelectionRange: dateSelectionRange,
-              setDateSelectionRange: setDateSelectionRange,
-              open: openCalender,
-              setOpen: setOpenCalender,
-            }}
-            pagination={{
-              startRecord: startRecord,
-              endRecord: endRecord,
-              totalRecords: totalCount,
-              setPageNo: setPageNo,
-              pageNo: pageNo,
-              lastPage: Math.ceil(totalCount / pageSize),
-              pageSize: pageSize,
-              setPageSize: onSelectPage,
-            }}
-            search={{
-              renderSearchCard: renderSearchCard,
-              handleKeyEnter: handleKeyEnter,
-              showSearchCard: showSearchCard,
-              searchData: searchPaymentsResponse?.data?.payments ?? [],
-              isLoading: searchPaymentsResponse?.isLoading,
-              onCancelSearch: () => dispatch(updateSearchKey('')),
-              placeholderText: 'Search by customer name, Invoice Number',
-            }}
-            columnsFilter={{
-              columns: additionalColumns,
-              setColumns: (val) => {
-                dispatch(
-                  updateColumnToggleState({
-                    key: `${loginType}Payments`,
-                    toggleColumn: val.key,
-                  })
-                );
-              },
-            }}
-          />
-          <AppliedSmartFilterView />
-        </View>
-
-        <View
-          style={{
-            borderRadius: 4,
-            zIndex: -2,
-            height: '79%',
+        <CustomHeader
+          left={[]}
+          right={[
+            'search',
+            'filter',
+            'columns',
+            'calendar',
+            'other',
+            'pagination',
+          ]}
+          filter={{
+            listInputItemOptions: [ListInputItemOptions.paymentStatus],
+            stringInputItemOptions: [],
           }}
-        >
-          {enterPaymentsResponse?.isLoading || paymentsResponse?.isLoading ? (
-            <View
-              // @ts-ignore
-              style={{ height: '72vh' }}
-            >
-              <TableSkeleton
-                // columnCount={Object?.keys(columnConfig)?.length}
-                columnCount={5}
-              />
-            </View>
-          ) : paymentsResponse?.data?.payments?.length > 0 ? (
-            <PaymentsList
-              paymentsList={listData}
-              columnConfig={columnConfig}
-              setSortBy={setSortBy}
-              sortDirection={sortDirection}
-              setSortDirection={setSortDirection}
-              handleNavigate={navigateDetailPage}
+          calendar={{
+            dateSelectionRange: dateSelectionRange,
+            setDateSelectionRange: setDateSelectionRange,
+            open: openCalender,
+            setOpen: setOpenCalender,
+          }}
+          pagination={{
+            startRecord: startRecord,
+            endRecord: endRecord,
+            totalRecords: totalCount,
+            setPageNo: setPageNo,
+            pageNo: pageNo,
+            lastPage: Math.ceil(totalCount / pageSize),
+            pageSize: pageSize,
+            setPageSize: onSelectPage,
+          }}
+          search={{
+            renderSearchCard: renderSearchCard,
+            handleKeyEnter: handleKeyEnter,
+            showSearchCard: showSearchCard,
+            searchData: searchPaymentsResponse?.data?.payments ?? [],
+            isLoading: searchPaymentsResponse?.isLoading,
+            onCancelSearch: () => dispatch(updateSearchKey('')),
+            placeholderText: 'Search by customer name, Invoice Number',
+          }}
+          columnsFilter={{
+            columns: additionalColumns,
+            setColumns: (val) => {
+              dispatch(
+                updateColumnToggleState({
+                  key: `${loginType}Payments`,
+                  toggleColumn: val.key,
+                })
+              );
+            },
+          }}
+        />
+        <AppliedSmartFilterView />
+      </div>
+      <div style={{ overflow: 'auto', flex: 1 }}>
+        {enterPaymentsResponse?.isLoading || paymentsResponse?.isLoading ? (
+          <div style={{ height: '100vh', display: 'flex' }}>
+            <TableSkeleton
+              // columnCount={Object?.keys(columnConfig)?.length}
+              columnCount={5}
             />
-          ) : (
-            <EmptyView
-              image={SVGS.NoSchemeIcon}
-              header={'No Payments available.'}
-              subHeader={''}
-              minHeight={'75vh'}
-            />
-          )}
-        </View>
-      </LinearGradient>
-    </LinearGradient>
+          </div>
+        ) : paymentsResponse?.data?.payments?.length > 0 ? (
+          <PaymentsList
+            paymentsList={listData}
+            columnConfig={columnConfig}
+            setSortBy={setSortBy}
+            sortDirection={sortDirection}
+            setSortDirection={setSortDirection}
+            handleNavigate={navigateDetailPage}
+          />
+        ) : (
+          <EmptyView
+            image={SVGS.NoSchemeIcon}
+            header={'No Payments available.'}
+            subHeader={''}
+            minHeight={'75vh'}
+          />
+        )}
+      </div>
+    </div>
   );
 };
 
 const styles = EStyleSheet.create({
-  linearGradient: {
-    borderRadius: '5rem',
-    marginTop: '62rem',
-  },
   summaryCard: {
+    display: 'flex',
     flexDirection: 'row',
     wdth: '100%',
     alignItems: 'center',

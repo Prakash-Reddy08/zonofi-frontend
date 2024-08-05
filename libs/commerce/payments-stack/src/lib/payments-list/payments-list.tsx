@@ -18,6 +18,32 @@ interface PaymentsListProps {
   handleNavigate: (id: string) => void;
 }
 
+const getTag = (mainText: string, background: string, color: string) => (
+  <div
+    style={{
+      display: 'flex',
+      borderRadius: '3px',
+      flexDirection: 'row',
+      justifyContent: 'center',
+      alignItems: 'center',
+      height: 17,
+      backgroundColor: background,
+      borderColor: 'transparent',
+      padding: '2px 6px',
+    }}
+  >
+    <span
+      style={{
+        fontFamily: 'Segoe-UI',
+        fontSize: '12px',
+        lineHeight: '25px',
+        color: color,
+      }}
+    >
+      {mainText}
+    </span>
+  </div>
+);
 
 
 export const PaymentsList: React.FC<PaymentsListProps> = ({

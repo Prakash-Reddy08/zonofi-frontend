@@ -25,14 +25,6 @@ export const PaymentDetailsSummary: React.FC<PaymentDetailsSummaryProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const ref = useRef(null) as any;
-
-  const [width, setWidth] = useState(0);
-  const handleLayout = () => {
-    ref.current?.measure((_x: any, _y: any, width: any, _height: any) => {
-      setWidth(width);
-    });
-  };
 
   const formatDate = (inputDate: string | Date) => {
     const date = new Date(inputDate);
@@ -90,58 +82,34 @@ export const PaymentDetailsSummary: React.FC<PaymentDetailsSummaryProps> = ({
     const size = item.size ?? 1;
 
     return (
-      <View
-        key={item?.id}
-        style={[
-          { marginRight: 60 },
-          item.id === 'netPaymentValue' && {
-            borderRightWidth: 1,
-            borderRightColor: theme.table.highlight,
-          },
-        ]}
-      >
-        <DetailsItem
-          heading={item.header}
-          value={item.value}
-          padding={true}
-          headingFont={theme.fontConfig.bold}
-          underline={item.underline}
-          textColor={item.color}
-          valueFont={bold ? theme.fontConfig.bold : theme.fontConfig.regular}
-          list={item.list}
-          horizontalLine={item.horizontalLine}
-        />
-      </View>
+      <DetailsItem
+        heading={item.header}
+        value={item.value}
+        padding={true}
+        headingFont={theme.fontConfig.bold}
+        underline={item.underline}
+        textColor={item.color}
+        valueFont={bold ? theme.fontConfig.bold : theme.fontConfig.regular}
+        list={item.list}
+        horizontalLine={item.horizontalLine}
+      />
     );
   };
 
   return (
-    <View
-      ref={ref}
-      onLayout={handleLayout}
-      // @ts-ignore
+    <div
       style={{
-        backgroundColor: theme.table.linearGradient.primary,
-        borderRadius: 4,
-        marginTop: 10,
-        padding: 8,
-        height: 72,
-        width: '100%',
-        maxWidth: '110vw',
+        marginTop: '8px',
+        display: 'flex',
+        alignItems: 'flex-start',
+        justifyContent: 'flex-start',
+        backgroundColor: 'white',
+        padding: '8px',
+        borderRadius: '4px',
       }}
     >
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'flex-start',
-          justifyContent: 'flex-start',
-          height: 72,
-          width: '100%',
-        }}
-      >
-        {upperSection.map((item) => displayData(item))}
-      </View>
-    </View>
+      {upperSection.map((item) => displayData(item))}
+    </div>
   );
 };
 
