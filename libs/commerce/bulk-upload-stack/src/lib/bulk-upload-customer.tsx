@@ -43,7 +43,7 @@ import Icon from 'react-native-easy-icon';
 import { CustomerAddDrawer } from '@zonofi/commerce-customers-stack';
 import dayjs from 'dayjs';
 import { useNavigate } from 'react-router-dom';
-import { isArray, uniqBy } from 'lodash';
+import { isArray, isUndefined } from 'lodash';
 import { getConfigValue } from '@zonofi/common';
 import moment from 'moment';
 
@@ -325,9 +325,6 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
     }
     setEditedRecords(arr);
     setConvertedData(newData);
-    parseData(newData, startRecord, endRecord)?.then((res) =>
-      setEditableData(res)
-    );
   };
 
   const handleDelete = (ind: number) => {
@@ -335,9 +332,6 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
       (customer: customerUpload, index: number) => customer?.id !== ind
     );
     setConvertedData(newData);
-    parseData(newData, startRecord, endRecord)?.then((res) =>
-      setEditableData(res)
-    );
   };
 
   useEffect(() => {
@@ -449,7 +443,7 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
       }
     }
 
-    if (searchText?.length !== 0) {
+    if (searchText?.length !== 0 && !isUndefined(searchText)) {
       onChangePageSize(20);
       filteredData = filteredData.filter(
         (data) =>
