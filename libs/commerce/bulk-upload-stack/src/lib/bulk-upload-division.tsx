@@ -36,7 +36,7 @@ import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
-import { isObject } from 'lodash';
+import { isObject, isUndefined } from 'lodash';
 import { getConfigValue } from '@zonofi/common';
 
 interface SortBy {
@@ -148,7 +148,7 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
   useEffect(() => {
     let filteredData = [...convertedData];
 
-    if (searchText?.length !== 0) {
+    if (searchText?.length !== 0 && !isUndefined(searchText)) {
       onChangePageSize(20);
       const nameKey =
         screen === 'Divisions' ? 'divisionName' : 'headDivisionName';
@@ -270,10 +270,6 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
     }
     setEditedRecords(arr);
     setConvertedData(newData);
-
-    parseData(newData, startRecord, endRecord).then((res) =>
-      setEditableData(res)
-    );
   };
 
   const handleDelete = (id: number) => {
@@ -281,9 +277,6 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
       (i: DivisionUpload, index: number) => i?.id !== id
     );
     setConvertedData(newData);
-    parseData(newData, startRecord, endRecord)?.then((res) =>
-      setEditableData(res)
-    );
   };
 
   const onChangePageNo = (newPageNo: number) => {
