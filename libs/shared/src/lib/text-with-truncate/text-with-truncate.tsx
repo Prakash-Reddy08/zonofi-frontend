@@ -10,6 +10,7 @@ interface TexWithTruncateProps {
   truncateValue?: number;
   fontFamily?: string;
   fontSize?: number;
+  color?: string;
 }
 
 export const TexWithTruncate: React.FC<TexWithTruncateProps> = ({
@@ -17,6 +18,7 @@ export const TexWithTruncate: React.FC<TexWithTruncateProps> = ({
   truncateValue = 17,
   fontFamily,
   fontSize = 16,
+  color,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -25,7 +27,7 @@ export const TexWithTruncate: React.FC<TexWithTruncateProps> = ({
       icon={
         <p
           style={{
-            color: theme.text.primary,
+            color: color ? color : theme.text.primary,
             fontFamily: fontFamily
               ? fontFamily
               : theme.fontConfig.regular.fontFamily,
@@ -60,7 +62,7 @@ export const TexWithTruncate: React.FC<TexWithTruncateProps> = ({
   ) : (
     <p
       style={{
-        color: theme.text.primary,
+        color: color ? color : theme.text.primary,
         fontFamily: fontFamily
           ? fontFamily
           : theme.fontConfig.regular.fontFamily,

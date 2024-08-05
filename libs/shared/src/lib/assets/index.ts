@@ -131,6 +131,11 @@ import LockIcon from './svgs/lock.svg';
 import DownIcon from './svgs/down-icon.svg';
 import UpIcon from './svgs/up-icon.svg';
 import Plus from './svgs/plus.svg';
+import New from './svgs/New.svg';
+import offer from './svgs/offer.svg';
+import Special from './svgs/Special.svg';
+import Folder from './svgs/folder.svg';
+import NoProducts from './svgs/NoProducts.svg';
 
 import ZotokLogo from './svgs/ZoTok_Logo.svg';
 import ZotokCircle from './svgs/ZotokCircle.svg';
@@ -145,7 +150,7 @@ import InfoIcon from './svgs/info-icon.svg';
 import { ReactComponent as KebabMenuIcon2 } from './svgs/Kebab-menu-icon.svg';
 import InvoiceIcon from './svgs/invoices-icon.svg';
 import OrderIcon from './svgs/orders-icon.svg';
-
+import { ReactComponent as CloseCross } from './svgs/close.svg';
 import handwritingFont from './svgs/thumbnails/thumbnail7083951586191850396.png';
 import serifFont from './svgs/thumbnails/thumbnail17476311312496111218.png';
 import comicFont from './svgs/thumbnails/thumbnail13133691290834534467.png';
@@ -176,6 +181,12 @@ import Location from './svgs/location-pin.svg';
 import PhoneIcon from './svgs/phone-icon.svg';
 import UserIcon from './svgs/user-icon.svg';
 import UploadFileIcon from './svgs/upload-file.svg';
+import LeftArrow from './svgs/left-arrow.svg';
+import MinusIcon from './svgs/minus-icon.svg';
+import IconPlus from './svgs/plus-icon.svg';
+import  ReturnIcon from './svgs/return.svg';
+import ZotokIcon from './svgs/brand-logos/zotok.svg';
+import WhatsAppBackground from './svgs/whatsapp-background.svg'
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -329,6 +340,7 @@ export const SHARED_SVGS = {
   Info,
   ArrowRight,
   ArrowLeft,
+  LeftArrow,
   ArrowUp,
   ArrowDown,
   ZotokCircle,
@@ -352,4 +364,15 @@ export const SHARED_SVGS = {
   UserIcon,
   LockIcon,
   UploadFileIcon,
+  MinusIcon,
+  IconPlus,
+  CloseCross,
+  ReturnIcon,
+  ZotokIcon,
+  WhatsAppBackground,
+  New: New,
+  offer: offer,
+  Special: Special,
+  Folder: Folder,
+  NoProducts
 };
