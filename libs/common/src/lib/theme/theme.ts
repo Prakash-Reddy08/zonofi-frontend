@@ -36,7 +36,7 @@ const themeConfig: ThemeConfig = {
     chat: {
       message: {
         background: {
-          sender: colors.msgBgOwn,
+          sender: colors.cerulean,
           receiver: colors.msgBg,
         },
       },

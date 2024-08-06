@@ -143,48 +143,39 @@ const TemplateComponentsMap: Record<TemplateKeys, TemplateComponents> = {
   unknown: [{ type: 'BODY', text: 'This message cannot be displayed' }],
 };
 
+const onButtonPress = (
+  type: ChatActionType,
+  customerId: string,
+  entityId: string
+) => {
+  dispatch(
+    updateChatActionDrawer({
+      open: true,
+      type,
+      customerId,
+      entityId,
+    })
+  );
+};
+
 const TemplateButtonsMap = (
   customerId: string,
   entityId: string
 ): Record<TemplateButtonKeys, TemplateButtons> => ({
   view_order: {
     text: 'View Order',
-    onPress: () => {
-      dispatch(
-        updateChatActionDrawer({
-          open: true,
-          type: ChatActionType.VIEW_ORDER,
-          customerId,
-          entityId,
-        })
-      );
-    },
+    onPress: () =>
+      onButtonPress(ChatActionType.VIEW_ORDER, customerId, entityId),
   },
   upload_invoice: {
     text: 'Upload Invoice',
-    onPress: () => {
-      dispatch(
-        updateChatActionDrawer({
-          open: true,
-          type: ChatActionType.CREATE_INVOICE,
-          customerId,
-          entityId,
-        })
-      );
-    },
+    onPress: () =>
+      onButtonPress(ChatActionType.CREATE_INVOICE, customerId, entityId),
   },
   view_invoice: {
     text: 'View Invoice',
-    onPress: () => {
-      dispatch(
-        updateChatActionDrawer({
-          open: true,
-          type: ChatActionType.VIEW_INVOICE,
-          customerId,
-          entityId,
-        })
-      );
-    },
+    onPress: () =>
+      onButtonPress(ChatActionType.VIEW_INVOICE, customerId, entityId),
   },
 });
 

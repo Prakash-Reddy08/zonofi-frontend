@@ -33,7 +33,7 @@ const searchIcon = () => {
   );
 };
 
-export const DropDown = () => {
+export const AssignTeamMemberDropDown: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const [showDropDown, setShowDropDown] = useState(false);
   const [channelData, setChannelData] = useState<DropDownOptionProps[]>([]);
@@ -394,4 +394,4 @@ export const DropDown = () => {
   );
 };
 
-export default DropDown;
+export default AssignTeamMemberDropDown;

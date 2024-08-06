@@ -29,6 +29,30 @@ import { ReactComponent as AirplaneWeb } from './airplane.svg';
 import AirplaneNative from './airplane.svg';
 import { ReactComponent as CloseWeb } from './close.svg';
 import CloseNative from './close.svg';
+import { ReactComponent as AddButtonWeb } from './add-button.svg';
+import AddButtonNative from './add-button.svg';
+import { ReactComponent as UploadArrowWeb } from './upload-arrow.svg';
+import UploadArrowNative from './upload-arrow.svg';
+import Photos from './photo.svg';
+import Camera from './camera.svg';
+import Files from './files.svg';
+import { ReactComponent as CreateOrderWeb } from './create-order-web.svg';
+import CreateOrderNative from './create-order-native.svg';
+import { ReactComponent as PricesWeb } from './prices-web.svg';
+import PricesNative from './prices-native.svg';
+import { ReactComponent as SchemeWeb } from './scheme-web.svg';
+import SchemeNative from './scheme-native.svg';
+import { ReactComponent as InvoiceWeb } from './invoice-web.svg';
+import InvoiceNative from './invoice-native.svg';
+import { ReactComponent as TemplateWeb } from './template-web.svg';
+import TemplateNative from './template-web.svg';
+import { ReactComponent as PaymentWeb } from './payment-web.svg';
+import PaymentNative from './payment-native.svg';
+import { ReactComponent as LedgerWeb } from './ledger-web.svg';
+import LedgerNative from './ledger-native.svg';
+import { ReactComponent as CampaignWeb } from './campaign-web.svg';
+import CampaignNative from './campaign-native.svg';
+import UploadInvoiceNative from './upload-invoice-native.svg';
 
 export const ChatSVGS = {
   BackIcon,
@@ -48,4 +72,18 @@ export const ChatSVGS = {
   Emoji,
   Airplane: isWeb() ? AirplaneWeb : AirplaneNative,
   Close: isWeb() ? CloseWeb : CloseNative,
+  AddButton: isWeb() ? AddButtonWeb : AddButtonNative,
+  UploadArrow: isWeb() ? UploadArrowWeb : UploadArrowNative,
+  Photos,
+  Camera,
+  Files,
+  CreateOrder: isWeb() ? CreateOrderWeb : CreateOrderNative,
+  Prices: isWeb() ? PricesWeb : PricesNative,
+  Scheme: isWeb() ? SchemeWeb : SchemeNative,
+  Invoice: isWeb() ? InvoiceWeb : InvoiceNative,
+  Template: isWeb() ? TemplateWeb : TemplateNative,
+  Ledger: isWeb() ? LedgerWeb : LedgerNative,
+  Payment: isWeb() ? PaymentWeb : PaymentNative,
+  Campaign: isWeb() ? CampaignWeb : CampaignNative,
+  UploadInvoice: isWeb() ? InvoiceWeb : UploadInvoiceNative,
 };

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="28.8" height="24" viewBox="0 0 28.8 24">
+  <defs>
+    <linearGradient id="linear-gradient" x1="0.5" y1="0.015" x2="0.5" y2="1.036" gradientUnits="objectBoundingBox">
+      <stop offset="0.9" stop-color="#6d7882"/>
+      <stop offset="0.917" stop-color="#45494d"/>
+    </linearGradient>
+    <radialGradient id="radial-gradient" cx="0.5" cy="0.5" r="0.5" gradientUnits="objectBoundingBox">
+      <stop offset="0"/>
+      <stop offset="1" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="radial-gradient-2" cx="0.156" cy="0.16" r="1.032" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#bd8af5"/>
+      <stop offset="0.137" stop-color="#b88bf5"/>
+      <stop offset="0.309" stop-color="#a88ff3"/>
+      <stop offset="0.499" stop-color="#8f96f2"/>
+      <stop offset="0.702" stop-color="#6b9eef"/>
+      <stop offset="0.913" stop-color="#3eaaec"/>
+      <stop offset="1" stop-color="#29afea"/>
+    </radialGradient>
+  </defs>
+  <g id="icons8-camera" transform="translate(-3 -6)">
+    <path id="Path_358746" data-name="Path 358746" d="M30.429,8.743H23.682a1.371,1.371,0,0,1-1.071-.515L21.24,6.515A1.369,1.369,0,0,0,20.17,6H14.631a1.371,1.371,0,0,0-1.071.515L12.189,8.228a1.37,1.37,0,0,1-1.07.515H4.371A1.371,1.371,0,0,0,3,10.114V28.629A1.371,1.371,0,0,0,4.371,30H30.429A1.371,1.371,0,0,0,31.8,28.629V10.114A1.371,1.371,0,0,0,30.429,8.743Z" transform="translate(0 0)" fill="url(#linear-gradient)"/>
+    <ellipse id="Ellipse_17495" data-name="Ellipse 17495" cx="9.244" cy="7.781" rx="9.244" ry="7.781" transform="translate(8.156 12.063)" fill="url(#radial-gradient)"/>
+    <circle id="Ellipse_17496" data-name="Ellipse 17496" cx="8" cy="8" r="8" transform="translate(10 10.485)" fill="#fff"/>
+    <circle id="Ellipse_17497" data-name="Ellipse 17497" cx="5.5" cy="5.5" r="5.5" transform="translate(12.5 12.986)" fill="url(#radial-gradient-2)"/>
+    <circle id="Ellipse_17498" data-name="Ellipse 17498" cx="1.5" cy="1.5" r="1.5" transform="translate(25.926 10.985)" fill="#eef2f3"/>
+    <path id="Path_358747" data-name="Path 358747" d="M11.812,9.375H7V8.687A.688.688,0,0,1,7.687,8h3.437a.688.688,0,0,1,.687.687Z" transform="translate(-1.25 -0.625)" fill="#0076d7"/>
+  </g>
+</svg>

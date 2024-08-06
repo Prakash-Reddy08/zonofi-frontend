@@ -46,6 +46,15 @@ export const useMessageInputCore = () => {
     setText(newText);
   };
 
+  const handleFileChange = (file: FileUploadOutput[]) => {
+    try {
+      setMessageType(MessageType.MEDIA);
+      setFile(file);
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
   const disabled = useMemo(() => {
     if (loggedInUser === 'distributor') return false;
     const { latestWaMessageTimeToken, channelType, status } = channel || {};
@@ -163,5 +172,6 @@ export const useMessageInputCore = () => {
     inputDisabled,
     loader,
     isValidInputText,
+    handleFileChange,
   };
 };

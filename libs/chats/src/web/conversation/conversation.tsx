@@ -2,7 +2,7 @@ import React from 'react';
 import './conversation.scss';
 import { useLocation } from 'react-router-dom';
 import { isEmpty } from 'lodash';
-import { theme } from '@zonofi/common';
+import { theme, FileUploadOutput } from '@zonofi/common';
 import {
   ChatSVGS,
   ConversationProps,
@@ -14,12 +14,14 @@ import { MessageInput } from '../message-input';
 
 interface ConversationWebProps extends ConversationProps {
   headerRightSection: JSX.Element;
+  handleUploadMedia: (onSuccess: (files: FileUploadOutput[]) => void) => void;
 }
 
 export const Conversation: React.FC<ConversationWebProps> = ({
   onOpenDetails,
   headerRightSection,
   navigateToIssueThread,
+  handleUploadMedia,
 }) => {
   const location = useLocation();
   const entityIsChannels = location.pathname.split('/')[2] === 'communication';
@@ -55,7 +57,7 @@ export const Conversation: React.FC<ConversationWebProps> = ({
         isAppChannel={isApp}
         navigateToIssueThread={navigateToIssueThread}
       />
-      <MessageInput hidden={hideInput} />
+      <MessageInput hidden={hideInput} handleUploadMedia={handleUploadMedia} />
     </div>
   );
 };

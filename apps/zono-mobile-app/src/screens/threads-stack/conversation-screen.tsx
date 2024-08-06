@@ -1,7 +1,9 @@
 import { Conversation, useCreateIssueThread } from '@zonofi/chats-native';
-import { ChatActionType } from '@zonofi/common';
-import { useNavigation } from '@react-navigation/native';
-import { getConfigValue } from '@zonofi/common';
+import {
+  ChatActionType,
+  getConfigValue,
+  MessageEnvelope,
+} from '@zonofi/common';
 import { MessageActionKeys } from '@zonofi/pubnub-common';
 import {
   ChannelTypeEnum,
@@ -17,7 +19,6 @@ import {
   updateCurrentChannel,
   updateSelectedPrincipal,
   useAppSelector,
-  useParseFileMutation,
   getSelectedMessage,
   useGetLoggedInUserType,
   getWorkspaceId,
@@ -28,13 +29,13 @@ import {
   ConversationModalGroup,
   ConversationModalRef,
   InviteUserType,
+  Strings,
   ZONOAPPROUTES,
   useFetchChannelDetails,
 } from '@zonofi/zono-app';
 import { ThreadsStackNavProps } from '../../navigation';
 import { isEmpty } from 'lodash';
 import React, { useEffect, useMemo } from 'react';
-import { View } from 'react-native';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import Clipboard from '@react-native-clipboard/clipboard';
 
@@ -72,15 +73,18 @@ export const ConversationScreen: React.FC<
     dispatch(updateShowLoader(false));
   };
 
-  const { issueByDistributor } = useCreateIssueThread(envelope, (id) => {
-    fetchChannelDetails(
-      id,
-      workspaceId,
-      sellerWorkspaceId || workspaceId,
-      () => onCloseModal(),
-      () => onCloseModal()
-    );
-  });
+  const { issueByDistributor } = useCreateIssueThread(
+    envelope as MessageEnvelope,
+    (id = '') => {
+      fetchChannelDetails(
+        id,
+        workspaceId,
+        sellerWorkspaceId || workspaceId,
+        () => onCloseModal(),
+        () => onCloseModal()
+      );
+    }
+  );
 
   useEffect(() => {
     if (open) {
@@ -100,7 +104,7 @@ export const ConversationScreen: React.FC<
           navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
             screen: ZONOAPPROUTES.UPLOAD_INVOICE_SCREEN,
             params: {
-              customerId: customerId,
+              customerId,
               orderId: entityId,
               orderNumber: entityId,
             },
@@ -111,6 +115,40 @@ export const ConversationScreen: React.FC<
           navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
             screen: ZONOAPPROUTES.INVOICE_DETAILS_SCREEN,
             params: { id: entityId },
+          });
+          break;
+        case ChatActionType.CREATE_INVOICE_ACTION:
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+            screen: ZONOAPPROUTES.UPLOAD_INVOICE_SCREEN,
+            params: { customerId },
+          });
+          break;
+        case ChatActionType.SEND_PRICES:
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+            screen: ZONOAPPROUTES.LIST_SCREEN,
+            params: {
+              screenName: ZONOAPPROUTES.CONVERSATION_SCREEN,
+              type: Strings.PRICE,
+              isHideAddToCartOrOrder: true,
+            },
+          });
+          break;
+        case ChatActionType.SEND_INVOICES:
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+            screen: ZONOAPPROUTES.LIST_SCREEN,
+            params: {
+              screenName: ZONOAPPROUTES.CONVERSATION_SCREEN,
+              type: Strings.INVOICE,
+            },
+          });
+          break;
+        case ChatActionType.SEND_PAYMENT_REQUEST:
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+            screen: ZONOAPPROUTES.PAYMENT_REQUEST_SCREEN,
           });
           break;
         default:
@@ -257,7 +295,10 @@ export const ConversationScreen: React.FC<
           dispatch(updateCurrentChannel(threadId))
         }
       />
-      <ConversationModalGroup ref={ref} envelope={envelope} />
+      <ConversationModalGroup
+        ref={ref}
+        envelope={envelope as MessageEnvelope}
+      />
     </>
   );
 };

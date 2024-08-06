@@ -13,14 +13,21 @@ import {
 } from '../../common';
 import './message-input.scss';
 import { ReplyTo } from './reply-to';
-import { theme } from '@zonofi/common';
-// import { ChatActionsMenu } from '../chat-actions-menu';
+import { FileUploadOutput, theme } from '@zonofi/common';
+import { ChatActionsMenu } from '../chat-actions-menu';
 import { useOuterClick } from '../helpers';
 import emojiData from '@emoji-mart/data';
 import Picker from '@emoji-mart/react';
 import { CircularProgress } from '@mui/material';
 
-export const MessageInput: React.FC<MessageInputProps> = ({ hidden }) => {
+interface MessageInputWebProps extends MessageInputProps {
+  handleUploadMedia: (onSuccess: (files: FileUploadOutput[]) => void) => void;
+}
+
+export const MessageInput: React.FC<MessageInputWebProps> = ({
+  hidden,
+  handleUploadMedia,
+}) => {
   const {
     disabled,
     handleInputChange: onInputChange,
@@ -29,6 +36,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({ hidden }) => {
     isValidInputText,
     inputDisabled,
     loader,
+    handleFileChange,
   } = useMessageInputCore();
 
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -75,6 +83,8 @@ export const MessageInput: React.FC<MessageInputProps> = ({ hidden }) => {
     [text, onInputChange]
   );
 
+  const onUploadMedia = () => handleUploadMedia(handleFileChange);
+
   return (
     <div
       className={`msg-input-root ${hidden ? 'msg-input-root__hidden' : ''}`}
@@ -82,7 +92,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({ hidden }) => {
     >
       <ReplyTo />
       <div className="chat-flexRowAlCenter msg-input">
-        {/* <ChatActionsMenu /> */}
+        <ChatActionsMenu onUploadMedia={onUploadMedia} />
         <div className={`wrapper ${disabled ? 'wrapper__disabled' : ''}`}>
           <div className="pn-input">
             <textarea

@@ -6,6 +6,7 @@ import {
   ThreadFooter,
   ChatActionDrawer,
   ForwardMessage,
+  AssignTeamMemberDropDown,
 } from '@zonofi/communication-chats-stack';
 import { isUndefined } from 'lodash';
 import {
@@ -31,11 +32,12 @@ import {
   useCreateIssueThread,
   useGetCurrentChannelData,
 } from '@zonofi/chats-web';
-import { ALL_ROUTES, WarningModal } from '@zonofi/shared';
+import { ALL_ROUTES, getDocumentAsync, WarningModal } from '@zonofi/shared';
 import { usePubNub } from 'pubnub-react';
 import { AddThreadMembers } from '@zonofi/comms-channels-stack';
 import { useNavigate } from 'react-router-dom';
 import _ from 'lodash';
+import { FileUploadOutput } from '@zonofi/common';
 
 interface ConversationProps {
   setDetailsDrawer: (val?: boolean) => void;
@@ -160,6 +162,22 @@ export const ConversationView: React.FC<ConversationProps> = ({
     navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
   };
 
+  const handleUploadMedia = async (
+    onSuccess: (files: FileUploadOutput[]) => void
+  ) => {
+    const result = await getDocumentAsync({
+      type: '*',
+      multiple: true,
+    });
+    if (result) {
+      const success = result.type === 'success';
+      if (success && result?.output) {
+        const files = result?.output;
+        onSuccess(files);
+      }
+    }
+  };
+
   return (
     <>
       {/* <div style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
@@ -178,8 +196,11 @@ export const ConversationView: React.FC<ConversationProps> = ({
             <span className="pn-header__right__action" onClick={onUpdateThread}>
               {isActive ? 'End Thread' : 'Re-open Thread'}
             </span>
+          ) : type === ChannelTypeEnum.CUSTOMERTHREAD ? (
+            <AssignTeamMemberDropDown />
           ) : null
         }
+        handleUploadMedia={handleUploadMedia}
       />
       <ChatActionDrawer />
       <ForwardMessage

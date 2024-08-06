@@ -14,7 +14,7 @@ import {
 import { ReplyTo } from './reply-to';
 import { messageInputStyles } from './styles';
 import { conversationStyles } from '../styles';
-// import { ChatActionsButton, ChatActionsMenu } from '../chat-actions-menu';
+import { ChatActionsButton, ChatActionsMenu } from '../chat-actions-menu';
 import { theme } from '@zonofi/common';
 
 export const MessageInput: React.FC<MessageInputProps> = ({ hidden }) => {
@@ -38,10 +38,10 @@ export const MessageInput: React.FC<MessageInputProps> = ({ hidden }) => {
     >
       <ReplyTo />
       <View style={[conversationStyles.flexRowAlCenter]}>
-        {/* <ChatActionsButton
+        <ChatActionsButton
           isRotated={showActionsMenu}
           setIsRotated={setShowActionsMenu}
-        /> */}
+        />
         <View
           style={[
             conversationStyles.flexRowAlCenterJcFlexStart,
@@ -84,7 +84,9 @@ export const MessageInput: React.FC<MessageInputProps> = ({ hidden }) => {
           </TouchableOpacity>
         </View>
       </View>
-      {/* {showActionsMenu && <ChatActionsMenu />} */}
+      {showActionsMenu && (
+        <ChatActionsMenu onClose={() => setShowActionsMenu(false)} />
+      )}
     </View>
   );
 };
