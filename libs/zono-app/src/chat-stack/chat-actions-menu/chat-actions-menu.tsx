@@ -1,15 +1,19 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { colors, globalStyles } from '../../styles';
 import {
   getCurrentChannel,
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { SVGS } from '../../assets';
-import { ZONOAPPROUTES } from '../../constants';
-import { InviteUserType } from '../../types';
 import { useNavigation } from '@react-navigation/native';
+import {
+  InviteUserType,
+  SVGS,
+  Strings,
+  ZONOAPPROUTES,
+  colors,
+  globalStyles,
+} from '@zonofi/zono-app';
 
 interface ChatActionMenuProps {
   inputDisabled?: boolean;
@@ -45,76 +49,88 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
     });
   };
   const CHAT_ACTION_BUTTONS: Record<string, ChatActionOptions> = {
-    image: {
-      title: 'Photos',
-      icon: 'GalleryBlue',
-      onPress: () => {},
-      color: colors['lightTheme'].aquaMist,
-    },
-    camera: {
-      title: 'Camera',
-      icon: 'CamerIphone',
-      onPress: () => {},
-      color: colors['lightTheme'].cloudedPearl,
-    },
-    file: {
-      title: 'Files',
-      icon: 'FileBlue',
-      onPress: () => {},
-      color: colors['lightTheme'].cerulean,
-    },
-    order: {
-      title: 'Create Order',
-      icon: 'PlusGreen',
-      onPress: () => {},
-      color: colors['lightTheme'].green10,
-    },
+    // image: {
+    //   title: 'Photos',
+    //   icon: 'GalleryBlue',
+    //   onPress: () => {},
+    //   color: colors['lightTheme'].aquaMist,
+    // },
+    // camera: {
+    //   title: 'Camera',
+    //   icon: 'CamerIphone',
+    //   onPress: () => {},
+    //   color: colors['lightTheme'].cloudedPearl,
+    // },
+    // file: {
+    //   title: 'Files',
+    //   icon: 'FileBlue',
+    //   onPress: () => {},
+    //   color: colors['lightTheme'].cerulean,
+    // },
+    // order: {
+    //   title: 'Create Order',
+    //   icon: 'PlusGreen',
+    //   onPress: () => {},
+    //   color: colors['lightTheme'].green10,
+    // },
     createInvoice: {
       title: 'Upload Invoice',
       icon: 'Upload',
       onPress: onUploadInvoicePress,
       color: colors['lightTheme'].sereneBlue,
     },
-    price: {
-      title: 'Send Prices',
-      icon: 'Prices',
-      onPress: () => {},
-      color: '#EAEAFF',
-    },
-    scheme: {
-      title: 'Send Schemes',
-      icon: 'Scheme',
-      onPress: () => {},
-      color: '#E8D8FF',
-      disabled: true,
-    },
-    invoice: {
-      title: 'Send Invoices',
-      icon: 'InvoiceOption',
-      onPress: () => {
-        onHandleShowAction(false);
-        //@ts-ignore
-        navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
-          screen: ZONOAPPROUTES.INVOICE_LIST_SCREEN,
-          params: {
-            screenName: ZONOAPPROUTES.CONVERSATION_SCREEN,
-          },
-        });
-      },
-      color: '#FFE2F1',
-    },
-    template: {
-      title: 'Send Template',
-      icon: 'Template',
-      onPress: () => {},
-      color: colors['lightTheme'].gainsboro,
-    },
-    ledger: {
-      title: 'Send Ledger',
-      icon: 'Ledger',
-      onPress: () => {},
-      color: '#FFE5DE',
-    },
+    // price: {
+    //   title: 'Send Prices',
+    //   icon: 'Prices',
+    //   onPress: () => {
+    //     onHandleShowAction(false);
+    //     //@ts-ignore
+    //     navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+    //       screen: ZONOAPPROUTES.LIST_SCREEN,
+    //       params: {
+    //         screenName: ZONOAPPROUTES.CONVERSATION_SCREEN,
+    //         type: Strings.PRICE,
+    //         isHideAddToCartOrOrder: true,
+    //       },
+    //     });
+    //   },
+    //   color: '#EAEAFF',
+    // },
+    // scheme: {
+    //   title: 'Send Schemes',
+    //   icon: 'Scheme',
+    //   onPress: () => {},
+    //   color: '#E8D8FF',
+    //   disabled: true,
+    // },
+    // invoice: {
+    //   title: 'Send Invoices',
+    //   icon: 'InvoiceOption',
+    //   onPress: () => {
+    //     onHandleShowAction(false);
+    //     //@ts-ignore
+    //     navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+    //       screen: ZONOAPPROUTES.LIST_SCREEN,
+    //       params: {
+    //         screenName: ZONOAPPROUTES.CONVERSATION_SCREEN,
+    //         type: Strings.INVOICE,
+    //       },
+    //     });
+    //   },
+    //   color: '#FFE2F1',
+    // },
+    // template: {
+    //   title: 'Send Template',
+    //   icon: 'Template',
+    //   onPress: () => {},
+    //   color: colors['lightTheme'].gainsboro,
+    // },
+    // ledger: {
+    //   title: 'Send Ledger',
+    //   icon: 'Ledger',
+    //   onPress: () => {},
+    //   color: '#FFE5DE',
+    // },
     paymentRequest: {
       title: 'Send Payment Request',
       icon: 'Payment',
@@ -165,13 +181,13 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
   );
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, globalStyles.flexRow]}>
       <View style={styles.optionContainer}>
         {otherActions.map((item) => (
           <OptionButton {...item} />
         ))}
       </View>
-      <Text
+      {/* <Text
         style={[
           globalStyles.pH24,
           globalStyles.ttHovesDemiBold12,
@@ -180,7 +196,7 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
         ]}
       >
         SEND
-      </Text>
+      </Text> */}
       <View style={styles.optionContainer}>
         {sendActions.map((item) => (
           <OptionButton {...item} />
@@ -223,6 +239,7 @@ const OptionButton: React.FC<OptionButtonProps> = ({
           styles.buttonText,
           {
             color: colors['lightTheme'].textPrimary,
+            textAlign: 'center',
           },
         ]}
       >

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { Ref, useCallback, useEffect, useState } from 'react';
 import {
   Invoice,
   RecentSearchTypes,
@@ -14,17 +14,22 @@ import {
 import { SearchView } from '../common';
 import { DateRange } from '../types';
 import { InvoiceInfoCard } from './invoice-info-card';
+import { ZONOAPPROUTES } from '../constants';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { useNavigation } from '@react-navigation/native';
 
 interface InvoiceSearchViewProps {
   dateRange?: DateRange;
   screen?: string;
   requiredThirdSection?: React.ReactNode;
+  searchRef?: Ref<BottomSheetModal>;
 }
 
 export const InvoiceSearchView: React.FC<InvoiceSearchViewProps> = ({
   dateRange,
   screen = '',
   requiredThirdSection,
+  searchRef,
 }) => {
   const [fetchInvoice, fetchInvoiceResponse] = useLazyGetInvoiceListQuery();
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -32,7 +37,7 @@ export const InvoiceSearchView: React.FC<InvoiceSearchViewProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const [invoiceList, setInvoiceList] = useState<Invoice[]>([]);
   const allSelectedItems = useAppSelector(getAllSelectedItems);
-
+  const navigation = useNavigation();
   React.useEffect(() => {
     if (searchKey?.length > 2) {
       fetchInvoice({
@@ -60,6 +65,18 @@ export const InvoiceSearchView: React.FC<InvoiceSearchViewProps> = ({
     }
   }, [fetchInvoiceResponse, allSelectedItems, dateRange]);
 
+  const onInfoCardPress = (item: Invoice) => {
+    //@ts-ignore
+    searchRef.current?.close();
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      screen: ZONOAPPROUTES.INVOICE_DETAILS_SCREEN,
+      params: {
+        id: item?.id,
+      },
+    });
+  };
+
   const renderInvoiceInfoCard = useCallback(
     (item: Invoice) => (
       <InvoiceInfoCard
@@ -69,9 +86,12 @@ export const InvoiceSearchView: React.FC<InvoiceSearchViewProps> = ({
         onPaymentInvoicePress={
           screen === 'payment'
             ? (item: Invoice) => dispatch(updateAllSelectedItem(item))
-            : undefined
+            : () => {}
         }
         requiredThirdSection={requiredThirdSection}
+        onInfoCardPress={
+          screen === 'payment' ? () => {} : () => onInfoCardPress(item)
+        }
       />
     ),
     [screen, requiredThirdSection]

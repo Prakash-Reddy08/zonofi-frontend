@@ -12,14 +12,11 @@ import {
   extractDataFromOrder,
   extractDataFromPO,
   getSelectedPrincipalAccount,
-  getUserData,
   getWorkspaceId,
   showToast,
-  store,
   updateReOrderProductList,
   updateReorderCustomerId,
   useAppSelector,
-  useEditOrderMutation,
   useGetLoggedInUserType,
   useGetOrderDetailsMutation,
   useGetTrackPODetailsMutation,
@@ -32,7 +29,6 @@ import {
   AcceptOrder,
   AddProductToOrderModalType,
   DiscountType,
-  InviteUserType,
   ListShimmerLoader,
   MoreOptionTootlip,
   OrderDetailSummaryCard,
@@ -50,7 +46,7 @@ import {
   globalStyles,
   useGetIsUserPermitted,
 } from '@zonofi/zono-app';
-import React from 'react';
+import React, { useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { OrderStackNavProps } from '../../navigation';
 import { camelCase, isUndefined, startCase } from 'lodash';
@@ -75,6 +71,8 @@ export const OrderDetailsEditScreen: React.FC<
     useUpdateQtyOrRemapOrderMutation();
   const [approveOrder, approveOrderResponse] = useUpdateOrderMutation();
   const [approvePo, approvePoResponse] = useUpdatePOStatusMutation();
+  const [checkout, checkoutResponse] = useCheckoutOrdersMutation();
+
   // ref
   const orderDetailsEditModalGroupRef =
     React.useRef<OrderDetailsEditModalGroupRefObject>();
@@ -134,6 +132,7 @@ export const OrderDetailsEditScreen: React.FC<
   const isUserAllowedToAcceptOrder = useGetIsUserPermitted([
     'sales_order_accept',
   ]);
+  const [isCheckout, setIsCheckout] = useState(false);
 
   const subHeaderText = startCase(
     camelCase(
@@ -152,6 +151,7 @@ export const OrderDetailsEditScreen: React.FC<
     if ([OrderStatusEnum.ADDING_ITEMS, 'Submitted'].includes(data?.status)) {
       return isUserAllowedToEditOrder;
     }
+
     return false;
   }, [isDistributor, data?.status, isUserAllowedToEditOrder]);
 
@@ -648,7 +648,9 @@ export const OrderDetailsEditScreen: React.FC<
       dispatch(
         showToast({
           type: ErrorVariants.SUCCESS,
-          message: `Order Approved Successsfully`,
+          message: isCheckout
+            ? `Order submitted Successsfully`
+            : `Order Approved Successsfully`,
           canDisplay: true,
           responseStatus: '',
         })
@@ -664,7 +666,7 @@ export const OrderDetailsEditScreen: React.FC<
         })
       );
     }
-  }, [approvePoResponse, approveOrderResponse]);
+  }, [approvePoResponse, approveOrderResponse, checkoutResponse]);
 
   const renderHeader = () => (
     <View>

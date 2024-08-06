@@ -13,7 +13,6 @@ import {
   AddToCart,
   SchemeTypes,
   NewTag,
-  Tag,
   getSchemeStatusConfig,
   getSchemeStartEndDates,
   AddToCartVariant,

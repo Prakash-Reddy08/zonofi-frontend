@@ -131,6 +131,8 @@ import LockIcon from './svgs/lock.svg';
 import DownIcon from './svgs/down-icon.svg';
 import UpIcon from './svgs/up-icon.svg';
 import Plus from './svgs/plus.svg';
+import TrendingUp from './svgs/trending-up.svg'
+import DownLoad from './svgs/download.svg'
 import New from './svgs/New.svg';
 import offer from './svgs/offer.svg';
 import Special from './svgs/Special.svg';
@@ -193,6 +195,8 @@ export const SHARED_PNGS = {
 };
 
 export const SHARED_SVGS = {
+  Download: DownLoad,
+  TrendingUp: TrendingUp,
   Plus: Plus,
   UpIcon: UpIcon,
   DownIcon: DownIcon,

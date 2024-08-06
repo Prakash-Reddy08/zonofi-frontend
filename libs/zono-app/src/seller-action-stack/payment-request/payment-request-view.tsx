@@ -21,6 +21,7 @@ import {
   AnimatedTextInputRef,
   ErrorVariants,
   GradientButton,
+  InputKeyboardType,
   QRManageSelectionModal,
   Strings,
   ZONOAPPROUTES,
@@ -346,6 +347,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
               labeltextColor={colors['lightTheme'].textSecondary}
               textFontStyle={globalStyles.ttHovesMedium16}
               checkFocus={false}
+              keyboardType={InputKeyboardType.NUMBER}
             />
             {invoiceErrorMessage && (
               <Text

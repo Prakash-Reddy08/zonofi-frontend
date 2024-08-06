@@ -119,6 +119,7 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
           (existingItem) => existingItem.id === invoice.id
         ),
       }));
+
       if (searchKey?.length > 2) {
         setInvoiceList(newInvoices);
       } else if (

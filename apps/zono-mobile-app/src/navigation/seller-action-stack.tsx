@@ -1,9 +1,9 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import React from 'react';
 import {
-  InvoiceListSearchScreen,
-  InvoicePreviewScreen,
-  InvoicesListScreen,
+  ListScreen,
+  PreviewScreen,
+  ListSearchScreen,
   PaymentAddQRScreen,
   PaymentFromInvoicesScreen,
   PaymentRequestScreen,
@@ -38,18 +38,18 @@ export const SellerActionStack: React.FC<SellerActionStackParamList> = () => {
         options={{ headerShown: false }}
       />
       <Stack.Screen
-        name={ZONOAPPROUTES.INVOICE_LIST_SCREEN}
-        component={InvoicesListScreen}
+        name={ZONOAPPROUTES.LIST_SCREEN}
+        component={ListScreen}
         options={{ headerShown: false }}
       />
       <Stack.Screen
-        name={ZONOAPPROUTES.INVOICE_PREVIEW_SCREEN}
-        component={InvoicePreviewScreen}
+        name={ZONOAPPROUTES.PREVIEW_SCREEN}
+        component={PreviewScreen}
         options={{ headerShown: false }}
       />
       <Stack.Screen
-        name={ZONOAPPROUTES.INVOICE_LIST_SEARCH_SCREEN}
-        component={InvoiceListSearchScreen}
+        name={ZONOAPPROUTES.LIST_SEARCH_SCREEN}
+        component={ListSearchScreen}
         options={{ headerShown: false }}
       />
     </Stack.Navigator>

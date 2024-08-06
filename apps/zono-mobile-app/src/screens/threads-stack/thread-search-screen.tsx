@@ -5,10 +5,8 @@ import {
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
 import {
-  ACTUAL_WIDTH,
   AddCustomerThreadModal,
   AnimatedSearchBar,
-  PNGS,
   Strings,
   ThreadSearchView,
   Toast,

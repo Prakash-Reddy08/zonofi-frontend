@@ -867,7 +867,7 @@ export interface getProductsDetailsResponse {
   shortDescription: string;
 }
 
-interface ProductVariantAttribute {
+export interface ProductVariantAttribute {
   id: string;
   createdDate: string;
   updatedDate: string;

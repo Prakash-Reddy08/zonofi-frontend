@@ -12,7 +12,6 @@ import {
   OrdersView,
   RNSmartFilter,
   Route,
-  SVGS,
   SceneMap,
   SortFilters,
   Strings,

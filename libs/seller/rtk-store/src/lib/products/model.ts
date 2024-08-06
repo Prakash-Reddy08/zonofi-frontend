@@ -186,6 +186,7 @@ export interface ProductSKUsRequest {
 }
 
 export interface ProductVariants {
+  isSelected?: boolean;
   facets: any[];
   taxCategory: ProductsTaxCategory;
   enabled?: boolean;

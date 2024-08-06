@@ -17,8 +17,6 @@ import React from 'react';
 import moment from 'moment';
 import { ActivityIndicator, View } from 'react-native';
 import { Text } from 'react-native';
-import { TouchableOpacity } from 'react-native';
-import Icon from 'react-native-easy-icon';
 import { FlashList } from '@shopify/flash-list/src';
 
 const CLOSE_ICON_SIZE = 23;

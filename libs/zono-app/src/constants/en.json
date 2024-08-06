@@ -541,7 +541,7 @@
   "SUPPORT_PHONE_LINK": "tel: 020-67660055",
   "ZONO_SUPPORT_PHONE_LINK": "tel: +91 7893301518",
   "SUPPORT_MAIL_LINK": "mailto:pconnect@pharmarack.com",
-  "ZONO_SUPPORT_MAIL_LINK": "mailto:support@zonoapp.com",
+  "ZONO_SUPPORT_MAIL_LINK": "mailto:support@zotok.ai",
   "ZOTOK_ABOUT_SECTION_TEXT": "ZoTok is a mobile first Smart Collaboration & Fintech platform specifically designed for distribution supply chains. It helps brands digitize its route to the market, reduce friction with distributors & dealer networks and reach the last mile by bringing people processes and data from multiple business functions on a single platform.",
   "SUPPORT_FAQ_LINK": "https://pharmconnecttes.freshdesk.com/support/home",
   "WHATSAPP_LINK": "whatsapp://app",
@@ -746,7 +746,9 @@
   "YOU_ARE_ADDED": "You have been added as a team member of",
   "NEW_INVITE": "NEW INVITE",
   "CONNECTED_SELLERS": "CONNECTED SELLERS",
+  "CONNECTED_SELLERS_X": "CONNECTED SELLERX",
   "PRINCIPLE_ACCOUNT": "Principle Accounts",
+  "PRINCIPLE_ACCOUNT_X": "Principle AccountX",
   "SALES_REP": "Sales Rep",
   "TYPE_MSG": "Type your message...",
   "SEND_TEMPLATE_ONLY": "You can send only template messages",
@@ -879,5 +881,7 @@
   "INVOICE_SELECTED": "Invoices selected",
   "SEND": "Send",
   "INVOICE": "Invoice",
-  "SELELCTED": "selected"
+  "SELELCTED": "selected",
+  "SEND_PRICE": "Send Price",
+  "PRODUCT_SELECTED": "Products selected"
 }

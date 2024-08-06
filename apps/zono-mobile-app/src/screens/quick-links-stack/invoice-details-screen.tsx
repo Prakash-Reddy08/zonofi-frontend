@@ -32,7 +32,6 @@ import {
   useLazyGetDocumentsQuery,
   useLazyGetInvoiceDetailsQuery,
 } from '@zonofi/seller-rtk-store';
-
 import { Divider } from 'react-native-paper';
 import { padStart } from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -304,6 +303,7 @@ export const InvoiceDetailsScreen: React.FC<
       <InvoiceDownloadModal
         ref={invoiceDownloadModalRef}
         invoices={[
+          //@ts-ignore
           {
             invoiceId: invoiceDetailsRes.data?.id,
             invoiceNumber: invoiceDetailsRes.data?.docNumber,
