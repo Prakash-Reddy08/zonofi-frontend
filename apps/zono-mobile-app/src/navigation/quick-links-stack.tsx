@@ -2,7 +2,6 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { QuickLinksStackParamList } from './stack-param-list';
 import React from 'react';
 import {
-  ChannelsScreen,
   FAQScreen,
   HelpScreen,
   HomeScreen,
@@ -14,7 +13,6 @@ import {
   ReturnsScreen,
   LedgerDetailsScreen,
   SchemeDetailsScreen,
-  ZonoMoneyScreen,
   InvoiceDetailsScreen,
   FeedsScreen,
   SalesLeaderboardScreen,
@@ -69,14 +67,6 @@ export const QuickLinksStack: React.FC<QuickLinkStackProps> = () => {
         name={ZONOAPPROUTES.LEDGER_DETAILS_SCREEN}
         component={LedgerDetailsScreen}
         options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name={ZONOAPPROUTES.CHANNELS_SCREEN}
-        component={ChannelsScreen}
-      />
-      <Stack.Screen
-        name={ZONOAPPROUTES.ZONO_MONEY_SCREEN}
-        component={ZonoMoneyScreen}
       />
       <Stack.Screen
         name={ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN}

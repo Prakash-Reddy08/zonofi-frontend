@@ -99,7 +99,7 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
       appliedFilters,
       ListInputItemOptions.invoiceStatus
     )?.[0];
-    
+
     fetchInvoiceList(
       selectedInvoiceStatus.id || invoiceStatusFilterId,
       inviteIdFilter

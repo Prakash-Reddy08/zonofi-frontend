@@ -3,11 +3,8 @@ import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
 import { ACTUAL_WIDTH, Strings } from '../../constants';
 import { colors, globalStyles } from '../../styles';
-import {
-  ComOrderDataLine,
-  useGetLoggedInUserType,
-} from '@zonofi/seller-rtk-store';
-import { InviteUserType, OrderDiscountLevel } from '../../types';
+import { ComOrderDataLine } from '@zonofi/seller-rtk-store';
+import { OrderDiscountLevel } from '../../types';
 import { useGetIsUserPermitted } from '../../hooks';
 
 interface AcceptOrderProps {
@@ -53,31 +50,6 @@ export const AcceptOrder: React.FC<AcceptOrderProps> = ({
           globalStyles.pV8,
         ]}
       >
-        {/* <TouchableOpacity style={[globalStyles.flexRow]}>
-          <Text
-            style={[
-              globalStyles.ttHovesMedium10,
-              { color: colors['lightTheme'].brandiesBlue },
-            ]}
-          >
-            {Strings.VIEW_BREAKUP}
-          </Text>
-          <Icon
-            name={'up'}
-            type="antdesign"
-            color={colors['lightTheme'].brandiesBlue}
-            size={10}
-            style={[globalStyles.pL4, globalStyles.mT3]}
-          />
-        </TouchableOpacity>
-        <Text
-          style={[
-            globalStyles.ttHovesMedium10,
-            { color: colors['lightTheme'].textSecondaryGRey },
-          ]}
-        >
-          |
-        </Text> */}
         {isUserPermittedToEditPrice && (
           <TouchableOpacity
             onPress={() => {
