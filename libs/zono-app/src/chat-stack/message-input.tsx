@@ -117,7 +117,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
           style={[
             globalStyles.flex1,
             globalStyles.flexRowAlCenterJcFlexStart,
-            // globalStyles.mH16,
+            globalStyles.mH6,
             globalStyles.pH16,
             globalStyles.borderRd8,
             {

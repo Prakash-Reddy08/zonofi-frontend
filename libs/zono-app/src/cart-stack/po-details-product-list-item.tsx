@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import _, { isEmpty, uniq } from 'lodash';
@@ -12,7 +13,6 @@ import {
   useGetLoggedInUserType,
   useLazyGetSchemeQuery,
 } from '@zonofi/seller-rtk-store';
-import { useCallback, useEffect, useRef, useState } from 'react';
 import { DiscountType, ImportSourceEnum, OrderDiscountLevel } from '../types';
 import { POCrossIcon } from './po-cross-icon';
 import { POProductInfo } from './po-product-info';
@@ -75,7 +75,7 @@ export const PoDetailsProductListItem: React.FC<
   const sellerWorkspaceId = selectedPrincipal?.principalWorkspaceId;
   const customerId = selectedPrincipal?.inviteId;
   const [fetchScheme] = useLazyGetSchemeQuery();
-  const [deleteLine] = useDeleteFromActiveOrderMutation();
+  const [deleteLine, deleteLineResponse] = useDeleteFromActiveOrderMutation();
   const [loading, setLoading] = useState(false);
   const isMapped = isEmpty(_.startCase(_.camelCase(name)));
   const loggedInUserType = useGetLoggedInUserType();
@@ -92,6 +92,12 @@ export const PoDetailsProductListItem: React.FC<
     }
   }, [promotionId, sellerWorkspaceId]);
 
+  useEffect(() => {
+    if (deleteLineResponse.isSuccess || deleteLineResponse.isError) {
+      setLoading(false);
+    }
+  }, [deleteLineResponse]);
+
   const deleteRequest = useCallback(() => {
     setLoading(true);
     deleteLine({
@@ -107,10 +113,8 @@ export const PoDetailsProductListItem: React.FC<
       ...(selectedOrder?.modeOfOrder !== ImportSourceEnum.MANUAL && {
         poFileId: selectedOrder?.poFileId,
       }),
-    }).finally(() => {
-      setLoading(false);
     });
-  }, [deleteLine, selectedPrincipal]);
+  }, [selectedOrder, deleteLine]);
 
   const onOpenDiscountModal = () => {
     let selectedLineData = extractOrderLineFromPO(item);
@@ -174,7 +178,7 @@ export const PoDetailsProductListItem: React.FC<
           style={[
             promotionNames?.length > 0 &&
               globalStyles.flexRowAlCenterJcSpaceBetn,
-            globalStyles.height20,
+            !isMapped && globalStyles.height20,
           ]}
         >
           {uniq(promotionNames)?.map((promotionName) => (
@@ -190,9 +194,11 @@ export const PoDetailsProductListItem: React.FC<
               textColor={colors['lightTheme'].lightPurple}
             />
           ))}
-          <View style={[globalStyles.alignSelfFlexEnd]}>
-            <POCrossIcon loading={loading} onDeleteRequest={deleteRequest} />
-          </View>
+          {!isMapped && (
+            <View style={[globalStyles.alignSelfFlexEnd]}>
+              <POCrossIcon loading={loading} onDeleteRequest={deleteRequest} />
+            </View>
+          )}
         </View>
 
         {/* Component 2 */}

@@ -51,7 +51,7 @@ export const SellerCustomerDetailScreen: React.FC<
 
   const onGoBack = React.useCallback(() => {
     if (!isEnabled) {
-      navigation.canGoBack && navigation.goBack();
+      navigation.canGoBack() && navigation.goBack();
     } else {
       navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP, {
         screen: ZONOAPPROUTES.CUSTOMERS_SCREEN,

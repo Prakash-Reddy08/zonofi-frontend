@@ -58,7 +58,7 @@ export const MmemberViewInfoScreen: React.FC<MmemberViewInfoScreenProps> = ({
   const commonThreads = useAppSelector(getCommonThreads);
 
   const onGoBack = () => {
-    navigation.canGoBack && navigation.goBack();
+    navigation.canGoBack() && navigation.goBack();
   };
 
   const { fetchChannelDetails } = useFetchChannelDetails();
