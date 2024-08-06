@@ -1,3 +1,4 @@
+import { ErDetails } from '@zonofi/seller-rtk-store';
 import { FetchMessagesResponse } from 'pubnub';
 
 export interface ProperFetchMessagesResponse extends FetchMessagesResponse {
@@ -14,6 +15,7 @@ export interface ProperFetchMessagesResponse extends FetchMessagesResponse {
 export interface MessageCardData {
   header?: string;
   title?: string;
+  user?: ErDetails | null;
   image?: string;
   subHeading?: string;
   requirement?: string;

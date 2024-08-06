@@ -178,7 +178,7 @@ export const PreviewScreen: FC<SellerActionStackNavProps<'PreviewScreen'>> = ({
     >
       <TopHeader
         headerText={Strings.PREVIEW}
-        onGoBack={navigation.canGoBack && navigation.goBack}
+        onGoBack={navigation.canGoBack() && navigation.goBack}
         subHeaderText={formatSubHeaderText(type, channel?.channelName || '')}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
         truncateText={false}

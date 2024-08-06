@@ -92,7 +92,7 @@ export const ListScreen: FC<SellerActionStackNavProps<'ListScreen'>> = ({
         headerText={
           type === Strings.INVOICE ? Strings.SEND_INVOICE : Strings.SEND_PRICE
         }
-        onGoBack={navigation.canGoBack && navigation.goBack}
+        onGoBack={navigation.canGoBack() && navigation.goBack}
         subHeaderText={`${Strings.THREADS} / ${channelName}`}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.7}
         truncateText={false}

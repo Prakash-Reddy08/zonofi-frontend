@@ -141,7 +141,7 @@ export const MediaScreen: React.FC<ThreadsStackNavProps<'MediaScreen'>> = ({
         headerText={Strings.MEDIA}
         subHeaderText={startCase(camelCase(channelName))}
         onGoBack={() => {
-          navigation.canGoBack && navigation.goBack();
+          navigation.canGoBack() && navigation.goBack();
         }}
       />
       <TabView
