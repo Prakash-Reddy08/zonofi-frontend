@@ -81,15 +81,19 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
     fetchProductDetails();
   }, [searchKey, sortBy, sortDirection]);
 
-  const selectedData = productsResponse?.data?.products
-    ?.filter(
+  const getFilteredData = (data: Product[]) => {
+    return data?.filter(
       (product: Product) =>
         product?.productVariants?.[0]?.isActiveForOrderCfaIds?.some((x) =>
           product?.productVariants?.[0]?.cfas?.map((x) => x?.cfaId)?.includes(x)
         ) ||
         _.isUndefined(product?.productVariants?.[0]?.isActiveForOrderCfaIds)
-    )
-    ?.map((x) => x?.productVariants[0]?.id);
+    );
+  };
+
+  const selectedData = getFilteredData(
+    productsResponse?.data?.products ?? []
+  )?.map((x) => x?.productVariants?.[0]?.id);
 
   const checkboxData = {
     checkboxIcon:
@@ -102,7 +106,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
       if (selectedData?.length === selectedIds?.length) {
         setSelectedIds([]);
       } else {
-        setSelectedIds([...selectedData]);
+        selectedData && setSelectedIds([...selectedData]);
       }
     },
   };

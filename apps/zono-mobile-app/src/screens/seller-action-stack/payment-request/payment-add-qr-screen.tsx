@@ -51,7 +51,8 @@ import {
 import { isEmpty } from 'lodash';
 import { UploadToS3 } from '@zonofi/common';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
-import { SellerActionStackNavProps } from 'apps/zono-mobile-app/src/navigation';
+import { SellerActionStackNavProps } from '../../../navigation';
+
 const { QRCodeDecoder } = NativeModules;
 
 const pickerProps = {
@@ -489,7 +490,7 @@ export const PaymentAddQRScreen: React.FC<
               </Text>
             )}
 
-            <TouchableOpacity
+            {/* <TouchableOpacity
               activeOpacity={0.7}
               onPress={onDefaultPress}
               style={[globalStyles.flexRowAlCenter, globalStyles.mB20]}
@@ -513,7 +514,7 @@ export const PaymentAddQRScreen: React.FC<
               >
                 {Strings.MARK_AS_DEFAULT_QR}
               </Text>
-            </TouchableOpacity>
+            </TouchableOpacity> */}
             <GradientButton
               onPress={onAddQrPress}
               text={Strings.ADD}

@@ -53,6 +53,7 @@ const extractDataFromOrder = (
       lineDiscount,
       lineTax,
       linePrice,
+      cfaId,
     } = line || {};
     return {
       sequence: line?.sequence,
@@ -80,6 +81,7 @@ const extractDataFromOrder = (
       lineDiscount,
       lineTax,
       linePrice,
+      cfaId,
     };
   });
 
@@ -129,6 +131,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): ComOrderData => {
   } = data || {};
   const polines: ComOrderDataLine[] = lines?.map((line) => {
     const {
+      cfaId,
       productVariant,
       MOQ,
       unitPrice,
@@ -175,6 +178,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): ComOrderData => {
       lineDiscount,
       lineTax,
       linePrice,
+      cfaId,
     };
   });
 
@@ -199,7 +203,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): ComOrderData => {
     customerName: customerFirmName || customerName,
     total: Number(total),
     notifyToBuyer: Boolean(notifyToBuyer),
-    cfaId: lines[0].cfaId,
+    cfaId: lines[0]?.cfaId,
   };
 };
 

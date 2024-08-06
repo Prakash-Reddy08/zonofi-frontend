@@ -2,7 +2,6 @@ import {
   Alert,
   Platform,
   SafeAreaView,
-  ScrollView,
   StatusBar,
   StyleSheet,
   Text,
@@ -24,7 +23,6 @@ import {
   ACTUAL_WIDTH,
   AppName,
   Header,
-  ACTUAL_HEIGHT,
 } from '@zonofi/zono-app';
 import React from 'react';
 import {

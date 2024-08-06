@@ -6,6 +6,8 @@ import {
     CampaignListResponse,
     CampaignRequest,
     CampaignResponse,
+    SendCampaignRequest,
+    SendCampaignResponse,
 } from './model';
 
 export const campaginsApi = Api.injectEndpoints({
@@ -38,6 +40,16 @@ export const campaginsApi = Api.injectEndpoints({
         };
       },
     }),
+    sendCampaigns: builder.mutation<SendCampaignResponse, SendCampaignRequest>({
+      query({ body }) {
+        return {
+          url: `hub/commerce-v2/bot/api/v1/type-bot-messages`,
+          method: 'POST',
+          body: body,
+        };
+      },
+    }),
+    
   }),
 });
 
@@ -45,4 +57,5 @@ export const {
   useCreateCampaignMutation,
   useLazyGetAllCampaignsQuery,
   useLazyGetCampaignByIdQuery,
+  useSendCampaignsMutation,
 } = campaginsApi;

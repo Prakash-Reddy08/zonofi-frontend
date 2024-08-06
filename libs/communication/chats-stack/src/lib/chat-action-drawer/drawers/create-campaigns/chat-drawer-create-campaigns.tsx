@@ -23,7 +23,12 @@ import {
   useCreateCampaignMutation,
   getPrincipalWorkspaceDetails,
   useLazyGetCampaignByIdQuery,
+  useSendCampaignsMutation,
+  getWorkspace,
+  getSelectedPrincipal,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
+import uuid from 'react-native-uuid';
 import { ChatDrawerForViewCampaign } from './chat-drawer-view-campaigns';
 import { ProductDetails } from './product-details';
 import { COMMS_SVGS } from '@zonofi/communication-components';
@@ -44,6 +49,11 @@ interface fileData {
   data: any;
 }
 
+export interface SelectedProduct {
+  id: number;
+  moq: number;
+}
+
 export const ChatDrawerForCreateCampaign: React.FC<
   ChatDrawerForCreateCampaign
 > = () => {
@@ -61,10 +71,14 @@ export const ChatDrawerForCreateCampaign: React.FC<
   const [activeScreen, setActiveScreen] = useState<ActiveCampaignView>(
     ActiveCampaignView.Campaign_List_View
   );
+
   const [fetchCampaignById, campaignByIdResponse] =
     useLazyGetCampaignByIdQuery();
-
+  const workspace = useAppSelector(getWorkspace);
+  const selectedSeller = useAppSelector(getSelectedPrincipal);
+  const loggedInUserType = useGetLoggedInUserType();
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
+  const [sendCampaign, sendCampaignResponse] = useSendCampaignsMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
 
@@ -156,7 +170,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
       type: '',
       data: '',
     });
-    setSelectedIds([])
+    setSelectedIds([]);
     setFileUploaded(false);
   };
 
@@ -246,6 +260,8 @@ export const ChatDrawerForCreateCampaign: React.FC<
     const filename = fileName.replace(/\.[^/.]+$/, '') + '.png';
     return new File([blob], filename, { type: 'image/png' });
   };
+  const cropperWidth =  369;
+  const cropperHeight = (9 / 16) * cropperWidth;
 
   const fetchCreateCampaign = () => {
     const formData = new FormData();
@@ -278,12 +294,45 @@ export const ChatDrawerForCreateCampaign: React.FC<
         msg: 'Campaign Created Successfully',
         title: ToastType.SUCCESS,
       });
+      const formData = new FormData();
+      const products = createCampaignResponse?.data?.data?.productVariants?.map(
+        (x) => ({
+          name: x?.translations?.[0]?.name,
+          price: x?.productVariantPrices?.[0]?.price,
+          qty: x?.productVariantAttribute?.minOrderQty ?? 0,
+        })
+      );
+
+      const prefilledVariables = {
+        id: createCampaignResponse?.data?.data?.id,
+        name: createCampaignResponse?.data?.data?.name,
+        description: createCampaignResponse?.data?.data?.description,
+        sellerName:
+          loggedInUserType === 'distributor'
+            ? selectedSeller?.spaceName
+            : workspace?.spaceName,
+        assetUrl: createCampaignResponse?.data?.data?.assets?.[0]?.source,
+        products: products,
+      };
+
+      const conversation = { id: uuid.v4() };
+      formData.append('prefilledVariables', JSON.stringify(prefilledVariables));
+      formData.append('intent', 'campaign');
+      formData.append('type', 'campaign Request');
+      formData.append('workspaceId', workspaceId);
+      formData.append('conversation', JSON.stringify(conversation));
+      formData.append('inviteId', currentChannel?.customerId ?? '');
+      formData.append('channelId', currentChannel?.id ?? '');
+      sendCampaign({
+        body: formData,
+      });
       setActiveScreen(ActiveCampaignView.Campaign_List_View);
     } else if (createCampaignResponse?.isError) {
       setToastMsg({
         toast: true,
         toastType: ToastType.ERROR,
         msg:
+          //@ts-ignore
           createCampaignResponse?.data?.message?.message ??
           'Somthing Went Wrong',
         title: ToastType.ERROR,
@@ -425,6 +474,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                   onMouseDown={handleMouseDown}
                   onWheel={handleWheel}
                   ref={cropperRef}
+                  style={{height: cropperHeight, width: cropperWidth}}
                 />
                 <div className="campaign-zoom-container">
                   <div
@@ -842,7 +892,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
             className="create-button comms-font-size-regular"
             style={theme.fontConfig.semiBold}
             onClick={() => {
-              setSelectedIds([])
+              setSelectedIds([]);
               setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
             }}
           >

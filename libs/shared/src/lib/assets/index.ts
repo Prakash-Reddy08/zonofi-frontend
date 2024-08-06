@@ -154,6 +154,9 @@ import InfoIcon from './svgs/info-icon.svg';
 import { ReactComponent as KebabMenuIcon2 } from './svgs/Kebab-menu-icon.svg';
 import InvoiceIcon from './svgs/invoices-icon.svg';
 import OrderIcon from './svgs/orders-icon.svg';
+import orderTagIcon from './svgs/orderTag-icon.svg'
+
+
 import { ReactComponent as CloseCross } from './svgs/close.svg';
 import handwritingFont from './svgs/thumbnails/thumbnail7083951586191850396.png';
 import serifFont from './svgs/thumbnails/thumbnail17476311312496111218.png';
@@ -199,6 +202,7 @@ export const SHARED_PNGS = {
 export const SHARED_SVGS = {
   CheveronUp: CheveronUp,
   CheveronDown: CheveronDown,
+  orderTagIcon:orderTagIcon,
   Download: DownLoad,
   TrendingUp: TrendingUp,
   Plus: Plus,

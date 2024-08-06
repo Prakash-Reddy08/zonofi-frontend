@@ -35,7 +35,6 @@ import {
   getChannelMemberInvite,
   getSelectedPrincipalAccount,
   updateIsDistributorFlow,
-  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { DrawerActions } from '@react-navigation/native';
@@ -56,7 +55,7 @@ export const ZonoDistributorHomeScreen: React.FC<
   const campaigns = useAppSelector(getCampaigns);
   const channelMemberInviteUrl = useAppSelector(getChannelMemberInvite);
   const [paginationIndex, setPaginationIndex] = useState(1);
-  
+
   const memberInviteWecomeRef = React.useRef<BottomSheetModal>(null);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const sellerWorkspaceId =

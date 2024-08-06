@@ -490,6 +490,7 @@ export interface OrderData {
   customerFirmName?: string;
   customerName?: string;
   status: string;
+  Ztag:string;
   orderConfirmationETA: string;
   subTotal: string;
   subTotalWithTax: string;
@@ -867,7 +868,7 @@ export interface getProductsDetailsResponse {
   shortDescription: string;
 }
 
-interface ProductVariantAttribute {
+export interface ProductVariantAttribute {
   id: string;
   createdDate: string;
   updatedDate: string;

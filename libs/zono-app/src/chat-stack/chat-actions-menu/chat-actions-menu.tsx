@@ -1,15 +1,19 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { colors, globalStyles } from '../../styles';
 import {
   getCurrentChannel,
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { SVGS } from '../../assets';
-import { ZONOAPPROUTES } from '../../constants';
-import { InviteUserType } from '../../types';
 import { useNavigation } from '@react-navigation/native';
+import {
+  InviteUserType,
+  SVGS,
+  Strings,
+  ZONOAPPROUTES,
+  colors,
+  globalStyles,
+} from '@zonofi/zono-app';
 
 interface ChatActionMenuProps {
   inputDisabled?: boolean;
@@ -78,7 +82,18 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
     price: {
       title: 'Send Prices',
       icon: 'Prices',
-      onPress: () => {},
+      onPress: () => {
+        onHandleShowAction(false);
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+          screen: ZONOAPPROUTES.LIST_SCREEN,
+          params: {
+            screenName: ZONOAPPROUTES.CONVERSATION_SCREEN,
+            type: Strings.PRICE,
+            isHideAddToCartOrOrder: true,
+          },
+        });
+      },
       color: '#EAEAFF',
     },
     scheme: {
@@ -95,9 +110,10 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
         onHandleShowAction(false);
         //@ts-ignore
         navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
-          screen: ZONOAPPROUTES.INVOICE_LIST_SCREEN,
+          screen: ZONOAPPROUTES.LIST_SCREEN,
           params: {
             screenName: ZONOAPPROUTES.CONVERSATION_SCREEN,
+            type: Strings.INVOICE,
           },
         });
       },
@@ -165,7 +181,7 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
   );
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container]}>
       <View style={styles.optionContainer}>
         {otherActions.map((item) => (
           <OptionButton {...item} />
@@ -223,6 +239,7 @@ const OptionButton: React.FC<OptionButtonProps> = ({
           styles.buttonText,
           {
             color: colors['lightTheme'].textPrimary,
+            textAlign: 'center',
           },
         ]}
       >

@@ -44,6 +44,7 @@ import { getConfigValue, getFormattedAmount } from '@zonofi/common';
 interface poFileDetails {
   importSource: string;
   documentDate: string;
+  userType: string;
 }
 export interface OrderDetailsHeaderProps {
   value?: string;
@@ -612,6 +613,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
             {(loggedInUserType === 'cfa' ||
               loggedInUserType === 'principal' ||
               loggedInUserType === 'sales') &&
+              poFileDetails?.userType !== 'Sales' &&
               showNotifyBtn &&
               isZonoDigital && (
                 <button

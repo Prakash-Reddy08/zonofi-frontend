@@ -12,7 +12,7 @@ import {
   EmptyView,
   Z_SVGS,
 } from '@zonofi/seller-design-system';
-import React, { useContext, useState, useEffect,useMemo } from 'react';
+import React, { useContext, useState, useEffect, useMemo } from 'react';
 import { View } from 'react-native';
 
 import {
@@ -73,16 +73,12 @@ export const MappingReportScreen: React.FC = () => {
     : [];
   const msgStartDate = !_.isEmpty(selectedDateFilters)
     ? moment(dateSelectionRange?.startDate).format('DD-MM-YYYY').toString()
-    : moment(defaultInitialDates.startDate)
-    .format('DD-MM-YYYY')
-    .toString();
+    : moment(defaultInitialDates.startDate).format('DD-MM-YYYY').toString();
   const msgEndDate = !_.isEmpty(selectedDateFilters)
     ? moment(addDays(dateSelectionRange?.endDate))
         .format('DD-MM-YYYY')
         .toString()
-    : moment(defaultInitialDates.endDate)
-    .format('DD-MM-YYYY')
-    .toString();
+    : moment(defaultInitialDates.endDate).format('DD-MM-YYYY').toString();
 
   useEffect(() => {
     setPageNo(1);
@@ -181,7 +177,6 @@ export const MappingReportScreen: React.FC = () => {
         dispatch(updateAppliedFilters());
       },
     },
-   
   ];
   const commonPayload = useMemo(() => {
     const status = getSelectedIds(ListInputItemOptions.adminOrderStatus);
@@ -232,7 +227,7 @@ export const MappingReportScreen: React.FC = () => {
 
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%', zIndex: -1 }}>
-      <div style={{marginRight:8}}>
+      <div style={{ marginRight: 8 }}>
         <SummaryCardHeader
           heading={'Summary'}
           cards={cards}
@@ -253,7 +248,6 @@ export const MappingReportScreen: React.FC = () => {
             heading={{ text: 'Report' }}
             left={['heading', 'newTabs']}
             right={['msg', 'filter', 'calendar', 'pagination', 'other']}
-            
             filter={{
               listInputItemOptions: [
                 ListInputItemOptions.mappingStatus,
@@ -262,7 +256,7 @@ export const MappingReportScreen: React.FC = () => {
               ],
               stringInputItemOptions: [StringInputItemOptions.sellerName],
             }}
-            middleText ={extraMessage}
+            middleText={extraMessage}
             calendar={{
               dateSelectionRange: dateSelectionRange,
               setDateSelectionRange: setDateSelectionRange,

@@ -1,8 +1,8 @@
-import { Invoice } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import { View, Text } from 'react-native';
+import { Invoice } from '@zonofi/seller-rtk-store';
 import { colors, globalStyles } from '../styles';
-import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
+import { ACTUAL_WIDTH, Strings } from '../constants';
 import moment from 'moment';
 import { getFormattedAmount } from '@zonofi/common';
 import {
@@ -12,7 +12,6 @@ import {
 import { SVGS } from '../assets';
 import { Tag } from '../common';
 import { Divider } from 'react-native-paper';
-import { useNavigation } from '@react-navigation/native';
 import { camelCase, startCase } from 'lodash';
 import Icon from 'react-native-easy-icon';
 import { TouchableOpacity } from 'react-native';
@@ -23,6 +22,7 @@ interface InvoiceInfoCardProps {
   screen?: string;
   onPaymentInvoicePress?: (item: Invoice) => void;
   requiredThirdSection?: React.ReactNode;
+  onInfoCardPress?: () => void;
 }
 
 export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
@@ -31,8 +31,8 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
   screen = '',
   onPaymentInvoicePress,
   requiredThirdSection,
+  onInfoCardPress,
 }) => {
-  const navigation = useNavigation();
   const invoiceStatus = {
     PD: {
       color: colors['lightTheme'].limeGreen,
@@ -80,20 +80,10 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
     return <SVGS.LatestInvoice />;
   };
 
-  const onPress = () => {
-    //@ts-ignore
-    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-      screen: ZONOAPPROUTES.INVOICE_DETAILS_SCREEN,
-      params: {
-        id: item?.id,
-      },
-    });
-  };
-
   const InvoiceInfoCardData = () => {
     return (
       <ThreeVerticalSectionsCard
-        onPress={onPress}
+        onPress={onInfoCardPress}
         containerStyles={[globalStyles.flex1, globalStyles.mV5]}
         disabled={screen === 'payment'}
         firstSection={
@@ -210,44 +200,36 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
       />
     );
   };
-  return (
-    <>
-      {screen === 'payment' ? (
-        <TouchableOpacity
-          onPress={() => onPaymentInvoicePress(item)}
-          activeOpacity={0.7}
-          style={[
-            globalStyles.borderRd8,
-            globalStyles.mV4,
-            globalStyles.pL16,
-            globalStyles.flexRow,
-            item.isSelected && globalStyles.borderWidth2,
-            {
-              backgroundColor: colors['lightTheme'].secondary,
-              borderColor: item.isSelected
-                ? colors['lightTheme'].brandiesBlue
-                : '',
-            },
-          ]}
-        >
-          <Icon
-            type={'material-community'}
-            name={
-              item.isSelected ? 'checkbox-marked' : 'checkbox-blank-outline'
-            }
-            color={
-              item.isSelected
-                ? colors['lightTheme'].brandiesBlue
-                : colors['lightTheme'].textSecondaryGRey
-            }
-            size={16}
-            style={[globalStyles.mT32]}
-          />
-          <InvoiceInfoCardData />
-        </TouchableOpacity>
-      ) : (
-        <InvoiceInfoCardData />
-      )}
-    </>
+
+  return screen === 'payment' ? (
+    <TouchableOpacity
+      onPress={() => onPaymentInvoicePress(item)}
+      activeOpacity={0.7}
+      style={[
+        globalStyles.borderRd8,
+        globalStyles.mV4,
+        globalStyles.flexRow,
+        item.isSelected && globalStyles.borderWidth2,
+        {
+          backgroundColor: colors['lightTheme'].secondary,
+          borderColor: item.isSelected ? colors['lightTheme'].brandiesBlue : '',
+        },
+      ]}
+    >
+      <Icon
+        type={'material-community'}
+        name={item.isSelected ? 'checkbox-marked' : 'checkbox-blank-outline'}
+        color={
+          item.isSelected
+            ? colors['lightTheme'].brandiesBlue
+            : colors['lightTheme'].textSecondaryGRey
+        }
+        size={16}
+        style={[globalStyles.mT32, globalStyles.pL12]}
+      />
+      <InvoiceInfoCardData />
+    </TouchableOpacity>
+  ) : (
+    <InvoiceInfoCardData />
   );
 };
