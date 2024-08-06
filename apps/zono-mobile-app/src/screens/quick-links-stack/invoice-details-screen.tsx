@@ -272,18 +272,18 @@ export const InvoiceDetailsScreen: React.FC<
           {invoicedProducts.map((item, index) => (
             <OrderedProductsListItem
               code={item.sku}
-              gstPercent={0}
+              gstPercent={item?.GSTRate || 0}
               index={index}
               gstPrice={Number(item?.CGSTAmount)}
               orderedAmt={Number(item?.lineTotalWithTax)}
               invoicedAmt={Number(item?.lineTotalWithTax)}
               name={item?.productTitle || '-'}
-              pts={Number(item.PTS)}
+              pts={Number(item?.PTR || '0')}
               qty={item.orderedQuantity}
               invoicedItems={item?.invoicedQuantity}
               lineTax={String(item?.taxApplied)}
               discountedLinePrice={String(item?.ptrDiscAmt || '0')}
-              linePrice={String(item?.listPrice)}
+              linePrice={String(item?.lineTotalWithTax)}
             />
           ))}
         </View>
