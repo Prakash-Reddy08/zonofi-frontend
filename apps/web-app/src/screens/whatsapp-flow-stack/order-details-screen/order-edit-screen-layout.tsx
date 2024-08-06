@@ -292,7 +292,10 @@ const OrderEditScreenLayout = (props: Props) => {
                 key={lineItem?.title}
                 style={{
                   // borderBottom: '1px solid #F1F2F4',
-                  borderBottom: index === orderData.lines.length - 1 ? 'none' : '1px solid #F1F2F4',
+                  borderBottom:
+                    index === orderData.lines.length - 1
+                      ? 'none'
+                      : '1px solid #F1F2F4',
                   padding: '14px 16px',
                   margin: 0,
                   display: 'flex',
@@ -1083,58 +1086,61 @@ const OrderEditScreenLayout = (props: Props) => {
         </div> */}
       </div>
 
-      <div
-        id="bottom_sendorder_section"
-        style={{
-          position: 'fixed',
-          bottom: 0,
-          zIndex: 1,
-          width: '100%',
-          height: '52px',
-          padding: '24px 0 10px 0',
-          margin: '0',
-          background:'linear-gradient(0deg, rgb(255, 255, 255), rgba(250, 208, 196, 0.0))',
-        }}
-        onClick={props?.onConfirm}
-      >
-        <Button
-          disableRipple
-          disableFocusRipple
-          disableElevation
-          sx={{
-            all: 'unset',
-            cursor: 'pointer',
-            textAlign: 'center',
-            background: '#000',
-            boxShadow: 'none',
-            border: 0,
-            borderRadius:'12px',
-            padding: 0,
-            margin: '0 14px',
-            fontFamily: `${theme.fontConfig.condensedSemiBold} !important`,
-            fontWeight:600,
-            fontSize: '16px',
-            color: '#fff',
-            lineHeight: '52px',
-            width: 'calc(100% - 28px)',
-            '&:hover': {
-              background: '#000', // Ensures background remains the same on hover
-              boxShadow: 'none',  // Ensures no shadow on hover
-            },
-            '&:focus': {
-              outline: 'none',  // Removes the default focus outline
-              background: '#000', // Ensures background remains the same on focus
-              boxShadow: 'none',  // Ensures no shadow on focus
-            },
-            '&:active': {
-              background: '#000', // Ensures background remains the same on active
-              boxShadow: 'none',  // Ensures no shadow on active
-            },
+      {orderData?.userType === 'Sales' && (
+        <div
+          id="bottom_sendorder_section"
+          style={{
+            position: 'fixed',
+            bottom: 0,
+            zIndex: 1,
+            width: '100%',
+            height: '52px',
+            padding: '24px 0 10px 0',
+            margin: '0',
+            background:
+              'linear-gradient(0deg, rgb(255, 255, 255), rgba(250, 208, 196, 0.0))',
           }}
+          onClick={props?.onConfirm}
         >
-          Send Order
-        </Button>
-      </div>
+          <Button
+            disableRipple
+            disableFocusRipple
+            disableElevation
+            sx={{
+              all: 'unset',
+              cursor: 'pointer',
+              textAlign: 'center',
+              background: '#000',
+              boxShadow: 'none',
+              border: 0,
+              borderRadius: '12px',
+              padding: 0,
+              margin: '0 14px',
+              fontFamily: `${theme.fontConfig.condensedSemiBold} !important`,
+              fontWeight: 600,
+              fontSize: '16px',
+              color: '#fff',
+              lineHeight: '52px',
+              width: 'calc(100% - 28px)',
+              '&:hover': {
+                background: '#000', // Ensures background remains the same on hover
+                boxShadow: 'none', // Ensures no shadow on hover
+              },
+              '&:focus': {
+                outline: 'none', // Removes the default focus outline
+                background: '#000', // Ensures background remains the same on focus
+                boxShadow: 'none', // Ensures no shadow on focus
+              },
+              '&:active': {
+                background: '#000', // Ensures background remains the same on active
+                boxShadow: 'none', // Ensures no shadow on active
+              },
+            }}
+          >
+            Send Order
+          </Button>
+        </div>
+      )}
     </div>
   );
 };
