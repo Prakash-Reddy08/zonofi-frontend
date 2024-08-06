@@ -32,6 +32,7 @@ export interface InvoiceLine {
   SGSTAmount: number;
   CGSTAmount: number;
   IGSTAmount: number;
+  GSTRate?: number;
   lineDiscount: number;
   batchId: string;
   name: string;

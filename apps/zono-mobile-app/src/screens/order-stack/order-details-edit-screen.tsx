@@ -645,7 +645,7 @@ export const OrderDetailsEditScreen: React.FC<
       dispatch(
         showToast({
           type: ErrorVariants.SUCCESS,
-          message: `Order Approved Successsfully`,
+          message: 'Order Approved Successsfully',
           canDisplay: true,
           responseStatus: '',
         })

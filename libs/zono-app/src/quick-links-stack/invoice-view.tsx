@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { DateRange } from '../types';
 import { usePagination } from '../helpers';
 import {
@@ -14,6 +14,7 @@ import {
   updateSelectedInvoiceStatus,
   dispatch,
   getSelectedInvoiceStatus,
+  clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { isEmpty } from 'lodash';
@@ -30,6 +31,7 @@ import { EmptyStateView, ListShimmerLoader } from '../common';
 import { SVGS } from '../assets';
 import { FlashList } from '@shopify/flash-list/src';
 import { ScrollView } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import { ZONOAPPROUTES } from '../constants';
 import { useNavigation } from '@react-navigation/native';
 
@@ -194,6 +196,14 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
       />
     );
   }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        dispatch(clearAppliedFilter());
+      };
+    }, [])
+  );
 
   return (
     <>
