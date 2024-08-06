@@ -178,7 +178,7 @@ export const PoDetailsProductListItem: React.FC<
           style={[
             promotionNames?.length > 0 &&
               globalStyles.flexRowAlCenterJcSpaceBetn,
-            globalStyles.height20,
+            !isMapped && globalStyles.height20,
           ]}
         >
           {uniq(promotionNames)?.map((promotionName) => (
@@ -194,9 +194,11 @@ export const PoDetailsProductListItem: React.FC<
               textColor={colors['lightTheme'].lightPurple}
             />
           ))}
-          <View style={[globalStyles.alignSelfFlexEnd]}>
-            <POCrossIcon loading={loading} onDeleteRequest={deleteRequest} />
-          </View>
+          {!isMapped && (
+            <View style={[globalStyles.alignSelfFlexEnd]}>
+              <POCrossIcon loading={loading} onDeleteRequest={deleteRequest} />
+            </View>
+          )}
         </View>
 
         {/* Component 2 */}
