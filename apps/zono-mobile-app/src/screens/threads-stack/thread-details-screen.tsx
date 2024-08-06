@@ -262,7 +262,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
 
   //on Click of goBack
   const onGoBack = () => {
-    navigation.canGoBack && navigation.goBack();
+    navigation.canGoBack() && navigation.goBack();
   };
 
   //On leveing thread navigation

@@ -59,7 +59,7 @@ export const FeedsScreen: React.FC<QuickLinksStackNavProps<'FeedsScreen'>> = ({
         onMarkAsReadClick={markAllAsRead}
         onGoBack={() => {
           dispatch(updateHomePageLastRefreshedDateTime(moment().valueOf()));
-          navigation.canGoBack && navigation.goBack();
+          navigation.canGoBack() && navigation.goBack();
         }}
       />
       <FlashList

@@ -667,7 +667,7 @@ export const UploadInvoiceScreen: React.FC<
         })
       );
 
-      navigation.canGoBack && navigation.goBack();
+      navigation.canGoBack() && navigation.goBack();
     }
     if (createInvoiceResponse2?.isError) {
       setUploadButtonLoading(false);
@@ -792,7 +792,7 @@ export const UploadInvoiceScreen: React.FC<
       ]}
     >
       <TopHeader
-        onGoBack={navigation.canGoBack && navigation.goBack}
+        onGoBack={navigation.canGoBack() && navigation.goBack}
         headerText={Strings.UPLOAD_INVOICE}
         subHeaderText={`Threads / ${subHeaderText}`}
       />
