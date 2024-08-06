@@ -11,7 +11,6 @@ import {
   Strings,
   ThemeContext,
   valueRequired,
-  ZInputField,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import moment from 'moment';
@@ -21,10 +20,6 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import TextField from '@mui/material/TextField';
-import { margin, spacing } from '@mui/system';
-import { autocompleteClasses } from '@mui/material';
-import { center } from '@shopify/react-native-skia';
 
 /* eslint-disable-next-line */
 export interface FirmCreationFormProps {
@@ -48,7 +43,7 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
   const [valid, setValid] = useState(true);
 
   return (
-    <View style={styles.mainSection}>
+    <View>
       <View style={styles.rowCenter}>
         <Text style={styles.boldText}>Firm Details</Text>
         {!editable && (
@@ -64,11 +59,7 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
       </View>
       <View style={styles.row}>
         <View style={styles.leftHalf}>
-          {/* <TextField id="firm-details" sx={{mb:2}} label={"Firm Name"} variant="outlined" /> */}
-          {/* <TextField id="firm-details" sx={{ mb: 2 }} label={Strings.GST_NUMBER} variant="outlined" /> */}
-          <ZInputField id='firm-name' label={editable ? `${Strings.FIRM_NAME}*` : Strings.FIRM_NAME} />
-          <ZInputField id='firm-gst' label={Strings.GST_NUMBER} />
-          {/* <InputField
+          <InputField
             label={editable ? `${Strings.FIRM_NAME}*` : Strings.FIRM_NAME}
             editable={editable}
             disabled={true}
@@ -86,26 +77,22 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
             editable={editable}
             initialValue={inviteData?.inviteDetails?.gstin}
             disabled={true}
-          /> */}
+          />
         </View>
         <View style={styles.rightHalf}>
-          {/* <TextField id="firm-details" sx={{ mb: 2 }} label={Strings.EMAIL_ID} value={inviteData?.buyer.email} variant="outlined" /> */}
-          <ZInputField id='firm-email' label={Strings.EMAIL_ID} />
-          {/* <InputField
+          <InputField
             label={Strings.EMAIL_ID}
             editable={editable}
             initialValue={inviteData?.buyer.email}
             disabled={true}
-          /> */}
+          />
         </View>
       </View>
       <Text style={styles.boldText16}>{Strings.FIRM_ADDRESS}</Text>
       <View style={styles.row}>
         <View style={styles.leftHalf}>
-          {/* <TextField id="firm-address" sx={{ mb: 2 }} label={'Address'} variant="outlined" /> */}
-          <ZInputField id='firm-address' label={'Address'} />
-          {/* <InputField
-            label={'Address'}
+          <InputField
+            label={editable ? `${Strings.ADDRESS}*` : Strings.ADDRESS}
             editable={editable}
             initialValue={firmData.address?.formatted}
             validationRules={[valueRequired]}
@@ -118,12 +105,10 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
                 });
               }
             }}
-          /> */}
+          />
           <View style={styles.row}>
             <View style={styles.leftHalf}>
-              {/* <TextField id="firm-address" sx={{ mb: 2 }} label={editable ? `${Strings.STATE}*` : Strings.STATE} variant="outlined" /> */}
-              <ZInputField id='firm-state' label={editable ? `${Strings.STATE}*` : Strings.STATE} />
-              {/* <InputField
+              <InputField
                 label={editable ? `${Strings.STATE}*` : Strings.STATE}
                 editable={editable}
                 initialValue={firmData.address?.state}
@@ -137,12 +122,10 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
                     });
                   }
                 }}
-              /> */}
+              />
             </View>
             <View style={styles.rightHalf}>
-              {/* <TextField id="firm-address" sx={{ mb: 2 }} label={editable ? `${Strings.COUNTRY}*` : Strings.COUNTRY} variant="outlined" /> */}
-              <ZInputField id='firm-country' label={editable ? `${Strings.COUNTRY}*` : Strings.COUNTRY} />
-              {/* <InputField
+              <InputField
                 label={editable ? `${Strings.COUNTRY}*` : Strings.COUNTRY}
                 editable={editable}
                 initialValue={firmData.address?.country}
@@ -156,15 +139,13 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
                     });
                   }
                 }}
-              /> */}
+              />
             </View>
           </View>
         </View>
         <View style={[styles.row, styles.rightHalf]}>
           <View style={styles.leftHalf}>
-            {/* <TextField id="firm-address" sx={{ mb: 2 }} label={editable ? `${Strings.PINCODE}*` : Strings.PINCODE} variant="outlined" /> */}
-            <ZInputField id='firm-pincode' label={editable ? `${Strings.PINCODE}*` : Strings.PINCODE} />
-            {/* <InputField
+            <InputField
               label={editable ? `${Strings.PINCODE}*` : Strings.PINCODE}
               editable={editable}
               initialValue={firmData.address?.postcode}
@@ -178,12 +159,10 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
                   });
                 }
               }}
-            /> */}
+            />
           </View>
           <View style={styles.rightHalf}>
-            {/* <TextField id="firm-address" sx={{ mb: 2 }} label={editable ? `${Strings.CITY}*` : Strings.CITY} variant="outlined" /> */}
-            <ZInputField id='firm-city' label={editable ? `${Strings.CITY}*` : Strings.CITY} />
-            {/* <InputField
+            <InputField
               label={editable ? `${Strings.CITY}*` : Strings.CITY}
               editable={editable}
               initialValue={firmData.address?.city}
@@ -197,25 +176,21 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
                   });
                 }
               }}
-            /> */}
+            />
           </View>
         </View>
       </View>
       <Text style={styles.boldText16}>{Strings.LICENSE_DETAILS}</Text>
       <View style={[styles.row, styles.leftHalf]}>
         <View style={styles.leftHalf}>
-          {/* <TextField id="firm-address" sx={{ mb: 2 }} label={Strings.DL_NUMBER} variant="outlined" /> */}
-          <ZInputField id='firm-dl' label={Strings.DL_NUMBER} />
-          {/* <InputField
+          <InputField
             label={Strings.DL_NUMBER}
             editable={false}
             initialValue={firmDetails?.dlNumber}
-          /> */}
+          />
         </View>
         <View style={styles.rightHalf}>
-          {/* <TextField id="firm-address" sx={{ mb: 2 }} label={Strings.EXPIRY_DATE} variant="outlined" /> */}
-          <ZInputField id='firm-expiry' label={Strings.EXPIRY_DATE} />
-          {/* <InputField
+          <InputField
             label={Strings.EXPIRY_DATE}
             editable={false}
             initialValue={
@@ -223,7 +198,7 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
                 ? moment(firmDetails?.dlExpiry).format('DD/MM/YY')
                 : ''
             }
-          /> */}
+          />
         </View>
       </View>
       <Button
@@ -232,11 +207,11 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
             !editable
               ? 'gradient'
               : !_.isEmpty(firmData.companyName) &&
-              !_.isEmpty(firmData.address) &&
-              !_.isEmpty(firmData.address?.state) &&
-              !_.isEmpty(firmData.address?.country) &&
-              !_.isEmpty(firmData.address?.postcode) &&
-              !_.isEmpty(firmData.address?.city)
+                !_.isEmpty(firmData.address) &&
+                !_.isEmpty(firmData.address?.state) &&
+                !_.isEmpty(firmData.address?.country) &&
+                !_.isEmpty(firmData.address?.postcode) &&
+                !_.isEmpty(firmData.address?.city)
           )
             ? 'gradient'
             : 'plain'
@@ -245,11 +220,11 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
           !editable
             ? false
             : _.isEmpty(firmData.companyName) &&
-            _.isEmpty(firmData.address) &&
-            _.isEmpty(firmData.address?.state) &&
-            _.isEmpty(firmData.address?.country) &&
-            _.isEmpty(firmData.address?.postcode) &&
-            _.isEmpty(firmData.address?.city)
+              _.isEmpty(firmData.address) &&
+              _.isEmpty(firmData.address?.state) &&
+              _.isEmpty(firmData.address?.country) &&
+              _.isEmpty(firmData.address?.postcode) &&
+              _.isEmpty(firmData.address?.city)
         }
         gradientColors={Object.values(theme.gradientButton)}
         plainColor={colors.chineseWhite.primary}

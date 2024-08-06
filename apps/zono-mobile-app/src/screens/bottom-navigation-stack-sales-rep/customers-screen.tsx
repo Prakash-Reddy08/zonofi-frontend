@@ -2,6 +2,7 @@ import { DrawerActions, useFocusEffect } from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list/src';
 import {
   ListInputItemOptions,
+  clearAppliedFilter,
   dispatch,
   getAppliedFilters,
   getUserData,
@@ -25,6 +26,7 @@ import {
   InviteUserType,
   RNSmartFilter,
   SVGS,
+  SalesCfaAppliedFilter,
   Strings,
   TopHeader,
   colors,
@@ -80,6 +82,27 @@ export const CustomersScreen = ({ navigation, route }) => {
 
   const [loading, setLoading] = useState(false);
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const selectedSalesCfa = React.useMemo(
+    () =>
+      (appliedFilters?.listInputItem &&
+        appliedFilters?.listInputItem[ListInputItemOptions.salesCfa]?.filter(
+          (x) => x.selected
+        )) ||
+      [],
+    [appliedFilters?.listInputItem]
+  );
+
+  const filerList = React.useMemo(
+    () =>
+      isSales
+        ? [ListInputItemOptions.salesCfa]
+        : [
+            ListInputItemOptions.divisions,
+            ListInputItemOptions.customerStatus,
+            ListInputItemOptions.onboardingStatus,
+          ],
+    [isSales]
+  );
 
   const fetchCustomersData = async () => {
     setLoading(true);
@@ -150,9 +173,23 @@ export const CustomersScreen = ({ navigation, route }) => {
   };
 
   const fetchAssignedCustomersData = () => {
+    const cfaIds = ((
+      appliedFilters?.listInputItem &&
+      appliedFilters?.listInputItem[ListInputItemOptions.cfa]?.filter(
+        (x) => x.selected
+      )
+    )?.map((item) => item.id) || []) as string[];
     fetchAssignedCustomers({
       workspaceId: workspaceId,
       teamMemberId: inviteId,
+      ...(cfaIds?.length
+        ? {
+            fulfillmentLocationId: cfaIds,
+          }
+        : {}),
+      dispatchFilter: !Boolean(
+        appliedFilters?.listInputItem?.[ListInputItemOptions.salesCfa]?.length
+      ),
     });
   };
 
@@ -251,6 +288,14 @@ export const CustomersScreen = ({ navigation, route }) => {
     getCustomerDivisions();
   }, []);
 
+  useFocusEffect(
+    React.useCallback(() => {
+      return () => {
+        dispatch(clearAppliedFilter());
+      };
+    }, [])
+  );
+
   useFocusEffect(() => {
     dispatch(updateSelectedPrincipal());
     dispatch(updateIsDistributorFlow(false));
@@ -274,14 +319,24 @@ export const CustomersScreen = ({ navigation, route }) => {
           navigation?.dispatch(DrawerActions?.toggleDrawer())
         }
         onSearchClick={onSearchModalPress}
-        onFilterClick={!isSales && showFilter}
+        onFilterClick={showFilter}
       />
       <View style={[globalStyles.flex1, globalStyles.mH16, globalStyles.mT16]}>
+        {isSales ? (
+          !isEmpty(selectedSalesCfa) && (
+            <View style={[globalStyles.mTMinus10]}>
+              <SalesCfaAppliedFilter openFilters={showFilter} />
+            </View>
+          )
+        ) : (
+          <View style={[globalStyles.mB10, globalStyles.mTMinus10]}>
+            <AppliedFilters openFilters={showFilter} />
+          </View>
+        )}
         {isSales && (
           <Text
             style={[
               globalStyles.ttHovesMedium12,
-              globalStyles.pV8,
               globalStyles.pB12,
               {
                 color: colors['lightTheme'].textPrimaryGrey,
@@ -293,9 +348,6 @@ export const CustomersScreen = ({ navigation, route }) => {
             {Strings.SElECT_CUSTOMER_TEXT}
           </Text>
         )}
-        <View style={[globalStyles.mB10, globalStyles.mTMinus10]}>
-          <AppliedFilters openFilters={showFilter} />
-        </View>
         {fetchAssignedCustomersResponse.isLoading ||
         fetchAssignedCustomersResponse.isFetching ||
         (pageNo === 1 && loading) ? (
@@ -374,14 +426,7 @@ export const CustomersScreen = ({ navigation, route }) => {
         ref={searchModalRef}
         onCheckInModalPress={onCheckInModalPress}
       />
-      <RNSmartFilter
-        ref={filterModalRef}
-        listInputItemOptions={[
-          ListInputItemOptions.divisions,
-          ListInputItemOptions.customerStatus,
-          ListInputItemOptions.onboardingStatus,
-        ]}
-      />
+      <RNSmartFilter ref={filterModalRef} listInputItemOptions={filerList} />
     </View>
   );
 };

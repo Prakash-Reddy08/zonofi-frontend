@@ -34,7 +34,7 @@ export const Tag: React.FC<TagProps> = ({
         containerStyle,
       ]}
     >
-      {iconLeft}
+      <View style={[globalStyles.pT2]}>{iconLeft}</View>
       <Text
         style={[
           font ||
@@ -49,7 +49,7 @@ export const Tag: React.FC<TagProps> = ({
       >
         {text}
       </Text>
-      {iconRight}
+      <View style={[globalStyles.pT2]}>{iconRight}</View>
     </View>
   );
 };

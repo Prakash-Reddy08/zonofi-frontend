@@ -1,6 +1,5 @@
 import {
   ACTUAL_WIDTH,
-  AppName,
   SVGS,
   Strings,
   ZONOAPPROUTES,
@@ -15,7 +14,6 @@ import {
   View,
 } from 'react-native';
 import { QuickLinksStackNavProps } from '../../navigation';
-import UltimateConfig from 'react-native-ultimate-config';
 
 interface HelpCard {
   onPress: () => void;
@@ -56,33 +54,17 @@ export const HelpScreen: React.FC<QuickLinksStackNavProps<'HelpScreen'>> = ({
 }) => {
   const cardData = [
     {
-      onPress: () =>
-        Linking.openURL(
-          UltimateConfig.APP === AppName.PHARMCONNECT
-            ? Strings.SUPPORT_PHONE_LINK
-            : Strings.ZONO_SUPPORT_PHONE_LINK
-        ),
+      onPress: () => Linking.openURL(Strings.ZONO_SUPPORT_PHONE_LINK),
       Icon: <SVGS.CALL />,
       text: Strings.CALL_SUPPORT,
     },
     {
-      onPress: () =>
-        Linking.openURL(
-          UltimateConfig.APP === AppName.PHARMCONNECT
-            ? Strings.SUPPORT_MAIL_LINK
-            : Strings.ZONO_SUPPORT_MAIL_LINK
-        ),
+      onPress: () => Linking.openURL(Strings.ZONO_SUPPORT_MAIL_LINK),
       Icon: <SVGS.MAIL />,
       text: Strings.EMAIL_US,
     },
     {
-      onPress: () => {
-        if (UltimateConfig.APP === AppName.PHARMCONNECT) {
-          Linking.openURL(Strings.SUPPORT_FAQ_LINK);
-        } else {
-          navigation.navigate(ZONOAPPROUTES.FAQ_SCREEN);
-        }
-      },
+      onPress: () => navigation.navigate(ZONOAPPROUTES.FAQ_SCREEN),
       Icon: <SVGS.FAQ />,
       text: Strings.FAQ,
     },

@@ -39,4 +39,5 @@ export interface RecordCheckInRequest {
   lat: string;
   lng: string;
   visitedDateTime: string;
+  workspaceId: string;
 }

@@ -204,6 +204,7 @@ export const SVGS = {
   Neutral: Neutral,
   DefaultCheck: DefaultCheck,
   Checked: Checked,
+  
   New: New,
   offer: offer,
   Special: Special,

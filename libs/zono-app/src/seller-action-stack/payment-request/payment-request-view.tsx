@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ScrollView, View, Text } from 'react-native';
 import {
   Invoice,
+  TrackEventType,
   dispatch,
   getCurrentChannel,
   getWorkspaceId,
@@ -10,6 +11,7 @@ import {
   useLazyDeleteDocumentQuery,
   useLazyGetSignedUrlListQuery,
   usePublishToBotMutation,
+  useTrackEventMutation,
 } from '@zonofi/seller-rtk-store';
 import { PaymentDetailSection } from './payment-detail-section';
 import { isEmpty } from 'lodash';
@@ -19,11 +21,13 @@ import {
   AnimatedTextInputRef,
   ErrorVariants,
   GradientButton,
+  InputKeyboardType,
   QRManageSelectionModal,
   Strings,
   ZONOAPPROUTES,
-  amountValidate,
+  cleanCurrencyString,
   colors,
+  formatToIndianCurrency,
   globalStyles,
   useFetchChannelDetails,
   valueRequired,
@@ -74,16 +78,18 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
   const [fetchPaymentQRList, fetchPaymentQRListResponse] =
     useLazyGetSignedUrlListQuery();
   const [QRcodeData, setQRcodeData] = useState([]);
-  const [invoiceErrorMessage, setInvoiceErrorMessage] = React.useState('');
-  const validationRules = [valueRequired, amountValidate];
+  const validationRules = [valueRequired];
 
+  const [invoiceErrorMessage, setInvoiceErrorMessage] = React.useState('');
   const [invoiceState, setInvoiceState] = useState<string>('');
   const [noteState, setNoteState] = useState<string>('');
   const [loader, setLoader] = useState(false);
+  const [qrSelectedItem, setQrSelectedItem] = useState(null);
+
   const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
   const [deleteQrFile, deleteQrFileResponse] = useLazyDeleteDocumentQuery();
   const { fetchChannelDetails } = useFetchChannelDetails();
-  const [qrSelectedItem, setQrSelectedItem] = useState(null);
+  const [trackEventAPI] = useTrackEventMutation();
 
   useEffect(() => {
     if (!isEmpty(allItems)) {
@@ -158,12 +164,13 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
     if (screen === 'paymentview') {
       sortedPaymentRequestPayload = {
         //@ts-ignore
-        amount: Number(invoiceState),
+        amount: cleanCurrencyString(invoiceState),
         inviteId: channel?.customerId,
       };
     }
 
     if (screen === 'invoiceview' && allItems.length !== 0) {
+      //@ts-ignore
       sortedPaymentRequestPayload.invoice = allItems.map(
         ({ id, docNumber, invoiceAmount, invoiceDate, inviteId }) => ({
           id,
@@ -187,7 +194,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
         text: 'Payment Request',
         sendPaymentRequest: sortedPaymentRequestPayload,
         fileUrl: qrCode[0].file,
-        amount: Number(invoiceState),
+        amount: cleanCurrencyString(invoiceState),
         note: noteState,
       })
     );
@@ -202,6 +209,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
 
   useEffect(() => {
     if (postBotMessageAPIResponse.isSuccess) {
+      trackEventAPI({ eventType: TrackEventType.SEND_PAYMENT_REQUEST });
       fetchChannelDetailsApi();
     }
     if (postBotMessageAPIResponse.isError) {
@@ -315,7 +323,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
           >
             <AnimatedTextInput
               ref={invoiceAmountRef}
-              value={invoiceState}
+              value={formatToIndianCurrency(invoiceState)}
               label={` ${Strings.INVOICE_PAYMENT_AMOUNT} `}
               onChangeText={(text) => {
                 setInvoiceState(text);
@@ -340,6 +348,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
               labeltextColor={colors['lightTheme'].textSecondary}
               textFontStyle={globalStyles.ttHovesMedium16}
               checkFocus={false}
+              keyboardType={InputKeyboardType.NUMBER}
             />
             {invoiceErrorMessage && (
               <Text

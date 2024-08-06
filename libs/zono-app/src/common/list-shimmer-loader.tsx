@@ -23,10 +23,15 @@ export const ListShimmerLoader: React.FC<ListShimmerLoaderProps> = ({
 
   return (
     <ScrollView
-      contentContainerStyle={{ alignItems: 'center', paddingTop: paddingTop }}
+      contentContainerStyle={[
+        globalStyles.alignItemsCenter,
+        { paddingTop: paddingTop },
+      ]}
+      showsVerticalScrollIndicator={false}
     >
-      {items.map((val) => (
+      {items.map((_, index) => (
         <ShimmerView
+          key={index}
           height={height || ACTUAL_HEIGHT * 0.25}
           width={width || ACTUAL_WIDTH * 0.9}
           visible={false}

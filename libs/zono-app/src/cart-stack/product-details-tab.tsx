@@ -1,4 +1,4 @@
-import { ScrollView, View, Animated as RNAnimated } from 'react-native';
+import { View, Animated as RNAnimated } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Text } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -17,8 +17,6 @@ import { SchemesListItem } from './schemes-list-item';
 import { PromotionTag } from './promotion-tag';
 import { DetailsAccordian } from './details-accordian';
 import { ExpandableText, NewTag } from '../common';
-import { AppName } from '../types';
-import UltimateConfig from 'react-native-ultimate-config';
 import { SVGS } from '../assets';
 
 interface ProductDetailsTabProps {
@@ -113,7 +111,7 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
             style={[
               globalStyles.ttHovesDemiBold16,
               globalStyles.lineHeight14,
-              globalStyles.mV2,
+              globalStyles.mT6,
               { color: colors['lightTheme'].primaryTextBlack },
             ]}
           >

@@ -56,7 +56,7 @@ import { useGetSelectedSidebarKey } from '../helpers/get-selected-sidebar-key';
 import { sideBarLeft } from './sidebar-left-list/sidebar-left';
 import { DtTourSidebarLeftRefs } from '../base-layout/base-layout-new';
 import { sideBar } from '../sidebar/sideBar';
-import _ from 'lodash';
+import _, { isEmpty } from 'lodash';
 import {
   ProtectedTouchableOpacity,
   Z_SVGS,
@@ -88,7 +88,6 @@ const WorkspaceList = ({ setIsOpen }) => {
   const { theme } = useContext(ThemeContext);
   const [openHelp, setOpenHelp] = useState(true);
   const user = useAppSelector(getUserData);
-  const userWorkspace = useAppSelector(getWorkspace);
   const loggedInUserType = useGetLoggedInUserType();
   const [logout] = useLogoutMutation();
   const [getProfile, profileResponse] = useLazyGetDocumentsQuery();
@@ -106,17 +105,20 @@ const WorkspaceList = ({ setIsOpen }) => {
     getProfile({
       sequenceNo: '1',
       subType: 'passport_photo',
-      entityId: userWorkspace.id,
-      workspaceId: userWorkspace.id,
+      entityId: workspaceId,
+      workspaceId: workspaceId,
       documentType: 'customer',
     });
   };
 
   useEffect(() => {
-    if (!['support', 'super-admin'].includes(loggedInUserType)) {
+    if (
+      !['support', 'super-admin'].includes(loggedInUserType) &&
+      !isEmpty(workspaceId)
+    ) {
       fetchProfile();
     }
-  }, []);
+  }, [workspaceId]);
 
   const unreadNotifications = useMemo(
     () => events.some(({ isRead }) => isRead),
@@ -189,8 +191,11 @@ const WorkspaceList = ({ setIsOpen }) => {
   };
 
   const onClikDownload = () => {
-    window.open('https://play.google.com/store/apps/details?id=com.zotok&pcampaignid=web_share', '_blank');
-  }
+    window.open(
+      'https://play.google.com/store/apps/details?id=com.zotok&pcampaignid=web_share',
+      '_blank'
+    );
+  };
 
   return (
     <div className="side-bar-icons-con">
@@ -441,7 +446,7 @@ const WorkspaceList = ({ setIsOpen }) => {
                       ...theme.fontConfig.medium,
                     }}
                   >
-                    {user?.firstName || userWorkspace?.spaceName}
+                    {user?.firstName || workspaces?.[0]?.spaceName}
                   </span>
                   <span
                     style={{

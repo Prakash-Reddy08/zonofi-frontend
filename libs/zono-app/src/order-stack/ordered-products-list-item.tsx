@@ -173,6 +173,7 @@ export const OrderedProductsListItem: React.FC<
               style={[
                 globalStyles.flexRowAlCenterJcFlexStart,
                 globalStyles.mT4,
+                globalStyles.flexWrap,
               ]}
             >
               <View style={[globalStyles.flexRowAlBaselineJcStart]}>
@@ -216,7 +217,7 @@ export const OrderedProductsListItem: React.FC<
               <View style={[globalStyles.flexRowAlBaselineJcStart]}>
                 <Text style={[globalStyles.textSecondaryGreyHmedium14]}>
                   {Strings.GST}
-                  <Text>{`${gstPercent}% : `}</Text>
+                  <Text>{` ${gstPercent}% : `}</Text>
                 </Text>
                 <Text
                   style={[

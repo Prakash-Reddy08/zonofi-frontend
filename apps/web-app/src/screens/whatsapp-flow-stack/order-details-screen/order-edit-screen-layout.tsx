@@ -15,18 +15,28 @@ import { OrderData, useAppSelector } from '@zonofi/zono-money-helpers';
 import {
   Product,
   ProductListResponse,
+  ProductVariant,
   getCustomerInvite,
+  useGetProductsMutation,
 } from '@zonofi/zono-money-store';
 import moment from 'moment';
 import React, { useContext, useState } from 'react';
 
 type ProductsData = {
   searchKey: string;
-  products: Product[];
+  products: ProductVariant[];
+  setSearchKey: (val: string) => void;
 };
 type Props = {
   orderData: OrderData;
   productsData: ProductsData;
+  onIncrement: (id: any) => void;
+  onDecrement: (id: any) => void;
+  onConfirm: () => void;
+  handleAddProductFromSearch: (id) => void;
+  handleReplaceProductFromSearch: (id) => void;
+  setSelectedOrderLineId: (id) => void;
+  onChangeQuantity: (id: any, qty: any) => void;
 };
 
 // Drawer Find Product start
@@ -77,9 +87,7 @@ const OrderEditScreenLayout = (props: Props) => {
 
   // find product addtocart button
   const [quantity, setQuantity] = useState(0);
-  const handleAddToCart = () => {
-    setQuantity(1);
-  };
+
   const handleIncrease = () => {
     setQuantity((prevQuantity) => prevQuantity + 1);
   };
@@ -88,6 +96,8 @@ const OrderEditScreenLayout = (props: Props) => {
   };
 
   const { orderData, productsData } = props;
+
+  console.log(productsData, 'productsData');
   return (
     <div
       className="screen"
@@ -277,11 +287,15 @@ const OrderEditScreenLayout = (props: Props) => {
             id="ordersummary_itemlist"
             style={{ padding: '0px 0 8px', margin: '0px' }}
           >
-            {orderData?.lines.map((lineItem) => (
+            {orderData?.lines.map((lineItem, index) => (
               <div
                 key={lineItem?.title}
                 style={{
-                  borderBottom: '1px solid #F1F2F4',
+                  // borderBottom: '1px solid #F1F2F4',
+                  borderBottom:
+                    index === orderData.lines.length - 1
+                      ? 'none'
+                      : '1px solid #F1F2F4',
                   padding: '14px 16px',
                   margin: 0,
                   display: 'flex',
@@ -354,7 +368,13 @@ const OrderEditScreenLayout = (props: Props) => {
                       <Tooltip title="Replace" arrow>
                         <Button
                           style={{ width: '16px', minWidth: '16px' }}
-                          onClick={toggleDrawer(true)}
+                          onClick={() => {
+                            toggleDrawer(true);
+                            setOpen(true);
+                            props?.setSelectedOrderLineId(
+                              lineItem?.orderLineId
+                            );
+                          }}
                         >
                           <img height={16} width={16} src={SVGS.Replace} />
                         </Button>
@@ -366,6 +386,9 @@ const OrderEditScreenLayout = (props: Props) => {
                       border: '1px solid #000',
                       borderRadius: '16px',
                       display: 'flex',
+                      visibility: lineItem?.productVariantId
+                        ? 'visible'
+                        : 'hidden',
                       justifyContent: 'center',
                       alignItems: 'center',
                       gap: '5px',
@@ -395,20 +418,31 @@ const OrderEditScreenLayout = (props: Props) => {
                         alignItems: 'center',
                         justifyContent: 'center',
                       }}
+                      onClick={() =>
+                        props?.onDecrement(lineItem?.productVariantId)
+                      }
                     >
                       <img height={12} width={12} src={SVGS.MinusIcon} />
                     </Button>
-                    <span
+                    <input
                       style={{
                         margin: '0px',
-                        width: '22px',
+                        minWidth: '22px',
                         padding: 0,
                         fontSize: '14px',
                         textAlign: 'center',
                       }}
-                    >
-                      10
-                    </span>
+                      type="number"
+                      defaultValue={lineItem?.quantity}
+                      onChange={(e) =>
+                        e.target.value &&
+                        props?.onChangeQuantity(
+                          lineItem?.productVariantId,
+                          e.target.value
+                        )
+                      }
+                      // value={}
+                    ></input>
                     <Button
                       disableRipple
                       disableFocusRipple
@@ -429,6 +463,9 @@ const OrderEditScreenLayout = (props: Props) => {
                         alignItems: 'center',
                         justifyContent: 'center',
                       }}
+                      onClick={() =>
+                        props?.onIncrement(lineItem?.productVariantId)
+                      }
                     >
                       <img height={12} width={10} src={SVGS.PlusIcon} />
                     </Button>
@@ -457,9 +494,9 @@ const OrderEditScreenLayout = (props: Props) => {
             onClose={toggleDrawer(false)}
             onOpen={toggleDrawer(true)}
             swipeAreaWidth={drawerBleeding}
-            disableSwipeToOpen={false}
+            disableSwipeToOpen={true}
             ModalProps={{
-              keepMounted: true,
+              keepMounted: false,
             }}
           >
             <StyledBox
@@ -499,7 +536,7 @@ const OrderEditScreenLayout = (props: Props) => {
                       margin: 0,
                     }}
                   >
-                    {isSearchDrawer ? 'Search Products' : 'Replace Product'}
+                    {isSearchDrawer ? 'Find Product' : 'Replace Product'}
                   </h3>
                   <Button
                     disableRipple
@@ -569,6 +606,10 @@ const OrderEditScreenLayout = (props: Props) => {
                       }}
                       type="text"
                       placeholder="Search product to replace"
+                      value={productsData?.searchKey}
+                      onChange={(e) =>
+                        productsData?.setSearchKey(e.target.value)
+                      }
                     />
                   </div>
                 </div>
@@ -588,7 +629,7 @@ const OrderEditScreenLayout = (props: Props) => {
               <div id="findproduct_itemlist" style={{ margin: '22px 0 0' }}>
                 {productsData?.products?.map((product) => (
                   <div
-                    key={product?.productVariants?.[0].name}
+                    key={product?.name}
                     style={{
                       background: '#fff',
                       borderRadius: '12px',
@@ -636,7 +677,7 @@ const OrderEditScreenLayout = (props: Props) => {
                           ...theme.fontConfig.condensedSemiBold,
                         }}
                       >
-                        {product?.productVariants?.[0].name}
+                        {product?.name}
                       </h4>
                       <p
                         style={{
@@ -660,7 +701,7 @@ const OrderEditScreenLayout = (props: Props) => {
                         >
                           Pack Size
                         </span>
-                        <span>{product?.productVariants?.[0].packSize}</span>
+                        <span>{product?.packSize}</span>
                       </p>
                     </div>
                     <div
@@ -693,9 +734,19 @@ const OrderEditScreenLayout = (props: Props) => {
                             padding: '0px',
                             margin: '0px',
                           }}
-                          onClick={handleAddToCart}
+                          onClick={() => {
+                            isSearchDrawer &&
+                              props.handleAddProductFromSearch(
+                                product?.productVariantId
+                              );
+                            !isSearchDrawer &&
+                              props.handleReplaceProductFromSearch(
+                                product?.productVariantId
+                              );
+                            setOpen(false);
+                          }}
                         >
-                          ADD
+                          {isSearchDrawer ? 'ADD' : 'Replace'}
                         </Button>
                       ) : (
                         <div
@@ -815,7 +866,7 @@ const OrderEditScreenLayout = (props: Props) => {
                 margin: '0px',
               }}
             >
-              <li style={{width:'80px'}}>SKU Count</li>
+              <li style={{ width: '80px' }}>SKU Count</li>
               <li
                 style={{
                   borderBottom: '1px dashed #acacac',
@@ -837,7 +888,7 @@ const OrderEditScreenLayout = (props: Props) => {
                 margin: '0px',
               }}
             >
-              <li style={{width:'110px'}}>Order Amount</li>
+              <li style={{ width: '110px' }}>Order Amount</li>
               <li
                 style={{
                   borderBottom: '1px dashed #acacac',
@@ -862,7 +913,7 @@ const OrderEditScreenLayout = (props: Props) => {
                 ...theme.fontConfig.condensedSemiBold,
               }}
             >
-              <li style={{width:'110px'}}>Scheme Savings</li>
+              <li style={{ width: '110px' }}>Scheme Savings</li>
               <li
                 style={{
                   borderBottom: '1px dashed #acacac',
@@ -885,7 +936,7 @@ const OrderEditScreenLayout = (props: Props) => {
                 margin: '0px',
               }}
             >
-              <li style={{width:'100px'}}>Gross Amount</li>
+              <li style={{ width: '100px' }}>Gross Amount</li>
               <li
                 style={{
                   borderBottom: '1px dashed #acacac',
@@ -910,7 +961,7 @@ const OrderEditScreenLayout = (props: Props) => {
                 margin: '0px',
               }}
             >
-              <li style={{width:'70px'}}>GST Tax</li>
+              <li style={{ width: '70px' }}>GST Tax</li>
               <li
                 style={{
                   borderBottom: '1px dashed #acacac',
@@ -946,7 +997,7 @@ const OrderEditScreenLayout = (props: Props) => {
           </div>
         </div>
 
-        <div
+        {/* <div
           id="order_summary"
           style={{
             background: '#fff',
@@ -990,10 +1041,10 @@ const OrderEditScreenLayout = (props: Props) => {
                   fontSize: '14px',
                 }}
               >
-                {props?.orderData?.poFileId}
+                {props?.orderData?.orderNumber || '-'}
               </li>
             </ul>
-            {/* <ul
+            <ul
               style={{
                 listStyle: 'none',
                 padding: '0px 0 10px',
@@ -1011,8 +1062,8 @@ const OrderEditScreenLayout = (props: Props) => {
               >
                 INVB5283126
               </li>
-            </ul> */}
-            {/* <ul
+            </ul>
+            <ul
               style={{
                 listStyle: 'none',
                 padding: '0px 0 10px',
@@ -1030,46 +1081,66 @@ const OrderEditScreenLayout = (props: Props) => {
               >
                 765038728503717436
               </li>
-            </ul> */}
+            </ul>
           </div>
-        </div>
+        </div> */}
       </div>
 
-      <div
-        id="bottom_sendorder_section"
-        style={{
-          position: 'fixed',
-          bottom: 0,
-          zIndex: 9,
-          width: '100%',
-          height: '52px',
-          padding: '0px',
-          margin: '0px',
-        }}
-      >
-        <Button
-          disableRipple
-          disableFocusRipple
-          disableElevation
-          sx={{
-            all: 'unset',
-            cursor: 'pointer',
-            textAlign: 'center',
-            background: '#000',
-            boxShadow: 'none',
-            border: 0,
-            padding: 0,
-            margin: 0,
-            fontFamily: `${theme.fontConfig.condensedSemiBold} !important`,
-            fontSize: '16px',
-            color: '#fff',
-            lineHeight: '52px',
+      {orderData?.userType === 'Sales' && (
+        <div
+          id="bottom_sendorder_section"
+          style={{
+            position: 'fixed',
+            bottom: 0,
+            zIndex: 1,
             width: '100%',
+            height: '52px',
+            padding: '24px 0 10px 0',
+            margin: '0',
+            background:
+              'linear-gradient(0deg, rgb(255, 255, 255), rgba(250, 208, 196, 0.0))',
           }}
+          onClick={props?.onConfirm}
         >
-          Send Order
-        </Button>
-      </div>
+          <Button
+            disableRipple
+            disableFocusRipple
+            disableElevation
+            sx={{
+              all: 'unset',
+              cursor: 'pointer',
+              textAlign: 'center',
+              background: '#000',
+              boxShadow: 'none',
+              border: 0,
+              borderRadius: '12px',
+              padding: 0,
+              margin: '0 14px',
+              fontFamily: `${theme.fontConfig.condensedSemiBold} !important`,
+              fontWeight: 600,
+              fontSize: '16px',
+              color: '#fff',
+              lineHeight: '52px',
+              width: 'calc(100% - 28px)',
+              '&:hover': {
+                background: '#000', // Ensures background remains the same on hover
+                boxShadow: 'none', // Ensures no shadow on hover
+              },
+              '&:focus': {
+                outline: 'none', // Removes the default focus outline
+                background: '#000', // Ensures background remains the same on focus
+                boxShadow: 'none', // Ensures no shadow on focus
+              },
+              '&:active': {
+                background: '#000', // Ensures background remains the same on active
+                boxShadow: 'none', // Ensures no shadow on active
+              },
+            }}
+          >
+            Send Order
+          </Button>
+        </div>
+      )}
     </div>
   );
 };

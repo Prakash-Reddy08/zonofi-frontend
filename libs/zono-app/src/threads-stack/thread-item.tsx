@@ -1,9 +1,13 @@
 import { useNavigation } from '@react-navigation/native';
 import {
   ChannelDetails,
+  ChannelTypeEnum,
+  dispatch,
   getSelectedPrincipalAccount,
   getWorkspaceId,
   store,
+  updateSelectedPrincipal,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_WIDTH,
@@ -31,11 +35,35 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
   const { fetchChannelDetails } = useFetchChannelDetails();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const [isloading, setIsloading] = useState(false);
-
+  const isDistributor = useGetLoggedInUserType() === 'distributor';
   const sellerWorkspaceId =
     selectedPrincipal?.principalWorkspaceId ||
     data.sellerWorkspaceId ||
     workspaceId;
+  const isCustomerThread = data?.type === ChannelTypeEnum.CUSTOMERTHREAD;
+  const sellerWorkSpaceName = data?.channelName || '';
+
+  const onUpdateSelectedPrincipal = () => {
+    dispatch(
+      updateSelectedPrincipal({
+        ...selectedPrincipal,
+        inviteId: data.customerId,
+        principalWorkspaceId: sellerWorkspaceId,
+        spaceName: sellerWorkSpaceName,
+      })
+    );
+  };
+
+  const handleChannelResponse = () => {
+    if (isDistributor && isCustomerThread) {
+      onUpdateSelectedPrincipal();
+    }
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+      screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+    });
+    setIsloading(false);
+  };
 
   const onPress = useCallback(async () => {
     setIsloading(true);
@@ -43,14 +71,8 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
       data.id,
       workspaceId,
       sellerWorkspaceId,
-      () => {
-        //@ts-ignore
-        navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
-          screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
-        });
-        setIsloading(false);
-      },
-      () => setIsloading(false)
+      () => handleChannelResponse(),
+      () => handleChannelResponse()
     );
   }, [
     data.id,
