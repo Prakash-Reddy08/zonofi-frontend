@@ -83,6 +83,7 @@ const Header = () => {
               fontSize: '14px',
               color: '#FFFFFF',
             }}
+            onClick={() => methodDoesNotExist()}
           >
             Download
           </span>

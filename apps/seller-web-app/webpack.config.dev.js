@@ -10,6 +10,8 @@ const moduleFederationConfig = require('./module-federation.config');
 // const SpeedMeasurePlugin = require("speed-measure-webpack-plugin");
 // const smp = new SpeedMeasurePlugin();
 
+
+
 module.exports = composePlugins(
   withNx(),
   withReact(),
@@ -157,6 +159,19 @@ module.exports = composePlugins(
         ],
       }
     );
+
+    // module.exports = {
+    //   // ... other options
+    //   devtool: 'source-map', // Source map generation must be turned on
+    //   plugins: [
+    //     // Put the Sentry Webpack plugin after all other plugins
+    //     sentryWebpackPlugin({
+    //       authToken: process.env.SENTRY_AUTH_TOKEN,
+    //       org: 'zotok',
+    //       project: 'javascript-react',
+    //     }),
+    //   ],
+    // };
 
     config.resolve.mainFields = ['browser', 'module', 'main'];
 
