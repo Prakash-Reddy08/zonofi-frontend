@@ -2,6 +2,7 @@ import React from 'react';
 import { BottomNavigationSalesRepStackNavProps } from '../../navigation';
 import { View, Animated as RNAnimated } from 'react-native';
 import {
+  AppliedFilters,
   CheckInsView,
   ComingSoonPlaceholder,
   InitialSortValues,
@@ -220,6 +221,16 @@ export const DayBookScreen: React.FC<
     (isSales && currentTabIndex === 0) ||
     (!isSales && currentTabIndex !== salesSceneList.length - 1);
 
+  const appliedFilterComponent = () => {
+    return (
+      <AppliedFilters
+        openFilters={() => {
+          handlePresentModalPress();
+        }}
+        initialSortValue={InitialSortValues.initialOrderSort}
+      />
+    );
+  };
   return (
     <View style={{ flex: 1 }}>
       <TabView
@@ -246,6 +257,8 @@ export const DayBookScreen: React.FC<
           handlePresentModalPress,
           handlePresentSearchModalPress,
           onCalendarClick,
+          appliedFilterComponent:
+            currentTabIndex === 0 ? appliedFilterComponent : undefined,
         }}
         headerProps={{
           headerText: Strings.DAYBOOK,
