@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
 import { Tab, Tabs } from '@mui/material';
-import { ThemeContext, ToastType, TostMsg, colors } from '@zonofi/shared';
-import { Avatar } from '../../../avatar';
+import {
+  ThemeContext,
+  ToastType,
+  TostMsg,
+} from '@zonofi/shared';
 import {
   closeChatActionDrawer,
   dispatch,
@@ -10,11 +13,11 @@ import {
   useAppSelector,
   MessageType,
 } from '@zonofi/seller-rtk-store';
-import { ChatDrawerCreateOrderUploadFileTab } from './chat-drawer-create-order-upload-file';
-import { ChatDrawerForCreateOrderInputText } from './chat-drawer-create-order-input-text';
-import { COMMS_SVGS } from '@zonofi/communication-components';
 import { DrawerWrapper } from '../../drawer-wrapper';
 import { Toast } from '@zonofi/seller-design-system';
+import './create-order.scss';
+import CreateOrderUpload from './upload-section';
+import ProductsCatelouge from './products-catalogue';
 
 type TabType = 'UploadFile' | 'InputText';
 
@@ -79,7 +82,7 @@ export const ChatDrawerForCreateOrder: React.FC<
                 color: currentTab !== 'UploadFile' ? '#808285' : '#285376',
               }}
             >
-              Upload File
+              Upload File ds
             </span>
           }
         />
@@ -111,8 +114,8 @@ export const ChatDrawerForCreateOrder: React.FC<
   };
 
   return (
-    <DrawerWrapper open={isOpen} onClose={onCloseDrawer} variant="small">
-      <div className="chat-drawer-main" style={{ background: 'white' }}>
+    <DrawerWrapper open={isOpen} onClose={onCloseDrawer} variant="default">
+      {/* <div className="chat-drawer-main" style={{ background: 'white' }}>
         <div className="header">
           <div className="title">
             <span className="heading" style={theme.fontConfig.regular}>
@@ -146,6 +149,10 @@ export const ChatDrawerForCreateOrder: React.FC<
             />
           )}
         </div>
+      </div> */}
+      <div className="create-order">
+        <CreateOrderUpload />
+        <ProductsCatelouge />
       </div>
       <Toast
         open={toastMsg.toast}

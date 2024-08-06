@@ -133,6 +133,8 @@ import UpIcon from './svgs/up-icon.svg';
 import Plus from './svgs/plus.svg';
 import TrendingUp from './svgs/trending-up.svg'
 import DownLoad from './svgs/download.svg'
+import CheveronUp from './svgs/cheveron-up.svg';
+import CheveronDown from './svgs/cheveron-down.svg';
 import New from './svgs/New.svg';
 import offer from './svgs/offer.svg';
 import Special from './svgs/Special.svg';
@@ -195,6 +197,8 @@ export const SHARED_PNGS = {
 };
 
 export const SHARED_SVGS = {
+  CheveronUp: CheveronUp,
+  CheveronDown: CheveronDown,
   Download: DownLoad,
   TrendingUp: TrendingUp,
   Plus: Plus,

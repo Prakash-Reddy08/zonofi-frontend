@@ -1,0 +1,85 @@
+.create-order {
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  background-color: #ECF0F4;
+  overflow: hidden;
+
+  &-header {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  &-title {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &-upload {
+    padding: 14px 20px;
+    margin-top: 16px;
+    background-color: white;
+    border: 1px solid #DFE0E0;
+    border-radius: 8px;
+  }
+
+  &-divider {
+    margin: 14px -20px;
+    height: 1px;
+    background-color: #DFE0E0;
+  }
+
+  &-upload-csv {
+    cursor: pointer;
+    width: 368px;
+    height: 170px;
+    background-color: #DCF0FB;
+    border-radius: 8px;
+    border: 2px dashed #99D3F3;
+    align-items: center;
+    justify-content: center;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  &-text-area {
+    padding: 12px;
+    width: 363px;
+    height: 150px;
+    resize: none;
+    border-radius: 6px;
+    border: 1px solid #DCDFE4;
+    font-family: 'Segoe-UI';
+
+    &:focus {
+      border-color: #99D3F3;
+    }
+
+    &::placeholder {
+      font-size: 14px;
+      color: #BFC0C2;
+    }
+  }
+
+  &-button {
+    padding: 8px 24px;
+    background-color: #32A7E8;
+    cursor: pointer;
+    color: white;
+    font-family: 'Segoe-UI';
+    font-weight: 600;
+    border-radius: 54px;
+  }
+
+  &-footer {
+    margin: 0px -20px;
+    background-color: white;
+    display: flex;
+    justify-content: space-between;
+    padding: 16px 24px;
+    box-shadow: 0px 0px 6px #00000029;
+    border-radius: 4px 4px 4px 0px;
+  }
+}
