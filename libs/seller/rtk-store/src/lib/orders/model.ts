@@ -490,6 +490,7 @@ export interface OrderData {
   customerFirmName?: string;
   customerName?: string;
   status: string;
+  Ztag:string;
   orderConfirmationETA: string;
   subTotal: string;
   subTotalWithTax: string;
