@@ -3,7 +3,6 @@ import { View, Text } from 'react-native';
 import moment from 'moment';
 import { PaymentInvoiceView } from './payment-invoice-view';
 import {
-  Invoice,
   dispatch,
   getAllSelectedItems,
   updateAllSelectedItem,
@@ -47,10 +46,6 @@ export const FromInvoicesRequestView: React.FC<
     });
   };
 
-  const handlePaymentInvoicePress = (item: Invoice) => {
-    dispatch(updateAllSelectedItem(item));
-  };
-
   return (
     <View style={[globalStyles.flex1]}>
       <View style={{ backgroundColor: colors['lightTheme'].white }}>
@@ -80,11 +75,7 @@ export const FromInvoicesRequestView: React.FC<
           {Strings.SELECT_BELOW_PENDING_INVOICES}
         </Text>
       </View>
-      <PaymentInvoiceView
-        dateRange={dateRange}
-        screen={'payment'}
-        onPaymentInvoicePress={handlePaymentInvoicePress}
-      />
+      <PaymentInvoiceView dateRange={dateRange} screen={'payment'} />
       <View
         style={[
           globalStyles.posAbsolute,
