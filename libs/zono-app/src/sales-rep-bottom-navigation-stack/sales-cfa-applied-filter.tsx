@@ -9,6 +9,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { FilterChip } from '../common';
+import { globalStyles } from '../styles';
 
 interface Props {
   openFilters: () => void;
@@ -56,7 +57,12 @@ export const SalesCfaAppliedFilter: React.FC<Props> = ({ openFilters }) => {
   );
 
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={true}
+      persistentScrollbar
+      contentContainerStyle={[globalStyles.mB4]}
+    >
       {selectedSalesCfa.map((item, index) => (
         <FilterChip
           key={index}
