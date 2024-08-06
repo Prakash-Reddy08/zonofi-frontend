@@ -13,6 +13,9 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
 import { ALL_ROUTES, ThemeContext } from '@zonofi/shared';
+import Popup from 'reactjs-popup';
+import { Z_SVGS } from '@zonofi/seller-design-system';
+import { TailSpin } from 'react-loader-spinner';
 
 export const useErpDataSyncList = () => {
   const { theme } = useContext(ThemeContext);
@@ -118,6 +121,8 @@ export const useErpDataSyncList = () => {
     },
     action: {
       name: '',
+      field: 'component',
+      alignment: 'flex-end',
     },
   };
 
@@ -154,7 +159,26 @@ export const useErpDataSyncList = () => {
         numberOfUploadedRecords: 0,
         numberOfFailedRecords: item?.failedRecords,
         status: item?.status ? getStatusTag(item?.status) : '-',
-        action: <></>,
+        action: (
+          <div className="erp-data-sync-list-download-btn">
+            {downloadFileAPIResponse?.originalArgs?.id === item?.id &&
+            downloadFileAPIResponse?.isLoading ? (
+              <TailSpin
+                height={18}
+                width={18}
+                wrapperStyle={{
+                  padding: '6px',
+                }}
+              />
+            ) : (
+              <img
+                onClick={() => onDownloadFile(item?.id)}
+                src={Z_SVGS.DownloadNew}
+                className="erp-data-sync-list-download"
+              />
+            )}
+          </div>
+        ),
       };
     });
   };
@@ -169,15 +193,15 @@ export const useErpDataSyncList = () => {
     });
   };
 
-  const onDownloadFile = () => {
+  const onDownloadFile = (id) => {
     downloadFileAPI({
-      id: '',
+      id: id,
       params: {
         sellerWorkspaceId: '',
-        sendSSE: false
-      }
-    })
-  }
+        sendSSE: false,
+      },
+    });
+  };
 
   useEffect(() => {
     listErpUploadsAPI({
@@ -188,6 +212,12 @@ export const useErpDataSyncList = () => {
       },
     });
   }, [pageNo, pageSize]);
+
+  useEffect(() => {
+    if (downloadFileAPIResponse?.isSuccess) {
+      console.log('downloadFileAPIResponse: ', downloadFileAPIResponse);
+    }
+  }, [downloadFileAPIResponse]);
 
   return {
     listErpUploadsAPIResponse,
