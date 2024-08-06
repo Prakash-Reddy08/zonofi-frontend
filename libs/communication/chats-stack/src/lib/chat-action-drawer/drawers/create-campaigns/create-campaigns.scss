@@ -336,7 +336,7 @@ main.create-campaign-container {
           flex-direction: column;
           width: 47%;
           .uploaded-container {
-            height: 201px;
+            height: 222px;
             border: 1px solid #dfe0e0;
             border-radius: 4px;
             align-items: center;
@@ -439,10 +439,10 @@ main.create-campaign-container {
                   .image-container {
                     background-size: cover;
                     background-repeat: no-repeat;
-                    height: 130px;
-                    margin-right: 10px;
-                    margin-left: 10px;
+                    height: 155px;
                     border-radius: 12px;
+                    margin-left: 4px;
+                    margin-right: 4px;
                   }
                   .empty-image-container {
                     border: 1px dashed #cfd3d8;
