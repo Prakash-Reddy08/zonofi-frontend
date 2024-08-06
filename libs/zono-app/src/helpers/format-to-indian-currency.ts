@@ -26,3 +26,8 @@ export const formatToIndianCurrency = (num: number | string) => {
 
   return formattedNumber;
 };
+
+export const cleanCurrencyString = (currencyString: string): number => {
+  const cleanedString = currencyString.replace(/[^0-9.-]/g, '');
+  return parseFloat(cleanedString);
+};
