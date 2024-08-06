@@ -41,6 +41,28 @@
     aspect-ratio: 300 / 144;
   }
 
+
+  .image-container {
+  position: relative;
+  display: inline-block;
+}
+
+.image {
+  display: block;
+  // width: 100%;
+  height: auto;
+}
+
+.tag {
+  position: absolute;
+  top: 10px; /* Adjust this value to move the tag vertically */
+  left: 0px; /* Adjust this value to move the tag horizontally */
+  background-color: rgba(0, 0, 0, 0.5); /* Semi-transparent background */
+  color: white;
+  padding: 5px 10px;
+  border-radius: 3px;
+}
+
   .header {
     display: flex;
     flex-direction: row;

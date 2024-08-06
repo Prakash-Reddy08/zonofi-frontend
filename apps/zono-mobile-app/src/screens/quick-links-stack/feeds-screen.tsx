@@ -19,7 +19,6 @@ import { ActivityIndicator, View } from 'react-native';
 import { Text } from 'react-native';
 import { FlashList } from '@shopify/flash-list/src';
 
-const CLOSE_ICON_SIZE = 23;
 export const FeedsScreen: React.FC<QuickLinksStackNavProps<'FeedsScreen'>> = ({
   navigation,
 }) => {
@@ -52,11 +51,17 @@ export const FeedsScreen: React.FC<QuickLinksStackNavProps<'FeedsScreen'>> = ({
     .filter((item) => item !== -1);
 
   const onClose = () => {};
+
+  const onMarkAsReadClick = () => {
+    markAllAsRead();
+    dispatch(updateHomePageLastRefreshedDateTime(moment().valueOf()));
+  };
+
   return (
     <View style={[globalStyles.flex1]}>
       <TopHeader
         headerText={Strings.FEEDS}
-        onMarkAsReadClick={markAllAsRead}
+        onMarkAsReadClick={onMarkAsReadClick}
         onGoBack={() => {
           dispatch(updateHomePageLastRefreshedDateTime(moment().valueOf()));
           navigation.canGoBack() && navigation.goBack();

@@ -11,9 +11,10 @@ import {
   useOrdersFiltersMutation,
   getSelectedFilterIds,
   dispatch,
+  clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { FileTypeEnum, getImportSource, usePagination } from '../helpers';
 import { RefreshControl, Animated as RNAnimated } from 'react-native';
 import { colors, globalStyles } from '../styles';
@@ -25,7 +26,7 @@ import { InvoiceDownloadModal } from '../order-stack';
 import { SVGS } from '../assets';
 import { FlashList } from '@shopify/flash-list/src';
 import { Strings, ZONOAPPROUTES } from '../constants';
-import { useRoute } from '@react-navigation/native';
+import { useFocusEffect, useRoute } from '@react-navigation/native';
 
 interface OrdersViewProps {
   navigate: (orderId: string, customerId?: string) => void;
@@ -222,6 +223,14 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     setDatesChanged?.(false);
   }, [appliedFilters, pageNo, dateRange.startDate, dateRange.endDate]);
 
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        dispatch(clearAppliedFilter());
+      };
+    }, [])
+  );
+  
   const onOrderDownload = (item: OrderData) => {
     setSelectedOrder({
       id: item?.id?.toString(),

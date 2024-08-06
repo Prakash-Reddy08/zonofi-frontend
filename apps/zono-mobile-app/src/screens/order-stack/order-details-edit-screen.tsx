@@ -45,7 +45,7 @@ import {
   globalStyles,
   useGetIsUserPermitted,
 } from '@zonofi/zono-app';
-import React, { useState } from 'react';
+import React from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { OrderStackNavProps } from '../../navigation';
 import { camelCase, isUndefined, startCase } from 'lodash';
@@ -130,7 +130,6 @@ export const OrderDetailsEditScreen: React.FC<
   const isUserAllowedToAcceptOrder = useGetIsUserPermitted([
     'sales_order_accept',
   ]);
-  const [isCheckout, setIsCheckout] = useState(false);
 
   const subHeaderText = startCase(
     camelCase(
@@ -646,9 +645,7 @@ export const OrderDetailsEditScreen: React.FC<
       dispatch(
         showToast({
           type: ErrorVariants.SUCCESS,
-          message: isCheckout
-            ? `Order submitted Successsfully`
-            : `Order Approved Successsfully`,
+          message: 'Order Approved Successsfully',
           canDisplay: true,
           responseStatus: '',
         })
