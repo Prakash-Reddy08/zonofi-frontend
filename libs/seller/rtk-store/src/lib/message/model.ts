@@ -186,6 +186,7 @@ export interface OrderMessage {
   tax?: number;
   orderLines?: OrderLine[];
   isModified?: boolean;
+  userType?: string;
 }
 
 export interface PaymentMesssageInvoice {
@@ -237,7 +238,7 @@ export interface InvoiceMessage {
   detailsLink: string;
 }
 
-interface ErDetails {
+export interface ErDetails {
   city: null | string;
   contentType: null | string;
   firstName: string;
