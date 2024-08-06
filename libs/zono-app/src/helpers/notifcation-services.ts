@@ -1,4 +1,4 @@
-import notifee, { EventType } from '@notifee/react-native';
+import notifee, { AndroidImportance, EventType } from '@notifee/react-native';
 import { NavigationService } from './navigation-service';
 import { ZONOAPPROUTES } from '../constants';
 import messaging from '@react-native-firebase/messaging';
@@ -11,6 +11,9 @@ export const useNotificationServices = () => {
       id: 'orders',
       name: 'Orders',
       sound: 'default',
+      importance: AndroidImportance.HIGH,
+      vibration: true,
+      vibrationPattern: [300, 500],
     });
   };
 
@@ -22,8 +25,8 @@ export const useNotificationServices = () => {
     try {
       const channelId = await createChannel();
       await notifee.displayNotification({
-        title,
-        body,
+        title: `<p style="color: #589981;"><b>${title}</b></p>`,
+        body: `<p style="color: #172B4D;">${body}</p>`,
         android: {
           channelId,
           smallIcon: 'ic_launcher',
@@ -31,6 +34,8 @@ export const useNotificationServices = () => {
             id: 'default',
           },
           sound: 'default',
+          importance: AndroidImportance.HIGH,
+          vibrationPattern: [300, 500],
         },
         data,
       });
