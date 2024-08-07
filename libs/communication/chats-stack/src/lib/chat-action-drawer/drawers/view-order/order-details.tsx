@@ -127,13 +127,15 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
     if (allowEdit) {
       if (value === '') setProductsList([]);
       else {
+        console.log(data?.lines?.[0]?.cfaId, data, 'cfaId cfaID cfaId');
         fetchProducts({
           workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
           params: {
             pageNo: 1,
             pageSize: 40,
             customerId: customerId,
-            cfaId: data?.lines?.[0]?.cfaId,
+            //@ts-ignore
+            cfaIds: [data?.cfaId],
           },
           body: { searchKey: value },
         });

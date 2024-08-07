@@ -628,6 +628,7 @@ const extractDataFromOrder = (
     customerId,
     total,
     notifyToBuyer,
+    fullFillmentLocationId,
   } = data || {};
   const orderlines: OrderDataLine[] = lines?.map((line) => {
     const {
@@ -693,6 +694,7 @@ const extractDataFromOrder = (
     customerName,
     total: Number(total),
     notifyToBuyer,
+    cfaId: fullFillmentLocationId,
   };
 };
 
@@ -733,6 +735,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
       packSize,
       promotionNames,
       lineDiscount,
+      cfaId,
     } = line || {};
     return {
       sequence: line?.sequence,
@@ -759,6 +762,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
       packSize,
       uploadedQuantity: uploadedQty,
       lineDiscount,
+      cfaId,
     };
   });
 
@@ -782,6 +786,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
     customerName: orderedBy,
     total: Number(total),
     notifyToBuyer: notifyToBuyer,
+    cfaId: lines[0]?.cfaId,
   };
 };
 
