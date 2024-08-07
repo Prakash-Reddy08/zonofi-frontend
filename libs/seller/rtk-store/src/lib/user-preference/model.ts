@@ -51,6 +51,7 @@ export enum DocumentMimeTypes {
   XLS = 'application/vnd.ms-excel',
   XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   CSV = 'text/csv',
+  CSV2 = 'text/comma-separated-values',
   TXT = 'text/plain',
 }
 

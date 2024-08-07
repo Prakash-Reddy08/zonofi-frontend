@@ -5,6 +5,7 @@ import {
   AppliedFilters,
   CheckInsView,
   ComingSoonPlaceholder,
+  DateRange,
   InitialSortValues,
   InviteUserType,
   InvoiceSearchModal,
@@ -44,10 +45,7 @@ const SAFE_MARGINS = SLIDER_MARGIN * 2;
 export const DayBookScreen: React.FC<
   BottomNavigationSalesRepStackNavProps<'DayBookScreen'>
 > = ({ navigation, route }) => {
-  const [dateRange, setDateRange] = React.useState<{
-    startDate: string;
-    endDate: string;
-  }>({
+  const [dateRange, setDateRange] = React.useState<DateRange>({
     startDate: moment().subtract(30, 'days').toString(),
     endDate: moment().endOf('day').add(1, 'days').toString(),
   });

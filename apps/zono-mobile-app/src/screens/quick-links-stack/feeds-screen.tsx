@@ -26,7 +26,7 @@ export const FeedsScreen: React.FC<QuickLinksStackNavProps<'FeedsScreen'>> = ({
     () => [EntityType.Order, EntityType.Claim],
     []
   );
-  const { notifications, onFetchNewData, markAllAsRead } =
+  const { notifications, onFetchNewData, markAllAsRead, markEventAsRead } =
     useEventsPagination(entityTypes);
   const sectionListData: (string | Event)[] = React.useMemo(() => {
     const feedObj: Record<string, Event[]> = {};
@@ -100,6 +100,7 @@ export const FeedsScreen: React.FC<QuickLinksStackNavProps<'FeedsScreen'>> = ({
               key={item.id}
               navigation={navigation}
               onClose={onClose}
+              markEventAsRead={markEventAsRead}
             />
           );
         }}
