@@ -71,7 +71,7 @@ const itemTypeConfigs: Record<string, ItemTypeConfig> = {
         docs,
       })),
     singularLabel: Strings.INVOICE,
-    pluralLabel: `${Strings.INVOICE}s`,
+    pluralLabel: Strings.INVOICES,
     headerLabel: Strings.SEND_INVOICE,
   },
   [Strings.PRICE]: {
@@ -100,8 +100,8 @@ const itemTypeConfigs: Record<string, ItemTypeConfig> = {
           taxCategory: taxCategory['name'],
         })
       ),
-    singularLabel: Strings.PRICE,
-    pluralLabel: `${Strings.PRICE}s`,
+    singularLabel: Strings.PRODUCT,
+    pluralLabel: Strings.PRODUCTS,
     headerLabel: Strings.SEND_PRICE,
   },
   // Add new types here
