@@ -1,10 +1,6 @@
 import React, { useState } from 'react';
 import { Tab, Tabs } from '@mui/material';
-import {
-  ThemeContext,
-  ToastType,
-  TostMsg,
-} from '@zonofi/shared';
+import { ThemeContext, ToastType, TostMsg } from '@zonofi/shared';
 import {
   closeChatActionDrawer,
   dispatch,
@@ -32,6 +28,8 @@ interface ChatDrawerForCreateOrderProps {
 export const ChatDrawerForCreateOrder: React.FC<
   ChatDrawerForCreateOrderProps
 > = ({ publishMessage }) => {
+  const [uploadSection, setUploadSection] = useState(true);
+  const [productCatelouge, setProductCatelouge] = useState(false);
   const { theme } = React.useContext(ThemeContext);
   const currentChannel = useAppSelector(getCurrentChannel);
   const { id, channelName, emojiId } = currentChannel || {};
@@ -151,8 +149,22 @@ export const ChatDrawerForCreateOrder: React.FC<
         </div>
       </div> */}
       <div className="create-order">
-        <CreateOrderUpload />
-        <ProductsCatelouge />
+        <CreateOrderUpload
+          open={uploadSection}
+          setOpen={() => {
+            setUploadSection(true);
+            setProductCatelouge(false);
+          }}
+          setToastMsg={setToastMsg}
+        />
+        <ProductsCatelouge
+          open={productCatelouge}
+          setOpen={() => {
+            setUploadSection(false);
+            setProductCatelouge(true);
+          }}
+          setToastMsg={setToastMsg}
+        />
       </div>
       <Toast
         open={toastMsg.toast}

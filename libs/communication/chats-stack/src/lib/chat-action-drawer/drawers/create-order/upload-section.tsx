@@ -7,15 +7,25 @@ import {
   SHARED_SVGS,
   Strings,
   ThemeContext,
+  ToastType,
+  TostMsg,
 } from '@zonofi/shared';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { Avatar } from '../../../avatar';
 import {
+  actionToastContent,
   closeChatActionDrawer,
   dispatch,
   getCurrentChannel,
+  getSelectedThreadCustomer,
+  getWorkspaceId,
+  MultiToastType,
+  updateActionToastData,
   useAppSelector,
+  usePublishToBotMutation,
 } from '@zonofi/seller-rtk-store';
+import { Radio } from '@mui/material';
+import uuid from 'react-native-uuid';
 
 interface fileData {
   uri: string;
@@ -23,20 +33,30 @@ interface fileData {
   data: any;
 }
 
-const CreateOrderUpload = () => {
+interface CreateOrderUploadProps {
+  open: boolean;
+  setOpen: () => void;
+  setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>;
+}
+
+const CreateOrderUpload = (props: CreateOrderUploadProps) => {
+  const { open, setOpen, setToastMsg } = props;
   const [fileData, setFileData] = useState<fileData>({
     uri: '',
     type: '',
     data: '',
   });
   const [uploadedFileDetails, setUploadedFileDetails] = useState<File>();
+  const [orderInput, setOrderInput] = useState('');
   const [fileUploaded, setFileUploaded] = useState(false);
   const [error, setError] = useState('');
+  const [uploadSelected, setUploadSelected] = useState('uploadFile');
   const [fileSize, setFileSize] = useState({ size: 0, unit: 'bytes' });
   const { theme } = React.useContext(ThemeContext);
   const currentChannel = useAppSelector(getCurrentChannel);
   const { id, channelName, emojiId } = currentChannel || {};
-
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
+  const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
   const openFileSelector = () => {
     getDocumentAsync({})
       .then((result) => {
@@ -73,19 +93,67 @@ const CreateOrderUpload = () => {
     setFileUploaded(false);
   };
 
-  React.useEffect(() => {
-    if (uploadedFileDetails) {
-      const fileSize = getFileSize(uploadedFileDetails.size);
-      if (fileSize.size > 5 && fileSize.unit === 'mb') {
-        setError(Strings.FILE_SIZE_EXCEEDED_ERROR);
-      } else if (!checkIsValidFile(uploadedFileDetails)) {
-        setError(Strings.INVALID_FILE_FORMAT_ERROR);
+  const toastMsg = () => {
+    setToastMsg({
+      toast: true,
+      toastType: ToastType.ERROR,
+      msg: `${currentChannel?.channelName ?? 'customer'} is Locked`,
+      title: `Error`,
+    });
+  };
+
+  const selectedCustomer = useAppSelector(getSelectedThreadCustomer);
+  const isActive = selectedCustomer?.data
+    ? selectedCustomer?.data?.isActive === 1
+      ? true
+      : false
+    : true;
+
+  const onClickCreateOrder = () => {
+    if (uploadSelected === 'uploadFile' && fileUploaded && error === '') {
+      if (isActive) {
+        const formData = new FormData();
+        formData.append('file', uploadedFileDetails);
+        formData.append(
+          'activity',
+          JSON.stringify({
+            type: 'create',
+            intent: 'order',
+            conversation: { id: uuid.v4() },
+            channelId: currentChannel?.id,
+            inviteId: currentChannel?.customerId,
+            workspaceId: sellerWorkspaceId,
+          })
+        );
+        postBotMessage({
+          body: { formData, sellerWorkspaceId },
+        });
       } else {
-        setFileSize(fileSize);
-        setError('');
+        toastMsg();
+      }
+    } else if (uploadSelected === 'input') {
+      if (isActive) {
+        const formData = new FormData();
+        formData.append(
+          'activity',
+          JSON.stringify({
+            type: 'create',
+            intent: 'order',
+            conversation: { id: uuid.v4() },
+            channelId: currentChannel?.id,
+            inviteId: currentChannel?.customerId,
+            workspaceId: sellerWorkspaceId,
+            text: orderInput,
+          })
+        );
+        postBotMessage({
+          body: { formData, sellerWorkspaceId },
+        });
+      } else {
+        toastMsg();
       }
     }
-  }, [uploadedFileDetails]);
+  };
 
   const getTextPair = ({ text1, text2 }) => {
     return (
@@ -111,6 +179,39 @@ const CreateOrderUpload = () => {
       </div>
     );
   };
+
+  React.useEffect(() => {
+    if (uploadedFileDetails) {
+      const fileSize = getFileSize(uploadedFileDetails.size);
+      if (fileSize.size > 5 && fileSize.unit === 'mb') {
+        setError(Strings.FILE_SIZE_EXCEEDED_ERROR);
+      } else if (!checkIsValidFile(uploadedFileDetails)) {
+        setError(Strings.INVALID_FILE_FORMAT_ERROR);
+      } else {
+        setFileSize(fileSize);
+        setError('');
+      }
+    }
+  }, [uploadedFileDetails]);
+
+  React.useEffect(() => {
+    if (postBotMessageAPIResponse?.isSuccess) {
+      const actionToastContentData = actionToastContent({
+        actionPerformed: 'uploaded',
+        entity: 'file',
+      });
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: actionToastContentData.title,
+          description: actionToastContentData.description,
+          type: MultiToastType.SUCCESS,
+        })
+      );
+      onCloseDrawer();
+    }
+  }, [postBotMessageAPIResponse]);
+
   return (
     <>
       <div className="create-order-header">
@@ -176,9 +277,13 @@ const CreateOrderUpload = () => {
               want to order, or use the input text option to place your order.
             </span>
           </div>
-          <img alt="img" src={SHARED_SVGS.CheveronDown} />
+          <img
+            alt="img"
+            src={open ? SHARED_SVGS.CheveronDown : SHARED_SVGS.CheveronUp}
+            onClick={() => setOpen()}
+          />
         </div>
-        {false && (
+        {open && (
           <>
             <div className="create-order-divider" />
             <div style={{ display: 'flex', gap: '24px', padding: '20px 0px' }}>
@@ -195,6 +300,19 @@ const CreateOrderUpload = () => {
                     marginBottom: '16px',
                   }}
                 >
+                  <Radio
+                    size="small"
+                    checked={uploadSelected === 'uploadFile'}
+                    value="uploadFile"
+                    onChange={(e) => setUploadSelected(e.target.value)}
+                    style={{
+                      padding: '0px',
+                      paddingRight: '8px',
+                      color: `${
+                        uploadSelected === 'uploadFile' ? '#6BBE4D' : '#707070'
+                      }`,
+                    }}
+                  />
                   {getTextPair({
                     text1: 'Upload CSV file',
                     text2:
@@ -203,7 +321,15 @@ const CreateOrderUpload = () => {
                 </div>
                 <div
                   className="create-order-upload-csv"
-                  onClick={() => !fileUploaded && openFileSelector()}
+                  style={{
+                    backgroundColor: uploadSelected !== 'uploadFile' ? '#fafafa' :'',
+                    border: uploadSelected !== 'uploadFile' ? "2px dashed #DCDFE4" : ''
+                  }}
+                  onClick={() =>
+                    !fileUploaded &&
+                    uploadSelected === 'uploadFile' &&
+                    openFileSelector()
+                  }
                 >
                   <img
                     alt="upload"
@@ -269,7 +395,13 @@ const CreateOrderUpload = () => {
                   )}
                 </div>
               </div>
-              <div>
+              <div
+                style={{
+                  width: '100%',
+                  display: 'flex',
+                  flexDirection: 'column',
+                }}
+              >
                 <div
                   style={{
                     display: 'flex',
@@ -277,18 +409,40 @@ const CreateOrderUpload = () => {
                     marginBottom: '16px',
                   }}
                 >
+                  <Radio
+                    size="small"
+                    checked={uploadSelected === 'input'}
+                    value="input"
+                    onChange={(e) => {
+                      setUploadSelected(e.target.value);
+                    }}
+                    style={{
+                      padding: '0px',
+                      paddingRight: '8px',
+                      color: `${
+                        uploadSelected !== 'input' ? '#707070' : '#6BBE4D'
+                      }`,
+                    }}
+                  />
                   {getTextPair({
                     text1: 'Input product list',
                     text2: 'Type the product list and quantities with “-“',
                   })}
                 </div>
                 <textarea
+                  disabled={uploadSelected !== 'input'}
                   placeholder="Please enter the products, separating each one with a comma ( , )."
                   className="create-order-text-area"
+                  onChange={(e) => setOrderInput(e.target.value)}
                 />
               </div>
             </div>
-            <button className="create-order-button">Create Order</button>
+            <button
+              className="create-order-button"
+              onClick={() => onClickCreateOrder()}
+            >
+              Create Order
+            </button>
           </>
         )}
       </div>
