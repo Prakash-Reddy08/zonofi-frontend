@@ -94,10 +94,14 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
 
   const { msgActions, actionsLoading } = useGetMessageActionsMap(envelope);
 
-  const { id: userId = '', fName, firstName, mobile } = user || {};
+  const {
+    id: userId = '',
+    fName,
+    firstName,
+    mobile,
+  } = user || userDetails || data?.user || data?.userDetails || {};
   const userNameColor = getUserNameColor(userId);
-  const userName =
-    fName || firstName || userDetails?.firstName || mobile?.slice(3) || '-';
+  const userName = fName || firstName || mobile?.slice(3) || '-';
   const isBot = userName === 'bot';
   const isWhatsapp = source === 'whatsapp';
 
@@ -127,9 +131,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   let tag = '';
 
   if ((data as OrderMessage)?.userType === 'Sales') {
-    tag = `Order Created By ${
-      data?.user?.firstName || data?.userDetails?.firstName
-    } - Sales Rep`;
+    tag = `Order Created By ${userName} - Sales Rep`;
   }
 
   return {

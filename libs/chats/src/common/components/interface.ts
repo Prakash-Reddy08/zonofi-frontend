@@ -99,3 +99,7 @@ export interface MessageActionInterface {
 export interface MessageInputProps {
   hidden: boolean;
 }
+
+export interface MessageTagProps {
+  text: string;
+}

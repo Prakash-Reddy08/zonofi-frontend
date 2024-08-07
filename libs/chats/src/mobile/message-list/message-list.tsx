@@ -43,10 +43,15 @@ export const MessageList: React.FC<MessageListProps> = ({
   const [loadMore, setLoadMore] = useState(false);
   const showLoader = useAppSelector(getShowLoader);
 
-  async function fetchMoreHistory() {
-    await fetchHistory();
-    setLoadMore(false);
-  }
+  useEffect(() => {
+    async function fetchMoreHistory() {
+      await fetchHistory();
+      setLoadMore(false);
+    }
+
+    if (!loadMore || !initMessagesLoaded[channelId]) return;
+    fetchMoreHistory();
+  }, [initMessagesLoaded, channelId, loadMore]);
 
   const groupedMessages: (string | MessageEnvelope)[] = Object.entries(
     messages
@@ -123,7 +128,6 @@ export const MessageList: React.FC<MessageListProps> = ({
 
   useEffect(() => {
     if (goToBottom) scrollToBottom();
-    if (prevChannelId !== channelId) scrollToBottom();
     if (!scrolledBottom) return;
     if (hasNewMessages) scrollToBottom();
   }, [channelId, goToBottom, hasNewMessages, prevChannelId, scrolledBottom]);
@@ -165,12 +169,11 @@ export const MessageList: React.FC<MessageListProps> = ({
               return typeof item === 'string' ? 'sectionHeader' : 'row';
             }}
             contentContainerStyle={styles.list}
-            inverted={fetchingMessages || isEmpty(messages) ? false : true}
+            inverted={isEmpty(messages) ? false : true}
             estimatedItemSize={300}
             keyExtractor={(_, index) => index.toString()}
             onEndReached={() => {
-              if (!loadMore || !initMessagesLoaded[channelId]) return;
-              fetchMoreHistory();
+              setLoadMore(true);
             }}
             keyboardShouldPersistTaps={'handled'}
             onScroll={handleScroll}
