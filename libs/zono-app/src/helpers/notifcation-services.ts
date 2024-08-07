@@ -18,7 +18,7 @@ export const useNotificationServices = () => {
     });
   };
 
-  // Display a notification
+  // Display a notification to the user
   const displayNotification = async (
     title: string,
     body: string,
@@ -71,7 +71,7 @@ export const useNotificationServices = () => {
     });
   };
 
-  // Handle notification press action
+  // Handle the action when a notification is pressed
   const handleNotificationPress = (data: any) => {
     if (typeof data?.id === 'string' || typeof data?.orderId === 'string') {
       navigateToOrderDetailScreen(
@@ -84,7 +84,7 @@ export const useNotificationServices = () => {
     }
   };
 
-  // Set up foreground notification event listener
+  // Set up an event listener for foreground notifications
   const foregroundEventListener = () => {
     return notifee.onForegroundEvent(({ type, detail }) => {
       if (type === EventType.PRESS) {
@@ -109,35 +109,59 @@ export const useNotificationServices = () => {
     await messaging().registerDeviceForRemoteMessages();
   };
 
-  // Handle initial notification when the app is opened from a quit state
-  const onAppOpenedInitialNotification = async () => {
-    const initialNotification = await notifee.getInitialNotification();
-    if (initialNotification) {
-      handleNotificationPress(initialNotification.notification.data);
-    }
-  };
-
-  // Handle initial Firebase notification when the app is opened from a quit state
+  //Handle initial Firebase notification when the app is opened from a quit state
   const onMessagingInitialNotification = async () => {
     const notification = await messaging().getInitialNotification();
     if (notification?.data) {
+      console.log(
+        'Initial Firebase notification received::-------->128',
+        notification.data
+      );
       handleNotificationPress(notification.data);
     }
   };
 
   // Handle notifications when the app is in the background
   const onBackgroundNotification = () => {
-    return messaging().onNotificationOpenedApp((remoteMessage) => {
+    return messaging().onNotificationOpenedApp(async (remoteMessage) => {
+      console.log(
+        'Background notification opened::-------->136',
+        remoteMessage.data
+      );
       handleNotificationPress(remoteMessage.data);
     });
   };
+
+  // const onBackgroundDisplayNotification = () => {
+  //   return messaging().setBackgroundMessageHandler(async (remoteMessage) => {
+  //     console.log(
+  //       'Background notification opened::-------->150',
+  //       remoteMessage.data
+  //     );
+  //     await displayNotification(
+  //       remoteMessage.notification.title,
+  //       remoteMessage.notification.body,
+  //       { ...remoteMessage.data }
+  //     );
+  //     handleNotificationPress(remoteMessage.data);
+  //   });
+  // };
+
+  // const backgroundEventListener = () => {
+  //   return notifee.onBackgroundEvent(async ({ type, detail }) => {
+  //     if (type === EventType.PRESS) {
+  //       handleNotificationPress(detail.notification.data);
+  //     }
+  //   });
+  // };
 
   return {
     foregroundEventListener,
     onNotificationListener,
     onAppBootstrap,
-    onAppOpenedInitialNotification,
     onMessagingInitialNotification,
     onBackgroundNotification,
+    // backgroundEventListener,
+    // onBackgroundDisplayNotification,
   };
 };

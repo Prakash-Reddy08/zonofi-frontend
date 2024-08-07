@@ -40,11 +40,10 @@ const App = () => {
     foregroundEventListener,
     onNotificationListener,
     onAppBootstrap,
-    onAppOpenedInitialNotification,
     onBackgroundNotification,
   } = useNotificationServices();
 
-  // const [riskDetected, setRiskDetected] = useState(false);
+    // const [riskDetected, setRiskDetected] = useState(false);
   // const [risk, setRisk] = useState('');
 
   // app configuration
@@ -101,7 +100,6 @@ const App = () => {
 
   React.useEffect(() => {
     onAppBootstrap();
-    onAppOpenedInitialNotification();
     onBackgroundNotification();
     const unsubscribeForegroundEventListener = foregroundEventListener();
     const unsubscribeNotificationListener = onNotificationListener();
