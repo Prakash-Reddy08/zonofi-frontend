@@ -231,6 +231,14 @@ export const DayBookScreen: React.FC<
       />
     );
   };
+
+  const isShowAppliedFilter = React.useMemo(
+    () =>
+      isSales
+        ? currentTabIndex === 0
+        : currentTabIndex === 0 || currentTabIndex === 1,
+    [isSales]
+  );
   return (
     <View style={{ flex: 1 }}>
       <TabView
@@ -257,8 +265,9 @@ export const DayBookScreen: React.FC<
           handlePresentModalPress,
           handlePresentSearchModalPress,
           onCalendarClick,
-          appliedFilterComponent:
-            currentTabIndex === 0 ? appliedFilterComponent : undefined,
+          appliedFilterComponent: isShowAppliedFilter
+            ? appliedFilterComponent
+            : undefined,
         }}
         headerProps={{
           headerText: Strings.DAYBOOK,
