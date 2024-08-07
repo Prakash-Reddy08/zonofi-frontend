@@ -5,7 +5,8 @@ import {
   BulkImportListRequest,
   BulkImportListResponse,
   BulkUploadRequest,
-  DownloadErpUploadedFileRequest,
+  DownloadErpFileRequest,
+  DownloadErpFileResponse,
   ERPUploadBatchUpdateRequest,
   ERPUploadBatchUpdateResponse,
   ErpFileUploadRequest,
@@ -73,13 +74,14 @@ export const bulkImportApi = Api.injectEndpoints({
       },
     }),
     downloadErpUploadedFile: builder.mutation<
-      any,
-      DownloadErpUploadedFileRequest
+      DownloadErpFileResponse,
+      DownloadErpFileRequest
     >({
       query(arg) {
         return {
-          url: `mdm-integration/erp-sync/details/file-download/${arg?.id}`,
+          url: `mdm-integration/erp-sync/details/download/${arg?.id}`,
           params: arg?.params,
+          method: 'POST',
         };
       },
     }),

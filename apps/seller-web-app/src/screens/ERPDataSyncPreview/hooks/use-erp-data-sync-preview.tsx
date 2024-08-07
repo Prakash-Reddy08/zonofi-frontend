@@ -10,10 +10,6 @@ export const useERPDataSyncPreview = (
   const [steps, setSteps] = useState<string[]>([]);
   const [activeStep, setActiveStep] = useState<string>();
 
-  const onSkipStep = () => {
-    setActiveStep(steps[steps?.indexOf(activeStep) + 1]);
-  };
-
   const onContinue = () => {
     setActiveStep(steps[steps?.indexOf(activeStep) + 1]);
   };
@@ -38,7 +34,6 @@ export const useERPDataSyncPreview = (
       case 'Customers':
         return (
           <Customers
-            onSkipStep={onSkipStep}
             onContinue={onContinue}
             uploadBatchId={
               erpBatchDetailsAPIResponse?.records?.filter(
@@ -50,7 +45,6 @@ export const useERPDataSyncPreview = (
       case 'Products':
         return (
           <Products
-            onSkipStep={onSkipStep}
             onContinue={onContinue}
             uploadBatchId={
               erpBatchDetailsAPIResponse?.records?.filter(
@@ -123,7 +117,6 @@ export const useERPDataSyncPreview = (
     activeStep,
     setActiveStep,
     getActiveStep,
-    onSkipStep,
     onContinue,
   };
 };
