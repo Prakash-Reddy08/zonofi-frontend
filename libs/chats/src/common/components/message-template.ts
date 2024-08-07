@@ -20,7 +20,8 @@ export type TemplateKeys =
 export type TemplateButtonKeys =
   | 'view_order'
   | 'upload_invoice'
-  | 'view_invoice';
+  | 'view_invoice'
+  | 'download_invoice';
 
 type TemplateComponentsType = 'image' | 'header' | 'body' | 'document';
 

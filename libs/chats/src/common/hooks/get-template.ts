@@ -163,10 +163,15 @@ const TemplateButtonsMap = (
     onPress: () =>
       onButtonPress(ChatActionType.VIEW_INVOICE, customerId, entityId),
   },
+  download_invoice: {
+    text: 'Download Invoice',
+    onPress: () =>
+      onButtonPress(ChatActionType.DOWNLOAD_INVOICE, customerId, entityId),
+  },
 });
 
 const TemplateTypeButtonsMap: Record<TemplateKeys, TemplateButtonKeys[]> = {
-  billed_order: ['view_order', 'view_invoice'],
+  billed_order: ['view_order', 'view_invoice', 'download_invoice'],
   order_confirmed_seller: ['upload_invoice', 'view_order'],
   order_submitted: ['view_order'],
   order_modified: ['view_order'],
@@ -695,6 +700,7 @@ export const useGetTemplateFromData = (
         : msgData?.poFileId || msgData?.poNumber,
     upload_invoice: String(msgData?.orderId),
     view_invoice: msgData?.invoiceId,
+    download_invoice: msgData?.invoiceId,
   };
 
   const sellerName = useMemo(() => {

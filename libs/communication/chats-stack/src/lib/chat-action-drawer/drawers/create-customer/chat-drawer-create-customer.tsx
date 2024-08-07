@@ -21,7 +21,7 @@ import {
   getSelectedMessageData,
   getUserData,
   getWorkspaceId,
-  updateChatActionDrawer,
+  closeChatActionDrawer,
   useAppSelector,
   useCreateCustomerMutation,
   useLazyGetAllStatesQuery,
@@ -63,16 +63,7 @@ export const ChatDrawerForCreateCustomer: React.FC<
   const [currentStep, setCurrentStep] = useState(0);
 
   const onCloseDrawer = () => {
-    dispatch(
-      updateChatActionDrawer({
-        open: false,
-        type: ChatActionType.SEND_ORDERS,
-        suggestions: [],
-        entityId: null,
-        customerId: '',
-        timetoken: '',
-      })
-    );
+    dispatch(closeChatActionDrawer());
   };
 
   const detailsInitialState: CustomerFormDetails = useMemo(() => {

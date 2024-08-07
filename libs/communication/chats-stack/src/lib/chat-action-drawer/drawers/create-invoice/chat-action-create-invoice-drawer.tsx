@@ -19,7 +19,6 @@ import {
   getCurrentChannel,
   getWorkspaceId,
   showToast,
-  updateChatActionDrawer,
   useAppSelector,
   useCreateInvoiceMutation,
   useGetOrderDetailsMutation,
@@ -435,16 +434,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
         })
       );
     }
-    dispatch(
-      updateChatActionDrawer({
-        open: false,
-        type: ChatActionType.SEND_PRICES,
-        suggestions: [],
-        entityId: null,
-        customerId: '',
-        timetoken: '',
-      })
-    );
+    dispatch(closeChatActionDrawer());
   };
 
   const onCreateInvoiceBtnClick = async () => {
@@ -575,16 +565,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
       if (uploadedFiles?.length !== 0) {
         uploadFilesToS3(createInvoiceResponse?.data?.invoicesId);
       } else {
-        dispatch(
-          updateChatActionDrawer({
-            open: false,
-            type: ChatActionType.SEND_PRICES,
-            suggestions: [],
-            entityId: null,
-            customerId: '',
-            timetoken: '',
-          })
-        );
+        dispatch(closeChatActionDrawer());
       }
     } else if (createInvoiceResponse?.isError) {
       dispatch(

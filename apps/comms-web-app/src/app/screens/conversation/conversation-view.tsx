@@ -25,6 +25,9 @@ import {
   updateThreadTabNavigationValue,
   updateCurrentChannel,
   ChannelTypeEnum,
+  useDownloadOrderInvoiceMutation,
+  getChatActionDrawer,
+  closeChatActionDrawer,
 } from '@zonofi/seller-rtk-store';
 import {
   Conversation,
@@ -37,7 +40,7 @@ import { usePubNub } from 'pubnub-react';
 import { AddThreadMembers } from '@zonofi/comms-channels-stack';
 import { useNavigate } from 'react-router-dom';
 import _ from 'lodash';
-import { FileUploadOutput } from '@zonofi/common';
+import { ChatActionType, FileUploadOutput } from '@zonofi/common';
 
 interface ConversationProps {
   setDetailsDrawer: (val?: boolean) => void;
@@ -73,6 +76,8 @@ export const ConversationView: React.FC<ConversationProps> = ({
   const { channelId, isActive, isMyIssue, sellerWorkspaceId } =
     useGetCurrentChannelData();
   const [updateThread] = useUpdateThreadStateMutation();
+  const [downloadInvoiceAPI, downloadInvoiceAPIResponse] =
+    useDownloadOrderInvoiceMutation();
 
   const onUpdateThread = () => {
     updateThread({
@@ -82,13 +87,20 @@ export const ConversationView: React.FC<ConversationProps> = ({
     });
   };
 
+  const chatAction = useAppSelector(getChatActionDrawer);
   const { action, envelope } = useAppSelector(getSelectedMessage) || {};
   const { channel } = envelope || {};
   const unReadMessagesCount =
     useAppSelector(getUnreadMesssageCount)?.[channel || '']?.count || 0;
   const loggedInUser = useGetLoggedInUserType();
   const onCloseModal = () => {
-    dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
+    dispatch(
+      updateSelectedMessage({
+        action: null,
+        envelope: undefined,
+      })
+    );
+    dispatch(closeChatActionDrawer());
   };
   const { issueByDistributor } = useCreateIssueThread(envelope, () => {
     navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
@@ -133,8 +145,46 @@ export const ConversationView: React.FC<ConversationProps> = ({
       !isUndefined(envelope)
     ) {
       issueByDistributor();
+    } else if (chatAction.open) {
+      switch (chatAction.type) {
+        case ChatActionType.DOWNLOAD_INVOICE:
+          downloadInvoiceAPI({
+            workspaceId: sellerWorkspaceId,
+            body: {
+              invoiceIds: [chatAction.entityId],
+              downloadFormat: 'text/csv',
+              includePayment: true,
+              includeHeaders: true,
+              startDate: '',
+              endDate: '',
+              downloadType: 'AIOCD',
+            },
+          });
+          break;
+        default:
+          break;
+      }
     }
-  }, [action, loggedInUser, envelope]);
+  }, [action, loggedInUser, envelope, chatAction]);
+
+  useEffect(() => {
+    if (
+      downloadInvoiceAPIResponse?.isSuccess &&
+      downloadInvoiceAPIResponse?.data
+    ) {
+      const blob = new Blob([downloadInvoiceAPIResponse?.data], {
+        type: `text/csv`,
+      });
+      const filename = `${chatAction.entityId}.csv`;
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      link.click();
+      URL.revokeObjectURL(url);
+      onCloseModal();
+    }
+  }, [downloadInvoiceAPIResponse]);
 
   const currentChannel = useAppSelector(getCurrentChannel);
   const { id: currentChannelId, type } = currentChannel || {};
