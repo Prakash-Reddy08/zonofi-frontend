@@ -6,7 +6,8 @@ import Products from '../views/products';
 import { ErpUploadBatchDetailsResponse } from '@zonofi/seller-rtk-store';
 
 export const useERPDataSyncPreview = (
-  erpBatchDetailsAPIResponse: ErpUploadBatchDetailsResponse
+  erpBatchDetailsAPIResponse: ErpUploadBatchDetailsResponse,
+  erpBatchDetailsSuccess: boolean
 ) => {
   enum MasterEnum {
     'BATCH_MASTER' = 'BATCH_MASTER',
@@ -45,7 +46,7 @@ export const useERPDataSyncPreview = (
   // 'Invoices',
 
   const [steps, setSteps] = useState<string[]>([]);
-  const [activeStep, setActiveStep] = useState<string>();
+  const [activeStep, setActiveStep] = useState<string>('Customers');
 
   const onSkipStep = () => {
     setActiveStep(steps[steps?.indexOf(activeStep) + 1]);
@@ -132,18 +133,46 @@ export const useERPDataSyncPreview = (
     }
   };
 
+  const getOrderedEntitySteps = (data) => {
+    const data2 = [...data];
+    const entityOrder = [
+      'CUSTOMER_MASTER',
+      'PRODUCT_MASTER',
+      'INVOICE_INBOUND',
+    ];
+    const orderedEntitySteps = data2?.sort((a, b) => {
+      const indexA = entityOrder.indexOf(a.entity);
+      const indexB = entityOrder.indexOf(b.entity);
+
+      if (indexA < indexB) return -1;
+      if (indexA > indexB) return 1;
+      return 0;
+    });
+
+    return orderedEntitySteps;
+  };
+
   useEffect(() => {
-    if (erpBatchDetailsAPIResponse?.records?.length !== 0) {
+    if (
+      erpBatchDetailsSuccess &&
+      erpBatchDetailsAPIResponse?.records?.length !== 0
+    ) {
+      const orderedDara = getOrderedEntitySteps(
+        erpBatchDetailsAPIResponse?.records
+      );
+
       setSteps(
-        erpBatchDetailsAPIResponse?.records?.map((item) => {
-          if (MasterToStepperEnum[item?.entity]) {
-            return MasterToStepperEnum[item?.entity];
+        orderedDara.map((item) => {
+          if (MasterEnum[item?.entity]) {
+            return MasterEnum[item?.entity];
           }
           return 'Invalid Step';
         })
       );
       setActiveStep(
-        MasterToStepperEnum[erpBatchDetailsAPIResponse?.records?.[0]?.entity]
+        MasterEnum[
+          getOrderedEntitySteps(erpBatchDetailsAPIResponse?.records)[0]?.entity
+        ]
       );
     }
   }, [erpBatchDetailsAPIResponse]);

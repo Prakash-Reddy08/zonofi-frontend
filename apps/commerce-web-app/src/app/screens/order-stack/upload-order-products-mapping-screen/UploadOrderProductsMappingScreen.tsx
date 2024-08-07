@@ -291,7 +291,7 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
         redirectToMapping={redirectToMapping}
       />
       {!redirectToMapping && (
-        <View style={{ flexDirection: 'row' }}>
+
           <UploadOrderScreen
             fileUploaded={fileUploaded}
             uploadedFileDetails={uploadedFileDetails}
@@ -300,7 +300,7 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
             cancelUpload={cancelUpload}
             fileData={fileData}
           />
-        </View>
+
       )}
       {redirectToMapping && (
         <ProductsMappingScreen

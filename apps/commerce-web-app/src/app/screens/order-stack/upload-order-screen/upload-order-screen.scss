@@ -1,0 +1,34 @@
+.upload-screen {
+  &-main-con {
+    flex: 1;
+    background-color: white;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    align-items: center;
+  }
+
+  ;
+
+  &-upload-order {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 24px;
+  }
+
+  &-file-box {
+    background-color: #ECF2F7;
+    border: 1.5px dashed #D5DBE8;
+    cursor: pointer;
+    height: 236px;
+    width: 664px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-top: 170px;
+    border-radius: 4px;
+  }
+
+}
