@@ -854,6 +854,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               cursor: 'pointer',
               color: '#32A7E8',
               fontSize: 13,
+              textAlign: 'center',
             }}
             onClick={() => onSelect && onSelect(product)}
           >
@@ -1076,6 +1077,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       listItemRefs={tableParams.listItemRefs}
       wrapperClassName="fixActionColumn"
       showFixedColumnShadow={onSelect && true}
+      headerPaddingLeft={onSelect && 32}
+      rowPaddingLeft={onSelect && 32}
     />
   );
 };

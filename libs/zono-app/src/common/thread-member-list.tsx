@@ -12,6 +12,7 @@ export interface ThreadMemberItem {
   isFirst: boolean;
   isLast: boolean;
   disabled?: boolean;
+  listBackgroundColor?: string;
 }
 
 interface ThreadMemberProps {
@@ -21,6 +22,7 @@ interface ThreadMemberProps {
   list: { title: string; data: ThreadMemberItem[] }[];
   onListEnd?: () => void;
   searchLoader?: boolean;
+  listBackgroundColor?: string;
 }
 
 interface RenderItemProps {
@@ -28,7 +30,15 @@ interface RenderItemProps {
 }
 
 export const ThreadMemberList: React.FC<ThreadMemberProps> = React.memo(
-  ({ showSpace, selectedIds, onItemPress, list, onListEnd, searchLoader }) => {
+  ({
+    showSpace,
+    selectedIds,
+    onItemPress,
+    list,
+    onListEnd,
+    searchLoader,
+    listBackgroundColor,
+  }) => {
     const [loading, setLoading] = React.useState(true);
 
     useEffect(() => {
@@ -54,7 +64,14 @@ export const ThreadMemberList: React.FC<ThreadMemberProps> = React.memo(
                 globalStyles.pV16,
                 isFirst && globalStyles.borderRdTop16,
                 isLast && globalStyles.bottomBorderR16,
-                { backgroundColor: colors['lightTheme'].white },
+                {
+                  backgroundColor: colors['lightTheme'].white,
+                  borderColor: colors['lightTheme'].cloudedPearl,
+                  borderLeftWidth: 1,
+                  borderRightWidth: 1,
+                  borderTopWidth: isFirst ? 1 : 0,
+                  borderBottomWidth: isLast ? 1 : 0,
+                },
               ]}
             >
               <Avatar
@@ -107,7 +124,10 @@ export const ThreadMemberList: React.FC<ThreadMemberProps> = React.memo(
         style={[
           globalStyles.flex1,
           globalStyles.pH16,
-          { backgroundColor: colors['lightTheme'].cloudedPearl },
+          {
+            backgroundColor:
+              listBackgroundColor || colors['lightTheme'].cloudedPearl,
+          },
         ]}
       >
         {searchLoader || loading ? (
