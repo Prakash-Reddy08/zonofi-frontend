@@ -35,13 +35,11 @@ import { CustomerListDrawer } from '@zonofi/commerce-customers-stack';
 import Footer from './footer';
 
 interface CustomersProps {
-  onSkipStep: () => any;
   onContinue: () => any;
   uploadBatchId: string;
 }
 
 export const Customers: React.FC<CustomersProps> = ({
-  onSkipStep,
   onContinue,
   uploadBatchId,
 }) => {
@@ -58,6 +56,7 @@ export const Customers: React.FC<CustomersProps> = ({
     editingRecord: null,
   });
   const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
+  const [isSkip, setIsSkip] = useState(false);
   const [getCustomersPreviewAPI, getCustomersPreviewAPIResponse] =
     useLazyGetBulkImportDataQuery();
   const [updateRecordAPI, updateRecordAPIResponse] =
@@ -93,6 +92,17 @@ export const Customers: React.FC<CustomersProps> = ({
       }),
       params: {
         isConfirmed: true,
+      },
+    });
+  };
+
+  const onSkip = () => {
+    setIsSkip(true);
+    updateRecordAPI({
+      uploadBatchId,
+      body: [],
+      params: {
+        isConfirmed: false,
       },
     });
   };
@@ -451,6 +461,7 @@ export const Customers: React.FC<CustomersProps> = ({
   useEffect(() => {
     if (updateRecordAPIResponse?.isSuccess) {
       setOpenConfirmationModal(false);
+      setIsSkip(false);
       onContinue();
     } else if (updateRecordAPIResponse?.isError) {
       dispatch(
@@ -502,10 +513,11 @@ export const Customers: React.FC<CustomersProps> = ({
                   getCustomersPreviewAPIResponse?.data?.records?.length,
                 mappedValue: mappedValue,
               }}
-              firstButtonText="Skip"
-              onClickFirstButton={() => onSkipStep()}
+              firstButtonText={isSkip ? 'Please wait...' : 'Skip'}
+              onClickFirstButton={() => onSkip()}
               secondButtonText={'Confirm & Continue'}
               onClickSecondButton={() => setOpenConfirmationModal(true)}
+              isBtnsDisabled={isSkip}
             />
           </>
         ) : (
