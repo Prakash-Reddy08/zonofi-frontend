@@ -107,13 +107,17 @@ export const useDownloadFile = (props: DownloadFileProps) => {
       ReactNativeBlobUtil.config({
         fileCache: true,
         path: filePath,
-        appendExt: format.split('/').pop(),
-        addAndroidDownloads: {
-          useDownloadManager: true,
-          notification: true,
-          mime: format,
-          path: filePath,
-        },
+        appendExt: format.split('/').at(-1),
+        ...(!requestBody
+          ? {
+              addAndroidDownloads: {
+                useDownloadManager: true,
+                notification: true,
+                mime: format,
+                path: filePath,
+              },
+            }
+          : {}),
       })
         .fetch(method, requestEndPoint, headers, requestBody)
         .then(() => {

@@ -44,13 +44,15 @@ export const InvoiceDownloadModal = forwardRef(
       handleContentLayout,
     } = useBottomSheetDynamicSnapPoints(snapPoints);
 
-    const onClose = ref?.current?.close();
+    const onClose = () => {
+      ref?.current?.close();
+    };
 
     return (
       <BottomSheetModalWrapper
         ref={ref}
         index={0}
-        snapPoints={animatedSnapPoints.value}
+        snapPoints={animatedSnapPoints}
         handleHeight={animatedHandleHeight}
         contentHeight={animatedContentHeight}
         handleIndicatorStyle={{ height: 0 }}
