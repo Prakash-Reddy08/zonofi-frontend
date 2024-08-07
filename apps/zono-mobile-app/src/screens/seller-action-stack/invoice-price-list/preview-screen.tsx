@@ -86,7 +86,7 @@ const itemTypeConfigs: Record<string, ItemTypeConfig> = {
           minOrderQty,
           name,
           PTR,
-          promotion,
+          promotions,
           sku,
           taxCategory,
         }) => ({
@@ -95,9 +95,9 @@ const itemTypeConfigs: Record<string, ItemTypeConfig> = {
           minOrderQty,
           name,
           price: PTR / 100,
-          promotion,
+          promotions,
           sku,
-          taxCategory,
+          taxCategory: taxCategory['name'],
         })
       ),
     singularLabel: Strings.PRICE,
@@ -135,7 +135,7 @@ export const PreviewScreen: FC<SellerActionStackNavProps<'PreviewScreen'>> = ({
     transformData,
   } = itemTypeConfigs[type];
 
-  const messageData = transformData(allSelectedItems);
+  const messageData = transformData(selectedItems);
 
   const { handleSentPress } = useSendAction({
     allSelectedItems,

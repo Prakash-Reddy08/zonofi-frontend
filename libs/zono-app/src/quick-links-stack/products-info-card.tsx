@@ -77,7 +77,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
           globalStyles.mV6,
           index === 0 && CategoryList?.length === 0 && globalStyles.mT14,
         ]}
-        disabled={screen === 'product'}
+        disabled={screen === 'product' || screen === 'preview'}
         firstSection={
           <View style={[globalStyles.flexColumn]}>
             <View style={[globalStyles.flexRowAlCenter, globalStyles.mB3]}>

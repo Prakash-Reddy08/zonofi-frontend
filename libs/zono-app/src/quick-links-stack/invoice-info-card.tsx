@@ -85,7 +85,7 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
       <ThreeVerticalSectionsCard
         onPress={onInfoCardPress}
         containerStyles={[globalStyles.flex1, globalStyles.mV5]}
-        disabled={screen === 'payment'}
+        disabled={screen === 'payment' || screen === 'preview'}
         firstSection={
           <>
             <View
