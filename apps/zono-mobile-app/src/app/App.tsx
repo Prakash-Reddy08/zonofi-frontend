@@ -38,11 +38,15 @@ export const emitter = mitt();
 const App = () => {
   const {
     foregroundEventListener,
+    onNotificationListener,
     onAppBootstrap,
     onAppOpenedInitialNotification,
-    onNotificationListener,
+    onMessagingInitialNotification,
+    // onBackgroundDisplayNotification,
+    // backgroundEventListener,
     onBackgroundNotification,
   } = useNotificationServices();
+
   // const [riskDetected, setRiskDetected] = useState(false);
   // const [risk, setRisk] = useState('');
 
@@ -102,12 +106,15 @@ const App = () => {
     onAppBootstrap();
     onAppOpenedInitialNotification();
     onBackgroundNotification();
-    const unsubforegroundEventListener = foregroundEventListener();
-    const unsubNotificationListener = onNotificationListener();
+    // onBackgroundDisplayNotification();
+    // backgroundEventListener();
+
+    const unsubscribeForegroundEventListener = foregroundEventListener();
+    const unsubscribeNotificationListener = onNotificationListener();
 
     return () => {
-      unsubforegroundEventListener();
-      unsubNotificationListener();
+      unsubscribeForegroundEventListener();
+      unsubscribeNotificationListener();
     };
   }, []);
 

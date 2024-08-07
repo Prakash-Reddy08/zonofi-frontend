@@ -25,8 +25,8 @@ export const useNotificationServices = () => {
     try {
       const channelId = await createChannel();
       await notifee.displayNotification({
-        title: `<p style="color: #589981;"><b>${title}</b></p>`,
-        body: `<p style="color: #172B4D;">${body}</p>`,
+        title,
+        body,
         android: {
           channelId,
           smallIcon: 'ic_launcher',
@@ -116,6 +116,24 @@ export const useNotificationServices = () => {
     }
   };
 
+  // const onBackgroundDisplayNotification = () => {
+  //   return messaging().setBackgroundMessageHandler(async (remoteMessage) => {
+  //     await displayNotification(
+  //       remoteMessage.notification.title,
+  //       remoteMessage.notification.body,
+  //       { ...remoteMessage.data }
+  //     );
+  //   });
+  // };
+
+  // const backgroundEventListener = () => {
+  //   return notifee.onBackgroundEvent(async ({ type, detail }) => {
+  //     if (type === EventType.PRESS) {
+  //       handleNotificationPress(detail.notification.data);
+  //     }
+  //   });
+  // };
+
   const onBackgroundNotification = () => {
     return messaging().onNotificationOpenedApp((remoteMessage) => {
       handleNotificationPress(remoteMessage.data);
@@ -129,5 +147,7 @@ export const useNotificationServices = () => {
     onAppOpenedInitialNotification,
     onMessagingInitialNotification,
     onBackgroundNotification,
+    // onBackgroundDisplayNotification,
+    // backgroundEventListener,
   };
 };
