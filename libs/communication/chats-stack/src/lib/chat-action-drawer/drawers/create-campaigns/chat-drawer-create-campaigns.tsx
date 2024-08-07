@@ -37,7 +37,7 @@ import { DrawerWrapper } from '../../drawer-wrapper';
 import { checkIsValidFile } from '@zonofi/common';
 import './create-campaigns.scss';
 import _ from 'lodash';
-import { TextField } from '@mui/material';
+import { TextField, styled } from '@mui/material';
 import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
 import { Toast } from '@zonofi/seller-design-system';
 
@@ -260,7 +260,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
     const filename = fileName.replace(/\.[^/.]+$/, '') + '.png';
     return new File([blob], filename, { type: 'image/png' });
   };
-  const cropperWidth =  369;
+  const cropperWidth = 369;
   const cropperHeight = (9 / 16) * cropperWidth;
 
   const fetchCreateCampaign = () => {
@@ -380,6 +380,20 @@ export const ChatDrawerForCreateCampaign: React.FC<
       });
   };
 
+  const CustomTextField = styled(TextField)({
+    '& .MuiOutlinedInput-root': {
+      '& fieldset': {
+        borderColor: '#29346280', // Default border color
+      },
+      '&:hover fieldset': {
+        borderColor: '#29346280', // Hover border color
+      },
+      '&.Mui-focused fieldset': {
+        borderColor: '#29346280', // Focused border color
+      },
+    },
+  });
+
   const renderUploadModal = () => {
     return (
       <div className="uploaded-container">
@@ -474,7 +488,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                   onMouseDown={handleMouseDown}
                   onWheel={handleWheel}
                   ref={cropperRef}
-                  style={{height: cropperHeight, width: cropperWidth}}
+                  style={{ height: cropperHeight, width: cropperWidth }}
                 />
                 <div className="campaign-zoom-container">
                   <div
@@ -613,16 +627,13 @@ export const ChatDrawerForCreateCampaign: React.FC<
                   {Strings.CAMPAIGN_FILE_FORMAT_TEXT}
                 </div>
                 {renderUploadButton()}
-                <TextField
+                <CustomTextField
                   variant="outlined"
                   inputProps={{
                     style: { fontSize: 14 },
                     maxLength: 100,
                   }}
-                  InputLabelProps={{ style: { fontSize: 14 } }}
-                  InputProps={{
-                    sx: { borderRadius: '10px' },
-                  }}
+                  InputLabelProps={{ style: { fontSize: 14,  } }}
                   label={'Campaign Name'}
                   name={'Campaign Name*'}
                   id={'name'}
@@ -635,6 +646,16 @@ export const ChatDrawerForCreateCampaign: React.FC<
                   className="text-input"
                   style={{
                     fontFamily: theme.fontConfig.regular.fontFamily,
+                    height: 42
+                  }}
+                  InputProps={{
+                    sx: {
+                      borderRadius: '6px',
+                      height: '42px',
+                      borderColor: '#29346280',
+                    },
+                    startAdornment: null,
+                    endAdornment: null,
                   }}
                   error={false}
                   helperText={null}
@@ -668,6 +689,17 @@ export const ChatDrawerForCreateCampaign: React.FC<
                   error={false}
                   helperText={null}
                 />
+                <div
+                  className="comms-font-size-regular"
+                  style={{
+                    ...theme.fontConfig.semiBold,
+                    lineHeight: '16px',
+                    ...globalStyles.mB12,
+                  }}
+                >
+                  Campaign Type
+                </div>
+                <div style={{color: ''}}> </div>
               </div>
               <div className="content-right-container">
                 <div className="preview-container">
