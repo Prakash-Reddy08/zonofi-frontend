@@ -394,10 +394,8 @@ export type PrincipalStackNavProps<T extends keyof PrincipalStackParamList> = {
  * @property ChannelsScreen - Represents the Channels screen with no navigation parameters.
  */
 export type QuickLinksStackParamList = {
-  ZonoMoneyScreen: undefined;
   LedgerScreen: undefined;
   LedgerDetailsScreen: { id: number; docNumber: string };
-  ChannelsScreen: undefined;
   ProductsScreen: { id: number; isHideAddToCartOrOrder?: boolean };
   OrdersScreen: {
     bottomInsets: number;
@@ -719,9 +717,21 @@ export type SellerActionStackParamList = {
     orderId?: string;
     isFromSharedIntent?: string;
   };
-  PaymentRequestScreen: { customerId?: string; initialPage?: number };
+  PaymentRequestScreen: { initialPage?: number };
   PaymentAddQRScreen: { channelName: string; data?: any };
   PaymentFromInvoicesScreen: { data: any[]; channelName: string };
+  ListScreen: {
+    screenName: string;
+    type: string;
+    isHideAddToCartOrOrder?: boolean;
+  };
+  PreviewScreen: {
+    data: any[];
+    channel: any;
+    isHideAddToCartOrOrder?: boolean;
+    type?: string;
+  };
+  ListSearchScreen: { type?: string; isHideAddToCartOrOrder?: boolean };
 };
 
 /**
@@ -735,6 +745,7 @@ export type SellerActionStackParamList = {
  * @property route - Represents the route prop provided by the React Navigation library for the specified screen.
  *   - The type of the route prop corresponds to the navigation parameters defined in SellerActionStackParamList for the given screen.
  */
+
 export type SellerActionStackNavProps<
   T extends keyof SellerActionStackParamList
 > = {

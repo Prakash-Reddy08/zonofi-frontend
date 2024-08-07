@@ -104,7 +104,7 @@ export const CustomerCard: React.FC<Props> = ({
   };
 
   const onCardPress = () => {
-    if ((isPrincipalOrIsCfa && Boolean(data.isActive)) || isSales) {
+    if (data?.isActive) {
       handleUpdateAndNavigate();
     } else {
       getCustomerDetails({
@@ -143,7 +143,6 @@ export const CustomerCard: React.FC<Props> = ({
   return (
     <TouchableOpacity
       onPress={onCardPress}
-      disabled={isSales && !Boolean(data?.isActive)}
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,
         globalStyles.pH16,
@@ -214,7 +213,8 @@ export const CustomerCard: React.FC<Props> = ({
           )}
 
           {isPrincipalOrIsCfa &&
-            !isEmpty(data?.physicalAddress) &&
+            (!isEmpty(data?.physicalAddress?.address1) ||
+              !isEmpty(data?.physicalAddress?.address2)) &&
             (() => {
               //@ts-ignore
               const address = JSON.parse(data?.physicalAddress);
@@ -248,19 +248,21 @@ export const CustomerCard: React.FC<Props> = ({
               </View>
             )}
 
-          {isSales && !isEmpty(data?.physicalAddress) && (
-            <Text
-              style={[
-                globalStyles.ttHovesMedium12,
-                {
-                  color: colors['lightTheme'].deepIndigo,
-                  maxWidth: ACTUAL_WIDTH * 0.6,
-                },
-              ]}
-            >
-              {formatAddress(data?.physicalAddress)}
-            </Text>
-          )}
+          {isSales &&
+            (!isEmpty(data?.physicalAddress?.address1) ||
+              !isEmpty(data?.physicalAddress?.address2)) && (
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium12,
+                  {
+                    color: colors['lightTheme'].deepIndigo,
+                    maxWidth: ACTUAL_WIDTH * 0.6,
+                  },
+                ]}
+              >
+                {formatAddress(data?.physicalAddress)}
+              </Text>
+            )}
 
           {isSales && (
             <View>

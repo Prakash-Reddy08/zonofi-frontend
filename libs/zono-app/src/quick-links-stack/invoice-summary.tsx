@@ -27,7 +27,6 @@ export const InvoiceSummary: React.FC<InvoiceSummaryProps> = ({
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const workspaceId = useAppSelector(getWorkspaceId);
   const loggedInUserType = useGetLoggedInUserType();
-
   const isNotDistributor = loggedInUserType !== InviteUserType.DISTRIBUTOR;
 
   useEffect(() => {

@@ -1,35 +1,50 @@
-import React, { useEffect } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import {
   AppliedSmartFilterView,
   CustomHeader,
+  Z_SVGS,
 } from '@zonofi/seller-design-system';
 import {
+  BulkImportDataRecord,
   ListInputItemOptions,
-  getWorkspaceId,
-  useAppSelector,
+  useErpUploadBatchUpdateMutation,
   useLazyGetBulkImportDataQuery,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { AllInclusiveTable, TableSkeleton } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  AllInclusiveTable,
+  Modal,
+  ModalType,
+  SHARED_SVGS,
+  TableSkeleton,
+  ThemeContext,
+} from '@zonofi/shared';
 import { ERPDataSyncInvoiceConfig } from '../configs/invoices';
-import { ERPData } from '../model';
 import { MappingStatusTag } from './mapping-status-tag';
 import './views.scss';
 import { getFormattedAmount } from '@zonofi/common';
+import Footer from './footer';
+import TextPair from './text-pair';
+import { confirmModalDataCustomer } from './modalData';
+import { useNavigate } from 'react-router-dom';
 
 interface InvoicesProps {
-  erpData: ERPData;
   uploadBatchId: string;
 }
 
-export const Invoices: React.FC<InvoicesProps> = ({
-  erpData,
-  uploadBatchId,
-}) => {
-  const workspaceId = useAppSelector(getWorkspaceId);
+export const Invoices: React.FC<InvoicesProps> = ({ uploadBatchId }) => {
+  const { theme } = useContext(ThemeContext);
+  const navigate = useNavigate();
 
-  const [getInvoicesListAPI, getInvoicesListAPIResponse] =
+  const [editedRecords, setEditedRecords] = useState<
+    Record<string, BulkImportDataRecord>
+  >({});
+  const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
+  const [getInvoicesPreviewAPI, getInvoicesPreviewAPIResponse] =
     useLazyGetBulkImportDataQuery();
+  const [updateRecordAPI, updateRecordAPIResponse] =
+    useErpUploadBatchUpdateMutation();
 
   const columns = useReactTableCell(
     ERPDataSyncInvoiceConfig,
@@ -39,25 +54,175 @@ export const Invoices: React.FC<InvoicesProps> = ({
     ''
   );
 
+  const onConfirm = () => {
+    updateRecordAPI({
+      uploadBatchId,
+      body: Object.keys(editedRecords)?.map((key) => {
+        const value = editedRecords[key];
+        return {
+          id: value?.id,
+          toBeProcessed: value?.toBeProcessed,
+        };
+      }),
+      params: {
+        isConfirmed: true,
+      },
+    });
+  };
+
+  const verifyAndUpdate = (editedRecord: BulkImportDataRecord) => {
+    const originalRecord = getInvoicesPreviewAPIResponse?.data?.records?.filter(
+      (i) => i?.id === editedRecord?.id
+    )?.[0];
+    const isEdited =
+      originalRecord?.toBeProcessed !== editedRecord?.toBeProcessed ||
+      originalRecord?.mapping_selected !== editedRecord?.mapping_selected ||
+      originalRecord?.mapping_status !== editedRecord?.mapping_status;
+
+    if (isEdited) {
+      setEditedRecords((prevState) => ({
+        ...prevState,
+        [editedRecord?.id]: editedRecord,
+      }));
+    } else {
+      setEditedRecords((prevState) => {
+        const newState = { ...prevState };
+        delete newState[editedRecord?.id];
+        return newState;
+      });
+    }
+  };
+
+  const toggleSelection = (item: BulkImportDataRecord) => {
+    let temp = { ...item };
+    temp = { ...temp, toBeProcessed: !item?.toBeProcessed };
+    verifyAndUpdate(temp);
+  };
+
+  const renderCheckbox = (item: BulkImportDataRecord, disabled: boolean) => {
+    return (
+      <img
+        alt="checkbox"
+        className="erp-sync-checkbox"
+        src={
+          item?.toBeProcessed
+            ? SHARED_SVGS.CheckBoxZonoBlue
+            : SHARED_SVGS.CheckBoxDefault
+        }
+        onClick={() => toggleSelection(item)}
+        style={{ padding: '0px 32px' }}
+      />
+    );
+  };
+
   const getColumnData = () => {
-    return erpData?.invoices?.map((item) => {
+    return getInvoicesPreviewAPIResponse?.data?.records?.map((item, index) => {
+      let isEdited = editedRecords?.[item?.id];
+
+      if (isEdited) {
+        item = editedRecords[item?.id];
+      }
+
       return {
-        sNo: item.sNo,
-        invoiceNumber: item.invoiceNumber,
-        invoiceDate: item.invoiceDate,
-        coNumber: item.coNumber,
-        customerName: item.customerName,
-        dueDate: item.dueDate,
-        invoiceAmt: getFormattedAmount(item.invoiceAmt),
-        amountPaid: getFormattedAmount(item.amountPaid),
-        paymentID: item.paymentID,
-        mappingStatus: <MappingStatusTag status={item?.mappingStatus} />,
+        sNo: index + 1,
+        updateData: renderCheckbox(item, false),
+        invoiceNumber: item?.docNumber || '-',
+        invoiceDate: item?.invoiceDate || '-',
+        coNumber: '-',
+        customerName: item?.distributorCode || '-',
+        dueDate: item?.dueDate || '-',
+        invoiceAmt: getFormattedAmount(item?.invoiceAmount),
+        amountPaid: getFormattedAmount(0),
+        paymentID: '-',
+        mappingStatus: (
+          <MappingStatusTag status={item?.mapping_status} entity="INVOICE" />
+        ),
       };
     });
   };
 
+  const calculateWarningInfo = () => {
+    let foundCount = 0;
+    let newCreatedCount = 0;
+    let notFoundCount = 0;
+    getInvoicesPreviewAPIResponse?.data?.records?.forEach((item) => {
+      let isEdited = editedRecords?.[item?.id];
+
+      if (isEdited) {
+        item = editedRecords[item?.id];
+      }
+      if (item?.mapping_status === 'MAPPING_FOUND') {
+        foundCount += 1;
+      } else if (item?.mapping_status === 'NEW') {
+        newCreatedCount += 1;
+      } else if (item?.mapping_status === 'MAPPING_NOT_FOUND') {
+        notFoundCount += 1;
+      }
+    });
+    return { foundCount, newCreatedCount, notFoundCount };
+  };
+
+  const ConfirmModalContent = () => {
+    const { foundCount, newCreatedCount, notFoundCount } =
+      calculateWarningInfo();
+    const counts = {
+      found: foundCount,
+      new: newCreatedCount,
+      notFound: notFoundCount,
+      partial: 0,
+    };
+    return (
+      <div className="erp-confirmation-modal-sections">
+        {confirmModalDataCustomer.map((item) => {
+          const count = counts[item?.key];
+          if (count !== 0) {
+            return (
+              <div className="erp-confirmation-modal-section">
+                <img
+                  alt="img"
+                  src={item?.img}
+                  width={18}
+                  height={18}
+                  style={{
+                    padding: '6px',
+                    borderRadius: '50%',
+                    backgroundColor: item?.bgColor,
+                  }}
+                />
+                <TextPair
+                  style={{ gap: '4px' }}
+                  firstText={item?.text1?.replace('X', count)}
+                  textStyle1={{ fontWeight: 600, color: '#414854' }}
+                  secondText={item?.text2}
+                  textStyle2={{ color: '#758195' }}
+                />
+              </div>
+            );
+          }
+          return <></>;
+        })}
+      </div>
+    );
+  };
+
+  const mappedValue = useMemo(() => {
+    return getInvoicesPreviewAPIResponse?.data?.records?.filter((i) => {
+      let isEdited = editedRecords?.[i?.id];
+
+      if (isEdited) {
+        i = editedRecords[i?.id];
+      }
+
+      return i?.mapping_selected && i?.mapping_selected?.length !== 0;
+    })?.length;
+  }, [getInvoicesPreviewAPIResponse, editedRecords]);
+
+  const isModalBtnDisable = useMemo(() => {
+    return updateRecordAPIResponse?.isLoading;
+  }, [updateRecordAPIResponse]);
+
   useEffect(() => {
-    getInvoicesListAPI({
+    getInvoicesPreviewAPI({
       uploadBatchId: uploadBatchId,
       params: {
         entity: 'INVOICE_INBOUND',
@@ -67,6 +232,16 @@ export const Invoices: React.FC<InvoicesProps> = ({
     });
   }, []);
 
+  useEffect(() => {
+    if (updateRecordAPIResponse?.isSuccess) {
+      navigate(ALL_ROUTES.BULK_IMPORTS.path, {
+        state: 'erp',
+      });
+    }
+  }, [updateRecordAPIResponse]);
+
+  console.log('editedRecords: ', editedRecords);
+
   return (
     <>
       <div className="erp-sync-preview-custom-header">
@@ -75,7 +250,7 @@ export const Invoices: React.FC<InvoicesProps> = ({
           heading={{ text: 'Invoices', fontSize: 16 }}
           subHeading={{
             text: 'Below are the invoices from the file.',
-            textColor:'#44546F',
+            textColor: '#44546F',
             fontSize: 16,
           }}
           left={['heading']}
@@ -103,19 +278,76 @@ export const Invoices: React.FC<InvoicesProps> = ({
         <AppliedSmartFilterView />
       </div>
       <div className="invoice-table">
-        {getInvoicesListAPIResponse?.isFetching ? (
+        {getInvoicesPreviewAPIResponse?.isFetching ? (
           <TableSkeleton columnCount={5} />
         ) : (
-          <AllInclusiveTable
-            headerPaddingLeft={32}
-            rowPaddingLeft={32}
-            overrideCellWidth={true}
-            columns={columns}
-            data={getColumnData() || []}
-            wrapperClassName={'fixActionColumn'}
-          />
+          <>
+            <AllInclusiveTable
+              headerPaddingLeft={32}
+              rowPaddingLeft={32}
+              overrideCellWidth={true}
+              columns={columns}
+              data={getColumnData() || []}
+              wrapperClassName={'fixActionColumn'}
+            />
+            <Footer
+              progressBar={{
+                totalValue:
+                  getInvoicesPreviewAPIResponse?.data?.records?.length,
+                mappedValue: mappedValue,
+              }}
+              secondButtonText={'Confirm & Continue'}
+              onClickSecondButton={() => setOpenConfirmationModal(true)}
+            />
+          </>
         )}
       </div>
+      <Modal
+        open={openConfirmationModal}
+        onClickClose={() => setOpenConfirmationModal(false)}
+        type={ModalType.MUI}
+        customModalStyle={{
+          paddingVertical: 40,
+          paddingHorizontal: 50,
+        }}
+        customModalCloseButtonStyle={{ display: 'none' }}
+        modalContent={
+          <div className="erp-confirmation-modal">
+            <div>
+              <img src={Z_SVGS.InfoIcon2} />
+            </div>
+            <span
+              className="erp-confirmation-modal-title"
+              style={theme.fontConfig.semiBold}
+            >
+              Customer sync confirmation!
+            </span>
+            <ConfirmModalContent />
+            <div
+              className="erp-confirmation-modal-btns"
+              style={theme.fontConfig.semiBold}
+            >
+              <div
+                className="erp-footer-btn-secondary"
+                onClick={() =>
+                  isModalBtnDisable ? {} : setOpenConfirmationModal(false)
+                }
+                aria-disabled={isModalBtnDisable}
+              >
+                Cancel
+              </div>
+              <div
+                className="erp-footer-btn-primary"
+                onClick={isModalBtnDisable ? null : onConfirm}
+              >
+                {updateRecordAPIResponse?.isLoading
+                  ? 'Please Wait...'
+                  : `Confirm`}
+              </div>
+            </div>
+          </div>
+        }
+      />
     </>
   );
 };

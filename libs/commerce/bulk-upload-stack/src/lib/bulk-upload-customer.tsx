@@ -43,7 +43,7 @@ import Icon from 'react-native-easy-icon';
 import { CustomerAddDrawer } from '@zonofi/commerce-customers-stack';
 import dayjs from 'dayjs';
 import { useNavigate } from 'react-router-dom';
-import { isArray, uniqBy } from 'lodash';
+import { isArray, isUndefined } from 'lodash';
 import { getConfigValue } from '@zonofi/common';
 import moment from 'moment';
 
@@ -109,7 +109,6 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
   const [sortDirection, setSortDirection] = useState('ASC');
   const [currentEditId, setCurrentEditId] = useState<number>();
   const [editedRecords, setEditedRecords] = useState<customerUpload[]>([]);
-  const [deletedProductsIds, setDeletedProductsIds] = useState<number[]>([]);
 
   const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
@@ -193,6 +192,10 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
     setConvertedData(fileData);
     setTotalRecords(fileData?.length);
   }, [fileData]);
+
+  useEffect(() => {
+    setTotalRecords(convertedData?.length);
+  }, [convertedData]);
 
   const parseData = async (
     data: customerUpload[],
@@ -300,14 +303,10 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
   };
 
   const handleEdit = (data: customerUpload) => {
-    const ModifiedData = convertedData
-      ?.map((i: any) => {
-        const obj = editedRecords?.find((obj) => obj.id === i.id);
-        return obj ? obj : i;
-      })
-      ?.filter(
-        (i: customerUpload) => !deletedProductsIds?.includes(Number(i?.id))
-      );
+    const ModifiedData = convertedData?.map((i: any) => {
+      const obj = editedRecords?.find((obj) => obj.id === i.id);
+      return obj ? obj : i;
+    });
 
     const newData = ModifiedData?.map((item: any) => {
       if (item?.id === currentEditId) {
@@ -326,9 +325,6 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
     }
     setEditedRecords(arr);
     setConvertedData(newData);
-    parseData(newData, startRecord, endRecord)?.then((res) =>
-      setEditableData(res)
-    );
   };
 
   const handleDelete = (ind: number) => {
@@ -336,9 +332,6 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
       (customer: customerUpload, index: number) => customer?.id !== ind
     );
     setConvertedData(newData);
-    parseData(newData, startRecord, endRecord)?.then((res) =>
-      setEditableData(res)
-    );
   };
 
   useEffect(() => {
@@ -450,7 +443,7 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
       }
     }
 
-    if (searchText?.length !== 0) {
+    if (searchText?.length !== 0 && !isUndefined(searchText)) {
       onChangePageSize(20);
       filteredData = filteredData.filter(
         (data) =>
@@ -774,8 +767,8 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
           left={['heading', 'other']}
           right={['search', 'filter', 'pagination']}
           heading={{
-            text: `Imported ${totalRecords} ${
-              totalRecords > 1 ? 'Customers' : 'Customer'
+            text: `Imported ${fileData?.length} ${
+              fileData?.length > 1 ? 'Customers' : 'Customer'
             }`,
           }}
           headingStyle={{
@@ -834,17 +827,21 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
               text={
                 customersResponse?.isLoading
                   ? 'Please Wait...'
-                  : `${totalRecords > 0 ? 'Upload' : ''} ${totalRecords} ${
-                      totalRecords > 1 || totalRecords === 0
+                  : `${convertedData?.length > 0 ? 'Upload' : ''} ${
+                      convertedData?.length
+                    } ${
+                      convertedData?.length > 1 || convertedData?.length === 0
                         ? 'Customers'
                         : 'Customer'
                     }`
               }
               onPress={() => postCustomers()}
-              disabled={customersResponse?.isLoading || totalRecords === 0}
+              disabled={
+                customersResponse?.isLoading || convertedData?.length === 0
+              }
               outerStyle={{ width: 180 }}
               gradientColors={
-                customersResponse?.isLoading || totalRecords === 0
+                customersResponse?.isLoading || convertedData?.length === 0
                   ? [colors.grey.color, colors.grey.color]
                   : Object?.values(theme.gradientButton)
               }

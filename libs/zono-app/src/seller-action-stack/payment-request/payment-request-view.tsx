@@ -21,11 +21,13 @@ import {
   AnimatedTextInputRef,
   ErrorVariants,
   GradientButton,
+  InputKeyboardType,
   QRManageSelectionModal,
   Strings,
   ZONOAPPROUTES,
-  amountValidate,
+  cleanCurrencyString,
   colors,
+  formatToIndianCurrency,
   globalStyles,
   useFetchChannelDetails,
   valueRequired,
@@ -72,21 +74,22 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
   const noteRef = React.useRef<AnimatedTextInputRef>(null);
   const QRManageModalRef = useRef<BottomSheetModal>(null);
 
-  const validationRules = [valueRequired, amountValidate];
-  const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
-  const [deleteQrFile, deleteQrFileResponse] = useLazyDeleteDocumentQuery();
-  const { fetchChannelDetails } = useFetchChannelDetails();
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchPaymentQRList, fetchPaymentQRListResponse] =
     useLazyGetSignedUrlListQuery();
-  const [trackEventAPI] = useTrackEventMutation();
-  const workspaceId = useAppSelector(getWorkspaceId);
-  
   const [QRcodeData, setQRcodeData] = useState([]);
-  const [invoiceErrorMessage, setInvoiceErrorMessage] = useState('');
+  const validationRules = [valueRequired];
+
+  const [invoiceErrorMessage, setInvoiceErrorMessage] = React.useState('');
   const [invoiceState, setInvoiceState] = useState<string>('');
   const [noteState, setNoteState] = useState<string>('');
   const [loader, setLoader] = useState(false);
   const [qrSelectedItem, setQrSelectedItem] = useState(null);
+
+  const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
+  const [deleteQrFile, deleteQrFileResponse] = useLazyDeleteDocumentQuery();
+  const { fetchChannelDetails } = useFetchChannelDetails();
+  const [trackEventAPI] = useTrackEventMutation();
 
   useEffect(() => {
     if (!isEmpty(allItems)) {
@@ -161,7 +164,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
     if (screen === 'paymentview') {
       sortedPaymentRequestPayload = {
         //@ts-ignore
-        amount: Number(invoiceState),
+        amount: cleanCurrencyString(invoiceState),
         inviteId: channel?.customerId,
       };
     }
@@ -191,7 +194,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
         text: 'Payment Request',
         sendPaymentRequest: sortedPaymentRequestPayload,
         fileUrl: qrCode[0].file,
-        amount: Number(invoiceState),
+        amount: cleanCurrencyString(invoiceState),
         note: noteState,
       })
     );
@@ -320,7 +323,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
           >
             <AnimatedTextInput
               ref={invoiceAmountRef}
-              value={invoiceState}
+              value={formatToIndianCurrency(invoiceState)}
               label={` ${Strings.INVOICE_PAYMENT_AMOUNT} `}
               onChangeText={(text) => {
                 setInvoiceState(text);
@@ -345,6 +348,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
               labeltextColor={colors['lightTheme'].textSecondary}
               textFontStyle={globalStyles.ttHovesMedium16}
               checkFocus={false}
+              keyboardType={InputKeyboardType.NUMBER}
             />
             {invoiceErrorMessage && (
               <Text

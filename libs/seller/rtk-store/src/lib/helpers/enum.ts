@@ -177,3 +177,11 @@ export enum WhatsAppSyncCustomerType {
   TEAM = 'team',
   CUSTOMER = 'customer',
 }
+
+export enum ActiveCampaignView {
+  EMPTY_VIEW = 'Empty View',
+  CREATE_CAMPAIGN_VIEW = 'Create Campaign View',
+  PRODUCT_SELECT_VIEW = 'Product Select View',
+  Campaign_List_View = 'Campaign_List_View',
+  Campaign_Edit_View = 'Campaign_Edit_View',
+}

@@ -12,7 +12,7 @@ import {
   EmptyView,
   Z_SVGS,
 } from '@zonofi/seller-design-system';
-import React, { useContext, useState, useEffect,useMemo } from 'react';
+import React, { useContext, useState, useEffect, useMemo } from 'react';
 import { View } from 'react-native';
 
 import {
@@ -39,7 +39,7 @@ export const MappingReportScreen: React.FC = () => {
   const [pageSize, setPageSize] = React.useState(20);
   const addDays = (date: Date) => {
     const date_ = new Date(date);
-    return date_.setDate(date_.getDate() + 1);
+    return date_.setDate(date_.getDate());
   };
   const [sellerName, setSellerName] = useState('');
   const [selected, setSelected] = useState('');
@@ -72,13 +72,13 @@ export const MappingReportScreen: React.FC = () => {
     ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
     : [];
   const msgStartDate = !_.isEmpty(selectedDateFilters)
-    ? moment(dateSelectionRange?.startDate).format('YYYY-MM-DD').toString()
-    : startDate;
+    ? moment(dateSelectionRange?.startDate).format('DD-MM-YYYY').toString()
+    : moment(defaultInitialDates.startDate).format('DD-MM-YYYY').toString();
   const msgEndDate = !_.isEmpty(selectedDateFilters)
     ? moment(addDays(dateSelectionRange?.endDate))
-        .format('YYYY-MM-DD')
+        .format('DD-MM-YYYY')
         .toString()
-    : endDate;
+    : moment(defaultInitialDates.endDate).format('DD-MM-YYYY').toString();
 
   useEffect(() => {
     setPageNo(1);
@@ -177,7 +177,6 @@ export const MappingReportScreen: React.FC = () => {
         dispatch(updateAppliedFilters());
       },
     },
-    // firstCardConfig,
   ];
   const commonPayload = useMemo(() => {
     const status = getSelectedIds(ListInputItemOptions.adminOrderStatus);
@@ -228,7 +227,7 @@ export const MappingReportScreen: React.FC = () => {
 
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%', zIndex: -1 }}>
-      <div style={{marginRight:8}}>
+      <div style={{ marginRight: 8 }}>
         <SummaryCardHeader
           heading={'Summary'}
           cards={cards}
@@ -249,7 +248,6 @@ export const MappingReportScreen: React.FC = () => {
             heading={{ text: 'Report' }}
             left={['heading', 'newTabs']}
             right={['msg', 'filter', 'calendar', 'pagination', 'other']}
-            extraMessage={extraMessage}
             filter={{
               listInputItemOptions: [
                 ListInputItemOptions.mappingStatus,
@@ -258,6 +256,7 @@ export const MappingReportScreen: React.FC = () => {
               ],
               stringInputItemOptions: [StringInputItemOptions.sellerName],
             }}
+            middleText={extraMessage}
             calendar={{
               dateSelectionRange: dateSelectionRange,
               setDateSelectionRange: setDateSelectionRange,
