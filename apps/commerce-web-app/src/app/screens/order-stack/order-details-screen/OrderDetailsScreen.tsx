@@ -378,9 +378,13 @@ export const OrderDetailsScreen: React.FC = () => {
     'sales_order_write',
   ]);
 
+  const isUserPermittedToAcceptOrder = useGetIsUserPermitted([
+    'sales_order_accept',
+  ]);
+
   const showAcknowledgeBtn =
     loggedInUserType !== 'distributor' &&
-    isCFAPermittedToCreateOrder &&
+    isUserPermittedToAcceptOrder &&
     BeforeConfirmedOrderStatuses.includes(
       orderDetailsSummary?.status as OrderStatusEnum
     );
@@ -1353,6 +1357,7 @@ export const OrderDetailsScreen: React.FC = () => {
         poFileDetails={{
           importSource: orderDetailsSummary?.poFile?.importSource,
           documentDate: orderDetailsSummary?.documentDate,
+          userType: response?.data?.userType,
         }}
         onPoFileDownload={
           response?.data?.importSource === 'upload'

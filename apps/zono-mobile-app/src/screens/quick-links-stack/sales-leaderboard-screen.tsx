@@ -130,7 +130,7 @@ export const SalesLeaderboardScreen: React.FC<
       <TopHeader
         headerText={Strings.SALES_LEADERBOARD}
         subHeaderText={subHeaderText}
-        onGoBack={navigation.canGoBack && navigation.goBack}
+        onGoBack={navigation.canGoBack() && navigation.goBack}
         onCalendarClick={onOpenDatePicker}
       />
       {isError && (

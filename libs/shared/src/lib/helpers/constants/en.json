@@ -692,6 +692,7 @@
   "FILE_SIZE_EXCEEDED_ERROR_": "Upload Error - File size exceeded. Max File size 2 MB",
   "INVALID_FILE_FORMAT_ERROR": "Upload Error - File format not supported",
   "INVALID_LIMITED_FORMATS_ERROR": "Upload Error - jpeg, png, pdf file of maximum 5 mb size is supported.",
+  "CAMPAIGN_FILE_FORMAT_TEXT": "Accepted file formats: PNG and JPEG. Maximum file size: 5MB. Minimum image dimensions: 1280px * 720px",
   "UPLOADED": "Uploaded",
   "UPLOAD_ERROR": "Upload Error",
   "CONGRATULATIONS": "Congratulations!",

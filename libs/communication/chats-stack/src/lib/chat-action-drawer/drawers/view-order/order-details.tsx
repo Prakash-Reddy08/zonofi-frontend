@@ -129,7 +129,12 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
       else {
         fetchProducts({
           workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-          params: { pageNo: 1, pageSize: 40, customerId: customerId },
+          params: {
+            pageNo: 1,
+            pageSize: 40,
+            customerId: customerId,
+            cfaId: data?.lines?.[0]?.cfaId,
+          },
           body: { searchKey: value },
         });
       }

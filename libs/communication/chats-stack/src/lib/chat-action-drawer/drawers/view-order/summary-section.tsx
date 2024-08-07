@@ -71,7 +71,7 @@ export const SummarySection: React.FC<SummarySectionProps> = ({ data }) => {
                 lineHeight: '20px',
                 color: color || theme.text.primary,
               }}
-              className="comms-font-size-small"
+              className="comms-font-size-regular"
             >
               {value}
             </span>

@@ -1,0 +1,32 @@
+.order-tag-footer-button-container {
+    display: flex; /* Align children in a row */
+    align-items: center; /* Center items vertically */
+    justify-content: space-between; /* Center items horizontally */
+    border: 1px solid #32A7E8; /* Gray border */
+    border-radius: 4px; /* Rounded corners (optional) */
+    width: auto; /* Width of the button */
+    padding: 8px; /* Padding inside the button */
+    background-color: white; /* Background color of the button */
+    cursor: pointer; /* Change cursor to pointer on hover */
+    margin-right: 100px;
+  }
+  
+ .TickIconContianer{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: row;
+ }
+ .normalbutton{
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  padding: 4;
+ 
+  
+}
+.normalbutton:hover{
+  border-color: blue;
+  
+}

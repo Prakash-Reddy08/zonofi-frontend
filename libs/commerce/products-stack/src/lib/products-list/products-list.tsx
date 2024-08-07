@@ -66,6 +66,7 @@ export interface ProductsListProps {
   addingProductToOrder?: boolean;
   categoryEdit?: boolean;
   categoryActionType?: string;
+  onSelect?: (selectedProduct: ProductVariants) => any;
 }
 
 export const ProductsList: React.FC<ProductsListProps> = ({
@@ -87,6 +88,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   addingProductToOrder,
   categoryEdit,
   categoryActionType,
+  onSelect,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -814,7 +816,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               cursor: 'pointer',
               color: '#32A7E8',
               fontSize: 13,
+              textAlign: 'center',
             }}
+            onClick={() => onSelect && onSelect(product)}
           >
             <span style={theme.fontConfig.semiBold}>Select</span>
             <Icon
@@ -1011,6 +1015,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       currentActiveIndex={tableParams.currentActiveIndex}
       listItemRefs={tableParams.listItemRefs}
       wrapperClassName="fixActionColumn"
+      showFixedColumnShadow={onSelect && true}
+      headerPaddingLeft={onSelect && 32}
+      rowPaddingLeft={onSelect && 32}
     />
   );
 };

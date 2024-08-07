@@ -8,13 +8,13 @@ import {
   getSearchKey,
   showToast,
   ErrorVariants,
+  getPaginationKey,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
   Button,
   CFA_COMMERCE_APP_ROUTES,
-  TableSkeleton,
   ThemeContext,
   colors,
 } from '@zonofi/shared';
@@ -27,8 +27,10 @@ import {
 import Icon from 'react-native-easy-icon';
 import { useNavigate } from 'react-router-dom';
 import { getFormattedAmount } from '@zonofi/common';
+import { isUndefined } from 'lodash';
 
 interface LedgerUpload {
+  id: number;
   customerCode: string;
   customerFirmName: string;
   transactionType: string;
@@ -48,36 +50,32 @@ interface LedgerUpload {
   erpOrderNumber: string;
 }
 
-export const BulkUploadLedger = ({ convertedData, fileName, screen }: any) => {
-  const currentTheme = useContext(ThemeContext);
-  const { theme } = currentTheme;
-
+export const BulkUploadLedger = ({ fileData, fileName, screen }: any) => {
+  const navigate = useNavigate();
   const [postLedgerBulk, ledgersResponse] = useBulkUploadMutation();
 
   const columnConfig = useAppSelector(getConfigByTableKey('bulkLedgerUpload'));
-  const selectedConfig = columnConfig;
-
-  const [sortBy, setSortBy] = useState('');
-
   const searchText = useAppSelector(getSearchKey);
-
-  const [editableData, setEditableData] = useState<LedgerUpload[]>([]);
-
-  const [proceedModal, setProceedModal] = useState<boolean>(false);
-
-  const [successModal, setSuccessModal] = useState<boolean>(false);
-
-  const [searchedData, setSearchedData] = useState<LedgerUpload[]>([]);
-
-  const [filterEmpty, setFilterEmpty] = useState<boolean>(false);
-  const [isSearchShow, setIsSearchShow] = useState(false);
-
+  const pagination = useAppSelector(getPaginationKey);
   const workspaceDetails = useAppSelector(getWorkspace);
+
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  const selectedConfig = columnConfig;
   const companyCode = workspaceDetails?.code;
 
-  const navigate = useNavigate();
-
+  const [sortBy, setSortBy] = useState('');
   const [sortDirection, setSortDirection] = useState('ASC');
+  const [pageSize, setPageSize] = useState(pagination || 0);
+  const [pageNo, setPageNo] = useState(1);
+  const [startRecord, setStartRecord] = useState(1);
+  const [endRecord, setEndRecord] = useState(pageSize);
+  const [totalRecords, setTotalRecords] = useState(fileData?.length);
+  const [convertedData, setConvertedData] = useState<LedgerUpload[]>([]);
+  const [editableData, setEditableData] = useState<LedgerUpload[]>([]);
+  const [proceedModal, setProceedModal] = useState<boolean>(false);
+  const [successModal, setSuccessModal] = useState<boolean>(false);
+  const [isSearchShow, setIsSearchShow] = useState(false);
 
   const handleNavigate = () => {
     // navigate(-1);
@@ -92,18 +90,32 @@ export const BulkUploadLedger = ({ convertedData, fileName, screen }: any) => {
     handleNavigate
   );
 
-  const parseData = async (data: LedgerUpload[]) => {
-    const temp = data?.map((item: any) => {
+  const parseData = async (
+    data: LedgerUpload[],
+    startRecord?: number,
+    endRecord?: number
+  ) => {
+    if (startRecord && endRecord) {
+      data = data?.slice(startRecord - 1, endRecord);
+    }
+    return data?.map((item: any) => {
       return {
         ...item,
         country: 'IN',
       };
     });
-    setEditableData(temp);
   };
 
   useEffect(() => {
-    parseData(convertedData);
+    setConvertedData(fileData);
+    setTotalRecords(fileData?.length);
+  }, [fileData]);
+
+  useEffect(() => {
+    setTotalRecords(convertedData?.length);
+    parseData(convertedData, startRecord, endRecord).then((res) =>
+      setEditableData(res)
+    );
   }, [convertedData]);
 
   useEffect(() => {
@@ -119,19 +131,14 @@ export const BulkUploadLedger = ({ convertedData, fileName, screen }: any) => {
     }
   }, [searchText]);
 
-  const getCustomerSearchList = (eventType: any) => {
-    return;
-  };
-
-  React.useEffect(() => {
-    getCustomerSearchList('searchTerm');
-  }, [searchText]);
-
-  const handleDelete = (ind: number) => {
-    const newData = editableData?.filter(
-      (i: LedgerUpload, index: number) => index !== ind
+  const handleDelete = (id: number) => {
+    const newData = convertedData?.filter(
+      (i: LedgerUpload, index: number) => i?.id !== id
     );
-    setEditableData(newData);
+    setConvertedData(newData);
+    parseData(newData, startRecord, endRecord)?.then((res) =>
+      setEditableData(res)
+    );
   };
 
   const getRowCellDataMap = (data: LedgerUpload[]) => {
@@ -179,7 +186,7 @@ export const BulkUploadLedger = ({ convertedData, fileName, screen }: any) => {
                   backgroundColor: 'inherit',
                 },
               ]}
-              onPress={() => handleDelete(index)}
+              onPress={() => handleDelete(item?.id)}
             >
               <Icon
                 type={'antdesign'}
@@ -212,66 +219,90 @@ export const BulkUploadLedger = ({ convertedData, fileName, screen }: any) => {
   };
 
   const postLedger = () => {
-    const ledgers = editableData?.map((item: LedgerUpload) => {
-      return {
-        ledgerDetails: [
-          {
-            customerCode: item?.customerCode ? item?.customerCode : '',
-            customerFirmName: item?.customerFirmName
-              ? item?.customerFirmName
-              : '',
-            transactionType: item?.transactionType ? item?.transactionType : '',
-            transactionAmount: item?.transactionAmount
-              ? item?.transactionAmount
-              : '',
-            transactionDate: item?.transactionDate ? item?.transactionDate : '',
-            transactionReferenceCode: item?.transactionReferenceCode
-              ? item?.transactionReferenceCode
-              : '',
-            narration: item?.narration ? item?.narration : '',
-            cfaCode: '',
-            clearingDocNumber: item?.clearingDocNumber
-              ? item?.clearingDocNumber
-              : '',
-            invoiceReferenceNumber: item?.invoiceReferenceNumber
-              ? item?.invoiceReferenceNumber
-              : '',
-            divisionCode: '',
-            clearingDate: item?.clearingDate ?? '',
-            chequeReferenceNumber: item?.chequeReferenceNumber
-              ? item?.chequeReferenceNumber
-              : '',
-            docNumber: item?.docNumber ? item?.docNumber : '',
-            docNumberAmountClearedList:
-              item?.docReferenceNumber || item?.amountCleared
-                ? [
-                    {
-                      docNumber: item?.docReferenceNumber
-                        ? item?.docReferenceNumber
-                        : '',
-                      amountCleared: item?.amountCleared
-                        ? item?.amountCleared
-                        : '',
-                    },
-                  ]
-                : [],
-            dueDate: item?.dueDate ?? '',
-            erpOrderNumber: item?.erpOrderNumber ? item?.erpOrderNumber : '',
-            division: '',
-          },
-        ],
+    parseData(convertedData)?.then((res) => {
+      const records = res?.map((item: LedgerUpload) => {
+        return {
+          ledgerDetails: [
+            {
+              customerCode: item?.customerCode ? item?.customerCode : '',
+              customerFirmName: item?.customerFirmName
+                ? item?.customerFirmName
+                : '',
+              transactionType: item?.transactionType
+                ? item?.transactionType
+                : '',
+              transactionAmount: item?.transactionAmount
+                ? item?.transactionAmount
+                : '',
+              transactionDate: item?.transactionDate
+                ? item?.transactionDate
+                : '',
+              transactionReferenceCode: item?.transactionReferenceCode
+                ? item?.transactionReferenceCode
+                : '',
+              narration: item?.narration ? item?.narration : '',
+              cfaCode: '',
+              clearingDocNumber: item?.clearingDocNumber
+                ? item?.clearingDocNumber
+                : '',
+              invoiceReferenceNumber: item?.invoiceReferenceNumber
+                ? item?.invoiceReferenceNumber
+                : '',
+              divisionCode: '',
+              clearingDate: item?.clearingDate ?? '',
+              chequeReferenceNumber: item?.chequeReferenceNumber
+                ? item?.chequeReferenceNumber
+                : '',
+              docNumber: item?.docNumber ? item?.docNumber : '',
+              docNumberAmountClearedList:
+                item?.docReferenceNumber || item?.amountCleared
+                  ? [
+                      {
+                        docNumber: item?.docReferenceNumber
+                          ? item?.docReferenceNumber
+                          : '',
+                        amountCleared: item?.amountCleared
+                          ? item?.amountCleared
+                          : '',
+                      },
+                    ]
+                  : [],
+              dueDate: item?.dueDate ?? '',
+              erpOrderNumber: item?.erpOrderNumber ? item?.erpOrderNumber : '',
+              division: '',
+            },
+          ],
+        };
+      });
+
+      const payload = {
+        entity: 'LEDGER_DETAILS',
+        records: records?.length > 0 ? records : [],
+        companyCode: companyCode,
+        fileName: fileName ?? '',
+        workspaceId: workspaceDetails?.id ?? '',
       };
+
+      postLedgerBulk(payload);
     });
+  };
 
-    const payload = {
-      entity: 'LEDGER_DETAILS',
-      records: ledgers?.length > 0 ? ledgers : [],
-      companyCode: companyCode,
-      fileName: fileName ?? '',
-      workspaceId: workspaceDetails?.id ?? '',
-    };
+  const onChangePageNo = (newPageNo: number) => {
+    if (newPageNo > pageNo) {
+      setStartRecord(startRecord + pageSize);
+      setEndRecord(endRecord + pageSize);
+    } else {
+      setStartRecord(startRecord - pageSize);
+      setEndRecord(endRecord - pageSize);
+    }
+    setPageNo(newPageNo);
+  };
 
-    postLedgerBulk(payload);
+  const onChangePageSize = (newPageSize: number) => {
+    setPageNo(1);
+    setStartRecord(1);
+    setEndRecord(newPageSize);
+    setPageSize(newPageSize);
   };
 
   useEffect(() => {
@@ -291,9 +322,10 @@ export const BulkUploadLedger = ({ convertedData, fileName, screen }: any) => {
   }, [ledgersResponse]);
 
   useEffect(() => {
-    let filteredData = [...editableData];
+    let filteredData = [...convertedData];
 
-    if (searchText) {
+    if (searchText?.length !== 0 && !isUndefined(searchText)) {
+      onChangePageSize(20);
       const customerCode = 'customerCode';
       const customerFirmName = 'customerFirmName';
       const transactionReferenceCode = 'transactionReferenceCode';
@@ -312,13 +344,10 @@ export const BulkUploadLedger = ({ convertedData, fileName, screen }: any) => {
       );
     }
 
-    if (searchText?.length && filteredData?.length === 0) {
-      setFilterEmpty(true);
-    } else {
-      setFilterEmpty(false);
-      setSearchedData(filteredData);
-    }
-  }, [editableData, searchText]);
+    parseData(filteredData, startRecord, endRecord)?.then((res) =>
+      setEditableData(res)
+    );
+  }, [convertedData, searchText, convertedData, pageNo, pageSize]);
 
   return (
     <>
@@ -331,10 +360,10 @@ export const BulkUploadLedger = ({ convertedData, fileName, screen }: any) => {
       >
         <CustomHeader
           left={['heading', 'other']}
-          right={['search', 'filter']}
+          right={['search', 'filter', 'pagination']}
           heading={{
-            text: `Imported ${editableData?.length} ${
-              editableData?.length > 1 ? 'Transactions' : 'Transaction'
+            text: `Imported ${fileData?.length} ${
+              fileData?.length > 1 ? 'Transactions' : 'Transaction'
             }`,
           }}
           headingStyle={{
@@ -344,35 +373,36 @@ export const BulkUploadLedger = ({ convertedData, fileName, screen }: any) => {
           search={{
             handleKeyEnter: () => {},
             renderSearchCard: () => <></>,
-            searchData: searchedData,
+            searchData: [],
             placeholderText:
               'Search by Customer Code, Firm Name or Transaction Reference Code',
             showSearchCard: false,
           }}
+          pagination={{
+            startRecord: startRecord,
+            endRecord: endRecord,
+            totalRecords: totalRecords,
+            setPageNo: onChangePageNo,
+            pageNo: pageNo,
+            lastPage: Math.ceil(totalRecords / pageSize),
+            pageSize: pageSize,
+            setPageSize: onChangePageSize,
+          }}
         />
         <AppliedSmartFilterView />
       </View>
-      {ledgersResponse?.isLoading ? (
-        <TableSkeleton columnCount={5} />
-      ) : filterEmpty ? (
+      {convertedData?.length === 0 ? (
         <EmptyView
-          minHeight={'85.5vh'}
+          minHeight={'0'}
           image={SVGS.NoProducts}
           header={`No ${screen} available.`}
           subHeader={''}
         />
       ) : (
-        <View
-          // @ts-ignore
-          style={{ height: '100%', maxHeight: '80vh' }}
-        >
+        <View style={{ flex: 1 }}>
           <AllInclusiveTable
             columns={columns}
-            data={
-              getRowCellDataMap(
-                searchedData?.length > 0 ? searchedData : editableData ?? []
-              ) ?? []
-            }
+            data={getRowCellDataMap(editableData ?? [])}
             wrapperClassName="fixActionColumn"
           />
           <View
@@ -380,12 +410,12 @@ export const BulkUploadLedger = ({ convertedData, fileName, screen }: any) => {
           >
             <Button
               variant={'gradient'}
-              text={`Upload ${editableData?.length} Transactions`}
+              text={`Upload ${convertedData?.length} Transactions`}
               onPress={() => postLedger()}
               outerStyle={{ width: 180 }}
-              disabled={editableData?.length === 0}
+              disabled={convertedData?.length === 0}
               gradientColors={
-                editableData?.length === 0
+                convertedData?.length === 0
                   ? [colors.grey.color, colors.grey.color]
                   : Object?.values(theme.gradientButton)
               }

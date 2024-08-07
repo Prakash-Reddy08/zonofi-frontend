@@ -11,9 +11,10 @@ import {
   useOrdersFiltersMutation,
   getSelectedFilterIds,
   dispatch,
+  clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { FileTypeEnum, getImportSource, usePagination } from '../helpers';
 import { RefreshControl, Animated as RNAnimated } from 'react-native';
 import { colors, globalStyles } from '../styles';
@@ -25,7 +26,7 @@ import { InvoiceDownloadModal } from '../order-stack';
 import { SVGS } from '../assets';
 import { FlashList } from '@shopify/flash-list/src';
 import { Strings, ZONOAPPROUTES } from '../constants';
-import { useRoute } from '@react-navigation/native';
+import { useFocusEffect, useRoute } from '@react-navigation/native';
 
 interface OrdersViewProps {
   navigate: (orderId: string, customerId?: string) => void;
@@ -137,6 +138,10 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     }
   }, [appliedFilters, datesChanged]);
 
+  const divisionIds = getSelectedFilterIds(
+    appliedFilters,
+    ListInputItemOptions.divisions
+  );
   const headDivisionIds = getSelectedFilterIds(
     appliedFilters,
     ListInputItemOptions.headDivision
@@ -147,15 +152,29 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     ListInputItemOptions.orderStatus
   );
 
+  const customerIds = getSelectedFilterIds(
+    appliedFilters,
+    ListInputItemOptions.customers
+  );
+  const importSource = getSelectedFilterIds(
+    appliedFilters,
+    ListInputItemOptions.importSource
+  )[0];
+
   React.useEffect(() => {
     fetchOrderFilters({
       workspaceId: sellerWorkspaceId,
       customerId: customerId,
-      includeCFA: true,
-      includeDivision: true,
-      includeProductInfo: true,
       startDate: moment(dateRange?.startDate?.toString()).format().toString(),
       endDate: moment(dateRange?.endDate?.toString()).format().toString(),
+      filterModel: {
+        divisionIds,
+        headDivisionIds,
+        cfaIds,
+        status,
+        customerIds,
+        importSource,
+      },
     });
   }, []);
 
@@ -191,12 +210,27 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
               .add(1, 'days')
               .startOf('day')
               .format(),
-        filterModel: { cfaIds, headDivisionIds, status },
+        filterModel: {
+          cfaIds,
+          headDivisionIds,
+          status,
+          divisionIds,
+          customerIds,
+          importSource,
+        },
       },
     });
     setDatesChanged?.(false);
   }, [appliedFilters, pageNo, dateRange.startDate, dateRange.endDate]);
 
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        dispatch(clearAppliedFilter());
+      };
+    }, [])
+  );
+  
   const onOrderDownload = (item: OrderData) => {
     setSelectedOrder({
       id: item?.id?.toString(),

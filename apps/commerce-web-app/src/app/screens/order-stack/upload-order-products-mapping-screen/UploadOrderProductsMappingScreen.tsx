@@ -60,6 +60,7 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
     getDocumentAsync({})
       .then((result) => {
         const file = result?.output[0].file;
+        
         setFileData({
           uri: result?.output[0].uri as string,
           type: result?.output[0].file.type,

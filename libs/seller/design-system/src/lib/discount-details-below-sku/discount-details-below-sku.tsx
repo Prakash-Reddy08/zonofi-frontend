@@ -52,7 +52,6 @@ export default function DiscountDetailsBelowSKU(
   };
 
   const discountRender = () => {
-    console.log(discountDetails, 'DISCOUNT DETAILS');
     let isDiscountApplied = false;
     if (Number(discountDetails?.lineDiscount?.discount) > 0) {
       isDiscountApplied = true;
@@ -82,6 +81,17 @@ export default function DiscountDetailsBelowSKU(
         </div>
       );
     return (
+      <span style={{
+        ...theme.fontConfig.regular,
+        padding: 0,
+        margin: 0, paddingBottom:'2px',
+        color: '#5B3EF4',
+        whiteSpace: 'nowrap',
+        display: 'flex',
+        alignItems: 'center',
+        cursor: 'pointer',
+      }}
+      className="comms-font-size-small" >
       <span
         style={{
           ...theme.fontConfig.regular,
@@ -103,7 +113,7 @@ export default function DiscountDetailsBelowSKU(
             width: 100,
           }}
         /> */}
-        <span style={{ marginLeft: 0, color:'#2ABB7F' }}><img src={SHARED_SVGS.DiscountIcon} style={{ marginRight: 4 }} alt="" /> {discountValue()} Inline Discount applied</span>
+        <span style={{ marginLeft: 0, color:'#2ABB7F', display:'flex', }}><img src={SHARED_SVGS.DiscountIcon} style={{ marginRight: '2px' }} alt="" />{discountValue()} Inline Discount</span>
         <span
           style={{
             marginLeft: 6,
@@ -112,7 +122,7 @@ export default function DiscountDetailsBelowSKU(
             fontSize: 10,
             borderRadius: 2,
             color: '#0067FF',
-            background:'#FFFFFF',
+            background: '#FFFFFF',
             paddingLeft: 2,
             paddingRight: 2,
           }}
@@ -120,23 +130,25 @@ export default function DiscountDetailsBelowSKU(
           {' '}
           Edit{' '}
         </span>
-        <span
-          style={{
-            marginLeft: 6,
-            border: `1px solid #DD360C`,
-            ...theme.fontConfig.semiBold,
-            fontSize: 10,
-            borderRadius: 2,
-            color: '#DD360C',
-            background:'#FFFFFF',
-            paddingLeft: 2,
-            paddingRight: 2,
-          }}
-        >
-          {' '}
-          Remove{' '}
-        </span>
+        
       </span>
+      <span
+      style={{
+        marginLeft: 6,
+        border: `1px solid #DD360C`,
+        ...theme.fontConfig.semiBold,
+        fontSize: 10,
+        borderRadius: 2,
+        color: '#DD360C',
+        background:'#FFFFFF',
+        paddingLeft: 2,
+        paddingRight: 2,
+      }}
+    >
+      {' '}
+      Remove{' '}
+    </span>
+    </span>
     );
   };
 
@@ -154,6 +166,7 @@ export default function DiscountDetailsBelowSKU(
           discountDetails={discountDetails}
           anchorEl={anchorEl}
           id={id}
+          isDiscountApplied={Number(discountDetails?.lineDiscount?.discount) > 0}
         ></DiscountPopupNew>
       )}
       {isUserAllowedToEditDiscount && discountRender()}

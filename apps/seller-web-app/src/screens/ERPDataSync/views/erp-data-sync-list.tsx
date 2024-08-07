@@ -25,6 +25,7 @@ export const ERPDataSyncList: React.FC<ERPDataSyncListProps> = ({
     setPageNo,
     pageSize,
     setPageSize,
+    onRefreshList,
   } = useErpDataSyncList();
 
   const NewSyncBtn = () => {
@@ -41,6 +42,20 @@ export const ERPDataSyncList: React.FC<ERPDataSyncListProps> = ({
           height={16}
         />
         <span>New Data Sync</span>
+      </div>
+    );
+  };
+
+  const ReloadBtn = () => {
+    return (
+      <div className="erp-refresh-btn">
+        <span
+          style={theme.fontConfig.semiBold}
+          className="erp-refresh-text"
+          onClick={onRefreshList}
+        >
+          Refresh
+        </span>
       </div>
     );
   };
@@ -63,7 +78,7 @@ export const ERPDataSyncList: React.FC<ERPDataSyncListProps> = ({
             pageSize: pageSize,
             setPageSize: setPageSize,
           }}
-          extraJSXElements={[<NewSyncBtn />]}
+          extraJSXElements={[<ReloadBtn />, <NewSyncBtn />]}
           heading={{
             text: 'ERP Data Sync',
           }}

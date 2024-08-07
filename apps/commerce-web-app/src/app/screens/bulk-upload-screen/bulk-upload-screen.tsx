@@ -13,9 +13,6 @@ import {
 } from '@zonofi/commerce-bulk-upload-stack';
 
 export const BulkUploadScreen: React.FC<any> = () => {
-  const currentTheme = useContext(ThemeContext);
-  const { theme } = currentTheme;
-
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -83,16 +80,10 @@ export const BulkUploadScreen: React.FC<any> = () => {
             />
           </div>
         ) : screen === 'Cfas' ? (
-          <BulkUploadCfa convertedData={convertedData} fileName={fileName} />
-        ) : screen === 'Divisions' ? (
+          <BulkUploadCfa fileData={convertedData} fileName={fileName} />
+        ) : screen === 'Divisions' || screen === 'Head Divisions' ? (
           <BulkUploadDivision
-            convertedData={convertedData}
-            fileName={fileName}
-            screen={screen}
-          />
-        ) : screen === 'Head Divisions' ? (
-          <BulkUploadDivision
-            convertedData={convertedData}
+            fileData={convertedData}
             fileName={fileName}
             screen={screen}
           />
@@ -106,7 +97,7 @@ export const BulkUploadScreen: React.FC<any> = () => {
           />
         ) : screen === 'Ledger' ? (
           <BulkUploadLedger
-            convertedData={convertedData}
+            fileData={convertedData}
             fileName={fileName}
             screen={screen}
           />

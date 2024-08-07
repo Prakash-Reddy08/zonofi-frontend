@@ -197,3 +197,29 @@
   min-width: 200px;
   cursor: pointer;
 }
+
+.erp-refresh-btn {
+  display: flex;
+  justify-content: center;
+  padding: 8px;
+  color: #33a7e8;
+  display: flex;
+  align-items: center;
+  line-height: 1;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.erp-data-sync-list-download-btn {
+  display: flex;
+  justify-content: end;
+}
+
+.erp-data-sync-list-download {
+  cursor: pointer;
+  padding: 6px;
+}
+
+.erp-data-sync-list-download:hover {
+  background-color: #4481b41f;
+}

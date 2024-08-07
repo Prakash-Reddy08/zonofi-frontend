@@ -48,16 +48,17 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
           Order Details of{' '}
           {currentChannel?.channelName && (
             <span className="customer">
-              <Avatar
+              {/* <Avatar
                 id={data?.customerId}
                 size={'below_medium'}
                 title={currentChannel?.channelName}
-              />
+              /> */}
               <span
                 style={{
                   ...theme.fontConfig.semiBold,
+                  fontWeight:500,
                   color: theme.text.primary,
-                  marginLeft: -4,
+                  marginLeft: 4,
                 }}
                 className="comms-font-size-regular"
               >
@@ -70,6 +71,7 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
           className="sub-title"
           style={{
             ...theme.fontConfig.semiBold,
+            fontWeight:500,
             color: theme.text.primary,
           }}
         >
@@ -83,7 +85,7 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
             <COMMS_SVGS.ThreadOrangeBg />
             {data?.orderNumber && (
               <span
-                style={theme.fontConfig.semiBold}
+                style={{...theme.fontConfig.semiBold, fontWeight:500,}}
                 className="comms-font-size-regular"
               >
                 {`Order No: ${data?.orderNumber || '-'}`}

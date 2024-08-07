@@ -11,31 +11,30 @@ import {
   extractDataFromOrder,
   extractDataFromPO,
   getSelectedPrincipalAccount,
-  getUserData,
   getWorkspaceId,
   showToast,
-  store,
   updateReOrderProductList,
   updateReorderCustomerId,
   useAppSelector,
-  useEditOrderMutation,
   useGetLoggedInUserType,
   useGetOrderDetailsMutation,
   useGetTrackPODetailsMutation,
+  useUpdateDiscountAndPriceOrderMutation,
   useUpdateOrderMutation,
   useUpdatePOStatusMutation,
+  useUpdateQtyOrRemapOrderMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   AcceptOrder,
   AddProductToOrderModalType,
   DiscountType,
-  InviteUserType,
   ListShimmerLoader,
   MoreOptionTootlip,
   OrderDetailSummaryCard,
   OrderDetailsEditModalGroup,
   OrderDetailsEditModalGroupRefObject,
   OrderDiscountLevel,
+  OrderEditActionType,
   ProductEditCard,
   SVGS,
   Strings,
@@ -65,9 +64,13 @@ export const OrderDetailsEditScreen: React.FC<
   // apis
   const [fetchOrder, orderResponse] = useGetOrderDetailsMutation();
   const [fetchPoFile, poFileResponse] = useGetTrackPODetailsMutation();
-  const [editOrder, editOrderResponse] = useEditOrderMutation();
+  const [editOrder, editOrderResponse] =
+    useUpdateDiscountAndPriceOrderMutation();
+  const [replaceOrderLine, replaceOrderLineResponse] =
+    useUpdateQtyOrRemapOrderMutation();
   const [approveOrder, approveOrderResponse] = useUpdateOrderMutation();
   const [approvePo, approvePoResponse] = useUpdatePOStatusMutation();
+
   // ref
   const orderDetailsEditModalGroupRef =
     React.useRef<OrderDetailsEditModalGroupRefObject>();
@@ -102,13 +105,7 @@ export const OrderDetailsEditScreen: React.FC<
   const sellerWorkspaceId =
     selectedPrincipal?.principalWorkspaceId || workspaceId;
   const customerId = selectedPrincipal?.inviteId || routeCustomerId;
-  const loggedInUser = useGetLoggedInUserType();
-  const userData = getUserData(store.getState());
-  const includeArray = ['distributor', 'sales'];
 
-  const subHeaderText = startCase(
-    camelCase(selectedPrincipal?.spaceName || userData.firstName || '')
-  );
   const data: ComOrderData = React.useMemo(() => {
     if (!isPOFile) {
       return extractDataFromOrder(orderResponse.data);
@@ -127,18 +124,41 @@ export const OrderDetailsEditScreen: React.FC<
   const [orderDiscountType, setOrderDiscountType] =
     React.useState<OrderDiscountLevel>(OrderDiscountLevel.ITEM);
   const [selectedLine, setSelectedLine] = React.useState<ComOrderDataLine>();
+  const isDistributor = useGetLoggedInUserType() === 'distributor';
   const [moreOptionsOpen, setMoreOptionsOpen] = React.useState(false);
   const isUserAllowedToEditOrder = useGetIsUserPermitted(['order_write']);
   const isUserAllowedToAcceptOrder = useGetIsUserPermitted([
     'sales_order_accept',
   ]);
 
+  const subHeaderText = startCase(
+    camelCase(
+      isDistributor
+        ? selectedPrincipal?.spaceName || ''
+        : orderDetailsSummary?.customerName || ''
+    )
+  );
+
   const allowEdit = React.useMemo(() => {
+    if (isDistributor) {
+      return ([OrderStatusEnum.ADDING_ITEMS] as string[]).includes(
+        data?.status
+      );
+    }
     if ([OrderStatusEnum.ADDING_ITEMS, 'Submitted'].includes(data?.status)) {
       return isUserAllowedToEditOrder;
     }
+
     return false;
-  }, [loggedInUser, data?.status, isUserAllowedToEditOrder]);
+  }, [isDistributor, data?.status, isUserAllowedToEditOrder]);
+
+  const allowAccept = React.useMemo(
+    () =>
+      !isDistributor &&
+      [OrderStatusEnum.ADDING_ITEMS, 'Submitted'].includes(data?.status) &&
+      isUserAllowedToAcceptOrder,
+    [data?.status, isDistributor, isUserAllowedToAcceptOrder]
+  );
 
   const isLoading = React.useMemo(() => {
     if (!isPOFile) {
@@ -222,9 +242,13 @@ export const OrderDetailsEditScreen: React.FC<
 
   const onSaveChanges = (
     updatedLine: ComOrderDataLine,
-    isPriceUpdated?: boolean
+    isPriceUpdated?: boolean,
+    type?: OrderEditActionType
   ) => {
-    editOrder({
+    const updateOrder = ['quantity', 'remap'].includes(type)
+      ? replaceOrderLine
+      : editOrder;
+    updateOrder({
       workspaceId: sellerWorkspaceId,
       body: {
         customerId: customerId,
@@ -258,13 +282,13 @@ export const OrderDetailsEditScreen: React.FC<
       ],
       orderId: orderDetailsSummary.lines?.[0]?.orderId,
     };
-    editOrder({
+    replaceOrderLine({
       workspaceId: sellerWorkspaceId,
       body: body,
     });
   };
   const onRemapProduct = (selectedProduct: ProductVariants) => {
-    editOrder({
+    replaceOrderLine({
       workspaceId: sellerWorkspaceId,
       body: {
         customerId: customerId,
@@ -392,7 +416,7 @@ export const OrderDetailsEditScreen: React.FC<
     });
   };
   const onDelete = (item: ComOrderDataLine) => {
-    editOrder({
+    replaceOrderLine({
       workspaceId: sellerWorkspaceId,
       body: {
         customerId: customerId,
@@ -546,11 +570,82 @@ export const OrderDetailsEditScreen: React.FC<
   }, [editOrderResponse]);
 
   React.useEffect(() => {
+    if (
+      replaceOrderLineResponse.isSuccess &&
+      !replaceOrderLineResponse.data?.errors.length
+    ) {
+      setOrderDetailsSummary({
+        ...orderDetailsSummary,
+        total: Number(replaceOrderLineResponse?.data?.order?.total || '0'),
+        totalWithTax: Number(
+          replaceOrderLineResponse?.data?.order?.totalWithTax || '0'
+        ),
+        tax: replaceOrderLineResponse?.data?.order?.taxAmount,
+        discount: replaceOrderLineResponse?.data?.order?.discount,
+        skuCount:
+          replaceOrderLineResponse?.data?.order?.skucount?.toString() || '0',
+      });
+
+      const formattedEditResponse = extractDataFromOrder(
+        replaceOrderLineResponse?.data?.order
+      );
+
+      const updatedLine = formattedEditResponse?.lines?.[0];
+
+      const foundUpdatedLineIndex = editLines.findIndex(
+        (line) => line.productVariantId === updatedLine?.productVariantId
+      );
+      if (
+        updatedLine &&
+        replaceOrderLineResponse?.data?.order?.lines?.length >= 1
+      ) {
+        if (foundUpdatedLineIndex > -1) {
+          // case update: existing line
+
+          const updatedEditLines = [...editLines];
+          updatedEditLines[foundUpdatedLineIndex] = {
+            ...updatedLine,
+            moq: updatedEditLines[foundUpdatedLineIndex].moq,
+          };
+          setEditLines(updatedEditLines);
+        } else {
+          //case add: new line
+          setEditLines((prev) => [...prev, updatedLine]);
+        }
+      }
+    }
+
+    if (
+      replaceOrderLineResponse.isError ||
+      (replaceOrderLineResponse.isSuccess &&
+        replaceOrderLineResponse.data?.errors.length)
+    ) {
+      const defaultErrorMessage = 'Something went wrong!';
+      const errorMessage = replaceOrderLineResponse.isError
+        ? // @ts-ignore
+          typeof replaceOrderLineResponse.error?.data?.message?.message ===
+          'string'
+          ? // @ts-ignore
+            replaceOrderLineResponse.error?.data?.message?.message
+          : defaultErrorMessage
+        : replaceOrderLineResponse.data.message || defaultErrorMessage;
+      dispatch(
+        showToast({
+          type: ErrorVariants.DANGER,
+          message: errorMessage,
+          canDisplay: true,
+          responseStatus: '',
+        })
+      );
+    }
+  }, [replaceOrderLineResponse]);
+
+  React.useEffect(() => {
     if (approveOrderResponse.isSuccess || approvePoResponse.isSuccess) {
       dispatch(
         showToast({
           type: ErrorVariants.SUCCESS,
-          message: `Order Approved Successsfully`,
+          message: 'Order Approved Successsfully',
           canDisplay: true,
           responseStatus: '',
         })
@@ -559,7 +654,7 @@ export const OrderDetailsEditScreen: React.FC<
     } else if (approveOrderResponse.isError || approvePoResponse.isError) {
       dispatch(
         showToast({
-          type: ErrorVariants.SUCCESS,
+          type: ErrorVariants.DANGER,
           message: `Order Failed to approved please try again`,
           canDisplay: true,
           responseStatus: '',
@@ -608,7 +703,7 @@ export const OrderDetailsEditScreen: React.FC<
         )}
         onOpenDiscountModal={onOpenDiscountModal}
         onAcceptOrder={onAcceptOrder}
-        disabled={isUserAllowedToAcceptOrder}
+        disabled={!allowAccept}
       />
     );
   };
@@ -630,7 +725,7 @@ export const OrderDetailsEditScreen: React.FC<
         headerText={Strings.ORDER_DETAILS}
         subHeaderText={subHeaderText}
         showActions={poFileResponse.isSuccess || orderResponse.isSuccess}
-        onGoBack={navigation.canGoBack && navigation.goBack}
+        onGoBack={navigation.canGoBack() && navigation.goBack}
         onAddIconClick={allowEdit && onOpenAddProductModal}
         onReorderClick={
           !isUndefined(orderDetailsSummary?.status) &&
@@ -668,7 +763,7 @@ export const OrderDetailsEditScreen: React.FC<
           )
         }
       />
-      {allowEdit && renderFooter()}
+      {allowAccept && renderFooter()}
       <OrderDetailsEditModalGroup
         downloadId={orderId}
         variant={isPOFile ? 'order' : 'po'}

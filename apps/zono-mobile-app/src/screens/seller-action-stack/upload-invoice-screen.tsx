@@ -465,7 +465,7 @@ export const UploadInvoiceScreen: React.FC<
     setUploadButtonLoading(true);
     createInvoice({
       workspaceId: workspaceId,
-      invoiceAmount: Number(invoiceDetails?.invoiceAmount),
+      invoiceAmount: Number(invoiceDetails?.invoiceAmount?.replace(/,/g, '')),
       invoiceDate: invoiceDetails?.invoiceDate?.toISOString(),
       dueDate: invoiceDetails?.dueDate?.toISOString(),
       docNumber: invoiceDetails?.invoiceNumber,
@@ -511,7 +511,7 @@ export const UploadInvoiceScreen: React.FC<
     createInvoice2({
       workspaceId: workspaceId,
       docs: presignedUrls?.join(','),
-      invoiceAmount: Number(invoiceDetails?.invoiceAmount),
+      invoiceAmount: Number(invoiceDetails?.invoiceAmount?.replace(/,/g, '')),
       invoiceDate: invoiceDetails?.invoiceDate?.toISOString(),
       dueDate: invoiceDetails?.dueDate?.toISOString(),
       docNumber: invoiceDetails?.invoiceNumber,
@@ -559,12 +559,9 @@ export const UploadInvoiceScreen: React.FC<
       ...prev,
       invoiceNumber: response?.invoiceNumber ?? prev.invoiceNumber,
       invoiceAmount: response?.invoiceAmount ?? prev.invoiceAmount,
-      invoiceDate: response?.invoiceDate
-        ? parseDate(response?.invoiceDate)?.toDate()
-        : prev?.invoiceDate,
-      dueDate: response?.dueDate
-        ? parseDate(response?.dueDate)?.toDate()
-        : prev?.dueDate,
+      invoiceDate:
+        parseDate(response?.invoiceDate)?.toDate() ?? prev?.invoiceDate,
+      dueDate: parseDate(response?.dueDate)?.toDate() ?? prev?.dueDate,
       note: !isUndefined(response?.note) ? response?.note : '',
     }));
   };
@@ -670,7 +667,7 @@ export const UploadInvoiceScreen: React.FC<
         })
       );
 
-      navigation.canGoBack && navigation.goBack();
+      navigation.canGoBack() && navigation.goBack();
     }
     if (createInvoiceResponse2?.isError) {
       setUploadButtonLoading(false);
@@ -795,7 +792,7 @@ export const UploadInvoiceScreen: React.FC<
       ]}
     >
       <TopHeader
-        onGoBack={navigation.canGoBack && navigation.goBack}
+        onGoBack={navigation.canGoBack() && navigation.goBack}
         headerText={Strings.UPLOAD_INVOICE}
         subHeaderText={`Threads / ${subHeaderText}`}
       />
