@@ -41,9 +41,6 @@ const App = () => {
     onNotificationListener,
     onAppBootstrap,
     onAppOpenedInitialNotification,
-    onMessagingInitialNotification,
-    // onBackgroundDisplayNotification,
-    // backgroundEventListener,
     onBackgroundNotification,
   } = useNotificationServices();
 
@@ -106,9 +103,6 @@ const App = () => {
     onAppBootstrap();
     onAppOpenedInitialNotification();
     onBackgroundNotification();
-    // onBackgroundDisplayNotification();
-    // backgroundEventListener();
-
     const unsubscribeForegroundEventListener = foregroundEventListener();
     const unsubscribeNotificationListener = onNotificationListener();
 
