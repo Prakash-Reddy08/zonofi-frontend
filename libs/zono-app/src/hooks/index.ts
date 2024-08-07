@@ -1,3 +1,4 @@
 export * from './get-is-user-permitted';
 export * from './get-header-text';
 export * from './use-share-intent';
+export * from './download-file';

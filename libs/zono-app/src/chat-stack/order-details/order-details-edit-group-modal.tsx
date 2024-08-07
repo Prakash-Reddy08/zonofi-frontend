@@ -8,7 +8,6 @@ import {
   ProductVariants,
 } from '@zonofi/seller-rtk-store';
 import {
-  InvoiceDownloadModal,
   OrderDetailsSearchModal,
   ReorderModal,
   StatusHistoryModal,
@@ -22,6 +21,7 @@ import {
 import { AddOrderDiscountModal } from './add-order-discount-modal';
 import { AddProductToOrderModal } from './add-product-to-order-modal';
 import { OrderLineDetailModal } from './order-line-detail-modal';
+import { InvoiceDownloadModal } from '../../quick-links-stack';
 
 interface OrderDetailsEditModalGroupProps {
   //order download related props
@@ -126,11 +126,14 @@ export const OrderDetailsEditModalGroup = forwardRef(
         />
         <InvoiceDownloadModal
           ref={downloadRef}
-          invoices={invoices}
-          orderNo={orderNumber}
-          summaryFileName={orderFileName}
-          variant={variant}
-          selectedId={downloadId}
+          invoices={invoices.map(({ invoiceId, invoiceNumber }) => ({
+            invoiceId,
+            docNumber: invoiceNumber,
+          }))}
+          // orderNo={orderNumber}
+          // summaryFileName={orderFileName}
+          // variant={variant}
+          // selectedId={downloadId}
         />
         <ReorderModal bottomSheetModalRef={reorderRef} />
         <StatusHistoryModal

@@ -303,19 +303,11 @@ export const InvoiceDetailsScreen: React.FC<
       <InvoiceDownloadModal
         ref={invoiceDownloadModalRef}
         invoices={[
-          //@ts-ignore
           {
-            invoiceId: invoiceDetailsRes.data?.id,
-            invoiceNumber: invoiceDetailsRes.data?.docNumber,
+            invoiceId: invoiceDetailsRes.data?.id || '',
+            docNumber: invoiceDetailsRes.data?.docNumber || '',
           },
         ]}
-        orderNo={invoiceDetailsRes.data?.docNumber}
-        summaryFileName={`invoice_${invoiceDetailsRes.data?.id}`}
-        variant={'invoice'}
-        selectedId={invoiceDetailsRes.data?.id}
-        sellerWorkspaceId={
-          selectedPrincipal?.principalWorkspaceId || workspaceId
-        }
       />
     </View>
   );
@@ -325,6 +317,7 @@ interface InvoiceDocumentCardProps {
   data: DocumentResponse[];
   onZoomImage: (url: string) => void;
 }
+
 const InvoiceDocumentCard: React.FC<InvoiceDocumentCardProps> = ({
   data,
   onZoomImage,

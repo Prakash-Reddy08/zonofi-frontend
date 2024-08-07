@@ -4,13 +4,11 @@ import React from 'react';
 import {
   FAQScreen,
   HelpScreen,
-  HomeScreen,
   InvoiceScreen,
   LedgerScreen,
   OrdersScreen,
   ProductDetailsScreen,
   ProductsScreen,
-  ReturnsScreen,
   LedgerDetailsScreen,
   SchemeDetailsScreen,
   InvoiceDetailsScreen,
@@ -103,18 +101,8 @@ export const QuickLinksStack: React.FC<QuickLinkStackProps> = () => {
         options={{ headerShown: false }}
       />
       <Stack.Screen
-        name={ZONOAPPROUTES.RETURNS_SCREEN}
-        component={ReturnsScreen}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
         name={ZONOAPPROUTES.ORDERS_SCREEN}
         component={OrdersScreen}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name={ZONOAPPROUTES.HOME_SCREEN}
-        component={HomeScreen}
         options={{ headerShown: false }}
       />
       <Stack.Screen

@@ -1,0 +1,133 @@
+import { getToken } from '@firebase/messaging';
+import { getConfigValue } from '@zonofi/common';
+import { useAppSelector } from '@zonofi/seller-rtk-store';
+import { isNull } from 'lodash';
+import { useMemo, useState } from 'react';
+import { Alert, PermissionsAndroid, Platform } from 'react-native';
+import ReactNativeBlobUtil from 'react-native-blob-util';
+
+const MIMEMAP = {
+  csv: 'text/csv',
+  pdf: 'application/pdf',
+};
+
+const REQUEST_PERMISSION_NOTIFICATION = {
+  title: 'Storage Permission',
+  message: 'This app needs access to your storage to download files.',
+  buttonNeutral: 'Ask Me Later',
+  buttonNegative: 'Cancel',
+  buttonPositive: 'OK',
+};
+
+const requestPermission = async () => {
+  try {
+    if (Platform.OS === 'android') {
+      await PermissionsAndroid.request(
+        PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
+        REQUEST_PERMISSION_NOTIFICATION
+      );
+      await PermissionsAndroid.request(
+        PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE,
+        REQUEST_PERMISSION_NOTIFICATION
+      );
+    }
+    return true;
+  } catch (err) {
+    console.warn(err);
+    return false;
+  }
+};
+
+interface DownloadFileProps {
+  saveFilePath: string;
+  downloadFormat: string;
+  onClose: () => void;
+}
+
+interface DownloadProps {
+  filename: string;
+  method: 'GET' | 'POST';
+  url: string;
+  body: null | any;
+}
+
+export const useDownloadFile = (props: DownloadFileProps) => {
+  const { saveFilePath, downloadFormat, onClose } = props;
+  const [isFileExists, setIsFileExists] = useState<boolean | null>(null);
+  const [isLoading, setLoading] = useState(false);
+  const token = useAppSelector(getToken);
+
+  const format = useMemo(
+    () =>
+      downloadFormat.includes('/')
+        ? downloadFormat
+        : MIMEMAP?.[downloadFormat] || '**/**',
+    [downloadFormat]
+  );
+
+  const checkFileExists = async (fileName: string) => {
+    const filePath = `${saveFilePath}/${fileName}.${format}`;
+    const fileExists = await ReactNativeBlobUtil.fs.exists(filePath);
+    setIsFileExists(fileExists);
+    return fileExists;
+  };
+
+  const downloadFile = async (props: DownloadProps) => {
+    const { filename, method, url, body } = props;
+    const filePath = `${saveFilePath}/${filename}.${format}`;
+
+    if (isFileExists) {
+      ReactNativeBlobUtil.android.actionViewIntent(filePath, format);
+    } else {
+      setLoading(true);
+      const hasPermission = await requestPermission();
+      if (!hasPermission) {
+        setLoading(false);
+        onClose();
+        Alert.alert(
+          'Permission denied',
+          'Storage permission is required to download the file.'
+        );
+        return;
+      }
+      const isUrl = url.startsWith('http');
+      const requestEndPoint = isUrl
+        ? url
+        : `${getConfigValue('API_ENDPOINT')}${url}`;
+      const headers = isUrl
+        ? {
+            'Content-Type': 'application/json',
+          }
+        : {
+            Accept: '*/*',
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          };
+      const requestBody = !isNull(body) ? JSON.stringify(body) : null;
+      ReactNativeBlobUtil.config({
+        fileCache: true,
+        path: filePath,
+        appendExt: format.split('/').pop(),
+        addAndroidDownloads: {
+          useDownloadManager: true,
+          notification: true,
+          mime: format,
+          path: filePath,
+        },
+      })
+        .fetch(method, requestEndPoint, headers, requestBody)
+        .then(() => {
+          setLoading(false);
+          checkFileExists(filename);
+        })
+        .catch((e) => {
+          setLoading(false);
+          console.error(e);
+          onClose();
+          Alert.alert('Something went wrong, please try again');
+        });
+    }
+  };
+
+  return { downloadFile, checkFileExists, isLoading, isFileExists };
+};

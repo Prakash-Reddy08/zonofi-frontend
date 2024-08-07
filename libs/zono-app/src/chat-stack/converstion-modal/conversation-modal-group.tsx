@@ -87,6 +87,23 @@ export const ConversationModalGroup = forwardRef(
           onClose={() => setIsOpenImageModal(false)}
           url={selectedImage}
         />
+        <InvoiceDownloadModal
+          ref={invoiceDownloadModalRef}
+          invoices={[
+            //@ts-ignore
+            {
+              invoiceId: invoiceDetailsRes.data?.id,
+              invoiceNumber: invoiceDetailsRes.data?.docNumber,
+            },
+          ]}
+          orderNo={invoiceDetailsRes.data?.docNumber}
+          summaryFileName={`invoice_${invoiceDetailsRes.data?.id}`}
+          variant={'invoice'}
+          selectedId={invoiceDetailsRes.data?.id}
+          sellerWorkspaceId={
+            selectedPrincipal?.principalWorkspaceId || workspaceId
+          }
+        />
       </React.Fragment>
     );
   }
