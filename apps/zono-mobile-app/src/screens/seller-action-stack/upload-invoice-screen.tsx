@@ -31,6 +31,7 @@ import {
   UploadInvoiceButton,
   UploadInvoiceInputs,
   UploadMediaModal,
+  ZONOAPPROUTES,
   colors,
   getFileSize,
   globalStyles,
@@ -534,6 +535,19 @@ export const UploadInvoiceScreen: React.FC<
     }
   };
 
+  const uploadSuccess = (response: InvoiceParsedDataResponse) => {
+    setIsFileParsing(false);
+    setInvoiceDetails((prev) => ({
+      ...prev,
+      invoiceNumber: response?.invoiceNumber ?? prev.invoiceNumber,
+      invoiceAmount: response?.invoiceAmount ?? prev.invoiceAmount,
+      invoiceDate:
+        parseDate(response?.invoiceDate)?.toDate() ?? prev?.invoiceDate,
+      dueDate: parseDate(response?.dueDate)?.toDate() ?? prev?.dueDate,
+      note: !isUndefined(response?.note) ? response?.note : '',
+    }));
+  };
+
   React.useEffect(() => {
     if (fetchOrdersResponse?.isSuccess) {
       const orders = fetchOrdersResponse?.data?.order?.filter(
@@ -553,20 +567,6 @@ export const UploadInvoiceScreen: React.FC<
       ]);
     }
   }, [fetchOrdersResponse]);
-
-  const uploadSuccess = (response: InvoiceParsedDataResponse) => {
-    console.log('uploadSuccess', response);
-    setIsFileParsing(false);
-    setInvoiceDetails((prev) => ({
-      ...prev,
-      invoiceNumber: response?.invoiceNumber ?? prev.invoiceNumber,
-      invoiceAmount: response?.invoiceAmount ?? prev.invoiceAmount,
-      invoiceDate:
-        parseDate(response?.invoiceDate)?.toDate() ?? prev?.invoiceDate,
-      dueDate: parseDate(response?.dueDate)?.toDate() ?? prev?.dueDate,
-      note: !isUndefined(response?.note) ? response?.note : '',
-    }));
-  };
 
   React.useEffect(() => {
     if (!isEmpty(uploadedFiles)) {
@@ -668,8 +668,10 @@ export const UploadInvoiceScreen: React.FC<
           type: ErrorVariants.SUCCESS,
         })
       );
-
-      navigation.canGoBack() && navigation.goBack();
+      // @ts-ignore
+      navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+        screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+      });
     }
     if (createInvoiceResponse2?.isError) {
       setUploadButtonLoading(false);
