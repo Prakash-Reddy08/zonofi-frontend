@@ -766,7 +766,7 @@ export const OrderDetailsEditScreen: React.FC<
       {allowAccept && renderFooter()}
       <OrderDetailsEditModalGroup
         downloadId={orderId}
-        variant={isPOFile ? 'order' : 'po'}
+        variant={!isPOFile ? 'order' : 'po'}
         invoices={[]}
         orderNumber={orderId}
         orderFileName={orderId}

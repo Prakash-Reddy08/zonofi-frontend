@@ -703,6 +703,9 @@ export const UploadInvoiceScreen: React.FC<
     } else {
       getOrders();
     }
+  }, [route?.params]);
+
+  React.useEffect(() => {
     if (route.params?.isFromSharedIntent && sharedIntent) {
       const updatedUploadedFile = async () => {
         const fileData = await ReactNativeBlobUtil.fs.readFile(
@@ -719,7 +722,7 @@ export const UploadInvoiceScreen: React.FC<
       };
       updatedUploadedFile();
     }
-  }, [route?.params]);
+  }, [route?.params?.isFromSharedIntent, sharedIntent]);
 
   const InvoiceDocument = () => (
     <View
