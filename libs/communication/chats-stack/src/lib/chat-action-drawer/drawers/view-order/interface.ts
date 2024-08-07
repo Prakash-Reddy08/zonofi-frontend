@@ -17,6 +17,7 @@ export interface OrderData {
   customerId: string;
   customerName: string;
   notifyToBuyer: boolean;
+  cfaId?: string;
 }
 
 export interface OrderDataLine {
