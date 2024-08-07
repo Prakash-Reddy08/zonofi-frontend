@@ -25,8 +25,8 @@ export const useNotificationServices = () => {
     try {
       const channelId = await createChannel();
       await notifee.displayNotification({
-        title: `<p style="color: #589981;"><b>${title}</b></p>`,
-        body: `<p style="color: #172B4D;">${body}</p>`,
+        title,
+        body,
         android: {
           channelId,
           smallIcon: 'ic_launcher',
