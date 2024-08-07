@@ -167,7 +167,7 @@ export const useErpDataSyncList = () => {
                 height={18}
                 width={18}
                 wrapperStyle={{
-                  padding: '6px',
+                  padding: '8px',
                 }}
               />
             ) : (
@@ -197,7 +197,7 @@ export const useErpDataSyncList = () => {
     downloadFileAPI({
       id: id,
       params: {
-        sellerWorkspaceId: '',
+        sellerWorkspaceId: workspaceId,
         sendSSE: false,
       },
     });
@@ -214,8 +214,12 @@ export const useErpDataSyncList = () => {
   }, [pageNo, pageSize]);
 
   useEffect(() => {
-    if (downloadFileAPIResponse?.isSuccess) {
+    if (
+      downloadFileAPIResponse?.isSuccess &&
+      downloadFileAPIResponse?.data?.data?.signedUrl?.signedURL
+    ) {
       console.log('downloadFileAPIResponse: ', downloadFileAPIResponse);
+      window.open(downloadFileAPIResponse?.data?.data?.signedUrl?.signedURL);
     }
   }, [downloadFileAPIResponse]);
 
