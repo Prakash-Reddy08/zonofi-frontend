@@ -86,20 +86,6 @@ const TemplateComponentsMap: Record<TemplateKeys, TemplateComponents> = {
       text: '🏠 {{5}}\n-------------------------------------------------\n🛒 *New Order Created 🎉*\n\nYour order is ready for submission. Please review and submit\n\n*Your Requirement is*\n{{1}}\n{{2}}\n📦 Total SKUs: {{3}}\n{{4}}\n\nTeam {{5}}',
       type: 'BODY',
     },
-    {
-      buttons: [
-        {
-          url: 'https://app.zono.money/{{1}}',
-          text: 'Review And Edit',
-          type: 'URL',
-        },
-        {
-          text: 'I Confirm',
-          type: 'QUICK_REPLY',
-        },
-      ],
-      type: 'BUTTONS',
-    },
   ],
   payment_request_with_invoices: [
     {

@@ -16,6 +16,7 @@ import { Button } from '@mui/material';
 import { ImageView } from './image-view';
 import './message-template.scss';
 import { ReplyView } from './reply-view';
+import { MessageTag } from './message-tag';
 
 const MessageTemplateView = forwardRef(
   (props: MessageTemplateProps, ref: Ref<HTMLDivElement>) => {
@@ -35,6 +36,7 @@ const MessageTemplateView = forwardRef(
       template,
       isForwarded,
       repliedForMessage,
+      tag,
     } = useGetMessageData(envelope);
 
     const renderedComponents = useRenderComponent(
@@ -72,6 +74,7 @@ const MessageTemplateView = forwardRef(
         {repliedForMessage && (
           <ReplyView envelope={repliedForMessage} scrollToItem={scrollToItem} />
         )}
+        <MessageTag text={tag} />
         {renderedComponents}
         <span
           className="chat-flexRowAlCenter message-footer comms-font-size-mini"

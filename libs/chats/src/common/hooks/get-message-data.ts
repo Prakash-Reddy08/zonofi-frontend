@@ -9,6 +9,7 @@ import {
 import {
   MessageEnvelope,
   MessageType,
+  OrderMessage,
   displayDateTime,
   hash,
   theme,
@@ -83,6 +84,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     type = MessageType.TEXT,
     text,
     userDetails,
+    data,
   } = message || {};
 
   const loggedInUserId = getUserData(store.getState()).id;
@@ -122,6 +124,14 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     ? 'receiver'
     : getMessageVariant(uuid || publisher, channel);
 
+  let tag = '';
+
+  if ((data as OrderMessage)?.userType === 'Sales') {
+    tag = `Order Created By ${
+      data?.user?.firstName || data?.userDetails?.firstName
+    } - Sales Rep`;
+  }
+
   return {
     deleted,
     variant,
@@ -142,5 +152,6 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     connectedThread,
     msgId,
     repliedForMessage,
+    tag,
   };
 };

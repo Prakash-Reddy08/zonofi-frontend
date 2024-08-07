@@ -54,4 +54,5 @@ export const orderSchema = z.object({
   orderDate: z.string().optional(),
   whatsappToken: z.string().optional(),
   whatsappPhoneNumberId: z.string().optional(),
+  userType: z.string().optional(),
 });

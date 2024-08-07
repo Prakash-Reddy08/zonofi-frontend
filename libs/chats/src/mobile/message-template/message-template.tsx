@@ -16,6 +16,7 @@ import { conversationStyles } from '../styles';
 import { ImageView } from './image-view';
 import { DocumentView } from './document-view';
 import { ReplyView } from './reply-view';
+import { MessageTag } from './message-tag';
 
 interface MessageTemplateNativeProps extends MessageTemplateProps {
   onLongPress: () => void;
@@ -41,6 +42,7 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
     template,
     isForwarded,
     repliedForMessage,
+    tag,
   } = useGetMessageData(envelope);
 
   const renderedComponents = useRenderComponent(
@@ -77,6 +79,7 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
       {repliedForMessage && (
         <ReplyView envelope={repliedForMessage} scrollToItem={scrollToItem} />
       )}
+      <MessageTag text={tag} />
       {renderedComponents}
       <View style={[conversationStyles.flexRowAlCenter]}>
         {variant === 'sender' && (

@@ -3,6 +3,7 @@
   padding: 4px;
   max-width: 250px;
   box-sizing: border-box;
+  position: relative;
 
   @media screen and (max-width: 1440px) {
     .message-template {
@@ -26,6 +27,18 @@
 
   .user-name {
     padding: 4px 12px;
+  }
+
+  .message-tag {
+    position: absolute;
+    z-index: 10;
+
+    .tag-text {
+      border-radius: 4px;
+      padding: 2px 4px;
+      background: rgb(250, 196, 183);
+      color: rgb(123, 56, 38);
+    }
   }
 
   .image-wrapper {
