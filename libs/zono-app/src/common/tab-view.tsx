@@ -97,7 +97,7 @@ export const TabView: React.FC<TabViewProps> = ({
   viewBackgroundColor = colors['lightTheme'].background,
   headerProps,
   initialPagePosition = 0,
-  scrollEnabled = false,
+  scrollEnabled = true,
 }) => {
   const scrollAnimatedSharedValue = useSharedValue(initialPagePosition);
   const [height, setHeight] = React.useState(10);
