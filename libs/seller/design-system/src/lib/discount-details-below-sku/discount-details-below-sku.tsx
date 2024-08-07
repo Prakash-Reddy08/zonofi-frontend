@@ -9,7 +9,6 @@ import DiscountPopupNew from '../discount-pop-up/discount-pop-up';
 import { Image } from 'react-native';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
-import { DiscountType } from '@zonofi/zono-app';
 
 export interface DiscountDetailsBelowSKUProps {
   handleApplyDiscount: (data: DiscountPayloadData) => void;
