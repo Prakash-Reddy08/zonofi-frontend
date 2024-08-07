@@ -15,7 +15,7 @@ import {
   AllInclusiveTable,
   SHARED_SVGS,
   Button,
-  CustomPopUp,
+  CustomPopUp,  
 } from '@zonofi/shared';
 import React, { Dispatch, SetStateAction } from 'react';
 import './styles.css';
@@ -212,7 +212,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
         headerDivision: item?.orderMetaData?.headDivisionName || '-',
         bouncedQty: '-',
         bouncedAmt: '-',
-        Ztag: <OrderTag orderRes="" itemProp={item?.id} />,
+        Ztag: <OrderTag orderRes={item?.tags} itemProp={item?.id} />,
         invoiceNo: item?.invoice?.invoiceLines?.[0]?.invoiceNumber ?? '-',
         customerName: {
           companyName: item?.customerFirmName || '-',
