@@ -11,6 +11,7 @@ interface FooterProps {
   onClickFirstButton?: () => void;
   secondButtonText: string;
   onClickSecondButton: () => void;
+  isBtnsDisabled?: boolean;
 }
 
 export const Footer = (props: FooterProps) => {
@@ -20,6 +21,7 @@ export const Footer = (props: FooterProps) => {
     secondButtonText,
     onClickFirstButton,
     onClickSecondButton,
+    isBtnsDisabled,
   } = props;
   const { totalValue, mappedValue } = progressBar || {};
   const { theme } = useContext(ThemeContext);
@@ -81,14 +83,14 @@ export const Footer = (props: FooterProps) => {
         {firstButtonText && (
           <div
             className="erp-footer-btn-secondary"
-            onClick={() => onClickFirstButton()}
+            onClick={() => !isBtnsDisabled && onClickFirstButton()}
           >
             {firstButtonText}
           </div>
         )}
         <div
           className="erp-footer-btn-primary"
-          onClick={() => onClickSecondButton()}
+          onClick={() => !isBtnsDisabled && onClickSecondButton()}
         >
           {secondButtonText}
         </div>
