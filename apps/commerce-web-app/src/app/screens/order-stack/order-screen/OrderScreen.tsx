@@ -111,9 +111,14 @@ export const OrderScreen: React.FC = () => {
   const [fetchOrdersEnterlist, ordersEnterlistResponse] =
     useListOrdersMutation();
 
+  
+ 
   const [fetchPo, responsePo] = useListPoOrdersMutation();
   const [fetchPoSearch, poOrderSearchResponse] = useListPoOrdersMutation();
   const [fetchPoEnter, poOrderEnterResponse] = useListPoOrdersMutation();
+  const [selectedOrderIds, setSelectedOrderIds] = useState<
+  { id: ''; refOrderNumber: '' }[]
+>([]);
 
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [sortDirection, setSortDirection] = useState('DESC');
@@ -783,6 +788,8 @@ export const OrderScreen: React.FC = () => {
                 //@ts-ignore
                 data={ordersList}
                 setSortBy={setSortBy}
+                setSelectedIds={setSelectedOrderIds}
+                selectedIds={selectedOrderIds}
                 sortDirection={sortDirection}
                 setSortDirection={setSortDirection}
                 columnConfig={orderColumnConfig}

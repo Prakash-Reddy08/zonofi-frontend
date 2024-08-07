@@ -269,8 +269,9 @@ export const ConversationScreen: React.FC<
     }
     dispatch(updateCurrentChannel(''));
     dispatch(closeChatActionDrawer());
-    navigation.canGoBack && navigation.goBack();
+    navigation.canGoBack() && navigation.goBack();
   };
+
   const isClosedThread = type?.includes('THT') && !isActive;
 
   const canType = useMemo(

@@ -22,7 +22,7 @@ export const ListSearchScreen: React.FC<
   const { type } = route.params;
 
   const onCancel = () => {
-    navigation.canGoBack && navigation.goBack();
+    navigation.canGoBack() && navigation.goBack();
   };
 
   const recentSearchType =
