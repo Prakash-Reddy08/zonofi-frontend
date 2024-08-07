@@ -9,7 +9,11 @@ import {
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import { useMessageInputCore } from '@zonofi/pubnub-common';
-import { getReplyingToMessage, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  getReplyingToMessage,
+  useAppSelector,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-rtk-store';
 import { ReplyMessageView } from './reply-message-view';
 import { isEmpty } from 'lodash';
 import { ACTUAL_HEIGHT, Strings } from '../constants';
@@ -25,8 +29,6 @@ export const MessageInput: React.FC<MessageInputProps> = ({
   typingIndicator = false,
 }) => {
   const {
-    file,
-    setFile,
     isValidInputText,
     loader,
     sendMessage,
@@ -34,10 +36,10 @@ export const MessageInput: React.FC<MessageInputProps> = ({
     text,
     startTypingIndicator,
     stopTypingIndicator,
-    messageType,
-    setMessageType,
     disabled,
   } = useMessageInputCore();
+
+  const loggedInUser = useGetLoggedInUserType();
 
   const inputDisabled = useMemo(
     () => loader || disabled || !isValidInputText(),
@@ -105,15 +107,17 @@ export const MessageInput: React.FC<MessageInputProps> = ({
           globalStyles.gap4,
         ]}
       >
-        <ChatActionsButton
-          isRotated={showActionsMenu}
-          setIsRotated={setShowActionsMenu}
-        />
+        {loggedInUser !== 'distributor' && (
+          <ChatActionsButton
+            isRotated={showActionsMenu}
+            setIsRotated={setShowActionsMenu}
+          />
+        )}
         <View
           style={[
             globalStyles.flex1,
             globalStyles.flexRowAlCenterJcFlexStart,
-            // globalStyles.mH16,
+            globalStyles.mH6,
             globalStyles.pH16,
             globalStyles.borderRd8,
             {

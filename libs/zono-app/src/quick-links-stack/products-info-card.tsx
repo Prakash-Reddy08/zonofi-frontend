@@ -128,7 +128,11 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
         }
         secondSection={
           <View
-            style={[globalStyles.flexRowAlCenterJcFlexStart, globalStyles.mT5]}
+            style={[
+              globalStyles.flexRowAlCenterJcFlexStart,
+              globalStyles.mT5,
+              globalStyles.flexWrap,
+            ]}
           >
             <View style={[globalStyles.flexRowAlBaselineJcStart]}>
               <Text style={[globalStyles.textSecondaryGreyHmedium14]}>
@@ -208,6 +212,8 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                 style={[
                   globalStyles.flexRowAlCenterJcSpaceBetn,
                   globalStyles.mT12,
+                  globalStyles.flexWrap,
+                  globalStyles.gap8,
                 ]}
               >
                 <View style={[globalStyles.flexRowAlBaselineJcStart]}>

@@ -203,7 +203,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): ComOrderData => {
     customerName: customerFirmName || customerName,
     total: Number(total),
     notifyToBuyer: Boolean(notifyToBuyer),
-    cfaId: lines[0].cfaId,
+    cfaId: lines[0]?.cfaId,
   };
 };
 

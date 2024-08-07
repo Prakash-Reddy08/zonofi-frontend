@@ -260,6 +260,8 @@ export const ChatDrawerForCreateCampaign: React.FC<
     const filename = fileName.replace(/\.[^/.]+$/, '') + '.png';
     return new File([blob], filename, { type: 'image/png' });
   };
+  const cropperWidth =  369;
+  const cropperHeight = (9 / 16) * cropperWidth;
 
   const fetchCreateCampaign = () => {
     const formData = new FormData();
@@ -472,6 +474,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                   onMouseDown={handleMouseDown}
                   onWheel={handleWheel}
                   ref={cropperRef}
+                  style={{height: cropperHeight, width: cropperWidth}}
                 />
                 <div className="campaign-zoom-container">
                   <div
