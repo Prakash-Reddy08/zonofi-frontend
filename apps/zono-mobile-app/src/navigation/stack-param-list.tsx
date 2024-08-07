@@ -394,10 +394,8 @@ export type PrincipalStackNavProps<T extends keyof PrincipalStackParamList> = {
  * @property ChannelsScreen - Represents the Channels screen with no navigation parameters.
  */
 export type QuickLinksStackParamList = {
-  ZonoMoneyScreen: undefined;
   LedgerScreen: undefined;
   LedgerDetailsScreen: { id: number; docNumber: string };
-  ChannelsScreen: undefined;
   ProductsScreen: { id: number; isHideAddToCartOrOrder?: boolean };
   OrdersScreen: {
     bottomInsets: number;

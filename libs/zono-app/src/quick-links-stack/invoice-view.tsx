@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { DateRange } from '../types';
 import { usePagination } from '../helpers';
 import {
@@ -14,6 +14,7 @@ import {
   updateSelectedInvoiceStatus,
   dispatch,
   getSelectedInvoiceStatus,
+  clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { isEmpty } from 'lodash';
@@ -30,6 +31,9 @@ import { EmptyStateView, ListShimmerLoader } from '../common';
 import { SVGS } from '../assets';
 import { FlashList } from '@shopify/flash-list/src';
 import { ScrollView } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
+import { ZONOAPPROUTES } from '../constants';
+import { useNavigation } from '@react-navigation/native';
 
 interface InvoiceViewProps {
   dateRange: DateRange;
@@ -51,6 +55,7 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
     }, 2000);
   }, []);
 
+  const navigation = useNavigation();
   const { paginate, config, pageNo, nextPage, resetPageNo } = usePagination();
   const [loading, setLoading] = useState(false);
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
@@ -169,9 +174,36 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
     }
   };
 
+  const onInfoCardPress = (item: Invoice) => {
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      screen: ZONOAPPROUTES.INVOICE_DETAILS_SCREEN,
+      params: {
+        id: item?.id,
+      },
+    });
+  };
+
   const renderItem = React.useCallback(({ item, index }) => {
-    return <InvoiceInfoCard key={index} item={item} screen={screen} />;
+    return (
+      <InvoiceInfoCard
+        key={index}
+        item={item}
+        screen={screen}
+        onInfoCardPress={
+          screen === 'payment' ? () => {} : () => onInfoCardPress(item)
+        }
+      />
+    );
   }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        dispatch(clearAppliedFilter());
+      };
+    }, [])
+  );
 
   return (
     <>

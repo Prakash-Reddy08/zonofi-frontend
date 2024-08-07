@@ -350,12 +350,12 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
         {showNotify ? (
           <button
             style={{
-              backgroundColor: notifyToBuyerFlag ? '#4481B4' : 'grey',
+              backgroundColor: notifyToBuyerFlag ? 'rgb(52, 167, 232)' : 'grey',
               borderRadius: 44,
               color: '#FFFFFF',
               cursor: notifyToBuyerFlag ? 'pointer' : 'not-allowed',
               border: notifyToBuyerFlag
-                ? '1px solid #4481B4'
+                ? '1px solid rgb(52, 167, 232)'
                 : '1px solid grey',
               borderWidth: highlightBtn === 'notify' ? 2 : 1,
               padding: highlightBtn === 'notify' ? 7 : 8,

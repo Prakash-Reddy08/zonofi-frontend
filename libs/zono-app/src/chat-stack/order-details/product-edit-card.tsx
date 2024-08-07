@@ -244,7 +244,8 @@ export const ProductEditCard: React.FC<Props> = ({
                 style={[globalStyles.flexRow, globalStyles.gap4]}
                 disabled={Boolean(!data?.productVariantId)}
                 onPress={() => {
-                  onOpenOrderLineDetailModal(data);
+                  onOpenOrderLineDetailModal &&
+                    onOpenOrderLineDetailModal(data);
                 }}
               >
                 <Text
@@ -255,13 +256,15 @@ export const ProductEditCard: React.FC<Props> = ({
                 >
                   {getCalculatedAmount(String(data.total || 0))}
                 </Text>
-                <Icon
-                  type={'feather'}
-                  name={'info'}
-                  size={15}
-                  style={[globalStyles.pT2]}
-                  color={colors['lightTheme'].black}
-                />
+                {onOpenOrderLineDetailModal && (
+                  <Icon
+                    type={'feather'}
+                    name={'info'}
+                    size={15}
+                    style={[globalStyles.pT2]}
+                    color={colors['lightTheme'].black}
+                  />
+                )}
               </TouchableOpacity>
             </View>
             <View style={[globalStyles.flex1, isEditable && globalStyles.gap4]}>

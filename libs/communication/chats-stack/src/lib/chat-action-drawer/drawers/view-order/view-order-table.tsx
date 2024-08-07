@@ -29,6 +29,7 @@ import {
   Paper,
   Popper,
 } from '@mui/material';
+import './view-order.scss';
 
 interface ViewOrderTableProps {
   columnConfig: Record<string, ColumnConfig>;
@@ -377,6 +378,12 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                       '&.MuiButton-root:hover': {
                         background: '#DCF0FB 0% 0% no-repeat padding-box',
                       },
+                      '&.MuiButton-root:active': {
+                        background: '#DCF0FB 0% 0% no-repeat padding-box',
+                      },
+                      '&.MuiButton-root:focus': {
+                        background: '#DCF0FB 0% 0% no-repeat padding-box',
+                      },
                       padding: '0px 0px',
                       minWidth: '32px',
                       marginRight: '12px',
@@ -415,13 +422,17 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                     gap: 0,
                     backgroundColor: '#fff',
                     border: '1px solid #efefef',
-                    boxShadow: '0px 2px 10px 3px #0000001c',
+                    boxShadow: '0px 4px 6px #0000001c',
+                    padding:'0px 0',
+                    borderTopLeftRadius:'4px',
+                    borderBottomLeftRadius:'4px',
+                    borderTopRightRadius:'4px',
                   }}
                 >
                   {item.poFileLineId && (
-                    <div
+                    <div id='total_del_replace_sec'
                       style={{
-                        padding: 8,
+                        padding: '10px 16px',
                         cursor: 'pointer',
                         display: 'flex',
                         gap: 10,
@@ -445,9 +456,9 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                     </div>
                   )}
                   {hasMoreThanOneItem && (
-                    <div
+                    <div id='total_del_replace_sec'
                       style={{
-                        padding: 8,
+                        padding: '6px 16px',
                         cursor: 'pointer',
                         display: 'flex',
                         gap: 4,
@@ -547,17 +558,27 @@ const InputField = ({
   isMappedLine: number | undefined;
   disabled?: boolean;
 }) => {
-  const [val, setVal] = useState(
-    initialVal !== undefined ? initialVal?.toString() : 0
-  );
-  const ref = useRef(null);
+  // const [val, setVal] = useState(
+  //   initialVal !== undefined ? initialVal?.toString() : 0
+  // );
+  const [val, setVal] = useState<string>(initialVal !== undefined ? initialVal.toString() : '0');
+  
+  // const ref = useRef(null);
+  const ref = useRef<HTMLInputElement>(null);
 
+  // useEffect(() => {
+  //   if (activeInput) {
+  //     ref.current.focus();
+  //     ref.current.select();
+  //   }
+  // }, [activeInput]);
   useEffect(() => {
-    if (activeInput) {
+    if (activeInput && ref.current) {
       ref.current.focus();
-      ref.current.select();
+      // Move cursor to the end of the input field on focus
+      ref.current.setSelectionRange(val.length, val.length); // COMMENT: Set cursor position to end
     }
-  }, [activeInput]);
+  }, [activeInput, val]);
 
   return (
     <div
@@ -570,6 +591,7 @@ const InputField = ({
       <div
         style={{
           display: 'flex',
+          userSelect: 'none',
           borderRadius: 4,
           borderWidth: 1,
           borderColor: activeInput ? '#0067FF' : '#DCDFE4',
@@ -579,9 +601,17 @@ const InputField = ({
           alignItems: 'center',
           opacity: isMappedLine ? 1 : 0,
         }}
+        // onClick={() => {
+        //   setActiveRowInput(itemIndex);
+        //   setActiveInputType(activeInputType);
+        // }}
         onClick={() => {
           setActiveRowInput(itemIndex);
           setActiveInputType(activeInputType);
+          // Move cursor to the end of the input field when clicked
+          if (ref.current) {
+            ref.current.setSelectionRange(val.length, val.length); // COMMENT: Set cursor position to end on click
+          }
         }}
       >
         {prefix && (
@@ -595,6 +625,7 @@ const InputField = ({
         <input
           style={{
             border: 'none',
+            userSelect: 'none',
             textAlign: prefix ? 'left' : 'center',
             width: '100%',
             background: 'inherit',

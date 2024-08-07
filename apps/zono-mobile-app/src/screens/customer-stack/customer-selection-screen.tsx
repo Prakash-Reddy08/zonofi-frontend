@@ -253,7 +253,7 @@ export const CustomerSelectionScreen: React.FC<
       <StatusBar backgroundColor={colors['lightTheme'].homeScreen.header} />
       <TopHeader
         headerText="Customers"
-        onGoBack={navigation.canGoBack && navigation.goBack}
+        onGoBack={navigation.canGoBack() && navigation.goBack}
         subHeaderText={`${DATA.length || 0} ${'Customers'}`}
         onSearchClick={onSearchModalPress}
         onFilterClick={!isSales && showFilter}
