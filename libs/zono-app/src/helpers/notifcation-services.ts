@@ -113,10 +113,6 @@ export const useNotificationServices = () => {
   const onMessagingInitialNotification = async () => {
     const notification = await messaging().getInitialNotification();
     if (notification?.data) {
-      console.log(
-        'Initial Firebase notification received::-------->128',
-        notification.data
-      );
       handleNotificationPress(notification.data);
     }
   };
@@ -124,20 +120,12 @@ export const useNotificationServices = () => {
   // Handle notifications when the app is in the background
   const onBackgroundNotification = () => {
     return messaging().onNotificationOpenedApp(async (remoteMessage) => {
-      console.log(
-        'Background notification opened::-------->136',
-        remoteMessage.data
-      );
       handleNotificationPress(remoteMessage.data);
     });
   };
 
   // const onBackgroundDisplayNotification = () => {
   //   return messaging().setBackgroundMessageHandler(async (remoteMessage) => {
-  //     console.log(
-  //       'Background notification opened::-------->150',
-  //       remoteMessage.data
-  //     );
   //     await displayNotification(
   //       remoteMessage.notification.title,
   //       remoteMessage.notification.body,
