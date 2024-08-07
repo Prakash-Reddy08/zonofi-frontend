@@ -11,6 +11,7 @@ import {
   BottomSheetModalWrapper,
   SVGS,
   SearchEmptyView,
+  SharedIntentActionType,
   SharedIntentView,
   Strings,
   ThreadMemberItem,
@@ -55,6 +56,64 @@ export const SharedIntentModal = forwardRef(
     const statusBarHeight = insets.top;
     const sharedIntent = useAppSelector(getSharedIntent);
     const [selectedTab, setSelectedTab] = React.useState(0);
+    const [actionType, setActionType] = React.useState<SharedIntentActionType>(
+      SharedIntentActionType.SEND_IMAGE
+    );
+
+    const onUploadInvoice = () => {
+      // @ts-ignore
+      navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+        screen: ZONOAPPROUTES.UPLOAD_INVOICE_SCREEN,
+        params: {
+          customerId: getChannelDetailsResponse?.data?.customerId,
+          isFromSharedIntent: true,
+        },
+      });
+      onClose?.();
+      setSelectedIds([]);
+    };
+    const onCreateOrder = () => {
+      // onClose?.();
+      setSelectedIds([]);
+    };
+
+    const onSendAsImage = () => {
+      // onClose?.();
+      setSelectedIds([]);
+    };
+
+    const actionDetails = React.useMemo(() => {
+      switch (actionType) {
+        case SharedIntentActionType.CREATE_ORDER:
+          return {
+            title: Strings.CREATE_ORDER,
+            subtitle: Strings.CUSTOMER_THREAD_SELECT_TEXT_X.replace(
+              'X',
+              'create order'
+            ),
+            onAction: onCreateOrder,
+          };
+        case SharedIntentActionType.UPLOAD_INVOICE:
+          return {
+            title: Strings.UPLOAD_INVOICE,
+            subtitle: Strings.CUSTOMER_THREAD_SELECT_TEXT_X.replace(
+              'X',
+              'upload invoce'
+            ),
+            onAction: onUploadInvoice,
+          };
+        case SharedIntentActionType.SEND_IMAGE:
+          return {
+            title: Strings.SEND_AS_IMAGE,
+            subtitle: Strings.CUSTOMER_THREAD_SELECT_TEXT_X.replace(
+              'X',
+              'send image'
+            ),
+            onAction: onSendAsImage,
+          };
+      }
+    }, [actionType]);
+
     const snapPoints = useMemo(
       () => [selectedTab == 0 ? '62%' : '90%'],
       [selectedTab]
@@ -75,10 +134,7 @@ export const SharedIntentModal = forwardRef(
 
     const { fetchChannelDetails, getChannelDetailsResponse } =
       useFetchChannelDetails();
-    const onThreadPress = (id: string) => {
-      // setLoadingUserId(id);
-      // setLoader(true);
-    };
+
     const customerThread = React.useMemo(
       () =>
         allThreads
@@ -150,7 +206,6 @@ export const SharedIntentModal = forwardRef(
         setSelectedIds([id]);
       }
     };
-    const handleListEnd = () => {};
     const renderContent = () => {
       if (!!searchTerm && list[0]?.data?.length === 0) {
         return <SearchEmptyView />;
@@ -162,7 +217,6 @@ export const SharedIntentModal = forwardRef(
           onItemPress={onItemPress}
           showSpace={list.length - 1}
           list={list}
-          onListEnd={handleListEnd}
           listBackgroundColor={colors['lightTheme'].white}
         />
       );
@@ -176,23 +230,12 @@ export const SharedIntentModal = forwardRef(
         const sellerworkspaceId =
           selectedPrincipal?.principalWorkspaceId || workspaceId;
 
-        const navigateToUploadInvoice = () => {
-          // @ts-ignore
-          navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
-            screen: ZONOAPPROUTES.UPLOAD_INVOICE_SCREEN,
-            params: {
-              customerId: getChannelDetailsResponse?.data?.customerId,
-              isFromSharedIntent: true,
-            },
-          });
-          onClose?.();
-        };
         fetchChannelDetails(
           selectedThread?.id,
           workspaceId,
           sellerworkspaceId,
-          navigateToUploadInvoice,
-          navigateToUploadInvoice
+          actionDetails.onAction,
+          actionDetails.onAction
         );
       }
     };
@@ -214,6 +257,7 @@ export const SharedIntentModal = forwardRef(
       >
         <BottomSheetView style={[globalStyles.flex1]}>
           <PagerView
+            scrollEnabled={false}
             initialPage={0}
             ref={pagerViewRef}
             style={globalStyles.flex1}
@@ -226,13 +270,15 @@ export const SharedIntentModal = forwardRef(
               key={1}
               onClose={onClose}
               sharedIntent={sharedIntent}
-              onPressItem={() => {
+              onPressItem={(actionType: SharedIntentActionType) => {
+                setActionType(actionType);
                 pagerViewRef?.current?.setPage(1);
               }}
             />
             <ThreadSelectionView
               key={2}
-              title={Strings.UPLOAD_INVOICE}
+              title={actionDetails.title}
+              subTitle={actionDetails.subtitle}
               leftText={Strings.BACK}
               rightText={Strings.NEXT}
               isEnableRightPress={Boolean(selectedIds.length)}

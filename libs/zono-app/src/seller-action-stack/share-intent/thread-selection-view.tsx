@@ -9,6 +9,7 @@ import { AnimatedSearchBar } from '../../common';
 import { Strings } from '../../constants';
 import { Divider } from 'react-native-paper';
 import { ScrollView } from 'react-native';
+import { SharedIntentActionType } from '../../types';
 
 interface ThreadSelectionViewProps {
   title: string;
@@ -22,6 +23,7 @@ interface ThreadSelectionViewProps {
   onCrossIconPress?: () => void;
   recentSearchTypes?: RecentSearchTypes;
   isEnableRightPress?: boolean;
+  subTitle: string;
 }
 
 export const ThreadSelectionView: React.FC<ThreadSelectionViewProps> = ({
@@ -36,6 +38,7 @@ export const ThreadSelectionView: React.FC<ThreadSelectionViewProps> = ({
   onCrossIconPress,
   recentSearchTypes,
   isEnableRightPress,
+  subTitle,
 }) => {
   return (
     <>
@@ -112,7 +115,7 @@ export const ThreadSelectionView: React.FC<ThreadSelectionViewProps> = ({
           { color: colors['lightTheme'].darkGrey },
         ]}
       >
-        {Strings.CUSTOMER_THREAD_SELECT_TEXT_X.replace('X', 'upload invoice')}
+        {subTitle}
       </Text>
       <View style={[globalStyles.flex1]}>{content}</View>
     </>

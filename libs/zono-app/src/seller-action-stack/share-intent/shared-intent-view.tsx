@@ -9,11 +9,12 @@ import { Text } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
 import { LayoutChangeEvent } from 'react-native';
+import { SharedIntentActionType } from '../../types';
 
 interface SharedIntentViewProps {
   onClose: () => void;
   sharedIntent: SharedIntent;
-  onPressItem: () => void;
+  onPressItem: (type: SharedIntentActionType) => void;
 }
 
 export const SharedIntentView: React.FC<SharedIntentViewProps> = ({
@@ -28,14 +29,17 @@ export const SharedIntentView: React.FC<SharedIntentViewProps> = ({
     {
       icon: <SVGS.CreateOrderSmall />,
       text: Strings.CREATE_ORDER,
+      type: SharedIntentActionType.CREATE_ORDER,
     },
     {
       icon: <SVGS.InvoiceUploadSmall />,
       text: Strings.UPLOAD_AS_INVOICE,
+      type: SharedIntentActionType.UPLOAD_INVOICE,
     },
     {
       icon: <SVGS.GalleryBlueSmall />,
       text: Strings.SEND_AS_IMAGE,
+      type: SharedIntentActionType.SEND_IMAGE,
     },
   ];
 
@@ -123,7 +127,7 @@ export const SharedIntentView: React.FC<SharedIntentViewProps> = ({
                 globalStyles.pL14,
                 globalStyles.pV16,
               ]}
-              onPress={onPressItem}
+              onPress={() => onPressItem(item.type)}
             >
               <View style={[globalStyles.flexRowAlCenter, globalStyles.gap8]}>
                 <View
