@@ -16,12 +16,25 @@ import {
   getCurrentChannel,
   getPrincipalWorkspaceDetails,
   SchemeTypes,
+  ListInputItemOptions,
+  StringInputItemOptions,
+  getPaginationKey,
+  updatePaginationKey,
+  dispatch,
+  getSearchKey,
+  getAppliedFilters,
+  getSelectedFilterIds,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { getFormattedAmount, titleTruncate } from '@zonofi/common';
 import _ from 'lodash';
-import { EmptyView, OfferTooltip } from '@zonofi/seller-design-system';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+  EmptyView,
+  OfferTooltip,
+} from '@zonofi/seller-design-system';
 
 interface ProductDetailsProps {
   setSelectedIds: React.Dispatch<React.SetStateAction<number[]>>;
@@ -33,53 +46,83 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
   selectedIds,
 }) => {
   const { theme } = useContext(ThemeContext);
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const pagination = useAppSelector(getPaginationKey);
   const [fetchProducts, productsResponse] = useGetProductsListMutation();
   const currentChannel = useAppSelector(getCurrentChannel);
-  const [searchKey, setSearchKey] = useState<string>('');
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const [searchActive, setSearchActive] = useState<boolean>(false);
   const [openLock, setOpenLock] = useState({
     open: false,
     id: 0,
   });
+  const searchKey = useAppSelector(getSearchKey);
+  const [pageNo, setPageNo] = useState(1);
+  const [pageSize, setPageSize] = useState(pagination ?? 20);
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
   const columnConfig = useAppSelector(
     getConfigByTableKey('chatActionViewProducts')
   );
 
-  const searchInputRef = useRef(null);
-
-  const onSearchHandler = (value: string) => {
-    setSearchKey(value);
-    setSearchActive(true);
-  };
-
   const fetchProductDetails = () => {
+    const selectedFilters = appliedFilters?.listInputItem
+      ? Object.entries(appliedFilters?.listInputItem)
+      : [];
+    const skuCode = appliedFilters?.stringInputItem
+      ? appliedFilters?.stringInputItem[StringInputItemOptions.skuCode]
+      : '';
+    const findSchemes = selectedFilters.find((x) => x[0] === 'Scheme Type');
+
+    const selectedSchemes = !_.isUndefined(findSchemes) ? findSchemes[1] : [];
     fetchProducts({
       workspaceId: selectedPrincipal?.sellerId,
       params: {
-        pageNo: 1,
-        pageSize: 100,
+        pageNo: pageNo,
+        pageSize: pageSize,
         customerId: currentChannel?.customerId,
       },
       body: {
         searchKey: searchKey,
         includeFacets: true,
+        skuCode: skuCode,
         includeDivisions: true,
         includeCategoryCodesList: true,
         includeCfas: true,
         sortDirection: sortDirection,
+        categoryCodes: getSelectedIds(ListInputItemOptions.categories),
+        divisionIds: getSelectedIds(ListInputItemOptions.divisions),
+        cfaIds: getSelectedIds(ListInputItemOptions.cfa),
+        schemeType: selectedSchemes
+          ?.filter((x) => x.selected)
+          .map((x) => {
+            if (x.value === 'Free Product') {
+              return 'buy_x_get_y_free';
+            } else {
+              return 'product_discount';
+            }
+          }),
         sortBy: sortBy,
       },
-      dispatchFilter: false,
+      dispatchFilter: true,
     });
   };
 
   useEffect(() => {
     fetchProductDetails();
-  }, [searchKey, sortBy, sortDirection]);
+  }, [
+    searchKey,
+    sortBy,
+    sortDirection,
+    pageNo,
+    pageSize,
+    Object.keys(appliedFilters)?.length && appliedFilters,
+  ]);
+
+  React.useEffect(() => {
+    setPageNo(1);
+  }, [Object.keys(appliedFilters)?.length && appliedFilters]);
 
   const getFilteredData = (data: Product[]) => {
     return data?.filter(
@@ -111,43 +154,60 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
     },
   };
 
+  const onSelectPage = (pageSize: number) => {
+    dispatch(updatePaginationKey(pageSize));
+    setPageSize(pageSize);
+    setPageNo(1);
+  };
+
   const renderProductListHeader = () => (
     <div className="product-list-header">
-      <div className="product-header-left">
-        <div style={theme.fontConfig.semiBold}>Products list</div>
-        <div
-          style={{
-            ...theme.fontConfig.regular,
-            ...globalStyles.font12,
-            color: '#676769',
-          }}
-        >
-          Search products and add to the campaign
-        </div>
-      </div>
-      <div className="search-container">
-        <div className="search_bar">
-          <COMMS_SVGS.Search className="icon" />
-          <input
-            onChange={(e) => {
-              onSearchHandler(e.target.value);
-            }}
-            placeholder={'Search SKU Code, Product title'}
-            style={theme.fontConfig.regular}
-            value={searchKey}
-            ref={searchInputRef}
-          />
-          {(searchKey?.length !== 0 || searchActive) && (
-            <COMMS_SVGS.CloseCross
-              className="close-icon"
-              onClick={() => {
-                onSearchHandler('');
-                setSearchActive(false);
-              }}
-            />
-          )}
-        </div>
-      </div>
+      <CustomHeader
+        left={['heading']}
+        right={['search', 'filter', 'break', 'pagination']}
+        heading={{
+          text: 'Products list',
+          fontSize: 16,
+        }}
+        subHeading={{
+          text: 'Search products and add to the campaign',
+          fontSize: 12,
+          textColor: '#676769',
+        }}
+        pagination={{
+          startRecord: productsResponse?.data?.startRecord ?? 0,
+          endRecord: productsResponse?.data?.endRecord ?? 0,
+          totalRecords: productsResponse?.data?.total ?? 0,
+          setPageNo: setPageNo,
+          pageNo: pageNo,
+          lastPage: Math.ceil(
+            productsResponse?.data?.total
+              ? productsResponse?.data?.total
+              : 0 / pageSize
+          ),
+          setPageSize: onSelectPage,
+          pageSize: pageSize,
+        }}
+        filter={{
+          stringInputItemOptions: [StringInputItemOptions.skuCode],
+          listInputItemOptions: [
+            ListInputItemOptions.activeStatus,
+            ListInputItemOptions.divisions,
+            ListInputItemOptions.categories,
+            ListInputItemOptions.cfa,
+            ListInputItemOptions.schemeType,
+          ],
+        }}
+        search={{
+          searchData: [],
+          handleKeyEnter: () => {},
+          showSearchCard: false,
+          isLoading: false,
+          placeholderText: 'Search by Product Name, SKU Code',
+          searchKeyboardHandler: true,
+        }}
+        iconViewColor={theme.table.linearGradient.primary}
+      />
     </div>
   );
 
@@ -497,6 +557,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
   return (
     <div className="product-list-section">
       {renderProductListHeader()}
+      <AppliedSmartFilterView />
       <div className="products-list">
         {productsResponse?.isLoading ? (
           <TableSkeleton columnCount={5} height={'69vh'} />

@@ -86,7 +86,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
   const [sendCampaign, sendCampaignResponse] = useSendCampaignsMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [selectedCampaignType, setSelectedCampaignType] = useState<string>('');
+  const [selectedCampaignType, setSelectedCampaignType] = useState<string>('bookOrders');
 
   const [toastMsg, setToastMsg] = useState<TostMsg>({
     toast: false,
@@ -689,7 +689,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                   variant="outlined"
                   inputProps={{
                     style: { fontSize: 14 },
-                    maxLength: 150,
+                    maxLength: 200,
                   }}
                   InputLabelProps={{ style: { fontSize: 14 } }}
                   InputProps={{
