@@ -888,5 +888,6 @@
   "INVOICE": "Invoice",
   "SELELCTED": "selected",
   "SEND_PRICE": "Send Price",
-  "PRODUCT_SELECTED": "Products selected"
+  "PRODUCT_SELECTED": "Products selected",
+  "PRODUCT": "Product"
 }
