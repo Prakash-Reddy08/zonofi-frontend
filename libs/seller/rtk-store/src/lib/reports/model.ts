@@ -323,7 +323,7 @@ export interface ReportsState {
   selectedCfaList: string[];
 }
 
-export type CustomerCfaReportResponse = CustomerCfaReport[];
+export type CustomerCfaReportResponse = { data: CustomerCfaReport[] };
 export interface CustomerCfaReport {
   sku: string;
   inviteid: string;

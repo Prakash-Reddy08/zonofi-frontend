@@ -86,6 +86,7 @@ const Header = (props: HeaderProps) => {
           }}
           optionList={
             <AllCfaList
+              reportsData={reportsData}
               cfaList={cfaResponse}
               onApplyClick={(options) => {
                 onChange('selectedCfaList', options);

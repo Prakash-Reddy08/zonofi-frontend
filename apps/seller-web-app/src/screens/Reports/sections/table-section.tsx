@@ -60,11 +60,13 @@ const TableSection = (props: TableSectionProps) => {
       sellerWorkspaceId: workSpaceId,
       slot: reportsData.timeFrame === 'Monday' ? '12am to 1pm' : '1pm to 12am',
       inviteId:
-        reportsData.selectedCfaList.length !== 0 && reportsData.selectedCfaList,
+        reportsData.selectedCfaList.length !== 0
+          ? reportsData.selectedCfaList
+          : [],
     });
   }, [reportsData]);
   const getTavbleData = () => {
-    return reportResponse?.data?.map((item) => ({
+    return reportResponse?.data?.data.map((item) => ({
       skuCode: getString(item.sku),
       cfaName: getString(item.customername),
       productTitle: getString(item.productname),
