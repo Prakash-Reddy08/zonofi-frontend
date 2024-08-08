@@ -236,6 +236,14 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
     );
   };
 
+  // Added handleRemoveDiscount function to remove the discount
+  const handleRemoveDiscount = () => {
+    updateDiscount({
+      discountType: 'direct',
+      discount: 0,
+    });
+  };
+
   const handleApplyDiscount = (data: DiscountPayloadData) => {
     updateDiscount({
       discountType: data.discountType,
@@ -251,6 +259,7 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
       {discountDetails && isUserAllowedToEditDiscount && (
         <DiscountDetailsBelowSKU
           handleApplyDiscount={handleApplyDiscount}
+          handleRemoveDiscount={handleRemoveDiscount} // Added prop to pass handleRemoveDiscount
           discountDetails={discountDetails}
         />
       )}
