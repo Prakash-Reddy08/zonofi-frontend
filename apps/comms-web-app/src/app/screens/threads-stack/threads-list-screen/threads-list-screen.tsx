@@ -95,7 +95,10 @@ export const ThreadsListScreen: React.FC = () => {
           showOrderDrawer ? 'threads-conversation-collapse' : ''
         }`}
       >
-        <ConversationView setDetailsDrawer={setDetailsDrawer} />
+        <ConversationView
+          detailsDrawer={detailsDrawerState}
+          setDetailsDrawer={setDetailsDrawer}
+        />
       </div>
       <div
         className={`threads-order-drawer ${
@@ -128,20 +131,24 @@ export const ThreadsListScreen: React.FC = () => {
 
       {detailsDrawerState &&
         actionDrawer.type === ChatActionType.DETAILS &&
-        channel && <ThreadDetailsScreen onClose={(val) => {
-          dispatch(
-            updateChatActionDrawer({
-              open: false,
-              type: ChatActionType.NONE,
-              suggestions: [],
-              entityId: null,
-              tab: 0,
-              customerId: '',
-              timetoken: '',
-            })
-          );
-          setDetailsDrawerState(val)
-        }} />}
+        channel && (
+          <ThreadDetailsScreen
+            onClose={(val) => {
+              dispatch(
+                updateChatActionDrawer({
+                  open: false,
+                  type: ChatActionType.NONE,
+                  suggestions: [],
+                  entityId: null,
+                  tab: 0,
+                  customerId: '',
+                  timetoken: '',
+                })
+              );
+              setDetailsDrawerState(val);
+            }}
+          />
+        )}
 
       {actionToastData.visibility && (
         <MultiToast
