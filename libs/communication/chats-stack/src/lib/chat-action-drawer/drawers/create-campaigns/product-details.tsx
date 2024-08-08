@@ -146,10 +146,10 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
           : SHARED_SVGS.Neutral
         : SHARED_SVGS.CheckBoxDefault,
     handleCheckboxClick: () => {
-      if (selectedData?.length === selectedIds?.length) {
-        setSelectedIds([]);
+      if (selectedData?.every((x) => selectedIds?.includes(x))) {
+        setSelectedIds(selectedIds?.filter((x) => !selectedData?.includes(x)));
       } else {
-        selectedData && setSelectedIds([...selectedData]);
+        selectedData && setSelectedIds([...selectedIds, ...selectedData]);
       }
     },
   };
