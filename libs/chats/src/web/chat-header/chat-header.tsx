@@ -27,7 +27,7 @@ export const ChatHeader: React.FC<ChatHeaderWebProps> = ({
       className="pn-header chat-flexRowAlCenterJcSpaceBetn"
       style={{ background: theme.chat.header }}
     >
-      <div className="chat-flexRowAlCenter">
+      <div className="chat-flexRowAlCenter" onClick={onOpenDetails}>
         <Avatar
           id={channelId}
           size={'small'}
@@ -45,7 +45,7 @@ export const ChatHeader: React.FC<ChatHeaderWebProps> = ({
             className="comms-font-size-small"
             style={chatStyles.fontRegular10Secondary}
           >
-            {titleTruncate(channelMembersNames, 80)}
+            {titleTruncate(channelMembersNames, 30)}
           </div>
         </div>
       </div>
