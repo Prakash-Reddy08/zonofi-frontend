@@ -7,8 +7,10 @@ import {
   OrderImportSourceEnum,
   store,
   updateChatActionDrawer,
+  updateSelectedMessage,
   useAppSelector,
   useGetLoggedInUserType,
+  getSelectedMessage,
 } from '@zonofi/seller-rtk-store';
 import {
   getFormattedAmount,
@@ -16,7 +18,6 @@ import {
   OrderMessage,
   PaymentMessage,
   MsgTemplate,
-  MessagePayload,
   messageTemplateSchema,
   TemplateParams,
   TemplateComponents,
@@ -26,6 +27,10 @@ import {
   Media,
   PriceListItem,
   ChatActionType,
+  MessageEnvelope,
+  MessageActionType,
+  PaymentInvoiceData,
+  invoiceArraySchema,
 } from '@zonofi/common';
 import moment from 'moment';
 import { isArray, isEmpty, isUndefined } from 'lodash';
@@ -34,6 +39,9 @@ import { TemplateButtonKeys, TemplateKeys } from '../components';
 interface TemplateButtons {
   text: string;
   onPress: () => void;
+  color?: string;
+  condition: boolean;
+  isLoading?: boolean;
 }
 
 const TemplateComponentsMap: Record<TemplateKeys, TemplateComponents> = {
@@ -129,44 +137,81 @@ const TemplateComponentsMap: Record<TemplateKeys, TemplateComponents> = {
   unknown: [{ type: 'BODY', text: 'This message cannot be displayed' }],
 };
 
+interface ButtonPayload {
+  customerId: string;
+  entityId?: string;
+  suggestions?: string[];
+}
+
 const onButtonPress = (
-  type: ChatActionType,
-  customerId: string,
-  entityId: string
+  type: string,
+  props: MessageEnvelope | ButtonPayload
 ) => {
-  dispatch(
-    updateChatActionDrawer({
-      open: true,
-      type,
-      customerId,
-      entityId,
-    })
-  );
+  if (type in ChatActionType) {
+    const payload = props as ButtonPayload;
+    const { customerId, entityId, suggestions } = payload;
+    dispatch(
+      updateChatActionDrawer({
+        open: true,
+        type: type as ChatActionType,
+        customerId,
+        entityId,
+        suggestions,
+      })
+    );
+  } else {
+    const payload = props as MessageEnvelope;
+    dispatch(
+      updateSelectedMessage({
+        action: type as MessageActionType,
+        envelope: payload,
+        isLoading: true,
+      })
+    );
+  }
 };
 
 const TemplateButtonsMap = (
-  customerId: string,
-  entityId: string
+  isDistrbutor: boolean,
+  props: MessageEnvelope | ButtonPayload,
+  isLoading?: boolean
 ): Record<TemplateButtonKeys, TemplateButtons> => ({
   view_order: {
     text: 'View Order',
-    onPress: () =>
-      onButtonPress(ChatActionType.VIEW_ORDER, customerId, entityId),
+    onPress: () => onButtonPress(ChatActionType.VIEW_ORDER, props),
+    condition: true,
   },
   upload_invoice: {
     text: 'Upload Invoice',
-    onPress: () =>
-      onButtonPress(ChatActionType.CREATE_INVOICE, customerId, entityId),
+    onPress: () => onButtonPress(ChatActionType.CREATE_INVOICE, props),
+    condition: isDistrbutor,
   },
   view_invoice: {
     text: 'View Invoice',
-    onPress: () =>
-      onButtonPress(ChatActionType.VIEW_INVOICE, customerId, entityId),
+    onPress: () => onButtonPress(ChatActionType.VIEW_INVOICE, props),
+    condition: true,
   },
   download_invoice: {
     text: 'Download Invoice',
-    onPress: () =>
-      onButtonPress(ChatActionType.DOWNLOAD_INVOICE, customerId, entityId),
+    onPress: () => onButtonPress('download_invoice', props),
+    condition: true,
+    isLoading: isLoading,
+  },
+  confirm_payment: {
+    text: 'Confirm Payment Received',
+    onPress: () => onButtonPress('confirm_payment', props),
+    condition: isDistrbutor,
+  },
+  reject_payment: {
+    text: 'Payment Not Received',
+    onPress: () => onButtonPress('reject_payment', props),
+    color: '#EA0500',
+    condition: isDistrbutor,
+  },
+  review_invoice: {
+    text: 'Review Invoices',
+    onPress: () => onButtonPress(ChatActionType.REVIEW_PAYMENT_INVOICE, props),
+    condition: true,
   },
 });
 
@@ -672,9 +717,9 @@ const getTemplateKey = (status: string): TemplateKeys => {
 };
 
 export const useGetTemplateFromData = (
-  msg: MessagePayload,
-  timetoken: string
+  envelope: MessageEnvelope
 ): { template: MsgTemplate; buttons: TemplateButtons[] } => {
+  const { message } = envelope || {};
   const {
     template = {},
     text = '',
@@ -683,24 +728,49 @@ export const useGetTemplateFromData = (
     type,
     media = [],
     inviteId,
-  } = msg || {};
+  } = message || {};
   const loggedInUserType = useGetLoggedInUserType();
   const workspace = getWorkspace(store.getState());
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const { action, isLoading } = useAppSelector(getSelectedMessage) || {};
   const channel = useAppSelector(getCurrentChannel);
   const { channelName, customerId } = channel;
 
   const msgData = data as any;
   const msgCustomerId = msgData?.inviteId || inviteId || customerId || '';
 
-  const entityIdMap: Record<TemplateButtonKeys, string> = {
-    view_order:
-      msgData?.orderType === OrderImportSourceEnum.MANUAL
-        ? String(msgData?.orderId)
-        : msgData?.poFileId || msgData?.poNumber,
-    upload_invoice: String(msgData?.orderId),
-    view_invoice: msgData?.invoiceId,
-    download_invoice: msgData?.invoiceId,
+  const buttonPropsMap: Record<
+    TemplateButtonKeys,
+    MessageEnvelope | ButtonPayload
+  > = {
+    view_order: {
+      customerId: msgCustomerId,
+      entityId:
+        msgData?.orderType === OrderImportSourceEnum.MANUAL
+          ? String(msgData?.orderId)
+          : msgData?.poFileId || msgData?.poNumber,
+    },
+    upload_invoice: {
+      customerId: msgCustomerId,
+      entityId: String(msgData?.orderId),
+    },
+    view_invoice: {
+      customerId: msgCustomerId,
+      entityId: msgData?.invoiceId,
+    },
+    download_invoice: envelope,
+    confirm_payment: envelope,
+    reject_payment: envelope,
+    review_invoice: {
+      customerId: msgCustomerId,
+      suggestions: invoiceArraySchema.safeParse(msgData?.invoice).success
+        ? (msgData?.invoice as PaymentInvoiceData)?.flatMap((x) =>
+            x.isReminder
+              ? x.docNumber?.replace(' ', '')?.replace(' ', '').split(',') || []
+              : [x.docNumber]
+          )
+        : [],
+    },
   };
 
   const sellerName = useMemo(() => {
@@ -713,15 +783,23 @@ export const useGetTemplateFromData = (
 
   // console.log(timetoken, messageTemplateSchema.safeParse(template));
 
+  const getButtons = (templateName: string) => {
+    if (templateName in TemplateTypeButtonsMap)
+      return TemplateTypeButtonsMap[templateName as TemplateKeys].map(
+        (x) =>
+          TemplateButtonsMap(
+            loggedInUserType === 'distributor',
+            buttonPropsMap[x],
+            action === x && isLoading
+          )[x]
+      );
+    return [];
+  };
+
   if (template && !isEmpty(template)) {
     if (messageTemplateSchema.safeParse(template).success) {
       const curr = Object.keys(template)?.[0];
-      const buttons =
-        curr in TemplateTypeButtonsMap
-          ? TemplateTypeButtonsMap[curr as TemplateKeys].map(
-              (x) => TemplateButtonsMap(msgCustomerId, entityIdMap[x])[x]
-            )
-          : [];
+      const buttons = getButtons(curr);
       return { template, buttons };
     } else if (
       templateParams.safeParse(Object.values(template)?.[0]?.params).success
@@ -730,12 +808,7 @@ export const useGetTemplateFromData = (
       const name = currentTemplate[0] as TemplateKeys;
       const templateParams = currentTemplate[1]?.params || [];
       const templateComponents = TemplateComponentsMap?.[name] || [];
-      const buttons =
-        name in TemplateTypeButtonsMap
-          ? TemplateTypeButtonsMap[name].map(
-              (x) => TemplateButtonsMap(msgCustomerId, entityIdMap[x])[x]
-            )
-          : [];
+      const buttons = getButtons(name);
 
       return {
         template: {
@@ -792,12 +865,7 @@ export const useGetTemplateFromData = (
     const params = TemplateParamsMap[templateName];
     const components = TemplateComponentsMap[templateName];
 
-    const buttons =
-      templateName in TemplateTypeButtonsMap
-        ? TemplateTypeButtonsMap[templateName].map(
-            (x) => TemplateButtonsMap(msgCustomerId, entityIdMap[x])[x]
-          )
-        : [];
+    const buttons = getButtons(templateName);
 
     return {
       template: {

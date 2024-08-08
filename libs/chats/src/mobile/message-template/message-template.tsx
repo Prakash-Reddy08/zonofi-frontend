@@ -103,19 +103,28 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
         )}
         <Text style={[chatStyles.fontRegular10Secondary]}>{msgTime}</Text>
       </View>
-      {buttons.map(({ text, onPress }) => {
-        return (
-          <TouchableOpacity
-            style={[
-              conversationStyles.flexRowAlCenterJcCenter,
-              styles.actionButton,
-            ]}
-            onPress={onPress}
-          >
-            <Text style={[chatStyles.fontSemiBold14Highlight]}>{text}</Text>
-          </TouchableOpacity>
-        );
-      })}
+      {buttons.map(
+        ({
+          text,
+          onPress,
+          color = theme.text.highlight,
+          isLoading = false,
+        }) => {
+          return (
+            <TouchableOpacity
+              style={[
+                conversationStyles.flexRowAlCenterJcCenter,
+                styles.actionButton,
+              ]}
+              onPress={onPress}
+            >
+              <Text style={[chatStyles.fontSemiBold14Highlight, { color }]}>
+                {isLoading ? 'Please Wait...' : text}
+              </Text>
+            </TouchableOpacity>
+          );
+        }
+      )}
     </View>
   );
 };

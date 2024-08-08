@@ -7,6 +7,7 @@ const withInvoiceSchema = z.object({
   invoiceId: z.string(),
   inviteId: z.string(),
   invoiceDate: z.string(),
+  isReminder: z.boolean().optional(),
 });
 
 const withoutInvoiceSchema = z.object({
@@ -14,12 +15,17 @@ const withoutInvoiceSchema = z.object({
   inviteId: z.string(),
 });
 
+export const invoiceArraySchema = z.array(withInvoiceSchema);
+
+const paymentInvoiceSchema = z.union([
+  invoiceArraySchema,
+  withoutInvoiceSchema,
+]);
+
 export const paymentSchema = z.object({
   status: z.string(),
   amount: z.number().optional(),
-  invoice: z
-    .union([z.array(withInvoiceSchema), withoutInvoiceSchema])
-    .optional(),
+  invoice: paymentInvoiceSchema.optional(),
   invoiceUrl: z.string().optional(),
   bankTransactionId: z.string().optional(),
   amountReceived: z.number().optional(),

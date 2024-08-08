@@ -105,10 +105,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const isBot = userName === 'bot';
   const isWhatsapp = source === 'whatsapp';
 
-  const { template, buttons } = useGetTemplateFromData(
-    message,
-    timetoken as string
-  );
+  const { template, buttons } = useGetTemplateFromData(envelope);
   // console.log(timetoken, template, buttons);
   const deleted = !!Object.keys(actions?.['deleted'] || {}).length;
 

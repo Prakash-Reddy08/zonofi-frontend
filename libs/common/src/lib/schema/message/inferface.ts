@@ -20,6 +20,7 @@ import {
   invoiceListItemSchema,
   pricelistItemSchema,
 } from './list-message-schema';
+import { invoiceArraySchema } from './payment-schema';
 
 export type MessageEnvelope = z.infer<typeof messageEnvelopeSchema>;
 
@@ -50,3 +51,5 @@ export type InvoiceListItem = z.infer<typeof invoiceListItemSchema>;
 export type PriceListItem = z.infer<typeof pricelistItemSchema>;
 
 export type MappedTemplate = z.infer<typeof mappedTemplateSchema>;
+
+export type PaymentInvoiceData = z.infer<typeof invoiceArraySchema>;

@@ -1,4 +1,4 @@
-export * from './get-channel-data';
+export * from './get-current-channel-data';
 export * from './message-list';
 export * from './get-message-data';
 export * from './message-input';
@@ -7,3 +7,5 @@ export * from './pubnub-listener';
 export * from './forward-message';
 export * from './create-issue';
 export * from './get-total-message-count';
+export * from './publish-message';
+export * from './get-channel-details';

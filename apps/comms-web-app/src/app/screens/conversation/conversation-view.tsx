@@ -1,9 +1,5 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect } from 'react';
 import {
-  ChatHeader,
-  MessageInput,
-  MessageList,
-  ThreadFooter,
   ChatActionDrawer,
   ForwardMessage,
   AssignTeamMemberDropDown,
@@ -21,60 +17,55 @@ import {
   updateSelectedMessage,
   useGetLoggedInUserType,
   useUpdateThreadStateMutation,
-  getCurrentChannel,
   updateThreadTabNavigationValue,
   updateCurrentChannel,
   ChannelTypeEnum,
   useDownloadOrderInvoiceMutation,
-  getChatActionDrawer,
   closeChatActionDrawer,
+  BotMessage,
 } from '@zonofi/seller-rtk-store';
 import {
   Conversation,
   deleteMessage,
   useCreateIssueThread,
   useGetCurrentChannelData,
+  usePublishMessage,
 } from '@zonofi/chats-web';
 import { ALL_ROUTES, getDocumentAsync, WarningModal } from '@zonofi/shared';
 import { usePubNub } from 'pubnub-react';
 import { AddThreadMembers } from '@zonofi/comms-channels-stack';
 import { useNavigate } from 'react-router-dom';
-import _ from 'lodash';
-import { ChatActionType, FileUploadOutput } from '@zonofi/common';
+import {
+  FileUploadOutput,
+  InvoiceMessage,
+  MessageActionType,
+  PaymentMessage,
+} from '@zonofi/common';
 
 interface ConversationProps {
   setDetailsDrawer: (val?: boolean) => void;
   addCustomerModal?: () => void;
 }
 
+interface PaymentActionMessage extends BotMessage {
+  paymentId: string;
+}
+
 export const ConversationView: React.FC<ConversationProps> = ({
   setDetailsDrawer,
   addCustomerModal,
 }) => {
-  // const channel = useAppSelector(getCurrentChannel);
-  // const { id: currentChannelId, type } = channel || {};
-  // const threadTypes = [
-  //   ChannelTypeEnum.THREAD,
-  //   ChannelTypeEnum.ISSUETHREAD,
-  //   ChannelTypeEnum.CUSTOMERTHREAD,
-  // ] as string[];
-
-  // const isClosedThread = threadTypes.includes(type) && !channel?.isActive;
-
-  // const canType = useMemo(
-  //   () =>
-  //     !_.isEmpty(currentChannelId) &&
-  //     !isClosedThread &&
-  //     !([ChannelTypeEnum.PRINCIPAL, ChannelTypeEnum.APP] as string[])?.includes(
-  //       type
-  //     ),
-  //   [currentChannelId, isClosedThread, type]
-  // );
-
   const pubnub = usePubNub();
+  const { publishBotMessage } = usePublishMessage();
   const navigate = useNavigate();
-  const { channelId, isActive, isMyIssue, sellerWorkspaceId } =
-    useGetCurrentChannelData();
+  const {
+    channelId,
+    isActive,
+    isMyIssue,
+    sellerWorkspaceId,
+    type,
+    customerId,
+  } = useGetCurrentChannelData();
   const [updateThread] = useUpdateThreadStateMutation();
   const [downloadInvoiceAPI, downloadInvoiceAPIResponse] =
     useDownloadOrderInvoiceMutation();
@@ -87,9 +78,9 @@ export const ConversationView: React.FC<ConversationProps> = ({
     });
   };
 
-  const chatAction = useAppSelector(getChatActionDrawer);
   const { action, envelope } = useAppSelector(getSelectedMessage) || {};
-  const { channel } = envelope || {};
+  const { channel, timetoken, message } = envelope || {};
+  const { _id: messageId, data } = message || {};
   const unReadMessagesCount =
     useAppSelector(getUnreadMesssageCount)?.[channel || '']?.count || 0;
   const loggedInUser = useGetLoggedInUserType();
@@ -98,6 +89,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
       updateSelectedMessage({
         action: null,
         envelope: undefined,
+        isLoading: false,
       })
     );
     dispatch(closeChatActionDrawer());
@@ -139,33 +131,25 @@ export const ConversationView: React.FC<ConversationProps> = ({
   };
 
   useEffect(() => {
-    if (
-      loggedInUser === 'distributor' &&
-      action === 'issue' &&
-      !isUndefined(envelope)
-    ) {
-      issueByDistributor();
-    } else if (chatAction.open) {
-      switch (chatAction.type) {
-        case ChatActionType.DOWNLOAD_INVOICE:
-          downloadInvoiceAPI({
-            workspaceId: sellerWorkspaceId,
-            body: {
-              invoiceIds: [chatAction.entityId],
-              downloadFormat: 'text/csv',
-              includePayment: true,
-              includeHeaders: true,
-              startDate: '',
-              endDate: '',
-              downloadType: 'AIOCD',
-            },
-          });
-          break;
-        default:
-          break;
+    if (!isUndefined(envelope)) {
+      if (loggedInUser === 'distributor' && action === 'issue') {
+        issueByDistributor();
+      } else if (action === 'download_invoice') {
+        downloadInvoiceAPI({
+          workspaceId: sellerWorkspaceId,
+          body: {
+            invoiceIds: [(data as InvoiceMessage)?.invoiceId],
+            downloadFormat: 'text/csv',
+            includePayment: true,
+            includeHeaders: true,
+            startDate: '',
+            endDate: '',
+            downloadType: 'AIOCD',
+          },
+        });
       }
     }
-  }, [action, loggedInUser, envelope, chatAction]);
+  }, [action, loggedInUser, envelope, sellerWorkspaceId]);
 
   useEffect(() => {
     if (
@@ -175,7 +159,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
       const blob = new Blob([downloadInvoiceAPIResponse?.data], {
         type: `text/csv`,
       });
-      const filename = `${chatAction.entityId}.csv`;
+      const filename = `${(data as InvoiceMessage)?.invoiceNumber}.csv`;
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
@@ -186,26 +170,6 @@ export const ConversationView: React.FC<ConversationProps> = ({
     }
   }, [downloadInvoiceAPIResponse]);
 
-  const currentChannel = useAppSelector(getCurrentChannel);
-  const { id: currentChannelId, type } = currentChannel || {};
-  const threadTypes = [
-    ChannelTypeEnum.THREAD,
-    ChannelTypeEnum.ISSUETHREAD,
-    ChannelTypeEnum.CUSTOMERTHREAD,
-  ] as string[];
-
-  const isClosedThread =
-    threadTypes.includes(type) && !currentChannel?.isActive;
-
-  const canType = useMemo(
-    () =>
-      !_.isEmpty(currentChannelId) &&
-      !isClosedThread &&
-      !([ChannelTypeEnum.PRINCIPAL, ChannelTypeEnum.APP] as string[])?.includes(
-        type
-      ),
-    [currentChannelId, isClosedThread, type]
-  );
   const navigateToIssueThread = (threadId: string) => {
     dispatch(updateThreadTabNavigationValue(ChannelTypeEnum.ISSUETHREAD));
     dispatch(updateCurrentChannel(threadId));
@@ -228,16 +192,70 @@ export const ConversationView: React.FC<ConversationProps> = ({
     }
   };
 
+  const onPaymentAction = async (type: 'confirm' | 'reject', text: string) => {
+    const botMsgData: PaymentActionMessage = {
+      type,
+      intent: 'payment',
+      conversation: { id: customerId || '' },
+      channelId: channelId,
+      inviteId: customerId || '',
+      workspaceId: sellerWorkspaceId,
+      text,
+      paymentId: (data as PaymentMessage).paymentTransactionId,
+    };
+    const onSuccess = () => {
+      pubnub.addMessageAction(
+        {
+          channel: channelId,
+          messageTimetoken: timetoken as string,
+          action: {
+            type: `${type}Payment`,
+            value: messageId,
+          },
+        },
+        function (status, response) {
+          console.log(status, response);
+        }
+      );
+    };
+    await publishBotMessage(sellerWorkspaceId, botMsgData, onSuccess);
+  };
+
+  const MODAL_CONTENT: Partial<
+    Record<
+      MessageActionType,
+      {
+        heading: string;
+        content: string;
+        buttonText: string;
+        onPress: () => void;
+      }
+    >
+  > = {
+    delete: {
+      heading: 'Warning',
+      content: 'Do you want to delete this message?',
+      buttonText: 'Yes',
+      onPress: onDeleteMessage,
+    },
+    confirm_payment: {
+      heading: 'Confirm Payment',
+      content:
+        'Are you sure, you want to confirm payment? This action cannot be undone.',
+      buttonText: 'Confirm Payment',
+      onPress: () => onPaymentAction('confirm', 'Confirm Payment'),
+    },
+    reject_payment: {
+      heading: 'Reject Payment',
+      content:
+        'Are you sure, you want to reject payment? This action cannot be undone.',
+      buttonText: 'Reject Payment',
+      onPress: () => onPaymentAction('reject', 'Reject Payment'),
+    },
+  };
+
   return (
     <>
-      {/* <div style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
-        {!_.isEmpty(currentChannelId) && (
-          <ChatHeader setDetailsDrawer={setDetailsDrawer} />
-        )}
-        <MessageList addCustomerModal={addCustomerModal} />
-        <MessageInput hidden={!canType} />
-        {isClosedThread && <ThreadFooter />}
-      </div> */}
       <Conversation
         onOpenDetails={() => setDetailsDrawer(true)}
         navigateToIssueThread={navigateToIssueThread}
@@ -264,14 +282,17 @@ export const ConversationView: React.FC<ConversationProps> = ({
         envelope={envelope}
       />
       <WarningModal
-        open={action === 'delete'}
-        heading={'Warning'}
-        content={'Do you want to delete this message?'}
+        open={action in MODAL_CONTENT}
+        heading={MODAL_CONTENT[action]?.heading}
+        content={MODAL_CONTENT[action]?.content}
         cancelButton={{
           text: 'Cancel',
           onPress: onCloseModal,
         }}
-        primaryButton={{ text: 'Yes', onPress: onDeleteMessage }}
+        primaryButton={{
+          text: MODAL_CONTENT[action]?.buttonText,
+          onPress: MODAL_CONTENT[action]?.onPress,
+        }}
         onClose={onCloseModal}
       />
     </>

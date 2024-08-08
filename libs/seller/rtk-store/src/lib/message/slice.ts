@@ -7,6 +7,7 @@ import uuid from 'react-native-uuid';
 import {
   ChatActionType,
   Media,
+  MessageActionType,
   MessageEnvelope,
   MsgUsrData,
 } from '@zonofi/common';
@@ -14,8 +15,9 @@ import {
 export const MESSAGE_FEATURE_KEY = 'msgData';
 
 interface SelectedMessageAction {
-  action: null | 'reply' | 'delete' | 'forward' | 'issue';
+  action: null | MessageActionType;
   envelope: MessageEnvelope | undefined;
+  isLoading?: boolean;
 }
 export interface MsgState {
   messages: { [channel: string]: MessageEnvelope[] };

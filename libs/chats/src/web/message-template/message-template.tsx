@@ -102,19 +102,29 @@ const MessageTemplateView = forwardRef(
           {msgTime}
         </span>
         <div className="button-container">
-          {buttons?.map(({ text, onPress }, index) => {
-            return (
-              <Button
-                variant="text"
-                key={index}
-                style={chatStyles.fontSemiBold14Highlight}
-                onClick={onPress}
-                className="comms-font-size-regular"
-              >
-                {text}
-              </Button>
-            );
-          })}
+          {buttons?.map(
+            (
+              {
+                text,
+                onPress,
+                color = theme.text.highlight,
+                isLoading = false,
+              },
+              index
+            ) => {
+              return (
+                <Button
+                  variant="text"
+                  key={index}
+                  style={{ ...chatStyles.fontSemiBold14Highlight, color }}
+                  onClick={onPress}
+                  className="comms-font-size-regular"
+                >
+                  {isLoading ? 'Please Wait...' : text}
+                </Button>
+              );
+            }
+          )}
         </div>
       </div>
     );

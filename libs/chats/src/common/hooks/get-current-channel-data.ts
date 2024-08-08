@@ -68,7 +68,9 @@ export const useGetCurrentChannelData = () => {
 
   return {
     channelId,
+    type,
     channelName,
+    customerId,
     channelMembersNames,
     channelMembersCount,
     isApp,

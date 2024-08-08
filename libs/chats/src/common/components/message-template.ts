@@ -21,7 +21,10 @@ export type TemplateButtonKeys =
   | 'view_order'
   | 'upload_invoice'
   | 'view_invoice'
-  | 'download_invoice';
+  | 'download_invoice'
+  | 'confirm_payment'
+  | 'reject_payment'
+  | 'review_invoice';
 
 type TemplateComponentsType = 'image' | 'header' | 'body' | 'document';
 

@@ -64,3 +64,12 @@ export enum ChatActionType {
   SEND_CAMPAIGNS = 'Send Campaigns',
   NONE = 'None',
 }
+
+export type MessageActionType =
+  | 'reply'
+  | 'delete'
+  | 'forward'
+  | 'issue'
+  | 'download_invoice'
+  | 'confirm_payment'
+  | 'reject_payment';
