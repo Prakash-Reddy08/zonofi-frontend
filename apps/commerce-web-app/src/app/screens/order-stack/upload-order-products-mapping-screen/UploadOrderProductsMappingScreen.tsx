@@ -1,5 +1,4 @@
 import React, { useContext, useEffect, useState } from 'react';
-import LinearGradient from 'react-native-linear-gradient';
 import {
   Button,
   CFA_COMMERCE_APP_ROUTES,
@@ -60,7 +59,7 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
     getDocumentAsync({})
       .then((result) => {
         const file = result?.output[0].file;
-        
+
         setFileData({
           uri: result?.output[0].uri as string,
           type: result?.output[0].file.type,
@@ -280,10 +279,15 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
   };
 
   return (
-    <LinearGradient
-      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+    <div
       style={{
         flex: 1,
+        overflow: 'hidden',
+        margin: '10px',
+        borderRadius:'4px',
+        display: 'flex',
+        flexDirection:'column',
+        gap: '8px',
       }}
     >
       <UploadOrderHeader
@@ -292,16 +296,14 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
         redirectToMapping={redirectToMapping}
       />
       {!redirectToMapping && (
-
-          <UploadOrderScreen
-            fileUploaded={fileUploaded}
-            uploadedFileDetails={uploadedFileDetails}
-            openFileSelector={openFileSelector}
-            uploadFile={uploadFile}
-            cancelUpload={cancelUpload}
-            fileData={fileData}
-          />
-
+        <UploadOrderScreen
+          fileUploaded={fileUploaded}
+          uploadedFileDetails={uploadedFileDetails}
+          openFileSelector={openFileSelector}
+          uploadFile={uploadFile}
+          cancelUpload={cancelUpload}
+          fileData={fileData}
+        />
       )}
       {redirectToMapping && (
         <ProductsMappingScreen
@@ -326,7 +328,7 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
           color: '#9295A5',
         }}
       />
-    </LinearGradient>
+    </div>
   );
 };
 

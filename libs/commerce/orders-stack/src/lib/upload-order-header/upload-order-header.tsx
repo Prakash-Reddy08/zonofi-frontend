@@ -1,6 +1,5 @@
 import React, { useContext } from 'react';
 import { ThemeContext } from '@zonofi/shared';
-import { Pressable, Text, View } from 'react-native';
 import {
   getPrincipalWorkspaceDetails,
   getSelectedCustomerDetails,
@@ -85,15 +84,14 @@ export const UploadOrderHeader: React.FC<UploadOrderHeaderProps> = ({
                 style={styles.uploadOrderIcon}
               />
             ) : (
-              <View
-                style={[
-                  styles.stepCircle,
-                  {
-                    backgroundColor: uploadOrderTextStyle.color,
-                  },
-                ]}
+              <div
+                style={{
+                  ...styles.stepCircle,
+                  display: 'flex',
+                  backgroundColor: uploadOrderTextStyle.color,
+                }}
               >
-                <Text
+                <span
                   style={{
                     color: theme.primary,
                     fontSize: 14,
@@ -101,11 +99,13 @@ export const UploadOrderHeader: React.FC<UploadOrderHeaderProps> = ({
                   }}
                 >
                   1
-                </Text>
-              </View>
+                </span>
+              </div>
             )}
-            <Text style={selectCustomerTextStyle}>Select Customer</Text>
-            <View style={styles.headerProgressLine}></View>
+            <span style={selectCustomerTextStyle}>Select Customer</span>
+            <div
+              style={{ ...styles.headerProgressLine, margin: '0px 12px' }}
+            ></div>
           </>
         )}
         {redirectToMapping ? (
@@ -116,15 +116,14 @@ export const UploadOrderHeader: React.FC<UploadOrderHeaderProps> = ({
             style={styles.uploadOrderIcon}
           />
         ) : (
-          <View
-            style={[
-              styles.stepCircle,
-              {
-                backgroundColor: uploadOrderTextStyle.color,
-              },
-            ]}
+          <div
+            style={{
+              ...styles.stepCircle,
+              display: 'flex',
+              backgroundColor: uploadOrderTextStyle.color,
+            }}
           >
-            <Text
+            <span
               style={{
                 color: theme.primary,
                 fontSize: 14,
@@ -132,20 +131,21 @@ export const UploadOrderHeader: React.FC<UploadOrderHeaderProps> = ({
               }}
             >
               {isCfa ? 2 : 1}
-            </Text>
-          </View>
+            </span>
+          </div>
         )}
-        <Text style={uploadOrderTextStyle}>Upload Order</Text>
-        <View style={styles.headerProgressLine}></View>
-        <View
-          style={[
-            styles.stepCircle,
-            {
-              backgroundColor: productsMappingTextStyle.color,
-            },
-          ]}
+        <span style={uploadOrderTextStyle}>Upload Order</span>
+        <span
+          style={{ ...styles.headerProgressLine, margin: '0px 12px' }}
+        ></span>
+        <div
+          style={{
+            ...styles.stepCircle,
+            display: 'flex',
+            backgroundColor: productsMappingTextStyle.color,
+          }}
         >
-          <Text
+          <span
             style={{
               color: theme.primary,
               fontSize: 14,
@@ -153,31 +153,35 @@ export const UploadOrderHeader: React.FC<UploadOrderHeaderProps> = ({
             }}
           >
             {isCfa ? 3 : 2}
-          </Text>
-        </View>
-        <Text style={productsMappingTextStyle}>Products Mapping</Text>
+          </span>
+        </div>
+        <span style={productsMappingTextStyle}>Products Mapping</span>
       </>
     );
   };
 
   return (
-    <View
-      style={[
-        styles.headerContainer,
-        {
-          backgroundColor: theme.dropDown.background,
-        },
-      ]}
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        padding: '8px 12px',
+        borderRadius: '6px',
+        backgroundColor: theme.dropDown.background,
+      }}
     >
-      <Pressable onPress={goBack} style={styles.headerNavigation}>
+      <div
+        onClick={goBack}
+        style={{ ...styles.headerNavigation, display: 'flex' }}
+      >
         <Icon
           type="ionicon"
           name="chevron-back"
           color={textStyle.color}
-          size={28}
-          style={styles.backIconStyle}
+          size={22}
+          style={{ marginTop: 2, marginRight: 16 }}
         />
-        <Text
+        <span
           style={{
             color: textStyle.color,
             fontSize: textStyle.fontSize,
@@ -187,27 +191,18 @@ export const UploadOrderHeader: React.FC<UploadOrderHeaderProps> = ({
           {isCfa && selectedCustomer?.id !== ''
             ? selectedCustomer?.name
             : goBackText}
-        </Text>
-      </Pressable>
-      <View style={styles.headerProgress}>{renderProgressSteps()}</View>
-    </View>
+        </span>
+      </div>
+      <div style={{ ...styles.headerProgress, display: 'flex' }}>
+        {renderProgressSteps()}
+      </div>
+    </div>
   );
 };
 
 import EStyleSheet from 'react-native-extended-stylesheet';
 
 const styles = EStyleSheet.create({
-  headerContainer: {
-    margin: 10,
-    paddingHorizontal: '1%',
-    paddingVertical: '1%',
-    borderRadius: 6,
-    flexDirection: 'row',
-  },
-  backIconStyle: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   headerNavigation: {
     width: '20%',
     flexDirection: 'row',
