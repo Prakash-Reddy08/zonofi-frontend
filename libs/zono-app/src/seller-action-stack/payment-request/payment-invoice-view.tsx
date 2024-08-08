@@ -119,6 +119,7 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
           (existingItem) => existingItem.id === invoice.id
         ),
       }));
+
       if (searchKey?.length > 2) {
         setInvoiceList(newInvoices);
       } else if (
@@ -171,6 +172,7 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
     <ScrollView
       showsVerticalScrollIndicator={false}
       contentContainerStyle={[globalStyles.flex1]}
+      keyboardShouldPersistTaps="handled"
     >
       {pageNo === 1 && loading ? (
         <ListShimmerLoader
@@ -180,6 +182,7 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
         />
       ) : (
         <FlashList
+          keyboardShouldPersistTaps="handled"
           data={invoiceList}
           estimatedItemSize={90}
           renderItem={renderItem}
@@ -203,7 +206,6 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
           }
           onEndReachedThreshold={0.2}
           onEndReached={handleEndReached}
-          keyboardShouldPersistTaps="handled"
         />
       )}
     </ScrollView>

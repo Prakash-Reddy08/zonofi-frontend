@@ -2,8 +2,10 @@ import React from 'react';
 import { BottomNavigationSalesRepStackNavProps } from '../../navigation';
 import { View, Animated as RNAnimated } from 'react-native';
 import {
+  AppliedFilters,
   CheckInsView,
   ComingSoonPlaceholder,
+  DateRange,
   InitialSortValues,
   InviteUserType,
   InvoiceSearchModal,
@@ -12,7 +14,6 @@ import {
   OrdersView,
   RNSmartFilter,
   Route,
-  SVGS,
   SceneMap,
   SortFilters,
   Strings,
@@ -44,10 +45,7 @@ const SAFE_MARGINS = SLIDER_MARGIN * 2;
 export const DayBookScreen: React.FC<
   BottomNavigationSalesRepStackNavProps<'DayBookScreen'>
 > = ({ navigation, route }) => {
-  const [dateRange, setDateRange] = React.useState<{
-    startDate: string;
-    endDate: string;
-  }>({
+  const [dateRange, setDateRange] = React.useState<DateRange>({
     startDate: moment().subtract(30, 'days').toString(),
     endDate: moment().endOf('day').add(1, 'days').toString(),
   });
@@ -221,6 +219,24 @@ export const DayBookScreen: React.FC<
     (isSales && currentTabIndex === 0) ||
     (!isSales && currentTabIndex !== salesSceneList.length - 1);
 
+  const appliedFilterComponent = () => {
+    return (
+      <AppliedFilters
+        openFilters={() => {
+          handlePresentModalPress();
+        }}
+        initialSortValue={InitialSortValues.initialOrderSort}
+      />
+    );
+  };
+
+  const isShowAppliedFilter = React.useMemo(
+    () =>
+      isSales
+        ? currentTabIndex === 0
+        : currentTabIndex === 0 || currentTabIndex === 1,
+    [isSales]
+  );
   return (
     <View style={{ flex: 1 }}>
       <TabView
@@ -247,6 +263,9 @@ export const DayBookScreen: React.FC<
           handlePresentModalPress,
           handlePresentSearchModalPress,
           onCalendarClick,
+          appliedFilterComponent: isShowAppliedFilter
+            ? appliedFilterComponent
+            : undefined,
         }}
         headerProps={{
           headerText: Strings.DAYBOOK,

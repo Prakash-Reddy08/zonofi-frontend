@@ -100,7 +100,7 @@ export const AddProductToOrderSearchView: React.FC<
       <ProductsInfoCard
         type={ProductCardType.ORDER}
         isRemap={searchType === AddProductToOrderModalType.REMAP_PRODUCT}
-        onPress={() => {}}
+        onProductCardPress={() => {}}
         item={item}
         orderLine={foundOrderLine || defaultOrderLine}
         onSave={onSave}

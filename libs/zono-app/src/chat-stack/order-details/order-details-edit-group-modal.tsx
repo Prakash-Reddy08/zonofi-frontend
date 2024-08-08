@@ -61,7 +61,6 @@ export const OrderDetailsEditModalGroup = forwardRef(
       invoices,
       orderNumber,
       orderFileName,
-
       modalType,
       orderLines,
       onSave,

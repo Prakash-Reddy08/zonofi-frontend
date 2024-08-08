@@ -9,14 +9,7 @@ import {
   PersonalDetailsScreen,
   TermsAndPoliciesScreen,
 } from '../screens';
-import {
-  AppName,
-  Header,
-  Strings,
-  ZONOAPPROUTES,
-  colors,
-} from '@zonofi/zono-app';
-import UltimateConfig from 'react-native-ultimate-config';
+import { Header, Strings, ZONOAPPROUTES } from '@zonofi/zono-app';
 
 const Stack = createNativeStackNavigator<AccountStackParamList>();
 type AccountStackProps = {};

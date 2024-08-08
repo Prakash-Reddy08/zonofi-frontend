@@ -186,6 +186,7 @@ export interface ProductSKUsRequest {
 }
 
 export interface ProductVariants {
+  isSelected?: boolean;
   facets: any[];
   taxCategory: ProductsTaxCategory;
   enabled?: boolean;
@@ -311,7 +312,7 @@ export interface ProductsRequestParams {
   pageSize?: number;
   customerId?: string;
   sellerWorkspaceId?: number;
-  cfaId?: string;
+  cfaIds?: string[];
 }
 
 export interface FetchProductsParams {

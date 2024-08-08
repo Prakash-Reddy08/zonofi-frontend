@@ -143,7 +143,8 @@ export const ConversationScreen: React.FC = () => {
       onUpdateSelectedPrincipal();
     }
     dispatch(updateCurrentChannel(''));
-    navigation.canGoBack && navigation.goBack();
+    // @ts-ignore
+    navigation.navigate(ZONOAPPROUTES.THREAD_SCREEN);
   };
   const isClosedThread = type?.includes('THT') && !isActive;
 

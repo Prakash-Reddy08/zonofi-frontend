@@ -24,6 +24,8 @@ interface UseSendActionParams {
   navigation: NavigationProp<any>;
   successScreen?: string;
   trackeventType?: TrackEventType;
+  messageType?: MessageType;
+  messageData?: any[];
 }
 
 export const useSendAction = ({
@@ -31,6 +33,8 @@ export const useSendAction = ({
   navigation,
   successScreen = '',
   trackeventType,
+  messageType,
+  messageData,
 }: UseSendActionParams) => {
   const dispatch = useDispatch();
   const { publishMessage } = usePublishMessage();
@@ -41,21 +45,12 @@ export const useSendAction = ({
   const handleSentPress = useCallback(async () => {
     dispatch(updateLoaderState(true));
     const messageId = uuid.v4() as string;
-    const messageData = allSelectedItems.map((invoice) => {
-      const { id, docNumber, dueDate, invoiceAmount, docs } = invoice;
-      return {
-        id,
-        docNumber,
-        dueDate,
-        invoiceAmount,
-        docs,
-      };
-    });
 
     const message: MessagePayload = {
       cId: channel?.id,
       sId: userDetails?.id,
-      type: MessageType.INVOICE_LIST,
+      //@ts-ignore
+      type: messageType,
       _id: messageId,
       cAt: moment().valueOf(),
       user: {

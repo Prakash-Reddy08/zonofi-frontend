@@ -8,6 +8,7 @@ import {
   dispatch,
   getCurrentChannel,
   getSelectedPrincipalAccount,
+  getSharedIntent,
   getUserData,
   getWorkspaceId,
   showToast,
@@ -30,6 +31,7 @@ import {
   UploadInvoiceButton,
   UploadInvoiceInputs,
   UploadMediaModal,
+  ZONOAPPROUTES,
   colors,
   getFileSize,
   globalStyles,
@@ -107,6 +109,7 @@ export const UploadInvoiceScreen: React.FC<
   }, []);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const sharedIntent = useAppSelector(getSharedIntent);
   const subHeaderText = useAppSelector(getUserData)?.firstName;
   const isDisableSubmit = React.useMemo(
     () =>
@@ -532,6 +535,19 @@ export const UploadInvoiceScreen: React.FC<
     }
   };
 
+  const uploadSuccess = (response: InvoiceParsedDataResponse) => {
+    setIsFileParsing(false);
+    setInvoiceDetails((prev) => ({
+      ...prev,
+      invoiceNumber: response?.invoiceNumber ?? prev.invoiceNumber,
+      invoiceAmount: response?.invoiceAmount ?? prev.invoiceAmount,
+      invoiceDate:
+        parseDate(response?.invoiceDate)?.toDate() ?? prev?.invoiceDate,
+      dueDate: parseDate(response?.dueDate)?.toDate() ?? prev?.dueDate,
+      note: !isUndefined(response?.note) ? response?.note : '',
+    }));
+  };
+
   React.useEffect(() => {
     if (fetchOrdersResponse?.isSuccess) {
       const orders = fetchOrdersResponse?.data?.order?.filter(
@@ -551,20 +567,6 @@ export const UploadInvoiceScreen: React.FC<
       ]);
     }
   }, [fetchOrdersResponse]);
-
-  const uploadSuccess = (response: InvoiceParsedDataResponse) => {
-    console.log('uploadSuccess', response);
-    setIsFileParsing(false);
-    setInvoiceDetails((prev) => ({
-      ...prev,
-      invoiceNumber: response?.invoiceNumber ?? prev.invoiceNumber,
-      invoiceAmount: response?.invoiceAmount ?? prev.invoiceAmount,
-      invoiceDate:
-        parseDate(response?.invoiceDate)?.toDate() ?? prev?.invoiceDate,
-      dueDate: parseDate(response?.dueDate)?.toDate() ?? prev?.dueDate,
-      note: !isUndefined(response?.note) ? response?.note : '',
-    }));
-  };
 
   React.useEffect(() => {
     if (!isEmpty(uploadedFiles)) {
@@ -666,8 +668,10 @@ export const UploadInvoiceScreen: React.FC<
           type: ErrorVariants.SUCCESS,
         })
       );
-
-      navigation.canGoBack && navigation.goBack();
+      // @ts-ignore
+      navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+        screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+      });
     }
     if (createInvoiceResponse2?.isError) {
       setUploadButtonLoading(false);
@@ -698,6 +702,22 @@ export const UploadInvoiceScreen: React.FC<
       setOrderlistOptions([initialInvoiceDetails.orderNumbers, orderNumbers]);
     } else {
       getOrders();
+    }
+    if (route.params?.isFromSharedIntent && sharedIntent) {
+      const updatedUploadedFile = async () => {
+        const fileData = await ReactNativeBlobUtil.fs.readFile(
+          sharedIntent.uri,
+          Encoding.BASE_64
+        );
+        onUpdateUploadedFiles({
+          type: sharedIntent?.type,
+          path: sharedIntent?.uri,
+          name: sharedIntent?.name,
+          size: sharedIntent?.size,
+          file: fileData,
+        });
+      };
+      updatedUploadedFile();
     }
   }, [route?.params]);
 
@@ -792,7 +812,7 @@ export const UploadInvoiceScreen: React.FC<
       ]}
     >
       <TopHeader
-        onGoBack={navigation.canGoBack && navigation.goBack}
+        onGoBack={navigation.canGoBack() && navigation.goBack}
         headerText={Strings.UPLOAD_INVOICE}
         subHeaderText={`Threads / ${subHeaderText}`}
       />
