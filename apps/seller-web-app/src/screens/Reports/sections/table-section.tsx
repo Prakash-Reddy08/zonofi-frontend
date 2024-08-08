@@ -58,7 +58,7 @@ const TableSection = (props: TableSectionProps) => {
       endDate: '2024-08-20',
       startDate: '2024-05-28',
       sellerWorkspaceId: workSpaceId,
-      slot: reportsData.timeFrame === 'Monday' ? '12am to 1pm' : '1pm to 12am',
+      slot: reportsData.timeFrame === 'Morning' ? '12am to 1pm' : '1pm to 12am',
       inviteId:
         reportsData.selectedCfaList.length !== 0
           ? reportsData.selectedCfaList
