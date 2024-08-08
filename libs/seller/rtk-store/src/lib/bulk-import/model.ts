@@ -207,6 +207,7 @@ export interface BulkImport {
   createdAt: string;
   totalRecords: number;
   processedRecords: number;
+  notProcessedRecords: string;
   failedRecords: number;
   successfulRecords: number;
   status: BulkImportStatus;
