@@ -1,7 +1,5 @@
 import { Ref, forwardRef } from 'react';
-import { ConversationModalRef, ErrorVariants } from '../../types';
 import React from 'react';
-import { WarningModal } from '../../common';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { usePubNub } from 'pubnub-react';
 import { deleteMessage } from '@zonofi/pubnub-common';
@@ -13,9 +11,15 @@ import {
   updateDeleteMessage,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { Strings } from '../../constants';
-import { ForwardMessageBottomModal } from '../forward-message';
-import { ImageZoomModal } from './image-zoom-modal';
+import {
+  ConversationModalRef,
+  CreateOrderModal,
+  ErrorVariants,
+  ForwardMessageBottomModal,
+  ImageZoomModal,
+  Strings,
+  WarningModal,
+} from '@zonofi/zono-app';
 
 interface ConversationModalGroupProps {}
 
@@ -24,11 +28,12 @@ export const ConversationModalGroup = forwardRef(
     const pubnub = usePubNub();
     const warningRef = React.useRef<BottomSheetModal>();
     const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
+    const createOrderModalRef = React.useRef<BottomSheetModal>(null);
     const deleteMsg = useAppSelector(getDeleteMessage);
     const forwardMessage = useAppSelector(getForwardMessage);
     const [isOpenImageModal, setIsOpenImageModal] = React.useState(false);
     const [selectedImage, setSelectedImage] = React.useState('');
-    
+
     const onDeleteSuccess = () => {
       dispatch(
         showToast({
@@ -62,6 +67,7 @@ export const ConversationModalGroup = forwardRef(
     React.useImperativeHandle(ref, () => ({
       onDeleteMessage: () => warningRef.current?.present(),
       onForwardMessage: () => bottomSheetModalRef.current?.present(),
+      onCreateOrder: () => createOrderModalRef.current?.present(),
       onZoomImage: (url: string) => {
         setSelectedImage(url);
         setIsOpenImageModal(true);
@@ -86,6 +92,10 @@ export const ConversationModalGroup = forwardRef(
           isOpen={isOpenImageModal}
           onClose={() => setIsOpenImageModal(false)}
           url={selectedImage}
+        />
+        <CreateOrderModal
+          ref={createOrderModalRef}
+          onClose={() => createOrderModalRef.current?.close()}
         />
       </React.Fragment>
     );
