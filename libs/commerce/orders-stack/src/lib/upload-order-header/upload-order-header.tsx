@@ -165,7 +165,7 @@ export const UploadOrderHeader: React.FC<UploadOrderHeaderProps> = ({
       style={{
         display: 'flex',
         alignItems: 'center',
-        padding: '8px 12px',
+        padding: '12px 16px',
         borderRadius: '6px',
         backgroundColor: theme.dropDown.background,
       }}

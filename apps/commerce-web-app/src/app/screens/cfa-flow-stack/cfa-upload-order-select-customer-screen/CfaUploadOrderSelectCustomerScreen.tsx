@@ -5,7 +5,7 @@ import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
-import { LinearGradientCard, ThemeContext } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 import {
   CustomerSearchCard,
   CustomersData,
@@ -307,23 +307,32 @@ export const CfaUploadOrderSelectCustomerScreen: React.FC = () => {
   }, []);
 
   return (
-    <div style={{ flex: 1 }}>
+    <div
+      style={{
+        flex: 1,
+        overflow: 'hidden',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '8px',
+        margin: '8px',
+      }}
+    >
       <UploadOrderHeader
         goBack={goBack}
         goBackText={'Upload Order'}
         redirectToMapping={false}
       />
-      <LinearGradientCard
-        colors={Object.values(theme.table.linearGradient)}
-        cardStyle={{
-          borderRadius: 4,
+      <div
+        style={{
+          borderRadius: '4px',
           overflow: 'hidden',
           flex: 1,
-          margin: 8,
-          height: '100%',
+          display: 'flex',
+          flexDirection: 'column',
+          backgroundColor: 'white',
         }}
       >
-        <div style={{ padding:"10px 20px" }}>
+        <div style={{ zIndex: 1, backgroundColor: 'white' }}>
           <CustomHeader
             left={['heading']}
             right={['search', 'filter', 'break', 'pagination']}
@@ -360,49 +369,47 @@ export const CfaUploadOrderSelectCustomerScreen: React.FC = () => {
           />
           <AppliedSmartFilterView />
         </div>
-        <div style={{ flex: 1, zIndex: -1 }}>
-          {response?.isFetching ? (
-            <ActivityIndicator
-              color={'#9295A5'}
-              animating
-              size={'large'}
-              style={{
-                flex: 1,
-                justifyContent: 'center',
-                alignItems: 'center',
-              }}
-            />
-          ) : response?.data?.customers?.length === 0 && !isEmptyView ? (
-            response?.isSuccess && (
-              <EmptyView
-                image={PNGS.People}
-                header={'No customers added'}
-                subHeader={' '}
-                action={{ text: 'Add Customer', function: () => {} }}
-              />
-            )
-          ) : isEmptyView ? (
+        {response?.isFetching ? (
+          <ActivityIndicator
+            color={'#9295A5'}
+            animating
+            size={'large'}
+            style={{
+              flex: 1,
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+          />
+        ) : response?.data?.customers?.length === 0 && !isEmptyView ? (
+          response?.isSuccess && (
             <EmptyView
-              image={SVGS.NoSearchResults}
-              header={'No Search Results Found.'}
+              image={PNGS.People}
+              header={'No customers added'}
               subHeader={' '}
+              action={{ text: 'Add Customer', function: () => {} }}
             />
-          ) : (
-            <CustomersData
-              customersList={listData}
-              buildData={buildData}
-              pageNo={pageNo}
-              bulkInvite={false}
-              columnConfig={cfaSelectCustomerConfig}
-              setSortBy={setSortBy}
-              sortDirection={sortDirection}
-              setSortDirection={setSortDirection}
-              navigate={navigate}
-              showPlaceOrderColumn={true}
-            />
-          )}
-        </div>
-      </LinearGradientCard>
+          )
+        ) : isEmptyView ? (
+          <EmptyView
+            image={SVGS.NoSearchResults}
+            header={'No Search Results Found.'}
+            subHeader={' '}
+          />
+        ) : (
+          <CustomersData
+            customersList={listData}
+            buildData={buildData}
+            pageNo={pageNo}
+            bulkInvite={false}
+            columnConfig={cfaSelectCustomerConfig}
+            setSortBy={setSortBy}
+            sortDirection={sortDirection}
+            setSortDirection={setSortDirection}
+            navigate={navigate}
+            showPlaceOrderColumn={true}
+          />
+        )}
+      </div>
     </div>
   );
 };
