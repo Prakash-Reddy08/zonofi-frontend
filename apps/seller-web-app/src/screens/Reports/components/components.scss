@@ -1,16 +1,18 @@
 .report-drop-down {}
 
-.order-card {
+.each-order-card {
   padding: 14px 20px;
   max-width: 216px;
   display: flex;
   flex-direction: column;
   gap: 4px;
+  margin-right: 20px;
   background-color: white;
   border: 1px solid #C9CCD680;
   border-left: 6px solid #34A7E8;
   border-radius: 8px;
 }
+
 
 .report-drop-down {
   padding: 8px 12px;

@@ -231,6 +231,39 @@ export const orderData = [
   },
 ];
 
+export const cardDetails=[
+  {
+    id:1,
+    text:"Total Order Created",
+    value:15,
+    upValue:200.5
+  },
+  {
+    id:1,
+    text:"Total Order Value",
+    value:134500,
+    upValue:200.5
+  },
+  {
+    id:1,
+    text:"Average Order Value",
+    value:2500,
+    upValue:200.5
+  },
+  {
+    id:1,
+    text:"Total Order Invoiced",
+    value:10,
+    upValue:200.5
+  },
+  {
+    id:1,
+    text:"Order Trend",
+    value:5,
+    upValue:200.5
+  }
+]
+
 export const allCfaList = [
   { id: 1, name: 'Daisey Jeffries' },
   { id: 2, name: 'Emeline Tixier' },

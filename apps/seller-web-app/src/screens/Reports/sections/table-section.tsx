@@ -3,6 +3,7 @@ import {
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import React, { useContext } from 'react';
+import { Link } from 'react-router-dom';
 import './section.scss';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { AllCfaConfig } from '../configs/all-cfa';
@@ -10,6 +11,7 @@ import {
   AllInclusiveTable,
   Avatar,
   RowData,
+  SHARED_SVGS,
   ThemeContext,
 } from '@zonofi/shared';
 import { orderData } from '../dummyData';
@@ -30,24 +32,24 @@ const TableSection = () => {
     () => {},
     '',
     () => {},
-    ''
+    SHARED_SVGS.SortIcon
   );
 
   const getTableData = (orderItems) => {
     return orderItems.map((item) => ({
-      skuCode: item.skuCode,
+      skuCode:<Link to="/">{ item.skuCode}</Link>,
       productTitle: item.productTitle,
       ordQty: item.ordQty,
       orderFree: `${item.orderFree}%`,
-      ordAmt: item.ordAmt,
+      ordAmt: `₹${item.ordAmt}`,
     }));
   };
 
   const groupedData = orderData.map((item, index) => ({
     id: index,
-    name: item.rowData.title,
+    name:item.rowData.title,
     product: item.rowData.product,
-    order: item.rowData.order,
+    order:item.rowData.order,
     subRows: getTableData(item.subRowData),
   }));
   const getRowUi = (rowData: { row: Row }) => {
@@ -83,6 +85,7 @@ const TableSection = () => {
         <CustomHeader
           left={['heading']}
           right={['search', 'columns', 'filter', 'break', 'pagination']}
+          filter={{}}
           heading={{ text: 'All CFA’s' }}
           pagination={{
             startRecord: 0,
@@ -92,7 +95,7 @@ const TableSection = () => {
             pageNo: 1,
             lastPage: 2,
             setPageSize: () => {},
-            pageSize: 5,
+            pageSize: 20,
           }}
           search={{
             placeholderText: 'Search',

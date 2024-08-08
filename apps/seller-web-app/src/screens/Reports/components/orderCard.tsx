@@ -2,10 +2,21 @@ import React, { useContext } from 'react';
 import './components.scss';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 
-const OrderCard = () => {
+interface OrderCardProps {
+  eachCardDetails: {
+    id?: number;
+    text: string;
+    value: string;
+    upValue: string;
+  };
+}
+
+const OrderCard: React.FC<OrderCardProps> = ({ eachCardDetails }) => {
+  const { id, text, value, upValue } = eachCardDetails;
   const { theme } = useContext(ThemeContext);
+
   return (
-    <div className="order-card">
+    <div className="each-order-card">
       <span
         style={{
           ...theme.fontConfig.regular,
@@ -13,7 +24,7 @@ const OrderCard = () => {
           color: '#2E333C',
         }}
       >
-        Total Orders Created
+        {text}
       </span>
       <span
         style={{
@@ -22,7 +33,7 @@ const OrderCard = () => {
           color: '#414854',
         }}
       >
-        15
+        {value.toLocaleString()}
       </span>
       <div style={{ display: 'flex' }}>
         <img
@@ -39,7 +50,7 @@ const OrderCard = () => {
             }}
           >
             {' '}
-            200.5%{' '}
+            {upValue}%{' '}
           </span>
           <span
             style={{

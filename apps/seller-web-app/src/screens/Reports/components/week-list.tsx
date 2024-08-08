@@ -8,7 +8,7 @@ const WeekList = () => {
     { id: '2', name: 'Yesterday' },
     { id: '3', name: 'This Week' },
     { id: '4', name: 'Last Week' },
-    { id: '5', name: 'Thursday' },
+    { id: '5', name: 'This Month' },
     { id: '6', name: 'Last Month' },
     { id: '7', name: 'Custom Date' },
   ];
