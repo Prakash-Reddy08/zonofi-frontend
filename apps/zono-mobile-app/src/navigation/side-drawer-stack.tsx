@@ -1,12 +1,19 @@
 import { createDrawerNavigator } from '@react-navigation/drawer';
-import { useGetUnreadMessageCount } from '@zonofi/pubnub-common';
 import {
+  useGetAllChannelsMetaData,
+  useGetUnreadMessageCount,
+} from '@zonofi/pubnub-common';
+import {
+  ChannelTypeEnum,
   dispatch,
   getUserData,
+  getWorkspace,
   getWorkspaceId,
   store,
   updateUnreadMessageCount,
+  upsertChannel,
   useGetLoggedInUserType,
+  ChannelMetadata,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_WIDTH,
@@ -25,11 +32,16 @@ import { usePubnubListener } from '@zonofi/chats-native';
 export const SideDrawerStack: React.FC = () => {
   const Drawer = createDrawerNavigator<SideDrawerStackParamList>();
   const loggedInUserType = useGetLoggedInUserType();
-  const isNotDistributor = loggedInUserType !== InviteUserType.DISTRIBUTOR;
+  const isDistributor = loggedInUserType === InviteUserType.DISTRIBUTOR;
 
   const pubnub = usePubNub();
   const userId = getUserData(store.getState()).id;
+  const workspace = getWorkspace(store.getState());
   const workspaceId = getWorkspaceId(store.getState());
+  const principalWorkspaceIds =
+    workspace.principal?.map((x) => x.principalWorkspaceId) || [];
+
+  usePubnubListener();
 
   React.useEffect(() => {
     if (pubnub) {
@@ -48,14 +60,36 @@ export const SideDrawerStack: React.FC = () => {
   }, [pubnub, userId]);
 
   const { unreadMessages } = useGetUnreadMessageCount(
-    isNotDistributor ? workspaceId : ''
+    !isDistributor ? workspaceId : ''
+  );
+  const { channelMetadata } = useGetAllChannelsMetaData(
+    isDistributor ? principalWorkspaceIds : workspaceId
   );
 
   React.useEffect(() => {
     dispatch(updateUnreadMessageCount(unreadMessages));
   }, [unreadMessages]);
 
-  usePubnubListener();
+  React.useEffect(() => {
+    if (!isDistributor) {
+      dispatch(upsertChannel(channelMetadata));
+    } else {
+      const updatedChannelMetaData: Record<string, ChannelMetadata> = {};
+      for (const channel in channelMetadata) {
+        const currentChannel = channelMetadata[channel];
+        if (currentChannel.type === ChannelTypeEnum.CUSTOMERTHREAD) {
+          const principal = workspace?.principal?.find(
+            (x) => x.principalWorkspaceId === currentChannel.sellerWorkspaceId
+          );
+          currentChannel.channelName =
+            principal?.spaceName || currentChannel.channelName;
+          currentChannel.profilePic = principal?.profilePic;
+        }
+        updatedChannelMetaData[channel] = currentChannel;
+      }
+      dispatch(upsertChannel(updatedChannelMetaData));
+    }
+  }, [channelMetadata]);
 
   return (
     <Drawer.Navigator
@@ -70,13 +104,12 @@ export const SideDrawerStack: React.FC = () => {
       }}
       drawerContent={(props) => <MainSideDrawer {...props} />}
     >
-      {!isNotDistributor && (
+      {isDistributor ? (
         <Drawer.Screen
           name={ZONOAPPROUTES.ZONO_DISTRIBUTOR_BOTTOM_NAVIGATION_STACK}
           component={ZonoDistributorBottomNavigationStack}
         />
-      )}
-      {isNotDistributor && (
+      ) : (
         <Drawer.Screen
           name={ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP}
           component={BottomNavigationSalesRepStack}

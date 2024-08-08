@@ -111,7 +111,7 @@ export const OrderTag: React.FC<OrderTagProps> = ({
   };
   const FooterIcon: React.FC<any> = () => {
     return (
-      <button className="button-container">
+      <button className="order-tag-footer-button-container">
         <Image
           source={{ uri: SHARED_SVGS.orderTagIcon }}
           style={{

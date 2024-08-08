@@ -1,20 +1,15 @@
-import { Conversation, useCreateIssueThread } from '@zonofi/chats-native';
 import {
-  ChatActionType,
-  getConfigValue,
-  MessageEnvelope,
-} from '@zonofi/common';
-import { MessageActionKeys } from '@zonofi/pubnub-common';
+  Conversation,
+  useCreateIssueThread,
+  useGetCurrentChannelData,
+} from '@zonofi/chats-native';
+import { ChatActionType, MessageEnvelope } from '@zonofi/common';
 import {
   ChannelTypeEnum,
   closeChatActionDrawer,
   dispatch,
-  ErrorVariants,
   getChatActionDrawer,
-  getCurrentChannel,
   getSelectedPrincipalAccount,
-  getToken,
-  showToast,
   store,
   updateCurrentChannel,
   updateSelectedPrincipal,
@@ -34,21 +29,13 @@ import {
   useFetchChannelDetails,
 } from '@zonofi/zono-app';
 import { ThreadsStackNavProps } from '../../navigation';
-import { isEmpty } from 'lodash';
-import React, { useEffect, useMemo } from 'react';
-import ReactNativeBlobUtil from 'react-native-blob-util';
-import Clipboard from '@react-native-clipboard/clipboard';
+import React, { useEffect } from 'react';
 
-type MessageActionsPressProps = Partial<
-  Record<MessageActionKeys, (val?: any) => void>
-> & {
-  zoom: (url: string) => void;
-};
 export const ConversationScreen: React.FC<
   ThreadsStackNavProps<'ConversationScreen'>
 > = ({ navigation }) => {
   const ref = React.useRef<ConversationModalRef>(null);
-  const channel = useAppSelector(getCurrentChannel);
+  const { sellerWorkspaceId, type } = useGetCurrentChannelData();
   const chatActions = useAppSelector(getChatActionDrawer);
   const { action, envelope } = useAppSelector(getSelectedMessage) || {};
   const loggedInUser = useGetLoggedInUserType();
@@ -56,18 +43,10 @@ export const ConversationScreen: React.FC<
   const { fetchChannelDetails } = useFetchChannelDetails();
   const selectedPrincipal = getSelectedPrincipalAccount(store?.getState());
   const isDistributor = useGetLoggedInUserType() === 'distributor';
-  const isCustomerThread = channel?.type === ChannelTypeEnum.CUSTOMERTHREAD;
+  const isCustomerThread = type === ChannelTypeEnum.CUSTOMERTHREAD;
 
-  const {
-    customers = [],
-    teamMembers = [],
-    companyTeamMembers = [],
-    id: channelId,
-    type,
-    isActive,
-    sellerWorkspaceId,
-  } = channel || {};
   const { open, type: actionType, customerId, entityId } = chatActions;
+
   const onCloseModal = () => {
     dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
     dispatch(updateShowLoader(false));
@@ -180,79 +159,6 @@ export const ConversationScreen: React.FC<
     }
   }, [action]);
 
-  const accessToken = getToken(store.getState());
-
-  const onParseFile = async ({
-    fileSource,
-    contentType,
-  }: {
-    fileSource: string;
-    contentType: string;
-  }) => {
-    if (fileSource && contentType) {
-      const ext = contentType.split('/')[1];
-      try {
-        const filePath = `${ReactNativeBlobUtil.fs.dirs.CacheDir}/temp.${ext}`;
-
-        await ReactNativeBlobUtil.config({
-          fileCache: true,
-          path: filePath,
-        }).fetch('GET', fileSource);
-        const apiUrl = `${getConfigValue(
-          'API_ENDPOINT'
-        )}hub/bot/api/v1/parse-file?sellerWorkspaceId=${sellerWorkspaceId}`;
-        const response = await ReactNativeBlobUtil.fetch(
-          'POST',
-          apiUrl,
-          {
-            Accept: '*/*',
-            Authorization: `Bearer ${accessToken}`,
-            'Content-Type': 'multipart/form-data',
-          },
-          [
-            {
-              name: 'file',
-              filename: `temp.${ext}`,
-              type: contentType,
-              data: ReactNativeBlobUtil.wrap(filePath),
-            },
-          ]
-        );
-
-        const responseJson = await response.json();
-        const parsedText = responseJson?.parsedText;
-        Clipboard.setString(parsedText || '');
-        dispatch(
-          showToast({
-            canDisplay: true,
-            message: 'File parsed successfully',
-            responseStatus: 'Success',
-            type: ErrorVariants.SUCCESS,
-          })
-        );
-      } catch (e) {
-        console.error(e);
-      }
-    }
-  };
-
-  const onMessageActionPress: MessageActionsPressProps = {
-    delete: () => ref?.current?.onDeleteMessage(),
-    forward: () => ref?.current?.onForwardMessage(),
-    zoom: (url: string) => ref?.current?.onZoomImage(url),
-    parse: (source: { fileSource: string; contentType: string }) =>
-      onParseFile(source),
-  };
-
-  const allTeamMembers = customers?.flatMap((customer) => customer?.team);
-
-  const subHeaderText = `${
-    customers.length +
-    allTeamMembers.length +
-    teamMembers.length +
-    companyTeamMembers.length
-  } Members`;
-
   const onUpdateSelectedPrincipal = () => {
     dispatch(
       updateSelectedPrincipal({
@@ -269,20 +175,9 @@ export const ConversationScreen: React.FC<
     }
     dispatch(updateCurrentChannel(''));
     dispatch(closeChatActionDrawer());
-    navigation.canGoBack() && navigation.goBack();
+    // @ts-ignore
+    navigation.navigate(ZONOAPPROUTES.THREAD_SCREEN);
   };
-
-  const isClosedThread = type?.includes('THT') && !isActive;
-
-  const canType = useMemo(
-    () =>
-      !isEmpty(channelId) &&
-      !isClosedThread &&
-      !([ChannelTypeEnum.PRINCIPAL, ChannelTypeEnum.APP] as string[])?.includes(
-        type
-      ),
-    [channelId, isClosedThread, type]
-  );
 
   return (
     <>

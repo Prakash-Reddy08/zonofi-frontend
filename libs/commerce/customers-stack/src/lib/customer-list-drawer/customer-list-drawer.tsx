@@ -86,6 +86,7 @@ export const CustomerListDrawer: React.FC<CustomerListDrawerProps> = ({
               cursor: 'pointer',
               color: '#32A7E8',
               fontSize: 13,
+              textAlign: 'center',
             }}
             onClick={() => onSelect(customer)}
           >
