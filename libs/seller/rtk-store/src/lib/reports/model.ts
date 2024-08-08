@@ -305,3 +305,43 @@ export interface ZoAiReportResponse {
   ordersToBeInvoiced: number;
   dueInvoices: number;
 }
+
+export interface CustomerCfaReportRequest {
+  endDate: string;
+  startDate: string;
+  sellerWorkspaceId: string;
+  pageNo?: number;
+  pageSize?: number;
+  inviteId?: string[];
+  slot?: string;
+}
+
+export interface ReportsState {
+  startDate: string;
+  endDate: string;
+  timeFrame: string;
+  selectedCfaList: string[];
+}
+
+export type CustomerCfaReportResponse = CustomerCfaReport[];
+export interface CustomerCfaReport {
+  sku: string;
+  inviteid: string;
+  totalqty: string;
+  orderdate: string;
+  created_at: string;
+  customerid: string;
+  totalvalue: string;
+  updated_at: string;
+  productname: string;
+  totalorders: string;
+  customername: string;
+  sellerworkspaceid: string;
+  sellerworkspacename: string;
+  _airbyte_raw_id: string;
+  _airbyte_extracted_at: string;
+  _airbyte_meta: AirbyteMeta;
+}
+interface AirbyteMeta {
+  changes: any[];
+}

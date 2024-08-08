@@ -2,84 +2,85 @@ import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
-import React, { useContext } from 'react';
+import React, { useContext, useEffect } from 'react';
 import './section.scss';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { AllCfaConfig } from '../configs/all-cfa';
 import {
   AllInclusiveTable,
-  Avatar,
-  RowData,
+  SHARED_SVGS,
+  TableSkeleton,
   ThemeContext,
 } from '@zonofi/shared';
-import { orderData } from '../dummyData';
+import {
+  getWorkspaceId,
+  ReportsState,
+  useAppSelector,
+  useCustomerCfaReportMutation,
+} from '@zonofi/seller-rtk-store';
+import { getFormattedAmount } from '@zonofi/common';
 
-type Row = Omit<RowData, 'original'> & {
-  original: {
-    id: string;
-    name: string;
-    product: number;
-    order: number;
-  };
-};
+interface TableSectionProps {
+  reportsData: ReportsState;
+  // reportResponse: CustomerCfaReportResponse;
+}
 
-const TableSection = () => {
+const TableSection = (props: TableSectionProps) => {
+  const { reportsData } = props;
   const { theme } = useContext(ThemeContext);
+  const workSpaceId = useAppSelector(getWorkspaceId);
+  const [reportReq, reportResponse] = useCustomerCfaReportMutation();
   const columns = useReactTableCell(
     AllCfaConfig,
     () => {},
     '',
     () => {},
+    SHARED_SVGS.SortIcon,
     ''
   );
 
-  const getTableData = (orderItems) => {
-    return orderItems.map((item) => ({
-      skuCode: item.skuCode,
-      productTitle: item.productTitle,
-      ordQty: item.ordQty,
-      orderFree: `${item.orderFree}%`,
-      ordAmt: item.ordAmt,
+  const getString = (text: string) => {
+    return (
+      <span
+        style={{
+          ...theme.fontConfig.regular,
+          fontSize: '14px',
+          color: '#1D1D22',
+        }}
+      >
+        {text}
+      </span>
+    );
+  };
+
+  useEffect(() => {
+    reportReq({
+      endDate: '2024-08-20',
+      startDate: '2024-05-28',
+      sellerWorkspaceId: workSpaceId,
+      slot: reportsData.timeFrame === 'Monday' ? '12am to 1pm' : '1pm to 12am',
+      inviteId:
+        reportsData.selectedCfaList.length !== 0 && reportsData.selectedCfaList,
+    });
+  }, [reportsData]);
+  const getTavbleData = () => {
+    return reportResponse?.data?.map((item) => ({
+      skuCode: getString(item.sku),
+      cfaName: getString(item.customername),
+      productTitle: getString(item.productname),
+      ordQty: getString(item.totalorders),
+      orderFree: `0%`,
+      ordAmt: getString(getFormattedAmount(Number(item.totalvalue) / 100)),
     }));
   };
 
-  const groupedData = orderData.map((item, index) => ({
-    id: index,
-    name: item.rowData.title,
-    product: item.rowData.product,
-    order: item.rowData.order,
-    subRows: getTableData(item.subRowData),
-  }));
-  const getRowUi = (rowData: { row: Row }) => {
-    const {
-      original: { name, product, order },
-    } = rowData.row;
-    return (
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          padding: '10px 32px',
-          gap: '8px',
-          backgroundColor: '#DCDFE4',
-        }}
-      >
-        <Avatar cfa={true} size={24} title={rowData.row?.original?.name} />
-        <span
-          style={{
-            ...theme.fontConfig.semiBold,
-            color: '#414854',
-            fontSize: '14px',
-          }}
-        >
-          {`${name} | ${product} Products from ${order} Orders`}
-        </span>
-      </div>
-    );
-  };
   return (
     <div className="table-section">
-      <div style={{ padding: '0px 16px', overflow: 'hidden' }}>
+      <div
+        style={{
+          padding: '0px 16px',
+        }}
+      >
         <CustomHeader
           left={['heading']}
           right={['search', 'columns', 'filter', 'break', 'pagination']}
@@ -100,21 +101,18 @@ const TableSection = () => {
         />
       </div>
       <AppliedSmartFilterView />
-      <div style={{ zIndex: -1, height: '100vh', overflow: 'auto' }}>
-        <AllInclusiveTable
-          columns={columns}
-          data={groupedData || []}
-          wrapperClassName={'fixActionColumn'}
-          isExpandable={true}
-          colSpan={columns.length}
-          ExpandableComponent={(row) => {
-            return getRowUi(row);
-          }}
-          tableContainerStyles={{
-            marginLeft: 0,
-            width: '100%',
-          }}
-        />
+      <div style={{ height: '100vh', overflow: 'auto' }}>
+        {reportResponse.isLoading ? (
+          <div style={{ height: '100vh', display: 'flex' }}>
+            <TableSkeleton columnCount={5} />
+          </div>
+        ) : (
+          <AllInclusiveTable
+            columns={columns}
+            data={getTavbleData() || []}
+            wrapperClassName={'fixActionColumn'}
+          />
+        )}
       </div>
     </div>
   );

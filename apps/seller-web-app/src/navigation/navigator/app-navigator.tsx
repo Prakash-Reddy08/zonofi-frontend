@@ -298,7 +298,7 @@ const AppNavigator: React.FC = () => {
                     route.element
                     // route.isSellerPath
                   )}
-                  header={route.value.includes('report')}
+                  header={false}
                 />
               }
             />
