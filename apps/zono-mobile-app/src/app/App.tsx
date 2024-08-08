@@ -38,12 +38,12 @@ export const emitter = mitt();
 const App = () => {
   const {
     foregroundEventListener,
-    onAppBootstrap,
-    onAppOpenedInitialNotification,
     onNotificationListener,
+    onAppBootstrap,
     onBackgroundNotification,
   } = useNotificationServices();
-  // const [riskDetected, setRiskDetected] = useState(false);
+
+    // const [riskDetected, setRiskDetected] = useState(false);
   // const [risk, setRisk] = useState('');
 
   // app configuration
@@ -100,14 +100,13 @@ const App = () => {
 
   React.useEffect(() => {
     onAppBootstrap();
-    onAppOpenedInitialNotification();
     onBackgroundNotification();
-    const unsubforegroundEventListener = foregroundEventListener();
-    const unsubNotificationListener = onNotificationListener();
+    const unsubscribeForegroundEventListener = foregroundEventListener();
+    const unsubscribeNotificationListener = onNotificationListener();
 
     return () => {
-      unsubforegroundEventListener();
-      unsubNotificationListener();
+      unsubscribeForegroundEventListener();
+      unsubscribeNotificationListener();
     };
   }, []);
 
