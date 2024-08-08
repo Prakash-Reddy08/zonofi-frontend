@@ -10,7 +10,6 @@ import uuid from 'react-native-uuid';
 import { Avatar } from '../../../avatar';
 import {
   MessageType,
-  MessagePayload,
   TemplateFormat,
   WhatsappTemplateData,
   closeChatActionDrawer,
@@ -33,6 +32,7 @@ import { CustomEllipsis } from '@zonofi/seller-design-system';
 import moment from 'moment';
 import { usePubNub } from 'pubnub-react';
 import { usePublishMessage } from '@zonofi/pubnub-common';
+import { MessagePayload } from '@zonofi/common';
 
 interface ChatDrawerForSendTemplateProps {
   publishMessage: (
@@ -447,7 +447,7 @@ export const ChatDrawerForSendTemplate: React.FC<
         }
       });
 
-    const message: MessagePayload = {
+    const message = {
       cId: channelId,
       sId: userId,
       type: MessageType.WHATSAPP_TEMPLATE,
@@ -464,7 +464,7 @@ export const ChatDrawerForSendTemplate: React.FC<
       _v: 2,
       template: templateData,
       text: textData?.join(''),
-    };
+    } as unknown as MessagePayload;
 
     publishMessage(channelId, message, userId).then(() => {
       if (timetoken)

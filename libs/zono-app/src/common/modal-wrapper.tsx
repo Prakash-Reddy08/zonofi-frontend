@@ -5,6 +5,8 @@ import {
   ScrollView,
   useWindowDimensions,
   ActivityIndicator,
+  StyleProp,
+  ViewStyle,
 } from 'react-native';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import React, { Ref, forwardRef } from 'react';
@@ -32,6 +34,8 @@ interface ModalWrapperProps {
   loading?: boolean;
   onCrossIconPress?: () => void;
   recentSearchTypes?: RecentSearchTypes;
+  requireSearchBar?: boolean;
+  dividerStyle?: StyleProp<ViewStyle>;
 }
 
 export const ModalWrapper = forwardRef(
@@ -50,6 +54,8 @@ export const ModalWrapper = forwardRef(
       loading = false,
       onCrossIconPress,
       recentSearchTypes,
+      requireSearchBar = false,
+      dividerStyle,
     } = props;
     const { width } = useWindowDimensions();
     const insets = useSafeAreaInsets();
@@ -167,16 +173,18 @@ export const ModalWrapper = forwardRef(
                 </>
               )}
             </View>
-            <AnimatedSearchBar
-              placeholder={Strings.SEARCH}
-              onChangeText={onSearchChangeText}
-              showSearchIcon
-              hideCancel
-              onCrossIconPress={onCrossIconPress}
-              recentSearchType={recentSearchTypes}
-            />
+            {requireSearchBar && (
+              <AnimatedSearchBar
+                placeholder={Strings.SEARCH}
+                onChangeText={onSearchChangeText}
+                showSearchIcon
+                hideCancel
+                onCrossIconPress={onCrossIconPress}
+                recentSearchType={recentSearchTypes}
+              />
+            )}
           </View>
-          <Divider style={[globalStyles.dividerGray]} />
+          <Divider style={[globalStyles.dividerGray, dividerStyle]} />
           <ScrollView
             showsVerticalScrollIndicator={false}
             contentContainerStyle={[globalStyles.flex1]}

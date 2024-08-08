@@ -208,6 +208,7 @@ export interface ConversationModalRef {
   onForwardMessage: () => void;
   onCreateOrder: () => void;
   onZoomImage: (url: string) => void;
+  onCreateIssue: () => void;
 }
 
 export interface ThreadScreenModalRef {

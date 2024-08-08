@@ -19,7 +19,6 @@ import {
   getCurrentChannel,
   getWorkspaceId,
   showToast,
-  updateChatActionDrawer,
   useAppSelector,
   useCreateInvoiceMutation,
   useGetOrderDetailsMutation,
@@ -27,7 +26,6 @@ import {
   useLazyGetInvoiceParsedDataQuery,
   getSelectedPrincipalAccount,
   openZoeyDrawer,
-  ChatActionType,
   getSelectedThreadCustomer,
 } from '@zonofi/seller-rtk-store';
 import { Drawer, Skeleton } from '@mui/material';
@@ -39,7 +37,7 @@ import { COMMS_SVGS } from '@zonofi/communication-components';
 import './chat-action-create-invoice-drawer.scss';
 import _, { isUndefined } from 'lodash';
 import moment from 'moment';
-import { UploadToS3, FileUploadOutput } from '@zonofi/common';
+import { UploadToS3, FileUploadOutput, ChatActionType } from '@zonofi/common';
 import uuid from 'react-native-uuid';
 import { Toast } from '@zonofi/seller-design-system';
 
@@ -436,16 +434,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
         })
       );
     }
-    dispatch(
-      updateChatActionDrawer({
-        open: false,
-        type: ChatActionType.SEND_PRICES,
-        suggestions: [],
-        entityId: null,
-        customerId: '',
-        timetoken: '',
-      })
-    );
+    dispatch(closeChatActionDrawer());
   };
 
   const onCreateInvoiceBtnClick = async () => {
@@ -576,16 +565,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
       if (uploadedFiles?.length !== 0) {
         uploadFilesToS3(createInvoiceResponse?.data?.invoicesId);
       } else {
-        dispatch(
-          updateChatActionDrawer({
-            open: false,
-            type: ChatActionType.SEND_PRICES,
-            suggestions: [],
-            entityId: null,
-            customerId: '',
-            timetoken: '',
-          })
-        );
+        dispatch(closeChatActionDrawer());
       }
     } else if (createInvoiceResponse?.isError) {
       dispatch(
