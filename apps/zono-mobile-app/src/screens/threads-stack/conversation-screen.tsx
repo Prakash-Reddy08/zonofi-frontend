@@ -65,7 +65,6 @@ export const ConversationScreen: React.FC<
   );
 
   useEffect(() => {
-    console.log('chatActions', chatActions);
     if (open) {
       switch (actionType) {
         case ChatActionType.VIEW_ORDER:
@@ -129,6 +128,9 @@ export const ConversationScreen: React.FC<
           navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
             screen: ZONOAPPROUTES.PAYMENT_REQUEST_SCREEN,
           });
+          break;
+        case ChatActionType.SEND_ORDERS:
+          ref?.current?.onCreateOrder();
           break;
         default:
           break;

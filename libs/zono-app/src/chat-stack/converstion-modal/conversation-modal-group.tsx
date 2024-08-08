@@ -3,6 +3,7 @@ import React from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { usePubNub } from 'pubnub-react';
 import {
+  closeChatActionDrawer,
   dispatch,
   showToast,
   updateSelectedMessage,
@@ -114,7 +115,10 @@ export const ConversationModalGroup = forwardRef(
         />
         <CreateOrderModal
           ref={createOrderModalRef}
-          onClose={() => createOrderModalRef.current?.close()}
+          onClose={() => {
+            dispatch(closeChatActionDrawer());
+            createOrderModalRef.current?.close();
+          }}
         />
       </React.Fragment>
     );

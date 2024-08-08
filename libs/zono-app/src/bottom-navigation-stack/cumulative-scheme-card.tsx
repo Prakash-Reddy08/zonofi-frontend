@@ -13,6 +13,7 @@ import {
   getLinkedWorkspaces,
   store,
   updateSelectedPrincipal,
+  updatefromSellerAction,
 } from '@zonofi/seller-rtk-store';
 import { useNavigation } from '@react-navigation/native';
 import { camelCase, startCase } from 'lodash';
@@ -38,6 +39,7 @@ export const CumulativeSchemeCard: React.FC<Props> = ({ scheme }) => {
 
   const onPress = () => {
     if (foundPrincipal) {
+      dispatch(updatefromSellerAction(false));
       dispatch(
         updateSelectedPrincipal({
           customerName: linkedWorkSpaces?.[0].spaceName,
@@ -50,6 +52,7 @@ export const CumulativeSchemeCard: React.FC<Props> = ({ scheme }) => {
           customerCode: linkedWorkSpaces?.[0]?.customerCode,
         })
       );
+      //@ts-ignore
       navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
         screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
         params: {
