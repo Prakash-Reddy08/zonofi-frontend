@@ -24,6 +24,7 @@ import {
   TopHeader,
   colors,
   globalStyles,
+  getParsedText,
 } from '@zonofi/zono-app';
 import { isEmpty } from 'lodash';
 import React, { useMemo } from 'react';
@@ -63,50 +64,30 @@ export const ConversationScreen: React.FC = () => {
     fileSource: string;
     contentType: string;
   }) => {
-    if (fileSource && contentType) {
-      const ext = contentType.split('/')[1];
-      try {
-        const filePath = `${ReactNativeBlobUtil.fs.dirs.CacheDir}/temp.${ext}`;
-
-        await ReactNativeBlobUtil.config({
-          fileCache: true,
-          path: filePath,
-        }).fetch('GET', fileSource);
-        const apiUrl = `${getConfigValue(
-          'API_ENDPOINT'
-        )}hub/bot/api/v1/parse-file?sellerWorkspaceId=${sellerWorkspaceId}`;
-        const response = await ReactNativeBlobUtil.fetch(
-          'POST',
-          apiUrl,
-          {
-            Accept: '*/*',
-            Authorization: `Bearer ${accessToken}`,
-            'Content-Type': 'multipart/form-data',
-          },
-          [
-            {
-              name: 'file',
-              filename: `temp.${ext}`,
-              type: contentType,
-              data: ReactNativeBlobUtil.wrap(filePath),
-            },
-          ]
-        );
-
-        const responseJson = await response.json();
-        const parsedText = responseJson?.parsedText;
-        Clipboard.setString(parsedText || '');
-        dispatch(
-          showToast({
-            canDisplay: true,
-            message: 'File parsed successfully',
-            responseStatus: 'Success',
-            type: ErrorVariants.SUCCESS,
-          })
-        );
-      } catch (e) {
-        console.error(e);
-      }
+    const parsedText = await getParsedText({
+      fileSource,
+      contentType,
+      sellerWorkspaceId: sellerWorkspaceId || '',
+    });
+    if (parsedText !== null) {
+      Clipboard.setString(parsedText);
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'File parsed successfully',
+          responseStatus: 'Success',
+          type: ErrorVariants.SUCCESS,
+        })
+      );
+    } else {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'File parsing Failed!',
+          responseStatus: 'Error',
+          type: ErrorVariants.DANGER,
+        })
+      );
     }
   };
 

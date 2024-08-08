@@ -21,6 +21,7 @@ import {
   colors,
   getDocTypeIcon,
   getFileExtension,
+  getParsedText,
   globalStyles,
   useFetchChannelDetails,
 } from '@zonofi/zono-app';
@@ -36,17 +37,24 @@ import {
   SharedIntent,
   dispatch,
   getAllThreads,
+  getCurrentChannel,
   getSearchKey,
   getSelectedPrincipalAccount,
   getSharedIntent,
   getWorkspaceId,
   showToast,
+  store,
   updateSearchKey,
   useAppSelector,
+  usePublishToBotMutation,
 } from '@zonofi/seller-rtk-store';
 import PagerView from 'react-native-pager-view';
 import { ThreadSelectionView } from './thread-selection-view';
 import { useNavigation } from '@react-navigation/native';
+import ImagePicker, {
+  Image as CropRectImage,
+} from 'react-native-image-crop-picker';
+import { v4 as uuidv4 } from 'uuid';
 
 interface SharedIntentModalProps {}
 
@@ -55,10 +63,33 @@ export const SharedIntentModal = forwardRef(
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
     const sharedIntent = useAppSelector(getSharedIntent);
+    const workspaceId = useAppSelector(getWorkspaceId);
+    const currentChannel = useAppSelector(getCurrentChannel);
     const [selectedTab, setSelectedTab] = React.useState(0);
     const [actionType, setActionType] = React.useState<SharedIntentActionType>(
       SharedIntentActionType.SEND_IMAGE
     );
+
+    const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+    const navigation = useNavigation();
+
+    const activeOffsetY = [-300, 300];
+    const onClose = () => {
+      ref.current?.close();
+      ref.current?.dismiss();
+    };
+    const snapPoints = useMemo(
+      () => [selectedTab == 0 ? '62%' : '90%'],
+      [selectedTab]
+    );
+
+    const pagerViewRef = React.useRef<PagerView>();
+    const allThreads = Object.values(useAppSelector(getAllThreads));
+    const [selectedIds, setSelectedIds] = React.useState<string[]>([]);
+    const searchTerm = useAppSelector(getSearchKey);
+    const [isRightPressLoading, setIsRightPressLoading] = React.useState(false);
+    const { fetchChannelDetails, getChannelDetailsResponse } =
+      useFetchChannelDetails();
 
     const onUploadInvoice = () => {
       // @ts-ignore
@@ -73,7 +104,38 @@ export const SharedIntentModal = forwardRef(
       setSelectedIds([]);
     };
     const onCreateOrder = () => {
-      // onClose?.();
+      setIsRightPressLoading(true);
+      ImagePicker.openCropper({
+        path: sharedIntent.uri,
+        mediaType: 'photo',
+        cropping: true,
+      })
+        .then((res) => {
+          onClose();
+          console.log(' res => ', res);
+          setIsRightPressLoading(false);
+          // @ts-ignore
+          navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+            screen: ZONOAPPROUTES.ORDER_PROCESS_SCREEN,
+            params: {
+              fileSource: res?.path,
+              contentType: res?.mime,
+            },
+          });
+        })
+        .catch((error) => {
+          onClose();
+          console.log(error);
+          setIsRightPressLoading(false);
+          dispatch(
+            showToast({
+              type: ErrorVariants.DANGER,
+              message: 'Something went wrong please try again!',
+              canDisplay: true,
+              responseStatus: '',
+            })
+          );
+        });
       setSelectedIds([]);
     };
 
@@ -112,28 +174,7 @@ export const SharedIntentModal = forwardRef(
             onAction: onSendAsImage,
           };
       }
-    }, [actionType]);
-
-    const snapPoints = useMemo(
-      () => [selectedTab == 0 ? '62%' : '90%'],
-      [selectedTab]
-    );
-    const activeOffsetY = [-300, 300];
-    const workspaceId = useAppSelector(getWorkspaceId);
-    const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-    const navigation = useNavigation();
-
-    const onClose = () => {
-      ref.current?.close();
-    };
-
-    const pagerViewRef = React.useRef<PagerView>();
-    const allThreads = Object.values(useAppSelector(getAllThreads));
-    const [selectedIds, setSelectedIds] = React.useState<string[]>([]);
-    const searchTerm = useAppSelector(getSearchKey);
-
-    const { fetchChannelDetails, getChannelDetailsResponse } =
-      useFetchChannelDetails();
+    }, [actionType, sharedIntent, currentChannel]);
 
     const customerThread = React.useMemo(
       () =>
