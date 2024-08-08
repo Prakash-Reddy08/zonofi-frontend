@@ -7,18 +7,16 @@ import {
   OrderStatusEnum,
   ProductVariants,
   UpdatedLine,
+  closeChatActionDrawer,
   dispatch,
   extractDataFromOrder,
   extractDataFromPO,
   getSelectedPrincipalAccount,
-  getUserData,
   getWorkspaceId,
   showToast,
-  store,
   updateReOrderProductList,
   updateReorderCustomerId,
   useAppSelector,
-  useEditOrderMutation,
   useGetLoggedInUserType,
   useGetOrderDetailsMutation,
   useGetTrackPODetailsMutation,
@@ -31,7 +29,6 @@ import {
   AcceptOrder,
   AddProductToOrderModalType,
   DiscountType,
-  InviteUserType,
   ListShimmerLoader,
   MoreOptionTootlip,
   OrderDetailSummaryCard,
@@ -74,6 +71,7 @@ export const OrderDetailsEditScreen: React.FC<
     useUpdateQtyOrRemapOrderMutation();
   const [approveOrder, approveOrderResponse] = useUpdateOrderMutation();
   const [approvePo, approvePoResponse] = useUpdatePOStatusMutation();
+
   // ref
   const orderDetailsEditModalGroupRef =
     React.useRef<OrderDetailsEditModalGroupRefObject>();
@@ -151,6 +149,7 @@ export const OrderDetailsEditScreen: React.FC<
     if ([OrderStatusEnum.ADDING_ITEMS, 'Submitted'].includes(data?.status)) {
       return isUserAllowedToEditOrder;
     }
+
     return false;
   }, [isDistributor, data?.status, isUserAllowedToEditOrder]);
 
@@ -647,7 +646,7 @@ export const OrderDetailsEditScreen: React.FC<
       dispatch(
         showToast({
           type: ErrorVariants.SUCCESS,
-          message: `Order Approved Successsfully`,
+          message: 'Order Approved Successsfully',
           canDisplay: true,
           responseStatus: '',
         })
@@ -716,6 +715,13 @@ export const OrderDetailsEditScreen: React.FC<
     handleReorderModalPress();
   };
 
+  const onGoBack = () => {
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+      dispatch(closeChatActionDrawer());
+    }
+  };
+
   return (
     <View
       style={[
@@ -727,7 +733,7 @@ export const OrderDetailsEditScreen: React.FC<
         headerText={Strings.ORDER_DETAILS}
         subHeaderText={subHeaderText}
         showActions={poFileResponse.isSuccess || orderResponse.isSuccess}
-        onGoBack={navigation.canGoBack && navigation.goBack}
+        onGoBack={onGoBack}
         onAddIconClick={allowEdit && onOpenAddProductModal}
         onReorderClick={
           !isUndefined(orderDetailsSummary?.status) &&

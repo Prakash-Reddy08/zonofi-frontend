@@ -4,12 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import backgroundImage from './chat-bg-image.svg';
 import './message-list.scss';
 import { MessageItem } from '../message-item';
-import {
-  displayDateTime,
-  groupMessagesByDay,
-  useMessageListCore,
-  usePrevious,
-} from '@zonofi/pubnub-common';
+import { useMessageListCore, usePrevious } from '@zonofi/pubnub-common';
 import {
   dispatch,
   getIsScrollToBottom,
@@ -19,6 +14,8 @@ import {
 import { ThemeContext } from '@zonofi/shared';
 import { WelcomeMessage } from './welcome-message';
 import { useLocation } from 'react-router-dom';
+import { displayDateTime } from '@zonofi/common';
+import { groupMessagesByDay } from '@zonofi/chats-web';
 
 export type MessageListProps = {
   addCustomerModal?: () => void;
@@ -205,6 +202,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                   <React.Fragment key={message.timetoken}>
                     <MessageItem
                       envelope={message}
+                      // isAppChannel={false}
                       allowActions={true}
                       scrollToItem={scrollToItem}
                     />

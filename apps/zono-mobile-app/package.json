@@ -111,6 +111,8 @@
     "redux-flipper": "*",
     "react-native-shadow-2": "*",
     "zod": "*",
+    "@emoji-mart/data": "*",
+    "@emoji-mart/react": "*",
     "react-content-loader": "*"
   }
 }

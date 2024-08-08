@@ -1,4 +1,4 @@
-import React, { useMemo, useCallback } from 'react';
+import React, { useCallback } from 'react';
 import { View, Animated as RNAnimated } from 'react-native';
 import {
   ACTUAL_WIDTH,
@@ -11,7 +11,7 @@ import {
   globalStyles,
 } from '@zonofi/zono-app';
 import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
-import { SellerActionStackNavProps } from 'apps/zono-mobile-app/src/navigation';
+import { SellerActionStackNavProps } from '../../../navigation';
 
 const SLIDER_MARGIN = 25;
 const SLIDER_HEIGHT = 36;
@@ -35,7 +35,7 @@ export const PaymentRequestScreen: React.FC<
     []
   );
 
-  const FirstRoute = useCallback(() => {
+  const FirstRoute = () => {
     return (
       <PaymentRequestView
         navigation={navigation}
@@ -47,16 +47,16 @@ export const PaymentRequestScreen: React.FC<
         screen={'paymentview'}
       />
     );
-  }, [navigation, channelName]);
+  };
 
-  const SecondRoute = useCallback(() => {
+  const SecondRoute = () => {
     return (
       <FromInvoicesRequestView
         navigation={navigation}
         channelName={channelName}
       />
     );
-  }, [navigation, channelName]);
+  };
 
   const renderFirm = useCallback(
     (route: { key: string }) => {

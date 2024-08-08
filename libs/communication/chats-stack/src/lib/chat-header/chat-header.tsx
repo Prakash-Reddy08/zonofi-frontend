@@ -17,7 +17,7 @@ import { Tooltip } from '@mui/material';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { titleTruncate } from '@zonofi/common';
 import _ from 'lodash';
-import DropDown from './drop-down';
+import AssignTeamMemberDropDown from './assign-team-member-drop-down';
 
 interface ChatHeaderProps {
   setDetailsDrawer: (val?: boolean) => void;
@@ -138,7 +138,9 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({ setDetailsDrawer }) => {
               {channel?.isActive ? 'End Thread' : 'Re-open Thread'}
             </span>
           )}
-          {type === ChannelTypeEnum.CUSTOMERTHREAD && <DropDown />}
+          {type === ChannelTypeEnum.CUSTOMERTHREAD && (
+            <AssignTeamMemberDropDown />
+          )}
           <span
             style={{ cursor: 'pointer' }}
             className="pn-header__right__button"

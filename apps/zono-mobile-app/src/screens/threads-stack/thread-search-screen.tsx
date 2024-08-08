@@ -5,10 +5,8 @@ import {
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
 import {
-  ACTUAL_WIDTH,
   AddCustomerThreadModal,
   AnimatedSearchBar,
-  PNGS,
   Strings,
   ThreadSearchView,
   Toast,
@@ -25,7 +23,7 @@ export const ThreadSearchScreen: React.FC<
 > = ({ navigation }) => {
   const addCustomerModalRef = React.useRef<BottomSheetModal>();
   const onClose = () => {
-    navigation.canGoBack && navigation.goBack();
+    navigation.canGoBack() && navigation.goBack();
   };
   const insets = useSafeAreaInsets();
   const onOpenAddCustomerModal = () => {

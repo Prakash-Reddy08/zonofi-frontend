@@ -227,28 +227,22 @@ const OrderEditScreenLayout = (props: Props) => {
               margin: '0 0 12px',
             }}
           >
-            <div
-              style={{
-                height: '37px',
-                display: 'flex',
-                justifyContent: 'start',
-                alignItems: 'center',
-                gap: '5px',
-                padding: '0 14px',
-              }}
-            >
-              <Button
-                disableRipple
-                disableFocusRipple
-                disableElevation
-                sx={{
-                  all: 'unset',
-                  cursor: 'pointer',
-                  textAlign: 'center',
-                  background: 'none',
-                  boxShadow: 'none',
-                  border: 0,
-                  padding: 0,
+            {orderData?.lines?.length} items in the order
+          </h4>
+          <div
+            id="ordersummary_itemlist"
+            style={{ padding: '0px 0 8px', margin: '0px' }}
+          >
+            {orderData?.lines.map((lineItem, index) => (
+              <div
+                key={lineItem?.title}
+                style={{
+                  // borderBottom: '1px solid #F1F2F4',
+                  borderBottom:
+                    index === orderData.lines.length - 1
+                      ? 'none'
+                      : '1px solid #F1F2F4',
+                  padding: '14px 16px',
                   margin: 0,
                   display: 'flex',
                   alignItems: 'center',
@@ -1131,6 +1125,7 @@ const OrderEditScreenLayout = (props: Props) => {
         </div> */}
         </div>
 
+      {orderData?.userType === 'Sales' && (
         <div
           id="bottom_sendorder_section"
           style={{
@@ -1139,8 +1134,10 @@ const OrderEditScreenLayout = (props: Props) => {
             zIndex: 1,
             width: '100%',
             height: '52px',
-            padding: '0px',
-            margin: '0px',
+            padding: '24px 0 10px 0',
+            margin: '0',
+            background:
+              'linear-gradient(0deg, rgb(255, 255, 255), rgba(250, 208, 196, 0.0))',
           }}
           onClick={props?.onConfirm}
         >
@@ -1155,20 +1152,36 @@ const OrderEditScreenLayout = (props: Props) => {
               background: '#000',
               boxShadow: 'none',
               border: 0,
+              borderRadius: '12px',
               padding: 0,
-              margin: 0,
+              margin: '0 14px',
               fontFamily: `${theme.fontConfig.condensedSemiBold} !important`,
+              fontWeight: 600,
               fontSize: '16px',
               color: '#fff',
               lineHeight: '52px',
-              width: '100%',
+              width: 'calc(100% - 28px)',
+              '&:hover': {
+                background: '#000', // Ensures background remains the same on hover
+                boxShadow: 'none', // Ensures no shadow on hover
+              },
+              '&:focus': {
+                outline: 'none', // Removes the default focus outline
+                background: '#000', // Ensures background remains the same on focus
+                boxShadow: 'none', // Ensures no shadow on focus
+              },
+              '&:active': {
+                background: '#000', // Ensures background remains the same on active
+                boxShadow: 'none', // Ensures no shadow on active
+              },
             }}
           >
             Send Order
           </Button>
         </div>
-      </div>
-    );
+      )}
+    </div>
+  );
 };
 
 export default OrderEditScreenLayout;

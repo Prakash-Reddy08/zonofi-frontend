@@ -1,5 +1,6 @@
 import {
   addQRImage,
+  ErrorVariants,
   getSelectedCustomerInfo,
   getTeamMember,
   selectUnpaidInvoiceItems,
@@ -16,7 +17,7 @@ import React from 'react';
 import { useDispatch } from 'react-redux';
 import { areNil } from '../assits/functions';
 
-import { CheckOutType, ErrorVariants, PaymentProvider } from '../types/enum';
+import { CheckOutType, PaymentProvider } from '../types/enum';
 
 export const useCreatePayment = (navigate: (param: string) => void) => {
   const teamMember = getTeamMember(store.getState());

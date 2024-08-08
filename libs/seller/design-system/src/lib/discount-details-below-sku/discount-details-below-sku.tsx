@@ -86,6 +86,7 @@ export default function DiscountDetailsBelowSKU(
           ...theme.fontConfig.regular,
           padding: 0,
           margin: 0,
+          paddingBottom: '2px',
           color: '#5B3EF4',
           whiteSpace: 'nowrap',
           display: 'flex',
@@ -93,38 +94,52 @@ export default function DiscountDetailsBelowSKU(
           cursor: 'pointer',
         }}
         className="comms-font-size-small"
-        onClick={handleOpen}
       >
-        {/* <Image
+        <span
+          style={{
+            ...theme.fontConfig.regular,
+            padding: 0,
+            margin: 0,
+            color: '#5B3EF4',
+            whiteSpace: 'nowrap',
+            display: 'flex',
+            alignItems: 'center',
+            cursor: 'pointer',
+          }}
+          className="comms-font-size-small"
+          onClick={handleOpen}
+        >
+          {/* <Image
           source={{ uri: SHARED_SVGS.WarningIcon }}
           style={{
             height: 100,
             width: 100,
           }}
         /> */}
-        <span style={{ marginLeft: 0, color: '#2ABB7F' }}>
-          <img
-            src={SHARED_SVGS.DiscountIcon}
-            style={{ marginRight: 4 }}
-            alt=""
-          />{' '}
-          {discountValue()} Inline Discount applied
-        </span>
-        <span
-          style={{
-            marginLeft: 6,
-            border: `1px solid #0067FF`,
-            ...theme.fontConfig.semiBold,
-            fontSize: 10,
-            borderRadius: 2,
-            color: '#0067FF',
-            background: '#FFFFFF',
-            paddingLeft: 2,
-            paddingRight: 2,
-          }}
-        >
-          {' '}
-          Edit{' '}
+          <span style={{ marginLeft: 0, color: '#2ABB7F', display: 'flex' }}>
+            <img
+              src={SHARED_SVGS.DiscountIcon}
+              style={{ marginRight: '2px' }}
+              alt=""
+            />
+            {discountValue()} Inline Discount
+          </span>
+          <span
+            style={{
+              marginLeft: 6,
+              border: `1px solid #0067FF`,
+              ...theme.fontConfig.semiBold,
+              fontSize: 10,
+              borderRadius: 2,
+              color: '#0067FF',
+              background: '#FFFFFF',
+              paddingLeft: 2,
+              paddingRight: 2,
+            }}
+          >
+            {' '}
+            Edit{' '}
+          </span>
         </span>
         <span
           style={{
@@ -138,6 +153,12 @@ export default function DiscountDetailsBelowSKU(
             paddingLeft: 2,
             paddingRight: 2,
           }}
+          onClick={() =>
+            handleApplyDiscount({
+              discount: 0,
+              discountType: 'percent',
+            })
+          }
         >
           {' '}
           Remove{' '}
@@ -160,6 +181,7 @@ export default function DiscountDetailsBelowSKU(
           discountDetails={discountDetails}
           anchorEl={anchorEl}
           id={id}
+          isDiscountApplied={Number(discountDetails?.lineDiscount?.discount) > 0}
         ></DiscountPopupNew>
       )}
       {isUserAllowedToEditDiscount && discountRender()}

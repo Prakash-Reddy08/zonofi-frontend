@@ -122,6 +122,11 @@ const dateFormats = [
   "MMM YYYY",
   "YYYY MMM",
   'YYYY-MM-DDTHH:mm:ss.SSSZ',
+  'YYYY-MM-DDTHH:mm:ssZ',
+  'DD/MM/YYYY:HH:mm:ssZ',
+  'YYYY/MM/DD:HH:mm:ssZ',
+  'DD-MM-YYYY:HH:mm:ssZ',
+  'YYYY/MM/DDTHH:mm:ss.SSSZ',
 ];
 
 export const parseDate = (dateString: string) => {
@@ -131,6 +136,6 @@ export const parseDate = (dateString: string) => {
       return date;
     }
   }
-  return null;
+  return moment(dateString);
 };
 

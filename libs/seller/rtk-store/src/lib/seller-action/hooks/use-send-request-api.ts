@@ -2,28 +2,37 @@ import { useCallback } from 'react';
 import { useDispatch } from 'react-redux';
 import moment from 'moment';
 import uuid from 'react-native-uuid';
-import { usePublishMessage } from '@zonofi/pubnub-common';
-import {
-  ErrorVariants,
-  getCurrentChannel,
-  getUserData,
-  showToast,
-  updateLoaderState,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
-import {
-  MessagePayload,
-  MessageType,
-  TrackEventType,
-} from '@zonofi/seller-rtk-store';
-import { useTrackEventMutation } from '@zonofi/seller-rtk-store';
+// import { usePublishMessage } from '@zonofi/pubnub-common';
+// import {
+//   ErrorVariants,
+//   getCurrentChannel,
+//   getUserData,
+//   showToast,
+//   updateLoaderState,
+//   useAppSelector,
+// } from '@zonofi/seller-rtk-store';
+// import {
+//   MessagePayload,
+//   MessageType,
+//   TrackEventType,
+// } from '@zonofi/seller-rtk-store';
+// import { useTrackEventMutation } from '@zonofi/seller-rtk-store';
 import { NavigationProp } from '@react-navigation/native';
+import { getUserData, TrackEventType, useTrackEventMutation } from '../../auth';
+import { usePublishMessage } from '@zonofi/pubnub-common';
+import { useAppSelector } from '../../root';
+import { getCurrentChannel } from '../../channel';
+import { updateLoaderState } from '../slice';
+import { MessagePayload, MessageType } from '@zonofi/common';
+import { ErrorVariants, showToast } from '../../toast';
 
 interface UseSendActionParams {
   allSelectedItems: any[];
   navigation: NavigationProp<any>;
   successScreen?: string;
   trackeventType?: TrackEventType;
+  messageType?: MessageType;
+  messageData?: any[];
 }
 
 export const useSendAction = ({
@@ -31,6 +40,8 @@ export const useSendAction = ({
   navigation,
   successScreen = '',
   trackeventType,
+  messageType,
+  messageData,
 }: UseSendActionParams) => {
   const dispatch = useDispatch();
   const { publishMessage } = usePublishMessage();
@@ -41,21 +52,12 @@ export const useSendAction = ({
   const handleSentPress = useCallback(async () => {
     dispatch(updateLoaderState(true));
     const messageId = uuid.v4() as string;
-    const messageData = allSelectedItems.map((invoice) => {
-      const { id, docNumber, dueDate, invoiceAmount, docs } = invoice;
-      return {
-        id,
-        docNumber,
-        dueDate,
-        invoiceAmount,
-        docs,
-      };
-    });
 
     const message: MessagePayload = {
       cId: channel?.id,
       sId: userDetails?.id,
-      type: MessageType.INVOICE_LIST,
+      //@ts-ignore
+      type: messageType,
       _id: messageId,
       cAt: moment().valueOf(),
       user: {

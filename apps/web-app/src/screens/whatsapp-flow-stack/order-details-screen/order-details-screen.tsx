@@ -15,9 +15,9 @@ import {
   useGetProductsMutation,
   useGetTrackPODetailsMutation,
   useNotifyToBuyerMutation,
+  ErrorVariants,
 } from '@zonofi/zono-money-store';
 import {
-  ErrorVariants,
   OrderData,
   OrderStatusEnum,
   dispatch,

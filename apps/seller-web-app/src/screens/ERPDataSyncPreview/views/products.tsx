@@ -36,13 +36,11 @@ import { ProductListDrawer } from '@zonofi/commerce-products-stack';
 import Footer from './footer';
 
 interface ProductsProps {
-  onSkipStep: () => any;
   onContinue: () => any;
   uploadBatchId: string;
 }
 
 export const Products: React.FC<ProductsProps> = ({
-  onSkipStep,
   onContinue,
   uploadBatchId,
 }) => {
@@ -59,6 +57,7 @@ export const Products: React.FC<ProductsProps> = ({
     editingRecord: null,
   });
   const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
+  const [isSkip, setIsSkip] = useState(false);
   const [getProductsPreviewAPI, getProductsPreviewAPIResponse] =
     useLazyGetBulkImportDataQuery();
   const [updateRecordAPI, updateRecordAPIResponse] =
@@ -92,6 +91,17 @@ export const Products: React.FC<ProductsProps> = ({
       }),
       params: {
         isConfirmed: true,
+      },
+    });
+  };
+
+  const onSkip = () => {
+    setIsSkip(true);
+    updateRecordAPI({
+      uploadBatchId,
+      body: [],
+      params: {
+        isConfirmed: false,
       },
     });
   };
@@ -325,7 +335,7 @@ export const Products: React.FC<ProductsProps> = ({
           />
         ),
         buyingPrice: getPrice(
-          item?.productVariants_MRP,
+          item?.productVariants_listPrice / 100,
           isMapped ? mappedTo?.buyingPrice / 100 || 0 : 0
         ),
         sellingPrice: getPrice(
@@ -494,10 +504,11 @@ export const Products: React.FC<ProductsProps> = ({
                     getProductsPreviewAPIResponse?.data?.records?.length,
                   mappedValue: mappedValue,
                 }}
-                firstButtonText="Skip"
-                onClickFirstButton={() => onSkipStep()}
+                firstButtonText={isSkip ? 'Please wait...' : 'Skip'}
+                onClickFirstButton={() => onSkip()}
                 secondButtonText={'Confirm & Continue'}
                 onClickSecondButton={() => setOpenConfirmationModal(true)}
+                isBtnsDisabled={isSkip}
               />
             </>
           ) : (

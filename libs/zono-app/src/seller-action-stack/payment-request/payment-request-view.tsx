@@ -21,11 +21,13 @@ import {
   AnimatedTextInputRef,
   ErrorVariants,
   GradientButton,
+  InputKeyboardType,
   QRManageSelectionModal,
   Strings,
   ZONOAPPROUTES,
-  amountValidate,
+  cleanCurrencyString,
   colors,
+  formatToIndianCurrency,
   globalStyles,
   useFetchChannelDetails,
   valueRequired,
@@ -76,7 +78,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
   const [fetchPaymentQRList, fetchPaymentQRListResponse] =
     useLazyGetSignedUrlListQuery();
   const [QRcodeData, setQRcodeData] = useState([]);
-  const validationRules = [valueRequired, amountValidate];
+  const validationRules = [valueRequired];
 
   const [invoiceErrorMessage, setInvoiceErrorMessage] = React.useState('');
   const [invoiceState, setInvoiceState] = useState<string>('');
@@ -100,7 +102,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
 
   useEffect(() => {
     fetchPaymentQRListApi();
-  }, []);
+  }, [navigation]);
 
   useEffect(() => {
     if (
@@ -162,7 +164,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
     if (screen === 'paymentview') {
       sortedPaymentRequestPayload = {
         //@ts-ignore
-        amount: Number(invoiceState),
+        amount: cleanCurrencyString(invoiceState),
         inviteId: channel?.customerId,
       };
     }
@@ -192,7 +194,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
         text: 'Payment Request',
         sendPaymentRequest: sortedPaymentRequestPayload,
         fileUrl: qrCode[0].file,
-        amount: Number(invoiceState),
+        amount: cleanCurrencyString(invoiceState),
         note: noteState,
       })
     );
@@ -321,7 +323,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
           >
             <AnimatedTextInput
               ref={invoiceAmountRef}
-              value={invoiceState}
+              value={formatToIndianCurrency(invoiceState)}
               label={` ${Strings.INVOICE_PAYMENT_AMOUNT} `}
               onChangeText={(text) => {
                 setInvoiceState(text);
@@ -346,6 +348,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
               labeltextColor={colors['lightTheme'].textSecondary}
               textFontStyle={globalStyles.ttHovesMedium16}
               checkFocus={false}
+              keyboardType={InputKeyboardType.NUMBER}
             />
             {invoiceErrorMessage && (
               <Text

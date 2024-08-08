@@ -2,7 +2,6 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { QuickLinksStackParamList } from './stack-param-list';
 import React from 'react';
 import {
-  ChannelsScreen,
   FAQScreen,
   HelpScreen,
   HomeScreen,
@@ -14,25 +13,16 @@ import {
   ReturnsScreen,
   LedgerDetailsScreen,
   SchemeDetailsScreen,
-  ZonoMoneyScreen,
   InvoiceDetailsScreen,
   FeedsScreen,
   SalesLeaderboardScreen,
 } from '../screens';
-import {
-  AppName,
-  Header,
-  Strings,
-  TopHeader,
-  ZONOAPPROUTES,
-} from '@zonofi/zono-app';
-import UltimateConfig from 'react-native-ultimate-config';
+import { Header, Strings, TopHeader, ZONOAPPROUTES } from '@zonofi/zono-app';
 
 const Stack = createNativeStackNavigator<QuickLinksStackParamList>();
 type QuickLinkStackProps = {};
 
 export const QuickLinksStack: React.FC<QuickLinkStackProps> = () => {
-  const isZonoDigital = UltimateConfig.APP === AppName.ZONO_DIGITAL;
   return (
     <Stack.Navigator>
       <Stack.Screen
@@ -71,30 +61,11 @@ export const QuickLinksStack: React.FC<QuickLinkStackProps> = () => {
         options={{ headerShown: false }}
       />
       <Stack.Screen
-        name={ZONOAPPROUTES.CHANNELS_SCREEN}
-        component={ChannelsScreen}
-      />
-      <Stack.Screen
-        name={ZONOAPPROUTES.ZONO_MONEY_SCREEN}
-        component={ZonoMoneyScreen}
-      />
-      <Stack.Screen
         name={ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN}
         component={ProductDetailsScreen}
         options={{
           headerShown: false,
         }}
-        // options={{
-        //   header: (props) => (
-        //     <Header
-        //       title={Strings.PRODUCT_DETAILS}
-        //       onPress={() => {
-        //         const nav = props.navigation;
-        //         nav.canGoBack() && nav.goBack();
-        //       }}
-        //     />
-        //   ),
-        // }}
       />
       <Stack.Screen
         name={ZONOAPPROUTES.SCHEME_DETAILS_SCREEN}
@@ -126,32 +97,26 @@ export const QuickLinksStack: React.FC<QuickLinkStackProps> = () => {
           ),
         }}
       />
-      {isZonoDigital && (
-        <Stack.Screen
-          name={ZONOAPPROUTES.PRODUCTS_SCREEN}
-          component={ProductsScreen}
-          options={{ headerShown: false }}
-        />
-      )}
-      {isZonoDigital && (
-        <Stack.Screen
-          name={ZONOAPPROUTES.RETURNS_SCREEN}
-          component={ReturnsScreen}
-          options={{ headerShown: false }}
-        />
-      )}
+      <Stack.Screen
+        name={ZONOAPPROUTES.PRODUCTS_SCREEN}
+        component={ProductsScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.RETURNS_SCREEN}
+        component={ReturnsScreen}
+        options={{ headerShown: false }}
+      />
       <Stack.Screen
         name={ZONOAPPROUTES.ORDERS_SCREEN}
         component={OrdersScreen}
         options={{ headerShown: false }}
       />
-      {isZonoDigital && (
-        <Stack.Screen
-          name={ZONOAPPROUTES.HOME_SCREEN}
-          component={HomeScreen}
-          options={{ headerShown: false }}
-        />
-      )}
+      <Stack.Screen
+        name={ZONOAPPROUTES.HOME_SCREEN}
+        component={HomeScreen}
+        options={{ headerShown: false }}
+      />
       <Stack.Screen
         name={ZONOAPPROUTES.SALES_LEADERBOARD_SCREEN}
         component={SalesLeaderboardScreen}

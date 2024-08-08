@@ -37,6 +37,7 @@ export enum ListInputItemOptions {
   cfaInventory = 'CFA Inventory',
   stockLevel = 'Stock Level',
   cfa = 'CFAs',
+  salesCfa = 'CFAs ',
   orderStatus = 'Order Status',
   invoice = 'Invoice',
   scheme = 'Scheme',

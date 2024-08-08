@@ -1,4 +1,4 @@
-import { getProductsDetailsResponse } from '../orders';
+import { getProductsDetailsResponse, ProductVariantAttribute } from '../orders';
 
 export interface CreateCampaignRequest {
   workspaceId: string;
@@ -6,13 +6,34 @@ export interface CreateCampaignRequest {
   body: any;
 }
 
+
+interface MessageBody {
+  name: string;
+  description: string;
+  productVariants: string[];
+}
 interface Message {
   message: string;
-}    
+  method: string;
+  body: MessageBody
+}
+export interface CampaignItem {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  code: string;
+  name: string;
+  description: string;
+  channelId: number;
+  productVariants: getProductsDetailsResponse[];
+  productVariantAttribute: ProductVariantAttribute;
+  assets: campaginAsset[];
+}
 
 export interface CreateCampaignResponse {
   statusCode: number;
-  message: Message;
+  message: Message | string;
+  data : CampaignItem;
 }
 
 export interface CampaignListRequest {
@@ -38,17 +59,6 @@ export interface campaginAsset {
   };
 }
 
-export interface CampaignItem {
-  id: string;
-  createdDate: string;
-  updatedDate: string;
-  code: string;
-  name: string;
-  description: string;
-  channelId: number;
-  productVariants: getProductsDetailsResponse[];
-  assets: campaginAsset[];
-}
 
 export interface CampaignListResponse {
   statusCode: number;
@@ -67,3 +77,9 @@ export interface CampaignRequest {
   workspaceId: string;
   sellerWorkspaceId: string;
 }
+
+export interface SendCampaignRequest {
+  body: any;
+}
+
+export interface SendCampaignResponse {}

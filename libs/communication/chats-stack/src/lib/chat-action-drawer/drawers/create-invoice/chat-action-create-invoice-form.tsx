@@ -17,7 +17,6 @@ import {
 } from '@mui/material';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
-  ChatActionType,
   CreateOrderResponse,
   getChatActionDrawer,
   getWorkspaceId,
@@ -26,7 +25,11 @@ import {
   useListOrdersMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { getFormattedAmount, FileUploadOutput } from '@zonofi/common';
+import {
+  getFormattedAmount,
+  FileUploadOutput,
+  ChatActionType,
+} from '@zonofi/common';
 
 interface OrderNumbers {
   refOrderNumber: string;

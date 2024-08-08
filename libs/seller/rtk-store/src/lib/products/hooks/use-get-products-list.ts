@@ -43,7 +43,6 @@ export const useGetProductsList = ({
   const loggedInUserType = useGetLoggedInUserType();
   const isNotDistributor = loggedInUserType !== 'distributor';
   const Categories = useAppSelector(getFilters)?.listInputItem?.['Categories'];
-
   const selectedCategory = useAppSelector(getSelectedChipCategory);
 
   const getData = (filter: {

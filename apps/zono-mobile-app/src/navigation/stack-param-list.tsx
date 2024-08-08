@@ -1,6 +1,6 @@
 import { RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Invoice, RecentSearchTypes } from '@zonofi/seller-rtk-store';
+import { RecentSearchTypes } from '@zonofi/seller-rtk-store';
 import { DateRange, RouteDataType } from '@zonofi/zono-app';
 
 /**
@@ -394,10 +394,8 @@ export type PrincipalStackNavProps<T extends keyof PrincipalStackParamList> = {
  * @property ChannelsScreen - Represents the Channels screen with no navigation parameters.
  */
 export type QuickLinksStackParamList = {
-  ZonoMoneyScreen: undefined;
   LedgerScreen: undefined;
   LedgerDetailsScreen: { id: number; docNumber: string };
-  ChannelsScreen: undefined;
   ProductsScreen: { id: number; isHideAddToCartOrOrder?: boolean };
   OrdersScreen: {
     bottomInsets: number;
@@ -717,16 +715,23 @@ export type SellerActionStackParamList = {
     customerId?: string;
     orderNumber?: string;
     orderId?: string;
+    isFromSharedIntent?: string;
   };
   PaymentRequestScreen: { initialPage?: number };
   PaymentAddQRScreen: { channelName: string; data?: any };
   PaymentFromInvoicesScreen: { data: any[]; channelName: string };
-  InvoicesListScreen: { screenName: string };
-  InvoicePreviewScreen: {
+  ListScreen: {
+    screenName: string;
+    type: string;
+    isHideAddToCartOrOrder?: boolean;
+  };
+  PreviewScreen: {
     data: any[];
     channel: any;
+    isHideAddToCartOrOrder?: boolean;
+    type?: string;
   };
-  InvoiceListSearchScreen: undefined;
+  ListSearchScreen: { type?: string; isHideAddToCartOrOrder?: boolean };
 };
 
 /**
@@ -740,6 +745,7 @@ export type SellerActionStackParamList = {
  * @property route - Represents the route prop provided by the React Navigation library for the specified screen.
  *   - The type of the route prop corresponds to the navigation parameters defined in SellerActionStackParamList for the given screen.
  */
+
 export type SellerActionStackNavProps<
   T extends keyof SellerActionStackParamList
 > = {
