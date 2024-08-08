@@ -59,8 +59,9 @@ export const MessageActions: React.FC<MessageActionsNativeProps> = ({
             variant === 'sender' ? { right: posX } : { left: posX },
           ]}
         >
-          {actions.map((action) => (
+          {actions.map((action, index) => (
             <ActionItem
+              key={index}
               {...action}
               onPress={() => {
                 action.onPress();

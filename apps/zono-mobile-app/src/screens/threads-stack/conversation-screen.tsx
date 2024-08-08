@@ -37,6 +37,7 @@ export const ConversationScreen: React.FC<
   const ref = React.useRef<ConversationModalRef>(null);
   const { sellerWorkspaceId, type } = useGetCurrentChannelData();
   const chatActions = useAppSelector(getChatActionDrawer);
+  const { open, type: actionType, customerId, entityId } = chatActions;
   const { action, envelope } = useAppSelector(getSelectedMessage) || {};
   const loggedInUser = useGetLoggedInUserType();
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -44,8 +45,6 @@ export const ConversationScreen: React.FC<
   const selectedPrincipal = getSelectedPrincipalAccount(store?.getState());
   const isDistributor = useGetLoggedInUserType() === 'distributor';
   const isCustomerThread = type === ChannelTypeEnum.CUSTOMERTHREAD;
-
-  const { open, type: actionType, customerId, entityId } = chatActions;
 
   const onCloseModal = () => {
     dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
@@ -66,6 +65,7 @@ export const ConversationScreen: React.FC<
   );
 
   useEffect(() => {
+    console.log('chatActions', chatActions);
     if (open) {
       switch (actionType) {
         case ChatActionType.VIEW_ORDER:
@@ -134,7 +134,7 @@ export const ConversationScreen: React.FC<
           break;
       }
     }
-  }, [open, actionType]);
+  }, [open, actionType, entityId, customerId]);
 
   const distributorIssueAction = () => {
     dispatch(updateShowLoader(true));
