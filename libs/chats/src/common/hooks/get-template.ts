@@ -147,7 +147,7 @@ const onButtonPress = (
   type: string,
   props: MessageEnvelope | ButtonPayload
 ) => {
-  if (type in ChatActionType) {
+  if ((Object.values(ChatActionType) as string[]).includes(type)) {
     const payload = props as ButtonPayload;
     const { customerId, entityId, suggestions } = payload;
     dispatch(
