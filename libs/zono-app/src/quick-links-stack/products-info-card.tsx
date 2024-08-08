@@ -6,13 +6,14 @@ import { Strings } from '../constants';
 import {
   ComOrderDataLine,
   ProductVariants,
+  getAllSelectedItems,
   getCategoriesList,
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { AddToCart, NewTag } from '../common';
 import { PromotionTag } from '../cart-stack';
-import { getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount, titleTruncate } from '@zonofi/common';
 import React from 'react';
 import {
   AddToCartVariant,
@@ -66,6 +67,10 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
     ? item?.isActiveForOrderCfaIds?.includes(cfaId)
     : true;
   const isCfa = useGetLoggedInUserType() == 'cfa';
+  const allSelectedItems = useAppSelector(getAllSelectedItems);
+  const isSelected = allSelectedItems.some(
+    (selectedItem) => selectedItem.id === item.id
+  );
 
   const ProductsInfoCardData = () => {
     return (
@@ -120,7 +125,9 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                   { color: colors['lightTheme'].primaryTextBlack },
                 ]}
               >
-                {_.startCase(_.camelCase(item.name))}
+                {screen === 'product'
+                  ? titleTruncate(_.startCase(_.camelCase(item.name)), 40)
+                  : _.startCase(_.camelCase(item.name))}
               </Text>
               {isCfa && !isActiveForOrder && <SVGS.LockIcon />}
             </View>
@@ -168,17 +175,19 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                     {getFormattedAmount((item?.PTR - item?.price) / 100)}
                   </Text>
                 </View>
-                <View style={[globalStyles.mT4]}>
-                  <Text
-                    style={[
-                      globalStyles.ttHovesMedium14,
-                      styles.percentText,
-                      { color: colors['lightTheme'].lightPurple },
-                    ]}
-                  >
-                    {item?.margin ? `  (${item?.margin})` : ``}
-                  </Text>
-                </View>
+                {screen !== 'product' && (
+                  <View style={[globalStyles.mT4]}>
+                    <Text
+                      style={[
+                        globalStyles.ttHovesMedium14,
+                        styles.percentText,
+                        { color: colors['lightTheme'].lightPurple },
+                      ]}
+                    >
+                      {item?.margin ? `  (${item?.margin})` : ``}
+                    </Text>
+                  </View>
+                )}
               </View>
             </View>
             <Icon
@@ -264,18 +273,18 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
         globalStyles.borderRd8,
         globalStyles.mV4,
         globalStyles.flexRow,
-        item.isSelected && globalStyles.borderWidth2,
+        isSelected && globalStyles.borderWidth2,
         {
           backgroundColor: colors['lightTheme'].secondary,
-          borderColor: item.isSelected ? colors['lightTheme'].brandiesBlue : '',
+          borderColor: isSelected ? colors['lightTheme'].brandiesBlue : '',
         },
       ]}
     >
       <Icon
         type={'material-community'}
-        name={item.isSelected ? 'checkbox-marked' : 'checkbox-blank-outline'}
+        name={isSelected ? 'checkbox-marked' : 'checkbox-blank-outline'}
         color={
-          item.isSelected
+          isSelected
             ? colors['lightTheme'].brandiesBlue
             : colors['lightTheme'].textSecondaryGRey
         }

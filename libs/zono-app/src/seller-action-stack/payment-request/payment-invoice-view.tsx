@@ -113,12 +113,7 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
       fetchInvoiceResponse?.isSuccess &&
       fetchInvoiceResponse?.data?.invoices
     ) {
-      const newInvoices = fetchInvoiceResponse.data.invoices.map((invoice) => ({
-        ...invoice,
-        isSelected: allSelectedItems.some(
-          (existingItem) => existingItem.id === invoice.id
-        ),
-      }));
+      const newInvoices = fetchInvoiceResponse.data.invoices;
 
       if (searchKey?.length > 2) {
         setInvoiceList(newInvoices);
@@ -165,7 +160,7 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
             requiredThirdSection={requiredThirdSection}
           />
         ),
-    [screen]
+    [screen, requiredThirdSection]
   );
 
   return (
