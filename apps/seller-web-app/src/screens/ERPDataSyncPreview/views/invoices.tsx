@@ -27,7 +27,7 @@ import { getFormattedAmount } from '@zonofi/common';
 import Footer from './footer';
 import TextPair from './text-pair';
 import { confirmModalDataCustomer } from './modalData';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
 interface InvoicesProps {
   uploadBatchId: string;
@@ -35,7 +35,9 @@ interface InvoicesProps {
 
 export const Invoices: React.FC<InvoicesProps> = ({ uploadBatchId }) => {
   const { theme } = useContext(ThemeContext);
+  const [params] = useSearchParams();
   const navigate = useNavigate();
+  const erpBatchStatus = params?.get('status');
 
   const [editedRecords, setEditedRecords] = useState<
     Record<string, BulkImportDataRecord>
@@ -109,8 +111,11 @@ export const Invoices: React.FC<InvoicesProps> = ({ uploadBatchId }) => {
             ? SHARED_SVGS.CheckBoxZonoBlue
             : SHARED_SVGS.CheckBoxDefault
         }
-        onClick={() => toggleSelection(item)}
-        style={{ padding: '0px 32px' }}
+        onClick={() => erpBatchStatus !== 'COMPLETED' && toggleSelection(item)}
+        style={{
+          padding: '0px 32px',
+          filter: erpBatchStatus !== 'COMPLETED' ? 'none' : 'grayscale(1)',
+        }}
       />
     );
   };
@@ -296,7 +301,19 @@ export const Invoices: React.FC<InvoicesProps> = ({ uploadBatchId }) => {
                   getInvoicesPreviewAPIResponse?.data?.records?.length,
                 mappedValue: mappedValue,
               }}
-              secondButtonText={'Confirm & Continue'}
+              firstButtonText={
+                erpBatchStatus === 'COMPLETED' ? 'Done' : undefined
+              }
+              onClickFirstButton={() =>
+                navigate(ALL_ROUTES.BULK_IMPORTS.path, {
+                  state: 'erp',
+                })
+              }
+              secondButtonText={
+                erpBatchStatus === 'COMPLETED'
+                  ? undefined
+                  : 'Confirm & Continue'
+              }
               onClickSecondButton={() => setOpenConfirmationModal(true)}
             />
           </>

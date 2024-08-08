@@ -34,6 +34,7 @@ import TextPair from './text-pair';
 import { MappingStatusTag } from './mapping-status-tag';
 import { ProductListDrawer } from '@zonofi/commerce-products-stack';
 import Footer from './footer';
+import { useSearchParams } from 'react-router-dom';
 
 interface ProductsProps {
   onContinue: () => any;
@@ -44,6 +45,8 @@ export const Products: React.FC<ProductsProps> = ({
   onContinue,
   uploadBatchId,
 }) => {
+  const [params] = useSearchParams();
+  const erpBatchStatus = params?.get('status');
   const { theme } = useContext(ThemeContext);
 
   const [editedRecords, setEditedRecords] = useState<
@@ -96,14 +99,18 @@ export const Products: React.FC<ProductsProps> = ({
   };
 
   const onSkip = () => {
-    setIsSkip(true);
-    updateRecordAPI({
-      uploadBatchId,
-      body: [],
-      params: {
-        isConfirmed: false,
-      },
-    });
+    if (erpBatchStatus === 'COMPLETED') {
+      onContinue();
+    } else {
+      setIsSkip(true);
+      updateRecordAPI({
+        uploadBatchId,
+        body: [],
+        params: {
+          isConfirmed: false,
+        },
+      });
+    }
   };
 
   const verifyAndUpdate = (editedRecord: BulkImportDataRecord) => {
@@ -141,12 +148,22 @@ export const Products: React.FC<ProductsProps> = ({
         </span>
         <DropDown
           master="Products"
+          disabled={erpBatchStatus === 'COMPLETED'}
           selectedValue={
             isMapped
               ? mappedTo?.name
               : item?.mapping_status === 'NEW'
               ? 'Create as New Product'
-              : 'Find product'
+              : 'Add as new or select existing product'
+          }
+          selectedValueStyle={
+            (erpBatchStatus === 'COMPLETED' && {
+              color: '#5d5d5d',
+            }) ||
+            (!isMapped &&
+              item?.mapping_status !== 'NEW' && {
+                color: '#758195',
+              })
           }
           onSelectOption={(option) => {
             onSelectRecommendedProduct(option?.id, item);
@@ -194,8 +211,11 @@ export const Products: React.FC<ProductsProps> = ({
             ? SHARED_SVGS.CheckBoxZonoBlue
             : SHARED_SVGS.CheckBoxDefault
         }
-        onClick={() => toggleSelection(item)}
-        style={{ padding: '0px 32px' }}
+        onClick={() => erpBatchStatus !== 'COMPLETED' && toggleSelection(item)}
+        style={{
+          padding: '0px 32px',
+          filter: erpBatchStatus !== 'COMPLETED' ? 'none' : 'grayscale(1)',
+        }}
       />
     );
   };
@@ -219,12 +239,22 @@ export const Products: React.FC<ProductsProps> = ({
         case 'DOC_NUMBER':
           return 'Doc Number';
         default:
-          return null;
+          return 'We will add as new product';
       }
     };
 
     if (!key) {
-      return '';
+      return (
+        <span
+          style={{
+            color: '#414854',
+            fontSize: 12,
+            ...theme.fontConfig.italic,
+          }}
+        >
+          {getKey()}
+        </span>
+      );
     }
 
     return (
@@ -346,13 +376,13 @@ export const Products: React.FC<ProductsProps> = ({
         packSize: item?.productVariants_packSize || '-',
         mappingStatus: (
           <MappingStatusTag
-            status={item?.mapping_status}
-            entity="PRODUCT"
-            subText={
-              isMapped
-                ? getMappingBasedOnText(item?.mapping_criteria?.criteria)
-                : ''
+            status={
+              item?.mapping_status === 'MAPPING_NOT_FOUND'
+                ? 'NEW'
+                : item?.mapping_status
             }
+            entity="PRODUCT"
+            subText={getMappingBasedOnText(item?.mapping_criteria?.criteria)}
           />
         ),
       };
@@ -360,34 +390,43 @@ export const Products: React.FC<ProductsProps> = ({
   }, [getProductsPreviewAPIResponse, editedRecords]);
 
   const calculateWarningInfo = () => {
+    let updateRecordCount = 0;
     let foundCount = 0;
     let newCreatedCount = 0;
-    let notFoundCount = 0;
+    let partialCount = 0;
     getProductsPreviewAPIResponse?.data?.records?.forEach((item) => {
       let isEdited = editedRecords?.[item?.id];
 
       if (isEdited) {
         item = editedRecords[item?.id];
       }
-      if (item?.mapping_status === 'MAPPING_FOUND') {
-        foundCount += 1;
-      } else if (item?.mapping_status === 'NEW') {
-        newCreatedCount += 1;
-      } else if (item?.mapping_status === 'MAPPING_NOT_FOUND') {
-        notFoundCount += 1;
+      if (item?.toBeProcessed) {
+        if (item?.mapping_status === 'EXISTING') {
+          foundCount += 1;
+        } else if (item?.mapping_status === 'MAPPING_FOUND') {
+          updateRecordCount += 1;
+        } else if (
+          item?.mapping_status === 'MAPPING_NOT_FOUND' ||
+          item?.mapping_status === 'NEW'
+        ) {
+          newCreatedCount += 1;
+        } else if (item?.mapping_status === 'MAPPED_PARTIALLY') {
+          partialCount += 1;
+        }
       }
     });
-    return { foundCount, newCreatedCount, notFoundCount };
+    return { foundCount, newCreatedCount, updateRecordCount, partialCount };
   };
 
   const ConfirmModalContent = () => {
-    const { foundCount, newCreatedCount, notFoundCount } =
+    const { foundCount, newCreatedCount, updateRecordCount, partialCount } =
       calculateWarningInfo();
     const counts = {
       found: foundCount,
       new: newCreatedCount,
-      notFound: notFoundCount,
-      partial: 0,
+      update: updateRecordCount,
+      notFound: 0,
+      partial: partialCount,
     };
     return (
       <div className="erp-confirmation-modal-sections">
@@ -504,9 +543,19 @@ export const Products: React.FC<ProductsProps> = ({
                     getProductsPreviewAPIResponse?.data?.records?.length,
                   mappedValue: mappedValue,
                 }}
-                firstButtonText={isSkip ? 'Please wait...' : 'Skip'}
+                firstButtonText={
+                  erpBatchStatus === 'COMPLETED'
+                    ? 'Next'
+                    : isSkip
+                    ? 'Please wait...'
+                    : 'Skip'
+                }
                 onClickFirstButton={() => onSkip()}
-                secondButtonText={'Confirm & Continue'}
+                secondButtonText={
+                  erpBatchStatus === 'COMPLETED'
+                    ? undefined
+                    : 'Confirm & Continue'
+                }
                 onClickSecondButton={() => setOpenConfirmationModal(true)}
                 isBtnsDisabled={isSkip}
               />
