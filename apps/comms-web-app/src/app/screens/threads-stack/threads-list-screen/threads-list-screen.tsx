@@ -1,16 +1,14 @@
 import React, { useEffect, useMemo } from 'react';
-import { ThemeContext, SelectedTabEnum } from '@zonofi/shared';
-import { Conversation } from '../../conversation/conversation';
+import { ThemeContext } from '@zonofi/shared';
+import { ConversationView } from '../../conversation/conversation-view';
 import { ThreadsListLeftContainer } from '@zonofi/comms-threads-stack';
 import {
-  getIsCreateNewThread,
   useAppSelector,
   dispatch,
   getActionToastData,
   updateActionToastDataVisibility,
   getChatActionDrawer,
   updateCurrentChannel,
-  ChatActionType,
   updateChatActionDrawer,
   MultiToastType,
   getCurrentChannel,
@@ -21,16 +19,16 @@ import {
   ChatActionViewOrderDrawer,
   ChatActionViewPaymentDrawer,
 } from '@zonofi/communication-chats-stack';
-import { useLocation, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { ThreadDetailsScreen } from '../thread-details-screen/thread-details-screen';
 import { MultiToast } from '@zonofi/seller-design-system';
+import { ChatActionType } from '@zonofi/common';
 
 export const ThreadsListScreen: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
   const [detailsDrawerState, setDetailsDrawerState] = React.useState(true);
   const channel = useAppSelector(getCurrentChannel);
   const actionDrawer = useAppSelector(getChatActionDrawer);
-  const location = useLocation();
 
   const [searchParams] = useSearchParams();
   const paramChannelId = searchParams.get('channelId');
@@ -54,7 +52,6 @@ export const ThreadsListScreen: React.FC = () => {
     setDetailsDrawer(true);
   }, [channel]);
 
-  const isCreateNewThread = useAppSelector(getIsCreateNewThread);
   const actionToastData = useAppSelector(getActionToastData);
 
   const showOrderDrawer = useMemo(() => {
@@ -98,10 +95,8 @@ export const ThreadsListScreen: React.FC = () => {
           showOrderDrawer ? 'threads-conversation-collapse' : ''
         }`}
       >
-        <Conversation setDetailsDrawer={setDetailsDrawer} />
-        {/* {currentChannel?.id && <ThreadListCustomerDetails />} */}
+        <ConversationView setDetailsDrawer={setDetailsDrawer} />
       </div>
-
       <div
         className={`threads-order-drawer ${
           showOrderDrawer ? 'threads-order-drawer-open' : ''

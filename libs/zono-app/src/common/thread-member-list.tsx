@@ -5,6 +5,7 @@ import { Avatar, SectionList } from '.';
 import Icon from 'react-native-easy-icon';
 import Animated, { SlideInDown, SlideOutDown } from 'react-native-reanimated';
 import { ACTUAL_WIDTH } from '../constants';
+import { isEmpty } from 'lodash';
 
 export interface ThreadMemberItem {
   id: string;
@@ -12,11 +13,12 @@ export interface ThreadMemberItem {
   isFirst: boolean;
   isLast: boolean;
   disabled?: boolean;
+  role?: string;
   listBackgroundColor?: string;
 }
 
 interface ThreadMemberProps {
-  selectedIds: string[];
+  selectedIds?: string[];
   onItemPress: (val: string, name: string) => void;
   showSpace?: number;
   list: { title: string; data: ThreadMemberItem[] }[];
@@ -48,7 +50,7 @@ export const ThreadMemberList: React.FC<ThreadMemberProps> = React.memo(
     }, []);
 
     const RenderItem: React.FC<RenderItemProps> = ({ item }) => {
-      const { id, name, isFirst, isLast, disabled } = item;
+      const { id, name, isFirst, isLast, disabled, role } = item;
       const selected = selectedIds.includes(id);
       return (
         <>
@@ -89,14 +91,26 @@ export const ThreadMemberList: React.FC<ThreadMemberProps> = React.memo(
                   globalStyles.pR18,
                 ]}
               >
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium16,
-                    { color: colors['lightTheme'].primaryTextBlack },
-                  ]}
-                >
-                  {name}
-                </Text>
+                <View>
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium16,
+                      { color: colors['lightTheme'].primaryTextBlack },
+                    ]}
+                  >
+                    {name}
+                  </Text>
+                  {!isEmpty(role) && (
+                    <Text
+                      style={[
+                        globalStyles.ttHovesMedium12,
+                        { color: colors['lightTheme'].textPrimaryGrey },
+                      ]}
+                    >
+                      {role}
+                    </Text>
+                  )}
+                </View>
                 <Icon
                   type="ionicon"
                   name={selected ? 'checkmark-circle' : 'ellipse-outline'}

@@ -5,7 +5,7 @@ import {
   Button,
   ToastComponent,
 } from '@zonofi/zono-money-design-system';
-import { ErrorVariants, OtpStatus, Strings } from '@zonofi/zono-money-helpers';
+import { OtpStatus, Strings } from '@zonofi/zono-money-helpers';
 import React, { useEffect, useState } from 'react';
 import {
   useCreateUserMutation,
@@ -15,6 +15,7 @@ import {
   updateBuyerWorkSpaceId,
   showToast,
   getChangeRequest,
+  ErrorVariants,
 } from '@zonofi/zono-money-store';
 import {
   widthPercentageToDP as wp,
