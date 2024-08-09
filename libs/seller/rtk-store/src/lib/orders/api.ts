@@ -1138,6 +1138,17 @@ export const ordersApi = Api.injectEndpoints({
         };
       },
     }),
+    applyTag: builder.mutation<any, any>({
+      query(arg) {
+        const { workspaceId, ...body } = arg;
+        return {
+          url: `/hub/commerce-v2/orders/tags/${workspaceId}?sellerWorkspaceId=${arg.workspaceId}`,
+          method: 'POST',
+          body:arg.body,
+        };
+      },
+    }),
+    
   }),
 });
 
@@ -1183,5 +1194,6 @@ export const {
   useNotifyToBuyerMutation,
   useEditOrderMutation,
   useLazyTagListQuery,
-  useCreateTagMutation
+  useCreateTagMutation,
+  useApplyTagMutation
 } = ordersApi;
