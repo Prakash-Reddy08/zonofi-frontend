@@ -564,6 +564,7 @@ export interface UpdatedLine {
   poFileLineId?: string;
   quantity: string;
   orderLineId?: number;
+  operator?: string;
 }
 
 export interface SuggestedProducts {

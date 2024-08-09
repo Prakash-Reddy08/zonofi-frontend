@@ -2,6 +2,7 @@ import { ThemeContext, colors } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { View, StyleSheet, Text } from 'react-native';
 import { Switch } from 'react-native-paper';
+import EStyleSheet from 'react-native-extended-stylesheet';
 
 interface ConfigSettingsToggleProps {
   heading: string;
@@ -23,7 +24,7 @@ export const ConfigSettingsToggle: React.FC<ConfigSettingsToggleProps> = ({
     <div
       style={{
         ...styles['settingsContainer'],
-          backgroundColor: theme.enableEdit
+        backgroundColor: theme.enableEdit
           ? 'trsnsparent'
           : theme?.menu?.background,
       }}
@@ -32,9 +33,9 @@ export const ConfigSettingsToggle: React.FC<ConfigSettingsToggleProps> = ({
         <p
           style={{
             ...styles['moduleText'],
-              fontFamily: theme.fontConfig.semiBold.fontFamily,
-              color: theme.text.primary,
-              marginBottom: 0,
+            fontFamily: theme.fontConfig.semiBold.fontFamily,
+            color: theme.text.primary,
+            marginBottom: 0,
           }}
         >
           {heading}
@@ -42,15 +43,49 @@ export const ConfigSettingsToggle: React.FC<ConfigSettingsToggleProps> = ({
         <p
           style={{
             ...styles['moduleText'],
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              color: theme.text.primary,
-              marginLeft: 5,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+            color: theme.text.primary,
+            marginLeft: 5,
           }}
         >
           {description}
         </p>
       </div>
-      <Switch
+      <div
+        style={{
+          backgroundColor: selected
+            ? colors.vividSkyBlue.color
+            : colors.gray.primary,
+          height: 22,
+          width: 45,
+          borderRadius: 16,
+        }}
+      >
+        <Switch
+          value={selected}
+          onValueChange={() => toggleSwitch(selected ? 'false' : 'true')}
+          style={[
+            {
+              backgroundColor: selected
+                ? colors.vividSkyBlue.color
+                : colors.gray.primary,
+              marginLeft: selected ? 6.6 : 1.6,
+              height: 17,
+              maxWidth: 41,
+              borderRadius: 16,
+              marginTop: 2.5,
+              width: 37,
+            },
+          ]}
+          color="#fff"
+          trackColor={{
+            false: colors.gray.primary,
+            true: colors.vividSkyBlue.color,
+          }}
+          thumbColor={colors.white.color}
+        />
+      </div>
+      {/* <Switch
         value={selected}
         onValueChange={() => toggleSwitch(!selected ? '1' : '2')}
         style={[
@@ -62,13 +97,10 @@ export const ConfigSettingsToggle: React.FC<ConfigSettingsToggleProps> = ({
         color="#fff"
         trackColor={{ false: '#808285', true: '#4481B4' }}
         thumbColor={theme.enableEdit ? '#ededed' : '#fff'}
-      />
+      /> */}
     </div>
   );
 };
-
-import EStyleSheet from 'react-native-extended-stylesheet';
-import { padding } from '@mui/system';
 
 const styles = EStyleSheet.create({
   settingsContainer: {
