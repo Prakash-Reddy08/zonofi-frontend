@@ -1,6 +1,6 @@
 import { ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
-import './components.scss'
+import './components.scss';
 const WeekList = () => {
   const { theme } = useContext(ThemeContext);
   const weekObj = [
@@ -13,9 +13,9 @@ const WeekList = () => {
     { id: '7', name: 'Custom Date' },
   ];
   return (
-    <>
+    <div className="option">
       {weekObj.map((item) => (
-        <div className="option-list-item">
+        <div className="option-item">
           <span
             style={{
               ...theme.fontConfig.regular,
@@ -27,7 +27,7 @@ const WeekList = () => {
           </span>
         </div>
       ))}
-    </>
+    </div>
   );
 };
 
