@@ -2,7 +2,7 @@
 buildscript {
     ext {
         buildToolsVersion = "34.0.0"
-        minSdkVersion = 23
+        minSdkVersion = 24
         compileSdkVersion = 34
         targetSdkVersion = 34
         kotlinVersion = "1.8.20" 
@@ -16,7 +16,8 @@ buildscript {
         classpath("com.android.tools.build:gradle")
         classpath("com.facebook.react:react-native-gradle-plugin")
         classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlinVersion")
-        classpath 'com.google.gms:google-services:4.4.2'
+        classpath "com.google.gms:google-services:4.4.2"
+        classpath "com.newrelic.agent.android:agent-gradle-plugin:7.5.1"
     }
 }
 
@@ -28,3 +29,4 @@ allprojects {
         }        
     }
 }
+

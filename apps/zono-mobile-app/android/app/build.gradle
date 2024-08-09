@@ -1,7 +1,10 @@
 apply plugin: "com.android.application"
-apply plugin: 'com.google.gms.google-services'
-apply plugin: 'kotlin-android'
+apply plugin: "kotlin-android"
 apply plugin: "com.facebook.react"
+apply plugin: "com.google.gms.google-services"
+apply plugin: "newrelic"
+
+apply from: file("../../node_modules/react-native-ultimate-config/android/rnuc.gradle")
 
 import com.android.build.OutputFile
 
@@ -55,7 +58,6 @@ react {
     entryFile = file("../../src/main.tsx")
 }
 
-apply from: file("../../node_modules/react-native-ultimate-config/android/rnuc.gradle")
 
 /**
  * Set this to true to create four separate APKs instead of one,
@@ -97,17 +99,24 @@ android {
     ndkVersion rootProject.ext.ndkVersion
 
     compileSdkVersion rootProject.ext.compileSdkVersion
+    
+    def appName = project.config.get("APP_NAME")
+    def appLink = project.config.get("APP_LINK")
 
     namespace "com.zotok"
     defaultConfig {
         applicationId project.config.get("BUNDLE_ID")
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0.1"
+        versionCode 22
+        versionName "2.0.6"
         resValue "string", "build_config_package", "com.zotok"
         testBuildType System.getProperty('testBuildType', 'debug')
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+        manifestPlaceholders = [
+            APP_NAME: appName,
+            APP_LINK: appLink
+        ]
     }
 
     // splits {
