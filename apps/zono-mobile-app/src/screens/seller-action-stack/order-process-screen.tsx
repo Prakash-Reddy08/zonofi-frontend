@@ -1,0 +1,113 @@
+import { useFocusEffect } from '@react-navigation/native';
+import {
+  ACTUAL_WIDTH,
+  LOTTIE,
+  ZONOAPPROUTES,
+  colors,
+  globalStyles,
+  useGetOrderProcessed,
+} from '@zonofi/zono-app';
+import LottieView from 'lottie-react-native';
+import React from 'react';
+import { Text, View } from 'react-native';
+import { SellerActionStackNavProps } from '../../navigation';
+
+interface OrderProcessState {
+  isLoading: boolean;
+  isError: boolean;
+  isSuccess: boolean;
+}
+const LOTIE_HEIGHT = 200;
+
+export const OrderProcessScreen: React.FC<
+  SellerActionStackNavProps<'OrderProcessScreen'>
+> = ({ navigation, route }) => {
+  const [orderProcessState, setOrderProcessState] =
+    React.useState<OrderProcessState>({
+      isLoading: true,
+      isError: false,
+      isSuccess: false,
+    });
+  const onSuccess = () => {
+    setOrderProcessState({
+      isLoading: false,
+      isError: false,
+      isSuccess: true,
+    });
+    setTimeout(() => {
+      // @ts-ignore
+      navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+        screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+      });
+    }, 2000);
+  };
+  const onError = () => {
+    setOrderProcessState({
+      isLoading: false,
+      isError: true,
+      isSuccess: false,
+    });
+    setTimeout(() => navigation.canGoBack() && navigation.goBack(), 2000);
+  };
+
+  useGetOrderProcessed({
+    onSuccess,
+    onError,
+    fileSource: route.params.fileSource,
+    contentType: route.params.contentType,
+  });
+
+  useFocusEffect(
+    React.useCallback(() => {
+      return () => {
+        setOrderProcessState({
+          isLoading: true,
+          isError: false,
+          isSuccess: false,
+        });
+      };
+    }, [])
+  );
+
+  return (
+    <View
+      style={[
+        globalStyles.flex1,
+        globalStyles.alCentJcCenter,
+        {
+          backgroundColor: colors['lightTheme'].background,
+        },
+      ]}
+    >
+      <View style={[globalStyles.alCentJcCenter, globalStyles.gap12]}>
+        <LottieView
+          source={
+            orderProcessState.isLoading
+              ? LOTTIE.LoadingCircle
+              : orderProcessState.isError
+              ? LOTTIE.ErrorCircle
+              : LOTTIE.SuccessTickCircle
+          }
+          autoPlay
+          loop
+          style={{ height: LOTIE_HEIGHT, width: ACTUAL_WIDTH }}
+        />
+
+        <Text
+          style={[
+            globalStyles.ttHovesDemiBold18,
+            {
+              color: colors['lightTheme'].textPrimary,
+            },
+          ]}
+        >
+          {orderProcessState.isLoading
+            ? 'Order is currently getting processed'
+            : orderProcessState.isSuccess
+            ? 'Order Processed Successfully'
+            : 'Order Failed to Processed'}
+        </Text>
+      </View>
+    </View>
+  );
+};

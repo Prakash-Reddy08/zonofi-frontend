@@ -41,6 +41,6 @@ export const useFetchChannelDetails = () => {
 
   return {
     fetchChannelDetails,
-    getChannelDetailsResponse
+    getChannelDetailsResponse,
   };
 };

@@ -39,3 +39,4 @@ export * from './get-file-extention';
 export * from './get-file-size';
 export * from './upload-file-to-bot';
 export * from './format-to-indian-currency';
+export * from './get-parsed-file-text';
