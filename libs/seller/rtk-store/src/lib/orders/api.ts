@@ -1119,6 +1119,25 @@ export const ordersApi = Api.injectEndpoints({
         };
       },
     }),
+    tagList: builder.query<any, any>({
+      query(params) {
+        return {
+          url: `/hub/commerce-v2/tags`,
+          method: 'GET',
+          params,
+        };
+      },
+    }),
+    createTag: builder.mutation<any, any>({
+      query(body) {
+
+        return {
+          url: `/hub/commerce-v2/tags`,
+          method: 'POST',
+          body,
+        };
+      },
+    }),
   }),
 });
 
@@ -1163,4 +1182,6 @@ export const {
   useUpdatePOStatusMutation,
   useNotifyToBuyerMutation,
   useEditOrderMutation,
+  useLazyTagListQuery,
+  useCreateTagMutation
 } = ordersApi;
