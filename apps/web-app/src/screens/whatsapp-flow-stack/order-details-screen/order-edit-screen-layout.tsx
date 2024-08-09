@@ -451,8 +451,8 @@ const OrderEditScreenLayout = (props: Props) => {
                           : 'hidden',
                         justifyContent: 'center',
                         alignItems: 'center',
-                        gap: '5px',
-                        padding: '0px',
+                        gap: '2px',
+                        padding: '0px 4px',
                         width: '70px',
                         height: '28px',
                         lineHeight: '28px',
@@ -491,7 +491,7 @@ const OrderEditScreenLayout = (props: Props) => {
                           padding: 0,
                           fontSize: '14px',
                           textAlign: 'center',
-                          border: 'white',
+                          border: 0,
                         }}
                         type="number"
                         key={lineItem?.poFileLineId}
@@ -1024,11 +1024,11 @@ const OrderEditScreenLayout = (props: Props) => {
                   ...theme.fontConfig.condensedSemiBold,
                 }}
               >
-                <li style={{ width: '110px' }}>Scheme Savings</li>
+                <li style={{ width: '120px' }}>Scheme Savings</li>
                 <li
                   style={{
                     borderBottom: '1px dashed #acacac',
-                    width: 'calc(100% - 200px)',
+                    width: 'calc(100% - 210px)',
                     height: '1px',
                   }}
                 ></li>
@@ -1047,11 +1047,11 @@ const OrderEditScreenLayout = (props: Props) => {
                   margin: '0px',
                 }}
               >
-                <li style={{ width: '100px' }}>Gross Amount</li>
+                <li style={{ width: '105px' }}>Gross Amount</li>
                 <li
                   style={{
                     borderBottom: '1px dashed #acacac',
-                    width: 'calc(100% - 190px)',
+                    width: 'calc(100% - 195px)',
                     height: '1px',
                   }}
                 ></li>
@@ -1206,7 +1206,7 @@ const OrderEditScreenLayout = (props: Props) => {
               position: 'fixed',
               bottom: 0,
               zIndex: 1,
-              width: '100%',
+              width: 'calc(100% - 28px)',
               height: '52px',
               padding: '0px',
               margin: '0px',
@@ -1231,6 +1231,9 @@ const OrderEditScreenLayout = (props: Props) => {
                 color: '#fff',
                 lineHeight: '52px',
                 width: '100%',
+                borderTopLeftRadius:'8px',
+                borderTopRightRadius:'8px',
+                fontWeight:600,
               }}
             >
               Send Order

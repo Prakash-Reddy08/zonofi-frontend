@@ -438,11 +438,11 @@ const OrderDetailsScreenLayout = (props: Props) => {
                 ...theme.fontConfig.condensedSemiBold,
               }}
             >
-              <li style={{ width: '110px' }}>Scheme Savings</li>
+              <li style={{ width: '120px' }}>Scheme Savings</li>
               <li
                 style={{
                   borderBottom: '1px dashed #acacac',
-                  width: 'calc(100% - 200px)',
+                  width: 'calc(100% - 210px)',
                   height: '1px',
                 }}
               ></li>
