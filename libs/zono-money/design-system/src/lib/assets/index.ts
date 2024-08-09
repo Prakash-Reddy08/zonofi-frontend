@@ -65,6 +65,8 @@ import ErrorIcon from './svgs/icons8-error.svg';
 import DiscountIconFindProduct from './svgs/discount_sticker_findproduct.svg';
 import InvoiceFileIcon from './svgs/invoice_file_icon.svg';
 import DownloadInvoiceIcon from './svgs/download_icon.svg';
+import SearchIcon from './svgs/searchicon_order.svg';
+import CartIconOrder from './svgs/cart_icon_order.svg';
 
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
@@ -129,6 +131,8 @@ export const SVGS = {
   DiscountIconFindProduct,
   InvoiceFileIcon,
   DownloadInvoiceIcon,
+  SearchIcon,
+  CartIconOrder,
 };
 
 export const PNGS = {
