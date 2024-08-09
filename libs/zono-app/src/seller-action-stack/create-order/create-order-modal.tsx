@@ -1,5 +1,9 @@
 import React, { Ref } from 'react';
-import { TouchableOpacity, View, Text, Platform, Alert } from 'react-native';
+import {
+  TouchableOpacity,
+  View,
+  Text,
+} from 'react-native';
 import {
   BottomSheetModal,
   BottomSheetView,
@@ -27,9 +31,9 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { useNavigation } from '@react-navigation/native';
-import { PERMISSIONS, RESULTS, check, request } from 'react-native-permissions';
 import DocumentPicker from 'react-native-document-picker';
 import { v4 as uuidv4 } from 'uuid';
+import ImagePicker from 'react-native-image-crop-picker';
 
 interface CreateOrderModalProps {
   ref: React.ForwardedRef<BottomSheetModalMethods>;
@@ -50,63 +54,29 @@ export const CreateOrderModal = React.forwardRef(
       handleContentLayout,
     } = useBottomSheetDynamicSnapPoints(snapPoints);
 
-    const onCSVFilePRess = () => {
-      check(
-        Platform.OS === 'android'
-          ? PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE
-          : PERMISSIONS.IOS.PHOTO_LIBRARY
-      )
-        .then((result) => {
-          switch (result) {
-            case RESULTS.UNAVAILABLE:
-              Alert.alert('Feature is unavailable');
-              break;
-            case RESULTS.DENIED:
-              requestDocumentPermission();
-              break;
-            case RESULTS.LIMITED:
-              onUploadDoc();
-              break;
-            case RESULTS.GRANTED:
-              onUploadDoc();
-              break;
-            case RESULTS.BLOCKED:
-              break;
-          }
+    const onModalClose = () => {
+      //@ts-ignore
+      ref.current?.close();
+    };
+
+    const errorToast = () => {
+      dispatch(
+        showToast({
+          type: ErrorVariants.DANGER,
+          message: 'Something went wrong!',
+          canDisplay: true,
+          responseStatus: '',
         })
-        .catch((error) => {
-          console.log(error);
-        });
+      );
     };
 
-    const requestDocumentPermission = () => {
-      request(
-        Platform.OS === 'android'
-          ? PERMISSIONS.ANDROID.READ_MEDIA_IMAGES
-          : PERMISSIONS.IOS.PHOTO_LIBRARY
-      ).then((result) => {
-        switch (result) {
-          case RESULTS.GRANTED:
-            onUploadDoc();
-            break;
-          case RESULTS.LIMITED:
-            onUploadDoc();
-            break;
-          case RESULTS.BLOCKED:
-            onUploadDoc();
-            break;
-          default:
-            break;
-        }
-      });
-    };
-
-    const onUploadDoc = React.useCallback(async () => {
+    const onCSVFilePRess = async () => {
       try {
         const response = await DocumentPicker.pickSingle({
           presentationStyle: 'fullScreen',
           type: ['text/comma-separated-values', 'text/csv'],
         });
+
         const file = {
           fileSource: response.uri,
           contentType: response.type,
@@ -120,6 +90,17 @@ export const CreateOrderModal = React.forwardRef(
           workspaceId: channel?.workspaceId,
         };
 
+        onUploadDoc(file, activity);
+      } catch (error) {
+        errorToast();
+      }
+    };
+
+    const onUploadDoc = async (
+      file: { fileSource: string; contentType: string },
+      activity: Record<string, unknown>
+    ) => {
+      try {
         await UploadFileToBotApi(
           channel?.sellerWorkspaceId || channel?.workspaceId,
           file,
@@ -128,70 +109,94 @@ export const CreateOrderModal = React.forwardRef(
           onUploadError
         );
       } catch (err) {
-        dispatch(
-          showToast({
-            type: ErrorVariants.DANGER,
-            message: 'Something went wrong!',
-            canDisplay: true,
-            responseStatus: '',
-          })
-        );
+        errorToast();
       }
-    }, []);
+    };
 
     const onBrowseCataloguePress = () => {
-      dispatch(updateIsDistributorFlow(true));
-      dispatch(updatefromSellerAction(true));
-      dispatch(
-        updateSelectedPrincipal({
-          customerName: '',
-          id: channel.id,
-          inviteId: channel.customerId,
-          principalWorkspaceId: channel.sellerWorkspaceId,
-          spaceName: '',
-          workspaceId: channel.workspaceId,
-          profilePic: '',
-          customerCode: '',
-        })
-      );
-      //@ts-ignore
-      ref.current?.dismiss();
-      setTimeout(() => {
+      try {
+        dispatch(
+          updateSelectedPrincipal({
+            customerName: '',
+            id: channel.id,
+            inviteId: channel.customerId,
+            principalWorkspaceId: channel.sellerWorkspaceId,
+            spaceName: '',
+            workspaceId: channel.workspaceId,
+            profilePic: '',
+            customerCode: '',
+          })
+        );
         //@ts-ignore
-        navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-          screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
-        });
-      }, 500);
+        ref.current?.dismiss();
+        setTimeout(() => {
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+            screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
+          });
+        }, 500);
+      } catch (error) {
+        errorToast();
+      }
     };
 
     const uploadSuccess = () => {
-      //@ts-ignore
-      ref.current?.close();
+      onModalClose();
     };
 
     const onUploadError = () => {
-      //@ts-ignore
-      ref.current?.close();
-      dispatch(
-        showToast({
-          type: ErrorVariants.DANGER,
-          message: 'Something went wrong!',
-          canDisplay: true,
-          responseStatus: '',
-        })
-      );
+      onModalClose();
+      errorToast();
+    };
+
+    const onChooseFromDevice = async () => {
+      onModalClose();
+      try {
+        ImagePicker.openPicker({
+          mediaType: 'photo',
+          cropping: true,
+          freeStyleCropEnabled: true,
+        }).then(onUploadPic);
+      } catch (error) {
+        errorToast();
+      }
+    };
+
+    const onTakePhoto = () => {
+      onModalClose();
+      try {
+        ImagePicker.openCamera({
+          mediaType: 'photo',
+          cropping: true,
+          freeStyleCropEnabled: true,
+        }).then(onUploadPic);
+      } catch (error) {
+        errorToast();
+      }
+    };
+
+    const onUploadPic = async (media: { path: string; mime: string }) => {
+      onModalClose();
+      // @ts-ignore
+      navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+        screen: ZONOAPPROUTES.ORDER_PROCESS_SCREEN,
+        params: {
+          fileSource: media?.path,
+          contentType: media?.mime,
+        },
+      });
     };
 
     const createOrderActions = [
       {
         icon: <SVGS.PhotoBlack />,
         text: Strings.CHOOSE_FROM_DEVICE,
-        onPress: () => {},
+        onPress: onChooseFromDevice,
       },
       {
         icon: <SVGS.CameraBlack />,
         text: Strings.TAKE_PHOTO,
-        onPress: () => {},
+        onPress: onTakePhoto,
       },
       {
         icon: <SVGS.CSVfile />,
@@ -201,7 +206,11 @@ export const CreateOrderModal = React.forwardRef(
       {
         icon: <SVGS.Catalogue />,
         text: Strings.BROWSE_CATALOGUE,
-        onPress: onBrowseCataloguePress,
+        onPress: () => {
+          dispatch(updateIsDistributorFlow(true));
+          dispatch(updatefromSellerAction(true));
+          onBrowseCataloguePress();
+        },
       },
     ];
 

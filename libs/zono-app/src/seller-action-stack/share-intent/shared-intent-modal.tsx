@@ -6,7 +6,6 @@ import {
   RecentSearchTypes,
   dispatch,
   getAllThreads,
-  getCurrentChannel,
   getSearchKey,
   getSelectedPrincipalAccount,
   getSharedIntent,
@@ -29,7 +28,6 @@ import {
   ZONOAPPROUTES,
   colors,
   globalStyles,
-  useFetchChannelDetails,
 } from '@zonofi/zono-app';
 import React, { Ref, forwardRef, useMemo } from 'react';
 import ImagePicker from 'react-native-image-crop-picker';
@@ -45,7 +43,6 @@ export const SharedIntentModal = forwardRef(
     const statusBarHeight = insets.top;
     const sharedIntent = useAppSelector(getSharedIntent);
     const workspaceId = useAppSelector(getWorkspaceId);
-    const currentChannel = useAppSelector(getCurrentChannel);
     const [selectedTab, setSelectedTab] = React.useState(0);
     const [actionType, setActionType] = React.useState<SharedIntentActionType>(
       SharedIntentActionType.SEND_IMAGE
@@ -56,6 +53,7 @@ export const SharedIntentModal = forwardRef(
 
     const activeOffsetY = [-300, 300];
     const onClose = () => {
+      //@ts-ignore
       ref.current?.close();
     };
     const snapPoints = useMemo(
@@ -83,6 +81,7 @@ export const SharedIntentModal = forwardRef(
       onClose();
       setSelectedIds([]);
     };
+
     const onCreateOrder = () => {
       setIsRightPressLoading(true);
       ImagePicker.openCropper({
