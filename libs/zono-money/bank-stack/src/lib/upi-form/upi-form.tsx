@@ -7,13 +7,13 @@ import {
   ToastComponent,
 } from '@zonofi/zono-money-design-system';
 import {
-  ErrorVariants,
   Strings,
   valueRequired,
   UPIValidate,
 } from '@zonofi/zono-money-helpers';
 import {
   BankAccount,
+  ErrorVariants,
   getCustomerInvite,
   showToast,
   store,

@@ -7,6 +7,7 @@ import {
   Pagination,
   ThemeContext,
   NewSwitchTabs,
+  globalStyles,
 } from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
@@ -251,9 +252,9 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
               },
               ...headingStyle,
             ]}
-            nativeID="custom-header-heading"
+            nativeID={heading?.fontSize ? '' : 'custom-header-heading'}
           >
-            {heading.text}
+            {heading?.text}
           </Text>
           {subHeading?.text && (
             <Text
@@ -261,8 +262,9 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                 styles.subHeading,
                 theme.fontConfig.regular,
                 {
-                  color: subHeading.textColor || theme.text.primary,
-                  fontSize: 14,
+                  color: subHeading?.textColor || theme.text.primary,
+                  fontSize: subHeading?.fontSize ? subHeading?.fontSize : 14,
+                  ...globalStyles.mT3
                 },
               ]}
             >
@@ -539,7 +541,14 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     subHeading && !subHeaderRight ? customHeight ?? 100 : 50;
 
   return (
-    <View style={{ ...styles.container, ...{ height: containerHeight } }}>
+    <View
+      style={{
+        ...styles.container,
+        ...{
+          height: containerHeight,
+        },
+      }}
+    >
       <View style={styles.left}>
         {search &&
         !search.custom &&
@@ -596,8 +605,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     // @ts-ignore
     maxWidth: '110vw',
-    paddingVertical: 13,
-    paddingHorizontal: 12,
+    paddingVertical: 5,
+    width: '100%',
   },
   heading: {
     marginRight: 10,

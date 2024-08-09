@@ -11,11 +11,11 @@ import {
   Strings,
   PaymentMode,
   formatDate,
-  ErrorVariants,
   isWeb,
 } from '@zonofi/zono-money-helpers';
 
 import {
+  ErrorVariants,
   getCustomerInvite,
   GetPaymentResponse,
   showToast,
@@ -209,9 +209,10 @@ export const Receipt: React.FC<ReceiptProps> = ({
         <ZCard style={styles.detailsContainer}>
           <Text style={styles.cardHeading}>
             {`${Strings.FROM}: ${
-              ((buyerWorkSpaceDetails?.data &&
+              (buyerWorkSpaceDetails?.data &&
                 buyerWorkSpaceDetails.data?.businessDetails?.companyName) ||
-              buyerWorkSpaceDetails.data?.spaceName) || customerInviteData?.buyer?.name
+              buyerWorkSpaceDetails.data?.spaceName ||
+              customerInviteData?.buyer?.name
             }`}
           </Text>
           <Text style={styles.cardInfo}>{getPaymentDetails()}</Text>

@@ -708,6 +708,9 @@ export const PrincipalOrderScreen: React.FC = () => {
             />
           )}
         </div>
+        {selectedOrderIds?.length > 0 && (
+          <OrderTag orderRes="" itemProp={selectedOrderIds} isFooter={true} />
+        )}
       </LinearGradientCard>
     </div>
   );

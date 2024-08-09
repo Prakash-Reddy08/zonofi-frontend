@@ -1,34 +1,41 @@
 import { Ref, forwardRef } from 'react';
-import { ConversationModalRef, ErrorVariants } from '../../types';
 import React from 'react';
-import { WarningModal } from '../../common';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { usePubNub } from 'pubnub-react';
-import { deleteMessage } from '@zonofi/pubnub-common';
 import {
   dispatch,
-  getDeleteMessage,
-  getForwardMessage,
   showToast,
-  updateDeleteMessage,
-  useAppSelector,
+  updateSelectedMessage,
 } from '@zonofi/seller-rtk-store';
-import { Strings } from '../../constants';
-import { ForwardMessageBottomModal } from '../forward-message';
-import { ImageZoomModal } from './image-zoom-modal';
+import { MessageEnvelope } from '@zonofi/common';
+import { deleteMessage } from '@zonofi/chats-native';
+import {
+  ConversationModalRef,
+  CreateIssueModal,
+  ErrorVariants,
+  ForwardMessageBottomModal,
+  ImageZoomModal,
+  Strings,
+  WarningModal,
+} from '@zonofi/zono-app';
 
-interface ConversationModalGroupProps {}
+interface ConversationModalGroupProps {
+  envelope: MessageEnvelope;
+}
 
 export const ConversationModalGroup = forwardRef(
   (props: ConversationModalGroupProps, ref: Ref<ConversationModalRef>) => {
+    const { envelope } = props;
     const pubnub = usePubNub();
     const warningRef = React.useRef<BottomSheetModal>();
     const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
-    const deleteMsg = useAppSelector(getDeleteMessage);
-    const forwardMessage = useAppSelector(getForwardMessage);
+    const createIssueModalRef = React.useRef<BottomSheetModal>(null);
     const [isOpenImageModal, setIsOpenImageModal] = React.useState(false);
     const [selectedImage, setSelectedImage] = React.useState('');
-    
+    const onCloseModal = () => {
+      dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
+    };
+
     const onDeleteSuccess = () => {
       dispatch(
         showToast({
@@ -38,8 +45,8 @@ export const ConversationModalGroup = forwardRef(
           type: ErrorVariants.SUCCESS,
         })
       );
-      dispatch(updateDeleteMessage(undefined));
       warningRef.current?.close();
+      onCloseModal();
     };
 
     const onDeleteError = () => {
@@ -51,17 +58,18 @@ export const ConversationModalGroup = forwardRef(
           type: ErrorVariants.DANGER,
         })
       );
-      dispatch(updateDeleteMessage(undefined));
       warningRef.current?.close();
+      onCloseModal();
     };
 
     const onDeleteMessage = () => {
-      deleteMessage(pubnub, deleteMsg, onDeleteSuccess, onDeleteError);
+      deleteMessage(pubnub, envelope, onDeleteSuccess, onDeleteError);
     };
 
     React.useImperativeHandle(ref, () => ({
       onDeleteMessage: () => warningRef.current?.present(),
       onForwardMessage: () => bottomSheetModalRef.current?.present(),
+      onCreateIssue: () => createIssueModalRef.current?.present(),
       onZoomImage: (url: string) => {
         setSelectedImage(url);
         setIsOpenImageModal(true);
@@ -73,14 +81,28 @@ export const ConversationModalGroup = forwardRef(
         <WarningModal
           ref={warningRef}
           content={Strings.DELETE_MESSAGE_WARNING}
-          cancelButtonOnPress={() => warningRef.current?.close()}
+          cancelButtonOnPress={() => {
+            warningRef.current?.close();
+            onCloseModal();
+          }}
           primaryButtonOnPress={onDeleteMessage}
           primaryButtonText={Strings.DELETE}
         />
         <ForwardMessageBottomModal
           ref={bottomSheetModalRef}
-          closeModal={() => bottomSheetModalRef.current?.close()}
-          envelope={forwardMessage}
+          closeModal={() => {
+            bottomSheetModalRef.current?.close();
+            onCloseModal();
+          }}
+          envelope={envelope}
+        />
+        <CreateIssueModal
+          ref={createIssueModalRef}
+          envelope={envelope}
+          closeModal={() => {
+            createIssueModalRef.current?.close();
+            onCloseModal();
+          }}
         />
         <ImageZoomModal
           isOpen={isOpenImageModal}

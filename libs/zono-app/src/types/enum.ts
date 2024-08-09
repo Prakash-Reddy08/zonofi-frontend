@@ -277,3 +277,9 @@ export enum OrderEditActionType {
   DISCOUNT = 'discount',
   REMAP = 'remap',
 }
+
+export enum SharedIntentActionType {
+  CREATE_ORDER = 'createOrder',
+  UPLOAD_INVOICE = 'uploadInvoice',
+  SEND_IMAGE = 'sendImage',
+}

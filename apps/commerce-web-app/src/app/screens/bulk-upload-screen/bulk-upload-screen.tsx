@@ -1,5 +1,5 @@
-import React, { useContext, useState } from 'react';
-import { CFA_COMMERCE_APP_ROUTES, ThemeContext } from '@zonofi/shared';
+import React, { useState } from 'react';
+import { CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { dispatch, updateHeaderVisible } from '@zonofi/seller-rtk-store';
 import {

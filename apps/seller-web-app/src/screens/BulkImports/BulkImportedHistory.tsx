@@ -618,10 +618,9 @@ export const BulkImports: React.FC = () => {
         return (
           <View
             style={{
-              padding: 2,
               backgroundColor: '#5100C61A',
               borderRadius: 4,
-              paddingHorizontal: 4,
+              padding: 4,
             }}
           >
             <Text
@@ -635,10 +634,9 @@ export const BulkImports: React.FC = () => {
         return (
           <View
             style={{
-              padding: 2,
               backgroundColor: '#C936311A',
               borderRadius: 4,
-              paddingHorizontal: 4,
+              padding: 4,
             }}
           >
             <Text
@@ -649,20 +647,34 @@ export const BulkImports: React.FC = () => {
           </View>
         );
       case BulkImportStatus.SUCCESSFUL:
-      case BulkImportStatus.SKIPPED:
         return (
           <View
             style={{
-              padding: 2,
               backgroundColor: '#4F9E521A',
               borderRadius: 4,
-              paddingHorizontal: 4,
+              padding: 4,
             }}
           >
             <Text
               style={{ color: '#4F9E52', fontSize: 10, fontWeight: 'bold' }}
             >
               SUCCESSFUL
+            </Text>
+          </View>
+        );
+      case BulkImportStatus.SKIPPED:
+        return (
+          <View
+            style={{
+              backgroundColor: '#FFF3DC',
+              borderRadius: 4,
+              padding: 4,
+            }}
+          >
+            <Text
+              style={{ color: '#B27800', fontSize: 10, fontWeight: 'bold' }}
+            >
+              SKIPPED
             </Text>
           </View>
         );
@@ -710,6 +722,9 @@ export const BulkImports: React.FC = () => {
             : '',
           noOfRecords: item?.totalRecords?.toString() ? item?.totalRecords : '',
           processed: item?.processedRecords?.toString()
+            ? item?.processedRecords
+            : '',
+          notProcessedRecords: item?.notProcessedRecords?.toString()
             ? item?.processedRecords
             : '',
           uploaded: item?.successfulRecords?.toString()
