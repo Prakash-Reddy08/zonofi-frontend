@@ -120,7 +120,7 @@ export const CreateOrderModal = React.forwardRef(
           workspaceId: channel?.workspaceId,
         };
 
-        UploadFileToBotApi(
+        await UploadFileToBotApi(
           channel?.sellerWorkspaceId || channel?.workspaceId,
           file,
           activity,
@@ -164,29 +164,6 @@ export const CreateOrderModal = React.forwardRef(
       }, 500);
     };
 
-    const createOrderActions = [
-      {
-        icon: <SVGS.PhotoBlack />,
-        text: 'Choose from device',
-        onPress: () => {},
-      },
-      {
-        icon: <SVGS.CameraBlack />,
-        text: Strings.TAKE_PHOTO,
-        onPress: () => {},
-      },
-      {
-        icon: <SVGS.CSVfile />,
-        text: 'Upload CSV File',
-        onPress: onCSVFilePRess,
-      },
-      {
-        icon: <SVGS.Catalogue />,
-        text: 'Browse catalogue & order',
-        onPress: onBrowseCataloguePress,
-      },
-    ];
-
     const uploadSuccess = () => {
       //@ts-ignore
       ref.current?.close();
@@ -204,6 +181,29 @@ export const CreateOrderModal = React.forwardRef(
         })
       );
     };
+
+    const createOrderActions = [
+      {
+        icon: <SVGS.PhotoBlack />,
+        text: Strings.CHOOSE_FROM_DEVICE,
+        onPress: () => {},
+      },
+      {
+        icon: <SVGS.CameraBlack />,
+        text: Strings.TAKE_PHOTO,
+        onPress: () => {},
+      },
+      {
+        icon: <SVGS.CSVfile />,
+        text: Strings.UPLOAD_CSV,
+        onPress: onCSVFilePRess,
+      },
+      {
+        icon: <SVGS.Catalogue />,
+        text: Strings.BROWSE_CATALOGUE,
+        onPress: onBrowseCataloguePress,
+      },
+    ];
 
     return (
       <BottomSheetModalWrapper
@@ -269,10 +269,9 @@ export const CreateOrderModal = React.forwardRef(
             ]}
           >
             {createOrderActions.map((item, index) => (
-              <View>
+              <View key={index}>
                 <TouchableOpacity
                   onPress={item.onPress}
-                  key={index}
                   style={[
                     globalStyles.p16,
                     globalStyles.flexRow,
