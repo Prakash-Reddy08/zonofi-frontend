@@ -1,8 +1,8 @@
 package com.zotok
 
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.Base64
-import android.util.Log
 import com.facebook.react.bridge.Callback
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
@@ -24,9 +24,14 @@ class QRCodeDecoderModule(reactContext: ReactApplicationContext) : ReactContextB
         try {
             val decodedString = Base64.decode(base64Image, Base64.DEFAULT)
             val bitmap = BitmapFactory.decodeByteArray(decodedString, 0, decodedString.size)
-            
+
             if (bitmap == null) {
-                errorCallback.invoke("Image uploading failed. Please upload a QR code")
+                errorCallback.invoke("Image decoding failed. Please check the image format.")
+                return
+            }
+
+            if (bitmap.width == 0 || bitmap.height == 0) {
+                errorCallback.invoke("Image is empty. Please provide a valid image.")
                 return
             }
 
@@ -42,7 +47,7 @@ class QRCodeDecoderModule(reactContext: ReactApplicationContext) : ReactContextB
             
             successCallback.invoke(result.text)
         } catch (e: Exception) {
-            errorCallback.invoke("Invalid image uploaded. Please upload a QR code")
+            errorCallback.invoke("Error decoding QR code. Please make sure the image contains a valid QR code.")
         }
     }
 }

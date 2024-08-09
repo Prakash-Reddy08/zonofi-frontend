@@ -44,7 +44,7 @@ const { QRCodeDecoder } = NativeModules;
 const pickerProps = {
   width: ACTUAL_WIDTH * 0.5,
   height: ACTUAL_WIDTH * 0.5,
-  cropping: false,
+  cropping: true,
   freeStyleCropEnabled: true,
 };
 
