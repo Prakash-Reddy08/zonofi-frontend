@@ -31,7 +31,7 @@ export const FeedsListItem: React.FC<FeedsListItem> = ({
   onClose,
   markEventAsRead,
 }) => {
-  
+  const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const getSubTitle = (entity: string) => {
     let sub = '';
     if (entity === EntityType.Claim) {

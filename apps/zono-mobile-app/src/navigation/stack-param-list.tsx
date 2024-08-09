@@ -732,6 +732,10 @@ export type SellerActionStackParamList = {
     type?: string;
   };
   ListSearchScreen: { type?: string; isHideAddToCartOrOrder?: boolean };
+  OrderProcessScreen: {
+    fileSource: string;
+    contentType: string;
+  };
 };
 
 /**
