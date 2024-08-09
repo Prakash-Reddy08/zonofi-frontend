@@ -1,15 +1,17 @@
 import { ColumnConfig } from '@zonofi/seller-rtk-store';
 
 export const AllCfaConfig: Record<any, ColumnConfig> = {
+  cfa: {
+    name: 'CFAs',
+  },
+  tags: {
+    name: 'Tags',
+  },
   skuCode: {
     name: 'SKU Code',
   },
   productTitle: {
     name: 'Product Title',
-    field: 'component',
-  },
-  cfaName: {
-    name: 'Cfa Name',
     field: 'component',
   },
   ordQty: {
