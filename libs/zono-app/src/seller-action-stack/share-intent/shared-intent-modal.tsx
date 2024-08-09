@@ -1,52 +1,41 @@
-import React, { ReactNode, Ref, forwardRef, useMemo } from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
+import { useNavigation } from '@react-navigation/native';
 import {
-  BottomSheetModal,
-  BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
-} from '@gorhom/bottom-sheet';
+  ChannelTypeEnum,
+  ErrorVariants,
+  RecentSearchTypes,
+  dispatch,
+  getAllThreads,
+  getCurrentChannel,
+  getSearchKey,
+  getSelectedPrincipalAccount,
+  getSharedIntent,
+  getWorkspaceId,
+  showToast,
+  updateCurrentChannel,
+  updateSearchKey,
+  updateUnreadMessageCount,
+  useAppSelector,
+  useLazyGetChannelDetailsQuery,
+} from '@zonofi/seller-rtk-store';
 import {
-  ACTUAL_HEIGHT,
-  ACTUAL_WIDTH,
   BottomSheetModalWrapper,
-  SVGS,
   SearchEmptyView,
   SharedIntentActionType,
   SharedIntentView,
   Strings,
   ThreadMemberItem,
   ThreadMemberList,
-  Toast,
   ZONOAPPROUTES,
   colors,
-  getDocTypeIcon,
-  getFileExtension,
   globalStyles,
   useFetchChannelDetails,
 } from '@zonofi/zono-app';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Image } from 'react-native';
-import Icon from 'react-native-easy-icon';
-import { StyleSheet } from 'react-native';
-import { Divider } from 'react-native-paper';
-import {
-  ChannelTypeEnum,
-  ErrorVariants,
-  RecentSearchTypes,
-  SharedIntent,
-  dispatch,
-  getAllThreads,
-  getSearchKey,
-  getSelectedPrincipalAccount,
-  getSharedIntent,
-  getWorkspaceId,
-  showToast,
-  updateSearchKey,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
+import React, { Ref, forwardRef, useMemo } from 'react';
+import ImagePicker from 'react-native-image-crop-picker';
 import PagerView from 'react-native-pager-view';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThreadSelectionView } from './thread-selection-view';
-import { useNavigation } from '@react-navigation/native';
 
 interface SharedIntentModalProps {}
 
@@ -55,10 +44,32 @@ export const SharedIntentModal = forwardRef(
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
     const sharedIntent = useAppSelector(getSharedIntent);
+    const workspaceId = useAppSelector(getWorkspaceId);
+    const currentChannel = useAppSelector(getCurrentChannel);
     const [selectedTab, setSelectedTab] = React.useState(0);
     const [actionType, setActionType] = React.useState<SharedIntentActionType>(
       SharedIntentActionType.SEND_IMAGE
     );
+
+    const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+    const navigation = useNavigation();
+
+    const activeOffsetY = [-300, 300];
+    const onClose = () => {
+      ref.current?.close();
+    };
+    const snapPoints = useMemo(
+      () => [selectedTab == 0 ? '62%' : '90%'],
+      [selectedTab]
+    );
+
+    const pagerViewRef = React.useRef<PagerView>();
+    const allThreads = Object.values(useAppSelector(getAllThreads));
+    const [selectedIds, setSelectedIds] = React.useState<string[]>([]);
+    const searchTerm = useAppSelector(getSearchKey);
+    const [isRightPressLoading, setIsRightPressLoading] = React.useState(false);
+    const [fetchChannelDetails, getChannelDetailsResponse] =
+      useLazyGetChannelDetailsQuery();
 
     const onUploadInvoice = () => {
       // @ts-ignore
@@ -69,16 +80,46 @@ export const SharedIntentModal = forwardRef(
           isFromSharedIntent: true,
         },
       });
-      onClose?.();
+      onClose();
       setSelectedIds([]);
     };
     const onCreateOrder = () => {
-      // onClose?.();
+      setIsRightPressLoading(true);
+      ImagePicker.openCropper({
+        path: sharedIntent.uri,
+        mediaType: 'photo',
+        cropping: true,
+      })
+        .then((res) => {
+          onClose();
+          setIsRightPressLoading(false);
+          // @ts-ignore
+          navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+            screen: ZONOAPPROUTES.ORDER_PROCESS_SCREEN,
+            params: {
+              fileSource: res?.path,
+              contentType: res?.mime,
+            },
+          });
+        })
+        .catch((error) => {
+          onClose();
+          console.log(error);
+          setIsRightPressLoading(false);
+          dispatch(
+            showToast({
+              type: ErrorVariants.DANGER,
+              message: 'Something went wrong please try again!',
+              canDisplay: true,
+              responseStatus: '',
+            })
+          );
+        });
       setSelectedIds([]);
     };
 
     const onSendAsImage = () => {
-      // onClose?.();
+      //  onClose?.();
       setSelectedIds([]);
     };
 
@@ -113,27 +154,6 @@ export const SharedIntentModal = forwardRef(
           };
       }
     }, [actionType]);
-
-    const snapPoints = useMemo(
-      () => [selectedTab == 0 ? '62%' : '90%'],
-      [selectedTab]
-    );
-    const activeOffsetY = [-300, 300];
-    const workspaceId = useAppSelector(getWorkspaceId);
-    const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-    const navigation = useNavigation();
-
-    const onClose = () => {
-      ref.current?.close();
-    };
-
-    const pagerViewRef = React.useRef<PagerView>();
-    const allThreads = Object.values(useAppSelector(getAllThreads));
-    const [selectedIds, setSelectedIds] = React.useState<string[]>([]);
-    const searchTerm = useAppSelector(getSearchKey);
-
-    const { fetchChannelDetails, getChannelDetailsResponse } =
-      useFetchChannelDetails();
 
     const customerThread = React.useMemo(
       () =>
@@ -227,18 +247,40 @@ export const SharedIntentModal = forwardRef(
         const selectedThread = customerThread?.find(
           (thread) => thread.id === selectedIds?.[0]
         );
-        const sellerworkspaceId =
+        const sellerWorkspaceId =
           selectedPrincipal?.principalWorkspaceId || workspaceId;
 
-        fetchChannelDetails(
-          selectedThread?.id,
+        fetchChannelDetails({
+          channelId: selectedThread?.id,
           workspaceId,
-          sellerworkspaceId,
-          actionDetails.onAction,
-          actionDetails.onAction
-        );
+          sellerWorkspaceId,
+        });
       }
     };
+
+    React.useEffect(() => {
+      if (
+        getChannelDetailsResponse.isSuccess &&
+        !getChannelDetailsResponse.isFetching
+      ) {
+        const foundChannelId = customerThread?.find(
+          (thread) => thread.id === selectedIds?.[0]
+        )?.id;
+        dispatch(updateCurrentChannel(foundChannelId));
+        dispatch(updateUnreadMessageCount({ [foundChannelId]: { count: 0 } }));
+        actionDetails.onAction();
+      }
+      if (getChannelDetailsResponse.isError) {
+        dispatch(
+          showToast({
+            canDisplay: true,
+            responseStatus: 'Error',
+            message: 'Something went wrong!',
+            type: ErrorVariants.DANGER,
+          })
+        );
+      }
+    }, [getChannelDetailsResponse]);
 
     return (
       <BottomSheetModalWrapper
@@ -282,7 +324,11 @@ export const SharedIntentModal = forwardRef(
               leftText={Strings.BACK}
               rightText={Strings.NEXT}
               isEnableRightPress={Boolean(selectedIds.length)}
-              loading={getChannelDetailsResponse.isLoading}
+              loading={
+                getChannelDetailsResponse.isFetching ||
+                getChannelDetailsResponse.isLoading ||
+                isRightPressLoading
+              }
               onLeftPress={() => {
                 setSelectedIds([]);
                 pagerViewRef.current?.setPage(0);
