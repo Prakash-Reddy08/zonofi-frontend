@@ -725,7 +725,7 @@ export const BulkImports: React.FC = () => {
             ? item?.processedRecords
             : '',
           notProcessedRecords: item?.notProcessedRecords?.toString()
-            ? item?.processedRecords
+            ? item?.notProcessedRecords
             : '',
           uploaded: item?.successfulRecords?.toString()
             ? item?.successfulRecords
