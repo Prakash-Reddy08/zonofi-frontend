@@ -88,12 +88,14 @@ export const Footer = (props: FooterProps) => {
             {firstButtonText}
           </div>
         )}
-        <div
-          className="erp-footer-btn-primary"
-          onClick={() => !isBtnsDisabled && onClickSecondButton()}
-        >
-          {secondButtonText}
-        </div>
+        {secondButtonText && (
+          <div
+            className="erp-footer-btn-primary"
+            onClick={() => !isBtnsDisabled && onClickSecondButton()}
+          >
+            {secondButtonText}
+          </div>
+        )}
       </div>
     </div>
   );

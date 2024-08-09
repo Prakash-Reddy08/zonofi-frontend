@@ -1,5 +1,4 @@
 import {
-  ChatActionType,
   PaymentList,
   dispatch,
   getCurrentChannel,
@@ -24,7 +23,7 @@ import { TailSpin } from 'react-loader-spinner';
 import { EmptyView } from '@zonofi/seller-design-system';
 import { SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
-import { getFormattedAmount } from '@zonofi/common';
+import { ChatActionType, getFormattedAmount } from '@zonofi/common';
 import { PaymentStatusTags } from '@zonofi/commerce-common';
 import Icon from 'react-native-easy-icon';
 

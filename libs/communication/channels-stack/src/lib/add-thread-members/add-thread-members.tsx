@@ -1,11 +1,6 @@
 import {
-  getWorkspaceId,
   useAppSelector,
-  useCreateIssueThreadMutation,
-  MessageEnvelope,
-  getSelectedPrincipalAccount,
   getCurrentChannel,
-  CreateIssueThread,
   ChannelTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -23,35 +18,30 @@ import React, { useContext, useState } from 'react';
 import { Modal } from 'react-bootstrap';
 import { AddMembers } from '../add-members/add-members';
 import Icon from 'react-native-easy-icon';
-import { updateMessageForThread } from '@zonofi/communication-components';
-import _ from 'lodash';
-import { usePubNub } from 'pubnub-react';
 import { useNavigate } from 'react-router-dom';
 import { AddThreadMembersHeader } from '../add-thread-members-header/add-thread-members-header';
-import { usePublishMessage } from '@zonofi/pubnub-common';
+import { MessageEnvelope } from '@zonofi/common';
+import { MessageTemplate, useCreateIssueThread } from '@zonofi/chats-web';
 
 export interface AddThreadMembersProps {
   open: boolean;
   onClose: () => void;
-  displayMessage: JSX.Element;
-  messageEnvelope: MessageEnvelope;
+  envelope: MessageEnvelope;
 }
 
 export const AddThreadMembers: React.FC<AddThreadMembersProps> = ({
   open,
   onClose,
-  displayMessage,
-  messageEnvelope,
+  envelope,
 }) => {
   const { theme } = useContext(ThemeContext);
-  const pubnub = usePubNub();
   const navigate = useNavigate();
 
-  const { publishMessage } = usePublishMessage();
-
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const [createIssue, response] = useCreateIssueThreadMutation();
-  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const { issueByTeam, issueFromCustomerThread, isIssueLoading } =
+    useCreateIssueThread(envelope, () => {
+      navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
+      onClose();
+    });
   const currentChannel = useAppSelector(getCurrentChannel);
 
   const [selectedType, setSelectedType] = React.useState<string>('customers');
@@ -95,50 +85,13 @@ export const AddThreadMembers: React.FC<AddThreadMembersProps> = ({
     setRemoveMemberModal({ open: true, id: memberId });
   };
 
-  const payload: CreateIssueThread = {
-    message: messageEnvelope.message.text || messageEnvelope.message.type,
-    messageId: messageEnvelope.message._id,
-    channelId: messageEnvelope.channel || '',
-    sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-  };
-
   const onStartThread = () => {
     if ([...threadCustomerList, ...threadTeamMemberList].length !== 0) {
       if (currentChannel?.type === ChannelTypeEnum.CUSTOMERTHREAD)
-        createIssue({
-          ...payload,
-          customerInviteIds: [currentChannel?.customerId || ''],
-          teamMemberIds: threadTeamMemberList,
-        });
-      else
-        createIssue({
-          ...payload,
-          customerInviteIds: threadCustomerList,
-          teamMemberIds: threadTeamMemberList,
-        });
+        issueFromCustomerThread(threadTeamMemberList);
+      else issueByTeam(threadCustomerList, threadTeamMemberList);
     }
   };
-
-  React.useEffect(() => {
-    if (response.isSuccess && response.data) {
-      try {
-        if (!_.isArray(response.data)) {
-          const { uuid, channel, timetoken } = messageEnvelope || {};
-          const threadId = response.data.id;
-          const updatedMessage = updateMessageForThread(messageEnvelope);
-          publishMessage(threadId, updatedMessage, uuid || '');
-          pubnub.addMessageAction({
-            channel: channel || '',
-            messageTimetoken: timetoken as string,
-            action: { type: 'thread', value: threadId },
-          });
-        }
-        navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
-      } catch (e) {
-        console.error(e);
-      }
-    }
-  }, [response]);
 
   return (
     <Modal
@@ -166,7 +119,7 @@ export const AddThreadMembers: React.FC<AddThreadMembersProps> = ({
         }}
       >
         <AddThreadMembersHeader onClose={onClose} />
-        {displayMessage}
+        <MessageTemplate envelope={envelope} />
         <AddMembers
           variant="thread"
           selectedType={selectedType}
@@ -210,7 +163,7 @@ export const AddThreadMembers: React.FC<AddThreadMembersProps> = ({
             ) : (
               <GradientButton
                 text={
-                  response.isLoading ? (
+                  isIssueLoading ? (
                     <>
                       <LoadingSpinner color="white" size={6} /> Starting{' '}
                     </>

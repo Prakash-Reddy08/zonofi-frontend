@@ -27,10 +27,10 @@ const CreateHierarchy = (props) => {
   const navigate = useNavigate();
   return (
     <View style={{ flex: 1 }}>
-      <Header
+      {/* <Header
         title="Create new hierarchy"
         goBack={() => (props.navigation ? navigate(-1) : window.history.back())}
-      />
+      /> */}
       <LinearGradientCard
         cardStyle={{
           width: '99%',
@@ -63,8 +63,8 @@ const CreateHierarchy = (props) => {
               />
               <Text
                 style={[
-                  fonts.regular,
-                  fontSize.p2,
+                  // fonts.regular,
+                  // fontSize.p2,
                   {
                     color: theme.enableEdit ? '#fff' : theme.input.label,
                     textAlign: 'center',
@@ -119,8 +119,8 @@ const CreateHierarchy = (props) => {
             >
               <Text
                 style={[
-                  fonts.semiBold,
-                  fontSize.p2,
+                  // fonts.semiBold,
+                  // fontSize.p2,
                   { color: colors.white, letterSpacing: 0, paddingRight: 10 },
                 ]}
               >
@@ -138,7 +138,7 @@ const CreateHierarchy = (props) => {
               <Text
                 style={[
                   fonts.semiBold,
-                  fontSize.p2,
+                  // fontSize.p2,
                   { color: colors.white, letterSpacing: 0 },
                 ]}
               >

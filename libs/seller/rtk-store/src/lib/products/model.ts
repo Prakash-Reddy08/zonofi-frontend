@@ -312,7 +312,7 @@ export interface ProductsRequestParams {
   pageSize?: number;
   customerId?: string;
   sellerWorkspaceId?: number;
-  cfaId?: string;
+  cfaIds?: string[];
 }
 
 export interface FetchProductsParams {

@@ -37,7 +37,12 @@ import { DrawerWrapper } from '../../drawer-wrapper';
 import { checkIsValidFile } from '@zonofi/common';
 import './create-campaigns.scss';
 import _ from 'lodash';
-import { TextField } from '@mui/material';
+import {
+  FormControlLabel,
+  Radio,
+  RadioGroup,
+  TextField,
+} from '@mui/material';
 import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
 import { Toast } from '@zonofi/seller-design-system';
 
@@ -81,6 +86,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
   const [sendCampaign, sendCampaignResponse] = useSendCampaignsMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const [selectedCampaignType, setSelectedCampaignType] = useState<string>('bookOrders');
 
   const [toastMsg, setToastMsg] = useState<TostMsg>({
     toast: false,
@@ -260,7 +266,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
     const filename = fileName.replace(/\.[^/.]+$/, '') + '.png';
     return new File([blob], filename, { type: 'image/png' });
   };
-  const cropperWidth =  369;
+  const cropperWidth = 369;
   const cropperHeight = (9 / 16) * cropperWidth;
 
   const fetchCreateCampaign = () => {
@@ -380,6 +386,35 @@ export const ChatDrawerForCreateCampaign: React.FC<
       });
   };
 
+  const CustomTextFieldProps = {
+    '& .MuiOutlinedInput-root': {
+      '& fieldset': {
+        borderColor: '#29346280',
+      },
+      '&:hover fieldset': {
+        borderColor: '#29346280',
+      },
+      '&.Mui-focused fieldset': {
+        borderColor: '#29346280',
+      },
+    },
+    '& .MuiInputLabel-root': {
+      color: '#1D1D22',
+      fontSize: 14,
+      fontFamily: theme.fontConfig.regular.fontFamily,
+      transform: 'translate(14px, 12px) scale(1)',
+      '&.Mui-focused': {
+        fontFamily: theme.fontConfig.semiBold.fontFamily,
+        color: '#1D1D22',
+        fontSize: 12,
+        transform: 'translate(14px, -6px) scale(0.75)',
+      },
+      '&.MuiInputLabel-shrink': {
+        transform: 'translate(14px, -6px) scale(0.75)',
+      },
+    },
+  };
+
   const renderUploadModal = () => {
     return (
       <div className="uploaded-container">
@@ -474,7 +509,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                   onMouseDown={handleMouseDown}
                   onWheel={handleWheel}
                   ref={cropperRef}
-                  style={{height: cropperHeight, width: cropperWidth}}
+                  style={{ height: cropperHeight, width: cropperWidth }}
                 />
                 <div className="campaign-zoom-container">
                   <div
@@ -586,12 +621,12 @@ export const ChatDrawerForCreateCampaign: React.FC<
         </div>
         {activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW ? (
           <div className="content-section">
-            <div
+            {/* <div
               className="comms-font-size-regular"
-              style={theme.fontConfig.semiBold}
+              style={{ ...theme.fontConfig.semiBold, lineHeight: '17px' }}
             >
               Campaign Details
-            </div>
+            </div> */}
             <div className="content-container">
               <div className="content-left-container">
                 <div
@@ -599,6 +634,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                     ...theme.fontConfig.semiBold,
                     ...globalStyles.font12,
                     ...globalStyles.mB8,
+                    lineHeight: '17px',
                   }}
                 >
                   Campaign Image
@@ -619,9 +655,8 @@ export const ChatDrawerForCreateCampaign: React.FC<
                     style: { fontSize: 14 },
                     maxLength: 100,
                   }}
-                  InputLabelProps={{ style: { fontSize: 14 } }}
-                  InputProps={{
-                    sx: { borderRadius: '10px' },
+                  InputLabelProps={{
+                    style: { fontSize: 14, lineHeight: '17px' },
                   }}
                   label={'Campaign Name'}
                   name={'Campaign Name*'}
@@ -635,6 +670,17 @@ export const ChatDrawerForCreateCampaign: React.FC<
                   className="text-input"
                   style={{
                     fontFamily: theme.fontConfig.regular.fontFamily,
+                    height: 44,
+                  }}
+                  sx={CustomTextFieldProps}
+                  InputProps={{
+                    sx: {
+                      borderRadius: '6px',
+                      height: '42px',
+                      borderColor: '#29346280',
+                    },
+                    startAdornment: null,
+                    endAdornment: null,
                   }}
                   error={false}
                   helperText={null}
@@ -643,14 +689,14 @@ export const ChatDrawerForCreateCampaign: React.FC<
                   variant="outlined"
                   inputProps={{
                     style: { fontSize: 14 },
-                    maxLength: 150,
+                    maxLength: 200,
                   }}
                   InputLabelProps={{ style: { fontSize: 14 } }}
                   InputProps={{
-                    sx: { borderRadius: '10px' },
+                    sx: { borderRadius: '6px', borderColor: '#29346280' },
                   }}
                   multiline
-                  rows={5}
+                  rows={4}
                   label={'Description'}
                   name={'Description'}
                   id={'description*'}
@@ -666,8 +712,94 @@ export const ChatDrawerForCreateCampaign: React.FC<
                   }}
                   fullWidth
                   error={false}
+                  sx={CustomTextFieldProps}
                   helperText={null}
                 />
+                <div
+                  style={{
+                    ...theme.fontConfig.semiBold,
+                    lineHeight: '16px',
+                    ...globalStyles.mB12,
+                    ...globalStyles.mT20,
+                    ...globalStyles.font12
+                  }}
+                >
+                  Campaign Type
+                </div>
+                <RadioGroup
+                  row
+                  name="campaign-type-radio"
+                  value={selectedCampaignType}
+                  defaultValue={selectedCampaignType}
+                  onChange={(e) => setSelectedCampaignType(e?.target?.value)}
+                >
+                  <FormControlLabel
+                    value="bookOrders"
+                    style={{ alignItems: 'flex-start' }}
+                    control={
+                      <Radio
+                        style={{ zIndex: 20, fontSize: 20, color: '#32A7E8' }}
+                        checked={selectedCampaignType === 'bookOrders'}
+                      />
+                    }
+                    label={
+                      <div style={{ ...globalStyles.flexColumn }}>
+                        <div
+                          style={{
+                            ...theme.fontConfig.semiBold,
+                            ...globalStyles.font14,
+
+                            lineHeight: '19px',
+                          }}
+                        >
+                          Book Order
+                        </div>
+                        <div
+                          style={{
+                            ...theme.fontConfig.regular,
+                            ...globalStyles.font12,
+                          }}
+                        >
+                          Display products with prices for your buyers to place
+                          orders
+                        </div>
+                      </div>
+                    }
+                  />
+                  <FormControlLabel
+                    value="bookEnquires"
+                    style={{ alignItems: 'flex-start' }}
+                    control={
+                      <Radio
+                        style={{ zIndex: 20, fontSize: 20, color: '#32A7E8' }}
+                        checked={selectedCampaignType === 'bookEnquires'}
+                      />
+                    }
+                    label={
+                      <div style={{ ...globalStyles.flexColumn }}>
+                        <div
+                          style={{
+                            ...theme.fontConfig.semiBold,
+                            ...globalStyles.font14,
+
+                            lineHeight: '19px',
+                          }}
+                        >
+                          Book Enquires
+                        </div>
+                        <div
+                          style={{
+                            ...theme.fontConfig.regular,
+                            ...globalStyles.font12,
+                          }}
+                        >
+                          Display products without prices for your buyers to
+                          enquire about prices
+                        </div>
+                      </div>
+                    }
+                  />
+                </RadioGroup>
               </div>
               <div className="content-right-container">
                 <div className="preview-container">
@@ -807,6 +939,16 @@ export const ChatDrawerForCreateCampaign: React.FC<
                           </div>
                         </div>
 
+                        <div className="hr-line" style={globalStyles.mT12} />
+                        <div
+                          className="bottom-button"
+                          style={{
+                            ...theme.fontConfig.semiBold,
+                            ...globalStyles.font14,
+                          }}
+                        >
+                          Know More
+                        </div>
                         <div className="hr-line" />
                         <div
                           className="bottom-button"
@@ -815,7 +957,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                             ...globalStyles.font14,
                           }}
                         >
-                          Get Quotation
+                          May Be Later
                         </div>
                       </div>
                     </div>
@@ -1034,7 +1176,11 @@ export const ChatDrawerForCreateCampaign: React.FC<
   };
 
   return (
-    <DrawerWrapper open={actionDrawer.open} onClose={onCloseActionDrawer}>
+    <DrawerWrapper
+      open={actionDrawer.open}
+      onClose={onCloseActionDrawer}
+      width={'62%'}
+    >
       {renderView(activeScreen)}
       <Modal
         open={openUploadModal}

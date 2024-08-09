@@ -1,0 +1,140 @@
+/* ************************
+** Variables
+** ********************* */
+
+:root {
+  --avatar__display: flex;
+  --avatar__margin: 2px 8px;
+  --avatar__text__color: #00000099;
+  --avatar__borderRadius: 90px;
+}
+
+$avatar-sizes: (
+  x_mini: 16px,
+  mini: 20px,
+  small: 36px,
+  medium: 43px,
+  large: 68px,
+);
+
+$avatar-sizes-1367: (
+  x_mini: 18px,
+  mini: 22px,
+  small: 38px,
+  medium: 45px,
+  large: 70px,
+);
+
+$avatar-sizes-1441: (
+  x_mini: 20px,
+  mini: 25px,
+  small: 44px,
+  medium: 50px,
+  large: 80px,
+);
+
+$font-size-ratios: (
+  x_mini: 0.5,
+  mini: 0.6,
+  small: 0.44,
+  medium: 0.48,
+  large: 0.4,
+);
+
+$font-size-ratios-1441: (
+  x_mini: 0.4,
+  mini: 0.48,
+  small: 0.36,
+  medium: 0.48,
+  large: 0.4,
+);
+
+/* ************************
+** Mixins
+** ********************* */
+
+@mixin generate-avatar-font-sizes($sizes, $ratios) {
+  @each $variant, $size in $sizes {
+    .comms-avatar-font-size-#{$variant} {
+      font-size: calc(#{$size} * #{map-get($ratios, $variant)}) !important;
+    }
+  }
+}
+
+@mixin generate-avatar-sizes($sizes) {
+  @each $variant, $size in $sizes {
+    .pn-avatar__#{$variant} {
+      height: #{$size};
+      width: #{$size};
+    }
+  }
+}
+
+@mixin generate-bot-avatar-sizes($sizes, $ratios) {
+  @each $variant, $size in $sizes {
+    .pn-bot-avatar__#{$variant} {
+      height: calc(#{$size} * #{map-get($ratios, $variant)}) !important;
+      width: calc(#{$size} * #{map-get($ratios, $variant)}) !important;
+    }
+  }
+}
+
+/* ************************
+** Media Queries
+** ********************* */
+
+@media screen and (max-width: 1366px) {
+  @include generate-avatar-font-sizes($avatar-sizes, $font-size-ratios);
+  @include generate-bot-avatar-sizes($avatar-sizes, $font-size-ratios);
+  @include generate-avatar-sizes($avatar-sizes);
+}
+
+@media screen and (min-width: 1367px) and (max-width: 1440px) {
+  @include generate-avatar-font-sizes($avatar-sizes-1367, $font-size-ratios);
+  @include generate-bot-avatar-sizes($avatar-sizes-1367, $font-size-ratios);
+  @include generate-avatar-sizes($avatar-sizes-1367);
+}
+
+@media screen and (min-width: 1441px) {
+  @include generate-avatar-font-sizes(
+    $avatar-sizes-1441,
+    $font-size-ratios-1441
+  );
+  @include generate-bot-avatar-sizes(
+    $avatar-sizes-1441,
+    $font-size-ratios-1441
+  );
+  @include generate-avatar-sizes($avatar-sizes-1441);
+}
+
+/* ************************
+** Avatar Styles
+** ********************* */
+
+.pn-avatar {
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--avatar__borderRadius);
+  display: var(--avatar__display);
+  flex: none;
+  justify-content: center;
+  margin: var(--avatar__margin);
+  margin-left: 0;
+
+  &.bot-avatar {
+    background-color: #f4f0ff;
+    border: 1px solid #4500ff;
+  }
+
+  &.whatsapp-avatar {
+    background-color: transparent;
+  }
+
+  .avatar-text {
+    color: var(--avatar__text__color);
+  }
+
+  .avatar-image {
+    border-radius: 90px;
+  }
+}

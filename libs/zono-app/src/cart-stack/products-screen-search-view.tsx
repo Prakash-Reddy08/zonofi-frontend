@@ -4,7 +4,6 @@ import {
   ProductVariants,
   RecentSearchTypes,
   dispatch,
-  getAllSelectedItems,
   getSearchKey,
   updateAllSelectedItem,
   useAppSelector,
@@ -26,7 +25,6 @@ export const ProductsScreenSearchView: React.FC<
 > = ({ navigation, route, closeSearch, fromCart = false, screen = '' }) => {
   const [fetchProducts, fetchProductsResponse] = useGetProductsListMutation();
   const searchKey = useAppSelector(getSearchKey);
-  const allSelectedItems = useAppSelector(getAllSelectedItems);
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
 
   const { productsData, totalProducts } = useGetProductsList({
@@ -38,19 +36,8 @@ export const ProductsScreenSearchView: React.FC<
   });
 
   useEffect(() => {
-    let updatedProducts: ProductVariants[];
-    if (screen === 'product') {
-      updatedProducts = productsData.map((product) => ({
-        ...product,
-        isSelected: allSelectedItems.some(
-          (existingItem) => existingItem.id === product.id
-        ),
-      }));
-      setProductsList(updatedProducts);
-    } else {
-      setProductsList(productsData);
-    }
-  }, [screen, productsData, allSelectedItems]);
+    setProductsList(productsData);
+  }, [screen, productsData]);
 
   return (
     <SearchView<ProductVariants>

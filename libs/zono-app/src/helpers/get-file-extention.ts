@@ -3,6 +3,7 @@ import { DocumentMimeTypes } from '@zonofi/seller-rtk-store';
 export const getFileExtension = (fileType: string) => {
   switch (fileType) {
     case DocumentMimeTypes.CSV:
+    case DocumentMimeTypes.CSV2:
       return 'csv';
     case DocumentMimeTypes.JPEG:
       return 'jpeg';
