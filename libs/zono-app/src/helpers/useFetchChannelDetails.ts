@@ -27,17 +27,14 @@ export const useFetchChannelDetails = () => {
       })
         .unwrap()
         .then((data) => {
-          console.log('data 12 ', data);
           if (!isEmpty(data)) {
             navigationFunction();
           }
         })
         .catch((error) => {
-          console.log('error1 => ', error);
           onErrorFunction();
         });
     } catch (error) {
-      console.log('error2 => ', error);
       onErrorFunction();
     }
   };

@@ -39,7 +39,7 @@ export const OrderProcessScreen: React.FC<
       navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
         screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
       });
-    }, 800);
+    }, 2000);
   };
   const onError = () => {
     setOrderProcessState({
@@ -47,7 +47,7 @@ export const OrderProcessScreen: React.FC<
       isError: true,
       isSuccess: false,
     });
-    setTimeout(() => navigation.canGoBack() && navigation.goBack(), 800);
+    setTimeout(() => navigation.canGoBack() && navigation.goBack(), 2000);
   };
 
   useGetOrderProcessed({
