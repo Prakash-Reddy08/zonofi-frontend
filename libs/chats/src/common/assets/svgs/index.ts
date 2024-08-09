@@ -53,6 +53,8 @@ import LedgerNative from './ledger-native.svg';
 import { ReactComponent as CampaignWeb } from './campaign-web.svg';
 import CampaignNative from './campaign-native.svg';
 import UploadInvoiceNative from './upload-invoice-native.svg';
+import { ReactComponent as CloseCircleWeb } from './x-circle.svg';
+import CloseCircleNative from './x-circle.svg';
 
 export const ChatSVGS = {
   BackIcon,
@@ -86,4 +88,5 @@ export const ChatSVGS = {
   Payment: isWeb() ? PaymentWeb : PaymentNative,
   Campaign: isWeb() ? CampaignWeb : CampaignNative,
   UploadInvoice: isWeb() ? InvoiceWeb : UploadInvoiceNative,
+  CloseCircle: isWeb() ? CloseCircleWeb : CloseCircleNative,
 };
