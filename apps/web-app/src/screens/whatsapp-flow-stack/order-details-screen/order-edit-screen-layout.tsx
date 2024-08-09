@@ -217,6 +217,62 @@ const OrderEditScreenLayout = (props: Props) => {
               </p>
             </div>
           </div>
+          <div
+            id="search_section"
+            style={{
+              background: '#fff',
+              borderRadius: '8px',
+              padding: 0,
+              margin: '0 0 12px',
+            }}
+          >
+            <div
+              style={{
+                height: '37px',
+                display: 'flex',
+                justifyContent: 'start',
+                alignItems: 'center',
+                gap: '5px',
+                padding: '0 14px',
+              }}
+            >
+              <Button
+                disableRipple
+                disableFocusRipple
+                disableElevation
+                sx={{
+                  all: 'unset',
+                  cursor: 'pointer',
+                  textAlign: 'center',
+                  background: 'none',
+                  boxShadow: 'none',
+                  border: 0,
+                  padding: 0,
+                  margin: 0,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+                onClick={toggleSearchDrawer(true)}
+              >
+                <p
+                  style={{
+                    padding: 0,
+                    margin: 0,
+                    display: 'flex',
+                    alignItems: 'center',
+                  }}
+                >
+                  <img height={20} width={20} src={SVGS.SearchIconOrder} />
+                </p>
+                <input
+                  style={{ border: 0, fontSize: '16px', color: '#B3B9C4' }}
+                  type="text"
+                  placeholder="Search products to add"
+                />
+              </Button>
+            </div>
+          </div>
 
           {/* <div
             id="search_section"
@@ -1133,6 +1189,43 @@ const OrderEditScreenLayout = (props: Props) => {
               zIndex: 1,
               width: '100%',
               height: '52px',
+              padding: '0px',
+              margin: '0px',
+            }}
+            onClick={props?.onConfirm}
+          >
+            <Button
+              disableRipple
+              disableFocusRipple
+              disableElevation
+              sx={{
+                all: 'unset',
+                cursor: 'pointer',
+                textAlign: 'center',
+                background: '#000',
+                boxShadow: 'none',
+                border: 0,
+                padding: 0,
+                margin: 0,
+                fontFamily: `${theme.fontConfig.condensedSemiBold} !important`,
+                fontSize: '16px',
+                color: '#fff',
+                lineHeight: '52px',
+                width: '100%',
+              }}
+            >
+              Send Order
+            </Button>
+          </div>
+
+          {/* <div
+            id="bottom_sendorder_section"
+            style={{
+              position: 'fixed',
+              bottom: 0,
+              zIndex: 1,
+              width: '100%',
+              height: '52px',
               padding: '24px 0 10px 0',
               margin: '0',
               background:
@@ -1177,7 +1270,7 @@ const OrderEditScreenLayout = (props: Props) => {
             >
               Send Order
             </Button>
-          </div>
+          </div> */}
         </div>
       </div>
     );
