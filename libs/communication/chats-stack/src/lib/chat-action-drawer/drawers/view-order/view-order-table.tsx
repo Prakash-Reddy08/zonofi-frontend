@@ -247,13 +247,13 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
             </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <div>{item.quantity || 0}</div>
+              <div style={{fontSize:14, textAlign:'center'}}>{item.quantity || 0}</div>
               <div
                 style={{
                   ...theme.fontConfig.regular,
                   color: '#808285',
                   fontSize: 12,
-                  marginTop: 2,
+                  marginTop: 0,
                 }}
               >
                 Pack Size: {item?.packSize ?? '-'}
@@ -307,7 +307,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                 alignItems: 'flex-end',
               }}
             >
-              <span>{getFormattedAmount(item?.discountedPrice || 0)}</span>
+              <span style={{fontSize:14}}>{getFormattedAmount(item?.discountedPrice || 0)}</span>
               <span
                 style={{
                   textDecorationLine: 'line-through',
@@ -315,7 +315,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                   ...theme.fontConfig.regular,
                   color: '#808285',
                   fontSize: 12,
-                  marginTop: 2,
+                  marginTop: 0,
                   textAlign: 'right',
                 }}
               >
@@ -323,7 +323,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
               </span>
             </div>
           ) : (
-            <span>{getFormattedAmount(item?.price || 0)}</span>
+            <span style={{fontSize:14}}>{getFormattedAmount(item?.price || 0)}</span>
           ),
           total: (
             <span style={{ textAlign: 'right', display: 'block' }}>
@@ -421,9 +421,9 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                     alignItems: 'center',
                     gap: 0,
                     backgroundColor: '#fff',
-                    border: '1px solid #efefef',
-                    boxShadow: '0px 4px 6px #0000001c',
-                    padding:'0px 0',
+                    border: '1px solid #e9e9e9',
+                    boxShadow: '0px 4px 3px #0000001c',
+                    padding:'4px 0',
                     borderTopLeftRadius:'4px',
                     borderBottomLeftRadius:'4px',
                     borderTopRightRadius:'4px',
@@ -477,7 +477,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                         width={24}
                         height={24}
                       />
-                      <span className="comms-font-size-small" style={{paddingRight:'8px'}}>Delete</span>
+                      <span className="comms-font-size-small" style={{paddingRight:'5px'}}>Delete</span>
                     </div>
                   )}
                 </div>

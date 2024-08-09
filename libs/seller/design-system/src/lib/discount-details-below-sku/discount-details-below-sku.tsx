@@ -12,6 +12,8 @@ import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 
 export interface DiscountDetailsBelowSKUProps {
   handleApplyDiscount: (data: DiscountPayloadData) => void;
+  // handleRemoveDiscount: () => void;
+  handleRemoveDiscount?: any; // Added handleRemoveDiscount prop
   discountDetails: DiscountDetails;
 }
 
@@ -19,7 +21,7 @@ export default function DiscountDetailsBelowSKU(
   props: DiscountDetailsBelowSKUProps
 ) {
   const { theme } = React.useContext(ThemeContext);
-  const { discountDetails, handleApplyDiscount } = props;
+  const { discountDetails, handleApplyDiscount, handleRemoveDiscount } = props; // Destructured handleRemoveDiscount
 
   const [discountPopupOpen, setDiscountPopupOpen] = React.useState(false);
   const [anchorEl, setAnchorEl] = React.useState<HTMLButtonElement | null>(
