@@ -25,6 +25,7 @@ import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
   useCreateTagMutation,
+  useApplyTagMutation
 } from '@zonofi/seller-rtk-store';
 
 interface OrderTagProps {
@@ -38,9 +39,9 @@ export const OrderTag: React.FC<OrderTagProps> = ({
   orderRes,
   itemProp,
   isFooter = false,
-  totalOrderSelected
+  
 }) => {
-  const [orderItemRes, setOrderItemRes] = useState(orderRes);
+
   console.log(orderRes, 'retun the orderRes');
   const [editIndex, setEditIndex] = useState<number | null>(null);
   const [tags, setTags] = useState<string[]>(orderRes);
@@ -58,8 +59,10 @@ export const OrderTag: React.FC<OrderTagProps> = ({
   const [newTag, setNewTag] = useState<string>('');
   const [isAddingNewTag, setIsAddingNewTag] = useState<boolean>(false);
 
+
   const [fetchTag, fetchTagResponse] = useLazyTagListQuery();
   const [createTag, createTagResponse] = useCreateTagMutation();
+  const [applyTag,applyTagResponse]=useApplyTagMutation()
 
   const handleAddNewTag = () => {
     if (newTag && principalWorkspaceDetails?.sellerId) {
@@ -153,13 +156,35 @@ export const OrderTag: React.FC<OrderTagProps> = ({
   };
 
   const handleTagClick = (index: number) => {
-    if (orderRes) {
-      const updatedTags = [...tags];
-      updatedTags[index] = orderRes; // Replace tag with orderRes
-      setTags(updatedTags);
-    } else {
-      handleEditTag(index); // If orderRes is not true, proceed with edit
+    if (principalWorkspaceDetails?.sellerId && orderRes.length>0){
+      createTag({
+        workspaceId: principalWorkspaceDetails?.sellerId,
+        sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
+        id: orderRes[0]?.id,
+        isArchived: true,
+      });
     }
+    if (principalWorkspaceDetails?.sellerId) {
+
+      applyTag({
+        workspaceId: principalWorkspaceDetails?.sellerId,
+        body:{
+          workspaceId:  principalWorkspaceDetails?.sellerId,
+          orderIds: [
+            itemProp
+          ],
+          "tagId": index
+      }
+      });
+    }
+  
+    // if (orderRes) {
+    //   const updatedTags = [...tags];
+    //   updatedTags[index] = orderRes; // Replace tag with orderRes
+    //   setTags(updatedTags);
+    // } else {
+    //   handleEditTag(index); // If orderRes is not true, proceed with edit
+    // }
   };
 
   const FooterIcon: React.FC<any> = () => {
@@ -202,7 +227,7 @@ export const OrderTag: React.FC<OrderTagProps> = ({
   const IconText: React.FC<any> = () => {
     return (
       <View>
-        {orderItemRes.length > 0 ? (
+        {orderRes.length > 0 ? (
           <View
             style={[
               styles.msgStyle,
@@ -234,11 +259,11 @@ export const OrderTag: React.FC<OrderTagProps> = ({
               }
               style={[{ margin: 2, marginLeft: 3 }]}
             >
-              <Text style={{ fontSize: 12 }}>{orderItemRes}</Text>
+              <Text style={{ fontSize: 12 }}>{orderRes[0]?.name}</Text>
             </TouchableOpacity>
             <TouchableOpacity
               onPress={() => {
-                setOrderItemRes('');
+               
                 setEditIndex(null);
               }}
             >
@@ -382,8 +407,8 @@ export const OrderTag: React.FC<OrderTagProps> = ({
                             open: false,
                             id: null,
                           });
-                          handleTagClick(index);
-                          setOrderItemRes(tag);
+                          handleTagClick(tag?.id);
+                          
                         }}
                         style={styles.tagButton}
                       >
@@ -636,8 +661,8 @@ export const OrderTag: React.FC<OrderTagProps> = ({
                             open: false,
                             id: null,
                           });
-                          handleTagClick(index);
-                          setOrderItemRes(tag);
+                          handleTagClick(tag?.id);
+                         
                         }}
                         style={styles.tagButton}
                       >
