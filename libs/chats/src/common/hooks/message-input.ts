@@ -31,8 +31,14 @@ export const useMessageInputCore = () => {
   const { publishMessage } = usePublishMessage();
 
   const user = getUserData(store.getState());
+  const userId = user?.id;
   const channel = useAppSelector(getCurrentChannel);
-  const { id: channelId } = channel || {};
+  const {
+    id: channelId,
+    latestWaMessageTimeToken,
+    channelType,
+    status,
+  } = channel || {};
   const channelMessages = useAppSelector(getAllMessages)?.[channelId];
   const { action: msgAction, envelope: actionEnvelope } =
     useAppSelector(getSelectedMessage) || {};
@@ -55,11 +61,16 @@ export const useMessageInputCore = () => {
     }
   };
 
+  const handleRemoveFile = (index: number) => {
+    const updatedFiles = [...file];
+    updatedFiles.splice(index, 1);
+    setFile(updatedFiles);
+  };
+
   const disabled = useMemo(() => {
     if (loggedInUser === 'distributor') return false;
-    const { latestWaMessageTimeToken, channelType, status } = channel || {};
     const receivedMessages = channelMessages?.filter(
-      (x) => x.message?.sId !== user?.id
+      (x) => x.message?.sId !== userId
     );
     const channelHasMessage =
       (status ? channelMessages : receivedMessages)?.length === 0;
@@ -69,7 +80,7 @@ export const useMessageInputCore = () => {
       } else return true;
     }
     return false;
-  }, [channel]);
+  }, [channelMessages, channelType, latestWaMessageTimeToken, status]);
 
   const isValidInputText = useCallback(() => {
     return !!text.trim().length || !!file?.length;
@@ -94,7 +105,7 @@ export const useMessageInputCore = () => {
         _id: messageId,
         text,
         type: messageType,
-        sId: user.id,
+        sId: userId,
         cId: channelId,
         cAt: moment().valueOf(),
         user: {
@@ -102,9 +113,9 @@ export const useMessageInputCore = () => {
           lastName: user?.lastName,
           mobile: user?.mobile,
           email: user?.email,
-          id: user?.id,
+          id: userId,
         },
-        chnType: channel.channelType,
+        chnType: channelType,
         _v: 2,
       } as MessagePayload;
       setLoader(true);
@@ -171,10 +182,9 @@ export const useMessageInputCore = () => {
     text,
     inputDisabled,
     loader,
+    file,
     isValidInputText,
     handleFileChange,
-    file,
-    messageType,
-    setFile,
+    handleRemoveFile,
   };
 };

@@ -37,10 +37,9 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
     isValidInputText,
     inputDisabled,
     loader,
-    handleFileChange,
     file,
-    messageType,
-    setFile,
+    handleFileChange,
+    handleRemoveFile,
   } = useMessageInputCore();
 
   const autoSize = () => {
@@ -99,11 +98,9 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
 
   const onUploadMedia = () => handleUploadMedia(handleFileChange);
 
-  const handleRemoveFile = (index: number) => {
+  const onRemoveFile = (index: number) => {
     autoSize();
-    const updatedFiles = [...file];
-    updatedFiles.splice(index, 1);
-    setFile(updatedFiles);
+    handleRemoveFile(index);
   };
 
   return (
@@ -177,16 +174,11 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
                   : theme.text.highlight,
               }}
             >
-              {loader ? <CircularProgress /> : <ChatSVGS.Airplane />}
+              {loader ? <CircularProgress size={20} /> : <ChatSVGS.Airplane />}
             </button>
           </div>
-          {file?.length ? (
-            <MediaPreview
-              type={messageType}
-              files={file}
-              handleRemoveFile={handleRemoveFile}
-            />
-          ) : null}
+
+          <MediaPreview files={file} handleRemoveFile={onRemoveFile} />
         </div>
       </div>
     </div>

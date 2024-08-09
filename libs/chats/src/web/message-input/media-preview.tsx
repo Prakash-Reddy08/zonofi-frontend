@@ -1,10 +1,8 @@
 import React from 'react';
-import { MessageType } from '@zonofi/seller-rtk-store';
 import { FileUploadOutput } from '@zonofi/common';
 import { chatStyles, ChatSVGS } from '../../common';
 
 interface MediaPreviewProps {
-  type: MessageType;
   files?: FileUploadOutput[];
   handleRemoveFile?: (i: number) => void;
 }
@@ -13,6 +11,8 @@ export const MediaPreview: React.FC<MediaPreviewProps> = ({
   files = [],
   handleRemoveFile,
 }) => {
+  if (files.length === 0) return null;
+
   return (
     <div className="media-preview">
       {files?.map((file, index) => {
