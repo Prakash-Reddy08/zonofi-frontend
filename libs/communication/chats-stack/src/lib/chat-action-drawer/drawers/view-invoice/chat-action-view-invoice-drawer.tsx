@@ -161,8 +161,6 @@ export const ChatActionViewInvoiceDrawer: React.FC<{
     return mainComponent;
   };
 
-  console.log(getUploadedMediaResponse?.data, 'data47')
-
   const invoiceData = filteredData?.length > 0 ? filteredData : invoiceLines;
 
   const mainComponent = (
