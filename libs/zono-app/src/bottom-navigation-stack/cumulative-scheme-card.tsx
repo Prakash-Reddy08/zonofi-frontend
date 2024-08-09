@@ -80,40 +80,56 @@ export const CumulativeSchemeCard: React.FC<Props> = ({ scheme }) => {
       ]}
       onPress={onPress}
     >
-      <View style={[globalStyles.flexRowAlStartJcSpaceBetn]}>
+      <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
         <View style={[globalStyles.gap8]}>
-          <View style={[globalStyles.flexRowAlCenter, globalStyles.gap6]}>
-            <Icon
-              type={'material-community'}
-              name={'check-decagram'}
-              size={14}
-              color="#2ABB7F"
-            />
-            <Text
-              style={[
-                globalStyles.ttHovesMedium14,
-                { color: '#626F86', letterSpacing: -0.12 },
-              ]}
-            >
-              {' '}
-              {startCase(camelCase(foundPrincipal?.spaceName || ''))}
-            </Text>
-            <PromotionTag
-              promotionType={scheme?.promotionType}
-              baseQty={Number(scheme?.promotionMetaData?.minQtyASC)}
-              freeQty={Number(scheme?.promotionMetaData?.freeQtyASC)}
-              discount={Number(scheme?.promotionMetaData?.discountASC)}
-            />
-          </View>
+          <View style={[globalStyles.flexRowJcSpaceBetn, globalStyles.gap8]}>
+            <View style={[globalStyles.gap8]}>
+              <View style={[globalStyles.flexRowAlCenter, globalStyles.gap6]}>
+                <Icon
+                  type={'material-community'}
+                  name={'check-decagram'}
+                  size={14}
+                  color="#2ABB7F"
+                />
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium14,
+                    { color: '#626F86', letterSpacing: -0.12 },
+                  ]}
+                >
+                  {' '}
+                  {startCase(camelCase(foundPrincipal?.spaceName || ''))}
+                </Text>
+                <PromotionTag
+                  promotionType={scheme?.promotionType}
+                  baseQty={Number(scheme?.promotionMetaData?.minQtyASC)}
+                  freeQty={Number(scheme?.promotionMetaData?.freeQtyASC)}
+                  discount={Number(scheme?.promotionMetaData?.discountASC)}
+                />
+              </View>
 
-          <Text
-            style={[
-              globalStyles.ttHovesDemiBold16,
-              { color: colors['lightTheme'].secondaryBlack },
-            ]}
-          >
-            {scheme?.name || ''}
-          </Text>
+              <Text
+                style={[
+                  globalStyles.ttHovesDemiBold16,
+                  { color: colors['lightTheme'].secondaryBlack },
+                ]}
+              >
+                {scheme?.name || ''}
+              </Text>
+            </View>
+            {foundPrincipal?.profilePic && (
+              <Image
+                source={{ uri: foundPrincipal.profilePic }}
+                style={[
+                  globalStyles.borderWidth1,
+                  {
+                    width: IMAGE_DIMENTION,
+                    height: IMAGE_DIMENTION,
+                  },
+                ]}
+              />
+            )}
+          </View>
           <View
             style={[
               globalStyles.flexRowAlCenter,
@@ -174,15 +190,6 @@ export const CumulativeSchemeCard: React.FC<Props> = ({ scheme }) => {
             </View>
           </View>
         </View>
-        {foundPrincipal?.profilePic && (
-          <Image
-            source={{ uri: foundPrincipal.profilePic }}
-            style={{
-              width: IMAGE_DIMENTION,
-              height: IMAGE_DIMENTION,
-            }}
-          />
-        )}
       </View>
       <Divider
         style={[

@@ -209,3 +209,17 @@
   gap: 4px;
   cursor: pointer;
 }
+
+.erp-data-sync-list-download-btn {
+  display: flex;
+  justify-content: end;
+}
+
+.erp-data-sync-list-download {
+  cursor: pointer;
+  padding: 6px;
+}
+
+.erp-data-sync-list-download:hover {
+  background-color: #4481b41f;
+}

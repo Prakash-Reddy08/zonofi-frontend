@@ -342,6 +342,7 @@ export type PrincipalOrdersColumnKey =
   | 'skuCount'
   | 'orderedValue'
   | 'orderSaving'
+  | 'Ztag'
   | 'invoiceNo'
   | 'invoicedQty'
   | 'invoicedAmt'
@@ -499,7 +500,8 @@ export type BulkImportsColumnKey =
   | 'processed'
   | 'uploaded'
   | 'failed'
-  | 'taskStatus';
+  | 'taskStatus'
+  | 'notProcessedRecords';
 
 export type BulkProductColumnKey =
   | 'productName'

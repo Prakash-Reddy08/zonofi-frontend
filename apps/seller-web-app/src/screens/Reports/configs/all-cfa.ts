@@ -8,19 +8,23 @@ export const AllCfaConfig: Record<any, ColumnConfig> = {
     name: 'Product Title',
     field: 'component',
   },
+  cfaName: {
+    name: 'Cfa Name',
+    field: 'component',
+  },
   ordQty: {
     name: ' Ord. Qty',
     sortField: 'ordQty',
-    alignment: 'center',
+    alignment: 'flex-end',
   },
   orderFree: {
     name: 'Offer/Free',
     sortField: 'orderFree',
-    alignment: 'center',
+    alignment: 'flex-end',
   },
   ordAmt: {
     name: 'Ord Amt',
     sortField: 'ordAmt',
-    alignment: 'center',
+    alignment: 'flex-end',
   },
 };

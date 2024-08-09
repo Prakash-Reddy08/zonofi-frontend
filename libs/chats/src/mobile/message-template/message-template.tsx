@@ -1,0 +1,255 @@
+import React from 'react';
+import { theme } from '@zonofi/common';
+import Icon from 'react-native-easy-icon';
+import {
+  ChatSVGS,
+  FileParams,
+  MessageTemplateProps,
+  MessageVariant,
+  TemplateComponentsProps,
+  chatStyles,
+  useGetMessageData,
+  useRenderComponent,
+} from '../../common';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { conversationStyles } from '../styles';
+import { ImageView } from './image-view';
+import { DocumentView } from './document-view';
+import { ReplyView } from './reply-view';
+import { MessageTag } from './message-tag';
+
+interface MessageTemplateNativeProps extends MessageTemplateProps {
+  onLongPress: () => void;
+}
+
+const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
+  envelope,
+  onLongPress,
+  scrollToItem = () => {},
+}) => {
+  const {
+    chat: { message: msgTheme },
+  } = theme;
+
+  const {
+    variant,
+    userName,
+    userNameColor,
+    seen,
+    delivered,
+    msgTime,
+    buttons,
+    template,
+    isForwarded,
+    repliedForMessage,
+    tag,
+  } = useGetMessageData(envelope);
+
+  const renderedComponents = useRenderComponent(
+    template,
+    TemplateComponents(variant, onLongPress)
+  );
+
+  return (
+    <View
+      style={[
+        styles.container,
+        styles[variant],
+        { backgroundColor: msgTheme.background[variant] },
+      ]}
+    >
+      {variant === 'receiver' && (
+        <Text style={[chatStyles.fontSemiBold12, { color: userNameColor }]}>
+          {userName}
+        </Text>
+      )}
+      {isForwarded && (
+        <View style={[conversationStyles.flexRowAlCenter]}>
+          <ChatSVGS.Forward
+            // @ts-ignore
+            height={16}
+            width={16}
+            color={theme.text.secondary}
+          />
+          <Text style={chatStyles.fontRegular10SecondaryItalic}>
+            {'FORWARDED'}
+          </Text>
+        </View>
+      )}
+      {repliedForMessage && (
+        <ReplyView envelope={repliedForMessage} scrollToItem={scrollToItem} />
+      )}
+      <MessageTag text={tag} />
+      {renderedComponents}
+      <View style={[conversationStyles.flexRowAlCenter]}>
+        {variant === 'sender' && (
+          <>
+            <ChatSVGS.Eye
+              // @ts-ignore
+              height={6}
+              width={12}
+              color={theme.text.secondary}
+            />
+            <Text style={[chatStyles.fontRegular10Secondary]}>
+              {`${seen}/${delivered}`}
+            </Text>
+            <Icon
+              name="dot-single"
+              type="entypo"
+              size={12}
+              color={theme.text.secondary}
+            />
+          </>
+        )}
+        <Text style={[chatStyles.fontRegular10Secondary]}>{msgTime}</Text>
+      </View>
+      {buttons.map(
+        ({
+          text,
+          onPress,
+          color = theme.text.highlight,
+          isLoading = false,
+        }) => {
+          return (
+            <TouchableOpacity
+              style={[
+                conversationStyles.flexRowAlCenterJcCenter,
+                styles.actionButton,
+              ]}
+              onPress={onPress}
+            >
+              <Text style={[chatStyles.fontSemiBold14Highlight, { color }]}>
+                {isLoading ? 'Please Wait...' : text}
+              </Text>
+            </TouchableOpacity>
+          );
+        }
+      )}
+    </View>
+  );
+};
+
+const TemplateComponents = (
+  variant: MessageVariant,
+  onLongPress: () => void
+): TemplateComponentsProps => ({
+  header: (_: string, text: string) => (
+    <Text
+      style={[
+        styles.header,
+        styles[`${variant}Header`],
+        chatStyles.fontSemiBold14Primary,
+      ]}
+    >
+      {text}
+    </Text>
+  ),
+  image: (templateName: string, text: string, file?: FileParams[]) => (
+    <View>
+      {text.length > 0 && (
+        <Text
+          style={[
+            styles.header,
+            styles[`${variant}Header`],
+            chatStyles.fontSemiBold14Primary,
+          ]}
+        >
+          {text}
+        </Text>
+      )}
+      {file?.map(({ link, filename }, index) => (
+        <ImageView
+          key={index}
+          link={link}
+          filename={filename}
+          templateName={templateName}
+          onLongPress={onLongPress}
+        />
+      ))}
+    </View>
+  ),
+  body: (_: string, text: string) => {
+    if (text.length === 0) return null;
+    const parseText = (): React.ReactNode[] => {
+      const parts = (text || '').split(/(\*.*?\*)/g);
+      return parts.map((part, index) => {
+        if (part.startsWith('*') && part.endsWith('*')) {
+          return (
+            <Text key={index} style={theme.fontConfig.semiBold}>
+              {part.slice(1, -1)}
+            </Text>
+          );
+        } else {
+          return (
+            <Text key={index} style={theme.fontConfig.regular}>
+              {part}
+            </Text>
+          );
+        }
+      });
+    };
+
+    return (
+      <Text style={[styles.body, chatStyles.fontRegular14Primary]}>
+        {parseText()}
+      </Text>
+    );
+  },
+  document: (templateName: string, text: string, file?: FileParams[]) => (
+    <View>
+      {text.length > 0 && (
+        <Text
+          style={[
+            styles.header,
+            styles[`${variant}Header`],
+            chatStyles.fontSemiBold14Primary,
+          ]}
+        >
+          {text}
+        </Text>
+      )}
+      {file?.map(({ link, filename }, index) => (
+        <DocumentView
+          key={index}
+          link={link}
+          filename={filename || templateName}
+          onLongPress={onLongPress}
+        />
+      ))}
+    </View>
+  ),
+});
+
+export const styles = StyleSheet.create({
+  container: {
+    borderRadius: 12,
+    padding: 8,
+    maxWidth: 250,
+    gap: 4,
+  },
+  sender: {
+    borderBottomRightRadius: 0,
+  },
+  receiver: {
+    borderBottomLeftRadius: 0,
+  },
+  body: {
+    paddingHorizontal: 4,
+    lineHeight: 20,
+  },
+  header: {
+    backgroundColor: '#0000001a',
+    margin: -4,
+    padding: 8,
+  },
+  senderHeader: { borderTopLeftRadius: 12, borderTopRightRadius: 12 },
+  receiverHeader: { borderRadius: 0 },
+  actionButton: {
+    borderTopWidth: 1,
+    borderTopColor: '#00000029',
+    padding: 12,
+    gap: 8,
+  },
+});
+
+export const MessageTemplate = React.memo(MessageTemplateView);

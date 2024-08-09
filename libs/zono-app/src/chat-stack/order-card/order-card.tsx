@@ -2,7 +2,6 @@ import React, { useMemo, useState } from 'react';
 import { View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native';
 import {
   InvoiceMessage,
-  MessageAction,
   MessageType,
   OrderImportSourceEnum,
   OrderMessage,
@@ -16,16 +15,13 @@ import {
 import _ from 'lodash';
 import { SVGS } from '../../assets';
 import { colors, globalStyles } from '../../styles';
-import {
-  MessageCard,
-  displayDateTime,
-  getOrderCardVariant,
-} from '@zonofi/pubnub-common';
+import { MessageCard, getOrderCardVariant } from '@zonofi/pubnub-common';
 import { Strings, ZONOAPPROUTES } from '../../constants';
 import { ACTUAL_WIDTH } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
 import { ForwardMessageView } from '../forward-message';
 import { InviteUserType } from '../../types';
+import { displayDateTime, MessageAction } from '@zonofi/common';
 
 interface OrderCardProps {
   data: string | OrderMessage | InvoiceMessage;

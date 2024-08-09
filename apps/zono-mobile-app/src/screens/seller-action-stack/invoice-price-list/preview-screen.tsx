@@ -71,7 +71,7 @@ const itemTypeConfigs: Record<string, ItemTypeConfig> = {
         docs,
       })),
     singularLabel: Strings.INVOICE,
-    pluralLabel: `${Strings.INVOICE}s`,
+    pluralLabel: Strings.INVOICES,
     headerLabel: Strings.SEND_INVOICE,
   },
   [Strings.PRICE]: {
@@ -86,7 +86,7 @@ const itemTypeConfigs: Record<string, ItemTypeConfig> = {
           minOrderQty,
           name,
           PTR,
-          promotion,
+          promotions,
           sku,
           taxCategory,
         }) => ({
@@ -95,13 +95,13 @@ const itemTypeConfigs: Record<string, ItemTypeConfig> = {
           minOrderQty,
           name,
           price: PTR / 100,
-          promotion,
+          promotions,
           sku,
-          taxCategory,
+          taxCategory: taxCategory['name'],
         })
       ),
-    singularLabel: Strings.PRICE,
-    pluralLabel: `${Strings.PRICE}s`,
+    singularLabel: Strings.PRODUCT,
+    pluralLabel: Strings.PRODUCTS,
     headerLabel: Strings.SEND_PRICE,
   },
   // Add new types here
@@ -135,7 +135,7 @@ export const PreviewScreen: FC<SellerActionStackNavProps<'PreviewScreen'>> = ({
     transformData,
   } = itemTypeConfigs[type];
 
-  const messageData = transformData(allSelectedItems);
+  const messageData = transformData(selectedItems);
 
   const { handleSentPress } = useSendAction({
     allSelectedItems,
@@ -178,7 +178,7 @@ export const PreviewScreen: FC<SellerActionStackNavProps<'PreviewScreen'>> = ({
     >
       <TopHeader
         headerText={Strings.PREVIEW}
-        onGoBack={navigation.canGoBack && navigation.goBack}
+        onGoBack={navigation.canGoBack() && navigation.goBack}
         subHeaderText={formatSubHeaderText(type, channel?.channelName || '')}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
         truncateText={false}

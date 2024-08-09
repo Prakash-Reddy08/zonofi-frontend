@@ -1,10 +1,11 @@
 import React, { useContext, useMemo } from 'react';
 import './zoey-message-bubble.scss';
 import { ThemeContext } from '@zonofi/shared';
-import { MessageType, MessagePayload } from '@zonofi/seller-rtk-store';
+import { MessageType } from '@zonofi/seller-rtk-store';
 import { ZoeyReminderCard } from '../zoey-reminder-card/zoey-reminder-card';
 import _ from 'lodash';
-import { displayDateTime, isOwnMessage } from '@zonofi/pubnub-common';
+import { isOwnMessage } from '@zonofi/pubnub-common';
+import { displayDateTime, MessagePayload } from '@zonofi/common';
 
 interface ZoeyMessageBubbleProps {
   message: MessagePayload;

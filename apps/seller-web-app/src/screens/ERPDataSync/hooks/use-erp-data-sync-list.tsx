@@ -13,6 +13,9 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
 import { ALL_ROUTES, ThemeContext } from '@zonofi/shared';
+import Popup from 'reactjs-popup';
+import { Z_SVGS } from '@zonofi/seller-design-system';
+import { TailSpin } from 'react-loader-spinner';
 
 export const useErpDataSyncList = () => {
   const { theme } = useContext(ThemeContext);
@@ -104,8 +107,12 @@ export const useErpDataSyncList = () => {
       name: 'Processed',
       alignment: 'flex-end',
     },
-    numberOfUploadedRecords: {
-      name: 'Uploaded',
+    // numberOfUploadedRecords: {
+    //   name: 'Uploaded',
+    //   alignment: 'flex-end',
+    // },
+    notProcessed: {
+      name: 'Not Processed',
       alignment: 'flex-end',
     },
     numberOfFailedRecords: {
@@ -118,6 +125,8 @@ export const useErpDataSyncList = () => {
     },
     action: {
       name: '',
+      field: 'component',
+      alignment: 'flex-end',
     },
   };
 
@@ -142,7 +151,7 @@ export const useErpDataSyncList = () => {
           navigate: () => {
             isActive
               ? navigate(
-                  `${ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.path}?batchId=${item?.id}`
+                  `${ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.path}?batchId=${item?.id}&status=${item?.status}`
                 )
               : null;
           },
@@ -151,10 +160,30 @@ export const useErpDataSyncList = () => {
         taskType: item?.sync_type === 'Manual' ? 'File Upload' : 'Automatic',
         numberOfRecords: item?.totalRecords,
         numberOfProcessedRecords: item?.processedRecords,
-        numberOfUploadedRecords: 0,
+        // numberOfUploadedRecords: 0,
         numberOfFailedRecords: item?.failedRecords,
+        notProcessed: item?.notProcessedRecords,
         status: item?.status ? getStatusTag(item?.status) : '-',
-        action: <></>,
+        action: (
+          <div className="erp-data-sync-list-download-btn">
+            {downloadFileAPIResponse?.originalArgs?.id === item?.id &&
+            downloadFileAPIResponse?.isLoading ? (
+              <TailSpin
+                height={18}
+                width={18}
+                wrapperStyle={{
+                  padding: '8px',
+                }}
+              />
+            ) : (
+              <img
+                onClick={() => onDownloadFile(item?.id)}
+                src={Z_SVGS.DownloadNew}
+                className="erp-data-sync-list-download"
+              />
+            )}
+          </div>
+        ),
       };
     });
   };
@@ -169,15 +198,15 @@ export const useErpDataSyncList = () => {
     });
   };
 
-  const onDownloadFile = () => {
+  const onDownloadFile = (id) => {
     downloadFileAPI({
-      id: '',
+      id: id,
       params: {
-        sellerWorkspaceId: '',
-        sendSSE: false
-      }
-    })
-  }
+        sellerWorkspaceId: workspaceId,
+        sendSSE: false,
+      },
+    });
+  };
 
   useEffect(() => {
     listErpUploadsAPI({
@@ -188,6 +217,16 @@ export const useErpDataSyncList = () => {
       },
     });
   }, [pageNo, pageSize]);
+
+  useEffect(() => {
+    if (
+      downloadFileAPIResponse?.isSuccess &&
+      downloadFileAPIResponse?.data?.data?.signedUrl?.signedURL
+    ) {
+      console.log('downloadFileAPIResponse: ', downloadFileAPIResponse);
+      window.open(downloadFileAPIResponse?.data?.data?.signedUrl?.signedURL);
+    }
+  }, [downloadFileAPIResponse]);
 
   return {
     listErpUploadsAPIResponse,

@@ -1,29 +1,10 @@
 import { OrderLine } from '../orders';
 import {
-  MessageType,
   OrderImportSourceEnum,
   OrderStatusEnum,
   PnGcmMessageType,
 } from '../helpers';
-
-export interface MessageEnvelope {
-  channel: string;
-  message: MessagePayload;
-  timetoken: string | number;
-  messageType?: string | number;
-  publisher?: string;
-  uuid?: string;
-  actions: MessageAction;
-}
-
-export interface MessageAction {
-  [type: string]: {
-    [value: string]: Array<{
-      uuid: string;
-      actionTimetoken: string | number;
-    }>;
-  };
-}
+import { ChatActionType } from '@zonofi/common';
 
 interface ImageParameter {
   type: 'image';
@@ -48,113 +29,6 @@ export interface TemplateFormat {
   components: {
     [componentName: string]: Component;
   };
-}
-export interface MessagePayload {
-  status?: string;
-  text?: string;
-  /**
-   * Channel Id.
-   */
-  cId: string;
-  /**
-   *  sender Id.
-   */
-  sId: string;
-  /**
-   *  message type.
-   */
-  type: MessageType;
-  /**
-   *  repliedFor.
-   */
-  rFor?: string;
-  _id: string;
-  inviteId?: string;
-  media?: Media[];
-  data?:
-    | OrderMessage
-    | ClaimMessage
-    | DownloadMessage
-    | MessageEnvelope
-    | PriceListMessageItem[]
-    | SchemeListMessageItem[]
-    | File
-    | any;
-  /**
-   *  Created At.
-   */
-  cAt: number;
-  user?: UserData;
-  /**
-   *  Invite Id.
-   */
-  iId?: string;
-  isInDB?: boolean;
-  /**
-   * channel Type.
-   */
-  chnType: string;
-  /**
-   *  version.
-   */
-  _v: number;
-  /**
-   *  Thread id.
-   */
-  thId?: string;
-  /**
-   *  SubType.
-   */
-  sType?: MessageType;
-  /**
-   *  storage status.
-   */
-  sSts?: string;
-  system?: boolean;
-  pn_gcm?: PnGcm;
-  source?: string;
-  template?: TemplateFormat;
-  fileUrl?: string;
-  isZoey?: boolean;
-}
-
-export interface Media {
-  _id?: string;
-  /**
-   *  content Url.
-   */
-  cUrl?: string;
-  /**
-   *  local path.
-   */
-  path?: string;
-  /**
-   *  store status.
-   */
-  sSts?: string;
-
-  mime?: string;
-  /**
-   *  content Type.
-   */
-  cntType: string;
-  /**
-   *  Is Loading.
-   */
-  isL?: boolean;
-
-  size?: number;
-
-  name: string;
-  /**
-   *  destination.
-   */
-  dstn?: string;
-
-  /**
-   *  channel Id.
-   */
-  cId?: string;
 }
 
 export interface OrderMessage {
@@ -186,6 +60,7 @@ export interface OrderMessage {
   tax?: number;
   orderLines?: OrderLine[];
   isModified?: boolean;
+  userType?: string;
 }
 
 export interface PaymentMesssageInvoice {
@@ -237,7 +112,7 @@ export interface InvoiceMessage {
   detailsLink: string;
 }
 
-interface ErDetails {
+export interface ErDetails {
   city: null | string;
   contentType: null | string;
   firstName: string;
@@ -276,15 +151,6 @@ export interface DownloadMessage {
   fileName: string;
   id: string;
   workspaceId: string;
-}
-
-export interface UserData {
-  fName: string;
-  mbl: string; // mobile Number
-  lName: string;
-  avatar?: UserAvatar;
-  email: string;
-  id: string;
 }
 
 export interface UserAvatar {
@@ -391,29 +257,4 @@ export interface BotMessage {
   inviteId: string;
   workspaceId: string;
   text: string;
-}
-
-export enum ChatActionType {
-  SEND_PRICES = 'Send Prices',
-  SEND_SCHEMES = 'Send Schemes',
-  SEND_ORDERS = 'Send Orders',
-  SEND_INVOICES = 'Send Invoices',
-  SEND_LEDGER = 'Send Ledger',
-  SEND_CAMPAIGNS = 'Send Campaigns',
-  SEND_PAYMENT_REQUEST = 'Send Payment Request',
-  REVIEW_PAYMENT_INVOICE = 'Review Invoices',
-  CREATE_INVOICE = 'Upload Invoice',
-  CREATE_INVOICE_ACTION = 'Upload Invoice Action',
-  VIEW_ORDER = 'View Order',
-  VIEW_PAYMENT = 'View Payment',
-  DETAILS = 'Details',
-  SUMMARY = 'Summary',
-  DOWNLOAD_INVOICE = 'Download Invoice',
-  VIEW_INVOICE = 'View Invoice',
-  PAYMENT_RECEIVED = 'Payment Received',
-  PAYMENT_REJECTED = 'Payment Rejected',
-  PRODUCT_DETAILS = 'Product Details',
-  ACCEPT_CUSTOMER = 'Accept and create Customer',
-  SEND_TEMPLATE = 'Send Template',
-  NONE = 'None'
 }

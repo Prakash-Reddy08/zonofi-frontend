@@ -7,6 +7,7 @@ import {
   OrderStatusEnum,
   ProductVariants,
   UpdatedLine,
+  closeChatActionDrawer,
   dispatch,
   extractDataFromOrder,
   extractDataFromPO,
@@ -45,7 +46,7 @@ import {
   globalStyles,
   useGetIsUserPermitted,
 } from '@zonofi/zono-app';
-import React, { useState } from 'react';
+import React from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { OrderStackNavProps } from '../../navigation';
 import { camelCase, isUndefined, startCase } from 'lodash';
@@ -70,7 +71,6 @@ export const OrderDetailsEditScreen: React.FC<
     useUpdateQtyOrRemapOrderMutation();
   const [approveOrder, approveOrderResponse] = useUpdateOrderMutation();
   const [approvePo, approvePoResponse] = useUpdatePOStatusMutation();
-  const [checkout, checkoutResponse] = useCheckoutOrdersMutation();
 
   // ref
   const orderDetailsEditModalGroupRef =
@@ -131,7 +131,6 @@ export const OrderDetailsEditScreen: React.FC<
   const isUserAllowedToAcceptOrder = useGetIsUserPermitted([
     'sales_order_accept',
   ]);
-  const [isCheckout, setIsCheckout] = useState(false);
 
   const subHeaderText = startCase(
     camelCase(
@@ -647,9 +646,7 @@ export const OrderDetailsEditScreen: React.FC<
       dispatch(
         showToast({
           type: ErrorVariants.SUCCESS,
-          message: isCheckout
-            ? `Order submitted Successsfully`
-            : `Order Approved Successsfully`,
+          message: 'Order Approved Successsfully',
           canDisplay: true,
           responseStatus: '',
         })
@@ -665,7 +662,7 @@ export const OrderDetailsEditScreen: React.FC<
         })
       );
     }
-  }, [approvePoResponse, approveOrderResponse, checkoutResponse]);
+  }, [approvePoResponse, approveOrderResponse]);
 
   const renderHeader = () => (
     <View>
@@ -718,6 +715,13 @@ export const OrderDetailsEditScreen: React.FC<
     handleReorderModalPress();
   };
 
+  const onGoBack = () => {
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+      dispatch(closeChatActionDrawer());
+    }
+  };
+
   return (
     <View
       style={[
@@ -729,7 +733,7 @@ export const OrderDetailsEditScreen: React.FC<
         headerText={Strings.ORDER_DETAILS}
         subHeaderText={subHeaderText}
         showActions={poFileResponse.isSuccess || orderResponse.isSuccess}
-        onGoBack={navigation.canGoBack && navigation.goBack}
+        onGoBack={onGoBack}
         onAddIconClick={allowEdit && onOpenAddProductModal}
         onReorderClick={
           !isUndefined(orderDetailsSummary?.status) &&

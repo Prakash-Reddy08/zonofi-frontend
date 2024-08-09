@@ -1,6 +1,10 @@
 import React from 'react';
 import { View, Text } from 'react-native';
-import { Invoice } from '@zonofi/seller-rtk-store';
+import {
+  Invoice,
+  getAllSelectedItems,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { colors, globalStyles } from '../styles';
 import { ACTUAL_WIDTH, Strings } from '../constants';
 import moment from 'moment';
@@ -33,6 +37,9 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
   requiredThirdSection,
   onInfoCardPress,
 }) => {
+  const allSelectedItems = useAppSelector(getAllSelectedItems);
+  const isSelected = allSelectedItems.some((selectedItem) => selectedItem.id === item.id);
+
   const invoiceStatus = {
     PD: {
       color: colors['lightTheme'].limeGreen,
@@ -85,7 +92,7 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
       <ThreeVerticalSectionsCard
         onPress={onInfoCardPress}
         containerStyles={[globalStyles.flex1, globalStyles.mV5]}
-        disabled={screen === 'payment'}
+        disabled={screen === 'payment' || screen === 'preview'}
         firstSection={
           <>
             <View
@@ -209,18 +216,18 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
         globalStyles.borderRd8,
         globalStyles.mV4,
         globalStyles.flexRow,
-        item.isSelected && globalStyles.borderWidth2,
+        isSelected && globalStyles.borderWidth2,
         {
           backgroundColor: colors['lightTheme'].secondary,
-          borderColor: item.isSelected ? colors['lightTheme'].brandiesBlue : '',
+          borderColor: isSelected ? colors['lightTheme'].brandiesBlue : '',
         },
       ]}
     >
       <Icon
         type={'material-community'}
-        name={item.isSelected ? 'checkbox-marked' : 'checkbox-blank-outline'}
+        name={isSelected ? 'checkbox-marked' : 'checkbox-blank-outline'}
         color={
-          item.isSelected
+          isSelected
             ? colors['lightTheme'].brandiesBlue
             : colors['lightTheme'].textSecondaryGRey
         }

@@ -13,7 +13,6 @@ import {
   TopHeader,
   ZONOAPPROUTES,
   colors,
-  getFormattedName,
   globalStyles,
   useGetHeaderText,
 } from '@zonofi/zono-app';
@@ -34,13 +33,11 @@ import {
   upsertChannel,
   useAppSelector,
   ChannelDetails,
-  ChannelMetadata,
   useGetLoggedInUserType,
   addListInputItems,
 } from '@zonofi/seller-rtk-store';
 import PagerView from 'react-native-pager-view';
 import { usePubNub } from 'pubnub-react';
-import { useGetAllChannelsMetaData } from '@zonofi/pubnub-common';
 import { ThreadItem } from 'libs/zono-app/src/threads-stack/thread-item';
 import { camelCase, isEmpty, isUndefined, uniq, upperCase } from 'lodash';
 import { Divider } from 'react-native-paper';
@@ -53,9 +50,6 @@ export const ThreadsScreen: React.FC<
   const [selectedTab, setSelectedTab] = React.useState(0);
   //@ts-ignore
   const pagerViewRef = React.useRef<PagerView>();
-  const showFeedsModal = React.useCallback(() => {
-    ref.current?.onShowFeedsModal();
-  }, []);
   const showFilter = React.useCallback(() => {
     ref.current?.onShowFilterModal();
   }, []);
@@ -65,14 +59,7 @@ export const ThreadsScreen: React.FC<
   const loggedInUserType = useGetLoggedInUserType();
   const isNotDistributor = loggedInUserType !== InviteUserType.DISTRIBUTOR;
 
-  const principalWorkspaceIds =
-    workspace.principal?.map((x) => x.principalWorkspaceId) || [];
-
   const { subHeaderText } = useGetHeaderText();
-
-  const { channelMetadata } = useGetAllChannelsMetaData(
-    isNotDistributor ? workspace.id : principalWorkspaceIds
-  );
 
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
   const allThreads = Object.values(useAppSelector(getAllThreads));
@@ -90,29 +77,10 @@ export const ThreadsScreen: React.FC<
   };
 
   useEffect(() => {
-    if (isNotDistributor) {
-      dispatch(upsertChannel(channelMetadata));
-    } else {
-      const updatedChannelMetaData: Record<string, ChannelMetadata> = {};
-      for (const channel in channelMetadata) {
-        const currentChannel = channelMetadata[channel];
-        if (currentChannel.type === ChannelTypeEnum.CUSTOMERTHREAD) {
-          const principal = workspace?.principal?.find(
-            (x) => x.principalWorkspaceId === currentChannel.sellerWorkspaceId
-          );
-          currentChannel.channelName =
-            principal?.spaceName || currentChannel.channelName;
-          currentChannel.profilePic = principal?.profilePic;
-        }
-        updatedChannelMetaData[channel] = currentChannel;
-      }
-      dispatch(upsertChannel(updatedChannelMetaData));
-    }
     const avaiableActions = uniq(
-      Object.values(channelMetadata)
-        .filter((x) => !isUndefined(x.action))
-        .map((x) => x.action)
+      allThreads.filter((x) => !isUndefined(x.action)).map((x) => x.action)
     );
+
     dispatch(
       addListInputItems({
         key: ListInputItemOptions.threadActionsTags,
@@ -124,7 +92,7 @@ export const ThreadsScreen: React.FC<
         })),
       })
     );
-  }, [channelMetadata]);
+  }, [allThreads]);
 
   useEffect(() => {
     if (!isNotDistributor) {

@@ -1,15 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import {
   BotMessage,
-  ChatActionType,
-  MessageAction,
   PaymentMessage,
-  dispatch,
   getCurrentChannel,
   getSelectedPrincipalAccount,
   getWorkspace,
   getWorkspaceId,
-  updateChatActionDrawer,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import _, { camelCase, startCase } from 'lodash';
@@ -19,7 +15,6 @@ import {
   usePublishMessage,
   ModalMode,
   WarningModalData,
-  displayDateTime,
 } from '@zonofi/pubnub-common';
 import {
   View,
@@ -28,12 +23,17 @@ import {
   TouchableOpacity,
   Pressable,
 } from 'react-native';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
-import { colors, globalStyles } from '../../styles';
-import { ForwardMessageView } from '../forward-message';
-import { ImageWithAlt, WarningModal } from '../../common';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { titleTruncate } from '@zonofi/common';
+import { displayDateTime, MessageAction, titleTruncate } from '@zonofi/common';
+import {
+  ACTUAL_HEIGHT,
+  ACTUAL_WIDTH,
+  ForwardMessageView,
+  ImageWithAlt,
+  WarningModal,
+  colors,
+  globalStyles,
+} from '@zonofi/zono-app';
 
 interface PaymentRequestCardProps {
   isOwn: boolean;
@@ -101,14 +101,14 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
         warningRef.current?.present();
         break;
       case 'reviewInvoice':
-        dispatch(
-          updateChatActionDrawer({
-            open: true,
-            type: ChatActionType.REVIEW_PAYMENT_INVOICE,
-            suggestions: data?.invoice?.map(({ id }) => id) || [],
-            customerId: customerId || '',
-          })
-        );
+        // dispatch(
+        //   updateChatActionDrawer({
+        //     open: true,
+        //     type: ChatActionType.REVIEW_PAYMENT_INVOICE,
+        //     suggestions: data?.invoice?.map(({ id }) => id) || [],
+        //     customerId: customerId || '',
+        //   })
+        // );
         break;
       default:
         break;

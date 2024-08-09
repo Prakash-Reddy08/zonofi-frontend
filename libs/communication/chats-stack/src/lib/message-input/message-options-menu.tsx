@@ -1,7 +1,6 @@
-import { FileUploadOutput } from '@zonofi/common';
+import { ChatActionType, FileUploadOutput } from '@zonofi/common';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
-  ChatActionType,
   dispatch,
   getCurrentChannel,
   getSelectedThreadCustomer,

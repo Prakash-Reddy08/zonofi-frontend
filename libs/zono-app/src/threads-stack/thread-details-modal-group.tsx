@@ -238,6 +238,7 @@ export const ThreadDetailsModalGroup = forwardRef(
           onRightPress={() => {
             onRightPress(), setSearchText('');
           }}
+          requireSearchBar
           onCrossIconPress={() => setSearchText('')}
           content={
             dataloading ? (

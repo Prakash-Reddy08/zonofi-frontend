@@ -3,7 +3,7 @@ import { ThemeContext } from '@zonofi/shared';
 import { TemplateFormat, WhatsappTemplateData } from '@zonofi/seller-rtk-store';
 
 interface TemplateMessageProps {
-  messageData: TemplateFormat;
+  messageData: any;
   className: string;
   templateData: WhatsappTemplateData[];
   text: string;
