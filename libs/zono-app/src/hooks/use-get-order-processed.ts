@@ -39,7 +39,7 @@ export const useGetOrderProcessed = ({
   );
 
   React.useEffect(() => {
-    onParseFile(fileSource, contentType, onParseFileSuccess);
+    onParseFile(fileSource, contentType, onParseFileSuccess, onError);
     // getParsedText({
     //   fileSource,
     //   contentType,

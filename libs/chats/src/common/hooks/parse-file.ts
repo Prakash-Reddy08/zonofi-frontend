@@ -76,12 +76,15 @@ export const useParseFile = (sellerWorkspaceId: string) => {
     setIsLoading(true);
     try {
       const ext = contentType.split('/')[1];
-      const filePath = `${ReactNativeBlobUtil.fs.dirs.CacheDir}/temp.${ext}`;
+      let filePath = fileSource;
+      if (fileSource.startsWith('http')) {
+        filePath = `${ReactNativeBlobUtil.fs.dirs.CacheDir}/temp.${ext}`;
+        await ReactNativeBlobUtil.config({
+          fileCache: true,
+          path: filePath,
+        }).fetch('GET', fileSource);
+      }
 
-      await ReactNativeBlobUtil.config({
-        fileCache: true,
-        path: filePath,
-      }).fetch('GET', fileSource);
       const apiUrl = `${getConfigValue(
         'API_ENDPOINT'
       )}hub/bot/api/v1/parse-file?sellerWorkspaceId=${sellerWorkspaceId}`;
