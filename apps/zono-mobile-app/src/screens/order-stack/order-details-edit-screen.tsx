@@ -7,6 +7,7 @@ import {
   OrderStatusEnum,
   ProductVariants,
   UpdatedLine,
+  closeChatActionDrawer,
   dispatch,
   extractDataFromOrder,
   extractDataFromPO,
@@ -714,6 +715,13 @@ export const OrderDetailsEditScreen: React.FC<
     handleReorderModalPress();
   };
 
+  const onGoBack = () => {
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+      dispatch(closeChatActionDrawer());
+    }
+  };
+
   return (
     <View
       style={[
@@ -725,7 +733,7 @@ export const OrderDetailsEditScreen: React.FC<
         headerText={Strings.ORDER_DETAILS}
         subHeaderText={subHeaderText}
         showActions={poFileResponse.isSuccess || orderResponse.isSuccess}
-        onGoBack={navigation.canGoBack() && navigation.goBack}
+        onGoBack={onGoBack}
         onAddIconClick={allowEdit && onOpenAddProductModal}
         onReorderClick={
           !isUndefined(orderDetailsSummary?.status) &&

@@ -28,6 +28,8 @@ import {
   RecentPaymentsReportResponse,
   ZoAiReportRequest,
   ZoAiReportResponse,
+  CustomerCfaReportRequest,
+  CustomerCfaReportResponse,
 } from './model';
 
 export const reportsApi = Api.injectEndpoints({
@@ -235,6 +237,15 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
+    customerCfaReport: builder.mutation<CustomerCfaReportResponse ,CustomerCfaReportRequest>({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/customer-or-cfa-product-wise-order-report',
+          method: 'POST',
+          body: arg
+        };
+      },
+    }),
   }),
 });
 
@@ -256,4 +267,5 @@ export const {
   useLazyRecentInvoiceReportQuery,
   useLazyRecentPaymentReportQuery,
   useZoaiReportMutation,
+  useCustomerCfaReportMutation,
 } = reportsApi;

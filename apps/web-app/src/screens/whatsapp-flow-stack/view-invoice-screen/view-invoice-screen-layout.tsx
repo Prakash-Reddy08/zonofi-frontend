@@ -10,6 +10,7 @@ import { InvoiceStatusTags } from '@zonofi/commerce-common';
 
 type Props = {
   invoiceData: Invoice;
+  fetchDownload: () => void;
 };
 
 const ViewInvoiceScreenLayout = (props: Props) => {
@@ -43,6 +44,7 @@ const ViewInvoiceScreenLayout = (props: Props) => {
       totalAmount: 600,
     },
   ];
+
   return (
     <div
       className="screen"
@@ -198,6 +200,7 @@ const ViewInvoiceScreenLayout = (props: Props) => {
                 padding: 0,
                 margin: 0,
               }}
+              onClick={props?.fetchDownload}
             >
               Download
             </Button>

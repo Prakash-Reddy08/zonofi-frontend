@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
-import { Avatar, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { Avatar, CustomSvg, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import './drop-down.scss';
 
 interface Option {
@@ -9,6 +9,7 @@ interface Option {
 }
 interface DropDownProps {
   selectedValue: string;
+  disabled?: boolean;
   master: string;
   onSelectOption: (selectedOption: Option) => void;
   options?: Option[];
@@ -18,12 +19,14 @@ interface DropDownProps {
   onClickViewAll?: () => void;
   showCreateNew?: boolean;
   onClickCreateNew?: () => void;
+  selectedValueStyle?: any;
 }
 
 export const DropDown: React.FC<DropDownProps> = (props) => {
   const {
     selectedValue,
     master,
+    disabled,
     onSelectOption,
     options,
     optionsCustomClass = '',
@@ -32,6 +35,7 @@ export const DropDown: React.FC<DropDownProps> = (props) => {
     onClickViewAll,
     showCreateNew,
     onClickCreateNew,
+    selectedValueStyle,
   } = props;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -88,8 +92,10 @@ export const DropDown: React.FC<DropDownProps> = (props) => {
         ref={wrapperRef}
         onClick={() => {
           console.log('on dropdown click');
-          setShowOption(!showOption);
-          updateDropdownPosition();
+          if (!disabled) {
+            setShowOption(!showOption);
+            updateDropdownPosition();
+          }
         }}
       >
         <span
@@ -98,13 +104,18 @@ export const DropDown: React.FC<DropDownProps> = (props) => {
             fontSize: '14px',
             whiteSpace: 'nowrap',
             cursor: 'pointer',
+            ...selectedValueStyle,
           }}
         >
           {selectedValue}
         </span>
-        <img
-          alt="icon"
-          src={showOption ? SHARED_SVGS.UpIcon : SHARED_SVGS.DownIcon}
+        <CustomSvg
+          svg={
+            showOption
+              ? SHARED_SVGS.UpIconComponent
+              : SHARED_SVGS.DownIconComponent
+          }
+          colors={disabled ? { fill: '#8a8989', stroke: '#8a8989' } : {}}
           width="12px"
           height="7px"
         />

@@ -1,7 +1,7 @@
 import { colors } from '@zonofi/shared';
 import React, { useState } from 'react';
 import { ChannelsListLeftContainer } from '../index';
-import { Conversation } from '../../conversation/conversation';
+import { ConversationView } from '../../conversation/conversation-view';
 import {
   AddChannelMembers,
   ChannelDetailsDrawer,
@@ -63,9 +63,10 @@ export const ChannelsListScreen: React.FC = () => {
         onSyncWhatsAppGroups={() => setOpenWAppDrawer(true)}
       />
       <div style={styles.content}>
-        <Conversation
+        <ConversationView
           setDetailsDrawer={openChannelDetails}
           addCustomerModal={() => setOpenModal(true)}
+          detailsDrawer={detailsDrawerState}
         />
       </div>
       <AddChannelMembers

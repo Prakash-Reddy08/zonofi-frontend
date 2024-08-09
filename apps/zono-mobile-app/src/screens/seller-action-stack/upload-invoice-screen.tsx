@@ -3,6 +3,7 @@ import { UploadToS3 } from '@zonofi/common';
 import {
   DocumentMimeTypes,
   ErrorVariants,
+  closeChatActionDrawer,
   InvoiceParsedDataResponse,
   OrderStatusEnum,
   dispatch,
@@ -805,6 +806,13 @@ export const UploadInvoiceScreen: React.FC<
     ]
   );
 
+  const onGoBack = () => {
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+      dispatch(closeChatActionDrawer());
+    }
+  };
+
   return (
     <View
       style={[
@@ -815,7 +823,7 @@ export const UploadInvoiceScreen: React.FC<
       ]}
     >
       <TopHeader
-        onGoBack={navigation.canGoBack() && navigation.goBack}
+        onGoBack={onGoBack}
         headerText={Strings.UPLOAD_INVOICE}
         subHeaderText={`Threads / ${subHeaderText}`}
       />

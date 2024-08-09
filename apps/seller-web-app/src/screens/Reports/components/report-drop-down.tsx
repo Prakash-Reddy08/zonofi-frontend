@@ -14,17 +14,13 @@ const ReportDropDown = (props: ReportDropDownProps) => {
   const { optionList, value, open, onOpen, width } = props;
   const { theme } = useContext(ThemeContext);
   return (
-    <div style={{ position: 'relative' }} onClick={() => onOpen()}>
-      <div className="report-drop-down" style={{ width: width ?? '226px' }}>
-        <span
-          style={{
-            ...theme.fontConfig.regular,
-            fontSize: '12px',
-            color: '#091E42',
-          }}
-        >
-          {value}
-        </span>
+    <div style={{ position: 'relative' }}>
+      <div
+        className="report-drop-down"
+        style={{ width: width ?? '226px' }}
+        onClick={() => onOpen()}
+      >
+        {value}
         <img
           alt=""
           width="12px"
@@ -33,7 +29,7 @@ const ReportDropDown = (props: ReportDropDownProps) => {
           src={open ? SHARED_SVGS.UpIcon : SHARED_SVGS.DownIcon}
         />
       </div>
-      {open && <div className="option-list">{optionList} </div>}
+      {open && optionList}
     </div>
   );
 };

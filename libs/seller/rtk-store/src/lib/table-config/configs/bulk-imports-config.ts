@@ -16,6 +16,9 @@ export const bulkImportsConfig: Record<BulkImportsColumnKey, ColumnConfig> = {
   processed: {
     name: 'Processed',
   },
+  notProcessedRecords: {
+    name: 'Not Processed',
+  },
   uploaded: {
     name: 'Successful',
   },

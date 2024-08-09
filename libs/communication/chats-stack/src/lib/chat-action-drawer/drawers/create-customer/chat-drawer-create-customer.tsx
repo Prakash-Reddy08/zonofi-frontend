@@ -10,7 +10,6 @@ import {
 import { Avatar } from '../../../avatar';
 import {
   MessageType,
-  ChatActionType,
   CreateCustomerCfa,
   CreateCustomerDivisionCode,
   CustomerFormDetails,
@@ -22,7 +21,7 @@ import {
   getSelectedMessageData,
   getUserData,
   getWorkspaceId,
-  updateChatActionDrawer,
+  closeChatActionDrawer,
   useAppSelector,
   useCreateCustomerMutation,
   useLazyGetAllStatesQuery,
@@ -38,6 +37,7 @@ import {
   CustomerDrawerDivisionSection,
   CustomerDrawerCfaSection,
 } from '@zonofi/commerce-customers-stack';
+import { ChatActionType } from '@zonofi/common';
 
 type TabType = 'UploadFile' | 'InputText';
 
@@ -63,16 +63,7 @@ export const ChatDrawerForCreateCustomer: React.FC<
   const [currentStep, setCurrentStep] = useState(0);
 
   const onCloseDrawer = () => {
-    dispatch(
-      updateChatActionDrawer({
-        open: false,
-        type: ChatActionType.SEND_ORDERS,
-        suggestions: [],
-        entityId: null,
-        customerId: '',
-        timetoken: '',
-      })
-    );
+    dispatch(closeChatActionDrawer());
   };
 
   const detailsInitialState: CustomerFormDetails = useMemo(() => {

@@ -3,7 +3,6 @@ import {
   Invoice,
   RecentSearchTypes,
   dispatch,
-  getAllSelectedItems,
   getSearchKey,
   getSelectedPrincipalAccount,
   getWorkspaceId,
@@ -36,8 +35,8 @@ export const InvoiceSearchView: React.FC<InvoiceSearchViewProps> = ({
   const searchKey = useAppSelector(getSearchKey);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [invoiceList, setInvoiceList] = useState<Invoice[]>([]);
-  const allSelectedItems = useAppSelector(getAllSelectedItems);
   const navigation = useNavigation();
+  
   React.useEffect(() => {
     if (searchKey?.length > 2) {
       fetchInvoice({
@@ -49,21 +48,9 @@ export const InvoiceSearchView: React.FC<InvoiceSearchViewProps> = ({
 
   useEffect(() => {
     if (fetchInvoiceResponse.isSuccess && fetchInvoiceResponse.data) {
-      if (screen === 'payment') {
-        const newInvoices = fetchInvoiceResponse.data.invoices.map(
-          (invoice) => ({
-            ...invoice,
-            isSelected: allSelectedItems.some(
-              (existingItem) => existingItem.id === invoice.id
-            ),
-          })
-        );
-        setInvoiceList(newInvoices);
-      } else {
-        setInvoiceList(fetchInvoiceResponse.data.invoices);
-      }
+      setInvoiceList(fetchInvoiceResponse.data.invoices);
     }
-  }, [fetchInvoiceResponse, allSelectedItems, dateRange]);
+  }, [fetchInvoiceResponse, dateRange]);
 
   const onInfoCardPress = (item: Invoice) => {
     //@ts-ignore

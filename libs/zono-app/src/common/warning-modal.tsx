@@ -34,7 +34,7 @@ export const WarningModal = forwardRef(
       cancelButtonText = Strings.CANCEL,
       primaryButtonText,
     } = props;
-    const snapPoints = React.useMemo(() => ['45%', '70%'], []);
+    const snapPoints = React.useMemo(() => ['35%'], []);
 
     return (
       <BottomSheetModalWrapper
