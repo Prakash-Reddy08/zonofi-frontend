@@ -228,11 +228,15 @@ export const Customers: React.FC<CustomersProps> = ({
         case 'FIRM_NAME':
           return 'Firm Name';
         default:
-          return 'We will add as new customer';
+          return '';
       }
     };
 
     if (!key) {
+      return <></>;
+    }
+
+    if (key === 'NEW') {
       return (
         <span
           style={{
@@ -241,7 +245,7 @@ export const Customers: React.FC<CustomersProps> = ({
             ...theme.fontConfig.italic,
           }}
         >
-          {getKey()}
+          We will add as new customer
         </span>
       );
     }
@@ -272,7 +276,7 @@ export const Customers: React.FC<CustomersProps> = ({
       ...temp,
       mapping_selected: null,
       mapping_criteria: {
-        criteria: null,
+        criteria: 'NEW',
       },
       mapping_status: 'NEW',
     };
@@ -281,9 +285,9 @@ export const Customers: React.FC<CustomersProps> = ({
 
   const onSelectRecommendedCustomer = (
     selectedCustomerInviteId: string,
-    recordToUpdate: BulkImportDataRecord
+    recordToUpdateTo: BulkImportDataRecord
   ) => {
-    let temp = recordToUpdate;
+    let temp = recordToUpdateTo;
     temp = {
       ...temp,
       mapping_selected: selectedCustomerInviteId,
@@ -484,6 +488,20 @@ export const Customers: React.FC<CustomersProps> = ({
     })?.length;
   }, [getCustomersPreviewAPIResponse, editedRecords]);
 
+  const disableConfirmBtn = useMemo(() => {
+    let processedAnyRecord = true;
+    for (let item of getCustomersPreviewAPIResponse?.data?.records || []) {
+      if (editedRecords[item?.id]) {
+        item = editedRecords[item?.id];
+      }
+      if (item?.toBeProcessed) {
+        processedAnyRecord = false;
+        break;
+      }
+    }
+    return processedAnyRecord;
+  }, [editedRecords, getCustomersPreviewAPIResponse]);
+
   useEffect(() => {
     if (uploadBatchId) {
       getCustomersPreviewAPI({
@@ -567,6 +585,7 @@ export const Customers: React.FC<CustomersProps> = ({
               }
               onClickSecondButton={() => setOpenConfirmationModal(true)}
               isBtnsDisabled={isSkip}
+              secondButtonDisabled={disableConfirmBtn}
             />
           </>
         ) : (
