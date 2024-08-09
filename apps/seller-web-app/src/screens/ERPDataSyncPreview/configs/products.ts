@@ -30,10 +30,10 @@ export const ERPDataSyncProductConfig: Record<any, ColumnConfig> = {
     name: 'Selling Price',
     alignment: 'flex-end',
   },
-  margin: {
-    name: 'Margin',
-    alignment: 'flex-end',
-  },
+  // margin: {
+  //   name: 'Margin',
+  //   alignment: 'flex-end',
+  // },
   packSize: {
     name: 'Pack Size',
     alignment: 'flex-end',

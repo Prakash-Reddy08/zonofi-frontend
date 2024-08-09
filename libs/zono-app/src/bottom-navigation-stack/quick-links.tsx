@@ -18,11 +18,11 @@ import {
 import { colors, globalStyles } from '../styles';
 import { IconTextBox } from './icon-text-box';
 import {
+  dispatch,
   getIsDistributorFlow,
+  updatefromSellerAction,
   useAppSelector,
-  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { InviteUserType } from '../types';
 
 interface QuickLinksGroupProps {
   navigation: any;
@@ -47,6 +47,7 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
       name: Strings.CATALOG,
       iconName: 'CatalogIcon',
       onPress: () => {
+        dispatch(updatefromSellerAction(false));
         if (isDistributorFlow) {
           navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
             screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
@@ -67,6 +68,7 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
       name: Strings.SCHEMES,
       iconName: 'SchemesIcon',
       onPress: () => {
+        dispatch(updatefromSellerAction(false));
         if (isDistributorFlow) {
           navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
             screen: ZONOAPPROUTES.PRODUCTS_SCREEN,

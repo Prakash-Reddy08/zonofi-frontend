@@ -6,7 +6,6 @@ import {
   RecentSearchTypes,
   dispatch,
   getAllThreads,
-  getCurrentChannel,
   getSearchKey,
   getSelectedPrincipalAccount,
   getSharedIntent,
@@ -56,7 +55,6 @@ export const SharedIntentModal = forwardRef(
     const user = useAppSelector(getUserData);
     const sharedIntent = useAppSelector(getSharedIntent);
     const workspaceId = useAppSelector(getWorkspaceId);
-    const currentChannel = useAppSelector(getCurrentChannel);
     const [selectedTab, setSelectedTab] = React.useState(0);
     const { publishMessage } = usePublishMessage();
     const [actionType, setActionType] = React.useState<SharedIntentActionType>(
@@ -68,6 +66,7 @@ export const SharedIntentModal = forwardRef(
 
     const activeOffsetY = [-300, 300];
     const onClose = () => {
+      //@ts-ignore
       ref.current?.close();
     };
     const snapPoints = useMemo(
@@ -107,6 +106,7 @@ export const SharedIntentModal = forwardRef(
       onClose();
       setSelectedIds([]);
     };
+
     const onCreateOrder = () => {
       setIsRightPressLoading(true);
       ImagePicker.openCropper({

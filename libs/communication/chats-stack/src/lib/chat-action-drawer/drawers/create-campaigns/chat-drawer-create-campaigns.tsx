@@ -28,6 +28,7 @@ import {
   getSelectedPrincipal,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
+import axios from 'axios';
 import uuid from 'react-native-uuid';
 import { ChatDrawerForViewCampaign } from './chat-drawer-view-campaigns';
 import { ProductDetails } from './product-details';
@@ -37,12 +38,7 @@ import { DrawerWrapper } from '../../drawer-wrapper';
 import { checkIsValidFile } from '@zonofi/common';
 import './create-campaigns.scss';
 import _ from 'lodash';
-import {
-  FormControlLabel,
-  Radio,
-  RadioGroup,
-  TextField,
-} from '@mui/material';
+import { FormControlLabel, Radio, RadioGroup, TextField } from '@mui/material';
 import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
 import { Toast } from '@zonofi/seller-design-system';
 
@@ -86,7 +82,8 @@ export const ChatDrawerForCreateCampaign: React.FC<
   const [sendCampaign, sendCampaignResponse] = useSendCampaignsMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [selectedCampaignType, setSelectedCampaignType] = useState<string>('bookOrders');
+  const [selectedCampaignType, setSelectedCampaignType] =
+    useState<string>('order');
 
   const [toastMsg, setToastMsg] = useState<TostMsg>({
     toast: false,
@@ -193,6 +190,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
       setCampaignDescription(
         campaignByIdResponse?.data?.data?.description ?? ''
       );
+
       setFileData({
         ...fileData,
         uri: campaignByIdResponse?.data?.data?.assets?.[0]?.source ?? '',
@@ -254,6 +252,23 @@ export const ChatDrawerForCreateCampaign: React.FC<
     }
   }, [fileUploaded]);
 
+  const urlToBase64 = async (url: string) => {
+    try {
+      const response = await axios.get(url, {
+        responseType: 'blob' // Ensure the response is a Blob
+      });
+      
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(response.data); // Convert Blob to DataURL
+      });
+    } catch (error) {
+      console.error('Error converting URL to Base64:', error);
+      throw error; // rethrow the error after logging it
+    }
+  };
   const base64ToFile = (dataURI: string, fileName: string) => {
     const base64String = dataURI.split(',')[1];
     const binaryString = window.atob(base64String);
@@ -269,7 +284,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
   const cropperWidth = 369;
   const cropperHeight = (9 / 16) * cropperWidth;
 
-  const fetchCreateCampaign = () => {
+  const fetchCreateCampaign = async () => {
     const formData = new FormData();
 
     formData.append('name', campaignName);
@@ -279,17 +294,39 @@ export const ChatDrawerForCreateCampaign: React.FC<
       formData.append('productVariants[]', id);
     });
 
-    const file = base64ToFile(
-      fileData?.uri,
-      uploadedFileDetails?.name?.slice(0, 25) ?? 'image.png'
-    );
-    formData.append('files', file);
-    setSelectedIds([]);
-    createCampaign({
-      workspaceId,
-      sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
-      body: formData,
-    });
+    if (fileData?.uri?.startsWith('https')) {
+      urlToBase64(fileData?.uri)
+        .then((base64String: any) => {
+          console.log('base64String', base64String)
+          const fileData = base64ToFile(
+            base64String,
+            uploadedFileDetails?.name?.slice(0, 25) ?? 'image.png'
+          );
+          formData.append('files', fileData);
+          setSelectedIds([]);
+          createCampaign({
+            workspaceId,
+            sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
+            body: formData,
+          });
+        })
+
+        .catch((error) => {
+          console.error('Error converting URL to Base64:', error);
+        });
+    } else {
+      const file = base64ToFile(
+        fileData?.uri,
+        uploadedFileDetails?.name?.slice(0, 25) ?? 'image.png'
+      );
+      formData.append('files', file);
+      setSelectedIds([]);
+      createCampaign({
+        workspaceId,
+        sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
+        body: formData,
+      });
+    }
   };
 
   React.useEffect(() => {
@@ -310,27 +347,35 @@ export const ChatDrawerForCreateCampaign: React.FC<
       );
 
       const prefilledVariables = {
-        id: createCampaignResponse?.data?.data?.id,
-        name: createCampaignResponse?.data?.data?.name,
-        description: createCampaignResponse?.data?.data?.description,
-        sellerName:
-          loggedInUserType === 'distributor'
-            ? selectedSeller?.spaceName
-            : workspace?.spaceName,
-        assetUrl: createCampaignResponse?.data?.data?.assets?.[0]?.source,
-        products: products,
+        campaign: {
+          id: createCampaignResponse?.data?.data?.id,
+          name: createCampaignResponse?.data?.data?.name,
+          description: createCampaignResponse?.data?.data?.description,
+          type: selectedCampaignType,
+          sellerName:
+            loggedInUserType === 'distributor'
+              ? selectedSeller?.spaceName
+              : workspace?.spaceName,
+          assetUrl: createCampaignResponse?.data?.data?.assets?.[0]?.source,
+          products: products,
+        },
+      };
+      const conversation = { id: uuid.v4() };
+      const activity = {
+        prefilledVariables,
+        intent: 'campaign',
+        type: 'campaign Request',
+        text: 'campaign Request',
+        workspaceId: workspaceId,
+        conversation,
+        inviteId: currentChannel?.customerId ?? '',
+        channelId: currentChannel?.id ?? '',
       };
 
-      const conversation = { id: uuid.v4() };
-      formData.append('prefilledVariables', JSON.stringify(prefilledVariables));
-      formData.append('intent', 'campaign');
-      formData.append('type', 'campaign Request');
-      formData.append('workspaceId', workspaceId);
-      formData.append('conversation', JSON.stringify(conversation));
-      formData.append('inviteId', currentChannel?.customerId ?? '');
-      formData.append('channelId', currentChannel?.id ?? '');
+      formData.append('activity', JSON.stringify(activity));
       sendCampaign({
         body: formData,
+        sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
       });
       setActiveScreen(ActiveCampaignView.Campaign_List_View);
     } else if (createCampaignResponse?.isError) {
@@ -721,7 +766,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                     lineHeight: '16px',
                     ...globalStyles.mB12,
                     ...globalStyles.mT20,
-                    ...globalStyles.font12
+                    ...globalStyles.font12,
                   }}
                 >
                   Campaign Type
@@ -734,12 +779,12 @@ export const ChatDrawerForCreateCampaign: React.FC<
                   onChange={(e) => setSelectedCampaignType(e?.target?.value)}
                 >
                   <FormControlLabel
-                    value="bookOrders"
+                    value="order"
                     style={{ alignItems: 'flex-start' }}
                     control={
                       <Radio
                         style={{ zIndex: 20, fontSize: 20, color: '#32A7E8' }}
-                        checked={selectedCampaignType === 'bookOrders'}
+                        checked={selectedCampaignType === 'order'}
                       />
                     }
                     label={
@@ -767,12 +812,12 @@ export const ChatDrawerForCreateCampaign: React.FC<
                     }
                   />
                   <FormControlLabel
-                    value="bookEnquires"
+                    value="enquiry"
                     style={{ alignItems: 'flex-start' }}
                     control={
                       <Radio
                         style={{ zIndex: 20, fontSize: 20, color: '#32A7E8' }}
-                        checked={selectedCampaignType === 'bookEnquires'}
+                        checked={selectedCampaignType === 'enquiry'}
                       />
                     }
                     label={

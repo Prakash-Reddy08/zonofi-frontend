@@ -78,15 +78,15 @@ export const usePubnubListener = () => {
               })
             );
           } else if (messageType === PnGcmMessageType.CHANNEL_MEMBER_REMOVED) {
-            dispatch(removeChannel(channel));
+            dispatch(removeChannel(cId));
           }
         } else {
           if (media.length > 0) {
             const filePromises = media?.map(async (file) => {
               const f = { name: file.name, cntType: file.cntType };
               const presignedUrl = await getPresignedUrl(
-                msgId,
                 channel,
+                msgId,
                 f,
                 'get'
               );

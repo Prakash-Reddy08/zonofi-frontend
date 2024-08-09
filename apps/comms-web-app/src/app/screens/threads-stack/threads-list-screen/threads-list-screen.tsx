@@ -95,10 +95,7 @@ export const ThreadsListScreen: React.FC = () => {
           showOrderDrawer ? 'threads-conversation-collapse' : ''
         }`}
       >
-        <ConversationView
-          detailsDrawer={detailsDrawerState}
-          setDetailsDrawer={setDetailsDrawer}
-        />
+        <ConversationView setDetailsDrawer={setDetailsDrawer} />
       </div>
       <div
         className={`threads-order-drawer ${
