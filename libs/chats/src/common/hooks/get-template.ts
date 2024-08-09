@@ -796,7 +796,7 @@ export const useGetTemplateFromData = (
     return [];
   };
 
-  if (template && !isEmpty(template)) {
+  if (template && !isEmpty(template) && message?.type !== 'payment') {
     if (messageTemplateSchema.safeParse(template).success) {
       const curr = Object.keys(template)?.[0];
       const buttons = getButtons(curr);
@@ -845,7 +845,7 @@ export const useGetTemplateFromData = (
       data as PaymentMessage,
       sellerName,
       channelName || '',
-      fileUrl
+      media?.[0]?.cUrl
     );
 
     const listTemplate = getListTemplateParams(data);
@@ -874,9 +874,11 @@ export const useGetTemplateFromData = (
       buttons,
     };
   } else {
-    if (fileUrl) {
-      return { template: getMediaTemplateFromUrl(fileUrl, text), buttons: [] };
-    } else if (media.length > 0) {
+    // if (fileUrl) {
+    //   return { template: getMediaTemplateFromUrl(fileUrl, text), buttons: [] };
+    // }
+    // else
+    if (media.length > 0) {
       return { template: getMediaTemplateFromObject(media, text), buttons: [] };
     }
     return { template: getUnknownTemplate(text), buttons: [] };

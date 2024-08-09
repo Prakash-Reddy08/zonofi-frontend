@@ -711,176 +711,101 @@ const OrderEditScreenLayout = (props: Props) => {
                 }}
               >
                 <div id="findproduct_itemlist" style={{ margin: '22px 0 0' }}>
-                  {productsData?.products?.map((product) => (
-                    <div
-                      key={product?.name}
-                      style={{
-                        background: '#fff',
-                        borderRadius: '12px',
-                        border: '1px solid #DCDFE4',
-                        padding: '14px 16px',
-                        margin: '0 0 8px',
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        gap: '6px',
-                      }}
-                    >
-                      <div>
-                        {/* <div
-                        style={{
-                          background: '#E8D6FE',
-                          padding: '2px',
-                          margin: '0 0 2px',
-                          width: '112px',
-                          display: 'flex',
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                          gap: '5px',
-                          borderRadius: '2px',
-                        }}
-                      >
-                        <img height={10} src={SVGS.DiscountIconFindProduct} />
-                        <span
-                          style={{
-                            fontSize: '10px',
-                            color: '#8C3CFF',
-                            ...theme.fontConfig.condensedSemiBold,
-                          }}
-                        >
-                          BUY 60 QTY, 5% OFF
-                        </span>
-                      </div> */}
-                        <h4
-                          style={{
-                            padding: '0 0 5px',
-                            margin: 0,
-                            fontSize: '14px',
-                            lineHeight: '16px',
-                            color: '#091E42',
-                            ...theme.fontConfig.condensedSemiBold,
-                          }}
-                        >
-                          {product?.name}
-                        </h4>
-                        <p
-                          style={{
-                            padding: '0 0 0px',
-                            margin: 0,
-                            fontSize: '14px',
-                            color: '#091E42',
-                            display: 'flex',
-                            justifyContent: 'start',
-                            alignItems: 'center',
-                            gap: 4,
-                            ...theme.fontConfig.condensedSemiBold,
-                          }}
-                        >
-                          <span
-                            style={{
-                              fontSize: '12px',
-                              color: '#758195',
-                              display: 'block',
-                            }}
-                          >
-                            Pack Size
-                          </span>
-                          <span>{product?.packSize}</span>
-                        </p>
-                      </div>
+                  {productsData?.products?.map((product) => {
+                    const isProductAlreadyAdded = props?.orderData?.lines?.find(
+                      (item) =>
+                        item?.productVariantId === product?.productVariantId
+                    );
+                    return (
                       <div
+                        key={product?.name}
                         style={{
-                          border: '1px solid #000',
-                          borderRadius: '16px',
-                          width: '70px',
-                          height: '28px',
-                          ...theme.fontConfig.condensedSemiBold,
+                          background: '#fff',
+                          borderRadius: '12px',
+                          border: '1px solid #DCDFE4',
+                          padding: '14px 16px',
+                          margin: '0 0 8px',
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          gap: '6px',
                         }}
                       >
-                        {quantity === 0 ? (
-                          <Button
-                            disableRipple
-                            disableFocusRipple
-                            disableElevation
-                            sx={{
-                              all: 'unset',
-                              cursor: 'pointer',
-                              textAlign: 'center',
-                              background: 'none',
-                              border: '0px',
-                              boxShadow: 'none',
-                              width: '70px',
-                              height: '28px',
-                              lineHeight: '28px',
-                              color: '#000',
-                              fontSize: '14px',
-                              fontFamily: `${theme.fontConfig.condensedSemiBold} !important`,
-                              padding: '0px',
-                              margin: '0px',
-                            }}
-                            onClick={() => {
-                              isSearchDrawer &&
-                                props.handleAddProductFromSearch(
-                                  product?.productVariantId
-                                );
-                              !isSearchDrawer &&
-                                props.handleReplaceProductFromSearch(
-                                  product?.productVariantId
-                                );
-                              setOpen(false);
-                            }}
-                          >
-                            {isSearchDrawer ? 'ADD' : 'Replace'}
-                          </Button>
-                        ) : (
+                        <div>
                           <div
                             style={{
+                              background: '#E8D6FE',
+                              padding: '2px',
+                              margin: '0 0 2px',
+                              width: '112px',
                               display: 'flex',
                               justifyContent: 'center',
                               alignItems: 'center',
-                              width: '70px',
-                              fontSize: '14px',
-                              height: '28px',
+                              gap: '5px',
+                              borderRadius: '2px',
                             }}
                           >
-                            <Button
-                              disableRipple
-                              disableFocusRipple
-                              disableElevation
-                              sx={{
-                                all: 'unset',
-                                cursor: 'pointer',
-                                textAlign: 'center',
-                                width: '18px',
-                                height: '28px',
-                                background: 'none',
-                                boxShadow: 'none',
-                                border: 0,
-                                padding: 0,
-                                margin: 0,
-                                display: 'flex',
-                                justifyContent: 'center',
-                                alignItems: 'center',
-                              }}
-                              onClick={handleDecrease}
-                            >
-                              <img
-                                height={12}
-                                width={12}
-                                src={SVGS.MinusIcon}
-                              />
-                            </Button>
+                            <img
+                              height={10}
+                              src={SVGS.DiscountIconFindProduct}
+                            />
                             <span
                               style={{
-                                margin: '0px',
-                                width: '24px',
-                                padding: 0,
-                                fontSize: '14px',
-                                textAlign: 'center',
+                                fontSize: '10px',
+                                color: '#8C3CFF',
+                                ...theme.fontConfig.condensedSemiBold,
                               }}
                             >
-                              {quantity}
+                              BUY 60 QTY, 5% OFF
                             </span>
+                          </div>
+                          <h4
+                            style={{
+                              padding: '0 0 5px',
+                              margin: 0,
+                              fontSize: '14px',
+                              lineHeight: '16px',
+                              color: '#091E42',
+                              ...theme.fontConfig.condensedSemiBold,
+                            }}
+                          >
+                            {product?.name}
+                          </h4>
+                          <p
+                            style={{
+                              padding: '0 0 0px',
+                              margin: 0,
+                              fontSize: '14px',
+                              color: '#091E42',
+                              display: 'flex',
+                              justifyContent: 'start',
+                              alignItems: 'center',
+                              gap: 4,
+                              ...theme.fontConfig.condensedSemiBold,
+                            }}
+                          >
+                            <span
+                              style={{
+                                fontSize: '12px',
+                                color: '#758195',
+                                display: 'block',
+                              }}
+                            >
+                              Pack Size
+                            </span>
+                            <span>{product?.packSize}</span>
+                          </p>
+                        </div>
+                        <div
+                          style={{
+                            border: '1px solid #000',
+                            borderRadius: '16px',
+                            width: '70px',
+                            height: '28px',
+                            ...theme.fontConfig.condensedSemiBold,
+                          }}
+                        >
+                          {quantity === 0 ? (
                             <Button
                               disableRipple
                               disableFocusRipple
@@ -889,26 +814,120 @@ const OrderEditScreenLayout = (props: Props) => {
                                 all: 'unset',
                                 cursor: 'pointer',
                                 textAlign: 'center',
-                                width: '18px',
-                                height: '28px',
                                 background: 'none',
+                                border: '0px',
                                 boxShadow: 'none',
-                                border: 0,
-                                padding: 0,
-                                margin: 0,
+                                width: '70px',
+                                height: '28px',
+                                lineHeight: '28px',
+                                color: isProductAlreadyAdded ? 'green' : '#000',
+                                fontSize: '14px',
+                                fontFamily: `${theme.fontConfig.condensedSemiBold} !important`,
+                                padding: '0px',
+                                margin: '0px',
+                              }}
+                              onClick={() => {
+                                if (!isProductAlreadyAdded) {
+                                  isSearchDrawer &&
+                                    props.handleAddProductFromSearch(
+                                      product?.productVariantId
+                                    );
+                                  !isSearchDrawer &&
+                                    props.handleReplaceProductFromSearch(
+                                      product?.productVariantId
+                                    );
+                                  setOpen(false);
+                                }
+                              }}
+                            >
+                              {isProductAlreadyAdded
+                                ? 'ADDED'
+                                : isSearchDrawer
+                                ? 'ADD'
+                                : 'Replace'}
+                            </Button>
+                          ) : (
+                            <div
+                              style={{
                                 display: 'flex',
                                 justifyContent: 'center',
                                 alignItems: 'center',
+                                width: '70px',
+                                fontSize: '14px',
+                                height: '28px',
                               }}
-                              onClick={handleIncrease}
                             >
-                              <img height={12} width={10} src={SVGS.PlusIcon} />
-                            </Button>
-                          </div>
-                        )}
+                              <Button
+                                disableRipple
+                                disableFocusRipple
+                                disableElevation
+                                sx={{
+                                  all: 'unset',
+                                  cursor: 'pointer',
+                                  textAlign: 'center',
+                                  width: '18px',
+                                  height: '28px',
+                                  background: 'none',
+                                  boxShadow: 'none',
+                                  border: 0,
+                                  padding: 0,
+                                  margin: 0,
+                                  display: 'flex',
+                                  justifyContent: 'center',
+                                  alignItems: 'center',
+                                }}
+                                onClick={handleDecrease}
+                              >
+                                <img
+                                  height={12}
+                                  width={12}
+                                  src={SVGS.MinusIcon}
+                                />
+                              </Button>
+                              <span
+                                style={{
+                                  margin: '0px',
+                                  width: '24px',
+                                  padding: 0,
+                                  fontSize: '14px',
+                                  textAlign: 'center',
+                                }}
+                              >
+                                {quantity}
+                              </span>
+                              <Button
+                                disableRipple
+                                disableFocusRipple
+                                disableElevation
+                                sx={{
+                                  all: 'unset',
+                                  cursor: 'pointer',
+                                  textAlign: 'center',
+                                  width: '18px',
+                                  height: '28px',
+                                  background: 'none',
+                                  boxShadow: 'none',
+                                  border: 0,
+                                  padding: 0,
+                                  margin: 0,
+                                  display: 'flex',
+                                  justifyContent: 'center',
+                                  alignItems: 'center',
+                                }}
+                                onClick={handleIncrease}
+                              >
+                                <img
+                                  height={12}
+                                  width={10}
+                                  src={SVGS.PlusIcon}
+                                />
+                              </Button>
+                            </div>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </StyledBox>
             </SwipeableDrawer>
