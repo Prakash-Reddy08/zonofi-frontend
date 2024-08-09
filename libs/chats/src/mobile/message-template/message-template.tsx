@@ -11,7 +11,8 @@ import {
   useGetMessageData,
   useRenderComponent,
 } from '../../common';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, TouchableOpacity } from 'react-native';
+import { Text } from '../text';
 import { conversationStyles } from '../styles';
 import { ImageView } from './image-view';
 import { DocumentView } from './document-view';

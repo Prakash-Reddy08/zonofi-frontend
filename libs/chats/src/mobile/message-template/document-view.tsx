@@ -4,10 +4,10 @@ import {
   ActivityIndicator,
   Linking,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import { Text } from '../text';
 import { conversationStyles } from '../styles';
 import { theme } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';

@@ -1,6 +1,7 @@
 import React from 'react';
 import { chatStyles, ChatSVGS, MessageActionInterface } from '../../common';
-import { TouchableOpacity, Text, StyleSheet } from 'react-native';
+import { TouchableOpacity, StyleSheet } from 'react-native';
+import { Text } from '../text';
 import { conversationStyles } from '../styles';
 import { theme } from '@zonofi/common';
 
