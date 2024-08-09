@@ -65,6 +65,7 @@ export const initialMiscellaneousState: Miscellaneous = {
   selectedPos: [],
   // Mobile: a flag to show salesman or seller is checked-in as distributor
   isDistributorFlow: false,
+  fromSellerAction: false,
   sharedIntent: null,
 };
 
@@ -198,6 +199,9 @@ export const miscellaneousSlice = createSlice({
     updateSharedIntent(state, action: PayloadAction<SharedIntent>) {
       state.sharedIntent = action.payload;
     },
+    updatefromSellerAction(state, action: PayloadAction<boolean>) {
+      state.fromSellerAction = action.payload;
+    },
   },
 });
 
@@ -229,6 +233,7 @@ export const {
   updateSelectedPos,
   clearSelectedPos,
   updateIsDistributorFlow,
+  updatefromSellerAction,
   updateSharedIntent,
 } = miscellaneousSlice.actions;
 
@@ -345,4 +350,9 @@ export const getIsDistributorFlow = createSelector(
 export const getSharedIntent = createSelector(
   getMiscellaneousSliceState,
   (state) => state.sharedIntent
+);
+
+export const getIsfromSellerAction = createSelector(
+  getMiscellaneousSliceState,
+  (state) => state.fromSellerAction
 );

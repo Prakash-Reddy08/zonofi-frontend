@@ -9,6 +9,7 @@ import _ from 'lodash';
 import { AppName } from '../types';
 import UltimateConfig from 'react-native-ultimate-config';
 import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
+import { dispatch, updatefromSellerAction } from '@zonofi/seller-rtk-store';
 
 interface QuickLinksGroupSalesRepProps {
   navigation: any;
@@ -27,6 +28,7 @@ export const QuickLinksGroupSalesRep: React.FC<
       name: Strings.CATALOG,
       iconName: 'ShoppingBag',
       onPress: () => {
+        dispatch(updatefromSellerAction(false));
         navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
           screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
         });
