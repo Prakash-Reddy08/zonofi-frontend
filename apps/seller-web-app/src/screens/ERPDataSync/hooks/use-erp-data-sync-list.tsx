@@ -34,7 +34,35 @@ export const useErpDataSyncList = () => {
   const getStatusTag = (status: ListErpUploadsStatus) => {
     switch (status) {
       case ListErpUploadsStatus.PREPARING:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+              ...theme.fontConfig.medium,
+            }}
+          >
+            PREPARING
+          </span>
+        );
       case ListErpUploadsStatus.CONFIRMED:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+              ...theme.fontConfig.medium,
+            }}
+          >
+            CONFIRMED
+          </span>
+        );
       case ListErpUploadsStatus.PROCESSING:
         return (
           <span
