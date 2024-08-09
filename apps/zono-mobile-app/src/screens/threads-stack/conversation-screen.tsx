@@ -35,15 +35,21 @@ export const ConversationScreen: React.FC<
   ThreadsStackNavProps<'ConversationScreen'>
 > = ({ navigation }) => {
   const ref = React.useRef<ConversationModalRef>(null);
+
+  // Hooks
   const { sellerWorkspaceId, type } = useGetCurrentChannelData();
+  const loggedInUser = useGetLoggedInUserType();
+  const { fetchChannelDetails } = useFetchChannelDetails();
+
+  // Selectors
   const chatActions = useAppSelector(getChatActionDrawer);
   const { open, type: actionType, customerId, entityId } = chatActions;
   const { action, envelope } = useAppSelector(getSelectedMessage) || {};
-  const loggedInUser = useGetLoggedInUserType();
   const workspaceId = useAppSelector(getWorkspaceId);
-  const { fetchChannelDetails } = useFetchChannelDetails();
-  const selectedPrincipal = getSelectedPrincipalAccount(store?.getState());
-  const isDistributor = useGetLoggedInUserType() === 'distributor';
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+
+  // Derived State
+  const isDistributor = loggedInUser === InviteUserType.DISTRIBUTOR;
   const isCustomerThread = type === ChannelTypeEnum.CUSTOMERTHREAD;
 
   const onCloseModal = () => {

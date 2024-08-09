@@ -1,5 +1,5 @@
 import React, { Ref } from 'react';
-import { TouchableOpacity, View, Text } from 'react-native';
+import { TouchableOpacity, View, Text, Platform, Alert } from 'react-native';
 import {
   BottomSheetModal,
   BottomSheetView,
@@ -7,6 +7,8 @@ import {
 } from '@gorhom/bottom-sheet';
 import {
   BottomSheetModalWrapper,
+  Encoding,
+  ErrorVariants,
   SVGS,
   Strings,
   ZONOAPPROUTES,
@@ -18,12 +20,22 @@ import Divider from '../../common/divider';
 import {
   dispatch,
   getCurrentChannel,
+  showToast,
   updateIsDistributorFlow,
   updateSelectedPrincipal,
   updatefromSellerAction,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { useNavigation } from '@react-navigation/native';
+import {
+  PERMISSIONS,
+  RESULTS,
+  check,
+  openSettings,
+  request,
+} from 'react-native-permissions';
+import ReactNativeBlobUtil from 'react-native-blob-util';
+import DocumentPicker from 'react-native-document-picker';
 
 interface CreateOrderModalProps {
   ref: React.ForwardedRef<BottomSheetModalMethods>;
@@ -44,6 +56,119 @@ export const CreateOrderModal = React.forwardRef(
       handleContentLayout,
     } = useBottomSheetDynamicSnapPoints(snapPoints);
 
+    const onCSVFilePRess = () => {
+      check(
+        Platform.OS === 'android'
+          ? PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE
+          : PERMISSIONS.IOS.PHOTO_LIBRARY
+      )
+        .then((result) => {
+          switch (result) {
+            case RESULTS.UNAVAILABLE:
+              Alert.alert('Feature is unavailable');
+              // uploadInvoiceModalRef.current?.dismiss();
+              break;
+            case RESULTS.DENIED:
+              requestDocumentPermission();
+              break;
+            case RESULTS.LIMITED:
+              onUploadDoc();
+              break;
+            case RESULTS.GRANTED:
+              onUploadDoc();
+              break;
+            case RESULTS.BLOCKED:
+              showAlert('Document');
+              break;
+          }
+        })
+        .catch((error) => {
+          console.log(error);
+        });
+    };
+
+    const requestDocumentPermission = () => {
+      request(
+        Platform.OS === 'android'
+          ? PERMISSIONS.ANDROID.READ_MEDIA_IMAGES
+          : PERMISSIONS.IOS.PHOTO_LIBRARY
+      ).then((result) => {
+        switch (result) {
+          case RESULTS.GRANTED:
+            onUploadDoc();
+            break;
+          case RESULTS.LIMITED:
+            onUploadDoc();
+            break;
+          case RESULTS.BLOCKED:
+            //  showAlert('Document');
+            onUploadDoc();
+            break;
+          default:
+            break;
+        }
+      });
+    };
+
+    const onUploadDoc = React.useCallback(async () => {
+      // uploadInvoiceModalRef.current?.close();
+      try {
+        const response = await DocumentPicker.pick({
+          presentationStyle: 'fullScreen',
+          type: [DocumentPicker.types.csv],
+        });
+        // console.log('response0--------->', response);
+        const fileData = await ReactNativeBlobUtil.fs.readFile(
+          response?.[0]?.uri,
+          Encoding.BASE_64
+        );
+
+        console.log('fileData--------->', fileData);
+        // onUpdateUploadedFiles({
+        //   type: response?.[0]?.type,
+        //   path: response?.[0]?.uri,
+        //   size: response?.[0]?.size,
+        //   name: response?.[0]?.name,
+        //   file: fileData,
+        // });
+      } catch (err) {
+        dispatch(
+          showToast({
+            type: ErrorVariants.DANGER,
+            message: 'Something went wrong!',
+            canDisplay: true,
+            responseStatus: '',
+          })
+        );
+
+        console.error(err);
+      }
+    }, []);
+
+    const showAlert = (type: 'Gallery' | 'Camera' | 'Document') => {
+      Alert.alert(
+        Strings.X_PERMISSION.replace('X', type),
+        Strings.X_OPEN_SETTINGS.replace('X', type),
+        [
+          {
+            text: Strings.OPEN_SETTINGS,
+            style: 'cancel',
+            onPress: () => {
+              openSettings().catch(() => {});
+            },
+          },
+
+          {
+            text: Strings.OK,
+            onPress: () => {
+              // uploadInvoiceModalRef.current?.dismiss();
+            },
+          },
+        ],
+        { cancelable: false }
+      );
+    };
+
     const createOrderActions = [
       {
         icon: <SVGS.PhotoBlack />,
@@ -58,7 +183,7 @@ export const CreateOrderModal = React.forwardRef(
       {
         icon: <SVGS.CSVfile />,
         text: 'Upload CSV File',
-        onPress: () => {},
+        onPress: onCSVFilePRess,
       },
       {
         icon: <SVGS.Catalogue />,
