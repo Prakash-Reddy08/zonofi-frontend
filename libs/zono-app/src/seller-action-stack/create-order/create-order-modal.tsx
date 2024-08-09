@@ -7,10 +7,10 @@ import {
 } from '@gorhom/bottom-sheet';
 import {
   BottomSheetModalWrapper,
-  Encoding,
   ErrorVariants,
   SVGS,
   Strings,
+  UploadFileToBotApi,
   ZONOAPPROUTES,
   colors,
   globalStyles,
@@ -27,15 +27,9 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { useNavigation } from '@react-navigation/native';
-import {
-  PERMISSIONS,
-  RESULTS,
-  check,
-  openSettings,
-  request,
-} from 'react-native-permissions';
-import ReactNativeBlobUtil from 'react-native-blob-util';
+import { PERMISSIONS, RESULTS, check, request } from 'react-native-permissions';
 import DocumentPicker from 'react-native-document-picker';
+import { v4 as uuidv4 } from 'uuid';
 
 interface CreateOrderModalProps {
   ref: React.ForwardedRef<BottomSheetModalMethods>;
@@ -66,7 +60,6 @@ export const CreateOrderModal = React.forwardRef(
           switch (result) {
             case RESULTS.UNAVAILABLE:
               Alert.alert('Feature is unavailable');
-              // uploadInvoiceModalRef.current?.dismiss();
               break;
             case RESULTS.DENIED:
               requestDocumentPermission();
@@ -78,7 +71,6 @@ export const CreateOrderModal = React.forwardRef(
               onUploadDoc();
               break;
             case RESULTS.BLOCKED:
-              showAlert('Document');
               break;
           }
         })
@@ -101,7 +93,6 @@ export const CreateOrderModal = React.forwardRef(
             onUploadDoc();
             break;
           case RESULTS.BLOCKED:
-            //  showAlert('Document');
             onUploadDoc();
             break;
           default:
@@ -111,26 +102,31 @@ export const CreateOrderModal = React.forwardRef(
     };
 
     const onUploadDoc = React.useCallback(async () => {
-      // uploadInvoiceModalRef.current?.close();
       try {
-        const response = await DocumentPicker.pick({
+        const response = await DocumentPicker.pickSingle({
           presentationStyle: 'fullScreen',
-          type: [DocumentPicker.types.csv],
+          type: ['text/comma-separated-values', 'text/csv'],
         });
-        // console.log('response0--------->', response);
-        const fileData = await ReactNativeBlobUtil.fs.readFile(
-          response?.[0]?.uri,
-          Encoding.BASE_64
-        );
+        const file = {
+          fileSource: response.uri,
+          contentType: response.type,
+        };
+        const activity = {
+          type: 'create',
+          intent: 'order',
+          conversation: { id: uuidv4() },
+          channelId: channel?.id,
+          inviteId: channel?.customerId,
+          workspaceId: channel?.workspaceId,
+        };
 
-        console.log('fileData--------->', fileData);
-        // onUpdateUploadedFiles({
-        //   type: response?.[0]?.type,
-        //   path: response?.[0]?.uri,
-        //   size: response?.[0]?.size,
-        //   name: response?.[0]?.name,
-        //   file: fileData,
-        // });
+        UploadFileToBotApi(
+          channel?.sellerWorkspaceId || channel?.workspaceId,
+          file,
+          activity,
+          uploadSuccess,
+          onUploadError
+        );
       } catch (err) {
         dispatch(
           showToast({
@@ -140,33 +136,32 @@ export const CreateOrderModal = React.forwardRef(
             responseStatus: '',
           })
         );
-
-        console.error(err);
       }
     }, []);
 
-    const showAlert = (type: 'Gallery' | 'Camera' | 'Document') => {
-      Alert.alert(
-        Strings.X_PERMISSION.replace('X', type),
-        Strings.X_OPEN_SETTINGS.replace('X', type),
-        [
-          {
-            text: Strings.OPEN_SETTINGS,
-            style: 'cancel',
-            onPress: () => {
-              openSettings().catch(() => {});
-            },
-          },
-
-          {
-            text: Strings.OK,
-            onPress: () => {
-              // uploadInvoiceModalRef.current?.dismiss();
-            },
-          },
-        ],
-        { cancelable: false }
+    const onBrowseCataloguePress = () => {
+      dispatch(updateIsDistributorFlow(true));
+      dispatch(updatefromSellerAction(true));
+      dispatch(
+        updateSelectedPrincipal({
+          customerName: '',
+          id: channel.id,
+          inviteId: channel.customerId,
+          principalWorkspaceId: channel.sellerWorkspaceId,
+          spaceName: '',
+          workspaceId: channel.workspaceId,
+          profilePic: '',
+          customerCode: '',
+        })
       );
+      //@ts-ignore
+      ref.current?.dismiss();
+      setTimeout(() => {
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+          screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
+        });
+      }, 500);
     };
 
     const createOrderActions = [
@@ -188,32 +183,27 @@ export const CreateOrderModal = React.forwardRef(
       {
         icon: <SVGS.Catalogue />,
         text: 'Browse catalogue & order',
-        onPress: () => {
-          dispatch(updateIsDistributorFlow(true));
-          dispatch(updatefromSellerAction(true));
-          dispatch(
-            updateSelectedPrincipal({
-              customerName: '',
-              id: channel.id,
-              inviteId: channel.customerId,
-              principalWorkspaceId: channel.sellerWorkspaceId,
-              spaceName: '',
-              workspaceId: channel.workspaceId,
-              profilePic: '',
-              customerCode: '',
-            })
-          );
-          //@ts-ignore
-          ref.current?.dismiss();
-          setTimeout(() => {
-            //@ts-ignore
-            navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-              screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
-            });
-          }, 500);
-        },
+        onPress: onBrowseCataloguePress,
       },
     ];
+
+    const uploadSuccess = () => {
+      //@ts-ignore
+      ref.current?.close();
+    };
+
+    const onUploadError = () => {
+      //@ts-ignore
+      ref.current?.close();
+      dispatch(
+        showToast({
+          type: ErrorVariants.DANGER,
+          message: 'Something went wrong!',
+          canDisplay: true,
+          responseStatus: '',
+        })
+      );
+    };
 
     return (
       <BottomSheetModalWrapper
