@@ -147,106 +147,106 @@ export const SharedIntentModal = forwardRef(
       onClose();
     };
 
-    const onSendAsImage1 = async () => {
-      setIsRightPressLoading(true);
+    // const onSendAsImage1 = async () => {
+    //   setIsRightPressLoading(true);
 
-      try {
-        console.log('handleFileChange sharedIntent => ', sharedIntent);
-        const fileStats = await ReactNativeBlobUtil.fs.stat(sharedIntent?.uri);
-        console.log('fileStats => ', fileStats);
-        const fileUri = sharedIntent?.uri;
-        const fileName = fileStats.filename || 'unknown';
-        const fileSize = fileStats.size;
-        const lastModified = fileStats.lastModified || Date.now();
+    //   try {
+    //     console.log('handleFileChange sharedIntent => ', sharedIntent);
+    //     const fileStats = await ReactNativeBlobUtil.fs.stat(sharedIntent?.uri);
+    //     console.log('fileStats => ', fileStats);
+    //     const fileUri = sharedIntent?.uri;
+    //     const fileName = fileStats.filename || 'unknown';
+    //     const fileSize = fileStats.size;
+    //     const lastModified = fileStats.lastModified || Date.now();
 
-        // Get file data as base64
-        const fileData = await ReactNativeBlobUtil.fs.readFile(
-          sharedIntent?.uri,
-          'base64'
-        );
+    //     // Get file data as base64
+    //     const fileData = await ReactNativeBlobUtil.fs.readFile(
+    //       sharedIntent?.uri,
+    //       'base64'
+    //     );
 
-        const file: File = {
-          uri: fileUri,
-          name: fileName,
-          type: sharedIntent.type,
-          size: fileSize,
-          lastModified,
-        } as any;
+    //     const file: File = {
+    //       uri: fileUri,
+    //       name: fileName,
+    //       type: sharedIntent.type,
+    //       size: fileSize,
+    //       lastModified,
+    //     } as any;
 
-        const fileUploadOutput: FileUploadOutput = {
-          uri: fileUri,
-          name: fileName,
-          file: file,
-          lastModified,
-          size: fileSize,
-          data: fileData,
-          type: sharedIntent.type,
-        };
-        const channel = customerThread?.find(
-          (thread) => thread.id === selectedIds?.[0]
-        );
+    //     const fileUploadOutput: FileUploadOutput = {
+    //       uri: fileUri,
+    //       name: fileName,
+    //       file: file,
+    //       lastModified,
+    //       size: fileSize,
+    //       data: fileData,
+    //       type: sharedIntent.type,
+    //     };
+    //     const channel = customerThread?.find(
+    //       (thread) => thread.id === selectedIds?.[0]
+    //     );
 
-        const messageId = uuidv4() as string;
-        const files: Media[] = [];
-        const fileId = uuidv4();
-        const fileInfo = {
-          _id: fileId,
-          name: file.name,
-          cntType: file.type,
-        };
-        const presignedUrl = await getPresignedUrl(
-          channel.id,
-          messageId,
-          fileInfo,
-          'put'
-        );
-        const uploadFile = {
-          type: fileUploadOutput.type,
-          uri: fileUploadOutput.uri as string,
-        };
-        await UploadToS3(presignedUrl, uploadFile);
-        files.push({ ...fileInfo, _id: fileId });
+    //     const messageId = uuidv4() as string;
+    //     const files: Media[] = [];
+    //     const fileId = uuidv4();
+    //     const fileInfo = {
+    //       _id: fileId,
+    //       name: file.name,
+    //       cntType: file.type,
+    //     };
+    //     const presignedUrl = await getPresignedUrl(
+    //       channel.id,
+    //       messageId,
+    //       fileInfo,
+    //       'put'
+    //     );
+    //     const uploadFile = {
+    //       type: fileUploadOutput.type,
+    //       uri: fileUploadOutput.uri as string,
+    //     };
+    //     await UploadToS3(presignedUrl, uploadFile);
+    //     files.push({ ...fileInfo, _id: fileId });
 
-        let message = {
-          _id: messageId,
-          text: '',
-          type: MessageType.MEDIA,
-          sId: user.id,
-          cId: channel.id,
-          cAt: moment().valueOf(),
-          user: {
-            firstName: user?.firstName,
-            lastName: user?.lastName,
-            mobile: user?.mobile,
-            email: user?.email,
-            id: user?.id,
-          },
-          chnType: channel.channelType,
-          _v: 2,
-        } as MessagePayload;
-        message = { ...message, media: files };
-        publishMessage(channel.id, message)
-          .then(() => {
-            onClose();
-            console.log('image success');
-            // @ts-ignore
-            navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
-              screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
-            });
-            setIsRightPressLoading(false);
-            setSelectedIds([]);
-          })
-          .catch(() => {
-            console.log('image error');
-            setIsRightPressLoading(false);
-            setSelectedIds([]);
-          });
-      } catch (error) {
-        console.error('Error getting file data:', error);
-        setSelectedIds([]);
-        setIsRightPressLoading(false);
-      }
-    };
+    //     let message = {
+    //       _id: messageId,
+    //       text: '',
+    //       type: MessageType.MEDIA,
+    //       sId: user.id,
+    //       cId: channel.id,
+    //       cAt: moment().valueOf(),
+    //       user: {
+    //         firstName: user?.firstName,
+    //         lastName: user?.lastName,
+    //         mobile: user?.mobile,
+    //         email: user?.email,
+    //         id: user?.id,
+    //       },
+    //       chnType: channel.channelType,
+    //       _v: 2,
+    //     } as MessagePayload;
+    //     message = { ...message, media: files };
+    //     publishMessage(channel.id, message)
+    //       .then(() => {
+    //         onClose();
+    //         console.log('image success');
+    //         // @ts-ignore
+    //         navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+    //           screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+    //         });
+    //         setIsRightPressLoading(false);
+    //         setSelectedIds([]);
+    //       })
+    //       .catch(() => {
+    //         console.log('image error');
+    //         setIsRightPressLoading(false);
+    //         setSelectedIds([]);
+    //       });
+    //   } catch (error) {
+    //     console.error('Error getting file data:', error);
+    //     setSelectedIds([]);
+    //     setIsRightPressLoading(false);
+    //   }
+    // };
 
     const actionDetails = React.useMemo(() => {
       switch (actionType) {
