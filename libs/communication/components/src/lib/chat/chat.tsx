@@ -11,12 +11,12 @@ import { RetryOptions, Themes } from '../types';
 import {
   dispatch,
   useAppSelector,
-  MessageEnvelope,
   getUnreadMesssageCount,
   updateChannelListForUnread,
   getIsUnreadSwitchEnabled,
 } from '@zonofi/seller-rtk-store';
 import { UserEntity } from '@zonofi/pubnub-common';
+import { MessageEnvelope } from '@zonofi/common';
 
 export interface ChatProps {
   children?: ReactNode;

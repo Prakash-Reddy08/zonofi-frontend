@@ -5,13 +5,9 @@ import {
   ButtonVariants,
   InputForm,
 } from '@zonofi/zono-money-design-system';
+import { getValueFromKey, Inputs, Strings } from '@zonofi/zono-money-helpers';
 import {
   ErrorVariants,
-  getValueFromKey,
-  Inputs,
-  Strings,
-} from '@zonofi/zono-money-helpers';
-import {
   BankAccount,
   FormValue,
   getCustomerInvite,

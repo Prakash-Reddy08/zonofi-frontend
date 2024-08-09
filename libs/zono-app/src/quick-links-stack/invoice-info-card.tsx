@@ -1,8 +1,12 @@
-import { Invoice } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import { View, Text } from 'react-native';
+import {
+  Invoice,
+  getAllSelectedItems,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { colors, globalStyles } from '../styles';
-import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
+import { ACTUAL_WIDTH, Strings } from '../constants';
 import moment from 'moment';
 import { getFormattedAmount } from '@zonofi/common';
 import {
@@ -12,7 +16,6 @@ import {
 import { SVGS } from '../assets';
 import { Tag } from '../common';
 import { Divider } from 'react-native-paper';
-import { useNavigation } from '@react-navigation/native';
 import { camelCase, startCase } from 'lodash';
 import Icon from 'react-native-easy-icon';
 import { TouchableOpacity } from 'react-native';
@@ -22,6 +25,8 @@ interface InvoiceInfoCardProps {
   isShowCustomerName?: boolean;
   screen?: string;
   onPaymentInvoicePress?: (item: Invoice) => void;
+  requiredThirdSection?: React.ReactNode;
+  onInfoCardPress?: () => void;
 }
 
 export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
@@ -29,8 +34,12 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
   isShowCustomerName,
   screen = '',
   onPaymentInvoicePress,
+  requiredThirdSection,
+  onInfoCardPress,
 }) => {
-  const navigation = useNavigation();
+  const allSelectedItems = useAppSelector(getAllSelectedItems);
+  const isSelected = allSelectedItems.some((selectedItem) => selectedItem.id === item.id);
+
   const invoiceStatus = {
     PD: {
       color: colors['lightTheme'].limeGreen,
@@ -78,22 +87,12 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
     return <SVGS.LatestInvoice />;
   };
 
-  const onPress = () => {
-    //@ts-ignore
-    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-      screen: ZONOAPPROUTES.INVOICE_DETAILS_SCREEN,
-      params: {
-        id: item?.id,
-      },
-    });
-  };
-
   const InvoiceInfoCardData = () => {
     return (
       <ThreeVerticalSectionsCard
-        onPress={onPress}
+        onPress={onInfoCardPress}
         containerStyles={[globalStyles.flex1, globalStyles.mV5]}
-        disabled={screen === 'payment'}
+        disabled={screen === 'payment' || screen === 'preview'}
         firstSection={
           <>
             <View
@@ -174,71 +173,70 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
           </View>
         }
         thirdSection={
-          <View
-            style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pT16]}
-          >
-            <HeaderWithSub
-              header={Strings.AMOUNT_PAID}
-              sub={getFormattedAmount(item?.paidAmount)}
-              subColor={colors['lightTheme'].limeGreen}
-              containerStyle={globalStyles.flex1}
-            />
-            <HeaderWithSub
-              header={Strings.BAlANCE_AMOUNT}
-              sub={getFormattedAmount(
-                (item?.invoiceAmount || 0) - (item?.paidAmount || 0)
-              )}
-              subColor={colors['lightTheme'].orange}
-              containerStyle={globalStyles.flex1}
-            />
-            <HeaderWithSub
-              header={Strings.PAYMENT_ID}
-              sub={item?.payments?.[0]?.paymentRefCode || '-'}
-              containerStyle={globalStyles.flex1}
-            />
-          </View>
+          requiredThirdSection ? (
+            requiredThirdSection
+          ) : (
+            <View
+              style={[
+                globalStyles.flexRowAlCenterJcSpaceBetn,
+                globalStyles.pT16,
+              ]}
+            >
+              <HeaderWithSub
+                header={Strings.AMOUNT_PAID}
+                sub={getFormattedAmount(item?.paidAmount)}
+                subColor={colors['lightTheme'].limeGreen}
+                containerStyle={globalStyles.flex1}
+              />
+              <HeaderWithSub
+                header={Strings.BAlANCE_AMOUNT}
+                sub={getFormattedAmount(
+                  (item?.invoiceAmount || 0) - (item?.paidAmount || 0)
+                )}
+                subColor={colors['lightTheme'].orange}
+                containerStyle={globalStyles.flex1}
+              />
+              <HeaderWithSub
+                header={Strings.PAYMENT_ID}
+                sub={item?.payments?.[0]?.paymentRefCode || '-'}
+                containerStyle={globalStyles.flex1}
+              />
+            </View>
+          )
         }
       />
     );
   };
-  return (
-    <>
-      {screen === 'payment' ? (
-        <TouchableOpacity
-          onPress={() => onPaymentInvoicePress(item)}
-          activeOpacity={0.7}
-          style={[
-            globalStyles.borderRd8,
-            globalStyles.mV4,
-            globalStyles.pL16,
-            globalStyles.flexRow,
-            item.isSelected && globalStyles.borderWidth2,
-            {
-              backgroundColor: colors['lightTheme'].secondary,
-              borderColor: item.isSelected
-                ? colors['lightTheme'].brandiesBlue
-                : '',
-            },
-          ]}
-        >
-          <Icon
-            type={'material-community'}
-            name={
-              item.isSelected ? 'checkbox-marked' : 'checkbox-blank-outline'
-            }
-            color={
-              item.isSelected
-                ? colors['lightTheme'].brandiesBlue
-                : colors['lightTheme'].textSecondaryGRey
-            }
-            size={16}
-            style={[globalStyles.mT32]}
-          />
-          <InvoiceInfoCardData />
-        </TouchableOpacity>
-      ) : (
-        <InvoiceInfoCardData />
-      )}
-    </>
+
+  return screen === 'payment' ? (
+    <TouchableOpacity
+      onPress={() => onPaymentInvoicePress(item)}
+      activeOpacity={0.7}
+      style={[
+        globalStyles.borderRd8,
+        globalStyles.mV4,
+        globalStyles.flexRow,
+        isSelected && globalStyles.borderWidth2,
+        {
+          backgroundColor: colors['lightTheme'].secondary,
+          borderColor: isSelected ? colors['lightTheme'].brandiesBlue : '',
+        },
+      ]}
+    >
+      <Icon
+        type={'material-community'}
+        name={isSelected ? 'checkbox-marked' : 'checkbox-blank-outline'}
+        color={
+          isSelected
+            ? colors['lightTheme'].brandiesBlue
+            : colors['lightTheme'].textSecondaryGRey
+        }
+        size={16}
+        style={[globalStyles.mT32, globalStyles.pL12]}
+      />
+      <InvoiceInfoCardData />
+    </TouchableOpacity>
+  ) : (
+    <InvoiceInfoCardData />
   );
 };

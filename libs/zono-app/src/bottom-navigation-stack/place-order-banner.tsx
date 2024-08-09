@@ -1,7 +1,7 @@
 import React from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 import { colors, globalStyles } from '../styles';
-import { Text, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
 import { GradientButton } from '../common';
 import { SVGS } from '../assets';
@@ -39,7 +39,7 @@ export const PlaceOrderBanner: React.FC<PlaceOrderBannerProps> = ({
 
   const loggedInUserType = useGetLoggedInUserType();
   const isNotDistributor = loggedInUserType !== InviteUserType.DISTRIBUTOR;
-  
+
   const headDivisionIds = getSelectedFilterIds(
     appliedFilters,
     ListInputItemOptions.headDivision
@@ -141,63 +141,66 @@ export const PlaceOrderBanner: React.FC<PlaceOrderBannerProps> = ({
     >
       {fetchProductsResponse?.data?.products.length > 0 &&
         ordersResponse?.data?.order?.length < 1 && (
-          <LinearGradient
-            colors={Object.values(colors['lightTheme'].pinkPeachGradient)}
-            style={[
-              globalStyles.pH20,
-              globalStyles.pV10,
-              globalStyles.flexRowAlCenterJcSpaceBetn,
-              globalStyles.borderRd10,
-              globalStyles.mT16,
-              globalStyles.mH10,
-            ]}
+          <TouchableOpacity
+            style={[globalStyles.mT16, globalStyles.mH10]}
+            onPress={navigateToProducts}
           >
-            <View style={[globalStyles.flexColJcSpaceBetn, { flex: 0.9 }]}>
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium16,
-                  { color: colors['lightTheme'].textPrimary },
-                ]}
-              >
-                {messsage}
-              </Text>
-              <GradientButton
-                text={
-                  isNotDistributor
-                    ? Strings.PLACE_ORDER_NOW
-                    : Strings.BROWSE_PRODUCTS
-                }
-                onPress={navigateToProducts}
-                gradientColor={
-                  UltimateConfig.APP === AppName.PHARMCONNECT
-                    ? undefined
-                    : Object.values([
-                        colors['lightTheme'].button.primary,
-                        colors['lightTheme'].button.primary,
-                      ])
-                }
-                containerStyle={[
-                  UltimateConfig.APP === AppName.PHARMCONNECT
-                    ? globalStyles.borderRd4
-                    : globalStyles.borderRd50,
-                  globalStyles.pV6,
-                  globalStyles.pH12,
-                  globalStyles.mT16,
-                  globalStyles.alignSelfFlexStart,
-                ]}
-                textStyle={[
-                  globalStyles.ttHovesDemiBold12,
-                  globalStyles.pT3,
-                  {
-                    color: colors['lightTheme'].textTertiary,
-                  },
-                ]}
-              />
-            </View>
-            <View style={[globalStyles.mH30]}>
-              <SVGS.HomeCart />
-            </View>
-          </LinearGradient>
+            <LinearGradient
+              colors={Object.values(colors['lightTheme'].pinkPeachGradient)}
+              style={[
+                globalStyles.pH20,
+                globalStyles.pV10,
+                globalStyles.flexRowAlCenterJcSpaceBetn,
+                globalStyles.borderRd10,
+              ]}
+            >
+              <View style={[globalStyles.flexColJcSpaceBetn, { flex: 0.9 }]}>
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium16,
+                    { color: colors['lightTheme'].textPrimary },
+                  ]}
+                >
+                  {messsage}
+                </Text>
+                <GradientButton
+                  text={
+                    isNotDistributor
+                      ? Strings.PLACE_ORDER_NOW
+                      : Strings.BROWSE_PRODUCTS
+                  }
+                  onPress={navigateToProducts}
+                  gradientColor={
+                    UltimateConfig.APP === AppName.PHARMCONNECT
+                      ? undefined
+                      : Object.values([
+                          colors['lightTheme'].button.primary,
+                          colors['lightTheme'].button.primary,
+                        ])
+                  }
+                  containerStyle={[
+                    UltimateConfig.APP === AppName.PHARMCONNECT
+                      ? globalStyles.borderRd4
+                      : globalStyles.borderRd50,
+                    globalStyles.pV6,
+                    globalStyles.pH12,
+                    globalStyles.mT16,
+                    globalStyles.alignSelfFlexStart,
+                  ]}
+                  textStyle={[
+                    globalStyles.ttHovesDemiBold12,
+                    globalStyles.pT3,
+                    {
+                      color: colors['lightTheme'].textTertiary,
+                    },
+                  ]}
+                />
+              </View>
+              <View style={[globalStyles.mH30]}>
+                <SVGS.HomeCart />
+              </View>
+            </LinearGradient>
+          </TouchableOpacity>
         )}
     </ShimmerPlaceholder>
   );

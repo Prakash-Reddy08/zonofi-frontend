@@ -1,8 +1,6 @@
 import React from 'react';
 import { usePubNub } from 'pubnub-react';
 import {
-  ChatActionType,
-  MessagePayload,
   TrackEventType,
   getChatActionDrawer,
   getCurrentChannel,
@@ -23,14 +21,15 @@ import {
   ChatActionReviewInvoiceDrawer,
   ChatActionSchemesDrawer,
   ChatActionSendPaymentLink,
-  ChatActionViewInvoiceDrawer,
   ChatActionsLedgersDrawer,
   ChatDrawerForCreateCustomer,
   ChatDrawerForCreateOrder,
   ChatDrawerForSendTemplate,
+  ChatDrawerForCreateCampaign,
 } from './drawers';
 import './chat-action-drawer.scss';
 import { usePublishMessage } from '@zonofi/pubnub-common';
+import { ChatActionType, MessagePayload } from '@zonofi/common';
 
 export const ChatActionDrawer: React.FC = () => {
   const pubnub = usePubNub();
@@ -75,6 +74,7 @@ export const ChatActionDrawer: React.FC = () => {
         _v: 2,
         data,
         text,
+        source: '',
       };
       if (!isBot)
         await publishMessage(channelId, message, userId).then(() => {
@@ -133,6 +133,8 @@ export const ChatActionDrawer: React.FC = () => {
       return <ChatDrawerForCreateOrder publishMessage={onPublishMessage} />;
     case ChatActionType.SEND_LEDGER:
       return <ChatActionsLedgersDrawer publishMessage={onPublishMessage} />;
+    case ChatActionType.SEND_CAMPAIGNS:
+      return <ChatDrawerForCreateCampaign />;
     // case ChatActionType.VIEW_ORDER:
     //   return <ChatActionViewOrderDrawer />;
     // case ChatActionType.VIEW_INVOICE:

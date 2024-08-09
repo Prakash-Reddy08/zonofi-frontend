@@ -7,6 +7,8 @@ import {
   useComponentDidUpdate,
   TableSkeleton,
 } from '@zonofi/shared';
+
+
 import React, { useContext, useState, useEffect } from 'react';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import {
@@ -33,6 +35,7 @@ import {
   useGetLoggedInUserType,
   getSelectedFilterIds,
   ListInputItemOptions,
+  
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import {
@@ -46,6 +49,7 @@ import {
 import { useLocation, useNavigate } from 'react-router-dom';
 import _ from 'lodash';
 import { SummaryCardHeader } from '@zonofi/commerce-common';
+import { OrderTag } from 'libs/commerce/orders-stack/src/lib/order-tag/order-tag';
 
 export const PrincipalOrderScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -65,7 +69,9 @@ export const PrincipalOrderScreen: React.FC = () => {
         : new Date(moment().subtract(7, 'days').format()),
     endDate: new Date(addDays(currentDate)),
   };
-
+  const [selectedOrderIds, setSelectedOrderIds] = useState<
+    { id: ''; refOrderNumber: '' }[]
+  >([]);
   const navigate = useNavigate();
   const location = useLocation();
   const searchTerm = useAppSelector(getSearchKey);
@@ -679,6 +685,8 @@ export const PrincipalOrderScreen: React.FC = () => {
             <OrdersList
               data={response?.data?.order}
               setSortBy={setSortBy}
+              setSelectedIds={setSelectedOrderIds}
+              selectedIds={selectedOrderIds}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
               columnConfig={columnConfig}
@@ -702,6 +710,13 @@ export const PrincipalOrderScreen: React.FC = () => {
             />
           )}
         </div>
+        {selectedOrderIds?.length > 0 && (
+          <OrderTag
+          orderRes="" itemProp={selectedOrderIds} 
+            isFooter={true}
+          />
+        )}
+       
       </LinearGradientCard>
     </div>
   );

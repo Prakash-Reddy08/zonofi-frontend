@@ -17,8 +17,8 @@
   --chat--light__background--4: #fdfeff;
   --chat--light__background--5: #ecf0f4;
   --chat--light__background--6: #{rgba(#1c1c1c, 0.8)};
-  --chat--light__background--7: #F4F0FF;
-  --chat--light__background--8: #DBE9FF80;
+  --chat--light__background--7: #f4f0ff;
+  --chat--light__background--8: #dbe9ff80;
   --chat--light__color--1: #1d1d22;
   --chat--light__color--2: #808285;
   --chat--light__color--2-rgb: #{hexToRGB(#999999)};
@@ -27,8 +27,8 @@
   --chat--light__border--1: #dfe0e0;
   --chat--light__border--2: #bcc6d1;
   --chat--light__border--3: #d5dae380;
-  --chat--light__border--4: #4500FF;
-  --chat--light-border--5: #EA0500;
+  --chat--light__border--4: #4500ff;
+  --chat--light-border--5: #ea0500;
   --chat--light__border--6: #6b6c6d;
   --chat--light__hover--1: #4481b4;
   --chat--light__hover--2: #e0f2ff;
@@ -112,9 +112,9 @@
   }
 }
 
-.pn-msg-list--dark .pn-tooltip,
-.pn-msg-list--support-dark .pn-tooltip,
-.pn-msg-list--event-dark .pn-tooltip,
+// .pn-msg-list--dark .pn-tooltip,
+// .pn-msg-list--support-dark .pn-tooltip,
+// .pn-msg-list--event-dark .pn-tooltip,
 .pn-msg-input--dark .pn-tooltip,
 .pn-msg-input--event-dark .pn-tooltip,
 .pn-msg-input--support-dark .pn-tooltip,

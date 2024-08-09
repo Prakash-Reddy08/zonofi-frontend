@@ -6,6 +6,7 @@ interface DrawerWrapperProps {
   onClose: () => void;
   children: React.ReactNode | React.ReactNode[];
   variant?: 'default' | 'small';
+  width?: string;
 }
 
 export const DrawerWrapper: React.FC<DrawerWrapperProps> = ({
@@ -13,6 +14,7 @@ export const DrawerWrapper: React.FC<DrawerWrapperProps> = ({
   open,
   children,
   variant = 'default',
+  width = '68%'
 }) => {
   return (
     <Drawer
@@ -21,7 +23,7 @@ export const DrawerWrapper: React.FC<DrawerWrapperProps> = ({
       anchor="right"
       PaperProps={{
         sx: {
-          width: variant === 'default' ? '68%' : '30%',
+          width: variant === 'default' ? width : '30%',
           overflowX: 'hidden',
           zIndex: 999999,
         },

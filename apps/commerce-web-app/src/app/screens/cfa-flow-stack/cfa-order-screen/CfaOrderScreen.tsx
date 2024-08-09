@@ -99,6 +99,9 @@ export const CfaOrderScreen: React.FC = () => {
   const [poPageSize, setPoPageSize] = useState(
     location?.state?.poPageSize ?? 20
   );
+  const [selectedOrderIds, setSelectedOrderIds] = useState<
+  { id: ''; refOrderNumber: '' }[]
+>([]);
 
   const [dateSelectionRange, setDateSelectionRange] =
     useState(defaultInitialDates);
@@ -688,6 +691,8 @@ export const CfaOrderScreen: React.FC = () => {
               data={response?.data?.order}
               setSortBy={setSortBy}
               sortDirection={sortDirection}
+              setSelectedIds={setSelectedOrderIds}
+              selectedIds={selectedOrderIds}
               setSortDirection={setSortDirection}
               columnConfig={columnConfig}
               // handleNavigate={handleNavigate}

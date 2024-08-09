@@ -5,35 +5,26 @@ export const mappingReportConfig: Record<MappingReportColumnKey, ColumnConfig> =
     sellername: {
       name: 'Seller Name',
     },
-    sellercode: {
-      name: 'Seller Code',
-    },
-    buyercode: {
-      name: 'Buyer Code',
-    },
     buyername: {
       name: 'Buyer Name',
     },
-    importsource:{
-      name:"Import Source"
+    importsource: {
+      name: 'Import Source',
+    },
+    orderid: {
+      name: 'Order Id',
+    },
+    ordernumber: {
+      name: 'Order Number',
     },
     uploadedproductname: {
       name: 'Uploaded Product',
     },
-    uploadedproductqty: {
-      name: 'Uploaded Product Qty',
-    },
     mappedproductname: {
       name: 'Mapped Product',
     },
-    mappedproductqty: {
-      name: 'Mapped Product Qty',
-    },
     skucode: {
       name: 'Sku Code',
-    },
-    packing: {
-      name: 'Packing',
     },
     mappingstatus: {
       name: 'Mapping Status',
@@ -44,11 +35,15 @@ export const mappingReportConfig: Record<MappingReportColumnKey, ColumnConfig> =
     orderstatus: {
       name: 'Order Status',
     },
-    orderid: {
-      name: 'Order Id',
+    sellercode: {
+      name: 'Seller Code',
     },
-    ordernumber: {
-      name: 'Order Number',
+    
+    buyercode: {
+      name: 'Buyer Code',
+    },
+    packing: {
+      name: 'Packing',
     },
     uuid: {
       name: 'UUID',
@@ -58,5 +53,12 @@ export const mappingReportConfig: Record<MappingReportColumnKey, ColumnConfig> =
     },
     mappingstarttime: {
       name: 'Mapping Start Time',
+    },
+    uploadedproductqty: {
+      name: 'Uploaded Product Qty',
+    },
+
+    mappedproductqty: {
+      name: 'Mapped Product Qty',
     },
   };

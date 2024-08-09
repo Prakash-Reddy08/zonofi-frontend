@@ -1,27 +1,53 @@
-import React, { useContext } from 'react';
-import { Dimensions } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
-import { SalesReport, Reports } from '@zonofi/seller-components';
+import React, { useContext, useEffect, useState } from 'react';
 import { ThemeContext } from '@zonofi/shared';
-import { useGetConnectedPOD } from '@zonofi/seller-utilities';
+import Header from './sections/header';
+import './reports.scss';
+import OrderCardSection from './sections/order-card-section';
+import TableSection from './sections/table-section';
+import {
+  getWorkspaceId,
+  ReportsState,
+  useAppSelector,
+  useLazyGetAllLocationsQuery,
+} from '@zonofi/seller-rtk-store';
+
+const initialState = {
+  startDate: '',
+  endDate: '',
+  timeFrame: 'Select Time',
+  selectedCfaList: [],
+};
 
 export const ReportsLayout = () => {
-  const { width, height } = Dimensions.get('window');
-  console.log('dim', width, height);
-  let isIpad = false;
-  if (width < 1024) {
-    isIpad = true;
-  }
-  const currentTheme = useContext(ThemeContext);
-  const { theme } = currentTheme;
-  const connectedPod = useGetConnectedPOD();
+  const [reportsData, setReportData] = useState<ReportsState>(initialState);
 
+  const [cfaRequest, cfaResponse] = useLazyGetAllLocationsQuery();
+  const { theme } = useContext(ThemeContext);
+  const workSpaceId = useAppSelector(getWorkspaceId);
+
+  const onChange = (key: string, value: any) => {
+    setReportData((prevState) => {
+      return {
+        ...prevState,
+        [key]: value,
+      };
+    });
+  };
+
+  useEffect(() => {
+    cfaRequest({
+      workspaceId: workSpaceId,
+    });
+  }, []);
   return (
-    <LinearGradient
-      style={{ display: 'flex', flexDirection: 'column', flex: 1 }}
-      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-    >
-      {connectedPod?.pod === 'pharmConnect' ? <SalesReport /> : <Reports />}
-    </LinearGradient>
+    <div className="report">
+      <Header
+        reportsData={reportsData}
+        onChange={onChange}
+        cfaResponse={cfaResponse.isSuccess ? cfaResponse.data.cfas : []}
+      />
+      <OrderCardSection />
+      <TableSection reportsData={reportsData} />
+    </div>
   );
 };

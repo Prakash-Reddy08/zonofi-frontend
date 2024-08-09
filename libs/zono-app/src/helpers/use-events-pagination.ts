@@ -82,11 +82,25 @@ export const useEventsPagination = (entityTypes: EntityType[]) => {
     setNotifications([...temp]);
   };
 
+  const markEventAsRead = (eventId: string) => {
+    const temp = notifications.map((event) => {
+      if (event.id === eventId) {
+        return {
+          ...event,
+          isRead: true,
+        };
+      }
+
+      return event;
+    });
+    setNotifications(temp);
+  };
+  
   const onFetchNewData = () => {
     if (!stopFetching) {
       setPageNo(pageNo + 1);
     }
   };
 
-  return { notifications, onFetchNewData, markAllAsRead };
+  return { notifications, onFetchNewData, markAllAsRead, markEventAsRead };
 };

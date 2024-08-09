@@ -16,7 +16,7 @@ import {
   MultiToastType,
   actionToastContent,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext , SHARED_SVGS } from '@zonofi/shared';
 import { OrderLevelDiscount } from '@zonofi/seller-design-system';
 import _ from 'lodash';
 import React, { useEffect, useRef, useState } from 'react';
@@ -273,34 +273,39 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
                 ...theme.fontConfig.regular,
                 color: theme.text.primary,
 
-                fontSize: 10,
+                fontSize: 12,
                 marginLeft: 4,
               }}
             >
               Net Order Value
             </span>
           </span>
-          <span>
-            <span
+          <span style={{lineHeight:'10px', paddingBottom:'5px'}}>
+            {
+              orderSummaryDetails.schemeSavings > 0 && (
+                <span
               style={{
-                ...theme.fontConfig.semiBold,
+                ...theme.fontConfig.regular,
                 color: '#2ABB7F',
-
-                fontSize: 10,
+                fontWeight:600,
+                fontSize: 12,
                 fontStyle: 'italic',
               }}
             >
               {`₹${orderSummaryDetails?.schemeSavings?.toLocaleString() || 0} 
                  Scheme Savings •`}
             </span>
+              )
+            }
+            
 
             {isUserAllowedToEditDiscount && (
               <button
                 style={{
                   color: '#0067FF',
-                  ...theme.fontConfig.semiBold,
+                  ...theme.fontConfig.regular,
 
-                  fontSize: 10,
+                  fontSize: 12,
                 }}
                 onClick={(e) => {
                   handleClick(e);
@@ -308,7 +313,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
                   //  setOpenDiscountPopup(true);
                 }}
               >
-                + Add discount
+                <img src={SHARED_SVGS.PlusIcon} style={{ marginRight: 2 }} alt="" />Add discount
               </button>
             )}
           </span>
@@ -322,10 +327,10 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
         {isUserAllowedToAcceptOrder && (
           <button
             style={{
-              backgroundColor: 'white',
-              color: '#4481B4',
-              borderRadius: 16,
-              border: '1px solid #4481B4',
+              backgroundColor: 'rgb(52, 167, 232)',
+              color: '#FFFFFF',
+              borderRadius: 44,
+              border: '1px solid rgb(52, 167, 232)',
               borderWidth: highlightBtn === 'approve' ? 2 : 1,
               padding: highlightBtn === 'approve' ? 7 : 8,
               boxShadow:
@@ -345,12 +350,12 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
         {showNotify ? (
           <button
             style={{
-              backgroundColor: notifyToBuyerFlag ? '#4481B4' : 'grey',
-              borderRadius: 16,
+              backgroundColor: notifyToBuyerFlag ? 'rgb(52, 167, 232)' : 'grey',
+              borderRadius: 44,
               color: '#FFFFFF',
               cursor: notifyToBuyerFlag ? 'pointer' : 'not-allowed',
               border: notifyToBuyerFlag
-                ? '1px solid #4481B4'
+                ? '1px solid rgb(52, 167, 232)'
                 : '1px solid grey',
               borderWidth: highlightBtn === 'notify' ? 2 : 1,
               padding: highlightBtn === 'notify' ? 7 : 8,

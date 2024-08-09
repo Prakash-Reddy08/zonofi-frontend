@@ -210,6 +210,7 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
           fetchAllAssignedCustomer({
             teamMemberId: user.inviteId,
             workspaceId: workspace.id,
+            dispatchFilter: true,
           });
         }
 

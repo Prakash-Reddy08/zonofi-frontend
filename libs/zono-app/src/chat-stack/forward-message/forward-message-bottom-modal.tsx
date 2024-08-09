@@ -10,13 +10,11 @@ import React, {
 import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 import { Strings } from '../../constants';
 import {
-  MessageEnvelope,
   RecentSearchTypes,
   dispatch,
   getSearchKey,
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
-import { useForwardMessage } from '@zonofi/pubnub-common';
 import {
   ChannelTypeEnum,
   CustomerData,
@@ -34,6 +32,8 @@ import { ModalWrapper, SearchEmptyView } from '../../common';
 import { ActivityIndicator } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import { isEmpty } from 'lodash';
+import { MessageEnvelope } from '@zonofi/common';
+import { useForwardMessage } from '@zonofi/chats-native';
 
 interface ForwardMessageBottomModalProps {
   ref: React.ForwardedRef<BottomSheetModalMethods>;
@@ -46,13 +46,9 @@ export const ForwardMessageBottomModal = forwardRef(
     const { envelope, closeModal } = props;
     const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
-    const { onForwardMessage } = useForwardMessage(
-      envelope,
-      selectedIds,
-      closeModal
-    );
-    const searchTerm = useAppSelector(getSearchKey);
+    const { forwardMessage } = useForwardMessage(envelope);
 
+    const searchTerm = useAppSelector(getSearchKey);
     const [fullCustomerList, setFullCustomerList] = useState<CustomerData[]>(
       []
     );
@@ -271,9 +267,13 @@ export const ForwardMessageBottomModal = forwardRef(
           dispatch(updateSearchKey(''));
           setSearchCustomerList([]);
         }}
+        requireSearchBar
         onBackdropPress={closeModal}
         content={renderContent()}
-        onActionPress={onForwardMessage}
+        onActionPress={() => {
+          forwardMessage(selectedIds);
+          closeModal();
+        }}
       />
     );
   }

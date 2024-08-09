@@ -28,6 +28,7 @@ export const extractDataFromOrder = (
     customerId,
     total,
     notifyToBuyer = false,
+    userType,
   } = data || {};
   const orderlines: OrderDataLine[] = lines?.map((line) => {
     const {
@@ -47,6 +48,10 @@ export const extractDataFromOrder = (
       uploadedQty,
       sequence = '',
       taxLines,
+      lineDiscount,
+      lineTax,
+      linePrice,
+      adjustedPrice,
     } = line || {};
     return {
       sequence: sequence,
@@ -73,6 +78,10 @@ export const extractDataFromOrder = (
       uploadedQuantity: uploadedQty,
       taxCategory: taxLines?.[0]?.taxCategory,
       tax: Number(taxLines?.[0]?.taxAmount),
+      lineDiscount,
+      lineTax,
+      linePrice,
+      adjustedPrice,
     };
   });
 
@@ -96,6 +105,7 @@ export const extractDataFromOrder = (
     notifyToBuyer,
     showPrice: true,
     poNumber: '-',
+    userType,
   };
 };
 
@@ -119,6 +129,7 @@ export const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
     notifyToBuyer = false,
     showPrice = false,
     poNumber = '-',
+    userType,
   } = data || {};
   const polines: OrderDataLine[] = lines?.map((line) => {
     const {
@@ -138,6 +149,10 @@ export const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
       packSize,
       promotionNames,
       taxLines,
+      lineDiscount,
+      lineTax,
+      linePrice,
+      adjustedPrice,
     } = line || {};
     return {
       sequence: line?.sequence,
@@ -165,6 +180,11 @@ export const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
       uploadedQuantity: uploadedQty,
       taxCategory: taxLines?.[0]?.taxCategory,
       tax: Number(taxLines?.[0]?.taxAmount),
+      lineDiscount,
+      lineTax,
+      linePrice,
+      adjustedPrice,
+
     };
   });
 
@@ -190,5 +210,6 @@ export const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
     notifyToBuyer,
     showPrice,
     poNumber,
+    userType,
   };
 };

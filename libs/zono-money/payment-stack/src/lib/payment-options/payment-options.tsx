@@ -36,11 +36,11 @@ import {
   TxnStatus,
   PaymentMode,
   PaymentProvider,
-  ErrorVariants,
   getBrowserType,
 } from '@zonofi/zono-money-helpers';
 import RNPgReactNativeSdk from 'react-native-pg-react-native-sdk';
 import {
+  ErrorVariants,
   CreatePaymentResponse,
   useLazyGetWorkSpaceDetailsByIdQuery,
 } from '@zonofi/zono-money-store';

@@ -227,9 +227,10 @@ export const PrincipleInviteScreen: React.FC = () => {
           >
             {Strings.YOU_HAVE}
             <Text style={{ color: colors['lightTheme'].secondaryBlack }}>
-              {`${
-                getPrincipalInvites?.length
-              } ${Strings.INVITES.toLocaleLowerCase()},`}
+              {`${getPrincipalInvites?.length} ${Strings.INVITES.replace(
+                's',
+                getPrincipalInvites?.length < 2 ? '' : 's'
+              ).toLocaleLowerCase()},`}
             </Text>
             {Strings.CONNECT_MSG}
           </Text>

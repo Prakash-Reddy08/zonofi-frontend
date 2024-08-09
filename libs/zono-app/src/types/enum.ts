@@ -270,3 +270,16 @@ export enum OrderDiscountLevel {
   ITEM = 'item',
   ORDER = 'order',
 }
+
+export enum OrderEditActionType {
+  PRICE = 'price',
+  QUANTITY = 'quantity',
+  DISCOUNT = 'discount',
+  REMAP = 'remap',
+}
+
+export enum SharedIntentActionType {
+  CREATE_ORDER = 'createOrder',
+  UPLOAD_INVOICE = 'uploadInvoice',
+  SEND_IMAGE = 'sendImage',
+}

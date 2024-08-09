@@ -80,7 +80,7 @@ export const OrderDetailSummaryCard: React.FC<OrderDetailSummaryCardProps> = ({
             >
               {importSource.text}
             </Text>
-            {data?.customerName && (
+            {data?.orderedBy && (
               <View style={[globalStyles.flexRowAlCenter]}>
                 <Text
                   style={[
@@ -96,7 +96,7 @@ export const OrderDetailSummaryCard: React.FC<OrderDetailSummaryCardProps> = ({
                     { color: colors['lightTheme'].primaryTextBlack },
                   ]}
                 >
-                  {titleTruncate(data?.customerName || '-', 17)}
+                  {titleTruncate(data?.orderedBy || '-', 17)}
                 </Text>
               </View>
             )}

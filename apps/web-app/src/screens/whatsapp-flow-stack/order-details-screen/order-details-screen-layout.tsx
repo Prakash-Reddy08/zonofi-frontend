@@ -2,13 +2,21 @@ import { getFormattedAmount } from '@zonofi/common';
 import { ThemeContext } from '@zonofi/shared';
 import { SVGS } from '@zonofi/zono-money-design-system';
 import { OrderData, useAppSelector } from '@zonofi/zono-money-helpers';
-import { getCustomerInvite } from '@zonofi/zono-money-store';
+import { LineDiscount, getCustomerInvite } from '@zonofi/zono-money-store';
 import moment from 'moment';
 import React, { useContext } from 'react';
 
 type Props = {
   orderData: any;
 };
+
+export interface DiscountDetails {
+  oldPrice: number;
+  newPrice: number;
+  quantity: number;
+  discount: number | undefined;
+  lineDiscount?: LineDiscount;
+}
 
 const OrderDetailsScreenLayout = (props: Props) => {
   const { theme } = useContext(ThemeContext);
@@ -40,9 +48,9 @@ const OrderDetailsScreenLayout = (props: Props) => {
       totalAmount: 600,
     },
   ];
-  console.log(props?.orderData, 'orderData')
+  console.log(props?.orderData, 'orderData');
   return (
-    <div className="screen" style={{ ...theme.fontConfig.regular, gap:'0px' }}>
+    <div className="screen" style={{ ...theme.fontConfig.regular, gap: '0px' }}>
       <div
         id="header_section"
         style={{
@@ -56,13 +64,13 @@ const OrderDetailsScreenLayout = (props: Props) => {
           padding: '0px 14px',
           margin: '0px',
           boxSizing: 'border-box',
-          position:'fixed',
+          position: 'fixed',
           top: 0,
           zIndex: 9,
         }}
       >
         <div style={{ display: 'flex' }}>
-          <div style={{display:'flex', alignItems:'center'}}>
+          <div style={{ display: 'flex', alignItems: 'center' }}>
             <img height={18} src={SVGS.UserProfileIcon} />
           </div>
           <div
@@ -76,7 +84,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
             Hello, {buyer.name}
           </div>
         </div>
-        <div style={{display:'flex', alignItems:'center'}}>
+        <div style={{ display: 'flex', alignItems: 'center' }}>
           <img src={SVGS.ZoTokLogo} />
         </div>
       </div>
@@ -89,7 +97,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
           padding: '0px 14px',
           margin: '0px',
           boxSizing: 'border-box',
-          marginTop:'52px',
+          marginTop: '52px',
         }}
       >
         <div
@@ -107,7 +115,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
                 padding: '0 0 0px',
                 margin: 0,
                 fontSize: '20px',
-                lineHeight:'20px',
+                lineHeight: '20px',
                 color: '#091E42',
                 ...theme.fontConfig.condensedSemiBold,
               }}
@@ -137,7 +145,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
                 boxShadow: 'none',
                 border: 'none',
                 padding: '6px 10px',
-                margin:0,
+                margin: 0,
                 color: '#0067FF',
                 fontSize: '14px',
                 ...theme.fontConfig.condensedSemiBold,
@@ -168,139 +176,177 @@ const OrderDetailsScreenLayout = (props: Props) => {
           >
             {props?.orderData?.lines?.length} items in the order
           </h4>
-          {/* <div
-            id="congrats_order"
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              fontSize: '12px',
-              color: '#249F6C',
-              background: '#DEF8ED',
-              padding: '10px 15px',
-              ...theme.fontConfig.condensedSemiBold,
-            }}
-          >
-            <p style={{ padding: 0, margin: 0 }}>
-              <img
-                style={{
-                  margin: '0px 3px 0 0',
-                  position: 'relative',
-                  top: '2px',
-                }}
-                height={14}
-                src={SVGS.DiscountIcon}
-              />
-              Congratulations!
-            </p>
-            <p style={{ padding: 0, margin: 0 }}>
-              You've got ₹1,000 off by scheme savings!
-            </p>
-          </div> */}
+          {props?.orderData?.discount ? (
+            <div
+              id="congrats_order"
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                fontSize: '12px',
+                color: '#249F6C',
+                background: '#DEF8ED',
+                padding: '10px 15px',
+                ...theme.fontConfig.condensedSemiBold,
+              }}
+            >
+              <p style={{ padding: 0, margin: 0 }}>
+                <img
+                  style={{
+                    margin: '0px 3px 0 0',
+                    position: 'relative',
+                    top: '2px',
+                  }}
+                  height={14}
+                  src={SVGS.DiscountIcon}
+                />
+                {`Congratulations! You've got ₹${props?.orderData?.discount} off by scheme savings!`}
+              </p>
+            </div>
+          ) : (
+            ''
+          )}
           <div
             id="orderdetails_itemlist"
             style={{ padding: '0px 0 10px', margin: '0px' }}
           >
-            {props?.orderData?.lines.map((orderItem) => (
-              <div
-                key={orderItem.title}
-                style={{
-                  borderBottom: '1px solid #F1F2F4',
-                  padding: '12px 16px',
-                  margin: 0,
-                }}
-              >
-                <h4
-                  style={{
-                    padding: '0 0 0px',
-                    margin: 0,
-                    fontSize: '14px',
-                    color: '#091E42',
-                    ...theme.fontConfig.condensedSemiBold,
-                  }}
-                >
-                 
-                  {
-                   //@ts-ignore
-                  orderItem?.title}
-                </h4>
-                {/* <p
-                  id="orderdetails_offer"
-                  style={{
-                    fontSize: '12px',
-                    color: '#249F6C',
-                    padding: 0,
-                    margin: 0,
-                  }}
-                >
-                  5% Offer applied!
-                  <span
-                    style={{ color: '#758195', padding: '0 5px', margin: 0 }}
-                  >
-                    worth
-                  </span>
-                  ₹429
-                </p> */}
+            {props?.orderData?.lines.map((orderItem) => {
+              let isDiscountApplied = false;
+              const discountDetails: DiscountDetails = {
+                oldPrice: orderItem?.price,
+                newPrice: orderItem?.newPrice,
+                quantity: orderItem?.quantity,
+                lineDiscount: orderItem?.lineDiscount,
+                discount: orderItem?.lineDiscount?.discount,
+              };
+              if (Number(discountDetails?.lineDiscount?.discount) > 0) {
+                isDiscountApplied = true;
+              }
+              const discountValue = () => {
+                if (discountDetails?.lineDiscount?.discountType === 'percent') {
+                  return `${discountDetails?.lineDiscount?.discount} %`;
+                } else {
+                  return false;
+                }
+              };
+              return (
                 <div
+                  key={orderItem.title}
                   style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    padding: '0 0 0px',
+                    borderBottom: '1px solid #F1F2F4',
+                    padding: '12px 16px',
                     margin: 0,
                   }}
                 >
-                  <p
+                  <h4
                     style={{
-                      padding: 0,
+                      padding: '0 0 0px',
                       margin: 0,
-                      fontSize: '12px',
-                      fontWeight: 'normal',
+                      fontSize: '14px',
+                      color: '#091E42',
                       ...theme.fontConfig.condensedSemiBold,
                     }}
                   >
-                    <span
-                      style={{ color: '#758195', ...theme.fontConfig.regular }}
+                    {
+                      //@ts-ignore
+                      orderItem?.title
+                    }
+                  </h4>
+                  {isDiscountApplied && (
+                    <p
+                      id="orderdetails_offer"
+                      style={{
+                        fontSize: '12px',
+                        color: '#249F6C',
+                        padding: 0,
+                        margin: 0,
+                      }}
                     >
-                      Buying Price: {' '}
-                    </span>
-                    ₹{orderItem?.price}
-                  </p>
-                  <p
+                      {discountValue() ? discountValue() : ''} Offer applied!
+                      <span
+                        style={{
+                          color: '#758195',
+                          padding: '0 5px',
+                          margin: 0,
+                        }}
+                      >
+                        worth
+                      </span>
+                      ₹
+                      {Number(orderItem?.linePrice) -
+                        orderItem?.discountedTotal}
+                    </p>
+                  )}
+                  <div
                     style={{
-                      padding: 0,
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      padding: '0 0 0px',
                       margin: 0,
-                      fontSize: '12px',
-                      fontWeight: 'normal',
-                      ...theme.fontConfig.condensedSemiBold,
                     }}
                   >
-                    <span
-                      style={{ color: '#758195', ...theme.fontConfig.regular }}
+                    <p
+                      style={{
+                        padding: 0,
+                        margin: 0,
+                        fontSize: '12px',
+                        fontWeight: 'normal',
+                        ...theme.fontConfig.condensedSemiBold,
+                      }}
                     >
-                      Qty: {' '}
-                    </span>
-                    {orderItem.quantity}
-                  </p>
-                  <p
-                    style={{
-                      padding: 0,
-                      margin: 0,
-                      fontSize: '12px',
-                      fontWeight: 'normal',
-                      ...theme.fontConfig.condensedSemiBold,
-                    }}
-                  >
-                    <span
-                      style={{ color: '#758195', ...theme.fontConfig.regular }}
+                      <span
+                        style={{
+                          color: '#758195',
+                          ...theme.fontConfig.regular,
+                        }}
+                      >
+                        Buying Price:{' '}
+                      </span>
+                      ₹{orderItem?.discountedPrice}
+                    </p>
+                    <p
+                      style={{
+                        padding: 0,
+                        margin: 0,
+                        fontSize: '12px',
+                        fontWeight: 'normal',
+                        ...theme.fontConfig.condensedSemiBold,
+                      }}
                     >
-                      Amount: {' '}
-                    </span>
-                    ₹{orderItem?.discountedTotal}
-                  </p>
+                      <span
+                        style={{
+                          color: '#758195',
+                          ...theme.fontConfig.regular,
+                        }}
+                      >
+                        Qty:{' '}
+                      </span>
+                      {orderItem.quantity}
+                    </p>
+                    <p
+                      style={{
+                        padding: 0,
+                        margin: 0,
+                        fontSize: '12px',
+                        fontWeight: 'normal',
+                        ...theme.fontConfig.condensedSemiBold,
+                      }}
+                    >
+                      <span
+                        style={{
+                          color: '#758195',
+                          ...theme.fontConfig.regular,
+                        }}
+                      >
+                        Total Amount:{' '}
+                      </span>
+                      {getFormattedAmount(orderItem?.discountedTotal)}
+                    </p>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 
@@ -344,7 +390,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
                 margin: '0px',
               }}
             >
-              <li style={{width:'90px'}}>SKU Count</li>
+              <li style={{ width: '90px' }}>SKU Count</li>
               <li
                 style={{
                   borderBottom: '1px dashed #acacac',
@@ -353,7 +399,9 @@ const OrderDetailsScreenLayout = (props: Props) => {
                 }}
               ></li>
               <li style={{ width: '90px', textAlign: 'right' }}>
-                {props?.orderData?.lines?.length}
+                {props?.orderData?.lines?.length < 10
+                  ? props?.orderData?.lines?.length.toString().padStart(2, '0')
+                  : props?.orderData?.lines?.length}
               </li>
             </ul>
             <ul
@@ -366,7 +414,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
                 margin: '0px',
               }}
             >
-              <li style={{width:'100px'}}>Order Amount</li>
+              <li style={{ width: '100px' }}>Order Amount</li>
               <li
                 style={{
                   borderBottom: '1px dashed #acacac',
@@ -390,7 +438,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
                 ...theme.fontConfig.condensedSemiBold,
               }}
             >
-              <li style={{width:'110px'}}>Scheme Savings</li>
+              <li style={{ width: '110px' }}>Scheme Savings</li>
               <li
                 style={{
                   borderBottom: '1px dashed #acacac',
@@ -412,7 +460,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
                 margin: '0px',
               }}
             >
-              <li style={{width:'100px'}}>Gross Amount</li>
+              <li style={{ width: '100px' }}>Gross Amount</li>
               <li
                 style={{
                   borderBottom: '1px dashed #acacac',
@@ -436,7 +484,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
                 margin: '0px',
               }}
             >
-              <li style={{width:'70px'}}>GST Tax</li>
+              <li style={{ width: '70px' }}>GST Tax</li>
               <li
                 style={{
                   borderBottom: '1px dashed #acacac',
@@ -464,7 +512,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
               }}
             >
               <li>Net Order Amount</li>
-              <li style={{ textAlign: 'right',}}>
+              <li style={{ textAlign: 'right' }}>
                 {getFormattedAmount(props?.orderData?.totalWithTax)}
               </li>
             </ul>
@@ -509,8 +557,13 @@ const OrderDetailsScreenLayout = (props: Props) => {
               }}
             >
               <li style={{ color: '#758195', padding: '0 0 4px' }}>Order Id</li>
-              <li style={{ ...theme.fontConfig.condensedSemiBold, fontSize:'14px' }}>
-                {props?.orderData?.poFileId}
+              <li
+                style={{
+                  ...theme.fontConfig.condensedSemiBold,
+                  fontSize: '14px',
+                }}
+              >
+                {props?.orderData?.orderNumber}
               </li>
             </ul>
             {/* <ul
