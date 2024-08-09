@@ -19,6 +19,7 @@ import { useOuterClick } from '../helpers';
 import emojiData from '@emoji-mart/data';
 import Picker from '@emoji-mart/react';
 import { CircularProgress } from '@mui/material';
+import { MediaPreview } from './media-preview';
 
 interface MessageInputWebProps extends MessageInputProps {
   handleUploadMedia: (onSuccess: (files: FileUploadOutput[]) => void) => void;
@@ -37,12 +38,25 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
     inputDisabled,
     loader,
     handleFileChange,
+    file,
+    messageType,
+    setFile,
   } = useMessageInputCore();
+
+  const autoSize = () => {
+    const input = inputRef.current;
+    if (!input) return;
+
+    setTimeout(() => {
+      input.style.cssText = `height: auto;`;
+      input.style.cssText = `height: ${input.scrollHeight}px;`;
+    }, 0);
+  };
 
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const [emojiPickerShown, setEmojiPickerShown] = useState(false);
   const pickerRef = useOuterClick((event) => {
-    if ((event.target as Element).closest('.pn-input__emoji-toggle')) return;
+    if ((event.target as Element).closest('.input__emoji-toggle')) return;
     setEmojiPickerShown(false);
   });
 
@@ -85,6 +99,13 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
 
   const onUploadMedia = () => handleUploadMedia(handleFileChange);
 
+  const handleRemoveFile = (index: number) => {
+    autoSize();
+    const updatedFiles = [...file];
+    updatedFiles.splice(index, 1);
+    setFile(updatedFiles);
+  };
+
   return (
     <div
       className={`msg-input-root ${hidden ? 'msg-input-root__hidden' : ''}`}
@@ -94,7 +115,7 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
       <div className="chat-flexRowAlCenter msg-input">
         <ChatActionsMenu onUploadMedia={onUploadMedia} />
         <div className={`wrapper ${disabled ? 'wrapper__disabled' : ''}`}>
-          <div className="pn-input">
+          <div className="input">
             <textarea
               placeholder={
                 disabled
@@ -116,7 +137,7 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
               }}
               disabled={disabled}
             />
-            <div className="pn-input__emoji-toggle">
+            <div className="input__emoji-toggle">
               <button
                 aria-label={'Add an emoji'}
                 title={'Add an emoji'}
@@ -127,7 +148,7 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
               </button>
               {emojiPickerShown && (
                 <div
-                  className="pn-input__emoji-picker"
+                  className="input__emoji-picker"
                   ref={pickerRef}
                   style={{ left: 'unset' }}
                 >
@@ -159,6 +180,13 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
               {loader ? <CircularProgress /> : <ChatSVGS.Airplane />}
             </button>
           </div>
+          {file?.length ? (
+            <MediaPreview
+              type={messageType}
+              files={file}
+              handleRemoveFile={handleRemoveFile}
+            />
+          ) : null}
         </div>
       </div>
     </div>

@@ -173,5 +173,8 @@ export const useMessageInputCore = () => {
     loader,
     isValidInputText,
     handleFileChange,
+    file,
+    messageType,
+    setFile,
   };
 };
