@@ -43,6 +43,7 @@ import {
 } from '@zonofi/common';
 
 interface ConversationProps {
+  detailsDrawer: boolean;
   setDetailsDrawer: (val?: boolean) => void;
   addCustomerModal?: () => void;
 }
@@ -52,6 +53,7 @@ interface PaymentActionMessage extends BotMessage {
 }
 
 export const ConversationView: React.FC<ConversationProps> = ({
+  detailsDrawer,
   setDetailsDrawer,
   addCustomerModal,
 }) => {
@@ -257,7 +259,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
   return (
     <>
       <Conversation
-        onOpenDetails={() => setDetailsDrawer(true)}
+        onOpenDetails={() => setDetailsDrawer(!detailsDrawer)}
         navigateToIssueThread={navigateToIssueThread}
         headerRightSection={
           isMyIssue ? (

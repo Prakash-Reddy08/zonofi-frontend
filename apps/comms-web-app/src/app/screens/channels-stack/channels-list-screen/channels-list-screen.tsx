@@ -66,6 +66,7 @@ export const ChannelsListScreen: React.FC = () => {
         <ConversationView
           setDetailsDrawer={openChannelDetails}
           addCustomerModal={() => setOpenModal(true)}
+          detailsDrawer={detailsDrawerState}
         />
       </div>
       <AddChannelMembers
