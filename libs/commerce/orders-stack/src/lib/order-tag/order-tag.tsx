@@ -62,8 +62,6 @@ export const OrderTag: React.FC<OrderTagProps> = ({
     getPrincipalWorkspaceDetails
   );
 
-  console.log("warningMsage is it display",openWarningModal)
-
   const [newTag, setNewTag] = useState<string>('');
   const [isAddingNewTag, setIsAddingNewTag] = useState<boolean>(false);
   const [random, setRandom] = useState();
@@ -73,8 +71,8 @@ export const OrderTag: React.FC<OrderTagProps> = ({
   const [createTag, createTagResponse] = useCreateTagMutation();
   const [applyTag, applyTagResponse] = useApplyTagMutation();
   const [fetch, response] = useListOrdersMutation();
-
-  const handleAddNewTag = () => {
+  
+  const handleUpdateTagTickIcon = () => {
     if (newTag && principalWorkspaceDetails?.sellerId) {
       createTag({
         workspaceId: principalWorkspaceDetails?.sellerId,
@@ -91,8 +89,6 @@ export const OrderTag: React.FC<OrderTagProps> = ({
     }
   };
 
-  
-
   const handleEditTag = (index: number) => {
     setEditIndex(index);
     setNewTag(fetchTagResponse?.data[index]?.name);
@@ -105,19 +101,6 @@ export const OrderTag: React.FC<OrderTagProps> = ({
     
   };
 
-  console.log(orderRes, 'orderResponse Result order_tag');
-
- 
-
-  // useEffect(() => {
-  //   if (fetchTagResponse?.isSuccess && fetchTagResponse?.data) {
-  //     const eachTagResponse = fetchTagResponse?.data?.map(
-  //       (eachTag) => eachTag.name
-  //     );
-  //     setTags(eachTagResponse);
-  //   }
-  // }, [fetchTagResponse]);
-
   const handleDelete = () => {
     setOpenWarningModal(true)
     createTag({
@@ -129,8 +112,7 @@ export const OrderTag: React.FC<OrderTagProps> = ({
     if (fetchOrderRes) {
       fetch(fetchOrderRes());
     }
-    // const updateTags = tags.filter((eachTag, item) => item !== index);
-    // setTags(updateTags);
+   
   };
 
   const handleSaveEdit = (index: number) => {
@@ -182,16 +164,12 @@ export const OrderTag: React.FC<OrderTagProps> = ({
           toBeRemoved: true,
         },
       });
+      
     } 
   };
 
-  // useEffect(()=>{
-  //   if (fetchOrderRes) {
-  //     fetch(fetchOrderRes());
-  //   }
-  // },[applyTagResponse,createTagResponse,fetchTagResponse])
 
-  const handleTagClick = (tag:any) => {
+  const handleApplyClick = (tag:any) => {
     if (principalWorkspaceDetails?.sellerId) {
       let orderIdsRes: string[] = [];
       
@@ -208,16 +186,20 @@ export const OrderTag: React.FC<OrderTagProps> = ({
           tagId: tag?.id,
         },
       });
-      triggerToast({
-        title: ` Assigned Tag to ${orderIdsRes?.length} Orders`,
-        body: `You have assigned ${tag?.name} tag to  ${orderIdsRes?.length}  orders`,
-        orderId: undefined,
-        inviteId: undefined,
-        notificationType: NotificationTypeEnum?.TEXT,
-        channelId: undefined,
-        poFileId: undefined,
-        orderType: undefined,
-      });
+      if (orderIdsRes.length>1){
+        triggerToast({
+          title: ` Assigned Tag to ${orderIdsRes?.length} Orders`,
+          body: `You have assigned ${tag?.name} tag to  ${orderIdsRes?.length}  orders`,
+          orderId: undefined,
+          inviteId: undefined,
+          notificationType: NotificationTypeEnum?.TEXT,
+          channelId: undefined,
+          poFileId: undefined,
+          orderType: undefined,
+        });
+
+      }
+     
     }
 
     if (fetchOrderRes) {
@@ -250,7 +232,7 @@ export const OrderTag: React.FC<OrderTagProps> = ({
       open={openWarningModal}
       onClose={() => setOpenWarningModal(false)}
       heading={'Warning!'}
-      content={warningModal.warningMsg}
+      content={"Are you sure you want to remove this Tag"}
       cancelButton={{
         text: 'Discard',
         onPress: () => setOpenWarningModal(false),
@@ -495,7 +477,7 @@ export const OrderTag: React.FC<OrderTagProps> = ({
                                   open: false,
                                   id: null,
                                 });
-                                handleTagClick(tag);
+                                handleApplyClick(tag);
                               }}
                               style={styles.tagButton}
                             >
@@ -587,7 +569,7 @@ export const OrderTag: React.FC<OrderTagProps> = ({
                         />
                         <div className="TickIconContianer">
                           <TouchableOpacity
-                            onPress={handleAddNewTag}
+                            onPress={handleUpdateTagTickIcon}
                             style={[
                               styles.button,
                               { width: 15, padding: 0, marginLeft: 2 },
@@ -657,9 +639,13 @@ export const OrderTag: React.FC<OrderTagProps> = ({
                       </TouchableOpacity>
                     </div>
                   </View>
+                  
                 </View>
+
               }
+              
             />
+          {warningMsg}
           </View>
           <div>
             <button className='order-tag-button'>
@@ -759,7 +745,7 @@ export const OrderTag: React.FC<OrderTagProps> = ({
                             open: false,
                             id: null,
                           });
-                          handleTagClick(tag);
+                          handleApplyClick(tag);
                         }}
                         style={styles.tagButton}
                       >
@@ -852,7 +838,7 @@ export const OrderTag: React.FC<OrderTagProps> = ({
                   />
                   <div className="TickIconContianer">
                     <TouchableOpacity
-                      onPress={handleAddNewTag}
+                      onPress={handleUpdateTagTickIcon}
                       style={[
                         styles.button,
                         { width: 15, padding: 0, marginLeft: 2 },
