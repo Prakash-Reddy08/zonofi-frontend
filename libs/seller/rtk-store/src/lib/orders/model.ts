@@ -64,6 +64,7 @@ export interface CreateOrderResponse {
   importSource: string;
   splitBy: string;
   showPrice: boolean;
+  distributorFirmName?: string;
 }
 export interface OrderInvoiceSummary {
   totalQty: number;
@@ -487,6 +488,7 @@ export interface OrderData {
   documentDate: string;
   customerId?: string;
   customerName?: string;
+  customerFirmName?: string;
   status: string;
   orderConfirmationETA: string;
   subTotal: string;
