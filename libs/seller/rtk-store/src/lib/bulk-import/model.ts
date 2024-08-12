@@ -165,6 +165,7 @@ export interface BulkImportDataRecord {
   orderDate: any;
   divisionCode: any;
   itemList: any;
+  customerName: string;
 }
 
 export interface ERPMappingSuggested {
@@ -182,6 +183,9 @@ export interface ERPMappingSuggested {
 
   packSize?: number;
   productId?: number;
+
+  docNumber?: string;
+  customerName?: string;
 }
 
 export interface BulkImportDataMdmerror {

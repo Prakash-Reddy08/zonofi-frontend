@@ -6,6 +6,7 @@ import {
   store,
   getWorkspaceId,
   getSelectedPrincipalAccount,
+  getSelectedThreadCustomer,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty, isNull } from 'lodash';
 import { useMemo } from 'react';
@@ -13,6 +14,14 @@ import { useMemo } from 'react';
 export const useGetCurrentChannelData = () => {
   const channel = useAppSelector(getCurrentChannel);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const selectedCustomer = useAppSelector(getSelectedThreadCustomer);
+
+  const locked = !(selectedCustomer?.data
+    ? selectedCustomer?.data?.isActive === 1
+      ? true
+      : false
+    : true);
+
   const uuid = getUserData(store.getState()).id;
   const workspaceId = getWorkspaceId(store.getState());
   const {
@@ -83,6 +92,6 @@ export const useGetCurrentChannelData = () => {
     sellerWorkspaceId:
       sellerWorkspaceId ||
       selectedPrincipal?.principalWorkspaceId ||
-      workspaceId,
+      workspaceId,locked
   };
 };

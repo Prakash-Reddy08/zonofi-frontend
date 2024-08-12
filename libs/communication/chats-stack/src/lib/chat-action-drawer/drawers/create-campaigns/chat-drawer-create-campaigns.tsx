@@ -29,6 +29,7 @@ import {
   useGetLoggedInUserType,
   useUpdateCampaignMutation,
   CampaignItem,
+  getSelectedThreadCustomer,
 } from '@zonofi/seller-rtk-store';
 import uuid from 'react-native-uuid';
 import { ChatDrawerForViewCampaign } from './chat-drawer-view-campaigns';
@@ -145,6 +146,13 @@ export const ChatDrawerForCreateCampaign: React.FC<
     setUploadedFileDetails(undefined);
     setFileUploaded(false);
   };
+
+  const selectedCustomer = useAppSelector(getSelectedThreadCustomer);
+  const isActive = selectedCustomer?.data
+    ? selectedCustomer?.data?.isActive === 1
+      ? true
+      : false
+    : true;
 
   const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
   React.useEffect(() => {
@@ -988,7 +996,8 @@ export const ChatDrawerForCreateCampaign: React.FC<
                                 }}
                               >
                                 Amazing Offer on{' '}
-                              </span><br/>
+                              </span>
+                              <br />
                               Enter campaign description here…
                             </div>
                           )}
@@ -1065,12 +1074,21 @@ export const ChatDrawerForCreateCampaign: React.FC<
             cursor: isContinueEnable ? 'pointer' : 'default',
           }}
           onClick={() => {
-            if (isContinueEnable) {
-              if (activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW) {
-                setActiveScreen(ActiveCampaignView.PRODUCT_SELECT_VIEW);
-              } else {
-                fetchCreateCampaign();
+            if (isActive) {
+              if (isContinueEnable) {
+                if (activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW) {
+                  setActiveScreen(ActiveCampaignView.PRODUCT_SELECT_VIEW);
+                } else {
+                  fetchCreateCampaign();
+                }
               }
+            } else {
+              setToastMsg({
+                toast: true,
+                toastType: ToastType.ERROR,
+                msg: `${currentChannel?.channelName ?? 'customer'} is Locked`,
+                title: `Error`,
+              });
             }
           }}
         >
