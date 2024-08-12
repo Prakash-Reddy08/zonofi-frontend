@@ -141,6 +141,7 @@ export const ConversationScreen: React.FC<
         default:
           break;
       }
+      dispatch(closeChatActionDrawer());
     }
   }, [open, actionType, entityId, customerId]);
 

@@ -36,13 +36,12 @@ interface CreateOrderModalProps {
   onClose: () => void;
 }
 
-const { width, height } = Dimensions.get('screen');
+const { width } = Dimensions.get('screen');
 const pickerProps = {
   width: width * 0.5,
-  height: height * 0.5,
+  height: width * 0.5,
   cropping: true,
   freeStyleCropEnabled: true,
-  compressImageQuality: 0.8,
 };
 
 export const CreateOrderModal = React.forwardRef(

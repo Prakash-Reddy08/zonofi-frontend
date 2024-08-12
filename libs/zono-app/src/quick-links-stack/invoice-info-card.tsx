@@ -218,10 +218,12 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
         globalStyles.borderRd8,
         globalStyles.mV4,
         globalStyles.flexRow,
-        isSelected && globalStyles.borderWidth2,
+        globalStyles.borderWidth2,
         {
           backgroundColor: colors['lightTheme'].secondary,
-          borderColor: isSelected ? colors['lightTheme'].brandiesBlue : '',
+          borderColor: isSelected
+            ? colors['lightTheme'].brandiesBlue
+            : colors['lightTheme'].secondary,
         },
       ]}
     >
