@@ -22,7 +22,7 @@ import {
   groupMessagesByDay,
   setMessageDelivered,
 } from '../functions';
-import { usePrevious } from './previous';
+import { usePrevious } from '../hooks';
 
 interface ProperFetchMessagesResponse extends FetchMessagesResponse {
   error: boolean;
