@@ -342,7 +342,7 @@ export type PrincipalOrdersColumnKey =
   | 'skuCount'
   | 'orderedValue'
   | 'orderSaving'
-  | 'Ztag'
+  // | 'Ztag'
   | 'invoiceNo'
   | 'invoicedQty'
   | 'invoicedAmt'

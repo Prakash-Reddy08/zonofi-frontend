@@ -31,12 +31,12 @@ export const ImportSettingsLayout: React.FC = () => {
         >
           Import Source
         </span>
-        <span
+        {/* <span
           className={`import-setting-tab ${selectedTab === 1 && ' active-tab'}`}
           onClick={() => setSelectedTab(1)}
         >
           ERP Data Sync
-        </span>
+        </span> */}
       </div>
       {selectedTab === 0 ? <BulkImports /> : <ERPDataSync />}
     </div>

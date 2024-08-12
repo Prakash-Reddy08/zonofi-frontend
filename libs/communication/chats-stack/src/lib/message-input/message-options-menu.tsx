@@ -124,12 +124,12 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
       onPress: () =>
         !isMember && openActionDrawer(ChatActionType.SEND_PAYMENT_REQUEST),
     },
-    sendCampaigns: {
-      text: 'Send Campaign',
-      image: <COMMS_SVGS.CampaignIcon className="image" />,
-      onPress: () =>
-        !isMember && openActionDrawer(ChatActionType.SEND_CAMPAIGNS),
-    },
+    // sendCampaigns: {
+    //   text: 'Send Campaign',
+    //   image: <COMMS_SVGS.CampaignIcon className="image" />,
+    //   onPress: () =>
+    //     !isMember && openActionDrawer(ChatActionType.SEND_CAMPAIGNS),
+    // },
     sendTemplate: {
       text: 'Send Template',
       image: <COMMS_SVGS.MsgScheme className="image" />,

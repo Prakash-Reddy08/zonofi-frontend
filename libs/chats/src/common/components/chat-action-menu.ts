@@ -22,7 +22,7 @@ export type ChatActions =
   | 'paymentRequest'
   | 'template'
   | 'ledger'
-  | 'campaign';
+  // | 'campaign';
 
 interface ChatActionOptions {
   title: string;
@@ -139,13 +139,13 @@ export const useGetChatActions = (
       color: colors.lemonChiffon,
       disabled: isMember,
     },
-    campaign: {
-      title: 'Send Campaign',
-      icon: 'Campaign',
-      onPress: () => actionPress(ChatActionType.SEND_CAMPAIGNS),
-      color: colors.azureishWhite,
-      disabled: isMember,
-    },
+    // campaign: {
+    //   title: 'Send Campaign',
+    //   icon: 'Campaign',
+    //   onPress: () => actionPress(ChatActionType.SEND_CAMPAIGNS),
+    //   color: colors.azureishWhite,
+    //   disabled: isMember,
+    // },
   };
 
   const MEDIA_ACTIONS = Object.entries(CHAT_ACTION_BUTTONS)

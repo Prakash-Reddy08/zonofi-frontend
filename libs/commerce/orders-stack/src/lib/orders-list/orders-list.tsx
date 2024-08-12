@@ -255,8 +255,8 @@ export const OrdersList: React.FC<OrdersListProps> = ({
     sortDirection,
     setSortDirection,
     SHARED_SVGS.SortIcon,
-    handleNavigate,
-    checkboxData
+    handleNavigate
+    // checkboxData
   );
 
   const columnDistributor=useReactTableCell(
