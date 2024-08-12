@@ -33,6 +33,7 @@ import {
   ReviewInvoicesScreen,
   CatalogueScreen,
   OrderSuccessfull,
+  CampaignCartScreen,
 } from '../../screens';
 
 import {
@@ -116,9 +117,10 @@ export const AppNavigator = () => {
             path={WEBROUTES.REVIEW_INVOICES}
             element={<ReviewInvoicesScreen />}
           />
+          <Route path={WEBROUTES.CAMPAIGN} element={<CatalogueScreen />} />
           <Route
-            path={WEBROUTES.CATALOGUE}
-            element={<CatalogueScreen />}
+            path={WEBROUTES.CAMPAIGN_CART}
+            element={<CampaignCartScreen />}
           />
           <Route
             path={WEBROUTES.ORDER_SUCCESSFULL}
