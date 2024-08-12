@@ -1,10 +1,11 @@
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { colors, globalStyles } from '../styles';
 import { getFormattedAmount } from '@zonofi/common';
 import { ImportSourceEnum, InviteUserType } from '../types';
 import { CartActionButton } from './cart-action-button';
 import { ACTUAL_WIDTH, Strings } from '../constants';
+import { Text } from '../common';
 
 interface POOrderSummaryProps {
   orderedAmt?: number;

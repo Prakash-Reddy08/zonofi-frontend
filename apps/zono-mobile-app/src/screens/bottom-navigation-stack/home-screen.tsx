@@ -3,7 +3,6 @@ import { BottomNavigationStackNavProps } from '../../navigation';
 import {
   StatusBar,
   StyleSheet,
-  Text,
   View,
   ScrollView,
   Image,
@@ -32,6 +31,7 @@ import {
   InviteUserType,
   CheckinModalType,
   MissedCheckinButton,
+  Text,
 } from '@zonofi/zono-app';
 import {
   EntityType,
@@ -47,6 +47,7 @@ import {
   updateSelectedChipCategory,
   updateSellerCustomerDetails,
   updateSubCategoriesChipList,
+  updatefromSellerAction,
   useAppSelector,
   useGetLoggedInUserType,
   useLazySearchCustomerQuery,
@@ -134,12 +135,14 @@ export const HomeScreen: React.FC<
   }, []);
 
   const navigateToProducts = () => {
+    dispatch(updatefromSellerAction(false));
     navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
       //@ts-ignore
       screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
     });
   };
   const navigateToSchemes = () => {
+    dispatch(updatefromSellerAction(false));
     navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
       //@ts-ignore
       screen: ZONOAPPROUTES.PRODUCTS_SCREEN,

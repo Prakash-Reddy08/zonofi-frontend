@@ -1,5 +1,5 @@
-import { Strings, colors, globalStyles } from '@zonofi/zono-app';
-import { Text, View } from 'react-native';
+import { Strings, Text, colors, globalStyles } from '@zonofi/zono-app';
+import { View } from 'react-native';
 
 interface FAQScreenProps {}
 

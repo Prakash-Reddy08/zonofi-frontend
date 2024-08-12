@@ -1,12 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  Platform,
-  Alert,
-  NativeModules,
-} from 'react-native';
+import { View, TouchableOpacity, NativeModules } from 'react-native';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
@@ -26,16 +19,10 @@ import {
   getFileSize,
   globalStyles,
   valueRequired,
+  Text,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import {
-  PERMISSIONS,
-  RESULTS,
-  check,
-  openSettings,
-  request,
-} from 'react-native-permissions';
 import ImagePicker, {
   Image as CropRectImage,
 } from 'react-native-image-crop-picker';
@@ -96,6 +83,17 @@ export const PaymentAddQRScreen: React.FC<
     });
   };
 
+  const errorToast = () => {
+    dispatch(
+      showToast({
+        type: ErrorVariants.DANGER,
+        message: 'Something went wrong!',
+        canDisplay: true,
+        responseStatus: '',
+      })
+    );
+  };
+
   useEffect(() => {
     if (!isEmpty(data)) {
       onUpdateUploadedFiles({
@@ -117,131 +115,19 @@ export const PaymentAddQRScreen: React.FC<
   };
 
   const onCameraOpen = () => {
-    check(PERMISSIONS[Platform.OS.toUpperCase()].CAMERA)
-      .then((result) => {
-        switch (result) {
-          case RESULTS.UNAVAILABLE:
-            Alert.alert('Feature is unavailable');
-            uploadPaymentModalRef.current?.dismiss();
-            break;
-          case RESULTS.DENIED:
-            requestCameraPermission();
-            break;
-          case RESULTS.LIMITED:
-            ImagePicker.openCamera(pickerProps).then(
-              onUploadPic,
-              onCloseUploadModal
-            );
-            break;
-          case RESULTS.GRANTED:
-            ImagePicker.openCamera(pickerProps).then(
-              onUploadPic,
-              onCloseUploadModal
-            );
-            break;
-          case RESULTS.BLOCKED:
-            showAlert('Camera');
-            break;
-        }
-      })
-      .catch((error) => {
-        console.log(error);
-      });
+    try {
+      ImagePicker.openCamera(pickerProps).then(onUploadPic, onCloseUploadModal);
+    } catch (error) {
+      errorToast();
+    }
   };
 
   const onGalleryOpen = () => {
-    check(
-      Platform.OS === 'android'
-        ? PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE
-        : PERMISSIONS.IOS.PHOTO_LIBRARY
-    )
-      .then((result) => {
-        switch (result) {
-          case RESULTS.UNAVAILABLE:
-            Alert.alert('Feature is unavailable');
-            uploadPaymentModalRef.current?.dismiss();
-            break;
-          case RESULTS.DENIED:
-            requestGalleryPermission();
-            break;
-          case RESULTS.LIMITED:
-            ImagePicker.openPicker(pickerProps).then(
-              onUploadPic,
-              onCloseUploadModal
-            );
-            break;
-          case RESULTS.GRANTED:
-            ImagePicker.openPicker(pickerProps).then(
-              onUploadPic,
-              onCloseUploadModal
-            );
-            break;
-          case RESULTS.BLOCKED:
-            showAlert('Gallery');
-            break;
-        }
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  };
-
-  const requestCameraPermission = () => {
-    request(PERMISSIONS[Platform.OS.toUpperCase()].CAMERA).then((result) => {
-      switch (result) {
-        case RESULTS.GRANTED:
-          ImagePicker.openCamera(pickerProps).then(
-            onUploadPic,
-            onCloseUploadModal
-          );
-          break;
-        case RESULTS.LIMITED:
-          ImagePicker.openCamera(pickerProps).then(
-            onUploadPic,
-            onCloseUploadModal
-          );
-          break;
-        case RESULTS.BLOCKED:
-          showAlert('Camera');
-          break;
-        default:
-          uploadPaymentModalRef.current?.dismiss();
-          break;
-      }
-    });
-  };
-
-  const requestGalleryPermission = () => {
-    request(
-      Platform.OS === 'android'
-        ? PERMISSIONS.ANDROID.READ_MEDIA_IMAGES
-        : PERMISSIONS.IOS.PHOTO_LIBRARY
-    ).then((result) => {
-      switch (result) {
-        case RESULTS.GRANTED:
-          ImagePicker.openPicker(pickerProps).then(
-            onUploadPic,
-            onCloseUploadModal
-          );
-          break;
-        case RESULTS.LIMITED:
-          ImagePicker.openPicker(pickerProps).then(
-            onUploadPic,
-            onCloseUploadModal
-          );
-          break;
-        case RESULTS.BLOCKED:
-          // showAlert('Gallery');
-          ImagePicker.openPicker(pickerProps).then(
-            onUploadPic,
-            onCloseUploadModal
-          );
-          break;
-        default:
-          uploadPaymentModalRef.current?.dismiss();
-          break;
-      }
-    });
+    try {
+      ImagePicker.openPicker(pickerProps).then(onUploadPic, onCloseUploadModal);
+    } catch (error) {
+      errorToast();
+    }
   };
 
   const onUploadPic = async (media: CropRectImage) => {
@@ -255,9 +141,9 @@ export const PaymentAddQRScreen: React.FC<
       .then((response) => {
         if (response) {
           onUpdateUploadedFiles({
-            type: media?.mime,
-            path: media?.path,
-            name: media?.filename,
+            type: media?.mime as string,
+            path: media?.path as string,
+            name: media?.filename as string,
             size: media?.size,
             file: fileData,
           });
@@ -276,6 +162,7 @@ export const PaymentAddQRScreen: React.FC<
   };
 
   const onUpdateUploadedFiles = (newFile: UploadFile) => {
+    //@ts-ignore
     const fileSize = getFileSize(newFile?.size);
     if (fileSize?.size > 5 && fileSize?.unit === 'mb') {
       dispatch(
@@ -308,30 +195,6 @@ export const PaymentAddQRScreen: React.FC<
     setUploadedFiles(newFile);
   };
 
-  const showAlert = (type: 'Gallery' | 'Camera' | 'Document') => {
-    Alert.alert(
-      Strings.X_PERMISSION.replace('X', type),
-      Strings.X_OPEN_SETTINGS.replace('X', type),
-      [
-        {
-          text: Strings.OPEN_SETTINGS,
-          style: 'cancel',
-          onPress: () => {
-            openSettings().catch(() => {});
-          },
-        },
-
-        {
-          text: Strings.OK,
-          onPress: () => {
-            uploadPaymentModalRef.current?.dismiss();
-          },
-        },
-      ],
-      { cancelable: false }
-    );
-  };
-
   const onAddQrPress = () => {
     setLoader(true);
     uploadDocument({
@@ -362,7 +225,7 @@ export const PaymentAddQRScreen: React.FC<
 
   const onUploadFile = async (presignedUrl: string) => {
     const uploadFile = {
-      type: uploadedFiles?.type,
+      type: uploadedFiles?.type as string,
       uri: uploadedFiles?.file as unknown as string,
     };
 

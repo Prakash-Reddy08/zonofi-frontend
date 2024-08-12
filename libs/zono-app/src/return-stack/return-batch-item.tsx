@@ -3,14 +3,14 @@ import {
   ReturnOrderLine,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
 import { ReturnOrderLineStatusEnum } from '../types';
 import { SVGS } from '../assets';
 import _ from 'lodash';
 import { Divider } from 'react-native-paper';
-import { DetailsItem } from '../common';
+import { DetailsItem, Text } from '../common';
 import { ReturnLineDetails } from './return-line-details';
 import { getReturnStatus } from '../helpers';
 

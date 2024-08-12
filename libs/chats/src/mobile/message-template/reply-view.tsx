@@ -9,7 +9,8 @@ import {
   useGetMessageData,
   useRenderComponent,
 } from '../../common';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, TouchableOpacity } from 'react-native';
+import { Text } from '../text';
 
 export const ReplyView: React.FC<MessageTemplateProps> = ({
   envelope,

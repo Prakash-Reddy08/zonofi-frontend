@@ -1,13 +1,9 @@
-import {
-  StyleProp,
-  Text,
-  TouchableOpacity,
-  ViewStyle,
-} from 'react-native';
+import { StyleProp, TouchableOpacity, ViewStyle } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import { Strings } from '../constants';
 import moment from 'moment';
+import { Text } from './text';
 
 interface Props {
   onPress: () => void;

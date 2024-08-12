@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, TouchableOpacity } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { Strings } from '../constants';
 import { Divider } from 'react-native-paper';
-import { DownloadItem } from '../common';
+import { DownloadItem, Text } from '../common';
 import {
   dispatch,
   getSelectedPrincipalAccount,

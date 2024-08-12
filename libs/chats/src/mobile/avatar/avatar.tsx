@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text, View, Image } from 'react-native';
+import { View, Image } from 'react-native';
 import {
   AvatarProps,
   ChatSVGS,
@@ -8,6 +8,7 @@ import {
   getNameInitials,
 } from '../../common';
 import { avatarSizes, avatarStyles, fontSizeRatios } from './styles';
+import { Text } from '../text';
 
 export const Avatar: React.FC<AvatarProps> = ({
   id,

@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { AccordionT, AccordionTouchable } from '../common';
+import { AccordionT, AccordionTouchable, Text } from '../common';
 import Animated, {
   useAnimatedRef,
   useSharedValue,
 } from 'react-native-reanimated';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { HeaderWithSub } from '../bottom-navigation-stack';
 import { SVGS } from '../assets';

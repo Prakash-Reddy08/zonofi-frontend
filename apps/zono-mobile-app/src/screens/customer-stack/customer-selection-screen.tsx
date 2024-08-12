@@ -19,6 +19,7 @@ import {
   RNSmartFilter,
   SVGS,
   Strings,
+  Text,
   TopHeader,
   ZONOAPPROUTES,
   colors,
@@ -26,13 +27,7 @@ import {
   usePagination,
 } from '@zonofi/zono-app';
 import React, { useState, useEffect } from 'react';
-import {
-  RefreshControl,
-  ScrollView,
-  StatusBar,
-  Text,
-  View,
-} from 'react-native';
+import { RefreshControl, ScrollView, StatusBar, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Divider } from 'react-native-paper';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';

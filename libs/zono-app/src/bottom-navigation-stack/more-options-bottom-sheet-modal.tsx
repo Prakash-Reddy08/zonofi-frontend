@@ -8,9 +8,9 @@ import {
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import React, { Ref, forwardRef } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { SVGS } from '../assets';
-import { BlurBackground } from '../common';
+import { BlurBackground, Text } from '../common';
 import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { Divider } from 'react-native-paper';

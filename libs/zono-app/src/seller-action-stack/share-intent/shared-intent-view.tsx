@@ -5,10 +5,9 @@ import { colors, globalStyles } from '../../styles';
 import { SVGS } from '../../assets';
 import { ACTUAL_WIDTH, Strings } from '../../constants';
 import { TouchableOpacity } from 'react-native';
-import { Text } from 'react-native';
+import { Text } from '../../common';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
-import { LayoutChangeEvent } from 'react-native';
 import { SharedIntentActionType } from '../../types';
 
 interface SharedIntentViewProps {

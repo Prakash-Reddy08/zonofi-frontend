@@ -28,6 +28,7 @@ import {
   SVGS,
   SalesCfaAppliedFilter,
   Strings,
+  Text,
   TopHeader,
   colors,
   globalStyles,
@@ -39,7 +40,6 @@ import {
   RefreshControl,
   ScrollView,
   StatusBar,
-  Text,
   View,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';

@@ -1,4 +1,4 @@
-import { Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { TextInput, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { dispatch, updateSearchKey } from '@zonofi/seller-rtk-store';
@@ -8,6 +8,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { Strings } from '../constants';
 import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 import { Tag } from './tag';
+import { Text } from './text';
 
 interface SearchBarProps {
   placeholder: string;

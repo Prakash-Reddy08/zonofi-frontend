@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Avatar, SearchView } from '../common';
+import { Avatar, SearchView, Text } from '../common';
 import {
   RecentSearchTypes,
   getSearchKey,
@@ -13,7 +13,6 @@ import {
 import { Strings, ZONOAPPROUTES } from '../constants';
 import { ThreadDetailItemProps } from './thread-detail-item';
 import { upperCase } from 'lodash';
-import { Text } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import {
   ThreadDetailSection,

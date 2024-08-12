@@ -15,12 +15,11 @@ import {
   Pressable,
   Animated as RNAnimated,
   RefreshControl,
-  Text,
   View,
 } from 'react-native';
 import { Divider } from 'react-native-paper';
 import { SVGS } from '../assets';
-import { Avatar, EmptyStateView, ListShimmerLoader } from '../common';
+import { Avatar, EmptyStateView, ListShimmerLoader, Text } from '../common';
 import { Strings, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { HeaderWithSub } from './header-with-sub';

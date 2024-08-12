@@ -1,7 +1,8 @@
-import { Text, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SVGS } from '../assets';
 import { colors, globalStyles } from '../styles';
+import { Text } from './text';
 
 interface HeaderProps {
   onPress?: () => void;
