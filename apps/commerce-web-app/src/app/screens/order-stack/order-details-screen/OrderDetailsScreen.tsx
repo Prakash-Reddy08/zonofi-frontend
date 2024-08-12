@@ -398,9 +398,7 @@ export const OrderDetailsScreen: React.FC = () => {
       orderDetailsSummary?.status as OrderStatusEnum
     );
   
-  const isUserPermittedToEditPrice = useGetIsUserPermitted([
-    'sales_order_price_edit',
-  ]);
+
 
   const isUserPermittedToEditPrice = useGetIsUserPermitted([
     'sales_order_price_edit',
