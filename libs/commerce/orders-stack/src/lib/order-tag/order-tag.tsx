@@ -13,6 +13,8 @@ import {
   WarningModal,
 } from '@zonofi/shared';
 
+
+
 // import {useLazyGetTagQuery}from '@zonofi/seller-rtk-store';
 import {
   useLazyTagListQuery,
@@ -37,6 +39,15 @@ interface warningModal {
   action: () => void;
 }
 
+
+const normalizeTag = (tag) => tag.trim().toLowerCase();
+
+const TAG_COLORS:any = {
+  'morning': '#FFE1D9',
+  'evening': '#E5F9B3',
+  'afternoon': '#C8FAF9',
+  'every 2hours': 'blue',
+};
 
 
 export const OrderTag: React.FC<OrderTagProps> = ({
@@ -225,9 +236,7 @@ export const OrderTag: React.FC<OrderTagProps> = ({
       if (fetchOrderRes) {
         fetch(fetchOrderRes());
       }
-    }, 1000); // Delay in milliseconds (2 seconds in this case)
-
-    // Clean up timeout if component unmounts or dependencies change
+    }, 1000); 
     return () => clearTimeout(timer);
 
     
@@ -326,7 +335,7 @@ export const OrderTag: React.FC<OrderTagProps> = ({
                 width: 100,
                 borderRadius: 4,
 
-                backgroundColor: '#FFE1D9',
+                backgroundColor:TAG_COLORS[normalizeTag(orderRes[orderRes.length-1]?.name)] || '#FFE1D9',
               },
             ]}
           >
@@ -432,8 +441,10 @@ export const OrderTag: React.FC<OrderTagProps> = ({
                   style={[
                     {
                       borderColor: colors.chineseWhite.primary,
+                      
                     },
                     styles.modelContainer,
+                  
                   ]}
                 >
                   <View>
@@ -505,7 +516,7 @@ export const OrderTag: React.FC<OrderTagProps> = ({
                                 });
                                 handleApplyClick(tag);
                               }}
-                              style={styles.tagButton}
+                              style={[styles.tagButton,{backgroundColor:TAG_COLORS[normalizeTag(tag?.name)] || '#FFE1D9'}]}
                             >
                               {' '}
                               <Image
@@ -673,12 +684,7 @@ export const OrderTag: React.FC<OrderTagProps> = ({
             />
           {warningMsg}
           </View>
-          <div>
-            <button className='order-tag-button'>
-              <img src={SHARED_SVGS?.Download} alt='download-icon' style={{marginRight:8}}/>
-              <div className='order-tag-button-text'>Download</div>
-            </button>
-          </div>
+        
         </div>
       }
     />
@@ -773,7 +779,7 @@ export const OrderTag: React.FC<OrderTagProps> = ({
                           });
                           handleApplyClick(tag);
                         }}
-                        style={styles.tagButton}
+                        style={[styles.tagButton,{backgroundColor:TAG_COLORS[normalizeTag(tag?.name)] || '#FFE1D9'}]}
                       >
                         {' '}
                         <Image
