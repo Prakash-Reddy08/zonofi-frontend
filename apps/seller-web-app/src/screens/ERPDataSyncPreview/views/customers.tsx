@@ -199,6 +199,12 @@ export const Customers: React.FC<CustomersProps> = ({
   };
 
   const renderCheckbox = (item: BulkImportDataRecord, disabled: boolean) => {
+    let onCheck = undefined;
+    let filter = 'grayscale(1)';
+    if (erpBatchStatus !== 'COMPLETED' && item?.mapping_status !== 'EXISTING') {
+      onCheck = () => toggleSelection(item);
+      filter = 'none';
+    }
     return (
       <img
         alt="checkbox"
@@ -208,10 +214,10 @@ export const Customers: React.FC<CustomersProps> = ({
             ? SHARED_SVGS.CheckBoxZonoBlue
             : SHARED_SVGS.CheckBoxDefault
         }
-        onClick={() => erpBatchStatus !== 'COMPLETED' && toggleSelection(item)}
+        onClick={onCheck}
         style={{
           padding: '0px 32px',
-          filter: erpBatchStatus !== 'COMPLETED' ? 'none' : 'grayscale(1)',
+          filter: filter,
         }}
       />
     );
@@ -363,7 +369,9 @@ export const Customers: React.FC<CustomersProps> = ({
         phone: (
           <TextPair
             firstText={
-              '+91 ' + item?.phone?.slice(3, item?.phone?.length) || 'N/A'
+              item?.phone
+                ? '+91 ' + item?.phone?.slice(3, item?.phone?.length)
+                : 'N/A'
             }
             secondText={
               isMapped
@@ -589,9 +597,23 @@ export const Customers: React.FC<CustomersProps> = ({
             />
           </>
         ) : (
-          <div className="erp-error-screen">
-            <span style={theme.fontConfig.regular}>No records found</span>
-          </div>
+          <>
+            <div className="erp-error-screen">
+              <span style={theme.fontConfig.regular}>No records found</span>
+            </div>
+            <Footer
+              firstButtonText={
+                erpBatchStatus === 'COMPLETED'
+                  ? 'Next'
+                  : isSkip
+                  ? 'Please wait...'
+                  : 'Skip'
+              }
+              onClickFirstButton={() => onSkip()}
+              isBtnsDisabled={isSkip}
+              secondButtonDisabled={disableConfirmBtn}
+            />
+          </>
         )
       ) : (
         <div className="erp-error-screen">

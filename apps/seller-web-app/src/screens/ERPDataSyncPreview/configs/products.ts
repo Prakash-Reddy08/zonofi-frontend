@@ -22,10 +22,10 @@ export const ERPDataSyncProductConfig: Record<any, ColumnConfig> = {
     name: 'SKU',
     field: 'component',
   },
-  buyingPrice: {
-    name: 'Buying Price',
-    alignment: 'flex-end',
-  },
+  // buyingPrice: {
+  //   name: 'Buying Price',
+  //   alignment: 'flex-end',
+  // },
   sellingPrice: {
     name: 'Selling Price',
     alignment: 'flex-end',
@@ -34,10 +34,10 @@ export const ERPDataSyncProductConfig: Record<any, ColumnConfig> = {
   //   name: 'Margin',
   //   alignment: 'flex-end',
   // },
-  packSize: {
-    name: 'Pack Size',
-    alignment: 'flex-end',
-  },
+  // packSize: {
+  //   name: 'Pack Size',
+  //   alignment: 'flex-end',
+  // },
   mappingStatus: {
     name: 'Mapping Status',
   },
