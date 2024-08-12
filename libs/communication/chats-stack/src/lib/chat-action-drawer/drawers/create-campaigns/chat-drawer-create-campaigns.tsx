@@ -27,8 +27,8 @@ import {
   getWorkspace,
   getSelectedPrincipal,
   useGetLoggedInUserType,
+  useUpdateCampaignMutation,
 } from '@zonofi/seller-rtk-store';
-import axios from 'axios';
 import uuid from 'react-native-uuid';
 import { ChatDrawerForViewCampaign } from './chat-drawer-view-campaigns';
 import { ProductDetails } from './product-details';
@@ -80,10 +80,12 @@ export const ChatDrawerForCreateCampaign: React.FC<
   const loggedInUserType = useGetLoggedInUserType();
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
   const [sendCampaign, sendCampaignResponse] = useSendCampaignsMutation();
+  const [updateCampaign, updateCampaignResponse] = useUpdateCampaignMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [selectedCampaignType, setSelectedCampaignType] =
     useState<string>('order');
+  const [selectedCampaignId, setSelctedCampaignId] = useState('');
 
   const [toastMsg, setToastMsg] = useState<TostMsg>({
     toast: false,
@@ -252,23 +254,6 @@ export const ChatDrawerForCreateCampaign: React.FC<
     }
   }, [fileUploaded]);
 
-  const urlToBase64 = async (url: string) => {
-    try {
-      const response = await axios.get(url, {
-        responseType: 'blob' // Ensure the response is a Blob
-      });
-      
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onloadend = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(response.data); // Convert Blob to DataURL
-      });
-    } catch (error) {
-      console.error('Error converting URL to Base64:', error);
-      throw error; // rethrow the error after logging it
-    }
-  };
   const base64ToFile = (dataURI: string, fileName: string) => {
     const base64String = dataURI.split(',')[1];
     const binaryString = window.atob(base64String);
@@ -295,25 +280,18 @@ export const ChatDrawerForCreateCampaign: React.FC<
     });
 
     if (fileData?.uri?.startsWith('https')) {
-      urlToBase64(fileData?.uri)
-        .then((base64String: any) => {
-          console.log('base64String', base64String)
-          const fileData = base64ToFile(
-            base64String,
-            uploadedFileDetails?.name?.slice(0, 25) ?? 'image.png'
-          );
-          formData.append('files', fileData);
-          setSelectedIds([]);
-          createCampaign({
-            workspaceId,
-            sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
-            body: formData,
-          });
-        })
-
-        .catch((error) => {
-          console.error('Error converting URL to Base64:', error);
-        });
+      updateCampaign({
+        workspaceId,
+        sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
+        campaignId: selectedCampaignId,
+        body: {
+          name: campaignName,
+          description: campaignDescription,
+          type: selectedCampaignType,
+          productVariants: selectedIds,
+        },
+      });
+      setSelectedIds([]);
     } else {
       const file = base64ToFile(
         fileData?.uri,
@@ -329,6 +307,50 @@ export const ChatDrawerForCreateCampaign: React.FC<
     }
   };
 
+  const fetchSendCampaign = () => {
+    const formData = new FormData();
+    const products = createCampaignResponse?.data?.data?.productVariants?.map(
+      (x) => ({
+        name: x?.translations?.[0]?.name,
+        price: x?.productVariantPrices?.[0]?.price,
+        qty: x?.productVariantAttribute?.minOrderQty ?? 0,
+      })
+    );
+
+    const prefilledVariables = {
+      campaign: {
+        id: createCampaignResponse?.data?.data?.id,
+        name: createCampaignResponse?.data?.data?.name,
+        description: createCampaignResponse?.data?.data?.description,
+        type: selectedCampaignType,
+        sellerName:
+          loggedInUserType === 'distributor'
+            ? selectedSeller?.spaceName
+            : workspace?.spaceName,
+        assetUrl: createCampaignResponse?.data?.data?.assets?.[0]?.source,
+        products: products,
+      },
+    };
+    const conversation = { id: uuid.v4() };
+    const activity = {
+      prefilledVariables,
+      intent: 'campaign',
+      type: 'campaign Request',
+      text: 'campaign Request',
+      workspaceId: workspaceId,
+      conversation,
+      inviteId: currentChannel?.customerId ?? '',
+      channelId: currentChannel?.id ?? '',
+    };
+
+    formData.append('activity', JSON.stringify(activity));
+    sendCampaign({
+      body: formData,
+      sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
+    });
+    setActiveScreen(ActiveCampaignView.Campaign_List_View);
+  };
+
   React.useEffect(() => {
     if (createCampaignResponse?.isSuccess && createCampaignResponse?.data) {
       setToastMsg({
@@ -337,47 +359,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
         msg: 'Campaign Created Successfully',
         title: ToastType.SUCCESS,
       });
-      const formData = new FormData();
-      const products = createCampaignResponse?.data?.data?.productVariants?.map(
-        (x) => ({
-          name: x?.translations?.[0]?.name,
-          price: x?.productVariantPrices?.[0]?.price,
-          qty: x?.productVariantAttribute?.minOrderQty ?? 0,
-        })
-      );
-
-      const prefilledVariables = {
-        campaign: {
-          id: createCampaignResponse?.data?.data?.id,
-          name: createCampaignResponse?.data?.data?.name,
-          description: createCampaignResponse?.data?.data?.description,
-          type: selectedCampaignType,
-          sellerName:
-            loggedInUserType === 'distributor'
-              ? selectedSeller?.spaceName
-              : workspace?.spaceName,
-          assetUrl: createCampaignResponse?.data?.data?.assets?.[0]?.source,
-          products: products,
-        },
-      };
-      const conversation = { id: uuid.v4() };
-      const activity = {
-        prefilledVariables,
-        intent: 'campaign',
-        type: 'campaign Request',
-        text: 'campaign Request',
-        workspaceId: workspaceId,
-        conversation,
-        inviteId: currentChannel?.customerId ?? '',
-        channelId: currentChannel?.id ?? '',
-      };
-
-      formData.append('activity', JSON.stringify(activity));
-      sendCampaign({
-        body: formData,
-        sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
-      });
-      setActiveScreen(ActiveCampaignView.Campaign_List_View);
+      fetchSendCampaign();
     } else if (createCampaignResponse?.isError) {
       setToastMsg({
         toast: true,
@@ -397,7 +379,35 @@ export const ChatDrawerForCreateCampaign: React.FC<
     }
   }, [createCampaignResponse]);
 
+  React.useEffect(() => {
+    if (updateCampaignResponse?.isSuccess && updateCampaignResponse?.data) {
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.SUCCESS,
+        msg: 'Campaign Updated Successfully',
+        title: ToastType.SUCCESS,
+      });
+      fetchSendCampaign();
+    } else if (updateCampaignResponse?.isError) {
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.ERROR,
+        msg:
+          //@ts-ignore
+          createCampaignResponse?.data?.message?.message ??
+          'Somthing Went Wrong',
+        title: ToastType.ERROR,
+      });
+    }
+    if (toastMsg) {
+      setTimeout(() => {
+        setToastMsg({ ...toastMsg, title: '', msg: '', toast: false });
+      }, 5000);
+    }
+  }, [updateCampaignResponse]);
+
   const fetchCampaignDetails = (id: string) => {
+    setSelctedCampaignId(id);
     fetchCampaignById({
       workspaceId,
       sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
@@ -1056,7 +1066,9 @@ export const ChatDrawerForCreateCampaign: React.FC<
           }}
         >
           {activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW
-            ? 'Create & Send Campaign'
+            ? fileData?.uri?.startsWith('https')
+              ? 'Update & Send Campaign'
+              : 'Create & Send Campaign'
             : ' Continue'}
         </div>
       </div>
@@ -1164,14 +1176,16 @@ export const ChatDrawerForCreateCampaign: React.FC<
             </div>
           </>
         ) : (
-          <div className="close-icon">
-            <COMMS_SVGS.CloseCross
-              height={12}
-              color={colors.gray.primary}
-              onClick={cancelUpload}
-              style={{ cursor: 'pointer' }}
-            />
-          </div>
+          !fileData?.uri?.startsWith('https') && (
+            <div className="close-icon">
+              <COMMS_SVGS.CloseCross
+                height={12}
+                color={colors.gray.primary}
+                onClick={cancelUpload}
+                style={{ cursor: 'pointer' }}
+              />
+            </div>
+          )
         )}
       </div>
     ) : (
