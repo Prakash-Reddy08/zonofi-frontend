@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { View, Animated as RNAnimated } from 'react-native';
 import {
   ACTUAL_WIDTH,

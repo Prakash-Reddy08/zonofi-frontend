@@ -3,6 +3,7 @@ import React from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { usePubNub } from 'pubnub-react';
 import {
+  closeChatActionDrawer,
   dispatch,
   showToast,
   updateSelectedMessage,
@@ -12,6 +13,7 @@ import { deleteMessage } from '@zonofi/chats-native';
 import {
   ConversationModalRef,
   CreateIssueModal,
+  CreateOrderModal,
   ErrorVariants,
   ForwardMessageBottomModal,
   ImageZoomModal,
@@ -29,6 +31,7 @@ export const ConversationModalGroup = forwardRef(
     const pubnub = usePubNub();
     const warningRef = React.useRef<BottomSheetModal>();
     const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
+    const createOrderModalRef = React.useRef<BottomSheetModal>(null);
     const createIssueModalRef = React.useRef<BottomSheetModal>(null);
     const [isOpenImageModal, setIsOpenImageModal] = React.useState(false);
     const [selectedImage, setSelectedImage] = React.useState('');
@@ -69,6 +72,7 @@ export const ConversationModalGroup = forwardRef(
     React.useImperativeHandle(ref, () => ({
       onDeleteMessage: () => warningRef.current?.present(),
       onForwardMessage: () => bottomSheetModalRef.current?.present(),
+      onCreateOrder: () => createOrderModalRef.current?.present(),
       onCreateIssue: () => createIssueModalRef.current?.present(),
       onZoomImage: (url: string) => {
         setSelectedImage(url);
@@ -108,6 +112,13 @@ export const ConversationModalGroup = forwardRef(
           isOpen={isOpenImageModal}
           onClose={() => setIsOpenImageModal(false)}
           url={selectedImage}
+        />
+        <CreateOrderModal
+          ref={createOrderModalRef}
+          onClose={() => {
+            dispatch(closeChatActionDrawer());
+            createOrderModalRef.current?.close();
+          }}
         />
       </React.Fragment>
     );

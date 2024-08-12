@@ -9,3 +9,4 @@ export * from './create-issue';
 export * from './get-total-message-count';
 export * from './publish-message';
 export * from './get-channel-details';
+export * from './parse-file';
