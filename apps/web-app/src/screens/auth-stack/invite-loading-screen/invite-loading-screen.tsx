@@ -71,7 +71,7 @@ export const InviteLoadingScreen: React.FC = () => {
                 .join('&')}`
             );
           else if (campaignId)
-            navigate(`${WEBROUTES.CATALOGUE}/${campaignId}`);
+            navigate(`${WEBROUTES.CAMPAIGN}/${campaignId}`);
           else navigate(WEBROUTES.ERROR_SCREEN);
 
           // Now you can work with the responseData object
