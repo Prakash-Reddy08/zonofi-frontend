@@ -45,8 +45,8 @@ const { QRCodeScanner } = NativeModules;
 const pickerProps = {
   width: ACTUAL_WIDTH * 0.5,
   height: ACTUAL_WIDTH * 0.5,
-  cropping: true,
-  freeStyleCropEnabled: true,
+  cropping: false,
+  freeStyleCropEnabled: false,
   compressImageQuality: 0.8,
 };
 

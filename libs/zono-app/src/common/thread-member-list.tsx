@@ -158,7 +158,7 @@ export const ThreadMemberList: React.FC<ThreadMemberProps> = React.memo(
             onEndReached={onListEnd}
             estimatedItemSize={70}
             onEndReachedThreshold={0.7}
-            keyboardShouldPersistTaps={'always'}
+            keyboardShouldPersistTaps="handled"
             renderTitle={(title) => {
               return (
                 <Text
