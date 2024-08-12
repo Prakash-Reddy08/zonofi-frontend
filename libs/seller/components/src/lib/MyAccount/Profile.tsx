@@ -259,7 +259,11 @@ export const Profile: React.FC<ProfileProps> = ({
       type: media[0]?.mime,
     };
     try {
-      await UploadToS3(presignedUrl, { ...mediaItem }, onUploadProgress);
+      await UploadToS3({
+        presignedUrl,
+        file: { ...mediaItem },
+        onUploadProgress,
+      });
       fetchProfile();
     } catch (e) {
       console.log('error', e);

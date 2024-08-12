@@ -356,9 +356,12 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
         presignedUrls.push(presignedUrl);
 
         try {
-          await UploadToS3(presignedUrl, {
-            uri: item.uri?.toString(),
-            type: item.file?.type,
+          await UploadToS3({
+            presignedUrl,
+            file: {
+              uri: item.uri?.toString(),
+              type: item.file?.type,
+            },
           });
         } catch (e) {
           console.log('error', e);

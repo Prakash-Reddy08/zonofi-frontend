@@ -228,7 +228,7 @@ export const PaymentAddQRScreen: React.FC<
       uri: uploadedFiles?.file as unknown as string,
     };
 
-    await UploadToS3(presignedUrl, uploadFile);
+    await UploadToS3({ presignedUrl, file: uploadFile });
     navigation.navigate(ZONOAPPROUTES.PAYMENT_REQUEST_SCREEN, {
       initialPage: 0,
     });

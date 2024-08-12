@@ -149,7 +149,7 @@ export const QrImageList: React.FC<QrImageListProps> = ({
 
   const onUploadFile = async (presignedUrl: string) => {
     const uploadFile = { type: file.file.type, uri: file.uri as string };
-    await UploadToS3(presignedUrl, uploadFile);
+    await UploadToS3({ presignedUrl, file: uploadFile });
     fetchUploadedFiles();
     setIsUploading(false);
   };

@@ -1,5 +1,4 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { UploadToS3 } from '@zonofi/common';
 import {
   DocumentMimeTypes,
   ErrorVariants,
@@ -64,6 +63,7 @@ import {
 import { v4 as uuidv4 } from 'uuid';
 import { SellerActionStackNavProps } from '../../navigation';
 import moment from 'moment';
+import { UploadToS3 } from '@zonofi/common';
 
 const pickerProps = {
   width: ACTUAL_WIDTH * 0.5,
@@ -499,9 +499,13 @@ export const UploadInvoiceScreen: React.FC<
         presignedUrls.push(presignedUrl);
 
         try {
-          await UploadToS3(presignedUrl, {
-            uri: item.path?.toString(),
-            type: item?.type,
+          await UploadToS3({
+            presignedUrl,
+            file: {
+              uri: item.path,
+              type: item.type,
+            },
+            isMobile: true,
           });
         } catch (e) {
           console.error(e);

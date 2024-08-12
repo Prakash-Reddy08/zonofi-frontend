@@ -157,7 +157,7 @@ export const useMessageInputCore = () => {
                 'put'
               );
               const uploadFile = { type: f.file.type, uri: f.uri as string };
-              await UploadToS3(presignedUrl, uploadFile);
+              await UploadToS3({ presignedUrl, file: uploadFile });
               files.push({ ...fileInfo, _id: fileId });
               localFiles.push({
                 name: f.name,

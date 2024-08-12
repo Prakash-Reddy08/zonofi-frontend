@@ -259,7 +259,11 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
               uri: path,
               type: file.file.type,
             };
-            await UploadToS3(presignedUrl, { ...mediaItem }, onUploadProgress);
+            await UploadToS3({
+              presignedUrl,
+              file: { ...mediaItem },
+              onUploadProgress,
+            });
             setIsUploaded(true);
             setSuccess(success);
             setStatus(
