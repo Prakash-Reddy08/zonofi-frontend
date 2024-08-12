@@ -20,11 +20,10 @@ import {
 import {
   ActivityIndicator,
   FlatList,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
-import { BottomSheetModalWrapper, DownloadItem } from '../common';
+import { BottomSheetModalWrapper, DownloadItem, Text } from '../common';
 import { Divider } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import { SortDirection, Strings } from '../constants';

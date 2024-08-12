@@ -1,7 +1,8 @@
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import { SVGS } from '../../assets';
 import { Strings } from '../../constants';
+import { Text } from '../../common';
 
 export const ForwardMessageView = () => {
   return (

@@ -1,7 +1,7 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { Divider } from 'react-native-paper';
 import { SVGS } from '../../assets';
-import { Tag } from '../../common';
+import { Tag, Text } from '../../common';
 import { getOrderSvg } from '../../common/orderSvg';
 import { Strings } from '../../constants';
 import {

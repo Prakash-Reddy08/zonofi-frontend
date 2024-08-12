@@ -2,6 +2,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import {
   ACTUAL_WIDTH,
   LOTTIE,
+  Text,
   ZONOAPPROUTES,
   colors,
   globalStyles,
@@ -9,7 +10,7 @@ import {
 } from '@zonofi/zono-app';
 import LottieView from 'lottie-react-native';
 import React from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { SellerActionStackNavProps } from '../../navigation';
 
 interface OrderProcessState {

@@ -1,4 +1,4 @@
-import { Text, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import {
@@ -8,6 +8,7 @@ import {
   ZONOAPPROUTES,
 } from '../constants';
 import { StackActions } from '@react-navigation/native';
+import { Text } from '../common';
 
 export const ReorderSuccessView = ({ route, navigation }) => {
   const skuCount = route?.params?.skuCount;

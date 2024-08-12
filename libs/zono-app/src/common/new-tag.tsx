@@ -1,8 +1,9 @@
 import React from 'react';
-import { View, Text, StyleProp, TextStyle, ViewStyle } from 'react-native';
+import { View, StyleProp, TextStyle, ViewStyle } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
 import { SVGS } from '../assets';
+import { Text } from './text';
 
 interface Props {
   textFontStyle?: StyleProp<TextStyle>;

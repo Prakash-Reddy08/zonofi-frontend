@@ -1,8 +1,9 @@
-import { Text, TouchableOpacity, View } from 'react-native';
+import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { Switch } from 'react-native-paper';
 import React from 'react';
+import { Text } from '../common';
 
 interface ChartHeaderProps {
   headerText: string;

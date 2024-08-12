@@ -1,7 +1,8 @@
 import React from 'react';
-import { View, Text, StyleProp, ViewStyle, TextStyle } from 'react-native';
+import { View, StyleProp, ViewStyle, TextStyle } from 'react-native';
 import { SVGS } from '../assets';
 import { colors, globalStyles } from '../styles';
+import { Text } from '../common';
 
 interface Props {
   containerStyles?: StyleProp<ViewStyle>;

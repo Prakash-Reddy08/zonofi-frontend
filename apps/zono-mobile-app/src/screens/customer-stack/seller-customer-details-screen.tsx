@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ScrollView, View, Text, Linking } from 'react-native';
+import { ScrollView, View, Linking } from 'react-native';
 import {
   dispatch,
   getSellerCustomerDetail,
@@ -16,6 +16,7 @@ import {
   InviteUserType,
   SVGS,
   Strings,
+  Text,
   ThreadDetailSection,
   TopHeader,
   ZONOAPPROUTES,

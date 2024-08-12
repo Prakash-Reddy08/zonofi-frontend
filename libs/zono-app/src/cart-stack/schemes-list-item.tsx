@@ -1,11 +1,11 @@
-import { ScrollView, Text, View } from 'react-native';
+import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
 import Icon from 'react-native-easy-icon';
-import { Divider } from 'react-native-paper';
 import { Promotion } from '@zonofi/seller-rtk-store';
 import { SchemeTypes } from '../types';
 import { getPromotionDetails, getSchemeStartEndDates } from '../helpers';
+import { Text } from '../common';
 
 interface SchemesListItemProps {
   item: Promotion;

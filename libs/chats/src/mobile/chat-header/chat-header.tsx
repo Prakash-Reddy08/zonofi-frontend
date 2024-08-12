@@ -1,11 +1,6 @@
 import React from 'react';
-import {
-  StatusBar,
-  Text,
-  TouchableOpacity,
-  View,
-  StyleSheet,
-} from 'react-native';
+import { StatusBar, TouchableOpacity, View, StyleSheet } from 'react-native';
+import { Text } from '../text';
 import { theme, titleTruncate } from '@zonofi/common';
 import { camelCase, startCase } from 'lodash';
 import {

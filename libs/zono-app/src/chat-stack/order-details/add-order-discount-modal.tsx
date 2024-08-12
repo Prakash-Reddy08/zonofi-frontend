@@ -6,14 +6,13 @@ import {
   Keyboard,
   KeyboardEventListener,
   StyleSheet,
-  Text,
   TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
 import { Divider } from 'react-native-paper';
-import { BottomSheetModalWrapper } from '../../common';
-import { ACTUAL_WIDTH, Strings } from '../../constants';
+import { BottomSheetModalWrapper, Text } from '../../common';
+import { Strings } from '../../constants';
 import { OrderLedgerDetails } from '../../order-stack';
 import { colors, globalStyles } from '../../styles';
 import { DiscountType, OrderDiscountLevel } from '../../types';

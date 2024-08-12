@@ -14,13 +14,12 @@ import { camelCase, isEmpty, startCase } from 'lodash';
 import {
   StyleProp,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
   ViewStyle,
 } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { Avatar } from '../common';
+import { Avatar, Text } from '../common';
 import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
 import moment from 'moment';
 import Icon from 'react-native-easy-icon';

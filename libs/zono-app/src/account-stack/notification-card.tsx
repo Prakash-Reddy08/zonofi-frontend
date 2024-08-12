@@ -1,12 +1,13 @@
 import { NotificationPreferences } from '@zonofi/seller-rtk-store';
 import { Strings } from '../constants';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Switch } from 'react-native-paper';
 import { CheckBoxWithLabel } from './checkbox-with-label';
 import { AppId, NotificationPreference, PartyType } from '../types';
 import React from 'react';
 import { isNull, isUndefined } from 'lodash';
+import { Text } from '../common';
 
 const trueNotification = {
   isEmail: true,
@@ -49,7 +50,6 @@ export const NotificationCard: React.FC<NotificationCard> = ({
     () => (isSeller ? PartyType.SELLER : PartyType.BUYER),
     [isSeller]
   );
-
 
   const currentNotification = React.useMemo(() => {
     return allNotifications?.find(

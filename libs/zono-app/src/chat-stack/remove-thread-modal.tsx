@@ -1,6 +1,7 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { colors, globalStyles } from '../styles';
+import { Text } from '../common';
 
 interface RemoveThreadBottomSheetProps {
   title: string;

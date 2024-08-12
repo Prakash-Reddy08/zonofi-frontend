@@ -7,12 +7,12 @@ import { FlashList } from '@shopify/flash-list/src';
 import { displayDateTime, MessageEnvelope, theme } from '@zonofi/common';
 import {
   View,
-  Text,
   ActivityIndicator,
   StyleSheet,
   NativeSyntheticEvent,
   NativeScrollEvent,
 } from 'react-native';
+import { Text } from '../text';
 import { ACTUAL_WIDTH, conversationStyles } from '../styles';
 import { msgListStyles } from './styles';
 import { MessageItem } from '../message-item';

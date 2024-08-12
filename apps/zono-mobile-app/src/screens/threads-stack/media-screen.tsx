@@ -1,4 +1,4 @@
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { ThreadsStackNavProps } from '../../navigation';
 import {
   DownloadItem,
@@ -12,6 +12,7 @@ import {
   TopHeader,
   colors,
   globalStyles,
+  Text,
 } from '@zonofi/zono-app';
 import {
   getCurrentChannel,

@@ -1,12 +1,13 @@
 import { BottomSheetScrollView, BottomSheetView } from '@gorhom/bottom-sheet';
 import React from 'react';
 import { colors, globalStyles } from '../styles';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { Strings } from '../constants';
 import { ClaimStatus, OrderStatus } from '../types';
 import _ from 'lodash';
 import { SvgStepperElement } from './stepper-svg-element';
+import { Text } from '../common';
 
 const mapStatusToStatement = {
   [OrderStatus.CREATED]: 'X_SUCCESS_CREATED',

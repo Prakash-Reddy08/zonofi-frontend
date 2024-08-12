@@ -1,13 +1,13 @@
 import {
   ImageProps,
   Image,
-  Text,
   NativeSyntheticEvent,
   ImageErrorEventData,
 } from 'react-native';
 import { useState } from 'react';
 import { SVGS } from '../assets';
 import { colors, globalStyles } from '../styles';
+import { Text } from './text';
 
 export const ImageWithAlt: React.FC<ImageProps> = (props) => {
   const [showAltText, setShowAltText] = useState(false);
