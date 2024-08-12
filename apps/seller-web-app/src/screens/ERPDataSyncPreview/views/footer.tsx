@@ -3,14 +3,14 @@ import { ThemeContext } from '@zonofi/shared';
 import { LinearProgress, linearProgressClasses, styled } from '@mui/material';
 
 interface FooterProps {
-  progressBar: {
+  progressBar?: {
     totalValue: number;
     mappedValue: number;
   };
   firstButtonText?: string;
   onClickFirstButton?: () => void;
-  secondButtonText: string;
-  onClickSecondButton: () => void;
+  secondButtonText?: string;
+  onClickSecondButton?: () => void;
   secondButtonDisabled?: boolean;
   isBtnsDisabled?: boolean;
 }
@@ -47,7 +47,7 @@ export const Footer = (props: FooterProps) => {
 
   return (
     <div className="erp-sync-preview-footer">
-      {progressBar && (
+      {progressBar ? (
         <div
           style={{
             width: '290px',
@@ -77,6 +77,8 @@ export const Footer = (props: FooterProps) => {
             {percentage}%
           </span>
         </div>
+      ) : (
+        <div />
       )}
       <div
         className="erp-sync-preview-footer-btns"
