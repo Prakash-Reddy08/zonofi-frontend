@@ -15,8 +15,8 @@ import {
   View,
   StyleSheet,
   TouchableOpacity,
-  Text,
 } from 'react-native';
+import { Text } from '../text';
 import { conversationStyles } from '../styles';
 import { displayDateTime, theme } from '@zonofi/common';
 import { isUndefined } from 'lodash';

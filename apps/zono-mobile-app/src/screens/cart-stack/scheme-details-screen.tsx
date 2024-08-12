@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { QuickLinksStackNavProps } from '../../navigation';
-import { SafeAreaView, ScrollView, Text, View } from 'react-native';
+import { SafeAreaView, ScrollView, View } from 'react-native';
 import {
   colors,
   globalStyles,
@@ -18,6 +18,7 @@ import {
   AddToCartVariant,
   AppName,
   Status,
+  Text,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import {

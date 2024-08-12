@@ -4,19 +4,11 @@ import {
   RefreshControl,
   Animated as RNAnimated,
   StatusBar,
-  Text,
-  TouchableOpacity,
-  View,
 } from 'react-native';
 import { EmptyStateView } from '../common';
 import { SchemesInfoCard } from '../quick-links-stack';
-import { colors, fonts, globalStyles } from '../styles';
-import {
-  ACTUAL_HEIGHT,
-  ACTUAL_WIDTH,
-  Strings,
-  ZONOAPPROUTES,
-} from '../constants';
+import { colors, globalStyles } from '../styles';
+import { Strings, ZONOAPPROUTES } from '../constants';
 import {
   Scheme,
   clearAppliedFilter,

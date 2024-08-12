@@ -1,5 +1,5 @@
 import React, { FC, useEffect, useState } from 'react';
-import { FlatList, View, Text, TouchableOpacity } from 'react-native';
+import { FlatList, View, TouchableOpacity } from 'react-native';
 import {
   ACTUAL_WIDTH,
   GradientButton,
@@ -10,6 +10,7 @@ import {
   ZONOAPPROUTES,
   colors,
   globalStyles,
+  Text,
 } from '@zonofi/zono-app';
 import {
   MessageType,

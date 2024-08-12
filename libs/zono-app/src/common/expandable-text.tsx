@@ -1,10 +1,5 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  NativeSyntheticEvent,
-  TextLayoutEventData,
-} from 'react-native';
+import { View, NativeSyntheticEvent, TextLayoutEventData } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import Animated, {
   Easing,
@@ -19,6 +14,7 @@ import { mix } from '@shopify/react-native-skia';
 import { AccordionTouchable } from './accordion-touchable';
 import Icon from 'react-native-easy-icon';
 import { AccordionT } from './accordion-t';
+import { Text } from './text';
 
 interface ExpandableTextProps {
   text: string;

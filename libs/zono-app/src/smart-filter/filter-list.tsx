@@ -9,7 +9,7 @@ import React from 'react';
 import { FilterListCheckBoxItem } from './filter-list-checkbox-item';
 import { FilterListRadioButtonItem } from './filter-list-radio-button-item';
 import { colors, globalStyles } from '../styles';
-import { Text } from 'react-native';
+import { Text } from '../common';
 
 interface FilterListProps {
   listInputKey: ListInputItemOptions;

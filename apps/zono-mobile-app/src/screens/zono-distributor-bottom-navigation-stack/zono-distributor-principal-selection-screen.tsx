@@ -24,9 +24,10 @@ import {
   SectionList,
   Strings,
   PrincipalInviteCard,
+  Text,
 } from '@zonofi/zono-app';
 import React, { useCallback, useEffect } from 'react';
-import { BackHandler, ScrollView, Text } from 'react-native';
+import { BackHandler, ScrollView } from 'react-native';
 import { ZonoDistributorBottomNavigationStackNavProps } from '../../navigation';
 import { DrawerActions } from '@react-navigation/native';
 

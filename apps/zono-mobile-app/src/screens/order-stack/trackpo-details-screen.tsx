@@ -1,4 +1,4 @@
-import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, TouchableOpacity, View } from 'react-native';
 import { OrderStackNavProps } from '../../navigation';
 import {
   AppliedFilters,
@@ -12,6 +12,7 @@ import {
   OrderedProductsListItem,
   PoLinesList,
   Strings,
+  Text,
   Toast,
   colors,
   globalStyles,

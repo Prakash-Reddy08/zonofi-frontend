@@ -20,9 +20,10 @@ import {
   useFetchChannelDetails,
 } from '@zonofi/zono-app';
 import React, { useCallback, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 import { camelCase, startCase } from 'lodash';
 import { displayDateTime, hash, titleTruncate } from '@zonofi/common';
+import { Text } from '../common';
 
 interface ThreadItemProps {
   data: ChannelDetails;

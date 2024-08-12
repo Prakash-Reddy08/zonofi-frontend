@@ -1,4 +1,4 @@
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { ThreeVerticalSectionsCard } from '../bottom-navigation-stack';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
@@ -11,7 +11,7 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { AddToCart, NewTag } from '../common';
+import { AddToCart, NewTag, Text } from '../common';
 import { PromotionTag } from '../cart-stack';
 import { getFormattedAmount, titleTruncate } from '@zonofi/common';
 import React from 'react';

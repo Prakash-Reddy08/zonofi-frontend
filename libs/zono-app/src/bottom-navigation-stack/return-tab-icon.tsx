@@ -1,6 +1,7 @@
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
 import { SVGS } from '../assets';
 import { colors, globalStyles } from '../styles';
+import { Text } from '../common';
 
 interface ReturnTabIconProps {
   label: string;

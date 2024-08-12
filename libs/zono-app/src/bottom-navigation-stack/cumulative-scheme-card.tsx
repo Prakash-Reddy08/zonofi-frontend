@@ -1,11 +1,5 @@
-import { Image, Pressable, Text, TouchableOpacity, View } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
-import {
-  ACTUAL_HEIGHT,
-  ACTUAL_WIDTH,
-  Strings,
-  ZONOAPPROUTES,
-} from '../constants';
+import { Image, Pressable, View } from 'react-native';
+import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
 import {
   CumulativeScheme,
@@ -23,6 +17,7 @@ import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
 import { getFormattedAmount } from '@zonofi/common';
+import { Text } from '../common';
 
 interface Props {
   scheme: CumulativeScheme;

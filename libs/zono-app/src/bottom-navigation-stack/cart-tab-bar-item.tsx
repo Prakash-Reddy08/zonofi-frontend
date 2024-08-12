@@ -1,11 +1,12 @@
 import { BottomTabNavigationOptions } from '@react-navigation/bottom-tabs';
 import { getCartSummary, useAppSelector } from '@zonofi/seller-rtk-store';
 import React from 'react';
-import { Pressable, View, Text, StyleSheet } from 'react-native';
+import { Pressable, View, StyleSheet } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import { AppName, Copilot } from '../types';
 import UltimateConfig from 'react-native-ultimate-config';
+import { Text } from '../common';
 
 interface CartTabBarItemProps {
   onPress?: () => void;

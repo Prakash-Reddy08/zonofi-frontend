@@ -16,13 +16,7 @@ import {
   ModalMode,
   WarningModalData,
 } from '@zonofi/pubnub-common';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Pressable,
-} from 'react-native';
+import { View, StyleSheet, TouchableOpacity, Pressable } from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { displayDateTime, MessageAction, titleTruncate } from '@zonofi/common';
 import {
@@ -34,6 +28,7 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
+import { Text } from '../../common';
 
 interface PaymentRequestCardProps {
   isOwn: boolean;

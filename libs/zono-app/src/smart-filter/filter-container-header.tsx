@@ -1,4 +1,4 @@
-import { Text, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { SortField, Strings } from '../constants';
 import {
@@ -6,6 +6,7 @@ import {
   dispatch,
   updateFiltersActive,
 } from '@zonofi/seller-rtk-store';
+import { Text } from '../common';
 
 interface FilterContainerHeaderProps {
   handleCloseModalPress: () => void;

@@ -2,19 +2,13 @@ import React from 'react';
 import {
   StyleProp,
   StyleSheet,
-  Text,
   TextStyle,
   View,
   ViewStyle,
 } from 'react-native';
 import { CopilotStep } from 'react-native-copilot';
 import { SVGS } from '../assets';
-import {
-  ACTUAL_WIDTH,
-  Strings,
-  TourGuideConfig,
-  ZONOAPPROUTES,
-} from '../constants';
+import { Strings, TourGuideConfig, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { IconTextBox } from './icon-text-box';
 import {
@@ -23,6 +17,7 @@ import {
   updatefromSellerAction,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { Text } from '../common';
 
 interface QuickLinksGroupProps {
   navigation: any;

@@ -1,9 +1,5 @@
 import React, { Ref } from 'react';
-import {
-  TouchableOpacity,
-  View,
-  Text,
-} from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import {
   BottomSheetModal,
   BottomSheetView,
@@ -20,7 +16,7 @@ import {
   globalStyles,
 } from '@zonofi/zono-app';
 import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
-import Divider from '../../common/divider';
+import { Divider, Text } from '../../common';
 import {
   dispatch,
   getCurrentChannel,

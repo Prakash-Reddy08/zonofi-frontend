@@ -3,7 +3,6 @@ import { BottomNavigationStackNavProps } from '../../navigation';
 import {
   StatusBar,
   StyleSheet,
-  Text,
   View,
   ScrollView,
   Image,
@@ -32,6 +31,7 @@ import {
   InviteUserType,
   CheckinModalType,
   MissedCheckinButton,
+  Text,
 } from '@zonofi/zono-app';
 import {
   EntityType,

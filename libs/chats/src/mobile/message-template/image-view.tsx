@@ -1,7 +1,6 @@
 import {
   ImageProps,
   Image,
-  Text,
   NativeSyntheticEvent,
   ImageErrorEventData,
   ActivityIndicator,
@@ -9,6 +8,7 @@ import {
   TouchableOpacity,
   Linking,
 } from 'react-native';
+import { Text } from '../text';
 import { chatStyles, ImageViewProps } from '../../common';
 import { useState } from 'react';
 import { useFileDownloader } from '../helpers';

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ScrollView, View, Text } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import {
   Invoice,
   TrackEventType,
@@ -35,6 +35,7 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { RemoveFromS3 } from '@zonofi/common';
 import moment from 'moment';
 import { usePublishMessage } from '@zonofi/pubnub-common';
+import { Text } from '../../common';
 
 interface PaymentRequestViewProps {
   navigation: any;
