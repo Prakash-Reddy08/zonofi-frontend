@@ -1,6 +1,6 @@
 import React from 'react';
 import { PrincipalStackNavProps } from '../../navigation';
-import { View, Text, TouchableOpacity, Alert, Linking } from 'react-native';
+import { View, TouchableOpacity, Alert, Linking } from 'react-native';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
@@ -9,15 +9,13 @@ import {
   PoweredBy,
   SVGS,
   Strings,
+  Text,
   ZONOAPPROUTES,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
 import UltimateConfig from 'react-native-ultimate-config';
-import {
-  AppName,
-  useGetLoggedInUserType,
-} from '@zonofi/seller-rtk-store';
+import { AppName, useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 import { RESULTS, requestNotifications } from 'react-native-permissions';
 
 const IMAGE_HEIGHT = ACTUAL_HEIGHT * 0.2;

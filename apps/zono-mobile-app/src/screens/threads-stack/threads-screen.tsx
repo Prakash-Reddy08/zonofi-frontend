@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { ZonoDistributorBottomNavigationStackNavProps } from '../../navigation';
 import {
   EmptyStateView,
@@ -7,6 +7,7 @@ import {
   SVGS,
   SectionList,
   Strings,
+  Text,
   ThreadScreenModalRef,
   ThreadsList,
   ThreadsModalGroup,

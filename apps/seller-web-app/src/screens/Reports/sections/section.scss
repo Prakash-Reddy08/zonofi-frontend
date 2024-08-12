@@ -17,7 +17,9 @@
   border-radius: 6px;
   background-color: white;
   overflow: hidden;
-}
+  display: flex;
+  flex-direction: column;
+};
 
 .download-button {
   display: flex;
@@ -26,4 +28,6 @@
   padding: 8px 12px;
   background-color: #32A7E8;
   border-radius: 6px;
-};
+}
+
+;

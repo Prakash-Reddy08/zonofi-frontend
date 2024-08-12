@@ -399,7 +399,9 @@ const OrderDetailsScreenLayout = (props: Props) => {
                 }}
               ></li>
               <li style={{ width: '90px', textAlign: 'right' }}>
-                {props?.orderData?.lines?.length}
+                {props?.orderData?.lines?.length < 10
+                  ? props?.orderData?.lines?.length.toString().padStart(2, '0')
+                  : props?.orderData?.lines?.length}
               </li>
             </ul>
             <ul
@@ -436,11 +438,11 @@ const OrderDetailsScreenLayout = (props: Props) => {
                 ...theme.fontConfig.condensedSemiBold,
               }}
             >
-              <li style={{ width: '110px' }}>Scheme Savings</li>
+              <li style={{ width: '120px' }}>Scheme Savings</li>
               <li
                 style={{
                   borderBottom: '1px dashed #acacac',
-                  width: 'calc(100% - 200px)',
+                  width: 'calc(100% - 210px)',
                   height: '1px',
                 }}
               ></li>

@@ -1,6 +1,6 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { ComOrderDataLine } from '@zonofi/seller-rtk-store';
-import { BottomSheetModalWrapper, Tag } from '../../common';
+import { BottomSheetModalWrapper, Tag, Text } from '../../common';
 import React, { Ref } from 'react';
 import { colors, globalStyles } from '../../styles';
 import { View } from 'react-native';
@@ -10,7 +10,6 @@ import {
 } from '../../bottom-navigation-stack';
 import { Strings } from '../../constants';
 import { getFormattedAmount } from '@zonofi/common';
-import { Text } from 'react-native';
 import { LineDiscountDetails } from './product-edit-card';
 import { SVGS } from '../../assets';
 import { isEmpty, uniq } from 'lodash';

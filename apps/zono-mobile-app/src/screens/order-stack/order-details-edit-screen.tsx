@@ -7,6 +7,7 @@ import {
   OrderStatusEnum,
   ProductVariants,
   UpdatedLine,
+  closeChatActionDrawer,
   dispatch,
   extractDataFromOrder,
   extractDataFromPO,
@@ -38,6 +39,7 @@ import {
   ProductEditCard,
   SVGS,
   Strings,
+  Text,
   TopHeader,
   colors,
   getFormattedNumber,
@@ -46,7 +48,7 @@ import {
   useGetIsUserPermitted,
 } from '@zonofi/zono-app';
 import React from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 import { OrderStackNavProps } from '../../navigation';
 import { camelCase, isUndefined, startCase } from 'lodash';
 
@@ -714,6 +716,13 @@ export const OrderDetailsEditScreen: React.FC<
     handleReorderModalPress();
   };
 
+  const onGoBack = () => {
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+      dispatch(closeChatActionDrawer());
+    }
+  };
+
   return (
     <View
       style={[
@@ -725,7 +734,7 @@ export const OrderDetailsEditScreen: React.FC<
         headerText={Strings.ORDER_DETAILS}
         subHeaderText={subHeaderText}
         showActions={poFileResponse.isSuccess || orderResponse.isSuccess}
-        onGoBack={navigation.canGoBack() && navigation.goBack}
+        onGoBack={onGoBack}
         onAddIconClick={allowEdit && onOpenAddProductModal}
         onReorderClick={
           !isUndefined(orderDetailsSummary?.status) &&
@@ -766,7 +775,7 @@ export const OrderDetailsEditScreen: React.FC<
       {allowAccept && renderFooter()}
       <OrderDetailsEditModalGroup
         downloadId={orderId}
-        variant={isPOFile ? 'order' : 'po'}
+        variant={isPOFile ? 'po' : 'order'}
         invoices={[]}
         orderNumber={orderId}
         orderFileName={orderId}

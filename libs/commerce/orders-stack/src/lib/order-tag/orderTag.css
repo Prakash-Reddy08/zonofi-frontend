@@ -1,32 +1,80 @@
 .order-tag-footer-button-container {
-    display: flex; /* Align children in a row */
-    align-items: center; /* Center items vertically */
-    justify-content: space-between; /* Center items horizontally */
-    border: 1px solid #32A7E8; /* Gray border */
-    border-radius: 4px; /* Rounded corners (optional) */
-    width: auto; /* Width of the button */
-    padding: 8px; /* Padding inside the button */
-    background-color: white; /* Background color of the button */
-    cursor: pointer; /* Change cursor to pointer on hover */
-    margin-right: 100px;
-  }
-  
- .TickIconContianer{
+  display: flex; /* Align children in a row */
+  align-items: center; /* Center items vertically */
+  justify-content: space-between; /* Center items horizontally */
+  border: 1px solid #32a7e8; /* Gray border */
+  border-radius: 4px; /* Rounded corners (optional) */
+  width: auto; /* Width of the button */
+  padding: 8px; /* Padding inside the button */
+  background-color: white; /* Background color of the button */
+  cursor: pointer; /* Change cursor to pointer on hover */
+  margin-right: 25px;
+}
+
+.TickIconContianer {
   display: flex;
   justify-content: center;
   align-items: center;
   flex-direction: row;
- }
- .normalbutton{
+}
+.normalbutton {
   display: flex;
   flex-direction: row;
   justify-content: center;
   align-items: center;
   padding: 4;
- 
+}
+.normalbutton:hover {
+  border-color: blue;
+}
+.topButton:hover {
+  background-color: #E8F4FA;
+}
+.addTagMessage {
+  padding: 2px 0;
+}
+.addTagMessage:hover {
+  background-color: #E8F4FA;
+}
+.edittagRow:hover {
+  background-color: #E8F4FA;
+}
+.edittagRow {
+  display: inline-flex; align-items: center; background-color: #E8F4FA;
+}
+.tag-download-button-el{
+  display: flex;
+}
+.customFooter-left-tag{
+  margin-left: 16px;
+  font-family: 'Segoe U';
+  font-weight: bold;
+  font-size: 14px;
+}
+.order-tag-customFooter-right{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.order-tag-button{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #33A7E8;
+  margin-right: 16;
+  padding:8px 8px;
+  border-radius: 4px;
   
 }
-.normalbutton:hover{
-  border-color: blue;
-  
+
+.order-tag-button-text{
+  color: #FFFFFF;
+  font-family: 'Helvetica Neue', sans-serif;
+  font-weight: medium;
+  font-size: 14px;
+  background: #33A7E8 0% 0% no-repeat padding-box;
+  box-shadow: 0px 3px 6px #00000014;
+  border: 1px solid #33A7E8;
+  border-radius: 4px;
+  opacity: 1;
 }

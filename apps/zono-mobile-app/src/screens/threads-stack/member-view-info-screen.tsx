@@ -18,13 +18,13 @@ import {
   globalStyles,
   hasValue,
   useFetchChannelDetails,
+  Text,
 } from '@zonofi/zono-app';
 import { useEffect, useState } from 'react';
 import {
   ScrollView,
   TouchableOpacity,
   View,
-  Text,
   Linking,
   ActivityIndicator,
 } from 'react-native';

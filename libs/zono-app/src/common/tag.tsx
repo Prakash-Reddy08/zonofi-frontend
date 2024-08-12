@@ -1,6 +1,7 @@
 import React from 'react';
-import { View, Text, StyleProp, ViewStyle, TextStyle } from 'react-native';
+import { View, StyleProp, ViewStyle, TextStyle } from 'react-native';
 import { globalStyles } from '../styles';
+import { Text } from './text';
 
 interface TagProps {
   backgroundColor: string;

@@ -1,10 +1,14 @@
-import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
+import {
+  BottomSheetModal,
+  BottomSheetView,
+  useBottomSheetDynamicSnapPoints,
+} from '@gorhom/bottom-sheet';
 import React, { Ref } from 'react';
-import { AnimatedTextInput, BottomSheetModalWrapper } from '../common';
+import { AnimatedTextInput, BottomSheetModalWrapper, Text } from '../common';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { colors, globalStyles } from '../styles';
 import { Strings, ZONOAPPROUTES } from '../constants';
-import { Text, TouchableOpacity } from 'react-native';
+import { TouchableOpacity } from 'react-native';
 import { View } from 'react-native';
 import {
   AnimatedTextInputRef,
@@ -30,7 +34,15 @@ export const AddCustomerThreadModal = React.forwardRef(
   (props: Props, ref: Ref<BottomSheetModal>) => {
     const { navigation } = props;
     // modal related props
-    const snapPoints = React.useMemo(() => ['55%'], []);
+    const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
+    // const activeOffsetX = [-999, 999];
+    const activeOffsetY = [-50, 50];
+    const {
+      animatedHandleHeight,
+      animatedSnapPoints,
+      animatedContentHeight,
+      handleContentLayout,
+    } = useBottomSheetDynamicSnapPoints(snapPoints);
     const scrollViewRef = React.useRef<KeyboardAwareScrollView>(null);
     const inputRef = React.useRef<AnimatedTextInputRef>();
     const [createCustomerThread, createCustomerThreadRes] =
@@ -203,7 +215,9 @@ export const AddCustomerThreadModal = React.forwardRef(
     return (
       <BottomSheetModalWrapper
         ref={ref}
-        snapPoints={snapPoints}
+        snapPoints={animatedSnapPoints}
+        handleHeight={animatedHandleHeight}
+        contentHeight={animatedContentHeight}
         index={0}
         hasBlur={true}
         enablePanDownToClose={false}
@@ -215,6 +229,7 @@ export const AddCustomerThreadModal = React.forwardRef(
           enableOnAndroid={true}
         >
           <BottomSheetView
+            onLayout={handleContentLayout}
             style={[
               globalStyles.flex1,
               globalStyles.alignItemsCenter,

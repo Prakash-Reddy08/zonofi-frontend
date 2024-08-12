@@ -15,9 +15,9 @@ import {
   useGetProductsMutation,
   useGetTrackPODetailsMutation,
   useNotifyToBuyerMutation,
+  ErrorVariants,
 } from '@zonofi/zono-money-store';
 import {
-  ErrorVariants,
   OrderData,
   OrderStatusEnum,
   dispatch,
@@ -80,6 +80,7 @@ export const OrderDetailsScreen: React.FC = () => {
             {
               quantity: selectedLine.quantity + 1,
               productVariantId: productVariantId,
+              operator: 'add',
             },
           ],
           orderId: selectedLine?.orderId?.toString(),
@@ -100,6 +101,7 @@ export const OrderDetailsScreen: React.FC = () => {
             {
               quantity: (selectedLine.quantity - 1).toString(),
               productVariantId: productVariantId,
+              operator: 'minus',
             },
           ],
           orderId: selectedLine?.orderId?.toString(),

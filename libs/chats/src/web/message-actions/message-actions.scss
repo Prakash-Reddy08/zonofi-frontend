@@ -1,0 +1,20 @@
+.message-actions {
+  padding: 4px 0;
+  border-radius: 8px;
+  position: absolute;
+  display: none;
+  box-shadow: 0px 1px 0.5px #0b141a21;
+  z-index: 1;
+
+  .action-item {
+    gap: 4px;
+    padding: 8px;
+    cursor: pointer;
+    box-sizing: border-box;
+
+    &:hover {
+      color: #33a7e8;
+      background: #33a7e833;
+    }
+  }
+}

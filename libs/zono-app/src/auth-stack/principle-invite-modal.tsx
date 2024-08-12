@@ -1,4 +1,4 @@
-import { TouchableOpacity, View, Text, Keyboard, Image } from 'react-native';
+import { TouchableOpacity, View, Keyboard, Image } from 'react-native';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import React, { Ref, forwardRef, useEffect } from 'react';
 import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
@@ -7,6 +7,7 @@ import {
   BottomSheetModalWrapper,
   CustomText,
   GradientButton,
+  Text,
 } from '../common';
 import { colors, globalStyles } from '../styles';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';

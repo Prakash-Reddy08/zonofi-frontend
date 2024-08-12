@@ -34,7 +34,35 @@ export const useErpDataSyncList = () => {
   const getStatusTag = (status: ListErpUploadsStatus) => {
     switch (status) {
       case ListErpUploadsStatus.PREPARING:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+              ...theme.fontConfig.medium,
+            }}
+          >
+            PREPARING
+          </span>
+        );
       case ListErpUploadsStatus.CONFIRMED:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+              ...theme.fontConfig.medium,
+            }}
+          >
+            CONFIRMED
+          </span>
+        );
       case ListErpUploadsStatus.PROCESSING:
         return (
           <span
@@ -107,8 +135,12 @@ export const useErpDataSyncList = () => {
       name: 'Processed',
       alignment: 'flex-end',
     },
-    numberOfUploadedRecords: {
-      name: 'Uploaded',
+    // numberOfUploadedRecords: {
+    //   name: 'Uploaded',
+    //   alignment: 'flex-end',
+    // },
+    notProcessed: {
+      name: 'Not Processed',
       alignment: 'flex-end',
     },
     numberOfFailedRecords: {
@@ -147,7 +179,7 @@ export const useErpDataSyncList = () => {
           navigate: () => {
             isActive
               ? navigate(
-                  `${ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.path}?batchId=${item?.id}`
+                  `${ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.path}?batchId=${item?.id}&status=${item?.status}`
                 )
               : null;
           },
@@ -156,8 +188,9 @@ export const useErpDataSyncList = () => {
         taskType: item?.sync_type === 'Manual' ? 'File Upload' : 'Automatic',
         numberOfRecords: item?.totalRecords,
         numberOfProcessedRecords: item?.processedRecords,
-        numberOfUploadedRecords: 0,
+        // numberOfUploadedRecords: 0,
         numberOfFailedRecords: item?.failedRecords,
+        notProcessed: item?.notProcessedRecords,
         status: item?.status ? getStatusTag(item?.status) : '-',
         action: (
           <div className="erp-data-sync-list-download-btn">

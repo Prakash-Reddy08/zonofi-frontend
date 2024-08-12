@@ -1,0 +1,39 @@
+import { isWeb } from '../functions';
+
+const colorsWeb = {
+  textPrimary: '#1D1D22',
+  textSecondary: '#808285',
+  textHighlight: '#33A7E8',
+};
+
+const colorsNative = {
+  textPrimary: '#091E42',
+  textSecondary: '#626F86',
+  textHighlight: '#0067FF',
+};
+
+const colorsCommon = {
+  msgBg: '#F7F8F9',
+  cerulean: '#DBE9FF',
+  msgInputBg: '#ecf0f4',
+  white: '#FFFFFF',
+  davysGrey: '#555555',
+  gainsboro: '#DCDFE4',
+  lavender: '#EAEAFF',
+  paleLavender: '#E8D8FF',
+  pinkLace: '#FFE2F1',
+  water: '#CCF1FF',
+  mistyRose: '#FFE5DE',
+  lemonChiffon: '#FFF8C6',
+  gray90Opacity: '#808285',
+  lavenderGray: '#bcc6d1',
+  aquaMist: '#C8FAF9',
+  cloudedPearl: '#F1F2F4',
+  azureishWhite: '#DEF8ED',
+  sereneBlue: '#DCF0FB',
+};
+
+export const colors = {
+  ...(isWeb() ? colorsWeb : colorsNative),
+  ...colorsCommon,
+};

@@ -5,6 +5,7 @@ import {
   useAppSelector,
   ColumnConfig,
   ColumnKey,
+  useGetLoggedInUserType
 } from '@zonofi/seller-rtk-store';
 import { useRef, useState } from 'react';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -36,8 +37,9 @@ export interface OrdersListProps {
   setSortBy: (value: string) => void;
   sortDirection?: string;
   setSortDirection?: (value: string) => void;
-  selectedIds: { id: any; refOrderNumber: any }[];
-  setSelectedIds: Dispatch<SetStateAction<{}[]>>;
+  selectedIds?: { id: any; refOrderNumber: any }[];
+  fetchOrderRes?:any;
+  setSelectedIds?: Dispatch<SetStateAction<{}[]>>;
   columnConfig: Record<ColumnKey, ColumnConfig>;
   handleNavigate: (
     id: number,
@@ -56,11 +58,14 @@ export const OrdersList: React.FC<OrdersListProps> = ({
   setSelectedIds,
   columnConfig,
   handleNavigate,
+  fetchOrderRes
 }) => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const [highlight, setHighlight] = useState(false);
   const popupRef = useRef<PopupActions>();
+  const loggedInUserType=useGetLoggedInUserType()
+  const checkbox=loggedInUserType==="principal"
 
   const checkboxData = {
     checkboxIcon:
@@ -126,7 +131,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
       return {
         orderNo: {
           title: item?.orderMetaData?.refOrderNumber || '<Not Available>',
-          image: (
+          image: checkbox? (
             <TouchableOpacity
               onPress={() => {
                 selectedIds?.some((obj) => obj.id === item?.id)
@@ -159,7 +164,11 @@ export const OrdersList: React.FC<OrdersListProps> = ({
                 }}
               ></Image>
             </TouchableOpacity>
-          ),
+          ):(
+            item.isSpecial ? (
+              <img alt="special" src={SVGS.Special} />
+            ) : null
+          ),	          
         
           isHyperLink: true,
           navigate: () =>
@@ -212,7 +221,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
         headerDivision: item?.orderMetaData?.headDivisionName || '-',
         bouncedQty: '-',
         bouncedAmt: '-',
-        Ztag: <OrderTag orderRes="" itemProp={item?.id} />,
+        Ztag: <OrderTag orderRes={item?.tags} itemProp={item?.id} fetchOrderRes={fetchOrderRes}/>,
         invoiceNo: item?.invoice?.invoiceLines?.[0]?.invoiceNumber ?? '-',
         customerName: {
           companyName: item?.customerFirmName || '-',
@@ -240,7 +249,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
     }
   };
 
-  const columns = useReactTableCell(
+  const columnsPrincipal = useReactTableCell(
     columnConfig,
     setSortBy,
     sortDirection,
@@ -249,6 +258,18 @@ export const OrdersList: React.FC<OrdersListProps> = ({
     handleNavigate,
     checkboxData
   );
+
+  const columnDistributor=useReactTableCell(
+    columnConfig,
+    setSortBy,
+    sortDirection,
+    setSortDirection,
+    SHARED_SVGS.SortIcon,
+    handleNavigate,
+
+  );
+
+  const columns=loggedInUserType!=="principal"?columnDistributor:columnsPrincipal
 
   return (
     <AllInclusiveTable

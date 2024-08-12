@@ -80,4 +80,5 @@ export const ZONOAPPROUTES = {
   LIST_SCREEN: 'ListScreen',
   PREVIEW_SCREEN: 'PreviewScreen',
   LIST_SEARCH_SCREEN: 'ListSearchScreen',
+  ORDER_PROCESS_SCREEN: 'OrderProcessScreen',
 } as const;

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ScrollView, View, Text } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import {
   Invoice,
   TrackEventType,
@@ -10,7 +10,6 @@ import {
   useAppSelector,
   useLazyDeleteDocumentQuery,
   useLazyGetSignedUrlListQuery,
-  usePublishToBotMutation,
   useTrackEventMutation,
 } from '@zonofi/seller-rtk-store';
 import { PaymentDetailSection } from './payment-detail-section';
@@ -35,6 +34,8 @@ import {
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { RemoveFromS3 } from '@zonofi/common';
 import moment from 'moment';
+import { usePublishMessage } from '@zonofi/pubnub-common';
+import { Text } from '../../common';
 
 interface PaymentRequestViewProps {
   navigation: any;
@@ -86,7 +87,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
   const [loader, setLoader] = useState(false);
   const [qrSelectedItem, setQrSelectedItem] = useState(null);
 
-  const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
+  const { publishBotMessage } = usePublishMessage();
   const [deleteQrFile, deleteQrFileResponse] = useLazyDeleteDocumentQuery();
   const { fetchChannelDetails } = useFetchChannelDetails();
   const [trackEventAPI] = useTrackEventMutation();
@@ -102,7 +103,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
 
   useEffect(() => {
     fetchPaymentQRListApi();
-  }, []);
+  }, [navigation]);
 
   useEffect(() => {
     if (
@@ -133,7 +134,6 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
 
   const onSendPaymentRequest = () => {
     setLoader(true);
-    const formData = new FormData();
     const qrCode = QRcodeData.filter((item) => item.selected);
 
     let sentPaymentRequestPayload: SentPaymentRequestPayload[];
@@ -182,48 +182,44 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
       );
     }
 
-    formData.append(
-      'activity',
-      JSON.stringify({
-        type: 'PaymentRequest',
-        intent: 'PaymentRequest',
-        conversation: { id: channel?.customerId },
-        channelId: channel?.id,
-        inviteId: channel?.customerId,
-        workspaceId: workspaceId,
-        text: 'Payment Request',
-        sendPaymentRequest: sortedPaymentRequestPayload,
-        fileUrl: qrCode[0].file,
-        amount: cleanCurrencyString(invoiceState),
-        note: noteState,
-      })
-    );
+    const body = {
+      type: 'PaymentRequest',
+      intent: 'PaymentRequest',
+      conversation: { id: channel?.customerId },
+      channelId: channel?.id,
+      inviteId: channel?.customerId,
+      workspaceId: workspaceId,
+      text: 'Payment Request',
+      sendPaymentRequest: sortedPaymentRequestPayload,
+      fileUrl: qrCode[0].file,
+      amount: cleanCurrencyString(invoiceState),
+      note: noteState,
+    };
 
-    postBotMessage({
-      body: {
-        formData,
-        sellerWorkspaceId: workspaceId || channel?.sellerWorkspaceId,
-      },
-    });
+    publishBotMessage(
+      workspaceId || channel?.sellerWorkspaceId,
+      body,
+      onSuccess,
+      onError
+    );
   };
 
-  useEffect(() => {
-    if (postBotMessageAPIResponse.isSuccess) {
-      trackEventAPI({ eventType: TrackEventType.SEND_PAYMENT_REQUEST });
-      fetchChannelDetailsApi();
-    }
-    if (postBotMessageAPIResponse.isError) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: 'Something went wrong',
-          responseStatus: 'Warning',
-          type: ErrorVariants.WARNING,
-        })
-      );
-      setLoader(false);
-    }
-  }, [postBotMessageAPIResponse]);
+  const onSuccess = () => {
+    trackEventAPI({ eventType: TrackEventType.SEND_PAYMENT_REQUEST });
+    fetchChannelDetailsApi();
+  };
+
+  const onError = () => {
+    dispatch(
+      showToast({
+        canDisplay: true,
+        message: 'Something went wrong',
+        responseStatus: 'Warning',
+        type: ErrorVariants.WARNING,
+      })
+    );
+    setLoader(false);
+  };
 
   const fetchChannelDetailsApi = () => {
     fetchChannelDetails(

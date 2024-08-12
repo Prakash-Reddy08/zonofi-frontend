@@ -1,4 +1,4 @@
-import { SafeAreaView, ScrollView, View, Text } from 'react-native';
+import { SafeAreaView, ScrollView, View } from 'react-native';
 import { QuickLinksStackNavProps } from '../../navigation';
 import {
   AppliedFilters,
@@ -11,6 +11,7 @@ import {
   InvoiceScreenModalGroup,
   TopHeader,
   DateRangeButton,
+  Text,
 } from '@zonofi/zono-app';
 import React, { useCallback, useState } from 'react';
 import moment from 'moment';

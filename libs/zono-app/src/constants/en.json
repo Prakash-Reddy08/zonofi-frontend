@@ -888,5 +888,9 @@
   "INVOICE": "Invoice",
   "SELELCTED": "selected",
   "SEND_PRICE": "Send Price",
-  "PRODUCT_SELECTED": "Products selected"
+  "PRODUCT_SELECTED": "Products selected",
+  "PRODUCT": "Product",
+  "CHOOSE_FROM_DEVICE": "Choose from device",
+  "UPLOAD_CSV": "Upload CSV File",
+  "BROWSE_CATALOGUE": "Browse catalogue & order"
 }

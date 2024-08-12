@@ -27,6 +27,8 @@ import {
   getWorkspace,
   getSelectedPrincipal,
   useGetLoggedInUserType,
+  useUpdateCampaignMutation,
+  CampaignItem,
 } from '@zonofi/seller-rtk-store';
 import uuid from 'react-native-uuid';
 import { ChatDrawerForViewCampaign } from './chat-drawer-view-campaigns';
@@ -37,7 +39,7 @@ import { DrawerWrapper } from '../../drawer-wrapper';
 import { checkIsValidFile } from '@zonofi/common';
 import './create-campaigns.scss';
 import _ from 'lodash';
-import { TextField } from '@mui/material';
+import { FormControlLabel, Radio, RadioGroup, TextField } from '@mui/material';
 import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
 import { Toast } from '@zonofi/seller-design-system';
 
@@ -79,8 +81,12 @@ export const ChatDrawerForCreateCampaign: React.FC<
   const loggedInUserType = useGetLoggedInUserType();
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
   const [sendCampaign, sendCampaignResponse] = useSendCampaignsMutation();
+  const [updateCampaign, updateCampaignResponse] = useUpdateCampaignMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const [selectedCampaignType, setSelectedCampaignType] =
+    useState<string>('order');
+  const [selectedCampaignId, setSelctedCampaignId] = useState('');
 
   const [toastMsg, setToastMsg] = useState<TostMsg>({
     toast: false,
@@ -187,6 +193,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
       setCampaignDescription(
         campaignByIdResponse?.data?.data?.description ?? ''
       );
+
       setFileData({
         ...fileData,
         uri: campaignByIdResponse?.data?.data?.assets?.[0]?.source ?? '',
@@ -260,10 +267,10 @@ export const ChatDrawerForCreateCampaign: React.FC<
     const filename = fileName.replace(/\.[^/.]+$/, '') + '.png';
     return new File([blob], filename, { type: 'image/png' });
   };
-  const cropperWidth =  369;
+  const cropperWidth = 369;
   const cropperHeight = (9 / 16) * cropperWidth;
 
-  const fetchCreateCampaign = () => {
+  const fetchCreateCampaign = async () => {
     const formData = new FormData();
 
     formData.append('name', campaignName);
@@ -273,17 +280,74 @@ export const ChatDrawerForCreateCampaign: React.FC<
       formData.append('productVariants[]', id);
     });
 
-    const file = base64ToFile(
-      fileData?.uri,
-      uploadedFileDetails?.name?.slice(0, 25) ?? 'image.png'
-    );
-    formData.append('files', file);
-    setSelectedIds([]);
-    createCampaign({
-      workspaceId,
-      sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
+    if (fileData?.uri?.startsWith('https')) {
+      updateCampaign({
+        workspaceId,
+        sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
+        campaignId: selectedCampaignId,
+        body: {
+          name: campaignName,
+          description: campaignDescription,
+          type: selectedCampaignType,
+          productVariants: selectedIds,
+        },
+      });
+      setSelectedIds([]);
+    } else {
+      const file = base64ToFile(
+        fileData?.uri,
+        uploadedFileDetails?.name?.slice(0, 25) ?? 'image.png'
+      );
+      formData.append('files', file);
+      setSelectedIds([]);
+      createCampaign({
+        workspaceId,
+        sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
+        body: formData,
+      });
+    }
+  };
+
+  const fetchSendCampaign = (campaignItem: CampaignItem) => {
+    const formData = new FormData();
+    const products = campaignItem?.productVariants?.map((x) => ({
+      name: x?.translations?.[0]?.name,
+      price: x?.productVariantPrices?.[0]?.price,
+      qty: x?.productVariantAttribute?.minOrderQty ?? 0,
+    }));
+
+    const prefilledVariables = {
+      campaign: {
+        id: campaignItem?.id,
+        name: campaignItem?.name,
+        description: campaignItem?.description,
+        type: selectedCampaignType,
+        sellerName:
+          loggedInUserType === 'distributor'
+            ? selectedSeller?.spaceName
+            : workspace?.spaceName,
+        assetUrl: campaignItem?.assets?.[0]?.source,
+        products: products,
+      },
+    };
+    const conversation = { id: uuid.v4() };
+    const activity = {
+      prefilledVariables,
+      intent: 'campaign',
+      type: 'campaign Request',
+      text: 'campaign Request',
+      workspaceId: workspaceId,
+      conversation,
+      inviteId: currentChannel?.customerId ?? '',
+      channelId: currentChannel?.id ?? '',
+    };
+
+    formData.append('activity', JSON.stringify(activity));
+    sendCampaign({
       body: formData,
+      sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
     });
+    setActiveScreen(ActiveCampaignView.Campaign_List_View);
   };
 
   React.useEffect(() => {
@@ -294,39 +358,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
         msg: 'Campaign Created Successfully',
         title: ToastType.SUCCESS,
       });
-      const formData = new FormData();
-      const products = createCampaignResponse?.data?.data?.productVariants?.map(
-        (x) => ({
-          name: x?.translations?.[0]?.name,
-          price: x?.productVariantPrices?.[0]?.price,
-          qty: x?.productVariantAttribute?.minOrderQty ?? 0,
-        })
-      );
-
-      const prefilledVariables = {
-        id: createCampaignResponse?.data?.data?.id,
-        name: createCampaignResponse?.data?.data?.name,
-        description: createCampaignResponse?.data?.data?.description,
-        sellerName:
-          loggedInUserType === 'distributor'
-            ? selectedSeller?.spaceName
-            : workspace?.spaceName,
-        assetUrl: createCampaignResponse?.data?.data?.assets?.[0]?.source,
-        products: products,
-      };
-
-      const conversation = { id: uuid.v4() };
-      formData.append('prefilledVariables', JSON.stringify(prefilledVariables));
-      formData.append('intent', 'campaign');
-      formData.append('type', 'campaign Request');
-      formData.append('workspaceId', workspaceId);
-      formData.append('conversation', JSON.stringify(conversation));
-      formData.append('inviteId', currentChannel?.customerId ?? '');
-      formData.append('channelId', currentChannel?.id ?? '');
-      sendCampaign({
-        body: formData,
-      });
-      setActiveScreen(ActiveCampaignView.Campaign_List_View);
+      fetchSendCampaign(createCampaignResponse?.data?.data);
     } else if (createCampaignResponse?.isError) {
       setToastMsg({
         toast: true,
@@ -346,7 +378,35 @@ export const ChatDrawerForCreateCampaign: React.FC<
     }
   }, [createCampaignResponse]);
 
+  React.useEffect(() => {
+    if (updateCampaignResponse?.isSuccess && updateCampaignResponse?.data) {
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.SUCCESS,
+        msg: 'Campaign Updated Successfully',
+        title: ToastType.SUCCESS,
+      });
+      fetchSendCampaign(updateCampaignResponse?.data?.data);
+    } else if (updateCampaignResponse?.isError) {
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.ERROR,
+        msg:
+          //@ts-ignore
+          createCampaignResponse?.data?.message?.message ??
+          'Somthing Went Wrong',
+        title: ToastType.ERROR,
+      });
+    }
+    if (toastMsg) {
+      setTimeout(() => {
+        setToastMsg({ ...toastMsg, title: '', msg: '', toast: false });
+      }, 5000);
+    }
+  }, [updateCampaignResponse]);
+
   const fetchCampaignDetails = (id: string) => {
+    setSelctedCampaignId(id);
     fetchCampaignById({
       workspaceId,
       sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
@@ -378,6 +438,35 @@ export const ChatDrawerForCreateCampaign: React.FC<
       .catch((err) => {
         console.log('err: ', err);
       });
+  };
+
+  const CustomTextFieldProps = {
+    '& .MuiOutlinedInput-root': {
+      '& fieldset': {
+        borderColor: '#29346280',
+      },
+      '&:hover fieldset': {
+        borderColor: '#29346280',
+      },
+      '&.Mui-focused fieldset': {
+        borderColor: '#29346280',
+      },
+    },
+    '& .MuiInputLabel-root': {
+      color: '#1D1D22',
+      fontSize: 14,
+      fontFamily: theme.fontConfig.regular.fontFamily,
+      transform: 'translate(14px, 12px) scale(1)',
+      '&.Mui-focused': {
+        fontFamily: theme.fontConfig.semiBold.fontFamily,
+        color: '#1D1D22',
+        fontSize: 12,
+        transform: 'translate(14px, -6px) scale(0.75)',
+      },
+      '&.MuiInputLabel-shrink': {
+        transform: 'translate(14px, -6px) scale(0.75)',
+      },
+    },
   };
 
   const renderUploadModal = () => {
@@ -474,7 +563,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                   onMouseDown={handleMouseDown}
                   onWheel={handleWheel}
                   ref={cropperRef}
-                  style={{height: cropperHeight, width: cropperWidth}}
+                  style={{ height: cropperHeight, width: cropperWidth }}
                 />
                 <div className="campaign-zoom-container">
                   <div
@@ -586,12 +675,12 @@ export const ChatDrawerForCreateCampaign: React.FC<
         </div>
         {activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW ? (
           <div className="content-section">
-            <div
+            {/* <div
               className="comms-font-size-regular"
-              style={theme.fontConfig.semiBold}
+              style={{ ...theme.fontConfig.semiBold, lineHeight: '17px' }}
             >
               Campaign Details
-            </div>
+            </div> */}
             <div className="content-container">
               <div className="content-left-container">
                 <div
@@ -599,6 +688,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                     ...theme.fontConfig.semiBold,
                     ...globalStyles.font12,
                     ...globalStyles.mB8,
+                    lineHeight: '17px',
                   }}
                 >
                   Campaign Image
@@ -619,9 +709,8 @@ export const ChatDrawerForCreateCampaign: React.FC<
                     style: { fontSize: 14 },
                     maxLength: 100,
                   }}
-                  InputLabelProps={{ style: { fontSize: 14 } }}
-                  InputProps={{
-                    sx: { borderRadius: '10px' },
+                  InputLabelProps={{
+                    style: { fontSize: 14, lineHeight: '17px' },
                   }}
                   label={'Campaign Name'}
                   name={'Campaign Name*'}
@@ -635,6 +724,17 @@ export const ChatDrawerForCreateCampaign: React.FC<
                   className="text-input"
                   style={{
                     fontFamily: theme.fontConfig.regular.fontFamily,
+                    height: 44,
+                  }}
+                  sx={CustomTextFieldProps}
+                  InputProps={{
+                    sx: {
+                      borderRadius: '6px',
+                      height: '42px',
+                      borderColor: '#29346280',
+                    },
+                    startAdornment: null,
+                    endAdornment: null,
                   }}
                   error={false}
                   helperText={null}
@@ -643,14 +743,14 @@ export const ChatDrawerForCreateCampaign: React.FC<
                   variant="outlined"
                   inputProps={{
                     style: { fontSize: 14 },
-                    maxLength: 150,
+                    maxLength: 200,
                   }}
                   InputLabelProps={{ style: { fontSize: 14 } }}
                   InputProps={{
-                    sx: { borderRadius: '10px' },
+                    sx: { borderRadius: '6px', borderColor: '#29346280' },
                   }}
                   multiline
-                  rows={5}
+                  rows={4}
                   label={'Description'}
                   name={'Description'}
                   id={'description*'}
@@ -666,8 +766,94 @@ export const ChatDrawerForCreateCampaign: React.FC<
                   }}
                   fullWidth
                   error={false}
+                  sx={CustomTextFieldProps}
                   helperText={null}
                 />
+                <div
+                  style={{
+                    ...theme.fontConfig.semiBold,
+                    lineHeight: '16px',
+                    ...globalStyles.mB12,
+                    ...globalStyles.mT20,
+                    ...globalStyles.font12,
+                  }}
+                >
+                  Campaign Type
+                </div>
+                <RadioGroup
+                  row
+                  name="campaign-type-radio"
+                  value={selectedCampaignType}
+                  defaultValue={selectedCampaignType}
+                  onChange={(e) => setSelectedCampaignType(e?.target?.value)}
+                >
+                  <FormControlLabel
+                    value="order"
+                    style={{ alignItems: 'flex-start' }}
+                    control={
+                      <Radio
+                        style={{ zIndex: 20, fontSize: 20, color: '#32A7E8' }}
+                        checked={selectedCampaignType === 'order'}
+                      />
+                    }
+                    label={
+                      <div style={{ ...globalStyles.flexColumn }}>
+                        <div
+                          style={{
+                            ...theme.fontConfig.semiBold,
+                            ...globalStyles.font14,
+
+                            lineHeight: '19px',
+                          }}
+                        >
+                          Book Order
+                        </div>
+                        <div
+                          style={{
+                            ...theme.fontConfig.regular,
+                            ...globalStyles.font12,
+                          }}
+                        >
+                          Display products with prices for your buyers to place
+                          orders
+                        </div>
+                      </div>
+                    }
+                  />
+                  <FormControlLabel
+                    value="enquiry"
+                    style={{ alignItems: 'flex-start' }}
+                    control={
+                      <Radio
+                        style={{ zIndex: 20, fontSize: 20, color: '#32A7E8' }}
+                        checked={selectedCampaignType === 'enquiry'}
+                      />
+                    }
+                    label={
+                      <div style={{ ...globalStyles.flexColumn }}>
+                        <div
+                          style={{
+                            ...theme.fontConfig.semiBold,
+                            ...globalStyles.font14,
+
+                            lineHeight: '19px',
+                          }}
+                        >
+                          Book Enquires
+                        </div>
+                        <div
+                          style={{
+                            ...theme.fontConfig.regular,
+                            ...globalStyles.font12,
+                          }}
+                        >
+                          Display products without prices for your buyers to
+                          enquire about prices
+                        </div>
+                      </div>
+                    }
+                  />
+                </RadioGroup>
               </div>
               <div className="content-right-container">
                 <div className="preview-container">
@@ -748,7 +934,9 @@ export const ChatDrawerForCreateCampaign: React.FC<
                               ...globalStyles.mT12,
                             }}
                           >
-                            {currentChannel.channelName}
+                            {loggedInUserType === 'distributor'
+                              ? selectedSeller?.spaceName
+                              : workspace?.spaceName}
                           </div>
                           {!_.isEmpty(campaignName) ? (
                             <div
@@ -782,7 +970,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                                 wordWrap: 'break-word',
                               }}
                             >
-                              {campaignDescription}
+                              {`Amazing Offer on ${campaignDescription}`}
                             </div>
                           ) : (
                             <div
@@ -793,6 +981,14 @@ export const ChatDrawerForCreateCampaign: React.FC<
                               }}
                               className="content-grey"
                             >
+                              <span
+                                style={{
+                                  ...theme.fontConfig.regular,
+                                  color: theme.text.primary,
+                                }}
+                              >
+                                Amazing Offer on{' '}
+                              </span><br/>
                               Enter campaign description here…
                             </div>
                           )}
@@ -807,6 +1003,16 @@ export const ChatDrawerForCreateCampaign: React.FC<
                           </div>
                         </div>
 
+                        <div className="hr-line" style={globalStyles.mT12} />
+                        <div
+                          className="bottom-button"
+                          style={{
+                            ...theme.fontConfig.semiBold,
+                            ...globalStyles.font14,
+                          }}
+                        >
+                          Know More
+                        </div>
                         <div className="hr-line" />
                         <div
                           className="bottom-button"
@@ -815,7 +1021,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                             ...globalStyles.font14,
                           }}
                         >
-                          Get Quotation
+                          May Be Later
                         </div>
                       </div>
                     </div>
@@ -869,7 +1075,9 @@ export const ChatDrawerForCreateCampaign: React.FC<
           }}
         >
           {activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW
-            ? 'Create & Send Campaign'
+            ? fileData?.uri?.startsWith('https')
+              ? 'Update & Send Campaign'
+              : 'Create & Send Campaign'
             : ' Continue'}
         </div>
       </div>
@@ -977,14 +1185,16 @@ export const ChatDrawerForCreateCampaign: React.FC<
             </div>
           </>
         ) : (
-          <div className="close-icon">
-            <COMMS_SVGS.CloseCross
-              height={12}
-              color={colors.gray.primary}
-              onClick={cancelUpload}
-              style={{ cursor: 'pointer' }}
-            />
-          </div>
+          !fileData?.uri?.startsWith('https') && (
+            <div className="close-icon">
+              <COMMS_SVGS.CloseCross
+                height={12}
+                color={colors.gray.primary}
+                onClick={cancelUpload}
+                style={{ cursor: 'pointer' }}
+              />
+            </div>
+          )
         )}
       </div>
     ) : (
@@ -1034,7 +1244,11 @@ export const ChatDrawerForCreateCampaign: React.FC<
   };
 
   return (
-    <DrawerWrapper open={actionDrawer.open} onClose={onCloseActionDrawer}>
+    <DrawerWrapper
+      open={actionDrawer.open}
+      onClose={onCloseActionDrawer}
+      width={'62%'}
+    >
       {renderView(activeScreen)}
       <Modal
         open={openUploadModal}

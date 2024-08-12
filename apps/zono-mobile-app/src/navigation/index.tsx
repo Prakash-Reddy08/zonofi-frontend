@@ -1,12 +1,12 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { NavigationContainer } from '@react-navigation/native';
 import { AuthStack } from './auth-stack';
-import { Linking, Text } from 'react-native';
+import { Linking } from 'react-native';
 import { QuickLinksStack } from './quick-links-stack';
 import {
   ConnectivityComponent,
-  InviteUserType,
   SharedIntentModal,
+  Text,
   ZONOAPPROUTES,
   extractIdsFromUrl,
   navigationRef,
@@ -15,7 +15,6 @@ import {
 } from '@zonofi/zono-app';
 import { CartStack } from './cart-stack';
 import { OrderStack } from './order-stack';
-import { ReturnStack } from './returns-stack';
 import { AccountStack } from './account-stack';
 import {
   dispatch,
@@ -24,7 +23,6 @@ import {
   getWorkspace,
   updateChannelMemberInvite,
   useAppSelector,
-  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   BottomSheetModal,

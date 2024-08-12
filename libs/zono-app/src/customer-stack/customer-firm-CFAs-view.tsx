@@ -1,11 +1,5 @@
 import React, { useState, useCallback, useMemo, useEffect } from 'react';
-import {
-  ScrollView,
-  View,
-  Text,
-  FlatList,
-  TouchableOpacity,
-} from 'react-native';
+import { ScrollView, View, FlatList, TouchableOpacity } from 'react-native';
 import { Strings } from '../constants';
 import { SVGS } from '../assets';
 import { Divider } from 'react-native-paper';
@@ -17,7 +11,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
-import { EmptyStateView } from '../common';
+import { EmptyStateView, Text } from '../common';
 
 interface Division {
   id: any;

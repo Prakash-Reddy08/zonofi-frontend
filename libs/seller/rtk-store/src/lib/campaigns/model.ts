@@ -77,9 +77,16 @@ export interface CampaignRequest {
   workspaceId: string;
   sellerWorkspaceId: string;
 }
-
-export interface SendCampaignRequest {
-  body: any;
+interface UpdateCampaignBodyRequest {
+  name?: string;
+  type?: string;
+  description?: string;
+  productVariants?: number[];
 }
 
-export interface SendCampaignResponse {}
+export interface UpdateCampaignRequest {
+  campaignId: string;
+  workspaceId: string;
+  sellerWorkspaceId: string;
+  body: UpdateCampaignBodyRequest;
+}

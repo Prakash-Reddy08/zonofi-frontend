@@ -1,30 +1,38 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import {
-  ActionDrawer,
-  ChatActionType,
-  Media,
-  MessageEnvelope,
-  UserData,
-} from './model';
+import { ActionDrawer } from './model';
 import { UnreadMessageCount } from '../helpers';
 import _ from 'lodash';
 import uuid from 'react-native-uuid';
+import {
+  ChatActionType,
+  Media,
+  MessageActionType,
+  MessageEnvelope,
+  MsgUsrData,
+} from '@zonofi/common';
 
 export const MESSAGE_FEATURE_KEY = 'msgData';
 
+interface SelectedMessageAction {
+  action: null | MessageActionType;
+  envelope: MessageEnvelope | undefined;
+  isLoading?: boolean;
+}
 export interface MsgState {
   messages: { [channel: string]: MessageEnvelope[] };
   msgPagination: { [channel: string]: boolean };
   typingIndicator: { [chnlId: string]: { [userId: string]: string | null } };
   typingIndicatorTimeout: number;
-  usersMetaData: { [userId: string]: UserData };
+  usersMetaData: { [userId: string]: MsgUsrData };
   unreadMessageCount: Record<string, UnreadMessageCount>;
   hasUnreadMessage: { channel: boolean; thread: boolean };
   chatActionDrawer: ActionDrawer;
   scrollToBottom: boolean;
   deleteMessage?: MessageEnvelope;
   forwardMessage?: MessageEnvelope;
+  selectedMessage?: SelectedMessageAction;
+  showLoader: boolean;
 }
 
 export const initialMsgState: MsgState = {
@@ -45,6 +53,7 @@ export const initialMsgState: MsgState = {
   },
   scrollToBottom: false,
   forwardMessage: undefined,
+  showLoader: false,
 };
 
 export const msgSlice = createSlice({
@@ -83,7 +92,7 @@ export const msgSlice = createSlice({
       const updated = { ...typingIndicator, ...action.payload };
       state.typingIndicator = updated;
     },
-    addUserMetaData(state, action: PayloadAction<UserData>) {
+    addUserMetaData(state, action: PayloadAction<MsgUsrData>) {
       state.usersMetaData[action.payload.id] = action.payload;
     },
     upsertMessage(state, action: PayloadAction<Partial<MessageEnvelope>>) {
@@ -207,6 +216,12 @@ export const msgSlice = createSlice({
     ) {
       state.forwardMessage = action.payload;
     },
+    updateSelectedMessage(state, action: PayloadAction<SelectedMessageAction>) {
+      state.selectedMessage = action.payload;
+    },
+    updateShowLoader(state, action: PayloadAction<boolean>) {
+      state.showLoader = action.payload;
+    },
   },
 });
 
@@ -225,6 +240,8 @@ export const {
   closeChatActionDrawer,
   updateDeleteMessage,
   updateForwardMessage,
+  updateSelectedMessage,
+  updateShowLoader,
 } = msgSlice.actions;
 
 export const getMsgSliceState = (rootState: RootState): MsgState =>
@@ -296,4 +313,14 @@ export const getDeleteMessage = createSelector(
 export const getForwardMessage = createSelector(
   getMsgSliceState,
   (state) => state.forwardMessage
+);
+
+export const getSelectedMessage = createSelector(
+  getMsgSliceState,
+  (state) => state.selectedMessage
+);
+
+export const getShowLoader = createSelector(
+  getMsgSliceState,
+  (state) => state.showLoader
 );

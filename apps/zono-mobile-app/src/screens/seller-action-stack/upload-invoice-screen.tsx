@@ -3,6 +3,7 @@ import { UploadToS3 } from '@zonofi/common';
 import {
   DocumentMimeTypes,
   ErrorVariants,
+  closeChatActionDrawer,
   InvoiceParsedDataResponse,
   OrderStatusEnum,
   dispatch,
@@ -36,6 +37,7 @@ import {
   getFileSize,
   globalStyles,
   parseDate,
+  Text,
 } from '@zonofi/zono-app';
 import { isEmpty, isUndefined } from 'lodash';
 import React from 'react';
@@ -43,7 +45,6 @@ import {
   Alert,
   Platform,
   ScrollView,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -703,6 +704,9 @@ export const UploadInvoiceScreen: React.FC<
     } else {
       getOrders();
     }
+  }, [route?.params]);
+
+  React.useEffect(() => {
     if (route.params?.isFromSharedIntent && sharedIntent) {
       const updatedUploadedFile = async () => {
         const fileData = await ReactNativeBlobUtil.fs.readFile(
@@ -719,7 +723,7 @@ export const UploadInvoiceScreen: React.FC<
       };
       updatedUploadedFile();
     }
-  }, [route?.params]);
+  }, [route?.params?.isFromSharedIntent, sharedIntent]);
 
   const InvoiceDocument = () => (
     <View
@@ -802,6 +806,13 @@ export const UploadInvoiceScreen: React.FC<
     ]
   );
 
+  const onGoBack = () => {
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+      dispatch(closeChatActionDrawer());
+    }
+  };
+
   return (
     <View
       style={[
@@ -812,7 +823,7 @@ export const UploadInvoiceScreen: React.FC<
       ]}
     >
       <TopHeader
-        onGoBack={navigation.canGoBack() && navigation.goBack}
+        onGoBack={onGoBack}
         headerText={Strings.UPLOAD_INVOICE}
         subHeaderText={`Threads / ${subHeaderText}`}
       />

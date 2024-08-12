@@ -1,15 +1,14 @@
 import {
   CumulativeCampaignDetails,
   dispatch,
-  getCampaigns,
   updateSelectedPrincipal,
-  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
-import { Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { Image, ScrollView, TouchableOpacity, View } from 'react-native';
 import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { useNavigation } from '@react-navigation/native';
+import { Text } from '../common';
 
 const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.9;
 
@@ -38,51 +37,45 @@ export const PromotionsView: React.FC<Props> = ({ campaigns }) => {
     });
   };
 
-  return (
-    <>
-      {campaigns?.length > 0 ? (
-        <ScrollView
-          style={[globalStyles.mT16]}
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ gap: 12, alignItems: 'center' }}
+  return campaigns?.length > 0 ? (
+    <ScrollView
+      style={[globalStyles.mT16]}
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={{ gap: 12, alignItems: 'center' }}
+    >
+      {campaigns?.map((campaign, index) => (
+        <TouchableOpacity
+          key={index}
+          activeOpacity={1}
+          onPress={() => {
+            handleCampaign(campaign);
+          }}
         >
-          {campaigns?.map((campaign, index) => (
-            <TouchableOpacity
-              key={index}
-              activeOpacity={1}
-              onPress={() => {
-                handleCampaign(campaign);
-              }}
-            >
-              <Image
-                key={index}
-                source={{ uri: campaign.imgUrl }}
-                style={[
-                  {
-                    borderRadius: 4,
-                    width: IMAGE_DIMENTION,
-                    aspectRatio: 3 / 2,
-                  },
-                ]}
-                resizeMode="stretch"
-              />
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
-      ) : (
-        <View
-          style={[globalStyles.flex1, globalStyles.flexColAlCenterJcCenter]}
-        >
-          <Text
+          <Image
+            key={index}
+            source={{ uri: campaign.imgUrl }}
             style={[
-              globalStyles.ttHovesMedium16,
-              { color: colors['lightTheme'].textPrimary },
+              {
+                borderRadius: 4,
+                width: IMAGE_DIMENTION,
+                aspectRatio: 3 / 2,
+              },
             ]}
-          >
-            {Strings.NO_PROMOTION_FOUND}
-          </Text>
-        </View>
-      )}
-    </>
+            resizeMode="stretch"
+          />
+        </TouchableOpacity>
+      ))}
+    </ScrollView>
+  ) : (
+    <View style={[globalStyles.flex1, globalStyles.flexColAlCenterJcCenter]}>
+      <Text
+        style={[
+          globalStyles.ttHovesMedium16,
+          { color: colors['lightTheme'].textPrimary },
+        ]}
+      >
+        {Strings.NO_PROMOTION_FOUND}
+      </Text>
+    </View>
   );
 };

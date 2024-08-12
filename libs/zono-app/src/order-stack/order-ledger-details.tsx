@@ -1,13 +1,14 @@
-import { Text, TextStyle, View, ViewStyle } from 'react-native';
+import { TextStyle, View, ViewStyle } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
 import { Divider } from 'react-native-paper';
-import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount } from '@zonofi/common';
 import {
   HeaderWithSub,
   ThreeVerticalSectionsCard,
 } from '../bottom-navigation-stack';
 import { StyleProp } from 'react-native';
+import { Text } from '../common';
 
 interface OrderLedgerDetailsProps {
   legderData: {

@@ -206,7 +206,9 @@ export interface DatePickerState {
 export interface ConversationModalRef {
   onDeleteMessage: () => void;
   onForwardMessage: () => void;
+  onCreateOrder: () => void;
   onZoomImage: (url: string) => void;
+  onCreateIssue: () => void;
 }
 
 export interface ThreadScreenModalRef {

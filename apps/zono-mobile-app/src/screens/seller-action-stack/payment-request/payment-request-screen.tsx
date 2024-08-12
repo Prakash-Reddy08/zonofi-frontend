@@ -1,4 +1,4 @@
-import React, { useMemo, useCallback } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { View, Animated as RNAnimated } from 'react-native';
 import {
   ACTUAL_WIDTH,
@@ -35,7 +35,7 @@ export const PaymentRequestScreen: React.FC<
     []
   );
 
-  const FirstRoute = useCallback(() => {
+  const FirstRoute = () => {
     return (
       <PaymentRequestView
         navigation={navigation}
@@ -47,16 +47,16 @@ export const PaymentRequestScreen: React.FC<
         screen={'paymentview'}
       />
     );
-  }, [navigation, channelName]);
+  };
 
-  const SecondRoute = useCallback(() => {
+  const SecondRoute = () => {
     return (
       <FromInvoicesRequestView
         navigation={navigation}
         channelName={channelName}
       />
     );
-  }, [navigation, channelName]);
+  };
 
   const renderFirm = useCallback(
     (route: { key: string }) => {

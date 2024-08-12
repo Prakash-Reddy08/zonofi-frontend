@@ -179,6 +179,9 @@ export interface ERPMappingSuggested {
   sku?: string;
   buyingPrice?: number;
   sellingPrice?: number;
+
+  packSize?: number;
+  productId?: number;
 }
 
 export interface BulkImportDataMdmerror {
@@ -207,6 +210,7 @@ export interface BulkImport {
   createdAt: string;
   totalRecords: number;
   processedRecords: number;
+  notProcessedRecords: string;
   failedRecords: number;
   successfulRecords: number;
   status: BulkImportStatus;
@@ -441,10 +445,10 @@ export interface DownloadErpFileRequest {
 }
 
 export interface DownloadErpFileResponse {
-  sellerWorkspaceId: string
+  sellerWorkspaceId: string;
   data: {
     signedUrl: {
-      signedURL: string
-    }
-  }
+      signedURL: string;
+    };
+  };
 }

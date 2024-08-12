@@ -17,9 +17,7 @@ import {
   useLogZoAIActionsMutation,
   getUserData,
   getZoeyChannel,
-  MessagePayload,
   getChatActionDrawer,
-  ChatActionType,
   OrderStatusEnum,
   MessageType,
   OrderImportSourceEnum,
@@ -35,7 +33,11 @@ import {
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import moment from 'moment';
 import { ChatActionViewOrderDrawer } from '@zonofi/communication-chats-stack';
-import { getFormattedAmount } from '@zonofi/common';
+import {
+  ChatActionType,
+  getFormattedAmount,
+  MessagePayload,
+} from '@zonofi/common';
 import { OrderStatusTags } from '@zonofi/commerce-common';
 
 export const PendingSubmittedOrders: React.FC = () => {
