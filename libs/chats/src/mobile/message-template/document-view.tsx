@@ -69,5 +69,6 @@ const styles = StyleSheet.create({
   },
   fileContainer: {
     gap: 4,
+    flexWrap: 'wrap',
   },
 });
