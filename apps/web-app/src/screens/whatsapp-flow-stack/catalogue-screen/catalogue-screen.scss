@@ -11,7 +11,9 @@
 .main-section {clear: both; margin: 64px 0 69px; padding: 0 14px;}
 .order_item_sec {padding: 0;margin: 54px 0 0;}
 .order_item_sec .item_list {background: #fff;	border: 1px solid #F1F2F4;	padding: 12px;	border-radius: 12px;margin: 0 0 8px; display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 6px;}
-.order_item_sec .item_list .sku {padding: 0; margin: 0; font-size: 12px; color: #8590A2; font-weight: 600; text-transform: uppercase;}
+.order_item_sec .item_list .sku {padding: 0 0 4px; margin: 0; font-size: 12px; color: #8590A2; font-weight: 600; text-transform: uppercase;}
+.offer_sticker {background: #E8D6FE;font-size: 9px;color: #8C3CFF;padding: 2px 4px;border-radius: 2px;margin: 0 0 0 2px;}
+.offer_sticker img {position: relative;	top: 2px;}
 .order_item_sec .item_list h4 {padding: 0 0 4px; margin: 0; font-size: 14px; color: #091E42; font-weight: 600; line-height: 16px;}
 .order_item_sec .item_list .price_sec {padding: 0; margin: 0; display: flex; align-items: center;}
 .order_item_sec .item_list .price_sec .buyingprice {color: #091E42;font-size: 14px; line-height: 22px; padding: 0; margin: 0; font-weight: 600;}
@@ -31,9 +33,9 @@
 .catalogue_footer_sec_list .left h5 {padding: 0;margin: 0;font-size: 14px;font-weight: 600;}
 .catalogue_footer_sec_list .left p {padding: 0;	margin: 0;font-size: 12px;font-weight: 400;}
 .catalogue_footer_sec_list .right {	padding: 0;	margin: 0;}
-.catalogue_footer_sec_list .right .ViewCart {line-height: 28px;	cursor: pointer;}
+.catalogue_footer_sec_list .right .ViewCart {line-height: 28px;	cursor: pointer; font-weight: 600; font-size: 16px;}
 .catalogue_footer_sec_list .right .svg-icon {filter: invert(100%) sepia(0%) saturate(0%) hue-rotate(180deg) brightness(100%) contrast(100%);padding-left: 4px;position: relative;top: 2px;}
-.order_item_cat {padding: 0;margin: 0;display: flex;align-items: center;gap: 10px;height: 54px;   position: fixed; background: #F1F2F4; width: 100%;}
+.order_item_cat {padding: 0;margin: 0;display: flex;align-items: center;gap: 10px;height: 54px;   position: fixed; background: #F1F2F4; width: 100%; z-index: 9;}
 .order_item_cat .cat_scroll_section .order_cat {padding: 0px 12px;border-radius: 20px;color: #626F86;font-size: 14px;border: 1px solid #626F86;font-weight: 600;line-height: 20px;height: 30px;cursor: pointer; flex-shrink: 0;}
 .order_item_cat .order_cat:hover {background: #000;color: #fff;}
 .order_item_cat .select {padding-right: 10px;margin-right: 0;border-right: 1px solid #ccc;}
@@ -41,4 +43,3 @@
 .order_item_cat .select .order_cat .ordercat_close {width: 16px;height: 16px;background: #fff;color: #000;line-height: 12px;text-align: center;margin-left: 8px;border-radius: 50%;font-weight: 400;font-size: 14px;}
 .order_item_cat .select .order_cat:hover {background: #000; color: #fff;}
 .cat_scroll_section {display: flex;	align-items: center;gap: 10px;overflow-x: scroll;flex-wrap: nowrap;	width: 100%;padding-right: 20px;}
-

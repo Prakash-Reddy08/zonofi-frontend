@@ -80,7 +80,8 @@ export const WEBROUTES = {
   UPI_QR_CODE_SCREEN: '/scan-qr',
   ORDER: '/order',
   REVIEW_INVOICES: '/review-invoices',
-  CATALOGUE:'/catalogue'
+  CATALOGUE:'/catalogue',
+  ORDER_SUCCESSFULL:'/order-successfull',
 };
 
 export const SELLER_NATIVE_APP_ROUTES = {

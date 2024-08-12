@@ -211,7 +211,7 @@ export const CatalogueScreen:React.FC = (props: Props) =>{
                orderItems.map((item, index) => (
                 <div className='item_list' key={item.sku}>
                   <div className="left">
-                      <p className='sku'>SKU : {item.sku}</p>
+                      <p className='sku'>SKU: {item.sku}<span className='offer_sticker'><img height={10} src={SVGS.DiscountIconFindProduct} /> BUY 60 QTY, 5% OFF</span></p>
                       <h4 className='title'>{item.title}</h4>
                       <div className='price_sec'>
                       <p className='buyingprice'><span>₹</span>{item.buyingPrice}</p>
