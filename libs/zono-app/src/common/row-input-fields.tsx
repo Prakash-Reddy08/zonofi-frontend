@@ -1,6 +1,7 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
 import { globalStyles, colors } from '../styles';
+import { Text } from './text';
 
 interface RowInputFieldsProps {
   fields: {

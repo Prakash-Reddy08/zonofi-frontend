@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
 import moment from 'moment';
 import { PaymentInvoiceView } from './payment-invoice-view';
 import {
@@ -17,6 +17,7 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
+import { Text } from '../../common';
 
 interface FromInvoicesRequestViewProps {
   navigation: any;

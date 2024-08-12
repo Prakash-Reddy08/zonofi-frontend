@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, Image } from 'react-native';
+import { View, TouchableOpacity, Image } from 'react-native';
 import {
   Avatar,
   SVGS,
@@ -10,6 +10,7 @@ import {
 } from '@zonofi/zono-app';
 import { Divider } from 'react-native-paper';
 import { PrincipalInvite } from '@zonofi/seller-rtk-store';
+import { Text } from '../common';
 
 interface InviteItem extends PrincipalInvite {
   selected?: boolean;

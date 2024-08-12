@@ -1,10 +1,8 @@
 import { BottomTabNavigationOptions } from '@react-navigation/bottom-tabs';
 import React from 'react';
-import { Pressable, View, Text } from 'react-native';
+import { Pressable } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { SVGS } from '../assets';
 import { Tooltip } from '@rneui/themed';
-import { Strings } from '../constants';
 import { ReturnTabIcon } from './return-tab-icon';
 import { ComingSoonTooltipContent } from './coming-soon-tooltip-content';
 

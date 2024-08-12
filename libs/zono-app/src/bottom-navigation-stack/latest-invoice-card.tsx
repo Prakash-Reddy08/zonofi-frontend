@@ -1,11 +1,10 @@
 import React from 'react';
-import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import Icon from 'react-native-easy-icon';
 import { ThreeVerticalSectionsCard } from './three-vertical-sections-card';
 import { HeaderWithSub } from './header-with-sub';
 import { Strings } from '../constants';
-import { DownloadButton } from '../common';
+import { DownloadButton, Text } from '../common';
 import { Invoice } from '@zonofi/seller-rtk-store';
 import { getInvoiceStatus, getInvoiceStyle } from '../helpers';
 import UltimateConfig from 'react-native-ultimate-config';

@@ -1,9 +1,10 @@
-import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { getCalculatedAmount } from '@zonofi/common';
 import _, { isEmpty } from 'lodash';
 import { Strings } from '../constants';
 import { ImportSourceEnum, InviteUserType } from '../types';
+import { Text } from '../common';
 
 interface POProductInfoProps {
   name: string;

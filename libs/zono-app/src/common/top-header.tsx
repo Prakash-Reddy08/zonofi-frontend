@@ -13,7 +13,6 @@ import {
   LayoutChangeEvent,
   StatusBar,
   StyleProp,
-  Text,
   TouchableOpacity,
   View,
   ViewStyle,
@@ -27,6 +26,7 @@ import { colors, globalStyles } from '../styles';
 import { titleTruncate } from '@zonofi/common';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Toast } from './toast';
+import { Text } from './text';
 
 export interface TopHeaderProps {
   // Navigation

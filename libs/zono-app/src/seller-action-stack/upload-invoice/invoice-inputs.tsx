@@ -2,16 +2,16 @@ import React from 'react';
 import { formatToIndianCurrency, valueRequired } from '../../helpers';
 import { OrderNumbers, UploadInvoiceInputs } from './interface';
 import { InputKeyboardType } from '../../types';
-import { ActivityIndicator, View } from 'react-native';
+import { View } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
-import { AnimatedTextInput } from '../../common';
+import { AnimatedTextInput, Text } from '../../common';
 import { DatePickerInput } from 'react-native-paper-dates';
 import { Picker } from '@react-native-picker/picker';
-import { Text } from 'react-native';
 import Icon from 'react-native-easy-icon';
+
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
 interface InvoiceInputsProps {
@@ -40,7 +40,7 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
   };
 
   const inputs = React.useMemo(() => {
-    let items: any[] = [
+    const items: any[] = [
       {
         type: 'text',
         key: 'invoiceNumber',

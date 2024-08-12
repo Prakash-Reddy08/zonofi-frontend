@@ -3,13 +3,10 @@ import { colors, globalStyles } from '../../styles';
 import { RecentSearchTypes } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import { TouchableOpacity } from 'react-native';
-import { Text } from 'react-native';
 import { ActivityIndicator } from 'react-native';
-import { AnimatedSearchBar } from '../../common';
+import { AnimatedSearchBar, Text } from '../../common';
 import { Strings } from '../../constants';
 import { Divider } from 'react-native-paper';
-import { ScrollView } from 'react-native';
-import { SharedIntentActionType } from '../../types';
 
 interface ThreadSelectionViewProps {
   title: string;
@@ -67,35 +64,32 @@ export const ThreadSelectionView: React.FC<ThreadSelectionViewProps> = ({
             </Text>
           </View>
 
-          {!!rightText && (
-            <>
-              {loading ? (
-                <ActivityIndicator
-                  size={'small'}
-                  color={colors['lightTheme'].brandiesBlue}
-                  style={[globalStyles.mR10]}
-                />
-              ) : (
-                <TouchableOpacity
-                  onPress={onRightPress}
-                  disabled={!isEnableRightPress}
+          {!!rightText &&
+            (loading ? (
+              <ActivityIndicator
+                size={'small'}
+                color={colors['lightTheme'].brandiesBlue}
+                style={[globalStyles.mR10]}
+              />
+            ) : (
+              <TouchableOpacity
+                onPress={onRightPress}
+                disabled={!isEnableRightPress}
+              >
+                <Text
+                  style={[
+                    globalStyles.ttHovesDemiBold16,
+                    {
+                      color: isEnableRightPress
+                        ? colors['lightTheme'].brandiesBlue
+                        : colors['lightTheme'].darkGrey,
+                    },
+                  ]}
                 >
-                  <Text
-                    style={[
-                      globalStyles.ttHovesDemiBold16,
-                      {
-                        color: isEnableRightPress
-                          ? colors['lightTheme'].brandiesBlue
-                          : colors['lightTheme'].darkGrey,
-                      },
-                    ]}
-                  >
-                    {rightText}
-                  </Text>
-                </TouchableOpacity>
-              )}
-            </>
-          )}
+                  {rightText}
+                </Text>
+              </TouchableOpacity>
+            ))}
         </View>
         <AnimatedSearchBar
           placeholder={Strings.SEARCH}

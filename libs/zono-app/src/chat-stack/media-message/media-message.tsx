@@ -1,4 +1,4 @@
-import { Text, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import React from 'react';
 import { displayDateTime, Media } from '@zonofi/common';
 import {
@@ -11,6 +11,7 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
+import { Text } from '../../common';
 
 interface Props {
   text?: string;

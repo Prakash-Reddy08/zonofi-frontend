@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
 import {
   Invoice,
   getAllSelectedItems,
@@ -14,7 +14,7 @@ import {
   ThreeVerticalSectionsCard,
 } from '../bottom-navigation-stack';
 import { SVGS } from '../assets';
-import { Tag } from '../common';
+import { Tag, Text } from '../common';
 import { Divider } from 'react-native-paper';
 import { camelCase, startCase } from 'lodash';
 import Icon from 'react-native-easy-icon';
@@ -38,7 +38,9 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
   onInfoCardPress,
 }) => {
   const allSelectedItems = useAppSelector(getAllSelectedItems);
-  const isSelected = allSelectedItems.some((selectedItem) => selectedItem.id === item.id);
+  const isSelected = allSelectedItems.some(
+    (selectedItem) => selectedItem.id === item.id
+  );
 
   const invoiceStatus = {
     PD: {

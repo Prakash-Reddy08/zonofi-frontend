@@ -1,7 +1,5 @@
 import {
-  dispatch,
   getUserData,
-  updateTabsCurrentIndex,
   useAppSelector,
   useGetOrdersPlacedBySalesManMutation,
   useLazyGetAmountCollectedBySalesManQuery,
@@ -9,7 +7,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { SVGS } from '../assets';
 import { Strings, ZONOAPPROUTES } from '../constants';
 import { getCalculatedAmount } from '@zonofi/common';
@@ -18,6 +16,7 @@ import { SalesChartHeader } from './sales-chart-header';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { padStart } from 'lodash';
 import { DateRange } from '../types';
+import { Text } from '../common';
 
 interface Props {
   dateRange: DateRange;

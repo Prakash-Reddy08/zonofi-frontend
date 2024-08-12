@@ -1,5 +1,5 @@
+import { Text } from '../common';
 import { Strings } from '../constants';
-import { Text } from 'react-native';
 import { colors, globalStyles } from '../styles';
 
 export const ComingSoonTooltipContent: React.FC = () => {

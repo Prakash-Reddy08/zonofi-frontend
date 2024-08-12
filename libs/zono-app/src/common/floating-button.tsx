@@ -1,13 +1,13 @@
 import React from 'react';
 import {
   TouchableOpacity,
-  Text,
   StyleProp,
   ViewStyle,
   TextStyle,
   Animated,
 } from 'react-native';
 import { colors, globalStyles } from '../styles';
+import { Text } from './text';
 
 interface FloatingButtonProps {
   viewStyle?: StyleProp<ViewStyle>;

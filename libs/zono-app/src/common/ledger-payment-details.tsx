@@ -9,9 +9,9 @@ import { Divider } from 'react-native-paper';
 import { SVGS } from '../assets';
 import { getFormattedAmount } from '@zonofi/common';
 import { EmptyStateView } from './empty-state-view';
-import { Text } from 'react-native';
 import { OfflinePaymentDetails } from '@zonofi/seller-rtk-store';
 import { MutableRefObject } from 'react';
+import { Text } from './text';
 
 interface props {
   paymentDetailsResponse?: OfflinePaymentDetails;
@@ -245,7 +245,9 @@ export const LedgerPaymentDetails: React.FC<props> = (props) => {
                             <Text
                               style={[
                                 globalStyles.ttHovesMedium16,
-                                { color: colors['lightTheme'].primaryTextBlack },
+                                {
+                                  color: colors['lightTheme'].primaryTextBlack,
+                                },
                               ]}
                             >
                               {i?.invoice?.invoiceNumber ?? '-'}

@@ -1,10 +1,10 @@
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import React, { Ref } from 'react';
-import { AnimatedTextInput, BottomSheetModalWrapper } from '../common';
+import { AnimatedTextInput, BottomSheetModalWrapper, Text } from '../common';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { colors, globalStyles } from '../styles';
 import { Strings, ZONOAPPROUTES } from '../constants';
-import { Text, TouchableOpacity } from 'react-native';
+import { TouchableOpacity } from 'react-native';
 import { View } from 'react-native';
 import {
   AnimatedTextInputRef,

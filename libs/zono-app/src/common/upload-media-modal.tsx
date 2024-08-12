@@ -4,13 +4,13 @@ import {
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
 import React, { Ref } from 'react';
-import { BottomSheetModalWrapper } from '.';
+import { BottomSheetModalWrapper } from './bottom-sheet-modal-wrapper';
 import { colors, globalStyles } from '../styles';
 import { TouchableOpacity, View } from 'react-native';
-import { Text } from 'react-native';
 import { Strings } from '../constants';
 import { SVGS } from '../assets';
 import { Divider } from 'react-native-paper';
+import { Text } from './text';
 
 interface UploadMediaModalProps {
   // itemLevel || orderLevel

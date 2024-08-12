@@ -1,6 +1,7 @@
-import { Text, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
+import { Text } from './text';
 
 interface PoDetailsBottomSheetHeaderProps {
   handleCloseModalPress: () => void;
