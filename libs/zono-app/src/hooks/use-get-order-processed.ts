@@ -2,9 +2,7 @@ import {
   getCurrentChannel,
   getWorkspaceId,
   useAppSelector,
-  usePublishToBotMutation,
 } from '@zonofi/seller-rtk-store';
-import { getParsedText } from '../helpers/get-parsed-file-text';
 import { v4 as uuidv4 } from 'uuid';
 import React, { useCallback } from 'react';
 import { useParseFile, usePublishMessage } from '@zonofi/chats-native';
@@ -21,7 +19,6 @@ export const useGetOrderProcessed = ({
   const { onParseFile } = useParseFile(workspaceId);
   const { publishBotMessage } = usePublishMessage();
 
-  // const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
   const onParseFileSuccess = useCallback(
     (parsedText: string) => {
       const activity = {
@@ -40,42 +37,5 @@ export const useGetOrderProcessed = ({
 
   React.useEffect(() => {
     onParseFile(fileSource, contentType, onParseFileSuccess, onError);
-    // getParsedText({
-    //   fileSource,
-    //   contentType,
-    //   sellerWorkspaceId: workspaceId,
-    // })
-    //   .then((parsedText) => {
-    //     const formData = new FormData();
-    //     console.log('currentChannel => ', currentChannel);
-    //     formData.append(
-    //       'activity',
-    //       JSON.stringify({
-    //         type: 'create',
-    //         intent: 'order',
-    //         conversation: { id: uuidv4() },
-    //         channelId: currentChannel?.id,
-    //         inviteId: currentChannel?.customerId,
-    //         workspaceId: workspaceId,
-    //         text: parsedText,
-    //       })
-    //     );
-    //     postBotMessage({
-    //       body: { formData, sellerWorkspaceId: workspaceId },
-    //     });
-    //   })
-    //   .catch((error) => {
-    //     console.log(error);
-    //     onError();
-    //   });
   }, [fileSource, contentType]);
-
-  // React.useEffect(() => {
-  //   if (postBotMessageAPIResponse.isSuccess) {
-  //     onSuccess();
-  //   }
-  //   if (postBotMessageAPIResponse.isError) {
-  //     onError();
-  //   }
-  // }, [postBotMessageAPIResponse]);
 };

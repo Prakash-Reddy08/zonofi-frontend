@@ -1,12 +1,11 @@
 import React, { Ref } from 'react';
-import { TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View, Dimensions } from 'react-native';
 import {
   BottomSheetModal,
   BottomSheetView,
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
 import {
-  ACTUAL_WIDTH,
   BottomSheetModalWrapper,
   ErrorVariants,
   SVGS,
@@ -37,9 +36,10 @@ interface CreateOrderModalProps {
   onClose: () => void;
 }
 
+const { width, height } = Dimensions.get('screen');
 const pickerProps = {
-  width: ACTUAL_WIDTH * 0.5,
-  height: ACTUAL_WIDTH * 0.5,
+  width: width * 0.5,
+  height: height * 0.5,
   cropping: true,
   freeStyleCropEnabled: true,
   compressImageQuality: 0.8,
