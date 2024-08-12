@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { useCopilot } from 'react-native-copilot';
 import { Strings } from '../constants';
@@ -7,6 +7,7 @@ import { TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { storeDataInAsyncStorage } from '../helpers';
 import { AsyncStorageKeys } from '../types';
+import { Text } from './text';
 
 interface TourTooltipProps {
   emit: () => void;

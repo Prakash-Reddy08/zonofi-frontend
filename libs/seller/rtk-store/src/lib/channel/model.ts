@@ -414,3 +414,10 @@ export interface ParseFileRequest {
   sellerWorkspaceId: string;
   body: FormData;
 }
+
+export interface SendCampaignRequest {
+  body: any;
+  sellerWorkspaceId: string;
+}
+
+export interface SendCampaignResponse {}

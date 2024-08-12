@@ -1,4 +1,4 @@
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-easy-icon';
@@ -6,7 +6,7 @@ import { Strings, ZONOAPPROUTES } from '../constants';
 import React, { Ref, forwardRef, useMemo } from 'react';
 import { AppName, ImportSourceEnum, PoFileTemplateStatus } from '../types';
 import { ActivityIndicator, Divider } from 'react-native-paper';
-import { BottomSheetModalWrapper } from '../common';
+import { BottomSheetModalWrapper, Text } from '../common';
 import {
   getActivePoOrderFiles,
   getCurrentPOFile,

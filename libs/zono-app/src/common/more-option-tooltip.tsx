@@ -3,7 +3,6 @@ import {
   FlatList,
   Modal,
   Pressable,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -11,6 +10,7 @@ import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { MoreOptionToolTipItem } from '../types';
 import { Divider } from 'react-native-paper';
+import { Text } from './text';
 
 interface Props {
   showToolTip: boolean;

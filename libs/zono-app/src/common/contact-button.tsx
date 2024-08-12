@@ -1,8 +1,9 @@
 import React from 'react';
-import { TouchableOpacity, View, Text } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import { Strings } from '../constants';
+import { Text } from './text';
 
 interface ContactButtonProps {
   options: ('call' | 'message')[];

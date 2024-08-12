@@ -7,8 +7,7 @@ index 0000000..0d259dd
 +o/classes
 diff --git a/node_modules/@shopify/flash-list/android/build/.transforms/68bd378f3c6ee5c532337fbbf3c00930/transformed/classes/classes.dex b/node_modules/@shopify/flash-list/android/build/.transforms/68bd378f3c6ee5c532337fbbf3c00930/transformed/classes/classes.dex
 new file mode 100644
-index 0000000..042b723
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/.transforms/68bd378f3c6ee5c532337fbbf3c00930/transformed/classes/classes.dex differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/generated/source/buildConfig/debug/com/shopify/reactnative/flash_list/BuildConfig.java b/node_modules/@shopify/flash-list/android/build/generated/source/buildConfig/debug/com/shopify/reactnative/flash_list/BuildConfig.java
 new file mode 100644
 index 0000000..a57b19c
@@ -85,12 +84,10 @@ index 0000000..9e26dfe
 \ No newline at end of file
 diff --git a/node_modules/@shopify/flash-list/android/build/intermediates/compile_library_classes_jar/debug/classes.jar b/node_modules/@shopify/flash-list/android/build/intermediates/compile_library_classes_jar/debug/classes.jar
 new file mode 100644
-index 0000000..126c99c
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/intermediates/compile_library_classes_jar/debug/classes.jar differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/intermediates/compile_r_class_jar/debug/R.jar b/node_modules/@shopify/flash-list/android/build/intermediates/compile_r_class_jar/debug/R.jar
 new file mode 100644
-index 0000000..ea9a4da
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/intermediates/compile_r_class_jar/debug/R.jar differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/intermediates/compile_symbol_list/debug/R.txt b/node_modules/@shopify/flash-list/android/build/intermediates/compile_symbol_list/debug/R.txt
 new file mode 100644
 index 0000000..5347f17
@@ -2096,16 +2093,13 @@ index 0000000..4ee50b5
 \ No newline at end of file
 diff --git a/node_modules/@shopify/flash-list/android/build/intermediates/javac/debug/classes/com/shopify/reactnative/flash_list/BuildConfig.class b/node_modules/@shopify/flash-list/android/build/intermediates/javac/debug/classes/com/shopify/reactnative/flash_list/BuildConfig.class
 new file mode 100644
-index 0000000..dad3670
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/intermediates/javac/debug/classes/com/shopify/reactnative/flash_list/BuildConfig.class differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/intermediates/javac/debug/classes/com/shopify/reactnative/flash_list/CellContainer.class b/node_modules/@shopify/flash-list/android/build/intermediates/javac/debug/classes/com/shopify/reactnative/flash_list/CellContainer.class
 new file mode 100644
-index 0000000..5e99f32
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/intermediates/javac/debug/classes/com/shopify/reactnative/flash_list/CellContainer.class differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/intermediates/library_java_res/debug/res.jar b/node_modules/@shopify/flash-list/android/build/intermediates/library_java_res/debug/res.jar
 new file mode 100644
-index 0000000..52f99a9
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/intermediates/library_java_res/debug/res.jar differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/intermediates/local_only_symbol_list/debug/R-def.txt b/node_modules/@shopify/flash-list/android/build/intermediates/local_only_symbol_list/debug/R-def.txt
 new file mode 100644
 index 0000000..78ac5b8
@@ -2177,8 +2171,7 @@ index 0000000..3732634
 \ No newline at end of file
 diff --git a/node_modules/@shopify/flash-list/android/build/intermediates/runtime_library_classes_jar/debug/classes.jar b/node_modules/@shopify/flash-list/android/build/intermediates/runtime_library_classes_jar/debug/classes.jar
 new file mode 100644
-index 0000000..626d03f
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/intermediates/runtime_library_classes_jar/debug/classes.jar differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/intermediates/symbol_list_with_package_name/debug/package-aware-r.txt b/node_modules/@shopify/flash-list/android/build/intermediates/symbol_list_with_package_name/debug/package-aware-r.txt
 new file mode 100644
 index 0000000..8bad3c6
@@ -3634,284 +3627,214 @@ index 0000000..8bad3c6
 +xml rn_dev_preferences
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab
 new file mode 100644
-index 0000000..601bbbf
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.keystream b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.keystream
 new file mode 100644
-index 0000000..78b5533
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.keystream differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.keystream.len b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.keystream.len
 new file mode 100644
-index 0000000..8243ade
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.keystream.len differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.len b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.len
 new file mode 100644
-index 0000000..9e27f73
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.len differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.values.at b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.values.at
 new file mode 100644
-index 0000000..4341bcb
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.values.at differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab_i b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab_i
 new file mode 100644
-index 0000000..d0d3803
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab_i differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab_i.len b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab_i.len
 new file mode 100644
-index 0000000..131e265
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab_i.len differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab
 new file mode 100644
-index 0000000..254eac4
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.keystream b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.keystream
 new file mode 100644
-index 0000000..e032ee4
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.keystream differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.keystream.len b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.keystream.len
 new file mode 100644
-index 0000000..93e68eb
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.keystream.len differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.len b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.len
 new file mode 100644
-index 0000000..eb0b8a0
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.len differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.values.at b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.values.at
 new file mode 100644
-index 0000000..56876a5
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.values.at differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab_i b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab_i
 new file mode 100644
-index 0000000..da04c21
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab_i differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab_i.len b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab_i.len
 new file mode 100644
-index 0000000..131e265
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab_i.len differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab
 new file mode 100644
-index 0000000..3fcc6e2
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.keystream b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.keystream
 new file mode 100644
-index 0000000..e032ee4
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.keystream differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.keystream.len b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.keystream.len
 new file mode 100644
-index 0000000..93e68eb
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.keystream.len differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.len b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.len
 new file mode 100644
-index 0000000..eb0b8a0
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.len differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.values.at b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.values.at
 new file mode 100644
-index 0000000..acf28e1
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.values.at differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab_i b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab_i
 new file mode 100644
-index 0000000..da04c21
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab_i differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab_i.len b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab_i.len
 new file mode 100644
-index 0000000..131e265
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab_i.len differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab
 new file mode 100644
-index 0000000..b41d6b0
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.keystream b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.keystream
 new file mode 100644
-index 0000000..1f84353
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.keystream differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.keystream.len b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.keystream.len
 new file mode 100644
-index 0000000..a747334
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.keystream.len differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.len b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.len
 new file mode 100644
-index 0000000..01bdaa1
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.len differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.values.at b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.values.at
 new file mode 100644
-index 0000000..bd0acf5
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.values.at differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab_i b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab_i
 new file mode 100644
-index 0000000..9044d40
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab_i differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab_i.len b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab_i.len
 new file mode 100644
-index 0000000..131e265
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab_i.len differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab
 new file mode 100644
-index 0000000..6014ee8
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.keystream b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.keystream
 new file mode 100644
-index 0000000..0dd4239
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.keystream differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.keystream.len b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.keystream.len
 new file mode 100644
-index 0000000..4ead2e8
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.keystream.len differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.len b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.len
 new file mode 100644
-index 0000000..eb0b8a0
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.len differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.values.at b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.values.at
 new file mode 100644
-index 0000000..55ca71b
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.values.at differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab_i b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab_i
 new file mode 100644
-index 0000000..a972c97
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab_i differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab_i.len b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab_i.len
 new file mode 100644
-index 0000000..131e265
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab_i.len differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/java-sources-proto-map.tab b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/java-sources-proto-map.tab
 new file mode 100644
-index 0000000..bdf584a
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/java-sources-proto-map.tab differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/java-sources-proto-map.tab.keystream b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/java-sources-proto-map.tab.keystream
 new file mode 100644
-index 0000000..2826686
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/java-sources-proto-map.tab.keystream differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/java-sources-proto-map.tab.keystream.len b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/java-sources-proto-map.tab.keystream.len
 new file mode 100644
-index 0000000..1c209ae
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/java-sources-proto-map.tab.keystream.len differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/java-sources-proto-map.tab.len b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/java-sources-proto-map.tab.len
 new file mode 100644
-index 0000000..2a17e6e
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/java-sources-proto-map.tab.len differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/java-sources-proto-map.tab.values.at b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/java-sources-proto-map.tab.values.at
 new file mode 100644
-index 0000000..094397e
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/java-sources-proto-map.tab.values.at differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/java-sources-proto-map.tab_i b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/java-sources-proto-map.tab_i
 new file mode 100644
-index 0000000..59037d8
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/java-sources-proto-map.tab_i differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/java-sources-proto-map.tab_i.len b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/java-sources-proto-map.tab_i.len
 new file mode 100644
-index 0000000..131e265
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/java-sources-proto-map.tab_i.len differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab
 new file mode 100644
-index 0000000..5ee2706
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.keystream b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.keystream
 new file mode 100644
-index 0000000..eb880aa
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.keystream differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.keystream.len b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.keystream.len
 new file mode 100644
-index 0000000..a3e4d23
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.keystream.len differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.len b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.len
 new file mode 100644
-index 0000000..eb0b8a0
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.len differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.values.at b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.values.at
 new file mode 100644
-index 0000000..d404c7e
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.values.at differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab_i b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab_i
 new file mode 100644
-index 0000000..14e9800
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab_i differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab_i.len b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab_i.len
 new file mode 100644
-index 0000000..131e265
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab_i.len differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab
 new file mode 100644
-index 0000000..fb7a8a8
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.keystream b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.keystream
 new file mode 100644
-index 0000000..cc3ed54
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.keystream differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.keystream.len b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.keystream.len
 new file mode 100644
-index 0000000..fbd06d6
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.keystream.len differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.len b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.len
 new file mode 100644
-index 0000000..817b326
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.len differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.values.at b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.values.at
 new file mode 100644
-index 0000000..5aaf537
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.values.at differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab_i b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab_i
 new file mode 100644
-index 0000000..b0602eb
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab_i differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab_i.len b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab_i.len
 new file mode 100644
-index 0000000..131e265
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab_i.len differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab
 new file mode 100644
-index 0000000..c4c48df
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.keystream b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.keystream
 new file mode 100644
-index 0000000..0baa2e0
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.keystream differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.keystream.len b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.keystream.len
 new file mode 100644
-index 0000000..b730b19
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.keystream.len differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.len b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.len
 new file mode 100644
-index 0000000..93a595b
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.len differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.values.at b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.values.at
 new file mode 100644
-index 0000000..d581e87
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.values.at differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab_i b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab_i
 new file mode 100644
-index 0000000..ec15001
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab_i differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab_i.len b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab_i.len
 new file mode 100644
-index 0000000..131e265
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab_i.len differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab
 new file mode 100644
-index 0000000..3c6af9c
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.keystream b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.keystream
 new file mode 100644
-index 0000000..8e98074
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.keystream differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.keystream.len b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.keystream.len
 new file mode 100644
-index 0000000..f48fb3a
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.keystream.len differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.len b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.len
 new file mode 100644
-index 0000000..ec8f944
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.len differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.values.at b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.values.at
 new file mode 100644
-index 0000000..8b8c118
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.values.at differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab_i b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab_i
 new file mode 100644
-index 0000000..ee4ffbb
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab_i differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab_i.len b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab_i.len
 new file mode 100644
-index 0000000..131e265
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab_i.len differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/counters.tab b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/counters.tab
 new file mode 100644
 index 0000000..888a92d
@@ -3923,100 +3846,76 @@ index 0000000..888a92d
 \ No newline at end of file
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab
 new file mode 100644
-index 0000000..5e49222
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.keystream b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.keystream
 new file mode 100644
-index 0000000..4a191e5
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.keystream differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.keystream.len b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.keystream.len
 new file mode 100644
-index 0000000..8243ade
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.keystream.len differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.len b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.len
 new file mode 100644
-index 0000000..9e27f73
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.len differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.values.at b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.values.at
 new file mode 100644
-index 0000000..87c4282
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.values.at differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab_i b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab_i
 new file mode 100644
-index 0000000..801aca9
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab_i differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab_i.len b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab_i.len
 new file mode 100644
-index 0000000..131e265
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab_i.len differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab
 new file mode 100644
-index 0000000..7e90d39
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.keystream b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.keystream
 new file mode 100644
-index 0000000..3d5fe7a
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.keystream differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.keystream.len b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.keystream.len
 new file mode 100644
-index 0000000..fa902fa
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.keystream.len differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.len b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.len
 new file mode 100644
-index 0000000..9e27f73
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.len differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.values.at b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.values.at
 new file mode 100644
-index 0000000..65e37e0
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.values.at differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab_i b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab_i
 new file mode 100644
-index 0000000..b7dc911
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab_i differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab_i.len b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab_i.len
 new file mode 100644
-index 0000000..131e265
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab_i.len differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab
 new file mode 100644
-index 0000000..b224518
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.keystream b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.keystream
 new file mode 100644
-index 0000000..95f759e
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.keystream differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.keystream.len b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.keystream.len
 new file mode 100644
-index 0000000..15819ca
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.keystream.len differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.len b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.len
 new file mode 100644
-index 0000000..dbf2bb1
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.len differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.values.at b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.values.at
 new file mode 100644
-index 0000000..f196e59
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.values.at differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab_i b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab_i
 new file mode 100644
-index 0000000..5976a55
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab_i differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab_i.len b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab_i.len
 new file mode 100644
-index 0000000..131e265
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab_i.len differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/last-build.bin b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/last-build.bin
 new file mode 100644
-index 0000000..148b0d2
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/cacheable/last-build.bin differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/classpath-snapshot/shrunk-classpath-snapshot.bin b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/classpath-snapshot/shrunk-classpath-snapshot.bin
 new file mode 100644
-index 0000000..afb8802
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/classpath-snapshot/shrunk-classpath-snapshot.bin differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/local-state/build-history.bin b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/local-state/build-history.bin
 new file mode 100644
-index 0000000..88f48e8
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/kotlin/compileDebugKotlin/local-state/build-history.bin differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/outputs/logs/manifest-merger-debug-report.txt b/node_modules/@shopify/flash-list/android/build/outputs/logs/manifest-merger-debug-report.txt
 new file mode 100644
 index 0000000..67e45f9
@@ -4050,48 +3949,37 @@ index 0000000..67e45f9
 +		INJECTED from /Users/symplrr/Desktop/zonofi/apps/zono-mobile-app/node_modules/@shopify/flash-list/android/src/main/AndroidManifest.xml
 diff --git a/node_modules/@shopify/flash-list/android/build/tmp/compileDebugJavaWithJavac/previous-compilation-data.bin b/node_modules/@shopify/flash-list/android/build/tmp/compileDebugJavaWithJavac/previous-compilation-data.bin
 new file mode 100644
-index 0000000..73a149f
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/tmp/compileDebugJavaWithJavac/previous-compilation-data.bin differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/tmp/kotlin-classes/debug/META-INF/shopify_flash-list_debug.kotlin_module b/node_modules/@shopify/flash-list/android/build/tmp/kotlin-classes/debug/META-INF/shopify_flash-list_debug.kotlin_module
 new file mode 100644
-index 0000000..3aa6361
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/tmp/kotlin-classes/debug/META-INF/shopify_flash-list_debug.kotlin_module differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/tmp/kotlin-classes/debug/com/shopify/reactnative/flash_list/AutoLayoutShadow.class b/node_modules/@shopify/flash-list/android/build/tmp/kotlin-classes/debug/com/shopify/reactnative/flash_list/AutoLayoutShadow.class
 new file mode 100644
-index 0000000..2e77acf
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/tmp/kotlin-classes/debug/com/shopify/reactnative/flash_list/AutoLayoutShadow.class differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/tmp/kotlin-classes/debug/com/shopify/reactnative/flash_list/AutoLayoutView$fixLayout$$inlined$sortBy$1.class b/node_modules/@shopify/flash-list/android/build/tmp/kotlin-classes/debug/com/shopify/reactnative/flash_list/AutoLayoutView$fixLayout$$inlined$sortBy$1.class
 new file mode 100644
-index 0000000..b4a5220
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/tmp/kotlin-classes/debug/com/shopify/reactnative/flash_list/AutoLayoutView$fixLayout$$inlined$sortBy$1.class differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/tmp/kotlin-classes/debug/com/shopify/reactnative/flash_list/AutoLayoutView.class b/node_modules/@shopify/flash-list/android/build/tmp/kotlin-classes/debug/com/shopify/reactnative/flash_list/AutoLayoutView.class
 new file mode 100644
-index 0000000..f46aabf
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/tmp/kotlin-classes/debug/com/shopify/reactnative/flash_list/AutoLayoutView.class differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/tmp/kotlin-classes/debug/com/shopify/reactnative/flash_list/AutoLayoutViewManager$Companion.class b/node_modules/@shopify/flash-list/android/build/tmp/kotlin-classes/debug/com/shopify/reactnative/flash_list/AutoLayoutViewManager$Companion.class
 new file mode 100644
-index 0000000..e0f93d8
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/tmp/kotlin-classes/debug/com/shopify/reactnative/flash_list/AutoLayoutViewManager$Companion.class differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/tmp/kotlin-classes/debug/com/shopify/reactnative/flash_list/AutoLayoutViewManager.class b/node_modules/@shopify/flash-list/android/build/tmp/kotlin-classes/debug/com/shopify/reactnative/flash_list/AutoLayoutViewManager.class
 new file mode 100644
-index 0000000..d1d5e09
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/tmp/kotlin-classes/debug/com/shopify/reactnative/flash_list/AutoLayoutViewManager.class differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/tmp/kotlin-classes/debug/com/shopify/reactnative/flash_list/CellContainerImpl.class b/node_modules/@shopify/flash-list/android/build/tmp/kotlin-classes/debug/com/shopify/reactnative/flash_list/CellContainerImpl.class
 new file mode 100644
-index 0000000..8e8ab64
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/tmp/kotlin-classes/debug/com/shopify/reactnative/flash_list/CellContainerImpl.class differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/tmp/kotlin-classes/debug/com/shopify/reactnative/flash_list/CellContainerManager$Companion.class b/node_modules/@shopify/flash-list/android/build/tmp/kotlin-classes/debug/com/shopify/reactnative/flash_list/CellContainerManager$Companion.class
 new file mode 100644
-index 0000000..bd276a6
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/tmp/kotlin-classes/debug/com/shopify/reactnative/flash_list/CellContainerManager$Companion.class differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/tmp/kotlin-classes/debug/com/shopify/reactnative/flash_list/CellContainerManager.class b/node_modules/@shopify/flash-list/android/build/tmp/kotlin-classes/debug/com/shopify/reactnative/flash_list/CellContainerManager.class
 new file mode 100644
-index 0000000..ce88ed5
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/tmp/kotlin-classes/debug/com/shopify/reactnative/flash_list/CellContainerManager.class differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/android/build/tmp/kotlin-classes/debug/com/shopify/reactnative/flash_list/ReactNativeFlashListPackage.class b/node_modules/@shopify/flash-list/android/build/tmp/kotlin-classes/debug/com/shopify/reactnative/flash_list/ReactNativeFlashListPackage.class
 new file mode 100644
-index 0000000..58cfd22
-Binary files /dev/null and b/node_modules/@shopify/flash-list/android/build/tmp/kotlin-classes/debug/com/shopify/reactnative/flash_list/ReactNativeFlashListPackage.class differ
+index 0000000..e69de29
 diff --git a/node_modules/@shopify/flash-list/index.ts b/node_modules/@shopify/flash-list/index.ts
 new file mode 100644
 index 0000000..e6918d5
@@ -4101,10 +3989,10 @@ index 0000000..e6918d5
 +export * from './src'
 \ No newline at end of file
 diff --git a/node_modules/@shopify/flash-list/src/FlashList.tsx b/node_modules/@shopify/flash-list/src/FlashList.tsx
-index 64748fe..c274252 100644
+index fa851f0..d8b3c73 100644
 --- a/node_modules/@shopify/flash-list/src/FlashList.tsx
 +++ b/node_modules/@shopify/flash-list/src/FlashList.tsx
-@@ -859,4 +859,5 @@ class FlashList<T> extends React.PureComponent<
+@@ -872,4 +872,5 @@ class FlashList<T> extends React.PureComponent<
    };
  }
  

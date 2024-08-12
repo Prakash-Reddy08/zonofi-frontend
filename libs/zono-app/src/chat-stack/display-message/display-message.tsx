@@ -13,7 +13,7 @@ import {
 import { MessageItem } from '../message-item';
 import { TextMessage } from '../text-message';
 import { OrderCard } from '../order-card';
-import { LayoutChangeEvent, Text, Vibration } from 'react-native';
+import { LayoutChangeEvent, Vibration } from 'react-native';
 import {
   MessageActionKeys,
   getMessageTemplate,
@@ -36,6 +36,7 @@ import { getMessageActionIcons } from '../messageActions';
 import { isArray, isEmpty } from 'lodash';
 import { MessageTemplate } from '../message-template/message-template';
 import { MessageEnvelope, MessagePayload } from '@zonofi/common';
+import { Text } from '../../common';
 
 interface Props {
   messageEnvelope: MessageEnvelope;

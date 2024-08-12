@@ -1,8 +1,8 @@
 import React, { useEffect } from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
 import { globalStyles, colors } from '../styles';
 import { Strings } from '../constants';
-import { AnimatedTextInput, GradientButton } from '../common';
+import { AnimatedTextInput, GradientButton, Text } from '../common';
 import { AnimatedTextInputRef, AuthState, InputKeyboardType } from '../types';
 import { emailValidate, mobileNumberValidate, valueRequired } from '../helpers';
 import { useUserSendOtpMutation } from '@zonofi/seller-rtk-store';

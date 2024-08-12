@@ -68,3 +68,16 @@
     }
   }
 }
+
+.custom-filter {
+  display: flex;
+  align-items: center;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  position: relative;
+
+  &:hover {
+    border: 1px solid #2C9AD9;
+    background-color: #E8F4FA;
+  }
+}

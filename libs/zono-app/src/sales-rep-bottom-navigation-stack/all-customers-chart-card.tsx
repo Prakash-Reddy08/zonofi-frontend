@@ -11,7 +11,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import {
   NavigationState,
   SceneMap,
@@ -29,6 +29,7 @@ import {
   OrderChartData,
   PaymentsChartData,
 } from '../types';
+import { Text } from '../common';
 
 interface Props {
   dateRange: DateRange;

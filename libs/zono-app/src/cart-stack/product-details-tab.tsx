@@ -1,6 +1,5 @@
 import { View, Animated as RNAnimated } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { Text } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { HeaderWithInfo } from './header-with-info';
 import { Strings } from '../constants';
@@ -16,7 +15,7 @@ import _ from 'lodash';
 import { SchemesListItem } from './schemes-list-item';
 import { PromotionTag } from './promotion-tag';
 import { DetailsAccordian } from './details-accordian';
-import { ExpandableText, NewTag } from '../common';
+import { ExpandableText, NewTag, Text } from '../common';
 import { SVGS } from '../assets';
 
 interface ProductDetailsTabProps {

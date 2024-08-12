@@ -5,19 +5,35 @@ import './section.scss';
 import '../components/components.scss';
 import AllCfaList from '../components/all-cfa-list';
 import WeekList from '../components/week-list';
-import { Location, ReportsState } from '@zonofi/seller-rtk-store';
+import {
+  ReportsState,
+  useAppSelector,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-rtk-store';
 
 interface HeaderProps {
   reportsData: ReportsState;
   onChange: (key: string, val: any) => void;
-  cfaResponse: Location[];
 }
 const Header = (props: HeaderProps) => {
-  const { reportsData, cfaResponse, onChange } = props;
+  const { reportsData, onChange } = props;
   const { theme } = useContext(ThemeContext);
   const [openTimeFrame, setOpenTimeFrame] = useState(false);
   const [openCfaList, setOpenCfaList] = useState(false);
   const [openWeekList, setOpenWeekList] = useState(false);
+  const currentUser = useAppSelector(useGetLoggedInUserType);
+
+  const getUser = () => {
+    switch (currentUser) {
+      case 'cfa':
+        return 'CFA';
+      case 'principal':
+        return 'Seller';
+      default:
+        break;
+    }
+    return '';
+  };
 
   const timeFrame = [
     { id: '1', name: 'Morning', value: '12am to 1pm' },
@@ -66,10 +82,10 @@ const Header = (props: HeaderProps) => {
           alignSelf: 'center',
         }}
       >
-        Reports
+        {`${getUser()} Order Report`}
       </span>
       <div className="header-left">
-        <ReportDropDown
+        {/* <ReportDropDown
           open={openTimeFrame}
           width="150px"
           value={<span style={style}>{reportsData.timeFrame}</span>}
@@ -77,8 +93,8 @@ const Header = (props: HeaderProps) => {
             setOpenTimeFrame(!openTimeFrame);
           }}
           optionList={<TimeFrame />}
-        />
-        <ReportDropDown
+        /> */}
+        {/* <ReportDropDown
           open={openCfaList}
           value={<span style={style}>All CFa</span>}
           onOpen={() => {
@@ -94,7 +110,7 @@ const Header = (props: HeaderProps) => {
               }}
             />
           }
-        />
+        /> */}
         <ReportDropDown
           open={openWeekList}
           value={<span style={style}>Today</span>}

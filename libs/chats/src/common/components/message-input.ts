@@ -23,8 +23,8 @@ import {
   FileUploadOutput,
   timeDiffIs24Hrs,
 } from '@zonofi/common';
-import { usePublishMessage } from './publish-message';
 import { getPresignedUrl } from '../functions';
+import { usePublishMessage } from '../hooks';
 
 export const useMessageInputCore = () => {
   const loggedInUser = useGetLoggedInUserType();

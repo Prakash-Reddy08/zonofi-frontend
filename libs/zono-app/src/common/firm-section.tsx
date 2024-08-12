@@ -1,12 +1,15 @@
 import { useRef } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, TouchableOpacity } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
-import { AnimatedTextInput, InputField, RowInputFields } from '../common';
 import { AnimatedTextInputRef, InputKeyboardType } from '../types';
 import { CustomEditButton } from '../auth-stack';
 import Icon from 'react-native-easy-icon';
 import { isEmpty } from 'lodash';
+import { Text } from './text';
+import { AnimatedTextInput } from './animated-text-input';
+import { RowInputFields } from './row-input-fields';
+import { InputField } from './input-field';
 
 interface FirmSectionProps {
   data: any[];

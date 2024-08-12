@@ -7,10 +7,10 @@ import {
   BottomSheetModal,
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
-import { BottomSheetModalWrapper, GradientButton } from '../common';
+import { BottomSheetModalWrapper, GradientButton, Text } from '../common';
 import LinearGradient from 'react-native-linear-gradient';
 import { colors, globalStyles } from '../styles';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
 import { useCopilot } from 'react-native-copilot';

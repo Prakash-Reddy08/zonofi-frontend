@@ -185,11 +185,10 @@ export const Products: React.FC<ProductsProps> = ({
             (item?.mapping_suggested &&
               item?.mapping_suggested
                 ?.filter(
-                  (i) =>
-                    i?.productVariantId?.toString() !== item?.mapping_selected
+                  (i) => i?.productId?.toString() !== item?.mapping_selected
                 )
                 ?.map((option) => ({
-                  id: option?.productVariantId?.toString(),
+                  id: option?.productId?.toString(),
                   text1: option?.name,
                   text2: `sku: ${option?.sku}`,
                 }))) ||
@@ -239,11 +238,15 @@ export const Products: React.FC<ProductsProps> = ({
         case 'DOC_NUMBER':
           return 'Doc Number';
         default:
-          return 'We will add as new product';
+          return '';
       }
     };
 
     if (!key) {
+      return <></>;
+    }
+
+    if (key === 'NEW') {
       return (
         <span
           style={{
@@ -252,7 +255,7 @@ export const Products: React.FC<ProductsProps> = ({
             ...theme.fontConfig.italic,
           }}
         >
-          {getKey()}
+          We will add as new product
         </span>
       );
     }
@@ -283,7 +286,7 @@ export const Products: React.FC<ProductsProps> = ({
       ...temp,
       mapping_selected: null,
       mapping_criteria: {
-        criteria: null,
+        criteria: 'NEW',
       },
       mapping_status: 'NEW',
     };
@@ -292,9 +295,9 @@ export const Products: React.FC<ProductsProps> = ({
 
   const onSelectRecommendedProduct = (
     selectedProductId: string,
-    recordToUpdate: BulkImportDataRecord
+    recordToUpdateTo: BulkImportDataRecord
   ) => {
-    let temp = recordToUpdate;
+    let temp = recordToUpdateTo;
     temp = {
       ...temp,
       mapping_selected: selectedProductId,
@@ -310,7 +313,7 @@ export const Products: React.FC<ProductsProps> = ({
     let temp = { ...openProductListDrawer?.editingRecord };
 
     const newSuggestedProduct = {
-      productVariantId: product?.id,
+      productId: product?.id,
       name: product?.name,
       sku: product?.sku,
       buyingPrice: product?.price,
@@ -350,7 +353,7 @@ export const Products: React.FC<ProductsProps> = ({
       if (item?.mapping_selected && item?.mapping_selected?.length !== 0) {
         isMapped = true;
         mappedTo = item?.mapping_suggested?.filter(
-          (i) => i?.productVariantId?.toString() === item?.mapping_selected
+          (i) => i?.productId?.toString() === item?.mapping_selected
         )?.[0];
       }
 
@@ -373,7 +376,12 @@ export const Products: React.FC<ProductsProps> = ({
           isMapped ? mappedTo?.sellingPrice / 100 || 0 : 0
         ),
         margin: getPrice(0, 0),
-        packSize: item?.productVariants_packSize || '-',
+        packSize: (
+          <TextPair
+            firstText={item?.productVariants_packSize?.toString() || '-'}
+            secondText={mappedTo?.packSize?.toString() || ''}
+          />
+        ),
         mappingStatus: (
           <MappingStatusTag
             status={
@@ -478,6 +486,20 @@ export const Products: React.FC<ProductsProps> = ({
     })?.length;
   }, [getProductsPreviewAPIResponse, editedRecords]);
 
+  const disableConfirmBtn = useMemo(() => {
+    let processedAnyRecord = true;
+    for (let item of getProductsPreviewAPIResponse?.data?.records || []) {
+      if (editedRecords[item?.id]) {
+        item = editedRecords[item?.id];
+      }
+      if (item?.toBeProcessed) {
+        processedAnyRecord = false;
+        break;
+      }
+    }
+    return processedAnyRecord;
+  }, [editedRecords, getProductsPreviewAPIResponse]);
+
   useEffect(() => {
     if (uploadBatchId) {
       getProductsPreviewAPI({
@@ -558,6 +580,7 @@ export const Products: React.FC<ProductsProps> = ({
                 }
                 onClickSecondButton={() => setOpenConfirmationModal(true)}
                 isBtnsDisabled={isSkip}
+                secondButtonDisabled={disableConfirmBtn}
               />
             </>
           ) : (

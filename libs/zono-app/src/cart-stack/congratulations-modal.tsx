@@ -9,9 +9,8 @@ import LottieView from 'lottie-react-native';
 import { LOTTIE } from '../assets';
 import { colors, globalStyles } from '../styles';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
-import { Text } from 'react-native';
 import { Divider } from 'react-native-paper';
-import { BottomSheetModalWrapper } from '../common';
+import { BottomSheetModalWrapper, Text } from '../common';
 
 interface CongratulationsCartModalProps {
   ordersCount?: number;

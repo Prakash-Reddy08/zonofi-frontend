@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import {
   getCurrentChannel,
   useAppSelector,
@@ -14,6 +14,7 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
+import { Text } from '../../common';
 
 interface ChatActionMenuProps {
   inputDisabled?: boolean;

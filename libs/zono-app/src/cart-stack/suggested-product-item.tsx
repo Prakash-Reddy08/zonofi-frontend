@@ -1,11 +1,11 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, TextInput } from 'react-native';
+import { View, TouchableOpacity, TextInput } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { RecommendedProducts } from '@zonofi/seller-rtk-store';
 import { PromotionTag } from './promotion-tag';
 import Icon from 'react-native-easy-icon';
 import { getFormattedAmount } from '@zonofi/common';
-import { DetailsItem } from '../common';
+import { DetailsItem, Text } from '../common';
 import { ACTUAL_WIDTH, Strings } from '../constants';
 import { InputKeyboardType } from '../types';
 

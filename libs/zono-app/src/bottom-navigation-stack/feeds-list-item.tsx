@@ -11,13 +11,14 @@ import {
 import _ from 'lodash';
 import moment from 'moment';
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { Strings, ZONOAPPROUTES } from '../constants';
-import { getTypedArg, useEventsPagination } from '../helpers';
+import { getTypedArg } from '../helpers';
 import { colors, globalStyles } from '../styles';
 import { FeedsItemIcon } from './feeds-item-icon';
 import { FeedsItemTitle } from './feeds-item-title';
+import { Text } from '../common';
 
 interface FeedsListItem {
   item: Event;

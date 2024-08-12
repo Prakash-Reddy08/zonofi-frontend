@@ -8,22 +8,24 @@ import {
   getWorkspaceId,
   ReportsState,
   useAppSelector,
+  useGetLoggedInUserType,
   useLazyGetAllLocationsQuery,
 } from '@zonofi/seller-rtk-store';
+import moment from 'moment';
+
+const todayDate = new Date(moment().format('YYYY-MM-DD'));
 
 const initialState = {
-  startDate: '',
-  endDate: '',
+  date: { startDate: todayDate, endDate: todayDate },
   timeFrame: 'Select Time',
   selectedCfaList: [],
 };
 
 export const ReportsLayout = () => {
   const [reportsData, setReportData] = useState<ReportsState>(initialState);
-
-  const [cfaRequest, cfaResponse] = useLazyGetAllLocationsQuery();
-  const { theme } = useContext(ThemeContext);
+  const [cfaRequest] = useLazyGetAllLocationsQuery();
   const workSpaceId = useAppSelector(getWorkspaceId);
+  const currentUser = useAppSelector(useGetLoggedInUserType);
 
   const onChange = (key: string, value: any) => {
     setReportData((prevState) => {
@@ -37,17 +39,18 @@ export const ReportsLayout = () => {
   useEffect(() => {
     cfaRequest({
       workspaceId: workSpaceId,
+      eitherOr: false,
     });
   }, []);
   return (
     <div className="report">
-      <Header
-        reportsData={reportsData}
-        onChange={onChange}
-        cfaResponse={cfaResponse.isSuccess ? cfaResponse.data.cfas : []}
-      />
-      <OrderCardSection />
-      <TableSection reportsData={reportsData} />
+      {currentUser !== 'distributor' && (
+        <>
+          <Header reportsData={reportsData} onChange={onChange} />
+          <OrderCardSection />
+          <TableSection reportsData={reportsData} onChange={onChange} />
+        </>
+      )}
     </div>
   );
 };
