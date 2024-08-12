@@ -1,5 +1,5 @@
 import React, { Ref } from 'react';
-import { TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View, Dimensions } from 'react-native';
 import {
   BottomSheetModal,
   BottomSheetView,
@@ -35,6 +35,15 @@ interface CreateOrderModalProps {
   ref: React.ForwardedRef<BottomSheetModalMethods>;
   onClose: () => void;
 }
+
+const { width, height } = Dimensions.get('screen');
+const pickerProps = {
+  width: width * 0.5,
+  height: height * 0.5,
+  cropping: true,
+  freeStyleCropEnabled: true,
+  compressImageQuality: 0.8,
+};
 
 export const CreateOrderModal = React.forwardRef(
   (props: CreateOrderModalProps, ref: Ref<BottomSheetModal>) => {
@@ -123,8 +132,7 @@ export const CreateOrderModal = React.forwardRef(
             customerCode: '',
           })
         );
-        //@ts-ignore
-        ref.current?.dismiss();
+        onModalClose();
         setTimeout(() => {
           //@ts-ignore
           navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
@@ -148,11 +156,7 @@ export const CreateOrderModal = React.forwardRef(
     const onChooseFromDevice = async () => {
       onModalClose();
       try {
-        ImagePicker.openPicker({
-          mediaType: 'photo',
-          cropping: true,
-          freeStyleCropEnabled: true,
-        }).then(onUploadPic);
+        ImagePicker.openPicker(pickerProps).then(onUploadPic);
       } catch (error) {
         errorToast();
       }
@@ -161,11 +165,7 @@ export const CreateOrderModal = React.forwardRef(
     const onTakePhoto = () => {
       onModalClose();
       try {
-        ImagePicker.openCamera({
-          mediaType: 'photo',
-          cropping: true,
-          freeStyleCropEnabled: true,
-        }).then(onUploadPic);
+        ImagePicker.openCamera(pickerProps).then(onUploadPic);
       } catch (error) {
         errorToast();
       }
