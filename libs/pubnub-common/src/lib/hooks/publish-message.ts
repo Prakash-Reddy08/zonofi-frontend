@@ -141,7 +141,8 @@ export const usePublishMessage = () => {
   const publishBotMessage = async (
     sellerWorkspaceId: string,
     message: any,
-    onSuccess?: () => void
+    onSuccess?: () => void,
+    onError?: () => void
   ) => {
     const formData = new FormData();
 
@@ -151,7 +152,7 @@ export const usePublishMessage = () => {
     })
       .unwrap()
       .then(() => onSuccess && onSuccess())
-      .catch((e) => console.error(e));
+      .catch(() => onError && onError());
   };
 
   return { publishMessage, publishBotMessage };

@@ -1,10 +1,20 @@
 .invoice-media-wrapper {
   position: relative;
+  width: 32%;
 }
 
 .invoice-media-wrapper-img-container {
   border: 1px solid #0000001c;
 }
+
+.invoice-media-wrapper-doc {
+  border: 1px solid #0000001c;
+  position: relative;
+  width: 32%;
+  background-color: #ebf0f8;
+  border-radius: 4px;
+}
+
 
 .invoice-media-wrapper-img {
   width: 100%;
@@ -30,6 +40,29 @@
   border-radius: 4px;
 }
 
+.image-media-download-container {
+  height: 40px;
+  background-color: #fff;
+  display: flex;
+  justify-content: space-between;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 8px 12px;
+  position: relative;
+  margin-left: 1px;
+  margin-right: -1.2px;
+  margin-top: -58px;
+  border-width: 0px;
+  border-bottom-left-radius: 4px;
+  border-bottom-right-radius: 4px;
+  border-top-width: 1px;
+  border-top-style: solid;
+  z-index: 20;
+  border-color: #DFE0E0;
+  box-shadow: 0px 1px 3px rgba(0, 0, 0, 0.1098039216);
+}
+
 .invoice-media-wrapper-file-text {
   margin-right: 15px;
 }
@@ -42,23 +75,24 @@
 
 @media screen and (max-width: 1366px) {
   .invoice-media-wrapper-img-container {
-    width: 110px;
+    width: 100%;
     height: 110px;
     border-radius: 4px;
   }
+
   .invoice-media-options-container {
     padding: 1px 2px;
   }
   .invoice-media-download-icon {
-    width: 13px;
-    height: 13px;
+    width: 23px;
+    height: 23px;
     cursor: pointer;
   }
 }
 
 @media screen and (min-width: 1367px) and (max-width: 1440px) {
   .invoice-media-wrapper-img-container {
-    width: 130px;
+    width: 100%;
     height: 130px;
     border-radius: 4px;
   }
@@ -66,15 +100,15 @@
     padding: 2px 4px;
   }
   .invoice-media-download-icon {
-    width: 14px;
-    height: 14px;
+    width: 24px;
+    height: 24px;
     cursor: pointer;
   }
 }
 
 @media screen and (min-width: 1441px) {
   .invoice-media-wrapper-img-container {
-    width: 160px;
+    width: 100%;
     height: 160px;
     border-radius: 4px;
   }
@@ -82,8 +116,8 @@
     padding: 3px 6px;
   }
   .invoice-media-download-icon {
-    width: 16px;
-    height: 16px;
+    width: 24px;
+    height: 24px;
     cursor: pointer;
   }
 }

@@ -27,3 +27,21 @@
 .normalbutton:hover {
   border-color: blue;
 }
+.topButton:hover {
+  background-color: #E8F4FA;
+}
+.addTagMessage {
+  padding: 2px 0;
+}
+.addTagMessage:hover {
+  background-color: #E8F4FA;
+}
+.edittagRow:hover {
+  background-color: #E8F4FA;
+}
+.edittagRow {
+  display: inline-flex; align-items: center; background-color: #E8F4FA;
+}
+.tag-download-button-el{
+  display: flex;
+}

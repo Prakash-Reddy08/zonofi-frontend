@@ -29,7 +29,12 @@ export const TextPair = (props: TextPairProps) => {
   return (
     <div className="products-column-pair" style={style}>
       <span
-        style={{ ...theme.fontConfig.regular, fontSize: 16, ...textStyle1 }}
+        style={{
+          ...theme.fontConfig.regular,
+          fontSize: 16,
+          whiteSpace: 'nowrap',
+          ...textStyle1,
+        }}
       >
         {firstText}
       </span>
@@ -40,6 +45,7 @@ export const TextPair = (props: TextPairProps) => {
             fontStyle: 'italic',
             fontSize: 14,
             color: '#8590A2',
+            whiteSpace: 'nowrap',
             ...textStyle2,
           }}
         >

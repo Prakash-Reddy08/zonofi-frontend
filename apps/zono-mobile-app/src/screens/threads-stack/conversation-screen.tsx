@@ -35,15 +35,21 @@ export const ConversationScreen: React.FC<
   ThreadsStackNavProps<'ConversationScreen'>
 > = ({ navigation }) => {
   const ref = React.useRef<ConversationModalRef>(null);
+
+  // Hooks
   const { sellerWorkspaceId, type } = useGetCurrentChannelData();
+  const loggedInUser = useGetLoggedInUserType();
+  const { fetchChannelDetails } = useFetchChannelDetails();
+
+  // Selectors
   const chatActions = useAppSelector(getChatActionDrawer);
   const { open, type: actionType, customerId, entityId } = chatActions;
   const { action, envelope } = useAppSelector(getSelectedMessage) || {};
-  const loggedInUser = useGetLoggedInUserType();
   const workspaceId = useAppSelector(getWorkspaceId);
-  const { fetchChannelDetails } = useFetchChannelDetails();
-  const selectedPrincipal = getSelectedPrincipalAccount(store?.getState());
-  const isDistributor = useGetLoggedInUserType() === 'distributor';
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+
+  // Derived State
+  const isDistributor = loggedInUser === InviteUserType.DISTRIBUTOR;
   const isCustomerThread = type === ChannelTypeEnum.CUSTOMERTHREAD;
 
   const onCloseModal = () => {
@@ -65,7 +71,6 @@ export const ConversationScreen: React.FC<
   );
 
   useEffect(() => {
-    console.log('chatActions', chatActions);
     if (open) {
       switch (actionType) {
         case ChatActionType.VIEW_ORDER:
@@ -129,6 +134,9 @@ export const ConversationScreen: React.FC<
           navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
             screen: ZONOAPPROUTES.PAYMENT_REQUEST_SCREEN,
           });
+          break;
+        case ChatActionType.SEND_ORDERS:
+          ref?.current?.onCreateOrder();
           break;
         default:
           break;

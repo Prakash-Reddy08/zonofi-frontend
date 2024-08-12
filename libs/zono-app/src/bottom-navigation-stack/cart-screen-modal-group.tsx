@@ -17,6 +17,7 @@ import {
   ComOrderDataLine,
   POLines,
   extractOrderLineFromPO,
+  getIsfromSellerAction,
 } from '@zonofi/seller-rtk-store';
 import React, { Ref, forwardRef, useState } from 'react';
 import { CartScreenModalGroupRefObject, ErrorVariants } from '../types';
@@ -43,26 +44,36 @@ export const CartScreenModalGroup = forwardRef(
     ref: Ref<CartScreenModalGroupRefObject>
   ) => {
     const { navigation, enableOrderDetailsCheckOutModal = true } = props;
-    const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
-    const [isDeleteModal, setIsDeleteModal] = React.useState(false);
-    const currentTabConfig = useAppSelector(getTabsCurrentIndex);
 
-    const currentTabIndex = currentTabConfig[ZONOAPPROUTES.CART_SCREEN];
-
+    // Local state
+    const [isDeleteModal, setIsDeleteModal] = React.useState<boolean>(false);
     const [deleteLines, setDeleteLines] = React.useState<POLineData[]>([]);
     const [deletePoId, setDeletePoId] = React.useState<string>('');
-    const [checkout, checkoutResponse] = useCheckoutOrdersMutation();
-    const [deleteManualOrder, manualOrderDeleteResponse] =
-      useDeleteFromActiveOrderMutation();
-    const [deletePo, deletePoResponse] = useDeletePoFileMutation();
+    const [selectedLine, setselectedLine] = React.useState<ComOrderDataLine>();
+
+    // Modal references
     const congratulationsCartModalRef = React.useRef<BottomSheetModal>(null);
     const orderDetailsCheckoutModalRef = React.useRef<BottomSheet>(null);
     const checkoutModalRef = React.useRef<BottomSheetModal>(null);
     const searchModalRef = React.useRef<BottomSheetModal>(null);
     const orderLineDetailModalRef = React.useRef<BottomSheetModal>(null);
+
+    // API hooks
+    const [checkout, checkoutResponse] = useCheckoutOrdersMutation();
+    const [deleteManualOrder, manualOrderDeleteResponse] =
+      useDeleteFromActiveOrderMutation();
+    const [deletePo, deletePoResponse] = useDeletePoFileMutation();
     const [fetchEvents] = useLazyGetEventsQuery();
+
+    // Redux selectors
+    const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+    const currentTabConfig = useAppSelector(getTabsCurrentIndex);
     const workspaceId = useAppSelector(getWorkspaceId);
-    const [selectedLine, setselectedLine] = useState<ComOrderDataLine>();
+    const selectedPos = useAppSelector(getSelectedPos);
+    const fromSellerAction = useAppSelector(getIsfromSellerAction);
+
+    // Current tab index
+    const currentTabIndex = currentTabConfig[ZONOAPPROUTES.CART_SCREEN];
 
     const showCheckOutModal = () => {
       checkoutModalRef?.current?.present();
@@ -123,10 +134,16 @@ export const CartScreenModalGroup = forwardRef(
     };
 
     const navigateToOrders = () => {
-      navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-        screen: ZONOAPPROUTES.ORDERS_SCREEN,
-      });
       hideCongratulationsCartModal();
+      if (fromSellerAction) {
+        navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+          screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+        });
+      } else {
+        navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+          screen: ZONOAPPROUTES.ORDERS_SCREEN,
+        });
+      }
     };
 
     React.useImperativeHandle(ref, () => ({
@@ -186,7 +203,6 @@ export const CartScreenModalGroup = forwardRef(
       setIsDeleteModal(true);
     };
 
-    const selectedPos = useAppSelector(getSelectedPos);
     const onCheckout = () => {
       if (selectedPrincipal) {
         checkout({

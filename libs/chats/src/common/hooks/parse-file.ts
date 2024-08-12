@@ -1,9 +1,6 @@
-import { getConfigValue, handleCopy, isWeb } from '@zonofi/common';
+import { getConfigValue, isWeb } from '@zonofi/common';
 import {
-  dispatch,
-  ErrorVariants,
   getToken,
-  showToast,
   useAppSelector,
   useParseFileMutation,
 } from '@zonofi/seller-rtk-store';
@@ -16,7 +13,12 @@ export const useParseFile = (sellerWorkspaceId: string) => {
   const [isLoading, setIsLoading] = useState(false);
   const accessToken = useAppSelector(getToken);
 
-  const onParseFileWeb = async (fileSource: string, _: string) => {
+  const onParseFileWeb = async (
+    fileSource: string,
+    _: string,
+    onSuccess: (val: string) => void,
+    onError?: () => void
+  ) => {
     try {
       let data;
       const checkText = 'base64,';
@@ -57,23 +59,32 @@ export const useParseFile = (sellerWorkspaceId: string) => {
       })
         .unwrap()
         .then((response) => {
-          handleCopy(response);
+          onSuccess(response);
         });
     } catch (error) {
       console.error(error);
+      onError && onError();
     }
   };
 
-  const onParseFileNative = async (fileSource: string, contentType: string) => {
+  const onParseFileNative = async (
+    fileSource: string,
+    contentType: string,
+    onSuccess: (val: string) => void,
+    onError?: () => void
+  ) => {
     setIsLoading(true);
     try {
       const ext = contentType.split('/')[1];
-      const filePath = `${ReactNativeBlobUtil.fs.dirs.CacheDir}/temp.${ext}`;
+      let filePath = fileSource;
+      if (fileSource.startsWith('http')) {
+        filePath = `${ReactNativeBlobUtil.fs.dirs.CacheDir}/temp.${ext}`;
+        await ReactNativeBlobUtil.config({
+          fileCache: true,
+          path: filePath,
+        }).fetch('GET', fileSource);
+      }
 
-      await ReactNativeBlobUtil.config({
-        fileCache: true,
-        path: filePath,
-      }).fetch('GET', fileSource);
       const apiUrl = `${getConfigValue(
         'API_ENDPOINT'
       )}hub/bot/api/v1/parse-file?sellerWorkspaceId=${sellerWorkspaceId}`;
@@ -97,17 +108,10 @@ export const useParseFile = (sellerWorkspaceId: string) => {
 
       const responseJson = await response.json();
       const parsedText = responseJson?.parsedText;
-      handleCopy(parsedText);
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: 'File parsed successfully',
-          responseStatus: 'Success',
-          type: ErrorVariants.SUCCESS,
-        })
-      );
+      onSuccess(parsedText);
     } catch (error) {
       console.error(error);
+      onError && onError();
     }
     setIsLoading(false);
   };
