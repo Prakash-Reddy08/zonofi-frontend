@@ -22,7 +22,7 @@ export const Avatar: React.FC<AvatarProps> = ({
   return (
     <div
       className={`pn-avatar pn-avatar__${size} ${variant}-avatar`}
-      style={variant === 'user' ? { backgroundColor: bgColor } : {}}
+      style={['user', 'locked'].includes(variant) ? { backgroundColor: bgColor } : {}}
     >
       {variant === 'whatsapp' ? (
         <img
@@ -33,6 +33,12 @@ export const Avatar: React.FC<AvatarProps> = ({
       ) : variant === 'bot' ? (
         <img
           src={ChatSVGS.ZoeyIcon}
+          alt="bot-user"
+          className={`pn-bot-avatar__${size}`}
+        />
+      ):variant === 'locked' ? (
+        <img
+          src={ChatSVGS.Lock}
           alt="bot-user"
           className={`pn-bot-avatar__${size}`}
         />
