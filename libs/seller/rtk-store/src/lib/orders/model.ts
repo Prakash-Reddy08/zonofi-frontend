@@ -25,7 +25,6 @@ export interface CreateOrderResponse {
   documentDate: string;
   status: string;
   cfaName: string;
-  distributorFirmName: string;
   orderConfirmationETA: string;
   subTotal: string;
   subTotalWithTax: string;
@@ -490,9 +489,8 @@ export interface OrderData {
   customerId?: string;
   customerFirmName?: string;
   customerName?: string;
-  customerFirmName?: string;
   status: string;
-  tags?:any;
+  tags?: any;
   orderConfirmationETA: string;
   subTotal: string;
   subTotalWithTax: string;
