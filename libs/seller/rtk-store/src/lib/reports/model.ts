@@ -312,18 +312,17 @@ export interface CustomerCfaReportRequest {
   sellerWorkspaceId: string;
   pageNo?: number;
   pageSize?: number;
-  inviteId?: string[];
+  cfaId?: string;
   slot?: string;
 }
 
 export interface ReportsState {
-  startDate: string;
-  endDate: string;
+  date: { startDate: Date; endDate: Date };
   timeFrame: string;
   selectedCfaList: string[];
 }
 
-export type CustomerCfaReportResponse = { data: CustomerCfaReport[] };
+export type CustomerCfaReportResponse = CustomerCfaReport[];
 export interface CustomerCfaReport {
   sku: string;
   inviteid: string;
@@ -331,6 +330,7 @@ export interface CustomerCfaReport {
   orderdate: string;
   created_at: string;
   customerid: string;
+  slot: string;
   totalvalue: string;
   updated_at: string;
   productname: string;

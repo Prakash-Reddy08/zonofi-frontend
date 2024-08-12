@@ -2,33 +2,41 @@ import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
-import React, { useContext, useEffect } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import './section.scss';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { AllCfaConfig } from '../configs/all-cfa';
 import {
   AllInclusiveTable,
+  CustomSvg,
   SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
 } from '@zonofi/shared';
 import {
+  getAppliedFilters,
+  getSelectedFilterIds,
   getWorkspaceId,
+  ListInputItemOptions,
   ReportsState,
   useAppSelector,
   useCustomerCfaReportMutation,
 } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
+import moment from 'moment';
 
 interface TableSectionProps {
   reportsData: ReportsState;
-  // reportResponse: CustomerCfaReportResponse;
+  onChange: (key: string, val: any) => void;
 }
 
 const TableSection = (props: TableSectionProps) => {
-  const { reportsData } = props;
+  const { reportsData, onChange } = props;
+  const [openCalender, setOpenCalender] = useState(false);
   const { theme } = useContext(ThemeContext);
   const workSpaceId = useAppSelector(getWorkspaceId);
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const [reportReq, reportResponse] = useCustomerCfaReportMutation();
   const columns = useReactTableCell(
     AllCfaConfig,
@@ -39,12 +47,12 @@ const TableSection = (props: TableSectionProps) => {
     ''
   );
 
-  const getString = (text: string) => {
+  const getString = (text: string, fontSize?: string) => {
     return (
       <span
         style={{
           ...theme.fontConfig.regular,
-          fontSize: '14px',
+          fontSize: fontSize ?? '14px',
           color: '#1D1D22',
         }}
       >
@@ -53,20 +61,29 @@ const TableSection = (props: TableSectionProps) => {
     );
   };
 
-  useEffect(() => {
-    reportReq({
-      endDate: '2024-08-20',
-      startDate: '2024-05-28',
-      sellerWorkspaceId: workSpaceId,
-      slot: reportsData.timeFrame === 'Morning' ? '12am to 1pm' : '1pm to 12am',
-      inviteId:
-        reportsData.selectedCfaList.length !== 0
-          ? reportsData.selectedCfaList
-          : [],
-    });
-  }, [reportsData]);
+  const getTag = (tag: string) => {
+    const tagName = tag === '12am to 1pm' ? 'Morning' : 'Evening';
+    return (
+      <div
+        style={{
+          display: 'flex',
+          gap: '4px',
+          backgroundColor: tagName === 'Morning' ? '#FFE1D9' : '#E5F9B3',
+          borderRadius: '4px',
+          padding: '2px 6px',
+          alignItems: 'center',
+        }}
+      >
+        <CustomSvg svg={SHARED_SVGS.TagIcon} colors={{ fill: '#414854' }} />
+        {getString(tagName, '12px')}
+      </div>
+    );
+  };
+
   const getTavbleData = () => {
-    return reportResponse?.data?.data.map((item) => ({
+    return reportResponse?.data?.map((item) => ({
+      cfa: getString(item.sellerworkspacename),
+      tags: getTag(item.slot),
       skuCode: getString(item.sku),
       cfaName: getString(item.customername),
       productTitle: getString(item.productname),
@@ -75,6 +92,36 @@ const TableSection = (props: TableSectionProps) => {
       ordAmt: getString(getFormattedAmount(Number(item.totalvalue) / 100)),
     }));
   };
+  useEffect(() => {
+    reportReq({
+      // startDate: moment(reportsData.date.startDate)
+      //   .format('YYYY-MM-DD')
+      //   .toString(),
+      startDate: '2024-08-01',
+      endDate: '2024-08-08',
+      // endDate: moment(reportsData.date.endDate).format('YYYY-MM-DD').toString(),
+      sellerWorkspaceId: workSpaceId,
+      slot:
+        getSelectedIds(ListInputItemOptions.tags)[0] === '1'
+          ? '12am to 1pm'
+          : getSelectedIds(ListInputItemOptions.tags)[0] === '2'
+          ? '1pm to 12am'
+          : '',
+      cfaId: getSelectedIds(ListInputItemOptions.cfa)[0],
+    });
+  }, [reportsData, appliedFilters.listInputItem, workSpaceId]);
+
+  useEffect(() => {
+    const selectedDateFilters = appliedFilters?.calendarInputItem
+      ? Object.entries(appliedFilters.calendarInputItem).flat(1)
+      : [''];
+    if (selectedDateFilters[0]?.length === 0) {
+      onChange('date', {
+        startDate: new Date(moment().format('YYYY-MM-DD')),
+        endDate: new Date(moment().format('YYYY-MM-DD')),
+      });
+    }
+  }, [appliedFilters.calendarInputItem]);
 
   return (
     <div className="table-section">
@@ -85,7 +132,7 @@ const TableSection = (props: TableSectionProps) => {
       >
         <CustomHeader
           left={['heading']}
-          right={['search', 'columns', 'filter', 'break', 'pagination']}
+          right={['search', 'filter', 'calendar', 'break', 'pagination']}
           heading={{ text: 'All CFA’s' }}
           pagination={{
             startRecord: 0,
@@ -99,6 +146,22 @@ const TableSection = (props: TableSectionProps) => {
           }}
           search={{
             placeholderText: 'Search',
+          }}
+          filter={{
+            listInputItemOptions: [
+              ListInputItemOptions.tags,
+              ListInputItemOptions.cfa,
+            ],
+          }}
+          calendar={{
+            dateSelectionRange: reportsData.date,
+            setDateSelectionRange: ({ startDate, endDate }) =>
+              onChange('date', {
+                startDate: startDate,
+                endDate: endDate,
+              }),
+            open: openCalender,
+            setOpen: setOpenCalender,
           }}
         />
       </div>
