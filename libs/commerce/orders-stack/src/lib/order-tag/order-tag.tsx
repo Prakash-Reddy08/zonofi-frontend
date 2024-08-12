@@ -1,4 +1,4 @@
-import React, { useState, useContext, useEffect, useRef } from 'react';
+import React, { useState, useContext, useEffect, useRef} from 'react';
 import './orderTag.css';
 import { triggerToast } from '@zonofi/seller-design-system';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
@@ -23,6 +23,7 @@ import {
   useListOrdersMutation,
   NotificationTypeEnum,
 } from '@zonofi/seller-rtk-store';
+
 
 interface OrderTagProps {
   orderRes: any;
@@ -71,7 +72,7 @@ export const OrderTag: React.FC<OrderTagProps> = ({
   const [createTag, createTagResponse] = useCreateTagMutation();
   const [applyTag, applyTagResponse] = useApplyTagMutation();
   const [fetch, response] = useListOrdersMutation();
-  
+
   const handleUpdateTagTickIcon = () => {
     if (newTag && principalWorkspaceDetails?.sellerId) {
       createTag({
@@ -160,12 +161,16 @@ export const OrderTag: React.FC<OrderTagProps> = ({
         body: {
           workspaceId: principalWorkspaceDetails?.sellerId,
           orderIds: [itemProp],
-          tagId: orderRes[0]?.id,
+          tagId: orderRes[orderRes.length-1]?.id,
           toBeRemoved: true,
         },
       });
       
     } 
+    if (fetchOrderRes) {
+      fetch(fetchOrderRes());
+    }
+    
   };
 
 
@@ -175,9 +180,24 @@ export const OrderTag: React.FC<OrderTagProps> = ({
       
       if (Array.isArray(itemProp)) {
         orderIdsRes = itemProp.map((item) => item?.id);
+        
+        
       } else {
         orderIdsRes = [itemProp];
+        if (orderRes.length>1){
+          applyTag({
+            workspaceId: principalWorkspaceDetails?.sellerId,
+            body: {
+              workspaceId: principalWorkspaceDetails?.sellerId,
+              orderIds: [itemProp],
+              tagId: orderRes[orderRes.length-1]?.id,
+              toBeRemoved: true,
+            },
+          });
+        }
+
       }
+      
       applyTag({
         workspaceId: principalWorkspaceDetails?.sellerId,
         body: {
@@ -201,10 +221,16 @@ export const OrderTag: React.FC<OrderTagProps> = ({
       }
      
     }
+    const timer = setTimeout(() => {
+      if (fetchOrderRes) {
+        fetch(fetchOrderRes());
+      }
+    }, 1000); // Delay in milliseconds (2 seconds in this case)
 
-    if (fetchOrderRes) {
-      fetch(fetchOrderRes());
-    }
+    // Clean up timeout if component unmounts or dependencies change
+    return () => clearTimeout(timer);
+
+    
   };
 
   useEffect(() => {
@@ -322,7 +348,7 @@ export const OrderTag: React.FC<OrderTagProps> = ({
               }
               style={[{ margin: 2, marginLeft: 3 }]}
             >
-              <Text style={{ fontSize: 12 }}>{orderRes[0]?.name}</Text>
+              <Text style={{ fontSize: 12 }}>{orderRes[orderRes.length-1]?.name}</Text>
             </TouchableOpacity>
             <TouchableOpacity
               onPress={() => {
