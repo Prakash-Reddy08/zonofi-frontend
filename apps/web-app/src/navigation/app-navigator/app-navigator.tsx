@@ -32,6 +32,7 @@ import {
   ViewInvoiceScreen,
   ReviewInvoicesScreen,
   CatalogueScreen,
+  CampaignCartScreen,
 } from '../../screens';
 import {
   getIsAuthenticated,
@@ -114,9 +115,10 @@ export const AppNavigator = () => {
             path={WEBROUTES.REVIEW_INVOICES}
             element={<ReviewInvoicesScreen />}
           />
+          <Route path={WEBROUTES.CAMPAIGN} element={<CatalogueScreen />} />
           <Route
-            path={WEBROUTES.CATALOGUE}
-            element={<CatalogueScreen />}
+            path={WEBROUTES.CAMPAIGN_CART}
+            element={<CampaignCartScreen />}
           />
         </Route>
       </Routes>
