@@ -193,6 +193,8 @@ import IconPlus from './svgs/plus-icon.svg';
 import ReturnIcon from './svgs/return.svg';
 import ZotokIcon from './svgs/brand-logos/zotok.svg';
 import WhatsAppBackground from './svgs/whatsapp-background.svg';
+import DownloadIcon from './svgs/icon-download.svg';
+import DocumentIcon from './svgs/document-icon.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -386,4 +388,6 @@ export const SHARED_SVGS = {
   Special: Special,
   Folder: Folder,
   NoProducts,
+  DownloadIcon,
+  DocumentIcon
 };
