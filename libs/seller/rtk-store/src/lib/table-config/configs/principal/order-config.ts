@@ -1,13 +1,10 @@
 import { ColumnConfig, PrincipalOrdersColumnKey } from '../../model';
 
-export const principalOrderConfig: Record<
-  PrincipalOrdersColumnKey,
-  ColumnConfig
-> = {
+export const principalOrderConfig: Record<PrincipalOrdersColumnKey, ColumnConfig> = {
   orderNo: {
     name: 'Order No.',
     isCheckboxField: true,
-    // field: 'checkboxNavigate',
+    field: 'checkboxNavigate',
   },
   orderDate: {
     name: 'Order Date',

@@ -131,45 +131,43 @@ export const OrdersList: React.FC<OrdersListProps> = ({
       return {
         orderNo: {
           title: item?.orderMetaData?.refOrderNumber || '<Not Available>',
-          image: checkbox? (
-            <TouchableOpacity
-              onPress={() => {
-                selectedIds?.some((obj) => obj.id === item?.id)
-                  ?setSelectedIds(
-                    selectedIds.filter((x) => x.id !== item?.id)
-                  )
-                  : setSelectedIds([
-                      ...selectedIds,
-                      {
-                        id: item?.id,
-                        docNumber: item?.orderMetaData?.refOrderNumber,
-                      },
-                    ]);
-              }}
-              style={{
-                paddingRight: 20,
-                paddingLeft: 5,
-              }}
-            >
-              <Image
-             
-                source={{
-                  uri: selectedIds.some((obj) => obj.id === item.id)
-                    ? SVGS.Checked
-                    : SVGS.DefaultCheck,
+          image:
+            checkbox && false ? (
+              <TouchableOpacity
+                onPress={() => {
+                  selectedIds?.some((obj) => obj.id === item?.id)
+                    ? setSelectedIds(
+                        selectedIds.filter((x) => x.id !== item?.id)
+                      )
+                    : setSelectedIds([
+                        ...selectedIds,
+                        {
+                          id: item?.id,
+                          docNumber: item?.orderMetaData?.refOrderNumber,
+                        },
+                      ]);
                 }}
                 style={{
-                  height: 15,
-                  width: 15,
+                  paddingRight: 20,
+                  paddingLeft: 5,
                 }}
-              ></Image>
-            </TouchableOpacity>
-          ):(
-            item.isSpecial ? (
+              >
+                <Image
+                  source={{
+                    uri: selectedIds.some((obj) => obj.id === item.id)
+                      ? SVGS.Checked
+                      : SVGS.DefaultCheck,
+                  }}
+                  style={{
+                    height: 15,
+                    width: 15,
+                  }}
+                ></Image>
+              </TouchableOpacity>
+            ) : item.isSpecial ? (
               <img alt="special" src={SVGS.Special} />
-            ) : null
-          ),	          
-        
+            ) : null,
+
           isHyperLink: true,
           navigate: () =>
             handleNavigate(
@@ -221,7 +219,13 @@ export const OrdersList: React.FC<OrdersListProps> = ({
         headerDivision: item?.orderMetaData?.headDivisionName || '-',
         bouncedQty: '-',
         bouncedAmt: '-',
-        Ztag: <OrderTag orderRes={item?.tags} itemProp={item?.id} fetchOrderRes={fetchOrderRes}/>,
+        Ztag: (
+          <OrderTag
+            orderRes={item?.tags}
+            itemProp={item?.id}
+            fetchOrderRes={fetchOrderRes}
+          />
+        ),
         invoiceNo: item?.invoice?.invoiceLines?.[0]?.invoiceNumber ?? '-',
         customerName: {
           companyName: item?.customerFirmName || item?.customerName || '-',
