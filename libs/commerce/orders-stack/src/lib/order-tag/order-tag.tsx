@@ -1,14 +1,7 @@
-import React, { useState, useContext, useEffect, useRef } from 'react';
+import React, { useState, useContext, useEffect, useRef} from 'react';
 import './orderTag.css';
-
-import {
-  View,
-  Text,
-  StyleSheet,
-  TextInput,
-  TouchableOpacity,
-  Image,
-} from 'react-native';
+import { triggerToast } from '@zonofi/seller-design-system';
+import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
 
 import {
   CustomPopUp,
@@ -17,7 +10,10 @@ import {
   CustomFooter,
   SHARED_SVGS,
   Button,
+  WarningModal,
 } from '@zonofi/shared';
+
+
 
 // import {useLazyGetTagQuery}from '@zonofi/seller-rtk-store';
 import {
@@ -25,27 +21,49 @@ import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
   useCreateTagMutation,
-  useApplyTagMutation
+  useApplyTagMutation,
+  useListOrdersMutation,
+  NotificationTypeEnum,
 } from '@zonofi/seller-rtk-store';
+
 
 interface OrderTagProps {
   orderRes: any;
   itemProp: any;
   isFooter?: boolean;
-  totalOrderSelected?:any;
+  fetchOrderRes?: any;
 }
+
+interface warningModal {
+  warningMsg: any;
+  action: () => void;
+}
+
+
+const normalizeTag = (tag) => tag.trim().toLowerCase();
+
+const TAG_COLORS:any = {
+  'morning': '#FFE1D9',
+  'evening': '#E5F9B3',
+  'afternoon': '#C8FAF9',
+  'every 2hours': 'blue',
+};
+
 
 export const OrderTag: React.FC<OrderTagProps> = ({
   orderRes,
   itemProp,
   isFooter = false,
-  
+  fetchOrderRes,
 }) => {
-
-  console.log(orderRes, 'retun the orderRes');
   const [editIndex, setEditIndex] = useState<number | null>(null);
-  const [tags, setTags] = useState<string[]>(orderRes);
+  // const [tags, setTags] = useState<string[]>(orderRes);
   const currentTheme = useContext(ThemeContext);
+  const [openWarningModal, setOpenWarningModal] = useState(false);
+  const [warningModal, setWarningModal] = useState<warningModal>({
+    warningMsg: '',
+    action: () => {},
+  });
   const inputRefs = useRef([]);
   const AddRef = useRef(null);
   const [popup, setPopup] = useState({
@@ -58,13 +76,15 @@ export const OrderTag: React.FC<OrderTagProps> = ({
 
   const [newTag, setNewTag] = useState<string>('');
   const [isAddingNewTag, setIsAddingNewTag] = useState<boolean>(false);
-
+  const [random, setRandom] = useState();
+  const [activeTag,setActiveTag]=useState<string>('');
 
   const [fetchTag, fetchTagResponse] = useLazyTagListQuery();
   const [createTag, createTagResponse] = useCreateTagMutation();
-  const [applyTag,applyTagResponse]=useApplyTagMutation()
+  const [applyTag, applyTagResponse] = useApplyTagMutation();
+  const [fetch, response] = useListOrdersMutation();
 
-  const handleAddNewTag = () => {
+  const handleUpdateTagTickIcon = () => {
     if (newTag && principalWorkspaceDetails?.sellerId) {
       createTag({
         workspaceId: principalWorkspaceDetails?.sellerId,
@@ -75,6 +95,9 @@ export const OrderTag: React.FC<OrderTagProps> = ({
     if (newTag.trim() !== '') {
       setNewTag('');
       setIsAddingNewTag(false);
+    }
+     if (fetchOrderRes) {
+      fetch(fetchOrderRes());
     }
   };
 
@@ -87,37 +110,21 @@ export const OrderTag: React.FC<OrderTagProps> = ({
         inputRefs.current[index].focus();
       }
     }, 0);
+    
   };
 
-  useEffect(() => {
-    if (principalWorkspaceDetails?.sellerId) {
-      fetchTag({
-        workspaceId: principalWorkspaceDetails?.sellerId,
-        sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
-      });
-    }
-  }, [createTagResponse]);
-
-  useEffect(() => {
-    if (fetchTagResponse?.isSuccess && fetchTagResponse?.data) {
-      const eachTagResponse = fetchTagResponse?.data?.map(
-        (eachTag) => eachTag.name
-      );
-      setTags(eachTagResponse);
-    }
-  }, [fetchTagResponse]);
-
-  useEffect(() => {});
-
-  const handleDelete = (index: number) => {
+  const handleDelete = () => {
+    setOpenWarningModal(true)
     createTag({
       workspaceId: principalWorkspaceDetails?.sellerId,
       sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
-      id: index,
+      id: activeTag,
       isArchived: true,
     });
-    const updateTags = tags.filter((eachTag, item) => item !== index);
-    setTags(updateTags);
+    if (fetchOrderRes) {
+      fetch(fetchOrderRes());
+    }
+   
   };
 
   const handleSaveEdit = (index: number) => {
@@ -130,12 +137,15 @@ export const OrderTag: React.FC<OrderTagProps> = ({
       });
     }
     if (editIndex !== null) {
-      const updatedTags = tags.map((tag, index) =>
-        index === editIndex ? newTag.trim() : tag
-      );
-      setTags(updatedTags);
+      // const updatedTags = tags.map((tag, index) =>
+      //   index === editIndex ? newTag.trim() : tag
+      // );
+      // setTags(updatedTags);
       setEditIndex(null);
       setNewTag('');
+    }
+    if (fetchOrderRes) {
+      fetch(fetchOrderRes());
     }
   };
 
@@ -155,37 +165,123 @@ export const OrderTag: React.FC<OrderTagProps> = ({
     setEditIndex(null);
   };
 
-  const handleTagClick = (index: number) => {
-    if (principalWorkspaceDetails?.sellerId && orderRes.length>0){
-      createTag({
-        workspaceId: principalWorkspaceDetails?.sellerId,
-        sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
-        id: orderRes[0]?.id,
-        isArchived: true,
-      });
-    }
+  const handleCancelTag = () => {
     if (principalWorkspaceDetails?.sellerId) {
-
       applyTag({
         workspaceId: principalWorkspaceDetails?.sellerId,
-        body:{
-          workspaceId:  principalWorkspaceDetails?.sellerId,
-          orderIds: [
-            itemProp
-          ],
-          "tagId": index
+        body: {
+          workspaceId: principalWorkspaceDetails?.sellerId,
+          orderIds: [itemProp],
+          tagId: orderRes[orderRes.length-1]?.id,
+          toBeRemoved: true,
+        },
+      });
+      
+    } 
+    if (fetchOrderRes) {
+      fetch(fetchOrderRes());
+    }
+    
+  };
+
+
+  const handleApplyClick = (tag:any) => {
+    if (principalWorkspaceDetails?.sellerId) {
+      let orderIdsRes: string[] = [];
+      
+      if (Array.isArray(itemProp)) {
+        orderIdsRes = itemProp.map((item) => item?.id);
+        
+        
+      } else {
+        orderIdsRes = [itemProp];
+        if (orderRes.length>1){
+          applyTag({
+            workspaceId: principalWorkspaceDetails?.sellerId,
+            body: {
+              workspaceId: principalWorkspaceDetails?.sellerId,
+              orderIds: [itemProp],
+              tagId: orderRes[orderRes.length-1]?.id,
+              toBeRemoved: true,
+            },
+          });
+        }
+
       }
+      
+      applyTag({
+        workspaceId: principalWorkspaceDetails?.sellerId,
+        body: {
+          workspaceId: principalWorkspaceDetails?.sellerId,
+          orderIds: orderIdsRes,
+          tagId: tag?.id,
+        },
+      });
+      if (orderIdsRes.length>1){
+        triggerToast({
+          title: ` Assigned Tag to ${orderIdsRes?.length} Orders`,
+          body: `You have assigned ${tag?.name} tag to  ${orderIdsRes?.length}  orders`,
+          orderId: undefined,
+          inviteId: undefined,
+          notificationType: NotificationTypeEnum?.TEXT,
+          channelId: undefined,
+          poFileId: undefined,
+          orderType: undefined,
+        });
+
+      }
+     
+    }
+    const timer = setTimeout(() => {
+      if (fetchOrderRes) {
+        fetch(fetchOrderRes());
+      }
+    }, 1000); 
+    return () => clearTimeout(timer);
+
+    
+  };
+
+  useEffect(() => {
+    if (popup.open && principalWorkspaceDetails?.sellerId) {
+      fetchTag({
+        workspaceId: principalWorkspaceDetails.sellerId,
+        sellerWorkspaceId: principalWorkspaceDetails.sellerId,
       });
     }
-  
-    // if (orderRes) {
-    //   const updatedTags = [...tags];
-    //   updatedTags[index] = orderRes; // Replace tag with orderRes
-    //   setTags(updatedTags);
-    // } else {
-    //   handleEditTag(index); // If orderRes is not true, proceed with edit
-    // }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (popup.open && principalWorkspaceDetails?.sellerId) {
+      fetchTag({
+        workspaceId: principalWorkspaceDetails.sellerId,
+        sellerWorkspaceId: principalWorkspaceDetails.sellerId,
+      });
+    }
+  }, [popup.open, principalWorkspaceDetails, fetchTag]);
+
+ 
+
+  const warningMsg = (
+    <WarningModal
+      open={openWarningModal}
+      onClose={() => setOpenWarningModal(false)}
+      heading={'Warning!'}
+      content={"Are you sure you want to remove this Tag"}
+      cancelButton={{
+        text: 'Discard',
+        onPress: () => setOpenWarningModal(false),
+      }}
+      primaryButton={{
+        text: 'Remove',
+        onPress: () => {
+          warningModal?.action();
+          handleDelete();
+          setOpenWarningModal(false)
+        },
+      }}
+    />
+  );
 
   const FooterIcon: React.FC<any> = () => {
     return (
@@ -224,6 +320,8 @@ export const OrderTag: React.FC<OrderTagProps> = ({
     );
   };
 
+
+
   const IconText: React.FC<any> = () => {
     return (
       <View>
@@ -237,7 +335,7 @@ export const OrderTag: React.FC<OrderTagProps> = ({
                 width: 100,
                 borderRadius: 4,
 
-                backgroundColor: '#FFE1D9',
+                backgroundColor:TAG_COLORS[normalizeTag(orderRes[orderRes.length-1]?.name)] || '#FFE1D9',
               },
             ]}
           >
@@ -259,11 +357,11 @@ export const OrderTag: React.FC<OrderTagProps> = ({
               }
               style={[{ margin: 2, marginLeft: 3 }]}
             >
-              <Text style={{ fontSize: 12 }}>{orderRes[0]?.name}</Text>
+              <Text style={{ fontSize: 12 }}>{orderRes[orderRes.length-1]?.name}</Text>
             </TouchableOpacity>
             <TouchableOpacity
               onPress={() => {
-               
+                handleCancelTag();
                 setEditIndex(null);
               }}
             >
@@ -315,11 +413,15 @@ export const OrderTag: React.FC<OrderTagProps> = ({
     );
   };
 
-  return isFooter ? (
+  return  isFooter ? (
     <CustomFooter
-      left={<View/>}
+      left={
+        <div className="customFooter-left-tag">
+          {itemProp?.length} Orders Selected
+        </div>
+      }
       right={
-        
+        <div className='order-tag-customFooter-right'>
           <View>
             <CustomPopUp
               width={202}
@@ -336,243 +438,254 @@ export const OrderTag: React.FC<OrderTagProps> = ({
               position={['bottom left', 'bottom right']}
               content={
                 <View
-            style={[
-              {
-                borderColor: colors.chineseWhite.primary,
-              },
-              styles.modelContainer,
-            ]}
-          >
-            <View>
-              {fetchTagResponse?.data?.map((tag, index) => (
-                <View key={index} style={styles.tagRow}>
-                  {editIndex === index ? (
-                    <div className="edittagRow">
-                      <Image
-                        source={{ uri: SHARED_SVGS.orderTagIcon }}
-                        style={{
-                          height: 12,
-                          width: 12,
-                          marginLeft:12, 
-                          tintColor: '#414854',
-                        }}
-                      />
-                      <input
-                        color="gray"
-                        ref={(el) => (inputRefs.current[index] = el)}
-                        value={newTag}
-                        onChange={(e) => setNewTag(e.target.value)}
-                        style={styles.input}
-                        placeholder="Enter new tag"
-                      />
-                      <div className="TickIconContianer">
-                        <TouchableOpacity
-                          onPress={() => handleSaveEdit(tag.id)}
-                          style={[styles.button, { width: 17, padding: 0, marginLeft:4, }]}
-                        >
-                          <Image
-                            source={{ uri: SHARED_SVGS?.TickIcon }}
-                            style={{
-                              height: 17,
-                              marginRight: 5,
-                              tintColor: 'gray',
-                              opacity: 1,
-                            }}
-                          />
-                        </TouchableOpacity>
-                        <TouchableOpacity
-                          onPress={handleCancelEdit}
-                          style={[
-                            styles.button,
-                            { width: 15, padding: 0, marginLeft: 2 },
-                          ]}
-                        >
-                          <Image
-                            source={{ uri: SHARED_SVGS?.Default }}
-                            style={{
-                              height: 20,
+                  style={[
+                    {
+                      borderColor: colors.chineseWhite.primary,
+                      
+                    },
+                    styles.modelContainer,
+                  
+                  ]}
+                >
+                  <View>
+                    {fetchTagResponse?.data?.map((tag, index) => (
+                      <View key={index} style={styles.tagRow}>
+                        {editIndex === index ? (
+                          <div className="edittagRow">
+                            <Image
+                              source={{ uri: SHARED_SVGS.orderTagIcon }}
+                              style={{
+                                height: 12,
+                                width: 12,
+                                marginLeft: 12,
+                                tintColor: '#414854',
+                              }}
+                            />
+                            <input
+                              color="gray"
+                              ref={(el) => (inputRefs.current[index] = el)}
+                              value={newTag}
+                              onChange={(e) => setNewTag(e.target.value)}
+                              style={styles.input}
+                              placeholder="Enter new tag"
+                            />
+                            <div className="TickIconContianer">
+                              <TouchableOpacity
+                                onPress={() => handleSaveEdit(tag.id)}
+                                style={[
+                                  styles.button,
+                                  { width: 17, padding: 0, marginLeft: 4 },
+                                ]}
+                              >
+                                <Image
+                                  source={{ uri: SHARED_SVGS?.TickIcon }}
+                                  style={{
+                                    height: 17,
+                                    marginRight: 5,
+                                    tintColor: 'gray',
+                                    opacity: 1,
+                                  }}
+                                />
+                              </TouchableOpacity>
+                              <TouchableOpacity
+                                onPress={handleCancelEdit}
+                                style={[
+                                  styles.button,
+                                  { width: 15, padding: 0, marginLeft: 2 },
+                                ]}
+                              >
+                                <Image
+                                  source={{ uri: SHARED_SVGS?.Default }}
+                                  style={{
+                                    height: 20,
 
-                              opacity: 1,
-                              tintColor: 'gray',
-                            }}
-                          />
-                        </TouchableOpacity>
-                      </div>
-                    </div>
-                  ) : (
-                    <div  style={styles.topButton}>
-                      <TouchableOpacity
-                        onPress={() => {
-                          setPopup({
-                            open: false,
-                            id: null,
-                          });
-                          handleTagClick(tag?.id);
-                          
-                        }}
-                        style={styles.tagButton}
-                      >
-                        {' '}
+                                    opacity: 1,
+                                    tintColor: 'gray',
+                                  }}
+                                />
+                              </TouchableOpacity>
+                            </div>
+                          </div>
+                        ) : (
+                          <div style={styles.topButton}>
+                            <TouchableOpacity
+                              onPress={() => {
+                                setPopup({
+                                  open: false,
+                                  id: null,
+                                });
+                                handleApplyClick(tag);
+                              }}
+                              style={[styles.tagButton,{backgroundColor:TAG_COLORS[normalizeTag(tag?.name)] || '#FFE1D9'}]}
+                            >
+                              {' '}
+                              <Image
+                                source={{ uri: SHARED_SVGS.orderTagIcon }}
+                                style={{
+                                  height: 12,
+                                  width: 12,
+                                  marginRight: 5,
+                                  tintColor: '#414854',
+                                }}
+                              />
+                              <Text
+                                style={[
+                                  styles.tagText,
+                                  {
+                                    fontFamily:
+                                      currentTheme.theme.fontConfig.regular
+                                        .fontFamily,
+                                    fontSize: 12,
+                                  },
+                                ]}
+                              >
+                                {tag.name}
+                              </Text>
+                            </TouchableOpacity>
+
+                            <div style={{ display: 'flex' }}>
+                              <TouchableOpacity
+                                onPress={() => handleEditTag(index)}
+                                style={styles.editDelete}
+                              >
+                                <Text style={styles.buttonText}>
+                                  {' '}
+                                  <Image
+                                    source={{ uri: SHARED_SVGS.EditIcon }}
+                                    style={{
+                                      height: 17,
+                                      width: 17,
+                                      marginRight: 5,
+                                      opacity: 1,
+                                      tintColor: 'black',
+                                    }}
+                                  />
+                                </Text>
+                              </TouchableOpacity>
+                              <TouchableOpacity
+                                onPress={() =>{
+                                  setOpenWarningModal(true)
+                                  setActiveTag(tag?.id)}}
+                                style={styles.editDelete}
+                              >
+                                {' '}
+                                <Image
+                                  source={{ uri: SHARED_SVGS.SmallDeleteIcon }}
+                                  style={{
+                                    height: 17,
+                                    width: 17,
+                                    opacity: 1,
+                                    tintColor: 'black',
+                                  }}
+                                />
+                              </TouchableOpacity>
+                            </div>
+                          </div>
+                        )}
+                      </View>
+                    ))}
+                    {isAddingNewTag ? (
+                      <View style={styles.newTagContainer}>
                         <Image
                           source={{ uri: SHARED_SVGS.orderTagIcon }}
                           style={{
-                            height: 12,
-                            width: 12,
-                            marginRight: 5,
-                            tintColor: '#414854',
+                            height: 14,
+                            width: 14,
+                            marginRight: 2,
+                            marginTop: 2,
+                            marginLeft: 8,
+                            tintColor: 'black',
                           }}
                         />
-                        <Text
-                          style={[
-                            styles.tagText,
-                            {
-                              fontFamily:
-                                currentTheme.theme.fontConfig.regular
-                                  .fontFamily,
-                              fontSize: 12,
-                            },
-                          ]}
-                        >
-                          {tag.name}
-                        </Text>
-                      </TouchableOpacity>
-
-                      <div style={{ display: 'flex' }}>
-                        <TouchableOpacity
-                          onPress={() => handleEditTag(index)}
-                          style={styles.editDelete}
-                        >
-                          <Text style={styles.buttonText}>
-                            {' '}
+                        <input
+                          ref={AddRef}
+                          value={newTag}
+                          onChange={(e) => setNewTag(e.target.value)}
+                          style={styles.input}
+                          placeholder="Tag name"
+                        />
+                        <div className="TickIconContianer">
+                          <TouchableOpacity
+                            onPress={handleUpdateTagTickIcon}
+                            style={[
+                              styles.button,
+                              { width: 15, padding: 0, marginLeft: 2 },
+                            ]}
+                          >
                             <Image
-                              source={{ uri: SHARED_SVGS.EditIcon }}
+                              source={{ uri: SHARED_SVGS.TickIcon }}
                               style={{
-                                height: 17,
-                                width: 17,
-                                marginRight: 5,
+                                height: 15,
+                                width: 15,
+                                tintColor: 'black',
+                                opacity: 1,
+                                marginRight: 2,
+                              }}
+                            />
+                          </TouchableOpacity>
+                          <TouchableOpacity
+                            onPress={() => setIsAddingNewTag(false)}
+                            style={[
+                              styles.button,
+                              { width: 15, padding: 0, marginLeft: 2 },
+                            ]}
+                          >
+                            <Image
+                              source={{ uri: SHARED_SVGS.Default }}
+                              style={{
+                                height: 18,
+                                width: 18,
                                 opacity: 1,
                                 tintColor: 'black',
                               }}
                             />
-                          </Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity
-                          onPress={() => handleDelete(tag?.id)}
-                          style={styles.editDelete}
+                          </TouchableOpacity>
+                        </div>
+                      </View>
+                    ) : (
+                      <View />
+                    )}
+                    <div className="addTagMessage">
+                      <TouchableOpacity
+                        style={styles.addTagMessage}
+                        onPress={handleNewTagClick}
+                        disabled={isAddingNewTag}
+                      >
+                        <Image
+                          source={{ uri: SHARED_SVGS.Plus }}
+                          style={{
+                            height: 9,
+                            width: 9,
+                            margin: 4,
+                            marginTop: 6,
+                            marginLeft: 10,
+                          }}
+                        />
+                        <Text
+                          style={[
+                            styles.addTagText,
+                            {
+                              fontFamily:
+                                currentTheme.theme.fontConfig.medium.fontFamily,
+                              fontSize: 14,
+                            },
+                          ]}
                         >
-                          {' '}
-                          <Image
-                            source={{ uri: SHARED_SVGS.SmallDeleteIcon }}
-                            style={{
-                              height: 17,
-                              width: 17,
-                              opacity: 1,
-                              tintColor: 'black',
-                            }}
-                          />
-                        </TouchableOpacity>
-                      </div>
+                          Add Tag
+                        </Text>
+                      </TouchableOpacity>
                     </div>
-                  )}
+                  </View>
+                  
                 </View>
-              ))}
-              {isAddingNewTag ? (
-                <View style={styles.newTagContainer}>
-                  <Image
-                    source={{ uri: SHARED_SVGS.orderTagIcon }}
-                    style={{
-                      height: 14,
-                      width: 14,
-                      marginRight: 2,
-                      marginTop: 2,
-                      marginLeft: 8,
-                      tintColor: 'black',
-                    }}
-                  />
-                  <input
-                    ref={AddRef}
-                    value={newTag}
-                    onChange={(e) => setNewTag(e.target.value)}
-                    style={styles.input}
-                    placeholder="Tag name"
-                  />
-                  <div className="TickIconContianer">
-                    <TouchableOpacity
-                      onPress={handleAddNewTag}
-                      style={[
-                        styles.button,
-                        { width: 15, padding: 0, marginLeft: 2 },
-                      ]}
-                    >
-                      <Image
-                        source={{ uri: SHARED_SVGS.TickIcon }}
-                        style={{
-                          height: 15,
-                          width: 15,
-                          tintColor: 'black',
-                          opacity: 1,
-                          marginRight: 2,
-                        }}
-                      />
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      onPress={() => setIsAddingNewTag(false)}
-                      style={[
-                        styles.button,
-                        { width: 15, padding: 0, marginLeft: 2 },
-                      ]}
-                    >
-                      <Image
-                        source={{ uri: SHARED_SVGS.Default }}
-                        style={{
-                          height: 18,
-                          width: 18,
-                          opacity: 1,
-                          tintColor: 'black',
-                        }}
-                      />
-                    </TouchableOpacity>
-                  </div>
-                </View>
-              ) : (
-                <View />
-              )}
-              <div className="addTagMessage">
-                <TouchableOpacity
-                  style={styles.addTagMessage}
-                  onPress={handleNewTagClick}
-                  disabled={isAddingNewTag}
-                >
-                  <Image
-                    source={{ uri: SHARED_SVGS.Plus }}
-                    style={{
-                      height: 9,
-                      width: 9,
-                      margin: 4,
-                      marginTop: 6,
-                      marginLeft: 10,
-                    }}
-                  />
-                  <Text
-                    style={[
-                      styles.addTagText,
-                      {
-                        fontFamily:
-                          currentTheme.theme.fontConfig.medium.fontFamily,
-                        fontSize: 14,
-                      },
-                    ]}
-                  >
-                    Add Tag
-                  </Text>
-                </TouchableOpacity>
-              </div>
-            </View>
-          </View>
+
               }
+              
             />
+          {warningMsg}
           </View>
-         
+        
+        </div>
       }
     />
   ) : (
@@ -607,7 +720,7 @@ export const OrderTag: React.FC<OrderTagProps> = ({
                         style={{
                           height: 12,
                           width: 12,
-                          marginLeft:12, 
+                          marginLeft: 12,
                           tintColor: '#414854',
                         }}
                       />
@@ -622,7 +735,10 @@ export const OrderTag: React.FC<OrderTagProps> = ({
                       <div className="TickIconContianer">
                         <TouchableOpacity
                           onPress={() => handleSaveEdit(tag.id)}
-                          style={[styles.button, { width: 17, padding: 0, marginLeft:4, }]}
+                          style={[
+                            styles.button,
+                            { width: 17, padding: 0, marginLeft: 4 },
+                          ]}
                         >
                           <Image
                             source={{ uri: SHARED_SVGS?.TickIcon }}
@@ -661,10 +777,9 @@ export const OrderTag: React.FC<OrderTagProps> = ({
                             open: false,
                             id: null,
                           });
-                          handleTagClick(tag?.id);
-                         
+                          handleApplyClick(tag);
                         }}
-                        style={styles.tagButton}
+                        style={[styles.tagButton,{backgroundColor:TAG_COLORS[normalizeTag(tag?.name)] || '#FFE1D9'}]}
                       >
                         {' '}
                         <Image
@@ -711,7 +826,10 @@ export const OrderTag: React.FC<OrderTagProps> = ({
                           </Text>
                         </TouchableOpacity>
                         <TouchableOpacity
-                          onPress={() => handleDelete(tag?.id)}
+                          onPress={() =>{
+                            setOpenWarningModal(true)
+                            setActiveTag(tag?.id)
+                          }}
                           style={styles.editDelete}
                         >
                           {' '}
@@ -752,7 +870,7 @@ export const OrderTag: React.FC<OrderTagProps> = ({
                   />
                   <div className="TickIconContianer">
                     <TouchableOpacity
-                      onPress={handleAddNewTag}
+                      onPress={handleUpdateTagTickIcon}
                       style={[
                         styles.button,
                         { width: 15, padding: 0, marginLeft: 2 },
@@ -825,9 +943,10 @@ export const OrderTag: React.FC<OrderTagProps> = ({
           </View>
         }
       />
+      {warningMsg}
     </View>
   );
-};
+}
 
 const styles = StyleSheet.create({
   footerButton: {
@@ -895,7 +1014,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     marginBottom: 0,
-    
   },
   tagButton: {
     flexDirection: 'row',
@@ -917,7 +1035,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     padding: 4,
     color: 'black',
-    marginRight: 8,
+    marginRight: 5,
     width: '58%',
     border: 'none',
     backgroundColor: '#E8F4FA',
