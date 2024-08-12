@@ -92,6 +92,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({ setDetailsDrawer }) => {
           setDetailsDrawer();
         }}
       >
+        
         <Avatar
           size="small"
           title={title}

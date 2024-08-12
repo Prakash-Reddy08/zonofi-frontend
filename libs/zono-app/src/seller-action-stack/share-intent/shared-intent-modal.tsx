@@ -111,7 +111,6 @@ export const SharedIntentModal = forwardRef(
         cropping: true,
       })
         .then((res) => {
-          onClose();
           setIsRightPressLoading(false);
           // @ts-ignore
           navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
@@ -121,6 +120,7 @@ export const SharedIntentModal = forwardRef(
               contentType: res?.mime,
             },
           });
+          onClose();
         })
         .catch((error) => {
           onClose();
@@ -356,33 +356,23 @@ export const SharedIntentModal = forwardRef(
           channelId: selectedThread?.id,
           workspaceId,
           sellerWorkspaceId,
-        });
+        })
+          .unwrap()
+          .then((res) => {
+            actionDetails.onAction();
+          })
+          .catch((error) => {
+            dispatch(
+              showToast({
+                canDisplay: true,
+                responseStatus: 'Error',
+                message: 'Something went wrong!',
+                type: ErrorVariants.DANGER,
+              })
+            );
+          });
       }
     };
-
-    React.useEffect(() => {
-      if (
-        getChannelDetailsResponse.isSuccess &&
-        !getChannelDetailsResponse.isFetching
-      ) {
-        const foundChannelId = customerThread?.find(
-          (thread) => thread.id === selectedIds?.[0]
-        )?.id;
-        dispatch(updateCurrentChannel(foundChannelId));
-        dispatch(updateUnreadMessageCount({ [foundChannelId]: { count: 0 } }));
-        actionDetails.onAction();
-      }
-      if (getChannelDetailsResponse.isError) {
-        dispatch(
-          showToast({
-            canDisplay: true,
-            responseStatus: 'Error',
-            message: 'Something went wrong!',
-            type: ErrorVariants.DANGER,
-          })
-        );
-      }
-    }, [getChannelDetailsResponse]);
 
     return (
       <BottomSheetModalWrapper

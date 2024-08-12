@@ -134,7 +134,8 @@ export const Invoices: React.FC<InvoicesProps> = ({ uploadBatchId }) => {
         invoiceNumber: item?.docNumber || '-',
         invoiceDate: item?.invoiceDate || '-',
         coNumber: '-',
-        customerName: item?.distributorCode || '-',
+        customerName: item?.customerName || '-',
+        customerCode: item?.distributorCode || '-',
         dueDate: item?.dueDate || '-',
         invoiceAmt: getFormattedAmount(item?.invoiceAmount),
         amountPaid: getFormattedAmount(0),
@@ -259,24 +260,7 @@ export const Invoices: React.FC<InvoicesProps> = ({ uploadBatchId }) => {
             fontSize: 16,
           }}
           left={['heading']}
-          right={['search', 'columns', 'filter', 'other']}
-          filter={{
-            listInputItemOptions: [
-              ListInputItemOptions.cfa,
-              ListInputItemOptions.customers,
-              ListInputItemOptions.criteria,
-              ListInputItemOptions.priceListStatus,
-            ],
-          }}
-          columnsFilter={{
-            columns: [],
-          }}
-          search={{
-            handleKeyEnter: () => {},
-            renderSearchCard: null,
-            searchData: [],
-            placeholderText: 'Search by Name, Code',
-          }}
+          right={[]}
         />
       </div>
       <div style={{ zIndex: 1, position: 'relative' }}>
@@ -285,38 +269,60 @@ export const Invoices: React.FC<InvoicesProps> = ({ uploadBatchId }) => {
       <div className="invoice-table">
         {getInvoicesPreviewAPIResponse?.isFetching ? (
           <TableSkeleton columnCount={5} />
+        ) : getInvoicesPreviewAPIResponse?.isSuccess ? (
+          getInvoicesPreviewAPIResponse?.data?.records?.length !== 0 ? (
+            <>
+              <AllInclusiveTable
+                headerPaddingLeft={32}
+                rowPaddingLeft={32}
+                overrideCellWidth={true}
+                columns={columns}
+                data={getColumnData() || []}
+                wrapperClassName={'fixActionColumn'}
+              />
+              <Footer
+                progressBar={{
+                  totalValue:
+                    getInvoicesPreviewAPIResponse?.data?.records?.length,
+                  mappedValue: mappedValue,
+                }}
+                firstButtonText={
+                  erpBatchStatus === 'COMPLETED' ? 'Done' : undefined
+                }
+                onClickFirstButton={() =>
+                  navigate(ALL_ROUTES.BULK_IMPORTS.path, {
+                    state: 'erp',
+                  })
+                }
+                secondButtonText={
+                  erpBatchStatus === 'COMPLETED'
+                    ? undefined
+                    : updateRecordAPIResponse?.isLoading
+                    ? 'Please Wait...'
+                    : 'Done'
+                }
+                onClickSecondButton={() => setOpenConfirmationModal(true)}
+              />
+            </>
+          ) : (
+            <>
+              <div className="erp-error-screen">
+                <span style={theme.fontConfig.regular}>No records found</span>
+              </div>
+              <Footer
+                secondButtonText={
+                  erpBatchStatus === 'COMPLETED'
+                    ? undefined
+                    : 'Confirm & Continue'
+                }
+                onClickSecondButton={isModalBtnDisable ? null : onConfirm}
+              />
+            </>
+          )
         ) : (
-          <>
-            <AllInclusiveTable
-              headerPaddingLeft={32}
-              rowPaddingLeft={32}
-              overrideCellWidth={true}
-              columns={columns}
-              data={getColumnData() || []}
-              wrapperClassName={'fixActionColumn'}
-            />
-            <Footer
-              progressBar={{
-                totalValue:
-                  getInvoicesPreviewAPIResponse?.data?.records?.length,
-                mappedValue: mappedValue,
-              }}
-              firstButtonText={
-                erpBatchStatus === 'COMPLETED' ? 'Done' : undefined
-              }
-              onClickFirstButton={() =>
-                navigate(ALL_ROUTES.BULK_IMPORTS.path, {
-                  state: 'erp',
-                })
-              }
-              secondButtonText={
-                erpBatchStatus === 'COMPLETED'
-                  ? undefined
-                  : 'Confirm & Continue'
-              }
-              onClickSecondButton={() => setOpenConfirmationModal(true)}
-            />
-          </>
+          <div className="erp-error-screen">
+            <span style={theme.fontConfig.regular}>Something went wrong!</span>
+          </div>
         )}
       </div>
       <Modal
@@ -337,7 +343,7 @@ export const Invoices: React.FC<InvoicesProps> = ({ uploadBatchId }) => {
               className="erp-confirmation-modal-title"
               style={theme.fontConfig.semiBold}
             >
-              Customer sync confirmation!
+              Invoice sync confirmation!
             </span>
             <ConfirmModalContent />
             <div

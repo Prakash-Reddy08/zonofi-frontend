@@ -201,6 +201,12 @@ export const Products: React.FC<ProductsProps> = ({
   };
 
   const renderCheckbox = (item: BulkImportDataRecord, disabled: boolean) => {
+    let onCheck = undefined;
+    let filter = 'grayscale(1)';
+    if (erpBatchStatus !== 'COMPLETED' && item?.mapping_status !== 'EXISTING') {
+      onCheck = () => toggleSelection(item);
+      filter = 'none';
+    }
     return (
       <img
         alt="checkbox"
@@ -210,10 +216,10 @@ export const Products: React.FC<ProductsProps> = ({
             ? SHARED_SVGS.CheckBoxZonoBlue
             : SHARED_SVGS.CheckBoxDefault
         }
-        onClick={() => erpBatchStatus !== 'COMPLETED' && toggleSelection(item)}
+        onClick={onCheck}
         style={{
           padding: '0px 32px',
-          filter: erpBatchStatus !== 'COMPLETED' ? 'none' : 'grayscale(1)',
+          filter: filter,
         }}
       />
     );
@@ -367,13 +373,9 @@ export const Products: React.FC<ProductsProps> = ({
             secondText={isMapped ? mappedTo?.sku : 'N/A'}
           />
         ),
-        buyingPrice: getPrice(
+        sellingPrice: getPrice(
           item?.productVariants_listPrice / 100,
           isMapped ? mappedTo?.buyingPrice / 100 || 0 : 0
-        ),
-        sellingPrice: getPrice(
-          Number(item?.productVariants_PTR),
-          isMapped ? mappedTo?.sellingPrice / 100 || 0 : 0
         ),
         margin: getPrice(0, 0),
         packSize: (
@@ -584,9 +586,23 @@ export const Products: React.FC<ProductsProps> = ({
               />
             </>
           ) : (
-            <div className="erp-error-screen">
-              <span style={theme.fontConfig.regular}>No records found</span>
-            </div>
+            <>
+              <div className="erp-error-screen">
+                <span style={theme.fontConfig.regular}>No records found</span>
+              </div>
+              <Footer
+                firstButtonText={
+                  erpBatchStatus === 'COMPLETED'
+                    ? 'Next'
+                    : isSkip
+                    ? 'Please wait...'
+                    : 'Skip'
+                }
+                onClickFirstButton={() => onSkip()}
+                isBtnsDisabled={isSkip}
+                secondButtonDisabled={disableConfirmBtn}
+              />
+            </>
           )
         ) : (
           <div className="erp-error-screen">

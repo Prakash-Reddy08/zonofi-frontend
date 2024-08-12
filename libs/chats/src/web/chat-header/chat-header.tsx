@@ -19,7 +19,7 @@ export const ChatHeader: React.FC<ChatHeaderWebProps> = ({
   onOpenDetails,
   rightSection,
 }) => {
-  const { channelId, channelName, channelMembersNames, isApp } =
+  const { channelId, channelName, channelMembersNames, isApp, locked } =
     useGetCurrentChannelData();
 
   return (
@@ -32,7 +32,7 @@ export const ChatHeader: React.FC<ChatHeaderWebProps> = ({
           id={channelId}
           size={'small'}
           title={channelName}
-          variant={'user'}
+          variant={locked?'locked': 'user'}
         />
         <div>
           <div
