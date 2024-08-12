@@ -3,8 +3,6 @@ apply plugin: "com.google.gms.google-services"
 apply plugin: "com.facebook.react"
 apply plugin: "newrelic"
 
-apply from: file("../../node_modules/react-native-ultimate-config/android/rnuc.gradle")
-
 import com.android.build.OutputFile
 
 /**
@@ -57,6 +55,7 @@ react {
     entryFile = file("../../src/main.tsx")
 }
 
+apply from: file("../../node_modules/react-native-ultimate-config/android/rnuc.gradle")
 
 /**
  * Set this to true to create four separate APKs instead of one,
@@ -69,7 +68,7 @@ def enableSeparateBuildPerCPUArchitecture = false
 /**
  * Set this to true to Run Proguard on Release builds to minify the Java bytecode.
  */
-def enableProguardInReleaseBuilds = true
+def enableProguardInReleaseBuilds = false
 
 /**
  * The preferred build flavor of JavaScriptCore (JSC)

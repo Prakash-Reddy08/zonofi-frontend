@@ -52,7 +52,10 @@ const agentConfiguration = {
   // crashCollectorAddress: ""
 };
 
-NewRelic.startAgent(appToken, agentConfiguration);
-NewRelic.setJSAppVersion(appVersion.version);
-
+try {
+  NewRelic.startAgent(appToken, agentConfiguration);
+  NewRelic.setJSAppVersion(appVersion.version);
+} catch (err) {
+  console.error('Failed to start New Relic agent', err);
+}
 AppRegistry.registerComponent('Zotok', () => App);
