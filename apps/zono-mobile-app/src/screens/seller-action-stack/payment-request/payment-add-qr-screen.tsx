@@ -51,6 +51,7 @@ const pickerProps = {
   height: ACTUAL_WIDTH * 0.5,
   cropping: true,
   freeStyleCropEnabled: true,
+  compressImageQuality: 0.8,
 };
 
 export const PaymentAddQRScreen: React.FC<
