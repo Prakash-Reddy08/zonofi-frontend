@@ -309,16 +309,12 @@ export const ChatDrawerForCreateCampaign: React.FC<
   };
 
   const fetchSendCampaign = (campaignItem: CampaignItem) => {
-
-    console.log('campaignItem', campaignItem)
     const formData = new FormData();
-    const products = campaignItem?.productVariants?.map(
-      (x) => ({
-        name: x?.translations?.[0]?.name,
-        price: x?.productVariantPrices?.[0]?.price,
-        qty: x?.productVariantAttribute?.minOrderQty ?? 0,
-      })
-    );
+    const products = campaignItem?.productVariants?.map((x) => ({
+      name: x?.translations?.[0]?.name,
+      price: x?.productVariantPrices?.[0]?.price,
+      qty: x?.productVariantAttribute?.minOrderQty ?? 0,
+    }));
 
     const prefilledVariables = {
       campaign: {
@@ -938,7 +934,9 @@ export const ChatDrawerForCreateCampaign: React.FC<
                               ...globalStyles.mT12,
                             }}
                           >
-                            {currentChannel.channelName}
+                            {loggedInUserType === 'distributor'
+                              ? selectedSeller?.spaceName
+                              : workspace?.spaceName}
                           </div>
                           {!_.isEmpty(campaignName) ? (
                             <div
@@ -972,7 +970,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                                 wordWrap: 'break-word',
                               }}
                             >
-                              {campaignDescription}
+                              {`Amazing Offer on ${campaignDescription}`}
                             </div>
                           ) : (
                             <div
@@ -983,6 +981,14 @@ export const ChatDrawerForCreateCampaign: React.FC<
                               }}
                               className="content-grey"
                             >
+                              <span
+                                style={{
+                                  ...theme.fontConfig.regular,
+                                  color: theme.text.primary,
+                                }}
+                              >
+                                Amazing Offer on{' '}
+                              </span><br/>
                               Enter campaign description here…
                             </div>
                           )}

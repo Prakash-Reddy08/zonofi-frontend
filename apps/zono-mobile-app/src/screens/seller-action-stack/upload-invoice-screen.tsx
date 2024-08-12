@@ -500,7 +500,7 @@ export const UploadInvoiceScreen: React.FC<
 
         try {
           await UploadToS3(presignedUrl, {
-            uri: item.path?.toString(),
+            uri: item?.file as any,
             type: item?.type,
           });
         } catch (e) {
