@@ -40,23 +40,14 @@ import { UploadToS3 } from '@zonofi/common';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { SellerActionStackNavProps } from '../../../navigation';
 
-const { QRCodeDecoder } = NativeModules;
+const { QRCodeScanner } = NativeModules;
 
 const pickerProps = {
   width: ACTUAL_WIDTH * 0.5,
   height: ACTUAL_WIDTH * 0.5,
-  cropping: false,
+  cropping: true,
   freeStyleCropEnabled: true,
-};
-
-const decodeQRCode = (base64Image: any) => {
-  return new Promise((resolve, reject) => {
-    QRCodeDecoder.decodeQRCodeFromBase64(
-      base64Image,
-      (result: any) => resolve(result),
-      (error: any) => reject(error)
-    );
-  });
+  compressImageQuality: 0.8,
 };
 
 export const PaymentAddQRScreen: React.FC<
@@ -136,10 +127,11 @@ export const PaymentAddQRScreen: React.FC<
       media?.path,
       Encoding.BASE_64
     );
-
-    decodeQRCode(fileData)
-      .then((response) => {
-        if (response) {
+    const imagePath = media.path.replace('file://', '');
+    QRCodeScanner.detectQRCodeInImagePath(
+      imagePath,
+      (error: string, hasQRCode: boolean) => {
+        if (hasQRCode) {
           onUpdateUploadedFiles({
             type: media?.mime as string,
             path: media?.path as string,
@@ -147,18 +139,19 @@ export const PaymentAddQRScreen: React.FC<
             size: media?.size,
             file: fileData,
           });
+        } else {
+          dispatch(
+            showToast({
+              canDisplay: true,
+              message:
+                'Error decoding QR code. Please make sure the image contains a valid QR code.',
+              responseStatus: 'Error',
+              type: ErrorVariants.DANGER,
+            })
+          );
         }
-      })
-      .catch((error) => {
-        dispatch(
-          showToast({
-            canDisplay: true,
-            message: String(error),
-            responseStatus: 'Error',
-            type: ErrorVariants.DANGER,
-          })
-        );
-      });
+      }
+    );
   };
 
   const onUpdateUploadedFiles = (newFile: UploadFile) => {
