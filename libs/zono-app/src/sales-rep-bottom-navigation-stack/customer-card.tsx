@@ -214,7 +214,7 @@ export const CustomerCard: React.FC<Props> = ({
             (() => {
               //@ts-ignore
               const address = JSON.parse(data?.physicalAddress);
-              if (address.address1 || address.address2) {
+              if (address?.address1 || address?.address2) {
                 return (
                   <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                     <Icon
@@ -233,7 +233,7 @@ export const CustomerCard: React.FC<Props> = ({
                         },
                       ]}
                     >
-                      {formatAddress(address, data.cityName)}
+                      {formatAddress(address, data?.cityName)}
                     </Text>
                   </View>
                 );
