@@ -28,6 +28,7 @@ import {
   getSelectedPrincipal,
   useGetLoggedInUserType,
   useUpdateCampaignMutation,
+  CampaignItem,
 } from '@zonofi/seller-rtk-store';
 import uuid from 'react-native-uuid';
 import { ChatDrawerForViewCampaign } from './chat-drawer-view-campaigns';
@@ -307,9 +308,11 @@ export const ChatDrawerForCreateCampaign: React.FC<
     }
   };
 
-  const fetchSendCampaign = () => {
+  const fetchSendCampaign = (campaignItem: CampaignItem) => {
+
+    console.log('campaignItem', campaignItem)
     const formData = new FormData();
-    const products = createCampaignResponse?.data?.data?.productVariants?.map(
+    const products = campaignItem?.productVariants?.map(
       (x) => ({
         name: x?.translations?.[0]?.name,
         price: x?.productVariantPrices?.[0]?.price,
@@ -319,15 +322,15 @@ export const ChatDrawerForCreateCampaign: React.FC<
 
     const prefilledVariables = {
       campaign: {
-        id: createCampaignResponse?.data?.data?.id,
-        name: createCampaignResponse?.data?.data?.name,
-        description: createCampaignResponse?.data?.data?.description,
+        id: campaignItem?.id,
+        name: campaignItem?.name,
+        description: campaignItem?.description,
         type: selectedCampaignType,
         sellerName:
           loggedInUserType === 'distributor'
             ? selectedSeller?.spaceName
             : workspace?.spaceName,
-        assetUrl: createCampaignResponse?.data?.data?.assets?.[0]?.source,
+        assetUrl: campaignItem?.assets?.[0]?.source,
         products: products,
       },
     };
@@ -359,7 +362,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
         msg: 'Campaign Created Successfully',
         title: ToastType.SUCCESS,
       });
-      fetchSendCampaign();
+      fetchSendCampaign(createCampaignResponse?.data?.data);
     } else if (createCampaignResponse?.isError) {
       setToastMsg({
         toast: true,
@@ -387,7 +390,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
         msg: 'Campaign Updated Successfully',
         title: ToastType.SUCCESS,
       });
-      fetchSendCampaign();
+      fetchSendCampaign(updateCampaignResponse?.data?.data);
     } else if (updateCampaignResponse?.isError) {
       setToastMsg({
         toast: true,
