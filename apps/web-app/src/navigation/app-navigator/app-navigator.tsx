@@ -114,10 +114,9 @@ export const AppNavigator = () => {
             path={WEBROUTES.REVIEW_INVOICES}
             element={<ReviewInvoicesScreen />}
           />
-          <Route
-            path={WEBROUTES.CATALOGUE}
-            element={<CatalogueScreen />}
-          />
+          <Route path={WEBROUTES.CATALOGUE} element={<CatalogueScreen />}>
+            <Route path=":campaignId" element={<CatalogueScreen />} />
+          </Route>
         </Route>
       </Routes>
     </BrowserRouter>

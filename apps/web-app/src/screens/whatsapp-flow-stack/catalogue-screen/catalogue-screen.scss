@@ -1,4 +1,9 @@
-#header_section { position: fixed; top: 0; z-index: 9; width: 100%; height: 64px; background: #fff; border-bottom: 1px solid #ddd; color: #fff; display: flex; justify-content: space-between; align-items: center; padding: 0 14px; margin: 0; box-sizing: border-box;}
+.catalogue_screen{
+	display: flex;
+	flex-direction: column;
+	min-height: 100vh;
+}
+#header_section { position: sticky; top: 0; z-index: 9; width: 100%; height: 64px; background: #fff; border-bottom: 1px solid #ddd; color: #fff; display: flex; justify-content: space-between; align-items: center; padding: 0 14px; margin: 0; box-sizing: border-box;}
 #header_section .head_name {padding-left: 10px;	display: flex;	align-items: start;	flex-direction: column;}
 #header_section .head_name h3 {font-size: 16px; color: #091E42; padding: 0; margin: 0;}
 #header_section .head_name .catalogue {font-size: 12px; color: #758195;}
@@ -21,29 +26,30 @@
 	left: 35%;
 	top: -2px;
 }
-.main-section {clear: both; margin: 64px 0 69px; padding: 0 14px;}
-.order_item_sec {
-	padding: 0;
-	margin: 54px 0 0;
+.main-section {
+	display: flex;
+	flex-direction: column;
+	flex: 1;
+	padding: 10px;
 }
-.order_item_sec .item_list {
+.item_list {
 	background: #fff;
 	border: 1px solid #F1F2F4;
 	padding: 12px;
 	border-radius: 12px;
 	margin: 0 0 8px; display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 6px;
 }
-.order_item_sec .item_list .sku {padding: 0; margin: 0; font-size: 12px; color: #8590A2; font-weight: 600; text-transform: uppercase;}
-.order_item_sec .item_list h4 {padding: 0 0 4px; margin: 0; font-size: 14px; color: #091E42; font-weight: 600; line-height: 16px;}
-.order_item_sec .item_list .price_sec {padding: 0; margin: 0; display: flex; align-items: center;}
-.order_item_sec .item_list .price_sec .buyingprice {color: #091E42;font-size: 14px; line-height: 22px; padding: 0; margin: 0; font-weight: 600;}
-.order_item_sec .item_list .price_sec .mrp {color: #8590A2;font-size: 14px; line-height: 22px; padding: 0; margin: 0 0 0 8px; text-decoration: line-through;}
-.order_item_sec .item_list .right {
+.item_list .sku {padding: 0; margin: 0; font-size: 12px; color: #8590A2; font-weight: 600; text-transform: uppercase;}
+.item_list h4 {padding: 0 0 4px; margin: 0; font-size: 14px; color: #091E42; font-weight: 600; line-height: 16px;}
+.item_list .price_sec {padding: 0; margin: 0; display: flex; align-items: center;}
+.item_list .price_sec .buyingprice {color: #091E42;font-size: 14px; line-height: 22px; padding: 0; margin: 0; font-weight: 600;}
+.item_list .price_sec .mrp {color: #8590A2;font-size: 14px; line-height: 22px; padding: 0; margin: 0 0 0 8px; text-decoration: line-through;}
+.item_list .right {
 	display: flex;
 	flex-direction: column;
 	align-items: center;
 }
-.order_item_sec .item_list .right .qty_btn .addToCart {
+.item_list .right .qty_btn .addToCart {
 	border: 1px solid #000;
 	height: 32px;
 	width: 96px;
@@ -57,15 +63,14 @@
 	padding: 0;
 	margin: 0 0 4px;
 }
-.order_item_sec .item_list .right .qty_btn .addToCart:hover {background: none;}
-.order_item_sec .item_list .right .total_price {color: #091E42; font-size: 14px; font-weight: 400;} 
+.item_list .right .qty_btn .addToCart:hover {background: none;}
+.item_list .right .total_price {color: #091E42; font-size: 14px; font-weight: 400;} 
 
 .catalogue_footer_sec {
 	padding: 14px;
-	position: fixed;
-	bottom: 0;
-	width: calc(100% - 28px);
     background: #F1F2F4;
+    position: sticky;
+    bottom: 0;
 }
 .catalogue_footer_sec_list {
 	background: transparent linear-gradient(90deg, #2ABB7F 0%, #005532 100%) 0% 0% no-repeat padding-box;
