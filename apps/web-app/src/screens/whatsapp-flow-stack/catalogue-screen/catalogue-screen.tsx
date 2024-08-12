@@ -68,51 +68,110 @@ export const CatalogueScreen:React.FC = (props: Props) =>{
     const { theme } = useContext(ThemeContext);
     const inviteDetails = useAppSelector(getCustomerInvite);
     const { buyer, seller } = inviteDetails;
-    const orderItems = [
+
+    const [orderItems, setOrderItems] = useState([
       {
         sku: 'TMNQPKJNCKSN',
         title: 'Chilly Powder Premium 500 gm',
         buyingPrice: 151,
         qty: 10,
-        totalAmount: 1510,
+        totalAmount: 0,
       },
       {
         sku: 'TMNQPKJNCKSN',
         title: 'Sauce - Red Chilli Premium 200 gm',
         buyingPrice: 38,
-        mrp:40,
+        mrp: 40,
         qty: 60,
-        totalAmount: 2280,
+        totalAmount: 0,
       },
       {
         sku: 'TMNQPKJNCKSN',
         title: 'Masala - Biryani Pulav, Premium 50 gm',
         buyingPrice: 74,
         qty: 10,
-        totalAmount: 740,
+        totalAmount: 0,
       },
       {
         sku: 'TMNQPKJNCKSN',
         title: 'Khatta Dhokla Instant Mix 200 gm',
         buyingPrice: 60,
         qty: 10,
-        totalAmount: 600,
+        totalAmount: 0,
       },
       {
         sku: 'TMNQPKJNCKSN',
         title: 'Papad - Moong, Premium 200 gm',
         buyingPrice: 80,
         qty: 10,
-        totalAmount: 800,
+        totalAmount: 0,
       },
       {
         sku: 'TMNQPKJNCKSN',
         title: 'Pickle - Khatta Mitha, Premium 325 gm',
         buyingPrice: 100,
         qty: 10,
-        totalAmount: 1000,
+        totalAmount: 0,
       },
-    ];
+    ]);
+
+    const [counts, setCounts] = useState(
+      orderItems.map(() => ({ addCount: 0, removeCount: 0, activeCount: 0 }))
+    );
+    const [isInCart, setIsInCart] = useState(orderItems.map(() => false));
+  
+    // Handles increment of product count
+    const handleAdd = (index) => { // index added here to track the specific product
+      const newCounts = [...counts];
+      const newOrderItems = [...orderItems];
+      newCounts[index].addCount += 1;
+      newCounts[index].activeCount += 1;
+      // Recalculate total amount for the product
+        newOrderItems[index].totalAmount =
+        newOrderItems[index].buyingPrice * newCounts[index].activeCount;
+
+      setCounts(newCounts);
+      setOrderItems(newOrderItems); // Update orderItems state
+    };
+  
+    // Handles decrement of product count
+    const handleRemove = (index) => { // index added here to track the specific product
+      const newCounts = [...counts];
+      const newOrderItems = [...orderItems];
+      if (newCounts[index].activeCount > 0) {
+        newCounts[index].removeCount += 1;
+        newCounts[index].activeCount -= 1;
+        // Recalculate total amount for the product
+          newOrderItems[index].totalAmount =
+          newOrderItems[index].buyingPrice * newCounts[index].activeCount;
+
+        setCounts(newCounts);
+        setOrderItems(newOrderItems); // Update orderItems state
+        if (newCounts[index].activeCount === 0) {
+          const newIsInCart = [...isInCart];
+          newIsInCart[index] = false;
+          setIsInCart(newIsInCart);
+        }
+      }
+    };
+  
+     // Handles adding the product to the cart
+  const handleAddToCart = (index) => {
+    const newIsInCart = [...isInCart];
+    const newOrderItems = [...orderItems]; // Create a copy of orderItems
+
+    newIsInCart[index] = true;
+
+    // Calculate total amount when adding to cart
+    newOrderItems[index].totalAmount =
+      newOrderItems[index].buyingPrice * (counts[index].activeCount + 1); // Initial quantity is 1
+
+    setIsInCart(newIsInCart);
+    setOrderItems(newOrderItems); // Update orderItems state
+    handleAdd(index);
+  };
+
+    
 
     return (
         <div className="screen" style={{ background: '#F1F2F4', ...theme.fontConfig.regular }}>
@@ -137,7 +196,7 @@ export const CatalogueScreen:React.FC = (props: Props) =>{
         {/* main section start  */}
           <div className='main-section'>
             <div className="order_item_cat">
-            <div className='select'><Button disableRipple disableFocusRipple disableElevation sx={{all:'unset',}} className='order_cat'>Masalas</Button></div>
+            <div className='select'><Button disableRipple disableFocusRipple disableElevation sx={{all:'unset',}} className='order_cat'>Masalas <span className='ordercat_close'>x</span></Button></div>
             <div className='cat_scroll_section'>
             <Button disableRipple disableFocusRipple disableElevation sx={{all:'unset',}} className='order_cat'>All</Button>
             <Button disableRipple disableFocusRipple disableElevation sx={{all:'unset',}} className='order_cat'>Blended</Button>
@@ -149,7 +208,7 @@ export const CatalogueScreen:React.FC = (props: Props) =>{
           </div>
           <div className='order_item_sec'>
               {
-               orderItems.map((item) => (
+               orderItems.map((item, index) => (
                 <div className='item_list' key={item.sku}>
                   <div className="left">
                       <p className='sku'>SKU : {item.sku}</p>
@@ -161,11 +220,27 @@ export const CatalogueScreen:React.FC = (props: Props) =>{
                   </div>
                   <div className="right">
                       <div className='qty_btn'>
-                        <Button disableRipple
-                        disableFocusRipple
-                        disableElevation sx={{all:'unset',}} className='addToCart'>Add to Cart</Button>
+                        {isInCart[index] ? (
+                              <>
+                                <div className='addToCart_edit'>
+                                  <Button style={{...theme.fontConfig.regular}} className='desc' onClick={() => handleRemove(index)}><img className="svg-icon" height={18} src={SVGS.MinusIcon} /></Button>
+                                  <span style={{...theme.fontConfig.condensedSemiBold}} className='count'> {counts[index].activeCount} </span>
+                                  <Button style={{...theme.fontConfig.regular}} className='inc' onClick={() => handleAdd(index)}><img className="svg-icon" height={14} src={SVGS.PlusIcon} /></Button>
+                                </div>
+                              </>
+                            ) : (
+                              <Button style={{...theme.fontConfig.condensedSemiBold}} 
+                              disableRipple
+                              disableFocusRipple
+                              disableElevation sx={{all:'unset',}} className='addToCart'
+                                    onClick={() => handleAddToCart(index)}>
+                                      Add to Cart
+                              </Button>
+                            )}
                       </div>
-                      <div className='total_price'><span>₹</span>{item.totalAmount}</div>
+                      {isInCart[index] && (
+                        <div className="total_price"><span>₹</span>{item.totalAmount}</div>
+                      )}
                   </div>
                 </div>
                ))
@@ -181,7 +256,7 @@ export const CatalogueScreen:React.FC = (props: Props) =>{
                   <p>Savings from scheme ₹1200</p>
                 </div>
                 <div className='right'>
-                <Button disableRipple disableFocusRipple disableElevation sx={{all:'unset',}} className='ViewCart'>View Cart </Button>
+                <Button disableRipple disableFocusRipple disableElevation sx={{all:'unset',}} className='ViewCart'>View Cart <img className="svg-icon" height={14} src={SVGS.RightArrow} /></Button>
                 </div>
               </div>
           </div>      
