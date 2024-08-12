@@ -2,22 +2,15 @@ import {
   getUserData,
   getWorkspaceId,
   useAppSelector,
-  useGetLoggedInUserType,
   useGetSalesLeaderBoardMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import React from 'react';
-import {
-  StyleProp,
-  Text,
-  TouchableOpacity,
-  View,
-  ViewStyle,
-} from 'react-native';
+import { StyleProp, TouchableOpacity, View, ViewStyle } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { SVGS } from '../assets';
-import { Avatar } from '../common';
+import { Avatar, Text } from '../common';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
@@ -42,7 +35,7 @@ interface Props {
 export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
   const customerId = useAppSelector(getUserData)?.inviteId;
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
-  const loggedInUser = useGetLoggedInUserType();
+
   const navigation = useNavigation();
   const [fetchSalesLeaderBoard, salesLeaderBoardRes] =
     useGetSalesLeaderBoardMutation();
@@ -102,13 +95,13 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
                 ? globalStyles.flexRowAlCenterJcSpaceAr
                 : globalStyles.flexRowAlCenterJcSpaceBetn,
               globalStyles.gap24,
-              globalStyles.pH18,
+              globalStyles.pH10,
             ]}
           >
             {salesLeaderBoardRes.isError || salesLeaderBoardRes.isLoading ? (
               <ShimmerView
                 height={ACTUAL_HEIGHT * 0.1}
-                width={ACTUAL_WIDTH * 0.75}
+                width={ACTUAL_WIDTH * 0.8}
                 visible={false}
                 shimmerStyle={{ marginVertical: 10, borderRadius: 12 }}
               />
@@ -123,7 +116,7 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
                     <View>
                       <Avatar
                         title={data.name}
-                        size={60}
+                        size={65}
                         styles={[
                           globalStyles.borderWidth2,
                           { borderColor: colors['lightTheme'].dandelion },
@@ -136,7 +129,7 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
                       <StarView
                         style={[
                           globalStyles.posAbsolute,
-                          { top: 44, left: 20 },
+                          { top: 50, left: 21 },
                         ]}
                         value={data.position}
                       />
@@ -145,7 +138,11 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
                       <Text
                         style={[
                           globalStyles.ttHovesMedium14,
-                          { color: colors['lightTheme'].primaryTextBlack },
+                          {
+                            color: colors['lightTheme'].primaryTextBlack,
+                            maxWidth: ACTUAL_WIDTH * 0.3,
+                            textAlign: 'center',
+                          },
                         ]}
                       >
                         {startCase(camelCase(data.name || ''))}

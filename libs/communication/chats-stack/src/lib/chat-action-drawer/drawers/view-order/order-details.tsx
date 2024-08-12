@@ -31,7 +31,11 @@ interface OrderDetailsProps {
   customerId: string;
   allowEdit: boolean;
   isPO: boolean;
-  onSave: (updatedLine: OrderDataLine, isPriceUpdated?: boolean) => void;
+  onSave: (
+    updatedLine: OrderDataLine,
+    isPriceUpdated?: boolean,
+    type?: 'price' | 'quantity' | 'discount' | 'remap'
+  ) => void;
   editLineId: string | number;
   setEditLineId: (val: string | number) => void;
   onDelete: () => void;
@@ -123,9 +127,16 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
     if (allowEdit) {
       if (value === '') setProductsList([]);
       else {
+        console.log(data?.lines?.[0]?.cfaId, data, 'cfaId cfaID cfaId');
         fetchProducts({
           workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-          params: { pageNo: 1, pageSize: 40, customerId: customerId },
+          params: {
+            pageNo: 1,
+            pageSize: 40,
+            customerId: customerId,
+            //@ts-ignore
+            cfaIds: [data?.cfaId],
+          },
           body: { searchKey: value },
         });
       }
@@ -289,7 +300,6 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
   }, [allowEdit, data, searchKey]);
 
   const tabs = isPO ? ['products', 'orderData'] : ['products'];
-  
 
   useEffect(() => {
     if (fetchProductsResponse?.isSuccess) {
@@ -331,10 +341,14 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
   }, [filteredData]);
 
   return _.isEmpty(data) ? (
-    <section className="main-section">
+    <section className="main-section" style={{ justifyContent: 'center' }}>
       <span
         className="comms-font-size-medium"
-        style={{ ...theme.fontConfig.regular, padding: 16 }}
+        style={{
+          ...theme.fontConfig.regular,
+          padding: 16,
+          alignSelf: 'center',
+        }}
       >
         Items are not available in this order.
       </span>
@@ -370,7 +384,10 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
             <div className="search_bar">
               <COMMS_SVGS.Search className="icon" />
               {selectedPoLineId ? (
-                <div className="search-replace-text-container" style={{width: 73}}>
+                <div
+                  className="search-replace-text-container"
+                  style={{ width: 73 }}
+                >
                   <span
                     className="search-replace-text"
                     style={theme.fontConfig.regular}

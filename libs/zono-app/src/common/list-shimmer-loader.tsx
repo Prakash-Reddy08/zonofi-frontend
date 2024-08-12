@@ -3,29 +3,39 @@ import { ScrollView } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
+import { globalStyles } from '../styles';
 
 interface ListShimmerLoaderProps {
   paddingTop?: number;
   listItemCount?: number;
+  height?: number | string;
+  width?: number | string;
 }
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
 export const ListShimmerLoader: React.FC<ListShimmerLoaderProps> = ({
   paddingTop = 0,
   listItemCount = 6,
+  height,
+  width,
 }) => {
   const items = Array.from({ length: listItemCount }, (_, index) => index + 1);
 
   return (
     <ScrollView
-      contentContainerStyle={{ alignItems: 'center', paddingTop: paddingTop }}
+      contentContainerStyle={[
+        globalStyles.alignItemsCenter,
+        { paddingTop: paddingTop },
+      ]}
+      showsVerticalScrollIndicator={false}
     >
-      {items.map((val) => (
+      {items.map((_, index) => (
         <ShimmerView
-          height={ACTUAL_HEIGHT * 0.25}
-          width={ACTUAL_WIDTH * 0.9}
+          key={index}
+          height={height || ACTUAL_HEIGHT * 0.25}
+          width={width || ACTUAL_WIDTH * 0.9}
           visible={false}
-          shimmerStyle={{ marginVertical: 10, borderRadius: 20 }}
+          shimmerStyle={[globalStyles.mV10, globalStyles.borderRd16]}
         />
       ))}
     </ScrollView>

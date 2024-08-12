@@ -17,7 +17,6 @@ import {
 } from '@mui/material';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
-  ChatActionType,
   CreateOrderResponse,
   getChatActionDrawer,
   getWorkspaceId,
@@ -26,7 +25,11 @@ import {
   useListOrdersMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { getFormattedAmount, FileUploadOutput } from '@zonofi/common';
+import {
+  getFormattedAmount,
+  FileUploadOutput,
+  ChatActionType,
+} from '@zonofi/common';
 
 interface OrderNumbers {
   refOrderNumber: string;
@@ -499,6 +502,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
             <TextField
               label={'Invoice Amount'}
               variant="outlined"
+              type="number"
               required={true}
               placeholder="Enter amount"
               name={'invoiceAmount'}
@@ -576,12 +580,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
                 }}
                 slotProps={{
                   textField: {
-                    required:
-                      actionDrawer?.type === ChatActionType.CREATE_INVOICE ||
-                      false,
-                    error: errorInput === 'dueDate' || false,
-                    helperText:
-                      errorInput === 'dueDate' ? 'Required field' : null,
+                    required: false,
                   },
                 }}
                 sx={{

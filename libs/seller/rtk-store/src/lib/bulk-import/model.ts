@@ -6,9 +6,20 @@ export interface BulkUploadRequest {
   workspaceId: string;
 }
 
+export interface BulkImportDataRequest {
+  uploadBatchId: string;
+  params: {
+    entity: string;
+    pageNo: number;
+    pageSize: number;
+  };
+}
+
 export interface BulkImportDataResponse {
   records: BulkImportDataRecord[];
-  recordsCount: number;
+  totalRecords: number;
+  startRecord: number;
+  endRecord: number;
 }
 
 export interface BulkImportDataRecord {
@@ -68,6 +79,113 @@ export interface BulkImportDataRecord {
   productVariants_minRemShelfLife: number;
   productVariants_totShelfLife: any;
   mdmerror?: BulkImportDataMdmerror;
+  toBeProcessed: boolean;
+  customerDetails_companyName: string;
+  distributorCode: string;
+  customerDetails_distributorCode: string;
+  phone: string;
+  phone2: string;
+  customerDetails_gstin: string;
+  customerDetails_name: string;
+  mapping_status: BulkRecordMappingStatus;
+
+  isActive: boolean;
+  customerDetails: any;
+  customerGroupCodes: any;
+  status: any;
+  cfa: any;
+  upload_status: string;
+  mapping_criteria: { criteria: string };
+  mapping_suggested: ERPMappingSuggested[] | null;
+  mapping_selected: string;
+  customerDetails_telephone: any;
+  customerDetails_email: any;
+  customerDetails_CSTNumber: any;
+  customerDetails_dlNumber: any;
+  customerDetails_dlExpiry: any;
+  customerDetails_distributorChannel: any;
+  customerDetails_grossCreditLimit: any;
+  customerDetails_creditLimitPeriod: any;
+  customerDetails_shippingAddress_shippingAddress1: any;
+  customerDetails_shippingAddress_shippingAddress2: any;
+
+  customerDetails_physicalAddress_address1: any;
+  customerDetails_physicalAddress_address2: any;
+  customerDetails_postalCode: any;
+  customerDetails_stateCode: any;
+  customerDetails_countryCode: string;
+  customerDetails_cityName: any;
+  customerDetails_creditLimitDetails: any;
+
+  referenceInvoiceNumber: string;
+  refOrderNumber: any;
+  docNumber: string;
+  narration: any;
+  invoiceStatus: any;
+  cfaCode: string;
+  discountRate: any;
+  paymentTerms: any;
+  invoiceDate: string;
+  dueDate: any;
+  invoiceAmount: number;
+  invoiceAmountBase: any;
+  invoiceAmountWithAdjustment: any;
+  disc: any;
+  cgst: any;
+  sgst: any;
+  igst: any;
+  cess: any;
+  irn: any;
+  irnStatus: any;
+  lrDate: any;
+  lrNumber: any;
+  destination: any;
+  numCases: any;
+  TDSRate: any;
+  TDSAmount: any;
+  TCSRate: any;
+  TCSAmount: any;
+  transporterName: any;
+  calculationMethod: any;
+  discountAmount: any;
+  ptrDiscAmt: any;
+  spclDiscAmtPts: any;
+  utgst: any;
+  educationCess: any;
+  debitNoteNumber: any;
+  debitNoteAmt: any;
+  creditNoteOneNumber: any;
+  creditNoteOneAmtPts: any;
+  creditNoteTwoNumber: any;
+  creditNoteTwoAmtPts: any;
+  creditNoteThreeNumber: any;
+  creditNoteThreeAmtPts: any;
+  roundOff: any;
+  PONumber: any;
+  orderDate: any;
+  divisionCode: any;
+  itemList: any;
+  customerName: string;
+}
+
+export interface ERPMappingSuggested {
+  name?: string;
+  gstin?: string;
+  phone?: string;
+  firmName?: string;
+  inviteId?: string;
+  distributorCode?: string;
+
+  productVariantId?: number;
+  sku?: string;
+  buyingPrice?: number;
+  sellingPrice?: number;
+
+  packSize?: number;
+  productId?: number;
+
+  docNumber?: string;
+  customerName?: string;
 }
 
 export interface BulkImportDataMdmerror {
@@ -78,13 +196,25 @@ export interface BulkImportDataMdmerror {
   createdAt: string;
 }
 
-export type BulkImportResponse = BulkImport[];
+export interface BulkImportListRequest {
+  companyCode: string;
+  pageNo: number;
+  pageSize: number;
+}
+
+export interface BulkImportListResponse {
+  records: BulkImport[];
+  endRecord: number;
+  startRecord: number;
+  totalRecords: number;
+}
 
 export interface BulkImport {
   id: string;
   createdAt: string;
   totalRecords: number;
   processedRecords: number;
+  notProcessedRecords: string;
   failedRecords: number;
   successfulRecords: number;
   status: BulkImportStatus;
@@ -97,6 +227,12 @@ export enum BulkImportStatus {
   PROCESSING = 'PROCESSING',
   FAILED = 'FAILED',
   SUCCESSFUL = 'SUCCESSFUL',
+  EXTRACTED = 'EXTRACTED',
+  TRANSFORMED = 'TRANSFORMED',
+  ANALYSED = 'ANALYSED',
+  SKIPPED = 'SKIPPED',
+  CONFIRMED = 'CONFIRMED',
+  SENT_TO_QUEUE = 'SENT_TO_QUEUE',
 }
 
 export enum BulkImportEntityType {
@@ -106,4 +242,217 @@ export enum BulkImportEntityType {
   PRODUCT_MASTER = 'PRODUCT_MASTER',
   CUSTOMER_MASTER = 'CUSTOMER_MASTER',
   LEDGER_DETAILS = 'LEDGER_DETAILS',
+}
+
+export interface ErpFileUploadRequest {
+  workspaceId: string;
+  params: {
+    syncType: string;
+    erpSystemCode: string;
+    companyCode: string;
+  };
+  body: FormData;
+}
+
+export interface ListErpUploadsRequest {
+  workspaceId: string;
+  params: {
+    pageSize: number;
+    pageNo: number;
+  };
+}
+
+export interface ListErpUploadsResponse {
+  startRecord: number;
+  endRecord: number;
+  totalRecords: number;
+  records: ListErpUploadsResponseRecord[];
+}
+
+export interface ListErpUploadsResponseRecord {
+  id: string;
+  fileName: string;
+  sync_type: string;
+  createdAt: string;
+  totalRecords: string;
+  processedRecords: string;
+  notProcessedRecords: string;
+  successfulRecords: string;
+  failedRecords: string;
+  status: ListErpUploadsStatus;
+}
+
+export enum ListErpUploadsStatus {
+  PREPARING = 'PREPARING',
+  CONFIRMED = 'CONFIRMED',
+  PROCESSING = 'PROCESSING',
+  READY_TO_PROCESS = 'READY_TO_PROCESS',
+  COMPLETED = 'COMPLETED',
+}
+
+export interface ErpUploadBatchDetailsRequest {
+  erpBatchId: string;
+  params: {
+    pageSize: number;
+    pageNo: number;
+  };
+}
+
+export interface ErpUploadBatchDetailsResponse {
+  pageSize: number;
+  pageNo: number;
+  records: ErpUploadBatchDetailsResponseRecord[];
+}
+
+export interface ErpUploadBatchDetailsResponseRecord {
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+  totalRecords: number;
+  processedRecords: number;
+  failedRecords: number;
+  successfulRecords: number;
+  status: string;
+  entity: string;
+  entityObj: ErpUploadBatchDetailsEntityObj;
+  companyCode: string;
+  workspaceId: string;
+  reprocessCount: number;
+  fileName: string;
+  erpSyncBatchId: string;
+}
+
+export interface ErpUploadBatchDetailsEntityObj {
+  entity: string;
+  records: ErpUploadBatchDetailsRecord[];
+  fileName: string;
+  companyCode: string;
+  workspaceId: string;
+}
+
+export interface ErpUploadBatchDetailsRecord {
+  ledgerDetails?: ErpUploadBatchDetailsLedgerDetail[];
+  cfa?: ErpUploadBatchDetailsCfa[];
+  phone?: string;
+  phone2?: string;
+  isActive?: boolean;
+  companyCode?: string;
+  customerDetails?: ErpUploadBatchDetailsCustomerDetails;
+  creditLimitDetails?: any[];
+}
+
+export interface ErpUploadBatchDetailsLedgerDetail {
+  cfaCode: string;
+  dueDate: string;
+  division: string;
+  docNumber: string;
+  narration: string;
+  clearingDate: string;
+  customerCode: string;
+  divisionCode: string;
+  erpOrderNumber: string;
+  transactionDate: string;
+  transactionType: string;
+  customerFirmName: string;
+  clearingDocNumber: string;
+  transactionAmount: string;
+  chequeReferenceNumber: string;
+  invoiceReferenceNumber: string;
+  transactionReferenceCode: string;
+  docNumberAmountClearedList: any[];
+}
+
+export interface ErpUploadBatchDetailsCfa {
+  cfaCode: string;
+  salesOrg: string;
+  divisionCodes: ErpUploadBatchDetailsDivisionCode[];
+}
+
+export interface ErpUploadBatchDetailsDivisionCode {
+  code: string;
+  isActive: boolean;
+}
+
+export interface ErpUploadBatchDetailsCustomerDetails {
+  name: string;
+  email: string;
+  gstin: string;
+  cityName: string;
+  dlExpiry: string;
+  dlNumber: string;
+  CSTNumber: string;
+  stateCode: string;
+  telephone: string;
+  postalCode: string;
+  companyName: string;
+  countryCode: string;
+  distributorCode: string;
+  physicalAddress: ErpUploadBatchDetailsPhysicalAddress;
+  shippingAddress: ErpUploadBatchDetailsShippingAddress;
+  grossCreditLimit: number;
+  creditLimitPeriod: number;
+}
+
+export interface ErpUploadBatchDetailsPhysicalAddress {
+  address1: string;
+  address2: string;
+}
+
+export interface ErpUploadBatchDetailsShippingAddress {
+  city: string;
+  state: string;
+  pincode: string;
+  countryCode: string;
+  shippingAddress1: string;
+  shippingAddress2: string;
+}
+
+export type BulkRecordMappingStatus =
+  | 'MANUALLY_MAPPED'
+  | 'EXISTING'
+  | 'MAPPING_FOUND'
+  | 'MAPPED_PARTIALLY'
+  | 'MAPPING_NOT_FOUND'
+  | 'NEW';
+
+export interface ERPUploadBatchUpdateRequest {
+  uploadBatchId: string;
+  body: {
+    id: string;
+    phone?: string;
+    distributorCode?: string;
+    customerDetails_companyName?: string;
+
+    parentSku?: string;
+
+    mapping_status?: any;
+    mapping_criteria?: any;
+    mapping_selected?: any;
+    toBeProcessed: boolean;
+  }[];
+  params: {
+    isConfirmed: boolean;
+  };
+}
+
+export interface ERPUploadBatchUpdateResponse {
+  message: string;
+  records: BulkImportDataRecord[];
+}
+
+export interface DownloadErpFileRequest {
+  id: string;
+  params: {
+    sellerWorkspaceId: string;
+    sendSSE: boolean;
+  };
+}
+
+export interface DownloadErpFileResponse {
+  sellerWorkspaceId: string;
+  data: {
+    signedUrl: {
+      signedURL: string;
+    };
+  };
 }

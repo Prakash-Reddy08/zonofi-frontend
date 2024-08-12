@@ -1,5 +1,6 @@
-import { Text, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
+import { Text } from './text';
 
 interface IconWithTextButtonProps {
   text: string;

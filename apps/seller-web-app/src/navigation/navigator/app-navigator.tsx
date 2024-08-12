@@ -20,6 +20,7 @@ import {
   CreateGroupsLayout,
   HierarchySegmentationLayout,
   UploadedBulkFileView,
+  ERPDataSyncPreview,
 } from '../../screens';
 import {
   dispatch,
@@ -46,10 +47,7 @@ import {
 } from '@zonofi/shared';
 import BaseLayout from './base-layout/base-layout-new';
 import { OrdersCart } from '@zonofi/commerce-cart-stack';
-import {
-  useGetConnectedPOD,
-  useGlobalKeyboardEvents,
-} from '@zonofi/seller-utilities';
+import { useGlobalKeyboardEvents } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import { useUpdateNavigateMethodsInStore } from './update-navigate-methods-in-store';
 import { HEADER_TRUE_PATHS } from './header-true-paths';
@@ -59,10 +57,8 @@ import settingsRoutes from './routes-split/settingsRoutes';
 import miscSellerAppRoutes from './routes-split/miscSellerAppRoutes';
 import { PushNotificationPopUp } from '@zonofi/seller-design-system';
 import { usePubNub } from 'pubnub-react';
-import {
-  useGetUnreadMessageCount,
-  usePubnubListener,
-} from '@zonofi/pubnub-common';
+import { useGetUnreadMessageCount } from '@zonofi/pubnub-common';
+import { usePubnubListener } from '@zonofi/chats-web';
 
 const AppNavigator: React.FC = () => {
   const pubnub = usePubNub();
@@ -83,7 +79,7 @@ const AppNavigator: React.FC = () => {
     if (userId) pubnub.setUUID(userId);
   }, [userId]);
 
-  usePubnubListener(pubnub);
+  usePubnubListener();
   const { unreadMessages } = useGetUnreadMessageCount(
     selectedPrincipalAccount?.principalWorkspaceId || workspaceId || ''
   );
@@ -297,7 +293,7 @@ const AppNavigator: React.FC = () => {
                     route.element
                     // route.isSellerPath
                   )}
-                  header={route.value.includes('report')}
+                  header={false}
                 />
               }
             />
@@ -387,6 +383,18 @@ const AppNavigator: React.FC = () => {
                     component={permissions(
                       [...ALL_ROUTES.BULK_IMPORT_DETAILS.permissions],
                       UploadedBulkFileView
+                    )}
+                  />
+                }
+              />
+              <Route
+                key={ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.path}
+                path={ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.path}
+                element={
+                  <BaseLayout
+                    component={permissions(
+                      [...ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.permissions],
+                      ERPDataSyncPreview
                     )}
                   />
                 }

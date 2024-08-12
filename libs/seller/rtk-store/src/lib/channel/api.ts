@@ -27,6 +27,8 @@ import {
   CommonThreadsRequest,
   CommonThreadsResponse,
   ParseFileRequest,
+  SendCampaignRequest,
+  SendCampaignResponse,
 } from './model';
 import { commsSlice, updateChannelMemberRoleLoader } from './slice';
 import { ErrorVariants, showToast } from '@zonofi/seller-rtk-store';
@@ -529,6 +531,16 @@ export const communicationApi = Api.injectEndpoints({
         return response.parsedText;
       },
     }),
+    sendCampaigns: builder.mutation<SendCampaignResponse, SendCampaignRequest>({
+      query({ body, sellerWorkspaceId}) {
+        return {
+          url: `hub/bot/api/v1/type-bot-messages`,
+          method: 'POST',
+          params: { sellerWorkspaceId },
+          body: body,
+        };
+      },
+    }),
   }),
 });
 
@@ -558,4 +570,5 @@ export const {
   useSyncWhatsAppGroupsMutation,
   useLazyGetCommonThreadsQuery,
   useParseFileMutation,
+  useSendCampaignsMutation,
 } = communicationApi;

@@ -5,6 +5,7 @@ import { colors, DetailsItem } from '@zonofi/shared';
 import { CustomerDetailsData } from '@zonofi/seller-rtk-store';
 import { DetailsSection } from '@zonofi/commerce-common';
 import EStyleSheet from 'react-native-extended-stylesheet';
+import moment from 'moment';
 
 export interface CustomerDetailsProps {
   customerDetails: CustomerDetailsData;
@@ -104,7 +105,11 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
             </View>
             <DetailsItem
               heading={'DL Expiry Date'}
-              value={customerDetails?.dlExpiryDate}
+              value={
+                customerDetails?.dlExpiryDate
+                  ? moment(customerDetails?.dlExpiryDate).format('Do MMM, YYYY')
+                  : '-'
+              }
             />
           </View>
           <View style={styles.row}>

@@ -29,7 +29,8 @@ export type ColumnKey =
   | ChatActionSendPricesEditColumnKey
   | ZoeyPendingInvoiceColumnKey
   | PriceListColumnKey
-  | PriceProductListColumnKey;
+  | PriceProductListColumnKey
+  | ChatActionViewCampaignColumnKey;
 
 export type PriceListColumnKey =
   | 'name'
@@ -152,12 +153,35 @@ export type ChatActionSendInvoicesColumnKey =
 export type ChatActionViewInvoiceColumnKey =
   | 'skuCode'
   | 'productTitle'
-  | 'batchAndExpiryDate'
-  | 'pts'
+  // | 'batchAndExpiryDate'
+  // | 'pts'
   | 'orderedQuantity'
   | 'invoicedQuantity'
   | 'taxAmount'
   | 'invoicedAmount';
+
+export type ChatActionViewPaymentColumnKey =
+  | 'invoiceNumber'
+  | 'invoiceDate'
+  | 'dueDate'
+  | 'invoiceAmount'
+  | 'amountCleared'
+  | 'totalSettled'
+  | 'totalPending';
+
+export type ChatActionViewProductsColumnKey =
+  | 'skuCode'
+  | 'productTitle'
+  | 'moq'
+  | 'margin'
+  | 'tax'
+  | 'price';
+
+export type ChatActionViewCampaignColumnKey =
+  | 'campaignName'
+  | 'createdDate'
+  | 'products'
+  | 'action';
 
 export type CustomerReturnDetailsColumnKey =
   | 'batchNumber'
@@ -286,6 +310,26 @@ export type PrincipalUserColumnKey =
   | 'email'
   | 'gst'
   | 'action';
+export type MappingReportColumnKey =
+  | 'sellername'
+  | 'sellercode'
+  | 'buyercode'
+  | 'buyername'
+  | 'importsource'
+  | 'uploadedproductname'
+  | 'uploadedproductqty'
+  | 'mappedproductname'
+  | 'mappedproductqty'
+  | 'skucode'
+  | 'packing'
+  | 'mappingstatus'
+  | 'errormessage'
+  | 'orderstatus'
+  | 'orderid'
+  | 'ordernumber'
+  | 'uuid'
+  | 'mappingendtime'
+  | 'mappingstarttime';
 
 export type AssignedCustomersColumnKey = 'customers' | 'roleAndExpiryDate';
 
@@ -298,6 +342,7 @@ export type PrincipalOrdersColumnKey =
   | 'skuCount'
   | 'orderedValue'
   | 'orderSaving'
+  | 'Ztag'
   | 'invoiceNo'
   | 'invoicedQty'
   | 'invoicedAmt'
@@ -435,7 +480,7 @@ export type CustomersColumnKey =
   // | 'groups'
   | 'teamMember'
   | 'action';
-  // | 'gstNumber'
+// | 'gstNumber'
 
 export type CfaCustomersColumnKey =
   | 'customerName'
@@ -455,7 +500,8 @@ export type BulkImportsColumnKey =
   | 'processed'
   | 'uploaded'
   | 'failed'
-  | 'taskStatus';
+  | 'taskStatus'
+  | 'notProcessedRecords';
 
 export type BulkProductColumnKey =
   | 'productName'
@@ -1016,6 +1062,8 @@ export type TableKey =
   | 'chatActionSendPricesEdit'
   | 'chatActionViewOrder'
   | 'chatActionViewOrderEdit'
+  | 'chatActionViewProducts'
+  | 'chatActionViewCampaigns'
   | 'chatActionSendInvoices'
   | 'chatActionSendLedger'
   | 'chatActionSendSchemes'
@@ -1025,6 +1073,7 @@ export type TableKey =
   | 'ledgerOutstanding'
   | 'workspace'
   | 'chatActionViewInvoice'
+  | 'chatActionViewPayment'
   | 'zoeyPendingInvoice'
   | 'principalPayments'
   | 'cfaPayments'
@@ -1033,7 +1082,8 @@ export type TableKey =
   | 'zoeyPOList'
   | 'paymentRequest'
   | 'category'
-  | 'principalAddProductToOrder';
+  | 'principalAddProductToOrder'
+  | 'mappingReport';
 
 export type BankAccountColumnKey =
   | 'bankName'

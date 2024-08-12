@@ -17,13 +17,16 @@ import {
   AnimatedTextInputRef,
   InputKeyboardType,
   Strings,
+  Text,
   TopHeader,
+  alphaNumericValidate,
   colors,
   globalStyles,
+  valueRequired,
 } from '@zonofi/zono-app';
 import { isEmpty } from 'lodash';
 import React, { useEffect } from 'react';
-import { SafeAreaView, Text, View } from 'react-native';
+import { SafeAreaView, View } from 'react-native';
 import { AccountStackNavProps } from '../../navigation';
 
 export const PersonalDetailsScreen: React.FC<
@@ -49,12 +52,17 @@ export const PersonalDetailsScreen: React.FC<
   const user = useAppSelector(getUserData);
 
   const inputOptions = [
-    { label: Strings.FULL_NAME, value: user?.firstName ?? '' },
+    {
+      label: Strings.FULL_NAME,
+      value: user?.firstName ?? '',
+      validationRules: [valueRequired, alphaNumericValidate],
+    },
     {
       label: Strings.MOBILE_NUM,
       value: user?.mobile ? `+${user?.mobile?.slice(1)}` : '',
+      validationRules: [],
     },
-    { label: Strings.EMAIL_ID, value: user?.email ?? '' },
+    { label: Strings.EMAIL_ID, value: user?.email ?? '', validationRules: [] },
   ];
 
   const isValidate = () => {
@@ -152,6 +160,7 @@ export const PersonalDetailsScreen: React.FC<
                 }}
                 containerStyle={[globalStyles.width100]}
                 keyboardType={InputKeyboardType.EMAIL}
+                validationRules={option.validationRules}
               />
             </View>
             {errorMessage && option?.label === Strings.FULL_NAME && (

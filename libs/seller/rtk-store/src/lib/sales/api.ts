@@ -53,7 +53,7 @@ export const salesApi = Api.injectEndpoints({
       SalesOrdersReportReq
     >({
       query: (arg) => {
-        let payload = {
+        const payload = {
           url: 'hub/reports/api/v2/sales-order-report/total-customer-orders',
           method: 'GET',
           params: arg,

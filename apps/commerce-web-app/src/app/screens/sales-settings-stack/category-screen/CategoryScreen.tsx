@@ -124,6 +124,11 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
     msg: '',
   });
 
+  const tabs = [
+    { tabName: 'Products', tabIcon: '' },
+    { tabName: 'Categories', tabIcon: '' },
+  ];
+
   const [extendCategoryList, setExtendCategoryList] =
     useState<ExtendedCategory>({});
 

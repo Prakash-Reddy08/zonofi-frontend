@@ -1,8 +1,8 @@
 import React, { useContext } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { ThemeContext } from '../contexts/ThemeContext';
-import { TagStyle} from '../types';
-import { titleTruncate } from '../helpers';
+import { TagStyle } from '../types';
+import { titleTruncate } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface TagProps {
@@ -15,6 +15,7 @@ export interface TagProps {
   fontSize?: number;
   borderless?: boolean;
   truncate?: number;
+  isBold?: boolean;
 }
 
 export const Tag: React.FC<TagProps> = ({
@@ -27,6 +28,7 @@ export const Tag: React.FC<TagProps> = ({
   fontSize = 12,
   borderless = false,
   truncate,
+  isBold = false
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -48,7 +50,7 @@ export const Tag: React.FC<TagProps> = ({
         style={[
           variant === 'small'
             ? theme.fontConfig.regular
-            : theme.fontConfig.semiBold,
+            : isBold ? theme.fontConfig.bold : theme.fontConfig.semiBold,
           { color: text, fontSize: fontSize },
           letterSpacing && { letterSpacing: 1.2 },
           iconLeft && iconRight

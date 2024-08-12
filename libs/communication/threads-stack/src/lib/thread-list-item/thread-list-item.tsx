@@ -37,8 +37,7 @@ import {
   Avatar as AvatarNew,
   SelectedTabEnum,
 } from '@zonofi/shared';
-
-import { ThemeContext, globalStyles, titleTruncate } from '@zonofi/shared';
+import { ThemeContext, globalStyles } from '@zonofi/shared';
 import { Avatar } from '@zonofi/communication-chats-stack';
 import Icon from 'react-native-easy-icon';
 import './styles.scss';
@@ -46,7 +45,7 @@ import Popup from 'reactjs-popup';
 import _ from 'lodash';
 import { TextField } from '@mui/material';
 import { MultiToast, ToastType } from '@zonofi/seller-design-system';
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { titleTruncate } from '@zonofi/common';
 
 export interface TostMsg {
   toast: boolean;
@@ -103,7 +102,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   setSelectedCustomer,
   setSelectedTab,
   setToastMsg,
-  isActive
+  isActive,
 }) => {
   const channel = useAppSelector(getCurrentChannel);
   const { theme } = React.useContext(ThemeContext);
@@ -399,8 +398,12 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
       const filteredList = searchInput
         ? data?.filter(
             (x) =>
-              x?.name?.toLowerCase()?.includes(searchInput?.toLowerCase()?.replace(' ', '')) ||
-              x?.mobile?.toLowerCase()?.includes(searchInput?.toLowerCase()?.replace(' ', ''))
+              x?.name
+                ?.toLowerCase()
+                ?.includes(searchInput?.toLowerCase()?.replace(' ', '')) ||
+              x?.mobile
+                ?.toLowerCase()
+                ?.includes(searchInput?.toLowerCase()?.replace(' ', ''))
           )
         : data;
       setFilteredTeamMembers(filteredList ?? []);
@@ -704,7 +707,10 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
             {text}
           </p>
         </div>
-        <div className="arrow right" style={{ cursor: 'pointer' }}>
+        <div
+          className="arrow right"
+          style={{ cursor: 'pointer', ...globalStyles.mR14 }}
+        >
           <Icon
             type="entypo"
             name="chevron-thin-right"
@@ -775,6 +781,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                   ...(popup?.id === member?.id?.toString()
                     ? { ...theme.filterButton.selected }
                     : {}),
+                  ...globalStyles.mR12,
                 }}
               >
                 <Icon
@@ -881,29 +888,29 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
     50
   );
 
-  const topListItems = []
-  //   {
-  //     icon: SHARED_SVGS.Order,
-  //     name: 'Order',
-  //     action: () => {
-  //       setSelectedTab(SelectedTabEnum.ORDERS);
-  //     },
-  //   },
-  //   {
-  //     icon: SHARED_SVGS.Invoice,
-  //     name: 'Invoices',
-  //     action: () => {
-  //       setSelectedTab(SelectedTabEnum.INVOICES);
-  //     },
-  //   },
-  //   {
-  //     icon: SHARED_SVGS.Payment,
-  //     name: 'Payments',
-  //     action: () => {
-  //       setSelectedTab(SelectedTabEnum.PAYMENTS);
-  //     },
-  //   },
-  // ];
+  const topListItems = [
+    {
+      icon: SHARED_SVGS.Order,
+      name: 'Order',
+      action: () => {
+        setSelectedTab(SelectedTabEnum.ORDERS);
+      },
+    },
+    {
+      icon: SHARED_SVGS.Invoice,
+      name: 'Invoices',
+      action: () => {
+        setSelectedTab(SelectedTabEnum.INVOICES);
+      },
+    },
+    {
+      icon: SHARED_SVGS.Payment,
+      name: 'Payments',
+      action: () => {
+        setSelectedTab(SelectedTabEnum.PAYMENTS);
+      },
+    },
+  ];
 
   const bottomListItems = [
     {
@@ -935,15 +942,19 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
         <Avatar
           size="large"
           title={title}
-          imgUrl={isActive ? '' : SHARED_SVGS.LockIcon}
           id={channel?.id}
+          imgUrl={isActive ? '' :  SHARED_SVGS.LockIcon}
+          fontClass={'--'}
           emoji={
             customer?.inviteId === channel?.customerId ? channel?.emojiId : ''
           }
         />
         <div
-          style={{ ...theme.fontConfig.semiBold, paddingTop: 6 }}
-          className="comms-font-size-regular"
+          style={{
+            ...theme.fontConfig.semiBold,
+            paddingTop: 6,
+            ...globalStyles.font16,
+          }}
         >
           {title}
         </div>
@@ -987,7 +998,10 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
       </div>
 
       {isAllowAddTeamMember && (
-        <div className="thread-list-item-container">
+        <div
+          className="thread-list-item-container"
+          style={{ ...globalStyles.pT10, ...globalStyles.pB10 }}
+        >
           <div className="thread-list-item">{createTeamMemberPopup()}</div>
           <div className="hr-line" />
           {/* <div className="thread-list-item">
@@ -1193,4 +1207,3 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
     </div>
   );
 };
-

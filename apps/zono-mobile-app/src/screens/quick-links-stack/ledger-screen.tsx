@@ -15,13 +15,14 @@ import {
   SVGS,
   ScreenHeaderModalGroupRefObject,
   Strings,
+  Text,
   TopHeader,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
 import moment from 'moment';
 import React, { useCallback, useState } from 'react';
-import { SafeAreaView, ScrollView, Text, View } from 'react-native';
+import { SafeAreaView, ScrollView, View } from 'react-native';
 import { DatePickerModal } from 'react-native-paper-dates';
 import { QuickLinksStackNavProps } from '../../navigation';
 import { useFocusEffect } from '@react-navigation/native';

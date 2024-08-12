@@ -7,11 +7,12 @@ import {
   CustomPopUp,
   CustomSvg,
   LinearGradientCard,
+  Strings,
   TableSkeleton,
   ThemeContext,
   colors,
 } from '@zonofi/shared';
-import _, { capitalize } from 'lodash';
+import _, { capitalize, isArray } from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
   AppliedSmartFilterView,
@@ -22,7 +23,6 @@ import {
   getSelectedFilterIds,
   BulkImport,
   BulkImportEntityType,
-  BulkImportResponse,
   BulkImportStatus,
   addListInputItems,
   dispatch,
@@ -31,9 +31,11 @@ import {
   getSearchKey,
   getWorkspace,
   useAppSelector,
-  useLazyGetBulkImportsQuery,
+  useLazyGetBulkImportsListQuery,
   useLazyGetuploadedFileDataQuery,
   useGetLoggedInUserType,
+  getPaginationKey,
+  updatePaginationKey,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import moment from 'moment';
@@ -48,14 +50,18 @@ export const BulkImports: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const headers: any = {};
 
-  const [getBulkImports, importsResponse] = useLazyGetBulkImportsQuery();
+  const [getBulkImports, importsResponse] = useLazyGetBulkImportsListQuery();
   const [getUploadedFileData, fileDataResponse] =
     useLazyGetuploadedFileDataQuery();
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const { saveAsCsv } = useJsonToCsv();
 
-  const [editableData, setEditableData] = useState<BulkImportResponse>([]);
+  const [editableData, setEditableData] = useState<BulkImport[]>([]);
+
+  const pagination = useAppSelector(getPaginationKey);
+  const [pageNo, setPageNo] = useState(1);
+  const [pageSize, setPageSize] = useState(pagination);
 
   const workspaceDetails = useAppSelector(getWorkspace);
   const loggedInUserType = useGetLoggedInUserType();
@@ -259,12 +265,14 @@ export const BulkImports: React.FC = () => {
   useEffect(() => {
     getBulkImports({
       companyCode: companyCode,
+      pageNo: pageNo,
+      pageSize: pageSize,
     });
-  }, []);
+  }, [pageNo]);
 
   useEffect(() => {
     if (importsResponse?.isSuccess) {
-      setEditableData(importsResponse?.data);
+      setEditableData(importsResponse?.data?.records);
     }
   }, [importsResponse]);
 
@@ -348,7 +356,7 @@ export const BulkImports: React.FC = () => {
       ? Object.entries(appliedFilters.calendarInputItem)?.flat(1)[0]?.split('-')
       : [];
 
-    let filteredData = [...(importsResponse?.data ?? [])];
+    let filteredData = [...(importsResponse?.data?.records ?? [])];
 
     if (selectedDateRange?.length === 2) {
       filteredData = filteredData.filter((data) =>
@@ -372,10 +380,12 @@ export const BulkImports: React.FC = () => {
         (data) => data?.status?.toLowerCase() === taskStatus?.toLowerCase()
       );
     }
-
     filteredData = filteredData.filter(
       (data) =>
-        data?.entity?.toLowerCase()?.includes(searchKey.toLowerCase()) ||
+        data?.entity
+          ?.replace('_', ' ')
+          ?.toLowerCase()
+          ?.includes(searchKey.toLowerCase()) ||
         data?.fileName?.toLowerCase().includes(searchKey.toLowerCase()) ||
         data?.status?.toLowerCase()?.includes(searchKey.toLowerCase())
     );
@@ -597,184 +607,214 @@ export const BulkImports: React.FC = () => {
     );
   };
 
-  const getTaskTag = (status) => {
-    switch (status?.toLowerCase()) {
-      case 'processing':
+  const getTaskTag = (status: BulkImportStatus) => {
+    switch (status) {
+      case BulkImportStatus.ANALYSED:
+      case BulkImportStatus.CONFIRMED:
+      case BulkImportStatus.PROCESSING:
+      case BulkImportStatus.SENT_TO_QUEUE:
+      case BulkImportStatus.EXTRACTED:
+      case BulkImportStatus.TRANSFORMED:
         return (
           <View
             style={{
-              padding: 2,
-              backgroundColor: '#CBC3E3',
+              backgroundColor: '#5100C61A',
               borderRadius: 4,
-              paddingHorizontal: 4,
+              padding: 4,
             }}
           >
             <Text
-              style={{ color: '#5100C6', fontSize: 12, fontWeight: 'bold' }}
+              style={{ color: '#5100C6', fontSize: 10, fontWeight: 'bold' }}
             >
-              {status}
+              PROCESSING
             </Text>
           </View>
         );
-      case 'failed':
+      case BulkImportStatus.FAILED:
         return (
           <View
             style={{
-              padding: 2,
-              backgroundColor: '#FFD6D2',
+              backgroundColor: '#C936311A',
               borderRadius: 4,
-              paddingHorizontal: 4,
+              padding: 4,
             }}
           >
             <Text
-              style={{ color: '#C93631', fontSize: 12, fontWeight: 'bold' }}
+              style={{ color: '#C93631', fontSize: 10, fontWeight: 'bold' }}
             >
-              {status}
+              FAILED
             </Text>
           </View>
         );
-      case 'successful':
+      case BulkImportStatus.SUCCESSFUL:
         return (
           <View
             style={{
-              padding: 2,
-              backgroundColor: '#E0FFD2',
+              backgroundColor: '#4F9E521A',
               borderRadius: 4,
-              paddingHorizontal: 4,
+              padding: 4,
             }}
           >
             <Text
-              style={{ color: '#4F9E52', fontSize: 12, fontWeight: 'bold' }}
+              style={{ color: '#4F9E52', fontSize: 10, fontWeight: 'bold' }}
             >
-              {status}
+              SUCCESSFUL
+            </Text>
+          </View>
+        );
+      case BulkImportStatus.SKIPPED:
+        return (
+          <View
+            style={{
+              backgroundColor: '#FFF3DC',
+              borderRadius: 4,
+              padding: 4,
+            }}
+          >
+            <Text
+              style={{ color: '#B27800', fontSize: 10, fontWeight: 'bold' }}
+            >
+              SKIPPED
             </Text>
           </View>
         );
       default:
-        return <View style={{}}>-</View>;
+        return (
+          <View style={{}}>
+            <span>{status}</span>
+          </View>
+        );
     }
   };
 
   const getRowCellDataMap = (data: BulkImport[]) => {
-    return data?.map((item: BulkImport, index: number) => {
-      return {
-        sNO: index + 1,
-        fileName: {
-          title: item?.fileName ?? '',
-          image: null,
-          isHyperLink: item?.processedRecords === 0 ? false : true,
-          navigate: () =>
-            item?.processedRecords === 0
-              ? null
-              : navigate(
-                  ALL_ROUTES_VARIABLES.BULK_IMPORT_DETAILS({
-                    id: item?.id,
-                    entity: item?.entity,
-                    fileName: item?.fileName,
-                    status: item?.status,
-                  })
-                ),
-        },
-        timeOfUpload: item?.createdAt
-          ? moment(item?.createdAt)
-              .tz('Asia/Kolkata')
-              .format('DD/MM/YYYY hh:mm a')
-          : '',
-        taskType: item?.entity
-          ? item?.entity
-              ?.split('_')
-              ?.map((item) => capitalize(item))
-              .join(' ')
-          : '',
-        noOfRecords: item?.totalRecords?.toString() ? item?.totalRecords : '',
-        processed: item?.processedRecords?.toString()
-          ? item?.processedRecords
-          : '',
-        uploaded: item?.successfulRecords?.toString()
-          ? item?.successfulRecords
-          : '',
-        failed: item?.failedRecords?.toString() ? item?.failedRecords : '',
-        taskStatus: (
-          <View
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-              minWidth: 180,
-            }}
-          >
-            <View>{item?.status ? getTaskTag(item?.status) : '-'}</View>
-            <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
-              <Popup
-                trigger={
-                  <span
-                    style={{
-                      color: '#9295a5',
-                      fontSize: 24,
-                      cursor: 'pointer',
-                    }}
-                  >
-                    &#8942;
-                  </span>
-                }
-                position={['bottom right']}
-                on={['click']}
-                closeOnDocumentClick
-                nested
+    return (
+      isArray(data) &&
+      data?.map((item: BulkImport, index: number) => {
+        return {
+          sNO: index + 1,
+          fileName: {
+            title: item?.fileName ?? '',
+            image: null,
+            isHyperLink: item?.processedRecords === 0 ? false : true,
+            navigate: () =>
+              item?.processedRecords === 0
+                ? null
+                : navigate(
+                    ALL_ROUTES_VARIABLES.BULK_IMPORT_DETAILS({
+                      id: item?.id,
+                      entity: item?.entity,
+                      fileName: item?.fileName,
+                      status: item?.status,
+                    })
+                  ),
+          },
+          timeOfUpload: item?.createdAt
+            ? moment(item?.createdAt)
+                .tz('Asia/Kolkata')
+                .format('DD/MM/YYYY hh:mm a')
+            : '',
+          taskType: item?.entity
+            ? item?.entity
+                ?.split('_')
+                ?.map((item) => capitalize(item))
+                .join(' ')
+            : '',
+          noOfRecords: item?.totalRecords?.toString() ? item?.totalRecords : '',
+          processed: item?.processedRecords?.toString()
+            ? item?.processedRecords
+            : '',
+          notProcessedRecords: item?.notProcessedRecords?.toString()
+            ? item?.notProcessedRecords
+            : '',
+          uploaded: item?.successfulRecords?.toString()
+            ? item?.successfulRecords
+            : '',
+          failed: item?.failedRecords?.toString() ? item?.failedRecords : '',
+          taskStatus: (
+            <View
+              style={{
+                display: 'flex',
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                minWidth: 180,
+              }}
+            >
+              <View>{item?.status ? getTaskTag(item?.status) : '-'}</View>
+              <View
+                style={{ flexDirection: 'row', justifyContent: 'flex-end' }}
               >
-                <View style={styles.popupContainer}>
-                  <Hoverable>
-                    {({ hovered }) => (
-                      <TouchableOpacity
-                        style={[
-                          {
-                            backgroundColor: hovered ? '#4481B41F' : 'white',
-                            display: 'flex',
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            justifyContent: 'space-around',
-                          },
-                          styles.paddingRow,
-                        ]}
-                        onPress={() => {
-                          getUploadedFileData({
-                            uploadBatchId: item?.id,
-                            companyCode: companyCode,
-                          });
-                        }}
-                      >
-                        <Icon
-                          type={'antdesign'}
-                          name={'download'}
-                          size={18}
-                          style={{
-                            marginTop: 2,
-                            marginLeft: 3,
-                            fontWeight: 'bold',
-                          }}
-                        />
-                        <Text
+                <Popup
+                  trigger={
+                    <span
+                      style={{
+                        color: '#9295a5',
+                        fontSize: 24,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      &#8942;
+                    </span>
+                  }
+                  position={['bottom right']}
+                  on={['click']}
+                  closeOnDocumentClick
+                  nested
+                >
+                  <View style={styles.popupContainer}>
+                    <Hoverable>
+                      {({ hovered }) => (
+                        <TouchableOpacity
                           style={[
                             {
-                              fontSize: 16,
-                              marginLeft: 4,
-                              color: theme.text.primary,
-                              ...theme.fontConfig.regular,
+                              backgroundColor: hovered ? '#4481B41F' : 'white',
+                              display: 'flex',
+                              flexDirection: 'row',
+                              alignItems: 'center',
+                              justifyContent: 'space-around',
                             },
+                            styles.paddingRow,
                           ]}
+                          onPress={() => {
+                            getUploadedFileData({
+                              uploadBatchId: item?.id,
+                              companyCode: companyCode,
+                            });
+                          }}
                         >
-                          Download
-                        </Text>
-                      </TouchableOpacity>
-                    )}
-                  </Hoverable>
-                </View>
-              </Popup>
+                          <Icon
+                            type={'antdesign'}
+                            name={'download'}
+                            size={18}
+                            style={{
+                              marginTop: 2,
+                              marginLeft: 3,
+                              fontWeight: 'bold',
+                            }}
+                          />
+                          <Text
+                            style={[
+                              {
+                                fontSize: 16,
+                                marginLeft: 4,
+                                color: theme.text.primary,
+                                ...theme.fontConfig.regular,
+                              },
+                            ]}
+                          >
+                            Download
+                          </Text>
+                        </TouchableOpacity>
+                      )}
+                    </Hoverable>
+                  </View>
+                </Popup>
+              </View>
             </View>
-          </View>
-        ),
-      };
-    });
+          ),
+        };
+      })
+    );
   };
 
   React.useEffect(() => {
@@ -810,6 +850,12 @@ export const BulkImports: React.FC = () => {
     );
   }, []);
 
+  const onSelectPage = (pageSize: number) => {
+    dispatch(updatePaginationKey(pageSize));
+    setPageSize(pageSize);
+    setPageNo(1);
+  };
+
   return (
     <LinearGradientCard cardStyle={[styles.modalContent]}>
       <>
@@ -822,13 +868,25 @@ export const BulkImports: React.FC = () => {
         >
           <CustomHeader
             left={['heading', 'customComponent']}
-            right={['search', 'filter', 'calendar', 'other']}
+            right={['search', 'filter', 'calendar', 'pagination', 'other']}
             heading={{
               text: `Import Source`,
             }}
             headingStyle={{
               fontSize: 16,
               fontFamily: theme.fontConfig.bold.fontFamily,
+            }}
+            pagination={{
+              startRecord: importsResponse?.data?.startRecord ?? 0,
+              endRecord: importsResponse?.data?.endRecord ?? 0,
+              totalRecords: importsResponse?.data?.totalRecords ?? 0,
+              setPageNo: setPageNo,
+              pageNo: pageNo,
+              lastPage: Math.ceil(
+                importsResponse?.data?.totalRecords / pageSize
+              ),
+              setPageSize: onSelectPage,
+              pageSize: pageSize,
             }}
             calendar={{
               dateSelectionRange: dateSelectionRange,
@@ -846,6 +904,7 @@ export const BulkImports: React.FC = () => {
               handleKeyEnter: () => {},
               searchData: editableData,
               showSearchCard: false,
+              placeholderText: Strings.IMPORTS_SEARCH,
             }}
             customComponents={[
               <View style={[styles.flexRowCenter, { marginTop: 3 }]}>
@@ -859,7 +918,7 @@ export const BulkImports: React.FC = () => {
                     }}
                   >
                     {`${
-                      importsResponse?.data?.filter(
+                      importsResponse?.data?.records?.filter(
                         (i) => i?.status === 'PROCESSING'
                       )?.length ?? ''
                     } Processing`}
@@ -875,7 +934,7 @@ export const BulkImports: React.FC = () => {
                     }}
                   >
                     {`${
-                      importsResponse?.data?.filter(
+                      importsResponse?.data?.records?.filter(
                         (i) => i?.status === 'FAILED'
                       )?.length ?? ''
                     } Failed`}
@@ -902,15 +961,8 @@ export const BulkImports: React.FC = () => {
 };
 const styles = StyleSheet.create({
   modalContent: {
-    marginLeft: 10,
-    marginTop: 10,
-    // paddingHorizontal: 20,
-    width: '98.6%',
-    // @ts-ignore
-    maxHeight: '89.5vh',
-    height: '99%',
     borderRadius: 4,
-    position: 'relative',
+    flex: 1,
     zIndex: 0,
   },
   flexRowCenter: {

@@ -1,13 +1,14 @@
 import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 import { LedgerDetailsResponse } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
 import { HeaderWithSub } from '../bottom-navigation-stack';
 import { Strings } from '../constants';
 import { getFormattedAmount } from '@zonofi/common';
 import { colors, globalStyles } from '../styles';
+import { Text } from '../common';
 
 interface LedgerInformationDetailsCardProps {
   summary?: LedgerDetailsResponse;

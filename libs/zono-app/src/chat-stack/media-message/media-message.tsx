@@ -1,13 +1,17 @@
-import { Media } from '@zonofi/seller-rtk-store';
-import { Image, Text, TouchableOpacity, View } from 'react-native';
-import { colors, globalStyles } from '../../styles';
-import { SVGS } from '../../assets';
-import { displayDateTime } from '@zonofi/pubnub-common';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
-import { DownloadItem } from '../../order-stack';
+import { TouchableOpacity, View } from 'react-native';
 import React from 'react';
-import { ForwardMessageView } from '../forward-message';
-import { ImageWithAlt } from '../../common';
+import { displayDateTime, Media } from '@zonofi/common';
+import {
+  ACTUAL_HEIGHT,
+  ACTUAL_WIDTH,
+  DownloadItem,
+  ForwardMessageView,
+  ImageWithAlt,
+  SVGS,
+  colors,
+  globalStyles,
+} from '@zonofi/zono-app';
+import { Text } from '../../common';
 
 interface Props {
   text?: string;

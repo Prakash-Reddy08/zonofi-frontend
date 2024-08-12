@@ -1254,6 +1254,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
         poFileDetails={{
           importSource: response?.data?.importSource,
           documentDate: response?.data?.uploadedDate,
+          userType: response?.data?.userType,
         }}
         onPoFileDownload={
           response?.data?.importSource === 'upload'

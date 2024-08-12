@@ -204,6 +204,8 @@ export enum InviteUserType {
   SALES = 'Sales',
   DISTRIBUTOR = 'distributor',
   PRINCIPAL = 'principal',
+  CFA_LOWER = 'cfa',
+  SALES_LOWER = 'sales',
 }
 
 export enum PromotionType {
@@ -267,4 +269,17 @@ export enum DiscountType {
 export enum OrderDiscountLevel {
   ITEM = 'item',
   ORDER = 'order',
+}
+
+export enum OrderEditActionType {
+  PRICE = 'price',
+  QUANTITY = 'quantity',
+  DISCOUNT = 'discount',
+  REMAP = 'remap',
+}
+
+export enum SharedIntentActionType {
+  CREATE_ORDER = 'createOrder',
+  UPLOAD_INVOICE = 'uploadInvoice',
+  SEND_IMAGE = 'sendImage',
 }

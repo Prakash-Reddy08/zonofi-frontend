@@ -1,10 +1,11 @@
 import { BooleanInputItemOptions } from '@zonofi/seller-rtk-store';
 import React from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { Divider } from 'react-native-paper';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
 import { FilterBoolean } from './filter-boolean';
+import { Text } from '../common';
 
 interface BooleanFilterViewProps {
   booleanInputItemOptions: BooleanInputItemOptions[];

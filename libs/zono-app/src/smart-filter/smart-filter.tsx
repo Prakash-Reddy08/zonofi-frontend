@@ -11,6 +11,7 @@ import { useSmartFilter } from './use-smart-filter';
 import { FilterContainer } from './filter-container';
 import { useFocusEffect } from '@react-navigation/native';
 import { BottomSheetModalWrapper } from '../common';
+import { globalStyles } from '../styles';
 
 interface RNSmartFilterProps {
   listInputItemOptions?: ListInputItemOptions[];
@@ -68,6 +69,7 @@ export const RNSmartFilter = forwardRef(
         ref={ref}
         index={1}
         snapPoints={snapPoints}
+        handleIndicatorStyle={[globalStyles.bottomSheetIndicator]}
         onBackdropPress={() => ref?.current?.close()}
         activeOffsetY={[-100, 100]}
       >

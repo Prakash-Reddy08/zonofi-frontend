@@ -11,32 +11,35 @@ import {
 import _ from 'lodash';
 import moment from 'moment';
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { Strings, ZONOAPPROUTES } from '../constants';
 import { getTypedArg } from '../helpers';
 import { colors, globalStyles } from '../styles';
 import { FeedsItemIcon } from './feeds-item-icon';
 import { FeedsItemTitle } from './feeds-item-title';
+import { Text } from '../common';
 
 interface FeedsListItem {
   item: Event;
   navigation: any;
   onClose: () => void;
+  markEventAsRead: (id: string) => void;
 }
 export const FeedsListItem: React.FC<FeedsListItem> = ({
   item,
   navigation,
   onClose,
+  markEventAsRead,
 }) => {
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const getSubTitle = (entity: string) => {
     let sub = '';
     if (entity === EntityType.Claim) {
-      let addInfo = getTypedArg<ClaimAddInfo>(item.addInfo);
+      const addInfo = getTypedArg<ClaimAddInfo>(item.addInfo);
       sub = addInfo.returnOrderNumber;
     } else if (entity === EntityType.Order) {
-      let addInfo = getTypedArg<OrderAddInfo>(item.addInfo);
+      const addInfo = getTypedArg<OrderAddInfo>(item.addInfo);
       sub = addInfo.refOrderNumber;
     }
     return sub;
@@ -44,6 +47,7 @@ export const FeedsListItem: React.FC<FeedsListItem> = ({
 
   const refOrderNo = getSubTitle(item.entity);
   const onPress = () => {
+    markEventAsRead(item.id);
     if (item.entity === 'order') {
       const orderData = item.addInfo as OrderAddInfo;
       dispatch(
@@ -53,13 +57,10 @@ export const FeedsListItem: React.FC<FeedsListItem> = ({
           principalWorkspaceId: orderData.principalWorkspaceId,
         })
       );
-
       navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
         screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
         params: {
           orderId: orderData.orderId,
-          poFileId: orderData.poNumber,
-          importSource: orderData.orderType,
           customerId: orderData.inviteId,
         },
       });

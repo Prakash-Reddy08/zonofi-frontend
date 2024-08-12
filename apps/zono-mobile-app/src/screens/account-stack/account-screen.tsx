@@ -2,10 +2,8 @@ import {
   Alert,
   Platform,
   SafeAreaView,
-  ScrollView,
   StatusBar,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
 import { AccountStackNavProps } from '../../navigation';
@@ -24,7 +22,7 @@ import {
   ACTUAL_WIDTH,
   AppName,
   Header,
-  ACTUAL_HEIGHT,
+  Text,
 } from '@zonofi/zono-app';
 import React from 'react';
 import {

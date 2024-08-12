@@ -1,0 +1,208 @@
+import React, { useContext } from 'react';
+import { Z_SVGS } from '@zonofi/seller-design-system';
+import { SHARED_SVGS, ThemeContext, colors } from '@zonofi/shared';
+import { useERPDataSyncSetup } from '../hooks/use-erp-data-sync-setup';
+import { isEmpty } from 'lodash';
+
+interface ERPDataSyncSetupProps {
+  goToList: () => any;
+}
+
+export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
+  goToList,
+}) => {
+  const { theme } = useContext(ThemeContext);
+
+  const {
+    erps,
+    selectedErp,
+    selectedType,
+    setSelectedErp,
+    setSelectedType,
+    isFileUploaded,
+    uploadedFile,
+    openFileSelector,
+    fileError,
+    fileSize,
+    onFileUpload,
+    cancelUpload,
+    uploadFileResponse,
+  } = useERPDataSyncSetup(goToList);
+
+  return (
+    <div className="erp-data-sync-setup">
+      <div className="erp-data-sync-setup-title-section">
+        <span style={{ ...theme.fontConfig.semiBold }}>ERP Data Sync</span>
+        <span
+          className="erp-setup-sub-heading"
+          style={{ ...theme.fontConfig.regular }}
+        >
+          Select the ERP software you use and choose the sync type. This helps
+          you keep your data synced with your ERP and the platform.
+        </span>
+      </div>
+      <div className="erp-data-sync-body">
+        <span style={theme.fontConfig.semiBold}>
+          What ERP software are you currently using?
+        </span>
+        <div className="erp-data-sync-erp-list">
+          {erps?.map((erp) => {
+            const isSelected = selectedErp === erp?.id;
+            return (
+              <div
+                key={erp.id}
+                className={`erp-data-sync-erp-box`}
+                onClick={() => !erp?.disable && setSelectedErp(erp?.id)}
+              >
+                <img
+                  src={erp?.icon}
+                  className={`erp-data-sync-erp-img ${
+                    erp?.disable && ' erp-data-sync-disabled'
+                  } ${isSelected && ' erp-data-sync-active-erp'}`}
+                />
+                {isSelected && (
+                  <img
+                    src={Z_SVGS.AcceptTick}
+                    className="erp-data-sync-selected-tick"
+                  />
+                )}
+              </div>
+            );
+          })}
+        </div>
+        {selectedErp && (
+          <>
+            <div className="erp-data-sync-divider" />
+            <div className="erp-data-sync-type">
+              <span style={theme.fontConfig.semiBold}>
+                Select the sync type
+              </span>
+              <div className="erp-data-sync-types">
+                {/* <div
+                  className={`erp-data-sync-type-box erp-data-sync-disabled ${
+                    selectedType === 'setup' && 'erp-data-sync-type-active'
+                  }`}
+                  onClick={() => false && setSelectedType('setup')}
+                >
+                  <img src={Z_SVGS.SettingsBlue} />
+                  <div className="erp-data-type-box-text">
+                    <span style={theme.fontConfig.semiBold}>
+                      Setup integration
+                    </span>
+                    <span style={theme.fontConfig.regular}>
+                      Download plugin to install in your ERP
+                    </span>
+                  </div>
+                  {selectedType === 'setup' && (
+                    <img
+                      src={Z_SVGS.AcceptTick}
+                      className="erp-data-sync-selected-tick"
+                    />
+                  )}
+                </div> */}
+                <div
+                  className={`erp-data-sync-type-box ${
+                    selectedType === 'upload' && 'erp-data-sync-type-active'
+                  }`}
+                  onClick={() => setSelectedType('upload')}
+                >
+                  <img src={Z_SVGS.UploadBlue} />
+                  <div className="erp-data-type-box-text">
+                    <span style={theme.fontConfig.semiBold}>Upload file</span>
+                    <span style={theme.fontConfig.regular}>
+                      Upload {selectedErp === 'tally' ? 'XML' : 'CSV'} file to
+                      process it
+                    </span>
+                  </div>
+                  {selectedType === 'upload' && (
+                    <img
+                      src={Z_SVGS.AcceptTick}
+                      className="erp-data-sync-selected-tick"
+                    />
+                  )}
+                </div>
+              </div>
+            </div>
+          </>
+        )}
+        {selectedType === 'upload' && (
+          <div className="erp-data-sync-upload-container">
+            <div className="erp-data-sync-upload">
+              <span style={theme.fontConfig.semiBold}>Upload file</span>
+              <div className="divider" />
+              <div className="erp-data-sync-upload-box-container">
+                <div
+                  className="erp-data-sync-upload-box"
+                  onClick={!isEmpty(fileError) ? null : openFileSelector}
+                >
+                  {isFileUploaded ? (
+                    <>
+                      <span
+                        style={theme.fontConfig.semiBold}
+                        className="erp-data-sync-upload-box-title"
+                      >
+                        {uploadedFile?.name}
+                      </span>
+                      <div
+                        style={theme.fontConfig.italic}
+                        className="erp-data-sync-upload-box-subtitle"
+                      >
+                        <span>{`${fileSize.size} ${fileSize.unit} - `}</span>
+                        <span
+                          style={{
+                            color: !isEmpty(fileError)
+                              ? theme.status.danger
+                              : theme.status.success,
+                          }}
+                        >
+                          {!isEmpty(fileError) ? fileError : `Uploaded`}
+                        </span>
+                      </div>
+                      <span
+                        style={{
+                          ...theme.fontConfig.semiBold,
+                          color: colors.persianRed.color,
+                          fontSize: 13,
+                        }}
+                        onClick={cancelUpload}
+                      >
+                        Cancel Upload
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <div className="erp-data-sync-upload-box-title">
+                        <img src={SHARED_SVGS.UploadFileIcon} />
+                        <span style={theme.fontConfig.semiBold}>
+                          Upload file
+                        </span>
+                      </div>
+                      <span
+                        style={theme.fontConfig.italic}
+                        className="erp-data-sync-upload-box-subtitle"
+                      >
+                        {selectedErp === 'tally' ? 'XML' : 'CSV'} file of
+                        maximum 5 mb size is supported.
+                      </span>
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+        {isFileUploaded && isEmpty(fileError) && (
+          <div className="erp-data-sync-footer">
+            <div
+              className="erp-data-sync-footer-btn"
+              style={theme.fontConfig.semiBold}
+              onClick={onFileUpload}
+            >
+              {uploadFileResponse?.isLoading ? 'Please wait...' : `Next`}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};

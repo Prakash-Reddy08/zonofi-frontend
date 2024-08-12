@@ -3,17 +3,11 @@ import {
   PoweredBy,
   SVGS,
   Strings,
-  ZONOAPPROUTES,
+  Text,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
-import {
-  Linking,
-  SafeAreaView,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { Linking, SafeAreaView, TouchableOpacity, View } from 'react-native';
 import { AccountStackNavProps } from '../../navigation';
 import UltimateConfig from 'react-native-ultimate-config';
 
@@ -24,46 +18,29 @@ export const AboutScreen: React.FC<AccountStackNavProps<'AboutScreen'>> = ({
     {
       text: Strings.TERMS_AND_CONDITIONS,
       onPress: () => {
-        if (UltimateConfig.APP === AppName.PHARMCONNECT) {
-          navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
-            screen: ZONOAPPROUTES.TERMS_AND_POLICIES_SCREEN,
-            params: { variant: Strings.T_AND_C },
-          });
-        } else {
-          Linking.openURL(Strings.ZONO_T_N_C_LINK);
-        }
+        Linking.openURL(Strings.ZONO_T_N_C_LINK);
       },
     },
     {
       text: Strings.PRIVACY_POLICY,
       onPress: () => {
-        if (UltimateConfig.APP === AppName.PHARMCONNECT) {
-          navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
-            screen: ZONOAPPROUTES.TERMS_AND_POLICIES_SCREEN,
-            params: { variant: Strings.PRIVACY_AND_POLICIES },
-          });
-        } else {
-          Linking.openURL(Strings.ZONO_PRIV_N_POL_LINK);
-        }
+        Linking.openURL(Strings.ZONO_PRIV_N_POL_LINK);
       },
     },
   ];
 
-  const allRightsReserved = [
-    UltimateConfig.APP === AppName.PHARMCONNECT
-      ? Strings.PHARM_TECH_PVT_LTD
-      : Strings.ZOTOK_2023,
-    Strings.RIGHTS_RESERVED,
-  ].map((text) => (
-    <Text
-      style={[
-        globalStyles.poppinRegular12,
-        { color: colors['lightTheme'].spanishGray },
-      ]}
-    >
-      {text}
-    </Text>
-  ));
+  const allRightsReserved = [Strings.ZOTOK_2023, Strings.RIGHTS_RESERVED].map(
+    (text) => (
+      <Text
+        style={[
+          globalStyles.poppinRegular12,
+          { color: colors['lightTheme'].spanishGray },
+        ]}
+      >
+        {text}
+      </Text>
+    )
+  );
 
   return (
     <SafeAreaView
@@ -86,20 +63,16 @@ export const AboutScreen: React.FC<AccountStackNavProps<'AboutScreen'>> = ({
           ]}
         >
           <SVGS.LogoWithName height={69} width={161} />
-          {UltimateConfig.APP === AppName.PHARMCONNECT && <PoweredBy />}
-
-          {UltimateConfig.APP === AppName.ZONO_DIGITAL && (
-            <Text
-              style={[
-                globalStyles.mT20,
-                globalStyles.justifyContentCenter,
-                globalStyles.poppinRegular12,
-                { color: colors['lightTheme'].textPrimary },
-              ]}
-            >
-              {Strings.ZOTOK_ABOUT_SECTION_TEXT}
-            </Text>
-          )}
+          <Text
+            style={[
+              globalStyles.mT20,
+              globalStyles.justifyContentCenter,
+              globalStyles.poppinRegular12,
+              { color: colors['lightTheme'].textPrimary },
+            ]}
+          >
+            {Strings.ZOTOK_ABOUT_SECTION_TEXT}
+          </Text>
         </View>
 
         <View

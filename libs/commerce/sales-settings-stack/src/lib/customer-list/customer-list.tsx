@@ -1,25 +1,14 @@
-import {
-  colors,
-  fontConfig,
-  LoadingSpinner,
-  ReactTable,
-  hash,
-  titleTruncate,
-} from '@zonofi/shared';
+import { colors, fontConfig, LoadingSpinner, ReactTable } from '@zonofi/shared';
 import React, { useState, useRef } from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  Dimensions,
-} from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import {
   useRemoveCustomerFromCfaAndDivisionMutation,
   RemoveRequest,
 } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
 import SearchModal from '../search-modal/search-modal';
+import EStyleSheet from 'react-native-extended-stylesheet';
+import { hash, titleTruncate } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface CustomerListProps {
@@ -335,8 +324,6 @@ export const CustomerList: React.FC<CustomerListProps> = ({
     </View>
   );
 };
-
-import EStyleSheet from 'react-native-extended-stylesheet';
 
 const styles = EStyleSheet.create({
   tagContainer: {

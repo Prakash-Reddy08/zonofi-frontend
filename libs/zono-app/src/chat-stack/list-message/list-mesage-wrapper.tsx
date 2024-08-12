@@ -1,14 +1,10 @@
-import {
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
-} from 'react-native';
+import { View, StyleSheet, FlatList } from 'react-native';
 import _ from 'lodash';
 import { colors, globalStyles } from '../../styles';
 import { ACTUAL_WIDTH } from '../../constants';
-import { displayDateTime } from '@zonofi/pubnub-common';
 import { ForwardMessageView } from '../forward-message';
+import { displayDateTime } from '@zonofi/common';
+import { Text } from '../../common';
 
 export interface DataKeys {
   keyName: string;

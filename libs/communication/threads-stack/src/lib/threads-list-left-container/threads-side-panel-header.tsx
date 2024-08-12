@@ -68,10 +68,10 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
 
   const [assignTeamMembersDrawerOpen, setAsssignTeamMembersDrawerOpen] =
     React.useState(false);
-    const tabItems = [
-      { tabName: 'Tags', tabIcon: '' },
-      { tabName: 'Team Members', tabIcon: '' },
-    ];
+  const tabItems = [
+    { tabName: 'Tags', tabIcon: '' },
+    { tabName: 'Team Members', tabIcon: '' },
+  ];
 
   const [trackEventAPI, trackEventAPIResponse] = useTrackEventMutation();
 

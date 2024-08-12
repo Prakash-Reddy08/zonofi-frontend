@@ -62,8 +62,8 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
     useDownloadOrderInvoiceMutation();
 
   const selectedCustomer = useAppSelector(getSelectedThreadCustomer);
-  const isActive = selectedCustomer
-    ? selectedCustomer?.isActive === 1
+  const isActive = selectedCustomer?.data
+    ? selectedCustomer?.data?.isActive === 1
       ? true
       : false
     : true;

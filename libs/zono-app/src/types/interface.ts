@@ -206,7 +206,9 @@ export interface DatePickerState {
 export interface ConversationModalRef {
   onDeleteMessage: () => void;
   onForwardMessage: () => void;
+  onCreateOrder: () => void;
   onZoomImage: (url: string) => void;
+  onCreateIssue: () => void;
 }
 
 export interface ThreadScreenModalRef {
@@ -257,4 +259,11 @@ export interface PaymentsChartData {
     payments_date_range: string;
     paymentsMade: number;
   }[];
+}
+export interface UploadFile {
+  type: string;
+  path: string;
+  size?: number;
+  name: string;
+  file: Blob;
 }

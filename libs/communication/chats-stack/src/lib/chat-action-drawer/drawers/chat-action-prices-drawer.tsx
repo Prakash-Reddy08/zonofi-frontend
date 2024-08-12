@@ -233,12 +233,12 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
                 style={theme.fontConfig.regular}
               />
             </div>
-            {suggestions.length > 0 && (
+            {suggestions?.length > 0 && (
               <div className="suggestions">
                 <span className="title" style={theme.fontConfig.regular}>
                   Suggestions:
                 </span>
-                {suggestions.map((val) => (
+                {suggestions?.map((val) => (
                   <span
                     className="chip"
                     style={theme.fontConfig.semiBold}

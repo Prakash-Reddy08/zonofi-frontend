@@ -1,5 +1,5 @@
 {
-  "name": "@zonofi/commerce-bulk-upload-stack",
+  "name": "commerce-bulk-upload-stack",
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/commerce/bulk-upload-stack/src",
   "projectType": "library",

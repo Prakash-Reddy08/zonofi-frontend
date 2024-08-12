@@ -531,7 +531,7 @@ const Customers: React.FC = () => {
 
   useEffect(() => {
     setUpdatedColumnConfig(selectedConfig);
-  }, []);
+  }, [selectedConfig]);
 
   useEffect(() => {
     if (

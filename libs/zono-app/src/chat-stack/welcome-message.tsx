@@ -1,7 +1,7 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { Avatar } from '../common';
+import { Avatar, Text } from '../common';
 import { ACTUAL_HEIGHT, Strings } from '../constants';
 import { getCurrentChannel, store } from '@zonofi/seller-rtk-store';
 

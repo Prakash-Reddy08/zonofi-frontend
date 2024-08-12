@@ -2,8 +2,6 @@ import {
   BatmanPriceEnquiry,
   InvoiceListMessageItem,
   InvoiceMessage,
-  MessageEnvelope,
-  MessagePayload,
   MessageType,
   OrderMessage,
   PaymentMessage,
@@ -15,7 +13,7 @@ import {
 import { MessageItem } from '../message-item';
 import { TextMessage } from '../text-message';
 import { OrderCard } from '../order-card';
-import { LayoutChangeEvent, Text, Vibration } from 'react-native';
+import { LayoutChangeEvent, Vibration } from 'react-native';
 import {
   MessageActionKeys,
   getMessageTemplate,
@@ -35,8 +33,10 @@ import {
 import React from 'react';
 import { TooltipItem } from '../actions-tooltip';
 import { getMessageActionIcons } from '../messageActions';
-import { isEmpty } from 'lodash';
+import { isArray, isEmpty } from 'lodash';
 import { MessageTemplate } from '../message-template/message-template';
+import { MessageEnvelope, MessagePayload } from '@zonofi/common';
+import { Text } from '../../common';
 
 interface Props {
   messageEnvelope: MessageEnvelope;
@@ -90,6 +90,7 @@ export const DisplayMessage: React.FC<Props> = ({
     sType,
     text: msgText = '',
     fileUrl,
+    source,
   } = getModifiedMessage() || {};
   const fname = user?.fName || '';
   const isOwn = isOwnMessage(sId, currentChannel);
@@ -135,6 +136,11 @@ export const DisplayMessage: React.FC<Props> = ({
   const msgTemplate = getMessageTemplate(message);
 
   const getMessageContents = () => {
+    if (source === 'whatsapp')
+      if (messageType === MessageType.MEDIA)
+        return MessageTemplates['nonEditableMedia'];
+      else if (!isOwn) return MessageTemplates['actionText'];
+      else return MessageTemplates['nonEditableText'];
     if (Object.keys(MessageTemplates).includes(messageType)) {
       return MessageTemplates[messageType];
     } else if (!isEmpty(msgTemplate)) return MessageTemplates['msgTemplate'];
@@ -188,8 +194,6 @@ export const DisplayMessage: React.FC<Props> = ({
     messageEnvelope,
     onHideTooltip,
     onMessageActionPress,
-    msgText: editedText || text || '',
-    fileSource: fileUrl || media[0]?.path || media[0]?.cUrl || '',
   });
 
   const actionItems = Object.fromEntries(
@@ -268,9 +272,9 @@ export const DisplayMessage: React.FC<Props> = ({
     [MessageType.PRICE_LIST]: (
       <PriceListMessage
         data={
-          data?.isBatmanFlow
-            ? (data as BatmanPriceEnquiry)?.productListForSelectedDivision
-            : (data as PriceListMessageItem[])
+          isArray(data)
+            ? (data as PriceListMessageItem[])
+            : (data as BatmanPriceEnquiry)?.productListForSelectedDivision || []
         }
         text={initialText}
         isOwn={isOwn}
@@ -323,11 +327,26 @@ export const DisplayMessage: React.FC<Props> = ({
         onLongPress={onLongPress}
       />
     ),
-    [MessageType.INVOICE]: (
+    [MessageType.INVOICE]: (data as InvoiceMessage)?.orderId ? (
       <OrderCard
         data={data as InvoiceMessage}
         type={MessageType.INVOICE}
         isOwn={isOwn}
+        latestTimeToken={messageTimetoken}
+        isForwarded={initialType === 'forward'}
+      />
+    ) : (
+      <InvoiceListMessage
+        data={[
+          {
+            id: (data as InvoiceMessage)?.invoiceId,
+            docNumber: (data as InvoiceMessage)?.invoiceNumber,
+            dueDate: (data as InvoiceMessage)?.dueDate,
+            invoiceAmount: (data as InvoiceMessage)?.invoiceAmount,
+          },
+        ]}
+        isOwn={isOwn}
+        fname={fname}
         latestTimeToken={messageTimetoken}
         isForwarded={initialType === 'forward'}
       />

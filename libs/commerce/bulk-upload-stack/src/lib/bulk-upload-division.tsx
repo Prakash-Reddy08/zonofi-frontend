@@ -19,6 +19,7 @@ import {
   useBulkUploadMutation,
   isOpenDrawerProps,
   ErrorVariants,
+  getPaginationKey,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
@@ -35,7 +36,7 @@ import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
-import { isObject } from 'lodash';
+import { isObject, isUndefined } from 'lodash';
 import { getConfigValue } from '@zonofi/common';
 
 interface SortBy {
@@ -46,12 +47,13 @@ interface SortBy {
 }
 
 interface BulkDivisionsProps {
-  convertedData: any;
+  fileData: any;
   fileName: string;
   screen: 'Divisions' | 'Head Divisions';
 }
 
 interface DivisionUpload {
+  id: number;
   divisionName?: string;
   divisionCode?: string;
   headDivisionName?: string;
@@ -59,36 +61,42 @@ interface DivisionUpload {
 }
 
 export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
-  convertedData,
+  fileData,
   fileName,
   screen,
 }) => {
-  const currentTheme = useContext(ThemeContext);
-  const { theme } = currentTheme;
+  const [postBulk, bulkResponse] = useBulkUploadMutation();
+  const [listHeadDivisionAPI, listHeadDivisionAPIResponse] =
+    useLazyGetHeadDivisionsQuery();
 
-  const [postBulk, cfasResponse] = useBulkUploadMutation();
-
+  const workspaceDetails = useAppSelector(getWorkspace);
+  const searchText = useAppSelector(getSearchKey);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const columnConfig = useAppSelector(
     getConfigByTableKey(
       screen === 'Divisions' ? 'bulkDivisionUpload' : 'bulkHeadDivisionUpload'
     )
   );
-  const selectedConfig = columnConfig;
+  const pagination = useAppSelector(getPaginationKey);
 
-  const workspaceId = useAppSelector(getWorkspaceId);
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  const selectedConfig = columnConfig;
+  const companyCode = workspaceDetails?.code;
+  const navigate = useNavigate();
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
   const [sortBy, setSortBy] = useState('');
-  const searchText = useAppSelector(getSearchKey);
-
+  const [sortDirection, setSortDirection] = useState('ASC');
+  const [pageSize, setPageSize] = useState(pagination || 0);
+  const [pageNo, setPageNo] = useState(1);
+  const [startRecord, setStartRecord] = useState(1);
+  const [endRecord, setEndRecord] = useState(pageSize);
+  const [totalRecords, setTotalRecords] = useState(fileData?.length);
   const [editableData, setEditableData] = useState<DivisionUpload[]>([]);
-
-  const [searchedData, setSearchedData] = useState<DivisionUpload[]>([]);
-
-  const [filterEmpty, setFilterEmpty] = useState<boolean>(false);
-
-  const [listHeadDivisionAPI, listHeadDivisionAPIResponse] =
-    useLazyGetHeadDivisionsQuery();
-
+  const [convertedData, setConvertedData] = useState<DivisionUpload[]>([]);
+  const [editedRecords, setEditedRecords] = useState<DivisionUpload[]>([]);
   const [currentEdit, setCurrentEdit] = useState<
     DivisionFormDetails | HeadDivisionFormDetails
   >(
@@ -106,36 +114,19 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
           code: '',
         }
   );
-
-  const [currentEditIndex, setCurrentEditIndex] = useState<number>();
-
+  const [currentEditId, setCurrentEditId] = useState<number>();
   const [showSearchCard, setShowSearchCard] = useState(true);
-  const [searchData, setSearchData] = useState([]);
-
   const [isOpenDrawer, setIsOpenDrawer] = useState<isOpenDrawerProps>({
     open: false,
     type: 'new',
   });
-
   const [headDivisionOptions, setHeadDivisionOptions] = useState<
     {
       value: string;
       label: string;
     }[]
   >([]);
-
   const [isSearchShow, setIsSearchShow] = useState(false);
-
-  const workspaceDetails = useAppSelector(getWorkspace);
-  const companyCode = workspaceDetails?.code;
-
-  const navigate = useNavigate();
-
-  const [sortDirection, setSortDirection] = useState('ASC');
-
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-
-  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
   const handleNavigate = () => {
     // navigate(-1);
@@ -155,9 +146,10 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
   }, []);
 
   useEffect(() => {
-    let filteredData = [...editableData];
+    let filteredData = [...convertedData];
 
-    if (searchText) {
+    if (searchText?.length !== 0 && !isUndefined(searchText)) {
+      onChangePageSize(20);
       const nameKey =
         screen === 'Divisions' ? 'divisionName' : 'headDivisionName';
       const codeKey =
@@ -170,13 +162,10 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
       );
     }
 
-    if (searchText?.length && filteredData?.length === 0) {
-      setFilterEmpty(true);
-    } else {
-      setFilterEmpty(false);
-      setSearchedData(filteredData);
-    }
-  }, [editableData, searchText]);
+    parseData(filteredData, startRecord, endRecord)?.then((res) =>
+      setEditableData(res)
+    );
+  }, [convertedData, searchText, pageNo, pageSize]);
 
   useEffect(() => {
     if (listHeadDivisionAPIResponse?.isSuccess) {
@@ -191,40 +180,56 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
     }
   }, [listHeadDivisionAPIResponse]);
 
-  const parseData = async (data: DivisionUpload[]) => {
-    const temp = data?.map((item: any) => {
-      const selectedDivision = isObject(item?.headDivisionName)
-        ? item?.headDivisionName
-        : headDivisionOptions?.find((division) => {
-            return (
-              division?.label?.toLowerCase()?.trim() ===
-              item?.headDivisionName?.toString()?.toLowerCase()?.trim()
-            );
-          });
-      if (selectedDivision) {
+  const parseData = async (
+    data: DivisionUpload[],
+    startRecord?: number,
+    endRecord?: number
+  ) => {
+    if (startRecord && endRecord) {
+      data = data?.slice(startRecord - 1, endRecord);
+    }
+
+    if (screen === 'Divisions') {
+      return data?.map((item: any) => {
+        const selectedDivision = isObject(item?.headDivisionName)
+          ? item?.headDivisionName
+          : headDivisionOptions?.find((division) => {
+              return (
+                division?.value?.toLowerCase()?.trim() ===
+                item?.headDivisionName?.toString()?.toLowerCase()?.trim()
+              );
+            });
+        if (selectedDivision) {
+          return {
+            ...item,
+            headDivisionName: selectedDivision,
+            country: 'IN',
+          };
+        }
         return {
           ...item,
-          headDivisionName: selectedDivision,
+          headDivisionName: {},
           country: 'IN',
         };
-      }
-      return {
-        ...item,
-        headDivisionName: {},
-        country: 'IN',
-      };
-    });
-    setEditableData(temp);
+      });
+    } else {
+      return data;
+    }
   };
 
   useEffect(() => {
-    if (screen === 'Divisions') {
-      parseData(convertedData);
-    }
+    parseData(convertedData, startRecord, endRecord).then((res) =>
+      setEditableData(res)
+    );
   }, [convertedData, headDivisionOptions?.length]);
 
   useEffect(() => {
-    setEditableData(convertedData);
+    setConvertedData(fileData);
+    setTotalRecords(fileData?.length);
+  }, [fileData]);
+
+  useEffect(() => {
+    setTotalRecords(convertedData?.length);
   }, [convertedData]);
 
   React.useEffect(() => {
@@ -237,51 +242,59 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
     return;
   };
 
-  const handleKeyEnter = () => {
-    setShowSearchCard(false);
-    getCustomerSearchList('keyEnter');
-    // buildData()
-  };
-
   React.useEffect(() => {
     setShowSearchCard(true);
     getCustomerSearchList('searchTerm');
   }, [searchText]);
 
-  const renderSearchCard = (item: any, searchKey: string) => {
-    return (
-      <CustomerSearchCard
-        companyName={item?.companyName ?? '-'}
-        customerCode={item?.distributorCode}
-        mobile={item?.phone ?? '-'}
-        status={item?.status ?? '-'}
-        cityName={item?.cityName ?? '-'}
-        isActive={item?.isActive === 1 ? true : false}
-        showViewDetail={false}
-      />
-    );
-  };
-
   const handleEdit = (data: DivisionUpload) => {
-    const newData = editableData?.map((i: any, index: number) => {
-      if (index === currentEditIndex) {
+    const ModifiedData = convertedData?.map((i: any) => {
+      const obj = editedRecords?.find((obj) => obj.id === i.id);
+      return obj ? obj : i;
+    });
+
+    const newData = ModifiedData?.map((i: any, index: number) => {
+      if (i?.id === currentEditId) {
         return data;
       } else {
         return i;
       }
     });
-    if (screen === 'Divisions') {
-      parseData(newData);
+
+    const index = editedRecords.findIndex((obj) => obj.id === data.id);
+    const arr = [...editedRecords];
+    if (index !== -1) {
+      arr[index] = data;
     } else {
-      setEditableData(newData);
+      arr.push(data);
     }
+    setEditedRecords(arr);
+    setConvertedData(newData);
   };
 
-  const handleDelete = (ind: number) => {
-    const newData = editableData?.filter(
-      (i: DivisionUpload, index: number) => index !== ind
+  const handleDelete = (id: number) => {
+    const newData = convertedData?.filter(
+      (i: DivisionUpload, index: number) => i?.id !== id
     );
-    setEditableData(newData);
+    setConvertedData(newData);
+  };
+
+  const onChangePageNo = (newPageNo: number) => {
+    if (newPageNo > pageNo) {
+      setStartRecord(startRecord + pageSize);
+      setEndRecord(endRecord + pageSize);
+    } else {
+      setStartRecord(startRecord - pageSize);
+      setEndRecord(endRecord - pageSize);
+    }
+    setPageNo(newPageNo);
+  };
+
+  const onChangePageSize = (newPageSize: number) => {
+    setPageNo(1);
+    setStartRecord(1);
+    setEndRecord(newPageSize);
+    setPageSize(newPageSize);
   };
 
   const getRowCellDataMap = (data: DivisionUpload[]) => {
@@ -315,15 +328,17 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
               ]}
               onPress={() => {
                 setIsOpenDrawer({ open: true, type: 'edit' });
-                setCurrentEditIndex(index);
+                setCurrentEditId(item?.id);
                 setCurrentEdit(
                   screen === 'Divisions'
                     ? {
+                        id: item?.id,
                         name: item?.divisionName,
                         code: item?.divisionCode,
                         headDivision: item?.headDivisionName,
                       }
                     : {
+                        id: item?.id,
                         name: item?.headDivisionName ?? '',
                         code: item?.headDivisionCode ?? '',
                       }
@@ -365,7 +380,7 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
                   backgroundColor: 'inherit',
                 },
               ]}
-              onPress={() => handleDelete(index)}
+              onPress={() => handleDelete(item?.id)}
             >
               <Icon
                 type={'antdesign'}
@@ -398,40 +413,41 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
   };
 
   const postDivisions = () => {
-    const divisions = editableData?.map((i: any) => {
-      return screen === 'Divisions'
-        ? {
-            companyCode: companyCode,
-            name: i?.divisionName ? i?.divisionName : '',
-            code: i?.divisionCode ? i?.divisionCode : '',
-            isActive: true,
-            stateCode: '',
-            headDivisionCode: i?.headDivisionName?.value
-              ? i?.headDivisionName?.value
-              : '',
-            isDefault: false,
-          }
-        : {
-            companyCode: companyCode,
-            name: i?.headDivisionName ? i?.headDivisionName : '',
-            code: i?.headDivisionCode ? i?.headDivisionCode : '',
-            isActive: true,
-            isDefault: false,
-          };
-    });
-
-    postBulk({
-      entity:
-        screen === 'Divisions' ? 'DIVISION_MASTER' : 'HEADER_DIVISION_MASTER',
-      records: divisions?.length > 0 ? divisions : [],
-      companyCode: companyCode,
-      fileName: fileName ?? '',
-      workspaceId: workspaceId,
+    parseData(convertedData)?.then((res) => {
+      const divisions = res?.map((i: any) => {
+        return screen === 'Divisions'
+          ? {
+              companyCode: companyCode,
+              name: i?.divisionName ? i?.divisionName : '',
+              code: i?.divisionCode ? i?.divisionCode : '',
+              isActive: true,
+              stateCode: '',
+              headDivisionCode: i?.headDivisionName?.value
+                ? i?.headDivisionName?.value
+                : '',
+              isDefault: false,
+            }
+          : {
+              companyCode: companyCode,
+              name: i?.headDivisionName ? i?.headDivisionName : '',
+              code: i?.headDivisionCode ? i?.headDivisionCode : '',
+              isActive: true,
+              isDefault: false,
+            };
+      });
+      postBulk({
+        entity:
+          screen === 'Divisions' ? 'DIVISION_MASTER' : 'HEADER_DIVISION_MASTER',
+        records: divisions?.length > 0 ? divisions : [],
+        companyCode: companyCode,
+        fileName: fileName ?? '',
+        workspaceId: workspaceId,
+      });
     });
   };
 
   useEffect(() => {
-    if (cfasResponse?.isSuccess) {
+    if (bulkResponse?.isSuccess) {
       dispatch(
         showToast({
           message:
@@ -451,7 +467,7 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
         });
       }, 1500);
     }
-  }, [cfasResponse]);
+  }, [bulkResponse]);
 
   return (
     <>
@@ -464,11 +480,11 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
       >
         <CustomHeader
           left={['heading', 'other']}
-          right={['search']}
+          right={['search', 'pagination']}
           heading={{
-            text: `Imported ${convertedData?.length} ${
+            text: `Imported ${fileData?.length} ${
               screen === 'Divisions' ? 'Division' : 'Head Division'
-            }${convertedData?.length > 1 ? 's' : ''}`,
+            }${fileData?.length > 1 ? 's' : ''}`,
           }}
           headingStyle={{
             fontSize: 16,
@@ -477,35 +493,38 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
           search={{
             handleKeyEnter: () => {},
             renderSearchCard: () => <></>,
-            searchData: searchedData,
+            searchData: [],
             placeholderText:
               screen === 'Divisions'
                 ? 'Search by Division Name, Division Code'
                 : 'Search by Head Division Name, Head Division Code',
             showSearchCard: false,
           }}
+          pagination={{
+            startRecord: startRecord,
+            endRecord: endRecord,
+            totalRecords: totalRecords,
+            setPageNo: onChangePageNo,
+            pageNo: pageNo,
+            lastPage: Math.ceil(totalRecords / pageSize),
+            pageSize: pageSize,
+            setPageSize: onChangePageSize,
+          }}
         />
         <AppliedSmartFilterView />
       </View>
-      {filterEmpty ? (
+      {editableData?.length === 0 ? (
         <EmptyView
-          minHeight={'85.5vh'}
+          minHeight={'0'}
           image={SVGS.NoProducts}
           header={`No ${screen} available.`}
           subHeader={''}
         />
       ) : (
-        <View
-          // @ts-ignore
-          style={{ height: '100%', maxHeight: '80vh' }}
-        >
+        <View style={{ flex: 1 }}>
           <AllInclusiveTable
             columns={columns}
-            data={
-              getRowCellDataMap(
-                searchedData?.length > 0 ? searchedData : editableData ?? []
-              ) ?? []
-            }
+            data={getRowCellDataMap(editableData ?? [])}
             wrapperClassName="fixActionColumn"
           />
           <View
@@ -513,18 +532,22 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
           >
             <Button
               variant={'gradient'}
-              text={`${editableData?.length > 0 ? 'Upload' : ''} ${
-                editableData?.length
-              } ${screen === 'Divisions' ? 'Division' : 'Head Division'}${
-                editableData?.length > 1 || editableData?.length === 0
-                  ? 's'
-                  : ''
-              }`}
+              text={
+                bulkResponse?.isLoading
+                  ? 'Please Wait...'
+                  : `${convertedData?.length > 0 ? 'Upload' : ''} ${
+                      convertedData?.length
+                    } ${screen === 'Divisions' ? 'Division' : 'Head Division'}${
+                      convertedData?.length > 1 || convertedData?.length === 0
+                        ? 's'
+                        : ''
+                    }`
+              }
               onPress={() => postDivisions()}
-              disabled={editableData?.length === 0}
+              disabled={convertedData?.length === 0}
               outerStyle={{ width: 180 }}
               gradientColors={
-                editableData?.length === 0
+                convertedData?.length === 0
                   ? [colors.grey.color, colors.grey.color]
                   : Object?.values(theme.gradientButton)
               }
