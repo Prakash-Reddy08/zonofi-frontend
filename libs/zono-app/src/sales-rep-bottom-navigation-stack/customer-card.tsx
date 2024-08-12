@@ -210,42 +210,36 @@ export const CustomerCard: React.FC<Props> = ({
               {`+91 ${data?.phone.slice(3)}`}
             </Text>
           )}
-
           {isPrincipalOrIsCfa &&
-            (!isEmpty(data?.physicalAddress?.address1) ||
-              !isEmpty(data?.physicalAddress?.address2)) &&
             (() => {
               //@ts-ignore
               const address = JSON.parse(data?.physicalAddress);
-              return address.address1 || address.address2;
-            })() && (
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                <Icon
-                  type={'feather'}
-                  name={'map-pin'}
-                  color={colors['lightTheme'].textPrimaryGrey}
-                  style={[globalStyles.mR3]}
-                  size={13}
-                />
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium12,
-                    {
-                      color: isPrincipalOrIsCfa
-                        ? colors['lightTheme'].textPrimaryGrey
-                        : colors['lightTheme'].deepIndigo,
-                      maxWidth: ACTUAL_WIDTH * 0.6,
-                    },
-                  ]}
-                >
-                  {formatAddress(
-                    //@ts-ignore
-                    JSON.parse(data?.physicalAddress),
-                    data.cityName
-                  )}
-                </Text>
-              </View>
-            )}
+              if (address.address1 || address.address2) {
+                return (
+                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                    <Icon
+                      type={'feather'}
+                      name={'map-pin'}
+                      color={colors['lightTheme'].textPrimaryGrey}
+                      style={[globalStyles.mR3]}
+                      size={13}
+                    />
+                    <Text
+                      style={[
+                        globalStyles.ttHovesMedium12,
+                        {
+                          color: colors['lightTheme'].textPrimaryGrey,
+                          maxWidth: ACTUAL_WIDTH * 0.6,
+                        },
+                      ]}
+                    >
+                      {formatAddress(address, data.cityName)}
+                    </Text>
+                  </View>
+                );
+              }
+              return null;
+            })()}
 
           {isSales &&
             (!isEmpty(data?.physicalAddress?.address1) ||

@@ -21,9 +21,9 @@ import {
   ProductCardType,
 } from '../types';
 import _ from 'lodash';
-import Divider from '../common/divider';
 import { AddToOrder } from '../chat-stack';
 import { SVGS } from '../assets';
+import { Divider } from 'react-native-paper';
 
 interface ProductsInfoCardProps {
   item: ProductVariants;
