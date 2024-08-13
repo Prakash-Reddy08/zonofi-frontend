@@ -1083,7 +1083,8 @@ export type TableKey =
   | 'paymentRequest'
   | 'category'
   | 'principalAddProductToOrder'
-  | 'mappingReport';
+  | 'mappingReport'
+  | 'bulkInvoiceUpload';
 
 export type BankAccountColumnKey =
   | 'bankName'

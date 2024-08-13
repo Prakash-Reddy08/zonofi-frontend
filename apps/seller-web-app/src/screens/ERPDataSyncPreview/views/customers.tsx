@@ -48,6 +48,8 @@ export const Customers: React.FC<CustomersProps> = ({
   const erpBatchStatus = params?.get('status');
   const { theme } = useContext(ThemeContext);
 
+  const [pageSize, setPageSize] = useState(20);
+  const [pageNo, setPageNo] = useState(1);
   const [editedRecords, setEditedRecords] = useState<
     Record<string, BulkImportDataRecord>
   >({});
@@ -64,6 +66,11 @@ export const Customers: React.FC<CustomersProps> = ({
     useLazyGetBulkImportDataQuery();
   const [updateRecordAPI, updateRecordAPIResponse] =
     useErpUploadBatchUpdateMutation();
+
+  const onSelectPage = (pageSize: number) => {
+    setPageSize(pageSize);
+    setPageNo(1);
+  };
 
   const columns = useReactTableCell(
     ERPDataSyncCustomersConfig,
@@ -355,7 +362,7 @@ export const Customers: React.FC<CustomersProps> = ({
       }
 
       return {
-        sNo: index + 1,
+        sNo: getCustomersPreviewAPIResponse?.data?.startRecord + index,
         updateData: renderCheckbox(item, false),
         firmName: getFirmNameWithDropdown(item, isMapped, mappedTo),
         customerId: (
@@ -516,12 +523,12 @@ export const Customers: React.FC<CustomersProps> = ({
         uploadBatchId: uploadBatchId,
         params: {
           entity: 'CUSTOMER_MASTER',
-          pageNo: 1,
-          pageSize: 20,
+          pageNo: pageNo,
+          pageSize: pageSize,
         },
       });
     }
-  }, []);
+  }, [uploadBatchId, pageNo, pageSize]);
 
   useEffect(() => {
     if (updateRecordAPIResponse?.isSuccess) {
@@ -548,7 +555,20 @@ export const Customers: React.FC<CustomersProps> = ({
         <CustomHeader
           customHeight={50}
           left={['heading']}
-          right={[]}
+          right={['pagination']}
+          pagination={{
+            startRecord: getCustomersPreviewAPIResponse?.data?.startRecord ?? 0,
+            endRecord: getCustomersPreviewAPIResponse?.data?.endRecord ?? 0,
+            totalRecords:
+              getCustomersPreviewAPIResponse?.data?.totalRecords ?? 0,
+            pageNo: pageNo,
+            setPageNo: setPageNo,
+            lastPage: Math.ceil(
+              getCustomersPreviewAPIResponse?.data?.totalRecords / pageSize
+            ),
+            setPageSize: onSelectPage,
+            pageSize: pageSize,
+          }}
           heading={{
             text: 'Customers',
           }}

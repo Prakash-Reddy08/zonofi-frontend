@@ -1,5 +1,10 @@
-import React, { Ref } from 'react';
-import { TouchableOpacity, View, Dimensions } from 'react-native';
+import React, { Ref, useState } from 'react';
+import {
+  TouchableOpacity,
+  View,
+  Dimensions,
+  ActivityIndicator,
+} from 'react-native';
 import {
   BottomSheetModal,
   BottomSheetView,
@@ -20,6 +25,7 @@ import { Divider, Text } from '../../common';
 import {
   dispatch,
   getCurrentChannel,
+  getUserData,
   showToast,
   updateIsDistributorFlow,
   updateSelectedPrincipal,
@@ -29,7 +35,7 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import DocumentPicker from 'react-native-document-picker';
 import { v4 as uuidv4 } from 'uuid';
-import ImagePicker from 'react-native-image-crop-picker';
+import ImagePicker, { Options } from 'react-native-image-crop-picker';
 
 interface CreateOrderModalProps {
   ref: React.ForwardedRef<BottomSheetModalMethods>;
@@ -37,19 +43,24 @@ interface CreateOrderModalProps {
 }
 
 const { width } = Dimensions.get('screen');
-const pickerProps = {
+// Configuration object for ImagePicker
+const imagePickerConfig = {
   width: width * 0.5,
   height: width * 0.5,
   cropping: true,
   freeStyleCropEnabled: true,
+  mime: 'image/*',
+  mediaType: 'photo',
 };
 
 export const CreateOrderModal = React.forwardRef(
   (props: CreateOrderModalProps, ref: Ref<BottomSheetModal>) => {
     const { onClose } = props;
+    const [loading, setloading] = useState(false);
     const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
     const navigation = useNavigation();
     const channel = useAppSelector(getCurrentChannel);
+    const userDetails = useAppSelector(getUserData);
 
     const {
       animatedHandleHeight,
@@ -59,28 +70,18 @@ export const CreateOrderModal = React.forwardRef(
     } = useBottomSheetDynamicSnapPoints(snapPoints);
 
     const onModalClose = () => {
+      setloading(false);
       //@ts-ignore
       ref.current?.close();
     };
 
-    const errorToast = () => {
-      dispatch(
-        showToast({
-          type: ErrorVariants.DANGER,
-          message: 'Something went wrong!',
-          canDisplay: true,
-          responseStatus: '',
-        })
-      );
-    };
-
     const onCSVFilePRess = async () => {
+      setloading(true);
       try {
         const response = await DocumentPicker.pickSingle({
           presentationStyle: 'fullScreen',
           type: ['text/comma-separated-values', 'text/csv'],
         });
-
         const file = {
           fileSource: response.uri,
           contentType: response.type,
@@ -92,11 +93,18 @@ export const CreateOrderModal = React.forwardRef(
           channelId: channel?.id,
           inviteId: channel?.customerId,
           workspaceId: channel?.workspaceId,
+          sellerInviteId: userDetails?.inviteId,
         };
-
         onUploadDoc(file, activity);
       } catch (error) {
-        errorToast();
+        dispatch(
+          showToast({
+            type: ErrorVariants.DANGER,
+            message: 'Something went wrong!',
+            canDisplay: true,
+            responseStatus: '',
+          })
+        );
       }
     };
 
@@ -113,8 +121,31 @@ export const CreateOrderModal = React.forwardRef(
           onUploadError
         );
       } catch (err) {
-        errorToast();
+        dispatch(
+          showToast({
+            type: ErrorVariants.DANGER,
+            message: 'Something went wrong!',
+            canDisplay: true,
+            responseStatus: '',
+          })
+        );
       }
+    };
+
+    const uploadSuccess = (success: any) => {
+      onModalClose();
+    };
+
+    const onUploadError = (error: any) => {
+      dispatch(
+        showToast({
+          type: ErrorVariants.DANGER,
+          message: 'Something went wrong!',
+          canDisplay: true,
+          responseStatus: '',
+        })
+      );
+      onModalClose();
     };
 
     const onBrowseCataloguePress = () => {
@@ -139,34 +170,44 @@ export const CreateOrderModal = React.forwardRef(
           });
         }, 500);
       } catch (error) {
-        errorToast();
+        dispatch(
+          showToast({
+            type: ErrorVariants.DANGER,
+            message: 'Something went wrong!',
+            canDisplay: true,
+            responseStatus: '',
+          })
+        );
       }
     };
 
-    const uploadSuccess = () => {
-      onModalClose();
-    };
-
-    const onUploadError = () => {
-      onModalClose();
-      errorToast();
-    };
-
     const onChooseFromDevice = async () => {
-      onModalClose();
       try {
-        ImagePicker.openPicker(pickerProps).then(onUploadPic);
+        ImagePicker.openPicker(imagePickerConfig as Options).then(onUploadPic);
       } catch (error) {
-        errorToast();
+        dispatch(
+          showToast({
+            type: ErrorVariants.DANGER,
+            message: 'Something went wrong!',
+            canDisplay: true,
+            responseStatus: '',
+          })
+        );
       }
     };
 
     const onTakePhoto = () => {
-      onModalClose();
       try {
-        ImagePicker.openCamera(pickerProps).then(onUploadPic);
+        ImagePicker.openCamera(imagePickerConfig as Options).then(onUploadPic);
       } catch (error) {
-        errorToast();
+        dispatch(
+          showToast({
+            type: ErrorVariants.DANGER,
+            message: 'Something went wrong!',
+            canDisplay: true,
+            responseStatus: '',
+          })
+        );
       }
     };
 
@@ -187,16 +228,19 @@ export const CreateOrderModal = React.forwardRef(
         icon: <SVGS.PhotoBlack />,
         text: Strings.CHOOSE_FROM_DEVICE,
         onPress: onChooseFromDevice,
+        showLoader: false,
       },
       {
         icon: <SVGS.CameraBlack />,
         text: Strings.TAKE_PHOTO,
         onPress: onTakePhoto,
+        showLoader: false,
       },
       {
         icon: <SVGS.CSVfile />,
         text: Strings.UPLOAD_CSV,
         onPress: onCSVFilePRess,
+        showLoader: loading,
       },
       {
         icon: <SVGS.Catalogue />,
@@ -206,6 +250,7 @@ export const CreateOrderModal = React.forwardRef(
           dispatch(updatefromSellerAction(true));
           onBrowseCataloguePress();
         },
+        showLoader: false,
       },
     ];
 
@@ -223,8 +268,12 @@ export const CreateOrderModal = React.forwardRef(
         handleIndicatorStyle={{
           display: 'none',
         }}
-        onBackdropPress={onClose}
-        onDismiss={onClose}
+        onBackdropPress={() => {
+          setloading(false), onClose?.();
+        }}
+        onDismiss={() => {
+          setloading(false), onClose?.();
+        }}
       >
         <BottomSheetView
           onLayout={handleContentLayout}
@@ -274,25 +323,41 @@ export const CreateOrderModal = React.forwardRef(
           >
             {createOrderActions.map((item, index) => (
               <View key={index}>
-                <TouchableOpacity
-                  onPress={item.onPress}
-                  style={[
-                    globalStyles.p16,
-                    globalStyles.flexRow,
-                    globalStyles.gap12,
-                    globalStyles.alignItemsCenter,
-                  ]}
-                >
-                  {item.icon}
-                  <Text
+                {item.showLoader ? (
+                  <View
                     style={[
-                      globalStyles.ttHovesMedium16,
-                      { color: colors['lightTheme'].primaryTextBlack },
+                      globalStyles.p16,
+                      globalStyles.flexRow,
+                      globalStyles.gap12,
+                      globalStyles.alignItemsCenter,
                     ]}
                   >
-                    {item.text}
-                  </Text>
-                </TouchableOpacity>
+                    <ActivityIndicator
+                      size={'small'}
+                      color={colors['lightTheme'].secondaryBlack}
+                    />
+                  </View>
+                ) : (
+                  <TouchableOpacity
+                    onPress={item.onPress}
+                    style={[
+                      globalStyles.p16,
+                      globalStyles.flexRow,
+                      globalStyles.gap12,
+                      globalStyles.alignItemsCenter,
+                    ]}
+                  >
+                    {item.icon}
+                    <Text
+                      style={[
+                        globalStyles.ttHovesMedium16,
+                        { color: colors['lightTheme'].primaryTextBlack },
+                      ]}
+                    >
+                      {item.text}
+                    </Text>
+                  </TouchableOpacity>
+                )}
                 {index !== createOrderActions.length - 1 && (
                   <Divider style={[globalStyles.divider]} />
                 )}

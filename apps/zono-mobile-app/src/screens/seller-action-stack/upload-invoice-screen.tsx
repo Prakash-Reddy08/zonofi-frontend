@@ -9,7 +9,6 @@ import {
   dispatch,
   getCurrentChannel,
   getSelectedPrincipalAccount,
-  getSharedIntent,
   getUserData,
   getWorkspaceId,
   showToast,
@@ -110,7 +109,6 @@ export const UploadInvoiceScreen: React.FC<
   }, []);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const sharedIntent = useAppSelector(getSharedIntent);
   const subHeaderText = useAppSelector(getUserData)?.firstName;
   const isDisableSubmit = React.useMemo(
     () =>
@@ -669,6 +667,8 @@ export const UploadInvoiceScreen: React.FC<
           type: ErrorVariants.SUCCESS,
         })
       );
+
+      setUploadedFiles([]);
       // @ts-ignore
       navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
         screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
@@ -707,23 +707,26 @@ export const UploadInvoiceScreen: React.FC<
   }, [route?.params]);
 
   React.useEffect(() => {
-    if (route.params?.isFromSharedIntent && sharedIntent) {
+    if (route.params?.file) {
+      const file = route.params?.file;
+
       const updatedUploadedFile = async () => {
         const fileData = await ReactNativeBlobUtil.fs.readFile(
-          sharedIntent.uri,
+          file.uri,
           Encoding.BASE_64
         );
+        const fileStat = await ReactNativeBlobUtil.fs.stat(file.uri);
         onUpdateUploadedFiles({
-          type: sharedIntent?.type,
-          path: sharedIntent?.uri,
-          name: sharedIntent?.name,
-          size: sharedIntent?.size,
+          type: file?.type || fileStat.type,
+          path: file?.uri,
+          name: fileStat?.filename,
+          size: fileStat?.size,
           file: fileData,
         });
       };
       updatedUploadedFile();
     }
-  }, [route?.params?.isFromSharedIntent, sharedIntent]);
+  }, [route?.params?.file]);
 
   const InvoiceDocument = () => (
     <View
