@@ -7,7 +7,7 @@ export const UploadFileToBotApi = async (
   file: { fileSource: string; contentType: string },
   activityPayload: Record<string, unknown>,
   onSuccess: (value?: any) => void,
-  onError?: () => void
+  onError?: (value?: any) => void
 ) => {
   const accessToken = getToken(store.getState());
   const apiUrl = `${getConfigValue(
@@ -51,11 +51,9 @@ export const UploadFileToBotApi = async (
         onSuccess(result);
       })
       .catch((error) => {
-        onError?.();
-        console.error(error);
+        onError?.(error);
       });
   } catch (error) {
     onError?.();
-    console.error(error);
   }
 };
