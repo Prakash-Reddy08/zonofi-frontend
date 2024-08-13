@@ -46,6 +46,7 @@ import {
   useLazyGetAllAssignedCustomersQuery,
   useGetLoggedInUserType,
   useLazyGetPrincipalInviteQuery,
+  updateUserInviteId,
 } from '@zonofi/seller-rtk-store';
 import OtpLockMessage from '../otp-lock-message/otp-lock-message';
 import { useLocation } from 'react-router-dom';
@@ -165,6 +166,11 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         setError(alertMessage);
         setOtp('');
       } else {
+
+        // Update user invite Id
+        dispatch(
+          updateUserInviteId(verifyUserResponse?.data?.inviteId ?? '')
+        );
         // Update user roles
         !_.isEmpty(verifyUserResponse?.data?.workspaceRoles) &&
           dispatch(
