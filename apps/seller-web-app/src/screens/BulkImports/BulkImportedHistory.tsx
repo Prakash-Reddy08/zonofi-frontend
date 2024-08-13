@@ -219,7 +219,7 @@ export const BulkImports: React.FC = () => {
           };
         });
       default:
-        return {};
+        return [];
     }
   };
 
