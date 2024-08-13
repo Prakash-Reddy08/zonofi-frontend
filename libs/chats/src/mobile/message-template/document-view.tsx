@@ -33,8 +33,8 @@ export const DocumentView: React.FC<DocumentViewParams> = ({
     >
       <View style={[conversationStyles.flexRowAlCenter, styles.fileContainer]}>
         <Icon name="file" type="feather" size={20} color={theme.text.primary} />
-        <View>
-          <Text style={chatStyles.fontSemiBold14Primary}>{filename}</Text>
+        <View style={{ width: '80%' }}>
+          <Text style={[chatStyles.fontSemiBold14Primary]}>{filename}</Text>
           <Text style={chatStyles.fontRegular10Secondary}>{ext}</Text>
         </View>
       </View>
@@ -69,6 +69,5 @@ const styles = StyleSheet.create({
   },
   fileContainer: {
     gap: 4,
-    flexWrap: 'wrap',
   },
 });

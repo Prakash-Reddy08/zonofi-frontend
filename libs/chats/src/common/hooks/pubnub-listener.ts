@@ -24,7 +24,11 @@ import {
 } from 'pubnub';
 import { usePubNub } from 'pubnub-react';
 import { useCallback, useEffect, useMemo } from 'react';
-import { getPresignedUrl, setMessageDelivered } from '../functions';
+import {
+  getPresignedUrl,
+  setMessageDelivered,
+  updateLastVisitTimetoken,
+} from '../functions';
 
 export const usePubnubListener = () => {
   const pubnub = usePubNub();
@@ -110,6 +114,8 @@ export const usePubnubListener = () => {
                 },
               })
             );
+          } else {
+            updateLastVisitTimetoken(pubnub, currentChannel);
           }
 
           dispatch(
