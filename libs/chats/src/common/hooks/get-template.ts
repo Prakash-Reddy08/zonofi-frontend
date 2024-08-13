@@ -32,6 +32,8 @@ import {
   PaymentInvoiceData,
   invoiceArraySchema,
   ImageFileExtentions,
+  transformSchema,
+  templateSchemaV2,
 } from '@zonofi/common';
 import moment from 'moment';
 import { isArray, isEmpty, isUndefined } from 'lodash';
@@ -739,10 +741,24 @@ const replaceLinkInTemplate = (
   return newTemplate;
 };
 
+const getValidTemplate = (
+  template: MsgTemplate,
+  mediaLink?: string
+): MsgTemplate => {
+  let result: MsgTemplate = template;
+  if (messageTemplateSchema.safeParse(template).success) {
+    result = template;
+  } else if (templateSchemaV2.safeParse(template).success) {
+    result = transformSchema.parse(template) as MsgTemplate;
+  }
+  if (mediaLink) result = replaceLinkInTemplate(result, mediaLink);
+  return result;
+};
+
 export const useGetTemplateFromData = (
   envelope: MessageEnvelope
 ): { template: MsgTemplate; buttons: TemplateButtons[] } => {
-  const { message } = envelope || {};
+  const { message, timetoken } = envelope || {};
   const {
     template: originalTemplate = {},
     text = '',
@@ -820,9 +836,8 @@ export const useGetTemplateFromData = (
 
   if (originalTemplate && !isEmpty(originalTemplate)) {
     const mediaLink = media?.[0]?.cUrl;
-    const template = mediaLink
-      ? replaceLinkInTemplate(originalTemplate, mediaLink)
-      : originalTemplate;
+    const template = getValidTemplate(originalTemplate, mediaLink);
+    console.log(timetoken, messageTemplateSchema.safeParse(template), template);
     if (messageTemplateSchema.safeParse(template).success) {
       const curr = Object.keys(template)?.[0];
       const buttons = getButtons(curr);

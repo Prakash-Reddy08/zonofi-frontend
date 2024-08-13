@@ -40,6 +40,8 @@ export const Invoices: React.FC<InvoicesProps> = ({ uploadBatchId }) => {
   const navigate = useNavigate();
   const erpBatchStatus = params?.get('status');
 
+  const [pageSize, setPageSize] = useState(20);
+  const [pageNo, setPageNo] = useState(1);
   const [editedRecords, setEditedRecords] = useState<
     Record<string, BulkImportDataRecord>
   >({});
@@ -48,6 +50,11 @@ export const Invoices: React.FC<InvoicesProps> = ({ uploadBatchId }) => {
     useLazyGetBulkImportDataQuery();
   const [updateRecordAPI, updateRecordAPIResponse] =
     useErpUploadBatchUpdateMutation();
+
+  const onSelectPage = (pageSize: number) => {
+    setPageSize(pageSize);
+    setPageNo(1);
+  };
 
   const columns = useReactTableCell(
     ERPDataSyncInvoiceConfig,
@@ -130,7 +137,7 @@ export const Invoices: React.FC<InvoicesProps> = ({ uploadBatchId }) => {
       }
 
       return {
-        sNo: index + 1,
+        sNo: getInvoicesPreviewAPIResponse?.data?.startRecord + index,
         updateData: renderCheckbox(item, false),
         invoiceNumber: item?.docNumber || '-',
         invoiceDate: item?.invoiceDate || '-',
@@ -236,11 +243,11 @@ export const Invoices: React.FC<InvoicesProps> = ({ uploadBatchId }) => {
       uploadBatchId: uploadBatchId,
       params: {
         entity: 'INVOICE_INBOUND',
-        pageNo: 1,
-        pageSize: 20,
+        pageNo: pageNo,
+        pageSize: pageSize,
       },
     });
-  }, []);
+  }, [uploadBatchId, pageNo, pageSize]);
 
   useEffect(() => {
     if (updateRecordAPIResponse?.isSuccess) {
@@ -264,7 +271,20 @@ export const Invoices: React.FC<InvoicesProps> = ({ uploadBatchId }) => {
             fontSize: 16,
           }}
           left={['heading']}
-          right={[]}
+          right={['pagination']}
+          pagination={{
+            startRecord: getInvoicesPreviewAPIResponse?.data?.startRecord ?? 0,
+            endRecord: getInvoicesPreviewAPIResponse?.data?.endRecord ?? 0,
+            totalRecords:
+              getInvoicesPreviewAPIResponse?.data?.totalRecords ?? 0,
+            pageNo: pageNo,
+            setPageNo: setPageNo,
+            lastPage: Math.ceil(
+              getInvoicesPreviewAPIResponse?.data?.totalRecords / pageSize
+            ),
+            setPageSize: onSelectPage,
+            pageSize: pageSize,
+          }}
         />
       </div>
       <div style={{ zIndex: 1, position: 'relative' }}>

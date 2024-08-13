@@ -31,18 +31,16 @@ export function App() {
   }, []);
 
   return (
-    <SafeAreaView>
-      <Provider store={store}>
-        <PubNubProvider client={pubNubClient}>
-          <PersistGate loading={null} persistor={persistor}>
-            <ThemeContextProvider>
-              <AppNavigator />
-            </ThemeContextProvider>
-          </PersistGate>
-        </PubNubProvider>
-        {/* <ToastComponent /> */}
-      </Provider>
-    </SafeAreaView>
+    <Provider store={store}>
+      <PubNubProvider client={pubNubClient}>
+        <PersistGate loading={null} persistor={persistor}>
+          <ThemeContextProvider>
+            <AppNavigator />
+          </ThemeContextProvider>
+        </PersistGate>
+      </PubNubProvider>
+      {/* <ToastComponent /> */}
+    </Provider>
   );
 }
 
