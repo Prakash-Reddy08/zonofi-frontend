@@ -1,4 +1,4 @@
-import { SharedIntent } from '@zonofi/seller-rtk-store';
+import { SharedIntent, useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 import { getDocTypeIcon, getFileExtension } from '../../helpers';
 import { Image, StyleSheet, View } from 'react-native';
 import { colors, globalStyles } from '../../styles';
@@ -23,7 +23,7 @@ export const SharedIntentView: React.FC<SharedIntentViewProps> = ({
 }) => {
   const fileIcon = getDocTypeIcon(getFileExtension(sharedIntent?.type));
   const isImage = sharedIntent?.uri?.includes('image');
-
+  const isDistributor = useGetLoggedInUserType() === 'distributor';
   const actions = [
     {
       icon: <SVGS.CreateOrderSmall />,
@@ -118,58 +118,60 @@ export const SharedIntentView: React.FC<SharedIntentViewProps> = ({
           },
         ]}
       >
-        {actions.map((item, index) => (
-          <>
-            <TouchableOpacity
-              style={[
-                globalStyles.flexRowAlCenterJcSpaceBetn,
-                globalStyles.pL14,
-                globalStyles.pV16,
-              ]}
-              onPress={() => onPressItem(item.type)}
-            >
-              <View style={[globalStyles.flexRowAlCenter, globalStyles.gap8]}>
-                <View
-                  style={[
-                    globalStyles.alCentJcCenter,
-                    {
-                      backgroundColor: colors['lightTheme'].cloudedPearl,
-                    },
-                    globalStyles.p12,
-                    globalStyles.borderRd50,
-                  ]}
-                >
-                  {item.icon}
-                </View>
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium16,
-                    {
-                      color: colors['lightTheme'].primaryTextBlack,
-                    },
-                  ]}
-                >
-                  {item.text}
-                </Text>
-              </View>
-              <Icon
-                type={'antdesign'}
-                name="right"
-                size={22}
-                color={colors['lightTheme'].midGrey}
-                style={[globalStyles.mR20]}
-              />
-            </TouchableOpacity>
-            {index !== actions.length - 1 && (
-              <Divider
+        {actions
+          .filter((_, index) => (isDistributor ? index === 2 : true))
+          .map((item, index) => (
+            <>
+              <TouchableOpacity
                 style={[
-                  globalStyles.dividerGray,
-                  { backgroundColor: colors['lightTheme'].background },
+                  globalStyles.flexRowAlCenterJcSpaceBetn,
+                  globalStyles.pL14,
+                  globalStyles.pV16,
                 ]}
-              />
-            )}
-          </>
-        ))}
+                onPress={() => onPressItem(item.type)}
+              >
+                <View style={[globalStyles.flexRowAlCenter, globalStyles.gap8]}>
+                  <View
+                    style={[
+                      globalStyles.alCentJcCenter,
+                      {
+                        backgroundColor: colors['lightTheme'].cloudedPearl,
+                      },
+                      globalStyles.p12,
+                      globalStyles.borderRd50,
+                    ]}
+                  >
+                    {item.icon}
+                  </View>
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium16,
+                      {
+                        color: colors['lightTheme'].primaryTextBlack,
+                      },
+                    ]}
+                  >
+                    {item.text}
+                  </Text>
+                </View>
+                <Icon
+                  type={'antdesign'}
+                  name="right"
+                  size={22}
+                  color={colors['lightTheme'].midGrey}
+                  style={[globalStyles.mR20]}
+                />
+              </TouchableOpacity>
+              {index !== actions.length - 1 && (
+                <Divider
+                  style={[
+                    globalStyles.dividerGray,
+                    { backgroundColor: colors['lightTheme'].background },
+                  ]}
+                />
+              )}
+            </>
+          ))}
       </View>
     </View>
   );
