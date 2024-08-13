@@ -27,6 +27,7 @@ import { colors, globalStyles } from '../styles';
 import { titleTruncate } from '@zonofi/common';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Toast } from './toast';
+import { getFormattedName } from '../helpers';
 
 export interface TopHeaderProps {
   // Navigation
@@ -176,7 +177,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               ]}
             >
               {truncateText
-                ? titleTruncate(startCase(camelCase(headerText)), 18)
+                ? titleTruncate(getFormattedName(headerText), 18)
                 : headerText}
             </Text>
             {getSubHeaderText()}
