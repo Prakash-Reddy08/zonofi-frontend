@@ -25,6 +25,7 @@ import Icon from 'react-native-easy-icon';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import ImagePicker, {
   Image as CropRectImage,
+  Options,
 } from 'react-native-image-crop-picker';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import {
@@ -41,6 +42,17 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view
 import { SellerActionStackNavProps } from '../../../navigation';
 
 const { QRCodeScanner } = NativeModules;
+
+// Configuration object for ImagePicker
+const imagePickerConfig = {
+  width: ACTUAL_WIDTH * 0.5,
+  height: ACTUAL_WIDTH * 0.5,
+  cropping: false,
+  freeStyleCropEnabled: false,
+  compressImageQuality: 0.8,
+  mime: 'image/*',
+  mediaType: 'photo',
+};
 
 export const PaymentAddQRScreen: React.FC<
   SellerActionStackNavProps<'PaymentAddQRScreen'>
@@ -99,15 +111,10 @@ export const PaymentAddQRScreen: React.FC<
 
   const onCameraOpen = () => {
     try {
-      ImagePicker.openCamera({
-        width: ACTUAL_WIDTH * 0.5,
-        height: ACTUAL_WIDTH * 0.5,
-        cropping: false,
-        freeStyleCropEnabled: false,
-        compressImageQuality: 0.8,
-        mime: 'image/*',
-        mediaType: 'photo',
-      }).then(onUploadPic, onCloseUploadModal);
+      ImagePicker.openCamera(imagePickerConfig as Options).then(
+        onUploadPic,
+        onCloseUploadModal
+      );
     } catch (error) {
       errorToast();
     }
@@ -115,15 +122,10 @@ export const PaymentAddQRScreen: React.FC<
 
   const onGalleryOpen = () => {
     try {
-      ImagePicker.openPicker({
-        width: ACTUAL_WIDTH * 0.5,
-        height: ACTUAL_WIDTH * 0.5,
-        cropping: false,
-        freeStyleCropEnabled: false,
-        compressImageQuality: 0.8,
-        mime: 'image/*',
-        mediaType: 'photo',
-      }).then(onUploadPic, onCloseUploadModal);
+      ImagePicker.openPicker(imagePickerConfig as Options).then(
+        onUploadPic,
+        onCloseUploadModal
+      );
     } catch (error) {
       errorToast();
     }

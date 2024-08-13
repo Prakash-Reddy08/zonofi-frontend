@@ -89,7 +89,6 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
 
   const { publishBotMessage } = usePublishMessage();
   const [deleteQrFile, deleteQrFileResponse] = useLazyDeleteDocumentQuery();
-  const { fetchChannelDetails } = useFetchChannelDetails();
   const [trackEventAPI] = useTrackEventMutation();
 
   useEffect(() => {

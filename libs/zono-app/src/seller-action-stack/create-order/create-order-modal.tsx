@@ -35,7 +35,7 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import DocumentPicker from 'react-native-document-picker';
 import { v4 as uuidv4 } from 'uuid';
-import ImagePicker from 'react-native-image-crop-picker';
+import ImagePicker, { Options } from 'react-native-image-crop-picker';
 
 interface CreateOrderModalProps {
   ref: React.ForwardedRef<BottomSheetModalMethods>;
@@ -43,6 +43,16 @@ interface CreateOrderModalProps {
 }
 
 const { width } = Dimensions.get('screen');
+// Configuration object for ImagePicker
+const imagePickerConfig = {
+  width: width * 0.5,
+  height: width * 0.5,
+  cropping: true,
+  freeStyleCropEnabled: true,
+  mime: 'image/*',
+  mediaType: 'photo',
+};
+
 export const CreateOrderModal = React.forwardRef(
   (props: CreateOrderModalProps, ref: Ref<BottomSheetModal>) => {
     const { onClose } = props;
@@ -173,14 +183,7 @@ export const CreateOrderModal = React.forwardRef(
 
     const onChooseFromDevice = async () => {
       try {
-        ImagePicker.openPicker({
-          width: width * 0.5,
-          height: width * 0.5,
-          cropping: true,
-          freeStyleCropEnabled: true,
-          mime: 'image/*',
-          mediaType: 'photo',
-        }).then(onUploadPic);
+        ImagePicker.openPicker(imagePickerConfig as Options).then(onUploadPic);
       } catch (error) {
         dispatch(
           showToast({
@@ -195,14 +198,7 @@ export const CreateOrderModal = React.forwardRef(
 
     const onTakePhoto = () => {
       try {
-        ImagePicker.openCamera({
-          width: width * 0.5,
-          height: width * 0.5,
-          cropping: true,
-          freeStyleCropEnabled: true,
-          mime: 'image/*',
-          mediaType: 'photo',
-        }).then(onUploadPic);
+        ImagePicker.openCamera(imagePickerConfig as Options).then(onUploadPic);
       } catch (error) {
         dispatch(
           showToast({
