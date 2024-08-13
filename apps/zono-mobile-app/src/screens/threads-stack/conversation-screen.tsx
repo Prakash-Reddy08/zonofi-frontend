@@ -84,28 +84,14 @@ export const ConversationScreen: React.FC<
           });
           break;
         case ChatActionType.CREATE_INVOICE:
-          //@ts-ignore
-          navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
-            screen: ZONOAPPROUTES.UPLOAD_INVOICE_SCREEN,
-            params: {
-              customerId,
-              orderId: entityId,
-              orderNumber: entityId,
-            },
-          });
+        case ChatActionType.CREATE_INVOICE_ACTION:
+          ref?.current?.onUploadInvoice();
           break;
         case ChatActionType.VIEW_INVOICE:
           //@ts-ignore
           navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
             screen: ZONOAPPROUTES.INVOICE_DETAILS_SCREEN,
             params: { id: entityId },
-          });
-          break;
-        case ChatActionType.CREATE_INVOICE_ACTION:
-          //@ts-ignore
-          navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
-            screen: ZONOAPPROUTES.UPLOAD_INVOICE_SCREEN,
-            params: { customerId },
           });
           break;
         case ChatActionType.SEND_PRICES:
@@ -203,6 +189,8 @@ export const ConversationScreen: React.FC<
       <ConversationModalGroup
         ref={ref}
         envelope={envelope as MessageEnvelope}
+        navigation={navigation}
+        customerId={customerId || ''}
       />
     </>
   );

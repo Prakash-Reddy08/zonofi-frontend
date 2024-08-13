@@ -209,6 +209,7 @@ export interface ConversationModalRef {
   onCreateOrder: () => void;
   onZoomImage: (url: string) => void;
   onCreateIssue: () => void;
+  onUploadInvoice: () => void;
 }
 
 export interface ThreadScreenModalRef {
