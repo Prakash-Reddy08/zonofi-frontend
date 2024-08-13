@@ -1,6 +1,7 @@
 import React from 'react';
 import { useGetReplyForMessage, chatStyles } from '../../common';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, TouchableOpacity } from 'react-native';
+import { Text } from '../text';
 import { messageInputStyles } from './styles';
 import Icon from 'react-native-easy-icon';
 import { theme } from '@zonofi/common';

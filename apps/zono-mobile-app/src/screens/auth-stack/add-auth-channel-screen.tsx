@@ -7,11 +7,12 @@ import {
   OtpCodeField,
   PoweredBy,
   Strings,
+  Text,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
 import _ from 'lodash';
 
 export const AddAuthChannelScreen: React.FC<

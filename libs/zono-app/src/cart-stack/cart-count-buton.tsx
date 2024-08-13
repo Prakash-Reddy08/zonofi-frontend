@@ -1,8 +1,8 @@
-import { Text, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import { SVGS } from '../assets';
 import { getCartSummary, useAppSelector } from '@zonofi/seller-rtk-store';
-import { ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
+import { Text } from '../common';
 
 interface Props {
   onCartPress: () => void;

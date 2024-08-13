@@ -38,6 +38,7 @@ export interface OrdersListProps {
   sortDirection?: string;
   setSortDirection?: (value: string) => void;
   selectedIds?: { id: any; refOrderNumber: any }[];
+  fetchOrderRes?:any;
   setSelectedIds?: Dispatch<SetStateAction<{}[]>>;
   columnConfig: Record<ColumnKey, ColumnConfig>;
   handleNavigate: (
@@ -57,6 +58,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
   setSelectedIds,
   columnConfig,
   handleNavigate,
+  fetchOrderRes
 }) => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
@@ -219,7 +221,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
         headerDivision: item?.orderMetaData?.headDivisionName || '-',
         bouncedQty: '-',
         bouncedAmt: '-',
-        Ztag: <OrderTag orderRes={item?.tags} itemProp={item?.id}  />,
+        Ztag: <OrderTag orderRes={item?.tags} itemProp={item?.id} fetchOrderRes={fetchOrderRes}/>,
         invoiceNo: item?.invoice?.invoiceLines?.[0]?.invoiceNumber ?? '-',
         customerName: {
           companyName: item?.customerFirmName || '-',

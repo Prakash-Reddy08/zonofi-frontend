@@ -31,6 +31,7 @@ import {
   MessageActionType,
   PaymentInvoiceData,
   invoiceArraySchema,
+  ImageFileExtentions,
 } from '@zonofi/common';
 import moment from 'moment';
 import { isArray, isEmpty, isUndefined } from 'lodash';
@@ -250,23 +251,6 @@ const getUnknownTemplate = (text: string): MsgTemplate => {
   };
 };
 
-const getMediaTemplateFromUrl = (url: string, text: string): MsgTemplate => {
-  return {
-    media: {
-      params: [
-        {
-          type: 'header',
-          parameters: [{ type: 'image', image: { link: url } }],
-        },
-      ],
-      components: [
-        { type: 'HEADER', format: 'IMAGE' },
-        { type: 'BODY', text: text },
-      ],
-    },
-  };
-};
-
 const getMediaTemplateFromObject = (
   media: Media[],
   text: string
@@ -274,7 +258,7 @@ const getMediaTemplateFromObject = (
   const mediaParams = media.map(({ cUrl, path, cntType, name }) => ({
     type: 'header',
     parameters: [
-      cntType.includes('image')
+      cntType.includes('image') || ImageFileExtentions.includes(cntType)
         ? { type: 'image', image: { link: path || cUrl, filename: name } }
         : {
             type: 'document',
@@ -716,15 +700,53 @@ const getTemplateKey = (status: string): TemplateKeys => {
   }
 };
 
+const replaceLinkInTemplate = (
+  template: MsgTemplate,
+  link?: string
+): MsgTemplate => {
+  // Create a new template object by mapping over its values
+  const newTemplate = Object.fromEntries(
+    Object.entries(template).map(([key, templateItem]) => {
+      const newParams = templateItem.params.map((param) => {
+        const newParameters = param.parameters.map((parameter) => {
+          if (parameter.type === 'image' && parameter.image) {
+            const currentLink = parameter.image.link;
+            return {
+              ...parameter,
+              image: { ...parameter.image, link: link || currentLink },
+            };
+          }
+          if (parameter.type === 'document' && parameter.document) {
+            const currentLink = parameter.document.link;
+            return {
+              ...parameter,
+              document: { ...parameter.document, link: link || currentLink },
+            };
+          }
+          return parameter;
+        });
+
+        return {
+          ...param,
+          parameters: newParameters,
+        };
+      });
+
+      return [key, { ...templateItem, params: newParams }];
+    })
+  );
+
+  return newTemplate;
+};
+
 export const useGetTemplateFromData = (
   envelope: MessageEnvelope
 ): { template: MsgTemplate; buttons: TemplateButtons[] } => {
   const { message } = envelope || {};
   const {
-    template = {},
+    template: originalTemplate = {},
     text = '',
     data,
-    fileUrl,
     type,
     media = [],
     inviteId,
@@ -796,7 +818,11 @@ export const useGetTemplateFromData = (
     return [];
   };
 
-  if (template && !isEmpty(template) && message?.type !== 'payment') {
+  if (originalTemplate && !isEmpty(originalTemplate)) {
+    const mediaLink = media?.[0]?.cUrl;
+    const template = mediaLink
+      ? replaceLinkInTemplate(originalTemplate, mediaLink)
+      : originalTemplate;
     if (messageTemplateSchema.safeParse(template).success) {
       const curr = Object.keys(template)?.[0];
       const buttons = getButtons(curr);
@@ -874,10 +900,6 @@ export const useGetTemplateFromData = (
       buttons,
     };
   } else {
-    // if (fileUrl) {
-    //   return { template: getMediaTemplateFromUrl(fileUrl, text), buttons: [] };
-    // }
-    // else
     if (media.length > 0) {
       return { template: getMediaTemplateFromObject(media, text), buttons: [] };
     }

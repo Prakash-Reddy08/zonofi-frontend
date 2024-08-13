@@ -37,6 +37,7 @@ import {
   getFileSize,
   globalStyles,
   parseDate,
+  Text,
 } from '@zonofi/zono-app';
 import { isEmpty, isUndefined } from 'lodash';
 import React from 'react';
@@ -44,7 +45,6 @@ import {
   Alert,
   Platform,
   ScrollView,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -500,7 +500,7 @@ export const UploadInvoiceScreen: React.FC<
 
         try {
           await UploadToS3(presignedUrl, {
-            uri: item.path?.toString(),
+            uri: item?.file as any,
             type: item?.type,
           });
         } catch (e) {

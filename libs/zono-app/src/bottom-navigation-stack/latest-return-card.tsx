@@ -2,7 +2,6 @@ import React from 'react';
 import {
   ActivityIndicator,
   StyleProp,
-  Text,
   TouchableOpacity,
   View,
   ViewStyle,
@@ -15,7 +14,7 @@ import { ThreeVerticalSectionsCard } from './three-vertical-sections-card';
 import moment from 'moment';
 import { ReturnOrder } from '@zonofi/seller-rtk-store';
 import { FileTypeEnum, getImportSource, getReturnStatus } from '../helpers';
-import { Avatar, DownloadButton } from '../common';
+import { Avatar, DownloadButton, Text } from '../common';
 import _ from 'lodash';
 import UltimateConfig from 'react-native-ultimate-config';
 import { AppName } from '../types';

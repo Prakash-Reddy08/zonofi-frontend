@@ -1,4 +1,4 @@
-import { Text, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
 import { ACTUAL_WIDTH, Strings } from '../../constants';
@@ -6,6 +6,7 @@ import { colors, globalStyles } from '../../styles';
 import { ComOrderDataLine } from '@zonofi/seller-rtk-store';
 import { OrderDiscountLevel } from '../../types';
 import { useGetIsUserPermitted } from '../../hooks';
+import { Text } from '../../common';
 
 interface AcceptOrderProps {
   netOrderValue: string;

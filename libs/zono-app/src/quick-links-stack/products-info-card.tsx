@@ -1,4 +1,4 @@
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { ThreeVerticalSectionsCard } from '../bottom-navigation-stack';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
@@ -11,7 +11,7 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { AddToCart, NewTag } from '../common';
+import { AddToCart, NewTag, Text } from '../common';
 import { PromotionTag } from '../cart-stack';
 import { getFormattedAmount, titleTruncate } from '@zonofi/common';
 import React from 'react';
@@ -21,9 +21,9 @@ import {
   ProductCardType,
 } from '../types';
 import _ from 'lodash';
-import Divider from '../common/divider';
 import { AddToOrder } from '../chat-stack';
 import { SVGS } from '../assets';
+import { Divider } from 'react-native-paper';
 
 interface ProductsInfoCardProps {
   item: ProductVariants;
@@ -273,10 +273,12 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
         globalStyles.borderRd8,
         globalStyles.mV4,
         globalStyles.flexRow,
-        isSelected && globalStyles.borderWidth2,
+        globalStyles.borderWidth2,
         {
           backgroundColor: colors['lightTheme'].secondary,
-          borderColor: isSelected ? colors['lightTheme'].brandiesBlue : '',
+          borderColor: isSelected
+            ? colors['lightTheme'].brandiesBlue
+            : colors['lightTheme'].secondary,
         },
       ]}
     >

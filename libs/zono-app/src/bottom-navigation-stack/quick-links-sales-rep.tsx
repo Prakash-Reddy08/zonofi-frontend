@@ -1,11 +1,9 @@
 import React from 'react';
-import { StyleProp, StyleSheet, Text, TextStyle, View } from 'react-native';
+import { StyleProp, StyleSheet, TextStyle, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { Strings, TourGuideConfig, ZONOAPPROUTES } from '../constants';
-import { CopilotStep } from 'react-native-copilot';
+import { Strings, ZONOAPPROUTES } from '../constants';
 import { IconTextBox } from './icon-text-box';
 import { SVGS } from '../assets';
-import _ from 'lodash';
 import { AppName } from '../types';
 import UltimateConfig from 'react-native-ultimate-config';
 import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';

@@ -16,7 +16,6 @@ import {
   useFilterCustomerThreadMutation,
   getUserData,
   Enquiry,
-  getCurrentChannel,
   useLazyGetChannelDetailsQuery,
   getCurrentChannelId,
 } from '@zonofi/seller-rtk-store';
@@ -104,8 +103,6 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
       filteredCustomerThreadResponse?.isSuccess
     ) {
       const threadIds = filteredCustomerThreadResponse?.data?.map((x) => x?.id);
-      if (filteredCustomerThreadResponse?.data) {
-      }
       const filteredData = threadData?.filter((thread) =>
         threadIds?.includes(thread?.id)
       );
@@ -116,7 +113,7 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
       setFilteredThreadData(filterResults);
     }
   }, [filteredCustomerThreadResponse]);
-  const channel = useAppSelector(getCurrentChannel);
+  const currentChannelId = useAppSelector(getCurrentChannelId);
 
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
@@ -124,12 +121,12 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
 
   const fetchChannelDetails = () => {
     getChannelDetails({
-      channelId: channel?.id,
+      channelId: currentChannelId,
       workspaceId,
       sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
     });
   };
-  const currentChannelId = useAppSelector(getCurrentChannelId);
+
 
   useEffect(() => {
     fetchChannelDetails();

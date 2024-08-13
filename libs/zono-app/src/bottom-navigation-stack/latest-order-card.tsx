@@ -7,7 +7,6 @@ import React from 'react';
 import {
   ActivityIndicator,
   StyleProp,
-  Text,
   TouchableOpacity,
   View,
   ViewStyle,
@@ -15,7 +14,7 @@ import {
 import { Divider } from 'react-native-paper';
 import UltimateConfig from 'react-native-ultimate-config';
 import { SVGS } from '../assets';
-import { getOrderSvg } from '../common';
+import { getOrderSvg, Text } from '../common';
 import { Strings } from '../constants';
 import {
   FileTypeEnum,

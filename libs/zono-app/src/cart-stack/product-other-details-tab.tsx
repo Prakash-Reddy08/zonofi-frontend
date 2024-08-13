@@ -1,12 +1,12 @@
-import { ScrollView, View, Animated as RNAnimated } from 'react-native';
+import { View, Animated as RNAnimated } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { Text } from 'react-native';
 import { Strings } from '../constants';
 import { HeaderWithSub } from '../bottom-navigation-stack';
 import { ProductVariants } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
 import { ZinsTooltipContent } from './zins-tooltip-content';
 import moment from 'moment';
+import { Text } from '../common';
 
 interface ProductOtherDetailsTabProps {
   productDetails?: ProductVariants;

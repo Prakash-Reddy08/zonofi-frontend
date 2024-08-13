@@ -3,7 +3,6 @@ import {
   dispatch,
   updatePrincipalDetailsModalOpen,
   useGetCustomerInvoicesMutation,
-  useLazyGetDocumentsQuery,
   useOrderSchemeSummaryMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
@@ -12,13 +11,12 @@ import {
   Image,
   Linking,
   Pressable,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
 import { Divider } from 'react-native-paper';
 import { SVGS } from '../assets';
-import { Avatar } from '../common';
+import { Avatar, Text } from '../common';
 import { ACTUAL_WIDTH, Strings } from '../constants';
 import { getFormattedName } from '../helpers';
 import { colors, fonts, globalStyles } from '../styles';

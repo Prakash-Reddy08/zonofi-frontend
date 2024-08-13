@@ -1,7 +1,7 @@
-import { Text, View } from 'react-native';
-import { AccordionT, AccordionTouchable, Tag } from '../common';
+import { View } from 'react-native';
+import { AccordionT, AccordionTouchable, Tag, Text } from '../common';
 import { colors, globalStyles } from '../styles';
-import Animated, {
+import {
   Easing,
   useAnimatedRef,
   useAnimatedStyle,

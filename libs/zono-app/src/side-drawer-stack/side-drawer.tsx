@@ -3,8 +3,8 @@ import {
   DrawerContentScrollView,
   DrawerItem,
 } from '@react-navigation/drawer';
-import { LayoutChangeEvent, Text, View } from 'react-native';
-import { Avatar } from '../common';
+import { LayoutChangeEvent, View } from 'react-native';
+import { Text, Avatar } from '../common';
 import {
   dispatch,
   getUserData,

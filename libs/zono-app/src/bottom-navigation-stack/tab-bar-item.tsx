@@ -1,10 +1,11 @@
 import { BottomTabNavigationOptions } from '@react-navigation/bottom-tabs';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { colors, globalStyles, fonts } from '../styles';
 import { ZONOAPPROUTES } from '../constants';
 import { SVGS } from '../assets';
 import { AppName, Copilot } from '../types';
 import UltimateConfig from 'react-native-ultimate-config';
+import { Text } from '../common';
 
 interface TabBarItemProps {
   isFocused: boolean;

@@ -39,6 +39,7 @@ import {
   ProductEditCard,
   SVGS,
   Strings,
+  Text,
   TopHeader,
   colors,
   getFormattedNumber,
@@ -47,7 +48,7 @@ import {
   useGetIsUserPermitted,
 } from '@zonofi/zono-app';
 import React from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 import { OrderStackNavProps } from '../../navigation';
 import { camelCase, isUndefined, startCase } from 'lodash';
 

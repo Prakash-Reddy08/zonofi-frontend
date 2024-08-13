@@ -89,7 +89,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   const loggedInUserType = useGetLoggedInUserType();
   const isDistributorFlow = useAppSelector(getIsDistributorFlow);
   const isNotDistributor = loggedInUserType !== InviteUserType.DISTRIBUTOR;
-  const allSelectedItems = useAppSelector(getAllSelectedItems);
+  const [lastPageNo, setLastPageNo] = useState<number | null>(null);
 
   const cartData = useAppSelector(getActivePoOrderFiles)?.filter(
     (file) => file.importSource === ImportSourceEnum.MANUAL
@@ -188,14 +188,22 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
       !config.paginatedLoading &&
       FetchProductsResponse?.data
     ) {
+      const currentPageNo = FetchProductsResponse?.originalArgs?.params?.pageNo;
+      setProductsList((prevData) => {
+        if (currentPageNo === 1) {
+          return productsData;
+        } else {
+          if (currentPageNo !== lastPageNo) {
+            return [...prevData, ...productsData];
+          } else {
+            return productsData;
+          }
+        }
+      });
+      setLastPageNo(currentPageNo);
       onTotalProductUpdate(totalProducts);
-      if (pageNo === 1) {
-        setProductsList(productsData);
-      } else {
-        setProductsList((prevData) => [...prevData, ...productsData]);
-      }
     }
-  }, [FetchProductsResponse, config, allSelectedItems, screen, pageNo]);
+  }, [FetchProductsResponse, config, pageNo, productsData]);
 
   useEffect(() => {
     if (refreshing) {

@@ -1,8 +1,8 @@
 import React from 'react';
-import { View, Text, Dimensions } from 'react-native';
+import { View, Dimensions } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
-import { DownloadButton } from '../common';
+import { DownloadButton, Text } from '../common';
 import { BarChart } from 'react-native-chart-kit';
 import { AbstractChartConfig } from 'react-native-chart-kit/dist/AbstractChart';
 

@@ -6,6 +6,7 @@ import {
     CampaignListResponse,
     CampaignRequest,
     CampaignResponse,
+    UpdateCampaignRequest
 } from './model';
 
 export const campaginsApi = Api.injectEndpoints({
@@ -38,6 +39,16 @@ export const campaginsApi = Api.injectEndpoints({
         };
       },
     }),
+    updateCampaign:  builder.mutation<CampaignResponse, UpdateCampaignRequest>({
+      query({ workspaceId, campaignId, sellerWorkspaceId, body }) {
+        return {
+          url: `hub/commerce-v2/campaigns/${workspaceId}/${campaignId}`,
+          method: 'PUT',
+          params: { sellerWorkspaceId },
+          body: body,
+        };
+      },
+    }),
   }),
 });
 
@@ -45,4 +56,5 @@ export const {
   useCreateCampaignMutation,
   useLazyGetAllCampaignsQuery,
   useLazyGetCampaignByIdQuery,
+  useUpdateCampaignMutation,
 } = campaginsApi;

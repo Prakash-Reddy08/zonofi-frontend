@@ -1,7 +1,6 @@
 import {
   TouchableOpacity,
   View,
-  Text,
   ScrollView,
   useWindowDimensions,
   ActivityIndicator,
@@ -18,6 +17,7 @@ import { colors, globalStyles } from '../styles';
 import { AnimatedSearchBar } from './animated-search-bar';
 import { Strings } from '../constants';
 import { RecentSearchTypes } from '@zonofi/seller-rtk-store';
+import { Text } from './text';
 
 interface ModalWrapperProps {
   ref: React.ForwardedRef<BottomSheetModalMethods>;
