@@ -51,7 +51,7 @@
       <intent-filter>
         <action android:name="android.intent.action.SEND" />
         <category android:name="android.intent.category.DEFAULT" />
-        <data android:mimeType="*/*" />
+        <data android:mimeType="image/*" />
       </intent-filter>
     </activity>
 
@@ -61,13 +61,13 @@
     <intent>
       <action android:name="android.intent.action.VIEW" />
       <!-- If you don't know the MIME type in advance, set "mimeType" to "*/*". -->
-      <data android:mimeType="*/*" />
+      <data android:mimeType="image/*" />
       <!-- <data android:mimeType="text/csv" /> -->
     </intent>
     <intent>
       <action android:name="android.intent.action.SEND" />
       <!-- If you don't know the MIME type in advance, set "mimeType" to "*/*". -->
-      <data android:mimeType="*/*" />
+      <data android:mimeType="image/*" />
     </intent>
   </queries>
 </manifest>

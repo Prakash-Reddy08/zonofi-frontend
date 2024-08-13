@@ -17,6 +17,7 @@ import {
   updateSharedIntent,
   updateUnreadMessageCount,
   useAppSelector,
+  useGetLoggedInUserType,
   useLazyGetChannelDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -54,6 +55,7 @@ export const SharedIntentModal = forwardRef(
     const workspaceId = useAppSelector(getWorkspaceId);
     const [selectedTab, setSelectedTab] = React.useState(0);
     const { publishMessage } = usePublishMessage();
+    const isDistributor = useGetLoggedInUserType() === 'distributor';
     const [actionType, setActionType] = React.useState<SharedIntentActionType>(
       SharedIntentActionType.SEND_IMAGE
     );
@@ -61,16 +63,24 @@ export const SharedIntentModal = forwardRef(
     const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
     const navigation = useNavigation();
 
+    const getSharedFileType = React.useCallback(async () => {
+      const fileStats = await ReactNativeBlobUtil.fs.stat(sharedIntent?.uri);
+
+      return fileStats?.path?.split('.')?.[1]
+        ? `image/${fileStats?.path?.split('.')?.[1]}`
+        : sharedIntent?.type;
+    }, [sharedIntent]);
+
     const activeOffsetY = [-300, 300];
-    const onClose = () => {
+    const onClose = async () => {
       //@ts-ignore
-      ref.current?.close();
+      await ref.current?.close();
       setSelectedIds([]);
       dispatch(updateSharedIntent(null));
     };
     const snapPoints = useMemo(
-      () => [selectedTab == 0 ? '62%' : '90%'],
-      [selectedTab]
+      () => [selectedTab == 0 ? (isDistributor ? '44' : '62%') : '90%'],
+      [selectedTab, isDistributor]
     );
 
     const pagerViewRef = React.useRef<PagerView>();
@@ -93,7 +103,8 @@ export const SharedIntentModal = forwardRef(
       [allThreads]
     );
 
-    const onUploadInvoice = () => {
+    const onUploadInvoice = async () => {
+      const fileType = await getSharedFileType();
       // @ts-ignore
       navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
         screen: ZONOAPPROUTES.UPLOAD_INVOICE_SCREEN,
@@ -101,22 +112,22 @@ export const SharedIntentModal = forwardRef(
           customerId: fetchChanelDetailRes?.data?.customerId,
           file: {
             uri: sharedIntent?.uri,
-            type: sharedIntent?.type,
+            type: fileType,
           },
         },
       });
-      onClose();
+      await onClose();
     };
 
     const onCreateOrder = () => {
       setIsRightPressLoading(true);
       ImagePicker.openCropper({
-        path: sharedIntent.uri,
+        path: sharedIntent?.uri,
         mediaType: 'photo',
         cropping: true,
       })
-        .then((res) => {
-          onClose();
+        .then(async (res) => {
+          await onClose();
           setIsRightPressLoading(false);
           // @ts-ignore
           navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
@@ -140,18 +151,15 @@ export const SharedIntentModal = forwardRef(
             })
           );
         });
-      setSelectedIds([]);
     };
 
     const onSendAsImage = async () => {
       setIsRightPressLoading(true);
-
       try {
         const fileStats = await ReactNativeBlobUtil.fs.stat(sharedIntent?.uri);
         const fileUri = sharedIntent?.uri;
         const fileName = fileStats.filename || 'unknown';
-        const fileType = sharedIntent?.type;
-
+        const fileType = await getSharedFileType();
         const channel = customerThread?.find(
           (thread) => thread.id === selectedIds?.[0]
         );
@@ -206,7 +214,6 @@ export const SharedIntentModal = forwardRef(
               screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
             });
             setIsRightPressLoading(false);
-            setSelectedIds([]);
             dispatch(
               showToast({
                 canDisplay: true,
@@ -217,6 +224,7 @@ export const SharedIntentModal = forwardRef(
             );
           })
           .catch(() => {
+            onClose();
             dispatch(
               showToast({
                 canDisplay: true,
@@ -226,9 +234,9 @@ export const SharedIntentModal = forwardRef(
               })
             );
             setIsRightPressLoading(false);
-            setSelectedIds([]);
           });
       } catch (error) {
+        onClose();
         dispatch(
           showToast({
             canDisplay: true,
@@ -354,8 +362,9 @@ export const SharedIntentModal = forwardRef(
         const selectedThread = customerThread?.find(
           (thread) => thread.id === selectedIds?.[0]
         );
-        const sellerWorkspaceId =
-          selectedPrincipal?.principalWorkspaceId || workspaceId;
+        const sellerWorkspaceId = isDistributor
+          ? selectedThread?.sellerWorkspaceId
+          : workspaceId;
 
         fetchChanelDetail({
           channelId: selectedThread?.id,
@@ -387,6 +396,7 @@ export const SharedIntentModal = forwardRef(
             type: ErrorVariants.DANGER,
           })
         );
+        onClose();
       }
     }, [fetchChanelDetailRes]);
 
