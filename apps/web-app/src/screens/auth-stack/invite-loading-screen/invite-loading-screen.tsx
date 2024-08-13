@@ -23,6 +23,7 @@ export const InviteLoadingScreen: React.FC = () => {
   const token = searchParams.get('token');
   const orderId = searchParams.get('poFileId') || searchParams.get('orderId');
   const invoiceId = searchParams.get('invoiceId');
+  const campaignId = searchParams.get('campaignId');
   const docNumbers = [
     ...searchParams.getAll('docNumbers'),
     ...searchParams.getAll('docNumber'),
@@ -69,6 +70,8 @@ export const InviteLoadingScreen: React.FC = () => {
                 .map((docNumber) => `docNumbers=${docNumber}`)
                 .join('&')}`
             );
+          else if (campaignId)
+            navigate(`${WEBROUTES.CAMPAIGN}/${campaignId}`);
           else navigate(WEBROUTES.ERROR_SCREEN);
 
           // Now you can work with the responseData object
