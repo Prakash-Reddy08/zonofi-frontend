@@ -49,6 +49,8 @@ export const Products: React.FC<ProductsProps> = ({
   const erpBatchStatus = params?.get('status');
   const { theme } = useContext(ThemeContext);
 
+  const [pageSize, setPageSize] = useState(20);
+  const [pageNo, setPageNo] = useState(1);
   const [editedRecords, setEditedRecords] = useState<
     Record<string, BulkImportDataRecord>
   >({});
@@ -65,6 +67,11 @@ export const Products: React.FC<ProductsProps> = ({
     useLazyGetBulkImportDataQuery();
   const [updateRecordAPI, updateRecordAPIResponse] =
     useErpUploadBatchUpdateMutation();
+
+  const onSelectPage = (pageSize: number) => {
+    setPageSize(pageSize);
+    setPageNo(1);
+  };
 
   const columns = useReactTableCell(
     ERPDataSyncProductConfig,
@@ -364,7 +371,7 @@ export const Products: React.FC<ProductsProps> = ({
       }
 
       return {
-        sNo: index + 1,
+        sNo: getProductsPreviewAPIResponse?.data?.startRecord + index,
         updateData: renderCheckbox(item, false),
         productName: getProductDetails(item, isMapped, mappedTo),
         sku: (
@@ -508,12 +515,12 @@ export const Products: React.FC<ProductsProps> = ({
         uploadBatchId: uploadBatchId,
         params: {
           entity: 'PRODUCT_MASTER',
-          pageNo: 1,
-          pageSize: 20,
+          pageNo: pageNo,
+          pageSize: pageSize,
         },
       });
     }
-  }, []);
+  }, [uploadBatchId, pageNo, pageSize]);
 
   useEffect(() => {
     if (updateRecordAPIResponse?.isSuccess) {
@@ -539,7 +546,20 @@ export const Products: React.FC<ProductsProps> = ({
         <CustomHeader
           customHeight={50}
           left={['heading']}
-          right={[]}
+          right={['pagination']}
+          pagination={{
+            startRecord: getProductsPreviewAPIResponse?.data?.startRecord ?? 0,
+            endRecord: getProductsPreviewAPIResponse?.data?.endRecord ?? 0,
+            totalRecords:
+              getProductsPreviewAPIResponse?.data?.totalRecords ?? 0,
+            pageNo: pageNo,
+            setPageNo: setPageNo,
+            lastPage: Math.ceil(
+              getProductsPreviewAPIResponse?.data?.totalRecords / pageSize
+            ),
+            setPageSize: onSelectPage,
+            pageSize: pageSize,
+          }}
           heading={{ text: 'Products' }}
           subHeading={{
             text: 'Please map these below products with the Zotok products for synchronization and better experience.',

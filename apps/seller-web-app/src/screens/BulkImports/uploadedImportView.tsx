@@ -31,6 +31,8 @@ import { BulkUploadHeader } from '@zonofi/commerce-bulk-upload-stack';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import moment from 'moment';
+import { getFormattedAmount } from '@zonofi/common';
+import { InvoiceStatusTags } from '@zonofi/commerce-common';
 
 export const UploadedBulkFileView: React.FC = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -79,6 +81,8 @@ export const UploadedBulkFileView: React.FC = () => {
         return 'bulkCustomerUpload';
       case 'LEDGER_DETAILS':
         return 'bulkLedgerUpload';
+      case 'INVOICE_INBOUND':
+        return 'bulkInvoiceUpload';
       default:
         return 'bulkCfaUpload';
     }
@@ -619,6 +623,14 @@ export const UploadedBulkFileView: React.FC = () => {
           ? moment(item?.dueDate).format('YYYY-MM-DD')
           : '',
         rpOrderNumber: item?.erpOrderNumber ? item?.erpOrderNumber : '',
+
+        invoiceCustomerName: item?.customerName || '-',
+        invoiceNumber: item?.docNumber || '-',
+        invoiceDate: item?.invoiceDate || '-',
+        invoiceAmt: getFormattedAmount(item?.invoiceAmount),
+        invoiceStatus: (
+          <InvoiceStatusTags invoiceStatus={item?.invoiceStatus} />
+        ),
         reason:
           item?.status === 'FAILED' ? (
             <View
@@ -670,6 +682,7 @@ export const UploadedBulkFileView: React.FC = () => {
           return newObj;
         }
         return {
+          ...newObj,
           ...newObj.entityObj?.data,
           status: newObj?.status,
           mdmerror: { ...newObj?.mdmerror },
@@ -681,7 +694,14 @@ export const UploadedBulkFileView: React.FC = () => {
   }, [recordsResponse]);
 
   return (
-    <>
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        flex: 1,
+        overflow: 'hidden',
+      }}
+    >
       <BulkUploadHeader
         goBack={() => navigate(ALL_ROUTES.BULK_IMPORTS.path)}
         goBackText={`${fileName}`}
@@ -694,72 +714,71 @@ export const UploadedBulkFileView: React.FC = () => {
           })
         }
       />
-      <LinearGradientCard cardStyle={[styles.modalContent]}>
-        <>
-          <View
-            style={{
-              paddingVertical: 5,
-              paddingHorizontal: 12,
-              backgroundColor: '#FFFFFF',
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          background: '#fff',
+          borderRadius: 6,
+          margin: 10,
+          marginTop: 0,
+          flex: 1,
+          overflow: 'hidden',
+        }}
+      >
+        <div style={{ paddingLeft: 20 }}>
+          <CustomHeader
+            left={['tabs']}
+            right={['search', 'filter', 'pagination']}
+            headingStyle={{
+              fontSize: 16,
+              fontFamily: theme.fontConfig.bold.fontFamily,
             }}
-          >
-            <CustomHeader
-              left={['tabs']}
-              right={['search', 'filter', 'pagination']}
-              headingStyle={{
-                fontSize: 16,
-                fontFamily: theme.fontConfig.bold.fontFamily,
-              }}
-              pagination={{
-                startRecord: recordsResponse?.data?.startRecord,
-                endRecord: recordsResponse?.data?.endRecord,
-                totalRecords: recordsResponse?.data?.totalRecords ?? 0,
-                setPageNo: setPageNo,
-                pageNo: pageNo,
-                lastPage: Math.ceil(
-                  recordsResponse?.data?.totalRecords / pageSize
-                ),
-                setPageSize: onSelectPage,
-                pageSize: pageSize,
-              }}
-              filter={{
-                listInputItemOptions: [],
-              }}
-              search={{
-                handleKeyEnter: handleKeyEnter,
-                searchData: searchData ?? [],
-              }}
-              tabs={{
-                setSelectedTab: setSelectedTab,
-                selectedTab: selectedTab,
-                tabContent: tabs,
-              }}
-            />
-            <AppliedSmartFilterView />
-          </View>
-          {recordsResponse?.isFetching ? (
+            pagination={{
+              startRecord: recordsResponse?.data?.startRecord,
+              endRecord: recordsResponse?.data?.endRecord,
+              totalRecords: recordsResponse?.data?.totalRecords ?? 0,
+              setPageNo: setPageNo,
+              pageNo: pageNo,
+              lastPage: Math.ceil(
+                recordsResponse?.data?.totalRecords / pageSize
+              ),
+              setPageSize: onSelectPage,
+              pageSize: pageSize,
+            }}
+            filter={{
+              listInputItemOptions: [],
+            }}
+            search={{
+              handleKeyEnter: handleKeyEnter,
+              searchData: searchData ?? [],
+            }}
+            tabs={{
+              setSelectedTab: setSelectedTab,
+              selectedTab: selectedTab,
+              tabContent: tabs,
+            }}
+          />
+          <AppliedSmartFilterView />
+        </div>
+        {recordsResponse?.isFetching || recordsResponse?.isLoading ? (
+          <div style={{ display: 'flex', flex: 1 }}>
             <TableSkeleton columnCount={5} />
-          ) : (
-            <AllInclusiveTable
-              columns={columns}
-              data={getRowCellDataMap(editableData ?? []) ?? []}
-              wrapperClassName="fixActionColumn"
-            />
-          )}
-        </>
-      </LinearGradientCard>
-    </>
+          </div>
+        ) : (
+          <AllInclusiveTable
+            columns={columns}
+            data={getRowCellDataMap(editableData ?? []) ?? []}
+            wrapperClassName="fixActionColumn"
+          />
+        )}
+      </div>
+    </div>
   );
 };
 const styles = StyleSheet.create({
   modalContent: {
     marginLeft: 10,
-    // marginTop: 10,
-    // paddingHorizontal: 20,
-    width: '98.6%',
-    // @ts-ignore
-    maxHeight: '89.5vh',
-    height: '99%',
     borderRadius: 4,
     position: 'relative',
     zIndex: 0,
