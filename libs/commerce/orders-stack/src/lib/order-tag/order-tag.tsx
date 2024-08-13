@@ -25,6 +25,7 @@ import {
   useListOrdersMutation,
   NotificationTypeEnum,
 } from '@zonofi/seller-rtk-store';
+import { titleTruncate } from '@zonofi/common';
 
 
 interface OrderTagProps {
@@ -357,7 +358,7 @@ export const OrderTag: React.FC<OrderTagProps> = ({
               }
               style={[{ margin: 2, marginLeft: 3 }]}
             >
-              <Text style={{ fontSize: 12 }}>{orderRes[orderRes.length-1]?.name}</Text>
+              <Text style={{ fontSize: 12 }}>{titleTruncate(orderRes[orderRes.length-1]?.name,10)}</Text>
             </TouchableOpacity>
             <TouchableOpacity
               onPress={() => {
@@ -422,7 +423,7 @@ export const OrderTag: React.FC<OrderTagProps> = ({
       }
       right={
         <div className='order-tag-customFooter-right'>
-          <View>
+          <View style={{marginRight:100}}>
             <CustomPopUp
               width={202}
               height={112}
@@ -441,6 +442,7 @@ export const OrderTag: React.FC<OrderTagProps> = ({
                   style={[
                     {
                       borderColor: colors.chineseWhite.primary,
+                      
                       
                     },
                     styles.modelContainer,
@@ -539,7 +541,7 @@ export const OrderTag: React.FC<OrderTagProps> = ({
                                   },
                                 ]}
                               >
-                                {tag.name}
+                                {titleTruncate(tag.name,10)}
                               </Text>
                             </TouchableOpacity>
 
@@ -802,7 +804,7 @@ export const OrderTag: React.FC<OrderTagProps> = ({
                             },
                           ]}
                         >
-                          {tag.name}
+                           {titleTruncate(tag.name,10)}
                         </Text>
                       </TouchableOpacity>
 
