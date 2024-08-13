@@ -43,13 +43,6 @@ interface CreateOrderModalProps {
 }
 
 const { width } = Dimensions.get('screen');
-const pickerProps = {
-  width: width * 0.5,
-  height: width * 0.5,
-  cropping: true,
-  freeStyleCropEnabled: true,
-};
-
 export const CreateOrderModal = React.forwardRef(
   (props: CreateOrderModalProps, ref: Ref<BottomSheetModal>) => {
     const { onClose } = props;
@@ -70,18 +63,6 @@ export const CreateOrderModal = React.forwardRef(
       setloading(false);
       //@ts-ignore
       ref.current?.close();
-    };
-
-    const errorToast = () => {
-      dispatch(
-        showToast({
-          type: ErrorVariants.DANGER,
-          message: 'Something went wrong!',
-          canDisplay: true,
-          responseStatus: '',
-        })
-      );
-      setloading(false);
     };
 
     const onCSVFilePRess = async () => {
@@ -106,7 +87,14 @@ export const CreateOrderModal = React.forwardRef(
         };
         onUploadDoc(file, activity);
       } catch (error) {
-        errorToast();
+        dispatch(
+          showToast({
+            type: ErrorVariants.DANGER,
+            message: 'Something went wrong!',
+            canDisplay: true,
+            responseStatus: '',
+          })
+        );
       }
     };
 
@@ -123,7 +111,14 @@ export const CreateOrderModal = React.forwardRef(
           onUploadError
         );
       } catch (err) {
-        errorToast();
+        dispatch(
+          showToast({
+            type: ErrorVariants.DANGER,
+            message: 'Something went wrong!',
+            canDisplay: true,
+            responseStatus: '',
+          })
+        );
       }
     };
 
@@ -132,7 +127,14 @@ export const CreateOrderModal = React.forwardRef(
     };
 
     const onUploadError = (error: any) => {
-      errorToast();
+      dispatch(
+        showToast({
+          type: ErrorVariants.DANGER,
+          message: 'Something went wrong!',
+          canDisplay: true,
+          responseStatus: '',
+        })
+      );
       onModalClose();
     };
 
@@ -158,23 +160,58 @@ export const CreateOrderModal = React.forwardRef(
           });
         }, 500);
       } catch (error) {
-        errorToast();
+        dispatch(
+          showToast({
+            type: ErrorVariants.DANGER,
+            message: 'Something went wrong!',
+            canDisplay: true,
+            responseStatus: '',
+          })
+        );
       }
     };
 
     const onChooseFromDevice = async () => {
       try {
-        ImagePicker.openPicker(pickerProps).then(onUploadPic);
+        ImagePicker.openPicker({
+          width: width * 0.5,
+          height: width * 0.5,
+          cropping: true,
+          freeStyleCropEnabled: true,
+          mime: 'image/*',
+          mediaType: 'photo',
+        }).then(onUploadPic);
       } catch (error) {
-        errorToast();
+        dispatch(
+          showToast({
+            type: ErrorVariants.DANGER,
+            message: 'Something went wrong!',
+            canDisplay: true,
+            responseStatus: '',
+          })
+        );
       }
     };
 
     const onTakePhoto = () => {
       try {
-        ImagePicker.openCamera(pickerProps).then(onUploadPic);
+        ImagePicker.openCamera({
+          width: width * 0.5,
+          height: width * 0.5,
+          cropping: true,
+          freeStyleCropEnabled: true,
+          mime: 'image/*',
+          mediaType: 'photo',
+        }).then(onUploadPic);
       } catch (error) {
-        errorToast();
+        dispatch(
+          showToast({
+            type: ErrorVariants.DANGER,
+            message: 'Something went wrong!',
+            canDisplay: true,
+            responseStatus: '',
+          })
+        );
       }
     };
 

@@ -42,14 +42,6 @@ import { SellerActionStackNavProps } from '../../../navigation';
 
 const { QRCodeScanner } = NativeModules;
 
-const pickerProps = {
-  width: ACTUAL_WIDTH * 0.5,
-  height: ACTUAL_WIDTH * 0.5,
-  cropping: false,
-  freeStyleCropEnabled: false,
-  compressImageQuality: 0.8,
-};
-
 export const PaymentAddQRScreen: React.FC<
   SellerActionStackNavProps<'PaymentAddQRScreen'>
 > = ({ navigation, route }) => {
@@ -107,7 +99,15 @@ export const PaymentAddQRScreen: React.FC<
 
   const onCameraOpen = () => {
     try {
-      ImagePicker.openCamera(pickerProps).then(onUploadPic, onCloseUploadModal);
+      ImagePicker.openCamera({
+        width: ACTUAL_WIDTH * 0.5,
+        height: ACTUAL_WIDTH * 0.5,
+        cropping: false,
+        freeStyleCropEnabled: false,
+        compressImageQuality: 0.8,
+        mime: 'image/*',
+        mediaType: 'photo',
+      }).then(onUploadPic, onCloseUploadModal);
     } catch (error) {
       errorToast();
     }
@@ -115,7 +115,15 @@ export const PaymentAddQRScreen: React.FC<
 
   const onGalleryOpen = () => {
     try {
-      ImagePicker.openPicker(pickerProps).then(onUploadPic, onCloseUploadModal);
+      ImagePicker.openPicker({
+        width: ACTUAL_WIDTH * 0.5,
+        height: ACTUAL_WIDTH * 0.5,
+        cropping: false,
+        freeStyleCropEnabled: false,
+        compressImageQuality: 0.8,
+        mime: 'image/*',
+        mediaType: 'photo',
+      }).then(onUploadPic, onCloseUploadModal);
     } catch (error) {
       errorToast();
     }
