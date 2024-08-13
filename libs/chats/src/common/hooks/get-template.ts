@@ -222,7 +222,7 @@ const TemplateTypeButtonsMap: Record<TemplateKeys, TemplateButtonKeys[]> = {
   order_submitted: ['view_order'],
   order_modified: ['view_order'],
   new_order_created: ['view_order'],
-  payment_request_with_invoices: [],
+  payment_request_with_invoices: ['review_invoice'],
   payment_request_with_amount: [],
   payment_confirmation: [],
   invoice_list: [],
