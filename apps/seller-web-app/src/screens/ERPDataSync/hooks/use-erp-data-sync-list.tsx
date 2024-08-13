@@ -90,7 +90,7 @@ export const useErpDataSyncList = () => {
               ...theme.fontConfig.medium,
             }}
           >
-            READY
+            READY TO PROCESS
           </span>
         );
       case ListErpUploadsStatus.COMPLETED:
@@ -154,7 +154,7 @@ export const useErpDataSyncList = () => {
     action: {
       name: '',
       field: 'component',
-      alignment: 'flex-end',
+      alignment: 'center',
     },
   };
 
@@ -168,9 +168,7 @@ export const useErpDataSyncList = () => {
 
   const getData = (data: ListErpUploadsResponse) => {
     return data?.records?.map((item, index) => {
-      const isActive =
-        item?.status === ListErpUploadsStatus.COMPLETED ||
-        item?.status === ListErpUploadsStatus.READY_TO_PROCESS;
+      const isActive = item?.status !== ListErpUploadsStatus.PREPARING;
       return {
         sNo: index + 1,
         fileName: {
@@ -206,7 +204,7 @@ export const useErpDataSyncList = () => {
             ) : (
               <img
                 onClick={() => onDownloadFile(item?.id)}
-                src={Z_SVGS.DownloadNew}
+                src={Z_SVGS.DownloadGrey}
                 className="erp-data-sync-list-download"
               />
             )}
