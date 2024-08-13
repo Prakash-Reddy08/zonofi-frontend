@@ -21,6 +21,7 @@ import {
   ReportsState,
   useAppSelector,
   useCustomerCfaReportMutation,
+  CustomerCfaReport
 } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
 import moment from 'moment';
@@ -80,8 +81,8 @@ const TableSection = (props: TableSectionProps) => {
     );
   };
 
-  const getTavbleData = () => {
-    return reportResponse?.data?.map((item) => ({
+  const getTavbleData = (data: CustomerCfaReport[]) => {
+    return data?.map((item) => ({
       cfa: getString(item.sellerworkspacename),
       tags: getTag(item.slot),
       skuCode: getString(item.sku),
@@ -174,7 +175,7 @@ const TableSection = (props: TableSectionProps) => {
         ) : (
           <AllInclusiveTable
             columns={columns}
-            data={getTavbleData() || []}
+            data={getTavbleData(reportResponse?.data?.data ?? [])}
             wrapperClassName={'fixActionColumn'}
           />
         )}

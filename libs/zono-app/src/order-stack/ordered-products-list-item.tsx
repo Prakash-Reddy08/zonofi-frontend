@@ -13,7 +13,7 @@ import React, { useEffect } from 'react';
 import { PromotionTag } from '../cart-stack';
 import { ThreeVerticalSectionsCard } from '../bottom-navigation-stack';
 import { ProductPromotionApplied } from './product-promotion-applied';
-import Divider from '../common/divider';
+import { Divider } from '../common/divider';
 import { Text } from '../common';
 
 interface OrderedProductsListItemProps {
