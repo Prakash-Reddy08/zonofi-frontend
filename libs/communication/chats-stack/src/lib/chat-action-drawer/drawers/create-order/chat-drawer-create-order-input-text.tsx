@@ -11,6 +11,7 @@ import {
   useAppSelector,
   usePublishToBotMutation,
   getSelectedThreadCustomer,
+  getUserInviteId
 } from '@zonofi/seller-rtk-store';
 import uuid from 'react-native-uuid';
 
@@ -32,6 +33,7 @@ export const ChatDrawerForCreateOrderInputText = <T,>({
   const [orderInput, setOrderInput] = useState('');
 
   const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
+  const userInviteId = useAppSelector(getUserInviteId);
 
   const currentChannel = useAppSelector(getCurrentChannel);
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
@@ -83,6 +85,7 @@ export const ChatDrawerForCreateOrderInputText = <T,>({
                 channelId: currentChannel?.id,
                 inviteId: currentChannel?.customerId,
                 workspaceId: sellerWorkspaceId,
+                sellerInviteId: userInviteId,
                 text: orderInput,
               })
             );
