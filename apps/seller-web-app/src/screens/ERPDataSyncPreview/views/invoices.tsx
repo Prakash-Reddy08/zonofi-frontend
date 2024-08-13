@@ -28,6 +28,7 @@ import Footer from './footer';
 import TextPair from './text-pair';
 import { confirmModalDataCustomer } from './modalData';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { InvoiceStatusTags } from '@zonofi/commerce-common';
 
 interface InvoicesProps {
   uploadBatchId: string;
@@ -140,6 +141,9 @@ export const Invoices: React.FC<InvoicesProps> = ({ uploadBatchId }) => {
         invoiceAmt: getFormattedAmount(item?.invoiceAmount),
         amountPaid: getFormattedAmount(0),
         paymentID: '-',
+        invoiceStatus: (
+          <InvoiceStatusTags invoiceStatus={item?.invoiceStatus} />
+        ),
         mappingStatus: (
           <MappingStatusTag status={item?.mapping_status} entity="INVOICE" />
         ),
@@ -301,7 +305,7 @@ export const Invoices: React.FC<InvoicesProps> = ({ uploadBatchId }) => {
                     ? 'Please Wait...'
                     : 'Done'
                 }
-                onClickSecondButton={() => setOpenConfirmationModal(true)}
+                onClickSecondButton={onConfirm}
               />
             </>
           ) : (
