@@ -113,8 +113,14 @@ const OrderEditScreenLayout = (props: Props) => {
     }, [orderData]);
     return (
       <div
-        className="screen"
-        style={{ background: '#F1F2F4', ...theme.fontConfig.regular }}
+        className="order_screen"
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          minHeight: '100vh',
+          background: '#F1F2F4',
+          ...theme.fontConfig.regular,
+        }}
       >
         <div
           id="header_section"
@@ -1231,9 +1237,9 @@ const OrderEditScreenLayout = (props: Props) => {
                 color: '#fff',
                 lineHeight: '52px',
                 width: '100%',
-                borderTopLeftRadius:'8px',
-                borderTopRightRadius:'8px',
-                fontWeight:600,
+                borderTopLeftRadius: '8px',
+                borderTopRightRadius: '8px',
+                fontWeight: 600,
               }}
             >
               Send Order

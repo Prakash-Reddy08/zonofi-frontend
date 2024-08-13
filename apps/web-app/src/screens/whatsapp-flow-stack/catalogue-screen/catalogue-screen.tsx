@@ -1,17 +1,24 @@
 import { Button, styled } from '@mui/material';
 import { grey } from '@mui/material/colors';
-import { ThemeContext } from '@zonofi/shared';
+import { CustomSvg, ThemeContext } from '@zonofi/shared';
 import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
-import { OrderData, useAppSelector } from '@zonofi/zono-money-helpers';
 import {
+  OrderData,
+  WEBROUTES,
+  useAppSelector,
+} from '@zonofi/zono-money-helpers';
+import {
+  OrderLine,
   ProductVariant,
   getCustomerInvite,
   useAddItemToActiveOrderMutation,
+  useEditOrderMutation,
+  useGetOrderDetailsMutation,
   useLazyGetCampaignDetailsQuery,
 } from '@zonofi/zono-money-store';
-import React, { useContext, useEffect } from 'react';
+import React, { useContext, useEffect, useMemo } from 'react';
 import './catalogue-screen.scss';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useAddItemsToOrderMutation } from '@zonofi/seller-rtk-store';
 import { CampaignDetailsProductVariant } from 'libs/zono-money/store/src/lib/campaign/campaign-model';
 
@@ -54,6 +61,7 @@ const Puller = styled('div')(({ theme }) => ({
 
 export const CatalogueScreen: React.FC = (props: Props) => {
   const { theme } = useContext(ThemeContext);
+  const navigate = useNavigate();
   const params = useParams();
   const { campaignId } = params;
   const inviteData = useAppSelector(getCustomerInvite);
@@ -63,6 +71,51 @@ export const CatalogueScreen: React.FC = (props: Props) => {
     useLazyGetCampaignDetailsQuery();
   const [addToCartAPI, addToCartAPIResponse] =
     useAddItemToActiveOrderMutation();
+  const [orderDetailsAPI, orderDetailsAPIResponse] =
+    useGetOrderDetailsMutation();
+  const [editOrder, editOrderResponse] = useEditOrderMutation();
+
+  const onIncrement = (
+    item: CampaignDetailsProductVariant,
+    lineInOrder: OrderLine
+  ) => {
+    editOrder({
+      workspaceId,
+      customerId,
+      body: {
+        customerId,
+        lines: [
+          {
+            quantity: (lineInOrder?.quantity + 1).toString(),
+            productVariantId: lineInOrder?.productVariant?.id,
+            operator: 'add',
+          },
+        ],
+        orderId: lineInOrder?.orderId?.toString(),
+      },
+    });
+  };
+
+  const onDecrement = (
+    item: CampaignDetailsProductVariant,
+    lineInOrder: OrderLine
+  ) => {
+    editOrder({
+      workspaceId,
+      customerId,
+      body: {
+        customerId,
+        lines: [
+          {
+            quantity: (lineInOrder?.quantity - 1).toString(),
+            productVariantId: lineInOrder?.productVariant?.id,
+            operator: 'minus',
+          },
+        ],
+        orderId: lineInOrder?.orderId?.toString(),
+      },
+    });
+  };
 
   const onAddToCart = (item: CampaignDetailsProductVariant) => {
     addToCartAPI({
@@ -77,6 +130,14 @@ export const CatalogueScreen: React.FC = (props: Props) => {
     });
   };
 
+  const btnDisabled = useMemo(() => {
+    return (
+      addToCartAPIResponse?.isLoading ||
+      orderDetailsAPIResponse?.isLoading ||
+      editOrderResponse?.isLoading
+    );
+  }, [addToCartAPIResponse, orderDetailsAPIResponse, editOrderResponse]);
+
   useEffect(() => {
     if (campaignId) {
       getCampaignDetails({
@@ -90,13 +151,26 @@ export const CatalogueScreen: React.FC = (props: Props) => {
   }, [campaignId]);
 
   useEffect(() => {
-    if (getCampaignDetailsResponse?.isSuccess) {
-      console.log(
-        'getCampaignDetailsResponse: ',
-        getCampaignDetailsResponse?.data
-      );
+    if (addToCartAPIResponse?.isSuccess || editOrderResponse?.isSuccess) {
+      const orderId =
+        addToCartAPIResponse?.data?.orders?.[0]?.id ||
+        editOrderResponse?.data?.order?.id;
+      if (orderId) {
+        orderDetailsAPI({
+          workspaceId,
+          orderId,
+          body: {
+            customerId,
+            includeInvoice: false,
+            includeTax: false,
+            includeCustomer: false,
+            includePromotions: false,
+            includePromotionData: false,
+          },
+        });
+      }
     }
-  }, [getCampaignDetailsResponse]);
+  }, [addToCartAPIResponse, editOrderResponse]);
 
   return (
     <div
@@ -134,65 +208,118 @@ export const CatalogueScreen: React.FC = (props: Props) => {
           <LoadingSpinner />
         ) : (
           getCampaignDetailsResponse?.data?.data?.productVariants?.map(
-            (item) => (
-              <div className="item_list" key={item?.sku}>
-                <div className="left">
-                  <p className="sku">SKU : {item?.sku}</p>
-                  <h4 className="title">{item?.translations?.[0]?.name}</h4>
-                  <div className="price_sec">
-                    <p className="buyingprice">
-                      <span>₹</span>
-                      {item?.productVariantPrices?.[0]?.price / 100}
-                    </p>
-                    <p className="mrp">
-                      {item?.productVariantAttribute?.MRP / 100}
-                    </p>
+            (item, index) => {
+              let isAddedToCart = false;
+              let addedQty = 0;
+              let lineInOrder: OrderLine = null;
+              if (
+                orderDetailsAPIResponse?.isSuccess &&
+                orderDetailsAPIResponse?.data?.lines?.length !== 0
+              ) {
+                isAddedToCart =
+                  orderDetailsAPIResponse?.data?.lines?.filter(
+                    (line) =>
+                      item?.productVariantAttribute?.productVariantId ===
+                      line?.productVariant?.id
+                  )?.length !== 0;
+                if (isAddedToCart) {
+                  let selectedOrder =
+                    orderDetailsAPIResponse?.data?.lines?.filter(
+                      (line) =>
+                        item?.productVariantAttribute?.productVariantId ===
+                        line?.productVariant?.id
+                    )?.[0];
+                  addedQty = selectedOrder?.quantity;
+                  lineInOrder = selectedOrder;
+                }
+              }
+              console.log(index + 1, ' isAddedToCart: ', isAddedToCart);
+              return (
+                <div className="item_list" key={item?.sku}>
+                  <div className="left">
+                    <p className="sku">SKU : {item?.sku}</p>
+                    <h4 className="title">{item?.translations?.[0]?.name}</h4>
+                    <div className="price_sec">
+                      <p className="buyingprice">
+                        <span>₹</span>
+                        {item?.productVariantPrices?.[0]?.price / 100}
+                      </p>
+                      <p className="mrp">
+                        {item?.productVariantAttribute?.MRP / 100}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="right">
+                    {isAddedToCart ? (
+                      <div className="right_btn">
+                        <Button
+                          disableRipple
+                          disableFocusRipple
+                          disableElevation
+                          sx={{ all: 'unset' }}
+                          className={`${
+                            btnDisabled && ' qtn_btn_disabled '
+                          } qtn_btn`}
+                        >
+                          <img
+                            src={SVGS.MinusIconWhite}
+                            onClick={() => onDecrement(item, lineInOrder)}
+                          />
+                          {addedQty}
+                          <img
+                            src={SVGS.PlusIconWhite}
+                            onClick={() => onIncrement(item, lineInOrder)}
+                          />
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="right_btn">
+                        <Button
+                          disableRipple
+                          disableFocusRipple
+                          disableElevation
+                          sx={{ all: 'unset' }}
+                          className={`${
+                            btnDisabled && ' addToCart_disabled '
+                          } addToCart`}
+                          onClick={() => onAddToCart(item)}
+                        >
+                          Add to Cart
+                        </Button>
+                      </div>
+                    )}
                   </div>
                 </div>
-                <div className="right">
-                  <div className="qty_btn">
-                    <Button
-                      disableRipple
-                      disableFocusRipple
-                      disableElevation
-                      sx={{ all: 'unset' }}
-                      className="addToCart"
-                      onClick={() => onAddToCart(item)}
-                    >
-                      Add to Cart
-                    </Button>
-                  </div>
-                  {/* <div className="total_price">
-                      <span>₹</span>
-                      {item?.price}
-                    </div> */}
-                </div>
-              </div>
-            )
+              );
+            }
           )
         )}
       </div>
       {/* main section end  */}
       {/* footer section start */}
-      <div className="catalogue_footer_sec">
-        <div className="catalogue_footer_sec_list">
-          <div className="left">
-            <h5>2 Items - 70 Qty - ₹28343</h5>
-            <p>Savings from scheme ₹1200</p>
+      {orderDetailsAPIResponse?.isSuccess &&
+        orderDetailsAPIResponse?.data?.lines?.length !== 0 && (
+          <div className="catalogue_footer_sec">
+            <div className="catalogue_footer_sec_list">
+              <div className="left">
+                <h5>{`${orderDetailsAPIResponse?.data?.skucount} Items - ${orderDetailsAPIResponse?.data?.totalQuantity} Qty`}</h5>
+              </div>
+              <div
+                className="right"
+                onClick={() =>
+                  navigate(
+                    `${
+                      WEBROUTES.ORDER
+                    }/${orderDetailsAPIResponse?.data?.id?.toString()}`
+                  )
+                }
+              >
+                <span>View Summary</span>
+                <img src={SVGS.LeftArrowWhite} className="right_arrow" />
+              </div>
+            </div>
           </div>
-          <div className="right">
-            <Button
-              disableRipple
-              disableFocusRipple
-              disableElevation
-              sx={{ all: 'unset' }}
-              className="ViewCart"
-            >
-              View Cart{' '}
-            </Button>
-          </div>
-        </div>
-      </div>
+        )}
       {/* footer section end */}
     </div>
   );
