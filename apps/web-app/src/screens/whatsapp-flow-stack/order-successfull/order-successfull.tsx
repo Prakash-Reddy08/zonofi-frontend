@@ -4,7 +4,7 @@ import {
     Tooltip,
     SwipeableDrawer,
     Typography,
-    styled,
+    styled, Link
   } from '@mui/material';
 import { ThemeContext } from '@zonofi/shared';
 import React, { useContext, useState } from 'react';
@@ -42,7 +42,7 @@ export const OrderSuccessfull:React.FC = () =>{
                 <p>Your request for quotation of 5 SKU's has been sent to Ramesh Kirana.</p>
             </div>
             <div className="btn_section">
-                <Button disableRipple disableFocusRipple disableElevation sx={{all:'unset',}} className='backto_whatsapp' style={{ ...theme.fontConfig.condensedSemiBold}}>Back to WhatsApp</Button>
+                <Button disableRipple disableFocusRipple disableElevation sx={{all:'unset',}} className='backto_whatsapp' style={{ ...theme.fontConfig.condensedSemiBold}}><Link className='btn_link' href="#">Back to WhatsApp</Link></Button>
             </div>
         </div>
     )
