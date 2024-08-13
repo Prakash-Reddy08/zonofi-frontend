@@ -43,6 +43,7 @@ import React, { useEffect } from 'react';
 import moment from 'moment-timezone';
 import { CustomerStack } from './customer-stack';
 import { SellerActionStack } from './seller-action-stack';
+import NewRelic from 'newrelic-react-native-agent';
 
 const RootStack = createNativeStackNavigator<RootStackParamList>();
 
@@ -159,6 +160,7 @@ export const RootNavigator = () => {
       fallback={<Text>Loading ...</Text>}
       linking={linking}
       onReady={onMessagingInitialNotification}
+      onStateChange={NewRelic.onStateChange}
     >
       <PubNubProvider client={pubnub}>
         <BottomSheetModalProvider>

@@ -1,5 +1,6 @@
 import {
   getCurrentChannel,
+  getUserData,
   getWorkspaceId,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -18,6 +19,7 @@ export const useGetOrderProcessed = ({
   const { id: channelId, customerId } = currentChannel || {};
   const { onParseFile } = useParseFile(workspaceId);
   const { publishBotMessage } = usePublishMessage();
+  const userDetails = useAppSelector(getUserData);
 
   const onParseFileSuccess = useCallback(
     (parsedText: string) => {
@@ -29,6 +31,7 @@ export const useGetOrderProcessed = ({
         inviteId: customerId,
         workspaceId: workspaceId,
         text: parsedText,
+        sellerInviteId: userDetails?.inviteId,
       };
       publishBotMessage(workspaceId, activity, onSuccess, onError);
     },

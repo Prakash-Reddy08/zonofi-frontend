@@ -103,7 +103,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
 
   useEffect(() => {
     fetchPaymentQRListApi();
-  }, [navigation]);
+  }, []);
 
   useEffect(() => {
     if (
