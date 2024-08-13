@@ -13,8 +13,6 @@ import {
   WarningModal,
 } from '@zonofi/shared';
 
-
-
 // import {useLazyGetTagQuery}from '@zonofi/seller-rtk-store';
 import {
   useLazyTagListQuery,
@@ -27,12 +25,13 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { titleTruncate } from '@zonofi/common';
 
-
 interface OrderTagProps {
   orderRes: any;
   itemProp: any;
   isFooter?: boolean;
   fetchOrderRes?: any;
+  activateOrder?:any;
+  handleActiveorder?:any
 }
 
 interface warningModal {
@@ -40,22 +39,23 @@ interface warningModal {
   action: () => void;
 }
 
-
 const normalizeTag = (tag) => tag.trim().toLowerCase();
 
 const TAG_COLORS: any = {
-  'morning': '#FFE1D9',
-  'evening': '#E5F9B3',
-  'afternoon': '#C8FAF9',
-  'every 2hours': 'blue',
-};
+  morning: '#FFE1D9',
+  evening: '#E5F9B3',
+  afternoon: '#C8FAF9',
+  every2hours: 'blue',
+  
 
+};
 
 export const OrderTag: React.FC<OrderTagProps> = ({
   orderRes,
   itemProp,
   isFooter = false,
   fetchOrderRes,
+  activateOrder, handleActiveorder
 }) => {
   const [editIndex, setEditIndex] = useState<number | null>(null);
   // const [tags, setTags] = useState<string[]>(orderRes);
@@ -63,7 +63,7 @@ export const OrderTag: React.FC<OrderTagProps> = ({
   const [openWarningModal, setOpenWarningModal] = useState(false);
   const [warningModal, setWarningModal] = useState<warningModal>({
     warningMsg: '',
-    action: () => { },
+    action: () => {},
   });
   const inputRefs = useRef([]);
   const AddRef = useRef(null);
@@ -77,7 +77,7 @@ export const OrderTag: React.FC<OrderTagProps> = ({
 
   const [newTag, setNewTag] = useState<string>('');
   const [isAddingNewTag, setIsAddingNewTag] = useState<boolean>(false);
-  const [random, setRandom] = useState();
+
   const [activeTag, setActiveTag] = useState<string>('');
 
   const [fetchTag, fetchTagResponse] = useLazyTagListQuery();
@@ -111,11 +111,10 @@ export const OrderTag: React.FC<OrderTagProps> = ({
         inputRefs.current[index].focus();
       }
     }, 0);
-
   };
 
   const handleDelete = () => {
-    setOpenWarningModal(true)
+    setOpenWarningModal(true);
     createTag({
       workspaceId: principalWorkspaceDetails?.sellerId,
       sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
@@ -125,7 +124,6 @@ export const OrderTag: React.FC<OrderTagProps> = ({
     if (fetchOrderRes) {
       fetch(fetchOrderRes());
     }
-
   };
 
   const handleSaveEdit = (index: number) => {
@@ -166,25 +164,22 @@ export const OrderTag: React.FC<OrderTagProps> = ({
     setEditIndex(null);
   };
 
-  const handleCancelTag = () => {
+  const handleCancelTag = (tag: any) => {
     if (principalWorkspaceDetails?.sellerId) {
       applyTag({
         workspaceId: principalWorkspaceDetails?.sellerId,
         body: {
           workspaceId: principalWorkspaceDetails?.sellerId,
           orderIds: [itemProp],
-          tagId: orderRes[orderRes.length - 1]?.id,
+          tagId: tag?.id,
           toBeRemoved: true,
         },
       });
-
     }
     if (fetchOrderRes) {
       fetch(fetchOrderRes());
     }
-
   };
-
 
   const handleApplyClick = (tag: any) => {
     if (principalWorkspaceDetails?.sellerId) {
@@ -192,12 +187,8 @@ export const OrderTag: React.FC<OrderTagProps> = ({
 
       if (Array.isArray(itemProp)) {
         orderIdsRes = itemProp.map((item) => item?.id);
-
-
       } else {
         orderIdsRes = [itemProp];
-        
-
       }
 
       applyTag({
@@ -219,9 +210,7 @@ export const OrderTag: React.FC<OrderTagProps> = ({
           poFileId: undefined,
           orderType: undefined,
         });
-
       }
-
     }
     const timer = setTimeout(() => {
       if (fetchOrderRes) {
@@ -229,8 +218,6 @@ export const OrderTag: React.FC<OrderTagProps> = ({
       }
     }, 1000);
     return () => clearTimeout(timer);
-
-
   };
 
   useEffect(() => {
@@ -252,13 +239,12 @@ export const OrderTag: React.FC<OrderTagProps> = ({
   }, [popup.open, principalWorkspaceDetails, fetchTag]);
 
 
-
   const warningMsg = (
     <WarningModal
       open={openWarningModal}
       onClose={() => setOpenWarningModal(false)}
       heading={'Warning!'}
-      content={"Are you sure you want to remove this Tag"}
+      content={'Are you sure you want to remove this Tag'}
       cancelButton={{
         text: 'Discard',
         onPress: () => setOpenWarningModal(false),
@@ -268,7 +254,7 @@ export const OrderTag: React.FC<OrderTagProps> = ({
         onPress: () => {
           warningModal?.action();
           handleDelete();
-          setOpenWarningModal(false)
+          setOpenWarningModal(false);
         },
       }}
     />
@@ -311,69 +297,72 @@ export const OrderTag: React.FC<OrderTagProps> = ({
     );
   };
 
+  const OrderTagDisplay = () => {
 
-
-  const IconText: React.FC<any> = () => {
     return (
-      <View>
-        {orderRes.length > 0 ? (
-          <div className='order_addtag_sec'>
-            {orderRes.map((eachTag, index) => (
-
-              <div className='content_sec'
+      <div>
+        {orderRes
+          .slice(0, activateOrder===itemProp ? orderRes.length : 3)
+          .map((eachTag, index) => (
+             <div
+              className="content_sec"
+              style={{
+                backgroundColor:
+                  TAG_COLORS[normalizeTag(eachTag.name)] || '#FFE1D9',
+              }}
+            >
+              <Image
+                source={{ uri: SHARED_SVGS.orderTagIcon }}
                 style={{
-                  backgroundColor:
-                    TAG_COLORS[
-                    normalizeTag(eachTag.name)
-                    ] || '#FFE1D9',
+                  height: 12,
+                  width: 12,
+                  tintColor: 'black',
+                }}
+              />
+              <div>
+                <Text style={{ fontSize: 12 }}>
+                  {titleTruncate(eachTag?.name, 10)}
+                </Text>
+              </div>
+              <TouchableOpacity
+                onPress={() => {
+                  handleCancelTag(eachTag);
+                  setEditIndex(null);
                 }}
               >
                 <Image
-                  source={{ uri: SHARED_SVGS.orderTagIcon }}
+                  source={{ uri: SHARED_SVGS.CloseIconOutline }}
                   style={{
                     height: 12,
                     width: 12,
                     tintColor: 'black',
                   }}
                 />
-                <TouchableOpacity
-                  onPress={() =>
-                    setPopup({
-                      open: true,
-                      id: itemProp?.id?.toString(),
-                    })
-                  }
-                  
-                >
-                  <Text style={{ fontSize: 12 }}>
-                    {titleTruncate(eachTag?.name, 10)}
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={() => {
-                    handleCancelTag();
-                    setEditIndex(null);
-                  }}
-                >
-                  <Image
-                    source={{ uri: SHARED_SVGS.CloseIconOutline }}
-                    style={{
-                      height: 12,
-                      width: 12,
-                      tintColor: 'black',
-                      
-                    }}
-                  />
-                </TouchableOpacity>
+              </TouchableOpacity>
+            </div>
+          ))}
+          {orderRes.length>3 && activateOrder!==itemProp && <button onClick={()=>handleActiveorder(itemProp)}>{orderRes.length-3}</button>}
+      </div>
+    );
+  };
 
-              </div>
-
-            ))}
-            <div className='tag-addicon'>
-              <button onClick={() => setPopup({
-                open: true,
-                id: itemProp?.id?.toString(),
-              })}>+</button>
+  const IconText: React.FC<any> = () => {
+    return (
+      <View>
+        {orderRes.length > 0 ? (
+          <div className="order_addtag_sec">
+            <OrderTagDisplay/>
+            <div className="tag-addicon">
+              <button
+                onClick={() =>
+                  setPopup({
+                    open: true,
+                    id: itemProp?.id?.toString(),
+                  })
+                }
+              >
+                +
+              </button>
             </div>
           </div>
         ) : (
@@ -421,7 +410,7 @@ export const OrderTag: React.FC<OrderTagProps> = ({
         </div>
       }
       right={
-        <div className='order-tag-customFooter-right'>
+        <div className="order-tag-customFooter-right">
           <View style={{ marginRight: 100 }}>
             <CustomPopUp
               width={202}
@@ -441,11 +430,8 @@ export const OrderTag: React.FC<OrderTagProps> = ({
                   style={[
                     {
                       borderColor: colors.chineseWhite.primary,
-
-
                     },
                     styles.modelContainer,
-
                   ]}
                 >
                   <View>
@@ -517,7 +503,14 @@ export const OrderTag: React.FC<OrderTagProps> = ({
                                 });
                                 handleApplyClick(tag);
                               }}
-                              style={[styles.tagButton, { backgroundColor: TAG_COLORS[normalizeTag(tag?.name)] || '#FFE1D9' }]}
+                              style={[
+                                styles.tagButton,
+                                {
+                                  backgroundColor:
+                                    TAG_COLORS[normalizeTag(tag?.name)] ||
+                                    '#FFE1D9',
+                                },
+                              ]}
                             >
                               {' '}
                               <Image
@@ -565,8 +558,8 @@ export const OrderTag: React.FC<OrderTagProps> = ({
                               </TouchableOpacity>
                               <TouchableOpacity
                                 onPress={() => {
-                                  setOpenWarningModal(true)
-                                  setActiveTag(tag?.id)
+                                  setOpenWarningModal(true);
+                                  setActiveTag(tag?.id);
                                 }}
                                 style={styles.editDelete}
                               >
@@ -678,15 +671,11 @@ export const OrderTag: React.FC<OrderTagProps> = ({
                       </TouchableOpacity>
                     </div>
                   </View>
-
                 </View>
-
               }
-
             />
             {warningMsg}
           </View>
-
         </div>
       }
     />
@@ -781,7 +770,13 @@ export const OrderTag: React.FC<OrderTagProps> = ({
                           });
                           handleApplyClick(tag);
                         }}
-                        style={[styles.tagButton, { backgroundColor: TAG_COLORS[normalizeTag(tag?.name)] || '#FFE1D9' }]}
+                        style={[
+                          styles.tagButton,
+                          {
+                            backgroundColor:
+                              TAG_COLORS[normalizeTag(tag?.name)] || '#FFE1D9',
+                          },
+                        ]}
                       >
                         {' '}
                         <Image
@@ -829,8 +824,8 @@ export const OrderTag: React.FC<OrderTagProps> = ({
                         </TouchableOpacity>
                         <TouchableOpacity
                           onPress={() => {
-                            setOpenWarningModal(true)
-                            setActiveTag(tag?.id)
+                            setOpenWarningModal(true);
+                            setActiveTag(tag?.id);
                           }}
                           style={styles.editDelete}
                         >
@@ -948,7 +943,7 @@ export const OrderTag: React.FC<OrderTagProps> = ({
       {warningMsg}
     </View>
   );
-}
+};
 
 const styles = StyleSheet.create({
   footerButton: {
