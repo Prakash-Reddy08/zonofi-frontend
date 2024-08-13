@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { Text, View, StyleSheet } from 'react-native';
-import _, { isArray, isString } from 'lodash';
+import _, { isArray, isNaN, isString } from 'lodash';
 import {
   ThemeContext,
   LinearGradientCard,
@@ -496,7 +496,7 @@ export const UploadedBulkFileView: React.FC = () => {
         mobileNumber: item?.mobileNumber
           ? item?.mobileNumber
           : item?.phone
-          ? item?.phone
+          ? '+91 ' + item?.phone?.substring(3)
           : '',
         email: item?.email ? item?.email : '',
         pinCode: item?.postalCode
@@ -521,9 +521,13 @@ export const UploadedBulkFileView: React.FC = () => {
           : item?.productVariants_shortDescription
           ? item?.productVariants_shortDescription
           : '',
-        skuCode: item?.productVariants?.[0]?.sku,
-        upcCode: item?.productVariants?.[0]?.upcCode,
-        hsnCode: item?.productVariants?.[0]?.hsnCode,
+        skuCode:
+          item?.productVariants?.[0]?.sku ?? item?.productVariants_sku ?? '-',
+        upcCode: item?.productVariants?.[0]?.upcCode ?? '-',
+        hsnCode:
+          item?.productVariants?.[0]?.hsnCode ??
+          item?.productVariants_hsnCode ??
+          '-',
         manufacturingDate: item?.productVariants?.[0]?.manufacturingDate
           ? moment(item?.productVariants?.[0]?.manufacturingDate).format(
               'DD-MM-YYYY'
@@ -534,9 +538,17 @@ export const UploadedBulkFileView: React.FC = () => {
           : '',
         expiryBeforeAfter: item?.productVariants?.[0]?.bestBeforeOrAfter,
         expiryPeriod: item?.productVariants?.[0]?.bestAfter,
-        buyerPrice: item?.productVariants?.[0]?.price / 100,
-        sellerPrice: item?.productVariants?.[0]?.PTR / 100,
-        mrp: item?.productVariants?.[0]?.MRP / 100,
+        buyerPrice: !isNaN(item?.productVariants?.[0]?.price / 100)
+          ? item?.productVariants?.[0]?.price / 100
+          : 0,
+        sellerPrice: !isNaN(item?.productVariants?.[0]?.PTR / 100)
+          ? getFormattedAmount(item?.productVariants?.[0]?.PTR / 100)
+          : !isNaN(item?.productVariants_listPrice / 100)
+          ? getFormattedAmount(item?.productVariants_listPrice / 100)
+          : 0,
+        mrp: !isNaN(item?.productVariants?.[0]?.MRP / 100)
+          ? item?.productVariants?.[0]?.MRP / 100
+          : 0,
         taxCategory: item?.productVariants?.[0]?.taxCategoryCode,
         minOrderQuantity: item?.productVariants?.[0]?.minOrderQty,
         maxOrderQuantity: item?.productVariants?.[0]?.maxOrderQty,
@@ -563,10 +575,10 @@ export const UploadedBulkFileView: React.FC = () => {
           ? item?.name
           : '',
         headDivisioncode: item?.code,
-        firmName: item?.companyName,
-        customerName: item?.name,
+        firmName: item?.companyName ?? item?.customerDetails_companyName ?? '-',
+        customerName: item?.name ?? item?.customerDetails_name ?? '-',
         customerCode: item?.distributorCode || item?.customerCode,
-        gstNumber: item?.gstin,
+        gstNumber: item?.gstin ?? item?.customerDetails_gstin ?? '-',
         cstNumber: item?.CSTNumber,
         licenseNumber: item?.dlNumber,
         licenseExpiryDate: item?.dlExpiry,
