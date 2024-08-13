@@ -322,7 +322,11 @@ export interface ReportsState {
   selectedCfaList: string[];
 }
 
-export type CustomerCfaReportResponse = CustomerCfaReport[];
+
+interface AirbyteMeta {
+  changes: any[];
+}
+
 export interface CustomerCfaReport {
   sku: string;
   inviteid: string;
@@ -342,6 +346,18 @@ export interface CustomerCfaReport {
   _airbyte_extracted_at: string;
   _airbyte_meta: AirbyteMeta;
 }
-interface AirbyteMeta {
-  changes: any[];
+
+export interface CustomerCfaReportResponse  {
+  data :CustomerCfaReport[];
+  endRecord: number;
+  percentOrderCountIncrease: number;
+  percentSkuIncrease: number;
+  percentTotalOrderValueIncrease: number;
+  percentTotalQuantityIncrease: number;
+  startRecord: number;
+  totalOrderCount: number;
+  totalOrderValue: number;
+  totalQuantity: number;
+  totalRecords: number;
+  totalSku: number;
 }
