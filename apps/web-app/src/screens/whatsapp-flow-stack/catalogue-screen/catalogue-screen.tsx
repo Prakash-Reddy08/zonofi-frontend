@@ -255,7 +255,9 @@ export const CatalogueScreen: React.FC = (props: Props) => {
               {inviteData?.buyer?.name}
             </h3>
             <span className="catalogue">
-              Book order for
+              {getCampaignDetailsResponse?.data?.data?.type === 'ORDER'
+                ? 'Book order for'
+                : 'Get Quote for'}
               <span style={{ ...theme.fontConfig.condensedSemiBold }}>
                 {` ${getCampaignDetailsResponse?.data?.data?.name || ''} `}
               </span>
@@ -263,7 +265,9 @@ export const CatalogueScreen: React.FC = (props: Props) => {
             </span>
           </div>
         </div>
-        <div className="right_sec"></div>
+        <div className="right_sec">
+          <img src={SVGS.ZotokLogoGreen} />
+        </div>
       </div>
       {/* header section end  */}
       {/* main section start  */}
@@ -324,7 +328,7 @@ export const CatalogueScreen: React.FC = (props: Props) => {
                       >
                         {getCampaignDetailsResponse?.data?.data?.type ===
                         'ORDER'
-                          ? 'Add to Cart'
+                          ? 'Add'
                           : 'Select'}
                       </Button>
                     </div>
