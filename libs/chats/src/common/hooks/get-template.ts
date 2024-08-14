@@ -215,7 +215,7 @@ const TemplateButtonsMap = (
     text: 'Confirm Payment Received',
     onPress: () => onButtonPress('confirm_payment', props),
     condition: isDistrbutor,
-    disabled: Object.keys((props as MessageEnvelope).actions).includes(
+    disabled: Object.keys((props as MessageEnvelope).actions || {}).includes(
       'confirmPayment'
     ),
   },
@@ -224,7 +224,7 @@ const TemplateButtonsMap = (
     onPress: () => onButtonPress('reject_payment', props),
     color: '#EA0500',
     condition: isDistrbutor,
-    disabled: Object.keys((props as MessageEnvelope).actions).includes(
+    disabled: Object.keys((props as MessageEnvelope).actions || {}).includes(
       'rejectPayment'
     ),
   },
