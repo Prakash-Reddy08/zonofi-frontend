@@ -31,8 +31,10 @@ import ReactNativeBlobUtil from 'react-native-blob-util';
 import {
   DocumentMimeTypes,
   dispatch,
+  getCurrentChannel,
   getWorkspaceId,
   showToast,
+  store,
   useAppSelector,
   useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/seller-rtk-store';
@@ -59,7 +61,11 @@ export const PaymentAddQRScreen: React.FC<
 > = ({ navigation, route }) => {
   const qrNameRef = useRef<AnimatedTextInputRef>(null);
   const uploadPaymentModalRef = useRef<BottomSheetModal>(null);
-  const { channelName, data } = route.params;
+  const { data: editQrData } = route.params ?? {};
+
+  const channel = getCurrentChannel(store.getState());
+  const { channelName } = channel || {};
+
   const [uploadedFiles, setUploadedFiles] = useState<UploadFile | null>(null);
   const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
 
@@ -90,16 +96,16 @@ export const PaymentAddQRScreen: React.FC<
   };
 
   useEffect(() => {
-    if (!isEmpty(data)) {
+    if (!isEmpty(editQrData)) {
       onUpdateUploadedFiles({
         type: 'image',
-        path: data?.file,
-        name: data?.filename,
-        file: data?.file,
+        path: editQrData?.file,
+        name: editQrData?.filename,
+        file: editQrData?.file,
       });
-      setQrNameState(data?.filename);
+      setQrNameState(editQrData?.filename);
     }
-  }, [data]);
+  }, [editQrData]);
 
   const onUploadQrPress = () => {
     uploadPaymentModalRef.current?.present();

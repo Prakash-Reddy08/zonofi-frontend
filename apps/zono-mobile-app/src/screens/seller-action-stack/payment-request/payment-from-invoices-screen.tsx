@@ -9,6 +9,7 @@ import {
   globalStyles,
 } from '@zonofi/zono-app';
 import { SellerActionStackNavProps } from '../../../navigation';
+import { getCurrentChannel, store } from '@zonofi/seller-rtk-store';
 
 export const PaymentFromInvoicesScreen: React.FC<
   SellerActionStackNavProps<'PaymentFromInvoicesScreen'>
@@ -19,7 +20,10 @@ export const PaymentFromInvoicesScreen: React.FC<
     });
   };
 
-  const { data, channelName } = route?.params;
+  const channel = getCurrentChannel(store.getState());
+  const { channelName } = channel || {};
+
+  const { data } = route?.params;
 
   return (
     <View
