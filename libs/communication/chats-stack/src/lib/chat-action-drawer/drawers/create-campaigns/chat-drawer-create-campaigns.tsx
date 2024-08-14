@@ -765,7 +765,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                   key={'description'}
                   placeholder={'Enter Message'}
                   required={true}
-                  onChange={(e) =>  setCampaignDescription(e?.target?.value)}
+                  onChange={(e) => setCampaignDescription(e?.target?.value)}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
                       e.preventDefault();
@@ -947,9 +947,21 @@ export const ChatDrawerForCreateCampaign: React.FC<
                               ...globalStyles.mT12,
                             }}
                           >
-                            {`🏠 ${loggedInUserType === 'distributor'
-                              ? selectedSeller?.spaceName
-                              : workspace?.spaceName}`}
+                            {`🏠 ${
+                              loggedInUserType === 'distributor'
+                                ? selectedSeller?.spaceName
+                                : workspace?.spaceName
+                            }`}
+                          </div>
+                          <div
+                            style={{
+                              ...theme.fontConfig.semiBold,
+                              whiteSpace: 'nowrap',
+                              overflow: 'hidden',
+                              textOverflow: 'clip',
+                            }}
+                          >
+                            -------------------------------------
                           </div>
                           {!_.isEmpty(campaignName) ? (
                             <div
