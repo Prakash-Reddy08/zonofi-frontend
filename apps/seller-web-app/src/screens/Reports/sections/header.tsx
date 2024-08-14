@@ -117,7 +117,7 @@ export const Header: React.FC<HeaderProps> = ({ reportsData }) => {
         {`${getUser()} Order Report`}
       </span>
       <div className="header-left">
-        <ReportDropDown
+        {/* <ReportDropDown
           open={openTimeFrame}
           width="150px"
           value={<span style={style}>{reportsData.timeFrame}</span>}
@@ -125,7 +125,7 @@ export const Header: React.FC<HeaderProps> = ({ reportsData }) => {
             setOpenTimeFrame(!openTimeFrame);
           }}
           optionList={<TimeFrame />}
-        />
+        /> */}
         {/* <ReportDropDown
           open={openCfaList}
           value={<span style={style}>All CFa</span>}
@@ -142,7 +142,7 @@ export const Header: React.FC<HeaderProps> = ({ reportsData }) => {
               }}
             />
           }
-        />
+        /> */}
         <ReportDropDown
           open={openWeekList}
           value={<span style={style}>Today</span>}
@@ -150,15 +150,15 @@ export const Header: React.FC<HeaderProps> = ({ reportsData }) => {
             setOpenWeekList(!openWeekList);
           }}
           optionList={<WeekList />}
-        /> */}
+        />
         <button
           className="download-button"
           onClick={() => {
             downloadCfaReports({
-              endDate: moment(reportsData?.dateSelectionRange?.startDate)
+              endDate: moment(reportsData?.dateSelectionRange?.endDate)
                 .format('YYYY-MM-DD')
                 .toString(),
-              startDate: moment(reportsData?.dateSelectionRange?.endDate)
+              startDate: moment(reportsData?.dateSelectionRange?.startDate)
                 .format('YYYY-MM-DD')
                 .toString(),
               sellerWorkspaceId,
