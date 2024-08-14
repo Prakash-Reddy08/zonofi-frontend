@@ -30,8 +30,8 @@ interface OrderTagProps {
   itemProp: any;
   isFooter?: boolean;
   fetchOrderRes?: any;
-  activateOrder?:any;
-  handleActiveorder?:any
+  activateOrder?: any;
+  handleActiveorder?: any
 }
 
 interface warningModal {
@@ -46,7 +46,7 @@ const TAG_COLORS: any = {
   evening: '#E5F9B3',
   afternoon: '#C8FAF9',
   every2hours: 'blue',
-  
+
 
 };
 
@@ -63,7 +63,7 @@ export const OrderTag: React.FC<OrderTagProps> = ({
   const [openWarningModal, setOpenWarningModal] = useState(false);
   const [warningModal, setWarningModal] = useState<warningModal>({
     warningMsg: '',
-    action: () => {},
+    action: () => { },
   });
   const inputRefs = useRef([]);
   const AddRef = useRef(null);
@@ -300,48 +300,53 @@ export const OrderTag: React.FC<OrderTagProps> = ({
   const OrderTagDisplay = () => {
 
     return (
-      <div>
-        {orderRes
-          .slice(0, activateOrder===itemProp ? orderRes.length : 3)
-          .map((eachTag, index) => (
-             <div
-              className="content_sec"
-              style={{
-                backgroundColor:
-                  TAG_COLORS[normalizeTag(eachTag.name)] || '#FFE1D9',
-              }}
-            >
-              <Image
-                source={{ uri: SHARED_SVGS.orderTagIcon }}
+      <div className='content_sec_top'>
+        <div className='list'>
+          {orderRes
+            .slice(0, activateOrder === itemProp ? orderRes.length : 1)
+            .map((eachTag, index) => (
+              <div
+                className="content_sec"
                 style={{
-                  height: 12,
-                  width: 12,
-                  tintColor: 'black',
-                }}
-              />
-              <div>
-                <Text style={{ fontSize: 12 }}>
-                  {titleTruncate(eachTag?.name, 10)}
-                </Text>
-              </div>
-              <TouchableOpacity
-                onPress={() => {
-                  handleCancelTag(eachTag);
-                  setEditIndex(null);
+                  backgroundColor:
+                    TAG_COLORS[normalizeTag(eachTag.name)] || '#FFE1D9',
                 }}
               >
                 <Image
-                  source={{ uri: SHARED_SVGS.CloseIconOutline }}
+                  source={{ uri: SHARED_SVGS.orderTagIcon }}
                   style={{
                     height: 12,
                     width: 12,
                     tintColor: 'black',
                   }}
                 />
-              </TouchableOpacity>
-            </div>
-          ))}
-          {orderRes.length>3 && activateOrder!==itemProp && <button onClick={()=>handleActiveorder(itemProp)}>{orderRes.length-3}</button>}
+                <div className='content-text'>
+                  <Text style={{ fontSize: 12 }}>
+                    {titleTruncate(eachTag?.name, 10)}
+                  </Text>
+                </div>
+                <TouchableOpacity
+                  onPress={() => {
+                    handleCancelTag(eachTag);
+                    setEditIndex(null);
+                  }}
+                >
+                  <Image
+                    source={{ uri: SHARED_SVGS.CloseIconOutline }}
+                    style={{
+                      height: 12,
+                      width: 12,
+                      tintColor: 'black',
+                    }}
+                  />
+                </TouchableOpacity>
+              </div>
+            ))}
+        </div>
+        <div className='addmore'>
+          {orderRes.length > 1 && activateOrder !== itemProp && <button onClick={() => handleActiveorder(itemProp)}>+ {orderRes.length - 1}</button>}
+        </div>
+
       </div>
     );
   };
@@ -350,21 +355,7 @@ export const OrderTag: React.FC<OrderTagProps> = ({
     return (
       <View>
         {orderRes.length > 0 ? (
-          <div className="order_addtag_sec">
-            <OrderTagDisplay/>
-            <div className="tag-addicon">
-              <button
-                onClick={() =>
-                  setPopup({
-                    open: true,
-                    id: itemProp?.id?.toString(),
-                  })
-                }
-              >
-                +
-              </button>
-            </div>
-          </div>
+          <View />
         ) : (
           <View
             style={[
@@ -681,6 +672,21 @@ export const OrderTag: React.FC<OrderTagProps> = ({
     />
   ) : (
     <View>
+      {orderRes.length > 0 && <div className="order_addtag_sec">
+        <OrderTagDisplay />
+        <div className="tag-addicon">
+          <button
+            onClick={() =>
+              setPopup({
+                open: true,
+                id: itemProp?.id?.toString(),
+              })
+            }
+          >
+            +
+          </button>
+        </div>
+      </div>}
       <CustomPopUp
         open={popup?.id === itemProp?.id?.toString()}
         onOpen={() => {

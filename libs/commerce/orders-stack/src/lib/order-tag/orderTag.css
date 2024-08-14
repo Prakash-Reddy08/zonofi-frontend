@@ -81,10 +81,16 @@
 
 .order_addtag_sec {
 	display: flex;
-	justify-content: space-between;
 	align-items: center; gap: 4px;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+}
+.content_sec_top {
+  display: flex; align-items: center; gap: 4px;
+}
+.content_sec_top .addmore button {
+  color: #666; background: #E0EAFD;
+	border-radius: 4px;
+	padding: 4px 0px;
+  font-size: 12px;width: 28px;
 }
 .order_addtag_sec .tag-addicon {
 	display: flex;
@@ -110,12 +116,14 @@
 }
 .content_sec {
 	margin: 0;
-	padding: 4px 4px;
+	padding: 3px 4px;
 	width: auto;
-	max-width: 104px;
 	border-radius: 4px;
 	display: flex;
-	justify-content: space-between;
+	justify-content: space-around;
 	gap: 4px;
 	align-items: center;
 }
+.content_sec .content-text {display: flex;
+  text-align: center;
+  justify-content: center;}
