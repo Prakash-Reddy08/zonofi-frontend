@@ -498,7 +498,7 @@ export const UploadedBulkFileView: React.FC = () => {
           : item?.phone
           ? '+91 ' + item?.phone?.substring(3)
           : '',
-        email: item?.email ? item?.email : '',
+        email: item?.email ? item?.email : item?.customerDetails_email ?? '',
         pinCode: item?.postalCode
           ? item?.postalCode
           : item?.pinCode
