@@ -153,7 +153,9 @@ export const ConversationScreen: React.FC<
   useEffect(() => {
     switch (action) {
       case 'delete':
-        ref?.current?.onDeleteMessage();
+      case 'confirm_payment':
+      case 'reject_payment':
+        ref?.current?.openWarningModal();
         break;
       case 'forward':
         ref?.current?.onForwardMessage();
@@ -202,6 +204,7 @@ export const ConversationScreen: React.FC<
       />
       <ConversationModalGroup
         ref={ref}
+        action={action}
         envelope={envelope as MessageEnvelope}
       />
     </>
