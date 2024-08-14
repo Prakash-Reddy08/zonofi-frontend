@@ -141,7 +141,7 @@ const TableSection = (props: TableSectionProps) => {
             totalRecords: reportResponse?.data?.totalRecords,
             setPageNo: setPageNo,
             pageNo: pageNo ?? 1,
-            lastPage: Math.ceil(reportResponse?.data?.totalRecords / pageSize) ?? '',
+            lastPage: Math.ceil(reportResponse?.data?.totalRecords / pageSize) ?? 20,
             pageSize: pageSize ?? 20,
             setPageSize: onSelectPage,
           }}
