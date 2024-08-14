@@ -359,6 +359,7 @@ export const UploadInvoiceScreen: React.FC<
 
       setOrderlistOptions([
         initialInvoiceDetails.orderNumbers,
+        //@ts-ignore
         ...(orders?.map((item) => {
           return {
             refOrderNumber: item?.orderMetaData?.refOrderNumber,
@@ -398,50 +399,8 @@ export const UploadInvoiceScreen: React.FC<
         uploadSuccess,
         onUploadError
       );
-      // const formData = new FormData();
-      // const activity = {
-      //   type: 'upload',
-      //   intent: 'invoice',
-      //   conversation: { id: uuidv4() },
-      //   channelId: currentChannel?.id,
-      //   inviteId: customerId,
-      //   workspaceId: workspaceId,
-      //   text: 'Upload Invoice',
-      // };
-      // formData.append('activity', JSON.stringify(activity));
-      // formData.append('file', uploadedFiles.at(-1)?.file);
-
-      // fetchInvoiceParsedData({
-      //   sellerWorkspaceId:
-      //     selectedPrincipal?.principalWorkspaceId || workspaceId,
-      //   body: formData,
-      // });
     }
   }, [uploadedFiles]);
-
-  // React.useEffect(() => {
-  //   if (
-  //     invoiceParsedDataResponse?.isSuccess &&
-  //     invoiceParsedDataResponse?.data
-  //   ) {
-  //     setInvoiceDetails((prev) => ({
-  //       ...prev,
-  //       invoiceNumber:
-  //         invoiceParsedDataResponse?.data?.invoiceNumber ?? prev.invoiceNumber,
-  //       invoiceAmount:
-  //         invoiceParsedDataResponse?.data?.invoiceAmount ?? prev.invoiceAmount,
-  //       invoiceDate: invoiceParsedDataResponse?.data?.invoiceDate
-  //         ? new Date(invoiceParsedDataResponse?.data?.invoiceDate)
-  //         : prev?.invoiceDate,
-  //       dueDate: invoiceParsedDataResponse?.data?.dueDate
-  //         ? new Date(invoiceParsedDataResponse?.data?.dueDate)
-  //         : prev?.dueDate,
-  //       note: !isUndefined(invoiceParsedDataResponse?.data?.note)
-  //         ? invoiceParsedDataResponse?.data?.note
-  //         : '',
-  //     }));
-  //   }
-  // }, [invoiceParsedDataResponse]);
 
   React.useEffect(() => {
     if (createInvoiceResponse?.isSuccess && uploadedFiles?.length > 0) {

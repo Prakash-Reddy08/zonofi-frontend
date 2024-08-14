@@ -100,13 +100,13 @@ const messagePayloadSchema = (dataSchema: z.ZodTypeAny) =>
   });
 
 export const messagePayload = z.union([
-  messagePayloadSchema(orderMessageSchema).extend({
+  messagePayloadSchema(orderMessageSchema.partial()).extend({
     type: z.literal(MessageType.ORDER),
   }),
-  messagePayloadSchema(invoiceMessageSchema).extend({
+  messagePayloadSchema(invoiceMessageSchema.partial()).extend({
     type: z.literal(MessageType.INVOICE),
   }),
-  messagePayloadSchema(paymentMessageSchema).extend({
+  messagePayloadSchema(paymentMessageSchema.partial()).extend({
     type: z.literal(MessageType.PAYMENT),
   }),
   messagePayloadSchema(priceListMessageSchema).extend({

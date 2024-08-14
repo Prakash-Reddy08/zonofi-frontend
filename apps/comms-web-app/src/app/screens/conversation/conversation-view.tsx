@@ -22,7 +22,7 @@ import {
   ChannelTypeEnum,
   useDownloadOrderInvoiceMutation,
   closeChatActionDrawer,
-  BotMessage,
+  PaymentActionMessage,
 } from '@zonofi/seller-rtk-store';
 import {
   Conversation,
@@ -45,10 +45,6 @@ import {
 interface ConversationProps {
   setDetailsDrawer: (val?: boolean) => void;
   addCustomerModal?: () => void;
-}
-
-interface PaymentActionMessage extends BotMessage {
-  paymentId: string;
 }
 
 export const ConversationView: React.FC<ConversationProps> = ({
@@ -220,6 +216,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
       );
     };
     await publishBotMessage(sellerWorkspaceId, botMsgData, onSuccess);
+    onCloseModal();
   };
 
   const MODAL_CONTENT: Partial<

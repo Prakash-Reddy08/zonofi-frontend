@@ -28,7 +28,6 @@ import {
   colors,
   formatToIndianCurrency,
   globalStyles,
-  useFetchChannelDetails,
   valueRequired,
 } from '@zonofi/zono-app';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -265,7 +264,6 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
   const onEditQrPress = () => {
     QRManageModalRef.current.close();
     navigation.navigate(ZONOAPPROUTES.PAYMENT_ADD_QR_SCREEN, {
-      channelName: channel.channelName,
       data: qrSelectedItem,
     });
   };
