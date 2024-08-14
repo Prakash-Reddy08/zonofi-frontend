@@ -109,6 +109,7 @@ const MessageTemplateView = forwardRef(
                 onPress,
                 color = theme.text.highlight,
                 isLoading = false,
+                disabled = false,
               },
               index
             ) => {
@@ -116,9 +117,14 @@ const MessageTemplateView = forwardRef(
                 <Button
                   variant="text"
                   key={index}
-                  style={{ ...chatStyles.fontSemiBold14Highlight, color }}
+                  style={{
+                    ...chatStyles.fontSemiBold14Highlight,
+                    color: disabled ? theme.text.secondary : color,
+                    cursor: disabled ? 'not-allowed' : 'pointer',
+                  }}
                   onClick={onPress}
                   className="comms-font-size-regular"
+                  disabled={disabled}
                 >
                   {isLoading ? 'Please Wait...' : text}
                 </Button>
