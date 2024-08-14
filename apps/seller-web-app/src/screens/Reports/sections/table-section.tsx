@@ -46,6 +46,13 @@ const TableSection = (props: TableSectionProps) => {
     SHARED_SVGS.SortIcon,
     ''
   );
+  const [pageNo, setPageNo] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
+
+  const onSelectPage = (pageSize: number) => {
+    setPageSize(pageSize);
+    setPageNo(1);
+  };
 
   const getString = (text: string, fontSize?: string) => {
     return (
@@ -80,7 +87,7 @@ const TableSection = (props: TableSectionProps) => {
     );
   };
 
-  const getTavbleData = (data: CustomerCfaReport[]) => {
+  const getTableData = (data: CustomerCfaReport[]) => {
     return data?.map((item) => ({
       cfa: getString(item.sellerworkspacename),
       tags: getTag(item.slot),
@@ -94,8 +101,12 @@ const TableSection = (props: TableSectionProps) => {
   };
   useEffect(() => {
     reportReq({
-      startDate: moment(reportsData?.dateSelectionRange?.startDate).format('YYYY-MM-DD').toString(),
-      endDate: moment(reportsData?.dateSelectionRange?.endDate).format('YYYY-MM-DD').toString(),
+      startDate: moment(reportsData?.dateSelectionRange?.startDate)
+        .format('YYYY-MM-DD')
+        .toString(),
+      endDate: moment(reportsData?.dateSelectionRange?.endDate)
+        .format('YYYY-MM-DD')
+        .toString(),
       sellerWorkspaceId: workSpaceId,
       slot:
         getSelectedIds(ListInputItemOptions.tags)[0] === '1'
@@ -105,8 +116,13 @@ const TableSection = (props: TableSectionProps) => {
           : '',
       cfaId: getSelectedIds(ListInputItemOptions.cfa)[0],
     });
-  }, [reportsData, appliedFilters.listInputItem, workSpaceId]);
-
+  }, [
+    reportsData,
+    appliedFilters.listInputItem,
+    workSpaceId,
+    pageNo,
+    pageSize,
+  ]);
 
   return (
     <div className="table-section">
@@ -120,14 +136,14 @@ const TableSection = (props: TableSectionProps) => {
           right={['search', 'filter', 'calendar', 'break', 'pagination']}
           heading={{ text: 'All CFA’s' }}
           pagination={{
-            startRecord: 0,
-            endRecord: 10,
-            totalRecords: 20,
-            setPageNo: () => {},
-            pageNo: 1,
-            lastPage: 2,
-            setPageSize: () => {},
-            pageSize: 5,
+            startRecord: reportResponse?.data?.startRecord,
+            endRecord: reportResponse?.data?.endRecord,
+            totalRecords: reportResponse?.data?.totalRecords,
+            setPageNo: setPageNo,
+            pageNo: pageNo ?? 1,
+            lastPage: Math.ceil(reportResponse?.data?.totalRecords / pageSize) ?? 20,
+            pageSize: pageSize ?? 20,
+            setPageSize: onSelectPage,
           }}
           search={{
             placeholderText: 'Search',
@@ -155,7 +171,7 @@ const TableSection = (props: TableSectionProps) => {
         ) : (
           <AllInclusiveTable
             columns={columns}
-            data={getTavbleData(reportResponse?.data?.data ?? [])}
+            data={getTableData(reportResponse?.data?.data ?? [])}
             wrapperClassName={'fixActionColumn'}
           />
         )}
