@@ -14,7 +14,10 @@ export const UploadFileToBotApi = async (
     'API_ENDPOINT'
   )}hub/bot/api/v1/messages?sellerWorkspaceId=${sellerWorkspaceId}`;
   const { contentType, fileSource } = file;
-  const ext = contentType.split('/')[1];
+
+  const cntType =
+    contentType === 'text/comma-separated-values' ? 'text/csv' : contentType;
+  const ext = cntType.split('/')[1];
 
   try {
     let filePath: string = '';
@@ -41,7 +44,7 @@ export const UploadFileToBotApi = async (
         {
           name: 'file',
           filename: `temp.${ext}`,
-          type: contentType,
+          type: cntType,
           data: ReactNativeBlobUtil.wrap(filePath),
         },
       ]
