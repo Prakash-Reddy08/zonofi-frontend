@@ -5,11 +5,20 @@ import { usePubNub } from 'pubnub-react';
 import {
   closeChatActionDrawer,
   dispatch,
+  PaymentActionMessage,
   showToast,
   updateSelectedMessage,
 } from '@zonofi/seller-rtk-store';
-import { MessageEnvelope } from '@zonofi/common';
-import { deleteMessage } from '@zonofi/chats-native';
+import {
+  MessageActionType,
+  MessageEnvelope,
+  PaymentMessage,
+} from '@zonofi/common';
+import {
+  deleteMessage,
+  useGetCurrentChannelData,
+  usePublishMessage,
+} from '@zonofi/chats-native';
 import {
   ConversationModalRef,
   CreateIssueModal,
@@ -26,14 +35,17 @@ import {
 
 interface ConversationModalGroupProps {
   envelope: MessageEnvelope;
+  action: MessageActionType | null | undefined;
   navigation: any;
-  customerId: string;
 }
 
 export const ConversationModalGroup = forwardRef(
   (props: ConversationModalGroupProps, ref: Ref<ConversationModalRef>) => {
-    const { envelope, customerId, navigation } = props;
+    const { envelope, action, navigation } = props;
+    const { timetoken, message } = envelope || {};
+    const { _id: messageId, data } = message || {};
     const pubnub = usePubNub();
+    const { publishBotMessage } = usePublishMessage();
     const warningRef = React.useRef<BottomSheetModal>();
     const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
     const createOrderModalRef = React.useRef<BottomSheetModal>(null);
@@ -44,6 +56,8 @@ export const ConversationModalGroup = forwardRef(
     const onCloseModal = () => {
       dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
     };
+    const { channelId, sellerWorkspaceId, customerId } =
+      useGetCurrentChannelData();
 
     const onUploadInvoiceNavigate = (file: { uri: string; type: string }) => {
       console.log('file => ', file);
@@ -63,9 +77,9 @@ export const ConversationModalGroup = forwardRef(
     const { onCameraOpen, onGalleryOpen, onDocumentOpen } = useGetMediaActions({
       onUploadPic: (media) =>
         onUploadInvoiceNavigate({ uri: media?.path, type: media?.mime }),
-      onUploadDoc: (doc) =>  {
+      onUploadDoc: (doc) => {
         console.log('doc => ', doc);
-        onUploadInvoiceNavigate({ uri: doc?.[0]?.uri, type: doc?.[0]?.type })
+        onUploadInvoiceNavigate({ uri: doc?.[0]?.uri, type: doc?.[0]?.type });
       },
       onClose: () => uploadInvoiceModalRef.current?.dismiss(),
     });
@@ -79,7 +93,6 @@ export const ConversationModalGroup = forwardRef(
           type: ErrorVariants.SUCCESS,
         })
       );
-      warningRef.current?.close();
       onCloseModal();
     };
 
@@ -100,8 +113,41 @@ export const ConversationModalGroup = forwardRef(
       deleteMessage(pubnub, envelope, onDeleteSuccess, onDeleteError);
     };
 
+    const onPaymentAction = async (
+      type: 'confirm' | 'reject',
+      text: string
+    ) => {
+      const botMsgData: PaymentActionMessage = {
+        type,
+        intent: 'payment',
+        conversation: { id: customerId || '' },
+        channelId: channelId,
+        inviteId: customerId || '',
+        workspaceId: sellerWorkspaceId,
+        text,
+        paymentId: (data as PaymentMessage).paymentTransactionId,
+      };
+      const onSuccess = () => {
+        pubnub.addMessageAction(
+          {
+            channel: channelId,
+            messageTimetoken: timetoken as string,
+            action: {
+              type: `${type}Payment`,
+              value: messageId,
+            },
+          },
+          function (status, response) {
+            console.log(status, response);
+          }
+        );
+      };
+      await publishBotMessage(sellerWorkspaceId, botMsgData, onSuccess);
+      onCloseModal();
+    };
+
     React.useImperativeHandle(ref, () => ({
-      onDeleteMessage: () => warningRef.current?.present(),
+      openWarningModal: () => warningRef.current?.present(),
       onForwardMessage: () => bottomSheetModalRef.current?.present(),
       onCreateOrder: () => createOrderModalRef.current?.present(),
       onCreateIssue: () => createIssueModalRef.current?.present(),
@@ -112,17 +158,53 @@ export const ConversationModalGroup = forwardRef(
       },
     }));
 
+    const MODAL_CONTENT: Partial<
+      Record<
+        MessageActionType,
+        {
+          heading: string;
+          content: string;
+          buttonText: string;
+          onPress: () => void;
+        }
+      >
+    > = {
+      delete: {
+        heading: 'Warning',
+        content: 'Do you want to delete this message?',
+        buttonText: 'Yes',
+        onPress: onDeleteMessage,
+      },
+      confirm_payment: {
+        heading: 'Confirm Payment',
+        content:
+          'Are you sure, you want to confirm payment? This action cannot be undone.',
+        buttonText: 'Confirm Payment',
+        onPress: () => onPaymentAction('confirm', 'Confirm Payment'),
+      },
+      reject_payment: {
+        heading: 'Reject Payment',
+        content:
+          'Are you sure, you want to reject payment? This action cannot be undone.',
+        buttonText: 'Reject Payment',
+        onPress: () => onPaymentAction('reject', 'Reject Payment'),
+      },
+    };
+
     return (
       <React.Fragment>
         <WarningModal
           ref={warningRef}
-          content={Strings.DELETE_MESSAGE_WARNING}
+          content={MODAL_CONTENT[action]?.content}
           cancelButtonOnPress={() => {
             warningRef.current?.close();
             onCloseModal();
           }}
-          primaryButtonOnPress={onDeleteMessage}
-          primaryButtonText={Strings.DELETE}
+          primaryButtonOnPress={() => {
+            MODAL_CONTENT[action]?.onPress();
+            warningRef.current?.close();
+          }}
+          primaryButtonText={MODAL_CONTENT[action]?.buttonText}
         />
         <ForwardMessageBottomModal
           ref={bottomSheetModalRef}
