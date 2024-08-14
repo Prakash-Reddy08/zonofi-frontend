@@ -220,6 +220,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
       );
     };
     await publishBotMessage(sellerWorkspaceId, botMsgData, onSuccess);
+    onCloseModal();
   };
 
   const MODAL_CONTENT: Partial<

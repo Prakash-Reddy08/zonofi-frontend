@@ -45,9 +45,20 @@ interface TemplateButtons {
   color?: string;
   condition: boolean;
   isLoading?: boolean;
+  disabled?: boolean;
 }
 
 const TemplateComponentsMap: Record<TemplateKeys, TemplateComponents> = {
+  payment_received: [
+    {
+      type: 'HEADER',
+      format: 'IMAGE',
+    },
+    {
+      text: "🏠 {{6}}\n--------------------------------------------\nThanks for making the payment! We'll confirm the receipt shortly\n \nYour Payment Details:\n \n🗓️Date: {{1}}\n💲Amount Received: {{2}}\n🏛️Bank Transaction Id: {{3}}\n🆔UPI ID: {{4}}\n🔁UPI Transaction Id: {{5}}\n\nTeam {{6}}",
+      type: 'BODY',
+    },
+  ],
   billed_order: [
     {
       type: 'HEADER',
@@ -204,12 +215,18 @@ const TemplateButtonsMap = (
     text: 'Confirm Payment Received',
     onPress: () => onButtonPress('confirm_payment', props),
     condition: isDistrbutor,
+    disabled: Object.keys((props as MessageEnvelope).actions).includes(
+      'confirmPayment'
+    ),
   },
   reject_payment: {
     text: 'Payment Not Received',
     onPress: () => onButtonPress('reject_payment', props),
     color: '#EA0500',
     condition: isDistrbutor,
+    disabled: Object.keys((props as MessageEnvelope).actions).includes(
+      'rejectPayment'
+    ),
   },
   review_invoice: {
     text: 'Review Invoices',
@@ -229,6 +246,7 @@ const TemplateTypeButtonsMap: Record<TemplateKeys, TemplateButtonKeys[]> = {
   payment_confirmation: [],
   invoice_list: [],
   price_list: [],
+  payment_received: ['confirm_payment', 'reject_payment'],
   unknown: [],
 };
 
