@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { Text, View, StyleSheet } from 'react-native';
-import _, { isArray, isString } from 'lodash';
+import _, { isArray, isNaN, isString } from 'lodash';
 import {
   ThemeContext,
   LinearGradientCard,
@@ -31,6 +31,8 @@ import { BulkUploadHeader } from '@zonofi/commerce-bulk-upload-stack';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import moment from 'moment';
+import { getFormattedAmount } from '@zonofi/common';
+import { InvoiceStatusTags } from '@zonofi/commerce-common';
 
 export const UploadedBulkFileView: React.FC = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -79,6 +81,8 @@ export const UploadedBulkFileView: React.FC = () => {
         return 'bulkCustomerUpload';
       case 'LEDGER_DETAILS':
         return 'bulkLedgerUpload';
+      case 'INVOICE_INBOUND':
+        return 'bulkInvoiceUpload';
       default:
         return 'bulkCfaUpload';
     }
@@ -492,7 +496,7 @@ export const UploadedBulkFileView: React.FC = () => {
         mobileNumber: item?.mobileNumber
           ? item?.mobileNumber
           : item?.phone
-          ? item?.phone
+          ? '+91 ' + item?.phone?.substring(3)
           : '',
         email: item?.email ? item?.email : '',
         pinCode: item?.postalCode
@@ -517,9 +521,13 @@ export const UploadedBulkFileView: React.FC = () => {
           : item?.productVariants_shortDescription
           ? item?.productVariants_shortDescription
           : '',
-        skuCode: item?.productVariants?.[0]?.sku,
-        upcCode: item?.productVariants?.[0]?.upcCode,
-        hsnCode: item?.productVariants?.[0]?.hsnCode,
+        skuCode:
+          item?.productVariants?.[0]?.sku ?? item?.productVariants_sku ?? '-',
+        upcCode: item?.productVariants?.[0]?.upcCode ?? '-',
+        hsnCode:
+          item?.productVariants?.[0]?.hsnCode ??
+          item?.productVariants_hsnCode ??
+          '-',
         manufacturingDate: item?.productVariants?.[0]?.manufacturingDate
           ? moment(item?.productVariants?.[0]?.manufacturingDate).format(
               'DD-MM-YYYY'
@@ -530,9 +538,17 @@ export const UploadedBulkFileView: React.FC = () => {
           : '',
         expiryBeforeAfter: item?.productVariants?.[0]?.bestBeforeOrAfter,
         expiryPeriod: item?.productVariants?.[0]?.bestAfter,
-        buyerPrice: item?.productVariants?.[0]?.price / 100,
-        sellerPrice: item?.productVariants?.[0]?.PTR / 100,
-        mrp: item?.productVariants?.[0]?.MRP / 100,
+        buyerPrice: !isNaN(item?.productVariants?.[0]?.price / 100)
+          ? item?.productVariants?.[0]?.price / 100
+          : 0,
+        sellerPrice: !isNaN(item?.productVariants?.[0]?.PTR / 100)
+          ? getFormattedAmount(item?.productVariants?.[0]?.PTR / 100)
+          : !isNaN(item?.productVariants_listPrice / 100)
+          ? getFormattedAmount(item?.productVariants_listPrice / 100)
+          : 0,
+        mrp: !isNaN(item?.productVariants?.[0]?.MRP / 100)
+          ? item?.productVariants?.[0]?.MRP / 100
+          : 0,
         taxCategory: item?.productVariants?.[0]?.taxCategoryCode,
         minOrderQuantity: item?.productVariants?.[0]?.minOrderQty,
         maxOrderQuantity: item?.productVariants?.[0]?.maxOrderQty,
@@ -559,10 +575,10 @@ export const UploadedBulkFileView: React.FC = () => {
           ? item?.name
           : '',
         headDivisioncode: item?.code,
-        firmName: item?.companyName,
-        customerName: item?.name,
+        firmName: item?.companyName ?? item?.customerDetails_companyName ?? '-',
+        customerName: item?.name ?? item?.customerDetails_name ?? '-',
         customerCode: item?.distributorCode || item?.customerCode,
-        gstNumber: item?.gstin,
+        gstNumber: item?.gstin ?? item?.customerDetails_gstin ?? '-',
         cstNumber: item?.CSTNumber,
         licenseNumber: item?.dlNumber,
         licenseExpiryDate: item?.dlExpiry,
@@ -619,6 +635,14 @@ export const UploadedBulkFileView: React.FC = () => {
           ? moment(item?.dueDate).format('YYYY-MM-DD')
           : '',
         rpOrderNumber: item?.erpOrderNumber ? item?.erpOrderNumber : '',
+
+        invoiceCustomerName: item?.customerName || '-',
+        invoiceNumber: item?.docNumber || '-',
+        invoiceDate: item?.invoiceDate || '-',
+        invoiceAmt: getFormattedAmount(item?.invoiceAmount),
+        invoiceStatus: (
+          <InvoiceStatusTags invoiceStatus={item?.invoiceStatus} />
+        ),
         reason:
           item?.status === 'FAILED' ? (
             <View
@@ -670,6 +694,7 @@ export const UploadedBulkFileView: React.FC = () => {
           return newObj;
         }
         return {
+          ...newObj,
           ...newObj.entityObj?.data,
           status: newObj?.status,
           mdmerror: { ...newObj?.mdmerror },
@@ -681,7 +706,14 @@ export const UploadedBulkFileView: React.FC = () => {
   }, [recordsResponse]);
 
   return (
-    <>
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        flex: 1,
+        overflow: 'hidden',
+      }}
+    >
       <BulkUploadHeader
         goBack={() => navigate(ALL_ROUTES.BULK_IMPORTS.path)}
         goBackText={`${fileName}`}
@@ -694,72 +726,71 @@ export const UploadedBulkFileView: React.FC = () => {
           })
         }
       />
-      <LinearGradientCard cardStyle={[styles.modalContent]}>
-        <>
-          <View
-            style={{
-              paddingVertical: 5,
-              paddingHorizontal: 12,
-              backgroundColor: '#FFFFFF',
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          background: '#fff',
+          borderRadius: 6,
+          margin: 10,
+          marginTop: 0,
+          flex: 1,
+          overflow: 'hidden',
+        }}
+      >
+        <div style={{ paddingLeft: 20 }}>
+          <CustomHeader
+            left={['tabs']}
+            right={['search', 'filter', 'pagination']}
+            headingStyle={{
+              fontSize: 16,
+              fontFamily: theme.fontConfig.bold.fontFamily,
             }}
-          >
-            <CustomHeader
-              left={['tabs']}
-              right={['search', 'filter', 'pagination']}
-              headingStyle={{
-                fontSize: 16,
-                fontFamily: theme.fontConfig.bold.fontFamily,
-              }}
-              pagination={{
-                startRecord: recordsResponse?.data?.startRecord,
-                endRecord: recordsResponse?.data?.endRecord,
-                totalRecords: recordsResponse?.data?.totalRecords ?? 0,
-                setPageNo: setPageNo,
-                pageNo: pageNo,
-                lastPage: Math.ceil(
-                  recordsResponse?.data?.totalRecords / pageSize
-                ),
-                setPageSize: onSelectPage,
-                pageSize: pageSize,
-              }}
-              filter={{
-                listInputItemOptions: [],
-              }}
-              search={{
-                handleKeyEnter: handleKeyEnter,
-                searchData: searchData ?? [],
-              }}
-              tabs={{
-                setSelectedTab: setSelectedTab,
-                selectedTab: selectedTab,
-                tabContent: tabs,
-              }}
-            />
-            <AppliedSmartFilterView />
-          </View>
-          {recordsResponse?.isFetching ? (
+            pagination={{
+              startRecord: recordsResponse?.data?.startRecord,
+              endRecord: recordsResponse?.data?.endRecord,
+              totalRecords: recordsResponse?.data?.totalRecords ?? 0,
+              setPageNo: setPageNo,
+              pageNo: pageNo,
+              lastPage: Math.ceil(
+                recordsResponse?.data?.totalRecords / pageSize
+              ),
+              setPageSize: onSelectPage,
+              pageSize: pageSize,
+            }}
+            filter={{
+              listInputItemOptions: [],
+            }}
+            search={{
+              handleKeyEnter: handleKeyEnter,
+              searchData: searchData ?? [],
+            }}
+            tabs={{
+              setSelectedTab: setSelectedTab,
+              selectedTab: selectedTab,
+              tabContent: tabs,
+            }}
+          />
+          <AppliedSmartFilterView />
+        </div>
+        {recordsResponse?.isFetching || recordsResponse?.isLoading ? (
+          <div style={{ display: 'flex', flex: 1 }}>
             <TableSkeleton columnCount={5} />
-          ) : (
-            <AllInclusiveTable
-              columns={columns}
-              data={getRowCellDataMap(editableData ?? []) ?? []}
-              wrapperClassName="fixActionColumn"
-            />
-          )}
-        </>
-      </LinearGradientCard>
-    </>
+          </div>
+        ) : (
+          <AllInclusiveTable
+            columns={columns}
+            data={getRowCellDataMap(editableData ?? []) ?? []}
+            wrapperClassName="fixActionColumn"
+          />
+        )}
+      </div>
+    </div>
   );
 };
 const styles = StyleSheet.create({
   modalContent: {
     marginLeft: 10,
-    // marginTop: 10,
-    // paddingHorizontal: 20,
-    width: '98.6%',
-    // @ts-ignore
-    maxHeight: '89.5vh',
-    height: '99%',
     borderRadius: 4,
     position: 'relative',
     zIndex: 0,

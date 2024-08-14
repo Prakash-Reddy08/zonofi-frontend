@@ -89,7 +89,6 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
 
   const { publishBotMessage } = usePublishMessage();
   const [deleteQrFile, deleteQrFileResponse] = useLazyDeleteDocumentQuery();
-  const { fetchChannelDetails } = useFetchChannelDetails();
   const [trackEventAPI] = useTrackEventMutation();
 
   useEffect(() => {
@@ -103,7 +102,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
 
   useEffect(() => {
     fetchPaymentQRListApi();
-  }, [navigation]);
+  }, []);
 
   useEffect(() => {
     if (
@@ -206,7 +205,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
 
   const onSuccess = () => {
     trackEventAPI({ eventType: TrackEventType.SEND_PAYMENT_REQUEST });
-    fetchChannelDetailsApi();
+    navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
   };
 
   const onError = () => {
@@ -219,29 +218,6 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
       })
     );
     setLoader(false);
-  };
-
-  const fetchChannelDetailsApi = () => {
-    fetchChannelDetails(
-      channel.id,
-      workspaceId,
-      channel.sellerWorkspaceId,
-      () => {
-        navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
-        setLoader(false);
-      },
-      () => {
-        setLoader(false);
-        dispatch(
-          showToast({
-            canDisplay: true,
-            message: 'Something went wrong',
-            responseStatus: 'Warning',
-            type: ErrorVariants.WARNING,
-          })
-        );
-      }
-    );
   };
 
   const onManagePress = async (item: any) => {

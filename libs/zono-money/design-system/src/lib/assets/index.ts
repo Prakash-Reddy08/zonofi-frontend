@@ -59,12 +59,19 @@ import Plus from './svgs/plus.svg';
 import Replace from './svgs/replace.svg';
 import DownloadIcon from './svgs/download.svg';
 import PlusIcon from './svgs/plus_icon.svg';
+import PlusIconWhite from './svgs/plus_icon_white.svg';
 import MinusIcon from './svgs/minus_icon.svg';
+import MinusIconWhite from './svgs/minus_icon_white.svg';
 import SearchIconOrder from './svgs/search_icon_order.svg';
 import ErrorIcon from './svgs/icons8-error.svg';
 import DiscountIconFindProduct from './svgs/discount_sticker_findproduct.svg';
 import InvoiceFileIcon from './svgs/invoice_file_icon.svg';
 import DownloadInvoiceIcon from './svgs/download_icon.svg';
+import SearchIcon from './svgs/searchicon_order.svg';
+import CartIconOrder from './svgs/cart_icon_order.svg';
+import RightArrow from './svgs/right-arrow.svg';
+import LeftArrowWhite from './svgs/left_arrow_white.svg';
+import OrderSuccess from './svgs/ordersuccess_icon.svg';
 
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
@@ -121,7 +128,9 @@ export const SVGS = {
   DoubleTick,
   Plus,
   PlusIcon,
+  PlusIconWhite,
   MinusIcon,
+  MinusIconWhite,
   SearchIconOrder,
   Replace,
   DownloadIcon,
@@ -129,6 +138,11 @@ export const SVGS = {
   DiscountIconFindProduct,
   InvoiceFileIcon,
   DownloadInvoiceIcon,
+  SearchIcon,
+  CartIconOrder,
+  RightArrow,
+  OrderSuccess,
+  LeftArrowWhite,
 };
 
 export const PNGS = {

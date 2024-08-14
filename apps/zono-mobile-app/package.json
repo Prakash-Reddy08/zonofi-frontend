@@ -1,6 +1,6 @@
 {
   "name": "zotok",
-  "version": "1.0.1-16",
+  "version": "2.0.6",
   "private": true,
   "scripts": {
     "open:ios": "open ./ios/*.xcworkspace"
@@ -113,6 +113,7 @@
     "zod": "*",
     "@emoji-mart/data": "*",
     "@emoji-mart/react": "*",
-    "react-content-loader": "*"
+    "react-content-loader": "*",
+    "newrelic-react-native-agent": "*"
   }
 }

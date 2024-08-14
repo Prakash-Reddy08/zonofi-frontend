@@ -219,7 +219,7 @@ export const BulkImports: React.FC = () => {
           };
         });
       default:
-        return {};
+        return [];
     }
   };
 
@@ -692,7 +692,7 @@ export const BulkImports: React.FC = () => {
       isArray(data) &&
       data?.map((item: BulkImport, index: number) => {
         return {
-          sNO: index + 1,
+          sNO: importsResponse?.data?.startRecord + index,
           fileName: {
             title: item?.fileName ?? '',
             image: null,
