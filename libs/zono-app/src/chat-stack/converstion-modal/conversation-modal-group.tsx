@@ -18,6 +18,7 @@ import {
   deleteMessage,
   useGetCurrentChannelData,
   usePublishMessage,
+  useGetMediaActions
 } from '@zonofi/chats-native';
 import {
   ConversationModalRef,
@@ -26,11 +27,9 @@ import {
   ErrorVariants,
   ForwardMessageBottomModal,
   ImageZoomModal,
-  Strings,
   UploadMediaModal,
   WarningModal,
   ZONOAPPROUTES,
-  useGetMediaActions,
 } from '@zonofi/zono-app';
 
 interface ConversationModalGroupProps {
@@ -77,10 +76,8 @@ export const ConversationModalGroup = forwardRef(
     const { onCameraOpen, onGalleryOpen, onDocumentOpen } = useGetMediaActions({
       onUploadPic: (media) =>
         onUploadInvoiceNavigate({ uri: media?.path, type: media?.mime }),
-      onUploadDoc: (doc) => {
-        console.log('doc => ', doc);
-        onUploadInvoiceNavigate({ uri: doc?.[0]?.uri, type: doc?.[0]?.type });
-      },
+      onUploadDoc: (doc) =>
+        onUploadInvoiceNavigate({ uri: doc?.[0]?.uri, type: doc?.[0]?.type }),
       onClose: () => uploadInvoiceModalRef.current?.dismiss(),
     });
 

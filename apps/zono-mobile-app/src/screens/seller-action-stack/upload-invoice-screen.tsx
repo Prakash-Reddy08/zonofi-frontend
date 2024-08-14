@@ -37,7 +37,6 @@ import {
   getFileSize,
   globalStyles,
   parseDate,
-  useGetMediaActions,
 } from '@zonofi/zono-app';
 import { isEmpty, isUndefined } from 'lodash';
 import React from 'react';
@@ -58,6 +57,7 @@ import {
 } from 'react-native-document-picker';
 import { v4 as uuidv4 } from 'uuid';
 import { SellerActionStackNavProps } from '../../navigation';
+import { useGetMediaActions } from '@zonofi/chats-native';
 
 const pickerProps = {
   width: ACTUAL_WIDTH * 0.5,

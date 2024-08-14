@@ -47,9 +47,8 @@ const { width } = Dimensions.get('screen');
 const imagePickerConfig = {
   width: width * 0.5,
   height: width * 0.5,
-  cropping: true,
+  cropping: false,
   freeStyleCropEnabled: true,
-  mime: 'image/*',
   mediaType: 'photo',
 };
 

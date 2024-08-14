@@ -1,7 +1,7 @@
-import { Alert, Platform } from 'react-native';
-import { ACTUAL_WIDTH, Strings } from '../constants';
+import { Alert, Dimensions, Platform } from 'react-native';
 import ImagePicker, {
   Image as CropRectImage,
+  Options,
 } from 'react-native-image-crop-picker';
 import {
   PERMISSIONS,
@@ -14,12 +14,19 @@ import DocumentPicker, {
   DocumentPickerResponse,
 } from 'react-native-document-picker';
 
+const ACTUAL_WIDTH = Dimensions.get('screen').width;
+
 const pickerProps = {
   width: ACTUAL_WIDTH * 0.5,
   height: ACTUAL_WIDTH * 0.5,
   cropping: false,
   freeStyleCropEnabled: true,
+  mediaType: 'photo',
 };
+
+const X_PERMISSION = 'X Permission';
+const X_OPEN_SETTINGS =
+  'You can enable X Permissions clicking on Open Settings below or configure anytime in settings';
 
 interface Params {
   onUploadPic: (media: CropRectImage) => void;
@@ -34,18 +41,18 @@ export const useGetMediaActions = ({
 }: Params) => {
   const showAlert = (type: 'Gallery' | 'Camera' | 'Document') => {
     Alert.alert(
-      Strings.X_PERMISSION.replace('X', type),
-      Strings.X_OPEN_SETTINGS.replace('X', type),
+      X_PERMISSION.replace('X', type),
+      X_OPEN_SETTINGS.replace('X', type),
       [
         {
-          text: Strings.OPEN_SETTINGS,
+          text: 'Open Settings',
           style: 'cancel',
           onPress: () => {
             openSettings().catch(() => {});
           },
         },
         {
-          text: Strings.OK,
+          text: 'OK',
           onPress: onClose,
         },
       ],
@@ -54,13 +61,21 @@ export const useGetMediaActions = ({
   };
 
   const requestCameraPermission = () => {
-    request(PERMISSIONS[Platform.OS.toUpperCase()].CAMERA).then((result) => {
+    request(
+      PERMISSIONS[Platform.OS.toUpperCase() as 'ANDROID' | 'IOS'].CAMERA
+    ).then((result) => {
       switch (result) {
         case RESULTS.GRANTED:
-          ImagePicker.openCamera(pickerProps).then(onUploadPic, onClose);
+          ImagePicker.openCamera(pickerProps as Options).then(
+            onUploadPic,
+            onClose
+          );
           break;
         case RESULTS.LIMITED:
-          ImagePicker.openCamera(pickerProps).then(onUploadPic, onClose);
+          ImagePicker.openCamera(pickerProps as Options).then(
+            onUploadPic,
+            onClose
+          );
           break;
         case RESULTS.BLOCKED:
           showAlert('Camera');
@@ -80,14 +95,20 @@ export const useGetMediaActions = ({
     ).then((result) => {
       switch (result) {
         case RESULTS.GRANTED:
-          ImagePicker.openPicker(pickerProps).then(onUploadPic, onClose);
+          ImagePicker.openPicker(pickerProps as Options).then(
+            onUploadPic,
+            onClose
+          );
           break;
         case RESULTS.LIMITED:
-          ImagePicker.openPicker(pickerProps).then(onUploadPic, onClose);
+          ImagePicker.openPicker(pickerProps as Options).then(
+            onUploadPic,
+            onClose
+          );
           break;
         case RESULTS.BLOCKED:
-          // showAlert('Gallery');
-          ImagePicker.openPicker(pickerProps).then(onUploadPic, onClose);
+          showAlert('Gallery');
+          // ImagePicker.openPicker(pickerProps).then(onUploadPic, onClose);
           break;
         default:
           onClose();
@@ -114,10 +135,10 @@ export const useGetMediaActions = ({
           }).then(onUploadDoc, onClose);
           break;
         case RESULTS.BLOCKED:
-          //  showAlert('Document');
-          DocumentPicker.pick({
-            presentationStyle: 'fullScreen',
-          }).then(onUploadDoc, onClose);
+          showAlert('Document');
+          // DocumentPicker.pick({
+          //   presentationStyle: 'fullScreen',
+          // }).then(onUploadDoc, onClose);
           break;
         default:
           onClose;
@@ -127,7 +148,7 @@ export const useGetMediaActions = ({
   };
 
   const onCameraOpen = () => {
-    check(PERMISSIONS[Platform.OS.toUpperCase()].CAMERA)
+    check(PERMISSIONS[Platform.OS.toUpperCase() as 'ANDROID' | 'IOS'].CAMERA)
       .then((result) => {
         switch (result) {
           case RESULTS.UNAVAILABLE:
@@ -138,10 +159,16 @@ export const useGetMediaActions = ({
             requestCameraPermission();
             break;
           case RESULTS.LIMITED:
-            ImagePicker.openCamera(pickerProps).then(onUploadPic, onClose);
+            ImagePicker.openCamera(pickerProps as Options).then(
+              onUploadPic,
+              onClose
+            );
             break;
           case RESULTS.GRANTED:
-            ImagePicker.openCamera(pickerProps).then(onUploadPic, onClose);
+            ImagePicker.openCamera(pickerProps as Options).then(
+              onUploadPic,
+              onClose
+            );
             break;
           case RESULTS.BLOCKED:
             showAlert('Camera');
@@ -156,7 +183,7 @@ export const useGetMediaActions = ({
   const onGalleryOpen = () => {
     check(
       Platform.OS === 'android'
-        ? PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE
+        ? PERMISSIONS.ANDROID.READ_MEDIA_IMAGES
         : PERMISSIONS.IOS.PHOTO_LIBRARY
     )
       .then((result) => {
@@ -169,10 +196,16 @@ export const useGetMediaActions = ({
             requestGalleryPermission();
             break;
           case RESULTS.LIMITED:
-            ImagePicker.openPicker(pickerProps).then(onUploadPic, onClose);
+            ImagePicker.openPicker(pickerProps as Options).then(
+              onUploadPic,
+              onClose
+            );
             break;
           case RESULTS.GRANTED:
-            ImagePicker.openPicker(pickerProps).then(onUploadPic, onClose);
+            ImagePicker.openPicker(pickerProps as Options).then(
+              onUploadPic,
+              onClose
+            );
             break;
           case RESULTS.BLOCKED:
             showAlert('Gallery');
@@ -188,7 +221,7 @@ export const useGetMediaActions = ({
   const onDocumentOpen = () => {
     check(
       Platform.OS === 'android'
-        ? PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE
+        ? PERMISSIONS.ANDROID.READ_MEDIA_IMAGES
         : PERMISSIONS.IOS.PHOTO_LIBRARY
     )
       .then((result) => {

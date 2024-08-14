@@ -9,6 +9,7 @@ import {
 } from '../../common';
 import { colors } from '@zonofi/common';
 import { ACTUAL_WIDTH, conversationStyles } from '../styles';
+import { useGetMediaActions } from '../hooks/use-get-media-actions';
 
 interface ChatActionMenuProps {
   onClose: () => void;
@@ -18,8 +19,20 @@ const ITEM_WIDTH = 75;
 
 export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({ onClose }) => {
   const ITEM_PER_LINE = Math.ceil(ACTUAL_WIDTH / ITEM_WIDTH);
-
+  const onUploadDoc = (res) => {
+    console.log('upload doc => ', res);
+  };
+  const onUploadPic = (res) => {
+    console.log('upload pic => ', res);
+  };
+  // const actionEvents: Partial<Record<ChatActions, () => void>> = {
+  //   image: onGalleryOpen,
+  //   camera: onCameraOpen,
+  //   file: onDocumentOpen,
+  // };
+  
   const actionEvents: Partial<Record<ChatActions, () => void>> = {};
+
   const chatActions = useGetChatActions({ actionEvents });
 
   const sendActions = chatActions
