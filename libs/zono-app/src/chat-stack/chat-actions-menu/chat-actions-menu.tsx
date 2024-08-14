@@ -38,7 +38,7 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
   const currentChannel = useAppSelector(getCurrentChannel);
   const navigation = useNavigation();
   const { type } = currentChannel || {};
-  const isChannel = !type.includes('TH');
+  const isChannel = !type?.includes('TH');
   const onUploadInvoicePress = () => {
     onHandleShowAction(false);
     // @ts-ignore

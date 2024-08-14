@@ -33,27 +33,27 @@ export const useERPDataSyncSetup = (goToList) => {
     },
     {
       id: 'marg',
-      icon: Z_PNGS.ERP2,
+      icon: Z_PNGS.ERP2Blur,
       disable: true,
     },
     {
       id: 'bizom',
-      icon: Z_PNGS.ERP3,
+      icon: Z_PNGS.ERP3Blur,
       disable: true,
     },
     {
       id: 'sap',
-      icon: Z_PNGS.ERP4,
+      icon: Z_PNGS.ERP4Blur,
       disable: true,
     },
     {
       id: 'busy',
-      icon: Z_PNGS.ERP5,
+      icon: Z_PNGS.ERP5Blur,
       disable: true,
     },
     {
       id: 'Other',
-      icon: Z_PNGS.ERP6,
+      icon: Z_PNGS.ERP6Blur,
       disable: true,
     },
   ];
@@ -93,19 +93,19 @@ export const useERPDataSyncSetup = (goToList) => {
     if (uploadedFile) {
       console.log('uploadedFile: ', uploadedFile);
       const fileSize = getFileSize(uploadedFile.size);
-      if (fileSize.size > 5 && fileSize.unit === 'mb') {
-        setFileError(Strings.FILE_SIZE_EXCEEDED_ERROR);
-      } else if (
-        !checkIsValidFile(
-          uploadedFile,
-          selectedErp === 'tally' ? ['text/xml'] : ['text/csv']
-        )
-      ) {
-        setFileError(Strings.INVALID_FILE_FORMAT_ERROR);
-      } else {
-        setFileSize(fileSize);
-        setFileError('');
-      }
+      // if (fileSize.size > 5 && fileSize.unit === 'mb') {
+      //   setFileError(Strings.FILE_SIZE_EXCEEDED_ERROR);
+      // } else if (
+      //   !checkIsValidFile(
+      //     uploadedFile,
+      //     selectedErp === 'tally' ? ['text/xml'] : ['text/csv']
+      //   )
+      // ) {
+      //   setFileError(Strings.INVALID_FILE_FORMAT_ERROR);
+      // } else {
+      //   setFileSize(fileSize);
+      //   setFileError('');
+      // }
     }
   }, [uploadedFile]);
 

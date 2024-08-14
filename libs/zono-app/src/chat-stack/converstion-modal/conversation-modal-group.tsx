@@ -18,26 +18,57 @@ import {
   ForwardMessageBottomModal,
   ImageZoomModal,
   Strings,
+  UploadMediaModal,
   WarningModal,
+  ZONOAPPROUTES,
+  useGetMediaActions,
 } from '@zonofi/zono-app';
 
 interface ConversationModalGroupProps {
   envelope: MessageEnvelope;
+  navigation: any;
+  customerId: string;
 }
 
 export const ConversationModalGroup = forwardRef(
   (props: ConversationModalGroupProps, ref: Ref<ConversationModalRef>) => {
-    const { envelope } = props;
+    const { envelope, customerId, navigation } = props;
     const pubnub = usePubNub();
     const warningRef = React.useRef<BottomSheetModal>();
     const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
     const createOrderModalRef = React.useRef<BottomSheetModal>(null);
     const createIssueModalRef = React.useRef<BottomSheetModal>(null);
+    const uploadInvoiceModalRef = React.useRef<BottomSheetModal>(null);
     const [isOpenImageModal, setIsOpenImageModal] = React.useState(false);
     const [selectedImage, setSelectedImage] = React.useState('');
     const onCloseModal = () => {
       dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
     };
+
+    const onUploadInvoiceNavigate = (file: { uri: string; type: string }) => {
+      console.log('file => ', file);
+      uploadInvoiceModalRef.current?.dismiss();
+      navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+        screen: ZONOAPPROUTES.UPLOAD_INVOICE_SCREEN,
+        params: {
+          customerId: customerId,
+          file: {
+            uri: file?.uri,
+            type: file?.type,
+          },
+        },
+      });
+    };
+
+    const { onCameraOpen, onGalleryOpen, onDocumentOpen } = useGetMediaActions({
+      onUploadPic: (media) =>
+        onUploadInvoiceNavigate({ uri: media?.path, type: media?.mime }),
+      onUploadDoc: (doc) =>  {
+        console.log('doc => ', doc);
+        onUploadInvoiceNavigate({ uri: doc?.[0]?.uri, type: doc?.[0]?.type })
+      },
+      onClose: () => uploadInvoiceModalRef.current?.dismiss(),
+    });
 
     const onDeleteSuccess = () => {
       dispatch(
@@ -74,6 +105,7 @@ export const ConversationModalGroup = forwardRef(
       onForwardMessage: () => bottomSheetModalRef.current?.present(),
       onCreateOrder: () => createOrderModalRef.current?.present(),
       onCreateIssue: () => createIssueModalRef.current?.present(),
+      onUploadInvoice: () => uploadInvoiceModalRef.current?.present(),
       onZoomImage: (url: string) => {
         setSelectedImage(url);
         setIsOpenImageModal(true);
@@ -119,6 +151,12 @@ export const ConversationModalGroup = forwardRef(
             dispatch(closeChatActionDrawer());
             createOrderModalRef.current?.close();
           }}
+        />
+        <UploadMediaModal
+          ref={uploadInvoiceModalRef}
+          onDocumentOpen={onDocumentOpen}
+          onCameraOpen={onCameraOpen}
+          onGalleryOpen={onGalleryOpen}
         />
       </React.Fragment>
     );
