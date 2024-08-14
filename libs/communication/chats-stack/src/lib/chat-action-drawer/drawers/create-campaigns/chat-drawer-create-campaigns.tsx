@@ -947,14 +947,14 @@ export const ChatDrawerForCreateCampaign: React.FC<
                               ...globalStyles.mT12,
                             }}
                           >
-                            {loggedInUserType === 'distributor'
+                            {`🏠 ${loggedInUserType === 'distributor'
                               ? selectedSeller?.spaceName
-                              : workspace?.spaceName}
+                              : workspace?.spaceName}`}
                           </div>
                           {!_.isEmpty(campaignName) ? (
                             <div
                               style={{
-                                ...theme.fontConfig.regular,
+                                ...theme.fontConfig.semiBold,
                                 ...globalStyles.font14,
                                 ...globalStyles.mT12,
                                 wordWrap: 'break-word',
