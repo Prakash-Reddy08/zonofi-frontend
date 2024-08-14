@@ -62,6 +62,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
 }) => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+  const [activeOrder,setActiveorder]=useState(null)
   const [highlight, setHighlight] = useState(false);
   const popupRef = useRef<PopupActions>();
   const loggedInUserType=useGetLoggedInUserType()
@@ -122,7 +123,9 @@ export const OrdersList: React.FC<OrdersListProps> = ({
     </TouchableOpacity>
   );
 
-
+  const handleActiveOrder=(orderId)=>{
+   setActiveorder(orderId)
+  }
 
   const getRowCellDataMap = (orders: OrderData[]) => {
 
@@ -221,7 +224,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
         headerDivision: item?.orderMetaData?.headDivisionName || '-',
         bouncedQty: '-',
         bouncedAmt: '-',
-        Ztag: <OrderTag orderRes={item?.tags} itemProp={item?.id} fetchOrderRes={fetchOrderRes}/>,
+        Ztag: <OrderTag orderRes={item?.tags} itemProp={item?.id} fetchOrderRes={fetchOrderRes}activateOrder={activeOrder} handleActiveorder={handleActiveOrder}/>,
         invoiceNo: item?.invoice?.invoiceLines?.[0]?.invoiceNumber ?? '-',
         customerName: {
           companyName: item?.customerFirmName || '-',

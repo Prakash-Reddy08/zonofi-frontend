@@ -10,7 +10,6 @@ import {
   dispatch,
   getChatActionDrawer,
   getSelectedPrincipalAccount,
-  store,
   updateCurrentChannel,
   updateSelectedPrincipal,
   useAppSelector,
@@ -43,7 +42,7 @@ export const ConversationScreen: React.FC<
 
   // Selectors
   const chatActions = useAppSelector(getChatActionDrawer);
-  const { open, type: actionType, customerId, entityId } = chatActions;
+  const { open, type: actionType, entityId, customerId } = chatActions;
   const { action, envelope } = useAppSelector(getSelectedMessage) || {};
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -84,28 +83,14 @@ export const ConversationScreen: React.FC<
           });
           break;
         case ChatActionType.CREATE_INVOICE:
-          //@ts-ignore
-          navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
-            screen: ZONOAPPROUTES.UPLOAD_INVOICE_SCREEN,
-            params: {
-              customerId,
-              orderId: entityId,
-              orderNumber: entityId,
-            },
-          });
+        case ChatActionType.CREATE_INVOICE_ACTION:
+          ref?.current?.onUploadInvoice();
           break;
         case ChatActionType.VIEW_INVOICE:
           //@ts-ignore
           navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
             screen: ZONOAPPROUTES.INVOICE_DETAILS_SCREEN,
             params: { id: entityId },
-          });
-          break;
-        case ChatActionType.CREATE_INVOICE_ACTION:
-          //@ts-ignore
-          navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
-            screen: ZONOAPPROUTES.UPLOAD_INVOICE_SCREEN,
-            params: { customerId },
           });
           break;
         case ChatActionType.SEND_PRICES:
@@ -206,6 +191,7 @@ export const ConversationScreen: React.FC<
         ref={ref}
         action={action}
         envelope={envelope as MessageEnvelope}
+        navigation={navigation}
       />
     </>
   );
