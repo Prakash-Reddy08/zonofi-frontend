@@ -203,7 +203,7 @@ export const BulkImports: React.FC = () => {
             creditLimitPeriod: i?.creditLimitPeriod ?? '',
             cfa: `"${i?.cfa?.map((i) => i?.cfaCode)?.join(',')}"` ?? '',
             division:
-              `"${i?.cfa[0]?.divisionCodes?.map((i) => i?.code).join(',')}"` ??
+              `"${i?.cfa?.[0]?.divisionCodes?.map((i) => i?.code).join(',')}"` ??
               '',
             addressLine1: i?.address1 ?? '',
             addressLine2: i?.address2 ?? '',
@@ -283,7 +283,7 @@ export const BulkImports: React.FC = () => {
         : fileDataResponse?.data?.records
         ? fileDataResponse?.data?.records
         : [];
-      if (fileDataResponse?.data?.records[0]?.customerDetails) {
+      if (fileDataResponse?.data?.records?.[0]?.customerDetails) {
         data = fileDataResponse?.data?.records?.map((i) => {
           const newObj = {
             ...i,
@@ -302,12 +302,12 @@ export const BulkImports: React.FC = () => {
         });
       }
 
-      if (fileDataResponse?.data?.records[0]?.productVariants) {
+      if (fileDataResponse?.data?.records?.[0]?.productVariants) {
         data = fileDataResponse?.data?.records?.map((i) => {
           const newObj = {
             ...i,
-            ...i?.productAttributes[0],
-            ...i?.productVariants[0],
+            ...i?.productAttributes?.[0],
+            ...i?.productVariants?.[0],
           };
 
           delete newObj.customFields;
@@ -353,7 +353,7 @@ export const BulkImports: React.FC = () => {
 
     // date range format e.g. [14 February 2024, 21 February 2024]
     const selectedDateRange = appliedFilters?.calendarInputItem
-      ? Object.entries(appliedFilters.calendarInputItem)?.flat(1)[0]?.split('-')
+      ? Object.entries(appliedFilters.calendarInputItem)?.flat(1)?.[0]?.split('-')
       : [];
 
     let filteredData = [...(importsResponse?.data?.records ?? [])];
@@ -361,8 +361,8 @@ export const BulkImports: React.FC = () => {
     if (selectedDateRange?.length === 2) {
       filteredData = filteredData.filter((data) =>
         moment(data.createdAt).isBetween(
-          selectedDateRange[0],
-          selectedDateRange[1],
+          selectedDateRange?.[0],
+          selectedDateRange?.[1],
           undefined,
           '[]'
         )

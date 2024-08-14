@@ -34,6 +34,7 @@ import {
   ZoAiReportResponse,
   CustomerCfaReportRequest,
   CustomerCfaReportResponse,
+  ReportDownloadRequest,
 } from './model';
 
 const mapDataToInputItems = (
@@ -257,6 +258,18 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
+   downloadCfaReports: builder.mutation<
+    any,
+    ReportDownloadRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/reports/api/v2/customer-or-cfa-product-wise-order-report/download`,
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
     customerCfaReport: builder.mutation<
       CustomerCfaReportResponse,
       CustomerCfaReportRequest
@@ -319,4 +332,5 @@ export const {
   useLazyRecentPaymentReportQuery,
   useZoaiReportMutation,
   useCustomerCfaReportMutation,
+  useDownloadCfaReportsMutation,
 } = reportsApi;

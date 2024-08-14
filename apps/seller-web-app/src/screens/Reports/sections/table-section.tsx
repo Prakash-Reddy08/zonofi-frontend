@@ -21,18 +21,17 @@ import {
   ReportsState,
   useAppSelector,
   useCustomerCfaReportMutation,
-  CustomerCfaReport
+  CustomerCfaReport,
 } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
 import moment from 'moment';
 
 interface TableSectionProps {
   reportsData: ReportsState;
-  onChange: (key: string, val: any) => void;
 }
 
 const TableSection = (props: TableSectionProps) => {
-  const { reportsData, onChange } = props;
+  const { reportsData } = props;
   const [openCalender, setOpenCalender] = useState(false);
   const { theme } = useContext(ThemeContext);
   const workSpaceId = useAppSelector(getWorkspaceId);
@@ -95,12 +94,8 @@ const TableSection = (props: TableSectionProps) => {
   };
   useEffect(() => {
     reportReq({
-      // startDate: moment(reportsData.date.startDate)
-      //   .format('YYYY-MM-DD')
-      //   .toString(),
-      startDate: '2024-08-01',
-      endDate: '2024-08-08',
-      // endDate: moment(reportsData.date.endDate).format('YYYY-MM-DD').toString(),
+      startDate: moment(reportsData?.dateSelectionRange?.startDate).format('YYYY-MM-DD').toString(),
+      endDate: moment(reportsData?.dateSelectionRange?.endDate).format('YYYY-MM-DD').toString(),
       sellerWorkspaceId: workSpaceId,
       slot:
         getSelectedIds(ListInputItemOptions.tags)[0] === '1'
@@ -112,17 +107,6 @@ const TableSection = (props: TableSectionProps) => {
     });
   }, [reportsData, appliedFilters.listInputItem, workSpaceId]);
 
-  useEffect(() => {
-    const selectedDateFilters = appliedFilters?.calendarInputItem
-      ? Object.entries(appliedFilters.calendarInputItem).flat(1)
-      : [''];
-    if (selectedDateFilters[0]?.length === 0) {
-      onChange('date', {
-        startDate: new Date(moment().format('YYYY-MM-DD')),
-        endDate: new Date(moment().format('YYYY-MM-DD')),
-      });
-    }
-  }, [appliedFilters.calendarInputItem]);
 
   return (
     <div className="table-section">
@@ -155,12 +139,8 @@ const TableSection = (props: TableSectionProps) => {
             ],
           }}
           calendar={{
-            dateSelectionRange: reportsData.date,
-            setDateSelectionRange: ({ startDate, endDate }) =>
-              onChange('date', {
-                startDate: startDate,
-                endDate: endDate,
-              }),
+            dateSelectionRange: reportsData.dateSelectionRange,
+            setDateSelectionRange: reportsData.setDateSelectionRange,
             open: openCalender,
             setOpen: setOpenCalender,
           }}

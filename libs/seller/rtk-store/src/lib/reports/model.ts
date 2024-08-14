@@ -317,11 +317,21 @@ export interface CustomerCfaReportRequest {
 }
 
 export interface ReportsState {
-  date: { startDate: Date; endDate: Date };
+  dateSelectionRange: {
+    startDate: Date;
+    endDate: Date;
+  };
   timeFrame: string;
   selectedCfaList: string[];
+  setSelectedCfaList: React.Dispatch<React.SetStateAction<string[]>>;
+  setDateSelectionRange: React.Dispatch<
+    React.SetStateAction<{
+      startDate: Date;
+      endDate: Date;
+    }>
+  >;
+  setTimeFrame: React.Dispatch<React.SetStateAction<string>>;
 }
-
 
 interface AirbyteMeta {
   changes: any[];
@@ -347,8 +357,8 @@ export interface CustomerCfaReport {
   _airbyte_meta: AirbyteMeta;
 }
 
-export interface CustomerCfaReportResponse  {
-  data :CustomerCfaReport[];
+export interface CustomerCfaReportResponse {
+  data: CustomerCfaReport[];
   endRecord: number;
   percentOrderCountIncrease: number;
   percentSkuIncrease: number;
@@ -360,4 +370,11 @@ export interface CustomerCfaReportResponse  {
   totalQuantity: number;
   totalRecords: number;
   totalSku: number;
+}
+export interface ReportDownloadRequest {
+  endDate: string;
+  startDate: string;
+  sellerWorkspaceId: string;
+  inviteIds?: string[];
+  cfaIds?: string[];
 }
