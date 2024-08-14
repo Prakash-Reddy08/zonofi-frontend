@@ -10,7 +10,6 @@ import {
   dispatch,
   getChatActionDrawer,
   getSelectedPrincipalAccount,
-  store,
   updateCurrentChannel,
   updateSelectedPrincipal,
   useAppSelector,
@@ -43,7 +42,7 @@ export const ConversationScreen: React.FC<
 
   // Selectors
   const chatActions = useAppSelector(getChatActionDrawer);
-  const { open, type: actionType, customerId, entityId } = chatActions;
+  const { open, type: actionType, entityId, customerId } = chatActions;
   const { action, envelope } = useAppSelector(getSelectedMessage) || {};
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -139,7 +138,9 @@ export const ConversationScreen: React.FC<
   useEffect(() => {
     switch (action) {
       case 'delete':
-        ref?.current?.onDeleteMessage();
+      case 'confirm_payment':
+      case 'reject_payment':
+        ref?.current?.openWarningModal();
         break;
       case 'forward':
         ref?.current?.onForwardMessage();
@@ -188,9 +189,9 @@ export const ConversationScreen: React.FC<
       />
       <ConversationModalGroup
         ref={ref}
+        action={action}
         envelope={envelope as MessageEnvelope}
         navigation={navigation}
-        customerId={customerId || ''}
       />
     </>
   );
