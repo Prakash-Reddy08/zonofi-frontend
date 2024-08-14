@@ -144,6 +144,7 @@ export const CatalogueScreen: React.FC = (props: Props) => {
         workspaceId,
         campaignId,
         params: {
+          customerId,
           sellerWorkspaceId: workspaceId,
         },
       });

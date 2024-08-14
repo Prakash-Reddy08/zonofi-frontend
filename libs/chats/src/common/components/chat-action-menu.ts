@@ -46,7 +46,7 @@ export const useGetChatActions = (
   const isMember = user?.workspaceRoles?.[0] === 'member';
   const currentChannel = useAppSelector(getCurrentChannel);
   const { type, customerId = '' } = currentChannel || {};
-  const isChannel = !type.includes('TH');
+  const isChannel = !type?.includes('TH');
 
   const actionPress = (type: ChatActionType) => {
     dispatch(
