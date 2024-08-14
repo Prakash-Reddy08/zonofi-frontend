@@ -25,17 +25,13 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({ onClose }) => {
   const onUploadPic = (res) => {
     console.log('upload pic => ', res);
   };
-  const { onCameraOpen, onDocumentOpen, onGalleryOpen } = useGetMediaActions({
-    onUploadDoc,
-    onUploadPic,
-    onClose,
-  });
-
-  const actionEvents: Partial<Record<ChatActions, () => void>> = {
-    image: onGalleryOpen,
-    camera: onCameraOpen,
-    file: onDocumentOpen,
-  };
+  // const actionEvents: Partial<Record<ChatActions, () => void>> = {
+  //   image: onGalleryOpen,
+  //   camera: onCameraOpen,
+  //   file: onDocumentOpen,
+  // };
+  
+  const actionEvents: Partial<Record<ChatActions, () => void>> = {};
 
   const chatActions = useGetChatActions({ actionEvents });
 

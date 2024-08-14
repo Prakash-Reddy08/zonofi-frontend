@@ -1,6 +1,7 @@
 import { Alert, Dimensions, Platform } from 'react-native';
 import ImagePicker, {
   Image as CropRectImage,
+  Options,
 } from 'react-native-image-crop-picker';
 import {
   PERMISSIONS,
@@ -20,6 +21,7 @@ const pickerProps = {
   height: ACTUAL_WIDTH * 0.5,
   cropping: false,
   freeStyleCropEnabled: true,
+  mediaType: 'photo',
 };
 
 const X_PERMISSION = 'X Permission';
@@ -64,10 +66,16 @@ export const useGetMediaActions = ({
     ).then((result) => {
       switch (result) {
         case RESULTS.GRANTED:
-          ImagePicker.openCamera(pickerProps).then(onUploadPic, onClose);
+          ImagePicker.openCamera(pickerProps as Options).then(
+            onUploadPic,
+            onClose
+          );
           break;
         case RESULTS.LIMITED:
-          ImagePicker.openCamera(pickerProps).then(onUploadPic, onClose);
+          ImagePicker.openCamera(pickerProps as Options).then(
+            onUploadPic,
+            onClose
+          );
           break;
         case RESULTS.BLOCKED:
           showAlert('Camera');
@@ -87,10 +95,16 @@ export const useGetMediaActions = ({
     ).then((result) => {
       switch (result) {
         case RESULTS.GRANTED:
-          ImagePicker.openPicker(pickerProps).then(onUploadPic, onClose);
+          ImagePicker.openPicker(pickerProps as Options).then(
+            onUploadPic,
+            onClose
+          );
           break;
         case RESULTS.LIMITED:
-          ImagePicker.openPicker(pickerProps).then(onUploadPic, onClose);
+          ImagePicker.openPicker(pickerProps as Options).then(
+            onUploadPic,
+            onClose
+          );
           break;
         case RESULTS.BLOCKED:
           showAlert('Gallery');
@@ -145,10 +159,16 @@ export const useGetMediaActions = ({
             requestCameraPermission();
             break;
           case RESULTS.LIMITED:
-            ImagePicker.openCamera(pickerProps).then(onUploadPic, onClose);
+            ImagePicker.openCamera(pickerProps as Options).then(
+              onUploadPic,
+              onClose
+            );
             break;
           case RESULTS.GRANTED:
-            ImagePicker.openCamera(pickerProps).then(onUploadPic, onClose);
+            ImagePicker.openCamera(pickerProps as Options).then(
+              onUploadPic,
+              onClose
+            );
             break;
           case RESULTS.BLOCKED:
             showAlert('Camera');
@@ -176,10 +196,16 @@ export const useGetMediaActions = ({
             requestGalleryPermission();
             break;
           case RESULTS.LIMITED:
-            ImagePicker.openPicker(pickerProps).then(onUploadPic, onClose);
+            ImagePicker.openPicker(pickerProps as Options).then(
+              onUploadPic,
+              onClose
+            );
             break;
           case RESULTS.GRANTED:
-            ImagePicker.openPicker(pickerProps).then(onUploadPic, onClose);
+            ImagePicker.openPicker(pickerProps as Options).then(
+              onUploadPic,
+              onClose
+            );
             break;
           case RESULTS.BLOCKED:
             showAlert('Gallery');
