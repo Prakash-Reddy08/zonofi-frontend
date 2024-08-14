@@ -34,6 +34,7 @@ import {
   ImageFileExtentions,
   transformSchema,
   templateSchemaV2,
+  isWeb,
 } from '@zonofi/common';
 import moment from 'moment';
 import { isArray, isEmpty, isUndefined } from 'lodash';
@@ -236,12 +237,14 @@ const TemplateButtonsMap = (
 });
 
 const TemplateTypeButtonsMap: Record<TemplateKeys, TemplateButtonKeys[]> = {
-  billed_order: ['view_order', 'view_invoice', 'download_invoice'],
+  billed_order: isWeb()
+    ? ['view_order', 'view_invoice', 'download_invoice']
+    : ['view_order', 'view_invoice'],
   order_confirmed_seller: ['upload_invoice', 'view_order'],
   order_submitted: ['view_order'],
   order_modified: ['view_order'],
   new_order_created: ['view_order'],
-  payment_request_with_invoices: ['review_invoice'],
+  payment_request_with_invoices: isWeb() ? ['review_invoice'] : [],
   payment_request_with_amount: [],
   payment_confirmation: [],
   invoice_list: [],
