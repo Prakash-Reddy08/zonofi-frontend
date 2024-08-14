@@ -16,7 +16,7 @@ import moment from 'moment';
 export const ReportsLayout = () => {
   const defaultInitialDates = {
     startDate: new Date(moment().subtract(30, 'days').format()),
-    endDate: new Date(),
+    endDate: new Date(moment().format('YYYY-MM-DD')),
   };
   const [selectedCfaList, setSelectedCfaList] = useState<string[]>([]);
   const [dateSelectionRange, setDateSelectionRange] =
