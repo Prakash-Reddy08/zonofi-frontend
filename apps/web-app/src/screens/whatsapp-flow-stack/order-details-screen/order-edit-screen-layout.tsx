@@ -134,39 +134,48 @@ const OrderEditScreenLayout = (props: Props) => {
         id="ordersummary_top"
         style={{
           display: 'flex',
+          justifyContent: 'space-between',
           alignItems: 'center',
           padding: '16px 14px',
           background: '#fff',
-          gap: 6,
         }}
       >
-        <h3
+        <div
           style={{
-            padding: '0 0 0px',
-            margin: 0,
-            fontSize: '18px',
-            lineHeight: '20px',
-            color: '#091E42',
-            ...theme.fontConfig.condensedSemiBold,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 6,
           }}
         >
-          Requirement Summary
-        </h3>
-        <p
-          style={{
-            background: '#EAEAEA',
-            borderRadius: '5px',
-            boxShadow: 'none',
-            border: 'none',
-            padding: '3px 7px',
-            margin: 0,
-            color: '#555555',
-            fontSize: '12px',
-            ...theme.fontConfig.condensedSemiBold,
-          }}
-        >
-          Draft
-        </p>
+          <span
+            style={{
+              padding: '0 0 0px',
+              margin: 0,
+              fontSize: '16px',
+              lineHeight: '20px',
+              color: '#091E42',
+              ...theme.fontConfig.condensedSemiBold,
+            }}
+          >
+            Requirement Summary
+          </span>
+          <p
+            style={{
+              background: '#EAEAEA',
+              borderRadius: '5px',
+              boxShadow: 'none',
+              border: 'none',
+              padding: '3px 7px',
+              margin: 0,
+              color: '#555555',
+              fontSize: '12px',
+              ...theme.fontConfig.condensedSemiBold,
+            }}
+          >
+            Draft
+          </p>
+        </div>
+        <img src={SVGS.ZotokLogoGreen} />
       </div>
       <div
         style={{
@@ -174,13 +183,16 @@ const OrderEditScreenLayout = (props: Props) => {
           padding: 15,
           background: '#DBE9FF',
           color: '#00398C',
+          gap: 5,
+          alignItems: 'flex-start'
         }}
       >
-        <img />
+        <img src={SVGS.InfoIcon} />
         <span
           style={{
             fontSize: 12,
             letterSpacing: 0.3,
+            lineHeight: '1.3',
             ...theme.fontConfig.condensedSemiBold,
           }}
         >
@@ -887,9 +899,9 @@ const OrderEditScreenLayout = (props: Props) => {
                 />
               </div>
               <span style={{ minWidth: 30, textAlign: 'right' }}>
-                {props?.orderData?.lines?.length < 10
-                  ? props?.orderData?.lines?.length.toString().padStart(2, '0')
-                  : props?.orderData?.lines?.length}
+                {props?.orderData?.totalQuantity < 10
+                  ? props?.orderData?.totalQuantity?.toString().padStart(2, '0')
+                  : props?.orderData?.totalQuantity}
               </span>
             </div>
           </div>
