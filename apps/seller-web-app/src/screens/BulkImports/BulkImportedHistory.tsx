@@ -50,7 +50,7 @@ export const BulkImports: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const headers: any = {};
 
-  const [getBulkImports, importsResponse] = useLazyGetBulkImportsListQuery();
+  const [getBulkImports, importsResponse] = useLazyGetBulkImportsQuery();
   const [getUploadedFileData, fileDataResponse] =
     useLazyGetuploadedFileDataQuery();
   const searchKey = useAppSelector(getSearchKey);
