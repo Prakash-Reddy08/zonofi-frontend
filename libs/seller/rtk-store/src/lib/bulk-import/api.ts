@@ -50,13 +50,13 @@ export const bulkImportApi = Api.injectEndpoints({
     }),
     getBulkImportData: builder.query<
       BulkImportDataResponse,
-      BulkImportDataRequest
+      any
     >({
       query(arg) {
         return {
-          url: `mdm-integration/uploadbatch/details/${arg?.uploadBatchId}`,
+          url: `mdm-integration/uploadbatch/allRecordsOfUploadedBatch`,
           method: 'GET',
-          params: arg?.params,
+          params: arg,
         };
       },
     }),

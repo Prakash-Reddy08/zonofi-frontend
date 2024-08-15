@@ -374,12 +374,10 @@ export const UploadedBulkFileView: React.FC = () => {
 
   useEffect(() => {
     fetchRecords({
+      entity: entity,
       uploadBatchId: id,
-      params: {
-        entity: entity,
-        pageNo: pageNo,
-        pageSize: pageSize,
-      },
+      // pageNo: pageNo,
+      // pageSize: pageSize,
     });
   }, [id, pageNo, pageSize]);
 
@@ -705,7 +703,7 @@ export const UploadedBulkFileView: React.FC = () => {
           >
             <CustomHeader
               left={['tabs']}
-              right={['search', 'filter', 'pagination']}
+              right={['search', 'filter']}
               headingStyle={{
                 fontSize: 16,
                 fontFamily: theme.fontConfig.bold.fontFamily,

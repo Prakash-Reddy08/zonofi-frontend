@@ -273,7 +273,7 @@ export const BulkImports: React.FC = () => {
 
   useEffect(() => {
     if (importsResponse?.isSuccess) {
-      setEditableData(importsResponse?.data?.records);
+      setEditableData(importsResponse?.data);
     }
   }, [importsResponse]);
 
@@ -869,7 +869,7 @@ export const BulkImports: React.FC = () => {
         >
           <CustomHeader
             left={['heading', 'customComponent']}
-            right={['search', 'filter', 'calendar', 'pagination', 'other']}
+            right={['search', 'filter', 'calendar', 'other']}
             heading={{
               text: `Import Source`,
             }}
