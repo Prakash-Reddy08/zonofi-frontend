@@ -39,6 +39,15 @@ export const bulkImportApi = Api.injectEndpoints({
         };
       },
     }),
+    getBulkImports: builder.query<any, { companyCode: string }>({
+      query(arg) {
+        return {
+          url: `mdm-integration/uploadbatch/allUploadedBatches`,
+          method: 'GET',
+          params: arg,
+        };
+      },
+    }),
     getBulkImportData: builder.query<
       BulkImportDataResponse,
       BulkImportDataRequest
@@ -122,4 +131,5 @@ export const {
   useErpUploadBatchDetailsMutation,
   useErpUploadBatchUpdateMutation,
   useDownloadErpUploadedFileMutation,
+  useLazyGetBulkImportsQuery,
 } = bulkImportApi;

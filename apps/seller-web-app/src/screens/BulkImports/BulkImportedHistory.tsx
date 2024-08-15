@@ -32,6 +32,7 @@ import {
   getWorkspace,
   useAppSelector,
   useLazyGetBulkImportsListQuery,
+  useLazyGetBulkImportsQuery,
   useLazyGetuploadedFileDataQuery,
   useGetLoggedInUserType,
   getPaginationKey,
@@ -265,8 +266,8 @@ export const BulkImports: React.FC = () => {
   useEffect(() => {
     getBulkImports({
       companyCode: companyCode,
-      pageNo: pageNo,
-      pageSize: pageSize,
+      // pageNo: pageNo,
+      // pageSize: pageSize,
     });
   }, [pageNo]);
 
