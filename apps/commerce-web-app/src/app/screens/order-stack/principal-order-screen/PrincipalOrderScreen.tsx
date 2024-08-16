@@ -708,7 +708,7 @@ export const PrincipalOrderScreen: React.FC = () => {
         </View>
         {selectedOrderIds?.length > 0 && (
           <OrderTag
-          orderRes="" itemProp={selectedOrderIds} fetchOrderRes={fetchCfaOrdersList}
+          orderRes={[]} itemProp={selectedOrderIds} fetchOrderRes={fetchCfaOrdersList}
             isFooter={true}
           />
         )}

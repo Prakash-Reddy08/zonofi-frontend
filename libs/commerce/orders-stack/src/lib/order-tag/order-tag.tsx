@@ -31,7 +31,7 @@ interface OrderTagProps {
   isFooter?: boolean;
   fetchOrderRes?: any;
   activateOrder?: any;
-  handleActiveorder?: any
+  handleActiveorder?: any;
 }
 
 interface warningModal {
@@ -46,8 +46,6 @@ const TAG_COLORS: any = {
   evening: '#E5F9B3',
   afternoon: '#C8FAF9',
   every2hours: 'blue',
-
-
 };
 
 export const OrderTag: React.FC<OrderTagProps> = ({
@@ -55,26 +53,29 @@ export const OrderTag: React.FC<OrderTagProps> = ({
   itemProp,
   isFooter = false,
   fetchOrderRes,
-  activateOrder, handleActiveorder
+  activateOrder,
+  handleActiveorder,
 }) => {
+  const orderTagIdsRes = orderRes.map((eachId) => eachId?.id);
   const [editIndex, setEditIndex] = useState<number | null>(null);
   // const [tags, setTags] = useState<string[]>(orderRes);
   const currentTheme = useContext(ThemeContext);
   const [openWarningModal, setOpenWarningModal] = useState(false);
   const [warningModal, setWarningModal] = useState<warningModal>({
     warningMsg: '',
-    action: () => { },
+    action: () => {},
   });
+
   const inputRefs = useRef([]);
   const AddRef = useRef(null);
   const [popup, setPopup] = useState({
     open: false,
     id: '',
   });
+ 
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
-
   const [newTag, setNewTag] = useState<string>('');
   const [isAddingNewTag, setIsAddingNewTag] = useState<boolean>(false);
 
@@ -236,8 +237,8 @@ export const OrderTag: React.FC<OrderTagProps> = ({
         sellerWorkspaceId: principalWorkspaceDetails.sellerId,
       });
     }
+   
   }, [popup.open, principalWorkspaceDetails, fetchTag]);
-
 
   const warningMsg = (
     <WarningModal
@@ -259,6 +260,10 @@ export const OrderTag: React.FC<OrderTagProps> = ({
       }}
     />
   );
+  const isExistTag = (tag) => {
+    const resultTagId = orderTagIdsRes.includes(tag?.id);
+    return resultTagId;
+  };
 
   const FooterIcon: React.FC<any> = () => {
     return (
@@ -298,10 +303,9 @@ export const OrderTag: React.FC<OrderTagProps> = ({
   };
 
   const OrderTagDisplay = () => {
-
     return (
-      <div className='content_sec_top'>
-        <div className='list'>
+      <div className="content_sec_top">
+        <div className="list">
           {orderRes
             .slice(0, activateOrder === itemProp ? orderRes.length : 1)
             .map((eachTag, index) => (
@@ -320,7 +324,7 @@ export const OrderTag: React.FC<OrderTagProps> = ({
                     tintColor: 'black',
                   }}
                 />
-                <div className='content-text'>
+                <div className="content-text">
                   <Text style={{ fontSize: 12 }}>
                     {titleTruncate(eachTag?.name, 10)}
                   </Text>
@@ -343,10 +347,11 @@ export const OrderTag: React.FC<OrderTagProps> = ({
               </div>
             ))}
         </div>
-        <div className='addmore'>
-          {orderRes.length > 1 && activateOrder !== itemProp && <button onClick={() => handleActiveorder(itemProp)}>+ {orderRes.length - 1}</button>}
+        <div className="addmore">
+          {orderRes.length > 1 && activateOrder !== itemProp && (
+            <button>+ {orderRes.length - 1}</button>
+          )}
         </div>
-
       </div>
     );
   };
@@ -355,7 +360,21 @@ export const OrderTag: React.FC<OrderTagProps> = ({
     return (
       <View>
         {orderRes.length > 0 ? (
-          <View />
+          <div className="order_addtag_sec">
+            <OrderTagDisplay />
+            <div className="tag-addicon">
+              <button
+                onClick={() =>
+                  setPopup({
+                    open: true,
+                    id: itemProp?.toString(),
+                  })
+                }
+              >
+                +
+              </button>
+            </div>
+          </div>
         ) : (
           <View
             style={[
@@ -490,7 +509,7 @@ export const OrderTag: React.FC<OrderTagProps> = ({
                               onPress={() => {
                                 setPopup({
                                   open: false,
-                                  id: null,
+                                  id: '',
                                 });
                                 handleApplyClick(tag);
                               }}
@@ -672,27 +691,12 @@ export const OrderTag: React.FC<OrderTagProps> = ({
     />
   ) : (
     <View>
-      {orderRes.length > 0 && <div className="order_addtag_sec">
-        <OrderTagDisplay />
-        <div className="tag-addicon">
-          <button
-            onClick={() =>
-              setPopup({
-                open: true,
-                id: itemProp?.id?.toString(),
-              })
-            }
-          >
-            +
-          </button>
-        </div>
-      </div>}
       <CustomPopUp
-        open={popup?.id === itemProp?.id?.toString()}
+        open={popup?.id === itemProp?.toString()}
         onOpen={() => {
           setPopup({
             open: true,
-            id: itemProp?.id?.toString(),
+            id: itemProp?.toString(),
           });
         }}
         icon={<IconText />}
@@ -772,7 +776,7 @@ export const OrderTag: React.FC<OrderTagProps> = ({
                         onPress={() => {
                           setPopup({
                             open: false,
-                            id: null,
+                            id: '',
                           });
                           handleApplyClick(tag);
                         }}
@@ -807,6 +811,23 @@ export const OrderTag: React.FC<OrderTagProps> = ({
                         >
                           {titleTruncate(tag.name, 10)}
                         </Text>
+                        {isExistTag(tag) && (
+                          <TouchableOpacity
+                            onPress={() => {
+                              handleCancelTag(tag);
+                              setEditIndex(null);
+                            }}
+                          >
+                            <Image
+                              source={{ uri: SHARED_SVGS.CloseIconOutline }}
+                              style={{
+                                height: 12,
+                                width: 12,
+                                tintColor: 'black',
+                              }}
+                            />
+                          </TouchableOpacity>
+                        )}
                       </TouchableOpacity>
 
                       <div>
