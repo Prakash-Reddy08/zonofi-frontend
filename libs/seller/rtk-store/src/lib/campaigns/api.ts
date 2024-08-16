@@ -31,11 +31,11 @@ export const campaginsApi = Api.injectEndpoints({
       },
     }),
     getCampaignById:  builder.query<CampaignResponse, CampaignRequest>({
-      query({ workspaceId, campaignId, sellerWorkspaceId }) {
+      query({ workspaceId, campaignId, sellerWorkspaceId, customerId }) {
         return {
           url: `hub/commerce-v2/campaigns/${workspaceId}/${campaignId}`,
           method: 'GET',
-          params: { sellerWorkspaceId },
+          params: { sellerWorkspaceId, customerId },
         };
       },
     }),

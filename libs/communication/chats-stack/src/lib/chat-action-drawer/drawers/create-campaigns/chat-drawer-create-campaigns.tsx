@@ -419,6 +419,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
       workspaceId,
       sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
       campaignId: id,
+      customerId: currentChannel?.customerId ?? '',
     });
   };
 
@@ -667,8 +668,6 @@ export const ChatDrawerForCreateCampaign: React.FC<
 
     setCampaignDescription((prev) => prev + filteredText);
   };
-
-  console.log('campaignDescription', campaignDescription)
 
   const renderCreateCampaignView = () => (
     <main className="chat-drawer-main create-campaign-container">
@@ -1161,7 +1160,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
               setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
             }}
           >
-            Create Campaign
+            {fileData?.uri?.startsWith('https') ? 'Modify Campaign' : ' Create Campaign'}
           </div>
         </div>
       </main>
