@@ -132,7 +132,7 @@ export const usePubnubListener = () => {
         console.error(e);
       }
     },
-    [currentChannel, loggedInUserType, pubnub, unReadMessagesCount]
+    [currentChannel, loggedInUserType, unReadMessagesCount]
   );
 
   const handleAction = useCallback(
