@@ -207,7 +207,7 @@ export const CustomerCard: React.FC<Props> = ({
                 },
               ]}
             >
-              {`+91 ${data?.phone.slice(3)}`}
+              {data?.phone ? `+91 ${data?.phone?.slice(3)}` : '-'}
             </Text>
           )}
           {isPrincipalOrIsCfa &&
