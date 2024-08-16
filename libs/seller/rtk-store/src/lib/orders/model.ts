@@ -774,6 +774,7 @@ export interface ListOrderRequest {
       status?: string[];
       customerIds?: string[];
       importSource?: string;
+      tagIds?:any[]
     };
     searchKeyword?: string;
     includeProductInfo?: boolean;
@@ -2039,6 +2040,10 @@ export interface OrderFilterResponse {
   fulfillments: {
     cfaIds: string;
     cfaName: string;
+  }[];
+  tags: {
+    tagId: string;
+    tagName: string;
   }[];
   headDivisions: {
     headDivisionId: string;
