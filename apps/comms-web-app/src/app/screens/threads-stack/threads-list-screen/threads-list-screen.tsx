@@ -50,7 +50,7 @@ export const ThreadsListScreen: React.FC = () => {
 
   useEffect(() => {
     setDetailsDrawer(true);
-  }, [channel]);
+  }, [channel?.id]);
 
   const actionToastData = useAppSelector(getActionToastData);
 

@@ -369,7 +369,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
         invite: userData?.inviteId ?? '',
       });
     }
-  }, [channel]);
+  }, [channel?.id]);
 
   const getSortedData = (data: teamsSearchResponse[]) => {
     return data?.map((x) => ({

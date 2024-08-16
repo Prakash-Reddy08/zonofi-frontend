@@ -185,7 +185,7 @@ export const ThreadInvoices: React.FC<ThreadInvoiceProps> = ({ goBack }) => {
     if (channel?.customerId) {
       fetchInvoices(getInvoicePayload(selectedPrincipal, channel));
     }
-  }, [channel]);
+  }, [channel?.id]);
 
   useEffect(() => {
     if (invoicesResponse?.data?.invoices) {
