@@ -813,7 +813,7 @@ const getValidTemplate = (
 export const useGetTemplateFromData = (
   envelope: MessageEnvelope
 ): { template: MsgTemplate; buttons: TemplateButtons[] } => {
-  const { message, timetoken } = envelope || {};
+  const { message } = envelope || {};
   const {
     template: originalTemplate = {},
     text = '',
@@ -874,8 +874,6 @@ export const useGetTemplateFromData = (
     }
   }, [loggedInUserType, workspace, selectedPrincipal]);
 
-  // console.log(timetoken, messageTemplateSchema.safeParse(template));
-
   const getButtons = (templateName: string) => {
     if (templateName in TemplateTypeButtonsMap)
       return TemplateTypeButtonsMap[templateName as TemplateKeys].map(
@@ -904,7 +902,6 @@ export const useGetTemplateFromData = (
       originalTemplate as MsgTemplate,
       mediaLink
     );
-    console.log(timetoken, messageTemplateSchema.safeParse(template), template);
     if (messageTemplateSchema.safeParse(template).success) {
       const curr = Object.keys(template)?.[0];
       const buttons = getButtons(curr);
