@@ -35,6 +35,7 @@ export const Header: React.FC<HeaderProps> = ({ reportsData }) => {
   const [downloadCfaReports, downloadCfaReportsResponse] =
     useDownloadCfaReportsMutation();
 
+
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
   React.useEffect(() => {
