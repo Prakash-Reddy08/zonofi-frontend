@@ -413,7 +413,7 @@ export const customersApi = Api.injectEndpoints({
         return {
           url: `mdm-integration/uploadbatch/uploadedBatchFile`,
           method: 'GET',
-          params: arg,
+          params: { ...arg, sendSSE: false },
         };
       },
     }),
