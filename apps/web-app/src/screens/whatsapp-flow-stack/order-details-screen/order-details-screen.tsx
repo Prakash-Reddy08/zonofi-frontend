@@ -1,40 +1,28 @@
-import { Button, LoadingSpinner, ThemeContext, colors } from '@zonofi/shared';
-import React, { useContext, useEffect, useMemo, useState } from 'react';
+import { ThemeContext } from '@zonofi/shared';
+import React, { useContext, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
-  OrderDetailsView,
-  OrderEditView,
-} from '@zonofi/zono-money-whatsapp-stack';
-import {
-  Product,
   ProductVariant,
   getCustomerInvite,
-  showToast,
   useEditOrderMutation,
   useGetOrderDetailsMutation,
   useGetProductsMutation,
   useGetTrackPODetailsMutation,
   useNotifyToBuyerMutation,
-  ErrorVariants,
 } from '@zonofi/zono-money-store';
 import {
-  OrderData,
   OrderStatusEnum,
   WEBROUTES,
-  dispatch,
   extractDataFromOrder,
   extractDataFromPO,
   useAppSelector,
 } from '@zonofi/zono-money-helpers';
-import { Dimensions, StyleSheet } from 'react-native';
 import '../whatsapp-flow.scss';
 import { isEmpty } from 'lodash';
-import { SVGS, ToastComponent } from '@zonofi/zono-money-design-system';
-import { getConfigValue } from '@zonofi/common';
-import { display } from '@mui/system';
-import { Svg } from 'react-native-svg';
 import OrderDetailsScreenLayout from './order-details-screen-layout';
 import OrderEditScreenLayout from './order-edit-screen-layout';
+import { TailSpin } from 'react-loader-spinner';
+import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 
 export const OrderDetailsScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -43,15 +31,17 @@ export const OrderDetailsScreen: React.FC = () => {
   const { orderId } = params;
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller, inviteId } = inviteDetails;
-  const [isEdit, setIsEdit] = useState(false);
 
   const [productsList, setProductsList] = useState<ProductVariant[]>([]);
 
-  const { height } = Dimensions.get('window');
   const [data, setData] = useState<any>();
 
   const [fetchOrder, fetchOrderResponse] = useGetOrderDetailsMutation();
   const [fetchPoFile, fetchPoFileResponse] = useGetTrackPODetailsMutation();
+  const [fetchOrderAfterEdit, fetchOrderAfterEditResponse] =
+    useGetOrderDetailsMutation();
+  const [fetchPoFileAfterEdit, fetchPoFileAfterEditResponse] =
+    useGetTrackPODetailsMutation();
   const [notifyToBuyer, notifyToBuyerResponse] = useNotifyToBuyerMutation();
   const [fetchProducts, productResponse] = useGetProductsMutation();
 
@@ -111,6 +101,10 @@ export const OrderDetailsScreen: React.FC = () => {
     });
   };
 
+  const onDelete = (productVariantId) => {
+    onChangeQuantity(productVariantId, 0);
+  };
+
   const onChangeQuantity = (productVariantId, qty) => {
     const selectedLine = data?.lines.find(
       (item) => item?.productVariantId === productVariantId
@@ -132,9 +126,6 @@ export const OrderDetailsScreen: React.FC = () => {
   };
 
   const handleAddProductFromSearch = (productVariantId) => {
-    const selectedLine = productsList.find(
-      (item) => item?.productVariantId === productVariantId
-    );
     const findOrderId = data?.lines?.find((item) => item?.orderId)?.orderId;
 
     editOrder({
@@ -153,9 +144,6 @@ export const OrderDetailsScreen: React.FC = () => {
   };
 
   const handleReplaceProductFromSearch = (productVariantId) => {
-    const selectedLine = productsList.find(
-      (item) => item?.productVariantId === productVariantId
-    );
     const findOrderId = data?.lines?.find((item) => item?.orderId)?.orderId;
     const selectedOrderLine = data?.lines?.find(
       (item) => item.orderLineId === selectedOrderLineId
@@ -209,10 +197,45 @@ export const OrderDetailsScreen: React.FC = () => {
     }
   };
 
+  const getOrderAfterEdit = async () => {
+    if (isPoFile) {
+      await fetchPoFileAfterEdit({
+        workspaceId: seller?.workspaceId,
+        body: {
+          includeInvoice: true,
+          includeTax: true,
+          pofileId: String(orderId),
+          sortBy: 'sequence',
+          sortDirection: 'ASC',
+          customerId: inviteId,
+          includePromotionData: true,
+        },
+      });
+    } else {
+      fetchOrderAfterEdit({
+        workspaceId: seller?.workspaceId,
+        orderId: Number(orderId),
+        body: {
+          includeInvoice: true,
+          includeTax: true,
+          includeCustomer: true,
+          includePromotions: true,
+          customerId: inviteId,
+          includePromotionData: true,
+        },
+      });
+    }
+  };
+
   useEffect(() => {
     getOrder();
     getProducts();
-  }, [orderId, editOrderResponse]);
+  }, [orderId]);
+
+  useEffect(() => {
+    getOrderAfterEdit();
+    getProducts();
+  }, [editOrderResponse]);
 
   useEffect(() => {
     if (fetchOrderResponse?.isSuccess && fetchOrderResponse?.data) {
@@ -236,6 +259,34 @@ export const OrderDetailsScreen: React.FC = () => {
     }
   }, [fetchPoFileResponse]);
 
+  useEffect(() => {
+    if (
+      fetchOrderAfterEditResponse?.isSuccess &&
+      fetchOrderAfterEditResponse?.data
+    ) {
+      if (isEmpty(fetchOrderAfterEditResponse?.data)) {
+        setData(undefined);
+      } else {
+        const data = extractDataFromOrder(fetchOrderAfterEditResponse?.data);
+        setData(data);
+      }
+    }
+  }, [fetchOrderAfterEditResponse]);
+
+  useEffect(() => {
+    if (
+      fetchPoFileAfterEditResponse?.isSuccess &&
+      fetchPoFileAfterEditResponse?.data
+    ) {
+      if (isEmpty(fetchPoFileAfterEditResponse?.data)) {
+        setData(undefined);
+      } else {
+        const data = extractDataFromPO(fetchPoFileAfterEditResponse?.data);
+        setData(data);
+      }
+    }
+  }, [fetchPoFileAfterEditResponse]);
+
   const onConfirm = () => {
     if (data?.poFileId)
       notifyToBuyer({
@@ -247,40 +298,32 @@ export const OrderDetailsScreen: React.FC = () => {
 
   useEffect(() => {
     if (notifyToBuyerResponse?.isSuccess) {
-      console.log('SHOW TOAST');
-      navigate(WEBROUTES.ORDER_SUCCESSFULL);
+      let skuCount = 0;
+      if (isPoFile) {
+        skuCount = Math.max(
+          Number(fetchPoFileResponse?.data?.skuCount),
+          editOrderResponse?.data?.order?.skucount
+        );
+      } else {
+        skuCount = Math.max(
+          Number(fetchOrderResponse?.data?.skucount),
+          editOrderResponse?.data?.order?.skucount
+        );
+      }
+      navigate(`${WEBROUTES.ORDER_SUCCESSFULL}?skuCount=${skuCount}`);
     }
   }, [notifyToBuyerResponse]);
 
-  const showLoader = useMemo(
-    () =>
-      !isPoFile
-        ? fetchOrderResponse?.isUninitialized || fetchOrderResponse?.isLoading
-        : fetchPoFileResponse?.isUninitialized ||
-          fetchPoFileResponse?.isLoading,
-    [
-      fetchOrderResponse?.isLoading,
-      fetchOrderResponse?.isUninitialized,
-      fetchPoFileResponse?.isLoading,
-      fetchPoFileResponse?.isUninitialized,
-      isPoFile,
-    ]
-  );
-
-  const onDismiss = () => {
-    window.location.href = getConfigValue('WAPP_REDIRECT');
-  };
-
   const onSearchHandler = (value: string) => {
     setSearchKey(value);
-    if (value === '') setProductsList([]);
-    else {
-      fetchProducts({
-        workspaceId: seller?.workspaceId,
-        params: { pageNo: 1, pageSize: 40, customerId: inviteId },
-        body: { searchKey: value },
-      });
-    }
+    // if (value === '') setProductsList([]);
+    // else {
+    fetchProducts({
+      workspaceId: seller?.workspaceId,
+      params: { pageNo: 1, pageSize: 40, customerId: inviteId },
+      body: { searchKey: value },
+    });
+    // }
   };
 
   useEffect(() => {
@@ -296,6 +339,22 @@ export const OrderDetailsScreen: React.FC = () => {
     onSearchHandler(searchKey);
   }, [searchKey]);
 
+  if (fetchOrderResponse?.isLoading || fetchPoFileResponse?.isLoading || !data) {
+    return (
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          height: '100vh',
+        }}
+      >
+        <LoadingSpinner />
+      </div>
+    );
+  }
+
   return data?.status === OrderStatusEnum.ADDING_ITEMS ? (
     <>
       <OrderEditScreenLayout
@@ -308,10 +367,12 @@ export const OrderDetailsScreen: React.FC = () => {
         onDecrement={onDecrement}
         orderData={data}
         onConfirm={onConfirm}
+        onDelete={onDelete}
         handleAddProductFromSearch={handleAddProductFromSearch}
         handleReplaceProductFromSearch={handleReplaceProductFromSearch}
         setSelectedOrderLineId={setSelectedOrderLineId}
         onChangeQuantity={onChangeQuantity}
+        isEditing={editOrderResponse?.isLoading}
       />
       {/* <ToastComponent onDismiss={onDismiss} /> */}
     </>
@@ -319,12 +380,3 @@ export const OrderDetailsScreen: React.FC = () => {
     <OrderDetailsScreenLayout orderData={data} />
   );
 };
-
-const styles = StyleSheet.create({
-  button: {
-    paddingVertical: 18,
-    borderTopLeftRadius: 4,
-    borderTopRightRadius: 4,
-  },
-  buttonText: { fontSize: 16, textAlign: 'center' },
-});

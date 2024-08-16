@@ -15,7 +15,7 @@ import {
   useLazyGetAllLocationsQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { SummaryCard } from './components';
+import { SummaryCard } from './components/summary-card';
 import {
   AppliedSmartFilterView,
   CustomHeader,
@@ -118,60 +118,66 @@ export const ReportsLayout = () => {
         <>
           <Header reportsData={reportsData} />
           <div
-        style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
-      >
-        {summaryData?.map((data) => (
-          <SummaryCard summaryData={data} />
-        ))}
-      </div>
-          {/* <OrderCardSection /> */}
-          <div
             style={{
-              padding: '0px 16px',
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenter,
             }}
           >
-            <CustomHeader
-              left={['heading']}
-              right={['search', 'filter', 'calendar', 'break', 'pagination']}
-              heading={{ text: 'All CFA’s' }}
-              pagination={{
-                startRecord: reportResponse?.data?.startRecord ?? 0,
-                endRecord: reportResponse?.data?.endRecord ?? 0,
-                totalRecords: reportResponse?.data?.totalRecords ?? 0,
-                setPageNo: setPageNo,
-                pageNo: pageNo ?? 1,
-                lastPage:
-                  Math.ceil(reportResponse?.data?.totalRecords / pageSize) ??
-                  20,
-                pageSize: pageSize ?? 20,
-                setPageSize: onSelectPage,
-              }}
-              search={{
-                placeholderText: 'Search',
-              }}
-              filter={{
-                listInputItemOptions: [
-                  ListInputItemOptions.tags,
-                  ListInputItemOptions.cfa,
-                ],
-              }}
-              calendar={{
-                dateSelectionRange: reportsData.dateSelectionRange,
-                setDateSelectionRange: reportsData.setDateSelectionRange,
-                open: openCalender,
-                setOpen: setOpenCalender,
-              }}
-            />
+            {summaryData?.map((data) => (
+              <SummaryCard summaryData={data} />
+            ))}
           </div>
-          <AppliedSmartFilterView />
-          <div style={{ height: '100vh', overflow: 'auto' }}>
-            {reportResponse.isLoading ? (
-              <div style={{ height: '100vh', display: 'flex' }}>
-                <TableSkeleton columnCount={5} />
-              </div>
-            ) : (
-              <TableSection reportsData={reportResponse?.data?.data ?? []} />
-            )}
+
+          {/* <OrderCardSection /> */}
+          <div className="table-section">
+            <div
+              style={{
+                padding: '0px 16px',
+              }}
+            >
+              <CustomHeader
+                left={['heading']}
+                right={['search', 'filter', 'calendar', 'break', 'pagination']}
+                heading={{ text: 'All CFA’s' }}
+                pagination={{
+                  startRecord: reportResponse?.data?.startRecord ?? 0,
+                  endRecord: reportResponse?.data?.endRecord ?? 0,
+                  totalRecords: reportResponse?.data?.totalRecords ?? 0,
+                  setPageNo: setPageNo,
+                  pageNo: pageNo ?? 1,
+                  lastPage:
+                    Math.ceil(reportResponse?.data?.totalRecords / pageSize) ??
+                    20,
+                  pageSize: pageSize ?? 20,
+                  setPageSize: onSelectPage,
+                }}
+                search={{
+                  placeholderText: 'Search',
+                }}
+                filter={{
+                  listInputItemOptions: [
+                    ListInputItemOptions.tags,
+                    ListInputItemOptions.cfa,
+                  ],
+                }}
+                calendar={{
+                  dateSelectionRange: reportsData.dateSelectionRange,
+                  setDateSelectionRange: reportsData.setDateSelectionRange,
+                  open: openCalender,
+                  setOpen: setOpenCalender,
+                }}
+              />
+            </div>
+            <AppliedSmartFilterView />
+            <div style={{ height: '100vh', overflow: 'auto' }}>
+              {reportResponse.isLoading ? (
+                <div style={{ height: '100vh', display: 'flex' }}>
+                  <TableSkeleton columnCount={5} />
+                </div>
+              ) : (
+                <TableSection reportsData={reportResponse?.data?.data ?? []} />
+              )}
+            </div>
           </div>
         </>
       )}

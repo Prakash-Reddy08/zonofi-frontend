@@ -496,17 +496,18 @@ export const Products: React.FC<ProductsProps> = ({
   }, [getProductsPreviewAPIResponse, editedRecords]);
 
   const disableConfirmBtn = useMemo(() => {
-    let processedAnyRecord = true;
-    for (let item of getProductsPreviewAPIResponse?.data?.records || []) {
-      if (editedRecords[item?.id]) {
-        item = editedRecords[item?.id];
-      }
-      if (item?.toBeProcessed) {
-        processedAnyRecord = false;
-        break;
-      }
-    }
-    return processedAnyRecord;
+    // let processedAnyRecord = true;
+    // for (let item of getProductsPreviewAPIResponse?.data?.records || []) {
+    //   if (editedRecords[item?.id]) {
+    //     item = editedRecords[item?.id];
+    //   }
+    //   if (item?.toBeProcessed) {
+    //     processedAnyRecord = false;
+    //     break;
+    //   }
+    // }
+    // return processedAnyRecord;
+    return false;
   }, [editedRecords, getProductsPreviewAPIResponse]);
 
   useEffect(() => {

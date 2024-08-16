@@ -1,6 +1,6 @@
 import React, { useContext, useMemo } from 'react';
 import { ThemeContext } from '@zonofi/shared';
-import { LinearProgress, linearProgressClasses, styled } from '@mui/material';
+import { LinearProgress } from '@mui/material';
 
 interface FooterProps {
   progressBar?: {
@@ -15,7 +15,7 @@ interface FooterProps {
   isBtnsDisabled?: boolean;
 }
 
-export const Footer = (props: FooterProps) => {
+export const Footer: React.FC<FooterProps> = (props) => {
   const {
     progressBar,
     firstButtonText,
@@ -27,19 +27,6 @@ export const Footer = (props: FooterProps) => {
   } = props;
   const { totalValue, mappedValue } = progressBar || {};
   const { theme } = useContext(ThemeContext);
-
-  const BorderLinearProgress = styled(LinearProgress)(({ theme }) => ({
-    height: '12px',
-    borderRadius: '30px',
-    width: '100%',
-    [`&.${linearProgressClasses.colorPrimary}`]: {
-      backgroundColor: '#F1F2F4',
-    },
-    [`& .${linearProgressClasses.bar}`]: {
-      borderRadius: 5,
-      backgroundColor: '#32A7E8',
-    },
-  }));
 
   const percentage = useMemo(() => {
     return Math.round((mappedValue / totalValue) * 100);
@@ -66,7 +53,22 @@ export const Footer = (props: FooterProps) => {
           >
             {`${mappedValue}/${totalValue} Mapped •`}
           </span>
-          <BorderLinearProgress variant="determinate" value={percentage} />
+          <LinearProgress
+            variant="determinate"
+            value={percentage}
+            sx={{
+              height: '12px',
+              borderRadius: '30px',
+              width: '100%',
+              [`&.MuiLinearProgress-colorPrimary`]: {
+                backgroundColor: '#F1F2F4',
+              },
+              [`& .MuiLinearProgress-bar1Determinate`]: {
+                borderRadius: 5,
+                backgroundColor: '#32A7E8',
+              },
+            }}
+          />
           <span
             style={{
               ...theme.fontConfig.semiBold,

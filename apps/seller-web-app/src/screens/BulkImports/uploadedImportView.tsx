@@ -463,6 +463,23 @@ export const UploadedBulkFileView: React.FC = () => {
             </Text>
           </View>
         );
+      case 'skipped':
+        return (
+          <View
+            style={{
+              padding: 2,
+              backgroundColor: '#FFF3DC',
+              borderRadius: 4,
+              paddingHorizontal: 4,
+            }}
+          >
+            <Text
+              style={{ color: '#B27800', fontSize: 12, fontWeight: 'bold' }}
+            >
+              {status}
+            </Text>
+          </View>
+        );
       default:
         return <View style={{}}>-</View>;
     }
@@ -507,7 +524,7 @@ export const UploadedBulkFileView: React.FC = () => {
         state: item?.stateCode ? item?.stateCode : '',
         country: item?.country ? item?.country : '',
         city: item?.cityName ? item?.cityName : item?.city ? item?.city : '',
-        taskStatus: item?.status ? getTaskTag(item?.status) : '',
+        taskStatus: item?.upload_status ? getTaskTag(item?.upload_status) : '',
         code: item?.code,
         divisionName: item?.divisionName,
 
@@ -643,17 +660,13 @@ export const UploadedBulkFileView: React.FC = () => {
         invoiceStatus: (
           <InvoiceStatusTags invoiceStatus={item?.invoiceStatus} />
         ),
-        reason:
-          item?.status === 'FAILED' ? (
-            <View
-              // @ts-ignore
-              style={{ minWidth: '230px' }}
-            >
-              <Text>{item?.mdmerror?.message}</Text>
-            </View>
-          ) : (
-            '-'
-          ),
+        reason: item?.mdmerror?.message ? (
+          <View style={{ minWidth: 230 }}>
+            <Text>{item?.mdmerror?.message}</Text>
+          </View>
+        ) : (
+          '-'
+        ),
       };
     });
   };
