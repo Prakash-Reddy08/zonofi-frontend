@@ -1,6 +1,6 @@
 import React, { useContext, useMemo } from 'react';
 import { ThemeContext } from '@zonofi/shared';
-import { LinearProgress, linearProgressClasses, styled } from '@mui/material';
+// import { LinearProgress, linearProgressClasses, styled } from '@mui/material';
 
 interface FooterProps {
   progressBar?: {
@@ -28,18 +28,18 @@ export const Footer = (props: FooterProps) => {
   const { totalValue, mappedValue } = progressBar || {};
   const { theme } = useContext(ThemeContext);
 
-  const BorderLinearProgress = styled(LinearProgress)(({ theme }) => ({
-    height: '12px',
-    borderRadius: '30px',
-    width: '100%',
-    [`&.${linearProgressClasses.colorPrimary}`]: {
-      backgroundColor: '#F1F2F4',
-    },
-    [`& .${linearProgressClasses.bar}`]: {
-      borderRadius: 5,
-      backgroundColor: '#32A7E8',
-    },
-  }));
+  // const BorderLinearProgress = styled(LinearProgress)(({ theme }) => ({
+  //   height: '12px',
+  //   borderRadius: '30px',
+  //   width: '100%',
+  //   [`&.${linearProgressClasses.colorPrimary}`]: {
+  //     backgroundColor: '#F1F2F4',
+  //   },
+  //   [`& .${linearProgressClasses.bar}`]: {
+  //     borderRadius: 5,
+  //     backgroundColor: '#32A7E8',
+  //   },
+  // }));
 
   const percentage = useMemo(() => {
     return Math.round((mappedValue / totalValue) * 100);
