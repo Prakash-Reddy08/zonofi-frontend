@@ -1,5 +1,5 @@
 import React, { Ref, useMemo } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, TouchableOpacity } from 'react-native';
 import {
   BottomSheetModal,
   BottomSheetView,
@@ -13,6 +13,7 @@ import {
   globalStyles,
 } from '@zonofi/zono-app';
 import { Divider } from 'react-native-paper';
+import { Text } from '../../common';
 
 interface QRManageSelectionModalProps {
   onClosePress: () => void;

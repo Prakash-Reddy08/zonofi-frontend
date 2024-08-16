@@ -28,6 +28,8 @@ export const extractDataFromOrder = (
     customerId,
     total,
     notifyToBuyer = false,
+    userType,
+    totalQuantity,
   } = data || {};
   const orderlines: OrderDataLine[] = lines?.map((line) => {
     const {
@@ -104,6 +106,8 @@ export const extractDataFromOrder = (
     notifyToBuyer,
     showPrice: true,
     poNumber: '-',
+    userType,
+    totalQuantity,
   };
 };
 
@@ -127,6 +131,8 @@ export const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
     notifyToBuyer = false,
     showPrice = false,
     poNumber = '-',
+    userType,
+    totalQuantity,
   } = data || {};
   const polines: OrderDataLine[] = lines?.map((line) => {
     const {
@@ -206,5 +212,7 @@ export const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
     notifyToBuyer,
     showPrice,
     poNumber,
+    userType,
+    totalQuantity,
   };
 };

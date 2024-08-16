@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { ZonoDistributorBottomNavigationStackNavProps } from '../../navigation';
 import {
   ACTUAL_WIDTH,
@@ -17,6 +17,7 @@ import {
   AsyncStorageKeys,
   useMemberInvite,
   ChannelMemberInviteModal,
+  Text,
 } from '@zonofi/zono-app';
 import {
   dispatch,

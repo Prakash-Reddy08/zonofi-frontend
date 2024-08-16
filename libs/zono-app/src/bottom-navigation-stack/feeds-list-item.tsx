@@ -11,23 +11,26 @@ import {
 import _ from 'lodash';
 import moment from 'moment';
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { Strings, ZONOAPPROUTES } from '../constants';
 import { getTypedArg } from '../helpers';
 import { colors, globalStyles } from '../styles';
 import { FeedsItemIcon } from './feeds-item-icon';
 import { FeedsItemTitle } from './feeds-item-title';
+import { Text } from '../common';
 
 interface FeedsListItem {
   item: Event;
   navigation: any;
   onClose: () => void;
+  markEventAsRead: (id: string) => void;
 }
 export const FeedsListItem: React.FC<FeedsListItem> = ({
   item,
   navigation,
   onClose,
+  markEventAsRead,
 }) => {
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const getSubTitle = (entity: string) => {
@@ -44,6 +47,7 @@ export const FeedsListItem: React.FC<FeedsListItem> = ({
 
   const refOrderNo = getSubTitle(item.entity);
   const onPress = () => {
+    markEventAsRead(item.id);
     if (item.entity === 'order') {
       const orderData = item.addInfo as OrderAddInfo;
       dispatch(

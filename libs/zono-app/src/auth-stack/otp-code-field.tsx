@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Strings, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
-import { Text, View, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import {
   CodeField,
   Cursor,
@@ -19,6 +19,7 @@ import {
 import { OtpLockMessage } from './otp-lock';
 import { VerifyOtpButton } from './verify-otp-button';
 import { AuthErrorState, AuthState } from '../types';
+import { Text } from '../common';
 
 interface OtpCodeFieldProps {
   mfaStatus: boolean;

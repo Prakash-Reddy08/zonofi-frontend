@@ -86,7 +86,7 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
       fetchLatestInvoices(getInvoicePayload(selectedPrincipal, channel));
       fetchPayments(getPaymentListPyload(selectedPrincipal, channel));
     }
-  }, [channel]);
+  }, [channel?.id, channel?.customerId]);
 
   const summaryData = summaryResponse?.data?.customers?.[0];
 
@@ -156,7 +156,7 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
         style={{
           ...globalStyles.displayFlex,
           ...globalStyles.flexColumn,
-          width: '46.5%',
+          width: '45%',
           ...globalStyles.pL14,
           ...globalStyles.pB14,
         }}

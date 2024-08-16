@@ -5,7 +5,6 @@ import React from 'react';
 import {
   View,
   StyleSheet,
-  Text,
   TouchableOpacity,
   ActivityIndicator,
 } from 'react-native';
@@ -14,6 +13,7 @@ import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { Strings } from '../constants';
 import { Divider } from 'react-native-paper';
+import { Text } from './text';
 
 interface WarningModalProps {
   content: string;
@@ -34,7 +34,7 @@ export const WarningModal = forwardRef(
       cancelButtonText = Strings.CANCEL,
       primaryButtonText,
     } = props;
-    const snapPoints = React.useMemo(() => ['45%', '70%'], []);
+    const snapPoints = React.useMemo(() => ['35%'], []);
 
     return (
       <BottomSheetModalWrapper

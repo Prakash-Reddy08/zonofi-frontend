@@ -165,6 +165,7 @@ export interface BulkImportDataRecord {
   orderDate: any;
   divisionCode: any;
   itemList: any;
+  customerName: string;
 }
 
 export interface ERPMappingSuggested {
@@ -179,6 +180,12 @@ export interface ERPMappingSuggested {
   sku?: string;
   buyingPrice?: number;
   sellingPrice?: number;
+
+  packSize?: number;
+  productId?: number;
+
+  docNumber?: string;
+  customerName?: string;
 }
 
 export interface BulkImportDataMdmerror {
@@ -207,6 +214,7 @@ export interface BulkImport {
   createdAt: string;
   totalRecords: number;
   processedRecords: number;
+  notProcessedRecords: string;
   failedRecords: number;
   successfulRecords: number;
   status: BulkImportStatus;
@@ -432,10 +440,19 @@ export interface ERPUploadBatchUpdateResponse {
   records: BulkImportDataRecord[];
 }
 
-export interface DownloadErpUploadedFileRequest {
+export interface DownloadErpFileRequest {
   id: string;
   params: {
     sellerWorkspaceId: string;
     sendSSE: boolean;
+  };
+}
+
+export interface DownloadErpFileResponse {
+  sellerWorkspaceId: string;
+  data: {
+    signedUrl: {
+      signedURL: string;
+    };
   };
 }

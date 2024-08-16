@@ -6,13 +6,11 @@ import { TextInput } from '../text-input';
 import { ThemeContext } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import {
-  ChatActionType,
-  MessageAction,
-  MessagePayload,
   dispatch,
   updateSelectedMessageData,
   MessageType,
 } from '@zonofi/seller-rtk-store';
+import { ChatActionType, MessageAction, MessagePayload } from '@zonofi/common';
 
 interface TextMessageProps {
   text: string;

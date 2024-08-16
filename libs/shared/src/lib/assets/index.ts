@@ -129,10 +129,12 @@ import EditIcon from './svgs/edit-icon.svg';
 import CalendarFaded from './svgs/calender-faded.svg';
 import LockIcon from './svgs/lock.svg';
 import DownIcon from './svgs/down-icon.svg';
+import { ReactComponent as DownIconComponent } from './svgs/down-icon.svg';
 import UpIcon from './svgs/up-icon.svg';
+import { ReactComponent as UpIconComponent } from './svgs/up-icon.svg';
 import Plus from './svgs/plus.svg';
-import TrendingUp from './svgs/trending-up.svg'
-import DownLoad from './svgs/download.svg'
+import TrendingUp from './svgs/trending-up.svg';
+import DownLoad from './svgs/download.svg';
 import New from './svgs/New.svg';
 import offer from './svgs/offer.svg';
 import Special from './svgs/Special.svg';
@@ -152,8 +154,8 @@ import InfoIcon from './svgs/info-icon.svg';
 import { ReactComponent as KebabMenuIcon2 } from './svgs/Kebab-menu-icon.svg';
 import InvoiceIcon from './svgs/invoices-icon.svg';
 import OrderIcon from './svgs/orders-icon.svg';
-import orderTagIcon from './svgs/orderTag-icon.svg'
-
+import orderTagIcon from './svgs/orderTag-icon.svg';
+import { ReactComponent as TagIcon } from './svgs/orderTag-icon.svg';
 
 import { ReactComponent as CloseCross } from './svgs/close.svg';
 import handwritingFont from './svgs/thumbnails/thumbnail7083951586191850396.png';
@@ -189,21 +191,28 @@ import UploadFileIcon from './svgs/upload-file.svg';
 import LeftArrow from './svgs/left-arrow.svg';
 import MinusIcon from './svgs/minus-icon.svg';
 import IconPlus from './svgs/plus-icon.svg';
-import  ReturnIcon from './svgs/return.svg';
+import ReturnIcon from './svgs/return.svg';
 import ZotokIcon from './svgs/brand-logos/zotok.svg';
-import WhatsAppBackground from './svgs/whatsapp-background.svg'
+import WhatsAppBackground from './svgs/whatsapp-background.svg';
+import DownloadIcon from './svgs/icon-download.svg';
+import DocumentIcon from './svgs/document-icon.svg';
+import TrendingDown from './svgs/trending-down.svg'
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
 };
 
 export const SHARED_SVGS = {
-  orderTagIcon:orderTagIcon,
+  orderTagIcon: orderTagIcon,
+  TagIcon: TagIcon,
   Download: DownLoad,
   TrendingUp: TrendingUp,
+  TrendingDown: TrendingDown,
   Plus: Plus,
   UpIcon: UpIcon,
+  UpIconComponent: UpIconComponent,
   DownIcon: DownIcon,
+  DownIconComponent: DownIconComponent,
   CalendarFaded: CalendarFaded,
   EditIcon: EditIcon,
   TrashIcon: TrashIcon,
@@ -382,5 +391,7 @@ export const SHARED_SVGS = {
   offer: offer,
   Special: Special,
   Folder: Folder,
-  NoProducts
+  NoProducts,
+  DownloadIcon,
+  DocumentIcon
 };

@@ -22,12 +22,6 @@ export enum CheckOutType {
   OFFLINE = 'OFFLINE',
 }
 
-export enum ErrorVariants {
-  DANGER = 'DANGER',
-  SUCCESS = 'SUCCESS',
-  WARNING = 'WARNING',
-}
-
 export enum PaymentRequestStatusEnum {
   PENDING = 'P',
   FAILED = 'F',
@@ -92,7 +86,6 @@ export enum BrowserType {
   MOBILE = 'mobile',
   DESKTOP = 'desktop',
 }
-
 
 export enum SummaryCardType {
   CHECKIN = 'check-in',

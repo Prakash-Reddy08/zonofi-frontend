@@ -242,10 +242,17 @@ import GalleryBlue from './gallery-blue.svg';
 import PlusGreen from './plus-green.svg';
 import Upload from './upload.svg';
 import CamerIphone from './camera-iphone.svg';
+import CreateOrderSmall from './small-create-order.svg';
+import InvoiceUploadSmall from './small-invoice-upload.svg';
+import GalleryBlueSmall from './small-gallery-blue.svg';
 import TickBlack from './tick_black.svg';
 import EditBlack from './edit_black.svg';
+import CSVfile from './csv_file.svg';
+import Catalogue from './catalogue.svg';
 
 export const SVGS = {
+  CSVfile: CSVfile,
+  Catalogue: Catalogue,
   TickBlack: TickBlack,
   EditBlack: EditBlack,
   FirmEdit: FirmEdit,
@@ -496,4 +503,7 @@ export const SVGS = {
   PlusGreen,
   Upload,
   CamerIphone,
+  CreateOrderSmall,
+  InvoiceUploadSmall,
+  GalleryBlueSmall,
 };

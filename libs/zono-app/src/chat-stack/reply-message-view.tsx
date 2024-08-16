@@ -1,8 +1,6 @@
 import { TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { Text } from 'react-native';
 import {
-  MessagePayload,
   dispatch,
   getCurrentChannel,
   updateReplyingToMessage,
@@ -12,6 +10,8 @@ import Icon from 'react-native-easy-icon';
 import { ACTUAL_WIDTH, Strings } from '../constants';
 import { isOwnMessage } from '@zonofi/pubnub-common';
 import { startCase } from 'lodash';
+import { MessagePayload } from '@zonofi/common';
+import { Text } from '../common';
 
 interface ReplyMessageViewProps {
   message: MessagePayload;

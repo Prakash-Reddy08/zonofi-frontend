@@ -5,17 +5,11 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { camelCase, isEmpty, startCase, uniq } from 'lodash';
 import React from 'react';
-import {
-  Keyboard,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { Keyboard, TextInput, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { SVGS } from '../../assets';
 import { ThreeVerticalSectionsCard } from '../../bottom-navigation-stack';
-import { Tag } from '../../common';
+import { Tag, Text } from '../../common';
 import { Strings } from '../../constants';
 import { colors, globalStyles } from '../../styles';
 import { AddToOrder } from './add-to-order';

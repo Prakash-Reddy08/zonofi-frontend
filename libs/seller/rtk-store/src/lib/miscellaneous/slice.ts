@@ -6,6 +6,7 @@ import {
   Miscellaneous,
   ChannelType,
   NavigateFunctions,
+  SharedIntent,
 } from './model';
 import { EventType, Notification } from '@notifee/react-native';
 import moment from 'moment';
@@ -64,6 +65,8 @@ export const initialMiscellaneousState: Miscellaneous = {
   selectedPos: [],
   // Mobile: a flag to show salesman or seller is checked-in as distributor
   isDistributorFlow: false,
+  fromSellerAction: false,
+  sharedIntent: null,
 };
 
 export const miscellaneousSlice = createSlice({
@@ -193,6 +196,12 @@ export const miscellaneousSlice = createSlice({
     updateIsDistributorFlow(state, action: PayloadAction<boolean>) {
       state.isDistributorFlow = action.payload;
     },
+    updateSharedIntent(state, action: PayloadAction<SharedIntent>) {
+      state.sharedIntent = action.payload;
+    },
+    updatefromSellerAction(state, action: PayloadAction<boolean>) {
+      state.fromSellerAction = action.payload;
+    },
   },
 });
 
@@ -224,6 +233,8 @@ export const {
   updateSelectedPos,
   clearSelectedPos,
   updateIsDistributorFlow,
+  updatefromSellerAction,
+  updateSharedIntent,
 } = miscellaneousSlice.actions;
 
 export const getMiscellaneousSliceState = (
@@ -334,4 +345,14 @@ export const getTopHeaderHeight = createSelector(
 export const getIsDistributorFlow = createSelector(
   getMiscellaneousSliceState,
   (state) => state.isDistributorFlow
+);
+
+export const getSharedIntent = createSelector(
+  getMiscellaneousSliceState,
+  (state) => state.sharedIntent
+);
+
+export const getIsfromSellerAction = createSelector(
+  getMiscellaneousSliceState,
+  (state) => state.fromSellerAction
 );

@@ -5,23 +5,85 @@ import './section.scss';
 import '../components/components.scss';
 import AllCfaList from '../components/all-cfa-list';
 import WeekList from '../components/week-list';
+import {
+  ReportsState,
+  useAppSelector,
+  useGetLoggedInUserType,
+  useDownloadCfaReportsMutation,
+  getPrincipalWorkspaceDetails,
+  ListInputItemOptions,
+  getSelectedFilterIds,
+  getAppliedFilters,
+} from '@zonofi/seller-rtk-store';
+import moment from 'moment';
 
-const Header = () => {
+interface HeaderProps {
+  reportsData: ReportsState;
+}
+export const Header: React.FC<HeaderProps> = ({ reportsData }) => {
   const { theme } = useContext(ThemeContext);
   const [openTimeFrame, setOpenTimeFrame] = useState(false);
   const [openCfaList, setOpenCfaList] = useState(false);
   const [openWeekList, setOpenWeekList] = useState(false);
+  const currentUser = useAppSelector(useGetLoggedInUserType);
+  const loggedInUserType = useGetLoggedInUserType();
+  const sellerWorkspaceId = useAppSelector(
+    getPrincipalWorkspaceDetails
+  ).sellerId;
+  const appliedFilters = useAppSelector(getAppliedFilters);
+
+  const [downloadCfaReports, downloadCfaReportsResponse] =
+    useDownloadCfaReportsMutation();
+
+
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+
+  React.useEffect(() => {
+    if (
+      downloadCfaReportsResponse?.isSuccess &&
+      downloadCfaReportsResponse?.data
+    ) {
+      const blob = new Blob([downloadCfaReportsResponse?.data], {
+        type: 'text/csv',
+      });
+      const filename = `${'dsnjc'}.csv`;
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+  }, []);
+
+  const getUser = () => {
+    switch (currentUser) {
+      case 'cfa':
+        return 'CFA';
+      case 'principal':
+        return 'Seller';
+      default:
+        break;
+    }
+    return '';
+  };
 
   const timeFrame = [
-    { id: '1', name: 'Morning' },
-    { id: '2', name: 'Evening' },
+    { id: '1', name: 'Morning', value: '12am to 1pm' },
+    { id: '2', name: 'Evening', value: '1pm to 12am' },
   ];
 
   const TimeFrame = () => {
     return (
-      <>
+      <div className="option">
         {timeFrame.map((item) => (
-          <div className="option-list-item">
+          <div
+            className="option-item"
+            onClick={() => {
+              reportsData?.setTimeFrame(item.name);
+              setOpenTimeFrame(false);
+            }}
+          >
             <span
               style={{
                 ...theme.fontConfig.regular,
@@ -29,12 +91,18 @@ const Header = () => {
                 color: '#414854',
               }}
             >
-              {item.name}
+              {`${item.name} (${item.value})`}
             </span>
           </div>
         ))}
-      </>
+      </div>
     );
+  };
+
+  const style = {
+    ...theme.fontConfig.regular,
+    fontSize: '12px',
+    color: '#091E42',
   };
 
   return (
@@ -47,35 +115,62 @@ const Header = () => {
           alignSelf: 'center',
         }}
       >
-        Reports
+        {`${getUser()} Order Report`}
       </span>
       <div className="header-left">
-        <ReportDropDown
+        {/* <ReportDropDown
           open={openTimeFrame}
           width="150px"
-          value={<div>Time frame</div>}
+          value={<span style={style}>{reportsData.timeFrame}</span>}
           onOpen={() => {
             setOpenTimeFrame(!openTimeFrame);
           }}
           optionList={<TimeFrame />}
-        />
-        <ReportDropDown
+        /> */}
+        {/* <ReportDropDown
           open={openCfaList}
-          value={<div>All CFa</div>}
+          value={<span style={style}>All CFa</span>}
           onOpen={() => {
             setOpenCfaList(!openCfaList);
           }}
-          optionList={<AllCfaList />}
-        />
+          optionList={
+            <AllCfaList
+              reportsData={reportsData}
+              cfaList={[]}
+              onApplyClick={(options) => {
+                reportsData?.setSelectedCfaList(options)
+                setOpenCfaList(!openCfaList);
+              }}
+            />
+          }
+        /> */}
         <ReportDropDown
           open={openWeekList}
-          value={<div>Today</div>}
+          value={<span style={style}>Today</span>}
           onOpen={() => {
             setOpenWeekList(!openWeekList);
           }}
           optionList={<WeekList />}
         />
-        <button className="download-button">
+        <button
+          className="download-button"
+          onClick={() => {
+            downloadCfaReports({
+              endDate: moment(reportsData?.dateSelectionRange?.endDate)
+                .format('YYYY-MM-DD')
+                .toString(),
+              startDate: moment(reportsData?.dateSelectionRange?.startDate)
+                .format('YYYY-MM-DD')
+                .toString(),
+              sellerWorkspaceId,
+              ...(loggedInUserType === 'principal'
+                ? {
+                    cfaIds: getSelectedIds(ListInputItemOptions.cfa) ?? [],
+                  }
+                : { inviteIds: [] }),
+            });
+          }}
+        >
           <img alt="download" src={SHARED_SVGS.Download} />
           <span
             style={{

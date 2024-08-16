@@ -7,13 +7,13 @@ import Animated, {
   useAnimatedProps,
   useAnimatedStyle,
   useDerivedValue,
-  withSpring,
   withTiming,
 } from 'react-native-reanimated';
 import { Path, Svg } from 'react-native-svg';
 import { colors, globalStyles } from '../styles';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { ACTUAL_HEIGHT } from '../constants';
+import { Text } from '../common';
 
 interface SvgStepperElementProps {
   stepped: boolean;

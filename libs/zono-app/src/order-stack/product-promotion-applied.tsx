@@ -1,9 +1,9 @@
-import { LineData, POLines, Scheme } from '@zonofi/seller-rtk-store';
+import { Scheme } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import { SchemeTypes } from '../types';
 import { Strings } from '../constants';
-import { Text } from 'react-native';
 import { colors, globalStyles } from '../styles';
+import { Text } from '../common';
 
 interface ProductPromotionProps {
   scheme: Scheme;

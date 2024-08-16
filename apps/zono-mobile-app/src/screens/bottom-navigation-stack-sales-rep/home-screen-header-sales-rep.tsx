@@ -1,6 +1,6 @@
 import React from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import {
   getLinkedWorkspaces,
   getSelectedPrincipalAccount,
@@ -12,6 +12,7 @@ import Icon from 'react-native-easy-icon';
 import {
   Avatar,
   NofiticationBell,
+  Text,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';

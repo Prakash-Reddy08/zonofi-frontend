@@ -1,0 +1,14 @@
+<svg id="icons8-bill" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="14.267" height="18.726" viewBox="0 0 14.267 18.726">
+  <defs>
+    <linearGradient id="linear-gradient" x1="0.5" y1="0.23" x2="0.5" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#76d1f9"/>
+      <stop offset="1" stop-color="#14abe0"/>
+    </linearGradient>
+  </defs>
+  <path id="Path_345340" data-name="Path 345340" d="M8,3H22.267V21.726H8Z" transform="translate(-8 -3)" fill="url(#linear-gradient)"/>
+  <path id="Path_345341" data-name="Path 345341" d="M8,11H22.267v.5H8ZM8,23.516H22.267v.5H8Z" transform="translate(-8 -8.145)" fill="#9ae7ff"/>
+  <g id="Group_364639" data-name="Group 364639" transform="translate(1.071 1.071)">
+    <path id="Path_345342" data-name="Path 345342" d="M11,15h.925v.714H11Zm1.849,0H18.4v.714H12.849Zm8.784,0h1.849v.714H21.634ZM11,16.427h.925v.714H11Zm1.849,0h2.774v.714H12.849Zm8.784,0h1.849v.714H21.634ZM11,17.855h.925v.714H11Zm1.849,0h5.086v.714H12.849Zm8.784,0h1.849v.714H21.634ZM11,19.282h.925V20H11Zm1.849,0h6.01V20h-6.01Zm8.784,0h1.849V20H21.634ZM11,20.71h.925v.714H11Zm1.849,0h3.236v.714H12.849Zm8.784,0h1.849v.714H21.634Z" transform="translate(-11 -9.919)" fill="#086c99"/>
+    <path id="Path_345343" data-name="Path 345343" d="M15,6h9.133v.921H15Zm9.133,15.663h1.923v.921H24.133Zm-5.768,0h4.326v.921H18.365Z" transform="translate(-13.573 -6)" fill="#086c99"/>
+  </g>
+</svg>

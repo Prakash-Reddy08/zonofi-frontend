@@ -1,18 +1,19 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { ColumnMapping, Customers, Invoices, Products } from '../views';
 import { MasterEnum, MasterToStepperEnum } from '../model';
-import { ErpUploadBatchDetailsResponse } from '@zonofi/seller-rtk-store';
+import {
+  ErpUploadBatchDetailsResponse,
+  ListErpUploadsStatus,
+} from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
 
 export const useERPDataSyncPreview = (
   erpBatchDetailsAPIResponse: ErpUploadBatchDetailsResponse,
   erpBatchDetailsSuccess: boolean
 ) => {
+  const { theme } = useContext(ThemeContext);
   const [steps, setSteps] = useState<string[]>([]);
   const [activeStep, setActiveStep] = useState<string>();
-
-  const onSkipStep = () => {
-    setActiveStep(steps[steps?.indexOf(activeStep) + 1]);
-  };
 
   const onContinue = () => {
     setActiveStep(steps[steps?.indexOf(activeStep) + 1]);
@@ -38,7 +39,6 @@ export const useERPDataSyncPreview = (
       case 'Customers':
         return (
           <Customers
-            onSkipStep={onSkipStep}
             onContinue={onContinue}
             uploadBatchId={
               erpBatchDetailsAPIResponse?.records?.filter(
@@ -50,7 +50,6 @@ export const useERPDataSyncPreview = (
       case 'Products':
         return (
           <Products
-            onSkipStep={onSkipStep}
             onContinue={onContinue}
             uploadBatchId={
               erpBatchDetailsAPIResponse?.records?.filter(
@@ -93,6 +92,60 @@ export const useERPDataSyncPreview = (
     return orderedEntitySteps;
   };
 
+  const getErpStatusTag = (status: ListErpUploadsStatus) => {
+    switch (status) {
+      case ListErpUploadsStatus.PREPARING:
+      case ListErpUploadsStatus.CONFIRMED:
+      case ListErpUploadsStatus.PROCESSING:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+              ...theme.fontConfig.medium,
+            }}
+          >
+            PROCESSING
+          </span>
+        );
+      case ListErpUploadsStatus.READY_TO_PROCESS:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+              ...theme.fontConfig.medium,
+            }}
+          >
+            READY
+          </span>
+        );
+      case ListErpUploadsStatus.COMPLETED:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+              ...theme.fontConfig.medium,
+            }}
+          >
+            COMPLETED
+          </span>
+        );
+      default:
+        return <>-</>;
+    }
+  };
+
   useEffect(() => {
     if (
       erpBatchDetailsSuccess &&
@@ -123,7 +176,7 @@ export const useERPDataSyncPreview = (
     activeStep,
     setActiveStep,
     getActiveStep,
-    onSkipStep,
     onContinue,
+    getErpStatusTag,
   };
 };

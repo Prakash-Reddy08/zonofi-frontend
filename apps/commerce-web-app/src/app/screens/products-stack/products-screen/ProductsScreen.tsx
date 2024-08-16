@@ -1281,6 +1281,7 @@ export const ProductsScreen: React.FC = () => {
                    : []
                }
              />
+             
              <AppliedSmartFilterView
                extraJSXElements={{
                  left:

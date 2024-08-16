@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   ActivityIndicator,
   StyleProp,
@@ -10,6 +9,7 @@ import {
 } from 'react-native';
 import { colors, fonts, globalStyles } from '../styles';
 import { ACTUAL_WIDTH } from '../constants';
+import { Text } from '../common';
 
 /* eslint-disable-next-line */
 export interface IconInfoBoxProps {

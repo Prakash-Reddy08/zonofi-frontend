@@ -2,7 +2,7 @@ import { TouchableOpacity, ViewStyle } from 'react-native';
 import { StyleProp } from 'react-native';
 import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { Text } from 'react-native';
+import { Text } from '../common';
 
 interface IconTextChipProps {
   icon: JSX.Element;

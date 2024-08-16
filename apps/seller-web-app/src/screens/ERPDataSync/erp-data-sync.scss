@@ -68,9 +68,9 @@
   border-radius: 10px;
 }
 
-// .erp-data-sync-disabled {
-// filter: grayscale(100%);
-// }
+.erp-data-sync-disabled {
+filter: grayscale(100%);
+}
 
 .erp-data-sync-selected-tick {
   position: absolute;
@@ -208,4 +208,18 @@
   line-height: 1;
   gap: 4px;
   cursor: pointer;
+}
+
+.erp-data-sync-list-download-btn {
+  display: flex;
+  justify-content: center;
+}
+
+.erp-data-sync-list-download {
+  cursor: pointer;
+  padding: 6px;
+}
+
+.erp-data-sync-list-download:hover {
+  background-color: #4481b41f;
 }

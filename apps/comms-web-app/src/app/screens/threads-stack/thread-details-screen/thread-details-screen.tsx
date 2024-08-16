@@ -75,7 +75,7 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
     };
     fetchCustomerSearchList(customerPayload);
     setSelectedTab(SelectedTabEnum.DETAILS);
-  }, [channel]);
+  }, [channel?.id]);
 
   useEffect(() => {
     if (toastMsg) {

@@ -1,14 +1,9 @@
-import {
-  StyleProp,
-  Text,
-  TouchableOpacity,
-  View,
-  ViewStyle,
-} from 'react-native';
+import { StyleProp, TouchableOpacity, View, ViewStyle } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { Category } from '@zonofi/seller-rtk-store';
 import React from 'react';
+import { Text } from '../common';
 
 interface CategoryChipProps {
   filterText: string;

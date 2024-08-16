@@ -500,7 +500,8 @@ export type BulkImportsColumnKey =
   | 'processed'
   | 'uploaded'
   | 'failed'
-  | 'taskStatus';
+  | 'taskStatus'
+  | 'notProcessedRecords';
 
 export type BulkProductColumnKey =
   | 'productName'
@@ -1082,7 +1083,8 @@ export type TableKey =
   | 'paymentRequest'
   | 'category'
   | 'principalAddProductToOrder'
-  | 'mappingReport';
+  | 'mappingReport'
+  | 'bulkInvoiceUpload';
 
 export type BankAccountColumnKey =
   | 'bankName'

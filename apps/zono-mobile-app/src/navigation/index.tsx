@@ -1,19 +1,20 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { NavigationContainer } from '@react-navigation/native';
 import { AuthStack } from './auth-stack';
-import { Linking, Text } from 'react-native';
+import { Linking } from 'react-native';
 import { QuickLinksStack } from './quick-links-stack';
 import {
   ConnectivityComponent,
-  InviteUserType,
+  SharedIntentModal,
+  Text,
   ZONOAPPROUTES,
   extractIdsFromUrl,
   navigationRef,
   useNotificationServices,
+  useShareIntent,
 } from '@zonofi/zono-app';
 import { CartStack } from './cart-stack';
 import { OrderStack } from './order-stack';
-import { ReturnStack } from './returns-stack';
 import { AccountStack } from './account-stack';
 import {
   dispatch,
@@ -22,9 +23,11 @@ import {
   getWorkspace,
   updateChannelMemberInvite,
   useAppSelector,
-  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
+import {
+  BottomSheetModal,
+  BottomSheetModalProvider,
+} from '@gorhom/bottom-sheet';
 import { SplashScreen } from '../app/SplashScreen';
 import { RootStackParamList } from './stack-param-list';
 import {
@@ -40,6 +43,7 @@ import React, { useEffect } from 'react';
 import moment from 'moment-timezone';
 import { CustomerStack } from './customer-stack';
 import { SellerActionStack } from './seller-action-stack';
+import NewRelic from 'newrelic-react-native-agent';
 
 const RootStack = createNativeStackNavigator<RootStackParamList>();
 
@@ -53,43 +57,7 @@ export const AuthNavigator = () => {
   );
 };
 
-export const MainAppNavigator = () => {
-  return (
-    <RootStack.Group screenOptions={{ headerShown: false }}>
-      <RootStack.Screen
-        name={ZONOAPPROUTES.SIDE_DRAWER_STACK}
-        component={SideDrawerStack}
-      />
-      <RootStack.Screen
-        name={ZONOAPPROUTES.NOTIFICATION_ENABLE_SCREEN}
-        component={NotificationEnableScreen}
-      />
-      <RootStack.Screen
-        name={ZONOAPPROUTES.QUICK_LINKS_STACK}
-        component={QuickLinksStack}
-      />
-      <RootStack.Screen name={ZONOAPPROUTES.CART_STACK} component={CartStack} />
-      <RootStack.Screen
-        name={ZONOAPPROUTES.ORDER_STACK}
-        component={OrderStack}
-      />
-      <RootStack.Screen
-        name={ZONOAPPROUTES.RETURNS_STACK}
-        component={ReturnStack}
-      />
-      <RootStack.Screen
-        name={ZONOAPPROUTES.ACCOUNT_STACK}
-        component={AccountStack}
-      />
-      <RootStack.Screen
-        name={ZONOAPPROUTES.THREADS_STACK}
-        component={ThreadsStack}
-      />
-    </RootStack.Group>
-  );
-};
-
-export const SalesAppNavigator = () => {
+export const AppNavigator = () => {
   return (
     <RootStack.Group screenOptions={{ headerShown: false }}>
       <RootStack.Screen
@@ -113,10 +81,10 @@ export const SalesAppNavigator = () => {
         name={ZONOAPPROUTES.ORDER_STACK}
         component={OrderStack}
       />
-      <RootStack.Screen
+      {/* <RootStack.Screen
         name={ZONOAPPROUTES.RETURNS_STACK}
         component={ReturnStack}
-      />
+      /> */}
       <RootStack.Screen
         name={ZONOAPPROUTES.ACCOUNT_STACK}
         component={AccountStack}
@@ -137,21 +105,17 @@ export const SalesAppNavigator = () => {
   );
 };
 
-export const AppNavigator = () => {
-  const loggedInUserType = useGetLoggedInUserType();
-  const isNotDistributor = loggedInUserType !== InviteUserType.DISTRIBUTOR;
-
-  return isNotDistributor ? SalesAppNavigator() : MainAppNavigator();
-};
-
 export const RootNavigator = () => {
   const linking = {
     prefixes: [UltimateConfig.NX_APP_ENDPOINT],
   };
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const userId = useAppSelector(getUserData)?.id;
-
   const workspace = useAppSelector(getWorkspace);
+  const shareFileRef = React.useRef<BottomSheetModal>(null);
+  const showShareFileModal = () => {
+    shareFileRef.current?.present();
+  };
 
   useEffect(() => {
     if (workspace?.timeZone) {
@@ -171,6 +135,8 @@ export const RootNavigator = () => {
   }, [userId]);
 
   const { onMessagingInitialNotification } = useNotificationServices();
+
+  useShareIntent({ onUpdateIntent: showShareFileModal });
 
   useEffect(() => {
     const getUrl = async () => {
@@ -194,6 +160,7 @@ export const RootNavigator = () => {
       fallback={<Text>Loading ...</Text>}
       linking={linking}
       onReady={onMessagingInitialNotification}
+      onStateChange={NewRelic.onStateChange}
     >
       <PubNubProvider client={pubnub}>
         <BottomSheetModalProvider>
@@ -209,6 +176,7 @@ export const RootNavigator = () => {
             {isAuthenticated ? AppNavigator() : AuthNavigator()}
           </RootStack.Navigator>
           <ConnectivityComponent />
+          <SharedIntentModal ref={shareFileRef} />
         </BottomSheetModalProvider>
       </PubNubProvider>
     </NavigationContainer>

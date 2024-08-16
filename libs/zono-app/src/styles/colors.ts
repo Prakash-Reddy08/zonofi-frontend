@@ -99,6 +99,7 @@ const common = {
   slategray80Opacity: '#767D93CC',
   mediumGrey: '#8896A8',
   darkGrey: '#626F86',
+  darkGrey70: '#626f86b3',
   red: 'rgba(255, 0, 0, 1)',
   red10Opacity: 'rgba(255, 0, 0, 0.1)',
   red70Opacity: '#DD360C',

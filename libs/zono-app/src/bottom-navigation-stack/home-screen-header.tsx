@@ -1,8 +1,8 @@
 import React from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, globalStyles } from '../styles';
-import { Text, TouchableOpacity, View } from 'react-native';
-import { Avatar } from '../common';
+import { TouchableOpacity, View } from 'react-native';
+import { Avatar, Text } from '../common';
 import {
   getLinkedWorkspaces,
   getSelectedPrincipalAccount,

@@ -1,6 +1,7 @@
 import React from 'react';
-import { View, Text, TextStyle, ViewStyle } from 'react-native';
+import { View, TextStyle, ViewStyle } from 'react-native';
 import { colors, globalStyles } from '../styles';
+import { Text } from '../common';
 
 /* eslint-disable-next-line */
 export interface OrderSummaryCardProps {

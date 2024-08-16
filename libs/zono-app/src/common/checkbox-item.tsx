@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { Pressable, Text } from 'react-native';
+import { Pressable } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { AnimatedCheckbox } from './animated-checkbox';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
+import { Text } from './text';
 
 interface CheckBoxItemProps {
   text: string;

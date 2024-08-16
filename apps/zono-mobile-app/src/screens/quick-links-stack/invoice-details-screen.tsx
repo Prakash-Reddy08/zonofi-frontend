@@ -9,6 +9,7 @@ import {
   OrderedProductsListItem,
   SVGS,
   Strings,
+  Text,
   TopHeader,
   colors,
   getDocTypeIcon,
@@ -18,7 +19,6 @@ import {
   ActivityIndicator,
   Image,
   ScrollView,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';

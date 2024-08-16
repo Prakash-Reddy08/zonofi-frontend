@@ -2,13 +2,12 @@ var ncp = require('ncp').ncp;
 
 module.exports = {
   on_env: async function (env) {
-    const basePath = `./config/${env.APP}`;
+    const basePath = `./config/mobile`;
     const environmentsBasePath = `${basePath}/environments/${env.NX_ENV}`;
     const configCommonBasePath = `${basePath}/common`;
 
-    console.log(
-      `Running rnuc for this app ${env.APP} and this environment ${env.NX_ENV}`
-    );
+    console.log(`Running rnuc for this environment ${env.NX_ENV}`);
+
     //Android
     //Replace Google-Serives Json
     const googleServicesSourceEnvironmentFile = `${environmentsBasePath}/google-services.json`;

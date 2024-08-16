@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
 import moment from 'moment';
 import { PaymentInvoiceView } from './payment-invoice-view';
 import {
@@ -17,15 +17,15 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
+import { Text } from '../../common';
 
 interface FromInvoicesRequestViewProps {
   navigation: any;
-  channelName?: string;
 }
 
 export const FromInvoicesRequestView: React.FC<
   FromInvoicesRequestViewProps
-> = ({ navigation, channelName }) => {
+> = ({ navigation }) => {
   useEffect(() => {
     dispatch(updateAllSelectedItem({}));
   }, []);
@@ -42,7 +42,6 @@ export const FromInvoicesRequestView: React.FC<
   const handleContinuePress = () => {
     navigation.navigate(ZONOAPPROUTES.PAYMENT_FROM_INVOICES_SCREEN, {
       data: allSelectedItems,
-      channelName: channelName,
     });
   };
 
@@ -53,7 +52,6 @@ export const FromInvoicesRequestView: React.FC<
           placeholder={Strings.SEARCH}
           hideCancel
           showSearchIcon
-          onChangeText={() => {}}
           placeholderTextColor={colors['lightTheme'].textSecondary}
           placeHolderStyle={[
             globalStyles.ttHovesMedium16,
