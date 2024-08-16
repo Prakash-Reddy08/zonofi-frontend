@@ -715,11 +715,14 @@ export type SellerActionStackParamList = {
     customerId?: string;
     orderNumber?: string;
     orderId?: string;
-    isFromSharedIntent?: string;
+    file?: {
+      uri: string;
+      type: string;
+    };
   };
   PaymentRequestScreen: { initialPage?: number };
-  PaymentAddQRScreen: { channelName: string; data?: any };
-  PaymentFromInvoicesScreen: { data: any[]; channelName: string };
+  PaymentAddQRScreen: { data?: any };
+  PaymentFromInvoicesScreen: { data?: any[] };
   ListScreen: {
     screenName: string;
     type: string;

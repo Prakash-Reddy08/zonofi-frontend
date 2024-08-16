@@ -21,17 +21,17 @@ import {
   ReportsState,
   useAppSelector,
   useCustomerCfaReportMutation,
+  CustomerCfaReport,
 } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
 import moment from 'moment';
 
 interface TableSectionProps {
   reportsData: ReportsState;
-  onChange: (key: string, val: any) => void;
 }
 
 const TableSection = (props: TableSectionProps) => {
-  const { reportsData, onChange } = props;
+  const { reportsData } = props;
   const [openCalender, setOpenCalender] = useState(false);
   const { theme } = useContext(ThemeContext);
   const workSpaceId = useAppSelector(getWorkspaceId);
@@ -46,6 +46,13 @@ const TableSection = (props: TableSectionProps) => {
     SHARED_SVGS.SortIcon,
     ''
   );
+  const [pageNo, setPageNo] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
+
+  const onSelectPage = (pageSize: number) => {
+    setPageSize(pageSize);
+    setPageNo(1);
+  };
 
   const getString = (text: string, fontSize?: string) => {
     return (
@@ -80,8 +87,8 @@ const TableSection = (props: TableSectionProps) => {
     );
   };
 
-  const getTavbleData = () => {
-    return reportResponse?.data?.map((item) => ({
+  const getTableData = (data: CustomerCfaReport[]) => {
+    return data?.map((item) => ({
       cfa: getString(item.sellerworkspacename),
       tags: getTag(item.slot),
       skuCode: getString(item.sku),
@@ -94,12 +101,12 @@ const TableSection = (props: TableSectionProps) => {
   };
   useEffect(() => {
     reportReq({
-      // startDate: moment(reportsData.date.startDate)
-      //   .format('YYYY-MM-DD')
-      //   .toString(),
-      startDate: '2024-08-01',
-      endDate: '2024-08-08',
-      // endDate: moment(reportsData.date.endDate).format('YYYY-MM-DD').toString(),
+      startDate: moment(reportsData?.dateSelectionRange?.startDate)
+        .format('YYYY-MM-DD')
+        .toString(),
+      endDate: moment(reportsData?.dateSelectionRange?.endDate)
+        .format('YYYY-MM-DD')
+        .toString(),
       sellerWorkspaceId: workSpaceId,
       slot:
         getSelectedIds(ListInputItemOptions.tags)[0] === '1'
@@ -109,19 +116,13 @@ const TableSection = (props: TableSectionProps) => {
           : '',
       cfaId: getSelectedIds(ListInputItemOptions.cfa)[0],
     });
-  }, [reportsData, appliedFilters.listInputItem, workSpaceId]);
-
-  useEffect(() => {
-    const selectedDateFilters = appliedFilters?.calendarInputItem
-      ? Object.entries(appliedFilters.calendarInputItem).flat(1)
-      : [''];
-    if (selectedDateFilters[0]?.length === 0) {
-      onChange('date', {
-        startDate: new Date(moment().format('YYYY-MM-DD')),
-        endDate: new Date(moment().format('YYYY-MM-DD')),
-      });
-    }
-  }, [appliedFilters.calendarInputItem]);
+  }, [
+    reportsData,
+    appliedFilters.listInputItem,
+    workSpaceId,
+    pageNo,
+    pageSize,
+  ]);
 
   return (
     <div className="table-section">
@@ -135,14 +136,14 @@ const TableSection = (props: TableSectionProps) => {
           right={['search', 'filter', 'calendar', 'break', 'pagination']}
           heading={{ text: 'All CFA’s' }}
           pagination={{
-            startRecord: 0,
-            endRecord: 10,
-            totalRecords: 20,
-            setPageNo: () => {},
-            pageNo: 1,
-            lastPage: 2,
-            setPageSize: () => {},
-            pageSize: 5,
+            startRecord: reportResponse?.data?.startRecord,
+            endRecord: reportResponse?.data?.endRecord,
+            totalRecords: reportResponse?.data?.totalRecords,
+            setPageNo: setPageNo,
+            pageNo: pageNo ?? 1,
+            lastPage: Math.ceil(reportResponse?.data?.totalRecords / pageSize) ?? 20,
+            pageSize: pageSize ?? 20,
+            setPageSize: onSelectPage,
           }}
           search={{
             placeholderText: 'Search',
@@ -154,12 +155,8 @@ const TableSection = (props: TableSectionProps) => {
             ],
           }}
           calendar={{
-            dateSelectionRange: reportsData.date,
-            setDateSelectionRange: ({ startDate, endDate }) =>
-              onChange('date', {
-                startDate: startDate,
-                endDate: endDate,
-              }),
+            dateSelectionRange: reportsData.dateSelectionRange,
+            setDateSelectionRange: reportsData.setDateSelectionRange,
             open: openCalender,
             setOpen: setOpenCalender,
           }}
@@ -174,7 +171,7 @@ const TableSection = (props: TableSectionProps) => {
         ) : (
           <AllInclusiveTable
             columns={columns}
-            data={getTavbleData() || []}
+            data={getTableData(reportResponse?.data?.data ?? [])}
             wrapperClassName={'fixActionColumn'}
           />
         )}

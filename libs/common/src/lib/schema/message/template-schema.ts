@@ -10,12 +10,10 @@ export const componentTypeSchema = z.union([
 export const paramsTypeSchema = z.union([
   z.literal('header'),
   z.literal('body'),
-  z.literal('button'),
+  z.union([z.literal('button'), z.literal('buttons')]),
 ]);
 
 const formatTypeSchema = z.union([z.literal('IMAGE'), z.literal('DOCUMENT')]);
-
-const buttonTypeSchema = z.union([z.literal('URL'), z.literal('QUICK_REPLY')]);
 
 export const parameterTypeSchema = z.union([
   z.literal('image'),
@@ -32,7 +30,7 @@ const exampleSchema = z.object({
 const buttonSchema = z.object({
   url: z.string().optional(),
   text: z.string(),
-  type: buttonTypeSchema,
+  type: z.string(),
   example: z.array(z.string()).optional(),
 });
 
@@ -71,6 +69,52 @@ export const templateComponents = z.array(componentSchema);
 export const templateSchema = z.object({
   params: templateParams,
   components: templateComponents,
+});
+
+export const templateSchemaV2 = z.object({
+  components: z.array(
+    z.object({
+      type: paramsTypeSchema,
+      parameters: z.array(parameterSchema).optional(),
+      buttons: z.array(buttonSchema).optional(),
+    })
+  ),
+  name: z.string(),
+  language: z.object({
+    code: z.string(),
+  }),
+});
+
+export const transformSchema = templateSchemaV2.transform((template) => {
+  const { name, components } = template;
+
+  const updatedComponents = components.map(({ type, parameters, buttons }) => {
+    const textParameters =
+      parameters?.filter(({ type }) => type === 'text') || [];
+    const imageParameters =
+      parameters?.filter(({ type }) => type === 'image') || [];
+    const docParameters =
+      parameters?.filter(({ type }) => type === 'document') || [];
+
+    return {
+      type: type.toUpperCase(),
+      buttons,
+      text: textParameters.map((_, index) => `{{${index + 1}}}`).join(' '),
+      format:
+        imageParameters?.length > 0
+          ? 'IMAGE'
+          : docParameters?.length > 0
+          ? 'DOCUMENT'
+          : undefined,
+    };
+  });
+
+  const params = components.map(({ type, parameters = [] }) => ({
+    type,
+    parameters,
+  }));
+
+  return { [name]: { components: updatedComponents, params } };
 });
 
 export const messageTemplateSchema = z.record(templateSchema);

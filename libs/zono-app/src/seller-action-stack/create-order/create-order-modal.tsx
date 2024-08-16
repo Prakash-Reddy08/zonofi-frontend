@@ -35,7 +35,7 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import DocumentPicker from 'react-native-document-picker';
 import { v4 as uuidv4 } from 'uuid';
-import ImagePicker from 'react-native-image-crop-picker';
+import ImagePicker, { Options } from 'react-native-image-crop-picker';
 
 interface CreateOrderModalProps {
   ref: React.ForwardedRef<BottomSheetModalMethods>;
@@ -43,11 +43,13 @@ interface CreateOrderModalProps {
 }
 
 const { width } = Dimensions.get('screen');
-const pickerProps = {
+// Configuration object for ImagePicker
+const imagePickerConfig = {
   width: width * 0.5,
   height: width * 0.5,
-  cropping: true,
+  cropping: false,
   freeStyleCropEnabled: true,
+  mediaType: 'photo',
 };
 
 export const CreateOrderModal = React.forwardRef(
@@ -72,18 +74,6 @@ export const CreateOrderModal = React.forwardRef(
       ref.current?.close();
     };
 
-    const errorToast = () => {
-      dispatch(
-        showToast({
-          type: ErrorVariants.DANGER,
-          message: 'Something went wrong!',
-          canDisplay: true,
-          responseStatus: '',
-        })
-      );
-      setloading(false);
-    };
-
     const onCSVFilePRess = async () => {
       setloading(true);
       try {
@@ -106,7 +96,14 @@ export const CreateOrderModal = React.forwardRef(
         };
         onUploadDoc(file, activity);
       } catch (error) {
-        errorToast();
+        dispatch(
+          showToast({
+            type: ErrorVariants.DANGER,
+            message: 'Something went wrong!',
+            canDisplay: true,
+            responseStatus: '',
+          })
+        );
       }
     };
 
@@ -123,7 +120,14 @@ export const CreateOrderModal = React.forwardRef(
           onUploadError
         );
       } catch (err) {
-        errorToast();
+        dispatch(
+          showToast({
+            type: ErrorVariants.DANGER,
+            message: 'Something went wrong!',
+            canDisplay: true,
+            responseStatus: '',
+          })
+        );
       }
     };
 
@@ -132,7 +136,14 @@ export const CreateOrderModal = React.forwardRef(
     };
 
     const onUploadError = (error: any) => {
-      errorToast();
+      dispatch(
+        showToast({
+          type: ErrorVariants.DANGER,
+          message: 'Something went wrong!',
+          canDisplay: true,
+          responseStatus: '',
+        })
+      );
       onModalClose();
     };
 
@@ -158,23 +169,44 @@ export const CreateOrderModal = React.forwardRef(
           });
         }, 500);
       } catch (error) {
-        errorToast();
+        dispatch(
+          showToast({
+            type: ErrorVariants.DANGER,
+            message: 'Something went wrong!',
+            canDisplay: true,
+            responseStatus: '',
+          })
+        );
       }
     };
 
     const onChooseFromDevice = async () => {
       try {
-        ImagePicker.openPicker(pickerProps).then(onUploadPic);
+        ImagePicker.openPicker(imagePickerConfig as Options).then(onUploadPic);
       } catch (error) {
-        errorToast();
+        dispatch(
+          showToast({
+            type: ErrorVariants.DANGER,
+            message: 'Something went wrong!',
+            canDisplay: true,
+            responseStatus: '',
+          })
+        );
       }
     };
 
     const onTakePhoto = () => {
       try {
-        ImagePicker.openCamera(pickerProps).then(onUploadPic);
+        ImagePicker.openCamera(imagePickerConfig as Options).then(onUploadPic);
       } catch (error) {
-        errorToast();
+        dispatch(
+          showToast({
+            type: ErrorVariants.DANGER,
+            message: 'Something went wrong!',
+            canDisplay: true,
+            responseStatus: '',
+          })
+        );
       }
     };
 

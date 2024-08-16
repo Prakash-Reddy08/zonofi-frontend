@@ -38,7 +38,7 @@ export const principalOrderConfig: Record<
   },
   Ztag:{
     name:"Tags",
-    alignment:'flex-end'
+    alignment:'flex-start'
 
   },
   invoiceNo: {

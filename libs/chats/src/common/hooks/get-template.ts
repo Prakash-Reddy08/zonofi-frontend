@@ -32,6 +32,9 @@ import {
   PaymentInvoiceData,
   invoiceArraySchema,
   ImageFileExtentions,
+  transformSchema,
+  templateSchemaV2,
+  isWeb,
 } from '@zonofi/common';
 import moment from 'moment';
 import { isArray, isEmpty, isUndefined } from 'lodash';
@@ -43,9 +46,20 @@ interface TemplateButtons {
   color?: string;
   condition: boolean;
   isLoading?: boolean;
+  disabled?: boolean;
 }
 
 const TemplateComponentsMap: Record<TemplateKeys, TemplateComponents> = {
+  payment_received: [
+    {
+      type: 'HEADER',
+      format: 'IMAGE',
+    },
+    {
+      text: "🏠 {{6}}\n--------------------------------------------\nThanks for making the payment! We'll confirm the receipt shortly\n \nYour Payment Details:\n \n🗓️Date: {{1}}\n💲Amount Received: {{2}}\n🏛️Bank Transaction Id: {{3}}\n🆔UPI ID: {{4}}\n🔁UPI Transaction Id: {{5}}\n\nTeam {{6}}",
+      type: 'BODY',
+    },
+  ],
   billed_order: [
     {
       type: 'HEADER',
@@ -202,12 +216,18 @@ const TemplateButtonsMap = (
     text: 'Confirm Payment Received',
     onPress: () => onButtonPress('confirm_payment', props),
     condition: isDistrbutor,
+    disabled: Object.keys((props as MessageEnvelope).actions || {}).includes(
+      'confirmPayment'
+    ),
   },
   reject_payment: {
     text: 'Payment Not Received',
     onPress: () => onButtonPress('reject_payment', props),
     color: '#EA0500',
     condition: isDistrbutor,
+    disabled: Object.keys((props as MessageEnvelope).actions || {}).includes(
+      'rejectPayment'
+    ),
   },
   review_invoice: {
     text: 'Review Invoices',
@@ -217,16 +237,19 @@ const TemplateButtonsMap = (
 });
 
 const TemplateTypeButtonsMap: Record<TemplateKeys, TemplateButtonKeys[]> = {
-  billed_order: ['view_order', 'view_invoice', 'download_invoice'],
+  billed_order: isWeb()
+    ? ['view_order', 'view_invoice', 'download_invoice']
+    : ['view_order', 'view_invoice'],
   order_confirmed_seller: ['upload_invoice', 'view_order'],
   order_submitted: ['view_order'],
   order_modified: ['view_order'],
   new_order_created: ['view_order'],
-  payment_request_with_invoices: ['review_invoice'],
+  payment_request_with_invoices: isWeb() ? ['review_invoice'] : [],
   payment_request_with_amount: [],
   payment_confirmation: [],
   invoice_list: [],
   price_list: [],
+  payment_received: ['confirm_payment', 'reject_payment'],
   unknown: [],
 };
 
@@ -739,10 +762,24 @@ const replaceLinkInTemplate = (
   return newTemplate;
 };
 
+const getValidTemplate = (
+  template: MsgTemplate,
+  mediaLink?: string
+): MsgTemplate => {
+  let result: MsgTemplate = template;
+  if (messageTemplateSchema.safeParse(template).success) {
+    result = template;
+  } else if (templateSchemaV2.safeParse(template).success) {
+    result = transformSchema.parse(template) as MsgTemplate;
+  }
+  if (mediaLink) result = replaceLinkInTemplate(result, mediaLink);
+  return result;
+};
+
 export const useGetTemplateFromData = (
   envelope: MessageEnvelope
 ): { template: MsgTemplate; buttons: TemplateButtons[] } => {
-  const { message } = envelope || {};
+  const { message, timetoken } = envelope || {};
   const {
     template: originalTemplate = {},
     text = '',
@@ -820,9 +857,8 @@ export const useGetTemplateFromData = (
 
   if (originalTemplate && !isEmpty(originalTemplate)) {
     const mediaLink = media?.[0]?.cUrl;
-    const template = mediaLink
-      ? replaceLinkInTemplate(originalTemplate, mediaLink)
-      : originalTemplate;
+    const template = getValidTemplate(originalTemplate, mediaLink);
+    console.log(timetoken, messageTemplateSchema.safeParse(template), template);
     if (messageTemplateSchema.safeParse(template).success) {
       const curr = Object.keys(template)?.[0];
       const buttons = getButtons(curr);

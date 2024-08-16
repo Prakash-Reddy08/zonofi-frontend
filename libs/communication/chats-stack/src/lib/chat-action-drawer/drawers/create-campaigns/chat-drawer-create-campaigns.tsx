@@ -766,6 +766,11 @@ export const ChatDrawerForCreateCampaign: React.FC<
                   placeholder={'Enter Message'}
                   required={true}
                   onChange={(e) => setCampaignDescription(e?.target?.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                    }
+                  }}
                   value={campaignDescription}
                   disabled={false}
                   className="text-input"
@@ -942,14 +947,26 @@ export const ChatDrawerForCreateCampaign: React.FC<
                               ...globalStyles.mT12,
                             }}
                           >
-                            {loggedInUserType === 'distributor'
-                              ? selectedSeller?.spaceName
-                              : workspace?.spaceName}
+                            {`🏠 ${
+                              loggedInUserType === 'distributor'
+                                ? selectedSeller?.spaceName
+                                : workspace?.spaceName
+                            }`}
+                          </div>
+                          <div
+                            style={{
+                              ...theme.fontConfig.semiBold,
+                              whiteSpace: 'nowrap',
+                              overflow: 'hidden',
+                              textOverflow: 'clip',
+                            }}
+                          >
+                            -------------------------------------
                           </div>
                           {!_.isEmpty(campaignName) ? (
                             <div
                               style={{
-                                ...theme.fontConfig.regular,
+                                ...theme.fontConfig.semiBold,
                                 ...globalStyles.font14,
                                 ...globalStyles.mT12,
                                 wordWrap: 'break-word',

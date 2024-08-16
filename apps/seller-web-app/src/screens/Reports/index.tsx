@@ -13,28 +13,20 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 
-const todayDate = new Date(moment().format('YYYY-MM-DD'));
-
-const initialState = {
-  date: { startDate: todayDate, endDate: todayDate },
-  timeFrame: 'Select Time',
-  selectedCfaList: [],
-};
-
 export const ReportsLayout = () => {
-  const [reportsData, setReportData] = useState<ReportsState>(initialState);
+  const defaultInitialDates = {
+    startDate: new Date(moment().subtract(30, 'days').format()),
+    endDate: new Date(moment().format('YYYY-MM-DD')),
+  };
+  const [selectedCfaList, setSelectedCfaList] = useState<string[]>([]);
+  const [dateSelectionRange, setDateSelectionRange] =
+    useState(defaultInitialDates);
+  const [timeFrame, setTimeFrame] = useState<string>('Select Time');
+
   const [cfaRequest] = useLazyGetAllLocationsQuery();
   const workSpaceId = useAppSelector(getWorkspaceId);
   const currentUser = useAppSelector(useGetLoggedInUserType);
 
-  const onChange = (key: string, value: any) => {
-    setReportData((prevState) => {
-      return {
-        ...prevState,
-        [key]: value,
-      };
-    });
-  };
 
   useEffect(() => {
     cfaRequest({
@@ -42,13 +34,23 @@ export const ReportsLayout = () => {
       eitherOr: false,
     });
   }, []);
+
+  const reportsData = {
+    selectedCfaList: selectedCfaList,
+    setSelectedCfaList: setSelectedCfaList,
+    dateSelectionRange: dateSelectionRange,
+    setDateSelectionRange: setDateSelectionRange,
+    timeFrame: timeFrame,
+    setTimeFrame: setTimeFrame,
+  };
+
   return (
     <div className="report">
       {currentUser !== 'distributor' && (
         <>
-          <Header reportsData={reportsData} onChange={onChange} />
+          <Header reportsData={reportsData}/>
           <OrderCardSection />
-          <TableSection reportsData={reportsData} onChange={onChange} />
+          <TableSection reportsData={reportsData}/>
         </>
       )}
     </div>

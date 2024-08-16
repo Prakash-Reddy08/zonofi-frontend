@@ -8,6 +8,7 @@ export interface CampaignDetailsRequest {
   workspaceId: string;
   campaignId: string;
   params: {
+    customerId: string;
     sellerWorkspaceId: string;
   };
 }
