@@ -124,19 +124,19 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
     setPageNo(1);
   }, [Object.keys(appliedFilters)?.length && appliedFilters]);
 
-  const getFilteredData = (data: Product[]) => {
-    return data?.filter(
-      (product: Product) =>
-        product?.productVariants?.[0]?.isActiveForOrderCfaIds?.some((x) =>
-          product?.productVariants?.[0]?.cfas?.map((x) => x?.cfaId)?.includes(x)
-        ) ||
-        _.isUndefined(product?.productVariants?.[0]?.isActiveForOrderCfaIds)
-    );
-  };
+  // const getFilteredData = (data: Product[]) => {
+  //   return data?.filter(
+  //     (product: Product) =>
+  //       product?.productVariants?.[0]?.isActiveForOrderCfaIds?.some((x) =>
+  //         product?.productVariants?.[0]?.cfas?.map((x) => x?.cfaId)?.includes(x)
+  //       ) ||
+  //       _.isUndefined(product?.productVariants?.[0]?.isActiveForOrderCfaIds)
+  //   );
+  // };
 
-  const selectedData = getFilteredData(
-    productsResponse?.data?.products ?? []
-  )?.map((x) => x?.productVariants?.[0]?.id);
+  const selectedData =
+    productsResponse?.data?.products
+  ?.map((x) => x?.productVariants?.[0]?.id) ?? [];
 
   const checkboxData = {
     checkboxIcon:
@@ -248,8 +248,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
     <div style={{ display: 'flex', alignItems: 'center' }}>
       <p
         style={{
-          color: isActiveForOrder ? theme.text.primary : '#808285',
-
+          color: theme.text.primary,
           fontFamily: theme.fontConfig.regular.fontFamily,
           padding: 0,
           margin: 0,
@@ -260,7 +259,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
       >
         {name}
       </p>
-      {!isActiveForOrder && renderLock(id)}
+      {/* {!isActiveForOrder && renderLock(id)} */}
     </div>
   );
 
@@ -331,8 +330,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
             <div
               onClick={() => {
                 if (
-                  selectedIds?.includes(product?.productVariantId) &&
-                  isActiveForOrder
+                  selectedIds?.includes(product?.productVariantId)
                 ) {
                   setSelectedIds(
                     selectedIds.filter((x) => x !== product?.productVariantId)
@@ -349,9 +347,10 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
             >
               <img
                 src={
-                  !isActiveForOrder
-                    ? SHARED_SVGS.ChechBoxGreySVG
-                    : selectedIds?.includes(product?.productVariantId)
+                  // !isActiveForOrder
+                  //   ? SHARED_SVGS.ChechBoxGreySVG
+                  //   : 
+                    selectedIds?.includes(product?.productVariantId)
                     ? SHARED_SVGS.CheckBoxBlueSVG
                     : SHARED_SVGS.CheckBoxDefault
                 }
@@ -411,7 +410,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
                     borderRadius: 3,
                   }}
                 />
-                {!isActiveForOrder && renderLock(product?.id)}
+                {/* {!isActiveForOrder && renderLock(product?.id)} */}
               </div>
             )
           ) : (
