@@ -35,11 +35,11 @@ import { usePublishMessage } from '@zonofi/chats-web';
 import { MessagePayload } from '@zonofi/common';
 
 interface ChatDrawerForSendTemplateProps {
-  // publishMessage: (
-  //   type: MessageType,
-  //   data: File | string,
-  //   text?: string
-  // ) => void;
+  publishMessage: (
+    type: MessageType,
+    data: File | string,
+    text?: string
+  ) => void;
 }
 function parseTemplate(templateName) {
   // Replace underscores with spaces and split the string into an array of words
