@@ -1,4 +1,4 @@
-import React, { useContext, useState, useRef } from 'react';
+import React, { useContext, useState, useRef, ClipboardEvent  } from 'react';
 import {
   ThemeContext,
   SHARED_SVGS,
@@ -44,7 +44,7 @@ import { FormControlLabel, Radio, RadioGroup, TextField } from '@mui/material';
 import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
 import { Toast } from '@zonofi/seller-design-system';
 
-interface ChatDrawerForCreateCampaign {}
+interface ChatDrawerForCreateCampaign { }
 
 interface fileData {
   uri: string;
@@ -208,7 +208,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
       });
       setSelectedIds(
         campaignByIdResponse?.data?.data?.productVariants?.map((x) => x?.id) ??
-          []
+        []
       );
       if (campaignByIdResponse?.data?.data?.assets?.[0]?.source) {
         setFileUploaded(true);
@@ -419,6 +419,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
       workspaceId,
       sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
       campaignId: id,
+      customerId: currentChannel?.customerId ?? '',
     });
   };
 
@@ -655,6 +656,19 @@ export const ChatDrawerForCreateCampaign: React.FC<
     );
   };
 
+  const handlePaste = (e: ClipboardEvent<HTMLDivElement>) => {
+    e.preventDefault();
+
+    const pastedText =  e?.clipboardData.getData('text');
+
+    const filteredText = pastedText
+      .split('\n')
+      .filter((line) => line.trim() !== '')
+      .join('\n');
+
+    setCampaignDescription((prev) => prev + filteredText);
+  };
+
   const renderCreateCampaignView = () => (
     <main className="chat-drawer-main create-campaign-container">
       <ChatDetailsHeader onClose={onCloseActionDrawer} />
@@ -751,7 +765,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                   variant="outlined"
                   inputProps={{
                     style: { fontSize: 14 },
-                    maxLength: 200,
+                    maxLength: 1000,
                   }}
                   InputLabelProps={{ style: { fontSize: 14 } }}
                   InputProps={{
@@ -763,9 +777,17 @@ export const ChatDrawerForCreateCampaign: React.FC<
                   name={'Description'}
                   id={'description*'}
                   key={'description'}
+                  onPaste={handlePaste} 
                   placeholder={'Enter Message'}
                   required={true}
-                  onChange={(e) => setCampaignDescription(e?.target?.value)}
+                  onChange={(e) => {
+                    if (e?.target?.value?.endsWith('   ')) {
+                      e?.preventDefault();
+                    } else {
+                      setCampaignDescription(e?.target?.value)
+                    }
+
+                  }}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
                       e.preventDefault();
@@ -912,8 +934,8 @@ export const ChatDrawerForCreateCampaign: React.FC<
                           You
                         </div>
                         {fileData?.uri &&
-                        !_.isEmpty(fileData?.uri) &&
-                        fileUploaded ? (
+                          !_.isEmpty(fileData?.uri) &&
+                          fileUploaded ? (
                           <div
                             className="image-container"
                             style={{
@@ -947,11 +969,10 @@ export const ChatDrawerForCreateCampaign: React.FC<
                               ...globalStyles.mT12,
                             }}
                           >
-                            {`🏠 ${
-                              loggedInUserType === 'distributor'
+                            {`🏠 ${loggedInUserType === 'distributor'
                                 ? selectedSeller?.spaceName
                                 : workspace?.spaceName
-                            }`}
+                              }`}
                           </div>
                           <div
                             style={{
@@ -1139,7 +1160,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
               setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
             }}
           >
-            Create Campaign
+            {fileData?.uri?.startsWith('https') ? 'Modify Campaign' : ' Create Campaign'}
           </div>
         </div>
       </main>
