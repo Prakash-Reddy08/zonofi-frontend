@@ -1,4 +1,4 @@
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { ThreadsStackNavProps } from '../../navigation';
 import {
   DownloadItem,
@@ -12,6 +12,7 @@ import {
   TopHeader,
   colors,
   globalStyles,
+  Text,
 } from '@zonofi/zono-app';
 import {
   getCurrentChannel,
@@ -141,7 +142,7 @@ export const MediaScreen: React.FC<ThreadsStackNavProps<'MediaScreen'>> = ({
         headerText={Strings.MEDIA}
         subHeaderText={startCase(camelCase(channelName))}
         onGoBack={() => {
-          navigation.canGoBack && navigation.goBack();
+          navigation.canGoBack() && navigation.goBack();
         }}
       />
       <TabView

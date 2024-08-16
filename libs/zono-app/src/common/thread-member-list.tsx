@@ -1,10 +1,12 @@
 import React, { useEffect } from 'react';
-import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Avatar, SectionList } from '.';
 import Icon from 'react-native-easy-icon';
 import Animated, { SlideInDown, SlideOutDown } from 'react-native-reanimated';
 import { ACTUAL_WIDTH } from '../constants';
+import { isEmpty } from 'lodash';
+import { Text } from './text';
 
 export interface ThreadMemberItem {
   id: string;
@@ -12,15 +14,18 @@ export interface ThreadMemberItem {
   isFirst: boolean;
   isLast: boolean;
   disabled?: boolean;
+  role?: string;
+  listBackgroundColor?: string;
 }
 
 interface ThreadMemberProps {
-  selectedIds: string[];
+  selectedIds?: string[];
   onItemPress: (val: string, name: string) => void;
   showSpace?: number;
   list: { title: string; data: ThreadMemberItem[] }[];
   onListEnd?: () => void;
   searchLoader?: boolean;
+  listBackgroundColor?: string;
 }
 
 interface RenderItemProps {
@@ -28,7 +33,15 @@ interface RenderItemProps {
 }
 
 export const ThreadMemberList: React.FC<ThreadMemberProps> = React.memo(
-  ({ showSpace, selectedIds, onItemPress, list, onListEnd, searchLoader }) => {
+  ({
+    showSpace,
+    selectedIds,
+    onItemPress,
+    list,
+    onListEnd,
+    searchLoader,
+    listBackgroundColor,
+  }) => {
     const [loading, setLoading] = React.useState(true);
 
     useEffect(() => {
@@ -38,7 +51,7 @@ export const ThreadMemberList: React.FC<ThreadMemberProps> = React.memo(
     }, []);
 
     const RenderItem: React.FC<RenderItemProps> = ({ item }) => {
-      const { id, name, isFirst, isLast, disabled } = item;
+      const { id, name, isFirst, isLast, disabled, role } = item;
       const selected = selectedIds.includes(id);
       return (
         <>
@@ -54,7 +67,14 @@ export const ThreadMemberList: React.FC<ThreadMemberProps> = React.memo(
                 globalStyles.pV16,
                 isFirst && globalStyles.borderRdTop16,
                 isLast && globalStyles.bottomBorderR16,
-                { backgroundColor: colors['lightTheme'].white },
+                {
+                  backgroundColor: colors['lightTheme'].white,
+                  borderColor: colors['lightTheme'].cloudedPearl,
+                  borderLeftWidth: 1,
+                  borderRightWidth: 1,
+                  borderTopWidth: isFirst ? 1 : 0,
+                  borderBottomWidth: isLast ? 1 : 0,
+                },
               ]}
             >
               <Avatar
@@ -72,14 +92,26 @@ export const ThreadMemberList: React.FC<ThreadMemberProps> = React.memo(
                   globalStyles.pR18,
                 ]}
               >
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium16,
-                    { color: colors['lightTheme'].primaryTextBlack },
-                  ]}
-                >
-                  {name}
-                </Text>
+                <View>
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium16,
+                      { color: colors['lightTheme'].primaryTextBlack },
+                    ]}
+                  >
+                    {name}
+                  </Text>
+                  {!isEmpty(role) && (
+                    <Text
+                      style={[
+                        globalStyles.ttHovesMedium12,
+                        { color: colors['lightTheme'].textPrimaryGrey },
+                      ]}
+                    >
+                      {role}
+                    </Text>
+                  )}
+                </View>
                 <Icon
                   type="ionicon"
                   name={selected ? 'checkmark-circle' : 'ellipse-outline'}
@@ -107,7 +139,10 @@ export const ThreadMemberList: React.FC<ThreadMemberProps> = React.memo(
         style={[
           globalStyles.flex1,
           globalStyles.pH16,
-          { backgroundColor: colors['lightTheme'].cloudedPearl },
+          {
+            backgroundColor:
+              listBackgroundColor || colors['lightTheme'].cloudedPearl,
+          },
         ]}
       >
         {searchLoader || loading ? (
@@ -123,6 +158,7 @@ export const ThreadMemberList: React.FC<ThreadMemberProps> = React.memo(
             onEndReached={onListEnd}
             estimatedItemSize={70}
             onEndReachedThreshold={0.7}
+            keyboardShouldPersistTaps="handled"
             renderTitle={(title) => {
               return (
                 <Text

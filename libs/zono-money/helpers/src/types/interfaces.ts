@@ -90,6 +90,8 @@ export interface OrderData {
   notifyToBuyer: boolean;
   showPrice: boolean;
   poNumber: string;
+  userType: string;
+  totalQuantity: number;
 }
 
 export interface OrderDataLine {

@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, TouchableOpacity } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
@@ -14,6 +14,7 @@ import Animated, {
   useAnimatedStyle,
   withSpring,
 } from 'react-native-reanimated';
+import { Text } from './text';
 
 const ToastVariantConfig = {
   [ErrorVariants.SUCCESS]: {

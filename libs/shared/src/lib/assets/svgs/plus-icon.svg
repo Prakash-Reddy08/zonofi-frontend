@@ -1,0 +1,13 @@
+ <svg
+   width="16"
+    height="16"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+ >
+   <path
+      fill-rule="evenodd"
+      clip-rule="evenodd"
+      d="M8 2.4a.8.8 0 0 1 .8.8v4h4a.8.8 0 0 1 0 1.6h-4v4a.8.8 0 0 1-1.6 0v-4h-4a.8.8 0 1 1 0-1.6h4v-4a.8.8 0 0 1 .8-.8z"
+       fill="#fff"
+    ></path>
+   </svg>

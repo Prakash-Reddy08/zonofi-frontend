@@ -4,16 +4,20 @@ import {
   TextInput,
   TouchableOpacity,
   View,
-  Text,
 } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import { useMessageInputCore } from '@zonofi/pubnub-common';
-import { getReplyingToMessage, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  getReplyingToMessage,
+  useAppSelector,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-rtk-store';
 import { ReplyMessageView } from './reply-message-view';
 import { isEmpty } from 'lodash';
 import { ACTUAL_HEIGHT, Strings } from '../constants';
 import { ChatActionsButton, ChatActionsMenu } from './chat-actions-menu';
+import { Text } from '../common';
 
 interface MessageInputProps {
   hidden?: boolean;
@@ -25,8 +29,6 @@ export const MessageInput: React.FC<MessageInputProps> = ({
   typingIndicator = false,
 }) => {
   const {
-    file,
-    setFile,
     isValidInputText,
     loader,
     sendMessage,
@@ -34,10 +36,10 @@ export const MessageInput: React.FC<MessageInputProps> = ({
     text,
     startTypingIndicator,
     stopTypingIndicator,
-    messageType,
-    setMessageType,
     disabled,
   } = useMessageInputCore();
+
+  const loggedInUser = useGetLoggedInUserType();
 
   const inputDisabled = useMemo(
     () => loader || disabled || !isValidInputText(),
@@ -58,6 +60,9 @@ export const MessageInput: React.FC<MessageInputProps> = ({
   };
 
   const [showActionsMenu, setShowActionsMenu] = useState(false);
+  const onHandleShowAction = (isShow: boolean) => {
+    setShowActionsMenu(isShow);
+  };
 
   return hidden ? (
     <View
@@ -102,15 +107,17 @@ export const MessageInput: React.FC<MessageInputProps> = ({
           globalStyles.gap4,
         ]}
       >
-        <ChatActionsButton
-          isRotated={showActionsMenu}
-          setIsRotated={setShowActionsMenu}
-        />
+        {loggedInUser !== 'distributor' && (
+          <ChatActionsButton
+            isRotated={showActionsMenu}
+            setIsRotated={setShowActionsMenu}
+          />
+        )}
         <View
           style={[
             globalStyles.flex1,
             globalStyles.flexRowAlCenterJcFlexStart,
-            // globalStyles.mH16,
+            globalStyles.mH6,
             globalStyles.pH16,
             globalStyles.borderRd8,
             {
@@ -168,7 +175,9 @@ export const MessageInput: React.FC<MessageInputProps> = ({
         /> */}
         </View>
       </View>
-      {showActionsMenu && <ChatActionsMenu />}
+      {showActionsMenu && (
+        <ChatActionsMenu onHandleShowAction={onHandleShowAction} />
+      )}
     </View>
   );
 };

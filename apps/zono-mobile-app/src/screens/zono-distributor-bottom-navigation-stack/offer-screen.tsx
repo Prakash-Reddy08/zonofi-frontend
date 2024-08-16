@@ -8,16 +8,11 @@ import {
   Strings,
   FeedsModal,
   ZONOAPPROUTES,
+  Text,
 } from '@zonofi/zono-app';
 import { ZonoDistributorBottomNavigationStackNavProps } from '../../navigation';
 import { DrawerActions } from '@react-navigation/native';
-import {
-  StatusBar,
-  StyleSheet,
-  Text,
-  View,
-  useWindowDimensions,
-} from 'react-native';
+import { StatusBar, StyleSheet, View, useWindowDimensions } from 'react-native';
 import {
   TabView,
   SceneMap,

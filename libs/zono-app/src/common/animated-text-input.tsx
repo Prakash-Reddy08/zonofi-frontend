@@ -2,13 +2,13 @@ import React, { Ref, forwardRef } from 'react';
 import {
   Pressable,
   StyleProp,
-  Text,
   TextInput,
   View,
   ViewStyle,
   Platform,
   ColorValue,
   TextStyle,
+  DimensionValue,
 } from 'react-native';
 import Animated, {
   Easing,
@@ -22,6 +22,7 @@ import { ValidationRule, useInput } from '../helpers';
 import { AnimatedTextInputRef, InputKeyboardType } from '../types';
 import { TextInputMaskOptionProp } from 'react-native-masked-text';
 import _, { values } from 'lodash';
+import { Text } from './text';
 
 interface AnimatedTextInputProps {
   label: string;
@@ -44,6 +45,15 @@ interface AnimatedTextInputProps {
   containerStyle?: StyleProp<ViewStyle>[];
   setInputText?: (text: string) => void;
   errorTextStyle?: StyleProp<TextStyle>;
+  multiline?: boolean;
+  labelText?: string;
+  bordercolor?: ColorValue;
+  textInputheight?: DimensionValue;
+  labeltextColor?: ColorValue;
+  requireCount?: boolean;
+  textFontStyle?: StyleProp<TextStyle>;
+  prefixTextStyle?: StyleProp<TextStyle>;
+  checkFocus?: boolean;
 }
 
 export const AnimatedTextInput = forwardRef(
@@ -68,7 +78,16 @@ export const AnimatedTextInput = forwardRef(
       onSubmitEditing,
       containerStyle = [],
       setInputText,
-      errorTextStyle = []
+      errorTextStyle = [],
+      multiline = false,
+      labelText,
+      bordercolor,
+      textInputheight,
+      labeltextColor,
+      requireCount = false,
+      textFontStyle,
+      prefixTextStyle,
+      checkFocus = true,
     } = props;
 
     const animatedShared = useSharedValue(0);
@@ -105,13 +124,12 @@ export const AnimatedTextInput = forwardRef(
           fontFamily:
             animatedShared.value === 0
               ? globalStyles.ttHovesRegular16.fontFamily
-              : globalStyles.ttHovesBold10.fontFamily,
+              : labelText || globalStyles.ttHovesBold10.fontFamily,
         };
       }),
     };
 
     const [text, setText] = React.useState(value);
-    const [focus, setFocus] = React.useState(!_.isEmpty(prefix));
     const { checkValue } = useInput();
     const [errors, setErrors] = React.useState('');
     const validate = (isValid: boolean, text: string) => {
@@ -187,17 +205,19 @@ export const AnimatedTextInput = forwardRef(
               borderColor:
                 errors.length > 0
                   ? colors['lightTheme'].darkRed
-                  : colors['lightTheme'].black,
+                  : bordercolor || colors['lightTheme'].black,
             },
           ]}
         >
-          {prefix && textRef?.current?.isFocused() && (
+          {prefix && (!checkFocus || textRef?.current?.isFocused()) && (
             <Text
-              style={[
-                globalStyles.ttHovesRegular16,
-                globalStyles.mR8,
-                { color: colors['lightTheme'].textPrimary },
-              ]}
+              style={
+                prefixTextStyle || [
+                  globalStyles.ttHovesRegular16,
+                  globalStyles.mR8,
+                  { color: colors['lightTheme'].textPrimary },
+                ]
+              }
             >
               {prefix}
             </Text>
@@ -214,11 +234,13 @@ export const AnimatedTextInput = forwardRef(
               checkTheValue(text);
             }}
             style={[
-              globalStyles.ttHovesRegular16,
               globalStyles.flex1,
+              textFontStyle || globalStyles.ttHovesRegular16,
               {
                 opacity: !editable ? 0.5 : 1,
                 color: colors['lightTheme'].textPrimary,
+                height: textInputheight,
+                textAlignVertical: multiline ? 'top' : 'center',
               },
             ]}
             onFocus={onFocus}
@@ -227,7 +249,18 @@ export const AnimatedTextInput = forwardRef(
             keyboardType={keyboardType}
             editable={editable}
             cursorColor={colors['lightTheme'].textPrimary}
+            multiline={multiline}
           />
+          {requireCount && (
+            <Text
+              style={[
+                globalStyles.ttHovesRegular14,
+                {
+                  color: colors['lightTheme'].textPrimaryGrey,
+                },
+              ]}
+            >{`${text.length}/${maxLength}`}</Text>
+          )}
         </View>
         {displayError && errors.length > 0 && (
           <Text
@@ -243,7 +276,7 @@ export const AnimatedTextInput = forwardRef(
             {errors}
           </Text>
         )}
-        <Pressable onPress={onFocus} style={{ position: 'absolute' }}>
+        <Pressable onPress={onFocus} style={[globalStyles.posAbsolute]}>
           <Animated.Text
             style={[
               animatedStyle.animatedText,
@@ -253,7 +286,7 @@ export const AnimatedTextInput = forwardRef(
                 color:
                   errors.length > 0
                     ? colors['lightTheme'].darkRed
-                    : colors['lightTheme'].textPrimary,
+                    : labeltextColor || colors['lightTheme'].textPrimary,
               },
             ]}
             onLayout={(event) => {

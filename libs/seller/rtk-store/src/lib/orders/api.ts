@@ -986,9 +986,29 @@ export const ordersApi = Api.injectEndpoints({
         body: args.body,
       }),
     }),
-    editOrder: builder.mutation<UpdateOrderResponse, UpdateOrderRequest>({
+    updateDiscountAndPriceOrder: builder.mutation<
+      UpdateOrderResponse,
+      UpdateOrderRequest
+    >({
       query: (args) => ({
         url: `hub/commerce-v2/orders/update/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
+        method: 'POST',
+        body: args.body,
+      }),
+    }),
+    updateQtyOrRemapOrder: builder.mutation<
+      UpdateOrderResponse,
+      UpdateOrderRequest
+    >({
+      query: (args) => ({
+        url: `hub/commerce-v2/orders/edit/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
+        method: 'POST',
+        body: args.body,
+      }),
+    }),
+    editOrder: builder.mutation<UpdateOrderResponse, UpdateOrderRequest>({
+      query: (args) => ({
+        url: `hub/commerce-v2/orders/edit/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',
         body: args.body,
       }),
@@ -1099,6 +1119,36 @@ export const ordersApi = Api.injectEndpoints({
         };
       },
     }),
+    tagList: builder.query<any, any>({
+      query(params) {
+        return {
+          url: `/hub/commerce-v2/tags`,
+          method: 'GET',
+          params,
+        };
+      },
+    }),
+    createTag: builder.mutation<any, any>({
+      query(body) {
+
+        return {
+          url: `/hub/commerce-v2/tags`,
+          method: 'POST',
+          body,
+        };
+      },
+    }),
+    applyTag: builder.mutation<any, any>({
+      query(arg) {
+        const { workspaceId, ...body } = arg;
+        return {
+          url: `/hub/commerce-v2/orders/tags/${workspaceId}?sellerWorkspaceId=${arg.workspaceId}`,
+          method: 'POST',
+          body:arg.body,
+        };
+      },
+    }),
+    
   }),
 });
 
@@ -1135,10 +1185,15 @@ export const {
   useCartSummaryMutation,
   useOrderSchemeSummaryMutation,
   useLazyDownloadPOFileDetailsQuery,
-  useEditOrderMutation,
+  useUpdateDiscountAndPriceOrderMutation,
+  useUpdateQtyOrRemapOrderMutation,
   useSuggestedMappingProductsMutation,
   useGetOrdersLogsMutation,
   useUpdatePoFileMutation,
   useUpdatePOStatusMutation,
   useNotifyToBuyerMutation,
+  useEditOrderMutation,
+  useLazyTagListQuery,
+  useCreateTagMutation,
+  useApplyTagMutation
 } = ordersApi;

@@ -1,25 +1,17 @@
 import { BottomSheetView } from '@gorhom/bottom-sheet';
 import React from 'react';
 import { colors, globalStyles } from '../styles';
-import {
-  Alert,
-  Linking,
-  Platform,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { Alert, Linking, Platform, TouchableOpacity, View } from 'react-native';
 import PagerView from 'react-native-pager-view';
 import { SVGS } from '../assets';
 import { ACTUAL_HEIGHT, Strings, ZONOAPPROUTES } from '../constants';
-import { GradientButton } from '../common';
+import { GradientButton, Text } from '../common';
 import {
   CustomerAssignedDetail,
-  SelectedPrincipal,
   dispatch,
   getSelectedAssignedCustomer,
-  getSelectedPrincipalAccount,
   getUserData,
+  getWorkspaceId,
   updateVisitedCustomers,
   useAppSelector,
   useRecordVisitMutation,
@@ -66,7 +58,7 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
   const pagerViewRef = React.useRef<PagerView>();
   const userDetails = useAppSelector(getUserData);
   const selectedAssignedCustomer = useAppSelector(getSelectedAssignedCustomer);
-  const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [isLoading, setIsLoading] = React.useState(false);
 
   const showAlert = () => {
@@ -153,6 +145,7 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
           lat: position.coords.latitude.toString(),
           lng: position.coords.longitude.toString(),
           visitedDateTime: moment().toISOString(),
+          workspaceId,
         });
       },
       (error) => {

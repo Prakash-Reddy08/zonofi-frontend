@@ -18,13 +18,13 @@ import {
   globalStyles,
   hasValue,
   useFetchChannelDetails,
+  Text,
 } from '@zonofi/zono-app';
 import { useEffect, useState } from 'react';
 import {
   ScrollView,
   TouchableOpacity,
   View,
-  Text,
   Linking,
   ActivityIndicator,
 } from 'react-native';
@@ -58,7 +58,7 @@ export const MmemberViewInfoScreen: React.FC<MmemberViewInfoScreenProps> = ({
   const commonThreads = useAppSelector(getCommonThreads);
 
   const onGoBack = () => {
-    navigation.canGoBack && navigation.goBack();
+    navigation.canGoBack() && navigation.goBack();
   };
 
   const { fetchChannelDetails } = useFetchChannelDetails();

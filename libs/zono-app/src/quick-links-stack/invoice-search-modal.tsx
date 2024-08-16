@@ -1,7 +1,7 @@
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import React, { Ref, forwardRef } from 'react';
-import { AnimatedSearchBar, BottomSheetModalWrapper } from '../common';
 import { View } from 'react-native';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { AnimatedSearchBar, BottomSheetModalWrapper } from '../common';
 import { colors, globalStyles } from '../styles';
 import {
   RecentSearchTypes,
@@ -42,13 +42,14 @@ export const InvoiceSearchModal = forwardRef(
           <AnimatedSearchBar
             onPress={() => {
               dispatch(updateSearchKey(''));
+              //@ts-ignore
               ref?.current?.close();
             }}
             recentSearchType={RecentSearchTypes.Invoice}
             placeholder={Strings.SEARCH_BY_DOC_NUMBER}
           />
         </View>
-        <InvoiceSearchView dateRange={dateRange} />
+        <InvoiceSearchView dateRange={dateRange} searchRef={ref} />
       </BottomSheetModalWrapper>
     );
   }

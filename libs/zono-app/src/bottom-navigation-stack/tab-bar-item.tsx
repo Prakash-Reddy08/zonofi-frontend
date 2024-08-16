@@ -1,10 +1,11 @@
 import { BottomTabNavigationOptions } from '@react-navigation/bottom-tabs';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { colors, globalStyles, fonts } from '../styles';
 import { ZONOAPPROUTES } from '../constants';
 import { SVGS } from '../assets';
 import { AppName, Copilot } from '../types';
 import UltimateConfig from 'react-native-ultimate-config';
+import { Text } from '../common';
 
 interface TabBarItemProps {
   isFocused: boolean;
@@ -108,17 +109,7 @@ export const TabBarItem: React.FC<TabBarItemProps> = ({
         testID={options.tabBarTestID}
         onPress={onPress}
         onLongPress={onLongPress}
-        style={[
-          globalStyles.flex1,
-
-          {
-            borderTopColor: isFocused
-              ? colors['lightTheme'].tabBar.active
-              : colors['lightTheme'].secondary,
-            borderTopWidth: 2,
-            borderStyle: 'solid',
-          },
-        ]}
+        style={[globalStyles.flex1]}
       >
         <View style={[globalStyles.pV10, globalStyles.flexColumnAlCenter]}>
           <SVG

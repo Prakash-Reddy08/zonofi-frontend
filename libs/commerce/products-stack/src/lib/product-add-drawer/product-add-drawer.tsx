@@ -315,22 +315,18 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       let editedCfas = productDetails?.cfas;
       let existingCfas =
         productDetailsResponse?.[0]?.productVariants?.[0]?.cfas;
-      if (
-              editedCfas &&
-              existingCfas &&
-              isCfaEdited(editedCfas, existingCfas)
-            ) {
-              if (productDetails?.cfas?.length) {
-                productDetails?.cfas?.forEach((cfa) => {
-                  divisionCFACodes?.push({
-                    cfaCode: cfa?.fulfillmentLocationCode,
-                    divisionCode: productDetails?.division?.value,
-                    isActive: cfa?.isActive,
-                    minOrderQty: cfa?.minOrderQty,
-                  });
-                });
-              }
-            }
+      if (editedCfas && existingCfas && isCfaEdited(editedCfas, existingCfas)) {
+        if (productDetails?.cfas?.length) {
+          productDetails?.cfas?.forEach((cfa) => {
+            divisionCFACodes?.push({
+              cfaCode: cfa?.fulfillmentLocationCode,
+              divisionCode: productDetails?.division?.value,
+              isActive: cfa?.isActive,
+              minOrderQty: cfa?.minOrderQty,
+            });
+          });
+        }
+      }
     }
 
     return divisionCFACodes?.length > 0 ? divisionCFACodes : [];
@@ -339,7 +335,6 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
   const onSave = () => {
     const validation = inputValidator();
     if (!validation?.isValid) {
-      console.log('validation failed: ', validation);
       setErrorModal({
         show: true,
         message: validation?.errorMessage,
@@ -450,6 +445,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       return;
     }
     const newObj = {
+      id: productDetails?.id,
       productName: productDetails?.title,
       description: productDetails?.description,
       skuCode: productDetails?.sku,
@@ -948,7 +944,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       //   },
       // ]);
       setProductDetails({
-        id: details?.id,
+        id: productDetailsResponse[0]?.id,
         productId: details?.productId,
         productVariantId: details?.productVariantId,
         title: details?.name,

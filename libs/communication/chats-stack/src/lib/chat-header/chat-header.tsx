@@ -11,13 +11,16 @@ import {
   ChannelTypeEnum,
   getSelectedThreadCustomer,
 } from '@zonofi/seller-rtk-store';
-import { titleTruncate, ThemeContext, SHARED_SVGS } from '@zonofi/shared';
+import { ThemeContext, SHARED_SVGS } from '@zonofi/shared';
 import { CustomEllipsis } from '@zonofi/seller-design-system';
 import { Tooltip } from '@mui/material';
 import { COMMS_SVGS } from '@zonofi/communication-components';
+import { titleTruncate } from '@zonofi/common';
+import _ from 'lodash';
+import AssignTeamMemberDropDown from './assign-team-member-drop-down';
 
 interface ChatHeaderProps {
-  openDetailsDrawer: () => void;
+  setDetailsDrawer: (val?: boolean) => void;
 }
 
 function toTitleCase(str = '') {
@@ -26,11 +29,8 @@ function toTitleCase(str = '') {
   });
 }
 
-export const ChatHeader: React.FC<ChatHeaderProps> = ({
-  openDetailsDrawer,
-}) => {
+export const ChatHeader: React.FC<ChatHeaderProps> = ({ setDetailsDrawer }) => {
   const channel = useAppSelector(getCurrentChannel);
-
   const uuid = useAppSelector(getUserData).id;
   const selectedCustomer = useAppSelector(getSelectedThreadCustomer);
   const { id, emojiId, channelName, type, customers, teamMembers, ownerId } =
@@ -43,13 +43,13 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
     ChannelTypeEnum.CUSTOMERTHREAD,
   ] as string[];
 
-  const isActive = selectedCustomer
-    ? selectedCustomer?.isActive === 1
+  const isThread = threadTypes.includes(type);
+
+  const isActive = selectedCustomer?.data
+    ? selectedCustomer?.data?.isActive === 1
       ? true
       : false
     : true;
-
-  const isThread = threadTypes.includes(type);
 
   const namesString = customers
     ?.map((obj, index, array) =>
@@ -86,13 +86,21 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
 
   return (
     <div className="pn-header">
-      <div className="pn-header__left">
+      <div
+        className="pn-header__left"
+        onClick={() => {
+          setDetailsDrawer();
+        }}
+      >
+        
         <Avatar
           size="small"
           title={title}
           id={id}
           emoji={emojiId}
-          imgUrl={isActive ? '' : SHARED_SVGS.LockIcon}
+          imgUrl={
+            isActive || selectedCustomer?.isLoading ? '' : SHARED_SVGS.LockIcon
+          }
         />
         <div>
           <div
@@ -101,6 +109,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
           >
             {title}
           </div>
+
           {isApp && (
             <div
               style={theme.fontConfig.regular}
@@ -108,8 +117,8 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
             >
               {typeof (namesString + namesString2) === 'string' && (
                 <CustomEllipsis
-                  content={namesString + namesString2}
-                  maxLength={160}
+                  content={`${namesString}${namesString2}`}
+                  maxLength={28}
                   disableHoverText={true}
                   customTextStyle={{
                     color: 'var(--chat--light__color--2)',
@@ -130,12 +139,13 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               {channel?.isActive ? 'End Thread' : 'Re-open Thread'}
             </span>
           )}
+          {type === ChannelTypeEnum.CUSTOMERTHREAD && (
+            <AssignTeamMemberDropDown />
+          )}
           <span
             style={{ cursor: 'pointer' }}
-            onClick={() => {
-              openDetailsDrawer();
-            }}
             className="pn-header__right__button"
+            onClick={() => setDetailsDrawer()}
           >
             <Tooltip title="Info">
               <COMMS_SVGS.InfoIcon style={{ transform: 'translateY(2px)' }} />

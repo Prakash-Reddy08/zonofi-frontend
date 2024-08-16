@@ -1,9 +1,10 @@
 import LinearGradient from 'react-native-linear-gradient';
 import { colors, fonts, globalStyles } from '../styles';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
-import { Text, TouchableOpacity, View, ViewStyle } from 'react-native';
+import { TouchableOpacity, View, ViewStyle } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { StyleProp } from 'react-native';
+import { Text } from './text';
 
 interface CartProps {
   totalSkuCounts?: number;

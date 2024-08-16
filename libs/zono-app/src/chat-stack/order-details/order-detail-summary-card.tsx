@@ -1,7 +1,7 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { View } from 'react-native';
 import { Divider } from 'react-native-paper';
 import { SVGS } from '../../assets';
-import { Tag } from '../../common';
+import { Tag, Text } from '../../common';
 import { getOrderSvg } from '../../common/orderSvg';
 import { Strings } from '../../constants';
 import {
@@ -9,12 +9,12 @@ import {
   getImportSource,
   getOrderStatus,
   getOrderStyle,
-  titleTruncate,
 } from '../../helpers';
 import { OrderLedgerDetails } from '../../order-stack';
 import { colors, globalStyles } from '../../styles';
 import { ComOrderData } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
+import { titleTruncate } from '@zonofi/common';
 
 interface OrderDetailSummaryCardProps {
   data: ComOrderData;
@@ -30,12 +30,16 @@ export const OrderDetailSummaryCard: React.FC<OrderDetailSummaryCardProps> = ({
   return (
     <View
       style={[
-        globalStyles.borderRd8,
+        globalStyles.borderRd10,
         globalStyles.mH16,
         globalStyles.pV12,
         globalStyles.pH12,
         globalStyles.mV6,
-        { backgroundColor: colors['lightTheme'].secondary },
+        {
+          backgroundColor: colors['lightTheme'].secondary,
+          borderWidth: 1,
+          borderColor: colors['lightTheme'].cloudedPearl,
+        },
       ]}
     >
       <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
@@ -76,7 +80,7 @@ export const OrderDetailSummaryCard: React.FC<OrderDetailSummaryCardProps> = ({
             >
               {importSource.text}
             </Text>
-            {data?.customerName && (
+            {data?.orderedBy && (
               <View style={[globalStyles.flexRowAlCenter]}>
                 <Text
                   style={[
@@ -92,7 +96,7 @@ export const OrderDetailSummaryCard: React.FC<OrderDetailSummaryCardProps> = ({
                     { color: colors['lightTheme'].primaryTextBlack },
                   ]}
                 >
-                  {titleTruncate(data?.customerName || '-', 17)}
+                  {titleTruncate(data?.orderedBy || '-', 17)}
                 </Text>
               </View>
             )}
@@ -123,7 +127,11 @@ export const OrderDetailSummaryCard: React.FC<OrderDetailSummaryCardProps> = ({
             textColor={getOrderStyle(data?.status).text}
             text={getOrderStatus(data?.status)}
             font={globalStyles.ttHovesMedium14}
-            containerStyle={[globalStyles.borderRd3]}
+            containerStyle={[
+              globalStyles.borderRd3,
+              globalStyles.mT2,
+              globalStyles.alignSelfFlexStart,
+            ]}
           />
         )}
       </View>
@@ -142,5 +150,3 @@ export const OrderDetailSummaryCard: React.FC<OrderDetailSummaryCardProps> = ({
     </View>
   );
 };
-
-const style = StyleSheet.create;

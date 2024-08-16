@@ -1,7 +1,6 @@
-import { FileUploadOutput } from '@zonofi/common';
+import { ChatActionType, FileUploadOutput } from '@zonofi/common';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
-  ChatActionType,
   dispatch,
   getCurrentChannel,
   getSelectedThreadCustomer,
@@ -9,7 +8,12 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, ToastType, TostMsg, getDocumentAsync } from '@zonofi/shared';
+import {
+  ThemeContext,
+  ToastType,
+  TostMsg,
+  getDocumentAsync,
+} from '@zonofi/shared';
 import React, { useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import Popup from 'reactjs-popup';
@@ -18,7 +22,7 @@ import Popup from 'reactjs-popup';
 export interface MessageOptionsMenuProps {
   handleFileChange: (val: FileUploadOutput[]) => void;
   disabled?: boolean;
-  setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>
+  setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>;
   isMember?: boolean;
 }
 
@@ -33,8 +37,8 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
   const [iconClass, setIconClass] = useState('');
   const loggedInUser = useGetLoggedInUserType();
   const selectedCustomer = useAppSelector(getSelectedThreadCustomer);
-  const isActive = selectedCustomer
-    ? selectedCustomer?.isActive === 1
+  const isActive = selectedCustomer?.data
+    ? selectedCustomer?.data?.isActive === 1
       ? true
       : false
     : true;
@@ -119,6 +123,12 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
       image: <COMMS_SVGS.PaymentIcon className="image" />,
       onPress: () =>
         !isMember && openActionDrawer(ChatActionType.SEND_PAYMENT_REQUEST),
+    },
+    sendCampaigns: {
+      text: 'Send Campaign',
+      image: <COMMS_SVGS.CampaignIcon className="image" />,
+      onPress: () =>
+        !isMember && openActionDrawer(ChatActionType.SEND_CAMPAIGNS),
     },
     sendTemplate: {
       text: 'Send Template',

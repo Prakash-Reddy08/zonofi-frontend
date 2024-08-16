@@ -1,13 +1,12 @@
-import { Text, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
 import { ACTUAL_WIDTH, Strings } from '../../constants';
 import { colors, globalStyles } from '../../styles';
-import {
-  ComOrderDataLine,
-  useGetLoggedInUserType,
-} from '@zonofi/seller-rtk-store';
+import { ComOrderDataLine } from '@zonofi/seller-rtk-store';
 import { OrderDiscountLevel } from '../../types';
+import { useGetIsUserPermitted } from '../../hooks';
+import { Text } from '../../common';
 
 interface AcceptOrderProps {
   netOrderValue: string;
@@ -25,8 +24,10 @@ export const AcceptOrder: React.FC<AcceptOrderProps> = ({
   onOpenDiscountModal,
   disabled = false,
 }) => {
-  const screen = 'products';
-  const isPrincipal = useGetLoggedInUserType() === 'principal';
+  const isUserPermittedToEditPrice = useGetIsUserPermitted([
+    'sales_order_price_edit',
+  ]);
+
   return (
     <LinearGradient
       colors={[colors['lightTheme'].white, colors['lightTheme'].white]}
@@ -50,32 +51,7 @@ export const AcceptOrder: React.FC<AcceptOrderProps> = ({
           globalStyles.pV8,
         ]}
       >
-        {/* <TouchableOpacity style={[globalStyles.flexRow]}>
-          <Text
-            style={[
-              globalStyles.ttHovesMedium10,
-              { color: colors['lightTheme'].brandiesBlue },
-            ]}
-          >
-            {Strings.VIEW_BREAKUP}
-          </Text>
-          <Icon
-            name={'up'}
-            type="antdesign"
-            color={colors['lightTheme'].brandiesBlue}
-            size={10}
-            style={[globalStyles.pL4, globalStyles.mT3]}
-          />
-        </TouchableOpacity>
-        <Text
-          style={[
-            globalStyles.ttHovesMedium10,
-            { color: colors['lightTheme'].textSecondaryGRey },
-          ]}
-        >
-          |
-        </Text> */}
-        {isPrincipal && (
+        {isUserPermittedToEditPrice && (
           <TouchableOpacity
             onPress={() => {
               onOpenDiscountModal(undefined, OrderDiscountLevel.ORDER);

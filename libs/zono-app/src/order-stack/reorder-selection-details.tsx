@@ -20,7 +20,7 @@ import { Strings, ZONOAPPROUTES } from '../constants';
 import { useNavigation } from '@react-navigation/native';
 import { ViewCart } from '../common/bottom-view-cart-card';
 import _ from 'lodash';
-import { ErrorVariants } from '../types';
+import { ErrorVariants, InviteUserType } from '../types';
 
 interface Props {
   handleCloseModalPress?: () => void;
@@ -33,7 +33,8 @@ export const ReorderDetails: React.FC<Props> = ({ handleCloseModalPress }) => {
   const reOrderCustomerId = useAppSelector(getReOrderCustomerId);
   const productsCount = productList?.filter((i) => i?.selected)?.length;
   const workspaceId = useAppSelector(getWorkspaceId);
-  const isSalesOrPrincipal = useGetLoggedInUserType() !== 'distributor';
+  const isNotDistributor =
+    useGetLoggedInUserType() !== InviteUserType.DISTRIBUTOR;
   const navigation = useNavigation();
 
   const searchedKey = useAppSelector(getSearchKey);
@@ -55,12 +56,12 @@ export const ReorderDetails: React.FC<Props> = ({ handleCloseModalPress }) => {
         body: {
           source: 'manual',
           customerId: reOrderCustomerId || principalWorkspaceDetails?.inviteId,
-          sellerWorkspaceId: isSalesOrPrincipal
+          sellerWorkspaceId: isNotDistributor
             ? workspaceId
             : principalWorkspaceDetails?.principalWorkspaceId,
           lines: lines,
         },
-        sellerWorkspaceId: isSalesOrPrincipal
+        sellerWorkspaceId: isNotDistributor
           ? workspaceId
           : principalWorkspaceDetails?.principalWorkspaceId,
       });
@@ -78,6 +79,7 @@ export const ReorderDetails: React.FC<Props> = ({ handleCloseModalPress }) => {
           count += order?.orderLine?.length;
         });
         handleCloseModalPress();
+        //@ts-ignore
         navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
           screen: ZONOAPPROUTES.REORDER_SUCCESS_SCREEN,
           params: {
@@ -126,7 +128,6 @@ export const ReorderDetails: React.FC<Props> = ({ handleCloseModalPress }) => {
   return (
     <>
       <ReorderHeader handleCloseModalPress={() => handleCloseModalPress()} />
-
       <ScrollView
         showsVerticalScrollIndicator={false}
         style={[

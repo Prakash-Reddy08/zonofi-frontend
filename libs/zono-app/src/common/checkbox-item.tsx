@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { Pressable, Text } from 'react-native';
+import { Pressable } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { AnimatedCheckbox } from './animated-checkbox';
 import _ from 'lodash';
+import Icon from 'react-native-easy-icon';
+import { Text } from './text';
 
 interface CheckBoxItemProps {
   text: string;
@@ -46,8 +47,18 @@ export const CheckBoxItem: React.FC<CheckBoxItemProps> = ({
       style={[globalStyles.flexRowAlCenter, globalStyles.mT20]}
       onPress={handlePress}
     >
-      <AnimatedCheckbox checked={checked} />
+      {/* <AnimatedCheckbox checked={checked} /> */}
 
+      <Icon
+        type="material-community"
+        name={checked ? 'checkbox-marked' : 'checkbox-blank-outline'}
+        color={
+          checked
+            ? colors['lightTheme'].black
+            : colors['lightTheme'].grey75Opacity
+        }
+        size={22}
+      />
       <Text
         style={[
           globalStyles.ttHovesMedium16,

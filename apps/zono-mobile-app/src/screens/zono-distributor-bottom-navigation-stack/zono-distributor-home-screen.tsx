@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { ZonoDistributorBottomNavigationStackNavProps } from '../../navigation';
 import {
   ACTUAL_WIDTH,
@@ -17,6 +17,7 @@ import {
   AsyncStorageKeys,
   useMemberInvite,
   ChannelMemberInviteModal,
+  Text,
 } from '@zonofi/zono-app';
 import {
   dispatch,
@@ -34,6 +35,7 @@ import {
   store,
   getChannelMemberInvite,
   getSelectedPrincipalAccount,
+  updateIsDistributorFlow,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { DrawerActions } from '@react-navigation/native';
@@ -73,6 +75,10 @@ export const ZonoDistributorHomeScreen: React.FC<
       (allProductsRes.isSuccess && allProductsRes.data?.products?.length > 0),
     [allProductsRes]
   );
+
+  React.useEffect(() => {
+    dispatch(updateIsDistributorFlow(true));
+  }, []);
 
   React.useEffect(() => {
     // hide intro screen

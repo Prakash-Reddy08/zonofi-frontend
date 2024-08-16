@@ -238,7 +238,8 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
 };
 
 const styles = StyleSheet.create({
-  rowCenter: { flexDirection: 'row', alignItems: 'center' },
+  mainSection: { margin: 'auto', maxWidth: 800, },
+  rowCenter: { flexDirection: 'row', alignItems: 'center', marginTop: 10, marginBottom: 10, },
   boldText: {
     ...fontConfig.default.segoeBold,
     fontSize: 20,
@@ -248,7 +249,7 @@ const styles = StyleSheet.create({
   boldText16: {
     ...fontConfig.default.segoeBold,
     fontSize: 16,
-    lineHeight: 21,
+    lineHeight: 21, marginTop: 10, marginBottom: 10,
     color: colors.eerieBlack.teritiary,
   },
   editButton: {
@@ -270,12 +271,12 @@ const styles = StyleSheet.create({
   rightHalf: { width: '50%', paddingLeft: 5 },
   button: {
     paddingVertical: hp(2),
-    marginHorizontal: wp(25),
+    marginHorizontal: wp(15),
   },
   buttonText: {
     ...fontConfig.default.segoeBold,
     fontSize: 16,
-    textAlign: 'center',
+    textAlign: 'center', paddingLeft: 40, paddingRight: 40,
     color: colors.white.color,
   },
   editbuttonText: {

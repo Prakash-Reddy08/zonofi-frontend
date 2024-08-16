@@ -1,10 +1,10 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   RefreshControl,
   Animated as RNAnimated,
 } from 'react-native';
-import { EmptyStateView } from '../common';
+import { EmptyStateView, ListShimmerLoader } from '../common';
 import { ProductsInfoCard } from '../quick-links-stack';
 import { Strings, ZONOAPPROUTES } from '../constants';
 import { SVGS } from '../assets';
@@ -13,17 +13,18 @@ import {
   clearAppliedFilter,
   dispatch,
   getActivePoOrderFiles,
+  getAllSelectedItems,
   getCategoriesList,
+  getIsDistributorFlow,
   getSelectedPrincipalAccount,
-  getUserData,
   store,
+  updateAllSelectedItem,
   updateCategoriesChipList,
   useAppSelector,
   useGetCfaProductsListMutation,
   useGetLoggedInUserType,
   useGetProductsList,
   useGetProductsListMutation,
-  useLazyCollectionListQuery,
   useLazyListCartQuery,
 } from '@zonofi/seller-rtk-store';
 import _, { isUndefined } from 'lodash';
@@ -41,20 +42,35 @@ interface ProductsViewProps {
   route?: any;
   headerTransparentOnScroll?: RNAnimated.Value;
   absoluteHeaderHeight?: number;
+  paddingbottom?: number;
+  paddingTop?: number;
+  shimmerWidth?: number;
+  shimmerHeight?: number;
+  screen?: string;
+  onTotalProductUpdate?: (totalProduct: number) => void;
 }
 
 const AnimatedFlashList = RNAnimated.createAnimatedComponent(FlashList);
+
 export const ProductsView: React.FC<ProductsViewProps> = ({
   navigation,
   route,
   headerTransparentOnScroll,
   absoluteHeaderHeight,
+  paddingbottom,
+  paddingTop = 0,
+  shimmerWidth,
+  shimmerHeight,
+  screen = '',
+  onTotalProductUpdate = () => {},
 }) => {
   const [refreshing, setRefreshing] = React.useState(false);
 
   const onRefresh = React.useCallback(() => {
     setRefreshing(true);
-    getCartList();
+    if (screen !== 'product') {
+      getCartList();
+    }
     setTimeout(() => {
       setRefreshing(false);
     }, 2000);
@@ -65,16 +81,15 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     useGetCfaProductsListMutation();
 
   const [fetchCart] = useLazyListCartQuery();
-  const [collectionList] = useLazyCollectionListQuery();
 
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
-  // const isSalesRoleEnabled =
-  //   getUserData(store.getState()).inviteUserType === InviteUserType.SALES;
 
   const loggedInUserType = useGetLoggedInUserType();
-  const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
+  const isDistributorFlow = useAppSelector(getIsDistributorFlow);
+  const isNotDistributor = loggedInUserType !== InviteUserType.DISTRIBUTOR;
+  const [lastPageNo, setLastPageNo] = useState<number | null>(null);
 
   const cartData = useAppSelector(getActivePoOrderFiles)?.filter(
     (file) => file.importSource === ImportSourceEnum.MANUAL
@@ -88,15 +103,17 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     (totalTax, currentPO) => totalTax + Number(currentPO?.totalWithTax ?? 0),
     0
   );
-  const FetchProducts = isSalesOrPricipal
-    ? fetchProductsByTeamMember
-    : fetchProducts;
+  const FetchProducts =
+    isNotDistributor && isDistributorFlow
+      ? fetchProductsByTeamMember
+      : fetchProducts;
 
-  const FetchProductsResponse = isSalesOrPricipal
-    ? productsByTeamMemberResponse
-    : fetchProductsResponse;
+  const FetchProductsResponse =
+    isNotDistributor && isDistributorFlow
+      ? productsByTeamMemberResponse
+      : fetchProductsResponse;
 
-  const { productsData } = useGetProductsList({
+  const { productsData, totalProducts } = useGetProductsList({
     fetchProducts: FetchProducts,
     fetchProductsResponse: FetchProductsResponse,
     pageNo: pageNo,
@@ -166,10 +183,27 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   };
 
   useEffect(() => {
-    collectionList({
-      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
-    });
-  }, []);
+    if (
+      !config.loading &&
+      !config.paginatedLoading &&
+      FetchProductsResponse?.data
+    ) {
+      const currentPageNo = FetchProductsResponse?.originalArgs?.params?.pageNo;
+      setProductsList((prevData) => {
+        if (currentPageNo === 1) {
+          return productsData;
+        } else {
+          if (currentPageNo !== lastPageNo) {
+            return [...prevData, ...productsData];
+          } else {
+            return productsData;
+          }
+        }
+      });
+      setLastPageNo(currentPageNo);
+      onTotalProductUpdate(totalProducts);
+    }
+  }, [FetchProductsResponse, config, pageNo, productsData]);
 
   useEffect(() => {
     if (refreshing) {
@@ -184,20 +218,6 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   };
 
   useEffect(() => {
-    if (
-      !config.loading &&
-      !config.paginatedLoading &&
-      FetchProductsResponse?.data
-    ) {
-      if (pageNo === 1) {
-        setProductsList(productsData);
-      } else {
-        setProductsList((prevData) => [...prevData, ...productsData]);
-      }
-    }
-  }, [productsData]);
-
-  useEffect(() => {
     paginate(
       FetchProductsResponse,
       FetchProductsResponse?.data?.products,
@@ -205,21 +225,29 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     );
   }, [FetchProductsResponse]);
 
-  const renderItem = React.useCallback(
-    ({ item, index }) => (
-      <ProductsInfoCard
-        onPress={(id) => {
-          navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-            screen: ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN,
-            params: { id: id },
-          });
-        }}
-        isHideAddToCartOrOrder={route?.params?.isHideAddToCartOrOrder}
-        item={item}
-        index={index}
-      />
-    ),
-    []
+  const onProductCardPress = (id: number) => {
+    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      screen: ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN,
+      params: { id: id },
+    });
+  };
+
+  const renderItem = useMemo(
+    () =>
+      ({ item, index }) =>
+        (
+          <ProductsInfoCard
+            onProductCardPress={(id) => onProductCardPress(id)}
+            isHideAddToCartOrOrder={route?.params?.isHideAddToCartOrOrder}
+            item={item}
+            index={index}
+            screen={screen}
+            onProductItemPress={(item: ProductVariants) =>
+              dispatch(updateAllSelectedItem(item))
+            }
+          />
+        ),
+    [screen, route]
   );
 
   useFocusEffect(
@@ -230,13 +258,17 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     }, [])
   );
 
-  return config.loading ? (
-    <ActivityIndicator size={'large'} style={{ flex: 1 }} />
+  return pageNo === 1 && config.loading ? (
+    <ListShimmerLoader
+      paddingTop={paddingTop}
+      height={shimmerHeight}
+      width={shimmerWidth}
+    />
   ) : (
     <>
       <StatusBar translucent backgroundColor={'transparent'} />
-
       <AnimatedFlashList
+        extraData={productsList}
         data={productsList}
         onScroll={RNAnimated.event(
           [
@@ -257,7 +289,9 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
           paddingHorizontal: 14,
           paddingTop: absoluteHeaderHeight ? absoluteHeaderHeight : 0,
           paddingBottom:
-            totalManualSkuCounts > 0
+            paddingbottom !== undefined
+              ? paddingbottom
+              : totalManualSkuCounts > 0
               ? globalStyles.pB70.paddingBottom
               : globalStyles.pB20.paddingBottom,
           backgroundColor: colors['lightTheme'].background,

@@ -9,10 +9,10 @@ import {
 } from 'react-native';
 import { Appbar, useTheme } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
-import { colors, imageTitle, isWeb, titleTruncate, ThemeContext } from '@zonofi/shared';
+import { colors, imageTitle, isWeb, ThemeContext } from '@zonofi/shared';
 import { ChannelType } from '@zonofi/seller-rtk-store';
 import { CustomAvatar } from '@zonofi/seller-chats-stack';
-import { ThreadChannelMemberItem } from '@zonofi/seller-components';
+import { titleTruncate } from '@zonofi/common';
 
 export interface HeaderProps {
   goBack: () => void;
@@ -57,7 +57,9 @@ export const Header: React.FC<HeaderProps> = ({
       {!isWeb() ? (
         <View
           style={{
-            backgroundColor: isWeb() ? theme.communication.background : theme.communication.background,
+            backgroundColor: isWeb()
+              ? theme.communication.background
+              : theme.communication.background,
             height: 80,
             flexDirection: 'row',
             alignItems: 'center',
@@ -176,7 +178,7 @@ export const Header: React.FC<HeaderProps> = ({
             style={[
               fonts.semiBold,
               fontSize.p1,
-              { color: theme.text.primary , letterSpacing: 2.1 },
+              { color: theme.text.primary, letterSpacing: 2.1 },
             ]}
           >
             {channelType === ChannelType.Thread

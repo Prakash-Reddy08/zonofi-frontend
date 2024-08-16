@@ -10,6 +10,7 @@ export interface OrderDetailsRequestBody {
   includeCustomer: boolean;
   includePromotions: boolean;
   customerId: string;
+  includePromotionData: boolean;
 }
 
 export interface OrderDetailsResponse {
@@ -64,6 +65,13 @@ export interface OrderInvoiceSummary {
   totalItems?: number;
 }
 
+export type DiscountType = 'percent' | 'direct';
+
+export interface LineDiscount {
+  discount: string;
+  discountType: DiscountType;
+}
+
 export interface OrderLine {
   poFileLineId?: string;
   packSize?: number;
@@ -111,6 +119,7 @@ export interface OrderLine {
   promotionNames: string[];
   adjustedPrice: string;
   invoiceLineSummary: InvoiceLineSummary;
+  lineDiscount?: LineDiscount;
 }
 
 export interface CustomFields {
@@ -244,6 +253,7 @@ export interface POLine {
   promotionNames: string[];
   adjustedPrice: string;
   invoiceLineSummary: InvoiceLineSummary;
+  lineDiscount?: LineDiscount;
 }
 
 export interface InvoiceLineSummary {
@@ -268,6 +278,7 @@ export interface TrackPODetailsRequest {
     pofileId: string;
     includeInvoice?: boolean;
     includePromotion?: boolean;
+    includePromotionData: boolean;
     includeTax?: boolean;
     includeInCartItemsOnly?: boolean;
     filter?: {
@@ -532,12 +543,20 @@ export interface EditOrderResponse {
   order: OrderDetailsResponse;
 }
 
+
 export interface EditOrderRequest {
   workspaceId: string;
   orderId?: string;
-  customerId: string;
-  lines: UpdatedLine[];
+  customerId?: string;
   poFileId?: string;
+  lines?: any;
+  body?: {
+    orderId?: string;
+    customerId: string;
+    lines?: UpdatedLine[];
+    poFileId?: string;
+    discount?: number;
+  };
 }
 
 export interface UpdatedLine {
@@ -545,6 +564,7 @@ export interface UpdatedLine {
   poFileLineId?: string;
   quantity: string;
   orderLineId?: number;
+  operator?: string;
 }
 
 export interface SuggestedProducts {

@@ -4,14 +4,13 @@ import BottomSheet, {
 } from '@gorhom/bottom-sheet';
 import {
   getBottomTabBarHeight,
-  getUserData,
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import React, { Ref, forwardRef } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { SVGS } from '../assets';
-import { BlurBackground } from '../common';
+import { BlurBackground, Text } from '../common';
 import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { Divider } from 'react-native-paper';
@@ -46,10 +45,8 @@ export const MoreOptionBottomSheetModal = forwardRef(
       return backdrop && <BlurBackground onPress={onBackDropClick} />;
     }, [backdrop]);
 
-    const userData = useAppSelector(getUserData);
-    // const isSalesRoleEnabled = userData.inviteUserType === InviteUserType.SALES;
     const loggedInUserType = useGetLoggedInUserType();
-    const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
+    const isNotDistributor = loggedInUserType !== InviteUserType.DISTRIBUTOR;
 
     const moreOptions = [
       {
@@ -100,7 +97,7 @@ export const MoreOptionBottomSheetModal = forwardRef(
     ];
 
     const filteredMoreOptions = moreOptions.filter((item) =>
-      isSalesOrPricipal
+      isNotDistributor
         ? item.key.includes('sales')
         : item.key.includes('distributor')
     );
@@ -108,6 +105,7 @@ export const MoreOptionBottomSheetModal = forwardRef(
       <BottomSheet
         ref={ref}
         index={-1}
+        //@ts-ignore
         snapPoints={animatedSnapPoints}
         handleHeight={animatedHandleHeight}
         contentHeight={animatedContentHeight}

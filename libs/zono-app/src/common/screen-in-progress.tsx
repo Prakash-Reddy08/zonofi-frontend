@@ -1,9 +1,7 @@
-import { Image, View } from 'react-native';
+import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { Text } from 'react-native';
-import Icon from 'react-native-easy-icon';
-import { Strings } from '../constants';
 import { SVGS } from '../assets';
+import { Text } from './text';
 
 export interface Props {}
 

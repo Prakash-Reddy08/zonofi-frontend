@@ -114,16 +114,6 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
     }
   };
 
-  const toCamelCase = (str: string): string => {
-    return str
-      .toLowerCase()
-      .split(/[^a-zA-Z0-9]+/)
-      .map((word, index) =>
-        index === 0 ? word : word.charAt(0).toUpperCase() + word.slice(1)
-      )
-      .join('');
-  };
-
   useEffect(() => {
     if (hierarchy === Hierarchy.WORKSPACE) {
       setModule(details?.title);
@@ -155,19 +145,6 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
       value = name_.charAt(0).toUpperCase() + name_.slice(1);
     }
     return value;
-  };
-
-  const camelCase = (str: string) => {
-    return str
-      .replace(/(?:^\w|[A-Z]|\b\w)/g, (word, index) => {
-        return index === 0 ? word.toLowerCase() : word.toUpperCase();
-      })
-      .replace(/\s+/g, '');
-  };
-
-  const camelToKebab = (str: string) => {
-    const val = camelCase(str);
-    return val.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
   };
 
   const getNames = (name: string) => {
@@ -428,6 +405,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
             ...styles['container'],
             backgroundColor: theme.drawer.background,
             minWidth: 500,
+            overflowY: 'scroll',
           }}
         >
           <div>
@@ -501,6 +479,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                     heading={x.settingName.mainText}
                     description={x.buttonVarient}
                     toggleSwitch={(id) => {
+                      console.log('check', id,  x.settingsValues, x.settingValue?.mainText)
                       onSetSettingsValue(id, x.settingsValues, false);
                     }}
                     selected={getBoolean(x.settingValue?.mainText)}
@@ -668,15 +647,6 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                                 </MenuItem>
                               ))}
                           </Select>
-                          {/* {errorType === 'required' ? (
-                  <FormHelperText>Required field</FormHelperText>
-                ) : errorType === 'invalid' ? (
-                  <FormHelperText>Invalid</FormHelperText>
-                ) : errorType) ? (
-                  <FormHelperText>
-                    {errorType}
-                  </FormHelperText>
-                ) : null} */}
                         </FormControl>
                       )}
                     </div>

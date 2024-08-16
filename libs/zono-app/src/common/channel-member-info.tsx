@@ -1,11 +1,12 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { Avatar } from '.';
+import { Avatar } from './avatar';
 import { Strings } from '../constants';
 import { camelCase, startCase } from 'lodash';
 import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
+import { Text } from './text';
 
 interface ChannelMmeberInfoProps {
   channelName: string;

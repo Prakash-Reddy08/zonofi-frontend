@@ -139,6 +139,7 @@ export const QrImageList: React.FC<QrImageListProps> = ({
   };
 
   const handleDelete = () => {
+    setWarningModal(false);
     deleteFile({
       workspaceId,
       documentType: 'payment',

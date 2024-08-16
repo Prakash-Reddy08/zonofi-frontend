@@ -1,8 +1,5 @@
 import {
   ChannelTypeEnum,
-  Media,
-  MessageEnvelope,
-  MessagePayload,
   MessageType,
   User,
   getAllChannelsAndThreads,
@@ -13,6 +10,7 @@ import { usePublishMessage } from './publish-message';
 import uuid from 'react-native-uuid';
 import moment from 'moment';
 import { isUndefined } from 'lodash';
+import { Media, MessageEnvelope, MessagePayload } from '@zonofi/common';
 
 const updateMessage = (
   envelope: MessageEnvelope,
@@ -47,7 +45,7 @@ const updateMessage = (
     chnType: 'M',
     _v: 2,
     data: env,
-  } as MessagePayload;
+  } as unknown as MessagePayload;
   if (isUndefined(channel)) {
     msg.template = message?.template;
     if (message?.type === MessageType.FORWARD) {

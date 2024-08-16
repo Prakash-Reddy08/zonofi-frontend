@@ -3,7 +3,6 @@ import { BottomNavigationStackNavProps } from '../../navigation';
 import {
   Platform,
   RefreshControl,
-  Text,
   TouchableOpacity,
   View,
   Animated as RNAnimated,
@@ -23,6 +22,7 @@ import {
   SearchBar,
   SortFilters,
   Strings,
+  Text,
   Toast,
   ZONOAPPROUTES,
   colors,

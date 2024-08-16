@@ -36,6 +36,11 @@ interface TabItems {
   tabIcon?: string;
 }
 
+interface TabItems {
+  tabName: string;
+  tabIcon?: string;
+}
+
 interface Tabs {
   tabItems: TabItems[];
   selectedTab: number;
@@ -323,7 +328,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
             selectedTab={tabs?.selectedTab}
             setSelectedTab={tabs?.setSelectedTab}
             tabButtonStyle={tabs?.tabButtonStyle}
-            tabButtonContainerStyles={{ paddingTop: 12 }}
+            tabButtonContainerStyles={{paddingTop: 12}}
           />
           <View style={styles.hrLine} />
           {searchInput?.isSearchIncludes && (

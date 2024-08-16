@@ -23,6 +23,7 @@ import {
   useAppSelector,
   usePublishToBotMutation,
   getSelectedThreadCustomer,
+  getUserInviteId,
 } from '@zonofi/seller-rtk-store';
 import uuid from 'react-native-uuid';
 import { Toast } from '@zonofi/seller-design-system';
@@ -61,11 +62,14 @@ export const ChatDrawerCreateOrderUploadFileTab = <T,>({
   const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
 
+  const userInviteId = useAppSelector(getUserInviteId);
+
+
   const channel = useAppSelector(getCurrentChannel);
 
   const selectedCustomer = useAppSelector(getSelectedThreadCustomer);
-  const isActive = selectedCustomer
-    ? selectedCustomer?.isActive === 1
+  const isActive = selectedCustomer?.data
+    ? selectedCustomer?.data?.isActive === 1
       ? true
       : false
     : true;
@@ -334,6 +338,7 @@ export const ChatDrawerCreateOrderUploadFileTab = <T,>({
                 channelId: currentChannel?.id,
                 inviteId: currentChannel?.customerId,
                 workspaceId: sellerWorkspaceId,
+                sellerInviteId: userInviteId,
               })
             );
             postBotMessage({
