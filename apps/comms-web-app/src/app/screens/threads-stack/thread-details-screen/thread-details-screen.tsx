@@ -83,7 +83,7 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
         setToastMsg({ ...toastMsg, title: '', msg: '', toast: false });
       }, 5000);
     }
-  }, [channel]);
+  }, [channel?.id]);
 
   // useEffect(() => {
   //   if (tab === 1) {
@@ -132,7 +132,7 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
         role: channel?.role ?? 'Admin',
       });
     }
-  }, [channel]);
+  }, [channel?.id]);
 
   useEffect(() => {
     if (

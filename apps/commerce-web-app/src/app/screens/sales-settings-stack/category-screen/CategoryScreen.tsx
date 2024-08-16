@@ -76,6 +76,8 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
     []
   );
 
+
+
   const [createCategory, createCategoryResponse] =
     useCreateCategoriesMutation();
   const [categoryName, setCategoryName] = useState({

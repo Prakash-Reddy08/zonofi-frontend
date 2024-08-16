@@ -49,7 +49,7 @@ export const ToastComponent: React.FC<ToastComponentProps> = ({
       delay={10000}
       trigger={toast.canDisplay}
       dismiss={() => {
-        toast?.canDisplay && onDismiss();
+        toast.canDisplay && onDismiss();
         dispatch(hideToast());
       }}
     >
