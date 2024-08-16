@@ -120,7 +120,7 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
           />
         ),
         descText: thread?.channelName || thread?.companyName || '-',
-        subDescText: `+91 ${(thread?.phone).slice(3)}`,
+        subDescText: thread?.phone ? `+91 ${thread?.phone?.slice(3)}` : '-',
         onPress: () => {
           thread.channelId
             ? routeToConversationScreen(thread.channelId)

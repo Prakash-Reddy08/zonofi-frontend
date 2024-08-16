@@ -33,8 +33,8 @@ import {
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { RemoveFromS3 } from '@zonofi/common';
 import moment from 'moment';
-import { usePublishMessage } from '@zonofi/pubnub-common';
 import { Text } from '../../common';
+import { usePublishMessage } from '@zonofi/chats-native';
 
 interface PaymentRequestViewProps {
   navigation: any;
@@ -189,7 +189,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
       workspaceId: workspaceId,
       text: 'Payment Request',
       sendPaymentRequest: sortedPaymentRequestPayload,
-      fileUrl: qrCode[0].file,
+      fileUrl: qrCode[0]?.file,
       amount: cleanCurrencyString(invoiceState),
       note: noteState,
     };
