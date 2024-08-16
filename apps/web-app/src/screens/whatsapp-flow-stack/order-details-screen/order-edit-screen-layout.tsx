@@ -38,10 +38,12 @@ type Props = {
   onIncrement: (id: any) => void;
   onDecrement: (id: any) => void;
   onConfirm: () => void;
+  onDelete: (id: any) => void;
   handleAddProductFromSearch: (id) => void;
   handleReplaceProductFromSearch: (id) => void;
   setSelectedOrderLineId: (id) => void;
   onChangeQuantity: (id: any, qty: any) => void;
+  isEditing: boolean;
 };
 
 // Drawer Find Product start
@@ -67,8 +69,19 @@ const Puller = styled('div')(({ theme }) => ({
   left: 'calc(50% - 15px)',
 }));
 
-const OrderEditScreenLayout = (props: Props) => {
-  const { orderData, productsData } = props;
+const OrderEditScreenLayout: React.FC<Props> = ({
+  orderData,
+  productsData,
+  handleAddProductFromSearch,
+  handleReplaceProductFromSearch,
+  onChangeQuantity,
+  onConfirm,
+  onDecrement,
+  onIncrement,
+  onDelete,
+  setSelectedOrderLineId,
+  isEditing,
+}) => {
   const { theme } = useContext(ThemeContext);
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { buyer, seller } = inviteDetails;
@@ -184,7 +197,7 @@ const OrderEditScreenLayout = (props: Props) => {
           background: '#DBE9FF',
           color: '#00398C',
           gap: 5,
-          alignItems: 'flex-start'
+          alignItems: 'flex-start',
         }}
       >
         <img src={SVGS.InfoIcon} />
@@ -296,10 +309,11 @@ const OrderEditScreenLayout = (props: Props) => {
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
-                    gap: '8px',
+                    gap: '5px',
+                    opacity: isEditing ? 0.5 : 1,
                   }}
                 >
-                  {!fromCampaign && (
+                  {false && (
                     <Box sx={{ textAlign: 'center' }}>
                       <Tooltip title="Replace" arrow>
                         <Button
@@ -307,9 +321,7 @@ const OrderEditScreenLayout = (props: Props) => {
                           onClick={() => {
                             toggleDrawer(true);
                             setOpen(true);
-                            props?.setSelectedOrderLineId(
-                              lineItem?.orderLineId
-                            );
+                            setSelectedOrderLineId(lineItem?.orderLineId);
                           }}
                         >
                           <img height={16} width={16} src={SVGS.Replace} />
@@ -355,7 +367,7 @@ const OrderEditScreenLayout = (props: Props) => {
                         justifyContent: 'center',
                       }}
                       onClick={() =>
-                        props?.onDecrement(lineItem?.productVariantId)
+                        isEditing ? {} : onDecrement(lineItem?.productVariantId)
                       }
                     >
                       <img height={12} width={12} src={SVGS.MinusIcon} />
@@ -373,7 +385,7 @@ const OrderEditScreenLayout = (props: Props) => {
                       key={lineItem?.poFileLineId || lineItem?.orderLineId}
                       onKeyDown={(e) => {
                         e.key === 'Enter' &&
-                          props?.onChangeQuantity(
+                          onChangeQuantity(
                             lineItem?.productVariantId,
                             quantityMap[
                               lineItem?.poFileLineId || lineItem?.orderLineId
@@ -382,7 +394,7 @@ const OrderEditScreenLayout = (props: Props) => {
                       }}
                       // on={(e) => {
                       //   e.target.value &&
-                      //     props?.onChangeQuantity(
+                      //     onChangeQuantity(
                       //       lineItem?.productVariantId,
                       //       Number(e.target.value)
                       //     );
@@ -428,12 +440,18 @@ const OrderEditScreenLayout = (props: Props) => {
                         justifyContent: 'center',
                       }}
                       onClick={() =>
-                        props?.onIncrement(lineItem?.productVariantId)
+                        isEditing ? {} : onIncrement(lineItem?.productVariantId)
                       }
                     >
                       <img height={12} width={10} src={SVGS.PlusIcon} />
                     </Button>
                   </div>
+                  <img
+                    src={SVGS.DeleteIcon}
+                    onClick={() =>
+                      isEditing ? {} : onDelete(lineItem?.productVariantId)
+                    }
+                  />
                 </div>
               </div>
             ))}
@@ -592,7 +610,7 @@ const OrderEditScreenLayout = (props: Props) => {
             >
               <div id="findproduct_itemlist" style={{ margin: '22px 0 0' }}>
                 {productsData?.products?.map((product) => {
-                  const isProductAlreadyAdded = props?.orderData?.lines?.find(
+                  const isProductAlreadyAdded = orderData?.lines?.find(
                     (item) =>
                       item?.productVariantId === product?.productVariantId
                   );
@@ -612,7 +630,7 @@ const OrderEditScreenLayout = (props: Props) => {
                       }}
                     >
                       <div>
-                        <div
+                        {/* <div
                           style={{
                             background: '#E8D6FE',
                             padding: '2px',
@@ -635,7 +653,7 @@ const OrderEditScreenLayout = (props: Props) => {
                           >
                             BUY 60 QTY, 5% OFF
                           </span>
-                        </div>
+                        </div> */}
                         <h4
                           style={{
                             padding: '0 0 5px',
@@ -706,11 +724,11 @@ const OrderEditScreenLayout = (props: Props) => {
                             onClick={() => {
                               if (!isProductAlreadyAdded) {
                                 isSearchDrawer &&
-                                  props.handleAddProductFromSearch(
+                                  handleAddProductFromSearch(
                                     product?.productVariantId
                                   );
                                 !isSearchDrawer &&
-                                  props.handleReplaceProductFromSearch(
+                                  handleReplaceProductFromSearch(
                                     product?.productVariantId
                                   );
                                 setOpen(false);
@@ -865,9 +883,9 @@ const OrderEditScreenLayout = (props: Props) => {
                 />
               </div>
               <span style={{ minWidth: 30, textAlign: 'right' }}>
-                {props?.orderData?.lines?.length < 10
-                  ? props?.orderData?.lines?.length.toString().padStart(2, '0')
-                  : props?.orderData?.lines?.length}
+                {orderData?.lines?.length < 10
+                  ? orderData?.lines?.length.toString().padStart(2, '0')
+                  : orderData?.lines?.length}
               </span>
             </div>
             <div
@@ -899,9 +917,9 @@ const OrderEditScreenLayout = (props: Props) => {
                 />
               </div>
               <span style={{ minWidth: 30, textAlign: 'right' }}>
-                {props?.orderData?.totalQuantity < 10
-                  ? props?.orderData?.totalQuantity?.toString().padStart(2, '0')
-                  : props?.orderData?.totalQuantity}
+                {orderData?.totalQuantity < 10
+                  ? orderData?.totalQuantity?.toString().padStart(2, '0')
+                  : orderData?.totalQuantity}
               </span>
             </div>
           </div>
@@ -918,7 +936,7 @@ const OrderEditScreenLayout = (props: Props) => {
             padding: '0px',
             margin: '0px',
           }}
-          onClick={props?.onConfirm}
+          onClick={onConfirm}
         >
           <Button
             disableRipple
