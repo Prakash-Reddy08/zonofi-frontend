@@ -32,6 +32,7 @@ interface OrderTagProps {
   fetchOrderRes?: any;
   activateOrder?: any;
   handleActiveorder?: any;
+  
 }
 
 interface warningModal {
@@ -42,9 +43,9 @@ interface warningModal {
 const normalizeTag = (tag) => tag.trim().toLowerCase();
 
 const TAG_COLORS: any = {
-  morning: '#FFE1D9',
-  evening: '#E5F9B3',
-  afternoon: '#C8FAF9',
+  Morning: '#FFE1D9',
+  Evening: '#E5F9B3',
+  AfterNoon: '#C8FAF9',
   every2hours: 'blue',
 };
 
@@ -72,7 +73,7 @@ export const OrderTag: React.FC<OrderTagProps> = ({
     open: false,
     id: '',
   });
- 
+
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
@@ -85,6 +86,7 @@ export const OrderTag: React.FC<OrderTagProps> = ({
   const [createTag, createTagResponse] = useCreateTagMutation();
   const [applyTag, applyTagResponse] = useApplyTagMutation();
   const [fetch, response] = useListOrdersMutation();
+  
 
   const handleUpdateTagTickIcon = () => {
     if (newTag && principalWorkspaceDetails?.sellerId) {
@@ -102,6 +104,29 @@ export const OrderTag: React.FC<OrderTagProps> = ({
       fetch(fetchOrderRes());
     }
   };
+
+  function getRandomLightColor(tag) {
+    const getRandomValue = () => Math.floor(Math.random() * 56) + 200;
+
+    // Generate light RGB values
+    const red = getRandomValue();
+    const green = getRandomValue();
+    const blue = getRandomValue();
+
+    const toHex = (value) => value.toString(16).padStart(2, '0');
+    const tagColorExist=tag?.name in TAG_COLORS
+    if (!tagColorExist){
+      console.log("tag Name",tag?.name)
+
+      TAG_COLORS[tag?.name]= `#${toHex(red)}${toHex(green)}${toHex(blue)}`
+      
+    }
+    console.log(TAG_COLORS,"return the TAG_color")
+    
+
+    return `#${toHex(red)}${toHex(green)}${toHex(blue)}`;
+  }
+
 
   const handleEditTag = (index: number) => {
     setEditIndex(index);
@@ -237,7 +262,6 @@ export const OrderTag: React.FC<OrderTagProps> = ({
         sellerWorkspaceId: principalWorkspaceDetails.sellerId,
       });
     }
-   
   }, [popup.open, principalWorkspaceDetails, fetchTag]);
 
   const warningMsg = (
@@ -264,6 +288,8 @@ export const OrderTag: React.FC<OrderTagProps> = ({
     const resultTagId = orderTagIdsRes.includes(tag?.id);
     return resultTagId;
   };
+
+ 
 
   const FooterIcon: React.FC<any> = () => {
     return (
@@ -313,7 +339,7 @@ export const OrderTag: React.FC<OrderTagProps> = ({
                 className="content_sec"
                 style={{
                   backgroundColor:
-                    TAG_COLORS[normalizeTag(eachTag.name)] || '#FFE1D9',
+                    TAG_COLORS[eachTag.name] || getRandomLightColor(eachTag),
                 }}
               >
                 <Image
@@ -517,8 +543,8 @@ export const OrderTag: React.FC<OrderTagProps> = ({
                                 styles.tagButton,
                                 {
                                   backgroundColor:
-                                    TAG_COLORS[normalizeTag(tag?.name)] ||
-                                    '#FFE1D9',
+                                    TAG_COLORS[tag?.name] ||
+                                    getRandomLightColor(tag),
                                 },
                               ]}
                             >
@@ -784,7 +810,7 @@ export const OrderTag: React.FC<OrderTagProps> = ({
                           styles.tagButton,
                           {
                             backgroundColor:
-                              TAG_COLORS[normalizeTag(tag?.name)] || '#FFE1D9',
+                              TAG_COLORS[tag?.name] || getRandomLightColor(tag),
                           },
                         ]}
                       >
