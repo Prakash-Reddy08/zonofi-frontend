@@ -66,7 +66,7 @@ export const Footer = (props: FooterProps) => {
           >
             {`${mappedValue}/${totalValue} Mapped •`}
           </span>
-          <BorderLinearProgress variant="determinate" value={percentage} />
+          {/* <BorderLinearProgress variant="determinate" value={percentage} /> */}
           <span
             style={{
               ...theme.fontConfig.semiBold,
