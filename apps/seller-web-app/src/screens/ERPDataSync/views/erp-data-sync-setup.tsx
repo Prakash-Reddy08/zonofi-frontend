@@ -181,8 +181,7 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
                         style={theme.fontConfig.italic}
                         className="erp-data-sync-upload-box-subtitle"
                       >
-                        {selectedErp === 'tally' ? 'XML' : 'CSV'} file of
-                        maximum 5 mb size is supported.
+                        {selectedErp === 'tally' ? 'XML' : 'CSV'} file is supported.
                       </span>
                     </>
                   )}
