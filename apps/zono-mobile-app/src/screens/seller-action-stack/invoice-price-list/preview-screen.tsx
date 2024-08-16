@@ -11,6 +11,7 @@ import {
   colors,
   globalStyles,
   Text,
+  useSendAction,
 } from '@zonofi/zono-app';
 import {
   MessageType,
@@ -18,7 +19,6 @@ import {
   getAllSelectedItems,
   getLoaderState,
   useAppSelector,
-  useSendAction,
 } from '@zonofi/seller-rtk-store';
 import { Divider } from 'react-native-paper';
 import { isEmpty } from 'lodash';

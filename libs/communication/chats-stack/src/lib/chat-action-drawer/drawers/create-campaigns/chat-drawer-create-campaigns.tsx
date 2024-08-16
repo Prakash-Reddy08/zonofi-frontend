@@ -754,7 +754,10 @@ export const ChatDrawerForCreateCampaign: React.FC<
                       borderRadius: '6px',
                       height: '42px',
                       borderColor: '#29346280',
+                      ...theme.fontConfig.regular,
+                      fontSize: 14,
                     },
+                    className: 'comms-font-size-regular',
                     startAdornment: null,
                     endAdornment: null,
                   }}
@@ -764,12 +767,23 @@ export const ChatDrawerForCreateCampaign: React.FC<
                 <TextField
                   variant="outlined"
                   inputProps={{
-                    style: { fontSize: 14 },
+                    style: {
+                      fontSize: 14,
+                      ...theme.fontConfig.regular,
+                    },
                     maxLength: 1000,
                   }}
-                  InputLabelProps={{ style: { fontSize: 14 } }}
+                  InputLabelProps={{
+                    style: { ...theme.fontConfig.regular, fontSize: 14 },
+                  }}
                   InputProps={{
-                    sx: { borderRadius: '6px', borderColor: '#29346280' },
+                    sx: {
+                      borderRadius: '6px',
+                      borderColor: '#29346280',
+                      ...theme.fontConfig.regular,
+                      fontSize: 14,
+                    },
+                    className: 'comms-font-size-regular',
                   }}
                   multiline
                   rows={4}
@@ -777,16 +791,15 @@ export const ChatDrawerForCreateCampaign: React.FC<
                   name={'Description'}
                   id={'description*'}
                   key={'description'}
-                  onPaste={handlePaste} 
+                  onPaste={handlePaste}
                   placeholder={'Enter Message'}
                   required={true}
                   onChange={(e) => {
                     if (e?.target?.value?.endsWith('   ')) {
                       e?.preventDefault();
                     } else {
-                      setCampaignDescription(e?.target?.value)
+                      setCampaignDescription(e?.target?.value);
                     }
-
                   }}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
@@ -832,7 +845,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                       />
                     }
                     label={
-                      <div style={{ ...globalStyles.flexColumn }}>
+                      <div style={{ ...globalStyles.flexColumn, marginTop: 8 }}>
                         <div
                           style={{
                             ...theme.fontConfig.semiBold,
@@ -865,7 +878,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                       />
                     }
                     label={
-                      <div style={{ ...globalStyles.flexColumn }}>
+                      <div style={{ ...globalStyles.flexColumn, marginTop: 8 }}>
                         <div
                           style={{
                             ...theme.fontConfig.semiBold,
@@ -911,6 +924,9 @@ export const ChatDrawerForCreateCampaign: React.FC<
                     className="preview-content"
                     style={{
                       backgroundImage: `url(${SHARED_SVGS.WhatsAppBackground})`,
+                      maxHeight: 500,
+                      overflowY: 'scroll',
+                      borderRadius: 0,
                     }}
                   >
                     <div className="bubble-container">
@@ -934,8 +950,8 @@ export const ChatDrawerForCreateCampaign: React.FC<
                           You
                         </div>
                         {fileData?.uri &&
-                          !_.isEmpty(fileData?.uri) &&
-                          fileUploaded ? (
+                        !_.isEmpty(fileData?.uri) &&
+                        fileUploaded ? (
                           <div
                             className="image-container"
                             style={{
@@ -969,10 +985,11 @@ export const ChatDrawerForCreateCampaign: React.FC<
                               ...globalStyles.mT12,
                             }}
                           >
-                            {`🏠 ${loggedInUserType === 'distributor'
+                            {`🏠 ${
+                              loggedInUserType === 'distributor'
                                 ? selectedSeller?.spaceName
                                 : workspace?.spaceName
-                              }`}
+                            }`}
                           </div>
                           <div
                             style={{

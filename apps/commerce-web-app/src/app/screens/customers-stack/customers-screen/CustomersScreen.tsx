@@ -337,6 +337,7 @@ const Customers: React.FC = () => {
   const customerCode =
     appliedFilters?.stringInputItem &&
     appliedFilters?.stringInputItem[StringInputItemOptions.customerCode];
+  
 
   const mobileNumber =
     appliedFilters?.stringInputItem &&

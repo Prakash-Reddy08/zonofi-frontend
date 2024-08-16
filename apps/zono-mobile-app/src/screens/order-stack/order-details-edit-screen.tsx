@@ -106,7 +106,7 @@ export const OrderDetailsEditScreen: React.FC<
   const workspaceId = useAppSelector(getWorkspaceId);
   const sellerWorkspaceId =
     selectedPrincipal?.principalWorkspaceId || workspaceId;
-  const customerId = selectedPrincipal?.inviteId || routeCustomerId;
+  const customerId = selectedPrincipal?.inviteId || routeCustomerId || '';
 
   const data: ComOrderData = React.useMemo(() => {
     if (!isPOFile) {
@@ -298,7 +298,7 @@ export const OrderDetailsEditScreen: React.FC<
           {
             productVariantId: selectedProduct?.id,
             poFileLineId: selectedLine?.poFileLineId,
-            quantity: selectedProduct?.minOrderQty?.toString(),
+            quantity: (selectedProduct?.minOrderQty || 1)?.toString(),
             orderLineId: selectedLine?.orderLineId,
           },
         ],
@@ -324,8 +324,10 @@ export const OrderDetailsEditScreen: React.FC<
         );
         const replacedLine = formattedEditResponse?.lines?.[0];
         // update lines
-        const foundIndex = editLines.findIndex(
-          (line) => line?.productVariantId === replacedLine.productVariantId
+        const foundIndex = editLines.findIndex((line) =>
+          line?.productVariantId
+            ? line?.productVariantId === replacedLine?.productVariantId
+            : line.poFileLineId === replacedLine?.poFileLineId
         );
 
         const newLines = [...editLines];
@@ -448,7 +450,7 @@ export const OrderDetailsEditScreen: React.FC<
 
         // update lines
         const filteredEditLines = editLines.filter(
-          (line) => line?.productVariantId !== item?.productVariantId
+          (line) => line?.poFileLineId !== item?.poFileLineId
         );
         setEditLines(filteredEditLines);
 
