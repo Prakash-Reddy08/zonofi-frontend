@@ -1,10 +1,10 @@
 import React from 'react';
-import OrderCard from '../components/orderCard';
+import OrderCard from '../components/summary-Card';
 
 const OrderCardSection = () => {
   return (
     <div>
-      <OrderCard />
+      {/* <OrderCard /> */}
     </div>
   );
 };

@@ -2,8 +2,20 @@ import React, { useContext } from 'react';
 import './components.scss';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 
-const OrderCard = () => {
+interface SummaryData {
+  title: string;
+  value: number;
+  percentage: number;
+}
+
+interface SummaryCard {
+  summaryData: SummaryData;
+}
+
+export const SummaryCard: React.FC<SummaryCard> = ({ summaryData }) => {
   const { theme } = useContext(ThemeContext);
+
+  const isAbs = summaryData?.percentage < 0;
   return (
     <div className="order-card">
       <span
@@ -13,7 +25,7 @@ const OrderCard = () => {
           color: '#2E333C',
         }}
       >
-        Total Orders Created
+        {summaryData?.title}
       </span>
       <span
         style={{
@@ -22,12 +34,12 @@ const OrderCard = () => {
           color: '#414854',
         }}
       >
-        15
+        {summaryData?.value}
       </span>
       <div style={{ display: 'flex' }}>
         <img
           alt="trending-up"
-          src={SHARED_SVGS.TrendingUp}
+          src={isAbs ? SHARED_SVGS.TrendingDown : SHARED_SVGS.TrendingUp}
           style={{ marginRight: '4px' }}
         />
         <span>
@@ -35,21 +47,22 @@ const OrderCard = () => {
             style={{
               ...theme.fontConfig.semiBold,
               fontSize: '12px',
-              color: '#3FC227',
+              color: isAbs ? '#DD360C' : '#3FC227',
             }}
           >
             {' '}
-            200.5%{' '}
+            {Math.abs(
+              Math.round((summaryData?.percentage + Number.EPSILON) * 100) / 100
+            )}{' '}
           </span>
           <span
             style={{
               ...theme.fontConfig.semiBold,
               fontSize: '12px',
-              color: '#606060',
+              color: isAbs ? '#DD360C' : '#606060',
             }}
           >
-            {' '}
-            Up from Yesterday
+            {isAbs ? ' Down from Yesterday' : ' Up from Yesterday'}
           </span>
         </span>
       </div>
@@ -57,4 +70,4 @@ const OrderCard = () => {
   );
 };
 
-export default OrderCard;
+export default SummaryCard;
