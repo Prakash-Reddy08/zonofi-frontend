@@ -450,9 +450,7 @@ export interface DownloadErpFileRequest {
 
 export interface DownloadErpFileResponse {
   sellerWorkspaceId: string;
-  data: {
-    signedUrl: {
-      signedURL: string;
-    };
+  signedUrl: {
+    signedURL: string;
   };
 }

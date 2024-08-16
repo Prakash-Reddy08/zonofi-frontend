@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import {
   ALL_ROUTES_VARIABLES,
@@ -203,8 +203,9 @@ export const BulkImports: React.FC = () => {
             creditLimitPeriod: i?.creditLimitPeriod ?? '',
             cfa: `"${i?.cfa?.map((i) => i?.cfaCode)?.join(',')}"` ?? '',
             division:
-              `"${i?.cfa?.[0]?.divisionCodes?.map((i) => i?.code).join(',')}"` ??
-              '',
+              `"${i?.cfa?.[0]?.divisionCodes
+                ?.map((i) => i?.code)
+                .join(',')}"` ?? '',
             addressLine1: i?.address1 ?? '',
             addressLine2: i?.address2 ?? '',
             pinCode: i?.postalCode ?? '',
@@ -278,67 +279,71 @@ export const BulkImports: React.FC = () => {
 
   useEffect(() => {
     if (fileDataResponse?.isSuccess) {
-      let data = fileDataResponse?.data?.records?.[0]?.ledgerDetails
-        ? fileDataResponse?.data?.records?.[0]?.ledgerDetails
-        : fileDataResponse?.data?.records
-        ? fileDataResponse?.data?.records
-        : [];
-      if (fileDataResponse?.data?.records?.[0]?.customerDetails) {
-        data = fileDataResponse?.data?.records?.map((i) => {
-          const newObj = {
-            ...i,
-            ...i?.customerDetails,
-            ...i?.customerDetails?.physicalAddress,
-            ...i?.customerDetails?.shippingAddress,
-            cfa: i?.cfa,
-          };
+      if (fileDataResponse?.data?.signedURL) {
+        window.open(fileDataResponse?.data?.signedURL);
+      } else {
+        let data = fileDataResponse?.data?.records?.[0]?.ledgerDetails
+          ? fileDataResponse?.data?.records?.[0]?.ledgerDetails
+          : fileDataResponse?.data?.records
+          ? fileDataResponse?.data?.records
+          : [];
+        if (fileDataResponse?.data?.records?.[0]?.customerDetails) {
+          data = fileDataResponse?.data?.records?.map((i) => {
+            const newObj = {
+              ...i,
+              ...i?.customerDetails,
+              ...i?.customerDetails?.physicalAddress,
+              ...i?.customerDetails?.shippingAddress,
+              cfa: i?.cfa,
+            };
 
-          delete newObj.creditLimitDetails;
-          delete newObj.customerDetails;
-          delete newObj.phone2;
-          delete newObj.physicalAddress;
-          delete newObj.shippingAddress;
-          return newObj;
+            delete newObj.creditLimitDetails;
+            delete newObj.customerDetails;
+            delete newObj.phone2;
+            delete newObj.physicalAddress;
+            delete newObj.shippingAddress;
+            return newObj;
+          });
+        }
+
+        if (fileDataResponse?.data?.records?.[0]?.productVariants) {
+          data = fileDataResponse?.data?.records?.map((i) => {
+            const newObj = {
+              ...i,
+              ...i?.productAttributes?.[0],
+              ...i?.productVariants?.[0],
+            };
+
+            delete newObj.customFields;
+            delete newObj.productAttributes;
+            delete newObj.facets;
+            delete newObj.productVariants;
+            return newObj;
+          });
+        }
+
+        const newArr = getData(fileDataResponse?.data?.entity, data) ?? [];
+        const csvArray = newArr?.map(function (el) {
+          const val = Object.assign({}, el);
+          Object.keys(val).map(function (key) {
+            if (key?.toLowerCase() !== 'workspaceid') {
+              // eslint-disable-next-line no-self-assign
+              val[key] = val[key];
+              headers[key] = _.startCase(key);
+            }
+          });
+
+          return val;
         });
+
+        const csvReport = {
+          data: csvArray ?? [],
+          fields: headers,
+          filename: fileDataResponse?.data?.fileName?.replace(/\.csv$/, ''),
+        };
+
+        saveAsCsv({ ...csvReport });
       }
-
-      if (fileDataResponse?.data?.records?.[0]?.productVariants) {
-        data = fileDataResponse?.data?.records?.map((i) => {
-          const newObj = {
-            ...i,
-            ...i?.productAttributes?.[0],
-            ...i?.productVariants?.[0],
-          };
-
-          delete newObj.customFields;
-          delete newObj.productAttributes;
-          delete newObj.facets;
-          delete newObj.productVariants;
-          return newObj;
-        });
-      }
-
-      const newArr = getData(fileDataResponse?.data?.entity, data) ?? [];
-      const csvArray = newArr?.map(function (el) {
-        const val = Object.assign({}, el);
-        Object.keys(val).map(function (key) {
-          if (key?.toLowerCase() !== 'workspaceid') {
-            // eslint-disable-next-line no-self-assign
-            val[key] = val[key];
-            headers[key] = _.startCase(key);
-          }
-        });
-
-        return val;
-      });
-
-      const csvReport = {
-        data: csvArray ?? [],
-        fields: headers,
-        filename: fileDataResponse?.data?.fileName?.replace(/\.csv$/, ''),
-      };
-
-      saveAsCsv({ ...csvReport });
     }
   }, [fileDataResponse]);
 
@@ -353,7 +358,9 @@ export const BulkImports: React.FC = () => {
 
     // date range format e.g. [14 February 2024, 21 February 2024]
     const selectedDateRange = appliedFilters?.calendarInputItem
-      ? Object.entries(appliedFilters.calendarInputItem)?.flat(1)?.[0]?.split('-')
+      ? Object.entries(appliedFilters.calendarInputItem)
+          ?.flat(1)?.[0]
+          ?.split('-')
       : [];
 
     let filteredData = [...(importsResponse?.data?.records ?? [])];
@@ -696,18 +703,30 @@ export const BulkImports: React.FC = () => {
           fileName: {
             title: item?.fileName ?? '',
             image: null,
-            isHyperLink: item?.processedRecords === 0 ? false : true,
+            isHyperLink: (() => {
+              return (
+                item?.status === BulkImportStatus.FAILED ||
+                item?.status === BulkImportStatus.SKIPPED ||
+                item?.status === BulkImportStatus.SUCCESSFUL
+              );
+            })(),
             navigate: () =>
-              item?.processedRecords === 0
-                ? null
-                : navigate(
+              (() => {
+                return (
+                  item?.status === BulkImportStatus.FAILED ||
+                  item?.status === BulkImportStatus.SKIPPED ||
+                  item?.status === BulkImportStatus.SUCCESSFUL
+                );
+              })()
+                ? navigate(
                     ALL_ROUTES_VARIABLES.BULK_IMPORT_DETAILS({
                       id: item?.id,
                       entity: item?.entity,
                       fileName: item?.fileName,
                       status: item?.status,
                     })
-                  ),
+                  )
+                : null,
           },
           timeOfUpload: item?.createdAt
             ? moment(item?.createdAt)
@@ -918,9 +937,16 @@ export const BulkImports: React.FC = () => {
                     }}
                   >
                     {`${
-                      importsResponse?.data?.records?.filter(
-                        (i) => i?.status === 'PROCESSING'
-                      )?.length ?? ''
+                      importsResponse?.data?.records?.filter((item) => {
+                        return (
+                          item?.status === BulkImportStatus.ANALYSED ||
+                          item?.status === BulkImportStatus.CONFIRMED ||
+                          item?.status === BulkImportStatus.PROCESSING ||
+                          item?.status === BulkImportStatus.SENT_TO_QUEUE ||
+                          item?.status === BulkImportStatus.EXTRACTED ||
+                          item?.status === BulkImportStatus.TRANSFORMED
+                        );
+                      })?.length
                     } Processing`}
                   </Text>
                 </View>
