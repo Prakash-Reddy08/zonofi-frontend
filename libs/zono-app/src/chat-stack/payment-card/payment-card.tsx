@@ -12,7 +12,6 @@ import _, { camelCase, startCase } from 'lodash';
 import { usePubNub } from 'pubnub-react';
 import {
   MessageCard,
-  usePublishMessage,
   ModalMode,
   WarningModalData,
 } from '@zonofi/pubnub-common';
@@ -29,6 +28,7 @@ import {
   globalStyles,
 } from '@zonofi/zono-app';
 import { Text } from '../../common';
+import { usePublishMessage } from '@zonofi/chats-native';
 
 interface PaymentRequestCardProps {
   isOwn: boolean;

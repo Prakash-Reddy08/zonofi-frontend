@@ -2,29 +2,19 @@ import { useCallback } from 'react';
 import { useDispatch } from 'react-redux';
 import moment from 'moment';
 import uuid from 'react-native-uuid';
-// import { usePublishMessage } from '@zonofi/pubnub-common';
-// import {
-//   ErrorVariants,
-//   getCurrentChannel,
-//   getUserData,
-//   showToast,
-//   updateLoaderState,
-//   useAppSelector,
-// } from '@zonofi/seller-rtk-store';
-// import {
-//   MessagePayload,
-//   MessageType,
-//   TrackEventType,
-// } from '@zonofi/seller-rtk-store';
-// import { useTrackEventMutation } from '@zonofi/seller-rtk-store';
+import {
+  ErrorVariants,
+  getCurrentChannel,
+  getUserData,
+  showToast,
+  updateLoaderState,
+  useAppSelector,
+  useTrackEventMutation,
+  TrackEventType,
+} from '@zonofi/seller-rtk-store';
 import { NavigationProp } from '@react-navigation/native';
-import { getUserData, TrackEventType, useTrackEventMutation } from '../../auth';
-import { usePublishMessage } from '@zonofi/pubnub-common';
-import { useAppSelector } from '../../root';
-import { getCurrentChannel } from '../../channel';
-import { updateLoaderState } from '../slice';
 import { MessagePayload, MessageType } from '@zonofi/common';
-import { ErrorVariants, showToast } from '../../toast';
+import { usePublishMessage } from '@zonofi/chats-native';
 
 interface UseSendActionParams {
   allSelectedItems: any[];
@@ -74,7 +64,7 @@ export const useSendAction = ({
     };
 
     try {
-      await publishMessage(channel?.id, message, userDetails?.id);
+      await publishMessage(channel?.id, message);
       if (trackeventType) {
         trackEventAPI({ eventType: trackeventType });
       }
