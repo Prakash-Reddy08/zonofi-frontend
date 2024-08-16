@@ -158,6 +158,22 @@ export const useGetChatActions = (
     .filter(([k]) => !['image', 'camera', 'file', 'media'].includes(k))
     .map(([, v]) => v);
 
+  const MOBILE_ACTIONS = Object.entries(CHAT_ACTION_BUTTONS)
+    .filter(
+      ([k]) =>
+        ![
+          'image',
+          'camera',
+          'file',
+          'media',
+          'template',
+          'campaign',
+          'ledger',
+          'scheme',
+        ].includes(k)
+    )
+    .map(([, v]) => v);
+
   if (inputDisabled) {
     return [CHAT_ACTION_BUTTONS['template']];
   } else if (loggedInUser === 'distributor') {
@@ -168,10 +184,12 @@ export const useGetChatActions = (
       .map(([, v]) => v);
     return isWeb()
       ? [...reqActions, ...MEDIA_ACTIONS]
-      : [...MEDIA_ACTIONS, ...reqActions];
+      : // : [...MEDIA_ACTIONS, ...reqActions];
+        reqActions;
   } else {
     return isWeb()
       ? [...OTHER_ACTIONS, ...MEDIA_ACTIONS]
-      : [...MEDIA_ACTIONS, ...OTHER_ACTIONS];
+      : // : [...MEDIA_ACTIONS, ...OTHER_ACTIONS];
+        MOBILE_ACTIONS;
   }
 };

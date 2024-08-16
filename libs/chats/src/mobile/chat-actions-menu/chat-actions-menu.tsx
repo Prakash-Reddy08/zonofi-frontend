@@ -30,7 +30,7 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({ onClose }) => {
   //   camera: onCameraOpen,
   //   file: onDocumentOpen,
   // };
-  
+
   const actionEvents: Partial<Record<ChatActions, () => void>> = {};
 
   const chatActions = useGetChatActions({ actionEvents });
@@ -43,10 +43,12 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({ onClose }) => {
     ({ title }) => !title.includes('Send')
   );
 
+  const actions = [...otherActions, ...sendActions];
+
   return (
     <View style={styles.container}>
       <View style={styles.optionContainer}>
-        {otherActions.map((item) => (
+        {actions.map((item) => (
           <OptionButton
             key={item.title}
             {...item}
@@ -57,12 +59,12 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({ onClose }) => {
           />
         ))}
         {Array.from({
-          length: ITEM_PER_LINE - (otherActions.length % ITEM_PER_LINE),
+          length: ITEM_PER_LINE - (actions.length % ITEM_PER_LINE),
         }).map((_) => (
           <View />
         ))}
       </View>
-      <Text style={[chatStyles.fontSemiBold12Secondary, styles.sendText]}>
+      {/* <Text style={[chatStyles.fontSemiBold12Secondary, styles.sendText]}>
         SEND
       </Text>
       <View style={styles.optionContainer}>
@@ -81,7 +83,7 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({ onClose }) => {
         }).map((_) => (
           <View />
         ))}
-      </View>
+      </View> */}
     </View>
   );
 };
