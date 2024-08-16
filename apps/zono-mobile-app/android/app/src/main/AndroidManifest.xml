@@ -1,18 +1,21 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
 
+  <!-- Permissions -->
   <uses-permission android:name="android.permission.INTERNET" />
-  <uses-permission android:name="android.permission.CAMERA"/>
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+  <uses-permission android:name="android.permission.CAMERA" />
   <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
   <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
   <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
   <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
-
   <uses-permission android:name="android.permission.VIBRATE" />
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
 
+  <!-- Features -->
   <uses-feature android:name="android.hardware.camera" android:required="false" />
   <uses-feature android:name="android.hardware.camera.front" android:required="false" />
-  
+
   <application
     android:name=".MainApplication"
     tools:replace="android:label"
@@ -24,46 +27,49 @@
     android:networkSecurityConfig="@xml/network_security_config"
     android:filterTouchesWhenObscured="true"
     >
-      <activity
-        android:name=".MainActivity"
-        android:label="${APP_NAME}"
-        android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
-        android:launchMode="singleTask"
-        android:windowSoftInputMode="adjustResize"
-        android:exported="true"
-        android:screenOrientation="portrait">
-        <intent-filter android:autoVerify="true">
-            <action android:name="android.intent.action.VIEW" />
-            <category android:name="android.intent.category.DEFAULT" />
-            <category android:name="android.intent.category.BROWSABLE" />
-            <data android:scheme="https" />
-            <data android:host="${APP_LINK}" />
-        </intent-filter>
-        <intent-filter>
-            <action android:name="android.intent.action.MAIN" />
-            <category android:name="android.intent.category.LAUNCHER" />
-        </intent-filter>
-            <intent-filter>
-              <action android:name="android.intent.action.SEND" />
-              <category android:name="android.intent.category.DEFAULT" />
-              <data android:mimeType="*/*" />
-            </intent-filter>
-      </activity>
-      <meta-data android:name="com.google.firebase.messaging.default_notification_icon" 
-      android:resource="@mipmap/ic_launcher_round" />
+    <!-- Firebase Notification Icon -->
+    <meta-data android:name="com.google.firebase.messaging.default_notification_icon"
+      android:resource="@mipmap/ic_notification" />
+    
+    <activity
+      android:name=".MainActivity"
+      android:label="${APP_NAME}"
+      android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
+      android:launchMode="singleTask"
+      android:windowSoftInputMode="adjustResize"
+      android:exported="true"
+      android:screenOrientation="portrait">
+      <intent-filter android:autoVerify="true">
+          <action android:name="android.intent.action.VIEW" />
+          <category android:name="android.intent.category.DEFAULT" />
+          <category android:name="android.intent.category.BROWSABLE" />
+          <data android:scheme="https" />
+          <data android:host="${APP_LINK}" />
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.SEND" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <data android:mimeType="image/*" />
+      </intent-filter>
+    </activity>
 
-    </application>
-    <queries>
-      <intent>
+  </application>
+
+  <queries>
+    <intent>
       <action android:name="android.intent.action.VIEW" />
       <!-- If you don't know the MIME type in advance, set "mimeType" to "*/*". -->
-      <data android:mimeType="*/*" />
+      <data android:mimeType="image/*" />
       <!-- <data android:mimeType="text/csv" /> -->
     </intent>
     <intent>
       <action android:name="android.intent.action.SEND" />
       <!-- If you don't know the MIME type in advance, set "mimeType" to "*/*". -->
-      <data android:mimeType="*/*" />
+      <data android:mimeType="image/*" />
     </intent>
   </queries>
 </manifest>

@@ -1,10 +1,10 @@
 import _ from 'lodash';
 import React, { useMemo } from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
 import { SVGS } from '../assets';
-import { CheckBox, Tag } from '../common';
+import { CheckBox, Tag, Text } from '../common';
 import { Strings } from '../constants';
 import { formatDateTimeWithYearCheck } from '../helpers';
 import { colors, globalStyles } from '../styles';

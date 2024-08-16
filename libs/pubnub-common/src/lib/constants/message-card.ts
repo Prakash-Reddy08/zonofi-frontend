@@ -36,6 +36,7 @@ export const MessageCard = (
       image: ImageUrl.orderCreated,
       subHeading:
         'Your order is ready for submission. Please review and submit',
+      user: order?.userType === 'Sales' ? { ...order?.userDetails } : null,
       requirement: order?.orderLines
         ?.map((line) => `${line?.skuName} - ${line?.quantity}`)
         .join('\n'),
@@ -51,8 +52,13 @@ export const MessageCard = (
       ],
     },
     submitted: {
-      title: '📋Order Estimate',
+      title:
+        order?.userType === 'Sales'
+          ? '📋Order Estimate - created by salesman'
+          : '📋Order Estimate',
       image: ImageUrl.orderSubmitted,
+      user: order?.userType === 'Sales' ? { ...order?.userDetails } : null,
+
       subHeading: 'Thanks for your confirmation! Your order estimate is',
       data: [
         {
@@ -91,6 +97,8 @@ export const MessageCard = (
     modified: {
       title: '📋Modified Order Estimate',
       image: ImageUrl.orderModified,
+      user: order?.userType === 'Sales' ? { ...order?.userDetails } : null,
+
       subHeading: 'Your order has been modified. Here is the updated estimate.',
       data: [
         { key: '📦 Total SKU’s: ', value: order?.itemCount?.toString() || '-' },
@@ -124,6 +132,8 @@ export const MessageCard = (
     approved: {
       title: '✅ Final Order Estimate',
       image: ImageUrl.orderConfirmed,
+      user: order?.userType === 'Sales' ? { ...order?.userDetails } : null,
+
       subHeading: 'Your order is confirmed!',
       data: [
         {
@@ -154,7 +164,7 @@ export const MessageCard = (
         {
           id: 'createInvoice',
           text: 'Upload Invoice',
-          condition: isWeb() && loggedInUserType !== 'distributor',
+          condition: loggedInUserType !== 'distributor',
         },
         {
           id: 'viewOrder',

@@ -1,15 +1,10 @@
-import {
-  StyleProp,
-  Text,
-  TextStyle,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { StyleProp, TextStyle, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import React from 'react';
 import { Strings } from '../constants';
 import _ from 'lodash';
 import { Copilot } from '../types';
+import { Text } from '../common';
 
 interface IconTextBoxProps {
   Icon: React.ReactNode;
@@ -36,7 +31,6 @@ export const IconTextBox: React.FC<IconTextBoxProps> = ({
       disabled={_.isUndefined(onPress) || comingSoon}
       onPress={onPress}
       style={[
-        globalStyles.flex1,
         globalStyles.borderRd8,
         globalStyles.mL4,
         {
@@ -54,7 +48,7 @@ export const IconTextBox: React.FC<IconTextBoxProps> = ({
               backgroundColor: '#b3b9c433',
             },
             globalStyles.topBorderR8,
-            globalStyles.mT16,
+            globalStyles.mT56,
           ]}
         >
           <Text
@@ -76,9 +70,8 @@ export const IconTextBox: React.FC<IconTextBoxProps> = ({
             ? globalStyles.flexRowAlCenter
             : globalStyles.flexColAlCenterJcCenter,
           globalStyles.pH4,
-          globalStyles.pB12,
           globalStyles.gap12,
-          globalStyles.pT14,
+          globalStyles.pT6,
         ]}
       >
         {Icon}

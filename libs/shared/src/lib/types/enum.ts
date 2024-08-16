@@ -100,9 +100,20 @@ export enum SelectedTabEnum {
   ORDERS = 'ORDERS',
   INVOICES = 'INVOICES',
   PAYMENTS = 'PAYMENTS',
+  SUMMARY = 'SUMMARY',
   MEDIA_LINKS_DOCS = 'MEDIA LINKS DOCS',
   STARED_MESSAGES = 'STARED MESSAGES',
   DETAILS = 'detais',
+}
+
+export enum InvoiceDownloadType {
+  IL = 'IL',
+  AIOCD = 'AIOCD',
+}
+
+export enum InvoiceSelectedType {
+  WITH_HEADER = 'WITH_HEADER',
+  WITHOUT_HEADER = 'WITHOUT_HEADER',
 }
 
 export const taxOptions = [

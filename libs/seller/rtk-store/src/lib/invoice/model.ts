@@ -32,6 +32,7 @@ export interface InvoiceLine {
   SGSTAmount: number;
   CGSTAmount: number;
   IGSTAmount: number;
+  GSTRate?: number;
   lineDiscount: number;
   batchId: string;
   name: string;
@@ -52,6 +53,7 @@ export interface InvoiceLine {
 }
 
 export interface Invoice {
+  isSelected?: boolean;
   id: string;
   createdDate: string;
   updatedDate: string;
@@ -372,6 +374,7 @@ export interface InvoiceRequest {
   inviteId?: string;
   invoiceStatus?: string;
   searchKey?: string;
+  dispatchFilter?: boolean;
   body?: { invoiceIds?: string[]; docNumbers?: string[] };
 }
 interface CustomerData {

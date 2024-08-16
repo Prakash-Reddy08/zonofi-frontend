@@ -84,6 +84,7 @@ export interface ProductFormDetails {
 }
 
 export interface ProductUpload {
+  id: number;
   productName: string;
   description: string;
   skuCode: string;
@@ -105,7 +106,6 @@ export interface ProductUpload {
   quantity: string;
   packSize: string;
   quantityMultiplier: string;
-
   currentStock: string;
   cfaInventory: string;
   sales: string;
@@ -186,6 +186,7 @@ export interface ProductSKUsRequest {
 }
 
 export interface ProductVariants {
+  isSelected?: boolean;
   facets: any[];
   taxCategory: ProductsTaxCategory;
   enabled?: boolean;
@@ -311,6 +312,7 @@ export interface ProductsRequestParams {
   pageSize?: number;
   customerId?: string;
   sellerWorkspaceId?: number;
+  cfaIds?: string[];
 }
 
 export interface FetchProductsParams {
@@ -319,6 +321,7 @@ export interface FetchProductsParams {
     pageNo: number;
     pageSize: number | undefined;
     customerId?: string;
+    cfaId?: string;
   };
   body: {
     searchKey?: string;

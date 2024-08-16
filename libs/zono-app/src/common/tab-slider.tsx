@@ -185,6 +185,7 @@ export const TabSlider = forwardRef(
           ]}
         >
           <Animated.Text
+            allowFontScaling={false}
             style={[
               {
                 color: sliderTextColor,

@@ -7,6 +7,7 @@ import {
   Theme,
   ThemeContext,
   amountValidate,
+  CustomSvg,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useEffect, useRef, useState } from 'react';
@@ -19,13 +20,27 @@ import {
   BeforeConfirmedOrderStatuses,
 } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
+import {
+  Button,
+  ClickAwayListener,
+  Grow,
+  MenuItem,
+  MenuList,
+  Paper,
+  Popper,
+} from '@mui/material';
+import './view-order.scss';
 
 interface ViewOrderTableProps {
   columnConfig: Record<string, ColumnConfig>;
   data: OrderDataLine[];
   setData: (val: OrderDataLine[]) => void;
   onReplace: (val: string, poFileLineId: string) => void;
-  onSave: (updatedLine: OrderDataLine, isPriceUpdated?: boolean) => void;
+  onSave: (
+    updatedLine: OrderDataLine,
+    isPriceUpdated?: boolean,
+    type?: 'price' | 'quantity' | 'discount' | 'remap'
+  ) => void;
   editLineId: string | number;
   setEditLineId: (val: string | number) => void;
   onDelete: () => void;
@@ -69,11 +84,15 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
       const updatedLine = data?.find((line, index) => {
         return index === listIndex;
       });
-      onSave({
-        ...updatedLine,
-        newQty: updatedQuantity,
-        isEdited: true,
-      });
+      onSave(
+        {
+          ...updatedLine,
+          newQty: updatedQuantity,
+          isEdited: true,
+        },
+        false,
+        'quantity'
+      );
     }
   };
 
@@ -90,7 +109,8 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
             updatedPrice > 0 ? updatedPrice : updatedLine?.discountedPrice,
           isEdited: true,
         },
-        true
+        true,
+        'price'
       );
     }
   };
@@ -113,13 +133,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
   //   setEditLineId(-1);
   // };
   //@ts-ignore
-  console.log(
-    //@ts-ignore
-    BeforeConfirmedOrderStatuses.includes(status),
-    status,
-    'VIEW ORDER TABLE STATUS',
-    BeforeConfirmedOrderStatuses
-  );
+
 
   const getRowCellDataMap = (data: OrderDataLine[]) => {
     const hasMoreThanOneItem = data.length > 1;
@@ -134,10 +148,9 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
         if (item?.price !== item?.discountedPrice) {
           discount = true;
         }
-        console.log(item, status, 'Order details item');
         return {
           ...item,
-          sNo: index + 1,
+          sNo: <span style={{fontSize:'14px'}}>{index + 1 }</span> ,
           packSize: item?.packSize,
           skuCode: (
             <div
@@ -185,12 +198,16 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                   const updatedLine = data?.find((line, i) => {
                     return i === index;
                   });
-                  onSave({
-                    ...updatedLine,
-                    discountType,
-                    discount,
-                    isEdited: true,
-                  });
+                  onSave(
+                    {
+                      ...updatedLine,
+                      discountType,
+                      discount,
+                      isEdited: true,
+                    },
+                    false,
+                    'discount'
+                  );
                 }
               }}
             />
@@ -230,91 +247,108 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
             </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <div>{item.quantity || 0}</div>
+              <div style={{fontSize:14, textAlign:'center'}}>{item.quantity || 0}</div>
               <div
                 style={{
                   ...theme.fontConfig.regular,
                   color: '#808285',
                   fontSize: 12,
-                  marginTop: 2,
+                  marginTop: 0,
                 }}
               >
                 Pack Size: {item?.packSize ?? '-'}
               </div>
             </div>
           ),
-          price:
-            isEdit && !['distributor', 'sales'].includes(loggedInUser) ? (
-              <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <InputField
-                  prefix="₹ "
-                  theme={theme}
-                  initialVal={item?.newPrice}
-                  onChange={(index, val) => {
-                    setEditLineId(
-                      item?.productVariantId || item?.poFileLineId || ''
-                    );
-                    updatePrice(index, val);
-                  }}
-                  key={index}
-                  itemIndex={index}
-                  activeInput={
-                    activeRowInput === index && activeInputType === 'price'
-                  }
-                  disabled={discount}
-                  activeInputType={'price'}
-                  setActiveInputType={setActiveInputType}
-                  setActiveRowInput={setActiveRowInput}
-                  keyboardHandler={keyboardHandler}
-                  isMappedLine={item?.productVariantId}
-                />
-                <span
-                  style={{
-                    textDecorationLine: 'line-through',
-                    opacity: 0.7,
-                    ...theme.fontConfig.regular,
-                    color: '#808285',
-                    fontSize: 12,
-                    marginTop: 2,
-                    visibility: discount ? 'visible' : 'hidden',
-                  }}
-                >
-                  {getFormattedAmount(item?.price || 0)}
-                </span>
-              </div>
-            ) : discount ? (
-              <div
+          price: isEdit ? (
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
+              <InputField
+                prefix="₹ "
+                theme={theme}
+                initialVal={item?.newPrice}
+                onChange={(index, val) => {
+                  setEditLineId(
+                    item?.productVariantId || item?.poFileLineId || ''
+                  );
+                  updatePrice(index, val);
+                }}
+                key={index}
+                itemIndex={index}
+                activeInput={
+                  activeRowInput === index && activeInputType === 'price'
+                }
+                disabled={discount}
+                activeInputType={'price'}
+                setActiveInputType={setActiveInputType}
+                setActiveRowInput={setActiveRowInput}
+                keyboardHandler={keyboardHandler}
+                isMappedLine={item?.productVariantId}
+              />
+              <span
                 style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'flex-end',
+                  textDecorationLine: 'line-through',
+                  opacity: 0.7,
+                  ...theme.fontConfig.regular,
+                  color: '#808285',
+                  fontSize: 12,
+                  marginTop: 2,
+                  textAlign: 'right',
+                  visibility: discount ? 'visible' : 'hidden',
                 }}
               >
-                <span>{getFormattedAmount(item?.discountedPrice || 0)}</span>
+                {getFormattedAmount(item?.price || 0)}
+              </span>
+            </div>
+          ) : discount ? (
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'flex-end',
+              }}
+            >
+              <span style={{fontSize:14}}>{getFormattedAmount(item?.discountedPrice || 0)}</span>
+              <span
+                style={{
+                  textDecorationLine: 'line-through',
+                  opacity: 0.7,
+                  ...theme.fontConfig.regular,
+                  color: '#808285',
+                  fontSize: 12,
+                  marginTop: 0,
+                  textAlign: 'right',
+                }}
+              >
+                {getFormattedAmount(item?.price || 0)}
+              </span>
+            </div>
+          ) : (
+            <span style={{fontSize:14}}>{getFormattedAmount(item?.price || 0)}</span>
+          ),
+          total: (
+            <span style={{ textAlign: 'right', display: 'block' }}>
+              <span
+                className="comms-font-size-regular"
+                style={{ ...theme.fontConfig.semiBold, fontWeight:500 }}
+              >
+                {discount
+                  ? getFormattedAmount(item?.discountedTotal)
+                  : getFormattedAmount(item?.total) || 0}
+              </span>
+              {item?.total - item?.discountedTotal ? (
                 <span
                   style={{
-                    textDecorationLine: 'line-through',
-                    opacity: 0.7,
-                    ...theme.fontConfig.regular,
-                    color: '#808285',
+                    ...theme.fontConfig.semiBold, 
+                    fontWeight:500,
+                    color: '#2ABB7F',
+                    display: 'block',
                     fontSize: 12,
-                    marginTop: 2,
                   }}
                 >
-                  {getFormattedAmount(item?.price || 0)}
+                  Saved{' '}
+                  {getFormattedAmount(item?.total - item?.discountedTotal)}
                 </span>
-              </div>
-            ) : (
-              <span>{getFormattedAmount(item?.price || 0)}</span>
-            ),
-          total: (
-            <span
-              className="comms-font-size-regular"
-              style={{ ...theme.fontConfig.bold }}
-            >
-              {discount
-                ? getFormattedAmount(item?.discountedTotal)
-                : getFormattedAmount(item?.total) || 0}
+              ) : null}
             </span>
           ),
           action:
@@ -325,15 +359,51 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
             ) : isEdit ? (
               <Popup
                 trigger={
-                  <span
-                    style={{
-                      color: '#9295a5',
-                      fontSize: 24,
-                      cursor: 'pointer',
-                    }}
-                  >
-                    &#8942;
-                  </span>
+                  // <span
+                  //   style={{
+                  //     color: '#6265a5',
+                  //     fontSize: 20,
+                  //     cursor: 'pointer',
+                  //   }}
+                  // >
+                  //   &#8942;
+                  // </span>
+                  <Button
+              
+              id="composition-button"
+              
+              style={{ minWidth: 'unset' }}
+              sx={
+                {
+                      '&.MuiButton-root:hover': {
+                        background: '#DCF0FB 0% 0% no-repeat padding-box',
+                      },
+                      '&.MuiButton-root:active': {
+                        background: '#DCF0FB 0% 0% no-repeat padding-box',
+                      },
+                      '&.MuiButton-root:focus': {
+                        background: '#DCF0FB 0% 0% no-repeat padding-box',
+                      },
+                      padding: '0px 0px',
+                      minWidth: '32px',
+                      marginRight: '12px',
+                    }
+              }
+            >
+              {/* <img
+                src={SHARED_SVGS.KebabMenuIcon2}
+                style={{ width: 30, height: 30 }}
+              /> */}
+              <CustomSvg
+                svg={SHARED_SVGS.KebabMenuIcon2}
+                height={30}
+                width={30}
+                colors={{
+                  fill: theme.filter.text,
+                }}
+              />
+              {/* <MoreVertIcon /> */}
+            </Button>
                 }
                 position={['left bottom']}
                 on={['click']}
@@ -349,16 +419,20 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                     flexDirection: 'column',
                     justifyContent: 'end',
                     alignItems: 'center',
-                    gap: 4,
+                    gap: 0,
                     backgroundColor: '#fff',
-                    border: '1px solid #efefef',
-                    boxShadow: '0px 2px 10px 3px #0000001c',
+                    border: '1px solid #e9e9e9',
+                    boxShadow: '0px 4px 3px #0000001c',
+                    padding:'4px 0',
+                    borderTopLeftRadius:'4px',
+                    borderBottomLeftRadius:'4px',
+                    borderTopRightRadius:'4px',
                   }}
                 >
                   {item.poFileLineId && (
-                    <div
+                    <div id='total_del_replace_sec'
                       style={{
-                        padding: 8,
+                        padding: '10px 16px',
                         cursor: 'pointer',
                         display: 'flex',
                         gap: 10,
@@ -382,12 +456,12 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                     </div>
                   )}
                   {hasMoreThanOneItem && (
-                    <div
+                    <div id='total_del_replace_sec'
                       style={{
-                        padding: 8,
+                        padding: '6px 16px',
                         cursor: 'pointer',
                         display: 'flex',
-                        gap: 10,
+                        gap: 4,
                         alignItems: 'center',
                         ...theme.fontConfig.regular,
                       }}
@@ -403,7 +477,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                         width={24}
                         height={24}
                       />
-                      <span className="comms-font-size-small">Delete</span>
+                      <span className="comms-font-size-small" style={{paddingRight:'5px'}}>Delete</span>
                     </div>
                   )}
                 </div>
@@ -484,45 +558,65 @@ const InputField = ({
   isMappedLine: number | undefined;
   disabled?: boolean;
 }) => {
-  const [val, setVal] = useState(
-    initialVal !== undefined ? initialVal?.toString() : 0
-  );
-  const ref = useRef(null);
+  // const [val, setVal] = useState(
+  //   initialVal !== undefined ? initialVal?.toString() : 0
+  // );
+  const [val, setVal] = useState<string>(initialVal !== undefined ? initialVal.toString() : '0');
+  
+  // const ref = useRef(null);
+  const ref = useRef<HTMLInputElement>(null);
 
+  // useEffect(() => {
+  //   if (activeInput) {
+  //     ref.current.focus();
+  //     ref.current.select();
+  //   }
+  // }, [activeInput]);
   useEffect(() => {
-    if (activeInput) {
+    if (activeInput && ref.current) {
       ref.current.focus();
-      ref.current.select();
+      // Move cursor to the end of the input field on focus
+      ref.current.setSelectionRange(val.length, val.length); // COMMENT: Set cursor position to end
     }
-  }, [activeInput]);
+  }, [activeInput, val]);
 
   return (
     <div
       style={{
         display: 'flex',
         justifyContent: 'flex-end',
+        backgroundColor:'#FFFFFF',
       }}
     >
       <div
         style={{
           display: 'flex',
+          userSelect: 'none',
           borderRadius: 4,
           borderWidth: 1,
-          borderColor: activeInput ? '#0067FF' : `${theme.secondary}80`,
+          borderColor: activeInput ? '#0067FF' : '#DCDFE4',
           borderStyle: 'solid',
           minWidth: 40,
           maxWidth: 65,
           alignItems: 'center',
           opacity: isMappedLine ? 1 : 0,
         }}
+        // onClick={() => {
+        //   setActiveRowInput(itemIndex);
+        //   setActiveInputType(activeInputType);
+        // }}
         onClick={() => {
           setActiveRowInput(itemIndex);
           setActiveInputType(activeInputType);
+          // Move cursor to the end of the input field when clicked
+          if (ref.current) {
+            ref.current.setSelectionRange(val.length, val.length); // COMMENT: Set cursor position to end on click
+          }
         }}
       >
         {prefix && (
           <span
-            style={{ padding: 6, paddingTop: 4, paddingBottom: 4 }}
+            style={{ paddingLeft: 10, paddingRight:0, paddingTop: 8, paddingBottom: 8 }}
             className="comms-font-size-small"
           >
             {prefix}
@@ -531,12 +625,14 @@ const InputField = ({
         <input
           style={{
             border: 'none',
+            userSelect: 'none',
             textAlign: prefix ? 'left' : 'center',
             width: '100%',
             background: 'inherit',
             padding: 4,
-            paddingTop: 6,
-            paddingBottom: 6,
+            paddingTop: 8,
+            paddingBottom: 8,
+            paddingLeft:0,
           }}
           className="comms-font-size-small"
           ref={ref}

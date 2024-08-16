@@ -1,0 +1,182 @@
+import React, { useContext, useEffect, useMemo, useState } from 'react';
+import { ColumnMapping, Customers, Invoices, Products } from '../views';
+import { MasterEnum, MasterToStepperEnum } from '../model';
+import {
+  ErpUploadBatchDetailsResponse,
+  ListErpUploadsStatus,
+} from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
+
+export const useERPDataSyncPreview = (
+  erpBatchDetailsAPIResponse: ErpUploadBatchDetailsResponse,
+  erpBatchDetailsSuccess: boolean
+) => {
+  const { theme } = useContext(ThemeContext);
+  const [steps, setSteps] = useState<string[]>([]);
+  const [activeStep, setActiveStep] = useState<string>();
+
+  const onContinue = () => {
+    setActiveStep(steps[steps?.indexOf(activeStep) + 1]);
+  };
+
+  const onMapColumns = () => {
+    setActiveStep(steps[steps?.indexOf(activeStep) + 1]);
+  };
+
+  const isMapColumnDisable = useMemo(() => {
+    return false;
+  }, []);
+
+  const getActiveStep = (activeStep: string) => {
+    switch (activeStep) {
+      case 'Column Mapping':
+        return (
+          <ColumnMapping
+            onMapColumns={onMapColumns}
+            isMapColumnDisable={isMapColumnDisable}
+          />
+        );
+      case 'Customers':
+        return (
+          <Customers
+            onContinue={onContinue}
+            uploadBatchId={
+              erpBatchDetailsAPIResponse?.records?.filter(
+                (item) => item?.entity === MasterEnum.CUSTOMER_MASTER
+              )?.[0]?.id
+            }
+          />
+        );
+      case 'Products':
+        return (
+          <Products
+            onContinue={onContinue}
+            uploadBatchId={
+              erpBatchDetailsAPIResponse?.records?.filter(
+                (item) => item?.entity === MasterEnum.PRODUCT_MASTER
+              )?.[0]?.id
+            }
+          />
+        );
+      case 'Invoices':
+        return (
+          <Invoices
+            uploadBatchId={
+              erpBatchDetailsAPIResponse?.records?.filter(
+                (item) => item?.entity === MasterEnum.INVOICE_INBOUND
+              )?.[0]?.id
+            }
+          />
+        );
+      default:
+        return <div></div>;
+    }
+  };
+
+  const getOrderedEntitySteps = (data) => {
+    const data2 = [...data];
+    const entityOrder = [
+      'CUSTOMER_MASTER',
+      'PRODUCT_MASTER',
+      'INVOICE_INBOUND',
+    ];
+    const orderedEntitySteps = data2?.sort((a, b) => {
+      const indexA = entityOrder.indexOf(a.entity);
+      const indexB = entityOrder.indexOf(b.entity);
+
+      if (indexA < indexB) return -1;
+      if (indexA > indexB) return 1;
+      return 0;
+    });
+
+    return orderedEntitySteps;
+  };
+
+  const getErpStatusTag = (status: ListErpUploadsStatus) => {
+    switch (status) {
+      case ListErpUploadsStatus.PREPARING:
+      case ListErpUploadsStatus.CONFIRMED:
+      case ListErpUploadsStatus.PROCESSING:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+              ...theme.fontConfig.medium,
+            }}
+          >
+            PROCESSING
+          </span>
+        );
+      case ListErpUploadsStatus.READY_TO_PROCESS:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+              ...theme.fontConfig.medium,
+            }}
+          >
+            READY
+          </span>
+        );
+      case ListErpUploadsStatus.COMPLETED:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+              ...theme.fontConfig.medium,
+            }}
+          >
+            COMPLETED
+          </span>
+        );
+      default:
+        return <>-</>;
+    }
+  };
+
+  useEffect(() => {
+    if (
+      erpBatchDetailsSuccess &&
+      erpBatchDetailsAPIResponse?.records?.length !== 0
+    ) {
+      const orderedDara = getOrderedEntitySteps(
+        erpBatchDetailsAPIResponse?.records
+      );
+
+      setSteps(
+        orderedDara.map((item) => {
+          if (MasterToStepperEnum[item?.entity]) {
+            return MasterToStepperEnum[item?.entity];
+          }
+          return 'Invalid Step';
+        })
+      );
+      setActiveStep(
+        MasterToStepperEnum[
+          getOrderedEntitySteps(erpBatchDetailsAPIResponse?.records)[0]?.entity
+        ]
+      );
+    }
+  }, [erpBatchDetailsAPIResponse]);
+
+  return {
+    steps,
+    activeStep,
+    setActiveStep,
+    getActiveStep,
+    onContinue,
+    getErpStatusTag,
+  };
+};

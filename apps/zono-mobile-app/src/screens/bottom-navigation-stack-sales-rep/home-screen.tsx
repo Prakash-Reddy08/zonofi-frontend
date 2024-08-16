@@ -35,7 +35,12 @@ import {
 import { isEmpty } from 'lodash';
 import moment from 'moment';
 import React, { useEffect } from 'react';
-import { RefreshControl, ScrollView, StatusBar, View } from 'react-native';
+import {
+  RefreshControl,
+  ScrollView,
+  StatusBar,
+  View,
+} from 'react-native';
 import {
   DatePickerModal,
   en,
@@ -60,7 +65,7 @@ export const SalesRepHomeScreen: React.FC<
   const teamInviteWecomeRef = React.useRef<BottomSheetModal>(null);
   const memberInviteWecomeRef = React.useRef<BottomSheetModal>(null);
   const sellerWorkspaceId =
-    selectedPrincipal.principalWorkspaceId || workspaceId;
+    selectedPrincipal?.principalWorkspaceId || workspaceId;
   const { acceptInviteResponse, getChannelNameResponse, handleInviteAccept } =
     useMemberInvite(
       memberInviteWecomeRef,
@@ -126,11 +131,11 @@ export const SalesRepHomeScreen: React.FC<
   const cards = [
     {
       element: <RevenueMetricsCard isRefetch={refreshing} />,
-      isVisible: ['principal'],
+      isVisible: ['principal', 'cfa'],
     },
     {
       element: <ZoAiInsightsCard isRefetch={refreshing} />,
-      isVisible: ['principal'],
+      isVisible: ['principal', 'cfa'],
     },
     {
       element: (
@@ -140,10 +145,10 @@ export const SalesRepHomeScreen: React.FC<
           containerStyle={globalStyles.mT0}
         />
       ),
-      isVisible: ['principal'],
+      isVisible: ['principal', 'cfa'],
     },
     {
-      isVisible: ['principal'],
+      isVisible: ['principal', 'cfa'],
       element: (
         <AllCustomersChartCard dateRange={dateRange} isRefetch={refreshing} />
       ),
@@ -158,7 +163,7 @@ export const SalesRepHomeScreen: React.FC<
       element: (
         <SalesLeaderBoard dateRange={dateRange} isRefetch={refreshing} />
       ),
-      isVisible: ['principal', 'sales'],
+      isVisible: ['principal', 'cfa', 'sales'],
     },
     {
       isVisible: ['sales'],
@@ -175,7 +180,7 @@ export const SalesRepHomeScreen: React.FC<
           isRefetch={refreshing}
         />
       ),
-      isVisible: ['sales', 'principal'],
+      isVisible: ['sales', 'principal', 'cfa'],
     },
     {
       element: (
@@ -186,7 +191,7 @@ export const SalesRepHomeScreen: React.FC<
           isRefetch={refreshing}
         />
       ),
-      isVisible: ['sales', 'principal'],
+      isVisible: ['sales', 'principal', 'cfa'],
     },
   ];
 
@@ -195,11 +200,6 @@ export const SalesRepHomeScreen: React.FC<
       style={[
         globalStyles.flex1,
         { backgroundColor: colors['lightTheme'].homeScreen.backgroundColor },
-        {
-          marginBottom: route?.params?.bottomInsets
-            ? route?.params?.bottomInsets + 10
-            : 80,
-        },
       ]}
     >
       <StatusBar backgroundColor={colors['lightTheme'].homeScreen.header} />
@@ -236,6 +236,14 @@ export const SalesRepHomeScreen: React.FC<
         {cards
           .filter((card) => card.isVisible.includes(loggedInUser))
           .map((card) => card.element)}
+
+        <View
+          style={{
+            marginBottom: route?.params?.bottomInsets
+              ? route?.params?.bottomInsets + 10
+              : 80,
+          }}
+        />
       </ScrollView>
       <TeamInviteWelcomeModal
         ref={teamInviteWecomeRef}

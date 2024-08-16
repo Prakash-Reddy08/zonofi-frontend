@@ -22,13 +22,13 @@ export const StepsToSync: React.FC<{
 
       <h1
         style={{ ...theme.fontConfig.bold, fontSize: 20, margin: 0, }}
-        className="comms-font-size-semi-bold"
+        className="comms-font-size-regular"
       >
         Instructions
       </h1>
       <div
         style={{ ...theme.fontConfig.semiBold }}
-        className="comms-font-size-semi-bold sync-wapp-groups-sub-header"
+        className="comms-font-size-regular sync-wapp-groups-sub-header"
       >
         Install an extension
       </div>
@@ -139,7 +139,7 @@ export const StepsToSync: React.FC<{
       </ol>
       <div
         style={{ ...theme.fontConfig.semiBold }}
-        className="comms-font-size-semi-bold sync-wapp-groups-sub-header"
+        className="comms-font-size-regular sync-wapp-groups-sub-header"
       >
         Using extension
       </div>

@@ -5,7 +5,6 @@ import {
   Avatar,
   AllInclusiveTable,
   colors,
-  titleTruncate,
   fontConfig,
   CustomPopUp,
   AddActionModal,
@@ -34,6 +33,7 @@ import { AssignCustomerToTeamMember } from './AssignCustomerToTeamMember';
 import { isEmpty } from 'lodash';
 import WarningModal from '../Settings/warningModal';
 import { getTag } from '../MyAccount/selectDropDown';
+import { titleTruncate } from '@zonofi/common';
 
 interface TeamInvitesListProps {
   teamInvitesList: TeamMember[];

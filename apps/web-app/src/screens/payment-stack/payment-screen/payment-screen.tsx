@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, StyleSheet, ScrollView } from 'react-native';
-import { ErrorVariants, WEBROUTES } from '@zonofi/zono-money-helpers';
+import { WEBROUTES } from '@zonofi/zono-money-helpers';
 import { LinearBackgroundWrapper } from '@zonofi/zono-money-design-system';
 import {
   widthPercentageToDP as wp,
@@ -12,7 +12,7 @@ import {
   PayNowButton,
 } from '@zonofi/zono-money-payment-stack';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Toast } from '@zonofi/zono-money-store';
+import { ErrorVariants, Toast } from '@zonofi/zono-money-store';
 
 export const PaymentScreen: React.FC = () => {
   const [paymentError, setPaymentError] = useState<Toast>({

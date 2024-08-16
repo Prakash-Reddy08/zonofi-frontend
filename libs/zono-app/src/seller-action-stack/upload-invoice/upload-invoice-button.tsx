@@ -1,0 +1,47 @@
+import React from 'react';
+import { ActivityIndicator, TouchableOpacity } from 'react-native';
+import { colors, globalStyles } from '../../styles';
+import { Text } from 'react-native';
+import { Strings } from '../../constants';
+
+interface UploadInvoiceButtonProps {
+  isDisable: boolean;
+  isLoading: boolean;
+  onPress: () => void;
+}
+
+export const UploadInvoiceButton: React.FC<UploadInvoiceButtonProps> = ({
+  isDisable,
+  onPress,
+  isLoading,
+}) => {
+  return (
+    <TouchableOpacity
+      disabled={isDisable || isLoading}
+      onPress={onPress}
+      style={[
+        globalStyles.pV16,
+        globalStyles.mB12,
+        globalStyles.mH16,
+        globalStyles.borderRd12,
+        {
+          backgroundColor: colors['lightTheme'][isDisable ? 'grey' : 'black'],
+        },
+      ]}
+    >
+      {isLoading ? (
+        <ActivityIndicator color={colors['lightTheme'].white} />
+      ) : (
+        <Text
+          style={[
+            globalStyles.textAlignCenter,
+            globalStyles.ttHovesDemiBold16,
+            { color: colors['lightTheme'].white },
+          ]}
+        >
+          {Strings.UPLOAD_INVOICE}
+        </Text>
+      )}
+    </TouchableOpacity>
+  );
+};

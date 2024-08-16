@@ -305,3 +305,76 @@ export interface ZoAiReportResponse {
   ordersToBeInvoiced: number;
   dueInvoices: number;
 }
+
+export interface CustomerCfaReportRequest {
+  endDate: string;
+  startDate: string;
+  sellerWorkspaceId: string;
+  pageNo?: number;
+  pageSize?: number;
+  cfaId?: string;
+  slot?: string;
+}
+
+export interface ReportsState {
+  dateSelectionRange: {
+    startDate: Date;
+    endDate: Date;
+  };
+  timeFrame: string;
+  selectedCfaList: string[];
+  setSelectedCfaList: React.Dispatch<React.SetStateAction<string[]>>;
+  setDateSelectionRange: React.Dispatch<
+    React.SetStateAction<{
+      startDate: Date;
+      endDate: Date;
+    }>
+  >;
+  setTimeFrame: React.Dispatch<React.SetStateAction<string>>;
+}
+
+interface AirbyteMeta {
+  changes: any[];
+}
+
+export interface CustomerCfaReport {
+  sku: string;
+  inviteid: string;
+  totalqty: string;
+  orderdate: string;
+  created_at: string;
+  customerid: string;
+  slot: string;
+  totalvalue: string;
+  updated_at: string;
+  productname: string;
+  totalorders: string;
+  customername: string;
+  sellerworkspaceid: string;
+  sellerworkspacename: string;
+  _airbyte_raw_id: string;
+  _airbyte_extracted_at: string;
+  _airbyte_meta: AirbyteMeta;
+}
+
+export interface CustomerCfaReportResponse {
+  data: CustomerCfaReport[];
+  endRecord: number;
+  percentOrderCountIncrease: number;
+  percentSkuIncrease: number;
+  percentTotalOrderValueIncrease: number;
+  percentTotalQuantityIncrease: number;
+  startRecord: number;
+  totalOrderCount: number;
+  totalOrderValue: number;
+  totalQuantity: number;
+  totalRecords: number;
+  totalSku: number;
+}
+export interface ReportDownloadRequest {
+  endDate: string;
+  startDate: string;
+  sellerWorkspaceId: string;
+  inviteIds?: string[];
+  cfaIds?: string[];
+}

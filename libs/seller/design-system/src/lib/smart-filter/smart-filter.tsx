@@ -442,6 +442,99 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               })
             );
             break;
+          case ListInputItemOptions.mappingStatus:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.mappingStatus,
+                inputItems: [
+                  {
+                    id: 'AUTO',
+                    value: 'auto',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'MANUAL',
+                    value: 'manual',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                ],
+              })
+            );
+            break;
+          case ListInputItemOptions.adminImportSource:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.adminImportSource,
+                inputItems: [
+                  {
+                    id: 'manual',
+                    value: 'Manual',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'upload',
+                    value: 'Upload',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'whatsapp',
+                    value: 'Whatsapp',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                ],
+              })
+            );
+            break;
+          case ListInputItemOptions.adminOrderStatus:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.adminOrderStatus,
+                inputItems: [
+                  {
+                    id: 'MAPPED',
+                    value: 'Mapped',
+                    selected: false,
+                 
+                  },
+                  {
+                    id: 'UNMAPPED',
+                    value: 'Unmapped',
+                    selected: false,
+                  
+                  },
+                  {
+                    id: 'ORDER_CREATED',
+                    value: 'Order created',
+                    selected: false,
+                  
+                  },
+                  {
+                    id: 'ORDER_SUBMITTED',
+                    value: 'Order submitted',
+                    selected: false,
+                  
+                  },
+                  {
+                    id: 'LOCKED',
+                    value: 'Locked ',
+                    selected: false,
+                  
+                  },
+                  {
+                    id: 'PRODUCT_NOT_FOUND',
+                    value: 'product not found',
+                    selected: false,
+                  
+                  },
+                ],
+              })
+            );
+            break;
           case ListInputItemOptions.cfaInventory:
             dispatch(
               addListInputItems({

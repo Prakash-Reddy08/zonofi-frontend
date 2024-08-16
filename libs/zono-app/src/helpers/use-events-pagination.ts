@@ -16,7 +16,7 @@ import { OrderStatus } from '../types';
 export const useEventsPagination = (entityTypes: EntityType[]) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const userWorkSpaceId = useAppSelector(getWorkspaceId);
-  const workspaceId = selectedPrincipal.workspaceId;
+  const workspaceId = selectedPrincipal?.workspaceId;
   const orderStatusTypes = Object.values(OrderStatus);
   const events = useAppSelector(getEvents);
   const lastRefreshedDateTime = useAppSelector(
@@ -82,11 +82,25 @@ export const useEventsPagination = (entityTypes: EntityType[]) => {
     setNotifications([...temp]);
   };
 
+  const markEventAsRead = (eventId: string) => {
+    const temp = notifications.map((event) => {
+      if (event.id === eventId) {
+        return {
+          ...event,
+          isRead: true,
+        };
+      }
+
+      return event;
+    });
+    setNotifications(temp);
+  };
+  
   const onFetchNewData = () => {
     if (!stopFetching) {
       setPageNo(pageNo + 1);
     }
   };
 
-  return { notifications, onFetchNewData, markAllAsRead };
+  return { notifications, onFetchNewData, markAllAsRead, markEventAsRead };
 };

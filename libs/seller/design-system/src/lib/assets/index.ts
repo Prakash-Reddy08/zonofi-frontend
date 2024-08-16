@@ -119,7 +119,7 @@ import NetBankingIcon from './svgs/netBankingIcon.svg';
 import CreditCardIcon from './svgs/creditCardIcon.svg';
 import DebitCardIcon from './svgs/debitCardIcon.svg';
 import DownloadApp from './svgs/download-app.svg';
-import UnReadBellIcon from './svgs/unread-bellicon.svg'
+import UnReadBellIcon from './svgs/unread-bellicon.svg';
 import BellIcon from './svgs/bell-nav.svg';
 import Aprroval from './svgs/approval.svg';
 import PauseBotton from './svgs/pauseButton.svg';
@@ -146,6 +146,7 @@ import GSProducts from './svgs/GS_Product.svg';
 import GSReturns from './svgs/GS_Return.svg';
 import GSSchemes from './svgs/GS_Schemes.svg';
 import InfoIcon from './svgs/infoIcon.svg';
+import InfoIcon2 from './svgs/infoIcon2.svg';
 import { ReactComponent as Help } from './svgs/help.svg';
 import LogoutCircle from './svgs/logout.svg';
 import LogoutCircleRed from './svgs/logout-circle-red.svg';
@@ -177,6 +178,29 @@ import NotificationZoeyIcon from './svgs/notificationZoeyIcon.svg';
 import NotificationThreadIcon from './svgs/notificationThreadIcon.svg';
 import NotificationWAppSyncedIcon from './svgs/notificationWAppSyncedIcon.svg';
 import { ReactComponent as DownloadFile } from './svgs/downloadFile.svg';
+import AcceptTick from './svgs/accept-tick.svg';
+import UploadBlue from './svgs/upload-blue.svg';
+import SettingsBlue from './svgs/settings-blue.svg';
+
+import ERP1 from './pngs/erp-1.png';
+import ERP2 from './pngs/erp-2.png';
+import ERP3 from './pngs/erp-3.png';
+import ERP4 from './pngs/erp-4.png';
+import ERP5 from './pngs/erp-5.png';
+import ERP6 from './pngs/erp-6.png';
+import ERP2Blur from './pngs/erp-2-blur.png';
+import ERP3Blur from './pngs/erp-3-blur.png';
+import ERP4Blur from './pngs/erp-4-blur.png';
+import ERP5Blur from './pngs/erp-5-blur.png';
+import ERP6Blur from './pngs/erp-6-blur.png';
+
+import RightArrow from './svgs/arrow-right.svg';
+import WarningRoundYellowSmall from './svgs/warning-yellow-small.svg';
+import WarningRoundRedSmall from './svgs/warning-red-small.svg';
+import TickGreenRound from './svgs/tick-green-small.svg';
+import TickBlueRound from './svgs/tick-blue-small.svg';
+import NewCustomer from './svgs/newCustomer.svg';
+import NewProduct from './svgs/fileOk.svg';
 
 export const Z_SVGS = {
   DownloadApp: DownloadApp,
@@ -354,11 +378,34 @@ export const Z_SVGS = {
   NotificationZoeyIcon,
   NotificationWAppSyncedIcon,
   DownloadFile,
+  AcceptTick,
+  UploadBlue,
+  SettingsBlue,
+  RightArrow,
+  WarningRoundYellowSmall,
+  WarningRoundRedSmall,
+  TickGreenRound,
+  TickBlueRound,
+  InfoIcon2,
+  NewCustomer,
+  NewProduct,
 };
+
 export const Z_PNGS = {
   TourIntro: TourIntro,
   PeopleGray: PeopleGray,
   WhatsAppBgWhite: WhatsAppBgWhite,
   WhatsAppBgWhite2x: WhatsAppBgWhite2x,
   LeftBackGreyIcon: LeftBackGreyIcon,
+  ERP1,
+  ERP2,
+  ERP3,
+  ERP4,
+  ERP5,
+  ERP6,
+  ERP2Blur,
+  ERP3Blur,
+  ERP4Blur,
+  ERP5Blur,
+  ERP6Blur,
 };

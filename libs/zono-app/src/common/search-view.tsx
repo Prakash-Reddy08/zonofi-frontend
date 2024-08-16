@@ -1,6 +1,6 @@
 import Animated, { SlideInRight, SlideOutLeft } from 'react-native-reanimated';
 import { colors, globalStyles } from '../styles';
-import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
 import { ACTUAL_HEIGHT, Strings } from '../constants';
 import {
   RecentSearchTypes,
@@ -17,6 +17,7 @@ import { FlashList } from '@shopify/flash-list/src';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
 import _ from 'lodash';
+import { Text } from './text';
 
 interface SearchViewProps<T> {
   recentSearchType: RecentSearchTypes;
@@ -138,11 +139,11 @@ export const SearchView = <T,>({
         {searchedKey === '' ? (
           <FlashList
             keyboardShouldPersistTaps={'handled'}
-            data={recentSearches[recentSearchType]}
+            data={recentSearches[recentSearchType] as string[]}
             estimatedItemSize={60}
             showsVerticalScrollIndicator={false}
             renderItem={({ item, index }) => {
-              let isLast =
+              const isLast =
                 index === recentSearches[recentSearchType]?.length - 1;
               return (
                 <RecentSearchItem item={item} index={index} islast={isLast} />
@@ -169,11 +170,9 @@ export const SearchView = <T,>({
             estimatedItemSize={200}
             showsVerticalScrollIndicator={false}
             renderItem={renderItem}
+            keyboardShouldPersistTaps={'handled'}
             ListEmptyComponent={<SearchEmptyView />}
             contentContainerStyle={{ paddingHorizontal: 16 }}
-            ItemSeparatorComponent={() => (
-              <Divider style={[isDividerVisible && globalStyles.divider]} />
-            )}
             extraData={extraData}
           />
         )}

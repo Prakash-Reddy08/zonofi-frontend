@@ -16,6 +16,8 @@ import SplashScreenNewImage from './svgs/SplashscreenImage1.svg';
 import WalletIcon from './svgs/wallet-icon.svg';
 import BankAccountIcon from './svgs/bank-account.svg';
 import UserProfileIcon from './svgs/user-profile-icon.svg';
+import ZoTokLogo from './svgs/ZoTokLogo.svg';
+import DiscountIcon from './svgs/discount_icon.svg';
 import LogOutIcon from './svgs/power-off-logout-icon.svg';
 import UserReceivingZCoins from './svgs/user-receiving-zcoins.svg';
 import ZonoCoin from './svgs/ZonoCoin.svg';
@@ -56,6 +58,22 @@ import DoubleTick from './svgs/double_tick.svg';
 import Plus from './svgs/plus.svg';
 import Replace from './svgs/replace.svg';
 import DownloadIcon from './svgs/download.svg';
+import PlusIcon from './svgs/plus_icon.svg';
+import PlusIconWhite from './svgs/plus_icon_white.svg';
+import MinusIcon from './svgs/minus_icon.svg';
+import MinusIconWhite from './svgs/minus_icon_white.svg';
+import SearchIconOrder from './svgs/search_icon_order.svg';
+import ErrorIcon from './svgs/icons8-error.svg';
+import DiscountIconFindProduct from './svgs/discount_sticker_findproduct.svg';
+import InvoiceFileIcon from './svgs/invoice_file_icon.svg';
+import DownloadInvoiceIcon from './svgs/download_icon.svg';
+import SearchIcon from './svgs/searchicon_order.svg';
+import CartIconOrder from './svgs/cart_icon_order.svg';
+import RightArrow from './svgs/right-arrow.svg';
+import LeftArrowWhite from './svgs/left_arrow_white.svg';
+import OrderSuccess from './svgs/ordersuccess_icon.svg';
+import ZotokLogoGreen from './svgs/ZoTok_Logo_Green.svg';
+import InfoIcon from './svgs/info_icon.svg';
 
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
@@ -76,6 +94,8 @@ export const SVGS = {
   WalletIcon: WalletIcon,
   BankAccountIcon: BankAccountIcon,
   UserProfileIcon: UserProfileIcon,
+  ZoTokLogo: ZoTokLogo,
+  DiscountIcon: DiscountIcon,
   LogOutIcon: LogOutIcon,
   UserReceivingZCoins: UserReceivingZCoins,
   ZonoCoin: ZonoCoin,
@@ -109,8 +129,24 @@ export const SVGS = {
   EditIcon,
   DoubleTick,
   Plus,
+  PlusIcon,
+  PlusIconWhite,
+  MinusIcon,
+  MinusIconWhite,
+  SearchIconOrder,
   Replace,
   DownloadIcon,
+  ErrorIcon,
+  DiscountIconFindProduct,
+  InvoiceFileIcon,
+  DownloadInvoiceIcon,
+  SearchIcon,
+  CartIconOrder,
+  RightArrow,
+  OrderSuccess,
+  LeftArrowWhite,
+  ZotokLogoGreen,
+  InfoIcon
 };
 
 export const PNGS = {

@@ -1,0 +1,118 @@
+import { Image, TouchableOpacity, View } from 'react-native';
+import { UploadFile } from '../../types';
+import { colors, globalStyles } from '../../styles';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
+import { getDocTypeIcon, getFileExtension } from '../../helpers';
+import { titleTruncate } from '@zonofi/common';
+import Icon from 'react-native-easy-icon';
+import { Text } from '../../common';
+
+export const DocumentView: React.FC<{
+  item: UploadFile;
+  onCrossPress: (item: any) => void;
+  imageWidth?: number;
+  imageHeight?: number;
+  needViewComponent?: boolean;
+}> = ({
+  item,
+  onCrossPress,
+  imageWidth,
+  imageHeight,
+  needViewComponent = true,
+}) => {
+  return (
+    <View
+      style={[
+        globalStyles.borderWidth1,
+        globalStyles.borderRd12,
+        {
+          borderColor: colors['lightTheme'].textSecondaryGRey,
+        },
+      ]}
+    >
+      <TouchableOpacity
+        style={[
+          globalStyles.posAbsolute,
+          globalStyles.posTop8,
+          globalStyles.posRight8,
+          {
+            zIndex: 999,
+          },
+        ]}
+        onPress={onCrossPress}
+      >
+        <View
+          style={[
+            globalStyles.p6,
+            globalStyles.alCentJcCenter,
+            globalStyles.borderRd50,
+            {
+              backgroundColor: colors['lightTheme'].babyBlue,
+            },
+          ]}
+        >
+          <Icon
+            type={'antdesign'}
+            name={'close'}
+            size={10}
+            color={colors['lightTheme'].black}
+          />
+        </View>
+      </TouchableOpacity>
+      {item?.type?.includes('image') && (
+        <Image
+          source={{ uri: item.path }}
+          style={[
+            globalStyles.borderRdTop12,
+            !needViewComponent && globalStyles.borderRdBottom12,
+            {
+              width: imageWidth || ACTUAL_WIDTH * 0.38,
+              height: imageHeight || ACTUAL_HEIGHT * 0.14,
+            },
+          ]}
+          resizeMode="stretch"
+        />
+      )}
+      {!item?.type?.includes('image') && (
+        <View
+          style={[
+            globalStyles.flex1,
+            globalStyles.flexColAlCenterJcCenter,
+            globalStyles.pH26,
+            globalStyles.pV42,
+          ]}
+        >
+          {getDocTypeIcon(getFileExtension(item.type))}
+        </View>
+      )}
+      {needViewComponent && (
+        <TouchableOpacity
+          style={[
+            globalStyles.p8,
+            globalStyles.borderRdBottom12,
+            {
+              backgroundColor: colors['lightTheme'].textSecondaryGRey,
+            },
+          ]}
+        >
+          <Text
+            style={[
+              globalStyles.ttHovesMedium8,
+              { color: colors['lightTheme'].black },
+            ]}
+          >
+            {`${titleTruncate(item.name, 20)}.${getFileExtension(item.type)}`}
+          </Text>
+          <Text
+            style={[
+              globalStyles.ttHovesMedium8,
+              { color: colors['lightTheme'].brandiesBlue },
+            ]}
+          >
+            {Strings.VIEW}
+          </Text>
+        </TouchableOpacity>
+      )}
+    </View>
+  );
+};

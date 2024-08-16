@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   TouchableOpacity,
-  Text,
   StyleSheet,
   TextStyle,
   ViewStyle,
@@ -11,6 +10,7 @@ import {
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
+import { Text } from '../common';
 
 interface CustomEditButtonProps {
   text: string;

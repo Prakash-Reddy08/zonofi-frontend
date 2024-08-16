@@ -6,8 +6,9 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { colors, globalStyles } from '../styles';
-import { Text, TextInput, View } from 'react-native';
+import { TextInput, View } from 'react-native';
 import { Strings } from '../constants';
+import { Text } from '../common';
 
 interface FilterStringProps {
   stringInputKey: StringInputItemOptions;

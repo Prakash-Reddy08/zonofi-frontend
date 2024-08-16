@@ -1,4 +1,4 @@
-import { Text, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { SortField, Strings } from '../constants';
 import {
@@ -6,6 +6,7 @@ import {
   dispatch,
   updateFiltersActive,
 } from '@zonofi/seller-rtk-store';
+import { Text } from '../common';
 
 interface FilterContainerHeaderProps {
   handleCloseModalPress: () => void;
@@ -30,7 +31,7 @@ export const FilterContainerHeader: React.FC<FilterContainerHeaderProps> = ({
         <Text
           style={[
             globalStyles.ttHovesDemiBold14,
-            { color: colors['lightTheme'].filter.clearAll },
+            { color: colors['lightTheme'].brandiesBlue },
           ]}
         >
           {Strings.CLOSE}
@@ -57,7 +58,7 @@ export const FilterContainerHeader: React.FC<FilterContainerHeaderProps> = ({
         <Text
           style={[
             globalStyles.ttHovesDemiBold14,
-            { color: colors['lightTheme'].filter.clearAll },
+            { color: colors['lightTheme'].brandiesBlue },
           ]}
         >
           {Strings.CLEAR_ALL}

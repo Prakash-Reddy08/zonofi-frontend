@@ -461,6 +461,7 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
         style={[
           styles.container,
           {
+            zIndex: 0,
             marginHorizontal: 16,
             backgroundColor: theme.enableEdit
               ? theme.header.primary

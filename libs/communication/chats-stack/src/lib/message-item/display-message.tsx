@@ -4,13 +4,10 @@ import {
   BatmanPriceEnquiry,
   InvoiceListMessageItem,
   InvoiceMessage,
-  MessageAction,
-  MessagePayload,
   OrderMessage,
   PaymentMessage,
   PriceListMessageItem,
   SchemeListMessageItem,
-  TemplateFormat,
   dispatch,
   getAllChannelsAndThreads,
   getCurrentChannelMessages,
@@ -18,9 +15,9 @@ import {
   updateChatActionDrawer,
   useAppSelector,
   ChannelTypeEnum,
-  ChatActionType,
   MessageType,
   AppId,
+  getChatActionDrawer,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, colors } from '@zonofi/shared';
 import { OrderAppMsg } from './order-app-msg';
@@ -36,12 +33,10 @@ import {
 } from '../list-message.tsx';
 import { PaymentCard } from '../payment-card';
 import { UnknownMessage } from './unknown-message';
-import {
-  getMessageTemplate,
-  messageTemplateSchema,
-} from '@zonofi/pubnub-common';
+import { getMessageTemplate } from '@zonofi/pubnub-common';
 import { MessageTemplate } from './message-template';
-import _ from 'lodash';
+import _, { isArray } from 'lodash';
+import { MessagePayload, MessageAction, ChatActionType } from '@zonofi/common';
 
 interface DisplayMessageProps {
   messageType: MessageType;
@@ -74,6 +69,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
 }) => {
   const pubnub = usePubNub();
   const { theme } = useContext(ThemeContext);
+  const actionDrawer = useAppSelector(getChatActionDrawer);
 
   const currentChannel = useAppSelector(getAllChannelsAndThreads)?.[channel];
   const { type: channelType, appId } = currentChannel || {};
@@ -207,9 +203,9 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     [MessageType.PRICE_LIST]: (
       <PriceListMessage
         data={
-          data?.isBatmanFlow
-            ? (data as BatmanPriceEnquiry)?.productListForSelectedDivision
-            : (data as PriceListMessageItem[])
+          isArray(data)
+            ? (data as PriceListMessageItem[])
+            : (data as BatmanPriceEnquiry)?.productListForSelectedDivision || []
         }
         text={msgText}
         isOwn={isOwn}
@@ -267,6 +263,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
             updateChatActionDrawer({
               open: true,
               type: ChatActionType.VIEW_INVOICE,
+              animations: true,
               entityId: id,
               customerId: currentChannel?.customerId || '',
             })
@@ -318,6 +315,8 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
             updateChatActionDrawer({
               open: true,
               type: ChatActionType.VIEW_INVOICE,
+              animations:
+                actionDrawer.type === ChatActionType.NONE ? true : false,
               entityId: id,
               customerId: currentChannel?.customerId || '',
             })
@@ -345,7 +344,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     ),
     [MessageType.WHATSAPP_TEMPLATE]: (
       <TemplateMessage
-        messageData={template as TemplateFormat}
+        messageData={template as any}
         templateData={whatsappTemplateData}
         className={className}
         text={initialText}

@@ -1,5 +1,4 @@
 import React, { FC } from 'react';
-
 import {
   AnimatedProp,
   Canvas,
@@ -8,8 +7,6 @@ import {
   SkFont,
   Skia,
   SweepGradient,
-  Text,
-  rect,
   vec,
 } from '@shopify/react-native-skia';
 import { StyleSheet, View } from 'react-native';

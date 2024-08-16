@@ -1,32 +1,25 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Image, StyleSheet, TouchableOpacity } from 'react-native';
 import {
   InvoiceMessage,
-  MessageAction,
   MessageType,
+  OrderImportSourceEnum,
   OrderMessage,
   OrderStatusEnum,
-  dispatch,
-  getCurrentChannel,
   getSelectedPrincipalAccount,
   getWorkspace,
-  updateSelectedPrincipal,
   useAppSelector,
-  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { SVGS } from '../../assets';
 import { colors, globalStyles } from '../../styles';
-import {
-  MessageCard,
-  displayDateTime,
-  getOrderCardVariant,
-} from '@zonofi/pubnub-common';
+import { MessageCard, getOrderCardVariant } from '@zonofi/pubnub-common';
 import { Strings, ZONOAPPROUTES } from '../../constants';
 import { ACTUAL_WIDTH } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
 import { ForwardMessageView } from '../forward-message';
-import { InviteUserType } from '../../types';
+import { displayDateTime, MessageAction } from '@zonofi/common';
+import { Text } from '../../common';
 
 interface OrderCardProps {
   data: string | OrderMessage | InvoiceMessage;
@@ -58,52 +51,36 @@ export const OrderCard: React.FC<OrderCardProps> = ({
     return getOrderCardVariant(order?.status || '');
   }, [order, type]);
 
-  const channel = useAppSelector(getCurrentChannel);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  // const isSalesRoleEnabled = useGetLoggedInUserType() === 'sales';
-  const loggedInUserType = useGetLoggedInUserType();
-  const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
 
-  const { sellerWorkspaceId: sId, customerId, channelName } = channel || {};
   const workspace = useAppSelector(getWorkspace);
 
   const sellerName = useMemo(() => {
-    return workspace.spaceName;
-  }, [workspace]);
+    return selectedPrincipal?.spaceName || workspace?.spaceName;
+  }, [selectedPrincipal?.spaceName, workspace?.spaceName]);
 
   const cardData = MessageCard(data)[variant];
   const [loadingButton, setLoadingButton] = useState<Record<string, boolean>>(
     {}
   );
 
-  const onUpdateSelectedPrincipal = () => {
-    dispatch(
-      updateSelectedPrincipal({
-        ...selectedPrincipal,
-        inviteId: customerId,
-        principalWorkspaceId: isSalesOrPricipal ? workspace.id : sId,
-        spaceName: isSalesOrPricipal ? workspace.spaceName : channelName,
-      })
-    );
-  };
-
   const onButtonClick = (buttonId: string) => {
     switch (buttonId) {
       case 'viewOrder': {
-        onUpdateSelectedPrincipal();
         //@ts-ignore
         navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
           screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
           params: {
-            orderId: order?.orderId,
-            poFileId: order?.poFileId || order?.poNumber,
-            importSource: order?.orderType,
+            orderId:
+              order?.orderType === OrderImportSourceEnum.MANUAL
+                ? String(order?.orderId)
+                : order?.poFileId || order?.poNumber,
+            customerId: order?.inviteId || '',
           },
         });
         break;
       }
       case 'viewInvoice': {
-        onUpdateSelectedPrincipal();
         //@ts-ignore
         navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
           screen: ZONOAPPROUTES.INVOICE_DETAILS_SCREEN,
@@ -112,6 +89,15 @@ export const OrderCard: React.FC<OrderCardProps> = ({
         break;
       }
       case 'createInvoice':
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+          screen: ZONOAPPROUTES.UPLOAD_INVOICE_SCREEN,
+          params: {
+            customerId: order?.inviteId,
+            orderId: order?.orderId,
+            orderNumber: order?.refOrderNumber,
+          },
+        });
         break;
       case 'downloadInvoice':
         break;

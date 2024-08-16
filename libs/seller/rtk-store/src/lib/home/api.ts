@@ -119,6 +119,7 @@ export const homeApi = Api.injectEndpoints({
           url: `hub/commerce-v2/scheme/cumulative/${arg.workspaceId}`,
           method: 'POST',
           body: arg.body,
+          params: { sellerWorkspaceId: arg.workspaceId },
         };
       },
     }),

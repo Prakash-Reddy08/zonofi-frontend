@@ -22,10 +22,8 @@ import {
   ImageModal,
   PreviewImageOverlay,
 } from '../../lib';
-
 import {
   getMessageById,
-  Media,
   Message,
   UserData,
   MessageContentType,
@@ -49,6 +47,7 @@ import {
   getDocumentAsync,
 } from '@zonofi/shared';
 import { ForwardChatBottomSheetModal } from '../../lib';
+import { Media } from '@zonofi/common';
 // import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 export const Conversation = (props) => {

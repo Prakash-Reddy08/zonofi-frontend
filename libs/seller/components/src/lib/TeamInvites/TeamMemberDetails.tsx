@@ -21,7 +21,7 @@ import {
   TouchableOpacity,
   Alert,
 } from 'react-native';
-import {  useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import {
   ThemeContext,
   imageTitle,
@@ -94,7 +94,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
     roles:
       teamMember?.teamMemberRole?.length > 0
         ? teamMember?.teamMemberRole
-            ?.map((x) => x?.title === 'CFA' ? 'Admin' : x?.title)
+            ?.map((x) => (x?.title === 'CFA' ? 'Admin' : x?.title))
             ?.filter((y) => y?.length > 0)
         : ['Member'],
     type: teamMember?.userType,
@@ -105,9 +105,9 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
 
   const userTypeOptions = ['CFA', 'Sales', 'Member'];
   // const userTypeOptions = ['CFA', 'Member'];
+  const loggedInUserType = useGetLoggedInUserType();
   const userTypesOpt = ['Member'];
   const userRoleOptions = ['Member', 'Admin'];
-  const loggedInUserType = useGetLoggedInUserType();
   if (loggedInUserType !== 'distributor') {
     userRoleOptions.push('Catalogue Manager');
         userRoleOptions.push('Order Manager');
