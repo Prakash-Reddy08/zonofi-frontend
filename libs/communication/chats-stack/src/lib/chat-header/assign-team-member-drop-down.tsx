@@ -156,7 +156,7 @@ export const AssignTeamMemberDropDown: React.FC = () => {
     if (channel.customerId) {
       customerListReq(customerPayload);
     }
-  }, [channel, showDropDown]);
+  }, [channel?.id, showDropDown]);
 
   useEffect(() => {
     if (customerListRes?.isSuccess) {
@@ -207,7 +207,7 @@ export const AssignTeamMemberDropDown: React.FC = () => {
       includePendingInvites: true,
       includeTeamCustomersMapping: true,
     });
-  }, [channel]);
+  }, [channel?.id]);
 
   useEffect(() => {
     if (teamMembersResponse.isSuccess) {

@@ -858,7 +858,6 @@ export const useGetTemplateFromData = (
   if (originalTemplate && !isEmpty(originalTemplate)) {
     const mediaLink = media?.[0]?.cUrl;
     const template = getValidTemplate(originalTemplate, mediaLink);
-    console.log(timetoken, messageTemplateSchema.safeParse(template), template);
     if (messageTemplateSchema.safeParse(template).success) {
       const curr = Object.keys(template)?.[0];
       const buttons = getButtons(curr);
