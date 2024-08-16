@@ -25,7 +25,7 @@ import moment from 'moment';
 import Icon from 'react-native-easy-icon';
 import { useNavigation } from '@react-navigation/native';
 import { SVGS } from '../assets';
-import { formatAddress } from '../helpers';
+import { formatAddress, getFormattedName } from '../helpers';
 import { InviteUserType } from '../types';
 
 interface Props {
@@ -186,10 +186,10 @@ export const CustomerCard: React.FC<Props> = ({
             >
               {(() => {
                 if (isSales && !isEmpty(data?.name)) {
-                  return startCase(camelCase(data?.name));
+                  return getFormattedName(data?.name);
                 }
                 if (isPrincipalOrIsCfa && !isEmpty(data?.companyName)) {
-                  return startCase(camelCase(data?.companyName));
+                  return getFormattedName(data?.companyName);
                 }
                 return 'NA';
               })()}
