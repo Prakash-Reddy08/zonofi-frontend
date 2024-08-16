@@ -24,6 +24,7 @@ import {
   getSearchKey,
   getAppliedFilters,
   getSelectedFilterIds,
+  useGetCfaProductsListMutation,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { COMMS_SVGS } from '@zonofi/communication-components';
@@ -48,7 +49,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
   const { theme } = useContext(ThemeContext);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const pagination = useAppSelector(getPaginationKey);
-  const [fetchProducts, productsResponse] = useGetProductsListMutation();
+  const [fetchProducts, productsResponse] = useGetCfaProductsListMutation();
   const currentChannel = useAppSelector(getCurrentChannel);
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
@@ -135,8 +136,8 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
   // };
 
   const selectedData =
-    productsResponse?.data?.products
-  ?.map((x) => x?.productVariants?.[0]?.id) ?? [];
+    productsResponse?.data?.products?.map((x) => x?.productVariants?.[0]?.id) ??
+    [];
 
   const checkboxData = {
     checkboxIcon:
@@ -329,9 +330,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
           image: (
             <div
               onClick={() => {
-                if (
-                  selectedIds?.includes(product?.productVariantId)
-                ) {
+                if (selectedIds?.includes(product?.productVariantId)) {
                   setSelectedIds(
                     selectedIds.filter((x) => x !== product?.productVariantId)
                   );
@@ -349,8 +348,8 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
                 src={
                   // !isActiveForOrder
                   //   ? SHARED_SVGS.ChechBoxGreySVG
-                  //   : 
-                    selectedIds?.includes(product?.productVariantId)
+                  //   :
+                  selectedIds?.includes(product?.productVariantId)
                     ? SHARED_SVGS.CheckBoxBlueSVG
                     : SHARED_SVGS.CheckBoxDefault
                 }
