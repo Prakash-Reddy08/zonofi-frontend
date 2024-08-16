@@ -385,7 +385,7 @@ export const AddMembers: React.FC<AddMembersProps> = ({
     } else {
       setSelectedType('customers');
     }
-  }, [channel]);
+  }, [channel?.id]);
 
   return (
     <div
