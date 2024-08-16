@@ -75,13 +75,11 @@ const TableSection: React.FC<TableSectionProps> = ({ reportsData }) => {
   };
 
   return (
-    <div className="table-section">
       <AllInclusiveTable
         columns={columns}
         data={getTableData(reportsData ?? [])}
         wrapperClassName={'fixActionColumn'}
       />
-    </div>
   );
 };
 
