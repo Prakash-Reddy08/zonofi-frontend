@@ -53,13 +53,13 @@ export const SummaryCard: React.FC<SummaryCard> = ({ summaryData }) => {
             {' '}
             {Math.abs(
               Math.round((summaryData?.percentage + Number.EPSILON) * 100) / 100
-            )}{' '}
+            )}{'% '}
           </span>
           <span
             style={{
               ...theme.fontConfig.semiBold,
               fontSize: '12px',
-              color: isAbs ? '#DD360C' : '#606060',
+              color: '#606060',
             }}
           >
             {isAbs ? ' Down from Yesterday' : ' Up from Yesterday'}
@@ -70,4 +70,3 @@ export const SummaryCard: React.FC<SummaryCard> = ({ summaryData }) => {
   );
 };
 
-export default SummaryCard;
