@@ -31,15 +31,15 @@ import Icon from 'react-native-easy-icon';
 import { CustomEllipsis } from '@zonofi/seller-design-system';
 import moment from 'moment';
 import { usePubNub } from 'pubnub-react';
-import { usePublishMessage } from '@zonofi/pubnub-common';
+import { usePublishMessage } from '@zonofi/chats-web';
 import { MessagePayload } from '@zonofi/common';
 
 interface ChatDrawerForSendTemplateProps {
-  publishMessage: (
-    type: MessageType,
-    data: File | string,
-    text?: string
-  ) => void;
+  // publishMessage: (
+  //   type: MessageType,
+  //   data: File | string,
+  //   text?: string
+  // ) => void;
 }
 function parseTemplate(templateName) {
   // Replace underscores with spaces and split the string into an array of words
@@ -466,7 +466,7 @@ export const ChatDrawerForSendTemplate: React.FC<
       text: textData?.join(''),
     } as unknown as MessagePayload;
 
-    publishMessage(channelId, message, userId).then(() => {
+    publishMessage(channelId, message).then(() => {
       if (timetoken)
         pubnub.addMessageAction({
           channel: channelId,
