@@ -402,10 +402,6 @@ export const OrderDetailsScreen: React.FC = () => {
     'sales_order_price_edit',
   ]);
 
-  const isUserPermittedToEditPrice = useGetIsUserPermitted([
-    'sales_order_price_edit',
-  ]);
-
   const isEditable =
     loggedInUserType !== 'distributor' &&
     isUserPermittedToEditPrice &&
