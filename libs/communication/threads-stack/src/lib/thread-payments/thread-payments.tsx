@@ -177,7 +177,7 @@ export const ThreadPayments: React.FC<ThreadPaymentProps> = ({ goBack }) => {
     if (channel?.customerId) {
       fetchPayments(getPaymentListPyload(selectedPrincipal, channel));
     }
-  }, [channel]);
+  }, [channel?.customerId]);
 
   useEffect(() => {
     if (paymentsResponse?.data?.payments) {
