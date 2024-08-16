@@ -1,7 +1,8 @@
 import React from 'react';
-import { Text, TouchableOpacity } from 'react-native';
+import { TouchableOpacity } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import { camelCase, startCase } from 'lodash';
+import { Text } from '../../common';
 
 interface TooltipItemProps {
   onPress: () => void;

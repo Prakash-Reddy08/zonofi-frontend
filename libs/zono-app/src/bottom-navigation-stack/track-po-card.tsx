@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { HeaderWithSub } from './header-with-sub';
 import { Strings } from '../constants';
@@ -9,7 +9,7 @@ import moment from 'moment';
 import { FileTypeEnum, getImportSource, getOrderStatus } from '../helpers';
 import Icon from 'react-native-easy-icon';
 import { ImportSourceEnum, OrderStatus } from '../types';
-import { DownloadButton } from '../common';
+import { DownloadButton, Text } from '../common';
 import { getFormattedAmount } from '@zonofi/common';
 
 interface TrackPOCardProps {

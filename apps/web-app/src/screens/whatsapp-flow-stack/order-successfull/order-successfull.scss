@@ -1,0 +1,51 @@
+.order_successfull {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  .icon {
+    padding: 0;
+  }
+  .icon .svg-icon {
+    // filter: invert(82%) sepia(48%) saturate(400%) hue-rotate(52deg) brightness(100%) contrast(85%);
+  }
+  .content {
+    text-align: center;
+    padding: 0;
+    margin: 40px auto 40px;
+    max-width: 288px;
+  }
+  .content h4 {
+    font-size: 20px;
+    color: #091e42;
+    padding: 0 0 8px;
+    margin: 0;
+  }
+  .content p {
+    font-size: 14px;
+    color: #44546f;
+    padding: 0;
+    margin: 0;
+    line-height: 18px;
+  }
+  .btn_section {
+    margin: 0 auto;
+    padding: 0;
+  }
+  .btn_section .backto_whatsapp {
+    background: #000;
+    color: #fff;
+    height: 53px;
+    text-align: center;
+    width: 288px;
+    border-radius: 12px;
+    cursor: pointer;
+    line-height: 53px;
+  }
+}

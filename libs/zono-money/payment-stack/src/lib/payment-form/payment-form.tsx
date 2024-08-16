@@ -12,7 +12,6 @@ import {
   valueRequired,
   amountValidate,
   PaymentRequestStatusEnum,
-  ErrorVariants,
   useAppSelector,
 } from '@zonofi/zono-money-helpers';
 import { View, StyleSheet, Text } from 'react-native';
@@ -29,6 +28,7 @@ import {
   useLazyGetGuestPaymentQuery,
   useLazyGetWorkSpaceDetailsByIdQuery,
   showToast,
+  ErrorVariants,
 } from '@zonofi/zono-money-store';
 import { useDispatch } from 'react-redux';
 import _ from 'lodash';

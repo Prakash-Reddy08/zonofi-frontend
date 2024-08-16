@@ -1,9 +1,10 @@
-import { StyleSheet, View, Text, TouchableOpacity } from 'react-native';
+import { StyleSheet, View, TouchableOpacity } from 'react-native';
 import { ThreadDetailItem, ThreadDetailItemProps } from './thread-detail-item';
 import { Divider } from 'react-native-paper';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
 import { useMemo } from 'react';
+import { Text } from '../common';
 
 export interface ThreadSectionProps {
   title?: string;

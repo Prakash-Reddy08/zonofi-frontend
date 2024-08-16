@@ -1,6 +1,7 @@
 import { colors, globalStyles } from '@zonofi/zono-app';
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '../../common';
 
 interface PaymentDetailSectionProps {
   title: string;

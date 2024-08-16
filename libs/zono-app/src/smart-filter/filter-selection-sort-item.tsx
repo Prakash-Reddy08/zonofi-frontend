@@ -1,9 +1,8 @@
 import { getSortField, useAppSelector } from '@zonofi/seller-rtk-store';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
-import UltimateConfig from 'react-native-ultimate-config';
-import { AppName } from '../types';
+import { Text } from '../common';
 
 interface FilterSelectionSortItemProps {
   selectedFilter: number;

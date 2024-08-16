@@ -11,7 +11,7 @@ import {
 import { camelCase, isEmpty, startCase } from 'lodash';
 import moment from 'moment';
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import LinearGradient from 'react-native-linear-gradient';
@@ -22,6 +22,7 @@ import { getCalculatedAmount } from '@zonofi/common';
 import { colors, globalStyles } from '../styles';
 import { SalesChartHeader } from './sales-chart-header';
 import { DateRange, InviteUserType } from '../types';
+import { Text } from '../common';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
 interface Props {

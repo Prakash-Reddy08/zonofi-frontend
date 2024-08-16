@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   RefreshControl,
@@ -89,7 +89,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   const loggedInUserType = useGetLoggedInUserType();
   const isDistributorFlow = useAppSelector(getIsDistributorFlow);
   const isNotDistributor = loggedInUserType !== InviteUserType.DISTRIBUTOR;
-  const allSelectedItems = useAppSelector(getAllSelectedItems);
+  const [lastPageNo, setLastPageNo] = useState<number | null>(null);
 
   const cartData = useAppSelector(getActivePoOrderFiles)?.filter(
     (file) => file.importSource === ImportSourceEnum.MANUAL
@@ -188,26 +188,22 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
       !config.paginatedLoading &&
       FetchProductsResponse?.data
     ) {
-      let updatedProducts: ProductVariants[];
+      const currentPageNo = FetchProductsResponse?.originalArgs?.params?.pageNo;
+      setProductsList((prevData) => {
+        if (currentPageNo === 1) {
+          return productsData;
+        } else {
+          if (currentPageNo !== lastPageNo) {
+            return [...prevData, ...productsData];
+          } else {
+            return productsData;
+          }
+        }
+      });
+      setLastPageNo(currentPageNo);
       onTotalProductUpdate(totalProducts);
-      if (screen === 'product') {
-        updatedProducts = productsData.map((product) => ({
-          ...product,
-          isSelected: allSelectedItems.some(
-            (existingItem) => existingItem.id === product.id
-          ),
-        }));
-      } else {
-        updatedProducts = productsData;
-      }
-
-      if (pageNo === 1) {
-        setProductsList(updatedProducts);
-      } else {
-        setProductsList((prevData) => [...prevData, ...updatedProducts]);
-      }
     }
-  }, [FetchProductsResponse, config, allSelectedItems, screen, pageNo]);
+  }, [FetchProductsResponse, config, pageNo, productsData]);
 
   useEffect(() => {
     if (refreshing) {
@@ -236,20 +232,22 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     });
   };
 
-  const renderItem = React.useCallback(
-    ({ item, index }) => (
-      <ProductsInfoCard
-        onProductCardPress={(id) => onProductCardPress(id)}
-        isHideAddToCartOrOrder={route?.params?.isHideAddToCartOrOrder}
-        item={item}
-        index={index}
-        screen={screen}
-        onProductItemPress={(item: ProductVariants) =>
-          dispatch(updateAllSelectedItem(item))
-        }
-      />
-    ),
-    [screen]
+  const renderItem = useMemo(
+    () =>
+      ({ item, index }) =>
+        (
+          <ProductsInfoCard
+            onProductCardPress={(id) => onProductCardPress(id)}
+            isHideAddToCartOrOrder={route?.params?.isHideAddToCartOrOrder}
+            item={item}
+            index={index}
+            screen={screen}
+            onProductItemPress={(item: ProductVariants) =>
+              dispatch(updateAllSelectedItem(item))
+            }
+          />
+        ),
+    [screen, route]
   );
 
   useFocusEffect(

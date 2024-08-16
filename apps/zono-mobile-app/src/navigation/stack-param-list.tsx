@@ -715,10 +715,14 @@ export type SellerActionStackParamList = {
     customerId?: string;
     orderNumber?: string;
     orderId?: string;
+    file?: {
+      uri: string;
+      type: string;
+    };
   };
   PaymentRequestScreen: { initialPage?: number };
-  PaymentAddQRScreen: { channelName: string; data?: any };
-  PaymentFromInvoicesScreen: { data: any[]; channelName: string };
+  PaymentAddQRScreen: { data?: any };
+  PaymentFromInvoicesScreen: { data?: any[] };
   ListScreen: {
     screenName: string;
     type: string;
@@ -731,6 +735,10 @@ export type SellerActionStackParamList = {
     type?: string;
   };
   ListSearchScreen: { type?: string; isHideAddToCartOrOrder?: boolean };
+  OrderProcessScreen: {
+    fileSource: string;
+    contentType: string;
+  };
 };
 
 /**

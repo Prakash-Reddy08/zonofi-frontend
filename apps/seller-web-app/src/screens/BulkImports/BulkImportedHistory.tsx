@@ -203,7 +203,7 @@ export const BulkImports: React.FC = () => {
             creditLimitPeriod: i?.creditLimitPeriod ?? '',
             cfa: `"${i?.cfa?.map((i) => i?.cfaCode)?.join(',')}"` ?? '',
             division:
-              `"${i?.cfa[0]?.divisionCodes?.map((i) => i?.code).join(',')}"` ??
+              `"${i?.cfa?.[0]?.divisionCodes?.map((i) => i?.code).join(',')}"` ??
               '',
             addressLine1: i?.address1 ?? '',
             addressLine2: i?.address2 ?? '',
@@ -219,7 +219,7 @@ export const BulkImports: React.FC = () => {
           };
         });
       default:
-        return {};
+        return [];
     }
   };
 
@@ -283,7 +283,7 @@ export const BulkImports: React.FC = () => {
         : fileDataResponse?.data?.records
         ? fileDataResponse?.data?.records
         : [];
-      if (fileDataResponse?.data?.records[0]?.customerDetails) {
+      if (fileDataResponse?.data?.records?.[0]?.customerDetails) {
         data = fileDataResponse?.data?.records?.map((i) => {
           const newObj = {
             ...i,
@@ -302,12 +302,12 @@ export const BulkImports: React.FC = () => {
         });
       }
 
-      if (fileDataResponse?.data?.records[0]?.productVariants) {
+      if (fileDataResponse?.data?.records?.[0]?.productVariants) {
         data = fileDataResponse?.data?.records?.map((i) => {
           const newObj = {
             ...i,
-            ...i?.productAttributes[0],
-            ...i?.productVariants[0],
+            ...i?.productAttributes?.[0],
+            ...i?.productVariants?.[0],
           };
 
           delete newObj.customFields;
@@ -353,7 +353,7 @@ export const BulkImports: React.FC = () => {
 
     // date range format e.g. [14 February 2024, 21 February 2024]
     const selectedDateRange = appliedFilters?.calendarInputItem
-      ? Object.entries(appliedFilters.calendarInputItem)?.flat(1)[0]?.split('-')
+      ? Object.entries(appliedFilters.calendarInputItem)?.flat(1)?.[0]?.split('-')
       : [];
 
     let filteredData = [...(importsResponse?.data?.records ?? [])];
@@ -361,8 +361,8 @@ export const BulkImports: React.FC = () => {
     if (selectedDateRange?.length === 2) {
       filteredData = filteredData.filter((data) =>
         moment(data.createdAt).isBetween(
-          selectedDateRange[0],
-          selectedDateRange[1],
+          selectedDateRange?.[0],
+          selectedDateRange?.[1],
           undefined,
           '[]'
         )
@@ -618,10 +618,9 @@ export const BulkImports: React.FC = () => {
         return (
           <View
             style={{
-              padding: 2,
               backgroundColor: '#5100C61A',
               borderRadius: 4,
-              paddingHorizontal: 4,
+              padding: 4,
             }}
           >
             <Text
@@ -635,10 +634,9 @@ export const BulkImports: React.FC = () => {
         return (
           <View
             style={{
-              padding: 2,
               backgroundColor: '#C936311A',
               borderRadius: 4,
-              paddingHorizontal: 4,
+              padding: 4,
             }}
           >
             <Text
@@ -649,20 +647,34 @@ export const BulkImports: React.FC = () => {
           </View>
         );
       case BulkImportStatus.SUCCESSFUL:
-      case BulkImportStatus.SKIPPED:
         return (
           <View
             style={{
-              padding: 2,
               backgroundColor: '#4F9E521A',
               borderRadius: 4,
-              paddingHorizontal: 4,
+              padding: 4,
             }}
           >
             <Text
               style={{ color: '#4F9E52', fontSize: 10, fontWeight: 'bold' }}
             >
               SUCCESSFUL
+            </Text>
+          </View>
+        );
+      case BulkImportStatus.SKIPPED:
+        return (
+          <View
+            style={{
+              backgroundColor: '#FFF3DC',
+              borderRadius: 4,
+              padding: 4,
+            }}
+          >
+            <Text
+              style={{ color: '#B27800', fontSize: 10, fontWeight: 'bold' }}
+            >
+              SKIPPED
             </Text>
           </View>
         );
@@ -680,7 +692,7 @@ export const BulkImports: React.FC = () => {
       isArray(data) &&
       data?.map((item: BulkImport, index: number) => {
         return {
-          sNO: index + 1,
+          sNO: importsResponse?.data?.startRecord + index,
           fileName: {
             title: item?.fileName ?? '',
             image: null,
@@ -711,6 +723,9 @@ export const BulkImports: React.FC = () => {
           noOfRecords: item?.totalRecords?.toString() ? item?.totalRecords : '',
           processed: item?.processedRecords?.toString()
             ? item?.processedRecords
+            : '',
+          notProcessedRecords: item?.notProcessedRecords?.toString()
+            ? item?.notProcessedRecords
             : '',
           uploaded: item?.successfulRecords?.toString()
             ? item?.successfulRecords

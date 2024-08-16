@@ -4,7 +4,7 @@ import {
   ButtonVariants,
   colors,
 } from '@zonofi/zono-money-design-system';
-import { ErrorVariants, Strings } from '@zonofi/zono-money-helpers';
+import { Strings } from '@zonofi/zono-money-helpers';
 import { View, StyleSheet } from 'react-native';
 import {
   widthPercentageToDP as wp,
@@ -17,6 +17,7 @@ import {
   useCreatePaymentWithOutTokenMutation,
   getPaymentDetails,
   showToast,
+  ErrorVariants,
 } from '@zonofi/zono-money-store';
 
 import { useDispatch, useSelector } from 'react-redux';

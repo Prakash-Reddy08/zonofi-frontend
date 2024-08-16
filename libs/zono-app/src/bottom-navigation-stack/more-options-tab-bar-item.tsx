@@ -1,9 +1,10 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, globalStyles, fonts } from '../styles';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { colors, globalStyles } from '../styles';
 import LinearGradient from 'react-native-linear-gradient';
 import { SVGS } from '../assets';
 import UltimateConfig from 'react-native-ultimate-config';
 import { AppName } from '../types';
+import { Text } from '../common';
 
 interface MoreOptionsTabBarItemProps {
   onPress?: () => void;

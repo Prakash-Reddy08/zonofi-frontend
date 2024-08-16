@@ -681,6 +681,7 @@ export const PrincipalOrderScreen: React.FC = () => {
               data={response?.data?.order}
               setSortBy={setSortBy}
               setSelectedIds={setSelectedOrderIds}
+              fetchOrderRes={fetchCfaOrdersList}
               selectedIds={selectedOrderIds}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
@@ -707,7 +708,7 @@ export const PrincipalOrderScreen: React.FC = () => {
         </View>
         {selectedOrderIds?.length > 0 && (
           <OrderTag
-          orderRes="" itemProp={selectedOrderIds} 
+          orderRes={[]} itemProp={selectedOrderIds} fetchOrderRes={fetchCfaOrdersList}
             isFooter={true}
           />
         )}

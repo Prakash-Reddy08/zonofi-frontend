@@ -8,6 +8,7 @@ const WORKSPACE_FEATURE_KEY = 'workspace';
 export interface workspaceState {
   workspace: Workspace;
   workspaces: Workspace[];
+  userInviteId: string;
   selectedPrincipal: Principal | undefined;
   browseProducts: boolean;
 }
@@ -35,6 +36,7 @@ export const initialWorkspaceState: workspaceState = {
     isSeller: false,
     code: '',
   },
+  userInviteId: '',
   workspaces: [],
   selectedPrincipal: {
     id: '',
@@ -98,6 +100,9 @@ export const workspaceSlice = createSlice({
     updateBrowseProducts(state, action: PayloadAction<boolean>) {
       state.browseProducts = action.payload;
     },
+    updateUserInviteId(state, action: PayloadAction<string>) {
+      state.userInviteId = action.payload;
+    },
     clearWorkspaceData(state) {
       state.workspace = initialWorkspaceState.workspace;
       state.workspaces = initialWorkspaceState.workspaces;
@@ -117,6 +122,7 @@ export const {
   clearWorkspaceData,
   updateSpaceName,
   updateWorkspaceBusinessDetails,
+  updateUserInviteId
 } = workspaceSlice.actions;
 
 const getWorkspaceState = (rootState: RootState): workspaceState =>
@@ -162,3 +168,8 @@ export const getWorkspaceTimezone = createSelector(
   getWorkspaceState,
   (state) => state.workspace?.timeZone
 );
+
+export const getUserInviteId = createSelector(
+  getWorkspaceState,
+  (state) => state.userInviteId
+)

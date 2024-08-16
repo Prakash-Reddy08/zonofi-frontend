@@ -21,7 +21,6 @@ import {
   Enquiry,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { displayDateTime } from '@zonofi/pubnub-common';
 import { Avatar } from '@zonofi/communication-chats-stack';
 import './styles.scss';
 import { ListItem, ListItemButton } from '@mui/material';
@@ -29,7 +28,9 @@ import PulseDot from 'react-pulse-dot';
 import 'react-pulse-dot/dist/index.css';
 import { Hoverable } from 'react-native-web-hover';
 import { orderTags } from './threads-side-panel-header';
-import { titleTruncate } from '@zonofi/common';
+import { displayDateTime, titleTruncate } from '@zonofi/common';
+import { updateLastVisitTimetoken } from '@zonofi/chats-web';
+import { usePubNub } from 'pubnub-react';
 
 interface IThreadsTab {
   tab: ThreadListItem;
@@ -111,6 +112,7 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
 });
 
 export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
+  const pubnub = usePubNub();
   const { theme } = React.useContext(ThemeContext);
   const styles = getStyles(theme);
   const currentThread = useAppSelector(getCurrentChannelId);
@@ -190,6 +192,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
       workspaceId,
       sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
     });
+    updateLastVisitTimetoken(pubnub, threadId);
   };
 
   const unreadMessages = useMemo(() => {
@@ -200,8 +203,8 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
     (loggedInUserType === 'principal' &&
       tab?.action &&
       orderTags?.includes(tab?.action as OrderAction)) ||
-    tab?.hasPriceListEnquiry; 
- 
+    tab?.hasPriceListEnquiry;
+
   return (
     <Hoverable>
       {({ hovered }) => {

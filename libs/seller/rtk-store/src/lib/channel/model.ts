@@ -1,4 +1,4 @@
-import { MessagePayload } from '../message';
+import { MessagePayload } from '@zonofi/common';
 
 export interface AddChannelMemberRequest {
   userId: string;
@@ -414,3 +414,10 @@ export interface ParseFileRequest {
   sellerWorkspaceId: string;
   body: FormData;
 }
+
+export interface SendCampaignRequest {
+  body: any;
+  sellerWorkspaceId: string;
+}
+
+export interface SendCampaignResponse {}

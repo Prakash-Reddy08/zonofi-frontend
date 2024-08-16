@@ -19,6 +19,7 @@
 .erp-sync-preview-back-section {
   display: flex;
   align-items: center;
+  line-height: 1;
   gap: 6px;
 }
 
@@ -54,6 +55,10 @@
   background-color: #33a7e8;
   cursor: pointer;
   color: #fff;
+}
+
+.erp-footer-btn-primary-disabled {
+  background-color: #b3b3b3;
 }
 
 .erp-footer-btn-secondary {

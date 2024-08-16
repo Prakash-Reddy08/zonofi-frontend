@@ -5,10 +5,11 @@ import {
   getWorkspace,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { ACTUAL_WIDTH, Strings } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { CumulativeSchemeCard } from './cumulative-scheme-card';
+import { Text } from '../common';
 
 const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.9;
 

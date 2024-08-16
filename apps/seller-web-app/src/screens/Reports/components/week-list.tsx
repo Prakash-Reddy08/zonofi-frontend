@@ -1,21 +1,19 @@
 import { ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
-import './components.scss'
+import './components.scss';
 const WeekList = () => {
   const { theme } = useContext(ThemeContext);
   const weekObj = [
     { id: '1', name: 'Today' },
-    { id: '2', name: 'Yesterday' },
-    { id: '3', name: 'This Week' },
-    { id: '4', name: 'Last Week' },
-    { id: '5', name: 'Thursday' },
-    { id: '6', name: 'Last Month' },
-    { id: '7', name: 'Custom Date' },
+    { id: '2', name: 'This Week' },
+    { id: '3', name: 'Last Week' },
+    { id: '4', name: 'Last Month' },
+    { id: '5', name: 'Custom Date' },
   ];
   return (
-    <>
+    <div className="option">
       {weekObj.map((item) => (
-        <div className="option-list-item">
+        <div className="option-item">
           <span
             style={{
               ...theme.fontConfig.regular,
@@ -27,7 +25,7 @@ const WeekList = () => {
           </span>
         </div>
       ))}
-    </>
+    </div>
   );
 };
 

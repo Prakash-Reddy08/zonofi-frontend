@@ -1,6 +1,7 @@
 import {
   FeedsListItem,
   Strings,
+  Text,
   TopHeader,
   colors,
   globalStyles,
@@ -16,7 +17,6 @@ import {
 import React from 'react';
 import moment from 'moment';
 import { ActivityIndicator, View } from 'react-native';
-import { Text } from 'react-native';
 import { FlashList } from '@shopify/flash-list/src';
 
 export const FeedsScreen: React.FC<QuickLinksStackNavProps<'FeedsScreen'>> = ({
@@ -26,7 +26,7 @@ export const FeedsScreen: React.FC<QuickLinksStackNavProps<'FeedsScreen'>> = ({
     () => [EntityType.Order, EntityType.Claim],
     []
   );
-  const { notifications, onFetchNewData, markAllAsRead } =
+  const { notifications, onFetchNewData, markAllAsRead, markEventAsRead } =
     useEventsPagination(entityTypes);
   const sectionListData: (string | Event)[] = React.useMemo(() => {
     const feedObj: Record<string, Event[]> = {};
@@ -100,6 +100,7 @@ export const FeedsScreen: React.FC<QuickLinksStackNavProps<'FeedsScreen'>> = ({
               key={item.id}
               navigation={navigation}
               onClose={onClose}
+              markEventAsRead={markEventAsRead}
             />
           );
         }}

@@ -34,20 +34,23 @@ import TextPair from './text-pair';
 import { MappingStatusTag } from './mapping-status-tag';
 import { ProductListDrawer } from '@zonofi/commerce-products-stack';
 import Footer from './footer';
+import { useSearchParams } from 'react-router-dom';
 
 interface ProductsProps {
-  onSkipStep: () => any;
   onContinue: () => any;
   uploadBatchId: string;
 }
 
 export const Products: React.FC<ProductsProps> = ({
-  onSkipStep,
   onContinue,
   uploadBatchId,
 }) => {
+  const [params] = useSearchParams();
+  const erpBatchStatus = params?.get('status');
   const { theme } = useContext(ThemeContext);
 
+  const [pageSize, setPageSize] = useState(20);
+  const [pageNo, setPageNo] = useState(1);
   const [editedRecords, setEditedRecords] = useState<
     Record<string, BulkImportDataRecord>
   >({});
@@ -59,10 +62,16 @@ export const Products: React.FC<ProductsProps> = ({
     editingRecord: null,
   });
   const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
+  const [isSkip, setIsSkip] = useState(false);
   const [getProductsPreviewAPI, getProductsPreviewAPIResponse] =
     useLazyGetBulkImportDataQuery();
   const [updateRecordAPI, updateRecordAPIResponse] =
     useErpUploadBatchUpdateMutation();
+
+  const onSelectPage = (pageSize: number) => {
+    setPageSize(pageSize);
+    setPageNo(1);
+  };
 
   const columns = useReactTableCell(
     ERPDataSyncProductConfig,
@@ -94,6 +103,21 @@ export const Products: React.FC<ProductsProps> = ({
         isConfirmed: true,
       },
     });
+  };
+
+  const onSkip = () => {
+    if (erpBatchStatus === 'COMPLETED') {
+      onContinue();
+    } else {
+      setIsSkip(true);
+      updateRecordAPI({
+        uploadBatchId,
+        body: [],
+        params: {
+          isConfirmed: false,
+        },
+      });
+    }
   };
 
   const verifyAndUpdate = (editedRecord: BulkImportDataRecord) => {
@@ -131,12 +155,22 @@ export const Products: React.FC<ProductsProps> = ({
         </span>
         <DropDown
           master="Products"
+          disabled={erpBatchStatus === 'COMPLETED'}
           selectedValue={
             isMapped
               ? mappedTo?.name
               : item?.mapping_status === 'NEW'
               ? 'Create as New Product'
-              : 'Find product'
+              : 'Add as new or select existing product'
+          }
+          selectedValueStyle={
+            (erpBatchStatus === 'COMPLETED' && {
+              color: '#5d5d5d',
+            }) ||
+            (!isMapped &&
+              item?.mapping_status !== 'NEW' && {
+                color: '#758195',
+              })
           }
           onSelectOption={(option) => {
             onSelectRecommendedProduct(option?.id, item);
@@ -158,11 +192,10 @@ export const Products: React.FC<ProductsProps> = ({
             (item?.mapping_suggested &&
               item?.mapping_suggested
                 ?.filter(
-                  (i) =>
-                    i?.productVariantId?.toString() !== item?.mapping_selected
+                  (i) => i?.productId?.toString() !== item?.mapping_selected
                 )
                 ?.map((option) => ({
-                  id: option?.productVariantId?.toString(),
+                  id: option?.productId?.toString(),
                   text1: option?.name,
                   text2: `sku: ${option?.sku}`,
                 }))) ||
@@ -175,6 +208,12 @@ export const Products: React.FC<ProductsProps> = ({
   };
 
   const renderCheckbox = (item: BulkImportDataRecord, disabled: boolean) => {
+    let onCheck = undefined;
+    let filter = 'grayscale(1)';
+    if (erpBatchStatus !== 'COMPLETED' && item?.mapping_status !== 'EXISTING') {
+      onCheck = () => toggleSelection(item);
+      filter = 'none';
+    }
     return (
       <img
         alt="checkbox"
@@ -184,8 +223,11 @@ export const Products: React.FC<ProductsProps> = ({
             ? SHARED_SVGS.CheckBoxZonoBlue
             : SHARED_SVGS.CheckBoxDefault
         }
-        onClick={() => toggleSelection(item)}
-        style={{ padding: '0px 32px' }}
+        onClick={onCheck}
+        style={{
+          padding: '0px 32px',
+          filter: filter,
+        }}
       />
     );
   };
@@ -209,12 +251,26 @@ export const Products: React.FC<ProductsProps> = ({
         case 'DOC_NUMBER':
           return 'Doc Number';
         default:
-          return null;
+          return '';
       }
     };
 
     if (!key) {
-      return '';
+      return <></>;
+    }
+
+    if (key === 'NEW') {
+      return (
+        <span
+          style={{
+            color: '#414854',
+            fontSize: 12,
+            ...theme.fontConfig.italic,
+          }}
+        >
+          We will add as new product
+        </span>
+      );
     }
 
     return (
@@ -243,7 +299,7 @@ export const Products: React.FC<ProductsProps> = ({
       ...temp,
       mapping_selected: null,
       mapping_criteria: {
-        criteria: null,
+        criteria: 'NEW',
       },
       mapping_status: 'NEW',
     };
@@ -252,9 +308,9 @@ export const Products: React.FC<ProductsProps> = ({
 
   const onSelectRecommendedProduct = (
     selectedProductId: string,
-    recordToUpdate: BulkImportDataRecord
+    recordToUpdateTo: BulkImportDataRecord
   ) => {
-    let temp = recordToUpdate;
+    let temp = recordToUpdateTo;
     temp = {
       ...temp,
       mapping_selected: selectedProductId,
@@ -270,7 +326,7 @@ export const Products: React.FC<ProductsProps> = ({
     let temp = { ...openProductListDrawer?.editingRecord };
 
     const newSuggestedProduct = {
-      productVariantId: product?.id,
+      productId: product?.id,
       name: product?.name,
       sku: product?.sku,
       buyingPrice: product?.price,
@@ -310,12 +366,12 @@ export const Products: React.FC<ProductsProps> = ({
       if (item?.mapping_selected && item?.mapping_selected?.length !== 0) {
         isMapped = true;
         mappedTo = item?.mapping_suggested?.filter(
-          (i) => i?.productVariantId?.toString() === item?.mapping_selected
+          (i) => i?.productId?.toString() === item?.mapping_selected
         )?.[0];
       }
 
       return {
-        sNo: index + 1,
+        sNo: getProductsPreviewAPIResponse?.data?.startRecord + index,
         updateData: renderCheckbox(item, false),
         productName: getProductDetails(item, isMapped, mappedTo),
         sku: (
@@ -324,25 +380,26 @@ export const Products: React.FC<ProductsProps> = ({
             secondText={isMapped ? mappedTo?.sku : 'N/A'}
           />
         ),
-        buyingPrice: getPrice(
-          item?.productVariants_MRP,
+        sellingPrice: getPrice(
+          item?.productVariants_listPrice / 100,
           isMapped ? mappedTo?.buyingPrice / 100 || 0 : 0
         ),
-        sellingPrice: getPrice(
-          Number(item?.productVariants_PTR),
-          isMapped ? mappedTo?.sellingPrice / 100 || 0 : 0
-        ),
         margin: getPrice(0, 0),
-        packSize: item?.productVariants_packSize || '-',
+        packSize: (
+          <TextPair
+            firstText={item?.productVariants_packSize?.toString() || '-'}
+            secondText={mappedTo?.packSize?.toString() || ''}
+          />
+        ),
         mappingStatus: (
           <MappingStatusTag
-            status={item?.mapping_status}
-            entity="PRODUCT"
-            subText={
-              isMapped
-                ? getMappingBasedOnText(item?.mapping_criteria?.criteria)
-                : ''
+            status={
+              item?.mapping_status === 'MAPPING_NOT_FOUND'
+                ? 'NEW'
+                : item?.mapping_status
             }
+            entity="PRODUCT"
+            subText={getMappingBasedOnText(item?.mapping_criteria?.criteria)}
           />
         ),
       };
@@ -350,34 +407,43 @@ export const Products: React.FC<ProductsProps> = ({
   }, [getProductsPreviewAPIResponse, editedRecords]);
 
   const calculateWarningInfo = () => {
+    let updateRecordCount = 0;
     let foundCount = 0;
     let newCreatedCount = 0;
-    let notFoundCount = 0;
+    let partialCount = 0;
     getProductsPreviewAPIResponse?.data?.records?.forEach((item) => {
       let isEdited = editedRecords?.[item?.id];
 
       if (isEdited) {
         item = editedRecords[item?.id];
       }
-      if (item?.mapping_status === 'MAPPING_FOUND') {
-        foundCount += 1;
-      } else if (item?.mapping_status === 'NEW') {
-        newCreatedCount += 1;
-      } else if (item?.mapping_status === 'MAPPING_NOT_FOUND') {
-        notFoundCount += 1;
+      if (item?.toBeProcessed) {
+        if (item?.mapping_status === 'EXISTING') {
+          foundCount += 1;
+        } else if (item?.mapping_status === 'MAPPING_FOUND') {
+          updateRecordCount += 1;
+        } else if (
+          item?.mapping_status === 'MAPPING_NOT_FOUND' ||
+          item?.mapping_status === 'NEW'
+        ) {
+          newCreatedCount += 1;
+        } else if (item?.mapping_status === 'MAPPED_PARTIALLY') {
+          partialCount += 1;
+        }
       }
     });
-    return { foundCount, newCreatedCount, notFoundCount };
+    return { foundCount, newCreatedCount, updateRecordCount, partialCount };
   };
 
   const ConfirmModalContent = () => {
-    const { foundCount, newCreatedCount, notFoundCount } =
+    const { foundCount, newCreatedCount, updateRecordCount, partialCount } =
       calculateWarningInfo();
     const counts = {
       found: foundCount,
       new: newCreatedCount,
-      notFound: notFoundCount,
-      partial: 0,
+      update: updateRecordCount,
+      notFound: 0,
+      partial: partialCount,
     };
     return (
       <div className="erp-confirmation-modal-sections">
@@ -429,18 +495,32 @@ export const Products: React.FC<ProductsProps> = ({
     })?.length;
   }, [getProductsPreviewAPIResponse, editedRecords]);
 
+  const disableConfirmBtn = useMemo(() => {
+    let processedAnyRecord = true;
+    for (let item of getProductsPreviewAPIResponse?.data?.records || []) {
+      if (editedRecords[item?.id]) {
+        item = editedRecords[item?.id];
+      }
+      if (item?.toBeProcessed) {
+        processedAnyRecord = false;
+        break;
+      }
+    }
+    return processedAnyRecord;
+  }, [editedRecords, getProductsPreviewAPIResponse]);
+
   useEffect(() => {
     if (uploadBatchId) {
       getProductsPreviewAPI({
         uploadBatchId: uploadBatchId,
         params: {
           entity: 'PRODUCT_MASTER',
-          pageNo: 1,
-          pageSize: 20,
+          pageNo: pageNo,
+          pageSize: pageSize,
         },
       });
     }
-  }, []);
+  }, [uploadBatchId, pageNo, pageSize]);
 
   useEffect(() => {
     if (updateRecordAPIResponse?.isSuccess) {
@@ -466,7 +546,20 @@ export const Products: React.FC<ProductsProps> = ({
         <CustomHeader
           customHeight={50}
           left={['heading']}
-          right={[]}
+          right={['pagination']}
+          pagination={{
+            startRecord: getProductsPreviewAPIResponse?.data?.startRecord ?? 0,
+            endRecord: getProductsPreviewAPIResponse?.data?.endRecord ?? 0,
+            totalRecords:
+              getProductsPreviewAPIResponse?.data?.totalRecords ?? 0,
+            pageNo: pageNo,
+            setPageNo: setPageNo,
+            lastPage: Math.ceil(
+              getProductsPreviewAPIResponse?.data?.totalRecords / pageSize
+            ),
+            setPageSize: onSelectPage,
+            pageSize: pageSize,
+          }}
           heading={{ text: 'Products' }}
           subHeading={{
             text: 'Please map these below products with the Zotok products for synchronization and better experience.',
@@ -494,16 +587,42 @@ export const Products: React.FC<ProductsProps> = ({
                     getProductsPreviewAPIResponse?.data?.records?.length,
                   mappedValue: mappedValue,
                 }}
-                firstButtonText="Skip"
-                onClickFirstButton={() => onSkipStep()}
-                secondButtonText={'Confirm & Continue'}
+                firstButtonText={
+                  erpBatchStatus === 'COMPLETED'
+                    ? 'Next'
+                    : isSkip
+                    ? 'Please wait...'
+                    : 'Skip'
+                }
+                onClickFirstButton={() => onSkip()}
+                secondButtonText={
+                  erpBatchStatus === 'COMPLETED'
+                    ? undefined
+                    : 'Confirm & Continue'
+                }
                 onClickSecondButton={() => setOpenConfirmationModal(true)}
+                isBtnsDisabled={isSkip}
+                secondButtonDisabled={disableConfirmBtn}
               />
             </>
           ) : (
-            <div className="erp-error-screen">
-              <span style={theme.fontConfig.regular}>No records found</span>
-            </div>
+            <>
+              <div className="erp-error-screen">
+                <span style={theme.fontConfig.regular}>No records found</span>
+              </div>
+              <Footer
+                firstButtonText={
+                  erpBatchStatus === 'COMPLETED'
+                    ? 'Next'
+                    : isSkip
+                    ? 'Please wait...'
+                    : 'Skip'
+                }
+                onClickFirstButton={() => onSkip()}
+                isBtnsDisabled={isSkip}
+                secondButtonDisabled={disableConfirmBtn}
+              />
+            </>
           )
         ) : (
           <div className="erp-error-screen">

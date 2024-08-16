@@ -1,7 +1,11 @@
-import { showToast, useLazyGetPaymentQuery } from '@zonofi/zono-money-store';
+import {
+  ErrorVariants,
+  showToast,
+  useLazyGetPaymentQuery,
+} from '@zonofi/zono-money-store';
 import { useDispatch } from 'react-redux';
 import Strings from '../constants/strings';
-import { ErrorVariants, PaymentRequestStatusEnum } from '../types/enum';
+import { PaymentRequestStatusEnum } from '../types/enum';
 
 export const usePaymentVerificationStatus = (
   navigate: (status: PaymentRequestStatusEnum) => void,

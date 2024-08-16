@@ -2,8 +2,8 @@ import React, { useContext, useMemo } from 'react';
 import './replying-to-message.scss';
 import {
   dispatch,
-  getReplyingToMessage,
-  updateReplyingToMessage,
+  getSelectedMessage,
+  updateSelectedMessage,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, colors } from '@zonofi/shared';
@@ -13,17 +13,21 @@ import { titleTruncate } from '@zonofi/common';
 
 export const ReplyingToMessage: React.FC = () => {
   const theme = useContext(ThemeContext).theme;
-  const replyingToMessage = useAppSelector(getReplyingToMessage);
+  const { action, envelope } = useAppSelector(getSelectedMessage) || {};
+  const replyingToMessage = envelope?.message;
 
   const displayMessage = useMemo(() => {
     return replyingToMessage?.text || _.startCase(replyingToMessage?.type);
   }, [replyingToMessage]);
 
   const onClose = () => {
-    dispatch(updateReplyingToMessage(undefined));
+    dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
   };
 
-  if (replyingToMessage === undefined || displayMessage?.length === 0) {
+  if (
+    (action !== 'reply' && replyingToMessage === undefined) ||
+    displayMessage?.length === 0
+  ) {
     return null;
   }
 

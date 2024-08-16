@@ -7,14 +7,17 @@ export const UploadFileToBotApi = async (
   file: { fileSource: string; contentType: string },
   activityPayload: Record<string, unknown>,
   onSuccess: (value?: any) => void,
-  onError?: () => void
+  onError?: (value?: any) => void
 ) => {
   const accessToken = getToken(store.getState());
   const apiUrl = `${getConfigValue(
     'API_ENDPOINT'
   )}hub/bot/api/v1/messages?sellerWorkspaceId=${sellerWorkspaceId}`;
   const { contentType, fileSource } = file;
-  const ext = contentType.split('/')[1];
+
+  const cntType =
+    contentType === 'text/comma-separated-values' ? 'text/csv' : contentType;
+  const ext = cntType.split('/')[1];
 
   try {
     let filePath: string = '';
@@ -41,7 +44,7 @@ export const UploadFileToBotApi = async (
         {
           name: 'file',
           filename: `temp.${ext}`,
-          type: contentType,
+          type: cntType,
           data: ReactNativeBlobUtil.wrap(filePath),
         },
       ]
@@ -51,11 +54,9 @@ export const UploadFileToBotApi = async (
         onSuccess(result);
       })
       .catch((error) => {
-        onError?.();
-        console.error(error);
+        onError?.(error);
       });
   } catch (error) {
     onError?.();
-    console.error(error);
   }
 };

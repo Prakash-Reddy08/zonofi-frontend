@@ -15,21 +15,21 @@ import {
   Pressable,
   Animated as RNAnimated,
   RefreshControl,
-  Text,
   View,
 } from 'react-native';
 import { Divider } from 'react-native-paper';
 import { SVGS } from '../assets';
-import { Avatar, EmptyStateView, ListShimmerLoader } from '../common';
+import { Avatar, EmptyStateView, ListShimmerLoader, Text } from '../common';
 import { Strings, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { HeaderWithSub } from './header-with-sub';
+import { DateRange } from '../types';
 
 interface CheckInsViewProps {
   navigate: (id: string) => void;
   paddingTop?: number;
   headerTransparentOnScroll?: RNAnimated.Value;
-  dateRange?: any;
+  dateRange?: DateRange;
 }
 
 const AnimatedFlashList = RNAnimated.createAnimatedComponent(FlashList);
@@ -68,7 +68,7 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
       fetchOrdersPlacedBySalesMan({
         teamMemberId: inviteId,
         sellerWorkspaceId: workspaceId,
-        startDate: moment(dateRange?.startData).format('YYYY-MM-DD'),
+        startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
         endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),
       });
     }

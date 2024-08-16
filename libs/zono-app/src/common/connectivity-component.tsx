@@ -1,18 +1,15 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-
+import { StyleSheet, View } from 'react-native';
 import NetInfo from '@react-native-community/netinfo';
 import { CommonActions, useNavigation } from '@react-navigation/native';
-import {
-    getTopHeaderHeight,
-    useAppSelector
-} from '@zonofi/seller-rtk-store';
+import { getTopHeaderHeight, useAppSelector } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
 import Animated, { SlideInUp, SlideOutDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Strings } from '../constants';
 import { navigationRef } from '../helpers';
 import { colors, globalStyles } from '../styles';
+import { Text } from './text';
 
 export interface ConnectivityComponentProps {}
 
@@ -55,7 +52,7 @@ export const ConnectivityComponent: React.FC<
 
   return (
     isOffline && (
-        <Animated.View
+      <Animated.View
         entering={SlideInUp.duration(300)}
         exiting={SlideOutDown.duration(300)}
         style={[

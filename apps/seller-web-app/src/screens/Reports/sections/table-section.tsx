@@ -1,122 +1,85 @@
-import {
-  AppliedSmartFilterView,
-  CustomHeader,
-} from '@zonofi/seller-design-system';
 import React, { useContext } from 'react';
 import './section.scss';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { AllCfaConfig } from '../configs/all-cfa';
 import {
   AllInclusiveTable,
-  Avatar,
-  RowData,
+  CustomSvg,
+  SHARED_SVGS,
   ThemeContext,
 } from '@zonofi/shared';
-import { orderData } from '../dummyData';
+import {
+  CustomerCfaReport,
+} from '@zonofi/seller-rtk-store';
+import { getFormattedAmount } from '@zonofi/common';
 
-type Row = Omit<RowData, 'original'> & {
-  original: {
-    id: string;
-    name: string;
-    product: number;
-    order: number;
-  };
-};
+interface TableSectionProps {
+  reportsData: CustomerCfaReport[];
+}
 
-const TableSection = () => {
+const TableSection: React.FC<TableSectionProps> = ({ reportsData }) => {
   const { theme } = useContext(ThemeContext);
   const columns = useReactTableCell(
     AllCfaConfig,
     () => {},
     '',
     () => {},
+    SHARED_SVGS.SortIcon,
     ''
   );
 
-  const getTableData = (orderItems) => {
-    return orderItems.map((item) => ({
-      skuCode: item.skuCode,
-      productTitle: item.productTitle,
-      ordQty: item.ordQty,
-      orderFree: `${item.orderFree}%`,
-      ordAmt: item.ordAmt,
-    }));
+  const getString = (text: string, fontSize?: string) => {
+    return (
+      <span
+        style={{
+          ...theme.fontConfig.regular,
+          fontSize: fontSize ?? '14px',
+          color: '#1D1D22',
+        }}
+      >
+        {text}
+      </span>
+    );
   };
 
-  const groupedData = orderData.map((item, index) => ({
-    id: index,
-    name: item.rowData.title,
-    product: item.rowData.product,
-    order: item.rowData.order,
-    subRows: getTableData(item.subRowData),
-  }));
-  const getRowUi = (rowData: { row: Row }) => {
-    const {
-      original: { name, product, order },
-    } = rowData.row;
+  const getTag = (tag: string) => {
+    const tagName = tag === '12am to 1pm' ? 'Morning' : 'Evening';
     return (
       <div
         style={{
           display: 'flex',
+          gap: '4px',
+          backgroundColor: tagName === 'Morning' ? '#FFE1D9' : '#E5F9B3',
+          borderRadius: '4px',
+          padding: '2px 6px',
           alignItems: 'center',
-          padding: '10px 32px',
-          gap: '8px',
-          backgroundColor: '#DCDFE4',
         }}
       >
-        <Avatar cfa={true} size={24} title={rowData.row?.original?.name} />
-        <span
-          style={{
-            ...theme.fontConfig.semiBold,
-            color: '#414854',
-            fontSize: '14px',
-          }}
-        >
-          {`${name} | ${product} Products from ${order} Orders`}
-        </span>
+        <CustomSvg svg={SHARED_SVGS.TagIcon} colors={{ fill: '#414854' }} />
+        {getString(tagName, '12px')}
       </div>
     );
   };
+
+  const getTableData = (data: CustomerCfaReport[]) => {
+    return data?.map((item) => ({
+      cfa: getString(item?.sellerworkspacename),
+      tags: getTag(item?.slot),
+      skuCode: getString(item?.sku),
+      cfaName: getString(item?.customername),
+      productTitle: getString(item?.productname),
+      ordQty: getString(item?.totalorders),
+      orderFree: `0%`,
+      ordAmt: getString(getFormattedAmount(Number(item?.totalvalue) / 100)),
+    }));
+  };
+
   return (
-    <div className="table-section">
-      <div style={{ padding: '0px 16px', overflow: 'hidden' }}>
-        <CustomHeader
-          left={['heading']}
-          right={['search', 'columns', 'filter', 'break', 'pagination']}
-          heading={{ text: 'All CFA’s' }}
-          pagination={{
-            startRecord: 0,
-            endRecord: 10,
-            totalRecords: 20,
-            setPageNo: () => {},
-            pageNo: 1,
-            lastPage: 2,
-            setPageSize: () => {},
-            pageSize: 5,
-          }}
-          search={{
-            placeholderText: 'Search',
-          }}
-        />
-      </div>
-      <AppliedSmartFilterView />
-      <div style={{ zIndex: -1, height: '100vh', overflow: 'auto' }}>
-        <AllInclusiveTable
-          columns={columns}
-          data={groupedData || []}
-          wrapperClassName={'fixActionColumn'}
-          isExpandable={true}
-          colSpan={columns.length}
-          ExpandableComponent={(row) => {
-            return getRowUi(row);
-          }}
-          tableContainerStyles={{
-            marginLeft: 0,
-            width: '100%',
-          }}
-        />
-      </div>
-    </div>
+      <AllInclusiveTable
+        columns={columns}
+        data={getTableData(reportsData ?? [])}
+        wrapperClassName={'fixActionColumn'}
+      />
   );
 };
 

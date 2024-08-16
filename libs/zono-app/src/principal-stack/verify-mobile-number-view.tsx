@@ -1,11 +1,11 @@
 import PagerView from 'react-native-pager-view';
 import { InviteModalDetails } from '../types';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import { Divider } from 'react-native-paper';
 import { HeaderWithSub } from '../bottom-navigation-stack';
-import { Avatar } from '../common';
+import { Avatar, Text } from '../common';
 import { Strings } from '../constants';
 
 interface VerifyMobileNumberViewProps {

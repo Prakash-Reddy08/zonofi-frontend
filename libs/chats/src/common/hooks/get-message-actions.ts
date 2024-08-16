@@ -1,0 +1,174 @@
+import {
+  ImageFileExtentions,
+  isWeb,
+  MessageEnvelope,
+  MessageType,
+} from '@zonofi/common';
+import {
+  actionToastContent,
+  ChannelTypeEnum,
+  dispatch,
+  ErrorVariants,
+  getAllChannelsAndThreads,
+  getWorkspaceId,
+  MultiToastType,
+  showToast,
+  store,
+  updateActionToastData,
+  updateSelectedMessage,
+} from '@zonofi/seller-rtk-store';
+import { isOwnMessage } from '../functions';
+import { MessageActionsData } from '../components';
+import Clipboard from '@react-native-clipboard/clipboard';
+import { useParseFile } from './parse-file';
+
+const handleCopy = async (text: string) => {
+  Clipboard.setString(text);
+};
+
+export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
+  const { message, actions, channel } = envelope || {};
+  const { text, type, sType, sId, media = [], fileUrl } = message || {};
+  const messageType = type === MessageType.ISSUE ? sType || type : type;
+  const currentChannel = getAllChannelsAndThreads(store.getState())?.[
+    channel || ''
+  ];
+  const workspaceId = getWorkspaceId(store.getState());
+
+  const {
+    type: channelType,
+    status = false,
+    sellerWorkspaceId,
+  } = currentChannel || {};
+
+  const isOwn = isOwnMessage(sId, currentChannel);
+
+  const editedText = (
+    Object.entries(actions?.['updated'] || {}).pop() || []
+  ).shift() as string;
+  const msgThreads = Object.values(actions?.['thread'] || {});
+
+  const ownThread =
+    msgThreads.flatMap((x) => x).find((val) => isOwnMessage(val.uuid)) || false;
+
+  const { onParseFile, fileParseLoading } = useParseFile(
+    sellerWorkspaceId || workspaceId
+  );
+
+  const fileSource = fileUrl || media[0]?.path || media[0]?.cUrl || '';
+  const contentType = media[0]?.cntType
+    ? media[0]?.cntType.includes('/')
+      ? media[0]?.cntType
+      : media[0]?.cntType === 'pdf'
+      ? 'application/pdf'
+      : `image/${media[0]?.cntType}`
+    : '';
+
+  const onParseFileSuccess = (text: string) => {
+    handleCopy(text);
+    if (isWeb()) {
+      const actionsContent = actionToastContent({
+        actionPerformed: 'parsed',
+        entity: 'file',
+        status: MultiToastType.SUCCESS,
+      });
+      dispatch(updateActionToastData({ ...actionsContent, visibility: true }));
+    } else {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'File parsed successfully',
+          responseStatus: 'Success',
+          type: ErrorVariants.SUCCESS,
+        })
+      );
+    }
+  };
+
+  const msgActions: MessageActionsData = {
+    copy: {
+      title: 'Copy',
+      icon: 'Copy',
+      condition:
+        [MessageType.TEXT, MessageType.MEDIA].includes(messageType) &&
+        (editedText || text)?.length !== 0,
+      onPress: () => handleCopy(editedText || text || ''),
+    },
+    reply: {
+      title: 'Reply',
+      icon: 'Reply',
+      condition: channelType !== ChannelTypeEnum.PRINCIPAL,
+      onPress: () =>
+        dispatch(updateSelectedMessage({ action: 'reply', envelope })),
+    },
+    forward: {
+      title: 'Forward',
+      icon: 'Forward',
+      condition:
+        channelType === ChannelTypeEnum.CUSTOMERTHREAD
+          ? ![
+              MessageType.ORDER,
+              MessageType.INVOICE,
+              MessageType.PAYMENT,
+              MessageType.ISSUE,
+              MessageType.INVOICE_LIST,
+            ].includes(messageType)
+          : channelType !== ChannelTypeEnum.PRINCIPAL,
+      onPress: () =>
+        dispatch(updateSelectedMessage({ action: 'forward', envelope })),
+    },
+    issue: {
+      title: 'Issue',
+      icon: 'Issue',
+      condition:
+        channelType === ChannelTypeEnum.CUSTOMERTHREAD
+          ? status && !ownThread
+          : !ownThread,
+      onPress: () =>
+        dispatch(updateSelectedMessage({ action: 'issue', envelope })),
+    },
+    delete: {
+      title: 'Delete',
+      icon: 'Delete',
+      condition:
+        isOwn &&
+        msgThreads.length === 0 &&
+        !(
+          [
+            ChannelTypeEnum.CUSTOMERTHREAD,
+            ChannelTypeEnum.PRINCIPAL,
+          ] as string[]
+        ).includes(channelType),
+      onPress: () =>
+        dispatch(updateSelectedMessage({ action: 'delete', envelope })),
+    },
+    parse: {
+      title: 'Parse',
+      icon: fileParseLoading ? 'Spinner' : 'Copy',
+      condition: media.some(
+        (x) =>
+          x.cntType.includes('image') ||
+          x.cntType.includes('pdf') ||
+          ImageFileExtentions.includes(x.cntType)
+      ),
+      onPress: () => onParseFile(fileSource, contentType, onParseFileSuccess),
+    },
+    // edit: {
+    //   title: 'Edit',
+    //   icon: 'Edit',
+    //   condition: false,
+    // },
+    // star: {
+    //   title: '',
+    //   icon: '',
+    //   condition: false,
+    // },
+    // pin: {
+    //   title: '',
+    //   icon: '',
+    //   condition: false,
+    // },
+  };
+
+  return { msgActions, actionsLoading: fileParseLoading };
+};

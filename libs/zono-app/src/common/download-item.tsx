@@ -3,7 +3,6 @@ import {
   Alert,
   PermissionsAndroid,
   Platform,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -15,6 +14,7 @@ import _ from 'lodash';
 import { getConfigValue } from '@zonofi/common';
 import { getUserData, useAppSelector } from '@zonofi/seller-rtk-store';
 import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
+import { Text } from './text';
 interface DownloadItemProps {
   displayText?: string;
   fileName: string;

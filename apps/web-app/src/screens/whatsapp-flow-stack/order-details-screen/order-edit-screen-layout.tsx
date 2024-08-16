@@ -9,9 +9,13 @@ import {
 } from '@mui/material';
 import { grey } from '@mui/material/colors';
 import { getFormattedAmount } from '@zonofi/common';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, getQueryParams } from '@zonofi/shared';
 import { SVGS } from '@zonofi/zono-money-design-system';
-import { OrderData, useAppSelector } from '@zonofi/zono-money-helpers';
+import {
+  OrderData,
+  OrderStatusEnum,
+  useAppSelector,
+} from '@zonofi/zono-money-helpers';
 import {
   Product,
   ProductListResponse,
@@ -20,7 +24,8 @@ import {
   useGetProductsMutation,
 } from '@zonofi/zono-money-store';
 import moment from 'moment';
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
+import { useParams, useSearchParams } from 'react-router-dom';
 
 type ProductsData = {
   searchKey: string;
@@ -33,10 +38,12 @@ type Props = {
   onIncrement: (id: any) => void;
   onDecrement: (id: any) => void;
   onConfirm: () => void;
+  onDelete: (id: any) => void;
   handleAddProductFromSearch: (id) => void;
   handleReplaceProductFromSearch: (id) => void;
   setSelectedOrderLineId: (id) => void;
   onChangeQuantity: (id: any, qty: any) => void;
+  isEditing: boolean;
 };
 
 // Drawer Find Product start
@@ -62,15 +69,30 @@ const Puller = styled('div')(({ theme }) => ({
   left: 'calc(50% - 15px)',
 }));
 
-const OrderEditScreenLayout = (props: Props) => {
+const OrderEditScreenLayout: React.FC<Props> = ({
+  orderData,
+  productsData,
+  handleAddProductFromSearch,
+  handleReplaceProductFromSearch,
+  onChangeQuantity,
+  onConfirm,
+  onDecrement,
+  onIncrement,
+  onDelete,
+  setSelectedOrderLineId,
+  isEditing,
+}) => {
   const { theme } = useContext(ThemeContext);
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { buyer, seller } = inviteDetails;
+  const [params] = useSearchParams();
+  const fromCampaign = params?.get('from') === 'campaign';
 
   // Drawer Find Product start
   // const { window } = props;
-  const [open, setOpen] = React.useState(false);
-  const [isSearchDrawer, setIsSearchDrawer] = React.useState(false);
+  const [open, setOpen] = useState(false);
+  const [isSearchDrawer, setIsSearchDrawer] = useState(false);
+  const [quantityMap, setQuantityMap] = useState({});
 
   const toggleDrawer = (newOpen: boolean) => () => {
     setOpen(newOpen);
@@ -95,50 +117,101 @@ const OrderEditScreenLayout = (props: Props) => {
     setQuantity((prevQuantity) => (prevQuantity > 1 ? prevQuantity - 1 : 0));
   };
 
-  const { orderData, productsData } = props;
+  useEffect(() => {
+    let quantityMapData = {};
+    orderData?.lines?.forEach((item) => {
+      console.log('item: ', item);
+      if (item?.poFileLineId) {
+        quantityMapData[item?.poFileLineId] = item?.quantity;
+      } else {
+        quantityMapData[item?.orderLineId] = item?.quantity;
+      }
+    });
+    setQuantityMap({ ...quantityMapData });
+  }, [orderData]);
 
-  console.log(productsData, 'productsData');
+  console.log('quantityMap: ', quantityMap);
+
   return (
     <div
-      className="screen"
-      style={{ background: '#F1F2F4', ...theme.fontConfig.regular }}
+      className="order_screen"
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        minHeight: '100vh',
+        background: '#F1F2F4',
+        ...theme.fontConfig.regular,
+      }}
     >
       <div
-        id="header_section"
+        id="ordersummary_top"
         style={{
-          position: 'fixed',
-          top: 0,
-          zIndex: 9,
-          background: '#589981',
-          width: '100%',
-          height: '52px',
-          color: 'white',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          padding: '0px 14px',
-          margin: '0px',
-          boxSizing: 'border-box',
+          padding: '16px 14px',
+          background: '#fff',
         }}
       >
-        <div style={{ display: 'flex' }}>
-          <div style={{ display: 'flex', alignItems: 'center' }}>
-            <img height={18} src={SVGS.UserProfileIcon} />
-          </div>
-          <div
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 6,
+          }}
+        >
+          <span
             style={{
-              paddingLeft: '10px',
+              padding: '0 0 0px',
+              margin: 0,
               fontSize: '16px',
               lineHeight: '20px',
+              color: '#091E42',
               ...theme.fontConfig.condensedSemiBold,
             }}
           >
-            Hello, {buyer?.name}
-          </div>
+            Requirement Summary
+          </span>
+          <p
+            style={{
+              background: '#EAEAEA',
+              borderRadius: '5px',
+              boxShadow: 'none',
+              border: 'none',
+              padding: '3px 7px',
+              margin: 0,
+              color: '#555555',
+              fontSize: '12px',
+              ...theme.fontConfig.condensedSemiBold,
+            }}
+          >
+            Draft
+          </p>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center' }}>
-          <img src={SVGS.ZoTokLogo} />
-        </div>
+        <img src={SVGS.ZotokLogoGreen} />
+      </div>
+      <div
+        style={{
+          display: 'flex',
+          padding: 15,
+          background: '#DBE9FF',
+          color: '#00398C',
+          gap: 5,
+          alignItems: 'flex-start',
+        }}
+      >
+        <img src={SVGS.InfoIcon} />
+        <span
+          style={{
+            fontSize: 12,
+            letterSpacing: 0.3,
+            lineHeight: '1.3',
+            ...theme.fontConfig.condensedSemiBold,
+          }}
+        >
+          Estimate for your requirement will be available after the
+          confirmation!
+        </span>
       </div>
       <div
         id="ordersummary_main_section"
@@ -146,122 +219,11 @@ const OrderEditScreenLayout = (props: Props) => {
           width: '100%',
           height: '100%',
           padding: '0px 14px',
-          margin: '52px 0 45px',
+          marginTop: '14px',
+          marginBottom: '45px',
           boxSizing: 'border-box',
         }}
       >
-        <div
-          id="ordersummary_top"
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            padding: '16px 0',
-          }}
-        >
-          <div>
-            <h3
-              style={{
-                padding: '0 0 0px',
-                margin: 0,
-                fontSize: '20px',
-                lineHeight: '20px',
-                color: '#091E42',
-                ...theme.fontConfig.condensedSemiBold,
-              }}
-            >
-              Order summary
-            </h3>
-            <p
-              style={{
-                padding: 0,
-                margin: 0,
-                fontSize: '12px',
-                color: '#758195',
-              }}
-            >
-              Created on{' '}
-              {moment(props?.orderData?.createdDate).format(
-                'DD MMM YYYY, hh:mm A'
-              )}
-            </p>
-          </div>
-          <div>
-            <p
-              style={{
-                background: '#EAEAEA',
-                borderRadius: '2px',
-                boxShadow: 'none',
-                border: 'none',
-                padding: '6px 10px',
-                margin: 0,
-                color: '#555555',
-                fontSize: '14px',
-                ...theme.fontConfig.condensedSemiBold,
-              }}
-            >
-              Draft
-            </p>
-          </div>
-        </div>
-
-        <div
-          id="search_section"
-          style={{
-            background: '#fff',
-            borderRadius: '8px',
-            padding: 0,
-            margin: '0 0 12px',
-          }}
-        >
-          <div
-            style={{
-              height: '37px',
-              display: 'flex',
-              justifyContent: 'start',
-              alignItems: 'center',
-              gap: '5px',
-              padding: '0 14px',
-            }}
-          >
-            <Button
-              disableRipple
-              disableFocusRipple
-              disableElevation
-              sx={{
-                all: 'unset',
-                cursor: 'pointer',
-                textAlign: 'center',
-                background: 'none',
-                boxShadow: 'none',
-                border: 0,
-                padding: 0,
-                margin: 0,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-              onClick={toggleSearchDrawer(true)}
-            >
-              <p
-                style={{
-                  padding: 0,
-                  margin: 0,
-                  display: 'flex',
-                  alignItems: 'center',
-                }}
-              >
-                <img height={20} width={20} src={SVGS.SearchIconOrder} />
-              </p>
-              <input
-                style={{ border: 0, fontSize: '16px', color: '#B3B9C4' }}
-                type="text"
-                placeholder="Search products to add"
-              />
-            </Button>
-          </div>
-        </div>
-
         <div
           id="itemorder_section"
           style={{
@@ -271,31 +233,45 @@ const OrderEditScreenLayout = (props: Props) => {
             margin: '0 0 10px',
           }}
         >
-          <h4
+          <div
             style={{
+              display: 'flex',
+              justifyContent: 'space-between',
               padding: '14px 16px',
-              margin: 0,
-              fontSize: '18px',
-              color: '#091E42',
               borderBottom: '1px solid #F1F2F4',
-              ...theme.fontConfig.condensedSemiBold,
             }}
           >
-            {orderData?.lines?.length} items in the order
-          </h4>
+            <span
+              style={{
+                fontSize: '18px',
+                color: '#091E42',
+                ...theme.fontConfig.condensedSemiBold,
+              }}
+            >
+              {orderData?.lines?.length} items
+            </span>
+            {!fromCampaign && (
+              <span
+                style={{
+                  fontSize: '15px',
+                  color: '#32A7E8',
+                  ...theme.fontConfig.condensedSemiBold,
+                }}
+                onClick={toggleSearchDrawer(true)}
+              >
+                + Add More
+              </span>
+            )}
+          </div>
           <div
             id="ordersummary_itemlist"
             style={{ padding: '0px 0 8px', margin: '0px' }}
           >
-            {orderData?.lines.map((lineItem, index) => (
+            {orderData?.lines.map((lineItem) => (
               <div
                 key={lineItem?.title}
                 style={{
-                  // borderBottom: '1px solid #F1F2F4',
-                  borderBottom:
-                    index === orderData.lines.length - 1
-                      ? 'none'
-                      : '1px solid #F1F2F4',
+                  borderBottom: '1px solid #F1F2F4',
                   padding: '14px 16px',
                   margin: 0,
                   display: 'flex',
@@ -305,6 +281,16 @@ const OrderEditScreenLayout = (props: Props) => {
                 }}
               >
                 <div>
+                  <span
+                    style={{
+                      fontSize: 12,
+                      color: '#8590A2',
+                      fontWeight: 600,
+                      textTransform: 'uppercase',
+                    }}
+                  >
+                    SKU: {lineItem?.skuCode}
+                  </span>
                   <h4
                     style={{
                       padding: '0 0 4px',
@@ -317,53 +303,17 @@ const OrderEditScreenLayout = (props: Props) => {
                   >
                     {lineItem?.title || '-'}
                   </h4>
-                  <div
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'start',
-                      alignItems: 'start',
-                      padding: 0,
-                      margin: 0,
-                      gap: '4px',
-                    }}
-                  >
-                    <span
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                        marginTop: '2px',
-                      }}
-                    >
-                      <img
-                        style={{ padding: '0 0px 0 0' }}
-                        src={SVGS.ErrorIcon}
-                        height={10}
-                        width={10}
-                      />
-                    </span>
-                    <p
-                      style={{
-                        fontSize: '11px',
-                        color: '#664400',
-                        padding: 0,
-                        margin: 0,
-                        lineHeight: '12px',
-                      }}
-                    >
-                      Price available on order confirmation
-                    </p>
-                  </div>
                 </div>
                 <div
                   style={{
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
-                    gap: '8px',
+                    gap: '5px',
+                    opacity: isEditing ? 0.5 : 1,
                   }}
                 >
-                  <div>
+                  {false && (
                     <Box sx={{ textAlign: 'center' }}>
                       <Tooltip title="Replace" arrow>
                         <Button
@@ -371,16 +321,14 @@ const OrderEditScreenLayout = (props: Props) => {
                           onClick={() => {
                             toggleDrawer(true);
                             setOpen(true);
-                            props?.setSelectedOrderLineId(
-                              lineItem?.orderLineId
-                            );
+                            setSelectedOrderLineId(lineItem?.orderLineId);
                           }}
                         >
                           <img height={16} width={16} src={SVGS.Replace} />
                         </Button>
                       </Tooltip>
                     </Box>
-                  </div>
+                  )}
                   <div
                     style={{
                       border: '1px solid #000',
@@ -391,8 +339,8 @@ const OrderEditScreenLayout = (props: Props) => {
                         : 'hidden',
                       justifyContent: 'center',
                       alignItems: 'center',
-                      gap: '5px',
-                      padding: '0px',
+                      gap: '2px',
+                      padding: '0px 4px',
                       width: '70px',
                       height: '28px',
                       lineHeight: '28px',
@@ -419,7 +367,7 @@ const OrderEditScreenLayout = (props: Props) => {
                         justifyContent: 'center',
                       }}
                       onClick={() =>
-                        props?.onDecrement(lineItem?.productVariantId)
+                        isEditing ? {} : onDecrement(lineItem?.productVariantId)
                       }
                     >
                       <img height={12} width={12} src={SVGS.MinusIcon} />
@@ -431,17 +379,45 @@ const OrderEditScreenLayout = (props: Props) => {
                         padding: 0,
                         fontSize: '14px',
                         textAlign: 'center',
+                        border: 0,
                       }}
                       type="number"
-                      defaultValue={lineItem?.quantity}
-                      onChange={(e) =>
-                        e.target.value &&
-                        props?.onChangeQuantity(
-                          lineItem?.productVariantId,
-                          e.target.value
-                        )
+                      key={lineItem?.poFileLineId || lineItem?.orderLineId}
+                      onKeyDown={(e) => {
+                        e.key === 'Enter' &&
+                          onChangeQuantity(
+                            lineItem?.productVariantId,
+                            quantityMap[
+                              lineItem?.poFileLineId || lineItem?.orderLineId
+                            ]
+                          );
+                      }}
+                      // on={(e) => {
+                      //   e.target.value &&
+                      //     onChangeQuantity(
+                      //       lineItem?.productVariantId,
+                      //       Number(e.target.value)
+                      //     );
+                      // }}
+                      onChange={(e) => {
+                        let initialQuantiyMap = quantityMap;
+                        if (lineItem?.poFileLineId) {
+                          initialQuantiyMap[lineItem?.poFileLineId] = Number(
+                            e.target.value
+                          );
+                        } else {
+                          initialQuantiyMap[lineItem?.orderLineId] = Number(
+                            e.target.value
+                          );
+                        }
+
+                        setQuantityMap({ ...initialQuantiyMap });
+                      }}
+                      value={
+                        quantityMap[
+                          lineItem?.poFileLineId || lineItem?.orderLineId
+                        ]
                       }
-                      // value={}
                     ></input>
                     <Button
                       disableRipple
@@ -464,12 +440,18 @@ const OrderEditScreenLayout = (props: Props) => {
                         justifyContent: 'center',
                       }}
                       onClick={() =>
-                        props?.onIncrement(lineItem?.productVariantId)
+                        isEditing ? {} : onIncrement(lineItem?.productVariantId)
                       }
                     >
                       <img height={12} width={10} src={SVGS.PlusIcon} />
                     </Button>
                   </div>
+                  <img
+                    src={SVGS.DeleteIcon}
+                    onClick={() =>
+                      isEditing ? {} : onDelete(lineItem?.productVariantId)
+                    }
+                  />
                 </div>
               </div>
             ))}
@@ -627,172 +609,98 @@ const OrderEditScreenLayout = (props: Props) => {
               }}
             >
               <div id="findproduct_itemlist" style={{ margin: '22px 0 0' }}>
-                {productsData?.products?.map((product) => (
-                  <div
-                    key={product?.name}
-                    style={{
-                      background: '#fff',
-                      borderRadius: '12px',
-                      border: '1px solid #DCDFE4',
-                      padding: '14px 16px',
-                      margin: '0 0 8px',
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      gap: '6px',
-                    }}
-                  >
-                    <div>
-                      {/* <div
-                        style={{
-                          background: '#E8D6FE',
-                          padding: '2px',
-                          margin: '0 0 2px',
-                          width: '112px',
-                          display: 'flex',
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                          gap: '5px',
-                          borderRadius: '2px',
-                        }}
-                      >
-                        <img height={10} src={SVGS.DiscountIconFindProduct} />
-                        <span
-                          style={{
-                            fontSize: '10px',
-                            color: '#8C3CFF',
-                            ...theme.fontConfig.condensedSemiBold,
-                          }}
-                        >
-                          BUY 60 QTY, 5% OFF
-                        </span>
-                      </div> */}
-                      <h4
-                        style={{
-                          padding: '0 0 5px',
-                          margin: 0,
-                          fontSize: '14px',
-                          lineHeight: '16px',
-                          color: '#091E42',
-                          ...theme.fontConfig.condensedSemiBold,
-                        }}
-                      >
-                        {product?.name}
-                      </h4>
-                      <p
-                        style={{
-                          padding: '0 0 0px',
-                          margin: 0,
-                          fontSize: '14px',
-                          color: '#091E42',
-                          display: 'flex',
-                          justifyContent: 'start',
-                          alignItems: 'center',
-                          gap: 4,
-                          ...theme.fontConfig.condensedSemiBold,
-                        }}
-                      >
-                        <span
-                          style={{
-                            fontSize: '12px',
-                            color: '#758195',
-                            display: 'block',
-                          }}
-                        >
-                          Pack Size
-                        </span>
-                        <span>{product?.packSize}</span>
-                      </p>
-                    </div>
+                {productsData?.products?.map((product) => {
+                  const isProductAlreadyAdded = orderData?.lines?.find(
+                    (item) =>
+                      item?.productVariantId === product?.productVariantId
+                  );
+                  return (
                     <div
+                      key={product?.name}
                       style={{
-                        border: '1px solid #000',
-                        borderRadius: '16px',
-                        width: '70px',
-                        height: '28px',
-                        ...theme.fontConfig.condensedSemiBold,
+                        background: '#fff',
+                        borderRadius: '12px',
+                        border: '1px solid #DCDFE4',
+                        padding: '14px 16px',
+                        margin: '0 0 8px',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        gap: '6px',
                       }}
                     >
-                      {quantity === 0 ? (
-                        <Button
-                          disableRipple
-                          disableFocusRipple
-                          disableElevation
-                          sx={{
-                            all: 'unset',
-                            cursor: 'pointer',
-                            textAlign: 'center',
-                            background: 'none',
-                            border: '0px',
-                            boxShadow: 'none',
-                            width: '70px',
-                            height: '28px',
-                            lineHeight: '28px',
-                            color: '#000',
-                            fontSize: '14px',
-                            fontFamily: `${theme.fontConfig.condensedSemiBold} !important`,
-                            padding: '0px',
-                            margin: '0px',
-                          }}
-                          onClick={() => {
-                            isSearchDrawer &&
-                              props.handleAddProductFromSearch(
-                                product?.productVariantId
-                              );
-                            !isSearchDrawer &&
-                              props.handleReplaceProductFromSearch(
-                                product?.productVariantId
-                              );
-                            setOpen(false);
-                          }}
-                        >
-                          {isSearchDrawer ? 'ADD' : 'Replace'}
-                        </Button>
-                      ) : (
-                        <div
+                      <div>
+                        {/* <div
                           style={{
+                            background: '#E8D6FE',
+                            padding: '2px',
+                            margin: '0 0 2px',
+                            width: '112px',
                             display: 'flex',
                             justifyContent: 'center',
                             alignItems: 'center',
-                            width: '70px',
-                            fontSize: '14px',
-                            height: '28px',
+                            gap: '5px',
+                            borderRadius: '2px',
                           }}
                         >
-                          <Button
-                            disableRipple
-                            disableFocusRipple
-                            disableElevation
-                            sx={{
-                              all: 'unset',
-                              cursor: 'pointer',
-                              textAlign: 'center',
-                              width: '18px',
-                              height: '28px',
-                              background: 'none',
-                              boxShadow: 'none',
-                              border: 0,
-                              padding: 0,
-                              margin: 0,
-                              display: 'flex',
-                              justifyContent: 'center',
-                              alignItems: 'center',
-                            }}
-                            onClick={handleDecrease}
-                          >
-                            <img height={12} width={12} src={SVGS.MinusIcon} />
-                          </Button>
+                          <img height={10} src={SVGS.DiscountIconFindProduct} />
                           <span
                             style={{
-                              margin: '0px',
-                              width: '24px',
-                              padding: 0,
-                              fontSize: '14px',
-                              textAlign: 'center',
+                              fontSize: '10px',
+                              color: '#8C3CFF',
+                              ...theme.fontConfig.condensedSemiBold,
                             }}
                           >
-                            {quantity}
+                            BUY 60 QTY, 5% OFF
                           </span>
+                        </div> */}
+                        <h4
+                          style={{
+                            padding: '0 0 5px',
+                            margin: 0,
+                            fontSize: '14px',
+                            lineHeight: '16px',
+                            color: '#091E42',
+                            ...theme.fontConfig.condensedSemiBold,
+                          }}
+                        >
+                          {product?.name}
+                        </h4>
+                        <p
+                          style={{
+                            padding: '0 0 0px',
+                            margin: 0,
+                            fontSize: '14px',
+                            color: '#091E42',
+                            display: 'flex',
+                            justifyContent: 'start',
+                            alignItems: 'center',
+                            gap: 4,
+                            ...theme.fontConfig.condensedSemiBold,
+                          }}
+                        >
+                          <span
+                            style={{
+                              fontSize: '12px',
+                              color: '#758195',
+                              display: 'block',
+                            }}
+                          >
+                            Pack Size
+                          </span>
+                          <span>{product?.packSize}</span>
+                        </p>
+                      </div>
+                      <div
+                        style={{
+                          border: '1px solid #000',
+                          borderRadius: '16px',
+                          width: '70px',
+                          height: '28px',
+                          ...theme.fontConfig.condensedSemiBold,
+                        }}
+                      >
+                        {quantity === 0 ? (
                           <Button
                             disableRipple
                             disableFocusRipple
@@ -801,26 +709,116 @@ const OrderEditScreenLayout = (props: Props) => {
                               all: 'unset',
                               cursor: 'pointer',
                               textAlign: 'center',
-                              width: '18px',
-                              height: '28px',
                               background: 'none',
+                              border: '0px',
                               boxShadow: 'none',
-                              border: 0,
-                              padding: 0,
-                              margin: 0,
+                              width: '70px',
+                              height: '28px',
+                              lineHeight: '28px',
+                              color: isProductAlreadyAdded ? 'green' : '#000',
+                              fontSize: '14px',
+                              fontFamily: `${theme.fontConfig.condensedSemiBold} !important`,
+                              padding: '0px',
+                              margin: '0px',
+                            }}
+                            onClick={() => {
+                              if (!isProductAlreadyAdded) {
+                                isSearchDrawer &&
+                                  handleAddProductFromSearch(
+                                    product?.productVariantId
+                                  );
+                                !isSearchDrawer &&
+                                  handleReplaceProductFromSearch(
+                                    product?.productVariantId
+                                  );
+                                setOpen(false);
+                              }
+                            }}
+                          >
+                            {isProductAlreadyAdded
+                              ? 'ADDED'
+                              : isSearchDrawer
+                              ? 'ADD'
+                              : 'Replace'}
+                          </Button>
+                        ) : (
+                          <div
+                            style={{
                               display: 'flex',
                               justifyContent: 'center',
                               alignItems: 'center',
+                              width: '70px',
+                              fontSize: '14px',
+                              height: '28px',
                             }}
-                            onClick={handleIncrease}
                           >
-                            <img height={12} width={10} src={SVGS.PlusIcon} />
-                          </Button>
-                        </div>
-                      )}
+                            <Button
+                              disableRipple
+                              disableFocusRipple
+                              disableElevation
+                              sx={{
+                                all: 'unset',
+                                cursor: 'pointer',
+                                textAlign: 'center',
+                                width: '18px',
+                                height: '28px',
+                                background: 'none',
+                                boxShadow: 'none',
+                                border: 0,
+                                padding: 0,
+                                margin: 0,
+                                display: 'flex',
+                                justifyContent: 'center',
+                                alignItems: 'center',
+                              }}
+                              onClick={handleDecrease}
+                            >
+                              <img
+                                height={12}
+                                width={12}
+                                src={SVGS.MinusIcon}
+                              />
+                            </Button>
+                            <span
+                              style={{
+                                margin: '0px',
+                                width: '24px',
+                                padding: 0,
+                                fontSize: '14px',
+                                textAlign: 'center',
+                              }}
+                            >
+                              {quantity}
+                            </span>
+                            <Button
+                              disableRipple
+                              disableFocusRipple
+                              disableElevation
+                              sx={{
+                                all: 'unset',
+                                cursor: 'pointer',
+                                textAlign: 'center',
+                                width: '18px',
+                                height: '28px',
+                                background: 'none',
+                                boxShadow: 'none',
+                                border: 0,
+                                padding: 0,
+                                margin: 0,
+                                display: 'flex',
+                                justifyContent: 'center',
+                                alignItems: 'center',
+                              }}
+                              onClick={handleIncrease}
+                            >
+                              <img height={12} width={10} src={SVGS.PlusIcon} />
+                            </Button>
+                          </div>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </StyledBox>
           </SwipeableDrawer>
@@ -839,13 +837,13 @@ const OrderEditScreenLayout = (props: Props) => {
             style={{
               padding: '14px 16px',
               margin: 0,
-              fontSize: '18px',
+              fontSize: '17px',
               color: '#091E42',
               borderBottom: '1px solid #F1F2F4',
               ...theme.fontConfig.condensedSemiBold,
             }}
           >
-            Bill details
+            Requirement
           </h4>
           <div
             id="billdetails_list"
@@ -856,7 +854,7 @@ const OrderEditScreenLayout = (props: Props) => {
               color: '#091E42',
             }}
           >
-            <ul
+            <div
               style={{
                 display: 'flex',
                 justifyContent: 'space-between',
@@ -866,241 +864,79 @@ const OrderEditScreenLayout = (props: Props) => {
                 margin: '0px',
               }}
             >
-              <li style={{ width: '80px' }}>SKU Count</li>
-              <li
+              <div
                 style={{
-                  borderBottom: '1px dashed #acacac',
-                  width: 'calc(100% - 170px)',
-                  height: '1px',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  gap: 8,
+                  flex: 1,
+                  alignItems: 'center',
                 }}
-              ></li>
-              <li style={{ width: '90px', textAlign: 'right' }}>
-                {orderData?.lines?.length}
-              </li>
-            </ul>
-            <ul
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                listStyle: 'none',
-                padding: '0px 0 10px',
-                margin: '0px',
-              }}
-            >
-              <li style={{ width: '110px' }}>Order Amount</li>
-              <li
-                style={{
-                  borderBottom: '1px dashed #acacac',
-                  width: 'calc(100% - 200px)',
-                  height: '1px',
-                }}
-              ></li>
-              <li style={{ width: '90px', textAlign: 'right' }}>
-                {' '}
-                {getFormattedAmount(props?.orderData?.total)}
-              </li>
-            </ul>
-            <ul
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                listStyle: 'none',
-                padding: '0px 0 10px',
-                color: '#2ABB7F',
-                margin: '0px',
-                ...theme.fontConfig.condensedSemiBold,
-              }}
-            >
-              <li style={{ width: '110px' }}>Scheme Savings</li>
-              <li
-                style={{
-                  borderBottom: '1px dashed #acacac',
-                  width: 'calc(100% - 200px)',
-                  height: '1px',
-                }}
-              ></li>
-              <li style={{ width: '90px', textAlign: 'right' }}>
-                {' '}
-                - {getFormattedAmount(props?.orderData?.discount)}
-              </li>
-            </ul>
-            <ul
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                listStyle: 'none',
-                padding: '0px 0 10px',
-                margin: '0px',
-              }}
-            >
-              <li style={{ width: '100px' }}>Gross Amount</li>
-              <li
-                style={{
-                  borderBottom: '1px dashed #acacac',
-                  width: 'calc(100% - 190px)',
-                  height: '1px',
-                }}
-              ></li>
-              <li style={{ width: '90px', textAlign: 'right' }}>
-                {' '}
-                {getFormattedAmount(
-                  props?.orderData?.total - props?.orderData?.discount
-                )}
-              </li>
-            </ul>
-            <ul
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                listStyle: 'none',
-                padding: '0px 0 10px',
-                margin: '0px',
-              }}
-            >
-              <li style={{ width: '70px' }}>GST Tax</li>
-              <li
-                style={{
-                  borderBottom: '1px dashed #acacac',
-                  width: 'calc(100% - 160px)',
-                  height: '1px',
-                }}
-              ></li>
-              <li
-                style={{ color: '#DD360C', width: '90px', textAlign: 'right' }}
               >
-                + {getFormattedAmount(props?.orderData?.tax)}
-              </li>
-            </ul>
-            <ul
+                <span style={{ whiteSpace: 'nowrap' }}>Total Items</span>
+                <div
+                  style={{
+                    borderBottom: '1px dashed #acacac',
+                    flex: 1,
+                    height: 1,
+                  }}
+                />
+              </div>
+              <span style={{ minWidth: 30, textAlign: 'right' }}>
+                {orderData?.lines?.length < 10
+                  ? orderData?.lines?.length.toString().padStart(2, '0')
+                  : orderData?.lines?.length}
+              </span>
+            </div>
+            <div
               style={{
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
                 listStyle: 'none',
-                padding: '10px 0',
-                margin: '0px 0 0',
-                fontWeight: 'bold',
-                borderTop: '1px solid #F1F2F4',
-                ...theme.fontConfig.condensedSemiBold,
+                padding: '0px 0 10px',
+                margin: '0px',
               }}
             >
-              <li>Net Order Amount</li>
-              <li style={{ textAlign: 'right' }}>
-                {' '}
-                {getFormattedAmount(props?.orderData?.totalWithTax)}
-              </li>
-            </ul>
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  gap: 8,
+                  flex: 1,
+                  alignItems: 'center',
+                }}
+              >
+                <span style={{ whiteSpace: 'nowrap' }}>Total Quantity</span>
+                <div
+                  style={{
+                    borderBottom: '1px dashed #acacac',
+                    flex: 1,
+                    height: 1,
+                  }}
+                />
+              </div>
+              <span style={{ minWidth: 30, textAlign: 'right' }}>
+                {orderData?.totalQuantity < 10
+                  ? orderData?.totalQuantity?.toString().padStart(2, '0')
+                  : orderData?.totalQuantity}
+              </span>
+            </div>
           </div>
         </div>
 
-        {/* <div
-          id="order_summary"
-          style={{
-            background: '#fff',
-            borderRadius: '8px',
-            padding: 0,
-            margin: '0 0 10px',
-          }}
-        >
-          <h4
-            style={{
-              padding: '14px 16px',
-              margin: 0,
-              fontSize: '18px',
-              color: '#091E42',
-              borderBottom: '1px solid #F1F2F4',
-              ...theme.fontConfig.condensedSemiBold,
-            }}
-          >
-            Order summary
-          </h4>
-          <div
-            id="ordersummary_list"
-            style={{
-              padding: '14px 16px',
-              margin: 0,
-              fontSize: '12px',
-              color: '#091E42',
-            }}
-          >
-            <ul
-              style={{
-                listStyle: 'none',
-                padding: '0px 0 10px',
-                margin: '0px',
-              }}
-            >
-              <li style={{ color: '#758195', padding: '0 0 4px' }}>Order Id</li>
-              <li
-                style={{
-                  ...theme.fontConfig.condensedSemiBold,
-                  fontSize: '14px',
-                }}
-              >
-                {props?.orderData?.orderNumber || '-'}
-              </li>
-            </ul>
-            <ul
-              style={{
-                listStyle: 'none',
-                padding: '0px 0 10px',
-                margin: '0px',
-              }}
-            >
-              <li style={{ color: '#758195', padding: '0 0 4px' }}>
-                Invoice Id
-              </li>
-              <li
-                style={{
-                  ...theme.fontConfig.condensedSemiBold,
-                  fontSize: '14px',
-                }}
-              >
-                INVB5283126
-              </li>
-            </ul>
-            <ul
-              style={{
-                listStyle: 'none',
-                padding: '0px 0 10px',
-                margin: '0px',
-              }}
-            >
-              <li style={{ color: '#758195', padding: '0 0 4px' }}>
-                Payment Id
-              </li>
-              <li
-                style={{
-                  ...theme.fontConfig.condensedSemiBold,
-                  fontSize: '14px',
-                }}
-              >
-                765038728503717436
-              </li>
-            </ul>
-          </div>
-        </div> */}
-      </div>
-
-      {orderData?.userType === 'Sales' && (
         <div
           id="bottom_sendorder_section"
           style={{
             position: 'fixed',
-            bottom: 0,
+            bottom: 15,
             zIndex: 1,
-            width: '100%',
+            width: 'calc(100% - 28px)',
             height: '52px',
-            padding: '24px 0 10px 0',
-            margin: '0',
-            background:
-              'linear-gradient(0deg, rgb(255, 255, 255), rgba(250, 208, 196, 0.0))',
+            padding: '0px',
+            margin: '0px',
           }}
-          onClick={props?.onConfirm}
+          onClick={onConfirm}
         >
           <Button
             disableRipple
@@ -1113,34 +949,21 @@ const OrderEditScreenLayout = (props: Props) => {
               background: '#000',
               boxShadow: 'none',
               border: 0,
-              borderRadius: '12px',
               padding: 0,
-              margin: '0 14px',
+              margin: 0,
               fontFamily: `${theme.fontConfig.condensedSemiBold} !important`,
-              fontWeight: 600,
               fontSize: '16px',
               color: '#fff',
               lineHeight: '52px',
-              width: 'calc(100% - 28px)',
-              '&:hover': {
-                background: '#000', // Ensures background remains the same on hover
-                boxShadow: 'none', // Ensures no shadow on hover
-              },
-              '&:focus': {
-                outline: 'none', // Removes the default focus outline
-                background: '#000', // Ensures background remains the same on focus
-                boxShadow: 'none', // Ensures no shadow on focus
-              },
-              '&:active': {
-                background: '#000', // Ensures background remains the same on active
-                boxShadow: 'none', // Ensures no shadow on active
-              },
+              width: '100%',
+              borderRadius: '10px',
+              fontWeight: 600,
             }}
           >
-            Send Order
+            Send Requirement
           </Button>
         </div>
-      )}
+      </div>
     </div>
   );
 };

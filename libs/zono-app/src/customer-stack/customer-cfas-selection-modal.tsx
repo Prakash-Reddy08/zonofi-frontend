@@ -1,7 +1,6 @@
 import { Ref, forwardRef, useEffect, useMemo, useRef, useState } from 'react';
 import {
   View,
-  Text,
   TouchableOpacity,
   FlatList,
   ActivityIndicator,
@@ -12,6 +11,7 @@ import {
   AnimatedSearchBar,
   BottomSheetModalWrapper,
   GradientButton,
+  Text,
 } from '../common';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';

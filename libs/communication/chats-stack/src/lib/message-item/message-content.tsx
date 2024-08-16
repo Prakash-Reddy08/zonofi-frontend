@@ -1,5 +1,4 @@
 import {
-  MessageEnvelope,
   dispatch,
   getCurrentChannel,
   updateReplyingToMessage,
@@ -13,13 +12,14 @@ import {
   findThreadIdByUUID,
 } from '@zonofi/communication-components';
 import { Avatar } from '../avatar';
-import { displayDateTime, isOwnMessage } from '@zonofi/pubnub-common';
+import { isOwnMessage } from '@zonofi/pubnub-common';
 import { DisplayMessage } from './display-message';
 import { ThemeContext } from '@zonofi/shared';
 import Pubnub from 'pubnub';
 import { MessageActions } from './message-actions';
 import Icon from 'react-native-easy-icon';
 import MessageThread from './message-thread';
+import { displayDateTime, MessageEnvelope } from '@zonofi/common';
 
 interface MessageContentProps {
   envelope: MessageEnvelope;
@@ -59,7 +59,7 @@ export const MessageContent: React.FC<MessageContentProps> = ({
   const { message, timetoken, channel, actions } = envelope || {};
 
   const { user, type, sType, source, sId } = message || {};
-  const { id, fName, avatar } = user || {};
+  const { id, fName } = user || {};
 
   const isIssueThread = type === MessageType.ISSUE;
   const isOwn = !isIssueThread && isOwnMessage(sId, currentChannel);
@@ -124,7 +124,7 @@ export const MessageContent: React.FC<MessageContentProps> = ({
               id={id || channel}
               size="mini"
               title={fName}
-              imgUrl={avatar?.contentUrl}
+              // imgUrl={avatar?.contentUrl}
               source={source}
             />
             <div

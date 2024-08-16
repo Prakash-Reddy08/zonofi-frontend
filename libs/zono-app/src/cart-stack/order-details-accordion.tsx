@@ -1,5 +1,5 @@
-import { Text, TouchableOpacity, View } from 'react-native';
-import { GradientButton } from '../common';
+import { TouchableOpacity, View } from 'react-native';
+import { GradientButton, Text } from '../common';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import React, { useMemo } from 'react';
