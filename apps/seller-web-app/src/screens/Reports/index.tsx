@@ -15,7 +15,7 @@ import {
   useLazyGetAllLocationsQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { SummaryCard } from './components';
+import { SummaryCard } from './components/summary-card';
 import {
   AppliedSmartFilterView,
   CustomHeader,
