@@ -94,21 +94,21 @@ export const usePublishMessage = () => {
         };
         if (inviteIds?.length) payload.inviteIds = inviteIds;
         else payload.channelId = channel;
-        await publish(payload)
-          .unwrap()
-          .then(async () => {
-            if (channelType !== ChannelTypeEnum.CUSTOMERTHREAD) {
-              await updateLatestMessageInChannelMetaData(
-                pubnub,
-                channel,
-                message.text || message.type,
-                isThread
-              );
-            }
-          })
-          .catch((error) => {
-            console.error(error);
-          });
+        // await publish(payload)
+        //   .unwrap()
+        //   .then(async () => {
+        //     if (channelType !== ChannelTypeEnum.CUSTOMERTHREAD) {
+        //       await updateLatestMessageInChannelMetaData(
+        //         pubnub,
+        //         channel,
+        //         message.text || message.type,
+        //         isThread
+        //       );
+        //     }
+        //   })
+        //   .catch((error) => {
+        //     console.error(error);
+        //   });
       } else {
         dispatch(
           upsertMessage({

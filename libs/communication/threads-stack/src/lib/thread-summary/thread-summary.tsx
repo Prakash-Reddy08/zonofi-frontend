@@ -86,7 +86,7 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
       fetchLatestInvoices(getInvoicePayload(selectedPrincipal, channel));
       fetchPayments(getPaymentListPyload(selectedPrincipal, channel));
     }
-  }, [channel]);
+  }, [channel?.id, channel?.customerId]);
 
   const summaryData = summaryResponse?.data?.customers?.[0];
 
