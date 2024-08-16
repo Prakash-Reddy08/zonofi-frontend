@@ -160,14 +160,14 @@ export const useMessageListCore = ({
   useEffect(() => {
     if (!pubnub || !channelId) return;
     if (channelId === prevChannelId) return;
-    if (messages.length === 0) {
+    if (!initMessagesLoaded[channelId]) {
       fetchHistory()
         .then(() => {
           setInitMessagesLoaded((curr) => ({ ...curr, [channelId]: true }));
         })
         .catch((e) => console.error(e));
     }
-  }, [channelId, initMessagesLoaded, messages.length, prevChannelId]);
+  }, [channelId, JSON.stringify(initMessagesLoaded)]);
 
   useEffect(() => {
     if (!messages?.length || scrolledBottom) return;

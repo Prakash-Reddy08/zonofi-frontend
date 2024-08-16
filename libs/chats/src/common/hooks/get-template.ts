@@ -35,6 +35,8 @@ import {
   transformSchema,
   templateSchemaV2,
   isWeb,
+  noIntentTemplateSchema,
+  NoIntentTemplate,
 } from '@zonofi/common';
 import moment from 'moment';
 import { isArray, isEmpty, isUndefined } from 'lodash';
@@ -269,6 +271,38 @@ const getUnknownTemplate = (text: string): MsgTemplate => {
       params: [],
       components: [
         { type: 'BODY', text: 'Content for this message is unavailable' },
+      ],
+    },
+  };
+};
+
+const getNoIntentTemplate = (
+  url: string,
+  type: 'document' | 'image',
+  filename: string,
+  text: string
+): MsgTemplate => {
+  return {
+    media: {
+      params: [
+        {
+          type: 'header',
+          parameters: [
+            { type: type, [type]: { link: url, filename: filename } },
+          ],
+        },
+      ],
+      components: [
+        {
+          type: 'HEADER',
+          format:
+            type === 'image'
+              ? 'IMAGE'
+              : type === 'document'
+              ? 'DOCUMENT'
+              : undefined,
+        },
+        { type: 'BODY', text: text },
       ],
     },
   };
@@ -856,14 +890,27 @@ export const useGetTemplateFromData = (
   };
 
   if (originalTemplate && !isEmpty(originalTemplate)) {
+    if (noIntentTemplateSchema.safeParse(originalTemplate).success) {
+      const currentTemplate = Object.entries(
+        originalTemplate as NoIntentTemplate
+      )?.[0];
+      const { caption, filename, url } = currentTemplate?.[1] || {};
+      const type = currentTemplate?.[0] === 'document' ? 'document' : 'image';
+      const temp = getNoIntentTemplate(url, type, filename, caption);
+      return { template: temp, buttons: [] };
+    }
     const mediaLink = media?.[0]?.cUrl;
-    const template = getValidTemplate(originalTemplate, mediaLink);
+    const template = getValidTemplate(
+      originalTemplate as MsgTemplate,
+      mediaLink
+    );
     console.log(timetoken, messageTemplateSchema.safeParse(template), template);
     if (messageTemplateSchema.safeParse(template).success) {
       const curr = Object.keys(template)?.[0];
       const buttons = getButtons(curr);
       return { template, buttons };
-    } else if (
+    }
+    if (
       templateParams.safeParse(Object.values(template)?.[0]?.params).success
     ) {
       const currentTemplate = Object.entries(template)?.[0] || {};
@@ -882,7 +929,8 @@ export const useGetTemplateFromData = (
         buttons,
       };
     }
-  } else if (!isUndefined(msgData)) {
+  }
+  if (!isUndefined(msgData)) {
     const status =
       (msgData?.isModified
         ? 'Modified'
@@ -935,11 +983,9 @@ export const useGetTemplateFromData = (
       },
       buttons,
     };
-  } else {
-    if (media.length > 0) {
-      return { template: getMediaTemplateFromObject(media, text), buttons: [] };
-    }
-    return { template: getUnknownTemplate(text), buttons: [] };
+  }
+  if (media.length > 0) {
+    return { template: getMediaTemplateFromObject(media, text), buttons: [] };
   }
   return { template: getUnknownTemplate(text), buttons: [] };
 };

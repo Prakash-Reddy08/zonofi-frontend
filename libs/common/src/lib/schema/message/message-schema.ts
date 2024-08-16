@@ -2,7 +2,10 @@
 import { z } from 'zod';
 import { MessageType } from './enum';
 import { orderSchema } from './order-message';
-import { messageTemplateSchema } from './template-schema';
+import {
+  messageTemplateSchema,
+  noIntentTemplateSchema,
+} from './template-schema';
 import { invoiceSchema } from './invoice-message';
 import { paymentSchema } from './payment-schema';
 import { pngcmSchema } from './pngcm-schema';
@@ -88,7 +91,9 @@ const messagePayloadSchema = (dataSchema: z.ZodTypeAny) =>
     status: z.string().optional(),
     productNotFound: z.boolean().optional(),
     token: z.string().optional(),
-    template: messageTemplateSchema.optional(),
+    template: z
+      .union([messageTemplateSchema, noIntentTemplateSchema])
+      .optional(),
     data: dataSchema.optional(),
     media: z.array(mediaSchema).optional(),
     fileUrl: z.string().optional(),
