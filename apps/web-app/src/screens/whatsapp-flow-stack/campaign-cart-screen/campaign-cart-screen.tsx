@@ -1,12 +1,7 @@
-import { Button, LoadingSpinner, ThemeContext, colors } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import {
-  OrderDetailsView,
-  OrderEditView,
-} from '@zonofi/zono-money-whatsapp-stack';
-import {
-  Product,
   ProductVariant,
   getCustomerInvite,
   showToast,
@@ -18,8 +13,6 @@ import {
   ErrorVariants,
 } from '@zonofi/zono-money-store';
 import {
-  OrderData,
-  OrderStatusEnum,
   dispatch,
   extractDataFromOrder,
   extractDataFromPO,
@@ -28,11 +21,8 @@ import {
 import { Dimensions, StyleSheet } from 'react-native';
 import '../whatsapp-flow.scss';
 import { isEmpty } from 'lodash';
-import { SVGS, ToastComponent } from '@zonofi/zono-money-design-system';
+import { ToastComponent } from '@zonofi/zono-money-design-system';
 import { getConfigValue } from '@zonofi/common';
-import { display } from '@mui/system';
-import { Svg } from 'react-native-svg';
-import OrderDetailsScreenLayout from './../order-details-screen/order-details-screen-layout';
 import OrderEditScreenLayout from './../order-details-screen/order-edit-screen-layout';
 
 export const CampaignCartScreen: React.FC = () => {
@@ -302,27 +292,29 @@ export const CampaignCartScreen: React.FC = () => {
     onSearchHandler(searchKey);
   }, [searchKey]);
 
-  return (
-    <>
-      {' '}
-      <OrderEditScreenLayout
-        productsData={{
-          products: productsList,
-          searchKey: searchKey,
-          setSearchKey: setSearchKey,
-        }}
-        onIncrement={onIncrement}
-        onDecrement={onDecrement}
-        orderData={data}
-        onConfirm={onConfirm}
-        handleAddProductFromSearch={handleAddProductFromSearch}
-        handleReplaceProductFromSearch={handleReplaceProductFromSearch}
-        setSelectedOrderLineId={setSelectedOrderLineId}
-        onChangeQuantity={onChangeQuantity}
-      />
-      <ToastComponent onDismiss={onDismiss} />{' '}
-    </>
-  );
+  return null
+
+  // return (
+  //   <>
+  //     {' '}
+  //     <OrderEditScreenLayout
+  //       productsData={{
+  //         products: productsList,
+  //         searchKey: searchKey,
+  //         setSearchKey: setSearchKey,
+  //       }}
+  //       onIncrement={onIncrement}
+  //       onDecrement={onDecrement}
+  //       orderData={data}
+  //       onConfirm={onConfirm}
+  //       handleAddProductFromSearch={handleAddProductFromSearch}
+  //       handleReplaceProductFromSearch={handleReplaceProductFromSearch}
+  //       setSelectedOrderLineId={setSelectedOrderLineId}
+  //       onChangeQuantity={onChangeQuantity}
+  //     />
+  //     <ToastComponent onDismiss={onDismiss} />{' '}
+  //   </>
+  // );
 };
 
 const styles = StyleSheet.create({

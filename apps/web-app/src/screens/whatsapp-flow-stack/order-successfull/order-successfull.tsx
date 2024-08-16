@@ -6,10 +6,13 @@ import './order-successfull.scss';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
 import { getCustomerInvite } from '@zonofi/zono-money-store';
 import { getConfigValue } from '@zonofi/common';
+import { useSearchParams } from 'react-router-dom';
 
 export const OrderSuccessfull: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const inviteDetails = useAppSelector(getCustomerInvite);
+  const [params] = useSearchParams();
+  const skuCount = Number(params?.get('skuCount'));
   const { seller } = inviteDetails;
   return (
     <div
@@ -23,9 +26,12 @@ export const OrderSuccessfull: React.FC = () => {
         <h4 style={{ ...theme.fontConfig.condensedSemiBold }}>
           Requirement send successfully!
         </h4>
-        {/* <p>
-          Your request for quotation of 5 SKU's has been sent to {seller?.name}.
-        </p> */}
+        {skuCount !== 0 && (
+          <p>
+            Your request for requirement of {skuCount} SKU's has been sent to{' '}
+            {seller?.name}.
+          </p>
+        )}
       </div>
       <div className="btn_section">
         <Button

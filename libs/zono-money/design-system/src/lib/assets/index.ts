@@ -74,6 +74,7 @@ import LeftArrowWhite from './svgs/left_arrow_white.svg';
 import OrderSuccess from './svgs/ordersuccess_icon.svg';
 import ZotokLogoGreen from './svgs/ZoTok_Logo_Green.svg';
 import InfoIcon from './svgs/info_icon.svg';
+import DeleteIcon from './svgs/delete_icon.svg';
 
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
@@ -146,7 +147,8 @@ export const SVGS = {
   OrderSuccess,
   LeftArrowWhite,
   ZotokLogoGreen,
-  InfoIcon
+  InfoIcon,
+  DeleteIcon,
 };
 
 export const PNGS = {
