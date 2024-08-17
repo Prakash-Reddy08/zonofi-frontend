@@ -87,6 +87,7 @@ export const ChatDrawerForCreateOrderInputText = <T,>({
               })
             );
             postBotMessage({
+              sellerInviteId: userInviteId,
               body: { formData, sellerWorkspaceId },
             });
           } else {
