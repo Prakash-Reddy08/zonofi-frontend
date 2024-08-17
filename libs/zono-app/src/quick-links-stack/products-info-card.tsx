@@ -9,12 +9,11 @@ import {
   getAllSelectedItems,
   getCategoriesList,
   useAppSelector,
-  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { AddToCart, NewTag, Text } from '../common';
 import { PromotionTag } from '../cart-stack';
 import { getFormattedAmount, titleTruncate } from '@zonofi/common';
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   AddToCartVariant,
   OrderEditActionType,
@@ -44,6 +43,7 @@ interface ProductsInfoCardProps {
   screen?: string;
   onProductItemPress?: (item: ProductVariants) => void;
   requiredThirdSection?: React.ReactNode;
+  cfaId?: string;
 }
 const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   item,
@@ -60,16 +60,32 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   screen = '',
   onProductItemPress,
   requiredThirdSection,
+  cfaId: currentCfaId,
 }) => {
   const CategoryList = useAppSelector(getCategoriesList);
-  const cfaId = item?.cfas ? item?.cfas[0]?.cfaId : '';
+  const cfaId = currentCfaId || item?.cfas[0]?.cfaId || '';
   const isActiveForOrder = item?.isActiveForOrderCfaIds
     ? item?.isActiveForOrderCfaIds?.includes(cfaId)
     : true;
-  const isCfa = useGetLoggedInUserType() == 'cfa';
   const allSelectedItems = useAppSelector(getAllSelectedItems);
   const isSelected = allSelectedItems.some(
     (selectedItem) => selectedItem.id === item.id
+  );
+
+  const isAddToCart = useMemo(
+    () =>
+      !isHideAddToCartOrOrder &&
+      isActiveForOrder &&
+      type === ProductCardType.PRODUCT,
+    [isActiveForOrder, isHideAddToCartOrOrder, type]
+  );
+
+  const isAddToOrder = useMemo(
+    () =>
+      !isHideAddToCartOrOrder &&
+      isActiveForOrder &&
+      type === ProductCardType.ORDER,
+    [isActiveForOrder, isHideAddToCartOrOrder, type]
   );
 
   const ProductsInfoCardData = () => {
@@ -129,7 +145,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                   ? titleTruncate(_.startCase(_.camelCase(item.name)), 40)
                   : _.startCase(_.camelCase(item.name))}
               </Text>
-              {isCfa && !isActiveForOrder && <SVGS.LockIcon />}
+              {!isActiveForOrder && <SVGS.LockIcon />}
             </View>
           </View>
         }
@@ -239,14 +255,13 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                     {getFormattedAmount((item.price ?? 0) / 100)}
                   </Text>
                 </View>
-                {!isHideAddToCartOrOrder &&
-                  type === ProductCardType.PRODUCT && (
-                    <AddToCart
-                      selectedOrder={item}
-                      variant={AddToCartVariant.LIST}
-                    />
-                  )}
-                {!isHideAddToCartOrOrder && type === ProductCardType.ORDER && (
+                {isAddToCart && (
+                  <AddToCart
+                    selectedOrder={item}
+                    variant={AddToCartVariant.LIST}
+                  />
+                )}
+                {isAddToOrder && (
                   <AddToOrder
                     data={orderLine}
                     product={item}
