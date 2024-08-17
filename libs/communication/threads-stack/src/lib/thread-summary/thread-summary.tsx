@@ -5,7 +5,7 @@ import {
   getCurrentChannel,
   getPrincipalWorkspaceDetails,
   useAppSelector,
-  useGetCustomerInvoicesMutation,
+  useLedgerSummaryReportMutation,
   useLazyGetInvoiceListQuery,
   useListOrdersMutation,
   useGetCustomerPaymentsMutation,
@@ -56,7 +56,7 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const [fetchSummary, summaryResponse] = useGetCustomerInvoicesMutation();
+  const [fetchSummary, summaryResponse] = useLedgerSummaryReportMutation();
   const [fetchLatestOrders, latestOrdersResponse] = useListOrdersMutation();
   const [fetchLatestInvoices, latestInvoicesResponse] =
     useLazyGetInvoiceListQuery();
@@ -71,15 +71,10 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
   useEffect(() => {
     if (channel?.customerId) {
       const ledgerSummaryData = {
-        startDate: moment(
-          new Date(moment().subtract(365, 'days').format('YYYY-MM-DD'))
-        ).format('YYYY-MM-DD'),
-        endDate: moment(new Date(moment().format('YYYY-MM-DD'))).format(
-          'YYYY-MM-DD'
-        ),
+        pageNo: 1,
+        pageSize: 20,
         sellerWorkspaceId: selectedPrincipal.sellerId,
         inviteId: channel.customerId,
-        includeOpeningBalance: true,
       };
       fetchSummary(ledgerSummaryData);
       fetchLatestOrders(getOrderListPyload(selectedPrincipal, channel));
@@ -88,26 +83,25 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
     }
   }, [channel?.id, channel?.customerId]);
 
-  const summaryData = summaryResponse?.data?.customers?.[0];
+  const summaryData = summaryResponse?.data?.records?.[0];
 
   const cards = [
     {
       heading: 'Total Outstanding',
-      value: summaryData?.outStandingBalance ?? 0,
+      value: summaryData?.outstandingAmt ?? 0,
       color: theme.text.primary,
       isButton: false,
     },
     {
       heading: 'Over Due',
-      value: summaryData?.overdueAmount ?? 0,
+      value: summaryData?.overdueAmt ?? '-',
       color: '#EA0500',
       isButton: false,
     },
     {
       heading: 'Available Limit',
       value:
-        (summaryData?.creditLimit ?? 0) - (summaryData?.overdueAmount ?? 0) ??
-        0,
+      summaryData?.availableLimit ?? '-',
       color: colors.middleGreen.color,
       isButton: false,
       buttonAction: () => {},

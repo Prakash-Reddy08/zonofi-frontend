@@ -1,7 +1,5 @@
-import {
-  addListInputItems,
-  ListInputItemOptions,
-} from '@zonofi/seller-rtk-store';
+import { ListInputItemOptions } from '../filter/model';
+import { addListInputItems } from '../filter/slice';
 import { Api } from '../api/root-api';
 import {
   OtifAbsoluteOrdersDetailResponse,
@@ -35,6 +33,8 @@ import {
   CustomerCfaReportRequest,
   CustomerCfaReportResponse,
   ReportDownloadRequest,
+  LedgerSummaryReportsRequest,
+  LedgerSummaryReportsResponse,
 } from './model';
 
 const mapDataToInputItems = (
@@ -258,10 +258,7 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
-   downloadCfaReports: builder.mutation<
-    any,
-    ReportDownloadRequest
-    >({
+    downloadCfaReports: builder.mutation<any, ReportDownloadRequest>({
       query(arg) {
         return {
           url: `/hub/reports/api/v2/customer-or-cfa-product-wise-order-report/download`,
@@ -299,7 +296,7 @@ export const reportsApi = Api.injectEndpoints({
             'id',
             'name',
             ListInputItemOptions.tags,
-            false,
+            false
           )?.filter((x: any) => x.value);
           dispatch(
             addListInputItems({
@@ -308,6 +305,18 @@ export const reportsApi = Api.injectEndpoints({
             })
           );
         });
+      },
+    }),
+    ledgerSummaryReport: builder.mutation<
+      LedgerSummaryReportsResponse,
+      LedgerSummaryReportsRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/reports/api/v2/ledger-summary-report`,
+          method: 'POST',
+          body: arg,
+        };
       },
     }),
   }),
@@ -333,4 +342,5 @@ export const {
   useZoaiReportMutation,
   useCustomerCfaReportMutation,
   useDownloadCfaReportsMutation,
+  useLedgerSummaryReportMutation,
 } = reportsApi;
