@@ -259,7 +259,7 @@ export const reportsApi = Api.injectEndpoints({
       },
     }),
    downloadCfaReports: builder.mutation<
-    any,
+    string,
     ReportDownloadRequest
     >({
       query(arg) {
@@ -267,6 +267,7 @@ export const reportsApi = Api.injectEndpoints({
           url: `/hub/reports/api/v2/customer-or-cfa-product-wise-order-report/download`,
           method: 'POST',
           body: arg,
+          responseHandler: (response) => response.text(),
         };
       },
     }),
