@@ -73,7 +73,6 @@ export const AddProductToOrderSearchView: React.FC<
   const searchKey = useAppSelector(getSearchKey);
   const loggedInUser = useGetLoggedInUserType();
   const isDistributor = loggedInUser === InviteUserType.DISTRIBUTOR;
-
   const FetchProducts = isDistributor
     ? fetchProducts
     : fetchProductsByTeamMember;
@@ -88,7 +87,7 @@ export const AddProductToOrderSearchView: React.FC<
     resetPageNo: () => {},
     searchKey: searchKey,
     customerId: customerId,
-    cfaId: !isDistributor ? cfaId : null,
+    cfaId: cfaId,
   });
 
   const renderItem = (item: ProductVariants) => {
@@ -107,6 +106,7 @@ export const AddProductToOrderSearchView: React.FC<
         onDelete={onDelete}
         onAddNewProduct={onAddNewProduct}
         onRemapProduct={onRemapProduct}
+        cfaId={cfaId}
       />
     );
   };

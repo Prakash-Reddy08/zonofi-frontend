@@ -47,7 +47,7 @@ import {
   globalStyles,
   useGetIsUserPermitted,
 } from '@zonofi/zono-app';
-import React from 'react';
+import React, { useMemo } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { OrderStackNavProps } from '../../navigation';
 import { camelCase, isUndefined, startCase } from 'lodash';
@@ -188,6 +188,15 @@ export const OrderDetailsEditScreen: React.FC<
     },
   ];
 
+  const currentOrderId = useMemo(() => {
+    if (!isPOFile) return orderId;
+    else {
+      const { lines = [] } = orderDetailsSummary || {};
+      const mappedLines = lines.filter(({ orderId }) => !isUndefined(orderId));
+      return mappedLines?.[0]?.orderId?.toString();
+    }
+  }, [isPOFile, orderDetailsSummary, orderId]);
+
   // modal handler
   const onOpenAddProductModal = () => {
     setModalType(AddProductToOrderModalType.ADD_PRODUCT);
@@ -282,7 +291,7 @@ export const OrderDetailsEditScreen: React.FC<
           unitPrice: selectedProduct?.price,
         },
       ],
-      orderId: orderDetailsSummary.lines?.[0]?.orderId,
+      orderId: currentOrderId,
     };
     replaceOrderLine({
       workspaceId: sellerWorkspaceId,
@@ -298,11 +307,11 @@ export const OrderDetailsEditScreen: React.FC<
           {
             productVariantId: selectedProduct?.id,
             poFileLineId: selectedLine?.poFileLineId,
-            quantity: (selectedProduct?.minOrderQty || 1)?.toString(),
+            quantity: selectedProduct?.minOrderQty?.toString(),
             orderLineId: selectedLine?.orderLineId,
           },
         ],
-        orderId: orderDetailsSummary.lines?.[0]?.orderId.toString(),
+        orderId: currentOrderId,
       },
     }).then((editOrderResponse: any) => {
       // res: { data: UpdateOrderResponse } | { error: any }

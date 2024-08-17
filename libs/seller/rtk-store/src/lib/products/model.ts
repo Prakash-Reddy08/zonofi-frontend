@@ -850,3 +850,10 @@ export interface GeneratedProductListEventResponse {
     };
   };
 }
+
+export interface ProductsRequest {
+  params: ProductsRequestParams;
+  workspaceId: string;
+  body: ProductsRequestBody;
+  dispatchFilter?: boolean;
+}
