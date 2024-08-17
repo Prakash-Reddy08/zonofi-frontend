@@ -408,13 +408,14 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
-    publishToBot: builder.mutation<void, { body: any }>({
+    publishToBot: builder.mutation<void, {sellerInviteId?: string, body: any }>({
       query(arg) {
         return {
           url: `hub/bot/api/v1/messages?sellerWorkspaceId=${
             arg.body.sellerWorkspaceId || arg.body?.activity?.workspaceId
           }`,
           method: 'POST',
+          params: {sellerInviteId: arg.sellerInviteId},
           body: arg.body.formData || arg.body,
         };
       },
