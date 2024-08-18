@@ -19,7 +19,7 @@ import {
   OrderEditActionType,
   ProductCardType,
 } from '../types';
-import _ from 'lodash';
+import { isEmpty, startCase, camelCase } from 'lodash';
 import { AddToOrder } from '../chat-stack';
 import { SVGS } from '../assets';
 import { Divider } from 'react-native-paper';
@@ -64,9 +64,10 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
 }) => {
   const CategoryList = useAppSelector(getCategoriesList);
   const cfaId = currentCfaId || item?.cfas[0]?.cfaId || '';
-  const isActiveForOrder = item?.isActiveForOrderCfaIds
-    ? item?.isActiveForOrderCfaIds?.includes(cfaId)
-    : true;
+  const isActiveForOrder =
+    item?.isActiveForOrderCfaIds && !isEmpty(cfaId)
+      ? item?.isActiveForOrderCfaIds?.includes(cfaId)
+      : true;
   const allSelectedItems = useAppSelector(getAllSelectedItems);
   const isSelected = allSelectedItems.some(
     (selectedItem) => selectedItem.id === item.id
@@ -142,8 +143,8 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                 ]}
               >
                 {screen === 'product'
-                  ? titleTruncate(_.startCase(_.camelCase(item.name)), 40)
-                  : _.startCase(_.camelCase(item.name))}
+                  ? titleTruncate(startCase(camelCase(item.name)), 40)
+                  : startCase(camelCase(item.name))}
               </Text>
               {!isActiveForOrder && <SVGS.LockIcon />}
             </View>
