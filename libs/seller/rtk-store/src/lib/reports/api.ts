@@ -258,10 +258,7 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
-   downloadCfaReports: builder.mutation<
-    string,
-    ReportDownloadRequest
-    >({
+    downloadCfaReports: builder.mutation<string, ReportDownloadRequest>({
       query(arg) {
         return {
           url: `/hub/reports/api/v2/customer-or-cfa-product-wise-order-report/download`,
@@ -295,12 +292,36 @@ export const reportsApi = Api.injectEndpoints({
             },
           ];
 
+          
+          const cfas = response?.data?.data?.map((x) => ({
+            id: x?.cfaid,
+            name: x?.cfaname,
+          }))?.filter(
+            (obj, index, self) => index === self.findIndex((o) => o.id === obj.id)
+          );
+
+
+          const cfaItems = mapDataToInputItems(
+            cfas,
+            'id',
+            'name',
+            ListInputItemOptions.cfaReports,
+            false
+          )?.filter((x: any) => x.value);
+
+          dispatch(
+            addListInputItems({
+              inputItems: cfaItems,
+              key: ListInputItemOptions.cfaReports,
+            })
+          );
+
           const tagsItems = mapDataToInputItems(
             tags,
             'id',
             'name',
             ListInputItemOptions.tags,
-            false,
+            false
           )?.filter((x: any) => x.value);
           dispatch(
             addListInputItems({
