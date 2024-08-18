@@ -166,7 +166,7 @@ export const ConversationScreen: React.FC<
     );
   };
   const onGoBack = () => {
-    if (isDistributor && isCustomerThread) {
+    if (isDistributor || isCustomerThread) {
       onUpdateSelectedPrincipal();
     }
     dispatch(updateCurrentChannel(''));

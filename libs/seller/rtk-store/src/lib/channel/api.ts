@@ -31,7 +31,7 @@ import {
   SendCampaignResponse,
 } from './model';
 import { commsSlice, updateChannelMemberRoleLoader } from './slice';
-import { ErrorVariants, showToast } from '@zonofi/seller-rtk-store';
+import { ErrorVariants, showToast } from '../toast';
 
 export const communicationApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -347,10 +347,11 @@ export const communicationApi = Api.injectEndpoints({
     }),
     getChannelDetails: builder.query<ChannelDetails, ChannelDetailsRequest>({
       query: (payload) => {
-        const { workspaceId, channelId, sellerWorkspaceId } = payload;
+        const { workspaceId, channelId: id, sellerWorkspaceId } = payload;
         return {
-          url: `hub/communication-v2/api/channel/member?workspaceId=${workspaceId}&id=${channelId}&sellerWorkspaceId=${sellerWorkspaceId}`,
+          url: `hub/communication-v2/api/channel/member`,
           method: 'GET',
+          params: { workspaceId, id, sellerWorkspaceId, random: Math.random() },
         };
       },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
@@ -532,7 +533,7 @@ export const communicationApi = Api.injectEndpoints({
       },
     }),
     sendCampaigns: builder.mutation<SendCampaignResponse, SendCampaignRequest>({
-      query({ body, sellerWorkspaceId}) {
+      query({ body, sellerWorkspaceId }) {
         return {
           url: `hub/bot/api/v1/type-bot-messages`,
           method: 'POST',
