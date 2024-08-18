@@ -31,17 +31,13 @@ export const Header: React.FC<HeaderProps> = ({ reportsData }) => {
     getPrincipalWorkspaceDetails
   ).sellerId;
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
   const [downloadCfaReports, downloadCfaReportsResponse] =
     useDownloadCfaReportsMutation();
 
-  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
-
   React.useEffect(() => {
-    if (
-      downloadCfaReportsResponse?.isSuccess &&
-      downloadCfaReportsResponse?.data
-    ) {
+    if (downloadCfaReportsResponse?.status === 'fulfilled') {
       const blob = new Blob([downloadCfaReportsResponse?.data], {
         type: 'text/csv',
       });
@@ -53,7 +49,7 @@ export const Header: React.FC<HeaderProps> = ({ reportsData }) => {
       link.click();
       URL.revokeObjectURL(url);
     }
-  }, []);
+  }, [downloadCfaReportsResponse]);
 
   const getUser = () => {
     switch (currentUser) {

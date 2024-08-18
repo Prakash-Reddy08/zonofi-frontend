@@ -12,6 +12,7 @@ import {
 import {
   mappedTemplateSchema,
   messageTemplateSchema,
+  noIntentTemplateSchema,
   templateComponents,
   templateParams,
   templateSchema,
@@ -53,3 +54,5 @@ export type PriceListItem = z.infer<typeof pricelistItemSchema>;
 export type MappedTemplate = z.infer<typeof mappedTemplateSchema>;
 
 export type PaymentInvoiceData = z.infer<typeof invoiceArraySchema>;
+
+export type NoIntentTemplate = z.infer<typeof noIntentTemplateSchema>;

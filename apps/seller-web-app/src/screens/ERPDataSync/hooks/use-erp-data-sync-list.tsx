@@ -250,10 +250,9 @@ export const useErpDataSyncList = () => {
   useEffect(() => {
     if (
       downloadFileAPIResponse?.isSuccess &&
-      downloadFileAPIResponse?.data?.data?.signedUrl?.signedURL
+      downloadFileAPIResponse?.data?.signedUrl?.signedURL
     ) {
-      console.log('downloadFileAPIResponse: ', downloadFileAPIResponse);
-      window.open(downloadFileAPIResponse?.data?.data?.signedUrl?.signedURL);
+      window.open(downloadFileAPIResponse?.data?.signedUrl?.signedURL);
     }
   }, [downloadFileAPIResponse]);
 

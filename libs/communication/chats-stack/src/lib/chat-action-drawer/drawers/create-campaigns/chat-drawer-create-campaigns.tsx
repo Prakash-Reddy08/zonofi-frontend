@@ -1,4 +1,4 @@
-import React, { useContext, useState, useRef } from 'react';
+import React, { useContext, useState, useRef, ClipboardEvent  } from 'react';
 import {
   ThemeContext,
   SHARED_SVGS,
@@ -44,7 +44,7 @@ import { FormControlLabel, Radio, RadioGroup, TextField } from '@mui/material';
 import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
 import { Toast } from '@zonofi/seller-design-system';
 
-interface ChatDrawerForCreateCampaign {}
+interface ChatDrawerForCreateCampaign { }
 
 interface fileData {
   uri: string;
@@ -208,7 +208,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
       });
       setSelectedIds(
         campaignByIdResponse?.data?.data?.productVariants?.map((x) => x?.id) ??
-          []
+        []
       );
       if (campaignByIdResponse?.data?.data?.assets?.[0]?.source) {
         setFileUploaded(true);
@@ -419,6 +419,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
       workspaceId,
       sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
       campaignId: id,
+      customerId: currentChannel?.customerId ?? '',
     });
   };
 
@@ -655,6 +656,19 @@ export const ChatDrawerForCreateCampaign: React.FC<
     );
   };
 
+  const handlePaste = (e: ClipboardEvent<HTMLDivElement>) => {
+    e.preventDefault();
+
+    const pastedText =  e?.clipboardData.getData('text');
+
+    const filteredText = pastedText
+      .split('\n')
+      .filter((line) => line.trim() !== '')
+      .join('\n');
+
+    setCampaignDescription((prev) => prev + filteredText);
+  };
+
   const renderCreateCampaignView = () => (
     <main className="chat-drawer-main create-campaign-container">
       <ChatDetailsHeader onClose={onCloseActionDrawer} />
@@ -740,7 +754,10 @@ export const ChatDrawerForCreateCampaign: React.FC<
                       borderRadius: '6px',
                       height: '42px',
                       borderColor: '#29346280',
+                      ...theme.fontConfig.regular,
+                      fontSize: 14,
                     },
+                    className: 'comms-font-size-regular',
                     startAdornment: null,
                     endAdornment: null,
                   }}
@@ -750,12 +767,23 @@ export const ChatDrawerForCreateCampaign: React.FC<
                 <TextField
                   variant="outlined"
                   inputProps={{
-                    style: { fontSize: 14 },
-                    maxLength: 200,
+                    style: {
+                      fontSize: 14,
+                      ...theme.fontConfig.regular,
+                    },
+                    maxLength: 1000,
                   }}
-                  InputLabelProps={{ style: { fontSize: 14 } }}
+                  InputLabelProps={{
+                    style: { ...theme.fontConfig.regular, fontSize: 14 },
+                  }}
                   InputProps={{
-                    sx: { borderRadius: '6px', borderColor: '#29346280' },
+                    sx: {
+                      borderRadius: '6px',
+                      borderColor: '#29346280',
+                      ...theme.fontConfig.regular,
+                      fontSize: 14,
+                    },
+                    className: 'comms-font-size-regular',
                   }}
                   multiline
                   rows={4}
@@ -763,9 +791,16 @@ export const ChatDrawerForCreateCampaign: React.FC<
                   name={'Description'}
                   id={'description*'}
                   key={'description'}
+                  onPaste={handlePaste}
                   placeholder={'Enter Message'}
                   required={true}
-                  onChange={(e) => setCampaignDescription(e?.target?.value)}
+                  onChange={(e) => {
+                    if (e?.target?.value?.endsWith('   ')) {
+                      e?.preventDefault();
+                    } else {
+                      setCampaignDescription(e?.target?.value);
+                    }
+                  }}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
                       e.preventDefault();
@@ -810,7 +845,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                       />
                     }
                     label={
-                      <div style={{ ...globalStyles.flexColumn }}>
+                      <div style={{ ...globalStyles.flexColumn, marginTop: 8 }}>
                         <div
                           style={{
                             ...theme.fontConfig.semiBold,
@@ -843,7 +878,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                       />
                     }
                     label={
-                      <div style={{ ...globalStyles.flexColumn }}>
+                      <div style={{ ...globalStyles.flexColumn, marginTop: 8 }}>
                         <div
                           style={{
                             ...theme.fontConfig.semiBold,
@@ -889,6 +924,9 @@ export const ChatDrawerForCreateCampaign: React.FC<
                     className="preview-content"
                     style={{
                       backgroundImage: `url(${SHARED_SVGS.WhatsAppBackground})`,
+                      maxHeight: 500,
+                      overflowY: 'scroll',
+                      borderRadius: 0,
                     }}
                   >
                     <div className="bubble-container">
@@ -1139,7 +1177,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
               setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
             }}
           >
-            Create Campaign
+            {fileData?.uri?.startsWith('https') ? 'Modify Campaign' : ' Create Campaign'}
           </div>
         </div>
       </main>
