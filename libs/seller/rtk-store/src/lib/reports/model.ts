@@ -310,9 +310,12 @@ export interface CustomerCfaReportRequest {
   endDate: string;
   startDate: string;
   sellerWorkspaceId: string;
-  pageNo?: number;
+  pageNumber?: number;
+  sortBy?: string;
+  sortDirection?: string;
   pageSize?: number;
-  cfaId?: string;
+  cfaIds?: string[];
+  customerIds?: string[];
   slot?: string;
 }
 
@@ -352,6 +355,8 @@ export interface CustomerCfaReport {
   customername: string;
   sellerworkspaceid: string;
   sellerworkspacename: string;
+  cfaid: string;
+  cfaname: string;
   _airbyte_raw_id: string;
   _airbyte_extracted_at: string;
   _airbyte_meta: AirbyteMeta;
@@ -361,6 +366,7 @@ export interface CustomerCfaReportResponse {
   data: CustomerCfaReport[];
   endRecord: number;
   percentOrderCountIncrease: number;
+  percentCfaIncrease: number;
   percentSkuIncrease: number;
   percentTotalOrderValueIncrease: number;
   percentTotalQuantityIncrease: number;
@@ -370,6 +376,7 @@ export interface CustomerCfaReportResponse {
   totalQuantity: number;
   totalRecords: number;
   totalSku: number;
+  totalCfas: number;
 }
 export interface ReportDownloadRequest {
   endDate: string;

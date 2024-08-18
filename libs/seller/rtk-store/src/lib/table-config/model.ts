@@ -30,7 +30,11 @@ export type ColumnKey =
   | ZoeyPendingInvoiceColumnKey
   | PriceListColumnKey
   | PriceProductListColumnKey
-  | ChatActionViewCampaignColumnKey;
+  | ChatActionViewCampaignColumnKey
+  | PrincipalReportsColumnKey
+  | CustomerReportsColumnKey
+  | CfaReportsColumnKey
+  ;
 
 export type PriceListColumnKey =
   | 'name'
@@ -852,6 +856,8 @@ export type ProductsCfaColumnKey = 'cfa' | 'currentStock' | 'divisions' | 'moq';
 
 export type SchemesCfaColumnKey = 'cfa' | 'code';
 
+
+
 export type CfaProductColumnKey =
   | 'skuCode'
   | 'status'
@@ -863,6 +869,30 @@ export type CfaProductColumnKey =
   | 'margin'
   | 'taxCategory'
   | 'packSize';
+
+
+export type CfaReportsColumnKey = 
+| 'customerName'
+| 'tags'  
+| 'skuCode'
+| 'productTitle'
+| 'orderDate'
+| 'orderQty'
+| 'orderFree'
+| 'orderAmt'
+
+
+export type PrincipalReportsColumnKey = 
+| 'cfa'
+| 'tags'  
+| 'skuCode'
+| 'productTitle'
+| 'orderDate'
+| 'orderQty'
+| 'orderFree'
+| 'orderAmt'
+
+export type CustomerReportsColumnKey = PrincipalReportsColumnKey;
 
 export type CfaAddProductToOrderConfig =
   | 'skuCodeSelection'
@@ -1084,7 +1114,11 @@ export type TableKey =
   | 'category'
   | 'principalAddProductToOrder'
   | 'mappingReport'
-  | 'bulkInvoiceUpload';
+  | 'bulkInvoiceUpload'
+  | 'cfaReports'
+  | 'customerReports'
+  | 'principalReports' 
+  ;
 
 export type BankAccountColumnKey =
   | 'bankName'

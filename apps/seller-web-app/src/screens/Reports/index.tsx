@@ -31,9 +31,11 @@ export const ReportsLayout = () => {
     useState(defaultInitialDates);
   const [timeFrame, setTimeFrame] = useState<string>('Select Time');
 
-  const [cfaRequest] = useLazyGetAllLocationsQuery();
   const workSpaceId = useAppSelector(getWorkspaceId);
   const currentUser = useAppSelector(useGetLoggedInUserType);
+
+  const [sortBy, setSortBy] = useState('orderDate');
+  const [sortDirection, setSortDirection] = useState('DESC');
 
   const appliedFilters = useAppSelector(getAppliedFilters);
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
@@ -66,49 +68,52 @@ export const ReportsLayout = () => {
         .toString(),
       sellerWorkspaceId: workSpaceId,
       pageSize: pageSize,
-      pageNo: pageNo,
+      pageNumber: pageNo,
+      sortBy: sortBy,
+      sortDirection: sortDirection,
       slot:
         getSelectedIds(ListInputItemOptions.tags)[0] === '1'
           ? '12am to 1pm'
           : getSelectedIds(ListInputItemOptions.tags)[0] === '2'
           ? '1pm to 12am'
           : '',
-      cfaId: getSelectedIds(ListInputItemOptions.cfa)[0],
+      cfaIds: getSelectedIds(ListInputItemOptions.cfaReports),
     });
-  }, [appliedFilters.listInputItem, workSpaceId, pageNo, pageSize]);
-
-  useEffect(() => {
-    cfaRequest({
-      workspaceId: workSpaceId,
-      eitherOr: false,
-    });
-  }, []);
+  }, [
+    dateSelectionRange,
+    appliedFilters.listInputItem,
+    workSpaceId,
+    pageNo,
+    pageSize,
+    sortBy,
+    sortDirection,
+  ]);
 
   const summaryData = [
     {
       title: 'Total CFAs',
-      value: 0,
-      percentage: 0,
+      value: reportResponse?.data?.totalCfas ?? 0,
+      percentage: reportResponse?.data?.percentCfaIncrease ?? 0,
     },
     {
       title: 'Total SKUs',
-      value: reportResponse?.data?.totalSku,
-      percentage: reportResponse?.data?.percentSkuIncrease,
+      value: reportResponse?.data?.totalSku ?? 0,
+      percentage: reportResponse?.data?.percentSkuIncrease ?? 0,
     },
     {
       title: 'Total Orders',
-      value: reportResponse?.data?.totalOrderCount,
-      percentage: reportResponse?.data?.percentTotalOrderValueIncrease,
+      value: reportResponse?.data?.totalOrderCount ?? 0,
+      percentage: reportResponse?.data?.percentTotalOrderValueIncrease ?? 0,
     },
     {
       title: 'Total Order Quantity',
-      value: reportResponse?.data?.totalQuantity,
-      percentage: reportResponse?.data?.percentTotalQuantityIncrease,
+      value: reportResponse?.data?.totalQuantity ?? 0,
+      percentage: reportResponse?.data?.percentTotalQuantityIncrease ?? 0,
     },
     {
       title: 'Total Orders Amount',
-      value: reportResponse?.data?.totalOrderValue,
-      percentage: reportResponse?.data?.percentTotalOrderValueIncrease,
+      value: reportResponse?.data?.totalOrderValue ?? 0,
+      percentage: reportResponse?.data?.percentTotalOrderValueIncrease ?? 0,
     },
   ];
 
@@ -116,7 +121,10 @@ export const ReportsLayout = () => {
     <div className="report">
       {currentUser !== 'distributor' && (
         <>
-          <Header reportsData={reportsData} />
+          <Header
+            reportsData={reportsData}
+            setDateSelectionRange={setDateSelectionRange}
+          />
           <div
             style={{
               ...globalStyles.displayFlex,
@@ -157,7 +165,7 @@ export const ReportsLayout = () => {
                 filter={{
                   listInputItemOptions: [
                     ListInputItemOptions.tags,
-                    ListInputItemOptions.cfa,
+                    ListInputItemOptions.cfaReports,
                   ],
                 }}
                 calendar={{
@@ -175,7 +183,12 @@ export const ReportsLayout = () => {
                   <TableSkeleton columnCount={5} />
                 </div>
               ) : (
-                <TableSection reportsData={reportResponse?.data?.data ?? []} />
+                <TableSection
+                  reportsData={reportResponse?.data?.data ?? []}
+                  setSortBy={setSortBy}
+                  sortDirection={sortDirection}
+                  setSortDirection={setSortDirection}
+                />
               )}
             </div>
           </div>

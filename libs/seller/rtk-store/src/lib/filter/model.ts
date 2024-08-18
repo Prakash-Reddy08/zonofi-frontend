@@ -52,13 +52,13 @@ export enum ListInputItemOptions {
   ledgerTransactionType = 'Transaction Type',
   invoiceStatus = 'Invoice Status',
   categories = 'Categories',
-  threadActionsTags = 'Tags',
+  threadActionsTags = 'Tags ',
   principal = 'Principal',
   ledgerAmount = 'Amount',
   adminImportSource="Import Source",
   mappingStatus="Mapping Status",
-  adminOrderStatus="Orders Status"
-
+  adminOrderStatus="Orders Status",
+  cfaReports='CFAs  ',
 }
 
 export enum StringInputItemOptions {
