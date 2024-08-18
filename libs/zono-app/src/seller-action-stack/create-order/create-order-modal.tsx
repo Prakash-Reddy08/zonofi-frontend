@@ -229,12 +229,12 @@ export const CreateOrderModal = React.forwardRef(
         onPress: onChooseFromDevice,
         showLoader: false,
       },
-      {
-        icon: <SVGS.CameraBlack />,
-        text: Strings.TAKE_PHOTO,
-        onPress: onTakePhoto,
-        showLoader: false,
-      },
+      // {
+      //   icon: <SVGS.CameraBlack />,
+      //   text: Strings.TAKE_PHOTO,
+      //   onPress: onTakePhoto,
+      //   showLoader: false,
+      // },
       {
         icon: <SVGS.CSVfile />,
         text: Strings.UPLOAD_CSV,
