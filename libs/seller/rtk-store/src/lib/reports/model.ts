@@ -317,6 +317,7 @@ export interface CustomerCfaReportRequest {
   cfaIds?: string[];
   customerIds?: string[];
   slot?: string;
+  searchKey?: string;
 }
 
 export interface ReportsState {
@@ -370,6 +371,8 @@ export interface CustomerCfaReportResponse {
   percentSkuIncrease: number;
   percentTotalOrderValueIncrease: number;
   percentTotalQuantityIncrease: number;
+  totalCustomers: number;
+  percentCustomersIncrease: number;
   startRecord: number;
   totalOrderCount: number;
   totalOrderValue: number;

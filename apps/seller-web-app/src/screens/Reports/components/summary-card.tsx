@@ -4,7 +4,7 @@ import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 
 interface SummaryData {
   title: string;
-  value: number;
+  value: any;
   percentage: number;
 }
 
@@ -25,7 +25,7 @@ export const SummaryCard: React.FC<SummaryCard> = ({ summaryData }) => {
           color: '#2E333C',
         }}
       >
-        {summaryData?.title}
+        {summaryData?.title ?? ''}
       </span>
       <span
         style={{
