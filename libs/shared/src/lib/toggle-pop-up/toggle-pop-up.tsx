@@ -31,7 +31,7 @@ export const TogglePopUp: React.FC<TogglePopUpProps> = ({
       ref={popupRef}
       trigger={
         <View
-          style={[iconStyles, { marginTop: 5, marginLeft: 4, zIndex: 4200000 }]}
+          style={[iconStyles, { marginTop: 5, marginLeft: 4, zIndex: 0 }]}
         >
           <Icon
             name="info"
