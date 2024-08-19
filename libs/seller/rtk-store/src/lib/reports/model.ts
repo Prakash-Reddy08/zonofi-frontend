@@ -390,7 +390,7 @@ export interface ReportDownloadRequest {
 }
 
 export interface LedgerSummaryReportsRequest {
-  inviteId: string;
+  inviteIds: string[];
   sellerWorkspaceId: string;
   pageNo: number;
   pageSize: number;
@@ -411,6 +411,6 @@ export interface LedgerSummaryReportsResponse {
   startRecord: number;
   endRecord: number;
   totalRecords: number;
-  records: Records[];
+  data: Records[];
 }
 

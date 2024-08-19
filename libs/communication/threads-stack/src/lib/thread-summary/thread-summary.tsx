@@ -67,14 +67,13 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
 
   const title = titleTruncate(channel?.channelName ?? '', 50);
 
-  // const workspaceId = useAppSelector(getWorkspaceId);
   useEffect(() => {
     if (channel?.customerId) {
       const ledgerSummaryData = {
         pageNo: 1,
         pageSize: 20,
         sellerWorkspaceId: selectedPrincipal.sellerId,
-        inviteId: channel.customerId,
+        inviteIds: [channel.customerId],
       };
       fetchSummary(ledgerSummaryData);
       fetchLatestOrders(getOrderListPyload(selectedPrincipal, channel));
@@ -83,12 +82,12 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
     }
   }, [channel?.id, channel?.customerId]);
 
-  const summaryData = summaryResponse?.data?.records?.[0];
+  const summaryData = summaryResponse?.data?.data?.[0];
 
   const cards = [
     {
       heading: 'Total Outstanding',
-      value: summaryData?.outstandingAmt ?? 0,
+      value: summaryData?.outstandingAmt ?? '-',
       color: theme.text.primary,
       isButton: false,
     },
@@ -100,15 +99,14 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
     },
     {
       heading: 'Available Limit',
-      value:
-      summaryData?.availableLimit ?? '-',
+      value: summaryData?.availableLimit ?? '-',
       color: colors.middleGreen.color,
       isButton: false,
       buttonAction: () => {},
     },
     {
       heading: 'Total Limit',
-      value: summaryData?.creditLimit ?? 0,
+      value: summaryData?.creditLimit ?? '-',
       color: theme.text.primary,
       isButton: false,
     },
@@ -145,6 +143,7 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
   };
 
   const renderSummaryCard = (heading: string, value: string, color: string) => {
+    console.log('value', value);
     return (
       <div
         style={{
@@ -169,11 +168,18 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
             }}
             className="comms-font-size-regular"
           >
-            {Number(value) < 0
-              ? `-${getCalculatedAmount(Math.abs(Number(value)).toString())}`
-              : getCalculatedAmount(value?.toString())}
+            {value !== '-'
+              ? Number(value) < 0
+                ? `-${getCalculatedAmount(Math.abs(Number(value)).toString())}`
+                : getCalculatedAmount(value?.toString())
+              : '-'}
           </div>
-          <TogglePopUp heading={''} value={getFormattedAmount(Number(value))} />
+          {value !== '-' && (
+            <TogglePopUp
+              heading={''}
+              value={getFormattedAmount(Number(value))}
+            />
+          )}
         </div>
         <div
           style={{
