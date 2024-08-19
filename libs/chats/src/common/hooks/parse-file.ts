@@ -74,11 +74,13 @@ export const useParseFile = (sellerWorkspaceId: string) => {
     onError?: () => void
   ) => {
     setIsLoading(true);
+
     try {
       const ext = contentType.split('/')[1];
       let filePath = fileSource;
       if (fileSource.startsWith('http')) {
         filePath = `${ReactNativeBlobUtil.fs.dirs.CacheDir}/temp.${ext}`;
+
         await ReactNativeBlobUtil.config({
           fileCache: true,
           path: filePath,
@@ -108,19 +110,17 @@ export const useParseFile = (sellerWorkspaceId: string) => {
 
       const responseJson = await response.json();
       const parsedText = responseJson?.parsedText;
-      // regex to check if alteast there is alphabet in multiline text
+
       const multilineAlphabetRegex = /^(?=.*[a-zA-Z]).+$/m;
       const isValidTextLength =
         parsedText.replace(/[^a-zA-Z]/g, '')?.length > 2;
-        
+
       if (multilineAlphabetRegex.test(parsedText) && isValidTextLength) {
         onSuccess(parsedText);
       } else {
-        console.log('empty or wrong parsed text', parsedText);
         onError?.();
       }
     } catch (error) {
-      console.log(error);
       onError && onError();
     }
     setIsLoading(false);
