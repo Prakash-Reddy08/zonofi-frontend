@@ -143,7 +143,6 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
   };
 
   const renderSummaryCard = (heading: string, value: string, color: string) => {
-    console.log('value', value);
     return (
       <div
         style={{

@@ -30,6 +30,7 @@ import {
 } from '@zonofi/seller-design-system';
 import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
 import { ReportSearchCard } from './components/reports-search-card';
+import _ from 'lodash';
 
 export const ReportsLayout = () => {
   const { theme } = useContext(ThemeContext);
@@ -123,6 +124,11 @@ export const ReportsLayout = () => {
     apiRequest(payload);
   };
 
+  const selectedDateFilters = appliedFilters?.calendarInputItem
+  ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
+  : [];
+
+
   useEffect(() => {
     fetchReports();
   }, [
@@ -135,9 +141,19 @@ export const ReportsLayout = () => {
     sortDirection,
   ]);
 
+  useEffect(() => {
+    if (_.isEmpty(selectedDateFilters)) {
+      setDateSelectionRange({
+        startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+        endDate: new Date(moment().format('YYYY-MM-DD')),
+      });
+    }
+  }, [appliedFilters?.calendarInputItem]);
+
   const handleKeyEnter = () => {
     setShowSearchCard(false);
     fetchReports('keyEnter');
+    setIsSearchShow(true);
   };
 
   const summaryData = [
@@ -200,11 +216,12 @@ export const ReportsLayout = () => {
       setShowSearchCard(true);
       fetchReports('search');
     }
-
     if (searchText?.length === 0) {
       setIsSearchShow(false);
     }
   }, [searchText]);
+
+  
 
   const listData =
     isSearchShow && reportEnterResponse?.isSuccess
