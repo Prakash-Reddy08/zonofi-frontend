@@ -946,7 +946,7 @@ export const BulkImports: React.FC = () => {
                           item?.status === BulkImportStatus.EXTRACTED ||
                           item?.status === BulkImportStatus.TRANSFORMED
                         );
-                      })?.length
+                      })?.length ?? 0
                     } Processing`}
                   </Text>
                 </View>
@@ -962,8 +962,24 @@ export const BulkImports: React.FC = () => {
                     {`${
                       importsResponse?.data?.records?.filter(
                         (i) => i?.status === 'FAILED'
-                      )?.length ?? ''
+                      )?.length ?? 0
                     } Failed`}
+                  </Text>
+                </View>
+                <View style={[styles.flexRowCenter, { marginLeft: 5 }]}>
+                  <Text
+                    style={{
+                      color: '#B27800',
+                      fontSize: 12,
+                      marginLeft: 3,
+                      fontFamily: theme.fontConfig.regular.fontFamily,
+                    }}
+                  >
+                    {`${
+                      importsResponse?.data?.records?.filter(
+                        (i) => i?.status === BulkImportStatus.SKIPPED
+                      )?.length ?? 0
+                    } Skipped`}
                   </Text>
                 </View>
               </View>,
