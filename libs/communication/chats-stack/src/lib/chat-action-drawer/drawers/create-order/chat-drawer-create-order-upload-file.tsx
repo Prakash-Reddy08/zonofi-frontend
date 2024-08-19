@@ -342,6 +342,7 @@ export const ChatDrawerCreateOrderUploadFileTab = <T,>({
               })
             );
             postBotMessage({
+              sellerInviteId: sellerWorkspaceId,
               body: { formData, sellerWorkspaceId },
             });
           } else {

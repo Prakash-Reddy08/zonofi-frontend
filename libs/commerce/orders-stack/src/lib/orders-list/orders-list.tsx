@@ -227,7 +227,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
         Ztag: <OrderTag orderRes={item?.tags} itemProp={item?.id} fetchOrderRes={fetchOrderRes}activateOrder={activeOrder} handleActiveorder={handleActiveOrder}/>,
         invoiceNo: item?.invoice?.invoiceLines?.[0]?.invoiceNumber ?? '-',
         customerName: {
-          companyName: item?.customerFirmName || '-',
+          companyName: item?.customerFirmName || item?.customerName || '-',
           profilePic: '',
           name: item?.customerName || '-',
           status: '',

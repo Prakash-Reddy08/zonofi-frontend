@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { ChatSVGS } from '../../common';
 import { theme } from '@zonofi/common';
 import { Animated, Pressable } from 'react-native';
@@ -16,11 +16,10 @@ export const ChatActionsButton: React.FC<ChatActionsButtonProps> = ({
 
   const rotateIcon = () => {
     Animated.timing(rotation, {
-      toValue: isRotated ? 0 : 1,
+      toValue: !isRotated ? 0 : 1,
       duration: 200, // Duration of the animation in milliseconds
       useNativeDriver: true,
     }).start();
-    setIsRotated(!isRotated);
   };
 
   const rotateInterpolate = rotation.interpolate({
@@ -32,8 +31,12 @@ export const ChatActionsButton: React.FC<ChatActionsButtonProps> = ({
     transform: [{ rotate: rotateInterpolate }],
   };
 
+  useEffect(() => {
+    rotateIcon();
+  }, [isRotated]);
+
   return (
-    <Pressable onPress={rotateIcon}>
+    <Pressable onPress={() => setIsRotated(!isRotated)}>
       <Animated.View style={animatedStyle}>
         <ChatSVGS.AddButton
           width={28}

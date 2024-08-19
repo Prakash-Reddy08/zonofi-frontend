@@ -95,6 +95,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
         categoryCodes: getSelectedIds(ListInputItemOptions.categories),
         divisionIds: getSelectedIds(ListInputItemOptions.divisions),
         cfaIds: getSelectedIds(ListInputItemOptions.cfa),
+        customerId: currentChannel?.customerId,
         schemeType: selectedSchemes
           ?.filter((x) => x.selected)
           .map((x) => {

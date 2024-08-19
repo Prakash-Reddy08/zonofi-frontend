@@ -66,23 +66,24 @@ export const ViewInvoiceScreen: React.FC = () => {
   }, [response]);
 
   const fetchDownload = () => {
-    const downLoadOptions = {
-      invoiceIds: [invoiceData?.id],
-      downloadType: 'IL',
-      downloadFormat: 'text/csv',
-      includePayment: true,
-      startDate: '',
-      endDate: '',
-    };
+    window.open(mediaResponse?.data?.[0]?.url);
+    // const downLoadOptions = {
+    //   invoiceIds: [invoiceData?.id],
+    //   downloadType: 'IL',
+    //   downloadFormat: 'text/csv',
+    //   includePayment: true,
+    //   startDate: '',
+    //   endDate: '',
+    // };
 
-    downloadInvoice({
-      workspaceId: seller?.workspaceId,
-      body: {
-        ...downLoadOptions,
-        downloadType: 'AIOCD',
-        includeHeaders: true,
-      },
-    });
+    // downloadInvoice({
+    //   workspaceId: seller?.workspaceId,
+    //   body: {
+    //     ...downLoadOptions,
+    //     downloadType: 'AIOCD',
+    //     includeHeaders: true,
+    //   },
+    // });
   };
 
   useEffect(() => {

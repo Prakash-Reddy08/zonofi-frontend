@@ -1,29 +1,41 @@
 import React, { useContext } from 'react';
 import './section.scss';
-import { useReactTableCell } from '@zonofi/seller-utilities';
-import { AllCfaConfig } from '../configs/all-cfa';
+import {
+  UseTableConfigSelector,
+  useReactTableCell,
+} from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
   CustomSvg,
   SHARED_SVGS,
   ThemeContext,
+  TexWithTruncate,
 } from '@zonofi/shared';
-import {
-  CustomerCfaReport,
-} from '@zonofi/seller-rtk-store';
+import { CustomerCfaReport } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
+import moment from 'moment';
 
 interface TableSectionProps {
   reportsData: CustomerCfaReport[];
+  setSortBy: React.Dispatch<React.SetStateAction<string>>;
+  sortDirection: string;
+  setSortDirection: React.Dispatch<React.SetStateAction<string>>
+
 }
 
-const TableSection: React.FC<TableSectionProps> = ({ reportsData }) => {
+const TableSection: React.FC<TableSectionProps> = ({
+  reportsData,
+  setSortBy,
+  sortDirection,
+  setSortDirection
+}) => {
   const { theme } = useContext(ThemeContext);
+  const columnConfig = UseTableConfigSelector('Reports');
   const columns = useReactTableCell(
-    AllCfaConfig,
-    () => {},
-    '',
-    () => {},
+    columnConfig,
+    setSortBy,
+    sortDirection,
+    setSortDirection,
     SHARED_SVGS.SortIcon,
     ''
   );
@@ -63,23 +75,40 @@ const TableSection: React.FC<TableSectionProps> = ({ reportsData }) => {
 
   const getTableData = (data: CustomerCfaReport[]) => {
     return data?.map((item) => ({
-      cfa: getString(item?.sellerworkspacename),
+      customerName: (
+        <TexWithTruncate title={item?.customername} truncateValue={20} />
+      ),
+      cfa: <TexWithTruncate title={item?.cfaname} truncateValue={20} />,
       tags: getTag(item?.slot),
-      skuCode: getString(item?.sku),
-      cfaName: getString(item?.customername),
-      productTitle: getString(item?.productname),
-      ordQty: getString(item?.totalorders),
+      skuCode: (
+        <div
+          style={{
+            color: '#33A7E8',
+            ...theme.fontConfig.regular,
+            textDecoration: 'underline',
+          }}
+        >
+          {item?.sku}
+        </div>
+      ),
+      productTitle: (
+        <TexWithTruncate title={item?.productname} truncateValue={20} />
+      ),
+      orderDate: item?.orderdate
+        ? moment(item?.orderdate).format('Do MMM, YYYY')
+        : '-',
+      orderQty: getString(item?.totalorders),
       orderFree: `0%`,
-      ordAmt: getString(getFormattedAmount(Number(item?.totalvalue) / 100)),
+      orderAmt: getString(getFormattedAmount(Number(item?.totalvalue) / 100)),
     }));
   };
 
   return (
-      <AllInclusiveTable
-        columns={columns}
-        data={getTableData(reportsData ?? [])}
-        wrapperClassName={'fixActionColumn'}
-      />
+    <AllInclusiveTable
+      columns={columns}
+      data={getTableData(reportsData ?? [])}
+      wrapperClassName={'fixActionColumn'}
+    />
   );
 };
 
