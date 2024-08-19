@@ -54,7 +54,7 @@
       }
     },
     "serve": {
-      "executor": "@nx/webpack:dev-server",
+      "executor": "@nx/react:module-federation-dev-server",
       "options": {
         "buildTarget": "seller-web-app:build",
         "port": 4200

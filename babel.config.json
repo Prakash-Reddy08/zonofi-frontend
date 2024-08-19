@@ -1,5 +1,4 @@
 {
   "babelrcRoots": ["*"],
-  "plugins": [["@babel/plugin-proposal-class-properties", { "loose": true }]],
   "sourceType": "unambiguous"
 }
