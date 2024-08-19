@@ -3,7 +3,6 @@
   "version": "0.0.70",
   "license": "MIT",
   "scripts": {
-    "preinstall": "npx only-allow pnpm",
     "start": "nx serve",
     "build": "nx build",
     "test": "nx test",
@@ -337,26 +336,11 @@
     "zod": "^3.23.8"
   },
   "devDependencies": {
-    "@babel/core": "7.20.2",
-    "@babel/helper-remap-async-to-generator": "^7.22.20",
-    "@babel/helper-replace-supers": "^7.22.20",
-    "@babel/plugin-proposal-class-properties": "^7.18.6",
-    "@babel/plugin-proposal-nullish-coalescing-operator": "^7.18.6",
-    "@babel/plugin-proposal-object-rest-spread": "^7.20.2",
-    "@babel/plugin-proposal-optional-chaining": "^7.21.0",
-    "@babel/plugin-proposal-private-methods": "^7.18.6",
-    "@babel/plugin-proposal-private-property-in-object": "^7.21",
-    "@babel/plugin-syntax-flow": "^7.22.5",
-    "@babel/preset-env": "^7.20.2",
-    "@babel/preset-flow": "^7.18.6",
-    "@babel/preset-react": "^7.18.6",
-    "@babel/preset-typescript": "^7.18.6",
     "@nx/cypress": "19.4.1",
     "@nx/detox": "19.4.1",
     "@nx/eslint": "19.4.1",
     "@nx/eslint-plugin": "19.4.1",
     "@nx/jest": "19.4.1",
-    "@nx/js": "19.4.1",
     "@nx/react": "19.4.1",
     "@nx/react-native": "19.4.1",
     "@nx/storybook": "19.4.1",
@@ -445,7 +429,6 @@
     "react-native-gesture-handler": "2.9.0",
     "@types/react": "18.3.0",
     "@types/react-dom": "18.3.0",
-    "@types/react-native": "0.70.0",
-    "@babel/traverse": "7.22.6"
+    "@types/react-native": "0.70.0"
   }
 }

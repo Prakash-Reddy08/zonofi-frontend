@@ -1,6 +1,6 @@
 import React from 'react';
 import { Animated } from 'react-native';
-import { PinchGestureHandler, State } from 'react-native-gesture-handler';
+// import { PinchGestureHandler, State } from 'react-native-gesture-handler';
 
 const PinchableBox = ({ imageUri, style }) => {
   const scale = new Animated.Value(1);
@@ -17,7 +17,7 @@ const PinchableBox = ({ imageUri, style }) => {
   );
 
   const onPinchStateChange = (event) => {
-    if (event.nativeEvent.oldState === State.ACTIVE) {
+    if (event.nativeEvent.oldState === 4) {
       Animated.spring(scale, {
         toValue: 1,
         useNativeDriver: true,
@@ -25,23 +25,25 @@ const PinchableBox = ({ imageUri, style }) => {
     }
   };
 
-  return (
-    <PinchGestureHandler
-      onGestureEvent={onPinchEvent}
-      onHandlerStateChange={onPinchStateChange}
-    >
-      <Animated.Image
-        source={{ uri: imageUri }}
-        style={{
-          // width: screen.width,
-          // height: 360,
-          transform: [{ scale }],
-          ...style,
-        }}
-        resizeMode="contain"
-      />
-    </PinchGestureHandler>
-  );
+  return null
+
+  // return (
+  //   <PinchGestureHandler
+  //     onGestureEvent={onPinchEvent}
+  //     onHandlerStateChange={onPinchStateChange}
+  //   >
+  //     <Animated.Image
+  //       source={{ uri: imageUri }}
+  //       style={{
+  //         // width: screen.width,
+  //         // height: 360,
+  //         transform: [{ scale }],
+  //         ...style,
+  //       }}
+  //       resizeMode="contain"
+  //     />
+  //   </PinchGestureHandler>
+  // );
 };
 
 export default PinchableBox;

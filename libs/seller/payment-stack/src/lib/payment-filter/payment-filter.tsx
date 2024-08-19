@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
-import { FlatList } from 'react-native-gesture-handler';
+import { FlatList, StyleSheet, Text, TextInput, View } from 'react-native';
+// import { FlatList } from 'react-native-gesture-handler';
 import {
   Button,
   colors,

@@ -1,6 +1,6 @@
 import React, { MutableRefObject, useContext, useMemo } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
-import { TouchableOpacity } from 'react-native-gesture-handler';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+// import { TouchableOpacity } from 'react-native-gesture-handler';
 import StepIndicator from 'react-native-step-indicator';
 import { CUSTOMER_COMMERCE_APP_ROUTES, ThemeContext } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
