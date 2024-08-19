@@ -388,6 +388,7 @@ export interface CustomerCfaReportResponse {
   startRecord: number;
   totalOrderCount: number;
   totalOrderValue: number;
+  lastUpdatedAt: string;
   totalQuantity: number;
   totalRecords: number;
   totalSku: number;

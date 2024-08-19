@@ -113,7 +113,10 @@ export const ReportsLayout = () => {
           : getSelectedIds(ListInputItemOptions.tags)[0] === '2'
           ? '1pm to 12am'
           : '',
-      cfaIds: getSelectedIds(ListInputItemOptions.cfaReports),
+      isSeller: currentUser === 'principal' ? true : false,
+      ...(currentUser === 'principal'
+        ? { cfaIds: getSelectedIds(ListInputItemOptions.cfaReports) }
+        : { inviteIds: getSelectedIds(ListInputItemOptions.cfaCustomers) }),
     };
     const apiRequest =
       type === 'search'
@@ -232,6 +235,7 @@ export const ReportsLayout = () => {
           <Header
             reportsData={reportsData}
             setDateSelectionRange={setDateSelectionRange}
+            lastUpdateAt={reportResponse?.data?.lastUpdatedAt ?? '-'}
           />
           <div
             style={{
@@ -263,16 +267,28 @@ export const ReportsLayout = () => {
               <CustomHeader
                 left={['heading']}
                 right={['search', 'filter', 'calendar', 'break', 'pagination']}
-                heading={{ text: 'All CFA’s' }}
+                heading={{
+                  text:
+                    currentUser === 'principal' ? 'All CFA’s' : 'All Customers',
+                }}
                 pagination={{
-                  startRecord: reportResponse?.data?.startRecord ?? 0,
-                  endRecord: reportResponse?.data?.endRecord ?? 0,
-                  totalRecords: reportResponse?.data?.totalRecords ?? 0,
+                  startRecord: isSearchShow
+                    ? reportEnterResponse?.data?.startRecord
+                    : reportResponse?.data?.startRecord ?? 0,
+                  endRecord: isSearchShow
+                    ? reportEnterResponse?.data?.endRecord
+                    : reportResponse?.data?.endRecord ?? 0,
+                  totalRecords: isSearchShow
+                    ? reportEnterResponse?.data?.totalRecords
+                    : reportResponse?.data?.totalRecords ?? 0,
                   setPageNo: setPageNo,
                   pageNo: pageNo ?? 1,
                   lastPage:
-                    Math.ceil(reportResponse?.data?.totalRecords / pageSize) ??
-                    20,
+                    Math.ceil(
+                      isSearchShow
+                        ? reportEnterResponse?.data?.totalRecords
+                        : reportResponse?.data?.totalRecords / pageSize
+                    ) ?? 20,
                   pageSize: pageSize ?? 20,
                   setPageSize: onSelectPage,
                 }}
