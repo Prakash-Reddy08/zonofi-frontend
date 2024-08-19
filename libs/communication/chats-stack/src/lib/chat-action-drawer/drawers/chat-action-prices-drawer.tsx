@@ -31,6 +31,7 @@ import {
   useAppSelector,
   useGetProductsListMutation,
   ListInputItemOptions,
+  useGetCfaProductsListMutation,
 } from '@zonofi/seller-rtk-store';
 import { Avatar } from '../../avatar';
 import { COMMS_SVGS } from '@zonofi/communication-components';
@@ -56,7 +57,9 @@ interface ChatActionPricesDrawerProps {
   publishMessage: (
     type: MessageType,
     data: PriceListMessageItem[],
-    text?: string
+    text?: string,
+    isBot?: boolean,
+    onSuccess?: () => void
   ) => void;
   suggestions: string[];
 }
@@ -100,7 +103,7 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
   const appliedFilters = useAppSelector(getAppliedFilters);
 
   const [productsListAPI, productsListAPIResponse] =
-    useGetProductsListMutation();
+    useGetCfaProductsListMutation();
 
   const messageData = useMemo(() => {
     return selectedOptions.map((product) => {
@@ -134,7 +137,7 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
         sku,
         name,
         promotion,
-        isActive: enabled,
+        isActive: enabled ?? false,
       };
     });
   }, [selectedOptions]);
@@ -233,12 +236,12 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
                 style={theme.fontConfig.regular}
               />
             </div>
-            {suggestions.length > 0 && (
+            {suggestions?.length > 0 && (
               <div className="suggestions">
                 <span className="title" style={theme.fontConfig.regular}>
                   Suggestions:
                 </span>
-                {suggestions.map((val) => (
+                {suggestions?.map((val) => (
                   <span
                     className="chip"
                     style={theme.fontConfig.semiBold}
@@ -405,7 +408,18 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
               <button
                 style={theme.fontConfig.semiBold}
                 onClick={() => {
-                  publishMessage(MessageType.PRICE_LIST, messageData, note);
+                  console.log(
+                    MessageType.PRICE_LIST,
+                    messageData,
+                    note,
+                    'I am not here'
+                  );
+                  publishMessage(
+                    MessageType.PRICE_LIST,
+                    messageData,
+                    note,
+                    false
+                  );
                   onCloseActionDrawer();
                 }}
               >
@@ -471,10 +485,17 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
     if (productsListAPIResponse?.isSuccess && productsListAPIResponse?.data) {
       const productsData = productsListAPIResponse?.data?.products?.map(
         ({ productVariants }) => {
-          return {
+          let returnValue = {
             ...productVariants[0],
-            newPrice: (productVariants[0]?.PTR / 100)?.toFixed(2),
           };
+          if (productVariants[0]?.PTR) {
+            returnValue = {
+              ...productVariants[0],
+              //@ts-ignore
+              newPrice: (productVariants[0]?.PTR / 100)?.toFixed(2),
+            };
+          }
+          return returnValue;
         }
       );
       setListOptions(productsData);

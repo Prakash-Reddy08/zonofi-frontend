@@ -2,16 +2,19 @@ import { COMMS_SVGS } from '@zonofi/communication-components';
 import React, { useContext } from 'react';
 import './avatar.scss';
 import { Emoji } from 'emoji-picker-react';
-import { SHARED_SVGS, ThemeContext, colors, hash } from '@zonofi/shared';
+import { SHARED_SVGS, ThemeContext, colors } from '@zonofi/shared';
 import { getNameInitials } from '@zonofi/pubnub-common';
+import { hash } from '@zonofi/common';
 
 interface AvatarProps {
   id: string;
   title?: string;
   imgUrl?: string;
-  size: 'small' | 'medium' | 'large' | 'mini' | 'x_mini';
+  size: 'small' | 'below_medium' | 'medium' | 'large' | 'mini' | 'x_mini';
   emoji?: string;
   source?: string;
+  fontClass?: string;
+
 }
 
 export const Avatar: React.FC<AvatarProps> = ({
@@ -21,8 +24,9 @@ export const Avatar: React.FC<AvatarProps> = ({
   size,
   emoji,
   source = '',
+  fontClass,
 }) => {
-  const fontSize = { small: 14, medium: 24, large: 32, mini: 10, x_mini: 8 };
+  const fontSize = { small: 14, below_medium: 18, medium: 24, large: 28, mini: 10, x_mini: 8 };
   const { theme } = useContext(ThemeContext);
   const backGrounds = [
     // colors.lightGoldenrodYellow.color,
@@ -79,7 +83,7 @@ export const Avatar: React.FC<AvatarProps> = ({
       ) : (
         <div
           style={{ fontSize: fontSize[size], ...theme.fontConfig.regular }}
-          className="comms-avatar-font-size"
+          className={fontClass ? fontClass : "comms-avatar-font-size"}
         >
           {getNameInitials(title || id)}
         </div>

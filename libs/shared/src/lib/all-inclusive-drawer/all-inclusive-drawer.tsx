@@ -22,6 +22,7 @@ export interface AllInclusiveDrawerProps {
   formEdited: boolean;
   setFormEdited: (val: boolean) => any;
   drawerName: string;
+  customHeaderName?: string;
 }
 
 export const AllInclusiveDrawer = ({
@@ -38,6 +39,7 @@ export const AllInclusiveDrawer = ({
   formEdited,
   setFormEdited,
   drawerName,
+  customHeaderName,
 }: AllInclusiveDrawerProps) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -67,13 +69,13 @@ export const AllInclusiveDrawer = ({
       case 'new':
         return 'Add New ' + drawerName;
       case 'edit':
-        return 'Edit ' + drawerName;
+        return customHeaderName ? customHeaderName : 'Edit ' + drawerName;
       case 'details':
         return 'View Item';
       default:
         return '-';
     }
-  }, [type, drawerName]);
+  }, [type, drawerName, customHeaderName]);
 
   return (
     <Drawer

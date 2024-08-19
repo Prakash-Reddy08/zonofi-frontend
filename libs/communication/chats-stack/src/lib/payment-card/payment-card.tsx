@@ -3,8 +3,6 @@ import React, { useContext, useMemo, useState } from 'react';
 import './payment-card.scss';
 import {
   BotMessage,
-  ChatActionType,
-  MessageAction,
   PaymentMessage,
   dispatch,
   getCurrentChannel,
@@ -26,6 +24,7 @@ import {
   WarningModalData,
 } from '@zonofi/pubnub-common';
 import { CustomEllipsis } from '@zonofi/seller-design-system';
+import { ChatActionType, MessageAction } from '@zonofi/common';
 
 interface PaymentRequestCardProps {
   isOwn: boolean;
@@ -128,12 +127,13 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
   };
 
   const onModalAction = async () => {
-    let intent;
-    let type;
-    if (modalData?.actionType === 'confirmPaymentReceived') {
+    let intent = '';
+    let type = '';
+    console.log('I am  in modal', modalData);
+    if (modalData?.actionType === 'confirm') {
       type = 'confirm';
       intent = 'payment';
-    } else if (modalData?.actionType === 'PaymentNotReceived') {
+    } else if (modalData?.actionType === 'reject') {
       type = 'reject';
       intent = 'payment';
     }

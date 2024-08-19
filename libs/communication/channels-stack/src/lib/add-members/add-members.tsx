@@ -385,7 +385,7 @@ export const AddMembers: React.FC<AddMembersProps> = ({
     } else {
       setSelectedType('customers');
     }
-  }, [channel]);
+  }, [channel?.id]);
 
   return (
     <div
@@ -470,10 +470,10 @@ export const AddMembers: React.FC<AddMembersProps> = ({
       {customersResponse?.isLoading ||
       customerFiltersResponse?.isLoading ||
       teamMemberResponse?.isLoading ? (
-        <div style={{ height: '75vh' }}>
-          <TableSkeleton columnCount={4} />
-        </div>
-      ) : (selectedType === 'customers' && _.isEmpty(filteredCustomersList)) ||
+        // <div style={{ height: '75vh', width: '100%' }}>
+        <TableSkeleton columnCount={4} />
+      ) : // </div>
+      (selectedType === 'customers' && _.isEmpty(filteredCustomersList)) ||
         (selectedType === 'teamMembers' && _.isEmpty(filteredTeamMembers)) ? (
         <div
           style={{ height: '72vh', ...globalStyles.flexRowAlCenterJcCenter }}

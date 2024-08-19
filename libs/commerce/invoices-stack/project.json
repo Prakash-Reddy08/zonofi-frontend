@@ -1,5 +1,5 @@
 {
-  "name": "@zonofi/commerce-invoices-stack",
+  "name": "commerce-invoices-stack",
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/commerce/invoices-stack/src",
   "projectType": "library",

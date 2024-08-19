@@ -1,10 +1,11 @@
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { SharedValue } from 'react-native-reanimated';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { SectionSliderAll } from '../bottom-navigation-stack';
 import { Strings } from '../constants';
 import { SVGS } from '../assets';
+import { Text } from '../common';
 
 interface ProductsScreenHeaderProps {
   goBack: () => void;

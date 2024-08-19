@@ -18,6 +18,4 @@ export * from './category-chips-filter';
 export * from './sub-category-chip';
 export * from './icon-text-chip';
 export * from './schemes-chip-filter';
-export * from './customer-firm-details-view'
-export * from './customer-firm-address-view'
-export * from './customer-firm-CFAs-view'
+export * from './invoice-search-view'

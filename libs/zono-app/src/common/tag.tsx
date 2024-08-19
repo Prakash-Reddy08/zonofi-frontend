@@ -1,6 +1,7 @@
 import React from 'react';
-import { View, Text, StyleProp, ViewStyle, TextStyle } from 'react-native';
+import { View, StyleProp, ViewStyle, TextStyle } from 'react-native';
 import { globalStyles } from '../styles';
+import { Text } from './text';
 
 interface TagProps {
   backgroundColor: string;
@@ -34,7 +35,7 @@ export const Tag: React.FC<TagProps> = ({
         containerStyle,
       ]}
     >
-      {iconLeft}
+      <View style={[globalStyles.pT2]}>{iconLeft}</View>
       <Text
         style={[
           font ||
@@ -49,7 +50,7 @@ export const Tag: React.FC<TagProps> = ({
       >
         {text}
       </Text>
-      {iconRight}
+      <View style={[globalStyles.pT2]}>{iconRight}</View>
     </View>
   );
 };

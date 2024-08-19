@@ -5,7 +5,7 @@ import { ValidationRule } from './function-type';
 
 export const onlyDigits: ValidationRule = (
   value: string,
-  error = InputErrorType.ONLY_DIGITS_ALLOWED
+  error = 'Please enter valid number'
 ): ValidationResult => {
   const reg = /^\d+$/;
   const newValue = value.replace('$', '');
@@ -68,4 +68,30 @@ export const emailOrMobileValidate: ValidationRule = (
     }
   }
   return { success: true };
+};
+
+export const alphaNumericValidate: ValidationRule = (
+  value: string,
+  error = 'Value should be alpha numberic'
+): ValidationResult => {
+  const reg = /^[a-zA-Z][a-zA-Z0-9 ]*$/;
+
+  if (value) {
+    if (reg.test(value) === false) {
+      return { success: false, error };
+    }
+  }
+  return { success: true };
+};
+
+export const amountValidate: ValidationRule = (
+  value: string,
+  error = 'Please enter valid amount'
+): ValidationResult => {
+  const reg = /^\d+\.?\d{0,2}$/;
+  if (reg.test(value) === false) {
+    return { success: false, error };
+  } else {
+    return { success: true };
+  }
 };

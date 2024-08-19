@@ -1,7 +1,8 @@
 import React from 'react';
 import { DetailsItem, DetailsItemProps } from './details-item';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
 import { globalStyles } from '../styles';
+import { Text } from './text';
 
 interface DetailsItemListProps {
   list: DetailsItemProps[];

@@ -1,0 +1,65 @@
+.products {
+  &-column-pair {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+
+.invoice {
+  &-custom-header {
+    padding: 9px 16px 14px 24px;
+  }
+
+  &-table {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    overflow: auto;
+  }
+
+  &-mapping {
+    width: 100%;
+    padding: 10px 16px 7px 10px;
+  }
+}
+
+.erp-confirmation-modal {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 40px;
+}
+
+.erp-confirmation-modal-section {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.erp-confirmation-modal-title {
+  font-size: 20px;
+  color: #414854;
+}
+
+.erp-confirmation-modal-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.erp-confirmation-modal-btns {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+}
+
+.erp-title-with-dropdown {
+  margin-top: 8px;
+  margin-bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}

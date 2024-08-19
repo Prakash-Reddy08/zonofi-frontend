@@ -1,4 +1,4 @@
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import React from 'react';
@@ -23,9 +23,8 @@ import {
   SortField,
   SortFilters,
 } from '../constants';
-import { AppName } from '../types';
 import { TouchableOpacity } from 'react-native-gesture-handler';
-import UltimateConfig from 'react-native-ultimate-config';
+import { Text } from './text';
 
 interface FilterChipProps {
   filterText: string;
@@ -33,7 +32,7 @@ interface FilterChipProps {
   onPress?: () => void;
 }
 
-const FilterChip: React.FC<FilterChipProps> = ({
+export const FilterChip: React.FC<FilterChipProps> = ({
   filterText,
   onClear,
   onPress,

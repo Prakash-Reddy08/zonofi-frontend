@@ -105,5 +105,6 @@ export const Api = createApi({
     'cfaList',
     'divsionList',
     'teamMemberList',
+    'sellerAction',
   ],
 });

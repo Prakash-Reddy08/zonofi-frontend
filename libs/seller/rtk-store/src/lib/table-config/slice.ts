@@ -1,5 +1,7 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
+import { mappingReportConfig } from './configs/mapping-report-config';
+
 import {
   cfaTrackPOConfig,
   customerTrackPOConfig,
@@ -92,9 +94,19 @@ import {
   categoryConfig,
   PriceListConfig,
   PriceProductListConfig,
+  chatActionViewPaymentConfig,
+  chatActionViewProductsConfig,
+  chatActionViewCampaignsConfig,
+  bulkInvoiceUploadConfig,
+  principalReportsConfig,
+  customerReportsConfig,
+  cfaReportsConfig
 } from './configs';
 import { ColumnConfig, ColumnKey, TableKey } from './model';
 import { zoeyDraftListConfig } from './configs/zoey-ai/draft-list-config';
+
+
+
 
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
 
@@ -158,6 +170,7 @@ export const initialTableConfigState: TableConfig = {
     cfaTeamInvites: cfaTeamInvitesConfig,
     principalTeamInvites: principalTeamInvitesConfig,
     ledger: ledgerConfig,
+    
     returnsDraft: returnsDraftConfig,
     principalInvoice: principalInvoiceConfig,
     customerInvoice: customerInvoiceConfig,
@@ -187,18 +200,23 @@ export const initialTableConfigState: TableConfig = {
     bulkHeadDivisionUpload: bulkHeadDivisionUploadConfig,
     paymentTransaction: paymentTransactionConfig,
     bulkProductUpload: bulkProductUploadConfig,
+    bulkInvoiceUpload: bulkInvoiceUploadConfig,
     principalUser: principalUserConfig,
+    mappingReport:mappingReportConfig,
     chatActionCreateInvoice: chatActionCreateInvoiceConfig,
     chatActionSendPrices: chatActionSendPricesConfig,
     chatActionSendPricesEdit: chatActionSendPricesEditConfig,
     chatActionViewOrder: chatActionViewOrderConfig,
     chatActionViewOrderEdit: chatActionViewOrderEditConfig,
+    chatActionViewProducts: chatActionViewProductsConfig,
+    chatActionViewCampaigns: chatActionViewCampaignsConfig,
     chatActionSendInvoices: chatActionSendInvoicesConfig,
     chatActionSendSchemes: chatActionSendSchemesConfig,
     ledgerOutstanding: ledgerOutstandingConfig,
     workspace: workspaceConfig,
     chatActionSendLedger: chatActionSendLedgerConfig,
     chatActionViewInvoice: chatActionViewInvoiceConfig,
+    chatActionViewPayment: chatActionViewPaymentConfig,
     zoeyPendingInvoice: zoeyPendingInvoiceConfig,
     principalPayments: principalPaymentsConfig,
     customerPayments: customerPaymentsConfig,
@@ -207,6 +225,9 @@ export const initialTableConfigState: TableConfig = {
     zoeyPOList: zoeyDraftListConfig,
     paymentRequest: paymentRequestConfig,
     category: categoryConfig,
+    principalReports: principalReportsConfig,
+    cfaReports: cfaReportsConfig,
+    customerReports: customerReportsConfig,
   },
 };
 

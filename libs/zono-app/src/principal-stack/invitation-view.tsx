@@ -7,11 +7,11 @@ import {
   useAcceptPrincipalInviteMutation,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import { Divider } from 'react-native-paper';
-import { Avatar } from '../common';
+import { Avatar, Text } from '../common';
 import { HeaderWithSub } from '../bottom-navigation-stack';
 import { Strings } from '../constants';
 

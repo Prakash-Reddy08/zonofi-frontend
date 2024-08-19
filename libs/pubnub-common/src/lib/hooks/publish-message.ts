@@ -1,10 +1,9 @@
+import { Media, MessagePayload } from '@zonofi/common';
 import {
   dispatch,
   getAllChannels,
   store,
-  Media,
   upsertMessage,
-  MessagePayload,
   upsertChannel,
   useAppSelector,
   getAllChannelsAndThreads,
@@ -95,21 +94,21 @@ export const usePublishMessage = () => {
         };
         if (inviteIds?.length) payload.inviteIds = inviteIds;
         else payload.channelId = channel;
-        await publish(payload)
-          .unwrap()
-          .then(async () => {
-            if (channelType !== ChannelTypeEnum.CUSTOMERTHREAD) {
-              await updateLatestMessageInChannelMetaData(
-                pubnub,
-                channel,
-                message.text || message.type,
-                isThread
-              );
-            }
-          })
-          .catch((error) => {
-            console.error(error);
-          });
+        // await publish(payload)
+        //   .unwrap()
+        //   .then(async () => {
+        //     if (channelType !== ChannelTypeEnum.CUSTOMERTHREAD) {
+        //       await updateLatestMessageInChannelMetaData(
+        //         pubnub,
+        //         channel,
+        //         message.text || message.type,
+        //         isThread
+        //       );
+        //     }
+        //   })
+        //   .catch((error) => {
+        //     console.error(error);
+        //   });
       } else {
         dispatch(
           upsertMessage({
@@ -142,7 +141,8 @@ export const usePublishMessage = () => {
   const publishBotMessage = async (
     sellerWorkspaceId: string,
     message: any,
-    onSuccess?: () => void
+    onSuccess?: () => void,
+    onError?: () => void
   ) => {
     const formData = new FormData();
 
@@ -152,7 +152,7 @@ export const usePublishMessage = () => {
     })
       .unwrap()
       .then(() => onSuccess && onSuccess())
-      .catch((e) => console.error(e));
+      .catch(() => onError && onError());
   };
 
   return { publishMessage, publishBotMessage };

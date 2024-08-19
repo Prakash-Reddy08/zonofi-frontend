@@ -1,6 +1,7 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
+import { Text } from '../common';
 
 interface ZinsTooltipContentProps {
   zins: boolean;

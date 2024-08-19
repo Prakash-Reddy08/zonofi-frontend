@@ -6,10 +6,11 @@ import {
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import { Strings } from '../constants';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import { HeaderWithSub } from '../bottom-navigation-stack';
+import { Text } from '../common';
 
 interface ZoAiInsightsCardProps {
   isRefetch: boolean;

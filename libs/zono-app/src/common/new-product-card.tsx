@@ -8,12 +8,13 @@ import {
   updateSelectedPrincipal,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
-import { Image, Text, View } from 'react-native';
+import { Image, View } from 'react-native';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { Tag } from './tag';
 import { camelCase, lowerCase, startCase } from 'lodash';
+import { Text } from './text';
 
 const IMAGE_SIZE = 50;
 
@@ -21,9 +22,7 @@ interface Props {
   product: Product;
 }
 
-export const NewProductCard: React.FC<Props> = ({
-  product
-}) => {
+export const NewProductCard: React.FC<Props> = ({ product }) => {
   const productVariant = product.productVariants?.[0];
   const linkedWorkSpaces = getLinkedWorkspaces(store.getState());
   const navigation = useNavigation();
@@ -31,7 +30,6 @@ export const NewProductCard: React.FC<Props> = ({
     (principalWorkspace) =>
       principalWorkspace.principalWorkspaceId === product?.workspaceId
   );
-
 
   const viewDetailsHandler = () => {
     if (foundPrincipal) {

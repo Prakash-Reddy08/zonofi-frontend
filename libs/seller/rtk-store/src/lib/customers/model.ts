@@ -1,3 +1,5 @@
+import { Cfa } from '../products';
+
 interface DropdownInputProps {
   value: string;
   label: string;
@@ -349,7 +351,7 @@ export enum CustomerActions {
   AddCustomer = 'Add Customer',
   BulkUpload = 'Bulk Upload',
   BulkInvite = 'Bulk Invite',
-  DownloadCustomers = 'Download Customers'
+  DownloadCustomers = 'Download Customers',
 }
 
 export interface CustomerData {
@@ -409,6 +411,7 @@ export interface CustomerData {
   closingBalance?: number;
   orderCount: OrderCount;
   stateName?: string;
+  isLoading?: boolean;
   teamCustomers?: AssignedTeamMember[];
 }
 
@@ -464,6 +467,7 @@ export interface CustomerSearchListRequest {
   pageSize?: number;
   customerGroupIds?: string[];
   customerCode?: string;
+
   inviteIds?: any[];
   pinCodes?: string[];
   includeCustomerGroupAssignments?: number;
@@ -743,8 +747,6 @@ export interface CustomerSearchCFA {
   divisions: CustomerSearchDivision[];
 }
 
-
-
 export interface CustomerSearchDivision {
   id: string;
   name: string;
@@ -808,11 +810,13 @@ export interface CustomerDetailsData {
   address: string;
   pincode: string;
   cityName: string;
+  name: string;
   state: string;
   customerName: string;
   isActive: boolean;
   status: string;
   telephone: string;
+  creditLimitPeriod: number;
 }
 
 export interface CreateCustomerRequest {
@@ -894,7 +898,11 @@ export interface AllCustomersAssignedResponse {
   data?: CustomerAssignedDetail[] | null;
   status: string;
   statusCode: number;
+  filters: {
+    cfas: Cfa[];
+  };
 }
+
 export interface CustomerAssignedDetail {
   id: string;
   name: string;
@@ -916,8 +924,9 @@ export interface AllCustomersAssignedParams {
   workspaceId: string;
   teamMemberId: string;
   searchKey?: string;
+  dispatchFilter?: boolean;
+  fulfillmentLocationId?: string[];
 }
-
 export interface DownloadCustomerListRequest {
   workspaceId: string;
   body: {

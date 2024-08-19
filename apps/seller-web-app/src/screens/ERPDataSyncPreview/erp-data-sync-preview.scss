@@ -1,0 +1,138 @@
+.erp-data-sync-preview {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+  margin: 8px;
+  gap: 8px;
+}
+
+.erp-sync-preview-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #fff;
+  border-radius: 6px;
+  padding: 18px;
+}
+
+.erp-sync-preview-back-section {
+  display: flex;
+  align-items: center;
+  line-height: 1;
+  gap: 6px;
+}
+
+.erp-sync-preview-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+  background-color: #fff;
+  border-radius: 6px;
+}
+
+.erp-sync-preview-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 15px;
+  box-shadow: 0px -4px 10px 0px rgba($color: #000000, $alpha: 0.1);
+}
+
+.erp-sync-preview-footer-btns {
+  display: flex;
+  gap: 15px;
+}
+
+.erp-footer-btn-primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 0;
+  min-width: 200px;
+  border-radius: 6px;
+  background-color: #33a7e8;
+  cursor: pointer;
+  color: #fff;
+}
+
+.erp-footer-btn-primary-disabled {
+  background-color: #b3b3b3;
+}
+
+.erp-footer-btn-secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 0;
+  min-width: 200px;
+  border-radius: 6px;
+  border: 1px solid #33a7e8;
+  color: #33a7e8;
+  cursor: pointer;
+}
+
+.erp-footer-btn-disabled {
+}
+
+.erp-sync-column-mapping {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+}
+
+.erp-sync-column-mapping-map {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+  background-color: #fff;
+  border-radius: 6px;
+}
+
+.erp-sync-column-mapping-preview {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+  background-color: #fff;
+  border-radius: 6px;
+}
+
+.erp-sync-column-mapping-custom-header {
+  padding: 12px 22px;
+}
+
+.erp-sync-column-mapping-body {
+  display: flex;
+  flex: 1;
+}
+
+.erp-mapping-master-column {
+  display: flex;
+  justify-content: space-between;
+}
+
+.erp-sync-checkbox {
+  cursor: pointer;
+}
+
+.erp-sync-preview {
+  &-custom-header {
+    padding: 9px 16px 14px 24px;
+  }
+
+  &-table {
+    display: flex;
+    flex: 1;
+    overflow: auto;
+  }
+}
+
+.erp-error-screen {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex: 1;
+}

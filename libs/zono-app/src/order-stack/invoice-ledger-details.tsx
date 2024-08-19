@@ -1,9 +1,10 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
 import { LedgerEntry } from './ledger-entry';
 import { Divider } from 'react-native-paper';
 import { getFormattedAmount } from '@zonofi/common';
+import { Text } from '../common';
 
 interface InvoiceLedgerDetailsProps {
   legderData: {

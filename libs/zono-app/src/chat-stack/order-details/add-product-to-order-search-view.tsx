@@ -9,7 +9,12 @@ import {
   useGetProductsList,
   useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
-import { AddProductToOrderModalType, ProductCardType } from '../../types';
+import {
+  AddProductToOrderModalType,
+  InviteUserType,
+  OrderEditActionType,
+  ProductCardType,
+} from '../../types';
 import { SearchView } from '../../common';
 import { ProductsInfoCard } from '../../quick-links-stack';
 import React from 'react';
@@ -37,12 +42,17 @@ const defaultOrderLine: ComOrderDataLine = {
 };
 interface AddProductToOrderSearchViewProps {
   orderLines: ComOrderDataLine[];
-  onSave: (updatedLine: ComOrderDataLine, isPriceUpdated?: boolean) => void;
+  onSave: (
+    updatedLine: ComOrderDataLine,
+    isPriceUpdated?: boolean,
+    type?: OrderEditActionType
+  ) => void;
   onDelete: (item: ComOrderDataLine) => void;
   onAddNewProduct: (product: ProductVariants) => void;
   onRemapProduct: (product: ProductVariants) => void;
   searchType: AddProductToOrderModalType;
   customerId: string;
+  cfaId: string;
 }
 
 export const AddProductToOrderSearchView: React.FC<
@@ -55,14 +65,14 @@ export const AddProductToOrderSearchView: React.FC<
   onRemapProduct,
   searchType,
   customerId,
+  cfaId,
 }) => {
   const [fetchProducts, fetchProductsResponse] = useGetProductsListMutation();
   const [fetchProductsByTeamMember, productsByTeamMemberResponse] =
     useGetCfaProductsListMutation();
   const searchKey = useAppSelector(getSearchKey);
   const loggedInUser = useGetLoggedInUserType();
-  const isDistributor = loggedInUser === 'distributor';
-
+  const isDistributor = loggedInUser === InviteUserType.DISTRIBUTOR;
   const FetchProducts = isDistributor
     ? fetchProducts
     : fetchProductsByTeamMember;
@@ -77,6 +87,7 @@ export const AddProductToOrderSearchView: React.FC<
     resetPageNo: () => {},
     searchKey: searchKey,
     customerId: customerId,
+    cfaId: cfaId,
   });
 
   const renderItem = (item: ProductVariants) => {
@@ -88,13 +99,14 @@ export const AddProductToOrderSearchView: React.FC<
       <ProductsInfoCard
         type={ProductCardType.ORDER}
         isRemap={searchType === AddProductToOrderModalType.REMAP_PRODUCT}
-        onPress={() => {}}
+        onProductCardPress={() => {}}
         item={item}
         orderLine={foundOrderLine || defaultOrderLine}
         onSave={onSave}
         onDelete={onDelete}
         onAddNewProduct={onAddNewProduct}
         onRemapProduct={onRemapProduct}
+        cfaId={cfaId}
       />
     );
   };

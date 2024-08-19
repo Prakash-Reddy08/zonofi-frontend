@@ -18,7 +18,8 @@
         "assets": ["apps/web-app/src/favicon.ico", "apps/web-app/src/assets"],
         "styles": [],
         "scripts": [],
-        "webpackConfig": "apps/web-app/webpack.js"
+        "webpackConfig": "apps/web-app/webpack.js",
+        "progress": true
       },
       "configurations": {
         "production": {

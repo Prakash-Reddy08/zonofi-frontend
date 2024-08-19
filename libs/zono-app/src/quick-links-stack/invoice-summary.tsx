@@ -6,7 +6,7 @@ import {
   useGetLoggedInUserType,
   useLazyGetDaybookSummaryQuery,
 } from '@zonofi/seller-rtk-store';
-import { DateRange } from '../types';
+import { DateRange, InviteUserType } from '../types';
 import { useEffect } from 'react';
 import moment from 'moment';
 import { colors, globalStyles } from '../styles';
@@ -26,21 +26,18 @@ export const InvoiceSummary: React.FC<InvoiceSummaryProps> = ({
   const [fetch, response] = useLazyGetDaybookSummaryQuery();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const workspaceId = useAppSelector(getWorkspaceId);
-
   const loggedInUserType = useGetLoggedInUserType();
-
-  const isSales = loggedInUserType === 'sales';
+  const isNotDistributor = loggedInUserType !== InviteUserType.DISTRIBUTOR;
 
   useEffect(() => {
     fetch({
-      workspaceId: selectedPrincipal.principalWorkspaceId || workspaceId,
+      workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
       daybookSummaryRequest: {
-        inviteId: selectedPrincipal?.inviteId,
         startDate:
           moment(dateRange.startDate).format('YYYY-MM-DD') + ' 00:00:00',
         endDate: moment(dateRange.endDate).format('YYYY-MM-DD') + ' 23:59:59',
-        ...(selectedPrincipal?.inviteId && isSales
-          ? { inviteId: selectedPrincipal.inviteId }
+        ...(selectedPrincipal?.inviteId && isNotDistributor
+          ? { inviteId: selectedPrincipal?.inviteId }
           : []),
       },
     });
@@ -79,14 +76,14 @@ export const InvoiceSummary: React.FC<InvoiceSummaryProps> = ({
         <IconInfoBox
           Icon={<SVGS.CreditCash />}
           headerText={Strings.UNPAID}
-          subText={getCalculatedAmount(summaryData?.unpaid)}
+          subText={getCalculatedAmount(String(summaryData?.unpaid))}
           subTextColor={colors['lightTheme'].orange}
           isLoading={response?.isLoading}
         />
         <IconInfoBox
           Icon={<SVGS.LendMoney />}
           headerText={Strings.OVERDUE}
-          subText={getCalculatedAmount(summaryData?.overdue)}
+          subText={getCalculatedAmount(String(summaryData?.overdue))}
           subTextColor={colors['lightTheme'].cherryRed}
           isLoading={response?.isLoading}
         />

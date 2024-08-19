@@ -12,6 +12,7 @@ import {
   BottomSheetModalWrapper,
   EmptyStateView,
   LedgerPaymentDetails,
+  Text,
 } from '../common';
 import { SVGS } from '../assets';
 import {
@@ -31,7 +32,6 @@ import moment from 'moment';
 import _ from 'lodash';
 import { FlashList } from '@shopify/flash-list/src';
 import { DateRange } from '../types';
-import { Text } from 'react-native';
 import { ACTUAL_HEIGHT } from '../constants';
 
 interface LedgerViewProps {
@@ -230,7 +230,7 @@ export const LedgerView: React.FC<LedgerViewProps> = ({ dateRange }) => {
   };
 
   return (
-    <ScrollView>
+    <>
       <TransactionChips />
       {ledgerList?.length === 0 && config.loading ? (
         <View
@@ -276,6 +276,6 @@ export const LedgerView: React.FC<LedgerViewProps> = ({ dateRange }) => {
           paymentDetailsResponse={paymentDetailsResponse}
         />
       </BottomSheetModalWrapper>
-    </ScrollView>
+    </>
   );
 };

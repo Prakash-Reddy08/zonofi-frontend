@@ -17,11 +17,10 @@ import {
   useLogZoAIActionsMutation,
   getUserData,
   getZoeyChannel,
-  MessagePayload,
   getChatActionDrawer,
-  ChatActionType,
   OrderStatusEnum,
   MessageType,
+  OrderImportSourceEnum,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
@@ -34,7 +33,11 @@ import {
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import moment from 'moment';
 import { ChatActionViewOrderDrawer } from '@zonofi/communication-chats-stack';
-import { getFormattedAmount } from '@zonofi/common';
+import {
+  ChatActionType,
+  getFormattedAmount,
+  MessagePayload,
+} from '@zonofi/common';
 import { OrderStatusTags } from '@zonofi/commerce-common';
 
 export const PendingSubmittedOrders: React.FC = () => {
@@ -239,7 +242,11 @@ export const PendingSubmittedOrders: React.FC = () => {
                   updateChatActionDrawer({
                     open: true,
                     type: null,
-                    entityId: order?.poFile?.id || order?.id.toString(),
+                    entityId:
+                      order?.poFile?.importSource ===
+                      OrderImportSourceEnum.MANUAL
+                        ? String(order?.id)
+                        : order?.poFile?.id || order?.poFile?.poNumber,
                     customerId: order?.customerId,
                   })
                 );

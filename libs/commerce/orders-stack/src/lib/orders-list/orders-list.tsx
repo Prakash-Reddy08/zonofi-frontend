@@ -5,25 +5,41 @@ import {
   useAppSelector,
   ColumnConfig,
   ColumnKey,
+  useGetLoggedInUserType
 } from '@zonofi/seller-rtk-store';
-import { AllInclusiveTable, SHARED_SVGS } from '@zonofi/shared';
-import React from 'react';
+import { useRef, useState } from 'react';
+import EStyleSheet from 'react-native-extended-stylesheet';
+import { OrderTag } from '../order-tag/order-tag';
+
+import { PopupActions } from 'reactjs-popup/dist/types';
+import {
+  AllInclusiveTable,
+  SHARED_SVGS,
+  Button,
+  CustomPopUp,
+} from '@zonofi/shared';
+import React, { Dispatch, SetStateAction } from 'react';
 import './styles.css';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { SVGS } from '@zonofi/commerce-design-system';
 import moment from 'moment';
 import _ from 'lodash';
-import { TouchableOpacity } from 'react-native';
+import { TouchableOpacity, Text, View, Image } from 'react-native';
 import { downloadOrder } from './download-order';
 import { OrderStatusTags, DownloadButton } from '@zonofi/commerce-common';
 import { getFormattedAmount } from '@zonofi/common';
+import { setPointerCapture } from 'konva/lib/PointerEvents';
+import Popup from 'reactjs-popup';
 
 /* eslint-disable-next-line */
 export interface OrdersListProps {
   data: OrderData[];
   setSortBy: (value: string) => void;
-  sortDirection: string;
-  setSortDirection: (value: string) => void;
+  sortDirection?: string;
+  setSortDirection?: (value: string) => void;
+  selectedIds?: { id: any; refOrderNumber: any }[];
+  fetchOrderRes?:any;
+  setSelectedIds?: Dispatch<SetStateAction<{}[]>>;
   columnConfig: Record<ColumnKey, ColumnConfig>;
   handleNavigate: (
     id: number,
@@ -38,11 +54,42 @@ export const OrdersList: React.FC<OrdersListProps> = ({
   setSortBy,
   sortDirection,
   setSortDirection,
+  selectedIds,
+  setSelectedIds,
   columnConfig,
   handleNavigate,
+  fetchOrderRes
 }) => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+  const [activeOrder,setActiveorder]=useState(null)
+  const [highlight, setHighlight] = useState(false);
+  const popupRef = useRef<PopupActions>();
+  const loggedInUserType=useGetLoggedInUserType()
+  const checkbox=loggedInUserType==="principal"
+
+  const checkboxData = {
+    checkboxIcon:
+      selectedIds?.length > 0
+        ? selectedIds?.length === data?.length
+          ? SVGS.Checked
+          : SVGS.Neutral
+        : SVGS.DefaultCheck,
+    handleCheckboxClick: () => {
+      if (selectedIds?.length === data?.length) {
+        setSelectedIds([]);
+      } else {
+        setSelectedIds(
+          data?.map((orderdata) => {
+            return {
+              id: orderdata.id,
+              refOrderNumber: orderdata?.orderMetaData?.refOrderNumber,
+            };
+          })
+        );
+      }
+    },
+  };
 
   const DownloadView = ({
     orderId,
@@ -76,14 +123,56 @@ export const OrdersList: React.FC<OrdersListProps> = ({
     </TouchableOpacity>
   );
 
+  const handleActiveOrder=(orderId)=>{
+   setActiveorder(orderId)
+  }
+
   const getRowCellDataMap = (orders: OrderData[]) => {
+
     return orders.map((item) => {
+      
       return {
         orderNo: {
           title: item?.orderMetaData?.refOrderNumber || '<Not Available>',
-          image: item.isSpecial ? (
-            <img alt="special" src={SVGS.Special} />
-          ) : null,
+          image: checkbox? (
+            <TouchableOpacity
+              onPress={() => {
+                selectedIds?.some((obj) => obj.id === item?.id)
+                  ?setSelectedIds(
+                    selectedIds.filter((x) => x.id !== item?.id)
+                  )
+                  : setSelectedIds([
+                      ...selectedIds,
+                      {
+                        id: item?.id,
+                        docNumber: item?.orderMetaData?.refOrderNumber,
+                      },
+                    ]);
+              }}
+              style={{
+                paddingRight: 20,
+                paddingLeft: 5,
+              }}
+            >
+              <Image
+             
+                source={{
+                  uri: selectedIds.some((obj) => obj.id === item.id)
+                    ? SVGS.Checked
+                    : SVGS.DefaultCheck,
+                }}
+                style={{
+                  height: 15,
+                  width: 15,
+                }}
+              ></Image>
+            </TouchableOpacity>
+          ):(
+            item.isSpecial ? (
+              <img alt="special" src={SVGS.Special} />
+            ) : null
+          ),	          
+        
           isHyperLink: true,
           navigate: () =>
             handleNavigate(
@@ -135,10 +224,12 @@ export const OrdersList: React.FC<OrdersListProps> = ({
         headerDivision: item?.orderMetaData?.headDivisionName || '-',
         bouncedQty: '-',
         bouncedAmt: '-',
+        Ztag: <OrderTag orderRes={item?.tags} itemProp={item?.id} fetchOrderRes={fetchOrderRes}activateOrder={activeOrder} handleActiveorder={handleActiveOrder}/>,
         invoiceNo: item?.invoice?.invoiceLines?.[0]?.invoiceNumber ?? '-',
         customerName: {
-          companyName: item?.customerName,
+          companyName: item?.customerFirmName || item?.customerName || '-',
           profilePic: '',
+          name: item?.customerName || '-',
           status: '',
           onClick: () => {},
           textOverflowLimit: 100,
@@ -161,14 +252,27 @@ export const OrdersList: React.FC<OrdersListProps> = ({
     }
   };
 
-  const columns = useReactTableCell(
+  const columnsPrincipal = useReactTableCell(
     columnConfig,
     setSortBy,
     sortDirection,
     setSortDirection,
     SHARED_SVGS.SortIcon,
-    handleNavigate
+    handleNavigate,
+    checkboxData
   );
+
+  const columnDistributor=useReactTableCell(
+    columnConfig,
+    setSortBy,
+    sortDirection,
+    setSortDirection,
+    SHARED_SVGS.SortIcon,
+    handleNavigate,
+
+  );
+
+  const columns=loggedInUserType!=="principal"?columnDistributor:columnsPrincipal
 
   return (
     <AllInclusiveTable
@@ -182,3 +286,12 @@ export const OrdersList: React.FC<OrdersListProps> = ({
 };
 
 export default OrdersList;
+
+const styles = EStyleSheet.create({
+  icon: {
+    paddingVertical: 4,
+    borderRadius: 6,
+    paddingHorizontal: 10,
+    borderWidth: 1,
+  },
+});

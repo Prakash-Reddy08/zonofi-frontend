@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Avatar, SearchView } from '../common';
+import { Avatar, SearchView, Text } from '../common';
 import {
   RecentSearchTypes,
   getSearchKey,
@@ -13,13 +13,13 @@ import {
 import { Strings, ZONOAPPROUTES } from '../constants';
 import { ThreadDetailItemProps } from './thread-detail-item';
 import { upperCase } from 'lodash';
-import { Text } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import {
   ThreadDetailSection,
   ThreadSectionProps,
 } from './thread-detail-section';
 import { useFetchChannelDetails } from '../helpers';
+import { InviteUserType } from '../types';
 interface ThreadSearchViewProps {
   navigation: any;
   closeSearch: () => void;
@@ -36,7 +36,11 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
   const searchKey = useAppSelector(getSearchKey);
   const [createThread, threadResponse] = useCreateThreadMutation();
   const { fetchChannelDetails } = useFetchChannelDetails();
-  const userType = useGetLoggedInUserType();
+  const loggedInUserType = useGetLoggedInUserType();
+  const isPrincipalOrIsCfa =
+    loggedInUserType === InviteUserType.PRINCIPAL ||
+    loggedInUserType === InviteUserType.CFA_LOWER;
+
   const onCreateThread = (inviteId: string) => {
     setLoader(true);
     setLoadingUserId(inviteId);
@@ -116,7 +120,7 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
           />
         ),
         descText: thread?.channelName || thread?.companyName || '-',
-        subDescText: `+91 ${(thread?.phone).slice(3)}`,
+        subDescText: thread?.phone ? `+91 ${thread?.phone?.slice(3)}` : '-',
         onPress: () => {
           thread.channelId
             ? routeToConversationScreen(thread.channelId)
@@ -127,7 +131,7 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
           loadingUserId ===
             (thread?.channelId ? thread.channelId : thread.inviteId),
       })) || []),
-      ...(userType === 'principal' ? [addCustomer] : []),
+      ...(isPrincipalOrIsCfa ? [addCustomer] : []),
     ],
     [searchThreadsRes.data, loader]
   );

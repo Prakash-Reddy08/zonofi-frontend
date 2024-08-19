@@ -1,16 +1,11 @@
+import { Text } from '../../../common';
 import { Strings } from '../../../constants';
 import { colors, globalStyles } from '../../../styles';
-import { Text } from 'react-native';
 import { View } from 'react-native';
 
 export const EmptyChartView = () => {
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        globalStyles.flexColAlCenterJcCenter,
-      ]}
-    >
+    <View style={[globalStyles.flex1, globalStyles.flexColAlCenterJcCenter]}>
       <Text
         style={[
           globalStyles.ttHovesMedium16,

@@ -153,14 +153,17 @@ export const AddChannelMembers: React.FC<AddChannelMembersProps> = ({
   };
 
   const onAddMember = (memberId: string) => {
-    setChannelMemberList((prev) => [...prev, memberId]);
+    // setChannelMemberList((prev) => [...prev, memberId]);
     if (selectedType === 'customers') {
-      addChannelMember({ ...addPayload, customerIds: [memberId] });
+      setSelectedIds([...selectedIds, memberId]);
+      // addChannelMember({ ...addPayload, customerIds: [memberId] });
     } else if (selectedType === 'teamMembers') {
-      addChannelMember({
-        ...addPayload,
-        members: [{ id: memberId, role: 'member' }],
-      });
+      setSelectedIds([...selectedIds, memberId]);
+
+      // addChannelMember({
+      //   ...addPayload,
+      //   members: [{ id: memberId, role: 'member' }],
+      // });
     }
   };
 
@@ -278,6 +281,9 @@ export const AddChannelMembers: React.FC<AddChannelMembersProps> = ({
       />
       {selectedIds?.length > 0 && (
         <CustomFooter
+          customStyles={{ alignItems: 'flex-end' }}
+          footerWidth={'69%'}
+          marginRight={'45px'}
           left={
             <div
               style={{

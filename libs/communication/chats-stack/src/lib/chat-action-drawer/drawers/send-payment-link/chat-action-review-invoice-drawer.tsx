@@ -9,11 +9,12 @@ import {
   useAppSelector,
   useLazyGetInvoiceListQuery,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, colors } from '@zonofi/shared';
+import { ThemeContext, ToastType, TostMsg, colors } from '@zonofi/shared';
 import { Avatar } from '../../../avatar';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import _ from 'lodash';
 import { PendingInvoiceList } from './pending-invoice-list';
+import { Toast } from '@zonofi/seller-design-system';
 
 export const ChatActionReviewInvoiceDrawer: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
@@ -22,6 +23,13 @@ export const ChatActionReviewInvoiceDrawer: React.FC = () => {
   const currentChannel = useAppSelector(getCurrentChannel);
   const [fetch, response] = useLazyGetInvoiceListQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
+
+  const [toastMsg, setToastMsg] = React.useState<TostMsg>({
+    toast: false,
+    toastType: ToastType.WARNING,
+    title: '',
+    msg: '',
+  });
 
   const { open, customerId, suggestions } = actionDrawer;
   const { id, channelName, emojiId } = currentChannel || {};
@@ -66,10 +74,23 @@ export const ChatActionReviewInvoiceDrawer: React.FC = () => {
             Invoices sent for payment request
           </div>
           <div className="panel">
-            <PendingInvoiceList invoiceIds={suggestions} isReview={true} />
+            <PendingInvoiceList
+              invoiceIds={suggestions}
+              isReview={true}
+              setToastMsg={setToastMsg}
+            />
           </div>
         </div>
       </main>
+      <Toast
+        open={toastMsg.toast}
+        setToast={() =>
+          setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
+        }
+        title={toastMsg.title}
+        description={toastMsg.msg}
+        toastType={toastMsg.toastType}
+      />
     </DrawerWrapper>
   );
 };

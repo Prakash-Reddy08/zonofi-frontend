@@ -12,7 +12,6 @@ import {
   PoFile,
   updateChatActionDrawer,
   closeZoeyDrawer,
-  ChatActionType,
   OrderStatusEnum,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '@zonofi/communication-components';
@@ -26,7 +25,7 @@ import {
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import moment from 'moment';
 import './pending-draft-orders.scss';
-import { getFormattedAmount } from '@zonofi/common';
+import { ChatActionType, getFormattedAmount } from '@zonofi/common';
 import { ChatActionViewOrderDrawer } from '@zonofi/communication-chats-stack';
 
 export const PendingDraftOrders: React.FC<any> = () => {

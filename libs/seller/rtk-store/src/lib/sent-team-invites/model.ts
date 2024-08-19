@@ -380,6 +380,29 @@ export interface CustomerWorkspace {
   customerCount?: number;
 }
 
+export interface MappingReportWorkspace{
+  uuid:string;
+  orderid:string;
+  
+  packing: string;
+  skucode: string;
+  buyercode: string;
+  buyername: string;
+  sellercode: string;
+  sellername:string;
+  ordernumber: string;
+  orderstatus: string;
+  errormessage: string;
+  mappingstatus: string;
+  importsource:string;
+  mappingendtime: string;
+  mappedproductqty: string;
+  mappingstarttime: string;
+  mappedproductname: string;
+  uploadedproductqty: string;
+  uploadedproductname: string;
+}
+
 interface Customer {
   id: string;
   firstName?: string;

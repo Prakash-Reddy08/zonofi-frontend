@@ -7,7 +7,7 @@ import {
 } from '@zonofi/shared';
 import { View, Text, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { getPaymentStatus } from '../payments-list/payments-list';
+import { PaymentStatusTags } from '@zonofi/commerce-common';
 import { useSearchParams } from 'react-router-dom';
 
 /* eslint-disable-next-line */
@@ -50,7 +50,7 @@ export const PaymentDetailsHeader: React.FC<PaymentDetailsHeaderProps> = ({
         </Text>
         {status && (
           <View style={{ marginLeft: 10, marginTop: 6 }}>
-            {getPaymentStatus(status, theme)}
+            <PaymentStatusTags paymentStatus={status} />
           </View>
         )}
         {totalRecords && (

@@ -8,6 +8,7 @@ import {
 import {
   Invoice,
   getCustomerInvite,
+  useDownloadOrderInvoiceMutation,
   useLazyGetDocumentsQuery,
   useLazyGetInvoiceDetailsQuery,
 } from '@zonofi/zono-money-store';
@@ -15,6 +16,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import '../whatsapp-flow.scss';
 import { Dimensions, StyleSheet } from 'react-native';
+import ViewInvoiceScreenLayout from './view-invoice-screen-layout';
 
 export const ViewInvoiceScreen: React.FC = () => {
   const { invoiceId } = useParams();
@@ -29,6 +31,8 @@ export const ViewInvoiceScreen: React.FC = () => {
   const [invoiceMedia, setInvoiceMedia] = useState<
     { url: string; name: string; type: string }[]
   >([]);
+  const [downloadInvoice, downloadInvoiceResponse] =
+    useDownloadOrderInvoiceMutation();
 
   useEffect(() => {
     fetch({
@@ -61,30 +65,70 @@ export const ViewInvoiceScreen: React.FC = () => {
     }
   }, [response]);
 
+  const fetchDownload = () => {
+    window.open(mediaResponse?.data?.[0]?.url);
+    // const downLoadOptions = {
+    //   invoiceIds: [invoiceData?.id],
+    //   downloadType: 'IL',
+    //   downloadFormat: 'text/csv',
+    //   includePayment: true,
+    //   startDate: '',
+    //   endDate: '',
+    // };
+
+    // downloadInvoice({
+    //   workspaceId: seller?.workspaceId,
+    //   body: {
+    //     ...downLoadOptions,
+    //     downloadType: 'AIOCD',
+    //     includeHeaders: true,
+    //   },
+    // });
+  };
+
+  useEffect(() => {
+    if (downloadInvoiceResponse?.isSuccess && downloadInvoiceResponse?.data) {
+      const blob = new Blob([downloadInvoiceResponse?.data], {
+        type: `text/csv`,
+      });
+      const filename = `${invoiceData?.docNumber}.csv`;
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+  }, [downloadInvoiceResponse.data]);
+
   return (
-    <div className="screen" style={{ background: colors.cultured.color }}>
-      <div className="container" style={{ height }}>
-        <UserDetails variant="invoice" />
-        <InvoiceSummaryCard invoiceData={invoiceData} media={invoiceMedia} />
-        {invoiceData?.lines?.length !== 0 && (
-          <InvoiceLinesList lines={invoiceData?.lines || []} />
-        )}
-      </div>
-      {/* <Button
-        variant={'plain'}
-        text={'Pay ₹18,000'}
-        plainColor={theme.secondary}
-        style={styles.button}
-        textStyle={[
-          theme.fontConfig.bold,
-          styles.buttonText,
-          {
-            color: colors.white.color,
-          },
-        ]}
-        onPress={onConfirm}
-      /> */}
-    </div>
+    // <div className="screen" style={{ background: colors.cultured.color }}>
+    //   <div className="container" style={{ height }}>
+    //     <UserDetails variant="invoice" />
+    //     <InvoiceSummaryCard invoiceData={invoiceData} media={invoiceMedia} />
+    //     {invoiceData?.lines?.length !== 0 && (
+    //       <InvoiceLinesList lines={invoiceData?.lines || []} />
+    //     )}
+    //   </div>
+    //   {/* <Button
+    //     variant={'plain'}
+    //     text={'Pay ₹18,000'}
+    //     plainColor={theme.secondary}
+    //     style={styles.button}
+    //     textStyle={[
+    //       theme.fontConfig.bold,
+    //       styles.buttonText,
+    //       {
+    //         color: colors.white.color,
+    //       },
+    //     ]}
+    //     onPress={onConfirm}
+    //   /> */}
+    // </div>
+    <ViewInvoiceScreenLayout
+      fetchDownload={fetchDownload}
+      invoiceData={invoiceData}
+    />
   );
 };
 

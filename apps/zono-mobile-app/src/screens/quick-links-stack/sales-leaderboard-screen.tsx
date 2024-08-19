@@ -13,8 +13,10 @@ import {
   Avatar,
   DateRange,
   EmptyStateView,
+  InviteUserType,
   SVGS,
   Strings,
+  Text,
   TopHeader,
   colors,
   getFormattedName,
@@ -27,7 +29,6 @@ import {
   RefreshControl,
   ScrollView,
   StyleProp,
-  Text,
   View,
   ViewStyle,
 } from 'react-native';
@@ -47,6 +48,7 @@ export const SalesLeaderboardScreen: React.FC<
   const workspaceName = useAppSelector(getWorkspace)?.spaceName;
   const customerId = userData?.inviteId;
   const loggedInUser = useGetLoggedInUserType();
+
   const [fetchSalesLeaderBoard, salesLeaderBoardRes] =
     useGetSalesLeaderBoardMutation();
   const [refreshing, setRefreshing] = React.useState(false);
@@ -58,9 +60,9 @@ export const SalesLeaderboardScreen: React.FC<
 
   const subHeaderText = React.useMemo(
     () =>
-      loggedInUser === 'principal'
-        ? getFormattedName(workspaceName || '')
-        : getFormattedName(userData?.firstName || ''),
+      loggedInUser === InviteUserType.SALES_LOWER
+        ? getFormattedName(userData?.firstName || '')
+        : getFormattedName(workspaceName || ''),
     [loggedInUser, workspaceName, userData?.firstName]
   );
 
@@ -128,7 +130,7 @@ export const SalesLeaderboardScreen: React.FC<
       <TopHeader
         headerText={Strings.SALES_LEADERBOARD}
         subHeaderText={subHeaderText}
-        onGoBack={navigation.canGoBack && navigation.goBack}
+        onGoBack={navigation.canGoBack() && navigation.goBack}
         onCalendarClick={onOpenDatePicker}
       />
       {isError && (

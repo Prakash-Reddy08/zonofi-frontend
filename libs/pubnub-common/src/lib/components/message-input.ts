@@ -5,8 +5,6 @@ import {
   getTypingIndicatorTimeout,
   getUserData,
   useAppSelector,
-  Media,
-  MessagePayload,
   getCurrentChannel,
   getReplyingToMessage,
   dispatch,
@@ -19,7 +17,13 @@ import {
 import moment from 'moment';
 import { usePublishMessage } from '../hooks';
 import { getPresignedUrl, timeDiffIs24Hrs } from '../functions';
-import { FileUploadOutput, ResizeImages, UploadToS3 } from '@zonofi/common';
+import {
+  FileUploadOutput,
+  Media,
+  MessagePayload,
+  ResizeImages,
+  UploadToS3,
+} from '@zonofi/common';
 import { isUndefined } from 'lodash';
 
 export interface CommonMessageInputProps {
@@ -102,7 +106,7 @@ export const useMessageInputCore = () => {
   const sendMessage = async () => {
     if (loader) return;
     try {
-      if (!file && !isValidInputText()) return;
+      if (!isValidInputText()) return;
       const messageId = uuid.v4() as string;
       let message = {
         _id: messageId,
@@ -121,7 +125,7 @@ export const useMessageInputCore = () => {
         },
         chnType: channel.channelType,
         _v: 2,
-      } as MessagePayload;
+      } as unknown as MessagePayload;
       setLoader(true);
 
       if (replyingToMessage) {

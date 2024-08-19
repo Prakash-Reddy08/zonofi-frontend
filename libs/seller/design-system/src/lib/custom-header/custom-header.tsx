@@ -6,6 +6,8 @@ import {
   KeyboardItemMetaData,
   Pagination,
   ThemeContext,
+  NewSwitchTabs,
+  globalStyles,
 } from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
@@ -23,7 +25,6 @@ import {
   ColumnKey,
 } from '@zonofi/seller-rtk-store';
 import SwitchTabs from '../switch-tabs/switch-tabs';
-import NewSwitchTabs from '../new-switch-tabs/new-switch-tabs';
 import { SmartFilter } from '../smart-filter/smart-filter';
 import _ from 'lodash';
 import { Z_SVGS } from '../assets';
@@ -67,13 +68,15 @@ export interface CustomHeaderProps {
   left: HeaderFeatures[];
   right: HeaderFeatures[];
   heading?: { text: string; fontSize?: number };
-  subHeading?: { text: string; fontSize?: number };
+  subHeading?: { text: string; fontSize?: number; textColor?: string };
   subHeaderRight?: boolean;
+  customHeight?: number;
   tabs?: {
-    tabContent: string[];
+    tabContent: any;
     setSelectedTab: (id: number) => void;
     selectedTab: number;
     dropDownTabs?: string[];
+    tabHeight?: number;
     selectedDropDown?: string;
   };
   filter?: {
@@ -118,6 +121,7 @@ export interface CustomHeaderProps {
     searchKeyboardHandler?: boolean;
     searchActiveScreen?: string;
   };
+  middleText?: string;
   share?: JSX.Element;
   extraJSXElements?: React.ReactNode[];
   textJsxElement?: JSX.Element;
@@ -141,6 +145,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   heading,
   subHeading,
   tabs,
+  middleText,
   search,
   filter,
   calendar,
@@ -160,6 +165,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   editEnable,
   download,
   subHeaderRight,
+  customHeight,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -246,9 +252,9 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
               },
               ...headingStyle,
             ]}
-            nativeID="custom-header-heading"
+            nativeID={heading?.fontSize ? '' : 'custom-header-heading'}
           >
-            {heading.text}
+            {heading?.text}
           </Text>
           {subHeading?.text && (
             <Text
@@ -256,8 +262,9 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                 styles.subHeading,
                 theme.fontConfig.regular,
                 {
-                  color: theme.text.primary,
-                  fontSize: 14,
+                  color: subHeading?.textColor || theme.text.primary,
+                  fontSize: subHeading?.fontSize ? subHeading?.fontSize : 14,
+                  ...globalStyles.mT3
                 },
               ]}
             >
@@ -298,6 +305,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           tabs={tabs.tabContent}
           selectedTab={tabs.selectedTab}
           setSelectedTab={tabs.setSelectedTab}
+          tabButtonStyle={{ height: tabs.tabHeight }}
         />
       ) : null,
     },
@@ -529,10 +537,18 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     },
   ];
 
-  const containerHeight = subHeading && !subHeaderRight ? 100 : 50;
+  const containerHeight =
+    subHeading && !subHeaderRight ? customHeight ?? 100 : 50;
 
   return (
-    <View style={{ ...styles.container, ...{ height: containerHeight } }}>
+    <View
+      style={{
+        ...styles.container,
+        ...{
+          height: containerHeight,
+        },
+      }}
+    >
       <View style={styles.left}>
         {search &&
         !search.custom &&
@@ -562,6 +578,12 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           })
         )}
       </View>
+      {middleText ? (
+        <View style={{ width: 600, ...theme.fontConfig.semiBold }}>
+          {middleText}
+        </View>
+      ) : null}
+
       <View style={styles.right}>
         {right?.map((x, i) => {
           return (
@@ -584,6 +606,7 @@ const styles = StyleSheet.create({
     // @ts-ignore
     maxWidth: '110vw',
     paddingVertical: 5,
+    width: '100%',
   },
   heading: {
     marginRight: 10,

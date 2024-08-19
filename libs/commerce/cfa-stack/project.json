@@ -1,5 +1,5 @@
 {
-  "name": "@zonofi/commerce-cfa-stack",
+  "name": "commerce-cfa-stack",
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/commerce/cfa-stack/src",
   "projectType": "library",

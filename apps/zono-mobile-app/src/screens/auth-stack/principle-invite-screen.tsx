@@ -1,11 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import {
-  StatusBar,
-  View,
-  Text,
-  FlatList,
-  TouchableOpacity,
-} from 'react-native';
+import { StatusBar, View, FlatList, TouchableOpacity } from 'react-native';
 import {
   PrincipalDetailsBottomSheetModal,
   PrincipleInviteModal,
@@ -13,6 +7,7 @@ import {
   colors,
   globalStyles,
   PrincipalInviteCard,
+  Text,
 } from '@zonofi/zono-app';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -123,7 +118,7 @@ export const PrincipleInviteScreen: React.FC = () => {
     };
 
     try {
-      const { data: workspaceRes } = await createWorkspace({
+      createWorkspace({
         companyName: customerDetails?.customerDetails?.companyName,
         spaceName: customerDetails?.customerDetails?.companyName,
         companyEmail: customerDetails?.customerDetails?.email ?? '',
@@ -132,18 +127,21 @@ export const PrincipleInviteScreen: React.FC = () => {
         defaultCurrencyCode: 'INR',
         timeZone: 'Asia/Kolkata',
         address: completeAddress,
-      }).unwrap();
-      await acceptPrincipalInvite({
-        inviteId: customerDetails?.id,
-        workspaceId: workspaceRes?.id,
-        phoneNumber: user?.mobile,
-      }).unwrap();
-      dispatch(
-        updateUser({
-          ...user,
-          firstName: customerDetails?.customerDetails?.name,
-        })
-      );
+      })
+        .unwrap()
+        .then((data) => {
+          acceptPrincipalInvite({
+            inviteId: customerDetails?.id,
+            workspaceId: data?.id,
+            phoneNumber: user?.mobile,
+          }).unwrap();
+          dispatch(
+            updateUser({
+              ...user,
+              firstName: customerDetails?.customerDetails?.name,
+            })
+          );
+        });
     } catch (error) {
       setLoader(false);
     }
@@ -151,36 +149,39 @@ export const PrincipleInviteScreen: React.FC = () => {
 
   useEffect(() => {
     if (
-      acceptPrincipalInviteResponse?.isSuccess &&
-      acceptPrincipalInviteResponse?.data?.success
+      acceptPrincipalInviteResponse.isSuccess &&
+      acceptPrincipalInviteResponse.data?.success
     ) {
       regenerateToken({ token, refreshToken });
     }
-    if (regenerateTokenResponse?.isSuccess) {
+  }, [acceptPrincipalInviteResponse.isSuccess, token, refreshToken]);
+
+  useEffect(() => {
+    if (regenerateTokenResponse.isSuccess) {
       fetchWorkspaces();
       getUserPermissions();
     }
+  }, [regenerateTokenResponse.isSuccess]);
+
+  useEffect(() => {
     if (
-      fetchWorkspacesResponse?.isSuccess &&
+      fetchWorkspacesResponse.isSuccess &&
       !isEmpty(fetchWorkspacesResponse?.data)
     ) {
       dispatch(authenticate());
+      principleInviteRef.current?.close();
+      setLoader(false);
     }
+  }, [fetchWorkspacesResponse.isSuccess]);
+
+  useEffect(() => {
     if (
       createWorkspaceResponse.isSuccess &&
       !isEmpty(createWorkspaceResponse.data)
     ) {
-      setLoader(false);
       updateFCMTokenCall();
     }
-  }, [
-    acceptPrincipalInviteResponse,
-    token,
-    refreshToken,
-    regenerateTokenResponse,
-    fetchWorkspacesResponse,
-    createWorkspaceResponse,
-  ]);
+  }, [createWorkspaceResponse.isSuccess]);
 
   const updateFCMTokenCall = async () => {
     const fcmtoken = await messaging().getToken();
@@ -221,9 +222,10 @@ export const PrincipleInviteScreen: React.FC = () => {
           >
             {Strings.YOU_HAVE}
             <Text style={{ color: colors['lightTheme'].secondaryBlack }}>
-              {`${
-                getPrincipalInvites?.length
-              } ${Strings.INVITES.toLocaleLowerCase()},`}
+              {`${getPrincipalInvites?.length} ${Strings.INVITES.replace(
+                's',
+                getPrincipalInvites?.length < 2 ? '' : 's'
+              ).toLocaleLowerCase()},`}
             </Text>
             {Strings.CONNECT_MSG}
           </Text>

@@ -1,4 +1,5 @@
 export enum ListInputItemOptions {
+  tags = 'Tags',
   customers = 'Customers',
   status = 'status',
   priceListStatus = 'Status  ',
@@ -37,6 +38,7 @@ export enum ListInputItemOptions {
   cfaInventory = 'CFA Inventory',
   stockLevel = 'Stock Level',
   cfa = 'CFAs',
+  salesCfa = 'CFAs ',
   orderStatus = 'Order Status',
   invoice = 'Invoice',
   scheme = 'Scheme',
@@ -50,9 +52,13 @@ export enum ListInputItemOptions {
   ledgerTransactionType = 'Transaction Type',
   invoiceStatus = 'Invoice Status',
   categories = 'Categories',
-  threadActionsTags = 'Tags',
+  threadActionsTags = 'Tags ',
   principal = 'Principal',
   ledgerAmount = 'Amount',
+  adminImportSource="Import Source",
+  mappingStatus="Mapping Status",
+  adminOrderStatus="Orders Status",
+  cfaReports='CFAs  ',
 }
 
 export enum StringInputItemOptions {
@@ -61,6 +67,7 @@ export enum StringInputItemOptions {
   customerCode = 'Customer Code',
   mobileNumber = 'Mobile Number',
   composition = 'Composition',
+  sellerName="Seller Name"
 }
 
 export enum BooleanInputItemOptions {

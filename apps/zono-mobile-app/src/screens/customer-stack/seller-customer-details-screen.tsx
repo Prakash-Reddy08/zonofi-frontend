@@ -1,29 +1,32 @@
 import React, { useEffect, useState } from 'react';
-import { ScrollView, View, Text, Linking } from 'react-native';
+import { ScrollView, View, Linking } from 'react-native';
 import {
   dispatch,
   getSellerCustomerDetail,
   getWorkspaceId,
   updateSellerCustomerDetails,
   useAppSelector,
+  useGetLoggedInUserType,
   useInActiveCustomerMutation,
   useLazySearchCustomerQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   ChannelMmeberInfo,
   ContactButton,
+  InviteUserType,
   SVGS,
   Strings,
+  Text,
   ThreadDetailSection,
   TopHeader,
   ZONOAPPROUTES,
   colors,
   formatAddress,
   globalStyles,
-  hash,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { isEmpty } from 'lodash';
+import { hash } from '@zonofi/common';
 
 interface SellerCustomerDetailScreenProps {
   navigation: any;
@@ -39,16 +42,23 @@ export const SellerCustomerDetailScreen: React.FC<
   const [fetchCustomerStatus, fetchCustomerStatusRes] =
     useInActiveCustomerMutation();
   const [getCustomerDetails] = useLazySearchCustomerQuery();
-
+  const loggedInUserType = useGetLoggedInUserType();
+  const isNotSales = loggedInUserType !== InviteUserType.SALES_LOWER;
   const [isEnabled, setIsEnabled] = useState(false);
 
   useEffect(() => {
     setIsEnabled(!getSellerCustomer?.invite?.isActive);
   }, [getSellerCustomer]);
 
-  const onGoBack = () => {
-    navigation.canGoBack && navigation.goBack();
-  };
+  const onGoBack = React.useCallback(() => {
+    if (!isEnabled) {
+      navigation.canGoBack() && navigation.goBack();
+    } else {
+      navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP, {
+        screen: ZONOAPPROUTES.CUSTOMERS_SCREEN,
+      });
+    }
+  }, [isEnabled]);
   const options = ['call', 'message'];
 
   const FirmDetailsObj = [
@@ -150,6 +160,10 @@ export const SellerCustomerDetailScreen: React.FC<
     Linking.openURL(`tel:${getSellerCustomer?.telephone?.slice(3) || ''}`);
   };
 
+  const onPressMessage = () => {
+    Linking.openURL(`sms:${getSellerCustomer?.telephone?.slice(3) || ''}`);
+  };
+
   return (
     <View
       style={[
@@ -190,7 +204,7 @@ export const SellerCustomerDetailScreen: React.FC<
               //@ts-ignore
               options={options}
               onPressCall={openDailPaid}
-              onPressMessage={() => {}}
+              onPressMessage={onPressMessage}
             />
             <ThreadDetailSection items={FirmDetailsObj} />
             {!isEmpty(mappedCfsDivisions) && (
@@ -212,7 +226,7 @@ export const SellerCustomerDetailScreen: React.FC<
                 />
               </>
             )}
-            <ThreadDetailSection items={BottomOptionObj} />
+            {isNotSales && <ThreadDetailSection items={BottomOptionObj} />}
           </>
         )}
       </ScrollView>

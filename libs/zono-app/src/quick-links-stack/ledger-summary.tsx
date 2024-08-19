@@ -15,7 +15,7 @@ import {
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { DateRange } from '../types';
+import { DateRange, InviteUserType } from '../types';
 
 interface LedgerSummaryProps {
   dateRange: DateRange;
@@ -26,8 +26,12 @@ export const LedgerSummary: React.FC<LedgerSummaryProps> = ({ dateRange }) => {
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const transactionType = useAppSelector(getSelectedTransactionType);
   const isDistributorFlow = useAppSelector(getIsDistributorFlow);
-  const isPrincipal = useGetLoggedInUserType() === 'principal';
-  const isConditionTrue = isDistributorFlow && isPrincipal;
+  const loggedInUserType = useGetLoggedInUserType();
+  const isPrincipalOrIsCfa =
+    loggedInUserType === InviteUserType.PRINCIPAL ||
+    loggedInUserType === InviteUserType.CFA_LOWER;
+
+  const isConditionTrue = isDistributorFlow && isPrincipalOrIsCfa;
   useEffect(() => {
     fetchSummary({
       sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,

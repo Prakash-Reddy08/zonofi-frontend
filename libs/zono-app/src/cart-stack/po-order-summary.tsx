@@ -1,10 +1,11 @@
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { colors, globalStyles } from '../styles';
 import { getFormattedAmount } from '@zonofi/common';
-import { ImportSourceEnum } from '../types';
+import { ImportSourceEnum, InviteUserType } from '../types';
 import { CartActionButton } from './cart-action-button';
 import { ACTUAL_WIDTH, Strings } from '../constants';
+import { Text } from '../common';
 
 interface POOrderSummaryProps {
   orderedAmt?: number;
@@ -83,7 +84,7 @@ export const POOrderSummary: React.FC<POOrderSummaryProps> = ({
         <View
           style={{
             width:
-              selectedOrder?.modeOfOrder == ImportSourceEnum.MANUAL
+              selectedOrder?.modeOfOrder === ImportSourceEnum.MANUAL
                 ? ACTUAL_WIDTH / 3.7
                 : ACTUAL_WIDTH / 4.2,
           }}
@@ -114,7 +115,7 @@ export const POOrderSummary: React.FC<POOrderSummaryProps> = ({
         <View
           style={{
             width:
-              selectedOrder?.modeOfOrder == ImportSourceEnum.MANUAL
+              selectedOrder?.modeOfOrder === ImportSourceEnum.MANUAL
                 ? ACTUAL_WIDTH / 3.6
                 : ACTUAL_WIDTH / 4,
           }}
@@ -153,7 +154,7 @@ export const POOrderSummary: React.FC<POOrderSummaryProps> = ({
           )}
         </View>
       </View>
-      {loggedInUserType?.toLowerCase() !== 'distributor' &&
+      {loggedInUserType?.toLowerCase() !== InviteUserType.DISTRIBUTOR &&
         selectedOrder?.modeOfOrder !== ImportSourceEnum.MANUAL &&
         showAddDiscount && (
           <View style={globalStyles.alignSelfFlexEnd}>

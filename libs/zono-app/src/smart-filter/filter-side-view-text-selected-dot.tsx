@@ -5,8 +5,8 @@ import {
   StringInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import { StyleSheet, View } from 'react-native';
-import { Text } from 'react-native';
 import { colors, globalStyles } from '../styles';
+import { Text } from '../common';
 
 interface FilterSideViewTextSelectedDotProps {
   stringInputItemOptions: StringInputItemOptions[];

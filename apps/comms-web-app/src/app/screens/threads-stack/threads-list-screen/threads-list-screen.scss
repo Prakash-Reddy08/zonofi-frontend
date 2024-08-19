@@ -11,6 +11,7 @@
 
 .threads-conversation-container {
   flex: 1;
+  width: 33.23vw;
   border-left: 1px solid #dfe0e0;
   display: flex;
 }
@@ -23,11 +24,15 @@
   width: 0;
   flex: 0;
   border-left: 1px solid #dfe0e0;
-  transition: 0.3s;
+
   display: flex;
+}
+.threads-order-drawer-animation {
+  transition: 0.3s;
 }
 
 .threads-order-drawer-open {
-  width: 100%;
+  width: 48%;
+  min-width: 600px;
   flex: 1;
 }

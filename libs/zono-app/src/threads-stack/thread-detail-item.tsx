@@ -1,6 +1,5 @@
 import {
   View,
-  Text,
   TouchableOpacity,
   ActivityIndicator,
   ColorValue,
@@ -10,14 +9,14 @@ import { ReactJSXElement } from '@emotion/react/types/jsx-namespace';
 import Icon from 'react-native-easy-icon';
 import { StyleProp } from 'react-native';
 import { ViewStyle } from 'react-native';
-import { Switch } from '../common';
+import { Switch, Text } from '../common';
 
 export interface ThreadDetailItemProps {
   leftIcon: ReactJSXElement;
   rightIcon?: JSX.Element;
   descText: string;
   subDescText?: string;
-  count?: string;
+  count?: number;
   isloading?: boolean;
   showRightIcon?: boolean;
   onPress: (() => void) | false;
@@ -40,8 +39,8 @@ export const ThreadDetailItem = (props: ThreadDetailItemProps) => {
     showRightSwiper = false,
     isEnabled,
     onSwitchChange,
+    count,
   } = props;
-
   return (
     <TouchableOpacity
       activeOpacity={0.7}
@@ -104,8 +103,17 @@ export const ThreadDetailItem = (props: ThreadDetailItemProps) => {
           globalStyles.gap15,
         ]}
       >
-        {props.count && (
-          <Text style={[globalStyles.ttHovesRegular16]}>{props?.count}</Text>
+        {count !== undefined && (
+          <Text
+            style={[
+              globalStyles.ttHovesRegular16,
+              {
+                color: colors['lightTheme'].textPrimaryGrey,
+              },
+            ]}
+          >
+            {count}
+          </Text>
         )}
         {showRightIcon &&
           (props?.rightIcon ? (
