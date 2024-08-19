@@ -19,7 +19,7 @@ import {
   globalStyles,
   useFetchChannelDetails,
 } from '@zonofi/zono-app';
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import { camelCase, startCase } from 'lodash';
 import { displayDateTime, hash, titleTruncate } from '@zonofi/common';
@@ -32,7 +32,8 @@ interface ThreadItemProps {
 const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
   const navigation = useNavigation();
   const workspaceId = getWorkspaceId(store.getState());
-  const { fetchChannelDetails } = useFetchChannelDetails();
+  const { fetchChannelDetails, getChannelDetailsResponse } =
+    useFetchChannelDetails();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const [isloading, setIsloading] = useState(false);
   const isDistributor = useGetLoggedInUserType() === 'distributor';
@@ -47,7 +48,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
     dispatch(
       updateSelectedPrincipal({
         ...selectedPrincipal,
-        inviteId: data.customerId,
+        inviteId: getChannelDetailsResponse?.data?.customerId,
         principalWorkspaceId: sellerWorkspaceId,
         spaceName: sellerWorkSpaceName,
       })
@@ -55,7 +56,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
   };
 
   const handleChannelResponse = () => {
-    if (isDistributor && isCustomerThread) {
+    if (isDistributor || isCustomerThread) {
       onUpdateSelectedPrincipal();
     }
     //@ts-ignore
@@ -67,13 +68,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
 
   const onPress = useCallback(async () => {
     setIsloading(true);
-    await fetchChannelDetails(
-      data.id,
-      workspaceId,
-      sellerWorkspaceId,
-      () => handleChannelResponse(),
-      () => handleChannelResponse()
-    );
+    await fetchChannelDetails(data.id, workspaceId, sellerWorkspaceId);
   }, [
     data.id,
     fetchChannelDetails,
@@ -81,6 +76,14 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
     sellerWorkspaceId,
     workspaceId,
   ]);
+
+  useEffect(() => {
+    if (getChannelDetailsResponse.isSuccess) {
+      handleChannelResponse();
+    } else if (getChannelDetailsResponse.isError) {
+      handleChannelResponse();
+    }
+  }, [getChannelDetailsResponse]);
 
   const hashValue = hash(
     data.action || '',

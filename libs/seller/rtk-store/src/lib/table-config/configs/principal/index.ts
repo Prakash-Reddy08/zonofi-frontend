@@ -11,3 +11,4 @@ export * from './order-details-view-config';
 export * from './customer-config';
 export * from './invoice-config';
 export * from './payments-config';
+export * from './report-config';

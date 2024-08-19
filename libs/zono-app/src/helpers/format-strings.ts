@@ -1,9 +1,10 @@
 import { isEmpty } from 'lodash';
 
 export const getFormattedName = (val: string) => {
-  if (isEmpty(val)) return val;
+  if (isEmpty(val)) return '';
 
   return val
+    .replace(/\s+/g, ' ')
     .trim()
     .split(' ')
     .map(

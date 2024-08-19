@@ -11,3 +11,4 @@ export * from './track-po-config';
 export * from './track-po-details-config';
 export * from './invoice-config';
 export * from './payments-config';
+export * from './report-config';
