@@ -125,9 +125,8 @@ export const ReportsLayout = () => {
   };
 
   const selectedDateFilters = appliedFilters?.calendarInputItem
-  ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
-  : [];
-
+    ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
+    : [];
 
   useEffect(() => {
     fetchReports();
@@ -221,8 +220,6 @@ export const ReportsLayout = () => {
     }
   }, [searchText]);
 
-  
-
   const listData =
     isSearchShow && reportEnterResponse?.isSuccess
       ? reportEnterResponse?.data?.data
@@ -291,7 +288,9 @@ export const ReportsLayout = () => {
                 filter={{
                   listInputItemOptions: [
                     ListInputItemOptions.tags,
-                    ListInputItemOptions.cfaReports,
+                    currentUser === 'principal'
+                      ? ListInputItemOptions.cfaReports
+                      : ListInputItemOptions.cfaCustomers,
                   ],
                 }}
                 calendar={{

@@ -333,6 +333,19 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
         >
           Ledger
         </div>
+        <div
+          style={{
+            ...theme.fontConfig.regular,
+            color: '#808285',
+            ...globalStyles.mL14,
+            ...globalStyles.font12,
+          }}
+        >
+          {summaryData?.updatedAt &&
+            `Last updated at ${moment(new Date(summaryData?.updatedAt)).format(
+              'Do MMM, YYYY'
+            )}`}
+        </div>
         <div className="thread-summary-cards">
           {cards?.map?.((x) =>
             renderSummaryCard(x?.heading, x?.value?.toString(), x?.color)

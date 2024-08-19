@@ -293,13 +293,19 @@ export const reportsApi = Api.injectEndpoints({
           ];
 
           
-          const cfas = response?.data?.data?.map((x) => ({
-            id: x?.cfaid,
-            name: x?.cfaname,
+          const cfas = response?.data?.fulfillments?.map((x) => ({
+            id: x?.cfaIds,
+            name: x?.cfaName,
           }))?.filter(
             (obj, index, self) => index === self.findIndex((o) => o.id === obj.id)
           );
-
+         
+          const customers = response?.data?.customers?.map((x) => ({
+            id: x?.customerId,
+            name: x?.customerFirmName,
+          }))?.filter(
+            (obj, index, self) => index === self.findIndex((o) => o.id === obj.id)
+          );
 
           const cfaItems = mapDataToInputItems(
             cfas,
@@ -309,12 +315,28 @@ export const reportsApi = Api.injectEndpoints({
             false
           )?.filter((x: any) => x.value);
 
+
+          const customerItems = mapDataToInputItems(
+            customers,
+            'id',
+            'name',
+            ListInputItemOptions.cfaCustomers,
+            false
+          )?.filter((x: any) => x.value);
+
           dispatch(
             addListInputItems({
               inputItems: cfaItems,
               key: ListInputItemOptions.cfaReports,
             })
           );
+          dispatch(
+            addListInputItems({
+              inputItems: customerItems,
+              key: ListInputItemOptions.cfaCustomers,
+            })
+          );
+
 
           const tagsItems = mapDataToInputItems(
             tags,

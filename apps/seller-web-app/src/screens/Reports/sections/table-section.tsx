@@ -76,7 +76,7 @@ const TableSection: React.FC<TableSectionProps> = ({
   const getTableData = (data: CustomerCfaReport[]) => {
     return data?.map((item) => ({
       customerName: (
-        <TexWithTruncate title={item?.customername} truncateValue={20} />
+        <TexWithTruncate title={item?.customerfirmname} truncateValue={20} />
       ),
       cfa: <TexWithTruncate title={item?.cfaname} truncateValue={20} />,
       tags: getTag(item?.slot),
