@@ -206,7 +206,9 @@ export const PrincipalOrderScreen: React.FC = () => {
           status: getSelectedIds(ListInputItemOptions.orderStatus),
           customerIds: getSelectedIds(ListInputItemOptions.customers),
           importSource: getSelectedIds(ListInputItemOptions.importSource)[0],
-          tagIds: getSelectedIds(ListInputItemOptions.Ztag),
+          tagIds: getSelectedIds(ListInputItemOptions.Ztag)?.map((tagId) =>
+            Number(tagId)
+          ),
         },
         skip: pageNo,
       },
@@ -253,7 +255,9 @@ export const PrincipalOrderScreen: React.FC = () => {
           status: ['SubmittedByCustomer'],
           customerIds: getSelectedIds(ListInputItemOptions.customers),
           importSource: getSelectedIds(ListInputItemOptions.importSource)[0],
-          tagIds: getSelectedIds(ListInputItemOptions.Ztag),
+          tagIds: getSelectedIds(ListInputItemOptions.Ztag)?.map((tagId) =>
+            Number(tagId)
+          ),
         },
         skip: pageNo,
       },
@@ -300,7 +304,9 @@ export const PrincipalOrderScreen: React.FC = () => {
           status: [OrderStatusEnum.ADDING_ITEMS],
           customerIds: getSelectedIds(ListInputItemOptions.customers),
           importSource: getSelectedIds(ListInputItemOptions.importSource)[0],
-          tagIds: getSelectedIds(ListInputItemOptions.Ztag),
+          tagIds: getSelectedIds(ListInputItemOptions.Ztag)?.map((tagId) =>
+            Number(tagId)
+          ),
         },
         skip: pageNo,
       },
@@ -475,7 +481,9 @@ export const PrincipalOrderScreen: React.FC = () => {
         status: getSelectedIds(ListInputItemOptions.orderStatus),
         customerIds: getSelectedIds(ListInputItemOptions.customers),
         importSource: getSelectedIds(ListInputItemOptions.importSource)[0],
-        tagIds: getSelectedIds(ListInputItemOptions.Ztag),
+        tagIds: getSelectedIds(ListInputItemOptions.Ztag)?.map((tagId) =>
+          Number(tagId)
+        ),
       },
     };
     fetchOrderFilters(body);

@@ -149,7 +149,9 @@ export const ordersApi = Api.injectEndpoints({
               })
             );
             const tagInputItems = mapDataToInputItems(
-              response?.data?.tags,
+              response?.data?.tags?.map((tag) => {
+                return { ...tag, tagId: tag?.tagId?.toString() };
+              }),
               'tagId',
               'tagName',
               ListInputItemOptions.Ztag
