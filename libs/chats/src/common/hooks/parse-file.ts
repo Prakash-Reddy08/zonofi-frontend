@@ -112,12 +112,8 @@ export const useParseFile = (sellerWorkspaceId: string) => {
       const multilineAlphabetRegex = /^(?=.*[a-zA-Z]).+$/m;
       const isValidTextLength =
         parsedText.replace(/[^a-zA-Z]/g, '')?.length > 2;
+        
       if (multilineAlphabetRegex.test(parsedText) && isValidTextLength) {
-        console.log(
-          parsedText,
-          multilineAlphabetRegex,
-          parsedText.replace(/[^a-zA-Z]/g, '')
-        );
         onSuccess(parsedText);
       } else {
         console.log('empty or wrong parsed text', parsedText);

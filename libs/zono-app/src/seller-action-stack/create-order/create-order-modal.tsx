@@ -2,7 +2,6 @@ import React, { Ref, useState } from 'react';
 import {
   TouchableOpacity,
   View,
-  Dimensions,
   ActivityIndicator,
 } from 'react-native';
 import {
