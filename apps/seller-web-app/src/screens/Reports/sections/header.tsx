@@ -67,7 +67,13 @@ export const Header: React.FC<HeaderProps> = ({
       const blob = new Blob([downloadCfaReportsResponse?.data], {
         type: 'text/csv',
       });
-      const filename = `${'dsnjc'}.csv`;
+      const filename = `${
+        loggedInUserType === 'principal' ? 'cfa' : 'customer'
+      }_sales_order_report_from_${moment(
+        reportsData.dateSelectionRange.startDate
+      ).format('DD-MM-YYYY')}_to_${moment(
+        reportsData.dateSelectionRange.endDate
+      ).format('DD-MM-YYYY')}.csv`;
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
@@ -194,10 +200,12 @@ export const Header: React.FC<HeaderProps> = ({
               startDate: moment(reportsData?.dateSelectionRange?.startDate)
                 .format('YYYY-MM-DD')
                 .toString(),
+              isSeller: loggedInUserType === 'principal' ? true : false,
               sellerWorkspaceId,
               ...(loggedInUserType === 'principal'
                 ? {
-                    cfaIds: getSelectedIds(ListInputItemOptions.cfa) ?? [],
+                    cfaIds:
+                      getSelectedIds(ListInputItemOptions.cfaReports) ?? [],
                   }
                 : { inviteIds: [] }),
             });
