@@ -388,3 +388,29 @@ export interface ReportDownloadRequest {
   inviteIds?: string[];
   cfaIds?: string[];
 }
+
+export interface LedgerSummaryReportsRequest {
+  inviteIds: string[];
+  sellerWorkspaceId: string;
+  pageNo: number;
+  pageSize: number;
+}
+
+export interface Records {
+  sellerworkspaceid: string;
+  inviteId: string;
+  outstandingAmt: string;
+  creditLimit: string;
+  overdueAmt: string;
+  availableLimit: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface LedgerSummaryReportsResponse {
+  startRecord: number;
+  endRecord: number;
+  totalRecords: number;
+  data: Records[];
+}
+
