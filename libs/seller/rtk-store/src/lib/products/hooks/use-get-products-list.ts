@@ -11,14 +11,14 @@ import {
   StringInputItemOptions,
 } from '../../filter';
 import { useAppSelector } from '../../root';
-import { FetchProductsParams, ProductVariants } from '../model';
+import { ProductsRequest, ProductVariants } from '../model';
 import { getSelectedPrincipalAccount } from '../../user-preference';
 import { getSelectedChipCategory } from '../slice';
 import { useGetLoggedInUserType } from '../../helpers';
 import { getWorkspaceId } from '../../workspace';
 
 interface useGetProductsListProps {
-  fetchProducts: (options: FetchProductsParams) => void;
+  fetchProducts: (options: ProductsRequest) => void;
   fetchProductsResponse: any;
   pageNo: number;
   resetPageNo: () => void;
@@ -48,10 +48,10 @@ export const useGetProductsList = ({
   const getData = (filter: {
     inventoryFilter: string;
     stockFilter: string;
-    divisionIds: (string | number)[];
-    cfaIds: (string | number)[];
+    divisionIds: string[];
+    cfaIds: string[];
     statusFilter: string;
-    collectionIds: (string | number)[];
+    collectionIds: string[];
     skuCode: string;
     categoryCodes: string[];
   }) => {
@@ -97,7 +97,6 @@ export const useGetProductsList = ({
         pageNo: pageNo,
         pageSize: 20,
         customerId: selectedPrincipal?.inviteId || customerId || '',
-        cfaId: cfaId,
       },
       body: {
         searchKey: searchKey,
@@ -112,13 +111,15 @@ export const useGetProductsList = ({
         ...(isNotDistributor
           ? { customerId: selectedPrincipal?.inviteId || customerId || '' }
           : {}),
+        cfaIds: cfaId ? [cfaId] : [],
       },
       dispatchFilter: false,
     });
   };
 
   const getSelectedIds = (filter: InputItem[]) =>
-    filter?.filter((item) => item.selected).map((item) => item.id) || [];
+    filter?.filter((item) => item.selected).map((item) => item.id as string) ||
+    [];
 
   const getSelectedSchemeTypes = (filter: InputItem[]) =>
     filter

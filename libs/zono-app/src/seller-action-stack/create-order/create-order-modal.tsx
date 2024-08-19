@@ -11,6 +11,7 @@ import {
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
 import {
+  ACTUAL_WIDTH,
   BottomSheetModalWrapper,
   ErrorVariants,
   SVGS,
@@ -42,11 +43,10 @@ interface CreateOrderModalProps {
   onClose: () => void;
 }
 
-const { width } = Dimensions.get('screen');
 // Configuration object for ImagePicker
 const imagePickerConfig = {
-  width: width * 0.5,
-  height: width * 0.5,
+  width: ACTUAL_WIDTH * 0.5,
+  height: ACTUAL_WIDTH * 0.5,
   cropping: false,
   freeStyleCropEnabled: true,
   mediaType: 'photo',
