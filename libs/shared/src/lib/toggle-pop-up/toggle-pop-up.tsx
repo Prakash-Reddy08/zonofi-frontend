@@ -43,8 +43,8 @@ export const TogglePopUp: React.FC<TogglePopUpProps> = ({
                   ? '#33A7E8'
                   : '#ca3530'
                 : modal
-                ? '#33A7E8'
-                : colors.manatee.color
+                ? colors.vividSkyBlue.color
+                : '#707D92' 
             }
           />
         </View>
@@ -54,7 +54,7 @@ export const TogglePopUp: React.FC<TogglePopUpProps> = ({
       on={['focus', 'hover']}
       onClose={() => setModal(false)}
       position={['bottom right', 'bottom right']}
-      contentStyle={{ zIndex: 4200000 }}
+      contentStyle={{ zIndex: 0 }}
     >
       <View
         style={{
