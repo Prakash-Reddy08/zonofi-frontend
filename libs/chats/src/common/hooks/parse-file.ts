@@ -62,7 +62,6 @@ export const useParseFile = (sellerWorkspaceId: string) => {
           onSuccess(response);
         });
     } catch (error) {
-      console.error(error);
       onError && onError();
     }
   };
@@ -77,17 +76,21 @@ export const useParseFile = (sellerWorkspaceId: string) => {
     try {
       const ext = contentType.split('/')[1];
       let filePath = fileSource;
+
       if (fileSource.startsWith('http')) {
         filePath = `${ReactNativeBlobUtil.fs.dirs.CacheDir}/temp.${ext}`;
+
         await ReactNativeBlobUtil.config({
           fileCache: true,
           path: filePath,
         }).fetch('GET', fileSource);
       }
 
+      // Prepare API request
       const apiUrl = `${getConfigValue(
         'API_ENDPOINT'
       )}hub/bot/api/v1/parse-file?sellerWorkspaceId=${sellerWorkspaceId}`;
+
       const response = await ReactNativeBlobUtil.fetch(
         'POST',
         apiUrl,
@@ -105,26 +108,19 @@ export const useParseFile = (sellerWorkspaceId: string) => {
           },
         ]
       );
-
       const responseJson = await response.json();
       const parsedText = responseJson?.parsedText;
-      // regex to check if alteast there is alphabet in multiline text
+
       const multilineAlphabetRegex = /^(?=.*[a-zA-Z]).+$/m;
       const isValidTextLength =
         parsedText.replace(/[^a-zA-Z]/g, '')?.length > 2;
+
       if (multilineAlphabetRegex.test(parsedText) && isValidTextLength) {
-        console.log(
-          parsedText,
-          multilineAlphabetRegex,
-          parsedText.replace(/[^a-zA-Z]/g, '')
-        );
         onSuccess(parsedText);
       } else {
-        console.log('empty or wrong parsed text', parsedText);
         onError?.();
       }
     } catch (error) {
-      console.log(error);
       onError && onError();
     }
     setIsLoading(false);
