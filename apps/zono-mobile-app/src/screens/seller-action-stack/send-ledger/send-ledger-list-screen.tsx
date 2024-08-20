@@ -1,20 +1,48 @@
-import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
+import { useCallback, useState } from 'react';
+import { View, TouchableOpacity } from 'react-native';
 import {
   ACTUAL_WIDTH,
+  Divider,
+  SVGS,
   Strings,
   TopHeader,
   colors,
   globalStyles,
+  Text,
+  LedgerView,
 } from '@zonofi/zono-app';
+import moment from 'moment';
+import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 import { SellerActionStackNavProps } from 'apps/zono-mobile-app/src/navigation';
-import { View, Text } from 'react-native';
-import { Divider } from 'react-native-paper';
+import { DatePickerModal } from 'react-native-paper-dates';
 
 export const SendLedgerScreen: React.FC<
   SellerActionStackNavProps<'SendLedgerScreen'>
 > = ({ navigation, route }) => {
   const channel = useAppSelector(getCurrentChannel);
   const { channelName } = channel || {};
+
+  const [openDateRange, setOpenDateRange] = useState(false);
+  const [dateRange, setDateRange] = useState<{
+    startDate: string;
+    endDate: string;
+  }>({
+    startDate: moment().subtract(30, 'days').toString(),
+    endDate: moment().endOf('day').toString(),
+  });
+
+  const onDismiss = useCallback(() => {
+    setOpenDateRange(false);
+  }, [setOpenDateRange]);
+
+  const onConfirm = useCallback(
+    //@ts-ignore
+    ({ startDate, endDate }) => {
+      setOpenDateRange(false);
+      setDateRange({ startDate: startDate, endDate: endDate });
+    },
+    [setOpenDateRange, setDateRange]
+  );
 
   return (
     <View
@@ -35,25 +63,52 @@ export const SendLedgerScreen: React.FC<
       <View
         style={[
           globalStyles.pV12,
+          globalStyles.pH16,
+          globalStyles.flexRowAlCenterJcSpaceBetn,
           {
             backgroundColor: colors['lightTheme'].white,
           },
         ]}
       >
-        <Text
-          style={[
-            globalStyles.ttHovesDemiBold14,
-            globalStyles.pH16,
-            {
-              color: colors['lightTheme'].brandiesBlue,
-            },
-          ]}
+        <View style={[globalStyles.flexRowAlCenter]}>
+          <SVGS.CalendarIcon />
+          <Text
+            style={[
+              globalStyles.ttHovesMedium14,
+              {
+                color: colors['lightTheme'].black,
+              },
+            ]}
+          >
+            {`  ${Strings.X.replace(
+              'X',
+              `${moment(dateRange.startDate).format('MMMM DD YYYY')} - ${moment(
+                dateRange.endDate
+              ).format('MMMM DD YYYY')}`
+            )}`}
+          </Text>
+        </View>
+
+        <TouchableOpacity
+          activeOpacity={0.7}
+          onPress={() => {
+            setOpenDateRange(true);
+          }}
         >
-          {Strings.CHANGE}
-        </Text>
+          <Text
+            style={[
+              globalStyles.ttHovesDemiBold14,
+              {
+                color: colors['lightTheme'].brandiesBlue,
+              },
+            ]}
+          >
+            {Strings.CHANGE}
+          </Text>
+        </TouchableOpacity>
       </View>
 
-      <View style={[globalStyles.p16]}>
+      <View style={[globalStyles.pH16, globalStyles.mB10, globalStyles.mT14]}>
         <Text
           style={[
             globalStyles.ttHovesDemiBold10,
@@ -66,6 +121,24 @@ export const SendLedgerScreen: React.FC<
           {Strings.Transactions}
         </Text>
       </View>
+
+      <LedgerView
+        dateRange={dateRange}
+        containerStyle={globalStyles.pH18}
+        shimmerWidth={ACTUAL_WIDTH * 0.9}
+        chipsRequired={false}
+        screen="thread"
+      />
+      <DatePickerModal
+        locale="en"
+        mode="range"
+        visible={openDateRange}
+        onDismiss={onDismiss}
+        startDate={moment(dateRange.startDate).toDate()}
+        endDate={moment(dateRange.endDate).toDate()}
+        onConfirm={onConfirm}
+        saveLabel="apply"
+      />
     </View>
   );
 };

@@ -12,6 +12,7 @@ import {
   BottomSheetModalWrapper,
   EmptyStateView,
   LedgerPaymentDetails,
+  ListShimmerLoader,
   Text,
 } from '../common';
 import { SVGS } from '../assets';
@@ -32,13 +33,27 @@ import moment from 'moment';
 import _ from 'lodash';
 import { FlashList } from '@shopify/flash-list/src';
 import { DateRange } from '../types';
-import { ACTUAL_HEIGHT } from '../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
 
 interface LedgerViewProps {
   dateRange: DateRange;
+  paddingTop?: number;
+  shimmerWidth?: number;
+  shimmerHeight?: number;
+  containerStyle?: any;
+  chipsRequired?: boolean;
+  screen?: string;
 }
 
-export const LedgerView: React.FC<LedgerViewProps> = ({ dateRange }) => {
+export const LedgerView: React.FC<LedgerViewProps> = ({
+  dateRange,
+  paddingTop,
+  shimmerWidth = ACTUAL_WIDTH * 0.95,
+  shimmerHeight = ACTUAL_HEIGHT * 0.1,
+  containerStyle,
+  chipsRequired = true,
+  screen = '',
+}) => {
   const [refreshing, setRefreshing] = React.useState(false);
 
   const onRefresh = React.useCallback(() => {
@@ -101,13 +116,20 @@ export const LedgerView: React.FC<LedgerViewProps> = ({ dateRange }) => {
         : [...ledgerList];
     }
     const sortedData = ledgerListData ? [...ledgerListData] : [];
+
     const sortFunctions = {
-      date: (a, b) =>
+      date: (
+        a: { transactionDate: string | number | Date },
+        b: { transactionDate: string | number | Date }
+      ) =>
         new Date(a?.transactionDate)?.getTime() -
         new Date(b?.transactionDate)?.getTime(),
-      credited: (a, b) => b?.creditAmount - a?.creditAmount,
-      debited: (a, b) => b?.debitAmount - a?.debitAmount,
-      balance: (a, b) => b?.balance - a?.balance,
+      credited: (a: { creditAmount: number }, b: { creditAmount: number }) =>
+        b?.creditAmount - a?.creditAmount,
+      debited: (a: { debitAmount: number }, b: { debitAmount: number }) =>
+        b?.debitAmount - a?.debitAmount,
+      balance: (a: { balance: number }, b: { balance: number }) =>
+        b?.balance - a?.balance,
     };
     if (sortField?.field) {
       sortedData?.sort(sortFunctions[sortField?.field]);
@@ -115,7 +137,6 @@ export const LedgerView: React.FC<LedgerViewProps> = ({ dateRange }) => {
         sortedData?.reverse();
       }
     }
-
     setLedgerList(sortedData);
   }, [sortField, pageNo]);
 
@@ -231,17 +252,13 @@ export const LedgerView: React.FC<LedgerViewProps> = ({ dateRange }) => {
 
   return (
     <>
-      <TransactionChips />
+      {chipsRequired && <TransactionChips />}
       {ledgerList?.length === 0 && config.loading ? (
-        <View
-          style={[
-            globalStyles.flexColAlCenterJcCenter,
-            globalStyles.flex1,
-            { height: ACTUAL_HEIGHT * 0.5 },
-          ]}
-        >
-          <ActivityIndicator size={'large'} />
-        </View>
+        <ListShimmerLoader
+          paddingTop={paddingTop}
+          height={shimmerHeight}
+          width={shimmerWidth}
+        />
       ) : (
         <FlashList
           data={ledgerList}
@@ -253,7 +270,7 @@ export const LedgerView: React.FC<LedgerViewProps> = ({ dateRange }) => {
             config.paginatedLoading && <ActivityIndicator size={'large'} />
           }
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={globalStyles.pH12}
+          contentContainerStyle={containerStyle}
           ListEmptyComponent={() => (
             <EmptyStateView
               icon={<SVGS.NoProduct />}

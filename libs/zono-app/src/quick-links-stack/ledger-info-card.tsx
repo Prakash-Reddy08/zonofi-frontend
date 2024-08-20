@@ -88,11 +88,12 @@ const LedgerInfoCardView: React.FC<LedgerInfoCardProps> = ({
     }
   };
 
-  const getInvoiceChip = (item) => {
+  const getInvoiceChip = (item: PartyAccountBook) => {
     return (
       <View
         style={[
           globalStyles.pH4,
+          globalStyles.pV2,
           globalStyles.borderRd2,
           globalStyles.flexRowAlCenterJcCenter,
           {
@@ -227,8 +228,8 @@ const LedgerInfoCardView: React.FC<LedgerInfoCardProps> = ({
             >
               <Text
                 style={[
-                  { color: colors['lightTheme'].textFour },
-                  fonts.ttHovesMedium,
+                  { color: colors['lightTheme'].brandiesBlue },
+                  globalStyles.ttHovesDemiBold12,
                 ]}
               >
                 {Strings.VIEW_DETS}

@@ -894,5 +894,6 @@
   "UPLOAD_CSV": "Upload CSV File",
   "BROWSE_CATALOGUE": "Browse catalogue & order",
   "SEND_LEDGER": "Send Ledger",
-  "CHANGE": "Change"
+  "CHANGE": "Change",
+  "X": "X"
 }
