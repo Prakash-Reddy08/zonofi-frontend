@@ -447,6 +447,7 @@ export const UploadedBulkFileView: React.FC = () => {
           </View>
         );
       case 'success':
+      case 'successful':
         return (
           <View
             style={{
