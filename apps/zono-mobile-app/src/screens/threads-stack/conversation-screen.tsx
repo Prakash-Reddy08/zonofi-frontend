@@ -123,6 +123,12 @@ export const ConversationScreen: React.FC<
         case ChatActionType.SEND_ORDERS:
           ref?.current?.onCreateOrder();
           break;
+        case ChatActionType.SEND_LEDGER:
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+            screen: ZONOAPPROUTES.SEND_LEDGER_SCREEN,
+          });
+          break;
         default:
           break;
       }

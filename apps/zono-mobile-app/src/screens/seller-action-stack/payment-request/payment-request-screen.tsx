@@ -11,7 +11,7 @@ import {
   globalStyles,
 } from '@zonofi/zono-app';
 import { getCurrentChannel, store } from '@zonofi/seller-rtk-store';
-import { SellerActionStackNavProps } from '../../../navigation';
+import { SellerActionStackNavProps } from 'apps/zono-mobile-app/src/navigation';
 
 // Constants for styling
 const SLIDER_MARGIN = 25;
