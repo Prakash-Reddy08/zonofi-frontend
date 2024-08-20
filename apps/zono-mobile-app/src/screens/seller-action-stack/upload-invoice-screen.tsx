@@ -460,12 +460,11 @@ export const UploadInvoiceScreen: React.FC<
             Encoding.BASE_64
           );
 
-          const fileStat = await ReactNativeBlobUtil.fs.stat(file.uri);
           onUpdateUploadedFiles({
-            type: file?.type || fileStat.type,
+            type: file?.type,
             path: file?.uri,
-            name: fileStat?.filename,
-            size: fileStat?.size,
+            name: file?.name,
+            size: file?.size,
             file: fileData,
           });
         } catch (err) {

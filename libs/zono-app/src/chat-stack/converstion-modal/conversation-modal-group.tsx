@@ -58,7 +58,12 @@ export const ConversationModalGroup = forwardRef(
     const { channelId, sellerWorkspaceId, customerId } =
       useGetCurrentChannelData();
 
-    const onUploadInvoiceNavigate = (file: { uri: string; type: string }) => {
+    const onUploadInvoiceNavigate = (file: {
+      uri: string;
+      type: string;
+      size: number;
+      name: string;
+    }) => {
       uploadInvoiceModalRef.current?.dismiss();
       navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
         screen: ZONOAPPROUTES.UPLOAD_INVOICE_SCREEN,
@@ -74,9 +79,19 @@ export const ConversationModalGroup = forwardRef(
 
     const { onCameraOpen, onGalleryOpen, onDocumentOpen } = useGetMediaActions({
       onUploadPic: (media) =>
-        onUploadInvoiceNavigate({ uri: media?.path, type: media?.mime }),
+        onUploadInvoiceNavigate({
+          uri: media?.path,
+          type: media?.mime,
+          size: media?.size,
+          name: media?.filename,
+        }),
       onUploadDoc: (doc) => {
-        onUploadInvoiceNavigate({ uri: doc?.[0]?.uri, type: doc?.[0]?.type });
+        onUploadInvoiceNavigate({
+          uri: doc?.[0]?.uri,
+          type: doc?.[0]?.type,
+          size: doc[0]?.size,
+          name: doc[0]?.name,
+        });
       },
       onClose: () => uploadInvoiceModalRef.current?.dismiss(),
     });
