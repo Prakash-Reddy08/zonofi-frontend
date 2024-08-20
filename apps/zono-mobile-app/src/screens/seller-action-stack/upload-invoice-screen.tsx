@@ -208,7 +208,7 @@ export const UploadInvoiceScreen: React.FC<
 
   const onUpdateUploadedFiles = (newFile: UploadFile) => {
     console.log('newFile-------->', newFile);
-    const fileSize = getFileSize(newFile?.size);
+    const fileSize = getFileSize(newFile?.size || 0);
     if (fileSize?.size > 5 && fileSize?.unit === 'mb') {
       dispatch(
         showToast({
@@ -467,16 +467,16 @@ export const UploadInvoiceScreen: React.FC<
             file.uri,
             Encoding.BASE_64
           );
-          console.log('File data read successfully:-------->', fileData);
-
-          const fileStat = await ReactNativeBlobUtil.fs.stat(file.uri);
-          console.log('File stat retrieved:-------->', fileStat);
+          // console.log('File data read successfully:-------->', fileData);
+          console.log('File uri-------->;', file.uri);
+          // const fileStat = await ReactNativeBlobUtil.fs.stat(file.uri);
+          // console.log('File stat retrieved:-------->', fileStat);
 
           onUpdateUploadedFiles({
-            type: file?.type || fileStat.type,
+            type: file?.type,
             path: file?.uri,
-            name: fileStat?.filename,
-            size: fileStat?.size,
+            name: file?.name,
+            size: file?.size,
             file: fileData,
           });
         } catch (err) {
