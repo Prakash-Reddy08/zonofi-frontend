@@ -178,10 +178,11 @@ export const ConversationScreen: React.FC<
   return (
     <>
       <Conversation
-        onOpenDetails={() =>
+        onOpenDetails={() => {
+          dispatch(closeChatActionDrawer());
           //@ts-ignore
-          navigation.navigate(ZONOAPPROUTES.THREAD_DETAILS)
-        }
+          navigation.navigate(ZONOAPPROUTES.THREAD_DETAILS);
+        }}
         onGoBack={onGoBack}
         navigateToIssueThread={(threadId) =>
           dispatch(updateCurrentChannel(threadId))
