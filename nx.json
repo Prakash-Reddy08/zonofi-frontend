@@ -3,9 +3,10 @@
   "generators": {
     "@nx/react": {
       "application": {
+        "babel": true,
         "style": "none",
         "linter": "eslint",
-        "babel": true
+        "bundler": "webpack"
       },
       "component": {
         "style": "none"
@@ -64,6 +65,9 @@
         "^production",
         {
           "env": "NX_MF_DEV_SERVER_STATIC_REMOTES"
+        },
+        {
+          "env": "NX_MF_DEV_REMOTES"
         }
       ]
     }
