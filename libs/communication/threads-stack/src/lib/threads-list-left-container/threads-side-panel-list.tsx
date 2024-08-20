@@ -16,7 +16,6 @@ import {
   useFilterCustomerThreadMutation,
   getUserData,
   Enquiry,
-  useLazyGetChannelDetailsQuery,
   getCurrentChannelId,
 } from '@zonofi/seller-rtk-store';
 import { orderTags } from './threads-side-panel-header';
@@ -24,6 +23,7 @@ import { orderTags } from './threads-side-panel-header';
 import { SHARED_SVGS, ThemeContext, globalStyles } from '@zonofi/shared';
 import { List } from '@mui/material';
 import _ from 'lodash';
+import { useGetChannelDetails } from '@zonofi/chats-web';
 
 interface ThreadsSidePanelListProps {
   selectedIds: string[];
@@ -115,23 +115,15 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
   }, [filteredCustomerThreadResponse]);
   const currentChannelId = useAppSelector(getCurrentChannelId);
 
-  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-
-  const [getChannelDetails] = useLazyGetChannelDetailsQuery();
+  const { getChannelDetails } = useGetChannelDetails({});
 
   const fetchChannelDetails = () => {
-    getChannelDetails({
-      channelId: currentChannelId,
-      workspaceId,
-      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-    });
+    getChannelDetails(currentChannelId);
   };
-
 
   useEffect(() => {
     fetchChannelDetails();
   }, [currentChannelId]);
-
 
   const data =
     !_.isUndefined(filteredThreadData) && threadTabNavigationValue === 'THC'
