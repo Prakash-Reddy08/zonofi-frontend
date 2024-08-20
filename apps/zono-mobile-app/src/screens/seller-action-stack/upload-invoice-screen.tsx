@@ -19,7 +19,6 @@ import {
   useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/seller-rtk-store';
 import {
-  ACTUAL_WIDTH,
   DocumentView,
   Encoding,
   InvoiceInputs,
@@ -40,31 +39,15 @@ import {
 } from '@zonofi/zono-app';
 import { isEmpty, isUndefined } from 'lodash';
 import React from 'react';
-import {
-  ScrollView,
-  TouchableOpacity,
-  View
-} from 'react-native';
+import { ScrollView, TouchableOpacity, View } from 'react-native';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import Icon from 'react-native-easy-icon';
-import {
-  Image as CropRectImage,
-} from 'react-native-image-crop-picker';
-
+import { Image as CropRectImage } from 'react-native-image-crop-picker';
 import moment from 'moment';
-import {
-  DocumentPickerResponse,
-} from 'react-native-document-picker';
+import { DocumentPickerResponse } from 'react-native-document-picker';
 import { v4 as uuidv4 } from 'uuid';
 import { SellerActionStackNavProps } from '../../navigation';
 import { useGetMediaActions } from '@zonofi/chats-native';
-
-const pickerProps = {
-  width: ACTUAL_WIDTH * 0.5,
-  height: ACTUAL_WIDTH * 0.5,
-  cropping: false,
-  freeStyleCropEnabled: true,
-};
 
 const initialInvoiceDetails: UploadInvoiceInputs = {
   orderNumbers: {
@@ -104,6 +87,7 @@ export const UploadInvoiceScreen: React.FC<
   }, []);
 
   const onUploadPic = async (media: CropRectImage) => {
+    console.log('onUploadPic-------->', media);
     onCloseUploadInvoiceModal();
     const fileData = await ReactNativeBlobUtil.fs.readFile(
       media?.path,
@@ -117,36 +101,35 @@ export const UploadInvoiceScreen: React.FC<
       file: fileData,
     });
   };
-  const onUploadDoc = React.useCallback(
-    async (response: DocumentPickerResponse[]) => {
-      onCloseUploadInvoiceModal();
-      try {
-        const fileData = await ReactNativeBlobUtil.fs.readFile(
-          response?.[0]?.uri,
-          Encoding.BASE_64
-        );
-        onUpdateUploadedFiles({
-          type: response?.[0]?.type,
-          path: response?.[0]?.uri,
-          size: response?.[0]?.size,
-          name: response?.[0]?.name,
-          file: fileData,
-        });
-      } catch (err) {
-        dispatch(
-          showToast({
-            type: ErrorVariants.DANGER,
-            message: 'Something went wrong!',
-            canDisplay: true,
-            responseStatus: '',
-          })
-        );
 
-        console.error(err);
-      }
-    },
-    []
-  );
+  const onUploadDoc = async (response: DocumentPickerResponse[]) => {
+    console.log('onUploadDoc-------->', response);
+    onCloseUploadInvoiceModal();
+    try {
+      const fileData = await ReactNativeBlobUtil.fs.readFile(
+        response?.[0]?.uri,
+        Encoding.BASE_64
+      );
+      onUpdateUploadedFiles({
+        type: response?.[0]?.type,
+        path: response?.[0]?.uri,
+        size: response?.[0]?.size,
+        name: response?.[0]?.name,
+        file: fileData,
+      });
+    } catch (err) {
+      dispatch(
+        showToast({
+          type: ErrorVariants.DANGER,
+          message: 'Something went wrong!',
+          canDisplay: true,
+          responseStatus: '',
+        })
+      );
+
+      console.error(err);
+    }
+  };
 
   const onCloseUploadInvoiceModal = () => {
     uploadInvoiceModalRef.current?.close();
@@ -224,6 +207,7 @@ export const UploadInvoiceScreen: React.FC<
   };
 
   const onUpdateUploadedFiles = (newFile: UploadFile) => {
+    console.log('newFile-------->', newFile);
     const fileSize = getFileSize(newFile?.size);
     if (fileSize?.size > 5 && fileSize?.unit === 'mb') {
       dispatch(
@@ -374,6 +358,7 @@ export const UploadInvoiceScreen: React.FC<
 
   React.useEffect(() => {
     if (!isEmpty(uploadedFiles)) {
+      console.log('uploadedFiles-------->');
       setIsFileParsing(true);
       // onFileUpload();
       const activity = {
@@ -470,26 +455,38 @@ export const UploadInvoiceScreen: React.FC<
   }, [route?.params]);
 
   React.useEffect(() => {
+    console.log('useEffect route-------->', route);
     if (route.params?.file) {
       const file = route.params?.file;
+      console.log('useEffect file-------->', file);
 
       const updatedUploadedFile = async () => {
-        const fileData = await ReactNativeBlobUtil.fs.readFile(
-          file.uri,
-          Encoding.BASE_64
-        );
-        const fileStat = await ReactNativeBlobUtil.fs.stat(file.uri);
-        onUpdateUploadedFiles({
-          type: file?.type || fileStat.type,
-          path: file?.uri,
-          name: fileStat?.filename,
-          size: fileStat?.size,
-          file: fileData,
-        });
+        try {
+          console.log('Starting file read operation-------->');
+          const fileData = await ReactNativeBlobUtil.fs.readFile(
+            file.uri,
+            Encoding.BASE_64
+          );
+          console.log('File data read successfully:-------->', fileData);
+
+          const fileStat = await ReactNativeBlobUtil.fs.stat(file.uri);
+          console.log('File stat retrieved:-------->', fileStat);
+
+          onUpdateUploadedFiles({
+            type: file?.type || fileStat.type,
+            path: file?.uri,
+            name: fileStat?.filename,
+            size: fileStat?.size,
+            file: fileData,
+          });
+        } catch (err) {
+          console.log('Error reading file:-------->', err);
+        }
       };
+
       updatedUploadedFile();
     }
-  }, [route?.params?.file]);
+  }, [route.params?.file]);
 
   const InvoiceDocument = () => (
     <View
