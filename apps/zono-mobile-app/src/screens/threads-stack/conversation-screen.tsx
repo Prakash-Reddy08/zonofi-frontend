@@ -1,6 +1,7 @@
 import {
   Conversation,
   useCreateIssueThread,
+  useGetChannelDetails,
   useGetCurrentChannelData,
 } from '@zonofi/chats-native';
 import { ChatActionType, MessageEnvelope } from '@zonofi/common';
@@ -15,7 +16,6 @@ import {
   useAppSelector,
   getSelectedMessage,
   useGetLoggedInUserType,
-  getWorkspaceId,
   updateSelectedMessage,
   updateShowLoader,
 } from '@zonofi/seller-rtk-store';
@@ -25,7 +25,6 @@ import {
   InviteUserType,
   Strings,
   ZONOAPPROUTES,
-  useFetchChannelDetails,
 } from '@zonofi/zono-app';
 import { ThreadsStackNavProps } from '../../navigation';
 import React, { useEffect } from 'react';
@@ -36,15 +35,17 @@ export const ConversationScreen: React.FC<
   const ref = React.useRef<ConversationModalRef>(null);
 
   // Hooks
-  const { sellerWorkspaceId, type } = useGetCurrentChannelData();
+  const { type } = useGetCurrentChannelData();
   const loggedInUser = useGetLoggedInUserType();
-  const { fetchChannelDetails } = useFetchChannelDetails();
+  const { getChannelDetails } = useGetChannelDetails({
+    onSuccess: () => onCloseModal(),
+    onError: () => onCloseModal(),
+  });
 
   // Selectors
   const chatActions = useAppSelector(getChatActionDrawer);
   const { open, type: actionType, entityId, customerId } = chatActions;
   const { action, envelope } = useAppSelector(getSelectedMessage) || {};
-  const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
   // Derived State
@@ -58,15 +59,7 @@ export const ConversationScreen: React.FC<
 
   const { issueByDistributor } = useCreateIssueThread(
     envelope as MessageEnvelope,
-    (id = '') => {
-      fetchChannelDetails(
-        id,
-        workspaceId,
-        sellerWorkspaceId || workspaceId,
-        () => onCloseModal(),
-        () => onCloseModal()
-      );
-    }
+    (id = '') => getChannelDetails(id)
   );
 
   useEffect(() => {
@@ -161,19 +154,16 @@ export const ConversationScreen: React.FC<
     }
   }, [action]);
 
-  const onUpdateSelectedPrincipal = () => {
-    dispatch(
-      updateSelectedPrincipal({
-        ...selectedPrincipal,
-        inviteId: '',
-        principalWorkspaceId: '',
-        spaceName: '',
-      })
-    );
-  };
   const onGoBack = () => {
     if (isDistributor || isCustomerThread) {
-      onUpdateSelectedPrincipal();
+      dispatch(
+        updateSelectedPrincipal({
+          ...selectedPrincipal,
+          inviteId: '',
+          principalWorkspaceId: '',
+          spaceName: '',
+        })
+      );
     }
     dispatch(updateCurrentChannel(''));
     dispatch(closeChatActionDrawer());

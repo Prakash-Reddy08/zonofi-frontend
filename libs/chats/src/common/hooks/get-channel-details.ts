@@ -1,4 +1,5 @@
 import {
+  ChannelDetails,
   dispatch,
   getSelectedPrincipalAccount,
   getWorkspaceId,
@@ -8,13 +9,16 @@ import {
   useAppSelector,
   useLazyGetChannelDetailsQuery,
 } from '@zonofi/seller-rtk-store';
+import { usePubNub } from 'pubnub-react';
+import { updateLastVisitTimetoken } from '../functions';
 
 interface GetChannelDetailsProps {
-  onSuccess: () => void;
+  onSuccess?: (data?: ChannelDetails) => void;
   onError?: () => void;
 }
 
 export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
+  const pubnub = usePubNub();
   const { onSuccess, onError } = props;
   const workspaceId = getWorkspaceId(store.getState());
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -24,6 +28,7 @@ export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
     try {
       dispatch(updateCurrentChannel(channelId));
       dispatch(updateUnreadMessageCount({ [channelId]: { count: 0 } }));
+      updateLastVisitTimetoken(pubnub, channelId);
       fetch({
         channelId: channelId,
         workspaceId: workspaceId,
@@ -32,7 +37,7 @@ export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
       })
         .unwrap()
         .then((data) => {
-          onSuccess();
+          onSuccess && onSuccess(data);
         })
         .catch((error) => {
           onError && onError();
@@ -42,5 +47,9 @@ export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
     }
   };
 
-  return { getChannelDetails, channelDetails: response.data };
+  return {
+    getChannelDetails,
+    channelDetails: response.data,
+    channelDetailsIsLoading: response?.isLoading || response?.isFetching,
+  };
 };
