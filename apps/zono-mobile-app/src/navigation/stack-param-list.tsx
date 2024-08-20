@@ -718,6 +718,8 @@ export type SellerActionStackParamList = {
     file?: {
       uri: string;
       type: string;
+      size: number;
+      name: string;
     };
   };
   PaymentRequestScreen: { initialPage?: number };

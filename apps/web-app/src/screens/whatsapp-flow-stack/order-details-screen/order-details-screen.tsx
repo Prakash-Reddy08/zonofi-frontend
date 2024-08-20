@@ -300,15 +300,17 @@ export const OrderDetailsScreen: React.FC = () => {
     if (notifyToBuyerResponse?.isSuccess) {
       let skuCount = 0;
       if (isPoFile) {
-        skuCount = Math.max(
-          Number(fetchPoFileResponse?.data?.skuCount),
-          editOrderResponse?.data?.order?.skucount
-        );
+        if (editOrderResponse?.data) {
+          skuCount = editOrderResponse?.data?.order?.skucount;
+        } else {
+          skuCount = Number(fetchPoFileResponse?.data?.skuCount);
+        }
       } else {
-        skuCount = Math.max(
-          Number(fetchOrderResponse?.data?.skucount),
-          editOrderResponse?.data?.order?.skucount
-        );
+        if (editOrderResponse?.data) {
+          skuCount = editOrderResponse?.data?.order?.skucount;
+        } else {
+          skuCount = fetchOrderResponse?.data?.skucount;
+        }
       }
       navigate(`${WEBROUTES.ORDER_SUCCESSFULL}?skuCount=${skuCount}`);
     }
@@ -339,7 +341,11 @@ export const OrderDetailsScreen: React.FC = () => {
     onSearchHandler(searchKey);
   }, [searchKey]);
 
-  if (fetchOrderResponse?.isLoading || fetchPoFileResponse?.isLoading || !data) {
+  if (
+    fetchOrderResponse?.isLoading ||
+    fetchPoFileResponse?.isLoading ||
+    !data
+  ) {
     return (
       <div
         style={{

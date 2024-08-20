@@ -139,7 +139,11 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                   ? titleTruncate(startCase(camelCase(item.name)), 40)
                   : startCase(camelCase(item.name))}
               </Text>
-              {item?.isLocked && <SVGS.LockIcon />}
+              {item?.isLocked && (
+                <View style={[globalStyles.mL5]}>
+                  <SVGS.LockIcon />
+                </View>
+              )}
             </View>
           </View>
         }
