@@ -87,7 +87,6 @@ export const UploadInvoiceScreen: React.FC<
   }, []);
 
   const onUploadPic = async (media: CropRectImage) => {
-    console.log('onUploadPic-------->', media);
     onCloseUploadInvoiceModal();
     const fileData = await ReactNativeBlobUtil.fs.readFile(
       media?.path,
@@ -103,7 +102,6 @@ export const UploadInvoiceScreen: React.FC<
   };
 
   const onUploadDoc = async (response: DocumentPickerResponse[]) => {
-    console.log('onUploadDoc-------->', response);
     onCloseUploadInvoiceModal();
     try {
       const fileData = await ReactNativeBlobUtil.fs.readFile(
@@ -207,7 +205,6 @@ export const UploadInvoiceScreen: React.FC<
   };
 
   const onUpdateUploadedFiles = (newFile: UploadFile) => {
-    console.log('newFile-------->', newFile);
     const fileSize = getFileSize(newFile?.size);
     if (fileSize?.size > 5 && fileSize?.unit === 'mb') {
       dispatch(
@@ -358,9 +355,7 @@ export const UploadInvoiceScreen: React.FC<
 
   React.useEffect(() => {
     if (!isEmpty(uploadedFiles)) {
-      console.log('uploadedFiles-------->');
       setIsFileParsing(true);
-      // onFileUpload();
       const activity = {
         type: 'upload',
         intent: 'invoice',
@@ -455,23 +450,17 @@ export const UploadInvoiceScreen: React.FC<
   }, [route?.params]);
 
   React.useEffect(() => {
-    console.log('useEffect route-------->', route);
     if (route.params?.file) {
       const file = route.params?.file;
-      console.log('useEffect file-------->', file);
 
       const updatedUploadedFile = async () => {
         try {
-          console.log('Starting file read operation-------->');
           const fileData = await ReactNativeBlobUtil.fs.readFile(
             file.uri,
             Encoding.BASE_64
           );
-          console.log('File data read successfully:-------->', fileData);
 
           const fileStat = await ReactNativeBlobUtil.fs.stat(file.uri);
-          console.log('File stat retrieved:-------->', fileStat);
-
           onUpdateUploadedFiles({
             type: file?.type || fileStat.type,
             path: file?.uri,
@@ -480,7 +469,7 @@ export const UploadInvoiceScreen: React.FC<
             file: fileData,
           });
         } catch (err) {
-          console.log('Error reading file:-------->', err);
+          console.log('Error:', err);
         }
       };
 

@@ -55,7 +55,6 @@ export const useGetMediaActions = ({
   };
 
   const onDocumentOpen = () => {
-    console.log('onDocumentOpen-------->1');
     try {
       DocumentPicker.pick({
         presentationStyle: 'fullScreen',

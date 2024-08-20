@@ -59,7 +59,6 @@ export const ConversationModalGroup = forwardRef(
       useGetCurrentChannelData();
 
     const onUploadInvoiceNavigate = (file: { uri: string; type: string }) => {
-      console.log('file-------->', file);
       uploadInvoiceModalRef.current?.dismiss();
       navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
         screen: ZONOAPPROUTES.UPLOAD_INVOICE_SCREEN,
@@ -77,7 +76,6 @@ export const ConversationModalGroup = forwardRef(
       onUploadPic: (media) =>
         onUploadInvoiceNavigate({ uri: media?.path, type: media?.mime }),
       onUploadDoc: (doc) => {
-        console.log('doc-------->', doc);
         onUploadInvoiceNavigate({ uri: doc?.[0]?.uri, type: doc?.[0]?.type });
       },
       onClose: () => uploadInvoiceModalRef.current?.dismiss(),
