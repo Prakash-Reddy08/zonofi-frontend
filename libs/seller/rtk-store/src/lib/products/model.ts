@@ -248,6 +248,7 @@ export interface ProductVariants {
   bestAfter: string;
   listPrice: any;
   quantity: string;
+  isLocked?: boolean;
 }
 
 export interface Promotion {

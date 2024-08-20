@@ -4,20 +4,16 @@ import {
   RecentSearchTypes,
   getSearchKey,
   useAppSelector,
-  useGetCfaProductsListMutation,
-  useGetLoggedInUserType,
-  useGetProductsList,
-  useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   AddProductToOrderModalType,
-  InviteUserType,
   OrderEditActionType,
   ProductCardType,
 } from '../../types';
 import { SearchView } from '../../common';
 import { ProductsInfoCard } from '../../quick-links-stack';
-import React from 'react';
+import React, { useMemo } from 'react';
+import { useGetProductsList } from '../../hooks';
 
 const defaultOrderLine: ComOrderDataLine = {
   sequence: 1,
@@ -67,28 +63,19 @@ export const AddProductToOrderSearchView: React.FC<
   customerId,
   cfaId,
 }) => {
-  const [fetchProducts, fetchProductsResponse] = useGetProductsListMutation();
-  const [fetchProductsByTeamMember, productsByTeamMemberResponse] =
-    useGetCfaProductsListMutation();
   const searchKey = useAppSelector(getSearchKey);
-  const loggedInUser = useGetLoggedInUserType();
-  const isDistributor = loggedInUser === InviteUserType.DISTRIBUTOR;
-  const FetchProducts = isDistributor
-    ? fetchProducts
-    : fetchProductsByTeamMember;
-  const FetchProductsResponse = isDistributor
-    ? fetchProductsResponse
-    : productsByTeamMemberResponse;
 
-  const { productsData, totalProducts } = useGetProductsList({
-    fetchProducts: FetchProducts,
-    fetchProductsResponse: FetchProductsResponse,
+  const { productsResponse } = useGetProductsList({
     pageNo: 1,
-    resetPageNo: () => {},
-    searchKey: searchKey,
-    customerId: customerId,
-    cfaId: cfaId,
+    orderCfaId: cfaId,
+    searchKey,
+    customerId,
   });
+
+  const productsData = useMemo(
+    () => productsResponse?.data?.products,
+    [productsResponse]
+  );
 
   const renderItem = (item: ProductVariants) => {
     const foundOrderLine = orderLines.find(
@@ -106,7 +93,6 @@ export const AddProductToOrderSearchView: React.FC<
         onDelete={onDelete}
         onAddNewProduct={onAddNewProduct}
         onRemapProduct={onRemapProduct}
-        cfaId={cfaId}
       />
     );
   };
@@ -115,8 +101,8 @@ export const AddProductToOrderSearchView: React.FC<
     <SearchView<ProductVariants>
       recentSearchType={RecentSearchTypes.PRODUCTS}
       searchedResponseItems={productsData}
-      isLoading={FetchProductsResponse?.isLoading}
-      recordsFound={totalProducts}
+      isLoading={productsResponse?.isLoading}
+      recordsFound={productsResponse?.data?.total}
       searchListElement={renderItem}
       extraData={orderLines}
     />

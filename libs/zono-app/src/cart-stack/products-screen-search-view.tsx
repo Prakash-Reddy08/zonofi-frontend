@@ -7,11 +7,10 @@ import {
   getSearchKey,
   updateAllSelectedItem,
   useAppSelector,
-  useGetProductsList,
-  useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
 import { ProductsInfoCard } from '../quick-links-stack';
 import { ZONOAPPROUTES } from '../constants';
+import { useGetProductsList } from '../hooks';
 
 interface ProductsScreenSearchViewProps {
   navigation?: any;
@@ -23,21 +22,17 @@ interface ProductsScreenSearchViewProps {
 export const ProductsScreenSearchView: React.FC<
   ProductsScreenSearchViewProps
 > = ({ navigation, route, closeSearch, fromCart = false, screen = '' }) => {
-  const [fetchProducts, fetchProductsResponse] = useGetProductsListMutation();
   const searchKey = useAppSelector(getSearchKey);
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
 
-  const { productsData, totalProducts } = useGetProductsList({
-    fetchProducts,
-    fetchProductsResponse,
+  const { productsResponse } = useGetProductsList({
     pageNo: 1,
-    resetPageNo: () => {},
-    searchKey: searchKey,
+    searchKey,
   });
 
   useEffect(() => {
-    setProductsList(productsData);
-  }, [screen, productsData]);
+    setProductsList(productsResponse?.data?.products);
+  }, [productsResponse?.data?.products, screen]);
 
   return (
     <SearchView<ProductVariants>
@@ -45,8 +40,8 @@ export const ProductsScreenSearchView: React.FC<
         fromCart ? RecentSearchTypes.CART : RecentSearchTypes.PRODUCTS
       }
       searchedResponseItems={productsList}
-      isLoading={fetchProductsResponse?.isLoading}
-      recordsFound={totalProducts}
+      isLoading={productsResponse?.isLoading}
+      recordsFound={productsResponse?.data?.total}
       searchListElement={(item) => (
         <ProductsInfoCard
           onProductCardPress={
