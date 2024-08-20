@@ -60,6 +60,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
   const detailsInitialState: CustomerFormDetails = useMemo(() => {
     return {
       id: '',
+      inviteId: '',
       name: '',
       code: '',
       mobile: '',
@@ -503,6 +504,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         customerDetails: {
           ...newCustomer?.customerDetails,
           id: customerDetails?.id,
+          inviteId: customerDetails?.inviteId,
         },
       };
     }
@@ -601,6 +603,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       ]);
       setCustomerDetails({
         id: details?.id,
+        inviteId: details?.inviteId,
         name: details?.name,
         code: details?.distributorCode,
         mobile: details?.invite?.phone?.substring(3),
