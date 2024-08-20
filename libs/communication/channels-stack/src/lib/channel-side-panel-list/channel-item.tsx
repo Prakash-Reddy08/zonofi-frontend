@@ -3,13 +3,11 @@ import {
   getAllChannels,
   getAllFolders,
   getCurrentChannelId,
-  getSelectedPrincipalAccount,
   getWorkspace,
   updateActionToastData,
   updateCurrentChannel,
   updateUnreadMessageCount,
   useAppSelector,
-  useLazyGetChannelDetailsQuery,
   useGetLoggedInUserType,
   MultiToastType,
   actionToastContent,
@@ -35,6 +33,7 @@ import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import PopupItem from './popup-item';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { ChannelListItem } from '@zonofi/comms-helpers';
+import { useGetChannelDetails } from '@zonofi/chats-web';
 
 interface StringBooleanObject {
   [key: string]: boolean;
@@ -102,9 +101,8 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
   const currentChannelId = useAppSelector(getCurrentChannelId);
   const folderListData = useAppSelector(getAllFolders);
   const workspaceId = useAppSelector(getWorkspace).id;
-  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const channelListData = useAppSelector(getAllChannels);
-  const [getChannelDetails] = useLazyGetChannelDetailsQuery();
+  const { getChannelDetails } = useGetChannelDetails({});
   const isUserPermittedToCreateChannel = useGetIsUserPermitted([
     'channel_write',
   ]);
@@ -174,12 +172,7 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
 
     const channel = channelListData[channelId];
     if (!channel?.customers && !channel?.teamMembers) {
-      getChannelDetails({
-        channelId,
-        workspaceId,
-        sellerWorkspaceId:
-          selectedPrincipal?.principalWorkspaceId || workspaceId,
-      });
+      getChannelDetails(channelId);
     }
   };
 
