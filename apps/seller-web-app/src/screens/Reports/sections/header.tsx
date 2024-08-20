@@ -5,6 +5,7 @@ import {
   ThemeContext,
   CFAReportsDateSelectionOptionsArray,
   DateFilter,
+  globalStyles,
 } from '@zonofi/shared';
 import './section.scss';
 import '../components/components.scss';
@@ -29,6 +30,7 @@ interface HeaderProps {
       endDate: Date;
     }>
   >;
+  lastUpdateAt: string;
 }
 
 interface SelectedDate {
@@ -42,6 +44,7 @@ interface SelectedDate {
 export const Header: React.FC<HeaderProps> = ({
   reportsData,
   setDateSelectionRange,
+  lastUpdateAt,
 }) => {
   const { theme } = useContext(ThemeContext);
   const [openTimeFrame, setOpenTimeFrame] = useState(false);
@@ -67,7 +70,13 @@ export const Header: React.FC<HeaderProps> = ({
       const blob = new Blob([downloadCfaReportsResponse?.data], {
         type: 'text/csv',
       });
-      const filename = `${'dsnjc'}.csv`;
+      const filename = `${
+        loggedInUserType === 'principal' ? 'cfa' : 'customer'
+      }_sales_order_report_from_${moment(
+        reportsData.dateSelectionRange.startDate
+      ).format('DD-MM-YYYY')}_to_${moment(
+        reportsData.dateSelectionRange.endDate
+      ).format('DD-MM-YYYY')}.csv`;
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
@@ -93,6 +102,10 @@ export const Header: React.FC<HeaderProps> = ({
     { id: '1', name: 'Morning', value: '12am to 1pm' },
     { id: '2', name: 'Evening', value: '1pm to 12am' },
   ];
+
+  const truncatedDateString = lastUpdateAt?.split('.')?.[0];
+
+  console.log('truncatedDateString', truncatedDateString)
 
   const TimeFrame = () => {
     return (
@@ -169,6 +182,19 @@ export const Header: React.FC<HeaderProps> = ({
             />
           }
         /> */}
+        <div
+          style={{
+            ...theme.fontConfig.semiBold,
+            color: '#808285',
+            ...globalStyles.mL14,
+            ...globalStyles.font12,
+          }}
+        >
+          {`Last updated at ${moment(truncatedDateString).format(
+            'Do MMM, YYYY hh:mm:ss a'
+          )}`}
+        </div>
+
         <ReportDropDown
           open={openWeekList}
           value={<span style={style}>{selectedDate.label}</span>}
@@ -194,12 +220,17 @@ export const Header: React.FC<HeaderProps> = ({
               startDate: moment(reportsData?.dateSelectionRange?.startDate)
                 .format('YYYY-MM-DD')
                 .toString(),
+              isSeller: loggedInUserType === 'principal' ? true : false,
               sellerWorkspaceId,
               ...(loggedInUserType === 'principal'
                 ? {
-                    cfaIds: getSelectedIds(ListInputItemOptions.cfa) ?? [],
+                    cfaIds:
+                      getSelectedIds(ListInputItemOptions.cfaReports) ?? [],
                   }
-                : { inviteIds: [] }),
+                : {
+                    inviteIds:
+                      getSelectedIds(ListInputItemOptions.cfaCustomers) ?? [],
+                  }),
             });
           }}
         >

@@ -76,7 +76,7 @@ const TableSection: React.FC<TableSectionProps> = ({
   const getTableData = (data: CustomerCfaReport[]) => {
     return data?.map((item) => ({
       customerName: (
-        <TexWithTruncate title={item?.customername} truncateValue={20} />
+        <TexWithTruncate title={item?.customerfirmname} truncateValue={20} />
       ),
       cfa: <TexWithTruncate title={item?.cfaname} truncateValue={20} />,
       tags: getTag(item?.slot),
@@ -97,7 +97,7 @@ const TableSection: React.FC<TableSectionProps> = ({
       orderDate: item?.orderdate
         ? moment(item?.orderdate).format('Do MMM, YYYY')
         : '-',
-      orderQty: getString(item?.totalorders),
+      orderQty: getString(item?.totalqty),
       orderFree: `0%`,
       orderAmt: getString(getFormattedAmount(Number(item?.totalvalue) / 100)),
     }));

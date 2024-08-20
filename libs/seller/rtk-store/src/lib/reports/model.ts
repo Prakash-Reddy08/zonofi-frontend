@@ -353,7 +353,7 @@ export interface CustomerCfaReport {
   updated_at: string;
   productname: string;
   totalorders: string;
-  customername: string;
+  customerfirmname: string;
   sellerworkspaceid: string;
   sellerworkspacename: string;
   cfaid: string;
@@ -363,8 +363,20 @@ export interface CustomerCfaReport {
   _airbyte_meta: AirbyteMeta;
 }
 
+interface Fulfillments {
+  cfaIds: string;
+  cfaName: string;
+}
+
+interface Customers {
+  customerFirmName: string;
+  customerId: string;
+}
+
 export interface CustomerCfaReportResponse {
   data: CustomerCfaReport[];
+  customers: Customers[];
+  fulfillments: Fulfillments[];
   endRecord: number;
   percentOrderCountIncrease: number;
   percentCfaIncrease: number;
@@ -376,6 +388,7 @@ export interface CustomerCfaReportResponse {
   startRecord: number;
   totalOrderCount: number;
   totalOrderValue: number;
+  lastUpdatedAt: string;
   totalQuantity: number;
   totalRecords: number;
   totalSku: number;
@@ -386,6 +399,7 @@ export interface ReportDownloadRequest {
   startDate: string;
   sellerWorkspaceId: string;
   inviteIds?: string[];
+  isSeller?: boolean;
   cfaIds?: string[];
 }
 
@@ -413,4 +427,3 @@ export interface LedgerSummaryReportsResponse {
   totalRecords: number;
   data: Records[];
 }
-
