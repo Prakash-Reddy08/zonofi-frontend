@@ -64,8 +64,8 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
   }, []);
 
   const { paginate, config, pageNo, nextPage, resetPageNo } = usePagination();
-
-  const [fetch, response] = useGetCustomerLedgerMutation();
+  const [lastPageNo, setLastPageNo] = useState(null);
+  const [fetchLedgerApi, fetchLedgerResponse] = useGetCustomerLedgerMutation();
   const [fetchPaymentDetails, paymentDetailsResponse] =
     useLazyGetIndividualPaymentsQuery();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
@@ -90,7 +90,7 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
   const modalRef = React.useRef(null);
 
   useEffect(() => {
-    fetch({
+    fetchLedgerApi({
       sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
       inviteId: selectedPrincipal?.inviteId,
       startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
@@ -109,13 +109,7 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
   }, [dateRange, appliedFilters, pageNo, transactionType]);
 
   useEffect(() => {
-    let ledgerListData = response?.data?.partyAccountBook ?? [];
-    if (pageNo !== 1) {
-      ledgerListData = response?.data?.partyAccountBook
-        ? [...ledgerList, ...response?.data?.partyAccountBook]
-        : [...ledgerList];
-    }
-    const sortedData = ledgerListData ? [...ledgerListData] : [];
+    const sortedData = ledgerList ? [...ledgerList] : [];
 
     const sortFunctions = {
       date: (
@@ -129,8 +123,9 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
       debited: (a: { debitAmount: number }, b: { debitAmount: number }) =>
         b?.debitAmount - a?.debitAmount,
       balance: (a: { balance: number }, b: { balance: number }) =>
-        b?.balance - a?.balance,
+        a?.balance - b?.balance,
     };
+
     if (sortField?.field) {
       sortedData?.sort(sortFunctions[sortField?.field]);
       if (sortField.direction === 'DESC') {
@@ -138,34 +133,47 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
       }
     }
     setLedgerList(sortedData);
-  }, [sortField, pageNo]);
+  }, [sortField]);
 
   useEffect(() => {
     resetPageNo();
   }, [dateRange, appliedFilters?.listInputItem]);
 
   useEffect(() => {
-    paginate(response, response?.data?.partyAccountBook, () => {});
-  }, [response]);
+    paginate(
+      fetchLedgerResponse,
+      fetchLedgerResponse?.data?.partyAccountBook,
+      () => {}
+    );
+  }, [fetchLedgerResponse]);
 
   const handleEndReached = () => {
-    if (!_.isEmpty(response?.data?.partyAccountBook)) {
+    if (!_.isEmpty(fetchLedgerResponse?.data?.partyAccountBook)) {
       nextPage();
     }
   };
 
   useEffect(() => {
-    if (!config.loading && !config.paginatedLoading && response?.data) {
-      if (pageNo === 1) {
-        setLedgerList(response?.data?.partyAccountBook);
-      } else {
-        setLedgerList((prevData) => [
-          ...prevData,
-          ...(response?.data?.partyAccountBook || []),
-        ]);
-      }
+    if (
+      !config.loading &&
+      !config.paginatedLoading &&
+      fetchLedgerResponse.data?.partyAccountBook
+    ) {
+      const currentPageNo = fetchLedgerResponse.originalArgs?.pageNo;
+      setLedgerList((prevData) => {
+        if (currentPageNo === 1) {
+          return fetchLedgerResponse.data?.partyAccountBook;
+        } else {
+          if (currentPageNo !== lastPageNo) {
+            return [...prevData, ...fetchLedgerResponse.data?.partyAccountBook];
+          } else {
+            return prevData;
+          }
+        }
+      });
+      setLastPageNo(currentPageNo);
     }
-  }, [response?.data?.partyAccountBook, config?.loading]);
+  }, [fetchLedgerResponse, config]);
 
   const TransactionChips = () => {
     return (
@@ -253,7 +261,7 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
   return (
     <>
       {chipsRequired && <TransactionChips />}
-      {ledgerList?.length === 0 && config.loading ? (
+      {config.loading && pageNo === 1 ? (
         <ListShimmerLoader
           paddingTop={paddingTop}
           height={shimmerHeight}

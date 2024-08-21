@@ -108,7 +108,7 @@ export const SendLedgerScreen: React.FC<
         </TouchableOpacity>
       </View>
 
-      <View style={[globalStyles.pH16, globalStyles.mB10, globalStyles.mT14]}>
+      <View style={[globalStyles.pH16, globalStyles.mB8, globalStyles.mT14]}>
         <Text
           style={[
             globalStyles.ttHovesDemiBold10,
