@@ -248,6 +248,7 @@ export interface ProductVariants {
   bestAfter: string;
   listPrice: any;
   quantity: string;
+  isLocked?: boolean;
 }
 
 export interface Promotion {
@@ -311,7 +312,7 @@ export interface ProductsRequestParams {
   pageNo?: number;
   pageSize?: number;
   customerId?: string;
-  sellerWorkspaceId?: number;
+  sellerWorkspaceId?: string;
   cfaIds?: string[];
 }
 

@@ -1,9 +1,14 @@
 import React, { useContext, useState } from 'react';
 import ReportDropDown from '../components/report-drop-down';
-import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import {
+  SHARED_SVGS,
+  ThemeContext,
+  CFAReportsDateSelectionOptionsArray,
+  DateFilter,
+  globalStyles,
+} from '@zonofi/shared';
 import './section.scss';
 import '../components/components.scss';
-import AllCfaList from '../components/all-cfa-list';
 import WeekList from '../components/week-list';
 import {
   ReportsState,
@@ -19,8 +24,28 @@ import moment from 'moment';
 
 interface HeaderProps {
   reportsData: ReportsState;
+  setDateSelectionRange: React.Dispatch<
+    React.SetStateAction<{
+      startDate: Date;
+      endDate: Date;
+    }>
+  >;
+  lastUpdateAt: string;
 }
-export const Header: React.FC<HeaderProps> = ({ reportsData }) => {
+
+interface SelectedDate {
+  label: DateFilter;
+  dateTime: {
+    startDate: Date;
+    endDate: Date;
+  };
+}
+
+export const Header: React.FC<HeaderProps> = ({
+  reportsData,
+  setDateSelectionRange,
+  lastUpdateAt,
+}) => {
   const { theme } = useContext(ThemeContext);
   const [openTimeFrame, setOpenTimeFrame] = useState(false);
   const [openCfaList, setOpenCfaList] = useState(false);
@@ -31,22 +56,27 @@ export const Header: React.FC<HeaderProps> = ({ reportsData }) => {
     getPrincipalWorkspaceDetails
   ).sellerId;
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+
+  const [selectedDate, setSelectedDate] = useState<SelectedDate>(
+    CFAReportsDateSelectionOptionsArray?.[3]
+  );
 
   const [downloadCfaReports, downloadCfaReportsResponse] =
     useDownloadCfaReportsMutation();
 
-
-  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
-
   React.useEffect(() => {
-    if (
-      downloadCfaReportsResponse?.isSuccess &&
-      downloadCfaReportsResponse?.data
-    ) {
+    if (downloadCfaReportsResponse?.status === 'fulfilled') {
       const blob = new Blob([downloadCfaReportsResponse?.data], {
         type: 'text/csv',
       });
-      const filename = `${'dsnjc'}.csv`;
+      const filename = `${
+        loggedInUserType === 'principal' ? 'cfa' : 'customer'
+      }_sales_order_report_from_${moment(
+        reportsData.dateSelectionRange.startDate
+      ).format('DD-MM-YYYY')}_to_${moment(
+        reportsData.dateSelectionRange.endDate
+      ).format('DD-MM-YYYY')}.csv`;
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
@@ -54,7 +84,7 @@ export const Header: React.FC<HeaderProps> = ({ reportsData }) => {
       link.click();
       URL.revokeObjectURL(url);
     }
-  }, []);
+  }, [downloadCfaReportsResponse]);
 
   const getUser = () => {
     switch (currentUser) {
@@ -72,6 +102,10 @@ export const Header: React.FC<HeaderProps> = ({ reportsData }) => {
     { id: '1', name: 'Morning', value: '12am to 1pm' },
     { id: '2', name: 'Evening', value: '1pm to 12am' },
   ];
+
+  const truncatedDateString = lastUpdateAt?.split('.')?.[0];
+
+  console.log('truncatedDateString', truncatedDateString)
 
   const TimeFrame = () => {
     return (
@@ -98,6 +132,10 @@ export const Header: React.FC<HeaderProps> = ({ reportsData }) => {
       </div>
     );
   };
+
+  React.useEffect(() => {
+    setDateSelectionRange(selectedDate.dateTime);
+  }, [selectedDate]);
 
   const style = {
     ...theme.fontConfig.regular,
@@ -144,14 +182,34 @@ export const Header: React.FC<HeaderProps> = ({ reportsData }) => {
             />
           }
         /> */}
+        <div
+          style={{
+            ...theme.fontConfig.semiBold,
+            color: '#808285',
+            ...globalStyles.mL14,
+            ...globalStyles.font12,
+          }}
+        >
+          {`Last updated at ${moment(truncatedDateString).format(
+            'Do MMM, YYYY hh:mm:ss a'
+          )}`}
+        </div>
+
         <ReportDropDown
           open={openWeekList}
-          value={<span style={style}>Today</span>}
+          value={<span style={style}>{selectedDate.label}</span>}
           onOpen={() => {
             setOpenWeekList(!openWeekList);
           }}
-          optionList={<WeekList />}
+          optionList={
+            <WeekList
+              setSelectedDate={setSelectedDate}
+              setOpenWeekList={setOpenWeekList}
+              selectedDate={selectedDate}
+            />
+          }
         />
+
         <button
           className="download-button"
           onClick={() => {
@@ -162,12 +220,17 @@ export const Header: React.FC<HeaderProps> = ({ reportsData }) => {
               startDate: moment(reportsData?.dateSelectionRange?.startDate)
                 .format('YYYY-MM-DD')
                 .toString(),
+              isSeller: loggedInUserType === 'principal' ? true : false,
               sellerWorkspaceId,
               ...(loggedInUserType === 'principal'
                 ? {
-                    cfaIds: getSelectedIds(ListInputItemOptions.cfa) ?? [],
+                    cfaIds:
+                      getSelectedIds(ListInputItemOptions.cfaReports) ?? [],
                   }
-                : { inviteIds: [] }),
+                : {
+                    inviteIds:
+                      getSelectedIds(ListInputItemOptions.cfaCustomers) ?? [],
+                  }),
             });
           }}
         >

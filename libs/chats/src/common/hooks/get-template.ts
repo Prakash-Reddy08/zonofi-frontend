@@ -279,8 +279,8 @@ const getUnknownTemplate = (text: string): MsgTemplate => {
 const getNoIntentTemplate = (
   url: string,
   type: 'document' | 'image',
-  filename: string,
-  text: string
+  text: string,
+  filename?: string
 ): MsgTemplate => {
   return {
     media: {
@@ -894,7 +894,7 @@ export const useGetTemplateFromData = (
       )?.[0];
       const { caption, filename, url } = currentTemplate?.[1] || {};
       const type = currentTemplate?.[0] === 'document' ? 'document' : 'image';
-      const temp = getNoIntentTemplate(url, type, filename, caption);
+      const temp = getNoIntentTemplate(url, type, caption, filename);
       return { template: temp, buttons: [] };
     }
     const mediaLink = media?.[0]?.cUrl;

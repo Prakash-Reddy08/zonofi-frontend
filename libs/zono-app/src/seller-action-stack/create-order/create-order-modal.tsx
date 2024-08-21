@@ -1,10 +1,5 @@
 import React, { Ref, useState } from 'react';
-import {
-  TouchableOpacity,
-  View,
-  Dimensions,
-  ActivityIndicator,
-} from 'react-native';
+import { TouchableOpacity, View, ActivityIndicator } from 'react-native';
 import {
   BottomSheetModal,
   BottomSheetView,
@@ -45,11 +40,10 @@ interface CreateOrderModalProps {
 
 // Configuration object for ImagePicker
 const imagePickerConfig = {
-  width: ACTUAL_WIDTH * 0.5,
-  height: ACTUAL_WIDTH * 0.5,
-  cropping: false,
+  cropping: true,
   freeStyleCropEnabled: true,
   mediaType: 'photo',
+  compressImageQuality: 0.5,
 };
 
 export const CreateOrderModal = React.forwardRef(
@@ -229,12 +223,12 @@ export const CreateOrderModal = React.forwardRef(
         onPress: onChooseFromDevice,
         showLoader: false,
       },
-      // {
-      //   icon: <SVGS.CameraBlack />,
-      //   text: Strings.TAKE_PHOTO,
-      //   onPress: onTakePhoto,
-      //   showLoader: false,
-      // },
+      {
+        icon: <SVGS.CameraBlack />,
+        text: Strings.TAKE_PHOTO,
+        onPress: onTakePhoto,
+        showLoader: false,
+      },
       {
         icon: <SVGS.CSVfile />,
         text: Strings.UPLOAD_CSV,

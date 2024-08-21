@@ -198,7 +198,7 @@ export const OrdersScreen: React.FC<
                 : `${selectedPrincipalAccount.spaceName}`
             }
             onGoBack={() => {
-              navigation?.canGoBack && navigation?.goBack();
+              navigation?.canGoBack() && navigation?.goBack();
             }}
             onSearchClick={handlePresentSearchModalPress}
             onFilterClick={handlePresentModalPress}

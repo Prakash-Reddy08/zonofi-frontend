@@ -148,6 +148,20 @@ export const ordersApi = Api.injectEndpoints({
                 key: ListInputItemOptions.cfa,
               })
             );
+            const tagInputItems = mapDataToInputItems(
+              response?.data?.tags?.map((tag) => {
+                return { ...tag, tagId: tag?.tagId?.toString() };
+              }),
+              'tagId',
+              'tagName',
+              ListInputItemOptions.Ztag
+            )?.filter((x: any) => x.value);
+            dispatch(
+              addListInputItems({
+                inputItems: tagInputItems,
+                key: ListInputItemOptions.Ztag,
+              })
+            );
 
             const divisionInputItems = mapDataToInputItems(
               response?.data?.divisions,
@@ -1130,7 +1144,6 @@ export const ordersApi = Api.injectEndpoints({
     }),
     createTag: builder.mutation<any, any>({
       query(body) {
-
         return {
           url: `/hub/commerce-v2/tags`,
           method: 'POST',
@@ -1144,11 +1157,10 @@ export const ordersApi = Api.injectEndpoints({
         return {
           url: `/hub/commerce-v2/orders/tags/${workspaceId}?sellerWorkspaceId=${arg.workspaceId}`,
           method: 'POST',
-          body:arg.body,
+          body: arg.body,
         };
       },
     }),
-    
   }),
 });
 
@@ -1195,5 +1207,5 @@ export const {
   useEditOrderMutation,
   useLazyTagListQuery,
   useCreateTagMutation,
-  useApplyTagMutation
+  useApplyTagMutation,
 } = ordersApi;
