@@ -291,69 +291,73 @@ export const UploadedBulkFileView: React.FC = () => {
 
   useEffect(() => {
     if (fileDataResponse?.isSuccess) {
-      let data = fileDataResponse?.data?.records?.[0]?.ledgerDetails
-        ? fileDataResponse?.data?.records?.[0]?.ledgerDetails
-        : fileDataResponse?.data?.records
-        ? fileDataResponse?.data?.records
-        : [];
-      if (fileDataResponse?.data?.records[0]?.customerDetails) {
-        data = fileDataResponse?.data?.records?.map((i) => {
-          const newObj = {
-            ...i,
-            ...i?.customerDetails,
-            ...i?.customerDetails?.physicalAddress,
-            ...i?.customerDetails?.shippingAddress,
-            cfa: i?.cfa,
-          };
+      if (fileDataResponse?.data?.signedURL) {
+        window.open(fileDataResponse?.data?.signedURL);
+      } else {
+        let data = fileDataResponse?.data?.records?.[0]?.ledgerDetails
+          ? fileDataResponse?.data?.records?.[0]?.ledgerDetails
+          : fileDataResponse?.data?.records
+          ? fileDataResponse?.data?.records
+          : [];
+        if (fileDataResponse?.data?.records[0]?.customerDetails) {
+          data = fileDataResponse?.data?.records?.map((i) => {
+            const newObj = {
+              ...i,
+              ...i?.customerDetails,
+              ...i?.customerDetails?.physicalAddress,
+              ...i?.customerDetails?.shippingAddress,
+              cfa: i?.cfa,
+            };
 
-          delete newObj.creditLimitDetails;
-          delete newObj.customerDetails;
-          delete newObj.phone2;
-          delete newObj.physicalAddress;
-          delete newObj.shippingAddress;
-          return newObj;
+            delete newObj.creditLimitDetails;
+            delete newObj.customerDetails;
+            delete newObj.phone2;
+            delete newObj.physicalAddress;
+            delete newObj.shippingAddress;
+            return newObj;
+          });
+        }
+
+        if (fileDataResponse?.data?.records[0]?.productVariants) {
+          data = fileDataResponse?.data?.records?.map((i) => {
+            const newObj = {
+              ...i,
+              ...i?.productAttributes[0],
+              ...i?.productVariants[0],
+            };
+
+            delete newObj.customFields;
+            delete newObj.productAttributes;
+            delete newObj.facets;
+            delete newObj.productVariants;
+            return newObj;
+          });
+        }
+
+        const newArr = getData(fileDataResponse?.data?.entity, data) ?? [];
+
+        const csvArray = newArr?.map(function (el) {
+          const val = Object.assign({}, el);
+
+          Object.keys(val).map(function (key) {
+            if (key?.toLowerCase() !== 'workspaceid') {
+              // eslint-disable-next-line no-self-assign
+              val[key] = val[key];
+              headers[key] = _.startCase(key);
+            }
+          });
+
+          return val;
         });
+
+        const csvReport = {
+          data: csvArray ?? [],
+          fields: headers,
+          filename: fileDataResponse?.data?.fileName?.replace(/\.csv$/, ''),
+        };
+
+        saveAsCsv({ ...csvReport });
       }
-
-      if (fileDataResponse?.data?.records[0]?.productVariants) {
-        data = fileDataResponse?.data?.records?.map((i) => {
-          const newObj = {
-            ...i,
-            ...i?.productAttributes[0],
-            ...i?.productVariants[0],
-          };
-
-          delete newObj.customFields;
-          delete newObj.productAttributes;
-          delete newObj.facets;
-          delete newObj.productVariants;
-          return newObj;
-        });
-      }
-
-      const newArr = getData(fileDataResponse?.data?.entity, data) ?? [];
-
-      const csvArray = newArr?.map(function (el) {
-        const val = Object.assign({}, el);
-
-        Object.keys(val).map(function (key) {
-          if (key?.toLowerCase() !== 'workspaceid') {
-            // eslint-disable-next-line no-self-assign
-            val[key] = val[key];
-            headers[key] = _.startCase(key);
-          }
-        });
-
-        return val;
-      });
-
-      const csvReport = {
-        data: csvArray ?? [],
-        fields: headers,
-        filename: fileDataResponse?.data?.fileName?.replace(/\.csv$/, ''),
-      };
-
-      saveAsCsv({ ...csvReport });
     }
   }, [fileDataResponse]);
 
