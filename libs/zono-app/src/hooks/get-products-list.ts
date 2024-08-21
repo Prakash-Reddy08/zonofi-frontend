@@ -24,6 +24,7 @@ interface GetProductsRequest {
   resetPageNo?: () => void;
   productVariantId?: number;
   customerId?: string;
+  screen?: string;
 }
 
 export const useGetProductsList = (props: GetProductsRequest) => {
@@ -34,6 +35,7 @@ export const useGetProductsList = (props: GetProductsRequest) => {
     orderCfaId,
     resetPageNo,
     productVariantId,
+    screen = '',
   } = props;
 
   const [fetchProducts, productsResponse] = useGetProductsListMutation();
@@ -52,8 +54,11 @@ export const useGetProductsList = (props: GetProductsRequest) => {
     ];
 
   const isByCustomer =
-    (!isUndefined(props?.customerId) || isDistributorFlow) &&
+    (!isUndefined(props?.customerId) ||
+      screen === 'product' ||
+      isDistributorFlow) &&
     loggedInUserType !== 'distributor';
+
   const sellerWorkspaceId =
     selectedPrincipal?.principalWorkspaceId || workspaceId;
   const customerId = props?.customerId || selectedPrincipal?.inviteId;
@@ -99,11 +104,11 @@ export const useGetProductsList = (props: GetProductsRequest) => {
 
     fetch({
       params: {
-        sellerWorkspaceId,
-        customerId,
-        pageNo,
-        pageSize,
+        customerId: customerId,
+        pageNo: pageNo,
+        pageSize: pageSize,
       },
+      workspaceId: sellerWorkspaceId,
       body: {
         includeCategoryCodesList: true,
         includeCategoryTreeList: true,
