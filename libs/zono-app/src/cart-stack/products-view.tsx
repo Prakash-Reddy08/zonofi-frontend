@@ -99,12 +99,8 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   const { productsResponse } = useGetProductsList({
     pageNo: pageNo,
     resetPageNo: resetPageNo,
+    screen: screen,
   });
-
-  const productsData = useMemo(
-    () => productsResponse?.data?.products || [],
-    [productsResponse]
-  );
 
   const navigateToCart = () => {
     navigation.navigate(ZONOAPPROUTES.CART_STACK, {
@@ -169,23 +165,27 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   };
 
   useEffect(() => {
-    if (!config.loading && !config.paginatedLoading && productsResponse?.data) {
+    if (
+      !config.loading &&
+      !config.paginatedLoading &&
+      productsResponse.data?.products
+    ) {
       const currentPageNo = productsResponse?.originalArgs?.params?.pageNo;
       setProductsList((prevData) => {
         if (currentPageNo === 1) {
-          return productsData;
+          return productsResponse.data?.products;
         } else {
           if (currentPageNo !== lastPageNo) {
-            return [...prevData, ...productsData];
+            return [...prevData, ...productsResponse.data?.products];
           } else {
-            return productsData;
+            return prevData;
           }
         }
       });
       setLastPageNo(currentPageNo);
       onTotalProductUpdate(productsResponse?.data?.total);
     }
-  }, [productsResponse, config, pageNo, productsData]);
+  }, [productsResponse, config]);
 
   useEffect(() => {
     if (refreshing) {
