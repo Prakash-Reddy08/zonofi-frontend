@@ -1,8 +1,8 @@
 import React, { useMemo } from 'react';
 import { TouchableOpacity, View } from 'react-native';
-import { colors, fonts, globalStyles } from '../styles';
+import { colors, globalStyles } from '../styles';
 import { PartyAccountBook } from '@zonofi/seller-rtk-store';
-import { Strings } from '../constants';
+import { ACTUAL_WIDTH, Strings } from '../constants';
 import { getDocType } from '../helpers';
 import moment from 'moment';
 import Icon from 'react-native-easy-icon';
@@ -120,7 +120,6 @@ const LedgerInfoCardView: React.FC<LedgerInfoCardProps> = ({
     );
   };
 
-  console.log('isLast-------->', isLast);
   return (
     <>
       <View
@@ -156,16 +155,16 @@ const LedgerInfoCardView: React.FC<LedgerInfoCardProps> = ({
               {item?.debitAmount === 0 ? (
                 <Icon
                   type="feather"
-                  name="arrow-up-right"
+                  name="arrow-down-left"
                   size={18}
-                  style={{ color: colors['lightTheme'].danger }}
+                  style={{ color: colors['lightTheme'].checkGreen }}
                 />
               ) : (
                 <Icon
                   type="feather"
-                  name="arrow-down-left"
+                  name="arrow-up-right"
                   size={18}
-                  style={{ color: colors['lightTheme'].checkGreen }}
+                  style={{ color: colors['lightTheme'].danger }}
                 />
               )}
             </Text>
@@ -176,8 +175,8 @@ const LedgerInfoCardView: React.FC<LedgerInfoCardProps> = ({
                   {
                     color:
                       item?.debitAmount === 0
-                        ? colors['lightTheme'].danger
-                        : colors['lightTheme'].checkGreen,
+                        ? colors['lightTheme'].checkGreen
+                        : colors['lightTheme'].danger,
                   },
                 ]}
               >
@@ -192,18 +191,23 @@ const LedgerInfoCardView: React.FC<LedgerInfoCardProps> = ({
           <Text
             style={[
               globalStyles.ttHovesRegular14,
-              { color: colors['lightTheme'].textSecondary },
+              {
+                color: colors['lightTheme'].textSecondary,
+                maxWidth: ACTUAL_WIDTH * 0.55,
+              },
             ]}
           >
             <Text
               style={[
-                { color: colors['lightTheme'].textSecondary },
                 globalStyles.ttHovesRegular14,
+                {
+                  color: colors['lightTheme'].textSecondary,
+                },
               ]}
             >
               {Strings.DOC_NO}{' '}
             </Text>
-            {item?.docNumber}
+            {item.docNumber}
           </Text>
           <Text
             style={[
@@ -227,20 +231,13 @@ const LedgerInfoCardView: React.FC<LedgerInfoCardProps> = ({
             style={[
               globalStyles.flexRowAlCenterJcSpaceBetn,
               globalStyles.alignSelfFlexEnd,
-              globalStyles.pV1,
             ]}
           >
-            {/* <Text>{`${Strings.REF_ID}-`}</Text> */}
             <TouchableOpacity
               style={[globalStyles.alignSelfFlexEnd]}
               onPress={() => onPress(item?.paymentId, item?.docNumber)}
             >
-              <View
-                style={[
-                  globalStyles.flexRowAlCenterJcSpaceBetn,
-                  globalStyles.mT2,
-                ]}
-              >
+              <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
                 <Text
                   style={[
                     { color: colors['lightTheme'].brandiesBlue },

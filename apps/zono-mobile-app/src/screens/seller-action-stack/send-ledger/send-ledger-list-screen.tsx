@@ -183,7 +183,7 @@ export const SendLedgerScreen: React.FC<
         dateRange={dateRange}
         containerStyle={{
           ...globalStyles.pH18,
-          ...globalStyles.pB80,
+          ...globalStyles.pB100,
         }}
         shimmerWidth={ACTUAL_WIDTH * 0.9}
         chipsRequired={false}

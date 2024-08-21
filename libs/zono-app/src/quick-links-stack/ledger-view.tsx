@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   RefreshControl,
@@ -76,6 +76,7 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
   const transactionType = useAppSelector(getSelectedTransactionType);
 
   const [ledgerList, setLedgerList] = useState<PartyAccountBook[]>([]);
+  const listLength = useMemo(() => ledgerList.length - 1, [ledgerList]);
 
   const invoiceTypes = [
     { key: 'All', value: '' },
@@ -234,21 +235,23 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
     );
   };
 
-  const renderItem = React.useCallback(({ item, index }) => {
-    const isLast = index === ledgerList.length - 1;
-    return (
-      <LedgerInfoCard
-        item={item}
-        index={index}
-        onPress={() => {
-          modalRef?.current?.present();
-          getPaymentDetails(item?.paymentId);
-        }}
-        screen={screen}
-        isLast={isLast}
-      />
-    );
-  }, []);
+  const renderItem = React.useCallback(
+    ({ item, index }) => {
+      return (
+        <LedgerInfoCard
+          item={item}
+          index={index}
+          onPress={() => {
+            modalRef?.current?.present();
+            getPaymentDetails(item?.paymentId);
+          }}
+          screen={screen}
+          isLast={index === listLength}
+        />
+      );
+    },
+    [listLength]
+  );
 
   const getPaymentDetails = (id: any) => {
     if (id) {
