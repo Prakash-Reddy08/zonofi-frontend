@@ -1,64 +1,23 @@
-import { Button, styled } from '@mui/material';
-import { grey } from '@mui/material/colors';
-import { CustomSvg, ThemeContext } from '@zonofi/shared';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
+import { Button } from '@mui/material';
+import { ThemeContext } from '@zonofi/shared';
 import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
-import {
-  OrderData,
-  WEBROUTES,
-  useAppSelector,
-} from '@zonofi/zono-money-helpers';
+import { WEBROUTES, useAppSelector } from '@zonofi/zono-money-helpers';
 import {
   OrderLine,
-  ProductVariant,
+  POLineData,
   getCustomerInvite,
   useAddItemToActiveOrderMutation,
   useEditOrderMutation,
   useGetOrderDetailsMutation,
   useLazyGetCampaignDetailsQuery,
+  useLazyListCartQuery,
 } from '@zonofi/zono-money-store';
-import React, { useContext, useEffect, useMemo, useState } from 'react';
-import './catalogue-screen.scss';
 import { useNavigate, useParams } from 'react-router-dom';
 import { CampaignDetailsProductVariant } from 'libs/zono-money/store/src/lib/campaign/campaign-model';
+import './catalogue-screen.scss';
 
-type ProductsData = {
-  searchKey: string;
-  products: ProductVariant[];
-  setSearchKey: (val: string) => void;
-};
-type Props = {
-  orderData: OrderData;
-  productsData: ProductsData;
-  onIncrement: (id: any) => void;
-  onDecrement: (id: any) => void;
-  onConfirm: () => void;
-  handleAddProductFromSearch: (id) => void;
-  handleReplaceProductFromSearch: (id) => void;
-  setSelectedOrderLineId: (id) => void;
-  onChangeQuantity: (id: any, qty: any) => void;
-};
-
-const Root = styled('div')(({ theme }) => ({
-  height: '100%',
-  backgroundColor:
-    theme.palette.mode === 'light'
-      ? grey[100]
-      : theme.palette.background.default,
-}));
-const StyledBox = styled('div')(({ theme }) => ({
-  backgroundColor: theme.palette.mode === 'light' ? '#fff' : grey[800],
-}));
-const Puller = styled('div')(({ theme }) => ({
-  width: 30,
-  height: 6,
-  backgroundColor: theme.palette.mode === 'light' ? grey[300] : grey[900],
-  borderRadius: 3,
-  position: 'absolute',
-  top: 8,
-  left: 'calc(50% - 15px)',
-}));
-
-export const CatalogueScreen: React.FC = (props: Props) => {
+export const CatalogueScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
   const params = useParams();
@@ -66,6 +25,7 @@ export const CatalogueScreen: React.FC = (props: Props) => {
   const inviteData = useAppSelector(getCustomerInvite);
   const workspaceId = inviteData?.seller?.workspaceId;
   const customerId = inviteData?.inviteId;
+
   const [getCampaignDetails, getCampaignDetailsResponse] =
     useLazyGetCampaignDetailsQuery();
   const [addToCartAPI, addToCartAPIResponse] =
@@ -73,6 +33,7 @@ export const CatalogueScreen: React.FC = (props: Props) => {
   const [orderDetailsAPI, orderDetailsAPIResponse] =
     useGetOrderDetailsMutation();
   const [editOrder, editOrderResponse] = useEditOrderMutation();
+  const [getCartAPI, getCartAPIResponse] = useLazyListCartQuery();
 
   interface ListData extends CampaignDetailsProductVariant {
     isAddedToCart: boolean;
@@ -182,6 +143,14 @@ export const CatalogueScreen: React.FC = (props: Props) => {
 
   useEffect(() => {
     if (getCampaignDetailsResponse?.isSuccess) {
+      getCartAPI({
+        workspaceId,
+        body: {
+          customerId,
+          includeActiveOrders: true,
+          includeSummary: false,
+        },
+      });
       setListData(
         getCampaignDetailsResponse?.data?.data?.productVariants?.map((item) => {
           return {
@@ -233,6 +202,57 @@ export const CatalogueScreen: React.FC = (props: Props) => {
     }
   }, [orderDetailsAPIResponse, getCampaignDetailsResponse]);
 
+  useEffect(() => {
+    if (getCartAPIResponse) {
+      setListData(
+        getCampaignDetailsResponse?.data?.data?.productVariants?.map((item) => {
+          let isAddedToCart = false;
+          let addedQty = 0;
+          let lineInOrder: OrderLine = null;
+          if (getCartAPIResponse?.isSuccess) {
+            const manualOrder = getCartAPIResponse?.data?.files?.filter(
+              (i) => i?.importSource === 'manual'
+            )?.[0];
+            if (manualOrder) {
+              isAddedToCart =
+                manualOrder?.lines?.filter(
+                  (line) =>
+                    item?.productVariantAttribute?.productVariantId ===
+                    line?.product?.productVariantId
+                )?.length !== 0;
+              if (isAddedToCart) {
+                let selectedOrder = manualOrder?.lines?.filter(
+                  (line) =>
+                    item?.productVariantAttribute?.productVariantId ===
+                    line?.product?.productVariantId
+                )?.[0];
+                addedQty = selectedOrder?.quantity;
+                lineInOrder = {
+                  quantity: selectedOrder?.quantity,
+                  orderId: selectedOrder?.orderId,
+                  productVariant: {
+                    id: selectedOrder?.product?.productVariantId,
+                    translations: [],
+                    MOQ: selectedOrder?.product?.MOQ,
+                    packSize: selectedOrder?.product?.packSize,
+                    productVariantId: selectedOrder?.product?.productVariantId,
+                    sku: selectedOrder?.product?.sku?.toString(),
+                  },
+                };
+              }
+            }
+          }
+          return {
+            ...item,
+            isAddedToCart: isAddedToCart,
+            addedQty: addedQty,
+            lineInOrder: lineInOrder,
+          };
+        })
+      );
+    }
+  }, [getCartAPIResponse]);
+
   return (
     <div
       className="catalogue_screen"
@@ -273,9 +293,11 @@ export const CatalogueScreen: React.FC = (props: Props) => {
       {/* main section start  */}
       <div className="main-section">
         {getCampaignDetailsResponse?.isFetching ? (
-          <LoadingSpinner />
+          <div className="main-section-loading">
+            <LoadingSpinner />
+          </div>
         ) : (
-          listData?.map((item, index) => {
+          listData?.map((item) => {
             return (
               <div className="item_list" key={item?.sku}>
                 <div className="left">
