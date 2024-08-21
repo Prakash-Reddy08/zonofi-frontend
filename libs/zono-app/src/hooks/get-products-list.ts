@@ -107,6 +107,7 @@ export const useGetProductsList = (props: GetProductsRequest) => {
         customerId: customerId,
         pageNo: pageNo,
         pageSize: pageSize,
+        sellerWorkspaceId: sellerWorkspaceId,
       },
       workspaceId: sellerWorkspaceId,
       body: {
