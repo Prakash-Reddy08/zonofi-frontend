@@ -48,7 +48,7 @@ import {
 import { useLocation, useNavigate } from 'react-router-dom';
 import _ from 'lodash';
 import { SummaryCardHeader } from '@zonofi/commerce-common';
-import { OrderTag } from 'libs/commerce/orders-stack/src/lib/order-tag/order-tag';
+import OrderTag from 'libs/commerce/orders-stack/src/lib/order-tag/order-tag';
 
 export const PrincipalOrderScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -78,6 +78,7 @@ export const PrincipalOrderScreen: React.FC = () => {
 
   const [fetch, response] = useListOrdersMutation();
   const [fetchSearch, responseSearch] = useListOrdersMutation();
+ 
 
   const [fetchPo, responsePo] = useListPoOrdersMutation();
   const [fetchPoEnter, poOrderEnterResponse] = useListPoOrdersMutation();
@@ -174,8 +175,10 @@ export const PrincipalOrderScreen: React.FC = () => {
   }, [Object.keys(appliedFilters)?.length && appliedFilters]);
 
   const fetchCfaOrdersList = (type?: string) => {
+    console.log("getAppliedFilters",appliedFilters)
+    console.log()
     const commonOptions: ListOrderRequest = {
-      params: {
+      params: { 
         customerWorkspaceId: selectedPrincipal.customerId,
         workspaceId: selectedPrincipal.sellerId,
       },
@@ -206,7 +209,9 @@ export const PrincipalOrderScreen: React.FC = () => {
           status: getSelectedIds(ListInputItemOptions.orderStatus),
           customerIds: getSelectedIds(ListInputItemOptions.customers),
           importSource: getSelectedIds(ListInputItemOptions.importSource)[0],
-          tagIds: getSelectedIds(ListInputItemOptions.Ztag),
+          tagIds: getSelectedIds(ListInputItemOptions.Ztag)?.map((tagId) =>
+            Number(tagId)
+          ),
         },
         skip: pageNo,
       },
@@ -253,7 +258,9 @@ export const PrincipalOrderScreen: React.FC = () => {
           status: ['SubmittedByCustomer'],
           customerIds: getSelectedIds(ListInputItemOptions.customers),
           importSource: getSelectedIds(ListInputItemOptions.importSource)[0],
-          tagIds: getSelectedIds(ListInputItemOptions.Ztag),
+          tagIds: getSelectedIds(ListInputItemOptions.Ztag)?.map((tagId) =>
+            Number(tagId)
+          ),
         },
         skip: pageNo,
       },
@@ -300,7 +307,9 @@ export const PrincipalOrderScreen: React.FC = () => {
           status: [OrderStatusEnum.ADDING_ITEMS],
           customerIds: getSelectedIds(ListInputItemOptions.customers),
           importSource: getSelectedIds(ListInputItemOptions.importSource)[0],
-          tagIds: getSelectedIds(ListInputItemOptions.Ztag),
+          tagIds: getSelectedIds(ListInputItemOptions.Ztag)?.map((tagId) =>
+            Number(tagId)
+          ),
         },
         skip: pageNo,
       },
@@ -475,7 +484,9 @@ export const PrincipalOrderScreen: React.FC = () => {
         status: getSelectedIds(ListInputItemOptions.orderStatus),
         customerIds: getSelectedIds(ListInputItemOptions.customers),
         importSource: getSelectedIds(ListInputItemOptions.importSource)[0],
-        tagIds: getSelectedIds(ListInputItemOptions.Ztag),
+        tagIds: getSelectedIds(ListInputItemOptions.Ztag)?.map((tagId) =>
+          Number(tagId)
+        ),
       },
     };
     fetchOrderFilters(body);
