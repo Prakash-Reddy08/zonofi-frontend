@@ -14,15 +14,11 @@ import {
   dispatch,
   getActivePoOrderFiles,
   getCategoriesList,
-  getIsDistributorFlow,
   getSelectedPrincipalAccount,
   store,
   updateAllSelectedItem,
   updateCategoriesChipList,
   useAppSelector,
-  useGetCfaProductsListMutation,
-  useGetLoggedInUserType,
-  useGetProductsListMutation,
   useLazyListCartQuery,
 } from '@zonofi/seller-rtk-store';
 import _, { isUndefined } from 'lodash';
@@ -31,7 +27,7 @@ import { FlashList } from '@shopify/flash-list/src';
 import { colors, globalStyles } from '../styles';
 import { useFocusEffect } from '@react-navigation/native';
 import { StatusBar } from 'react-native';
-import { ImportSourceEnum, InviteUserType } from '../types';
+import { ImportSourceEnum } from '../types';
 import { ViewCart } from '../common/bottom-view-cart-card';
 import { getFormattedAmount } from '@zonofi/common';
 import { useGetProductsList } from '../hooks';
