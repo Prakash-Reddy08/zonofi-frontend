@@ -45,11 +45,13 @@ import {
 interface ConversationProps {
   setDetailsDrawer: (val?: boolean) => void;
   addCustomerModal?: () => void;
+  isBackShow?: boolean
 }
 
 export const ConversationView: React.FC<ConversationProps> = ({
   setDetailsDrawer,
   addCustomerModal,
+  isBackShow
 }) => {
   const pubnub = usePubNub();
   const { publishBotMessage } = usePublishMessage();
@@ -148,6 +150,8 @@ export const ConversationView: React.FC<ConversationProps> = ({
     }
   }, [action, loggedInUser, envelope, sellerWorkspaceId]);
 
+
+  // ChatActionType.NONE
   useEffect(() => {
     if (
       downloadInvoiceAPIResponse?.isSuccess &&
@@ -265,6 +269,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
       <Conversation
         onOpenDetails={onOpenDetails}
         navigateToIssueThread={navigateToIssueThread}
+        isBackShow={isBackShow}
         headerRightSection={
           isMyIssue ? (
             <span className="pn-header__right__action" onClick={onUpdateThread}>

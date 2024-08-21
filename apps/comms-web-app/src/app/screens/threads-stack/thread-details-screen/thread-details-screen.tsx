@@ -29,10 +29,12 @@ import { SVGS } from '@zonofi/commerce-design-system';
 
 interface threadDetailsScreenProps {
   onClose: (value: React.SetStateAction<boolean>) => void;
+  isBackShow: boolean;
 }
 
 export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
   onClose,
+  isBackShow,
 }) => {
   const [selectedTab, setSelectedTab] = useState<SelectedTabEnum>(
     SelectedTabEnum.DETAILS
@@ -153,18 +155,17 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
     }
   }, [customerSearchListRes]);
 
-
   const backShow = () => {
     switch (selectedTab) {
       case SelectedTabEnum.MEDIA_LINKS_DOCS:
       case SelectedTabEnum.ORDERS:
       case SelectedTabEnum.INVOICES:
       case SelectedTabEnum.PAYMENTS:
-        return true
+        return true;
       default:
-        return false
-  }
-} 
+        return false;
+    }
+  };
 
   const renderThreadHeader = () => (
     <ThreadHeader
@@ -177,27 +178,31 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
         selectedTab: tab,
       }}
       goBack={() => {
-        if (
-          _.isEmpty(channel?.customers) ||
-          !channel?.customers?.some(
-            (item) => item?.inviteId === channel?.customerId
-          )
-        ) {
-          setSelectedTeamMember({
-            inviteId: channel?.customerId,
-            employeeName: channel?.channelName,
-            isActive: channel?.isActive,
-            role: 'ADMIN',
-          });
+        if (selectedTab === SelectedTabEnum.DETAILS) {
+          onClose(true);
         } else {
-          setSelctedCustomer(
-            channel?.customers?.find(
+          if (
+            _.isEmpty(channel?.customers) ||
+            !channel?.customers?.some(
               (item) => item?.inviteId === channel?.customerId
             )
-          );
+          ) {
+            setSelectedTeamMember({
+              inviteId: channel?.customerId,
+              employeeName: channel?.channelName,
+              isActive: channel?.isActive,
+              role: 'ADMIN',
+            });
+          } else {
+            setSelctedCustomer(
+              channel?.customers?.find(
+                (item) => item?.inviteId === channel?.customerId
+              )
+            );
+          }
         }
       }}
-      isBackShow={backShow()}
+      isBackShow={backShow() || isBackShow}
     />
   );
 

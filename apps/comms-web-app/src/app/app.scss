@@ -41,8 +41,16 @@ li {
 
   .comms-threads-list-container {
     width: 25%;
-    // min-width: 210px;
   }
+
+  @media screen and (max-width: 767px) {
+    .comms-threads-list-container {
+      width: 100%;
+    }
+  }
+
+
+
   .comms-channels-list-container {
     width: 25%;
     min-width: 210px;
