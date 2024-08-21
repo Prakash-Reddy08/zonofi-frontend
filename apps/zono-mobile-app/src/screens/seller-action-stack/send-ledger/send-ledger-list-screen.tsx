@@ -10,17 +10,29 @@ import {
   globalStyles,
   Text,
   LedgerView,
+  GradientButton,
+  ZONOAPPROUTES,
+  ErrorVariants,
 } from '@zonofi/zono-app';
 import moment from 'moment';
-import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  getCurrentChannel,
+  getWorkspaceId,
+  showToast,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { SellerActionStackNavProps } from 'apps/zono-mobile-app/src/navigation';
 import { DatePickerModal } from 'react-native-paper-dates';
+import { usePublishMessage } from '@zonofi/chats-native';
+import uuid from 'react-native-uuid';
 
 export const SendLedgerScreen: React.FC<
   SellerActionStackNavProps<'SendLedgerScreen'>
 > = ({ navigation, route }) => {
   const channel = useAppSelector(getCurrentChannel);
-  const { channelName } = channel || {};
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const { publishBotMessage } = usePublishMessage();
 
   const [openDateRange, setOpenDateRange] = useState(false);
   const [dateRange, setDateRange] = useState<{
@@ -30,6 +42,7 @@ export const SendLedgerScreen: React.FC<
     startDate: moment().subtract(30, 'days').toString(),
     endDate: moment().endOf('day').toString(),
   });
+  const [loader, setLoader] = useState(false);
 
   const onDismiss = useCallback(() => {
     setOpenDateRange(false);
@@ -44,6 +57,50 @@ export const SendLedgerScreen: React.FC<
     [setOpenDateRange, setDateRange]
   );
 
+  const onSendLedgerList = () => {
+    setLoader(true);
+    const sendLedgerRequestPayload = {
+      startDate: moment(dateRange.startDate).format('DD-MM-YYYY'),
+      endDate: moment(dateRange.endDate).format('DD-MM-YYYY'),
+      inviteId: channel?.customerId,
+    };
+    const body = {
+      type: 'send',
+      intent: 'ledger',
+      conversation: { id: uuid.v4() },
+      channelId: channel?.id,
+      inviteId: channel?.customerId,
+      workspaceId: workspaceId,
+      text: 'Ledger Request',
+      sendLedgerRequest: sendLedgerRequestPayload,
+    };
+
+    publishBotMessage(
+      //@ts-ignore
+      workspaceId || channel?.sellerWorkspaceId,
+      body,
+      onSuccess,
+      onError
+    );
+  };
+
+  const onSuccess = () => {
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
+  };
+
+  const onError = () => {
+    dispatch(
+      showToast({
+        canDisplay: true,
+        message: 'Something went wrong',
+        responseStatus: 'Warning',
+        type: ErrorVariants.WARNING,
+      })
+    );
+    setLoader(false);
+  };
+
   return (
     <View
       style={[
@@ -55,7 +112,7 @@ export const SendLedgerScreen: React.FC<
       <TopHeader
         headerText={Strings.SEND_LEDGER}
         onGoBack={navigation.canGoBack() && navigation.goBack}
-        subHeaderText={`${Strings.THREADS} / ${channelName}`}
+        subHeaderText={`${Strings.THREADS} / ${channel.channelName}`}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.7}
         truncateText={false}
       />
@@ -108,7 +165,7 @@ export const SendLedgerScreen: React.FC<
         </TouchableOpacity>
       </View>
 
-      <View style={[globalStyles.pH16, globalStyles.mB8, globalStyles.mT14]}>
+      <View style={[globalStyles.pH16, globalStyles.mB12, globalStyles.mT14]}>
         <Text
           style={[
             globalStyles.ttHovesDemiBold10,
@@ -124,11 +181,32 @@ export const SendLedgerScreen: React.FC<
 
       <LedgerView
         dateRange={dateRange}
-        containerStyle={globalStyles.pH18}
+        containerStyle={{
+          ...globalStyles.pH18,
+          ...globalStyles.pB80,
+        }}
         shimmerWidth={ACTUAL_WIDTH * 0.9}
         chipsRequired={false}
         screen="thread"
       />
+
+      <View
+        style={[
+          globalStyles.posAbsolute,
+          globalStyles.posBottom10,
+          globalStyles.posLeft16,
+          globalStyles.posRight16,
+        ]}
+      >
+        <GradientButton
+          onPress={onSendLedgerList}
+          text={Strings.SEND_LEDGER}
+          gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
+          // disabled={}
+          isLoading={loader}
+        />
+      </View>
+
       <DatePickerModal
         locale="en"
         mode="range"

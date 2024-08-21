@@ -105,7 +105,6 @@ const itemTypeConfigs: Record<string, ItemTypeConfig> = {
     pluralLabel: Strings.PRODUCTS,
     headerLabel: Strings.SEND_PRICE,
   },
-  // Add new types here
 };
 
 const formatSubHeaderText = (type: string, channelName: string) => {

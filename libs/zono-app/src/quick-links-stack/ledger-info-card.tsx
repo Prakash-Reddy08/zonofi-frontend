@@ -9,18 +9,25 @@ import Icon from 'react-native-easy-icon';
 import { TransactionTypes } from '../types';
 import { getFormattedAmount } from '@zonofi/common';
 import { Text } from '../common';
+import { Divider } from 'react-native-paper';
 
 interface LedgerInfoCardProps {
   item: PartyAccountBook;
   index: number;
   onPress: (id: string, docNumber: string) => void;
+  screen?: string;
+  isLast?: boolean;
 }
 
 const LedgerInfoCardView: React.FC<LedgerInfoCardProps> = ({
   item,
   index,
   onPress,
+  screen = '',
+  isLast = false,
 }) => {
+  const isFromThread = useMemo(() => screen === 'thread', [screen]);
+
   const formattedTransaction = useMemo(() => {
     const isCredit = item.debitAmount === 0;
     const isDebit = item.creditAmount === 0;
@@ -113,132 +120,149 @@ const LedgerInfoCardView: React.FC<LedgerInfoCardProps> = ({
     );
   };
 
+  console.log('isLast-------->', isLast);
   return (
-    <View
-      style={[
-        { backgroundColor: colors['lightTheme'].secondary },
-        globalStyles.pH12,
-        globalStyles.pV15,
-        globalStyles.borderRd8,
-        globalStyles.mV6,
-      ]}
-    >
-      <View style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pV1]}>
-        <View style={[globalStyles.flexRowAlCenterJcCenter]}>
-          <Text
-            style={[
-              globalStyles.ttHovesMedium16,
-              globalStyles.mR3,
-              { color: colors['lightTheme'].textPrimary },
-            ]}
-          >
-            {moment(item?.transactionDate).format('MMMM DD')}{' '}
-          </Text>
-          {getInvoiceChip(item)}
-        </View>
-
-        <View style={[globalStyles.flexRow]}>
-          <Text>
-            {' '}
-            {item?.debitAmount === 0 ? (
-              <Icon
-                type="feather"
-                name="arrow-up-right"
-                size={18}
-                style={{ color: colors['lightTheme'].danger }}
-              />
-            ) : (
-              <Icon
-                type="feather"
-                name="arrow-down-left"
-                size={18}
-                style={{ color: colors['lightTheme'].checkGreen }}
-              />
-            )}
-          </Text>
-          <View>
+    <>
+      <View
+        style={[
+          { backgroundColor: colors['lightTheme'].secondary },
+          globalStyles.pH12,
+          isFromThread ? globalStyles.pV18 : globalStyles.pV16,
+          !isFromThread && globalStyles.borderRd8,
+          !isFromThread && globalStyles.mV6,
+          isFromThread && index === 0 && globalStyles.borderRdTop12,
+          isFromThread && isLast && globalStyles.borderRdBottom12,
+        ]}
+      >
+        <View
+          style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pV1]}
+        >
+          <View style={[globalStyles.flexRowAlCenterJcCenter]}>
             <Text
               style={[
                 globalStyles.ttHovesMedium16,
-                {
-                  color:
-                    item?.debitAmount === 0
-                      ? colors['lightTheme'].danger
-                      : colors['lightTheme'].checkGreen,
-                },
+                globalStyles.mR3,
+                { color: colors['lightTheme'].textPrimary },
               ]}
             >
-              {getFormattedAmount(formattedTransaction.amount)}
+              {moment(item?.transactionDate).format('MMMM DD')}{' '}
             </Text>
+            {getInvoiceChip(item)}
           </View>
-        </View>
-      </View>
-      <View style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pV1]}>
-        <Text
-          style={[
-            globalStyles.ttHovesRegular14,
-            { color: colors['lightTheme'].textSecondary },
-          ]}
-        >
-          <Text
-            style={[
-              { color: colors['lightTheme'].textSecondary },
-              globalStyles.ttHovesRegular14,
-            ]}
-          >
-            {Strings.DOC_NO}{' '}
-          </Text>
-          {item?.docNumber}
-        </Text>
-        <Text
-          style={[
-            globalStyles.ttHovesRegular14,
-            { color: colors['lightTheme'].textSecondary },
-          ]}
-        >
-          <Text
-            style={[
-              { color: colors['lightTheme'].textSecondary },
-              globalStyles.ttHovesRegular14,
-            ]}
-          >
-            {Strings.BAL}{' '}
-          </Text>
-          {getFormattedAmount(item?.balance)}
-        </Text>
-      </View>
-      {item?.transactionType === TransactionTypes.PAYMENT && (
-        <View
-          style={[
-            globalStyles.flexRowAlCenterJcSpaceBetn,
-            globalStyles.alignSelfFlexEnd,
-            globalStyles.pV1,
-          ]}
-        >
-          {/* <Text>{`${Strings.REF_ID}-`}</Text> */}
-          <TouchableOpacity
-            style={[globalStyles.alignSelfFlexEnd]}
-            onPress={() => onPress(item?.paymentId, item?.docNumber)}
-          >
-            <View
-              style={[
-                globalStyles.flexRowAlCenterJcSpaceBetn,
-                globalStyles.mT2,
-              ]}
-            >
+
+          <View style={[globalStyles.flexRow]}>
+            <Text>
+              {' '}
+              {item?.debitAmount === 0 ? (
+                <Icon
+                  type="feather"
+                  name="arrow-up-right"
+                  size={18}
+                  style={{ color: colors['lightTheme'].danger }}
+                />
+              ) : (
+                <Icon
+                  type="feather"
+                  name="arrow-down-left"
+                  size={18}
+                  style={{ color: colors['lightTheme'].checkGreen }}
+                />
+              )}
+            </Text>
+            <View>
               <Text
                 style={[
-                  { color: colors['lightTheme'].brandiesBlue },
-                  globalStyles.ttHovesDemiBold12,
+                  globalStyles.ttHovesMedium16,
+                  {
+                    color:
+                      item?.debitAmount === 0
+                        ? colors['lightTheme'].danger
+                        : colors['lightTheme'].checkGreen,
+                  },
                 ]}
               >
-                {Strings.VIEW_DETS}
+                {getFormattedAmount(formattedTransaction.amount)}
               </Text>
             </View>
-          </TouchableOpacity>
+          </View>
         </View>
+        <View
+          style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pV1]}
+        >
+          <Text
+            style={[
+              globalStyles.ttHovesRegular14,
+              { color: colors['lightTheme'].textSecondary },
+            ]}
+          >
+            <Text
+              style={[
+                { color: colors['lightTheme'].textSecondary },
+                globalStyles.ttHovesRegular14,
+              ]}
+            >
+              {Strings.DOC_NO}{' '}
+            </Text>
+            {item?.docNumber}
+          </Text>
+          <Text
+            style={[
+              globalStyles.ttHovesRegular14,
+              { color: colors['lightTheme'].textSecondary },
+            ]}
+          >
+            <Text
+              style={[
+                { color: colors['lightTheme'].textSecondary },
+                globalStyles.ttHovesRegular14,
+              ]}
+            >
+              {Strings.BAL}{' '}
+            </Text>
+            {getFormattedAmount(item?.balance)}
+          </Text>
+        </View>
+        {item?.transactionType === TransactionTypes.PAYMENT && (
+          <View
+            style={[
+              globalStyles.flexRowAlCenterJcSpaceBetn,
+              globalStyles.alignSelfFlexEnd,
+              globalStyles.pV1,
+            ]}
+          >
+            {/* <Text>{`${Strings.REF_ID}-`}</Text> */}
+            <TouchableOpacity
+              style={[globalStyles.alignSelfFlexEnd]}
+              onPress={() => onPress(item?.paymentId, item?.docNumber)}
+            >
+              <View
+                style={[
+                  globalStyles.flexRowAlCenterJcSpaceBetn,
+                  globalStyles.mT2,
+                ]}
+              >
+                <Text
+                  style={[
+                    { color: colors['lightTheme'].brandiesBlue },
+                    globalStyles.ttHovesDemiBold12,
+                  ]}
+                >
+                  {Strings.VIEW_DETS}
+                </Text>
+              </View>
+            </TouchableOpacity>
+          </View>
+        )}
+      </View>
+      {isFromThread && !isLast && (
+        <Divider
+          style={[
+            globalStyles.divider,
+            { backgroundColor: colors['lightTheme'].cloudedPearl },
+          ]}
+        />
       )}
-    </View>
+    </>
   );
 };
 

@@ -109,6 +109,28 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
   }, [dateRange, appliedFilters, pageNo, transactionType]);
 
   useEffect(() => {
+    if (
+      !config.loading &&
+      !config.paginatedLoading &&
+      fetchLedgerResponse.data?.partyAccountBook
+    ) {
+      const currentPageNo = fetchLedgerResponse.originalArgs?.pageNo;
+      setLedgerList((prevData) => {
+        if (currentPageNo === 1) {
+          return fetchLedgerResponse.data?.partyAccountBook;
+        } else {
+          if (currentPageNo !== lastPageNo) {
+            return [...prevData, ...fetchLedgerResponse.data?.partyAccountBook];
+          } else {
+            return prevData;
+          }
+        }
+      });
+      setLastPageNo(currentPageNo);
+    }
+  }, [fetchLedgerResponse, config]);
+
+  useEffect(() => {
     const sortedData = ledgerList ? [...ledgerList] : [];
 
     const sortFunctions = {
@@ -152,28 +174,6 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
       nextPage();
     }
   };
-
-  useEffect(() => {
-    if (
-      !config.loading &&
-      !config.paginatedLoading &&
-      fetchLedgerResponse.data?.partyAccountBook
-    ) {
-      const currentPageNo = fetchLedgerResponse.originalArgs?.pageNo;
-      setLedgerList((prevData) => {
-        if (currentPageNo === 1) {
-          return fetchLedgerResponse.data?.partyAccountBook;
-        } else {
-          if (currentPageNo !== lastPageNo) {
-            return [...prevData, ...fetchLedgerResponse.data?.partyAccountBook];
-          } else {
-            return prevData;
-          }
-        }
-      });
-      setLastPageNo(currentPageNo);
-    }
-  }, [fetchLedgerResponse, config]);
 
   const TransactionChips = () => {
     return (
@@ -235,6 +235,7 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
   };
 
   const renderItem = React.useCallback(({ item, index }) => {
+    const isLast = index === ledgerList.length - 1;
     return (
       <LedgerInfoCard
         item={item}
@@ -243,11 +244,13 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
           modalRef?.current?.present();
           getPaymentDetails(item?.paymentId);
         }}
+        screen={screen}
+        isLast={isLast}
       />
     );
   }, []);
 
-  const getPaymentDetails = (id) => {
+  const getPaymentDetails = (id: any) => {
     if (id) {
       fetchPaymentDetails({
         paymentId: String(id),
