@@ -29,7 +29,6 @@ export * from './get-formatted-date';
 export * from './date-helpers';
 export * from './get-document-type';
 export * from './check-object-data';
-export * from './useFetchChannelDetails';
 export * from './get-url-ids';
 export * from './useMemberInvite';
 export * from './get-formatted-number';

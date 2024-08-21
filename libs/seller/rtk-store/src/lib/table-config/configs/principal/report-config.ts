@@ -1,6 +1,9 @@
-import { ColumnConfig } from '@zonofi/seller-rtk-store';
+import { ColumnConfig, PrincipalReportsColumnKey } from '../../model';
 
-export const AllCfaConfig: Record<any, ColumnConfig> = {
+export const principalReportsConfig: Record<
+  PrincipalReportsColumnKey,
+  ColumnConfig
+> = {
   cfa: {
     name: 'CFAs',
   },
@@ -14,7 +17,11 @@ export const AllCfaConfig: Record<any, ColumnConfig> = {
     name: 'Product Title',
     field: 'component',
   },
-  ordQty: {
+  orderDate: {
+    name: 'Order Date',
+    sortField: 'orderDate',
+  },
+  orderQty: {
     name: ' Ord. Qty',
     sortField: 'ordQty',
     alignment: 'flex-end',
@@ -24,7 +31,7 @@ export const AllCfaConfig: Record<any, ColumnConfig> = {
     sortField: 'orderFree',
     alignment: 'flex-end',
   },
-  ordAmt: {
+  orderAmt: {
     name: 'Ord Amt',
     sortField: 'ordAmt',
     alignment: 'flex-end',

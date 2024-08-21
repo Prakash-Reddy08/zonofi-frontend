@@ -4,7 +4,6 @@ import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/typ
 import { MessageEnvelope } from '@zonofi/common';
 import {
   dispatch,
-  getCurrentChannel,
   getWorkspaceId,
   updateSelectedMessage,
   useAppSelector,
@@ -15,10 +14,12 @@ import {
   Strings,
   ThreadMemberItem,
   ThreadMemberList,
-  useFetchChannelDetails,
 } from '@zonofi/zono-app';
 import { isEmpty } from 'lodash';
-import { useCreateIssueThread } from '@zonofi/chats-native';
+import {
+  useCreateIssueThread,
+  useGetChannelDetails,
+} from '@zonofi/chats-native';
 
 interface CreateIssueModalProps {
   ref: React.ForwardedRef<BottomSheetModalMethods>;
@@ -29,9 +30,10 @@ interface CreateIssueModalProps {
 export const CreateIssueModal = forwardRef(
   (props: CreateIssueModalProps, ref: Ref<BottomSheetModal>) => {
     const { envelope, closeModal } = props;
-    const { fetchChannelDetails } = useFetchChannelDetails();
-    const channel = useAppSelector(getCurrentChannel);
-    const { sellerWorkspaceId } = channel || {};
+    const { getChannelDetails } = useGetChannelDetails({
+      onSuccess: () => onCloseModal(),
+      onError: () => onCloseModal(),
+    });
 
     const [teamMembers, setTeamMembers] = useState([]);
     const [selectedIds, setSelectedIds] = useState([]);
@@ -44,15 +46,9 @@ export const CreateIssueModal = forwardRef(
     };
 
     const { issueFromCustomerThread } = useCreateIssueThread(envelope, (id) => {
-      fetchChannelDetails(
-        id,
-        workspaceId,
-        sellerWorkspaceId || workspaceId,
-        () => onCloseModal(),
-        () => onCloseModal()
-      ),
-        //@ts-ignore
-        ref.current.close();
+      getChannelDetails(id);
+      //@ts-ignore
+      ref.current.close();
     });
 
     const [fetchTeamMembers, fetchTeamMembersResponse] =

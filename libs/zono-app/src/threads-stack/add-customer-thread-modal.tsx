@@ -22,10 +22,10 @@ import {
   store,
   updateCurrentChannel,
   useCreateCustomerThreadMutation,
-  useLazyGetChannelDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import { mobileNumberValidate, valueRequired } from '../helpers';
 import { ActivityIndicator } from 'react-native';
+import { useGetChannelDetails } from '@zonofi/chats-native';
 
 interface Props {
   navigation: any;
@@ -35,8 +35,6 @@ export const AddCustomerThreadModal = React.forwardRef(
     const { navigation } = props;
     // modal related props
     const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
-    // const activeOffsetX = [-999, 999];
-    const activeOffsetY = [-50, 50];
     const {
       animatedHandleHeight,
       animatedSnapPoints,
@@ -47,7 +45,13 @@ export const AddCustomerThreadModal = React.forwardRef(
     const inputRef = React.useRef<AnimatedTextInputRef>();
     const [createCustomerThread, createCustomerThreadRes] =
       useCreateCustomerThreadMutation();
-    const [getChannelDetails] = useLazyGetChannelDetailsQuery();
+    const { getChannelDetails } = useGetChannelDetails({
+      onSuccess: () => {
+        navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+          screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+        });
+      },
+    });
     const workspaceId = getWorkspaceId(store.getState());
     const [newCustomerInfo, setNewCustomerInfo] = React.useState({
       firmName: '',
@@ -188,15 +192,7 @@ export const AddCustomerThreadModal = React.forwardRef(
         onCloseModal();
         const threadId = createCustomerThreadRes.data?.[0]?.customerThread?.id;
         dispatch(updateCurrentChannel(threadId));
-        getChannelDetails({
-          channelId: threadId,
-          workspaceId,
-          sellerWorkspaceId: workspaceId,
-        }).then(() => {
-          navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
-            screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
-          });
-        });
+        getChannelDetails(threadId);
       }
 
       if (createCustomerThreadRes.isError) {
