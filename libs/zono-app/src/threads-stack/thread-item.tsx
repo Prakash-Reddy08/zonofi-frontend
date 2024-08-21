@@ -17,13 +17,13 @@ import {
   ZONOAPPROUTES,
   colors,
   globalStyles,
-  useFetchChannelDetails,
 } from '@zonofi/zono-app';
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import { camelCase, startCase } from 'lodash';
 import { displayDateTime, hash, titleTruncate } from '@zonofi/common';
 import { Text } from '../common';
+import { useGetChannelDetails } from '@zonofi/chats-native';
 
 interface ThreadItemProps {
   data: ChannelDetails;
@@ -32,7 +32,10 @@ interface ThreadItemProps {
 const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
   const navigation = useNavigation();
   const workspaceId = getWorkspaceId(store.getState());
-  const { fetchChannelDetails } = useFetchChannelDetails();
+  const { getChannelDetails } = useGetChannelDetails({
+    onSuccess: (data) => handleChannelResponse(data),
+    onError: () => handleChannelResponse(),
+  });
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const [isloading, setIsloading] = useState(false);
   const isDistributor = useGetLoggedInUserType() === 'distributor';
@@ -43,20 +46,16 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
   const isCustomerThread = data?.type === ChannelTypeEnum.CUSTOMERTHREAD;
   const sellerWorkSpaceName = data?.channelName || '';
 
-  const onUpdateSelectedPrincipal = () => {
-    dispatch(
-      updateSelectedPrincipal({
-        ...selectedPrincipal,
-        inviteId: data.customerId,
-        principalWorkspaceId: sellerWorkspaceId,
-        spaceName: sellerWorkSpaceName,
-      })
-    );
-  };
-
-  const handleChannelResponse = () => {
-    if (isDistributor && isCustomerThread) {
-      onUpdateSelectedPrincipal();
+  const handleChannelResponse = (data?: ChannelDetails) => {
+    if (isDistributor || isCustomerThread) {
+      dispatch(
+        updateSelectedPrincipal({
+          ...selectedPrincipal,
+          inviteId: data?.customerId,
+          principalWorkspaceId: sellerWorkspaceId,
+          spaceName: sellerWorkSpaceName,
+        })
+      );
     }
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
@@ -65,22 +64,10 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
     setIsloading(false);
   };
 
-  const onPress = useCallback(async () => {
+  const onPress = useCallback(() => {
     setIsloading(true);
-    await fetchChannelDetails(
-      data.id,
-      workspaceId,
-      sellerWorkspaceId,
-      () => handleChannelResponse(),
-      () => handleChannelResponse()
-    );
-  }, [
-    data.id,
-    fetchChannelDetails,
-    navigation,
-    sellerWorkspaceId,
-    workspaceId,
-  ]);
+    getChannelDetails(data.id);
+  }, [data.id]);
 
   const hashValue = hash(
     data.action || '',

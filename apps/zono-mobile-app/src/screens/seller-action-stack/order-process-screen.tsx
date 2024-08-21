@@ -29,6 +29,7 @@ export const OrderProcessScreen: React.FC<
       isError: false,
       isSuccess: false,
     });
+
   const onSuccess = () => {
     setOrderProcessState({
       isLoading: false,
@@ -42,6 +43,7 @@ export const OrderProcessScreen: React.FC<
       });
     }, 2000);
   };
+
   const onError = () => {
     setOrderProcessState({
       isLoading: false,

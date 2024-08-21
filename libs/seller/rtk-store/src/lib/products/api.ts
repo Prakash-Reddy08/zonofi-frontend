@@ -6,8 +6,6 @@ import {
   Product,
   Products,
   ProductSKUsRequest,
-  ProductsRequestBody,
-  ProductsRequestParams,
   TaxCategoryResponse,
   AddDivisionsToProductResponse,
   RecommendedProductsResponse,
@@ -22,20 +20,13 @@ import {
   DownloadedProductsHistoryResponse,
   DownloadGeneratedProductListRequest,
   DownloadGeneratedProductListResponse,
+  ProductsRequest,
 } from './model';
 import { addListInputItems, ListInputItemOptions } from '../filter';
 
 export const productsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
-    getProductsList: builder.mutation<
-      Products,
-      {
-        params: ProductsRequestParams;
-        workspaceId: string;
-        body: ProductsRequestBody;
-        dispatchFilter?: boolean;
-      }
-    >({
+    getProductsList: builder.mutation<Products, ProductsRequest>({
       query: (args) => ({
         url: `hub/commerce-v2/products/search/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',
@@ -106,15 +97,7 @@ export const productsApi = Api.injectEndpoints({
           .catch((error) => console.log(error));
       },
     }),
-    getCfaProductsList: builder.mutation<
-      Products,
-      {
-        params: ProductsRequestParams;
-        workspaceId: string;
-        body: ProductsRequestBody;
-        dispatchFilter?: boolean;
-      }
-    >({
+    getCfaProductsList: builder.mutation<Products, ProductsRequest>({
       query: (args) => ({
         url: `hub/commerce-v2/products/search/customer/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',

@@ -59,6 +59,7 @@ export enum ListInputItemOptions {
   mappingStatus = 'Mapping Status',
   adminOrderStatus = 'Orders Status',
   Ztag = 'Order Tags',
+  cfaReports='CFAs  ',
 }
 
 export enum StringInputItemOptions {

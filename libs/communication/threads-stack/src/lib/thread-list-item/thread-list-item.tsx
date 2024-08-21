@@ -12,7 +12,6 @@ import {
   useLeaveChannelMutation,
   LeaveChannelRequest,
   useGetLoggedInUserType,
-  useLazyGetChannelDetailsQuery,
   useRemoveChannelMemberMutation,
   RemoveChannelMemberRequest,
   getThreadTabNavigationValue,
@@ -46,6 +45,7 @@ import _ from 'lodash';
 import { TextField } from '@mui/material';
 import { MultiToast, ToastType } from '@zonofi/seller-design-system';
 import { titleTruncate } from '@zonofi/common';
+import { useGetChannelDetails } from '@zonofi/chats-web';
 
 export interface TostMsg {
   toast: boolean;
@@ -126,7 +126,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   const [deleteTeamMember, deleteTeamMemberRes] =
     useRemoveChannelMemberMutation();
   const [leaveThread, leaveThreadResponse] = useLeaveChannelMutation();
-  const [getChannelDetails] = useLazyGetChannelDetailsQuery();
+  const { getChannelDetails } = useGetChannelDetails({});
   const [filteredTeamMembers, setFilteredTeamMembers] = React.useState<
     TeamMember[]
   >([]);
@@ -204,11 +204,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   };
 
   const fetchChannelDetails = () => {
-    getChannelDetails({
-      channelId: channel?.id,
-      workspaceId,
-      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-    });
+    getChannelDetails(channel?.id);
   };
 
   useEffect(() => {
@@ -943,7 +939,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
           size="large"
           title={title}
           id={channel?.id}
-          imgUrl={isActive ? '' :  SHARED_SVGS.LockIcon}
+          imgUrl={isActive ? '' : SHARED_SVGS.LockIcon}
           fontClass={'--'}
           emoji={
             customer?.inviteId === channel?.customerId ? channel?.emojiId : ''

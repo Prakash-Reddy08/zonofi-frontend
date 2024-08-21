@@ -140,7 +140,7 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
     Geolocation.getCurrentPosition(
       (position) => {
         post({
-          userId: userDetails.inviteId,
+          teamMemberId: userDetails.inviteId,
           customerId: selectedAssignedCustomer.id,
           lat: position.coords.latitude.toString(),
           lng: position.coords.longitude.toString(),

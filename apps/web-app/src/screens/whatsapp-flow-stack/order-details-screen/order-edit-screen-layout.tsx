@@ -23,6 +23,7 @@ import {
   getCustomerInvite,
   useGetProductsMutation,
 } from '@zonofi/zono-money-store';
+import { isNumber } from 'lodash';
 import moment from 'moment';
 import React, { useContext, useEffect, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
@@ -293,7 +294,7 @@ const OrderEditScreenLayout: React.FC<Props> = ({
                   </span>
                   <h4
                     style={{
-                      padding: '0 0 4px',
+                      padding: '0 0 6px',
                       margin: 0,
                       fontSize: '14px',
                       lineHeight: '16px',
@@ -303,6 +304,34 @@ const OrderEditScreenLayout: React.FC<Props> = ({
                   >
                     {lineItem?.title || '-'}
                   </h4>
+                  {lineItem?.promotionIds?.length !== 0 && (
+                    <div style={{ display: 'flex' }}>
+                      <div
+                        style={{
+                          background: '#d3f7c7',
+                          padding: '2px 6px',
+                          margin: '0 0 2px',
+                          display: 'flex',
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                          gap: '5px',
+                          borderRadius: '3px',
+                        }}
+                      >
+                        {/* <img height={10} src={SVGS.DiscountIconFindProduct} /> */}
+                        <span
+                          style={{
+                            fontSize: '10px',
+                            color: '#6bbe4d',
+                            textTransform: 'none',
+                            ...theme.fontConfig.condensedSemiBold,
+                          }}
+                        >
+                          Offer Applied
+                        </span>
+                      </div>
+                    </div>
+                  )}
                 </div>
                 <div
                   style={{
@@ -381,7 +410,9 @@ const OrderEditScreenLayout: React.FC<Props> = ({
                         textAlign: 'center',
                         border: 0,
                       }}
-                      type="number"
+                      type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]*[.,]?[0-9]+"
                       key={lineItem?.poFileLineId || lineItem?.orderLineId}
                       onKeyDown={(e) => {
                         e.key === 'Enter' &&
@@ -392,6 +423,14 @@ const OrderEditScreenLayout: React.FC<Props> = ({
                             ]
                           );
                       }}
+                      onBlur={() =>
+                        onChangeQuantity(
+                          lineItem?.productVariantId,
+                          quantityMap[
+                            lineItem?.poFileLineId || lineItem?.orderLineId
+                          ]
+                        )
+                      }
                       // on={(e) => {
                       //   e.target.value &&
                       //     onChangeQuantity(
@@ -400,18 +439,19 @@ const OrderEditScreenLayout: React.FC<Props> = ({
                       //     );
                       // }}
                       onChange={(e) => {
-                        let initialQuantiyMap = quantityMap;
-                        if (lineItem?.poFileLineId) {
-                          initialQuantiyMap[lineItem?.poFileLineId] = Number(
-                            e.target.value
-                          );
-                        } else {
-                          initialQuantiyMap[lineItem?.orderLineId] = Number(
-                            e.target.value
-                          );
+                        if (!isNaN(Number(e.target.value))) {
+                          let initialQuantiyMap = quantityMap;
+                          if (lineItem?.poFileLineId) {
+                            initialQuantiyMap[lineItem?.poFileLineId] = Number(
+                              e.target.value
+                            );
+                          } else {
+                            initialQuantiyMap[lineItem?.orderLineId] = Number(
+                              e.target.value
+                            );
+                          }
+                          setQuantityMap({ ...initialQuantiyMap });
                         }
-
-                        setQuantityMap({ ...initialQuantiyMap });
                       }}
                       value={
                         quantityMap[
@@ -587,7 +627,7 @@ const OrderEditScreenLayout: React.FC<Props> = ({
                         fontFamily: `${theme.fontConfig.regular} !important`,
                       }}
                       type="text"
-                      placeholder="Search product to replace"
+                      placeholder="Search product to add"
                       value={productsData?.searchKey}
                       onChange={(e) =>
                         productsData?.setSearchKey(e.target.value)
@@ -690,6 +730,35 @@ const OrderEditScreenLayout: React.FC<Props> = ({
                           </span>
                           <span>{product?.packSize}</span>
                         </p>
+                        {(product?.promotions?.length !== 0 ||
+                          product?.collections?.length !== 0) && (
+                          <div style={{ display: 'flex' }}>
+                            <div
+                              style={{
+                                background: '#d3f7c7',
+                                padding: '2px 6px',
+                                margin: '0 0 2px',
+                                display: 'flex',
+                                justifyContent: 'center',
+                                alignItems: 'center',
+                                gap: '5px',
+                                borderRadius: '3px',
+                              }}
+                            >
+                              {/* <img height={10} src={SVGS.DiscountIconFindProduct} /> */}
+                              <span
+                                style={{
+                                  fontSize: '10px',
+                                  color: '#6bbe4d',
+                                  textTransform: 'none',
+                                  ...theme.fontConfig.condensedSemiBold,
+                                }}
+                              >
+                                Offer
+                              </span>
+                            </div>
+                          </div>
+                        )}
                       </div>
                       <div
                         style={{
@@ -697,6 +766,9 @@ const OrderEditScreenLayout: React.FC<Props> = ({
                           borderRadius: '16px',
                           width: '70px',
                           height: '28px',
+                          borderColor: isProductAlreadyAdded
+                            ? '#6bbe4d'
+                            : '#000',
                           ...theme.fontConfig.condensedSemiBold,
                         }}
                       >
@@ -715,7 +787,7 @@ const OrderEditScreenLayout: React.FC<Props> = ({
                               width: '70px',
                               height: '28px',
                               lineHeight: '28px',
-                              color: isProductAlreadyAdded ? 'green' : '#000',
+                              color: isProductAlreadyAdded ? '#6bbe4d' : '#000',
                               fontSize: '14px',
                               fontFamily: `${theme.fontConfig.condensedSemiBold} !important`,
                               padding: '0px',

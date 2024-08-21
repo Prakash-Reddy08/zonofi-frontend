@@ -100,6 +100,7 @@ export const ReorderDetails: React.FC<Props> = ({ handleCloseModalPress }) => {
             status: errStatus,
           });
         });
+        handleCloseModalPress();
         dispatch(
           showToast({
             message:

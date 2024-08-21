@@ -248,6 +248,7 @@ export interface ProductVariants {
   bestAfter: string;
   listPrice: any;
   quantity: string;
+  isLocked?: boolean;
 }
 
 export interface Promotion {
@@ -849,4 +850,11 @@ export interface GeneratedProductListEventResponse {
       signedURL: string;
     };
   };
+}
+
+export interface ProductsRequest {
+  params: ProductsRequestParams;
+  workspaceId: string;
+  body: ProductsRequestBody;
+  dispatchFilter?: boolean;
 }
