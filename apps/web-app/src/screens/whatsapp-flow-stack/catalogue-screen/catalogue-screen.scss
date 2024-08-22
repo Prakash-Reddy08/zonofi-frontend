@@ -81,7 +81,8 @@
   flex-direction: column;
   flex: 1;
   padding: 10px;
-  overflow: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 .catalogue_footer_sec {

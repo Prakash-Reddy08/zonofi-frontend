@@ -2,11 +2,16 @@ import { Button } from '@mui/material';
 import { getFormattedAmount } from '@zonofi/common';
 import { ThemeContext } from '@zonofi/shared';
 import { SVGS } from '@zonofi/zono-money-design-system';
-import { CatalogListData, LineInOrder } from '@zonofi/zono-money-store';
+import {
+  CatalogListData,
+  CategoryFilterItem,
+  LineInOrder,
+} from '@zonofi/zono-money-store';
 import React, { useContext } from 'react';
 
 interface ProductCatalogueProps {
   listData: CatalogListData[];
+  categories: CategoryFilterItem[];
   btnDisabled: boolean;
   onDecrement: (item: LineInOrder) => any;
   onIncrement: (item: LineInOrder) => any;
@@ -15,12 +20,14 @@ interface ProductCatalogueProps {
 
 export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
   listData,
+  categories,
   btnDisabled,
   onAddToCart,
   onDecrement,
   onIncrement,
 }) => {
   const { theme } = useContext(ThemeContext);
+
   return listData?.map((item, index) => {
     return (
       <div

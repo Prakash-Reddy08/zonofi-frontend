@@ -11,6 +11,8 @@ export interface ProductsRequestBody {
   includeDivisions?: boolean;
   includeCfas?: boolean;
   includeCollections?: boolean;
+  includeCategoryCodesList?: boolean;
+  categoryCodes?: string[];
   divisionIdFilter?: string[];
   divisionOperator?: boolean;
   divisionIds?: string[];
@@ -25,12 +27,20 @@ export interface ProductsRequestBody {
   customerId?: string;
 }
 
+export interface CategoryFilterItem {
+  categoryCode: string;
+  categoryId: string;
+  categoryName: string;
+  selected?: boolean;
+}
+
 export interface ProductListResponse {
   total: number;
   startRecord: number;
   endRecord: number;
   products: Product[];
   divisionSummary: ProductDivision[];
+  categoryCodes: CategoryFilterItem[];
   facets: any[];
   cfaSummary: ProductCfa[];
   status: string;

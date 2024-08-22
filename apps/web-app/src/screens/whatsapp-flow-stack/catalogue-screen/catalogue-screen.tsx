@@ -1,16 +1,15 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
-import { Button } from '@mui/material';
 import { ThemeContext } from '@zonofi/shared';
 import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
 import { WEBROUTES, useAppSelector } from '@zonofi/zono-money-helpers';
 import {
   CatalogListData,
   CatalogueOrderSummary,
+  CategoryFilterItem,
   LineInOrder,
   getCustomerInvite,
   useAddItemToActiveOrderMutation,
   useEditOrderMutation,
-  useGetOrderDetailsMutation,
   useGetProductsMutation,
   useLazyGetCampaignDetailsQuery,
   useLazyListCartQuery,
@@ -49,6 +48,10 @@ export const CatalogueScreen: React.FC = () => {
     totalQuantity: undefined,
   });
   const [pageNo, setPageNo] = useState(1);
+  const [categories, setCategories] = useState<CategoryFilterItem[]>([]);
+  const [selectedCategories, setSelectedCategories] = useState<
+    CategoryFilterItem[]
+  >([]);
 
   const getName = (name: string) => {
     let words = name.split(' ');
@@ -104,6 +107,22 @@ export const CatalogueScreen: React.FC = () => {
     });
   };
 
+  const onClickCategory = (item: CategoryFilterItem) => {
+    setSelectedCategories((prevState) => {
+      let temp = [...prevState];
+
+      const index = temp.findIndex(
+        (obj) => obj?.categoryId === item?.categoryId
+      );
+      if (index === -1) {
+        temp.push(item);
+      } else {
+        temp.splice(index, 1);
+      }
+      return temp;
+    });
+  };
+
   const btnDisabled = useMemo(() => {
     return (
       addToCartAPIResponse?.isLoading ||
@@ -143,10 +162,12 @@ export const CatalogueScreen: React.FC = () => {
         },
         body: {
           sortDirection: 'ASC',
+          includeCategoryCodesList: true,
+          categoryCodes: selectedCategories?.map((i) => i?.categoryCode),
         },
       });
     }
-  }, [isCatalogue, pageNo]);
+  }, [isCatalogue, pageNo, selectedCategories]);
 
   useEffect(() => {
     if (addToCartAPIResponse?.isSuccess || editOrderResponse?.isSuccess) {
@@ -236,6 +257,7 @@ export const CatalogueScreen: React.FC = () => {
 
   useEffect(() => {
     if (listProductsAPIResponse?.isSuccess) {
+      setCategories(listProductsAPIResponse?.data?.categoryCodes);
       const productsToAdd = listProductsAPIResponse?.data?.products?.map(
         (item) => {
           const product = item?.productVariants?.[0];
@@ -252,9 +274,15 @@ export const CatalogueScreen: React.FC = () => {
           };
         }
       );
-      setListData((prevState) => {
-        return [...prevState, ...productsToAdd];
-      });
+      if (selectedCategories?.length === 0) {
+        setListData((prevState) => {
+          return [...prevState, ...productsToAdd];
+        });
+      } else {
+        setListData((prevState) => {
+          return [...productsToAdd];
+        });
+      }
       getCartAPI({
         workspaceId,
         body: {
@@ -309,7 +337,6 @@ export const CatalogueScreen: React.FC = () => {
                 {` ${getCampaignDetailsResponse?.data?.data?.name || ''} `}
               </span>
               {campaignId && 'products'}
-              {listData?.length}
             </span>
           </div>
         </div>
@@ -319,6 +346,27 @@ export const CatalogueScreen: React.FC = () => {
       </div>
       {/* header section end  */}
       {/* main section start  */}
+      {categories && (
+        <div className="product_categories" style={theme.fontConfig.semiBold}>
+          {categories?.map((item, index) => {
+            const isSelected =
+              selectedCategories?.filter(
+                (i) => i?.categoryId === item?.categoryId
+              )?.length !== 0;
+            return (
+              <span
+                className={`product_category ${
+                  isSelected && `product_category_selected`
+                }`}
+                onClick={() => onClickCategory(item)}
+                key={index}
+              >
+                {item?.categoryName}
+              </span>
+            );
+          })}
+        </div>
+      )}
       <div className="catalogue_main_section" onScroll={onScroll}>
         {/* {getCartAPIResponse?.isFetching || */}
         {getCampaignDetailsResponse?.isFetching ||
@@ -338,6 +386,7 @@ export const CatalogueScreen: React.FC = () => {
         ) : (
           <ProductCatalogue
             listData={listData}
+            categories={categories}
             btnDisabled={btnDisabled}
             onDecrement={onDecrement}
             onIncrement={onIncrement}
