@@ -16,6 +16,7 @@ import {
 } from '@zonofi/zono-app';
 import moment from 'moment';
 import {
+  PartyAccountBook,
   dispatch,
   getCurrentChannel,
   getWorkspaceId,
@@ -43,6 +44,11 @@ export const SendLedgerScreen: React.FC<
     endDate: moment().endOf('day').toString(),
   });
   const [loader, setLoader] = useState(false);
+  const [ledgerList, setLedgerList] = useState<PartyAccountBook[]>([]);
+
+  const onLedgerListUpdate = (list: PartyAccountBook[]) => {
+    setLedgerList(list);
+  };
 
   const onDismiss = useCallback(() => {
     setOpenDateRange(false);
@@ -188,6 +194,7 @@ export const SendLedgerScreen: React.FC<
         shimmerWidth={ACTUAL_WIDTH * 0.9}
         chipsRequired={false}
         screen="thread"
+        onLedgerListUpdate={onLedgerListUpdate}
       />
 
       <View
@@ -202,7 +209,7 @@ export const SendLedgerScreen: React.FC<
           onPress={onSendLedgerList}
           text={Strings.SEND_LEDGER}
           gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
-          // disabled={}
+          disabled={ledgerList.length === 0}
           isLoading={loader}
         />
       </View>

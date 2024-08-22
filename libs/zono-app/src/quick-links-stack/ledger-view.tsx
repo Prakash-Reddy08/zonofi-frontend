@@ -43,6 +43,7 @@ interface LedgerViewProps {
   containerStyle?: any;
   chipsRequired?: boolean;
   screen?: string;
+  onLedgerListUpdate?: (ledgerList: PartyAccountBook[]) => void;
 }
 
 export const LedgerView: React.FC<LedgerViewProps> = ({
@@ -53,6 +54,7 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
   containerStyle,
   chipsRequired = true,
   screen = '',
+  onLedgerListUpdate = () => {},
 }) => {
   const [refreshing, setRefreshing] = React.useState(false);
 
@@ -157,6 +159,12 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
     }
     setLedgerList(sortedData);
   }, [sortField]);
+
+  useEffect(() => {
+    if (onLedgerListUpdate) {
+      onLedgerListUpdate(ledgerList);
+    }
+  }, [ledgerList]);
 
   useEffect(() => {
     resetPageNo();
