@@ -67,7 +67,7 @@ export const SchemeDetailsScreen: React.FC<
     if (fetchSchemeDetailsResponse?.isSuccess) {
       fetchSchemeDetailsResponse?.data?.skusX &&
         fetchXSKUs({
-          workspaceId: selectedPrincipal.principalWorkspaceId || workspaceId,
+          workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
           body: {
             skuCode: fetchSchemeDetailsResponse?.data?.skusX[0],
             includeFacets: true,
