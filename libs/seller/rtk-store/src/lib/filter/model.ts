@@ -55,9 +55,10 @@ export enum ListInputItemOptions {
   threadActionsTags = 'Tags ',
   principal = 'Principal',
   ledgerAmount = 'Amount',
-  adminImportSource="Import Source",
-  mappingStatus="Mapping Status",
-  adminOrderStatus="Orders Status",
+  adminImportSource = 'Import Source',
+  mappingStatus = 'Mapping Status',
+  adminOrderStatus = 'Orders Status',
+  Ztag = 'Order Tags',
   cfaReports='CFAs  ',
 }
 
@@ -67,7 +68,7 @@ export enum StringInputItemOptions {
   customerCode = 'Customer Code',
   mobileNumber = 'Mobile Number',
   composition = 'Composition',
-  sellerName="Seller Name"
+  sellerName = 'Seller Name',
 }
 
 export enum BooleanInputItemOptions {

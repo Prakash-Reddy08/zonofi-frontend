@@ -124,6 +124,20 @@ export const ordersApi = Api.injectEndpoints({
                 key: ListInputItemOptions.cfa,
               })
             );
+            const tagInputItems = mapDataToInputItems(
+              response?.data?.tags?.map((tag) => {
+                return { ...tag, tagId: tag?.tagId?.toString() };
+              }),
+              'tagId',
+              'tagName',
+              ListInputItemOptions.Ztag
+            )?.filter((x: any) => x.value);
+            dispatch(
+              addListInputItems({
+                inputItems: tagInputItems,
+                key: ListInputItemOptions.Ztag,
+              })
+            );
 
             const divisionInputItems = mapDataToInputItemsFromAppliedFilter(
               response?.data?.divisions,
