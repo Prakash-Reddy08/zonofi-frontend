@@ -12,7 +12,6 @@ import {
   PaymentList,
 } from '@zonofi/seller-rtk-store';
 import {
-  CustomerListStatusTag,
   SHARED_SVGS,
   SelectedTabEnum,
   ThemeContext,
@@ -22,7 +21,6 @@ import {
   formatPhoneNumber,
 } from '@zonofi/shared';
 import moment from 'moment';
-import { Avatar } from '@zonofi/communication-chats-stack';
 import React, { useEffect } from 'react';
 import {
   getOrderListPyload,
@@ -44,6 +42,7 @@ import {
 } from '@zonofi/common';
 import _ from 'lodash';
 import { TailSpin } from 'react-loader-spinner';
+import { Avatar } from '@zonofi/chats-web';
 
 interface ThreadPaymentProps {
   customers: CustomerData[];
@@ -252,16 +251,8 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
             size="small"
             title={title}
             id={channel?.id}
-            imgUrl={
-              customers?.[0]
-                ? customers?.[0]?.isActive === 1
-                  ? ''
-                  : isCustomerLoading
-                  ? ''
-                  : SHARED_SVGS.LockIcon
-                : ''
-            }
-            emoji={channel?.emojiId}
+            variant={customers?.[0]?.isActive === 0 ? 'locked' : 'user'}
+            emojiId={channel?.emojiId}
           />
           <div>
             <div

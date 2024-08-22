@@ -29,7 +29,6 @@ import {
   getSelectedThreadCustomer,
 } from '@zonofi/seller-rtk-store';
 import { Drawer, Skeleton } from '@mui/material';
-import { Avatar } from '../../../avatar';
 import { ChatActionCardSkeleton } from '../../cards/chat-action-card-skeleton';
 import { ChatActionCreateInvoiceForm } from './chat-action-create-invoice-form';
 import { ChatActionCreateInvoiceEdit } from './chat-action-create-invoice-edit';
@@ -40,6 +39,7 @@ import moment from 'moment';
 import { UploadToS3, FileUploadOutput, ChatActionType } from '@zonofi/common';
 import uuid from 'react-native-uuid';
 import { Toast } from '@zonofi/seller-design-system';
+import { Avatar } from '@zonofi/chats-web';
 
 interface OrderNumbers {
   refOrderNumber: string;
@@ -53,16 +53,7 @@ interface InvoiceLine extends LineData {
   editedAmt?: number;
 }
 
-const ALLOWED_FILE_TYPES = [
-  // 'application/vnd.ms-excel',
-  // 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  // 'text/csv',
-  // 'text/plain',
-  // 'application/vnd.ms-excel.sheet.binary.macroEnabled.12',
-  'application/pdf',
-  'image/jpeg',
-  'image/png',
-];
+const ALLOWED_FILE_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
 
 const checkIfValidFile = (file: File) => {
   if (!ALLOWED_FILE_TYPES.includes(file.type)) {
@@ -75,7 +66,7 @@ const checkIfValidFile = (file: File) => {
   return valid;
 };
 
-export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
+export const ChatActionCreateInvoiceDrawer: React.FC = () => {
   const theme = useContext(ThemeContext).theme;
   const [view, setView] = useState<'default' | 'editLines'>('default');
   const [errorInput, setErrorInput] = useState('');
@@ -651,7 +642,8 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
                       size="x_mini"
                       title={currentChannel?.channelName}
                       id={currentChannel?.id}
-                      emoji={currentChannel?.emojiId}
+                      emojiId={currentChannel?.emojiId}
+                      variant="user"
                     />
                     <span
                       className="comms-font-size-medium sub-heading-truncate"

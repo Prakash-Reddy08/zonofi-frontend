@@ -95,13 +95,16 @@ export const productsApi = Api.injectEndpoints({
     }),
     getCfaProductsList: builder.mutation<Products, ProductsRequest>({
       query: (args) => {
-        const { params, body } = args;
+        const { params, body, workspaceId } = args;
         const { sellerWorkspaceId } = params;
         return {
-          url: `hub/commerce-v2/products/search/customer/${sellerWorkspaceId}`,
+          url: `hub/commerce-v2/products/search/customer/${workspaceId}`,
           method: 'POST',
           body: body,
-          params: params,
+          params: {
+            ...params,
+            sellerWorkspaceId: sellerWorkspaceId || workspaceId,
+          },
         };
       },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {

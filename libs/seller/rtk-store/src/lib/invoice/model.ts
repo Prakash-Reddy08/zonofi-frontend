@@ -322,7 +322,7 @@ export interface Customer {
   totalCredit: number;
   lastPayment?: LastPayment;
   dueInvoice?: DueInvoice;
-  openingBalance: number | null;
+  openingBalance?: number;
   closingBalance: number;
   lastPaidInvoice: any;
   totalInvoices: number;
