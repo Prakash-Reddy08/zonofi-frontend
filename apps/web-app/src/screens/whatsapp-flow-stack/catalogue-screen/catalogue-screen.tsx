@@ -4,6 +4,9 @@ import { ThemeContext } from '@zonofi/shared';
 import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
 import { WEBROUTES, useAppSelector } from '@zonofi/zono-money-helpers';
 import {
+  CatalogListData,
+  CatalogueOrderSummary,
+  LineInOrder,
   getCustomerInvite,
   useAddItemToActiveOrderMutation,
   useEditOrderMutation,
@@ -14,6 +17,10 @@ import {
 } from '@zonofi/zono-money-store';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import './catalogue-screen.scss';
+import {
+  CampaignCatalogue,
+  ProductCatalogue,
+} from '@zonofi/zono-money-whatsapp-stack';
 
 export const CatalogueScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -37,34 +44,17 @@ export const CatalogueScreen: React.FC = () => {
   const [getCartAPI, getCartAPIResponse] = useLazyListCartQuery();
   const [listProductsAPI, listProductsAPIResponse] = useGetProductsMutation();
 
-  interface LineInOrder {
-    quantity: number;
-    productVariantId: number;
-    orderId: number;
-  }
-
-  interface ListData {
-    sku: string;
-    name: string;
-    productVariantId: number;
-    minOrderQty: number;
-    isAddedToCart: boolean;
-    addedQty: number;
-    lineInOrder: LineInOrder;
-  }
-
-  interface OrderSummary {
-    orderId: number;
-    skuCount: number;
-    totalQuantity: number;
-  }
-
-  const [listData, setListData] = useState<ListData[]>([]);
-  const [orderSummary, setOrderSummary] = useState<OrderSummary>({
+  const [listData, setListData] = useState<CatalogListData[]>([]);
+  const [orderSummary, setOrderSummary] = useState<CatalogueOrderSummary>({
     orderId: undefined,
     skuCount: undefined,
     totalQuantity: undefined,
   });
+
+  const getName = (name: string) => {
+    let words = name.split(' ');
+    return words.map((word) => word.charAt(0).toUpperCase()).join('');
+  };
 
   const onIncrement = (lineInOrder: LineInOrder) => {
     editOrder({
@@ -102,7 +92,7 @@ export const CatalogueScreen: React.FC = () => {
     });
   };
 
-  const onAddToCart = (item: ListData) => {
+  const onAddToCart = (item: CatalogListData) => {
     addToCartAPI({
       sellerWorkspaceId: workspaceId,
       customerId,
@@ -289,10 +279,35 @@ export const CatalogueScreen: React.FC = () => {
     }
   }, [getCartAPIResponse]);
 
-  const getName = (name: string) => {
-    let words = name.split(' ');
-    return words.map((word) => word.charAt(0).toUpperCase()).join('');
-  };
+  useEffect(() => {
+    if (listProductsAPIResponse?.isSuccess) {
+      console.log('listProductsAPIResponse: ', listProductsAPIResponse);
+      getCartAPI({
+        workspaceId,
+        body: {
+          customerId,
+          includeActiveOrders: true,
+          includeSummary: false,
+        },
+      });
+      setListData(
+        listProductsAPIResponse?.data?.products?.map((item) => {
+          const product = item?.productVariants?.[0];
+          return {
+            name: product?.name,
+            productVariantId: product?.productVariantId,
+            sku: product?.sku,
+            minOrderQty: product?.minOrderQty,
+            pts: product?.price,
+            ptr: product?.PTR,
+            isAddedToCart: false,
+            addedQty: null,
+            lineInOrder: undefined,
+          };
+        })
+      );
+    }
+  }, [listProductsAPIResponse]);
 
   return (
     <div
@@ -300,7 +315,7 @@ export const CatalogueScreen: React.FC = () => {
       style={{ background: '#F1F2F4', ...theme.fontConfig.regular }}
     >
       {/* header section start  */}
-      <div id="header_section">
+      <div className="catalogue_header_section">
         <div className="left_sec">
           <div>
             <div
@@ -311,18 +326,19 @@ export const CatalogueScreen: React.FC = () => {
             </div>
           </div>
           <div className="head_name">
-            {/* {buyer?.name} */}
             <h3 style={{ ...theme.fontConfig.condensedSemiBold }}>
               {inviteData?.buyer?.name}
             </h3>
             <span className="catalogue">
-              {getCampaignDetailsResponse?.data?.data?.type === 'ORDER'
+              {isCatalogue
+                ? 'Catalogue'
+                : getCampaignDetailsResponse?.data?.data?.type === 'ORDER'
                 ? 'Book order for'
                 : 'Get Quote for'}
               <span style={{ ...theme.fontConfig.condensedSemiBold }}>
                 {` ${getCampaignDetailsResponse?.data?.data?.name || ''} `}
               </span>
-              products
+              {campaignId && 'products'}
             </span>
           </div>
         </div>
@@ -332,75 +348,30 @@ export const CatalogueScreen: React.FC = () => {
       </div>
       {/* header section end  */}
       {/* main section start  */}
-      <div className="main-section">
+      <div className="catalogue_main_section">
         {getCartAPIResponse?.isFetching ||
-        getCampaignDetailsResponse?.isFetching ? (
-          <div className="main-section-loading">
+        getCampaignDetailsResponse?.isFetching ||
+        listProductsAPIResponse?.isLoading ? (
+          <div className="catalogue_main_section_loading">
             <LoadingSpinner />
           </div>
+        ) : campaignId ? (
+          <CampaignCatalogue
+            listData={listData}
+            btnDisabled={btnDisabled}
+            onDecrement={onDecrement}
+            onIncrement={onIncrement}
+            onAddToCart={onAddToCart}
+            campaignType={getCampaignDetailsResponse?.data?.data?.type}
+          />
         ) : (
-          listData?.map((item) => {
-            return (
-              <div className="item_list" key={item?.sku}>
-                <div className="left">
-                  <p className="sku">SKU: {item?.sku}</p>
-                  <h4 className="title">{item?.name}</h4>
-                  {/* <div className="price_sec">
-                    <p className="buyingprice">
-                      <span>₹</span>
-                      {item?.productVariantPrices?.[0]?.price / 100}
-                    </p>
-                    <p className="mrp">
-                      {item?.productVariantAttribute?.MRP / 100}
-                    </p>
-                  </div> */}
-                </div>
-                <div className="right">
-                  {item?.isAddedToCart ? (
-                    <div className="right_btn">
-                      <Button
-                        disableRipple
-                        disableFocusRipple
-                        disableElevation
-                        sx={{ all: 'unset' }}
-                        className={`${
-                          btnDisabled && ' qtn_btn_disabled '
-                        } qtn_btn`}
-                      >
-                        <img
-                          src={SVGS.MinusIconWhite}
-                          onClick={() => onDecrement(item?.lineInOrder)}
-                        />
-                        {item?.addedQty}
-                        <img
-                          src={SVGS.PlusIconWhite}
-                          onClick={() => onIncrement(item?.lineInOrder)}
-                        />
-                      </Button>
-                    </div>
-                  ) : (
-                    <div className="right_btn">
-                      <Button
-                        disableRipple
-                        disableFocusRipple
-                        disableElevation
-                        sx={{ all: 'unset' }}
-                        className={`${
-                          btnDisabled && ' addToCart_disabled '
-                        } addToCart`}
-                        onClick={() => onAddToCart(item)}
-                      >
-                        {getCampaignDetailsResponse?.data?.data?.type ===
-                        'ORDER'
-                          ? 'Add'
-                          : 'Select'}
-                      </Button>
-                    </div>
-                  )}
-                </div>
-              </div>
-            );
-          })
+          <ProductCatalogue
+            listData={listData}
+            btnDisabled={btnDisabled}
+            onDecrement={onDecrement}
+            onIncrement={onIncrement}
+            onAddToCart={onAddToCart}
+          />
         )}
       </div>
       {/* main section end  */}
