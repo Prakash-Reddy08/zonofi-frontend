@@ -84,6 +84,7 @@ export const WEBROUTES = {
   OPPS:'/Opps',
   CAMPAIGN: '/campaign',
   CAMPAIGN_CART: '/campaign/:id',
+  CATALOGUE: '/catalogue',
 };
 
 export const SELLER_NATIVE_APP_ROUTES = {

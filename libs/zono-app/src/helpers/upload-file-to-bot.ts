@@ -19,6 +19,7 @@ export const UploadFileToBotApi = async (
     contentType === 'text/comma-separated-values' ? 'text/csv' : contentType;
   const ext = cntType.split('/')[1];
 
+  console.log('UploadFileToBotApi-------->');
   try {
     let filePath: string = '';
     if (fileSource.startsWith('http')) {

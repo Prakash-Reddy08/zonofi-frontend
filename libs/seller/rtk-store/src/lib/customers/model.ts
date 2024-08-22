@@ -23,6 +23,7 @@ export interface CustomerFormDetails {
   dlExpiry: string;
   upDownCountry: string;
   id?: string;
+  inviteId?: string;
   country?: string;
 
   firmName: string;
@@ -832,6 +833,7 @@ export interface CreateCustomerRequest {
 export interface CreateCustomerDetails {
   telephone: string;
   email: string;
+  inviteId?: string;
   CSTNumber: string;
   gstin: string;
   dlNumber?: string;

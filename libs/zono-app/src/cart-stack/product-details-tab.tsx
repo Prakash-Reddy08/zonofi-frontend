@@ -6,10 +6,7 @@ import { Strings } from '../constants';
 import { HeaderWithSub } from '../bottom-navigation-stack';
 import { SalesTag } from './sales-tag';
 import { Divider } from 'react-native-paper';
-import {
-  ProductVariants,
-  useGetLoggedInUserType,
-} from '@zonofi/seller-rtk-store';
+import { ProductVariants } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
 import _ from 'lodash';
 import { SchemesListItem } from './schemes-list-item';
@@ -32,11 +29,6 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
   const facet = productDetails?.facets?.length
     ? productDetails?.facets[0]
     : undefined;
-  const cfaId = productDetails?.cfas ? productDetails?.cfas[0]?.cfaId : '';
-  const isActiveForOrder = productDetails?.isActiveForOrderCfaIds
-    ? productDetails?.isActiveForOrderCfaIds?.includes(cfaId)
-    : true;
-  const isCfa = useGetLoggedInUserType() == 'cfa';
 
   return (
     <RNAnimated.ScrollView
@@ -116,7 +108,7 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
           >
             {_.startCase(_.camelCase(productDetails?.name))}
           </Text>
-          {isCfa && !isActiveForOrder && <SVGS.LockIcon />}
+          {productDetails?.isLocked && <SVGS.LockIcon />}
         </View>
         {!_.isEmpty(productDetails?.shortDescription) && (
           <ExpandableText text={productDetails?.shortDescription} />
@@ -133,8 +125,8 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
             firstSub={Strings.PRICE}
             secondSub={Strings.X_GST_APPLICABLE.replace(
               'X',
-              productDetails?.taxCategory.name?.includes('-')
-                ? `${productDetails?.taxCategory.name.split('-')[1]}%`
+              productDetails?.taxCategory?.name?.includes('-')
+                ? `${productDetails?.taxCategory?.name.split('-')[1]}%`
                 : ''
             )}
           />
