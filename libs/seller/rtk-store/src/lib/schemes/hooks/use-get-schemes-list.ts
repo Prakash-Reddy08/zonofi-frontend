@@ -165,7 +165,7 @@ export const useGetSchemesList = ({
 
   useEffect(() => {
     if (pageNo !== 1) {
-      resetPageNo();
+      resetPageNo && resetPageNo();
     }
   }, [appliedFilters, selectedFilterChip]);
 
