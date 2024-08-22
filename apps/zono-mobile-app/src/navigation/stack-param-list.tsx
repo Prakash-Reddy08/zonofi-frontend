@@ -741,6 +741,7 @@ export type SellerActionStackParamList = {
     fileSource: string;
     contentType: string;
   };
+  SendLedgerScreen: undefined;
 };
 
 /**

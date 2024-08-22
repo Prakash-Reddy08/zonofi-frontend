@@ -53,6 +53,7 @@ export const ProductDetailsScreen: React.FC<
         sellerWorkspaceId:
           selectedPrincipal.principalWorkspaceId || workspaceId,
       },
+      workspaceId: selectedPrincipal.principalWorkspaceId || workspaceId,
     });
   }, [selectedPrincipal, workspaceId]);
 

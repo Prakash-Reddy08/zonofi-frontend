@@ -169,3 +169,10 @@
 .order_item_cat .select .order_cat {background: #000; color: #fff;padding: 0px 12px;border-radius: 20px;font-size: 14px;border: 1px solid #000;font-weight: 600;line-height: 20px;height: 30px;	cursor: pointer;}
 .order_item_cat .select .order_cat:hover {background: #000; color: #fff;}
 .cat_scroll_section {display: flex;	align-items: center;gap: 10px;overflow-x: scroll;flex-wrap: nowrap;	width: 100%;padding-right: 20px;}
+
+.main-section-loading {
+	display: flex;
+    justify-content: center;
+    align-items: center;
+    flex: 1;
+}
