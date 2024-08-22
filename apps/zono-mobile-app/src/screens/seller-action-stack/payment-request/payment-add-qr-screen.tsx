@@ -41,7 +41,7 @@ import {
 import { isEmpty } from 'lodash';
 import { UploadToS3 } from '@zonofi/common';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
-import { SellerActionStackNavProps } from 'apps/zono-mobile-app/src/navigation';
+import { SellerActionStackNavProps } from '../../../navigation';
 
 const { QRCodeScanner } = NativeModules;
 
