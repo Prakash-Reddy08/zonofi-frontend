@@ -118,18 +118,78 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
       fetchLedgerResponse.data?.partyAccountBook
     ) {
       const currentPageNo = fetchLedgerResponse.originalArgs?.pageNo;
-      setLedgerList((prevData) => {
-        if (currentPageNo === 1) {
-          return fetchLedgerResponse.data?.partyAccountBook;
-        } else {
-          if (currentPageNo !== lastPageNo) {
-            return [...prevData, ...fetchLedgerResponse.data?.partyAccountBook];
-          } else {
-            return prevData;
+
+      if (screen === 'thread') {
+        const processLedgerList = (
+          list: PartyAccountBook[],
+          previousList: any[]
+        ) => {
+          let result: any[] = [...previousList];
+          let currentMonth = '';
+
+          if (previousList.length > 0) {
+            const lastItem = previousList[previousList.length - 1];
+            if (lastItem?.transactionDate) {
+              currentMonth = moment(lastItem.transactionDate).format(
+                'MMMM YYYY'
+              );
+            }
           }
-        }
-      });
-      setLastPageNo(currentPageNo);
+
+          list.forEach((item) => {
+            const itemMonth = moment(item.transactionDate).format('MMMM YYYY');
+
+            if (itemMonth !== currentMonth) {
+              currentMonth = itemMonth;
+              result.push({
+                type: 'month',
+                month: currentMonth,
+              });
+            }
+
+            result.push(item);
+          });
+
+          return result;
+        };
+
+        setLedgerList((prevData) => {
+          if (currentPageNo === 1) {
+            return processLedgerList(
+              fetchLedgerResponse.data?.partyAccountBook,
+              []
+            );
+          } else {
+            if (currentPageNo !== lastPageNo) {
+              return [
+                ...processLedgerList(
+                  fetchLedgerResponse.data?.partyAccountBook,
+                  prevData
+                ),
+              ];
+            } else {
+              return prevData;
+            }
+          }
+        });
+        setLastPageNo(currentPageNo);
+      } else {
+        setLedgerList((prevData) => {
+          if (currentPageNo === 1) {
+            return fetchLedgerResponse.data?.partyAccountBook;
+          } else {
+            if (currentPageNo !== lastPageNo) {
+              return [
+                ...prevData,
+                ...fetchLedgerResponse.data?.partyAccountBook,
+              ];
+            } else {
+              return prevData;
+            }
+          }
+        });
+        setLastPageNo(currentPageNo);
+      }
     }
   }, [fetchLedgerResponse, config]);
 
