@@ -24,6 +24,7 @@ export const InviteLoadingScreen: React.FC = () => {
   const orderId = searchParams.get('poFileId') || searchParams.get('orderId');
   const invoiceId = searchParams.get('invoiceId');
   const campaignId = searchParams.get('campaignId');
+  const pricelistId = searchParams.get('pricelistId');
   const target = searchParams.get('target');
   const docNumbers = [
     ...searchParams.getAll('docNumbers'),
@@ -72,6 +73,8 @@ export const InviteLoadingScreen: React.FC = () => {
                 .join('&')}`
             );
           else if (campaignId) navigate(`${WEBROUTES.CAMPAIGN}/${campaignId}`);
+          else if (pricelistId)
+            navigate(`${WEBROUTES.PRICELIST}/${pricelistId}`);
           else if (target) {
             if (target === 'catalog') navigate(`${WEBROUTES.CATALOGUE}`);
           } else navigate(WEBROUTES.ERROR_SCREEN);
