@@ -105,33 +105,32 @@ export const Header: React.FC<HeaderProps> = ({
 
   const truncatedDateString = lastUpdateAt?.split('.')?.[0];
 
-  console.log('truncatedDateString', truncatedDateString)
 
-  const TimeFrame = () => {
-    return (
-      <div className="option">
-        {timeFrame.map((item) => (
-          <div
-            className="option-item"
-            onClick={() => {
-              reportsData?.setTimeFrame(item.name);
-              setOpenTimeFrame(false);
-            }}
-          >
-            <span
-              style={{
-                ...theme.fontConfig.regular,
-                fontSize: '14px',
-                color: '#414854',
-              }}
-            >
-              {`${item.name} (${item.value})`}
-            </span>
-          </div>
-        ))}
-      </div>
-    );
-  };
+  // const TimeFrame = () => {
+  //   return (
+  //     <div className="option">
+  //       {timeFrame.map((item) => (
+  //         <div
+  //           className="option-item"
+  //           onClick={() => {
+  //             reportsData?.setTimeFrame(item.name);
+  //             setOpenTimeFrame(false);
+  //           }}
+  //         >
+  //           <span
+  //             style={{
+  //               ...theme.fontConfig.regular,
+  //               fontSize: '14px',
+  //               color: '#414854',
+  //             }}
+  //           >
+  //             {`${item.name} (${item.value})`}
+  //           </span>
+  //         </div>
+  //       ))}
+  //     </div>
+  //   );
+  // };
 
   React.useEffect(() => {
     setDateSelectionRange(selectedDate.dateTime);
