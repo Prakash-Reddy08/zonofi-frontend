@@ -346,6 +346,27 @@ export const CatalogueScreen: React.FC = () => {
       </div>
       {/* header section end  */}
       {/* main section start  */}
+      {categories && (
+        <div className="product_categories" style={theme.fontConfig.semiBold}>
+          {categories?.map((item, index) => {
+            const isSelected =
+              selectedCategories?.filter(
+                (i) => i?.categoryId === item?.categoryId
+              )?.length !== 0;
+            return (
+              <span
+                className={`product_category ${
+                  isSelected && `product_category_selected`
+                }`}
+                onClick={() => onClickCategory(item)}
+                key={index}
+              >
+                {item?.categoryName}
+              </span>
+            );
+          })}
+        </div>
+      )}
       <div className="catalogue_main_section" onScroll={onScroll}>
         {/* {getCartAPIResponse?.isFetching || */}
         {getCampaignDetailsResponse?.isFetching ||
@@ -370,8 +391,6 @@ export const CatalogueScreen: React.FC = () => {
             onDecrement={onDecrement}
             onIncrement={onIncrement}
             onAddToCart={onAddToCart}
-            onClickCategory={onClickCategory}
-            selectedCategories={selectedCategories}
           />
         )}
       </div>
