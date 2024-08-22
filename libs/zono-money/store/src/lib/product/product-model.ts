@@ -148,3 +148,29 @@ export interface ProductTaxCategory {
   id: number;
   name: string;
 }
+
+export interface LineInOrder {
+  quantity: number;
+  productVariantId: number;
+  orderId: number;
+}
+
+export interface CatalogListData {
+  sku: string;
+  name: string;
+  productVariantId: number;
+  minOrderQty: number;
+  isAddedToCart: boolean;
+  addedQty: number;
+  lineInOrder: LineInOrder;
+  pts?: number;
+  ptr?: number;
+  margin?: number;
+  offer?: boolean;
+}
+
+export interface CatalogueOrderSummary {
+  orderId: number;
+  skuCount: number;
+  totalQuantity: number;
+}
