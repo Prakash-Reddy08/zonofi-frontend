@@ -21,11 +21,11 @@ export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
   onIncrement,
 }) => {
   const { theme } = useContext(ThemeContext);
-  return listData?.map((item) => {
+  return listData?.map((item, index) => {
     return (
       <div
         className="product_item_list"
-        key={item?.sku}
+        key={index}
         style={theme.fontConfig.semiBold}
       >
         <span className="product_item_sku">SKU: {item?.sku}</span>

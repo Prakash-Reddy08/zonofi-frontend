@@ -38,8 +38,6 @@ export const CatalogueScreen: React.FC = () => {
     useLazyGetCampaignDetailsQuery();
   const [addToCartAPI, addToCartAPIResponse] =
     useAddItemToActiveOrderMutation();
-  const [orderDetailsAPI, orderDetailsAPIResponse] =
-    useGetOrderDetailsMutation();
   const [editOrder, editOrderResponse] = useEditOrderMutation();
   const [getCartAPI, getCartAPIResponse] = useLazyListCartQuery();
   const [listProductsAPI, listProductsAPIResponse] = useGetProductsMutation();
@@ -50,6 +48,7 @@ export const CatalogueScreen: React.FC = () => {
     skuCount: undefined,
     totalQuantity: undefined,
   });
+  const [pageNo, setPageNo] = useState(1);
 
   const getName = (name: string) => {
     let words = name.split(' ');
@@ -108,10 +107,10 @@ export const CatalogueScreen: React.FC = () => {
   const btnDisabled = useMemo(() => {
     return (
       addToCartAPIResponse?.isLoading ||
-      orderDetailsAPIResponse?.isLoading ||
+      getCartAPIResponse?.isLoading ||
       editOrderResponse?.isLoading
     );
-  }, [addToCartAPIResponse, orderDetailsAPIResponse, editOrderResponse]);
+  }, [addToCartAPIResponse, getCartAPIResponse, editOrderResponse]);
 
   useEffect(() => {
     if (campaignId) {
@@ -128,37 +127,37 @@ export const CatalogueScreen: React.FC = () => {
 
   useEffect(() => {
     if (isCatalogue) {
+      if (
+        pageNo !== 1 &&
+        listProductsAPIResponse?.data?.endRecord >
+          listProductsAPIResponse?.data?.total
+      ) {
+        return;
+      }
       listProductsAPI({
         workspaceId,
         params: {
           customerId,
-          pageNo: 1,
+          pageNo: pageNo,
           pageSize: 20,
         },
-        body: {},
+        body: {
+          sortDirection: 'ASC',
+        },
       });
     }
-  }, [isCatalogue]);
+  }, [isCatalogue, pageNo]);
 
   useEffect(() => {
     if (addToCartAPIResponse?.isSuccess || editOrderResponse?.isSuccess) {
-      const orderId =
-        addToCartAPIResponse?.data?.orders?.[0]?.id ||
-        editOrderResponse?.data?.order?.id;
-      if (orderId) {
-        orderDetailsAPI({
-          workspaceId,
-          orderId,
-          body: {
-            customerId,
-            includeInvoice: false,
-            includeTax: false,
-            includeCustomer: false,
-            includePromotions: false,
-            includePromotionData: false,
-          },
-        });
-      }
+      getCartAPI({
+        workspaceId,
+        body: {
+          customerId,
+          includeActiveOrders: true,
+          includeSummary: false,
+        },
+      });
     }
   }, [addToCartAPIResponse, editOrderResponse]);
 
@@ -189,49 +188,6 @@ export const CatalogueScreen: React.FC = () => {
   }, [getCampaignDetailsResponse]);
 
   useEffect(() => {
-    if (orderDetailsAPIResponse?.isSuccess) {
-      setOrderSummary({
-        orderId: orderDetailsAPIResponse?.data?.id,
-        skuCount: orderDetailsAPIResponse?.data?.skucount,
-        totalQuantity: orderDetailsAPIResponse?.data?.totalQuantity,
-      });
-      setListData(
-        listData?.map((item) => {
-          let isAddedToCart = false;
-          let addedQty = 0;
-          let lineInOrder: LineInOrder = null;
-          if (
-            orderDetailsAPIResponse?.isSuccess &&
-            orderDetailsAPIResponse?.data?.lines?.length !== 0
-          ) {
-            isAddedToCart =
-              orderDetailsAPIResponse?.data?.lines?.filter(
-                (line) => item?.productVariantId === line?.productVariant?.id
-              )?.length !== 0;
-            if (isAddedToCart) {
-              let selectedOrder = orderDetailsAPIResponse?.data?.lines?.filter(
-                (line) => item?.productVariantId === line?.productVariant?.id
-              )?.[0];
-              addedQty = selectedOrder?.quantity;
-              lineInOrder = {
-                orderId: selectedOrder?.orderId,
-                productVariantId: selectedOrder?.productVariant?.id,
-                quantity: selectedOrder?.quantity,
-              };
-            }
-          }
-          return {
-            ...item,
-            isAddedToCart: isAddedToCart,
-            addedQty: addedQty,
-            lineInOrder: lineInOrder,
-          };
-        })
-      );
-    }
-  }, [orderDetailsAPIResponse, getCampaignDetailsResponse]);
-
-  useEffect(() => {
     if (getCartAPIResponse) {
       if (getCartAPIResponse?.isSuccess) {
         const manualOrder = getCartAPIResponse?.data?.files?.filter(
@@ -243,8 +199,8 @@ export const CatalogueScreen: React.FC = () => {
             skuCount: manualOrder?.skuCount,
             totalQuantity: manualOrder?.totalItemsCount,
           });
-          setListData(
-            listData?.map((item) => {
+          setListData((prevState) => {
+            return prevState?.map((item) => {
               let isAddedToCart = false;
               let addedQty = 0;
               let lineInOrder: LineInOrder = null;
@@ -265,15 +221,14 @@ export const CatalogueScreen: React.FC = () => {
                   productVariantId: selectedOrder?.product?.productVariantId,
                 };
               }
-
               return {
                 ...item,
                 isAddedToCart: isAddedToCart,
                 addedQty: addedQty,
                 lineInOrder: lineInOrder,
               };
-            })
-          );
+            });
+          });
         }
       }
     }
@@ -281,17 +236,8 @@ export const CatalogueScreen: React.FC = () => {
 
   useEffect(() => {
     if (listProductsAPIResponse?.isSuccess) {
-      console.log('listProductsAPIResponse: ', listProductsAPIResponse);
-      getCartAPI({
-        workspaceId,
-        body: {
-          customerId,
-          includeActiveOrders: true,
-          includeSummary: false,
-        },
-      });
-      setListData(
-        listProductsAPIResponse?.data?.products?.map((item) => {
+      const productsToAdd = listProductsAPIResponse?.data?.products?.map(
+        (item) => {
           const product = item?.productVariants?.[0];
           return {
             name: product?.name,
@@ -304,10 +250,34 @@ export const CatalogueScreen: React.FC = () => {
             addedQty: null,
             lineInOrder: undefined,
           };
-        })
+        }
       );
+      setListData((prevState) => {
+        return [...prevState, ...productsToAdd];
+      });
+      getCartAPI({
+        workspaceId,
+        body: {
+          customerId,
+          includeActiveOrders: true,
+          includeSummary: false,
+        },
+      });
     }
   }, [listProductsAPIResponse]);
+
+  const onScroll = (e) => {
+    const bottom =
+      e.target.scrollHeight - e.target.scrollTop === e.target.clientHeight;
+    if (
+      bottom &&
+      !listProductsAPIResponse?.isLoading &&
+      !getCartAPIResponse?.isLoading
+    ) {
+      console.log('reached');
+      setPageNo(pageNo + 1);
+    }
+  };
 
   return (
     <div
@@ -339,6 +309,7 @@ export const CatalogueScreen: React.FC = () => {
                 {` ${getCampaignDetailsResponse?.data?.data?.name || ''} `}
               </span>
               {campaignId && 'products'}
+              {listData?.length}
             </span>
           </div>
         </div>
@@ -348,10 +319,10 @@ export const CatalogueScreen: React.FC = () => {
       </div>
       {/* header section end  */}
       {/* main section start  */}
-      <div className="catalogue_main_section">
-        {getCartAPIResponse?.isFetching ||
-        getCampaignDetailsResponse?.isFetching ||
-        listProductsAPIResponse?.isLoading ? (
+      <div className="catalogue_main_section" onScroll={onScroll}>
+        {/* {getCartAPIResponse?.isFetching || */}
+        {getCampaignDetailsResponse?.isFetching ||
+        (listProductsAPIResponse?.isLoading && pageNo === 1) ? (
           <div className="catalogue_main_section_loading">
             <LoadingSpinner />
           </div>
@@ -374,9 +345,14 @@ export const CatalogueScreen: React.FC = () => {
           />
         )}
       </div>
+      {listProductsAPIResponse?.isLoading && pageNo !== 1 && (
+        <div className="catalogue_loading_small">
+          <LoadingSpinner size={'small'} />
+        </div>
+      )}
       {/* main section end  */}
       {/* footer section start */}
-      {!getCartAPIResponse?.isFetching &&
+      {!getCartAPIResponse?.isLoading &&
         orderSummary?.skuCount &&
         orderSummary?.skuCount !== 0 && (
           <div className="catalogue_footer_sec">

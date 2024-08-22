@@ -1,7 +1,7 @@
 .catalogue_screen {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  height: 100vh;
 }
 .catalogue_header_section {
   position: sticky;
@@ -81,6 +81,7 @@
   flex-direction: column;
   flex: 1;
   padding: 10px;
+  overflow: auto;
 }
 
 .catalogue_footer_sec {
@@ -193,4 +194,10 @@
   justify-content: center;
   align-items: center;
   flex: 1;
+}
+
+.catalogue_loading_small {
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
