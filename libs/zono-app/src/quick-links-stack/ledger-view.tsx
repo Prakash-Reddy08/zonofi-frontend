@@ -113,84 +113,62 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
 
   useEffect(() => {
     if (
-      !config.loading &&
-      !config.paginatedLoading &&
-      fetchLedgerResponse.data?.partyAccountBook
-    ) {
-      const currentPageNo = fetchLedgerResponse.originalArgs?.pageNo;
+      config.loading ||
+      config.paginatedLoading ||
+      !fetchLedgerResponse.data?.partyAccountBook
+    )
+      return;
 
-      if (screen === 'thread') {
-        const processLedgerList = (
-          list: PartyAccountBook[],
-          previousList: any[]
-        ) => {
-          let result: any[] = [...previousList];
-          let currentMonth = '';
+    const currentPageNo = fetchLedgerResponse.originalArgs?.pageNo;
 
-          if (previousList.length > 0) {
-            const lastItem = previousList[previousList.length - 1];
-            if (lastItem?.transactionDate) {
-              currentMonth = moment(lastItem.transactionDate).format(
-                'MMMM YYYY'
-              );
-            }
-          }
+    const processLedgerList = (
+      list: PartyAccountBook[],
+      previousList: any[]
+    ) => {
+      let result = [...previousList];
+      let currentMonth = '';
 
-          list.forEach((item) => {
-            const itemMonth = moment(item.transactionDate).format('MMMM YYYY');
-
-            if (itemMonth !== currentMonth) {
-              currentMonth = itemMonth;
-              result.push({
-                type: 'month',
-                month: currentMonth,
-              });
-            }
-
-            result.push(item);
-          });
-
-          return result;
-        };
-
-        setLedgerList((prevData) => {
-          if (currentPageNo === 1) {
-            return processLedgerList(
-              fetchLedgerResponse.data?.partyAccountBook,
-              []
-            );
-          } else {
-            if (currentPageNo !== lastPageNo) {
-              return [
-                ...processLedgerList(
-                  fetchLedgerResponse.data?.partyAccountBook,
-                  prevData
-                ),
-              ];
-            } else {
-              return prevData;
-            }
-          }
-        });
-        setLastPageNo(currentPageNo);
-      } else {
-        setLedgerList((prevData) => {
-          if (currentPageNo === 1) {
-            return fetchLedgerResponse.data?.partyAccountBook;
-          } else {
-            if (currentPageNo !== lastPageNo) {
-              return [
-                ...prevData,
-                ...fetchLedgerResponse.data?.partyAccountBook,
-              ];
-            } else {
-              return prevData;
-            }
-          }
-        });
-        setLastPageNo(currentPageNo);
+      if (previousList.length > 0) {
+        const lastItem = previousList[previousList.length - 1];
+        currentMonth = moment(lastItem?.transactionDate).format('MMMM YYYY');
       }
+
+      list.forEach((item) => {
+        const itemMonth = moment(item?.transactionDate).format('MMMM YYYY');
+        if (itemMonth !== currentMonth) {
+          currentMonth = itemMonth;
+          result.push({ type: 'month', month: currentMonth });
+        }
+        result.push(item);
+      });
+
+      return result;
+    };
+
+    const updateLedgerList = (newData: PartyAccountBook[]) => {
+      setLedgerList((prevData) => {
+        if (currentPageNo === 1) return newData;
+        if (currentPageNo !== lastPageNo) return [...prevData, ...newData];
+        return prevData;
+      });
+    };
+
+    const updateThreadLedgerList = (newData: PartyAccountBook[]) => {
+      setLedgerList((prevData) => {
+        if (currentPageNo === 1) return processLedgerList(newData, []);
+        if (currentPageNo !== lastPageNo)
+          return processLedgerList(newData, prevData);
+        return prevData;
+      });
+    };
+
+    if (screen === 'thread') {
+      updateThreadLedgerList(fetchLedgerResponse.data.partyAccountBook);
+    } else {
+      updateLedgerList(fetchLedgerResponse.data.partyAccountBook);
     }
+
+    setLastPageNo(currentPageNo);
   }, [fetchLedgerResponse, config]);
 
   useEffect(() => {
