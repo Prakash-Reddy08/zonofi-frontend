@@ -83,8 +83,6 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
     const filteredObj = { ...obj, settings };
 
 
-    console.log('selectedSidebarKey', selectedSidebarKey)
-
     const sideBarList = filteredObj[selectedSidebarKey];
     const handleSideBarEntityClick = (prop) => {
       if (!prop.disable) {

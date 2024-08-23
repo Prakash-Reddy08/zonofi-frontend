@@ -11,6 +11,8 @@ export const PRINCIPAL_COMMERCE_APP_ROUTES = {
   SCHEMES_LIST: '/admin/sales/schemes',
   ORDERS_LIST: '/admin/sales/orders',
   REPORTS_LIST: '/admin/reports',
+  CFA_REPORTS: '/admin/cfa-reports',
+  CUSTOMER_REPORTS: '/admin/customer-reports',
   // INVOICES_LIST: '/admin/sales/invoices',
   TRACK_PO_LIST: '/admin/sales/track-po',
 

@@ -1,25 +1,39 @@
 import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
-import { useCustomerCfaReportMutation } from '@zonofi/seller-rtk-store';
+import {
+  getConfigByTableKey,
+  useAppSelector,
+  useCustomerCfaReportMutation,
+} from '@zonofi/seller-rtk-store';
 import { ThemeContext, TogglePopUp, globalStyles } from '@zonofi/shared';
 import React, { useContext } from 'react';
+import { useLocation } from 'react-router-dom';
 
 import { CustomReportLayout } from 'commerce/reports-stack';
+import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 
-interface CustomerCfaOrderReportScreenProps {
-  reportType: string;
-}
+interface CustomerCfaOrderReportScreenProps {}
 
 export const CustomerCfaOrderReportScreen: React.FC<
   CustomerCfaOrderReportScreenProps
-> = ({ reportType }) => {
+> = () => {
   const [reportReq, reportResponse] = useCustomerCfaReportMutation();
   const [reportSearchReq, reportSearchResponse] =
     useCustomerCfaReportMutation();
   const [reportEnterhReq, reportEnterResponse] = useCustomerCfaReportMutation();
   const { theme } = useContext(ThemeContext);
 
+  const location = useLocation();
+  const pathName = location?.pathname;
+
+  const reportType = pathName?.includes('customer') ? 'Customer' : 'CFA';
+
+  const columnConfig = useAppSelector(
+    getConfigByTableKey(
+      reportType === 'Customer' ? 'customerOrderReport' : 'cfaOrderReport'
+    )
+  );
   const summaryData = [
-    reportType === 'cfa'
+    reportType === 'CFA'
       ? {
           title: 'Total CFAs',
           value: reportResponse?.data?.totalCfas ?? 0,
@@ -71,7 +85,7 @@ export const CustomerCfaOrderReportScreen: React.FC<
       ),
       percentage: reportResponse?.data?.percentTotalOrderValueIncrease ?? 0,
     },
-  ]
+  ];
 
   const reportData = {
     reportSearchData: reportSearchResponse?.data?.data ?? [],
@@ -113,6 +127,8 @@ export const CustomerCfaOrderReportScreen: React.FC<
       pagination={pagination}
       onEnterPagination={onEnterPagination}
       heading={'Products'}
+      reportType={reportType}
+      columnConfig={columnConfig}
     />
   );
 };

@@ -10,7 +10,7 @@ import {
   ThemeContext,
   TexWithTruncate,
 } from '@zonofi/shared';
-import { ReportModule } from '@zonofi/seller-rtk-store';
+import { ColumnConfig, ReportModule } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
 import moment from 'moment';
 
@@ -19,6 +19,7 @@ interface ReportListProps {
   setSortBy: React.Dispatch<React.SetStateAction<string>>;
   sortDirection: string;
   setSortDirection: React.Dispatch<React.SetStateAction<string>>
+  columnConfig: Record<any, ColumnConfig>
 }
 
 export const ReportList: React.FC<ReportListProps> = ({
@@ -26,9 +27,9 @@ export const ReportList: React.FC<ReportListProps> = ({
   setSortBy,
   sortDirection,
   setSortDirection,
+  columnConfig
 }) => {
   const { theme } = useContext(ThemeContext);
-  const columnConfig = UseTableConfigSelector('Reports');
   const columns = useReactTableCell(
     columnConfig,
     setSortBy,
@@ -97,7 +98,7 @@ export const ReportList: React.FC<ReportListProps> = ({
         ? moment(item?.orderdate).format('Do MMM, YYYY')
         : '-',
       orderQty: getString(item?.totalqty),
-      orderFree: `0%`,
+      orders: item?.totalorders ?? '0',
       orderAmt: getString(getFormattedAmount(Number(item?.totalvalue) / 100)),
     }));
   };

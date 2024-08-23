@@ -23,6 +23,7 @@ import moment from 'moment';
 interface ReportHeaderProps {
   dateSelectionRange: DateSelectionRange;
   lastUpdateAt: string;
+  reportType: string;
 }
 
 interface SelectedDate {
@@ -44,6 +45,7 @@ interface ReportDropDownProps {
 export const ReportHeader: React.FC<ReportHeaderProps> = ({
   dateSelectionRange,
   lastUpdateAt,
+  reportType
 }) => {
   const { theme } = useContext(ThemeContext);
   const [openWeekList, setOpenWeekList] = useState(false);
@@ -139,7 +141,7 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
           alignSelf: 'center',
         }}
       >
-        {`${getUser()} Order Report`}
+        {`${reportType} Order Report`}
       </span>
       <div className="header-left">
         <div

@@ -104,7 +104,10 @@ export const AppNavigator = () => {
       )}
 
       {useRoutes(
-        [CFA_COMMERCE_APP_ROUTES.REPORTS_LIST].map((path) => ({
+        [
+          CFA_COMMERCE_APP_ROUTES.CUSTOMER_REPORTS,
+          PRINCIPAL_COMMERCE_APP_ROUTES.CFA_REPORTS,
+        ].map((path) => ({
           path,
           element: permissionWrapper(
             CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,

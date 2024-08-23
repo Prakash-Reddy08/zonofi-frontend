@@ -75,9 +75,13 @@ export const getSidebarLeftCustomerList = (
     {
       displayText: 'Reports',
       icon: SHARED_SVGS.SidebarReportsIcon,
-      iconHighlightPaths: [PRINCIPAL_COMMERCE_APP_ROUTES.REPORTS_LIST],
+      iconHighlightPaths: [
+        PRINCIPAL_COMMERCE_APP_ROUTES.REPORTS_LIST,
+        PRINCIPAL_COMMERCE_APP_ROUTES.CFA_REPORTS,
+        PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_REPORTS,
+      ],
       key: 'reports',
-      path: PRINCIPAL_COMMERCE_APP_ROUTES.REPORTS_LIST,
+      path: PRINCIPAL_COMMERCE_APP_ROUTES.CFA_REPORTS,
       tourRef: tourRefs?.dt_reports,
     },
     {

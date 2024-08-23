@@ -9,6 +9,7 @@ import { ReportHeader } from '../report-header/report-header';
 import './styles.scss';
 import { ReportList } from '../report-list/report-list';
 import {
+    ColumnConfig,
   dispatch,
   getAppliedFilters,
   getSearchKey,
@@ -68,6 +69,8 @@ interface CustomReportLayoutProps {
   pagination: Pagination;
   onEnterPagination: Pagination;
   heading: string;
+  reportType: string;
+  columnConfig: Record<any, ColumnConfig>
 }
 
 export const CustomReportLayout: React.FC<CustomReportLayoutProps> = ({
@@ -79,6 +82,8 @@ export const CustomReportLayout: React.FC<CustomReportLayoutProps> = ({
   pagination,
   onEnterPagination,
   heading,
+  reportType,
+  columnConfig
 }) => {
   const { theme } = useContext(ThemeContext);
   const defaultInitialDates = {
@@ -216,6 +221,7 @@ export const CustomReportLayout: React.FC<CustomReportLayoutProps> = ({
           <ReportHeader
             dateSelectionRange={dateSelectionRange_}
             lastUpdateAt={lastUpdatedAt ?? '-'}
+            reportType={reportType}
           />
           <div
             style={{
@@ -314,6 +320,7 @@ export const CustomReportLayout: React.FC<CustomReportLayoutProps> = ({
                   setSortBy={setSortBy}
                   sortDirection={sortDirection}
                   setSortDirection={setSortDirection}
+                  columnConfig={columnConfig}
                 />
               )}
             </div>
