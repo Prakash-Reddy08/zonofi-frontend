@@ -1,5 +1,4 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { Avatar } from '../avatar';
 import { CustomEllipsis } from '@zonofi/seller-design-system';
 import { InputText, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import {
@@ -12,6 +11,8 @@ import {
   useLazyGetCustomerListSearchQuery,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '@zonofi/communication-components';
+import { Avatar } from '@zonofi/chats-web';
+import './header-drop-down.scss';
 
 interface DropDownOptionProps {
   id: string;
@@ -236,7 +237,6 @@ export const AssignTeamMemberDropDown: React.FC = () => {
         <Avatar
           id={channel.id}
           size="mini"
-          fontClass="NA"
           title={selectedMember.firstMember}
         />
         <CustomEllipsis
@@ -335,12 +335,7 @@ export const AssignTeamMemberDropDown: React.FC = () => {
                       height="12px"
                       style={{ marginRight: '12px' }}
                     />
-                    <Avatar
-                      id=""
-                      fontClass="NA"
-                      size="mini"
-                      title={item.name}
-                    />
+                    <Avatar id={item.id} size="mini" title={item.name} />
                     <div
                       style={{
                         display: 'flex',

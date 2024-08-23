@@ -11,7 +11,7 @@ import {
   COMMS_SVGS,
   findThreadIdByUUID,
 } from '@zonofi/communication-components';
-import { Avatar } from '../avatar';
+// import { Avatar } from '../avatar';
 import { isOwnMessage } from '@zonofi/pubnub-common';
 import { DisplayMessage } from './display-message';
 import { ThemeContext } from '@zonofi/shared';
@@ -120,13 +120,13 @@ export const MessageContent: React.FC<MessageContentProps> = ({
       >
         {!isSubMessage && !isOwn && (
           <div className={getElementClass('user-sign', isOwn)}>
-            <Avatar
+            {/* <Avatar
               id={id || channel}
               size="mini"
               title={fName}
               // imgUrl={avatar?.contentUrl}
               source={source}
-            />
+            /> */}
             <div
               style={theme.fontConfig.regular}
               className="username comms-font-size-small"

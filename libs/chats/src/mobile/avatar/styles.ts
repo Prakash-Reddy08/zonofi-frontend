@@ -64,6 +64,7 @@ export const avatarStyles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   user_avatar: {},
+  locked_avatar: {},
   avatarText: {
     color: '#00000099',
   },

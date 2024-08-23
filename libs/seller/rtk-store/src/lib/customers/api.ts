@@ -58,7 +58,11 @@ import {
 } from './slice';
 import { dispatch } from '../root';
 import { getQueryParams } from '../helpers';
-import { ListInputItemOptions, addListInputItems } from '../filter';
+import {
+  ListInputItemOptions,
+  addListInputItems,
+  mapDataToInputItems,
+} from '../filter';
 
 let INVITE_ID: string;
 let USER_ID: string;
@@ -500,18 +504,6 @@ export const customersApi = Api.injectEndpoints({
         queryFulfilled
           .then((response) => {
             if (request?.dispatchFilter) {
-              const mapDataToInputItems = (
-                data: any,
-                idKey: any,
-                valueKey: any,
-                selected?: any
-              ) =>
-                data?.map((x: any) => ({
-                  id: x[idKey],
-                  value: x[valueKey],
-                  selected: x[selected] ?? false,
-                }));
-
               const cfaInputItems = mapDataToInputItems(
                 response?.data?.filters?.cfas,
                 'id',

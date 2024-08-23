@@ -1,4 +1,3 @@
-import { Children } from '../category';
 import { Location } from '../cfa';
 import { GetPriceListProduct, Pricing } from '../price-list';
 
@@ -120,18 +119,18 @@ export interface ProductUpload {
   cfa: string;
 }
 
-export interface divisionCodes {
+interface divisionCodes {
   divisionCode?: string;
   name?: string;
   headDivision?: headDivision;
 }
 
-export interface headDivision {
+interface headDivision {
   headDivisionName?: string;
   headDivisionCode?: string;
 }
 
-export interface CfaSummary {
+interface CfaSummary {
   cfaCode: string;
   cfaId: string;
   supplierName: string;
@@ -143,7 +142,7 @@ export interface ProductDivisionSummary {
   name: string;
 }
 
-export interface Facets {
+interface Facets {
   createdAt: string;
   updatedAt: string;
   isPrivate?: boolean;
@@ -154,7 +153,7 @@ export interface Facets {
   facetCode?: string;
 }
 
-export interface Value {
+interface Value {
   createdAt: string;
   updatedAt: string;
   code: string;
@@ -175,14 +174,6 @@ export interface Product {
   preview?: string;
   workspaceId?: string;
   isModified?: boolean;
-}
-
-export interface ProductSKUsRequest {
-  skuCodes?: string[];
-  productVariantIds?: number[];
-  includeDivisions?: boolean;
-  includeCFAs?: boolean;
-  includeCollections?: boolean;
 }
 
 export interface ProductVariants {
@@ -267,7 +258,7 @@ export interface Promotion {
   promotion: string;
 }
 
-export interface ProductsTaxCategory {
+interface ProductsTaxCategory {
   createdAt?: string;
   updatedAt?: string;
   name: string;
@@ -286,14 +277,9 @@ export interface ProductsRequestBody {
   includeCategoryCodesList?: boolean;
   includeCategoryTreeList?: boolean;
   categoryCodes?: string[];
-  divisionIdFilter?: string[];
-  divisionOperator?: boolean;
   divisionIds?: string[];
-  facetValueIds?: string[];
-  facetValueOperator?: boolean;
-  collectionId?: string;
-  skuCode?: string | number;
-  productVariantId?: string | number;
+  skuCode?: string;
+  productVariantId?: number;
   statusFilter?: string;
   sortDirection?: string;
   pageNo?: number;
@@ -308,39 +294,18 @@ export interface ProductsRequestBody {
   priceListId?: string;
 }
 
-export interface ProductsRequestParams {
+interface ProductsRequestParams {
   pageNo?: number;
   pageSize?: number;
   customerId?: string;
   sellerWorkspaceId?: string;
-  cfaIds?: string[];
 }
 
-export interface FetchProductsParams {
+export interface ProductsRequest {
   workspaceId: string;
-  params: {
-    pageNo: number;
-    pageSize: number | undefined;
-    customerId?: string;
-    cfaId?: string;
-  };
-  body: {
-    searchKey?: string;
-    includeFacets: boolean;
-    includeDivisions: boolean;
-    includeCfas: boolean;
-    skuCode: string;
-    sortDirection: string;
-    sortBy: string;
-    customerId?: string;
-    includeCategoryCodesList?: boolean;
-    includeCategoryTreeList?: boolean;
-  };
-  dispatchFilter: boolean;
-}
-export interface FacetFilter {
-  facetId: number;
-  facetValueId: number[];
+  params: ProductsRequestParams;
+  body: ProductsRequestBody;
+  dispatchFilter?: boolean;
 }
 
 interface Categories {
@@ -352,6 +317,7 @@ interface Categories {
     };
   };
 }
+
 export interface CreateProductRequest {
   parentSku: string;
   name: string;
@@ -420,18 +386,18 @@ export interface ProductVariantList {
   quantity: number;
 }
 
-export interface FacetListObj {
+interface FacetListObj {
   name: string;
   facetCode: string;
   facetValues: FacetValueList[];
 }
 
-export interface FacetValueList {
+interface FacetValueList {
   facetValue: string;
   facetValueCode: string;
 }
 
-export interface ProductAttribute {
+interface ProductAttribute {
   baseUom: string;
   packSize: number;
 }
@@ -444,7 +410,7 @@ export interface CreateProductResponse {
   facetValues: any[];
 }
 
-export interface Variant {
+interface Variant {
   id: number;
   name: string;
   sku: string;
@@ -455,7 +421,7 @@ export interface Variant {
   variantAttributes: VariantAttributes;
 }
 
-export interface FacetValues {
+interface FacetValues {
   createdAt: string;
   updatedAt: string;
   code: string;
@@ -466,7 +432,7 @@ export interface FacetValues {
   name: string;
 }
 
-export interface FacetList {
+interface FacetList {
   createdAt: string;
   updatedAt: string;
   isPrivate: boolean;
@@ -477,7 +443,7 @@ export interface FacetList {
   name: string;
 }
 
-export interface Translations {
+interface Translations {
   createdAt: string;
   updatedAt: string;
   languageCode: string;
@@ -485,14 +451,14 @@ export interface Translations {
   id: number;
 }
 
-export interface Translation2 {
+interface Translation2 {
   createdAt: string;
   updatedAt: string;
   languageCode: string;
   name: string;
   id: number;
 }
-export interface VariantAttributes {
+interface VariantAttributes {
   id: string;
   createdDate: string;
   updatedDate: string;
@@ -525,7 +491,7 @@ export interface TaxCategoryResponse {
   statusCode: number;
 }
 
-export interface ProductTaxCategory {
+interface ProductTaxCategory {
   createdAt: string;
   updatedAt: string;
   name: string;
@@ -534,7 +500,7 @@ export interface ProductTaxCategory {
   taxRates: TaxRate[];
 }
 
-export interface TaxRate {
+interface TaxRate {
   createdAt: string;
   updatedAt: string;
   name: string;
@@ -583,45 +549,12 @@ export interface ProductDetailsInputData {
   isActiveForOrderCfaIds?: string[];
 }
 
-export interface facetDataObj {
-  id: string;
-  name: string;
-  values: string[];
-  limit: number;
-  isDisabled: boolean;
-}
-export interface facetObj {
-  name: string;
-  facetCode: string;
-  facetValues: {
-    facetValue: string;
-    facetValueCode: string;
-  }[];
-}
-
-export interface FacetName {
-  name: string;
-  id: number;
-}
-
-export interface ProductsFacetValue {
-  facetValue: string;
-  id: number;
-}
-
-export interface ProductFacet {
-  id: number;
-  parentId?: number;
-  selected: boolean;
-  value: string;
-}
-
 export interface ModifiedProducts {
   productVariantId: number;
   quantity: number;
 }
 
-export interface Divisions {
+interface Divisions {
   id: string;
   name: string;
   code: string;
@@ -646,7 +579,7 @@ export interface AddDivisionsToProductResponse {
   divisionId: string;
   productVariantId: string;
 }
-export interface Input {
+interface Input {
   facetValueIds: any[];
   skip: number;
   take: string;
@@ -677,7 +610,7 @@ export interface Cfa {
   cfaId: string;
 }
 
-export interface CfaState {
+interface CfaState {
   id: string;
   name: string;
   stateCode: string;
@@ -713,7 +646,7 @@ export interface RecommendedProductsResponse {
   recommendedProducts: RecommendedProducts[];
 }
 
-export interface Adjustment {
+interface Adjustment {
   promotionId: number;
   lineDiscount: number;
   promotionCode: string;
@@ -756,31 +689,7 @@ export interface CollectionData {
   parentId: number;
 }
 
-interface Category {
-  id: number;
-  categoryName: string;
-  categoryCode: string;
-  productCount?: number;
-  childData?: Children[];
-}
-
-export type CategoryItem = {
-  [key: string]: Category;
-};
-
-export interface CategoryObj {
-  id: number;
-  parentId?: number;
-  isSubChild?: boolean;
-  categoryName: string;
-  categoryCode: string;
-  description?: string;
-  productCount?: number | undefined;
-  childrenData?: Category[] | undefined;
-  parentData: Category | null;
-}
-
-export interface CategoryTreeItem {
+interface CategoryTreeItem {
   children: CategoryChildren[];
   id: string;
 }
@@ -850,11 +759,4 @@ export interface GeneratedProductListEventResponse {
       signedURL: string;
     };
   };
-}
-
-export interface ProductsRequest {
-  params: ProductsRequestParams;
-  workspaceId: string;
-  body: ProductsRequestBody;
-  dispatchFilter?: boolean;
 }
