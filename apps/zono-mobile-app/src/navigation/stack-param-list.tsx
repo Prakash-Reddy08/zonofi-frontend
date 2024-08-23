@@ -743,6 +743,7 @@ export type SellerActionStackParamList = {
   };
   SendLedgerScreen: undefined;
   SendCampaignScreen: undefined;
+  CreateNewCampaignScreen: undefined;
 };
 
 /**

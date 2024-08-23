@@ -8,6 +8,7 @@ import {
   SendCampaignList,
   Strings,
   TopHeader,
+  ZONOAPPROUTES,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
@@ -52,7 +53,9 @@ export const SendCampaignScreen: React.FC<
     navigation.canGoBack() && navigation.goBack();
   };
 
-  const onCreateNewCampaign = () => {};
+  const onCreateNewCampaign = () => {
+    navigation.navigate(ZONOAPPROUTES.CREATE_NEW_CAMPAIGN__SCREEN);
+  };
 
   return (
     <View
