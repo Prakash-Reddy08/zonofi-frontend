@@ -9,12 +9,13 @@ import {
 
 interface SendCampaignListProps {
   data: CampaignItem[];
+  onCreateCampaign: () => void;
 }
 
 export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
-  const { data: CampaignData } = props;
-  const onCampaignItemPress = (id: any) => {};
-  const onCreateCampaign = () => {};
+  const { data: CampaignData, onCreateCampaign = () => {} } = props;
+  
+  const onCampaignItemPress = (id: string) => {};
 
   return (
     <FlatList

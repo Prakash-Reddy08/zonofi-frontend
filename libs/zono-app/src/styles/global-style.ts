@@ -706,6 +706,9 @@ export const globalStyles = StyleSheet.create({
   pV35: {
     paddingVertical: 35,
   },
+  pV60: {
+    paddingVertical: 60,
+  },
   pV3: {
     paddingVertical: 3,
   },

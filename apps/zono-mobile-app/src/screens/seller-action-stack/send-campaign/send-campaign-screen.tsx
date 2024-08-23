@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import {
   ACTUAL_HEIGHT,
@@ -7,6 +8,7 @@ import {
   SendCampaignList,
   Strings,
   TopHeader,
+  ZONOAPPROUTES,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
@@ -20,11 +22,10 @@ import {
   useLazyGetAllCampaignsQuery,
 } from '@zonofi/seller-rtk-store';
 import { SellerActionStackNavProps } from '../../../navigation';
-import { useEffect, useState } from 'react';
 
-export const SendCampaignListScreen: React.FC<
-  SellerActionStackNavProps<'SendCampaignListScreen'>
-> = ({ navigation, route }) => {
+export const SendCampaignScreen: React.FC<
+  SellerActionStackNavProps<'SendCampaignScreen'>
+> = ({ navigation }) => {
   const channel = getCurrentChannel(store.getState());
   const selectedPrincipal2 = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -52,6 +53,10 @@ export const SendCampaignListScreen: React.FC<
     navigation.canGoBack() && navigation.goBack();
   };
 
+  const onCreateNewCampaign = () => {
+    navigation.navigate(ZONOAPPROUTES.CREATE_NEW_CAMPAIGN__SCREEN);
+  };
+
   return (
     <View
       style={[
@@ -74,7 +79,10 @@ export const SendCampaignListScreen: React.FC<
           width={ACTUAL_WIDTH * 0.9}
         />
       ) : (
-        <SendCampaignList data={campaignData ?? []} />
+        <SendCampaignList
+          data={campaignData ?? []}
+          onCreateCampaign={onCreateNewCampaign}
+        />
       )}
 
       {campaignData && campaignData?.length > 0 && (
@@ -87,7 +95,7 @@ export const SendCampaignListScreen: React.FC<
           ]}
         >
           <GradientButton
-            onPress={() => {}}
+            onPress={onCreateNewCampaign}
             text={Strings.NEW_CAMPAIGN}
             gradientColor={Object.values(
               colors['lightTheme'].secondaryGradient
