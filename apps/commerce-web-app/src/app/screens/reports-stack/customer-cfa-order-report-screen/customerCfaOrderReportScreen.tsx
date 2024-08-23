@@ -9,7 +9,6 @@ import React, { useContext } from 'react';
 import { useLocation } from 'react-router-dom';
 
 import { CustomReportLayout } from 'commerce/reports-stack';
-import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 
 interface CustomerCfaOrderReportScreenProps {}
 
@@ -129,6 +128,9 @@ export const CustomerCfaOrderReportScreen: React.FC<
       heading={'Products'}
       reportType={reportType}
       columnConfig={columnConfig}
+      additionalPayloadParams={{
+        isSeller: reportType === 'CFA' ? true : false,
+      }}
     />
   );
 };

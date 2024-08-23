@@ -71,6 +71,7 @@ interface CustomReportLayoutProps {
   heading: string;
   reportType: string;
   columnConfig: Record<any, ColumnConfig>
+  additionalPayloadParams?: any;
 }
 
 export const CustomReportLayout: React.FC<CustomReportLayoutProps> = ({
@@ -83,7 +84,8 @@ export const CustomReportLayout: React.FC<CustomReportLayoutProps> = ({
   onEnterPagination,
   heading,
   reportType,
-  columnConfig
+  columnConfig,
+  additionalPayloadParams
 }) => {
   const { theme } = useContext(ThemeContext);
   const defaultInitialDates = {
@@ -149,13 +151,13 @@ export const CustomReportLayout: React.FC<CustomReportLayoutProps> = ({
         ? { searchKey: searchText }
         : {}),
       sortDirection: sortDirection,
+      ...(additionalPayloadParams ? {...additionalPayloadParams} : {}),
       slot:
         getSelectedIds(ListInputItemOptions.tags)[0] === '1'
           ? '12am to 1pm'
           : getSelectedIds(ListInputItemOptions.tags)[0] === '2'
           ? '1pm to 12am'
           : '',
-      isSeller: currentUser === 'principal' ? true : false,
       ...(currentUser === 'principal'
         ? { cfaIds: getSelectedIds(ListInputItemOptions.cfaReports) }
         : { inviteIds: getSelectedIds(ListInputItemOptions.cfaCustomers) }),
