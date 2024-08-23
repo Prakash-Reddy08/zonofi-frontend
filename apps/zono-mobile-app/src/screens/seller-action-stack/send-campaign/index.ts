@@ -1,1 +1,1 @@
-export * from './send-campaign-list-screen';
+export * from './send-campaign-screen';

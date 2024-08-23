@@ -10,7 +10,7 @@ import {
   UploadInvoiceScreen,
   OrderProcessScreen,
   SendLedgerScreen,
-  SendCampaignListScreen,
+  SendCampaignScreen,
 } from '../screens';
 import { ZONOAPPROUTES } from '@zonofi/zono-app';
 import { SellerActionStackParamList } from './stack-param-list';
@@ -67,7 +67,7 @@ export const SellerActionStack: React.FC<SellerActionStackParamList> = () => {
       />
       <Stack.Screen
         name={ZONOAPPROUTES.SEND_CAMPAIGN_LIST_SCREEN}
-        component={SendCampaignListScreen}
+        component={SendCampaignScreen}
         options={{ headerShown: false }}
       />
     </Stack.Navigator>

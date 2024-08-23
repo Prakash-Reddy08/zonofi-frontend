@@ -22,8 +22,8 @@ import {
 import { SellerActionStackNavProps } from '../../../navigation';
 import { useEffect, useState } from 'react';
 
-export const SendCampaignListScreen: React.FC<
-  SellerActionStackNavProps<'SendCampaignListScreen'>
+export const SendCampaignScreen: React.FC<
+  SellerActionStackNavProps<'SendCampaignScreen'>
 > = ({ navigation, route }) => {
   const channel = getCurrentChannel(store.getState());
   const selectedPrincipal2 = useAppSelector(getSelectedPrincipalAccount);
