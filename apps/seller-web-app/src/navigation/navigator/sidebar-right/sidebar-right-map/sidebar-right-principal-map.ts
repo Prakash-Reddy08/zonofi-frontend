@@ -112,11 +112,12 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
   principals: [],
   reports: [
     {
-      displayText: 'Dashboard',
+      displayText: 'Cfa Reports',
       permissions: [],
       icon: SVGS.Dashboard,
       path: PRINCIPAL_COMMERCE_APP_ROUTES.REPORTS_LIST,
     },
+
     // {
     //   displayText: 'OTIF',
     //   permissions: [],

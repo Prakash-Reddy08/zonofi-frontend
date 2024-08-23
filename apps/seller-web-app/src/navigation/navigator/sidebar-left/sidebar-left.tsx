@@ -554,6 +554,8 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
       ref,
     }: SideBarButtonProps) => {
       let isHighlighted = false;
+
+      console.log(selectedSideBarKey, key, 'selectedSideBarKey')
       //@ts-ignore
       if (selectedSideBarKey === 'principals' && key === 'principals') {
         isHighlighted = true;
