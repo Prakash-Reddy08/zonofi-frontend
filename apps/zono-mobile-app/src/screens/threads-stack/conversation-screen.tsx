@@ -122,6 +122,12 @@ export const ConversationScreen: React.FC<
             screen: ZONOAPPROUTES.SEND_LEDGER_SCREEN,
           });
           break;
+        case ChatActionType.SEND_CAMPAIGNS:
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+            screen: ZONOAPPROUTES.SEND_CAMPAIGN_LIST_SCREEN,
+          });
+          break;
         default:
           break;
       }

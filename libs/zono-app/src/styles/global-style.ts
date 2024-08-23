@@ -1671,4 +1671,5 @@ export const globalStyles = StyleSheet.create({
     backgroundColor: colors['lightTheme'].silverSand,
     width: ACTUAL_WIDTH * 0.28,
   },
+  campaignImage: { width: 70, height: 70, borderRadius: 6 },
 });

@@ -895,5 +895,10 @@
   "BROWSE_CATALOGUE": "Browse catalogue & order",
   "SEND_LEDGER": "Send Ledger",
   "CHANGE": "Change",
-  "X": "X"
+  "X": "X",
+  "SEND_CAMPAIGN": "Send Campaign",
+  "NEW_CAMPAIGN": "New Campaign",
+  "CREATE_CAMPAIGN": "Create Campaign",
+  "NO_CAMPAIGN": "No campaign yet!",
+  "NO_CAMPAIGN_SUB": "No campaign has been created yet. Please create a campaign and send it to the customer."
 }
