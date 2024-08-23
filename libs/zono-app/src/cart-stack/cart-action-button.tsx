@@ -1,8 +1,8 @@
 import React from 'react';
 import { PoFileTemplateStatus } from '../types';
-import { AddToCart } from '../common';
+import { AddToCart, Text } from '../common';
 import { colors, globalStyles } from '../styles';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
 import { Strings } from '../constants';
 import Icon from 'react-native-easy-icon';
 

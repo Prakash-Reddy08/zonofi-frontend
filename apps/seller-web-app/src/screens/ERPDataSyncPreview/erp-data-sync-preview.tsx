@@ -57,7 +57,7 @@ export const ERPDataSyncPreview: React.FC = () => {
         >
           <img alt="back-btn" src={SVGS.BackArrowLT} height={14} width={14} />
           Back
-          {getErpStatusTag(erpBatchStatus)}
+          {/* {getErpStatusTag(erpBatchStatus)} */}
         </div>
         <div>
           {erpBatchDetailsAPIResponse?.isLoading ? (

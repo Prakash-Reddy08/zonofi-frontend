@@ -97,6 +97,10 @@ import {
   chatActionViewPaymentConfig,
   chatActionViewProductsConfig,
   chatActionViewCampaignsConfig,
+  bulkInvoiceUploadConfig,
+  principalReportsConfig,
+  customerReportsConfig,
+  cfaReportsConfig
 } from './configs';
 import { ColumnConfig, ColumnKey, TableKey } from './model';
 import { zoeyDraftListConfig } from './configs/zoey-ai/draft-list-config';
@@ -196,6 +200,7 @@ export const initialTableConfigState: TableConfig = {
     bulkHeadDivisionUpload: bulkHeadDivisionUploadConfig,
     paymentTransaction: paymentTransactionConfig,
     bulkProductUpload: bulkProductUploadConfig,
+    bulkInvoiceUpload: bulkInvoiceUploadConfig,
     principalUser: principalUserConfig,
     mappingReport:mappingReportConfig,
     chatActionCreateInvoice: chatActionCreateInvoiceConfig,
@@ -220,6 +225,9 @@ export const initialTableConfigState: TableConfig = {
     zoeyPOList: zoeyDraftListConfig,
     paymentRequest: paymentRequestConfig,
     category: categoryConfig,
+    principalReports: principalReportsConfig,
+    cfaReports: cfaReportsConfig,
+    customerReports: customerReportsConfig,
   },
 };
 

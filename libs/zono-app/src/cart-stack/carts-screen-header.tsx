@@ -1,8 +1,8 @@
-import { Text, TouchableOpacity, View } from 'react-native';
-import Animated, { SlideInLeft, SlideOutRight } from 'react-native-reanimated';
+import { TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { Strings } from '../constants';
+import { Text } from '../common';
 
 interface CartsScreenHeaderProps {
   onPressSearch: () => void;

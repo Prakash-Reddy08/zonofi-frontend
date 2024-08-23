@@ -1,5 +1,4 @@
-import { Text } from 'react-native';
-import { RadioButtonItem } from '../common';
+import { RadioButtonItem, Text } from '../common';
 import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { SortDirection, SortFilter } from '../constants';

@@ -16,13 +16,13 @@ export interface ChatHeaderProps {
 // AVATAR
 export type AvatarSizes = 'small' | 'medium' | 'large' | 'mini' | 'x_mini';
 
-export type AvatarVariant = 'user' | 'bot' | 'whatsapp';
+export type AvatarVariant = 'user' | 'bot' | 'whatsapp' | 'locked';
 
 export interface AvatarProps {
   id: string;
   size: AvatarSizes;
   title: string;
-  variant: AvatarVariant;
+  variant?: AvatarVariant;
   emojiId?: string;
   imgUrl?: string;
 }

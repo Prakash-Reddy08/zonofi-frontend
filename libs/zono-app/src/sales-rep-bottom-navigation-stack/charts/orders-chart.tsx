@@ -1,9 +1,7 @@
-import {
-  useGetLoggedInUserType
-} from '@zonofi/seller-rtk-store';
+import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 import { isEmpty, sumBy } from 'lodash';
 import React from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import {
   VictoryAxis,
   VictoryBar,
@@ -18,6 +16,7 @@ import { OrderChartData } from '../../types';
 import { Box } from './commons';
 import { EmptyChartView } from './commons/empty-chart-view';
 import { LoadingChartView } from './commons/loading-chart-view';
+import { Text } from '../../common';
 interface Props {
   data: OrderChartData;
 }

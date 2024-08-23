@@ -1,5 +1,6 @@
 import { colors, globalStyles } from '../../../styles';
-import { Text, TextStyle, View } from 'react-native';
+import { TextStyle, View } from 'react-native';
+import { Text } from '../../../common';
 
 interface Props {
   data: { boxFillColor: string; boxSize?: number; label: string }[];

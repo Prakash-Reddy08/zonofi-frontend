@@ -1384,6 +1384,9 @@ export const globalStyles = StyleSheet.create({
   posLeft15: {
     left: 15,
   },
+  posLeft16: {
+    left: 16,
+  },
   posLeft200: {
     left: 200,
   },
@@ -1413,6 +1416,9 @@ export const globalStyles = StyleSheet.create({
   },
   posRight10: {
     right: 10,
+  },
+  posRight16: {
+    right: 16,
   },
   posRight20: {
     right: 20,
@@ -1665,4 +1671,5 @@ export const globalStyles = StyleSheet.create({
     backgroundColor: colors['lightTheme'].silverSand,
     width: ACTUAL_WIDTH * 0.28,
   },
+  campaignImage: { width: 70, height: 70, borderRadius: 6 },
 });

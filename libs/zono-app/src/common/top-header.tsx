@@ -6,14 +6,12 @@ import {
   updateTopHeaderHeight,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { camelCase, startCase } from 'lodash';
 import React from 'react';
 import {
   ActivityIndicator,
   LayoutChangeEvent,
   StatusBar,
   StyleProp,
-  Text,
   TouchableOpacity,
   View,
   ViewStyle,
@@ -27,6 +25,8 @@ import { colors, globalStyles } from '../styles';
 import { titleTruncate } from '@zonofi/common';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Toast } from './toast';
+import { getFormattedName } from '../helpers';
+import { Text } from './text';
 
 export interface TopHeaderProps {
   // Navigation
@@ -176,7 +176,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               ]}
             >
               {truncateText
-                ? titleTruncate(startCase(camelCase(headerText)), 18)
+                ? titleTruncate(getFormattedName(headerText), 18)
                 : headerText}
             </Text>
             {getSubHeaderText()}

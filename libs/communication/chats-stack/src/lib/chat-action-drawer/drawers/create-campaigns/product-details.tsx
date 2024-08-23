@@ -24,6 +24,7 @@ import {
   getSearchKey,
   getAppliedFilters,
   getSelectedFilterIds,
+  useGetCfaProductsListMutation,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { COMMS_SVGS } from '@zonofi/communication-components';
@@ -48,7 +49,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
   const { theme } = useContext(ThemeContext);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const pagination = useAppSelector(getPaginationKey);
-  const [fetchProducts, productsResponse] = useGetProductsListMutation();
+  const [fetchProducts, productsResponse] = useGetCfaProductsListMutation();
   const currentChannel = useAppSelector(getCurrentChannel);
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
@@ -94,6 +95,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
         categoryCodes: getSelectedIds(ListInputItemOptions.categories),
         divisionIds: getSelectedIds(ListInputItemOptions.divisions),
         cfaIds: getSelectedIds(ListInputItemOptions.cfa),
+        customerId: currentChannel?.customerId,
         schemeType: selectedSchemes
           ?.filter((x) => x.selected)
           .map((x) => {
@@ -124,19 +126,19 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
     setPageNo(1);
   }, [Object.keys(appliedFilters)?.length && appliedFilters]);
 
-  const getFilteredData = (data: Product[]) => {
-    return data?.filter(
-      (product: Product) =>
-        product?.productVariants?.[0]?.isActiveForOrderCfaIds?.some((x) =>
-          product?.productVariants?.[0]?.cfas?.map((x) => x?.cfaId)?.includes(x)
-        ) ||
-        _.isUndefined(product?.productVariants?.[0]?.isActiveForOrderCfaIds)
-    );
-  };
+  // const getFilteredData = (data: Product[]) => {
+  //   return data?.filter(
+  //     (product: Product) =>
+  //       product?.productVariants?.[0]?.isActiveForOrderCfaIds?.some((x) =>
+  //         product?.productVariants?.[0]?.cfas?.map((x) => x?.cfaId)?.includes(x)
+  //       ) ||
+  //       _.isUndefined(product?.productVariants?.[0]?.isActiveForOrderCfaIds)
+  //   );
+  // };
 
-  const selectedData = getFilteredData(
-    productsResponse?.data?.products ?? []
-  )?.map((x) => x?.productVariants?.[0]?.id);
+  const selectedData =
+    productsResponse?.data?.products?.map((x) => x?.productVariants?.[0]?.id) ??
+    [];
 
   const checkboxData = {
     checkboxIcon:
@@ -248,8 +250,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
     <div style={{ display: 'flex', alignItems: 'center' }}>
       <p
         style={{
-          color: isActiveForOrder ? theme.text.primary : '#808285',
-
+          color: theme.text.primary,
           fontFamily: theme.fontConfig.regular.fontFamily,
           padding: 0,
           margin: 0,
@@ -260,7 +261,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
       >
         {name}
       </p>
-      {!isActiveForOrder && renderLock(id)}
+      {/* {!isActiveForOrder && renderLock(id)} */}
     </div>
   );
 
@@ -330,10 +331,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
           image: (
             <div
               onClick={() => {
-                if (
-                  selectedIds?.includes(product?.productVariantId) &&
-                  isActiveForOrder
-                ) {
+                if (selectedIds?.includes(product?.productVariantId)) {
                   setSelectedIds(
                     selectedIds.filter((x) => x !== product?.productVariantId)
                   );
@@ -349,9 +347,10 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
             >
               <img
                 src={
-                  !isActiveForOrder
-                    ? SHARED_SVGS.ChechBoxGreySVG
-                    : selectedIds?.includes(product?.productVariantId)
+                  // !isActiveForOrder
+                  //   ? SHARED_SVGS.ChechBoxGreySVG
+                  //   :
+                  selectedIds?.includes(product?.productVariantId)
                     ? SHARED_SVGS.CheckBoxBlueSVG
                     : SHARED_SVGS.CheckBoxDefault
                 }
@@ -411,7 +410,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
                     borderRadius: 3,
                   }}
                 />
-                {!isActiveForOrder && renderLock(product?.id)}
+                {/* {!isActiveForOrder && renderLock(product?.id)} */}
               </div>
             )
           ) : (

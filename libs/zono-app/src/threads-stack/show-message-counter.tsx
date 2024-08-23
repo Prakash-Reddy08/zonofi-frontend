@@ -1,5 +1,6 @@
-import { View, Text, ViewStyle } from 'react-native';
+import { View, ViewStyle } from 'react-native';
 import { colors, globalStyles } from '../styles';
+import { Text } from '../common';
 
 interface MessageCounterProps {
   number: number;

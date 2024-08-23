@@ -2,7 +2,8 @@ import { isEmpty } from 'lodash';
 import { MessageTagProps } from '../../common';
 import React from 'react';
 import { theme } from '@zonofi/common';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '../text';
 import { StyleSheet } from 'react-native';
 
 export const MessageTag: React.FC<MessageTagProps> = ({ text }) => {

@@ -1,4 +1,4 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { ThreeVerticalSectionsCard } from '../bottom-navigation-stack';
 import { colors, globalStyles } from '../styles';
 import { ACTUAL_WIDTH, Strings } from '../constants';
@@ -12,7 +12,7 @@ import {
   ComOrderDataLine,
   getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
-import { CheckBox } from '../common';
+import { CheckBox, Text } from '../common';
 import { PromotionTag } from '../cart-stack';
 import { getFormattedAmount } from '@zonofi/common';
 import React, { useEffect, useState } from 'react';

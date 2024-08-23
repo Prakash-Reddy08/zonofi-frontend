@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import { isOwnMessage } from '@zonofi/pubnub-common';
 import { ACTUAL_WIDTH, Strings } from '../../constants';
@@ -7,6 +7,7 @@ import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { ForwardMessageView } from '../forward-message';
 import { displayDateTime, MessageEnvelope } from '@zonofi/common';
+import { Text } from '../../common';
 
 interface Props {
   isOwn: boolean;

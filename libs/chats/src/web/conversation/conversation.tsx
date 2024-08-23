@@ -15,6 +15,7 @@ import { MessageInput } from '../message-input';
 interface ConversationWebProps extends ConversationProps {
   headerRightSection: JSX.Element;
   handleUploadMedia: (onSuccess: (files: FileUploadOutput[]) => void) => void;
+  onCustomerLocked: () => void;
 }
 
 export const Conversation: React.FC<ConversationWebProps> = ({
@@ -22,6 +23,7 @@ export const Conversation: React.FC<ConversationWebProps> = ({
   headerRightSection,
   navigateToIssueThread,
   handleUploadMedia,
+  onCustomerLocked,
 }) => {
   const location = useLocation();
   const entityIsChannels = location.pathname.split('/')[2] === 'communication';
@@ -57,7 +59,11 @@ export const Conversation: React.FC<ConversationWebProps> = ({
         isAppChannel={isApp}
         navigateToIssueThread={navigateToIssueThread}
       />
-      <MessageInput hidden={hideInput} handleUploadMedia={handleUploadMedia} />
+      <MessageInput
+        hidden={hideInput}
+        handleUploadMedia={handleUploadMedia}
+        onCustomerLocked={onCustomerLocked}
+      />
     </div>
   );
 };

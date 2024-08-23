@@ -1,11 +1,12 @@
 import React, { useEffect } from 'react';
-import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Avatar, SectionList } from '.';
 import Icon from 'react-native-easy-icon';
 import Animated, { SlideInDown, SlideOutDown } from 'react-native-reanimated';
 import { ACTUAL_WIDTH } from '../constants';
 import { isEmpty } from 'lodash';
+import { Text } from './text';
 
 export interface ThreadMemberItem {
   id: string;
@@ -157,6 +158,7 @@ export const ThreadMemberList: React.FC<ThreadMemberProps> = React.memo(
             onEndReached={onListEnd}
             estimatedItemSize={70}
             onEndReachedThreshold={0.7}
+            keyboardShouldPersistTaps="handled"
             renderTitle={(title) => {
               return (
                 <Text

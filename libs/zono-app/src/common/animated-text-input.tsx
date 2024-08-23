@@ -2,7 +2,6 @@ import React, { Ref, forwardRef } from 'react';
 import {
   Pressable,
   StyleProp,
-  Text,
   TextInput,
   View,
   ViewStyle,
@@ -23,6 +22,7 @@ import { ValidationRule, useInput } from '../helpers';
 import { AnimatedTextInputRef, InputKeyboardType } from '../types';
 import { TextInputMaskOptionProp } from 'react-native-masked-text';
 import _, { values } from 'lodash';
+import { Text } from './text';
 
 interface AnimatedTextInputProps {
   label: string;

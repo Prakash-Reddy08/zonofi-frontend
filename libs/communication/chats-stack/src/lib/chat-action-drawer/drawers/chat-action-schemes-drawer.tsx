@@ -4,7 +4,6 @@ import {
   SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
-  colors,
 } from '@zonofi/shared';
 import {
   MessageType,
@@ -15,20 +14,19 @@ import {
   useGetAllSchemesMutation,
   dispatch,
   getChatActionDrawer,
-  getCurrentChannel,
   getPaginationKey,
   updatePaginationKey,
   getConfigByTableKey,
   closeChatActionDrawer,
   ChatActionViewVariant,
 } from '@zonofi/seller-rtk-store';
-import { Avatar } from '../../avatar';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import moment from 'moment';
 import { DrawerWrapper } from '../drawer-wrapper';
 import { getFormattedAmount } from '@zonofi/common';
+import { DrawerHeader } from './drawer-header';
 
 interface ChatActionSchemesDrawerProps {
   publishMessage: (
@@ -45,15 +43,11 @@ export const ChatActionSchemesDrawer: React.FC<
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const actionDrawer = useAppSelector(getChatActionDrawer);
-  const currentChannel = useAppSelector(getCurrentChannel);
-  const { id, channelName, emojiId, customerId } = currentChannel || {};
   const pagination = useAppSelector(getPaginationKey);
 
   const [listOptions, setListOptions] = useState<Scheme[]>([]);
   const [selectedOptions, setSelectedOptions] = useState<Scheme[]>([]);
   const [searchKey, setSearchKey] = useState<string>('');
-  const [addNoteToggle, setAddNoteToggle] = useState(false);
-  const [selectedNote, setSelectedNote] = useState('');
   const [view, updateView] = useState<ChatActionViewVariant>('search');
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(pagination);
@@ -159,7 +153,7 @@ export const ChatActionSchemesDrawer: React.FC<
                   setPageNo: setPageNo,
                   pageNo: pageNo,
                   lastPage: Math.ceil(
-                    schemesListAPIResponse?.data?.totalRecords / pageSize
+                    (schemesListAPIResponse?.data?.totalRecords ?? 0) / pageSize
                   ),
                   setPageSize: onSelectPage,
                   pageSize: pageSize,
@@ -263,7 +257,7 @@ export const ChatActionSchemesDrawer: React.FC<
   };
 
   const getRowCellDataMap = (data: Scheme[]) => {
-    return data.map((scheme, index) => {
+    return data.map((scheme) => {
       let isSelected = false;
       selectedOptions?.forEach((selectedScheme) => {
         if (selectedScheme?.id === scheme?.id) {
@@ -331,10 +325,10 @@ export const ChatActionSchemesDrawer: React.FC<
 
   const getColumnConfig = useMemo(() => {
     if (view === 'search') {
-      const { code, ...rest } = columnConfigDefault;
+      const { code, ...rest } = columnConfigDefault || {};
       return rest;
     } else {
-      const { codeSelection, ...rest } = columnConfigDefault;
+      const { codeSelection, ...rest } = columnConfigDefault || {};
       return rest;
     }
   }, [view]);
@@ -355,22 +349,10 @@ export const ChatActionSchemesDrawer: React.FC<
   return (
     <DrawerWrapper open={actionDrawer?.open} onClose={onCloseSchemeDrawer}>
       <div className="chat-drawer-main">
-        <div className="header">
-          <div className="title">
-            <span className="heading" style={theme.fontConfig.regular}>
-              {actionDrawer?.type + ` to`}
-            </span>
-            <span className="sub-heading" style={theme.fontConfig.semiBold}>
-              <Avatar size="mini" title={channelName} id={id} emoji={emojiId} />
-              {` ${channelName}`}
-            </span>
-          </div>
-          <COMMS_SVGS.CloseCross
-            color={colors.gray.primary}
-            onClick={onCloseSchemeDrawer}
-            style={{ cursor: 'pointer' }}
-          />
-        </div>
+        <DrawerHeader
+          onCloseActionDrawer={onCloseSchemeDrawer}
+          action={actionDrawer?.type || ''}
+        />
         <div className="divider" />
         <div className="contents">
           {renderTopSection()}

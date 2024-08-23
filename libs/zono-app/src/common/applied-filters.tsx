@@ -1,4 +1,4 @@
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import React from 'react';
@@ -24,6 +24,7 @@ import {
   SortFilters,
 } from '../constants';
 import { TouchableOpacity } from 'react-native-gesture-handler';
+import { Text } from './text';
 
 interface FilterChipProps {
   filterText: string;

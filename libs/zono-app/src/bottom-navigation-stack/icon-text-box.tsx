@@ -1,15 +1,10 @@
-import {
-  StyleProp,
-  Text,
-  TextStyle,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { StyleProp, TextStyle, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import React from 'react';
 import { Strings } from '../constants';
 import _ from 'lodash';
 import { Copilot } from '../types';
+import { Text } from '../common';
 
 interface IconTextBoxProps {
   Icon: React.ReactNode;

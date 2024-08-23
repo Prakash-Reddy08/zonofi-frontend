@@ -1,16 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import {
-  SafeAreaView,
-  View,
-  Text,
-  FlatList,
-  TouchableOpacity,
-} from 'react-native';
+import { SafeAreaView, View, FlatList, TouchableOpacity } from 'react-native';
 import {
   EmptyStateView,
   GradientButton,
   SVGS,
   Strings,
+  Text,
   TopHeader,
   ZONOAPPROUTES,
   colors,

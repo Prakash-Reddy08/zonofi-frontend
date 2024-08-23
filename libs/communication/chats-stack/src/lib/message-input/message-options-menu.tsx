@@ -3,7 +3,6 @@ import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
   dispatch,
   getCurrentChannel,
-  getSelectedThreadCustomer,
   updateChatActionDrawer,
   useAppSelector,
   useGetLoggedInUserType,
@@ -36,18 +35,12 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
   const { theme } = React.useContext(ThemeContext);
   const [iconClass, setIconClass] = useState('');
   const loggedInUser = useGetLoggedInUserType();
-  const selectedCustomer = useAppSelector(getSelectedThreadCustomer);
-  const isActive = selectedCustomer?.data
-    ? selectedCustomer?.data?.isActive === 1
-      ? true
-      : false
-    : true;
 
   const location = useLocation();
   const isChannelsPage = location.pathname.includes('communication');
 
   const currentChannel = useAppSelector(getCurrentChannel);
-  const { customerId } = currentChannel || {};
+  const { customerId, isLockedCustomer } = currentChannel || {};
 
   const openActionDrawer = (type: ChatActionType) => {
     dispatch(
@@ -106,7 +99,7 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
       text: 'Send Ledger',
       image: <COMMS_SVGS.Ledgers className="image" />,
       onPress: () => {
-        if (isActive) {
+        if (!isLockedCustomer) {
           !isMember && openActionDrawer(ChatActionType.SEND_LEDGER);
         } else {
           setToastMsg({

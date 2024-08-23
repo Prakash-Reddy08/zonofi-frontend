@@ -1,10 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  useWindowDimensions,
-} from 'react-native';
+import { View, TouchableOpacity, useWindowDimensions } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import Animated, {
   useSharedValue,
@@ -14,7 +9,9 @@ import Animated, {
 import { Pagination } from './pagination';
 import { QRImageView } from './qr-image-view';
 import { QRImageViewSkeleton } from './qr-image-view-skeleton';
-import { Strings, colors, globalStyles } from '@zonofi/zono-app';
+import { Text } from '../../common';
+import { colors, globalStyles } from '../../styles';
+import { Strings } from '../../constants';
 
 interface QRCodeListProps {
   QRcodeData: any[];

@@ -8,7 +8,7 @@
   padding: 8px; /* Padding inside the button */
   background-color: white; /* Background color of the button */
   cursor: pointer; /* Change cursor to pointer on hover */
-  margin-right: 100px;
+  margin-right: 25px;
 }
 
 .TickIconContianer {
@@ -27,3 +27,104 @@
 .normalbutton:hover {
   border-color: blue;
 }
+.topButton:hover {
+  background-color: #E8F4FA;
+}
+.addTagMessage {
+  padding: 2px 0;
+}
+.addTagMessage:hover {
+  background-color: #E8F4FA;
+}
+.edittagRow:hover {
+  background-color: #E8F4FA;
+}
+.edittagRow {
+  display: inline-flex; align-items: center; background-color: #E8F4FA;
+}
+.tag-download-button-el{
+  display: flex;
+}
+.customFooter-left-tag{
+  margin-left: 16px;
+  font-family: 'Segoe U';
+  font-weight: bold;
+  font-size: 14px;
+}
+.order-tag-customFooter-right{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.order-tag-button{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #33A7E8;
+  margin-right: 16;
+  padding:8px 8px;
+  border-radius: 4px;
+  
+}
+
+.order-tag-button-text{
+  color: #FFFFFF;
+  font-family: 'Helvetica Neue', sans-serif;
+  font-weight: medium;
+  font-size: 14px;
+  background: #33A7E8 0% 0% no-repeat padding-box;
+  box-shadow: 0px 3px 6px #00000014;
+  border: 1px solid #33A7E8;
+  border-radius: 4px;
+  opacity: 1;
+}
+
+.order_addtag_sec {
+	display: flex;
+	align-items: center; gap: 4px;
+}
+.content_sec_top {
+  display: flex; align-items: center; gap: 4px;
+}
+.content_sec_top .addmore button {
+  color: #666; background: #E0EAFD;
+	border-radius: 4px;
+	padding: 4px 0px;
+  font-size: 12px;width: 28px;
+}
+.order_addtag_sec .tag-addicon {
+	display: flex;
+	align-items: center;
+	background: rgb(52, 167, 232);
+	padding: 0;
+	margin: 0;
+	border-radius: 50%;
+	height: 16px;
+	width: 16px;
+}
+.order_addtag_sec .tag-addicon button {
+	color: #fff;
+	font-size: 16px;
+	text-align: center;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+  padding: 0;
+  margin: 0;
+  width: 16px;
+  height: 16px;
+}
+.content_sec {
+	margin: 0;
+	padding: 3px 4px;
+	width: auto;
+	border-radius: 4px;
+	display: flex;
+	justify-content: space-around;
+  cursor: pointer;
+	gap: 4px;
+	align-items: center;
+}
+.content_sec .content-text {display: flex;
+  text-align: center;
+  justify-content: center;}

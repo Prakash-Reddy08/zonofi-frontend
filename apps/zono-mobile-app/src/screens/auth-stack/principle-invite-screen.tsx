@@ -1,11 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import {
-  StatusBar,
-  View,
-  Text,
-  FlatList,
-  TouchableOpacity,
-} from 'react-native';
+import { StatusBar, View, FlatList, TouchableOpacity } from 'react-native';
 import {
   PrincipalDetailsBottomSheetModal,
   PrincipleInviteModal,
@@ -13,6 +7,7 @@ import {
   colors,
   globalStyles,
   PrincipalInviteCard,
+  Text,
 } from '@zonofi/zono-app';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {

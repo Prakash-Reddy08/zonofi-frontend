@@ -1,14 +1,20 @@
 import {
   ImageFileExtentions,
+  isWeb,
   MessageEnvelope,
   MessageType,
 } from '@zonofi/common';
 import {
+  actionToastContent,
   ChannelTypeEnum,
   dispatch,
+  ErrorVariants,
   getAllChannelsAndThreads,
   getWorkspaceId,
+  MultiToastType,
+  showToast,
   store,
+  updateActionToastData,
   updateSelectedMessage,
 } from '@zonofi/seller-rtk-store';
 import { isOwnMessage } from '../functions';
@@ -57,6 +63,27 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
       ? 'application/pdf'
       : `image/${media[0]?.cntType}`
     : '';
+
+  const onParseFileSuccess = (text: string) => {
+    handleCopy(text);
+    if (isWeb()) {
+      const actionsContent = actionToastContent({
+        actionPerformed: 'parsed',
+        entity: 'file',
+        status: MultiToastType.SUCCESS,
+      });
+      dispatch(updateActionToastData({ ...actionsContent, visibility: true }));
+    } else {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'File parsed successfully',
+          responseStatus: 'Success',
+          type: ErrorVariants.SUCCESS,
+        })
+      );
+    }
+  };
 
   const msgActions: MessageActionsData = {
     copy: {
@@ -124,7 +151,7 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
           x.cntType.includes('pdf') ||
           ImageFileExtentions.includes(x.cntType)
       ),
-      onPress: () => onParseFile(fileSource, contentType),
+      onPress: () => onParseFile(fileSource, contentType, onParseFileSuccess),
     },
     // edit: {
     //   title: 'Edit',

@@ -8,7 +8,6 @@ import {
   NativeSyntheticEvent,
   Pressable,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
 import { colors, globalStyles } from '../styles';
@@ -17,6 +16,7 @@ import { Strings } from '../constants';
 import { WelcomeMessage } from './welcome-message';
 import { displayDateTime, MessageEnvelope } from '@zonofi/common';
 import { groupMessagesByDay } from '@zonofi/chats-native';
+import { Text } from '../common';
 
 interface MessageListProps {
   onMessageActionPress: Partial<Record<MessageActionKeys, () => void>>;

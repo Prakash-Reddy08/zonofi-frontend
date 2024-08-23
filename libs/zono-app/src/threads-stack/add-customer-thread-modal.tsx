@@ -1,10 +1,14 @@
-import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
+import {
+  BottomSheetModal,
+  BottomSheetView,
+  useBottomSheetDynamicSnapPoints,
+} from '@gorhom/bottom-sheet';
 import React, { Ref } from 'react';
-import { AnimatedTextInput, BottomSheetModalWrapper } from '../common';
+import { AnimatedTextInput, BottomSheetModalWrapper, Text } from '../common';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { colors, globalStyles } from '../styles';
 import { Strings, ZONOAPPROUTES } from '../constants';
-import { Text, TouchableOpacity } from 'react-native';
+import { TouchableOpacity } from 'react-native';
 import { View } from 'react-native';
 import {
   AnimatedTextInputRef,
@@ -18,10 +22,10 @@ import {
   store,
   updateCurrentChannel,
   useCreateCustomerThreadMutation,
-  useLazyGetChannelDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import { mobileNumberValidate, valueRequired } from '../helpers';
 import { ActivityIndicator } from 'react-native';
+import { useGetChannelDetails } from '@zonofi/chats-native';
 
 interface Props {
   navigation: any;
@@ -30,12 +34,24 @@ export const AddCustomerThreadModal = React.forwardRef(
   (props: Props, ref: Ref<BottomSheetModal>) => {
     const { navigation } = props;
     // modal related props
-    const snapPoints = React.useMemo(() => ['55%'], []);
+    const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
+    const {
+      animatedHandleHeight,
+      animatedSnapPoints,
+      animatedContentHeight,
+      handleContentLayout,
+    } = useBottomSheetDynamicSnapPoints(snapPoints);
     const scrollViewRef = React.useRef<KeyboardAwareScrollView>(null);
     const inputRef = React.useRef<AnimatedTextInputRef>();
     const [createCustomerThread, createCustomerThreadRes] =
       useCreateCustomerThreadMutation();
-    const [getChannelDetails] = useLazyGetChannelDetailsQuery();
+    const { getChannelDetails } = useGetChannelDetails({
+      onSuccess: () => {
+        navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+          screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+        });
+      },
+    });
     const workspaceId = getWorkspaceId(store.getState());
     const [newCustomerInfo, setNewCustomerInfo] = React.useState({
       firmName: '',
@@ -176,15 +192,7 @@ export const AddCustomerThreadModal = React.forwardRef(
         onCloseModal();
         const threadId = createCustomerThreadRes.data?.[0]?.customerThread?.id;
         dispatch(updateCurrentChannel(threadId));
-        getChannelDetails({
-          channelId: threadId,
-          workspaceId,
-          sellerWorkspaceId: workspaceId,
-        }).then(() => {
-          navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
-            screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
-          });
-        });
+        getChannelDetails(threadId);
       }
 
       if (createCustomerThreadRes.isError) {
@@ -203,7 +211,9 @@ export const AddCustomerThreadModal = React.forwardRef(
     return (
       <BottomSheetModalWrapper
         ref={ref}
-        snapPoints={snapPoints}
+        snapPoints={animatedSnapPoints}
+        handleHeight={animatedHandleHeight}
+        contentHeight={animatedContentHeight}
         index={0}
         hasBlur={true}
         enablePanDownToClose={false}
@@ -215,6 +225,7 @@ export const AddCustomerThreadModal = React.forwardRef(
           enableOnAndroid={true}
         >
           <BottomSheetView
+            onLayout={handleContentLayout}
             style={[
               globalStyles.flex1,
               globalStyles.alignItemsCenter,

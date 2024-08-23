@@ -1,16 +1,14 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Image, StyleSheet, TouchableOpacity } from 'react-native';
 import {
   InvoiceMessage,
   MessageType,
   OrderImportSourceEnum,
   OrderMessage,
   OrderStatusEnum,
-  getCurrentChannel,
   getSelectedPrincipalAccount,
   getWorkspace,
   useAppSelector,
-  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { SVGS } from '../../assets';
@@ -20,8 +18,8 @@ import { Strings, ZONOAPPROUTES } from '../../constants';
 import { ACTUAL_WIDTH } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
 import { ForwardMessageView } from '../forward-message';
-import { InviteUserType } from '../../types';
 import { displayDateTime, MessageAction } from '@zonofi/common';
+import { Text } from '../../common';
 
 interface OrderCardProps {
   data: string | OrderMessage | InvoiceMessage;

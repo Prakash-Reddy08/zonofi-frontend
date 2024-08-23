@@ -1,5 +1,11 @@
 import React, { useState } from 'react';
-import { Button, ThemeContext, ToastType, TostMsg, colors } from '@zonofi/shared';
+import {
+  Button,
+  ThemeContext,
+  ToastType,
+  TostMsg,
+  colors,
+} from '@zonofi/shared';
 import {
   actionToastContent,
   MultiToastType,
@@ -10,7 +16,7 @@ import {
   updateActionToastData,
   useAppSelector,
   usePublishToBotMutation,
-  getSelectedThreadCustomer,
+  getUserInviteId,
 } from '@zonofi/seller-rtk-store';
 import uuid from 'react-native-uuid';
 
@@ -32,17 +38,10 @@ export const ChatDrawerForCreateOrderInputText = <T,>({
   const [orderInput, setOrderInput] = useState('');
 
   const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
+  const userInviteId = useAppSelector(getUserInviteId);
 
   const currentChannel = useAppSelector(getCurrentChannel);
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
-
-  const selectedCustomer = useAppSelector(getSelectedThreadCustomer);
-  const isActive = selectedCustomer?.data
-  ? selectedCustomer?.data?.isActive === 1
-    ? true
-    : false
-  : true;
-  const ALLOWED_MIME_TYPES = ['text/csv'];
 
   React.useEffect(() => {
     if (postBotMessageAPIResponse.isSuccess) {
@@ -72,7 +71,7 @@ export const ChatDrawerForCreateOrderInputText = <T,>({
         isLoading={postBotMessageAPIResponse?.isLoading}
         disabled={postBotMessageAPIResponse?.isLoading}
         onPress={() => {
-          if (isActive) {
+          if (!currentChannel?.isLockedCustomer) {
             const formData = new FormData();
             formData.append(
               'activity',
@@ -83,10 +82,12 @@ export const ChatDrawerForCreateOrderInputText = <T,>({
                 channelId: currentChannel?.id,
                 inviteId: currentChannel?.customerId,
                 workspaceId: sellerWorkspaceId,
+                sellerInviteId: userInviteId,
                 text: orderInput,
               })
             );
             postBotMessage({
+              sellerInviteId: userInviteId,
               body: { formData, sellerWorkspaceId },
             });
           } else {

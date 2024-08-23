@@ -21,6 +21,7 @@ import {
   HierarchySegmentationLayout,
   UploadedBulkFileView,
   ERPDataSyncPreview,
+  MobileWarningScreen,
 } from '../../screens';
 import {
   dispatch,
@@ -57,8 +58,7 @@ import settingsRoutes from './routes-split/settingsRoutes';
 import miscSellerAppRoutes from './routes-split/miscSellerAppRoutes';
 import { PushNotificationPopUp } from '@zonofi/seller-design-system';
 import { usePubNub } from 'pubnub-react';
-import { useGetUnreadMessageCount } from '@zonofi/pubnub-common';
-import { usePubnubListener } from '@zonofi/chats-web';
+import { usePubnubListener, useGetUnreadMessageCount } from '@zonofi/chats-web';
 
 const AppNavigator: React.FC = () => {
   const pubnub = usePubNub();
@@ -98,6 +98,16 @@ const AppNavigator: React.FC = () => {
       default: PageNotFoundLayout,
     }))
   );
+
+  const isMobileDevice = () => {
+    return window.matchMedia('(max-width: 767px)').matches;
+  };
+
+  if (isMobileDevice()) {
+    console.log('You are on a mobile device.');
+  } else {
+    console.log('You are not on a mobile device.');
+  }
 
   const shouldCommerceAppBeRendered = determineShouldCommerceAppBeRendered(
     loggedInUserType,
@@ -236,6 +246,12 @@ const AppNavigator: React.FC = () => {
         state={{ refUrl: location.pathname + location.search }}
       />
     );
+  }
+
+  console.log(isMobileDevice(), 'isMobileDevice');
+
+  if (isMobileDevice()) {
+    return <MobileWarningScreen />;
   }
 
   return (

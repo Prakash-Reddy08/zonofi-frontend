@@ -3,9 +3,9 @@ import { UploadFile } from '../../types';
 import { colors, globalStyles } from '../../styles';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { getDocTypeIcon, getFileExtension } from '../../helpers';
-import { Text } from 'react-native';
 import { titleTruncate } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
+import { Text } from '../../common';
 
 export const DocumentView: React.FC<{
   item: UploadFile;

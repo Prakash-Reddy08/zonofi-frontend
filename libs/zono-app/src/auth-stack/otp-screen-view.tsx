@@ -3,7 +3,7 @@ import { AuthState } from '../types';
 import { Strings } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { OtpCodeField } from './otp-code-field';
 import { PoweredBy } from './powered-by';
 

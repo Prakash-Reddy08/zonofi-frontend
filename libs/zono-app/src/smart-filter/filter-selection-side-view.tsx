@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { BottomSheetFlatList } from '@gorhom/bottom-sheet';
 import {
@@ -12,6 +12,7 @@ import _ from 'lodash';
 import { Strings } from '../constants';
 import { FilterSelectionSortItem } from './filter-selection-sort-item';
 import { FilterSelectionItem } from './filter-selection-item';
+import { Text } from '../common';
 
 interface FilterSelectionSideViewProps {
   listInputItemOptions?: ListInputItemOptions[];

@@ -1,10 +1,13 @@
 import React, { useState } from 'react';
-import { Avatar, SearchView } from '../common';
+import { Avatar, SearchView, Text } from '../common';
 import {
+  ChannelDetails,
   RecentSearchTypes,
+  dispatch,
   getSearchKey,
   getSelectedPrincipalAccount,
   getWorkspaceId,
+  updateSelectedPrincipal,
   useAppSelector,
   useCreateThreadMutation,
   useGetLoggedInUserType,
@@ -13,14 +16,14 @@ import {
 import { Strings, ZONOAPPROUTES } from '../constants';
 import { ThreadDetailItemProps } from './thread-detail-item';
 import { upperCase } from 'lodash';
-import { Text } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import {
   ThreadDetailSection,
   ThreadSectionProps,
 } from './thread-detail-section';
-import { useFetchChannelDetails } from '../helpers';
 import { InviteUserType } from '../types';
+import { useGetChannelDetails } from '@zonofi/chats-native';
+
 interface ThreadSearchViewProps {
   navigation: any;
   closeSearch: () => void;
@@ -31,12 +34,22 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
   closeSearch,
   onPressAddCustomer,
 }) => {
+  const [loadingUserId, setLoadingUserId] = useState<string | null>(null);
+  const [loader, setLoader] = useState(false);
   const [fetchSearchThreads, searchThreadsRes] = useLazySearchThreadsQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const searchKey = useAppSelector(getSearchKey);
   const [createThread, threadResponse] = useCreateThreadMutation();
-  const { fetchChannelDetails } = useFetchChannelDetails();
+  const { getChannelDetails } = useGetChannelDetails({
+    onSuccess: (data) => {
+      handleChannelResponse(data);
+    },
+    onError: () => {
+      setLoader(false);
+      setLoadingUserId('');
+    },
+  });
   const loggedInUserType = useGetLoggedInUserType();
   const isPrincipalOrIsCfa =
     loggedInUserType === InviteUserType.PRINCIPAL ||
@@ -47,9 +60,6 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
     setLoadingUserId(inviteId);
     createThread({ sellerWorkspaceId: workspaceId, inviteIds: [inviteId] });
   };
-
-  const [loadingUserId, setLoadingUserId] = useState<string | null>(null);
-  const [loader, setLoader] = useState(false);
 
   React.useEffect(() => {
     if (searchKey.length) {
@@ -71,20 +81,26 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
   const routeToConversationScreen = (id: string) => {
     setLoader(true);
     setLoadingUserId(id);
-    fetchChannelDetails(
-      id,
-      workspaceId,
-      sellerWorkspaceId,
-      () => {
-        navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
-        setLoader(false);
-        setLoadingUserId('');
-      },
-      () => {
-        setLoader(false);
-        setLoadingUserId('');
-      }
-    );
+    getChannelDetails(id);
+  };
+
+  const handleChannelResponse = (data?: ChannelDetails) => {
+    if (data?.customerId) {
+      dispatch(
+        updateSelectedPrincipal({
+          ...selectedPrincipal,
+          inviteId: data?.customerId,
+          principalWorkspaceId: sellerWorkspaceId,
+          spaceName: data?.channelName,
+        })
+      );
+    }
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+      screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+    });
+    setLoader(false);
+    setLoadingUserId('');
   };
 
   const addCustomer = {
@@ -121,7 +137,7 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
           />
         ),
         descText: thread?.channelName || thread?.companyName || '-',
-        subDescText: `+91 ${(thread?.phone).slice(3)}`,
+        subDescText: thread?.phone ? `+91 ${thread?.phone?.slice(3)}` : '-',
         onPress: () => {
           thread.channelId
             ? routeToConversationScreen(thread.channelId)

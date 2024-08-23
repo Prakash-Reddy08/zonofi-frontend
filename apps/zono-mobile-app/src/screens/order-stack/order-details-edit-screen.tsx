@@ -39,6 +39,7 @@ import {
   ProductEditCard,
   SVGS,
   Strings,
+  Text,
   TopHeader,
   colors,
   getFormattedNumber,
@@ -46,8 +47,8 @@ import {
   globalStyles,
   useGetIsUserPermitted,
 } from '@zonofi/zono-app';
-import React from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import React, { useMemo } from 'react';
+import { ActivityIndicator, View } from 'react-native';
 import { OrderStackNavProps } from '../../navigation';
 import { camelCase, isUndefined, startCase } from 'lodash';
 
@@ -105,7 +106,7 @@ export const OrderDetailsEditScreen: React.FC<
   const workspaceId = useAppSelector(getWorkspaceId);
   const sellerWorkspaceId =
     selectedPrincipal?.principalWorkspaceId || workspaceId;
-  const customerId = selectedPrincipal?.inviteId || routeCustomerId;
+  const customerId = selectedPrincipal?.inviteId || routeCustomerId || '';
 
   const data: ComOrderData = React.useMemo(() => {
     if (!isPOFile) {
@@ -186,6 +187,15 @@ export const OrderDetailsEditScreen: React.FC<
       icon: <SVGS.DownloadArrow />,
     },
   ];
+
+  const currentOrderId = useMemo(() => {
+    if (!isPOFile) return orderId;
+    else {
+      const { lines = [] } = orderDetailsSummary || {};
+      const mappedLines = lines.filter(({ orderId }) => !isUndefined(orderId));
+      return mappedLines?.[0]?.orderId?.toString();
+    }
+  }, [isPOFile, orderDetailsSummary, orderId]);
 
   // modal handler
   const onOpenAddProductModal = () => {
@@ -281,7 +291,7 @@ export const OrderDetailsEditScreen: React.FC<
           unitPrice: selectedProduct?.price,
         },
       ],
-      orderId: orderDetailsSummary.lines?.[0]?.orderId,
+      orderId: currentOrderId,
     };
     replaceOrderLine({
       workspaceId: sellerWorkspaceId,
@@ -301,7 +311,7 @@ export const OrderDetailsEditScreen: React.FC<
             orderLineId: selectedLine?.orderLineId,
           },
         ],
-        orderId: orderDetailsSummary.lines?.[0]?.orderId.toString(),
+        orderId: currentOrderId,
       },
     }).then((editOrderResponse: any) => {
       // res: { data: UpdateOrderResponse } | { error: any }
@@ -323,8 +333,10 @@ export const OrderDetailsEditScreen: React.FC<
         );
         const replacedLine = formattedEditResponse?.lines?.[0];
         // update lines
-        const foundIndex = editLines.findIndex(
-          (line) => line?.productVariantId === replacedLine.productVariantId
+        const foundIndex = editLines.findIndex((line) =>
+          line?.productVariantId
+            ? line?.productVariantId === replacedLine?.productVariantId
+            : line.poFileLineId === replacedLine?.poFileLineId
         );
 
         const newLines = [...editLines];
@@ -447,7 +459,7 @@ export const OrderDetailsEditScreen: React.FC<
 
         // update lines
         const filteredEditLines = editLines.filter(
-          (line) => line?.productVariantId !== item?.productVariantId
+          (line) => line?.poFileLineId !== item?.poFileLineId
         );
         setEditLines(filteredEditLines);
 
@@ -774,7 +786,7 @@ export const OrderDetailsEditScreen: React.FC<
       {allowAccept && renderFooter()}
       <OrderDetailsEditModalGroup
         downloadId={orderId}
-        variant={isPOFile ? 'order' : 'po'}
+        variant={isPOFile ? 'po' : 'order'}
         invoices={[]}
         orderNumber={orderId}
         orderFileName={orderId}

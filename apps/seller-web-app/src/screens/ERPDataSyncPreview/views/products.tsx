@@ -49,6 +49,8 @@ export const Products: React.FC<ProductsProps> = ({
   const erpBatchStatus = params?.get('status');
   const { theme } = useContext(ThemeContext);
 
+  const [pageSize, setPageSize] = useState(20);
+  const [pageNo, setPageNo] = useState(1);
   const [editedRecords, setEditedRecords] = useState<
     Record<string, BulkImportDataRecord>
   >({});
@@ -65,6 +67,11 @@ export const Products: React.FC<ProductsProps> = ({
     useLazyGetBulkImportDataQuery();
   const [updateRecordAPI, updateRecordAPIResponse] =
     useErpUploadBatchUpdateMutation();
+
+  const onSelectPage = (pageSize: number) => {
+    setPageSize(pageSize);
+    setPageNo(1);
+  };
 
   const columns = useReactTableCell(
     ERPDataSyncProductConfig,
@@ -185,11 +192,10 @@ export const Products: React.FC<ProductsProps> = ({
             (item?.mapping_suggested &&
               item?.mapping_suggested
                 ?.filter(
-                  (i) =>
-                    i?.productVariantId?.toString() !== item?.mapping_selected
+                  (i) => i?.productId?.toString() !== item?.mapping_selected
                 )
                 ?.map((option) => ({
-                  id: option?.productVariantId?.toString(),
+                  id: option?.productId?.toString(),
                   text1: option?.name,
                   text2: `sku: ${option?.sku}`,
                 }))) ||
@@ -202,6 +208,12 @@ export const Products: React.FC<ProductsProps> = ({
   };
 
   const renderCheckbox = (item: BulkImportDataRecord, disabled: boolean) => {
+    let onCheck = undefined;
+    let filter = 'grayscale(1)';
+    if (erpBatchStatus !== 'COMPLETED' && item?.mapping_status !== 'EXISTING') {
+      onCheck = () => toggleSelection(item);
+      filter = 'none';
+    }
     return (
       <img
         alt="checkbox"
@@ -211,10 +223,10 @@ export const Products: React.FC<ProductsProps> = ({
             ? SHARED_SVGS.CheckBoxZonoBlue
             : SHARED_SVGS.CheckBoxDefault
         }
-        onClick={() => erpBatchStatus !== 'COMPLETED' && toggleSelection(item)}
+        onClick={onCheck}
         style={{
           padding: '0px 32px',
-          filter: erpBatchStatus !== 'COMPLETED' ? 'none' : 'grayscale(1)',
+          filter: filter,
         }}
       />
     );
@@ -239,11 +251,15 @@ export const Products: React.FC<ProductsProps> = ({
         case 'DOC_NUMBER':
           return 'Doc Number';
         default:
-          return 'We will add as new product';
+          return '';
       }
     };
 
     if (!key) {
+      return <></>;
+    }
+
+    if (key === 'NEW') {
       return (
         <span
           style={{
@@ -252,7 +268,7 @@ export const Products: React.FC<ProductsProps> = ({
             ...theme.fontConfig.italic,
           }}
         >
-          {getKey()}
+          We will add as new product
         </span>
       );
     }
@@ -283,7 +299,7 @@ export const Products: React.FC<ProductsProps> = ({
       ...temp,
       mapping_selected: null,
       mapping_criteria: {
-        criteria: null,
+        criteria: 'NEW',
       },
       mapping_status: 'NEW',
     };
@@ -292,9 +308,9 @@ export const Products: React.FC<ProductsProps> = ({
 
   const onSelectRecommendedProduct = (
     selectedProductId: string,
-    recordToUpdate: BulkImportDataRecord
+    recordToUpdateTo: BulkImportDataRecord
   ) => {
-    let temp = recordToUpdate;
+    let temp = recordToUpdateTo;
     temp = {
       ...temp,
       mapping_selected: selectedProductId,
@@ -310,7 +326,7 @@ export const Products: React.FC<ProductsProps> = ({
     let temp = { ...openProductListDrawer?.editingRecord };
 
     const newSuggestedProduct = {
-      productVariantId: product?.id,
+      productId: product?.id,
       name: product?.name,
       sku: product?.sku,
       buyingPrice: product?.price,
@@ -350,12 +366,12 @@ export const Products: React.FC<ProductsProps> = ({
       if (item?.mapping_selected && item?.mapping_selected?.length !== 0) {
         isMapped = true;
         mappedTo = item?.mapping_suggested?.filter(
-          (i) => i?.productVariantId?.toString() === item?.mapping_selected
+          (i) => i?.productId?.toString() === item?.mapping_selected
         )?.[0];
       }
 
       return {
-        sNo: index + 1,
+        sNo: getProductsPreviewAPIResponse?.data?.startRecord + index,
         updateData: renderCheckbox(item, false),
         productName: getProductDetails(item, isMapped, mappedTo),
         sku: (
@@ -364,16 +380,17 @@ export const Products: React.FC<ProductsProps> = ({
             secondText={isMapped ? mappedTo?.sku : 'N/A'}
           />
         ),
-        buyingPrice: getPrice(
+        sellingPrice: getPrice(
           item?.productVariants_listPrice / 100,
           isMapped ? mappedTo?.buyingPrice / 100 || 0 : 0
         ),
-        sellingPrice: getPrice(
-          Number(item?.productVariants_PTR),
-          isMapped ? mappedTo?.sellingPrice / 100 || 0 : 0
-        ),
         margin: getPrice(0, 0),
-        packSize: item?.productVariants_packSize || '-',
+        packSize: (
+          <TextPair
+            firstText={item?.productVariants_packSize?.toString() || '-'}
+            secondText={mappedTo?.packSize?.toString() || ''}
+          />
+        ),
         mappingStatus: (
           <MappingStatusTag
             status={
@@ -478,18 +495,33 @@ export const Products: React.FC<ProductsProps> = ({
     })?.length;
   }, [getProductsPreviewAPIResponse, editedRecords]);
 
+  const disableConfirmBtn = useMemo(() => {
+    // let processedAnyRecord = true;
+    // for (let item of getProductsPreviewAPIResponse?.data?.records || []) {
+    //   if (editedRecords[item?.id]) {
+    //     item = editedRecords[item?.id];
+    //   }
+    //   if (item?.toBeProcessed) {
+    //     processedAnyRecord = false;
+    //     break;
+    //   }
+    // }
+    // return processedAnyRecord;
+    return false;
+  }, [editedRecords, getProductsPreviewAPIResponse]);
+
   useEffect(() => {
     if (uploadBatchId) {
       getProductsPreviewAPI({
         uploadBatchId: uploadBatchId,
         params: {
           entity: 'PRODUCT_MASTER',
-          pageNo: 1,
-          pageSize: 20,
+          pageNo: pageNo,
+          pageSize: pageSize,
         },
       });
     }
-  }, []);
+  }, [uploadBatchId, pageNo, pageSize]);
 
   useEffect(() => {
     if (updateRecordAPIResponse?.isSuccess) {
@@ -515,7 +547,20 @@ export const Products: React.FC<ProductsProps> = ({
         <CustomHeader
           customHeight={50}
           left={['heading']}
-          right={[]}
+          right={['pagination']}
+          pagination={{
+            startRecord: getProductsPreviewAPIResponse?.data?.startRecord ?? 0,
+            endRecord: getProductsPreviewAPIResponse?.data?.endRecord ?? 0,
+            totalRecords:
+              getProductsPreviewAPIResponse?.data?.totalRecords ?? 0,
+            pageNo: pageNo,
+            setPageNo: setPageNo,
+            lastPage: Math.ceil(
+              getProductsPreviewAPIResponse?.data?.totalRecords / pageSize
+            ),
+            setPageSize: onSelectPage,
+            pageSize: pageSize,
+          }}
           heading={{ text: 'Products' }}
           subHeading={{
             text: 'Please map these below products with the Zotok products for synchronization and better experience.',
@@ -558,12 +603,27 @@ export const Products: React.FC<ProductsProps> = ({
                 }
                 onClickSecondButton={() => setOpenConfirmationModal(true)}
                 isBtnsDisabled={isSkip}
+                secondButtonDisabled={disableConfirmBtn}
               />
             </>
           ) : (
-            <div className="erp-error-screen">
-              <span style={theme.fontConfig.regular}>No records found</span>
-            </div>
+            <>
+              <div className="erp-error-screen">
+                <span style={theme.fontConfig.regular}>No records found</span>
+              </div>
+              <Footer
+                firstButtonText={
+                  erpBatchStatus === 'COMPLETED'
+                    ? 'Next'
+                    : isSkip
+                    ? 'Please wait...'
+                    : 'Skip'
+                }
+                onClickFirstButton={() => onSkip()}
+                isBtnsDisabled={isSkip}
+                secondButtonDisabled={disableConfirmBtn}
+              />
+            </>
           )
         ) : (
           <div className="erp-error-screen">
