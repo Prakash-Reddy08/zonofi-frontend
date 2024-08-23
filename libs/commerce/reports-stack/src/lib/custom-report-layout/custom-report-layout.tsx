@@ -9,7 +9,7 @@ import { ReportHeader } from '../report-header/report-header';
 import './styles.scss';
 import { ReportList } from '../report-list/report-list';
 import {
-    ColumnConfig,
+  ColumnConfig,
   dispatch,
   getAppliedFilters,
   getSearchKey,
@@ -70,8 +70,9 @@ interface CustomReportLayoutProps {
   onEnterPagination: Pagination;
   heading: string;
   reportType: string;
-  columnConfig: Record<any, ColumnConfig>
+  columnConfig: Record<any, ColumnConfig>;
   additionalPayloadParams?: any;
+  filters: ListInputItemOptions[];
 }
 
 export const CustomReportLayout: React.FC<CustomReportLayoutProps> = ({
@@ -85,7 +86,8 @@ export const CustomReportLayout: React.FC<CustomReportLayoutProps> = ({
   heading,
   reportType,
   columnConfig,
-  additionalPayloadParams
+  additionalPayloadParams,
+  filters,
 }) => {
   const { theme } = useContext(ThemeContext);
   const defaultInitialDates = {
@@ -151,16 +153,13 @@ export const CustomReportLayout: React.FC<CustomReportLayoutProps> = ({
         ? { searchKey: searchText }
         : {}),
       sortDirection: sortDirection,
-      ...(additionalPayloadParams ? {...additionalPayloadParams} : {}),
+      ...(additionalPayloadParams ? { ...additionalPayloadParams } : {}),
       slot:
         getSelectedIds(ListInputItemOptions.tags)[0] === '1'
           ? '12am to 1pm'
           : getSelectedIds(ListInputItemOptions.tags)[0] === '2'
           ? '1pm to 12am'
           : '',
-      ...(currentUser === 'principal'
-        ? { cfaIds: getSelectedIds(ListInputItemOptions.cfaReports) }
-        : { inviteIds: getSelectedIds(ListInputItemOptions.cfaCustomers) }),
     };
     const apiRequest =
       type === 'search'
@@ -185,7 +184,7 @@ export const CustomReportLayout: React.FC<CustomReportLayoutProps> = ({
     pageSize,
     sortBy,
     sortDirection,
-    reportType
+    reportType,
   ]);
 
   useEffect(() => {
@@ -287,14 +286,7 @@ export const CustomReportLayout: React.FC<CustomReportLayoutProps> = ({
                   onCancelSearch: () => dispatch(updateSearchKey('')),
                   placeholderText: 'Search by Product Title, SKU Code',
                 }}
-                filter={{
-                  listInputItemOptions: [
-                    ListInputItemOptions.tags,
-                    currentUser === 'principal'
-                      ? ListInputItemOptions.cfaReports
-                      : ListInputItemOptions.cfaCustomers,
-                  ],
-                }}
+                filter={{ listInputItemOptions: filters }}
                 calendar={{
                   dateSelectionRange: dateSelectionRange,
                   setDateSelectionRange: setDateSelectionRange,

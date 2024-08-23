@@ -1,6 +1,9 @@
 import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
 import {
+  ListInputItemOptions,
+  getAppliedFilters,
   getConfigByTableKey,
+  getSelectedFilterIds,
   useAppSelector,
   useCustomerCfaReportMutation,
 } from '@zonofi/seller-rtk-store';
@@ -20,6 +23,8 @@ export const CustomerCfaOrderReportScreen: React.FC<
     useCustomerCfaReportMutation();
   const [reportEnterhReq, reportEnterResponse] = useCustomerCfaReportMutation();
   const { theme } = useContext(ThemeContext);
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
   const location = useLocation();
   const pathName = location?.pathname;
@@ -130,7 +135,16 @@ export const CustomerCfaOrderReportScreen: React.FC<
       columnConfig={columnConfig}
       additionalPayloadParams={{
         isSeller: reportType === 'CFA' ? true : false,
+        ...(reportType === 'CFA'
+        ? { cfaIds: getSelectedIds(ListInputItemOptions.cfaReports) }
+        : { inviteIds: getSelectedIds(ListInputItemOptions.cfaCustomers) }),
       }}
+      filters={[
+        ListInputItemOptions.tags,
+        reportType === 'CFA'
+          ? ListInputItemOptions.cfaReports
+          : ListInputItemOptions.cfaCustomers,
+      ]}
     />
   );
 };
