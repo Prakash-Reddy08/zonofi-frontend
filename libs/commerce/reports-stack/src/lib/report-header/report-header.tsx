@@ -7,7 +7,6 @@ import {
   globalStyles,
 } from '@zonofi/shared';
 import './styles.scss';
-import '../components/components.scss';
 import WeekList from '../week-list/week-list';
 import {
   DateSelectionRange,

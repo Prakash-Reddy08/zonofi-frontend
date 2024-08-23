@@ -5,6 +5,7 @@ import {
   CFA_COMMERCE_APP_ROUTES,
   CUSTOMER_COMMERCE_APP_ROUTES,
   PERMISSIONS_LIST,
+  PRINCIPAL_COMMERCE_APP_ROUTES,
   SHARED_SVGS,
 } from '@zonofi/shared';
 import { CustomerLeftSidebarKeys } from '../../primary-sidebar/side-bar-types';
@@ -114,7 +115,7 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
       displayText: 'Dashboard',
       permissions: [],
       icon: SVGS.Dashboard,
-      path: ALL_ROUTES.REPORTS_PAGE.path,
+      path: PRINCIPAL_COMMERCE_APP_ROUTES.REPORTS_LIST,
     },
     // {
     //   displayText: 'OTIF',

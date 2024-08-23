@@ -6,7 +6,7 @@ import {
   LinearGradientCard,
 } from '@zonofi/shared';
 import { ReportHeader } from '../report-header/report-header';
-import './reports.scss';
+import './styles.scss';
 import { ReportList } from '../report-list/report-list';
 import {
   dispatch,

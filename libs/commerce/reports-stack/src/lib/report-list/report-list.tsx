@@ -1,5 +1,4 @@
 import React, { useContext } from 'react';
-import './section.scss';
 import {
   UseTableConfigSelector,
   useReactTableCell,
