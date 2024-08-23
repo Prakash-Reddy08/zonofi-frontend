@@ -24,7 +24,11 @@ import {
 } from 'pubnub';
 import { usePubNub } from 'pubnub-react';
 import { useCallback, useEffect, useMemo } from 'react';
-import { getPresignedUrl, setMessageDelivered } from '../functions';
+import {
+  getPresignedUrl,
+  setMessageDelivered,
+  updateLastVisitTimetoken,
+} from '../functions';
 
 export const usePubnubListener = () => {
   const pubnub = usePubNub();
@@ -78,15 +82,15 @@ export const usePubnubListener = () => {
               })
             );
           } else if (messageType === PnGcmMessageType.CHANNEL_MEMBER_REMOVED) {
-            dispatch(removeChannel(channel));
+            dispatch(removeChannel(cId));
           }
         } else {
           if (media.length > 0) {
             const filePromises = media?.map(async (file) => {
               const f = { name: file.name, cntType: file.cntType };
               const presignedUrl = await getPresignedUrl(
-                msgId,
                 channel,
+                msgId,
                 f,
                 'get'
               );
@@ -110,6 +114,8 @@ export const usePubnubListener = () => {
                 },
               })
             );
+          } else {
+            updateLastVisitTimetoken(pubnub, currentChannel);
           }
 
           dispatch(
@@ -126,7 +132,7 @@ export const usePubnubListener = () => {
         console.error(e);
       }
     },
-    [currentChannel, loggedInUserType, pubnub, unReadMessagesCount]
+    [currentChannel, loggedInUserType, unReadMessagesCount]
   );
 
   const handleAction = useCallback(

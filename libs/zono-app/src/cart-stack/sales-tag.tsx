@@ -1,7 +1,7 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
-import { Strings } from '../constants';
+import { Text } from '../common';
 
 interface SalesTagProps {
   text: string;

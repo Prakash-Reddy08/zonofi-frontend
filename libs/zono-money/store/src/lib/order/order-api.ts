@@ -21,6 +21,8 @@ import {
   TrackPODetailsRequest,
   EditOrderRequest,
   EditOrderResponse,
+  PoListOrderRequest,
+  PoListOrderResponse,
 } from './order-model';
 
 export interface NotifyToBuyerRequest {
@@ -39,6 +41,16 @@ export const OrderApi = zonoApi.injectEndpoints({
         url: `hub/commerce-v2/orders/details/${args.workspaceId}/${args.orderId}?includeInvoice=true&sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',
         body: args.body,
+      }),
+    }),
+    listCart: builder.query<
+      PoListOrderResponse,
+      { body: PoListOrderRequest; workspaceId: string }
+    >({
+      query: (args) => ({
+        url: `hub/commerce-v2/poFiles/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
+        method: 'GET',
+        params: { ...args.body, random: Math.random() },
       }),
     }),
     getTrackPODetails: builder.mutation<
@@ -214,4 +226,5 @@ export const {
   useSuggestedMappingMutation,
   useMapProductMutation,
   useNotifyToBuyerMutation,
+  useLazyListCartQuery,
 } = OrderApi;

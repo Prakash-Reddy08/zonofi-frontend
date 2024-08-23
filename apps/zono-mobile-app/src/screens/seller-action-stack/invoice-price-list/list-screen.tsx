@@ -1,5 +1,5 @@
 import React, { FC, useEffect, useState } from 'react';
-import { View, Text, Animated as RNAnimated } from 'react-native';
+import { View, Animated as RNAnimated } from 'react-native';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
@@ -11,6 +11,7 @@ import {
   ZONOAPPROUTES,
   colors,
   globalStyles,
+  Text,
 } from '@zonofi/zono-app';
 import {
   dispatch,
@@ -21,7 +22,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Divider } from 'react-native-paper';
 import { isEmpty } from 'lodash';
-import { SellerActionStackNavProps } from '../../../navigation';
+import { SellerActionStackNavProps } from 'apps/zono-mobile-app/src/navigation';
 
 export const ListScreen: FC<SellerActionStackNavProps<'ListScreen'>> = ({
   navigation,

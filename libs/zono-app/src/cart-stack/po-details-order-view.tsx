@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo } from 'react';
-import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, TouchableOpacity, View } from 'react-native';
 import {
   POLines,
   PoFile,
@@ -37,6 +37,7 @@ import Icon from 'react-native-easy-icon';
 import { getFormattedAmount } from '@zonofi/common';
 import { useNavigation } from '@react-navigation/native';
 import moment from 'moment';
+import { Text } from '../common';
 
 export const PoDetails: React.FC<{
   poId: string;

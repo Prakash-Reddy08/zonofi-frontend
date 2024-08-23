@@ -1,7 +1,8 @@
 import { theme } from '@zonofi/common';
 import React from 'react';
 import { ChatSVGS, UnreadCountBubbleProps, chatStyles } from '../../common';
-import { Pressable, Text } from 'react-native';
+import { Pressable } from 'react-native';
+import { Text } from '../text';
 import { msgListStyles } from './styles';
 
 export const UnreadCountBubble: React.FC<UnreadCountBubbleProps> = ({

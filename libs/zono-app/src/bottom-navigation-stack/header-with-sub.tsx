@@ -2,7 +2,6 @@ import React from 'react';
 import {
   FlexAlignType,
   StyleProp,
-  Text,
   TextStyle,
   View,
   ViewStyle,
@@ -10,6 +9,7 @@ import {
 import { colors, globalStyles } from '../styles';
 import { Tooltip } from '@rneui/themed';
 import { Strings } from '../constants';
+import { Text } from '../common';
 
 interface HeaderWithSubProps {
   header: string;

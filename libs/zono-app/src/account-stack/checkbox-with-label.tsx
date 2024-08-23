@@ -1,5 +1,5 @@
-import { Pressable, Text, View } from 'react-native';
-import { AnimatedCheckbox } from '../common';
+import { Pressable, View } from 'react-native';
+import { Text, AnimatedCheckbox } from '../common';
 import { colors, globalStyles } from '../styles';
 import React from 'react';
 

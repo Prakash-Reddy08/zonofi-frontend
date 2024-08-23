@@ -2,17 +2,12 @@ import {
   ACTUAL_WIDTH,
   SVGS,
   Strings,
+  Text,
   ZONOAPPROUTES,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
-import {
-  Linking,
-  SafeAreaView,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { Linking, SafeAreaView, TouchableOpacity, View } from 'react-native';
 import { QuickLinksStackNavProps } from '../../navigation';
 
 interface HelpCard {

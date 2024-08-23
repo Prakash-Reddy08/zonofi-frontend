@@ -1,11 +1,5 @@
 import React, { useCallback } from 'react';
-import {
-  FlatList,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { FlatList, TextInput, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { ACTUAL_HEIGHT, Strings, ZONOAPPROUTES } from '../constants';
 import Animated, {
@@ -23,6 +17,7 @@ import {
   AccordionT,
   AccordionTouchable,
   BottomSheetModalWrapper,
+  Text,
 } from '../common';
 import _ from 'lodash';
 import {

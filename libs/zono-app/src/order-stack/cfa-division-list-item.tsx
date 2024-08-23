@@ -1,5 +1,5 @@
-import { Text, TouchableOpacity, View } from 'react-native';
-import { AccordionT, AccordionTouchable, Tag } from '../common';
+import { TouchableOpacity, View } from 'react-native';
+import { AccordionT, AccordionTouchable, Tag, Text } from '../common';
 import { colors, globalStyles } from '../styles';
 import { ACTUAL_WIDTH, Strings } from '../constants';
 import Animated, {

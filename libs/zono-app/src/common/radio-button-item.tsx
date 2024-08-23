@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Pressable, StyleProp, Text, ViewStyle } from 'react-native';
+import { Pressable, StyleProp, ViewStyle } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { AnimatedRadioButton } from './animated-radio-button';
+import { Text } from './text';
 
 interface RadioButtonItemProps {
   text: string;

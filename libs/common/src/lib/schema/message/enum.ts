@@ -25,6 +25,8 @@ export const ImageFileExtentions = [
   'png',
   'webp',
   'bmp',
+  'whatsapp-image',
+  'sendPaymentRequestQR',
 ];
 
 export enum PnGcmMessageType {

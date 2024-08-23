@@ -25,6 +25,7 @@ import {
   isOpenDrawerProps,
   ErrorVariants,
   getPaginationKey,
+  mapDataToInputItems,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
@@ -373,13 +374,6 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
   }, [listHeadDivisionAPIResponse]);
 
   useEffect(() => {
-    const mapDataToInputItems = (data: any, idKey: any, valueKey: any) =>
-      data?.map((x: any) => ({
-        id: x[idKey],
-        value: x[valueKey],
-        selected: false,
-      }));
-
     const divisionInputItems = mapDataToInputItems(
       divisionsAPIResponse?.data?.divisions,
       'id',

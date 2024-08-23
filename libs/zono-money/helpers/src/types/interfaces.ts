@@ -91,6 +91,7 @@ export interface OrderData {
   showPrice: boolean;
   poNumber: string;
   userType: string;
+  totalQuantity: number;
 }
 
 export interface OrderDataLine {

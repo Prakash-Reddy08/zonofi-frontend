@@ -60,7 +60,6 @@ export const DayBookScreen: React.FC<DayBookStackNavProps<'DayBookScreen'>> = ({
     }
   };
 
-  // const [fetchVisits, visitResponse] = useLazyGetVisitsQuery();
   const [fetchPendingInvoices, pendingInvoicesResponse] =
     useGetPendingInvoicesMutation();
   const [fetchPayments, paymentsResponse] =

@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { ZonoDistributorBottomNavigationStackNavProps } from '../../navigation';
 import {
   EmptyStateView,
@@ -7,6 +7,7 @@ import {
   SVGS,
   SectionList,
   Strings,
+  Text,
   ThreadScreenModalRef,
   ThreadsList,
   ThreadsModalGroup,
@@ -37,7 +38,6 @@ import {
   addListInputItems,
 } from '@zonofi/seller-rtk-store';
 import PagerView from 'react-native-pager-view';
-import { usePubNub } from 'pubnub-react';
 import { ThreadItem } from 'libs/zono-app/src/threads-stack/thread-item';
 import { camelCase, isEmpty, isUndefined, uniq, upperCase } from 'lodash';
 import { Divider } from 'react-native-paper';
@@ -45,7 +45,6 @@ import { Divider } from 'react-native-paper';
 export const ThreadsScreen: React.FC<
   ZonoDistributorBottomNavigationStackNavProps<'ThreadsScreen'>
 > = ({ navigation, route }) => {
-  const pubnub = usePubNub();
   const ref = React.useRef<ThreadScreenModalRef>(null);
   const [selectedTab, setSelectedTab] = React.useState(0);
   //@ts-ignore

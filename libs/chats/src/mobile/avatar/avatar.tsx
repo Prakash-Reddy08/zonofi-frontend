@@ -1,19 +1,20 @@
 import React from 'react';
-import { Text, View, Image } from 'react-native';
+import { View, Image } from 'react-native';
 import {
   AvatarProps,
   ChatSVGS,
   getBackgroundColor,
   getEmojiFromId,
-  getNameInitials,
 } from '../../common';
 import { avatarSizes, avatarStyles, fontSizeRatios } from './styles';
+import { Text } from '../text';
+import { getNameInitials } from '@zonofi/common';
 
 export const Avatar: React.FC<AvatarProps> = ({
   id,
   size,
   title,
-  variant,
+  variant = 'user',
   emojiId = '',
   imgUrl,
 }) => {
@@ -37,6 +38,12 @@ export const Avatar: React.FC<AvatarProps> = ({
         />
       ) : variant === 'bot' ? (
         <ChatSVGS.ZoeyIcon
+          // @ts-ignore
+          height={avatarSizes[size] * fontSizeRatios[size]}
+          width={avatarSizes[size] * fontSizeRatios[size]}
+        />
+      ) : variant === 'locked' ? (
+        <ChatSVGS.Lock
           // @ts-ignore
           height={avatarSizes[size] * fontSizeRatios[size]}
           width={avatarSizes[size] * fontSizeRatios[size]}

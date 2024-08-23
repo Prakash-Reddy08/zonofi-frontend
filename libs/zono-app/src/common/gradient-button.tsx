@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   TouchableOpacity,
-  Text,
   ActivityIndicator,
   StyleProp,
   ViewStyle,
@@ -10,8 +9,7 @@ import {
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { colors, globalStyles } from '../styles';
-import UltimateConfig from 'react-native-ultimate-config';
-import { AppName } from '../types';
+import { Text } from './text';
 
 interface GradientButtonProps {
   onPress: () => void;
@@ -46,6 +44,7 @@ export const GradientButton: React.FC<GradientButtonProps> = ({
       onPress={onPress}
       disabled={disabled}
       style={[globalStyles.alignSelfStretch, { opacity: disabled ? 0.6 : 1 }]}
+      activeOpacity={0.7}
     >
       <LinearGradient
         colors={gradientColor}

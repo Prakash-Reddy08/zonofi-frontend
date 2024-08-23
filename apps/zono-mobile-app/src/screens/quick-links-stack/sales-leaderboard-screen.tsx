@@ -16,6 +16,7 @@ import {
   InviteUserType,
   SVGS,
   Strings,
+  Text,
   TopHeader,
   colors,
   getFormattedName,
@@ -28,7 +29,6 @@ import {
   RefreshControl,
   ScrollView,
   StyleProp,
-  Text,
   View,
   ViewStyle,
 } from 'react-native';

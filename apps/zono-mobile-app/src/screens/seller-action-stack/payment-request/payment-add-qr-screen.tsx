@@ -1,12 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  Platform,
-  Alert,
-  NativeModules,
-} from 'react-native';
+import { View, TouchableOpacity, NativeModules } from 'react-native';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
@@ -26,25 +19,22 @@ import {
   getFileSize,
   globalStyles,
   valueRequired,
+  Text,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import {
-  PERMISSIONS,
-  RESULTS,
-  check,
-  openSettings,
-  request,
-} from 'react-native-permissions';
 import ImagePicker, {
   Image as CropRectImage,
+  Options,
 } from 'react-native-image-crop-picker';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import {
   DocumentMimeTypes,
   dispatch,
+  getCurrentChannel,
   getWorkspaceId,
   showToast,
+  store,
   useAppSelector,
   useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/seller-rtk-store';
@@ -53,23 +43,17 @@ import { UploadToS3 } from '@zonofi/common';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { SellerActionStackNavProps } from '../../../navigation';
 
-const { QRCodeDecoder } = NativeModules;
+const { QRCodeScanner } = NativeModules;
 
-const pickerProps = {
+// Configuration object for ImagePicker
+const imagePickerConfig = {
   width: ACTUAL_WIDTH * 0.5,
   height: ACTUAL_WIDTH * 0.5,
   cropping: false,
-  freeStyleCropEnabled: true,
-};
-
-const decodeQRCode = (base64Image: any) => {
-  return new Promise((resolve, reject) => {
-    QRCodeDecoder.decodeQRCodeFromBase64(
-      base64Image,
-      (result: any) => resolve(result),
-      (error: any) => reject(error)
-    );
-  });
+  freeStyleCropEnabled: false,
+  compressImageQuality: 0.8,
+  mime: 'image/*',
+  mediaType: 'photo',
 };
 
 export const PaymentAddQRScreen: React.FC<
@@ -77,7 +61,11 @@ export const PaymentAddQRScreen: React.FC<
 > = ({ navigation, route }) => {
   const qrNameRef = useRef<AnimatedTextInputRef>(null);
   const uploadPaymentModalRef = useRef<BottomSheetModal>(null);
-  const { channelName, data } = route.params;
+  const { data: editQrData } = route.params ?? {};
+
+  const channel = getCurrentChannel(store.getState());
+  const { channelName } = channel || {};
+
   const [uploadedFiles, setUploadedFiles] = useState<UploadFile | null>(null);
   const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
 
@@ -96,17 +84,28 @@ export const PaymentAddQRScreen: React.FC<
     });
   };
 
+  const errorToast = () => {
+    dispatch(
+      showToast({
+        type: ErrorVariants.DANGER,
+        message: 'Something went wrong!',
+        canDisplay: true,
+        responseStatus: '',
+      })
+    );
+  };
+
   useEffect(() => {
-    if (!isEmpty(data)) {
+    if (!isEmpty(editQrData)) {
       onUpdateUploadedFiles({
         type: 'image',
-        path: data?.file,
-        name: data?.filename,
-        file: data?.file,
+        path: editQrData?.file,
+        name: editQrData?.filename,
+        file: editQrData?.file,
       });
-      setQrNameState(data?.filename);
+      setQrNameState(editQrData?.filename);
     }
-  }, [data]);
+  }, [editQrData]);
 
   const onUploadQrPress = () => {
     uploadPaymentModalRef.current?.present();
@@ -117,131 +116,25 @@ export const PaymentAddQRScreen: React.FC<
   };
 
   const onCameraOpen = () => {
-    check(PERMISSIONS[Platform.OS.toUpperCase()].CAMERA)
-      .then((result) => {
-        switch (result) {
-          case RESULTS.UNAVAILABLE:
-            Alert.alert('Feature is unavailable');
-            uploadPaymentModalRef.current?.dismiss();
-            break;
-          case RESULTS.DENIED:
-            requestCameraPermission();
-            break;
-          case RESULTS.LIMITED:
-            ImagePicker.openCamera(pickerProps).then(
-              onUploadPic,
-              onCloseUploadModal
-            );
-            break;
-          case RESULTS.GRANTED:
-            ImagePicker.openCamera(pickerProps).then(
-              onUploadPic,
-              onCloseUploadModal
-            );
-            break;
-          case RESULTS.BLOCKED:
-            showAlert('Camera');
-            break;
-        }
-      })
-      .catch((error) => {
-        console.log(error);
-      });
+    try {
+      ImagePicker.openCamera(imagePickerConfig as Options).then(
+        onUploadPic,
+        onCloseUploadModal
+      );
+    } catch (error) {
+      errorToast();
+    }
   };
 
   const onGalleryOpen = () => {
-    check(
-      Platform.OS === 'android'
-        ? PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE
-        : PERMISSIONS.IOS.PHOTO_LIBRARY
-    )
-      .then((result) => {
-        switch (result) {
-          case RESULTS.UNAVAILABLE:
-            Alert.alert('Feature is unavailable');
-            uploadPaymentModalRef.current?.dismiss();
-            break;
-          case RESULTS.DENIED:
-            requestGalleryPermission();
-            break;
-          case RESULTS.LIMITED:
-            ImagePicker.openPicker(pickerProps).then(
-              onUploadPic,
-              onCloseUploadModal
-            );
-            break;
-          case RESULTS.GRANTED:
-            ImagePicker.openPicker(pickerProps).then(
-              onUploadPic,
-              onCloseUploadModal
-            );
-            break;
-          case RESULTS.BLOCKED:
-            showAlert('Gallery');
-            break;
-        }
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  };
-
-  const requestCameraPermission = () => {
-    request(PERMISSIONS[Platform.OS.toUpperCase()].CAMERA).then((result) => {
-      switch (result) {
-        case RESULTS.GRANTED:
-          ImagePicker.openCamera(pickerProps).then(
-            onUploadPic,
-            onCloseUploadModal
-          );
-          break;
-        case RESULTS.LIMITED:
-          ImagePicker.openCamera(pickerProps).then(
-            onUploadPic,
-            onCloseUploadModal
-          );
-          break;
-        case RESULTS.BLOCKED:
-          showAlert('Camera');
-          break;
-        default:
-          uploadPaymentModalRef.current?.dismiss();
-          break;
-      }
-    });
-  };
-
-  const requestGalleryPermission = () => {
-    request(
-      Platform.OS === 'android'
-        ? PERMISSIONS.ANDROID.READ_MEDIA_IMAGES
-        : PERMISSIONS.IOS.PHOTO_LIBRARY
-    ).then((result) => {
-      switch (result) {
-        case RESULTS.GRANTED:
-          ImagePicker.openPicker(pickerProps).then(
-            onUploadPic,
-            onCloseUploadModal
-          );
-          break;
-        case RESULTS.LIMITED:
-          ImagePicker.openPicker(pickerProps).then(
-            onUploadPic,
-            onCloseUploadModal
-          );
-          break;
-        case RESULTS.BLOCKED:
-          // showAlert('Gallery');
-          ImagePicker.openPicker(pickerProps).then(
-            onUploadPic,
-            onCloseUploadModal
-          );
-          break;
-        default:
-          uploadPaymentModalRef.current?.dismiss();
-          break;
-      }
-    });
+    try {
+      ImagePicker.openPicker(imagePickerConfig as Options).then(
+        onUploadPic,
+        onCloseUploadModal
+      );
+    } catch (error) {
+      errorToast();
+    }
   };
 
   const onUploadPic = async (media: CropRectImage) => {
@@ -250,32 +143,35 @@ export const PaymentAddQRScreen: React.FC<
       media?.path,
       Encoding.BASE_64
     );
-
-    decodeQRCode(fileData)
-      .then((response) => {
-        if (response) {
+    const imagePath = media.path.replace('file://', '');
+    QRCodeScanner.detectQRCodeInImagePath(
+      imagePath,
+      (error: string, hasQRCode: boolean) => {
+        if (hasQRCode) {
           onUpdateUploadedFiles({
-            type: media?.mime,
-            path: media?.path,
-            name: media?.filename,
+            type: media?.mime as string,
+            path: media?.path as string,
+            name: media?.filename as string,
             size: media?.size,
             file: fileData,
           });
+        } else {
+          dispatch(
+            showToast({
+              canDisplay: true,
+              message:
+                'Error decoding QR code. Please make sure the image contains a valid QR code.',
+              responseStatus: 'Error',
+              type: ErrorVariants.DANGER,
+            })
+          );
         }
-      })
-      .catch((error) => {
-        dispatch(
-          showToast({
-            canDisplay: true,
-            message: String(error),
-            responseStatus: 'Error',
-            type: ErrorVariants.DANGER,
-          })
-        );
-      });
+      }
+    );
   };
 
   const onUpdateUploadedFiles = (newFile: UploadFile) => {
+    //@ts-ignore
     const fileSize = getFileSize(newFile?.size);
     if (fileSize?.size > 5 && fileSize?.unit === 'mb') {
       dispatch(
@@ -308,30 +204,6 @@ export const PaymentAddQRScreen: React.FC<
     setUploadedFiles(newFile);
   };
 
-  const showAlert = (type: 'Gallery' | 'Camera' | 'Document') => {
-    Alert.alert(
-      Strings.X_PERMISSION.replace('X', type),
-      Strings.X_OPEN_SETTINGS.replace('X', type),
-      [
-        {
-          text: Strings.OPEN_SETTINGS,
-          style: 'cancel',
-          onPress: () => {
-            openSettings().catch(() => {});
-          },
-        },
-
-        {
-          text: Strings.OK,
-          onPress: () => {
-            uploadPaymentModalRef.current?.dismiss();
-          },
-        },
-      ],
-      { cancelable: false }
-    );
-  };
-
   const onAddQrPress = () => {
     setLoader(true);
     uploadDocument({
@@ -362,7 +234,7 @@ export const PaymentAddQRScreen: React.FC<
 
   const onUploadFile = async (presignedUrl: string) => {
     const uploadFile = {
-      type: uploadedFiles?.type,
+      type: uploadedFiles?.type as string,
       uri: uploadedFiles?.file as unknown as string,
     };
 

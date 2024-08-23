@@ -5,14 +5,13 @@ import {
   getCurrentChannel,
   getPrincipalWorkspaceDetails,
   useAppSelector,
-  useGetCustomerInvoicesMutation,
+  useLedgerSummaryReportMutation,
   useLazyGetInvoiceListQuery,
   useListOrdersMutation,
   useGetCustomerPaymentsMutation,
   PaymentList,
 } from '@zonofi/seller-rtk-store';
 import {
-  CustomerListStatusTag,
   SHARED_SVGS,
   SelectedTabEnum,
   ThemeContext,
@@ -22,7 +21,6 @@ import {
   formatPhoneNumber,
 } from '@zonofi/shared';
 import moment from 'moment';
-import { Avatar } from '@zonofi/communication-chats-stack';
 import React, { useEffect } from 'react';
 import {
   getOrderListPyload,
@@ -44,19 +42,20 @@ import {
 } from '@zonofi/common';
 import _ from 'lodash';
 import { TailSpin } from 'react-loader-spinner';
+import { Avatar } from '@zonofi/chats-web';
 
 interface ThreadPaymentProps {
-  customers: CustomerData[];
+  customer: CustomerData;
   isCustomerLoading: boolean;
 }
 
 export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
-  customers,
+  customer,
   isCustomerLoading,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const [fetchSummary, summaryResponse] = useGetCustomerInvoicesMutation();
+  const [fetchSummary, summaryResponse] = useLedgerSummaryReportMutation();
   const [fetchLatestOrders, latestOrdersResponse] = useListOrdersMutation();
   const [fetchLatestInvoices, latestInvoicesResponse] =
     useLazyGetInvoiceListQuery();
@@ -67,54 +66,46 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
 
   const title = titleTruncate(channel?.channelName ?? '', 50);
 
-  // const workspaceId = useAppSelector(getWorkspaceId);
   useEffect(() => {
     if (channel?.customerId) {
       const ledgerSummaryData = {
-        startDate: moment(
-          new Date(moment().subtract(365, 'days').format('YYYY-MM-DD'))
-        ).format('YYYY-MM-DD'),
-        endDate: moment(new Date(moment().format('YYYY-MM-DD'))).format(
-          'YYYY-MM-DD'
-        ),
+        pageNo: 1,
+        pageSize: 20,
         sellerWorkspaceId: selectedPrincipal.sellerId,
-        inviteId: channel.customerId,
-        includeOpeningBalance: true,
+        inviteIds: [channel.customerId],
       };
       fetchSummary(ledgerSummaryData);
       fetchLatestOrders(getOrderListPyload(selectedPrincipal, channel));
       fetchLatestInvoices(getInvoicePayload(selectedPrincipal, channel));
       fetchPayments(getPaymentListPyload(selectedPrincipal, channel));
     }
-  }, [channel]);
+  }, [channel?.id, channel?.customerId]);
 
-  const summaryData = summaryResponse?.data?.customers?.[0];
+  const summaryData = summaryResponse?.data?.data?.[0];
 
   const cards = [
     {
       heading: 'Total Outstanding',
-      value: summaryData?.outStandingBalance ?? 0,
+      value: summaryData?.outstandingAmt ?? '-',
       color: theme.text.primary,
       isButton: false,
     },
     {
       heading: 'Over Due',
-      value: summaryData?.overdueAmount ?? 0,
+      value: summaryData?.overdueAmt ?? '-',
       color: '#EA0500',
       isButton: false,
     },
     {
       heading: 'Available Limit',
-      value:
-        (summaryData?.creditLimit ?? 0) - (summaryData?.overdueAmount ?? 0) ??
-        0,
+      value: summaryData?.availableLimit ?? '-',
       color: colors.middleGreen.color,
       isButton: false,
       buttonAction: () => {},
     },
     {
       heading: 'Total Limit',
-      value: summaryData?.creditLimit ?? 0,
+      value: summaryData?.creditLimit ?? '-',
       color: theme.text.primary,
       isButton: false,
     },
@@ -156,7 +147,7 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
         style={{
           ...globalStyles.displayFlex,
           ...globalStyles.flexColumn,
-          width: '46.5%',
+          width: '45%',
           ...globalStyles.pL14,
           ...globalStyles.pB14,
         }}
@@ -175,11 +166,18 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
             }}
             className="comms-font-size-regular"
           >
-            {Number(value) < 0
-              ? `-${getCalculatedAmount(Math.abs(Number(value)).toString())}`
-              : getCalculatedAmount(value?.toString())}
+            {value !== '-'
+              ? Number(value) < 0
+                ? `-${getCalculatedAmount(Math.abs(Number(value)).toString())}`
+                : getCalculatedAmount(value?.toString())
+              : '-'}
           </div>
-          <TogglePopUp heading={''} value={getFormattedAmount(Number(value))} />
+          {value !== '-' && (
+            <TogglePopUp
+              heading={''}
+              value={getFormattedAmount(Number(value))}
+            />
+          )}
         </div>
         <div
           style={{
@@ -198,11 +196,11 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
   const customerDetails = {
     name: isCustomerLoading
       ? '-----'
-      : customers?.[0]?.name ?? '<Not Available>',
-    mobile: isCustomerLoading ? '-----' : customers?.[0]?.mobile,
+      : customer?.name ?? '<Not Available>',
+    mobile: isCustomerLoading ? '-----' : customer?.mobile,
     email: isCustomerLoading
       ? '-----'
-      : customers?.[0]?.email ?? '<Not Available>',
+      : customer?.email ?? '<Not Available>',
   };
   const orders_ = latestOrdersResponse?.data?.order?.slice();
   const invoices_ = latestInvoicesResponse?.data?.invoices?.slice();
@@ -253,16 +251,8 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
             size="small"
             title={title}
             id={channel?.id}
-            imgUrl={
-              customers?.[0]
-                ? customers?.[0]?.isActive === 1
-                  ? ''
-                  : isCustomerLoading
-                  ? ''
-                  : SHARED_SVGS.LockIcon
-                : ''
-            }
-            emoji={channel?.emojiId}
+            variant={customer?.isActive === 0 ? 'locked' : 'user'}
+            emojiId={channel?.emojiId}
           />
           <div>
             <div
@@ -291,8 +281,8 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
                 }}
                 className="comms-font-size-regular"
               >
-                {customers
-                  ? `${customers?.[0]?.cityName ?? '<Not Available>'}`
+                {customer
+                  ? `${customer?.cityName ?? '<Not Available>'}`
                   : ''}
               </div>
             </div>
@@ -333,6 +323,19 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
           className="comms-font-size-regular"
         >
           Ledger
+        </div>
+        <div
+          style={{
+            ...theme.fontConfig.regular,
+            color: '#808285',
+            ...globalStyles.mL14,
+            ...globalStyles.font12,
+          }}
+        >
+          {summaryData?.updatedAt &&
+            `Last updated at ${moment(new Date(summaryData?.updatedAt)).format(
+              'Do MMM, YYYY'
+            )}`}
         </div>
         <div className="thread-summary-cards">
           {cards?.map?.((x) =>

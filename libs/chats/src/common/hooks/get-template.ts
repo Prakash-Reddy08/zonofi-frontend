@@ -31,6 +31,12 @@ import {
   MessageActionType,
   PaymentInvoiceData,
   invoiceArraySchema,
+  ImageFileExtentions,
+  transformSchema,
+  templateSchemaV2,
+  isWeb,
+  noIntentTemplateSchema,
+  NoIntentTemplate,
 } from '@zonofi/common';
 import moment from 'moment';
 import { isArray, isEmpty, isUndefined } from 'lodash';
@@ -42,9 +48,20 @@ interface TemplateButtons {
   color?: string;
   condition: boolean;
   isLoading?: boolean;
+  disabled?: boolean;
 }
 
 const TemplateComponentsMap: Record<TemplateKeys, TemplateComponents> = {
+  payment_received: [
+    {
+      type: 'HEADER',
+      format: 'IMAGE',
+    },
+    {
+      text: "🏠 {{6}}\n--------------------------------------------\nThanks for making the payment! We'll confirm the receipt shortly\n \nYour Payment Details:\n \n🗓️Date: {{1}}\n💲Amount Received: {{2}}\n🏛️Bank Transaction Id: {{3}}\n🆔UPI ID: {{4}}\n🔁UPI Transaction Id: {{5}}\n\nTeam {{6}}",
+      type: 'BODY',
+    },
+  ],
   billed_order: [
     {
       type: 'HEADER',
@@ -201,12 +218,18 @@ const TemplateButtonsMap = (
     text: 'Confirm Payment Received',
     onPress: () => onButtonPress('confirm_payment', props),
     condition: isDistrbutor,
+    disabled: Object.keys((props as MessageEnvelope).actions || {}).includes(
+      'confirmPayment'
+    ),
   },
   reject_payment: {
     text: 'Payment Not Received',
     onPress: () => onButtonPress('reject_payment', props),
     color: '#EA0500',
     condition: isDistrbutor,
+    disabled: Object.keys((props as MessageEnvelope).actions || {}).includes(
+      'rejectPayment'
+    ),
   },
   review_invoice: {
     text: 'Review Invoices',
@@ -216,16 +239,19 @@ const TemplateButtonsMap = (
 });
 
 const TemplateTypeButtonsMap: Record<TemplateKeys, TemplateButtonKeys[]> = {
-  billed_order: ['view_order', 'view_invoice', 'download_invoice'],
+  billed_order: isWeb()
+    ? ['view_order', 'view_invoice', 'download_invoice']
+    : ['view_order', 'view_invoice'],
   order_confirmed_seller: ['upload_invoice', 'view_order'],
   order_submitted: ['view_order'],
   order_modified: ['view_order'],
   new_order_created: ['view_order'],
-  payment_request_with_invoices: [],
+  payment_request_with_invoices: isWeb() ? ['review_invoice'] : [],
   payment_request_with_amount: [],
   payment_confirmation: [],
   invoice_list: [],
   price_list: [],
+  payment_received: ['confirm_payment', 'reject_payment'],
   unknown: [],
 };
 
@@ -250,17 +276,32 @@ const getUnknownTemplate = (text: string): MsgTemplate => {
   };
 };
 
-const getMediaTemplateFromUrl = (url: string, text: string): MsgTemplate => {
+const getNoIntentTemplate = (
+  url: string,
+  type: 'document' | 'image',
+  text: string,
+  filename?: string
+): MsgTemplate => {
   return {
     media: {
       params: [
         {
           type: 'header',
-          parameters: [{ type: 'image', image: { link: url } }],
+          parameters: [
+            { type: type, [type]: { link: url, filename: filename } },
+          ],
         },
       ],
       components: [
-        { type: 'HEADER', format: 'IMAGE' },
+        {
+          type: 'HEADER',
+          format:
+            type === 'image'
+              ? 'IMAGE'
+              : type === 'document'
+              ? 'DOCUMENT'
+              : undefined,
+        },
         { type: 'BODY', text: text },
       ],
     },
@@ -274,7 +315,7 @@ const getMediaTemplateFromObject = (
   const mediaParams = media.map(({ cUrl, path, cntType, name }) => ({
     type: 'header',
     parameters: [
-      cntType.includes('image')
+      cntType.includes('image') || ImageFileExtentions.includes(cntType)
         ? { type: 'image', image: { link: path || cUrl, filename: name } }
         : {
             type: 'document',
@@ -716,15 +757,67 @@ const getTemplateKey = (status: string): TemplateKeys => {
   }
 };
 
+const replaceLinkInTemplate = (
+  template: MsgTemplate,
+  link?: string
+): MsgTemplate => {
+  // Create a new template object by mapping over its values
+  const newTemplate = Object.fromEntries(
+    Object.entries(template).map(([key, templateItem]) => {
+      const newParams = templateItem.params.map((param) => {
+        const newParameters = param.parameters.map((parameter) => {
+          if (parameter.type === 'image' && parameter.image) {
+            const currentLink = parameter.image.link;
+            return {
+              ...parameter,
+              image: { ...parameter.image, link: link || currentLink },
+            };
+          }
+          if (parameter.type === 'document' && parameter.document) {
+            const currentLink = parameter.document.link;
+            return {
+              ...parameter,
+              document: { ...parameter.document, link: link || currentLink },
+            };
+          }
+          return parameter;
+        });
+
+        return {
+          ...param,
+          parameters: newParameters,
+        };
+      });
+
+      return [key, { ...templateItem, params: newParams }];
+    })
+  );
+
+  return newTemplate;
+};
+
+const getValidTemplate = (
+  template: MsgTemplate,
+  mediaLink?: string
+): MsgTemplate => {
+  let result: MsgTemplate = template;
+  if (messageTemplateSchema.safeParse(template).success) {
+    result = template;
+  } else if (templateSchemaV2.safeParse(template).success) {
+    result = transformSchema.parse(template) as MsgTemplate;
+  }
+  if (mediaLink) result = replaceLinkInTemplate(result, mediaLink);
+  return result;
+};
+
 export const useGetTemplateFromData = (
   envelope: MessageEnvelope
 ): { template: MsgTemplate; buttons: TemplateButtons[] } => {
   const { message } = envelope || {};
   const {
-    template = {},
+    template: originalTemplate = {},
     text = '',
     data,
-    fileUrl,
     type,
     media = [],
     inviteId,
@@ -781,8 +874,6 @@ export const useGetTemplateFromData = (
     }
   }, [loggedInUserType, workspace, selectedPrincipal]);
 
-  // console.log(timetoken, messageTemplateSchema.safeParse(template));
-
   const getButtons = (templateName: string) => {
     if (templateName in TemplateTypeButtonsMap)
       return TemplateTypeButtonsMap[templateName as TemplateKeys].map(
@@ -796,12 +887,27 @@ export const useGetTemplateFromData = (
     return [];
   };
 
-  if (template && !isEmpty(template)) {
+  if (originalTemplate && !isEmpty(originalTemplate)) {
+    if (noIntentTemplateSchema.safeParse(originalTemplate).success) {
+      const currentTemplate = Object.entries(
+        originalTemplate as NoIntentTemplate
+      )?.[0];
+      const { caption, filename, url } = currentTemplate?.[1] || {};
+      const type = currentTemplate?.[0] === 'document' ? 'document' : 'image';
+      const temp = getNoIntentTemplate(url, type, caption, filename);
+      return { template: temp, buttons: [] };
+    }
+    const mediaLink = media?.[0]?.cUrl;
+    const template = getValidTemplate(
+      originalTemplate as MsgTemplate,
+      mediaLink
+    );
     if (messageTemplateSchema.safeParse(template).success) {
       const curr = Object.keys(template)?.[0];
       const buttons = getButtons(curr);
       return { template, buttons };
-    } else if (
+    }
+    if (
       templateParams.safeParse(Object.values(template)?.[0]?.params).success
     ) {
       const currentTemplate = Object.entries(template)?.[0] || {};
@@ -820,7 +926,8 @@ export const useGetTemplateFromData = (
         buttons,
       };
     }
-  } else if (!isUndefined(msgData)) {
+  }
+  if (!isUndefined(msgData)) {
     const status =
       (msgData?.isModified
         ? 'Modified'
@@ -845,7 +952,7 @@ export const useGetTemplateFromData = (
       data as PaymentMessage,
       sellerName,
       channelName || '',
-      fileUrl
+      media?.[0]?.cUrl
     );
 
     const listTemplate = getListTemplateParams(data);
@@ -873,13 +980,9 @@ export const useGetTemplateFromData = (
       },
       buttons,
     };
-  } else {
-    if (fileUrl) {
-      return { template: getMediaTemplateFromUrl(fileUrl, text), buttons: [] };
-    } else if (media.length > 0) {
-      return { template: getMediaTemplateFromObject(media, text), buttons: [] };
-    }
-    return { template: getUnknownTemplate(text), buttons: [] };
+  }
+  if (media.length > 0) {
+    return { template: getMediaTemplateFromObject(media, text), buttons: [] };
   }
   return { template: getUnknownTemplate(text), buttons: [] };
 };

@@ -12,17 +12,10 @@ import _, { camelCase, startCase } from 'lodash';
 import { usePubNub } from 'pubnub-react';
 import {
   MessageCard,
-  usePublishMessage,
   ModalMode,
   WarningModalData,
 } from '@zonofi/pubnub-common';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Pressable,
-} from 'react-native';
+import { View, StyleSheet, TouchableOpacity, Pressable } from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { displayDateTime, MessageAction, titleTruncate } from '@zonofi/common';
 import {
@@ -34,6 +27,8 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
+import { Text } from '../../common';
+import { usePublishMessage } from '@zonofi/chats-native';
 
 interface PaymentRequestCardProps {
   isOwn: boolean;

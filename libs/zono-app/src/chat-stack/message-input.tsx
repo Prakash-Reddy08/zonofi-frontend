@@ -4,7 +4,6 @@ import {
   TextInput,
   TouchableOpacity,
   View,
-  Text,
 } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
@@ -18,6 +17,7 @@ import { ReplyMessageView } from './reply-message-view';
 import { isEmpty } from 'lodash';
 import { ACTUAL_HEIGHT, Strings } from '../constants';
 import { ChatActionsButton, ChatActionsMenu } from './chat-actions-menu';
+import { Text } from '../common';
 
 interface MessageInputProps {
   hidden?: boolean;

@@ -5,9 +5,9 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { globalStyles } from '../styles';
-import { Text } from 'react-native';
 import { TouchableOpacity } from 'react-native';
 import React from 'react';
+import { Text } from './text';
 
 interface CollapsableTextProps {}
 const MAX_LINES = 2;

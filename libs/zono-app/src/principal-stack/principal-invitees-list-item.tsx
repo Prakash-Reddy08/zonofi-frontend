@@ -9,9 +9,9 @@ import {
   PrincipalsModalListDetails,
 } from '../types';
 import { Strings, TourGuideConfig, ZONOAPPROUTES } from '../constants';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { Avatar, Tag } from '../common';
+import { Avatar, Tag, Text } from '../common';
 import _ from 'lodash';
 import React, { useMemo } from 'react';
 import { Divider } from 'react-native-paper';

@@ -3,11 +3,7 @@ import { Platform } from 'react-native';
 import {
   CreateProductRequest,
   CreateProductResponse,
-  Product,
   Products,
-  ProductSKUsRequest,
-  ProductsRequestBody,
-  ProductsRequestParams,
   TaxCategoryResponse,
   AddDivisionsToProductResponse,
   RecommendedProductsResponse,
@@ -22,42 +18,34 @@ import {
   DownloadedProductsHistoryResponse,
   DownloadGeneratedProductListRequest,
   DownloadGeneratedProductListResponse,
+  ProductsRequest,
 } from './model';
-import { addListInputItems, ListInputItemOptions } from '../filter';
+import {
+  addListInputItems,
+  ListInputItemOptions,
+  mapDataToInputItems,
+} from '../filter';
 
 export const productsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
-    getProductsList: builder.mutation<
-      Products,
-      {
-        params: ProductsRequestParams;
-        workspaceId: string;
-        body: ProductsRequestBody;
-        dispatchFilter?: boolean;
-      }
-    >({
-      query: (args) => ({
-        url: `hub/commerce-v2/products/search/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
-        method: 'POST',
-        body: args.body,
-        params: args.params,
-      }),
+    getProductsList: builder.mutation<Products, ProductsRequest>({
+      query: (args) => {
+        const { params, body, workspaceId } = args;
+        const { sellerWorkspaceId } = params;
+        return {
+          url: `hub/commerce-v2/products/search/${workspaceId}`,
+          method: 'POST',
+          body: body,
+          params: {
+            ...params,
+            sellerWorkspaceId: sellerWorkspaceId || workspaceId,
+          },
+        };
+      },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled
           .then((response) => {
             if (request?.dispatchFilter) {
-              const mapDataToInputItems = (
-                data: any,
-                idKey: any,
-                valueKey: any,
-                selected?: any
-              ) =>
-                data?.map((x: any) => ({
-                  id: x[idKey],
-                  value: x[valueKey],
-                  selected: x[selected] ?? false,
-                }));
-
               const divisionInputItems = mapDataToInputItems(
                 response?.data?.divisionSummary,
                 'divisionId',
@@ -92,8 +80,7 @@ export const productsApi = Api.injectEndpoints({
               const categoryInputItems = mapDataToInputItems(
                 categories,
                 'categoryCode',
-                'categoryName',
-                'selected'
+                'categoryName'
               );
               dispatch(
                 addListInputItems({
@@ -106,36 +93,24 @@ export const productsApi = Api.injectEndpoints({
           .catch((error) => console.log(error));
       },
     }),
-    getCfaProductsList: builder.mutation<
-      Products,
-      {
-        params: ProductsRequestParams;
-        workspaceId: string;
-        body: ProductsRequestBody;
-        dispatchFilter?: boolean;
-      }
-    >({
-      query: (args) => ({
-        url: `hub/commerce-v2/products/search/customer/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
-        method: 'POST',
-        body: args.body,
-        params: args.params,
-      }),
+    getCfaProductsList: builder.mutation<Products, ProductsRequest>({
+      query: (args) => {
+        const { params, body, workspaceId } = args;
+        const { sellerWorkspaceId } = params;
+        return {
+          url: `hub/commerce-v2/products/search/customer/${workspaceId}`,
+          method: 'POST',
+          body: body,
+          params: {
+            ...params,
+            sellerWorkspaceId: sellerWorkspaceId || workspaceId,
+          },
+        };
+      },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled
           .then((response) => {
             if (request?.dispatchFilter) {
-              const mapDataToInputItems = (
-                data: any,
-                idKey: any,
-                valueKey: any,
-                selected?: any
-              ) =>
-                data?.map((x: any) => ({
-                  id: x[idKey],
-                  value: x[valueKey],
-                  selected: x[selected] ?? false,
-                }));
               const divisionInputItems = mapDataToInputItems(
                 response?.data?.divisionSummary,
                 'divisionId',
@@ -182,19 +157,6 @@ export const productsApi = Api.injectEndpoints({
           })
           .catch((error) => console.log(error));
       },
-    }),
-    getProductsBySKUIds: builder.mutation<
-      Product[],
-      {
-        body: ProductSKUsRequest;
-        workspaceId: string;
-      }
-    >({
-      query: (args) => ({
-        url: `hub/commerce-v2/products/findById/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
-        method: 'POST',
-        body: args.body,
-      }),
     }),
     postProductDetails: builder.mutation<
       {
@@ -338,7 +300,6 @@ export const productsApi = Api.injectEndpoints({
 
 export const {
   useGetProductsListMutation,
-  useGetProductsBySKUIdsMutation,
   usePostProductDetailsMutation,
   usePostProductsUploadMutation,
   useLazyGetTaxCategoryQuery,

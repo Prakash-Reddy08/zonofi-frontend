@@ -310,20 +310,37 @@ export interface CustomerCfaReportRequest {
   endDate: string;
   startDate: string;
   sellerWorkspaceId: string;
-  pageNo?: number;
+  pageNumber?: number;
+  sortBy?: string;
+  sortDirection?: string;
   pageSize?: number;
-  inviteId?: string[];
+  cfaIds?: string[];
+  customerIds?: string[];
   slot?: string;
+  searchKey?: string;
 }
 
 export interface ReportsState {
-  startDate: string;
-  endDate: string;
+  dateSelectionRange: {
+    startDate: Date;
+    endDate: Date;
+  };
   timeFrame: string;
   selectedCfaList: string[];
+  setSelectedCfaList: React.Dispatch<React.SetStateAction<string[]>>;
+  setDateSelectionRange: React.Dispatch<
+    React.SetStateAction<{
+      startDate: Date;
+      endDate: Date;
+    }>
+  >;
+  setTimeFrame: React.Dispatch<React.SetStateAction<string>>;
 }
 
-export type CustomerCfaReportResponse = { data: CustomerCfaReport[] };
+interface AirbyteMeta {
+  changes: any[];
+}
+
 export interface CustomerCfaReport {
   sku: string;
   inviteid: string;
@@ -331,17 +348,82 @@ export interface CustomerCfaReport {
   orderdate: string;
   created_at: string;
   customerid: string;
+  slot: string;
   totalvalue: string;
   updated_at: string;
   productname: string;
   totalorders: string;
-  customername: string;
+  customerfirmname: string;
   sellerworkspaceid: string;
   sellerworkspacename: string;
+  cfaid: string;
+  cfaname: string;
   _airbyte_raw_id: string;
   _airbyte_extracted_at: string;
   _airbyte_meta: AirbyteMeta;
 }
-interface AirbyteMeta {
-  changes: any[];
+
+interface Fulfillments {
+  cfaIds: string;
+  cfaName: string;
+}
+
+interface Customers {
+  customerFirmName: string;
+  customerId: string;
+}
+
+export interface CustomerCfaReportResponse {
+  data: CustomerCfaReport[];
+  customers: Customers[];
+  fulfillments: Fulfillments[];
+  endRecord: number;
+  percentOrderCountIncrease: number;
+  percentCfaIncrease: number;
+  percentSkuIncrease: number;
+  percentTotalOrderValueIncrease: number;
+  percentTotalQuantityIncrease: number;
+  totalCustomers: number;
+  percentCustomersIncrease: number;
+  startRecord: number;
+  totalOrderCount: number;
+  totalOrderValue: number;
+  lastUpdatedAt: string;
+  totalQuantity: number;
+  totalRecords: number;
+  totalSku: number;
+  totalCfas: number;
+}
+export interface ReportDownloadRequest {
+  endDate: string;
+  startDate: string;
+  sellerWorkspaceId: string;
+  inviteIds?: string[];
+  isSeller?: boolean;
+  cfaIds?: string[];
+}
+
+export interface LedgerSummaryReportsRequest {
+  inviteIds: string[];
+  sellerWorkspaceId: string;
+  pageNo: number;
+  pageSize: number;
+}
+
+export interface Records {
+  sellerworkspaceid: string;
+  inviteId: string;
+  outstandingAmt: string;
+  creditLimit: string;
+  overdueAmt: string;
+  availableLimit: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface LedgerSummaryReportsResponse {
+  startRecord: number;
+  endRecord: number;
+  totalRecords: number;
+  data: Records[];
 }

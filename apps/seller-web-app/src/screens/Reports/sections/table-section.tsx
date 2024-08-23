@@ -1,50 +1,51 @@
-import {
-  AppliedSmartFilterView,
-  CustomHeader,
-} from '@zonofi/seller-design-system';
-import React, { useContext, useEffect } from 'react';
+import React, { useContext } from 'react';
 import './section.scss';
-import { useReactTableCell } from '@zonofi/seller-utilities';
-import { AllCfaConfig } from '../configs/all-cfa';
+import {
+  UseTableConfigSelector,
+  useReactTableCell,
+} from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
+  CustomSvg,
   SHARED_SVGS,
-  TableSkeleton,
   ThemeContext,
+  TexWithTruncate,
 } from '@zonofi/shared';
-import {
-  getWorkspaceId,
-  ReportsState,
-  useAppSelector,
-  useCustomerCfaReportMutation,
-} from '@zonofi/seller-rtk-store';
+import { CustomerCfaReport } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
+import moment from 'moment';
 
 interface TableSectionProps {
-  reportsData: ReportsState;
-  // reportResponse: CustomerCfaReportResponse;
+  reportsData: CustomerCfaReport[];
+  setSortBy: React.Dispatch<React.SetStateAction<string>>;
+  sortDirection: string;
+  setSortDirection: React.Dispatch<React.SetStateAction<string>>
+
 }
 
-const TableSection = (props: TableSectionProps) => {
-  const { reportsData } = props;
+const TableSection: React.FC<TableSectionProps> = ({
+  reportsData,
+  setSortBy,
+  sortDirection,
+  setSortDirection
+}) => {
   const { theme } = useContext(ThemeContext);
-  const workSpaceId = useAppSelector(getWorkspaceId);
-  const [reportReq, reportResponse] = useCustomerCfaReportMutation();
+  const columnConfig = UseTableConfigSelector('Reports');
   const columns = useReactTableCell(
-    AllCfaConfig,
-    () => {},
-    '',
-    () => {},
+    columnConfig,
+    setSortBy,
+    sortDirection,
+    setSortDirection,
     SHARED_SVGS.SortIcon,
     ''
   );
 
-  const getString = (text: string) => {
+  const getString = (text: string, fontSize?: string) => {
     return (
       <span
         style={{
           ...theme.fontConfig.regular,
-          fontSize: '14px',
+          fontSize: fontSize ?? '14px',
           color: '#1D1D22',
         }}
       >
@@ -53,70 +54,61 @@ const TableSection = (props: TableSectionProps) => {
     );
   };
 
-  useEffect(() => {
-    reportReq({
-      endDate: '2024-08-20',
-      startDate: '2024-05-28',
-      sellerWorkspaceId: workSpaceId,
-      slot: reportsData.timeFrame === 'Morning' ? '12am to 1pm' : '1pm to 12am',
-      inviteId:
-        reportsData.selectedCfaList.length !== 0
-          ? reportsData.selectedCfaList
-          : [],
-    });
-  }, [reportsData]);
-  const getTavbleData = () => {
-    return reportResponse?.data?.data.map((item) => ({
-      skuCode: getString(item.sku),
-      cfaName: getString(item.customername),
-      productTitle: getString(item.productname),
-      ordQty: getString(item.totalorders),
+  const getTag = (tag: string) => {
+    const tagName = tag === '12am to 1pm' ? 'Morning' : 'Evening';
+    return (
+      <div
+        style={{
+          display: 'flex',
+          gap: '4px',
+          backgroundColor: tagName === 'Morning' ? '#FFE1D9' : '#E5F9B3',
+          borderRadius: '4px',
+          padding: '2px 6px',
+          alignItems: 'center',
+        }}
+      >
+        <CustomSvg svg={SHARED_SVGS.TagIcon} colors={{ fill: '#414854' }} />
+        {getString(tagName, '12px')}
+      </div>
+    );
+  };
+
+  const getTableData = (data: CustomerCfaReport[]) => {
+    return data?.map((item) => ({
+      customerName: (
+        <TexWithTruncate title={item?.customerfirmname} truncateValue={20} />
+      ),
+      cfa: <TexWithTruncate title={item?.cfaname} truncateValue={20} />,
+      tags: getTag(item?.slot),
+      skuCode: (
+        <div
+          style={{
+            color: '#33A7E8',
+            ...theme.fontConfig.regular,
+            textDecoration: 'underline',
+          }}
+        >
+          {item?.sku}
+        </div>
+      ),
+      productTitle: (
+        <TexWithTruncate title={item?.productname} truncateValue={20} />
+      ),
+      orderDate: item?.orderdate
+        ? moment(item?.orderdate).format('Do MMM, YYYY')
+        : '-',
+      orderQty: getString(item?.totalqty),
       orderFree: `0%`,
-      ordAmt: getString(getFormattedAmount(Number(item.totalvalue) / 100)),
+      orderAmt: getString(getFormattedAmount(Number(item?.totalvalue) / 100)),
     }));
   };
 
   return (
-    <div className="table-section">
-      <div
-        style={{
-          padding: '0px 16px',
-        }}
-      >
-        <CustomHeader
-          left={['heading']}
-          right={['search', 'columns', 'filter', 'break', 'pagination']}
-          heading={{ text: 'All CFA’s' }}
-          pagination={{
-            startRecord: 0,
-            endRecord: 10,
-            totalRecords: 20,
-            setPageNo: () => {},
-            pageNo: 1,
-            lastPage: 2,
-            setPageSize: () => {},
-            pageSize: 5,
-          }}
-          search={{
-            placeholderText: 'Search',
-          }}
-        />
-      </div>
-      <AppliedSmartFilterView />
-      <div style={{ height: '100vh', overflow: 'auto' }}>
-        {reportResponse.isLoading ? (
-          <div style={{ height: '100vh', display: 'flex' }}>
-            <TableSkeleton columnCount={5} />
-          </div>
-        ) : (
-          <AllInclusiveTable
-            columns={columns}
-            data={getTavbleData() || []}
-            wrapperClassName={'fixActionColumn'}
-          />
-        )}
-      </div>
-    </div>
+    <AllInclusiveTable
+      columns={columns}
+      data={getTableData(reportsData ?? [])}
+      wrapperClassName={'fixActionColumn'}
+    />
   );
 };
 

@@ -12,7 +12,7 @@ import {
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { Strings } from '../constants';
-import _ from 'lodash';
+import _, { isEmpty } from 'lodash';
 import { ImportSourceEnum, InviteUserType } from '../types';
 import { EmptyStateView } from '../common';
 import { SVGS } from '../assets';
@@ -68,6 +68,7 @@ export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
 
   return headerTransparentOnScroll ? (
     <RNAnimated.ScrollView
+      showsVerticalScrollIndicator={false}
       nestedScrollEnabled={true}
       style={[globalStyles.mH12, globalStyles.mB100, globalStyles.mT20]}
       contentContainerStyle={{ paddingTop: paddingTop }}
@@ -115,6 +116,7 @@ export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
     </RNAnimated.ScrollView>
   ) : (
     <ScrollView
+      showsVerticalScrollIndicator={false}
       nestedScrollEnabled={true}
       style={[
         globalStyles.mH12,

@@ -155,6 +155,7 @@ import { ReactComponent as KebabMenuIcon2 } from './svgs/Kebab-menu-icon.svg';
 import InvoiceIcon from './svgs/invoices-icon.svg';
 import OrderIcon from './svgs/orders-icon.svg';
 import orderTagIcon from './svgs/orderTag-icon.svg';
+import { ReactComponent as TagIcon } from './svgs/orderTag-icon.svg';
 
 import { ReactComponent as CloseCross } from './svgs/close.svg';
 import handwritingFont from './svgs/thumbnails/thumbnail7083951586191850396.png';
@@ -193,6 +194,9 @@ import IconPlus from './svgs/plus-icon.svg';
 import ReturnIcon from './svgs/return.svg';
 import ZotokIcon from './svgs/brand-logos/zotok.svg';
 import WhatsAppBackground from './svgs/whatsapp-background.svg';
+import DownloadIcon from './svgs/icon-download.svg';
+import DocumentIcon from './svgs/document-icon.svg';
+import TrendingDown from './svgs/trending-down.svg'
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -200,8 +204,10 @@ export const SHARED_PNGS = {
 
 export const SHARED_SVGS = {
   orderTagIcon: orderTagIcon,
+  TagIcon: TagIcon,
   Download: DownLoad,
   TrendingUp: TrendingUp,
+  TrendingDown: TrendingDown,
   Plus: Plus,
   UpIcon: UpIcon,
   UpIconComponent: UpIconComponent,
@@ -386,4 +392,6 @@ export const SHARED_SVGS = {
   Special: Special,
   Folder: Folder,
   NoProducts,
+  DownloadIcon,
+  DocumentIcon
 };

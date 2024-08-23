@@ -1,12 +1,11 @@
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
-import { colors, fonts, globalStyles } from '../styles';
-import { Divider } from 'react-native-paper';
-import { SVGS } from '../assets';
+import { TouchableOpacity, View } from 'react-native';
+import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { ThreeVerticalSectionsCard } from './three-vertical-sections-card';
 import { HeaderWithSub } from './header-with-sub';
 import { Strings } from '../constants';
+import { Text } from '../common';
 
 interface LatestInvoiceCardProps {}
 const ICON_SIZE = 15;

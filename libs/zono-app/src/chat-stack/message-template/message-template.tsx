@@ -1,7 +1,7 @@
 import { MsgTemplate } from '@zonofi/pubnub-common';
 import { isEmpty } from 'lodash';
 import React, { ReactNode } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { displayDateTime } from '@zonofi/common';
 import {
   ACTUAL_WIDTH,
@@ -11,6 +11,7 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
+import { Text } from '../../common';
 
 type TemplateComponentsType =
   | 'image'

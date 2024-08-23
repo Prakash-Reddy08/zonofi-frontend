@@ -13,7 +13,7 @@ export const useERPDataSyncPreview = (
 ) => {
   const { theme } = useContext(ThemeContext);
   const [steps, setSteps] = useState<string[]>([]);
-  const [activeStep, setActiveStep] = useState<string>();
+  const [activeStep, setActiveStep] = useState<string>('Customers');
 
   const onContinue = () => {
     setActiveStep(steps[steps?.indexOf(activeStep) + 1]);

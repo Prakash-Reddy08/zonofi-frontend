@@ -388,7 +388,7 @@ export const OrderDetailsScreen: React.FC = () => {
     BeforeConfirmedOrderStatuses.includes(
       orderDetailsSummary?.status as OrderStatusEnum
     );
-
+  
   const isUserPermittedToEditPrice = useGetIsUserPermitted([
     'sales_order_price_edit',
   ]);

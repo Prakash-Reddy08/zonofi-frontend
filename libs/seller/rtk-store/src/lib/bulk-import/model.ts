@@ -165,6 +165,7 @@ export interface BulkImportDataRecord {
   orderDate: any;
   divisionCode: any;
   itemList: any;
+  customerName: string;
 }
 
 export interface ERPMappingSuggested {
@@ -179,6 +180,12 @@ export interface ERPMappingSuggested {
   sku?: string;
   buyingPrice?: number;
   sellingPrice?: number;
+
+  packSize?: number;
+  productId?: number;
+
+  docNumber?: string;
+  customerName?: string;
 }
 
 export interface BulkImportDataMdmerror {
@@ -442,10 +449,8 @@ export interface DownloadErpFileRequest {
 }
 
 export interface DownloadErpFileResponse {
-  sellerWorkspaceId: string
-  data: {
-    signedUrl: {
-      signedURL: string
-    }
-  }
+  sellerWorkspaceId: string;
+  signedUrl: {
+    signedURL: string;
+  };
 }

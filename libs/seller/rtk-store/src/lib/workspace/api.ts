@@ -138,15 +138,15 @@ export const workspaceApi = Api.injectEndpoints({
           params: params,
         };
       },
-      async onQueryStarted(request, { dispatch, queryFulfilled }) {
-        queryFulfilled
-          .then(() => {
-            dispatch(updateUserProfile(''));
-          })
-          .catch((x) => {
-            console.error(x);
-          });
-      },
+      // async onQueryStarted(request, { dispatch, queryFulfilled }) {
+      //   queryFulfilled
+      //     .then(() => {
+      //       dispatch(updateUserProfile(''));
+      //     })
+      //     .catch((x) => {
+      //       console.error(x);
+      //     });
+      // },
     }),
     createPrincipalWorkspace: builder.mutation<
       CreatePrincipalWorkspaceResponse,
