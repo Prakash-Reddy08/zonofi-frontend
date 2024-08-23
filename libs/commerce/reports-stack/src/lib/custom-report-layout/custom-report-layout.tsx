@@ -185,6 +185,7 @@ export const CustomReportLayout: React.FC<CustomReportLayoutProps> = ({
     pageSize,
     sortBy,
     sortDirection,
+    reportType
   ]);
 
   useEffect(() => {
