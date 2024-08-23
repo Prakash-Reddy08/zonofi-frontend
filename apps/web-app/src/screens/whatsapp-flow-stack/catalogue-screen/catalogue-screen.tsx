@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useMemo, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { ThemeContext } from '@zonofi/shared';
 import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
 import { WEBROUTES, useAppSelector } from '@zonofi/zono-money-helpers';
@@ -20,15 +20,18 @@ import {
   CampaignCatalogue,
   ProductCatalogue,
 } from '@zonofi/zono-money-whatsapp-stack';
+import { elementInViewport } from '@zonofi/common';
 
 export const CatalogueScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
   const location = useLocation();
   const params = useParams();
+  const lastItemRef = useRef<null | HTMLDivElement>(null);
 
   const isCatalogue = location?.pathname?.includes('catalogue');
-  const { campaignId } = params;
+  const isPriceList = location?.pathname?.includes('pricelist');
+  const { campaignId, pricelistId } = params;
   const inviteData = useAppSelector(getCustomerInvite);
   const workspaceId = inviteData?.seller?.workspaceId;
   const customerId = inviteData?.inviteId;
@@ -41,6 +44,11 @@ export const CatalogueScreen: React.FC = () => {
   const [getCartAPI, getCartAPIResponse] = useLazyListCartQuery();
   const [listProductsAPI, listProductsAPIResponse] = useGetProductsMutation();
 
+  const [error, setError] = useState({
+    show: false,
+    code: null,
+    message: null,
+  });
   const [listData, setListData] = useState<CatalogListData[]>([]);
   const [orderSummary, setOrderSummary] = useState<CatalogueOrderSummary>({
     orderId: undefined,
@@ -132,6 +140,12 @@ export const CatalogueScreen: React.FC = () => {
   }, [addToCartAPIResponse, getCartAPIResponse, editOrderResponse]);
 
   useEffect(() => {
+    if (pricelistId) {
+      console.log('pricelistId: ', pricelistId);
+    }
+  }, [pricelistId]);
+
+  useEffect(() => {
     if (campaignId) {
       getCampaignDetails({
         workspaceId,
@@ -205,6 +219,17 @@ export const CatalogueScreen: React.FC = () => {
           };
         })
       );
+    } else if (getCampaignDetailsResponse?.isError) {
+      console.log('error: ', getCampaignDetailsResponse?.error);
+      if (getCampaignDetailsResponse?.error) {
+        setError({
+          show: true,
+          code: (getCampaignDetailsResponse?.error as any)?.status ?? 500,
+          message:
+            (getCampaignDetailsResponse?.error as any)?.data?.message
+              ?.message ?? 'Something went wrong!',
+        });
+      }
     }
   }, [getCampaignDetailsResponse]);
 
@@ -258,8 +283,8 @@ export const CatalogueScreen: React.FC = () => {
   useEffect(() => {
     if (listProductsAPIResponse?.isSuccess) {
       setCategories(listProductsAPIResponse?.data?.categoryCodes);
-      const productsToAdd = listProductsAPIResponse?.data?.products?.map(
-        (item) => {
+      const productsToAdd: CatalogListData[] =
+        listProductsAPIResponse?.data?.products?.map((item) => {
           const product = item?.productVariants?.[0];
           return {
             name: product?.name,
@@ -268,12 +293,12 @@ export const CatalogueScreen: React.FC = () => {
             minOrderQty: product?.minOrderQty,
             pts: product?.price,
             ptr: product?.PTR,
+            margin: product?.PTR - product?.price,
             isAddedToCart: false,
             addedQty: null,
             lineInOrder: undefined,
           };
-        }
-      );
+        });
       if (selectedCategories?.length === 0) {
         setListData((prevState) => {
           return [...prevState, ...productsToAdd];
@@ -291,19 +316,31 @@ export const CatalogueScreen: React.FC = () => {
           includeSummary: false,
         },
       });
+    } else if (listProductsAPIResponse?.isError) {
+      console.log('error: ', listProductsAPIResponse?.error);
+      if (listProductsAPIResponse?.error) {
+        setError({
+          show: true,
+          code: (listProductsAPIResponse?.error as any)?.status ?? 500,
+          message:
+            (listProductsAPIResponse?.error as any)?.data?.message?.message ??
+            'Something went wrong!',
+        });
+      }
     }
   }, [listProductsAPIResponse]);
 
-  const onScroll = (e) => {
-    const bottom =
-      e.target.scrollHeight - e.target.scrollTop === e.target.clientHeight;
-    if (
-      bottom &&
-      !listProductsAPIResponse?.isLoading &&
-      !getCartAPIResponse?.isLoading
-    ) {
-      console.log('reached');
-      setPageNo(pageNo + 1);
+  const onScroll = () => {
+    if (lastItemRef && lastItemRef?.current) {
+      const reachedBottom = elementInViewport(lastItemRef?.current);
+      if (
+        reachedBottom &&
+        !listProductsAPIResponse?.isLoading &&
+        !getCartAPIResponse?.isLoading
+      ) {
+        console.log('reached');
+        setPageNo(pageNo + 1);
+      }
     }
   };
 
@@ -367,7 +404,13 @@ export const CatalogueScreen: React.FC = () => {
           })}
         </div>
       )}
-      <div className="catalogue_main_section" onScroll={onScroll}>
+      {error?.show && (
+        <div className="catalogue_error_section">
+          <h2>{error?.code}</h2>
+          <span style={{ ...theme.fontConfig.semiBold }}>{error?.message}</span>
+        </div>
+      )}
+      <div className="catalogue_main_section" onTouchMove={onScroll}>
         {/* {getCartAPIResponse?.isFetching || */}
         {getCampaignDetailsResponse?.isFetching ||
         (listProductsAPIResponse?.isLoading && pageNo === 1) ? (
@@ -386,13 +429,13 @@ export const CatalogueScreen: React.FC = () => {
         ) : (
           <ProductCatalogue
             listData={listData}
-            categories={categories}
             btnDisabled={btnDisabled}
             onDecrement={onDecrement}
             onIncrement={onIncrement}
             onAddToCart={onAddToCart}
           />
         )}
+        <div ref={lastItemRef} />
       </div>
       {listProductsAPIResponse?.isLoading && pageNo !== 1 && (
         <div className="catalogue_loading_small">

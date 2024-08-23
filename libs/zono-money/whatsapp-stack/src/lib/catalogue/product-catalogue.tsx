@@ -11,7 +11,6 @@ import React, { useContext } from 'react';
 
 interface ProductCatalogueProps {
   listData: CatalogListData[];
-  categories: CategoryFilterItem[];
   btnDisabled: boolean;
   onDecrement: (item: LineInOrder) => any;
   onIncrement: (item: LineInOrder) => any;
@@ -20,7 +19,6 @@ interface ProductCatalogueProps {
 
 export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
   listData,
-  categories,
   btnDisabled,
   onAddToCart,
   onDecrement,
@@ -40,15 +38,19 @@ export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
         <div className="product_item_info_section">
           <div>
             <span className="product_item_info">PTR: </span>
-            <span>{getFormattedAmount((item?.ptr ?? 0) / 100) ?? 0}</span>
+            <span className="product_item_ptr">
+              {getFormattedAmount((item?.ptr ?? 0) / 100) ?? 0}
+            </span>
           </div>
           <div>
             <span className="product_item_info">Margin: </span>
-            <span>{getFormattedAmount((item?.margin ?? 0) / 100) ?? 0}</span>
+            <span className="product_item_margin">
+              {getFormattedAmount((item?.margin ?? 0) / 100) ?? 0}
+            </span>
           </div>
           <div>
             <span className="product_item_info">MOQ: </span>
-            <span>{item?.minOrderQty ?? 0}</span>
+            <span className="product_item_moq">{item?.minOrderQty ?? 0}</span>
           </div>
         </div>
         <div className="product_item_divider" />
