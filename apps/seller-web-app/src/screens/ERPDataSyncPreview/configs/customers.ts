@@ -10,6 +10,11 @@ export const ERPDataSyncCustomersConfig: Record<any, ColumnConfig> = {
   firmName: {
     name: 'Firm Name',
     field: 'component',
+    headerExtra: {
+      type: 'info',
+      details: '',
+      title: 'Firm Name',
+    },
   },
   customerId: {
     name: 'Customer ID',

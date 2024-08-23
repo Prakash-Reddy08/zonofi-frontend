@@ -155,7 +155,10 @@ export const Products: React.FC<ProductsProps> = ({
         </span>
         <DropDown
           master="Products"
-          disabled={erpBatchStatus === 'COMPLETED'}
+          disabled={
+            erpBatchStatus === 'COMPLETED' ||
+            item?.mapping_status === 'EXISTING'
+          }
           selectedValue={
             isMapped
               ? mappedTo?.name
@@ -209,10 +212,10 @@ export const Products: React.FC<ProductsProps> = ({
 
   const renderCheckbox = (item: BulkImportDataRecord, disabled: boolean) => {
     let onCheck = undefined;
-    let filter = 'grayscale(1)';
+    let opacity = 0.5;
     if (erpBatchStatus !== 'COMPLETED' && item?.mapping_status !== 'EXISTING') {
       onCheck = () => toggleSelection(item);
-      filter = 'none';
+      opacity = 1;
     }
     return (
       <img
@@ -226,7 +229,7 @@ export const Products: React.FC<ProductsProps> = ({
         onClick={onCheck}
         style={{
           padding: '0px 32px',
-          filter: filter,
+          opacity: opacity,
         }}
       />
     );
@@ -569,7 +572,8 @@ export const Products: React.FC<ProductsProps> = ({
         />
       </div>
       <div className="invoice-table">
-        {getProductsPreviewAPIResponse?.isFetching ? (
+        {getProductsPreviewAPIResponse?.isFetching ||
+        getProductsPreviewAPIResponse?.isLoading ? (
           <TableSkeleton columnCount={5} />
         ) : getProductsPreviewAPIResponse?.isSuccess ? (
           getProductsPreviewAPIResponse?.data?.records?.length !== 0 ? (
@@ -625,11 +629,11 @@ export const Products: React.FC<ProductsProps> = ({
               />
             </>
           )
-        ) : (
+        ) : getProductsPreviewAPIResponse?.isError ? (
           <div className="erp-error-screen">
             <span style={theme.fontConfig.regular}>Something went wrong!</span>
           </div>
-        )}
+        ) : null}
       </div>
 
       <ProductListDrawer
