@@ -1,19 +1,25 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
-import { Button } from '@mui/material';
 import { ThemeContext } from '@zonofi/shared';
 import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
 import { WEBROUTES, useAppSelector } from '@zonofi/zono-money-helpers';
 import {
+  CatalogListData,
+  CatalogueOrderSummary,
+  CategoryFilterItem,
+  LineInOrder,
   getCustomerInvite,
   useAddItemToActiveOrderMutation,
   useEditOrderMutation,
-  useGetOrderDetailsMutation,
   useGetProductsMutation,
   useLazyGetCampaignDetailsQuery,
   useLazyListCartQuery,
 } from '@zonofi/zono-money-store';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import './catalogue-screen.scss';
+import {
+  CampaignCatalogue,
+  ProductCatalogue,
+} from '@zonofi/zono-money-whatsapp-stack';
 
 export const CatalogueScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -31,40 +37,26 @@ export const CatalogueScreen: React.FC = () => {
     useLazyGetCampaignDetailsQuery();
   const [addToCartAPI, addToCartAPIResponse] =
     useAddItemToActiveOrderMutation();
-  const [orderDetailsAPI, orderDetailsAPIResponse] =
-    useGetOrderDetailsMutation();
   const [editOrder, editOrderResponse] = useEditOrderMutation();
   const [getCartAPI, getCartAPIResponse] = useLazyListCartQuery();
   const [listProductsAPI, listProductsAPIResponse] = useGetProductsMutation();
 
-  interface LineInOrder {
-    quantity: number;
-    productVariantId: number;
-    orderId: number;
-  }
-
-  interface ListData {
-    sku: string;
-    name: string;
-    productVariantId: number;
-    minOrderQty: number;
-    isAddedToCart: boolean;
-    addedQty: number;
-    lineInOrder: LineInOrder;
-  }
-
-  interface OrderSummary {
-    orderId: number;
-    skuCount: number;
-    totalQuantity: number;
-  }
-
-  const [listData, setListData] = useState<ListData[]>([]);
-  const [orderSummary, setOrderSummary] = useState<OrderSummary>({
+  const [listData, setListData] = useState<CatalogListData[]>([]);
+  const [orderSummary, setOrderSummary] = useState<CatalogueOrderSummary>({
     orderId: undefined,
     skuCount: undefined,
     totalQuantity: undefined,
   });
+  const [pageNo, setPageNo] = useState(1);
+  const [categories, setCategories] = useState<CategoryFilterItem[]>([]);
+  const [selectedCategories, setSelectedCategories] = useState<
+    CategoryFilterItem[]
+  >([]);
+
+  const getName = (name: string) => {
+    let words = name.split(' ');
+    return words.map((word) => word.charAt(0).toUpperCase()).join('');
+  };
 
   const onIncrement = (lineInOrder: LineInOrder) => {
     editOrder({
@@ -102,7 +94,7 @@ export const CatalogueScreen: React.FC = () => {
     });
   };
 
-  const onAddToCart = (item: ListData) => {
+  const onAddToCart = (item: CatalogListData) => {
     addToCartAPI({
       sellerWorkspaceId: workspaceId,
       customerId,
@@ -115,13 +107,29 @@ export const CatalogueScreen: React.FC = () => {
     });
   };
 
+  const onClickCategory = (item: CategoryFilterItem) => {
+    setSelectedCategories((prevState) => {
+      let temp = [...prevState];
+
+      const index = temp.findIndex(
+        (obj) => obj?.categoryId === item?.categoryId
+      );
+      if (index === -1) {
+        temp.push(item);
+      } else {
+        temp.splice(index, 1);
+      }
+      return temp;
+    });
+  };
+
   const btnDisabled = useMemo(() => {
     return (
       addToCartAPIResponse?.isLoading ||
-      orderDetailsAPIResponse?.isLoading ||
+      getCartAPIResponse?.isLoading ||
       editOrderResponse?.isLoading
     );
-  }, [addToCartAPIResponse, orderDetailsAPIResponse, editOrderResponse]);
+  }, [addToCartAPIResponse, getCartAPIResponse, editOrderResponse]);
 
   useEffect(() => {
     if (campaignId) {
@@ -138,37 +146,39 @@ export const CatalogueScreen: React.FC = () => {
 
   useEffect(() => {
     if (isCatalogue) {
+      if (
+        pageNo !== 1 &&
+        listProductsAPIResponse?.data?.endRecord >
+          listProductsAPIResponse?.data?.total
+      ) {
+        return;
+      }
       listProductsAPI({
         workspaceId,
         params: {
           customerId,
-          pageNo: 1,
+          pageNo: pageNo,
           pageSize: 20,
         },
-        body: {},
+        body: {
+          sortDirection: 'ASC',
+          includeCategoryCodesList: true,
+          categoryCodes: selectedCategories?.map((i) => i?.categoryCode),
+        },
       });
     }
-  }, [isCatalogue]);
+  }, [isCatalogue, pageNo, selectedCategories]);
 
   useEffect(() => {
     if (addToCartAPIResponse?.isSuccess || editOrderResponse?.isSuccess) {
-      const orderId =
-        addToCartAPIResponse?.data?.orders?.[0]?.id ||
-        editOrderResponse?.data?.order?.id;
-      if (orderId) {
-        orderDetailsAPI({
-          workspaceId,
-          orderId,
-          body: {
-            customerId,
-            includeInvoice: false,
-            includeTax: false,
-            includeCustomer: false,
-            includePromotions: false,
-            includePromotionData: false,
-          },
-        });
-      }
+      getCartAPI({
+        workspaceId,
+        body: {
+          customerId,
+          includeActiveOrders: true,
+          includeSummary: false,
+        },
+      });
     }
   }, [addToCartAPIResponse, editOrderResponse]);
 
@@ -199,49 +209,6 @@ export const CatalogueScreen: React.FC = () => {
   }, [getCampaignDetailsResponse]);
 
   useEffect(() => {
-    if (orderDetailsAPIResponse?.isSuccess) {
-      setOrderSummary({
-        orderId: orderDetailsAPIResponse?.data?.id,
-        skuCount: orderDetailsAPIResponse?.data?.skucount,
-        totalQuantity: orderDetailsAPIResponse?.data?.totalQuantity,
-      });
-      setListData(
-        listData?.map((item) => {
-          let isAddedToCart = false;
-          let addedQty = 0;
-          let lineInOrder: LineInOrder = null;
-          if (
-            orderDetailsAPIResponse?.isSuccess &&
-            orderDetailsAPIResponse?.data?.lines?.length !== 0
-          ) {
-            isAddedToCart =
-              orderDetailsAPIResponse?.data?.lines?.filter(
-                (line) => item?.productVariantId === line?.productVariant?.id
-              )?.length !== 0;
-            if (isAddedToCart) {
-              let selectedOrder = orderDetailsAPIResponse?.data?.lines?.filter(
-                (line) => item?.productVariantId === line?.productVariant?.id
-              )?.[0];
-              addedQty = selectedOrder?.quantity;
-              lineInOrder = {
-                orderId: selectedOrder?.orderId,
-                productVariantId: selectedOrder?.productVariant?.id,
-                quantity: selectedOrder?.quantity,
-              };
-            }
-          }
-          return {
-            ...item,
-            isAddedToCart: isAddedToCart,
-            addedQty: addedQty,
-            lineInOrder: lineInOrder,
-          };
-        })
-      );
-    }
-  }, [orderDetailsAPIResponse, getCampaignDetailsResponse]);
-
-  useEffect(() => {
     if (getCartAPIResponse) {
       if (getCartAPIResponse?.isSuccess) {
         const manualOrder = getCartAPIResponse?.data?.files?.filter(
@@ -253,8 +220,8 @@ export const CatalogueScreen: React.FC = () => {
             skuCount: manualOrder?.skuCount,
             totalQuantity: manualOrder?.totalItemsCount,
           });
-          setListData(
-            listData?.map((item) => {
+          setListData((prevState) => {
+            return prevState?.map((item) => {
               let isAddedToCart = false;
               let addedQty = 0;
               let lineInOrder: LineInOrder = null;
@@ -275,23 +242,69 @@ export const CatalogueScreen: React.FC = () => {
                   productVariantId: selectedOrder?.product?.productVariantId,
                 };
               }
-
               return {
                 ...item,
                 isAddedToCart: isAddedToCart,
                 addedQty: addedQty,
                 lineInOrder: lineInOrder,
               };
-            })
-          );
+            });
+          });
         }
       }
     }
   }, [getCartAPIResponse]);
 
-  const getName = (name: string) => {
-    let words = name.split(' ');
-    return words.map((word) => word.charAt(0).toUpperCase()).join('');
+  useEffect(() => {
+    if (listProductsAPIResponse?.isSuccess) {
+      setCategories(listProductsAPIResponse?.data?.categoryCodes);
+      const productsToAdd = listProductsAPIResponse?.data?.products?.map(
+        (item) => {
+          const product = item?.productVariants?.[0];
+          return {
+            name: product?.name,
+            productVariantId: product?.productVariantId,
+            sku: product?.sku,
+            minOrderQty: product?.minOrderQty,
+            pts: product?.price,
+            ptr: product?.PTR,
+            isAddedToCart: false,
+            addedQty: null,
+            lineInOrder: undefined,
+          };
+        }
+      );
+      if (selectedCategories?.length === 0) {
+        setListData((prevState) => {
+          return [...prevState, ...productsToAdd];
+        });
+      } else {
+        setListData((prevState) => {
+          return [...productsToAdd];
+        });
+      }
+      getCartAPI({
+        workspaceId,
+        body: {
+          customerId,
+          includeActiveOrders: true,
+          includeSummary: false,
+        },
+      });
+    }
+  }, [listProductsAPIResponse]);
+
+  const onScroll = (e) => {
+    const bottom =
+      e.target.scrollHeight - e.target.scrollTop === e.target.clientHeight;
+    if (
+      bottom &&
+      !listProductsAPIResponse?.isLoading &&
+      !getCartAPIResponse?.isLoading
+    ) {
+      console.log('reached');
+      setPageNo(pageNo + 1);
+    }
   };
 
   return (
@@ -300,7 +313,7 @@ export const CatalogueScreen: React.FC = () => {
       style={{ background: '#F1F2F4', ...theme.fontConfig.regular }}
     >
       {/* header section start  */}
-      <div id="header_section">
+      <div className="catalogue_header_section">
         <div className="left_sec">
           <div>
             <div
@@ -311,18 +324,19 @@ export const CatalogueScreen: React.FC = () => {
             </div>
           </div>
           <div className="head_name">
-            {/* {buyer?.name} */}
             <h3 style={{ ...theme.fontConfig.condensedSemiBold }}>
               {inviteData?.buyer?.name}
             </h3>
             <span className="catalogue">
-              {getCampaignDetailsResponse?.data?.data?.type === 'ORDER'
+              {isCatalogue
+                ? 'Catalogue'
+                : getCampaignDetailsResponse?.data?.data?.type === 'ORDER'
                 ? 'Book order for'
                 : 'Get Quote for'}
               <span style={{ ...theme.fontConfig.condensedSemiBold }}>
                 {` ${getCampaignDetailsResponse?.data?.data?.name || ''} `}
               </span>
-              products
+              {campaignId && 'products'}
             </span>
           </div>
         </div>
@@ -332,80 +346,62 @@ export const CatalogueScreen: React.FC = () => {
       </div>
       {/* header section end  */}
       {/* main section start  */}
-      <div className="main-section">
-        {getCartAPIResponse?.isFetching ||
-        getCampaignDetailsResponse?.isFetching ? (
-          <div className="main-section-loading">
+      {categories && (
+        <div className="product_categories" style={theme.fontConfig.semiBold}>
+          {categories?.map((item, index) => {
+            const isSelected =
+              selectedCategories?.filter(
+                (i) => i?.categoryId === item?.categoryId
+              )?.length !== 0;
+            return (
+              <span
+                className={`product_category ${
+                  isSelected && `product_category_selected`
+                }`}
+                onClick={() => onClickCategory(item)}
+                key={index}
+              >
+                {item?.categoryName}
+              </span>
+            );
+          })}
+        </div>
+      )}
+      <div className="catalogue_main_section" onScroll={onScroll}>
+        {/* {getCartAPIResponse?.isFetching || */}
+        {getCampaignDetailsResponse?.isFetching ||
+        (listProductsAPIResponse?.isLoading && pageNo === 1) ? (
+          <div className="catalogue_main_section_loading">
             <LoadingSpinner />
           </div>
+        ) : campaignId ? (
+          <CampaignCatalogue
+            listData={listData}
+            btnDisabled={btnDisabled}
+            onDecrement={onDecrement}
+            onIncrement={onIncrement}
+            onAddToCart={onAddToCart}
+            campaignType={getCampaignDetailsResponse?.data?.data?.type}
+          />
         ) : (
-          listData?.map((item) => {
-            return (
-              <div className="item_list" key={item?.sku}>
-                <div className="left">
-                  <p className="sku">SKU: {item?.sku}</p>
-                  <h4 className="title">{item?.name}</h4>
-                  {/* <div className="price_sec">
-                    <p className="buyingprice">
-                      <span>₹</span>
-                      {item?.productVariantPrices?.[0]?.price / 100}
-                    </p>
-                    <p className="mrp">
-                      {item?.productVariantAttribute?.MRP / 100}
-                    </p>
-                  </div> */}
-                </div>
-                <div className="right">
-                  {item?.isAddedToCart ? (
-                    <div className="right_btn">
-                      <Button
-                        disableRipple
-                        disableFocusRipple
-                        disableElevation
-                        sx={{ all: 'unset' }}
-                        className={`${
-                          btnDisabled && ' qtn_btn_disabled '
-                        } qtn_btn`}
-                      >
-                        <img
-                          src={SVGS.MinusIconWhite}
-                          onClick={() => onDecrement(item?.lineInOrder)}
-                        />
-                        {item?.addedQty}
-                        <img
-                          src={SVGS.PlusIconWhite}
-                          onClick={() => onIncrement(item?.lineInOrder)}
-                        />
-                      </Button>
-                    </div>
-                  ) : (
-                    <div className="right_btn">
-                      <Button
-                        disableRipple
-                        disableFocusRipple
-                        disableElevation
-                        sx={{ all: 'unset' }}
-                        className={`${
-                          btnDisabled && ' addToCart_disabled '
-                        } addToCart`}
-                        onClick={() => onAddToCart(item)}
-                      >
-                        {getCampaignDetailsResponse?.data?.data?.type ===
-                        'ORDER'
-                          ? 'Add'
-                          : 'Select'}
-                      </Button>
-                    </div>
-                  )}
-                </div>
-              </div>
-            );
-          })
+          <ProductCatalogue
+            listData={listData}
+            categories={categories}
+            btnDisabled={btnDisabled}
+            onDecrement={onDecrement}
+            onIncrement={onIncrement}
+            onAddToCart={onAddToCart}
+          />
         )}
       </div>
+      {listProductsAPIResponse?.isLoading && pageNo !== 1 && (
+        <div className="catalogue_loading_small">
+          <LoadingSpinner size={'small'} />
+        </div>
+      )}
       {/* main section end  */}
       {/* footer section start */}
-      {!getCartAPIResponse?.isFetching &&
+      {!getCartAPIResponse?.isLoading &&
         orderSummary?.skuCount &&
         orderSummary?.skuCount !== 0 && (
           <div className="catalogue_footer_sec">

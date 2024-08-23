@@ -24,7 +24,8 @@ export const InviteLoadingScreen: React.FC = () => {
   const orderId = searchParams.get('poFileId') || searchParams.get('orderId');
   const invoiceId = searchParams.get('invoiceId');
   const campaignId = searchParams.get('campaignId');
-  const catalogue = searchParams.get('showCatalogue');
+  const pricelistId = searchParams.get('pricelistId');
+  const target = searchParams.get('target');
   const docNumbers = [
     ...searchParams.getAll('docNumbers'),
     ...searchParams.getAll('docNumber'),
@@ -71,11 +72,12 @@ export const InviteLoadingScreen: React.FC = () => {
                 .map((docNumber) => `docNumbers=${docNumber}`)
                 .join('&')}`
             );
-          else if (campaignId)
-            navigate(`${WEBROUTES.CAMPAIGN}/${campaignId}`);
-          else if (catalogue)
-            navigate(`${WEBROUTES.CATALOGUE}`)
-          else navigate(WEBROUTES.ERROR_SCREEN);
+          else if (campaignId) navigate(`${WEBROUTES.CAMPAIGN}/${campaignId}`);
+          else if (pricelistId)
+            navigate(`${WEBROUTES.PRICELIST}/${pricelistId}`);
+          else if (target) {
+            if (target === 'catalog') navigate(`${WEBROUTES.CATALOGUE}`);
+          } else navigate(WEBROUTES.ERROR_SCREEN);
 
           // Now you can work with the responseData object
           // For example, you can access its properties like responseData.propertyName
