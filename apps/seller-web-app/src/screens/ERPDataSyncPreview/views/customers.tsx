@@ -157,7 +157,10 @@ export const Customers: React.FC<CustomersProps> = ({
         </span>
         <DropDown
           master="Customers"
-          disabled={erpBatchStatus === 'COMPLETED'}
+          disabled={
+            erpBatchStatus === 'COMPLETED' ||
+            item?.mapping_status === 'EXISTING'
+          }
           selectedValue={
             isMapped
               ? mappedTo?.firmName
@@ -205,12 +208,12 @@ export const Customers: React.FC<CustomersProps> = ({
     );
   };
 
-  const renderCheckbox = (item: BulkImportDataRecord, disabled: boolean) => {
+  const renderCheckbox = (item: BulkImportDataRecord) => {
     let onCheck = undefined;
-    let filter = 'grayscale(1)';
+    let opacity = 0.5;
     if (erpBatchStatus !== 'COMPLETED' && item?.mapping_status !== 'EXISTING') {
       onCheck = () => toggleSelection(item);
-      filter = 'none';
+      opacity = 1;
     }
     return (
       <img
@@ -224,7 +227,7 @@ export const Customers: React.FC<CustomersProps> = ({
         onClick={onCheck}
         style={{
           padding: '0px 32px',
-          filter: filter,
+          opacity: opacity,
         }}
       />
     );
@@ -363,7 +366,7 @@ export const Customers: React.FC<CustomersProps> = ({
 
       return {
         sNo: getCustomersPreviewAPIResponse?.data?.startRecord + index,
-        updateData: renderCheckbox(item, false),
+        updateData: renderCheckbox(item),
         firmName: getFirmNameWithDropdown(item, isMapped, mappedTo),
         customerId: (
           <TextPair
@@ -579,7 +582,8 @@ export const Customers: React.FC<CustomersProps> = ({
           }}
         />
       </div>
-      {getCustomersPreviewAPIResponse?.isFetching ? (
+      {getCustomersPreviewAPIResponse?.isFetching ||
+      getCustomersPreviewAPIResponse?.isLoading ? (
         <TableSkeleton columnCount={5} />
       ) : getCustomersPreviewAPIResponse?.isSuccess ? (
         getCustomersPreviewAPIResponse?.data?.records?.length !== 0 ? (
@@ -636,11 +640,11 @@ export const Customers: React.FC<CustomersProps> = ({
             />
           </>
         )
-      ) : (
+      ) : getCustomersPreviewAPIResponse?.isError ? (
         <div className="erp-error-screen">
           <span style={theme.fontConfig.regular}>Something went wrong!</span>
         </div>
-      )}
+      ) : null}
       <CustomerListDrawer
         open={openCustomerListDrawer?.open}
         onClose={() =>
