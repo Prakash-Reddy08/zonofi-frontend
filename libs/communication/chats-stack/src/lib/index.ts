@@ -1,7 +1,6 @@
 export * from './helpers';
 export * from './types';
 export * from './chat';
-export * from './message-input';
 export * from './message-list';
 export * from './assign-team-member-drop-down';
 export * from './forward-message';

@@ -1,5 +1,4 @@
 import { ChannelMetadataObject, ObjectCustom } from 'pubnub';
-import { UserEntity } from '@zonofi/pubnub-common';
 
 export type Themes =
   | 'light'
@@ -12,10 +11,6 @@ export type Themes =
 export type ChannelEntity = ChannelMetadataObject<ObjectCustom>;
 
 export type ChannelEntityWithMembership = ChannelEntity & {
-  membership?: ObjectCustom;
-};
-
-export type UserEntityWithMembership = UserEntity & {
   membership?: ObjectCustom;
 };
 
