@@ -26,7 +26,6 @@ import {
   useLazyGetInvoiceParsedDataQuery,
   getSelectedPrincipalAccount,
   openZoeyDrawer,
-  getSelectedThreadCustomer,
 } from '@zonofi/seller-rtk-store';
 import { Drawer, Skeleton } from '@mui/material';
 import { ChatActionCardSkeleton } from '../../cards/chat-action-card-skeleton';
@@ -109,13 +108,6 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
     title: '',
     msg: '',
   });
-
-  const selectedCustomer = useAppSelector(getSelectedThreadCustomer);
-  const isActive = selectedCustomer?.data
-    ? selectedCustomer?.data?.isActive === 1
-      ? true
-      : false
-    : true;
 
   const [uploadedFiles, setUploadedFiles] = useState<FileUploadOutput[]>([]);
 
@@ -746,7 +738,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
                 <button
                   style={theme.fontConfig.semiBold}
                   onClick={() => {
-                    if (isActive) {
+                    if (!currentChannel?.isLockedCustomer) {
                       onCreateInvoiceBtnClick();
                     } else {
                       setToastMsg({

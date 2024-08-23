@@ -46,11 +46,9 @@ import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
 import {
   addCustomerList,
-  getSearchedList,
   updatePatyAccountBook,
   updateInviteId,
   addRemindersData,
-  updateSelectedThreadCustomer,
   updateInvoices,
   updateVisits,
   updateMessageHistory,
@@ -151,17 +149,6 @@ export const customersApi = Api.injectEndpoints({
           url: `customers/${workspaceId}?${queryParams}`,
           method: 'GET',
         };
-      },
-      async onQueryStarted(id, { dispatch, queryFulfilled }) {
-        try {
-          dispatch(
-            updateSelectedThreadCustomer({ isLoading: true, data: null })
-          );
-          const { data } = await queryFulfilled;
-          dispatch(getSearchedList(data));
-        } catch (err) {
-          console.log(err, 'dispatchErr');
-        }
       },
     }),
     getCustomerPartyAccount: builder.query<

@@ -1,4 +1,5 @@
 import { MessagePayload } from '@zonofi/common';
+import { CustomerData } from '../customers';
 
 export interface AddChannelMemberRequest {
   userId: string;
@@ -192,6 +193,9 @@ export interface ChannelDetails {
   status?: boolean;
   sellerWorkspaceId?: string;
   unreadCount?: number;
+  isLockedCustomer?: boolean;
+  customerInfo?: CustomerData;
+  customerIsLoading?: boolean;
 }
 
 export interface CustomerTeam {

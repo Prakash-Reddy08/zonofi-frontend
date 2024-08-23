@@ -26,7 +26,6 @@ import {
   actionToastContent,
   updateActionToastData,
   MultiToastType,
-  getSelectedThreadCustomer,
 } from '@zonofi/seller-rtk-store';
 import InputLabel from '@mui/material/InputLabel';
 import MenuItem from '@mui/material/MenuItem';
@@ -87,13 +86,6 @@ export const ChatActionsLedgersDrawer: React.FC<
   const columnConfig = useAppSelector(
     getConfigByTableKey('chatActionSendLedger')
   );
-
-  const selectedCustomer = useAppSelector(getSelectedThreadCustomer);
-  const isActive = selectedCustomer?.data
-    ? selectedCustomer?.data?.isActive === 1
-      ? true
-      : false
-    : true;
 
   React.useEffect(() => {
     if (postBotMessageAPIResponse.isSuccess) {
@@ -302,7 +294,7 @@ export const ChatActionsLedgersDrawer: React.FC<
             style={theme.fontConfig.semiBold}
             disabled={postBotMessageAPIResponse?.isLoading}
             onClick={() => {
-              if (isActive) {
+              if (!currentChannel?.isLockedCustomer) {
                 const formData = new FormData();
                 formData.append(
                   'activity',

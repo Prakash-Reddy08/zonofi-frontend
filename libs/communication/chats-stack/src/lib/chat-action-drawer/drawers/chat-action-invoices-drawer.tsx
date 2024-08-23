@@ -24,7 +24,6 @@ import {
   useAppSelector,
   useDownloadOrderInvoiceMutation,
   useLazyGetInvoiceListQuery,
-  getSelectedThreadCustomer,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -45,7 +44,7 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
   const { theme } = React.useContext(ThemeContext);
 
   const currentChannel = useAppSelector(getCurrentChannel);
-  const { customerId } = currentChannel || {};
+  const { customerId, isLockedCustomer } = currentChannel || {};
   const workspaceId = useAppSelector(getWorkspaceId);
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const pagination = useAppSelector(getPaginationKey);
@@ -63,13 +62,6 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
   const [invoiceListAPI, invoiceListAPIResponse] = useLazyGetInvoiceListQuery();
   const [downloadInvoiceAPI, downloadInvoiceAPIResponse] =
     useDownloadOrderInvoiceMutation();
-
-  const selectedCustomer = useAppSelector(getSelectedThreadCustomer);
-  const isActive = selectedCustomer?.data
-    ? selectedCustomer?.data?.isActive === 1
-      ? true
-      : false
-    : true;
 
   const [toastMsg, setToastMsg] = useState<TostMsg>({
     toast: false,
@@ -324,7 +316,7 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
               <button
                 style={theme.fontConfig.semiBold}
                 onClick={() => {
-                  if (isActive) {
+                  if (!isLockedCustomer) {
                     publishMessage(MessageType.INVOICE_LIST, messageData);
                     onCloseActionDrawer();
                   } else {

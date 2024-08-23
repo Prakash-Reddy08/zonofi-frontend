@@ -28,7 +28,6 @@ import {
   useGetLoggedInUserType,
   useUpdateCampaignMutation,
   CampaignItem,
-  getSelectedThreadCustomer,
 } from '@zonofi/seller-rtk-store';
 import uuid from 'react-native-uuid';
 import { ChatDrawerForViewCampaign } from './chat-drawer-view-campaigns';
@@ -150,13 +149,6 @@ export const ChatDrawerForCreateCampaign: React.FC<
     setUploadedFileDetails(undefined);
     setFileUploaded(false);
   };
-
-  const selectedCustomer = useAppSelector(getSelectedThreadCustomer);
-  const isActive = selectedCustomer?.data
-    ? selectedCustomer?.data?.isActive === 1
-      ? true
-      : false
-    : true;
 
   const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
   React.useEffect(() => {
@@ -1131,7 +1123,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
             cursor: isContinueEnable ? 'pointer' : 'default',
           }}
           onClick={() => {
-            if (isActive) {
+            if (!currentChannel?.isLockedCustomer) {
               if (isContinueEnable) {
                 if (activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW) {
                   setActiveScreen(ActiveCampaignView.PRODUCT_SELECT_VIEW);
