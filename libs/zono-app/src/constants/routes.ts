@@ -82,4 +82,5 @@ export const ZONOAPPROUTES = {
   LIST_SEARCH_SCREEN: 'ListSearchScreen',
   ORDER_PROCESS_SCREEN: 'OrderProcessScreen',
   SEND_LEDGER_SCREEN: 'SendLedgerScreen',
+  SEND_CAMPAIGN_LIST_SCREEN: 'SendCampaignListScreen',
 } as const;

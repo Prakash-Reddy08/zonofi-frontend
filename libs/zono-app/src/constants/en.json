@@ -895,5 +895,6 @@
   "BROWSE_CATALOGUE": "Browse catalogue & order",
   "SEND_LEDGER": "Send Ledger",
   "CHANGE": "Change",
-  "X": "X"
+  "X": "X",
+  "SEND_CAMPAIGN": "Send Campaign"
 }
