@@ -900,5 +900,8 @@
   "NEW_CAMPAIGN": "New Campaign",
   "CREATE_CAMPAIGN": "Create Campaign",
   "NO_CAMPAIGN": "No campaign yet!",
-  "NO_CAMPAIGN_SUB": "No campaign has been created yet. Please create a campaign and send it to the customer."
+  "NO_CAMPAIGN_SUB": "No campaign has been created yet. Please create a campaign and send it to the customer.",
+  "CAMPAIGN_DETAILS": "CAMPAIGN DETAILS",
+  "ACCEPTED_FILE": "Accepted file formats: PNG and JPEG. Maximum file size: 5MB. Minimum image dimensions: 1280px * 720px",
+  "UPLOAD_IMAGE": "Upload Image"
 }
