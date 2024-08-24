@@ -42,6 +42,7 @@ export enum PnGcmMessageType {
 
 export enum ChatActionType {
   SEND_PRICES = 'Send Prices',
+  SEND_PRICE_LIST = 'Send Price List',
   SEND_SCHEMES = 'Send Schemes',
   SEND_ORDERS = 'Send Orders',
   SEND_INVOICES = 'Send Invoices',

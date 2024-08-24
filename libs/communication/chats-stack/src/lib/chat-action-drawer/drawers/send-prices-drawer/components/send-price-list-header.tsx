@@ -1,0 +1,53 @@
+import {
+  closeChatActionDrawer,
+  dispatch,
+  getChatActionDrawer,
+  getCurrentChannel,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import { ScreenStepper, ThemeContext, colors } from '@zonofi/shared';
+import * as React from 'react';
+import { Avatar } from '../../../../avatar';
+import { COMMS_SVGS } from '@zonofi/communication-components';
+
+export interface ISendPriceListHeaderProps {}
+
+export default function SendPriceListHeader(props: ISendPriceListHeaderProps) {
+  const actionDrawer = useAppSelector(getChatActionDrawer);
+  const { theme } = React.useContext(ThemeContext);
+  const currentChannel = useAppSelector(getCurrentChannel);
+  const { id, channelName, emojiId, customerId } = currentChannel || {};
+
+  const onCloseActionDrawer = () => {
+    dispatch(closeChatActionDrawer());
+  };
+  return (
+    <div className="chat-acion-send-price-list-header">
+      <div style={{ display: 'flex', flexDirection: 'column' }}>
+        <div
+          className="title"
+          style={{
+            display: 'flex',
+            flexDirection: 'row',
+            alignItems: 'center',
+          }}
+        >
+          <span className="semi-bold-16">Send Prices to</span>
+          <span className="sub-heading semi-bold-16">
+            <Avatar size="mini" title={channelName} id={id} emoji={emojiId} />
+            {` ${channelName}`}
+          </span>
+        </div>
+        <ScreenStepper
+          steps={['Select Products', 'Set Pricing', 'Config & Message Preview']}
+          activeStep={'Select Products'}
+        />
+      </div>
+      <COMMS_SVGS.CloseCross
+        color={colors.gray.primary}
+        onClick={onCloseActionDrawer}
+        style={{ cursor: 'pointer' }}
+      />
+    </div>
+  );
+}
