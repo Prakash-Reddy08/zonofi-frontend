@@ -1,6 +1,7 @@
 import {
   Conversation,
   useCreateIssueThread,
+  useGetChannelDetails,
   useGetCurrentChannelData,
 } from '@zonofi/chats-native';
 import { ChatActionType, MessageEnvelope } from '@zonofi/common';
@@ -10,13 +11,11 @@ import {
   dispatch,
   getChatActionDrawer,
   getSelectedPrincipalAccount,
-  store,
   updateCurrentChannel,
   updateSelectedPrincipal,
   useAppSelector,
   getSelectedMessage,
   useGetLoggedInUserType,
-  getWorkspaceId,
   updateSelectedMessage,
   updateShowLoader,
 } from '@zonofi/seller-rtk-store';
@@ -26,7 +25,6 @@ import {
   InviteUserType,
   Strings,
   ZONOAPPROUTES,
-  useFetchChannelDetails,
 } from '@zonofi/zono-app';
 import { ThreadsStackNavProps } from '../../navigation';
 import React, { useEffect } from 'react';
@@ -37,15 +35,17 @@ export const ConversationScreen: React.FC<
   const ref = React.useRef<ConversationModalRef>(null);
 
   // Hooks
-  const { sellerWorkspaceId, type } = useGetCurrentChannelData();
+  const { type } = useGetCurrentChannelData();
   const loggedInUser = useGetLoggedInUserType();
-  const { fetchChannelDetails } = useFetchChannelDetails();
+  const { getChannelDetails } = useGetChannelDetails({
+    onSuccess: () => onCloseModal(),
+    onError: () => onCloseModal(),
+  });
 
   // Selectors
   const chatActions = useAppSelector(getChatActionDrawer);
-  const { open, type: actionType, customerId, entityId } = chatActions;
+  const { open, type: actionType, entityId, customerId } = chatActions;
   const { action, envelope } = useAppSelector(getSelectedMessage) || {};
-  const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
   // Derived State
@@ -59,15 +59,7 @@ export const ConversationScreen: React.FC<
 
   const { issueByDistributor } = useCreateIssueThread(
     envelope as MessageEnvelope,
-    (id = '') => {
-      fetchChannelDetails(
-        id,
-        workspaceId,
-        sellerWorkspaceId || workspaceId,
-        () => onCloseModal(),
-        () => onCloseModal()
-      );
-    }
+    (id = '') => getChannelDetails(id)
   );
 
   useEffect(() => {
@@ -84,28 +76,14 @@ export const ConversationScreen: React.FC<
           });
           break;
         case ChatActionType.CREATE_INVOICE:
-          //@ts-ignore
-          navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
-            screen: ZONOAPPROUTES.UPLOAD_INVOICE_SCREEN,
-            params: {
-              customerId,
-              orderId: entityId,
-              orderNumber: entityId,
-            },
-          });
+        case ChatActionType.CREATE_INVOICE_ACTION:
+          ref?.current?.onUploadInvoice();
           break;
         case ChatActionType.VIEW_INVOICE:
           //@ts-ignore
           navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
             screen: ZONOAPPROUTES.INVOICE_DETAILS_SCREEN,
             params: { id: entityId },
-          });
-          break;
-        case ChatActionType.CREATE_INVOICE_ACTION:
-          //@ts-ignore
-          navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
-            screen: ZONOAPPROUTES.UPLOAD_INVOICE_SCREEN,
-            params: { customerId },
           });
           break;
         case ChatActionType.SEND_PRICES:
@@ -138,9 +116,22 @@ export const ConversationScreen: React.FC<
         case ChatActionType.SEND_ORDERS:
           ref?.current?.onCreateOrder();
           break;
+        case ChatActionType.SEND_LEDGER:
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+            screen: ZONOAPPROUTES.SEND_LEDGER_SCREEN,
+          });
+          break;
+        case ChatActionType.SEND_CAMPAIGNS:
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+            screen: ZONOAPPROUTES.SEND_CAMPAIGN_LIST_SCREEN,
+          });
+          break;
         default:
           break;
       }
+      dispatch(closeChatActionDrawer());
     }
   }, [open, actionType, entityId, customerId]);
 
@@ -152,7 +143,9 @@ export const ConversationScreen: React.FC<
   useEffect(() => {
     switch (action) {
       case 'delete':
-        ref?.current?.onDeleteMessage();
+      case 'confirm_payment':
+      case 'reject_payment':
+        ref?.current?.openWarningModal();
         break;
       case 'forward':
         ref?.current?.onForwardMessage();
@@ -167,19 +160,16 @@ export const ConversationScreen: React.FC<
     }
   }, [action]);
 
-  const onUpdateSelectedPrincipal = () => {
-    dispatch(
-      updateSelectedPrincipal({
-        ...selectedPrincipal,
-        inviteId: '',
-        principalWorkspaceId: '',
-        spaceName: '',
-      })
-    );
-  };
   const onGoBack = () => {
-    if (isDistributor && isCustomerThread) {
-      onUpdateSelectedPrincipal();
+    if (isDistributor || isCustomerThread) {
+      dispatch(
+        updateSelectedPrincipal({
+          ...selectedPrincipal,
+          inviteId: '',
+          principalWorkspaceId: '',
+          spaceName: '',
+        })
+      );
     }
     dispatch(updateCurrentChannel(''));
     dispatch(closeChatActionDrawer());
@@ -190,10 +180,11 @@ export const ConversationScreen: React.FC<
   return (
     <>
       <Conversation
-        onOpenDetails={() =>
+        onOpenDetails={() => {
+          dispatch(closeChatActionDrawer());
           //@ts-ignore
-          navigation.navigate(ZONOAPPROUTES.THREAD_DETAILS)
-        }
+          navigation.navigate(ZONOAPPROUTES.THREAD_DETAILS);
+        }}
         onGoBack={onGoBack}
         navigateToIssueThread={(threadId) =>
           dispatch(updateCurrentChannel(threadId))
@@ -201,7 +192,9 @@ export const ConversationScreen: React.FC<
       />
       <ConversationModalGroup
         ref={ref}
+        action={action}
         envelope={envelope as MessageEnvelope}
+        navigation={navigation}
       />
     </>
   );

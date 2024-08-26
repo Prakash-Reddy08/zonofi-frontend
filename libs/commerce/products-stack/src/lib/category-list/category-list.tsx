@@ -12,6 +12,7 @@ import {
   ColumnKey,
   CategoryFilterItem,
   addListInputItems,
+  mapDataToInputItems,
 } from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
@@ -86,17 +87,6 @@ export const CategoryList: React.FC<CategoryListProps> = ({
   const [warningMessage, setWarningMessage] = useState('');
   const [selectedId, setSelectedId] = useState<number>();
 
-  const mapDataToInputItems = (
-    data: any,
-    idKey: any,
-    valueKey: any,
-    selected?: any
-  ) =>
-    data?.map((x: any) => ({
-      id: x[idKey],
-      value: x[valueKey],
-      selected: selected ?? false,
-    }));
   const categoryInputItems = mapDataToInputItems(
     categoryFilters,
     'categoryCode',

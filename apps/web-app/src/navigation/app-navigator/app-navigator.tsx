@@ -31,7 +31,12 @@ import {
   OrderDetailsScreen,
   ViewInvoiceScreen,
   ReviewInvoicesScreen,
+  CatalogueScreen,
+  OrderSuccessfull,
+  CampaignCartScreen,
+  Opps,
 } from '../../screens';
+
 import {
   getIsAuthenticated,
   isGuestAuthenticated,
@@ -43,6 +48,14 @@ export const AppNavigator = () => {
     <BrowserRouter>
       <Routes>
         <Route path="*" element={<ErrorScreen />} />
+        <Route
+            path={WEBROUTES.ORDER_SUCCESSFULL}
+            element={<OrderSuccessfull />}
+          />
+        <Route
+            path={WEBROUTES.OPPS}
+            element={<Opps />}
+          />  
         {/* <Route path="/" element={<VendorScreen />} /> */}
         <Route
           path={WEBROUTES.MOBILE_NUMBER_CHANGE}
@@ -112,6 +125,21 @@ export const AppNavigator = () => {
           <Route
             path={WEBROUTES.REVIEW_INVOICES}
             element={<ReviewInvoicesScreen />}
+          />
+          <Route path={WEBROUTES.CAMPAIGN} element={<CatalogueScreen />}>
+            <Route path=":campaignId" element={<CatalogueScreen />} />
+          </Route>
+          <Route path={WEBROUTES.PRICELIST} element={<CatalogueScreen />}>
+            <Route path=":pricelistId" element={<CatalogueScreen />} />
+          </Route>
+          <Route path={WEBROUTES.CATALOGUE} element={<CatalogueScreen />} />
+          {/* <Route
+            path={WEBROUTES.CAMPAIGN_CART}
+            element={<CampaignCartScreen />}
+          /> */}
+          <Route
+            path={WEBROUTES.ORDER_SUCCESSFULL}
+            element={<OrderSuccessfull />}
           />
         </Route>
       </Routes>

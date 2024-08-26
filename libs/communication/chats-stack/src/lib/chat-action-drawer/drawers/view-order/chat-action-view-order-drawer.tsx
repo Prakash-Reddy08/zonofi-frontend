@@ -438,30 +438,30 @@ export const ChatActionViewOrderDrawer: React.FC<{
     'sales_order_write',
   ]);
 
-  const isUserAllowedToUpdatePrice = useGetIsUserPermitted([
-    'sales_order_price_edit',
-  ]);
+   const isUserAllowedToUpdatePrice = useGetIsUserPermitted([
+     'sales_order_price_edit',
+   ]);
 
-  const allowEdit = useMemo(() => {
-    if (
-      ['distributor', 'sales'].includes(loggedInUser) &&
-      data?.status === OrderStatusEnum.ADDING_ITEMS
-    ) {
-      return isUserAllowedToUpdatePrice;
-    }
-    if (
-      !['distributor', 'sales'].includes(loggedInUser) &&
-      [OrderStatusEnum.ADDING_ITEMS, 'Submitted'].includes(data?.status)
-    ) {
-      return isUserAllowedToUpdatePrice;
-    }
-    return false;
-  }, [
-    loggedInUser,
-    data?.status,
-    isCustomerPermittedToCreateOrder,
-    isCFAPermittedToCreateOrder,
-  ]);
+   const allowEdit = useMemo(() => {
+     if (
+       ['distributor', 'sales'].includes(loggedInUser) &&
+       data?.status === OrderStatusEnum.ADDING_ITEMS
+     ) {
+       return isUserAllowedToUpdatePrice;
+     }
+     if (
+       !['distributor', 'sales'].includes(loggedInUser) &&
+       [OrderStatusEnum.ADDING_ITEMS, 'Submitted'].includes(data?.status)
+     ) {
+       return isUserAllowedToUpdatePrice;
+     }
+     return false;
+   }, [
+     loggedInUser,
+     data?.status,
+     isCustomerPermittedToCreateOrder,
+     isCFAPermittedToCreateOrder,
+   ]);
 
   const isLoading = useMemo(() => {
     return fetchOrderResponse?.isLoading || fetchPoFileResponse?.isLoading;

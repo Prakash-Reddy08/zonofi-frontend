@@ -234,7 +234,7 @@ export const ThreadOrders: React.FC<ThreadOrdersProps> = ({ goBack }) => {
     if (channel?.customerId) {
       fetch(getOrderListPyload(selectedPrincipal, channel));
     }
-  }, [channel]);
+  }, [channel?.id]);
 
   useEffect(() => {
     if (response?.data?.order) {

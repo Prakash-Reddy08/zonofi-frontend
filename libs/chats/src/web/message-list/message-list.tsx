@@ -42,9 +42,10 @@ export const MessageList: React.FC<MessageListProps> = ({
   const handleScroll = () => {
     if (listRef.current) {
       const { scrollTop, scrollHeight, clientHeight } = listRef.current;
-      console.log('handleScroll', scrollTop, scrollHeight, clientHeight);
       if (scrollTop < -1) {
         setScrolledBottom(false);
+      } else {
+        toBottom();
       }
       if (scrollHeight + scrollTop <= clientHeight + 10) {
         setLoadMore(true);

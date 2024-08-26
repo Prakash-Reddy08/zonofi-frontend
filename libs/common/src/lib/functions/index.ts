@@ -9,3 +9,5 @@ export * from './hash';
 export * from './title-truncate';
 export * from './datetime-from-token';
 export * from './copy-text';
+export * from './get-name-initials';
+export * from './element-in-view-port';

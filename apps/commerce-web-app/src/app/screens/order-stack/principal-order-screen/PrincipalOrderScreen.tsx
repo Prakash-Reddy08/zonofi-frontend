@@ -8,7 +8,6 @@ import {
   TableSkeleton,
 } from '@zonofi/shared';
 
-
 import React, { useContext, useState, useEffect } from 'react';
 import { View } from 'react-native';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
@@ -36,7 +35,6 @@ import {
   useGetLoggedInUserType,
   getSelectedFilterIds,
   ListInputItemOptions,
-  
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import {
@@ -208,6 +206,9 @@ export const PrincipalOrderScreen: React.FC = () => {
           status: getSelectedIds(ListInputItemOptions.orderStatus),
           customerIds: getSelectedIds(ListInputItemOptions.customers),
           importSource: getSelectedIds(ListInputItemOptions.importSource)[0],
+          tagIds: getSelectedIds(ListInputItemOptions.Ztag)?.map((tagId) =>
+            Number(tagId)
+          ),
         },
         skip: pageNo,
       },
@@ -254,6 +255,9 @@ export const PrincipalOrderScreen: React.FC = () => {
           status: ['SubmittedByCustomer'],
           customerIds: getSelectedIds(ListInputItemOptions.customers),
           importSource: getSelectedIds(ListInputItemOptions.importSource)[0],
+          tagIds: getSelectedIds(ListInputItemOptions.Ztag)?.map((tagId) =>
+            Number(tagId)
+          ),
         },
         skip: pageNo,
       },
@@ -300,6 +304,9 @@ export const PrincipalOrderScreen: React.FC = () => {
           status: [OrderStatusEnum.ADDING_ITEMS],
           customerIds: getSelectedIds(ListInputItemOptions.customers),
           importSource: getSelectedIds(ListInputItemOptions.importSource)[0],
+          tagIds: getSelectedIds(ListInputItemOptions.Ztag)?.map((tagId) =>
+            Number(tagId)
+          ),
         },
         skip: pageNo,
       },
@@ -474,6 +481,9 @@ export const PrincipalOrderScreen: React.FC = () => {
         status: getSelectedIds(ListInputItemOptions.orderStatus),
         customerIds: getSelectedIds(ListInputItemOptions.customers),
         importSource: getSelectedIds(ListInputItemOptions.importSource)[0],
+        tagIds: getSelectedIds(ListInputItemOptions.Ztag)?.map((tagId) =>
+          Number(tagId)
+        ),
       },
     };
     fetchOrderFilters(body);
@@ -587,6 +597,7 @@ export const PrincipalOrderScreen: React.FC = () => {
                 ListInputItemOptions.orderStatus,
                 ListInputItemOptions.customers,
                 ListInputItemOptions.importSource,
+                ListInputItemOptions.Ztag,
               ],
               stringInputItemOptions: [],
             }}
@@ -708,11 +719,12 @@ export const PrincipalOrderScreen: React.FC = () => {
         </View>
         {selectedOrderIds?.length > 0 && (
           <OrderTag
-          orderRes="" itemProp={selectedOrderIds} fetchOrderRes={fetchCfaOrdersList}
+            orderRes={[]}
+            itemProp={selectedOrderIds}
+            fetchOrderRes={fetchCfaOrdersList}
             isFooter={true}
           />
         )}
-       
       </LinearGradientCard>
     </View>
   );

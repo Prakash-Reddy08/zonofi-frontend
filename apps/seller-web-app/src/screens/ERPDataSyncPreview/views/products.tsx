@@ -49,6 +49,8 @@ export const Products: React.FC<ProductsProps> = ({
   const erpBatchStatus = params?.get('status');
   const { theme } = useContext(ThemeContext);
 
+  const [pageSize, setPageSize] = useState(20);
+  const [pageNo, setPageNo] = useState(1);
   const [editedRecords, setEditedRecords] = useState<
     Record<string, BulkImportDataRecord>
   >({});
@@ -65,6 +67,11 @@ export const Products: React.FC<ProductsProps> = ({
     useLazyGetBulkImportDataQuery();
   const [updateRecordAPI, updateRecordAPIResponse] =
     useErpUploadBatchUpdateMutation();
+
+  const onSelectPage = (pageSize: number) => {
+    setPageSize(pageSize);
+    setPageNo(1);
+  };
 
   const columns = useReactTableCell(
     ERPDataSyncProductConfig,
@@ -148,7 +155,10 @@ export const Products: React.FC<ProductsProps> = ({
         </span>
         <DropDown
           master="Products"
-          disabled={erpBatchStatus === 'COMPLETED'}
+          disabled={
+            erpBatchStatus === 'COMPLETED' ||
+            item?.mapping_status === 'EXISTING'
+          }
           selectedValue={
             isMapped
               ? mappedTo?.name
@@ -201,6 +211,12 @@ export const Products: React.FC<ProductsProps> = ({
   };
 
   const renderCheckbox = (item: BulkImportDataRecord, disabled: boolean) => {
+    let onCheck = undefined;
+    let opacity = 0.5;
+    if (erpBatchStatus !== 'COMPLETED' && item?.mapping_status !== 'EXISTING') {
+      onCheck = () => toggleSelection(item);
+      opacity = 1;
+    }
     return (
       <img
         alt="checkbox"
@@ -210,10 +226,10 @@ export const Products: React.FC<ProductsProps> = ({
             ? SHARED_SVGS.CheckBoxZonoBlue
             : SHARED_SVGS.CheckBoxDefault
         }
-        onClick={() => erpBatchStatus !== 'COMPLETED' && toggleSelection(item)}
+        onClick={onCheck}
         style={{
           padding: '0px 32px',
-          filter: erpBatchStatus !== 'COMPLETED' ? 'none' : 'grayscale(1)',
+          opacity: opacity,
         }}
       />
     );
@@ -358,7 +374,7 @@ export const Products: React.FC<ProductsProps> = ({
       }
 
       return {
-        sNo: index + 1,
+        sNo: getProductsPreviewAPIResponse?.data?.startRecord + index,
         updateData: renderCheckbox(item, false),
         productName: getProductDetails(item, isMapped, mappedTo),
         sku: (
@@ -367,13 +383,9 @@ export const Products: React.FC<ProductsProps> = ({
             secondText={isMapped ? mappedTo?.sku : 'N/A'}
           />
         ),
-        buyingPrice: getPrice(
+        sellingPrice: getPrice(
           item?.productVariants_listPrice / 100,
           isMapped ? mappedTo?.buyingPrice / 100 || 0 : 0
-        ),
-        sellingPrice: getPrice(
-          Number(item?.productVariants_PTR),
-          isMapped ? mappedTo?.sellingPrice / 100 || 0 : 0
         ),
         margin: getPrice(0, 0),
         packSize: (
@@ -487,17 +499,18 @@ export const Products: React.FC<ProductsProps> = ({
   }, [getProductsPreviewAPIResponse, editedRecords]);
 
   const disableConfirmBtn = useMemo(() => {
-    let processedAnyRecord = true;
-    for (let item of getProductsPreviewAPIResponse?.data?.records || []) {
-      if (editedRecords[item?.id]) {
-        item = editedRecords[item?.id];
-      }
-      if (item?.toBeProcessed) {
-        processedAnyRecord = false;
-        break;
-      }
-    }
-    return processedAnyRecord;
+    // let processedAnyRecord = true;
+    // for (let item of getProductsPreviewAPIResponse?.data?.records || []) {
+    //   if (editedRecords[item?.id]) {
+    //     item = editedRecords[item?.id];
+    //   }
+    //   if (item?.toBeProcessed) {
+    //     processedAnyRecord = false;
+    //     break;
+    //   }
+    // }
+    // return processedAnyRecord;
+    return false;
   }, [editedRecords, getProductsPreviewAPIResponse]);
 
   useEffect(() => {
@@ -506,12 +519,12 @@ export const Products: React.FC<ProductsProps> = ({
         uploadBatchId: uploadBatchId,
         params: {
           entity: 'PRODUCT_MASTER',
-          pageNo: 1,
-          pageSize: 20,
+          pageNo: pageNo,
+          pageSize: pageSize,
         },
       });
     }
-  }, []);
+  }, [uploadBatchId, pageNo, pageSize]);
 
   useEffect(() => {
     if (updateRecordAPIResponse?.isSuccess) {
@@ -537,7 +550,20 @@ export const Products: React.FC<ProductsProps> = ({
         <CustomHeader
           customHeight={50}
           left={['heading']}
-          right={[]}
+          right={['pagination']}
+          pagination={{
+            startRecord: getProductsPreviewAPIResponse?.data?.startRecord ?? 0,
+            endRecord: getProductsPreviewAPIResponse?.data?.endRecord ?? 0,
+            totalRecords:
+              getProductsPreviewAPIResponse?.data?.totalRecords ?? 0,
+            pageNo: pageNo,
+            setPageNo: setPageNo,
+            lastPage: Math.ceil(
+              getProductsPreviewAPIResponse?.data?.totalRecords / pageSize
+            ),
+            setPageSize: onSelectPage,
+            pageSize: pageSize,
+          }}
           heading={{ text: 'Products' }}
           subHeading={{
             text: 'Please map these below products with the Zotok products for synchronization and better experience.',
@@ -546,7 +572,8 @@ export const Products: React.FC<ProductsProps> = ({
         />
       </div>
       <div className="invoice-table">
-        {getProductsPreviewAPIResponse?.isFetching ? (
+        {getProductsPreviewAPIResponse?.isFetching ||
+        getProductsPreviewAPIResponse?.isLoading ? (
           <TableSkeleton columnCount={5} />
         ) : getProductsPreviewAPIResponse?.isSuccess ? (
           getProductsPreviewAPIResponse?.data?.records?.length !== 0 ? (
@@ -584,15 +611,29 @@ export const Products: React.FC<ProductsProps> = ({
               />
             </>
           ) : (
-            <div className="erp-error-screen">
-              <span style={theme.fontConfig.regular}>No records found</span>
-            </div>
+            <>
+              <div className="erp-error-screen">
+                <span style={theme.fontConfig.regular}>No records found</span>
+              </div>
+              <Footer
+                firstButtonText={
+                  erpBatchStatus === 'COMPLETED'
+                    ? 'Next'
+                    : isSkip
+                    ? 'Please wait...'
+                    : 'Skip'
+                }
+                onClickFirstButton={() => onSkip()}
+                isBtnsDisabled={isSkip}
+                secondButtonDisabled={disableConfirmBtn}
+              />
+            </>
           )
-        ) : (
+        ) : getProductsPreviewAPIResponse?.isError ? (
           <div className="erp-error-screen">
             <span style={theme.fontConfig.regular}>Something went wrong!</span>
           </div>
-        )}
+        ) : null}
       </div>
 
       <ProductListDrawer

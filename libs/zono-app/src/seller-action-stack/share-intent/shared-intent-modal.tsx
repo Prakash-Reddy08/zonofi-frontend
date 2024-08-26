@@ -12,11 +12,10 @@ import {
   getUserData,
   getWorkspaceId,
   showToast,
-  updateCurrentChannel,
   updateSearchKey,
-  updateUnreadMessageCount,
+  updateSharedIntent,
   useAppSelector,
-  useLazyGetChannelDetailsQuery,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   BottomSheetModalWrapper,
@@ -26,6 +25,7 @@ import {
   Strings,
   ThreadMemberItem,
   ThreadMemberList,
+  Toast,
   ZONOAPPROUTES,
   colors,
   globalStyles,
@@ -35,17 +35,16 @@ import ImagePicker from 'react-native-image-crop-picker';
 import PagerView from 'react-native-pager-view';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThreadSelectionView } from './thread-selection-view';
-import { getPresignedUrl, usePublishMessage } from '@zonofi/chats-native';
-import ReactNativeBlobUtil from 'react-native-blob-util';
 import {
-  FileUploadOutput,
-  Media,
-  MessagePayload,
-  MessageType,
-  UploadToS3,
-} from '@zonofi/common';
+  getPresignedUrl,
+  useGetChannelDetails,
+  usePublishMessage,
+} from '@zonofi/chats-native';
+import ReactNativeBlobUtil from 'react-native-blob-util';
+import { MessagePayload, MessageType, UploadToS3 } from '@zonofi/common';
 import { v4 as uuidv4 } from 'uuid';
 import moment from 'moment';
+
 interface SharedIntentModalProps {}
 
 export const SharedIntentModal = forwardRef(
@@ -57,6 +56,7 @@ export const SharedIntentModal = forwardRef(
     const workspaceId = useAppSelector(getWorkspaceId);
     const [selectedTab, setSelectedTab] = React.useState(0);
     const { publishMessage } = usePublishMessage();
+    const isDistributor = useGetLoggedInUserType() === 'distributor';
     const [actionType, setActionType] = React.useState<SharedIntentActionType>(
       SharedIntentActionType.SEND_IMAGE
     );
@@ -64,14 +64,24 @@ export const SharedIntentModal = forwardRef(
     const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
     const navigation = useNavigation();
 
+    const getSharedFileType = React.useCallback(async () => {
+      const fileStats = await ReactNativeBlobUtil.fs.stat(sharedIntent?.uri);
+
+      return fileStats?.path?.split('.')?.[1]
+        ? `image/${fileStats?.path?.split('.')?.[1]}`
+        : sharedIntent?.type;
+    }, [sharedIntent]);
+
     const activeOffsetY = [-300, 300];
-    const onClose = () => {
+    const onClose = async () => {
       //@ts-ignore
-      ref.current?.close();
+      await ref.current?.close();
+      setSelectedIds([]);
+      dispatch(updateSharedIntent(null));
     };
     const snapPoints = useMemo(
-      () => [selectedTab == 0 ? '62%' : '90%'],
-      [selectedTab]
+      () => [selectedTab == 0 ? (isDistributor ? '44' : '62%') : '90%'],
+      [selectedTab, isDistributor]
     );
 
     const pagerViewRef = React.useRef<PagerView>();
@@ -79,8 +89,21 @@ export const SharedIntentModal = forwardRef(
     const [selectedIds, setSelectedIds] = React.useState<string[]>([]);
     const searchTerm = useAppSelector(getSearchKey);
     const [isRightPressLoading, setIsRightPressLoading] = React.useState(false);
-    const [fetchChannelDetails, getChannelDetailsResponse] =
-      useLazyGetChannelDetailsQuery();
+    const { getChannelDetails, channelDetails, channelDetailsIsLoading } =
+      useGetChannelDetails({
+        onSuccess: () => actionDetails.onAction(),
+        onError: () => {
+          dispatch(
+            showToast({
+              canDisplay: true,
+              responseStatus: 'Error',
+              message: 'Something went wrong!',
+              type: ErrorVariants.DANGER,
+            })
+          );
+          onClose();
+        },
+      });
 
     const customerThread = React.useMemo(
       () =>
@@ -94,28 +117,28 @@ export const SharedIntentModal = forwardRef(
       [allThreads]
     );
 
-    const onUploadInvoice = () => {
+    const onUploadInvoice = async () => {
+      const fileType = await getSharedFileType();
       // @ts-ignore
       navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
         screen: ZONOAPPROUTES.UPLOAD_INVOICE_SCREEN,
         params: {
-          customerId: getChannelDetailsResponse?.data?.customerId,
+          customerId: channelDetails?.customerId,
           isFromSharedIntent: true,
         },
       });
-      onClose();
-      setSelectedIds([]);
+      await onClose();
     };
 
     const onCreateOrder = () => {
       setIsRightPressLoading(true);
       ImagePicker.openCropper({
-        path: sharedIntent.uri,
+        path: sharedIntent?.uri,
         mediaType: 'photo',
         cropping: true,
       })
-        .then((res) => {
-          onClose();
+        .then(async (res) => {
+          await onClose();
           setIsRightPressLoading(false);
           // @ts-ignore
           navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
@@ -139,114 +162,104 @@ export const SharedIntentModal = forwardRef(
             })
           );
         });
-      setSelectedIds([]);
     };
 
-    const onSendAsImage = () => {
-      setIsRightPressLoading(false), setSelectedIds([]);
-      onClose();
+    const onSendAsImage = async () => {
+      setIsRightPressLoading(true);
+      try {
+        const fileStats = await ReactNativeBlobUtil.fs.stat(sharedIntent?.uri);
+        const fileUri = sharedIntent?.uri;
+        const fileName = fileStats.filename || 'unknown';
+        const fileType = await getSharedFileType();
+        const channel = customerThread?.find(
+          (thread) => thread.id === selectedIds?.[0]
+        );
+
+        const messageId = uuidv4() as string;
+        const fileId = uuidv4();
+        const fileInfo = {
+          _id: fileId,
+          name: fileName,
+          cntType: fileType,
+        };
+
+        const presignedUrl = await getPresignedUrl(
+          channel.id,
+          messageId,
+          fileInfo,
+          'put'
+        );
+        const fileData = await ReactNativeBlobUtil.fs.readFile(
+          fileUri,
+          'base64'
+        );
+        await UploadToS3(presignedUrl, {
+          uri: fileData,
+          type: fileType,
+        });
+
+        const message = {
+          _id: messageId,
+          text: '',
+          type: MessageType.MEDIA,
+          sId: user.id,
+          cId: channel.id,
+          cAt: moment().valueOf(),
+          user: {
+            firstName: user?.firstName,
+            lastName: user?.lastName,
+            mobile: user?.mobile,
+            email: user?.email,
+            id: user?.id,
+          },
+          media: [fileInfo],
+          chnType: channel.channelType,
+          _v: 2,
+        } as MessagePayload;
+
+        publishMessage(channel.id, message)
+          .then(() => {
+            onClose();
+            // @ts-ignore
+            navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+              screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+            });
+            setIsRightPressLoading(false);
+            dispatch(
+              showToast({
+                canDisplay: true,
+                responseStatus: 'Error',
+                message: 'Image send successfully',
+                type: ErrorVariants.SUCCESS,
+              })
+            );
+          })
+          .catch(() => {
+            onClose();
+            dispatch(
+              showToast({
+                canDisplay: true,
+                responseStatus: 'Error',
+                message: 'Something went wrong!',
+                type: ErrorVariants.DANGER,
+              })
+            );
+            setIsRightPressLoading(false);
+          });
+      } catch (error) {
+        onClose();
+        dispatch(
+          showToast({
+            canDisplay: true,
+            responseStatus: 'Error',
+            message: 'Something went wrong!',
+            type: ErrorVariants.DANGER,
+          })
+        );
+        setSelectedIds([]);
+        setIsRightPressLoading(false);
+      }
     };
-
-    // const onSendAsImage1 = async () => {
-    //   setIsRightPressLoading(true);
-
-    //   try {
-    //     console.log('handleFileChange sharedIntent => ', sharedIntent);
-    //     const fileStats = await ReactNativeBlobUtil.fs.stat(sharedIntent?.uri);
-    //     console.log('fileStats => ', fileStats);
-    //     const fileUri = sharedIntent?.uri;
-    //     const fileName = fileStats.filename || 'unknown';
-    //     const fileSize = fileStats.size;
-    //     const lastModified = fileStats.lastModified || Date.now();
-
-    //     // Get file data as base64
-    //     const fileData = await ReactNativeBlobUtil.fs.readFile(
-    //       sharedIntent?.uri,
-    //       'base64'
-    //     );
-
-    //     const file: File = {
-    //       uri: fileUri,
-    //       name: fileName,
-    //       type: sharedIntent.type,
-    //       size: fileSize,
-    //       lastModified,
-    //     } as any;
-
-    //     const fileUploadOutput: FileUploadOutput = {
-    //       uri: fileUri,
-    //       name: fileName,
-    //       file: file,
-    //       lastModified,
-    //       size: fileSize,
-    //       data: fileData,
-    //       type: sharedIntent.type,
-    //     };
-    //     const channel = customerThread?.find(
-    //       (thread) => thread.id === selectedIds?.[0]
-    //     );
-
-    //     const messageId = uuidv4() as string;
-    //     const files: Media[] = [];
-    //     const fileId = uuidv4();
-    //     const fileInfo = {
-    //       _id: fileId,
-    //       name: file.name,
-    //       cntType: file.type,
-    //     };
-    //     const presignedUrl = await getPresignedUrl(
-    //       channel.id,
-    //       messageId,
-    //       fileInfo,
-    //       'put'
-    //     );
-    //     const uploadFile = {
-    //       type: fileUploadOutput.type,
-    //       uri: fileUploadOutput.uri as string,
-    //     };
-    //     await UploadToS3(presignedUrl, uploadFile);
-    //     files.push({ ...fileInfo, _id: fileId });
-
-    //     let message = {
-    //       _id: messageId,
-    //       text: '',
-    //       type: MessageType.MEDIA,
-    //       sId: user.id,
-    //       cId: channel.id,
-    //       cAt: moment().valueOf(),
-    //       user: {
-    //         firstName: user?.firstName,
-    //         lastName: user?.lastName,
-    //         mobile: user?.mobile,
-    //         email: user?.email,
-    //         id: user?.id,
-    //       },
-    //       chnType: channel.channelType,
-    //       _v: 2,
-    //     } as MessagePayload;
-    //     message = { ...message, media: files };
-    //     publishMessage(channel.id, message)
-    //       .then(() => {
-    //         onClose();
-    //         console.log('image success');
-    //         // @ts-ignore
-    //         navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
-    //           screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
-    //         });
-    //         setIsRightPressLoading(false);
-    //         setSelectedIds([]);
-    //       })
-    //       .catch(() => {
-    //         console.log('image error');
-    //         setIsRightPressLoading(false);
-    //         setSelectedIds([]);
-    //       });
-    //   } catch (error) {
-    //     console.error('Error getting file data:', error);
-    //     setSelectedIds([]);
-    //     setIsRightPressLoading(false);
-    //   }
-    // };
 
     const actionDetails = React.useMemo(() => {
       switch (actionType) {
@@ -362,38 +375,9 @@ export const SharedIntentModal = forwardRef(
         );
         const sellerWorkspaceId =
           selectedPrincipal?.principalWorkspaceId || workspaceId;
-
-        fetchChannelDetails({
-          channelId: selectedThread?.id,
-          workspaceId,
-          sellerWorkspaceId,
-        });
+        getChannelDetails(selectedThread?.id);
       }
     };
-
-    React.useEffect(() => {
-      if (
-        getChannelDetailsResponse.isSuccess &&
-        !getChannelDetailsResponse.isFetching
-      ) {
-        const foundChannelId = customerThread?.find(
-          (thread) => thread.id === selectedIds?.[0]
-        )?.id;
-        dispatch(updateCurrentChannel(foundChannelId));
-        dispatch(updateUnreadMessageCount({ [foundChannelId]: { count: 0 } }));
-        actionDetails.onAction();
-      }
-      if (getChannelDetailsResponse.isError) {
-        dispatch(
-          showToast({
-            canDisplay: true,
-            responseStatus: 'Error',
-            message: 'Something went wrong!',
-            type: ErrorVariants.DANGER,
-          })
-        );
-      }
-    }, [getChannelDetailsResponse]);
 
     return (
       <BottomSheetModalWrapper
@@ -437,11 +421,7 @@ export const SharedIntentModal = forwardRef(
               leftText={Strings.BACK}
               rightText={Strings.NEXT}
               isEnableRightPress={Boolean(selectedIds.length)}
-              loading={
-                getChannelDetailsResponse.isFetching ||
-                getChannelDetailsResponse.isLoading ||
-                isRightPressLoading
-              }
+              loading={channelDetailsIsLoading || isRightPressLoading}
               onLeftPress={() => {
                 setSelectedIds([]);
                 pagerViewRef.current?.setPage(0);
@@ -455,6 +435,7 @@ export const SharedIntentModal = forwardRef(
             />
           </PagerView>
         </BottomSheetView>
+        <Toast />
       </BottomSheetModalWrapper>
     );
   }

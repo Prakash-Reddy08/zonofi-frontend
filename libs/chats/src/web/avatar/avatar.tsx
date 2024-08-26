@@ -1,19 +1,18 @@
 import React from 'react';
 import './avatar.scss';
-import { theme } from '@zonofi/common';
+import { getNameInitials, theme } from '@zonofi/common';
 import {
   AvatarProps,
   ChatSVGS,
   getBackgroundColor,
   getEmojiFromId,
-  getNameInitials,
 } from '../../common';
 
 export const Avatar: React.FC<AvatarProps> = ({
   id,
   size,
   title,
-  variant,
+  variant = 'user',
   emojiId = '',
   imgUrl,
 }) => {
@@ -22,7 +21,9 @@ export const Avatar: React.FC<AvatarProps> = ({
   return (
     <div
       className={`pn-avatar pn-avatar__${size} ${variant}-avatar`}
-      style={variant === 'user' ? { backgroundColor: bgColor } : {}}
+      style={
+        ['user', 'locked'].includes(variant) ? { backgroundColor: bgColor } : {}
+      }
     >
       {variant === 'whatsapp' ? (
         <img
@@ -34,6 +35,12 @@ export const Avatar: React.FC<AvatarProps> = ({
         <img
           src={ChatSVGS.ZoeyIcon}
           alt="bot-user"
+          className={`pn-bot-avatar__${size}`}
+        />
+      ) : variant === 'locked' ? (
+        <img
+          src={ChatSVGS.Lock}
+          alt="locked-user"
           className={`pn-bot-avatar__${size}`}
         />
       ) : imgUrl ? (

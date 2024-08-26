@@ -1,6 +1,7 @@
 import {
   getUserData,
   useAppSelector,
+  useGetLoggedInUserType,
   useGetOrdersPlacedBySalesManMutation,
   useLazyGetAmountCollectedBySalesManQuery,
   useLazyGetVisitsQuery,
@@ -15,7 +16,7 @@ import { colors, globalStyles } from '../styles';
 import { SalesChartHeader } from './sales-chart-header';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { padStart } from 'lodash';
-import { DateRange } from '../types';
+import { DateRange, InviteUserType } from '../types';
 import { Text } from '../common';
 
 interface Props {
@@ -31,6 +32,8 @@ export const SalesMetricsCard: React.FC<Props> = ({ dateRange, isRefetch }) => {
   const [fetchOrdersPlaced, ordersPlacedRes] =
     useGetOrdersPlacedBySalesManMutation();
   const [fetchVisits, visitsResponse] = useLazyGetVisitsQuery();
+  const isSales = useGetLoggedInUserType() === InviteUserType.SALES_LOWER;
+
   const addZeroIfNeeded = (number) => {
     if (number >= 1 && number <= 9) {
       return '0' + number;
@@ -56,7 +59,9 @@ export const SalesMetricsCard: React.FC<Props> = ({ dateRange, isRefetch }) => {
     fetchVisits({
       startDate: moment(dateRange?.startDate?.toString()).format().toString(),
       endDate: moment(dateRange?.endDate?.toString()).format().toString(),
-      userId: customerId,
+      teamMemberId: customerId,
+      sellerWorkspaceId: workspaceId,
+      isSeller: !isSales,
     });
   };
 

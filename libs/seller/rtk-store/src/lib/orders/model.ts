@@ -25,7 +25,6 @@ export interface CreateOrderResponse {
   documentDate: string;
   status: string;
   cfaName: string;
-  distributorFirmName: string;
   orderConfirmationETA: string;
   subTotal: string;
   subTotalWithTax: string;
@@ -65,6 +64,7 @@ export interface CreateOrderResponse {
   importSource: string;
   splitBy: string;
   showPrice: boolean;
+  distributorFirmName?: string;
 }
 export interface OrderInvoiceSummary {
   totalQty: number;
@@ -490,7 +490,7 @@ export interface OrderData {
   customerFirmName?: string;
   customerName?: string;
   status: string;
-  tags?:any;
+  tags?: any;
   orderConfirmationETA: string;
   subTotal: string;
   subTotalWithTax: string;
@@ -774,6 +774,7 @@ export interface ListOrderRequest {
       status?: string[];
       customerIds?: string[];
       importSource?: string;
+      tagIds?:any[]
     };
     searchKeyword?: string;
     includeProductInfo?: boolean;
@@ -2039,6 +2040,10 @@ export interface OrderFilterResponse {
   fulfillments: {
     cfaIds: string;
     cfaName: string;
+  }[];
+  tags: {
+    tagId: string;
+    tagName: string;
   }[];
   headDivisions: {
     headDivisionId: string;

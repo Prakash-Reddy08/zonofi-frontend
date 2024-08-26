@@ -1,6 +1,7 @@
 apply plugin: "com.android.application"
-apply plugin: 'com.google.gms.google-services'
+apply plugin: "com.google.gms.google-services"
 apply plugin: "com.facebook.react"
+apply plugin: "newrelic"
 
 import com.android.build.OutputFile
 
@@ -67,7 +68,7 @@ def enableSeparateBuildPerCPUArchitecture = false
 /**
  * Set this to true to Run Proguard on Release builds to minify the Java bytecode.
  */
-def enableProguardInReleaseBuilds = true
+def enableProguardInReleaseBuilds = false
 
 /**
  * The preferred build flavor of JavaScriptCore (JSC)
@@ -96,6 +97,9 @@ android {
     ndkVersion rootProject.ext.ndkVersion
 
     compileSdkVersion rootProject.ext.compileSdkVersion
+    
+    def appName = project.config.get("APP_NAME")
+    def appLink = project.config.get("APP_LINK")
 
     namespace "com.zotok"
     defaultConfig {
@@ -107,6 +111,10 @@ android {
         resValue "string", "build_config_package", "com.zotok"
         testBuildType System.getProperty('testBuildType', 'debug')
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+        manifestPlaceholders = [
+            APP_NAME: appName,
+            APP_LINK: appLink
+        ]
     }
 
     // splits {

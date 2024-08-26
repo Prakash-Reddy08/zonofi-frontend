@@ -1,0 +1,164 @@
+import React, { useContext } from 'react';
+import { ThemeContext } from '@zonofi/shared';
+import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
+import { useAppSelector } from '@zonofi/zono-money-helpers';
+import { getCustomerInvite } from '@zonofi/zono-money-store';
+import {
+  CampaignCatalogue,
+  ProductCatalogue,
+} from '@zonofi/zono-money-whatsapp-stack';
+import { useCatalogueScreen } from './useCatalogueScreen';
+import './catalogue-screen.scss';
+
+export const CatalogueScreen: React.FC = () => {
+  const { theme } = useContext(ThemeContext);
+
+  const isCatalogue = location?.pathname?.includes('catalogue');
+  const isPriceList = location?.pathname?.includes('pricelist');
+
+  const inviteData = useAppSelector(getCustomerInvite);
+
+  const {
+    orderSummary,
+    btnDisabled,
+    categories,
+    error,
+    lastItemRef,
+    listData,
+    selectedCategories,
+    pageNo,
+    campaignId,
+    onSuccess,
+    onScroll,
+    getName,
+    onAddToCart,
+    onClickCategory,
+    onDecrement,
+    onIncrement,
+    addToCartAPIResponse,
+    editOrderResponse,
+    getCampaignDetailsResponse,
+    getCartAPIResponse,
+    listProductsAPIResponse,
+  } = useCatalogueScreen();
+
+  return (
+    <div
+      className="catalogue_screen"
+      style={{ background: '#F1F2F4', ...theme.fontConfig.regular }}
+    >
+      {/* header section start  */}
+      <div className="catalogue_header_section">
+        <div className="left_sec">
+          <div>
+            <div
+              className="leftname"
+              style={{ ...theme.fontConfig.condensedSemiBold }}
+            >
+              {getName(inviteData?.buyer?.name)}
+            </div>
+          </div>
+          <div className="head_name">
+            <h3 style={{ ...theme.fontConfig.condensedSemiBold }}>
+              {inviteData?.buyer?.name}
+            </h3>
+            <span className="catalogue">
+              {isCatalogue
+                ? 'Catalogue'
+                : getCampaignDetailsResponse?.data?.data?.type === 'ORDER'
+                ? 'Book order for'
+                : 'Get Quote for'}
+              <span style={{ ...theme.fontConfig.condensedSemiBold }}>
+                {` ${getCampaignDetailsResponse?.data?.data?.name || ''} `}
+              </span>
+              {campaignId && 'products'}
+            </span>
+          </div>
+        </div>
+        <div className="right_sec">
+          <img src={SVGS.ZotokLogoGreen} />
+        </div>
+      </div>
+      {/* header section end  */}
+      {/* main section start  */}
+      {categories && (
+        <div className="product_categories" style={theme.fontConfig.semiBold}>
+          {categories?.map((item, index) => {
+            const isSelected =
+              selectedCategories?.filter(
+                (i) => i?.categoryId === item?.categoryId
+              )?.length !== 0;
+            return (
+              <span
+                className={`product_category ${
+                  isSelected && `product_category_selected`
+                }`}
+                onClick={() => onClickCategory(item)}
+                key={index}
+              >
+                {item?.categoryName}
+              </span>
+            );
+          })}
+        </div>
+      )}
+      {error?.show && (
+        <div className="catalogue_error_section">
+          <h2>{error?.code}</h2>
+          <span style={{ ...theme.fontConfig.semiBold }}>{error?.message}</span>
+        </div>
+      )}
+      <div className="catalogue_main_section" onTouchMove={onScroll}>
+        {/* {getCartAPIResponse?.isFetching || */}
+        {getCampaignDetailsResponse?.isFetching ||
+        (listProductsAPIResponse?.isLoading && pageNo === 1) ? (
+          <div className="catalogue_main_section_loading">
+            <LoadingSpinner />
+          </div>
+        ) : campaignId ? (
+          <CampaignCatalogue
+            listData={listData}
+            btnDisabled={btnDisabled}
+            onDecrement={onDecrement}
+            onIncrement={onIncrement}
+            onAddToCart={onAddToCart}
+            campaignType={getCampaignDetailsResponse?.data?.data?.type}
+          />
+        ) : (
+          <ProductCatalogue
+            listData={listData}
+            btnDisabled={btnDisabled}
+            onDecrement={onDecrement}
+            onIncrement={onIncrement}
+            onAddToCart={onAddToCart}
+          />
+        )}
+        <div ref={lastItemRef} />
+      </div>
+      {listProductsAPIResponse?.isLoading && pageNo !== 1 && (
+        <div className="catalogue_loading_small">
+          <LoadingSpinner size={'small'} />
+          Loading...
+        </div>
+      )}
+      {/* main section end  */}
+      {/* footer section start */}
+      {!getCartAPIResponse?.isLoading &&
+        orderSummary?.skuCount &&
+        orderSummary?.skuCount !== 0 && (
+          <div className="catalogue_footer_sec">
+            <div className="catalogue_footer_sec_list">
+              <div className="left">
+                <h5>{`${orderSummary?.skuCount} Items - ${orderSummary?.totalQuantity} Qty`}</h5>
+              </div>
+              <div className="right" onClick={onSuccess}>
+                <span>View Summary</span>
+                <img src={SVGS.LeftArrowWhite} className="right_arrow" />
+              </div>
+            </div>
+          </div>
+        )}
+      {/* footer section end */}
+    </div>
+  );
+};

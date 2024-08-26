@@ -1,10 +1,10 @@
 import { FlashList } from '@shopify/flash-list/src';
 import {
   VisitResponse,
-  getTabsCurrentIndex,
   getUserData,
   getWorkspaceId,
   useAppSelector,
+  useGetLoggedInUserType,
   useGetOrdersPlacedBySalesManForCustomerMutation,
   useLazyGetVisitsQuery,
 } from '@zonofi/seller-rtk-store';
@@ -20,10 +20,10 @@ import {
 import { Divider } from 'react-native-paper';
 import { SVGS } from '../assets';
 import { Avatar, EmptyStateView, ListShimmerLoader, Text } from '../common';
-import { Strings, ZONOAPPROUTES } from '../constants';
+import { Strings } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { HeaderWithSub } from './header-with-sub';
-import { DateRange } from '../types';
+import { DateRange, InviteUserType } from '../types';
 
 interface CheckInsViewProps {
   navigate: (id: string) => void;
@@ -42,8 +42,9 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
 }) => {
   const [refreshing, setRefreshing] = React.useState(false);
   const [checkinsData, setCheckinsData] = React.useState<VisitResponse[]>([]);
-  const { id, inviteId } = useAppSelector(getUserData);
+  const { inviteId } = useAppSelector(getUserData);
   const workspaceId = useAppSelector(getWorkspaceId);
+
   const onRefresh = React.useCallback(() => {
     setRefreshing(true);
     setTimeout(() => {
@@ -54,15 +55,16 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
   const [fetchVisits, visitsResponse] = useLazyGetVisitsQuery();
   const [fetchOrdersPlacedBySalesMan, ordersPlacedBySalesManRes] =
     useGetOrdersPlacedBySalesManForCustomerMutation();
-  const currentTabConfig = useAppSelector(getTabsCurrentIndex);
-  const currentTabIndex = currentTabConfig[ZONOAPPROUTES.ORDERS_SCREEN];
+  const isSales = useGetLoggedInUserType() === InviteUserType.SALES_LOWER;
 
   React.useEffect(() => {
     if (inviteId) {
       fetchVisits({
         startDate: moment(dateRange?.startDate?.toString()).format().toString(),
         endDate: moment(dateRange?.endDate?.toString()).format().toString(),
-        userId: inviteId,
+        teamMemberId: inviteId,
+        sellerWorkspaceId: workspaceId,
+        isSeller: !isSales,
       });
 
       fetchOrdersPlacedBySalesMan({

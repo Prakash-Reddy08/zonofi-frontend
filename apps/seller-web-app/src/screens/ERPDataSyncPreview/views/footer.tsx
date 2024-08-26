@@ -1,21 +1,21 @@
 import React, { useContext, useMemo } from 'react';
 import { ThemeContext } from '@zonofi/shared';
-import { LinearProgress, linearProgressClasses, styled } from '@mui/material';
+import { LinearProgress } from '@mui/material';
 
 interface FooterProps {
-  progressBar: {
+  progressBar?: {
     totalValue: number;
     mappedValue: number;
   };
   firstButtonText?: string;
   onClickFirstButton?: () => void;
-  secondButtonText: string;
-  onClickSecondButton: () => void;
+  secondButtonText?: string;
+  onClickSecondButton?: () => void;
   secondButtonDisabled?: boolean;
   isBtnsDisabled?: boolean;
 }
 
-export const Footer = (props: FooterProps) => {
+export const Footer: React.FC<FooterProps> = (props) => {
   const {
     progressBar,
     firstButtonText,
@@ -28,26 +28,13 @@ export const Footer = (props: FooterProps) => {
   const { totalValue, mappedValue } = progressBar || {};
   const { theme } = useContext(ThemeContext);
 
-  const BorderLinearProgress = styled(LinearProgress)(({ theme }) => ({
-    height: '12px',
-    borderRadius: '30px',
-    width: '100%',
-    [`&.${linearProgressClasses.colorPrimary}`]: {
-      backgroundColor: '#F1F2F4',
-    },
-    [`& .${linearProgressClasses.bar}`]: {
-      borderRadius: 5,
-      backgroundColor: '#32A7E8',
-    },
-  }));
-
   const percentage = useMemo(() => {
     return Math.round((mappedValue / totalValue) * 100);
   }, [mappedValue, totalValue]);
 
   return (
     <div className="erp-sync-preview-footer">
-      {progressBar && (
+      {progressBar ? (
         <div
           style={{
             width: '290px',
@@ -66,7 +53,22 @@ export const Footer = (props: FooterProps) => {
           >
             {`${mappedValue}/${totalValue} Mapped •`}
           </span>
-          <BorderLinearProgress variant="determinate" value={percentage} />
+          <LinearProgress
+            variant="determinate"
+            value={percentage}
+            sx={{
+              height: '12px',
+              borderRadius: '30px',
+              width: '100%',
+              [`&.MuiLinearProgress-colorPrimary`]: {
+                backgroundColor: '#F1F2F4',
+              },
+              [`& .MuiLinearProgress-bar1Determinate`]: {
+                borderRadius: 5,
+                backgroundColor: '#32A7E8',
+              },
+            }}
+          />
           <span
             style={{
               ...theme.fontConfig.semiBold,
@@ -77,6 +79,8 @@ export const Footer = (props: FooterProps) => {
             {percentage}%
           </span>
         </div>
+      ) : (
+        <div />
       )}
       <div
         className="erp-sync-preview-footer-btns"

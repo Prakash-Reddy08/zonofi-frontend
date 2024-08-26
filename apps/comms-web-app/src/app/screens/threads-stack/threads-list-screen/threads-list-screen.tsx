@@ -11,7 +11,7 @@ import {
   updateCurrentChannel,
   updateChatActionDrawer,
   MultiToastType,
-  getCurrentChannel,
+  getCurrentChannelId,
 } from '@zonofi/seller-rtk-store';
 import './threads-list-screen.scss';
 import {
@@ -27,7 +27,7 @@ import { ChatActionType } from '@zonofi/common';
 export const ThreadsListScreen: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
   const [detailsDrawerState, setDetailsDrawerState] = React.useState(true);
-  const channel = useAppSelector(getCurrentChannel);
+  const channel = useAppSelector(getCurrentChannelId);
   const actionDrawer = useAppSelector(getChatActionDrawer);
 
   const [searchParams] = useSearchParams();

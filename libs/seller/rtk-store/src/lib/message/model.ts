@@ -258,3 +258,7 @@ export interface BotMessage {
   workspaceId: string;
   text: string;
 }
+
+export interface PaymentActionMessage extends BotMessage {
+  paymentId: string;
+}

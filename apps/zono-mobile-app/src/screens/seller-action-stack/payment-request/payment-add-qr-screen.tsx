@@ -25,13 +25,16 @@ import Icon from 'react-native-easy-icon';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import ImagePicker, {
   Image as CropRectImage,
+  Options,
 } from 'react-native-image-crop-picker';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import {
   DocumentMimeTypes,
   dispatch,
+  getCurrentChannel,
   getWorkspaceId,
   showToast,
+  store,
   useAppSelector,
   useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/seller-rtk-store';
@@ -42,12 +45,15 @@ import { SellerActionStackNavProps } from '../../../navigation';
 
 const { QRCodeScanner } = NativeModules;
 
-const pickerProps = {
+// Configuration object for ImagePicker
+const imagePickerConfig = {
   width: ACTUAL_WIDTH * 0.5,
   height: ACTUAL_WIDTH * 0.5,
-  cropping: true,
-  freeStyleCropEnabled: true,
+  cropping: false,
+  freeStyleCropEnabled: false,
   compressImageQuality: 0.8,
+  mime: 'image/*',
+  mediaType: 'photo',
 };
 
 export const PaymentAddQRScreen: React.FC<
@@ -55,7 +61,11 @@ export const PaymentAddQRScreen: React.FC<
 > = ({ navigation, route }) => {
   const qrNameRef = useRef<AnimatedTextInputRef>(null);
   const uploadPaymentModalRef = useRef<BottomSheetModal>(null);
-  const { channelName, data } = route.params;
+  const { data: editQrData } = route.params ?? {};
+
+  const channel = getCurrentChannel(store.getState());
+  const { channelName } = channel || {};
+
   const [uploadedFiles, setUploadedFiles] = useState<UploadFile | null>(null);
   const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
 
@@ -86,16 +96,16 @@ export const PaymentAddQRScreen: React.FC<
   };
 
   useEffect(() => {
-    if (!isEmpty(data)) {
+    if (!isEmpty(editQrData)) {
       onUpdateUploadedFiles({
         type: 'image',
-        path: data?.file,
-        name: data?.filename,
-        file: data?.file,
+        path: editQrData?.file,
+        name: editQrData?.filename,
+        file: editQrData?.file,
       });
-      setQrNameState(data?.filename);
+      setQrNameState(editQrData?.filename);
     }
-  }, [data]);
+  }, [editQrData]);
 
   const onUploadQrPress = () => {
     uploadPaymentModalRef.current?.present();
@@ -107,7 +117,10 @@ export const PaymentAddQRScreen: React.FC<
 
   const onCameraOpen = () => {
     try {
-      ImagePicker.openCamera(pickerProps).then(onUploadPic, onCloseUploadModal);
+      ImagePicker.openCamera(imagePickerConfig as Options).then(
+        onUploadPic,
+        onCloseUploadModal
+      );
     } catch (error) {
       errorToast();
     }
@@ -115,7 +128,10 @@ export const PaymentAddQRScreen: React.FC<
 
   const onGalleryOpen = () => {
     try {
-      ImagePicker.openPicker(pickerProps).then(onUploadPic, onCloseUploadModal);
+      ImagePicker.openPicker(imagePickerConfig as Options).then(
+        onUploadPic,
+        onCloseUploadModal
+      );
     } catch (error) {
       errorToast();
     }

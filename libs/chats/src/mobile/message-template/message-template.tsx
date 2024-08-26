@@ -110,6 +110,7 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
           onPress,
           color = theme.text.highlight,
           isLoading = false,
+          disabled = false,
         }) => {
           return (
             <TouchableOpacity
@@ -118,8 +119,14 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
                 styles.actionButton,
               ]}
               onPress={onPress}
+              disabled={disabled}
             >
-              <Text style={[chatStyles.fontSemiBold14Highlight, { color }]}>
+              <Text
+                style={[
+                  chatStyles.fontSemiBold14Highlight,
+                  { color: disabled ? theme.text.secondary : color },
+                ]}
+              >
                 {isLoading ? 'Please Wait...' : text}
               </Text>
             </TouchableOpacity>

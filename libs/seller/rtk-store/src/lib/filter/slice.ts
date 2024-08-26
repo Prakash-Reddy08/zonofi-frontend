@@ -32,7 +32,7 @@ export interface FiltersState {
   searchKeyList?: string[];
   searchActive?: boolean;
   searchActiveScreen?: string;
-  pagination?: number;
+  pagination: number;
   filtersActive?: boolean;
   recentSearches: {
     products: string[];
@@ -337,7 +337,7 @@ export const filtersSlice = createSlice({
         ] = { operator, value };
       }
     },
-    
+
     updateSortField(state, action: PayloadAction<SortField>) {
       state.filters.sortField = action.payload;
     },

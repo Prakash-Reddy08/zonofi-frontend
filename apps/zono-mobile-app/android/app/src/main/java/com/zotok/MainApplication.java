@@ -11,6 +11,7 @@ import com.facebook.soloader.SoLoader;
 import java.util.List;
 import com.reactnativeultimateconfig.UltimateConfigModule;
 import com.zotok.QRCodeScannerPackage;
+import com.zotok.ShareIntentPackage;
 
 public class MainApplication extends Application implements ReactApplication {
 

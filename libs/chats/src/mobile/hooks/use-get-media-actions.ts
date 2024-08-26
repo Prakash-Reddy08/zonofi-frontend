@@ -1,0 +1,78 @@
+import { Alert, Dimensions, Platform } from 'react-native';
+import ImagePicker, {
+  Image as CropRectImage,
+  Options,
+} from 'react-native-image-crop-picker';
+import {
+  PERMISSIONS,
+  RESULTS,
+  check,
+  openSettings,
+  request,
+} from 'react-native-permissions';
+import DocumentPicker, {
+  DocumentPickerResponse,
+} from 'react-native-document-picker';
+
+const ACTUAL_WIDTH = Dimensions.get('screen').width;
+
+const pickerProps = {
+  cropping: true,
+  freeStyleCropEnabled: true,
+  mediaType: 'photo',
+  compressImageQuality: 0.5,
+};
+
+const X_PERMISSION = 'X Permission';
+const X_OPEN_SETTINGS =
+  'You can enable X Permissions clicking on Open Settings below or configure anytime in settings';
+
+interface Params {
+  onUploadPic: (media: CropRectImage) => void;
+  onUploadDoc: (response: DocumentPickerResponse[]) => void;
+  onClose: () => void;
+}
+
+export const useGetMediaActions = ({
+  onUploadPic,
+  onUploadDoc,
+  onClose,
+}: Params) => {
+  const onCameraOpen = () => {
+    try {
+      ImagePicker.openCamera(pickerProps as Options).then(onUploadPic, onClose);
+    } catch (error) {
+      onClose();
+    }
+  };
+
+  const onGalleryOpen = () => {
+    try {
+      ImagePicker.openPicker(pickerProps as Options).then(onUploadPic, onClose);
+    } catch (error) {
+      onClose();
+    }
+  };
+
+  const onDocumentOpen = () => {
+    try {
+      DocumentPicker.pick({
+        presentationStyle: 'fullScreen',
+        type: [
+          DocumentPicker.types.pdf,
+          DocumentPicker.types.doc,
+          DocumentPicker.types.docx,
+          DocumentPicker.types.csv,
+        ],
+      }).then(onUploadDoc, onClose);
+    } catch (error) {
+      onClose();
+    }
+  };
+
+  return {
+    onCameraOpen,
+    onGalleryOpen,
+    onDocumentOpen,
+  };
+};

@@ -256,7 +256,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   headerNavigation: {
-    width: '20%',
     flexDirection: 'row',
     alignItems: 'center',
     fontSize: 22,
