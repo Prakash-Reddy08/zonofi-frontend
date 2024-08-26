@@ -21,7 +21,6 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({ onClose }) => {
   const actionEvents: Partial<Record<ChatActions, () => void>> = {};
 
   const chatActions = useGetChatActions({ actionEvents });
-
   const sendActions = chatActions
     .filter(({ title }) => title.includes('Send'))
     .map((x) => ({ ...x, title: x.title.slice(5) }));
@@ -49,26 +48,30 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({ onClose }) => {
           <View />
         ))}
       </View>
-      <Text style={[chatStyles.fontSemiBold12Secondary, styles.sendText]}>
-        SEND
-      </Text>
-      <View style={styles.optionContainer}>
-        {sendActions.map((item) => (
-          <OptionButton
-            key={item.title}
-            {...item}
-            onPress={() => {
-              item.onPress();
-              onClose();
-            }}
-          />
-        ))}
-        {Array.from({
-          length: ITEM_PER_LINE - (sendActions.length % ITEM_PER_LINE),
-        }).map((_) => (
-          <View />
-        ))}
-      </View>
+      {sendActions?.length > 0 && (
+        <>
+          <Text style={[chatStyles.fontSemiBold12Secondary, styles.sendText]}>
+            SENDDDD
+          </Text>
+          <View style={styles.optionContainer}>
+            {sendActions.map((item) => (
+              <OptionButton
+                key={item.title}
+                {...item}
+                onPress={() => {
+                  item.onPress();
+                  onClose();
+                }}
+              />
+            ))}
+            {Array.from({
+              length: ITEM_PER_LINE - (sendActions.length % ITEM_PER_LINE),
+            }).map((_) => (
+              <View />
+            ))}
+          </View>
+        </>
+      )}
     </View>
   );
 };

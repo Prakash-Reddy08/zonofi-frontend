@@ -742,6 +742,8 @@ export type SellerActionStackParamList = {
     contentType: string;
   };
   SendLedgerScreen: undefined;
+  SendCampaignScreen: undefined;
+  CreateNewCampaignScreen: undefined;
 };
 
 /**

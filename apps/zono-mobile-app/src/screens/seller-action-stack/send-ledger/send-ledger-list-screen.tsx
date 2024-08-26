@@ -30,7 +30,7 @@ import uuid from 'react-native-uuid';
 
 export const SendLedgerScreen: React.FC<
   SellerActionStackNavProps<'SendLedgerScreen'>
-> = ({ navigation, route }) => {
+> = ({ navigation }) => {
   const channel = useAppSelector(getCurrentChannel);
   const workspaceId = useAppSelector(getWorkspaceId);
   const { publishBotMessage } = usePublishMessage();

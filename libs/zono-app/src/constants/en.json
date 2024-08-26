@@ -895,5 +895,19 @@
   "BROWSE_CATALOGUE": "Browse catalogue & order",
   "SEND_LEDGER": "Send Ledger",
   "CHANGE": "Change",
-  "X": "X"
+  "X": "X",
+  "SEND_CAMPAIGN": "Send Campaign",
+  "NEW_CAMPAIGN": "New Campaign",
+  "CREATE_CAMPAIGN": "Create Campaign",
+  "NO_CAMPAIGN": "No campaign yet!",
+  "NO_CAMPAIGN_SUB": "No campaign has been created yet. Please create a campaign and send it to the customer.",
+  "CAMPAIGN_DETAILS": "CAMPAIGN DETAILS",
+  "ACCEPTED_FILE": "Accepted file formats: PNG and JPEG. Maximum file size: 5MB. Minimum image dimensions: 1280px * 720px",
+  "UPLOAD_IMAGE": "Upload Image",
+  "ENTER_CAMPAIGN_TITILE": "Enter campaign title",
+  "ENTER_CAMPAIGN_DESC": "Enter campaign description here...",
+  "HURRY_EXCLUSIVE_QUOTE": "Hurry up !!! Get your exclusive quote today.",
+  "GET_QUOTATION": "Get Quotation",
+  "PRODUCTS_CAMPAIGN":"PRODUCTS IN CAMPAIGN",
+  "ADD_PRODUCTS": "Add Products"
 }
