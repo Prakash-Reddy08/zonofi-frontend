@@ -16,7 +16,7 @@ import {
   Text,
 } from '@zonofi/zono-app';
 
-interface Division {
+interface DivisionItem {
   id: any;
   name: string;
   assignedToCustomer?: boolean;
@@ -68,7 +68,7 @@ export const CustomerFirmCFAsDivisionView: React.FC<
     const customerAssignedDivisions = cfaData[index]?.divisions ?? [];
     const allDivisions =
       cfaDivisionsAPIResponse?.data?.divisions?.map(
-        (allDivision: Division) => ({
+        (allDivision: DivisionItem) => ({
           ...allDivision,
           assignedToCustomer: customerAssignedDivisions.some(
             (assignedDivision: { id: any }) =>
@@ -123,7 +123,7 @@ export const CustomerFirmCFAsDivisionView: React.FC<
         cfaIndex === index
           ? {
               ...cfa,
-              divisions: originalDivisions.map((division: Division) => ({
+              divisions: originalDivisions.map((division: DivisionItem) => ({
                 ...division,
                 assignedToCustomer: true,
                 originalDivision: true,

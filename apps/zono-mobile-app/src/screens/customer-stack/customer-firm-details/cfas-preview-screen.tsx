@@ -19,16 +19,16 @@ interface CustomerCFAsPreviewScreenProps {
   route: any;
 }
 
-interface Division {
+interface DivisionItem {
   id: number;
   name: string;
   isSelected: boolean;
 }
 
-interface CFA {
+interface CfaData {
   id: number;
   supplierName: string;
-  divisionsWithAll: Division[];
+  divisionsWithAll: DivisionItem[];
 }
 
 export const CustomerCFAsPreviewScreen: React.FC<
@@ -37,7 +37,7 @@ export const CustomerCFAsPreviewScreen: React.FC<
   //@ts-ignore
   const { data } = route.params;
 
-  const [allCFAsDivisionData, setAllCFAsDivisionData] = useState<CFA[]>([]);
+  const [allCFAsDivisionData, setAllCFAsDivisionData] = useState<CfaData[]>([]);
 
   useEffect(() => {
     const updatedData = data.map((item: { divisionData: any }) => {
@@ -54,7 +54,11 @@ export const CustomerCFAsPreviewScreen: React.FC<
     setAllCFAsDivisionData(updatedData);
   }, [data]);
 
-  const onDivisionPress = (item: Division, index: number, cfaIndex: number) => {
+  const onDivisionPress = (
+    item: DivisionItem,
+    index: number,
+    cfaIndex: number
+  ) => {
     setAllCFAsDivisionData((prevData) =>
       prevData.map((cfa, prevCfaIndex) => {
         if (prevCfaIndex === cfaIndex) {

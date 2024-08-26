@@ -4,20 +4,20 @@ import { Text, SVGS, colors, globalStyles, Strings } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
 
-interface Division {
+interface DivisionItem {
   id: any;
   name: string;
   assignedToCustomer?: boolean;
 }
 
-interface Cfa {
+interface CfaData {
   id: number;
   name: string;
-  divisions: Division[];
+  divisions: DivisionItem[];
 }
 
 interface CFADivisonListItem {
-  item: Cfa;
+  item: CfaData;
   index: number;
   isEdit: boolean;
   itemIndex: number;
@@ -36,7 +36,7 @@ export const CFADivisonListItem: React.FC<CFADivisonListItem> = ({
   onDivisionSelection,
 }) => {
   const renderDivisionItem = useCallback(
-    (item: Division, divIndex: number, cfaIndex: number) => (
+    (item: DivisionItem, divIndex: number, cfaIndex: number) => (
       <TouchableOpacity
         key={item?.name}
         activeOpacity={0.7}

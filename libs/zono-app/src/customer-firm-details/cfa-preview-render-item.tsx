@@ -4,22 +4,22 @@ import { Strings, Text, colors, globalStyles } from '@zonofi/zono-app';
 import { Divider } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 
-interface CFA {
+interface CfaData {
   id: number;
   supplierName: string;
-  divisionsWithAll: Division[];
+  divisionsWithAll: DivisionItem[];
 }
 
-interface Division {
+interface DivisionItem {
   id: number;
   name: string;
   isSelected: boolean;
 }
 
 interface CFAPreviewRenderItemProps {
-  item: CFA;
+  item: CfaData;
   index: number;
-  onDivisionPress: (item: Division, index: number, cfaIndex: number) => void;
+  onDivisionPress: (item: DivisionItem, index: number, cfaIndex: number) => void;
 }
 
 export const CFAPreviewItem: React.FC<CFAPreviewRenderItemProps> = ({
@@ -27,7 +27,7 @@ export const CFAPreviewItem: React.FC<CFAPreviewRenderItemProps> = ({
   index,
   onDivisionPress,
 }) => {
-  const renderDivisionItem = (division: Division[], cfaindex: number) => {
+  const renderDivisionItem = (division: DivisionItem[], cfaindex: number) => {
     return (
       <>
         {division.map((item, index) => (
