@@ -17,8 +17,8 @@ export const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
 }) => {
   return (
     <TailSpin
-      height={45}
-      width={45}
+      height={size === 'small' ? 25 : 45}
+      width={size === 'small' ? 25 : 45}
       wrapperStyle={{
         padding: '8px',
       }}

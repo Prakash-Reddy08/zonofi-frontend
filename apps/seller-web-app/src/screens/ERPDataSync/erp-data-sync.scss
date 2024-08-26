@@ -69,7 +69,7 @@
 }
 
 .erp-data-sync-disabled {
-filter: grayscale(100%);
+  filter: grayscale(100%);
 }
 
 .erp-data-sync-selected-tick {
@@ -222,4 +222,12 @@ filter: grayscale(100%);
 
 .erp-data-sync-list-download:hover {
   background-color: #4481b41f;
+}
+
+.erp-data-coming-soon {
+  font-size: 11px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  color: #c93532 !important;
+  background-color: rgb(201 53 50 / 15%);
 }

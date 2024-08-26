@@ -50,7 +50,12 @@ import {
   OrderFilterResponse,
   OrderFilterRequest,
 } from './model';
-import { addListInputItems, ListInputItemOptions } from '../filter';
+import {
+  addListInputItems,
+  ListInputItemOptions,
+  mapDataToInputItems,
+  mapDataToInputItemsFromAppliedFilter,
+} from '../filter';
 import { updateCurrentPoFile, updatePOFile, updatePOFileLine } from './slice';
 import moment from 'moment';
 import _ from 'lodash';
@@ -107,36 +112,7 @@ export const ordersApi = Api.injectEndpoints({
             const appliedFilters =
               store.getState()?.filtersData?.appliedFilters;
 
-            const mapDataToInputItems = (
-              data: any,
-              idKey: any,
-              valueKey: any,
-              name: string
-            ) => {
-              const selectedOptions: any[] = [];
-              const key = name as ListInputItemOptions;
-              if (
-                appliedFilters?.listInputItem &&
-                appliedFilters?.listInputItem?.[key] &&
-                appliedFilters?.listInputItem[key]?.length
-              ) {
-                const optionsArray = appliedFilters?.listInputItem
-                  ? appliedFilters?.listInputItem[key]
-                  : [];
-                optionsArray?.forEach((option) => {
-                  if (option?.selected) {
-                    selectedOptions.push(option?.id);
-                  }
-                });
-              }
-              return data?.map((x: any) => ({
-                id: x[idKey],
-                value: x[valueKey],
-                selected: selectedOptions?.includes(x[idKey]) ? true : false,
-              }));
-            };
-
-            const cfaInputItems = mapDataToInputItems(
+            const cfaInputItems = mapDataToInputItemsFromAppliedFilter(
               response?.data?.fulfillments,
               'cfaIds',
               'cfaName',
@@ -163,7 +139,7 @@ export const ordersApi = Api.injectEndpoints({
               })
             );
 
-            const divisionInputItems = mapDataToInputItems(
+            const divisionInputItems = mapDataToInputItemsFromAppliedFilter(
               response?.data?.divisions,
               'divisionId',
               'divisionName',
@@ -176,7 +152,7 @@ export const ordersApi = Api.injectEndpoints({
               })
             );
 
-            const headDivisionInputItems = mapDataToInputItems(
+            const headDivisionInputItems = mapDataToInputItemsFromAppliedFilter(
               response?.data?.headDivisions,
               'headDivisionId',
               'headDivisionName',
@@ -189,7 +165,7 @@ export const ordersApi = Api.injectEndpoints({
               })
             );
 
-            const customerInputItems = mapDataToInputItems(
+            const customerInputItems = mapDataToInputItemsFromAppliedFilter(
               response?.data?.customers,
               'customerId',
               'customerName',
@@ -281,17 +257,6 @@ export const ordersApi = Api.injectEndpoints({
         queryFulfilled
           .then((response) => {
             if (request?.dispatchFilters) {
-              const mapDataToInputItems = (
-                data: any,
-                idKey: any,
-                valueKey: any
-              ) =>
-                data?.map((x: any) => ({
-                  id: x[idKey],
-                  value: x[valueKey],
-                  selected: false,
-                }));
-
               const divisionInputItems = mapDataToInputItems(
                 response?.data?.summary?.divisions,
                 'id',
@@ -406,17 +371,6 @@ export const ordersApi = Api.injectEndpoints({
         queryFulfilled
           .then((response) => {
             if (request?.dispatchFilters) {
-              const mapDataToInputItems = (
-                data: any,
-                idKey: any,
-                valueKey: any
-              ) =>
-                data?.map((x: any) => ({
-                  id: x[idKey],
-                  value: x[valueKey],
-                  selected: false,
-                }));
-
               const divisionInputItems = mapDataToInputItems(
                 response?.data?.divisions,
                 'divisionId',
@@ -840,17 +794,6 @@ export const ordersApi = Api.injectEndpoints({
           .then((response) => {
             // adding filters option
             if (request?.dispatchFilters) {
-              const mapDataToInputItems = (
-                data: any,
-                idKey: any,
-                valueKey: any
-              ) =>
-                data?.map((x: any) => ({
-                  id: x[idKey],
-                  value: x[valueKey],
-                  selected: false,
-                }));
-
               const divisionInputItems = mapDataToInputItems(
                 response?.data?.divisions,
                 'divisionId',

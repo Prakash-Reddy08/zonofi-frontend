@@ -51,8 +51,9 @@ export const ProductDetailsScreen: React.FC<
         pageSize: 1,
         customerId: selectedPrincipal?.inviteId,
         sellerWorkspaceId:
-          selectedPrincipal.principalWorkspaceId || workspaceId,
+          selectedPrincipal?.principalWorkspaceId || workspaceId,
       },
+      workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
     });
   }, [selectedPrincipal, workspaceId]);
 
