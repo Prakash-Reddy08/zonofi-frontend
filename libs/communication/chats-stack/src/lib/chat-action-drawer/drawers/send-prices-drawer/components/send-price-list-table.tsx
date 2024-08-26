@@ -32,12 +32,12 @@ export default function SendPriceListTable(props: ISendPriceListTableProps) {
   const columns = useReactTableCell(tableConfig);
   return (
     <div>
-      <AllInclusiveTable
+      {/* <AllInclusiveTable
         columns={columns}
         data={getRowCellDataMap(lines) || []}
         customStyles={{ borderTop: 'none' }}
         tableContainerStyles={{ overflow: 'hidden' }}
-      />
+      /> */}
     </div>
   );
 }
