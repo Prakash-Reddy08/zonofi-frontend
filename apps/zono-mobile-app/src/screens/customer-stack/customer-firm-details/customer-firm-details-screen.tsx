@@ -122,6 +122,7 @@ export const CustomerFirmDetailsScreen: React.FC<
           headerText: Strings.CUSTOMER_FIRM_DETAILS,
           showNavigator: true,
           headerTextWidth: ACTUAL_WIDTH * 0.7,
+          truncateText: false,
         }}
         viewBackgroundColor={colors['lightTheme'].background}
         headerTransparentOnScroll={headerTransparentOnScroll}

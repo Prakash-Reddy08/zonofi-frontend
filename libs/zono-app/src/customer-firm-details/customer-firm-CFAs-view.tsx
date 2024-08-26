@@ -144,13 +144,10 @@ export const CustomerFirmCFAsDivisionView: React.FC<
         if (prevCfaIndex === cfaIndex) {
           if (item.id === 0) {
             const updatedDivisions = cfa.divisions.map((division: any) => {
-              if (!division.originalDivision) {
-                return {
-                  ...division,
-                  assignedToCustomer: !division.assignedToCustomer,
-                };
-              }
-              return division;
+              return {
+                ...division,
+                assignedToCustomer: !item.assignedToCustomer,
+              };
             });
             return { ...cfa, divisions: updatedDivisions };
           } else {

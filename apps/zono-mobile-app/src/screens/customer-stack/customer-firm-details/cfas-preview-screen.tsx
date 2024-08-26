@@ -66,7 +66,7 @@ export const CustomerCFAsPreviewScreen: React.FC<
             const updatedDivisions = cfa.divisionsWithAll.map(
               (division: any) => ({
                 ...division,
-                isSelected: !division.isSelected,
+                isSelected: !item.isSelected,
               })
             );
             return { ...cfa, divisionsWithAll: updatedDivisions };
