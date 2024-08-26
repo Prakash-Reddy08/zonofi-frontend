@@ -1,12 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { Strings } from '../constants';
-import { SVGS } from '../assets';
-import { FirmSection } from '../common';
 import {
   getSellerCustomerDetail,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { FirmSection, Strings, SVGS } from '@zonofi/zono-app';
 import moment from 'moment';
 
 interface FirmDetails {
@@ -150,7 +148,7 @@ export const CustomerFirmDetailsView: React.FC<
       setEditMode: setEditfirmDetails,
       setFieldState: setFirmdetails,
       title: Strings.FIRM_DETAILS,
-      // buttonTitle: Strings.EDIT_FDETAILS,
+      buttonTitle: Strings.EDIT_FDETAILS,
       state: firmDetailsState,
     },
     {
@@ -159,7 +157,7 @@ export const CustomerFirmDetailsView: React.FC<
       setEditMode: setEditfirmLicense,
       setFieldState: setFirmLicense,
       title: Strings.LICENCSE_DETAILS,
-      // buttonTitle: Strings.EDIT_FLICENSE,
+      buttonTitle: Strings.EDIT_FLICENSE,
       state: firmLicenseState,
     },
   ];
@@ -203,7 +201,7 @@ export const CustomerFirmDetailsView: React.FC<
             fieldError={fieldError}
             setFieldState={section.setFieldState}
             title={section.title}
-            // buttonTitle={section.buttonTitle}
+            buttonTitle={section.buttonTitle}
             state={section.state}
           />
         ))}

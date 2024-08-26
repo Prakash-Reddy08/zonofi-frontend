@@ -1,13 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { Strings } from '../constants';
-import { SVGS } from '../assets';
-import { FirmSection } from '../common';
 import {
   getSellerCustomerDetail,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { formatAddress } from '../helpers';
+import {
+  FirmSection,
+  formatAddress,
+  Strings,
+  SVGS,
+} from '@zonofi/zono-app';
 
 interface PhysicalAddress {
   address: string | null;
@@ -148,7 +150,7 @@ export const CustomerFirmAddressView: React.FC<
       setEditMode: setEditPhysicalAddress,
       setFieldState: setPhysicalAddressState,
       title: Strings.PHYSICAL_ADDRESS,
-      // buttonTitle: Strings.PHYSICAL_ADDRESS,
+      buttonTitle: Strings.PHYSICAL_ADDRESS,
       state: physicalAddressState,
       requireCheck: false,
     },
@@ -158,7 +160,7 @@ export const CustomerFirmAddressView: React.FC<
       setEditMode: setEditShippingAddress,
       setFieldState: setShippingAddressState,
       title: Strings.SHIPPING_ADDRESS,
-      // buttonTitle: Strings.SHIPPING_ADDRESS,
+      buttonTitle: Strings.SHIPPING_ADDRESS,
       state: shippingAddressState,
       requireCheck: true,
       isAddressSame: isAddressSame,
@@ -208,7 +210,7 @@ export const CustomerFirmAddressView: React.FC<
             setErrorMessage={setErrorMessage}
             setFieldState={section.setFieldState}
             title={section.title}
-            // buttonTitle={section.buttonTitle}
+            buttonTitle={section.buttonTitle}
             state={section.state}
             condition={[Strings.PIN_CODE, Strings.CITY]}
             requireCheck={section.requireCheck}

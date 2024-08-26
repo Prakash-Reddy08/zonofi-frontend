@@ -2,9 +2,11 @@ import React from 'react';
 import { SafeAreaView, Animated as RNAnimated } from 'react-native';
 import {
   ACTUAL_WIDTH,
+  CustomerCFAsDivisionSelectionModal,
   CustomerFirmAddressView,
   CustomerFirmCFAsDivisionView,
   CustomerFirmDetailsView,
+  FloatingButton,
   Strings,
   TabView,
   ZONOAPPROUTES,
@@ -12,7 +14,8 @@ import {
   globalStyles,
 } from '@zonofi/zono-app';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { CustomerStackNavProps } from '../../navigation';
+import { CustomerStackNavProps } from '../../../navigation';
+import Icon from 'react-native-easy-icon';
 
 const SLIDER_MARGIN = 25;
 const SLIDER_HEIGHT = 36;
@@ -56,7 +59,7 @@ export const CustomerFirmDetailsScreen: React.FC<
     return (
       <>
         <CustomerFirmCFAsDivisionView />
-        {/* <FloatingButton
+        <FloatingButton
           iconComponent={
             <Icon
               type={'entypo'}
@@ -69,7 +72,7 @@ export const CustomerFirmDetailsScreen: React.FC<
           onFloatingButtonPress={() => {
             customerCFAsSelectionModalRef.current?.present();
           }}
-        /> */}
+        />
       </>
     );
   };
@@ -124,7 +127,7 @@ export const CustomerFirmDetailsScreen: React.FC<
         headerTransparentOnScroll={headerTransparentOnScroll}
         initialPagePosition={initialPage}
       />
-      {/* <CustomerCFAsDivisionSelectionModal
+      <CustomerCFAsDivisionSelectionModal
         ref={customerCFAsSelectionModalRef}
         onBackdropPress={() => customerCFAsSelectionModalRef.current?.close()}
         onClose={() => customerCFAsSelectionModalRef.current?.close()}
@@ -134,7 +137,7 @@ export const CustomerFirmDetailsScreen: React.FC<
             data: selectedItems,
           });
         }}
-      /> */}
+      />
     </SafeAreaView>
   );
 };

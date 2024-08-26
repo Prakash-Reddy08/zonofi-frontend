@@ -1,17 +1,21 @@
 import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import { ScrollView, View, FlatList, TouchableOpacity } from 'react-native';
-import { Strings } from '../constants';
-import { SVGS } from '../assets';
-import { Divider } from 'react-native-paper';
 import {
   getSellerCustomerDetail,
   getWorkspace,
   useAppSelector,
   useLazyGetDivisionsQuery,
 } from '@zonofi/seller-rtk-store';
-import { colors, globalStyles } from '../styles';
+import {
+  colors,
+  EmptyStateView,
+  globalStyles,
+  Strings,
+  SVGS,
+  Text,
+} from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
-import { EmptyStateView, Text } from '../common';
+import { Divider } from 'react-native-paper';
 
 interface Division {
   id: any;
@@ -137,7 +141,7 @@ export const CustomerFirmCFAsDivisionView: React.FC<
     );
   };
 
-  const onDivisionSelction = (
+  const onDivisionSelection = (
     item: any,
     divIndex: number,
     cfaIndex: number
@@ -181,7 +185,7 @@ export const CustomerFirmCFAsDivisionView: React.FC<
         activeOpacity={0.7}
         disabled={!(isEdit && itemIndex === cfaIndex)}
         style={globalStyles.m4}
-        onPress={() => onDivisionSelction(item, divIndex, cfaIndex)}
+        onPress={() => onDivisionSelection(item, divIndex, cfaIndex)}
       >
         <View
           style={[
@@ -257,7 +261,7 @@ export const CustomerFirmCFAsDivisionView: React.FC<
               {item?.name}
             </Text>
           </View>
-          {/* {!isEdit || index !== itemIndex ? (
+          {!isEdit || index !== itemIndex ? (
             <TouchableOpacity
               activeOpacity={0.7}
               style={globalStyles.flexRowAlCenter}
@@ -274,7 +278,7 @@ export const CustomerFirmCFAsDivisionView: React.FC<
                 {Strings.EDIT}
               </Text>
             </TouchableOpacity>
-          ) : null} */}
+          ) : null}
         </View>
         <Divider style={globalStyles.divider} />
         <View

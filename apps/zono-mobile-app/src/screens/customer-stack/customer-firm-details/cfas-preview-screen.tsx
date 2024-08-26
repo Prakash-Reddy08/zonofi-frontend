@@ -38,7 +38,7 @@ export const CustomerCFAsPreviewScreen: React.FC<
   //@ts-ignore
   const { data } = route.params;
 
-  const [allCFAsDivisionData, setAllCFAsDivisionData] = useState([]);
+  const [allCFAsDivisionData, setAllCFAsDivisionData] = useState<CFA[]>([]);
 
   useEffect(() => {
     const updatedData = data.map((item: { divisionData: any }) => {

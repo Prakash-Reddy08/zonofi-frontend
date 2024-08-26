@@ -6,28 +6,31 @@ import {
   ActivityIndicator,
   RefreshControl,
 } from 'react-native';
-import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
-import {
-  AnimatedSearchBar,
-  BottomSheetModalWrapper,
-  GradientButton,
-  Text,
-} from '../common';
-import { colors, globalStyles } from '../styles';
-import { Strings } from '../constants';
-import { Divider } from 'react-native-paper';
-import { SVGS } from '../assets';
-import { usePagination } from '../helpers';
-import Icon from 'react-native-easy-icon';
-import { isEmpty } from 'lodash';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   getSellerCustomerDetail,
   getWorkspace,
   useAppSelector,
   useLazyGetAllLocationsQuery,
 } from '@zonofi/seller-rtk-store';
+import {
+  colors,
+  globalStyles,
+  Strings,
+  SVGS,
+  Text,
+  usePagination,
+} from '@zonofi/zono-app';
+import {
+  AnimatedSearchBar,
+  BottomSheetModalWrapper,
+  GradientButton,
+} from '../common';
 import { hash } from '@zonofi/common';
+import { isEmpty } from 'lodash';
+import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
+import { Divider } from 'react-native-paper';
+import Icon from 'react-native-easy-icon';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface CustomerCFAsDivisionSelectionModalProps {
   onBackdropPress: () => void;
