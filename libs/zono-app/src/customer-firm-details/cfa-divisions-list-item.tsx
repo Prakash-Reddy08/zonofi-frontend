@@ -1,6 +1,13 @@
-import React, { useCallback } from 'react';
+import React from 'react';
 import { TouchableOpacity, View } from 'react-native';
-import { Text, SVGS, colors, globalStyles, Strings } from '@zonofi/zono-app';
+import {
+  Text,
+  SVGS,
+  colors,
+  globalStyles,
+  Strings,
+  DivisionItemView,
+} from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
 
@@ -35,60 +42,6 @@ export const CFADivisonListItem: React.FC<CFADivisonListItem> = ({
   handleCancelPress,
   onDivisionSelection,
 }) => {
-  const renderDivisionItem = useCallback(
-    (item: DivisionItem, divIndex: number, cfaIndex: number) => (
-      <TouchableOpacity
-        key={item?.name}
-        activeOpacity={0.7}
-        disabled={!(isEdit && itemIndex === cfaIndex)}
-        style={globalStyles.m4}
-        onPress={() => onDivisionSelection(item, divIndex, cfaIndex)}
-      >
-        <View
-          style={[
-            globalStyles.pH8,
-            globalStyles.pV6,
-            globalStyles.borderRd6,
-            globalStyles.flexRowAlCenter,
-            {
-              backgroundColor: item?.assignedToCustomer
-                ? colors['lightTheme'].background
-                : colors['lightTheme'].cerulean,
-            },
-          ]}
-        >
-          <Text
-            style={[
-              globalStyles.ttHovesMedium13,
-              {
-                color: item?.assignedToCustomer
-                  ? colors['lightTheme'].textPrimary
-                  : colors['lightTheme'].brandiesBlue,
-              },
-            ]}
-          >
-            {item?.name}
-          </Text>
-          {isEdit && itemIndex === cfaIndex && (
-            <View style={globalStyles.mL5}>
-              <Icon
-                type="feather"
-                name={item?.assignedToCustomer ? 'x-circle' : 'plus-circle'}
-                color={
-                  item?.assignedToCustomer
-                    ? colors['lightTheme'].secondaryTextBlack
-                    : colors['lightTheme'].brandiesBlue
-                }
-                size={14}
-              />
-            </View>
-          )}
-        </View>
-      </TouchableOpacity>
-    ),
-    [isEdit, itemIndex]
-  );
-
   return (
     <View key={item?.id} style={globalStyles.mB8}>
       <View
@@ -150,9 +103,15 @@ export const CFADivisonListItem: React.FC<CFADivisonListItem> = ({
           },
         ]}
       >
-        {item?.divisions?.map((division, divIndex = index) =>
-          renderDivisionItem(division, divIndex, index)
-        )}
+        {item?.divisions?.map((division, divIndex) => (
+          <DivisionItemView
+            key={division.id}
+            item={division}
+            isEdit={isEdit && itemIndex === index}
+            isSelected={division.assignedToCustomer}
+            onPress={() => onDivisionSelection(division, divIndex, index)}
+          />
+        ))}
       </View>
       {isEdit && index === itemIndex && (
         <>

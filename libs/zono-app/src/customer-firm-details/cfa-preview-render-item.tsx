@@ -1,6 +1,12 @@
 import React from 'react';
 import { View, TouchableOpacity } from 'react-native';
-import { Strings, Text, colors, globalStyles } from '@zonofi/zono-app';
+import {
+  DivisionItemView,
+  Strings,
+  Text,
+  colors,
+  globalStyles,
+} from '@zonofi/zono-app';
 import { Divider } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 
@@ -19,7 +25,11 @@ interface DivisionItem {
 interface CFAPreviewRenderItemProps {
   item: CfaData;
   index: number;
-  onDivisionPress: (item: DivisionItem, index: number, cfaIndex: number) => void;
+  onDivisionPress: (
+    item: DivisionItem,
+    index: number,
+    cfaIndex: number
+  ) => void;
 }
 
 export const CFAPreviewItem: React.FC<CFAPreviewRenderItemProps> = ({
@@ -27,62 +37,6 @@ export const CFAPreviewItem: React.FC<CFAPreviewRenderItemProps> = ({
   index,
   onDivisionPress,
 }) => {
-  const renderDivisionItem = (division: DivisionItem[], cfaindex: number) => {
-    return (
-      <>
-        {division.map((item, index) => (
-          <TouchableOpacity
-            key={item?.name}
-            activeOpacity={0.7}
-            style={globalStyles.m4}
-            onPress={() => {
-              onDivisionPress(item, index, cfaindex);
-            }}
-          >
-            <View
-              style={[
-                globalStyles.pH8,
-                globalStyles.pV6,
-                globalStyles.borderRd6,
-                globalStyles.flexRowAlCenter,
-                {
-                  backgroundColor: item?.isSelected
-                    ? colors['lightTheme'].background
-                    : colors['lightTheme'].cerulean,
-                },
-              ]}
-            >
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium13,
-                  {
-                    color: item?.isSelected
-                      ? colors['lightTheme'].secondaryTextBlack
-                      : colors['lightTheme'].brandiesBlue,
-                  },
-                ]}
-              >
-                {item?.name}
-              </Text>
-              <View style={globalStyles.mL5}>
-                <Icon
-                  type="feather"
-                  name={item?.isSelected ? 'x-circle' : 'plus-circle'}
-                  color={
-                    item?.isSelected
-                      ? colors['lightTheme'].secondaryTextBlack
-                      : colors['lightTheme'].brandiesBlue
-                  }
-                  size={14}
-                />
-              </View>
-            </View>
-          </TouchableOpacity>
-        ))}
-      </>
-    );
-  };
-
   return (
     <View key={item?.id} style={[globalStyles.mB8]}>
       <View
@@ -122,7 +76,15 @@ export const CFAPreviewItem: React.FC<CFAPreviewRenderItemProps> = ({
           { backgroundColor: colors['lightTheme'].white },
         ]}
       >
-        {renderDivisionItem(item?.divisionsWithAll, index)}
+        {item?.divisionsWithAll.map((division, divIndex) => (
+          <DivisionItemView
+            key={division.id}
+            item={division}
+            isSelected={division.isSelected}
+            onPress={() => onDivisionPress(division, divIndex, index)}
+            isEdit
+          />
+        ))}
       </View>
       <Divider style={globalStyles.divider} />
 
