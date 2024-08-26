@@ -1,7 +1,12 @@
 import React, { useContext, useState } from 'react';
 import { DrawerWrapper } from '@zonofi/commerce-common';
 import { SchedulerHeader } from '../scheduler-header/scheduler-header';
-import { Avatar, ThemeContext, globalStyles } from '@zonofi/shared';
+import {
+  Avatar,
+  ThemeContext,
+  globalStyles,
+  SHARED_SVGS,
+} from '@zonofi/shared';
 import {
   ListInputItemOptions,
   getAppliedFilters,
@@ -10,6 +15,10 @@ import {
   useAppSelector,
   FrequencyEnum,
   Days,
+  getWorkspaceId,
+  useLazyGetChannelMembersSentInviteQuery,
+  getTeamMembers,
+  TeamMember
 } from '@zonofi/seller-rtk-store';
 import { getReportTag } from '../report-list/report-list';
 import './styles.scss';
@@ -21,6 +30,7 @@ import {
   OutlinedInput,
   Select,
 } from '@mui/material';
+import _ from 'lodash';
 
 interface SchedulerDrawerProps {
   setDrawerOpen: React.Dispatch<React.SetStateAction<boolean>>;
@@ -35,15 +45,47 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
 }) => {
   const { theme } = useContext(ThemeContext);
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const getSelectedName = (key) => getSelectedFilterValues(appliedFilters, key);
   const [dropDownFocus, setDropDownFocus] = useState({
     id: '',
     focus: false,
   });
+  const [fetchTeamMembers] = useLazyGetChannelMembersSentInviteQuery();
+  const teamMembers = useAppSelector(getTeamMembers);
+
+  const [filteredTeamMember, setFilteredTeamMembers] = useState<TeamMember[]>(
+    []
+  );
   const [frequency, setFrequency] = useState<FrequencyEnum>(
     FrequencyEnum.SELECT
   );
+
+  const [searchInput, setSearchInput] = useState('');
+
+  React.useEffect(() => {
+    const filteredList = teamMembers?.filter(
+      (x) =>
+        x.name
+          .toLowerCase()
+          .includes(searchInput.toLowerCase().replace(' ', '')) ||
+        x.mobile
+          .toLowerCase()
+          .includes(searchInput.toLowerCase().replace(' ', ''))
+    );
+    setFilteredTeamMembers(filteredList);
+  }, [searchInput]);
+
+  React.useEffect(() => {
+    fetchTeamMembers({
+      workspaceId,
+      includeInactive: true,
+      includePendingInvites: true,
+      includeTeamCustomersMapping: true,
+    });
+  }, []);
+
   const [day, setDay] = useState('');
   const [date, setDate] = useState('');
   const [time, setTime] = useState('00');
@@ -54,7 +96,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
   );
   const times = [
     '00',
-    ...Array.from({ length: 23 }, (_, i) => String(i + 1).padStart(2, '0')),
+    ...Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0')),
   ];
   const frequencies = [
     FrequencyEnum?.SELECT,
@@ -107,6 +149,46 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
     },
   ];
 
+  const renderScheduledString = (frequency: FrequencyEnum) => {
+    switch (frequency) {
+      case FrequencyEnum.DAILY:
+        return (
+          <>
+            <span style={{ ...theme.fontConfig.regular }}>
+              You will receive report of{' '}
+            </span>
+            <span
+              style={{ ...theme.fontConfig.semiBold }}
+            >{` last 24 Hours daily at ${time} ${meridiem}`}</span>
+          </>
+        );
+      case FrequencyEnum.MONTHLY:
+        return (
+          <>
+            <span style={{ ...theme.fontConfig.regular }}>
+              You will receive report of the
+            </span>
+            <span
+              style={{ ...theme.fontConfig.semiBold }}
+            >{` last month on the ${date} of each month at ${time} ${meridiem}`}</span>
+          </>
+        );
+      case FrequencyEnum.WEEKLY:
+        return (
+          <>
+            <span style={{ ...theme.fontConfig.regular }}>
+              You will receive report of the
+            </span>
+            <span
+              style={{ ...theme.fontConfig.semiBold }}
+            >{` last 7 days every ${day} at ${time} ${meridiem}`}</span>
+          </>
+        );
+      default:
+        return '';
+    }
+  };
+
   const inputOptions = {
     frequency: frequencies?.map((x) => ({
       id: x,
@@ -154,33 +236,44 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
 
   type Frequencykeys = 'frequency' | 'day' | 'date' | 'time' | 'meridiem';
 
-  const CustomTextFieldProps = {
-    '& .MuiOutlinedInput-root': {
-      '& fieldset': {
-        borderColor: '#29346280',
+  const customTextFieldProps = (id: string) => {
+    return {
+      '& .MuiOutlinedInput-root': {
+        '& fieldset': {
+          borderColor: '#29346280',
+          ...(id === 'time'
+            ? { borderRightWidth: 0 }
+            : { borderRightWidth: 1 }),
+        },
+        '&:hover fieldset': {
+          borderColor: '#29346280',
+          ...(id === 'time'
+            ? { borderRightWidth: 0 }
+            : { borderRightWidth: 1 }),
+        },
+        '&.Mui-focused fieldset': {
+          borderColor: '#29346280',
+          ...(id === 'time'
+            ? { borderRightWidth: 0 }
+            : { borderRightWidth: 1 }),
+        },
       },
-      '&:hover fieldset': {
-        borderColor: '#29346280',
-      },
-      '&.Mui-focused fieldset': {
-        borderColor: '#29346280',
-      },
-    },
-    '& .MuiInputLabel-root': {
-      color: '#1D1D22',
-      fontSize: 14,
-      fontFamily: theme.fontConfig.regular.fontFamily,
-      transform: 'translate(14px, 12px) scale(1)',
-      '&.Mui-focused': {
-        fontFamily: theme.fontConfig.semiBold.fontFamily,
+      '& .MuiInputLabel-root': {
         color: '#1D1D22',
-        fontSize: 12,
-        transform: 'translate(14px, -6px) scale(0.75)',
+        fontSize: 14,
+        fontFamily: theme.fontConfig.regular.fontFamily,
+        transform: 'translate(14px, 12px) scale(1)',
+        '&.Mui-focused': {
+          fontFamily: theme.fontConfig.semiBold.fontFamily,
+          color: '#1D1D22',
+          fontSize: 12,
+          transform: 'translate(14px, -6px) scale(0.75)',
+        },
+        '&.MuiInputLabel-shrink': {
+          transform: 'translate(14px, -6px) scale(0.75)',
+        },
       },
-      '&.MuiInputLabel-shrink': {
-        transform: 'translate(14px, -6px) scale(0.75)',
-      },
-    },
+    };
   };
 
   const cfaName = getSelectedName(ListInputItemOptions.cfaReports)?.[0];
@@ -323,12 +416,13 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
           {dropDownListItems?.map((item) => {
             return (
               <FormControl
-                sx={CustomTextFieldProps}
+                sx={customTextFieldProps(item?.id)}
                 style={{
                   minWidth: item?.size === 0.5 ? 96 : 192,
-                  marginLeft: item?.id === 'meridiem' ? 0 : 5,
+                  marginLeft:
+                    item?.id === 'meridiem' || item?.id === 'frequency' ? 0 : 5,
                   marginRight: item?.size === 0.5 ? 0 : 5,
-                  marginBottom: 22,
+                  //   marginBottom: 22,
                   fontFamily: theme.fontConfig.regular.fontFamily,
                   height: 72,
                 }}
@@ -401,6 +495,133 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
             );
           })}
         </div>
+        {!_.isEmpty(renderScheduledString(frequency)) && (
+          <div className="scheduler-string-container">
+            <img src={SHARED_SVGS.iconInfo} alt="" />
+            <div
+              style={{
+                ...globalStyles.font14,
+                ...globalStyles.mL8,
+                color: '#0048B3',
+              }}
+            >
+              {renderScheduledString(frequency)}
+            </div>
+          </div>
+        )}
+
+        <div
+          style={{
+            ...theme.fontConfig.semiBold,
+            ...globalStyles.font16,
+            ...globalStyles.mB12,
+            ...globalStyles.mT40,
+            lineHeight: '21px',
+          }}
+        >
+          Who would you like to send this report to?
+        </div>
+        <FormControl
+          style={{
+            minWidth: '100%',
+            marginLeft: 5,
+            marginRight: 5,
+            marginBottom: 22,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+            height: 'auto',
+          }}
+          required={false}
+          error={false}
+          sx={customTextFieldProps('teamMember')}
+        >
+          <InputLabel
+            id="select-label"
+            style={{
+              fontSize: 13,
+            }}
+            shrink={false}
+          >
+            {''}
+          </InputLabel>
+
+          <div
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              position: 'absolute',
+              top: 7,
+              display: 'flex',
+              left: 5,
+              flexWrap: 'wrap',
+              maxHeight: 50,
+              zIndex: 99,
+            }}
+          >
+            {filteredTeamMember?.map((x) => (
+              <div className="scheduler-filter-card">
+                <Avatar size={24} cfa={true} title={x?.firstName} />
+                <div
+                  style={{
+                    ...theme.fontConfig.regular,
+                    ...globalStyles.font14,
+                    ...globalStyles.mL6,
+                  }}
+                >
+                  {' '}
+                  {x?.firstName}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <Select
+            labelId="select-label"
+            name={''}
+            id={'team-member'}
+            key={'team-member'}
+            required={false}
+            value={''}
+            onOpen={() => {}}
+            onChange={(e) => {
+            //   setSearchInput(e?.target?.value);
+            }}
+            input={
+              <OutlinedInput
+                label={''}
+                sx={{ fontSize: 13 }}
+                placeholder={'Search your team member'}
+              />
+            }
+            MenuProps={{
+              PaperProps: {
+                style: {
+                  minWidth: '100%',
+                  maxWidth: '100%',
+                  fontSize: 13,
+                  height: 'auto',
+                  minHeight: 'auto',
+                  maxHeight: 378,
+                  marginBottom: 20,
+                },
+              },
+            }}
+            style={{
+              minWidth: '100%',
+              maxWidth: '100%',
+              borderRadius: '10px',
+            }}
+          >
+            {filteredTeamMember?.map?.((option) => (
+              <MenuItem key={option?.id} value={option?.firstName}>
+                <ListItemText
+                  disableTypography
+                  primary={option?.id}
+                  sx={{ fontSize: 13, margin: 0 }}
+                />
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
       </div>
 
       <div

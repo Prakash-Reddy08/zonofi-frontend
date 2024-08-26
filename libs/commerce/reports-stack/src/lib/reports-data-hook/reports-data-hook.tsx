@@ -10,6 +10,7 @@ import {
   useCustomerCfaReportMutation,
 } from '@zonofi/seller-rtk-store';
 import {
+  Theme,
   ThemeContext,
   TogglePopUp,
   getFormattedDate,
@@ -68,6 +69,9 @@ interface ReportDataHookReturnInterface {
   setSortBy: (val: string) => void;
   sortDirection: string;
   setSortDirection: (val: string) => void;
+  setDrawerOpen: (val: boolean) => void;
+  drawerOpen: boolean;
+  theme: Theme
 }
 
 export function useReportsDataHook(
@@ -95,6 +99,7 @@ export function useReportsDataHook(
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const [openCalender, setOpenCalender] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false)
 
   const searchText = useAppSelector(getSearchKey);
 
@@ -330,5 +335,8 @@ export function useReportsDataHook(
     setSortBy,
     sortDirection,
     setSortDirection,
+    setDrawerOpen,
+    drawerOpen,
+    theme
   };
 }
