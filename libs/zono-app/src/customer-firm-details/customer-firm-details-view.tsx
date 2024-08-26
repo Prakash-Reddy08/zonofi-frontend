@@ -1,12 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { Strings } from '../constants';
-import { SVGS } from '../assets';
-import { FirmSection } from '../common';
 import {
   getSellerCustomerDetail,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { FirmSection, Strings, SVGS } from '@zonofi/zono-app';
 import moment from 'moment';
 
 interface FirmDetails {
@@ -61,7 +59,7 @@ export const CustomerFirmDetailsView: React.FC<
 
   useEffect(() => {
     const firmData = {
-      companyName: getSellerCustomer?.name || 'N.A',
+      companyName: getSellerCustomer?.companyName || 'N.A',
       spaceName: getSellerCustomer?.name || 'N.A',
       companyEmail: getSellerCustomer?.email || 'N.A',
       customerCode: getSellerCustomer?.distributorCode || 'N.A',
@@ -91,6 +89,12 @@ export const CustomerFirmDetailsView: React.FC<
       label: Strings.FIRM_NAME,
       value: firmDetailsState?.companyName || 'N.A.',
       field: Strings.COMPANY_NAME,
+    },
+    {
+      icon: <SVGS.FormCode />,
+      label: Strings.CUSTOMER_NAME,
+      value: firmDetailsState?.spaceName || 'N.A.',
+      field: Strings.CUSTOMER_NAME,
     },
     {
       icon: <SVGS.FormCode />,
@@ -132,12 +136,12 @@ export const CustomerFirmDetailsView: React.FC<
     },
     {
       icon: <SVGS.FirmDL />,
-      label: Strings.DL_NUMBER,
+      label: Strings.LICENSE_NUMBER,
       value: firmLicenseState?.dlNumber ?? 'N.A.',
       field: Strings.DLNUMBER,
     },
     {
-      label: Strings.DL_EXPIRY,
+      label: Strings.LICENSE_DATE,
       value: firmLicenseState?.dlExpiry ?? 'N.A.',
       field: Strings.DLEXPIRY,
     },
@@ -150,7 +154,7 @@ export const CustomerFirmDetailsView: React.FC<
       setEditMode: setEditfirmDetails,
       setFieldState: setFirmdetails,
       title: Strings.FIRM_DETAILS,
-      // buttonTitle: Strings.EDIT_FDETAILS,
+      buttonTitle: Strings.EDIT_FDETAILS,
       state: firmDetailsState,
     },
     {
@@ -159,7 +163,7 @@ export const CustomerFirmDetailsView: React.FC<
       setEditMode: setEditfirmLicense,
       setFieldState: setFirmLicense,
       title: Strings.LICENCSE_DETAILS,
-      // buttonTitle: Strings.EDIT_FLICENSE,
+      buttonTitle: Strings.EDIT_FLICENSE,
       state: firmLicenseState,
     },
   ];
@@ -203,7 +207,7 @@ export const CustomerFirmDetailsView: React.FC<
             fieldError={fieldError}
             setFieldState={section.setFieldState}
             title={section.title}
-            // buttonTitle={section.buttonTitle}
+            buttonTitle={section.buttonTitle}
             state={section.state}
           />
         ))}

@@ -89,10 +89,10 @@ export const ALL_ROUTES: any = {
 
   LOGIN: { path: '/login' }, // Onboarding Route
   OTP: { path: '/otp' }, // Onboarding Route
-  REPORTS_PAGE: {
-    path: '/admin/reports',
-    permissions: ['outstanding_report_read'],
-  },
+  // REPORTS_PAGE: {
+  //   path: '/admin/reports',
+  //   permissions: ['outstanding_report_read'],
+  // },
   SELECT_PRINCIPAL_PAGE: {
     path: '/admin/principal/select-principal',
     permissions: ['workspace_read'],

@@ -1,5 +1,5 @@
 import { SVGS } from '@zonofi/seller-components';
-import { ALL_ROUTES, getZonoMoneyRoute } from '@zonofi/shared';
+import { ALL_ROUTES, PRINCIPAL_COMMERCE_APP_ROUTES, getZonoMoneyRoute } from '@zonofi/shared';
 import { HomeLayout } from '../../../screens';
 
 export const customerSideBarList = (connectedPOD: string) => [
@@ -47,7 +47,7 @@ export const customerSideBarList = (connectedPOD: string) => [
         : SVGS.ZonoMoneyIcon,
   },
   {
-    path: ALL_ROUTES.REPORTS_PAGE.path,
+    path: PRINCIPAL_COMMERCE_APP_ROUTES.REPORTS_LIST,
     name: 'Reports',
     icon: SVGS.ReportsIcon,
   },
