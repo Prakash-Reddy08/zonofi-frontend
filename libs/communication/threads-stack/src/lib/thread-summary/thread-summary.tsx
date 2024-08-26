@@ -12,7 +12,6 @@ import {
   PaymentList,
 } from '@zonofi/seller-rtk-store';
 import {
-  CustomerListStatusTag,
   SHARED_SVGS,
   SelectedTabEnum,
   ThemeContext,
@@ -22,7 +21,6 @@ import {
   formatPhoneNumber,
 } from '@zonofi/shared';
 import moment from 'moment';
-import { Avatar } from '@zonofi/communication-chats-stack';
 import React, { useEffect } from 'react';
 import {
   getOrderListPyload,
@@ -44,14 +42,15 @@ import {
 } from '@zonofi/common';
 import _ from 'lodash';
 import { TailSpin } from 'react-loader-spinner';
+import { Avatar } from '@zonofi/chats-web';
 
 interface ThreadPaymentProps {
-  customers: CustomerData[];
+  customer: CustomerData;
   isCustomerLoading: boolean;
 }
 
 export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
-  customers,
+  customer,
   isCustomerLoading,
 }) => {
   const { theme } = React.useContext(ThemeContext);
@@ -197,11 +196,11 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
   const customerDetails = {
     name: isCustomerLoading
       ? '-----'
-      : customers?.[0]?.name ?? '<Not Available>',
-    mobile: isCustomerLoading ? '-----' : customers?.[0]?.mobile,
+      : customer?.name ?? '<Not Available>',
+    mobile: isCustomerLoading ? '-----' : customer?.mobile,
     email: isCustomerLoading
       ? '-----'
-      : customers?.[0]?.email ?? '<Not Available>',
+      : customer?.email ?? '<Not Available>',
   };
   const orders_ = latestOrdersResponse?.data?.order?.slice();
   const invoices_ = latestInvoicesResponse?.data?.invoices?.slice();
@@ -252,16 +251,8 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
             size="small"
             title={title}
             id={channel?.id}
-            imgUrl={
-              customers?.[0]
-                ? customers?.[0]?.isActive === 1
-                  ? ''
-                  : isCustomerLoading
-                  ? ''
-                  : SHARED_SVGS.LockIcon
-                : ''
-            }
-            emoji={channel?.emojiId}
+            variant={customer?.isActive === 0 ? 'locked' : 'user'}
+            emojiId={channel?.emojiId}
           />
           <div>
             <div
@@ -290,8 +281,8 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
                 }}
                 className="comms-font-size-regular"
               >
-                {customers
-                  ? `${customers?.[0]?.cityName ?? '<Not Available>'}`
+                {customer
+                  ? `${customer?.cityName ?? '<Not Available>'}`
                   : ''}
               </div>
             </div>

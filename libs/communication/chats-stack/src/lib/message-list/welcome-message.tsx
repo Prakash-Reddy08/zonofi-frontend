@@ -1,6 +1,6 @@
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import React from 'react';
-import { Avatar } from '../avatar';
+// import { Avatar } from '../avatar';
 import {
   updateActionToastData,
   dispatch,
@@ -63,12 +63,12 @@ export const WelcomeMessage: React.FC<WelcomeMessageProps> = ({
 
   return (
     <div className="pn-msg-welcome">
-      <Avatar
+      {/* <Avatar
         size="large"
         title={channel?.channelName}
         id={channel?.id}
         emoji={channel?.emojiId}
-      />
+      /> */}
       <div className="pn-msg-welcome__header comms-font-size-heading-large">
         Welcome to
         <span className="pn-msg-welcome__header__highlight">

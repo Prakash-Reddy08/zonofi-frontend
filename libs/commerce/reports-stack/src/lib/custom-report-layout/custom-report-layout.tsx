@@ -4,9 +4,9 @@ import {
   ThemeContext,
   globalStyles,
   LinearGradientCard,
+  SHARED_SVGS,
 } from '@zonofi/shared';
 import { ReportHeader } from '../report-header/report-header';
-import './styles.scss';
 import { ReportList } from '../report-list/report-list';
 import {
   ColumnConfig,
@@ -26,9 +26,11 @@ import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
+import { SchedulerDrawer } from '../scheduler-drawer/scheduler-drawer';
 import { getFormattedAmount } from '@zonofi/common';
 import { ReportSearchCard } from '../report-search-card/reports-search-card';
 import _ from 'lodash';
+import './styles.scss';
 
 interface reportData {
   reportSearchData: any[];
@@ -110,6 +112,7 @@ export const CustomReportLayout: React.FC<CustomReportLayoutProps> = ({
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const [openCalender, setOpenCalender] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
   const searchText = useAppSelector(getSearchKey);
 
@@ -295,7 +298,26 @@ export const CustomReportLayout: React.FC<CustomReportLayoutProps> = ({
                 }}
               />
             </div>
-            <AppliedSmartFilterView />
+            <AppliedSmartFilterView
+              extraJSXElements={{
+                left: [
+                  <div
+                    className="schedule-report-button"
+                    onClick={() => {
+                      setDrawerOpen(true);
+                    }}
+                  >
+                    <img src={SHARED_SVGS.ScheduleIcon} alt="" />
+                    <div
+                      style={theme.fontConfig.semiBold}
+                      className="schedule-report-text"
+                    >
+                      Schedule Report
+                    </div>
+                  </div>,
+                ],
+              }}
+            />
             <div
               style={{
                 height: '100vh',
@@ -322,6 +344,11 @@ export const CustomReportLayout: React.FC<CustomReportLayoutProps> = ({
           </LinearGradientCard>
         </>
       )}
+      <SchedulerDrawer
+        setDrawerOpen={setDrawerOpen}
+        drawerOpen={drawerOpen}
+        reportType={reportType}
+      />
     </div>
   );
 };

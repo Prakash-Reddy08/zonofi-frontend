@@ -151,7 +151,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
             includeFacets: true,
             includeDivisions: true,
             includeCfas: true,
-            skuCode: id,
+            skuCode: String(id),
           },
           params: {
             pageNo: 1,
@@ -166,7 +166,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
             includeFacets: true,
             includeDivisions: true,
             includeCfas: true,
-            productVariantId: id,
+            productVariantId: Number(id),
           },
           params: {
             pageNo: 1,

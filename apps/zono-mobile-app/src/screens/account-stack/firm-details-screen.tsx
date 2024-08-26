@@ -174,6 +174,7 @@ export const FirmDetailsScreen: React.FC<
       setEditfirmDetails(false);
       setEditfirmOthers(false);
       dispatch(
+        //@ts-ignore
         updateWorkspaceBusinessDetails({
           ...workSpaceDetails.businessDetails,
           companyName: updateWorkspaceDetailsResponse?.data?.legalName,

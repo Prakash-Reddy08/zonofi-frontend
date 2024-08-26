@@ -6,7 +6,6 @@ import {
   updateTopHeaderHeight,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { camelCase, startCase } from 'lodash';
 import React from 'react';
 import {
   ActivityIndicator,

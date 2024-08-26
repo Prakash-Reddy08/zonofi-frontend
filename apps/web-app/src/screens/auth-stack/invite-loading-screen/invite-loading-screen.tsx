@@ -1,10 +1,10 @@
 import { getConfigValue } from '@zonofi/common';
-import { getQueryParams } from '@zonofi/shared';
+import { ThemeContext, getQueryParams } from '@zonofi/shared';
 import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 import { WEBROUTES, dispatch } from '@zonofi/zono-money-helpers';
 import { OnGuestUserAuthenticated, onSuccess } from '@zonofi/zono-money-store';
-import axios from 'axios';
-import React, { useEffect } from 'react';
+import axios, { AxiosError } from 'axios';
+import React, { useContext, useEffect, useState } from 'react';
 import {
   useLocation,
   useNavigate,
@@ -13,6 +13,7 @@ import {
 } from 'react-router-dom';
 
 export const InviteLoadingScreen: React.FC = () => {
+  const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
   const params = useParams();
   const location = useLocation();
@@ -24,10 +25,18 @@ export const InviteLoadingScreen: React.FC = () => {
   const orderId = searchParams.get('poFileId') || searchParams.get('orderId');
   const invoiceId = searchParams.get('invoiceId');
   const campaignId = searchParams.get('campaignId');
+  const pricelistId = searchParams.get('pricelistId');
+  const target = searchParams.get('target');
   const docNumbers = [
     ...searchParams.getAll('docNumbers'),
     ...searchParams.getAll('docNumber'),
   ];
+
+  const [error, setError] = useState({
+    show: false,
+    code: null,
+    details: null,
+  });
 
   useEffect(() => {
     console.log('1st console log');
@@ -70,16 +79,24 @@ export const InviteLoadingScreen: React.FC = () => {
                 .map((docNumber) => `docNumbers=${docNumber}`)
                 .join('&')}`
             );
-          else if (campaignId)
-            navigate(`${WEBROUTES.CAMPAIGN}/${campaignId}`);
-          else navigate(WEBROUTES.ERROR_SCREEN);
+          else if (campaignId) navigate(`${WEBROUTES.CAMPAIGN}/${campaignId}`);
+          else if (pricelistId)
+            navigate(`${WEBROUTES.PRICELIST}/${pricelistId}`);
+          else if (target) {
+            if (target === 'catalog') navigate(`${WEBROUTES.CATALOGUE}`);
+          } else navigate(WEBROUTES.ERROR_SCREEN);
 
           // Now you can work with the responseData object
           // For example, you can access its properties like responseData.propertyName
         })
-        .catch((error) => {
+        .catch((error: AxiosError) => {
           // Log any errors that occurred during the Axios request
           console.error('Axios Error:', error);
+          setError({
+            show: true,
+            code: error?.response?.status,
+            details: error?.message,
+          });
         });
       console.log('after fetching inviteId', inviteId);
     }
@@ -138,7 +155,14 @@ export const InviteLoadingScreen: React.FC = () => {
         height: '100vh',
       }}
     >
-      <LoadingSpinner />
+      {error?.show ? (
+        <>
+          <h2>{error?.code}</h2>
+          <span style={{ ...theme.fontConfig.semiBold }}>{error?.details}</span>
+        </>
+      ) : (
+        <LoadingSpinner />
+      )}
     </div>
   );
 };

@@ -23,11 +23,13 @@ import { MediaPreview } from './media-preview';
 
 interface MessageInputWebProps extends MessageInputProps {
   handleUploadMedia: (onSuccess: (files: FileUploadOutput[]) => void) => void;
+  onCustomerLocked: () => void;
 }
 
 export const MessageInput: React.FC<MessageInputWebProps> = ({
   hidden,
   handleUploadMedia,
+  onCustomerLocked,
 }) => {
   const {
     disabled,
@@ -110,7 +112,10 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
     >
       <ReplyTo />
       <div className="chat-flexRowAlCenter msg-input">
-        <ChatActionsMenu onUploadMedia={onUploadMedia} />
+        <ChatActionsMenu
+          onUploadMedia={onUploadMedia}
+          onCustomerLocked={onCustomerLocked}
+        />
         <div className={`wrapper ${disabled ? 'wrapper__disabled' : ''}`}>
           <div className="input">
             <textarea
