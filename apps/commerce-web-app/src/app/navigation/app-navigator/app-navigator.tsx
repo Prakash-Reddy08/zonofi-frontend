@@ -36,6 +36,9 @@ import {
   PriceList,
   PriceListUpload,
   EditPriceList,
+  CustomerCfaOrderReportScreen,
+  OrderByCFAReportScreen,
+  OrderByCustomerReportScreen,
 } from '../../screens';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -98,6 +101,26 @@ export const AppNavigator = () => {
           element: permissionWrapper(
             CUSTOMER_COMMERCE_APP_ROUTES.TRACK_PO_VIEW_DETAILS.permissions,
             PoOrderDetailsScreen
+          ),
+        }))
+      )}
+
+      {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.CFA_REPORTS].map((path) => ({
+          path,
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
+            OrderByCFAReportScreen
+          ),
+        }))
+      )}
+
+      {useRoutes(
+        [CFA_COMMERCE_APP_ROUTES.CUSTOMER_REPORTS].map((path) => ({
+          path,
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
+            OrderByCustomerReportScreen
           ),
         }))
       )}
@@ -461,12 +484,9 @@ export const AppNavigator = () => {
         }))
       )}
       {useRoutes(
-        [CFA_COMMERCE_APP_ROUTES.EDIT_PRICE_LIST].map((path)=>({
+        [CFA_COMMERCE_APP_ROUTES.EDIT_PRICE_LIST].map((path) => ({
           path,
-          element: permissionWrapper (
-            [],
-            EditPriceList
-          )
+          element: permissionWrapper([], EditPriceList),
         }))
       )}
     </>

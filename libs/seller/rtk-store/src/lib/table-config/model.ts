@@ -878,7 +878,7 @@ export type CfaReportsColumnKey =
 | 'productTitle'
 | 'orderDate'
 | 'orderQty'
-| 'orderFree'
+| 'orders'
 | 'orderAmt'
 
 
@@ -889,7 +889,7 @@ export type PrincipalReportsColumnKey =
 | 'productTitle'
 | 'orderDate'
 | 'orderQty'
-| 'orderFree'
+| 'orders'
 | 'orderAmt'
 
 export type CustomerReportsColumnKey = PrincipalReportsColumnKey;
@@ -1118,6 +1118,8 @@ export type TableKey =
   | 'cfaReports'
   | 'customerReports'
   | 'principalReports' 
+  | 'customerOrderReport'
+  | 'cfaOrderReport' 
   ;
 
 export type BankAccountColumnKey =

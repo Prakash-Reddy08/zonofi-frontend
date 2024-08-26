@@ -320,21 +320,17 @@ export interface CustomerCfaReportRequest {
   searchKey?: string;
 }
 
-export interface ReportsState {
+export interface DateSelectionRange {
   dateSelectionRange: {
     startDate: Date;
     endDate: Date;
   };
-  timeFrame: string;
-  selectedCfaList: string[];
-  setSelectedCfaList: React.Dispatch<React.SetStateAction<string[]>>;
   setDateSelectionRange: React.Dispatch<
     React.SetStateAction<{
       startDate: Date;
       endDate: Date;
     }>
   >;
-  setTimeFrame: React.Dispatch<React.SetStateAction<string>>;
 }
 
 interface AirbyteMeta {
@@ -426,4 +422,9 @@ export interface LedgerSummaryReportsResponse {
   endRecord: number;
   totalRecords: number;
   data: Records[];
+}
+
+
+export enum ReportModule {
+  CUSTOMER_CFA_REPORT = 'Customer Cfa Report',
 }
