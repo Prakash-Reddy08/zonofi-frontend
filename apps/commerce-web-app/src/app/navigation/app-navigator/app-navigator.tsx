@@ -37,6 +37,8 @@ import {
   PriceListUpload,
   EditPriceList,
   CustomerCfaOrderReportScreen,
+  OrderByCFAReportScreen,
+  OrderByCustomerReportScreen,
 } from '../../screens';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -104,14 +106,21 @@ export const AppNavigator = () => {
       )}
 
       {useRoutes(
-        [
-          CFA_COMMERCE_APP_ROUTES.CUSTOMER_REPORTS,
-          PRINCIPAL_COMMERCE_APP_ROUTES.CFA_REPORTS,
-        ].map((path) => ({
+        [PRINCIPAL_COMMERCE_APP_ROUTES.CFA_REPORTS].map((path) => ({
           path,
           element: permissionWrapper(
             CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
-            CustomerCfaOrderReportScreen
+            OrderByCFAReportScreen
+          ),
+        }))
+      )}
+
+      {useRoutes(
+        [CFA_COMMERCE_APP_ROUTES.CUSTOMER_REPORTS].map((path) => ({
+          path,
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
+            OrderByCustomerReportScreen
           ),
         }))
       )}

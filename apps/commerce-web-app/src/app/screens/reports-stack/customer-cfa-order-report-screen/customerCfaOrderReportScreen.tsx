@@ -136,8 +136,8 @@ export const CustomerCfaOrderReportScreen: React.FC<
       additionalPayloadParams={{
         isSeller: reportType === 'CFA' ? true : false,
         ...(reportType === 'CFA'
-        ? { cfaIds: getSelectedIds(ListInputItemOptions.cfaReports) }
-        : { inviteIds: getSelectedIds(ListInputItemOptions.cfaCustomers) }),
+          ? { cfaIds: getSelectedIds(ListInputItemOptions.cfaReports) }
+          : { inviteIds: getSelectedIds(ListInputItemOptions.cfaCustomers) }),
       }}
       filters={[
         ListInputItemOptions.tags,
