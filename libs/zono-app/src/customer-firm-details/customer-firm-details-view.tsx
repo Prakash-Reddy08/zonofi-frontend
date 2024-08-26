@@ -59,7 +59,7 @@ export const CustomerFirmDetailsView: React.FC<
 
   useEffect(() => {
     const firmData = {
-      companyName: getSellerCustomer?.name || 'N.A',
+      companyName: getSellerCustomer?.companyName || 'N.A',
       spaceName: getSellerCustomer?.name || 'N.A',
       companyEmail: getSellerCustomer?.email || 'N.A',
       customerCode: getSellerCustomer?.distributorCode || 'N.A',
@@ -89,6 +89,12 @@ export const CustomerFirmDetailsView: React.FC<
       label: Strings.FIRM_NAME,
       value: firmDetailsState?.companyName || 'N.A.',
       field: Strings.COMPANY_NAME,
+    },
+    {
+      icon: <SVGS.FormCode />,
+      label: Strings.CUSTOMER_NAME,
+      value: firmDetailsState?.spaceName || 'N.A.',
+      field: Strings.CUSTOMER_NAME,
     },
     {
       icon: <SVGS.FormCode />,
@@ -130,12 +136,12 @@ export const CustomerFirmDetailsView: React.FC<
     },
     {
       icon: <SVGS.FirmDL />,
-      label: Strings.DL_NUMBER,
+      label: Strings.LICENSE_NUMBER,
       value: firmLicenseState?.dlNumber ?? 'N.A.',
       field: Strings.DLNUMBER,
     },
     {
-      label: Strings.DL_EXPIRY,
+      label: Strings.LICENSE_DATE,
       value: firmLicenseState?.dlExpiry ?? 'N.A.',
       field: Strings.DLEXPIRY,
     },
