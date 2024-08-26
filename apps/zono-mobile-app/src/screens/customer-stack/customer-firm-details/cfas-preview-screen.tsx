@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { SafeAreaView, View, FlatList, TouchableOpacity } from 'react-native';
+import { SafeAreaView, View, FlatList } from 'react-native';
 import {
+  CFAPreviewItem,
   EmptyStateView,
   GradientButton,
   SVGS,
@@ -11,8 +12,6 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
-import Icon from 'react-native-easy-icon';
-import { Divider } from 'react-native-paper';
 import { uniqBy } from 'lodash';
 
 interface CustomerCFAsPreviewScreenProps {
@@ -82,133 +81,6 @@ export const CustomerCFAsPreviewScreen: React.FC<
     );
   };
 
-  const renderDivisionItem = (division: Division[], cfaindex: number) => {
-    return (
-      <>
-        {division.map((item, index) => (
-          <TouchableOpacity
-            key={item?.name}
-            activeOpacity={0.7}
-            style={globalStyles.m4}
-            onPress={() => {
-              onDivisionPress(item, index, cfaindex);
-            }}
-          >
-            <View
-              style={[
-                globalStyles.pH8,
-                globalStyles.pV6,
-                globalStyles.borderRd6,
-                globalStyles.flexRowAlCenter,
-                {
-                  backgroundColor: item?.isSelected
-                    ? colors['lightTheme'].background
-                    : colors['lightTheme'].cerulean,
-                },
-              ]}
-            >
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium13,
-                  {
-                    color: item?.isSelected
-                      ? colors['lightTheme'].secondaryTextBlack
-                      : colors['lightTheme'].brandiesBlue,
-                  },
-                ]}
-              >
-                {item?.name}
-              </Text>
-              <View style={globalStyles.mL5}>
-                <Icon
-                  type="feather"
-                  name={item?.isSelected ? 'x-circle' : 'plus-circle'}
-                  color={
-                    item?.isSelected
-                      ? colors['lightTheme'].secondaryTextBlack
-                      : colors['lightTheme'].brandiesBlue
-                  }
-                  size={14}
-                />
-              </View>
-            </View>
-          </TouchableOpacity>
-        ))}
-      </>
-    );
-  };
-
-  const renderItem = ({ item, index }: { item: CFA; index: number }) => {
-    return (
-      <View key={item?.id} style={[globalStyles.mB8]}>
-        <View
-          style={[
-            globalStyles.flexRowAlCenterJcSpaceBetn,
-            globalStyles.p16,
-            globalStyles.pT20,
-            globalStyles.borderRdTop12,
-            { backgroundColor: colors['lightTheme'].white },
-          ]}
-        >
-          <View style={globalStyles.flexRowAlCenter}>
-            <Icon
-              type="feather"
-              name="map-pin"
-              color={colors['lightTheme'].secondaryTextBlack}
-              size={16}
-            />
-            <Text
-              style={[
-                globalStyles.ttHovesDemiBold16,
-                globalStyles.mL8,
-                { color: colors['lightTheme'].secondaryTextBlack },
-              ]}
-            >
-              {item?.supplierName}
-            </Text>
-          </View>
-        </View>
-        <Divider style={globalStyles.divider} />
-        <View
-          style={[
-            globalStyles.pV16,
-            globalStyles.flexRow,
-            globalStyles.flexWrap,
-            globalStyles.pH12,
-            {
-              backgroundColor: colors['lightTheme'].white,
-            },
-          ]}
-        >
-          {renderDivisionItem(item?.divisionsWithAll, index)}
-        </View>
-        <Divider style={globalStyles.divider} />
-
-        <View
-          style={[
-            globalStyles.borderRdBottom12,
-            globalStyles.p16,
-            {
-              backgroundColor: colors['lightTheme'].white,
-              alignItems: 'flex-end',
-            },
-          ]}
-        >
-          <TouchableOpacity activeOpacity={0.7}>
-            <Text
-              style={[
-                globalStyles.ttHovesMedium16,
-                { color: colors['lightTheme'].red70Opacity },
-              ]}
-            >
-              {Strings.REMOVE_CFA}
-            </Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-    );
-  };
-
   return (
     <SafeAreaView
       style={[
@@ -252,7 +124,13 @@ export const CustomerCFAsPreviewScreen: React.FC<
       <View style={[globalStyles.mT5]} />
       <FlatList
         data={allCFAsDivisionData}
-        renderItem={renderItem}
+        renderItem={({ item, index }) => (
+          <CFAPreviewItem
+            item={item}
+            index={index}
+            onDivisionPress={onDivisionPress}
+          />
+        )}
         keyExtractor={(item) => item.id.toString()}
         ListEmptyComponent={() => (
           <EmptyStateView
