@@ -1,51 +1,18 @@
-import React, {
-  KeyboardEvent,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-import {
-  AllInclusiveTable,
-  SHARED_SVGS,
-  ScreenStepper,
-  TableSkeleton,
-  ThemeContext,
-  colors,
-} from '@zonofi/shared';
+import React, { useContext, useState } from 'react';
+import { ThemeContext } from '@zonofi/shared';
 import {
   MessageType,
-  ChatActionViewVariant,
   PriceListMessageItem,
   ProductVariants,
   closeChatActionDrawer,
-  SchemeTypes,
   dispatch,
-  getAppliedFilters,
   getChatActionDrawer,
-  getConfigByTableKey,
   getCurrentChannel,
-  getPaginationKey,
-  getWorkspaceId,
-  updatePaginationKey,
   useAppSelector,
-  useGetProductsListMutation,
-  ListInputItemOptions,
-  useGetCfaProductsListMutation,
 } from '@zonofi/seller-rtk-store';
-import { COMMS_SVGS } from '@zonofi/communication-components';
-import { useReactTableCell } from '@zonofi/seller-utilities';
-import {
-  AppliedSmartFilterView,
-  CustomHeader,
-} from '@zonofi/seller-design-system';
-import { isEmpty, isNaN } from 'lodash';
-import { getFormattedAmount } from '@zonofi/common';
+
 import { DrawerWrapperNew } from '@zonofi/ui-components';
-import { Avatar } from '../../../avatar';
 import SendPriceListHeader from './components/send-price-list-header';
-import SendPriceListTableHeader from './components/send-price-list-table-header';
 import SendPriceListTable from './components/send-price-list-table';
 import SendPriceListFooter from './components/send-price-list-footer';
 import './chat-action-send-price-list-drawer.scss';
@@ -80,9 +47,14 @@ const NOTE_OPTIONS: ChatActionNoteOption[] = [
   { id: 'custom', label: 'Custom note' },
 ];
 
+const initialState = {
+  activeStep: 'Select Products',
+};
+
 export const ChatActionSendPriceListDrawer: React.FC<
   ChatActionPricesDrawerProps
 > = ({ publishMessage, suggestions }) => {
+  const [priceStateData, setPriceState] = useState(initialState);
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const { theme } = useContext(ThemeContext);
   const currentChannel = useAppSelector(getCurrentChannel);
@@ -92,13 +64,21 @@ export const ChatActionSendPriceListDrawer: React.FC<
     dispatch(closeChatActionDrawer());
   };
 
+  const onChange = (key: string, value: any) => {
+    setPriceState((prevState) => {
+      return {
+        ...prevState,
+        [key]: value,
+      };
+    });
+  };
+
   return (
-    // <></>
     <DrawerWrapperNew onClose={onCloseActionDrawer} open={actionDrawer?.open}>
-      <div className="chat-drawer-main">
-        <SendPriceListHeader />
-        <SendPriceListTableHeader />
-        <SendPriceListTable />
+      <div className="chat-drawer-main" style={{ backgroundColor: 'white' }}>
+        <SendPriceListHeader priceStateData={priceStateData} onChange={onChange} />
+        {/* <SendPriceListTableHeader /> */}
+        <SendPriceListTable priceStateData={priceStateData} />
         <SendPriceListFooter />
       </div>
     </DrawerWrapperNew>

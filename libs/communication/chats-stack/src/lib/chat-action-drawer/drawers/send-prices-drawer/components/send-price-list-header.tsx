@@ -10,9 +10,13 @@ import * as React from 'react';
 import { Avatar } from '../../../../avatar';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 
-export interface ISendPriceListHeaderProps {}
+export interface SendPriceListHeaderProps {
+  priceStateData: any;
+  onChange: (key: string, val: any) => any;
+}
 
-export default function SendPriceListHeader(props: ISendPriceListHeaderProps) {
+export default function SendPriceListHeader(props: SendPriceListHeaderProps) {
+  const { priceStateData } = props;
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const { theme } = React.useContext(ThemeContext);
   const currentChannel = useAppSelector(getCurrentChannel);
@@ -40,7 +44,7 @@ export default function SendPriceListHeader(props: ISendPriceListHeaderProps) {
         </div>
         <ScreenStepper
           steps={['Select Products', 'Set Pricing', 'Config & Message Preview']}
-          activeStep={'Select Products'}
+          activeStep={priceStateData.activeStep}
         />
       </div>
       <COMMS_SVGS.CloseCross
