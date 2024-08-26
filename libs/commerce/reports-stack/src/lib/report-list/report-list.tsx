@@ -9,6 +9,7 @@ import {
   SHARED_SVGS,
   ThemeContext,
   TexWithTruncate,
+  Theme,
 } from '@zonofi/shared';
 import { ColumnConfig, ReportModule } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
@@ -18,16 +19,43 @@ interface ReportListProps {
   reportsData: any[];
   setSortBy: React.Dispatch<React.SetStateAction<string>>;
   sortDirection: string;
-  setSortDirection: React.Dispatch<React.SetStateAction<string>>
-  columnConfig: Record<any, ColumnConfig>
+  setSortDirection: React.Dispatch<React.SetStateAction<string>>;
+  columnConfig: Record<any, ColumnConfig>;
 }
+
+export const getReportTag = (tag: string, theme: Theme) => {
+  const tagName = tag === '12am to 1pm' ? 'Morning' : 'Evening';
+  return (
+    <div
+      style={{
+        display: 'flex',
+        gap: '4px',
+        backgroundColor: tagName === 'Morning' ? '#FFE1D9' : '#E5F9B3',
+        borderRadius: '4px',
+        padding: '2px 6px',
+        alignItems: 'center',
+      }}
+    >
+      <CustomSvg svg={SHARED_SVGS?.TagIcon} colors={{ fill: '#414854' }} />
+      <span
+        style={{
+          ...theme.fontConfig.regular,
+          fontSize: 12,
+          color: '#1D1D22',
+        }}
+      >
+        {tagName}
+      </span>
+    </div>
+  );
+};
 
 export const ReportList: React.FC<ReportListProps> = ({
   reportsData,
   setSortBy,
   sortDirection,
   setSortDirection,
-  columnConfig
+  columnConfig,
 }) => {
   const { theme } = useContext(ThemeContext);
   const columns = useReactTableCell(
@@ -39,47 +67,13 @@ export const ReportList: React.FC<ReportListProps> = ({
     ''
   );
 
-
-  const getString = (text: string, fontSize?: string) => {
-    return (
-      <span
-        style={{
-          ...theme.fontConfig.regular,
-          fontSize: fontSize ?? '14px',
-          color: '#1D1D22',
-        }}
-      >
-        {text}
-      </span>
-    );
-  };
-
-  const getTag = (tag: string) => {
-    const tagName = tag === '12am to 1pm' ? 'Morning' : 'Evening';
-    return (
-      <div
-        style={{
-          display: 'flex',
-          gap: '4px',
-          backgroundColor: tagName === 'Morning' ? '#FFE1D9' : '#E5F9B3',
-          borderRadius: '4px',
-          padding: '2px 6px',
-          alignItems: 'center',
-        }}
-      >
-        <CustomSvg svg={SHARED_SVGS?.TagIcon} colors={{ fill: '#414854' }} />
-        {getString(tagName, '12px')}
-      </div>
-    );
-  };
-
   const getTableData = (data: any[]) => {
     return data?.map((item) => ({
       customerName: (
         <TexWithTruncate title={item?.customerfirmname} truncateValue={20} />
       ),
       cfa: <TexWithTruncate title={item?.cfaname} truncateValue={20} />,
-      tags: getTag(item?.slot),
+      tags: getReportTag(item?.slot, theme),
       skuCode: (
         <div
           style={{
@@ -97,9 +91,9 @@ export const ReportList: React.FC<ReportListProps> = ({
       orderDate: item?.orderdate
         ? moment(item?.orderdate).format('Do MMM, YYYY')
         : '-',
-      orderQty: getString(item?.totalqty),
+      orderQty: item?.totalqty,
       orders: item?.totalorders ?? '0',
-      orderAmt: getString(getFormattedAmount(Number(item?.totalvalue) / 100)),
+      orderAmt: getFormattedAmount(Number(item?.totalvalue) / 100),
     }));
   };
 
