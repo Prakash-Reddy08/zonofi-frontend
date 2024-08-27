@@ -17,6 +17,8 @@ import {
   ValidatePriceListRes,
   ValidatePriceListReq,
   UpdatePriceListReq,
+  PriceListSearchRequest,
+  PriceListSearchResponse,
 } from './model';
 
 export const priceListApi = Api.injectEndpoints({
@@ -29,6 +31,18 @@ export const priceListApi = Api.injectEndpoints({
         const { priceListRequest } = args;
         return {
           url: `hub/commerce-v2/pricing/all/${priceListRequest.sellerWorkspaceId}`,
+          method: 'POST',
+          body: priceListRequest,
+        };
+      },
+    }),
+    priceListSearch: builder.mutation<
+      PriceListSearchResponse,
+      PriceListSearchRequest
+    >({
+      query: (priceListRequest) => {
+        return {
+          url: `hub/commerce-v2/pricing/search/${priceListRequest.sellerWorkspaceId}?sellerWorskpaceId=${priceListRequest.sellerWorkspaceId}`,
           method: 'POST',
           body: priceListRequest,
         };
@@ -228,4 +242,5 @@ export const {
   useLazyGetPriceListQuery,
   useLazyValidatePriceListQuery,
   useUpdatePriceListMutation,
+  usePriceListSearchMutation
 } = priceListApi;
