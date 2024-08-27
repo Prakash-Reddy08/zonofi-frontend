@@ -1,7 +1,8 @@
-import { CustomHeader } from '@zonofi/seller-design-system';
+import { CustomHeader, EmptyView } from '@zonofi/seller-design-system';
 import {
   ColumnConfig,
   getCurrentChannel,
+  getSearchKey,
   getWorkspaceId,
   useAppSelector,
   useGetCfaProductsListMutation,
@@ -11,20 +12,36 @@ import {
   AllInclusiveTable,
   colors,
   SHARED_SVGS,
+  TableSkeleton,
   ThemeContext,
 } from '@zonofi/shared';
-import React, { KeyboardEvent, useEffect, useRef, useState } from 'react';
+import React, {
+  KeyboardEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { data } from './dummydata';
 import { getFormattedAmount } from '@zonofi/common';
 import { COMMS_SVGS } from '@zonofi/communication-components';
+import _ from 'lodash';
 
 export interface SendPriceListTableProps {
   priceStateData: any;
+  onChange: (key: string, val: any) => any;
 }
 
 export default function SendPriceListTable(props: SendPriceListTableProps) {
-  const { priceStateData } = props;
-  const [productData, setProductData] = useState<any>([]);
+  const { priceStateData, onChange } = props;
+  const [productData, setProductData] = useState<
+    {
+      productTitle: string;
+      id: string;
+      ptr: number;
+    }[]
+  >([]);
+  const [selectedOption, setSelectedOption] = useState<string[]>([]);
   const [activeRowInput, setActiveRowInput] = useState<number>(0);
   const [customerProductsAPI, customerProductsAPIResponse] =
     useGetCfaProductsListMutation();
@@ -32,6 +49,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
   const { theme } = React.useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
   const currentChannel = useAppSelector(getCurrentChannel);
+  const searchKey = useAppSelector(getSearchKey);
 
   const tableConfig: Record<any, ColumnConfig> = {
     sNo: {
@@ -71,13 +89,21 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
     //     : SHARED_SVGS.Neutral
     //   : SHARED_SVGS.CheckBoxDefault,
     handleCheckboxClick: () => {
-      // if (selectedData?.length === selectedIds?.length) {
-      //   setSelectedIds([]);
-      // } else {
-      //   selectedData && setSelectedIds([...selectedData]);
-      // }
+      if (productData.length !== selectedOption.length) {
+        const data = [];
+        setSelectedOption([]);
+        for (let i = 0; i < productData.length; i++) {
+          data.push(productData[i].id);
+        }
+        setSelectedOption(data);
+      } else {
+        setSelectedOption([]);
+      }
+
+      onChange('totalSelectedItem', selectedOption.length);
     },
   };
+  console.log(selectedOption);
 
   if (priceStateData.activeStep === 'Set Pricing') {
     tableConfig['newPrice'].isVisible = true;
@@ -140,62 +166,105 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
     }
   };
 
-  const getData = () => {
-    return productData.map((item, index) => ({
-      sNo: index + 1,
-      productTitle: {
-        title: getString(item.productTitle),
-        image: tableConfig['productTitle'].isCheckboxField && (
-          <img
-            alt="img"
-            src={
-              // selectedOption.includes(
-              //   productListData[i].productVariants[0].id.toString()
-              // )
-              // ? SHARED_SVGS.CheckBoxZonoBlue:
-              SHARED_SVGS.UncheckedBox
-            }
-            style={{ marginRight: '20px', marginLeft: '5px' }}
-            onClick={() => {}}
-          />
-        ),
-        isHyperLink: false,
-      },
-      price: getString(getFormattedAmount(item.ptr)),
-      newPrice: (
-        <InputField
-          key={index}
-          initialVal={item.ptr.toString()}
-          activeRowInput={activeRowInput}
-          itemIndex={index}
-          keyboardHandler={keyboardHandler}
-          onChange={(newVal) => {
-            keyboardHandler('blur', activeRowInput);
-          }}
-        />
-      ),
-      action: (
-        <div style={{ display: 'flex', justifyContent: 'center' }}>
-          <COMMS_SVGS.DeleteIcon
-            style={{
-              marginLeft: 8,
-              cursor: 'pointer',
-              color: colors.persianRed.color,
-            }}
-            width={22}
-            onClick={() => {}}
-          />
-        </div>
-      ),
-    }));
+  const onSelection = (id: string) => {
+    let data = [...selectedOption];
+    if (data.includes(id)) {
+      data = data.filter((item) => item !== id);
+    } else {
+      data.push(id);
+    }
+    setSelectedOption(data);
+    onChange('totalSelectedItem', selectedOption.length);
   };
 
-  useEffect(() => {
+  const getData = () => {
+    const data = [];
+
+    for (let i = 0; i < productData.length; i++) {
+      data.push({
+        sNo: i + 1,
+        productTitle: {
+          title: getString(productData[i].productTitle),
+          image: tableConfig['productTitle'].isCheckboxField && (
+            <img
+              alt="img"
+              src={
+                selectedOption.includes(productData[i].id.toString())
+                  ? SHARED_SVGS.CheckBoxZonoBlue
+                  : SHARED_SVGS.UncheckedBox
+              }
+              style={{ marginRight: '20px', marginLeft: '5px' }}
+              onClick={() => onSelection(productData[i].id)}
+            />
+          ),
+          isHyperLink: false,
+        },
+        price: getString(getFormattedAmount(productData[i].ptr)),
+        newPrice: (
+          <InputField
+            key={i}
+            initialVal={productData[i].ptr.toString()}
+            activeRowInput={activeRowInput}
+            itemIndex={i}
+            keyboardHandler={keyboardHandler}
+            onChange={(newVal) => {
+              keyboardHandler('blur', activeRowInput);
+            }}
+          />
+        ),
+        action: (
+          <div style={{ display: 'flex', justifyContent: 'center' }}>
+            <COMMS_SVGS.DeleteIcon
+              style={{
+                marginLeft: 8,
+                cursor: 'pointer',
+                color: colors.persianRed.color,
+              }}
+              width={22}
+              onClick={() => {}}
+            />
+          </div>
+        ),
+      });
+    }
+
+    return data;
+  };
+
+  const productListApiCall = () => {
     customerProductsAPI({
       workspaceId: currentChannel.sellerWorkspaceId || workspaceId,
       params: {},
       body: {},
     });
+  };
+
+  //debounce funtion
+  const debounceSearch = useCallback(
+    _.debounce((searchKey) => {
+      customerProductsAPI({
+        workspaceId: currentChannel.sellerWorkspaceId || workspaceId,
+        body: { searchKey },
+        params: {
+          pageNo: 1,
+        },
+      });
+    }, 1000),
+    [currentChannel, workspaceId, customerProductsAPI]
+  );
+
+  useEffect(() => {
+    if (searchKey !== '') {
+      debounceSearch(searchKey);
+    }
+
+    return () => {
+      debounceSearch.cancel();
+    };
+  }, [searchKey, debounceSearch]);
+
+  useEffect(() => {
+    productListApiCall();
   }, []);
 
   useEffect(() => {
@@ -212,7 +281,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
           customerProductsAPIResponse.data.products[i].productVariants[0];
         data.push({
           productTitle: name,
-          productVariantId,
+          id: productVariantId.toString(),
           ptr: Number((PTR ?? 0) / 100),
         });
       }
@@ -233,15 +302,34 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
             fontSize: 12,
             textColor: '#676769',
           }}
+          search={{
+            handleKeyEnter: () => {},
+            placeholderText: 'Search with Product Title',
+            onCancelSearch: () => productListApiCall(),
+          }}
         />
       </div>
       <div style={{ overflow: 'hidden' }}>
-        <AllInclusiveTable
-          columns={columns}
-          data={getData() || []}
-          currentActiveIndex={activeRowInput}
-          wrapperClassName={'fixActionColumn'}
-        />
+        {customerProductsAPIResponse.isLoading ? (
+          <div style={{ height: '100vh', display: 'flex' }}>
+            <TableSkeleton columnCount={5} />
+          </div>
+        ) : productData.length !== 0 ? (
+          <AllInclusiveTable
+            columns={columns}
+            data={getData() || []}
+            currentActiveIndex={
+              priceStateData.activeStper === 'Set Pricing' && activeRowInput
+            }
+            wrapperClassName={'fixActionColumn'}
+          />
+        ) : (
+          <EmptyView
+            image={SHARED_SVGS.NoProducts}
+            minHeight={'75vh'}
+            header={'No matching orders for the applied filter.'}
+          />
+        )}
       </div>
     </>
   );

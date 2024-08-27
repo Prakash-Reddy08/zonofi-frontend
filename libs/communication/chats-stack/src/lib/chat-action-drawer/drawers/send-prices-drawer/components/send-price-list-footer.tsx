@@ -1,9 +1,12 @@
 import { ThemeContext } from '@zonofi/shared';
 import * as React from 'react';
 
-export interface SendPriceListFooterProps {}
+export interface SendPriceListFooterProps {
+  priceStateData: any;
+}
 
 export default function SendPriceListFooter(props: SendPriceListFooterProps) {
+  const { priceStateData } = props;
   const { theme } = React.useContext(ThemeContext);
   return (
     <div className="footer">
@@ -15,7 +18,7 @@ export default function SendPriceListFooter(props: SendPriceListFooterProps) {
           alignSelf: 'center',
         }}
       >
-        10 products selected
+        {priceStateData.totalSelectedItem} products selected
       </span>
       <button className="footer-button">Continue</button>
     </div>
