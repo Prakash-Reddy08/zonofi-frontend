@@ -22,7 +22,8 @@ export type toastDataType = {
     | 'file'
     | `input`
     | 'buyer'
-    | 'ledger';
+    | 'ledger'
+    | 'price list';
   status?: MultiToastType;
 };
 
