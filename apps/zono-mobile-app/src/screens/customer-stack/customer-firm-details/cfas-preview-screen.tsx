@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { SafeAreaView, View, FlatList } from 'react-native';
 import {
+  ACTUAL_WIDTH,
   CFAPreviewItem,
   EmptyStateView,
   GradientButton,
@@ -99,6 +100,8 @@ export const CustomerCFAsPreviewScreen: React.FC<
             initialPage: 2,
           });
         }}
+        truncateText={false}
+        headerTextWidth={ACTUAL_WIDTH * 0.8}
       />
       <View
         style={[
