@@ -48,7 +48,7 @@ const NOTE_OPTIONS: ChatActionNoteOption[] = [
 ];
 
 const initialState = {
-  activeStep: 'Select Products',
+  activeStep: 'Set Pricing',
 };
 
 export const ChatActionSendPriceListDrawer: React.FC<
@@ -76,8 +76,10 @@ export const ChatActionSendPriceListDrawer: React.FC<
   return (
     <DrawerWrapperNew onClose={onCloseActionDrawer} open={actionDrawer?.open}>
       <div className="chat-drawer-main" style={{ backgroundColor: 'white' }}>
-        <SendPriceListHeader priceStateData={priceStateData} onChange={onChange} />
-        {/* <SendPriceListTableHeader /> */}
+        <SendPriceListHeader
+          priceStateData={priceStateData}
+          onChange={onChange}
+        />
         <SendPriceListTable priceStateData={priceStateData} />
         <SendPriceListFooter />
       </div>

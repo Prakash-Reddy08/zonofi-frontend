@@ -1,6 +1,7 @@
 import { CustomHeader } from '@zonofi/seller-design-system';
 import {
   ColumnConfig,
+  getCurrentChannel,
   getWorkspaceId,
   useAppSelector,
   useGetCfaProductsListMutation,
@@ -23,12 +24,14 @@ export interface SendPriceListTableProps {
 
 export default function SendPriceListTable(props: SendPriceListTableProps) {
   const { priceStateData } = props;
+  const [productData, setProductData] = useState<any>([]);
   const [activeRowInput, setActiveRowInput] = useState<number>(0);
   const [customerProductsAPI, customerProductsAPIResponse] =
     useGetCfaProductsListMutation();
 
   const { theme } = React.useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const currentChannel = useAppSelector(getCurrentChannel);
 
   const tableConfig: Record<any, ColumnConfig> = {
     sNo: {
@@ -138,8 +141,8 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
   };
 
   const getData = () => {
-    return data.map((item, index) => ({
-      sNo: index+1,
+    return productData.map((item, index) => ({
+      sNo: index + 1,
       productTitle: {
         title: getString(item.productTitle),
         image: tableConfig['productTitle'].isCheckboxField && (
@@ -158,11 +161,11 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
         ),
         isHyperLink: false,
       },
-      price: getString(getFormattedAmount(item.price)),
+      price: getString(getFormattedAmount(item.ptr)),
       newPrice: (
         <InputField
           key={index}
-          initialVal={item.price.toString()}
+          initialVal={item.ptr.toString()}
           activeRowInput={activeRowInput}
           itemIndex={index}
           keyboardHandler={keyboardHandler}
@@ -189,7 +192,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
 
   useEffect(() => {
     customerProductsAPI({
-      workspaceId: workspaceId,
+      workspaceId: currentChannel.sellerWorkspaceId || workspaceId,
       params: {},
       body: {},
     });
@@ -197,7 +200,23 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
 
   useEffect(() => {
     if (customerProductsAPIResponse.isSuccess) {
+      const data = [];
       console.log(customerProductsAPIResponse.data);
+
+      for (
+        let i = 0;
+        i < customerProductsAPIResponse.data.products.length;
+        i++
+      ) {
+        const { name, productVariantId, PTR } =
+          customerProductsAPIResponse.data.products[i].productVariants[0];
+        data.push({
+          productTitle: name,
+          productVariantId,
+          ptr: Number((PTR ?? 0) / 100),
+        });
+      }
+      setProductData(data);
     }
   }, [customerProductsAPIResponse]);
 
