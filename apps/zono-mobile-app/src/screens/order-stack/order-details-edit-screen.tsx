@@ -41,6 +41,7 @@ import {
   Strings,
   Text,
   TopHeader,
+  ZONOAPPROUTES,
   colors,
   getFormattedNumber,
   getOrderStatus,
@@ -60,6 +61,7 @@ export const OrderDetailsEditScreen: React.FC<
     orderId,
     fromDaybook: isDaybook,
     customerId: routeCustomerId,
+    fromCreateOrder: isCreateOrderFlow,
   } = route.params || {};
   const isPOFile = isNaN(Number(orderId));
 
@@ -147,19 +149,31 @@ export const OrderDetailsEditScreen: React.FC<
         data?.status
       );
     }
-    if ([OrderStatusEnum.ADDING_ITEMS, 'Submitted'].includes(data?.status)) {
+    if (
+      [OrderStatusEnum.ADDING_ITEMS, OrderStatusEnum.SUBMITTED_2].includes(
+        data?.status as OrderStatusEnum
+      )
+    ) {
       return isUserAllowedToEditOrder;
     }
 
     return false;
   }, [isDistributor, data?.status, isUserAllowedToEditOrder]);
 
-  const allowAccept = React.useMemo(
+  const isRenderFooter = React.useMemo(
     () =>
       !isDistributor &&
-      [OrderStatusEnum.ADDING_ITEMS, 'Submitted'].includes(data?.status) &&
-      isUserAllowedToAcceptOrder,
-    [data?.status, isDistributor, isUserAllowedToAcceptOrder]
+      (data?.status === OrderStatusEnum.SUBMITTED_2
+        ? isUserAllowedToEditOrder
+        : data?.status === OrderStatusEnum.ADDING_ITEMS),
+    [data?.status, isDistributor]
+  );
+
+  const isSubmitOrder = React.useMemo(
+    () =>
+      !isUserAllowedToAcceptOrder &&
+      data?.status === OrderStatusEnum.ADDING_ITEMS,
+    [data?.status, isUserAllowedToAcceptOrder]
   );
 
   const isLoading = React.useMemo(() => {
@@ -493,7 +507,10 @@ export const OrderDetailsEditScreen: React.FC<
         sellerWorkspaceId,
         customerId: customerId,
         poFileId: orderId,
-        status: OrderStatusEnum.APPROVED,
+        status:
+          data?.status === OrderStatusEnum.ADDING_ITEMS
+            ? OrderStatusEnum.SUBMITTED_BY_CUSTOMER
+            : OrderStatusEnum.APPROVED,
       });
     } else {
       approveOrder({
@@ -501,7 +518,10 @@ export const OrderDetailsEditScreen: React.FC<
         body: [
           {
             orderId: Number(orderId),
-            status: OrderStatusEnum.APPROVED,
+            status:
+              data?.status === OrderStatusEnum.ADDING_ITEMS
+                ? OrderStatusEnum.SUBMITTED_BY_CUSTOMER
+                : OrderStatusEnum.APPROVED,
           },
         ],
       });
@@ -663,7 +683,16 @@ export const OrderDetailsEditScreen: React.FC<
           responseStatus: '',
         })
       );
-      setTimeout(() => navigation.goBack(), 200);
+      setTimeout(
+        () =>
+          isCreateOrderFlow
+            ? // @ts-ignore
+              navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+                screen: ZONOAPPROUTES.THREAD_SCREEN,
+              })
+            : navigation.goBack(),
+        200
+      );
     } else if (approveOrderResponse.isError || approvePoResponse.isError) {
       dispatch(
         showToast({
@@ -715,8 +744,9 @@ export const OrderDetailsEditScreen: React.FC<
           orderDetailsSummary?.totalWithTax || 0
         )}
         onOpenDiscountModal={onOpenDiscountModal}
+        isSubmitOrder={isSubmitOrder}
         onAcceptOrder={onAcceptOrder}
-        disabled={!allowAccept}
+        disabled={false}
       />
     );
   };
@@ -728,10 +758,13 @@ export const OrderDetailsEditScreen: React.FC<
   };
 
   const onGoBack = () => {
-    if (navigation.canGoBack()) {
-      navigation.goBack();
-      dispatch(closeChatActionDrawer());
-    }
+    isCreateOrderFlow
+      ? // @ts-ignore
+        navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+          screen: ZONOAPPROUTES.THREAD_SCREEN,
+        })
+      : navigation.canGoBack() && navigation.goBack();
+    dispatch(closeChatActionDrawer());
   };
 
   return (
@@ -783,7 +816,7 @@ export const OrderDetailsEditScreen: React.FC<
           )
         }
       />
-      {allowAccept && renderFooter()}
+      {isRenderFooter && renderFooter()}
       <OrderDetailsEditModalGroup
         downloadId={orderId}
         variant={isPOFile ? 'po' : 'order'}
