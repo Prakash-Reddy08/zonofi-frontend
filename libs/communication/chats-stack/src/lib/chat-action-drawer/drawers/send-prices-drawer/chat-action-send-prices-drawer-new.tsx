@@ -2,14 +2,17 @@ import React, { useContext, useState } from 'react';
 import { ThemeContext } from '@zonofi/shared';
 import {
   MessageType,
+  MultiToastType,
   PriceListMessageItem,
   ProductVariants,
+  actionToastContent,
   closeChatActionDrawer,
   dispatch,
   getChatActionDrawer,
   getCurrentChannel,
   getUserInviteId,
   getWorkspaceId,
+  updateActionToastData,
   useAppSelector,
   usePublishToBotMutation,
 } from '@zonofi/seller-rtk-store';
@@ -98,6 +101,24 @@ export const ChatActionSendPriceListDrawer: React.FC<
   };
 
   console.log(selectedPriceListItem, 'priceState priceState ================>');
+
+  React.useEffect(() => {
+    if (postBotMessageAPIResponse.isSuccess) {
+      const actionToastContentData = actionToastContent({
+        actionPerformed: 'sent',
+        entity: 'price list',
+      });
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: actionToastContentData.title,
+          description: actionToastContentData.description,
+          type: MultiToastType.SUCCESS,
+        })
+      );
+      onCloseActionDrawer();
+    }
+  }, [postBotMessageAPIResponse]);
 
   return (
     <DrawerWrapperNew onClose={onCloseActionDrawer} open={actionDrawer?.open}>
