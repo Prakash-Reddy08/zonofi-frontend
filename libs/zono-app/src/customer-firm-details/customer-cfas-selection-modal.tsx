@@ -1,4 +1,12 @@
-import { Ref, forwardRef, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Ref,
+  forwardRef,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   View,
   TouchableOpacity,
@@ -7,6 +15,7 @@ import {
   RefreshControl,
 } from 'react-native';
 import {
+  getSearchKey,
   getSellerCustomerDetail,
   getWorkspace,
   useAppSelector,
@@ -26,7 +35,7 @@ import {
   GradientButton,
 } from '../common';
 import { hash } from '@zonofi/common';
-import { isEmpty } from 'lodash';
+import { debounce, isEmpty } from 'lodash';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import { Divider } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
@@ -44,41 +53,71 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
     ref: Ref<BottomSheetModal>
   ) => {
     const { onBackdropPress, onClose, onPreviewButtonPress } = props;
-    const [refreshing, setRefreshing] = useState(false);
-    const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
-    const [loadingMore, setLoadingMore] = useState(false);
-    const [lastPageNo, setLastPageNo] = useState(null);
-    const updateRefresh = (val: boolean) => setRefreshing(val);
 
-    const snapPoints = useMemo(() => ['95%'], []);
+    const [refreshing, setRefreshing] = useState(false);
+    const [lastPageNo, setLastPageNo] = useState(null);
     const [cfasData, setCfasData] = useState([]);
+
     const selectedItemsRef = useRef([]);
-    const backGrounds = colors.lightTheme.avatarRandomColors;
+    const isSearchingRef = useRef(false);
+    const snapPoints = useMemo(() => ['95%'], []);
+    const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
     const activeOffsetY = [-300, 300];
+    const updateRefresh = (val: boolean) => setRefreshing(val);
+    const backGrounds = colors.lightTheme.avatarRandomColors;
+
     const workspaceData = useAppSelector(getWorkspace);
     const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
+    const searchedKey = useAppSelector(getSearchKey);
     const workspaceId = workspaceData.id;
     const { cfa = [] } = getSellerCustomer;
-
     const [fetchCFAsLoaction, fetchCFAsLoactionResponse] =
       useLazyGetAllLocationsQuery();
 
+    const fetchCFAsLoactionApi = () => {
+      if (!isSearchingRef.current) {
+        fetchCFAsLoaction({
+          workspaceId,
+          pageNo,
+          pageSize: 20,
+          sortDirection: 'ASC',
+        });
+      }
+    };
+
     useEffect(() => {
       setRefreshing(false);
-      fetchCFAsLoaction({
-        workspaceId: workspaceId,
-        pageNo: pageNo,
-        pageSize: 20,
-        sortDirection: 'ASC',
-      });
-    }, [ref, pageNo]);
+      fetchCFAsLoactionApi();
+    }, [pageNo]);
+
+    const debounceSearch = useCallback(
+      debounce((searchKey) => {
+        isSearchingRef.current = true;
+        fetchCFAsLoaction({
+          workspaceId,
+          searchKey,
+        });
+      }, 100),
+      [searchedKey, workspaceId, fetchCFAsLoaction]
+    );
+
+    useEffect(() => {
+      if (searchedKey && searchedKey.length > 2) {
+        debounceSearch(searchedKey);
+      }
+
+      return () => {
+        debounceSearch.cancel();
+      };
+    }, [searchedKey, debounceSearch]);
 
     useEffect(() => {
       if (
         !config.loading &&
         !config.paginatedLoading &&
+        searchedKey === '' &&
         !fetchCFAsLoactionResponse.isFetching &&
         fetchCFAsLoactionResponse.data?.cfas
       ) {
@@ -104,9 +143,25 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
 
         setCfasData(updatedData);
         setLastPageNo(currentPageNo);
-        setLoadingMore(false);
       }
     }, [fetchCFAsLoactionResponse, config, pageNo]);
+
+    useEffect(() => {
+      if (
+        searchedKey &&
+        fetchCFAsLoactionResponse.isSuccess &&
+        fetchCFAsLoactionResponse.data?.cfas
+      ) {
+        const updatedData = fetchCFAsLoactionResponse.data.cfas.map((item) => ({
+          ...item,
+          disabledCFA: cfa.some(
+            (assignCfa) => item.supplierName === assignCfa.name
+          ),
+        }));
+
+        setCfasData(updatedData);
+      }
+    }, [fetchCFAsLoactionResponse, searchedKey]);
 
     useEffect(() => {
       if (refreshing) {
@@ -123,8 +178,7 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
     }, [fetchCFAsLoactionResponse]);
 
     const handleEndReached = () => {
-      if (!isEmpty(fetchCFAsLoactionResponse?.data?.cfas) && !loadingMore) {
-        setLoadingMore(true);
+      if (!isEmpty(fetchCFAsLoactionResponse?.data?.cfas)) {
         nextPage();
       }
     };
@@ -285,7 +339,11 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
               placeholder={Strings.SEARCH_WITH_CFA}
               hideCancel
               showSearchIcon
-              onChangeText={() => {}}
+              onCrossIconPress={() => {
+                resetPageNo();
+                isSearchingRef.current = false;
+                fetchCFAsLoactionApi();
+              }}
             />
           </View>
           <Divider style={[globalStyles.dividerGray]} />
@@ -319,17 +377,17 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
                   onRefresh={() => updateRefresh(true)}
                 />
               }
-              ListFooterComponent={
-                loadingMore && (
-                  <ActivityIndicator
-                    size="large"
-                    color={colors['lightTheme'].black}
-                  />
-                )
-              }
               keyboardShouldPersistTaps="handled"
+              contentContainerStyle={[globalStyles.pB100]}
             />
-            <View style={[globalStyles.pV10]}>
+            <View
+              style={[
+                globalStyles.posAbsolute,
+                globalStyles.posBottom10,
+                globalStyles.posLeft16,
+                globalStyles.posRight16,
+              ]}
+            >
               <GradientButton
                 onPress={onPreviewPress}
                 text={Strings.PREVIEW}
