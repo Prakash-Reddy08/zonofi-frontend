@@ -134,8 +134,7 @@ export const CustomerCFAsPreviewScreen: React.FC<
       ?.map((cfa) => ({
         cfaCode: cfa?.fulfillmentLocationCode,
         divisionCodes: cfa?.divisionData
-          .filter((division) => division?.id !== 0)
-          .filter((division) => division?.isSelected)
+          .filter((division) => division?.id !== 0 && division?.isSelected)
           .map((division) => ({ code: division?.code })),
       }))
       .filter((cfa) => cfa.divisionCodes.length > 0);
