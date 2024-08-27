@@ -59,6 +59,17 @@ export const CustomerFirmDetailsScreen: React.FC<
     return (
       <>
         <CustomerFirmCFAsDivisionView />
+        <CustomerCFAsDivisionSelectionModal
+          ref={customerCFAsSelectionModalRef}
+          onBackdropPress={() => customerCFAsSelectionModalRef.current?.close()}
+          onClose={() => customerCFAsSelectionModalRef.current?.close()}
+          onPreviewButtonPress={(selectedItems) => {
+            customerCFAsSelectionModalRef.current?.close();
+            navigation.navigate(ZONOAPPROUTES.CUSTOMER_CFA_PREVIEW_SCREEN, {
+              data: selectedItems,
+            });
+          }}
+        />
         <FloatingButton
           iconComponent={
             <Icon
@@ -127,17 +138,6 @@ export const CustomerFirmDetailsScreen: React.FC<
         viewBackgroundColor={colors['lightTheme'].background}
         headerTransparentOnScroll={headerTransparentOnScroll}
         initialPagePosition={initialPage}
-      />
-      <CustomerCFAsDivisionSelectionModal
-        ref={customerCFAsSelectionModalRef}
-        onBackdropPress={() => customerCFAsSelectionModalRef.current?.close()}
-        onClose={() => customerCFAsSelectionModalRef.current?.close()}
-        onPreviewButtonPress={(selectedItems) => {
-          customerCFAsSelectionModalRef.current?.close();
-          navigation.navigate(ZONOAPPROUTES.CUSTOMER_CFA_PREVIEW_SCREEN, {
-            data: selectedItems,
-          });
-        }}
       />
     </SafeAreaView>
   );

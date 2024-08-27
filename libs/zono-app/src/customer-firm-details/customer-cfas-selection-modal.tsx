@@ -11,7 +11,6 @@ import {
   View,
   TouchableOpacity,
   FlatList,
-  ActivityIndicator,
   RefreshControl,
 } from 'react-native';
 import {
