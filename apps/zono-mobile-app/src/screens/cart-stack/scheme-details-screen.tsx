@@ -67,7 +67,7 @@ export const SchemeDetailsScreen: React.FC<
     if (fetchSchemeDetailsResponse?.isSuccess) {
       fetchSchemeDetailsResponse?.data?.skusX &&
         fetchXSKUs({
-          workspaceId: selectedPrincipal.principalWorkspaceId || workspaceId,
+          workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
           body: {
             skuCode: fetchSchemeDetailsResponse?.data?.skusX[0],
             includeFacets: true,
@@ -198,11 +198,11 @@ export const SchemeDetailsScreen: React.FC<
           <Text
             style={[
               globalStyles.poppinSemiBold16,
-              globalStyles.mV5,
+              globalStyles.mV4,
               { color: colors['lightTheme'].primaryTextBlack },
             ]}
           >
-            {_.startCase(_.camelCase(schemeDetails?.name))}
+            {_.startCase(_.camelCase(schemeDetails?.title))}
           </Text>
           <View
             style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT2]}

@@ -1,15 +1,15 @@
 import { Avatar, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import React, { useContext, useState } from 'react';
-import { Location, ReportsState } from '@zonofi/seller-rtk-store';
+import { DateSelectionRange, Location } from '@zonofi/seller-rtk-store';
 
 interface AllCfaListProps {
   cfaList: Location[];
-  reportsData: ReportsState;
+  dateSelectionRange: DateSelectionRange 
   onApplyClick: (options: string[]) => void;
 }
 const AllCfaList = (props: AllCfaListProps) => {
-  const { cfaList, onApplyClick, reportsData } = props;
-  const [seletedOption, setSelectedOption] = useState<string[]>(reportsData.selectedCfaList);
+  const { cfaList, onApplyClick, dateSelectionRange } = props;
+  const [seletedOption, setSelectedOption] = useState<string[]>([]);
   const { theme } = useContext(ThemeContext);
   const onCheckBoxClick = (id: string) => {
     let data = [...seletedOption];

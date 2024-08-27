@@ -7,7 +7,6 @@ import {
   getWorkspaceId,
   useAppSelector,
   useLazyGetSignedUrlListQuery,
-  getSelectedThreadCustomer,
   getCurrentChannel,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
@@ -19,7 +18,7 @@ interface RequestPaymentProps {
   amount?: number;
   selected: ImageSelection;
   setSelected: (vl: ImageSelection) => void;
-  setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>
+  setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>;
 }
 
 export const RequestPayment: React.FC<RequestPaymentProps> = ({
@@ -27,7 +26,7 @@ export const RequestPayment: React.FC<RequestPaymentProps> = ({
   amount,
   selected,
   setSelected,
-  setToastMsg
+  setToastMsg,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const [value, setValue] = useState(amount ? amount.toString() : '');
@@ -36,15 +35,6 @@ export const RequestPayment: React.FC<RequestPaymentProps> = ({
   const channel = useAppSelector(getCurrentChannel);
   const [fetch, response] = useLazyGetSignedUrlListQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
-
-  const selectedCustomer = useAppSelector(getSelectedThreadCustomer);
-  const isActive = selectedCustomer?.data
-    ? selectedCustomer?.data?.isActive === 1
-      ? true
-      : false
-    : true;
-
-
 
   const onBlur = (val: string) => {
     if (!isNaN(Number(val))) {
@@ -157,7 +147,7 @@ export const RequestPayment: React.FC<RequestPaymentProps> = ({
             color: disabled ? theme.disabledButton.text : colors.white.color,
           }}
           onClick={() => {
-            if (isActive) {
+            if (!channel?.isLockedCustomer) {
               publishMessage(Number(value), selected?.file, note);
             } else {
               setToastMsg({

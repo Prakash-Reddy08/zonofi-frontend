@@ -49,16 +49,16 @@ export const OrdersSearchView: React.FC<OrdersSearchViewProps> = ({
     if (searchTerm.length > 2) {
       fetchOrders({
         params: {
-          customerWorkspaceId: selectedPrincipal.workspaceId,
+          customerWorkspaceId: selectedPrincipal?.workspaceId,
           workspaceId: isNotDistributor
             ? workspaceId
-            : selectedPrincipal.principalWorkspaceId,
+            : selectedPrincipal?.principalWorkspaceId,
         },
         body: {
           workspaceId: isNotDistributor
             ? workspaceId
-            : selectedPrincipal.principalWorkspaceId,
-          customerId: selectedPrincipal.inviteId,
+            : selectedPrincipal?.principalWorkspaceId,
+          customerId: selectedPrincipal?.inviteId,
           pageNo: 1,
           pageSize: 20,
           skip: 1,

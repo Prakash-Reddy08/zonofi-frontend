@@ -122,7 +122,7 @@ export const Invoices: React.FC<InvoicesProps> = ({ uploadBatchId }) => {
         onClick={() => erpBatchStatus !== 'COMPLETED' && toggleSelection(item)}
         style={{
           padding: '0px 32px',
-          filter: erpBatchStatus !== 'COMPLETED' ? 'none' : 'grayscale(1)',
+          opacity: erpBatchStatus !== 'COMPLETED' ? 1 : 0.5,
         }}
       />
     );
@@ -291,7 +291,8 @@ export const Invoices: React.FC<InvoicesProps> = ({ uploadBatchId }) => {
         <AppliedSmartFilterView />
       </div>
       <div className="invoice-table">
-        {getInvoicesPreviewAPIResponse?.isFetching ? (
+        {getInvoicesPreviewAPIResponse?.isFetching ||
+        getInvoicesPreviewAPIResponse?.isLoading ? (
           <TableSkeleton columnCount={5} />
         ) : getInvoicesPreviewAPIResponse?.isSuccess ? (
           getInvoicesPreviewAPIResponse?.data?.records?.length !== 0 ? (
@@ -343,11 +344,11 @@ export const Invoices: React.FC<InvoicesProps> = ({ uploadBatchId }) => {
               />
             </>
           )
-        ) : (
+        ) : getInvoicesPreviewAPIResponse?.isError ? (
           <div className="erp-error-screen">
             <span style={theme.fontConfig.regular}>Something went wrong!</span>
           </div>
-        )}
+        ) : null}
       </div>
       <Modal
         open={openConfirmationModal}

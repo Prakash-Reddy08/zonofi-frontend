@@ -269,7 +269,7 @@ export const globalStyles = StyleSheet.create({
   },
   mL0: {
    marginLeft: 0,
-  }, 
+  },
   mR0: {
     marginRight: 0,
    }, 
@@ -279,6 +279,9 @@ export const globalStyles = StyleSheet.create({
   mL4: {
     marginLeft: 4,
   },
+  mL6: {
+    marginLeft: 6,
+  }, 
   mL8: {
     marginLeft: 4,
   },

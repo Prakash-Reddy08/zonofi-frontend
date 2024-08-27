@@ -16,7 +16,6 @@ import {
   Enquiry,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { Avatar } from '@zonofi/communication-chats-stack';
 import './styles.scss';
 import { ListItem, ListItemButton } from '@mui/material';
 import PulseDot from 'react-pulse-dot';
@@ -24,7 +23,7 @@ import 'react-pulse-dot/dist/index.css';
 import { Hoverable } from 'react-native-web-hover';
 import { orderTags } from './threads-side-panel-header';
 import { displayDateTime, titleTruncate } from '@zonofi/common';
-import { useGetChannelDetails } from '@zonofi/chats-web';
+import { Avatar, useGetChannelDetails } from '@zonofi/chats-web';
 
 interface IThreadsTab {
   tab: ThreadListItem;
