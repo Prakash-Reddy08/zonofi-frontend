@@ -7,19 +7,82 @@ import {
   chatStyles,
   useGetChatActions,
 } from '../../common';
-import { colors } from '@zonofi/common';
+import { FileUploadOutput, colors } from '@zonofi/common';
 import { ACTUAL_WIDTH, conversationStyles } from '../styles';
+import { useGetMediaActions } from '../hooks';
+import { DocumentPickerResponse } from 'react-native-document-picker';
+import { Image } from 'react-native-image-crop-picker';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 
 interface ChatActionMenuProps {
   onClose: () => void;
+  handleFileChange: (file: FileUploadOutput[]) => void;
 }
 
 const ITEM_WIDTH = 75;
 
-export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({ onClose }) => {
+export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
+  onClose,
+  handleFileChange,
+}) => {
   const ITEM_PER_LINE = Math.ceil(ACTUAL_WIDTH / ITEM_WIDTH);
-  const actionEvents: Partial<Record<ChatActions, () => void>> = {};
 
+  const onUploadDoc = async (res: DocumentPickerResponse[]) => {
+    const file = res?.[0];
+    const fileData = await ReactNativeBlobUtil.fs.readFile(file.uri, 'base64');
+  
+    handleFileChange([
+      {
+        uri: fileData,
+        name: file.name as string,
+        lastModified: 0,
+        size: file.size as number,
+        data: fileData,
+        type: file.type as string,
+        file: {
+          name: file.name as string,
+          type: file.type as string,
+          size: file.size as number,
+          webkitRelativePath: file.uri,
+        } as any,
+      },
+    ]);
+  };
+
+  const onUploadPic = async (image: Image) => {
+    const fileData = await ReactNativeBlobUtil.fs.readFile(
+      image.path,
+      'base64'
+    );
+    handleFileChange([
+      {
+        uri: fileData,
+        name: image.filename as string,
+        lastModified: 0,
+        size: image.size as number,
+        data: fileData,
+        type: image.mime as string,
+        file: {
+          name: image.filename as string,
+          type: image.mime as string,
+          size: image.size as number,
+          webkitRelativePath: image.path,
+        } as any,
+      },
+    ]);
+  };
+
+  const { onCameraOpen, onDocumentOpen, onGalleryOpen } = useGetMediaActions({
+    onUploadDoc,
+    onUploadPic,
+    onClose,
+  });
+
+  const actionEvents: Partial<Record<ChatActions, () => void>> = {
+    image: onGalleryOpen,
+    camera: onCameraOpen,
+    file: onDocumentOpen,
+  };
   const chatActions = useGetChatActions({ actionEvents });
   const sendActions = chatActions
     .filter(({ title }) => title.includes('Send'))
@@ -51,7 +114,7 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({ onClose }) => {
       {sendActions?.length > 0 && (
         <>
           <Text style={[chatStyles.fontSemiBold12Secondary, styles.sendText]}>
-            SENDDDD
+            SEND
           </Text>
           <View style={styles.optionContainer}>
             {sendActions.map((item) => (

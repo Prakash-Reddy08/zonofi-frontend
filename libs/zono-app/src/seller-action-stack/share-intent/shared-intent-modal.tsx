@@ -77,6 +77,7 @@ export const SharedIntentModal = forwardRef(
       //@ts-ignore
       await ref.current?.close();
       setSelectedIds([]);
+      setIsRightPressLoading(false);
       dispatch(updateSharedIntent(null));
     };
     const snapPoints = useMemo(
@@ -125,6 +126,12 @@ export const SharedIntentModal = forwardRef(
         params: {
           customerId: channelDetails?.customerId,
           isFromSharedIntent: true,
+          file: {
+            uri: sharedIntent?.uri,
+            type: fileType || sharedIntent?.type,
+            size: sharedIntent?.size,
+            name: sharedIntent?.name,
+          },
         },
       });
       await onClose();

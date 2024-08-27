@@ -39,7 +39,7 @@ export const priceListApi = Api.injectEndpoints({
       { productPriceList: ProductsRequestBody; dispatchFilters?: boolean }
     >({
       query: (args) => ({
-        url: `hub/commerce-v2/pricing/product/list/${
+        url: `hub/commerce-v2/pricing/details/${
           args.productPriceList.sellerWorkspaceId
         }?${
           args.productPriceList.priceListId

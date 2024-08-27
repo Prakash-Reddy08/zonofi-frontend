@@ -9,7 +9,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useRef, useState } from 'react';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { OrderTag } from '../order-tag/order-tag';
+// import { OrderTag } from '../order-tag/order-tag';
+import OrderTag from '../order-tag/order-tag';
 
 import { PopupActions } from 'reactjs-popup/dist/types';
 import {
@@ -67,7 +68,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
   const popupRef = useRef<PopupActions>();
   const loggedInUserType=useGetLoggedInUserType()
   const checkbox=loggedInUserType==="principal"
-
+  console.log("OrderListDetails")
   const checkboxData = {
     checkboxIcon:
       selectedIds?.length > 0
