@@ -6,6 +6,7 @@ import {
   getWorkspaceId,
   useAppSelector,
   useGetCfaProductsListMutation,
+  usePriceListSearchMutation,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
@@ -41,15 +42,26 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
       ptr: number;
     }[]
   >([]);
+  const [pageNo, setPageNo] = useState(1);
   const [selectedOption, setSelectedOption] = useState<string[]>([]);
   const [activeRowInput, setActiveRowInput] = useState<number>(0);
   const [customerProductsAPI, customerProductsAPIResponse] =
     useGetCfaProductsListMutation();
+    const [searchPriceListAPI, searchPriceListAPIResponse] = usePriceListSearchMutation();
 
   const { theme } = React.useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
   const currentChannel = useAppSelector(getCurrentChannel);
   const searchKey = useAppSelector(getSearchKey);
+
+
+
+  React.useEffect(() => {
+        searchPriceListAPI({ 
+          customerId: currentChannel?.customerId || '',
+          sellerWorkspaceId: workspaceId
+        })
+  }, [])
 
   const tableConfig: Record<any, ColumnConfig> = {
     sNo: {
@@ -82,12 +94,12 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
   };
 
   const checkboxData = {
-    checkboxIcon: SHARED_SVGS.CheckBoxZonoBlue,
-    // selectedIds?.length > 0
-    //   ? selectedData?.every((x) => selectedIds?.includes(x))
-    //     ? SHARED_SVGS.CheckBoxBlueSVG
-    //     : SHARED_SVGS.Neutral
-    //   : SHARED_SVGS.CheckBoxDefault,
+    checkboxIcon: 
+    selectedOption?.length > 0
+      ? selectedOption?.every((x) => selectedOption?.includes(x))
+        ? SHARED_SVGS.CheckBoxBlueSVG
+        : SHARED_SVGS.Neutral
+      : SHARED_SVGS.CheckBoxDefault,
     handleCheckboxClick: () => {
       if (productData.length !== selectedOption.length) {
         const data = [];
@@ -125,7 +137,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
     () => {},
     SHARED_SVGS.SortIcon,
     '',
-    checkboxData
+    // checkboxData
   );
 
   const getString = (text: string) => {
@@ -177,11 +189,52 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
     onChange('totalSelectedItem', selectedOption.length);
   };
 
+
+  const loadMore = () => {
+    setPageNo(pageNo + 1)
+  }
+
+  // Ref for the IntersectionObserver instance
+  // Ref for the last element
+  const lastElementRef = useRef<HTMLDivElement | null>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    const lastElement = lastElementRef.current;
+
+    if (!container || !lastElement) return;
+
+    const handleScroll = () => {
+      // Check if the bottom of the last element is visible in the container
+      const containerBottom = container.getBoundingClientRect().bottom;
+      const lastElementBottom = lastElement.getBoundingClientRect().bottom;
+
+      if (lastElementBottom <= containerBottom) {
+        loadMore();
+      }
+    };
+
+    // Attach scroll event listener
+    container.addEventListener('scroll', handleScroll);
+
+    // Call handleScroll initially to check if we need to load more items
+    handleScroll();
+
+
+    // Cleanup event listener on unmount
+    return () => {
+      container.removeEventListener('scroll', handleScroll);
+    };
+  }, [data, loadMore]); 
+
+
   const getData = () => {
     const data = [];
 
     for (let i = 0; i < productData.length; i++) {
-      data.push({
+      if(i !== productData.length -1)
+     { data.push({
         sNo: i + 1,
         productTitle: {
           title: getString(productData[i].productTitle),
@@ -202,6 +255,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
         price: getString(getFormattedAmount(productData[i].ptr)),
         newPrice: (
           <InputField
+          
             key={i}
             initialVal={productData[i].ptr.toString()}
             activeRowInput={activeRowInput}
@@ -213,7 +267,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
           />
         ),
         action: (
-          <div style={{ display: 'flex', justifyContent: 'center' }}>
+          <div  style={{ display: 'flex', justifyContent: 'center' }}>
             <COMMS_SVGS.DeleteIcon
               style={{
                 marginLeft: 8,
@@ -225,17 +279,70 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
             />
           </div>
         ),
-      });
-    }
+      });} else {
+        data.push({
+          sNo: i + 1,
+          productTitle: {
+            title: getString(productData[i].productTitle),
+            image: tableConfig['productTitle'].isCheckboxField && (
+              <img
+                alt="img"
+                src={
+                  selectedOption.includes(productData[i].id.toString())
+                    ? SHARED_SVGS.CheckBoxZonoBlue
+                    : SHARED_SVGS.UncheckedBox
+                }
+                style={{ marginRight: '20px', marginLeft: '5px' }}
+                onClick={() => onSelection(productData[i].id)}
+              />
+            ),
+            isHyperLink: false,
+          },
+          price: getString(getFormattedAmount(productData[i].ptr)),
+          newPrice: (
+            <InputField
+            
+              key={i}
+              initialVal={productData[i].ptr.toString()}
+              activeRowInput={activeRowInput}
+              itemIndex={i}
+              keyboardHandler={keyboardHandler}
+              onChange={(newVal) => {
+                keyboardHandler('blur', activeRowInput);
+              }}
+            />
+          ),
+          action: (
+            <div ref={lastElementRef}  style={{ display: 'flex', justifyContent: 'center' }}>
+              <COMMS_SVGS.DeleteIcon
+                style={{
+                  marginLeft: 8,
+                  cursor: 'pointer',
+                  color: colors.persianRed.color,
+                }}
+                width={22}
+                onClick={() => {}}
+              />
+            </div>
+          ),
+        });
+
+      }
+     }
 
     return data;
   };
+
+
 
   const productListApiCall = () => {
     customerProductsAPI({
       workspaceId: currentChannel.sellerWorkspaceId || workspaceId,
       params: {},
-      body: {},
+      body: {
+        pageNo: pageNo,
+        pageSize: 40
+      },
     });
   };
 
@@ -265,7 +372,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
 
   useEffect(() => {
     productListApiCall();
-  }, []);
+  }, [pageNo]);
 
   useEffect(() => {
     if (customerProductsAPIResponse.isSuccess) {
@@ -309,7 +416,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
           }}
         />
       </div>
-      <div style={{ overflow: 'hidden' }}>
+      <div style={{ overflow: 'hidden' }} ref={containerRef}>
         {customerProductsAPIResponse.isLoading ? (
           <div style={{ height: '100vh', display: 'flex' }}>
             <TableSkeleton columnCount={5} />
