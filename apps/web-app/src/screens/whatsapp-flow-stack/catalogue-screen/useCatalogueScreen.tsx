@@ -155,6 +155,21 @@ export const useCatalogueScreen = () => {
     );
   }, [addToCartAPIResponse, getCartAPIResponse, editOrderResponse]);
 
+  const isCatalogueLoading = useMemo(() => {
+    return (
+      getCampaignDetailsResponse?.isFetching ||
+      getCampaignDetailsResponse?.isLoading ||
+      pricelistDetailsAPIResponse?.isLoading ||
+      pricelistDetailsAPIResponse?.isFetching ||
+      (listProductsAPIResponse?.isLoading && pageNo === 1)
+    );
+  }, [
+    getCampaignDetailsResponse,
+    pricelistDetailsAPIResponse,
+    listProductsAPIResponse,
+    pageNo,
+  ]);
+
   useEffect(() => {
     if (isPriceList && pricelistId) {
       // if (
@@ -421,5 +436,7 @@ export const useCatalogueScreen = () => {
     editOrderResponse,
     getCartAPIResponse,
     listProductsAPIResponse,
+    isCatalogueLoading,
+    pricelistDetailsAPIResponse,
   };
 };
