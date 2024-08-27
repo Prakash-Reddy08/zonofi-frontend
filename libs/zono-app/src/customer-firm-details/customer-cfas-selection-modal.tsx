@@ -7,12 +7,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import {
-  View,
-  TouchableOpacity,
-  FlatList,
-  RefreshControl,
-} from 'react-native';
+import { View, TouchableOpacity, FlatList, RefreshControl } from 'react-native';
 import {
   getSearchKey,
   getSellerCustomerDetail,
@@ -20,14 +15,7 @@ import {
   useAppSelector,
   useLazyGetAllLocationsQuery,
 } from '@zonofi/seller-rtk-store';
-import {
-  colors,
-  globalStyles,
-  Strings,
-  SVGS,
-  Text,
-  usePagination,
-} from '@zonofi/zono-app';
+import { colors, globalStyles, Strings, SVGS, Text } from '@zonofi/zono-app';
 import {
   AnimatedSearchBar,
   BottomSheetModalWrapper,
@@ -54,13 +42,11 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
     const { onBackdropPress, onClose, onPreviewButtonPress } = props;
 
     const [refreshing, setRefreshing] = useState(false);
-    const [lastPageNo, setLastPageNo] = useState(null);
     const [cfasData, setCfasData] = useState([]);
 
     const selectedItemsRef = useRef([]);
     const isSearchingRef = useRef(false);
     const snapPoints = useMemo(() => ['95%'], []);
-    const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
     const activeOffsetY = [-300, 300];
@@ -79,9 +65,6 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
       if (!isSearchingRef.current) {
         fetchCFAsLoaction({
           workspaceId,
-          pageNo,
-          pageSize: 20,
-          sortDirection: 'ASC',
         });
       }
     };
@@ -89,7 +72,7 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
     useEffect(() => {
       setRefreshing(false);
       fetchCFAsLoactionApi();
-    }, [pageNo]);
+    }, []);
 
     const debounceSearch = useCallback(
       debounce((searchKey) => {
@@ -99,12 +82,14 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
           searchKey,
         });
       }, 100),
-      [searchedKey, workspaceId, fetchCFAsLoaction]
+      [workspaceId, fetchCFAsLoaction]
     );
 
     useEffect(() => {
       if (searchedKey && searchedKey.length > 2) {
         debounceSearch(searchedKey);
+      } else if (searchedKey === '') {
+        fetchCFAsLoactionApi();
       }
 
       return () => {
@@ -114,44 +99,10 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
 
     useEffect(() => {
       if (
-        !config.loading &&
-        !config.paginatedLoading &&
-        searchedKey === '' &&
-        !fetchCFAsLoactionResponse.isFetching &&
-        fetchCFAsLoactionResponse.data?.cfas
-      ) {
-        const currentPageNo = fetchCFAsLoactionResponse.originalArgs?.pageNo;
-
-        let newData: any[] = [];
-        if (currentPageNo === 1) {
-          newData = fetchCFAsLoactionResponse.data?.cfas;
-        } else {
-          if (currentPageNo !== lastPageNo) {
-            newData = [...cfasData, ...fetchCFAsLoactionResponse.data?.cfas];
-          } else {
-            newData = cfasData;
-          }
-        }
-
-        const updatedData = newData.map((item) => ({
-          ...item,
-          disabledCFA: cfa.some(
-            (assignCfa) => item.supplierName === assignCfa.name
-          ),
-        }));
-
-        setCfasData(updatedData);
-        setLastPageNo(currentPageNo);
-      }
-    }, [fetchCFAsLoactionResponse, config, pageNo]);
-
-    useEffect(() => {
-      if (
-        searchedKey &&
         fetchCFAsLoactionResponse.isSuccess &&
         fetchCFAsLoactionResponse.data?.cfas
       ) {
-        const updatedData = fetchCFAsLoactionResponse.data.cfas.map((item) => ({
+        const updatedData = fetchCFAsLoactionResponse.data?.cfas.map((item) => ({
           ...item,
           disabledCFA: cfa.some(
             (assignCfa) => item.supplierName === assignCfa.name
@@ -161,26 +112,6 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
         setCfasData(updatedData);
       }
     }, [fetchCFAsLoactionResponse, searchedKey]);
-
-    useEffect(() => {
-      if (refreshing) {
-        resetPageNo();
-      }
-    }, [refreshing]);
-
-    useEffect(() => {
-      paginate(
-        fetchCFAsLoactionResponse,
-        fetchCFAsLoactionResponse?.data?.cfas,
-        () => {}
-      );
-    }, [fetchCFAsLoactionResponse]);
-
-    const handleEndReached = () => {
-      if (!isEmpty(fetchCFAsLoactionResponse?.data?.cfas)) {
-        nextPage();
-      }
-    };
 
     const onItemPress = (id: string) => {
       const updatedData = cfasData.map((item: any) =>
@@ -339,7 +270,6 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
               hideCancel
               showSearchIcon
               onCrossIconPress={() => {
-                resetPageNo();
                 isSearchingRef.current = false;
                 fetchCFAsLoactionApi();
               }}
@@ -369,7 +299,6 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
               keyExtractor={(item, index) => index.toString()}
               showsVerticalScrollIndicator={false}
               onEndReachedThreshold={0.5}
-              onEndReached={handleEndReached}
               refreshControl={
                 <RefreshControl
                   refreshing={refreshing}
