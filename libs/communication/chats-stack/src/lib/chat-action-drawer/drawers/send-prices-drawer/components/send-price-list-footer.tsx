@@ -3,6 +3,7 @@ import * as React from 'react';
 
 export interface SendPriceListFooterProps {
   numberOfSelectedProducts: number;
+  onContinue: () => void;
 }
 
 export default function SendPriceListFooter(props: SendPriceListFooterProps) {
@@ -16,6 +17,7 @@ export default function SendPriceListFooter(props: SendPriceListFooterProps) {
         <button
           style={theme.fontConfig.semiBold}
           onClick={() => {
+            props.onContinue();
             // console.log(
             //   MessageType.PRICE_LIST,
             //   messageData,
