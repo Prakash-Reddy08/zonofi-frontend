@@ -124,8 +124,17 @@ export const CreateOrderModal = React.forwardRef(
       }
     };
 
-    const uploadSuccess = (success: any) => {
+    const uploadSuccess = (successRes: any) => {
       onModalClose();
+      // @ts-ignore
+      navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
+        screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
+        params: {
+          fromCreateOrder: true,
+          orderId: successRes?.id,
+          customerId: successRes?.customerId,
+        },
+      });
     };
 
     const onUploadError = (error: any) => {
