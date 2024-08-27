@@ -16,6 +16,7 @@ interface AcceptOrderProps {
     discountType: OrderDiscountLevel
   ) => void;
   disabled?: boolean;
+  isSubmitOrder?: boolean;
 }
 
 export const AcceptOrder: React.FC<AcceptOrderProps> = ({
@@ -23,6 +24,7 @@ export const AcceptOrder: React.FC<AcceptOrderProps> = ({
   onAcceptOrder,
   onOpenDiscountModal,
   disabled = false,
+  isSubmitOrder,
 }) => {
   const isUserPermittedToEditPrice = useGetIsUserPermitted([
     'sales_order_price_edit',
@@ -116,7 +118,7 @@ export const AcceptOrder: React.FC<AcceptOrderProps> = ({
                   globalStyles.ttHovesDemiBold16,
                 ]}
               >
-                {Strings.ACCEPT_ORDER}
+                {isSubmitOrder ? Strings.SUBMIT_ORDER : Strings.ACCEPT_ORDER}
               </Text>
               <Icon
                 type="antdesign"
