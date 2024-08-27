@@ -6,4 +6,28 @@
     gap: 12px;
     overflow: hidden;
   }
-  
+
+  .schedule-report-button {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    border-width: 1px;
+    border-radius: 4px;
+    border-style: solid;
+    width: 141px;
+    background-color: transparent;
+    border-color: transparent;
+    margin-right: 12px;
+    cursor: pointer;
+    &:hover {
+      background-color: #e8f4fb;
+      border-color: #78c4ef;
+    }
+    .schedule-report-text {
+      color: #32a7e8;
+      font-size: 14px;
+      margin-bottom: 3px;
+    }
+  }  

@@ -6,7 +6,6 @@ import {
   DateFilter,
   globalStyles,
 } from '@zonofi/shared';
-import './styles.scss';
 import WeekList from '../week-list/week-list';
 import {
   DateSelectionRange,
@@ -19,6 +18,7 @@ import {
   getAppliedFilters,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
+import './styles.scss';
 
 interface ReportHeaderProps {
   dateSelectionRange: DateSelectionRange;

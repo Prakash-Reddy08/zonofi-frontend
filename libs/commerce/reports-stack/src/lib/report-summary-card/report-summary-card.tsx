@@ -1,7 +1,6 @@
 import React, { useContext } from 'react';
-import './styles.scss';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
-
+import './styles.scss';
 interface SummaryData {
   title: string;
   value: any;
