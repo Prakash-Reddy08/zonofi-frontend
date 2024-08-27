@@ -11,6 +11,7 @@ import {
   useGetProductsMutation,
   useLazyGetCampaignDetailsQuery,
   useLazyListCartQuery,
+  useLazyPriceListDetailsQuery,
 } from '@zonofi/zono-money-store';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -22,6 +23,7 @@ export const useCatalogueScreen = () => {
   const lastItemRef = useRef<null | HTMLDivElement>(null);
 
   const isCatalogue = location?.pathname?.includes('catalogue');
+  const isPriceList = location?.pathname?.includes('pricelist');
 
   const inviteData = useAppSelector(getCustomerInvite);
   const workspaceId = inviteData?.seller?.workspaceId;
@@ -52,6 +54,8 @@ export const useCatalogueScreen = () => {
   const [editOrder, editOrderResponse] = useEditOrderMutation();
   const [getCartAPI, getCartAPIResponse] = useLazyListCartQuery();
   const [listProductsAPI, listProductsAPIResponse] = useGetProductsMutation();
+  const [pricelistDetailsAPI, pricelistDetailsAPIResponse] =
+    useLazyPriceListDetailsQuery();
 
   const onScroll = () => {
     if (lastItemRef && lastItemRef?.current) {
@@ -152,8 +156,23 @@ export const useCatalogueScreen = () => {
   }, [addToCartAPIResponse, getCartAPIResponse, editOrderResponse]);
 
   useEffect(() => {
-    if (pricelistId) {
-      console.log('pricelistId: ', pricelistId);
+    if (isPriceList && pricelistId) {
+      // if (
+      //   pageNo !== 1 &&
+      //   pricelistDetailsAPIResponse?.data?.endRecord >
+      //     pricelistDetailsAPIResponse?.data?.total
+      // ) {
+      //   return;
+      // }
+      pricelistDetailsAPI({
+        workspaceId,
+        params: {
+          pageNo: pageNo,
+          pageSize: 20,
+          priceListId: pricelistId,
+          sellerWorkspaceId: workspaceId,
+        },
+      });
     }
   }, [pricelistId]);
 
@@ -341,6 +360,48 @@ export const useCatalogueScreen = () => {
       }
     }
   }, [listProductsAPIResponse]);
+
+  useEffect(() => {
+    if (pricelistDetailsAPIResponse?.isSuccess) {
+      getCartAPI({
+        workspaceId,
+        body: {
+          customerId,
+          includeActiveOrders: true,
+          includeSummary: false,
+        },
+      });
+      setListData(
+        pricelistDetailsAPIResponse?.data?.Products?.map(
+          (item) => {
+            return {
+              name: item?.name,
+              productVariantId: item?.productVariantId,
+              sku: item?.sku,
+              minOrderQty: item?.minOrderQty,
+              pts: item?.pts,
+              ptr: item?.ptr,
+              margin: item?.ptr - item?.pts,
+              isAddedToCart: false,
+              addedQty: null,
+              lineInOrder: undefined,
+            };
+          }
+        )
+      );
+    } else if (pricelistDetailsAPIResponse?.isError) {
+      console.log('error: ', pricelistDetailsAPIResponse?.error);
+      if (pricelistDetailsAPIResponse?.error) {
+        setError({
+          show: true,
+          code: (pricelistDetailsAPIResponse?.error as any)?.status ?? 500,
+          message:
+            (pricelistDetailsAPIResponse?.error as any)?.data?.message
+              ?.message ?? 'Something went wrong!',
+        });
+      }
+    }
+  }, [pricelistDetailsAPIResponse]);
 
   return {
     pageNo,
