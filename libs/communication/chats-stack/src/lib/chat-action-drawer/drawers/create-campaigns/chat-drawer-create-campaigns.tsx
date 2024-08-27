@@ -283,6 +283,8 @@ export const ChatDrawerForCreateCampaign: React.FC<
       //@ts-ignore
       formData.append('productVariants[]', id);
     });
+    formData.append('type', selectedCampaignType)
+
 
     if (fileData?.uri?.startsWith('https')) {
       updateCampaign({
