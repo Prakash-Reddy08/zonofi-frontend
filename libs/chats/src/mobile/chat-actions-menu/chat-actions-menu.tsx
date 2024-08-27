@@ -114,7 +114,7 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
       {sendActions?.length > 0 && (
         <>
           <Text style={[chatStyles.fontSemiBold12Secondary, styles.sendText]}>
-            SENDDDD
+            SEND
           </Text>
           <View style={styles.optionContainer}>
             {sendActions.map((item) => (
