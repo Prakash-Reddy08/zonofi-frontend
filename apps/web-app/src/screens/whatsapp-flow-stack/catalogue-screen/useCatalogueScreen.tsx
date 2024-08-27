@@ -167,8 +167,6 @@ export const useCatalogueScreen = () => {
       pricelistDetailsAPI({
         workspaceId,
         params: {
-          pageNo: pageNo,
-          pageSize: 20,
           priceListId: pricelistId,
           sellerWorkspaceId: workspaceId,
         },
@@ -372,22 +370,20 @@ export const useCatalogueScreen = () => {
         },
       });
       setListData(
-        pricelistDetailsAPIResponse?.data?.Products?.map(
-          (item) => {
-            return {
-              name: item?.name,
-              productVariantId: item?.productVariantId,
-              sku: item?.sku,
-              minOrderQty: item?.minOrderQty,
-              pts: item?.pts,
-              ptr: item?.ptr,
-              margin: item?.ptr - item?.pts,
-              isAddedToCart: false,
-              addedQty: null,
-              lineInOrder: undefined,
-            };
-          }
-        )
+        pricelistDetailsAPIResponse?.data?.Products?.map((item) => {
+          return {
+            name: item?.name,
+            productVariantId: item?.productVariantId,
+            sku: item?.sku,
+            minOrderQty: item?.minOrderQty,
+            pts: item?.price,
+            ptr: item?.PTR,
+            margin: item?.PTR - item?.price,
+            isAddedToCart: false,
+            addedQty: null,
+            lineInOrder: undefined,
+          };
+        })
       );
     } else if (pricelistDetailsAPIResponse?.isError) {
       console.log('error: ', pricelistDetailsAPIResponse?.error);

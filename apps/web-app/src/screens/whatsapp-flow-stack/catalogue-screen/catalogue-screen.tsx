@@ -65,6 +65,8 @@ export const CatalogueScreen: React.FC = () => {
             <span className="catalogue">
               {isCatalogue
                 ? 'Catalogue'
+                : isPriceList
+                ? 'Price List'
                 : getCampaignDetailsResponse?.data?.data?.type === 'ORDER'
                 ? 'Book order for'
                 : 'Get Quote for'}

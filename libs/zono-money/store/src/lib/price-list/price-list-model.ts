@@ -1,16 +1,18 @@
+import { ProductVariant } from '../product';
+
 export interface PriceListDetailsRequest {
   workspaceId: string;
   params: {
     priceListId: string;
-    pageNo: number;
-    pageSize: number;
+    pageNo?: number;
+    pageSize?: number;
     sellerWorkspaceId: string;
   };
 }
 
 export interface PriceListDetailsResponse {
   priceList: PriceList;
-  Products: any[];
+  Products: ProductVariant[];
 }
 
 export interface PriceList {
