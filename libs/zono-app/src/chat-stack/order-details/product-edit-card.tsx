@@ -20,6 +20,7 @@ interface Props {
   // data
   data: ComOrderDataLine;
   isEditable: boolean;
+  isRemapable: boolean;
   //actions
   onSave?: (
     updatedLine: ComOrderDataLine,
@@ -37,6 +38,7 @@ export const ProductEditCard: React.FC<Props> = ({
   onSave,
   onDelete,
   isEditable,
+  isRemapable,
   onRemap,
   onOpenDiscountModal,
   onOpenOrderLineDetailModal,
@@ -158,7 +160,7 @@ export const ProductEditCard: React.FC<Props> = ({
                     ? startCase(camelCase(data.title))
                     : 'Unmapped'}
                 </Text>
-                {isEditable && (
+                {isRemapable && (
                   <TouchableOpacity
                     style={globalStyles.mT4}
                     onPress={() => {

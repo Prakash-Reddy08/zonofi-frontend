@@ -4,6 +4,7 @@ import {
   ComOrderData,
   ComOrderDataLine,
   ErrorVariants,
+  OrderImportSourceEnum,
   OrderStatusEnum,
   ProductVariants,
   UpdatedLine,
@@ -72,8 +73,7 @@ export const OrderDetailsEditScreen: React.FC<
     useUpdateDiscountAndPriceOrderMutation();
   const [replaceOrderLine, replaceOrderLineResponse] =
     useUpdateQtyOrRemapOrderMutation();
-    const [replaceOrderLine2] =
-    useUpdateQtyOrRemapOrderMutation();
+  const [replaceOrderLine2] = useUpdateQtyOrRemapOrderMutation();
   const [approveOrder, approveOrderResponse] = useUpdateOrderMutation();
   const [approvePo, approvePoResponse] = useUpdatePOStatusMutation();
 
@@ -802,6 +802,9 @@ export const OrderDetailsEditScreen: React.FC<
               onSave={onSaveChanges}
               onDelete={onDelete}
               isEditable={allowEdit}
+              isRemapable={
+                allowEdit && data?.importSource !== OrderImportSourceEnum.MANUAL
+              }
               onRemap={onOpenRemapProductModal}
               onOpenDiscountModal={onOpenDiscountModal}
               onOpenOrderLineDetailModal={onOpenOrderLineDetailModal}
