@@ -13,7 +13,7 @@ import Icon from 'react-native-easy-icon';
 interface CfaData {
   id: number;
   supplierName: string;
-  divisionsWithAll: DivisionItem[];
+  divisionData: DivisionItem[];
 }
 
 interface DivisionItem {
@@ -30,12 +30,14 @@ interface CFAPreviewRenderItemProps {
     index: number,
     cfaIndex: number
   ) => void;
+  onRemovePress: (item: CfaData) => void;
 }
 
 export const CFAPreviewItem: React.FC<CFAPreviewRenderItemProps> = ({
   item,
   index,
-  onDivisionPress,
+  onDivisionPress = () => {},
+  onRemovePress = () => {},
 }) => {
   return (
     <View key={item?.id} style={[globalStyles.mB8]}>
@@ -76,7 +78,7 @@ export const CFAPreviewItem: React.FC<CFAPreviewRenderItemProps> = ({
           { backgroundColor: colors['lightTheme'].white },
         ]}
       >
-        {item?.divisionsWithAll.map((division, divIndex) => (
+        {item?.divisionData?.map((division, divIndex) => (
           <DivisionItemView
             key={division.id}
             item={division}
@@ -98,7 +100,10 @@ export const CFAPreviewItem: React.FC<CFAPreviewRenderItemProps> = ({
           },
         ]}
       >
-        <TouchableOpacity onPress={() => {}} activeOpacity={0.7}>
+        <TouchableOpacity
+          onPress={() => onRemovePress(item)}
+          activeOpacity={0.7}
+        >
           <Text
             style={[
               globalStyles.ttHovesMedium16,

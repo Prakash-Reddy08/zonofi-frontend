@@ -1,35 +1,31 @@
-import { Ref, forwardRef, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  View,
-  TouchableOpacity,
-  FlatList,
-  ActivityIndicator,
-  RefreshControl,
-} from 'react-native';
+  Ref,
+  forwardRef,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { View, TouchableOpacity, FlatList, RefreshControl } from 'react-native';
 import {
+  getSearchKey,
   getSellerCustomerDetail,
   getWorkspace,
   useAppSelector,
   useLazyGetAllLocationsQuery,
 } from '@zonofi/seller-rtk-store';
-import {
-  colors,
-  globalStyles,
-  Strings,
-  SVGS,
-  Text,
-  usePagination,
-} from '@zonofi/zono-app';
+import { colors, globalStyles, Strings, SVGS, Text } from '@zonofi/zono-app';
 import {
   AnimatedSearchBar,
   BottomSheetModalWrapper,
   GradientButton,
 } from '../common';
 import { hash } from '@zonofi/common';
-import { isEmpty } from 'lodash';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import { Divider } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
+import { debounce } from 'lodash';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface CustomerCFAsDivisionSelectionModalProps {
@@ -44,90 +40,80 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
     ref: Ref<BottomSheetModal>
   ) => {
     const { onBackdropPress, onClose, onPreviewButtonPress } = props;
-    const [refreshing, setRefreshing] = useState(false);
-    const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
-    const [loadingMore, setLoadingMore] = useState(false);
-    const [lastPageNo, setLastPageNo] = useState(null);
-    const updateRefresh = (val: boolean) => setRefreshing(val);
 
-    const snapPoints = useMemo(() => ['95%'], []);
+    const [refreshing, setRefreshing] = useState(false);
     const [cfasData, setCfasData] = useState([]);
+
     const selectedItemsRef = useRef([]);
-    const backGrounds = colors.lightTheme.avatarRandomColors;
+    const isSearchingRef = useRef(false);
+    const snapPoints = useMemo(() => ['95%'], []);
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
     const activeOffsetY = [-300, 300];
+    const updateRefresh = (val: boolean) => setRefreshing(val);
+    const backGrounds = colors.lightTheme.avatarRandomColors;
+
     const workspaceData = useAppSelector(getWorkspace);
     const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
+    const searchedKey = useAppSelector(getSearchKey);
     const workspaceId = workspaceData.id;
     const { cfa = [] } = getSellerCustomer;
-
     const [fetchCFAsLoaction, fetchCFAsLoactionResponse] =
       useLazyGetAllLocationsQuery();
 
+    const fetchCFAsLoactionApi = () => {
+      if (!isSearchingRef.current) {
+        fetchCFAsLoaction({
+          workspaceId,
+        });
+      }
+    };
+
     useEffect(() => {
       setRefreshing(false);
-      fetchCFAsLoaction({
-        workspaceId: workspaceId,
-        pageNo: pageNo,
-        pageSize: 20,
-        sortDirection: 'ASC',
-      });
-    }, [ref, pageNo]);
+      fetchCFAsLoactionApi();
+    }, []);
+
+    const debounceSearch = useCallback(
+      debounce((searchKey) => {
+        isSearchingRef.current = true;
+        fetchCFAsLoaction({
+          workspaceId,
+          searchKey,
+        });
+      }, 100),
+      [workspaceId, fetchCFAsLoaction]
+    );
+
+    useEffect(() => {
+      if (searchedKey && searchedKey.length > 2) {
+        debounceSearch(searchedKey);
+      } else if (searchedKey === '') {
+        fetchCFAsLoactionApi();
+      }
+
+      return () => {
+        debounceSearch.cancel();
+      };
+    }, [searchedKey, debounceSearch]);
 
     useEffect(() => {
       if (
-        !config.loading &&
-        !config.paginatedLoading &&
-        !fetchCFAsLoactionResponse.isFetching &&
+        fetchCFAsLoactionResponse.isSuccess &&
         fetchCFAsLoactionResponse.data?.cfas
       ) {
-        const currentPageNo = fetchCFAsLoactionResponse.originalArgs?.pageNo;
-
-        let newData: any[] = [];
-        if (currentPageNo === 1) {
-          newData = fetchCFAsLoactionResponse.data?.cfas;
-        } else {
-          if (currentPageNo !== lastPageNo) {
-            newData = [...cfasData, ...fetchCFAsLoactionResponse.data?.cfas];
-          } else {
-            newData = cfasData;
-          }
-        }
-
-        const updatedData = newData.map((item) => ({
-          ...item,
-          disabledCFA: cfa.some(
-            (assignCfa) => item.supplierName === assignCfa.name
-          ),
-        }));
+        const updatedData = fetchCFAsLoactionResponse.data?.cfas.map(
+          (item) => ({
+            ...item,
+            disabledCFA: cfa.some(
+              (assignCfa) => item.supplierName === assignCfa.name
+            ),
+          })
+        );
 
         setCfasData(updatedData);
-        setLastPageNo(currentPageNo);
-        setLoadingMore(false);
       }
-    }, [fetchCFAsLoactionResponse, config, pageNo]);
-
-    useEffect(() => {
-      if (refreshing) {
-        resetPageNo();
-      }
-    }, [refreshing]);
-
-    useEffect(() => {
-      paginate(
-        fetchCFAsLoactionResponse,
-        fetchCFAsLoactionResponse?.data?.cfas,
-        () => {}
-      );
-    }, [fetchCFAsLoactionResponse]);
-
-    const handleEndReached = () => {
-      if (!isEmpty(fetchCFAsLoactionResponse?.data?.cfas) && !loadingMore) {
-        setLoadingMore(true);
-        nextPage();
-      }
-    };
+    }, [fetchCFAsLoactionResponse, searchedKey]);
 
     const onItemPress = (id: string) => {
       const updatedData = cfasData.map((item: any) =>
@@ -285,7 +271,10 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
               placeholder={Strings.SEARCH_WITH_CFA}
               hideCancel
               showSearchIcon
-              onChangeText={() => {}}
+              onCrossIconPress={() => {
+                isSearchingRef.current = false;
+                fetchCFAsLoactionApi();
+              }}
             />
           </View>
           <Divider style={[globalStyles.dividerGray]} />
@@ -312,24 +301,23 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
               keyExtractor={(item, index) => index.toString()}
               showsVerticalScrollIndicator={false}
               onEndReachedThreshold={0.5}
-              onEndReached={handleEndReached}
               refreshControl={
                 <RefreshControl
                   refreshing={refreshing}
                   onRefresh={() => updateRefresh(true)}
                 />
               }
-              ListFooterComponent={
-                loadingMore && (
-                  <ActivityIndicator
-                    size="large"
-                    color={colors['lightTheme'].black}
-                  />
-                )
-              }
               keyboardShouldPersistTaps="handled"
+              contentContainerStyle={[globalStyles.pB100]}
             />
-            <View style={[globalStyles.pV10]}>
+            <View
+              style={[
+                globalStyles.posAbsolute,
+                globalStyles.posBottom10,
+                globalStyles.posLeft16,
+                globalStyles.posRight16,
+              ]}
+            >
               <GradientButton
                 onPress={onPreviewPress}
                 text={Strings.PREVIEW}

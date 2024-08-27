@@ -29,6 +29,7 @@ export const DivisionItemView: React.FC<DivisionItemViewProps> = ({
       activeOpacity={0.7}
       style={globalStyles.m4}
       onPress={() => onPress(item)}
+      disabled={!isEdit}
     >
       <View
         style={[
