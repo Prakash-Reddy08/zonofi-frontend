@@ -48,7 +48,7 @@ import {
 import { useLocation, useNavigate } from 'react-router-dom';
 import _ from 'lodash';
 import { SummaryCardHeader } from '@zonofi/commerce-common';
-import { OrderTag } from 'libs/commerce/orders-stack/src/lib/order-tag/order-tag';
+import OrderTag from 'libs/commerce/orders-stack/src/lib/order-tag/order-tag';
 
 export const PrincipalOrderScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -78,6 +78,7 @@ export const PrincipalOrderScreen: React.FC = () => {
 
   const [fetch, response] = useListOrdersMutation();
   const [fetchSearch, responseSearch] = useListOrdersMutation();
+ 
 
   const [fetchPo, responsePo] = useListPoOrdersMutation();
   const [fetchPoEnter, poOrderEnterResponse] = useListPoOrdersMutation();
@@ -174,8 +175,10 @@ export const PrincipalOrderScreen: React.FC = () => {
   }, [Object.keys(appliedFilters)?.length && appliedFilters]);
 
   const fetchCfaOrdersList = (type?: string) => {
+    console.log("getAppliedFilters",appliedFilters)
+    console.log()
     const commonOptions: ListOrderRequest = {
-      params: {
+      params: { 
         customerWorkspaceId: selectedPrincipal.customerId,
         workspaceId: selectedPrincipal.sellerId,
       },
