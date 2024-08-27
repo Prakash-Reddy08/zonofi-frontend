@@ -7,8 +7,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ScreenStepper, ThemeContext, colors } from '@zonofi/shared';
 import * as React from 'react';
-import { Avatar } from '../../../../avatar';
 import { COMMS_SVGS } from '@zonofi/communication-components';
+import { Avatar } from '@zonofi/chats-web';
 
 export interface SendPriceListHeaderProps {
   priceStateData: any;
@@ -38,7 +38,7 @@ export default function SendPriceListHeader(props: SendPriceListHeaderProps) {
         >
           <span className="semi-bold-16">Send Prices to</span>
           <span className="sub-heading semi-bold-16">
-            <Avatar size="mini" title={channelName} id={id} emoji={emojiId} />
+            <Avatar size="mini" title={channelName} id={id} emojiId={emojiId} />
             {` ${channelName}`}
           </span>
         </div>
