@@ -2,25 +2,33 @@ import { ThemeContext } from '@zonofi/shared';
 import * as React from 'react';
 
 export interface SendPriceListFooterProps {
-  priceStateData: any;
+  numberOfSelectedProducts: number;
 }
 
 export default function SendPriceListFooter(props: SendPriceListFooterProps) {
-  const { priceStateData } = props;
   const { theme } = React.useContext(ThemeContext);
   return (
-    <div className="footer">
-      <span
-        style={{
-          ...theme.fontConfig.semiBold,
-          fontSize: '14px',
-          color: '#1D1D22',
-          alignSelf: 'center',
-        }}
-      >
-        {priceStateData.totalSelectedItem} products selected
-      </span>
-      <button className="footer-button">Continue</button>
+    <div className="action-footer">
+      <div className="action-bar">
+        <span className="selected-text" style={theme.fontConfig.semiBold}>
+          {`${props.numberOfSelectedProducts} Selected`}
+        </span>
+        <button
+          style={theme.fontConfig.semiBold}
+          onClick={() => {
+            // console.log(
+            //   MessageType.PRICE_LIST,
+            //   messageData,
+            //   note,
+            //   'I am not here'
+            // );
+            // publishMessage(MessageType.PRICE_LIST, messageData, note, false);
+            // onCloseActionDrawer();
+          }}
+        >
+          Continue
+        </button>
+      </div>
     </div>
   );
 }

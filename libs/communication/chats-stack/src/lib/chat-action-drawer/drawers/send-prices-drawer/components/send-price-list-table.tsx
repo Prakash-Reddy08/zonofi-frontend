@@ -31,37 +31,38 @@ import _ from 'lodash';
 export interface SendPriceListTableProps {
   priceStateData: any;
   onChange: (key: string, val: any) => any;
+  selectedOption: Array<string>;
+  setSelectedOption: (val: string[]) => void;
 }
 
 export default function SendPriceListTable(props: SendPriceListTableProps) {
-  const { priceStateData, onChange } = props;
+  const { priceStateData, onChange, selectedOption, setSelectedOption } = props;
   const [productData, setProductData] = useState<
     {
       productTitle: string;
-      id: string;
       ptr: number;
+      productVariantId: string;
     }[]
   >([]);
   const [pageNo, setPageNo] = useState(1);
-  const [selectedOption, setSelectedOption] = useState<string[]>([]);
   const [activeRowInput, setActiveRowInput] = useState<number>(0);
   const [customerProductsAPI, customerProductsAPIResponse] =
     useGetCfaProductsListMutation();
-    const [searchPriceListAPI, searchPriceListAPIResponse] = usePriceListSearchMutation();
+  const [searchPriceListAPI, searchPriceListAPIResponse] =
+    usePriceListSearchMutation();
 
   const { theme } = React.useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
   const currentChannel = useAppSelector(getCurrentChannel);
   const searchKey = useAppSelector(getSearchKey);
 
-
-
   React.useEffect(() => {
-        searchPriceListAPI({ 
-          customerId: currentChannel?.customerId || '',
-          sellerWorkspaceId: workspaceId
-        })
-  }, [])
+    console.log('im trying to search', currentChannel, workspaceId);
+    searchPriceListAPI({
+      customerId: currentChannel?.customerId || '',
+      sellerWorkspaceId: currentChannel?.sellerWorkspaceId || workspaceId,
+    });
+  }, []);
 
   const tableConfig: Record<any, ColumnConfig> = {
     sNo: {
@@ -94,18 +95,18 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
   };
 
   const checkboxData = {
-    checkboxIcon: 
-    selectedOption?.length > 0
-      ? selectedOption?.every((x) => selectedOption?.includes(x))
-        ? SHARED_SVGS.CheckBoxBlueSVG
-        : SHARED_SVGS.Neutral
-      : SHARED_SVGS.CheckBoxDefault,
+    checkboxIcon:
+      selectedOption?.length > 0
+        ? selectedOption?.every((x) => selectedOption?.includes(x))
+          ? SHARED_SVGS.CheckBoxBlueSVG
+          : SHARED_SVGS.Neutral
+        : SHARED_SVGS.CheckBoxDefault,
     handleCheckboxClick: () => {
       if (productData.length !== selectedOption.length) {
         const data = [];
         setSelectedOption([]);
         for (let i = 0; i < productData.length; i++) {
-          data.push(productData[i].id);
+          data.push(productData[i].productVariantId);
         }
         setSelectedOption(data);
       } else {
@@ -136,7 +137,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
     '',
     () => {},
     SHARED_SVGS.SortIcon,
-    '',
+    ''
     // checkboxData
   );
 
@@ -189,10 +190,9 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
     onChange('totalSelectedItem', selectedOption.length);
   };
 
-
   const loadMore = () => {
-    setPageNo(pageNo + 1)
-  }
+    setPageNo(pageNo + 1);
+  };
 
   // Ref for the IntersectionObserver instance
   // Ref for the last element
@@ -221,20 +221,17 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
     // Call handleScroll initially to check if we need to load more items
     handleScroll();
 
-
     // Cleanup event listener on unmount
     return () => {
       container.removeEventListener('scroll', handleScroll);
     };
-  }, [data, loadMore]); 
-
+  }, [data, loadMore]);
 
   const getData = () => {
     const data = [];
 
     for (let i = 0; i < productData.length; i++) {
-      if(i !== productData.length -1)
-     { data.push({
+      data.push({
         sNo: i + 1,
         productTitle: {
           title: getString(productData[i].productTitle),
@@ -242,12 +239,14 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
             <img
               alt="img"
               src={
-                selectedOption.includes(productData[i].id.toString())
+                selectedOption.includes(
+                  productData[i].productVariantId.toString()
+                )
                   ? SHARED_SVGS.CheckBoxZonoBlue
                   : SHARED_SVGS.UncheckedBox
               }
               style={{ marginRight: '20px', marginLeft: '5px' }}
-              onClick={() => onSelection(productData[i].id)}
+              onClick={() => onSelection(productData[i].productVariantId)}
             />
           ),
           isHyperLink: false,
@@ -255,7 +254,6 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
         price: getString(getFormattedAmount(productData[i].ptr)),
         newPrice: (
           <InputField
-          
             key={i}
             initialVal={productData[i].ptr.toString()}
             activeRowInput={activeRowInput}
@@ -267,7 +265,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
           />
         ),
         action: (
-          <div  style={{ display: 'flex', justifyContent: 'center' }}>
+          <div style={{ display: 'flex', justifyContent: 'center' }}>
             <COMMS_SVGS.DeleteIcon
               style={{
                 marginLeft: 8,
@@ -279,61 +277,11 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
             />
           </div>
         ),
-      });} else {
-        data.push({
-          sNo: i + 1,
-          productTitle: {
-            title: getString(productData[i].productTitle),
-            image: tableConfig['productTitle'].isCheckboxField && (
-              <img
-                alt="img"
-                src={
-                  selectedOption.includes(productData[i].id.toString())
-                    ? SHARED_SVGS.CheckBoxZonoBlue
-                    : SHARED_SVGS.UncheckedBox
-                }
-                style={{ marginRight: '20px', marginLeft: '5px' }}
-                onClick={() => onSelection(productData[i].id)}
-              />
-            ),
-            isHyperLink: false,
-          },
-          price: getString(getFormattedAmount(productData[i].ptr)),
-          newPrice: (
-            <InputField
-            
-              key={i}
-              initialVal={productData[i].ptr.toString()}
-              activeRowInput={activeRowInput}
-              itemIndex={i}
-              keyboardHandler={keyboardHandler}
-              onChange={(newVal) => {
-                keyboardHandler('blur', activeRowInput);
-              }}
-            />
-          ),
-          action: (
-            <div ref={lastElementRef}  style={{ display: 'flex', justifyContent: 'center' }}>
-              <COMMS_SVGS.DeleteIcon
-                style={{
-                  marginLeft: 8,
-                  cursor: 'pointer',
-                  color: colors.persianRed.color,
-                }}
-                width={22}
-                onClick={() => {}}
-              />
-            </div>
-          ),
-        });
-
-      }
-     }
+      });
+    }
 
     return data;
   };
-
-
 
   const productListApiCall = () => {
     customerProductsAPI({
@@ -341,7 +289,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
       params: {},
       body: {
         pageNo: pageNo,
-        pageSize: 40
+        pageSize: 40,
       },
     });
   };
@@ -388,7 +336,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
           customerProductsAPIResponse.data.products[i].productVariants[0];
         data.push({
           productTitle: name,
-          id: productVariantId.toString(),
+          productVariantId: productVariantId.toString(),
           ptr: Number((PTR ?? 0) / 100),
         });
       }
@@ -398,7 +346,11 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
 
   return (
     <>
-      <div style={{ padding: '0px 16px' }}>
+      <div
+        style={{
+          margin: '0px 16px',
+        }}
+      >
         <CustomHeader
           left={['heading']}
           right={['search', 'filter']}
@@ -416,7 +368,15 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
           }}
         />
       </div>
-      <div style={{ overflow: 'hidden' }} ref={containerRef}>
+      <div
+        style={{
+          margin: '0px 16px',
+          height: '100%',
+          overflow: 'auto',
+          background: 'white',
+        }}
+        ref={containerRef}
+      >
         {customerProductsAPIResponse.isLoading ? (
           <div style={{ height: '100vh', display: 'flex' }}>
             <TableSkeleton columnCount={5} />

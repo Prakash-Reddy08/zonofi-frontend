@@ -60,6 +60,8 @@ export const ChatActionSendPriceListDrawer: React.FC<
   const { theme } = useContext(ThemeContext);
   const currentChannel = useAppSelector(getCurrentChannel);
   const { id, channelName, emojiId, customerId } = currentChannel || {};
+    const [selectedOption, setSelectedOption] = useState<string[]>([]);
+
 
   const onCloseActionDrawer = () => {
     dispatch(closeChatActionDrawer());
@@ -76,10 +78,7 @@ export const ChatActionSendPriceListDrawer: React.FC<
 
   return (
     <DrawerWrapperNew onClose={onCloseActionDrawer} open={actionDrawer?.open}>
-      <div
-        className="chat-drawer-main"
-        style={{ backgroundColor: 'white', overflow: 'hidden' }}
-      >
+      <div className="chat-drawer-main" style={{ overflow: 'hidden' }}>
         <SendPriceListHeader
           priceStateData={priceStateData}
           onChange={onChange}
@@ -87,9 +86,13 @@ export const ChatActionSendPriceListDrawer: React.FC<
         <SendPriceListTable
           priceStateData={priceStateData}
           onChange={onChange}
+          selectedOption={selectedOption}
+          setSelectedOption={setSelectedOption}
         />
-        {priceStateData.totalSelectedItem !== 0 && (
-          <SendPriceListFooter priceStateData={priceStateData} />
+        {selectedOption?.length > 0 && (
+          <SendPriceListFooter
+            numberOfSelectedProducts={selectedOption?.length}
+          />
         )}
       </div>
     </DrawerWrapperNew>

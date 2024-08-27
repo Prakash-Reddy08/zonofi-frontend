@@ -38,13 +38,11 @@ export const priceListApi = Api.injectEndpoints({
     }),
     priceListSearch: builder.mutation<
       PriceListSearchResponse,
-       PriceListSearchRequest 
+      PriceListSearchRequest
     >({
-      query: (args) => {
-        //@ts-ignore
-        const { priceListRequest } = args;
+      query: (priceListRequest) => {
         return {
-          url: `hub/commerce-v2/pricing/all/${priceListRequest.sellerWorkspaceId}`,
+          url: `hub/commerce-v2/pricing/search/${priceListRequest.sellerWorkspaceId}?sellerWorskpaceId=${priceListRequest.sellerWorkspaceId}`,
           method: 'POST',
           body: priceListRequest,
         };
