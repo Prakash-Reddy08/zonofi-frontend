@@ -72,6 +72,8 @@ export const OrderDetailsEditScreen: React.FC<
     useUpdateDiscountAndPriceOrderMutation();
   const [replaceOrderLine, replaceOrderLineResponse] =
     useUpdateQtyOrRemapOrderMutation();
+    const [replaceOrderLine2] =
+    useUpdateQtyOrRemapOrderMutation();
   const [approveOrder, approveOrderResponse] = useUpdateOrderMutation();
   const [approvePo, approvePoResponse] = useUpdatePOStatusMutation();
 
@@ -313,7 +315,7 @@ export const OrderDetailsEditScreen: React.FC<
     });
   };
   const onRemapProduct = (selectedProduct: ProductVariants) => {
-    replaceOrderLine({
+    replaceOrderLine2({
       workspaceId: sellerWorkspaceId,
       body: {
         customerId: customerId,
@@ -347,10 +349,8 @@ export const OrderDetailsEditScreen: React.FC<
         );
         const replacedLine = formattedEditResponse?.lines?.[0];
         // update lines
-        const foundIndex = editLines.findIndex((line) =>
-          line?.productVariantId
-            ? line?.productVariantId === replacedLine?.productVariantId
-            : line.poFileLineId === replacedLine?.poFileLineId
+        const foundIndex = editLines.findIndex(
+          (line) => line.poFileLineId === replacedLine?.poFileLineId
         );
 
         const newLines = [...editLines];
@@ -443,7 +443,7 @@ export const OrderDetailsEditScreen: React.FC<
     });
   };
   const onDelete = (item: ComOrderDataLine) => {
-    replaceOrderLine({
+    replaceOrderLine2({
       workspaceId: sellerWorkspaceId,
       body: {
         customerId: customerId,
