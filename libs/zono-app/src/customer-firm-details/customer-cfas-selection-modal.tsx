@@ -22,10 +22,10 @@ import {
   GradientButton,
 } from '../common';
 import { hash } from '@zonofi/common';
-import { debounce, isEmpty } from 'lodash';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import { Divider } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
+import { debounce } from 'lodash';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface CustomerCFAsDivisionSelectionModalProps {
@@ -102,12 +102,14 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
         fetchCFAsLoactionResponse.isSuccess &&
         fetchCFAsLoactionResponse.data?.cfas
       ) {
-        const updatedData = fetchCFAsLoactionResponse.data?.cfas.map((item) => ({
-          ...item,
-          disabledCFA: cfa.some(
-            (assignCfa) => item.supplierName === assignCfa.name
-          ),
-        }));
+        const updatedData = fetchCFAsLoactionResponse.data?.cfas.map(
+          (item) => ({
+            ...item,
+            disabledCFA: cfa.some(
+              (assignCfa) => item.supplierName === assignCfa.name
+            ),
+          })
+        );
 
         setCfasData(updatedData);
       }

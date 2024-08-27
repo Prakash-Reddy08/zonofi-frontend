@@ -210,6 +210,7 @@ export const CustomerFirmCFAsDivisionView: React.FC<
               headerText={Strings.NO_CFAS}
             />
           )}
+          contentContainerStyle={[globalStyles.pB50]}
         />
       </View>
     </ScrollView>
