@@ -1,11 +1,12 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
-import { ColumnMapping, Customers, Invoices, Products } from '../views';
+import { ColumnMapping, Customers, Invoices, Products, Ledger } from '../views';
 import { MasterEnum, MasterToStepperEnum } from '../model';
 import {
   ErpUploadBatchDetailsResponse,
   ListErpUploadsStatus,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
+import { useSearchParams } from 'react-router-dom';
 
 export const useERPDataSyncPreview = (
   erpBatchDetailsAPIResponse: ErpUploadBatchDetailsResponse,
@@ -14,6 +15,8 @@ export const useERPDataSyncPreview = (
   const { theme } = useContext(ThemeContext);
   const [steps, setSteps] = useState<string[]>([]);
   const [activeStep, setActiveStep] = useState<string>();
+  const [params] = useSearchParams();
+  const erpBatchStatus = params?.get('status') as ListErpUploadsStatus;
 
   const onContinue = () => {
     setActiveStep(steps[steps?.indexOf(activeStep) + 1]);
@@ -68,6 +71,8 @@ export const useERPDataSyncPreview = (
             }
           />
         );
+      case 'Ledger':
+        return <Ledger onContinue={onContinue} />;
       default:
         return <div></div>;
     }
@@ -168,6 +173,10 @@ export const useERPDataSyncPreview = (
           getOrderedEntitySteps(erpBatchDetailsAPIResponse?.records)[0]?.entity
         ]
       );
+      if (erpBatchStatus === ListErpUploadsStatus.COMPLETED) {
+        setSteps((prevState) => ['Ledger', ...prevState]);
+        setActiveStep('Ledger');
+      }
     }
   }, [erpBatchDetailsAPIResponse]);
 
