@@ -14,12 +14,12 @@ export const SchedulerHeader: React.FC<SchedulerHeader> = ({ onClose, reportType
   return (
     <section className="header-section">
       <div className="header-content">
-        <img src={SHARED_SVGS.LeftArrow} alt="" />
+        <img src={SHARED_SVGS.LeftArrow} alt="" style={{height: 24}} />
         <div
           style={{
             ...theme.fontConfig.semiBold,
             color: theme.text.primary,
-            ...globalStyles.mL16,
+            ...globalStyles.mL12,
             ...globalStyles.font20,
           }}
         >

@@ -6,6 +6,7 @@ import {
   ThemeContext,
   globalStyles,
   SHARED_SVGS,
+  colors,
 } from '@zonofi/shared';
 import {
   ListInputItemOptions,
@@ -18,7 +19,7 @@ import {
   getWorkspaceId,
   useLazyGetChannelMembersSentInviteQuery,
   getTeamMembers,
-  TeamMember
+  TeamMember,
 } from '@zonofi/seller-rtk-store';
 import { getReportTag } from '../report-list/report-list';
 import './styles.scss';
@@ -29,6 +30,7 @@ import {
   MenuItem,
   OutlinedInput,
   Select,
+  TextField,
 } from '@mui/material';
 import _ from 'lodash';
 
@@ -48,10 +50,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const getSelectedName = (key) => getSelectedFilterValues(appliedFilters, key);
-  const [dropDownFocus, setDropDownFocus] = useState({
-    id: '',
-    focus: false,
-  });
+  const [isSendCopy, setIsSendCopy] = useState(false);
   const [fetchTeamMembers] = useLazyGetChannelMembersSentInviteQuery();
   const teamMembers = useAppSelector(getTeamMembers);
 
@@ -60,6 +59,10 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
   );
   const [frequency, setFrequency] = useState<FrequencyEnum>(
     FrequencyEnum.SELECT
+  );
+
+  const [selectedTeamMembers, setSelectedTeamMembers] = useState<TeamMember[]>(
+    []
   );
 
   const [searchInput, setSearchInput] = useState('');
@@ -74,7 +77,11 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
           .toLowerCase()
           .includes(searchInput.toLowerCase().replace(' ', ''))
     );
-    setFilteredTeamMembers(filteredList);
+    if (_.isEmpty(searchInput)) {
+      setFilteredTeamMembers([]);
+    } else {
+      setFilteredTeamMembers(filteredList);
+    }
   }, [searchInput]);
 
   React.useEffect(() => {
@@ -276,6 +283,75 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
     };
   };
 
+  const startAdornment = (
+    <div
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        display: 'flex',
+        maxHeight: 50,
+        zIndex: 99,
+        maxWidth: '60%',
+        // flexWrap: 'wrap',
+        // overflowY: 'scroll',
+        ...(!_.isEmpty(selectedTeamMembers) ? globalStyles.mR10 : {}),
+      }}
+    >
+      {selectedTeamMembers?.slice(0, 3)?.map((x) => (
+        <div className="scheduler-filter-card" style={{ ...globalStyles.mR4 }}>
+          <Avatar size={24} cfa={true} title={x?.name} />
+          <div
+            style={{
+              ...theme.fontConfig.regular,
+              ...globalStyles.font14,
+              ...globalStyles.mL6,
+              width: 'max-content',
+            }}
+          >
+            {' '}
+            {x?.name}
+          </div>
+          <img
+            src={SHARED_SVGS.CrossIcon}
+            alt=""
+            style={{
+              height: 15,
+              width: 15,
+              cursor: 'pointer',
+              ...globalStyles.mL4,
+            }}
+            onClick={() => {
+              setSelectedTeamMembers(
+                selectedTeamMembers?.filter((y) => y.id !== x?.id)
+              );
+            }}
+          />
+        </div>
+      ))}
+      {selectedTeamMembers?.length > 3 && (
+        <div
+          style={{
+            borderColor: 'transparent',
+            borderStyle: 'solid',
+            borderWidth: 1,
+            borderRadius: 4,
+            backgroundColor: '#4481B41A',
+          }}
+        >
+          <div
+            style={{
+              padding: 3,
+              color: colors.vividSkyBlue.color,
+              width: 'max-content',
+            }}
+          >
+            {`+ ${selectedTeamMembers?.length - 3}`}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
   const cfaName = getSelectedName(ListInputItemOptions.cfaReports)?.[0];
   const isCreateEnable = true;
   const renderSchedulerView = () => (
@@ -422,7 +498,6 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
                   marginLeft:
                     item?.id === 'meridiem' || item?.id === 'frequency' ? 0 : 5,
                   marginRight: item?.size === 0.5 ? 0 : 5,
-                  //   marginBottom: 22,
                   fontFamily: theme.fontConfig.regular.fontFamily,
                   height: 72,
                 }}
@@ -515,113 +590,158 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
             ...theme.fontConfig.semiBold,
             ...globalStyles.font16,
             ...globalStyles.mB12,
-            ...globalStyles.mT40,
+            ...globalStyles.mT25,
             lineHeight: '21px',
           }}
         >
           Who would you like to send this report to?
         </div>
-        <FormControl
+        <div
           style={{
-            minWidth: '100%',
-            marginLeft: 5,
-            marginRight: 5,
-            marginBottom: 22,
-            fontFamily: theme.fontConfig.regular.fontFamily,
-            height: 'auto',
+            ...globalStyles.displayFlex,
+            ...globalStyles.flexRowAlCenter,
           }}
-          required={false}
-          error={false}
-          sx={customTextFieldProps('teamMember')}
         >
-          <InputLabel
-            id="select-label"
-            style={{
-              fontSize: 13,
+          <TextField
+            variant="outlined"
+            inputProps={{
+              style: { fontSize: 14 },
+              maxLength: 100,
             }}
-            shrink={false}
-          >
-            {''}
-          </InputLabel>
-
+            InputLabelProps={{
+              style: { fontSize: 14, lineHeight: '17px' },
+            }}
+            label={''}
+            name={''}
+            id={'teamMember'}
+            key={'teamMember'}
+            placeholder={'Search your team member'}
+            required={true}
+            onChange={(e) => setSearchInput(e?.target?.value)}
+            value={searchInput}
+            disabled={false}
+            sx={{
+              width: '100%',
+              ...customTextFieldProps('teamMember'),
+            }}
+            className="text-input"
+            style={{
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              height: 'auto',
+              minHeight: 'auto',
+            }}
+            InputProps={{
+              sx: {
+                borderRadius: '6px',
+                height: '42px',
+                borderColor: '#29346280',
+                ...theme.fontConfig.regular,
+                fontSize: 14,
+                width: '100%',
+              },
+              className: 'comms-font-size-regular',
+              startAdornment: startAdornment,
+              endAdornment: null,
+            }}
+            error={false}
+            helperText={null}
+          />
+        </div>
+        {filteredTeamMember?.length > 0 && (
           <div
             style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              position: 'absolute',
-              top: 7,
-              display: 'flex',
-              left: 5,
-              flexWrap: 'wrap',
-              maxHeight: 50,
-              zIndex: 99,
+              borderColor: colors.chineseWhite.primary,
+              backgroundColor: theme.dropDown.background,
+              borderRadius: '4px',
+              borderStyle: 'solid',
+              borderWidth: '1px',
+              boxShadow: '0px 0px 1px rgba(0, 0, 0, 0.6)',
+              padding: 8,
+              height: 'auto',
+              zIndex: 420000,
             }}
           >
-            {filteredTeamMember?.map((x) => (
-              <div className="scheduler-filter-card">
-                <Avatar size={24} cfa={true} title={x?.firstName} />
+            <div
+              style={{
+                height: 'auto',
+                width: '100%',
+                overflowY: 'scroll',
+                display: 'flex',
+                maxHeight: 150,
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+              }}
+            >
+              {filteredTeamMember?.map((x) => (
                 <div
+                  className="scheduler-filter-card"
                   style={{
-                    ...theme.fontConfig.regular,
-                    ...globalStyles.font14,
-                    ...globalStyles.mL6,
+                    ...globalStyles.mR10,
+                    ...globalStyles.mB8,
+                    cursor: 'pointer',
+                    backgroundColor: selectedTeamMembers?.some(
+                      (y) => y?.id === x?.id
+                    )
+                      ? '#e8f4fb'
+                      : 'transparent',
+                  }}
+                  onClick={() => {
+                    if (selectedTeamMembers?.some((y) => y?.id === x?.id)) {
+                      setSelectedTeamMembers(
+                        selectedTeamMembers?.filter((z) => z?.id !== x?.id)
+                      );
+                    } else {
+                      setSelectedTeamMembers([...selectedTeamMembers, x]);
+                    }
                   }}
                 >
-                  {' '}
-                  {x?.firstName}
+                  <Avatar size={24} cfa={true} title={x?.name} />
+                  <div
+                    style={{
+                      ...theme.fontConfig.regular,
+                      ...globalStyles.font14,
+                      ...globalStyles.mL6,
+                      color: selectedTeamMembers?.some((y) => y?.id === x?.id)
+                        ? '#32a7e8'
+                        : theme.text.primary,
+                    }}
+                  >
+                    {' '}
+                    {x?.name}
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-
-          <Select
-            labelId="select-label"
-            name={''}
-            id={'team-member'}
-            key={'team-member'}
-            required={false}
-            value={''}
-            onOpen={() => {}}
-            onChange={(e) => {
-            //   setSearchInput(e?.target?.value);
-            }}
-            input={
-              <OutlinedInput
-                label={''}
-                sx={{ fontSize: 13 }}
-                placeholder={'Search your team member'}
-              />
+        )}
+        <div
+          style={{
+            ...globalStyles.displayFlex,
+            ...globalStyles.flexRowAlCenter,
+            ...globalStyles.mT14
+          }}
+        >
+          <img
+            src={
+              isSendCopy
+                ? SHARED_SVGS.CheckBoxBlueSVG
+                : SHARED_SVGS.CheckBoxDefault
             }
-            MenuProps={{
-              PaperProps: {
-                style: {
-                  minWidth: '100%',
-                  maxWidth: '100%',
-                  fontSize: 13,
-                  height: 'auto',
-                  minHeight: 'auto',
-                  maxHeight: 378,
-                  marginBottom: 20,
-                },
-              },
+            onClick={() => {
+              setIsSendCopy(!isSendCopy);
             }}
             style={{
-              minWidth: '100%',
-              maxWidth: '100%',
-              borderRadius: '10px',
+              height: 15,
+              width: 15,
+              ...globalStyles.mR8,
+              cursor: 'pointer'
             }}
-          >
-            {filteredTeamMember?.map?.((option) => (
-              <MenuItem key={option?.id} value={option?.firstName}>
-                <ListItemText
-                  disableTypography
-                  primary={option?.id}
-                  sx={{ fontSize: 13, margin: 0 }}
-                />
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
+            alt=""
+          />
+          <div style={{ ...theme.fontConfig.regular, ...globalStyles.font14 }}>
+            Send a copy to myself
+          </div>
+        </div>
       </div>
 
       <div
