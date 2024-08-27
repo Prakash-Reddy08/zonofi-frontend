@@ -22,6 +22,7 @@ import {
   MessageType,
   FileUploadOutput,
   timeDiffIs24Hrs,
+  isWeb,
 } from '@zonofi/common';
 import { getPresignedUrl } from '../functions';
 import { usePublishMessage } from '../hooks';
@@ -131,7 +132,7 @@ export const useMessageInputCore = () => {
           await Promise.all(
             file?.map(async (f) => {
               const { file } = f;
-              if (file.type.startsWith('image')) {
+              if (isWeb() && file.type.startsWith('image')) {
                 const resizedPics: any = await ResizeImages([f]);
                 f.uri = resizedPics[0].path;
               }

@@ -16,6 +16,7 @@ import { messageInputStyles } from './styles';
 import { conversationStyles } from '../styles';
 import { ChatActionsButton, ChatActionsMenu } from '../chat-actions-menu';
 import { theme } from '@zonofi/common';
+import { FilePreview } from './file-preview';
 
 export const MessageInput: React.FC<MessageInputProps> = ({ hidden }) => {
   const {
@@ -25,6 +26,8 @@ export const MessageInput: React.FC<MessageInputProps> = ({ hidden }) => {
     sendMessage,
     inputDisabled,
     loader,
+    handleFileChange,
+    file,
   } = useMessageInputCore();
 
   const [showActionsMenu, setShowActionsMenu] = useState(false);
@@ -36,6 +39,13 @@ export const MessageInput: React.FC<MessageInputProps> = ({ hidden }) => {
         { backgroundColor: theme.chat.input.container },
       ]}
     >
+      {Boolean(file?.length) && (
+        <FilePreview
+          file={file?.[0]}
+          onCrossPress={() => handleFileChange([])}
+        />
+      )}
+
       <ReplyTo />
       <View style={[conversationStyles.flexRowAlCenter]}>
         <ChatActionsButton
@@ -85,7 +95,10 @@ export const MessageInput: React.FC<MessageInputProps> = ({ hidden }) => {
         </View>
       </View>
       {showActionsMenu && (
-        <ChatActionsMenu onClose={() => setShowActionsMenu(false)} />
+        <ChatActionsMenu
+          onClose={() => setShowActionsMenu(false)}
+          handleFileChange={handleFileChange}
+        />
       )}
     </View>
   );

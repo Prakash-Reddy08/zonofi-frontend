@@ -17,7 +17,10 @@ export const useGetSelectedSidebarKey = () => {
   ).spaceName;
 
   const splitLocation = location.pathname.split('/');
-
+  
+  if (splitLocation[2] === 'cfa-reports' || splitLocation[2] === 'customer-reports') {
+    return 'reports'
+  }
   if (splitLocation[2] === 'principal') {
     return 'principals';
   }

@@ -908,6 +908,8 @@
   "ENTER_CAMPAIGN_DESC": "Enter campaign description here...",
   "HURRY_EXCLUSIVE_QUOTE": "Hurry up !!! Get your exclusive quote today.",
   "GET_QUOTATION": "Get Quotation",
-  "PRODUCTS_CAMPAIGN":"PRODUCTS IN CAMPAIGN",
-  "ADD_PRODUCTS": "Add Products"
+  "PRODUCTS_CAMPAIGN": "PRODUCTS IN CAMPAIGN",
+  "ADD_PRODUCTS": "Add Products",
+  "LICENSE_NUMBER": "License Number",
+  "LICENSE_DATE": "License Expiry Date"
 }

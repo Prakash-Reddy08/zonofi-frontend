@@ -32,15 +32,12 @@ interface OrderTagProps {
   fetchOrderRes?: any;
   activateOrder?: any;
   handleActiveorder?: any;
-  
 }
 
 interface warningModal {
   warningMsg: any;
   action: () => void;
 }
-
-const normalizeTag = (tag) => tag.trim().toLowerCase();
 
 const TAG_COLORS: any = {
   Morning: '#FFE1D9',
@@ -49,7 +46,7 @@ const TAG_COLORS: any = {
   every2hours: 'blue',
 };
 
-export const OrderTag: React.FC<OrderTagProps> = ({
+const OrderTagComponent: React.FC<OrderTagProps> = ({
   orderRes,
   itemProp,
   isFooter = false,
@@ -84,9 +81,21 @@ export const OrderTag: React.FC<OrderTagProps> = ({
 
   const [fetchTag, fetchTagResponse] = useLazyTagListQuery();
   const [createTag, createTagResponse] = useCreateTagMutation();
+ 
+  
+
   const [applyTag, applyTagResponse] = useApplyTagMutation();
   const [fetch, response] = useListOrdersMutation();
   
+  useEffect(() => {
+    if (createTagResponse?.isSuccess){
+      const createTagOrder={
+        id:createTagResponse?.data?.id,
+        name:createTagResponse?.data?.name
+      }
+      handleApplyClick(createTagOrder)
+    }
+  }, [createTagResponse?.isSuccess]);   
 
   const handleUpdateTagTickIcon = () => {
     if (newTag && principalWorkspaceDetails?.sellerId) {
@@ -100,10 +109,12 @@ export const OrderTag: React.FC<OrderTagProps> = ({
       setNewTag('');
       setIsAddingNewTag(false);
     }
-    if (fetchOrderRes) {
-      fetch(fetchOrderRes());
-    }
+    // if (fetchOrderRes) {
+    //   fetch(fetchOrderRes());
+    // }
   };
+
+ 
 
   function getRandomLightColor(tag) {
     const getRandomValue = () => Math.floor(Math.random() * 56) + 200;
@@ -114,19 +125,13 @@ export const OrderTag: React.FC<OrderTagProps> = ({
     const blue = getRandomValue();
 
     const toHex = (value) => value.toString(16).padStart(2, '0');
-    const tagColorExist=tag?.name in TAG_COLORS
-    if (!tagColorExist){
-      console.log("tag Name",tag?.name)
-
-      TAG_COLORS[tag?.name]= `#${toHex(red)}${toHex(green)}${toHex(blue)}`
-      
+    const tagColorExist = tag?.name in TAG_COLORS;
+    if (!tagColorExist) {
+      TAG_COLORS[tag?.name] = `#${toHex(red)}${toHex(green)}${toHex(blue)}`;
     }
-    console.log(TAG_COLORS,"return the TAG_color")
-    
 
     return `#${toHex(red)}${toHex(green)}${toHex(blue)}`;
   }
-
 
   const handleEditTag = (index: number) => {
     setEditIndex(index);
@@ -147,6 +152,13 @@ export const OrderTag: React.FC<OrderTagProps> = ({
       id: activeTag,
       isArchived: true,
     });
+    const timer = setTimeout(() => {
+      if (fetchOrderRes) {
+        fetch(fetchOrderRes());
+      }
+    }, 1000);
+    return () => clearTimeout(timer);
+
     if (fetchOrderRes) {
       fetch(fetchOrderRes());
     }
@@ -169,6 +181,12 @@ export const OrderTag: React.FC<OrderTagProps> = ({
       setEditIndex(null);
       setNewTag('');
     }
+    const timer = setTimeout(() => {
+      if (fetchOrderRes) {
+        fetch(fetchOrderRes());
+      }
+    }, 1000);
+    return () => clearTimeout(timer);
     if (fetchOrderRes) {
       fetch(fetchOrderRes());
     }
@@ -288,8 +306,6 @@ export const OrderTag: React.FC<OrderTagProps> = ({
     const resultTagId = orderTagIdsRes.includes(tag?.id);
     return resultTagId;
   };
-
- 
 
   const FooterIcon: React.FC<any> = () => {
     return (
@@ -997,6 +1013,10 @@ export const OrderTag: React.FC<OrderTagProps> = ({
     </View>
   );
 };
+
+const OrderTag = React.memo(OrderTagComponent);
+
+export default OrderTag;
 
 const styles = StyleSheet.create({
   footerButton: {

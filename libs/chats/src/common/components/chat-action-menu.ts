@@ -22,7 +22,8 @@ export type ChatActions =
   | 'paymentRequest'
   | 'template'
   | 'ledger'
-  | 'campaign';
+  | 'campaign'
+  | 'priceList';
 
 interface ChatActionOptions {
   title: string;
@@ -106,6 +107,13 @@ export const useGetChatActions = (
       title: 'Send Prices',
       icon: 'Prices',
       onPress: () => actionPress(ChatActionType.SEND_PRICES),
+      color: colors.lavender,
+      disabled: isMember,
+    },
+    priceList: {
+      title: 'Send Price List',
+      icon: 'Prices',
+      onPress: () => actionPress(ChatActionType.SEND_PRICE_LIST),
       color: colors.lavender,
       disabled: isMember,
     },

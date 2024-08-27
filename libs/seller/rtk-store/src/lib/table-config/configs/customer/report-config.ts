@@ -2,11 +2,15 @@ import { ColumnConfig, CustomerReportsColumnKey } from '../../model';
 
 
 export const customerReportsConfig: Record<CustomerReportsColumnKey, ColumnConfig> = {
-  cfa: {
-    name: 'CFAs',
+  orderDate: {
+    name:'Date',
+    sortField: 'orderDate',
   },
   tags: {
     name: 'Tags',
+  },
+  cfa: {
+    name: 'CFAs',
   },
   skuCode: {
     name: 'SKU Code',
@@ -15,18 +19,14 @@ export const customerReportsConfig: Record<CustomerReportsColumnKey, ColumnConfi
     name: 'Product Title',
     field: 'component',
   },
-  orderDate: {
-    name:'Order Date',
-    sortField: 'orderDate',
+  orders: {
+    name: 'orders',
+    sortField: 'orders',
+    alignment: 'flex-end',
   },
   orderQty: {
     name: ' Ord. Qty',
     sortField: 'ordQty',
-    alignment: 'flex-end',
-  },
-  orderFree: {
-    name: 'Offer/Free',
-    sortField: 'orderFree',
     alignment: 'flex-end',
   },
   orderAmt: {
