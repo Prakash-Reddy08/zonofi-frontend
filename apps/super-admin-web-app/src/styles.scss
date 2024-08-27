@@ -1,0 +1,28 @@
+/* You can add global styles to this file, and also import other style files */
+
+.zono-font-light {
+  font-family: Segoe-UI;
+  font-weight: 300;
+}
+.zono-font-regular {
+  font-family: Segoe-UI;
+  font-weight: 500;
+}
+.zono-font-medium {
+  font-family: Segoe-UI-Bold;
+  font-weight: 400;
+}
+.zono-font-semiBold {
+  font-family: Segoe-UI-SemiBold;
+}
+.zono-font-bold {
+  font-family: Segoe-UI-Bold;
+}
+
+:root {
+  --black-color: #000000;
+  --primary-eerieBlack-teritiary: #242b35;
+  --primary-gray-color: #808285;
+
+  --userChatBubbleBg: #dfe0e0;
+}

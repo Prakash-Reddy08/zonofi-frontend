@@ -4,6 +4,7 @@ import { colors, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext } from 'react';
 import { Text, ScrollView, View, Image } from 'react-native';
+import './roles-list-right-body.scss';
 
 type RolesRightBodyProps = {
   selectedRoleData: Role;
@@ -71,29 +72,13 @@ const RolesRightBody: React.FC<RolesRightBodyProps> = ({
 
   const renderBodyHeader = () => {
     return (
-      <div
-        style={{
-          marginTop: 24,
-          paddingBottom: 24,
-          flexDirection: 'column',
-          display: 'flex',
-          borderBottom: `1px solid ${theme.communication.userChatBubbleBg}`,
-        }}
-      >
-        <div
-          style={{
-            fontSize: 20,
-            color: theme.text.primary,
-            fontFamily: theme.fontConfig.semiBold.fontFamily,
-          }}
-        >
+      <div className='body_header'>
+        <div className='title zono-font-semiBold'>
           Functional Access
         </div>
-        <div
+        <div className='details'
           style={{
-            color: theme.enableEdit ? theme.text.primary : '#808285',
-            fontSize: 12,
-            marginTop: 2,
+            // color: theme.enableEdit ? theme.text.primary : '#808285',
           }}
         >
           {`${accessCounts.fullAccess} Full Access | ${accessCounts.readCount} Read Access | ${accessCounts.writeCount} Write Access`}
@@ -104,58 +89,18 @@ const RolesRightBody: React.FC<RolesRightBodyProps> = ({
 
   const renderPermissionItem = (item: Permission) => {
     return (
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          marginTop: 32,
-        }}
-      >
-        <div>
-          <div
-            style={{
-              fontFamily: theme.fontConfig.semiBold.fontFamily,
-              color: theme.teritiary,
-              fontSize: 16,
-            }}
-          >
+      <div className='permission_item'>
+        <div className='left'>
+          <div className='title zono-font-semiBold'>
             {_.startCase(item.code)}
           </div>
-          <div
-            style={{
-              fontFamily: theme.fontConfig.semiBold.fontFamily,
-              color: colors.gray.primary,
-              fontSize: 14,
-              marginTop: 2,
-            }}
-          >
+          <div className='content zono-font-semiBold'>
             {`Grants permissions for ${_.startCase(item.code)}`}
           </div>
         </div>
-        <div
-          style={{
-            fontFamily: theme.fontConfig.regular.fontFamily,
-            color: theme.teritiary,
-            fontSize: 16,
-            display: 'flex',
-            flexDirection: 'row',
-          }}
-        >
-          <div
-            style={{
-              marginRight: 50,
-              display: 'flex',
-              flexDirection: 'row',
-              alignItems: 'center',
-            }}
-          >
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            >
+        <div className='right zono-font-regular'>
+          <div className='read_write'>
+            <div className='icon'>
               <Image
                 source={{
                   uri: doesPermisssionExist(item.slugs, 'read')
@@ -165,26 +110,12 @@ const RolesRightBody: React.FC<RolesRightBodyProps> = ({
                 style={{ height: 16, width: 16, top: 1 }}
               />
             </div>
-            <div
-              style={{ marginLeft: 8, display: 'flex', alignItems: 'center' }}
-            >
+            <div className='content'>
               Read
             </div>
           </div>
-          <div
-            style={{
-              marginRight: 50,
-              display: 'flex',
-              flexDirection: 'row',
-              alignItems: 'center',
-            }}
-          >
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            >
+          <div className='read_write'>
+            <div className='icon'>
               <Image
                 source={{
                   uri: doesPermisssionExist(item.slugs, 'write')
@@ -195,9 +126,7 @@ const RolesRightBody: React.FC<RolesRightBodyProps> = ({
                 style={{ height: 16, width: 16, top: 1 }}
               />
             </div>
-            <div
-              style={{ marginLeft: 8, display: 'flex', alignItems: 'center' }}
-            >
+            <div className='content'>
               Write
             </div>
           </div>
@@ -207,11 +136,9 @@ const RolesRightBody: React.FC<RolesRightBodyProps> = ({
   };
 
   return (
-    <div style={{ padding: '0px 24px 0px 24px' }}>
+    <div className='roledata_main_sec'>
       {renderBodyHeader()}
-      <div
-        style={{ overflowY: 'auto', scrollbarWidth: 'thin', height: '70vh' }}
-      >
+      <div className='permissions_sec'>
         {selectedRoleData?.permissions.map((item) => {
           return renderPermissionItem(item);
         })}

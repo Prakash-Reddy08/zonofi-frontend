@@ -1,6 +1,8 @@
 import { EntityViewType, Role } from '@zonofi/seller-rtk-store';
 import { ThemeContext, GradientButton, Button } from '@zonofi/shared';
 import React, { useContext } from 'react';
+import './roles-list-right-header.scss';
+import '../../../../../apps/super-admin-web-app/src/styles.scss'
 
 type RolesListRightHeaderProps = {
   selectedRoleData: Role;
@@ -12,22 +14,18 @@ const RolesListRightHeader: React.FC<RolesListRightHeaderProps> = (props) => {
   const { theme } = useContext(ThemeContext);
 
   return (
-    <div
+    <div className='role_list_right_header zono-font-bold'
       style={{
-        fontFamily: theme.fontConfig.bold.fontFamily,
-        color: theme.teritiary,
-        fontSize: 16,
-        padding: '16px',
-        borderBottom: `1px solid ${theme.communication.userChatBubbleBg}`,
-        display: 'flex',
-        justifyContent: 'space-between',
+        // fontFamily: theme.fontConfig.bold.fontFamily,
+        // color: theme.teritiary,
+        // borderBottom: `1px solid ${theme.communication.userChatBubbleBg}`,
       }}
     >
-      <div style={{ alignItems: 'center', display: 'flex' }}>
+      <div className='title_sec'>
         {selectedRoleData?.title}
       </div>
       {viewType !== 'dataView' && (
-        <div style={{ display: 'flex', flexDirection: 'row' }}>
+        <div className='btn_savechange'>
           {/* <CancelButton /> */}
           <GradientButton text="Save Changes" />{' '}
         </div>
