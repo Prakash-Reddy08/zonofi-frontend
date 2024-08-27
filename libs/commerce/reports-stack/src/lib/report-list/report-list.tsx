@@ -1,0 +1,109 @@
+import React, { useContext } from 'react';
+import {
+  UseTableConfigSelector,
+  useReactTableCell,
+} from '@zonofi/seller-utilities';
+import {
+  AllInclusiveTable,
+  CustomSvg,
+  SHARED_SVGS,
+  ThemeContext,
+  TexWithTruncate,
+  Theme,
+} from '@zonofi/shared';
+import { ColumnConfig, ReportModule } from '@zonofi/seller-rtk-store';
+import { getFormattedAmount } from '@zonofi/common';
+import moment from 'moment';
+
+interface ReportListProps {
+  reportsData: any[];
+  setSortBy: React.Dispatch<React.SetStateAction<string>>;
+  sortDirection: string;
+  setSortDirection: React.Dispatch<React.SetStateAction<string>>;
+  columnConfig: Record<any, ColumnConfig>;
+}
+
+export const getReportTag = (tag: string, theme: Theme) => {
+  const tagName = tag === '12am to 1pm' ? 'Morning' : 'Evening';
+  return (
+    <div
+      style={{
+        display: 'flex',
+        gap: '4px',
+        backgroundColor: tagName === 'Morning' ? '#FFE1D9' : '#E5F9B3',
+        borderRadius: '4px',
+        padding: '2px 6px',
+        alignItems: 'center',
+      }}
+    >
+      <CustomSvg svg={SHARED_SVGS?.TagIcon} colors={{ fill: '#414854' }} />
+      <span
+        style={{
+          ...theme.fontConfig.regular,
+          fontSize: 12,
+          color: '#1D1D22',
+        }}
+      >
+        {tagName}
+      </span>
+    </div>
+  );
+};
+
+export const ReportList: React.FC<ReportListProps> = ({
+  reportsData,
+  setSortBy,
+  sortDirection,
+  setSortDirection,
+  columnConfig,
+}) => {
+  const { theme } = useContext(ThemeContext);
+  const columns = useReactTableCell(
+    columnConfig,
+    setSortBy,
+    sortDirection,
+    setSortDirection,
+    SHARED_SVGS.SortIcon,
+    ''
+  );
+
+  const getTableData = (data: any[]) => {
+    return data?.map((item) => ({
+      customerName: (
+        <TexWithTruncate title={item?.customerfirmname} truncateValue={20} />
+      ),
+      cfa: <TexWithTruncate title={item?.cfaname} truncateValue={20} />,
+      tags: getReportTag(item?.slot, theme),
+      skuCode: (
+        <div
+          style={{
+            color: '#33A7E8',
+            ...theme.fontConfig.regular,
+            textDecoration: 'underline',
+          }}
+        >
+          {item?.sku}
+        </div>
+      ),
+      productTitle: (
+        <TexWithTruncate title={item?.productname} truncateValue={20} />
+      ),
+      orderDate: item?.orderdate
+        ? moment(item?.orderdate).format('Do MMM, YYYY')
+        : '-',
+      orderQty: item?.totalqty,
+      orders: item?.totalorders ?? '0',
+      orderAmt: getFormattedAmount(Number(item?.totalvalue) / 100),
+    }));
+  };
+
+  return (
+    <AllInclusiveTable
+      columns={columns}
+      data={getTableData(reportsData ?? [])}
+      wrapperClassName={'fixActionColumn'}
+    />
+  );
+};
+
+export default ReportList;

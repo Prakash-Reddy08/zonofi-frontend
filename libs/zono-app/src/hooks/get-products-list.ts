@@ -161,6 +161,15 @@ export const useGetProductsList = (props: GetProductsRequest) => {
   }, [appliedFilters, selectedCategory]);
 
   useEffect(() => {
+    if (searchKey && searchKey.length > 2) {
+      getProducts();
+    }
+  }, [searchKey]);
+
+  useEffect(() => {
+    if (searchKey?.length <= 2) {
+      return;
+    }
     getProducts();
   }, [pageNo, appliedFilters, selectedCategory, searchKey]);
 

@@ -14,6 +14,7 @@ import {
   AppliedFilters,
   CategoriesComponent,
   SchemeChipsComponent,
+  ACTUAL_HEIGHT,
 } from '@zonofi/zono-app';
 import {
   updateSortField,
@@ -47,6 +48,7 @@ export const ProductsScreen: React.FC<
         navigation={navigation}
         route={route}
         headerTransparentOnScroll={forceRender}
+        shimmerHeight={ACTUAL_HEIGHT * 0.2}
       />
     );
   };

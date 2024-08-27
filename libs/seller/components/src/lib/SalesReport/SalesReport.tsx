@@ -17,6 +17,7 @@ import {
   useLazyGetUserV2Query,
   useGetLoggedInUserType,
   ListInputItemOptions,
+  mapDataToInputItems,
 } from '@zonofi/seller-rtk-store';
 import { formatDate } from '../Dashboards';
 import { GaugeChart, OTIFChart, ReceiveOrderChart } from '../Dashboards';
@@ -93,12 +94,6 @@ const SalesReport = () => {
 
   useEffect(() => {
     if (getUserInfoResponse?.isSuccess && loggedInUserType === 'distributor') {
-      const mapDataToInputItems = (data: any, idKey: any, valueKey: any) =>
-        data?.map((x: any) => ({
-          id: x[idKey],
-          value: x[valueKey],
-          selected: false,
-        }));
       const cfaInputItems = mapDataToInputItems(
         getUserInfoResponse.data?.customerCFADivisions,
         'id',

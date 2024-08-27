@@ -2,6 +2,7 @@ import {
   ALL_ROUTES,
   CUSTOMER_COMMERCE_APP_ROUTES,
   getZonoMoneyRoute,
+  PRINCIPAL_COMMERCE_APP_ROUTES,
   SHARED_SVGS,
 } from '@zonofi/shared';
 import { CustomerLeftSidebarKeys } from '../../primary-sidebar/side-bar-types';
@@ -74,9 +75,13 @@ export const getSidebarLeftCustomerList = (
     {
       displayText: 'Reports',
       icon: SHARED_SVGS.SidebarReportsIcon,
-      iconHighlightPaths: [ALL_ROUTES.REPORTS_PAGE.path],
+      iconHighlightPaths: [
+        PRINCIPAL_COMMERCE_APP_ROUTES.REPORTS_LIST,
+        PRINCIPAL_COMMERCE_APP_ROUTES.CFA_REPORTS,
+        PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_REPORTS,
+      ],
       key: 'reports',
-      path: ALL_ROUTES.REPORTS_PAGE.path,
+      path: PRINCIPAL_COMMERCE_APP_ROUTES.CFA_REPORTS,
       tourRef: tourRefs?.dt_reports,
     },
     {

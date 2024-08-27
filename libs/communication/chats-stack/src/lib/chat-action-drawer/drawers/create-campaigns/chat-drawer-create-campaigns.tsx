@@ -1,4 +1,4 @@
-import React, { useContext, useState, useRef, ClipboardEvent  } from 'react';
+import React, { useContext, useState, useRef, ClipboardEvent } from 'react';
 import {
   ThemeContext,
   SHARED_SVGS,
@@ -11,7 +11,6 @@ import {
   TostMsg,
   ToastType,
 } from '@zonofi/shared';
-import { Avatar } from '../../../avatar';
 import {
   useAppSelector,
   getCurrentChannel,
@@ -29,7 +28,6 @@ import {
   useGetLoggedInUserType,
   useUpdateCampaignMutation,
   CampaignItem,
-  getSelectedThreadCustomer,
 } from '@zonofi/seller-rtk-store';
 import uuid from 'react-native-uuid';
 import { ChatDrawerForViewCampaign } from './chat-drawer-view-campaigns';
@@ -43,8 +41,9 @@ import _ from 'lodash';
 import { FormControlLabel, Radio, RadioGroup, TextField } from '@mui/material';
 import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
 import { Toast } from '@zonofi/seller-design-system';
+import { Avatar } from '@zonofi/chats-web';
 
-interface ChatDrawerForCreateCampaign { }
+interface ChatDrawerForCreateCampaign {}
 
 interface fileData {
   uri: string;
@@ -81,7 +80,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
   const selectedSeller = useAppSelector(getSelectedPrincipal);
   const loggedInUserType = useGetLoggedInUserType();
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
-  const [sendCampaign, sendCampaignResponse] = useSendCampaignsMutation();
+  const [sendCampaign] = useSendCampaignsMutation();
   const [updateCampaign, updateCampaignResponse] = useUpdateCampaignMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -102,9 +101,9 @@ export const ChatDrawerForCreateCampaign: React.FC<
     data: '',
   });
 
-  const imageRef = useRef(null);
-  const imgRef = useRef(null);
-  const cropperRef = useRef(null);
+  const imageRef = useRef<HTMLDivElement>(null);
+  const imgRef = useRef<HTMLImageElement>(null);
+  const cropperRef = useRef<HTMLDivElement>(null);
 
   const [translateY, setTranslateY] = useState(0);
   const [translateX, setTranslateX] = useState(0);
@@ -115,13 +114,17 @@ export const ChatDrawerForCreateCampaign: React.FC<
   const translateYRef = useRef(0);
   const translateXRef = useRef(0);
 
-  const handleMouseDown = (e) => {
+  const handleMouseDown = (
+    e: React.MouseEvent<HTMLImageElement, MouseEvent>
+  ) => {
     dragging.current = true;
     startX.current = e.clientX;
     startY.current = e.clientY;
   };
 
-  const handleMouseMove = (e) => {
+  const handleMouseMove = (
+    e: React.MouseEvent<HTMLImageElement, MouseEvent>
+  ) => {
     if (dragging.current) {
       const diffX = e.clientX - startX.current;
       const diffY = e.clientY - startY.current;
@@ -136,7 +139,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
     translateYRef.current = translateY;
   };
 
-  const handleWheel = (e) => {
+  const handleWheel = (e: React.WheelEvent<HTMLImageElement>) => {
     e.preventDefault();
     const newScale = Math.min(Math.max(scale + e.deltaY * -0.01, 0.5), 3);
     setScale(newScale);
@@ -146,13 +149,6 @@ export const ChatDrawerForCreateCampaign: React.FC<
     setUploadedFileDetails(undefined);
     setFileUploaded(false);
   };
-
-  const selectedCustomer = useAppSelector(getSelectedThreadCustomer);
-  const isActive = selectedCustomer?.data
-    ? selectedCustomer?.data?.isActive === 1
-      ? true
-      : false
-    : true;
 
   const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
   React.useEffect(() => {
@@ -208,7 +204,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
       });
       setSelectedIds(
         campaignByIdResponse?.data?.data?.productVariants?.map((x) => x?.id) ??
-        []
+          []
       );
       if (campaignByIdResponse?.data?.data?.assets?.[0]?.source) {
         setFileUploaded(true);
@@ -659,7 +655,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
   const handlePaste = (e: ClipboardEvent<HTMLDivElement>) => {
     e.preventDefault();
 
-    const pastedText =  e?.clipboardData.getData('text');
+    const pastedText = e?.clipboardData.getData('text');
 
     const filteredText = pastedText
       .split('\n')
@@ -932,12 +928,10 @@ export const ChatDrawerForCreateCampaign: React.FC<
                     <div className="bubble-container">
                       <div className="avatar">
                         <Avatar
-                          size="below_medium"
+                          size="mini"
                           title={currentChannel?.channelName}
                           id={currentChannel?.id}
-                          imgUrl={''}
-                          emoji={currentChannel?.emojiId}
-                          fontClass={'campaign-avtar-font'}
+                          variant={'user'}
                         />
                       </div>
                       <div className="preview-card">
@@ -1129,7 +1123,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
             cursor: isContinueEnable ? 'pointer' : 'default',
           }}
           onClick={() => {
-            if (isActive) {
+            if (!currentChannel?.isLockedCustomer) {
               if (isContinueEnable) {
                 if (activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW) {
                   setActiveScreen(ActiveCampaignView.PRODUCT_SELECT_VIEW);
@@ -1177,7 +1171,9 @@ export const ChatDrawerForCreateCampaign: React.FC<
               setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
             }}
           >
-            {fileData?.uri?.startsWith('https') ? 'Modify Campaign' : ' Create Campaign'}
+            {fileData?.uri?.startsWith('https')
+              ? 'Modify Campaign'
+              : ' Create Campaign'}
           </div>
         </div>
       </main>

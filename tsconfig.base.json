@@ -178,7 +178,11 @@
       "@zonofi/zono-money-whatsapp-stack": [
         "libs/zono-money/whatsapp-stack/src/index.ts"
       ],
-      "data-hooks": ["libs/data-hooks/src/index.ts"]
+
+      "data-hooks": ["libs/data-hooks/src/index.ts"],
+
+      "commerce/reports-stack": ["libs/commerce/reports-stack/src/index.ts"]
+
     }
   },
   "exclude": ["node_modules", "tmp"]

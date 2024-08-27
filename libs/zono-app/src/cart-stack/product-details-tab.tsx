@@ -101,8 +101,6 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
           <Text
             style={[
               globalStyles.ttHovesDemiBold16,
-              globalStyles.lineHeight14,
-              globalStyles.mT6,
               { color: colors['lightTheme'].primaryTextBlack },
             ]}
           >
