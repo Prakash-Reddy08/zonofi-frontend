@@ -8,7 +8,7 @@ import {
   updateSearchKey,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { TableSkeleton } from '@zonofi/shared';
+import { SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
 import {
   ReportHeader,
   ReportsBaseLayout,
@@ -16,6 +16,7 @@ import {
   ReportSummaryCard,
   ReportsTableLayout,
   ReportList,
+  SchedulerDrawer
 } from 'commerce/reports-stack';
 
 import React from 'react';
@@ -50,6 +51,9 @@ export const OrderByCFAReportScreen: React.FC<
     setSortBy,
     sortDirection,
     setSortDirection,
+    setDrawerOpen,
+    drawerOpen,
+    theme,
   } = useReportsDataHook({
     reportType: 'CFA',
   });
@@ -124,7 +128,26 @@ export const OrderByCFAReportScreen: React.FC<
             }}
           />
         </div>
-        <AppliedSmartFilterView />
+        <AppliedSmartFilterView
+          extraJSXElements={{
+            left: [
+              <div
+                className="schedule-report-button"
+                onClick={() => {
+                  setDrawerOpen(true);
+                }}
+              >
+                <img src={SHARED_SVGS.ScheduleIcon} alt="" />
+                <div
+                  style={theme.fontConfig.semiBold}
+                  className="schedule-report-text"
+                >
+                  Schedule Report
+                </div>
+              </div>,
+            ],
+          }}
+        />
         <div
           style={{
             height: '100vh',
@@ -148,6 +171,11 @@ export const OrderByCFAReportScreen: React.FC<
             />
           )}
         </div>
+        <SchedulerDrawer
+        setDrawerOpen={setDrawerOpen}
+        drawerOpen={drawerOpen}
+        reportType={'CFA'}
+      />
       </ReportsTableLayout>
     </ReportsBaseLayout>
   );
