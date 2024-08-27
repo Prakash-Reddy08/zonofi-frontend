@@ -143,6 +143,7 @@
       ],
       "@zonofi/support": ["libs/support/src/index.ts"],
       "@zonofi/support-components": ["libs/support/components/index.ts"],
+      "@zonofi/ui-components": ["libs/ui-components/src/index.ts"],
       "@zonofi/zono-app": ["libs/zono-app/src/index.ts"],
       "@zonofi/zono-money": ["libs/zono-money/src/index.ts"],
       "@zonofi/zono-money-auth-stack": [
@@ -177,7 +178,11 @@
       "@zonofi/zono-money-whatsapp-stack": [
         "libs/zono-money/whatsapp-stack/src/index.ts"
       ],
+
+      "data-hooks": ["libs/data-hooks/src/index.ts"],
+
       "commerce/reports-stack": ["libs/commerce/reports-stack/src/index.ts"]
+
     }
   },
   "exclude": ["node_modules", "tmp"]

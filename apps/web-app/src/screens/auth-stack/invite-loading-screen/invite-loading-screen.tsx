@@ -83,7 +83,11 @@ export const InviteLoadingScreen: React.FC = () => {
           else if (pricelistId)
             navigate(`${WEBROUTES.PRICELIST}/${pricelistId}`);
           else if (target) {
-            if (target === 'catalog') navigate(`${WEBROUTES.CATALOGUE}`);
+            if (target === 'catalog') {
+              navigate(`${WEBROUTES.CATALOGUE}`);
+            } else {
+              navigate(WEBROUTES.ERROR_SCREEN);
+            }
           } else navigate(WEBROUTES.ERROR_SCREEN);
 
           // Now you can work with the responseData object

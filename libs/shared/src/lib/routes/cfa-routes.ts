@@ -20,8 +20,6 @@ export const CFA_COMMERCE_APP_ROUTES = {
   ORDERS_LIST: '/admin/orders',
   RETURNS_LIST: '/admin/returns',
   REPORTS_LIST: '/admin/reports',
-  CFA_REPORTS: '/admin/cfa-reports',
-  CUSTOMER_REPORTS: '/admin/customer-reports',
   MANUAL_RETURN: '/admin/create-return/manual',
   UPLOAD_RETURN: '/admin/returns/create-return/upload',
   ORDERS_VIEW_DETAILS: '/admin/orders/:id',
