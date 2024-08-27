@@ -31,7 +31,8 @@ interface CFADivisonListItem {
   handleEditPress: (index: number) => void;
   handleCancelPress: (index: number) => void;
   onDivisionSelection: (item: any, divIndex: number, cfaIndex: number) => void;
-  onSave: () => void;
+  onSaveCfaDivisiosPress: (index: number) => void;
+  onRemoveCfaPress: (index: number) => void;
 }
 
 export const CFADivisonListItem: React.FC<CFADivisonListItem> = ({
@@ -42,7 +43,8 @@ export const CFADivisonListItem: React.FC<CFADivisonListItem> = ({
   handleEditPress,
   handleCancelPress,
   onDivisionSelection,
-  onSave,
+  onSaveCfaDivisiosPress,
+  onRemoveCfaPress,
 }) => {
   return (
     <View key={item?.id} style={globalStyles.mB8}>
@@ -130,7 +132,10 @@ export const CFADivisonListItem: React.FC<CFADivisonListItem> = ({
               { backgroundColor: colors['lightTheme'].white },
             ]}
           >
-            <TouchableOpacity onPress={() => {}} activeOpacity={0.7}>
+            <TouchableOpacity
+              onPress={() => onRemoveCfaPress(index)}
+              activeOpacity={0.7}
+            >
               <Text
                 style={[
                   globalStyles.ttHovesMedium16,
@@ -154,7 +159,10 @@ export const CFADivisonListItem: React.FC<CFADivisonListItem> = ({
                   {Strings.CANCEL}
                 </Text>
               </TouchableOpacity>
-              <TouchableOpacity onPress={() => onSave()} activeOpacity={0.7}>
+              <TouchableOpacity
+                onPress={() => onSaveCfaDivisiosPress(index)}
+                activeOpacity={0.7}
+              >
                 <Text
                   style={[
                     globalStyles.ttHovesMedium16,

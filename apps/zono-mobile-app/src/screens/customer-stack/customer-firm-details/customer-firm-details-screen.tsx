@@ -58,7 +58,14 @@ export const CustomerFirmDetailsScreen: React.FC<
   const ThirdRoute = () => {
     return (
       <>
-        <CustomerFirmCFAsDivisionView />
+        <CustomerFirmCFAsDivisionView
+          onCfasDivisionSave={(cfasDivisionSave) =>
+            console.log('cfasDivisionSave----->', cfasDivisionSave)
+          }
+          onCfasDivisionRemove={(onCfasDivisionRemove) =>
+            console.log('onCfasDivisionRemove----->', onCfasDivisionRemove)
+          }
+        />
         <CustomerCFAsDivisionSelectionModal
           ref={customerCFAsSelectionModalRef}
           onBackdropPress={() => customerCFAsSelectionModalRef.current?.close()}
