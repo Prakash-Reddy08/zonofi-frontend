@@ -33,8 +33,6 @@ export * from './get-url-ids';
 export * from './useMemberInvite';
 export * from './get-formatted-number';
 export * from './get-formatted-address';
-export * from './get-doc-type-icon';
-export * from './get-file-extention';
 export * from './get-file-size';
 export * from './upload-file-to-bot';
 export * from './format-to-indian-currency';
