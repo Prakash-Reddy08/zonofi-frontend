@@ -156,6 +156,7 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
       'sendSchemes',
       'sendTemplate',
       'uploadMedia',
+      'sendCampaigns',
     ];
     OPTIONS = Object.entries(MESSAGEOPTIONS)
       .filter(([k]) => requiredKeys.includes(k))
