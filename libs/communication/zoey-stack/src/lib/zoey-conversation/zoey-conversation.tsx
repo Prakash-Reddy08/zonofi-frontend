@@ -25,8 +25,8 @@ import {
   ChatActionSendPaymentRequest,
 } from '../zoey-pages';
 import moment from 'moment';
-import { useMessageListCore, usePublishMessage } from '@zonofi/pubnub-common';
 import { MessagePayload } from '@zonofi/common';
+import { useMessageListCore, usePublishMessage } from '@zonofi/chats-web';
 
 export const ZoeyConversation: React.FC = () => {
   const pubnub = usePubNub();
@@ -101,7 +101,7 @@ export const ZoeyConversation: React.FC = () => {
         text,
       };
       if (!isBot)
-        await publishMessage(channelId, message, userId).then(() => {
+        await publishMessage(channelId, message).then(() => {
           const messageTypeEventTypeConfig = {
             [MessageType.PRICE_LIST?.toString()]:
               TrackEventType.SEND_PRICE_ENQUIRY,

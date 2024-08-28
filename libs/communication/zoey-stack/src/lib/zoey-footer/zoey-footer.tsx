@@ -18,8 +18,8 @@ import {
   MessageType,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { usePublishMessage } from '@zonofi/pubnub-common';
 import { MessagePayload } from '@zonofi/common';
+import { usePublishMessage } from '@zonofi/chats-web';
 
 export const ZoeyFooter: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -54,10 +54,11 @@ export const ZoeyFooter: React.FC = () => {
         chnType: 'zo.ai',
         isZoey: true,
         _v: 2,
+        source: 'system',
       } as MessagePayload;
       setLoader(true);
 
-      publishMessage(zoeyChannel, message, userDetails?.id);
+      publishMessage(zoeyChannel, message);
     } catch (e) {
       console.error('ERROR: ', e);
     } finally {

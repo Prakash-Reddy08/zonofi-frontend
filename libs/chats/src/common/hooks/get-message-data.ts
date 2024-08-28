@@ -22,10 +22,12 @@ import {
 } from '@zonofi/common';
 import { isUndefined, startCase } from 'lodash';
 import { useGetTemplateFromData } from './get-template';
-import { isOwnMessage } from '../functions';
+import { isOwnMessage, setMessageSeen } from '../functions';
 import { useGetMessageActionsMap } from './get-message-actions';
 import { MessageVariant } from '../components';
 import { useGetCurrentChannelData } from './get-current-channel-data';
+import { usePubNub } from 'pubnub-react';
+import { useEffect } from 'react';
 
 const getMessageVariant = (
   uuid: string,
@@ -99,12 +101,17 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     data,
   } = message || {};
 
-  const { customerId } = useGetCurrentChannelData();
+  const pubnub = usePubNub();
+  const { customerId, channelId } = useGetCurrentChannelData();
   const loggedInUserId = getUserData(store.getState()).id;
   const repliedForMessage = useAppSelector(getAllMessages)?.[
     channel || ''
   ]?.find((x) => x.message._id === rFor) as MessageEnvelope;
   const { msgActions, actionsLoading } = useGetMessageActionsMap(envelope);
+
+  useEffect(() => {
+    setMessageSeen(pubnub, envelope, channelId);
+  }, [channelId, msgId]);
 
   const {
     id: userId = '',
