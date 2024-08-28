@@ -77,6 +77,7 @@ export const SendPriceListConfigurationBody = (
               onClick={() => setIsGlobal(!isGlobal)}
             >
               <img
+                alt="check-box"
                 src={
                   isGlobal
                     ? SHARED_SVGS.CheckBoxZonoBlue
@@ -84,20 +85,18 @@ export const SendPriceListConfigurationBody = (
                 }
               ></img>
             </div>{' '}
-            <div
+            <span
               style={{
                 ...theme.fontConfig.regular,
                 color: '#1D1D22',
                 marginLeft: 12,
-                alignItems: 'flex-start',
-                justifyContent: 'flex-start',
-                display: 'flex',
                 fontSize: 14,
               }}
             >
-              Currently, prices are exclusive to {channel?.channelName}. Please
+              Currently, prices are
+              <strong> exclusive to {channel?.channelName} </strong>. Please
               check the box if you want to update them for all customers.
-            </div>
+            </span>
           </div>
           <div
             style={{
@@ -113,6 +112,7 @@ export const SendPriceListConfigurationBody = (
               onClick={() => setEnableExpiryDate(!enableExpirtyDate)}
             >
               <img
+                alt="check-box"
                 src={
                   enableExpirtyDate
                     ? SHARED_SVGS.CheckBoxZonoBlue
