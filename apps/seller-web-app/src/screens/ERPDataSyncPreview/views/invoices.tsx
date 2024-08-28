@@ -22,14 +22,12 @@ import {
   ThemeContext,
 } from '@zonofi/shared';
 import { ERPDataSyncInvoiceConfig } from '../configs/invoices';
-import { MappingStatusTag } from './mapping-status-tag';
 import './views.scss';
 import { getFormattedAmount } from '@zonofi/common';
 import Footer from './footer';
-import TextPair from './text-pair';
-import { confirmModalDataCustomer } from './modalData';
 import { useSearchParams } from 'react-router-dom';
 import { InvoiceStatusTags } from '@zonofi/commerce-common';
+import { MappingStatusTag, TextPair, confirmModalDataCustomer } from '../common';
 
 interface InvoicesProps {
   onContinue: () => any;

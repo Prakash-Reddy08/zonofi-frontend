@@ -28,13 +28,15 @@ import {
 } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
 import './views.scss';
-import { confirmModalDataProduct } from './modalData';
-import { DropDown } from './drop-down';
-import TextPair from './text-pair';
-import { MappingStatusTag } from './mapping-status-tag';
 import { ProductListDrawer } from '@zonofi/commerce-products-stack';
 import Footer from './footer';
 import { useSearchParams } from 'react-router-dom';
+import {
+  DropDown,
+  MappingStatusTag,
+  TextPair,
+  confirmModalDataProduct,
+} from '../common';
 
 interface ProductsProps {
   onContinue: () => any;
@@ -185,7 +187,6 @@ export const Products: React.FC<ProductsProps> = ({
             onSelectCreateNew(item);
           }}
           onClickViewAll={() => {
-            console.log('clicked');
             setOpenProductListDrawer({
               open: true,
               editingRecord: item,
@@ -410,31 +411,60 @@ export const Products: React.FC<ProductsProps> = ({
   }, [getProductsPreviewAPIResponse, editedRecords]);
 
   const calculateWarningInfo = () => {
-    let updateRecordCount = 0;
-    let foundCount = 0;
-    let newCreatedCount = 0;
-    let partialCount = 0;
-    getProductsPreviewAPIResponse?.data?.records?.forEach((item) => {
-      let isEdited = editedRecords?.[item?.id];
+    const counts = getProductsPreviewAPIResponse?.data?.mappingStatusAndCounts;
+    let updateRecordCount = counts?.MAPPING_FOUND;
+    let foundCount = counts?.EXISTING;
+    let newCreatedCount = counts?.MAPPING_NOT_FOUND + counts?.null;
+    let partialCount = counts?.MAPPED_PARTIALLY;
 
-      if (isEdited) {
-        item = editedRecords[item?.id];
-      }
-      if (item?.toBeProcessed) {
-        if (item?.mapping_status === 'EXISTING') {
-          foundCount += 1;
-        } else if (item?.mapping_status === 'MAPPING_FOUND') {
-          updateRecordCount += 1;
-        } else if (
-          item?.mapping_status === 'MAPPING_NOT_FOUND' ||
-          item?.mapping_status === 'NEW'
-        ) {
-          newCreatedCount += 1;
-        } else if (item?.mapping_status === 'MAPPED_PARTIALLY') {
-          partialCount += 1;
+    if (Object.keys(editedRecords)?.length !== 0) {
+      Object.keys(editedRecords)?.map((key) => {
+        const item = editedRecords[key];
+        if (item?.toBeProcessed) {
+          if (item?.original_mapping_status === 'MAPPING_FOUND') {
+            updateRecordCount -= 1;
+          } else if (
+            item?.original_mapping_status === 'MAPPING_NOT_FOUND' ||
+            item?.original_mapping_status === 'NEW'
+          ) {
+            newCreatedCount -= 1;
+          } else if (item?.original_mapping_status === 'MAPPED_PARTIALLY') {
+            partialCount -= 1;
+          }
+
+          if (item?.mapping_status === 'MAPPING_FOUND') {
+            updateRecordCount += 1;
+          } else if (
+            item?.mapping_status === 'MAPPING_NOT_FOUND' ||
+            item?.mapping_status === 'NEW'
+          ) {
+            newCreatedCount += 1;
+          } else if (item?.mapping_status === 'MAPPED_PARTIALLY') {
+            partialCount += 1;
+          }
         }
-      }
-    });
+      });
+    }
+    //   let isEdited = editedRecords?.[item?.id];
+
+    //   if (isEdited) {
+    //     item = editedRecords[item?.id];
+    //   }
+    //   if (item?.toBeProcessed) {
+    //     if (item?.mapping_status === 'EXISTING') {
+    //       foundCount += 1;
+    //     } else if (item?.mapping_status === 'MAPPING_FOUND') {
+    //       updateRecordCount += 1;
+    //     } else if (
+    //       item?.mapping_status === 'MAPPING_NOT_FOUND' ||
+    //       item?.mapping_status === 'NEW'
+    //     ) {
+    //       newCreatedCount += 1;
+    //     } else if (item?.mapping_status === 'MAPPED_PARTIALLY') {
+    //       partialCount += 1;
+    //     }
+    //   }
+    // });
     return { foundCount, newCreatedCount, updateRecordCount, partialCount };
   };
 
