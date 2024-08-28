@@ -55,6 +55,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
   } = props;
   const [productData, setProductData] = useState<PriceListItemForPayload[]>([]);
   const [pageNo, setPageNo] = useState(1);
+  const [sortDirection, setSortDirection] = useState<string>('DESC');
   const [activeRowInput, setActiveRowInput] = useState<number>(0);
   const [customerProductsAPI, customerProductsAPIResponse] =
     useGetCfaProductsListMutation();
@@ -150,11 +151,11 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
   const columns = useReactTableCell(
     tableConfig,
     () => {},
-    '',
-    () => {},
+    sortDirection,
+    setSortDirection,
     SHARED_SVGS.SortIcon,
     '',
-    checkboxData
+    checkboxData,
   );
 
   const getString = (text: string, fontSize?: string) => {
@@ -343,9 +344,10 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
   const productListApiCall = () => {
     customerProductsAPI({
       workspaceId: currentChannel.sellerWorkspaceId || workspaceId,
-      params: { pageNo: pageNo, pageSize: 40 },
+      params: { pageNo: pageNo, pageSize: 40, },
       body: {
         customerId: currentChannel?.customerId,
+        sortDirection: sortDirection,
         cfaIds: searchPriceListAPIResponse?.data?.priceList?.cfas || [],
         includeCfas: true,
         includeDivisions: true,
@@ -383,7 +385,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
     if (searchPriceListAPIResponse?.isSuccess) {
       productListApiCall();
     }
-  }, [pageNo, searchPriceListAPIResponse]);
+  }, [pageNo, searchPriceListAPIResponse, sortDirection]);
 
   useEffect(() => {
     if (customerProductsAPIResponse.isSuccess) {

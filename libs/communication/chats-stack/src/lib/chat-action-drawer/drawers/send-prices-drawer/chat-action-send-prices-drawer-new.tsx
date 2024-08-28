@@ -130,6 +130,12 @@ export const ChatActionSendPriceListDrawer: React.FC<
     }
   }, [postBotMessageAPIResponse]);
 
+  console.log(
+    selectedPriceListItem,
+    searchPriceListAPIResponse,
+    '============================================>'
+  );
+
   return (
     <DrawerWrapperNew onClose={onCloseActionDrawer} open={actionDrawer?.open}>
       <div
@@ -184,8 +190,20 @@ export const ChatActionSendPriceListDrawer: React.FC<
                     cfaIdsData = cfaIdsData.concat(cfaIds);
                   });
                 }
-                cfaIdsData = [...new Set(cfaIdsData)];
+                cfaIdsData = cfaIdsData.filter(
+                  (item, index) => cfaIdsData.indexOf(item) === index
+                );
                 const formData = new FormData();
+
+                const newPriceListItems = selectedPriceListItem.map((item) => {
+                  const newItem = {
+                    productVariantId: item?.productVariantId,
+                    name: item?.name,
+                    ptr: item?.ptr,
+                    pts: item?.pts,
+                  };
+                  return newItem;
+                });
                 formData.append(
                   'activity',
                   JSON.stringify({
@@ -212,7 +230,7 @@ export const ChatActionSendPriceListDrawer: React.FC<
                           ?.exclusivePriceListId,
                       inviteId: currentChannel?.customerId,
                       cfaIds: cfaIdsData,
-                      priceListItems: selectedPriceListItem,
+                      priceListItems: newPriceListItems,
                       isGlobal: isGlobal,
                     },
                   })
