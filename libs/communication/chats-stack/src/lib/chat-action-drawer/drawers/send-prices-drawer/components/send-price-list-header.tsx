@@ -32,6 +32,11 @@ export default function SendPriceListHeader(props: SendPriceListHeaderProps) {
   const onCloseActionDrawer = () => {
     dispatch(closeChatActionDrawer());
   };
+  const stepsArray = [
+    'Select Products',
+    'Set Pricing',
+    'Config & Message Preview',
+  ];
   return (
     <div className="chat-acion-send-price-list-header">
       <div style={{ display: 'flex', flexDirection: 'column' }}>
@@ -43,17 +48,17 @@ export default function SendPriceListHeader(props: SendPriceListHeaderProps) {
             alignItems: 'center',
           }}
         >
-          <div>
-            <img
-              src={ChatSVGS.BackIcon}
-              style={{ width: 24, height: 24, cursor: 'pointer' }}
+          {stepsArray[currentStep] !== 'Select Products' && (
+            <div
               onClick={() => {
                 if (currentStep === 2 || currentStep === 1) {
                   setCurrentStep(currentStep - 1);
                 }
               }}
-            ></img>
-          </div>
+            >
+              <COMMS_SVGS.RightArrow style={{ rotate: '180deg' }} width={18} />
+            </div>
+          )}
           <span className="semi-bold-16">Send Prices to</span>
           <span className="sub-heading semi-bold-16">
             <Avatar size="mini" title={channelName} id={id} emojiId={emojiId} />
@@ -61,8 +66,8 @@ export default function SendPriceListHeader(props: SendPriceListHeaderProps) {
           </span>
         </div>
         <ScreenStepper
-          steps={['Select Products', 'Set Pricing', 'Config & Message Preview']}
-          activeStep={priceStateData.activeStep}
+          steps={stepsArray}
+          activeStep={stepsArray[currentStep]}
         />
       </div>
       <COMMS_SVGS.CloseCross
