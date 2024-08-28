@@ -103,3 +103,7 @@ export interface MessageInputProps {
 export interface MessageTagProps {
   text: string;
 }
+
+export interface MessageBodyProps {
+  text: string;
+}

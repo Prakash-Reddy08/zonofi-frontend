@@ -1,12 +1,17 @@
 import {
+  dispatch,
   getAllChannelsAndThreads,
   getAllMessages,
   getAllThreads,
   getUserData,
   store,
+  updateChatActionDrawer,
+  updateSelectedMessage,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
+  ChatActionType,
+  MessageActionType,
   MessageEnvelope,
   MessageType,
   OrderMessage,
@@ -15,11 +20,12 @@ import {
   theme,
   titleTruncate,
 } from '@zonofi/common';
-import { startCase } from 'lodash';
+import { isUndefined, startCase } from 'lodash';
 import { useGetTemplateFromData } from './get-template';
 import { isOwnMessage } from '../functions';
 import { useGetMessageActionsMap } from './get-message-actions';
 import { MessageVariant } from '../components';
+import { useGetCurrentChannelData } from './get-current-channel-data';
 
 const getMessageVariant = (
   uuid: string,
@@ -67,6 +73,12 @@ const findThreadByUuid = (
   return undefined;
 };
 
+interface TextActionButtons {
+  text: string;
+  onPress: () => void;
+  color: 'default' | 'green';
+}
+
 export const useGetMessageData = (envelope: MessageEnvelope) => {
   const {
     channel,
@@ -87,11 +99,11 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     data,
   } = message || {};
 
+  const { customerId } = useGetCurrentChannelData();
   const loggedInUserId = getUserData(store.getState()).id;
   const repliedForMessage = useAppSelector(getAllMessages)?.[
     channel || ''
   ]?.find((x) => x.message._id === rFor) as MessageEnvelope;
-
   const { msgActions, actionsLoading } = useGetMessageActionsMap(envelope);
 
   const {
@@ -113,6 +125,8 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     actions?.['status']?.['delivered']?.map((val) => val.uuid).length || 0;
   const seen =
     actions?.['status']?.['seen']?.map((val) => val.uuid).length || 0;
+  const acceptCustomer = !isUndefined(actions?.['acceptCustomer']);
+
   const threadsActions = actions?.['thread'] || {};
   const connectedThread = findThreadByUuid(loggedInUserId, threadsActions);
 
@@ -130,6 +144,40 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   if ((data as OrderMessage)?.userType === 'Sales') {
     tag = `Order Created By ${userName} - Sales Rep`;
   }
+
+  const onButtonPress = (type: string) => {
+    dispatch(
+      updateSelectedMessage({
+        action: type as MessageActionType,
+        envelope,
+      })
+    );
+    dispatch(
+      updateChatActionDrawer({
+        open: true,
+        type: type as ChatActionType,
+        customerId,
+      })
+    );
+  };
+
+  const TextActions: Record<string, TextActionButtons> = {
+    [MessageType.PRICE_LIST]: {
+      text: 'Send Price List',
+      onPress: () => onButtonPress(ChatActionType.SEND_PRICES),
+      color: 'default',
+    },
+    [MessageType.CUSTOMER_NOT_FOUND]: {
+      text: 'Accept and create Customer',
+      onPress: () => onButtonPress(ChatActionType.ACCEPT_CUSTOMER),
+      color: 'default',
+    },
+    acceptCustomer: {
+      text: 'User Created',
+      onPress: () => {},
+      color: 'green',
+    },
+  };
 
   return {
     deleted,
@@ -152,5 +200,8 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     msgId,
     repliedForMessage,
     tag,
+    actionButton: isWhatsapp
+      ? TextActions?.[acceptCustomer ? 'acceptCustomer' : type]
+      : undefined,
   };
 };

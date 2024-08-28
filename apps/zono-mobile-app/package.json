@@ -114,6 +114,7 @@
     "@emoji-mart/data": "*",
     "@emoji-mart/react": "*",
     "react-content-loader": "*",
-    "newrelic-react-native-agent": "*"
+    "newrelic-react-native-agent": "*",
+    "dompurify": "*"
   }
 }

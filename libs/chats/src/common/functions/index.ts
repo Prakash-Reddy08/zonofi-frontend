@@ -7,3 +7,4 @@ export * from './set-message-delivered';
 export * from './delete-message';
 export * from './update-message-on-action';
 export * from './update-last-visit-time-token';
+export * from './extract-links';
