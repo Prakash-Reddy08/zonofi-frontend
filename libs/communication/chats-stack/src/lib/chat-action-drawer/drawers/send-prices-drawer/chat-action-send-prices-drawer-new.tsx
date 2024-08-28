@@ -195,7 +195,7 @@ export const ChatActionSendPriceListDrawer: React.FC<
                       inviteId: currentChannel?.customerId,
                       cfaIds: searchPriceListAPIResponse?.data?.priceList?.cfas,
                       priceListItems: selectedPriceListItem,
-                      isGlobal: true,
+                      isGlobal: isGlobal,
                     },
                   })
                 );
