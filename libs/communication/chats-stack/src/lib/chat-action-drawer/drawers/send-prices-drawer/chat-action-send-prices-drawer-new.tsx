@@ -75,6 +75,8 @@ export const ChatActionSendPriceListDrawer: React.FC<
   const [priceStateData, setPriceState] = useState(initialState);
   const [currentStep, setCurrentStep] = useState(0);
   const [expiryDate, setExpiryDate] = useState<any>('');
+    const [notes, setNotes] = React.useState('');
+
 
   const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
   const [searchPriceListAPI, searchPriceListAPIResponse] =
@@ -151,6 +153,8 @@ export const ChatActionSendPriceListDrawer: React.FC<
           <SendPriceListConfigurationBody
             isGlobal={isGlobal}
             setIsGlobal={setIsGlobal}
+            notes={notes}
+            setNotes={setNotes}
             onChangeDate={(date) => {
               setExpiryDate(date);
             }}
@@ -176,7 +180,11 @@ export const ChatActionSendPriceListDrawer: React.FC<
                     text: 'send PriceList Request',
                     sendPriceListRequest: {
                       startDate: moment().format('DD-MM-YYYY'),
-                      endDate: moment(expiryDate).format('DD-MM-YYYY'),
+                      endDate: expiryDate
+                        ? moment(expiryDate).format('DD-MM-YYYY')
+                        : null,
+                      instructions: notes,
+
                       globalPriceListId:
                         searchPriceListAPIResponse?.data?.priceList
                           ?.globalPriceListId,
@@ -184,7 +192,7 @@ export const ChatActionSendPriceListDrawer: React.FC<
                         searchPriceListAPIResponse?.data?.priceList
                           ?.exclusivePriceListId,
                       inviteId: currentChannel?.customerId,
-                      cfaIds: [],
+                      cfaIds: searchPriceListAPIResponse?.data?.priceList?.cfas,
                       priceListItems: selectedPriceListItem,
                       isGlobal: true,
                     },
