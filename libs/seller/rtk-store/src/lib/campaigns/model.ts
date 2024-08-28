@@ -75,6 +75,7 @@ export interface CampaignResponse {
 export interface CampaignRequest {
   campaignId: string;
   workspaceId: string;
+  customerId?: string;
   sellerWorkspaceId: string;
 }
 interface UpdateCampaignBodyRequest {

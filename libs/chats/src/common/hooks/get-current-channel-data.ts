@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import {
   getCurrentChannel,
   getUserData,
@@ -6,21 +7,13 @@ import {
   store,
   getWorkspaceId,
   getSelectedPrincipalAccount,
-  getSelectedThreadCustomer,
 } from '@zonofi/seller-rtk-store';
+import { titleTruncate } from '@zonofi/common';
 import { isEmpty, isNull } from 'lodash';
-import { useMemo } from 'react';
 
 export const useGetCurrentChannelData = () => {
   const channel = useAppSelector(getCurrentChannel);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const selectedCustomer = useAppSelector(getSelectedThreadCustomer);
-
-  const locked = !(selectedCustomer?.data
-    ? selectedCustomer?.data?.isActive === 1
-      ? true
-      : false
-    : true);
 
   const uuid = getUserData(store.getState()).id;
   const workspaceId = getWorkspaceId(store.getState());
@@ -36,6 +29,7 @@ export const useGetCurrentChannelData = () => {
     isActive,
     emojiId,
     sellerWorkspaceId,
+    isLockedCustomer,
   } = channel || {};
   const customerTeamMembers = customers
     .flatMap((x) => x.team)
@@ -56,8 +50,11 @@ export const useGetCurrentChannelData = () => {
   const channelMembersNames = channelMembers
     .filter((x) => !isNull(x))
     .join(', ');
+
   const channelMembersCount = `${
-    customer ? `${customer.distributorCode} · ` : ''
+    customer
+      ? `${titleTruncate(customer?.distributorCode as string, 30)} · `
+      : ''
   }${channelMembers.length} Members`;
 
   const isChannel = !type?.includes('TH');
@@ -92,6 +89,7 @@ export const useGetCurrentChannelData = () => {
     sellerWorkspaceId:
       sellerWorkspaceId ||
       selectedPrincipal?.principalWorkspaceId ||
-      workspaceId,locked
+      workspaceId,
+    locked: isLockedCustomer,
   };
 };

@@ -48,6 +48,8 @@ export const Customers: React.FC<CustomersProps> = ({
   const erpBatchStatus = params?.get('status');
   const { theme } = useContext(ThemeContext);
 
+  const [pageSize, setPageSize] = useState(20);
+  const [pageNo, setPageNo] = useState(1);
   const [editedRecords, setEditedRecords] = useState<
     Record<string, BulkImportDataRecord>
   >({});
@@ -64,6 +66,11 @@ export const Customers: React.FC<CustomersProps> = ({
     useLazyGetBulkImportDataQuery();
   const [updateRecordAPI, updateRecordAPIResponse] =
     useErpUploadBatchUpdateMutation();
+
+  const onSelectPage = (pageSize: number) => {
+    setPageSize(pageSize);
+    setPageNo(1);
+  };
 
   const columns = useReactTableCell(
     ERPDataSyncCustomersConfig,
@@ -150,7 +157,10 @@ export const Customers: React.FC<CustomersProps> = ({
         </span>
         <DropDown
           master="Customers"
-          disabled={erpBatchStatus === 'COMPLETED'}
+          disabled={
+            erpBatchStatus === 'COMPLETED' ||
+            item?.mapping_status === 'EXISTING'
+          }
           selectedValue={
             isMapped
               ? mappedTo?.firmName
@@ -198,12 +208,12 @@ export const Customers: React.FC<CustomersProps> = ({
     );
   };
 
-  const renderCheckbox = (item: BulkImportDataRecord, disabled: boolean) => {
+  const renderCheckbox = (item: BulkImportDataRecord) => {
     let onCheck = undefined;
-    let filter = 'grayscale(1)';
+    let opacity = 0.5;
     if (erpBatchStatus !== 'COMPLETED' && item?.mapping_status !== 'EXISTING') {
       onCheck = () => toggleSelection(item);
-      filter = 'none';
+      opacity = 1;
     }
     return (
       <img
@@ -217,7 +227,7 @@ export const Customers: React.FC<CustomersProps> = ({
         onClick={onCheck}
         style={{
           padding: '0px 32px',
-          filter: filter,
+          opacity: opacity,
         }}
       />
     );
@@ -355,8 +365,8 @@ export const Customers: React.FC<CustomersProps> = ({
       }
 
       return {
-        sNo: index + 1,
-        updateData: renderCheckbox(item, false),
+        sNo: getCustomersPreviewAPIResponse?.data?.startRecord + index,
+        updateData: renderCheckbox(item),
         firmName: getFirmNameWithDropdown(item, isMapped, mappedTo),
         customerId: (
           <TextPair
@@ -497,17 +507,18 @@ export const Customers: React.FC<CustomersProps> = ({
   }, [getCustomersPreviewAPIResponse, editedRecords]);
 
   const disableConfirmBtn = useMemo(() => {
-    let processedAnyRecord = true;
-    for (let item of getCustomersPreviewAPIResponse?.data?.records || []) {
-      if (editedRecords[item?.id]) {
-        item = editedRecords[item?.id];
-      }
-      if (item?.toBeProcessed) {
-        processedAnyRecord = false;
-        break;
-      }
-    }
-    return processedAnyRecord;
+    // let processedAnyRecord = true;
+    // for (let item of getCustomersPreviewAPIResponse?.data?.records || []) {
+    //   if (editedRecords[item?.id]) {
+    //     item = editedRecords[item?.id];
+    //   }
+    //   if (item?.toBeProcessed) {
+    //     processedAnyRecord = false;
+    //     break;
+    //   }
+    // }
+    // return processedAnyRecord;
+    return false;
   }, [editedRecords, getCustomersPreviewAPIResponse]);
 
   useEffect(() => {
@@ -516,12 +527,12 @@ export const Customers: React.FC<CustomersProps> = ({
         uploadBatchId: uploadBatchId,
         params: {
           entity: 'CUSTOMER_MASTER',
-          pageNo: 1,
-          pageSize: 20,
+          pageNo: pageNo,
+          pageSize: pageSize,
         },
       });
     }
-  }, []);
+  }, [uploadBatchId, pageNo, pageSize]);
 
   useEffect(() => {
     if (updateRecordAPIResponse?.isSuccess) {
@@ -548,7 +559,20 @@ export const Customers: React.FC<CustomersProps> = ({
         <CustomHeader
           customHeight={50}
           left={['heading']}
-          right={[]}
+          right={['pagination']}
+          pagination={{
+            startRecord: getCustomersPreviewAPIResponse?.data?.startRecord ?? 0,
+            endRecord: getCustomersPreviewAPIResponse?.data?.endRecord ?? 0,
+            totalRecords:
+              getCustomersPreviewAPIResponse?.data?.totalRecords ?? 0,
+            pageNo: pageNo,
+            setPageNo: setPageNo,
+            lastPage: Math.ceil(
+              getCustomersPreviewAPIResponse?.data?.totalRecords / pageSize
+            ),
+            setPageSize: onSelectPage,
+            pageSize: pageSize,
+          }}
           heading={{
             text: 'Customers',
           }}
@@ -558,7 +582,8 @@ export const Customers: React.FC<CustomersProps> = ({
           }}
         />
       </div>
-      {getCustomersPreviewAPIResponse?.isFetching ? (
+      {getCustomersPreviewAPIResponse?.isFetching ||
+      getCustomersPreviewAPIResponse?.isLoading ? (
         <TableSkeleton columnCount={5} />
       ) : getCustomersPreviewAPIResponse?.isSuccess ? (
         getCustomersPreviewAPIResponse?.data?.records?.length !== 0 ? (
@@ -615,11 +640,11 @@ export const Customers: React.FC<CustomersProps> = ({
             />
           </>
         )
-      ) : (
+      ) : getCustomersPreviewAPIResponse?.isError ? (
         <div className="erp-error-screen">
           <span style={theme.fontConfig.regular}>Something went wrong!</span>
         </div>
-      )}
+      ) : null}
       <CustomerListDrawer
         open={openCustomerListDrawer?.open}
         onClose={() =>

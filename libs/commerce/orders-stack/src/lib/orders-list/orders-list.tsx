@@ -9,7 +9,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useRef, useState } from 'react';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { OrderTag } from '../order-tag/order-tag';
+// import { OrderTag } from '../order-tag/order-tag';
+import OrderTag from '../order-tag/order-tag';
 
 import { PopupActions } from 'reactjs-popup/dist/types';
 import {
@@ -62,11 +63,12 @@ export const OrdersList: React.FC<OrdersListProps> = ({
 }) => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+  const [activeOrder,setActiveorder]=useState(null)
   const [highlight, setHighlight] = useState(false);
   const popupRef = useRef<PopupActions>();
   const loggedInUserType=useGetLoggedInUserType()
   const checkbox=loggedInUserType==="principal"
-
+  console.log("OrderListDetails")
   const checkboxData = {
     checkboxIcon:
       selectedIds?.length > 0
@@ -122,7 +124,9 @@ export const OrdersList: React.FC<OrdersListProps> = ({
     </TouchableOpacity>
   );
 
-
+  const handleActiveOrder=(orderId)=>{
+   setActiveorder(orderId)
+  }
 
   const getRowCellDataMap = (orders: OrderData[]) => {
 
@@ -221,10 +225,10 @@ export const OrdersList: React.FC<OrdersListProps> = ({
         headerDivision: item?.orderMetaData?.headDivisionName || '-',
         bouncedQty: '-',
         bouncedAmt: '-',
-        Ztag: <OrderTag orderRes={item?.tags} itemProp={item?.id} fetchOrderRes={fetchOrderRes}/>,
+        Ztag: <OrderTag orderRes={item?.tags} itemProp={item?.id} fetchOrderRes={fetchOrderRes}activateOrder={activeOrder} handleActiveorder={handleActiveOrder}/>,
         invoiceNo: item?.invoice?.invoiceLines?.[0]?.invoiceNumber ?? '-',
         customerName: {
-          companyName: item?.customerFirmName || '-',
+          companyName: item?.customerFirmName || item?.customerName || '-',
           profilePic: '',
           name: item?.customerName || '-',
           status: '',

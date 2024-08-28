@@ -538,9 +538,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                             style={[
                               styles.extraValue,
                               {
-                                color: theme.enableEdit
-                                  ? colors.white.color
-                                  : '#4481B4',
+                                color: colors.vividSkyBlue.color,
                               },
                             ]}
                           >

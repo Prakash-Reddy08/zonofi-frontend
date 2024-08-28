@@ -16,6 +16,7 @@ import { ALL_ROUTES, ThemeContext } from '@zonofi/shared';
 import Popup from 'reactjs-popup';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { TailSpin } from 'react-loader-spinner';
+import { isNull } from 'lodash';
 
 export const useErpDataSyncList = () => {
   const { theme } = useContext(ThemeContext);
@@ -90,7 +91,7 @@ export const useErpDataSyncList = () => {
               ...theme.fontConfig.medium,
             }}
           >
-            READY
+            READY TO PROCESS
           </span>
         );
       case ListErpUploadsStatus.COMPLETED:
@@ -154,7 +155,7 @@ export const useErpDataSyncList = () => {
     action: {
       name: '',
       field: 'component',
-      alignment: 'flex-end',
+      alignment: 'center',
     },
   };
 
@@ -169,10 +170,10 @@ export const useErpDataSyncList = () => {
   const getData = (data: ListErpUploadsResponse) => {
     return data?.records?.map((item, index) => {
       const isActive =
-        item?.status === ListErpUploadsStatus.COMPLETED ||
-        item?.status === ListErpUploadsStatus.READY_TO_PROCESS;
+        item?.status !== ListErpUploadsStatus.PREPARING &&
+        !isNull(item?.status);
       return {
-        sNo: index + 1,
+        sNo: listErpUploadsAPIResponse?.data?.startRecord + index,
         fileName: {
           title: item?.fileName ? item?.fileName : '<Not Available>',
           isHyperLink: isActive ? true : false,
@@ -206,7 +207,7 @@ export const useErpDataSyncList = () => {
             ) : (
               <img
                 onClick={() => onDownloadFile(item?.id)}
-                src={Z_SVGS.DownloadNew}
+                src={Z_SVGS.DownloadGrey}
                 className="erp-data-sync-list-download"
               />
             )}
@@ -249,10 +250,9 @@ export const useErpDataSyncList = () => {
   useEffect(() => {
     if (
       downloadFileAPIResponse?.isSuccess &&
-      downloadFileAPIResponse?.data?.data?.signedUrl?.signedURL
+      downloadFileAPIResponse?.data?.signedUrl?.signedURL
     ) {
-      console.log('downloadFileAPIResponse: ', downloadFileAPIResponse);
-      window.open(downloadFileAPIResponse?.data?.data?.signedUrl?.signedURL);
+      window.open(downloadFileAPIResponse?.data?.signedUrl?.signedURL);
     }
   }, [downloadFileAPIResponse]);
 

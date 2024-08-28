@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ChatActionDrawer,
   ForwardMessage,
@@ -22,7 +22,7 @@ import {
   ChannelTypeEnum,
   useDownloadOrderInvoiceMutation,
   closeChatActionDrawer,
-  BotMessage,
+  PaymentActionMessage,
 } from '@zonofi/seller-rtk-store';
 import {
   Conversation,
@@ -31,7 +31,13 @@ import {
   useGetCurrentChannelData,
   usePublishMessage,
 } from '@zonofi/chats-web';
-import { ALL_ROUTES, getDocumentAsync, WarningModal } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  getDocumentAsync,
+  ToastType,
+  TostMsg,
+  WarningModal,
+} from '@zonofi/shared';
 import { usePubNub } from 'pubnub-react';
 import { AddThreadMembers } from '@zonofi/comms-channels-stack';
 import { useNavigate } from 'react-router-dom';
@@ -41,14 +47,11 @@ import {
   MessageActionType,
   PaymentMessage,
 } from '@zonofi/common';
+import { Toast } from '@zonofi/seller-design-system';
 
 interface ConversationProps {
   setDetailsDrawer: (val?: boolean) => void;
   addCustomerModal?: () => void;
-}
-
-interface PaymentActionMessage extends BotMessage {
-  paymentId: string;
 }
 
 export const ConversationView: React.FC<ConversationProps> = ({
@@ -66,6 +69,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
     type,
     customerId,
     isChannel,
+    channelName,
   } = useGetCurrentChannelData();
   const [updateThread] = useUpdateThreadStateMutation();
   const [downloadInvoiceAPI, downloadInvoiceAPIResponse] =
@@ -220,6 +224,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
       );
     };
     await publishBotMessage(sellerWorkspaceId, botMsgData, onSuccess);
+    onCloseModal();
   };
 
   const MODAL_CONTENT: Partial<
@@ -263,6 +268,22 @@ export const ConversationView: React.FC<ConversationProps> = ({
     }
   };
 
+  const [toastMsg, setToastMsg] = useState<TostMsg>({
+    toast: false,
+    toastType: ToastType.WARNING,
+    title: '',
+    msg: '',
+  });
+
+  const onCustomerLocked = () => {
+    setToastMsg({
+      toast: true,
+      toastType: ToastType.ERROR,
+      msg: `${channelName || 'Customer'} is Locked`,
+      title: `Error`,
+    });
+  };
+
   return (
     <>
       <Conversation
@@ -278,6 +299,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
           ) : null
         }
         handleUploadMedia={handleUploadMedia}
+        onCustomerLocked={onCustomerLocked}
       />
       <ChatActionDrawer />
       <ForwardMessage
@@ -303,6 +325,15 @@ export const ConversationView: React.FC<ConversationProps> = ({
           onPress: MODAL_CONTENT[action]?.onPress,
         }}
         onClose={onCloseModal}
+      />
+      <Toast
+        open={toastMsg.toast}
+        setToast={() =>
+          setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
+        }
+        title={toastMsg.title}
+        description={toastMsg.msg}
+        toastType={toastMsg.toastType}
       />
     </>
   );

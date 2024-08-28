@@ -204,11 +204,12 @@ export interface DatePickerState {
 }
 
 export interface ConversationModalRef {
-  onDeleteMessage: () => void;
+  openWarningModal: () => void;
   onForwardMessage: () => void;
   onCreateOrder: () => void;
   onZoomImage: (url: string) => void;
   onCreateIssue: () => void;
+  onUploadInvoice: () => void;
 }
 
 export interface ThreadScreenModalRef {

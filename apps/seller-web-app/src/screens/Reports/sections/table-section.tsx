@@ -1,48 +1,41 @@
-import {
-  AppliedSmartFilterView,
-  CustomHeader,
-} from '@zonofi/seller-design-system';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext } from 'react';
 import './section.scss';
-import { useReactTableCell } from '@zonofi/seller-utilities';
-import { AllCfaConfig } from '../configs/all-cfa';
+import {
+  UseTableConfigSelector,
+  useReactTableCell,
+} from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
   CustomSvg,
   SHARED_SVGS,
-  TableSkeleton,
   ThemeContext,
+  TexWithTruncate,
 } from '@zonofi/shared';
-import {
-  getAppliedFilters,
-  getSelectedFilterIds,
-  getWorkspaceId,
-  ListInputItemOptions,
-  ReportsState,
-  useAppSelector,
-  useCustomerCfaReportMutation,
-} from '@zonofi/seller-rtk-store';
+import { CustomerCfaReport } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
 import moment from 'moment';
 
 interface TableSectionProps {
-  reportsData: ReportsState;
-  onChange: (key: string, val: any) => void;
+  reportsData: CustomerCfaReport[];
+  setSortBy: React.Dispatch<React.SetStateAction<string>>;
+  sortDirection: string;
+  setSortDirection: React.Dispatch<React.SetStateAction<string>>
+
 }
 
-const TableSection = (props: TableSectionProps) => {
-  const { reportsData, onChange } = props;
-  const [openCalender, setOpenCalender] = useState(false);
+const TableSection: React.FC<TableSectionProps> = ({
+  reportsData,
+  setSortBy,
+  sortDirection,
+  setSortDirection
+}) => {
   const { theme } = useContext(ThemeContext);
-  const workSpaceId = useAppSelector(getWorkspaceId);
-  const appliedFilters = useAppSelector(getAppliedFilters);
-  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
-  const [reportReq, reportResponse] = useCustomerCfaReportMutation();
+  const columnConfig = UseTableConfigSelector('Reports');
   const columns = useReactTableCell(
-    AllCfaConfig,
-    () => {},
-    '',
-    () => {},
+    columnConfig,
+    setSortBy,
+    sortDirection,
+    setSortDirection,
     SHARED_SVGS.SortIcon,
     ''
   );
@@ -80,106 +73,42 @@ const TableSection = (props: TableSectionProps) => {
     );
   };
 
-  const getTavbleData = () => {
-    return reportResponse?.data?.map((item) => ({
-      cfa: getString(item.sellerworkspacename),
-      tags: getTag(item.slot),
-      skuCode: getString(item.sku),
-      cfaName: getString(item.customername),
-      productTitle: getString(item.productname),
-      ordQty: getString(item.totalorders),
+  const getTableData = (data: CustomerCfaReport[]) => {
+    return data?.map((item) => ({
+      customerName: (
+        <TexWithTruncate title={item?.customerfirmname} truncateValue={20} />
+      ),
+      cfa: <TexWithTruncate title={item?.cfaname} truncateValue={20} />,
+      tags: getTag(item?.slot),
+      skuCode: (
+        <div
+          style={{
+            color: '#33A7E8',
+            ...theme.fontConfig.regular,
+            textDecoration: 'underline',
+          }}
+        >
+          {item?.sku}
+        </div>
+      ),
+      productTitle: (
+        <TexWithTruncate title={item?.productname} truncateValue={20} />
+      ),
+      orderDate: item?.orderdate
+        ? moment(item?.orderdate).format('Do MMM, YYYY')
+        : '-',
+      orderQty: getString(item?.totalqty),
       orderFree: `0%`,
-      ordAmt: getString(getFormattedAmount(Number(item.totalvalue) / 100)),
+      orderAmt: getString(getFormattedAmount(Number(item?.totalvalue) / 100)),
     }));
   };
-  useEffect(() => {
-    reportReq({
-      // startDate: moment(reportsData.date.startDate)
-      //   .format('YYYY-MM-DD')
-      //   .toString(),
-      startDate: '2024-08-01',
-      endDate: '2024-08-08',
-      // endDate: moment(reportsData.date.endDate).format('YYYY-MM-DD').toString(),
-      sellerWorkspaceId: workSpaceId,
-      slot:
-        getSelectedIds(ListInputItemOptions.tags)[0] === '1'
-          ? '12am to 1pm'
-          : getSelectedIds(ListInputItemOptions.tags)[0] === '2'
-          ? '1pm to 12am'
-          : '',
-      cfaId: getSelectedIds(ListInputItemOptions.cfa)[0],
-    });
-  }, [reportsData, appliedFilters.listInputItem, workSpaceId]);
-
-  useEffect(() => {
-    const selectedDateFilters = appliedFilters?.calendarInputItem
-      ? Object.entries(appliedFilters.calendarInputItem).flat(1)
-      : [''];
-    if (selectedDateFilters[0]?.length === 0) {
-      onChange('date', {
-        startDate: new Date(moment().format('YYYY-MM-DD')),
-        endDate: new Date(moment().format('YYYY-MM-DD')),
-      });
-    }
-  }, [appliedFilters.calendarInputItem]);
 
   return (
-    <div className="table-section">
-      <div
-        style={{
-          padding: '0px 16px',
-        }}
-      >
-        <CustomHeader
-          left={['heading']}
-          right={['search', 'filter', 'calendar', 'break', 'pagination']}
-          heading={{ text: 'All CFA’s' }}
-          pagination={{
-            startRecord: 0,
-            endRecord: 10,
-            totalRecords: 20,
-            setPageNo: () => {},
-            pageNo: 1,
-            lastPage: 2,
-            setPageSize: () => {},
-            pageSize: 5,
-          }}
-          search={{
-            placeholderText: 'Search',
-          }}
-          filter={{
-            listInputItemOptions: [
-              ListInputItemOptions.tags,
-              ListInputItemOptions.cfa,
-            ],
-          }}
-          calendar={{
-            dateSelectionRange: reportsData.date,
-            setDateSelectionRange: ({ startDate, endDate }) =>
-              onChange('date', {
-                startDate: startDate,
-                endDate: endDate,
-              }),
-            open: openCalender,
-            setOpen: setOpenCalender,
-          }}
-        />
-      </div>
-      <AppliedSmartFilterView />
-      <div style={{ height: '100vh', overflow: 'auto' }}>
-        {reportResponse.isLoading ? (
-          <div style={{ height: '100vh', display: 'flex' }}>
-            <TableSkeleton columnCount={5} />
-          </div>
-        ) : (
-          <AllInclusiveTable
-            columns={columns}
-            data={getTavbleData() || []}
-            wrapperClassName={'fixActionColumn'}
-          />
-        )}
-      </div>
-    </div>
+    <AllInclusiveTable
+      columns={columns}
+      data={getTableData(reportsData ?? [])}
+      wrapperClassName={'fixActionColumn'}
+    />
   );
 };
 

@@ -12,11 +12,10 @@ import {
   getUserData,
   getWorkspaceId,
   showToast,
-  updateCurrentChannel,
   updateSearchKey,
-  updateUnreadMessageCount,
+  updateSharedIntent,
   useAppSelector,
-  useLazyGetChannelDetailsQuery,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   BottomSheetModalWrapper,
@@ -36,7 +35,11 @@ import ImagePicker from 'react-native-image-crop-picker';
 import PagerView from 'react-native-pager-view';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThreadSelectionView } from './thread-selection-view';
-import { getPresignedUrl, usePublishMessage } from '@zonofi/chats-native';
+import {
+  getPresignedUrl,
+  useGetChannelDetails,
+  usePublishMessage,
+} from '@zonofi/chats-native';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { MessagePayload, MessageType, UploadToS3 } from '@zonofi/common';
 import { v4 as uuidv4 } from 'uuid';
@@ -53,6 +56,7 @@ export const SharedIntentModal = forwardRef(
     const workspaceId = useAppSelector(getWorkspaceId);
     const [selectedTab, setSelectedTab] = React.useState(0);
     const { publishMessage } = usePublishMessage();
+    const isDistributor = useGetLoggedInUserType() === 'distributor';
     const [actionType, setActionType] = React.useState<SharedIntentActionType>(
       SharedIntentActionType.SEND_IMAGE
     );
@@ -60,14 +64,25 @@ export const SharedIntentModal = forwardRef(
     const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
     const navigation = useNavigation();
 
+    const getSharedFileType = React.useCallback(async () => {
+      const fileStats = await ReactNativeBlobUtil.fs.stat(sharedIntent?.uri);
+
+      return fileStats?.path?.split('.')?.[1]
+        ? `image/${fileStats?.path?.split('.')?.[1]}`
+        : sharedIntent?.type;
+    }, [sharedIntent]);
+
     const activeOffsetY = [-300, 300];
-    const onClose = () => {
+    const onClose = async () => {
       //@ts-ignore
-      ref.current?.close();
+      await ref.current?.close();
+      setSelectedIds([]);
+      setIsRightPressLoading(false);
+      dispatch(updateSharedIntent(null));
     };
     const snapPoints = useMemo(
-      () => [selectedTab == 0 ? '62%' : '90%'],
-      [selectedTab]
+      () => [selectedTab == 0 ? (isDistributor ? '44' : '62%') : '90%'],
+      [selectedTab, isDistributor]
     );
 
     const pagerViewRef = React.useRef<PagerView>();
@@ -75,8 +90,21 @@ export const SharedIntentModal = forwardRef(
     const [selectedIds, setSelectedIds] = React.useState<string[]>([]);
     const searchTerm = useAppSelector(getSearchKey);
     const [isRightPressLoading, setIsRightPressLoading] = React.useState(false);
-    const [fetchChannelDetails, getChannelDetailsResponse] =
-      useLazyGetChannelDetailsQuery();
+    const { getChannelDetails, channelDetails, channelDetailsIsLoading } =
+      useGetChannelDetails({
+        onSuccess: () => actionDetails.onAction(),
+        onError: () => {
+          dispatch(
+            showToast({
+              canDisplay: true,
+              responseStatus: 'Error',
+              message: 'Something went wrong!',
+              type: ErrorVariants.DANGER,
+            })
+          );
+          onClose();
+        },
+      });
 
     const customerThread = React.useMemo(
       () =>
@@ -90,27 +118,34 @@ export const SharedIntentModal = forwardRef(
       [allThreads]
     );
 
-    const onUploadInvoice = () => {
+    const onUploadInvoice = async () => {
+      const fileType = await getSharedFileType();
       // @ts-ignore
       navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
         screen: ZONOAPPROUTES.UPLOAD_INVOICE_SCREEN,
         params: {
-          customerId: getChannelDetailsResponse?.data?.customerId,
+          customerId: channelDetails?.customerId,
           isFromSharedIntent: true,
+          file: {
+            uri: sharedIntent?.uri,
+            type: fileType || sharedIntent?.type,
+            size: sharedIntent?.size,
+            name: sharedIntent?.name,
+          },
         },
       });
-      onClose();
-      setSelectedIds([]);
+      await onClose();
     };
 
     const onCreateOrder = () => {
       setIsRightPressLoading(true);
       ImagePicker.openCropper({
-        path: sharedIntent.uri,
+        path: sharedIntent?.uri,
         mediaType: 'photo',
         cropping: true,
       })
-        .then((res) => {
+        .then(async (res) => {
+          await onClose();
           setIsRightPressLoading(false);
           // @ts-ignore
           navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
@@ -120,7 +155,6 @@ export const SharedIntentModal = forwardRef(
               contentType: res?.mime,
             },
           });
-          onClose();
         })
         .catch((error) => {
           onClose();
@@ -135,18 +169,15 @@ export const SharedIntentModal = forwardRef(
             })
           );
         });
-      setSelectedIds([]);
     };
 
     const onSendAsImage = async () => {
       setIsRightPressLoading(true);
-
       try {
         const fileStats = await ReactNativeBlobUtil.fs.stat(sharedIntent?.uri);
         const fileUri = sharedIntent?.uri;
         const fileName = fileStats.filename || 'unknown';
-        const fileType = sharedIntent?.type;
-
+        const fileType = await getSharedFileType();
         const channel = customerThread?.find(
           (thread) => thread.id === selectedIds?.[0]
         );
@@ -201,7 +232,6 @@ export const SharedIntentModal = forwardRef(
               screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
             });
             setIsRightPressLoading(false);
-            setSelectedIds([]);
             dispatch(
               showToast({
                 canDisplay: true,
@@ -212,6 +242,7 @@ export const SharedIntentModal = forwardRef(
             );
           })
           .catch(() => {
+            onClose();
             dispatch(
               showToast({
                 canDisplay: true,
@@ -221,9 +252,9 @@ export const SharedIntentModal = forwardRef(
               })
             );
             setIsRightPressLoading(false);
-            setSelectedIds([]);
           });
       } catch (error) {
+        onClose();
         dispatch(
           showToast({
             canDisplay: true,
@@ -351,26 +382,7 @@ export const SharedIntentModal = forwardRef(
         );
         const sellerWorkspaceId =
           selectedPrincipal?.principalWorkspaceId || workspaceId;
-
-        fetchChannelDetails({
-          channelId: selectedThread?.id,
-          workspaceId,
-          sellerWorkspaceId,
-        })
-          .unwrap()
-          .then((res) => {
-            actionDetails.onAction();
-          })
-          .catch((error) => {
-            dispatch(
-              showToast({
-                canDisplay: true,
-                responseStatus: 'Error',
-                message: 'Something went wrong!',
-                type: ErrorVariants.DANGER,
-              })
-            );
-          });
+        getChannelDetails(selectedThread?.id);
       }
     };
 
@@ -416,11 +428,7 @@ export const SharedIntentModal = forwardRef(
               leftText={Strings.BACK}
               rightText={Strings.NEXT}
               isEnableRightPress={Boolean(selectedIds.length)}
-              loading={
-                getChannelDetailsResponse.isFetching ||
-                getChannelDetailsResponse.isLoading ||
-                isRightPressLoading
-              }
+              loading={channelDetailsIsLoading || isRightPressLoading}
               onLeftPress={() => {
                 setSelectedIds([]);
                 pagerViewRef.current?.setPage(0);

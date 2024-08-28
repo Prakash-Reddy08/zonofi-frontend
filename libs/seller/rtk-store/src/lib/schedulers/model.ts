@@ -1,0 +1,56 @@
+import { FrequencyEnum } from "../reports/model";
+
+export interface CreateSchedulerRequest {
+    workspaceId: string;
+    reportId?: string;
+    frequency: string;
+    scheduleTimings: {
+      date?: string;
+      time?: string;
+      day?: string;
+    };
+    filters?: {
+      filter: string;
+      type: string;
+      value: string[];
+      name: string[];
+    }[];
+    recepientIds: string[];
+    schedulerId?: string;
+    isArchived: boolean;
+  }
+  
+  export interface CreateSchedulerResponse {
+      msg: string;
+      message: string[];
+      error: string;
+      statusCode: number;
+  }
+
+  export interface SchedulersRequest {
+    workspaceId: string;
+    reportId: string;
+  } 
+
+  export interface SchedulersResponse {
+    id: string;
+    createdDate: string;
+    updatedDate: string;
+    workspaceId: string;
+    reportId: string;
+    frequency: FrequencyEnum;
+    scheduleTimings: {
+        date: string;
+        day: string;
+        time: string;
+    };
+    filters: {
+        type: string;
+        value: string[];
+        filter: string;
+        name: string[];
+    }[];
+    recepientIds: string[];
+    isActive: number;
+    isArchived: number;
+  }

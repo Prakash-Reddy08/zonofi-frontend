@@ -6,19 +6,19 @@ import {
   ActiveCampaignView,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '@zonofi/communication-components';
-import { Avatar } from '../../../avatar';
+import { Avatar } from '@zonofi/chats-web';
 import './chat-details-header.scss';
 
 interface ChatDetailsHeader {
   onClose: () => void;
   setActiveScreen?: React.Dispatch<React.SetStateAction<ActiveCampaignView>>;
-  clearData?: () => void
+  clearData?: () => void;
 }
 
 export const ChatDetailsHeader: React.FC<ChatDetailsHeader> = ({
   onClose,
   setActiveScreen,
-  clearData
+  clearData,
 }) => {
   const { theme } = useContext(ThemeContext);
   const currentChannel = useAppSelector(getCurrentChannel);
@@ -32,12 +32,10 @@ export const ChatDetailsHeader: React.FC<ChatDetailsHeader> = ({
         {currentChannel?.channelName && (
           <div className="customer">
             <Avatar
-              size="below_medium"
+              size="mini"
               title={currentChannel?.channelName}
               id={currentChannel?.id}
-              imgUrl={''}
-              emoji={currentChannel?.emojiId}
-              fontClass={'campaign-avtar-font'}
+              variant={'user'}
             />
             <span
               style={{
@@ -56,7 +54,7 @@ export const ChatDetailsHeader: React.FC<ChatDetailsHeader> = ({
         <div
           className="create-campaign-button"
           onClick={() => {
-            clearData && clearData()
+            clearData && clearData();
             setActiveScreen &&
               setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
           }}

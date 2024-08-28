@@ -154,7 +154,7 @@ export const useGetSchemesList = ({
   const getSearchedSchemes = (searchKey: string) => {
     fetchSchemes({
       principalWorkspaceId:
-        selectedPrincipal.principalWorkspaceId || workspaceId,
+        selectedPrincipal?.principalWorkspaceId || workspaceId,
       params: {
         pageNo: pageNo,
         pageSize: 20,
@@ -165,7 +165,7 @@ export const useGetSchemesList = ({
 
   useEffect(() => {
     if (pageNo !== 1) {
-      resetPageNo();
+      resetPageNo && resetPageNo();
     }
   }, [appliedFilters, selectedFilterChip]);
 

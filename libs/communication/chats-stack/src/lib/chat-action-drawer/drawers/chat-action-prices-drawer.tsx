@@ -29,10 +29,9 @@ import {
   getWorkspaceId,
   updatePaginationKey,
   useAppSelector,
-  useGetProductsListMutation,
   ListInputItemOptions,
+  useGetCfaProductsListMutation,
 } from '@zonofi/seller-rtk-store';
-import { Avatar } from '../../avatar';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { TextInput } from '../../text-input';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -43,6 +42,7 @@ import {
 import { isEmpty, isNaN } from 'lodash';
 import { DrawerWrapper } from '../drawer-wrapper';
 import { getFormattedAmount } from '@zonofi/common';
+import { DrawerHeader } from './drawer-header';
 
 interface ProductsList extends ProductVariants {
   newPrice?: string;
@@ -56,7 +56,9 @@ interface ChatActionPricesDrawerProps {
   publishMessage: (
     type: MessageType,
     data: PriceListMessageItem[],
-    text?: string
+    text?: string,
+    isBot?: boolean,
+    onSuccess?: () => void
   ) => void;
   suggestions: string[];
 }
@@ -78,7 +80,7 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
 }) => {
   const theme = useContext(ThemeContext).theme;
   const currentChannel = useAppSelector(getCurrentChannel);
-  const { id, channelName, emojiId, customerId } = currentChannel || {};
+  const { customerId } = currentChannel || {};
   const pagination = useAppSelector(getPaginationKey);
 
   const [addNoteToggle, setAddNoteToggle] = useState(false);
@@ -93,14 +95,14 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
   const [note, setNote] = useState('');
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
-  const [activeRowInput, setActiveRowInput] = useState<number>();
+  const [activeRowInput, setActiveRowInput] = useState<number>(-1);
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const appliedFilters = useAppSelector(getAppliedFilters);
 
   const [productsListAPI, productsListAPIResponse] =
-    useGetProductsListMutation();
+    useGetCfaProductsListMutation();
 
   const messageData = useMemo(() => {
     return selectedOptions.map((product) => {
@@ -111,7 +113,7 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
         taxCategory,
         sku,
         name,
-        promotions,
+        promotions = [],
         enabled,
       } = product;
 
@@ -134,7 +136,7 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
         sku,
         name,
         promotion,
-        isActive: enabled,
+        isActive: enabled ?? false,
       };
     });
   }, [selectedOptions]);
@@ -146,15 +148,15 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
   ) => {
     if (actionType === 'blur') {
       setActiveRowInput(-1);
-    } else if (event.shiftKey && event.code === 'Tab') {
-      event.preventDefault();
+    } else if (event?.shiftKey && event?.code === 'Tab') {
+      event?.preventDefault();
       if (itemIndex === 0) {
         return;
       }
       const nextIndex = itemIndex - 1;
       setActiveRowInput(nextIndex);
-    } else if (event.key === 'Tab') {
-      event.preventDefault();
+    } else if (event?.key === 'Tab') {
+      event?.preventDefault();
       if (itemIndex === selectedOptions?.length - 1) {
         return;
       }
@@ -283,7 +285,7 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
                   setPageNo: setPageNo,
                   pageNo: pageNo,
                   lastPage: Math.ceil(
-                    productsListAPIResponse?.data?.total / pageSize
+                    (productsListAPIResponse?.data?.total ?? 0) / pageSize
                   ),
                   setPageSize: onSelectPage,
                   pageSize: pageSize,
@@ -405,7 +407,18 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
               <button
                 style={theme.fontConfig.semiBold}
                 onClick={() => {
-                  publishMessage(MessageType.PRICE_LIST, messageData, note);
+                  console.log(
+                    MessageType.PRICE_LIST,
+                    messageData,
+                    note,
+                    'I am not here'
+                  );
+                  publishMessage(
+                    MessageType.PRICE_LIST,
+                    messageData,
+                    note,
+                    false
+                  );
                   onCloseActionDrawer();
                 }}
               >
@@ -471,10 +484,17 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
     if (productsListAPIResponse?.isSuccess && productsListAPIResponse?.data) {
       const productsData = productsListAPIResponse?.data?.products?.map(
         ({ productVariants }) => {
-          return {
+          let returnValue = {
             ...productVariants[0],
-            newPrice: (productVariants[0]?.PTR / 100)?.toFixed(2),
           };
+          if (productVariants[0]?.PTR) {
+            returnValue = {
+              ...productVariants[0],
+              //@ts-ignore
+              newPrice: (productVariants[0]?.PTR / 100)?.toFixed(2),
+            };
+          }
+          return returnValue;
         }
       );
       setListOptions(productsData);
@@ -490,8 +510,6 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
 
   const columnConfig =
     view === 'search' ? columnConfigSearch : columnConfigReview;
-
-  const [showTooltip, setShowTooltip] = useState(true);
 
   const getRowCellDataMap = (data: ProductsList[]) => {
     return data.map((product, index) => {
@@ -540,7 +558,7 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
         newPrice: (
           <InputField
             key={index}
-            initialVal={product?.newPrice}
+            initialVal={product?.newPrice || ''}
             activeRowInput={activeRowInput}
             itemIndex={index}
             keyboardHandler={keyboardHandler}
@@ -588,12 +606,10 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
         }
       });
     });
-    if (selectedCount === productsListAPIResponse?.data?.products?.length) {
+    const productsLength = productsListAPIResponse?.data?.products?.length || 0;
+    if (selectedCount === productsLength) {
       res = 1;
-    } else if (
-      selectedCount !== 0 &&
-      selectedCount < productsListAPIResponse?.data?.products?.length
-    ) {
+    } else if (selectedCount !== 0 && selectedCount < productsLength) {
       res = 2;
     }
     return res;
@@ -637,22 +653,10 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
   return (
     <DrawerWrapper open={actionDrawer?.open} onClose={onCloseActionDrawer}>
       <div className="chat-drawer-main">
-        <div className="header">
-          <div className="title">
-            <span className="heading" style={theme.fontConfig.regular}>
-              {actionDrawer?.type + ` to`}
-            </span>
-            <span className="sub-heading" style={theme.fontConfig.semiBold}>
-              <Avatar size="mini" title={channelName} id={id} emoji={emojiId} />
-              {` ${channelName}`}
-            </span>
-          </div>
-          <COMMS_SVGS.CloseCross
-            color={colors.gray.primary}
-            onClick={onCloseActionDrawer}
-            style={{ cursor: 'pointer' }}
-          />
-        </div>
+        <DrawerHeader
+          onCloseActionDrawer={onCloseActionDrawer}
+          action={actionDrawer?.type || ''}
+        />
         <div className="divider" />
         <div className="contents">
           {renderTopSection()}
@@ -672,21 +676,21 @@ const InputField = ({
   keyboardHandler,
 }: {
   initialVal: string;
-  onChange: (val: string) => any;
+  onChange: (val: string) => void;
   activeRowInput: number;
   itemIndex: number;
   keyboardHandler: (
     actionType: string,
     itemIndex: number,
     e?: KeyboardEvent<HTMLInputElement>
-  ) => any;
+  ) => void;
 }) => {
   const [val, setVal] = useState(initialVal);
-  const ref = useRef(null);
+  const ref = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (activeRowInput === itemIndex) {
-      ref.current.focus();
+      ref.current?.focus();
     }
   }, [activeRowInput]);
 
@@ -738,25 +742,6 @@ const InputField = ({
             value={val}
           />
         </div>
-        {/* <div
-          style={{
-            borderLeft: '1px solid ' + colors.steelBlue.opacity50,
-          }}
-        />
-        <div style={{ display: 'flex' }}>
-          <span
-            style={{ display: 'flex', cursor: 'pointer', alignItems: 'center' }}
-            onClick={() => setVal((Number(val) + 1)?.toFixed(2))}
-          >
-            <COMMS_SVGS.UpArrowGrey width={20} />
-          </span>
-          <span
-            style={{ display: 'flex', cursor: 'pointer', alignItems: 'center' }}
-            onClick={() => setVal((Number(val) - 1)?.toFixed(2))}
-          >
-            <COMMS_SVGS.DownArrowGrey width={20} />
-          </span>
-        </div> */}
       </div>
     </div>
   );

@@ -1,6 +1,8 @@
 import {
   getCurrentChannel,
+  getUserData,
   getWorkspaceId,
+  store,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { v4 as uuidv4 } from 'uuid';
@@ -13,7 +15,9 @@ export const useGetOrderProcessed = ({
   fileSource,
   contentType,
 }) => {
-  const workspaceId = useAppSelector(getWorkspaceId);
+  const workspaceId = getWorkspaceId(store.getState());
+  const user = getUserData(store.getState());
+  const { inviteId } = user || {};
   const currentChannel = useAppSelector(getCurrentChannel);
   const { id: channelId, customerId } = currentChannel || {};
   const { onParseFile } = useParseFile(workspaceId);
@@ -29,10 +33,19 @@ export const useGetOrderProcessed = ({
         inviteId: customerId,
         workspaceId: workspaceId,
         text: parsedText,
+        sellerInviteId: inviteId,
       };
       publishBotMessage(workspaceId, activity, onSuccess, onError);
     },
-    [channelId, customerId, onError, onSuccess, publishBotMessage, workspaceId]
+    [
+      channelId,
+      customerId,
+      onError,
+      onSuccess,
+      publishBotMessage,
+      inviteId,
+      workspaceId,
+    ]
   );
 
   React.useEffect(() => {

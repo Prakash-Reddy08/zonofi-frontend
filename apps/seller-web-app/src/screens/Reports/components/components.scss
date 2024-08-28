@@ -10,6 +10,7 @@
   border: 1px solid #C9CCD680;
   border-left: 6px solid #34A7E8;
   border-radius: 8px;
+  margin-right: 12px;
 }
 
 .report-drop-down {
@@ -35,6 +36,20 @@
     cursor: pointer;
   }
 }
+
+.custom-filter {
+  display: flex;
+  align-items: center;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  position: relative;
+
+  &:hover {
+    border: 1px solid #2C9AD9;
+    background-color: #E8F4FA;
+  }
+}
+
 
 .option {
   width: 100%;
@@ -69,15 +84,3 @@
   }
 }
 
-.custom-filter {
-  display: flex;
-  align-items: center;
-  border: 1px solid transparent;
-  border-radius: 4px;
-  position: relative;
-
-  &:hover {
-    border: 1px solid #2C9AD9;
-    background-color: #E8F4FA;
-  }
-}

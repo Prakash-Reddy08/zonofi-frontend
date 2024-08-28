@@ -2,7 +2,10 @@
 import { z } from 'zod';
 import { MessageType } from './enum';
 import { orderSchema } from './order-message';
-import { messageTemplateSchema } from './template-schema';
+import {
+  messageTemplateSchema,
+  noIntentTemplateSchema,
+} from './template-schema';
 import { invoiceSchema } from './invoice-message';
 import { paymentSchema } from './payment-schema';
 import { pngcmSchema } from './pngcm-schema';
@@ -88,7 +91,9 @@ const messagePayloadSchema = (dataSchema: z.ZodTypeAny) =>
     status: z.string().optional(),
     productNotFound: z.boolean().optional(),
     token: z.string().optional(),
-    template: messageTemplateSchema.optional(),
+    template: z
+      .union([messageTemplateSchema, noIntentTemplateSchema])
+      .optional(),
     data: dataSchema.optional(),
     media: z.array(mediaSchema).optional(),
     fileUrl: z.string().optional(),
@@ -100,13 +105,13 @@ const messagePayloadSchema = (dataSchema: z.ZodTypeAny) =>
   });
 
 export const messagePayload = z.union([
-  messagePayloadSchema(orderMessageSchema).extend({
+  messagePayloadSchema(orderMessageSchema.partial()).extend({
     type: z.literal(MessageType.ORDER),
   }),
-  messagePayloadSchema(invoiceMessageSchema).extend({
+  messagePayloadSchema(invoiceMessageSchema.partial()).extend({
     type: z.literal(MessageType.INVOICE),
   }),
-  messagePayloadSchema(paymentMessageSchema).extend({
+  messagePayloadSchema(paymentMessageSchema.partial()).extend({
     type: z.literal(MessageType.PAYMENT),
   }),
   messagePayloadSchema(priceListMessageSchema).extend({
