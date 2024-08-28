@@ -289,7 +289,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
           ),
           isHyperLink: false,
         },
-        price: getString(getFormattedAmount(currentItems[i].ptr)),
+        price: getString(getFormattedAmount(currentItems[i].pts)),
         newPrice: (
           <InputField
             key={i}
@@ -299,7 +299,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
                   (item) =>
                     item.productVariantId === currentItems[i].productVariantId
                 )
-                ?.ptr.toString() || ''
+                ?.pts.toString() || ''
             }
             activeRowInput={activeRowInput}
             itemIndex={i}
@@ -311,7 +311,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
                 ) {
                   return {
                     ...item,
-                    ptr: Number(newVal),
+                    pts: Number(newVal),
                   };
                 }
                 return item;
