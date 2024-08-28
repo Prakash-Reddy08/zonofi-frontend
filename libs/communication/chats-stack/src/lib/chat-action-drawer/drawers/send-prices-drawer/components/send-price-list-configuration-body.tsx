@@ -7,7 +7,13 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 
-export interface SendPriceListConfigurationBodyProps {}
+export interface SendPriceListConfigurationBodyProps {
+  onChangeDate: (val: any) => void;
+  isGlobal: boolean;
+  setIsGlobal: (val: boolean) => void;
+  notes: string;
+  setNotes: (val: string) => void;
+}
 
 const instructionsOptions = [
   {
@@ -35,10 +41,9 @@ const instructionsOptions = [
 export const SendPriceListConfigurationBody = (
   props: SendPriceListConfigurationBodyProps
 ) => {
+  const { isGlobal, setIsGlobal, notes, setNotes } = props;
   const { theme } = React.useContext(ThemeContext);
   const [instructionsValue, setInstructionsValue] = React.useState(-4);
-  const [notes, setNotes] = React.useState('');
-  const [isGlobal, setIsGlobal] = React.useState(false);
 
   const [enableExpirtyDate, setEnableExpiryDate] = React.useState(false);
 
@@ -87,6 +92,7 @@ export const SendPriceListConfigurationBody = (
                 alignItems: 'flex-start',
                 justifyContent: 'flex-start',
                 display: 'flex',
+                fontSize: 14,
               }}
             >
               Currently, prices are exclusive to {channel?.channelName}. Please
@@ -123,6 +129,7 @@ export const SendPriceListConfigurationBody = (
                   display: 'flex',
                   alignItems: 'flex-start',
                   justifyContent: 'flex-start',
+                  fontSize: 14,
                 }}
               >
                 Select this if you want to set an expiry date for the exclusive
@@ -132,17 +139,15 @@ export const SendPriceListConfigurationBody = (
                 <div style={{ width: 200, marginTop: 12 }}>
                   <LocalizationProvider dateAdapter={AdapterDayjs}>
                     <DatePicker
-                      // label={drawerInput?.label}
-                      // key={index}
                       // value={
                       //   formDetails[drawerInput?.name]
                       //     ? dayjs(formDetails[drawerInput?.name], 'DD/MM/YYYY')
                       //     : null
                       // }
                       format="DD/MM/YYYY"
-                      // onChange={(e: any) => {
-                      //   onChangeDate && onChangeDate(e, drawerInput?.name);
-                      // }}
+                      onChange={(e: any) => {
+                        props?.onChangeDate(e);
+                      }}
                       sx={{
                         marginLeft: '5px',
                         marginRight: '5px',

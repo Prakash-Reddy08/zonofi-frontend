@@ -16,7 +16,10 @@ import {
   ReportSummaryCard,
   ReportsTableLayout,
   ReportList,
+  SchedulerDrawer,
+  ViewScheduler
 } from 'commerce/reports-stack';
+import { SHARED_SVGS } from '@zonofi/shared';
 
 import React from 'react';
 
@@ -50,6 +53,12 @@ export const OrderByCustomerReportScreen: React.FC<
     setSortBy,
     sortDirection,
     setSortDirection,
+    setDrawerOpen,
+    drawerOpen,
+    theme,
+    reportId,
+    setViewSchedulersDrawerOpen,
+    viewSchedulersDrawerOpen,
   } = useReportsDataHook({
     reportType: 'Customer',
   });
@@ -83,7 +92,7 @@ export const OrderByCustomerReportScreen: React.FC<
         >
           <CustomHeader
             left={['heading']}
-            right={['search', 'filter', 'calendar', 'break', 'pagination']}
+            right={['search', 'filter', 'calendar', 'scheduler', 'break', 'pagination']}
             heading={{
               text: 'Products',
             }}
@@ -108,6 +117,9 @@ export const OrderByCustomerReportScreen: React.FC<
               pageSize: pageSize ?? 20,
               setPageSize: onSelectPage,
             }}
+            onScheduleOpen={() => {
+              setViewSchedulersDrawerOpen(true)
+            }}
             search={{
               renderSearchCard: renderSearchCard,
               handleKeyEnter: handleKeyEnter,
@@ -126,7 +138,26 @@ export const OrderByCustomerReportScreen: React.FC<
             }}
           />
         </div>
-        <AppliedSmartFilterView />
+        <AppliedSmartFilterView
+          extraJSXElements={{
+            left: [
+              <div
+                className="schedule-report-button"
+                onClick={() => {
+                  setDrawerOpen(true);
+                }}
+              >
+                <img src={SHARED_SVGS.ScheduleIcon} alt="" />
+                <div
+                  style={theme.fontConfig.semiBold}
+                  className="schedule-report-text"
+                >
+                  Schedule Report
+                </div>
+              </div>,
+            ],
+          }}
+        />
         <div
           style={{
             height: '100vh',
@@ -150,6 +181,20 @@ export const OrderByCustomerReportScreen: React.FC<
             />
           )}
         </div>
+        <SchedulerDrawer
+          setDrawerOpen={setDrawerOpen}
+          drawerOpen={drawerOpen}
+          reportType={'Customer'}
+          reportId={reportId}
+          setViewSchedulersDrawerOpen={setViewSchedulersDrawerOpen}
+        />
+        <ViewScheduler
+          setDrawerOpen={setViewSchedulersDrawerOpen}
+          drawerOpen={viewSchedulersDrawerOpen}
+          reportType={'Customer'}
+          reportId={reportId}
+          setCreateScheduleDrawerOpen={setDrawerOpen}
+        />
       </ReportsTableLayout>
     </ReportsBaseLayout>
   );

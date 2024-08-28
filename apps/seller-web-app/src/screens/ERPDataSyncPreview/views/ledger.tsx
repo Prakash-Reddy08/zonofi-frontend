@@ -2,74 +2,38 @@ import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
-import { AllInclusiveTable, SHARED_SVGS } from '@zonofi/shared';
-import React from 'react';
+import { AllInclusiveTable, TableSkeleton, ThemeContext } from '@zonofi/shared';
+import React, { useContext } from 'react';
 import Footer from './footer';
-import { useReactTableCell } from '@zonofi/seller-utilities';
-import { ERPDataSyncLedgerConfig } from '../configs/ledger';
-import dummyData from './dummyData';
-import { getFormattedAmount } from '@zonofi/common';
-import { MappingStatusTag } from './mapping-status-tag';
-import { BulkRecordMappingStatus } from '@zonofi/seller-rtk-store';
+import { useSearchParams } from 'react-router-dom';
+import { useErpLedgerView } from '../hooks/use-erp-ledger-view';
 
-export const Ledger: React.FC<{
+interface LedgerProps {
   onContinue: () => any;
-}> = ({ onContinue }) => {
-  const renderCheckbox = (item: any) => {
-    return (
-      <img
-        alt="checkbox"
-        className="erp-sync-checkbox"
-        src={
-          item?.toBeProcessed
-            ? SHARED_SVGS.CheckBoxZonoBlue
-            : SHARED_SVGS.CheckBoxDefault
-        }
-        onClick={() => {}}
-        style={{
-          padding: '0px 32px',
-          opacity: 1,
-        }}
-      />
-    );
-  };
+  uploadBatchId: string;
+}
 
-  const columns = useReactTableCell(
-    ERPDataSyncLedgerConfig,
-    () => {},
-    '',
-    () => {},
-    ''
-  );
+export const Ledger: React.FC<LedgerProps> = ({
+  onContinue,
+  uploadBatchId,
+}) => {
+  const [params] = useSearchParams();
+  const erpBatchStatus = params?.get('status');
+  const { theme } = useContext(ThemeContext);
 
-  const getColumnData = () => {
-    return dummyData?.map(
-      (
-        item: {
-          paymentId: string;
-          paymentDate: string;
-          customerName: string;
-          transactionType: string;
-          amountPaid: number;
-          mapping_status: BulkRecordMappingStatus;
-        },
-        index
-      ) => {
-        return {
-          sNo: index + 1,
-          updateData: renderCheckbox(item),
-          paymentId: item?.paymentId,
-          paymentDate: item?.paymentDate,
-          customerName: item?.customerName,
-          transactionType: item?.transactionType,
-          amountPaid: getFormattedAmount(item?.amountPaid),
-          mappingStatus: (
-            <MappingStatusTag status={item?.mapping_status} entity="LEDGER" />
-          ),
-        };
-      }
-    );
-  };
+  const {
+    pageNo,
+    pageSize,
+    setPageNo,
+    onSelectPage,
+    getLedgerPreviewAPIResponse,
+    columns,
+    getColumnData,
+    mappedValue,
+    isModalBtnDisable,
+    onConfirm,
+    updateRecordAPIResponse,
+  } = useErpLedgerView(onContinue, uploadBatchId);
 
   return (
     <>
@@ -78,27 +42,84 @@ export const Ledger: React.FC<{
           customHeight={50}
           heading={{ text: 'Ledger', fontSize: 16 }}
           subHeading={{
-            text: 'Below are the payments from the file.',
+            text: 'Below are the transactions from the file.',
             textColor: '#44546F',
             fontSize: 16,
           }}
           left={['heading']}
-          right={[]}
+          right={['pagination']}
+          pagination={{
+            startRecord: getLedgerPreviewAPIResponse?.data?.startRecord ?? 0,
+            endRecord: getLedgerPreviewAPIResponse?.data?.endRecord ?? 0,
+            totalRecords: getLedgerPreviewAPIResponse?.data?.totalRecords ?? 0,
+            pageNo: pageNo,
+            setPageNo: setPageNo,
+            lastPage: Math.ceil(
+              getLedgerPreviewAPIResponse?.data?.totalRecords / pageSize
+            ),
+            setPageSize: onSelectPage,
+            pageSize: pageSize,
+          }}
         />
       </div>
       <div style={{ zIndex: 1, position: 'relative' }}>
         <AppliedSmartFilterView />
       </div>
       <div className="invoice-table">
-        <AllInclusiveTable
-          headerPaddingLeft={32}
-          rowPaddingLeft={32}
-          overrideCellWidth={true}
-          columns={columns}
-          data={getColumnData() || []}
-          wrapperClassName={'fixActionColumn'}
-        />
-        <Footer secondButtonText={'Next'} onClickSecondButton={onContinue} />
+        {getLedgerPreviewAPIResponse?.isFetching ||
+        getLedgerPreviewAPIResponse?.isLoading ? (
+          <TableSkeleton columnCount={5} />
+        ) : getLedgerPreviewAPIResponse?.isSuccess ? (
+          getLedgerPreviewAPIResponse?.data?.records?.length !== 0 ? (
+            <>
+              <AllInclusiveTable
+                headerPaddingLeft={32}
+                rowPaddingLeft={32}
+                overrideCellWidth={true}
+                columns={columns}
+                data={getColumnData() || []}
+                wrapperClassName={'fixActionColumn'}
+              />
+              <Footer
+                progressBar={{
+                  totalValue:
+                    getLedgerPreviewAPIResponse?.data?.records?.length,
+                  mappedValue: mappedValue,
+                }}
+                firstButtonText={
+                  erpBatchStatus === 'COMPLETED' ? 'Done' : undefined
+                }
+                onClickFirstButton={onContinue}
+                secondButtonText={
+                  erpBatchStatus === 'COMPLETED'
+                    ? undefined
+                    : updateRecordAPIResponse?.isLoading
+                    ? 'Please Wait...'
+                    : 'Done'
+                }
+                onClickSecondButton={onConfirm}
+              />
+            </>
+          ) : (
+            <>
+              <div className="erp-error-screen">
+                <span style={theme.fontConfig.regular}>No records found</span>
+              </div>
+              <Footer
+                secondButtonText={
+                  erpBatchStatus === 'COMPLETED'
+                    ? undefined
+                    : 'Confirm & Continue'
+                }
+                onClickSecondButton={isModalBtnDisable ? null : onConfirm}
+              />
+            </>
+          )
+        ) : getLedgerPreviewAPIResponse?.isError ? (
+          <div className="erp-error-screen">
+            <span style={theme.fontConfig.regular}>Something went wrong!</span>
+          </div>
+        ) : null}
       </div>
     </>
   );
