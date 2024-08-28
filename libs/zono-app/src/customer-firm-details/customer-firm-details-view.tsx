@@ -25,11 +25,13 @@ interface FirmLicense {
 
 interface CustomerFirmDetailsViewProps {
   onFirmSaveDetails: (item: any) => void;
+  fieldError?: any;
+  setErrorMessage?: (key: string, msg: string) => void;
 }
 
 export const CustomerFirmDetailsView: React.FC<
   CustomerFirmDetailsViewProps
-> = ({ onFirmSaveDetails }) => {
+> = ({ onFirmSaveDetails, fieldError, setErrorMessage }) => {
   const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
 
   const [firmDetailsState, setFirmdetails] = useState<FirmDetails>();
@@ -37,22 +39,6 @@ export const CustomerFirmDetailsView: React.FC<
 
   const [editfirmDetails, setEditfirmDetails] = useState(false);
   const [editfirmLicense, setEditfirmLicense] = useState(false);
-
-  const [fieldError, setFieldError] = useState({
-    companyName: { isShow: false, msg: '' },
-    customerName: { isShow: false, msg: '' },
-    customerCode: { isShow: false, msg: '' },
-    companyPhone1: { isShow: false, msg: '' },
-    gstin: { isShow: false, msg: '' },
-  });
-
-  const setErrorMessage = (key: string, msg: string) => {
-    setFieldError({
-      ...fieldError,
-      [key]: { msg: msg, isShow: true },
-    });
-    return false;
-  };
 
   useEffect(() => {
     const firmData = {
@@ -187,7 +173,6 @@ export const CustomerFirmDetailsView: React.FC<
         dlExpiry: updatedData.dlExpiry,
       }));
     }
-
     onFirmSaveDetails?.({ ...firmDetailsState, ...firmLicenseState });
   };
 

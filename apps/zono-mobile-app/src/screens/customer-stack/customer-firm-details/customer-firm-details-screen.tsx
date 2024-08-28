@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { SafeAreaView, Animated as RNAnimated } from 'react-native';
 import {
   ACTUAL_WIDTH,
@@ -6,6 +6,7 @@ import {
   CustomerFirmAddressView,
   CustomerFirmCFAsDivisionView,
   CustomerFirmDetailsView,
+  FirmDetailsFieldErrors,
   FloatingButton,
   Strings,
   TabView,
@@ -49,6 +50,37 @@ export const CustomerFirmDetailsScreen: React.FC<
     { key: 'second', title: Strings.ADDRESS },
     { key: 'third', title: Strings.CFA_DIVISION },
   ];
+
+  const isValidName = (str: string) => {
+    return /^[A-Za-z0-9\s]{4,}$/.test(str);
+  };
+  const isValidCode = (str: string) => {
+    return /^[A-Z0-9]+$/.test(str);
+  };
+  const isValidPhone = (str: string) => {
+    return /^\d{13}$/.test(str);
+  };
+  const isValidGSTin = (gstin: string) => {
+    return /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}[Z]{1}[0-9A-Z]{1}$/.test(
+      gstin
+    );
+  };
+
+  const [fieldError, setFieldError] = useState({
+    companyName: { isShow: false, msg: '' },
+    customerName: { isShow: false, msg: '' },
+    customerCode: { isShow: false, msg: '' },
+    companyPhone1: { isShow: false, msg: '' },
+    gstin: { isShow: false, msg: '' },
+  });
+
+  const setErrorMessage = (key: string, msg: string) => {
+    setFieldError({
+      ...fieldError,
+      [key]: { msg: msg, isShow: true },
+    });
+    return false;
+  };
 
   useEffect(() => {
     if (createCustomerAPIResponse.isSuccess && createCustomerAPIResponse.data) {
@@ -99,6 +131,7 @@ export const CustomerFirmDetailsScreen: React.FC<
               gstin: handleValue(data.gstin),
               dlNumber: handleValue(data.dlNumber),
               dlExpiry: handleValue(data.dlExpiry),
+              distributorCode: handleValue(data.customerCode.toUpperCase()),
             }
           : {
               name: getSellerCustomer?.name as string,
@@ -121,11 +154,11 @@ export const CustomerFirmDetailsScreen: React.FC<
                     ),
                   }
                 : {}),
+              distributorCode:
+                getSellerCustomer?.distributorCode.toUpperCase() ?? '',
             }),
         id: getSellerCustomer?.id,
         inviteId: getSellerCustomer?.inviteId,
-        distributorCode: getSellerCustomer?.distributorCode ?? '',
-
         ...(section === 'address'
           ? {
               physicalAddress: {
@@ -176,11 +209,65 @@ export const CustomerFirmDetailsScreen: React.FC<
       cfa: section === 'cfa' ? data : AvailableCfaData,
     };
 
-    console.log('newCustomer------------->', newCustomer);
-    // createCustomerAPI({
-    //   workspaceId: workspaceId,
-    //   body: newCustomer,
-    // });
+    if (isValidate(newCustomer)) {
+      // createCustomerAPI({
+      //   workspaceId: workspaceId,
+      //   body: newCustomer,
+      // });
+    }
+  };
+
+  const isValidate = (newCustomer: CreateCustomerRequest) => {
+    if (isEmpty(newCustomer.customerDetails.companyName)) {
+      return setErrorMessage(
+        Strings.COMPANY_NAME,
+        FirmDetailsFieldErrors.NAME_EMPTY
+      );
+    } else if (!isValidName(newCustomer.customerDetails.companyName)) {
+      return setErrorMessage(
+        Strings.COMPANY_NAME,
+        FirmDetailsFieldErrors.INVALID_FIRM_NAME
+      );
+    } else if (isEmpty(newCustomer.customerDetails.name)) {
+      return setErrorMessage(
+        Strings.CUSTOMER_NAME_LABEL,
+        FirmDetailsFieldErrors.CUSTOMER_NAME
+      );
+    } else if (!isValidName(newCustomer.customerDetails.name)) {
+      return setErrorMessage(
+        Strings.CUSTOMER_NAME_LABEL,
+        FirmDetailsFieldErrors.CUSTOMER_VALID_NAME
+      );
+    } else if (isEmpty(newCustomer.customerDetails.distributorCode)) {
+      return setErrorMessage(
+        Strings.CUSTOMER_DETAILCODE,
+        FirmDetailsFieldErrors.CUSTOMER_CODE
+      );
+    } else if (!isValidCode(newCustomer.customerDetails.distributorCode)) {
+      return setErrorMessage(
+        Strings.CUSTOMER_DETAILCODE,
+        FirmDetailsFieldErrors.CUSTOMER_INVALID_CODE
+      );
+    } else if (isEmpty(newCustomer.phone)) {
+      return setErrorMessage(
+        Strings.COMPANY_PHONE1,
+        FirmDetailsFieldErrors.PHONE_EMPTY
+      );
+    } else if (!isValidPhone(newCustomer.phone)) {
+      return setErrorMessage(
+        Strings.COMPANY_PHONE1,
+        FirmDetailsFieldErrors.PHONE_INVALID
+      );
+    } else if (isEmpty(newCustomer.customerDetails.gstin)) {
+      return setErrorMessage(Strings.GST_IN, FirmDetailsFieldErrors.GST_EMPTY);
+    } else if (!isValidGSTin(newCustomer.customerDetails.gstin)) {
+      return setErrorMessage(
+        Strings.GST_IN,
+        FirmDetailsFieldErrors.GST_INVALID
+      );
+    } else {
+      return true;
+    }
   };
 
   const FirstRoute = () => {
@@ -189,6 +276,8 @@ export const CustomerFirmDetailsScreen: React.FC<
         onFirmSaveDetails={(firmDetails) => {
           handleSavePress('details', firmDetails);
         }}
+        fieldError={fieldError}
+        setErrorMessage={setErrorMessage}
       />
     );
   };
