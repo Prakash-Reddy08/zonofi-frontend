@@ -39,7 +39,7 @@ const instructionsOptions = [
 export const SendPriceListConfigurationBody = (
   props: SendPriceListConfigurationBodyProps
 ) => {
-  const { global, setIsGlobal } = props;
+  const { isGlobal, setIsGlobal } = props;
   const { theme } = React.useContext(ThemeContext);
   const [instructionsValue, setInstructionsValue] = React.useState(-4);
   const [notes, setNotes] = React.useState('');
