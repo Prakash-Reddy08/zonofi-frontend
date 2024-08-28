@@ -51,7 +51,6 @@ export const DropDown: React.FC<DropDownProps> = (props) => {
         optionListRef.current &&
         !optionListRef.current.contains(event.target)
       ) {
-        console.log('handle click outside');
         setShowOption(false);
       }
     }
@@ -91,7 +90,6 @@ export const DropDown: React.FC<DropDownProps> = (props) => {
         className="drop-down-main-con"
         ref={wrapperRef}
         onClick={() => {
-          console.log('on dropdown click');
           if (!disabled) {
             setShowOption(!showOption);
             updateDropdownPosition();
