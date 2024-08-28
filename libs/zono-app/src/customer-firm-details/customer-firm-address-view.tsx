@@ -17,6 +17,17 @@ interface PhysicalAddress {
   };
 }
 
+interface ShippingAddress {
+  shippingAddress: string | null;
+  shippingPostcode: string | null;
+  shippingCity: string | null;
+  shippingState: string | null;
+  physicalAddress?: {
+    address1: string;
+    address2: string;
+  };
+}
+
 interface CustomerFirmAddressViewProps {
   onAddressSaveDetails: (item: any) => void;
 }
@@ -32,10 +43,10 @@ export const CustomerFirmAddressView: React.FC<
 
   const [editShippingAddress, setEditShippingAddress] = useState(false);
   const [shippingAddressState, setShippingAddressState] =
-    useState<PhysicalAddress>();
+    useState<ShippingAddress>();
 
   const [originalShippingAddress, setOriginalShippingAddress] =
-    useState<PhysicalAddress>();
+    useState<ShippingAddress>();
 
   const [isAddressSame, setIsAddressSame] = useState(false);
   const [fieldError, setFieldError] = useState({
@@ -68,10 +79,10 @@ export const CustomerFirmAddressView: React.FC<
       address2: getSellerCustomer?.shippingAddress?.shippingAddress2,
     };
     const shippingAddress = {
-      address: formatAddress(mainShippingAddress) || 'N.A.',
-      postcode: getSellerCustomer?.shippingAddress?.pincode || 'N.A.',
-      city: getSellerCustomer?.shippingAddress?.city || 'N.A.',
-      state: getSellerCustomer?.shippingAddress?.state || 'N.A.',
+      shippingAddress: formatAddress(mainShippingAddress) || 'N.A.',
+      shippingPostcode: getSellerCustomer?.shippingAddress?.pincode || 'N.A.',
+      shippingCity: getSellerCustomer?.shippingAddress?.city || 'N.A.',
+      shippingState: getSellerCustomer?.shippingAddress?.state || 'N.A.',
       country: 'India',
     };
     setShippingAddressState(shippingAddress);
@@ -84,7 +95,12 @@ export const CustomerFirmAddressView: React.FC<
 
   useEffect(() => {
     if (isAddressSame && physicalAddressState) {
-      setShippingAddressState(physicalAddressState);
+      setShippingAddressState({
+        shippingAddress: physicalAddressState.address,
+        shippingPostcode: physicalAddressState.postcode,
+        shippingCity: physicalAddressState.city,
+        shippingState: physicalAddressState.state,
+      });
     } else if (!isAddressSame) {
       setShippingAddressState(originalShippingAddress);
     }
@@ -118,22 +134,22 @@ export const CustomerFirmAddressView: React.FC<
     {
       icon: <SVGS.FirmAddress />,
       label: Strings.ADDRESS,
-      value: shippingAddressState?.address,
+      value: shippingAddressState?.shippingAddress,
       field: Strings.ADDRESS.toLowerCase(),
     },
     {
       label: Strings.PIN_CODE,
-      value: shippingAddressState?.postcode,
+      value: shippingAddressState?.shippingPostcode,
       field: Strings.POST_CODE,
     },
     {
       label: Strings.CITY,
-      value: shippingAddressState?.city,
+      value: shippingAddressState?.shippingCity,
       field: Strings.CITY.toLowerCase(),
     },
     {
       label: Strings.STATE,
-      value: shippingAddressState?.state,
+      value: shippingAddressState?.shippingState,
       field: Strings.STATE.toLowerCase(),
     },
   ];
@@ -175,10 +191,10 @@ export const CustomerFirmAddressView: React.FC<
     } else if (title === Strings.SHIPPING_ADDRESS) {
       setShippingAddressState((prevState) => ({
         ...prevState,
-        address: updatedData.address,
-        postcode: updatedData.postcode,
-        city: updatedData.city,
-        state: updatedData.state,
+        shippingAddress: updatedData.address,
+        shippingPostcode: updatedData.postcode,
+        shippingCity: updatedData.city,
+        shippingState: updatedData.state,
         country: 'India',
       }));
     }
