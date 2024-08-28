@@ -17,10 +17,16 @@ export const ERPDataSyncLedgerConfig: Record<any, ColumnConfig> = {
     name: 'Customer Name',
   },
   transactionType: {
-    name: 'Transaction Type'
+    name: 'Transaction Type',
   },
   amountPaid: {
     name: 'Amount Paid',
+  },
+  transactionRefNo: {
+    name: 'Transaction Ref No.',
+  },
+  noOfInvoices: {
+    name: 'Invoices',
   },
   mappingStatus: {
     name: 'Status',

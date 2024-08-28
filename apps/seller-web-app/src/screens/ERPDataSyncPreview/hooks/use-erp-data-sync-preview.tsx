@@ -5,21 +5,28 @@ import {
   ErpUploadBatchDetailsResponse,
   ListErpUploadsStatus,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext } from '@zonofi/shared';
-import { useSearchParams } from 'react-router-dom';
+import { ALL_ROUTES, ThemeContext } from '@zonofi/shared';
+import { useNavigate } from 'react-router-dom';
 
 export const useERPDataSyncPreview = (
   erpBatchDetailsAPIResponse: ErpUploadBatchDetailsResponse,
   erpBatchDetailsSuccess: boolean
 ) => {
+  const navigate = useNavigate();
   const { theme } = useContext(ThemeContext);
   const [steps, setSteps] = useState<string[]>([]);
   const [activeStep, setActiveStep] = useState<string>();
-  const [params] = useSearchParams();
-  const erpBatchStatus = params?.get('status') as ListErpUploadsStatus;
 
   const onContinue = () => {
-    setActiveStep(steps[steps?.indexOf(activeStep) + 1]);
+    let isLastStep = false;
+    isLastStep = steps?.indexOf(activeStep) === steps?.length - 1;
+    if (isLastStep) {
+      navigate(ALL_ROUTES.BULK_IMPORTS.path, {
+        state: 'erp',
+      });
+    } else {
+      setActiveStep(steps[steps?.indexOf(activeStep) + 1]);
+    }
   };
 
   const onMapColumns = () => {
@@ -64,6 +71,7 @@ export const useERPDataSyncPreview = (
       case 'Invoices':
         return (
           <Invoices
+            onContinue={onContinue}
             uploadBatchId={
               erpBatchDetailsAPIResponse?.records?.filter(
                 (item) => item?.entity === MasterEnum.INVOICE_INBOUND
@@ -71,8 +79,17 @@ export const useERPDataSyncPreview = (
             }
           />
         );
-      case 'Ledger':
-        return <Ledger onContinue={onContinue} />;
+      case 'Ledgers':
+        return (
+          <Ledger
+            onContinue={onContinue}
+            uploadBatchId={
+              erpBatchDetailsAPIResponse?.records?.filter(
+                (item) => item?.entity === MasterEnum.LEDGER_DETAILS
+              )?.[0]?.id
+            }
+          />
+        );
       default:
         return <div></div>;
     }
@@ -84,6 +101,7 @@ export const useERPDataSyncPreview = (
       'CUSTOMER_MASTER',
       'PRODUCT_MASTER',
       'INVOICE_INBOUND',
+      'LEDGER_DETAILS',
     ];
     const orderedEntitySteps = data2?.sort((a, b) => {
       const indexA = entityOrder.indexOf(a.entity);
@@ -156,12 +174,12 @@ export const useERPDataSyncPreview = (
       erpBatchDetailsSuccess &&
       erpBatchDetailsAPIResponse?.records?.length !== 0
     ) {
-      const orderedDara = getOrderedEntitySteps(
+      const orderedSteps = getOrderedEntitySteps(
         erpBatchDetailsAPIResponse?.records
       );
 
       setSteps(
-        orderedDara.map((item) => {
+        orderedSteps.map((item) => {
           if (MasterToStepperEnum[item?.entity]) {
             return MasterToStepperEnum[item?.entity];
           }
@@ -173,12 +191,11 @@ export const useERPDataSyncPreview = (
           getOrderedEntitySteps(erpBatchDetailsAPIResponse?.records)[0]?.entity
         ]
       );
-      if (erpBatchStatus === ListErpUploadsStatus.COMPLETED) {
-        setSteps((prevState) => ['Ledger', ...prevState]);
-        setActiveStep('Ledger');
-      }
     }
   }, [erpBatchDetailsAPIResponse]);
+
+  console.log('steps: ', steps);
+  console.log('activeStep: ', activeStep);
 
   return {
     steps,

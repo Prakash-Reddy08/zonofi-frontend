@@ -529,6 +529,7 @@ export const Products: React.FC<ProductsProps> = ({
   useEffect(() => {
     if (updateRecordAPIResponse?.isSuccess) {
       setOpenConfirmationModal(false);
+      setIsSkip(false);
       onContinue();
     } else if (updateRecordAPIResponse?.isError) {
       dispatch(
