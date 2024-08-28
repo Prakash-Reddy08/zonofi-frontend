@@ -14,6 +14,7 @@ import {
   getWorkspaceId,
   updateActionToastData,
   useAppSelector,
+  usePriceListSearchMutation,
   usePublishToBotMutation,
 } from '@zonofi/seller-rtk-store';
 import uuid from 'react-native-uuid';
@@ -73,13 +74,21 @@ export const ChatActionSendPriceListDrawer: React.FC<
 > = ({ publishMessage, suggestions }) => {
   const [priceStateData, setPriceState] = useState(initialState);
   const [currentStep, setCurrentStep] = useState(0);
+  const [expiryDate, setExpiryDate] = useState<any>('');
+    const [notes, setNotes] = React.useState('');
+
+
   const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
+  const [searchPriceListAPI, searchPriceListAPIResponse] =
+    usePriceListSearchMutation();
 
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const { theme } = useContext(ThemeContext);
   const currentChannel = useAppSelector(getCurrentChannel);
   const { id, channelName, emojiId, customerId } = currentChannel || {};
   const [selectedOption, setSelectedOption] = useState<string[]>([]);
+  const [isGlobal, setIsGlobal] = React.useState(false);
+
   const [selectedPriceListItem, setSelectedPriceItem] = useState<
     PriceListItemForPayload[]
   >([]);
@@ -139,9 +148,18 @@ export const ChatActionSendPriceListDrawer: React.FC<
             setSelectedPriceListItem={setSelectedPriceItem}
             selectedPriceListItem={selectedPriceListItem}
             currentStep={currentStep}
+            searchPriceListAPI={searchPriceListAPI}
           />
         ) : (
-          <SendPriceListConfigurationBody />
+          <SendPriceListConfigurationBody
+            isGlobal={isGlobal}
+            setIsGlobal={setIsGlobal}
+            notes={notes}
+            setNotes={setNotes}
+            onChangeDate={(date) => {
+              setExpiryDate(date);
+            }}
+          />
         )}
         {selectedPriceListItem?.length > 0 && (
           <SendPriceListFooter
@@ -163,12 +181,19 @@ export const ChatActionSendPriceListDrawer: React.FC<
                     text: 'send PriceList Request',
                     sendPriceListRequest: {
                       startDate: moment().format('DD-MM-YYYY'),
-                      endDate: '22-08-2024',
-                      globalPriceListId: '44288e11-f7ed-4272-b64d-50774c8cadd3',
+                      endDate: expiryDate
+                        ? moment(expiryDate).format('DD-MM-YYYY')
+                        : null,
+                      instructions: notes,
+
+                      globalPriceListId:
+                        searchPriceListAPIResponse?.data?.priceList
+                          ?.globalPriceListId,
                       exclusivePriceListId:
-                        '44288e11-f7ed-4272-b64d-50774c8cadd3',
+                        searchPriceListAPIResponse?.data?.priceList
+                          ?.exclusivePriceListId,
                       inviteId: currentChannel?.customerId,
-                      cfaIds: [],
+                      cfaIds: searchPriceListAPIResponse?.data?.priceList?.cfas,
                       priceListItems: selectedPriceListItem,
                       isGlobal: true,
                     },
