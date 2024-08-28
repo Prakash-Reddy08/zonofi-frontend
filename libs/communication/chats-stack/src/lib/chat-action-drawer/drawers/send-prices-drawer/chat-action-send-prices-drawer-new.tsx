@@ -182,7 +182,7 @@ export const ChatActionSendPriceListDrawer: React.FC<
                     sendPriceListRequest: {
                       startDate: moment().format('DD-MM-YYYY'),
                       endDate: expiryDate
-                        ? moment(expiryDate).format('DD-MM-YYYY')
+                        ? expiryDate.format('DD-MM-YYYY')
                         : null,
                       instructions: notes,
 
