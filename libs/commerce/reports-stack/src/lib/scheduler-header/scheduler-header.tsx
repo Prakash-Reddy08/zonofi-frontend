@@ -6,15 +6,34 @@ import './styles.scss';
 interface SchedulerHeader {
   onClose: () => void;
   reportType: string;
+  isBackShow?: false;
+  setCreateScheduleDrawerOpen?: (val: boolean) => void;
+  setViewSchedulersDrawerOpen?: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
-export const SchedulerHeader: React.FC<SchedulerHeader> = ({ onClose, reportType }) => {
+export const SchedulerHeader: React.FC<SchedulerHeader> = ({
+  onClose,
+  reportType,
+  isBackShow = true,
+  setCreateScheduleDrawerOpen,
+  setViewSchedulersDrawerOpen,
+}) => {
   const { theme } = useContext(ThemeContext);
 
   return (
     <section className="header-section">
       <div className="header-content">
-        <img src={SHARED_SVGS.LeftArrow} alt="" style={{height: 24}} />
+        {isBackShow && (
+          <img
+            src={SHARED_SVGS.LeftArrow}
+            alt=""
+            style={{ height: 24, cursor: 'pointer' }}
+            onClick={() => {
+              setViewSchedulersDrawerOpen && setViewSchedulersDrawerOpen(true);
+            }}
+          />
+        )}
+
         <div
           style={{
             ...theme.fontConfig.semiBold,
@@ -27,6 +46,23 @@ export const SchedulerHeader: React.FC<SchedulerHeader> = ({ onClose, reportType
         </div>
       </div>
       <div className="schedule-header-right">
+        {setCreateScheduleDrawerOpen && (
+          <div
+            className="schedule-report-button"
+            onClick={() => {
+              setViewSchedulersDrawerOpen && setViewSchedulersDrawerOpen(false);
+              setCreateScheduleDrawerOpen(true);
+            }}
+          >
+            <img src={SHARED_SVGS.ScheduleIcon} alt="" />
+            <div
+              style={theme.fontConfig.semiBold}
+              className="schedule-report-text"
+            >
+              Schedule Report
+            </div>
+          </div>
+        )}
         <div className="header-close">
           <img
             src={SHARED_SVGS.CrossIcon}

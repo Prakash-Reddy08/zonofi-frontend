@@ -296,7 +296,6 @@ export const CustomReportLayout: React.FC<CustomReportLayoutProps> = ({
                   open: openCalender,
                   setOpen: setOpenCalender,
                 }}
-                
               />
             </div>
             <AppliedSmartFilterView
@@ -349,6 +348,8 @@ export const CustomReportLayout: React.FC<CustomReportLayoutProps> = ({
         setDrawerOpen={setDrawerOpen}
         drawerOpen={drawerOpen}
         reportType={reportType}
+        reportId={''}
+        setViewSchedulersDrawerOpen={() => {}}
       />
     </div>
   );
