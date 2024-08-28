@@ -109,8 +109,6 @@ export const ChatActionSendPriceListDrawer: React.FC<
     });
   };
 
-  console.log(selectedPriceListItem, 'priceState priceState ================>');
-
   React.useEffect(() => {
     if (postBotMessageAPIResponse.isSuccess) {
       const actionToastContentData = actionToastContent({
@@ -131,7 +129,10 @@ export const ChatActionSendPriceListDrawer: React.FC<
 
   return (
     <DrawerWrapperNew onClose={onCloseActionDrawer} open={actionDrawer?.open}>
-      <div className="chat-drawer-main" style={{ overflow: 'hidden' }}>
+      <div
+        className="chat-drawer-main"
+        style={{ overflow: 'hidden', backgroundColor: 'white' }}
+      >
         <SendPriceListHeader
           priceStateData={priceStateData}
           onChange={onChange}
@@ -181,7 +182,7 @@ export const ChatActionSendPriceListDrawer: React.FC<
                     sendPriceListRequest: {
                       startDate: moment().format('DD-MM-YYYY'),
                       endDate: expiryDate
-                        ? moment(expiryDate).format('DD-MM-YYYY')
+                        ? expiryDate.format('DD-MM-YYYY')
                         : null,
                       instructions: notes,
 
@@ -194,7 +195,7 @@ export const ChatActionSendPriceListDrawer: React.FC<
                       inviteId: currentChannel?.customerId,
                       cfaIds: searchPriceListAPIResponse?.data?.priceList?.cfas,
                       priceListItems: selectedPriceListItem,
-                      isGlobal: true,
+                      isGlobal: isGlobal,
                     },
                   })
                 );
