@@ -4,12 +4,7 @@ import {
   getSellerCustomerDetail,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import {
-  FirmSection,
-  formatAddress,
-  Strings,
-  SVGS,
-} from '@zonofi/zono-app';
+import { FirmSection, formatAddress, Strings, SVGS } from '@zonofi/zono-app';
 
 interface PhysicalAddress {
   address: string | null;
@@ -60,10 +55,10 @@ export const CustomerFirmAddressView: React.FC<
 
   useEffect(() => {
     const physicalAddress = {
-      address: formatAddress(getSellerCustomer?.physicalAddress) || 'N.A',
-      postcode: getSellerCustomer?.postalCode || 'N.A',
-      city: getSellerCustomer?.cityName || 'N.A',
-      state: getSellerCustomer?.stateDetails.name || 'N.A',
+      address: formatAddress(getSellerCustomer?.physicalAddress) || 'N.A.',
+      postcode: getSellerCustomer?.postalCode || 'N.A.',
+      city: getSellerCustomer?.cityName || 'N.A.',
+      state: getSellerCustomer?.stateDetails.name || 'N.A.',
       country: 'India',
     };
     setPhysicalAddressState(physicalAddress);
@@ -73,10 +68,10 @@ export const CustomerFirmAddressView: React.FC<
       address2: getSellerCustomer?.shippingAddress?.shippingAddress2,
     };
     const shippingAddress = {
-      address: formatAddress(mainShippingAddress) || 'N.A',
-      postcode: getSellerCustomer?.shippingAddress?.pincode || 'N.A',
-      city: getSellerCustomer?.shippingAddress?.city || 'N.A',
-      state: getSellerCustomer?.shippingAddress?.state || 'N.A',
+      address: formatAddress(mainShippingAddress) || 'N.A.',
+      postcode: getSellerCustomer?.shippingAddress?.pincode || 'N.A.',
+      city: getSellerCustomer?.shippingAddress?.city || 'N.A.',
+      state: getSellerCustomer?.shippingAddress?.state || 'N.A.',
       country: 'India',
     };
     setShippingAddressState(shippingAddress);
@@ -99,22 +94,22 @@ export const CustomerFirmAddressView: React.FC<
     {
       icon: <SVGS.FirmAddress />,
       label: Strings.ADDRESS,
-      value: physicalAddressState?.address || 'N.A.',
+      value: physicalAddressState?.address,
       field: Strings.ADDRESS.toLowerCase(),
     },
     {
       label: Strings.PIN_CODE,
-      value: physicalAddressState?.postcode || 'N.A.',
+      value: physicalAddressState?.postcode,
       field: Strings.POST_CODE,
     },
     {
       label: Strings.CITY,
-      value: physicalAddressState?.city || 'N.A.',
+      value: physicalAddressState?.city,
       field: Strings.CITY.toLowerCase(),
     },
     {
       label: Strings.STATE,
-      value: physicalAddressState?.state || 'N.A.',
+      value: physicalAddressState?.state,
       field: Strings.STATE.toLowerCase(),
     },
   ];
@@ -123,22 +118,22 @@ export const CustomerFirmAddressView: React.FC<
     {
       icon: <SVGS.FirmAddress />,
       label: Strings.ADDRESS,
-      value: shippingAddressState?.address || 'N.A.',
+      value: shippingAddressState?.address,
       field: Strings.ADDRESS.toLowerCase(),
     },
     {
       label: Strings.PIN_CODE,
-      value: shippingAddressState?.postcode || 'N.A.',
+      value: shippingAddressState?.postcode,
       field: Strings.POST_CODE,
     },
     {
       label: Strings.CITY,
-      value: shippingAddressState?.city || 'N.A.',
+      value: shippingAddressState?.city,
       field: Strings.CITY.toLowerCase(),
     },
     {
       label: Strings.STATE,
-      value: shippingAddressState?.state || 'N.A.',
+      value: shippingAddressState?.state,
       field: Strings.STATE.toLowerCase(),
     },
   ];
@@ -167,24 +162,26 @@ export const CustomerFirmAddressView: React.FC<
     },
   ];
 
-  const onSaveDetails = (updatedData: any) => {
-    setPhysicalAddressState((prevState) => ({
-      ...prevState,
-      address: updatedData.address,
-      postcode: updatedData.postcode,
-      city: updatedData.city,
-      state: updatedData.state,
-      country: 'India',
-    }));
-
-    setShippingAddressState((prevState) => ({
-      ...prevState,
-      address: updatedData.address,
-      postcode: updatedData.postcode,
-      city: updatedData.city,
-      state: updatedData.state,
-      country: 'India',
-    }));
+  const onSaveDetails = (updatedData: any, title: string) => {
+    if (title === Strings.PHYSICAL_ADDRESS) {
+      setPhysicalAddressState((prevState) => ({
+        ...prevState,
+        address: updatedData.address,
+        postcode: updatedData.postcode,
+        city: updatedData.city,
+        state: updatedData.state,
+        country: 'India',
+      }));
+    } else if (title === Strings.SHIPPING_ADDRESS) {
+      setShippingAddressState((prevState) => ({
+        ...prevState,
+        address: updatedData.address,
+        postcode: updatedData.postcode,
+        city: updatedData.city,
+        state: updatedData.state,
+        country: 'India',
+      }));
+    }
 
     onAddressSaveDetails?.({
       ...physicalAddressState,

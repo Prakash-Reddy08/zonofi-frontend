@@ -59,26 +59,26 @@ export const CustomerFirmDetailsView: React.FC<
 
   useEffect(() => {
     const firmData = {
-      companyName: getSellerCustomer?.companyName || 'N.A',
-      spaceName: getSellerCustomer?.name || 'N.A',
-      companyEmail: getSellerCustomer?.email || 'N.A',
-      customerCode: getSellerCustomer?.distributorCode || 'N.A',
+      companyName: getSellerCustomer?.companyName || 'N.A.',
+      spaceName: getSellerCustomer?.name || 'N.A.',
+      companyEmail: getSellerCustomer?.email || 'N.A.',
+      customerCode: getSellerCustomer?.distributorCode || 'N.A.',
       companyPhone1: getSellerCustomer?.invite?.phone
         ? `+91 ${getSellerCustomer.invite.phone.slice(3)}`
-        : 'N.A',
+        : 'N.A.',
       companyPhone2: getSellerCustomer?.invite?.phone2
         ? `+91 ${getSellerCustomer.invite.phone2.slice(3)}`
-        : 'N.A',
+        : 'N.A.',
     };
     setFirmdetails(firmData);
 
     const firmOtherDetails = {
-      gstin: getSellerCustomer?.gstin || 'N.A',
-      cstnumber: getSellerCustomer?.CSTNumber || 'N.A',
-      dlNumber: getSellerCustomer?.dlNumber || 'N.A',
+      gstin: getSellerCustomer?.gstin || 'N.A.',
+      cstnumber: getSellerCustomer?.CSTNumber || 'N.A.',
+      dlNumber: getSellerCustomer?.dlNumber || 'N.A.',
       dlExpiry: getSellerCustomer?.dlExpiry
         ? moment(getSellerCustomer.dlExpiry).format('DD/MM/YYYY')
-        : 'N.A',
+        : 'N.A.',
     };
     setFirmLicense(firmOtherDetails);
   }, [getSellerCustomer, setFirmdetails, setFirmLicense]);
@@ -87,36 +87,36 @@ export const CustomerFirmDetailsView: React.FC<
     {
       icon: <SVGS.FirmName />,
       label: Strings.FIRM_NAME,
-      value: firmDetailsState?.companyName || 'N.A.',
+      value: firmDetailsState?.companyName,
       field: Strings.COMPANY_NAME,
     },
     {
       icon: <SVGS.FormCode />,
       label: Strings.CUSTOMER_NAME,
-      value: firmDetailsState?.spaceName || 'N.A.',
+      value: firmDetailsState?.spaceName,
       field: Strings.CUSTOMER_NAME,
     },
     {
       icon: <SVGS.FormCode />,
       label: Strings.CUSTOMER_CODE,
-      value: firmDetailsState?.customerCode || 'N.A.',
+      value: firmDetailsState?.customerCode,
       field: Strings.CUSTOMER_DETAILCODE,
     },
     {
       icon: <SVGS.FirmMail />,
       label: Strings.EMAIL_ID,
-      value: firmDetailsState?.companyEmail || 'N.A.',
+      value: firmDetailsState?.companyEmail,
       field: Strings.COMPANY_EMAIL,
     },
     {
       icon: <SVGS.FirmCall />,
       label: Strings.PHONE_NUMBER,
-      value: firmDetailsState?.companyPhone1 || 'N.A.',
+      value: firmDetailsState?.companyPhone1,
       field: Strings.COMPANY_PHONE1,
     },
     {
       label: `${Strings.PHONE_NUMBER} 2`,
-      value: firmDetailsState?.companyPhone2 || 'N.A.',
+      value: firmDetailsState?.companyPhone2,
       field: Strings.COMPANY_PHONE2,
     },
   ];
@@ -125,24 +125,24 @@ export const CustomerFirmDetailsView: React.FC<
     {
       icon: <SVGS.FirmGST />,
       label: Strings.GST_NO,
-      value: firmLicenseState?.gstin || 'N.A.',
+      value: firmLicenseState?.gstin,
       field: Strings.GST_IN,
     },
     {
       icon: <SVGS.FirmCST />,
       label: Strings.CST_NUMBER,
-      value: firmLicenseState?.cstnumber || 'N.A.',
+      value: firmLicenseState?.cstnumber,
       field: Strings.CSTNUMBER,
     },
     {
       icon: <SVGS.FirmDL />,
       label: Strings.LICENSE_NUMBER,
-      value: firmLicenseState?.dlNumber || 'N.A.',
+      value: firmLicenseState?.dlNumber,
       field: Strings.DLNUMBER,
     },
     {
       label: Strings.LICENSE_DATE,
-      value: firmLicenseState?.dlExpiry || 'N.A.',
+      value: firmLicenseState?.dlExpiry,
       field: Strings.DLEXPIRY,
     },
   ];
@@ -168,23 +168,25 @@ export const CustomerFirmDetailsView: React.FC<
     },
   ];
 
-  const onSaveDetails = (updatedData: any) => {
-    setFirmdetails((prevState) => ({
-      ...prevState,
-      companyName: updatedData.companyName,
-      customerCode: updatedData.customerCode,
-      companyEmail: updatedData.companyEmail,
-      companyPhone1: updatedData.companyPhone1,
-      companyPhone2: updatedData.companyPhone2,
-    }));
-
-    setFirmLicense((prevState) => ({
-      ...prevState,
-      gstin: updatedData.gstin,
-      cstnumber: updatedData.cstnumber,
-      dlNumber: updatedData.dlNumber,
-      dlExpiry: updatedData.dlExpiry,
-    }));
+  const onSaveDetails = (updatedData: any, title: string) => {
+    if (title === Strings.FIRM_DETAILS) {
+      setFirmdetails((prevState) => ({
+        ...prevState,
+        companyName: updatedData.companyName,
+        customerCode: updatedData.customerCode,
+        companyEmail: updatedData.companyEmail,
+        companyPhone1: updatedData.companyPhone1,
+        companyPhone2: updatedData.companyPhone2,
+      }));
+    } else if (title === Strings.LICENCSE_DETAILS) {
+      setFirmLicense((prevState) => ({
+        ...prevState,
+        gstin: updatedData.gstin,
+        cstnumber: updatedData.cstnumber,
+        dlNumber: updatedData.dlNumber,
+        dlExpiry: updatedData.dlExpiry,
+      }));
+    }
 
     onFirmSaveDetails?.({ ...firmDetailsState, ...firmLicenseState });
   };

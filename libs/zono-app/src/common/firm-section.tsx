@@ -15,7 +15,7 @@ interface FirmSectionProps {
   data: any[];
   editMode: boolean;
   setEditMode: (editMode: boolean) => void;
-  onSave: (updatedData: any) => void;
+  onSave: (updatedData: any, title?: string) => void;
   fieldError: any;
   setFieldState: (state: any) => void;
   setErrorMessage: (key: string, msg: string) => void;
@@ -51,7 +51,7 @@ export const FirmSection = ({
   const inputRef = useRef<AnimatedTextInputRef>();
 
   const handleSave = () => {
-    onSave(state);
+    onSave(state, title);
   };
 
   return (
@@ -126,7 +126,7 @@ export const FirmSection = ({
                         ? !nonEditableFields?.includes(option.label)
                         : true
                     }
-                    value={option.value}
+                    value={option.value === 'N.A.' ? '' : option.value}
                     label={` ${option.label} `}
                     onChangeText={(text) => {
                       setFieldState((prev: any) => ({
