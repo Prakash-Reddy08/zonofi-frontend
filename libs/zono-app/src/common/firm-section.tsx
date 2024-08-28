@@ -51,6 +51,7 @@ export const FirmSection = ({
   const inputRef = useRef<AnimatedTextInputRef>();
 
   const handleSave = () => {
+    setEditMode(false);
     onSave(state, title);
   };
 
