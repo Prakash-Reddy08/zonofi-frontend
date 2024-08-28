@@ -37,6 +37,7 @@ export interface SendPriceListTableProps {
   currentStep: number;
   setSelectedPriceListItem: (val: PriceListItemForPayload[]) => void;
   selectedPriceListItem: PriceListItemForPayload[];
+  searchPriceListAPI: any;
 }
 
 export default function SendPriceListTable(props: SendPriceListTableProps) {
@@ -48,14 +49,14 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
     currentStep,
     selectedPriceListItem,
     setSelectedPriceListItem,
+    searchPriceListAPI
   } = props;
   const [productData, setProductData] = useState<PriceListItemForPayload[]>([]);
   const [pageNo, setPageNo] = useState(1);
   const [activeRowInput, setActiveRowInput] = useState<number>(0);
   const [customerProductsAPI, customerProductsAPIResponse] =
     useGetCfaProductsListMutation();
-  const [searchPriceListAPI, searchPriceListAPIResponse] =
-    usePriceListSearchMutation();
+  
 
   const { theme } = React.useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
