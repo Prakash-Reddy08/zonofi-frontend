@@ -49,14 +49,13 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
     currentStep,
     selectedPriceListItem,
     setSelectedPriceListItem,
-    searchPriceListAPI
+    searchPriceListAPI,
   } = props;
   const [productData, setProductData] = useState<PriceListItemForPayload[]>([]);
   const [pageNo, setPageNo] = useState(1);
   const [activeRowInput, setActiveRowInput] = useState<number>(0);
   const [customerProductsAPI, customerProductsAPIResponse] =
     useGetCfaProductsListMutation();
-  
 
   const { theme } = React.useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -155,12 +154,12 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
     checkboxData
   );
 
-  const getString = (text: string) => {
+  const getString = (text: string, fontSize?: string) => {
     return (
       <span
         style={{
           ...theme.fontConfig.regular,
-          fontSize: '14px',
+          fontSize: fontSize || '14px',
           color: '#1D1D22',
         }}
       >
@@ -266,10 +265,10 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
       );
 
       data.push({
-        sNo: i + 1,
+        sNo: getString((i + 1).toString(), '12px'),
         productVariantId: currentItems[i].productVariantId,
         productTitle: {
-          title: getString(currentItems[i].name),
+          title: getString(currentItems[i].name, '12px'),
           image: tableConfig['productTitle'].isCheckboxField && (
             <img
               alt="img"
@@ -396,6 +395,19 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
     }
   }, [customerProductsAPIResponse]);
 
+  const tableTtitle =
+    currentStep === 0
+      ? 'Select Products'
+      : currentStep === 1
+      ? 'Set Pricing'
+      : '';
+  const SubTitle =
+    currentStep === 0
+      ? 'Please select the products you want to send to the customer.'
+      : currentStep === 1
+      ? 'Set the buying price for the selected products below, or you can choose to keep it the same.'
+      : '';
+
   return (
     <>
       <div
@@ -406,10 +418,10 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
         <CustomHeader
           left={['heading']}
           right={currentStep === 0 ? ['search', 'filter'] : []}
-          heading={{ text: 'Select Products', fontSize: 16 }}
+          heading={{ text: tableTtitle, fontSize: 16 }}
           customHeight={50}
           subHeading={{
-            text: 'Please select the products you want to send to the customer.',
+            text: SubTitle,
             fontSize: 12,
             textColor: '#676769',
           }}

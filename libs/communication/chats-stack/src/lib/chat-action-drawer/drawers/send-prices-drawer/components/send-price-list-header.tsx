@@ -39,6 +39,17 @@ export default function SendPriceListHeader(props: SendPriceListHeaderProps) {
   ];
   return (
     <div className="chat-acion-send-price-list-header">
+      {stepsArray[currentStep] !== 'Select Products' && (
+        <div
+          onClick={() => {
+            if (currentStep === 2 || currentStep === 1) {
+              setCurrentStep(currentStep - 1);
+            }
+          }}
+        >
+          <COMMS_SVGS.RightArrow style={{ rotate: '180deg', height:'24px' }} width={18} />
+        </div>
+      )}
       <div style={{ display: 'flex', flexDirection: 'column' }}>
         <div
           className="title"
@@ -48,17 +59,6 @@ export default function SendPriceListHeader(props: SendPriceListHeaderProps) {
             alignItems: 'center',
           }}
         >
-          {stepsArray[currentStep] !== 'Select Products' && (
-            <div
-              onClick={() => {
-                if (currentStep === 2 || currentStep === 1) {
-                  setCurrentStep(currentStep - 1);
-                }
-              }}
-            >
-              <COMMS_SVGS.RightArrow style={{ rotate: '180deg' }} width={18} />
-            </div>
-          )}
           <span className="semi-bold-16">Send Prices to</span>
           <span className="sub-heading semi-bold-16">
             <Avatar size="mini" title={channelName} id={id} emojiId={emojiId} />
