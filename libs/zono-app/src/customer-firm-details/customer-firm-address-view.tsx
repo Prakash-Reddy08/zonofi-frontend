@@ -5,13 +5,14 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { FirmSection, formatAddress, Strings, SVGS } from '@zonofi/zono-app';
+import { camelCase, startCase } from 'lodash';
 
 interface PhysicalAddress {
   address: string | null;
   postcode: string | null;
   city: string | null;
   state: string | null;
-  physicalAddress?: {
+  physicalAddress: {
     address1: string;
     address2: string;
   };
@@ -22,7 +23,7 @@ interface ShippingAddress {
   shippingPostcode: string | null;
   shippingCity: string | null;
   shippingState: string | null;
-  physicalAddress?: {
+  physicalShippingAddress: {
     address1: string;
     address2: string;
   };
@@ -66,6 +67,10 @@ export const CustomerFirmAddressView: React.FC<
 
   useEffect(() => {
     const physicalAddress = {
+      physicalAddress: {
+        address1: getSellerCustomer?.physicalAddress?.address1 || 'N.A.',
+        address2: getSellerCustomer?.physicalAddress?.address2 || 'N.A.',
+      },
       address: formatAddress(getSellerCustomer?.physicalAddress) || 'N.A.',
       postcode: getSellerCustomer?.postalCode || 'N.A.',
       city: getSellerCustomer?.cityName || 'N.A.',
@@ -79,6 +84,10 @@ export const CustomerFirmAddressView: React.FC<
       address2: getSellerCustomer?.shippingAddress?.shippingAddress2,
     };
     const shippingAddress = {
+      physicalShippingAddress: {
+        address1: mainShippingAddress?.address1 || 'N.A.',
+        address2: mainShippingAddress?.address2 || 'N.A.',
+      },
       shippingAddress: formatAddress(mainShippingAddress) || 'N.A.',
       shippingPostcode: getSellerCustomer?.shippingAddress?.pincode || 'N.A.',
       shippingCity: getSellerCustomer?.shippingAddress?.city || 'N.A.',
@@ -100,19 +109,17 @@ export const CustomerFirmAddressView: React.FC<
         shippingPostcode: physicalAddressState.postcode,
         shippingCity: physicalAddressState.city,
         shippingState: physicalAddressState.state,
+        physicalShippingAddress: {
+          address1: physicalAddressState?.physicalAddress?.address1,
+          address2: physicalAddressState?.physicalAddress?.address2,
+        },
       });
     } else if (!isAddressSame) {
       setShippingAddressState(originalShippingAddress);
     }
   }, [isAddressSame, physicalAddressState, originalShippingAddress]);
 
-  const physicalAddressDetails = [
-    {
-      icon: <SVGS.FirmAddress />,
-      label: Strings.ADDRESS,
-      value: physicalAddressState?.address,
-      field: Strings.ADDRESS.toLowerCase(),
-    },
+  const commonPhysicalAddressDetails = [
     {
       label: Strings.PIN_CODE,
       value: physicalAddressState?.postcode,
@@ -130,13 +137,32 @@ export const CustomerFirmAddressView: React.FC<
     },
   ];
 
-  const shippingAddressDetails = [
-    {
-      icon: <SVGS.FirmAddress />,
-      label: Strings.ADDRESS,
-      value: shippingAddressState?.shippingAddress,
-      field: Strings.ADDRESS.toLowerCase(),
-    },
+  //physicalAddressDetails
+  const physicalAddressDetails = editPhysicalAddress
+    ? [
+        {
+          label: startCase(camelCase(Strings.ADDRESS1)),
+          value: physicalAddressState?.physicalAddress.address1,
+          field: Strings.ADDRESS1,
+        },
+        {
+          label: startCase(camelCase(Strings.ADDRESS2)),
+          value: physicalAddressState?.physicalAddress.address2,
+          field: Strings.ADDRESS2,
+        },
+        ...commonPhysicalAddressDetails,
+      ]
+    : [
+        {
+          icon: <SVGS.FirmAddress />,
+          label: Strings.ADDRESS,
+          value: physicalAddressState?.address,
+          field: Strings.ADDRESS.toLowerCase(),
+        },
+        ...commonPhysicalAddressDetails,
+      ];
+
+  const commonShippingAddressDetails = [
     {
       label: Strings.PIN_CODE,
       value: shippingAddressState?.shippingPostcode,
@@ -153,6 +179,31 @@ export const CustomerFirmAddressView: React.FC<
       field: Strings.STATE.toLowerCase(),
     },
   ];
+
+  //shippingAddressDetails
+  const shippingAddressDetails = editShippingAddress
+    ? [
+        {
+          label: startCase(camelCase(Strings.ADDRESS1)),
+          value: shippingAddressState?.physicalShippingAddress.address1,
+          field: Strings.ADDRESS1,
+        },
+        {
+          label: startCase(camelCase(Strings.ADDRESS2)),
+          value: shippingAddressState?.physicalShippingAddress.address2,
+          field: Strings.ADDRESS2,
+        },
+        ...commonShippingAddressDetails,
+      ]
+    : [
+        {
+          icon: <SVGS.FirmAddress />,
+          label: Strings.ADDRESS,
+          value: shippingAddressState?.shippingAddress,
+          field: Strings.ADDRESS.toLowerCase(),
+        },
+        ...commonShippingAddressDetails,
+      ];
 
   const firmSections = [
     {
@@ -179,6 +230,8 @@ export const CustomerFirmAddressView: React.FC<
   ];
 
   const onSaveDetails = (updatedData: any, title: string) => {
+    const handleAddressValue = (value: string) => value === 'N.A.' ? '' : value;
+
     if (title === Strings.PHYSICAL_ADDRESS) {
       setPhysicalAddressState((prevState) => ({
         ...prevState,
@@ -187,6 +240,10 @@ export const CustomerFirmAddressView: React.FC<
         city: updatedData.city,
         state: updatedData.state,
         country: 'India',
+        physicalAddress: {
+          address1: updatedData.address1,
+          address2: updatedData.address2,
+        },
       }));
     } else if (title === Strings.SHIPPING_ADDRESS) {
       setShippingAddressState((prevState) => ({
@@ -196,6 +253,10 @@ export const CustomerFirmAddressView: React.FC<
         shippingCity: updatedData.city,
         shippingState: updatedData.state,
         country: 'India',
+        physicalShippingAddress: {
+          address1: updatedData.address1,
+          address2: updatedData.address2,
+        },
       }));
     }
 

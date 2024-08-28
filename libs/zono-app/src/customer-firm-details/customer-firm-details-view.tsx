@@ -94,7 +94,7 @@ export const CustomerFirmDetailsView: React.FC<
       icon: <SVGS.FormCode />,
       label: Strings.CUSTOMER_NAME,
       value: firmDetailsState?.spaceName,
-      field: Strings.CUSTOMER_NAME,
+      field: Strings.CUSTOMER_NAME_LABEL,
     },
     {
       icon: <SVGS.FormCode />,
@@ -173,6 +173,7 @@ export const CustomerFirmDetailsView: React.FC<
       setFirmdetails((prevState) => ({
         ...prevState,
         companyName: updatedData.companyName,
+        spaceName: updatedData.spaceName,
         customerCode: updatedData.customerCode,
         companyEmail: updatedData.companyEmail,
         companyPhone1: updatedData.companyPhone1,
