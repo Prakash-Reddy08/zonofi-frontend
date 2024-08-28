@@ -124,17 +124,17 @@ export const FirmSection = ({
                       isAddressSame
                         ? false
                         : !isEmpty(nonEditableFields)
-                        ? !nonEditableFields?.includes(option.label)
+                        ? !nonEditableFields?.includes(option?.label)
                         : true
                     }
-                    value={option.value === 'N.A.' ? '' : option.value}
-                    label={` ${option.label} `}
+                    value={option?.value === 'N.A.' ? '' : option?.value}
+                    label={` ${option?.label} `}
                     onChangeText={(text) => {
                       setFieldState((prev: any) => ({
                         ...prev,
-                        [option.field]: text,
+                        [option?.field]: text,
                       }));
-                      setErrorMessage(option?.field, '');
+                      setErrorMessage?.(option?.field, '');
                     }}
                     maxLength={undefined}
                     containerStyle={[globalStyles.width100]}
@@ -145,8 +145,8 @@ export const FirmSection = ({
                     textFontStyle={globalStyles.ttHovesMedium16}
                   />
                 </View>
-                {fieldError[option.field]?.isShow &&
-                  fieldError[option.field]?.msg && (
+                {fieldError?.[option?.field]?.isShow &&
+                  fieldError?.[option?.field]?.msg && (
                     <View style={[globalStyles.pH20]} key={`error-${index}`}>
                       <Text
                         style={[
@@ -154,14 +154,14 @@ export const FirmSection = ({
                           globalStyles.ttHovesMedium14,
                         ]}
                       >
-                        {fieldError[option.field]?.msg}
+                        {fieldError?.[option?.field]?.msg}
                       </Text>
                     </View>
                   )}
               </>
             );
           } else {
-            if (condition.includes(option.label)) {
+            if (condition?.includes(option?.label)) {
               return index === 1 ? (
                 <RowInputFields
                   key={index}
