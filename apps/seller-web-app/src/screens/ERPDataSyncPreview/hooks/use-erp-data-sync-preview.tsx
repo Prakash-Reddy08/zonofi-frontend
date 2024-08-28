@@ -194,9 +194,6 @@ export const useERPDataSyncPreview = (
     }
   }, [erpBatchDetailsAPIResponse]);
 
-  console.log('steps: ', steps);
-  console.log('activeStep: ', activeStep);
-
   return {
     steps,
     activeStep,

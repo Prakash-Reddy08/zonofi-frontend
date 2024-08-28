@@ -13,7 +13,7 @@ import Footer from './footer';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ERPDataSyncLedgerConfig } from '../configs/ledger';
 import { getFormattedAmount } from '@zonofi/common';
-import { MappingStatusTag } from './mapping-status-tag';
+import { MappingStatusTag } from '../common/mapping-status-tag';
 import {
   BulkImportDataRecord,
   ErrorVariants,
@@ -127,6 +127,12 @@ export const Ledger: React.FC<LedgerProps> = ({
 
   const getColumnData = () => {
     return getLedgerPreviewAPIResponse?.data?.records?.map((item, index) => {
+      let isEdited = editedRecords?.[item?.id];
+
+      if (isEdited) {
+        item = editedRecords[item?.id];
+      }
+
       return {
         sNo: index + 1,
         updateData: renderCheckbox(item),
@@ -145,7 +151,7 @@ export const Ledger: React.FC<LedgerProps> = ({
   };
 
   const mappedValue = useMemo(() => {
-    return updateRecordAPIResponse?.data?.records?.filter((i) => {
+    return getLedgerPreviewAPIResponse?.data?.records?.filter((i) => {
       let isEdited = editedRecords?.[i?.id];
 
       if (isEdited) {
@@ -154,7 +160,7 @@ export const Ledger: React.FC<LedgerProps> = ({
 
       return i?.mapping_selected && i?.mapping_selected?.length !== 0;
     })?.length;
-  }, [updateRecordAPIResponse, editedRecords]);
+  }, [getLedgerPreviewAPIResponse, editedRecords]);
 
   const isModalBtnDisable = useMemo(() => {
     return updateRecordAPIResponse?.isLoading;
