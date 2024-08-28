@@ -72,10 +72,10 @@ export type MessageActionKeys =
   | 'forward'
   | 'issue'
   | 'delete'
-  //   | 'edit'
-  //   | 'star'
-  //   | 'pin'
   | 'parse';
+//   | 'edit'
+//   | 'star'
+//   | 'pin'
 
 export interface MessageActionProps {
   actions: MessageActionInterface[];
