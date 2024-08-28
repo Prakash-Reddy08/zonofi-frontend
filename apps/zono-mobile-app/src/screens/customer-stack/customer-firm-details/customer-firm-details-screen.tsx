@@ -58,7 +58,25 @@ export const CustomerFirmDetailsScreen: React.FC<
   const ThirdRoute = () => {
     return (
       <>
-        <CustomerFirmCFAsDivisionView />
+        <CustomerFirmCFAsDivisionView
+          onCfasDivisionSave={(cfasDivisionSave) =>
+            console.log('cfasDivisionSave----->', cfasDivisionSave)
+          }
+          onCfasDivisionRemove={(onCfasDivisionRemove) =>
+            console.log('onCfasDivisionRemove----->', onCfasDivisionRemove)
+          }
+        />
+        <CustomerCFAsDivisionSelectionModal
+          ref={customerCFAsSelectionModalRef}
+          onBackdropPress={() => customerCFAsSelectionModalRef.current?.close()}
+          onClose={() => customerCFAsSelectionModalRef.current?.close()}
+          onPreviewButtonPress={(selectedItems) => {
+            customerCFAsSelectionModalRef.current?.close();
+            navigation.navigate(ZONOAPPROUTES.CUSTOMER_CFA_PREVIEW_SCREEN, {
+              data: selectedItems,
+            });
+          }}
+        />
         <FloatingButton
           iconComponent={
             <Icon
@@ -122,21 +140,11 @@ export const CustomerFirmDetailsScreen: React.FC<
           headerText: Strings.CUSTOMER_FIRM_DETAILS,
           showNavigator: true,
           headerTextWidth: ACTUAL_WIDTH * 0.7,
+          truncateText: false,
         }}
         viewBackgroundColor={colors['lightTheme'].background}
         headerTransparentOnScroll={headerTransparentOnScroll}
         initialPagePosition={initialPage}
-      />
-      <CustomerCFAsDivisionSelectionModal
-        ref={customerCFAsSelectionModalRef}
-        onBackdropPress={() => customerCFAsSelectionModalRef.current?.close()}
-        onClose={() => customerCFAsSelectionModalRef.current?.close()}
-        onPreviewButtonPress={(selectedItems) => {
-          customerCFAsSelectionModalRef.current?.close();
-          navigation.navigate(ZONOAPPROUTES.CUSTOMER_CFA_PREVIEW_SCREEN, {
-            data: selectedItems,
-          });
-        }}
       />
     </SafeAreaView>
   );

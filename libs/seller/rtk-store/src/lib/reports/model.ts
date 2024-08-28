@@ -374,6 +374,7 @@ export interface CustomerCfaReportResponse {
   customers: Customers[];
   fulfillments: Fulfillments[];
   endRecord: number;
+  reportId: string;
   percentOrderCountIncrease: number;
   percentCfaIncrease: number;
   percentSkuIncrease: number;
@@ -427,4 +428,21 @@ export interface LedgerSummaryReportsResponse {
 
 export enum ReportModule {
   CUSTOMER_CFA_REPORT = 'Customer Cfa Report',
+}
+
+export enum FrequencyEnum {
+  SELECT = 'Select',
+  DAILY = "Daily",
+  WEEKLY = "Weekly",
+  MONTHLY = "Monthly",
+}
+
+export enum Days {
+  SUNDAY = 'Sunday', 
+  MONDAY = 'Monday', 
+  TUSEDAY = 'Tuesday', 
+  WEDNESDAY = 'Wednesday', 
+  THURSDAY = 'Thursday', 
+  FRIDAY = 'Friday',
+  SATURDAY =  'Saturday',
 }

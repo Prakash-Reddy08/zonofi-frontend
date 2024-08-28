@@ -17,6 +17,7 @@ import {
   useAppSelector,
   usePublishToBotMutation,
   getUserInviteId,
+  closeChatActionDrawer,
 } from '@zonofi/seller-rtk-store';
 import uuid from 'react-native-uuid';
 
@@ -57,7 +58,7 @@ export const ChatDrawerForCreateOrderInputText = <T,>({
           type: MultiToastType.SUCCESS,
         })
       );
-      onCloseDrawer();
+      dispatch(closeChatActionDrawer());
     }
   }, [postBotMessageAPIResponse]);
 

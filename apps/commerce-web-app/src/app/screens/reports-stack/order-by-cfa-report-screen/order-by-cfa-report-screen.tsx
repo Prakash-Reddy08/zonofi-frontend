@@ -8,7 +8,7 @@ import {
   updateSearchKey,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { TableSkeleton } from '@zonofi/shared';
+import { SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
 import {
   ReportHeader,
   ReportsBaseLayout,
@@ -16,6 +16,8 @@ import {
   ReportSummaryCard,
   ReportsTableLayout,
   ReportList,
+  SchedulerDrawer,
+  ViewScheduler,
 } from 'commerce/reports-stack';
 
 import React from 'react';
@@ -50,6 +52,12 @@ export const OrderByCFAReportScreen: React.FC<
     setSortBy,
     sortDirection,
     setSortDirection,
+    setDrawerOpen,
+    drawerOpen,
+    theme,
+    reportId,
+    setViewSchedulersDrawerOpen,
+    viewSchedulersDrawerOpen,
   } = useReportsDataHook({
     reportType: 'CFA',
   });
@@ -81,7 +89,7 @@ export const OrderByCFAReportScreen: React.FC<
         >
           <CustomHeader
             left={['heading']}
-            right={['search', 'filter', 'calendar', 'break', 'pagination']}
+            right={['search', 'filter', 'calendar', 'scheduler', 'break', 'pagination']}
             heading={{
               text: 'Products',
             }}
@@ -106,6 +114,9 @@ export const OrderByCFAReportScreen: React.FC<
               pageSize: pageSize ?? 20,
               setPageSize: onSelectPage,
             }}
+            onScheduleOpen={() => {
+              setViewSchedulersDrawerOpen(true)
+            }}
             search={{
               renderSearchCard: renderSearchCard,
               handleKeyEnter: handleKeyEnter,
@@ -124,7 +135,26 @@ export const OrderByCFAReportScreen: React.FC<
             }}
           />
         </div>
-        <AppliedSmartFilterView />
+        <AppliedSmartFilterView
+          extraJSXElements={{
+            left: [
+              <div
+                className="schedule-report-button"
+                onClick={() => {
+                  setDrawerOpen(true);
+                }}
+              >
+                <img src={SHARED_SVGS.ScheduleIcon} alt="" />
+                <div
+                  style={theme.fontConfig.semiBold}
+                  className="schedule-report-text"
+                >
+                  Schedule Report
+                </div>
+              </div>,
+            ],
+          }}
+        />
         <div
           style={{
             height: '100vh',
@@ -148,6 +178,20 @@ export const OrderByCFAReportScreen: React.FC<
             />
           )}
         </div>
+        <SchedulerDrawer
+          setDrawerOpen={setDrawerOpen}
+          drawerOpen={drawerOpen}
+          reportType={'CFA'}
+          reportId={reportId}
+          setViewSchedulersDrawerOpen={setViewSchedulersDrawerOpen}
+        />
+        <ViewScheduler
+          setDrawerOpen={setViewSchedulersDrawerOpen}
+          drawerOpen={viewSchedulersDrawerOpen}
+          reportType={'CFA'}
+          reportId={reportId}
+          setCreateScheduleDrawerOpen={setDrawerOpen}
+        />
       </ReportsTableLayout>
     </ReportsBaseLayout>
   );

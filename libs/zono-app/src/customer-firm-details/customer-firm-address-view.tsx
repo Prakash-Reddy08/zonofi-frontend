@@ -104,17 +104,17 @@ export const CustomerFirmAddressView: React.FC<
     },
     {
       label: Strings.PIN_CODE,
-      value: physicalAddressState?.postcode ?? 'N.A.',
+      value: physicalAddressState?.postcode || 'N.A.',
       field: Strings.POST_CODE,
     },
     {
       label: Strings.CITY,
-      value: physicalAddressState?.city ?? 'N.A.',
+      value: physicalAddressState?.city || 'N.A.',
       field: Strings.CITY.toLowerCase(),
     },
     {
       label: Strings.STATE,
-      value: physicalAddressState?.state ?? 'N.A.',
+      value: physicalAddressState?.state || 'N.A.',
       field: Strings.STATE.toLowerCase(),
     },
   ];
@@ -128,17 +128,17 @@ export const CustomerFirmAddressView: React.FC<
     },
     {
       label: Strings.PIN_CODE,
-      value: shippingAddressState?.postcode ?? 'N.A.',
+      value: shippingAddressState?.postcode || 'N.A.',
       field: Strings.POST_CODE,
     },
     {
       label: Strings.CITY,
-      value: shippingAddressState?.city ?? 'N.A.',
+      value: shippingAddressState?.city || 'N.A.',
       field: Strings.CITY.toLowerCase(),
     },
     {
       label: Strings.STATE,
-      value: shippingAddressState?.state ?? 'N.A.',
+      value: shippingAddressState?.state || 'N.A.',
       field: Strings.STATE.toLowerCase(),
     },
   ];

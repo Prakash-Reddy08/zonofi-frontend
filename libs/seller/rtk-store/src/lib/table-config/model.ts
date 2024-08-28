@@ -757,6 +757,13 @@ export type CustomerPaymentsColumnKey =
   | 'amount'
   | 'status';
 
+export type SchedulerColumnKey = 
+  | 'scheduleName'
+  | 'frequency'
+  | 'sentToTeamMembers'
+  | 'status'
+  | 'action';
+
 export type CfaPaymentsColumnKey = CustomerPaymentsColumnKey | 'customerName';
 
 export type PrincipalPaymentsColumnKey = CfaPaymentsColumnKey;
@@ -1119,8 +1126,8 @@ export type TableKey =
   | 'customerReports'
   | 'principalReports' 
   | 'customerOrderReport'
-  | 'cfaOrderReport' 
-  ;
+  | 'cfaOrderReport'
+  | 'scheduler';
 
 export type BankAccountColumnKey =
   | 'bankName'

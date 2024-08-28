@@ -1,0 +1,204 @@
+import React, { useContext, useState } from 'react';
+import { ThemeContext } from '@zonofi/shared';
+import {
+  MessageType,
+  MultiToastType,
+  PriceListMessageItem,
+  ProductVariants,
+  actionToastContent,
+  closeChatActionDrawer,
+  dispatch,
+  getChatActionDrawer,
+  getCurrentChannel,
+  getUserInviteId,
+  getWorkspaceId,
+  updateActionToastData,
+  useAppSelector,
+  usePriceListSearchMutation,
+  usePublishToBotMutation,
+} from '@zonofi/seller-rtk-store';
+import uuid from 'react-native-uuid';
+
+import { DrawerWrapperNew } from '@zonofi/ui-components';
+import SendPriceListHeader from './components/send-price-list-header';
+import SendPriceListTable from './components/send-price-list-table';
+import SendPriceListFooter from './components/send-price-list-footer';
+import './chat-action-send-price-list-drawer.scss';
+import { SendPriceListConfigurationBody } from './components/send-price-list-configuration-body';
+import moment from 'moment';
+
+interface ProductsList extends ProductVariants {
+  newPrice?: string;
+}
+
+export interface PriceListItemForPayload {
+  productVariantId: number;
+  name: string;
+  ptr: number;
+  pts: number;
+}
+
+interface ChatActionNoteOption {
+  id: string;
+  label: string;
+}
+interface ChatActionPricesDrawerProps {
+  publishMessage: (
+    type: MessageType,
+    data: PriceListMessageItem[],
+    text?: string,
+    isBot?: boolean,
+    onSuccess?: () => void
+  ) => void;
+  suggestions: string[];
+}
+
+const NOTE_OPTIONS: ChatActionNoteOption[] = [
+  { id: '1', label: 'Order today to avail at this prices' },
+  { id: '2', label: 'Order more quantity to avail offers' },
+  { id: '3', label: 'Logistic charges will be applied' },
+  {
+    id: '4',
+    label: 'Logistic and Labour charges will be applied',
+  },
+  { id: 'custom', label: 'Custom note' },
+];
+
+const initialState = {
+  activeStep: 'Select Products',
+  totalSelectedItem: 0,
+};
+
+export const ChatActionSendPriceListDrawer: React.FC<
+  ChatActionPricesDrawerProps
+> = ({ publishMessage, suggestions }) => {
+  const [priceStateData, setPriceState] = useState(initialState);
+  const [currentStep, setCurrentStep] = useState(0);
+  const [expiryDate, setExpiryDate] = useState<any>('');
+
+  const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
+  const [searchPriceListAPI, searchPriceListAPIResponse] =
+    usePriceListSearchMutation();
+
+  const actionDrawer = useAppSelector(getChatActionDrawer);
+  const { theme } = useContext(ThemeContext);
+  const currentChannel = useAppSelector(getCurrentChannel);
+  const { id, channelName, emojiId, customerId } = currentChannel || {};
+  const [selectedOption, setSelectedOption] = useState<string[]>([]);
+  const [isGlobal, setIsGlobal] = React.useState(false);
+
+  const [selectedPriceListItem, setSelectedPriceItem] = useState<
+    PriceListItemForPayload[]
+  >([]);
+
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
+  const userInviteId = useAppSelector(getUserInviteId);
+
+  const onCloseActionDrawer = () => {
+    dispatch(closeChatActionDrawer());
+  };
+
+  const onChange = (key: string, value: any) => {
+    setPriceState((prevState) => {
+      return {
+        ...prevState,
+        [key]: value,
+      };
+    });
+  };
+
+  console.log(selectedPriceListItem, 'priceState priceState ================>');
+
+  React.useEffect(() => {
+    if (postBotMessageAPIResponse.isSuccess) {
+      const actionToastContentData = actionToastContent({
+        actionPerformed: 'sent',
+        entity: 'price list',
+      });
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: actionToastContentData.title,
+          description: actionToastContentData.description,
+          type: MultiToastType.SUCCESS,
+        })
+      );
+      onCloseActionDrawer();
+    }
+  }, [postBotMessageAPIResponse]);
+
+  return (
+    <DrawerWrapperNew onClose={onCloseActionDrawer} open={actionDrawer?.open}>
+      <div className="chat-drawer-main" style={{ overflow: 'hidden' }}>
+        <SendPriceListHeader
+          priceStateData={priceStateData}
+          onChange={onChange}
+          currentStep={currentStep}
+          setCurrentStep={setCurrentStep}
+        />
+        {currentStep !== 2 ? (
+          <SendPriceListTable
+            priceStateData={priceStateData}
+            onChange={onChange}
+            selectedOption={selectedOption}
+            setSelectedOption={setSelectedOption}
+            setSelectedPriceListItem={setSelectedPriceItem}
+            selectedPriceListItem={selectedPriceListItem}
+            currentStep={currentStep}
+            searchPriceListAPI={searchPriceListAPI}
+          />
+        ) : (
+          <SendPriceListConfigurationBody
+            isGlobal={isGlobal}
+            setIsGlobal={setIsGlobal}
+            onChangeDate={(date) => {
+              setExpiryDate(date);
+            }}
+          />
+        )}
+        {selectedPriceListItem?.length > 0 && (
+          <SendPriceListFooter
+            numberOfSelectedProducts={selectedPriceListItem?.length}
+            onContinue={() => {
+              currentStep < 2 && setCurrentStep(currentStep + 1);
+              if (currentStep === 2) {
+                const formData = new FormData();
+                formData.append(
+                  'activity',
+                  JSON.stringify({
+                    type: 'send_price_list',
+                    intent: 'price_list',
+                    conversation: { id: uuid.v4() },
+                    channelId: currentChannel?.id,
+                    inviteId: currentChannel?.customerId,
+                    workspaceId: sellerWorkspaceId,
+                    sellerInviteId: userInviteId,
+                    text: 'send PriceList Request',
+                    sendPriceListRequest: {
+                      startDate: moment().format('DD-MM-YYYY'),
+                      endDate: moment(expiryDate).format('DD-MM-YYYY'),
+                      globalPriceListId:
+                        searchPriceListAPIResponse?.data?.priceList
+                          ?.globalPriceListId,
+                      exclusivePriceListId:
+                        searchPriceListAPIResponse?.data?.priceList
+                          ?.exclusivePriceListId,
+                      inviteId: currentChannel?.customerId,
+                      cfaIds: [],
+                      priceListItems: selectedPriceListItem,
+                      isGlobal: true,
+                    },
+                  })
+                );
+                postBotMessage({
+                  sellerInviteId: userInviteId,
+                  body: { formData, sellerWorkspaceId },
+                });
+              }
+            }}
+          />
+        )}
+      </div>
+    </DrawerWrapperNew>
+  );
+};

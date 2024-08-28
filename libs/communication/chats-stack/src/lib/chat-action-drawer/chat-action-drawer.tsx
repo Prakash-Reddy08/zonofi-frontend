@@ -26,6 +26,7 @@ import {
   ChatDrawerForCreateOrder,
   ChatDrawerForSendTemplate,
   ChatDrawerForCreateCampaign,
+  ChatActionSendPriceListDrawer,
 } from './drawers';
 import './chat-action-drawer.scss';
 import { ChatActionType, MessagePayload } from '@zonofi/common';
@@ -151,6 +152,13 @@ export const ChatActionDrawer: React.FC = () => {
       return <ChatDrawerForSendTemplate publishMessage={onPublishMessage} />;
     case ChatActionType.REVIEW_PAYMENT_INVOICE:
       return <ChatActionReviewInvoiceDrawer />;
+    case ChatActionType.SEND_PRICE_LIST:
+      return (
+        <ChatActionSendPriceListDrawer
+          suggestions={suggestions ?? ['']}
+          publishMessage={onPublishMessage}
+        />
+      );
     default:
       return null;
   }

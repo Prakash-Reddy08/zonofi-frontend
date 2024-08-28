@@ -81,7 +81,7 @@ export const CustomerFirmDetailsView: React.FC<
         : 'N.A',
     };
     setFirmLicense(firmOtherDetails);
-  }, [getSellerCustomer]);
+  }, [getSellerCustomer, setFirmdetails, setFirmLicense]);
 
   const firmDetails = [
     {
@@ -99,24 +99,24 @@ export const CustomerFirmDetailsView: React.FC<
     {
       icon: <SVGS.FormCode />,
       label: Strings.CUSTOMER_CODE,
-      value: firmDetailsState?.customerCode ?? 'N.A.',
+      value: firmDetailsState?.customerCode || 'N.A.',
       field: Strings.CUSTOMER_DETAILCODE,
     },
     {
       icon: <SVGS.FirmMail />,
       label: Strings.EMAIL_ID,
-      value: firmDetailsState?.companyEmail ?? 'N.A.',
+      value: firmDetailsState?.companyEmail || 'N.A.',
       field: Strings.COMPANY_EMAIL,
     },
     {
       icon: <SVGS.FirmCall />,
       label: Strings.PHONE_NUMBER,
-      value: firmDetailsState?.companyPhone1 ?? 'N.A.',
+      value: firmDetailsState?.companyPhone1 || 'N.A.',
       field: Strings.COMPANY_PHONE1,
     },
     {
       label: `${Strings.PHONE_NUMBER} 2`,
-      value: firmDetailsState?.companyPhone2 ?? 'N.A.',
+      value: firmDetailsState?.companyPhone2 || 'N.A.',
       field: Strings.COMPANY_PHONE2,
     },
   ];
@@ -125,24 +125,24 @@ export const CustomerFirmDetailsView: React.FC<
     {
       icon: <SVGS.FirmGST />,
       label: Strings.GST_NO,
-      value: firmLicenseState?.gstin ?? 'N.A.',
+      value: firmLicenseState?.gstin || 'N.A.',
       field: Strings.GST_IN,
     },
     {
       icon: <SVGS.FirmCST />,
       label: Strings.CST_NUMBER,
-      value: firmLicenseState?.cstnumber ?? 'N.A.',
+      value: firmLicenseState?.cstnumber || 'N.A.',
       field: Strings.CSTNUMBER,
     },
     {
       icon: <SVGS.FirmDL />,
       label: Strings.LICENSE_NUMBER,
-      value: firmLicenseState?.dlNumber ?? 'N.A.',
+      value: firmLicenseState?.dlNumber || 'N.A.',
       field: Strings.DLNUMBER,
     },
     {
       label: Strings.LICENSE_DATE,
-      value: firmLicenseState?.dlExpiry ?? 'N.A.',
+      value: firmLicenseState?.dlExpiry || 'N.A.',
       field: Strings.DLEXPIRY,
     },
   ];

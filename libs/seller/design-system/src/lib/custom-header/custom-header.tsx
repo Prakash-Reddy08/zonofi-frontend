@@ -8,6 +8,7 @@ import {
   ThemeContext,
   NewSwitchTabs,
   globalStyles,
+  SHARED_SVGS,
 } from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
@@ -33,6 +34,7 @@ import AddMembersButton from './add-members-button';
 import './custom-header.css';
 import { Tooltip } from '@mui/material';
 import { ColumnFilter } from '../column-filter/column-filter';
+import { Hoverable } from 'react-native-web-hover';
 
 export type HeaderFeatures =
   | 'heading'
@@ -52,7 +54,8 @@ export type HeaderFeatures =
   | 'customComponent'
   | 'allDivisions'
   | 'text'
-  | 'download';
+  | 'download'
+  | 'scheduler';
 
 export type AddMembersContent = { entity: string; onClick: () => void };
 interface ListItem {
@@ -137,6 +140,7 @@ export interface CustomHeaderProps {
   download?: {
     onClick: () => any;
   };
+  onScheduleOpen?: () => void;
 }
 
 export const CustomHeader: React.FC<CustomHeaderProps> = ({
@@ -166,6 +170,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   download,
   subHeaderRight,
   customHeight,
+  onScheduleOpen,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -264,7 +269,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                 {
                   color: subHeading?.textColor || theme.text.primary,
                   fontSize: subHeading?.fontSize ? subHeading?.fontSize : 14,
-                  ...globalStyles.mT3
+                  ...globalStyles.mT3,
                 },
               ]}
             >
@@ -375,6 +380,48 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           />
         </View>
       ) : null,
+    },
+    {
+      id: 'scheduler',
+      content: (
+        <Tooltip title="View Scheduled Reports">
+          <Hoverable>
+            {({ hovered }) => (
+              <TouchableOpacity
+                onPress={() => {
+                  onScheduleOpen && onScheduleOpen();
+                }}
+              >
+                <View
+                  style={{
+                    height: 32,
+                    width: 32,
+                    backgroundColor: hovered ? '#E8F4FA' : 'transparent',
+                    borderColor: hovered ? '#32A7E8' : 'transparent',
+                    borderStyle: 'solid',
+                    borderWidth: hovered ? 1 : 0,
+                    borderRadius: 4,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Image
+                    source={{
+                      uri: SHARED_SVGS.SchedulerIcon,
+                    }}
+                    alt=""
+                    style={{
+                      height: 32,
+                      width: 32,
+                    }}
+                  />
+                </View>
+              </TouchableOpacity>
+            )}
+          </Hoverable>
+        </Tooltip>
+      ),
     },
     {
       id: 'download',

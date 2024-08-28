@@ -15429,7 +15429,7 @@ jest-environment-jsdom@29.4.3:
     jest-util "^29.4.3"
     jsdom "^20.0.0"
 
-jest-environment-node@^29.2.1, jest-environment-node@^29.6.3, jest-environment-node@^29.7.0:
+jest-environment-node@^29.2.1, jest-environment-node@^29.4.1, jest-environment-node@^29.6.3, jest-environment-node@^29.7.0:
   version "29.7.0"
   resolved "https://registry.yarnpkg.com/jest-environment-node/-/jest-environment-node-29.7.0.tgz#0b93e111dda8ec120bc8300e6d1fb9576e164376"
   integrity sha512-DOSwCRqXirTOyheM+4d5YZOrWcdu0LNZ87ewUoywbcb2XR4wKgqiG8vNeYwhjFMbEkfju7wx2GYH0P2gevGvFw==
@@ -17982,10 +17982,10 @@ netmask@^2.0.2:
   resolved "https://registry.yarnpkg.com/netmask/-/netmask-2.0.2.tgz#8b01a07644065d536383835823bc52004ebac5e7"
   integrity sha512-dBpDMdxv9Irdq66304OLfEmQ9tbNRFnFTuZiLo+bD+r332bBmMJ8GBLXklIXXgxd3+v9+KUnZaUR5PJMa75Gsg==
 
-newrelic-react-native-agent@^1.4.1:
-  version "1.4.1"
-  resolved "https://registry.yarnpkg.com/newrelic-react-native-agent/-/newrelic-react-native-agent-1.4.1.tgz#3a6678bd26fdbfd5b82157272ad9f5e364819bce"
-  integrity sha512-N9l5xvLdUUUVp7t3uJYq8S051FCw7DKCQz4H3Lpa12cf23dACG1xbM3eLK3DvNBYqBulILZHXdOmWAF+V6d3NA==
+newrelic-react-native-agent@^1.4.3:
+  version "1.4.3"
+  resolved "https://registry.yarnpkg.com/newrelic-react-native-agent/-/newrelic-react-native-agent-1.4.3.tgz#df185e8bf256f4107e4bb89886f0d60e91bfd6a2"
+  integrity sha512-m2CEpXp24dH2CAHq0RqX1MOt5Iy42zAOluygE5dP/GrXfe7VPYtme4Jv9qzSCo+jRNFWYdw9/tnV+MNtsjRewg==
   dependencies:
     "@expo/config-plugins" "^8.0.6"
     "@react-native-community/cli-platform-android" "^13.6.4"
