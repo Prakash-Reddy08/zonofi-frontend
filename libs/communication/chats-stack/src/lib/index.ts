@@ -4,3 +4,4 @@ export * from './forward-message';
 export * from './text-input';
 export * from './chat-action-drawer';
 export * from './campaigns';
+export * from './assets';

@@ -73,9 +73,6 @@
       "@zonofi/communication-chats-stack": [
         "libs/communication/chats-stack/src/index.ts"
       ],
-      "@zonofi/communication-components": [
-        "libs/communication/components/src/index.ts"
-      ],
       "@zonofi/communication-zoey-stack": [
         "libs/communication/zoey-stack/src/index.ts"
       ],

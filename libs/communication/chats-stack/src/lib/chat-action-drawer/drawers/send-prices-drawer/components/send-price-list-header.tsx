@@ -12,7 +12,7 @@ import {
   colors,
 } from '@zonofi/shared';
 import * as React from 'react';
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import { Avatar, ChatSVGS } from '@zonofi/chats-web';
 
 export interface SendPriceListHeaderProps {
@@ -47,7 +47,10 @@ export default function SendPriceListHeader(props: SendPriceListHeaderProps) {
             }
           }}
         >
-          <COMMS_SVGS.RightArrow style={{ rotate: '180deg', height:'24px' }} width={18} />
+          <COMMS_SVGS.RightArrow
+            style={{ rotate: '180deg', height: '24px' }}
+            width={18}
+          />
         </div>
       )}
       <div style={{ display: 'flex', flexDirection: 'column' }}>

@@ -8,7 +8,7 @@ import React, {
   useState,
 } from 'react';
 import { ThemeContext } from '@zonofi/shared';
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import './zoey-footer.scss';
 import uuid from 'react-native-uuid';
 import {
