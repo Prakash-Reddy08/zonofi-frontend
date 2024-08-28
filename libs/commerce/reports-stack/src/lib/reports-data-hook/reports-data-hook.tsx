@@ -70,8 +70,11 @@ interface ReportDataHookReturnInterface {
   sortDirection: string;
   setSortDirection: (val: string) => void;
   setDrawerOpen: (val: boolean) => void;
+  setViewSchedulersDrawerOpen: (val: boolean) => void;
+  viewSchedulersDrawerOpen: boolean
   drawerOpen: boolean;
-  theme: Theme
+  theme: Theme;
+  reportId: string;
 }
 
 export function useReportsDataHook(
@@ -100,6 +103,7 @@ export function useReportsDataHook(
   const [pageSize, setPageSize] = useState(20);
   const [openCalender, setOpenCalender] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const [viewSchedulersDrawerOpen, setViewSchedulersDrawerOpen] = useState(false)
 
   const searchText = useAppSelector(getSearchKey);
 
@@ -313,6 +317,7 @@ export function useReportsDataHook(
   return {
     dateSelectionRange: dateSelectionRange,
     lastUpdatedAt: reportResponse?.data?.lastUpdatedAt || '',
+    reportId: reportResponse?.data?.reportId || '',
     summaryData,
     isSearchShow,
     setDateSelectionRange,
@@ -337,6 +342,8 @@ export function useReportsDataHook(
     setSortDirection,
     setDrawerOpen,
     drawerOpen,
-    theme
+    setViewSchedulersDrawerOpen,
+    viewSchedulersDrawerOpen,
+    theme,
   };
 }
