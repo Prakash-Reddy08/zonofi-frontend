@@ -1,6 +1,7 @@
 import React, { useContext, useState } from 'react';
 import { ThemeContext } from '@zonofi/shared';
 import {
+  Cfa,
   MessageType,
   MultiToastType,
   PriceListMessageItem,
@@ -36,6 +37,7 @@ export interface PriceListItemForPayload {
   name: string;
   ptr: number;
   pts: number;
+  cfas: Cfa[];
 }
 
 interface ChatActionNoteOption {
@@ -75,8 +77,7 @@ export const ChatActionSendPriceListDrawer: React.FC<
   const [priceStateData, setPriceState] = useState(initialState);
   const [currentStep, setCurrentStep] = useState(0);
   const [expiryDate, setExpiryDate] = useState<any>('');
-    const [notes, setNotes] = React.useState('');
-
+  const [notes, setNotes] = React.useState('');
 
   const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
   const [searchPriceListAPI, searchPriceListAPIResponse] =
@@ -97,6 +98,7 @@ export const ChatActionSendPriceListDrawer: React.FC<
   const userInviteId = useAppSelector(getUserInviteId);
 
   const onCloseActionDrawer = () => {
+    setCurrentStep(0);
     dispatch(closeChatActionDrawer());
   };
 
@@ -149,6 +151,7 @@ export const ChatActionSendPriceListDrawer: React.FC<
             selectedPriceListItem={selectedPriceListItem}
             currentStep={currentStep}
             searchPriceListAPI={searchPriceListAPI}
+            searchPriceListAPIResponse={searchPriceListAPIResponse}
           />
         ) : (
           <SendPriceListConfigurationBody
@@ -166,7 +169,21 @@ export const ChatActionSendPriceListDrawer: React.FC<
             numberOfSelectedProducts={selectedPriceListItem?.length}
             onContinue={() => {
               currentStep < 2 && setCurrentStep(currentStep + 1);
+
               if (currentStep === 2) {
+                let cfaIdsData: string[] = [];
+                if (
+                  searchPriceListAPIResponse?.data?.priceList?.cfas?.length > 0
+                ) {
+                  cfaIdsData =
+                    searchPriceListAPIResponse?.data?.priceList?.cfas;
+                } else {
+                  selectedPriceListItem.forEach((item) => {
+                    const cfaIds = item.cfas.map((cfa) => cfa.cfaId);
+                    cfaIdsData = cfaIdsData.concat(cfaIds);
+                  });
+                }
+                cfaIdsData = [...new Set(cfaIdsData)];
                 const formData = new FormData();
                 formData.append(
                   'activity',
@@ -180,9 +197,9 @@ export const ChatActionSendPriceListDrawer: React.FC<
                     sellerInviteId: userInviteId,
                     text: 'send PriceList Request',
                     sendPriceListRequest: {
-                      startDate: moment().format('DD-MM-YYYY'),
+                      startDate: moment().format('YYYY-MM-DD'),
                       endDate: expiryDate
-                        ? expiryDate.format('DD-MM-YYYY')
+                        ? expiryDate.format('YYYY-MM-DD')
                         : null,
                       instructions: notes,
 
@@ -193,7 +210,7 @@ export const ChatActionSendPriceListDrawer: React.FC<
                         searchPriceListAPIResponse?.data?.priceList
                           ?.exclusivePriceListId,
                       inviteId: currentChannel?.customerId,
-                      cfaIds: searchPriceListAPIResponse?.data?.priceList?.cfas,
+                      cfaIds: cfaIdsData,
                       priceListItems: selectedPriceListItem,
                       isGlobal: isGlobal,
                     },
