@@ -8,7 +8,9 @@ import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 
 export interface SendPriceListConfigurationBodyProps {
-  onChangeDate: (val: any) => void
+  onChangeDate: (val: any) => void;
+  isGlobal: boolean;
+  setIsGlobal: (val: boolean) => void;
 }
 
 const instructionsOptions = [
@@ -37,10 +39,10 @@ const instructionsOptions = [
 export const SendPriceListConfigurationBody = (
   props: SendPriceListConfigurationBodyProps
 ) => {
+  const { global, setIsGlobal } = props;
   const { theme } = React.useContext(ThemeContext);
   const [instructionsValue, setInstructionsValue] = React.useState(-4);
   const [notes, setNotes] = React.useState('');
-  const [isGlobal, setIsGlobal] = React.useState(false);
 
   const [enableExpirtyDate, setEnableExpiryDate] = React.useState(false);
 
@@ -134,7 +136,6 @@ export const SendPriceListConfigurationBody = (
                 <div style={{ width: 200, marginTop: 12 }}>
                   <LocalizationProvider dateAdapter={AdapterDayjs}>
                     <DatePicker
-                     
                       // value={
                       //   formDetails[drawerInput?.name]
                       //     ? dayjs(formDetails[drawerInput?.name], 'DD/MM/YYYY')
@@ -142,7 +143,7 @@ export const SendPriceListConfigurationBody = (
                       // }
                       format="DD/MM/YYYY"
                       onChange={(e: any) => {
-                         onChangeDate(e);
+                        props?.onChangeDate(e);
                       }}
                       sx={{
                         marginLeft: '5px',

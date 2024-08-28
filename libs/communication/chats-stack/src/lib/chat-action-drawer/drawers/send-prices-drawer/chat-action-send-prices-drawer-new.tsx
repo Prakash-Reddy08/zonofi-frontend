@@ -85,6 +85,8 @@ export const ChatActionSendPriceListDrawer: React.FC<
   const currentChannel = useAppSelector(getCurrentChannel);
   const { id, channelName, emojiId, customerId } = currentChannel || {};
   const [selectedOption, setSelectedOption] = useState<string[]>([]);
+  const [isGlobal, setIsGlobal] = React.useState(false);
+
   const [selectedPriceListItem, setSelectedPriceItem] = useState<
     PriceListItemForPayload[]
   >([]);
@@ -146,10 +148,13 @@ export const ChatActionSendPriceListDrawer: React.FC<
             searchPriceListAPI={searchPriceListAPI}
           />
         ) : (
-          <SendPriceListConfigurationBody onChangeDate={(date) => { 
-
-            setExpiryDate(date)
-          }} />
+          <SendPriceListConfigurationBody
+            isGlobal={isGlobal}
+            setIsGlobal={setIsGlobal}
+            onChangeDate={(date) => {
+              setExpiryDate(date);
+            }}
+          />
         )}
         {selectedPriceListItem?.length > 0 && (
           <SendPriceListFooter
@@ -171,9 +176,13 @@ export const ChatActionSendPriceListDrawer: React.FC<
                     text: 'send PriceList Request',
                     sendPriceListRequest: {
                       startDate: moment().format('DD-MM-YYYY'),
-                      endDate:  moment(expiryDate).format('DD-MM-YYYY') ,
-                      globalPriceListId: searchPriceListAPIResponse?.data?.priceList?.globalPriceListId,
-                      exclusivePriceListId: searchPriceListAPIResponse?.data?.priceList?.exclusivePriceListId,
+                      endDate: moment(expiryDate).format('DD-MM-YYYY'),
+                      globalPriceListId:
+                        searchPriceListAPIResponse?.data?.priceList
+                          ?.globalPriceListId,
+                      exclusivePriceListId:
+                        searchPriceListAPIResponse?.data?.priceList
+                          ?.exclusivePriceListId,
                       inviteId: currentChannel?.customerId,
                       cfaIds: [],
                       priceListItems: selectedPriceListItem,
