@@ -322,10 +322,9 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
   const productListApiCall = () => {
     customerProductsAPI({
       workspaceId: currentChannel.sellerWorkspaceId || workspaceId,
-      params: {},
+      params: { pageNo: pageNo, pageSize: 40 },
       body: {
-        pageNo: pageNo,
-        pageSize: 40,
+        customerId: currentChannel?.customerId,
       },
     });
   };
