@@ -117,7 +117,7 @@ export const InputField: React.FC<InputFieldProps> = ({
 
           {isCustomer &&
             (label === `${Strings.EMAIL_ID}` ||
-              label === `${Strings.PHONE_NUMBER}`) && (
+              label === `${Strings.PHONE_NUMBER} *`) && (
               <Text
                 style={[
                   globalStyles.ttHovesRegular12,

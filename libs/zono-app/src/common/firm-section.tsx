@@ -16,9 +16,9 @@ interface FirmSectionProps {
   editMode: boolean;
   setEditMode: (editMode: boolean) => void;
   onSave: (updatedData: any, title?: string) => void;
-  fieldError: any;
+  fieldError?: any;
   setFieldState: (state: any) => void;
-  setErrorMessage: (key: string, msg: string) => void;
+  setErrorMessage?: (key: string, msg: string) => void;
   state: any;
   title: string;
   buttonTitle?: string;

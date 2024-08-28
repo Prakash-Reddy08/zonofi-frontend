@@ -50,20 +50,6 @@ export const CustomerFirmAddressView: React.FC<
     useState<ShippingAddress>();
 
   const [isAddressSame, setIsAddressSame] = useState(false);
-  const [fieldError, setFieldError] = useState({
-    address: { isShow: false, msg: '' },
-    postcode: { isShow: false, msg: '' },
-    city: { isShow: false, msg: '' },
-    state: { isShow: false, msg: '' },
-  });
-
-  const setErrorMessage = (key: string, msg: string) => {
-    setFieldError({
-      ...fieldError,
-      [key]: { msg: msg, isShow: true },
-    });
-    return false;
-  };
 
   useEffect(() => {
     const physicalAddress = {
@@ -280,8 +266,6 @@ export const CustomerFirmAddressView: React.FC<
             editMode={section.editMode}
             setEditMode={section.setEditMode}
             onSave={onSaveDetails}
-            fieldError={fieldError}
-            setErrorMessage={setErrorMessage}
             setFieldState={section.setFieldState}
             title={section.title}
             buttonTitle={section.buttonTitle}

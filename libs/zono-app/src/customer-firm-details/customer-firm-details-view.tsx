@@ -40,13 +40,10 @@ export const CustomerFirmDetailsView: React.FC<
 
   const [fieldError, setFieldError] = useState({
     companyName: { isShow: false, msg: '' },
+    customerName: { isShow: false, msg: '' },
     customerCode: { isShow: false, msg: '' },
-    companyEmail: { isShow: false, msg: '' },
     companyPhone1: { isShow: false, msg: '' },
     gstin: { isShow: false, msg: '' },
-    cstnumber: { isShow: false, msg: '' },
-    dlNumber: { isShow: false, msg: '' },
-    dlExpiry: { isShow: false, msg: '' },
   });
 
   const setErrorMessage = (key: string, msg: string) => {
@@ -88,19 +85,19 @@ export const CustomerFirmDetailsView: React.FC<
   const firmDetails = [
     {
       icon: <SVGS.FirmName />,
-      label: Strings.FIRM_NAME,
+      label: `${Strings.FIRM_NAME} *`,
       value: firmDetailsState?.companyName,
       field: Strings.COMPANY_NAME,
     },
     {
       icon: <SVGS.FormCode />,
-      label: Strings.CUSTOMER_NAME,
+      label: `${Strings.CUSTOMER_NAME} *`,
       value: firmDetailsState?.spaceName,
       field: Strings.CUSTOMER_NAME_LABEL,
     },
     {
       icon: <SVGS.FormCode />,
-      label: Strings.CUSTOMER_CODE,
+      label: `${Strings.CUSTOMER_CODE} *`,
       value: firmDetailsState?.customerCode,
       field: Strings.CUSTOMER_DETAILCODE,
     },
@@ -112,7 +109,7 @@ export const CustomerFirmDetailsView: React.FC<
     },
     {
       icon: <SVGS.FirmCall />,
-      label: Strings.PHONE_NUMBER,
+      label: `${Strings.PHONE_NUMBER} *`,
       value: firmDetailsState?.companyPhone1,
       field: Strings.COMPANY_PHONE1,
     },
@@ -126,7 +123,7 @@ export const CustomerFirmDetailsView: React.FC<
   const firmLicenseDetails = [
     {
       icon: <SVGS.FirmGST />,
-      label: Strings.GST_NO,
+      label: `${Strings.GST_NO} *`,
       value: firmLicenseState?.gstin,
       field: Strings.GST_IN,
     },
