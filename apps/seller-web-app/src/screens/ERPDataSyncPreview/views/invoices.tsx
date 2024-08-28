@@ -6,13 +6,14 @@ import {
 } from '@zonofi/seller-design-system';
 import {
   BulkImportDataRecord,
-  ListInputItemOptions,
+  ErrorVariants,
+  dispatch,
+  showToast,
   useErpUploadBatchUpdateMutation,
   useLazyGetBulkImportDataQuery,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
-  ALL_ROUTES,
   AllInclusiveTable,
   Modal,
   ModalType,
@@ -27,17 +28,20 @@ import { getFormattedAmount } from '@zonofi/common';
 import Footer from './footer';
 import TextPair from './text-pair';
 import { confirmModalDataCustomer } from './modalData';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { InvoiceStatusTags } from '@zonofi/commerce-common';
 
 interface InvoicesProps {
+  onContinue: () => any;
   uploadBatchId: string;
 }
 
-export const Invoices: React.FC<InvoicesProps> = ({ uploadBatchId }) => {
+export const Invoices: React.FC<InvoicesProps> = ({
+  uploadBatchId,
+  onContinue,
+}) => {
   const { theme } = useContext(ThemeContext);
   const [params] = useSearchParams();
-  const navigate = useNavigate();
   const erpBatchStatus = params?.get('status');
 
   const [pageSize, setPageSize] = useState(20);
@@ -251,9 +255,16 @@ export const Invoices: React.FC<InvoicesProps> = ({ uploadBatchId }) => {
 
   useEffect(() => {
     if (updateRecordAPIResponse?.isSuccess) {
-      navigate(ALL_ROUTES.BULK_IMPORTS.path, {
-        state: 'erp',
-      });
+      onContinue();
+    } else if (updateRecordAPIResponse?.isError) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'Something went wrong!',
+          responseStatus: 'Error',
+          type: ErrorVariants.DANGER,
+        })
+      );
     }
   }, [updateRecordAPIResponse]);
 
@@ -314,11 +325,7 @@ export const Invoices: React.FC<InvoicesProps> = ({ uploadBatchId }) => {
                 firstButtonText={
                   erpBatchStatus === 'COMPLETED' ? 'Done' : undefined
                 }
-                onClickFirstButton={() =>
-                  navigate(ALL_ROUTES.BULK_IMPORTS.path, {
-                    state: 'erp',
-                  })
-                }
+                onClickFirstButton={onContinue}
                 secondButtonText={
                   erpBatchStatus === 'COMPLETED'
                     ? undefined

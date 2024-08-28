@@ -166,6 +166,20 @@ export interface BulkImportDataRecord {
   divisionCode: any;
   itemList: any;
   customerName: string;
+
+  customerCode: any;
+  transactionType: string;
+  transactionAmount: string;
+  transactionDate: string;
+  transactionReferenceCode: string;
+
+  erpOrderNumber: any;
+  customerFirmName: string;
+  clearingDocNumber: any;
+  docNumberAmountClearedList: string;
+  invoiceReferenceNumber: any;
+  clearingDate: any;
+  chequeReferenceNumber: any;
 }
 
 export interface ERPMappingSuggested {
