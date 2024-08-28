@@ -138,6 +138,10 @@ export const FirmSection = ({
                     maxLength={undefined}
                     containerStyle={[globalStyles.width100]}
                     keyboardType={InputKeyboardType.EMAIL}
+                    labelText={globalStyles.ttHovesMedium15.fontFamily}
+                    bordercolor={colors['lightTheme'].textSecondary}
+                    labeltextColor={colors['lightTheme'].textSecondary}
+                    textFontStyle={globalStyles.ttHovesMedium16}
                   />
                 </View>
                 {fieldError[option.field]?.isShow &&
