@@ -100,6 +100,7 @@ export const ChatActionSendPriceListDrawer: React.FC<
   const onCloseActionDrawer = () => {
     setCurrentStep(0);
     dispatch(closeChatActionDrawer());
+    setSelectedPriceItem([]);
   };
 
   const onChange = (key: string, value: any) => {
