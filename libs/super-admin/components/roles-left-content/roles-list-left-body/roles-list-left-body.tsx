@@ -60,11 +60,6 @@ const RolesListLeftBody = (props: Props) => {
       return (
         <div
           key={index}
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-          }}
           onClick={() => {
             if (!isCreateRoleState) {
               setIsRenameRoleActive(false);
@@ -75,19 +70,13 @@ const RolesListLeftBody = (props: Props) => {
             isSelected
               ? 'roleListItemSelected'
               : isCreateRoleState
-              ? 'roleListItemDisabled'
-              : 'roleListItem'
+                ? 'roleListItemDisabled'
+                : 'roleListItem'
           }
         >
           {/* {selectedRoleData?.id}
           {item?.id} {'test test test'} */}
-          <span
-            style={{
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              fontSize: 16,
-              padding: '12px 0px 12px 20px',
-            }}
-          >
+          <span className='item_title zono-font-regular'>
             {item.title}
           </span>{' '}
           {isSelected && !isCreateRoleState && (
@@ -116,14 +105,7 @@ const RolesListLeftBody = (props: Props) => {
 
   const renderAddButton = () => {
     return (
-      <div
-        style={{
-          fontFamily: theme.fontConfig.semiBold.fontFamily,
-          fontSize: 16,
-          padding: '12px 0px 12px 20px',
-          color: theme.communication.accordionIcon,
-          cursor: 'pointer',
-        }}
+      <div className='add_new_role_button zono-font-semiBold'
         onClick={() => {
           setRoleNameInputValue('');
           setShowAddNewRoleInput(true);
@@ -239,13 +221,8 @@ const RolesListLeftBody = (props: Props) => {
   };
 
   return (
-    <div
-      style={{
-        paddingTop: '8px',
-        flex: 1,
-      }}
-    >
-      <span style={{ marginBottom: '12px' }}>
+    <div className='roles_list_left_body'>
+      <span className='role_list_left_item'>
         {workspaceRolesData.map((item, index) => itemRender(item, index))}
       </span>
       {/* {!showAddNewRoleInput && !isCreateRoleState && renderAddButton()} */}

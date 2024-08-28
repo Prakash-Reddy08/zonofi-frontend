@@ -18,6 +18,7 @@ import React, { useContext, useRef } from 'react';
 import { ClipBoardLine } from '@zonofi/super-admin-components';
 import Popup from 'reactjs-popup';
 import { getConfigValue } from '@zonofi/common';
+import './principal-user-screen.scss'
 
 interface CreateUser {
   fullName: string;
@@ -54,20 +55,20 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
     padding: '8px',
     cursor: 'pointer',
   },
-  createUserText: {
-    fontFamily: theme.fontConfig.semiBold.fontFamily,
-    fontWeight: '800',
-    fontSize: 16,
-    color: colors.raisinBlack.secondary,
-  },
-  detailsInfo: {
-    fontFamily: theme.fontConfig.regular.fontFamily,
-    fontWeight: '400',
-    fontSize: 12,
-    color: colors.gray.primary,
-    lineHeight: '1.5em',
-    height: '3em',
-  },
+  // createUserText: {
+  //   fontFamily: theme.fontConfig.semiBold.fontFamily,
+  //   fontWeight: '800',
+  //   fontSize: 16,
+  //   color: colors.raisinBlack.secondary,
+  // },
+  // detailsInfo: {
+  //   fontFamily: theme.fontConfig.regular.fontFamily,
+  //   fontWeight: '400',
+  //   fontSize: 12,
+  //   color: colors.gray.primary,
+  //   lineHeight: '1.5em',
+  //   height: '3em',
+  // },
   addUserTextFocus: {
     fontFamily: theme.fontConfig.regular.fontFamily,
     fontWeight: '600',
@@ -84,9 +85,8 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
   buttonStyles: {
     backgroundColor: 'transparent',
     border: 'none',
-    background: `linear-gradient(to right, ${
-      Object.values(theme.gradientButton)[0]
-    }, ${Object.values(theme.gradientButton)[1]})`,
+    background: `linear-gradient(to right, ${Object.values(theme.gradientButton)[0]
+      }, ${Object.values(theme.gradientButton)[1]})`,
     cursor: 'pointer',
     borderRadius: 6,
     justifyContent: 'center',
@@ -96,26 +96,15 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
     marginRight: 20,
   },
   modalContainer: {
-    boxShadow: '0px 3px 6px #00000029',
-    borderWidth: 1,
-    borderStyle: 'solid',
-    width: 460,
-    borderRadius: 8,
-    flexDirection: 'column',
-    justifyContent: 'space-between',
-    padding: 20,
     backgroundColor: theme?.menu?.background,
-    borderColor: '#DFE0E0',
-    minHeight: 473,
-    height: 'auto',
   },
-  headingTextStyles: {
-    fontSize: 16,
-    color: theme.text.primary,
-    fontFamily: theme.fontConfig.semiBold.fontFamily,
-    marginTop: 16,
-    marginBottom: 6,
-  },
+  // headingTextStyles: {
+  //   fontSize: 16,
+  //   color: theme.text.primary,
+  //   fontFamily: theme.fontConfig.semiBold.fontFamily,
+  //   marginTop: 16,
+  //   marginBottom: 6,
+  // },
 });
 
 export const AddPrincipalUserAction: React.FC<Props> = ({ getUserList }) => {
@@ -298,19 +287,19 @@ export const AddPrincipalUserAction: React.FC<Props> = ({ getUserList }) => {
 
   const createUserContent = () => {
     return (
-      <form style={styles.modalContainer}>
-        <div style={styles.createUserText}>
+      <form className='modalContainer' style={styles.modalContainer}>
+        <div className='createUserText zono-font-semiBold'>
           {Strings.CREATE_USER.replace('X', 'Principal')}
         </div>
-        <div style={styles.detailsInfo}>
+        <div className='detailsInfo zono-font-regular'>
           {Strings.USER_FORM_DETAIL.replace('X', 'principal')}
         </div>
-        <div style={{ display: 'flex', flexWrap: 'wrap' }}>
+        <div className='detailsInfo_items'>
           {inputList.map((inputProps) => (
             <>
               {inputProps?.key === 'companyName' && (
                 <div style={{ width: '100%' }}>
-                  <p style={styles.headingTextStyles}>Firm Details</p>
+                  <p className='headingTextStyles zono-font-semiBold'>Firm Details</p>
                 </div>
               )}
 
@@ -372,10 +361,10 @@ export const AddPrincipalUserAction: React.FC<Props> = ({ getUserList }) => {
   const inviteDetailsContent = React.useCallback(() => {
     return (
       <div style={{ ...styles.modalContainer, height: 330 }}>
-        <div style={styles.createUserText}>
+        <div className='createUserText zono-font-semiBold'>
           You have successfully created user
         </div>
-        <div style={styles.detailsInfo}>
+        <div className='detailsInfo zono-font-regular'>
           Share the below credentials with support user to access the Zono
           Digital.
         </div>
@@ -418,13 +407,7 @@ export const AddPrincipalUserAction: React.FC<Props> = ({ getUserList }) => {
         ref={popupRef}
         trigger={
           <button style={styles.buttonStyles} onClick={(e) => handleClick(e)}>
-            <text
-              style={{
-                color: '#fff',
-                letterSpacing: 0,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
+            <text className='add_new_principal zono-font-regular'>
               + Add New Principal
             </text>
           </button>

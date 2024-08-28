@@ -29,12 +29,9 @@ export const ClientModal: React.FC<ClientModalProps> = ({
   const actionToastData = useAppSelector(getActionToastData);
 
   return (
-    <div
+    <div className='client-model'
       style={{
         background: theme.primary,
-        border: '1px solid #C9CCD680',
-        borderRadius: 4,
-        padding: 15,
       }}
     >
       <div
