@@ -540,6 +540,7 @@ export const Customers: React.FC<CustomersProps> = ({
       setIsSkip(false);
       onContinue();
     } else if (updateRecordAPIResponse?.isError) {
+      setIsSkip(false);
       dispatch(
         showToast({
           canDisplay: true,
