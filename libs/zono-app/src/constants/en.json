@@ -789,6 +789,7 @@
   "CHANNEL_WELCOME": " to access the channel. Welcome aboard!",
   "LINK_COPIED": "Link has been successfully copied",
   "ACCEPT_ORDER": "Accept Order",
+  "SUBMIT_ORDER": "Submit Order",
   "NO_PERMISSION": "Permission Restricted!",
   "AMOUNT_TOTAL": "Total Amount",
   "MODIFY": "Modify",

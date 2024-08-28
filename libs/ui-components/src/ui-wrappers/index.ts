@@ -1,1 +1,1 @@
-export * from './drawer-wrapper/drawer-wrapper-new';
+export * from './drawer-wrapper/drawer-wrapper-new.tsx';

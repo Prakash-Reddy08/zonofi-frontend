@@ -14,10 +14,7 @@ import React from 'react';
 import { usePagerScrollHandler } from '../helpers';
 import { Route } from '../types';
 import { SceneView } from './scene-view';
-import {
-  DrawerActions,
-  useNavigation,
-} from '@react-navigation/native';
+import { DrawerActions, useNavigation } from '@react-navigation/native';
 import {
   dispatch,
   getDefaultCategory,
@@ -71,6 +68,7 @@ interface TabViewProps {
 }
 
 interface headerProp {
+  truncateText?: boolean;
   headerText?: string;
   showMenuDrawer?: boolean;
   showNavigator?: boolean;
@@ -172,6 +170,7 @@ export const TabView: React.FC<TabViewProps> = ({
 
   const topHeaderProps: TopHeaderProps = {
     headerText: headerProps?.headerText ?? '',
+    truncateText: headerProps?.truncateText ?? true,
     headerTextWidth: headerProps?.headerTextWidth,
     ...(headerProps.subHeaderText
       ? { subHeaderText: headerProps?.subHeaderText }

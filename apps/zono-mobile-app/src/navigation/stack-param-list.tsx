@@ -491,6 +491,7 @@ export type OrderStackParamList = {
     orderId: string;
     customerId?: string;
     fromDaybook?: boolean;
+    fromCreateOrder?: boolean;
   };
   TrackPODetailsScreen: { id: string };
   ReorderSuccessScreen: { skuCount: string };

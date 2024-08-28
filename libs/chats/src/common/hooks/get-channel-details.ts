@@ -64,7 +64,7 @@ export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
     } catch (error) {
       onError && onError();
     } finally {
-      setIsLoading(true);
+      setIsLoading(false);
     }
   };
 
