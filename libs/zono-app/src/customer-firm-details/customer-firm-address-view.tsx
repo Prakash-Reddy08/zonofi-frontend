@@ -78,7 +78,9 @@ export const CustomerFirmAddressView: React.FC<
       country: 'India',
     };
     setPhysicalAddressState(physicalAddress);
+  }, [getSellerCustomer, setPhysicalAddressState]);
 
+  useEffect(() => {
     const mainShippingAddress = {
       address1: getSellerCustomer?.shippingAddress?.shippingAddress1,
       address2: getSellerCustomer?.shippingAddress?.shippingAddress2,
@@ -96,7 +98,7 @@ export const CustomerFirmAddressView: React.FC<
     };
     setShippingAddressState(shippingAddress);
     setOriginalShippingAddress(shippingAddress);
-  }, [getSellerCustomer]);
+  }, [getSellerCustomer, setShippingAddressState, setOriginalShippingAddress]);
 
   const handleIsAddressSameChange = () => {
     setIsAddressSame(!isAddressSame);
@@ -230,8 +232,6 @@ export const CustomerFirmAddressView: React.FC<
   ];
 
   const onSaveDetails = (updatedData: any, title: string) => {
-    const handleAddressValue = (value: string) => value === 'N.A.' ? '' : value;
-
     if (title === Strings.PHYSICAL_ADDRESS) {
       setPhysicalAddressState((prevState) => ({
         ...prevState,
@@ -241,21 +241,21 @@ export const CustomerFirmAddressView: React.FC<
         state: updatedData.state,
         country: 'India',
         physicalAddress: {
-          address1: updatedData.address1,
-          address2: updatedData.address2,
+          address1: updatedData.physicalAddress.address1,
+          address2: updatedData.physicalAddress.address2,
         },
       }));
     } else if (title === Strings.SHIPPING_ADDRESS) {
       setShippingAddressState((prevState) => ({
         ...prevState,
-        shippingAddress: updatedData.address,
-        shippingPostcode: updatedData.postcode,
-        shippingCity: updatedData.city,
-        shippingState: updatedData.state,
+        shippingAddress: updatedData.shippingAddress,
+        shippingPostcode: updatedData.shippingPostcode,
+        shippingCity: updatedData.shippingCity,
+        shippingState: updatedData.shippingState,
         country: 'India',
         physicalShippingAddress: {
-          address1: updatedData.address1,
-          address2: updatedData.address2,
+          address1: updatedData.physicalShippingAddress.address1,
+          address2: updatedData.physicalShippingAddress.address2,
         },
       }));
     }

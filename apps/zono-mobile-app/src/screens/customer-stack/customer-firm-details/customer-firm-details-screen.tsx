@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { SafeAreaView, Animated as RNAnimated } from 'react-native';
 import {
   ACTUAL_WIDTH,
@@ -19,6 +19,7 @@ import {
   getWorkspaceId,
   useAppSelector,
   useCreateCustomerMutation,
+  useLazySearchCustomerQuery,
 } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
 import { isEmpty, isNull, isUndefined } from 'lodash';
@@ -38,6 +39,7 @@ export const CustomerFirmDetailsScreen: React.FC<
   const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
   const [createCustomerAPI, createCustomerAPIResponse] =
     useCreateCustomerMutation();
+  const [getCustomerDetails] = useLazySearchCustomerQuery();
 
   //@ts-ignore
   const initialPage = route?.params?.initialPage || 0;
@@ -48,27 +50,55 @@ export const CustomerFirmDetailsScreen: React.FC<
     { key: 'third', title: Strings.CFA_DIVISION },
   ];
 
+  useEffect(() => {
+    if (createCustomerAPIResponse.isSuccess && createCustomerAPIResponse.data) {
+      getCustomerDetails({
+        workspaceId: workspaceId,
+        inviteId: String(getSellerCustomer?.inviteId),
+        includeInactive: true,
+        includeCFA: true,
+      });
+    }
+  }, [createCustomerAPIResponse]);
+
   const handleSavePress = (
     section: 'details' | 'address' | 'cfa',
     data: any
   ) => {
+    const handleValue = (value: string) => (value === 'N.A.' ? '' : value);
+
+    const AvailableCfaData =
+      getSellerCustomer?.cfa?.map((cfa) => ({
+        cfaCode: cfa?.cfaCode,
+        divisionCodes: cfa?.divisions?.map((division) => ({
+          code: division?.code,
+        })),
+      })) ?? [];
+
     const newCustomer: CreateCustomerRequest = {
       senderWorkspaceId: workspaceId,
       phone:
         section === 'details'
-          ? data.companyPhone1
+          ? '091' + handleValue(data.companyPhone1.slice(4))
           : (getSellerCustomer?.invite?.phone as string),
+      ...(section === 'details'
+        ? !isEmpty(data.companyPhone2)
+          ? { phone2: '091' + handleValue(data.companyPhone2.slice(4)) }
+          : {}
+        : !isEmpty(getSellerCustomer?.invite?.phone2)
+        ? { phone2: getSellerCustomer?.invite?.phone2 }
+        : {}),
       customerDetails: {
         ...(section === 'details'
           ? {
-              name: data.spaceName,
-              companyName: data.companyName,
-              telephone: data.companyPhone1,
-              email: data.companyEmail,
-              CSTNumber: data.cstnumber,
-              gstin: data.gstin,
-              dlNumber: data.dlNumber,
-              dlExpiry: data.dlExpiry,
+              name: handleValue(data.spaceName),
+              companyName: handleValue(data.companyName),
+              telephone: '091' + handleValue(data.companyPhone1.slice(4)),
+              email: handleValue(data.companyEmail),
+              CSTNumber: handleValue(data.cstnumber),
+              gstin: handleValue(data.gstin),
+              dlNumber: handleValue(data.dlNumber),
+              dlExpiry: handleValue(data.dlExpiry),
             }
           : {
               name: getSellerCustomer?.name as string,
@@ -99,21 +129,25 @@ export const CustomerFirmDetailsScreen: React.FC<
         ...(section === 'address'
           ? {
               physicalAddress: {
-                address1: data.physicalAddress.address1,
-                address2: data.physicalAddress.address2,
+                address1: handleValue(data.physicalAddress.address1),
+                address2: handleValue(data.physicalAddress.address2),
               },
               shippingAddress: {
-                shippingAddress1: data.physicalShippingAddress.address1,
-                shippingAddress2: data.physicalShippingAddress.address2,
-                city: data.shippingCity,
-                state: data.shippingState,
+                shippingAddress1: handleValue(
+                  data.physicalShippingAddress.address1
+                ),
+                shippingAddress2: handleValue(
+                  data.physicalShippingAddress.address2
+                ),
+                city: handleValue(data.shippingCity),
+                state: handleValue(data.shippingState),
                 countryCode: 'IN',
-                pincode: data.shippingPostcode,
+                pincode: handleValue(data.shippingPostcode),
               },
-              postalCode: data.postcode,
-              stateCode: data.state,
+              postalCode: handleValue(data.postcode),
+              stateCode: handleValue(data.state),
               countryCode: 'IN',
-              cityName: data.city,
+              cityName: handleValue(data.city),
             }
           : {
               physicalAddress: {
@@ -139,10 +173,10 @@ export const CustomerFirmDetailsScreen: React.FC<
         grossCreditLimit: Number(getSellerCustomer?.grossCreditLimit),
         creditLimitPeriod: Number(getSellerCustomer?.creditLimitPeriod),
       },
-      cfa: section === 'cfa' ? data : getSellerCustomer?.cfa,
+      cfa: section === 'cfa' ? data : AvailableCfaData,
     };
 
-    console.log('newCustomer---------------->', newCustomer);
+    console.log('newCustomer------------->', newCustomer);
     // createCustomerAPI({
     //   workspaceId: workspaceId,
     //   body: newCustomer,

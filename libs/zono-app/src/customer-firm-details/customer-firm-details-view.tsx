@@ -71,7 +71,9 @@ export const CustomerFirmDetailsView: React.FC<
         : 'N.A.',
     };
     setFirmdetails(firmData);
+  }, [getSellerCustomer, setFirmdetails]);
 
+  useEffect(() => {
     const firmOtherDetails = {
       gstin: getSellerCustomer?.gstin || 'N.A.',
       cstnumber: getSellerCustomer?.CSTNumber || 'N.A.',
@@ -81,7 +83,7 @@ export const CustomerFirmDetailsView: React.FC<
         : 'N.A.',
     };
     setFirmLicense(firmOtherDetails);
-  }, [getSellerCustomer, setFirmdetails, setFirmLicense]);
+  }, [getSellerCustomer, setFirmLicense]);
 
   const firmDetails = [
     {
