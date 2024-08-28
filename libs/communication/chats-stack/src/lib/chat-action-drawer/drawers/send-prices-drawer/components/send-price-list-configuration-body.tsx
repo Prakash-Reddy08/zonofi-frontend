@@ -11,6 +11,8 @@ export interface SendPriceListConfigurationBodyProps {
   onChangeDate: (val: any) => void;
   isGlobal: boolean;
   setIsGlobal: (val: boolean) => void;
+  notes: string;
+  setNotes: (val: string) => void;
 }
 
 const instructionsOptions = [
@@ -39,10 +41,9 @@ const instructionsOptions = [
 export const SendPriceListConfigurationBody = (
   props: SendPriceListConfigurationBodyProps
 ) => {
-  const { isGlobal, setIsGlobal } = props;
+  const { isGlobal, setIsGlobal, notes, setNotes } = props;
   const { theme } = React.useContext(ThemeContext);
   const [instructionsValue, setInstructionsValue] = React.useState(-4);
-  const [notes, setNotes] = React.useState('');
 
   const [enableExpirtyDate, setEnableExpiryDate] = React.useState(false);
 
@@ -91,6 +92,7 @@ export const SendPriceListConfigurationBody = (
                 alignItems: 'flex-start',
                 justifyContent: 'flex-start',
                 display: 'flex',
+                fontSize: 14,
               }}
             >
               Currently, prices are exclusive to {channel?.channelName}. Please
@@ -127,6 +129,7 @@ export const SendPriceListConfigurationBody = (
                   display: 'flex',
                   alignItems: 'flex-start',
                   justifyContent: 'flex-start',
+                  fontSize: 14,
                 }}
               >
                 Select this if you want to set an expiry date for the exclusive
