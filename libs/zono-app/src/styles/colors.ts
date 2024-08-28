@@ -120,6 +120,7 @@ const common = {
   royalPurple: '#4600AA',
   middleGreen: '#4F9E52',
   tropicteal: '#249F6C',
+  lightLimeGreen: '#E6FFAE',
   tropicteal87Opacity: '#249f6cde',
   champagnePink: '#F6DDD4',
   milkChocolate: '#8D532F',
