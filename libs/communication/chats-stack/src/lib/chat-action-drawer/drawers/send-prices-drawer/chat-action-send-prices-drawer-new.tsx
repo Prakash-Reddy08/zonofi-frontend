@@ -92,7 +92,7 @@ export const ChatActionSendPriceListDrawer: React.FC<
   const [isGlobal, setIsGlobal] = React.useState(false);
 
   const [selectedPriceListItem, setSelectedPriceItem] = useState<
-    PriceListItemForPayload[]
+  PriceListItemForPayload[]
   >([]);
 
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
@@ -100,8 +100,8 @@ export const ChatActionSendPriceListDrawer: React.FC<
 
   const onCloseActionDrawer = () => {
     setCurrentStep(0);
-    dispatch(closeChatActionDrawer());
     setSelectedPriceItem([]);
+    dispatch(closeChatActionDrawer());
   };
 
   const onChange = (key: string, value: any) => {
@@ -146,6 +146,7 @@ export const ChatActionSendPriceListDrawer: React.FC<
         <SendPriceListHeader
           priceStateData={priceStateData}
           onChange={onChange}
+          onCloseActionDrawer = {onCloseActionDrawer}
           currentStep={currentStep}
           setCurrentStep={setCurrentStep}
         />
