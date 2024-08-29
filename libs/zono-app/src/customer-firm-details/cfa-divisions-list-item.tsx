@@ -42,12 +42,12 @@ export const CFADivisonListItem: React.FC<CFADivisonListItem> = ({
   index,
   isEdit,
   itemIndex,
-  handleEditPress,
-  handleCancelPress,
-  onDivisionSelection,
-  onSaveCfaDivisiosPress,
-  onRemoveCfaPress,
-  handleShowDivisionPress,
+  handleEditPress = () => {},
+  handleCancelPress = () => {},
+  onDivisionSelection = () => {},
+  onSaveCfaDivisiosPress = () => {},
+  onRemoveCfaPress = () => {},
+  handleShowDivisionPress = () => {},
 }) => {
   const renderDivisionItems = (withBorder: boolean) => (
     <>

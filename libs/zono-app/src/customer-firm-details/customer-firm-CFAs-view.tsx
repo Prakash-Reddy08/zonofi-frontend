@@ -183,10 +183,9 @@ export const CustomerFirmCFAsDivisionView: React.FC<
     const filteredData = cfaData.map((item) => ({
       cfaCode: item.cfaCode,
       divisionCodes: item.divisions
-        .filter((division: { id: number }) => division.id !== 0)
         .filter(
-          (division: { assignedToCustomer: boolean }) =>
-            division.assignedToCustomer === true
+          (division: { id: number; assignedToCustomer: boolean }) =>
+            division.id !== 0 && division.assignedToCustomer === true
         )
         .map((division: { code: any }) => ({ code: division.code })),
     }));
@@ -199,10 +198,9 @@ export const CustomerFirmCFAsDivisionView: React.FC<
       .map((item) => ({
         cfaCode: item.cfaCode,
         divisionCodes: item.divisions
-          .filter((division: { id: number }) => division.id !== 0)
           .filter(
-            (division: { assignedToCustomer: boolean }) =>
-              division.assignedToCustomer === true
+            (division: { id: number; assignedToCustomer: boolean }) =>
+              division.id !== 0 && division.assignedToCustomer === true
           )
           .map((division: { code: any }) => ({ code: division.code })),
       }));
