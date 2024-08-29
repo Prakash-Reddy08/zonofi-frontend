@@ -38,6 +38,7 @@ export interface PriceListItemForPayload {
   ptr: number;
   pts: number;
   cfas: Cfa[];
+  sku: string;
 }
 
 interface ChatActionNoteOption {
@@ -183,7 +184,9 @@ export const ChatActionSendPriceListDrawer: React.FC<
                   searchPriceListAPIResponse?.data?.priceList?.cfas?.length > 0
                 ) {
                   cfaIdsData =
-                    searchPriceListAPIResponse?.data?.priceList?.cfas;
+                    searchPriceListAPIResponse?.data?.priceList?.cfas.map(
+                      (item) => item.id
+                    );
                 } else {
                   selectedPriceListItem.forEach((item) => {
                     const cfaIds = item.cfas.map((cfa) => cfa.cfaId);
@@ -201,6 +204,7 @@ export const ChatActionSendPriceListDrawer: React.FC<
                     name: item?.name,
                     ptr: item?.ptr,
                     pts: item?.pts,
+                    sku: item?.sku,
                   };
                   return newItem;
                 });

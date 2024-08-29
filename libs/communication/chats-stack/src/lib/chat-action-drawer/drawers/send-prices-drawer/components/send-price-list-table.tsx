@@ -125,6 +125,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
             ptr: productData[i].ptr,
             pts: productData[i].pts,
             cfas: productData[i].cfas,
+            sku: productData[i].sku,
           });
         }
         setSelectedPriceListItem(data);
@@ -155,7 +156,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
     setSortDirection,
     SHARED_SVGS.SortIcon,
     '',
-    checkboxData,
+    checkboxData
   );
 
   const getString = (text: string, fontSize?: string) => {
@@ -211,6 +212,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
           ptr: currentData.ptr,
           pts: currentData.pts,
           cfas: currentData.cfas,
+          sku: currentData.sku,
         });
     }
     setSelectedPriceListItem(data);
@@ -344,11 +346,14 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
   const productListApiCall = () => {
     customerProductsAPI({
       workspaceId: currentChannel.sellerWorkspaceId || workspaceId,
-      params: { pageNo: pageNo, pageSize: 40, },
+      params: { pageNo: pageNo, pageSize: 40 },
       body: {
         customerId: currentChannel?.customerId,
         sortDirection: sortDirection,
-        cfaIds: searchPriceListAPIResponse?.data?.priceList?.cfas || [],
+        cfaIds:
+          searchPriceListAPIResponse?.data?.priceList?.cfas?.map(
+            (item) => item.id
+          ) || [],
         includeCfas: true,
         includeDivisions: true,
         includeFacets: true,
@@ -395,7 +400,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
         i < customerProductsAPIResponse.data.products.length;
         i++
       ) {
-        const { name, productVariantId, PTR, price, cfas } =
+        const { name, productVariantId, PTR, price, cfas, sku } =
           customerProductsAPIResponse.data.products[i].productVariants[0];
         data.push({
           name: name,
@@ -403,6 +408,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
           ptr: Number((PTR ?? 0) / 100),
           pts: Number((price ?? 0) / 100),
           cfas: cfas || [],
+          sku: sku,
         });
       }
       setProductData(data);
