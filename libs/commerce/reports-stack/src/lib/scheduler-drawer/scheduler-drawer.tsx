@@ -39,6 +39,7 @@ import _ from 'lodash';
 
 interface successModal {
   successMsg: string;
+  heading: string;
   open: boolean;
 }
 
@@ -487,6 +488,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
       setSuccessModal &&
         setSuccessModal({
           open: true,
+          heading: 'Report Scheduled Successfully!',
           successMsg: `The ${reportType} Order Report has been successfully scheduled, and ${renderScheduledString(
             frequency
           )}`,

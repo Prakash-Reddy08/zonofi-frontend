@@ -25,6 +25,7 @@ import ReportSearchCard from '../report-search-card/reports-search-card';
 
 interface successModal {
   successMsg: string;
+  heading: string;
   open: boolean;
 }
 
@@ -118,6 +119,7 @@ export function useReportsDataHook(
   const [selectedSchedule, setSelectedSchedule] = useState<Scheduler>()
   const [successModal, setSuccessModal] = useState<successModal>({
     successMsg: '',
+    heading: '',
     open: false,
   });
 

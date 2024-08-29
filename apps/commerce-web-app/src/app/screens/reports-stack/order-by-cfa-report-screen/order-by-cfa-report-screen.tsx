@@ -207,6 +207,7 @@ export const OrderByCFAReportScreen: React.FC<
           reportId={reportId}
           setCreateScheduleDrawerOpen={setDrawerOpen}
           setSelectedSchedule={setSelectedSchedule}
+          setSuccessModal={setSuccessModal}
         />
 
         <SuccessModal

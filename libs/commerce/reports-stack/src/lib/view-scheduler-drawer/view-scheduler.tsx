@@ -29,6 +29,11 @@ import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import Popup from 'reactjs-popup';
 import _ from 'lodash';
 
+interface successModal {
+  successMsg: string;
+  heading: string;
+  open: boolean;
+}
 interface ViewSchedulerProps {
   setDrawerOpen: React.Dispatch<React.SetStateAction<boolean>>;
   setCreateScheduleDrawerOpen: (val: boolean) => void;
@@ -36,7 +41,7 @@ interface ViewSchedulerProps {
   reportType: string;
   reportId: string;
   setSelectedSchedule: (val: Scheduler | undefined) => void;
-
+  setSuccessModal: React.Dispatch<successModal>;
 }
 
 export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
@@ -46,6 +51,7 @@ export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
   reportType,
   reportId,
   setSelectedSchedule,
+  setSuccessModal,
 }) => {
   const { theme } = useContext(ThemeContext);
   const [fetchSchedulers, schedulersReponse] = useLazyGetSchedulersQuery();
@@ -75,34 +81,6 @@ export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
   useEffect(() => {
     fetchSchedulers_();
   }, [drawerOpen]);
-
-  const getTag = (mainText: string, background: string, color: string) => (
-    <div
-      style={{
-        backgroundColor: background,
-        borderColor: 'transparent',
-        borderRadius: 5,
-        paddingLeft: 4,
-        paddingRight: 4,
-        display: 'flex',
-        flexDirection: 'row',
-        justifyContent: 'center',
-        alignItems: 'center',
-        height: 17,
-      }}
-    >
-      <div
-        style={{
-          color: color,
-          fontSize: 10,
-          ...theme.fontConfig.bold,
-          lineHeight: 25,
-        }}
-      >
-        {mainText}
-      </div>
-    </div>
-  );
 
   const convertTo12HourFormat = (time24: string) => {
     let [hours, minutes] = time24.split(':').map(Number);
@@ -135,6 +113,54 @@ export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
         return '';
     }
   };
+
+  useEffect(() => {
+    if (activeScheduleResponse?.isSuccess) {
+      setSuccessModal &&
+      setSuccessModal({
+        open: true,
+        heading: 'Report Activated Successfully!',
+        successMsg: `The ${reportType} Order Report has been successfully Activated ${
+          selectedData
+            ? renderScheduledString(
+                selectedData?.frequency,
+                selectedData?.scheduleTimings
+              )
+            : ''
+        }`,
+      });
+      // setDrawerOpen(false)
+    }
+
+  }, [activeScheduleResponse]);
+
+  const getTag = (mainText: string, background: string, color: string) => (
+    <div
+      style={{
+        backgroundColor: background,
+        borderColor: 'transparent',
+        borderRadius: 5,
+        paddingLeft: 4,
+        paddingRight: 4,
+        display: 'flex',
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        height: 17,
+      }}
+    >
+      <div
+        style={{
+          color: color,
+          fontSize: 10,
+          ...theme.fontConfig.bold,
+          lineHeight: 25,
+        }}
+      >
+        {mainText}
+      </div>
+    </div>
+  );
 
   const renderTitle = (heading: string, description: string) => {
     return (

@@ -203,6 +203,7 @@ export const OrderByCustomerReportScreen: React.FC<
           reportId={reportId}
           setCreateScheduleDrawerOpen={setDrawerOpen}
           setSelectedSchedule={setSelectedSchedule}
+          setSuccessModal={setSuccessModal}
         />
          <SuccessModal
           open={successModal.open}
