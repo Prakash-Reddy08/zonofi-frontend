@@ -372,16 +372,16 @@ export const customersSlice = createSlice({
     updateErrorMessage(
       state,
       action: PayloadAction<{
-        key: keyof FieldErrorStates;
+        key: string;
         msg: string;
       }>
     ) {
       const { key, msg } = action.payload;
-      state.fieldError[key] = { isShow: true, msg };
+      state.fieldError[key as FieldErrorStates] = { isShow: true, msg };
     },
-    clearErrorMessage(state, action: PayloadAction<keyof FieldErrorStates>) {
+    clearErrorMessage(state, action: PayloadAction<{ key: string }>) {
       const key = action.payload;
-      state.fieldError[key] = { isShow: false, msg: '' };
+      state.fieldError[key as FieldErrorStates] = { isShow: false, msg: '' };
     },
   },
   extraReducers: (builder) => {

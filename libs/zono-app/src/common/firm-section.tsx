@@ -138,7 +138,6 @@ export const FirmSection = ({
                         [option?.field]: text,
                       }));
                       if (text) {
-                        //@ts-ignore
                         dispatch(clearErrorMessage(option?.field));
                       }
                     }}

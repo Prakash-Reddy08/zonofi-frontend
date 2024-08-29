@@ -68,7 +68,6 @@ export const FirmDetailsScreen: React.FC<
   const isValidName = (str: string | any[]) => str.length > 3;
 
   const setErrorMessage = (key: string, msg: string) => {
-    //@ts-ignore
     dispatch(updateErrorMessage({ key, msg }));
     return false;
   };

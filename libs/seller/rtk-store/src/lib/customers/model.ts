@@ -981,41 +981,24 @@ export interface DownloadGeneratedCustomerListResponse {
   };
 }
 
-export interface FieldErrorStates {
-  companyName?: {
-    isShow: boolean;
-    msg: string;
-  };
-  customerName?: {
-    isShow: boolean;
-    msg: string;
-  };
-  customerCode?: {
-    isShow: boolean;
-    msg: string;
-  };
-  companyPhone1?: {
-    isShow: boolean;
-    msg: string;
-  };
-  gstin?: {
-    isShow: boolean;
-    msg: string;
-  };
-  address?: {
-    isShow: boolean;
-    msg: string;
-  };
-  postcode?: {
-    isShow: boolean;
-    msg: string;
-  };
-  city?: {
-    isShow: boolean;
-    msg: string;
-  };
-  state?: {
-    isShow: boolean;
-    msg: string;
-  };
+export enum FieldErrorStateKeys {
+  COMPANY_NAME = 'companyName',
+  CUSTOMER_NAME = 'customerName',
+  CUSTOMER_CODE = 'customerCode',
+  COMPANY_PHONE_1 = 'companyPhone1',
+  GSTIN = 'gstin',
+  ADDRESS = 'address',
+  POSTCODE = 'postcode',
+  CITY = 'city',
+  STATE = 'state',
 }
+
+export type FieldErrorStates = Partial<
+  Record<
+    FieldErrorStateKeys,
+    {
+      isShow: boolean;
+      msg: string;
+    }
+  >
+>;

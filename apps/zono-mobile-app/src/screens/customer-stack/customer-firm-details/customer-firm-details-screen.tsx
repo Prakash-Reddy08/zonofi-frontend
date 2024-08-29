@@ -70,7 +70,6 @@ export const CustomerFirmDetailsScreen: React.FC<
   };
 
   const setErrorMessage = (key: string, msg: string) => {
-    //@ts-ignore
     dispatch(updateErrorMessage({ key, msg }));
     return false;
   };
