@@ -16,7 +16,8 @@ import {
   ReportSummaryCard,
   ReportsTableLayout,
   ReportList,
-  SchedulerDrawer
+  SchedulerDrawer,
+  ViewScheduler,
 } from 'commerce/reports-stack';
 
 import React from 'react';
@@ -54,6 +55,9 @@ export const OrderByCFAReportScreen: React.FC<
     setDrawerOpen,
     drawerOpen,
     theme,
+    reportId,
+    setViewSchedulersDrawerOpen,
+    viewSchedulersDrawerOpen,
   } = useReportsDataHook({
     reportType: 'CFA',
   });
@@ -85,7 +89,7 @@ export const OrderByCFAReportScreen: React.FC<
         >
           <CustomHeader
             left={['heading']}
-            right={['search', 'filter', 'calendar', 'break', 'pagination']}
+            right={['search', 'filter', 'calendar', 'scheduler', 'break', 'pagination']}
             heading={{
               text: 'Products',
             }}
@@ -109,6 +113,9 @@ export const OrderByCFAReportScreen: React.FC<
                 ) ?? 20,
               pageSize: pageSize ?? 20,
               setPageSize: onSelectPage,
+            }}
+            onScheduleOpen={() => {
+              setViewSchedulersDrawerOpen(true)
             }}
             search={{
               renderSearchCard: renderSearchCard,
@@ -172,10 +179,19 @@ export const OrderByCFAReportScreen: React.FC<
           )}
         </div>
         <SchedulerDrawer
-        setDrawerOpen={setDrawerOpen}
-        drawerOpen={drawerOpen}
-        reportType={'CFA'}
-      />
+          setDrawerOpen={setDrawerOpen}
+          drawerOpen={drawerOpen}
+          reportType={'CFA'}
+          reportId={reportId}
+          setViewSchedulersDrawerOpen={setViewSchedulersDrawerOpen}
+        />
+        <ViewScheduler
+          setDrawerOpen={setViewSchedulersDrawerOpen}
+          drawerOpen={viewSchedulersDrawerOpen}
+          reportType={'CFA'}
+          reportId={reportId}
+          setCreateScheduleDrawerOpen={setDrawerOpen}
+        />
       </ReportsTableLayout>
     </ReportsBaseLayout>
   );
