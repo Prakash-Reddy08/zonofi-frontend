@@ -41,7 +41,7 @@ import _ from 'lodash';
 import { FormControlLabel, Radio, RadioGroup, TextField } from '@mui/material';
 import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
 import { Toast } from '@zonofi/seller-design-system';
-import { Avatar } from '@zonofi/chats-web';
+import { ChatMobileLayout } from '../../../chat-mobile-layout/chat-mobile-layout';
 
 interface ChatDrawerForCreateCampaign {}
 
@@ -915,7 +915,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                 </RadioGroup>
               </div>
               <div className="content-right-container">
-                <div className="preview-container">
+                {/* <div className="preview-container">
                   <div className="preview-header">
                     <img
                       src={SHARED_SVGS.ZotokIcon}
@@ -1099,7 +1099,10 @@ export const ChatDrawerForCreateCampaign: React.FC<
                       </div>
                     </div>
                   </div>
-                </div>
+                </div> */}
+                <ChatMobileLayout>
+                  {/* <span>hello</span> */}
+                </ChatMobileLayout>
               </div>
             </div>
           </div>
