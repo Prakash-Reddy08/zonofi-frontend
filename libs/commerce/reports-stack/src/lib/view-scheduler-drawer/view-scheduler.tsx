@@ -151,7 +151,11 @@ export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
         filtersString = filtersString + `${nameOfStrings}; `;
       });
       return {
-        scheduleName: renderTitle(`${reportType} Order Report`, filtersString),
+        scheduleName: (
+          <div style={{ ...globalStyles.mL32 }}>
+            {renderTitle(`${reportType} Order Report`, filtersString)}
+          </div>
+        ),
         frequency: renderTitle(
           item?.frequency,
           renderScheduledString(item?.frequency, item?.scheduleTimings)
@@ -235,6 +239,7 @@ export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
               columns={columns}
               data={getRowCellDataMap(schedulersReponse?.data ?? [])}
               wrapperClassName={'fixActionColumn'}
+              headerPaddingLeft={45}
             />
           ) : (
             <EmptyView

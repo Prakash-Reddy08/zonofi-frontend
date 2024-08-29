@@ -9,9 +9,6 @@ main.scheduler-view-container {
       align-items: center;
       justify-content: space-between;
       border-width: 0px;
-      border-bottom-width: 1px;
-      border-bottom-color: #dfe0e0;
-      border-style: solid;
       &.header-section {
         margin-block: 4px;
         padding-left: 38px;
@@ -33,6 +30,6 @@ main.scheduler-view-container {
       }
     }
     .scheduler-view-selection-container {
-      margin: 32px;
+
     }
   }
