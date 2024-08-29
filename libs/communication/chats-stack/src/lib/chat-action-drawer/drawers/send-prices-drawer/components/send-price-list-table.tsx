@@ -55,6 +55,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
   } = props;
   const [productData, setProductData] = useState<PriceListItemForPayload[]>([]);
   const [pageNo, setPageNo] = useState(1);
+  const [sortDirection, setSortDirection] = useState<string>('DESC');
   const [activeRowInput, setActiveRowInput] = useState<number>(0);
   const [customerProductsAPI, customerProductsAPIResponse] =
     useGetCfaProductsListMutation();
@@ -124,6 +125,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
             ptr: productData[i].ptr,
             pts: productData[i].pts,
             cfas: productData[i].cfas,
+            sku: productData[i].sku,
           });
         }
         setSelectedPriceListItem(data);
@@ -150,8 +152,8 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
   const columns = useReactTableCell(
     tableConfig,
     () => {},
-    '',
-    () => {},
+    sortDirection,
+    setSortDirection,
     SHARED_SVGS.SortIcon,
     '',
     checkboxData
@@ -210,6 +212,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
           ptr: currentData.ptr,
           pts: currentData.pts,
           cfas: currentData.cfas,
+          sku: currentData.sku,
         });
     }
     setSelectedPriceListItem(data);
@@ -346,7 +349,11 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
       params: { pageNo: pageNo, pageSize: 40 },
       body: {
         customerId: currentChannel?.customerId,
-        cfaIds: searchPriceListAPIResponse?.data?.priceList?.cfas || [],
+        sortDirection: sortDirection,
+        cfaIds:
+          searchPriceListAPIResponse?.data?.priceList?.cfas?.map(
+            (item) => item.id
+          ) || [],
         includeCfas: true,
         includeDivisions: true,
         includeFacets: true,
@@ -383,7 +390,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
     if (searchPriceListAPIResponse?.isSuccess) {
       productListApiCall();
     }
-  }, [pageNo, searchPriceListAPIResponse]);
+  }, [pageNo, searchPriceListAPIResponse, sortDirection]);
 
   useEffect(() => {
     if (customerProductsAPIResponse.isSuccess) {
@@ -393,7 +400,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
         i < customerProductsAPIResponse.data.products.length;
         i++
       ) {
-        const { name, productVariantId, PTR, price, cfas } =
+        const { name, productVariantId, PTR, price, cfas, sku } =
           customerProductsAPIResponse.data.products[i].productVariants[0];
         data.push({
           name: name,
@@ -401,6 +408,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
           ptr: Number((PTR ?? 0) / 100),
           pts: Number((price ?? 0) / 100),
           cfas: cfas || [],
+          sku: sku,
         });
       }
       setProductData(data);

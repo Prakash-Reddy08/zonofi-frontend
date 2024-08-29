@@ -17,7 +17,7 @@ export type ChatActions =
   | 'createOrder'
   | 'uploadInvoice'
   | 'price'
-  | 'scheme'
+  // | 'scheme'
   | 'invoice'
   | 'paymentRequest'
   | 'template'
@@ -117,13 +117,13 @@ export const useGetChatActions = (
       color: colors.lavender,
       disabled: isMember,
     },
-    scheme: {
-      title: 'Send Schemes',
-      icon: 'Scheme',
-      onPress: () => {},
-      color: colors.paleLavender,
-      disabled: true,
-    },
+    // scheme: {
+    //   title: 'Send Schemes',
+    //   icon: 'Scheme',
+    //   onPress: () => {},
+    //   color: colors.paleLavender,
+    //   disabled: true,
+    // },
     invoice: {
       title: 'Send Invoices',
       icon: 'Invoice',
@@ -183,7 +183,7 @@ export const useGetChatActions = (
     return Object.values(MEDIA_ACTIONS);
   } else if (isChannel) {
     const reqActions = Object.entries(CHAT_ACTION_BUTTONS)
-      .filter(([k]) => ['price', 'scheme', 'template'].includes(k))
+      .filter(([k]) => ['price', 'scheme', 'template', 'campaign'].includes(k))
       .map(([, v]) => v);
     return isWeb()
       ? [...reqActions, ...MEDIA_ACTIONS]
