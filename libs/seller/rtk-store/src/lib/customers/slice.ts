@@ -15,7 +15,7 @@ import {
   CustomerSummaryResponse,
   CustomerAssignedDetail,
   CustomerSearchResponse,
-  FieldError,
+  FieldErrorStates,
 } from './model';
 import { CustomerInvoicesResponse } from '../invoice/model';
 import { RootState } from '../root';
@@ -62,13 +62,7 @@ export interface CustomersState {
   allAssignedCustomers: CustomerAssignedDetail[];
   selectedAssignedCustomer: CustomerAssignedDetail | null;
   sellerCustomerDetail: CustomerSearchResponse | null;
-  fieldError: {
-    companyName: FieldError;
-    customerName: FieldError;
-    customerCode: FieldError;
-    companyPhone1: FieldError;
-    gstin: FieldError;
-  };
+  fieldError: FieldErrorStates;
 }
 
 export const initialCustomerState: CustomersState = {
@@ -106,13 +100,7 @@ export const initialCustomerState: CustomersState = {
   allAssignedCustomers: [],
   selectedAssignedCustomer: null,
   sellerCustomerDetail: null,
-  fieldError: {
-    companyName: { isShow: false, msg: '' },
-    customerName: { isShow: false, msg: '' },
-    customerCode: { isShow: false, msg: '' },
-    companyPhone1: { isShow: false, msg: '' },
-    gstin: { isShow: false, msg: '' },
-  },
+  fieldError: {},
 };
 
 export const customersSlice = createSlice({
@@ -247,7 +235,6 @@ export const customersSlice = createSlice({
         : updateRemoved;
     },
     updateCustomerSelectionById(state, action) {
-      console.log('state', state);
       const index = state.outStandingCustomers.findIndex(
         (x) => x.id === action.payload?.id
       );
@@ -385,17 +372,14 @@ export const customersSlice = createSlice({
     updateErrorMessage(
       state,
       action: PayloadAction<{
-        key: keyof CustomersState['fieldError'];
+        key: keyof FieldErrorStates;
         msg: string;
       }>
     ) {
       const { key, msg } = action.payload;
       state.fieldError[key] = { isShow: true, msg };
     },
-    clearErrorMessage(
-      state,
-      action: PayloadAction<keyof CustomersState['fieldError']>
-    ) {
+    clearErrorMessage(state, action: PayloadAction<keyof FieldErrorStates>) {
       const key = action.payload;
       state.fieldError[key] = { isShow: false, msg: '' };
     },

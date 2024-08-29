@@ -981,7 +981,41 @@ export interface DownloadGeneratedCustomerListResponse {
   };
 }
 
-export interface FieldError {
-  isShow: boolean;
-  msg: string;
+export interface FieldErrorStates {
+  companyName?: {
+    isShow: boolean;
+    msg: string;
+  };
+  customerName?: {
+    isShow: boolean;
+    msg: string;
+  };
+  customerCode?: {
+    isShow: boolean;
+    msg: string;
+  };
+  companyPhone1?: {
+    isShow: boolean;
+    msg: string;
+  };
+  gstin?: {
+    isShow: boolean;
+    msg: string;
+  };
+  address?: {
+    isShow: boolean;
+    msg: string;
+  };
+  postcode?: {
+    isShow: boolean;
+    msg: string;
+  };
+  city?: {
+    isShow: boolean;
+    msg: string;
+  };
+  state?: {
+    isShow: boolean;
+    msg: string;
+  };
 }
