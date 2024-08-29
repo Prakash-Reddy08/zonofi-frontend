@@ -15,7 +15,7 @@ import {
   CustomerSummaryResponse,
   CustomerAssignedDetail,
   CustomerSearchResponse,
-  CustomerData,
+  FieldError,
 } from './model';
 import { CustomerInvoicesResponse } from '../invoice/model';
 import { RootState } from '../root';
@@ -62,6 +62,13 @@ export interface CustomersState {
   allAssignedCustomers: CustomerAssignedDetail[];
   selectedAssignedCustomer: CustomerAssignedDetail | null;
   sellerCustomerDetail: CustomerSearchResponse | null;
+  fieldError: {
+    companyName: FieldError;
+    customerName: FieldError;
+    customerCode: FieldError;
+    companyPhone1: FieldError;
+    gstin: FieldError;
+  };
 }
 
 export const initialCustomerState: CustomersState = {
@@ -99,6 +106,13 @@ export const initialCustomerState: CustomersState = {
   allAssignedCustomers: [],
   selectedAssignedCustomer: null,
   sellerCustomerDetail: null,
+  fieldError: {
+    companyName: { isShow: false, msg: '' },
+    customerName: { isShow: false, msg: '' },
+    customerCode: { isShow: false, msg: '' },
+    companyPhone1: { isShow: false, msg: '' },
+    gstin: { isShow: false, msg: '' },
+  },
 };
 
 export const customersSlice = createSlice({
@@ -368,6 +382,23 @@ export const customersSlice = createSlice({
     ) {
       state.sellerCustomerDetail = action.payload;
     },
+    updateErrorMessage(
+      state,
+      action: PayloadAction<{
+        key: keyof CustomersState['fieldError'];
+        msg: string;
+      }>
+    ) {
+      const { key, msg } = action.payload;
+      state.fieldError[key] = { isShow: true, msg };
+    },
+    clearErrorMessage(
+      state,
+      action: PayloadAction<keyof CustomersState['fieldError']>
+    ) {
+      const key = action.payload;
+      state.fieldError[key] = { isShow: false, msg: '' };
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -411,6 +442,8 @@ export const {
   updateAllAssignedCustomers,
   updateSelectedAssignedCustomer,
   updateSellerCustomerDetails,
+  updateErrorMessage,
+  clearErrorMessage,
 } = customersSlice.actions;
 
 export const getCustomersSliceState = (rootState: RootState): CustomersState =>
@@ -459,4 +492,9 @@ export const getSelectedAssignedCustomer = createSelector(
 export const getSellerCustomerDetail = createSelector(
   getCustomersSliceState,
   (state) => state.sellerCustomerDetail
+);
+
+export const getFieldError = createSelector(
+  getCustomersSliceState,
+  (state) => state.fieldError
 );

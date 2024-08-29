@@ -980,3 +980,8 @@ export interface DownloadGeneratedCustomerListResponse {
     };
   };
 }
+
+export interface FieldError {
+  isShow: boolean;
+  msg: string;
+}
