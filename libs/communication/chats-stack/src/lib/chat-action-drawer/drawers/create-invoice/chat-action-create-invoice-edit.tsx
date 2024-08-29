@@ -5,7 +5,7 @@ import {
   getConfigByTableKey,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ChatActionCreateInvoiceInput } from './chat-action-create-invoice-input';
 import { getFormattedAmount } from '@zonofi/common';

@@ -77,7 +77,7 @@ const messagePayloadSchema = (dataSchema: z.ZodTypeAny) =>
     _v: z.number().optional(),
     sId: z.string(),
     cAt: z.union([z.number(), z.string()]).optional(),
-    source: z.string(),
+    source: z.string().optional(),
     chnType: z.string().optional(),
     text: z.string().optional(),
     buyerDetails: buyerDetailsSchema.optional(),

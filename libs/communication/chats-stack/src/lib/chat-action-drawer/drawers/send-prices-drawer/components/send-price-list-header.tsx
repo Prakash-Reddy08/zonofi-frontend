@@ -12,7 +12,7 @@ import {
   colors,
 } from '@zonofi/shared';
 import * as React from 'react';
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import { Avatar, ChatSVGS } from '@zonofi/chats-web';
 
 export interface SendPriceListHeaderProps {
@@ -20,18 +20,15 @@ export interface SendPriceListHeaderProps {
   onChange: (key: string, val: any) => void;
   currentStep: number;
   setCurrentStep: (val: number) => void;
+  onCloseActionDrawer:()=> void;
 }
 
 export default function SendPriceListHeader(props: SendPriceListHeaderProps) {
-  const { priceStateData, currentStep, setCurrentStep } = props;
+  const { priceStateData, currentStep, setCurrentStep, onCloseActionDrawer } = props;
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const { theme } = React.useContext(ThemeContext);
   const currentChannel = useAppSelector(getCurrentChannel);
   const { id, channelName, emojiId, customerId } = currentChannel || {};
-
-  const onCloseActionDrawer = () => {
-    dispatch(closeChatActionDrawer());
-  };
   const stepsArray = [
     'Select Products',
     'Set Pricing',
@@ -47,7 +44,10 @@ export default function SendPriceListHeader(props: SendPriceListHeaderProps) {
             }
           }}
         >
-          <COMMS_SVGS.RightArrow style={{ rotate: '180deg', height:'24px' }} width={18} />
+          <COMMS_SVGS.RightArrow
+            style={{ rotate: '180deg', height: '24px' }}
+            width={18}
+          />
         </div>
       )}
       <div style={{ display: 'flex', flexDirection: 'column' }}>

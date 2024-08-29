@@ -6,7 +6,7 @@ import {
   useDownloadOrderInvoiceMutation,
 } from '@zonofi/seller-rtk-store';
 import { LoadingSpinner, ThemeContext, colors } from '@zonofi/shared';
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import { ActionCardWrapper } from './action-card-wrapper';
 import moment from 'moment';
 
