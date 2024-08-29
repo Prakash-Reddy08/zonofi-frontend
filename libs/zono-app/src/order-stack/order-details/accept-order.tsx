@@ -7,6 +7,7 @@ import { ComOrderDataLine } from '@zonofi/seller-rtk-store';
 import { OrderDiscountLevel } from '../../types';
 import { useGetIsUserPermitted } from '../../hooks';
 import { Text } from '../../common';
+import { Divider } from 'react-native-paper';
 
 interface AcceptOrderProps {
   netOrderValue: string;
@@ -17,6 +18,7 @@ interface AcceptOrderProps {
   ) => void;
   disabled?: boolean;
   isSubmitOrder?: boolean;
+  onShowOrderSummary: () => void;
 }
 
 export const AcceptOrder: React.FC<AcceptOrderProps> = ({
@@ -25,6 +27,7 @@ export const AcceptOrder: React.FC<AcceptOrderProps> = ({
   onOpenDiscountModal,
   disabled = false,
   isSubmitOrder,
+  onShowOrderSummary,
 }) => {
   const isUserPermittedToEditPrice = useGetIsUserPermitted([
     'sales_order_price_edit',
@@ -53,6 +56,28 @@ export const AcceptOrder: React.FC<AcceptOrderProps> = ({
           globalStyles.pV8,
         ]}
       >
+        <TouchableOpacity
+          onPress={onShowOrderSummary}
+        >
+          <Text
+            style={[
+              globalStyles.ttHovesMedium10,
+              { color: colors['lightTheme'].brandiesBlue },
+            ]}
+          >
+            {Strings.VIEW_ORDER_SUMMARY}
+          </Text>
+        </TouchableOpacity>
+        <Divider
+          style={[
+            globalStyles.dividerGray,
+            {
+              height: 10,
+              width: 1,
+              backgroundColor: colors['lightTheme'].midGrey,
+            },
+          ]}
+        />
         {isUserPermittedToEditPrice && (
           <TouchableOpacity
             onPress={() => {

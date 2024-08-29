@@ -256,6 +256,8 @@
   "NET_AMOUNT": "Net Amount",
   "INVD_SKUS": "Invoiced SKU’s",
   "ORDER_BY": "Order By ",
+  "ORDER_ID": "Order ID:",
+  "TAGS": "Tags:",
   "ORDER_TYPE": "Order Type",
   "RETURN_BY": "Return by ",
   "FILTERS_SORT": "Filter & Sort",
@@ -915,5 +917,6 @@
   "PRODUCTS_CAMPAIGN": "PRODUCTS IN CAMPAIGN",
   "ADD_PRODUCTS": "Add Products",
   "LICENSE_NUMBER": "License Number",
-  "LICENSE_DATE": "License Expiry Date"
+  "LICENSE_DATE": "License Expiry Date",
+  "VIEW_ORDER_SUMMARY": "View Order Summary"
 }

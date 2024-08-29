@@ -104,7 +104,9 @@ export const OrderDetailsEditScreen: React.FC<
   const showOrderLineDetailModal = () => {
     orderDetailsEditModalGroupRef?.current?.showOrderLineDetailModal();
   };
-
+  const showOrderSummaryModal = () => {
+    orderDetailsEditModalGroupRef?.current?.showOrderSummaryModal();
+  };
   // local, redux state
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -747,6 +749,7 @@ export const OrderDetailsEditScreen: React.FC<
         isSubmitOrder={isSubmitOrder}
         onAcceptOrder={onAcceptOrder}
         disabled={false}
+        onShowOrderSummary={showOrderSummaryModal}
       />
     );
   };

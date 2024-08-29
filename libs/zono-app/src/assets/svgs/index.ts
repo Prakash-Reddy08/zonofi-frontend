@@ -249,6 +249,9 @@ import TickBlack from './tick_black.svg';
 import EditBlack from './edit_black.svg';
 import CSVfile from './csv_file.svg';
 import Catalogue from './catalogue.svg';
+import ThreadGray from './thread-gray.svg';
+import AvatarGray from './avatar-gray.svg';
+import Tag from './tag.svg';
 
 export const SVGS = {
   CSVfile: CSVfile,
@@ -506,4 +509,7 @@ export const SVGS = {
   CreateOrderSmall,
   InvoiceUploadSmall,
   GalleryBlueSmall,
+  ThreadGray,
+  AvatarGray,
+  Tag,
 };

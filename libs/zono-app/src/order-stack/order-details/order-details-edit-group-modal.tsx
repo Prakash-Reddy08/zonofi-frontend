@@ -21,6 +21,7 @@ import {
 import { AddOrderDiscountModal } from './add-order-discount-modal';
 import { AddProductToOrderModal } from './add-product-to-order-modal';
 import { OrderLineDetailModal } from './order-line-detail-modal';
+import { OrderSummaryModal } from './order-summary-modal';
 
 interface OrderDetailsEditModalGroupProps {
   //order download related props
@@ -80,6 +81,7 @@ export const OrderDetailsEditModalGroup = forwardRef(
     const addProductToOrderModalRef = React.useRef<BottomSheetModal>(null);
     const orderDiscountModalRef = React.useRef<BottomSheetModal>(null);
     const orderLineDetailModalRef = React.useRef<BottomSheetModal>(null);
+    const orderSummaryModalRef = React.useRef<BottomSheetModal>(null);
 
     const showSearchModal = () => searchRef?.current?.present();
     const showFilterModal = () => filterRef?.current?.present();
@@ -91,6 +93,8 @@ export const OrderDetailsEditModalGroup = forwardRef(
     const showDiscountModal = () => orderDiscountModalRef?.current?.present();
     const showOrderLineDetailModal = () =>
       orderLineDetailModalRef?.current?.present();
+    const showOrderSummaryModal = () =>
+      orderSummaryModalRef?.current?.present();
 
     React.useImperativeHandle(ref, () => ({
       showDownloadModal,
@@ -101,6 +105,7 @@ export const OrderDetailsEditModalGroup = forwardRef(
       showAddProductModal,
       showDiscountModal,
       showOrderLineDetailModal,
+      showOrderSummaryModal,
     }));
 
     return (
@@ -141,6 +146,7 @@ export const OrderDetailsEditModalGroup = forwardRef(
           ref={orderLineDetailModalRef}
           orderLine={selectedLine}
         />
+        <OrderSummaryModal ref={orderSummaryModalRef} data={orderSummary} />
       </React.Fragment>
     );
   }
