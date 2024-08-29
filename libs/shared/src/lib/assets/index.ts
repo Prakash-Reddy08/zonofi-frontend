@@ -200,7 +200,7 @@ import DownloadIcon from './svgs/icon-download.svg';
 import DocumentIcon from './svgs/document-icon.svg';
 import TrendingDown from './svgs/trending-down.svg';
 import ScheduleIcon from './svgs/schedule.svg';
-import SchedulerIcon from './svgs/scheduler.svg';
+import{ ReactComponent as SchedulerIcon }from './svgs/scheduler.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
