@@ -22,9 +22,7 @@ interface FirmSectionProps {
   editMode: boolean;
   setEditMode: (editMode: boolean) => void;
   onSave: (updatedData: any, title?: string) => void;
-  fieldError?: any;
   setFieldState: (state: any) => void;
-  setErrorMessage?: (key: string, msg: string) => void;
   state: any;
   title: string;
   buttonTitle?: string;
@@ -41,9 +39,7 @@ export const FirmSection = ({
   editMode,
   setEditMode,
   onSave,
-  fieldError,
   setFieldState,
-  setErrorMessage,
   state,
   title,
   buttonTitle,
@@ -61,7 +57,7 @@ export const FirmSection = ({
   };
 
   const fieldErrors = useAppSelector(getFieldError);
-
+  
   return (
     <View>
       <Text

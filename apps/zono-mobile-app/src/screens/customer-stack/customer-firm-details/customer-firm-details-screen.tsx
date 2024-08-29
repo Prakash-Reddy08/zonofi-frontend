@@ -21,6 +21,8 @@ import {
   useAppSelector,
   useCreateCustomerMutation,
   useLazySearchCustomerQuery,
+  updateErrorMessage,
+  dispatch,
 } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
 import { isEmpty, isNull, isUndefined } from 'lodash';
@@ -67,19 +69,9 @@ export const CustomerFirmDetailsScreen: React.FC<
     );
   };
 
-  const [fieldError, setFieldError] = useState({
-    companyName: { isShow: false, msg: '' },
-    customerName: { isShow: false, msg: '' },
-    customerCode: { isShow: false, msg: '' },
-    companyPhone1: { isShow: false, msg: '' },
-    gstin: { isShow: false, msg: '' },
-  });
-
   const setErrorMessage = (key: string, msg: string) => {
-    setFieldError({
-      ...fieldError,
-      [key]: { msg: msg, isShow: true },
-    });
+    //@ts-ignore
+    dispatch(updateErrorMessage({ key, msg }));
     return false;
   };
 
@@ -210,10 +202,10 @@ export const CustomerFirmDetailsScreen: React.FC<
       };
 
       if (isValidate(newCustomer)) {
-        // createCustomerAPI({
-        //   workspaceId: workspaceId,
-        //   body: newCustomer,
-        // });
+        createCustomerAPI({
+          workspaceId: workspaceId,
+          body: newCustomer,
+        });
       }
     },
     [createCustomerAPI, getSellerCustomer, workspaceId]
@@ -278,8 +270,6 @@ export const CustomerFirmDetailsScreen: React.FC<
         onFirmSaveDetails={(firmDetails) => {
           handleSavePress('details', firmDetails);
         }}
-        fieldError={fieldError}
-        setErrorMessage={setErrorMessage}
       />
     );
   };
