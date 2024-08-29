@@ -26,7 +26,7 @@ export const schedulersApi = Api.injectEndpoints({
       query(arg) {
         const { reportId, ...otherParams } = arg;
         return {
-          url: `hub/reports/api/v1/scheduler/details/${reportId}}`,
+          url: `hub/reports/api/v1/scheduler/details/${reportId}`,
           params: otherParams,
           method: 'GET',
         };
