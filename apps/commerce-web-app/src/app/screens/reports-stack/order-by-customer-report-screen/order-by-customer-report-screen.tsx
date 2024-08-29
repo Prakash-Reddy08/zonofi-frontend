@@ -190,7 +190,7 @@ export const OrderByCustomerReportScreen: React.FC<
         <SchedulerDrawer
           setDrawerOpen={setDrawerOpen}
           drawerOpen={drawerOpen}
-          reportType={'CFA'}
+          reportType={'Customer'}
           reportId={reportId}
           selectedSchedule={selectedSchedule}
           setViewSchedulersDrawerOpen={setViewSchedulersDrawerOpen}
@@ -199,7 +199,7 @@ export const OrderByCustomerReportScreen: React.FC<
         <ViewScheduler
           setDrawerOpen={setViewSchedulersDrawerOpen}
           drawerOpen={viewSchedulersDrawerOpen}
-          reportType={'CFA'}
+          reportType={'Customer'}
           reportId={reportId}
           setCreateScheduleDrawerOpen={setDrawerOpen}
           setSelectedSchedule={setSelectedSchedule}
