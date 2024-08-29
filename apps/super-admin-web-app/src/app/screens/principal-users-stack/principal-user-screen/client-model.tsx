@@ -34,44 +34,26 @@ export const ClientModal: React.FC<ClientModalProps> = ({
         background: theme.primary,
       }}
     >
-      <div
-        style={{
-          ...theme.fontConfig.semiBold,
-          color: colors.black.opacity80,
-        }}
-      >
+      <div className='client_id zono-font-semiBold'>
         Clent Id:
       </div>
-      <div
-        style={{
-          ...theme.fontConfig.regular,
-          color: theme.text.primary,
-          fontSize: 16,
-          whiteSpace: 'nowrap',
-        }}
-      >
+      <div className='client_info zono-font-regular'>
         {clientId}
       </div>
-      <div
-        style={{
-          ...theme.fontConfig.semiBold,
-          color: colors.black.opacity80,
-          paddingTop: 20,
-        }}
-      >
+      <div className='secret_id zono-font-semiBold'>
         Client Secret Id:
       </div>
-      <div
-        style={{
-          ...globalStyles.displayFlex,
-          ...globalStyles.flexRowAlCenterJcSpaceBetn,
-          ...globalStyles.borderRd8,
-          ...globalStyles.p12,
-          ...globalStyles.mT8,
-          background: '#F5F5F5',
-          border: '1px solid #DFE0E080',
-          maxWidth: 400,
-        }}
+      <div className='secret_info'
+      // style={{
+      //   ...globalStyles.displayFlex,
+      //   ...globalStyles.flexRowAlCenterJcSpaceBetn,
+      //   ...globalStyles.borderRd8,
+      //   ...globalStyles.p12,
+      //   ...globalStyles.mT8,
+      //   background: '#F5F5F5',
+      //   border: '1px solid #DFE0E080',
+      //   maxWidth: 400,
+      // }}
       >
         <span
           style={{

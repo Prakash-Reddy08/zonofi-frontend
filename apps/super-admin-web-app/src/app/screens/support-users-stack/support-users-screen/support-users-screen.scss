@@ -1,0 +1,30 @@
+.create_support_user_form {
+  padding: 16px;
+  padding-bottom: 10px;
+  background-color: white;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.createUserText {
+  font-family: Segoe-UI-SemiBold;
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--raisinBlack-secondary);
+}
+.detailsInfo {
+  font-family: Segoe-UI;
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--primary-gray-color);
+  line-height: 1.5em;
+  height: 3em;
+}
+.create_user_success {
+  padding: 16px;
+  padding-bottom: 10px;
+  background-color: white;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}

@@ -33,6 +33,8 @@ import { isEmpty } from 'lodash';
 
 import { MappingReportList } from './mapping-report-list';
 import { MappingDonwloadAction } from './mapping-download-action';
+import './mapping-report-stack.scss'
+
 export const MappingReportScreen: React.FC = () => {
   const currentDate = new Date(moment().format());
   const [pageNo, setPageNo] = React.useState(1);
@@ -76,8 +78,8 @@ export const MappingReportScreen: React.FC = () => {
     : moment(defaultInitialDates.startDate).format('DD-MM-YYYY').toString();
   const msgEndDate = !_.isEmpty(selectedDateFilters)
     ? moment(addDays(dateSelectionRange?.endDate))
-        .format('DD-MM-YYYY')
-        .toString()
+      .format('DD-MM-YYYY')
+      .toString()
     : moment(defaultInitialDates.endDate).format('DD-MM-YYYY').toString();
 
   useEffect(() => {
@@ -206,8 +208,8 @@ export const MappingReportScreen: React.FC = () => {
         : startDate,
       endDate: !_.isEmpty(selectedDateFilters)
         ? moment(addDays(dateSelectionRange?.endDate))
-            .format('YYYY-MM-DD')
-            .toString()
+          .format('YYYY-MM-DD')
+          .toString()
         : endDate,
 
       pageNumber: pageNo,
@@ -227,7 +229,7 @@ export const MappingReportScreen: React.FC = () => {
 
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%', zIndex: -1 }}>
-      <div style={{ marginRight: 8 }}>
+      <div className='mapping_report_head'>
         <SummaryCardHeader
           heading={'Summary'}
           cards={cards}

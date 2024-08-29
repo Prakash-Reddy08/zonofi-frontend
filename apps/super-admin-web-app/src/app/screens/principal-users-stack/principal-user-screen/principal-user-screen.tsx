@@ -33,7 +33,7 @@ export const PrincipalUserScreen: React.FC = () => {
     useLazyGetCustomersQuery();
   const [principalUserList, setPrincipalUserList] = React.useState<
     PrincipalUser[]
-  >([]);principalsRes
+  >([]); principalsRes
 
   const [pageNo, setPageNo] = React.useState(1);
   const [pageSize, setPageSize] = React.useState(20);
@@ -41,7 +41,7 @@ export const PrincipalUserScreen: React.FC = () => {
   const searchKey = useAppSelector(getSearchKey);
   const [sortBy, setSortBy] = React.useState('spaceName');
   const [showSearchCard, setShowSearchCard] = React.useState(true);
- console.log(principalsRes,"return the principalsREsponse")
+  console.log(principalsRes, "return the principalsREsponse")
   const payloadParams = {
     pageNo,
     pageSize,
@@ -93,7 +93,7 @@ export const PrincipalUserScreen: React.FC = () => {
         theme.table.linearGradient.secondary,
       ])}
     >
-      <div style={{ paddingLeft: '16px', zIndex: 9, marginTop: 8, marginBottom: 8 }}>
+      <div className='principal_user_heading'>
         <CustomHeader
           heading={{ text: 'Principal User' }}
           left={['heading']}

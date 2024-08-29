@@ -83,17 +83,17 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
     cursor: 'pointer',
   },
   buttonStyles: {
-    backgroundColor: 'transparent',
-    border: 'none',
+    // backgroundColor: 'transparent',
+    // border: 'none',
     background: `linear-gradient(to right, ${Object.values(theme.gradientButton)[0]
       }, ${Object.values(theme.gradientButton)[1]})`,
-    cursor: 'pointer',
-    borderRadius: 6,
-    justifyContent: 'center',
-    alignItems: 'center',
-    height: 36,
-    width: 135,
-    marginRight: 20,
+    // cursor: 'pointer',
+    // borderRadius: 6,
+    // justifyContent: 'center',
+    // alignItems: 'center',
+    // height: 36,
+    // width: 135,
+    // marginRight: 20,
   },
   modalContainer: {
     backgroundColor: theme?.menu?.background,
@@ -402,11 +402,11 @@ export const AddPrincipalUserAction: React.FC<Props> = ({ getUserList }) => {
   }, [isOpenActionPop]);
 
   return (
-    <div>
+    <div className='principal_user_head'>
       <Popup
         ref={popupRef}
         trigger={
-          <button style={styles.buttonStyles} onClick={(e) => handleClick(e)}>
+          <button className='buttonStyles' style={styles.buttonStyles} onClick={(e) => handleClick(e)}>
             <text className='add_new_principal zono-font-regular'>
               + Add New Principal
             </text>

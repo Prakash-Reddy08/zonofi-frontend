@@ -42,19 +42,19 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
     color: colors.raisinBlack.secondary,
     paddingRight: '30px',
   },
-  generateTokenText: {
-    ...theme.fontConfig.bold,
-    color: theme.text.primary,
-    fontSize: 16,
-    marginTop: -10,
-  },
+  // generateTokenText: {
+  //   ...theme.fontConfig.bold,
+  //   color: theme.text.primary,
+  //   fontSize: 16,
+  //   marginTop: -10,
+  // },
   generateTokenContainer: {
     background: theme.primary,
-    border: '1px solid #C9CCD680',
-    borderRadius: 4,
-    padding: 24,
-    marginTop: 20,
-    marginLeft: 18,
+    // border: '1px solid #C9CCD680',
+    // borderRadius: 4,
+    // padding: 24,
+    // marginTop: 20,
+    // marginLeft: 18,
   },
 });
 
@@ -101,8 +101,8 @@ export const PrincipalUserList: React.FC<PrincipaltUserList> = ({
             }
           />
         ) : (
-          <div style={styles.generateTokenContainer}>
-            <p style={styles.generateTokenText}>Generate Token</p>
+          <div className='generateTokenContainer' style={styles.generateTokenContainer}>
+            <p className='generateTokenText zono-font-bold' style={styles.generateTokenText}>Generate Token</p>
             <Button
               variant={'gradient'}
               text={'Generate'}
@@ -142,7 +142,7 @@ export const PrincipalUserList: React.FC<PrincipaltUserList> = ({
   const actionMenuList = [
     {
       text: 'Edit User',
-      onClick: () => {},
+      onClick: () => { },
     },
   ];
 

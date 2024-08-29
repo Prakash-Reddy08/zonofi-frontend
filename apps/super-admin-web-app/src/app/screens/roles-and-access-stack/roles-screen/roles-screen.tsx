@@ -19,6 +19,7 @@ import {
   useLazyGetWorkspaceRolesListQuery,
   useRenameRoleMutation,
 } from '@zonofi/seller-rtk-store';
+import './role-screen.scss'
 
 export const RolesScreen: React.FC = () => {
   const workspaceRolesData = useAppSelector(getRolesList).roles;
@@ -58,15 +59,8 @@ export const RolesScreen: React.FC = () => {
           theme.table.linearGradient.secondary,
         ])}
       >
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'row',
-            height: '100%',
-            width: '100%',
-          }}
-        >
-          <div
+        <div className='role_screen_main'>
+          <div className='left'
             style={{
               flex: 0.3,
               borderRight: `1px solid ${theme.communication.userChatBubbleBg}`,
@@ -81,7 +75,7 @@ export const RolesScreen: React.FC = () => {
               setViewType={setViewType}
             />
           </div>
-          <div style={{ flex: 0.7 }}>
+          <div className='right' style={{ flex: 0.7 }}>
             <RolesRightContent
               viewType={viewType}
               selectedRoleData={selectedRoleData}

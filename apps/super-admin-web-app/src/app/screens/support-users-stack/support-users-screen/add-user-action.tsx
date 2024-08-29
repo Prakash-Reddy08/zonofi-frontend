@@ -14,6 +14,7 @@ import {
 import React, { useContext } from 'react';
 import { ClipBoardLine } from '@zonofi/super-admin-components';
 import { getConfigValue } from '@zonofi/common';
+import './support-users-screen.scss'
 
 interface CreateUser {
   fullName: string;
@@ -35,20 +36,20 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
     padding: '8px',
     cursor: 'pointer',
   },
-  createUserText: {
-    fontFamily: theme.fontConfig.semiBold.fontFamily,
-    fontWeight: '800',
-    fontSize: 16,
-    color: colors.raisinBlack.secondary,
-  },
-  detailsInfo: {
-    fontFamily: theme.fontConfig.regular.fontFamily,
-    fontWeight: '400',
-    fontSize: 12,
-    color: colors.gray.primary,
-    lineHeight: '1.5em',
-    height: '3em',
-  },
+  // createUserText: {
+  //   fontFamily: theme.fontConfig.semiBold.fontFamily,
+  //   fontWeight: '800',
+  //   fontSize: 16,
+  //   color: colors.raisinBlack.secondary,
+  // },
+  // detailsInfo: {
+  //   fontFamily: theme.fontConfig.regular.fontFamily,
+  //   fontWeight: '400',
+  //   fontSize: 12,
+  //   color: colors.gray.primary,
+  //   lineHeight: '1.5em',
+  //   height: '3em',
+  // },
   addUserTextFocus: {
     fontFamily: theme.fontConfig.regular.fontFamily,
     fontWeight: '600',
@@ -153,21 +154,12 @@ export const AddUserAction: React.FC<Props> = ({ getUserList }) => {
 
   const createUserContent = () => {
     return (
-      <form
-        style={{
-          padding: '16px',
-          paddingBottom: '10px',
-          backgroundColor: 'white',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '2px',
-        }}
-      >
+      <form className='create_support_user_form'>
         <div>
-          <div style={styles.createUserText}>
+          <div className='createUserText'>
             {Strings.CREATE_USER.replace('X', 'Support')}
           </div>
-          <div style={styles.detailsInfo}>
+          <div className='detailsInfo'>
             {Strings.USER_FORM_DETAIL.replace('X', 'support')}
           </div>
         </div>
@@ -218,20 +210,20 @@ export const AddUserAction: React.FC<Props> = ({ getUserList }) => {
 
   const inviteDetailsContent = () => {
     return (
-      <div
-        style={{
-          padding: '16px',
-          paddingBottom: '10px',
-          backgroundColor: 'white',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '2px',
-        }}
+      <div className='create_user_success'
+      // style={{
+      //   padding: '16px',
+      //   paddingBottom: '10px',
+      //   backgroundColor: 'white',
+      //   display: 'flex',
+      //   flexDirection: 'column',
+      //   gap: '2px',
+      // }}
       >
-        <div style={styles.createUserText}>
+        <div className='createUserText'>
           You have successfully created user
         </div>
-        <div style={styles.detailsInfo}>
+        <div className='detailsInfo'>
           Share the below credentials with support user to access the Zono
           Digital.
         </div>
