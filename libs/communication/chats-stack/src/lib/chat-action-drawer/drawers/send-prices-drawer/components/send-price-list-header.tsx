@@ -20,18 +20,15 @@ export interface SendPriceListHeaderProps {
   onChange: (key: string, val: any) => void;
   currentStep: number;
   setCurrentStep: (val: number) => void;
+  onCloseActionDrawer:()=> void;
 }
 
 export default function SendPriceListHeader(props: SendPriceListHeaderProps) {
-  const { priceStateData, currentStep, setCurrentStep } = props;
+  const { priceStateData, currentStep, setCurrentStep, onCloseActionDrawer } = props;
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const { theme } = React.useContext(ThemeContext);
   const currentChannel = useAppSelector(getCurrentChannel);
   const { id, channelName, emojiId, customerId } = currentChannel || {};
-
-  const onCloseActionDrawer = () => {
-    dispatch(closeChatActionDrawer());
-  };
   const stepsArray = [
     'Select Products',
     'Set Pricing',
