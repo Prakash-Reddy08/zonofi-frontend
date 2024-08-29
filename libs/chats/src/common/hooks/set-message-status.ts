@@ -71,7 +71,7 @@ export const useSetMessageStatus = () => {
     const isSeen = getIsSeen(actions);
     const isCurrentChannel = channel === currentChannel;
     if (isCurrentChannel && !isSender && isDelivered && !isSeen) {
-      addMessageAction(channel, timetoken as string, 'delivered');
+      addMessageAction(channel, timetoken as string, 'seen');
     }
   };
 
