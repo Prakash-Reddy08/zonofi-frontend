@@ -1,4 +1,4 @@
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import {
   DiscountType,
   UpdateOrderRequest,
@@ -16,7 +16,7 @@ import {
   MultiToastType,
   actionToastContent,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext , SHARED_SVGS } from '@zonofi/shared';
+import { ThemeContext, SHARED_SVGS } from '@zonofi/shared';
 import { OrderLevelDiscount } from '@zonofi/seller-design-system';
 import _ from 'lodash';
 import React, { useEffect, useRef, useState } from 'react';
@@ -280,24 +280,21 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
               Net Order Value
             </span>
           </span>
-          <span style={{lineHeight:'10px', paddingBottom:'5px'}}>
-            {
-              orderSummaryDetails.schemeSavings > 0 && (
-                <span
-              style={{
-                ...theme.fontConfig.regular,
-                color: '#2ABB7F',
-                fontWeight:600,
-                fontSize: 12,
-                fontStyle: 'italic',
-              }}
-            >
-              {`₹${orderSummaryDetails?.schemeSavings?.toLocaleString() || 0} 
+          <span style={{ lineHeight: '10px', paddingBottom: '5px' }}>
+            {orderSummaryDetails.schemeSavings > 0 && (
+              <span
+                style={{
+                  ...theme.fontConfig.regular,
+                  color: '#2ABB7F',
+                  fontWeight: 600,
+                  fontSize: 12,
+                  fontStyle: 'italic',
+                }}
+              >
+                {`₹${orderSummaryDetails?.schemeSavings?.toLocaleString() || 0} 
                  Scheme Savings •`}
-            </span>
-              )
-            }
-            
+              </span>
+            )}
 
             {isUserAllowedToEditDiscount && (
               <button
@@ -313,7 +310,12 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
                   //  setOpenDiscountPopup(true);
                 }}
               >
-                <img src={SHARED_SVGS.PlusIcon} style={{ marginRight: 2 }} alt="" />Add discount
+                <img
+                  src={SHARED_SVGS.PlusIcon}
+                  style={{ marginRight: 2 }}
+                  alt=""
+                />
+                Add discount
               </button>
             )}
           </span>

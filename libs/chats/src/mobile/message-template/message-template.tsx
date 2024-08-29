@@ -18,6 +18,7 @@ import { ImageView } from './image-view';
 import { DocumentView } from './document-view';
 import { ReplyView } from './reply-view';
 import { MessageTag } from './message-tag';
+import { MessageBody } from './message-body';
 
 interface MessageTemplateNativeProps extends MessageTemplateProps {
   onLongPress: () => void;
@@ -44,6 +45,7 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
     isForwarded,
     repliedForMessage,
     tag,
+    actionButton,
   } = useGetMessageData(envelope);
 
   const renderedComponents = useRenderComponent(
@@ -82,6 +84,43 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
       )}
       <MessageTag text={tag} />
       {renderedComponents}
+      {actionButton && (
+        <TouchableOpacity
+          onPress={actionButton?.onPress}
+          style={[
+            styles.waAction,
+            actionButton?.color === 'green'
+              ? { borderColor: '#6BBE4E' }
+              : { borderColor: '#4500ff' },
+          ]}
+        >
+          <Text
+            style={[
+              actionButton?.color === 'green'
+                ? { color: '#6BBE4E' }
+                : { color: '#4500ff' },
+              chatStyles.fontRegular12,
+            ]}
+          >
+            {actionButton?.text}
+          </Text>
+          <Icon
+            {...(actionButton?.color === 'green'
+              ? {
+                  name: 'checkcircle',
+                  type: 'antdesign',
+                  color: '#6BBE4E',
+                }
+              : {
+                  name: 'paper-airplane',
+                  type: 'octicon',
+                  color: '#4500ff',
+                })}
+            style={{ transform: 'translateY(1px)' }}
+            size={14}
+          />
+        </TouchableOpacity>
+      )}
       <View style={[conversationStyles.flexRowAlCenter]}>
         {variant === 'sender' && (
           <>
@@ -176,33 +215,7 @@ const TemplateComponents = (
       ))}
     </View>
   ),
-  body: (_: string, text: string) => {
-    if (text.length === 0) return null;
-    const parseText = (): React.ReactNode[] => {
-      const parts = (text || '').split(/(\*.*?\*)/g);
-      return parts.map((part, index) => {
-        if (part.startsWith('*') && part.endsWith('*')) {
-          return (
-            <Text key={index} style={theme.fontConfig.semiBold}>
-              {part.slice(1, -1)}
-            </Text>
-          );
-        } else {
-          return (
-            <Text key={index} style={theme.fontConfig.regular}>
-              {part}
-            </Text>
-          );
-        }
-      });
-    };
-
-    return (
-      <Text style={[styles.body, chatStyles.fontRegular14Primary]}>
-        {parseText()}
-      </Text>
-    );
-  },
+  body: (_: string, text: string) => <MessageBody text={text} />,
   document: (templateName: string, text: string, file?: FileParams[]) => (
     <View>
       {text.length > 0 && (
@@ -257,6 +270,19 @@ export const styles = StyleSheet.create({
     borderTopColor: '#00000029',
     padding: 12,
     gap: 8,
+  },
+  waAction: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    backgroundColor: '#ffffff',
+    borderRadius: 74,
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    gap: 8,
+    alignSelf: 'flex-start',
+    marginTop: 12,
+    marginBottom: 6,
   },
 });
 

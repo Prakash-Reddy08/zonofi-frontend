@@ -75,4 +75,5 @@ export type MessageActionType =
   | 'issue'
   | 'download_invoice'
   | 'confirm_payment'
-  | 'reject_payment';
+  | 'reject_payment'
+  | 'create_customer';

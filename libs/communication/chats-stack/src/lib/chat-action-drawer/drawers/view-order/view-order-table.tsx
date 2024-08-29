@@ -1,4 +1,4 @@
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
@@ -134,7 +134,6 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
   // };
   //@ts-ignore
 
-
   const getRowCellDataMap = (data: OrderDataLine[]) => {
     const hasMoreThanOneItem = data.length > 1;
     return data
@@ -150,7 +149,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
         }
         return {
           ...item,
-          sNo: <span style={{fontSize:'14px'}}>{index + 1 }</span> ,
+          sNo: <span style={{ fontSize: '14px' }}>{index + 1}</span>,
           packSize: item?.packSize,
           skuCode: (
             <div
@@ -247,7 +246,9 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
             </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <div style={{fontSize:14, textAlign:'center'}}>{item.quantity || 0}</div>
+              <div style={{ fontSize: 14, textAlign: 'center' }}>
+                {item.quantity || 0}
+              </div>
               <div
                 style={{
                   ...theme.fontConfig.regular,
@@ -307,7 +308,9 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                 alignItems: 'flex-end',
               }}
             >
-              <span style={{fontSize:14}}>{getFormattedAmount(item?.discountedPrice || 0)}</span>
+              <span style={{ fontSize: 14 }}>
+                {getFormattedAmount(item?.discountedPrice || 0)}
+              </span>
               <span
                 style={{
                   textDecorationLine: 'line-through',
@@ -323,13 +326,15 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
               </span>
             </div>
           ) : (
-            <span style={{fontSize:14}}>{getFormattedAmount(item?.price || 0)}</span>
+            <span style={{ fontSize: 14 }}>
+              {getFormattedAmount(item?.price || 0)}
+            </span>
           ),
           total: (
             <span style={{ textAlign: 'right', display: 'block' }}>
               <span
                 className="comms-font-size-regular"
-                style={{ ...theme.fontConfig.semiBold, fontWeight:500 }}
+                style={{ ...theme.fontConfig.semiBold, fontWeight: 500 }}
               >
                 {discount
                   ? getFormattedAmount(item?.discountedTotal)
@@ -338,8 +343,8 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
               {item?.total - item?.discountedTotal ? (
                 <span
                   style={{
-                    ...theme.fontConfig.semiBold, 
-                    fontWeight:500,
+                    ...theme.fontConfig.semiBold,
+                    fontWeight: 500,
                     color: '#2ABB7F',
                     display: 'block',
                     fontSize: 12,
@@ -369,12 +374,9 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                   //   &#8942;
                   // </span>
                   <Button
-              
-              id="composition-button"
-              
-              style={{ minWidth: 'unset' }}
-              sx={
-                {
+                    id="composition-button"
+                    style={{ minWidth: 'unset' }}
+                    sx={{
                       '&.MuiButton-root:hover': {
                         background: '#DCF0FB 0% 0% no-repeat padding-box',
                       },
@@ -387,23 +389,22 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                       padding: '0px 0px',
                       minWidth: '32px',
                       marginRight: '12px',
-                    }
-              }
-            >
-              {/* <img
+                    }}
+                  >
+                    {/* <img
                 src={SHARED_SVGS.KebabMenuIcon2}
                 style={{ width: 30, height: 30 }}
               /> */}
-              <CustomSvg
-                svg={SHARED_SVGS.KebabMenuIcon2}
-                height={30}
-                width={30}
-                colors={{
-                  fill: theme.filter.text,
-                }}
-              />
-              {/* <MoreVertIcon /> */}
-            </Button>
+                    <CustomSvg
+                      svg={SHARED_SVGS.KebabMenuIcon2}
+                      height={30}
+                      width={30}
+                      colors={{
+                        fill: theme.filter.text,
+                      }}
+                    />
+                    {/* <MoreVertIcon /> */}
+                  </Button>
                 }
                 position={['left bottom']}
                 on={['click']}
@@ -423,14 +424,15 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                     backgroundColor: '#fff',
                     border: '1px solid #e9e9e9',
                     boxShadow: '0px 4px 3px #0000001c',
-                    padding:'4px 0',
-                    borderTopLeftRadius:'4px',
-                    borderBottomLeftRadius:'4px',
-                    borderTopRightRadius:'4px',
+                    padding: '4px 0',
+                    borderTopLeftRadius: '4px',
+                    borderBottomLeftRadius: '4px',
+                    borderTopRightRadius: '4px',
                   }}
                 >
                   {item.poFileLineId && (
-                    <div id='total_del_replace_sec'
+                    <div
+                      id="total_del_replace_sec"
                       style={{
                         padding: '10px 16px',
                         cursor: 'pointer',
@@ -456,7 +458,8 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                     </div>
                   )}
                   {hasMoreThanOneItem && (
-                    <div id='total_del_replace_sec'
+                    <div
+                      id="total_del_replace_sec"
                       style={{
                         padding: '6px 16px',
                         cursor: 'pointer',
@@ -477,7 +480,12 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                         width={24}
                         height={24}
                       />
-                      <span className="comms-font-size-small" style={{paddingRight:'5px'}}>Delete</span>
+                      <span
+                        className="comms-font-size-small"
+                        style={{ paddingRight: '5px' }}
+                      >
+                        Delete
+                      </span>
                     </div>
                   )}
                 </div>
@@ -561,8 +569,10 @@ const InputField = ({
   // const [val, setVal] = useState(
   //   initialVal !== undefined ? initialVal?.toString() : 0
   // );
-  const [val, setVal] = useState<string>(initialVal !== undefined ? initialVal.toString() : '0');
-  
+  const [val, setVal] = useState<string>(
+    initialVal !== undefined ? initialVal.toString() : '0'
+  );
+
   // const ref = useRef(null);
   const ref = useRef<HTMLInputElement>(null);
 
@@ -585,7 +595,7 @@ const InputField = ({
       style={{
         display: 'flex',
         justifyContent: 'flex-end',
-        backgroundColor:'#FFFFFF',
+        backgroundColor: '#FFFFFF',
       }}
     >
       <div
@@ -616,7 +626,12 @@ const InputField = ({
       >
         {prefix && (
           <span
-            style={{ paddingLeft: 10, paddingRight:0, paddingTop: 8, paddingBottom: 8 }}
+            style={{
+              paddingLeft: 10,
+              paddingRight: 0,
+              paddingTop: 8,
+              paddingBottom: 8,
+            }}
             className="comms-font-size-small"
           >
             {prefix}
@@ -632,7 +647,7 @@ const InputField = ({
             padding: 4,
             paddingTop: 8,
             paddingBottom: 8,
-            paddingLeft:0,
+            paddingLeft: 0,
           }}
           className="comms-font-size-small"
           ref={ref}

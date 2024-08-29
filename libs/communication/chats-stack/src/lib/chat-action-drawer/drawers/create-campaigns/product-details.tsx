@@ -27,7 +27,7 @@ import {
   useGetCfaProductsListMutation,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import { getFormattedAmount, titleTruncate } from '@zonofi/common';
 import _ from 'lodash';
 import {
