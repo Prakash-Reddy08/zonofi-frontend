@@ -126,6 +126,7 @@ import UncheckedBox from './svgs/unchecked_checkbox.svg';
 import CalendarIcon from './svgs/calendarIcon.svg';
 import TrashIcon from './svgs/trash_can.svg';
 import EditIcon from './svgs/edit-icon.svg';
+import {ReactComponent as EditIconComponent } from './svgs/edit-icon.svg';
 import CalendarFaded from './svgs/calender-faded.svg';
 import LockIcon from './svgs/lock.svg';
 import DownIcon from './svgs/down-icon.svg';
@@ -218,6 +219,7 @@ export const SHARED_SVGS = {
   DownIconComponent: DownIconComponent,
   CalendarFaded: CalendarFaded,
   EditIcon: EditIcon,
+  EditIconComponent: EditIconComponent, 
   TrashIcon: TrashIcon,
   CalendarIcon: CalendarIcon,
   UncheckedBox: UncheckedBox,

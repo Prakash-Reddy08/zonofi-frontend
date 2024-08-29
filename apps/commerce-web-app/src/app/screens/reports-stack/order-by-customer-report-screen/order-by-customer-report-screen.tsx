@@ -22,6 +22,7 @@ import {
 import { SHARED_SVGS } from '@zonofi/shared';
 
 import React from 'react';
+import { SuccessModal } from '@zonofi/commerce-common';
 
 interface OrderByCustomerReportScreenProps {}
 
@@ -59,6 +60,10 @@ export const OrderByCustomerReportScreen: React.FC<
     reportId,
     setViewSchedulersDrawerOpen,
     viewSchedulersDrawerOpen,
+    setSelectedSchedule,
+    selectedSchedule,
+    setSuccessModal,
+    successModal,
   } = useReportsDataHook({
     reportType: 'Customer',
   });
@@ -118,6 +123,7 @@ export const OrderByCustomerReportScreen: React.FC<
               setPageSize: onSelectPage,
             }}
             onScheduleOpen={() => {
+              setSelectedSchedule(undefined)
               setViewSchedulersDrawerOpen(true)
             }}
             search={{
@@ -184,16 +190,52 @@ export const OrderByCustomerReportScreen: React.FC<
         <SchedulerDrawer
           setDrawerOpen={setDrawerOpen}
           drawerOpen={drawerOpen}
-          reportType={'Customer'}
+          reportType={'CFA'}
           reportId={reportId}
+          selectedSchedule={selectedSchedule}
           setViewSchedulersDrawerOpen={setViewSchedulersDrawerOpen}
+          setSuccessModal={setSuccessModal}
         />
         <ViewScheduler
           setDrawerOpen={setViewSchedulersDrawerOpen}
           drawerOpen={viewSchedulersDrawerOpen}
-          reportType={'Customer'}
+          reportType={'CFA'}
           reportId={reportId}
           setCreateScheduleDrawerOpen={setDrawerOpen}
+          setSelectedSchedule={setSelectedSchedule}
+        />
+         <SuccessModal
+          open={successModal.open}
+          onClose={() => {
+            setSuccessModal({ ...successModal, open: false });
+          }}
+          successMessage={
+            <>
+              <span
+                style={{
+                  ...theme.fontConfig.semiBold,
+                  fontSize: '20px',
+                  color: '#414854',
+                  marginBottom: '18px',
+                }}
+              >
+                Report Scheduled Successfully!
+              </span>
+              <span
+                style={{
+                  ...theme.fontConfig.regular,
+                  fontSize: '16px',
+                  color: '#414854',
+                }}
+              >
+                {successModal.successMsg}
+              </span>
+            </>
+          }
+          buttonText={'Done'}
+          onButtonPress={() => {
+            setSuccessModal({ ...successModal, open: false });
+          }}
         />
       </ReportsTableLayout>
     </ReportsBaseLayout>
