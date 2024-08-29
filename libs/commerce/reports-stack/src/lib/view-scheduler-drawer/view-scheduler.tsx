@@ -1,6 +1,11 @@
 import React, { useContext, useState, useEffect } from 'react';
 import { DrawerWrapper } from '@zonofi/commerce-common';
-import { ThemeContext, globalStyles, AllInclusiveTable } from '@zonofi/shared';
+import {
+  ThemeContext,
+  globalStyles,
+  AllInclusiveTable,
+  TableSkeleton,
+} from '@zonofi/shared';
 import {
   getWorkspaceId,
   useAppSelector,
@@ -8,13 +13,15 @@ import {
   getConfigByTableKey,
   SchedulersResponse,
   FrequencyEnum,
+  getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
-import './styles.scss'
+import './styles.scss';
 
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { SchedulerHeader } from '../scheduler-header/scheduler-header';
 import { titleTruncate } from '@zonofi/common';
+import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 
 interface ViewSchedulerProps {
   setDrawerOpen: React.Dispatch<React.SetStateAction<boolean>>;
@@ -33,16 +40,17 @@ export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
 }) => {
   const { theme } = useContext(ThemeContext);
   const [fetchSchedulers, schedulersReponse] = useLazyGetSchedulersQuery();
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const columnConfig = useAppSelector(getConfigByTableKey('scheduler'));
 
   useEffect(() => {
     fetchSchedulers({
-      workspaceId,
-      reportId: '55df3147-764e-490a-97e0-a61847b2d9a3',
+      sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
+      reportId,
     });
-  }, []);
+  }, [drawerOpen]);
 
   const getTag = (mainText: string, background: string, color: string) => (
     <div
@@ -148,7 +156,22 @@ export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
           item?.frequency,
           renderScheduledString(item?.frequency, item?.scheduleTimings)
         ),
-        sentToTeamMembers: `Tejas, Abhishek.`,
+        sentToTeamMembers: (
+          <div
+            style={{
+              ...theme.fontConfig.regular,
+              ...globalStyles.font12,
+              color: '#676769',
+              ...globalStyles.mT2,
+              maxWidth: 180,
+              width: 'auto',
+              whiteSpace: 'normal',
+              wordWrap: 'break-word',
+            }}
+          >
+            {item?.recepientIds?.map((x) => x?.name)?.join(', ')}
+          </div>
+        ),
         status:
           item?.isActive === 1
             ? getTag(
@@ -201,12 +224,25 @@ export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
           setViewSchedulersDrawerOpen={setDrawerOpen}
           setCreateScheduleDrawerOpen={setCreateScheduleDrawerOpen}
         />
+
         <div className="scheduler-view-selection-container">
-          <AllInclusiveTable
-            columns={columns}
-            data={getRowCellDataMap(schedulersReponse?.data ?? [])}
-            wrapperClassName={'fixActionColumn'}
-          />
+          {schedulersReponse?.isLoading ? (
+            <div style={{ height: '100vh', display: 'flex' }}>
+              <TableSkeleton columnCount={5} />
+            </div>
+          ) : schedulersReponse?.data && schedulersReponse?.data?.length > 0 ? (
+            <AllInclusiveTable
+              columns={columns}
+              data={getRowCellDataMap(schedulersReponse?.data ?? [])}
+              wrapperClassName={'fixActionColumn'}
+            />
+          ) : (
+            <EmptyView
+              image={SVGS.NoProducts}
+              header={'No Schedulers Found.'}
+              subHeader={''}
+            />
+          )}
         </div>
       </main>
     );
