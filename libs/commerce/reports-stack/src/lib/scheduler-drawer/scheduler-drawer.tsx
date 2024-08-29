@@ -20,6 +20,7 @@ import {
   useLazyGetChannelMembersSentInviteQuery,
   getTeamMembers,
   TeamMember,
+  useCreateSchedulerMutation,
 } from '@zonofi/seller-rtk-store';
 import { getReportTag } from '../report-list/report-list';
 import './styles.scss';
@@ -36,14 +37,18 @@ import _ from 'lodash';
 
 interface SchedulerDrawerProps {
   setDrawerOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  setViewSchedulersDrawerOpen: React.Dispatch<React.SetStateAction<boolean>>;
   drawerOpen: boolean;
   reportType: string;
+  reportId: string;
 }
 
 export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
   setDrawerOpen,
+  setViewSchedulersDrawerOpen,
   drawerOpen,
   reportType,
+  reportId,
 }) => {
   const { theme } = useContext(ThemeContext);
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -53,6 +58,9 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
   const [isSendCopy, setIsSendCopy] = useState(false);
   const [fetchTeamMembers] = useLazyGetChannelMembersSentInviteQuery();
   const teamMembers = useAppSelector(getTeamMembers);
+
+  const [createScedulers, createScedulersResponse] =
+    useCreateSchedulerMutation();
 
   const [filteredTeamMember, setFilteredTeamMembers] = useState<TeamMember[]>(
     []
@@ -93,8 +101,8 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
     });
   }, []);
 
-  const [day, setDay] = useState('');
-  const [date, setDate] = useState('');
+  const [day, setDay] = useState(Days.MONDAY);
+  const [date, setDate] = useState('01');
   const [time, setTime] = useState('00');
   const [meridiem, setMeridiem] = useState('AM');
 
@@ -352,47 +360,148 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
     </div>
   );
 
-  const cfaName = getSelectedName(ListInputItemOptions.cfaReports)?.[0];
-  const isCreateEnable = true;
+  const cfaNames = getSelectedName(ListInputItemOptions.cfaReports);
+  const customerNames = getSelectedName(ListInputItemOptions.cfaCustomers);
+  const isCreateEnable =
+    frequency !== FrequencyEnum.SELECT && !_.isEmpty(selectedTeamMembers);
+
+  const selectedTeamMemberIds = selectedTeamMembers?.map((x) => x?.id);
+  const formattedTime = meridiem === 'PM' ? `${12 + Number(time)}` : time;
+  const scheduleTiming = {
+    Daily: {
+      time: `${formattedTime}:00`,
+    },
+    Weekly: {
+      day: day,
+      time: `${formattedTime}:00`,
+    },
+    Monthly: {
+      date: date,
+      time: `${formattedTime}:00`,
+    },
+    Select: {
+      time: `${formattedTime}:00`,
+    },
+  };
+
+  const createSchedulers = () => {
+    const payload = {
+      workspaceId,
+      reportId: reportId,
+      frequency,
+      scheduleTimings: scheduleTiming[frequency],
+      filters: [
+        ...(getSelectedIds(ListInputItemOptions.cfaReports)
+          ? [
+              {
+                filter: 'CFA',
+                type: 'Include',
+                value: getSelectedIds(ListInputItemOptions.cfaReports),
+                name: getSelectedName(ListInputItemOptions.cfaReports),
+              },
+            ]
+          : []),
+        ...(getSelectedIds(ListInputItemOptions.tags)
+          ? [
+              {
+                filter: 'tag',
+                type: 'Include',
+                value: getSelectedIds(ListInputItemOptions.tags),
+                name: getSelectedName(ListInputItemOptions.tags),
+              },
+            ]
+          : []),
+      ],
+      recepientIds: selectedTeamMemberIds ?? [],
+      isArchived: false,
+    };
+
+    createScedulers(payload);
+  };
+
+  //   const names = reportType === 'CFA' ? cfaNames : customerNames
   const renderSchedulerView = () => (
     <main className="chat-drawer-main scheduler-container">
       <SchedulerHeader
         onClose={() => setDrawerOpen(false)}
         reportType={reportType}
+        setViewSchedulersDrawerOpen={setViewSchedulersDrawerOpen}
       />
       <div className="scheduler-selection-container">
-        <div
-          style={{
-            ...theme.fontConfig.semiBold,
-            ...globalStyles.font16,
-            ...globalStyles.mB8,
-            lineHeight: '21px',
-          }}
-        >
-          Filters Applied
-        </div>
-        <div
-          style={{
-            ...theme.fontConfig.regular,
-            ...globalStyles.font14,
-            color: '#676769',
-          }}
-        >
-          If you’d like to change the applied filter, click on ‘Change Filter’
-          to navigate to the report list. Adjust the filter there and create the
-          schedule again.
-        </div>
-        <div
-          style={{
-            ...globalStyles.displayFlex,
-            ...globalStyles.mT16,
-            ...globalStyles.mB16,
-          }}
-        >
+        {getSelectedIds(ListInputItemOptions.tags)[0] ||
+        !_.isEmpty(cfaNames) ? (
+          <>
+            <div
+              style={{
+                ...theme.fontConfig.semiBold,
+                ...globalStyles.font16,
+                ...globalStyles.mB8,
+                lineHeight: '21px',
+              }}
+            >
+              Filters Applied
+            </div>
+            <div
+              style={{
+                ...theme.fontConfig.regular,
+                ...globalStyles.font14,
+                color: '#676769',
+              }}
+            >
+              If you’d like to change the applied filter, click on ‘Change
+              Filter’ to navigate to the report list. Adjust the filter there
+              and create the schedule again.
+            </div>
+          </>
+        ) : null}
+
+        {getSelectedIds(ListInputItemOptions.tags)[0] ? (
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.mT16,
+              ...globalStyles.mB16,
+            }}
+          >
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+              }}
+            >
+              <div
+                style={{
+                  ...theme.fontConfig.regular,
+                  ...globalStyles.font12,
+                  color: '#626F86',
+                  ...globalStyles.mR16,
+                }}
+              >
+                Tags:
+              </div>
+              {getSelectedIds(ListInputItemOptions.tags)[0] === '1' ? (
+                getReportTag('12am to 1pm', theme)
+              ) : getSelectedIds(ListInputItemOptions.tags)[0] === '2' ? (
+                getReportTag('1pm to 12am', theme)
+              ) : (
+                <div
+                  style={{
+                    ...theme.fontConfig.regular,
+                    ...globalStyles.font14,
+                  }}
+                >{`<Not-Applied>`}</div>
+              )}
+            </div>
+          </div>
+        ) : null}
+
+        {!_.isEmpty(cfaNames) ? (
           <div
             style={{
               ...globalStyles.displayFlex,
               ...globalStyles.flexRowAlCenter,
+              ...globalStyles.mT16,
+              ...globalStyles.mB16,
             }}
           >
             <div
@@ -403,57 +512,42 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
                 ...globalStyles.mR16,
               }}
             >
-              Tags:
+              CFAs:
             </div>
-            {getSelectedIds(ListInputItemOptions.tags)[0] === '1' ? (
-              getReportTag('12am to 1pm', theme)
-            ) : getSelectedIds(ListInputItemOptions.tags)[0] === '2' ? (
-              getReportTag('1pm to 12am', theme)
+            {!_.isEmpty(cfaNames) ? (
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                }}
+              >
+                {cfaNames?.map((cfa) => (
+                  <div
+                    className="scheduler-filter-card"
+                    style={{ ...globalStyles.mR8 }}
+                  >
+                    <Avatar size={24} cfa={true} title={cfa} />
+                    <div
+                      style={{
+                        ...theme.fontConfig.regular,
+                        ...globalStyles.font14,
+                        ...globalStyles.mL6,
+                      }}
+                    >
+                      {' '}
+                      {cfa}
+                    </div>
+                  </div>
+                ))}
+              </div>
             ) : (
               <div
                 style={{ ...theme.fontConfig.regular, ...globalStyles.font14 }}
               >{`<Not-Applied>`}</div>
             )}
           </div>
-        </div>
-        <div
-          style={{
-            ...globalStyles.displayFlex,
-            ...globalStyles.flexRowAlCenter,
-            ...globalStyles.mT16,
-            ...globalStyles.mB16,
-          }}
-        >
-          <div
-            style={{
-              ...theme.fontConfig.regular,
-              ...globalStyles.font12,
-              color: '#626F86',
-              ...globalStyles.mR16,
-            }}
-          >
-            CFAs:
-          </div>
-          {cfaName ? (
-            <div className="scheduler-filter-card">
-              <Avatar size={24} cfa={true} title={cfaName} />
-              <div
-                style={{
-                  ...theme.fontConfig.regular,
-                  ...globalStyles.font14,
-                  ...globalStyles.mL6,
-                }}
-              >
-                {' '}
-                {cfaName}
-              </div>
-            </div>
-          ) : (
-            <div
-              style={{ ...theme.fontConfig.regular, ...globalStyles.font14 }}
-            >{`<Not-Applied>`}</div>
-          )}
-        </div>
+        ) : null}
 
         <div
           style={{
@@ -718,7 +812,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
           style={{
             ...globalStyles.displayFlex,
             ...globalStyles.flexRowAlCenter,
-            ...globalStyles.mT14
+            ...globalStyles.mT14,
           }}
         >
           <img
@@ -734,7 +828,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
               height: 15,
               width: 15,
               ...globalStyles.mR8,
-              cursor: 'pointer'
+              cursor: 'pointer',
             }}
             alt=""
           />
@@ -757,7 +851,9 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
             backgroundColor: isCreateEnable ? '#32A7E8' : '#999',
             cursor: isCreateEnable ? 'pointer' : 'default',
           }}
-          onClick={() => {}}
+          onClick={() => {
+            createSchedulers();
+          }}
         >
           Create Schedule
         </div>

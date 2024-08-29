@@ -40,6 +40,8 @@ export const CatalogueScreen: React.FC = () => {
     getCampaignDetailsResponse,
     getCartAPIResponse,
     listProductsAPIResponse,
+    isCatalogueLoading,
+    pricelistDetailsAPIResponse,
   } = useCatalogueScreen();
 
   return (
@@ -65,6 +67,8 @@ export const CatalogueScreen: React.FC = () => {
             <span className="catalogue">
               {isCatalogue
                 ? 'Catalogue'
+                : isPriceList
+                ? 'Price List'
                 : getCampaignDetailsResponse?.data?.data?.type === 'ORDER'
                 ? 'Book order for'
                 : 'Get Quote for'}
@@ -109,9 +113,7 @@ export const CatalogueScreen: React.FC = () => {
         </div>
       )}
       <div className="catalogue_main_section" onTouchMove={onScroll}>
-        {/* {getCartAPIResponse?.isFetching || */}
-        {getCampaignDetailsResponse?.isFetching ||
-        (listProductsAPIResponse?.isLoading && pageNo === 1) ? (
+        {isCatalogueLoading ? (
           <div className="catalogue_main_section_loading">
             <LoadingSpinner />
           </div>
@@ -144,6 +146,8 @@ export const CatalogueScreen: React.FC = () => {
       {/* main section end  */}
       {/* footer section start */}
       {!getCartAPIResponse?.isLoading &&
+        getCartAPIResponse?.isSuccess &&
+        !isCatalogueLoading &&
         orderSummary?.skuCount &&
         orderSummary?.skuCount !== 0 && (
           <div className="catalogue_footer_sec">

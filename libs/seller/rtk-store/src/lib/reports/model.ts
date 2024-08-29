@@ -374,6 +374,7 @@ export interface CustomerCfaReportResponse {
   customers: Customers[];
   fulfillments: Fulfillments[];
   endRecord: number;
+  reportId: string;
   percentOrderCountIncrease: number;
   percentCfaIncrease: number;
   percentSkuIncrease: number;

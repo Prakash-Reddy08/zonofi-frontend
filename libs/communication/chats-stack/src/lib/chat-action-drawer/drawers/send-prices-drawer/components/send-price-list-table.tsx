@@ -1,30 +1,61 @@
-import { CustomHeader } from '@zonofi/seller-design-system';
+import { CustomHeader, EmptyView } from '@zonofi/seller-design-system';
 import {
   ColumnConfig,
   getCurrentChannel,
+  getSearchKey,
   getWorkspaceId,
   useAppSelector,
   useGetCfaProductsListMutation,
+  usePriceListSearchMutation,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
   colors,
   SHARED_SVGS,
+  TableSkeleton,
   ThemeContext,
 } from '@zonofi/shared';
-import React, { KeyboardEvent, useEffect, useRef, useState } from 'react';
+import React, {
+  KeyboardEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { data } from './dummydata';
 import { getFormattedAmount } from '@zonofi/common';
 import { COMMS_SVGS } from '@zonofi/communication-components';
+import _, { filter } from 'lodash';
+import { PriceListItemForPayload } from '../chat-action-send-prices-drawer-new';
 
 export interface SendPriceListTableProps {
   priceStateData: any;
+  onChange: (key: string, val: any) => any;
+  selectedOption: Array<string>;
+  setSelectedOption: (val: string[]) => void;
+  currentStep: number;
+  setSelectedPriceListItem: (val: PriceListItemForPayload[]) => void;
+  selectedPriceListItem: PriceListItemForPayload[];
+  searchPriceListAPI: any;
+  searchPriceListAPIResponse: any;
 }
 
 export default function SendPriceListTable(props: SendPriceListTableProps) {
-  const { priceStateData } = props;
-  const [productData, setProductData] = useState<any>([]);
+  const {
+    priceStateData,
+    onChange,
+    selectedOption,
+    setSelectedOption,
+    currentStep,
+    selectedPriceListItem,
+    setSelectedPriceListItem,
+    searchPriceListAPI,
+    searchPriceListAPIResponse,
+  } = props;
+  const [productData, setProductData] = useState<PriceListItemForPayload[]>([]);
+  const [pageNo, setPageNo] = useState(1);
+  const [sortDirection, setSortDirection] = useState<string>('DESC');
   const [activeRowInput, setActiveRowInput] = useState<number>(0);
   const [customerProductsAPI, customerProductsAPIResponse] =
     useGetCfaProductsListMutation();
@@ -32,6 +63,15 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
   const { theme } = React.useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
   const currentChannel = useAppSelector(getCurrentChannel);
+  const searchKey = useAppSelector(getSearchKey);
+
+  React.useEffect(() => {
+    console.log('im trying to search', currentChannel, workspaceId);
+    searchPriceListAPI({
+      customerId: currentChannel?.customerId || '',
+      sellerWorkspaceId: currentChannel?.sellerWorkspaceId || workspaceId,
+    });
+  }, []);
 
   const tableConfig: Record<any, ColumnConfig> = {
     sNo: {
@@ -64,22 +104,38 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
   };
 
   const checkboxData = {
-    checkboxIcon: SHARED_SVGS.CheckBoxZonoBlue,
-    // selectedIds?.length > 0
-    //   ? selectedData?.every((x) => selectedIds?.includes(x))
-    //     ? SHARED_SVGS.CheckBoxBlueSVG
-    //     : SHARED_SVGS.Neutral
-    //   : SHARED_SVGS.CheckBoxDefault,
+    checkboxIcon:
+      selectedPriceListItem?.length > 0
+        ? productData?.every((x) =>
+            selectedPriceListItem?.some(
+              (item) => item.productVariantId === x.productVariantId
+            )
+          )
+          ? SHARED_SVGS.CheckBoxBlueSVG
+          : SHARED_SVGS.Neutral
+        : SHARED_SVGS.CheckBoxDefault,
     handleCheckboxClick: () => {
-      // if (selectedData?.length === selectedIds?.length) {
-      //   setSelectedIds([]);
-      // } else {
-      //   selectedData && setSelectedIds([...selectedData]);
-      // }
+      if (productData.length !== selectedPriceListItem.length) {
+        const data = [];
+        setSelectedPriceListItem([]);
+        for (let i = 0; i < productData.length; i++) {
+          data.push({
+            productVariantId: Number(productData[i].productVariantId),
+            name: productData[i].name,
+            ptr: productData[i].ptr,
+            pts: productData[i].pts,
+            cfas: productData[i].cfas,
+          });
+        }
+        setSelectedPriceListItem(data);
+      } else {
+        setSelectedPriceListItem([]);
+      }
+      onChange('totalSelectedItem', selectedPriceListItem.length);
     },
   };
 
-  if (priceStateData.activeStep === 'Set Pricing') {
+  if (currentStep === 1) {
     tableConfig['newPrice'].isVisible = true;
     tableConfig['action'].isVisible = true;
     tableConfig['price'].isVisible = false;
@@ -95,19 +151,19 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
   const columns = useReactTableCell(
     tableConfig,
     () => {},
-    '',
-    () => {},
+    sortDirection,
+    setSortDirection,
     SHARED_SVGS.SortIcon,
     '',
-    checkboxData
+    checkboxData,
   );
 
-  const getString = (text: string) => {
+  const getString = (text: string, fontSize?: string) => {
     return (
       <span
         style={{
           ...theme.fontConfig.regular,
-          fontSize: '14px',
+          fontSize: fontSize || '14px',
           color: '#1D1D22',
         }}
       >
@@ -140,108 +196,290 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
     }
   };
 
-  const getData = () => {
-    return productData.map((item, index) => ({
-      sNo: index + 1,
-      productTitle: {
-        title: getString(item.productTitle),
-        image: tableConfig['productTitle'].isCheckboxField && (
-          <img
-            alt="img"
-            src={
-              // selectedOption.includes(
-              //   productListData[i].productVariants[0].id.toString()
-              // )
-              // ? SHARED_SVGS.CheckBoxZonoBlue:
-              SHARED_SVGS.UncheckedBox
-            }
-            style={{ marginRight: '20px', marginLeft: '5px' }}
-            onClick={() => {}}
-          />
-        ),
-        isHyperLink: false,
-      },
-      price: getString(getFormattedAmount(item.ptr)),
-      newPrice: (
-        <InputField
-          key={index}
-          initialVal={item.ptr.toString()}
-          activeRowInput={activeRowInput}
-          itemIndex={index}
-          keyboardHandler={keyboardHandler}
-          onChange={(newVal) => {
-            keyboardHandler('blur', activeRowInput);
-          }}
-        />
-      ),
-      action: (
-        <div style={{ display: 'flex', justifyContent: 'center' }}>
-          <COMMS_SVGS.DeleteIcon
-            style={{
-              marginLeft: 8,
-              cursor: 'pointer',
-              color: colors.persianRed.color,
-            }}
-            width={22}
-            onClick={() => {}}
-          />
-        </div>
-      ),
-    }));
+  const onSelection = (id: string) => {
+    let data = [...selectedPriceListItem];
+    if (data.find((item) => item.productVariantId.toString() === id)) {
+      data = data.filter((item) => item.productVariantId.toString() !== id);
+    } else {
+      const currentData = productData.find(
+        (item) => item?.productVariantId.toString() === id
+      );
+      currentData &&
+        data.push({
+          productVariantId: Number(id),
+          name: currentData.name,
+          ptr: currentData.ptr,
+          pts: currentData.pts,
+          cfas: currentData.cfas,
+        });
+    }
+    setSelectedPriceListItem(data);
+    onChange('totalSelectedItem', selectedPriceListItem.length);
   };
 
+  const loadMore = () => {
+    setPageNo(pageNo + 1);
+  };
+
+  // Ref for the IntersectionObserver instance
+  // Ref for the last element
+  const lastElementRef = useRef<HTMLDivElement | null>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+
   useEffect(() => {
+    const container = containerRef.current;
+    const lastElement = lastElementRef.current;
+
+    if (!container || !lastElement) return;
+
+    const handleScroll = () => {
+      // Check if the bottom of the last element is visible in the container
+      const containerBottom = container.getBoundingClientRect().bottom;
+      const lastElementBottom = lastElement.getBoundingClientRect().bottom;
+
+      if (lastElementBottom <= containerBottom) {
+        loadMore();
+      }
+    };
+
+    // Attach scroll event listener
+    container.addEventListener('scroll', handleScroll);
+
+    // Call handleScroll initially to check if we need to load more items
+    handleScroll();
+
+    // Cleanup event listener on unmount
+    return () => {
+      container.removeEventListener('scroll', handleScroll);
+    };
+  }, [data, loadMore]);
+
+  const onDelete = (id: number) => {
+    let data = [...selectedPriceListItem];
+    data = data.filter((item) => item.productVariantId !== id);
+    setSelectedPriceListItem(data);
+  };
+
+  const getData = () => {
+    const data = [];
+    const currentItems =
+      currentStep === 0 ? productData : selectedPriceListItem;
+    for (let i = 0; i < currentItems.length; i++) {
+      const selectedPVIds = selectedPriceListItem.map(
+        (item) => item.productVariantId
+      );
+
+      data.push({
+        sNo: getString((i + 1).toString(), '12px'),
+        productVariantId: currentItems[i].productVariantId,
+        productTitle: {
+          title: getString(currentItems[i].name, '12px'),
+          image: tableConfig['productTitle'].isCheckboxField && (
+            <img
+              alt="img"
+              src={
+                selectedPVIds.includes(currentItems[i].productVariantId)
+                  ? SHARED_SVGS.CheckBoxZonoBlue
+                  : SHARED_SVGS.UncheckedBox
+              }
+              style={{ marginRight: '20px', marginLeft: '5px' }}
+              onClick={() =>
+                onSelection(currentItems[i].productVariantId.toString())
+              }
+            />
+          ),
+          isHyperLink: false,
+        },
+        price: getString(getFormattedAmount(currentItems[i].pts)),
+        newPrice: (
+          <InputField
+            key={i}
+            initialVal={
+              selectedPriceListItem
+                .find(
+                  (item) =>
+                    item.productVariantId === currentItems[i].productVariantId
+                )
+                ?.pts.toString() || ''
+            }
+            activeRowInput={activeRowInput}
+            itemIndex={i}
+            keyboardHandler={keyboardHandler}
+            onChange={(newVal) => {
+              const newData = selectedPriceListItem.map((item) => {
+                if (
+                  item.productVariantId === currentItems[i].productVariantId
+                ) {
+                  return {
+                    ...item,
+                    pts: Number(newVal),
+                  };
+                }
+                return item;
+              });
+              setSelectedPriceListItem(newData);
+              keyboardHandler('blur', activeRowInput);
+            }}
+          />
+        ),
+        action: (
+          <div style={{ display: 'flex', justifyContent: 'center' }}>
+            <COMMS_SVGS.DeleteIcon
+              style={{
+                marginLeft: 8,
+                cursor: 'pointer',
+                color: colors.persianRed.color,
+              }}
+              width={22}
+              onClick={() => onDelete(currentItems[i].productVariantId)}
+            />
+          </div>
+        ),
+      });
+    }
+
+    return data;
+  };
+
+  const productListApiCall = () => {
     customerProductsAPI({
       workspaceId: currentChannel.sellerWorkspaceId || workspaceId,
-      params: {},
-      body: {},
+      params: { pageNo: pageNo, pageSize: 40, },
+      body: {
+        customerId: currentChannel?.customerId,
+        sortDirection: sortDirection,
+        cfaIds: searchPriceListAPIResponse?.data?.priceList?.cfas || [],
+        includeCfas: true,
+        includeDivisions: true,
+        includeFacets: true,
+        searchKey: '',
+      },
     });
-  }, []);
+  };
+
+  //debounce funtion
+  const debounceSearch = useCallback(
+    _.debounce((searchKey) => {
+      customerProductsAPI({
+        workspaceId: currentChannel.sellerWorkspaceId || workspaceId,
+        body: { searchKey },
+        params: {
+          pageNo: 1,
+        },
+      });
+    }, 1000),
+    [currentChannel, workspaceId, customerProductsAPI]
+  );
+
+  useEffect(() => {
+    if (searchKey !== '') {
+      debounceSearch(searchKey);
+    }
+
+    return () => {
+      debounceSearch.cancel();
+    };
+  }, [searchKey, debounceSearch]);
+
+  useEffect(() => {
+    if (searchPriceListAPIResponse?.isSuccess) {
+      productListApiCall();
+    }
+  }, [pageNo, searchPriceListAPIResponse, sortDirection]);
 
   useEffect(() => {
     if (customerProductsAPIResponse.isSuccess) {
-      const data = [];
-      console.log(customerProductsAPIResponse.data);
-
+      const data: PriceListItemForPayload[] = [];
       for (
         let i = 0;
         i < customerProductsAPIResponse.data.products.length;
         i++
       ) {
-        const { name, productVariantId, PTR } =
+        const { name, productVariantId, PTR, price, cfas } =
           customerProductsAPIResponse.data.products[i].productVariants[0];
         data.push({
-          productTitle: name,
-          productVariantId,
+          name: name,
+          productVariantId: productVariantId,
           ptr: Number((PTR ?? 0) / 100),
+          pts: Number((price ?? 0) / 100),
+          cfas: cfas || [],
         });
       }
       setProductData(data);
     }
   }, [customerProductsAPIResponse]);
 
+  const tableTtitle =
+    currentStep === 0
+      ? 'Select Products'
+      : currentStep === 1
+      ? 'Set Pricing'
+      : '';
+  const SubTitle =
+    currentStep === 0
+      ? 'Please select the products you want to send to the customer.'
+      : currentStep === 1
+      ? 'Set the buying price for the selected products below, or you can choose to keep it the same.'
+      : '';
+
   return (
     <>
-      <div style={{ padding: '0px 16px' }}>
+      <div
+        style={{
+          margin: '0px 16px',
+        }}
+      >
         <CustomHeader
           left={['heading']}
-          right={['search', 'filter']}
-          heading={{ text: 'Select Products', fontSize: 16 }}
+          right={currentStep === 0 ? ['search', 'filter'] : []}
+          heading={{ text: tableTtitle, fontSize: 16 }}
           customHeight={50}
           subHeading={{
-            text: 'Please select the products you want to send to the customer.',
+            text: SubTitle,
             fontSize: 12,
             textColor: '#676769',
           }}
+          search={{
+            handleKeyEnter: () => {},
+            placeholderText: 'Search with Product Title',
+            onCancelSearch: () => productListApiCall(),
+          }}
         />
       </div>
-      <div style={{ overflow: 'hidden' }}>
-        <AllInclusiveTable
-          columns={columns}
-          data={getData() || []}
-          currentActiveIndex={activeRowInput}
-          wrapperClassName={'fixActionColumn'}
-        />
+      <div
+        style={{
+          margin: '0px 16px',
+          height: '100%',
+          overflow: 'auto',
+          background: 'white',
+          marginTop: '14px',
+          border: '1px solid #DFE0E0',
+          borderRadius: '6px',
+        }}
+        ref={containerRef}
+      >
+        {customerProductsAPIResponse.isLoading ? (
+          <div style={{ height: '100vh', display: 'flex' }}>
+            <TableSkeleton columnCount={5} />
+          </div>
+        ) : productData.length !== 0 ? (
+          <AllInclusiveTable
+            columns={columns}
+            data={getData()}
+            customStyles={{
+              borderTop: 'none',
+              borderBottom: '1px solid #DFE0E0',
+            }}
+            currentActiveIndex={currentStep === 1 && activeRowInput}
+            wrapperClassName={'fixActionColumn'}
+          />
+        ) : (
+          <EmptyView
+            image={SHARED_SVGS.NoProducts}
+            minHeight={'75vh'}
+            header={'No matching orders for the applied filter.'}
+          />
+        )}
       </div>
     </>
   );

@@ -77,25 +77,23 @@ const OrderTagComponent: React.FC<OrderTagProps> = ({
   const [newTag, setNewTag] = useState<string>('');
   const [isAddingNewTag, setIsAddingNewTag] = useState<boolean>(false);
 
-  const [activeTag, setActiveTag] = useState<string>('');
-
+  const [activeTag, setActiveTag] = useState<any>();
+ 
   const [fetchTag, fetchTagResponse] = useLazyTagListQuery();
   const [createTag, createTagResponse] = useCreateTagMutation();
- 
-  
 
   const [applyTag, applyTagResponse] = useApplyTagMutation();
   const [fetch, response] = useListOrdersMutation();
-  
+
   useEffect(() => {
-    if (createTagResponse?.isSuccess){
-      const createTagOrder={
-        id:createTagResponse?.data?.id,
-        name:createTagResponse?.data?.name
-      }
-      handleApplyClick(createTagOrder)
+    if (createTagResponse?.isSuccess) {
+      const createTagOrder = {
+        id: createTagResponse?.data?.id,
+        name: createTagResponse?.data?.name,
+      };
+      handleApplyClick(createTagOrder);
     }
-  }, [createTagResponse?.isSuccess]);   
+  }, [createTagResponse?.isSuccess]);
 
   const handleUpdateTagTickIcon = () => {
     if (newTag && principalWorkspaceDetails?.sellerId) {
@@ -105,6 +103,11 @@ const OrderTagComponent: React.FC<OrderTagProps> = ({
         name: newTag,
       });
     }
+    setPopup({
+      open: false,
+      id: '',
+    });
+    
     if (newTag.trim() !== '') {
       setNewTag('');
       setIsAddingNewTag(false);
@@ -113,8 +116,6 @@ const OrderTagComponent: React.FC<OrderTagProps> = ({
     //   fetch(fetchOrderRes());
     // }
   };
-
- 
 
   function getRandomLightColor(tag) {
     const getRandomValue = () => Math.floor(Math.random() * 56) + 200;
@@ -149,7 +150,7 @@ const OrderTagComponent: React.FC<OrderTagProps> = ({
     createTag({
       workspaceId: principalWorkspaceDetails?.sellerId,
       sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
-      id: activeTag,
+      id: activeTag?.id,
       isArchived: true,
     });
     const timer = setTimeout(() => {
@@ -159,9 +160,7 @@ const OrderTagComponent: React.FC<OrderTagProps> = ({
     }, 1000);
     return () => clearTimeout(timer);
 
-    if (fetchOrderRes) {
-      fetch(fetchOrderRes());
-    }
+    
   };
 
   const handleSaveEdit = (index: number) => {
@@ -287,7 +286,7 @@ const OrderTagComponent: React.FC<OrderTagProps> = ({
       open={openWarningModal}
       onClose={() => setOpenWarningModal(false)}
       heading={'Warning!'}
-      content={'Are you sure you want to remove this Tag'}
+      content={`Are you sure you want to remove ${activeTag?.name} Tag`}
       cancelButton={{
         text: 'Discard',
         onPress: () => setOpenWarningModal(false),
@@ -296,7 +295,12 @@ const OrderTagComponent: React.FC<OrderTagProps> = ({
         text: 'Remove',
         onPress: () => {
           warningModal?.action();
+          setPopup({
+            open: false,
+            id: '',
+          });
           handleDelete();
+          
           setOpenWarningModal(false);
         },
       }}
@@ -585,7 +589,7 @@ const OrderTagComponent: React.FC<OrderTagProps> = ({
                                   },
                                 ]}
                               >
-                                {titleTruncate(tag.name, 10)}
+                                {titleTruncate(tag.name, 20)}
                               </Text>
                             </TouchableOpacity>
 
@@ -611,7 +615,7 @@ const OrderTagComponent: React.FC<OrderTagProps> = ({
                               <TouchableOpacity
                                 onPress={() => {
                                   setOpenWarningModal(true);
-                                  setActiveTag(tag?.id);
+                                  setActiveTag(tag);
                                 }}
                                 style={styles.editDelete}
                               >
@@ -851,7 +855,7 @@ const OrderTagComponent: React.FC<OrderTagProps> = ({
                             },
                           ]}
                         >
-                          {titleTruncate(tag.name, 10)}
+                          {titleTruncate(tag.name, 15)}
                         </Text>
                         {isExistTag(tag) && (
                           <TouchableOpacity
@@ -894,7 +898,7 @@ const OrderTagComponent: React.FC<OrderTagProps> = ({
                         <TouchableOpacity
                           onPress={() => {
                             setOpenWarningModal(true);
-                            setActiveTag(tag?.id);
+                            setActiveTag(tag);
                           }}
                           style={styles.editDelete}
                         >
@@ -1078,6 +1082,9 @@ const styles = StyleSheet.create({
     paddingTop: 8,
     paddingBottom: 8,
     paddingHorizontal: 0,
+    maxHeight: 190,
+    overflow: 'hidden',
+    overflowY: 'scroll',
   },
   tagRow: {
     flexDirection: 'row',

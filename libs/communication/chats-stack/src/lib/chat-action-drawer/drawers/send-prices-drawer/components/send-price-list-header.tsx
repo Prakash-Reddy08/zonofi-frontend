@@ -5,18 +5,25 @@ import {
   getCurrentChannel,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { ScreenStepper, ThemeContext, colors } from '@zonofi/shared';
+import {
+  SHARED_SVGS,
+  ScreenStepper,
+  ThemeContext,
+  colors,
+} from '@zonofi/shared';
 import * as React from 'react';
 import { COMMS_SVGS } from '@zonofi/communication-components';
-import { Avatar } from '@zonofi/chats-web';
+import { Avatar, ChatSVGS } from '@zonofi/chats-web';
 
 export interface SendPriceListHeaderProps {
   priceStateData: any;
-  onChange: (key: string, val: any) => any;
+  onChange: (key: string, val: any) => void;
+  currentStep: number;
+  setCurrentStep: (val: number) => void;
 }
 
 export default function SendPriceListHeader(props: SendPriceListHeaderProps) {
-  const { priceStateData } = props;
+  const { priceStateData, currentStep, setCurrentStep } = props;
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const { theme } = React.useContext(ThemeContext);
   const currentChannel = useAppSelector(getCurrentChannel);
@@ -25,8 +32,24 @@ export default function SendPriceListHeader(props: SendPriceListHeaderProps) {
   const onCloseActionDrawer = () => {
     dispatch(closeChatActionDrawer());
   };
+  const stepsArray = [
+    'Select Products',
+    'Set Pricing',
+    'Config & Message Preview',
+  ];
   return (
     <div className="chat-acion-send-price-list-header">
+      {stepsArray[currentStep] !== 'Select Products' && (
+        <div
+          onClick={() => {
+            if (currentStep === 2 || currentStep === 1) {
+              setCurrentStep(currentStep - 1);
+            }
+          }}
+        >
+          <COMMS_SVGS.RightArrow style={{ rotate: '180deg', height:'24px' }} width={18} />
+        </div>
+      )}
       <div style={{ display: 'flex', flexDirection: 'column' }}>
         <div
           className="title"
@@ -43,8 +66,8 @@ export default function SendPriceListHeader(props: SendPriceListHeaderProps) {
           </span>
         </div>
         <ScreenStepper
-          steps={['Select Products', 'Set Pricing', 'Config & Message Preview']}
-          activeStep={priceStateData.activeStep}
+          steps={stepsArray}
+          activeStep={stepsArray[currentStep]}
         />
       </div>
       <COMMS_SVGS.CloseCross
