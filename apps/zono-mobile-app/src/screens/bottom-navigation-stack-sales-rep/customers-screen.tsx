@@ -1,6 +1,7 @@
 import { DrawerActions, useFocusEffect } from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list/src';
 import {
+  CustomerAssignedDetail,
   ListInputItemOptions,
   clearAppliedFilter,
   dispatch,
@@ -47,10 +48,13 @@ import { Divider } from 'react-native-paper';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { isEmpty } from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { BottomNavigationSalesRepStackNavProps } from '../../navigation';
 
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
-export const CustomersScreen = ({ navigation, route }) => {
+export const CustomersScreen: React.FC<
+  BottomNavigationSalesRepStackNavProps<'CustomersScreen'>
+> = ({ navigation, route }) => {
   const { workspaceId, inviteId } = useAppSelector(getUserData);
   const [refreshing, setRefreshing] = useState(false);
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
@@ -62,8 +66,8 @@ export const CustomersScreen = ({ navigation, route }) => {
     useLazyGetCustomerListQuery();
   const [divisionFetch] = useLazyGetFilterDivisionsQuery();
 
-  const [DATA, setDATA] = useState([]);
-  const [totalCustomers, setTotalCustomers] = useState<number>();
+  const [DATA, setDATA] = useState<CustomerAssignedDetail[]>([]);
+  const [totalCustomers, setTotalCustomers] = useState<number | null>();
   const loggedInUserType = useGetLoggedInUserType();
   const isSales = loggedInUserType === InviteUserType.SALES_LOWER;
 
@@ -78,7 +82,7 @@ export const CustomersScreen = ({ navigation, route }) => {
   const onSearchModalPress = () => searchModalRef?.current?.present();
   const showFilter = () => filterModalRef.current?.present();
   const updateRefresh = (val: boolean) => setRefreshing(val);
-  const [lastPageNo, setLastPageNo] = useState(null);
+  const [lastPageNo, setLastPageNo] = useState<number | undefined>();
 
   const [loading, setLoading] = useState(false);
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -159,7 +163,7 @@ export const CustomersScreen = ({ navigation, route }) => {
     if (statusArray?.length > 0) {
       payload = { ...payload, isActive };
     }
-    if (selectedDivisions?.length > 0) {
+    if (selectedDivisions && selectedDivisions?.length > 0) {
       payload = {
         ...payload,
         divisionIds: selectedDivisions.map((x) => x.id),
@@ -180,8 +184,8 @@ export const CustomersScreen = ({ navigation, route }) => {
       )
     )?.map((item) => item.id) || []) as string[];
     fetchAssignedCustomers({
-      workspaceId: workspaceId,
-      teamMemberId: inviteId,
+      workspaceId: workspaceId as string,
+      teamMemberId: inviteId as string,
       ...(cfaIds?.length
         ? {
             fulfillmentLocationId: cfaIds,
@@ -195,7 +199,7 @@ export const CustomersScreen = ({ navigation, route }) => {
 
   const getCustomerDivisions = () => {
     divisionFetch({
-      workspaceId: workspaceId,
+      workspaceId: workspaceId as string,
       pageNo: pageNo,
       dispatchFilter: true,
     });
@@ -301,6 +305,8 @@ export const CustomersScreen = ({ navigation, route }) => {
     dispatch(updateIsDistributorFlow(false));
   });
 
+  const onPlusIconPress = () => {};
+
   const numbersArray = Array.from({ length: 7 }, (_, index) => index + 1);
   return (
     <View
@@ -320,6 +326,11 @@ export const CustomersScreen = ({ navigation, route }) => {
         }
         onSearchClick={onSearchModalPress}
         onFilterClick={showFilter}
+        onPlusIconPress={
+          loggedInUserType === InviteUserType.PRINCIPAL
+            ? onPlusIconPress
+            : false
+        }
       />
       <View style={[globalStyles.flex1, globalStyles.mH16, globalStyles.mT16]}>
         {isSales ? (
@@ -370,7 +381,8 @@ export const CustomersScreen = ({ navigation, route }) => {
             data={DATA}
             estimatedItemSize={180}
             contentContainerStyle={{
-              paddingBottom: route?.params?.bottomInsets + 30,
+              paddingBottom:
+                route?.params?.bottomInsets && route?.params?.bottomInsets + 30,
             }}
             showsVerticalScrollIndicator={false}
             renderItem={({ item, index }) => (

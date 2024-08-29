@@ -16,6 +16,7 @@ import {
   CustomerAssignedDetail,
   CustomerSearchResponse,
   FieldErrorStates,
+  FieldErrorStateKeys,
 } from './model';
 import { CustomerInvoicesResponse } from '../invoice/model';
 import { RootState } from '../root';
@@ -377,11 +378,11 @@ export const customersSlice = createSlice({
       }>
     ) {
       const { key, msg } = action.payload;
-      state.fieldError[key as FieldErrorStates] = { isShow: true, msg };
+      state.fieldError[key as FieldErrorStateKeys] = { isShow: true, msg };
     },
-    clearErrorMessage(state, action: PayloadAction<{ key: string }>) {
+    clearErrorMessage(state, action: PayloadAction<string>) {
       const key = action.payload;
-      state.fieldError[key as FieldErrorStates] = { isShow: false, msg: '' };
+      state.fieldError[key as FieldErrorStateKeys] = { isShow: false, msg: '' };
     },
   },
   extraReducers: (builder) => {

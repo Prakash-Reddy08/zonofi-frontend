@@ -981,17 +981,17 @@ export interface DownloadGeneratedCustomerListResponse {
   };
 }
 
-export enum FieldErrorStateKeys {
-  COMPANY_NAME = 'companyName',
-  CUSTOMER_NAME = 'customerName',
-  CUSTOMER_CODE = 'customerCode',
-  COMPANY_PHONE_1 = 'companyPhone1',
-  GSTIN = 'gstin',
-  ADDRESS = 'address',
-  POSTCODE = 'postcode',
-  CITY = 'city',
-  STATE = 'state',
-}
+export type FieldErrorStateKeys  =
+   'companyName'
+  | 'customerName'
+  | 'customerCode'
+  | 'companyPhone1'
+  | 'gstin'
+  | 'address'
+  | 'postcode'
+  | 'city'
+  | 'state'
+
 
 export type FieldErrorStates = Partial<
   Record<
