@@ -1,5 +1,5 @@
 import React, { useContext, useMemo } from 'react';
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import './chat-action-view-invoice.scss';
 import {
   LoadingSpinner,

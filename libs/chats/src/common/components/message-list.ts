@@ -13,16 +13,11 @@ import {
   getIsScrollToBottom,
   updateScrollToBottom,
 } from '@zonofi/seller-rtk-store';
-import { isUndefined } from 'lodash';
 import { FetchMessagesResponse } from 'pubnub';
 import { usePubNub } from 'pubnub-react';
 import { useCallback, useEffect, useState } from 'react';
-import {
-  getPresignedUrl,
-  groupMessagesByDay,
-  setMessageDelivered,
-} from '../functions';
-import { usePrevious } from '../hooks';
+import { getPresignedUrl, groupMessagesByDay } from '../functions';
+import { usePrevious, useSetMessageStatus } from '../hooks';
 
 interface ProperFetchMessagesResponse extends FetchMessagesResponse {
   error: boolean;
@@ -43,6 +38,7 @@ export const useMessageListCore = ({
   isZoey = false,
 }: MessageListCoreProps) => {
   const pubnub = usePubNub();
+  const { setMessageDelivered } = useSetMessageStatus();
 
   const user = getUserData(store.getState());
   const userId = user?.id;
@@ -130,15 +126,7 @@ export const useMessageListCore = ({
       )) as ProperFetchMessagesResponse;
       const newMessages = await Promise.all(
         (response?.channels[channelId] || []).map((m) => {
-          if (
-            isUndefined(
-              m.actions?.['status']?.['delivered'].find(
-                (x) => x.uuid === userId
-              )
-            )
-          )
-            setMessageDelivered(pubnub, m);
-
+          setMessageDelivered(m);
           return updateMediaUrl(m);
         }) as unknown as MessageEnvelope[]
       );

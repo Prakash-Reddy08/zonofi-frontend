@@ -4,8 +4,8 @@ import { ThemeContext } from '@zonofi/shared';
 import { MessageType } from '@zonofi/seller-rtk-store';
 import { ZoeyReminderCard } from '../zoey-reminder-card/zoey-reminder-card';
 import _ from 'lodash';
-import { isOwnMessage } from '@zonofi/pubnub-common';
 import { displayDateTime, MessagePayload } from '@zonofi/common';
+import { isOwnMessage } from '@zonofi/chats-web';
 
 interface ZoeyMessageBubbleProps {
   message: MessagePayload;

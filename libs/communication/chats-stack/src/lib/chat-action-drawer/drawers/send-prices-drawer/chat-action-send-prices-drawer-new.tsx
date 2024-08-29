@@ -38,6 +38,7 @@ export interface PriceListItemForPayload {
   ptr: number;
   pts: number;
   cfas: Cfa[];
+  sku: string;
 }
 
 interface ChatActionNoteOption {
@@ -91,7 +92,7 @@ export const ChatActionSendPriceListDrawer: React.FC<
   const [isGlobal, setIsGlobal] = React.useState(false);
 
   const [selectedPriceListItem, setSelectedPriceItem] = useState<
-    PriceListItemForPayload[]
+  PriceListItemForPayload[]
   >([]);
 
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
@@ -99,8 +100,8 @@ export const ChatActionSendPriceListDrawer: React.FC<
 
   const onCloseActionDrawer = () => {
     setCurrentStep(0);
-    dispatch(closeChatActionDrawer());
     setSelectedPriceItem([]);
+    dispatch(closeChatActionDrawer());
   };
 
   const onChange = (key: string, value: any) => {
@@ -145,6 +146,7 @@ export const ChatActionSendPriceListDrawer: React.FC<
         <SendPriceListHeader
           priceStateData={priceStateData}
           onChange={onChange}
+          onCloseActionDrawer = {onCloseActionDrawer}
           currentStep={currentStep}
           setCurrentStep={setCurrentStep}
         />
@@ -183,7 +185,9 @@ export const ChatActionSendPriceListDrawer: React.FC<
                   searchPriceListAPIResponse?.data?.priceList?.cfas?.length > 0
                 ) {
                   cfaIdsData =
-                    searchPriceListAPIResponse?.data?.priceList?.cfas;
+                    searchPriceListAPIResponse?.data?.priceList?.cfas.map(
+                      (item) => item.id
+                    );
                 } else {
                   selectedPriceListItem.forEach((item) => {
                     const cfaIds = item.cfas.map((cfa) => cfa.cfaId);
@@ -201,6 +205,7 @@ export const ChatActionSendPriceListDrawer: React.FC<
                     name: item?.name,
                     ptr: item?.ptr,
                     pts: item?.pts,
+                    sku: item?.sku,
                   };
                   return newItem;
                 });
