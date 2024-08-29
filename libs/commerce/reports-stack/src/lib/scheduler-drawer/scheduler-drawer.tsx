@@ -365,7 +365,10 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
   const isCreateEnable =
     frequency !== FrequencyEnum.SELECT && !_.isEmpty(selectedTeamMembers);
 
-  const selectedTeamMemberIds = selectedTeamMembers?.map((x) => x?.id);
+  const selectedTeamMemberObj = selectedTeamMembers?.map((x) => ({
+    id: x?.id,
+    name: x?.name
+  }));
   const formattedTime = meridiem === 'PM' ? `${12 + Number(time)}` : time;
   const scheduleTiming = {
     Daily: {
@@ -412,7 +415,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
             ]
           : []),
       ],
-      recepientIds: selectedTeamMemberIds ?? [],
+      recepientIds: selectedTeamMemberObj ?? [],
       isArchived: false,
     };
 
