@@ -22,12 +22,12 @@ import {
 } from '@zonofi/common';
 import { isUndefined, startCase } from 'lodash';
 import { useGetTemplateFromData } from './get-template';
-import { isOwnMessage, setMessageSeen } from '../functions';
+import { isOwnMessage } from '../functions';
 import { useGetMessageActionsMap } from './get-message-actions';
 import { MessageVariant } from '../components';
 import { useGetCurrentChannelData } from './get-current-channel-data';
-import { usePubNub } from 'pubnub-react';
 import { useEffect } from 'react';
+import { useSetMessageStatus } from './set-message-status';
 
 const getMessageVariant = (
   uuid: string,
@@ -101,17 +101,17 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     data,
   } = message || {};
 
-  const pubnub = usePubNub();
-  const { customerId, channelId } = useGetCurrentChannelData();
+  const { customerId } = useGetCurrentChannelData();
   const loggedInUserId = getUserData(store.getState()).id;
   const repliedForMessage = useAppSelector(getAllMessages)?.[
     channel || ''
   ]?.find((x) => x.message._id === rFor) as MessageEnvelope;
   const { msgActions, actionsLoading } = useGetMessageActionsMap(envelope);
+  const { setMessageSeen } = useSetMessageStatus();
 
   useEffect(() => {
-    setMessageSeen(pubnub, envelope, channelId);
-  }, [channelId, msgId]);
+    setMessageSeen(envelope);
+  }, []);
 
   const {
     id: userId = '',

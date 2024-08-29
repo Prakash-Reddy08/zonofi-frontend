@@ -37,8 +37,7 @@ export const ZoeyConversation: React.FC = () => {
   const [trackEventAPI] = useTrackEventMutation();
   const userDetails = useAppSelector(getUserData);
   const userId = userDetails?.id;
-  const channel_ = useAppSelector(getCurrentChannel);
-  const channelId = channel_?.id;
+  const channel = useAppSelector(getCurrentChannel);
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -50,14 +49,18 @@ export const ZoeyConversation: React.FC = () => {
   const [loadMore, setLoadMore] = useState(false);
 
   const {
-    channel,
+    channelId,
     fetchHistory,
-    messages,
-    prevChannel,
+    messages: groupedMessages,
+    prevChannelId,
     scrolledBottom,
     setScrolledBottom,
     initMessagesLoaded,
   } = useMessageListCore({ isZoey: true });
+
+  const messages = Object.values(groupedMessages)
+    .flatMap((x) => x)
+    .sort((a, b) => (a.timetoken as number) - (b.timetoken as number));
 
   async function fetchMoreHistory() {
     await fetchHistory();
@@ -83,7 +86,7 @@ export const ZoeyConversation: React.FC = () => {
       const messageId = uuid.v4() as string;
 
       const message: MessagePayload = {
-        cId: channelId,
+        cId: channel?.id,
         sId: userId,
         type,
         _id: messageId,
@@ -95,7 +98,7 @@ export const ZoeyConversation: React.FC = () => {
           email: userDetails?.email || '',
           id: userDetails?.id,
         },
-        chnType: channel_?.channelType,
+        chnType: channel?.channelType,
         _v: 2,
         data,
         text,
@@ -186,10 +189,10 @@ export const ZoeyConversation: React.FC = () => {
       dispatch(updateScrollToBottom(false));
     }
     if (!scrolledBottom) return;
-    if (prevChannel !== channel) {
+    if (prevChannelId !== channelId) {
       scrollToBottom();
     }
-  }, [channel, newMessageSent, prevChannel, scrolledBottom]);
+  }, [channel, newMessageSent, prevChannelId, scrolledBottom]);
 
   useEffect(() => {
     if (messages.length > 0 && zoeyCurrentScreen === 'welcome')
@@ -199,7 +202,7 @@ export const ZoeyConversation: React.FC = () => {
   }, [messages.length]);
 
   useEffect(() => {
-    if (!loadMore || !initMessagesLoaded?.[channel]) return;
+    if (!loadMore || !initMessagesLoaded?.[channelId]) return;
     fetchMoreHistory();
   }, [initMessagesLoaded, channel, loadMore]);
 

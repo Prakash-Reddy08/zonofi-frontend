@@ -11,3 +11,4 @@ export * from './parse-file';
 export * from './get-unread-message-count';
 export * from './get-all-channels-meta-data';
 export * from './edit-message';
+export * from './set-message-status';

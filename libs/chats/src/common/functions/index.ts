@@ -3,8 +3,6 @@ export * from './get-presigned-url';
 export * from './replace-placeholders';
 export * from './is-own-messgge';
 export * from './update-channel-meta-data';
-export * from './set-message-delivered';
-export * from './set-message-seen';
 export * from './delete-message';
 export * from './update-message-on-action';
 export * from './update-last-visit-time-token';
