@@ -4,6 +4,7 @@ export interface CreateSchedulerRequest {
     workspaceId: string;
     reportId?: string;
     frequency: string;
+    sellerWorkspaceId: string;
     scheduleTimings: {
       date?: string;
       time?: string;
