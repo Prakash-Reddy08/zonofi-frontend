@@ -4,6 +4,7 @@ export interface CreateSchedulerRequest {
     workspaceId: string;
     reportId?: string;
     frequency: string;
+    sellerWorkspaceId: string;
     scheduleTimings: {
       date?: string;
       time?: string;
@@ -15,7 +16,10 @@ export interface CreateSchedulerRequest {
       value: string[];
       name: string[];
     }[];
-    recepientIds: string[];
+    recepientIds: {
+      name: string;
+      id: string;
+    }[];
     schedulerId?: string;
     isArchived: boolean;
   }
@@ -28,7 +32,7 @@ export interface CreateSchedulerRequest {
   }
 
   export interface SchedulersRequest {
-    workspaceId: string;
+    sellerWorkspaceId: string;
     reportId: string;
   } 
 
@@ -50,7 +54,10 @@ export interface CreateSchedulerRequest {
         filter: string;
         name: string[];
     }[];
-    recepientIds: string[];
+    recepientIds: {
+      name: string;
+      id: string;
+    }[];
     isActive: number;
     isArchived: number;
   }

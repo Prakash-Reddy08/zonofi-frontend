@@ -21,6 +21,7 @@ import {
   getTeamMembers,
   TeamMember,
   useCreateSchedulerMutation,
+  getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
 import { getReportTag } from '../report-list/report-list';
 import './styles.scss';
@@ -58,6 +59,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
   const [isSendCopy, setIsSendCopy] = useState(false);
   const [fetchTeamMembers] = useLazyGetChannelMembersSentInviteQuery();
   const teamMembers = useAppSelector(getTeamMembers);
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
   const [createScedulers, createScedulersResponse] =
     useCreateSchedulerMutation();
@@ -365,7 +367,10 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
   const isCreateEnable =
     frequency !== FrequencyEnum.SELECT && !_.isEmpty(selectedTeamMembers);
 
-  const selectedTeamMemberIds = selectedTeamMembers?.map((x) => x?.id);
+  const selectedTeamMemberObj = selectedTeamMembers?.map((x) => ({
+    id: x?.id,
+    name: x?.name,
+  }));
   const formattedTime = meridiem === 'PM' ? `${12 + Number(time)}` : time;
   const scheduleTiming = {
     Daily: {
@@ -390,6 +395,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
       reportId: reportId,
       frequency,
       scheduleTimings: scheduleTiming[frequency],
+      sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
       filters: [
         ...(getSelectedIds(ListInputItemOptions.cfaReports)
           ? [
@@ -412,12 +418,19 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
             ]
           : []),
       ],
-      recepientIds: selectedTeamMemberIds ?? [],
+      recepientIds: selectedTeamMemberObj ?? [],
       isArchived: false,
     };
 
     createScedulers(payload);
   };
+
+  React.useEffect(() => {
+    if (createScedulersResponse?.data && createScedulersResponse?.isSuccess) {
+      setDrawerOpen(false)
+      setViewSchedulersDrawerOpen(true)
+    }
+  }, [createScedulersResponse]);
 
   //   const names = reportType === 'CFA' ? cfaNames : customerNames
   const renderSchedulerView = () => (

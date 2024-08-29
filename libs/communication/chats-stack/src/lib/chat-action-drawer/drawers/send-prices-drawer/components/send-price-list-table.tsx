@@ -25,7 +25,7 @@ import React, {
 } from 'react';
 import { data } from './dummydata';
 import { getFormattedAmount } from '@zonofi/common';
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import _, { filter } from 'lodash';
 import { PriceListItemForPayload } from '../chat-action-send-prices-drawer-new';
 

@@ -17,6 +17,13 @@ export interface BulkImportDataRequest {
 
 export interface BulkImportDataResponse {
   records: BulkImportDataRecord[];
+  mappingStatusAndCounts?: {
+    EXISTING: number;
+    MAPPING_FOUND: number;
+    MAPPED_PARTIALLY: number;
+    MAPPING_NOT_FOUND: number;
+    null: number;
+  };
   totalRecords: number;
   startRecord: number;
   endRecord: number;
@@ -88,6 +95,7 @@ export interface BulkImportDataRecord {
   customerDetails_gstin: string;
   customerDetails_name: string;
   mapping_status: BulkRecordMappingStatus;
+  original_mapping_status: BulkRecordMappingStatus;
 
   isActive: boolean;
   customerDetails: any;

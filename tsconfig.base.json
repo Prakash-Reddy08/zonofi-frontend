@@ -73,9 +73,6 @@
       "@zonofi/communication-chats-stack": [
         "libs/communication/chats-stack/src/index.ts"
       ],
-      "@zonofi/communication-components": [
-        "libs/communication/components/src/index.ts"
-      ],
       "@zonofi/communication-zoey-stack": [
         "libs/communication/zoey-stack/src/index.ts"
       ],
@@ -101,7 +98,6 @@
       "@zonofi/field-collection-settings-stack": [
         "libs/field-collection/settings-stack/src/index.ts"
       ],
-      "@zonofi/pubnub-common": ["libs/pubnub-common/src/index.ts"],
       "@zonofi/seller": ["libs/seller/src/index.ts"],
       "@zonofi/seller-apps-web-view": [
         "libs/seller/apps-web-view/src/index.ts"
@@ -182,7 +178,6 @@
       "data-hooks": ["libs/data-hooks/src/index.ts"],
 
       "commerce/reports-stack": ["libs/commerce/reports-stack/src/index.ts"]
-
     }
   },
   "exclude": ["node_modules", "tmp"]

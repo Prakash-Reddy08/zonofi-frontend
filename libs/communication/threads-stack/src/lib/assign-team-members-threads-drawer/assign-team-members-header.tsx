@@ -3,7 +3,7 @@ import { Input, InputAdornment, Skeleton } from '@mui/material';
 import { ThemeContext } from '@zonofi/shared';
 import { Avatar } from '../avatar/avatar';
 import _ from 'lodash';
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 
 export interface SelectedTeamMemberAssignCustomer {
   name: string;

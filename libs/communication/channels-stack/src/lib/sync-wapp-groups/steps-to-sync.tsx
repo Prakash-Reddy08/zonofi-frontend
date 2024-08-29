@@ -5,7 +5,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
-import { COMMS_PNGS } from '@zonofi/communication-components';
+import { COMMS_PNGS } from '@zonofi/communication-chats-stack';
 
 export const StepsToSync: React.FC<{
   openPreview: () => any;
@@ -21,7 +21,7 @@ export const StepsToSync: React.FC<{
       />
 
       <h1
-        style={{ ...theme.fontConfig.bold, fontSize: 20, margin: 0, }}
+        style={{ ...theme.fontConfig.bold, fontSize: 20, margin: 0 }}
         className="comms-font-size-regular"
       >
         Instructions
@@ -44,13 +44,13 @@ export const StepsToSync: React.FC<{
           style={{
             ...theme.fontConfig.regular,
           }}
-          className='sync-wapp-groups-list-item-1'
+          className="sync-wapp-groups-list-item-1"
         >
           Open the{' '}
           <a
             href={`https://chromewebstore.google.com/collection/get_started`}
             target="_blank"
-            style={{color: '#32A7E8'}}
+            style={{ color: '#32A7E8' }}
           >
             Chrome Web Store
           </a>
@@ -59,7 +59,7 @@ export const StepsToSync: React.FC<{
           style={{
             ...theme.fontConfig.regular,
           }}
-          className='sync-wapp-groups-list-item-1'
+          className="sync-wapp-groups-list-item-1"
         >
           Find{' '}
           <span
@@ -75,7 +75,7 @@ export const StepsToSync: React.FC<{
           style={{
             ...theme.fontConfig.regular,
           }}
-          className='sync-wapp-groups-list-item-1'
+          className="sync-wapp-groups-list-item-1"
         >
           Click{' '}
           <span
@@ -90,7 +90,7 @@ export const StepsToSync: React.FC<{
           style={{
             ...theme.fontConfig.regular,
           }}
-          className='sync-wapp-groups-list-item-1'
+          className="sync-wapp-groups-list-item-1"
         >
           During installation, a prompt titled “ZöTok WhatsApp Group Sync” will
           appear. Click on the{' '}
@@ -107,7 +107,7 @@ export const StepsToSync: React.FC<{
           style={{
             ...theme.fontConfig.regular,
           }}
-          className='sync-wapp-groups-list-item-1'
+          className="sync-wapp-groups-list-item-1"
         >
           After the installation, an icon related to{' '}
           <span
@@ -148,11 +148,11 @@ export const StepsToSync: React.FC<{
           style={{
             ...theme.fontConfig.regular,
           }}
-          className='sync-wapp-groups-list-item-1'
+          className="sync-wapp-groups-list-item-1"
         >
           Open the{' '}
           <a
-            style={{color: '#32A7E8'}}
+            style={{ color: '#32A7E8' }}
             href={`https://web.whatsapp.com?workspaceId=${workspaceId}`}
             target="_blank"
           >
@@ -163,7 +163,7 @@ export const StepsToSync: React.FC<{
           style={{
             ...theme.fontConfig.regular,
           }}
-          className='sync-wapp-groups-list-item-1'
+          className="sync-wapp-groups-list-item-1"
         >
           Login to your WhatsApp Web and click on{' '}
           <span
@@ -175,7 +175,7 @@ export const StepsToSync: React.FC<{
           </span>
         </li>
         <li
-          className='sync-wapp-groups-list-item-1'
+          className="sync-wapp-groups-list-item-1"
           style={{
             ...theme.fontConfig.regular,
           }}
@@ -183,7 +183,7 @@ export const StepsToSync: React.FC<{
           Select the list of groups shown in the extension.
         </li>
         <li
-          className='sync-wapp-groups-list-item-1'
+          className="sync-wapp-groups-list-item-1"
           style={{
             ...theme.fontConfig.regular,
           }}
@@ -199,7 +199,7 @@ export const StepsToSync: React.FC<{
           It will automatically redirected to ZöTok Tab.
         </li>
         <li
-          className='sync-wapp-groups-list-item-1'
+          className="sync-wapp-groups-list-item-1"
           style={{
             ...theme.fontConfig.regular,
           }}
