@@ -6,7 +6,7 @@ import {
   getWorkspaceId,
   useAppSelector,
   useGetCfaProductsListMutation,
-  usePriceListSearchMutation,
+  useLazySearchCustomerQuery,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
@@ -25,7 +25,7 @@ import React, {
 } from 'react';
 import { data } from './dummydata';
 import { getFormattedAmount } from '@zonofi/common';
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import _, { filter } from 'lodash';
 import { PriceListItemForPayload } from '../chat-action-send-prices-drawer-new';
 
@@ -43,10 +43,7 @@ export interface SendPriceListTableProps {
 
 export default function SendPriceListTable(props: SendPriceListTableProps) {
   const {
-    priceStateData,
     onChange,
-    selectedOption,
-    setSelectedOption,
     currentStep,
     selectedPriceListItem,
     setSelectedPriceListItem,
@@ -57,8 +54,14 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
   const [pageNo, setPageNo] = useState(1);
   const [sortDirection, setSortDirection] = useState<string>('DESC');
   const [activeRowInput, setActiveRowInput] = useState<number>(0);
+  const [cfaPincodeString, setCfaPincodeString] = useState<{
+    pincode: string;
+    cfa: string;
+  }>({ pincode: '', cfa: '' });
   const [customerProductsAPI, customerProductsAPIResponse] =
     useGetCfaProductsListMutation();
+  const [getCustomerDetails, getCustomerDetailsResponse] =
+    useLazySearchCustomerQuery();
 
   const { theme } = React.useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -458,8 +461,68 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
       ? 'Set the buying price for the selected products below, or you can choose to keep it the same.'
       : '';
 
+  useEffect(() => {
+    if (searchPriceListAPIResponse.isSuccess) {
+      const cfasData = searchPriceListAPIResponse?.data?.priceList?.cfas?.map(
+        (item) => item.name || []
+      );
+      const pinCodeData =
+        searchPriceListAPIResponse?.data?.priceList?.pinCodes || [];
+
+      const pinCodeDisplayString =
+        pinCodeData.slice(0, 3).join(', ') +
+        (pinCodeData.length - 3 > 0 ? ` +${pinCodeData.length - 3} more` : '');
+
+      const cfaDisplayString =
+        cfasData.slice(0, 3).join(', ') +
+        (cfasData.length - 3 > 0 ? ` +${cfasData.length - 3} more` : '');
+      setCfaPincodeString({
+        cfa: cfaDisplayString,
+        pincode: pinCodeDisplayString,
+      });
+    }
+  }, [searchPriceListAPIResponse]);
+
+  useEffect(() => {
+    getCustomerDetails({
+      workspaceId: workspaceId,
+      inviteId: currentChannel.customerId,
+      includeInactive: false,
+      includeCFA: false,
+    });
+  }, []);
+
   return (
     <>
+      {currentStep === 1 && (
+        <div className="info">
+          <img alt="info" src={SHARED_SVGS.iconInfo} />
+          <span
+            style={{
+              ...theme.fontConfig.regular,
+              color: '#002966',
+              fontSize: '12px',
+            }}
+          >
+            {cfaPincodeString.cfa === '' && cfaPincodeString.pincode === '' ? (
+              `Your CFA: ${getCustomerDetailsResponse.data?.name} does not have any prior price list for the products listed below.`
+            ) : (
+              <>
+                Prices for the products below were fetched from the price list
+                combination “
+                <strong>
+                  {cfaPincodeString.pincode !== '' &&
+                    `Pin Code ${cfaPincodeString.pincode}`}
+                  {cfaPincodeString.cfa !== '' &&
+                    `, CFA: ${cfaPincodeString.cfa}`}
+                  , exclusive for {currentChannel.channelName}
+                </strong>
+                .
+              </>
+            )}
+          </span>
+        </div>
+      )}
       <div
         style={{
           margin: '0px 16px',

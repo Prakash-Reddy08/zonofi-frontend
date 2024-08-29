@@ -13,25 +13,26 @@ export const schedulersApi = Api.injectEndpoints({
       CreateSchedulerResponse,
       CreateSchedulerRequest
     >({
-      query(arg) {
-        const { workspaceId, ...otherParams } = arg;
+      query(args) {
         return {
-          url: `reports/api/v1/scheduler/${workspaceId}`,
+          url: `hub/reports/api/v1/scheduler/${args?.workspaceId}`,
           method: 'POST',
-          body: otherParams,
+          body: args,
         };
       },
     }),
 
     getSchedulers: builder.query<SchedulersResponse[], SchedulersRequest>({
       query(arg) {
-        const { workspaceId, reportId } = arg;
+        const { reportId, ...otherParams } = arg;
         return {
-          url: `reports/api/v1/scheduler/${reportId}/${workspaceId}`,
+          url: `hub/reports/api/v1/scheduler/details/${reportId}`,
+          params: otherParams,
           method: 'GET',
         };
       },
     }),
+
   }),
 });
 

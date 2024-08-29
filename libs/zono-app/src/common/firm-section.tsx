@@ -15,10 +15,10 @@ interface FirmSectionProps {
   data: any[];
   editMode: boolean;
   setEditMode: (editMode: boolean) => void;
-  onSave: (updatedData: any) => void;
-  fieldError: any;
+  onSave: (updatedData: any, title?: string) => void;
+  fieldError?: any;
   setFieldState: (state: any) => void;
-  setErrorMessage: (key: string, msg: string) => void;
+  setErrorMessage?: (key: string, msg: string) => void;
   state: any;
   title: string;
   buttonTitle?: string;
@@ -51,7 +51,8 @@ export const FirmSection = ({
   const inputRef = useRef<AnimatedTextInputRef>();
 
   const handleSave = () => {
-    onSave(state);
+    setEditMode(false);
+    onSave(state, title);
   };
 
   return (
@@ -123,25 +124,29 @@ export const FirmSection = ({
                       isAddressSame
                         ? false
                         : !isEmpty(nonEditableFields)
-                        ? !nonEditableFields?.includes(option.label)
+                        ? !nonEditableFields?.includes(option?.label)
                         : true
                     }
-                    value={option.value}
-                    label={` ${option.label} `}
+                    value={option?.value === 'N.A.' ? '' : option?.value}
+                    label={` ${option?.label} `}
                     onChangeText={(text) => {
                       setFieldState((prev: any) => ({
                         ...prev,
-                        [option.field]: text,
+                        [option?.field]: text,
                       }));
-                      setErrorMessage(option?.field, '');
+                      setErrorMessage?.(option?.field, '');
                     }}
                     maxLength={undefined}
                     containerStyle={[globalStyles.width100]}
                     keyboardType={InputKeyboardType.EMAIL}
+                    labelText={globalStyles.ttHovesMedium15.fontFamily}
+                    bordercolor={colors['lightTheme'].textSecondary}
+                    labeltextColor={colors['lightTheme'].textSecondary}
+                    textFontStyle={globalStyles.ttHovesMedium16}
                   />
                 </View>
-                {fieldError[option.field]?.isShow &&
-                  fieldError[option.field]?.msg && (
+                {fieldError?.[option?.field]?.isShow &&
+                  fieldError?.[option?.field]?.msg && (
                     <View style={[globalStyles.pH20]} key={`error-${index}`}>
                       <Text
                         style={[
@@ -149,14 +154,14 @@ export const FirmSection = ({
                           globalStyles.ttHovesMedium14,
                         ]}
                       >
-                        {fieldError[option.field]?.msg}
+                        {fieldError?.[option?.field]?.msg}
                       </Text>
                     </View>
                   )}
               </>
             );
           } else {
-            if (condition.includes(option.label)) {
+            if (condition?.includes(option?.label)) {
               return index === 1 ? (
                 <RowInputFields
                   key={index}

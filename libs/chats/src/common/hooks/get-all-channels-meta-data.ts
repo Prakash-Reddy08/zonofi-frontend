@@ -14,7 +14,9 @@ export const useGetAllChannelsMetaData = (workspaceId?: string | string[]) => {
   const [channelMetadata, setChannelMetadata] = useState<
     Record<string, ChannelMetadata>
   >({});
-  const uuid = getUserData(store.getState()).id;
+  const user = getUserData(store.getState());
+  const uuid = user.id;
+  const userName = user?.firstName;
   const nextPageTokenRef = useRef<string | undefined>(undefined);
 
   const fetchMetaData = useCallback(
@@ -70,10 +72,18 @@ export const useGetAllChannelsMetaData = (workspaceId?: string | string[]) => {
                       : channelCustom['type'] === 'customerthread'
                       ? ChannelTypeEnum.CUSTOMERTHREAD
                       : ChannelTypeEnum.THREAD;
+                  const channelNameData = (channelCustom['title'] ||
+                    channelCustom['description']) as string;
+                  const channelName =
+                    channelCustom['type'] === 'groupthread'
+                      ? channelNameData
+                          ?.split(',')
+                          .filter((x) => x !== userName)
+                          .join(',')
+                      : channelNameData;
                   newMetadata[item.channel.id] = {
                     id: item.channel.id,
-                    channelName: (channelCustom['title'] ||
-                      channelCustom['description']) as string,
+                    channelName: channelName,
                     description: channelCustom['description'] as string,
                     type,
                     latestMessage: channelCustom['latestMessage'] as string,

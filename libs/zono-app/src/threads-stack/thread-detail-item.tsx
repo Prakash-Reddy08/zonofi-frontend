@@ -5,14 +5,13 @@ import {
   ColorValue,
 } from 'react-native';
 import { globalStyles, colors } from '../styles';
-import { ReactJSXElement } from '@emotion/react/types/jsx-namespace';
 import Icon from 'react-native-easy-icon';
 import { StyleProp } from 'react-native';
 import { ViewStyle } from 'react-native';
 import { Switch, Text } from '../common';
 
 export interface ThreadDetailItemProps {
-  leftIcon: ReactJSXElement;
+  leftIcon: JSX.Element;
   rightIcon?: JSX.Element;
   descText: string;
   subDescText?: string;

@@ -78,7 +78,11 @@ export const InputField: React.FC<InputFieldProps> = ({
   isLastItem,
   isCustomer = false,
 }) => {
-  const labelData = [Strings.PHONE_NUMBER, Strings.EMAIL_ID];
+  const labelData = [
+    Strings.PHONE_NUMBER,
+    `${Strings.PHONE_NUMBER} *`,
+    Strings.EMAIL_ID,
+  ];
 
   const onCopy = (label: string, value: string) => {
     Clipboard.setString(value);
@@ -117,7 +121,7 @@ export const InputField: React.FC<InputFieldProps> = ({
 
           {isCustomer &&
             (label === `${Strings.EMAIL_ID}` ||
-              label === `${Strings.PHONE_NUMBER}`) && (
+              label === `${Strings.PHONE_NUMBER} *`) && (
               <Text
                 style={[
                   globalStyles.ttHovesRegular12,

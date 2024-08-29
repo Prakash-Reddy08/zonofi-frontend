@@ -32,7 +32,7 @@ import {
 import uuid from 'react-native-uuid';
 import { ChatDrawerForViewCampaign } from './chat-drawer-view-campaigns';
 import { ProductDetails } from './product-details';
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import { ChatDetailsHeader } from './chat-details-header';
 import { DrawerWrapper } from '../../drawer-wrapper';
 import { checkIsValidFile } from '@zonofi/common';
@@ -283,8 +283,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
       //@ts-ignore
       formData.append('productVariants[]', id);
     });
-    formData.append('type', selectedCampaignType)
-
+    formData.append('type', selectedCampaignType);
 
     if (fileData?.uri?.startsWith('https')) {
       updateCampaign({
@@ -392,7 +391,6 @@ export const ChatDrawerForCreateCampaign: React.FC<
         msg: 'Campaign Updated Successfully',
         title: ToastType.SUCCESS,
       });
-      fetchSendCampaign(updateCampaignResponse?.data?.data);
     } else if (updateCampaignResponse?.isError) {
       setToastMsg({
         toast: true,
@@ -410,6 +408,12 @@ export const ChatDrawerForCreateCampaign: React.FC<
       }, 5000);
     }
   }, [updateCampaignResponse]);
+
+  const sendCampaigns = () => {
+    if (updateCampaignResponse?.data?.data) {
+      fetchSendCampaign(updateCampaignResponse?.data?.data);
+    }
+  };
 
   const fetchCampaignDetails = (id: string) => {
     setSelctedCampaignId(id);
@@ -665,6 +669,15 @@ export const ChatDrawerForCreateCampaign: React.FC<
       .join('\n');
 
     setCampaignDescription((prev) => prev + filteredText);
+  };
+
+  const setCustomerLockedMsg = () => {
+    setToastMsg({
+      toast: true,
+      toastType: ToastType.ERROR,
+      msg: `${currentChannel?.channelName ?? 'customer'} is Locked`,
+      title: `Error`,
+    });
   };
 
   const renderCreateCampaignView = () => (
@@ -1101,54 +1114,139 @@ export const ChatDrawerForCreateCampaign: React.FC<
         className="footer-container"
         style={{
           justifyContent:
-            activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW
+            activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW ||
+            fileData?.uri?.startsWith('https')
               ? 'space-between'
               : 'flex-end',
         }}
       >
-        {activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW && (
+        {(activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW ||
+          fileData?.uri?.startsWith('https')) && (
           <div
-            className="footer-left-content"
-            style={theme.fontConfig.semiBold}
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenter,
+            }}
           >
-            {selectedIds?.length > 0
-              ? `${selectedIds?.length} Products Seleected`
-              : 'Select Products'}
+            <div
+              className="footer-left-content"
+              style={theme.fontConfig.semiBold}
+            >
+              {selectedIds?.length > 0 ||
+              (activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW &&
+                fileData?.uri?.startsWith('https'))
+                ? `${selectedIds?.length} Products Selected`
+                : 'Select Products'}
+            </div>
+            {activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW &&
+              fileData?.uri?.startsWith('https') && (
+                <div
+                  className="continue-button"
+                  style={{
+                    ...theme.fontConfig.semiBold,
+                    backgroundColor: '#32A7E8',
+                    cursor: 'pointer',
+                    ...globalStyles.mL14,
+                  }}
+                  onClick={() => {
+                    setActiveScreen(ActiveCampaignView.PRODUCT_SELECT_VIEW);
+                  }}
+                >
+                  Edit Products
+                </div>
+              )}
           </div>
         )}
 
-        <div
-          className="continue-button"
-          style={{
-            ...theme.fontConfig.semiBold,
-            backgroundColor: isContinueEnable ? '#32A7E8' : '#999',
-            cursor: isContinueEnable ? 'pointer' : 'default',
-          }}
-          onClick={() => {
-            if (!currentChannel?.isLockedCustomer) {
-              if (isContinueEnable) {
-                if (activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW) {
-                  setActiveScreen(ActiveCampaignView.PRODUCT_SELECT_VIEW);
-                } else {
-                  fetchCreateCampaign();
+        {fileData?.uri?.startsWith('https') ? (
+          activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW ? (
+            <div
+              className="continue-button"
+              style={{
+                ...theme.fontConfig.semiBold,
+                backgroundColor: isContinueEnable ? '#32A7E8' : '#999',
+                cursor: isContinueEnable ? 'pointer' : 'default',
+                ...globalStyles.mR10,
+              }}
+              onClick={() => {
+                setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
+              }}
+            >
+              Save
+            </div>
+          ) : (
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+              }}
+            >
+              <div
+                className="continue-button"
+                style={{
+                  ...theme.fontConfig.semiBold,
+                  backgroundColor: isContinueEnable ? '#32A7E8' : '#999',
+                  cursor: isContinueEnable ? 'pointer' : 'default',
+                  ...globalStyles.mR10,
+                }}
+                onClick={() => {
+                  if (!currentChannel?.isLockedCustomer) {
+                    fetchCreateCampaign();
+                  } else {
+                    setCustomerLockedMsg();
+                  }
+                }}
+              >
+                Update
+              </div>
+              <div
+                className="continue-button"
+                style={{
+                  ...theme.fontConfig.semiBold,
+                  backgroundColor: isContinueEnable ? '#32A7E8' : '#999',
+                  cursor: isContinueEnable ? 'pointer' : 'default',
+                }}
+                onClick={() => {
+                  if (!currentChannel?.isLockedCustomer) {
+                    sendCampaigns();
+                  } else {
+                    setCustomerLockedMsg();
+                  }
+                }}
+              >
+                Send
+              </div>
+            </div>
+          )
+        ) : (
+          <div
+            className="continue-button"
+            style={{
+              ...theme.fontConfig.semiBold,
+              backgroundColor: isContinueEnable ? '#32A7E8' : '#999',
+              cursor: isContinueEnable ? 'pointer' : 'default',
+            }}
+            onClick={() => {
+              if (!currentChannel?.isLockedCustomer) {
+                if (isContinueEnable) {
+                  if (
+                    activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW
+                  ) {
+                    setActiveScreen(ActiveCampaignView.PRODUCT_SELECT_VIEW);
+                  } else {
+                    fetchCreateCampaign();
+                  }
                 }
+              } else {
+                setCustomerLockedMsg();
               }
-            } else {
-              setToastMsg({
-                toast: true,
-                toastType: ToastType.ERROR,
-                msg: `${currentChannel?.channelName ?? 'customer'} is Locked`,
-                title: `Error`,
-              });
-            }
-          }}
-        >
-          {activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW
-            ? fileData?.uri?.startsWith('https')
-              ? 'Update & Send Campaign'
-              : 'Create & Send Campaign'
-            : ' Continue'}
-        </div>
+            }}
+          >
+            {activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW
+              ? 'Create & Send Campaign'
+              : ' Continue'}
+          </div>
+        )}
       </div>
     </main>
   );
