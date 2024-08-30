@@ -225,7 +225,7 @@ export const OrderByCFAReportScreen: React.FC<
                   marginBottom: '18px',
                 }}
               >
-                Report Scheduled Successfully!
+                {successModal.heading}
               </span>
               <span
                 style={{

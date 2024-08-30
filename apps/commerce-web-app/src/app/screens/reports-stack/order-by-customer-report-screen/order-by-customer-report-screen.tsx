@@ -220,7 +220,7 @@ export const OrderByCustomerReportScreen: React.FC<
                   marginBottom: '18px',
                 }}
               >
-                Report Scheduled Successfully!
+              {successModal.heading}
               </span>
               <span
                 style={{
