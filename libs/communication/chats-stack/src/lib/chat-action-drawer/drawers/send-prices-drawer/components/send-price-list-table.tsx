@@ -15,6 +15,7 @@ import {
   useGetCfaProductsListMutation,
   useLazySearchCustomerQuery,
 } from '@zonofi/seller-rtk-store';
+import LoadingButton from '@mui/lab/LoadingButton';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
@@ -623,7 +624,14 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
             <TableSkeleton columnCount={5} />
           </div>
         ) : productData.length !== 0 ? (
-          <div>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
             <AllInclusiveTable
               columns={columns}
               data={getData()}
@@ -636,7 +644,16 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
               onScrollList={onScroll}
             />
             {/* {customerProductsAPIResponse.isLoading && pageNo !== 1 && ( */}
-              <button onClick={() => {setPageNo(pageNo + 1)}}> Load More</button>
+            <LoadingButton
+              onClick={() => setPageNo(pageNo + 1)}
+              loading={customerProductsAPIResponse.isLoading}
+              variant="outlined"
+              sx={{ marginTop: '8px', marginBottom: '8px' }}
+            >
+              {customerProductsAPIResponse?.isLoading
+                ? 'Loading..'
+                : 'Load More'}
+            </LoadingButton>
             {/* )} */}
           </div>
         ) : (
