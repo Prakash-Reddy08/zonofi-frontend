@@ -488,7 +488,9 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
       setSuccessModal &&
         setSuccessModal({
           open: true,
-          heading: 'Report Scheduled Successfully!',
+          heading: _.isUndefined(selectedSchedule?.id)
+            ? 'Report Scheduled Successfully!'
+            : 'Report Schedule Updated Successfully!',
           successMsg: `The ${reportType} Order Report has been successfully scheduled, and ${renderScheduledString(
             frequency
           )}`,
