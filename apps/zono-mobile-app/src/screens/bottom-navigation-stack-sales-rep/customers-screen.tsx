@@ -51,7 +51,7 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
 export const CustomersScreen = ({ navigation, route }) => {
-  const { workspaceId, inviteId } = useAppSelector(getUserData);
+  const { workspaceId = '', inviteId = '' } = useAppSelector(getUserData);
   const [refreshing, setRefreshing] = useState(false);
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
   const [loadingMore, setLoadingMore] = useState(false);
@@ -175,7 +175,7 @@ export const CustomersScreen = ({ navigation, route }) => {
   const fetchAssignedCustomersData = () => {
     const cfaIds = ((
       appliedFilters?.listInputItem &&
-      appliedFilters?.listInputItem[ListInputItemOptions.cfa]?.filter(
+      appliedFilters?.listInputItem[ListInputItemOptions.salesCfa]?.filter(
         (x) => x.selected
       )
     )?.map((item) => item.id) || []) as string[];
@@ -187,9 +187,9 @@ export const CustomersScreen = ({ navigation, route }) => {
             fulfillmentLocationId: cfaIds,
           }
         : {}),
-      dispatchFilter: !Boolean(
-        appliedFilters?.listInputItem?.[ListInputItemOptions.salesCfa]?.length
-      ),
+      dispatchFilter:
+        appliedFilters?.listInputItem?.[ListInputItemOptions.salesCfa]
+          ?.length !== 0,
     });
   };
 
