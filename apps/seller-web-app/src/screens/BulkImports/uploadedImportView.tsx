@@ -503,7 +503,7 @@ export const UploadedBulkFileView: React.FC = () => {
         cfaCodes = '-';
       }
       return {
-        rowNo: index + 1,
+        rowNo: recordsResponse?.data?.startRecord + index,
         cfaName: {
           companyName: item?.supplierName,
           profilePic: item?.profilePic,

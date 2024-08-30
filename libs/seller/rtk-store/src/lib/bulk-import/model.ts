@@ -96,6 +96,7 @@ export interface BulkImportDataRecord {
   customerDetails_name: string;
   mapping_status: BulkRecordMappingStatus;
   original_mapping_status: BulkRecordMappingStatus;
+  // original_mapping_criteria: string;
 
   isActive: boolean;
   customerDetails: any;
