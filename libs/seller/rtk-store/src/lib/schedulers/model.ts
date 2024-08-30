@@ -13,7 +13,7 @@ export interface CreateSchedulerRequest {
   filters?: {
     filter: string;
     type: string;
-    value: string[];
+    value: string[] | string | boolean;
     name: string[];
   }[];
   recepientIds: {
