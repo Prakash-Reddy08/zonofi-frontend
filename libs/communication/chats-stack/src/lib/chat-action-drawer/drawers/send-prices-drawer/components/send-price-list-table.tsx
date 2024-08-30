@@ -1,9 +1,16 @@
-import { CustomHeader, EmptyView } from '@zonofi/seller-design-system';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+  EmptyView,
+} from '@zonofi/seller-design-system';
 import {
   ColumnConfig,
+  getAppliedFilters,
   getCurrentChannel,
   getSearchKey,
+  getSelectedFilterIds,
   getWorkspaceId,
+  ListInputItemOptions,
   useAppSelector,
   useGetCfaProductsListMutation,
   useLazySearchCustomerQuery,
@@ -71,6 +78,8 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
   const workspaceId = useAppSelector(getWorkspaceId);
   const currentChannel = useAppSelector(getCurrentChannel);
   const searchKey = useAppSelector(getSearchKey);
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
   React.useEffect(() => {
     searchPriceListAPI({
@@ -410,11 +419,15 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
           searchPriceListAPIResponse?.data?.priceList?.cfas?.map(
             (item) => item.id
           ) || [],
+        categoryCodes: getSelectedIds(ListInputItemOptions.categories),
         includeCfas: true,
         includeDivisions: true,
         includeFacets: true,
         searchKey: '',
+        includeCategoryCodesList: true,
       },
+      dispatchFilter:
+        getSelectedIds(ListInputItemOptions.categories).length === 0,
     });
   };
 
@@ -446,7 +459,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
     if (searchPriceListAPIResponse?.isSuccess) {
       productListApiCall();
     }
-  }, [pageNo, searchPriceListAPIResponse, sortDirection]);
+  }, [pageNo, searchPriceListAPIResponse, sortDirection, appliedFilters]);
 
   useEffect(() => {
     if (customerProductsAPIResponse.isSuccess) {
@@ -575,6 +588,9 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
         <CustomHeader
           left={['heading']}
           right={currentStep === 0 ? ['search', 'filter'] : []}
+          filter={{
+            listInputItemOptions: [ListInputItemOptions.categories],
+          }}
           heading={{ text: tableTtitle, fontSize: 16 }}
           customHeight={50}
           subHeading={{
@@ -588,6 +604,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
             onCancelSearch: () => productListApiCall(),
           }}
         />
+        <AppliedSmartFilterView />
       </div>
       <div
         style={{
