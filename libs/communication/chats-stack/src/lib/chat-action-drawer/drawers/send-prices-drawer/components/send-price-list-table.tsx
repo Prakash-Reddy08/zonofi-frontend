@@ -435,6 +435,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
   //debounce funtion
   const debounceSearch = useCallback(
     _.debounce((searchKey) => {
+      setProductData([]);
       customerProductsAPI({
         workspaceId: currentChannel.sellerWorkspaceId || workspaceId,
         body: { searchKey },
@@ -461,6 +462,14 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
       productListApiCall();
     }
   }, [pageNo, searchPriceListAPIResponse, sortDirection, appliedFilters]);
+
+  useEffect(() => {
+    if (searchPriceListAPIResponse?.isSuccess) {
+      setProductData([]);
+      setPageNo(1);
+      productListApiCall();
+    }
+  }, [sortDirection, appliedFilters]);
 
   useEffect(() => {
     if (customerProductsAPIResponse.isSuccess) {
@@ -644,16 +653,22 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
               onScrollList={onScroll}
             />
             {/* {customerProductsAPIResponse.isLoading && pageNo !== 1 && ( */}
-            <LoadingButton
-              onClick={() => setPageNo(pageNo + 1)}
-              loading={customerProductsAPIResponse.isLoading}
-              variant="outlined"
-              sx={{ marginTop: '8px', marginBottom: '8px' }}
-            >
-              {customerProductsAPIResponse?.isLoading
-                ? 'Loading..'
-                : 'Load More'}
-            </LoadingButton>
+            <div>
+              Count : {customerProductsAPIResponse?.data?.total} , Loaded:{' '}
+              {productData?.length}{' '}
+            </div>
+            {customerProductsAPIResponse?.data?.products.length !== 0 && (
+              <LoadingButton
+                onClick={() => setPageNo(pageNo + 1)}
+                loading={customerProductsAPIResponse.isLoading}
+                variant="outlined"
+                sx={{ marginTop: '8px', marginBottom: '8px' }}
+              >
+                {customerProductsAPIResponse?.isLoading
+                  ? 'Loading..'
+                  : 'Load More'}
+              </LoadingButton>
+            )}
             {/* )} */}
           </div>
         ) : (
