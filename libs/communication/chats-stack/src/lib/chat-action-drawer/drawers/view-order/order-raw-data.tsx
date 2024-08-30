@@ -14,7 +14,7 @@ import {
 import React, { useEffect, useMemo } from 'react';
 import { OrderDataLine } from './interface';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
+import { COMMS_SVGS } from '../../assets';
 
 interface OrderRawDataProps {
   poFileId: string;

@@ -98,7 +98,6 @@
       "@zonofi/field-collection-settings-stack": [
         "libs/field-collection/settings-stack/src/index.ts"
       ],
-      "@zonofi/seller": ["libs/seller/src/index.ts"],
       "@zonofi/seller-apps-web-view": [
         "libs/seller/apps-web-view/src/index.ts"
       ],
@@ -138,7 +137,6 @@
         "libs/super-admin/components/index.ts"
       ],
       "@zonofi/support": ["libs/support/src/index.ts"],
-      "@zonofi/support-components": ["libs/support/components/index.ts"],
       "@zonofi/ui-components": ["libs/ui-components/src/index.ts"],
       "@zonofi/zono-app": ["libs/zono-app/src/index.ts"],
       "@zonofi/zono-money": ["libs/zono-money/src/index.ts"],

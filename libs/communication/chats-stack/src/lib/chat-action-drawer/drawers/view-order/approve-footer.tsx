@@ -1,4 +1,4 @@
-import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
+import { COMMS_SVGS } from '../../assets';
 import {
   DiscountType,
   UpdateOrderRequest,

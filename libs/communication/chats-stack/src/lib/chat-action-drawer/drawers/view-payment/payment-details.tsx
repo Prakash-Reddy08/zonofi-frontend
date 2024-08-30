@@ -8,7 +8,7 @@ import {
 } from '@zonofi/shared';
 import React, { useEffect, useRef, useState } from 'react';
 import _ from 'lodash';
-import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
+import { COMMS_SVGS } from '../../assets';
 import {
   getConfigByTableKey,
   useAppSelector,
