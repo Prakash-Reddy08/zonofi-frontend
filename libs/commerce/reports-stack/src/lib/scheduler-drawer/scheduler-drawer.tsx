@@ -451,11 +451,27 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
               {
                 filter: 'slot',
                 type: 'Include',
-                value: getSelectedIds(ListInputItemOptions.tags),
+                value: getSelectedIds(ListInputItemOptions.tags)
+                  ? getSelectedIds(ListInputItemOptions.tags)[0] === '1'
+                    ? '12am to 1pm'
+                    : '1pm to 12am'
+                  : [],
                 name: getSelectedName(ListInputItemOptions.tags),
               },
             ]
           : []),
+        {
+          filter: 'isSeller',
+          type: 'Include',
+          value: reportType === 'CFA' ? true : false,
+          name: [],
+        },
+        {
+          type: 'Include',
+          value: selectedPrincipal?.sellerId || workspaceId,
+          filter: 'sellerWorkspaceId',
+          name: [],
+        },
       ],
       recepientIds: selectedTeamMemberObj ?? [],
       isArchived: false,
