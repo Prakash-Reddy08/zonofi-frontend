@@ -15,7 +15,7 @@ import {
   Skeleton,
   TextField,
 } from '@mui/material';
-import { COMMS_SVGS } from '../../assets';
+import { COMMS_SVGS } from '../../../assets';
 import {
   CreateOrderResponse,
   getChatActionDrawer,

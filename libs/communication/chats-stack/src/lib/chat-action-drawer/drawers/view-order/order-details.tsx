@@ -9,7 +9,7 @@ import React, {
 import { ViewOrderTable } from './view-order-table';
 import { OrderData, OrderDataLine } from './interface';
 import _ from 'lodash';
-import { COMMS_SVGS } from '../../assets';
+import { COMMS_SVGS } from '../../../assets';
 import {
   ProductVariants,
   UpdateOrderRequest,

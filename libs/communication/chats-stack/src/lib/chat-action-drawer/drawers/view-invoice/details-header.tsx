@@ -1,4 +1,4 @@
-import { COMMS_SVGS } from '../../assets';
+import { COMMS_SVGS } from '../../../assets';
 import { ThemeContext, colors } from '@zonofi/shared';
 import moment from 'moment';
 import React from 'react';

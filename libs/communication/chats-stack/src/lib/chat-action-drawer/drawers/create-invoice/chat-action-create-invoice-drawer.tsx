@@ -31,7 +31,7 @@ import { Drawer, Skeleton } from '@mui/material';
 import { ChatActionCardSkeleton } from '../../cards';
 import { ChatActionCreateInvoiceForm } from './chat-action-create-invoice-form';
 import { ChatActionCreateInvoiceEdit } from './chat-action-create-invoice-edit';
-import { COMMS_SVGS } from '../../assets';
+import { COMMS_SVGS } from '../../../assets';
 import './chat-action-create-invoice-drawer.scss';
 import _, { isUndefined } from 'lodash';
 import { UploadToS3, FileUploadOutput, ChatActionType } from '@zonofi/common';

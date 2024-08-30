@@ -1,4 +1,4 @@
-import { COMMS_SVGS } from '../../assets';
+import { COMMS_SVGS } from '../../../assets';
 import {
   SignedUrlResponse,
   getWorkspaceId,

@@ -1,5 +1,5 @@
 import { titleTruncate } from '@zonofi/common';
-import { COMMS_SVGS } from '../../assets';
+import { COMMS_SVGS } from '../../../assets';
 import { ThemeContext, colors, openFileInNewTab } from '@zonofi/shared';
 import React, { useState } from 'react';
 import Icon from 'react-native-easy-icon';
