@@ -18,9 +18,11 @@ import {
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
+  AddCustomerModal,
   AppliedFilters,
   CheckInModal,
   CheckinModalType,
+  CustomerCFAsDivisionSelectionModal,
   CustomerCard,
   CustomerSearchModal,
   EmptyStateView,
@@ -35,7 +37,7 @@ import {
   globalStyles,
   usePagination,
 } from '@zonofi/zono-app';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   ActivityIndicator,
   RefreshControl,
@@ -55,37 +57,50 @@ const ShimmerView = createShimmerPlaceholder(LinearGradient);
 export const CustomersScreen: React.FC<
   BottomNavigationSalesRepStackNavProps<'CustomersScreen'>
 > = ({ navigation, route }) => {
-  const { workspaceId, inviteId } = useAppSelector(getUserData);
+  // State
   const [refreshing, setRefreshing] = useState(false);
-  const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
   const [loadingMore, setLoadingMore] = useState(false);
+  const [DATA, setDATA] = useState<CustomerAssignedDetail[]>([]);
+  const [totalCustomers, setTotalCustomers] = useState<number | null>(null);
+  const [lastPageNo, setLastPageNo] = useState<number | undefined>();
+  const [loading, setLoading] = useState(false);
 
+  // Refs
+  const checkinBottomSheetModalRef = useRef<BottomSheetModal>(null);
+  const searchModalRef = useRef<BottomSheetModal>(null);
+  const filterModalRef = useRef<BottomSheetModal>(null);
+  const addCustomerModalRef = useRef<BottomSheetModal>(null);
+  const customerCFAsModalRef = useRef<BottomSheetModal>(null);
+
+  // Selectors and hooks
+  const { workspaceId, inviteId } = useAppSelector(getUserData);
+  const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
+  const loggedInUserType = useGetLoggedInUserType();
+  const isSales = loggedInUserType === InviteUserType.SALES_LOWER;
+  const appliedFilters = useAppSelector(getAppliedFilters);
+
+  // API queries
   const [fetchAssignedCustomers, fetchAssignedCustomersResponse] =
     useLazyGetAllAssignedCustomersQuery();
   const [fetchCustomers, fetchCustomersResponse] =
     useLazyGetCustomerListQuery();
   const [divisionFetch] = useLazyGetFilterDivisionsQuery();
 
-  const [DATA, setDATA] = useState<CustomerAssignedDetail[]>([]);
-  const [totalCustomers, setTotalCustomers] = useState<number | null>();
-  const loggedInUserType = useGetLoggedInUserType();
-  const isSales = loggedInUserType === InviteUserType.SALES_LOWER;
-
+  // Constants
   const pageSize = 20;
 
-  const checkinBottomSheetModalRef = React.useRef<BottomSheetModal>(null);
-  const searchModalRef = React.useRef<BottomSheetModal>(null);
-  const filterModalRef = React.useRef<BottomSheetModal>(null);
-
+  // Handlers
   const onCheckInModalPress = () =>
-    checkinBottomSheetModalRef?.current?.present();
-  const onSearchModalPress = () => searchModalRef?.current?.present();
+    checkinBottomSheetModalRef.current?.present();
+  const onSearchModalPress = () => searchModalRef.current?.present();
   const showFilter = () => filterModalRef.current?.present();
+  const onPlusIconPress = () => addCustomerModalRef.current?.present();
   const updateRefresh = (val: boolean) => setRefreshing(val);
-  const [lastPageNo, setLastPageNo] = useState<number | undefined>();
+  const onSelectCfaPress = () => {
+    addCustomerModalRef.current?.dismiss();
+    customerCFAsModalRef.current?.present();
+  };
 
-  const [loading, setLoading] = useState(false);
-  const appliedFilters = useAppSelector(getAppliedFilters);
   const selectedSalesCfa = React.useMemo(
     () =>
       (appliedFilters?.listInputItem &&
@@ -305,8 +320,6 @@ export const CustomersScreen: React.FC<
     dispatch(updateIsDistributorFlow(false));
   });
 
-  const onPlusIconPress = () => {};
-
   const numbersArray = Array.from({ length: 7 }, (_, index) => index + 1);
   return (
     <View
@@ -439,6 +452,18 @@ export const CustomersScreen: React.FC<
         onCheckInModalPress={onCheckInModalPress}
       />
       <RNSmartFilter ref={filterModalRef} listInputItemOptions={filerList} />
+      <AddCustomerModal
+        ref={addCustomerModalRef}
+        onLeftPress={() => addCustomerModalRef?.current?.dismiss()}
+        onBackdropPress={() => addCustomerModalRef?.current?.dismiss()}
+        onRightPress={() => {}}
+        onSelectCfaPress={onSelectCfaPress}
+      />
+      <CustomerCFAsDivisionSelectionModal
+        ref={customerCFAsModalRef}
+        onBackdropPress={() => customerCFAsModalRef.current?.close()}
+        onClose={() => customerCFAsModalRef.current?.close()}
+      />
     </View>
   );
 };
