@@ -9,7 +9,13 @@ import {
   useLazyGetBulkImportDataQuery,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import React, { useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { ERPDataSyncCustomersConfig } from '../configs/customers';
 import {
   DropDown,
@@ -189,7 +195,10 @@ export const useErpCustomerView = (
   const renderCheckbox = (item: BulkImportDataRecord) => {
     let onCheck = undefined;
     let opacity = 0.5;
-    if (erpBatchStatus !== 'COMPLETED' && item?.mapping_status !== 'EXISTING') {
+    if (
+      erpBatchStatus !== 'COMPLETED'
+      // && item?.mapping_status !== 'EXISTING'
+    ) {
       onCheck = () => toggleSelection(item);
       opacity = 1;
     }
