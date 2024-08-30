@@ -657,18 +657,19 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
               Count : {customerProductsAPIResponse?.data?.total} , Loaded:{' '}
               {productData?.length}{' '}
             </div>
-            {customerProductsAPIResponse?.data?.products.length !== 0 && (
-              <LoadingButton
-                onClick={() => setPageNo(pageNo + 1)}
-                loading={customerProductsAPIResponse.isLoading}
-                variant="outlined"
-                sx={{ marginTop: '8px', marginBottom: '8px' }}
-              >
-                {customerProductsAPIResponse?.isLoading
-                  ? 'Loading..'
-                  : 'Load More'}
-              </LoadingButton>
-            )}
+            {customerProductsAPIResponse?.data?.products.length !== 0 &&
+              currentStep === 0 && (
+                <LoadingButton
+                  onClick={() => setPageNo(pageNo + 1)}
+                  loading={customerProductsAPIResponse.isLoading}
+                  variant="outlined"
+                  sx={{ marginTop: '8px', marginBottom: '8px' }}
+                >
+                  {customerProductsAPIResponse?.isLoading
+                    ? 'Loading..'
+                    : 'Load More'}
+                </LoadingButton>
+              )}
             {/* )} */}
           </div>
         ) : (
