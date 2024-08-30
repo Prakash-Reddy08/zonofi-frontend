@@ -410,8 +410,8 @@ export const ChatDrawerForCreateCampaign: React.FC<
   }, [updateCampaignResponse]);
 
   const sendCampaigns = () => {
-    if (updateCampaignResponse?.data?.data) {
-      fetchSendCampaign(updateCampaignResponse?.data?.data);
+    if (campaignByIdResponse?.data?.data) {
+      fetchSendCampaign(campaignByIdResponse?.data?.data);
     }
   };
 
