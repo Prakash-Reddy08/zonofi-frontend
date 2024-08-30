@@ -198,18 +198,21 @@ export const SendPriceListConfigurationBody = (
           >
             Choose type and we will provide you the sample instrutions.
           </div>
-          <div style={{ marginBottom: 16 }}>
-            {' '}
             <Select
               value={instructionsValue}
-              label=""
               defaultValue={'Select'}
-              sx={{ width: 250 }}
-              //   MenuProps={{
-              //     sx: {
-              //       maxWidth: '400px',
-              //     },
-              //   }}
+              sx={{
+                height: '40px',
+                '& .MuiOutlinedInput-notchedOutline': {
+                  border: '1px solid #626F86',
+                },
+                '&:hover .MuiOutlinedInput-notchedOutline': {
+                  border: '1px solid #626F86', // Darker border color on hover
+                },
+                '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+                  border: '1px solid #626F86', // Border color when focused
+                },
+              }}
               displayEmpty
               renderValue={(value: any) => {
                 if (!value) return 'Select';
@@ -244,7 +247,6 @@ export const SendPriceListConfigurationBody = (
                 </MenuItem>
               ))}
             </Select>
-          </div>
           <span
             style={{
               ...theme.fontConfig.regular,
