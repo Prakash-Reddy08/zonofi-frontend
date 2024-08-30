@@ -49,6 +49,7 @@ export const CustomerFirmCFAsDivisionView: React.FC<
   useEffect(() => {
     const updatedCfa = cfa.map((item) => ({
       ...item,
+      showDivision: false,
       divisions: item.divisions.map((division) => ({
         ...division,
         assignedToCustomer: true,
@@ -169,14 +170,22 @@ export const CustomerFirmCFAsDivisionView: React.FC<
     );
   };
 
+  const onShowDivisionPress = (index: any) => {
+    setCfaData((prevCfaData) =>
+      prevCfaData.map((cfa, idx) => ({
+        ...cfa,
+        showDivision: idx === index ? !cfa.showDivision : false,
+      }))
+    );
+  };
+
   const onSaveCfaDivisiosPress = (index: any) => {
     const filteredData = cfaData.map((item) => ({
       cfaCode: item.cfaCode,
       divisionCodes: item.divisions
-        .filter((division: { id: number }) => division.id !== 0)
         .filter(
-          (division: { assignedToCustomer: boolean }) =>
-            division.assignedToCustomer === true
+          (division: { id: number; assignedToCustomer: boolean }) =>
+            division.id !== 0 && division.assignedToCustomer === true
         )
         .map((division: { code: any }) => ({ code: division.code })),
     }));
@@ -189,10 +198,9 @@ export const CustomerFirmCFAsDivisionView: React.FC<
       .map((item) => ({
         cfaCode: item.cfaCode,
         divisionCodes: item.divisions
-          .filter((division: { id: number }) => division.id !== 0)
           .filter(
-            (division: { assignedToCustomer: boolean }) =>
-              division.assignedToCustomer === true
+            (division: { id: number; assignedToCustomer: boolean }) =>
+              division.id !== 0 && division.assignedToCustomer === true
           )
           .map((division: { code: any }) => ({ code: division.code })),
       }));
@@ -234,6 +242,7 @@ export const CustomerFirmCFAsDivisionView: React.FC<
               onDivisionSelection={onDivisionSelection}
               onSaveCfaDivisiosPress={onSaveCfaDivisiosPress}
               onRemoveCfaPress={onRemoveCfaPress}
+              handleShowDivisionPress={onShowDivisionPress}
             />
           )}
           keyExtractor={(item) => item.id.toString()}

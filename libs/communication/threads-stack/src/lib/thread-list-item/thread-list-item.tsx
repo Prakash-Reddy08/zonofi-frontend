@@ -753,6 +753,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
             </div>
           </div>
         </div>
+        
         {customer?.inviteId !== member?.id && (
           <Popup
             open={popup?.id === member?.id?.toString() && popup.open}
@@ -1160,6 +1161,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
           ))}
         </div>
       )}
+
 
       {customer?.inviteId !== channel?.customerId &&
       teamMember?.inviteId !== channel?.customerId

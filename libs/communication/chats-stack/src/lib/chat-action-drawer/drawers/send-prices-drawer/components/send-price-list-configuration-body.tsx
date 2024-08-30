@@ -33,6 +33,11 @@ const instructionsOptions = [
     label: 'Labour charges to paid by the customer',
   },
   {
+    value: 4,
+    label:
+      'Products are frazzle, seasonal products, store in clod storage immediately after delivery, Priceable',
+  },
+  {
     value: -1,
     label: 'Custom Instruction',
   },
@@ -235,46 +240,43 @@ export const SendPriceListConfigurationBody = (
                     color: '#414854',
                   }}
                 >
-                  {item.label}{' '}
+                  {item.label}
                 </MenuItem>
               ))}
             </Select>
           </div>
-          <div
+          <span
             style={{
               ...theme.fontConfig.regular,
               color: '#676769',
-              marginBottom: 8,
-              fontSize: 12,
+              marginBottom: '8px',
+              fontSize: '12px',
             }}
           >
             You can modify or add additional information to this message
-          </div>
-          <div>
-            {' '}
-            <textarea
-              rows={4}
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              style={{
-                ...{
-                  minHeight: 194,
-                  height: 194,
-                  border: '2px solid #D5DBE8',
-                  borderRadius: 4,
-                  textAlign: 'left',
-                  justifyContent: 'center',
-                  cursor: 'text',
-                  display: 'flex',
-                  width: '100%',
-                  flexDirection: 'column',
-                  marginTop: 12,
-                  ...theme.fontConfig.regular,
-                },
-                ...{ backgroundColor: 'white' },
-              }}
-            />
-          </div>
+          </span>{' '}
+          <textarea
+            rows={4}
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            style={{
+              ...{
+                height: '100px',
+                border: '1px solid #29346280',
+                borderRadius: '4px',
+                resize: 'none',
+                textAlign: 'left',
+                padding: '12px',
+                justifyContent: 'center',
+                cursor: 'text',
+                display: 'flex',
+                backgroundColor: 'white',
+                width: '100%',
+                flexDirection: 'column',
+                ...theme.fontConfig.regular,
+              },
+            }}
+          />
         </div>
       </div>
     );

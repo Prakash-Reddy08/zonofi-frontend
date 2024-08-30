@@ -406,15 +406,11 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                     justifyContent: 'center',
                   }}
                 >
-                  <Image
-                    source={{
-                      uri: SHARED_SVGS.SchedulerIcon,
-                    }}
-                    alt=""
-                    style={{
-                      height: 32,
-                      width: 32,
-                    }}
+                  <CustomSvg
+                    svg={SHARED_SVGS.SchedulerIcon}
+                    colors={{ fill: hovered ? '#32A7E8' : '#707D92' }}
+                    height={32}
+                    width={32}
                   />
                 </View>
               </TouchableOpacity>

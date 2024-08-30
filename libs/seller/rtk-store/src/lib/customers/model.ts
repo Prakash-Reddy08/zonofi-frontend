@@ -980,3 +980,25 @@ export interface DownloadGeneratedCustomerListResponse {
     };
   };
 }
+
+export type FieldErrorStateKeys  =
+   'companyName'
+  | 'customerName'
+  | 'customerCode'
+  | 'companyPhone1'
+  | 'gstin'
+  | 'address'
+  | 'postcode'
+  | 'city'
+  | 'state'
+
+
+export type FieldErrorStates = Partial<
+  Record<
+    FieldErrorStateKeys,
+    {
+      isShow: boolean;
+      msg: string;
+    }
+  >
+>;

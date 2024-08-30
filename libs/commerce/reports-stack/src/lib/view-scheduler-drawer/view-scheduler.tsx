@@ -5,15 +5,19 @@ import {
   globalStyles,
   AllInclusiveTable,
   TableSkeleton,
+  SHARED_SVGS,
+  CustomSvg,
 } from '@zonofi/shared';
 import {
   getWorkspaceId,
   useAppSelector,
   useLazyGetSchedulersQuery,
   getConfigByTableKey,
-  SchedulersResponse,
   FrequencyEnum,
   getPrincipalWorkspaceDetails,
+  Scheduler,
+  useCreateSchedulerMutation,
+  useLazyActiveSchedulersQuery,
 } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
 import './styles.scss';
@@ -22,13 +26,22 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 import { SchedulerHeader } from '../scheduler-header/scheduler-header';
 import { titleTruncate } from '@zonofi/common';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import Popup from 'reactjs-popup';
+import _ from 'lodash';
 
+interface successModal {
+  successMsg: string;
+  heading: string;
+  open: boolean;
+}
 interface ViewSchedulerProps {
   setDrawerOpen: React.Dispatch<React.SetStateAction<boolean>>;
   setCreateScheduleDrawerOpen: (val: boolean) => void;
   drawerOpen: boolean;
   reportType: string;
   reportId: string;
+  setSelectedSchedule: (val: Scheduler | undefined) => void;
+  setSuccessModal: React.Dispatch<successModal>;
 }
 
 export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
@@ -37,48 +50,37 @@ export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
   drawerOpen,
   reportType,
   reportId,
+  setSelectedSchedule,
+  setSuccessModal,
 }) => {
   const { theme } = useContext(ThemeContext);
   const [fetchSchedulers, schedulersReponse] = useLazyGetSchedulersQuery();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const [popup, setPopup] = useState({
+    id: '',
+    open: false,
+  });
+  const [selectedData, setSelectedData] = useState<Scheduler>();
+
+  const [fetchScedulersAction, scedulersActionResponse] =
+    useCreateSchedulerMutation();
+
+  const [activeScheduler, activeScheduleResponse] =
+    useLazyActiveSchedulersQuery();
 
   const columnConfig = useAppSelector(getConfigByTableKey('scheduler'));
 
-  useEffect(() => {
+  const fetchSchedulers_ = () => {
     fetchSchedulers({
       sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
       reportId,
     });
-  }, [drawerOpen]);
+  };
 
-  const getTag = (mainText: string, background: string, color: string) => (
-    <div
-      style={{
-        backgroundColor: background,
-        borderColor: 'transparent',
-        borderRadius: 5,
-        paddingLeft: 4,
-        paddingRight: 4,
-        display: 'flex',
-        flexDirection: 'row',
-        justifyContent: 'center',
-        alignItems: 'center',
-        height: 17,
-      }}
-    >
-      <div
-        style={{
-          color: color,
-          fontSize: 10,
-          ...theme.fontConfig.bold,
-          lineHeight: 25,
-        }}
-      >
-        {mainText}
-      </div>
-    </div>
-  );
+  useEffect(() => {
+    fetchSchedulers_();
+  }, [drawerOpen]);
 
   const convertTo12HourFormat = (time24: string) => {
     let [hours, minutes] = time24.split(':').map(Number);
@@ -112,6 +114,54 @@ export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
     }
   };
 
+  useEffect(() => {
+    if (activeScheduleResponse?.isSuccess) {
+      setSuccessModal &&
+      setSuccessModal({
+        open: true,
+        heading: 'Report Activated Successfully!',
+        successMsg: `The ${reportType} Order Report has been successfully Activated ${
+          selectedData
+            ? renderScheduledString(
+                selectedData?.frequency,
+                selectedData?.scheduleTimings
+              )
+            : ''
+        }`,
+      });
+      // setDrawerOpen(false)
+    }
+
+  }, [activeScheduleResponse]);
+
+  const getTag = (mainText: string, background: string, color: string) => (
+    <div
+      style={{
+        backgroundColor: background,
+        borderColor: 'transparent',
+        borderRadius: 5,
+        paddingLeft: 4,
+        paddingRight: 4,
+        display: 'flex',
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        height: 17,
+      }}
+    >
+      <div
+        style={{
+          color: color,
+          fontSize: 10,
+          ...theme.fontConfig.bold,
+          lineHeight: 25,
+        }}
+      >
+        {mainText}
+      </div>
+    </div>
+  );
+
   const renderTitle = (heading: string, description: string) => {
     return (
       <div style={{ ...globalStyles.displayFlex, ...globalStyles.flexColumn }}>
@@ -142,18 +192,114 @@ export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
     );
   };
 
-  const getRowCellDataMap = (data: SchedulersResponse[]) => {
-    return data.map((item: SchedulersResponse) => {
+  React.useEffect(() => {
+    if (scedulersActionResponse?.isSuccess) {
+      fetchSchedulers_();
+    }
+  }, [scedulersActionResponse]);
+
+  const isActive = selectedData?.isActive === 1 ? true : false;
+
+  const getPayload = (scheduler: Scheduler) => ({
+    workspaceId,
+    sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
+    reportId: reportId,
+    frequency: scheduler.frequency,
+    schedulerId: scheduler.id,
+    scheduleTimings: scheduler.scheduleTimings,
+    filters: scheduler.filters,
+    recepientIds: scheduler.recepientIds,
+  });
+
+  const actions = [
+    {
+      icon: SHARED_SVGS.EditIconComponent,
+      text: 'Edit',
+      iconColor: '#808285',
+      textColor: theme.text.primary,
+      action: (scheduler: Scheduler) => {
+        setSelectedSchedule(scheduler);
+        setDrawerOpen(false);
+        setCreateScheduleDrawerOpen(true);
+      },
+    },
+    {
+      icon: SHARED_SVGS.DeleteIconComponent,
+      text: 'Execute Now',
+      iconColor: '#808285',
+      textColor: theme.text.primary,
+      action: (scheduler: Scheduler) => {
+        activeScheduler({
+          workspaceId,
+          sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
+          schedulerId: scheduler.id,
+        });
+      },
+    },
+    ...[
+      isActive
+        ? {
+            icon: SHARED_SVGS.DeleteIconComponent,
+            text: 'Deactivate',
+            iconColor: '#DD360C',
+            textColor: '#DD360C',
+            action: (scheduler: Scheduler) => {
+              const payload = {
+                ...getPayload(scheduler),
+                isArchived: false,
+                deactivate: true,
+              };
+              fetchScedulersAction(payload);
+            },
+          }
+        : {
+            icon: SHARED_SVGS.DeleteIconComponent,
+            text: 'Reactivate',
+            iconColor: '#00C17F',
+            textColor: '#00C17F',
+            action: (scheduler: Scheduler) => {
+              const payload = {
+                ...getPayload(scheduler),
+                isArchived: false,
+                deactivate: false,
+              };
+              fetchScedulersAction(payload);
+            },
+          },
+    ],
+    {
+      icon: SHARED_SVGS.DeleteIconComponent,
+      text: 'Delete',
+      iconColor: '#DD360C',
+      textColor: '#DD360C',
+      action: (scheduler: Scheduler) => {
+        const payload = {
+          ...getPayload(scheduler),
+          isArchived: true,
+        };
+        fetchScedulersAction(payload);
+      },
+    },
+  ];
+
+  const getRowCellDataMap = (data: Scheduler[]) => {
+    return data.map((item: Scheduler) => {
       let filtersString = '';
       item?.filters?.forEach((x) => {
         filtersString = filtersString + `${x?.filter?.toUpperCase()}s: `;
         const nameOfStrings = x?.name?.join(', ');
-        filtersString = filtersString + `${nameOfStrings}; `;
+        filtersString = _.isEmpty(x?.name)
+          ? ''
+          : filtersString + `${nameOfStrings}; `;
       });
+
       return {
         scheduleName: (
           <div style={{ ...globalStyles.mL32 }}>
-            {renderTitle(`${reportType} Order Report`, filtersString)}
+            {renderTitle(
+              `${reportType} Order Report`,
+              _.isEmpty(filtersString) ? '-' : filtersString
+            )}
           </div>
         ),
         frequency: renderTitle(
@@ -191,19 +337,117 @@ export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
         action: (
           <div
             style={{
-              cursor: 'pointer',
               ...globalStyles.displayFlex,
-              ...globalStyles.justifyContentFlexEnd,
-              ...globalStyles.mR10,
+              ...globalStyles.flexRowAlCenter,
+              ...globalStyles.mL40,
             }}
-            onClick={() => {}}
           >
-            <Icon
-              type="entypo"
-              name="chevron-thin-right"
-              size={24}
-              color={'#808285'}
-            />
+            <Popup
+              open={popup?.id === item?.id?.toString() && popup.open}
+              on={['click', 'hover']}
+              onOpen={() => {
+                setPopup({
+                  open: true,
+                  id: item?.id,
+                });
+                setSelectedData(item);
+              }}
+              onClose={() => {
+                setPopup({
+                  open: false,
+                  id: '',
+                });
+              }}
+              trigger={
+                <div
+                  className="kabab-icon-container"
+                  style={{
+                    ...(popup?.id === item?.id?.toString()
+                      ? { ...theme.filterButton.selected }
+                      : {}),
+                  }}
+                >
+                  <Icon
+                    type={'entypo'}
+                    name={'dots-three-vertical'}
+                    size={16}
+                    color={
+                      popup?.id === item?.id
+                        ? theme.filterButton.selected.borderColor
+                        : theme.filter.text
+                    }
+                  />
+                </div>
+              }
+              arrowStyle={{
+                color: 'transparent',
+              }}
+              position={['bottom right', 'bottom left', 'top center']}
+            >
+              <div
+                className="popup-action-container"
+                style={{
+                  borderColor: theme.enableEdit ? '#474747' : '#C9CCD680',
+                  backgroundColor: theme.enableEdit ? '#21222b' : theme.primary,
+                  height: 170,
+                }}
+              >
+                {actions?.map((action) => {
+                  const text_ = action?.text;
+
+                  return (
+                    <div
+                      className="action-Item"
+                      style={{ height: 42 }}
+                      onClick={() => {
+                        action.action(item);
+                        setPopup({
+                          open: false,
+                          id: '',
+                        });
+                      }}
+                    >
+                      <CustomSvg
+                        colors={{ fill: action?.iconColor }}
+                        width={20}
+                        height={20}
+                        svg={action.icon}
+                      />
+                      <p
+                        style={{
+                          ...theme.fontConfig.regular,
+                          color: action.textColor,
+                          ...globalStyles.mL10,
+                        }}
+                        className="comms-font-size-regular"
+                      >
+                        {text_}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+            </Popup>
+            <div
+              style={{
+                cursor: 'pointer',
+                ...globalStyles.displayFlex,
+                ...globalStyles.justifyContentFlexEnd,
+                ...globalStyles.mR10,
+              }}
+              onClick={() => {
+                setSelectedSchedule(item);
+                setDrawerOpen(false);
+                setCreateScheduleDrawerOpen(true);
+              }}
+            >
+              <Icon
+                type="entypo"
+                name="chevron-thin-right"
+                size={24}
+                color={'#808285'}
+              />
+            </div>
           </div>
         ),
       };
@@ -226,7 +470,10 @@ export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
           reportType={reportType}
           isBackShow={false}
           setViewSchedulersDrawerOpen={setDrawerOpen}
-          setCreateScheduleDrawerOpen={setCreateScheduleDrawerOpen}
+          setCreateScheduleDrawerOpen={(val) => {
+            setSelectedSchedule(undefined);
+            setCreateScheduleDrawerOpen(val);
+          }}
         />
 
         <div className="scheduler-view-selection-container">
