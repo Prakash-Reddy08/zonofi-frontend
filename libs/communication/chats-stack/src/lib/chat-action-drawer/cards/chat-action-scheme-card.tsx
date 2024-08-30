@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { Scheme } from '@zonofi/seller-rtk-store';
 import { ThemeContext, colors } from '@zonofi/shared';
-import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
+import { COMMS_SVGS } from '../assets';
 import { ActionCardWrapper } from './action-card-wrapper';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';

@@ -1,12 +1,12 @@
-import React, { useContext, useMemo } from 'react';
+import React from 'react';
 import { Skeleton } from '@mui/material';
-import { ThemeContext, colors } from '@zonofi/shared';
+import { colors } from '@zonofi/shared';
 import { ActionCardWrapper } from './action-card-wrapper';
 
 export const ChatActionCardSkeleton: React.FC<any> = () => {
   return (
     <div>
-      {Array.apply(null, Array(8)).map((val, index) => {
+      {Array.from({ length: 8 }, (_, index) => index + 1).map((val, index) => {
         return (
           <div style={{ marginBottom: 10 }}>
             <ActionCardWrapper selected={false} key={index}>

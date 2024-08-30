@@ -32,9 +32,9 @@ import React, {
 } from 'react';
 import { data } from './dummydata';
 import { getFormattedAmount } from '@zonofi/common';
-import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
-import _, { filter } from 'lodash';
+import _ from 'lodash';
 import { PriceListItemForPayload } from '../chat-action-send-prices-drawer-new';
+import { COMMS_SVGS } from '../../../../assets';
 
 export interface SendPriceListTableProps {
   priceStateData: any;

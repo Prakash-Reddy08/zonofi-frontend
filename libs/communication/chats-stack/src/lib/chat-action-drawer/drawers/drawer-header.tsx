@@ -1,5 +1,5 @@
 import { Avatar } from '@zonofi/chats-web';
-import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
+import { COMMS_SVGS } from '../../assets';
 import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 import { colors, ThemeContext } from '@zonofi/shared';
 import React from 'react';
