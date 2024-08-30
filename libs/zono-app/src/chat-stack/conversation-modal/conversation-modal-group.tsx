@@ -18,8 +18,8 @@ import {
   deleteMessage,
   useGetCurrentChannelData,
   usePublishMessage,
-  useGetMediaActions,
-} from '@zonofi/chats-native';
+} from '@zonofi/chats-common';
+import { useGetMediaActions } from '@zonofi/chats-native';
 import {
   ConversationModalRef,
   CreateIssueModal,
