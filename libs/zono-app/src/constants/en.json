@@ -918,5 +918,8 @@
   "ADD_PRODUCTS": "Add Products",
   "LICENSE_NUMBER": "License Number",
   "LICENSE_DATE": "License Expiry Date",
-  "VIEW_ORDER_SUMMARY": "View Order Summary"
+  "VIEW_ORDER_SUMMARY": "View Order Summary",
+  "NO_TAG_FOUND": "No tag found",
+  "No_TAG_RESULT_MATCH": "No results that match your search",
+  "ADD_TAG": "Add Tags"
 }

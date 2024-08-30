@@ -107,6 +107,9 @@ export const OrderDetailsEditScreen: React.FC<
   const showOrderSummaryModal = () => {
     orderDetailsEditModalGroupRef?.current?.showOrderSummaryModal();
   };
+  const showOrderTagModal = () => {
+    orderDetailsEditModalGroupRef?.current?.showOrderTagModal();
+  };
   // local, redux state
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -713,7 +716,11 @@ export const OrderDetailsEditScreen: React.FC<
         <ListShimmerLoader paddingTop={16} listItemCount={1} />
       ) : (
         <>
-          <OrderDetailSummaryCard data={orderDetailsSummary} />
+          <OrderDetailSummaryCard
+            data={orderDetailsSummary}
+            onPressTags={showOrderTagModal}
+            isShowSummary={!isRenderFooter}
+          />
           {Boolean(editLines?.length) && (
             <Text
               style={[
@@ -841,6 +848,8 @@ export const OrderDetailsEditScreen: React.FC<
         orderDiscountType={orderDiscountType}
         selectedLine={selectedLine}
         orderSummary={orderDetailsSummary}
+        orderId={currentOrderId}
+        getOrder={getOrder}
       />
       <MoreOptionTootlip
         showToolTip={moreOptionsOpen}

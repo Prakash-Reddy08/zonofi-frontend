@@ -252,6 +252,7 @@ import Catalogue from './catalogue.svg';
 import ThreadGray from './thread-gray.svg';
 import AvatarGray from './avatar-gray.svg';
 import Tag from './tag.svg';
+import TagLarge from './tag-large.svg';
 
 export const SVGS = {
   CSVfile: CSVfile,
@@ -512,4 +513,5 @@ export const SVGS = {
   ThreadGray,
   AvatarGray,
   Tag,
+  TagLarge,
 };

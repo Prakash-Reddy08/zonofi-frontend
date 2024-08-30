@@ -1,17 +1,4 @@
-import { TouchableOpacity, View } from 'react-native';
-import { Divider } from 'react-native-paper';
-import { SVGS } from '../../assets';
-import { Tag, Text } from '../../common';
-import { getOrderSvg } from '../../common/orderSvg';
-import { Strings } from '../../constants';
-import {
-  FileTypeEnum,
-  getImportSource,
-  getOrderStatus,
-  getOrderStyle,
-} from '../../helpers';
-import { OrderLedgerDetails } from '../../order-stack';
-import { colors, globalStyles } from '../../styles';
+import { getCalculatedAmount } from '@zonofi/common';
 import {
   ComOrderData,
   getSelectedPrincipalAccount,
@@ -19,26 +6,30 @@ import {
   store,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import moment from 'moment';
-import { getFormattedAmount, titleTruncate } from '@zonofi/common';
-import { ThreeVerticalSectionsCard } from '../../bottom-navigation-stack';
 import React from 'react';
+import { TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import { Divider } from 'react-native-paper';
+import { SVGS } from '../../assets';
+import { Tag, Text } from '../../common';
+import { Strings } from '../../constants';
+import { getOrderStatus, getOrderStyle } from '../../helpers';
+import { OrderLedgerDetails } from '../../order-stack';
+import { colors, globalStyles } from '../../styles';
 
 interface OrderDetailSummaryCardProps {
   data: ComOrderData;
   isShowSummary?: boolean;
+  onPressTags: () => void;
 }
 
 const ICON_SIZE = 18;
 
 export const OrderDetailSummaryCard: React.FC<OrderDetailSummaryCardProps> = ({
   data,
-  isShowSummary = true,
+  isShowSummary,
+  onPressTags,
 }) => {
-  const importSource = getImportSource(data?.importSource, FileTypeEnum.ORDER);
-  const workspace = getWorkspace(store.getState());
-  const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const [isOpen, setIsOpen] = React.useState(false);
   return (
     <View
@@ -55,102 +46,11 @@ export const OrderDetailSummaryCard: React.FC<OrderDetailSummaryCardProps> = ({
         },
       ]}
     >
-      <OrderInfoCard data={data} />
-
-      {/* <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
-        <View style={[globalStyles.flexRow, globalStyles.gap12]}>
-          <View style={[globalStyles.alignSelfFlexStart]}>
-            <SVGS.LatestOrder />
-            <View
-              style={[
-                globalStyles.posAbsolute,
-                {
-                  bottom: 0,
-                  right: 0,
-                  backgroundColor: colors['lightTheme'].white,
-                  width: ICON_SIZE,
-                  height: ICON_SIZE,
-                },
-                globalStyles.flexRowAlCenterJcCenter,
-                globalStyles.borderRd4,
-              ]}
-            >
-              {getOrderSvg(importSource?.text)}
-            </View>
-          </View>
-          <View style={globalStyles.gap2}>
-            <Text
-              style={[
-                globalStyles.ttHovesMedium16,
-                { color: colors['lightTheme'].primaryTextBlack },
-              ]}
-            >
-              {data?.orderNumber || Strings.NOT_AVAILABLE}
-            </Text>
-            <Text
-              style={[
-                globalStyles.ttHovesMedium12,
-                { color: colors['lightTheme'].textSecondary },
-              ]}
-            >
-              {importSource.text}
-            </Text>
-            {data?.orderedBy && (
-              <View style={[globalStyles.flexRowAlCenter]}>
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium12,
-                    { color: colors['lightTheme'].grey },
-                  ]}
-                >
-                  {Strings.ORDER_BY}
-                </Text>
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium12,
-                    { color: colors['lightTheme'].primaryTextBlack },
-                  ]}
-                >
-                  {titleTruncate(data?.orderedBy || '-', 17)}
-                </Text>
-              </View>
-            )}
-            <View style={[globalStyles.flexRowAlCenter]}>
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium12,
-                  { color: colors['lightTheme'].grey },
-                ]}
-              >
-                {Strings.ORDERED_DATE} :
-              </Text>
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium12,
-                  { color: colors['lightTheme'].primaryTextBlack },
-                ]}
-              >
-                {' '}
-                {moment(data?.createdDate).format('MMMM DD, YYYY')}
-              </Text>
-            </View>
-          </View>
-        </View>
-        {data?.status && (
-          <Tag
-            backgroundColor={getOrderStyle(data?.status).backgroundColor}
-            textColor={getOrderStyle(data?.status).text}
-            text={getOrderStatus(data?.status)}
-            font={globalStyles.ttHovesMedium14}
-            containerStyle={[
-              globalStyles.borderRd3,
-              globalStyles.mT2,
-              globalStyles.alignSelfFlexStart,
-            ]}
-          />
-        )}
-      </View> */}
-
+      <OrderInfoCard
+        data={data}
+        onPressTags={onPressTags}
+        disableTagPress={isShowSummary}
+      />
       {isShowSummary && (
         <>
           <TouchableOpacity
@@ -198,7 +98,9 @@ interface OrderInfoLineProps {
   name: string;
   value?: string;
   isTags?: boolean;
-  tags?: string[];
+  tags?: { id: number; name: string }[];
+  onPressTags: () => void;
+  disableTagPress?: boolean;
 }
 
 const OrderInfoLine: React.FC<OrderInfoLineProps> = ({
@@ -206,6 +108,8 @@ const OrderInfoLine: React.FC<OrderInfoLineProps> = ({
   value,
   isTags,
   tags,
+  onPressTags,
+  disableTagPress,
 }) => {
   return (
     <View
@@ -218,18 +122,21 @@ const OrderInfoLine: React.FC<OrderInfoLineProps> = ({
         ]}
       >
         {name}
-        {/* {Strings.ORDER_ID} */}
       </Text>
       {isTags ? (
         !!tags?.length ? (
-          <View style={[globalStyles.flexRow, globalStyles.gap4]}>
+          <TouchableOpacity
+            style={[globalStyles.flexRow, globalStyles.gap4]}
+            onPress={onPressTags}
+            disabled={disableTagPress}
+          >
             {tags.map((tag) => (
               <Text
+                key={tag?.id}
                 style={[
                   globalStyles.ttHovesMedium10,
                   globalStyles.borderWidth1,
                   globalStyles.borderR45,
-                  globalStyles.m4,
                   globalStyles.pH12,
                   globalStyles.pV2,
                   {
@@ -238,25 +145,27 @@ const OrderInfoLine: React.FC<OrderInfoLineProps> = ({
                   },
                 ]}
               >
-                {tag}
+                {tag?.name}
               </Text>
             ))}
-          </View>
+          </TouchableOpacity>
         ) : (
-          <Text
-            style={[
-              globalStyles.ttHovesMedium12,
-              globalStyles.pH6,
-              globalStyles.pV2,
-              globalStyles.borderWidth1,
-              {
-                color: colors['lightTheme'].blueRibbon,
-                borderColor: colors['lightTheme'].blueRibbon,
-              },
-            ]}
-          >
-            {Strings.PLUS_ADD}
-          </Text>
+          <TouchableOpacity onPress={onPressTags} disabled={disableTagPress}>
+            <Text
+              style={[
+                globalStyles.ttHovesMedium12,
+                globalStyles.pH6,
+                globalStyles.pV2,
+                globalStyles.borderWidth1,
+                {
+                  color: colors['lightTheme'].blueRibbon,
+                  borderColor: colors['lightTheme'].blueRibbon,
+                },
+              ]}
+            >
+              {Strings.PLUS_ADD}
+            </Text>
+          </TouchableOpacity>
         )
       ) : (
         <Text
@@ -274,8 +183,14 @@ const OrderInfoLine: React.FC<OrderInfoLineProps> = ({
 
 interface OrderInfoCardProps {
   data: ComOrderData;
+  onPressTags: () => void;
+  disableTagPress: boolean;
 }
-const OrderInfoCard: React.FC<OrderInfoCardProps> = ({ data }) => {
+const OrderInfoCard: React.FC<OrderInfoCardProps> = ({
+  data,
+  onPressTags,
+  disableTagPress,
+}) => {
   const workspace = getWorkspace(store.getState());
   const isDistributor = useGetLoggedInUserType() === 'distributor';
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
@@ -284,9 +199,10 @@ const OrderInfoCard: React.FC<OrderInfoCardProps> = ({ data }) => {
       name: Strings.ORDER_ID,
       value: `${
         data?.orderNumber || Strings.NOT_AVAILABLE
-      } • ${Strings.X_SKUS.replace('X', data?.skuCount)} • ${getFormattedAmount(
-        Number(data?.totalWithTax)
-      )}`,
+      } • ${Strings.X_SKUS.replace(
+        'X',
+        data?.skuCount
+      )} • ${getCalculatedAmount(data?.totalWithTax?.toString())}`,
     },
     ...(data?.orderedBy
       ? [
@@ -299,7 +215,8 @@ const OrderInfoCard: React.FC<OrderInfoCardProps> = ({ data }) => {
     {
       name: Strings.TAGS,
       isTags: true,
-      tags: [],
+      tags: data?.tags || [],
+      onPressTags,
     },
   ];
 
@@ -342,8 +259,10 @@ const OrderInfoCard: React.FC<OrderInfoCardProps> = ({ data }) => {
             <OrderInfoLine
               name={line.name}
               value={line.value}
-              isTags={line.isTags}
-              tags={line.tags}
+              isTags={line?.isTags}
+              tags={line?.tags}
+              onPressTags={onPressTags}
+              disableTagPress={disableTagPress}
             />
           ))}
         </View>
