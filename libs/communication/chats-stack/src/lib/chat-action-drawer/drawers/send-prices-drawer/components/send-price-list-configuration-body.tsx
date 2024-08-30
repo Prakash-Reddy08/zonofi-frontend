@@ -1,4 +1,4 @@
-import { MenuItem, Select } from '@mui/material';
+import { MenuItem, Select, SelectChangeEvent } from '@mui/material';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import * as React from 'react';
 import { DatePickerInput } from 'react-native-paper-dates';
@@ -38,7 +38,7 @@ const instructionsOptions = [
       'Products are frazzle, seasonal products, store in clod storage immediately after delivery, Priceable',
   },
   {
-    value: -1,
+    value: 5,
     label: 'Custom Instruction',
   },
 ];
@@ -48,11 +48,19 @@ export const SendPriceListConfigurationBody = (
 ) => {
   const { isGlobal, setIsGlobal, notes, setNotes } = props;
   const { theme } = React.useContext(ThemeContext);
-  const [instructionsValue, setInstructionsValue] = React.useState(-4);
+  const [instructionsValue, setInstructionsValue] = React.useState<string>();
 
   const [enableExpirtyDate, setEnableExpiryDate] = React.useState(false);
 
   const channel = useAppSelector(getCurrentChannel);
+
+  const onDropDownChange = (e: SelectChangeEvent<string>) => {
+    setNotes(
+      //@ts-ignore
+      instructionsOptions.find((item) => item.value === +e.target.value)?.label
+    );
+    setInstructionsValue(e.target.value);
+  };
 
   const renderLeft = () => {
     return (
@@ -198,53 +206,49 @@ export const SendPriceListConfigurationBody = (
           >
             Choose type and we will provide you the sample instrutions.
           </div>
-          <div style={{ marginBottom: 16 }}>
-            {' '}
-            <Select
-              value={instructionsValue}
-              label=""
-              defaultValue={'Select'}
-              sx={{ width: 250 }}
-              //   MenuProps={{
-              //     sx: {
-              //       maxWidth: '400px',
-              //     },
-              //   }}
-              displayEmpty
-              renderValue={(value: any) => {
-                if (!value) return 'Select';
-                else
-                  return instructionsOptions.find(
-                    (item) => item.value === value
-                  )?.label;
-              }}
-              onChange={(e) => {
-                instructionsOptions.find(
-                  (item) => item.value === e.target.value
-                ) &&
-                  setNotes(
-                    //@ts-ignore
-                    instructionsOptions.find(
-                      (item) => item.value === e.target.value
-                    )?.label
-                  );
-                setInstructionsValue(e.target.value);
-              }}
-            >
-              {instructionsOptions.map((item) => (
-                <MenuItem
-                  value={item.value}
-                  style={{
-                    ...theme.fontConfig.regular,
-                    fontSize: 14,
-                    color: '#414854',
-                  }}
-                >
-                  {item.label}
-                </MenuItem>
-              ))}
-            </Select>
-          </div>
+          <Select
+            value={instructionsValue}
+            placeholder="Select"
+            style={{
+              ...theme.fontConfig.regular,
+              fontSize: '14px',
+              color: '#091E42',
+            }}
+            sx={{
+              height: '40px',
+              '& .MuiOutlinedInput-notchedOutline': {
+                border: '1px solid #626F86',
+              },
+              '&:hover .MuiOutlinedInput-notchedOutline': {
+                border: '1px solid #626F86',
+              },
+              '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+                border: '1px solid #626F86',
+              },
+            }}
+            displayEmpty
+            renderValue={(value: any) => {
+              if (!value && value !== 0) return 'Select';
+              return instructionsOptions.find((item) => item.value === value)
+                ?.label;
+            }}
+            onChange={(e) => {
+              onDropDownChange(e);
+            }}
+          >
+            {instructionsOptions.map((item) => (
+              <MenuItem
+                value={item.value}
+                style={{
+                  ...theme.fontConfig.regular,
+                  fontSize: 14,
+                  color: '#414854',
+                }}
+              >
+                {item.label}
+              </MenuItem>
+            ))}
+          </Select>
           <span
             style={{
               ...theme.fontConfig.regular,
