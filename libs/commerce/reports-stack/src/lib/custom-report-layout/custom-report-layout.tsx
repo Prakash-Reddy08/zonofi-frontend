@@ -344,13 +344,13 @@ export const CustomReportLayout: React.FC<CustomReportLayoutProps> = ({
           </LinearGradientCard>
         </>
       )}
-      <SchedulerDrawer
+      {/* <SchedulerDrawer
         setDrawerOpen={setDrawerOpen}
         drawerOpen={drawerOpen}
         reportType={reportType}
         reportId={''}
         setViewSchedulersDrawerOpen={() => {}}
-      />
+      /> */}
     </div>
   );
 };

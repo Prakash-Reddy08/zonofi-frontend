@@ -1,10 +1,12 @@
 import { Api } from '../api/root-api';
 
 import {
-  CreateSchedulerResponse,
   CreateSchedulerRequest,
-  SchedulersResponse,
+  CreateSchedulerResponse,
   SchedulersRequest,
+  Scheduler,
+  activeSchedulersRequest,
+  activeSchedulersResponse,
 } from './model';
 
 export const schedulersApi = Api.injectEndpoints({
@@ -22,7 +24,7 @@ export const schedulersApi = Api.injectEndpoints({
       },
     }),
 
-    getSchedulers: builder.query<SchedulersResponse[], SchedulersRequest>({
+    getSchedulers: builder.query<Scheduler[], SchedulersRequest>({
       query(arg) {
         const { reportId, ...otherParams } = arg;
         return {
@@ -33,8 +35,24 @@ export const schedulersApi = Api.injectEndpoints({
       },
     }),
 
+    activeSchedulers: builder.query<
+      activeSchedulersResponse,
+      activeSchedulersRequest
+    >({
+      query(arg) {
+        const { schedulerId, workspaceId, ...otherParams } = arg;
+        return {
+          url: `hub/reports/api/v1/scheduler/generate/${schedulerId}/${workspaceId}`,
+          method: 'GET',
+          params: otherParams
+        };
+      },
+    }),
   }),
 });
 
-export const { useCreateSchedulerMutation, useLazyGetSchedulersQuery } =
-  schedulersApi;
+export const {
+  useCreateSchedulerMutation,
+  useLazyGetSchedulersQuery,
+  useLazyActiveSchedulersQuery
+} = schedulersApi;
