@@ -411,44 +411,28 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
   }));
   const formattedTime = meridiem === 'PM' ? `${12 + Number(time)}` : time;
   const scheduleTiming = {
-    time: {
+    Daily: {
       time: `${formattedTime}:00`,
     },
-    weeklyDay: {
-      day: day,
+    Weekly: {
+      weeklyDay: day,
       time: `${formattedTime}:00`,
     },
-    monthlyDate: {
-      date: date,
+    Monthly: {
+      monthlyDate: date,
       time: `${formattedTime}:00`,
     },
-    select: {
+    Select: {
       time: `${formattedTime}:00`,
     },
   };
-
-  const getKey = (frequency: FrequencyEnum) => {
-    switch (frequency) {
-      case FrequencyEnum.DAILY:
-        return 'time';
-      case FrequencyEnum.MONTHLY:
-        return 'monthlyDate';
-      case FrequencyEnum.WEEKLY:
-        return 'weeklyDay';
-      default:
-        return 'select';
-    }
-  };
-
-  type FrequencyRequestkeys = 'time' | 'monthlyDate' | 'weeklyDay' | 'select';
 
   const createSchedulers = () => {
     const payload = {
       workspaceId,
       reportId: reportId,
       frequency,
-      scheduleTimings:
-        scheduleTiming[getKey(frequency) as FrequencyRequestkeys],
+      scheduleTimings: scheduleTiming[frequency],
       sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
       ...(selectedSchedule ? { schedulerId: selectedSchedule.id } : {}),
       filters: [
@@ -465,7 +449,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
         ...(getSelectedIds(ListInputItemOptions.tags)
           ? [
               {
-                filter: 'tag',
+                filter: 'slot',
                 type: 'Include',
                 value: getSelectedIds(ListInputItemOptions.tags),
                 name: getSelectedName(ListInputItemOptions.tags),
