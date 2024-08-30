@@ -91,7 +91,11 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
 
   React.useEffect(() => {
     console.log('im trying to search', currentChannel, workspaceId);
-    if (currentStep === 1) {
+    if (
+      currentStep === 1 &&
+      (searchPriceListAPIResponse?.data?.priceList?.exclusivePriceListId ||
+        searchPriceListAPIResponse?.data?.priceList?.globalPriceListId)
+    ) {
       searchPriceListAPI({
         customerId: currentChannel?.customerId || '',
         sellerWorkspaceId: currentChannel?.sellerWorkspaceId || workspaceId,
