@@ -69,12 +69,42 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
   const searchKey = useAppSelector(getSearchKey);
 
   React.useEffect(() => {
-    console.log('im trying to search', currentChannel, workspaceId);
     searchPriceListAPI({
       customerId: currentChannel?.customerId || '',
       sellerWorkspaceId: currentChannel?.sellerWorkspaceId || workspaceId,
     });
   }, []);
+
+  React.useEffect(() => {
+    console.log('im trying to search', currentChannel, workspaceId);
+    if (currentStep === 1) {
+      searchPriceListAPI({
+        customerId: currentChannel?.customerId || '',
+        sellerWorkspaceId: currentChannel?.sellerWorkspaceId || workspaceId,
+        productVariantIds:
+          selectedPriceListItem?.map((item) =>
+            item.productVariantId.toString()
+          ) || [],
+      });
+    }
+  }, [currentStep]);
+
+  React.useEffect(() => {
+    if (searchPriceListAPIResponse?.isSuccess && currentStep === 1) {
+      let exisitingSelectedProductData = selectedPriceListItem;
+      exisitingSelectedProductData = exisitingSelectedProductData.map(
+        (item) => {
+          const newPrice =
+            searchPriceListAPIResponse?.data?.products.find(
+              (fp) => fp?.productVariants?.[0]?.id === item?.productVariantId
+            )?.productVariants?.[0]?.price / 100;
+          return { ...item, pts: newPrice };
+        }
+      );
+
+      setSelectedPriceListItem(exisitingSelectedProductData);
+    }
+  }, [searchPriceListAPIResponse]);
 
   const tableConfig: Record<any, ColumnConfig> = {
     sNo: {
