@@ -58,6 +58,10 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
     searchPriceListAPIResponse,
   } = props;
   const [productData, setProductData] = useState<PriceListItemForPayload[]>([]);
+  const [pagewiseData, setPageWiseData] = useState<
+    Record<number, PriceListItemForPayload[]>
+  >({});
+
   const [pageNo, setPageNo] = useState(1);
   const [sortDirection, setSortDirection] = useState<string>('DESC');
   const [activeRowInput, setActiveRowInput] = useState<number>(0);
@@ -304,6 +308,25 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
     setSelectedPriceListItem(data);
   };
 
+  // useEffect(() => {
+  //   const onScroll = (e) => {
+  //     console.log('im scrolling', e.target);
+  //     const bottom =
+  //       e.target.scrollHeight - e.target.scrollTop === e.target.clientHeight;
+  //     if (bottom) {
+  //       console.log('reached');
+  //       setPageNo(pageNo + 1);
+  //     }
+  //   };
+
+  //   window.addEventListener('scroll', onScroll);
+
+  //   // Cleanup event listener on component unmount
+  //   return () => {
+  //     window.removeEventListener('scroll', onScroll);
+  //   };
+  // }, []);
+
   const getData = () => {
     const data = [];
     const currentItems =
@@ -440,6 +463,8 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
 
   useEffect(() => {
     if (customerProductsAPIResponse.isSuccess) {
+      const currentPage = pageNo;
+
       const data: PriceListItemForPayload[] = [];
       for (
         let i = 0;
@@ -457,9 +482,19 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
           sku: sku,
         });
       }
-      setProductData(data);
+      console.log(pagewiseData, data, '1111 ============>');
+      setPageWiseData({ ...pagewiseData, [currentPage]: data });
     }
   }, [customerProductsAPIResponse]);
+
+  React.useEffect(() => {
+    let combinedData: PriceListItemForPayload[] = [];
+    Object.values(pagewiseData).forEach((value) => {
+      combinedData = [...combinedData, ...value];
+    });
+
+    setProductData(combinedData);
+  }, [pagewiseData]);
 
   const tableTtitle =
     currentStep === 0
@@ -504,6 +539,15 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
       includeCFA: false,
     });
   }, []);
+
+  const onScroll = (event) => {
+    const { scrollTop, clientHeight, scrollHeight } = event.currentTarget;
+    console.log(scrollHeight - scrollTop === clientHeight);
+    if (scrollHeight - scrollTop === clientHeight) {
+      console.log('Reached bottom');
+      setPageNo(pageNo + 1);
+    }
+  };
 
   return (
     <>
@@ -574,21 +618,27 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
         }}
         ref={containerRef}
       >
-        {customerProductsAPIResponse.isLoading ? (
+        {customerProductsAPIResponse.isLoading && pageNo === 1 ? (
           <div style={{ height: '100vh', display: 'flex' }}>
             <TableSkeleton columnCount={5} />
           </div>
         ) : productData.length !== 0 ? (
-          <AllInclusiveTable
-            columns={columns}
-            data={getData()}
-            customStyles={{
-              borderTop: 'none',
-              borderBottom: '1px solid #DFE0E0',
-            }}
-            currentActiveIndex={currentStep === 1 && activeRowInput}
-            wrapperClassName={'fixActionColumn'}
-          />
+          <div>
+            <AllInclusiveTable
+              columns={columns}
+              data={getData()}
+              customStyles={{
+                borderTop: 'none',
+                borderBottom: '1px solid #DFE0E0',
+              }}
+              currentActiveIndex={currentStep === 1 && activeRowInput}
+              wrapperClassName={'fixActionColumn'}
+              onScrollList={onScroll}
+            />
+            {/* {customerProductsAPIResponse.isLoading && pageNo !== 1 && ( */}
+              <button onClick={() => {setPageNo(pageNo + 1)}}> Load More</button>
+            {/* )} */}
+          </div>
         ) : (
           <EmptyView
             image={SHARED_SVGS.NoProducts}
