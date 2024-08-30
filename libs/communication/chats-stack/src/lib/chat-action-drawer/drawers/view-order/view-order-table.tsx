@@ -178,14 +178,14 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
               discountDetails={
                 //@ts-ignore
                 BeforeConfirmedOrderStatuses.includes(status) &&
-                item?.productVariantId
+                  item?.productVariantId
                   ? {
-                      oldPrice: item?.price,
-                      discount: item?.discount,
-                      newPrice: item?.newPrice,
-                      quantity: item?.quantity,
-                      lineDiscount: item?.lineDiscount,
-                    }
+                    oldPrice: item?.price,
+                    discount: item?.discount,
+                    newPrice: item?.newPrice,
+                    quantity: item?.quantity,
+                    lineDiscount: item?.lineDiscount,
+                  }
                   : undefined
               }
               promotionName={item?.promotionNames?.[0]}
@@ -358,8 +358,8 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
           ),
           action:
             isLoading &&
-            (editLineId === item?.productVariantId ||
-              editLineId === item?.poFileLineId) ? (
+              (editLineId === item?.productVariantId ||
+                editLineId === item?.poFileLineId) ? (
               <LoadingSpinner size={'small'} />
             ) : isEdit ? (
               <Popup
@@ -648,6 +648,7 @@ const InputField = ({
             paddingTop: 8,
             paddingBottom: 8,
             paddingLeft: 0,
+            fontFamily: 'Segoe-UI',
           }}
           className="comms-font-size-small"
           ref={ref}

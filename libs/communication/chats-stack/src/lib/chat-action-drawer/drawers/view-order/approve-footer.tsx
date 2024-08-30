@@ -22,6 +22,7 @@ import _ from 'lodash';
 import React, { useEffect, useRef, useState } from 'react';
 import { OrderData, OrderDataLine } from './interface';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import { Button } from '@mui/material';
 
 export interface OrderSummaryDetails {
   netOrderValue: number;
@@ -297,11 +298,13 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
             )}
 
             {isUserAllowedToEditDiscount && (
-              <button
+              <Button
                 style={{
                   color: '#0067FF',
                   ...theme.fontConfig.regular,
-
+                  padding: 0,
+                  margin: 0,
+                  textTransform: 'none',
                   fontSize: 12,
                 }}
                 onClick={(e) => {
@@ -316,7 +319,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
                   alt=""
                 />
                 Add discount
-              </button>
+              </Button>
             )}
           </span>
         </span>
