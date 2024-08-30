@@ -33,7 +33,7 @@ import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import PopupItem from './popup-item';
 import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import { ChannelListItem } from '@zonofi/comms-helpers';
-import { useGetChannelDetails } from '@zonofi/chats-web';
+import { useGetChannelDetails } from '@zonofi/chats-common';
 
 interface StringBooleanObject {
   [key: string]: boolean;

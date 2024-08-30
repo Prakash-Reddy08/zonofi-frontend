@@ -44,7 +44,8 @@ import _ from 'lodash';
 import { TextField } from '@mui/material';
 import { MultiToast, ToastType } from '@zonofi/seller-design-system';
 import { titleTruncate } from '@zonofi/common';
-import { Avatar, useGetChannelDetails } from '@zonofi/chats-web';
+import { Avatar } from '@zonofi/chats-web';
+import { useGetChannelDetails } from '@zonofi/chats-common';
 
 export interface TostMsg {
   toast: boolean;

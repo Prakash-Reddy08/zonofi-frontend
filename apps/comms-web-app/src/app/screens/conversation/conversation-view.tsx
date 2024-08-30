@@ -24,13 +24,13 @@ import {
   closeChatActionDrawer,
   PaymentActionMessage,
 } from '@zonofi/seller-rtk-store';
+import { Conversation } from '@zonofi/chats-web';
 import {
-  Conversation,
+  usePublishMessage,
   deleteMessage,
   useCreateIssueThread,
   useGetCurrentChannelData,
-  usePublishMessage,
-} from '@zonofi/chats-web';
+} from '@zonofi/chats-common';
 import {
   ALL_ROUTES,
   getDocumentAsync,

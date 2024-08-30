@@ -54,6 +54,8 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
     }, 0);
   };
 
+  const [isMultiline, setIsMultiline] = useState(false);
+
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const [emojiPickerShown, setEmojiPickerShown] = useState(false);
   const pickerRef = useOuterClick((event) => {
@@ -65,6 +67,14 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
     try {
       const { value: newText } = event.target;
       onInputChange(newText);
+      const textarea = inputRef.current;
+
+      if (textarea.scrollHeight > textarea.clientHeight) {
+        setIsMultiline(true); // Content has flowed to a second line
+      } else {
+        setIsMultiline(false); // Content fits on a single line
+      }
+
       event.target.style.height = 'auto';
       event.target.style.height = event.target.scrollHeight + 'px';
     } catch (e) {
@@ -105,19 +115,31 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
     handleRemoveFile(index);
   };
 
+  console.log('inputRefValues', Object.entries(inputRef?.current || {}));
+
   return (
     <div
       className={`msg-input-root ${hidden ? 'msg-input-root__hidden' : ''}`}
       style={{ background: theme.chat.input.container }}
     >
       <ReplyTo />
-      <div className="chat-flexRowAlCenter msg-input">
+      <div
+        className="chat-flexRowAlCenter msg-input"
+        style={{
+          alignItems: !isMultiline ? 'center' : 'flex-start',
+        }}
+      >
         <ChatActionsMenu
           onUploadMedia={onUploadMedia}
           onCustomerLocked={onCustomerLocked}
         />
         <div className={`wrapper ${disabled ? 'wrapper__disabled' : ''}`}>
-          <div className="input">
+          <div
+            className="input comms-font-size-regular"
+            style={{
+              alignItems: !isMultiline ? 'center' : 'flex-start',
+            }}
+          >
             <textarea
               placeholder={
                 disabled
@@ -134,8 +156,6 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
               style={{
                 ...chatStyles.fontRegular14Primary,
                 background: theme.chat.input.background,
-                alignItems:
-                  inputRef?.current?.rows === 1 ? 'center' : 'flex-start',
               }}
               disabled={disabled}
             />

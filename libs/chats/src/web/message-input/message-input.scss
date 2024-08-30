@@ -63,7 +63,8 @@
       outline: none;
       vertical-align: middle;
       overflow-y: scroll;
-      max-height: 5em;
+      max-height: 8em;
+      min-height: 1.2em;
 
       &::placeholder {
         color: #bfc0c2;
