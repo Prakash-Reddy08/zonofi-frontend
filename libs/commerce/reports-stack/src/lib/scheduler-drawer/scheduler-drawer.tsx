@@ -23,6 +23,8 @@ import {
   useCreateSchedulerMutation,
   getPrincipalWorkspaceDetails,
   Scheduler,
+  clearAppliedFilter,
+  dispatch,
 } from '@zonofi/seller-rtk-store';
 import { getReportTag } from '../report-list/report-list';
 import './styles.scss';
@@ -135,6 +137,8 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
         teamMemberIds?.includes(x?.id)
       );
       setSelectedTeamMembers(selectedTeamMembers ?? []);
+    } else {
+      setSelectedTeamMembers([])
     }
   }, [selectedSchedule, drawerOpen]);
 
@@ -144,6 +148,8 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
     setMeridiem('AM');
     setTime('00');
     setFrequency(FrequencyEnum.SELECT);
+    setSelectedTeamMembers([]);
+    dispatch(clearAppliedFilter());
   };
 
   const dates = Array.from({ length: 30 }, (_, i) =>

@@ -18,6 +18,8 @@ import {
   Scheduler,
   useCreateSchedulerMutation,
   useLazyActiveSchedulersQuery,
+  clearAppliedFilter,
+  dispatch,
 } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
 import './styles.scss';
@@ -117,21 +119,20 @@ export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
   useEffect(() => {
     if (activeScheduleResponse?.isSuccess) {
       setSuccessModal &&
-      setSuccessModal({
-        open: true,
-        heading: 'Report Activated Successfully!',
-        successMsg: `The ${reportType} Order Report has been successfully Activated ${
-          selectedData
-            ? renderScheduledString(
-                selectedData?.frequency,
-                selectedData?.scheduleTimings
-              )
-            : ''
-        }`,
-      });
+        setSuccessModal({
+          open: true,
+          heading: 'Report Activated Successfully!',
+          successMsg: `The ${reportType} Order Report has been successfully Activated ${
+            selectedData
+              ? renderScheduledString(
+                  selectedData?.frequency,
+                  selectedData?.scheduleTimings
+                )
+              : ''
+          }`,
+        });
       // setDrawerOpen(false)
     }
-
   }, [activeScheduleResponse]);
 
   const getTag = (mainText: string, background: string, color: string) => (
@@ -472,6 +473,7 @@ export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
           setViewSchedulersDrawerOpen={setDrawerOpen}
           setCreateScheduleDrawerOpen={(val) => {
             setSelectedSchedule(undefined);
+            dispatch(clearAppliedFilter());
             setCreateScheduleDrawerOpen(val);
           }}
         />
@@ -493,7 +495,7 @@ export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
               image={SVGS.NoProducts}
               header={'No Schedulers Found.'}
               subHeader={''}
-            />
+            /> 
           )}
         </div>
       </main>
