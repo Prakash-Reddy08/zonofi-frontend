@@ -77,6 +77,7 @@ export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
     fetchSchedulers({
       sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
       reportId,
+      isSeller: reportType === 'CFA' ? true : false
     });
   };
 

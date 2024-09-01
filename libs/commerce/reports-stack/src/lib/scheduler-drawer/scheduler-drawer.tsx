@@ -480,6 +480,18 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
               },
             ]
           : []),
+
+        ...(getSelectedIds(ListInputItemOptions.cfaCustomers)
+          ? [
+              {
+                filter: 'customer',
+                type: 'Include',
+                value: getSelectedIds(ListInputItemOptions.cfaCustomers),
+                name: getSelectedName(ListInputItemOptions.cfaCustomers),
+              },
+            ]
+          : []),
+
         {
           filter: 'isSeller',
           type: 'Include',
@@ -531,7 +543,8 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
       />
       <div className="scheduler-selection-container">
         {getSelectedIds(ListInputItemOptions.tags)[0] ||
-        !_.isEmpty(cfaNames) ? (
+        !_.isEmpty(cfaNames) ||
+        !_.isEmpty(customerNames) ? (
           <>
             <div
               style={{
@@ -597,7 +610,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
           </div>
         ) : null}
 
-        {!_.isEmpty(cfaNames) ? (
+        {!_.isEmpty(cfaNames) && reportType === 'CFA' ? (
           <div
             style={{
               ...globalStyles.displayFlex,
@@ -651,8 +664,64 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
           </div>
         ) : null}
 
+
+      {!_.isEmpty(customerNames) && reportType === 'Customer' ? (
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenter,
+              ...globalStyles.mT16,
+              ...globalStyles.mB16,
+            }}
+          >
+            <div
+              style={{
+                ...theme.fontConfig.regular,
+                ...globalStyles.font12,
+                color: '#626F86',
+                ...globalStyles.mR16,
+              }}
+            >
+              Customers:
+            </div>
+            {!_.isEmpty(customerNames) ? (
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                }}
+              >
+                {customerNames?.map((customer) => (
+                  <div
+                    className="scheduler-filter-card"
+                    style={{ ...globalStyles.mR8 }}
+                  >
+                    <Avatar size={24} cfa={true} title={customer} />
+                    <div
+                      style={{
+                        ...theme.fontConfig.regular,
+                        ...globalStyles.font14,
+                        ...globalStyles.mL6,
+                      }}
+                    >
+                      {' '}
+                      {customer}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div
+                style={{ ...theme.fontConfig.regular, ...globalStyles.font14 }}
+              >{`<Not-Applied>`}</div>
+            )}
+          </div>
+        ) : null}
+
         {getSelectedIds(ListInputItemOptions.tags)[0] ||
-        !_.isEmpty(cfaNames) ? (
+        !_.isEmpty(cfaNames) ||
+        !_.isEmpty(customerNames) ? (
           <div
             style={{
               color: '#33A7E8',
