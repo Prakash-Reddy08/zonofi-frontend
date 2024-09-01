@@ -1,5 +1,5 @@
 import { ChannelListItem } from '@zonofi/comms-helpers';
-import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
+import { COMMS_SVGS } from '../assets';
 import { ThemeContext } from '@zonofi/shared';
 import { Emoji } from 'emoji-picker-react';
 import React, { useState } from 'react';

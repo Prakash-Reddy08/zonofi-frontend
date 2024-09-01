@@ -22,6 +22,7 @@ import {
   TeamMember,
   useCreateSchedulerMutation,
   getPrincipalWorkspaceDetails,
+  Scheduler,
 } from '@zonofi/seller-rtk-store';
 import { getReportTag } from '../report-list/report-list';
 import './styles.scss';
@@ -36,12 +37,20 @@ import {
 } from '@mui/material';
 import _ from 'lodash';
 
+interface successModal {
+  successMsg: string;
+  heading: string;
+  open: boolean;
+}
+
 interface SchedulerDrawerProps {
   setDrawerOpen: React.Dispatch<React.SetStateAction<boolean>>;
   setViewSchedulersDrawerOpen: React.Dispatch<React.SetStateAction<boolean>>;
   drawerOpen: boolean;
   reportType: string;
   reportId: string;
+  selectedSchedule: Scheduler;
+  setSuccessModal?: React.Dispatch<successModal>;
 }
 
 export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
@@ -50,6 +59,8 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
   drawerOpen,
   reportType,
   reportId,
+  selectedSchedule,
+  setSuccessModal,
 }) => {
   const { theme } = useContext(ThemeContext);
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -77,6 +88,11 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
 
   const [searchInput, setSearchInput] = useState('');
 
+  const [day, setDay] = useState(Days.MONDAY);
+  const [date, setDate] = useState('01');
+  const [time, setTime] = useState('00');
+  const [meridiem, setMeridiem] = useState('AM');
+
   React.useEffect(() => {
     const filteredList = teamMembers?.filter(
       (x) =>
@@ -103,10 +119,32 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
     });
   }, []);
 
-  const [day, setDay] = useState(Days.MONDAY);
-  const [date, setDate] = useState('01');
-  const [time, setTime] = useState('00');
-  const [meridiem, setMeridiem] = useState('AM');
+  React.useEffect(() => {
+    if (selectedSchedule) {
+      const scheduleTimings = selectedSchedule?.scheduleTimings;
+      setDay((scheduleTimings?.day as Days) ?? Days.MONDAY);
+      setDate(scheduleTimings?.date ?? '01');
+      const timeIn24 = Number(scheduleTimings?.time?.slice(0, -3));
+      const hours = timeIn24 % 12 || 12;
+      const period = timeIn24 >= 12 ? 'PM' : 'AM';
+      setTime(hours >= 10 ? `${hours}` : `0${hours}`);
+      setMeridiem(period);
+      setFrequency(selectedSchedule?.frequency ?? FrequencyEnum.SELECT);
+      const teamMemberIds = selectedSchedule?.recepientIds?.map((x) => x?.id);
+      const selectedTeamMembers = teamMembers?.filter((x) =>
+        teamMemberIds?.includes(x?.id)
+      );
+      setSelectedTeamMembers(selectedTeamMembers ?? []);
+    }
+  }, [selectedSchedule, drawerOpen]);
+
+  const resetFilters = () => {
+    setDate('01');
+    setDay(Days.MONDAY);
+    setMeridiem('AM');
+    setTime('00');
+    setFrequency(FrequencyEnum.SELECT);
+  };
 
   const dates = Array.from({ length: 30 }, (_, i) =>
     String(i + 1).padStart(2, '0')
@@ -377,11 +415,11 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
       time: `${formattedTime}:00`,
     },
     Weekly: {
-      day: day,
+      weeklyDay: day,
       time: `${formattedTime}:00`,
     },
     Monthly: {
-      date: date,
+      monthlyDate: date,
       time: `${formattedTime}:00`,
     },
     Select: {
@@ -396,11 +434,12 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
       frequency,
       scheduleTimings: scheduleTiming[frequency],
       sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
+      ...(selectedSchedule ? { schedulerId: selectedSchedule.id } : {}),
       filters: [
         ...(getSelectedIds(ListInputItemOptions.cfaReports)
           ? [
               {
-                filter: 'CFA',
+                filter: 'cfaIds',
                 type: 'Include',
                 value: getSelectedIds(ListInputItemOptions.cfaReports),
                 name: getSelectedName(ListInputItemOptions.cfaReports),
@@ -410,13 +449,29 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
         ...(getSelectedIds(ListInputItemOptions.tags)
           ? [
               {
-                filter: 'tag',
+                filter: 'slot',
                 type: 'Include',
-                value: getSelectedIds(ListInputItemOptions.tags),
+                value: getSelectedIds(ListInputItemOptions.tags)
+                  ? getSelectedIds(ListInputItemOptions.tags)[0] === '1'
+                    ? '12am to 1pm'
+                    : '1pm to 12am'
+                  : [],
                 name: getSelectedName(ListInputItemOptions.tags),
               },
             ]
           : []),
+        {
+          filter: 'isSeller',
+          type: 'Include',
+          value: reportType === 'CFA' ? true : false,
+          name: [],
+        },
+        {
+          type: 'Include',
+          value: selectedPrincipal?.sellerId || workspaceId,
+          filter: 'sellerWorkspaceId',
+          name: [],
+        },
       ],
       recepientIds: selectedTeamMemberObj ?? [],
       isArchived: false,
@@ -427,8 +482,19 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
 
   React.useEffect(() => {
     if (createScedulersResponse?.data && createScedulersResponse?.isSuccess) {
-      setDrawerOpen(false)
-      setViewSchedulersDrawerOpen(true)
+      resetFilters();
+      setDrawerOpen(false);
+      setViewSchedulersDrawerOpen(true);
+      setSuccessModal &&
+        setSuccessModal({
+          open: true,
+          heading: _.isUndefined(selectedSchedule?.id)
+            ? 'Report Scheduled Successfully!'
+            : 'Report Schedule Updated Successfully!',
+          successMsg: `The ${reportType} Order Report has been successfully scheduled, and ${renderScheduledString(
+            frequency
+          )}`,
+        });
     }
   }, [createScedulersResponse]);
 
@@ -436,7 +502,10 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
   const renderSchedulerView = () => (
     <main className="chat-drawer-main scheduler-container">
       <SchedulerHeader
-        onClose={() => setDrawerOpen(false)}
+        onClose={() => {
+          resetFilters();
+          setDrawerOpen(false);
+        }}
         reportType={reportType}
         setViewSchedulersDrawerOpen={setViewSchedulersDrawerOpen}
       />
@@ -562,21 +631,24 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
           </div>
         ) : null}
 
-        <div
-          style={{
-            color: '#33A7E8',
-            ...theme.fontConfig.semiBold,
-            ...globalStyles.font14,
-            textDecoration: 'underline',
-            cursor: 'pointer',
-            ...globalStyles.mT12,
-          }}
-          onClick={() => {
-            setDrawerOpen(false);
-          }}
-        >
-          Change Filter
-        </div>
+        {getSelectedIds(ListInputItemOptions.tags)[0] ||
+        !_.isEmpty(cfaNames) ? (
+          <div
+            style={{
+              color: '#33A7E8',
+              ...theme.fontConfig.semiBold,
+              ...globalStyles.font14,
+              textDecoration: 'underline',
+              cursor: 'pointer',
+              ...globalStyles.mT12,
+            }}
+            onClick={() => {
+              setDrawerOpen(false);
+            }}
+          >
+            Change Filter
+          </div>
+        ) : null}
 
         <div
           style={{
@@ -714,6 +786,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
             inputProps={{
               style: { fontSize: 14 },
               maxLength: 100,
+              autoComplete: 'off',
             }}
             InputLabelProps={{
               style: { fontSize: 14, lineHeight: '17px' },
@@ -730,6 +803,20 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
             sx={{
               width: '100%',
               ...customTextFieldProps('teamMember'),
+            }}
+            onClick={() => {
+              setFilteredTeamMembers(teamMembers);
+            }}
+            onBlur={(e) => {
+              const relatedTarget = e.relatedTarget || document.activeElement;
+              if (
+                relatedTarget &&
+                relatedTarget.closest('.scheduler-members-drop-down-container')
+              ) {
+                e.preventDefault();
+              } else {
+                setFilteredTeamMembers([]);
+              }
             }}
             className="text-input"
             style={{
@@ -756,6 +843,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
         </div>
         {filteredTeamMember?.length > 0 && (
           <div
+            className="scheduler-members-drop-down-container"
             style={{
               borderColor: colors.chineseWhite.primary,
               backgroundColor: theme.dropDown.background,
@@ -766,6 +854,9 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
               padding: 8,
               height: 'auto',
               zIndex: 420000,
+            }}
+            onMouseDown={(e) => {
+              e.preventDefault();
             }}
           >
             <div
@@ -868,13 +959,19 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
             createSchedulers();
           }}
         >
-          Create Schedule
+          {selectedSchedule ? 'Save Schedule' : 'Create Schedule'}
         </div>
       </div>
     </main>
   );
   return (
-    <DrawerWrapper open={drawerOpen} onClose={() => setDrawerOpen(false)}>
+    <DrawerWrapper
+      open={drawerOpen}
+      onClose={() => {
+        resetFilters();
+        setDrawerOpen(false);
+      }}
+    >
       {renderSchedulerView()}
     </DrawerWrapper>
   );

@@ -109,7 +109,7 @@ export const Ledger: React.FC<LedgerProps> = ({
                 secondButtonText={
                   erpBatchStatus === 'COMPLETED'
                     ? undefined
-                    : 'Confirm & Continue'
+                    : 'Done'
                 }
                 onClickSecondButton={isModalBtnDisable ? null : onConfirm}
               />

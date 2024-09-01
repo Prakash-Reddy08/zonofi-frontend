@@ -1,13 +1,21 @@
-import { CustomHeader, EmptyView } from '@zonofi/seller-design-system';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+  EmptyView,
+} from '@zonofi/seller-design-system';
 import {
   ColumnConfig,
+  getAppliedFilters,
   getCurrentChannel,
   getSearchKey,
+  getSelectedFilterIds,
   getWorkspaceId,
+  ListInputItemOptions,
   useAppSelector,
   useGetCfaProductsListMutation,
   useLazySearchCustomerQuery,
 } from '@zonofi/seller-rtk-store';
+import LoadingButton from '@mui/lab/LoadingButton';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
@@ -25,9 +33,9 @@ import React, {
 } from 'react';
 import { data } from './dummydata';
 import { getFormattedAmount } from '@zonofi/common';
-import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
-import _, { filter } from 'lodash';
+import _ from 'lodash';
 import { PriceListItemForPayload } from '../chat-action-send-prices-drawer-new';
+import { COMMS_SVGS } from '../../../../assets';
 
 export interface SendPriceListTableProps {
   priceStateData: any;
@@ -51,6 +59,10 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
     searchPriceListAPIResponse,
   } = props;
   const [productData, setProductData] = useState<PriceListItemForPayload[]>([]);
+  const [pagewiseData, setPageWiseData] = useState<
+    Record<number, PriceListItemForPayload[]>
+  >({});
+
   const [pageNo, setPageNo] = useState(1);
   const [sortDirection, setSortDirection] = useState<string>('DESC');
   const [activeRowInput, setActiveRowInput] = useState<number>(0);
@@ -67,6 +79,8 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
   const workspaceId = useAppSelector(getWorkspaceId);
   const currentChannel = useAppSelector(getCurrentChannel);
   const searchKey = useAppSelector(getSearchKey);
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
   React.useEffect(() => {
     searchPriceListAPI({
@@ -295,6 +309,25 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
     setSelectedPriceListItem(data);
   };
 
+  // useEffect(() => {
+  //   const onScroll = (e) => {
+  //     console.log('im scrolling', e.target);
+  //     const bottom =
+  //       e.target.scrollHeight - e.target.scrollTop === e.target.clientHeight;
+  //     if (bottom) {
+  //       console.log('reached');
+  //       setPageNo(pageNo + 1);
+  //     }
+  //   };
+
+  //   window.addEventListener('scroll', onScroll);
+
+  //   // Cleanup event listener on component unmount
+  //   return () => {
+  //     window.removeEventListener('scroll', onScroll);
+  //   };
+  // }, []);
+
   const getData = () => {
     const data = [];
     const currentItems =
@@ -387,17 +420,22 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
           searchPriceListAPIResponse?.data?.priceList?.cfas?.map(
             (item) => item.id
           ) || [],
+        categoryCodes: getSelectedIds(ListInputItemOptions.categories),
         includeCfas: true,
         includeDivisions: true,
         includeFacets: true,
         searchKey: '',
+        includeCategoryCodesList: true,
       },
+      dispatchFilter:
+        getSelectedIds(ListInputItemOptions.categories).length === 0,
     });
   };
 
   //debounce funtion
   const debounceSearch = useCallback(
     _.debounce((searchKey) => {
+      setProductData([]);
       customerProductsAPI({
         workspaceId: currentChannel.sellerWorkspaceId || workspaceId,
         body: { searchKey },
@@ -423,10 +461,20 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
     if (searchPriceListAPIResponse?.isSuccess) {
       productListApiCall();
     }
-  }, [pageNo, searchPriceListAPIResponse, sortDirection]);
+  }, [pageNo, searchPriceListAPIResponse, sortDirection, appliedFilters]);
+
+  useEffect(() => {
+    if (searchPriceListAPIResponse?.isSuccess) {
+      setProductData([]);
+      setPageNo(1);
+      productListApiCall();
+    }
+  }, [sortDirection, appliedFilters]);
 
   useEffect(() => {
     if (customerProductsAPIResponse.isSuccess) {
+      const currentPage = pageNo;
+
       const data: PriceListItemForPayload[] = [];
       for (
         let i = 0;
@@ -444,9 +492,19 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
           sku: sku,
         });
       }
-      setProductData(data);
+      console.log(pagewiseData, data, '1111 ============>');
+      setPageWiseData({ ...pagewiseData, [currentPage]: data });
     }
   }, [customerProductsAPIResponse]);
+
+  React.useEffect(() => {
+    let combinedData: PriceListItemForPayload[] = [];
+    Object.values(pagewiseData).forEach((value) => {
+      combinedData = [...combinedData, ...value];
+    });
+
+    setProductData(combinedData);
+  }, [pagewiseData]);
 
   const tableTtitle =
     currentStep === 0
@@ -492,6 +550,15 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
     });
   }, []);
 
+  const onScroll = (event) => {
+    const { scrollTop, clientHeight, scrollHeight } = event.currentTarget;
+    console.log(scrollHeight - scrollTop === clientHeight);
+    if (scrollHeight - scrollTop === clientHeight) {
+      console.log('Reached bottom');
+      setPageNo(pageNo + 1);
+    }
+  };
+
   return (
     <>
       {currentStep === 1 && (
@@ -531,6 +598,9 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
         <CustomHeader
           left={['heading']}
           right={currentStep === 0 ? ['search', 'filter'] : []}
+          filter={{
+            listInputItemOptions: [ListInputItemOptions.categories],
+          }}
           heading={{ text: tableTtitle, fontSize: 16 }}
           customHeight={50}
           subHeading={{
@@ -544,6 +614,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
             onCancelSearch: () => productListApiCall(),
           }}
         />
+        <AppliedSmartFilterView />
       </div>
       <div
         style={{
@@ -557,21 +628,52 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
         }}
         ref={containerRef}
       >
-        {customerProductsAPIResponse.isLoading ? (
+        {customerProductsAPIResponse.isLoading && pageNo === 1 ? (
           <div style={{ height: '100vh', display: 'flex' }}>
             <TableSkeleton columnCount={5} />
           </div>
         ) : productData.length !== 0 ? (
-          <AllInclusiveTable
-            columns={columns}
-            data={getData()}
-            customStyles={{
-              borderTop: 'none',
-              borderBottom: '1px solid #DFE0E0',
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
             }}
-            currentActiveIndex={currentStep === 1 && activeRowInput}
-            wrapperClassName={'fixActionColumn'}
-          />
+          >
+            <AllInclusiveTable
+              columns={columns}
+              data={getData()}
+              customStyles={{
+                borderTop: 'none',
+                borderBottom: '1px solid #DFE0E0',
+              }}
+              currentActiveIndex={currentStep === 1 && activeRowInput}
+              wrapperClassName={'fixActionColumn'}
+              onScrollList={onScroll}
+            />
+            {/* {customerProductsAPIResponse.isLoading && pageNo !== 1 && ( */}
+            {currentStep === 0 && (
+              <div>
+                Count : {customerProductsAPIResponse?.data?.total} , Loaded:{' '}
+                {productData?.length}{' '}
+              </div>
+            )}
+            {customerProductsAPIResponse?.data?.products.length !== 0 &&
+              currentStep === 0 && (
+                <LoadingButton
+                  onClick={() => setPageNo(pageNo + 1)}
+                  loading={customerProductsAPIResponse.isLoading}
+                  variant="outlined"
+                  sx={{ marginTop: '8px', marginBottom: '8px' }}
+                >
+                  {customerProductsAPIResponse?.isLoading
+                    ? 'Loading..'
+                    : 'Load More'}
+                </LoadingButton>
+              )}
+            {/* )} */}
+          </div>
         ) : (
           <EmptyView
             image={SHARED_SVGS.NoProducts}

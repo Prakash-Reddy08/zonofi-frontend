@@ -1,7 +1,7 @@
 import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 import { ScreenStepper, colors } from '@zonofi/shared';
 import * as React from 'react';
-import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
+import { COMMS_SVGS } from '../../../../assets';
 import { Avatar } from '@zonofi/chats-web';
 
 export interface SendPriceListHeaderProps {

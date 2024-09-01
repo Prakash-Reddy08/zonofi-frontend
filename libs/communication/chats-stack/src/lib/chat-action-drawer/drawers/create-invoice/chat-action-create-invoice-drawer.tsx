@@ -28,13 +28,12 @@ import {
   openZoeyDrawer,
 } from '@zonofi/seller-rtk-store';
 import { Drawer, Skeleton } from '@mui/material';
-import { ChatActionCardSkeleton } from '../../cards/chat-action-card-skeleton';
+import { ChatActionCardSkeleton } from '../../cards';
 import { ChatActionCreateInvoiceForm } from './chat-action-create-invoice-form';
 import { ChatActionCreateInvoiceEdit } from './chat-action-create-invoice-edit';
-import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
+import { COMMS_SVGS } from '../../../assets';
 import './chat-action-create-invoice-drawer.scss';
 import _, { isUndefined } from 'lodash';
-import moment from 'moment';
 import { UploadToS3, FileUploadOutput, ChatActionType } from '@zonofi/common';
 import uuid from 'react-native-uuid';
 import { Toast } from '@zonofi/seller-design-system';
