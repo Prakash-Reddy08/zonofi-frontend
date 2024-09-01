@@ -61,6 +61,7 @@ export const CalendarComponent: React.FC<Props> = ({
           calendar?.setOpen(false);
         }}
       >
+        
         {calendar ? (
           <DateRangeCalendar
             closeDialog={() => {

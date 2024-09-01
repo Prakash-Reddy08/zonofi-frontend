@@ -1,10 +1,12 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useState, useRef } from 'react';
 import {
   SHARED_SVGS,
   ThemeContext,
   CFAReportsDateSelectionOptionsArray,
   DateFilter,
   globalStyles,
+  CustomPopUp,
+  colors,
 } from '@zonofi/shared';
 import WeekList from '../week-list/week-list';
 import {
@@ -17,6 +19,7 @@ import {
   getSelectedFilterIds,
   getAppliedFilters,
 } from '@zonofi/seller-rtk-store';
+import { DateRangeCalendar } from '@zonofi/seller-design-system';
 import moment from 'moment';
 import './styles.scss';
 
@@ -24,6 +27,12 @@ interface ReportHeaderProps {
   dateSelectionRange: DateSelectionRange;
   lastUpdateAt: string;
   reportType: string;
+  calendar: {
+    open: boolean;
+    setOpen: (state: boolean) => void;
+    dateSelectionRange: { startDate: Date; endDate: Date };
+    setDateSelectionRange: (val: { startDate: Date; endDate: Date }) => void;
+  };
 }
 
 interface SelectedDate {
@@ -45,7 +54,8 @@ interface ReportDropDownProps {
 export const ReportHeader: React.FC<ReportHeaderProps> = ({
   dateSelectionRange,
   lastUpdateAt,
-  reportType
+  reportType,
+  calendar,
 }) => {
   const { theme } = useContext(ThemeContext);
   const [openWeekList, setOpenWeekList] = useState(false);
@@ -56,10 +66,13 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
   ).sellerId;
   const appliedFilters = useAppSelector(getAppliedFilters);
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+  const popupRef = useRef() as any;
 
   const [selectedDate, setSelectedDate] = useState<SelectedDate>(
     CFAReportsDateSelectionOptionsArray?.[3]
   );
+
+  const [popup, setPopup] = useState(false);
 
   const [downloadCfaReports, downloadCfaReportsResponse] =
     useDownloadCfaReportsMutation();
@@ -101,28 +114,54 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
 
   const renderDropDown = (data: ReportDropDownProps) => {
     return (
-      <div style={{ position: 'relative' }}>
-        <div
-          className="report-drop-down"
-          style={{ width: data?.width ?? '226px' }}
-          onClick={() => data?.onOpen()}
-        >
-          {data?.value}
-          <img
-            alt=""
-            width="12px"
-            height="6px"
-            style={{ position: 'absolute', right: '12px' }}
-            src={data?.open ? SHARED_SVGS.UpIcon : SHARED_SVGS.DownIcon}
-          />
-        </div>
-        {data?.open && data?.optionList}
-      </div>
+      <CustomPopUp
+        open={popup}
+        popupRef={popupRef}
+        onOpen={() => setPopup(true)}
+        onClose={() => setPopup(false)}
+        icon={
+          <div
+            className="report-drop-down"
+            style={{ width: data?.width ?? 226 }}
+            onClick={() => data?.onOpen()}
+          >
+            {data?.value}
+            <img
+              alt=""
+              width="12px"
+              height="6px"
+              style={{ position: 'absolute', right: '12px' }}
+              src={data?.open ? SHARED_SVGS.UpIcon : SHARED_SVGS.DownIcon}
+            />
+          </div>
+        }
+        iconStyles={{}}
+        event="click"
+        arrow={false}
+        position={['bottom center', 'bottom center']}
+        content={
+          selectedDate.label === DateFilter.CUSTOM_DATE ? (
+            <DateRangeCalendar
+              closeDialog={() => {
+                calendar.setOpen(false);
+                popupRef.current?.close();
+              }}
+              startDate={calendar.dateSelectionRange?.startDate}
+              endDate={calendar.dateSelectionRange?.endDate}
+              setDateSelectionRange={calendar.setDateSelectionRange}
+            />
+          ) : (
+            data?.optionList
+          )
+        }
+      />
     );
   };
 
   React.useEffect(() => {
-    dateSelectionRange.setDateSelectionRange(selectedDate.dateTime);
+    if (!(DateFilter.CUSTOM_DATE === selectedDate.label)) {
+      dateSelectionRange.setDateSelectionRange(selectedDate.dateTime);
+    }
   }, [selectedDate]);
 
   const style = {
@@ -161,10 +200,19 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
           value: <span style={style}>{selectedDate.label}</span>,
           onOpen: () => {
             setOpenWeekList(!openWeekList);
+            if (selectedDate.label === DateFilter.CUSTOM_DATE) {
+              setSelectedDate(CFAReportsDateSelectionOptionsArray[3]);
+            }
           },
           optionList: (
             <WeekList
-              setSelectedDate={setSelectedDate}
+              setSelectedDate={(data) => {
+                setSelectedDate(data);
+                //@ts-ignore
+                if (data?.label !== DateFilter.CUSTOM_DATE) {
+                  popupRef.current?.close();
+                }
+              }}
               setOpenWeekList={setOpenWeekList}
               selectedDate={selectedDate}
             />
@@ -178,7 +226,9 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
               endDate: moment(dateSelectionRange?.dateSelectionRange?.endDate)
                 .format('YYYY-MM-DD')
                 .toString(),
-              startDate: moment(dateSelectionRange?.dateSelectionRange?.startDate)
+              startDate: moment(
+                dateSelectionRange?.dateSelectionRange?.startDate
+              )
                 .format('YYYY-MM-DD')
                 .toString(),
               isSeller: loggedInUserType === 'principal' ? true : false,

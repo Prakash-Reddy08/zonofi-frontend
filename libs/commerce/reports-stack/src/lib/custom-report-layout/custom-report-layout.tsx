@@ -223,11 +223,11 @@ export const CustomReportLayout: React.FC<CustomReportLayoutProps> = ({
     <div className="report">
       {currentUser !== 'distributor' && (
         <>
-          <ReportHeader
+          {/* <ReportHeader
             dateSelectionRange={dateSelectionRange_}
             lastUpdateAt={lastUpdatedAt ?? '-'}
             reportType={reportType}
-          />
+          /> */}
           <div
             style={{
               ...globalStyles.displayFlex,
