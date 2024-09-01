@@ -138,7 +138,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
       );
       setSelectedTeamMembers(selectedTeamMembers ?? []);
     } else {
-      setSelectedTeamMembers([])
+      setSelectedTeamMembers([]);
     }
   }, [selectedSchedule, drawerOpen]);
 
@@ -245,6 +245,20 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
             >{` last 7 days every ${day} at ${time} ${meridiem}`}</span>
           </>
         );
+      default:
+        return '';
+    }
+  };
+
+  const renderScheduledString_ = (frequency: FrequencyEnum) => {
+    switch (frequency) {
+      case FrequencyEnum.DAILY:
+        return `You will receive report of last 24 Hours daily at ${time} ${meridiem}`;
+
+      case FrequencyEnum.MONTHLY:
+        return `You will receive report of the last month on the ${date} of each month at ${time} ${meridiem}`;
+      case FrequencyEnum.WEEKLY:
+        return `You will receive report of the last 7 days every ${day} at ${time} ${meridiem}`;
       default:
         return '';
     }
@@ -497,7 +511,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
           heading: _.isUndefined(selectedSchedule?.id)
             ? 'Report Scheduled Successfully!'
             : 'Report Schedule Updated Successfully!',
-          successMsg: `The ${reportType} Order Report has been successfully scheduled, and ${renderScheduledString(
+          successMsg: `The ${reportType} Order Report has been successfully scheduled, and ${renderScheduledString_(
             frequency
           )}`,
         });

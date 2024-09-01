@@ -22,7 +22,7 @@ export const cfaOrderReportConfig: Record<
     field: 'component',
   },
   orders: {
-    name: 'orders',
+    name: 'Orders',
     sortField: 'orders',
     alignment: 'flex-end',
   },
