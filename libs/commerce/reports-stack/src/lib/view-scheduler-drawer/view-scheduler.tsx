@@ -18,6 +18,8 @@ import {
   Scheduler,
   useCreateSchedulerMutation,
   useLazyActiveSchedulersQuery,
+  clearAppliedFilter,
+  dispatch,
 } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
 import './styles.scss';
@@ -75,6 +77,7 @@ export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
     fetchSchedulers({
       sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
       reportId,
+      isSeller: reportType === 'CFA' ? true : false
     });
   };
 
@@ -117,21 +120,20 @@ export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
   useEffect(() => {
     if (activeScheduleResponse?.isSuccess) {
       setSuccessModal &&
-      setSuccessModal({
-        open: true,
-        heading: 'Report Activated Successfully!',
-        successMsg: `The ${reportType} Order Report has been successfully Activated ${
-          selectedData
-            ? renderScheduledString(
-                selectedData?.frequency,
-                selectedData?.scheduleTimings
-              )
-            : ''
-        }`,
-      });
+        setSuccessModal({
+          open: true,
+          heading: 'Report Activated Successfully!',
+          successMsg: `The ${reportType} Order Report has been successfully Activated ${
+            selectedData
+              ? renderScheduledString(
+                  selectedData?.frequency,
+                  selectedData?.scheduleTimings
+                )
+              : ''
+          }`,
+        });
       // setDrawerOpen(false)
     }
-
   }, [activeScheduleResponse]);
 
   const getTag = (mainText: string, background: string, color: string) => (
@@ -162,7 +164,11 @@ export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
     </div>
   );
 
-  const renderTitle = (heading: string, description: string) => {
+  const renderTitle = (
+    heading: string,
+    description: string,
+    textDecoration = 'none'
+  ) => {
     return (
       <div style={{ ...globalStyles.displayFlex, ...globalStyles.flexColumn }}>
         <div
@@ -171,6 +177,7 @@ export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
             ...globalStyles.font14,
             lineHeight: '19px',
             whiteSpace: 'normal',
+            textDecoration,
           }}
         >
           {heading}
@@ -295,10 +302,23 @@ export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
 
       return {
         scheduleName: (
-          <div style={{ ...globalStyles.mL32 }}>
+          <div
+            style={{
+              color: '#33A7E8',
+              ...theme.fontConfig.regular,
+              ...globalStyles.mL38,
+              cursor: 'pointer',
+            }}
+            onClick={() => {
+              setSelectedSchedule(item);
+              setDrawerOpen(false);
+              setCreateScheduleDrawerOpen(true);
+            }}
+          >
             {renderTitle(
               `${reportType} Order Report`,
-              _.isEmpty(filtersString) ? '-' : filtersString
+              _.isEmpty(filtersString) ? '-' : filtersString,
+              'underline'
             )}
           </div>
         ),
@@ -339,7 +359,7 @@ export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
             style={{
               ...globalStyles.displayFlex,
               ...globalStyles.flexRowAlCenter,
-              ...globalStyles.mL40,
+              ...globalStyles.mL80,
             }}
           >
             <Popup
@@ -428,26 +448,6 @@ export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
                 })}
               </div>
             </Popup>
-            <div
-              style={{
-                cursor: 'pointer',
-                ...globalStyles.displayFlex,
-                ...globalStyles.justifyContentFlexEnd,
-                ...globalStyles.mR10,
-              }}
-              onClick={() => {
-                setSelectedSchedule(item);
-                setDrawerOpen(false);
-                setCreateScheduleDrawerOpen(true);
-              }}
-            >
-              <Icon
-                type="entypo"
-                name="chevron-thin-right"
-                size={24}
-                color={'#808285'}
-              />
-            </div>
           </div>
         ),
       };
@@ -472,6 +472,7 @@ export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
           setViewSchedulersDrawerOpen={setDrawerOpen}
           setCreateScheduleDrawerOpen={(val) => {
             setSelectedSchedule(undefined);
+            dispatch(clearAppliedFilter());
             setCreateScheduleDrawerOpen(val);
           }}
         />
@@ -486,7 +487,7 @@ export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
               columns={columns}
               data={getRowCellDataMap(schedulersReponse?.data ?? [])}
               wrapperClassName={'fixActionColumn'}
-              headerPaddingLeft={45}
+              headerPaddingLeft={51}
             />
           ) : (
             <EmptyView

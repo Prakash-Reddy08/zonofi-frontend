@@ -79,6 +79,7 @@ export const EditPriceList = () => {
     startDate: '-',
     endDate: '-',
   });
+  const [modifiedRows, setModifiedRow] = useState<number[]>([]);
   const [priceListDetails, priceListDetailsResponse] =
     useProductPriceListMutation();
   const currentTheme = useContext(ThemeContext); // theme context
@@ -163,6 +164,11 @@ export const EditPriceList = () => {
           };
         });
 
+      const modifiedIndices =
+        priceListDetailsResponse.data.getPriceListProducts.flatMap(
+          (item, index) => (item.isModified ? [index] : [])
+        );
+      setModifiedRow(modifiedIndices);
       setTableData(data);
       setDisableEdit(false);
     }
@@ -421,6 +427,7 @@ export const EditPriceList = () => {
             <AllInclusiveTable
               columns={columns}
               data={getRowData()}
+              modifiedRowIndices={modifiedRows}
               wrapperClassName={'fixActionColumn'}
             />
           )}
