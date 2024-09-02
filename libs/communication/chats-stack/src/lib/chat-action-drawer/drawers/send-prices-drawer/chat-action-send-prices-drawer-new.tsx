@@ -174,6 +174,7 @@ export const ChatActionSendPriceListDrawer: React.FC<
         )}
         {selectedPriceListItem?.length > 0 && (
           <SendPriceListFooter
+            currentStep={currentStep}
             numberOfSelectedProducts={selectedPriceListItem?.length}
             onContinue={() => {
               currentStep < 2 && setCurrentStep(currentStep + 1);
