@@ -1,6 +1,6 @@
 .message-item {
   gap: 2px;
-  margin: 4px 0;
+  padding: 4px;
 
   .template-root {
     position: relative;
@@ -27,12 +27,6 @@
       display: flex;
       flex-direction: row;
       align-items: center;
-    }
-
-    &:hover {
-      .message-actions {
-        display: block;
-      }
     }
   }
 
@@ -75,6 +69,14 @@
       .view {
         display: block;
       }
+    }
+  }
+
+  &:hover {
+    background-color: rgba($color: #000000, $alpha: 0.05);
+
+    .message-actions {
+      display: flex;
     }
   }
 }

@@ -9,7 +9,8 @@ import {
 } from '@zonofi/shared';
 import { ForwardOptions, ForwardSelectionList } from './forward-selection-list';
 import { MessageEnvelope } from '@zonofi/common';
-import { MessageTemplate, useForwardMessage } from '@zonofi/chats-web';
+import { MessageTemplate } from '@zonofi/chats-web';
+import { useForwardMessage } from '@zonofi/chats-common';
 
 interface ForwardMessageProps {
   envelope: MessageEnvelope;

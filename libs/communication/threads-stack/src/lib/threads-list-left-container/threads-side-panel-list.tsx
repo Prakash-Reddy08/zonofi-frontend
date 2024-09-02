@@ -24,7 +24,7 @@ import _ from 'lodash';
 import {
   useGetChannelDetails,
   useGetAllChannelsMetaData,
-} from '@zonofi/chats-web';
+} from '@zonofi/chats-common';
 
 interface ThreadsSidePanelListProps {
   selectedIds: string[];

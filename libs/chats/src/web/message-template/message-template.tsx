@@ -17,13 +17,11 @@ import { ImageView } from './image-view';
 import './message-template.scss';
 import { ReplyView } from './reply-view';
 import { MessageTag } from './message-tag';
-import Parser from 'html-react-parser';
-import DOMPurify from 'dompurify';
 import { MessageBody } from './message-body';
 
 const MessageTemplateView = forwardRef(
   (props: MessageTemplateProps, ref: Ref<HTMLDivElement>) => {
-    const { envelope, scrollToItem = () => {} } = props;
+    const { envelope, scrollToItem = () => {}, customStyles } = props;
     const {
       chat: { message: msgTheme },
     } = theme;
@@ -41,6 +39,7 @@ const MessageTemplateView = forwardRef(
       repliedForMessage,
       tag,
       actionButton,
+      isTextMessage,
     } = useGetMessageData(envelope);
 
     const renderedComponents = useRenderComponent(
@@ -52,7 +51,10 @@ const MessageTemplateView = forwardRef(
       <div
         ref={ref}
         className={`message-template ${variant}`}
-        style={{ background: msgTheme.background[variant] }}
+        style={{
+          ...(customStyles || {}),
+          background: msgTheme.background[variant],
+        }}
       >
         {variant === 'receiver' && (
           <div

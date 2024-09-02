@@ -26,7 +26,7 @@ import {
 } from '../zoey-pages';
 import moment from 'moment';
 import { MessagePayload } from '@zonofi/common';
-import { useMessageListCore, usePublishMessage } from '@zonofi/chats-web';
+import { useMessageListCore, usePublishMessage } from '@zonofi/chats-common';
 
 export const ZoeyConversation: React.FC = () => {
   const pubnub = usePubNub();

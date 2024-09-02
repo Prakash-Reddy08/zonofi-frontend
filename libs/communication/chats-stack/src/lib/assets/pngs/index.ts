@@ -10,6 +10,7 @@ import ControlKeyIcon from './control.png';
 import RKeyIcon from './r.png';
 import FKeyIcon from './f.png';
 import SyncGroups from './sync-groups.png';
+import BatteryIcon from './iphone-battery-icon.png';
 
 export const COMMS_PNGS = {
   AltKeyIcon,
@@ -24,4 +25,5 @@ export const COMMS_PNGS = {
   RKeyIcon,
   FKeyIcon,
   SyncGroups,
+  BatteryIcon,
 };

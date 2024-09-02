@@ -37,6 +37,7 @@ import {
   isWeb,
   noIntentTemplateSchema,
   NoIntentTemplate,
+  textSchema,
 } from '@zonofi/common';
 import moment from 'moment';
 import { isArray, isEmpty, isUndefined } from 'lodash';
@@ -814,9 +815,10 @@ export const useGetTemplateFromData = (
   envelope: MessageEnvelope
 ): { template: MsgTemplate; buttons: TemplateButtons[] } => {
   const { message } = envelope || {};
+
   const {
     template: originalTemplate = {},
-    text = '',
+    text: msgText = '',
     data,
     type,
     media = [],
@@ -829,6 +831,7 @@ export const useGetTemplateFromData = (
   const channel = useAppSelector(getCurrentChannel);
   const { channelName, customerId } = channel;
 
+  const text = textSchema.safeParse(msgText).success ? msgText : '';
   const msgData = data as any;
   const msgCustomerId = msgData?.inviteId || inviteId || customerId || '';
 

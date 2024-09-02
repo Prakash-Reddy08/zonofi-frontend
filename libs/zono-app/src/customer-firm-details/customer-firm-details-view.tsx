@@ -4,7 +4,12 @@ import {
   getSellerCustomerDetail,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { FirmSection, Strings, SVGS } from '@zonofi/zono-app';
+import {
+  FirmSection,
+  InputKeyboardType,
+  Strings,
+  SVGS,
+} from '@zonofi/zono-app';
 import moment from 'moment';
 
 interface FirmDetails {
@@ -45,10 +50,10 @@ export const CustomerFirmDetailsView: React.FC<
       companyEmail: getSellerCustomer?.email || 'N.A.',
       customerCode: getSellerCustomer?.distributorCode || 'N.A.',
       companyPhone1: getSellerCustomer?.invite?.phone
-        ? `+91 ${getSellerCustomer.invite.phone.slice(3)}`
+        ? `${getSellerCustomer.invite.phone.slice(3)}`
         : 'N.A.',
       companyPhone2: getSellerCustomer?.invite?.phone2
-        ? `+91 ${getSellerCustomer.invite.phone2.slice(3)}`
+        ? `${getSellerCustomer.invite.phone2.slice(3)}`
         : 'N.A.',
     };
     setFirmdetails(firmData);
@@ -90,17 +95,24 @@ export const CustomerFirmDetailsView: React.FC<
       label: Strings.EMAIL_ID,
       value: firmDetailsState?.companyEmail,
       field: Strings.COMPANY_EMAIL,
+      keyboardType: InputKeyboardType.EMAIL,
     },
     {
       icon: <SVGS.FirmCall />,
       label: `${Strings.PHONE_NUMBER} *`,
       value: firmDetailsState?.companyPhone1,
       field: Strings.COMPANY_PHONE1,
+      maxLength: 10,
+      prefix: '+91',
+      keyboardType: InputKeyboardType.PHONE,
     },
     {
       label: `${Strings.PHONE_NUMBER} 2`,
       value: firmDetailsState?.companyPhone2,
       field: Strings.COMPANY_PHONE2,
+      maxLength: 10,
+      prefix: '+91',
+      keyboardType: InputKeyboardType.PHONE,
     },
   ];
 
@@ -110,6 +122,7 @@ export const CustomerFirmDetailsView: React.FC<
       label: `${Strings.GST_NO} *`,
       value: firmLicenseState?.gstin,
       field: Strings.GST_IN,
+      maxLength: 16,
     },
     {
       icon: <SVGS.FirmCST />,

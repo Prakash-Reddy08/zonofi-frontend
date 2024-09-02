@@ -4,7 +4,7 @@ import './message-list.scss';
 import { isEmpty } from 'lodash';
 import { MessageListProps, chatStyles, useMessageListCore } from '../../common';
 import { UnreadCountBubble } from './unread-count-bubble';
-import { displayDateTime, MessageEnvelope, theme } from '@zonofi/common';
+import { displayDateTime, MessageEnvelope, colors } from '@zonofi/common';
 import { MessageItem } from '../message-item';
 
 export const MessageList: React.FC<MessageListProps> = ({
@@ -115,21 +115,14 @@ export const MessageList: React.FC<MessageListProps> = ({
               hasNonDeletedMessages(msgList) && (
                 <React.Fragment key={date}>
                   {renderMessageList(msgList)}
-                  <div className="dateSeparator">
-                    <div
-                      className="dateSeparator__line"
-                      style={{ background: theme.text.secondary }}
-                    />
-                    <div
-                      className="dateSeparator__text"
-                      style={chatStyles.fontRegular12Secondary}
-                    >
-                      {displayDateTime(date, 'date')}
-                    </div>
-                    <div
-                      className="dateSeparator__line"
-                      style={{ background: theme.text.secondary }}
-                    />
+                  <div
+                    className="dateSeparator comms-font-size-regular"
+                    style={{
+                      ...chatStyles.fontSemiBold12Secondary,
+                      borderColor: colors.gainsboro,
+                    }}
+                  >
+                    {displayDateTime(date, 'date')}
                   </div>
                 </React.Fragment>
               )
