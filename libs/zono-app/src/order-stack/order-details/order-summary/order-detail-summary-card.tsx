@@ -40,7 +40,7 @@ export const OrderDetailSummaryCard: React.FC<OrderDetailSummaryCardProps> = ({
       {isShowSummary && (
         <>
           <TouchableOpacity
-            style={[globalStyles.flexRow, globalStyles.gap12]}
+            style={[globalStyles.flexRow, globalStyles.gap12, globalStyles.mT8]}
             onPress={() => setIsOpen((prev) => !prev)}
           >
             <Icon

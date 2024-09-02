@@ -366,8 +366,10 @@ const EmptyTagView: React.FC<EmptyTagViewProps> = ({
   return (
     <View
       style={[
-        globalStyles.flex1,
+        globalStyles.m16,
         globalStyles.alCentJcCenter,
+        globalStyles.borderRd12,
+        globalStyles.gap8,
         globalStyles.pV30,
         { backgroundColor: colors['lightTheme'].white },
       ]}
