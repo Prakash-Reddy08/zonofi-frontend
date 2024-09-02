@@ -275,7 +275,10 @@ export const UploadInvoiceScreen: React.FC<
         mimeType: item?.type,
         subType: 'invoice_copy',
         sequenceNo: (index + 1).toString(),
-      }).unwrap();
+      }).unwrap().catch(() => {
+        setUploadButtonLoading(false)
+        errorOccured = true;
+      });
 
       if (response?.presignedUrl) {
         const presignedUrl = response.presignedUrl;

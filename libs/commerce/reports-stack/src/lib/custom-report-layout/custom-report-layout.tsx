@@ -223,11 +223,11 @@ export const CustomReportLayout: React.FC<CustomReportLayoutProps> = ({
     <div className="report">
       {currentUser !== 'distributor' && (
         <>
-          <ReportHeader
+          {/* <ReportHeader
             dateSelectionRange={dateSelectionRange_}
             lastUpdateAt={lastUpdatedAt ?? '-'}
             reportType={reportType}
-          />
+          /> */}
           <div
             style={{
               ...globalStyles.displayFlex,
@@ -296,7 +296,6 @@ export const CustomReportLayout: React.FC<CustomReportLayoutProps> = ({
                   open: openCalender,
                   setOpen: setOpenCalender,
                 }}
-                
               />
             </div>
             <AppliedSmartFilterView
@@ -345,11 +344,13 @@ export const CustomReportLayout: React.FC<CustomReportLayoutProps> = ({
           </LinearGradientCard>
         </>
       )}
-      <SchedulerDrawer
+      {/* <SchedulerDrawer
         setDrawerOpen={setDrawerOpen}
         drawerOpen={drawerOpen}
         reportType={reportType}
-      />
+        reportId={''}
+        setViewSchedulersDrawerOpen={() => {}}
+      /> */}
     </div>
   );
 };

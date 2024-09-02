@@ -24,7 +24,7 @@ import {
 } from '@zonofi/comms-helpers';
 import { Hoverable } from 'react-native-web-hover';
 import { titleTruncate } from '@zonofi/common';
-import { useGetChannelDetails } from '@zonofi/chats-web';
+import { useGetChannelDetails } from '@zonofi/chats-common';
 
 export interface IChannelDetailDrawerProps {
   open: boolean;
@@ -134,7 +134,6 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
         </div>
         <div style={{ marginTop: 16, marginBottom: 16, width: '100%' }}>
           {Object.entries(contentMap)
-            .slice(threadTypes.includes(currentChannel?.type) ? 1 : 0)
             .map(([key, { title }]) => (
               <Hoverable>
                 {({ hovered }) => {

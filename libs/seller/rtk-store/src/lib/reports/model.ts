@@ -318,6 +318,7 @@ export interface CustomerCfaReportRequest {
   customerIds?: string[];
   slot?: string;
   searchKey?: string;
+  dispatchFilters?: boolean;
 }
 
 export interface DateSelectionRange {
@@ -374,6 +375,7 @@ export interface CustomerCfaReportResponse {
   customers: Customers[];
   fulfillments: Fulfillments[];
   endRecord: number;
+  reportId: string;
   percentOrderCountIncrease: number;
   percentCfaIncrease: number;
   percentSkuIncrease: number;

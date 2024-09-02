@@ -7,3 +7,4 @@ export * from './lib/reports-table-layout/reports-table-layout';
 export * from './lib/report-search-card/reports-search-card';
 export * from './lib/report-list/report-list';
 export * from './lib/scheduler-drawer/scheduler-drawer';
+export * from './lib/view-scheduler-drawer/view-scheduler'

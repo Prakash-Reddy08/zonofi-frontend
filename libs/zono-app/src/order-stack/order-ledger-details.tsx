@@ -22,25 +22,29 @@ interface OrderLedgerDetailsProps {
   isShowDivider?: boolean;
   headerTextStyle?: StyleProp<TextStyle>;
   dividerStyle?: StyleProp<ViewStyle>;
+  isShowOrderSummaryText?: boolean;
 }
 
 export const OrderLedgerDetails: React.FC<OrderLedgerDetailsProps> = ({
   legderData,
   isShowDivider = true,
+  isShowOrderSummaryText = true,
   headerTextStyle,
   dividerStyle,
 }) => {
   return (
     <View style={[globalStyles.gap20]}>
-      <Text
-        style={[
-          globalStyles.ttHovesDemiBold10,
-          { color: colors['lightTheme'].textPrimary },
-          headerTextStyle,
-        ]}
-      >
-        {Strings.ORDER_SUMMARY}
-      </Text>
+      {isShowOrderSummaryText && (
+        <Text
+          style={[
+            globalStyles.ttHovesDemiBold10,
+            { color: colors['lightTheme'].textPrimary },
+            headerTextStyle,
+          ]}
+        >
+          {Strings.ORDER_SUMMARY}
+        </Text>
+      )}
       <ThreeVerticalSectionsCard
         isShowDefaultContainerStyle={false}
         containerStyles={[

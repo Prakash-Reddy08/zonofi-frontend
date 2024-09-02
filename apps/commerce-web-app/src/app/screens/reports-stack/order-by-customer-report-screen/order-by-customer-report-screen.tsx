@@ -1,6 +1,7 @@
 import {
   AppliedSmartFilterView,
   CustomHeader,
+  Toast
 } from '@zonofi/seller-design-system';
 import {
   dispatch,
@@ -16,9 +17,13 @@ import {
   ReportSummaryCard,
   ReportsTableLayout,
   ReportList,
+  SchedulerDrawer,
+  ViewScheduler,
 } from 'commerce/reports-stack';
+import { SHARED_SVGS } from '@zonofi/shared';
 
 import React from 'react';
+import { SuccessModal } from '@zonofi/commerce-common';
 
 interface OrderByCustomerReportScreenProps {}
 
@@ -50,6 +55,18 @@ export const OrderByCustomerReportScreen: React.FC<
     setSortBy,
     sortDirection,
     setSortDirection,
+    setDrawerOpen,
+    drawerOpen,
+    theme,
+    reportId,
+    setViewSchedulersDrawerOpen,
+    viewSchedulersDrawerOpen,
+    setSelectedSchedule,
+    selectedSchedule,
+    setSuccessModal,
+    successModal,
+    setToastMsg,
+    toastMsg,
   } = useReportsDataHook({
     reportType: 'Customer',
   });
@@ -64,6 +81,12 @@ export const OrderByCustomerReportScreen: React.FC<
         dateSelectionRange={{ dateSelectionRange, setDateSelectionRange }}
         lastUpdateAt={lastUpdatedAt ?? '-'}
         reportType={'Customer'}
+        calendar={{
+          dateSelectionRange: dateSelectionRange,
+          setDateSelectionRange: setDateSelectionRange,
+          open: openCalender,
+          setOpen: setOpenCalender,
+        }}
       />
       <div
         style={{
@@ -83,7 +106,14 @@ export const OrderByCustomerReportScreen: React.FC<
         >
           <CustomHeader
             left={['heading']}
-            right={['search', 'filter', 'calendar', 'break', 'pagination']}
+            right={[
+              'search',
+              'filter',
+              'calendar',
+              'scheduler',
+              'break',
+              'pagination',
+            ]}
             heading={{
               text: 'Products',
             }}
@@ -108,6 +138,10 @@ export const OrderByCustomerReportScreen: React.FC<
               pageSize: pageSize ?? 20,
               setPageSize: onSelectPage,
             }}
+            onScheduleOpen={() => {
+              setSelectedSchedule(undefined);
+              setViewSchedulersDrawerOpen(true);
+            }}
             search={{
               renderSearchCard: renderSearchCard,
               handleKeyEnter: handleKeyEnter,
@@ -126,7 +160,26 @@ export const OrderByCustomerReportScreen: React.FC<
             }}
           />
         </div>
-        <AppliedSmartFilterView />
+        <AppliedSmartFilterView
+          extraJSXElements={{
+            left: [
+              <div
+                className="schedule-report-button"
+                onClick={() => {
+                  setDrawerOpen(true);
+                }}
+              >
+                <img src={SHARED_SVGS.ScheduleIcon} alt="" />
+                <div
+                  style={theme.fontConfig.semiBold}
+                  className="schedule-report-text"
+                >
+                  Schedule Report
+                </div>
+              </div>,
+            ],
+          }}
+        />
         <div
           style={{
             height: '100vh',
@@ -150,6 +203,69 @@ export const OrderByCustomerReportScreen: React.FC<
             />
           )}
         </div>
+        <SchedulerDrawer
+          setDrawerOpen={setDrawerOpen}
+          drawerOpen={drawerOpen}
+          reportType={'Customer'}
+          reportId={reportId}
+          selectedSchedule={selectedSchedule}
+          setViewSchedulersDrawerOpen={setViewSchedulersDrawerOpen}
+          setSuccessModal={setSuccessModal}
+          setToastMsg={setToastMsg}
+        />
+        <ViewScheduler
+          setDrawerOpen={setViewSchedulersDrawerOpen}
+          drawerOpen={viewSchedulersDrawerOpen}
+          reportType={'Customer'}
+          reportId={reportId}
+          setCreateScheduleDrawerOpen={setDrawerOpen}
+          setSelectedSchedule={setSelectedSchedule}
+          setSuccessModal={setSuccessModal}
+          toastData={() => (
+            <Toast
+              open={toastMsg.toast}
+              setToast={() =>
+                setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
+              }
+              title={toastMsg.title}
+              description={toastMsg.msg}
+              toastType={toastMsg.toastType}
+            />
+          )}
+        />
+        <SuccessModal
+          open={successModal.open}
+          onClose={() => {
+            setSuccessModal({ ...successModal, open: false });
+          }}
+          successMessage={
+            <>
+              <span
+                style={{
+                  ...theme.fontConfig.semiBold,
+                  fontSize: '20px',
+                  color: '#414854',
+                  marginBottom: '18px',
+                }}
+              >
+                {successModal.heading}
+              </span>
+              <span
+                style={{
+                  ...theme.fontConfig.regular,
+                  fontSize: '16px',
+                  color: '#414854',
+                }}
+              >
+                {successModal.successMsg}
+              </span>
+            </>
+          }
+          buttonText={'Done'}
+          onButtonPress={() => {
+            setSuccessModal({ ...successModal, open: false });
+          }}
+        />
       </ReportsTableLayout>
     </ReportsBaseLayout>
   );

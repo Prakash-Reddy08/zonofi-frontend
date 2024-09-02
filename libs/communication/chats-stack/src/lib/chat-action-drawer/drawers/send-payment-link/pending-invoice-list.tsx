@@ -1,5 +1,5 @@
 import { getFormattedAmount } from '@zonofi/common';
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '../../../assets';
 import {
   Invoice,
   InvoiceRequest,

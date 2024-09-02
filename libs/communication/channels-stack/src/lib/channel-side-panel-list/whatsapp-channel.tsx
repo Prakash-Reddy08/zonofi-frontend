@@ -2,7 +2,7 @@ import React from 'react';
 import { Collapse } from '@mui/material';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import './styles.css';
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import { getAllWaChannels, useAppSelector } from '@zonofi/seller-rtk-store';
 import { ChannelItem, ChannelItemProps } from './channel-item';
 import { ChannelListItem } from '@zonofi/comms-helpers';

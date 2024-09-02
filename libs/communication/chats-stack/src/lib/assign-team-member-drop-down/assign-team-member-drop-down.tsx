@@ -10,7 +10,7 @@ import {
   useLazyGetChannelMembersSentInviteQuery,
   useLazyGetCustomerListSearchQuery,
 } from '@zonofi/seller-rtk-store';
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '../assets';
 import { Avatar } from '@zonofi/chats-web';
 import './header-drop-down.scss';
 
@@ -51,6 +51,7 @@ export const AssignTeamMemberDropDown: React.FC = () => {
     useLazyGetCustomerListSearchQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
   const channel = useAppSelector(getCurrentChannel);
+  const { customerId = '' } = channel || {};
   const [assignTeamMemberReq] = useAssignTeamMemberOrCustomerMutation();
   const [deleteTeamMeberReq] = useDeleteTeamMemberOrCustomerMutation();
   const [fetchTeamMembers, teamMembersResponse] =
@@ -76,14 +77,14 @@ export const AssignTeamMemberDropDown: React.FC = () => {
     if (newAssignedTeam.length !== 0) {
       assignTeamMemberReq({
         workspaceId: workspaceId,
-        customerIds: [channel.customerId],
+        customerIds: [customerId],
         teamMemberIds: newAssignedTeam,
       });
     }
 
     if (unAssignedTeam.length !== 0) {
       deleteTeamMeberReq({
-        customerIds: [channel.customerId],
+        customerIds: [customerId],
         teamMemberIds: unAssignedTeam,
         workspaceId: workspaceId,
       });
@@ -149,21 +150,20 @@ export const AssignTeamMemberDropDown: React.FC = () => {
     includeCustomerGroupAssignments: 1,
     includeWorkspaceMembers: 1,
     searchKey: '',
-    inviteIds: [channel?.customerId],
+    inviteIds: [customerId],
     includeTeamCustomersMapping: true,
   };
 
   useEffect(() => {
-    if (channel.customerId) {
+    if (customerId) {
       customerListReq(customerPayload);
     }
-  }, [channel?.id, showDropDown]);
+  }, [customerId, showDropDown]);
 
   useEffect(() => {
     if (customerListRes?.isSuccess) {
       const customerIds =
-        //@ts-ignore
-        customerListRes?.data?.customers[0]?.teamCustomers?.map(
+        customerListRes?.data?.customers?.[0]?.teamCustomers?.map(
           (item) => item.id
         ) || [];
 

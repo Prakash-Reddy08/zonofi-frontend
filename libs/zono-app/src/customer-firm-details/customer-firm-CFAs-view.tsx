@@ -23,12 +23,13 @@ interface DivisionItem {
 }
 
 interface CustomerFirmCFAsDivisionViewProps {
-  onCfasDivisionSave?: (item: any) => void;
+  onCfasDivisionSave: (item: any) => void;
+  onCfasDivisionRemove: (item: any) => void;
 }
 
 export const CustomerFirmCFAsDivisionView: React.FC<
   CustomerFirmCFAsDivisionViewProps
-> = ({ onCfasDivisionSave }) => {
+> = ({ onCfasDivisionSave, onCfasDivisionRemove }) => {
   const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
   const workspaceData = useAppSelector(getWorkspace);
   const workspaceId = workspaceData.id;
@@ -48,6 +49,7 @@ export const CustomerFirmCFAsDivisionView: React.FC<
   useEffect(() => {
     const updatedCfa = cfa.map((item) => ({
       ...item,
+      showDivision: false,
       divisions: item.divisions.map((division) => ({
         ...division,
         assignedToCustomer: true,
@@ -144,13 +146,10 @@ export const CustomerFirmCFAsDivisionView: React.FC<
         if (prevCfaIndex === cfaIndex) {
           if (item.id === 0) {
             const updatedDivisions = cfa.divisions.map((division: any) => {
-              if (!division.originalDivision) {
-                return {
-                  ...division,
-                  assignedToCustomer: !division.assignedToCustomer,
-                };
-              }
-              return division;
+              return {
+                ...division,
+                assignedToCustomer: !item.assignedToCustomer,
+              };
             });
             return { ...cfa, divisions: updatedDivisions };
           } else {
@@ -169,6 +168,43 @@ export const CustomerFirmCFAsDivisionView: React.FC<
         return cfa;
       })
     );
+  };
+
+  const onShowDivisionPress = (index: any) => {
+    setCfaData((prevCfaData) =>
+      prevCfaData.map((cfa, idx) => ({
+        ...cfa,
+        showDivision: idx === index ? !cfa.showDivision : false,
+      }))
+    );
+  };
+
+  const onSaveCfaDivisiosPress = (index: any) => {
+    const filteredData = cfaData.map((item) => ({
+      cfaCode: item.cfaCode,
+      divisionCodes: item.divisions
+        .filter(
+          (division: { id: number; assignedToCustomer: boolean }) =>
+            division.id !== 0 && division.assignedToCustomer === true
+        )
+        .map((division: { code: any }) => ({ code: division.code })),
+    }));
+    onCfasDivisionSave(filteredData);
+  };
+
+  const onRemoveCfaPress = (index: any) => {
+    const filteredData = cfaData
+      .filter((item, itemIndex) => itemIndex !== index)
+      .map((item) => ({
+        cfaCode: item.cfaCode,
+        divisionCodes: item.divisions
+          .filter(
+            (division: { id: number; assignedToCustomer: boolean }) =>
+              division.id !== 0 && division.assignedToCustomer === true
+          )
+          .map((division: { code: any }) => ({ code: division.code })),
+      }));
+    onCfasDivisionRemove(filteredData);
   };
 
   return (
@@ -204,6 +240,9 @@ export const CustomerFirmCFAsDivisionView: React.FC<
               handleEditPress={handleEditPress}
               handleCancelPress={handleCancelPress}
               onDivisionSelection={onDivisionSelection}
+              onSaveCfaDivisiosPress={onSaveCfaDivisiosPress}
+              onRemoveCfaPress={onRemoveCfaPress}
+              handleShowDivisionPress={onShowDivisionPress}
             />
           )}
           keyExtractor={(item) => item.id.toString()}
@@ -213,6 +252,7 @@ export const CustomerFirmCFAsDivisionView: React.FC<
               headerText={Strings.NO_CFAS}
             />
           )}
+          contentContainerStyle={[globalStyles.pB50]}
         />
       </View>
     </ScrollView>

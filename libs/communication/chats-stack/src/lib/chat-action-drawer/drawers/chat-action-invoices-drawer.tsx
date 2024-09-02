@@ -25,7 +25,6 @@ import {
   useDownloadOrderInvoiceMutation,
   useLazyGetInvoiceListQuery,
 } from '@zonofi/seller-rtk-store';
-import { COMMS_SVGS } from '@zonofi/communication-components';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import { isEmpty, isNull } from 'lodash';
@@ -33,6 +32,7 @@ import moment from 'moment';
 import { DrawerWrapper } from '../drawer-wrapper';
 import { getFormattedAmount } from '@zonofi/common';
 import { DrawerHeader } from './drawer-header';
+import { COMMS_SVGS } from '../../assets';
 
 interface ChatActionDrawerProps {
   publishMessage: (type: MessageType, data: any, text?: string) => void;

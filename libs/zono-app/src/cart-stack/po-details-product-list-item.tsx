@@ -17,7 +17,7 @@ import { DiscountType, ImportSourceEnum, OrderDiscountLevel } from '../types';
 import { POCrossIcon } from './po-cross-icon';
 import { POProductInfo } from './po-product-info';
 import { POOrderSummary } from './po-order-summary';
-import { AddOrderDiscountModal } from '../chat-stack';
+import { AddOrderDiscountModal } from '../order-stack';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { Tag } from '../common';
 import { SVGS } from '../assets';

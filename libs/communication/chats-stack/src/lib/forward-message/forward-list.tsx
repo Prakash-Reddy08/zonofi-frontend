@@ -1,5 +1,5 @@
 import { Avatar } from '@zonofi/chats-web';
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '../assets';
 import { ThemeContext } from '@zonofi/shared';
 import React from 'react';
 

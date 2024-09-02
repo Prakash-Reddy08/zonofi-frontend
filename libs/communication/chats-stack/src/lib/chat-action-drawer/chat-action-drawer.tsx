@@ -30,7 +30,7 @@ import {
 } from './drawers';
 import './chat-action-drawer.scss';
 import { ChatActionType, MessagePayload } from '@zonofi/common';
-import { usePublishMessage } from '@zonofi/chats-web';
+import { usePublishMessage } from '@zonofi/chats-common';
 
 export const ChatActionDrawer: React.FC = () => {
   const pubnub = usePubNub();

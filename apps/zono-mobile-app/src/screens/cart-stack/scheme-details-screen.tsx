@@ -166,7 +166,7 @@ export const SchemeDetailsScreen: React.FC<
               </Text>
             </Text>
             <NewTag
-              textFontStyle={globalStyles.segoeUIBold8}
+              textFontStyle={[globalStyles.ttHovesMedium10]}
               containerStyle={[globalStyles.pV2]}
             />
             {statusText === Status.ACTIVE ? (
@@ -184,7 +184,10 @@ export const SchemeDetailsScreen: React.FC<
                 type="entypo"
                 name="back-in-time"
                 size={16}
-                style={[{ color: colors['lightTheme'].danger }]}
+                style={[
+                  { color: colors['lightTheme'].danger },
+                  globalStyles.mH4,
+                ]}
               />
             )}
             <PromotionTag

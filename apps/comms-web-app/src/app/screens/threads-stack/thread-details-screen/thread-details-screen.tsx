@@ -202,7 +202,7 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
                 customer={selectedCustomer}
                 setSelectedTab={setSelectedTab}
                 setToastMsg={setToastMsg}
-                isActive={channel?.isLockedCustomer}
+                isActive={!channel?.isLockedCustomer}
               />
               <Toast
                 open={toastMsg.toast}

@@ -1,0 +1,177 @@
+import { ReactComponent as Airplane } from './airplane.svg';
+import { ReactComponent as InfoIcon } from './info.svg';
+import { ReactComponent as InfoIconReverse } from './info_reverse.svg';
+import { ReactComponent as MemberIcon } from './user.svg';
+import { ReactComponent as AddCustomer } from './add-user.svg';
+import { ReactComponent as LinkIcon } from './link.svg';
+import { ReactComponent as PlusIcon } from './plus.svg';
+import { ReactComponent as Eye } from './eye.svg';
+import { ReactComponent as CopyIcon } from './copy.svg';
+import { ReactComponent as DeleteIcon } from './delete.svg';
+import { ReactComponent as EditIcon } from './edit.svg';
+import { ReactComponent as ForwardArrow } from './forward.svg';
+import { ReactComponent as ShareIcon } from './share.svg';
+import { ReactComponent as EmojiIcon } from './emoji.svg';
+import { ReactComponent as AddButton } from './add-button.svg';
+import { ReactComponent as MsgImage } from './msgImage.svg';
+import { ReactComponent as MsgDoc } from './msgDoc.svg';
+import { ReactComponent as MsgCatalog } from './msgCatalog.svg';
+import { ReactComponent as MsgScheme } from './msgScheme.svg';
+import { ReactComponent as PdfIcon } from './pdf.svg';
+import { ReactComponent as SpreadSheetIcon } from './spreadsheet.svg';
+import { ReactComponent as SpinnerIcon } from './spinner.svg';
+import { ReactComponent as ArrowDownIcon } from './arrow-down.svg';
+import { ReactComponent as XCircleIcon } from './x-circle.svg';
+import { ReactComponent as DownloadIcon } from './download.svg';
+import { ReactComponent as DoneTick } from './done.svg';
+import { ReactComponent as CloseCross } from './close.svg';
+import { ReactComponent as CheckboxChecked } from './checkbox-checked.svg';
+import { ReactComponent as CheckboxNeutral } from './checkbox-neutral.svg';
+import { ReactComponent as CheckboxUnchecked } from './checkbox-unchecked.svg';
+import CheckboxCheckedSVG from './checkbox-checked-pharma-blue.svg';
+import CheckboxCheckedZonoBlueSVG from './checkbox-checked-zono-blue.svg';
+import CheckboxNeutralSVG from './checkbox-neutral.svg';
+import CheckboxNeutralZonoBlueSVG from './checkbox-neutral-zono-blue.svg';
+
+import CheckboxUncheckedSVG from './checkbox-unchecked.svg';
+import { ReactComponent as ReplyArrow } from './reply.svg';
+import { ReactComponent as RightArrow } from './right-arrow.svg';
+import { ReactComponent as Order } from './order.svg';
+import { ReactComponent as OrderDetail } from './order-detail.svg';
+import { ReactComponent as Search } from './search.svg';
+import { ReactComponent as Ledgers } from './ledgers.svg';
+import { ReactComponent as Invoices } from './invoices.svg';
+import { ReactComponent as Orders } from './orders.svg';
+import { ReactComponent as UploadArrow } from './upload-arrow.svg';
+import { ReactComponent as Invoice } from './invoice.svg';
+import { ReactComponent as DownloadIconBlue } from './download-blue.svg';
+import { ReactComponent as Email } from './email.svg';
+import { ReactComponent as Folder } from './folder.svg';
+import { ReactComponent as SubFolder } from './sub-folder.svg';
+import { ReactComponent as Channel } from './channel.svg';
+import { ReactComponent as UpArrowGreen } from './up-arrow-green.svg';
+import { ReactComponent as UpArrowGrey } from './up-arrow-grey.svg';
+import { ReactComponent as DownArrowGreen } from './down-arrow-red.svg';
+import { ReactComponent as DownArrowGrey } from './down-arrow-grey.svg';
+import { ReactComponent as CustomersTabIcon } from './customersTabIcon.svg';
+import { ReactComponent as GroupsTabIcon } from './groupsTabIcon.svg';
+import { ReactComponent as IssuesTabIcon } from './issuesTabIcon.svg';
+import { ReactComponent as CreateOrdersIcon } from './createOrdersIcon.svg';
+import { ReactComponent as SendPaymentLinkIcon } from './sendPaymentLinkIcon.svg';
+import { ReactComponent as SendCampaignIcon } from './sendCampaignIcon.svg';
+import { ReactComponent as ZoeyIcon } from './zoey-icon.svg';
+import { ReactComponent as ThreadOrangeBg } from './thread.svg';
+import { ReactComponent as DateSkyBg } from './date.svg';
+import { ReactComponent as FileBlue } from './file-blue.svg';
+import { ReactComponent as ReplaceIcon } from './replace.svg';
+import { ReactComponent as AirplaneOutline } from './airplane-outline.svg';
+import { Environment } from '@zonofi/shared';
+import Expired from './expired.svg';
+import Active from './active.svg';
+import ComingSoon from './comming-soon.svg';
+import { ReactComponent as PaymentIcon } from './payment.svg';
+import { ReactComponent as ZoeyMic } from './zoeyMic.svg';
+import { ReactComponent as CampaignIcon } from './campaign.svg';
+import { ReactComponent as TickCircle } from './tick-circle.svg';
+import { ReactComponent as Globe } from './globe.svg';
+import { ReactComponent as Redirect } from './redirect.svg';
+import { ReactComponent as ZoeyAvatarIcon } from './zoey-avatar-icon.svg';
+import { ReactComponent as AccessibilityIcon } from './accessibility.svg';
+import { ReactComponent as SendIcon } from './sendIcon.svg';
+import { ReactComponent as PromotionPurple } from './promotionPurple.svg';
+import { ReactComponent as GreenCircle } from './green-circle.svg';
+import { ReactComponent as RedCircleMinus } from './red-circle-minus.svg';
+import { ReactComponent as GreyTick } from './grey-tick.svg';
+import { getConfigValue } from '@zonofi/common';
+import ZotokCircle from './zotok-circle.svg';
+
+const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
+
+export const COMMS_SVGS = {
+  Airplane,
+  AirplaneOutline,
+  InfoIcon,
+  InfoIconReverse,
+  MemberIcon,
+  AddCustomer,
+  LinkIcon,
+  PlusIcon,
+  Eye,
+  CopyIcon,
+  DeleteIcon,
+  EditIcon,
+  ForwardArrow,
+  ShareIcon,
+  EmojiIcon,
+  AddButton,
+  MsgCatalog,
+  MsgDoc,
+  MsgImage,
+  MsgScheme,
+  PdfIcon,
+  SpinnerIcon,
+  ArrowDownIcon,
+  XCircleIcon,
+  DownloadIcon,
+  DoneTick,
+  CloseCross,
+  CheckboxChecked,
+  CheckboxNeutral,
+  CheckboxUnchecked,
+  CheckboxCheckedSVG: isPharmConnect
+    ? CheckboxCheckedSVG
+    : CheckboxCheckedZonoBlueSVG,
+  CheckboxCheckedZonoBlueSVG,
+  CheckboxNeutralSVG: isPharmConnect
+    ? CheckboxNeutralSVG
+    : CheckboxNeutralZonoBlueSVG,
+  CheckboxUncheckedSVG,
+  CampaignIcon,
+  ReplyArrow,
+  RightArrow,
+  Order,
+  OrderDetail,
+  Search,
+  Ledgers,
+  Invoices,
+  Orders,
+  UploadArrow,
+  Invoice,
+  DownloadIconBlue,
+  Email,
+  Folder,
+  SubFolder,
+  Channel,
+  UpArrowGreen,
+  UpArrowGrey,
+  DownArrowGreen,
+  DownArrowGrey,
+  CustomersTabIcon,
+  GroupsTabIcon,
+  IssuesTabIcon,
+  CreateOrdersIcon,
+  SendPaymentLinkIcon,
+  SendCampaignIcon,
+  ZoeyIcon,
+  ThreadOrangeBg,
+  DateSkyBg,
+  Expired,
+  Active,
+  ComingSoon,
+  FileBlue,
+  ZoeyMic,
+  SpreadSheetIcon,
+  ReplaceIcon,
+  PaymentIcon,
+  TickCircle,
+  Globe,
+  Redirect,
+  ZoeyAvatarIcon,
+  AccessibilityIcon,
+  SendIcon,
+  PromotionPurple,
+  GreenCircle,
+  RedCircleMinus,
+  GreyTick,
+  ZotokCircle,
+};

@@ -8,7 +8,9 @@ import {
   getWorkspaceId,
   useAppSelector,
   useCustomerCfaReportMutation,
+  Scheduler,
 } from '@zonofi/seller-rtk-store';
+import { ToastType } from '@zonofi/commerce-design-system';
 import {
   Theme,
   ThemeContext,
@@ -21,6 +23,12 @@ import moment from 'moment';
 import * as React from 'react';
 import { useState, useEffect } from 'react';
 import ReportSearchCard from '../report-search-card/reports-search-card';
+
+interface successModal {
+  successMsg: string;
+  heading: string;
+  open: boolean;
+}
 
 export interface IReportsDataHookProps {
   reportType: string;
@@ -42,6 +50,14 @@ interface reportData {
   reportSearchData: any[];
   reportEnterData: any[];
   reportsData: any[];
+}
+
+
+export interface TostMsg {
+  toast: boolean;
+  toastType: ToastType;
+  msg: string;
+  title: string;
 }
 
 interface ReportDataHookReturnInterface {
@@ -70,9 +86,19 @@ interface ReportDataHookReturnInterface {
   sortDirection: string;
   setSortDirection: (val: string) => void;
   setDrawerOpen: (val: boolean) => void;
+  setViewSchedulersDrawerOpen: (val: boolean) => void;
+  viewSchedulersDrawerOpen: boolean;
   drawerOpen: boolean;
-  theme: Theme
+  theme: Theme;
+  reportId: string;
+  selectedSchedule: Scheduler | undefined;
+  setSelectedSchedule: (val: Scheduler | undefined) => void;
+  setSuccessModal: React.Dispatch<successModal>;
+  successModal: successModal;
+  setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>
+  toastMsg: TostMsg
 }
+
 
 export function useReportsDataHook(
   props: IReportsDataHookProps
@@ -99,9 +125,23 @@ export function useReportsDataHook(
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const [openCalender, setOpenCalender] = useState(false);
-  const [drawerOpen, setDrawerOpen] = useState(false)
-
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [viewSchedulersDrawerOpen, setViewSchedulersDrawerOpen] =
+    useState(false);
   const searchText = useAppSelector(getSearchKey);
+  const [selectedSchedule, setSelectedSchedule] = useState<Scheduler>();
+  const [successModal, setSuccessModal] = useState<successModal>({
+    successMsg: '',
+    heading: '',
+    open: false,
+  });
+
+  const [toastMsg, setToastMsg] = useState<TostMsg>({
+    toast: false,
+    toastType: ToastType.WARNING,
+    title: '',
+    msg: '',
+  });
 
   const dateSelectionRange_ = {
     dateSelectionRange: dateSelectionRange,
@@ -167,6 +207,9 @@ export function useReportsDataHook(
       pageSize: pageSize,
       pageNumber: pageNo,
       sortBy: sortBy,
+      dispatchFilters:
+        _.isEmpty(getSelectedIds(ListInputItemOptions.tags)) &&
+        _.isEmpty(getSelectedIds(ListInputItemOptions.cfaCustomers)),
       ...(type === 'search' || type === 'keyEnter'
         ? { searchKey: searchText }
         : {}),
@@ -313,6 +356,7 @@ export function useReportsDataHook(
   return {
     dateSelectionRange: dateSelectionRange,
     lastUpdatedAt: reportResponse?.data?.lastUpdatedAt || '',
+    reportId: reportResponse?.data?.reportId || '',
     summaryData,
     isSearchShow,
     setDateSelectionRange,
@@ -337,6 +381,14 @@ export function useReportsDataHook(
     setSortDirection,
     setDrawerOpen,
     drawerOpen,
-    theme
+    setViewSchedulersDrawerOpen,
+    viewSchedulersDrawerOpen,
+    theme,
+    setSelectedSchedule,
+    selectedSchedule,
+    setSuccessModal,
+    successModal,
+    setToastMsg,
+    toastMsg,
   };
 }
