@@ -1,5 +1,6 @@
 import React, { useContext, useState } from 'react';
 import { DrawerWrapper } from '@zonofi/commerce-common';
+import { ToastType } from '@zonofi/commerce-design-system';
 import { SchedulerHeader } from '../scheduler-header/scheduler-header';
 import {
   Avatar,
@@ -25,6 +26,8 @@ import {
   Scheduler,
   clearAppliedFilter,
   dispatch,
+  getUserInviteId,
+  getUser,
 } from '@zonofi/seller-rtk-store';
 import { getReportTag } from '../report-list/report-list';
 import './styles.scss';
@@ -37,6 +40,7 @@ import {
   Select,
   TextField,
 } from '@mui/material';
+import { TostMsg } from '../reports-data-hook/reports-data-hook';
 import _ from 'lodash';
 
 interface successModal {
@@ -53,6 +57,7 @@ interface SchedulerDrawerProps {
   reportId: string;
   selectedSchedule: Scheduler;
   setSuccessModal?: React.Dispatch<successModal>;
+  setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>
 }
 
 export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
@@ -63,6 +68,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
   reportId,
   selectedSchedule,
   setSuccessModal,
+  setToastMsg,
 }) => {
   const { theme } = useContext(ThemeContext);
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -73,6 +79,8 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
   const [fetchTeamMembers] = useLazyGetChannelMembersSentInviteQuery();
   const teamMembers = useAppSelector(getTeamMembers);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const userInviteId = useAppSelector(getUserInviteId);
+  const userData = useAppSelector(getUser);
 
   const [createScedulers, createScedulersResponse] =
     useCreateSchedulerMutation();
@@ -124,8 +132,8 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
   React.useEffect(() => {
     if (selectedSchedule) {
       const scheduleTimings = selectedSchedule?.scheduleTimings;
-      setDay((scheduleTimings?.day as Days) ?? Days.MONDAY);
-      setDate(scheduleTimings?.date ?? '01');
+      setDay((scheduleTimings?.weeklyDay as Days) ?? Days.MONDAY);
+      setDate(scheduleTimings?.monthlyDate ?? '01');
       const timeIn24 = Number(scheduleTimings?.time?.slice(0, -3));
       const hours = timeIn24 % 12 || 12;
       const period = timeIn24 >= 12 ? 'PM' : 'AM';
@@ -505,7 +513,12 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
           name: [],
         },
       ],
-      recepientIds: selectedTeamMemberObj ?? [],
+      recepientIds: isSendCopy
+        ? [
+            ...selectedTeamMemberObj,
+            { id: userInviteId, name: userData?.firstName ?? '' },
+          ]
+        : selectedTeamMemberObj ?? [],
       isArchived: false,
     };
 
@@ -517,7 +530,15 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
       resetFilters();
       setDrawerOpen(false);
       setViewSchedulersDrawerOpen(true);
-      setSuccessModal &&
+      if (!_.isUndefined(createScedulersResponse?.data?.msg)) {
+        setToastMsg({
+          toast: true,
+          toastType: ToastType.ERROR,
+          msg: createScedulersResponse?.data?.msg ?? '',
+          title: ToastType.ERROR,
+        });
+      } else {
+        setSuccessModal &&
         setSuccessModal({
           open: true,
           heading: _.isUndefined(selectedSchedule?.id)
@@ -527,6 +548,8 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
             frequency
           )}`,
         });
+      }
+
     }
   }, [createScedulersResponse]);
 
@@ -1019,8 +1042,10 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
                       setSelectedTeamMembers(
                         selectedTeamMembers?.filter((z) => z?.id !== x?.id)
                       );
+                      setSearchInput('')
                     } else {
                       setSelectedTeamMembers([...selectedTeamMembers, x]);
+                      setSearchInput('')
                     }
                   }}
                 >
