@@ -101,11 +101,11 @@ export const CustomerFirmDetailsScreen: React.FC<
         senderWorkspaceId: workspaceId,
         phone:
           section === 'details'
-            ? '091' + handleValue(data.companyPhone1.slice(4))
+            ? handleValue(data.companyPhone1)
             : (getSellerCustomer?.invite?.phone as string),
         ...(section === 'details'
           ? !isEmpty(data.companyPhone2)
-            ? { phone2: '091' + handleValue(data.companyPhone2.slice(4)) }
+            ? { phone2: handleValue(data.companyPhone2) }
             : {}
           : !isEmpty(getSellerCustomer?.invite?.phone2)
           ? { phone2: getSellerCustomer?.invite?.phone2 }
@@ -115,7 +115,7 @@ export const CustomerFirmDetailsScreen: React.FC<
             ? {
                 name: handleValue(data.spaceName),
                 companyName: handleValue(data.companyName),
-                telephone: '091' + handleValue(data.companyPhone1.slice(4)),
+                telephone: handleValue(data.companyPhone1.slice(4)),
                 email: handleValue(data.companyEmail),
                 CSTNumber: handleValue(data.cstnumber),
                 gstin: handleValue(data.gstin),
@@ -257,6 +257,14 @@ export const CustomerFirmDetailsScreen: React.FC<
       return setErrorMessage(
         Strings.GST_IN,
         FirmDetailsFieldErrors.GST_INVALID
+      );
+    } else if (
+      !isEmpty(newCustomer.customerDetails.postalCode) &&
+      newCustomer.customerDetails.postalCode.length < 6
+    ) {
+      return setErrorMessage(
+        Strings.POST_CODE,
+        FirmDetailsFieldErrors.POST_INVALID
       );
     } else {
       return true;
