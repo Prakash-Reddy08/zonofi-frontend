@@ -11,6 +11,7 @@ import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import { HeaderWithSub } from '../bottom-navigation-stack';
 import { Text } from '../common';
+import LinearGradient from 'react-native-linear-gradient';
 
 interface ZoAiInsightsCardProps {
   isRefetch: boolean;
@@ -42,28 +43,35 @@ export const ZoAiInsightsCard: React.FC<ZoAiInsightsCardProps> = ({
 
   const insights = React.useMemo(
     () => [
-      {
-        text: Strings.TOTAL_ORDERS,
-        val: zoAiReportResponse?.data?.totalOrders || '0',
-      },
-      {
-        text: Strings.NEED_ORDERS_APPROVAL,
-        val: zoAiReportResponse?.data?.ordersPendingApproval || '0',
-      },
-      {
-        text: Strings.ORDERS_INVOICED,
-        val: zoAiReportResponse?.data?.ordersToBeInvoiced || '0',
-      },
-      {
-        text: Strings.OVERDUE_INVOICES,
-        val: zoAiReportResponse?.data?.dueInvoices || '0',
-      },
+      [
+        {
+          text: Strings.TOTAL_ORDERS,
+          val: zoAiReportResponse?.data?.totalOrders || '0',
+        },
+        {
+          text: Strings.NEED_ORDERS_APPROVAL,
+          val: zoAiReportResponse?.data?.ordersPendingApproval || '0',
+        },
+      ],
+      [
+        {
+          text: Strings.ORDERS_INVOICED,
+          val: zoAiReportResponse?.data?.ordersToBeInvoiced || '0',
+        },
+        {
+          text: Strings.OVERDUE_INVOICES,
+          val: zoAiReportResponse?.data?.dueInvoices || '0',
+        },
+      ],
     ],
     [zoAiReportResponse]
   );
-
+  <View></View>;
   return (
-    <View
+    <LinearGradient
+      colors={['#4600AA', '#27B5CA', '#27B8CB']}
+      angle={106}
+      useAngle={true}
       style={[
         globalStyles.pH20,
         globalStyles.pV24,
@@ -75,36 +83,80 @@ export const ZoAiInsightsCard: React.FC<ZoAiInsightsCardProps> = ({
         },
       ]}
     >
-      <View style={[globalStyles.flexRow, globalStyles.gap2]}>
-        <SVGS.ZoAiTransparent />
+      <View
+        style={[
+          globalStyles.flexRow,
+          globalStyles.gap2,
+          globalStyles.pH12,
+          globalStyles.pV4,
+          globalStyles.posAbsolute,
+          globalStyles.borderR45,
+          {
+            backgroundColor: colors['lightTheme'].white,
+            borderTopColor: colors['lightTheme'].royalPurple,
+            left: 10,
+            top: -14,
+            borderTopWidth: 0.4,
+            borderWidth: 0.1,
+          },
+        ]}
+      >
+        <SVGS.ZoAIBlue />
         <Text
           style={[
             globalStyles.ttHovesRegular12,
             globalStyles.lineHeight18,
             {
-              color: colors['lightTheme'].white,
+              color: colors['lightTheme'].royalPurple,
             },
           ]}
         >
           {Strings.INSIGHTS}
         </Text>
       </View>
-      <View style={globalStyles.flexRowAlStartJcSpaceBetn}>
-        {insights.map((item) => (
-          <HeaderWithSub
-            header={item.text}
-            headerFontStyle={[
-              globalStyles.flex1,
-              globalStyles.ttHovesMedium12,
-              globalStyles.textAlignLeft,
-            ]}
-            sub={item.val?.toString()}
-            subFontStyle={[globalStyles.ttHovesDemiBold24]}
-            headerColor={colors['lightTheme'].white60Opacity}
-            subColor={colors['lightTheme'].white}
-          />
+      <View>
+        {insights.map((insightItems, key) => (
+          <View style={globalStyles.flexRowAlStartJcSpaceBetn}>
+            {insightItems.map((item, key) => (
+              <View style={[globalStyles.flexRowAlCenter, globalStyles.gap4]}>
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium12,
+                    {
+                      color: colors['lightTheme'].white,
+                    },
+                  ]}
+                >
+                  {item.text}
+                </Text>
+                <Text
+                  style={[
+                    globalStyles.ttHovesDemiBold24,
+                    {
+                      color: colors['lightTheme'].white,
+                    },
+                  ]}
+                >
+                  {item.val}
+                </Text>
+              </View>
+              // <HeaderWithSub
+              //   header={item.text}
+              //   containerStyle={globalStyles.flex1}
+              //   headerFontStyle={[
+              //     globalStyles.flex1,
+              //     globalStyles.ttHovesMedium12,
+              //     globalStyles.textAlignLeft,
+              //   ]}
+              //   sub={item.val?.toString()}
+              //   subFontStyle={[globalStyles.ttHovesDemiBold24]}
+              //   headerColor={colors['lightTheme'].white}
+              //   subColor={colors['lightTheme'].white}
+              // />
+            ))}
+          </View>
         ))}
       </View>
-    </View>
+    </LinearGradient>
   );
 };

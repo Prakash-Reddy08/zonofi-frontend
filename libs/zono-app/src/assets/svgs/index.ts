@@ -253,6 +253,7 @@ import ThreadGray from './thread-gray.svg';
 import AvatarGray from './avatar-gray.svg';
 import Tag from './tag.svg';
 import TagLarge from './tag-large.svg';
+import ZoAIBlue from './zoai_blue.svg';
 
 export const SVGS = {
   CSVfile: CSVfile,
@@ -514,4 +515,5 @@ export const SVGS = {
   AvatarGray,
   Tag,
   TagLarge,
+  ZoAIBlue,
 };
