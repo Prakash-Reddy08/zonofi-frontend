@@ -20,7 +20,7 @@ import {
   DivisionItem,
   dispatch,
   getSelectedCfaDivision,
-  updateCfaDivisionDetails,
+  updateSelectedCfaDivisionDetails,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -187,7 +187,7 @@ export const AddCustomerModal = forwardRef(
     const onRemovePress = (item: any) => {
       const updatedData = cfaDivisionData.filter((cfa) => cfa?.id !== item?.id);
       setCfaDivisionData(updatedData);
-      dispatch(updateCfaDivisionDetails(updatedData));
+      dispatch(updateSelectedCfaDivisionDetails(updatedData));
     };
 
     const onShowDivisionPress = (index: number) => {
@@ -241,7 +241,7 @@ export const AddCustomerModal = forwardRef(
                 activeOpacity={0.7}
                 onPress={() => {
                   setCfaDivisionData([]);
-                  dispatch(updateCfaDivisionDetails([]));
+                  dispatch(updateSelectedCfaDivisionDetails([]));
                   onLeftPress?.();
                 }}
               >

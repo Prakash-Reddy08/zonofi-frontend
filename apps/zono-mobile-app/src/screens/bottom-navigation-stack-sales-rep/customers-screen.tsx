@@ -6,6 +6,7 @@ import {
   clearAppliedFilter,
   dispatch,
   getAppliedFilters,
+  getCfaDivision,
   getUserData,
   updateIsDistributorFlow,
   updateSelectedPrincipal,
@@ -78,6 +79,7 @@ export const CustomersScreen: React.FC<
   const loggedInUserType = useGetLoggedInUserType();
   const isSales = loggedInUserType === InviteUserType.SALES_LOWER;
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const cfasDivisionData = useAppSelector(getCfaDivision);
 
   // API queries
   const [fetchAssignedCustomers, fetchAssignedCustomersResponse] =
@@ -465,8 +467,14 @@ export const CustomersScreen: React.FC<
       />
       <CustomerCFAsDivisionSelectionModal
         ref={customerCFAsModalRef}
-        onBackdropPress={() => customerCFAsModalRef.current?.close()}
-        onClose={() => customerCFAsModalRef.current?.close()}
+        onBackdropPress={() => {
+          addCustomerModalRef?.current?.present();
+          customerCFAsModalRef.current?.dismiss();
+        }}
+        onClose={() => {
+          customerCFAsModalRef.current?.dismiss();
+          addCustomerModalRef?.current?.present();
+        }}
         screen="addCustomer"
         onDonePress={onDonePress}
       />

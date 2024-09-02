@@ -16,16 +16,11 @@ import {
   getSellerCustomerDetail,
   getWorkspace,
   updateCfaDivisionDetails,
+  updateSelectedCfaDivisionDetails,
   useAppSelector,
   useLazyGetAllLocationsQuery,
 } from '@zonofi/seller-rtk-store';
-import {
-  colors,
-  globalStyles,
-  Strings,
-  SVGS,
-  Text,
-} from '@zonofi/zono-app';
+import { colors, globalStyles, Strings, SVGS, Text } from '@zonofi/zono-app';
 import {
   AnimatedSearchBar,
   BottomSheetModalWrapper,
@@ -124,7 +119,6 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
       }
     }, [selectedCfaDivision]);
 
-    
     useEffect(() => {
       if (searchedKey && searchedKey.length > 2) {
         debounceSearch(searchedKey);
@@ -154,6 +148,7 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
           setCfasData(updatedData);
         } else {
           setCfasData(cfasDivisionData);
+          dispatch(updateCfaDivisionDetails(cfasDivisionData));
         }
       }
     }, [fetchCFAsLoactionResponse, searchedKey]);
@@ -277,7 +272,7 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
       );
       const finalUpdatedItems = [...updatedItems, ...newItemsToAdd];
 
-      dispatch(updateCfaDivisionDetails(finalUpdatedItems));
+      dispatch(updateSelectedCfaDivisionDetails(finalUpdatedItems));
       onDonePress?.();
     };
 
@@ -293,6 +288,7 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
         activeOffsetY={activeOffsetY}
         hasBlur={true}
         enablePanDownToClose={false}
+        onBackAction={() => {}}
       >
         <BottomSheetView
           onLayout={handleContentLayout}
@@ -360,6 +356,11 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
                 isSearchingRef.current = false;
                 fetchCFAsLoactionApi();
               }}
+              onChangeText={(text) => {
+                if (text === '' && searchedKey === '') {
+                  fetchCFAsLoactionApi();
+                }
+              }}
             />
           </View>
           <Divider style={[globalStyles.dividerGray]} />
@@ -381,6 +382,7 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
             >{`${cfasData?.length} ${Strings.CFAS}`}</Text>
 
             <FlatList
+              extraData={cfasData}
               data={cfasData}
               renderItem={renderItem}
               keyExtractor={(item, index) => index.toString()}
