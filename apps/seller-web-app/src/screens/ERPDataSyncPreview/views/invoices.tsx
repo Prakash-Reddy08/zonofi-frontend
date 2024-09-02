@@ -45,7 +45,7 @@ export const Invoices: React.FC<InvoicesProps> = ({
     updateRecordAPIResponse,
     firstButtonText,
     secondButtonText,
-    onSkip,
+    progressBar,
   } = useErpInvoiceView(onContinue, uploadBatchId, isLastPage);
 
   return (
@@ -84,8 +84,8 @@ export const Invoices: React.FC<InvoicesProps> = ({
         getInvoicesPreviewAPIResponse?.isLoading ? (
           <TableSkeleton columnCount={5} />
         ) : getInvoicesPreviewAPIResponse?.isSuccess ? (
-          getInvoicesPreviewAPIResponse?.data?.records?.length !== 0 ? (
-            <>
+          <>
+            {getInvoicesPreviewAPIResponse?.data?.records?.length !== 0 ? (
               <AllInclusiveTable
                 headerPaddingLeft={32}
                 rowPaddingLeft={32}
@@ -94,31 +94,19 @@ export const Invoices: React.FC<InvoicesProps> = ({
                 data={getColumnData() || []}
                 wrapperClassName={'fixActionColumn'}
               />
-              <Footer
-                progressBar={{
-                  totalValue:
-                    getInvoicesPreviewAPIResponse?.data?.records?.length,
-                  mappedValue: mappedValue,
-                }}
-                firstButtonText={firstButtonText}
-                onClickFirstButton={onContinue}
-                secondButtonText={secondButtonText}
-                onClickSecondButton={onConfirm}
-              />
-            </>
-          ) : (
-            <>
+            ) : (
               <div className="erp-error-screen">
                 <span style={theme.fontConfig.regular}>No records found</span>
               </div>
-              <Footer
-                firstButtonText={firstButtonText}
-                onClickFirstButton={() => onSkip()}
-                secondButtonText={secondButtonText}
-                onClickSecondButton={isModalBtnDisable ? null : onConfirm}
-              />
-            </>
-          )
+            )}
+            <Footer
+              progressBar={progressBar}
+              firstButtonText={firstButtonText}
+              onClickFirstButton={onContinue}
+              secondButtonText={secondButtonText}
+              onClickSecondButton={onConfirm}
+            />
+          </>
         ) : getInvoicesPreviewAPIResponse?.isError ? (
           <div className="erp-error-screen">
             <span style={theme.fontConfig.regular}>Something went wrong!</span>

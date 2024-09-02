@@ -29,7 +29,6 @@ export const useErpInvoiceView = (onContinue, uploadBatchId, isLastPage) => {
     Record<string, BulkImportDataRecord>
   >({});
   const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
-  const [isSkip, setIsSkip] = useState(false);
   const [getInvoicesPreviewAPI, getInvoicesPreviewAPIResponse] =
     useLazyGetBulkImportDataQuery();
   const [updateRecordAPI, updateRecordAPIResponse] =
@@ -62,21 +61,6 @@ export const useErpInvoiceView = (onContinue, uploadBatchId, isLastPage) => {
         isConfirmed: true,
       },
     });
-  };
-
-  const onSkip = () => {
-    if (erpBatchStatus === 'COMPLETED') {
-      onContinue();
-    } else {
-      setIsSkip(true);
-      updateRecordAPI({
-        uploadBatchId,
-        body: [],
-        params: {
-          isConfirmed: false,
-        },
-      });
-    }
   };
 
   const verifyAndUpdate = (editedRecord: BulkImportDataRecord) => {
@@ -238,19 +222,18 @@ export const useErpInvoiceView = (onContinue, uploadBatchId, isLastPage) => {
   }, [updateRecordAPIResponse]);
 
   const firstButtonText = useMemo(() => {
-    return erpBatchStatus === 'COMPLETED'
+    return erpBatchStatus === 'COMPLETED' ||
+      getInvoicesPreviewAPIResponse?.data?.status === 'SKIPPED'
       ? isLastPage
         ? 'Done'
-        : getInvoicesPreviewAPIResponse?.data?.records?.length === 0
-        ? 'Skip'
         : 'Next'
       : 'Skip';
   }, [getInvoicesPreviewAPIResponse, erpBatchStatus, isLastPage]);
 
   const secondButtonText = useMemo(() => {
-    return getInvoicesPreviewAPIResponse?.data?.records?.length === 0
-      ? undefined
-      : erpBatchStatus === 'COMPLETED'
+    return erpBatchStatus === 'COMPLETED' ||
+      getInvoicesPreviewAPIResponse?.data?.records?.length === 0 ||
+      getInvoicesPreviewAPIResponse?.data?.status === 'SKIPPED'
       ? undefined
       : updateRecordAPIResponse?.isLoading
       ? 'Please Wait...'
@@ -263,6 +246,16 @@ export const useErpInvoiceView = (onContinue, uploadBatchId, isLastPage) => {
     updateRecordAPIResponse,
     isLastPage,
   ]);
+
+  const progressBar = useMemo(() => {
+    return erpBatchStatus === 'COMPLETED' ||
+      getInvoicesPreviewAPIResponse?.data?.records?.length === 0
+      ? undefined
+      : {
+          totalValue: getInvoicesPreviewAPIResponse?.data?.records?.length,
+          mappedValue: mappedValue,
+        };
+  }, [erpBatchStatus, getInvoicesPreviewAPIResponse, mappedValue]);
 
   useEffect(() => {
     getInvoicesPreviewAPI({
@@ -277,7 +270,6 @@ export const useErpInvoiceView = (onContinue, uploadBatchId, isLastPage) => {
 
   useEffect(() => {
     if (updateRecordAPIResponse?.isSuccess) {
-      setIsSkip(false);
       onContinue();
     } else if (updateRecordAPIResponse?.isError) {
       dispatch(
@@ -310,6 +302,6 @@ export const useErpInvoiceView = (onContinue, uploadBatchId, isLastPage) => {
     updateRecordAPIResponse,
     firstButtonText,
     secondButtonText,
-    onSkip,
+    progressBar,
   };
 };

@@ -37,8 +37,6 @@ export const Products: React.FC<ProductsProps> = ({
     columns,
     getColumnData,
     mappedValue,
-    isSkip,
-    onSkip,
     openProductListDrawer,
     setOpenProductListDrawer,
     openConfirmationModal,
@@ -51,6 +49,7 @@ export const Products: React.FC<ProductsProps> = ({
     updateRecordAPIResponse,
     firstButtonText,
     secondButtonText,
+    progressBar,
   } = useErpProductView(onContinue, uploadBatchId, erpBatchStatus, isLastPage);
 
   return (
@@ -85,8 +84,8 @@ export const Products: React.FC<ProductsProps> = ({
         getProductsPreviewAPIResponse?.isLoading ? (
           <TableSkeleton columnCount={5} />
         ) : getProductsPreviewAPIResponse?.isSuccess ? (
-          getProductsPreviewAPIResponse?.data?.records?.length !== 0 ? (
-            <>
+          <>
+            {getProductsPreviewAPIResponse?.data?.records?.length !== 0 ? (
               <AllInclusiveTable
                 headerPaddingLeft={32}
                 rowPaddingLeft={32}
@@ -95,33 +94,19 @@ export const Products: React.FC<ProductsProps> = ({
                 wrapperClassName={'fixActionColumn'}
                 showFixedColumnShadow={true}
               />
-              <Footer
-                progressBar={{
-                  totalValue:
-                    getProductsPreviewAPIResponse?.data?.records?.length,
-                  mappedValue: mappedValue,
-                }}
-                firstButtonText={firstButtonText}
-                onClickFirstButton={() => onSkip()}
-                secondButtonText={secondButtonText}
-                onClickSecondButton={() => setOpenConfirmationModal(true)}
-                isBtnsDisabled={isSkip}
-                secondButtonDisabled={disableConfirmBtn}
-              />
-            </>
-          ) : (
-            <>
+            ) : (
               <div className="erp-error-screen">
                 <span style={theme.fontConfig.regular}>No records found</span>
               </div>
-              <Footer
-                firstButtonText={firstButtonText}
-                onClickFirstButton={() => onSkip()}
-                isBtnsDisabled={isSkip}
-                secondButtonDisabled={disableConfirmBtn}
-              />
-            </>
-          )
+            )}
+            <Footer
+              progressBar={progressBar}
+              firstButtonText={firstButtonText}
+              onClickFirstButton={onContinue}
+              secondButtonText={secondButtonText}
+              onClickSecondButton={() => setOpenConfirmationModal(true)}
+            />
+          </>
         ) : getProductsPreviewAPIResponse?.isError ? (
           <div className="erp-error-screen">
             <span style={theme.fontConfig.regular}>Something went wrong!</span>
