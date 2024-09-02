@@ -7,6 +7,7 @@ import React, {
 } from 'react';
 import {
   BulkImportDataRecord,
+  BulkRecordMappingStatus,
   ERPMappingSuggested,
   ErrorVariants,
   ProductVariants,
@@ -29,7 +30,8 @@ import { getFormattedAmount } from '@zonofi/common';
 export const useErpProductView = (
   onContinue,
   uploadBatchId,
-  erpBatchStatus
+  erpBatchStatus,
+  isLastPage
 ) => {
   const { theme } = useContext(ThemeContext);
 
@@ -45,6 +47,15 @@ export const useErpProductView = (
     open: false,
     editingRecord: null,
   });
+  const [originalStatuses, setOriginalStatuses] = useState<
+    Record<
+      string,
+      {
+        status: BulkRecordMappingStatus;
+        criteria: string;
+      }
+    >
+  >();
   const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
   const [isSkip, setIsSkip] = useState(false);
   const [getProductsPreviewAPI, getProductsPreviewAPIResponse] =
@@ -286,6 +297,7 @@ export const useErpProductView = (
     let temp = recordToUpdate;
     temp = {
       ...temp,
+      original_mapping_status: temp?.mapping_status,
       mapping_selected: null,
       mapping_criteria: {
         criteria: 'NEW',
@@ -302,11 +314,12 @@ export const useErpProductView = (
     let temp = recordToUpdateTo;
     temp = {
       ...temp,
+      original_mapping_status: temp?.mapping_status,
       mapping_selected: selectedProductId,
       mapping_criteria: {
-        criteria: null,
+        criteria: originalStatuses[recordToUpdateTo?.id]?.criteria,
       },
-      mapping_status: null,
+      mapping_status: originalStatuses[recordToUpdateTo?.id]?.status,
     };
     verifyAndUpdate(temp);
   };
@@ -323,6 +336,7 @@ export const useErpProductView = (
     };
     temp = {
       ...temp,
+      original_mapping_status: temp?.mapping_status,
       mapping_status: 'MAPPING_FOUND',
       mapping_criteria: {
         criteria: null,
@@ -405,18 +419,17 @@ export const useErpProductView = (
     if (Object.keys(editedRecords)?.length !== 0) {
       Object.keys(editedRecords)?.map((key) => {
         const item = editedRecords[key];
+        if (originalStatuses[item?.id]?.status === 'MAPPING_FOUND') {
+          updateRecordCount -= 1;
+        } else if (
+          originalStatuses[item?.id]?.status === 'MAPPING_NOT_FOUND' ||
+          originalStatuses[item?.id]?.status === 'NEW'
+        ) {
+          newCreatedCount -= 1;
+        } else if (originalStatuses[item?.id]?.status === 'MAPPED_PARTIALLY') {
+          partialCount -= 1;
+        }
         if (item?.toBeProcessed) {
-          if (item?.original_mapping_status === 'MAPPING_FOUND') {
-            updateRecordCount -= 1;
-          } else if (
-            item?.original_mapping_status === 'MAPPING_NOT_FOUND' ||
-            item?.original_mapping_status === 'NEW'
-          ) {
-            newCreatedCount -= 1;
-          } else if (item?.original_mapping_status === 'MAPPED_PARTIALLY') {
-            partialCount -= 1;
-          }
-
           if (item?.mapping_status === 'MAPPING_FOUND') {
             updateRecordCount += 1;
           } else if (
@@ -528,6 +541,22 @@ export const useErpProductView = (
     return false;
   }, [editedRecords, getProductsPreviewAPIResponse]);
 
+  const firstButtonText = useMemo(() => {
+    return erpBatchStatus === 'COMPLETED'
+      ? 'Next'
+      : isSkip
+      ? 'Please wait...'
+      : 'Skip';
+  }, [erpBatchStatus, isSkip]);
+
+  const secondButtonText = useMemo(() => {
+    return erpBatchStatus === 'COMPLETED'
+      ? undefined
+      : isLastPage
+      ? 'Done'
+      : 'Confirm & Continue';
+  }, [erpBatchStatus, isLastPage]);
+
   useEffect(() => {
     if (uploadBatchId) {
       getProductsPreviewAPI({
@@ -540,6 +569,24 @@ export const useErpProductView = (
       });
     }
   }, [uploadBatchId, pageNo, pageSize]);
+
+  useEffect(() => {
+    if (getProductsPreviewAPIResponse?.isSuccess) {
+      let temp = {};
+      getProductsPreviewAPIResponse?.data?.records?.forEach((item) => {
+        temp[item?.id] = {
+          status: item?.mapping_status,
+          criteria: item?.mapping_criteria?.criteria,
+        };
+      });
+      setOriginalStatuses((prevState) => {
+        return {
+          ...prevState,
+          ...temp,
+        };
+      });
+    }
+  }, [getProductsPreviewAPIResponse]);
 
   useEffect(() => {
     if (updateRecordAPIResponse?.isSuccess) {
@@ -559,6 +606,7 @@ export const useErpProductView = (
   }, [updateRecordAPIResponse]);
 
   console.log('editedRecords: ', editedRecords);
+  console.log('originalStatuses: ', originalStatuses);
 
   return {
     pageNo,
@@ -581,5 +629,7 @@ export const useErpProductView = (
     isModalBtnDisable,
     onConfirm,
     updateRecordAPIResponse,
+    firstButtonText,
+    secondButtonText,
   };
 };

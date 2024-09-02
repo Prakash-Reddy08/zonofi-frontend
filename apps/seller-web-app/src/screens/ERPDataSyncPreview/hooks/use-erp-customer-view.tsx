@@ -29,7 +29,8 @@ import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 export const useErpCustomerView = (
   onContinue,
   uploadBatchId,
-  erpBatchStatus
+  erpBatchStatus,
+  isLastPage
 ) => {
   const { theme } = useContext(ThemeContext);
 
@@ -429,18 +430,17 @@ export const useErpCustomerView = (
     if (Object.keys(editedRecords)?.length !== 0) {
       Object.keys(editedRecords)?.map((key) => {
         const item = editedRecords[key];
+        if (originalStatuses[item?.id]?.status === 'MAPPING_FOUND') {
+          updateRecordCount -= 1;
+        } else if (
+          originalStatuses[item?.id]?.status === 'MAPPING_NOT_FOUND' ||
+          originalStatuses[item?.id]?.status === 'NEW'
+        ) {
+          newCreatedCount -= 1;
+        } else if (originalStatuses[item?.id]?.status === 'MAPPED_PARTIALLY') {
+          partialCount -= 1;
+        }
         if (item?.toBeProcessed) {
-          if (item?.original_mapping_status === 'MAPPING_FOUND') {
-            updateRecordCount -= 1;
-          } else if (
-            item?.original_mapping_status === 'MAPPING_NOT_FOUND' ||
-            item?.original_mapping_status === 'NEW'
-          ) {
-            newCreatedCount -= 1;
-          } else if (item?.original_mapping_status === 'MAPPED_PARTIALLY') {
-            partialCount -= 1;
-          }
-
           if (item?.mapping_status === 'MAPPING_FOUND') {
             updateRecordCount += 1;
           } else if (
@@ -533,6 +533,22 @@ export const useErpCustomerView = (
     return false;
   }, [editedRecords, getCustomersPreviewAPIResponse]);
 
+  const firstButtonText = useMemo(() => {
+    return erpBatchStatus === 'COMPLETED'
+      ? 'Next'
+      : isSkip
+      ? 'Please wait...'
+      : 'Skip';
+  }, [erpBatchStatus, isSkip]);
+
+  const secondButtonText = useMemo(() => {
+    return erpBatchStatus === 'COMPLETED'
+      ? undefined
+      : isLastPage
+      ? 'Done'
+      : 'Confirm & Continue';
+  }, [erpBatchStatus, isLastPage]);
+
   useEffect(() => {
     if (uploadBatchId) {
       getCustomersPreviewAPI({
@@ -606,5 +622,7 @@ export const useErpCustomerView = (
     isModalBtnDisable,
     onConfirm,
     updateRecordAPIResponse,
+    firstButtonText,
+    secondButtonText,
   };
 };

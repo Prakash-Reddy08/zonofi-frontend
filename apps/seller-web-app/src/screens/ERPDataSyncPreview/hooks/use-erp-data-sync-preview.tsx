@@ -50,6 +50,7 @@ export const useERPDataSyncPreview = (
         return (
           <Customers
             onContinue={onContinue}
+            isLastPage={steps?.indexOf(activeStep) === steps?.length - 1}
             uploadBatchId={
               erpBatchDetailsAPIResponse?.records?.filter(
                 (item) => item?.entity === MasterEnum.CUSTOMER_MASTER
@@ -61,6 +62,7 @@ export const useERPDataSyncPreview = (
         return (
           <Products
             onContinue={onContinue}
+            isLastPage={steps?.indexOf(activeStep) === steps?.length - 1}
             uploadBatchId={
               erpBatchDetailsAPIResponse?.records?.filter(
                 (item) => item?.entity === MasterEnum.PRODUCT_MASTER
@@ -84,6 +86,7 @@ export const useERPDataSyncPreview = (
         return (
           <Ledger
             onContinue={onContinue}
+            isLastPage={steps?.indexOf(activeStep) === steps?.length - 1}
             uploadBatchId={
               erpBatchDetailsAPIResponse?.records?.filter(
                 (item) => item?.entity === MasterEnum.LEDGER_DETAILS
