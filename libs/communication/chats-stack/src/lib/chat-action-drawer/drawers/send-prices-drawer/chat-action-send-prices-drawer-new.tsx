@@ -133,7 +133,6 @@ export const ChatActionSendPriceListDrawer: React.FC<
     }
   }, [postBotMessageAPIResponse]);
 
-
   return (
     <DrawerWrapperNew onClose={onCloseActionDrawer} open={actionDrawer?.open}>
       <div
@@ -147,7 +146,9 @@ export const ChatActionSendPriceListDrawer: React.FC<
           currentStep={currentStep}
           setCurrentStep={setCurrentStep}
         />
-        {currentStep !== 2 ? (
+
+        <>
+          {' '}
           <SendPriceListTable
             priceStateData={priceStateData}
             onChange={onChange}
@@ -159,19 +160,20 @@ export const ChatActionSendPriceListDrawer: React.FC<
             searchPriceListAPI={searchPriceListAPI}
             searchPriceListAPIResponse={searchPriceListAPIResponse}
           />
-        ) : (
           <SendPriceListConfigurationBody
             isGlobal={isGlobal}
             setIsGlobal={setIsGlobal}
             notes={notes}
+            currentStep={currentStep}
             expiryDate={expiryDate}
             selectedPriceListItem={selectedPriceListItem}
             setNotes={setNotes}
             onChangeDate={(date) => {
               setExpiryDate(date);
             }}
-          />
-        )}
+          />{' '}
+        </>
+
         {selectedPriceListItem?.length > 0 && (
           <SendPriceListFooter
             currentStep={currentStep}

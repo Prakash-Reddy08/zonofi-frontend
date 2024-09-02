@@ -18,6 +18,7 @@ export interface SendPriceListConfigurationBodyProps {
   setNotes: (val: string) => void;
   expiryDate: any;
   selectedPriceListItem: PriceListItemForPayload[];
+  currentStep: number;
 }
 
 const instructionsOptions = [
@@ -58,6 +59,7 @@ export const SendPriceListConfigurationBody = (
     setNotes,
     expiryDate,
     selectedPriceListItem,
+    currentStep,
   } = props;
   const { theme } = React.useContext(ThemeContext);
   const [instructionsValue, setInstructionsValue] = React.useState<string>();
@@ -69,7 +71,10 @@ export const SendPriceListConfigurationBody = (
   const onDropDownChange = (e: SelectChangeEvent<string>) => {
     setNotes(
       //@ts-ignore
-      instructionsOptions.find((item) => item.value === +e.target.value)?.label
+      e.target.value === 'Custom Instruction'
+        ? ''
+        : instructionsOptions.find((item) => item.value === +e.target.value)
+            ?.label
     );
     setInstructionsValue(e.target.value);
   };
@@ -141,7 +146,12 @@ export const SendPriceListConfigurationBody = (
             {' '}
             <div
               style={{ marginTop: 5, cursor: 'pointer' }}
-              onClick={() => setEnableExpiryDate(!enableExpirtyDate)}
+              onClick={() => {
+                if (enableExpirtyDate) {
+                  props?.onChangeDate(null);
+                }
+                setEnableExpiryDate(!enableExpirtyDate);
+              }}
             >
               <img
                 alt="check-box"
@@ -329,7 +339,7 @@ export const SendPriceListConfigurationBody = (
   return (
     <div
       style={{
-        display: 'flex',
+        display: currentStep === 2 ? 'flex' : 'none',
         height: '100%',
         flexDirection: 'row',
         paddingTop: 24,

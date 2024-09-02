@@ -2,7 +2,11 @@ import { MessageTemplate } from '@zonofi/chats-web';
 import { MessageEnvelope, MessageType } from '@zonofi/common';
 import * as React from 'react';
 import { PriceListItemForPayload } from '../send-prices-drawer/chat-action-send-prices-drawer-new';
-import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  getCurrentChannel,
+  getWorkspace,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 
 export interface ITemplatePreviewBubbleProps {
@@ -22,7 +26,7 @@ function toTitleCase(str) {
 
 export function TemplatePreviewBubble(props: ITemplatePreviewBubbleProps) {
   const { notes, expiryDate, selectedPriceListItem } = props;
-  const currentChannel = useAppSelector(getCurrentChannel);
+  const worpaceSpaceName = useAppSelector(getWorkspace)?.spaceName;
   const envelope: MessageEnvelope = {
     channel: 'ad40f58e-851f-4d73-9fe5-5380210ef037',
     timetoken: '17252600330880140',
@@ -95,18 +99,14 @@ export function TemplatePreviewBubble(props: ITemplatePreviewBubbleProps) {
           ],
           components: [
             {
-              text: `🏠 ${
-                currentChannel?.channelName
-              }\n------------------------------\n📋*Price List*\n\nCheck out our latest price list available now!🎯\n\n1. ${
+              text: `🏠 ${worpaceSpaceName}\n------------------------------\n📋*Price List*\n\nCheck out our latest price list available now!🎯\n\n1. ${
                 toTitleCase(selectedPriceListItem?.[0]?.name) || ''
               }\n2. ${
                 toTitleCase(selectedPriceListItem?.[1]?.name) || ''
               }\n3. ${
                 toTitleCase(selectedPriceListItem?.[2]?.name) || ''
               }\n\n⏳ Hurry, these prices are only valid until *${
-                expiryDate
-                  ? moment(expiryDate)?.format('DD-MM-YYYY')
-                  : 'it last'
+                expiryDate ? expiryDate?.format('DD-MM-YYYY') : 'it last'
               }*. \n------------------------------\n📌 *Instructions*📌\n${notes}`,
               type: 'BODY',
               example: {
@@ -184,19 +184,24 @@ export function TemplatePreviewBubble(props: ITemplatePreviewBubbleProps) {
     actions: {},
   };
   return (
-    <MessageTemplate
-      customStyles={{
-        boxShadow: '0px 1px 0.5px #0b141a21',
-        padding: '4px',
-        maxWidth: '250px',
-        boxSizing: 'border-box',
-        position: 'absolute',
-        bottom: '8px',
-        left: '4px',
-      }}
-      ref={null}
-      envelope={envelope}
-      scrollToItem={() => {}}
-    />
+    <div style={{}}>
+      <MessageTemplate
+        customStyles={{
+          boxShadow: 'rgba(11, 20, 26, 0.13) 0px 1px 0.5px',
+          padding: '4px',
+          maxWidth: '250px',
+          boxSizing: 'border-box',
+          display: 'flex',
+          flexDirection: 'column',
+          background: 'rgb(219, 233, 255)',
+          alignItems: 'flex-end',
+          marginLeft: '4px',
+          marginBottom: '8px',
+        }}
+        ref={null}
+        envelope={envelope}
+        scrollToItem={() => {}}
+      />
+    </div>
   );
 }
