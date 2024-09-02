@@ -23,6 +23,8 @@ import {
   useCreateSchedulerMutation,
   getPrincipalWorkspaceDetails,
   Scheduler,
+  clearAppliedFilter,
+  dispatch,
 } from '@zonofi/seller-rtk-store';
 import { getReportTag } from '../report-list/report-list';
 import './styles.scss';
@@ -135,6 +137,8 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
         teamMemberIds?.includes(x?.id)
       );
       setSelectedTeamMembers(selectedTeamMembers ?? []);
+    } else {
+      setSelectedTeamMembers([]);
     }
   }, [selectedSchedule, drawerOpen]);
 
@@ -144,6 +148,8 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
     setMeridiem('AM');
     setTime('00');
     setFrequency(FrequencyEnum.SELECT);
+    setSelectedTeamMembers([]);
+    dispatch(clearAppliedFilter());
   };
 
   const dates = Array.from({ length: 30 }, (_, i) =>
@@ -239,6 +245,20 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
             >{` last 7 days every ${day} at ${time} ${meridiem}`}</span>
           </>
         );
+      default:
+        return '';
+    }
+  };
+
+  const renderScheduledString_ = (frequency: FrequencyEnum) => {
+    switch (frequency) {
+      case FrequencyEnum.DAILY:
+        return `You will receive report of last 24 Hours daily at ${time} ${meridiem}`;
+
+      case FrequencyEnum.MONTHLY:
+        return `You will receive report of the last month on the ${date} of each month at ${time} ${meridiem}`;
+      case FrequencyEnum.WEEKLY:
+        return `You will receive report of the last 7 days every ${day} at ${time} ${meridiem}`;
       default:
         return '';
     }
@@ -411,44 +431,28 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
   }));
   const formattedTime = meridiem === 'PM' ? `${12 + Number(time)}` : time;
   const scheduleTiming = {
-    time: {
+    Daily: {
       time: `${formattedTime}:00`,
     },
-    weeklyDay: {
-      day: day,
+    Weekly: {
+      weeklyDay: day,
       time: `${formattedTime}:00`,
     },
-    monthlyDate: {
-      date: date,
+    Monthly: {
+      monthlyDate: date,
       time: `${formattedTime}:00`,
     },
-    select: {
+    Select: {
       time: `${formattedTime}:00`,
     },
   };
-
-  const getKey = (frequency: FrequencyEnum) => {
-    switch (frequency) {
-      case FrequencyEnum.DAILY:
-        return 'time';
-      case FrequencyEnum.MONTHLY:
-        return 'monthlyDate';
-      case FrequencyEnum.WEEKLY:
-        return 'weeklyDay';
-      default:
-        return 'select';
-    }
-  };
-
-  type FrequencyRequestkeys = 'time' | 'monthlyDate' | 'weeklyDay' | 'select';
 
   const createSchedulers = () => {
     const payload = {
       workspaceId,
       reportId: reportId,
       frequency,
-      scheduleTimings:
-        scheduleTiming[getKey(frequency) as FrequencyRequestkeys],
+      scheduleTimings: scheduleTiming[frequency],
       sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
       ...(selectedSchedule ? { schedulerId: selectedSchedule.id } : {}),
       filters: [
@@ -465,13 +469,41 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
         ...(getSelectedIds(ListInputItemOptions.tags)
           ? [
               {
-                filter: 'tag',
+                filter: 'slot',
                 type: 'Include',
-                value: getSelectedIds(ListInputItemOptions.tags),
+                value: getSelectedIds(ListInputItemOptions.tags)
+                  ? getSelectedIds(ListInputItemOptions.tags)[0] === '1'
+                    ? '12am to 1pm'
+                    : '1pm to 12am'
+                  : [],
                 name: getSelectedName(ListInputItemOptions.tags),
               },
             ]
           : []),
+
+        ...(getSelectedIds(ListInputItemOptions.cfaCustomers)
+          ? [
+              {
+                filter: 'customer',
+                type: 'Include',
+                value: getSelectedIds(ListInputItemOptions.cfaCustomers),
+                name: getSelectedName(ListInputItemOptions.cfaCustomers),
+              },
+            ]
+          : []),
+
+        {
+          filter: 'isSeller',
+          type: 'Include',
+          value: reportType === 'CFA' ? true : false,
+          name: [],
+        },
+        {
+          type: 'Include',
+          value: selectedPrincipal?.sellerId || workspaceId,
+          filter: 'sellerWorkspaceId',
+          name: [],
+        },
       ],
       recepientIds: selectedTeamMemberObj ?? [],
       isArchived: false,
@@ -491,7 +523,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
           heading: _.isUndefined(selectedSchedule?.id)
             ? 'Report Scheduled Successfully!'
             : 'Report Schedule Updated Successfully!',
-          successMsg: `The ${reportType} Order Report has been successfully scheduled, and ${renderScheduledString(
+          successMsg: `The ${reportType} Order Report has been successfully scheduled, and ${renderScheduledString_(
             frequency
           )}`,
         });
@@ -511,7 +543,8 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
       />
       <div className="scheduler-selection-container">
         {getSelectedIds(ListInputItemOptions.tags)[0] ||
-        !_.isEmpty(cfaNames) ? (
+        !_.isEmpty(cfaNames) ||
+        !_.isEmpty(customerNames) ? (
           <>
             <div
               style={{
@@ -577,7 +610,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
           </div>
         ) : null}
 
-        {!_.isEmpty(cfaNames) ? (
+        {!_.isEmpty(cfaNames) && reportType === 'CFA' ? (
           <div
             style={{
               ...globalStyles.displayFlex,
@@ -631,8 +664,64 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
           </div>
         ) : null}
 
+
+      {!_.isEmpty(customerNames) && reportType === 'Customer' ? (
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenter,
+              ...globalStyles.mT16,
+              ...globalStyles.mB16,
+            }}
+          >
+            <div
+              style={{
+                ...theme.fontConfig.regular,
+                ...globalStyles.font12,
+                color: '#626F86',
+                ...globalStyles.mR16,
+              }}
+            >
+              Customers:
+            </div>
+            {!_.isEmpty(customerNames) ? (
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                }}
+              >
+                {customerNames?.map((customer) => (
+                  <div
+                    className="scheduler-filter-card"
+                    style={{ ...globalStyles.mR8 }}
+                  >
+                    <Avatar size={24} cfa={true} title={customer} />
+                    <div
+                      style={{
+                        ...theme.fontConfig.regular,
+                        ...globalStyles.font14,
+                        ...globalStyles.mL6,
+                      }}
+                    >
+                      {' '}
+                      {customer}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div
+                style={{ ...theme.fontConfig.regular, ...globalStyles.font14 }}
+              >{`<Not-Applied>`}</div>
+            )}
+          </div>
+        ) : null}
+
         {getSelectedIds(ListInputItemOptions.tags)[0] ||
-        !_.isEmpty(cfaNames) ? (
+        !_.isEmpty(cfaNames) ||
+        !_.isEmpty(customerNames) ? (
           <div
             style={{
               color: '#33A7E8',

@@ -14,7 +14,6 @@ export function ReportsTableLayout(props: IReportsTableLayout) {
         flex: 1,
         borderRadius: 4,
         overflow: 'hidden',
-        margin: 8,
         height: '100%',
       }}
     >

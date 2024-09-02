@@ -75,6 +75,12 @@ export const OrderByCFAReportScreen: React.FC<
         dateSelectionRange={{ dateSelectionRange, setDateSelectionRange }}
         lastUpdateAt={lastUpdatedAt ?? '-'}
         reportType={'CFA'}
+        calendar={{
+          dateSelectionRange: dateSelectionRange,
+          setDateSelectionRange: setDateSelectionRange,
+          open: openCalender,
+          setOpen: setOpenCalender,
+        }}
       />
       <div
         style={{
@@ -97,7 +103,6 @@ export const OrderByCFAReportScreen: React.FC<
             right={[
               'search',
               'filter',
-              'calendar',
               'scheduler',
               'break',
               'pagination',
@@ -139,12 +144,7 @@ export const OrderByCFAReportScreen: React.FC<
               placeholderText: 'Search by Product Title, SKU Code',
             }}
             filter={{ listInputItemOptions: filters }}
-            calendar={{
-              dateSelectionRange: dateSelectionRange,
-              setDateSelectionRange: setDateSelectionRange,
-              open: openCalender,
-              setOpen: setOpenCalender,
-            }}
+    
           />
         </div>
         <AppliedSmartFilterView

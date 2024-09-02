@@ -19,11 +19,13 @@ import { useErpInvoiceView } from '../hooks/use-erp-invoice-view';
 interface InvoicesProps {
   onContinue: () => any;
   uploadBatchId: string;
+  isLastPage: boolean;
 }
 
 export const Invoices: React.FC<InvoicesProps> = ({
   uploadBatchId,
   onContinue,
+  isLastPage,
 }) => {
   const { theme } = useContext(ThemeContext);
   const [params] = useSearchParams();
@@ -99,7 +101,11 @@ export const Invoices: React.FC<InvoicesProps> = ({
                   mappedValue: mappedValue,
                 }}
                 firstButtonText={
-                  erpBatchStatus === 'COMPLETED' ? 'Done' : undefined
+                  erpBatchStatus === 'COMPLETED'
+                    ? isLastPage
+                      ? 'Done'
+                      : 'Next'
+                    : undefined
                 }
                 onClickFirstButton={onContinue}
                 secondButtonText={
@@ -107,7 +113,9 @@ export const Invoices: React.FC<InvoicesProps> = ({
                     ? undefined
                     : updateRecordAPIResponse?.isLoading
                     ? 'Please Wait...'
-                    : 'Done'
+                    : isLastPage
+                    ? 'Done'
+                    : 'Confirm & Continue'
                 }
                 onClickSecondButton={onConfirm}
               />
@@ -121,6 +129,8 @@ export const Invoices: React.FC<InvoicesProps> = ({
                 secondButtonText={
                   erpBatchStatus === 'COMPLETED'
                     ? undefined
+                    : isLastPage
+                    ? 'Done'
                     : 'Confirm & Continue'
                 }
                 onClickSecondButton={isModalBtnDisable ? null : onConfirm}

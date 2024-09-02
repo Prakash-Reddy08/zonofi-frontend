@@ -92,7 +92,7 @@ export const ChatActionSendPriceListDrawer: React.FC<
   const [isGlobal, setIsGlobal] = React.useState(false);
 
   const [selectedPriceListItem, setSelectedPriceItem] = useState<
-  PriceListItemForPayload[]
+    PriceListItemForPayload[]
   >([]);
 
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
@@ -101,6 +101,8 @@ export const ChatActionSendPriceListDrawer: React.FC<
   const onCloseActionDrawer = () => {
     setCurrentStep(0);
     setSelectedPriceItem([]);
+    setIsGlobal(false);
+    setNotes('');
     dispatch(closeChatActionDrawer());
   };
 
@@ -131,11 +133,6 @@ export const ChatActionSendPriceListDrawer: React.FC<
     }
   }, [postBotMessageAPIResponse]);
 
-  console.log(
-    selectedPriceListItem,
-    searchPriceListAPIResponse,
-    '============================================>'
-  );
 
   return (
     <DrawerWrapperNew onClose={onCloseActionDrawer} open={actionDrawer?.open}>
@@ -146,7 +143,7 @@ export const ChatActionSendPriceListDrawer: React.FC<
         <SendPriceListHeader
           priceStateData={priceStateData}
           onChange={onChange}
-          onCloseActionDrawer = {onCloseActionDrawer}
+          onCloseActionDrawer={onCloseActionDrawer}
           currentStep={currentStep}
           setCurrentStep={setCurrentStep}
         />

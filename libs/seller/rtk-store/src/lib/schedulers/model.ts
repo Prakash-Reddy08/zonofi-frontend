@@ -13,7 +13,7 @@ export interface CreateSchedulerRequest {
   filters?: {
     filter: string;
     type: string;
-    value: string[];
+    value: string[] | string | boolean;
     name: string[];
   }[];
   recepientIds: {
@@ -34,6 +34,7 @@ export interface CreateSchedulerResponse {
 
 export interface SchedulersRequest {
   sellerWorkspaceId: string;
+  isSeller?: boolean;
   reportId: string;
 }
 

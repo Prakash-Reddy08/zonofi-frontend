@@ -17,7 +17,7 @@ import {
   ReportsTableLayout,
   ReportList,
   SchedulerDrawer,
-  ViewScheduler
+  ViewScheduler,
 } from 'commerce/reports-stack';
 import { SHARED_SVGS } from '@zonofi/shared';
 
@@ -78,6 +78,12 @@ export const OrderByCustomerReportScreen: React.FC<
         dateSelectionRange={{ dateSelectionRange, setDateSelectionRange }}
         lastUpdateAt={lastUpdatedAt ?? '-'}
         reportType={'Customer'}
+        calendar={{
+          dateSelectionRange: dateSelectionRange,
+          setDateSelectionRange: setDateSelectionRange,
+          open: openCalender,
+          setOpen: setOpenCalender,
+        }}
       />
       <div
         style={{
@@ -97,7 +103,14 @@ export const OrderByCustomerReportScreen: React.FC<
         >
           <CustomHeader
             left={['heading']}
-            right={['search', 'filter', 'calendar', 'scheduler', 'break', 'pagination']}
+            right={[
+              'search',
+              'filter',
+              'calendar',
+              'scheduler',
+              'break',
+              'pagination',
+            ]}
             heading={{
               text: 'Products',
             }}
@@ -123,8 +136,8 @@ export const OrderByCustomerReportScreen: React.FC<
               setPageSize: onSelectPage,
             }}
             onScheduleOpen={() => {
-              setSelectedSchedule(undefined)
-              setViewSchedulersDrawerOpen(true)
+              setSelectedSchedule(undefined);
+              setViewSchedulersDrawerOpen(true);
             }}
             search={{
               renderSearchCard: renderSearchCard,
@@ -205,7 +218,7 @@ export const OrderByCustomerReportScreen: React.FC<
           setSelectedSchedule={setSelectedSchedule}
           setSuccessModal={setSuccessModal}
         />
-         <SuccessModal
+        <SuccessModal
           open={successModal.open}
           onClose={() => {
             setSuccessModal({ ...successModal, open: false });
@@ -220,7 +233,7 @@ export const OrderByCustomerReportScreen: React.FC<
                   marginBottom: '18px',
                 }}
               >
-              {successModal.heading}
+                {successModal.heading}
               </span>
               <span
                 style={{
