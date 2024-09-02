@@ -132,7 +132,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           globalStyles.flexRowAlCenterJcSpaceBetn,
           globalStyles.pH16,
           globalStyles.pT16,
-          globalStyles.pB20,
+          globalStyles.pB12,
           showBorderBottom && globalStyles.borderBWith1,
           {
             marginTop: insets.top,
@@ -262,7 +262,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
             {onAddIconClick && (
               <TouchableOpacity
                 activeOpacity={0.7}
-                style={[globalStyles.flexRowAlCenter, globalStyles.gap8]}
+                style={[globalStyles.flexRowAlCenter, globalStyles.gap4]}
                 onPress={() => onAddIconClick?.()}
               >
                 <SVGS.PlusIconBlack />
@@ -274,7 +274,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                     },
                   ]}
                 >
-                  Add
+                  {Strings.ADD}
                 </Text>
               </TouchableOpacity>
             )}

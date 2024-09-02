@@ -796,7 +796,7 @@ export const OrderDetailsEditScreen: React.FC<
           !isDaybook &&
           handleReorderClick
         }
-        onMenuOptionClick={isRenderFooter && onMenuOptionClick}
+        onMenuOptionClick={!isRenderFooter && onMenuOptionClick}
         //  onSearchClick={showSearchModal}
       />
       <FlashList
