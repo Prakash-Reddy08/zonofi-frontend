@@ -57,7 +57,6 @@ export const useErpProductView = (
     >
   >();
   const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
-  const [isSkip, setIsSkip] = useState(false);
   const [getProductsPreviewAPI, getProductsPreviewAPIResponse] =
     useLazyGetBulkImportDataQuery();
   const [updateRecordAPI, updateRecordAPIResponse] =
@@ -98,21 +97,6 @@ export const useErpProductView = (
         isConfirmed: true,
       },
     });
-  };
-
-  const onSkip = () => {
-    if (erpBatchStatus === 'COMPLETED') {
-      onContinue();
-    } else {
-      setIsSkip(true);
-      updateRecordAPI({
-        uploadBatchId,
-        body: [],
-        params: {
-          isConfirmed: false,
-        },
-      });
-    }
   };
 
   const verifyAndUpdate = (editedRecord: BulkImportDataRecord) => {
@@ -542,20 +526,30 @@ export const useErpProductView = (
   }, [editedRecords, getProductsPreviewAPIResponse]);
 
   const firstButtonText = useMemo(() => {
-    return erpBatchStatus === 'COMPLETED'
+    return erpBatchStatus === 'COMPLETED' ||
+      getProductsPreviewAPIResponse?.data?.status === 'SKIPPED'
       ? 'Next'
-      : isSkip
-      ? 'Please wait...'
       : 'Skip';
-  }, [erpBatchStatus, isSkip]);
+  }, [erpBatchStatus, getProductsPreviewAPIResponse]);
 
   const secondButtonText = useMemo(() => {
-    return erpBatchStatus === 'COMPLETED'
+    return erpBatchStatus === 'COMPLETED' ||
+      getProductsPreviewAPIResponse?.data?.status === 'SKIPPED'
       ? undefined
       : isLastPage
       ? 'Done'
       : 'Confirm & Continue';
-  }, [erpBatchStatus, isLastPage]);
+  }, [erpBatchStatus, isLastPage, getProductsPreviewAPIResponse]);
+
+  const progressBar = useMemo(() => {
+    return erpBatchStatus === 'COMPLETED' ||
+      getProductsPreviewAPIResponse?.data?.records?.length === 0
+      ? undefined
+      : {
+          totalValue: getProductsPreviewAPIResponse?.data?.records?.length,
+          mappedValue: mappedValue,
+        };
+  }, [erpBatchStatus, getProductsPreviewAPIResponse, mappedValue]);
 
   useEffect(() => {
     if (uploadBatchId) {
@@ -591,7 +585,6 @@ export const useErpProductView = (
   useEffect(() => {
     if (updateRecordAPIResponse?.isSuccess) {
       setOpenConfirmationModal(false);
-      setIsSkip(false);
       onContinue();
     } else if (updateRecordAPIResponse?.isError) {
       dispatch(
@@ -617,8 +610,6 @@ export const useErpProductView = (
     columns,
     getColumnData,
     mappedValue,
-    isSkip,
-    onSkip,
     openProductListDrawer,
     setOpenProductListDrawer,
     openConfirmationModal,
@@ -631,5 +622,6 @@ export const useErpProductView = (
     updateRecordAPIResponse,
     firstButtonText,
     secondButtonText,
+    progressBar,
   };
 };

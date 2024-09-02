@@ -507,11 +507,12 @@ export const useErpCustomerView = (
       getCustomersPreviewAPIResponse?.data?.status === 'SKIPPED'
       ? 'Next'
       : 'Skip';
-  }, [erpBatchStatus]);
+  }, [erpBatchStatus, getCustomersPreviewAPIResponse]);
 
   const secondButtonText = useMemo(() => {
     return erpBatchStatus === 'COMPLETED' ||
-      getCustomersPreviewAPIResponse?.data?.records?.length === 0
+      getCustomersPreviewAPIResponse?.data?.records?.length === 0 ||
+      getCustomersPreviewAPIResponse?.data?.status === 'SKIPPED'
       ? undefined
       : isLastPage
       ? 'Done'
