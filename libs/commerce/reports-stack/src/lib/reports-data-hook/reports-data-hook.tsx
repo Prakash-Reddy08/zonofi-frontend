@@ -10,6 +10,7 @@ import {
   useCustomerCfaReportMutation,
   Scheduler,
 } from '@zonofi/seller-rtk-store';
+import { ToastType } from '@zonofi/commerce-design-system';
 import {
   Theme,
   ThemeContext,
@@ -51,6 +52,14 @@ interface reportData {
   reportsData: any[];
 }
 
+
+export interface TostMsg {
+  toast: boolean;
+  toastType: ToastType;
+  msg: string;
+  title: string;
+}
+
 interface ReportDataHookReturnInterface {
   lastUpdatedAt: string;
   dateSelectionRange: any;
@@ -86,7 +95,10 @@ interface ReportDataHookReturnInterface {
   setSelectedSchedule: (val: Scheduler | undefined) => void;
   setSuccessModal: React.Dispatch<successModal>;
   successModal: successModal;
+  setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>
+  toastMsg: TostMsg
 }
+
 
 export function useReportsDataHook(
   props: IReportsDataHookProps
@@ -124,7 +136,12 @@ export function useReportsDataHook(
     open: false,
   });
 
-  console.log('appliedFilters', appliedFilters);
+  const [toastMsg, setToastMsg] = useState<TostMsg>({
+    toast: false,
+    toastType: ToastType.WARNING,
+    title: '',
+    msg: '',
+  });
 
   const dateSelectionRange_ = {
     dateSelectionRange: dateSelectionRange,
@@ -371,5 +388,7 @@ export function useReportsDataHook(
     selectedSchedule,
     setSuccessModal,
     successModal,
+    setToastMsg,
+    toastMsg,
   };
 }

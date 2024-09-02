@@ -1,6 +1,7 @@
 import {
   AppliedSmartFilterView,
   CustomHeader,
+  Toast,
 } from '@zonofi/seller-design-system';
 import {
   dispatch,
@@ -63,6 +64,8 @@ export const OrderByCFAReportScreen: React.FC<
     selectedSchedule,
     setSuccessModal,
     successModal,
+    setToastMsg,
+    toastMsg,
   } = useReportsDataHook({
     reportType: 'CFA',
   });
@@ -100,13 +103,7 @@ export const OrderByCFAReportScreen: React.FC<
         >
           <CustomHeader
             left={['heading']}
-            right={[
-              'search',
-              'filter',
-              'scheduler',
-              'break',
-              'pagination',
-            ]}
+            right={['search', 'filter', 'scheduler', 'break', 'pagination']}
             heading={{
               text: 'Products',
             }}
@@ -144,7 +141,6 @@ export const OrderByCFAReportScreen: React.FC<
               placeholderText: 'Search by Product Title, SKU Code',
             }}
             filter={{ listInputItemOptions: filters }}
-    
           />
         </div>
         <AppliedSmartFilterView
@@ -199,6 +195,7 @@ export const OrderByCFAReportScreen: React.FC<
           selectedSchedule={selectedSchedule}
           setViewSchedulersDrawerOpen={setViewSchedulersDrawerOpen}
           setSuccessModal={setSuccessModal}
+          setToastMsg={setToastMsg}
         />
         <ViewScheduler
           setDrawerOpen={setViewSchedulersDrawerOpen}
@@ -208,8 +205,18 @@ export const OrderByCFAReportScreen: React.FC<
           setCreateScheduleDrawerOpen={setDrawerOpen}
           setSelectedSchedule={setSelectedSchedule}
           setSuccessModal={setSuccessModal}
+          toastData={() => (
+            <Toast
+              open={toastMsg.toast}
+              setToast={() =>
+                setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
+              }
+              title={toastMsg.title}
+              description={toastMsg.msg}
+              toastType={toastMsg.toastType}
+            />
+          )}
         />
-
         <SuccessModal
           open={successModal.open}
           onClose={() => {
