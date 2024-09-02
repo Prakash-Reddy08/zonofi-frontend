@@ -76,7 +76,7 @@ export const OrderTagModal = React.forwardRef(
 
     const isTagsEmpty = !tags.length;
     const isSearchNotFound =
-      !searchedSelectedTags.length && !searchedUnSelectedTags.length
+      !searchedSelectedTags.length && !searchedUnSelectedTags.length;
     // methods
     const onClearSearch = () => {
       dispatch(updateSearchKey(''));
