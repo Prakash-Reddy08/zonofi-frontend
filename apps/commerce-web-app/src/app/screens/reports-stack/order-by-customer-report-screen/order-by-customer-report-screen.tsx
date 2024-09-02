@@ -109,7 +109,6 @@ export const OrderByCustomerReportScreen: React.FC<
             right={[
               'search',
               'filter',
-              'calendar',
               'scheduler',
               'break',
               'pagination',
