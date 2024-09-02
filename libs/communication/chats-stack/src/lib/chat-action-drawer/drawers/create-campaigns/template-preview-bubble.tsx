@@ -197,6 +197,7 @@ export function TemplatePreviewBubble(props: ITemplatePreviewBubbleProps) {
           alignItems: 'flex-end',
           marginLeft: '4px',
           marginBottom: '8px',
+          marginTop: '100%',
         }}
         ref={null}
         envelope={envelope}
