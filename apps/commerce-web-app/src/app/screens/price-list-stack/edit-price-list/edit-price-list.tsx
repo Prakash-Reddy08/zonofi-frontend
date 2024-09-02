@@ -136,10 +136,10 @@ export const EditPriceList = () => {
         name: details.name,
         code: details.code,
         startDate: details?.startDate
-          ? moment(details?.startDate).format('DD/MM/YYYY')
+          ? moment(details?.startDate).utc().format('DD/MM/YYYY')
           : '-',
         endDate: details?.endDate
-          ? moment(details?.endDate).format('DD/MM/YYYY')
+          ? moment(details?.endDate).utc().format('DD/MM/YYYY')
           : '-',
       });
       setCfaNames(allCfalNames);

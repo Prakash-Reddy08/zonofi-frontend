@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { MessageActions } from '../message-actions';
 import {
   AvatarVariant,
@@ -26,6 +26,8 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
   } = theme;
   const ref = useRef<HTMLDivElement>(null);
   const { messageCount, getMessageCount } = useGetTotalMessageCount();
+
+  const [isHover, setIsHover] = useState(false);
 
   const {
     deleted,

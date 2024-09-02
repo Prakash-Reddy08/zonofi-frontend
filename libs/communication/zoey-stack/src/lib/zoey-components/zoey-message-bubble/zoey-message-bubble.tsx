@@ -5,7 +5,7 @@ import { MessageType } from '@zonofi/seller-rtk-store';
 import { ZoeyReminderCard } from '../zoey-reminder-card/zoey-reminder-card';
 import _ from 'lodash';
 import { displayDateTime, MessagePayload } from '@zonofi/common';
-import { isOwnMessage } from '@zonofi/chats-web';
+import { isOwnMessage } from '@zonofi/chats-common';
 
 interface ZoeyMessageBubbleProps {
   message: MessagePayload;

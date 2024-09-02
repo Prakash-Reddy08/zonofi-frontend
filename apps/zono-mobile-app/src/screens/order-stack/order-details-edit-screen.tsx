@@ -53,6 +53,7 @@ import React, { useMemo } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { OrderStackNavProps } from '../../navigation';
 import { camelCase, isUndefined, startCase } from 'lodash';
+import moment from 'moment';
 
 export const OrderDetailsEditScreen: React.FC<
   OrderStackNavProps<'OrderDetailsScreen'>
@@ -104,7 +105,12 @@ export const OrderDetailsEditScreen: React.FC<
   const showOrderLineDetailModal = () => {
     orderDetailsEditModalGroupRef?.current?.showOrderLineDetailModal();
   };
-
+  const showOrderSummaryModal = () => {
+    orderDetailsEditModalGroupRef?.current?.showOrderSummaryModal();
+  };
+  const showOrderTagModal = () => {
+    orderDetailsEditModalGroupRef?.current?.showOrderTagModal();
+  };
   // local, redux state
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -137,13 +143,9 @@ export const OrderDetailsEditScreen: React.FC<
     'sales_order_accept',
   ]);
 
-  const subHeaderText = startCase(
-    camelCase(
-      isDistributor
-        ? selectedPrincipal?.spaceName || ''
-        : orderDetailsSummary?.customerName || ''
-    )
-  );
+  const subHeaderText = orderDetailsSummary?.createdDate
+    ? moment(orderDetailsSummary.createdDate).format('Do MMMM hh:mm A')
+    : '';
 
   const allowEdit = React.useMemo(() => {
     if (isDistributor) {
@@ -711,7 +713,11 @@ export const OrderDetailsEditScreen: React.FC<
         <ListShimmerLoader paddingTop={16} listItemCount={1} />
       ) : (
         <>
-          <OrderDetailSummaryCard data={orderDetailsSummary} />
+          <OrderDetailSummaryCard
+            data={orderDetailsSummary}
+            onPressTags={showOrderTagModal}
+            isShowSummary={!isRenderFooter}
+          />
           {Boolean(editLines?.length) && (
             <Text
               style={[
@@ -747,6 +753,7 @@ export const OrderDetailsEditScreen: React.FC<
         isSubmitOrder={isSubmitOrder}
         onAcceptOrder={onAcceptOrder}
         disabled={false}
+        onShowOrderSummary={showOrderSummaryModal}
       />
     );
   };
@@ -767,6 +774,9 @@ export const OrderDetailsEditScreen: React.FC<
     dispatch(closeChatActionDrawer());
   };
 
+  const onMenuOptionClick = () => {
+    setMoreOptionsOpen(!moreOptionsOpen);
+  };
   return (
     <View
       style={[
@@ -786,8 +796,8 @@ export const OrderDetailsEditScreen: React.FC<
           !isDaybook &&
           handleReorderClick
         }
-        onMenuOptionClick={() => setMoreOptionsOpen(!moreOptionsOpen)}
-        onSearchClick={showSearchModal}
+        onMenuOptionClick={!isRenderFooter && onMenuOptionClick}
+        //  onSearchClick={showSearchModal}
       />
       <FlashList
         data={isLoading ? [] : editLines}
@@ -838,6 +848,8 @@ export const OrderDetailsEditScreen: React.FC<
         orderDiscountType={orderDiscountType}
         selectedLine={selectedLine}
         orderSummary={orderDetailsSummary}
+        orderId={currentOrderId}
+        getOrder={getOrder}
       />
       <MoreOptionTootlip
         showToolTip={moreOptionsOpen}

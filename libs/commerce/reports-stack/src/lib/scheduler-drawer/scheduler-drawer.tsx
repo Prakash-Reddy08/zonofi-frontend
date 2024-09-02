@@ -456,7 +456,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
       sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
       ...(selectedSchedule ? { schedulerId: selectedSchedule.id } : {}),
       filters: [
-        ...(getSelectedIds(ListInputItemOptions.cfaReports)
+        ...(!_.isEmpty(getSelectedIds(ListInputItemOptions.cfaReports))
           ? [
               {
                 filter: 'cfaIds',
@@ -466,7 +466,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
               },
             ]
           : []),
-        ...(getSelectedIds(ListInputItemOptions.tags)
+        ...(!_.isEmpty(getSelectedIds(ListInputItemOptions.tags))
           ? [
               {
                 filter: 'slot',
@@ -481,7 +481,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
             ]
           : []),
 
-        ...(getSelectedIds(ListInputItemOptions.cfaCustomers)
+        ...(!_.isEmpty(getSelectedIds(ListInputItemOptions.cfaCustomers))
           ? [
               {
                 filter: 'customer',
@@ -538,6 +538,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
           resetFilters();
           setDrawerOpen(false);
         }}
+        resetFilters={resetFilters}
         reportType={reportType}
         setViewSchedulersDrawerOpen={setViewSchedulersDrawerOpen}
       />
@@ -664,8 +665,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
           </div>
         ) : null}
 
-
-      {!_.isEmpty(customerNames) && reportType === 'Customer' ? (
+        {!_.isEmpty(customerNames) && reportType === 'Customer' ? (
           <div
             style={{
               ...globalStyles.displayFlex,
@@ -739,6 +739,38 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
           </div>
         ) : null}
 
+        {_.isEmpty(getSelectedIds(ListInputItemOptions.tags)) &&
+          _.isEmpty(cfaNames) &&
+          _.isEmpty(customerNames) && (
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexColumn,
+              }}
+            >
+              <div
+                style={{ ...theme.fontConfig.regular, ...globalStyles.font14 }}
+              >
+                No filters Applied
+              </div>
+              <div
+                style={{
+                  color: '#33A7E8',
+                  ...theme.fontConfig.semiBold,
+                  ...globalStyles.font14,
+                  textDecoration: 'underline',
+                  cursor: 'pointer',
+                  ...globalStyles.mT12,
+                }}
+                onClick={() => {
+                  setDrawerOpen(false);
+                }}
+              >
+                Change Filter
+              </div>
+            </div>
+          )}
+
         <div
           style={{
             ...theme.fontConfig.semiBold,
@@ -811,6 +843,16 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
                         maxHeight: 378,
                         marginBottom: 20,
                       },
+                    },
+                  }}
+                  sx={{
+                    height: 44,
+                    borderRadius: '6px',
+                    ...theme.fontConfig.regular,
+                    '& .MuiSelect-select': {
+                      height: '44px',
+                      display: 'flex',
+                      alignItems: 'center',
                     },
                   }}
                   style={{

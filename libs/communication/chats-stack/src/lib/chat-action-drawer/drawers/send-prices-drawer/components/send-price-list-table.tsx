@@ -213,6 +213,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
           ...theme.fontConfig.regular,
           fontSize: fontSize || '14px',
           color: '#1D1D22',
+          textTransform: 'capitalize',
         }}
       >
         {text}
@@ -469,7 +470,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
       setPageNo(1);
       productListApiCall();
     }
-  }, [sortDirection, appliedFilters]);
+  }, [sortDirection, appliedFilters, searchPriceListAPIResponse]);
 
   useEffect(() => {
     if (customerProductsAPIResponse.isSuccess) {

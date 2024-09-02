@@ -39,7 +39,7 @@ import {
   getPresignedUrl,
   useGetChannelDetails,
   usePublishMessage,
-} from '@zonofi/chats-native';
+} from '@zonofi/chats-common';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { MessagePayload, MessageType, UploadToS3 } from '@zonofi/common';
 import { v4 as uuidv4 } from 'uuid';

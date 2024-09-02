@@ -1,4 +1,8 @@
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import {
+  BottomSheetModal,
+  BottomSheetView,
+  useBottomSheetDynamicSnapPoints,
+} from '@gorhom/bottom-sheet';
 import { ComOrderDataLine } from '@zonofi/seller-rtk-store';
 import { BottomSheetModalWrapper, Tag, Text } from '../../common';
 import React, { Ref } from 'react';
@@ -21,9 +25,17 @@ interface Props {
 export const OrderLineDetailModal = React.forwardRef(
   (props: Props, ref: Ref<BottomSheetModal>) => {
     const { orderLine } = props;
+    const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
+    const {
+      animatedHandleHeight,
+      animatedSnapPoints,
+      animatedContentHeight,
+      handleContentLayout,
+    } = useBottomSheetDynamicSnapPoints(snapPoints);
     const onClose = () => {
       ref?.current.close();
     };
+
     const isDiscountApplied = Boolean(orderLine?.lineDiscount?.discount);
     const isPercentDiscount =
       orderLine?.lineDiscount?.discountType === 'percent';
@@ -39,112 +51,122 @@ export const OrderLineDetailModal = React.forwardRef(
     return (
       <BottomSheetModalWrapper
         ref={ref}
-        snapPoints={['35%']}
+        snapPoints={animatedSnapPoints}
+        handleHeight={animatedHandleHeight}
+        contentHeight={animatedContentHeight}
         onBackdropPress={onClose}
       >
-        <ThreeVerticalSectionsCard
-          containerStyles={[
-            globalStyles.gap12,
-            globalStyles.mH16,
-            globalStyles.borderWidth1,
-            { borderColor: colors['lightTheme'].cloudedPearl },
+        <BottomSheetView
+          onLayout={handleContentLayout}
+          style={[
+            globalStyles.flex1,
+            { backgroundColor: colors['lightTheme'].white },
           ]}
-          firstSection={
-            <View style={[globalStyles.gap12]}>
-              <View style={globalStyles.gap4}>
-                {!isEmpty(orderLine?.promotionNames) && (
-                  <View
+        >
+          <ThreeVerticalSectionsCard
+            containerStyles={[
+              globalStyles.gap12,
+              globalStyles.mH16,
+              globalStyles.borderWidth1,
+              { borderColor: colors['lightTheme'].cloudedPearl },
+            ]}
+            firstSection={
+              <View style={[globalStyles.gap12]}>
+                <View style={globalStyles.gap4}>
+                  {!isEmpty(orderLine?.promotionNames) && (
+                    <View
+                      style={[
+                        globalStyles.flexRow,
+                        globalStyles.flexWrap,
+                        globalStyles.gap4,
+                      ]}
+                    >
+                      {uniq(orderLine.promotionNames)?.map((promotionName) => (
+                        <Tag
+                          containerStyle={[
+                            globalStyles.alignSelfFlexStart,
+                            globalStyles.gap2,
+                          ]}
+                          variant="small"
+                          iconLeft={<SVGS.PromotionPurple />}
+                          backgroundColor={colors['lightTheme'].classicPurple}
+                          text={promotionName}
+                          textColor={colors['lightTheme'].lightPurple}
+                        />
+                      ))}
+                    </View>
+                  )}
+                  <Text
                     style={[
-                      globalStyles.flexRow,
-                      globalStyles.flexWrap,
-                      globalStyles.gap4,
+                      globalStyles.ttHovesDemiBold16,
+                      { color: colors['lightTheme'].primaryTextBlack },
                     ]}
                   >
-                    {uniq(orderLine.promotionNames)?.map((promotionName) => (
-                      <Tag
-                        containerStyle={[
-                          globalStyles.alignSelfFlexStart,
-                          globalStyles.gap2,
-                        ]}
-                        variant="small"
-                        iconLeft={<SVGS.PromotionPurple />}
-                        backgroundColor={colors['lightTheme'].classicPurple}
-                        text={promotionName}
-                        textColor={colors['lightTheme'].lightPurple}
-                      />
-                    ))}
-                  </View>
-                )}
-                <Text
-                  style={[
-                    globalStyles.ttHovesDemiBold16,
-                    { color: colors['lightTheme'].primaryTextBlack },
-                  ]}
-                >
-                  {orderLine?.title}
-                </Text>
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium12,
-                    { color: colors['lightTheme'].textSecondary },
-                  ]}
-                >
-                  {Strings.PACK_SIZE} {orderLine?.packSize}
-                </Text>
+                    {orderLine?.title}
+                  </Text>
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium12,
+                      { color: colors['lightTheme'].textSecondary },
+                    ]}
+                  >
+                    {Strings.PACK_SIZE} {orderLine?.packSize}
+                  </Text>
+                </View>
+                <View style={globalStyles.flexRowAlStartJcSpaceBetn}>
+                  <HeaderWithSub
+                    containerStyle={globalStyles.flex1}
+                    header={Strings.PTS}
+                    sub={getFormattedAmount(orderLine?.price)}
+                  />
+                  <HeaderWithSub
+                    containerStyle={globalStyles.flex1}
+                    header={Strings.QUANTITY}
+                    sub={orderLine?.quantity?.toString() || '0'}
+                  />
+                  <HeaderWithSub
+                    containerStyle={globalStyles.flex1}
+                    header={Strings.GROSS_AMOUNT}
+                    sub={getFormattedAmount(
+                      Number(orderLine?.total || 0) -
+                        Number(orderLine?.lineTax || 0)
+                    )}
+                  />
+                </View>
               </View>
+            }
+            secondSection={
               <View style={globalStyles.flexRowAlStartJcSpaceBetn}>
                 <HeaderWithSub
                   containerStyle={globalStyles.flex1}
-                  header={Strings.PTS}
-                  sub={getFormattedAmount(orderLine?.price)}
+                  header={Strings.SCHEMES.slice(0, -1)}
+                  subColor={colors['lightTheme'].limeGreen}
+                  sub={`- ${getFormattedAmount(discount)}`}
                 />
                 <HeaderWithSub
                   containerStyle={globalStyles.flex1}
-                  header={Strings.QUANTITY}
-                  sub={orderLine?.quantity?.toString() || '0'}
+                  header={Strings.TAX}
+                  subColor={colors['lightTheme'].danger}
+                  sub={`+ ${getFormattedAmount(
+                    Number(orderLine?.lineTax || '0')
+                  )}`}
                 />
                 <HeaderWithSub
                   containerStyle={globalStyles.flex1}
-                  header={Strings.GROSS_AMOUNT}
+                  header={Strings.TOTAL_AMNT.slice(0, -2)}
                   sub={getFormattedAmount(
-                    Number(orderLine?.total || 0) -
-                      Number(orderLine?.lineTax || 0)
+                    orderLine?.discountedTotal || orderLine?.total || 0
                   )}
                 />
               </View>
-            </View>
-          }
-          secondSection={
-            <View style={globalStyles.flexRowAlStartJcSpaceBetn}>
-              <HeaderWithSub
-                containerStyle={globalStyles.flex1}
-                header={Strings.SCHEMES.slice(0, -1)}
-                subColor={colors['lightTheme'].limeGreen}
-                sub={`- ${getFormattedAmount(discount)}`}
-              />
-              <HeaderWithSub
-                containerStyle={globalStyles.flex1}
-                header={Strings.TAX}
-                subColor={colors['lightTheme'].danger}
-                sub={`+ ${getFormattedAmount(
-                  Number(orderLine?.lineTax || '0')
-                )}`}
-              />
-              <HeaderWithSub
-                containerStyle={globalStyles.flex1}
-                header={Strings.TOTAL_AMNT.slice(0, -2)}
-                sub={getFormattedAmount(
-                  orderLine?.discountedTotal || orderLine?.total || 0
-                )}
-              />
-            </View>
-          }
-          thirdSection={
-            isDiscountApplied && (
-              <LineDiscountDetails data={orderLine} isEdit={false} />
-            )
-          }
-        />
+            }
+            thirdSection={
+              isDiscountApplied && (
+                <LineDiscountDetails data={orderLine} isEdit={false} />
+              )
+            }
+          />
+        </BottomSheetView>
       </BottomSheetModalWrapper>
     );
   }

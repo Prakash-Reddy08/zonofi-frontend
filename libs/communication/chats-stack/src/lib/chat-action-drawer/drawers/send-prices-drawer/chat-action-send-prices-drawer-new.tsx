@@ -164,6 +164,8 @@ export const ChatActionSendPriceListDrawer: React.FC<
             isGlobal={isGlobal}
             setIsGlobal={setIsGlobal}
             notes={notes}
+            expiryDate={expiryDate}
+            selectedPriceListItem={selectedPriceListItem}
             setNotes={setNotes}
             onChangeDate={(date) => {
               setExpiryDate(date);
@@ -172,6 +174,7 @@ export const ChatActionSendPriceListDrawer: React.FC<
         )}
         {selectedPriceListItem?.length > 0 && (
           <SendPriceListFooter
+            currentStep={currentStep}
             numberOfSelectedProducts={selectedPriceListItem?.length}
             onContinue={() => {
               currentStep < 2 && setCurrentStep(currentStep + 1);

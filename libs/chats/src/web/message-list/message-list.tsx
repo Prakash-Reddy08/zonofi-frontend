@@ -115,21 +115,14 @@ export const MessageList: React.FC<MessageListProps> = ({
               hasNonDeletedMessages(msgList) && (
                 <React.Fragment key={date}>
                   {renderMessageList(msgList)}
-                  <div className="dateSeparator">
-                    <div
-                      className="dateSeparator__line"
-                      style={{ background: theme.text.secondary }}
-                    />
-                    <div
-                      className="dateSeparator__text"
-                      style={chatStyles.fontRegular12Secondary}
-                    >
-                      {displayDateTime(date, 'date')}
-                    </div>
-                    <div
-                      className="dateSeparator__line"
-                      style={{ background: theme.text.secondary }}
-                    />
+                  <div
+                    className="dateSeparator comms-font-size-regular"
+                    style={{
+                      ...chatStyles.fontMedium16Secondary,
+                      borderColor: theme.text.secondary,
+                    }}
+                  >
+                    {displayDateTime(date, 'date')}
                   </div>
                 </React.Fragment>
               )
