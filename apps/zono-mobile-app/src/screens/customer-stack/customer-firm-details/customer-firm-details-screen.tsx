@@ -23,6 +23,7 @@ import {
   useLazySearchCustomerQuery,
   updateErrorMessage,
   dispatch,
+  updateSellerCustomerDetails,
 } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
 import { isEmpty, isNull, isUndefined } from 'lodash';
@@ -81,7 +82,11 @@ export const CustomerFirmDetailsScreen: React.FC<
         inviteId: String(getSellerCustomer?.inviteId),
         includeInactive: true,
         includeCFA: true,
-      });
+      })
+        .unwrap()
+        .then((data) => {
+          dispatch(updateSellerCustomerDetails(data));
+        });
     }
   }, [createCustomerAPIResponse]);
 
@@ -101,11 +106,11 @@ export const CustomerFirmDetailsScreen: React.FC<
         senderWorkspaceId: workspaceId,
         phone:
           section === 'details'
-            ? '091' + handleValue(data.companyPhone1.slice(4))
+            ? '091' + handleValue(data.companyPhone1)
             : (getSellerCustomer?.invite?.phone as string),
         ...(section === 'details'
           ? !isEmpty(data.companyPhone2)
-            ? { phone2: '091' + handleValue(data.companyPhone2.slice(4)) }
+            ? { phone2: '091' + handleValue(data.companyPhone2) }
             : {}
           : !isEmpty(getSellerCustomer?.invite?.phone2)
           ? { phone2: getSellerCustomer?.invite?.phone2 }
@@ -115,7 +120,7 @@ export const CustomerFirmDetailsScreen: React.FC<
             ? {
                 name: handleValue(data.spaceName),
                 companyName: handleValue(data.companyName),
-                telephone: '091' + handleValue(data.companyPhone1.slice(4)),
+                telephone: '091' + handleValue(data.companyPhone1),
                 email: handleValue(data.companyEmail),
                 CSTNumber: handleValue(data.cstnumber),
                 gstin: handleValue(data.gstin),
@@ -258,6 +263,14 @@ export const CustomerFirmDetailsScreen: React.FC<
         Strings.GST_IN,
         FirmDetailsFieldErrors.GST_INVALID
       );
+    } else if (
+      !isEmpty(newCustomer.customerDetails.postalCode) &&
+      newCustomer.customerDetails.postalCode.length < 6
+    ) {
+      return setErrorMessage(
+        Strings.POST_CODE,
+        FirmDetailsFieldErrors.POST_INVALID
+      );
     } else {
       return true;
     }
@@ -304,6 +317,7 @@ export const CustomerFirmDetailsScreen: React.FC<
               data: selectedItems,
             });
           }}
+          screen="editCustomer"
         />
         <FloatingButton
           iconComponent={
