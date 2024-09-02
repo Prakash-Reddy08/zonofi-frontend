@@ -9,19 +9,7 @@ import {
 } from '@zonofi/zono-app';
 import { Divider } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
-
-interface CfaData {
-  showDivision: boolean;
-  id: number;
-  supplierName: string;
-  divisionData: DivisionItem[];
-}
-
-interface DivisionItem {
-  id: number;
-  name: string;
-  isSelected: boolean;
-}
+import { CfaData, DivisionItem } from '@zonofi/seller-rtk-store';
 
 interface CFAPreviewRenderItemProps {
   item: CfaData;

@@ -2,13 +2,7 @@ import React from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import { Text, colors, globalStyles } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
-
-interface DivisionItem {
-  id: number;
-  name: string;
-  isSelected?: boolean;
-  assignedToCustomer?: boolean;
-}
+import { DivisionItem } from '@zonofi/seller-rtk-store';
 
 interface DivisionItemViewProps {
   item: DivisionItem;
@@ -39,8 +33,8 @@ export const DivisionItemView: React.FC<DivisionItemViewProps> = ({
           globalStyles.flexRowAlCenter,
           {
             backgroundColor: isSelected
-              ? colors['lightTheme'].background
-              : colors['lightTheme'].cerulean,
+              ? colors['lightTheme'].cerulean
+              : colors['lightTheme'].background,
           },
         ]}
       >
@@ -49,8 +43,8 @@ export const DivisionItemView: React.FC<DivisionItemViewProps> = ({
             globalStyles.ttHovesMedium13,
             {
               color: isSelected
-                ? colors['lightTheme'].secondaryTextBlack
-                : colors['lightTheme'].brandiesBlue,
+                ? colors['lightTheme'].brandiesBlue
+                : colors['lightTheme'].secondaryTextBlack,
             },
           ]}
         >
@@ -63,8 +57,8 @@ export const DivisionItemView: React.FC<DivisionItemViewProps> = ({
               name={isSelected ? 'x-circle' : 'plus-circle'}
               color={
                 isSelected
-                  ? colors['lightTheme'].secondaryTextBlack
-                  : colors['lightTheme'].brandiesBlue
+                  ? colors['lightTheme'].brandiesBlue
+                  : colors['lightTheme'].secondaryTextBlack
               }
               size={14}
             />
