@@ -56,7 +56,6 @@ export const useErpCustomerView = (
     editingRecord: null,
   });
   const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
-  const [isSkip, setIsSkip] = useState(false);
   const [getCustomersPreviewAPI, getCustomersPreviewAPIResponse] =
     useLazyGetBulkImportDataQuery();
   const [updateRecordAPI, updateRecordAPIResponse] =
@@ -99,21 +98,6 @@ export const useErpCustomerView = (
         isConfirmed: true,
       },
     });
-  };
-
-  const onSkip = () => {
-    if (erpBatchStatus === 'COMPLETED') {
-      onContinue();
-    } else {
-      setIsSkip(true);
-      updateRecordAPI({
-        uploadBatchId,
-        body: [],
-        params: {
-          isConfirmed: false,
-        },
-      });
-    }
   };
 
   const verifyAndUpdate = (editedRecord: BulkImportDataRecord) => {
@@ -518,36 +502,31 @@ export const useErpCustomerView = (
     })?.length;
   }, [getCustomersPreviewAPIResponse, editedRecords]);
 
-  const disableConfirmBtn = useMemo(() => {
-    // let processedAnyRecord = true;
-    // for (let item of getCustomersPreviewAPIResponse?.data?.records || []) {
-    //   if (editedRecords[item?.id]) {
-    //     item = editedRecords[item?.id];
-    //   }
-    //   if (item?.toBeProcessed) {
-    //     processedAnyRecord = false;
-    //     break;
-    //   }
-    // }
-    // return processedAnyRecord;
-    return false;
-  }, [editedRecords, getCustomersPreviewAPIResponse]);
-
   const firstButtonText = useMemo(() => {
-    return erpBatchStatus === 'COMPLETED'
+    return erpBatchStatus === 'COMPLETED' ||
+      getCustomersPreviewAPIResponse?.data?.status === 'SKIPPED'
       ? 'Next'
-      : isSkip
-      ? 'Please wait...'
       : 'Skip';
-  }, [erpBatchStatus, isSkip]);
+  }, [erpBatchStatus]);
 
   const secondButtonText = useMemo(() => {
-    return erpBatchStatus === 'COMPLETED'
+    return erpBatchStatus === 'COMPLETED' ||
+      getCustomersPreviewAPIResponse?.data?.records?.length === 0
       ? undefined
       : isLastPage
       ? 'Done'
       : 'Confirm & Continue';
-  }, [erpBatchStatus, isLastPage]);
+  }, [erpBatchStatus, isLastPage, getCustomersPreviewAPIResponse]);
+
+  const progressBar = useMemo(() => {
+    return erpBatchStatus === 'COMPLETED' ||
+      getCustomersPreviewAPIResponse?.data?.records?.length === 0
+      ? undefined
+      : {
+          totalValue: getCustomersPreviewAPIResponse?.data?.records?.length,
+          mappedValue: mappedValue,
+        };
+  }, [erpBatchStatus, getCustomersPreviewAPIResponse, mappedValue]);
 
   useEffect(() => {
     if (uploadBatchId) {
@@ -565,10 +544,8 @@ export const useErpCustomerView = (
   useEffect(() => {
     if (updateRecordAPIResponse?.isSuccess) {
       setOpenConfirmationModal(false);
-      setIsSkip(false);
       onContinue();
     } else if (updateRecordAPIResponse?.isError) {
-      setIsSkip(false);
       dispatch(
         showToast({
           canDisplay: true,
@@ -610,13 +587,10 @@ export const useErpCustomerView = (
     columns,
     getData,
     mappedValue,
-    isSkip,
-    onSkip,
     openCustomerListDrawer,
     setOpenCustomerListDrawer,
     openConfirmationModal,
     setOpenConfirmationModal,
-    disableConfirmBtn,
     onSelectCustomer,
     ConfirmModalContent,
     isModalBtnDisable,
@@ -624,5 +598,6 @@ export const useErpCustomerView = (
     updateRecordAPIResponse,
     firstButtonText,
     secondButtonText,
+    progressBar,
   };
 };
