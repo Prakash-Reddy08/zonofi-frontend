@@ -131,8 +131,7 @@ export const OrderTagModal = React.forwardRef(
 
     // side effects
     React.useEffect(() => {
-      console.log('orderTags => ', orderTags);
-      if (orderTags.length) {
+      if (orderTags?.length) {
         setSelectedTags(orderTags);
       }
     }, [orderTags]);
