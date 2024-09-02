@@ -41,6 +41,7 @@ export const useCatalogueScreen = () => {
     skuCount: undefined,
     totalQuantity: undefined,
   });
+  const [isPageLoading, setIsPageLoading] = useState(false);
   const [pageNo, setPageNo] = useState(1);
   const [categories, setCategories] = useState<CategoryFilterItem[]>([]);
   const [selectedCategories, setSelectedCategories] = useState<
@@ -63,10 +64,12 @@ export const useCatalogueScreen = () => {
       if (
         reachedBottom &&
         !listProductsAPIResponse?.isLoading &&
-        !getCartAPIResponse?.isLoading
+        !getCartAPIResponse?.isLoading &&
+        !isPageLoading
       ) {
         console.log('reached');
         setPageNo(pageNo + 1);
+        setIsPageLoading(true);
       }
     }
   };
@@ -376,6 +379,7 @@ export const useCatalogueScreen = () => {
         });
       }
     }
+    setIsPageLoading(false);
   }, [listProductsAPIResponse]);
 
   useEffect(() => {
