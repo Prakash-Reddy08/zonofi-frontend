@@ -10,15 +10,19 @@ import { Text } from './text';
 import { AnimatedTextInput } from './animated-text-input';
 import { RowInputFields } from './row-input-fields';
 import { InputField } from './input-field';
+import {
+  clearErrorMessage,
+  dispatch,
+  getFieldError,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 interface FirmSectionProps {
   data: any[];
   editMode: boolean;
   setEditMode: (editMode: boolean) => void;
   onSave: (updatedData: any, title?: string) => void;
-  fieldError?: any;
   setFieldState: (state: any) => void;
-  setErrorMessage?: (key: string, msg: string) => void;
   state: any;
   title: string;
   buttonTitle?: string;
@@ -35,9 +39,7 @@ export const FirmSection = ({
   editMode,
   setEditMode,
   onSave,
-  fieldError,
   setFieldState,
-  setErrorMessage,
   state,
   title,
   buttonTitle,
@@ -51,10 +53,11 @@ export const FirmSection = ({
   const inputRef = useRef<AnimatedTextInputRef>();
 
   const handleSave = () => {
-    setEditMode(false);
     onSave(state, title);
   };
 
+  const fieldErrors = useAppSelector(getFieldError);
+  
   return (
     <View>
       <Text
@@ -134,7 +137,9 @@ export const FirmSection = ({
                         ...prev,
                         [option?.field]: text,
                       }));
-                      setErrorMessage?.(option?.field, '');
+                      if (text) {
+                        dispatch(clearErrorMessage(option?.field));
+                      }
                     }}
                     maxLength={undefined}
                     containerStyle={[globalStyles.width100]}
@@ -145,8 +150,8 @@ export const FirmSection = ({
                     textFontStyle={globalStyles.ttHovesMedium16}
                   />
                 </View>
-                {fieldError?.[option?.field]?.isShow &&
-                  fieldError?.[option?.field]?.msg && (
+                {fieldErrors?.[option?.field]?.isShow &&
+                  fieldErrors?.[option?.field]?.msg && (
                     <View style={[globalStyles.pH20]} key={`error-${index}`}>
                       <Text
                         style={[
@@ -154,7 +159,7 @@ export const FirmSection = ({
                           globalStyles.ttHovesMedium14,
                         ]}
                       >
-                        {fieldError?.[option?.field]?.msg}
+                        {fieldErrors?.[option?.field]?.msg}
                       </Text>
                     </View>
                   )}

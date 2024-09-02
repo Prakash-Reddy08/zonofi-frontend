@@ -32,7 +32,7 @@ import {
   ListInputItemOptions,
   useGetCfaProductsListMutation,
 } from '@zonofi/seller-rtk-store';
-import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
+import { COMMS_SVGS } from '../../assets';
 import { TextInput } from '../../text-input';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {

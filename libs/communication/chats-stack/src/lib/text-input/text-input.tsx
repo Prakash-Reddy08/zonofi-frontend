@@ -1,4 +1,3 @@
-import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import React, {
   ChangeEvent,
   useRef,
@@ -13,6 +12,7 @@ import Picker from '@emoji-mart/react';
 import { useOuterClick } from '../helpers';
 import './text-input.scss';
 import { ThemeContext } from '@zonofi/shared';
+import { COMMS_SVGS } from '../assets';
 
 interface TextInputProps {
   className: string;
@@ -48,7 +48,7 @@ export const TextInput: React.FC<TextInputProps> = ({
   const handleInputChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
     try {
       const { value: newText } = event.target;
-      onInputChange(newText);
+      onInputChange && onInputChange(newText);
       event.target.style.height = 'auto';
       event.target.style.height = event.target.scrollHeight + 'px';
     } catch (e) {
@@ -72,7 +72,7 @@ export const TextInput: React.FC<TextInputProps> = ({
     (emoji: { native: string }) => {
       try {
         if (!('native' in emoji)) return;
-        onInputChange(initialText + emoji.native);
+        onInputChange && onInputChange(initialText + emoji.native);
         setEmojiPickerShown(false);
         if (inputRef.current) inputRef.current.focus();
       } catch (e) {
@@ -88,7 +88,7 @@ export const TextInput: React.FC<TextInputProps> = ({
       input?.setAttribute('rows', String(rows));
       input.style.height = 'auto';
     }
-  }, [initialText]);
+  }, [initialText, rows]);
 
   return (
     <div className="pn-input">

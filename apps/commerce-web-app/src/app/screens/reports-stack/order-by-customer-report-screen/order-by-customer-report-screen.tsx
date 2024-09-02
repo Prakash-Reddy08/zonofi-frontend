@@ -17,11 +17,12 @@ import {
   ReportsTableLayout,
   ReportList,
   SchedulerDrawer,
-  ViewScheduler
+  ViewScheduler,
 } from 'commerce/reports-stack';
 import { SHARED_SVGS } from '@zonofi/shared';
 
 import React from 'react';
+import { SuccessModal } from '@zonofi/commerce-common';
 
 interface OrderByCustomerReportScreenProps {}
 
@@ -59,6 +60,10 @@ export const OrderByCustomerReportScreen: React.FC<
     reportId,
     setViewSchedulersDrawerOpen,
     viewSchedulersDrawerOpen,
+    setSelectedSchedule,
+    selectedSchedule,
+    setSuccessModal,
+    successModal,
   } = useReportsDataHook({
     reportType: 'Customer',
   });
@@ -73,6 +78,12 @@ export const OrderByCustomerReportScreen: React.FC<
         dateSelectionRange={{ dateSelectionRange, setDateSelectionRange }}
         lastUpdateAt={lastUpdatedAt ?? '-'}
         reportType={'Customer'}
+        calendar={{
+          dateSelectionRange: dateSelectionRange,
+          setDateSelectionRange: setDateSelectionRange,
+          open: openCalender,
+          setOpen: setOpenCalender,
+        }}
       />
       <div
         style={{
@@ -92,7 +103,14 @@ export const OrderByCustomerReportScreen: React.FC<
         >
           <CustomHeader
             left={['heading']}
-            right={['search', 'filter', 'calendar', 'scheduler', 'break', 'pagination']}
+            right={[
+              'search',
+              'filter',
+              'calendar',
+              'scheduler',
+              'break',
+              'pagination',
+            ]}
             heading={{
               text: 'Products',
             }}
@@ -118,7 +136,8 @@ export const OrderByCustomerReportScreen: React.FC<
               setPageSize: onSelectPage,
             }}
             onScheduleOpen={() => {
-              setViewSchedulersDrawerOpen(true)
+              setSelectedSchedule(undefined);
+              setViewSchedulersDrawerOpen(true);
             }}
             search={{
               renderSearchCard: renderSearchCard,
@@ -186,7 +205,9 @@ export const OrderByCustomerReportScreen: React.FC<
           drawerOpen={drawerOpen}
           reportType={'Customer'}
           reportId={reportId}
+          selectedSchedule={selectedSchedule}
           setViewSchedulersDrawerOpen={setViewSchedulersDrawerOpen}
+          setSuccessModal={setSuccessModal}
         />
         <ViewScheduler
           setDrawerOpen={setViewSchedulersDrawerOpen}
@@ -194,6 +215,41 @@ export const OrderByCustomerReportScreen: React.FC<
           reportType={'Customer'}
           reportId={reportId}
           setCreateScheduleDrawerOpen={setDrawerOpen}
+          setSelectedSchedule={setSelectedSchedule}
+          setSuccessModal={setSuccessModal}
+        />
+        <SuccessModal
+          open={successModal.open}
+          onClose={() => {
+            setSuccessModal({ ...successModal, open: false });
+          }}
+          successMessage={
+            <>
+              <span
+                style={{
+                  ...theme.fontConfig.semiBold,
+                  fontSize: '20px',
+                  color: '#414854',
+                  marginBottom: '18px',
+                }}
+              >
+                {successModal.heading}
+              </span>
+              <span
+                style={{
+                  ...theme.fontConfig.regular,
+                  fontSize: '16px',
+                  color: '#414854',
+                }}
+              >
+                {successModal.successMsg}
+              </span>
+            </>
+          }
+          buttonText={'Done'}
+          onButtonPress={() => {
+            setSuccessModal({ ...successModal, open: false });
+          }}
         />
       </ReportsTableLayout>
     </ReportsBaseLayout>

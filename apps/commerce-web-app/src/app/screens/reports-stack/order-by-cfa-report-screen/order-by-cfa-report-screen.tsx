@@ -19,6 +19,7 @@ import {
   SchedulerDrawer,
   ViewScheduler,
 } from 'commerce/reports-stack';
+import { SuccessModal } from '@zonofi/commerce-common';
 
 import React from 'react';
 
@@ -58,6 +59,10 @@ export const OrderByCFAReportScreen: React.FC<
     reportId,
     setViewSchedulersDrawerOpen,
     viewSchedulersDrawerOpen,
+    setSelectedSchedule,
+    selectedSchedule,
+    setSuccessModal,
+    successModal,
   } = useReportsDataHook({
     reportType: 'CFA',
   });
@@ -70,6 +75,12 @@ export const OrderByCFAReportScreen: React.FC<
         dateSelectionRange={{ dateSelectionRange, setDateSelectionRange }}
         lastUpdateAt={lastUpdatedAt ?? '-'}
         reportType={'CFA'}
+        calendar={{
+          dateSelectionRange: dateSelectionRange,
+          setDateSelectionRange: setDateSelectionRange,
+          open: openCalender,
+          setOpen: setOpenCalender,
+        }}
       />
       <div
         style={{
@@ -89,7 +100,13 @@ export const OrderByCFAReportScreen: React.FC<
         >
           <CustomHeader
             left={['heading']}
-            right={['search', 'filter', 'calendar', 'scheduler', 'break', 'pagination']}
+            right={[
+              'search',
+              'filter',
+              'scheduler',
+              'break',
+              'pagination',
+            ]}
             heading={{
               text: 'Products',
             }}
@@ -115,7 +132,7 @@ export const OrderByCFAReportScreen: React.FC<
               setPageSize: onSelectPage,
             }}
             onScheduleOpen={() => {
-              setViewSchedulersDrawerOpen(true)
+              setViewSchedulersDrawerOpen(true);
             }}
             search={{
               renderSearchCard: renderSearchCard,
@@ -127,12 +144,7 @@ export const OrderByCFAReportScreen: React.FC<
               placeholderText: 'Search by Product Title, SKU Code',
             }}
             filter={{ listInputItemOptions: filters }}
-            calendar={{
-              dateSelectionRange: dateSelectionRange,
-              setDateSelectionRange: setDateSelectionRange,
-              open: openCalender,
-              setOpen: setOpenCalender,
-            }}
+    
           />
         </div>
         <AppliedSmartFilterView
@@ -141,6 +153,7 @@ export const OrderByCFAReportScreen: React.FC<
               <div
                 className="schedule-report-button"
                 onClick={() => {
+                  setSelectedSchedule(undefined);
                   setDrawerOpen(true);
                 }}
               >
@@ -183,7 +196,9 @@ export const OrderByCFAReportScreen: React.FC<
           drawerOpen={drawerOpen}
           reportType={'CFA'}
           reportId={reportId}
+          selectedSchedule={selectedSchedule}
           setViewSchedulersDrawerOpen={setViewSchedulersDrawerOpen}
+          setSuccessModal={setSuccessModal}
         />
         <ViewScheduler
           setDrawerOpen={setViewSchedulersDrawerOpen}
@@ -191,6 +206,42 @@ export const OrderByCFAReportScreen: React.FC<
           reportType={'CFA'}
           reportId={reportId}
           setCreateScheduleDrawerOpen={setDrawerOpen}
+          setSelectedSchedule={setSelectedSchedule}
+          setSuccessModal={setSuccessModal}
+        />
+
+        <SuccessModal
+          open={successModal.open}
+          onClose={() => {
+            setSuccessModal({ ...successModal, open: false });
+          }}
+          successMessage={
+            <>
+              <span
+                style={{
+                  ...theme.fontConfig.semiBold,
+                  fontSize: '20px',
+                  color: '#414854',
+                  marginBottom: '18px',
+                }}
+              >
+                {successModal.heading}
+              </span>
+              <span
+                style={{
+                  ...theme.fontConfig.regular,
+                  fontSize: '16px',
+                  color: '#414854',
+                }}
+              >
+                {successModal.successMsg}
+              </span>
+            </>
+          }
+          buttonText={'Done'}
+          onButtonPress={() => {
+            setSuccessModal({ ...successModal, open: false });
+          }}
         />
       </ReportsTableLayout>
     </ReportsBaseLayout>

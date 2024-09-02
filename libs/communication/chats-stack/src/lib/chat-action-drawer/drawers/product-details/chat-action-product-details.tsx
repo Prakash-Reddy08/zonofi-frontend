@@ -11,7 +11,7 @@ import {
 import { ThemeContext } from '@zonofi/shared';
 import React, { useEffect, useState } from 'react';
 import './product-details.scss';
-import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
+import { COMMS_SVGS } from '../../../assets';
 import _ from 'lodash';
 import { Details } from './details';
 import { OtherInfo } from './other-info';

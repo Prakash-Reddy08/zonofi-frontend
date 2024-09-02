@@ -196,7 +196,10 @@ export const useErpProductView = (
   const renderCheckbox = (item: BulkImportDataRecord, disabled: boolean) => {
     let onCheck = undefined;
     let opacity = 0.5;
-    if (erpBatchStatus !== 'COMPLETED' && item?.mapping_status !== 'EXISTING') {
+    if (
+      erpBatchStatus !== 'COMPLETED'
+      //  && item?.mapping_status !== 'EXISTING'
+    ) {
       onCheck = () => toggleSelection(item);
       opacity = 1;
     }

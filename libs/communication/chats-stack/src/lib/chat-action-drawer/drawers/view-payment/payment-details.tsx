@@ -4,11 +4,8 @@ import {
   TexWithTruncate,
   ThemeContext,
   getLedgerDocType,
-  globalStyles,
 } from '@zonofi/shared';
 import React, { useEffect, useRef, useState } from 'react';
-import _ from 'lodash';
-import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import {
   getConfigByTableKey,
   useAppSelector,
@@ -16,6 +13,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { currencyFormat } from '@zonofi/common';
+import { COMMS_SVGS } from '../../../assets';
 
 interface PaymentDetailsProps {
   filteredData: PaymentInvoiceMap[];

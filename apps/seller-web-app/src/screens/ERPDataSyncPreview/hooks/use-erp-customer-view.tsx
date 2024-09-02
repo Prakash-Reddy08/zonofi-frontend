@@ -1,5 +1,6 @@
 import {
   BulkImportDataRecord,
+  BulkRecordMappingStatus,
   CustomerData,
   ERPMappingSuggested,
   ErrorVariants,
@@ -9,7 +10,13 @@ import {
   useLazyGetBulkImportDataQuery,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import React, { useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { ERPDataSyncCustomersConfig } from '../configs/customers';
 import {
   DropDown,
@@ -31,6 +38,15 @@ export const useErpCustomerView = (
   const [editedRecords, setEditedRecords] = useState<
     Record<string, BulkImportDataRecord>
   >({});
+  const [originalStatuses, setOriginalStatuses] = useState<
+    Record<
+      string,
+      {
+        status: BulkRecordMappingStatus;
+        criteria: string;
+      }
+    >
+  >();
   const [openCustomerListDrawer, setOpenCustomerListDrawer] = useState<{
     open: boolean;
     editingRecord: BulkImportDataRecord;
@@ -189,7 +205,10 @@ export const useErpCustomerView = (
   const renderCheckbox = (item: BulkImportDataRecord) => {
     let onCheck = undefined;
     let opacity = 0.5;
-    if (erpBatchStatus !== 'COMPLETED' && item?.mapping_status !== 'EXISTING') {
+    if (
+      erpBatchStatus !== 'COMPLETED'
+      // && item?.mapping_status !== 'EXISTING'
+    ) {
       onCheck = () => toggleSelection(item);
       opacity = 1;
     }
@@ -217,6 +236,8 @@ export const useErpCustomerView = (
         case 'PHONE_NUMBER':
         case 'DISTRIBUTOR_PHONE':
           return 'Phone Number';
+        case 'DISTRIBUTOR_EMAIL':
+          return 'Distributor Email';
         case 'DISTRIBUTOR_CODE':
           return 'Distributor Code';
         case 'FIRM_NAME':
@@ -288,9 +309,9 @@ export const useErpCustomerView = (
       original_mapping_status: temp?.mapping_status,
       mapping_selected: selectedCustomerInviteId,
       mapping_criteria: {
-        criteria: null,
+        criteria: originalStatuses[recordToUpdateTo?.id]?.criteria,
       },
-      mapping_status: null,
+      mapping_status: originalStatuses[recordToUpdateTo?.id]?.status,
     };
     verifyAndUpdate(temp);
   };
@@ -543,7 +564,26 @@ export const useErpCustomerView = (
     }
   }, [updateRecordAPIResponse]);
 
+  useEffect(() => {
+    if (getCustomersPreviewAPIResponse?.isSuccess) {
+      let temp = {};
+      getCustomersPreviewAPIResponse?.data?.records?.forEach((item) => {
+        temp[item?.id] = {
+          status: item?.mapping_status,
+          criteria: item?.mapping_criteria?.criteria,
+        };
+      });
+      setOriginalStatuses((prevState) => {
+        return {
+          ...prevState,
+          ...temp,
+        };
+      });
+    }
+  }, [getCustomersPreviewAPIResponse]);
+
   console.log('editedRecords: ', editedRecords);
+  console.log('originalStatuses: ', originalStatuses);
 
   return {
     pageNo,

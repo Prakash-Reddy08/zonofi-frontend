@@ -25,13 +25,11 @@ interface FirmLicense {
 
 interface CustomerFirmDetailsViewProps {
   onFirmSaveDetails: (item: any) => void;
-  fieldError?: any;
-  setErrorMessage?: (key: string, msg: string) => void;
 }
 
 export const CustomerFirmDetailsView: React.FC<
   CustomerFirmDetailsViewProps
-> = ({ onFirmSaveDetails, fieldError, setErrorMessage }) => {
+> = ({ onFirmSaveDetails }) => {
   const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
 
   const [firmDetailsState, setFirmdetails] = useState<FirmDetails>();
@@ -188,10 +186,8 @@ export const CustomerFirmDetailsView: React.FC<
             key={index}
             data={section.data}
             editMode={section.editMode}
-            setErrorMessage={setErrorMessage}
             setEditMode={section.setEditMode}
             onSave={onSaveDetails}
-            fieldError={fieldError}
             setFieldState={section.setFieldState}
             title={section.title}
             buttonTitle={section.buttonTitle}

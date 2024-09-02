@@ -66,7 +66,7 @@ const OrderEditScreenLayout: React.FC<Props> = ({
 }) => {
   const { theme } = useContext(ThemeContext);
   const [params] = useSearchParams();
-  const fromCampaign = params?.get('from') === 'campaign';
+  const fromScreen = params?.get('from');
 
   // Drawer Find Product start
   // const { window } = props;
@@ -100,7 +100,6 @@ const OrderEditScreenLayout: React.FC<Props> = ({
   useEffect(() => {
     let quantityMapData = {};
     orderData?.lines?.forEach((item) => {
-      console.log('item: ', item);
       if (item?.poFileLineId) {
         quantityMapData[item?.poFileLineId] = item?.quantity;
       } else {
@@ -109,8 +108,6 @@ const OrderEditScreenLayout: React.FC<Props> = ({
     });
     setQuantityMap({ ...quantityMapData });
   }, [orderData]);
-
-  console.log('quantityMap: ', quantityMap);
 
   return (
     <div
@@ -230,7 +227,7 @@ const OrderEditScreenLayout: React.FC<Props> = ({
             >
               {orderData?.lines?.length} items
             </span>
-            {!fromCampaign && (
+            {fromScreen === 'catalog' && (
               <span
                 style={{
                   fontSize: '15px',

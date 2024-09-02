@@ -41,6 +41,7 @@ interface DivisionItem {
 }
 
 interface CfaData {
+  showDivision: boolean;
   fulfillmentLocationCode?: string;
   id: number;
   supplierName: string;
@@ -69,6 +70,7 @@ export const CustomerCFAsPreviewScreen: React.FC<
         { name: Strings.ALL_DIVISIONS, id: 0, isSelected: false },
         ...uniqueDivisions.map((subItem: any) => ({
           ...subItem,
+          showDivision: false,
           isSelected: false,
         })),
       ];
@@ -226,6 +228,15 @@ export const CustomerCFAsPreviewScreen: React.FC<
     setAllCFAsDivisionData(updatedData);
   };
 
+  const onShowDivisionPress = (index: number) => {
+    setAllCFAsDivisionData((prevCfaData) =>
+      prevCfaData.map((cfa, idx) => ({
+        ...cfa,
+        showDivision: idx === index ? !cfa.showDivision : false,
+      }))
+    );
+  };
+
   return (
     <SafeAreaView
       style={[
@@ -277,6 +288,7 @@ export const CustomerCFAsPreviewScreen: React.FC<
             index={index}
             onDivisionPress={onDivisionPress}
             onRemovePress={onRemovePress}
+            handleShowDivisionPress={onShowDivisionPress}
           />
         )}
         keyExtractor={(item) => item.id.toString()}
