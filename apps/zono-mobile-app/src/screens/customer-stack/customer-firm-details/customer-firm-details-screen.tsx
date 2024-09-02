@@ -23,6 +23,7 @@ import {
   useLazySearchCustomerQuery,
   updateErrorMessage,
   dispatch,
+  updateSellerCustomerDetails,
 } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
 import { isEmpty, isNull, isUndefined } from 'lodash';
@@ -81,7 +82,11 @@ export const CustomerFirmDetailsScreen: React.FC<
         inviteId: String(getSellerCustomer?.inviteId),
         includeInactive: true,
         includeCFA: true,
-      });
+      })
+        .unwrap()
+        .then((data) => {
+          dispatch(updateSellerCustomerDetails(data));
+        });
     }
   }, [createCustomerAPIResponse]);
 
