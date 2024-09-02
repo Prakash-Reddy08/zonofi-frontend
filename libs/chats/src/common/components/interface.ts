@@ -53,6 +53,7 @@ export type MessageVariant = 'sender' | 'receiver';
 export interface MessageTemplateProps {
   envelope: MessageEnvelope;
   scrollToItem?: (msgId: string) => void;
+  customStyles?: any;
 }
 
 export interface FileParams {

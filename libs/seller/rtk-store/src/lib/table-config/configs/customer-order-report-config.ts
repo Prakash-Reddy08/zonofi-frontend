@@ -20,7 +20,7 @@ export const customerOrderReportConfig: Record<CfaReportsColumnKey, ColumnConfig
     field: 'component',
   },
   orders: {
-    name: 'orders',
+    name: 'Orders',
     sortField: 'orders',
     alignment: 'flex-end',
   },

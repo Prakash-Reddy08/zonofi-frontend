@@ -33,7 +33,7 @@ export default function SendPriceListHeader(props: SendPriceListHeaderProps) {
             }}
           >
             <COMMS_SVGS.RightArrow
-              style={{ rotate: '180deg', height: '24px' }}
+              style={{ rotate: '180deg', height: '24px', cursor: 'pointer' }}
               width={18}
             />
           </div>

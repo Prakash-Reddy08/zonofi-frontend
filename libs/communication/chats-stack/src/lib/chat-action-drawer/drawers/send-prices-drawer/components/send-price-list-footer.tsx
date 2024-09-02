@@ -2,6 +2,7 @@ import { ThemeContext } from '@zonofi/shared';
 import * as React from 'react';
 
 export interface SendPriceListFooterProps {
+  currentStep: number;
   numberOfSelectedProducts: number;
   onContinue: () => void;
 }
@@ -28,7 +29,7 @@ export default function SendPriceListFooter(props: SendPriceListFooterProps) {
             // onCloseActionDrawer();
           }}
         >
-          Continue
+          {props.currentStep === 2 ? 'Sand Prices' : 'Continue'}
         </button>
       </div>
     </div>

@@ -23,7 +23,8 @@ import 'react-pulse-dot/dist/index.css';
 import { Hoverable } from 'react-native-web-hover';
 import { orderTags } from './threads-side-panel-header';
 import { displayDateTime, titleTruncate } from '@zonofi/common';
-import { Avatar, useGetChannelDetails } from '@zonofi/chats-web';
+import { Avatar } from '@zonofi/chats-web';
+import { useGetChannelDetails } from '@zonofi/chats-common';
 
 interface IThreadsTab {
   tab: ThreadListItem;

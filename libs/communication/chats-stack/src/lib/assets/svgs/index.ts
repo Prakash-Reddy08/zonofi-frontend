@@ -64,14 +64,14 @@ import { ReactComponent as ThreadOrangeBg } from './thread.svg';
 import { ReactComponent as DateSkyBg } from './date.svg';
 import { ReactComponent as FileBlue } from './file-blue.svg';
 import { ReactComponent as ReplaceIcon } from './replace.svg';
-import { ReactComponent as AirplaneOutline} from './airplane-outline.svg'
+import { ReactComponent as AirplaneOutline } from './airplane-outline.svg';
 import { Environment } from '@zonofi/shared';
 import Expired from './expired.svg';
 import Active from './active.svg';
 import ComingSoon from './comming-soon.svg';
 import { ReactComponent as PaymentIcon } from './payment.svg';
 import { ReactComponent as ZoeyMic } from './zoeyMic.svg';
-import { ReactComponent as CampaignIcon } from './campaign.svg'; 
+import { ReactComponent as CampaignIcon } from './campaign.svg';
 import { ReactComponent as TickCircle } from './tick-circle.svg';
 import { ReactComponent as Globe } from './globe.svg';
 import { ReactComponent as Redirect } from './redirect.svg';
@@ -83,6 +83,7 @@ import { ReactComponent as GreenCircle } from './green-circle.svg';
 import { ReactComponent as RedCircleMinus } from './red-circle-minus.svg';
 import { ReactComponent as GreyTick } from './grey-tick.svg';
 import { getConfigValue } from '@zonofi/common';
+import ZotokCircle from './zotok-circle.svg';
 
 const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
@@ -172,4 +173,5 @@ export const COMMS_SVGS = {
   GreenCircle,
   RedCircleMinus,
   GreyTick,
+  ZotokCircle,
 };

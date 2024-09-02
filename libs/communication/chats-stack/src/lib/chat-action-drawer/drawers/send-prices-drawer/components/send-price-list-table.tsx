@@ -74,6 +74,8 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
     useGetCfaProductsListMutation();
   const [getCustomerDetails, getCustomerDetailsResponse] =
     useLazySearchCustomerQuery();
+  const [stopFurtherPriceListSearches, setStopFurtherPriceListSearches] =
+    useState(false);
 
   const { theme } = React.useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -83,15 +85,16 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
   React.useEffect(() => {
-    searchPriceListAPI({
-      customerId: currentChannel?.customerId || '',
-      sellerWorkspaceId: currentChannel?.sellerWorkspaceId || workspaceId,
-    });
+    if (!stopFurtherPriceListSearches) {
+      searchPriceListAPI({
+        customerId: currentChannel?.customerId || '',
+        sellerWorkspaceId: currentChannel?.sellerWorkspaceId || workspaceId,
+      });
+    }
   }, []);
 
   React.useEffect(() => {
-    console.log('im trying to search', currentChannel, workspaceId);
-    if (currentStep === 1) {
+    if (currentStep === 1 && !stopFurtherPriceListSearches) {
       searchPriceListAPI({
         customerId: currentChannel?.customerId || '',
         sellerWorkspaceId: currentChannel?.sellerWorkspaceId || workspaceId,
@@ -100,6 +103,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
             item.productVariantId.toString()
           ) || [],
       });
+      setStopFurtherPriceListSearches(true);
     }
   }, [currentStep]);
 
@@ -213,6 +217,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
           ...theme.fontConfig.regular,
           fontSize: fontSize || '14px',
           color: '#1D1D22',
+          textTransform: 'capitalize',
         }}
       >
         {text}
@@ -469,7 +474,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
       setPageNo(1);
       productListApiCall();
     }
-  }, [sortDirection, appliedFilters]);
+  }, [sortDirection, appliedFilters, searchPriceListAPIResponse]);
 
   useEffect(() => {
     if (customerProductsAPIResponse.isSuccess) {
@@ -560,7 +565,10 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
   };
 
   return (
-    <>
+    <div
+      className="chat-drawer-main"
+      style={{ display: currentStep !== 2 ? 'flex' : 'none', height: '84%' }}
+    >
       {currentStep === 1 && (
         <div className="info">
           <img alt="info" src={SHARED_SVGS.iconInfo} />
@@ -682,7 +690,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
           />
         )}
       </div>
-    </>
+    </div>
   );
 }
 

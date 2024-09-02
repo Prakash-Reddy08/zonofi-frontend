@@ -19,7 +19,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { MessagePayload } from '@zonofi/common';
-import { usePublishMessage } from '@zonofi/chats-web';
+import { usePublishMessage } from '@zonofi/chats-common';
 
 export const ZoeyFooter: React.FC = () => {
   const { theme } = useContext(ThemeContext);

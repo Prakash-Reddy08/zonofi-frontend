@@ -318,6 +318,7 @@ export interface CustomerCfaReportRequest {
   customerIds?: string[];
   slot?: string;
   searchKey?: string;
+  dispatchFilters?: boolean;
 }
 
 export interface DateSelectionRange {

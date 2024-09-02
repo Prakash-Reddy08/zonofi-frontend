@@ -167,7 +167,8 @@ main.campaigns-container {
      
   }
   .campaigns-list-container {
-    height: 90vh;
+    display: flex;
+    flex: 1;
   }
 
 }
@@ -334,10 +335,13 @@ main.create-campaign-container {
       }
       .content-container {
         display: flex;
+        justify-content: space-between;
+
         .content-left-container {
           display: flex;
           flex-direction: column;
           width: 45%;
+          
           .uploaded-container {
             height: 198px;
             border: 1px solid #dfe0e0;
@@ -388,8 +392,7 @@ main.create-campaign-container {
           display: flex;
           flex-direction: column;
           width: 45%;
-          height: 100%;
-          margin-left: 10%;
+
           .preview-container {
             border-radius: 16px;
             box-shadow: 0px 3px 6px #00000029;

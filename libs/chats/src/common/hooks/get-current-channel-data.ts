@@ -17,7 +17,7 @@ const EMPTY_CUSTOMER_THREAD_MESSAGE =
 const EMPTY_CHANNEL_MESSAGE = 'This is the very beginning of the channel.';
 
 const EMPTY_THREAD_MESSAGE =
-  'This is very beginning of the conversation in this group. Only x members are in this group.';
+  'This is very beginning of the conversation in this group. Only X members are in this group.';
 
 export const useGetCurrentChannelData = () => {
   const channel = useAppSelector(getCurrentChannel);
