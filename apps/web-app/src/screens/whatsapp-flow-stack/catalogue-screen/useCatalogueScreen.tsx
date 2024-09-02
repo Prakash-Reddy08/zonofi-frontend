@@ -281,48 +281,48 @@ export const useCatalogueScreen = () => {
   }, [getCampaignDetailsResponse]);
 
   useEffect(() => {
-    if (getCartAPIResponse) {
-      if (getCartAPIResponse?.isSuccess) {
-        const manualOrder = getCartAPIResponse?.data?.files?.filter(
-          (i) => i?.importSource === 'manual'
-        )?.[0];
-        if (manualOrder && manualOrder?.lines?.length !== 0) {
-          setOrderSummary({
-            orderId: manualOrder?.lines?.[0]?.orderId,
-            skuCount: manualOrder?.skuCount,
-            totalQuantity: manualOrder?.totalItemsCount,
-          });
-          setListData((prevState) => {
-            return prevState?.map((item) => {
-              let isAddedToCart = false;
-              let addedQty = 0;
-              let lineInOrder: LineInOrder = null;
-              isAddedToCart =
-                manualOrder?.lines?.filter(
-                  (line) =>
-                    item?.productVariantId === line?.product?.productVariantId
-                )?.length !== 0;
-              if (isAddedToCart) {
-                let selectedOrder = manualOrder?.lines?.filter(
-                  (line) =>
-                    item?.productVariantId === line?.product?.productVariantId
-                )?.[0];
-                addedQty = selectedOrder?.quantity;
-                lineInOrder = {
-                  quantity: selectedOrder?.quantity,
-                  orderId: selectedOrder?.orderId,
-                  productVariantId: selectedOrder?.product?.productVariantId,
-                };
-              }
-              return {
-                ...item,
-                isAddedToCart: isAddedToCart,
-                addedQty: addedQty,
-                lineInOrder: lineInOrder,
+    if (getCartAPIResponse?.isSuccess && !getCartAPIResponse?.isFetching) {
+      console.log('getCartAPIResponse: ', getCartAPIResponse);
+      const manualOrder = getCartAPIResponse?.data?.files?.filter(
+        (i) => i?.importSource === 'manual'
+      )?.[0];
+      console.log('orderSummary: ', orderSummary);
+      if (manualOrder && manualOrder?.lines?.length !== 0) {
+        setOrderSummary({
+          orderId: manualOrder?.lines?.[0]?.orderId,
+          skuCount: manualOrder?.skuCount,
+          totalQuantity: manualOrder?.totalItemsCount,
+        });
+        setListData((prevState) => {
+          return prevState?.map((item) => {
+            let isAddedToCart = false;
+            let addedQty = 0;
+            let lineInOrder: LineInOrder = null;
+            isAddedToCart =
+              manualOrder?.lines?.filter(
+                (line) =>
+                  item?.productVariantId === line?.product?.productVariantId
+              )?.length !== 0;
+            if (isAddedToCart) {
+              let selectedOrder = manualOrder?.lines?.filter(
+                (line) =>
+                  item?.productVariantId === line?.product?.productVariantId
+              )?.[0];
+              addedQty = selectedOrder?.quantity;
+              lineInOrder = {
+                quantity: selectedOrder?.quantity,
+                orderId: selectedOrder?.orderId,
+                productVariantId: selectedOrder?.product?.productVariantId,
               };
-            });
+            }
+            return {
+              ...item,
+              isAddedToCart: isAddedToCart,
+              addedQty: addedQty,
+              lineInOrder: lineInOrder,
+            };
           });
-        }
+        });
       }
     }
   }, [getCartAPIResponse]);
