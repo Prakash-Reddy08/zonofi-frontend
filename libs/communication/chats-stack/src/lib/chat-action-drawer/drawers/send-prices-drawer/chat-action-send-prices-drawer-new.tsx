@@ -164,6 +164,8 @@ export const ChatActionSendPriceListDrawer: React.FC<
             isGlobal={isGlobal}
             setIsGlobal={setIsGlobal}
             notes={notes}
+            expiryDate={expiryDate}
+            selectedPriceListItem={selectedPriceListItem}
             setNotes={setNotes}
             onChangeDate={(date) => {
               setExpiryDate(date);

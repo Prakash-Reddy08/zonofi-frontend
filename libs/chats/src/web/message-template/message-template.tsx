@@ -21,7 +21,7 @@ import { MessageBody } from './message-body';
 
 const MessageTemplateView = forwardRef(
   (props: MessageTemplateProps, ref: Ref<HTMLDivElement>) => {
-    const { envelope, scrollToItem = () => {} } = props;
+    const { envelope, scrollToItem = () => {}, customStyles } = props;
     const {
       chat: { message: msgTheme },
     } = theme;
@@ -51,7 +51,10 @@ const MessageTemplateView = forwardRef(
       <div
         ref={ref}
         className={`message-template ${variant}`}
-        style={{ background: msgTheme.background[variant] }}
+        style={{
+          ...(customStyles || {}),
+          background: msgTheme.background[variant],
+        }}
       >
         {variant === 'receiver' && (
           <div
