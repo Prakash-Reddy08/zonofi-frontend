@@ -8,6 +8,7 @@ import {
   getWorkspaceId,
   useAppSelector,
   useCustomerCfaReportMutation,
+  Scheduler,
 } from '@zonofi/seller-rtk-store';
 import {
   Theme,
@@ -21,6 +22,12 @@ import moment from 'moment';
 import * as React from 'react';
 import { useState, useEffect } from 'react';
 import ReportSearchCard from '../report-search-card/reports-search-card';
+
+interface successModal {
+  successMsg: string;
+  heading: string;
+  open: boolean;
+}
 
 export interface IReportsDataHookProps {
   reportType: string;
@@ -71,10 +78,14 @@ interface ReportDataHookReturnInterface {
   setSortDirection: (val: string) => void;
   setDrawerOpen: (val: boolean) => void;
   setViewSchedulersDrawerOpen: (val: boolean) => void;
-  viewSchedulersDrawerOpen: boolean
+  viewSchedulersDrawerOpen: boolean;
   drawerOpen: boolean;
   theme: Theme;
   reportId: string;
+  selectedSchedule: Scheduler | undefined;
+  setSelectedSchedule: (val: Scheduler | undefined) => void;
+  setSuccessModal: React.Dispatch<successModal>;
+  successModal: successModal;
 }
 
 export function useReportsDataHook(
@@ -102,10 +113,18 @@ export function useReportsDataHook(
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const [openCalender, setOpenCalender] = useState(false);
-  const [drawerOpen, setDrawerOpen] = useState(false)
-  const [viewSchedulersDrawerOpen, setViewSchedulersDrawerOpen] = useState(false)
-
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [viewSchedulersDrawerOpen, setViewSchedulersDrawerOpen] =
+    useState(false);
   const searchText = useAppSelector(getSearchKey);
+  const [selectedSchedule, setSelectedSchedule] = useState<Scheduler>();
+  const [successModal, setSuccessModal] = useState<successModal>({
+    successMsg: '',
+    heading: '',
+    open: false,
+  });
+
+  console.log('appliedFilters', appliedFilters);
 
   const dateSelectionRange_ = {
     dateSelectionRange: dateSelectionRange,
@@ -171,6 +190,9 @@ export function useReportsDataHook(
       pageSize: pageSize,
       pageNumber: pageNo,
       sortBy: sortBy,
+      dispatchFilters:
+        _.isEmpty(getSelectedIds(ListInputItemOptions.tags)) &&
+        _.isEmpty(getSelectedIds(ListInputItemOptions.cfaCustomers)),
       ...(type === 'search' || type === 'keyEnter'
         ? { searchKey: searchText }
         : {}),
@@ -345,5 +367,9 @@ export function useReportsDataHook(
     setViewSchedulersDrawerOpen,
     viewSchedulersDrawerOpen,
     theme,
+    setSelectedSchedule,
+    selectedSchedule,
+    setSuccessModal,
+    successModal,
   };
 }

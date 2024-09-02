@@ -50,7 +50,7 @@ import {
 import { Toast } from '@zonofi/seller-design-system';
 
 interface ConversationProps {
-  setDetailsDrawer: (val?: boolean) => void;
+  setDetailsDrawer: (val: boolean) => void;
   addCustomerModal?: () => void;
 }
 
@@ -261,11 +261,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
   };
 
   const onOpenDetails = () => {
-    if (isChannel) {
-      setDetailsDrawer(true);
-    } else {
-      setDetailsDrawer();
-    }
+    setDetailsDrawer(true);
   };
 
   const [toastMsg, setToastMsg] = useState<TostMsg>({

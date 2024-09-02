@@ -134,7 +134,6 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
         </div>
         <div style={{ marginTop: 16, marginBottom: 16, width: '100%' }}>
           {Object.entries(contentMap)
-            .slice(threadTypes.includes(currentChannel?.type) ? 1 : 0)
             .map(([key, { title }]) => (
               <Hoverable>
                 {({ hovered }) => {

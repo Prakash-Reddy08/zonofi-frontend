@@ -266,18 +266,19 @@ export const reportsApi = Api.injectEndpoints({
       },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then((response) => {
-          const tags = [
-            {
-              id: '1',
-              name: 'Morning',
-            },
-            {
-              id: '2',
-              name: 'Evening',
-            },
-          ];
+          if (request.dispatchFilters) {
+            const tags = [
+              {
+                id: '1',
+                name: 'Morning',
+              },
+              {
+                id: '2',
+                name: 'Evening',
+              },
+            ];
 
-          const cfas = response?.data?.fulfillments
+            const cfas = response?.data?.fulfillments
             ?.map((x) => ({
               id: x?.cfaIds,
               name: x?.cfaName,
@@ -307,6 +308,7 @@ export const reportsApi = Api.injectEndpoints({
             'name'
           )?.filter((x: any) => x.value);
 
+
           dispatch(
             addListInputItems({
               inputItems: cfaItems,
@@ -319,7 +321,7 @@ export const reportsApi = Api.injectEndpoints({
               key: ListInputItemOptions.cfaCustomers,
             })
           );
-
+          
           const tagsItems = mapDataToInputItems(tags, 'id', 'name')?.filter(
             (x: any) => x.value
           );
@@ -329,6 +331,8 @@ export const reportsApi = Api.injectEndpoints({
               key: ListInputItemOptions.tags,
             })
           );
+
+          }
         });
       },
     }),

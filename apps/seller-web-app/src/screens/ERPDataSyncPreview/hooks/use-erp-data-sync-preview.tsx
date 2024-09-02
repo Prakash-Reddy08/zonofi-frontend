@@ -72,6 +72,7 @@ export const useERPDataSyncPreview = (
         return (
           <Invoices
             onContinue={onContinue}
+            isLastPage={steps?.indexOf(activeStep) === steps?.length - 1}
             uploadBatchId={
               erpBatchDetailsAPIResponse?.records?.filter(
                 (item) => item?.entity === MasterEnum.INVOICE_INBOUND

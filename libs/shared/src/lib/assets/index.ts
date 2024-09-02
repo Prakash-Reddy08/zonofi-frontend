@@ -126,6 +126,7 @@ import UncheckedBox from './svgs/unchecked_checkbox.svg';
 import CalendarIcon from './svgs/calendarIcon.svg';
 import TrashIcon from './svgs/trash_can.svg';
 import EditIcon from './svgs/edit-icon.svg';
+import {ReactComponent as EditIconComponent } from './svgs/edit-icon.svg';
 import CalendarFaded from './svgs/calender-faded.svg';
 import LockIcon from './svgs/lock.svg';
 import DownIcon from './svgs/down-icon.svg';
@@ -199,7 +200,7 @@ import DownloadIcon from './svgs/icon-download.svg';
 import DocumentIcon from './svgs/document-icon.svg';
 import TrendingDown from './svgs/trending-down.svg';
 import ScheduleIcon from './svgs/schedule.svg';
-import SchedulerIcon from './svgs/scheduler.svg';
+import{ ReactComponent as SchedulerIcon }from './svgs/scheduler.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -218,6 +219,7 @@ export const SHARED_SVGS = {
   DownIconComponent: DownIconComponent,
   CalendarFaded: CalendarFaded,
   EditIcon: EditIcon,
+  EditIconComponent: EditIconComponent, 
   TrashIcon: TrashIcon,
   CalendarIcon: CalendarIcon,
   UncheckedBox: UncheckedBox,

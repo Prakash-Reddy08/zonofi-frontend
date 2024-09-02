@@ -59,7 +59,7 @@ export const SchedulerHeader: React.FC<SchedulerHeader> = ({
               style={theme.fontConfig.semiBold}
               className="schedule-report-text"
             >
-              Schedule Report
+              Create Scheduler
             </div>
           </div>
         )}

@@ -142,8 +142,11 @@ export const useCatalogueScreen = () => {
   };
 
   const onSuccess = () => {
+    let from = 'catalog';
+    if (campaignId) from = 'campaign';
+    if (pricelistId) from = 'price-list';
     navigate(
-      `${WEBROUTES.ORDER}/${orderSummary?.orderId?.toString()}?from=campaign`
+      `${WEBROUTES.ORDER}/${orderSummary?.orderId?.toString()}?from=${from}`
     );
   };
 
