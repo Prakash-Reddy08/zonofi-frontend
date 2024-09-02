@@ -8,6 +8,7 @@ import {
   dispatch,
   getSearchKey,
   getSelectedPrincipalAccount,
+  getUserData,
   getWorkspaceId,
   updateSearchKey,
   useAppSelector,
@@ -54,6 +55,7 @@ export const OrderTagModal = React.forwardRef(
 
     // state variables
     const searchKey = useAppSelector(getSearchKey);
+    const userData = useAppSelector(getUserData);
     const workspaceId = useAppSelector(getWorkspaceId);
     const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
     const isDistributor = useGetLoggedInUserType() === 'distributor';
@@ -67,6 +69,15 @@ export const OrderTagModal = React.forwardRef(
     const sellerWorkspaceId = isDistributor
       ? selectedPrincipal.workspaceId
       : workspaceId;
+
+    // permissions and conditions
+    const canTagsApply = !isDistributor;
+    const canTagsEdit = userData?.workspaceRoles?.includes(Strings.ADM);
+
+    const isTagsEmpty = !tags.length;
+    const isSearchNotFound =
+      !searchedSelectedTags.length && !searchedUnSelectedTags.length
+    // methods
     const onClearSearch = () => {
       dispatch(updateSearchKey(''));
     };
@@ -92,6 +103,29 @@ export const OrderTagModal = React.forwardRef(
         sellerWorkspaceId: sellerWorkspaceId,
         id: tagId,
         isArchived: true,
+      });
+    };
+
+    const onUnSelectTag = (tag: Tags) => {
+      applyTag({
+        workspaceId: sellerWorkspaceId,
+        body: {
+          workspaceId: sellerWorkspaceId,
+          orderIds,
+          tagId: tag?.id,
+          toBeRemoved: true,
+        },
+      });
+    };
+
+    const onSelectTag = (tag: Tags) => {
+      applyTag({
+        workspaceId: sellerWorkspaceId,
+        body: {
+          workspaceId: sellerWorkspaceId,
+          orderIds,
+          tagId: tag?.id,
+        },
       });
     };
 
@@ -190,6 +224,7 @@ export const OrderTagModal = React.forwardRef(
               borderColor: colors['lightTheme'].limeGreen,
             },
           ]}
+          disabled={!canTagsApply}
           onPress={() => onPress(tag)}
         >
           <View style={[globalStyles.flexRowAlCenter, globalStyles.gap8]}>
@@ -203,7 +238,7 @@ export const OrderTagModal = React.forwardRef(
               {tag.name}
             </Text>
           </View>
-          {isSelected && (
+          {canTagsEdit && (
             <TouchableOpacity onPress={() => onDeleteTag(tag.id)}>
               <Icon
                 type="antdesign"
@@ -217,33 +252,6 @@ export const OrderTagModal = React.forwardRef(
         </TouchableOpacity>
       );
     };
-
-    const onUnSelectTag = (tag: Tags) => {
-      applyTag({
-        workspaceId: sellerWorkspaceId,
-        body: {
-          workspaceId: sellerWorkspaceId,
-          orderIds,
-          tagId: tag?.id,
-          toBeRemoved: true,
-        },
-      });
-    };
-
-    const onSelectTag = (tag: Tags) => {
-      applyTag({
-        workspaceId: sellerWorkspaceId,
-        body: {
-          workspaceId: sellerWorkspaceId,
-          orderIds,
-          tagId: tag?.id,
-        },
-      });
-    };
-
-    const isTagsEmpty = !tags.length;
-    const isSearchNotFound =
-      !searchedSelectedTags.length && !searchedUnSelectedTags.length;
 
     return (
       <BottomSheetModalWrapper
@@ -294,14 +302,16 @@ export const OrderTagModal = React.forwardRef(
               >
                 {Strings.ADD_TAG}
               </Text>
-              <Text
-                style={[
-                  globalStyles.ttHovesDemiBold16,
-                  { color: colors['lightTheme'].brandiesBlue },
-                ]}
-              >
-                {Strings.DONE}
-              </Text>
+              <TouchableOpacity onPress={onClose}>
+                <Text
+                  style={[
+                    globalStyles.ttHovesDemiBold16,
+                    { color: colors['lightTheme'].brandiesBlue },
+                  ]}
+                >
+                  {Strings.DONE}
+                </Text>
+              </TouchableOpacity>
             </View>
             <AnimatedSearchBar
               placeholder={Strings.SEARCH}
@@ -312,15 +322,16 @@ export const OrderTagModal = React.forwardRef(
             />
           </View>
           {isTagsEmpty ? (
-            <EmptyTagView isSearched={false} />
+            <EmptyTagView canTagsEdit={false} />
           ) : isSearchNotFound ? (
             <EmptyTagView
-              isSearched={true}
+              canTagsEdit={canTagsEdit}
               onPress={() => onCreateNewTag(searchKey)}
               value={searchKey}
             />
           ) : (
             <ScrollView
+              keyboardShouldPersistTaps={'handled'}
               contentContainerStyle={[
                 globalStyles.gap8,
                 globalStyles.pH20,
@@ -343,13 +354,13 @@ export const OrderTagModal = React.forwardRef(
 );
 
 interface EmptyTagViewProps {
-  isSearched?: boolean;
+  canTagsEdit?: boolean;
   onPress?: () => void;
   value?: string;
 }
 
 const EmptyTagView: React.FC<EmptyTagViewProps> = ({
-  isSearched,
+  canTagsEdit,
   value,
   onPress,
 }) => {
@@ -381,7 +392,7 @@ const EmptyTagView: React.FC<EmptyTagViewProps> = ({
       >
         {Strings.No_TAG_RESULT_MATCH}
       </Text>
-      {isSearched && (
+      {canTagsEdit && (
         <TouchableOpacity
           onPress={onPress}
           style={[

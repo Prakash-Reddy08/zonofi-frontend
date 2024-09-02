@@ -53,6 +53,7 @@ import React, { useMemo } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { OrderStackNavProps } from '../../navigation';
 import { camelCase, isUndefined, startCase } from 'lodash';
+import moment from 'moment';
 
 export const OrderDetailsEditScreen: React.FC<
   OrderStackNavProps<'OrderDetailsScreen'>
@@ -142,13 +143,9 @@ export const OrderDetailsEditScreen: React.FC<
     'sales_order_accept',
   ]);
 
-  const subHeaderText = startCase(
-    camelCase(
-      isDistributor
-        ? selectedPrincipal?.spaceName || ''
-        : orderDetailsSummary?.customerName || ''
-    )
-  );
+  const subHeaderText = orderDetailsSummary?.createdDate
+    ? moment(orderDetailsSummary.createdDate).format('Do MMMM hh:mm A')
+    : '';
 
   const allowEdit = React.useMemo(() => {
     if (isDistributor) {
@@ -777,6 +774,9 @@ export const OrderDetailsEditScreen: React.FC<
     dispatch(closeChatActionDrawer());
   };
 
+  const onMenuOptionClick = () => {
+    setMoreOptionsOpen(!moreOptionsOpen);
+  };
   return (
     <View
       style={[
@@ -796,8 +796,8 @@ export const OrderDetailsEditScreen: React.FC<
           !isDaybook &&
           handleReorderClick
         }
-        onMenuOptionClick={() => setMoreOptionsOpen(!moreOptionsOpen)}
-        onSearchClick={showSearchModal}
+        onMenuOptionClick={isRenderFooter && onMenuOptionClick}
+        //  onSearchClick={showSearchModal}
       />
       <FlashList
         data={isLoading ? [] : editLines}

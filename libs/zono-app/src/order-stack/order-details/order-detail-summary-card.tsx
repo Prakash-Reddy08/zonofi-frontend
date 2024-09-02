@@ -46,11 +46,7 @@ export const OrderDetailSummaryCard: React.FC<OrderDetailSummaryCardProps> = ({
         },
       ]}
     >
-      <OrderInfoCard
-        data={data}
-        onPressTags={onPressTags}
-        disableTagPress={isShowSummary}
-      />
+      <OrderInfoCard data={data} onPressTags={onPressTags} />
       {isShowSummary && (
         <>
           <TouchableOpacity
@@ -95,26 +91,27 @@ export const OrderDetailSummaryCard: React.FC<OrderDetailSummaryCardProps> = ({
 };
 
 interface OrderInfoLineProps {
+  icon: JSX.Element;
   name: string;
   value?: string;
   isTags?: boolean;
   tags?: { id: number; name: string }[];
   onPressTags: () => void;
-  disableTagPress?: boolean;
 }
 
+const TAGS_SHOW_COUNT = 3;
 const OrderInfoLine: React.FC<OrderInfoLineProps> = ({
+  icon,
   name,
   value,
   isTags,
   tags,
   onPressTags,
-  disableTagPress,
 }) => {
+  const extraTagsCount = tags?.length - TAGS_SHOW_COUNT;
   return (
-    <View
-      style={[globalStyles.flexRow, globalStyles.flexWrap, globalStyles.gap8]}
-    >
+    <View style={[globalStyles.flexRow, globalStyles.gap8]}>
+      {icon}
       <Text
         style={[
           globalStyles.ttHovesMedium14,
@@ -126,31 +123,44 @@ const OrderInfoLine: React.FC<OrderInfoLineProps> = ({
       {isTags ? (
         !!tags?.length ? (
           <TouchableOpacity
-            style={[globalStyles.flexRow, globalStyles.gap4]}
+            style={[globalStyles.flexRowAlCenter, globalStyles.gap4]}
             onPress={onPressTags}
-            disabled={disableTagPress}
           >
-            {tags.map((tag) => (
+            {tags
+              .slice(
+                0,
+                TAGS_SHOW_COUNT < tags.length ? TAGS_SHOW_COUNT : tags.length
+              )
+              .map((tag) => (
+                <Text
+                  key={tag?.id}
+                  style={[
+                    globalStyles.ttHovesMedium10,
+                    globalStyles.borderWidth1,
+                    globalStyles.borderR45,
+                    globalStyles.pH12,
+                    globalStyles.pV2,
+                    {
+                      color: colors['lightTheme'].disabledGrey,
+                      borderColor: colors['lightTheme'].pineGreen,
+                    },
+                  ]}
+                >
+                  {tag?.name}
+                </Text>
+              ))}
+            {extraTagsCount > 0 && (
               <Text
-                key={tag?.id}
                 style={[
+                  globalStyles.textAlignCenter,
                   globalStyles.ttHovesMedium10,
-                  globalStyles.borderWidth1,
-                  globalStyles.borderR45,
-                  globalStyles.pH12,
-                  globalStyles.pV2,
-                  {
-                    color: colors['lightTheme'].disabledGrey,
-                    borderColor: colors['lightTheme'].pineGreen,
-                  },
+                  { color: colors['lightTheme'].disabledGrey },
                 ]}
-              >
-                {tag?.name}
-              </Text>
-            ))}
+              >{`+${extraTagsCount}`}</Text>
+            )}
           </TouchableOpacity>
         ) : (
-          <TouchableOpacity onPress={onPressTags} disabled={disableTagPress}>
+          <TouchableOpacity onPress={onPressTags}>
             <Text
               style={[
                 globalStyles.ttHovesMedium12,
@@ -170,6 +180,7 @@ const OrderInfoLine: React.FC<OrderInfoLineProps> = ({
       ) : (
         <Text
           style={[
+            globalStyles.flex1,
             globalStyles.ttHovesMedium14,
             { color: colors['lightTheme'].primaryTextBlack },
           ]}
@@ -184,18 +195,14 @@ const OrderInfoLine: React.FC<OrderInfoLineProps> = ({
 interface OrderInfoCardProps {
   data: ComOrderData;
   onPressTags: () => void;
-  disableTagPress: boolean;
 }
-const OrderInfoCard: React.FC<OrderInfoCardProps> = ({
-  data,
-  onPressTags,
-  disableTagPress,
-}) => {
-  const workspace = getWorkspace(store.getState());
+
+const OrderInfoCard: React.FC<OrderInfoCardProps> = ({ data, onPressTags }) => {
   const isDistributor = useGetLoggedInUserType() === 'distributor';
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const infoLines = [
     {
+      icon: <SVGS.ThreadGray />,
       name: Strings.ORDER_ID,
       value: `${
         data?.orderNumber || Strings.NOT_AVAILABLE
@@ -207,17 +214,23 @@ const OrderInfoCard: React.FC<OrderInfoCardProps> = ({
     ...(data?.orderedBy
       ? [
           {
+            icon: <SVGS.AvatarGray />,
             name: `${Strings.ORDER_BY.trim()}:`,
             value: data.orderedBy,
           },
         ]
       : []),
-    {
-      name: Strings.TAGS,
-      isTags: true,
-      tags: data?.tags || [],
-      onPressTags,
-    },
+    ...((isDistributor ? data?.tags?.length : true)
+      ? [
+          {
+            icon: <SVGS.Tag />,
+            name: Strings.TAGS,
+            isTags: true,
+            tags: data?.tags || [],
+            onPressTags,
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -244,28 +257,22 @@ const OrderInfoCard: React.FC<OrderInfoCardProps> = ({
         ]}
       >
         {`Order from ${
-          isDistributor ? selectedPrincipal?.spaceName : workspace?.spaceName
+          isDistributor
+            ? selectedPrincipal?.spaceName
+            : data?.customerName || '-'
         }`}
       </Text>
-
-      <View style={[globalStyles.flexRow, globalStyles.gap12]}>
-        <View style={[globalStyles.gap8]}>
-          <SVGS.ThreadGray />
-          {Boolean(data?.orderedBy) && <SVGS.AvatarGray />}
-          <SVGS.Tag />
-        </View>
-        <View style={[globalStyles.gap8]}>
-          {infoLines.map((line) => (
-            <OrderInfoLine
-              name={line.name}
-              value={line.value}
-              isTags={line?.isTags}
-              tags={line?.tags}
-              onPressTags={onPressTags}
-              disableTagPress={disableTagPress}
-            />
-          ))}
-        </View>
+      <View style={[globalStyles.gap8]}>
+        {infoLines.map((line) => (
+          <OrderInfoLine
+            icon={line.icon}
+            name={line.name}
+            value={line.value}
+            isTags={line?.isTags}
+            tags={line?.tags}
+            onPressTags={onPressTags}
+          />
+        ))}
       </View>
     </View>
   );

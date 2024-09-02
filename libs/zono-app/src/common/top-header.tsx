@@ -110,9 +110,9 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
     return typeof subHeaderText === 'string' ? (
       <Text
         style={[
-          globalStyles.ttHovesRegular12,
+          globalStyles.ttHovesMedium12,
           {
-            color: colors['lightTheme'].grey,
+            color: colors['lightTheme'].textSecondary,
             letterSpacing: -0.12,
             maxWidth: subHeaderTextWidth || ACTUAL_WIDTH * 0.5,
           },
@@ -172,7 +172,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           <View style={[headerTextStyle]}>
             <Text
               style={[
-                globalStyles.ttHovesDemiBold20,
+                globalStyles.ttHovesDemiBold16,
                 {
                   color: colors['lightTheme'].textPrimary,
                   maxWidth: headerTextWidth
@@ -262,9 +262,20 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
             {onAddIconClick && (
               <TouchableOpacity
                 activeOpacity={0.7}
+                style={[globalStyles.flexRowAlCenter, globalStyles.gap8]}
                 onPress={() => onAddIconClick?.()}
               >
                 <SVGS.PlusIconBlack />
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium16,
+                    {
+                      color: colors['lightTheme'].primaryTextBlack,
+                    },
+                  ]}
+                >
+                  Add
+                </Text>
               </TouchableOpacity>
             )}
             {onCalendarClick && (
