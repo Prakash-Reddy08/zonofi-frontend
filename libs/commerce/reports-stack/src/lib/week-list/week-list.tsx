@@ -27,7 +27,7 @@ export const WeekList: React.FC<WeekListProps> = ({
   const { theme } = useContext(ThemeContext);
   const weekObj = CFAReportsDateSelectionOptionsArray;
   return (
-    <div className="option">
+    <div className="week-list-option">
       {weekObj.map((item) => (
         <div
           className="option-item"

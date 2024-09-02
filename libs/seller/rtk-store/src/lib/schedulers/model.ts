@@ -34,6 +34,7 @@ export interface CreateSchedulerResponse {
 
 export interface SchedulersRequest {
   sellerWorkspaceId: string;
+  isSeller?: boolean;
   reportId: string;
 }
 
