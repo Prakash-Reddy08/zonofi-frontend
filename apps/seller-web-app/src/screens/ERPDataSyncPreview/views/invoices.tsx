@@ -13,7 +13,6 @@ import {
 } from '@zonofi/shared';
 import './views.scss';
 import Footer from './footer';
-import { useSearchParams } from 'react-router-dom';
 import { useErpInvoiceView } from '../hooks/use-erp-invoice-view';
 
 interface InvoicesProps {
@@ -28,8 +27,6 @@ export const Invoices: React.FC<InvoicesProps> = ({
   isLastPage,
 }) => {
   const { theme } = useContext(ThemeContext);
-  const [params] = useSearchParams();
-  const erpBatchStatus = params?.get('status');
 
   const {
     pageNo,
@@ -46,7 +43,10 @@ export const Invoices: React.FC<InvoicesProps> = ({
     isModalBtnDisable,
     onConfirm,
     updateRecordAPIResponse,
-  } = useErpInvoiceView(onContinue, uploadBatchId);
+    firstButtonText,
+    secondButtonText,
+    onSkip,
+  } = useErpInvoiceView(onContinue, uploadBatchId, isLastPage);
 
   return (
     <>
@@ -100,23 +100,9 @@ export const Invoices: React.FC<InvoicesProps> = ({
                     getInvoicesPreviewAPIResponse?.data?.records?.length,
                   mappedValue: mappedValue,
                 }}
-                firstButtonText={
-                  erpBatchStatus === 'COMPLETED'
-                    ? isLastPage
-                      ? 'Done'
-                      : 'Next'
-                    : undefined
-                }
+                firstButtonText={firstButtonText}
                 onClickFirstButton={onContinue}
-                secondButtonText={
-                  erpBatchStatus === 'COMPLETED'
-                    ? undefined
-                    : updateRecordAPIResponse?.isLoading
-                    ? 'Please Wait...'
-                    : isLastPage
-                    ? 'Done'
-                    : 'Confirm & Continue'
-                }
+                secondButtonText={secondButtonText}
                 onClickSecondButton={onConfirm}
               />
             </>
@@ -126,13 +112,9 @@ export const Invoices: React.FC<InvoicesProps> = ({
                 <span style={theme.fontConfig.regular}>No records found</span>
               </div>
               <Footer
-                secondButtonText={
-                  erpBatchStatus === 'COMPLETED'
-                    ? undefined
-                    : isLastPage
-                    ? 'Done'
-                    : 'Confirm & Continue'
-                }
+                firstButtonText={firstButtonText}
+                onClickFirstButton={() => onSkip()}
+                secondButtonText={secondButtonText}
                 onClickSecondButton={isModalBtnDisable ? null : onConfirm}
               />
             </>

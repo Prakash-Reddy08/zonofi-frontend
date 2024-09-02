@@ -1,15 +1,7 @@
-import React, {
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   BulkImportDataRecord,
-  ERPMappingSuggested,
   ErrorVariants,
-  ProductVariants,
   dispatch,
   showToast,
   useErpUploadBatchUpdateMutation,
@@ -18,19 +10,16 @@ import {
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ERPDataSyncInvoiceConfig } from '../configs/invoices';
 import {
-  DropDown,
   MappingStatusTag,
   TextPair,
   confirmModalDataCustomer,
-  confirmModalDataProduct,
 } from '../common';
-import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { SHARED_SVGS } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
 import { useSearchParams } from 'react-router-dom';
 import { InvoiceStatusTags } from '@zonofi/commerce-common';
 
-export const useErpInvoiceView = (onContinue, uploadBatchId) => {
-  const { theme } = useContext(ThemeContext);
+export const useErpInvoiceView = (onContinue, uploadBatchId, isLastPage) => {
   const [params] = useSearchParams();
   const erpBatchStatus = params?.get('status');
 
@@ -40,6 +29,7 @@ export const useErpInvoiceView = (onContinue, uploadBatchId) => {
     Record<string, BulkImportDataRecord>
   >({});
   const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
+  const [isSkip, setIsSkip] = useState(false);
   const [getInvoicesPreviewAPI, getInvoicesPreviewAPIResponse] =
     useLazyGetBulkImportDataQuery();
   const [updateRecordAPI, updateRecordAPIResponse] =
@@ -72,6 +62,21 @@ export const useErpInvoiceView = (onContinue, uploadBatchId) => {
         isConfirmed: true,
       },
     });
+  };
+
+  const onSkip = () => {
+    if (erpBatchStatus === 'COMPLETED') {
+      onContinue();
+    } else {
+      setIsSkip(true);
+      updateRecordAPI({
+        uploadBatchId,
+        body: [],
+        params: {
+          isConfirmed: false,
+        },
+      });
+    }
   };
 
   const verifyAndUpdate = (editedRecord: BulkImportDataRecord) => {
@@ -232,6 +237,33 @@ export const useErpInvoiceView = (onContinue, uploadBatchId) => {
     return updateRecordAPIResponse?.isLoading;
   }, [updateRecordAPIResponse]);
 
+  const firstButtonText = useMemo(() => {
+    return erpBatchStatus === 'COMPLETED'
+      ? isLastPage
+        ? 'Done'
+        : getInvoicesPreviewAPIResponse?.data?.records?.length === 0
+        ? 'Skip'
+        : 'Next'
+      : 'Skip';
+  }, [getInvoicesPreviewAPIResponse, erpBatchStatus, isLastPage]);
+
+  const secondButtonText = useMemo(() => {
+    return getInvoicesPreviewAPIResponse?.data?.records?.length === 0
+      ? undefined
+      : erpBatchStatus === 'COMPLETED'
+      ? undefined
+      : updateRecordAPIResponse?.isLoading
+      ? 'Please Wait...'
+      : isLastPage
+      ? 'Done'
+      : 'Confirm & Continue';
+  }, [
+    getInvoicesPreviewAPIResponse,
+    erpBatchStatus,
+    updateRecordAPIResponse,
+    isLastPage,
+  ]);
+
   useEffect(() => {
     getInvoicesPreviewAPI({
       uploadBatchId: uploadBatchId,
@@ -245,6 +277,7 @@ export const useErpInvoiceView = (onContinue, uploadBatchId) => {
 
   useEffect(() => {
     if (updateRecordAPIResponse?.isSuccess) {
+      setIsSkip(false);
       onContinue();
     } else if (updateRecordAPIResponse?.isError) {
       dispatch(
@@ -275,5 +308,8 @@ export const useErpInvoiceView = (onContinue, uploadBatchId) => {
     isModalBtnDisable,
     onConfirm,
     updateRecordAPIResponse,
+    firstButtonText,
+    secondButtonText,
+    onSkip,
   };
 };

@@ -16,11 +16,13 @@ import { useErpProductView } from '../hooks/use-erp-product-view';
 interface ProductsProps {
   onContinue: () => any;
   uploadBatchId: string;
+  isLastPage: boolean;
 }
 
 export const Products: React.FC<ProductsProps> = ({
   onContinue,
   uploadBatchId,
+  isLastPage,
 }) => {
   const [params] = useSearchParams();
   const erpBatchStatus = params?.get('status');
@@ -47,7 +49,9 @@ export const Products: React.FC<ProductsProps> = ({
     isModalBtnDisable,
     onConfirm,
     updateRecordAPIResponse,
-  } = useErpProductView(onContinue, uploadBatchId, erpBatchStatus);
+    firstButtonText,
+    secondButtonText,
+  } = useErpProductView(onContinue, uploadBatchId, erpBatchStatus, isLastPage);
 
   return (
     <>
@@ -97,19 +101,9 @@ export const Products: React.FC<ProductsProps> = ({
                     getProductsPreviewAPIResponse?.data?.records?.length,
                   mappedValue: mappedValue,
                 }}
-                firstButtonText={
-                  erpBatchStatus === 'COMPLETED'
-                    ? 'Next'
-                    : isSkip
-                    ? 'Please wait...'
-                    : 'Skip'
-                }
+                firstButtonText={firstButtonText}
                 onClickFirstButton={() => onSkip()}
-                secondButtonText={
-                  erpBatchStatus === 'COMPLETED'
-                    ? undefined
-                    : 'Confirm & Continue'
-                }
+                secondButtonText={secondButtonText}
                 onClickSecondButton={() => setOpenConfirmationModal(true)}
                 isBtnsDisabled={isSkip}
                 secondButtonDisabled={disableConfirmBtn}
@@ -121,13 +115,7 @@ export const Products: React.FC<ProductsProps> = ({
                 <span style={theme.fontConfig.regular}>No records found</span>
               </div>
               <Footer
-                firstButtonText={
-                  erpBatchStatus === 'COMPLETED'
-                    ? 'Next'
-                    : isSkip
-                    ? 'Please wait...'
-                    : 'Skip'
-                }
+                firstButtonText={firstButtonText}
                 onClickFirstButton={() => onSkip()}
                 isBtnsDisabled={isSkip}
                 secondButtonDisabled={disableConfirmBtn}
