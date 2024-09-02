@@ -33,8 +33,8 @@ export const DivisionItemView: React.FC<DivisionItemViewProps> = ({
           globalStyles.flexRowAlCenter,
           {
             backgroundColor: isSelected
-              ? colors['lightTheme'].background
-              : colors['lightTheme'].cerulean,
+              ? colors['lightTheme'].cerulean
+              : colors['lightTheme'].background,
           },
         ]}
       >
@@ -43,8 +43,8 @@ export const DivisionItemView: React.FC<DivisionItemViewProps> = ({
             globalStyles.ttHovesMedium13,
             {
               color: isSelected
-                ? colors['lightTheme'].secondaryTextBlack
-                : colors['lightTheme'].brandiesBlue,
+                ? colors['lightTheme'].brandiesBlue
+                : colors['lightTheme'].secondaryTextBlack,
             },
           ]}
         >
@@ -57,8 +57,8 @@ export const DivisionItemView: React.FC<DivisionItemViewProps> = ({
               name={isSelected ? 'x-circle' : 'plus-circle'}
               color={
                 isSelected
-                  ? colors['lightTheme'].secondaryTextBlack
-                  : colors['lightTheme'].brandiesBlue
+                  ? colors['lightTheme'].brandiesBlue
+                  : colors['lightTheme'].secondaryTextBlack
               }
               size={14}
             />

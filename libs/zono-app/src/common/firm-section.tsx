@@ -57,7 +57,7 @@ export const FirmSection = ({
   };
 
   const fieldErrors = useAppSelector(getFieldError);
-  
+
   return (
     <View>
       <Text
@@ -130,6 +130,7 @@ export const FirmSection = ({
                         ? !nonEditableFields?.includes(option?.label)
                         : true
                     }
+                    prefix={option?.prefix || ''}
                     value={option?.value === 'N.A.' ? '' : option?.value}
                     label={` ${option?.label} `}
                     onChangeText={(text) => {
@@ -141,13 +142,17 @@ export const FirmSection = ({
                         dispatch(clearErrorMessage(option?.field));
                       }
                     }}
-                    maxLength={undefined}
+                    maxLength={option.maxLength || undefined}
                     containerStyle={[globalStyles.width100]}
-                    keyboardType={InputKeyboardType.EMAIL}
+                    keyboardType={option.keyboardType || InputKeyboardType.TEXT}
                     labelText={globalStyles.ttHovesMedium15.fontFamily}
                     bordercolor={colors['lightTheme'].textSecondary}
                     labeltextColor={colors['lightTheme'].textSecondary}
                     textFontStyle={globalStyles.ttHovesMedium16}
+                    prefixTextStyle={[
+                      globalStyles.ttHovesMedium16,
+                      { color: colors['lightTheme'].textPrimary },
+                    ]}
                   />
                 </View>
                 {fieldErrors?.[option?.field]?.isShow &&

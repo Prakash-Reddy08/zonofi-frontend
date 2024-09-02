@@ -44,9 +44,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 interface AddCustomerModalProps {
   onLeftPress: () => void;
   onBackdropPress: () => void;
-  onRightPress: () => void;
   loading?: boolean;
   onSelectCfaPress?: () => void;
+  showCfasDivision?: boolean;
+  onRightPress: (val: any, cfaData?: CfaData[]) => void;
 }
 
 export const AddCustomerModal = forwardRef(
@@ -54,9 +55,10 @@ export const AddCustomerModal = forwardRef(
     const {
       onLeftPress,
       onBackdropPress,
-      onRightPress,
       loading = false,
       onSelectCfaPress,
+      showCfasDivision = false,
+      onRightPress,
     } = props;
     const inputRef = useRef<AnimatedTextInputRef>();
     const insets = useSafeAreaInsets();
@@ -240,6 +242,12 @@ export const AddCustomerModal = forwardRef(
               <TouchableOpacity
                 activeOpacity={0.7}
                 onPress={() => {
+                  setNewCustomerInfo({
+                    firmName: '',
+                    contactName: '',
+                    mobile: '',
+                    customerCode: '',
+                  });
                   setCfaDivisionData([]);
                   dispatch(updateSelectedCfaDivisionDetails([]));
                   onLeftPress?.();
@@ -271,7 +279,12 @@ export const AddCustomerModal = forwardRef(
                   style={[globalStyles.mR10]}
                 />
               ) : (
-                <TouchableOpacity activeOpacity={0.7} onPress={onRightPress}>
+                <TouchableOpacity
+                  activeOpacity={0.7}
+                  onPress={() =>
+                    onRightPress?.(newCustomerInfo, cfaDivisionData)
+                  }
+                >
                   <Text
                     style={[
                       globalStyles.ttHovesDemiBold16,
@@ -290,7 +303,10 @@ export const AddCustomerModal = forwardRef(
               { backgroundColor: colors['lightTheme'].grey25Opacity },
             ]}
           />
-          <ScrollView showsVerticalScrollIndicator={false}>
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+          >
             <View style={[globalStyles.p16]}>
               <Text
                 style={[
@@ -351,79 +367,83 @@ export const AddCustomerModal = forwardRef(
                 ))}
               </View>
 
-              <Text
-                style={[
-                  globalStyles.ttHovesDemiBold10,
-                  globalStyles.letterSpaceOneAndtwoTenth,
-                  globalStyles.mB10,
-                  { color: colors['lightTheme'].secondaryBlack },
-                ]}
-              >
-                {Strings.ASSIGN_CFA_DIVISION}
-              </Text>
-              {cfaDivisionData.length > 0 && (
-                <FlatList
-                  data={cfaDivisionData}
-                  renderItem={({ item, index }) => (
-                    <CFAPreviewItem
-                      item={item}
-                      index={index}
-                      onDivisionPress={onDivisionPress}
-                      onRemovePress={onRemovePress}
-                      handleShowDivisionPress={onShowDivisionPress}
-                    />
-                  )}
-                  keyExtractor={(item) => item.id.toString()}
-                  showsVerticalScrollIndicator={false}
-                />
-              )}
-              <TouchableOpacity
-                onPress={onSelectCfaPress}
-                activeOpacity={0.7}
-                style={[
-                  globalStyles.flexRowAlCenterJcSpaceBetn,
-                  globalStyles.p16,
-                  globalStyles.borderRd12,
-                  { backgroundColor: colors['lightTheme'].white },
-                ]}
-              >
-                <View style={[globalStyles.flexRowAlCenter]}>
-                  <View
-                    style={[
-                      globalStyles.borderRd50,
-                      globalStyles.alCentJcCenter,
-                      {
-                        width: 24,
-                        height: 24,
-                        backgroundColor: colors['lightTheme'].brandiesBlue,
-                      },
-                    ]}
-                  >
-                    <Icon
-                      type={'feather'}
-                      name={'plus'}
-                      size={18}
-                      color={colors['lightTheme'].white}
-                    />
-                  </View>
+              {!showCfasDivision && (
+                <>
                   <Text
                     style={[
-                      globalStyles.ttHovesMedium16,
-                      globalStyles.mL8,
-                      { color: colors['lightTheme'].brandiesBlue },
+                      globalStyles.ttHovesDemiBold10,
+                      globalStyles.letterSpaceOneAndtwoTenth,
+                      globalStyles.mB10,
+                      { color: colors['lightTheme'].secondaryBlack },
                     ]}
                   >
-                    {Strings.SEL_CFA}
+                    {Strings.ASSIGN_CFA_DIVISION}
                   </Text>
-                </View>
+                  {cfaDivisionData.length > 0 && (
+                    <FlatList
+                      data={cfaDivisionData}
+                      renderItem={({ item, index }) => (
+                        <CFAPreviewItem
+                          item={item}
+                          index={index}
+                          onDivisionPress={onDivisionPress}
+                          onRemovePress={onRemovePress}
+                          handleShowDivisionPress={onShowDivisionPress}
+                        />
+                      )}
+                      keyExtractor={(item) => item.id.toString()}
+                      showsVerticalScrollIndicator={false}
+                    />
+                  )}
+                  <TouchableOpacity
+                    onPress={onSelectCfaPress}
+                    activeOpacity={0.7}
+                    style={[
+                      globalStyles.flexRowAlCenterJcSpaceBetn,
+                      globalStyles.p16,
+                      globalStyles.borderRd12,
+                      { backgroundColor: colors['lightTheme'].white },
+                    ]}
+                  >
+                    <View style={[globalStyles.flexRowAlCenter]}>
+                      <View
+                        style={[
+                          globalStyles.borderRd50,
+                          globalStyles.alCentJcCenter,
+                          {
+                            width: 24,
+                            height: 24,
+                            backgroundColor: colors['lightTheme'].brandiesBlue,
+                          },
+                        ]}
+                      >
+                        <Icon
+                          type={'feather'}
+                          name={'plus'}
+                          size={18}
+                          color={colors['lightTheme'].white}
+                        />
+                      </View>
+                      <Text
+                        style={[
+                          globalStyles.ttHovesMedium16,
+                          globalStyles.mL8,
+                          { color: colors['lightTheme'].brandiesBlue },
+                        ]}
+                      >
+                        {Strings.SEL_CFA}
+                      </Text>
+                    </View>
 
-                <Icon
-                  type={'feather'}
-                  name={'chevron-right'}
-                  size={28}
-                  color={colors['lightTheme'].textSecondaryGRey}
-                />
-              </TouchableOpacity>
+                    <Icon
+                      type={'feather'}
+                      name={'chevron-right'}
+                      size={28}
+                      color={colors['lightTheme'].textSecondaryGRey}
+                    />
+                  </TouchableOpacity>
+                </>
+              )}
             </View>
           </ScrollView>
         </BottomSheetView>

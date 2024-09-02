@@ -1,6 +1,15 @@
+import React, { useState, useEffect, useRef } from 'react';
+import {
+  ActivityIndicator,
+  RefreshControl,
+  ScrollView,
+  StatusBar,
+  View,
+} from 'react-native';
 import { DrawerActions, useFocusEffect } from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list/src';
 import {
+  CreateCustomerRequest,
   CustomerAssignedDetail,
   ListInputItemOptions,
   clearAppliedFilter,
@@ -11,10 +20,12 @@ import {
   updateIsDistributorFlow,
   updateSelectedPrincipal,
   useAppSelector,
+  useCreateCustomerMutation,
   useGetLoggedInUserType,
   useLazyGetAllAssignedCustomersQuery,
   useLazyGetCustomerListQuery,
   useLazyGetFilterDivisionsQuery,
+  CfaData,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_HEIGHT,
@@ -38,14 +49,6 @@ import {
   globalStyles,
   usePagination,
 } from '@zonofi/zono-app';
-import React, { useState, useEffect, useRef } from 'react';
-import {
-  ActivityIndicator,
-  RefreshControl,
-  ScrollView,
-  StatusBar,
-  View,
-} from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Divider } from 'react-native-paper';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
@@ -87,6 +90,8 @@ export const CustomersScreen: React.FC<
   const [fetchCustomers, fetchCustomersResponse] =
     useLazyGetCustomerListQuery();
   const [divisionFetch] = useLazyGetFilterDivisionsQuery();
+  const [createCustomerAPI, createCustomerAPIResponse] =
+    useCreateCustomerMutation();
 
   // Constants
   const pageSize = 20;
@@ -129,7 +134,7 @@ export const CustomersScreen: React.FC<
     [isSales]
   );
 
-  const fetchCustomersData = async () => {
+  const close = async () => {
     setLoading(true);
     const selectedDivisions =
       appliedFilters?.listInputItem &&
@@ -300,7 +305,7 @@ export const CustomersScreen: React.FC<
     if (isSales) {
       fetchAssignedCustomersData();
     } else {
-      fetchCustomersData();
+      close();
     }
   }, [
     Object.keys(appliedFilters)?.length && appliedFilters,
@@ -325,6 +330,80 @@ export const CustomersScreen: React.FC<
     dispatch(updateSelectedPrincipal());
     dispatch(updateIsDistributorFlow(false));
   });
+
+  const showCfasDivision = React.useMemo(() => {
+    return cfasDivisionData.some((item) => item.isDefault === true);
+  }, []);
+
+  const onRightPress = (newCustomerInfo: any, cfaDivisionData?: CfaData[]) => {
+    const validCfaData = cfaDivisionData
+      ?.map((cfa) => {
+        const divisionCodes = cfa?.divisionData
+          ?.filter((division) => division?.id !== 0 && division?.isSelected)
+          .map((division) => ({ code: division?.code }));
+
+        if (divisionCodes && divisionCodes.length > 0) {
+          return {
+            cfaCode: cfa?.fulfillmentLocationCode,
+            divisionCodes,
+          };
+        }
+        return null;
+      })
+      .filter(Boolean);
+
+    const createCustomerRequest = (
+      cfa: any[] | undefined
+    ): CreateCustomerRequest => ({
+      senderWorkspaceId: workspaceId as string,
+      phone: newCustomerInfo?.mobile,
+      customerDetails: {
+        telephone: newCustomerInfo?.mobile,
+        email: '',
+        CSTNumber: '',
+        gstin: '',
+        distributorCode: newCustomerInfo?.customerCode,
+        name: newCustomerInfo?.contactName,
+        companyName: newCustomerInfo?.firmName,
+        physicalAddress: {
+          address1: '',
+          address2: '',
+        },
+        shippingAddress: {
+          shippingAddress1: '',
+          shippingAddress2: '',
+          city: '',
+          state: '',
+          countryCode: 'IN',
+          pincode: '',
+        },
+        postalCode: '',
+        stateCode: '',
+        countryCode: 'IN',
+        cityName: '',
+        grossCreditLimit: 0,
+        creditLimitPeriod: 0,
+      },
+      cfa: cfa || [],
+    });
+
+    const newCustomer = createCustomerRequest(
+      showCfasDivision ? [] : validCfaData
+    );
+
+    createCustomerAPI({
+      workspaceId: workspaceId as string,
+      body: newCustomer,
+    });
+  };
+
+  useEffect(() => {
+    if (createCustomerAPIResponse.isSuccess && createCustomerAPIResponse.data) {
+      close();
+      addCustomerModalRef?.current?.dismiss();
+      customerCFAsModalRef.current?.dismiss();
+    }
+  }, [createCustomerAPIResponse]);
 
   const numbersArray = Array.from({ length: 7 }, (_, index) => index + 1);
   return (
@@ -462,8 +541,9 @@ export const CustomersScreen: React.FC<
         ref={addCustomerModalRef}
         onLeftPress={() => addCustomerModalRef?.current?.dismiss()}
         onBackdropPress={() => addCustomerModalRef?.current?.dismiss()}
-        onRightPress={() => {}}
         onSelectCfaPress={onSelectCfaPress}
+        showCfasDivision={showCfasDivision}
+        onRightPress={onRightPress}
       />
       <CustomerCFAsDivisionSelectionModal
         ref={customerCFAsModalRef}
