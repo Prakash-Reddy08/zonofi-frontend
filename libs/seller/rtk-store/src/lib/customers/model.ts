@@ -981,8 +981,8 @@ export interface DownloadGeneratedCustomerListResponse {
   };
 }
 
-export type FieldErrorStateKeys  =
-   'companyName'
+export type FieldErrorStateKeys =
+  | 'companyName'
   | 'customerName'
   | 'customerCode'
   | 'companyPhone1'
@@ -990,8 +990,7 @@ export type FieldErrorStateKeys  =
   | 'address'
   | 'postcode'
   | 'city'
-  | 'state'
-
+  | 'state';
 
 export type FieldErrorStates = Partial<
   Record<
@@ -1002,3 +1001,20 @@ export type FieldErrorStates = Partial<
     }
   >
 >;
+
+export interface DivisionItem {
+  code?: string;
+  id?: number;
+  name?: string;
+  isSelected?: any;
+  assignedToCustomer?: boolean;
+  originalDivision?: boolean;
+}
+
+export interface CfaData {
+  showDivision?: boolean;
+  fulfillmentLocationCode?: string;
+  id: number;
+  supplierName?: string;
+  divisionData?: DivisionItem[];
+}
