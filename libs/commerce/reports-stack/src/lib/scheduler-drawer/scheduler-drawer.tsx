@@ -1,5 +1,6 @@
 import React, { useContext, useState } from 'react';
 import { DrawerWrapper } from '@zonofi/commerce-common';
+import { ToastType } from '@zonofi/commerce-design-system';
 import { SchedulerHeader } from '../scheduler-header/scheduler-header';
 import {
   Avatar,
@@ -25,6 +26,8 @@ import {
   Scheduler,
   clearAppliedFilter,
   dispatch,
+  getUserInviteId,
+  getUser,
 } from '@zonofi/seller-rtk-store';
 import { getReportTag } from '../report-list/report-list';
 import './styles.scss';
@@ -37,6 +40,7 @@ import {
   Select,
   TextField,
 } from '@mui/material';
+import { TostMsg } from '../reports-data-hook/reports-data-hook';
 import _ from 'lodash';
 
 interface successModal {
@@ -53,6 +57,7 @@ interface SchedulerDrawerProps {
   reportId: string;
   selectedSchedule: Scheduler;
   setSuccessModal?: React.Dispatch<successModal>;
+  setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>
 }
 
 export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
@@ -63,6 +68,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
   reportId,
   selectedSchedule,
   setSuccessModal,
+  setToastMsg,
 }) => {
   const { theme } = useContext(ThemeContext);
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -73,6 +79,8 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
   const [fetchTeamMembers] = useLazyGetChannelMembersSentInviteQuery();
   const teamMembers = useAppSelector(getTeamMembers);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const userInviteId = useAppSelector(getUserInviteId);
+  const userData = useAppSelector(getUser);
 
   const [createScedulers, createScedulersResponse] =
     useCreateSchedulerMutation();
@@ -124,8 +132,8 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
   React.useEffect(() => {
     if (selectedSchedule) {
       const scheduleTimings = selectedSchedule?.scheduleTimings;
-      setDay((scheduleTimings?.day as Days) ?? Days.MONDAY);
-      setDate(scheduleTimings?.date ?? '01');
+      setDay((scheduleTimings?.weeklyDay as Days) ?? Days.MONDAY);
+      setDate(scheduleTimings?.monthlyDate ?? '01');
       const timeIn24 = Number(scheduleTimings?.time?.slice(0, -3));
       const hours = timeIn24 % 12 || 12;
       const period = timeIn24 >= 12 ? 'PM' : 'AM';
@@ -456,7 +464,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
       sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
       ...(selectedSchedule ? { schedulerId: selectedSchedule.id } : {}),
       filters: [
-        ...(getSelectedIds(ListInputItemOptions.cfaReports)
+        ...(!_.isEmpty(getSelectedIds(ListInputItemOptions.cfaReports))
           ? [
               {
                 filter: 'cfaIds',
@@ -466,7 +474,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
               },
             ]
           : []),
-        ...(getSelectedIds(ListInputItemOptions.tags)
+        ...(!_.isEmpty(getSelectedIds(ListInputItemOptions.tags))
           ? [
               {
                 filter: 'slot',
@@ -481,7 +489,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
             ]
           : []),
 
-        ...(getSelectedIds(ListInputItemOptions.cfaCustomers)
+        ...(!_.isEmpty(getSelectedIds(ListInputItemOptions.cfaCustomers))
           ? [
               {
                 filter: 'customer',
@@ -505,7 +513,12 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
           name: [],
         },
       ],
-      recepientIds: selectedTeamMemberObj ?? [],
+      recepientIds: isSendCopy
+        ? [
+            ...selectedTeamMemberObj,
+            { id: userInviteId, name: userData?.firstName ?? '' },
+          ]
+        : selectedTeamMemberObj ?? [],
       isArchived: false,
     };
 
@@ -517,7 +530,15 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
       resetFilters();
       setDrawerOpen(false);
       setViewSchedulersDrawerOpen(true);
-      setSuccessModal &&
+      if (!_.isUndefined(createScedulersResponse?.data?.msg)) {
+        setToastMsg({
+          toast: true,
+          toastType: ToastType.ERROR,
+          msg: createScedulersResponse?.data?.msg ?? '',
+          title: ToastType.ERROR,
+        });
+      } else {
+        setSuccessModal &&
         setSuccessModal({
           open: true,
           heading: _.isUndefined(selectedSchedule?.id)
@@ -527,6 +548,8 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
             frequency
           )}`,
         });
+      }
+
     }
   }, [createScedulersResponse]);
 
@@ -538,6 +561,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
           resetFilters();
           setDrawerOpen(false);
         }}
+        resetFilters={resetFilters}
         reportType={reportType}
         setViewSchedulersDrawerOpen={setViewSchedulersDrawerOpen}
       />
@@ -664,8 +688,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
           </div>
         ) : null}
 
-
-      {!_.isEmpty(customerNames) && reportType === 'Customer' ? (
+        {!_.isEmpty(customerNames) && reportType === 'Customer' ? (
           <div
             style={{
               ...globalStyles.displayFlex,
@@ -739,6 +762,38 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
           </div>
         ) : null}
 
+        {_.isEmpty(getSelectedIds(ListInputItemOptions.tags)) &&
+          _.isEmpty(cfaNames) &&
+          _.isEmpty(customerNames) && (
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexColumn,
+              }}
+            >
+              <div
+                style={{ ...theme.fontConfig.regular, ...globalStyles.font14 }}
+              >
+                No filters Applied
+              </div>
+              <div
+                style={{
+                  color: '#33A7E8',
+                  ...theme.fontConfig.semiBold,
+                  ...globalStyles.font14,
+                  textDecoration: 'underline',
+                  cursor: 'pointer',
+                  ...globalStyles.mT12,
+                }}
+                onClick={() => {
+                  setDrawerOpen(false);
+                }}
+              >
+                Change Filter
+              </div>
+            </div>
+          )}
+
         <div
           style={{
             ...theme.fontConfig.semiBold,
@@ -811,6 +866,16 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
                         maxHeight: 378,
                         marginBottom: 20,
                       },
+                    },
+                  }}
+                  sx={{
+                    height: 44,
+                    borderRadius: '6px',
+                    ...theme.fontConfig.regular,
+                    '& .MuiSelect-select': {
+                      height: '44px',
+                      display: 'flex',
+                      alignItems: 'center',
                     },
                   }}
                   style={{
@@ -977,8 +1042,10 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
                       setSelectedTeamMembers(
                         selectedTeamMembers?.filter((z) => z?.id !== x?.id)
                       );
+                      setSearchInput('')
                     } else {
                       setSelectedTeamMembers([...selectedTeamMembers, x]);
+                      setSearchInput('')
                     }
                   }}
                 >

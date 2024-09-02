@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
   <g id="Group_365971" data-name="Group 365971" transform="translate(-10 -153)">
-    <rect id="Rectangle_111825" data-name="Rectangle 111825" width="28" height="28" transform="translate(10 153)" fill="#808285" opacity="0"/>
-    <path id="icons8-plus_math" d="M14.984,4.973a1.052,1.052,0,0,0-1.037,1.066v7.889H6.053a1.052,1.052,0,1,0,0,2.1h7.895V23.92a1.053,1.053,0,0,0,2.105,0V16.032h7.895a1.052,1.052,0,1,0,0-2.1H16.053V6.039a1.052,1.052,0,0,0-1.068-1.066Z" transform="translate(9 152.027)" fill="#091e42"/>
+    <rect id="Rectangle_111825" data-name="Rectangle 111825" width="24" height="24" transform="translate(10 153)" fill="#091e42" opacity="0"/>
+    <path id="icons8-plus_math" d="M12.988,4.973a.842.842,0,0,0-.83.853v6.311H5.842a.842.842,0,1,0,0,1.683h6.316v6.311a.842.842,0,0,0,1.684,0V13.82h6.316a.842.842,0,1,0,0-1.683H13.842V5.826a.842.842,0,0,0-.854-.853Z" transform="translate(9 152.027)" fill="#091e42"/>
   </g>
 </svg>

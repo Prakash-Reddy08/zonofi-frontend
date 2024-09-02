@@ -1,6 +1,7 @@
 import {
   AppliedSmartFilterView,
   CustomHeader,
+  Toast
 } from '@zonofi/seller-design-system';
 import {
   dispatch,
@@ -64,6 +65,8 @@ export const OrderByCustomerReportScreen: React.FC<
     selectedSchedule,
     setSuccessModal,
     successModal,
+    setToastMsg,
+    toastMsg,
   } = useReportsDataHook({
     reportType: 'Customer',
   });
@@ -208,6 +211,7 @@ export const OrderByCustomerReportScreen: React.FC<
           selectedSchedule={selectedSchedule}
           setViewSchedulersDrawerOpen={setViewSchedulersDrawerOpen}
           setSuccessModal={setSuccessModal}
+          setToastMsg={setToastMsg}
         />
         <ViewScheduler
           setDrawerOpen={setViewSchedulersDrawerOpen}
@@ -217,6 +221,17 @@ export const OrderByCustomerReportScreen: React.FC<
           setCreateScheduleDrawerOpen={setDrawerOpen}
           setSelectedSchedule={setSelectedSchedule}
           setSuccessModal={setSuccessModal}
+          toastData={() => (
+            <Toast
+              open={toastMsg.toast}
+              setToast={() =>
+                setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
+              }
+              title={toastMsg.title}
+              description={toastMsg.msg}
+              toastType={toastMsg.toastType}
+            />
+          )}
         />
         <SuccessModal
           open={successModal.open}

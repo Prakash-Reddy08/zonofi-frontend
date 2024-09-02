@@ -21,6 +21,8 @@ import {
 import { AddOrderDiscountModal } from './add-order-discount-modal';
 import { AddProductToOrderModal } from './add-product-to-order-modal';
 import { OrderLineDetailModal } from './order-line-detail-modal';
+import { OrderSummaryModal } from './order-summary-modal';
+import { OrderTagModal } from './order-tag-modal';
 
 interface OrderDetailsEditModalGroupProps {
   //order download related props
@@ -46,6 +48,8 @@ interface OrderDetailsEditModalGroupProps {
     discount: number,
     orderDiscountType: OrderDiscountLevel
   ) => void;
+  getOrder: () => void;
+  orderId: string;
 }
 
 export const OrderDetailsEditModalGroup = forwardRef(
@@ -70,6 +74,8 @@ export const OrderDetailsEditModalGroup = forwardRef(
       selectedLine,
       orderSummary,
       onApplyDiscount,
+      getOrder,
+      orderId,
     } = props;
 
     const searchRef = React.useRef<BottomSheetModal>(null);
@@ -80,6 +86,8 @@ export const OrderDetailsEditModalGroup = forwardRef(
     const addProductToOrderModalRef = React.useRef<BottomSheetModal>(null);
     const orderDiscountModalRef = React.useRef<BottomSheetModal>(null);
     const orderLineDetailModalRef = React.useRef<BottomSheetModal>(null);
+    const orderSummaryModalRef = React.useRef<BottomSheetModal>(null);
+    const orderTagModalRef = React.useRef<BottomSheetModal>(null);
 
     const showSearchModal = () => searchRef?.current?.present();
     const showFilterModal = () => filterRef?.current?.present();
@@ -91,6 +99,9 @@ export const OrderDetailsEditModalGroup = forwardRef(
     const showDiscountModal = () => orderDiscountModalRef?.current?.present();
     const showOrderLineDetailModal = () =>
       orderLineDetailModalRef?.current?.present();
+    const showOrderSummaryModal = () =>
+      orderSummaryModalRef?.current?.present();
+    const showOrderTagModal = () => orderTagModalRef?.current?.present();
 
     React.useImperativeHandle(ref, () => ({
       showDownloadModal,
@@ -101,6 +112,8 @@ export const OrderDetailsEditModalGroup = forwardRef(
       showAddProductModal,
       showDiscountModal,
       showOrderLineDetailModal,
+      showOrderSummaryModal,
+      showOrderTagModal,
     }));
 
     return (
@@ -140,6 +153,13 @@ export const OrderDetailsEditModalGroup = forwardRef(
         <OrderLineDetailModal
           ref={orderLineDetailModalRef}
           orderLine={selectedLine}
+        />
+        <OrderSummaryModal ref={orderSummaryModalRef} data={orderSummary} />
+        <OrderTagModal
+          ref={orderTagModalRef}
+          tags={orderSummary?.tags}
+          getOrder={getOrder}
+          orderIds={[Number(orderId)]}
         />
       </React.Fragment>
     );
