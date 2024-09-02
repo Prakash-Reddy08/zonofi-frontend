@@ -35,6 +35,8 @@ import CheckBoxGreenSVG from './svgs/checkboxGreen.svg';
 import CheckBoxBlueSVG from './svgs/checkboxBlue.svg';
 import ChechBoxGreySVG from './svgs/checkboxGrey.svg';
 import { ReactComponent as ConfigIconSVG } from './svgs/configIcon.svg';
+import { ReactComponent as DeactivateIcon } from './svgs/deactivate.svg';
+import { ReactComponent as ExecuteIcon } from './svgs/execute.svg';
 import PhotoIcon from './svgs/photo.svg';
 import {
   brandLogo,
@@ -401,5 +403,7 @@ export const SHARED_SVGS = {
   DocumentIcon,
   ScheduleIcon,
   iconInfo,
-  SchedulerIcon
+  SchedulerIcon,
+  DeactivateIcon,
+  ExecuteIcon
 };

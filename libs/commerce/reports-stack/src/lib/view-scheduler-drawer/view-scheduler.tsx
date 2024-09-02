@@ -234,7 +234,7 @@ export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
       },
     },
     {
-      icon: SHARED_SVGS.DeleteIconComponent,
+      icon: SHARED_SVGS.ExecuteIcon,
       text: 'Execute Now',
       iconColor: '#808285',
       textColor: theme.text.primary,
@@ -249,7 +249,7 @@ export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
     ...[
       isActive
         ? {
-            icon: SHARED_SVGS.DeleteIconComponent,
+            icon: SHARED_SVGS.DeactivateIcon,
             text: 'Deactivate',
             iconColor: '#DD360C',
             textColor: '#DD360C',
@@ -263,7 +263,7 @@ export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
             },
           }
         : {
-            icon: SHARED_SVGS.DeleteIconComponent,
+            icon: SHARED_SVGS.DeactivateIcon,
             text: 'Reactivate',
             iconColor: '#00C17F',
             textColor: '#00C17F',
