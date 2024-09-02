@@ -456,7 +456,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
       sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
       ...(selectedSchedule ? { schedulerId: selectedSchedule.id } : {}),
       filters: [
-        ...(getSelectedIds(ListInputItemOptions.cfaReports)
+        ...(!_.isEmpty(getSelectedIds(ListInputItemOptions.cfaReports))
           ? [
               {
                 filter: 'cfaIds',
@@ -466,7 +466,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
               },
             ]
           : []),
-        ...(getSelectedIds(ListInputItemOptions.tags)
+        ...(!_.isEmpty(getSelectedIds(ListInputItemOptions.tags))
           ? [
               {
                 filter: 'slot',
@@ -481,7 +481,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
             ]
           : []),
 
-        ...(getSelectedIds(ListInputItemOptions.cfaCustomers)
+        ...(!_.isEmpty(getSelectedIds(ListInputItemOptions.cfaCustomers))
           ? [
               {
                 filter: 'customer',
@@ -855,7 +855,6 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
                       alignItems: 'center',
                     },
                   }}
-
                   style={{
                     minWidth: item?.size === 0.5 ? 96 : 192,
                     maxWidth: item?.size === 0.5 ? 96 : 192,

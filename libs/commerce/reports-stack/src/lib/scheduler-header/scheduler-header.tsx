@@ -45,7 +45,7 @@ export const SchedulerHeader: React.FC<SchedulerHeader> = ({
             ...globalStyles.font20,
           }}
         >
-          {`Schedule Report for ${reportType} Order Report`}
+          {`Schedule for ${reportType} Order Report`}
         </div>
       </div>
       <div className="schedule-header-right">
