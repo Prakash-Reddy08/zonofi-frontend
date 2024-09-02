@@ -7,7 +7,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { v4 as uuidv4 } from 'uuid';
 import React, { useCallback } from 'react';
-import { useParseFile, usePublishMessage } from '@zonofi/chats-native';
+import { useParseFile, usePublishMessage } from '@zonofi/chats-common';
 
 export const useGetOrderProcessed = ({
   onSuccess,

@@ -21,7 +21,8 @@ import Icon from 'react-native-easy-icon';
 import { useNavigate } from 'react-router-dom';
 import { AddThreadMembersHeader } from '../add-thread-members-header/add-thread-members-header';
 import { MessageEnvelope } from '@zonofi/common';
-import { MessageTemplate, useCreateIssueThread } from '@zonofi/chats-web';
+import { MessageTemplate } from '@zonofi/chats-web';
+import { useCreateIssueThread } from '@zonofi/chats-common';
 
 export interface AddThreadMembersProps {
   open: boolean;

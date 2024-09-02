@@ -17,8 +17,6 @@ import { ImageView } from './image-view';
 import './message-template.scss';
 import { ReplyView } from './reply-view';
 import { MessageTag } from './message-tag';
-import Parser from 'html-react-parser';
-import DOMPurify from 'dompurify';
 import { MessageBody } from './message-body';
 
 const MessageTemplateView = forwardRef(
@@ -41,6 +39,7 @@ const MessageTemplateView = forwardRef(
       repliedForMessage,
       tag,
       actionButton,
+      isTextMessage,
     } = useGetMessageData(envelope);
 
     const renderedComponents = useRenderComponent(

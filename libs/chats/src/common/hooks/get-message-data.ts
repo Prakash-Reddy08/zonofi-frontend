@@ -186,6 +186,8 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     },
   };
 
+  const isTextMessage = Object.keys(template)?.[0] === 'text';
+
   return {
     deleted,
     variant,
@@ -210,5 +212,6 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     actionButton: isWhatsapp
       ? TextActions?.[acceptCustomer ? 'acceptCustomer' : type]
       : undefined,
+    isTextMessage,
   };
 };

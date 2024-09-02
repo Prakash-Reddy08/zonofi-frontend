@@ -24,7 +24,7 @@ import Icon from 'react-native-easy-icon';
 import { CustomEllipsis } from '@zonofi/seller-design-system';
 import moment from 'moment';
 import { usePubNub } from 'pubnub-react';
-import { usePublishMessage } from '@zonofi/chats-web';
+import { usePublishMessage } from '@zonofi/chats-common';
 import { MessagePayload } from '@zonofi/common';
 import { DrawerHeader } from '../drawer-header';
 

@@ -1,6 +1,6 @@
 import React from 'react';
 import { chatStyles, extractLinks, MessageBodyProps } from '../../common';
-import { Linking, StyleSheet, View } from 'react-native';
+import { Linking, StyleSheet } from 'react-native';
 import { Text } from '../text';
 
 export const MessageBody: React.FC<MessageBodyProps> = ({ text }) => {
@@ -8,7 +8,7 @@ export const MessageBody: React.FC<MessageBodyProps> = ({ text }) => {
   const parts = (text || '').split(/(\*.*?\*)/g);
 
   return (
-    <View style={[styles.body]}>
+    <Text style={[styles.body]}>
       {parts.map((part, index) => {
         if (part.startsWith('*') && part.endsWith('*')) {
           return (
@@ -24,7 +24,7 @@ export const MessageBody: React.FC<MessageBodyProps> = ({ text }) => {
           );
         }
       })}
-    </View>
+    </Text>
   );
 };
 
@@ -72,8 +72,6 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     flexWrap: 'wrap',
     flexShrink: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
   },
   link: {
     textDecorationLine: 'underline',
