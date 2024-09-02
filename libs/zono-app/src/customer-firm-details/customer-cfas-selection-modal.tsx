@@ -9,29 +9,45 @@ import {
 } from 'react';
 import { View, TouchableOpacity, FlatList, RefreshControl } from 'react-native';
 import {
+  CfaData,
+  dispatch,
   getSearchKey,
+  getSelectedCfaDivision,
   getSellerCustomerDetail,
   getWorkspace,
+  updateCfaDivisionDetails,
   useAppSelector,
   useLazyGetAllLocationsQuery,
 } from '@zonofi/seller-rtk-store';
-import { colors, globalStyles, Strings, SVGS, Text } from '@zonofi/zono-app';
+import {
+  colors,
+  globalStyles,
+  Strings,
+  SVGS,
+  Text,
+} from '@zonofi/zono-app';
 import {
   AnimatedSearchBar,
   BottomSheetModalWrapper,
   GradientButton,
 } from '../common';
 import { hash } from '@zonofi/common';
-import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
+import {
+  BottomSheetModal,
+  BottomSheetView,
+  useBottomSheetDynamicSnapPoints,
+} from '@gorhom/bottom-sheet';
 import { Divider } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
-import { debounce } from 'lodash';
+import { debounce, isEmpty } from 'lodash';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface CustomerCFAsDivisionSelectionModalProps {
   onBackdropPress: () => void;
   onClose: () => void;
   onPreviewButtonPress?: (item: any) => void;
+  screen?: string;
+  onDonePress?: () => void;
 }
 
 export const CustomerCFAsDivisionSelectionModal = forwardRef(
@@ -39,25 +55,42 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
     props: CustomerCFAsDivisionSelectionModalProps,
     ref: Ref<BottomSheetModal>
   ) => {
-    const { onBackdropPress, onClose, onPreviewButtonPress } = props;
+    const {
+      onBackdropPress,
+      onClose,
+      onPreviewButtonPress,
+      screen = '',
+      onDonePress,
+    } = props;
 
     const [refreshing, setRefreshing] = useState(false);
     const [cfasData, setCfasData] = useState([]);
 
     const selectedItemsRef = useRef([]);
     const isSearchingRef = useRef(false);
-    const snapPoints = useMemo(() => ['95%'], []);
+
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
     const activeOffsetY = [-300, 300];
+    const snapPoints = useMemo(() => ['CONTENT_HEIGHT'], []);
+    const {
+      animatedHandleHeight,
+      animatedSnapPoints,
+      animatedContentHeight,
+      handleContentLayout,
+    } = useBottomSheetDynamicSnapPoints(snapPoints);
+
     const updateRefresh = (val: boolean) => setRefreshing(val);
     const backGrounds = colors.lightTheme.avatarRandomColors;
 
+    const [cfaDivisionData, setCfaDivisionData] = useState<CfaData[]>([]);
+
+    const selectedCfaDivision = useAppSelector(getSelectedCfaDivision) ?? [];
     const workspaceData = useAppSelector(getWorkspace);
     const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
     const searchedKey = useAppSelector(getSearchKey);
     const workspaceId = workspaceData.id;
-    const { cfa = [] } = getSellerCustomer;
+    const { cfa = [] } = getSellerCustomer ?? {};
     const [fetchCFAsLoaction, fetchCFAsLoactionResponse] =
       useLazyGetAllLocationsQuery();
 
@@ -86,6 +119,13 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
     );
 
     useEffect(() => {
+      if (!isEmpty(selectedCfaDivision)) {
+        setCfaDivisionData(selectedCfaDivision);
+      }
+    }, [selectedCfaDivision]);
+
+    
+    useEffect(() => {
       if (searchedKey && searchedKey.length > 2) {
         debounceSearch(searchedKey);
       } else if (searchedKey === '') {
@@ -102,16 +142,19 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
         fetchCFAsLoactionResponse.isSuccess &&
         fetchCFAsLoactionResponse.data?.cfas
       ) {
-        const updatedData = fetchCFAsLoactionResponse.data?.cfas.map(
-          (item) => ({
+        const cfasDivisionData = fetchCFAsLoactionResponse.data?.cfas;
+        if (screen === 'editCustomer') {
+          const updatedData = cfasDivisionData.map((item) => ({
             ...item,
             disabledCFA: cfa.some(
               (assignCfa) => item.supplierName === assignCfa.name
             ),
-          })
-        );
+          }));
 
-        setCfasData(updatedData);
+          setCfasData(updatedData);
+        } else {
+          setCfasData(cfasDivisionData);
+        }
       }
     }, [fetchCFAsLoactionResponse, searchedKey]);
 
@@ -222,17 +265,39 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
       setCfasData(updatedData);
     };
 
+    const onRightPress = () => {
+      const selectedItemsSet = new Set(
+        selectedItemsRef.current.map((item) => item.id)
+      );
+      const newItemsToAdd = selectedItemsRef.current.filter(
+        (item) => !cfaDivisionData.some((cfaItem) => cfaItem.id === item.id)
+      );
+      const updatedItems = cfaDivisionData.filter((item) =>
+        selectedItemsSet.has(item.id)
+      );
+      const finalUpdatedItems = [...updatedItems, ...newItemsToAdd];
+
+      dispatch(updateCfaDivisionDetails(finalUpdatedItems));
+      onDonePress?.();
+    };
+
     return (
       <BottomSheetModalWrapper
         ref={ref}
-        snapPoints={snapPoints}
+        //@ts-ignore
+        snapPoints={animatedSnapPoints}
+        handleHeight={animatedHandleHeight}
+        contentHeight={animatedContentHeight}
         onBackdropPress={onBackdropPress}
         topInset={statusBarHeight}
         activeOffsetY={activeOffsetY}
         hasBlur={true}
         enablePanDownToClose={false}
       >
-        <BottomSheetView style={[globalStyles.flex1]}>
+        <BottomSheetView
+          onLayout={handleContentLayout}
+          style={[globalStyles.flex1]}
+        >
           <View style={[globalStyles.pH20]}>
             <View
               style={[
@@ -265,6 +330,26 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
                   {Strings.ADD_CFAS_DIVISION}
                 </Text>
               </View>
+
+              {screen === 'addCustomer' && (
+                <TouchableOpacity
+                  activeOpacity={0.7}
+                  onPress={onRightPress}
+                  disabled={selectedItemsRef.current?.length === 0}
+                  style={{
+                    opacity: selectedItemsRef.current?.length === 0 ? 0.6 : 1,
+                  }}
+                >
+                  <Text
+                    style={[
+                      globalStyles.ttHovesDemiBold16,
+                      { color: colors['lightTheme'].brandiesBlue },
+                    ]}
+                  >
+                    {Strings.DONE}
+                  </Text>
+                </TouchableOpacity>
+              )}
             </View>
 
             <AnimatedSearchBar
@@ -310,23 +395,25 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
               keyboardShouldPersistTaps="handled"
               contentContainerStyle={[globalStyles.pB100]}
             />
-            <View
-              style={[
-                globalStyles.posAbsolute,
-                globalStyles.posBottom10,
-                globalStyles.posLeft16,
-                globalStyles.posRight16,
-              ]}
-            >
-              <GradientButton
-                onPress={onPreviewPress}
-                text={Strings.PREVIEW}
-                gradientColor={Object.values(
-                  colors['lightTheme'].secondaryGradient
-                )}
-                disabled={selectedItemsRef.current.length === 0}
-              />
-            </View>
+            {screen === 'editCustomer' && (
+              <View
+                style={[
+                  globalStyles.posAbsolute,
+                  globalStyles.posBottom10,
+                  globalStyles.posLeft16,
+                  globalStyles.posRight16,
+                ]}
+              >
+                <GradientButton
+                  onPress={onPreviewPress}
+                  text={Strings.PREVIEW}
+                  gradientColor={Object.values(
+                    colors['lightTheme'].secondaryGradient
+                  )}
+                  disabled={selectedItemsRef.current?.length === 0}
+                />
+              </View>
+            )}
           </View>
         </BottomSheetView>
       </BottomSheetModalWrapper>

@@ -304,6 +304,7 @@ export const CustomerFirmDetailsScreen: React.FC<
               data: selectedItems,
             });
           }}
+          screen="editCustomer"
         />
         <FloatingButton
           iconComponent={

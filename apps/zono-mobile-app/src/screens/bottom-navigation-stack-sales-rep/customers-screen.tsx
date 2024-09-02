@@ -100,6 +100,10 @@ export const CustomersScreen: React.FC<
     addCustomerModalRef.current?.dismiss();
     customerCFAsModalRef.current?.present();
   };
+  const onDonePress = () => {
+    customerCFAsModalRef.current?.dismiss();
+    addCustomerModalRef.current?.present();
+  };
 
   const selectedSalesCfa = React.useMemo(
     () =>
@@ -463,6 +467,8 @@ export const CustomersScreen: React.FC<
         ref={customerCFAsModalRef}
         onBackdropPress={() => customerCFAsModalRef.current?.close()}
         onClose={() => customerCFAsModalRef.current?.close()}
+        screen="addCustomer"
+        onDonePress={onDonePress}
       />
     </View>
   );

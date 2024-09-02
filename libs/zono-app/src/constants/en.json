@@ -915,5 +915,6 @@
   "PRODUCTS_CAMPAIGN": "PRODUCTS IN CAMPAIGN",
   "ADD_PRODUCTS": "Add Products",
   "LICENSE_NUMBER": "License Number",
-  "LICENSE_DATE": "License Expiry Date"
+  "LICENSE_DATE": "License Expiry Date",
+  "ASSIGN_CFA_DIVISION": "ASSIGN CFA / DIVISION"
 }

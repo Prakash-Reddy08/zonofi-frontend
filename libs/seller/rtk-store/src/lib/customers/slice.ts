@@ -17,6 +17,7 @@ import {
   CustomerSearchResponse,
   FieldErrorStates,
   FieldErrorStateKeys,
+  CfaData,
 } from './model';
 import { CustomerInvoicesResponse } from '../invoice/model';
 import { RootState } from '../root';
@@ -64,6 +65,7 @@ export interface CustomersState {
   selectedAssignedCustomer: CustomerAssignedDetail | null;
   sellerCustomerDetail: CustomerSearchResponse | null;
   fieldError: FieldErrorStates;
+  selectedCfasDivision: CfaData[];
 }
 
 export const initialCustomerState: CustomersState = {
@@ -102,6 +104,7 @@ export const initialCustomerState: CustomersState = {
   selectedAssignedCustomer: null,
   sellerCustomerDetail: null,
   fieldError: {},
+  selectedCfasDivision: [],
 };
 
 export const customersSlice = createSlice({
@@ -384,6 +387,9 @@ export const customersSlice = createSlice({
       const key = action.payload;
       state.fieldError[key as FieldErrorStateKeys] = { isShow: false, msg: '' };
     },
+    updateCfaDivisionDetails(state, action: PayloadAction<CfaData[]>) {
+      state.selectedCfasDivision = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -429,6 +435,7 @@ export const {
   updateSellerCustomerDetails,
   updateErrorMessage,
   clearErrorMessage,
+  updateCfaDivisionDetails,
 } = customersSlice.actions;
 
 export const getCustomersSliceState = (rootState: RootState): CustomersState =>
@@ -482,4 +489,9 @@ export const getSellerCustomerDetail = createSelector(
 export const getFieldError = createSelector(
   getCustomersSliceState,
   (state) => state.fieldError
+);
+
+export const getSelectedCfaDivision = createSelector(
+  getCustomersSliceState,
+  (state) => state.selectedCfasDivision
 );
