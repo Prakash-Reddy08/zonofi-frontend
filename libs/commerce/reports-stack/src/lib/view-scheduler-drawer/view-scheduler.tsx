@@ -44,6 +44,8 @@ interface ViewSchedulerProps {
   reportId: string;
   setSelectedSchedule: (val: Scheduler | undefined) => void;
   setSuccessModal: React.Dispatch<successModal>;
+  toastData: () => JSX.Element
+  
 }
 
 export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
@@ -54,6 +56,7 @@ export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
   reportId,
   setSelectedSchedule,
   setSuccessModal,
+  toastData,
 }) => {
   const { theme } = useContext(ThemeContext);
   const [fetchSchedulers, schedulersReponse] = useLazyGetSchedulersQuery();
@@ -96,8 +99,8 @@ export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
   const renderScheduledString = (
     frequency: FrequencyEnum,
     scheduleTimings: {
-      date?: string;
-      day?: string;
+      monthlyDate?: string;
+      weeklyDay?: string;
       time?: string;
     }
   ) => {
@@ -105,11 +108,11 @@ export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
       case FrequencyEnum.DAILY:
         return convertTo12HourFormat(scheduleTimings?.time ?? '');
       case FrequencyEnum.MONTHLY:
-        return `On ${scheduleTimings?.date} ${convertTo12HourFormat(
+        return `On ${scheduleTimings?.monthlyDate} ${convertTo12HourFormat(
           scheduleTimings?.time ?? ''
         )}`;
       case FrequencyEnum.WEEKLY:
-        return `On ${scheduleTimings?.day} ${convertTo12HourFormat(
+        return `On ${scheduleTimings?.weeklyDay} ${convertTo12HourFormat(
           scheduleTimings?.time ?? ''
         )}`;
       default:
@@ -497,6 +500,7 @@ export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
             />
           )}
         </div>
+        {toastData()}
       </main>
     );
   };
