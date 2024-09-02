@@ -4,7 +4,7 @@ import './message-list.scss';
 import { isEmpty } from 'lodash';
 import { MessageListProps, chatStyles, useMessageListCore } from '../../common';
 import { UnreadCountBubble } from './unread-count-bubble';
-import { displayDateTime, MessageEnvelope, theme } from '@zonofi/common';
+import { displayDateTime, MessageEnvelope, colors } from '@zonofi/common';
 import { MessageItem } from '../message-item';
 
 export const MessageList: React.FC<MessageListProps> = ({
@@ -118,8 +118,8 @@ export const MessageList: React.FC<MessageListProps> = ({
                   <div
                     className="dateSeparator comms-font-size-regular"
                     style={{
-                      ...chatStyles.fontMedium16Secondary,
-                      borderColor: theme.text.secondary,
+                      ...chatStyles.fontSemiBold12Secondary,
+                      borderColor: colors.gainsboro,
                     }}
                   >
                     {displayDateTime(date, 'date')}
