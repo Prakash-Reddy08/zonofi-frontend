@@ -187,6 +187,7 @@ export const useCatalogueScreen = () => {
         params: {
           priceListId: pricelistId,
           sellerWorkspaceId: workspaceId,
+          customerId,
         },
       });
     }
