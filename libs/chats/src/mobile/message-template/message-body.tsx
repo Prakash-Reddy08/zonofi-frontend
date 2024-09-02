@@ -5,7 +5,7 @@ import { Text } from '../text';
 
 export const MessageBody: React.FC<MessageBodyProps> = ({ text }) => {
   if (text.length === 0) return null;
-  const parts = (text || '').split(/(\*.*?\*)/g);
+  const parts = (text || '')?.split(/(\*.*?\*)/g) || [];
 
   return (
     <Text style={[styles.body]}>
