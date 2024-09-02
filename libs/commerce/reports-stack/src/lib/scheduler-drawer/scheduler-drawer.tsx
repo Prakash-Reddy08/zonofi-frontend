@@ -538,6 +538,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
           resetFilters();
           setDrawerOpen(false);
         }}
+        resetFilters={resetFilters}
         reportType={reportType}
         setViewSchedulersDrawerOpen={setViewSchedulersDrawerOpen}
       />
@@ -664,8 +665,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
           </div>
         ) : null}
 
-
-      {!_.isEmpty(customerNames) && reportType === 'Customer' ? (
+        {!_.isEmpty(customerNames) && reportType === 'Customer' ? (
           <div
             style={{
               ...globalStyles.displayFlex,
@@ -738,6 +738,38 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
             Change Filter
           </div>
         ) : null}
+
+        {_.isEmpty(getSelectedIds(ListInputItemOptions.tags)) &&
+          _.isEmpty(cfaNames) &&
+          _.isEmpty(customerNames) && (
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexColumn,
+              }}
+            >
+              <div
+                style={{ ...theme.fontConfig.regular, ...globalStyles.font14 }}
+              >
+                No filters Applied
+              </div>
+              <div
+                style={{
+                  color: '#33A7E8',
+                  ...theme.fontConfig.semiBold,
+                  ...globalStyles.font14,
+                  textDecoration: 'underline',
+                  cursor: 'pointer',
+                  ...globalStyles.mT12,
+                }}
+                onClick={() => {
+                  setDrawerOpen(false);
+                }}
+              >
+                Change Filter
+              </div>
+            </div>
+          )}
 
         <div
           style={{
@@ -813,6 +845,17 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
                       },
                     },
                   }}
+                  sx={{
+                    height: 44,
+                    borderRadius: '6px',
+                    ...theme.fontConfig.regular,
+                    '& .MuiSelect-select': {
+                      height: '44px',
+                      display: 'flex',
+                      alignItems: 'center',
+                    },
+                  }}
+
                   style={{
                     minWidth: item?.size === 0.5 ? 96 : 192,
                     maxWidth: item?.size === 0.5 ? 96 : 192,

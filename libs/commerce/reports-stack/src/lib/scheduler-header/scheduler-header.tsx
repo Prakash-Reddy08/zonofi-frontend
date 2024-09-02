@@ -9,6 +9,7 @@ interface SchedulerHeader {
   isBackShow?: false;
   setCreateScheduleDrawerOpen?: (val: boolean) => void;
   setViewSchedulersDrawerOpen?: React.Dispatch<React.SetStateAction<boolean>>;
+  resetFilters?: () => void
 }
 
 export const SchedulerHeader: React.FC<SchedulerHeader> = ({
@@ -17,6 +18,7 @@ export const SchedulerHeader: React.FC<SchedulerHeader> = ({
   isBackShow = true,
   setCreateScheduleDrawerOpen,
   setViewSchedulersDrawerOpen,
+  resetFilters
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -29,6 +31,7 @@ export const SchedulerHeader: React.FC<SchedulerHeader> = ({
             alt=""
             style={{ height: 24, cursor: 'pointer' }}
             onClick={() => {
+              resetFilters && resetFilters()
               setViewSchedulersDrawerOpen && setViewSchedulersDrawerOpen(true);
             }}
           />
