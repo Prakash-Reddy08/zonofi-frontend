@@ -130,7 +130,7 @@ export const FirmSection = ({
                         ? !nonEditableFields?.includes(option?.label)
                         : true
                     }
-                    prefix={option?.prefix || ''}
+                    prefix={option?.prefix || undefined}
                     value={option?.value === 'N.A.' ? '' : option?.value}
                     label={` ${option?.label} `}
                     onChangeText={(text) => {

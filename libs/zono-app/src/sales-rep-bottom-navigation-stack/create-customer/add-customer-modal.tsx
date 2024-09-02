@@ -8,7 +8,6 @@ import {
   useState,
 } from 'react';
 import {
-  ActivityIndicator,
   FlatList,
   ScrollView,
   TouchableOpacity,
@@ -31,6 +30,7 @@ import {
   colors,
   Divider,
   globalStyles,
+  GradientButton,
   InputKeyboardType,
   mobileNumberValidate,
   Strings,
@@ -47,7 +47,7 @@ interface AddCustomerModalProps {
   loading?: boolean;
   onSelectCfaPress?: () => void;
   showCfasDivision?: boolean;
-  onRightPress: (val: any, cfaData?: CfaData[]) => void;
+  onAddCustomerPress: (val: any, cfaData?: CfaData[]) => void;
 }
 
 export const AddCustomerModal = forwardRef(
@@ -58,7 +58,7 @@ export const AddCustomerModal = forwardRef(
       loading = false,
       onSelectCfaPress,
       showCfasDivision = false,
-      onRightPress,
+      onAddCustomerPress,
     } = props;
     const inputRef = useRef<AnimatedTextInputRef>();
     const insets = useSafeAreaInsets();
@@ -205,7 +205,9 @@ export const AddCustomerModal = forwardRef(
       <BottomSheetModalWrapper
         ref={ref}
         snapPoints={
-          selectedCfaDivision?.length > 0
+          showCfasDivision
+            ? snapPointsBeforeDivision
+            : selectedCfaDivision?.length > 0
             ? snapPointsAfterDivision
             : snapPointsBeforeDivision
         }
@@ -272,29 +274,6 @@ export const AddCustomerModal = forwardRef(
                   {Strings.ADD_A_CUSTOMER}
                 </Text>
               </View>
-              {loading ? (
-                <ActivityIndicator
-                  size={'small'}
-                  color={colors['lightTheme'].brandiesBlue}
-                  style={[globalStyles.mR10]}
-                />
-              ) : (
-                <TouchableOpacity
-                  activeOpacity={0.7}
-                  onPress={() =>
-                    onRightPress?.(newCustomerInfo, cfaDivisionData)
-                  }
-                >
-                  <Text
-                    style={[
-                      globalStyles.ttHovesDemiBold16,
-                      { color: colors['lightTheme'].brandiesBlue },
-                    ]}
-                  >
-                    {Strings.DONE}
-                  </Text>
-                </TouchableOpacity>
-              )}
             </View>
           </View>
           <Divider
@@ -306,6 +285,7 @@ export const AddCustomerModal = forwardRef(
           <ScrollView
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
+            contentContainerStyle={[globalStyles.pB80]}
           >
             <View style={[globalStyles.p16]}>
               <Text
@@ -446,6 +426,29 @@ export const AddCustomerModal = forwardRef(
               )}
             </View>
           </ScrollView>
+          <View
+            style={[
+              globalStyles.posAbsolute,
+              globalStyles.posBottom10,
+              globalStyles.posLeft10,
+              globalStyles.posRight10,
+            ]}
+          >
+            <GradientButton
+              onPress={() => onAddCustomerPress?.(newCustomerInfo, cfaDivisionData)}
+              text={Strings.ADD_CUSTOMER}
+              gradientColor={Object.values(
+                colors['lightTheme'].secondaryGradient
+              )}
+              disabled={
+                !newCustomerInfo.firmName ||
+                !newCustomerInfo.contactName ||
+                !newCustomerInfo.mobile ||
+                !newCustomerInfo.customerCode
+              }
+              isLoading={false}
+            />
+          </View>
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );

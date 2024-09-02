@@ -260,7 +260,7 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
       setCfasData(updatedData);
     };
 
-    const onRightPress = () => {
+    const onAssignCfaPress = () => {
       const selectedItemsSet = new Set(
         selectedItemsRef.current.map((item) => item.id)
       );
@@ -326,26 +326,6 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
                   {Strings.ADD_CFAS_DIVISION}
                 </Text>
               </View>
-
-              {screen === 'addCustomer' && (
-                <TouchableOpacity
-                  activeOpacity={0.7}
-                  onPress={onRightPress}
-                  disabled={selectedItemsRef.current?.length === 0}
-                  style={{
-                    opacity: selectedItemsRef.current?.length === 0 ? 0.6 : 1,
-                  }}
-                >
-                  <Text
-                    style={[
-                      globalStyles.ttHovesDemiBold16,
-                      { color: colors['lightTheme'].brandiesBlue },
-                    ]}
-                  >
-                    {Strings.DONE}
-                  </Text>
-                </TouchableOpacity>
-              )}
             </View>
 
             <AnimatedSearchBar
@@ -397,25 +377,30 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
               keyboardShouldPersistTaps="handled"
               contentContainerStyle={[globalStyles.pB100]}
             />
-            {screen === 'editCustomer' && (
-              <View
-                style={[
-                  globalStyles.posAbsolute,
-                  globalStyles.posBottom10,
-                  globalStyles.posLeft16,
-                  globalStyles.posRight16,
-                ]}
-              >
-                <GradientButton
-                  onPress={onPreviewPress}
-                  text={Strings.PREVIEW}
-                  gradientColor={Object.values(
-                    colors['lightTheme'].secondaryGradient
-                  )}
-                  disabled={selectedItemsRef.current?.length === 0}
-                />
-              </View>
-            )}
+
+            <View
+              style={[
+                globalStyles.posAbsolute,
+                globalStyles.posBottom10,
+                globalStyles.posLeft16,
+                globalStyles.posRight16,
+              ]}
+            >
+              <GradientButton
+                onPress={
+                  screen === 'addCustomer' ? onAssignCfaPress : onPreviewPress
+                }
+                text={
+                  screen === 'addCustomer'
+                    ? `Assign ${selectedItemsRef.current?.length} CFAs`
+                    : Strings.PREVIEW
+                }
+                gradientColor={Object.values(
+                  colors['lightTheme'].secondaryGradient
+                )}
+                disabled={selectedItemsRef.current?.length === 0}
+              />
+            </View>
           </View>
         </BottomSheetView>
       </BottomSheetModalWrapper>

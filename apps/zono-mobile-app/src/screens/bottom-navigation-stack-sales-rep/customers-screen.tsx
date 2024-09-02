@@ -26,6 +26,7 @@ import {
   useLazyGetCustomerListQuery,
   useLazyGetFilterDivisionsQuery,
   CfaData,
+  updateSelectedCfaDivisionDetails,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_HEIGHT,
@@ -333,63 +334,52 @@ export const CustomersScreen: React.FC<
 
   const showCfasDivision = React.useMemo(() => {
     return cfasDivisionData.some((item) => item.isDefault === true);
-  }, []);
+  }, [cfasDivisionData]);
 
-  const onRightPress = (newCustomerInfo: any, cfaDivisionData?: CfaData[]) => {
-    const validCfaData = cfaDivisionData
-      ?.map((cfa) => {
-        const divisionCodes = cfa?.divisionData
-          ?.filter((division) => division?.id !== 0 && division?.isSelected)
-          .map((division) => ({ code: division?.code }));
+  const onAddCustomerPress = (newCustomerInfo: any, cfaDivisionData?: CfaData[]) => {
+    const CfaData = cfaDivisionData
+      ?.map((cfa) => ({
+        cfaCode: cfa?.fulfillmentLocationCode,
+        divisionCodes: cfa?.divisionData
+          ?.filter((division) => division?.id && division?.isSelected)
+          .map((division) => ({ code: division?.code })),
+      }))
+      .filter((cfa) => cfa?.divisionCodes?.length);
 
-        if (divisionCodes && divisionCodes.length > 0) {
-          return {
-            cfaCode: cfa?.fulfillmentLocationCode,
-            divisionCodes,
-          };
-        }
-        return null;
-      })
-      .filter(Boolean);
-
-    const createCustomerRequest = (
-      cfa: any[] | undefined
-    ): CreateCustomerRequest => ({
-      senderWorkspaceId: workspaceId as string,
-      phone: newCustomerInfo?.mobile,
-      customerDetails: {
-        telephone: newCustomerInfo?.mobile,
-        email: '',
-        CSTNumber: '',
-        gstin: '',
-        distributorCode: newCustomerInfo?.customerCode,
-        name: newCustomerInfo?.contactName,
-        companyName: newCustomerInfo?.firmName,
-        physicalAddress: {
-          address1: '',
-          address2: '',
-        },
-        shippingAddress: {
-          shippingAddress1: '',
-          shippingAddress2: '',
-          city: '',
-          state: '',
-          countryCode: 'IN',
-          pincode: '',
-        },
-        postalCode: '',
-        stateCode: '',
-        countryCode: 'IN',
-        cityName: '',
-        grossCreditLimit: 0,
-        creditLimitPeriod: 0,
+    const customerDetails = {
+      telephone: newCustomerInfo?.mobile,
+      email: '',
+      CSTNumber: '',
+      gstin: '',
+      distributorCode: newCustomerInfo?.customerCode,
+      name: newCustomerInfo?.contactName,
+      companyName: newCustomerInfo?.firmName,
+      physicalAddress: {
+        address1: '',
+        address2: '',
       },
-      cfa: cfa || [],
-    });
+      shippingAddress: {
+        shippingAddress1: '',
+        shippingAddress2: '',
+        city: '',
+        state: '',
+        countryCode: 'IN',
+        pincode: '',
+      },
+      postalCode: '',
+      stateCode: '',
+      countryCode: 'IN',
+      cityName: '',
+      grossCreditLimit: 0,
+      creditLimitPeriod: 0,
+    };
 
-    const newCustomer = createCustomerRequest(
-      showCfasDivision ? [] : validCfaData
-    );
+    const newCustomer: CreateCustomerRequest = {
+      senderWorkspaceId: workspaceId as string,
+      phone: newCustomerInfo?.mobile || '',
+      customerDetails,
+      cfa: showCfasDivision ? [] : CfaData || [],
+    };
 
     createCustomerAPI({
       workspaceId: workspaceId as string,
@@ -400,6 +390,7 @@ export const CustomersScreen: React.FC<
   useEffect(() => {
     if (createCustomerAPIResponse.isSuccess && createCustomerAPIResponse.data) {
       close();
+      dispatch(updateSelectedCfaDivisionDetails([]))
       addCustomerModalRef?.current?.dismiss();
       customerCFAsModalRef.current?.dismiss();
     }
@@ -543,7 +534,7 @@ export const CustomersScreen: React.FC<
         onBackdropPress={() => addCustomerModalRef?.current?.dismiss()}
         onSelectCfaPress={onSelectCfaPress}
         showCfasDivision={showCfasDivision}
-        onRightPress={onRightPress}
+        onAddCustomerPress={onAddCustomerPress}
       />
       <CustomerCFAsDivisionSelectionModal
         ref={customerCFAsModalRef}
