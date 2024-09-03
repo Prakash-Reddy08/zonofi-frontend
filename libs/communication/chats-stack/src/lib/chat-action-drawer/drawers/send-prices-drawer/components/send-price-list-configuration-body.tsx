@@ -261,6 +261,9 @@ export const SendPriceListConfigurationBody = (
               return instructionsOptions.find((item) => item.value === value)
                 ?.label;
             }}
+            MenuProps={{
+              sx: {},
+            }}
             onChange={(e) => {
               onDropDownChange(e);
             }}
