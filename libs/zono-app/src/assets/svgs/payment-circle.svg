@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="74" height="64" viewBox="0 0 74 64">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="64" height="64" viewBox="0 0 64 64">
   <defs>
     <linearGradient id="linear-gradient" x1="0.5" y1="1.005" x2="0.5" y2="0.291" gradientUnits="objectBoundingBox">
       <stop offset="0"/>
@@ -11,8 +11,8 @@
     <linearGradient id="linear-gradient-2" x1="0.5" y1="1.007" x2="0.5" y2="-0.145" xlink:href="#linear-gradient"/>
   </defs>
   <g id="Group_364640" data-name="Group 364640" transform="translate(-16 -595)">
-    <rect id="Rectangle_113804" data-name="Rectangle 113804" width="74" height="64" rx="8" transform="translate(16 595)" fill="#def8ed"/>
-    <g id="icons8-cash" transform="translate(29.001 603)">
+    <rect id="Rectangle_113804" data-name="Rectangle 113804" width="64" height="64" rx="32" transform="translate(16 595)" fill="#def8ed"/>
+    <g id="icons8-cash" transform="translate(24.001 603)">
       <path id="Path_358669" data-name="Path 358669" d="M38.232,39.976,3.637,27.385a.969.969,0,0,1-.579-1.242L9.023,9.756a.969.969,0,0,1,1.242-.579L44.859,21.769a.969.969,0,0,1,.579,1.242L39.474,39.4A.97.97,0,0,1,38.232,39.976Z" transform="translate(0 -0.035)" fill="#61e3a7"/>
       <path id="Path_358670" data-name="Path 358670" d="M14.044,10.547,7.417,28.755,34.728,38.7l6.627-18.208Zm4.382,19.121a6.782,6.782,0,1,1,8.692-4.053A6.782,6.782,0,0,1,18.425,29.668Zm15.021,5.468a1.454,1.454,0,1,1,1.863-.869A1.454,1.454,0,0,1,33.447,35.136ZM29.8,33.811a1.454,1.454,0,1,1,1.863-.869A1.454,1.454,0,0,1,29.8,33.811Z" transform="translate(-0.138 -0.079)" fill="#107c42"/>
       <path id="Path_358671" data-name="Path 358671" d="M44.184,21.523,10.265,9.177a.969.969,0,0,0-1.242.579L3.059,26.143a.969.969,0,0,0,.579,1.242l5.08,1.849,31.169,5.5h0a1.9,1.9,0,0,0,1.391-.294L42.5,31.1Z" transform="translate(0 -0.035)" opacity="0.05"/>

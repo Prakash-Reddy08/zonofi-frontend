@@ -46,21 +46,21 @@ export const ZoAiInsightsCard: React.FC<ZoAiInsightsCardProps> = ({
       [
         {
           text: Strings.TOTAL_ORDERS,
-          val: zoAiReportResponse?.data?.totalOrders || '0',
+          val: 122 || zoAiReportResponse?.data?.totalOrders || '0',
         },
         {
           text: Strings.NEED_ORDERS_APPROVAL,
-          val: zoAiReportResponse?.data?.ordersPendingApproval || '0',
+          val: 456 || zoAiReportResponse?.data?.ordersPendingApproval || '0',
         },
       ],
       [
         {
           text: Strings.ORDERS_INVOICED,
-          val: zoAiReportResponse?.data?.ordersToBeInvoiced || '0',
+          val: 648 || zoAiReportResponse?.data?.ordersToBeInvoiced || '0',
         },
         {
           text: Strings.OVERDUE_INVOICES,
-          val: zoAiReportResponse?.data?.dueInvoices || '0',
+          val: 212 || zoAiReportResponse?.data?.dueInvoices || '0',
         },
       ],
     ],
@@ -69,18 +69,20 @@ export const ZoAiInsightsCard: React.FC<ZoAiInsightsCardProps> = ({
   <View></View>;
   return (
     <LinearGradient
-      colors={['#4600AA', '#27B5CA', '#27B8CB']}
-      angle={106}
-      useAngle={true}
+      colors={[
+        colors['lightTheme'].royalPurple,
+        colors['lightTheme'].tropicBlue,
+        colors['lightTheme'].aquaSky,
+      ]}
+      start={{ x: 0, y: 1 }}
+      end={{ x: 1, y: 0 }}
+      locations={[0, 0.7, 0.8]}
       style={[
         globalStyles.pH20,
         globalStyles.pV24,
         globalStyles.borderRd12,
         globalStyles.gap24,
         globalStyles.mH16,
-        {
-          backgroundColor: colors['lightTheme'].royalPurple,
-        },
       ]}
     >
       <View
@@ -115,44 +117,25 @@ export const ZoAiInsightsCard: React.FC<ZoAiInsightsCardProps> = ({
         </Text>
       </View>
       <View>
-        {insights.map((insightItems, key) => (
-          <View style={globalStyles.flexRowAlStartJcSpaceBetn}>
+        {insights.map((insightItems, insightKey) => (
+          <View style={[globalStyles.flexRowAlCenter, globalStyles.gap12]}>
             {insightItems.map((item, key) => (
-              <View style={[globalStyles.flexRowAlCenter, globalStyles.gap4]}>
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium12,
-                    {
-                      color: colors['lightTheme'].white,
-                    },
-                  ]}
-                >
-                  {item.text}
-                </Text>
-                <Text
-                  style={[
-                    globalStyles.ttHovesDemiBold24,
-                    {
-                      color: colors['lightTheme'].white,
-                    },
-                  ]}
-                >
-                  {item.val}
-                </Text>
-              </View>
-              // <HeaderWithSub
-              //   header={item.text}
-              //   containerStyle={globalStyles.flex1}
-              //   headerFontStyle={[
-              //     globalStyles.flex1,
-              //     globalStyles.ttHovesMedium12,
-              //     globalStyles.textAlignLeft,
-              //   ]}
-              //   sub={item.val?.toString()}
-              //   subFontStyle={[globalStyles.ttHovesDemiBold24]}
-              //   headerColor={colors['lightTheme'].white}
-              //   subColor={colors['lightTheme'].white}
-              // />
+              <HeaderWithSub
+                header={item.text}
+                containerStyle={[
+                  globalStyles.flex1,
+                  insightKey === 0 && globalStyles.mB10,
+                ]}
+                headerFontStyle={[
+                  globalStyles.flex1,
+                  globalStyles.ttHovesMedium12,
+                  globalStyles.textAlignLeft,
+                ]}
+                sub={item.val?.toString()}
+                subFontStyle={[globalStyles.ttHovesDemiBold24]}
+                headerColor={colors['lightTheme'].white}
+                subColor={colors['lightTheme'].white}
+              />
             ))}
           </View>
         ))}
