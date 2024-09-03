@@ -171,7 +171,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const TextActions: Record<string, TextActionButtons> = {
     [MessageType.PRICE_LIST]: {
       text: 'Send Price List',
-      onPress: () => onButtonPress(ChatActionType.SEND_PRICES),
+      onPress: () => onButtonPress(ChatActionType.SEND_PRICE_LIST),
       color: 'default',
     },
     [MessageType.CUSTOMER_NOT_FOUND]: {

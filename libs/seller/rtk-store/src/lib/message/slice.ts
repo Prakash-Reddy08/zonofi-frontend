@@ -45,7 +45,7 @@ export const initialMsgState: MsgState = {
   hasUnreadMessage: { channel: false, thread: false },
   chatActionDrawer: {
     open: false,
-    type: ChatActionType.SEND_PRICES,
+    type: ChatActionType.NONE,
     suggestions: [],
     entityId: undefined,
     customerId: '',
