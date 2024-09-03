@@ -50,6 +50,7 @@ interface TabViewProps {
     handlePresentModalPress?: () => void;
     handlePresentSearchModalPress?: () => void;
     onCalendarClick?: (() => void) | false;
+    onMenuOptionClick?: (() => void) | false;
     showBack?: boolean;
     textStyle?: StyleProp<TextStyle>;
     showHeader?: boolean;
@@ -78,6 +79,7 @@ interface headerProp {
   showCart?: boolean;
   showFeeds?: boolean;
   showCalender?: boolean;
+  showMenuOption?: boolean;
   subHeaderText?: string;
   headerTextWidth?: number;
 }
@@ -199,6 +201,9 @@ export const TabView: React.FC<TabViewProps> = ({
       : false,
     onCalendarClick: headerProps?.showCalender
       ? tabBarConfig?.onCalendarClick
+      : false,
+    onMenuOptionClick: headerProps?.showMenuOption
+      ? tabBarConfig?.onMenuOptionClick
       : false,
   };
 
