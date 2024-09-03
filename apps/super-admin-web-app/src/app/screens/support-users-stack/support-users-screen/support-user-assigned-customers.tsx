@@ -1063,29 +1063,16 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
             <LocalizationProvider dateAdapter={AdapterDayjs}>
               <DatePicker
                 disablePast
-                // open={showExpiryDate}
                 label={'Expiry Date*'}
                 value={expiryDate ? dayjs(expiryDate) : null}
-                // maxDate={dayjs(new Date())}
-                // onError={(newError) => setError(newError)}
                 className=""
                 slots={{
                   popper: (props) => (
                     <Popper {...props} sx={{ ...props.sx, zIndex: 14000 }} />
                   ),
                 }}
-                // slotProps={{
-                //   textField: {
-                //     // onClick: () => setShowExpiryDate(true),
-                //     onChange: (newValue) => setExpiryDate(newValue),
-                //     value: expiryDate ? dayjs(expiryDate) : null,
-                //     helperText: errorMessage,
-                //   },
-                // }}
                 onChange={(newValue) => {
-                  // console.log(newValue, 'newValue');
                   setExpiryDate(newValue);
-                  // onChangeText(newValue, setCfa);
                 }}
                 format="DD/MM/YYYY"
                 sx={{

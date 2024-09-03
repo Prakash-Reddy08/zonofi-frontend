@@ -8,28 +8,23 @@ import {
 import {
   dispatch,
   getCurrentChannelId,
-  getSelectedPrincipalAccount,
-  getWorkspaceId,
   updateIsCreateNewThread,
-  updateCurrentChannel,
-  updateUnreadMessageCount,
   useAppSelector,
-  useLazyGetChannelDetailsQuery,
   closeChatActionDrawer,
   ThreadListItem,
   OrderAction,
   Enquiry,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { displayDateTime } from '@zonofi/pubnub-common';
-import { Avatar } from '@zonofi/communication-chats-stack';
 import './styles.scss';
 import { ListItem, ListItemButton } from '@mui/material';
 import PulseDot from 'react-pulse-dot';
 import 'react-pulse-dot/dist/index.css';
 import { Hoverable } from 'react-native-web-hover';
 import { orderTags } from './threads-side-panel-header';
-import { titleTruncate } from '@zonofi/common';
+import { displayDateTime, titleTruncate } from '@zonofi/common';
+import { Avatar } from '@zonofi/chats-web';
+import { useGetChannelDetails } from '@zonofi/chats-common';
 
 interface IThreadsTab {
   tab: ThreadListItem;
@@ -114,9 +109,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
   const { theme } = React.useContext(ThemeContext);
   const styles = getStyles(theme);
   const currentThread = useAppSelector(getCurrentChannelId);
-  const [getChannelDetails] = useLazyGetChannelDetailsQuery();
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const { getChannelDetails } = useGetChannelDetails({});
   const loggedInUserType = useGetLoggedInUserType();
 
   const [selectedRow, setSelectedRow] = React.useState(-1);
@@ -182,14 +175,8 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
   const onPress = () => {
     const threadId = tab.id;
     dispatch(updateIsCreateNewThread(false));
-    dispatch(updateCurrentChannel(threadId));
     dispatch(closeChatActionDrawer());
-    dispatch(updateUnreadMessageCount({ [threadId]: { count: 0 } }));
-    getChannelDetails({
-      channelId: threadId,
-      workspaceId,
-      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-    });
+    getChannelDetails(threadId);
   };
 
   const unreadMessages = useMemo(() => {
@@ -200,8 +187,8 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
     (loggedInUserType === 'principal' &&
       tab?.action &&
       orderTags?.includes(tab?.action as OrderAction)) ||
-    tab?.hasPriceListEnquiry; 
- 
+    tab?.hasPriceListEnquiry;
+
   return (
     <Hoverable>
       {({ hovered }) => {

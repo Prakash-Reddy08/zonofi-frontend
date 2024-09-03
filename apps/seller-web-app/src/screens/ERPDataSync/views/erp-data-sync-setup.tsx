@@ -78,28 +78,6 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
                 Select the sync type
               </span>
               <div className="erp-data-sync-types">
-                {/* <div
-                  className={`erp-data-sync-type-box erp-data-sync-disabled ${
-                    selectedType === 'setup' && 'erp-data-sync-type-active'
-                  }`}
-                  onClick={() => false && setSelectedType('setup')}
-                >
-                  <img src={Z_SVGS.SettingsBlue} />
-                  <div className="erp-data-type-box-text">
-                    <span style={theme.fontConfig.semiBold}>
-                      Setup integration
-                    </span>
-                    <span style={theme.fontConfig.regular}>
-                      Download plugin to install in your ERP
-                    </span>
-                  </div>
-                  {selectedType === 'setup' && (
-                    <img
-                      src={Z_SVGS.AcceptTick}
-                      className="erp-data-sync-selected-tick"
-                    />
-                  )}
-                </div> */}
                 <div
                   className={`erp-data-sync-type-box ${
                     selectedType === 'upload' && 'erp-data-sync-type-active'
@@ -111,10 +89,36 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
                     <span style={theme.fontConfig.semiBold}>Upload file</span>
                     <span style={theme.fontConfig.regular}>
                       Upload {selectedErp === 'tally' ? 'XML' : 'CSV'} file to
-                      process it
+                      process it.
                     </span>
                   </div>
                   {selectedType === 'upload' && (
+                    <img
+                      src={Z_SVGS.AcceptTick}
+                      className="erp-data-sync-selected-tick"
+                    />
+                  )}
+                </div>
+                <div
+                  className={`erp-data-sync-type-box ${
+                    selectedType === 'setup' && 'erp-data-sync-type-active'
+                  }`}
+                  onClick={() => false && setSelectedType('setup')}
+                >
+                  <img
+                    src={Z_SVGS.SettingsBlue}
+                    className="erp-data-sync-disabled"
+                  />
+                  <div className="erp-data-type-box-text">
+                    <span style={theme.fontConfig.semiBold}>
+                      Setup integration{' '}
+                      <span className="erp-data-coming-soon">COMING SOON</span>
+                    </span>
+                    <span style={theme.fontConfig.regular}>
+                      Download plugin to install in your ERP.
+                    </span>
+                  </div>
+                  {selectedType === 'setup' && (
                     <img
                       src={Z_SVGS.AcceptTick}
                       className="erp-data-sync-selected-tick"
@@ -181,8 +185,8 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
                         style={theme.fontConfig.italic}
                         className="erp-data-sync-upload-box-subtitle"
                       >
-                        {selectedErp === 'tally' ? 'XML' : 'CSV'} file of
-                        maximum 5 mb size is supported.
+                        {selectedErp === 'tally' ? 'XML' : 'CSV'} file is
+                        supported.
                       </span>
                     </>
                   )}

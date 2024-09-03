@@ -32,10 +32,11 @@ export const BottomSheetModalWrapper = forwardRef(
         if (bottomSheetIndex !== -1) {
           if (onBackAction) {
             onBackAction();
-            return true; 
+            return true;
           } else {
+            //@ts-ignore
             ref?.current?.close();
-            return true; 
+            return true;
           }
         } else {
           return;

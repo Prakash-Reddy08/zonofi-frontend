@@ -1,12 +1,6 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import {
-  Facets,
-  ProductVariants,
-  Value,
-  ModifiedProducts,
-  CategoryChildren,
-} from './model';
+import { ProductVariants, ModifiedProducts, CategoryChildren } from './model';
 import { Division, divisionApi, DivisionResponse } from '../division';
 
 export const PRODUCTS_FEATURE_KEY = 'productsData';
@@ -14,9 +8,7 @@ export const PRODUCTS_FEATURE_KEY = 'productsData';
 export interface ProductsState {
   product: ProductVariants[];
   productLoadingState: boolean;
-  facetData: Facets[];
   edit: boolean;
-  facetValue: Value[];
   createProduct: boolean;
   modifiedProductsList: ModifiedProducts[];
   divisionsList: Division[];
@@ -29,9 +21,7 @@ export interface ProductsState {
 export const initialProductsState: ProductsState = {
   product: [],
   productLoadingState: false,
-  facetData: [],
   edit: false,
-  facetValue: [],
   createProduct: false,
   modifiedProductsList: [],
   divisionsList: [],
@@ -58,9 +48,6 @@ export const productsSlice = createSlice({
     addProducts(state, action: PayloadAction<ProductVariants[]>) {
       state.product = action.payload;
       state.productLoadingState = true;
-    },
-    addFacetData(state, action: PayloadAction<Facets[]>) {
-      state.facetData = action.payload;
     },
     updateCreateProduct(state, action: PayloadAction<boolean>) {
       state.createProduct = action.payload;
@@ -101,7 +88,6 @@ export const productsReducer = productsSlice.reducer;
 
 export const {
   addProducts,
-  addFacetData,
   updateCreateProduct,
   updateCategoriesChipList,
   updateSelectedChipCategory,
@@ -115,11 +101,6 @@ export const getProductsSliceState = (rootState: RootState): ProductsState =>
 export const getProductsData = createSelector(
   getProductsSliceState,
   (state) => state.product
-);
-
-export const getFacetsData = createSelector(
-  getProductsSliceState,
-  (state) => state.facetData
 );
 
 export const getCategoriesList = createSelector(

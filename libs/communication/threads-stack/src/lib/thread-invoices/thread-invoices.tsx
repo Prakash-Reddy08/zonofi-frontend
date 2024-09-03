@@ -1,9 +1,8 @@
 import { SVGS } from '@zonofi/commerce-design-system';
-import { getFormattedAmount } from '@zonofi/common';
+import { ChatActionType, getFormattedAmount } from '@zonofi/common';
 import { EmptyView } from '@zonofi/seller-design-system';
 import {
   ChannelDetails,
-  ChatActionType,
   Invoice,
   PaymentInvoicesPayloadProps,
   PrincipalWorkspaceDetails,
@@ -186,7 +185,7 @@ export const ThreadInvoices: React.FC<ThreadInvoiceProps> = ({ goBack }) => {
     if (channel?.customerId) {
       fetchInvoices(getInvoicePayload(selectedPrincipal, channel));
     }
-  }, [channel]);
+  }, [channel?.id]);
 
   useEffect(() => {
     if (invoicesResponse?.data?.invoices) {

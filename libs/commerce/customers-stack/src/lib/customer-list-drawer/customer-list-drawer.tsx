@@ -113,13 +113,15 @@ export const CustomerListDrawer: React.FC<CustomerListDrawerProps> = ({
   }, [open]);
 
   useEffect(() => {
-    customersListAPI({
-      workspaceId,
-      pageNo: 1,
-      pageSize: 20,
-      searchKey: searchKey,
-    });
-  }, [searchKey]);
+    if (open) {
+      customersListAPI({
+        workspaceId,
+        pageNo: 1,
+        pageSize: 20,
+        searchKey: searchKey,
+      });
+    }
+  }, [searchKey, open]);
 
   return (
     <Drawer

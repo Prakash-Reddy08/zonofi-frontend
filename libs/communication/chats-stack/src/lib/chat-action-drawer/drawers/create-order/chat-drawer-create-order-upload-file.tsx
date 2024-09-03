@@ -22,15 +22,14 @@ import {
   updateActionToastData,
   useAppSelector,
   usePublishToBotMutation,
-  getSelectedThreadCustomer,
+  getUserInviteId,
 } from '@zonofi/seller-rtk-store';
 import uuid from 'react-native-uuid';
-import { Toast } from '@zonofi/seller-design-system';
 
 interface ChatDrawerForCreateOrderProps<T> {
   onCloseDrawer: () => void;
   publishMessage: (type: MessageType, data: File, text?: string) => void;
-  setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>
+  setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>;
 }
 
 interface fileData {
@@ -42,7 +41,7 @@ interface fileData {
 export const ChatDrawerCreateOrderUploadFileTab = <T,>({
   onCloseDrawer,
   publishMessage,
-  setToastMsg
+  setToastMsg,
 }: ChatDrawerForCreateOrderProps<T>) => {
   const { theme } = React.useContext(ThemeContext);
 
@@ -56,19 +55,13 @@ export const ChatDrawerCreateOrderUploadFileTab = <T,>({
   const [fileSize, setFileSize] = useState({ size: 0, unit: 'bytes' });
   const [fileUploaded, setFileUploaded] = useState(false);
   const [error, setError] = useState('');
-  const [cancelUploadWarningModal, setCancelUploadWarningModal] =
-    useState(false);
   const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
 
+  const userInviteId = useAppSelector(getUserInviteId);
+
   const channel = useAppSelector(getCurrentChannel);
 
-  const selectedCustomer = useAppSelector(getSelectedThreadCustomer);
-  const isActive = selectedCustomer?.data
-    ? selectedCustomer?.data?.isActive === 1
-      ? true
-      : false
-    : true;
   const ALLOWED_MIME_TYPES = ['text/csv'];
 
   const checkIsValidFile = (file: File | any) => {
@@ -322,7 +315,7 @@ export const ChatDrawerCreateOrderUploadFileTab = <T,>({
         }
         isLoading={postBotMessageAPIResponse?.isLoading}
         onPress={() => {
-          if (isActive) {
+          if (!currentChannel?.isLockedCustomer) {
             const formData = new FormData();
             formData.append('file', uploadedFileDetails);
             formData.append(
@@ -334,9 +327,11 @@ export const ChatDrawerCreateOrderUploadFileTab = <T,>({
                 channelId: currentChannel?.id,
                 inviteId: currentChannel?.customerId,
                 workspaceId: sellerWorkspaceId,
+                sellerInviteId: userInviteId,
               })
             );
             postBotMessage({
+              sellerInviteId: sellerWorkspaceId,
               body: { formData, sellerWorkspaceId },
             });
           } else {

@@ -1,4 +1,4 @@
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import {
   SignedUrlResponse,
   getWorkspaceId,
@@ -139,6 +139,7 @@ export const QrImageList: React.FC<QrImageListProps> = ({
   };
 
   const handleDelete = () => {
+    setWarningModal(false);
     deleteFile({
       workspaceId,
       documentType: 'payment',

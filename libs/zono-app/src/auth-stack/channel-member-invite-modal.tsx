@@ -1,4 +1,4 @@
-import { TouchableOpacity, View, Text } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import {
   BottomSheetModal,
   BottomSheetView,
@@ -8,7 +8,7 @@ import React, { Ref, forwardRef, useMemo } from 'react';
 import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 import { Strings } from '../constants';
 import { colors, globalStyles } from '../styles';
-import { BottomSheetModalWrapper, GradientButton } from '../common';
+import { BottomSheetModalWrapper, GradientButton, Text } from '../common';
 import Icon from 'react-native-easy-icon';
 
 interface ChannelMemberInviteModalProps {

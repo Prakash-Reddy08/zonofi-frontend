@@ -1,4 +1,4 @@
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '../../../assets';
 import {
   SignedUrlResponse,
   getWorkspaceId,
@@ -139,6 +139,7 @@ export const QrImageList: React.FC<QrImageListProps> = ({
   };
 
   const handleDelete = () => {
+    setWarningModal(false);
     deleteFile({
       workspaceId,
       documentType: 'payment',
@@ -167,12 +168,16 @@ export const QrImageList: React.FC<QrImageListProps> = ({
     setWarningModal(false);
   };
 
-  useEffect(() => {
-    if (deleteResponse?.isSuccess && deleteResponse?.data) {
-      const { url } = (deleteResponse?.data || [])[0];
-      if (url) onDeleteFile(url);
-    }
-  }, [deleteResponse]);
+  // useEffect(() => {
+  //   if (
+  //     deleteResponse?.isSuccess &&
+  //     deleteResponse?.data &&
+  //     deleteResponse?.data?.length > 1
+  //   ) {
+  //     const { url } = (deleteResponse?.data || [])?.[0];
+  //     if (url) onDeleteFile(url);
+  //   }
+  // }, [deleteResponse]);
 
   const uploadCard = () => {
     return (

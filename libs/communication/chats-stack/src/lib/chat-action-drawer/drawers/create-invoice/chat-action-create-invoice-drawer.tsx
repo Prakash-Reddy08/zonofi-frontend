@@ -19,7 +19,6 @@ import {
   getCurrentChannel,
   getWorkspaceId,
   showToast,
-  updateChatActionDrawer,
   useAppSelector,
   useCreateInvoiceMutation,
   useGetOrderDetailsMutation,
@@ -27,21 +26,18 @@ import {
   useLazyGetInvoiceParsedDataQuery,
   getSelectedPrincipalAccount,
   openZoeyDrawer,
-  ChatActionType,
-  getSelectedThreadCustomer,
 } from '@zonofi/seller-rtk-store';
 import { Drawer, Skeleton } from '@mui/material';
-import { Avatar } from '../../../avatar';
-import { ChatActionCardSkeleton } from '../../cards/chat-action-card-skeleton';
+import { ChatActionCardSkeleton } from '../../cards';
 import { ChatActionCreateInvoiceForm } from './chat-action-create-invoice-form';
 import { ChatActionCreateInvoiceEdit } from './chat-action-create-invoice-edit';
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '../../../assets';
 import './chat-action-create-invoice-drawer.scss';
 import _, { isUndefined } from 'lodash';
-import moment from 'moment';
-import { UploadToS3, FileUploadOutput } from '@zonofi/common';
+import { UploadToS3, FileUploadOutput, ChatActionType } from '@zonofi/common';
 import uuid from 'react-native-uuid';
 import { Toast } from '@zonofi/seller-design-system';
+import { Avatar } from '@zonofi/chats-web';
 
 interface OrderNumbers {
   refOrderNumber: string;
@@ -55,16 +51,7 @@ interface InvoiceLine extends LineData {
   editedAmt?: number;
 }
 
-const ALLOWED_FILE_TYPES = [
-  // 'application/vnd.ms-excel',
-  // 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  // 'text/csv',
-  // 'text/plain',
-  // 'application/vnd.ms-excel.sheet.binary.macroEnabled.12',
-  'application/pdf',
-  'image/jpeg',
-  'image/png',
-];
+const ALLOWED_FILE_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
 
 const checkIfValidFile = (file: File) => {
   if (!ALLOWED_FILE_TYPES.includes(file.type)) {
@@ -77,7 +64,7 @@ const checkIfValidFile = (file: File) => {
   return valid;
 };
 
-export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
+export const ChatActionCreateInvoiceDrawer: React.FC = () => {
   const theme = useContext(ThemeContext).theme;
   const [view, setView] = useState<'default' | 'editLines'>('default');
   const [errorInput, setErrorInput] = useState('');
@@ -120,13 +107,6 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
     title: '',
     msg: '',
   });
-
-  const selectedCustomer = useAppSelector(getSelectedThreadCustomer);
-  const isActive = selectedCustomer?.data
-    ? selectedCustomer?.data?.isActive === 1
-      ? true
-      : false
-    : true;
 
   const [uploadedFiles, setUploadedFiles] = useState<FileUploadOutput[]>([]);
 
@@ -436,16 +416,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
         })
       );
     }
-    dispatch(
-      updateChatActionDrawer({
-        open: false,
-        type: ChatActionType.SEND_PRICES,
-        suggestions: [],
-        entityId: null,
-        customerId: '',
-        timetoken: '',
-      })
-    );
+    dispatch(closeChatActionDrawer());
   };
 
   const onCreateInvoiceBtnClick = async () => {
@@ -576,16 +547,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
       if (uploadedFiles?.length !== 0) {
         uploadFilesToS3(createInvoiceResponse?.data?.invoicesId);
       } else {
-        dispatch(
-          updateChatActionDrawer({
-            open: false,
-            type: ChatActionType.SEND_PRICES,
-            suggestions: [],
-            entityId: null,
-            customerId: '',
-            timetoken: '',
-          })
-        );
+        dispatch(closeChatActionDrawer());
       }
     } else if (createInvoiceResponse?.isError) {
       dispatch(
@@ -671,7 +633,8 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
                       size="x_mini"
                       title={currentChannel?.channelName}
                       id={currentChannel?.id}
-                      emoji={currentChannel?.emojiId}
+                      emojiId={currentChannel?.emojiId}
+                      variant="user"
                     />
                     <span
                       className="comms-font-size-medium sub-heading-truncate"
@@ -774,7 +737,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
                 <button
                   style={theme.fontConfig.semiBold}
                   onClick={() => {
-                    if (isActive) {
+                    if (!currentChannel?.isLockedCustomer) {
                       onCreateInvoiceBtnClick();
                     } else {
                       setToastMsg({

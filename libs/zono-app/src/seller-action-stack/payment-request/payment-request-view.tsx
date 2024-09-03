@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ScrollView, View, Text } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import {
   Invoice,
   TrackEventType,
@@ -10,11 +10,10 @@ import {
   useAppSelector,
   useLazyDeleteDocumentQuery,
   useLazyGetSignedUrlListQuery,
-  usePublishToBotMutation,
   useTrackEventMutation,
 } from '@zonofi/seller-rtk-store';
 import { PaymentDetailSection } from './payment-detail-section';
-import { isEmpty } from 'lodash';
+import { isEmpty, isUndefined } from 'lodash';
 import { QRCodeList } from './qr-code-list';
 import {
   AnimatedTextInput,
@@ -29,12 +28,12 @@ import {
   colors,
   formatToIndianCurrency,
   globalStyles,
-  useFetchChannelDetails,
   valueRequired,
 } from '@zonofi/zono-app';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { RemoveFromS3 } from '@zonofi/common';
 import moment from 'moment';
+import { Text } from '../../common';
+import { usePublishMessage } from '@zonofi/chats-common';
 
 interface PaymentRequestViewProps {
   navigation: any;
@@ -86,9 +85,8 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
   const [loader, setLoader] = useState(false);
   const [qrSelectedItem, setQrSelectedItem] = useState(null);
 
-  const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
+  const { publishBotMessage } = usePublishMessage();
   const [deleteQrFile, deleteQrFileResponse] = useLazyDeleteDocumentQuery();
-  const { fetchChannelDetails } = useFetchChannelDetails();
   const [trackEventAPI] = useTrackEventMutation();
 
   useEffect(() => {
@@ -133,7 +131,6 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
 
   const onSendPaymentRequest = () => {
     setLoader(true);
-    const formData = new FormData();
     const qrCode = QRcodeData.filter((item) => item.selected);
 
     let sentPaymentRequestPayload: SentPaymentRequestPayload[];
@@ -182,70 +179,43 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
       );
     }
 
-    formData.append(
-      'activity',
-      JSON.stringify({
-        type: 'PaymentRequest',
-        intent: 'PaymentRequest',
-        conversation: { id: channel?.customerId },
-        channelId: channel?.id,
-        inviteId: channel?.customerId,
-        workspaceId: workspaceId,
-        text: 'Payment Request',
-        sendPaymentRequest: sortedPaymentRequestPayload,
-        fileUrl: qrCode[0].file,
-        amount: cleanCurrencyString(invoiceState),
-        note: noteState,
-      })
-    );
+    const body = {
+      type: 'PaymentRequest',
+      intent: 'PaymentRequest',
+      conversation: { id: channel?.customerId },
+      channelId: channel?.id,
+      inviteId: channel?.customerId,
+      workspaceId: workspaceId,
+      text: 'Payment Request',
+      sendPaymentRequest: sortedPaymentRequestPayload,
+      fileUrl: qrCode[0]?.file,
+      amount: cleanCurrencyString(invoiceState),
+      note: noteState,
+    };
 
-    postBotMessage({
-      body: {
-        formData,
-        sellerWorkspaceId: workspaceId || channel?.sellerWorkspaceId,
-      },
-    });
+    publishBotMessage(
+      workspaceId || channel?.sellerWorkspaceId,
+      body,
+      onSuccess,
+      onError
+    );
   };
 
-  useEffect(() => {
-    if (postBotMessageAPIResponse.isSuccess) {
-      trackEventAPI({ eventType: TrackEventType.SEND_PAYMENT_REQUEST });
-      fetchChannelDetailsApi();
-    }
-    if (postBotMessageAPIResponse.isError) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: 'Something went wrong',
-          responseStatus: 'Warning',
-          type: ErrorVariants.WARNING,
-        })
-      );
-      setLoader(false);
-    }
-  }, [postBotMessageAPIResponse]);
+  const onSuccess = () => {
+    trackEventAPI({ eventType: TrackEventType.SEND_PAYMENT_REQUEST });
+    navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
+  };
 
-  const fetchChannelDetailsApi = () => {
-    fetchChannelDetails(
-      channel.id,
-      workspaceId,
-      channel.sellerWorkspaceId,
-      () => {
-        navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
-        setLoader(false);
-      },
-      () => {
-        setLoader(false);
-        dispatch(
-          showToast({
-            canDisplay: true,
-            message: 'Something went wrong',
-            responseStatus: 'Warning',
-            type: ErrorVariants.WARNING,
-          })
-        );
-      }
+  const onError = () => {
+    dispatch(
+      showToast({
+        canDisplay: true,
+        message: 'Something went wrong',
+        responseStatus: 'Warning',
+        type: ErrorVariants.WARNING,
+      })
     );
+    setLoader(false);
   };
 
   const onManagePress = async (item: any) => {
@@ -256,31 +226,23 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
   const onQrRemovePress = () => {
     deleteQrFile({
       workspaceId,
-      documentType: 'payment',
+      documentType: 'payment/qr_code',
       entityId: qrSelectedItem?.filename.substring(
         0,
         qrSelectedItem?.filename.lastIndexOf('.')
       ),
-      subType: 'qr_code',
     });
   };
 
   useEffect(() => {
-    if (deleteQrFileResponse.isSuccess && deleteQrFileResponse.data) {
-      const firstItem = deleteQrFileResponse.data[0];
-      if (firstItem && firstItem.url) {
-        onQrRemoveFile(firstItem.url);
-      } else {
-        QRManageModalRef.current.close();
-      }
+    if (
+      deleteQrFileResponse.isSuccess &&
+      !isUndefined(deleteQrFileResponse.data)
+    ) {
+      fetchPaymentQRListApi();
+      QRManageModalRef.current.close();
     }
   }, [deleteQrFileResponse]);
-
-  const onQrRemoveFile = async (presignedUrl: string) => {
-    RemoveFromS3(presignedUrl);
-    fetchPaymentQRListApi();
-    QRManageModalRef.current.close();
-  };
 
   const handleSelect = (selectedItem: any) => {
     const updatedQRcodeData = QRcodeData.map((item, idx) => ({
@@ -293,7 +255,6 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
   const onEditQrPress = () => {
     QRManageModalRef.current.close();
     navigation.navigate(ZONOAPPROUTES.PAYMENT_ADD_QR_SCREEN, {
-      channelName: channel.channelName,
       data: qrSelectedItem,
     });
   };
@@ -424,7 +385,8 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
         }}
         onRemovePress={onQrRemovePress}
         onEditPress={onEditQrPress}
-        onAcceptPress={() => {}}
+        onDefaultPress={() => {}}
+        removeLoader={deleteQrFileResponse.isLoading}
       />
     </View>
   );

@@ -7,7 +7,7 @@ interface Props {
   style?: StyleProp<ViewStyle>;
 }
 
-const Divider: React.FC<Props> = (props) => {
+export const Divider: React.FC<Props> = (props) => {
   return (
     <View
       style={[
@@ -21,5 +21,3 @@ const Divider: React.FC<Props> = (props) => {
     ></View>
   );
 };
-
-export default Divider;

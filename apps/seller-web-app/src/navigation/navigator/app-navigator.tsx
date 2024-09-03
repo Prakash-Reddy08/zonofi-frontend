@@ -21,6 +21,7 @@ import {
   HierarchySegmentationLayout,
   UploadedBulkFileView,
   ERPDataSyncPreview,
+  MobileWarningScreen,
 } from '../../screens';
 import {
   dispatch,
@@ -47,10 +48,7 @@ import {
 } from '@zonofi/shared';
 import BaseLayout from './base-layout/base-layout-new';
 import { OrdersCart } from '@zonofi/commerce-cart-stack';
-import {
-  useGetConnectedPOD,
-  useGlobalKeyboardEvents,
-} from '@zonofi/seller-utilities';
+import { useGlobalKeyboardEvents } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import { useUpdateNavigateMethodsInStore } from './update-navigate-methods-in-store';
 import { HEADER_TRUE_PATHS } from './header-true-paths';
@@ -61,9 +59,9 @@ import miscSellerAppRoutes from './routes-split/miscSellerAppRoutes';
 import { PushNotificationPopUp } from '@zonofi/seller-design-system';
 import { usePubNub } from 'pubnub-react';
 import {
-  useGetUnreadMessageCount,
   usePubnubListener,
-} from '@zonofi/pubnub-common';
+  useGetUnreadMessageCount,
+} from '@zonofi/chats-common';
 
 const AppNavigator: React.FC = () => {
   const pubnub = usePubNub();
@@ -84,7 +82,7 @@ const AppNavigator: React.FC = () => {
     if (userId) pubnub.setUUID(userId);
   }, [userId]);
 
-  usePubnubListener(pubnub);
+  usePubnubListener();
   const { unreadMessages } = useGetUnreadMessageCount(
     selectedPrincipalAccount?.principalWorkspaceId || workspaceId || ''
   );
@@ -103,6 +101,16 @@ const AppNavigator: React.FC = () => {
       default: PageNotFoundLayout,
     }))
   );
+
+  const isMobileDevice = () => {
+    return window.matchMedia('(max-width: 767px)').matches;
+  };
+
+  if (isMobileDevice()) {
+    console.log('You are on a mobile device.');
+  } else {
+    console.log('You are not on a mobile device.');
+  }
 
   const shouldCommerceAppBeRendered = determineShouldCommerceAppBeRendered(
     loggedInUserType,
@@ -243,6 +251,12 @@ const AppNavigator: React.FC = () => {
     );
   }
 
+  console.log(isMobileDevice(), 'isMobileDevice');
+
+  if (isMobileDevice()) {
+    return <MobileWarningScreen />;
+  }
+
   return (
     <>
       <FavIcon />
@@ -298,7 +312,7 @@ const AppNavigator: React.FC = () => {
                     route.element
                     // route.isSellerPath
                   )}
-                  header={route.value.includes('report')}
+                  header={false}
                 />
               }
             />

@@ -1,4 +1,4 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { AuthStackNavProps } from '../../navigation';
 import {
   AnimatedTextInput,
@@ -7,6 +7,7 @@ import {
   InputKeyboardType,
   SVGS,
   Strings,
+  Text,
   ZONOAPPROUTES,
   colors,
   globalStyles,

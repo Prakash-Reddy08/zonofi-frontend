@@ -1,10 +1,5 @@
 import { createDrawerNavigator } from '@react-navigation/drawer';
 import {
-  useGetAllChannelsMetaData,
-  useGetUnreadMessageCount,
-  usePubnubListener,
-} from '@zonofi/pubnub-common';
-import {
   ChannelTypeEnum,
   dispatch,
   getUserData,
@@ -28,6 +23,11 @@ import React from 'react';
 import { BottomNavigationSalesRepStack } from './bottom-navigation-stack-sales-rep';
 import { SideDrawerStackParamList } from './stack-param-list';
 import { ZonoDistributorBottomNavigationStack } from './zono-distributor-bottom-navigation-stack';
+import {
+  usePubnubListener,
+  useGetUnreadMessageCount,
+  useGetAllChannelsMetaData,
+} from '@zonofi/chats-common';
 
 export const SideDrawerStack: React.FC = () => {
   const Drawer = createDrawerNavigator<SideDrawerStackParamList>();
@@ -41,7 +41,7 @@ export const SideDrawerStack: React.FC = () => {
   const principalWorkspaceIds =
     workspace.principal?.map((x) => x.principalWorkspaceId) || [];
 
-  usePubnubListener(pubnub);
+  usePubnubListener();
 
   React.useEffect(() => {
     if (pubnub) {

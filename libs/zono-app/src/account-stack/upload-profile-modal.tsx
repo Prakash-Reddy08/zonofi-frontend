@@ -4,9 +4,9 @@ import {
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
 import React, { Ref, forwardRef } from 'react';
-import { BottomSheetModalWrapper } from '../common';
+import { BottomSheetModalWrapper, Text } from '../common';
 import { colors, globalStyles } from '../styles';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { Strings } from '../constants';
 import { Divider } from 'react-native-paper';

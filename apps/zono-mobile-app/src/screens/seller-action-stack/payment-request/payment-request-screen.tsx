@@ -1,4 +1,4 @@
-import React, { useMemo, useCallback } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { View, Animated as RNAnimated } from 'react-native';
 import {
   ACTUAL_WIDTH,
@@ -10,9 +10,10 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
-import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
+import { getCurrentChannel, store } from '@zonofi/seller-rtk-store';
 import { SellerActionStackNavProps } from '../../../navigation';
 
+// Constants for styling
 const SLIDER_MARGIN = 25;
 const SLIDER_HEIGHT = 36;
 const SAFE_MARGINS = SLIDER_MARGIN * 2;
@@ -21,7 +22,7 @@ export const PaymentRequestScreen: React.FC<
   SellerActionStackNavProps<'UploadInvoiceScreen'>
 > = ({ navigation, route }) => {
   const headerTransparentOnScroll = new RNAnimated.Value(0);
-  const channel = useAppSelector(getCurrentChannel);
+  const channel = getCurrentChannel(store.getState());
   const { channelName } = channel || {};
 
   //@ts-ignore
@@ -35,28 +36,22 @@ export const PaymentRequestScreen: React.FC<
     []
   );
 
-  const FirstRoute = useCallback(() => {
+  const FirstRoute = () => {
     return (
       <PaymentRequestView
         navigation={navigation}
-        onAddNewQRPress={() =>
-          navigation.navigate(ZONOAPPROUTES.PAYMENT_ADD_QR_SCREEN, {
-            channelName: channelName,
-          })
-        }
+        onAddNewQRPress={() => {
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.PAYMENT_ADD_QR_SCREEN);
+        }}
         screen={'paymentview'}
       />
     );
-  }, [navigation, channelName]);
+  };
 
-  const SecondRoute = useCallback(() => {
-    return (
-      <FromInvoicesRequestView
-        navigation={navigation}
-        channelName={channelName}
-      />
-    );
-  }, [navigation, channelName]);
+  const SecondRoute = () => {
+    return <FromInvoicesRequestView navigation={navigation} />;
+  };
 
   const renderFirm = useCallback(
     (route: { key: string }) => {

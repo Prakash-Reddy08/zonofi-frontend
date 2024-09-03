@@ -5,13 +5,11 @@ import { ThemeContext } from '../contexts/ThemeContext';
 export interface TableSkeletonProps {
   columnCount: number;
   rowCount?: number;
-  height?: string;
 }
 
 export const TableSkeleton: React.FC<TableSkeletonProps> = ({
   columnCount,
   rowCount,
-  height
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -25,7 +23,6 @@ export const TableSkeleton: React.FC<TableSkeletonProps> = ({
         marginRight: 12,
         borderCollapse: 'collapse',
         overflow: 'hidden',
-        height,
       }}
     >
       <thead

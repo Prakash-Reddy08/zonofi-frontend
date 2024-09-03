@@ -6,14 +6,12 @@ import {
   updateTopHeaderHeight,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { camelCase, startCase } from 'lodash';
 import React from 'react';
 import {
   ActivityIndicator,
   LayoutChangeEvent,
   StatusBar,
   StyleProp,
-  Text,
   TouchableOpacity,
   View,
   ViewStyle,
@@ -27,6 +25,8 @@ import { colors, globalStyles } from '../styles';
 import { titleTruncate } from '@zonofi/common';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Toast } from './toast';
+import { getFormattedName } from '../helpers';
+import { Text } from './text';
 
 export interface TopHeaderProps {
   // Navigation
@@ -56,6 +56,7 @@ export interface TopHeaderProps {
   onshowCallClick?: (() => void) | false;
   onMarkAsReadClick?: (() => void) | false;
   onShowLoader?: boolean;
+  onPlusIconPress?: (() => void) | false;
 
   // Additional styles
   containerStyles?: StyleProp<ViewStyle>;
@@ -89,6 +90,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   onshowCallClick,
   onMarkAsReadClick,
   onShowLoader,
+  onPlusIconPress,
 
   containerStyles,
   blurryBackground = true,
@@ -108,9 +110,9 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
     return typeof subHeaderText === 'string' ? (
       <Text
         style={[
-          globalStyles.ttHovesRegular12,
+          globalStyles.ttHovesMedium12,
           {
-            color: colors['lightTheme'].grey,
+            color: colors['lightTheme'].textSecondary,
             letterSpacing: -0.12,
             maxWidth: subHeaderTextWidth || ACTUAL_WIDTH * 0.5,
           },
@@ -130,7 +132,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           globalStyles.flexRowAlCenterJcSpaceBetn,
           globalStyles.pH16,
           globalStyles.pT16,
-          globalStyles.pB20,
+          globalStyles.pB12,
           showBorderBottom && globalStyles.borderBWith1,
           {
             marginTop: insets.top,
@@ -149,12 +151,16 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         {/* left section */}
         <View style={[globalStyles.flexRowAlCenter, globalStyles.gap12]}>
           {onOpenMenuDrawer && (
-            <TouchableOpacity onPress={() => onOpenMenuDrawer?.()}>
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={() => onOpenMenuDrawer?.()}
+            >
               <SVGS.MenuDrawerIcon />
             </TouchableOpacity>
           )}
           {onGoBack && (
             <TouchableOpacity
+              activeOpacity={0.7}
               onPress={() => {
                 dispatch(updateFiltersActive(false));
                 onGoBack?.();
@@ -166,7 +172,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           <View style={[headerTextStyle]}>
             <Text
               style={[
-                globalStyles.ttHovesDemiBold20,
+                globalStyles.ttHovesDemiBold16,
                 {
                   color: colors['lightTheme'].textPrimary,
                   maxWidth: headerTextWidth
@@ -176,7 +182,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               ]}
             >
               {truncateText
-                ? titleTruncate(startCase(camelCase(headerText)), 18)
+                ? titleTruncate(getFormattedName(headerText), 18)
                 : headerText}
             </Text>
             {getSubHeaderText()}
@@ -187,6 +193,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           <View style={[globalStyles.flexRowAlCenter, globalStyles.gap16]}>
             {onshowCallClick && (
               <TouchableOpacity
+                activeOpacity={0.7}
                 style={[
                   globalStyles.p8,
                   globalStyles.borderWidth1,
@@ -201,7 +208,10 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               </TouchableOpacity>
             )}
             {onEditClick && (
-              <TouchableOpacity onPress={() => onEditClick?.()}>
+              <TouchableOpacity
+                activeOpacity={0.7}
+                onPress={() => onEditClick?.()}
+              >
                 <Icon
                   name="pencil"
                   type="octicon"
@@ -211,7 +221,10 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               </TouchableOpacity>
             )}
             {onCheckIconClick && (
-              <TouchableOpacity onPress={() => onCheckIconClick?.()}>
+              <TouchableOpacity
+                activeOpacity={0.7}
+                onPress={() => onCheckIconClick?.()}
+              >
                 <Icon
                   name="check"
                   type="feather"
@@ -222,6 +235,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
             )}
             {onClikInfoIcon && (
               <TouchableOpacity
+                activeOpacity={0.7}
                 onPress={() => {
                   onClikInfoIcon();
                 }}
@@ -230,22 +244,45 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               </TouchableOpacity>
             )}
             {onWhatsAppClick && (
-              <TouchableOpacity onPress={() => onWhatsAppClick?.()}>
+              <TouchableOpacity
+                activeOpacity={0.7}
+                onPress={() => onWhatsAppClick?.()}
+              >
                 <SVGS.WhatsAppIcon />
               </TouchableOpacity>
             )}
             {onSearchClick && (
-              <TouchableOpacity onPress={() => onSearchClick?.()}>
+              <TouchableOpacity
+                activeOpacity={0.7}
+                onPress={() => onSearchClick?.()}
+              >
                 <SVGS.SearchIconBold />
               </TouchableOpacity>
             )}
             {onAddIconClick && (
-              <TouchableOpacity onPress={() => onAddIconClick?.()}>
+              <TouchableOpacity
+                activeOpacity={0.7}
+                style={[globalStyles.flexRowAlCenter, globalStyles.gap4]}
+                onPress={() => onAddIconClick?.()}
+              >
                 <SVGS.PlusIconBlack />
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium16,
+                    {
+                      color: colors['lightTheme'].primaryTextBlack,
+                    },
+                  ]}
+                >
+                  {Strings.ADD}
+                </Text>
               </TouchableOpacity>
             )}
             {onCalendarClick && (
-              <TouchableOpacity onPress={() => onCalendarClick?.()}>
+              <TouchableOpacity
+                activeOpacity={0.7}
+                onPress={() => onCalendarClick?.()}
+              >
                 <Icon
                   name="calendar"
                   type="antdesign"
@@ -255,7 +292,10 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               </TouchableOpacity>
             )}
             {onFilterClick && (
-              <TouchableOpacity onPress={() => onFilterClick?.()}>
+              <TouchableOpacity
+                activeOpacity={0.7}
+                onPress={() => onFilterClick?.()}
+              >
                 {showAppliedFilter && (
                   <Icon
                     name="dot-single"
@@ -272,12 +312,18 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               </TouchableOpacity>
             )}
             {onReorderClick && (
-              <TouchableOpacity onPress={() => onReorderClick?.()}>
+              <TouchableOpacity
+                activeOpacity={0.7}
+                onPress={() => onReorderClick?.()}
+              >
                 <SVGS.Reorder />
               </TouchableOpacity>
             )}
             {onMenuOptionClick && (
-              <TouchableOpacity onPress={() => onMenuOptionClick?.()}>
+              <TouchableOpacity
+                activeOpacity={0.7}
+                onPress={() => onMenuOptionClick?.()}
+              >
                 <SVGS.MenuList />
               </TouchableOpacity>
             )}
@@ -285,7 +331,10 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               <CartCountButton onCartPress={() => onCartClick?.()} />
             )}
             {onDownloadClick && (
-              <TouchableOpacity onPress={() => onDownloadClick?.()}>
+              <TouchableOpacity
+                activeOpacity={0.7}
+                onPress={() => onDownloadClick?.()}
+              >
                 <Icon
                   name="download"
                   type="feather"
@@ -295,7 +344,10 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               </TouchableOpacity>
             )}
             {onMarkAsReadClick && (
-              <TouchableOpacity onPress={() => onMarkAsReadClick?.()}>
+              <TouchableOpacity
+                activeOpacity={0.7}
+                onPress={() => onMarkAsReadClick?.()}
+              >
                 <Text
                   style={[
                     globalStyles.poppinSemiBold14,
@@ -317,6 +369,14 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                 size={'small'}
                 color={colors['lightTheme'].black}
               />
+            )}
+            {onPlusIconPress && (
+              <TouchableOpacity
+                activeOpacity={0.7}
+                onPress={() => onPlusIconPress?.()}
+              >
+                <SVGS.PlusIconBlack />
+              </TouchableOpacity>
             )}
           </View>
         )}

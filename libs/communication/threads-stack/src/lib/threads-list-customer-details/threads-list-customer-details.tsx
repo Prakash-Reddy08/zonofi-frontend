@@ -1,5 +1,5 @@
 import { Skeleton } from '@mui/material';
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import {
   getCurrentChannel,
   getWorkspaceId,

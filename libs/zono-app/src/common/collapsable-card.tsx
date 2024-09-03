@@ -1,5 +1,4 @@
 import React from 'react';
-import { Text } from 'react-native';
 import { View } from 'react-native';
 import Animated, {
   Easing,
@@ -9,6 +8,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { colors, fonts, globalStyles } from '../styles';
+import { Text } from './text';
 
 interface CollapsableCardProps {}
 export const CollapsableCard: React.FC<CollapsableCardProps> = () => {
@@ -72,6 +72,7 @@ export const CollapsableCard: React.FC<CollapsableCardProps> = () => {
           Brand Name
         </Text>
         <Animated.Text
+          allowFontScaling={false}
           onTextLayout={(x) => {
             setTextDimensions({
               ...textDimensions,

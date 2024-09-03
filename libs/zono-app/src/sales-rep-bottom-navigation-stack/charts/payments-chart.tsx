@@ -1,6 +1,6 @@
 import { isEmpty } from 'lodash';
 import React from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import {
   VictoryAxis,
   VictoryBar,
@@ -14,6 +14,7 @@ import { PaymentsChartData } from '../../types';
 import { Box } from './commons';
 import { EmptyChartView } from './commons/empty-chart-view';
 import { LoadingChartView } from './commons/loading-chart-view';
+import { Text } from '../../common';
 interface Props {
   data: PaymentsChartData;
 }
@@ -33,7 +34,6 @@ function formatLargeNumber(num: number) {
     return shortValue + suffixes[suffixNum];
   }
 }
-
 
 export const PaymentBarChart: React.FC<Props> = ({ data }) => {
   const [isAllDatesOfCurrentYear, setIsAllDatesOfCurrentYear] =

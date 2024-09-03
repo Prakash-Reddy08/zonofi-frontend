@@ -131,7 +131,7 @@ export const ChatDrawerForViewCampaign: React.FC<
             wordWrap: 'break-word',
           }}
         >
-          {titleTruncate(item?.description ?? '<Not-Available>', 150)}
+          {titleTruncate(item?.description ?? '<Not-Available>', 80)}
         </div>
       </div>
     </div>
@@ -140,9 +140,14 @@ export const ChatDrawerForViewCampaign: React.FC<
   const getRowCellDataMap = (campaigns: CampaignItem[]) => {
     return campaigns.map((item: CampaignItem) => ({
       campaignName: renderCampaignTitle(item),
-      createdDate: item?.createdDate
-        ? moment(item?.createdDate).format('Do MMM, YYYY')
-        : '-',
+      createdDate: (
+        <span className="comms-font-size-regular">
+          {' '}
+          {item?.createdDate
+            ? moment(item?.createdDate).format('Do MMM, YYYY')
+            : '-'}
+        </span>
+      ),
       products: item?.productVariants?.length,
       action: (
         <div
@@ -184,7 +189,7 @@ export const ChatDrawerForViewCampaign: React.FC<
       />
       <div className="campaigns-list-container">
         {campaignsResponse?.isLoading || campaignsResponse?.isFetching ? (
-          <TableSkeleton columnCount={5} height={'90vh'} />
+          <TableSkeleton columnCount={5} />
         ) : (
           <AllInclusiveTable
             columns={columns}

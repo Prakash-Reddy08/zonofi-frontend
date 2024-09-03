@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { QuickLinksStackNavProps } from '../../navigation';
-import { SafeAreaView, ScrollView, Text, View } from 'react-native';
+import { SafeAreaView, ScrollView, View } from 'react-native';
 import {
   colors,
   globalStyles,
@@ -18,6 +18,7 @@ import {
   AddToCartVariant,
   AppName,
   Status,
+  Text,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import {
@@ -66,7 +67,7 @@ export const SchemeDetailsScreen: React.FC<
     if (fetchSchemeDetailsResponse?.isSuccess) {
       fetchSchemeDetailsResponse?.data?.skusX &&
         fetchXSKUs({
-          workspaceId: selectedPrincipal.principalWorkspaceId || workspaceId,
+          workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
           body: {
             skuCode: fetchSchemeDetailsResponse?.data?.skusX[0],
             includeFacets: true,
@@ -165,7 +166,7 @@ export const SchemeDetailsScreen: React.FC<
               </Text>
             </Text>
             <NewTag
-              textFontStyle={globalStyles.segoeUIBold8}
+              textFontStyle={[globalStyles.ttHovesMedium10]}
               containerStyle={[globalStyles.pV2]}
             />
             {statusText === Status.ACTIVE ? (
@@ -183,7 +184,10 @@ export const SchemeDetailsScreen: React.FC<
                 type="entypo"
                 name="back-in-time"
                 size={16}
-                style={[{ color: colors['lightTheme'].danger }]}
+                style={[
+                  { color: colors['lightTheme'].danger },
+                  globalStyles.mH4,
+                ]}
               />
             )}
             <PromotionTag
@@ -197,11 +201,11 @@ export const SchemeDetailsScreen: React.FC<
           <Text
             style={[
               globalStyles.poppinSemiBold16,
-              globalStyles.mV5,
+              globalStyles.mV4,
               { color: colors['lightTheme'].primaryTextBlack },
             ]}
           >
-            {_.startCase(_.camelCase(schemeDetails?.name))}
+            {_.startCase(_.camelCase(schemeDetails?.title))}
           </Text>
           <View
             style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT2]}

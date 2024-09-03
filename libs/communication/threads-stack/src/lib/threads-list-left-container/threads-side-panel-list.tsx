@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ThreadsTab } from './threads-tab';
-import { useGetAllChannelsMetaData } from '@zonofi/pubnub-common';
 import {
   ThreadListItem,
   dispatch,
@@ -16,15 +15,16 @@ import {
   useFilterCustomerThreadMutation,
   getUserData,
   Enquiry,
-  getCurrentChannel,
-  useLazyGetChannelDetailsQuery,
   getCurrentChannelId,
 } from '@zonofi/seller-rtk-store';
 import { orderTags } from './threads-side-panel-header';
-
 import { SHARED_SVGS, ThemeContext, globalStyles } from '@zonofi/shared';
 import { List } from '@mui/material';
 import _ from 'lodash';
+import {
+  useGetChannelDetails,
+  useGetAllChannelsMetaData,
+} from '@zonofi/chats-common';
 
 interface ThreadsSidePanelListProps {
   selectedIds: string[];
@@ -104,8 +104,6 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
       filteredCustomerThreadResponse?.isSuccess
     ) {
       const threadIds = filteredCustomerThreadResponse?.data?.map((x) => x?.id);
-      if (filteredCustomerThreadResponse?.data) {
-      }
       const filteredData = threadData?.filter((thread) =>
         threadIds?.includes(thread?.id)
       );
@@ -116,25 +114,17 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
       setFilteredThreadData(filterResults);
     }
   }, [filteredCustomerThreadResponse]);
-  const channel = useAppSelector(getCurrentChannel);
+  const currentChannelId = useAppSelector(getCurrentChannelId);
 
-  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-
-  const [getChannelDetails] = useLazyGetChannelDetailsQuery();
+  const { getChannelDetails } = useGetChannelDetails({});
 
   const fetchChannelDetails = () => {
-    getChannelDetails({
-      channelId: channel?.id,
-      workspaceId,
-      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-    });
+    getChannelDetails(currentChannelId);
   };
-  const currentChannelId = useAppSelector(getCurrentChannelId);
 
   useEffect(() => {
     fetchChannelDetails();
   }, [currentChannelId]);
-
 
   const data =
     !_.isUndefined(filteredThreadData) && threadTabNavigationValue === 'THC'

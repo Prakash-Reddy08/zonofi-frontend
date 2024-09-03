@@ -4,15 +4,13 @@ import {
   ProductVariants,
   RecentSearchTypes,
   dispatch,
-  getAllSelectedItems,
   getSearchKey,
   updateAllSelectedItem,
   useAppSelector,
-  useGetProductsList,
-  useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
 import { ProductsInfoCard } from '../quick-links-stack';
 import { ZONOAPPROUTES } from '../constants';
+import { useGetProductsList } from '../hooks';
 
 interface ProductsScreenSearchViewProps {
   navigation?: any;
@@ -24,33 +22,17 @@ interface ProductsScreenSearchViewProps {
 export const ProductsScreenSearchView: React.FC<
   ProductsScreenSearchViewProps
 > = ({ navigation, route, closeSearch, fromCart = false, screen = '' }) => {
-  const [fetchProducts, fetchProductsResponse] = useGetProductsListMutation();
   const searchKey = useAppSelector(getSearchKey);
-  const allSelectedItems = useAppSelector(getAllSelectedItems);
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
 
-  const { productsData, totalProducts } = useGetProductsList({
-    fetchProducts,
-    fetchProductsResponse,
+  const { productsResponse } = useGetProductsList({
     pageNo: 1,
-    resetPageNo: () => {},
-    searchKey: searchKey,
+    searchKey,
   });
 
   useEffect(() => {
-    let updatedProducts: ProductVariants[];
-    if (screen === 'product') {
-      updatedProducts = productsData.map((product) => ({
-        ...product,
-        isSelected: allSelectedItems.some(
-          (existingItem) => existingItem.id === product.id
-        ),
-      }));
-      setProductsList(updatedProducts);
-    } else {
-      setProductsList(productsData);
-    }
-  }, [screen, productsData, allSelectedItems]);
+    setProductsList(productsResponse?.data?.products);
+  }, [productsResponse?.data?.products, screen]);
 
   return (
     <SearchView<ProductVariants>
@@ -58,8 +40,8 @@ export const ProductsScreenSearchView: React.FC<
         fromCart ? RecentSearchTypes.CART : RecentSearchTypes.PRODUCTS
       }
       searchedResponseItems={productsList}
-      isLoading={fetchProductsResponse?.isLoading}
-      recordsFound={totalProducts}
+      isLoading={productsResponse?.isLoading}
+      recordsFound={productsResponse?.data?.total}
       searchListElement={(item) => (
         <ProductsInfoCard
           onProductCardPress={

@@ -14,19 +14,18 @@ import { camelCase, isEmpty, startCase } from 'lodash';
 import {
   StyleProp,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
   ViewStyle,
 } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { Avatar } from '../common';
+import { Avatar, Text } from '../common';
 import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
 import moment from 'moment';
 import Icon from 'react-native-easy-icon';
 import { useNavigation } from '@react-navigation/native';
 import { SVGS } from '../assets';
-import { formatAddress } from '../helpers';
+import { formatAddress, getFormattedName } from '../helpers';
 import { InviteUserType } from '../types';
 
 interface Props {
@@ -187,10 +186,10 @@ export const CustomerCard: React.FC<Props> = ({
             >
               {(() => {
                 if (isSales && !isEmpty(data?.name)) {
-                  return startCase(camelCase(data?.name));
+                  return getFormattedName(data?.name);
                 }
                 if (isPrincipalOrIsCfa && !isEmpty(data?.companyName)) {
-                  return startCase(camelCase(data?.companyName));
+                  return getFormattedName(data?.companyName);
                 }
                 return 'NA';
               })()}
@@ -208,45 +207,39 @@ export const CustomerCard: React.FC<Props> = ({
                 },
               ]}
             >
-              {`+91 ${data?.phone.slice(3)}`}
+              {data?.phone ? `+91 ${data?.phone?.slice(3)}` : '-'}
             </Text>
           )}
-
           {isPrincipalOrIsCfa &&
-            (!isEmpty(data?.physicalAddress?.address1) ||
-              !isEmpty(data?.physicalAddress?.address2)) &&
             (() => {
               //@ts-ignore
               const address = JSON.parse(data?.physicalAddress);
-              return address.address1 || address.address2;
-            })() && (
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                <Icon
-                  type={'feather'}
-                  name={'map-pin'}
-                  color={colors['lightTheme'].textPrimaryGrey}
-                  style={[globalStyles.mR3]}
-                  size={13}
-                />
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium12,
-                    {
-                      color: isPrincipalOrIsCfa
-                        ? colors['lightTheme'].textPrimaryGrey
-                        : colors['lightTheme'].deepIndigo,
-                      maxWidth: ACTUAL_WIDTH * 0.6,
-                    },
-                  ]}
-                >
-                  {formatAddress(
-                    //@ts-ignore
-                    JSON.parse(data?.physicalAddress),
-                    data.cityName
-                  )}
-                </Text>
-              </View>
-            )}
+              if (address?.address1 || address?.address2) {
+                return (
+                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                    <Icon
+                      type={'feather'}
+                      name={'map-pin'}
+                      color={colors['lightTheme'].textPrimaryGrey}
+                      style={[globalStyles.mR3]}
+                      size={13}
+                    />
+                    <Text
+                      style={[
+                        globalStyles.ttHovesMedium12,
+                        {
+                          color: colors['lightTheme'].textPrimaryGrey,
+                          maxWidth: ACTUAL_WIDTH * 0.6,
+                        },
+                      ]}
+                    >
+                      {formatAddress(address, data?.cityName)}
+                    </Text>
+                  </View>
+                );
+              }
+              return null;
+            })()}
 
           {isSales &&
             (!isEmpty(data?.physicalAddress?.address1) ||

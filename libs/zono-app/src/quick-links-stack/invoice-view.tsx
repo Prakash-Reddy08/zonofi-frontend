@@ -24,10 +24,9 @@ import {
   RefreshControl,
   TouchableOpacity,
   View,
-  Text,
 } from 'react-native';
 import { InvoiceInfoCard } from './invoice-info-card';
-import { EmptyStateView, ListShimmerLoader } from '../common';
+import { EmptyStateView, ListShimmerLoader, Text } from '../common';
 import { SVGS } from '../assets';
 import { FlashList } from '@shopify/flash-list/src';
 import { ScrollView } from 'react-native';

@@ -8,7 +8,6 @@ import {
   useAppSelector,
   useListOrdersMutation,
   updateChatActionDrawer,
-  ChatActionType,
   PrincipalWorkspaceDetails,
   getCurrentChannel,
 } from '@zonofi/seller-rtk-store';
@@ -24,7 +23,7 @@ import moment from 'moment';
 import React, { useEffect } from 'react';
 import _ from 'lodash';
 import './styles.scss';
-import { getFormattedAmount } from '@zonofi/common';
+import { ChatActionType, getFormattedAmount } from '@zonofi/common';
 import { OrderStatusTags } from '@zonofi/commerce-common';
 import { EmptyView } from '@zonofi/seller-design-system';
 import { SVGS } from '@zonofi/commerce-design-system';
@@ -235,7 +234,7 @@ export const ThreadOrders: React.FC<ThreadOrdersProps> = ({ goBack }) => {
     if (channel?.customerId) {
       fetch(getOrderListPyload(selectedPrincipal, channel));
     }
-  }, [channel]);
+  }, [channel?.id]);
 
   useEffect(() => {
     if (response?.data?.order) {

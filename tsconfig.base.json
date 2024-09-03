@@ -18,6 +18,9 @@
     "noImplicitReturns": false,
     "baseUrl": ".",
     "paths": {
+      "@zonofi/chats-native": ["libs/chats/src/mobile/index.ts"],
+      "@zonofi/chats-web": ["libs/chats/src/web/index.ts"],
+      "@zonofi/chats-common": ["libs/chats/src/common/index.ts"],
       "@zonofi/commerce-bulk-upload-stack": [
         "libs/commerce/bulk-upload-stack/src/index.ts"
       ],
@@ -45,6 +48,9 @@
       "@zonofi/commerce-payments-stack": [
         "libs/commerce/payments-stack/src/index.ts"
       ],
+      "@zonofi/commerce-price-list-stack": [
+        "libs/commerce/price-list-stack/src/index.ts"
+      ],
       "@zonofi/commerce-products-stack": [
         "libs/commerce/products-stack/src/index.ts"
       ],
@@ -67,9 +73,6 @@
       ],
       "@zonofi/communication-chats-stack": [
         "libs/communication/chats-stack/src/index.ts"
-      ],
-      "@zonofi/communication-components": [
-        "libs/communication/components/src/index.ts"
       ],
       "@zonofi/communication-zoey-stack": [
         "libs/communication/zoey-stack/src/index.ts"
@@ -96,8 +99,6 @@
       "@zonofi/field-collection-settings-stack": [
         "libs/field-collection/settings-stack/src/index.ts"
       ],
-      "@zonofi/pubnub-common": ["libs/pubnub-common/src/index.ts"],
-      "@zonofi/seller": ["libs/seller/src/index.ts"],
       "@zonofi/seller-apps-web-view": [
         "libs/seller/apps-web-view/src/index.ts"
       ],
@@ -137,7 +138,7 @@
         "libs/super-admin/components/index.ts"
       ],
       "@zonofi/support": ["libs/support/src/index.ts"],
-      "@zonofi/support-components": ["libs/support/components/index.ts"],
+      "@zonofi/ui-components": ["libs/ui-components/src/index.ts"],
       "@zonofi/zono-app": ["libs/zono-app/src/index.ts"],
       "@zonofi/zono-money": ["libs/zono-money/src/index.ts"],
       "@zonofi/zono-money-auth-stack": [
@@ -172,7 +173,10 @@
       "@zonofi/zono-money-whatsapp-stack": [
         "libs/zono-money/whatsapp-stack/src/index.ts"
       ],
-      "@zonofi/commerce-price-list-stack": ["libs/commerce/price-list-stack/src/index.ts"]
+
+      "data-hooks": ["libs/data-hooks/src/index.ts"],
+
+      "commerce/reports-stack": ["libs/commerce/reports-stack/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

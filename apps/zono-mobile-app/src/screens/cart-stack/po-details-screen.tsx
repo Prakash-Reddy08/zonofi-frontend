@@ -21,6 +21,7 @@ import {
   SVGS,
   Strings,
   Tag,
+  Text,
   Toast,
   colors,
   formatDateTimeWithYearCheck,
@@ -28,7 +29,7 @@ import {
 } from '@zonofi/zono-app';
 import _, { startCase } from 'lodash';
 import React, { useEffect, useMemo } from 'react';
-import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { ActivityIndicator } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';

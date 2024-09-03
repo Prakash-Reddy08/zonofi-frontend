@@ -1,5 +1,5 @@
 import React, { Ref, useMemo } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, TouchableOpacity, ActivityIndicator } from 'react-native';
 import {
   BottomSheetModal,
   BottomSheetView,
@@ -13,12 +13,14 @@ import {
   globalStyles,
 } from '@zonofi/zono-app';
 import { Divider } from 'react-native-paper';
+import { Text } from '../../common';
 
 interface QRManageSelectionModalProps {
   onClosePress: () => void;
   onRemovePress: () => void;
   onEditPress: () => void;
-  onAcceptPress: () => void;
+  onDefaultPress: () => void;
+  removeLoader: boolean;
 }
 
 export const QRManageSelectionModal = React.forwardRef(
@@ -26,29 +28,33 @@ export const QRManageSelectionModal = React.forwardRef(
     {
       onClosePress,
       onEditPress,
-      onAcceptPress,
+      onDefaultPress,
       onRemovePress,
+      removeLoader,
     }: QRManageSelectionModalProps,
     ref: Ref<BottomSheetModal>
   ) => {
     const QRManageModalData = [
-      {
-        leftIcon: <SVGS.EditBlack />,
-        title: Strings.EDIT_DETAILS,
-        onPress: onEditPress,
-        titleColor: colors['lightTheme'].primaryTextBlack,
-      },
-      {
-        leftIcon: <SVGS.TickBlack />,
-        title: Strings.MARK_AS_DEFAULT,
-        onPress: onAcceptPress,
-        titleColor: colors['lightTheme'].primaryTextBlack,
-      },
+      // {
+      //   leftIcon: <SVGS.EditBlack />,
+      //   title: Strings.EDIT_DETAILS,
+      //   onPress: onEditPress,
+      //   titleColor: colors['lightTheme'].primaryTextBlack,
+      //   loading: false,
+      // },
+      // {
+      //   leftIcon: <SVGS.TickBlack />,
+      //   title: Strings.MARK_AS_DEFAULT,
+      //   onPress: onDefaultPress,
+      //   titleColor: colors['lightTheme'].primaryTextBlack,
+      //   loading: false,
+      // },
       {
         leftIcon: <SVGS.RemoveThread />,
         title: Strings.REMOVE_QR,
         onPress: onRemovePress,
         titleColor: colors['lightTheme'].red70Opacity,
+        loading: removeLoader,
       },
     ];
 
@@ -133,26 +139,37 @@ export const QRManageSelectionModal = React.forwardRef(
             >
               {QRManageModalData.map((item, index) => (
                 <View>
-                  <TouchableOpacity
-                    onPress={item.onPress}
-                    key={index}
-                    style={[
-                      globalStyles.p16,
-                      globalStyles.flexRow,
-                      globalStyles.gap12,
-                      globalStyles.alignItemsCenter,
-                    ]}
-                  >
-                    {item.leftIcon}
-                    <Text
+                  {item.loading ? (
+                    <View
                       style={[
-                        globalStyles.ttHovesMedium16,
-                        { color: item.titleColor },
+                        globalStyles.p16,
+                        globalStyles.alignSelfFlexStart,
                       ]}
                     >
-                      {item.title}
-                    </Text>
-                  </TouchableOpacity>
+                      <ActivityIndicator size="small" color={item.titleColor} />
+                    </View>
+                  ) : (
+                    <TouchableOpacity
+                      onPress={item.onPress}
+                      key={index}
+                      style={[
+                        globalStyles.p16,
+                        globalStyles.flexRow,
+                        globalStyles.gap12,
+                        globalStyles.alignItemsCenter,
+                      ]}
+                    >
+                      {item.leftIcon}
+                      <Text
+                        style={[
+                          globalStyles.ttHovesMedium16,
+                          { color: item.titleColor },
+                        ]}
+                      >
+                        {item.title}
+                      </Text>
+                    </TouchableOpacity>
+                  )}
                   {index !== 2 && <Divider style={[globalStyles.divider]} />}
                 </View>
               ))}

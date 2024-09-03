@@ -12,3 +12,4 @@ export * from './send-payment-link';
 export * from './send-template/chat-action-send-template-drawer';
 export * from './view-payment';
 export * from './create-campaigns';
+export * from './send-prices-drawer/chat-action-send-prices-drawer-new';

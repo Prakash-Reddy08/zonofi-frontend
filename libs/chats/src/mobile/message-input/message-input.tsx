@@ -1,0 +1,105 @@
+import React, { useState } from 'react';
+import {
+  ChatSVGS,
+  MessageInputProps,
+  chatStyles,
+  useMessageInputCore,
+} from '../../common';
+import {
+  ActivityIndicator,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { ReplyTo } from './reply-to';
+import { messageInputStyles } from './styles';
+import { conversationStyles } from '../styles';
+import { ChatActionsButton, ChatActionsMenu } from '../chat-actions-menu';
+import { theme } from '@zonofi/common';
+import { FilePreview } from './file-preview';
+
+export const MessageInput: React.FC<MessageInputProps> = ({ hidden }) => {
+  const {
+    disabled,
+    handleInputChange,
+    text,
+    sendMessage,
+    inputDisabled,
+    loader,
+    handleFileChange,
+    file,
+  } = useMessageInputCore();
+
+  const [showActionsMenu, setShowActionsMenu] = useState(false);
+
+  return hidden ? null : (
+    <View
+      style={[
+        messageInputStyles.container,
+        { backgroundColor: theme.chat.input.container },
+      ]}
+    >
+      {Boolean(file?.length) && (
+        <FilePreview
+          file={file?.[0]}
+          onCrossPress={() => handleFileChange([])}
+        />
+      )}
+
+      <ReplyTo />
+      <View style={[conversationStyles.flexRowAlCenter]}>
+        <ChatActionsButton
+          isRotated={showActionsMenu}
+          setIsRotated={setShowActionsMenu}
+        />
+        <View
+          style={[
+            conversationStyles.flexRowAlCenterJcFlexStart,
+            conversationStyles.flex1,
+            messageInputStyles.inputBox,
+          ]}
+        >
+          <TextInput
+            placeholder={
+              disabled
+                ? 'You can send only template messages'
+                : 'Type message...'
+            }
+            placeholderTextColor={theme.text.secondary}
+            style={[
+              conversationStyles.flex1,
+              chatStyles.fontRegular16Primary,
+              messageInputStyles.input,
+            ]}
+            onChangeText={handleInputChange}
+            value={text}
+            keyboardType="default"
+            returnKeyType="done"
+            multiline={true}
+            scrollEnabled={true}
+            editable={!disabled}
+          />
+          <TouchableOpacity disabled={inputDisabled} onPress={sendMessage}>
+            {loader ? (
+              <ActivityIndicator color={theme.text.highlight} size={'small'} />
+            ) : (
+              <ChatSVGS.Airplane
+                style={{
+                  color: inputDisabled
+                    ? theme.text.secondary
+                    : theme.text.highlight,
+                }}
+              />
+            )}
+          </TouchableOpacity>
+        </View>
+      </View>
+      {showActionsMenu && (
+        <ChatActionsMenu
+          onClose={() => setShowActionsMenu(false)}
+          handleFileChange={handleFileChange}
+        />
+      )}
+    </View>
+  );
+};

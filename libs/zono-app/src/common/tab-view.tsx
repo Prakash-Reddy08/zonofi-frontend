@@ -14,16 +14,18 @@ import React from 'react';
 import { usePagerScrollHandler } from '../helpers';
 import { Route } from '../types';
 import { SceneView } from './scene-view';
-import {
-  DrawerActions,
-  useFocusEffect,
-  useNavigation,
-} from '@react-navigation/native';
+import { DrawerActions, useNavigation } from '@react-navigation/native';
 import {
   dispatch,
+  getDefaultCategory,
   getUserData,
   store,
+  updateCategoriesChipList,
+  updateSelectedChipCategory,
+  updateSelectedFilterChip,
   updateSelectedOrder,
+  updateSubCategoriesChipList,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { ZONOAPPROUTES } from '../constants';
 import { TopHeader, TopHeaderProps } from './top-header';
@@ -66,6 +68,7 @@ interface TabViewProps {
 }
 
 interface headerProp {
+  truncateText?: boolean;
   headerText?: string;
   showMenuDrawer?: boolean;
   showNavigator?: boolean;
@@ -107,6 +110,7 @@ export const TabView: React.FC<TabViewProps> = ({
   const tabBarRef = React.useRef<TabBarRefObject>();
   const scrollListener = useSharedValue(false);
   const texts = SceneList.map((val) => val.title);
+  const defaultAllCategory = useAppSelector(getDefaultCategory);
 
   const userData = getUserData(store.getState());
   const [activeTab, setActiveTab] = React.useState(0);
@@ -157,11 +161,16 @@ export const TabView: React.FC<TabViewProps> = ({
   );
 
   const goBack = () => {
+    dispatch(updateSelectedFilterChip('All'));
+    dispatch(updateCategoriesChipList([]));
+    dispatch(updateSubCategoriesChipList([]));
+    dispatch(updateSelectedChipCategory({ ...defaultAllCategory }));
     navigation?.canGoBack() && navigation?.goBack();
   };
 
   const topHeaderProps: TopHeaderProps = {
     headerText: headerProps?.headerText ?? '',
+    truncateText: headerProps?.truncateText ?? true,
     headerTextWidth: headerProps?.headerTextWidth,
     ...(headerProps.subHeaderText
       ? { subHeaderText: headerProps?.subHeaderText }
@@ -192,12 +201,6 @@ export const TabView: React.FC<TabViewProps> = ({
       ? tabBarConfig?.onCalendarClick
       : false,
   };
-
-  useFocusEffect(
-    React.useCallback(() => {
-      pagerRef?.current?.setPage(initialPagePosition);
-    }, [initialPagePosition])
-  );
 
   return (
     <View

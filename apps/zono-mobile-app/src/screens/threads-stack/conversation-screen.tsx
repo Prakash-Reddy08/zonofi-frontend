@@ -1,190 +1,201 @@
-import { useNavigation } from '@react-navigation/native';
-import { getConfigValue } from '@zonofi/common';
-import { MessageActionKeys } from '@zonofi/pubnub-common';
+import {
+  Conversation,
+  useCreateIssueThread,
+  useGetChannelDetails,
+  useGetCurrentChannelData,
+} from '@zonofi/chats-native';
+import { ChatActionType, MessageEnvelope } from '@zonofi/common';
 import {
   ChannelTypeEnum,
+  closeChatActionDrawer,
   dispatch,
-  ErrorVariants,
-  getCurrentChannel,
+  getChatActionDrawer,
   getSelectedPrincipalAccount,
-  getToken,
-  showToast,
-  store,
   updateCurrentChannel,
   updateSelectedPrincipal,
   useAppSelector,
+  getSelectedMessage,
   useGetLoggedInUserType,
+  updateSelectedMessage,
+  updateShowLoader,
 } from '@zonofi/seller-rtk-store';
 import {
   ConversationModalGroup,
   ConversationModalRef,
-  MessageInput,
-  MessageList,
+  InviteUserType,
+  Strings,
   ZONOAPPROUTES,
-  TopHeader,
-  colors,
-  globalStyles,
 } from '@zonofi/zono-app';
-import { isEmpty } from 'lodash';
-import React, { useMemo } from 'react';
-import { View } from 'react-native';
-import ReactNativeBlobUtil from 'react-native-blob-util';
-import Clipboard from '@react-native-clipboard/clipboard';
+import { ThreadsStackNavProps } from '../../navigation';
+import React, { useEffect } from 'react';
 
-type MessageActionsPressProps = Partial<
-  Record<MessageActionKeys, (val?: any) => void>
-> & {
-  zoom: (url: string) => void;
-};
-export const ConversationScreen: React.FC = () => {
+export const ConversationScreen: React.FC<
+  ThreadsStackNavProps<'ConversationScreen'>
+> = ({ navigation }) => {
   const ref = React.useRef<ConversationModalRef>(null);
-  const channel = useAppSelector(getCurrentChannel);
-  const selectedPrincipal = getSelectedPrincipalAccount(store?.getState());
-  const isDistributor = useGetLoggedInUserType() === 'distributor';
-  const isCustomerThread = channel?.type === ChannelTypeEnum.CUSTOMERTHREAD;
 
-  const {
-    channelName,
-    customers = [],
-    teamMembers = [],
-    companyTeamMembers = [],
-    id: channelId,
-    type,
-    isActive,
-    sellerWorkspaceId,
-  } = channel || {};
+  // Hooks
+  const { type } = useGetCurrentChannelData();
+  const loggedInUser = useGetLoggedInUserType();
+  const { getChannelDetails } = useGetChannelDetails({
+    onSuccess: () => onCloseModal(),
+    onError: () => onCloseModal(),
+  });
 
-  const accessToken = getToken(store.getState());
+  // Selectors
+  const chatActions = useAppSelector(getChatActionDrawer);
+  const { open, type: actionType, entityId, customerId } = chatActions;
+  const { action, envelope } = useAppSelector(getSelectedMessage) || {};
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
-  const onParseFile = async ({
-    fileSource,
-    contentType,
-  }: {
-    fileSource: string;
-    contentType: string;
-  }) => {
-    if (fileSource && contentType) {
-      const ext = contentType.split('/')[1];
-      try {
-        const filePath = `${ReactNativeBlobUtil.fs.dirs.CacheDir}/temp.${ext}`;
+  // Derived State
+  const isDistributor = loggedInUser === InviteUserType.DISTRIBUTOR;
+  const isCustomerThread = type === ChannelTypeEnum.CUSTOMERTHREAD;
 
-        await ReactNativeBlobUtil.config({
-          fileCache: true,
-          path: filePath,
-        }).fetch('GET', fileSource);
-        const apiUrl = `${getConfigValue(
-          'API_ENDPOINT'
-        )}hub/bot/api/v1/parse-file?sellerWorkspaceId=${sellerWorkspaceId}`;
-        const response = await ReactNativeBlobUtil.fetch(
-          'POST',
-          apiUrl,
-          {
-            Accept: '*/*',
-            Authorization: `Bearer ${accessToken}`,
-            'Content-Type': 'multipart/form-data',
-          },
-          [
-            {
-              name: 'file',
-              filename: `temp.${ext}`,
-              type: contentType,
-              data: ReactNativeBlobUtil.wrap(filePath),
+  const onCloseModal = () => {
+    dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
+    dispatch(updateShowLoader(false));
+  };
+
+  const { issueByDistributor } = useCreateIssueThread(
+    envelope as MessageEnvelope,
+    (id = '') => getChannelDetails(id)
+  );
+
+  useEffect(() => {
+    if (open) {
+      switch (actionType) {
+        case ChatActionType.VIEW_ORDER:
+          // @ts-ignore
+          navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
+            screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
+            params: {
+              orderId: entityId,
+              customerId: customerId,
             },
-          ]
-        );
-
-        const responseJson = await response.json();
-        const parsedText = responseJson?.parsedText;
-        Clipboard.setString(parsedText || '');
-        dispatch(
-          showToast({
-            canDisplay: true,
-            message: 'File parsed successfully',
-            responseStatus: 'Success',
-            type: ErrorVariants.SUCCESS,
-          })
-        );
-      } catch (e) {
-        console.error(e);
+          });
+          break;
+        case ChatActionType.CREATE_INVOICE:
+        case ChatActionType.CREATE_INVOICE_ACTION:
+          ref?.current?.onUploadInvoice();
+          break;
+        case ChatActionType.VIEW_INVOICE:
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+            screen: ZONOAPPROUTES.INVOICE_DETAILS_SCREEN,
+            params: { id: entityId },
+          });
+          break;
+        case ChatActionType.SEND_PRICES:
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+            screen: ZONOAPPROUTES.LIST_SCREEN,
+            params: {
+              screenName: ZONOAPPROUTES.CONVERSATION_SCREEN,
+              type: Strings.PRICE,
+              isHideAddToCartOrOrder: true,
+            },
+          });
+          break;
+        case ChatActionType.SEND_INVOICES:
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+            screen: ZONOAPPROUTES.LIST_SCREEN,
+            params: {
+              screenName: ZONOAPPROUTES.CONVERSATION_SCREEN,
+              type: Strings.INVOICE,
+            },
+          });
+          break;
+        case ChatActionType.SEND_PAYMENT_REQUEST:
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+            screen: ZONOAPPROUTES.PAYMENT_REQUEST_SCREEN,
+          });
+          break;
+        case ChatActionType.SEND_ORDERS:
+          ref?.current?.onCreateOrder();
+          break;
+        case ChatActionType.SEND_LEDGER:
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+            screen: ZONOAPPROUTES.SEND_LEDGER_SCREEN,
+          });
+          break;
+        case ChatActionType.SEND_CAMPAIGNS:
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+            screen: ZONOAPPROUTES.SEND_CAMPAIGN_LIST_SCREEN,
+          });
+          break;
+        default:
+          break;
       }
+      dispatch(closeChatActionDrawer());
     }
+  }, [open, actionType, entityId, customerId]);
+
+  const distributorIssueAction = () => {
+    dispatch(updateShowLoader(true));
+    issueByDistributor();
   };
 
-  const onMessageActionPress: MessageActionsPressProps = {
-    delete: () => ref?.current?.onDeleteMessage(),
-    forward: () => ref?.current?.onForwardMessage(),
-    zoom: (url: string) => ref?.current?.onZoomImage(url),
-    parse: (source: { fileSource: string; contentType: string }) =>
-      onParseFile(source),
-  };
+  useEffect(() => {
+    switch (action) {
+      case 'delete':
+      case 'confirm_payment':
+      case 'reject_payment':
+        ref?.current?.openWarningModal();
+        break;
+      case 'forward':
+        ref?.current?.onForwardMessage();
+        break;
+      case 'issue':
+        loggedInUser === InviteUserType.DISTRIBUTOR
+          ? distributorIssueAction()
+          : ref?.current?.onCreateIssue();
+        break;
+      default:
+        break;
+    }
+  }, [action]);
 
-  const allTeamMembers = customers?.flatMap((customer) => customer?.team);
-
-  const subHeaderText = `${
-    customers.length +
-    allTeamMembers.length +
-    teamMembers.length +
-    companyTeamMembers.length
-  } Members`;
-
-  const navigation = useNavigation();
-  const onUpdateSelectedPrincipal = () => {
-    dispatch(
-      updateSelectedPrincipal({
-        ...selectedPrincipal,
-        inviteId: '',
-        principalWorkspaceId: '',
-        spaceName: '',
-      })
-    );
-  };
   const onGoBack = () => {
-    if (isDistributor && isCustomerThread) {
-      onUpdateSelectedPrincipal();
+    if (isDistributor || isCustomerThread) {
+      dispatch(
+        updateSelectedPrincipal({
+          ...selectedPrincipal,
+          inviteId: '',
+          principalWorkspaceId: '',
+          spaceName: '',
+        })
+      );
     }
     dispatch(updateCurrentChannel(''));
+    dispatch(closeChatActionDrawer());
     // @ts-ignore
     navigation.navigate(ZONOAPPROUTES.THREAD_SCREEN);
   };
-  const isClosedThread = type?.includes('THT') && !isActive;
-
-  const canType = useMemo(
-    () =>
-      !isEmpty(channelId) &&
-      !isClosedThread &&
-      !([ChannelTypeEnum.PRINCIPAL, ChannelTypeEnum.APP] as string[])?.includes(
-        type
-      ),
-    [channelId, isClosedThread, type]
-  );
 
   return (
     <>
-      <View
-        style={[
-          globalStyles.flex1,
-          { backgroundColor: colors['lightTheme'].white },
-        ]}
-      >
-        <TopHeader
-          headerText={channelName}
-          subHeaderText={subHeaderText}
-          onGoBack={onGoBack}
-          onClikInfoIcon={() =>
-            //@ts-ignore
-            navigation.navigate(ZONOAPPROUTES.THREAD_DETAILS)
-          }
-          showBorderBottom={true}
-        />
-
-        <View style={[globalStyles.flex1]}>
-          <MessageList onMessageActionPress={onMessageActionPress} />
-        </View>
-        <View style={[globalStyles.topBorderR12]}>
-          <MessageInput hidden={!canType} />
-        </View>
-      </View>
-      <ConversationModalGroup ref={ref} />
+      <Conversation
+        onOpenDetails={() => {
+          dispatch(closeChatActionDrawer());
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.THREAD_DETAILS);
+        }}
+        onGoBack={onGoBack}
+        navigateToIssueThread={(threadId) =>
+          dispatch(updateCurrentChannel(threadId))
+        }
+      />
+      <ConversationModalGroup
+        ref={ref}
+        action={action}
+        envelope={envelope as MessageEnvelope}
+        navigation={navigation}
+      />
     </>
   );
 };

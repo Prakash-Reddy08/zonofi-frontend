@@ -5,7 +5,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { colors, globalStyles } from '../styles';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import React from 'react';
 import { PNGS, SVGS } from '../assets';
@@ -14,6 +14,7 @@ import { getCalculatedAmount } from '@zonofi/common';
 import { useFocusEffect } from '@react-navigation/native';
 import { IconInfoBox } from '../bottom-navigation-stack';
 import { Image } from 'react-native';
+import { Text } from '../common';
 
 interface RevenueMetricsCardProps {
   isRefetch: boolean;

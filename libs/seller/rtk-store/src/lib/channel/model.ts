@@ -1,4 +1,6 @@
-import { MessagePayload } from '../message';
+import { MessagePayload } from '@zonofi/common';
+import { CustomerData } from '../customers';
+import { OrderImportSourceEnum } from '../helpers';
 
 export interface AddChannelMemberRequest {
   userId: string;
@@ -192,6 +194,9 @@ export interface ChannelDetails {
   status?: boolean;
   sellerWorkspaceId?: string;
   unreadCount?: number;
+  isLockedCustomer?: boolean;
+  customerInfo?: CustomerData;
+  customerIsLoading?: boolean;
 }
 
 export interface CustomerTeam {
@@ -413,4 +418,51 @@ export interface CommonThreadsRequest {
 export interface ParseFileRequest {
   sellerWorkspaceId: string;
   body: FormData;
+}
+
+export interface SendCampaignRequest {
+  body: any;
+  sellerWorkspaceId: string;
+}
+
+export interface SendCampaignResponse {}
+
+export interface PublishToBotRes {
+  isParsed: boolean;
+  poNumber: string;
+  parsedFileName: any;
+  originalFileName: any;
+  status: string;
+  dateTimeOfImport: string;
+  importSource: OrderImportSourceEnum,
+  parsedOutput: string;
+  mappedOutput: string;
+  channelId: number;
+  userId: string;
+  userType: string;
+  customerId: string;
+  waMessage: string;
+  poDate: any;
+  teamMemberId: any;
+  fileType: any;
+  erpCode: any;
+  parsingStartTime: any;
+  parsingEndTime: any;
+  mappingStartTime: any;
+  mappingEndTime: any;
+  isMapped: any;
+  freshdeskTicketId: any;
+  ticketResolutionTime: any;
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  isArchived: boolean;
+  isFileParsed: boolean;
+  isMapOrder: boolean;
+  totalLineItems: number;
+  totalQuantity: any;
+  discount: any;
+  totalWithTax: any;
+  total: any;
+  notifyToBuyer: boolean;
 }

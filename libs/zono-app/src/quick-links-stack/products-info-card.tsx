@@ -1,4 +1,4 @@
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { ThreeVerticalSectionsCard } from '../bottom-navigation-stack';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
@@ -6,23 +6,23 @@ import { Strings } from '../constants';
 import {
   ComOrderDataLine,
   ProductVariants,
+  getAllSelectedItems,
   getCategoriesList,
   useAppSelector,
-  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { AddToCart, NewTag } from '../common';
+import { AddToCart, NewTag, Text } from '../common';
 import { PromotionTag } from '../cart-stack';
-import { getFormattedAmount } from '@zonofi/common';
-import React from 'react';
+import { getFormattedAmount, titleTruncate } from '@zonofi/common';
+import React, { useMemo } from 'react';
 import {
   AddToCartVariant,
   OrderEditActionType,
   ProductCardType,
 } from '../types';
-import _ from 'lodash';
-import Divider from '../common/divider';
-import { AddToOrder } from '../chat-stack';
+import { startCase, camelCase } from 'lodash';
+import { AddToOrder } from '../order-stack';
 import { SVGS } from '../assets';
+import { Divider } from 'react-native-paper';
 
 interface ProductsInfoCardProps {
   item: ProductVariants;
@@ -61,11 +61,26 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   requiredThirdSection,
 }) => {
   const CategoryList = useAppSelector(getCategoriesList);
-  const cfaId = item?.cfas ? item?.cfas[0]?.cfaId : '';
-  const isActiveForOrder = item?.isActiveForOrderCfaIds
-    ? item?.isActiveForOrderCfaIds?.includes(cfaId)
-    : true;
-  const isCfa = useGetLoggedInUserType() == 'cfa';
+  const allSelectedItems = useAppSelector(getAllSelectedItems);
+  const isSelected = allSelectedItems.some(
+    (selectedItem) => selectedItem.id === item.id
+  );
+
+  const isAddToCart = useMemo(
+    () =>
+      !isHideAddToCartOrOrder &&
+      !item?.isLocked &&
+      type === ProductCardType.PRODUCT,
+    [isHideAddToCartOrOrder, item?.isLocked, type]
+  );
+
+  const isAddToOrder = useMemo(
+    () =>
+      !isHideAddToCartOrOrder &&
+      !item?.isLocked &&
+      type === ProductCardType.ORDER,
+    [isHideAddToCartOrOrder, item?.isLocked, type]
+  );
 
   const ProductsInfoCardData = () => {
     return (
@@ -77,7 +92,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
           globalStyles.mV6,
           index === 0 && CategoryList?.length === 0 && globalStyles.mT14,
         ]}
-        disabled={screen === 'product'}
+        disabled={screen === 'product' || screen === 'preview'}
         firstSection={
           <View style={[globalStyles.flexColumn]}>
             <View style={[globalStyles.flexRowAlCenter, globalStyles.mB3]}>
@@ -120,9 +135,15 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                   { color: colors['lightTheme'].primaryTextBlack },
                 ]}
               >
-                {_.startCase(_.camelCase(item.name))}
+                {screen === 'product'
+                  ? titleTruncate(startCase(camelCase(item.name)), 40)
+                  : startCase(camelCase(item.name))}
               </Text>
-              {isCfa && !isActiveForOrder && <SVGS.LockIcon />}
+              {item?.isLocked && (
+                <View style={[globalStyles.mL5]}>
+                  <SVGS.LockIcon />
+                </View>
+              )}
             </View>
           </View>
         }
@@ -168,17 +189,19 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                     {getFormattedAmount((item?.PTR - item?.price) / 100)}
                   </Text>
                 </View>
-                <View style={[globalStyles.mT4]}>
-                  <Text
-                    style={[
-                      globalStyles.ttHovesMedium14,
-                      styles.percentText,
-                      { color: colors['lightTheme'].lightPurple },
-                    ]}
-                  >
-                    {item?.margin ? `  (${item?.margin})` : ``}
-                  </Text>
-                </View>
+                {screen !== 'product' && (
+                  <View style={[globalStyles.mT4]}>
+                    <Text
+                      style={[
+                        globalStyles.ttHovesMedium14,
+                        styles.percentText,
+                        { color: colors['lightTheme'].lightPurple },
+                      ]}
+                    >
+                      {item?.margin ? `  (${item?.margin})` : ``}
+                    </Text>
+                  </View>
+                )}
               </View>
             </View>
             <Icon
@@ -230,14 +253,13 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                     {getFormattedAmount((item.price ?? 0) / 100)}
                   </Text>
                 </View>
-                {!isHideAddToCartOrOrder &&
-                  type === ProductCardType.PRODUCT && (
-                    <AddToCart
-                      selectedOrder={item}
-                      variant={AddToCartVariant.LIST}
-                    />
-                  )}
-                {!isHideAddToCartOrOrder && type === ProductCardType.ORDER && (
+                {isAddToCart && (
+                  <AddToCart
+                    selectedOrder={item}
+                    variant={AddToCartVariant.LIST}
+                  />
+                )}
+                {isAddToOrder && (
                   <AddToOrder
                     data={orderLine}
                     product={item}
@@ -264,18 +286,20 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
         globalStyles.borderRd8,
         globalStyles.mV4,
         globalStyles.flexRow,
-        item.isSelected && globalStyles.borderWidth2,
+        globalStyles.borderWidth2,
         {
           backgroundColor: colors['lightTheme'].secondary,
-          borderColor: item.isSelected ? colors['lightTheme'].brandiesBlue : '',
+          borderColor: isSelected
+            ? colors['lightTheme'].brandiesBlue
+            : colors['lightTheme'].secondary,
         },
       ]}
     >
       <Icon
         type={'material-community'}
-        name={item.isSelected ? 'checkbox-marked' : 'checkbox-blank-outline'}
+        name={isSelected ? 'checkbox-marked' : 'checkbox-blank-outline'}
         color={
-          item.isSelected
+          isSelected
             ? colors['lightTheme'].brandiesBlue
             : colors['lightTheme'].textSecondaryGRey
         }

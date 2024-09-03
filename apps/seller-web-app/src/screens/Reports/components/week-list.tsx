@@ -1,21 +1,45 @@
-import { ThemeContext } from '@zonofi/shared';
+import {
+  CFAReportsDateSelectionOptionsArray,
+  DateFilter,
+  ThemeContext,
+} from '@zonofi/shared';
 import React, { useContext } from 'react';
-import './components.scss'
-const WeekList = () => {
+import './components.scss';
+
+interface SelectedDate {
+  label: DateFilter;
+  dateTime: {
+    startDate: Date;
+    endDate: Date;
+  };
+}
+interface WeekListProps {
+  setSelectedDate: React.Dispatch<React.SetStateAction<SelectedDate>>;
+  selectedDate: SelectedDate;
+  setOpenWeekList: React.Dispatch<React.SetStateAction<boolean>>;
+}
+
+export const WeekList: React.FC<WeekListProps> = ({
+  setSelectedDate,
+  selectedDate,
+  setOpenWeekList,
+}) => {
   const { theme } = useContext(ThemeContext);
-  const weekObj = [
-    { id: '1', name: 'Today' },
-    { id: '2', name: 'Yesterday' },
-    { id: '3', name: 'This Week' },
-    { id: '4', name: 'Last Week' },
-    { id: '5', name: 'Thursday' },
-    { id: '6', name: 'Last Month' },
-    { id: '7', name: 'Custom Date' },
-  ];
+  const weekObj = CFAReportsDateSelectionOptionsArray;
   return (
-    <>
+    <div className="option">
       {weekObj.map((item) => (
-        <div className="option-list-item">
+        <div
+          className="option-item"
+          style={{
+            backgroundColor:
+              selectedDate.label === item.label ? '#E8F4FA' : '#fff',
+          }}
+          onClick={() => {
+            setSelectedDate(item);
+            setOpenWeekList(false);
+          }}
+        >
           <span
             style={{
               ...theme.fontConfig.regular,
@@ -23,11 +47,11 @@ const WeekList = () => {
               color: '#414854',
             }}
           >
-            {item.name}
+            {item.label}
           </span>
         </div>
       ))}
-    </>
+    </div>
   );
 };
 

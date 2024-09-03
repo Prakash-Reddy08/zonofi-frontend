@@ -1,4 +1,4 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { ThreeVerticalSectionsCard } from '../bottom-navigation-stack';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
@@ -7,11 +7,10 @@ import { Strings } from '../constants';
 import { Scheme } from '@zonofi/seller-rtk-store';
 import { SchemeTypes, Status } from '../types';
 import { getSchemeStartEndDates, getSchemeStatusConfig } from '../helpers';
-import { AddToCart, Tag } from '../common';
+import { AddToCart, Divider, Text } from '../common';
 import moment from 'moment';
 import { PromotionTag } from '../cart-stack';
 import _ from 'lodash';
-import Divider from '../common/divider';
 
 interface SchemesInfoCardProps {
   schemeItem: Scheme;

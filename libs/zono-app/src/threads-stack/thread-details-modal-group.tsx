@@ -13,13 +13,14 @@ import { hasValue } from '../helpers';
 import {
   EmptyStateView,
   ModalWrapper,
+  Text,
   ThreadMemberItem,
   ThreadMemberList,
 } from '../common';
 import { Strings } from '../constants';
-import { ActivityIndicator, Text, View, TouchableOpacity } from 'react-native';
+import { ActivityIndicator, View, TouchableOpacity } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { RemoveThreadBottomSheet } from '../chat-stack';
+import { RemoveThreadBottomSheet } from './remove-thread-modal';
 import { ThreadDetailSection } from './thread-detail-section';
 import { SVGS } from '../assets';
 
@@ -238,6 +239,7 @@ export const ThreadDetailsModalGroup = forwardRef(
           onRightPress={() => {
             onRightPress(), setSearchText('');
           }}
+          requireSearchBar
           onCrossIconPress={() => setSearchText('')}
           content={
             dataloading ? (

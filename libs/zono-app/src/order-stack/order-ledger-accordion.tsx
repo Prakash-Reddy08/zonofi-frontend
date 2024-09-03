@@ -1,18 +1,10 @@
-import { Text, View } from 'react-native';
-import { AccordionT, AccordionTouchable, Tag } from '../common';
+import { View } from 'react-native';
+import { AccordionT, AccordionTouchable, Text } from '../common';
 import { OrderLedgerDetails } from './order-ledger-details';
 import { colors, globalStyles } from '../styles';
 import { useAnimatedRef, useSharedValue } from 'react-native-reanimated';
 import Icon from 'react-native-easy-icon';
 import React from 'react';
-import {
-  FileTypeEnum,
-  getImportSource,
-  getOrderStatus,
-  getOrderStyle,
-} from '../helpers';
-import UltimateConfig from 'react-native-ultimate-config';
-import { AppName } from '../types';
 
 interface OrderLedgerAccordionProps {
   legderData: {

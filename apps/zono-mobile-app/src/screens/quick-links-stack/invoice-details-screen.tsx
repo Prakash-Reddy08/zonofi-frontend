@@ -9,16 +9,15 @@ import {
   OrderedProductsListItem,
   SVGS,
   Strings,
+  Text,
   TopHeader,
   colors,
-  getDocTypeIcon,
   globalStyles,
 } from '@zonofi/zono-app';
 import {
   ActivityIndicator,
   Image,
   ScrollView,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -36,6 +35,7 @@ import { Divider } from 'react-native-paper';
 import { padStart } from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { titleTruncate } from '@zonofi/common';
+import { getDocTypeIcon } from '@zonofi/chats-native';
 
 export const InvoiceDetailsScreen: React.FC<
   QuickLinksStackNavProps<'InvoiceDetailsScreen'>

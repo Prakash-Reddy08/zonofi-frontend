@@ -1,4 +1,4 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
@@ -13,7 +13,8 @@ import React, { useEffect } from 'react';
 import { PromotionTag } from '../cart-stack';
 import { ThreeVerticalSectionsCard } from '../bottom-navigation-stack';
 import { ProductPromotionApplied } from './product-promotion-applied';
-import Divider from '../common/divider';
+import { Divider } from '../common/divider';
+import { Text } from '../common';
 
 interface OrderedProductsListItemProps {
   code: string;

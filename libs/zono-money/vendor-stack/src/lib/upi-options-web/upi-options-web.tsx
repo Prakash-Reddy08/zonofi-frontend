@@ -5,7 +5,6 @@ import {
   SVGS,
 } from '@zonofi/zono-money-design-system';
 import {
-  ErrorVariants,
   PaymentProvider,
   Strings,
   TransactionStatus,
@@ -13,6 +12,7 @@ import {
   WEBROUTES,
 } from '@zonofi/zono-money-helpers';
 import {
+  ErrorVariants,
   getCustomerInvite,
   getPaymentDetails,
   SelectedUPIApp,

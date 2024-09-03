@@ -35,6 +35,8 @@ import CheckBoxGreenSVG from './svgs/checkboxGreen.svg';
 import CheckBoxBlueSVG from './svgs/checkboxBlue.svg';
 import ChechBoxGreySVG from './svgs/checkboxGrey.svg';
 import { ReactComponent as ConfigIconSVG } from './svgs/configIcon.svg';
+import { ReactComponent as DeactivateIcon } from './svgs/deactivate.svg';
+import { ReactComponent as ExecuteIcon } from './svgs/execute.svg';
 import PhotoIcon from './svgs/photo.svg';
 import {
   brandLogo,
@@ -126,13 +128,16 @@ import UncheckedBox from './svgs/unchecked_checkbox.svg';
 import CalendarIcon from './svgs/calendarIcon.svg';
 import TrashIcon from './svgs/trash_can.svg';
 import EditIcon from './svgs/edit-icon.svg';
+import {ReactComponent as EditIconComponent } from './svgs/edit-icon.svg';
 import CalendarFaded from './svgs/calender-faded.svg';
 import LockIcon from './svgs/lock.svg';
 import DownIcon from './svgs/down-icon.svg';
+import { ReactComponent as DownIconComponent } from './svgs/down-icon.svg';
 import UpIcon from './svgs/up-icon.svg';
+import { ReactComponent as UpIconComponent } from './svgs/up-icon.svg';
 import Plus from './svgs/plus.svg';
-import TrendingUp from './svgs/trending-up.svg'
-import DownLoad from './svgs/download.svg'
+import TrendingUp from './svgs/trending-up.svg';
+import DownLoad from './svgs/download.svg';
 import New from './svgs/New.svg';
 import offer from './svgs/offer.svg';
 import Special from './svgs/Special.svg';
@@ -152,8 +157,9 @@ import InfoIcon from './svgs/info-icon.svg';
 import { ReactComponent as KebabMenuIcon2 } from './svgs/Kebab-menu-icon.svg';
 import InvoiceIcon from './svgs/invoices-icon.svg';
 import OrderIcon from './svgs/orders-icon.svg';
-import orderTagIcon from './svgs/orderTag-icon.svg'
-
+import orderTagIcon from './svgs/orderTag-icon.svg';
+import { ReactComponent as TagIcon } from './svgs/orderTag-icon.svg';
+import iconInfo from './svgs/icon-info.svg'
 
 import { ReactComponent as CloseCross } from './svgs/close.svg';
 import handwritingFont from './svgs/thumbnails/thumbnail7083951586191850396.png';
@@ -189,23 +195,33 @@ import UploadFileIcon from './svgs/upload-file.svg';
 import LeftArrow from './svgs/left-arrow.svg';
 import MinusIcon from './svgs/minus-icon.svg';
 import IconPlus from './svgs/plus-icon.svg';
-import  ReturnIcon from './svgs/return.svg';
+import ReturnIcon from './svgs/return.svg';
 import ZotokIcon from './svgs/brand-logos/zotok.svg';
-import WhatsAppBackground from './svgs/whatsapp-background.svg'
+import WhatsAppBackground from './svgs/whatsapp-background.svg';
+import DownloadIcon from './svgs/icon-download.svg';
+import DocumentIcon from './svgs/document-icon.svg';
+import TrendingDown from './svgs/trending-down.svg';
+import ScheduleIcon from './svgs/schedule.svg';
+import{ ReactComponent as SchedulerIcon }from './svgs/scheduler.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
 };
 
 export const SHARED_SVGS = {
-  orderTagIcon:orderTagIcon,
+  orderTagIcon: orderTagIcon,
+  TagIcon: TagIcon,
   Download: DownLoad,
   TrendingUp: TrendingUp,
+  TrendingDown: TrendingDown,
   Plus: Plus,
   UpIcon: UpIcon,
+  UpIconComponent: UpIconComponent,
   DownIcon: DownIcon,
+  DownIconComponent: DownIconComponent,
   CalendarFaded: CalendarFaded,
   EditIcon: EditIcon,
+  EditIconComponent: EditIconComponent, 
   TrashIcon: TrashIcon,
   CalendarIcon: CalendarIcon,
   UncheckedBox: UncheckedBox,
@@ -382,5 +398,12 @@ export const SHARED_SVGS = {
   offer: offer,
   Special: Special,
   Folder: Folder,
-  NoProducts
+  NoProducts,
+  DownloadIcon,
+  DocumentIcon,
+  ScheduleIcon,
+  iconInfo,
+  SchedulerIcon,
+  DeactivateIcon,
+  ExecuteIcon
 };

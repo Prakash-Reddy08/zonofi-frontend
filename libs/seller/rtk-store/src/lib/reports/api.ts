@@ -1,3 +1,5 @@
+import { ListInputItemOptions } from '../filter/model';
+import { addListInputItems } from '../filter/slice';
 import { Api } from '../api/root-api';
 import {
   OtifAbsoluteOrdersDetailResponse,
@@ -28,7 +30,13 @@ import {
   RecentPaymentsReportResponse,
   ZoAiReportRequest,
   ZoAiReportResponse,
+  CustomerCfaReportRequest,
+  CustomerCfaReportResponse,
+  ReportDownloadRequest,
+  LedgerSummaryReportsRequest,
+  LedgerSummaryReportsResponse,
 } from './model';
+import { mapDataToInputItems } from '../filter';
 
 export const reportsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -235,6 +243,111 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
+    downloadCfaReports: builder.mutation<string, ReportDownloadRequest>({
+      query(arg) {
+        return {
+          url: `/hub/reports/api/v2/customer-or-cfa-product-wise-order-report/download`,
+          method: 'POST',
+          body: arg,
+          responseHandler: (response) => response.text(),
+        };
+      },
+    }),
+    customerCfaReport: builder.mutation<
+      CustomerCfaReportResponse,
+      CustomerCfaReportRequest
+    >({
+      query: (arg) => {
+        return {
+          url: '/hub/reports/api/v2/cfa-product-wise-order-grouping-report',
+          method: 'POST',
+          body: arg,
+        };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((response) => {
+          if (request.dispatchFilters) {
+            const tags = [
+              {
+                id: '1',
+                name: 'Morning',
+              },
+              {
+                id: '2',
+                name: 'Evening',
+              },
+            ];
+
+            const cfas = response?.data?.fulfillments
+            ?.map((x) => ({
+              id: x?.cfaIds,
+              name: x?.cfaName,
+            }))
+            ?.filter(
+              (obj, index, self) =>
+                index === self.findIndex((o) => o.id === obj.id)
+            );
+
+          const customers = response?.data?.customers
+            ?.map((x) => ({
+              id: x?.customerId,
+              name: x?.customerFirmName,
+            }))
+            ?.filter(
+              (obj, index, self) =>
+                index === self.findIndex((o) => o.id === obj.id)
+            );
+
+          const cfaItems = mapDataToInputItems(cfas, 'id', 'name')?.filter(
+            (x: any) => x.value
+          );
+
+          const customerItems = mapDataToInputItems(
+            customers,
+            'id',
+            'name'
+          )?.filter((x: any) => x.value);
+
+
+          dispatch(
+            addListInputItems({
+              inputItems: cfaItems,
+              key: ListInputItemOptions.cfaReports,
+            })
+          );
+          dispatch(
+            addListInputItems({
+              inputItems: customerItems,
+              key: ListInputItemOptions.cfaCustomers,
+            })
+          );
+          
+          const tagsItems = mapDataToInputItems(tags, 'id', 'name')?.filter(
+            (x: any) => x.value
+          );
+          dispatch(
+            addListInputItems({
+              inputItems: tagsItems,
+              key: ListInputItemOptions.tags,
+            })
+          );
+
+          }
+        });
+      },
+    }),
+    ledgerSummaryReport: builder.mutation<
+      LedgerSummaryReportsResponse,
+      LedgerSummaryReportsRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/reports/api/v2/ledger-summary-report`,
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
   }),
 });
 
@@ -256,4 +369,7 @@ export const {
   useLazyRecentInvoiceReportQuery,
   useLazyRecentPaymentReportQuery,
   useZoaiReportMutation,
+  useCustomerCfaReportMutation,
+  useDownloadCfaReportsMutation,
+  useLedgerSummaryReportMutation,
 } = reportsApi;

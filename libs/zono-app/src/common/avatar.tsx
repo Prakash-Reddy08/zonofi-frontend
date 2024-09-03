@@ -2,8 +2,7 @@ import React from 'react';
 import { Avatar as RNPAvatar } from 'react-native-paper';
 import { colors, globalStyles } from '../styles';
 import { StyleProp, TextStyle, ViewStyle } from 'react-native';
-import { getNameInitials } from '@zonofi/pubnub-common';
-import { hash } from '@zonofi/common';
+import { hash, getNameInitials } from '@zonofi/common';
 
 export interface AvatarProps {
   profileUrl?: string;

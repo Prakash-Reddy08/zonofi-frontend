@@ -16,6 +16,7 @@ import { ALL_ROUTES, ThemeContext } from '@zonofi/shared';
 import Popup from 'reactjs-popup';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { TailSpin } from 'react-loader-spinner';
+import { isNull } from 'lodash';
 
 export const useErpDataSyncList = () => {
   const { theme } = useContext(ThemeContext);
@@ -34,7 +35,35 @@ export const useErpDataSyncList = () => {
   const getStatusTag = (status: ListErpUploadsStatus) => {
     switch (status) {
       case ListErpUploadsStatus.PREPARING:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+              ...theme.fontConfig.medium,
+            }}
+          >
+            PREPARING
+          </span>
+        );
       case ListErpUploadsStatus.CONFIRMED:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+              ...theme.fontConfig.medium,
+            }}
+          >
+            CONFIRMED
+          </span>
+        );
       case ListErpUploadsStatus.PROCESSING:
         return (
           <span
@@ -62,7 +91,7 @@ export const useErpDataSyncList = () => {
               ...theme.fontConfig.medium,
             }}
           >
-            READY
+            READY TO PROCESS
           </span>
         );
       case ListErpUploadsStatus.COMPLETED:
@@ -107,8 +136,12 @@ export const useErpDataSyncList = () => {
       name: 'Processed',
       alignment: 'flex-end',
     },
-    numberOfUploadedRecords: {
-      name: 'Uploaded',
+    // numberOfUploadedRecords: {
+    //   name: 'Uploaded',
+    //   alignment: 'flex-end',
+    // },
+    notProcessed: {
+      name: 'Not Processed',
       alignment: 'flex-end',
     },
     numberOfFailedRecords: {
@@ -122,7 +155,7 @@ export const useErpDataSyncList = () => {
     action: {
       name: '',
       field: 'component',
-      alignment: 'flex-end',
+      alignment: 'center',
     },
   };
 
@@ -137,17 +170,17 @@ export const useErpDataSyncList = () => {
   const getData = (data: ListErpUploadsResponse) => {
     return data?.records?.map((item, index) => {
       const isActive =
-        item?.status === ListErpUploadsStatus.COMPLETED ||
-        item?.status === ListErpUploadsStatus.READY_TO_PROCESS;
+        item?.status !== ListErpUploadsStatus.PREPARING &&
+        !isNull(item?.status);
       return {
-        sNo: index + 1,
+        sNo: listErpUploadsAPIResponse?.data?.startRecord + index,
         fileName: {
           title: item?.fileName ? item?.fileName : '<Not Available>',
           isHyperLink: isActive ? true : false,
           navigate: () => {
             isActive
               ? navigate(
-                  `${ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.path}?batchId=${item?.id}`
+                  `${ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.path}?batchId=${item?.id}&status=${item?.status}`
                 )
               : null;
           },
@@ -156,8 +189,9 @@ export const useErpDataSyncList = () => {
         taskType: item?.sync_type === 'Manual' ? 'File Upload' : 'Automatic',
         numberOfRecords: item?.totalRecords,
         numberOfProcessedRecords: item?.processedRecords,
-        numberOfUploadedRecords: 0,
+        // numberOfUploadedRecords: 0,
         numberOfFailedRecords: item?.failedRecords,
+        notProcessed: item?.notProcessedRecords,
         status: item?.status ? getStatusTag(item?.status) : '-',
         action: (
           <div className="erp-data-sync-list-download-btn">
@@ -173,7 +207,7 @@ export const useErpDataSyncList = () => {
             ) : (
               <img
                 onClick={() => onDownloadFile(item?.id)}
-                src={Z_SVGS.DownloadNew}
+                src={Z_SVGS.DownloadGrey}
                 className="erp-data-sync-list-download"
               />
             )}
@@ -216,10 +250,9 @@ export const useErpDataSyncList = () => {
   useEffect(() => {
     if (
       downloadFileAPIResponse?.isSuccess &&
-      downloadFileAPIResponse?.data?.data?.signedUrl?.signedURL
+      downloadFileAPIResponse?.data?.signedUrl?.signedURL
     ) {
-      console.log('downloadFileAPIResponse: ', downloadFileAPIResponse);
-      window.open(downloadFileAPIResponse?.data?.data?.signedUrl?.signedURL);
+      window.open(downloadFileAPIResponse?.data?.signedUrl?.signedURL);
     }
   }, [downloadFileAPIResponse]);
 

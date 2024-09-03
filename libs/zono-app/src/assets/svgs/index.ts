@@ -247,8 +247,16 @@ import InvoiceUploadSmall from './small-invoice-upload.svg';
 import GalleryBlueSmall from './small-gallery-blue.svg';
 import TickBlack from './tick_black.svg';
 import EditBlack from './edit_black.svg';
+import CSVfile from './csv_file.svg';
+import Catalogue from './catalogue.svg';
+import ThreadGray from './thread-gray.svg';
+import AvatarGray from './avatar-gray.svg';
+import Tag from './tag.svg';
+import TagLarge from './tag-large.svg';
 
 export const SVGS = {
+  CSVfile: CSVfile,
+  Catalogue: Catalogue,
   TickBlack: TickBlack,
   EditBlack: EditBlack,
   FirmEdit: FirmEdit,
@@ -502,4 +510,8 @@ export const SVGS = {
   CreateOrderSmall,
   InvoiceUploadSmall,
   GalleryBlueSmall,
+  ThreadGray,
+  AvatarGray,
+  Tag,
+  TagLarge,
 };

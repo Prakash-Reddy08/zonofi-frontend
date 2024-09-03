@@ -3,6 +3,7 @@ import { StyleProp, StyleSheet, ViewStyle } from 'react-native';
 
 import { ActivityIndicator } from 'react-native-paper';
 import { colors } from '../colors/colors';
+import { TailSpin } from 'react-loader-spinner';
 
 /* eslint-disable-next-line */
 export interface LoadingSpinnerProps {
@@ -15,13 +16,22 @@ export const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
   containerStyle,
 }) => {
   return (
-    <ActivityIndicator
-      color={colors.lightGrey.color}
-      animating
-      size={size}
-      style={[styles.container, containerStyle]}
+    <TailSpin
+      height={size === 'small' ? 25 : 45}
+      width={size === 'small' ? 25 : 45}
+      wrapperStyle={{
+        padding: '8px',
+      }}
     />
   );
+  // return (
+  //   <ActivityIndicator
+  //     color={colors.lightGrey.color}
+  //     animating
+  //     size={size}
+  //     style={[styles.container, containerStyle]}
+  //   />
+  // );
 };
 
 const styles = StyleSheet.create({

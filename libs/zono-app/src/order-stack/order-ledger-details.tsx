@@ -1,13 +1,14 @@
-import { Text, TextStyle, View, ViewStyle } from 'react-native';
+import { TextStyle, View, ViewStyle } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
 import { Divider } from 'react-native-paper';
-import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount } from '@zonofi/common';
 import {
   HeaderWithSub,
   ThreeVerticalSectionsCard,
 } from '../bottom-navigation-stack';
 import { StyleProp } from 'react-native';
+import { Text } from '../common';
 
 interface OrderLedgerDetailsProps {
   legderData: {
@@ -21,25 +22,29 @@ interface OrderLedgerDetailsProps {
   isShowDivider?: boolean;
   headerTextStyle?: StyleProp<TextStyle>;
   dividerStyle?: StyleProp<ViewStyle>;
+  isShowOrderSummaryText?: boolean;
 }
 
 export const OrderLedgerDetails: React.FC<OrderLedgerDetailsProps> = ({
   legderData,
   isShowDivider = true,
+  isShowOrderSummaryText = true,
   headerTextStyle,
   dividerStyle,
 }) => {
   return (
     <View style={[globalStyles.gap20]}>
-      <Text
-        style={[
-          globalStyles.ttHovesDemiBold10,
-          { color: colors['lightTheme'].textPrimary },
-          headerTextStyle,
-        ]}
-      >
-        {Strings.ORDER_SUMMARY}
-      </Text>
+      {isShowOrderSummaryText && (
+        <Text
+          style={[
+            globalStyles.ttHovesDemiBold10,
+            { color: colors['lightTheme'].textPrimary },
+            headerTextStyle,
+          ]}
+        >
+          {Strings.ORDER_SUMMARY}
+        </Text>
+      )}
       <ThreeVerticalSectionsCard
         isShowDefaultContainerStyle={false}
         containerStyles={[

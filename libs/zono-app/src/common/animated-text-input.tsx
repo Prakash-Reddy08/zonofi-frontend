@@ -2,7 +2,6 @@ import React, { Ref, forwardRef } from 'react';
 import {
   Pressable,
   StyleProp,
-  Text,
   TextInput,
   View,
   ViewStyle,
@@ -23,6 +22,7 @@ import { ValidationRule, useInput } from '../helpers';
 import { AnimatedTextInputRef, InputKeyboardType } from '../types';
 import { TextInputMaskOptionProp } from 'react-native-masked-text';
 import _, { values } from 'lodash';
+import { Text } from './text';
 
 interface AnimatedTextInputProps {
   label: string;
@@ -54,6 +54,7 @@ interface AnimatedTextInputProps {
   textFontStyle?: StyleProp<TextStyle>;
   prefixTextStyle?: StyleProp<TextStyle>;
   checkFocus?: boolean;
+  displayErrorTop?: TextStyle;
 }
 
 export const AnimatedTextInput = forwardRef(
@@ -88,6 +89,7 @@ export const AnimatedTextInput = forwardRef(
       textFontStyle,
       prefixTextStyle,
       checkFocus = true,
+      displayErrorTop,
     } = props;
 
     const animatedShared = useSharedValue(0);
@@ -267,7 +269,7 @@ export const AnimatedTextInput = forwardRef(
             style={[
               globalStyles.ttHovesRegular12,
               globalStyles.alignSelfCenter,
-              globalStyles.mT8,
+              displayErrorTop ? displayErrorTop : globalStyles.mT8,
               globalStyles.textAlignCenter,
               { color: colors['lightTheme'].red },
               errorTextStyle,

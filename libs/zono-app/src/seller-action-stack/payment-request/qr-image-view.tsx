@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useState } from 'react';
-import { StyleSheet, Image, View, TouchableOpacity, Text } from 'react-native';
+import { StyleSheet, Image, View, TouchableOpacity } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   interpolate,
@@ -14,6 +14,7 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
+import { Text } from '../../common';
 
 interface QRImageViewProps {
   handleSelect?: (index: number) => void;
@@ -159,7 +160,7 @@ export const QRImageView: React.FC<QRImageViewProps> = ({
             {item.filename}
           </Text>
 
-          {/* <TouchableOpacity
+          <TouchableOpacity
             activeOpacity={0.7}
             onPress={() => onManagePress(item)}
           >
@@ -173,7 +174,7 @@ export const QRImageView: React.FC<QRImageViewProps> = ({
             >
               {Strings.MANAGE}
             </Text>
-          </TouchableOpacity> */}
+          </TouchableOpacity>
         </View>
       </Animated.View>
     </View>

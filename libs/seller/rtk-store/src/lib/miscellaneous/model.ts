@@ -49,6 +49,7 @@ export interface Miscellaneous {
   selectedPos: string[];
   isDistributorFlow: boolean;
   sharedIntent: SharedIntent | null;
+  fromSellerAction: boolean;
 }
 
 export interface AppParams {

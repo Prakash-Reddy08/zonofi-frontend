@@ -8,7 +8,7 @@ import {
 } from '@mui/material';
 import { Emoji } from 'emoji-picker-react';
 import { ThemeContext } from '@zonofi/shared';
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 
 export interface IFolderNameInputProps {
   validationError: boolean;
@@ -29,53 +29,53 @@ export const FolderNameInput = (props: IFolderNameInputProps) => {
     isSubFolder,
   } = props;
 
-    const { theme } = React.useContext(ThemeContext);
+  const { theme } = React.useContext(ThemeContext);
 
-    const StreamInput = (
-      <TextField
-        variant="outlined"
-        id="channel-name"
-        key="channel-name-2"
-        InputProps={{
-          startAdornment: (
-            <InputAdornment position="start">
-              {isSubFolder ? <COMMS_SVGS.SubFolder /> : <COMMS_SVGS.Folder />}
-            </InputAdornment>
-          ),
-          endAdornment: (
-            <InputAdornment position="end">
-              {props.channelName.length}/24
-            </InputAdornment>
-          ),
-        }}
-        inputProps={{
-          style: {
-            ...theme.fontConfig.regular,
-            fontSize: 16,
-          },
-        }}
-        disabled={props.disableInput || false}
-        value={props.channelName}
-        label={'Folder Name'}
-        name={'folderName'}
-        placeholder={'Ex: Updates, State Name'}
-        required={true}
-        style={{ width: '100%' }}
-        onChange={(e) => {
-          const maxLength = 24;
+  const StreamInput = (
+    <TextField
+      variant="outlined"
+      id="channel-name"
+      key="channel-name-2"
+      InputProps={{
+        startAdornment: (
+          <InputAdornment position="start">
+            {isSubFolder ? <COMMS_SVGS.SubFolder /> : <COMMS_SVGS.Folder />}
+          </InputAdornment>
+        ),
+        endAdornment: (
+          <InputAdornment position="end">
+            {props.channelName.length}/24
+          </InputAdornment>
+        ),
+      }}
+      inputProps={{
+        style: {
+          ...theme.fontConfig.regular,
+          fontSize: 16,
+        },
+      }}
+      disabled={props.disableInput || false}
+      value={props.channelName}
+      label={'Folder Name'}
+      name={'folderName'}
+      placeholder={'Ex: Updates, State Name'}
+      required={true}
+      style={{ width: '100%' }}
+      onChange={(e) => {
+        const maxLength = 24;
 
-          if (e.target.value.length <= maxLength) {
-            setChannelName(e.target.value);
-            setCreateClicked(false);
-          }
-        }}
-        autoFocus={true}
-        error={props?.isNameAlreadyExists || props?.validationError || false}
-        helperText={
-          props?.isNameAlreadyExists ? 'Folder Name already exists' : null
+        if (e.target.value.length <= maxLength) {
+          setChannelName(e.target.value);
+          setCreateClicked(false);
         }
-      />
-    );
+      }}
+      autoFocus={true}
+      error={props?.isNameAlreadyExists || props?.validationError || false}
+      helperText={
+        props?.isNameAlreadyExists ? 'Folder Name already exists' : null
+      }
+    />
+  );
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>

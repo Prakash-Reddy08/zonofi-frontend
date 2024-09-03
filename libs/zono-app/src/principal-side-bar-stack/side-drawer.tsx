@@ -2,7 +2,7 @@ import {
   DrawerContentComponentProps,
   DrawerContentScrollView,
 } from '@react-navigation/drawer';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Strings } from '../constants';
@@ -16,7 +16,7 @@ import {
   useAppSelector,
   useLazyGetCustomerSummaryQuery,
 } from '@zonofi/seller-rtk-store';
-import { Avatar } from '../common';
+import { Avatar, Text } from '../common';
 import _ from 'lodash';
 import React from 'react';
 import { PoweredBy } from '../auth-stack';

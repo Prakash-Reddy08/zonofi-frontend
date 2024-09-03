@@ -1,5 +1,5 @@
-import { Text } from 'react-native';
 import { colors, globalStyles } from '../styles';
+import { Text } from './text';
 
 export const CustomText = ({ titleText, valueText }) => {
   return (

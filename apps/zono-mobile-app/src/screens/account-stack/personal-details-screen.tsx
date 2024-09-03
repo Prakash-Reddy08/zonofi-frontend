@@ -17,6 +17,7 @@ import {
   AnimatedTextInputRef,
   InputKeyboardType,
   Strings,
+  Text,
   TopHeader,
   alphaNumericValidate,
   colors,
@@ -25,7 +26,7 @@ import {
 } from '@zonofi/zono-app';
 import { isEmpty } from 'lodash';
 import React, { useEffect } from 'react';
-import { SafeAreaView, Text, View } from 'react-native';
+import { SafeAreaView, View } from 'react-native';
 import { AccountStackNavProps } from '../../navigation';
 
 export const PersonalDetailsScreen: React.FC<

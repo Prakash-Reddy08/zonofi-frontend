@@ -1,481 +1,55 @@
-import React, {
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react';
+import React, { useContext } from 'react';
 import { CustomHeader, Z_SVGS } from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
   Modal,
   ModalType,
-  SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
 } from '@zonofi/shared';
-import { ERPDataSyncCustomersConfig } from '../configs/customers';
-import { useReactTableCell } from '@zonofi/seller-utilities';
-import { MappingStatusTag } from './mapping-status-tag';
-import { DropDown } from './drop-down';
-import { confirmModalDataCustomer } from './modalData';
 import './views.scss';
-import TextPair from './text-pair';
-import {
-  BulkImportDataRecord,
-  CustomerData,
-  ERPMappingSuggested,
-  ErrorVariants,
-  dispatch,
-  showToast,
-  useErpUploadBatchUpdateMutation,
-  useLazyGetBulkImportDataQuery,
-} from '@zonofi/seller-rtk-store';
 import { CustomerListDrawer } from '@zonofi/commerce-customers-stack';
 import Footer from './footer';
+import { useSearchParams } from 'react-router-dom';
+import { useErpCustomerView } from '../hooks/use-erp-customer-view';
 
 interface CustomersProps {
   onContinue: () => any;
   uploadBatchId: string;
+  isLastPage: boolean;
 }
 
 export const Customers: React.FC<CustomersProps> = ({
   onContinue,
   uploadBatchId,
+  isLastPage,
 }) => {
+  const [params] = useSearchParams();
+  const erpBatchStatus = params?.get('status');
   const { theme } = useContext(ThemeContext);
 
-  const [editedRecords, setEditedRecords] = useState<
-    Record<string, BulkImportDataRecord>
-  >({});
-  const [openCustomerListDrawer, setOpenCustomerListDrawer] = useState<{
-    open: boolean;
-    editingRecord: BulkImportDataRecord;
-  }>({
-    open: false,
-    editingRecord: null,
-  });
-  const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
-  const [isSkip, setIsSkip] = useState(false);
-  const [getCustomersPreviewAPI, getCustomersPreviewAPIResponse] =
-    useLazyGetBulkImportDataQuery();
-  const [updateRecordAPI, updateRecordAPIResponse] =
-    useErpUploadBatchUpdateMutation();
-
-  const columns = useReactTableCell(
-    ERPDataSyncCustomersConfig,
-    () => {},
-    '',
-    () => {},
-    ''
-  );
-
-  const onConfirm = () => {
-    updateRecordAPI({
-      uploadBatchId,
-      body: Object.keys(editedRecords)?.map((key) => {
-        const value = editedRecords[key];
-        const mapping_status =
-          value?.mapping_status === 'NEW'
-            ? 'MANUALLY_MAPPED'
-            : value?.mapping_status;
-        return {
-          id: value?.id,
-          phone: value?.phone,
-          distributorCode: value?.distributorCode,
-          customerDetails_companyName: value?.customerDetails_companyName,
-          mapping_status: mapping_status,
-          mapping_criteria: value?.mapping_criteria,
-          mapping_selected: value?.mapping_selected,
-          toBeProcessed: value?.toBeProcessed,
-        };
-      }),
-      params: {
-        isConfirmed: true,
-      },
-    });
-  };
-
-  const onSkip = () => {
-    setIsSkip(true);
-    updateRecordAPI({
-      uploadBatchId,
-      body: [],
-      params: {
-        isConfirmed: false,
-      },
-    });
-  };
-
-  const verifyAndUpdate = (editedRecord: BulkImportDataRecord) => {
-    const originalRecord =
-      getCustomersPreviewAPIResponse?.data?.records?.filter(
-        (i) => i?.id === editedRecord?.id
-      )?.[0];
-    const isEdited =
-      originalRecord?.toBeProcessed !== editedRecord?.toBeProcessed ||
-      originalRecord?.mapping_selected !== editedRecord?.mapping_selected ||
-      originalRecord?.mapping_status !== editedRecord?.mapping_status;
-
-    if (isEdited) {
-      setEditedRecords((prevState) => ({
-        ...prevState,
-        [editedRecord?.id]: editedRecord,
-      }));
-    } else {
-      setEditedRecords((prevState) => {
-        const newState = { ...prevState };
-        delete newState[editedRecord?.id];
-        return newState;
-      });
-    }
-  };
-
-  const getFirmNameWithDropdown = (
-    item: BulkImportDataRecord,
-    isMapped: boolean,
-    mappedTo: ERPMappingSuggested
-  ) => {
-    return (
-      <div className="erp-title-with-dropdown">
-        <span style={{ ...theme.fontConfig.semiBold, fontSize: '14px' }}>
-          {item?.customerDetails_companyName}
-        </span>
-        <DropDown
-          master="Customers"
-          selectedValue={
-            isMapped
-              ? mappedTo?.firmName
-              : item?.mapping_status === 'NEW'
-              ? 'Create as New Customer'
-              : 'Find customer'
-          }
-          onSelectOption={(option) => {
-            onSelectRecommendedCustomer(option?.id, item);
-          }}
-          showViewAll={true}
-          showCreateNew={true}
-          onClickViewAll={() => {
-            setOpenCustomerListDrawer({
-              open: true,
-              editingRecord: item,
-            });
-          }}
-          onClickCreateNew={() => {
-            onSelectCreateNew(item);
-          }}
-          options={
-            (item?.mapping_suggested &&
-              item?.mapping_suggested
-                ?.filter((i) => i?.inviteId !== item?.mapping_selected)
-                ?.map((option) => ({
-                  id: option?.inviteId,
-                  text1: option?.firmName,
-                  text2:
-                    '+91 ' + option?.phone?.slice(3, option?.phone?.length),
-                }))) ||
-            []
-          }
-        />
-      </div>
-    );
-  };
-
-  const renderCheckbox = (item: BulkImportDataRecord, disabled: boolean) => {
-    return (
-      <img
-        alt="checkbox"
-        className="erp-sync-checkbox"
-        src={
-          item?.toBeProcessed
-            ? SHARED_SVGS.CheckBoxZonoBlue
-            : SHARED_SVGS.CheckBoxDefault
-        }
-        onClick={() => toggleSelection(item)}
-        style={{ padding: '0px 32px' }}
-      />
-    );
-  };
-
-  const getMappingBasedOnText = (key: string) => {
-    const getKey = () => {
-      switch (key) {
-        case 'PHONE_NUMBER':
-        case 'DISTRIBUTOR_PHONE':
-          return 'Phone Number';
-        case 'DISTRIBUTOR_CODE':
-          return 'Distributor Code';
-        case 'FIRM_NAME':
-          return 'Firm Name';
-        default:
-          return null;
-      }
-    };
-
-    if (!key) {
-      return '';
-    }
-
-    return (
-      <span
-        style={{
-          color: '#414854',
-          fontSize: 12,
-          ...theme.fontConfig.italic,
-        }}
-      >
-        Mapping based on{' '}
-        <span style={theme.fontConfig.semiBoldItalic}>{getKey()}</span>
-      </span>
-    );
-  };
-
-  const toggleSelection = (item: BulkImportDataRecord) => {
-    let temp = { ...item };
-    temp = { ...temp, toBeProcessed: !item?.toBeProcessed };
-    verifyAndUpdate(temp);
-  };
-
-  const onSelectCreateNew = (recordToUpdate: BulkImportDataRecord) => {
-    let temp = recordToUpdate;
-    temp = {
-      ...temp,
-      mapping_selected: null,
-      mapping_criteria: {
-        criteria: null,
-      },
-      mapping_status: 'NEW',
-    };
-    verifyAndUpdate(temp);
-  };
-
-  const onSelectRecommendedCustomer = (
-    selectedCustomerInviteId: string,
-    recordToUpdate: BulkImportDataRecord
-  ) => {
-    let temp = recordToUpdate;
-    temp = {
-      ...temp,
-      mapping_selected: selectedCustomerInviteId,
-      mapping_criteria: {
-        criteria: null,
-      },
-      mapping_status: null,
-    };
-    verifyAndUpdate(temp);
-  };
-
-  const onSelectCustomer = (customer: CustomerData) => {
-    let temp = { ...openCustomerListDrawer?.editingRecord };
-
-    const newSuggestedCustomer = {
-      name: customer?.name,
-      gstin: customer?.gstin,
-      phone: customer?.phone,
-      firmName: customer?.companyName,
-      inviteId: customer?.id,
-      distributorCode: customer?.distributorCode,
-    };
-    temp = {
-      ...temp,
-      mapping_status: 'MAPPING_FOUND',
-      mapping_criteria: {
-        criteria: null,
-      },
-      mapping_selected: customer?.id,
-      mapping_suggested: [
-        ...(temp?.mapping_suggested || []),
-        { ...newSuggestedCustomer },
-      ],
-    };
-
-    verifyAndUpdate(temp);
-
-    setOpenCustomerListDrawer({
-      open: false,
-      editingRecord: null,
-    });
-  };
-
-  const getData = useCallback(() => {
-    return getCustomersPreviewAPIResponse?.data?.records?.map((item, index) => {
-      let isMapped = false;
-      let mappedTo: ERPMappingSuggested = null;
-      let isEdited = editedRecords?.[item?.id];
-
-      if (isEdited) {
-        item = editedRecords[item?.id];
-      }
-
-      if (item?.mapping_selected && item?.mapping_selected?.length !== 0) {
-        isMapped = true;
-        mappedTo = item?.mapping_suggested?.filter(
-          (i) => i?.inviteId === item?.mapping_selected
-        )?.[0];
-      }
-
-      return {
-        sNo: index + 1,
-        updateData: renderCheckbox(item, false),
-        firmName: getFirmNameWithDropdown(item, isMapped, mappedTo),
-        customerId: (
-          <TextPair
-            firstText={
-              item?.distributorCode || item.customerDetails_distributorCode
-            }
-            secondText={isMapped ? mappedTo?.distributorCode : 'N/A'}
-          />
-        ),
-        phone: (
-          <TextPair
-            firstText={
-              '+91 ' + item?.phone?.slice(3, item?.phone?.length) || 'N/A'
-            }
-            secondText={
-              isMapped
-                ? '+91 ' + mappedTo?.phone?.slice(3, mappedTo?.phone?.length)
-                : 'N/A'
-            }
-          />
-        ),
-        name: (
-          <TextPair
-            firstText={item?.customerDetails_name || 'N/A'}
-            secondText={isMapped ? mappedTo?.name : 'N/A'}
-          />
-        ),
-        gst: (
-          <TextPair
-            firstText={item?.customerDetails_gstin || 'N/A'}
-            secondText={isMapped ? mappedTo?.gstin : 'N/A'}
-          />
-        ),
-        mappingStatus: (
-          <MappingStatusTag
-            status={item?.mapping_status}
-            entity="CUSTOMER"
-            subText={
-              isMapped
-                ? getMappingBasedOnText(item?.mapping_criteria?.criteria)
-                : ''
-            }
-          />
-        ),
-      };
-    });
-  }, [getCustomersPreviewAPIResponse, editedRecords]);
-
-  const calculateWarningInfo = () => {
-    let foundCount = 0;
-    let newCreatedCount = 0;
-    let notFoundCount = 0;
-    getCustomersPreviewAPIResponse?.data?.records?.forEach((item) => {
-      let isEdited = editedRecords?.[item?.id];
-
-      if (isEdited) {
-        item = editedRecords[item?.id];
-      }
-      if (item?.mapping_status === 'MAPPING_FOUND') {
-        foundCount += 1;
-      } else if (item?.mapping_status === 'NEW') {
-        newCreatedCount += 1;
-      } else if (item?.mapping_status === 'MAPPING_NOT_FOUND') {
-        notFoundCount += 1;
-      }
-    });
-    return { foundCount, newCreatedCount, notFoundCount };
-  };
-
-  const ConfirmModalContent = () => {
-    const { foundCount, newCreatedCount, notFoundCount } =
-      calculateWarningInfo();
-    const counts = {
-      found: foundCount,
-      new: newCreatedCount,
-      notFound: notFoundCount,
-      partial: 0,
-    };
-    return (
-      <div className="erp-confirmation-modal-sections">
-        {confirmModalDataCustomer.map((item) => {
-          const count = counts[item?.key];
-          if (count !== 0) {
-            return (
-              <div className="erp-confirmation-modal-section">
-                <img
-                  alt="img"
-                  src={item?.img}
-                  width={18}
-                  height={18}
-                  style={{
-                    padding: '6px',
-                    borderRadius: '50%',
-                    backgroundColor: item?.bgColor,
-                  }}
-                />
-                <TextPair
-                  style={{ gap: '4px' }}
-                  firstText={item?.text1?.replace('X', count)}
-                  textStyle1={{ fontWeight: 600, color: '#414854' }}
-                  secondText={item?.text2}
-                  textStyle2={{ color: '#758195' }}
-                />
-              </div>
-            );
-          }
-          return <></>;
-        })}
-      </div>
-    );
-  };
-
-  const isModalBtnDisable = useMemo(() => {
-    return updateRecordAPIResponse?.isLoading;
-  }, [updateRecordAPIResponse]);
-
-  const mappedValue = useMemo(() => {
-    return getCustomersPreviewAPIResponse?.data?.records?.filter((i) => {
-      let isEdited = editedRecords?.[i?.id];
-
-      if (isEdited) {
-        i = editedRecords[i?.id];
-      }
-
-      return i?.mapping_selected && i?.mapping_selected?.length !== 0;
-    })?.length;
-  }, [getCustomersPreviewAPIResponse, editedRecords]);
-
-  useEffect(() => {
-    if (uploadBatchId) {
-      getCustomersPreviewAPI({
-        uploadBatchId: uploadBatchId,
-        params: {
-          entity: 'CUSTOMER_MASTER',
-          pageNo: 1,
-          pageSize: 20,
-        },
-      });
-    }
-  }, []);
-
-  useEffect(() => {
-    if (updateRecordAPIResponse?.isSuccess) {
-      setOpenConfirmationModal(false);
-      setIsSkip(false);
-      onContinue();
-    } else if (updateRecordAPIResponse?.isError) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: 'Something went wrong!',
-          responseStatus: 'Error',
-          type: ErrorVariants.DANGER,
-        })
-      );
-    }
-  }, [updateRecordAPIResponse]);
-
-  console.log('editedRecords: ', editedRecords);
+  const {
+    pageNo,
+    pageSize,
+    setPageNo,
+    onSelectPage,
+    getCustomersPreviewAPIResponse,
+    columns,
+    getData,
+    mappedValue,
+    openCustomerListDrawer,
+    setOpenCustomerListDrawer,
+    openConfirmationModal,
+    setOpenConfirmationModal,
+    onSelectCustomer,
+    ConfirmModalContent,
+    isModalBtnDisable,
+    onConfirm,
+    updateRecordAPIResponse,
+    firstButtonText,
+    secondButtonText,
+    progressBar,
+  } = useErpCustomerView(onContinue, uploadBatchId, erpBatchStatus, isLastPage);
 
   return (
     <>
@@ -483,7 +57,20 @@ export const Customers: React.FC<CustomersProps> = ({
         <CustomHeader
           customHeight={50}
           left={['heading']}
-          right={[]}
+          right={['pagination']}
+          pagination={{
+            startRecord: getCustomersPreviewAPIResponse?.data?.startRecord ?? 0,
+            endRecord: getCustomersPreviewAPIResponse?.data?.endRecord ?? 0,
+            totalRecords:
+              getCustomersPreviewAPIResponse?.data?.totalRecords ?? 0,
+            pageNo: pageNo,
+            setPageNo: setPageNo,
+            lastPage: Math.ceil(
+              getCustomersPreviewAPIResponse?.data?.totalRecords / pageSize
+            ),
+            setPageSize: onSelectPage,
+            pageSize: pageSize,
+          }}
           heading={{
             text: 'Customers',
           }}
@@ -493,11 +80,12 @@ export const Customers: React.FC<CustomersProps> = ({
           }}
         />
       </div>
-      {getCustomersPreviewAPIResponse?.isFetching ? (
+      {getCustomersPreviewAPIResponse?.isFetching ||
+      getCustomersPreviewAPIResponse?.isLoading ? (
         <TableSkeleton columnCount={5} />
       ) : getCustomersPreviewAPIResponse?.isSuccess ? (
-        getCustomersPreviewAPIResponse?.data?.records?.length !== 0 ? (
-          <>
+        <>
+          {getCustomersPreviewAPIResponse?.data?.records?.length !== 0 ? (
             <AllInclusiveTable
               headerPaddingLeft={32}
               rowPaddingLeft={32}
@@ -507,29 +95,24 @@ export const Customers: React.FC<CustomersProps> = ({
               wrapperClassName={'fixActionColumn'}
               showFixedColumnShadow={true}
             />
-            <Footer
-              progressBar={{
-                totalValue:
-                  getCustomersPreviewAPIResponse?.data?.records?.length,
-                mappedValue: mappedValue,
-              }}
-              firstButtonText={isSkip ? 'Please wait...' : 'Skip'}
-              onClickFirstButton={() => onSkip()}
-              secondButtonText={'Confirm & Continue'}
-              onClickSecondButton={() => setOpenConfirmationModal(true)}
-              isBtnsDisabled={isSkip}
-            />
-          </>
-        ) : (
-          <div className="erp-error-screen">
-            <span style={theme.fontConfig.regular}>No records found</span>
-          </div>
-        )
-      ) : (
+          ) : (
+            <div className="erp-error-screen">
+              <span style={theme.fontConfig.regular}>No records found</span>
+            </div>
+          )}
+          <Footer
+            progressBar={progressBar}
+            firstButtonText={firstButtonText}
+            onClickFirstButton={onContinue}
+            secondButtonText={secondButtonText}
+            onClickSecondButton={() => setOpenConfirmationModal(true)}
+          />
+        </>
+      ) : getCustomersPreviewAPIResponse?.isError ? (
         <div className="erp-error-screen">
           <span style={theme.fontConfig.regular}>Something went wrong!</span>
         </div>
-      )}
+      ) : null}
       <CustomerListDrawer
         open={openCustomerListDrawer?.open}
         onClose={() =>

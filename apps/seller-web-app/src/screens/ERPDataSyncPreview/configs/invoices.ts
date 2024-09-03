@@ -13,25 +13,33 @@ export const ERPDataSyncInvoiceConfig: Record<any, ColumnConfig> = {
   invoiceDate: {
     name: 'Invoice Date',
   },
-  coNumber: {
-    name: 'IRN',
-  },
+  // coNumber: {
+  //   name: 'IRN',
+  // },
   customerName: {
     name: 'Customer Name',
   },
-  dueDate: {
-    name: 'Due Date',
-  },
+  // customerCode: {
+  //   name: 'Customer Code',
+  // },
+  // dueDate: {
+  //   name: 'Due Date',
+  // },
   invoiceAmt: {
     name: 'Invoice Amt.',
     alignment: 'flex-end',
   },
-  amountPaid: {
-    name: 'Amount Paid',
-    alignment: 'flex-end',
-  },
-  mappingStatus: {
-    name: 'Status',
+  invoiceStatus: {
+    name: 'Invoice Status',
     isComponent: true,
+    alignment: 'center',
   },
+  // amountPaid: {
+  //   name: 'Amount Paid',
+  //   alignment: 'flex-end',
+  // },
+  // mappingStatus: {
+  //   name: 'Status',
+  //   isComponent: true,
+  // },
 };
