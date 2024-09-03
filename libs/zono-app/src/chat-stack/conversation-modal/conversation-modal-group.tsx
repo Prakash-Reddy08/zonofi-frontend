@@ -255,6 +255,10 @@ export const ConversationModalGroup = forwardRef(
         />
         <InvoiceDownloadModal
           ref={invoiceDownloadModalRef}
+          onClose={() => {
+            invoiceDownloadModalRef?.current.close();
+            onCloseModal();
+          }}
           invoices={[
             {
               invoiceId: (data as InvoiceMessage)?.invoiceId,

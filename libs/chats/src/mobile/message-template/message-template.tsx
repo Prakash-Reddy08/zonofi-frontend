@@ -148,7 +148,6 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
           text,
           onPress,
           color = theme.text.highlight,
-          isLoading = false,
           disabled = false,
         }) => {
           return (
@@ -166,7 +165,7 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
                   { color: disabled ? theme.text.secondary : color },
                 ]}
               >
-                {isLoading ? 'Please Wait...' : text}
+                {text}
               </Text>
             </TouchableOpacity>
           );

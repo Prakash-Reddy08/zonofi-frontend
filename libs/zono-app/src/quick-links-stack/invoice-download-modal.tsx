@@ -32,6 +32,7 @@ interface DownloadInvoice {
 
 interface InvoiceDownloadModalProps {
   invoices: DownloadInvoice[];
+  onClose?: () => void;
 }
 
 export const InvoiceDownloadModal = forwardRef(
@@ -46,6 +47,7 @@ export const InvoiceDownloadModal = forwardRef(
 
     const onClose = () => {
       ref?.current?.close();
+      props?.onClose?.();
     };
 
     return (
@@ -104,13 +106,15 @@ const InvoiceDownloadView: React.FC<InvoiceDownloadViewProps> = ({
         <Text
           style={[
             globalStyles.poppinSemiBold18,
-            { color: colors['lightTheme'].textPrimary },
+            {
+              color: colors['lightTheme'].textPrimary,
+              right: ACTUAL_WIDTH / 2 - 126,
+            },
             globalStyles.flex1,
           ]}
         >
           {Strings.SAVE_X.replace('X', Strings.INVOICES)}
         </Text>
-        <View style={[globalStyles.flex1]} />
       </View>
       <Divider style={[globalStyles.divider, globalStyles.mT10]} />
       {!_.isEmpty(invoices) && (

@@ -55,7 +55,6 @@ export const useDownloadFile = (props: DownloadFileProps) => {
   const [isFileExists, setIsFileExists] = useState<boolean | null>(null);
   const [isLoading, setLoading] = useState(false);
   const token = getToken(store.getState());
-
   const format = useMemo(
     () =>
       downloadFormat.includes('/')
@@ -64,8 +63,9 @@ export const useDownloadFile = (props: DownloadFileProps) => {
     [downloadFormat]
   );
 
+  const fileExtention = format.split('/').at(-1);
   const checkFileExists = async (fileName: string) => {
-    const filePath = `${saveFilePath}/${fileName}.${format}`;
+    const filePath = `${saveFilePath}/${fileName}.${fileExtention}`;
     const fileExists = await ReactNativeBlobUtil.fs.exists(filePath);
     setIsFileExists(fileExists);
     return fileExists;
@@ -73,7 +73,7 @@ export const useDownloadFile = (props: DownloadFileProps) => {
 
   const downloadFile = async (props: DownloadProps) => {
     const { filename, method, url, body } = props;
-    const filePath = `${saveFilePath}/${filename}.${format}`;
+    const filePath = `${saveFilePath}/${filename}.${fileExtention}`;
 
     if (isFileExists) {
       ReactNativeBlobUtil.android.actionViewIntent(filePath, format);
