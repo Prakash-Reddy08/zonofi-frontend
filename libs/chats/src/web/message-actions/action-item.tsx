@@ -10,10 +10,10 @@ export const ActionItem: React.FC<MessageActionInterface> = ({
   const Icon = ChatSVGS[icon];
   return (
     <div className="chat-flexRowAlCenter action-item" onClick={onPress}>
-      {Icon && <Icon height={20} color={theme.text.primary} />}
+      {Icon && <Icon height={20} width={25} color={theme.text.primary} />}
       <span
-        className="comms-font-size-medium"
-        style={chatStyles.fontSemiBold14Primary}
+        className="comms-font-size-regular"
+        style={chatStyles.fontSemiBold12Primary}
       >
         {title}
       </span>

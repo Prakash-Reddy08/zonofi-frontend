@@ -8,15 +8,18 @@ import {
   OutlinedInput,
 } from '@mui/material';
 import { Emoji } from 'emoji-picker-react';
-import { ThemeContext } from '@zonofi/shared';
+import { GradientButton, ThemeContext } from '@zonofi/shared';
 
 export interface IChannelNameInputProps {
   validationError: boolean;
   channelName: string;
-  setChannelName: any;
+  setChannelName: (val: any) => any;
   setCreateClicked: any;
   disableInput?: boolean;
   selectedEmojiId: string;
+  showSaveBtn?: boolean;
+  onRename?: () => any;
+  btnDisabled?: boolean;
 }
 
 export const ChannelNameInput = (props: IChannelNameInputProps) => {
@@ -26,12 +29,27 @@ export const ChannelNameInput = (props: IChannelNameInputProps) => {
     setCreateClicked,
     validationError,
     selectedEmojiId,
+    btnDisabled,
+    onRename,
+    showSaveBtn = false,
   } = props;
 
   const { theme } = React.useContext(ThemeContext);
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-      <div style={{ marginBottom: 10 }}>
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        width: '100%',
+        gap: 10,
+      }}
+    >
+      <div
+        style={{
+          display: 'flex',
+          gap: 20,
+        }}
+      >
         <FormControl
           style={{ width: '100%' }}
           error={props.validationError}
@@ -74,7 +92,6 @@ export const ChannelNameInput = (props: IChannelNameInputProps) => {
             label="Channel Name"
             style={{
               flex: 1,
-              marginBottom: 15,
               fontFamily: theme.fontConfig.regular.fontFamily,
             }}
             onChange={(e) => {
@@ -89,7 +106,11 @@ export const ChannelNameInput = (props: IChannelNameInputProps) => {
           />
           {validationError && (
             <FormHelperText
-              sx={{ ...theme.fontConfig.regular, fontSize: 16, marginLeft: 0 }}
+              sx={{
+                ...theme.fontConfig.regular,
+                fontSize: 16,
+                marginLeft: 0,
+              }}
               error={validationError}
             >
               Give your channel a name and emoji to continue. You can always
@@ -97,6 +118,24 @@ export const ChannelNameInput = (props: IChannelNameInputProps) => {
             </FormHelperText>
           )}
         </FormControl>
+        {showSaveBtn && (
+          <div
+            style={{
+              ...theme.fontConfig.semiBold,
+              backgroundColor: btnDisabled ? '#c8c8c8' : '#4CA6D0',
+              borderRadius: 4,
+              paddingLeft: 35,
+              paddingRight: 35,
+              color: '#fff',
+              display: 'flex',
+              alignItems: 'center',
+              cursor: 'pointer',
+            }}
+            onClick={onRename}
+          >
+            Save
+          </div>
+        )}
       </div>
       <div
         style={{

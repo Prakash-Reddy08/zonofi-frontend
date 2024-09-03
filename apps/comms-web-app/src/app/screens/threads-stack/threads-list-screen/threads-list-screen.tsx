@@ -13,6 +13,8 @@ import {
   MultiToastType,
   getCurrentChannelId,
   getCurrentChannel,
+  getThreadTabNavigationValue,
+  ChannelTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import './threads-list-screen.scss';
 import {
@@ -24,19 +26,21 @@ import { useSearchParams } from 'react-router-dom';
 import { ThreadDetailsScreen } from '../thread-details-screen/thread-details-screen';
 import { MultiToast } from '@zonofi/seller-design-system';
 import { ChatActionType } from '@zonofi/common';
+import { ChannelDetailsDrawer } from '@zonofi/comms-channels-stack';
 
 export const ThreadsListScreen: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
-  const [detailsDrawerState, setDetailsDrawerState] = React.useState(true);
+  const [detailsDrawerState, setDetailsDrawerState] = React.useState(false);
   const channel = useAppSelector(getCurrentChannelId);
   const currentChannel = useAppSelector(getCurrentChannel);
   const actionDrawer = useAppSelector(getChatActionDrawer);
+  const threadTabNavigationValue = useAppSelector(getThreadTabNavigationValue);
 
   const [searchParams] = useSearchParams();
   const paramChannelId = searchParams.get('channelId');
 
-  const setDetailsDrawer = (val?: boolean) => {
-    setDetailsDrawerState((prevState) => (val ? val : !prevState));
+  const setDetailsDrawer = (val: boolean) => {
+    setDetailsDrawerState(val);
     dispatch(
       updateChatActionDrawer({
         open: false,
@@ -51,8 +55,12 @@ export const ThreadsListScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    setDetailsDrawer(true);
-  }, [channel]);
+    if (threadTabNavigationValue === ChannelTypeEnum.CUSTOMERTHREAD) {
+      setDetailsDrawer(true);
+    } else {
+      setDetailsDrawer(false);
+    }
+  }, [channel, threadTabNavigationValue]);
 
   const actionToastData = useAppSelector(getActionToastData);
 
@@ -145,6 +153,20 @@ export const ThreadsListScreen: React.FC = () => {
                 })
               );
               setDetailsDrawerState(val);
+            }}
+          />
+        )}
+
+      {detailsDrawerState &&
+        actionDrawer.type === ChatActionType.DETAILS &&
+        channel &&
+        threadTabNavigationValue !== ChannelTypeEnum.CUSTOMERTHREAD && (
+          <ChannelDetailsDrawer
+            open={detailsDrawerState}
+            onClose={() => setDetailsDrawerState(false)}
+            onOpenAddChannelMembers={(val: string) => {
+              // setTabSelection(val);
+              // setOpenModal(true);
             }}
           />
         )}

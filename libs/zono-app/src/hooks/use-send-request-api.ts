@@ -1,5 +1,4 @@
 import { useCallback } from 'react';
-import { useDispatch } from 'react-redux';
 import moment from 'moment';
 import uuid from 'react-native-uuid';
 import {
@@ -11,10 +10,11 @@ import {
   useAppSelector,
   useTrackEventMutation,
   TrackEventType,
+  dispatch,
 } from '@zonofi/seller-rtk-store';
 import { NavigationProp } from '@react-navigation/native';
 import { MessagePayload, MessageType } from '@zonofi/common';
-import { usePublishMessage } from '@zonofi/chats-native';
+import { usePublishMessage } from '@zonofi/chats-common';
 
 interface UseSendActionParams {
   allSelectedItems: any[];
@@ -33,7 +33,6 @@ export const useSendAction = ({
   messageType,
   messageData,
 }: UseSendActionParams) => {
-  const dispatch = useDispatch();
   const { publishMessage } = usePublishMessage();
   const [trackEventAPI] = useTrackEventMutation();
   const userDetails = useAppSelector(getUserData);

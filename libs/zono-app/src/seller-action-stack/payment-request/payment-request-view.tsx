@@ -33,7 +33,7 @@ import {
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import moment from 'moment';
 import { Text } from '../../common';
-import { usePublishMessage } from '@zonofi/chats-native';
+import { usePublishMessage } from '@zonofi/chats-common';
 
 interface PaymentRequestViewProps {
   navigation: any;

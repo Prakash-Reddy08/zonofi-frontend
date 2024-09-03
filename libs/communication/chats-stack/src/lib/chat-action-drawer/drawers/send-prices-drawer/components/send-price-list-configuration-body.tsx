@@ -1,4 +1,4 @@
-import { MenuItem, Select } from '@mui/material';
+import { MenuItem, Select, SelectChangeEvent } from '@mui/material';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import * as React from 'react';
 import { DatePickerInput } from 'react-native-paper-dates';
@@ -6,6 +6,9 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
+import { ChatMobileLayout } from '../../../../chat-mobile-layout/chat-mobile-layout';
+import { TemplatePreviewBubble } from '../../create-campaigns/template-preview-bubble';
+import { PriceListItemForPayload } from '../chat-action-send-prices-drawer-new';
 
 export interface SendPriceListConfigurationBodyProps {
   onChangeDate: (val: any) => void;
@@ -13,6 +16,9 @@ export interface SendPriceListConfigurationBodyProps {
   setIsGlobal: (val: boolean) => void;
   notes: string;
   setNotes: (val: string) => void;
+  expiryDate: any;
+  selectedPriceListItem: PriceListItemForPayload[];
+  currentStep: number;
 }
 
 const instructionsOptions = [
@@ -33,7 +39,12 @@ const instructionsOptions = [
     label: 'Labour charges to paid by the customer',
   },
   {
-    value: -1,
+    value: 4,
+    label:
+      'Products are frazzle, seasonal products, store in clod storage immediately after delivery, Priceable',
+  },
+  {
+    value: 5,
     label: 'Custom Instruction',
   },
 ];
@@ -41,17 +52,43 @@ const instructionsOptions = [
 export const SendPriceListConfigurationBody = (
   props: SendPriceListConfigurationBodyProps
 ) => {
-  const { isGlobal, setIsGlobal, notes, setNotes } = props;
+  const {
+    isGlobal,
+    setIsGlobal,
+    notes,
+    setNotes,
+    expiryDate,
+    selectedPriceListItem,
+    currentStep,
+  } = props;
   const { theme } = React.useContext(ThemeContext);
-  const [instructionsValue, setInstructionsValue] = React.useState(-4);
+  const [instructionsValue, setInstructionsValue] = React.useState<string>();
 
   const [enableExpirtyDate, setEnableExpiryDate] = React.useState(false);
 
   const channel = useAppSelector(getCurrentChannel);
 
+  const onDropDownChange = (e: SelectChangeEvent<string>) => {
+    setNotes(
+      //@ts-ignore
+      e.target.value === 'Custom Instruction'
+        ? ''
+        : instructionsOptions.find((item) => item.value === +e.target.value)
+            ?.label
+    );
+    setInstructionsValue(e.target.value);
+  };
+
   const renderLeft = () => {
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', width: '50%' }}>
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          width: '50%',
+          flex: 1,
+        }}
+      >
         <div
           style={{
             ...theme.fontConfig.semiBold,
@@ -109,7 +146,12 @@ export const SendPriceListConfigurationBody = (
             {' '}
             <div
               style={{ marginTop: 5, cursor: 'pointer' }}
-              onClick={() => setEnableExpiryDate(!enableExpirtyDate)}
+              onClick={() => {
+                if (enableExpirtyDate) {
+                  props?.onChangeDate(null);
+                }
+                setEnableExpiryDate(!enableExpirtyDate);
+              }}
             >
               <img
                 alt="check-box"
@@ -193,110 +235,121 @@ export const SendPriceListConfigurationBody = (
           >
             Choose type and we will provide you the sample instrutions.
           </div>
-          <div style={{ marginBottom: 16 }}>
-            {' '}
-            <Select
-              value={instructionsValue}
-              label=""
-              defaultValue={'Select'}
-              sx={{ width: 250 }}
-              //   MenuProps={{
-              //     sx: {
-              //       maxWidth: '400px',
-              //     },
-              //   }}
-              displayEmpty
-              renderValue={(value: any) => {
-                if (!value) return 'Select';
-                else
-                  return instructionsOptions.find(
-                    (item) => item.value === value
-                  )?.label;
-              }}
-              onChange={(e) => {
-                instructionsOptions.find(
-                  (item) => item.value === e.target.value
-                ) &&
-                  setNotes(
-                    //@ts-ignore
-                    instructionsOptions.find(
-                      (item) => item.value === e.target.value
-                    )?.label
-                  );
-                setInstructionsValue(e.target.value);
-              }}
-            >
-              {instructionsOptions.map((item) => (
-                <MenuItem
-                  value={item.value}
-                  style={{
-                    ...theme.fontConfig.regular,
-                    fontSize: 14,
-                    color: '#414854',
-                  }}
-                >
-                  {item.label}{' '}
-                </MenuItem>
-              ))}
-            </Select>
-          </div>
-          <div
+          <Select
+            value={instructionsValue}
+            placeholder="Select"
+            style={{
+              ...theme.fontConfig.regular,
+              fontSize: '14px',
+              color: '#091E42',
+            }}
+            sx={{
+              height: '40px',
+              '& .MuiOutlinedInput-notchedOutline': {
+                border: '1px solid #626F86',
+              },
+              '&:hover .MuiOutlinedInput-notchedOutline': {
+                border: '1px solid #626F86',
+              },
+              '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+                border: '1px solid #626F86',
+              },
+            }}
+            displayEmpty
+            renderValue={(value: any) => {
+              if (!value && value !== 0) return 'Select';
+              return instructionsOptions.find((item) => item.value === value)
+                ?.label;
+            }}
+            onChange={(e) => {
+              onDropDownChange(e);
+            }}
+          >
+            {instructionsOptions.map((item) => (
+              <MenuItem
+                value={item.value}
+                style={{
+                  ...theme.fontConfig.regular,
+                  fontSize: 14,
+                  color: '#414854',
+                }}
+              >
+                {item.label}
+              </MenuItem>
+            ))}
+          </Select>
+          <span
             style={{
               ...theme.fontConfig.regular,
               color: '#676769',
-              marginBottom: 8,
-              fontSize: 12,
+              marginBottom: '8px',
+              fontSize: '12px',
             }}
           >
             You can modify or add additional information to this message
-          </div>
-          <div>
-            {' '}
-            <textarea
-              rows={4}
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              style={{
-                ...{
-                  minHeight: 194,
-                  height: 194,
-                  border: '2px solid #D5DBE8',
-                  borderRadius: 4,
-                  textAlign: 'left',
-                  justifyContent: 'center',
-                  cursor: 'text',
-                  display: 'flex',
-                  width: '100%',
-                  flexDirection: 'column',
-                  marginTop: 12,
-                  ...theme.fontConfig.regular,
-                },
-                ...{ backgroundColor: 'white' },
-              }}
-            />
-          </div>
+          </span>{' '}
+          <textarea
+            rows={4}
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            style={{
+              ...{
+                height: '100px',
+                border: '1px solid #29346280',
+                borderRadius: '4px',
+                resize: 'none',
+                textAlign: 'left',
+                padding: '12px',
+                justifyContent: 'center',
+                cursor: 'text',
+                display: 'flex',
+                backgroundColor: 'white',
+
+                flexDirection: 'column',
+                ...theme.fontConfig.regular,
+              },
+            }}
+          />
         </div>
       </div>
     );
   };
   const renderRight = () => {
-    return <></>;
+    return (
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'center',
+          padding: '32px 0px 32px 0px',
+          flex: 1,
+        }}
+        className="content-right-container"
+      >
+        <ChatMobileLayout>
+          <TemplatePreviewBubble
+            selectedPriceListItem={selectedPriceListItem}
+            expiryDate={expiryDate}
+            notes={notes}
+          />
+        </ChatMobileLayout>
+      </div>
+    );
   };
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        height: '100%',
-        flexDirection: 'row',
-        paddingTop: 24,
-        paddingLeft: '24px',
-        paddingRight: '24px',
-        background: 'white',
-      }}
-    >
-      {renderLeft()}
-      {renderRight()}
+    <div className="list-container">
+      <div
+        style={{
+          width: '100%',
+          height: '100%',
+          overflow: 'auto',
+          display: 'flex',
+          flexDirection: 'row',
+        }}
+      >
+        {renderLeft()}
+        {renderRight()}
+      </div>
     </div>
   );
 };

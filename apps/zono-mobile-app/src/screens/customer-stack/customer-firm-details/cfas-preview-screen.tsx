@@ -15,7 +15,9 @@ import {
   globalStyles,
 } from '@zonofi/zono-app';
 import {
+  CfaData,
   CreateCustomerRequest,
+  DivisionItem,
   dispatch,
   getSellerCustomerDetail,
   getWorkspaceId,
@@ -31,20 +33,6 @@ import moment from 'moment';
 interface CustomerCFAsPreviewScreenProps {
   navigation: any;
   route: any;
-}
-
-interface DivisionItem {
-  code?: string;
-  id: number;
-  name: string;
-  isSelected: boolean;
-}
-
-interface CfaData {
-  fulfillmentLocationCode?: string;
-  id: number;
-  supplierName: string;
-  divisionData: DivisionItem[];
 }
 
 export const CustomerCFAsPreviewScreen: React.FC<
@@ -69,6 +57,7 @@ export const CustomerCFAsPreviewScreen: React.FC<
         { name: Strings.ALL_DIVISIONS, id: 0, isSelected: false },
         ...uniqueDivisions.map((subItem: any) => ({
           ...subItem,
+          showDivision: false,
           isSelected: false,
         })),
       ];
@@ -108,18 +97,21 @@ export const CustomerCFAsPreviewScreen: React.FC<
       prevData.map((cfa, prevCfaIndex) => {
         if (prevCfaIndex === cfaIndex) {
           if (item.id === 0) {
-            const updatedDivisions = cfa.divisionData.map((division: any) => ({
-              ...division,
-              isSelected: !item.isSelected,
-            }));
+            const updatedDivisions =
+              cfa?.divisionData &&
+              cfa.divisionData.map((division: DivisionItem) => ({
+                ...division,
+                isSelected: !item.isSelected,
+              }));
             return { ...cfa, divisionData: updatedDivisions };
           } else {
-            const updatedDivisions = cfa.divisionData.map(
-              (division: { isSelected: any }, divIndex: number) =>
+            const updatedDivisions =
+              cfa?.divisionData &&
+              cfa.divisionData.map((division: DivisionItem, divIndex: number) =>
                 divIndex === index
                   ? { ...division, isSelected: !division.isSelected }
                   : division
-            );
+              );
             return { ...cfa, divisionData: updatedDivisions };
           }
         }
@@ -133,11 +125,13 @@ export const CustomerCFAsPreviewScreen: React.FC<
     const CfaData = allCFAsDivisionData
       ?.map((cfa) => ({
         cfaCode: cfa?.fulfillmentLocationCode,
-        divisionCodes: cfa?.divisionData
-          .filter((division) => division?.id !== 0 && division?.isSelected)
-          .map((division) => ({ code: division?.code })),
+        divisionCodes:
+          cfa?.divisionData &&
+          cfa.divisionData
+            .filter((division) => division?.id !== 0 && division?.isSelected)
+            .map((division) => ({ code: division?.code })),
       }))
-      .filter((cfa) => cfa.divisionCodes.length > 0);
+      .filter((cfa) => cfa?.divisionCodes && cfa.divisionCodes.length > 0);
 
     const AvailableCfaData =
       getSellerCustomer?.cfa?.map((cfa) => ({
@@ -226,6 +220,15 @@ export const CustomerCFAsPreviewScreen: React.FC<
     setAllCFAsDivisionData(updatedData);
   };
 
+  const onShowDivisionPress = (index: number) => {
+    setAllCFAsDivisionData((prevCfaData) =>
+      prevCfaData.map((cfa, idx) => ({
+        ...cfa,
+        showDivision: idx === index ? !cfa.showDivision : false,
+      }))
+    );
+  };
+
   return (
     <SafeAreaView
       style={[
@@ -277,6 +280,7 @@ export const CustomerCFAsPreviewScreen: React.FC<
             index={index}
             onDivisionPress={onDivisionPress}
             onRemovePress={onRemovePress}
+            handleShowDivisionPress={onShowDivisionPress}
           />
         )}
         keyExtractor={(item) => item.id.toString()}

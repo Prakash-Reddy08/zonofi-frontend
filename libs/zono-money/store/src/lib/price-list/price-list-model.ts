@@ -7,6 +7,7 @@ export interface PriceListDetailsRequest {
     pageNo?: number;
     pageSize?: number;
     sellerWorkspaceId: string;
+    customerId: string;
   };
 }
 

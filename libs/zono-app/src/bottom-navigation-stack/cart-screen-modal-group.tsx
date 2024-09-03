@@ -6,7 +6,6 @@ import {
   getTabsCurrentIndex,
   getWorkspaceId,
   showToast,
-  store,
   updateSelectedPos,
   updateSelectedOrder,
   useAppSelector,
@@ -19,7 +18,7 @@ import {
   extractOrderLineFromPO,
   getIsfromSellerAction,
 } from '@zonofi/seller-rtk-store';
-import React, { Ref, forwardRef, useState } from 'react';
+import React, { Ref, forwardRef } from 'react';
 import { CartScreenModalGroupRefObject, ErrorVariants } from '../types';
 import BottomSheet, { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { ZONOAPPROUTES } from '../constants';
@@ -31,7 +30,7 @@ import {
 import { SearchBottomSheetModal } from './search-modal';
 import _ from 'lodash';
 import moment from 'moment';
-import { OrderLineDetailModal } from '../chat-stack';
+import { OrderLineDetailModal } from '../order-stack';
 
 interface CartScreenModalGroupProps {
   navigation: any;

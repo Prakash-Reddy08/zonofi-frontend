@@ -1,12 +1,8 @@
 import { useCallback, useRef, useState, useEffect } from 'react';
-import {
-  ChannelMetadata,
-  ChannelTypeEnum,
-  getUserData,
-  store,
-} from '@zonofi/seller-rtk-store';
+import { ChannelMetadata, getUserData, store } from '@zonofi/seller-rtk-store';
 import { isArray, isUndefined } from 'lodash';
 import { usePubNub } from 'pubnub-react';
+import { getTypeFromCustomMetadata } from '../functions';
 
 export const useGetAllChannelsMetaData = (workspaceId?: string | string[]) => {
   const pubnub = usePubNub();
@@ -27,12 +23,9 @@ export const useGetAllChannelsMetaData = (workspaceId?: string | string[]) => {
           ? `custom.sid == "${workspaceId}"`
           : workspaceId.map((wId) => `custom.sid == "${wId}"`).join(' || ')
         : '';
-      const filterType = `channel.custom.type == "groupthread" || channel.custom.type == "issuethread" || (channel.custom.type == "customerthread" && channel.custom.title != "")`;
+      const filterType = `channel.custom.type LIKE "*thread" && channel.custom.title != ""`;
 
-      const filter =
-        filterId && filterType
-          ? `(${filterId}) && (${filterType}) || channel.custom.title == "zo.ai"`
-          : filterId || filterType;
+      const filter = `(${filterId}) && (${filterType}) || channel.custom.title == "zo.ai"`;
 
       while (hasNextPage) {
         try {
@@ -52,8 +45,8 @@ export const useGetAllChannelsMetaData = (workspaceId?: string | string[]) => {
             setChannelMetadata((currentMetadata) => {
               const newMetadata = { ...currentMetadata };
               response.data.forEach((item) => {
-                if (item?.channel?.id && (item.channel as any)?.['custom']) {
-                  const channel = item.channel as any;
+                const channel = item.channel as any;
+                if (channel?.id && channel?.['custom']) {
                   const channelCustom = channel?.['custom'];
                   if (!channelCustom['latestMessageTimeToken']) {
                     channelCustom['latestMessageTimeToken'] =
@@ -62,16 +55,11 @@ export const useGetAllChannelsMetaData = (workspaceId?: string | string[]) => {
                   if (isUndefined(channelCustom['isActive'])) {
                     channelCustom['isActive'] = true;
                   }
-                  const type =
+                  const type = getTypeFromCustomMetadata(
                     channelCustom['title'] === 'zo.ai'
-                      ? ChannelTypeEnum.ZOAI
-                      : channelCustom['type'] === 'groupthread'
-                      ? ChannelTypeEnum.GROUPTHREAD
-                      : channelCustom['type'] === 'issuethread'
-                      ? ChannelTypeEnum.ISSUETHREAD
-                      : channelCustom['type'] === 'customerthread'
-                      ? ChannelTypeEnum.CUSTOMERTHREAD
-                      : ChannelTypeEnum.THREAD;
+                      ? channelCustom['title']
+                      : channelCustom['type']
+                  );
                   const channelNameData = (channelCustom['title'] ||
                     channelCustom['description']) as string;
                   const channelName =
@@ -131,7 +119,7 @@ export const useGetAllChannelsMetaData = (workspaceId?: string | string[]) => {
       nextPageTokenRef.current = undefined;
       fetchMetaData(workspaceId);
     }
-  }, [fetchMetaData, pubnub, JSON.stringify(workspaceId)]);
+  }, [JSON.stringify(workspaceId)]);
 
   return { channelMetadata };
 };

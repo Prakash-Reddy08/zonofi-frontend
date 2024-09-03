@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import { SafeAreaView, Animated as RNAnimated } from 'react-native';
 import {
   ACTUAL_WIDTH,
@@ -21,6 +21,9 @@ import {
   useAppSelector,
   useCreateCustomerMutation,
   useLazySearchCustomerQuery,
+  updateErrorMessage,
+  dispatch,
+  updateSellerCustomerDetails,
 } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
 import { isEmpty, isNull, isUndefined } from 'lodash';
@@ -31,6 +34,7 @@ import moment from 'moment';
 const SLIDER_MARGIN = 25;
 const SLIDER_HEIGHT = 36;
 const SAFE_MARGINS = SLIDER_MARGIN * 2;
+
 export const CustomerFirmDetailsScreen: React.FC<
   CustomerStackNavProps<'CustomerFirmDetailsScreen'>
 > = ({ navigation, route }) => {
@@ -66,19 +70,8 @@ export const CustomerFirmDetailsScreen: React.FC<
     );
   };
 
-  const [fieldError, setFieldError] = useState({
-    companyName: { isShow: false, msg: '' },
-    customerName: { isShow: false, msg: '' },
-    customerCode: { isShow: false, msg: '' },
-    companyPhone1: { isShow: false, msg: '' },
-    gstin: { isShow: false, msg: '' },
-  });
-
   const setErrorMessage = (key: string, msg: string) => {
-    setFieldError({
-      ...fieldError,
-      [key]: { msg: msg, isShow: true },
-    });
+    dispatch(updateErrorMessage({ key, msg }));
     return false;
   };
 
@@ -89,133 +82,138 @@ export const CustomerFirmDetailsScreen: React.FC<
         inviteId: String(getSellerCustomer?.inviteId),
         includeInactive: true,
         includeCFA: true,
-      });
+      })
+        .unwrap()
+        .then((data) => {
+          dispatch(updateSellerCustomerDetails(data));
+        });
     }
   }, [createCustomerAPIResponse]);
 
-  const handleSavePress = (
-    section: 'details' | 'address' | 'cfa',
-    data: any
-  ) => {
-    const handleValue = (value: string) => (value === 'N.A.' ? '' : value);
+  const handleSavePress = useCallback(
+    (section: 'details' | 'address' | 'cfa', data: any) => {
+      const handleValue = (value: string) => (value === 'N.A.' ? '' : value);
 
-    const AvailableCfaData =
-      getSellerCustomer?.cfa?.map((cfa) => ({
-        cfaCode: cfa?.cfaCode,
-        divisionCodes: cfa?.divisions?.map((division) => ({
-          code: division?.code,
-        })),
-      })) ?? [];
+      const AvailableCfaData =
+        getSellerCustomer?.cfa?.map((cfaData) => ({
+          cfaCode: cfaData?.cfaCode,
+          divisionCodes: cfaData?.divisions?.map((division) => ({
+            code: division?.code,
+          })),
+        })) ?? [];
 
-    const newCustomer: CreateCustomerRequest = {
-      senderWorkspaceId: workspaceId,
-      phone:
-        section === 'details'
-          ? '091' + handleValue(data.companyPhone1.slice(4))
-          : (getSellerCustomer?.invite?.phone as string),
-      ...(section === 'details'
-        ? !isEmpty(data.companyPhone2)
-          ? { phone2: '091' + handleValue(data.companyPhone2.slice(4)) }
-          : {}
-        : !isEmpty(getSellerCustomer?.invite?.phone2)
-        ? { phone2: getSellerCustomer?.invite?.phone2 }
-        : {}),
-      customerDetails: {
+      const newCustomer: CreateCustomerRequest = {
+        senderWorkspaceId: workspaceId,
+        phone:
+          section === 'details'
+            ? '091' + handleValue(data.companyPhone1)
+            : (getSellerCustomer?.invite?.phone as string),
         ...(section === 'details'
-          ? {
-              name: handleValue(data.spaceName),
-              companyName: handleValue(data.companyName),
-              telephone: '091' + handleValue(data.companyPhone1.slice(4)),
-              email: handleValue(data.companyEmail),
-              CSTNumber: handleValue(data.cstnumber),
-              gstin: handleValue(data.gstin),
-              dlNumber: handleValue(data.dlNumber),
-              dlExpiry: handleValue(data.dlExpiry),
-              distributorCode: handleValue(data.customerCode.toUpperCase()),
-            }
-          : {
-              name: getSellerCustomer?.name as string,
-              companyName: getSellerCustomer?.companyName as string,
-              telephone: isNull(getSellerCustomer?.telephone)
-                ? getSellerCustomer?.invite?.phone
-                : getSellerCustomer?.telephone,
-              email: (getSellerCustomer?.email as string) ?? '',
-              CSTNumber: getSellerCustomer?.CSTNumber ?? '',
-              gstin: getSellerCustomer?.gstin ?? '',
-              ...(!isEmpty(getSellerCustomer?.dlNumber)
-                ? { dlNumber: getSellerCustomer?.dlNumber }
-                : {}),
-              ...(!isEmpty(getSellerCustomer?.dlExpiry) &&
-              !isNull(getSellerCustomer?.dlExpiry) &&
-              !isUndefined(getSellerCustomer?.dlExpiry)
-                ? {
-                    dlExpiry: moment(getSellerCustomer?.dlExpiry).format(
-                      'YYYY-MM-DD'
-                    ),
-                  }
-                : {}),
-              distributorCode:
-                getSellerCustomer?.distributorCode.toUpperCase() ?? '',
-            }),
-        id: getSellerCustomer?.id,
-        inviteId: getSellerCustomer?.inviteId,
-        ...(section === 'address'
-          ? {
-              physicalAddress: {
-                address1: handleValue(data.physicalAddress.address1),
-                address2: handleValue(data.physicalAddress.address2),
-              },
-              shippingAddress: {
-                shippingAddress1: handleValue(
-                  data.physicalShippingAddress.address1
-                ),
-                shippingAddress2: handleValue(
-                  data.physicalShippingAddress.address2
-                ),
-                city: handleValue(data.shippingCity),
-                state: handleValue(data.shippingState),
+          ? !isEmpty(data.companyPhone2)
+            ? { phone2: '091' + handleValue(data.companyPhone2) }
+            : {}
+          : !isEmpty(getSellerCustomer?.invite?.phone2)
+          ? { phone2: getSellerCustomer?.invite?.phone2 }
+          : {}),
+        customerDetails: {
+          ...(section === 'details'
+            ? {
+                name: handleValue(data.spaceName),
+                companyName: handleValue(data.companyName),
+                telephone: '091' + handleValue(data.companyPhone1),
+                email: handleValue(data.companyEmail),
+                CSTNumber: handleValue(data.cstnumber),
+                gstin: handleValue(data.gstin),
+                dlNumber: handleValue(data.dlNumber),
+                dlExpiry: handleValue(data.dlExpiry),
+                distributorCode: handleValue(data.customerCode.toUpperCase()),
+              }
+            : {
+                name: getSellerCustomer?.name as string,
+                companyName: getSellerCustomer?.companyName as string,
+                telephone: isNull(getSellerCustomer?.telephone)
+                  ? getSellerCustomer?.invite?.phone
+                  : getSellerCustomer?.telephone,
+                email: (getSellerCustomer?.email as string) ?? '',
+                CSTNumber: getSellerCustomer?.CSTNumber ?? '',
+                gstin: getSellerCustomer?.gstin ?? '',
+                ...(!isEmpty(getSellerCustomer?.dlNumber)
+                  ? { dlNumber: getSellerCustomer?.dlNumber }
+                  : {}),
+                ...(!isEmpty(getSellerCustomer?.dlExpiry) &&
+                !isNull(getSellerCustomer?.dlExpiry) &&
+                !isUndefined(getSellerCustomer?.dlExpiry)
+                  ? {
+                      dlExpiry: moment(getSellerCustomer?.dlExpiry).format(
+                        'YYYY-MM-DD'
+                      ),
+                    }
+                  : {}),
+                distributorCode:
+                  getSellerCustomer?.distributorCode.toUpperCase() ?? '',
+              }),
+          id: getSellerCustomer?.id,
+          inviteId: getSellerCustomer?.inviteId,
+          ...(section === 'address'
+            ? {
+                physicalAddress: {
+                  address1: handleValue(data.physicalAddress.address1),
+                  address2: handleValue(data.physicalAddress.address2),
+                },
+                shippingAddress: {
+                  shippingAddress1: handleValue(
+                    data.physicalShippingAddress.address1
+                  ),
+                  shippingAddress2: handleValue(
+                    data.physicalShippingAddress.address2
+                  ),
+                  city: handleValue(data.shippingCity),
+                  state: handleValue(data.shippingState),
+                  countryCode: 'IN',
+                  pincode: handleValue(data.shippingPostcode),
+                },
+                postalCode: handleValue(data.postcode),
+                stateCode: handleValue(data.state),
                 countryCode: 'IN',
-                pincode: handleValue(data.shippingPostcode),
-              },
-              postalCode: handleValue(data.postcode),
-              stateCode: handleValue(data.state),
-              countryCode: 'IN',
-              cityName: handleValue(data.city),
-            }
-          : {
-              physicalAddress: {
-                address1: getSellerCustomer?.physicalAddress?.address1 ?? '',
-                address2: getSellerCustomer?.physicalAddress?.address2 ?? '',
-              },
-              shippingAddress: {
-                shippingAddress1:
-                  getSellerCustomer?.shippingAddress?.shippingAddress1 ?? '',
-                shippingAddress2:
-                  getSellerCustomer?.shippingAddress?.shippingAddress2 ?? '',
-                city: getSellerCustomer?.cityName ?? '',
-                state: (getSellerCustomer?.stateDetails?.name as string) ?? '',
+                cityName: handleValue(data.city),
+              }
+            : {
+                physicalAddress: {
+                  address1: getSellerCustomer?.physicalAddress?.address1 ?? '',
+                  address2: getSellerCustomer?.physicalAddress?.address2 ?? '',
+                },
+                shippingAddress: {
+                  shippingAddress1:
+                    getSellerCustomer?.shippingAddress?.shippingAddress1 ?? '',
+                  shippingAddress2:
+                    getSellerCustomer?.shippingAddress?.shippingAddress2 ?? '',
+                  city: getSellerCustomer?.cityName ?? '',
+                  state:
+                    (getSellerCustomer?.stateDetails?.name as string) ?? '',
+                  countryCode: 'IN',
+                  pincode: getSellerCustomer?.postalCode ?? '',
+                },
+                postalCode: getSellerCustomer?.postalCode ?? '',
+                stateCode:
+                  (getSellerCustomer?.stateDetails?.name as string) ?? '',
                 countryCode: 'IN',
-                pincode: getSellerCustomer?.postalCode ?? '',
-              },
-              postalCode: getSellerCustomer?.postalCode ?? '',
-              stateCode:
-                (getSellerCustomer?.stateDetails?.name as string) ?? '',
-              countryCode: 'IN',
-              cityName: getSellerCustomer?.cityName ?? '',
-            }),
-        grossCreditLimit: Number(getSellerCustomer?.grossCreditLimit),
-        creditLimitPeriod: Number(getSellerCustomer?.creditLimitPeriod),
-      },
-      cfa: section === 'cfa' ? data : AvailableCfaData,
-    };
+                cityName: getSellerCustomer?.cityName ?? '',
+              }),
+          grossCreditLimit: Number(getSellerCustomer?.grossCreditLimit),
+          creditLimitPeriod: Number(getSellerCustomer?.creditLimitPeriod),
+        },
+        cfa: section === 'cfa' ? data : AvailableCfaData,
+      };
 
-    if (isValidate(newCustomer)) {
-      // createCustomerAPI({
-      //   workspaceId: workspaceId,
-      //   body: newCustomer,
-      // });
-    }
-  };
+      if (isValidate(newCustomer)) {
+        createCustomerAPI({
+          workspaceId: workspaceId,
+          body: newCustomer,
+        });
+      }
+    },
+    [createCustomerAPI, getSellerCustomer, workspaceId]
+  );
 
   const isValidate = (newCustomer: CreateCustomerRequest) => {
     if (isEmpty(newCustomer.customerDetails.companyName)) {
@@ -265,6 +263,14 @@ export const CustomerFirmDetailsScreen: React.FC<
         Strings.GST_IN,
         FirmDetailsFieldErrors.GST_INVALID
       );
+    } else if (
+      !isEmpty(newCustomer.customerDetails.postalCode) &&
+      newCustomer.customerDetails.postalCode.length < 6
+    ) {
+      return setErrorMessage(
+        Strings.POST_CODE,
+        FirmDetailsFieldErrors.POST_INVALID
+      );
     } else {
       return true;
     }
@@ -276,8 +282,6 @@ export const CustomerFirmDetailsScreen: React.FC<
         onFirmSaveDetails={(firmDetails) => {
           handleSavePress('details', firmDetails);
         }}
-        fieldError={fieldError}
-        setErrorMessage={setErrorMessage}
       />
     );
   };
@@ -313,6 +317,7 @@ export const CustomerFirmDetailsScreen: React.FC<
               data: selectedItems,
             });
           }}
+          screen="editCustomer"
         />
         <FloatingButton
           iconComponent={

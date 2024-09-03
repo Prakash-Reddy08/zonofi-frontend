@@ -5,7 +5,6 @@ import {
   MessageType,
 } from '@zonofi/common';
 import {
-  actionToastContent,
   ChannelTypeEnum,
   dispatch,
   ErrorVariants,
@@ -24,6 +23,38 @@ import { useParseFile } from './parse-file';
 
 const handleCopy = async (text: string) => {
   Clipboard.setString(text);
+};
+
+interface MsgActionToast {
+  message: string;
+  title: string;
+  status: 'success' | 'danger';
+}
+
+const showToastMessage = (toast: MsgActionToast) => {
+  const { message, status, title } = toast;
+
+  if (isWeb()) {
+    dispatch(
+      updateActionToastData({
+        visibility: true,
+        description: message,
+        title: title,
+        type:
+          status === 'success' ? MultiToastType.SUCCESS : MultiToastType.ERROR,
+      })
+    );
+  } else {
+    dispatch(
+      showToast({
+        canDisplay: true,
+        message: message,
+        responseStatus: status?.toUpperCase(),
+        type:
+          status === 'success' ? ErrorVariants.SUCCESS : ErrorVariants.DANGER,
+      })
+    );
+  }
 };
 
 export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
@@ -66,23 +97,11 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
 
   const onParseFileSuccess = (text: string) => {
     handleCopy(text);
-    if (isWeb()) {
-      const actionsContent = actionToastContent({
-        actionPerformed: 'parsed',
-        entity: 'file',
-        status: MultiToastType.SUCCESS,
-      });
-      dispatch(updateActionToastData({ ...actionsContent, visibility: true }));
-    } else {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: 'File parsed successfully',
-          responseStatus: 'Success',
-          type: ErrorVariants.SUCCESS,
-        })
-      );
-    }
+    showToastMessage({
+      title: 'File parsed',
+      message: 'File has been successfully parsed',
+      status: 'success',
+    });
   };
 
   const msgActions: MessageActionsData = {
@@ -92,7 +111,14 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
       condition:
         [MessageType.TEXT, MessageType.MEDIA].includes(messageType) &&
         (editedText || text)?.length !== 0,
-      onPress: () => handleCopy(editedText || text || ''),
+      onPress: () =>
+        handleCopy(editedText || text || '').then(() => {
+          showToastMessage({
+            title: 'Message copied',
+            message: 'Message has been successfully copied to clipboard',
+            status: 'success',
+          });
+        }),
     },
     reply: {
       title: 'Reply',

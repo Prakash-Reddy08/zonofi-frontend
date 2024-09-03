@@ -1,4 +1,4 @@
-import { createSelector } from 'reselect';
+import { createSelector } from '@reduxjs/toolkit';
 import _filter from 'lodash/filter';
 import { sentTeamInvitesAdapter } from './slice';
 import { store } from '../root';

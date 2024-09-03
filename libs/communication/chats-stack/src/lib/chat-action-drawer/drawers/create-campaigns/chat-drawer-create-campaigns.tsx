@@ -37,7 +37,7 @@ import moment from 'moment';
 import uuid from 'react-native-uuid';
 import { ChatDrawerForViewCampaign } from './chat-drawer-view-campaigns';
 import { ProductDetails } from './product-details';
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '../../../assets';
 import { ChatDetailsHeader } from './chat-details-header';
 import { DrawerWrapper } from '../../drawer-wrapper';
 import { checkIsValidFile } from '@zonofi/common';
@@ -46,6 +46,8 @@ import _ from 'lodash';
 import { FormControlLabel, Radio, RadioGroup, TextField } from '@mui/material';
 import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
 import { Toast } from '@zonofi/seller-design-system';
+import { ChatMobileLayout } from '../../../chat-mobile-layout/chat-mobile-layout';
+import { TemplatePreviewBubble } from './template-preview-bubble';
 import { Avatar } from '@zonofi/chats-web';
 
 interface ChatDrawerForCreateCampaign {}
@@ -1152,6 +1154,9 @@ export const ChatDrawerForCreateCampaign: React.FC<
                     </div>
                   </div>
                 </div>
+                {/* <ChatMobileLayout>
+                  <TemplatePreviewBubble />
+                </ChatMobileLayout> */}
               </div>
             </div>
           </div>
@@ -1259,8 +1264,15 @@ export const ChatDrawerForCreateCampaign: React.FC<
                   cursor: isContinueEnable ? 'pointer' : 'default',
                 }}
                 onClick={() => {
-                  if (!currentChannel?.isLockedCustomer) {
+                  if (
+                    !currentChannel?.isLockedCustomer &&
+                    currentChannel?.type !== 'T'
+                  ) {
                     sendCampaigns();
+                  } else if (
+                    !currentChannel?.isLockedCustomer &&
+                    currentChannel?.type === 'T'
+                  ) {
                   } else {
                     setCustomerLockedMsg();
                   }

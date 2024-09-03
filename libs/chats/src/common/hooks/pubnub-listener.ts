@@ -24,11 +24,8 @@ import {
 } from 'pubnub';
 import { usePubNub } from 'pubnub-react';
 import { useCallback, useEffect, useMemo } from 'react';
-import {
-  getPresignedUrl,
-  setMessageDelivered,
-  updateLastVisitTimetoken,
-} from '../functions';
+import { getPresignedUrl, updateLastVisitTimetoken } from '../functions';
+import { useSetMessageStatus } from './set-message-status';
 
 export const usePubnubListener = () => {
   const pubnub = usePubNub();
@@ -36,6 +33,7 @@ export const usePubnubListener = () => {
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
   const loggedInUserType = useGetLoggedInUserType();
   const currentChannel = useAppSelector(getCurrentChannelId);
+  const { setMessageDelivered } = useSetMessageStatus();
 
   const handleMessage = useCallback(
     async (
@@ -126,7 +124,7 @@ export const usePubnubListener = () => {
               },
             })
           );
-          setMessageDelivered(pubnub, envelope as MessageEnvelope);
+          setMessageDelivered(envelope as MessageEnvelope);
         }
       } catch (e) {
         console.error(e);

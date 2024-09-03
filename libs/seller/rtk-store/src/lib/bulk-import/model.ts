@@ -24,7 +24,22 @@ export interface BulkImportDataResponse {
     MAPPING_NOT_FOUND: number;
     null: number;
   };
+  id: string;
+  createdAt: string;
+  updatedAt: string;
   totalRecords: number;
+  processedRecords: number;
+  notProcessedRecords: number;
+  failedRecords: number;
+  successfulRecords: number;
+  status: string;
+  entity: string;
+  companyCode: string;
+  workspaceId: string;
+  reprocessCount: number;
+  fileName: string;
+  parentUploadBatches: any;
+  erpSyncBatchId: string;
   startRecord: number;
   endRecord: number;
 }
@@ -96,6 +111,7 @@ export interface BulkImportDataRecord {
   customerDetails_name: string;
   mapping_status: BulkRecordMappingStatus;
   original_mapping_status: BulkRecordMappingStatus;
+  // original_mapping_criteria: string;
 
   isActive: boolean;
   customerDetails: any;

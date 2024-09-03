@@ -1,5 +1,5 @@
 import React, { useContext, useState } from 'react';
-import { ThemeContext } from '@zonofi/shared';
+import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import {
   Cfa,
   MessageType,
@@ -12,9 +12,11 @@ import {
   getChatActionDrawer,
   getCurrentChannel,
   getUserInviteId,
+  getWorkspace,
   getWorkspaceId,
   updateActionToastData,
   useAppSelector,
+  useLazySearchCustomerQuery,
   usePriceListSearchMutation,
   usePublishToBotMutation,
 } from '@zonofi/seller-rtk-store';
@@ -79,6 +81,8 @@ export const ChatActionSendPriceListDrawer: React.FC<
   const [currentStep, setCurrentStep] = useState(0);
   const [expiryDate, setExpiryDate] = useState<any>('');
   const [notes, setNotes] = React.useState('');
+  const [getCustomerDetails, getCustomerDetailsResponse] =
+    useLazySearchCustomerQuery();
 
   const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
   const [searchPriceListAPI, searchPriceListAPIResponse] =
@@ -90,9 +94,13 @@ export const ChatActionSendPriceListDrawer: React.FC<
   const { id, channelName, emojiId, customerId } = currentChannel || {};
   const [selectedOption, setSelectedOption] = useState<string[]>([]);
   const [isGlobal, setIsGlobal] = React.useState(false);
+  const [cfaPincodeString, setCfaPincodeString] = useState<{
+    pincode: string;
+    cfa: string;
+  }>({ pincode: '', cfa: '' });
 
   const [selectedPriceListItem, setSelectedPriceItem] = useState<
-  PriceListItemForPayload[]
+    PriceListItemForPayload[]
   >([]);
 
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
@@ -101,6 +109,8 @@ export const ChatActionSendPriceListDrawer: React.FC<
   const onCloseActionDrawer = () => {
     setCurrentStep(0);
     setSelectedPriceItem([]);
+    setIsGlobal(false);
+    setNotes('');
     dispatch(closeChatActionDrawer());
   };
 
@@ -112,6 +122,16 @@ export const ChatActionSendPriceListDrawer: React.FC<
       };
     });
   };
+
+  const workspaceId = useAppSelector(getWorkspace)?.id;
+  React.useEffect(() => {
+    getCustomerDetails({
+      workspaceId: workspaceId,
+      inviteId: currentChannel.customerId || '',
+      includeInactive: false,
+      includeCFA: false,
+    });
+  }, []);
 
   React.useEffect(() => {
     if (postBotMessageAPIResponse.isSuccess) {
@@ -131,50 +151,111 @@ export const ChatActionSendPriceListDrawer: React.FC<
     }
   }, [postBotMessageAPIResponse]);
 
-  console.log(
-    selectedPriceListItem,
-    searchPriceListAPIResponse,
-    '============================================>'
-  );
+  React.useEffect(() => {
+    if (searchPriceListAPIResponse.isSuccess) {
+      const cfasData = searchPriceListAPIResponse?.data?.priceList?.cfas?.map(
+        (item) => item.name || []
+      );
+      const pinCodeData =
+        searchPriceListAPIResponse?.data?.priceList?.pinCodes || [];
+
+      const pinCodeDisplayString =
+        pinCodeData.slice(0, 3).join(', ') +
+        (pinCodeData.length - 3 > 0 ? ` +${pinCodeData.length - 3} more` : '');
+
+      const cfaDisplayString =
+        cfasData.slice(0, 3).join(', ') +
+        (cfasData.length - 3 > 0 ? ` +${cfasData.length - 3} more` : '');
+      setCfaPincodeString({
+        cfa: cfaDisplayString,
+        pincode: pinCodeDisplayString,
+      });
+    }
+  }, [searchPriceListAPIResponse]);
 
   return (
     <DrawerWrapperNew onClose={onCloseActionDrawer} open={actionDrawer?.open}>
       <div
         className="chat-drawer-main"
-        style={{ overflow: 'hidden', backgroundColor: 'white' }}
+        style={{ overflow: 'hidden', backgroundColor: '#ecf0f4' }}
       >
         <SendPriceListHeader
           priceStateData={priceStateData}
           onChange={onChange}
-          onCloseActionDrawer = {onCloseActionDrawer}
+          onCloseActionDrawer={onCloseActionDrawer}
           currentStep={currentStep}
           setCurrentStep={setCurrentStep}
         />
-        {currentStep !== 2 ? (
-          <SendPriceListTable
-            priceStateData={priceStateData}
-            onChange={onChange}
-            selectedOption={selectedOption}
-            setSelectedOption={setSelectedOption}
-            setSelectedPriceListItem={setSelectedPriceItem}
-            selectedPriceListItem={selectedPriceListItem}
-            currentStep={currentStep}
-            searchPriceListAPI={searchPriceListAPI}
-            searchPriceListAPIResponse={searchPriceListAPIResponse}
-          />
-        ) : (
-          <SendPriceListConfigurationBody
-            isGlobal={isGlobal}
-            setIsGlobal={setIsGlobal}
-            notes={notes}
-            setNotes={setNotes}
-            onChangeDate={(date) => {
-              setExpiryDate(date);
-            }}
-          />
+        {currentStep === 1 && (
+          <div className="info">
+            <img alt="info" src={SHARED_SVGS.iconInfo} />
+            <span
+              style={{
+                ...theme.fontConfig.regular,
+                color: '#002966',
+                fontSize: '12px',
+              }}
+            >
+              {cfaPincodeString.cfa === '' &&
+              cfaPincodeString.pincode === '' ? (
+                `Your CFA: ${getCustomerDetailsResponse.data?.name}
+                 does not have any prior price list for the products listed below.`
+              ) : (
+                <>
+                  Prices for the products below were fetched from the price list
+                  combination “
+                  <strong>
+                    {cfaPincodeString.pincode !== '' &&
+                      `Pin Code ${cfaPincodeString.pincode}`}
+                    {cfaPincodeString.cfa !== '' &&
+                      `, CFA: ${cfaPincodeString.cfa}`}
+                    , exclusive for {currentChannel.channelName}
+                  </strong>
+                  .
+                </>
+              )}
+            </span>
+          </div>
         )}
-        {selectedPriceListItem?.length > 0 && (
+        <div
+          className="contents"
+          style={{
+            marginLeft: 0,
+            marginRight: 0,
+            paddingLeft: 24,
+            paddingRight: currentStep === 2 ? 0 : 24,
+            background: 'white',
+          }}
+        >
+          {currentStep !== 2 && (
+            <SendPriceListTable
+              priceStateData={priceStateData}
+              onChange={onChange}
+              selectedOption={selectedOption}
+              setSelectedOption={setSelectedOption}
+              setSelectedPriceListItem={setSelectedPriceItem}
+              selectedPriceListItem={selectedPriceListItem}
+              currentStep={currentStep}
+              searchPriceListAPI={searchPriceListAPI}
+              searchPriceListAPIResponse={searchPriceListAPIResponse}
+            />
+          )}
+          {currentStep === 2 && (
+            <SendPriceListConfigurationBody
+              isGlobal={isGlobal}
+              setIsGlobal={setIsGlobal}
+              notes={notes}
+              currentStep={currentStep}
+              expiryDate={expiryDate}
+              selectedPriceListItem={selectedPriceListItem}
+              setNotes={setNotes}
+              onChangeDate={(date) => {
+                setExpiryDate(date);
+              }}
+            />
+          )}
           <SendPriceListFooter
+            currentStep={currentStep}
             numberOfSelectedProducts={selectedPriceListItem?.length}
             onContinue={() => {
               currentStep < 2 && setCurrentStep(currentStep + 1);
@@ -247,7 +328,114 @@ export const ChatActionSendPriceListDrawer: React.FC<
               }
             }}
           />
-        )}
+        </div>
+
+        {/* <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'stretch',
+            flex: 1,
+          }}
+        >
+          <SendPriceListTable
+            priceStateData={priceStateData}
+            onChange={onChange}
+            selectedOption={selectedOption}
+            setSelectedOption={setSelectedOption}
+            setSelectedPriceListItem={setSelectedPriceItem}
+            selectedPriceListItem={selectedPriceListItem}
+            currentStep={currentStep}
+            searchPriceListAPI={searchPriceListAPI}
+            searchPriceListAPIResponse={searchPriceListAPIResponse}
+          />
+          <SendPriceListConfigurationBody
+            isGlobal={isGlobal}
+            setIsGlobal={setIsGlobal}
+            notes={notes}
+            currentStep={currentStep}
+            expiryDate={expiryDate}
+            selectedPriceListItem={selectedPriceListItem}
+            setNotes={setNotes}
+            onChangeDate={(date) => {
+              setExpiryDate(date);
+            }}
+          />
+          <SendPriceListFooter
+            currentStep={currentStep}
+            numberOfSelectedProducts={selectedPriceListItem?.length}
+            onContinue={() => {
+              currentStep < 2 && setCurrentStep(currentStep + 1);
+
+              if (currentStep === 2) {
+                let cfaIdsData: string[] = [];
+                if (
+                  searchPriceListAPIResponse?.data?.priceList?.cfas?.length > 0
+                ) {
+                  cfaIdsData =
+                    searchPriceListAPIResponse?.data?.priceList?.cfas.map(
+                      (item) => item.id
+                    );
+                } else {
+                  selectedPriceListItem.forEach((item) => {
+                    const cfaIds = item.cfas.map((cfa) => cfa.cfaId);
+                    cfaIdsData = cfaIdsData.concat(cfaIds);
+                  });
+                }
+                cfaIdsData = cfaIdsData.filter(
+                  (item, index) => cfaIdsData.indexOf(item) === index
+                );
+                const formData = new FormData();
+
+                const newPriceListItems = selectedPriceListItem.map((item) => {
+                  const newItem = {
+                    productVariantId: item?.productVariantId,
+                    name: item?.name,
+                    ptr: item?.ptr,
+                    pts: item?.pts,
+                    sku: item?.sku,
+                  };
+                  return newItem;
+                });
+                formData.append(
+                  'activity',
+                  JSON.stringify({
+                    type: 'send_price_list',
+                    intent: 'price_list',
+                    conversation: { id: uuid.v4() },
+                    channelId: currentChannel?.id,
+                    inviteId: currentChannel?.customerId,
+                    workspaceId: sellerWorkspaceId,
+                    sellerInviteId: userInviteId,
+                    text: 'send PriceList Request',
+                    sendPriceListRequest: {
+                      startDate: moment().format('YYYY-MM-DD'),
+                      endDate: expiryDate
+                        ? expiryDate.format('YYYY-MM-DD')
+                        : null,
+                      instructions: notes,
+
+                      globalPriceListId:
+                        searchPriceListAPIResponse?.data?.priceList
+                          ?.globalPriceListId,
+                      exclusivePriceListId:
+                        searchPriceListAPIResponse?.data?.priceList
+                          ?.exclusivePriceListId,
+                      inviteId: currentChannel?.customerId,
+                      cfaIds: cfaIdsData,
+                      priceListItems: newPriceListItems,
+                      isGlobal: isGlobal,
+                    },
+                  })
+                );
+                postBotMessage({
+                  sellerInviteId: userInviteId,
+                  body: { formData, sellerWorkspaceId },
+                });
+              }
+            }}
+          />
+        </div> */}
       </div>
     </DrawerWrapperNew>
   );

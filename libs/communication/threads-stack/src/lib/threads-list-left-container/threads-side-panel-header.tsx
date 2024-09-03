@@ -9,7 +9,7 @@ import {
   CustomSvg,
 } from '@zonofi/shared';
 import { ThreadsSidePanelSearch } from './threads-side-panel-search';
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import {
   TrackEventType,
   dispatch,

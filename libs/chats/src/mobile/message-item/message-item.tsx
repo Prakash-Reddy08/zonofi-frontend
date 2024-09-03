@@ -164,7 +164,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
 
 export const styles = StyleSheet.create({
   root: {
-    marginVertical: 8,
+    marginVertical: 4,
     gap: 2,
   },
   senderRoot: { justifyContent: 'flex-end' },

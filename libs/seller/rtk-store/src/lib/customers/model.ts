@@ -980,3 +980,41 @@ export interface DownloadGeneratedCustomerListResponse {
     };
   };
 }
+
+export type FieldErrorStateKeys =
+  | 'companyName'
+  | 'customerName'
+  | 'customerCode'
+  | 'companyPhone1'
+  | 'gstin'
+  | 'address'
+  | 'postcode'
+  | 'city'
+  | 'state';
+
+export type FieldErrorStates = Partial<
+  Record<
+    FieldErrorStateKeys,
+    {
+      isShow: boolean;
+      msg: string;
+    }
+  >
+>;
+
+export interface DivisionItem {
+  code?: string;
+  id?: number;
+  name?: string;
+  isSelected?: any;
+  assignedToCustomer?: boolean;
+  originalDivision?: boolean;
+}
+
+export interface CfaData {
+  showDivision?: boolean;
+  fulfillmentLocationCode?: string;
+  id: number;
+  supplierName?: string;
+  divisionData?: DivisionItem[];
+}

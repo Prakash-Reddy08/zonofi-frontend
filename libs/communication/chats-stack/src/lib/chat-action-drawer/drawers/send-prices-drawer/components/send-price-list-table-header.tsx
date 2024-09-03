@@ -1,4 +1,4 @@
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '../../../../assets';
 import { CustomFilters } from '@zonofi/shared';
 import * as React from 'react';
 
