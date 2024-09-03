@@ -11,11 +11,13 @@ import { useErpLedgerView } from '../hooks/use-erp-ledger-view';
 interface LedgerProps {
   onContinue: () => any;
   uploadBatchId: string;
+  isLastPage: boolean;
 }
 
 export const Ledger: React.FC<LedgerProps> = ({
   onContinue,
   uploadBatchId,
+  isLastPage,
 }) => {
   const [params] = useSearchParams();
   const erpBatchStatus = params?.get('status');
@@ -95,7 +97,9 @@ export const Ledger: React.FC<LedgerProps> = ({
                     ? undefined
                     : updateRecordAPIResponse?.isLoading
                     ? 'Please Wait...'
-                    : 'Done'
+                    : isLastPage
+                    ? 'Done'
+                    : 'Confirm & Continue'
                 }
                 onClickSecondButton={onConfirm}
               />
@@ -107,9 +111,7 @@ export const Ledger: React.FC<LedgerProps> = ({
               </div>
               <Footer
                 secondButtonText={
-                  erpBatchStatus === 'COMPLETED'
-                    ? undefined
-                    : 'Done'
+                  erpBatchStatus === 'COMPLETED' ? undefined : 'Done'
                 }
                 onClickSecondButton={isModalBtnDisable ? null : onConfirm}
               />
