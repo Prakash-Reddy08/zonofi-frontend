@@ -37,6 +37,7 @@ import {
 } from '@zonofi/zono-app';
 import { debounce, isEmpty, uniqBy } from 'lodash';
 import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface AddCustomerModalProps {
   onLeftPress?: () => void;
@@ -49,6 +50,9 @@ export const AddCustomerModal = forwardRef(
   (props: AddCustomerModalProps, ref: Ref<BottomSheetModal>) => {
     const { onLeftPress, showCfasDivision = false, onAddCustomerPress } = props;
     const inputRef = useRef<AnimatedTextInputRef>();
+    const insets = useSafeAreaInsets();
+    const statusBarHeight = insets.top;
+    const activeOffsetY = [-300, 300];
     const snapPointsAfterDivision = useMemo(() => ['90%'], []);
     const [modalType, setModalType] = useState(MODAL_TYPES.ADD_CUSTOMER);
 
@@ -280,6 +284,8 @@ export const AddCustomerModal = forwardRef(
           dispatch(updateSelectedCfaDivisionDetails([]));
           setModalType(MODAL_TYPES.ADD_CUSTOMER);
         }}
+        topInset={statusBarHeight}
+        activeOffsetY={activeOffsetY}
         hasBlur={true}
         enablePanDownToClose={false}
         handleIndicatorStyle={{
