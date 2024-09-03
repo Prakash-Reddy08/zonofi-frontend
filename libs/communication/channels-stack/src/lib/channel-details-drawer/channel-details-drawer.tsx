@@ -206,7 +206,7 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
   > = {
     [ChannelDetailsTabs.ABOUT]: {
       title: 'About',
-      component: <ChannelNameAndDetails disableInput={true} />,
+      component: <ChannelNameAndDetails disableInput={false} />,
     },
     [ChannelDetailsTabs.MEDIA]: {
       title: 'Media, Links & Docs',
