@@ -15,7 +15,6 @@
   border-radius: 4px;
 }
 
-
 .invoice-media-wrapper-img {
   width: 100%;
   height: 100%;
@@ -59,8 +58,9 @@
   border-top-width: 1px;
   border-top-style: solid;
   z-index: 20;
-  border-color: #DFE0E0;
+  border-color: #dfe0e0;
   box-shadow: 0px 1px 3px rgba(0, 0, 0, 0.1098039216);
+  font-family: 'Segoe-UI';
 }
 
 .invoice-media-wrapper-file-text {

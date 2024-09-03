@@ -71,7 +71,7 @@ main.order-container {
     }
 
     &.summary-section {
-      background: #F1F2F4 0% 0% no-repeat padding-box;
+      background: #f1f2f4 0% 0% no-repeat padding-box;
       border: 1px solid #dfe0e0;
       border-radius: 6px;
       padding: 8px;
@@ -177,6 +177,7 @@ main.order-container {
             display: flex;
             flex-direction: column;
             margin: 1px 0;
+            border: 1px solid transparent;
 
             .add {
               color: #34a7e8;
@@ -225,6 +226,14 @@ main.order-container {
               padding: 2px 4px;
               text-align: center;
             }
+            &:hover {
+              background-color: #dcf0fb;
+              border: 1px solid rgb(120, 196, 239) !important;
+              border-radius: 4px;
+            }
+          }
+          &:hover {
+            background-color: #f6f6f6;
           }
         }
       }
@@ -360,5 +369,5 @@ main.order-container {
 }
 
 #total_del_replace_sec:hover {
-	background: #DCF0FB;
+  background: #dcf0fb;
 }

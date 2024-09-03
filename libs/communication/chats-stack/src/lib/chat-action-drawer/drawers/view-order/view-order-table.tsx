@@ -684,7 +684,15 @@ const InputField = ({
           key={itemIndex}
         />
       </div>
-      {!isMappedLine && '0'}
+      {!isMappedLine && (
+        <span
+          style={{
+            color: '#808080',
+          }}
+        >
+          0
+        </span>
+      )}
     </div>
   );
 };

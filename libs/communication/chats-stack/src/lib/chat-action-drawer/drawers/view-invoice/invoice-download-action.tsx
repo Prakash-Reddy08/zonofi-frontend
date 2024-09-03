@@ -185,12 +185,12 @@ export const InvoiceDownloadAction: React.FC<InvoiceDownloadProps> = ({
             {fromDetails ? (
               <>
                 <div
-                  className="comms-font-size-regular"
+                  className=""
                   style={{
-                    ...theme.fontConfig.regular,
-                    letterSpacing: 2,
+                    ...theme.fontConfig.semiBold,
                     color: '#808285',
                     ...globalStyles.mB10,
+                    fontSize: 12,
                   }}
                 >
                   Download
@@ -200,14 +200,17 @@ export const InvoiceDownloadAction: React.FC<InvoiceDownloadProps> = ({
                   onClick={() => fetchDownload()}
                   style={{
                     ...globalStyles.displayFlex,
-                    ...globalStyles.flexRowAlCenter,
+                    ...globalStyles.flexColumnAlCenter,
                     ...globalStyles.mT12,
                     ...globalStyles.mB12,
                     alignItems: 'center',
                     cursor: 'pointer',
+                    backgroundColor: '#33a7e8',
+                    padding: '8px 0',
+                    borderRadius: '6px',
                   }}
                 >
-                  <img
+                  {/* <img
                     src={SVGS.DownloadBlue}
                     alt=""
                     style={{
@@ -215,13 +218,13 @@ export const InvoiceDownloadAction: React.FC<InvoiceDownloadProps> = ({
                       height: 16,
                       marginRight: 6,
                     }}
-                  />
+                  /> */}
                   <div
                     style={{
-                      color: colors.steelBlue.color,
-                      ...globalStyles.font16,
-
-                      fontFamily: theme.fontConfig.semiBold.fontFamily,
+                      color: '#FFFFFF',
+                      fontSize: '13px',
+                      ...theme.fontConfig.regular,
+                      fontWeight: 600,
                     }}
                   >
                     Invoice Summary
