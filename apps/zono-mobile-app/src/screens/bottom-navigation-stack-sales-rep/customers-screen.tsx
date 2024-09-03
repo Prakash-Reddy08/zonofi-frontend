@@ -135,7 +135,7 @@ export const CustomersScreen: React.FC<
     [isSales]
   );
 
-  const close = async () => {
+  const fetchCustomersData = async () => {
     setLoading(true);
     const selectedDivisions =
       appliedFilters?.listInputItem &&
@@ -306,7 +306,7 @@ export const CustomersScreen: React.FC<
     if (isSales) {
       fetchAssignedCustomersData();
     } else {
-      close();
+      fetchCustomersData();
     }
   }, [
     Object.keys(appliedFilters)?.length && appliedFilters,
@@ -336,7 +336,10 @@ export const CustomersScreen: React.FC<
     return cfasDivisionData.some((item) => item.isDefault === true);
   }, [cfasDivisionData]);
 
-  const onAddCustomerPress = (newCustomerInfo: any, cfaDivisionData?: CfaData[]) => {
+  const onAddCustomerPress = (
+    newCustomerInfo: any,
+    cfaDivisionData?: CfaData[]
+  ) => {
     const CfaData = cfaDivisionData
       ?.map((cfa) => ({
         cfaCode: cfa?.fulfillmentLocationCode,
@@ -389,8 +392,8 @@ export const CustomersScreen: React.FC<
 
   useEffect(() => {
     if (createCustomerAPIResponse.isSuccess && createCustomerAPIResponse.data) {
-      close();
-      dispatch(updateSelectedCfaDivisionDetails([]))
+      fetchCustomersData();
+      dispatch(updateSelectedCfaDivisionDetails([]));
       addCustomerModalRef?.current?.dismiss();
       customerCFAsModalRef.current?.dismiss();
     }
