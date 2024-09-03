@@ -304,7 +304,7 @@ export const SendPriceListConfigurationBody = (
                 cursor: 'text',
                 display: 'flex',
                 backgroundColor: 'white',
-                width: '100%',
+
                 flexDirection: 'column',
                 ...theme.fontConfig.regular,
               },
@@ -337,19 +337,19 @@ export const SendPriceListConfigurationBody = (
   };
 
   return (
-    <div
-      style={{
-        display: currentStep === 2 ? 'flex' : 'none',
-        height: '100%',
-        flexDirection: 'row',
-        paddingTop: 24,
-        paddingLeft: '24px',
-        paddingRight: '24px',
-        background: 'white',
-      }}
-    >
-      {renderLeft()}
-      {renderRight()}
+    <div className="list-container">
+      <div
+        style={{
+          width: '100%',
+          height: '100%',
+          overflow: 'auto',
+          display: 'flex',
+          flexDirection: 'row',
+        }}
+      >
+        {renderLeft()}
+        {renderRight()}
+      </div>
     </div>
   );
 };

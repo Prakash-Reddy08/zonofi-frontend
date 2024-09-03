@@ -103,13 +103,13 @@ export const useGetChatActions = (
       color: colors.sereneBlue,
       disabled: isMember,
     },
-    price: {
-      title: 'Send Prices',
-      icon: 'Prices',
-      onPress: () => actionPress(ChatActionType.SEND_PRICES),
-      color: colors.lavender,
-      disabled: isMember,
-    },
+    // price: {
+    //   title: 'Send Prices',
+    //   icon: 'Prices',
+    //   onPress: () => actionPress(ChatActionType.SEND_PRICES),
+    //   color: colors.lavender,
+    //   disabled: isMember,
+    // },
     priceList: {
       title: 'Send Price List',
       icon: 'Prices',
