@@ -31,6 +31,7 @@ import {
   CampaignItem,
   getUserData,
   store,
+  SendChannelCampaignRequest,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import uuid from 'react-native-uuid';
@@ -357,7 +358,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
       channelId: currentChannel?.id ?? '',
     };
     const messageId = uuid.v4() as string;
-    const sendChannelCampaignPayload = {
+    const sendChannelCampaignPayload: SendChannelCampaignRequest = {
       sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
       message: {
         _id: messageId,
@@ -369,7 +370,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
           firstName: user?.firstName,
           lastName: user?.lastName,
           mobile: user?.mobile,
-          email: user?.email,
+          email: user?.email ?? '',
           id: userId,
         },
         data: {
@@ -379,7 +380,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
           type: selectedCampaignType,
           sellerName:
             loggedInUserType === 'distributor'
-              ? selectedSeller?.spaceName
+              ? selectedSeller?.spaceName ?? ''
               : workspace?.spaceName,
           assetUrl: campaignItem?.assets?.[0]?.source,
           products: products,

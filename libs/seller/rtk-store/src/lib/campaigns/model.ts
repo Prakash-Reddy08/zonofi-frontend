@@ -118,28 +118,26 @@ interface Data {
 }
 
 interface Conversation {
-  id: string;
-}
-
-interface Message {
-  _id: string;
-  type: string;
-  sId: string;
-  cId: string;
-  cAt: number;
-  user: User;
-  data: Data;
-  intent: string;
-  workspaceId: string;
-  conversation: Conversation;
-  chnType: string;
-  _v: number;
-  source: string;
+  id: any;
 }
 
 export interface SendChannelCampaignRequest {
   sellerWorkspaceId: string;
-  message: Message;
+  message: {
+    _id: string;
+    type: string;
+    sId: string;
+    cId: string;
+    cAt: number;
+    user: User;
+    data: Data;
+    intent: string;
+    workspaceId: string;
+    conversation: Conversation;
+    chnType: string;
+    _v: number;
+    source: string
+  };
   channelId: string;
 }
 
