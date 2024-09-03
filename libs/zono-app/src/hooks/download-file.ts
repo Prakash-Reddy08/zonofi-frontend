@@ -1,6 +1,5 @@
-import { getToken } from '@firebase/messaging';
 import { getConfigValue } from '@zonofi/common';
-import { useAppSelector } from '@zonofi/seller-rtk-store';
+import { store, getToken } from '@zonofi/seller-rtk-store';
 import { isNull } from 'lodash';
 import { useMemo, useState } from 'react';
 import { Alert, PermissionsAndroid, Platform } from 'react-native';
@@ -55,7 +54,7 @@ export const useDownloadFile = (props: DownloadFileProps) => {
   const { saveFilePath, downloadFormat, onClose } = props;
   const [isFileExists, setIsFileExists] = useState<boolean | null>(null);
   const [isLoading, setLoading] = useState(false);
-  const token = useAppSelector(getToken);
+  const token = getToken(store.getState());
 
   const format = useMemo(
     () =>

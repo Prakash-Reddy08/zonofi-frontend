@@ -5,11 +5,13 @@ import { usePubNub } from 'pubnub-react';
 import {
   closeChatActionDrawer,
   dispatch,
+  ErrorVariants,
   PaymentActionMessage,
   showToast,
   updateSelectedMessage,
 } from '@zonofi/seller-rtk-store';
 import {
+  InvoiceMessage,
   MessageActionType,
   MessageEnvelope,
   PaymentMessage,
@@ -20,17 +22,14 @@ import {
   usePublishMessage,
 } from '@zonofi/chats-common';
 import { useGetMediaActions } from '@zonofi/chats-native';
-import {
-  ConversationModalRef,
-  CreateIssueModal,
-  CreateOrderModal,
-  ErrorVariants,
-  ForwardMessageBottomModal,
-  ImageZoomModal,
-  UploadMediaModal,
-  WarningModal,
-  ZONOAPPROUTES,
-} from '@zonofi/zono-app';
+import { ConversationModalRef } from '../../types';
+import { ZONOAPPROUTES } from '../../constants';
+import { UploadMediaModal, WarningModal } from '../../common';
+import { ForwardMessageBottomModal } from '../forward-message';
+import { CreateIssueModal } from './create-issue-modal';
+import { ImageZoomModal } from './image-zoom-modal';
+import { CreateOrderModal } from '../../seller-action-stack';
+import { InvoiceDownloadModal } from '../../quick-links-stack';
 
 interface ConversationModalGroupProps {
   envelope: MessageEnvelope;
@@ -50,6 +49,7 @@ export const ConversationModalGroup = forwardRef(
     const createOrderModalRef = React.useRef<BottomSheetModal>(null);
     const createIssueModalRef = React.useRef<BottomSheetModal>(null);
     const uploadInvoiceModalRef = React.useRef<BottomSheetModal>(null);
+    const invoiceDownloadModalRef = React.useRef<BottomSheetModal>(null);
     const [isOpenImageModal, setIsOpenImageModal] = React.useState(false);
     const [selectedImage, setSelectedImage] = React.useState('');
     const onCloseModal = () => {
@@ -164,6 +164,7 @@ export const ConversationModalGroup = forwardRef(
       onCreateOrder: () => createOrderModalRef.current?.present(),
       onCreateIssue: () => createIssueModalRef.current?.present(),
       onUploadInvoice: () => uploadInvoiceModalRef.current?.present(),
+      onDownloadInvoice: () => invoiceDownloadModalRef?.current?.present(),
       onZoomImage: (url: string) => {
         setSelectedImage(url);
         setIsOpenImageModal(true);
@@ -255,19 +256,11 @@ export const ConversationModalGroup = forwardRef(
         <InvoiceDownloadModal
           ref={invoiceDownloadModalRef}
           invoices={[
-            //@ts-ignore
             {
-              invoiceId: invoiceDetailsRes.data?.id,
-              invoiceNumber: invoiceDetailsRes.data?.docNumber,
+              invoiceId: (data as InvoiceMessage)?.invoiceId,
+              docNumber: (data as InvoiceMessage)?.invoiceNumber,
             },
           ]}
-          orderNo={invoiceDetailsRes.data?.docNumber}
-          summaryFileName={`invoice_${invoiceDetailsRes.data?.id}`}
-          variant={'invoice'}
-          selectedId={invoiceDetailsRes.data?.id}
-          sellerWorkspaceId={
-            selectedPrincipal?.principalWorkspaceId || workspaceId
-          }
         />
       </React.Fragment>
     );
