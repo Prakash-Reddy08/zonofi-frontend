@@ -1212,8 +1212,15 @@ export const ChatDrawerForCreateCampaign: React.FC<
                   cursor: isContinueEnable ? 'pointer' : 'default',
                 }}
                 onClick={() => {
-                  if (!currentChannel?.isLockedCustomer) {
+                  if (
+                    !currentChannel?.isLockedCustomer &&
+                    currentChannel?.type !== 'T'
+                  ) {
                     sendCampaigns();
+                  } else if (
+                    !currentChannel?.isLockedCustomer &&
+                    currentChannel?.type === 'T'
+                  ) {
                   } else {
                     setCustomerLockedMsg();
                   }
