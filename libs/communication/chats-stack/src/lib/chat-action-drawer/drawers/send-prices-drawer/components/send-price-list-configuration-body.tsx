@@ -243,6 +243,10 @@ export const SendPriceListConfigurationBody = (
               fontSize: '14px',
               color: '#091E42',
             }}
+            anchorOrigin={{
+              vertical: 'bottom',
+              horizontal: 'left',
+            }}
             sx={{
               height: '40px',
               '& .MuiOutlinedInput-notchedOutline': {
@@ -260,6 +264,9 @@ export const SendPriceListConfigurationBody = (
               if (!value && value !== 0) return 'Select';
               return instructionsOptions.find((item) => item.value === value)
                 ?.label;
+            }}
+            MenuProps={{
+              sx: {},
             }}
             onChange={(e) => {
               onDropDownChange(e);
