@@ -340,15 +340,12 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
       >
         <View
           style={[
-            globalStyles.flexRowAlCenterJcSpaceBetn,
+            globalStyles.alignSelfFlexStart,
             !isLatest && globalStyles.mB4,
-            svgPadding,
           ]}
         >
-          <View style={[globalStyles.flexColumn, svgTopPadding]}>
-            <View>
-              <SVGS.LatestOrder />
-            </View>
+          <View>
+            <SVGS.LatestOrder />
             <View
               style={[
                 {

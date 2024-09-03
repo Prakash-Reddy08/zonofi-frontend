@@ -10,10 +10,12 @@ import {
   InviteUserType,
   InvoiceSearchModal,
   InvoiceView,
+  MoreOptionTootlip,
   OrdersScreenSearchModal,
   OrdersView,
   RNSmartFilter,
   Route,
+  SVGS,
   SceneMap,
   SortFilters,
   Strings,
@@ -51,11 +53,25 @@ export const DayBookScreen: React.FC<
   });
   const [openDateRange, setOpenDateRange] = React.useState(false);
   const [datesChanged, setDatesChanged] = React.useState(false);
+  const [moreOptionsOpen, setMoreOptionsOpen] = React.useState(false);
   const headerTransparentOnScroll = new RNAnimated.Value(0);
   const ordersScreenSearchFilterBottomSheetModalRef =
     React.useRef<BottomSheetModal>(null);
   const filterModalRef = React.useRef<BottomSheetModal>(null);
   const subHeaderText = useGetHeaderText().subHeaderText;
+  const moreOptionActionItems = React.useMemo(
+    () => [
+      {
+        text: 'Share Order Summary',
+        onPress: () => {
+          setMoreOptionsOpen(false);
+          // invoiceDownloadModalRef.current?.present();
+        },
+        icon: <SVGS.DownloadArrow />,
+      },
+    ],
+    []
+  );
 
   const handlePresentModalPress = React.useCallback(() => {
     filterModalRef.current?.present();
@@ -134,20 +150,51 @@ export const DayBookScreen: React.FC<
   const currentTabConfig = useAppSelector(getTabsCurrentIndex);
   const currentTabIndex = currentTabConfig[ZONOAPPROUTES.ORDERS_SCREEN];
 
-  const FirstRoute = (props: { absoluteHeaderHeight: number }) => (
-    <OrdersView
-      paddingTop={props?.absoluteHeaderHeight}
-      navigate={navigateToOrderDetails}
-      dateRange={dateRange}
-      setDatesChanged={setDatesChanged}
-      datesChanged={datesChanged}
-      headerTransparentOnScroll={headerTransparentOnScroll}
-      parentScreenType={ZONOAPPROUTES.DAYBOOK_SCREEN}
-    />
+  const FirstRoute = React.useCallback(
+    (props: { absoluteHeaderHeight: number }) => (
+      <OrdersView
+        paddingTop={props?.absoluteHeaderHeight}
+        navigate={navigateToOrderDetails}
+        dateRange={dateRange}
+        setDatesChanged={setDatesChanged}
+        datesChanged={datesChanged}
+        headerTransparentOnScroll={headerTransparentOnScroll}
+        parentScreenType={ZONOAPPROUTES.DAYBOOK_SCREEN}
+      />
+    ),
+    []
   );
 
-  const SecondRoute = (props: { absoluteHeaderHeight: number }) => {
-    if (isSales) {
+  const SecondRoute = React.useCallback(
+    (props: { absoluteHeaderHeight: number }) => {
+      if (isSales) {
+        return (
+          <CheckInsView
+            navigate={(id) => {}}
+            paddingTop={props?.absoluteHeaderHeight}
+            headerTransparentOnScroll={headerTransparentOnScroll}
+            dateRange={dateRange}
+          />
+        );
+      } else {
+        return (
+          <InvoiceView
+            paddingTop={props?.absoluteHeaderHeight}
+            dateRange={dateRange}
+            screen={'Daybook'}
+          />
+        );
+      }
+    },
+    [isSales, dateRange]
+  );
+
+  const ThirdRoute = React.useCallback(() => {
+    return <ComingSoonPlaceholder featureName={Strings.PAYMENTS} />;
+  }, []);
+
+  const FourthRoute = React.useCallback(
+    (props: { absoluteHeaderHeight: number }) => {
       return (
         <CheckInsView
           navigate={(id) => {}}
@@ -156,64 +203,48 @@ export const DayBookScreen: React.FC<
           dateRange={dateRange}
         />
       );
+    },
+    [dateRange]
+  );
+
+  const renderScene = React.useMemo(() => {
+    let tempScene: any;
+    const commonRoutes = {
+      first: FirstRoute,
+      second: SecondRoute,
+    };
+
+    if (isSales) {
+      tempScene = SceneMap({
+        ...commonRoutes,
+      });
     } else {
-      return (
-        <InvoiceView
-          paddingTop={props?.absoluteHeaderHeight}
-          dateRange={dateRange}
-          screen={'Daybook'}
-        />
-      );
+      tempScene = SceneMap({
+        ...commonRoutes,
+        third: ThirdRoute,
+        fourth: FourthRoute,
+      });
     }
-  };
+    return tempScene;
+  }, [isSales, FirstRoute, SecondRoute, ThirdRoute, FourthRoute]);
 
-  const ThirdRoute = () => {
-    return <ComingSoonPlaceholder featureName={Strings.PAYMENTS} />;
-  };
-
-  const FourthRoute = (props: { absoluteHeaderHeight: number }) => {
-    return (
-      <CheckInsView
-        navigate={(id) => {}}
-        paddingTop={props?.absoluteHeaderHeight}
-        headerTransparentOnScroll={headerTransparentOnScroll}
-        dateRange={dateRange}
-      />
-    );
-  };
-
-  let renderScene: any;
-  const commonRoutes = {
-    first: FirstRoute,
-    second: SecondRoute,
-  };
-
-  if (isSales) {
-    renderScene = SceneMap({
-      ...commonRoutes,
-    });
-  } else {
-    renderScene = SceneMap({
-      ...commonRoutes,
-      third: ThirdRoute,
-      fourth: FourthRoute,
-    });
-  }
-
-  let salesSceneList: Route[] = [{ key: 'first', title: Strings.ORDERS }];
-  if (isSales) {
-    salesSceneList = [
-      ...salesSceneList,
-      { key: 'second', title: Strings.CHECKINS },
-    ];
-  } else {
-    salesSceneList = [
-      ...salesSceneList,
-      { key: 'second', title: Strings.INVOICES },
-      { key: 'third', title: Strings.PAYMENTS },
-      { key: 'fourth', title: Strings.CHECKINS },
-    ];
-  }
+  const salesSceneList: Route[] = React.useMemo(() => {
+    let tempRouteList: Route[] = [{ key: 'first', title: Strings.ORDERS }];
+    if (isSales) {
+      tempRouteList = [
+        ...tempRouteList,
+        { key: 'second', title: Strings.CHECKINS },
+      ];
+    } else {
+      tempRouteList = [
+        ...tempRouteList,
+        { key: 'second', title: Strings.INVOICES },
+        { key: 'third', title: Strings.PAYMENTS },
+        { key: 'fourth', title: Strings.CHECKINS },
+      ];
+    }
+    return tempRouteList;
+  }, [isSales]);
 
   const shouldShow =
     (isSales && currentTabIndex === 0) ||
@@ -237,6 +268,11 @@ export const DayBookScreen: React.FC<
         : currentTabIndex === 0 || currentTabIndex === 1,
     [isSales]
   );
+
+  const onMenuOptionClick = React.useCallback(() => {
+    setMoreOptionsOpen((prev) => !prev);
+  }, []);
+
   return (
     <View style={{ flex: 1 }}>
       <TabView
@@ -266,6 +302,7 @@ export const DayBookScreen: React.FC<
           appliedFilterComponent: isShowAppliedFilter
             ? appliedFilterComponent
             : undefined,
+          onMenuOptionClick,
         }}
         headerProps={{
           headerText: Strings.DAYBOOK,
@@ -274,6 +311,7 @@ export const DayBookScreen: React.FC<
           showCalender: currentTabIndex !== 2,
           showMenuDrawer: true,
           subHeaderText: subHeaderText,
+          showMenuOption: true,
         }}
         viewBackgroundColor={colors['lightTheme'].background}
         headerTransparentOnScroll={headerTransparentOnScroll}
@@ -336,6 +374,14 @@ export const DayBookScreen: React.FC<
         onConfirm={onConfirm}
         saveLabel="apply"
         label="Select Range"
+      />
+      <MoreOptionTootlip
+        top={50}
+        showToolTip={moreOptionsOpen}
+        onClose={() => {
+          setMoreOptionsOpen(false);
+        }}
+        tooltipItems={moreOptionActionItems}
       />
     </View>
   );
