@@ -3,7 +3,7 @@ import { Z_SVGS } from '@zonofi/seller-design-system';
 export const confirmModalDataCustomer = [
   {
     key: 'found',
-    img: Z_SVGS.TickGreenRound,
+    img: Z_SVGS.TickBlueRound,
     bgColor: '#DEF8ED',
     text1: 'X Existing Customer(s) Found',
     text2: 'No changes will be made',
@@ -41,7 +41,7 @@ export const confirmModalDataCustomer = [
 export const confirmModalDataProduct = [
   {
     key: 'found',
-    img: Z_SVGS.TickGreenRound,
+    img: Z_SVGS.TickBlueRound,
     bgColor: '#DEF8ED',
     text1: 'X Existing product(s) Found',
     text2: 'No changes will be made',

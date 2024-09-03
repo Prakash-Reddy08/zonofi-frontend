@@ -34,6 +34,7 @@ export interface CreateSchedulerResponse {
 
 export interface SchedulersRequest {
   sellerWorkspaceId: string;
+  isSeller?: boolean;
   reportId: string;
 }
 
@@ -45,8 +46,8 @@ export interface Scheduler {
   reportId: string;
   frequency: FrequencyEnum;
   scheduleTimings: {
-    date: string;
-    day: string;
+    monthlyDate: string;
+    weeklyDay: string;
     time: string;
   };
   filters: {

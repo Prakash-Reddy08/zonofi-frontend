@@ -58,7 +58,10 @@ import settingsRoutes from './routes-split/settingsRoutes';
 import miscSellerAppRoutes from './routes-split/miscSellerAppRoutes';
 import { PushNotificationPopUp } from '@zonofi/seller-design-system';
 import { usePubNub } from 'pubnub-react';
-import { usePubnubListener, useGetUnreadMessageCount } from '@zonofi/chats-web';
+import {
+  usePubnubListener,
+  useGetUnreadMessageCount,
+} from '@zonofi/chats-common';
 
 const AppNavigator: React.FC = () => {
   const pubnub = usePubNub();

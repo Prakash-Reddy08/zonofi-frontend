@@ -27,7 +27,7 @@ import {
   usePubnubListener,
   useGetUnreadMessageCount,
   useGetAllChannelsMetaData,
-} from '@zonofi/chats-native';
+} from '@zonofi/chats-common';
 
 export const SideDrawerStack: React.FC = () => {
   const Drawer = createDrawerNavigator<SideDrawerStackParamList>();

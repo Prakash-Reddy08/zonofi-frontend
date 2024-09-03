@@ -74,6 +74,8 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
     useGetCfaProductsListMutation();
   const [getCustomerDetails, getCustomerDetailsResponse] =
     useLazySearchCustomerQuery();
+  const [stopFurtherPriceListSearches, setStopFurtherPriceListSearches] =
+    useState(false);
 
   const { theme } = React.useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -83,15 +85,16 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
   React.useEffect(() => {
-    searchPriceListAPI({
-      customerId: currentChannel?.customerId || '',
-      sellerWorkspaceId: currentChannel?.sellerWorkspaceId || workspaceId,
-    });
+    if (!stopFurtherPriceListSearches) {
+      searchPriceListAPI({
+        customerId: currentChannel?.customerId || '',
+        sellerWorkspaceId: currentChannel?.sellerWorkspaceId || workspaceId,
+      });
+    }
   }, []);
 
   React.useEffect(() => {
-    console.log('im trying to search', currentChannel, workspaceId);
-    if (currentStep === 1) {
+    if (currentStep === 1 && !stopFurtherPriceListSearches) {
       searchPriceListAPI({
         customerId: currentChannel?.customerId || '',
         sellerWorkspaceId: currentChannel?.sellerWorkspaceId || workspaceId,
@@ -100,6 +103,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
             item.productVariantId.toString()
           ) || [],
       });
+      setStopFurtherPriceListSearches(true);
     }
   }, [currentStep]);
 
@@ -213,6 +217,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
           ...theme.fontConfig.regular,
           fontSize: fontSize || '14px',
           color: '#1D1D22',
+          textTransform: 'capitalize',
         }}
       >
         {text}
@@ -435,6 +440,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
   //debounce funtion
   const debounceSearch = useCallback(
     _.debounce((searchKey) => {
+      setProductData([]);
       customerProductsAPI({
         workspaceId: currentChannel.sellerWorkspaceId || workspaceId,
         body: { searchKey },
@@ -461,6 +467,14 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
       productListApiCall();
     }
   }, [pageNo, searchPriceListAPIResponse, sortDirection, appliedFilters]);
+
+  useEffect(() => {
+    if (searchPriceListAPIResponse?.isSuccess) {
+      setProductData([]);
+      setPageNo(1);
+      productListApiCall();
+    }
+  }, [sortDirection, appliedFilters, searchPriceListAPIResponse]);
 
   useEffect(() => {
     if (customerProductsAPIResponse.isSuccess) {
@@ -551,7 +565,10 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
   };
 
   return (
-    <>
+    <div
+      className="chat-drawer-main"
+      style={{ display: currentStep !== 2 ? 'flex' : 'none', height: '84%' }}
+    >
       {currentStep === 1 && (
         <div className="info">
           <img alt="info" src={SHARED_SVGS.iconInfo} />
@@ -644,16 +661,25 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
               onScrollList={onScroll}
             />
             {/* {customerProductsAPIResponse.isLoading && pageNo !== 1 && ( */}
-            <LoadingButton
-              onClick={() => setPageNo(pageNo + 1)}
-              loading={customerProductsAPIResponse.isLoading}
-              variant="outlined"
-              sx={{ marginTop: '8px', marginBottom: '8px' }}
-            >
-              {customerProductsAPIResponse?.isLoading
-                ? 'Loading..'
-                : 'Load More'}
-            </LoadingButton>
+            {currentStep === 0 && (
+              <div>
+                Count : {customerProductsAPIResponse?.data?.total} , Loaded:{' '}
+                {productData?.length}{' '}
+              </div>
+            )}
+            {customerProductsAPIResponse?.data?.products.length !== 0 &&
+              currentStep === 0 && (
+                <LoadingButton
+                  onClick={() => setPageNo(pageNo + 1)}
+                  loading={customerProductsAPIResponse.isLoading}
+                  variant="outlined"
+                  sx={{ marginTop: '8px', marginBottom: '8px' }}
+                >
+                  {customerProductsAPIResponse?.isLoading
+                    ? 'Loading..'
+                    : 'Load More'}
+                </LoadingButton>
+              )}
             {/* )} */}
           </div>
         ) : (
@@ -664,7 +690,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
           />
         )}
       </div>
-    </>
+    </div>
   );
 }
 

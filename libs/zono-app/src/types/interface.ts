@@ -190,6 +190,8 @@ export interface OrderDetailsEditModalGroupRefObject {
   showAddProductModal: () => void;
   showDiscountModal: () => void;
   showOrderLineDetailModal: () => void;
+  showOrderSummaryModal: () => void;
+  showOrderTagModal: () => void;
 }
 
 export type CumulativeProductDetails = CumulativeProduct & Principal;

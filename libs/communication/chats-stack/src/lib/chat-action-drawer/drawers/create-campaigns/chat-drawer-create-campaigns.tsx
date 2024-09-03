@@ -41,6 +41,8 @@ import _ from 'lodash';
 import { FormControlLabel, Radio, RadioGroup, TextField } from '@mui/material';
 import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
 import { Toast } from '@zonofi/seller-design-system';
+import { ChatMobileLayout } from '../../../chat-mobile-layout/chat-mobile-layout';
+import { TemplatePreviewBubble } from './template-preview-bubble';
 import { Avatar } from '@zonofi/chats-web';
 
 interface ChatDrawerForCreateCampaign {}
@@ -410,8 +412,8 @@ export const ChatDrawerForCreateCampaign: React.FC<
   }, [updateCampaignResponse]);
 
   const sendCampaigns = () => {
-    if (updateCampaignResponse?.data?.data) {
-      fetchSendCampaign(updateCampaignResponse?.data?.data);
+    if (campaignByIdResponse?.data?.data) {
+      fetchSendCampaign(campaignByIdResponse?.data?.data);
     }
   };
 
@@ -1100,6 +1102,9 @@ export const ChatDrawerForCreateCampaign: React.FC<
                     </div>
                   </div>
                 </div>
+                {/* <ChatMobileLayout>
+                  <TemplatePreviewBubble />
+                </ChatMobileLayout> */}
               </div>
             </div>
           </div>

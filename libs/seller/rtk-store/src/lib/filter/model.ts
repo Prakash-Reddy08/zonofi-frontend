@@ -158,4 +158,5 @@ export enum RecentSearchTypes {
   CUTOMERS = 'customers',
   THREADS = 'threads',
   FORWARD = 'forward',
+  TAGS = 'tags',
 }

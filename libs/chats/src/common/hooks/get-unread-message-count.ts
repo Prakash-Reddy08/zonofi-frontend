@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { ChannelTypeEnum, getUserData, store } from '@zonofi/seller-rtk-store';
+import { getUserData, store } from '@zonofi/seller-rtk-store';
 import { usePubNub } from 'pubnub-react';
+import { getTypeFromCustomMetadata } from '../functions';
 
 interface ChannelMetaData {
   type: string;
@@ -49,16 +50,11 @@ export const useGetUnreadMessageCount = (workspaceId: string) => {
                   item['custom']['last_message_time_token'] || '0'
                 );
                 const channelCustom = (item?.channel as any)?.['custom'] || {};
-                const channelType =
+                const channelType = getTypeFromCustomMetadata(
                   channelCustom['title'] === 'zo.ai'
-                    ? ChannelTypeEnum.ZOAI
-                    : channelCustom['type'] === 'issuethread'
-                    ? ChannelTypeEnum.ISSUETHREAD
-                    : channelCustom['type'] === 'customerthread'
-                    ? ChannelTypeEnum.CUSTOMERTHREAD
-                    : channelCustom['type'] === 'groupthread'
-                    ? ChannelTypeEnum.GROUPTHREAD
-                    : '';
+                    ? channelCustom['title']
+                    : channelCustom['type']
+                );
 
                 newChannelMetaData[channelId] = {
                   type: channelType,

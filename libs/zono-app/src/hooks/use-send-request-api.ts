@@ -14,7 +14,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { NavigationProp } from '@react-navigation/native';
 import { MessagePayload, MessageType } from '@zonofi/common';
-import { usePublishMessage } from '@zonofi/chats-native';
+import { usePublishMessage } from '@zonofi/chats-common';
 
 interface UseSendActionParams {
   allSelectedItems: any[];

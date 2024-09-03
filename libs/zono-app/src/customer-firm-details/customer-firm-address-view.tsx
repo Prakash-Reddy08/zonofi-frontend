@@ -4,7 +4,13 @@ import {
   getSellerCustomerDetail,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { FirmSection, formatAddress, Strings, SVGS } from '@zonofi/zono-app';
+import {
+  FirmSection,
+  formatAddress,
+  InputKeyboardType,
+  Strings,
+  SVGS,
+} from '@zonofi/zono-app';
 import { camelCase, startCase } from 'lodash';
 
 interface PhysicalAddress {
@@ -112,6 +118,8 @@ export const CustomerFirmAddressView: React.FC<
       label: Strings.PIN_CODE,
       value: physicalAddressState?.postcode,
       field: Strings.POST_CODE,
+      maxLength: 6,
+      keyboardType: InputKeyboardType.PHONE,
     },
     {
       label: Strings.CITY,
@@ -155,6 +163,8 @@ export const CustomerFirmAddressView: React.FC<
       label: Strings.PIN_CODE,
       value: shippingAddressState?.shippingPostcode,
       field: Strings.POST_CODE,
+      maxLength: 6,
+      keyboardType: InputKeyboardType.PHONE,
     },
     {
       label: Strings.CITY,
