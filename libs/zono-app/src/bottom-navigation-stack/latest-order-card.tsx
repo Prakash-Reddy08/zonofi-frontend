@@ -378,7 +378,9 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
             >
               {startCase(
                 camelCase(
-                  orderItem?.customerFirmName || orderItem?.customerName || ''
+                  orderItem?.customerFirmName ||
+                    orderItem?.customerName ||
+                    Strings.NOT_AVAILABLE
                 )
               )}
             </Text>
