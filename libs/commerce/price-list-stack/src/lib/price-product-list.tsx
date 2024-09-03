@@ -191,20 +191,32 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
       if (sortBy === 'newBuyingPrice') {
         if (sortDirection === 'ASC') {
           tempData = tempData?.sort(
-            (a, b) => Number(a?.price) - Number(b?.price)
+            (a, b) =>
+              Number(a?.price || a?.sellingPrice) -
+              Number(b?.price || b?.sellingPrice)
           );
         } else {
           tempData = tempData?.sort(
-            (a, b) => Number(b?.price) - Number(a?.price)
+            (a, b) =>
+              Number(b?.price || b?.sellingPrice) -
+              Number(a?.price || a?.sellingPrice)
           );
         }
       }
 
       if (sortBy === 'newSellingPrice') {
         if (sortDirection === 'ASC') {
-          tempData = tempData?.sort((a, b) => Number(a?.ptr) - Number(b?.ptr));
+          tempData = tempData?.sort(
+            (a, b) =>
+              Number(a?.ptr || a?.marginPrice) -
+              Number(b?.ptr || b?.marginPrice)
+          );
         } else {
-          tempData = tempData?.sort((a, b) => Number(b?.ptr) - Number(a?.ptr));
+          tempData = tempData?.sort(
+            (a, b) =>
+              Number(b?.ptr || b?.marginPrice) -
+              Number(a?.ptr || a?.marginPrice)
+          );
         }
       }
       tempData = tempData.map((item, index) => ({ ...item, sNo: index + 1 }));
@@ -326,6 +338,24 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
       setTemp(data);
       setAllInputData(inputData);
 
+      const previousModifiedData = productPriceListRes.data.modifiedProducts
+        .flatMap((product) => product.productVariants)
+        .map((items, index) => ({
+          sNo: index + 1,
+          skuCode: items.sku,
+          productTitle: items.name || '-',
+          status: items.enabled ? 'ACTIVE' : 'EXPIRED',
+          categories:
+            items.categories?.map((category) => category.categoryName)[0] ||
+            '-',
+          id: items.productVariantId,
+          sellingPrice: ((items.price || 0) / 100).toString() || '',
+          marginPrice: ((items.PTR || 0) / 100)?.toString() || '',
+          isPreviouslyModified: true,
+        }));
+
+      setModifiedData(previousModifiedData);
+
       const modifiedIndices = productPriceListRes.data.products.flatMap(
         (item, index) => (item.isModified ? [index] : [])
       );
@@ -444,6 +474,8 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
       if (exists !== -1) {
         if (tempArr) {
           modifiedArr[exists] = { ...modifiedArr[exists], ...tempArr };
+        } else if (modifiedArr[exists]?.isPreviouslyModified) {
+          modifiedArr[exists][field] = ''
         } else {
           modifiedArr.splice(exists, 1);
         }
@@ -475,10 +507,10 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
         sNo: item.sNo,
         productTitle: item.productTitle,
         newBuyingPrice: getFormattedAmount(
-          Number(item.price === '' ? item.sellingPrice : item.price)
+          Number(item.price || item.sellingPrice)
         ),
         newSellingPrice: getFormattedAmount(
-          Number(item.ptr === '' ? item.marginPrice : item.ptr)
+          Number(item.ptr || item.marginPrice)
         ),
         skuCode: {
           title: item.skuCode,
@@ -590,7 +622,11 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
       <CustomHeader
         left={['heading']}
         right={
-          page === 2 ? ['search', 'filter', 'other', 'pagination'] : ['search']
+          page === 2
+            ? modified
+              ? ['other']
+              : ['search', 'filter', 'other', 'pagination']
+            : ['search']
         }
         heading={{ text: 'Product List' }}
         filter={{

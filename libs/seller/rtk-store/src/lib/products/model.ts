@@ -25,6 +25,7 @@ export interface Products {
   statusCode?: number;
   input?: Input;
   priceList: Pricing[];
+  modifiedProducts: Product[];
   getPriceListProducts: GetPriceListProduct[];
 }
 
