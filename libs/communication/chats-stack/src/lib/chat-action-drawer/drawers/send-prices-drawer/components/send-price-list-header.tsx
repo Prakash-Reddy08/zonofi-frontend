@@ -22,7 +22,7 @@ export default function SendPriceListHeader(props: SendPriceListHeaderProps) {
     'Config & Message Preview',
   ];
   return (
-    <div className="chat-acion-send-price-list-header">
+    <div className="header">
       <div style={{ display: 'flex', gap: '20px', alignItems: 'center' }}>
         {stepsArray[currentStep] !== 'Select Products' && (
           <div
