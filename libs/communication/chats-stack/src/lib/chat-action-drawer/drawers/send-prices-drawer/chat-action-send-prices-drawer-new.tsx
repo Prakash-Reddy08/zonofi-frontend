@@ -210,7 +210,7 @@ export const ChatActionSendPriceListDrawer: React.FC<
             marginLeft: 0,
             marginRight: 0,
             paddingLeft: 24,
-            paddingRight: 24,
+            paddingRight: currentStep === 2 ? 0 : 24,
             background: 'white',
           }}
         >
