@@ -16,11 +16,13 @@ import { useErpProductView } from '../hooks/use-erp-product-view';
 interface ProductsProps {
   onContinue: () => any;
   uploadBatchId: string;
+  isLastPage: boolean;
 }
 
 export const Products: React.FC<ProductsProps> = ({
   onContinue,
   uploadBatchId,
+  isLastPage,
 }) => {
   const [params] = useSearchParams();
   const erpBatchStatus = params?.get('status');
@@ -35,8 +37,6 @@ export const Products: React.FC<ProductsProps> = ({
     columns,
     getColumnData,
     mappedValue,
-    isSkip,
-    onSkip,
     openProductListDrawer,
     setOpenProductListDrawer,
     openConfirmationModal,
@@ -47,7 +47,10 @@ export const Products: React.FC<ProductsProps> = ({
     isModalBtnDisable,
     onConfirm,
     updateRecordAPIResponse,
-  } = useErpProductView(onContinue, uploadBatchId, erpBatchStatus);
+    firstButtonText,
+    secondButtonText,
+    progressBar,
+  } = useErpProductView(onContinue, uploadBatchId, erpBatchStatus, isLastPage);
 
   return (
     <>
@@ -81,8 +84,8 @@ export const Products: React.FC<ProductsProps> = ({
         getProductsPreviewAPIResponse?.isLoading ? (
           <TableSkeleton columnCount={5} />
         ) : getProductsPreviewAPIResponse?.isSuccess ? (
-          getProductsPreviewAPIResponse?.data?.records?.length !== 0 ? (
-            <>
+          <>
+            {getProductsPreviewAPIResponse?.data?.records?.length !== 0 ? (
               <AllInclusiveTable
                 headerPaddingLeft={32}
                 rowPaddingLeft={32}
@@ -91,49 +94,19 @@ export const Products: React.FC<ProductsProps> = ({
                 wrapperClassName={'fixActionColumn'}
                 showFixedColumnShadow={true}
               />
-              <Footer
-                progressBar={{
-                  totalValue:
-                    getProductsPreviewAPIResponse?.data?.records?.length,
-                  mappedValue: mappedValue,
-                }}
-                firstButtonText={
-                  erpBatchStatus === 'COMPLETED'
-                    ? 'Next'
-                    : isSkip
-                    ? 'Please wait...'
-                    : 'Skip'
-                }
-                onClickFirstButton={() => onSkip()}
-                secondButtonText={
-                  erpBatchStatus === 'COMPLETED'
-                    ? undefined
-                    : 'Confirm & Continue'
-                }
-                onClickSecondButton={() => setOpenConfirmationModal(true)}
-                isBtnsDisabled={isSkip}
-                secondButtonDisabled={disableConfirmBtn}
-              />
-            </>
-          ) : (
-            <>
+            ) : (
               <div className="erp-error-screen">
                 <span style={theme.fontConfig.regular}>No records found</span>
               </div>
-              <Footer
-                firstButtonText={
-                  erpBatchStatus === 'COMPLETED'
-                    ? 'Next'
-                    : isSkip
-                    ? 'Please wait...'
-                    : 'Skip'
-                }
-                onClickFirstButton={() => onSkip()}
-                isBtnsDisabled={isSkip}
-                secondButtonDisabled={disableConfirmBtn}
-              />
-            </>
-          )
+            )}
+            <Footer
+              progressBar={progressBar}
+              firstButtonText={firstButtonText}
+              onClickFirstButton={onContinue}
+              secondButtonText={secondButtonText}
+              onClickSecondButton={() => setOpenConfirmationModal(true)}
+            />
+          </>
         ) : getProductsPreviewAPIResponse?.isError ? (
           <div className="erp-error-screen">
             <span style={theme.fontConfig.regular}>Something went wrong!</span>
