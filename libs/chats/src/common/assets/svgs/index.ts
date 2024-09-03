@@ -55,7 +55,12 @@ import CampaignNative from './campaign-native.svg';
 import UploadInvoiceNative from './upload-invoice-native.svg';
 import { ReactComponent as CloseCircleWeb } from './x-circle.svg';
 import CloseCircleNative from './x-circle.svg';
-import Lock from './lock.svg'
+import Lock from './lock.svg';
+import CsvFile from './csv_file.svg';
+import PdfFile from './pdf_file.svg';
+import XlsFile from './xls_file.svg';
+import TextFile from './text_file.svg';
+import UnknownFile from './unknown_file.svg';
 
 export const ChatSVGS = {
   BackIcon,
@@ -89,5 +94,10 @@ export const ChatSVGS = {
   Payment: isWeb() ? PaymentWeb : PaymentNative,
   Campaign: isWeb() ? CampaignWeb : CampaignNative,
   UploadInvoice: isWeb() ? InvoiceWeb : UploadInvoiceNative,
-  CloseCircle: isWeb() ? CloseCircleWeb : CloseCircleNative,Lock
+  CloseCircle: isWeb() ? CloseCircleWeb : CloseCircleNative,Lock,
+  CsvFile,
+  PdfFile,
+  XlsFile,
+  TextFile,
+  UnknownFile
 };

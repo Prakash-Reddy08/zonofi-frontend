@@ -1,4 +1,4 @@
-import React, { useContext, useState, useRef, ClipboardEvent  } from 'react';
+import React, { useContext, useState, useRef, ClipboardEvent } from 'react';
 import {
   ThemeContext,
   SHARED_SVGS,
@@ -11,7 +11,6 @@ import {
   TostMsg,
   ToastType,
 } from '@zonofi/shared';
-import { Avatar } from '../../../avatar';
 import {
   useAppSelector,
   getCurrentChannel,
@@ -28,13 +27,17 @@ import {
   getSelectedPrincipal,
   useGetLoggedInUserType,
   useUpdateCampaignMutation,
+  useSendChannelCampaignMutation,
   CampaignItem,
-  getSelectedThreadCustomer,
+  getUserData,
+  store,
+  SendChannelCampaignRequest,
 } from '@zonofi/seller-rtk-store';
+import moment from 'moment';
 import uuid from 'react-native-uuid';
 import { ChatDrawerForViewCampaign } from './chat-drawer-view-campaigns';
 import { ProductDetails } from './product-details';
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '../../../assets';
 import { ChatDetailsHeader } from './chat-details-header';
 import { DrawerWrapper } from '../../drawer-wrapper';
 import { checkIsValidFile } from '@zonofi/common';
@@ -43,8 +46,11 @@ import _ from 'lodash';
 import { FormControlLabel, Radio, RadioGroup, TextField } from '@mui/material';
 import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
 import { Toast } from '@zonofi/seller-design-system';
+import { ChatMobileLayout } from '../../../chat-mobile-layout/chat-mobile-layout';
+import { TemplatePreviewBubble } from './template-preview-bubble';
+import { Avatar } from '@zonofi/chats-web';
 
-interface ChatDrawerForCreateCampaign { }
+interface ChatDrawerForCreateCampaign {}
 
 interface fileData {
   uri: string;
@@ -74,6 +80,8 @@ export const ChatDrawerForCreateCampaign: React.FC<
   const [activeScreen, setActiveScreen] = useState<ActiveCampaignView>(
     ActiveCampaignView.Campaign_List_View
   );
+  const user = getUserData(store.getState());
+  const userId = user?.id;
 
   const [fetchCampaignById, campaignByIdResponse] =
     useLazyGetCampaignByIdQuery();
@@ -81,7 +89,8 @@ export const ChatDrawerForCreateCampaign: React.FC<
   const selectedSeller = useAppSelector(getSelectedPrincipal);
   const loggedInUserType = useGetLoggedInUserType();
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
-  const [sendCampaign, sendCampaignResponse] = useSendCampaignsMutation();
+  const [sendCampaign] = useSendCampaignsMutation();
+  const [sendChannelCampaign] = useSendChannelCampaignMutation();
   const [updateCampaign, updateCampaignResponse] = useUpdateCampaignMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -102,9 +111,9 @@ export const ChatDrawerForCreateCampaign: React.FC<
     data: '',
   });
 
-  const imageRef = useRef(null);
-  const imgRef = useRef(null);
-  const cropperRef = useRef(null);
+  const imageRef = useRef<HTMLDivElement>(null);
+  const imgRef = useRef<HTMLImageElement>(null);
+  const cropperRef = useRef<HTMLDivElement>(null);
 
   const [translateY, setTranslateY] = useState(0);
   const [translateX, setTranslateX] = useState(0);
@@ -115,13 +124,17 @@ export const ChatDrawerForCreateCampaign: React.FC<
   const translateYRef = useRef(0);
   const translateXRef = useRef(0);
 
-  const handleMouseDown = (e) => {
+  const handleMouseDown = (
+    e: React.MouseEvent<HTMLImageElement, MouseEvent>
+  ) => {
     dragging.current = true;
     startX.current = e.clientX;
     startY.current = e.clientY;
   };
 
-  const handleMouseMove = (e) => {
+  const handleMouseMove = (
+    e: React.MouseEvent<HTMLImageElement, MouseEvent>
+  ) => {
     if (dragging.current) {
       const diffX = e.clientX - startX.current;
       const diffY = e.clientY - startY.current;
@@ -136,7 +149,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
     translateYRef.current = translateY;
   };
 
-  const handleWheel = (e) => {
+  const handleWheel = (e: React.WheelEvent<HTMLImageElement>) => {
     e.preventDefault();
     const newScale = Math.min(Math.max(scale + e.deltaY * -0.01, 0.5), 3);
     setScale(newScale);
@@ -147,12 +160,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
     setFileUploaded(false);
   };
 
-  const selectedCustomer = useAppSelector(getSelectedThreadCustomer);
-  const isActive = selectedCustomer?.data
-    ? selectedCustomer?.data?.isActive === 1
-      ? true
-      : false
-    : true;
+  console.log('currentChannel', currentChannel);
 
   const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
   React.useEffect(() => {
@@ -208,7 +216,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
       });
       setSelectedIds(
         campaignByIdResponse?.data?.data?.productVariants?.map((x) => x?.id) ??
-        []
+          []
       );
       if (campaignByIdResponse?.data?.data?.assets?.[0]?.source) {
         setFileUploaded(true);
@@ -287,6 +295,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
       //@ts-ignore
       formData.append('productVariants[]', id);
     });
+    formData.append('type', selectedCampaignType);
 
     if (fileData?.uri?.startsWith('https')) {
       updateCampaign({
@@ -345,16 +354,58 @@ export const ChatDrawerForCreateCampaign: React.FC<
       type: 'campaign Request',
       text: 'campaign Request',
       workspaceId: workspaceId,
+
       conversation,
       inviteId: currentChannel?.customerId ?? '',
       channelId: currentChannel?.id ?? '',
     };
-
-    formData.append('activity', JSON.stringify(activity));
-    sendCampaign({
-      body: formData,
+    const messageId = uuid.v4() as string;
+    const sendChannelCampaignPayload: SendChannelCampaignRequest = {
       sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
-    });
+      message: {
+        _id: messageId,
+        type: 'campaign',
+        sId: userId,
+        cId: currentChannel?.id ?? '',
+        cAt: moment().valueOf(),
+        user: {
+          firstName: user?.firstName,
+          lastName: user?.lastName,
+          mobile: user?.mobile,
+          email: user?.email ?? '',
+          id: userId,
+        },
+        data: {
+          id: campaignItem?.id,
+          name: campaignItem?.name,
+          description: campaignItem?.description,
+          type: selectedCampaignType,
+          sellerName:
+            loggedInUserType === 'distributor'
+              ? selectedSeller?.spaceName ?? ''
+              : workspace?.spaceName,
+          assetUrl: campaignItem?.assets?.[0]?.source,
+          products: products,
+        },
+        intent: 'campaign',
+        workspaceId,
+        conversation: { id: uuid.v4() },
+        chnType: 'T',
+        _v: 2,
+        source: 'system',
+      },
+      channelId: currentChannel?.id ?? '',
+    };
+    formData.append('activity', JSON.stringify(activity));
+    if (currentChannel?.channelType === 'T') {
+      sendChannelCampaign(sendChannelCampaignPayload);
+    } else {
+      sendCampaign({
+        body: formData,
+        sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
+      });
+    }
+
     setActiveScreen(ActiveCampaignView.Campaign_List_View);
   };
 
@@ -394,7 +445,6 @@ export const ChatDrawerForCreateCampaign: React.FC<
         msg: 'Campaign Updated Successfully',
         title: ToastType.SUCCESS,
       });
-      fetchSendCampaign(updateCampaignResponse?.data?.data);
     } else if (updateCampaignResponse?.isError) {
       setToastMsg({
         toast: true,
@@ -412,6 +462,12 @@ export const ChatDrawerForCreateCampaign: React.FC<
       }, 5000);
     }
   }, [updateCampaignResponse]);
+
+  const sendCampaigns = () => {
+    if (campaignByIdResponse?.data?.data) {
+      fetchSendCampaign(campaignByIdResponse?.data?.data);
+    }
+  };
 
   const fetchCampaignDetails = (id: string) => {
     setSelctedCampaignId(id);
@@ -659,7 +715,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
   const handlePaste = (e: ClipboardEvent<HTMLDivElement>) => {
     e.preventDefault();
 
-    const pastedText =  e?.clipboardData.getData('text');
+    const pastedText = e?.clipboardData.getData('text');
 
     const filteredText = pastedText
       .split('\n')
@@ -667,6 +723,15 @@ export const ChatDrawerForCreateCampaign: React.FC<
       .join('\n');
 
     setCampaignDescription((prev) => prev + filteredText);
+  };
+
+  const setCustomerLockedMsg = () => {
+    setToastMsg({
+      toast: true,
+      toastType: ToastType.ERROR,
+      msg: `${currentChannel?.channelName ?? 'customer'} is Locked`,
+      title: `Error`,
+    });
   };
 
   const renderCreateCampaignView = () => (
@@ -932,12 +997,10 @@ export const ChatDrawerForCreateCampaign: React.FC<
                     <div className="bubble-container">
                       <div className="avatar">
                         <Avatar
-                          size="below_medium"
+                          size="mini"
                           title={currentChannel?.channelName}
                           id={currentChannel?.id}
-                          imgUrl={''}
-                          emoji={currentChannel?.emojiId}
-                          fontClass={'campaign-avtar-font'}
+                          variant={'user'}
                         />
                       </div>
                       <div className="preview-card">
@@ -1091,6 +1154,9 @@ export const ChatDrawerForCreateCampaign: React.FC<
                     </div>
                   </div>
                 </div>
+                {/* <ChatMobileLayout>
+                  <TemplatePreviewBubble />
+                </ChatMobileLayout> */}
               </div>
             </div>
           </div>
@@ -1105,54 +1171,146 @@ export const ChatDrawerForCreateCampaign: React.FC<
         className="footer-container"
         style={{
           justifyContent:
-            activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW
+            activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW ||
+            fileData?.uri?.startsWith('https')
               ? 'space-between'
               : 'flex-end',
         }}
       >
-        {activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW && (
+        {(activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW ||
+          fileData?.uri?.startsWith('https')) && (
           <div
-            className="footer-left-content"
-            style={theme.fontConfig.semiBold}
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenter,
+            }}
           >
-            {selectedIds?.length > 0
-              ? `${selectedIds?.length} Products Seleected`
-              : 'Select Products'}
+            <div
+              className="footer-left-content"
+              style={theme.fontConfig.semiBold}
+            >
+              {selectedIds?.length > 0 ||
+              (activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW &&
+                fileData?.uri?.startsWith('https'))
+                ? `${selectedIds?.length} Products Selected`
+                : 'Select Products'}
+            </div>
+            {activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW &&
+              fileData?.uri?.startsWith('https') && (
+                <div
+                  className="continue-button"
+                  style={{
+                    ...theme.fontConfig.semiBold,
+                    backgroundColor: '#32A7E8',
+                    cursor: 'pointer',
+                    ...globalStyles.mL14,
+                  }}
+                  onClick={() => {
+                    setActiveScreen(ActiveCampaignView.PRODUCT_SELECT_VIEW);
+                  }}
+                >
+                  Edit Products
+                </div>
+              )}
           </div>
         )}
 
-        <div
-          className="continue-button"
-          style={{
-            ...theme.fontConfig.semiBold,
-            backgroundColor: isContinueEnable ? '#32A7E8' : '#999',
-            cursor: isContinueEnable ? 'pointer' : 'default',
-          }}
-          onClick={() => {
-            if (isActive) {
-              if (isContinueEnable) {
-                if (activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW) {
-                  setActiveScreen(ActiveCampaignView.PRODUCT_SELECT_VIEW);
-                } else {
-                  fetchCreateCampaign();
+        {fileData?.uri?.startsWith('https') ? (
+          activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW ? (
+            <div
+              className="continue-button"
+              style={{
+                ...theme.fontConfig.semiBold,
+                backgroundColor: isContinueEnable ? '#32A7E8' : '#999',
+                cursor: isContinueEnable ? 'pointer' : 'default',
+                ...globalStyles.mR10,
+              }}
+              onClick={() => {
+                setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
+              }}
+            >
+              Save
+            </div>
+          ) : (
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+              }}
+            >
+              <div
+                className="continue-button"
+                style={{
+                  ...theme.fontConfig.semiBold,
+                  backgroundColor: isContinueEnable ? '#32A7E8' : '#999',
+                  cursor: isContinueEnable ? 'pointer' : 'default',
+                  ...globalStyles.mR10,
+                }}
+                onClick={() => {
+                  if (!currentChannel?.isLockedCustomer) {
+                    fetchCreateCampaign();
+                  } else {
+                    setCustomerLockedMsg();
+                  }
+                }}
+              >
+                Update
+              </div>
+              <div
+                className="continue-button"
+                style={{
+                  ...theme.fontConfig.semiBold,
+                  backgroundColor: isContinueEnable ? '#32A7E8' : '#999',
+                  cursor: isContinueEnable ? 'pointer' : 'default',
+                }}
+                onClick={() => {
+                  if (
+                    !currentChannel?.isLockedCustomer &&
+                    currentChannel?.type !== 'T'
+                  ) {
+                    sendCampaigns();
+                  } else if (
+                    !currentChannel?.isLockedCustomer &&
+                    currentChannel?.type === 'T'
+                  ) {
+                  } else {
+                    setCustomerLockedMsg();
+                  }
+                }}
+              >
+                Send
+              </div>
+            </div>
+          )
+        ) : (
+          <div
+            className="continue-button"
+            style={{
+              ...theme.fontConfig.semiBold,
+              backgroundColor: isContinueEnable ? '#32A7E8' : '#999',
+              cursor: isContinueEnable ? 'pointer' : 'default',
+            }}
+            onClick={() => {
+              if (!currentChannel?.isLockedCustomer) {
+                if (isContinueEnable) {
+                  if (
+                    activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW
+                  ) {
+                    setActiveScreen(ActiveCampaignView.PRODUCT_SELECT_VIEW);
+                  } else {
+                    fetchCreateCampaign();
+                  }
                 }
+              } else {
+                setCustomerLockedMsg();
               }
-            } else {
-              setToastMsg({
-                toast: true,
-                toastType: ToastType.ERROR,
-                msg: `${currentChannel?.channelName ?? 'customer'} is Locked`,
-                title: `Error`,
-              });
-            }
-          }}
-        >
-          {activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW
-            ? fileData?.uri?.startsWith('https')
-              ? 'Update & Send Campaign'
-              : 'Create & Send Campaign'
-            : ' Continue'}
-        </div>
+            }}
+          >
+            {activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW
+              ? 'Create & Send Campaign'
+              : ' Continue'}
+          </div>
+        )}
       </div>
     </main>
   );
@@ -1177,7 +1335,9 @@ export const ChatDrawerForCreateCampaign: React.FC<
               setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
             }}
           >
-            {fileData?.uri?.startsWith('https') ? 'Modify Campaign' : ' Create Campaign'}
+            {fileData?.uri?.startsWith('https')
+              ? 'Modify Campaign'
+              : ' Create Campaign'}
           </div>
         </div>
       </main>

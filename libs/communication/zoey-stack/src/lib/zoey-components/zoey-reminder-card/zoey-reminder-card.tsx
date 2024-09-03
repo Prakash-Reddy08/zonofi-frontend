@@ -1,6 +1,6 @@
 import React, { useContext } from 'react';
 import { ThemeContext } from '@zonofi/shared';
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import { ZoeyActionButton } from '../../zoey-components';
 import './zoey-reminder-card.scss';
 import {

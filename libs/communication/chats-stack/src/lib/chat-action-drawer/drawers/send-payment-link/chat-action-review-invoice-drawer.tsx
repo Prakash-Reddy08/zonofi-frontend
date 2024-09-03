@@ -4,25 +4,17 @@ import {
   closeChatActionDrawer,
   dispatch,
   getChatActionDrawer,
-  getCurrentChannel,
-  getWorkspaceId,
   useAppSelector,
-  useLazyGetInvoiceListQuery,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, ToastType, TostMsg, colors } from '@zonofi/shared';
-import { Avatar } from '../../../avatar';
-import { COMMS_SVGS } from '@zonofi/communication-components';
-import _ from 'lodash';
+import { ThemeContext, ToastType, TostMsg } from '@zonofi/shared';
 import { PendingInvoiceList } from './pending-invoice-list';
 import { Toast } from '@zonofi/seller-design-system';
+import { DrawerHeader } from '../drawer-header';
 
 export const ChatActionReviewInvoiceDrawer: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
 
   const actionDrawer = useAppSelector(getChatActionDrawer);
-  const currentChannel = useAppSelector(getCurrentChannel);
-  const [fetch, response] = useLazyGetInvoiceListQuery();
-  const workspaceId = useAppSelector(getWorkspaceId);
 
   const [toastMsg, setToastMsg] = React.useState<TostMsg>({
     toast: false,
@@ -31,8 +23,7 @@ export const ChatActionReviewInvoiceDrawer: React.FC = () => {
     msg: '',
   });
 
-  const { open, customerId, suggestions } = actionDrawer;
-  const { id, channelName, emojiId } = currentChannel || {};
+  const { open, suggestions } = actionDrawer;
 
   const onCloseActionDrawer = () => {
     dispatch(closeChatActionDrawer());
@@ -41,27 +32,10 @@ export const ChatActionReviewInvoiceDrawer: React.FC = () => {
   return (
     <DrawerWrapper open={open} onClose={onCloseActionDrawer}>
       <main className="send-payment chat-drawer-main">
-        <div className="header">
-          <div className="title">
-            <span className="heading" style={theme.fontConfig.regular}>
-              {actionDrawer?.type + ` for`}
-            </span>
-            <span className="sub-heading" style={theme.fontConfig.semiBold}>
-              <Avatar
-                size="x_mini"
-                title={channelName}
-                id={id}
-                emoji={emojiId}
-              />
-              {` ${channelName}`}
-            </span>
-          </div>
-          <COMMS_SVGS.CloseCross
-            color={colors.gray.primary}
-            onClick={onCloseActionDrawer}
-            style={{ cursor: 'pointer' }}
-          />
-        </div>
+        <DrawerHeader
+          onCloseActionDrawer={onCloseActionDrawer}
+          action={actionDrawer?.type || ''}
+        />
         <div className="review-view">
           <div
             style={{

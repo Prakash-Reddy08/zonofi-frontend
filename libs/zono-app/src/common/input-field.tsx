@@ -1,10 +1,13 @@
-import { View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Divider } from 'react-native-paper';
 import { ACTUAL_WIDTH, Strings } from '../constants';
 import { Text } from './text';
+import Icon from 'react-native-easy-icon';
+import Clipboard from '@react-native-clipboard/clipboard';
+import { ErrorVariants, dispatch, showToast } from '@zonofi/seller-rtk-store';
 
-interface InputField {
+interface InputFieldProps {
   icon: any;
   label: string;
   value: string;
@@ -13,7 +16,61 @@ interface InputField {
   isCustomer?: boolean;
 }
 
-export const InputField: React.FC<InputField> = ({
+interface LabelValueViewProps {
+  label: string;
+  value: string;
+  onCopy?: (label: string, value: string) => void;
+  showCopy: boolean;
+}
+
+const LabelValueView: React.FC<LabelValueViewProps> = ({
+  label,
+  value,
+  onCopy,
+  showCopy,
+}) => (
+  <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+    <View>
+      <Text
+        style={[
+          globalStyles.ttHovesMedium12,
+          { color: colors['lightTheme'].textSecondary },
+        ]}
+      >
+        {label}
+      </Text>
+      <Text
+        style={[
+          globalStyles.ttHovesMedium16,
+          globalStyles.mT2,
+          { color: colors['lightTheme'].textPrimary },
+        ]}
+      >
+        {value}
+      </Text>
+    </View>
+    {showCopy && (
+      <TouchableOpacity
+        style={[globalStyles.pR20]}
+        activeOpacity={0.7}
+        hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
+        onPress={() => onCopy(label, value)}
+      >
+        <Icon
+          type={'material'}
+          name={'content-copy'}
+          size={20}
+          color={colors['lightTheme'].textSecondaryGRey}
+          style={{
+            transform: [{ scaleY: -1 }],
+          }}
+        />
+      </TouchableOpacity>
+    )}
+  </View>
+);
+
+export const InputField: React.FC<InputFieldProps> = ({
   icon,
   label,
   value,
@@ -21,10 +78,27 @@ export const InputField: React.FC<InputField> = ({
   isLastItem,
   isCustomer = false,
 }) => {
+  const labelData = [
+    Strings.PHONE_NUMBER,
+    `${Strings.PHONE_NUMBER} *`,
+    Strings.EMAIL_ID,
+  ];
+
+  const onCopy = (label: string, value: string) => {
+    Clipboard.setString(value);
+    dispatch(
+      showToast({
+        message: `${label} successfully copied`,
+        type: ErrorVariants.SUCCESS,
+        canDisplay: true,
+        responseStatus: 'Success',
+      })
+    );
+  };
   return (
     <View style={[globalStyles.flexRowAlCenter, globalStyles.mL10]}>
       {icon ? icon : <View style={{ width: 28, height: 24 }} />}
-      <View style={{ flex: 1 }}>
+      <View style={[globalStyles.flex1]}>
         <View
           style={[
             globalStyles.mL15,
@@ -34,27 +108,21 @@ export const InputField: React.FC<InputField> = ({
             },
           ]}
         >
-          <Text
-            style={[
-              globalStyles.ttHovesMedium12,
-              { color: colors['lightTheme'].textSecondary },
-            ]}
-          >
-            {label}
-          </Text>
-          <Text
-            style={[
-              globalStyles.ttHovesMedium16,
-              globalStyles.mT2,
-              { color: colors['lightTheme'].textPrimary },
-            ]}
-          >
-            {value}
-          </Text>
+          {labelData.includes(label) ? (
+            <LabelValueView
+              label={label}
+              value={value}
+              onCopy={onCopy}
+              showCopy={true}
+            />
+          ) : (
+            <LabelValueView label={label} value={value} showCopy={false} />
+          )}
 
           {isCustomer &&
             (label === `${Strings.EMAIL_ID}` ||
-              label === `${Strings.PHONE_NUMBER}`) && (
+              label === Strings.PHONE_NUMBER ||
+              label === `${Strings.PHONE_NUMBER} *`) && (
               <Text
                 style={[
                   globalStyles.ttHovesRegular12,

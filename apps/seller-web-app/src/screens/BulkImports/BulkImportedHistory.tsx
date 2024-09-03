@@ -703,30 +703,32 @@ export const BulkImports: React.FC = () => {
           fileName: {
             title: item?.fileName ?? '',
             image: null,
-            isHyperLink: (() => {
-              return (
-                item?.status === BulkImportStatus.FAILED ||
-                item?.status === BulkImportStatus.SKIPPED ||
-                item?.status === BulkImportStatus.SUCCESSFUL
-              );
-            })(),
+            isHyperLink: true,
+            // (() => {
+            //   return (
+            //     item?.status === BulkImportStatus.FAILED ||
+            //     item?.status === BulkImportStatus.SKIPPED ||
+            //     item?.status === BulkImportStatus.SUCCESSFUL
+            //   );
+            // })(),
             navigate: () =>
-              (() => {
-                return (
-                  item?.status === BulkImportStatus.FAILED ||
-                  item?.status === BulkImportStatus.SKIPPED ||
-                  item?.status === BulkImportStatus.SUCCESSFUL
-                );
-              })()
-                ? navigate(
-                    ALL_ROUTES_VARIABLES.BULK_IMPORT_DETAILS({
-                      id: item?.id,
-                      entity: item?.entity,
-                      fileName: item?.fileName,
-                      status: item?.status,
-                    })
-                  )
-                : null,
+              // (() => {
+              //   return (
+              //     item?.status === BulkImportStatus.FAILED ||
+              //     item?.status === BulkImportStatus.SKIPPED ||
+              //     item?.status === BulkImportStatus.SUCCESSFUL
+              //   );
+              // })()
+              //   ?
+              navigate(
+                ALL_ROUTES_VARIABLES.BULK_IMPORT_DETAILS({
+                  id: item?.id,
+                  entity: item?.entity,
+                  fileName: item?.fileName,
+                  status: item?.status,
+                })
+              ),
+            // : null,
           },
           timeOfUpload: item?.createdAt
             ? moment(item?.createdAt)

@@ -1,7 +1,7 @@
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { Avatar } from '@zonofi/chats-web';
+import { COMMS_SVGS } from '../assets';
 import { ThemeContext } from '@zonofi/shared';
 import React from 'react';
-import { Avatar } from '../avatar';
 
 interface ForwardListItem {
   id: string;

@@ -27,7 +27,7 @@ import {
   useGetCfaProductsListMutation,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '../../../assets';
 import { getFormattedAmount, titleTruncate } from '@zonofi/common';
 import _ from 'lodash';
 import {
@@ -559,7 +559,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
       <AppliedSmartFilterView />
       <div className="products-list">
         {productsResponse?.isLoading ? (
-          <TableSkeleton columnCount={5} height={'69vh'} />
+          <TableSkeleton columnCount={5} />
         ) : _.isEmpty(productsResponse?.data?.products) ||
           _.isUndefined(productsResponse?.data?.products) ? (
           <EmptyView

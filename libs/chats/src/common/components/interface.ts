@@ -16,13 +16,13 @@ export interface ChatHeaderProps {
 // AVATAR
 export type AvatarSizes = 'small' | 'medium' | 'large' | 'mini' | 'x_mini';
 
-export type AvatarVariant = 'user' | 'bot' | 'whatsapp'|'locked';
+export type AvatarVariant = 'user' | 'bot' | 'whatsapp' | 'locked';
 
 export interface AvatarProps {
   id: string;
   size: AvatarSizes;
   title: string;
-  variant: AvatarVariant;
+  variant?: AvatarVariant;
   emojiId?: string;
   imgUrl?: string;
 }
@@ -53,6 +53,7 @@ export type MessageVariant = 'sender' | 'receiver';
 export interface MessageTemplateProps {
   envelope: MessageEnvelope;
   scrollToItem?: (msgId: string) => void;
+  customStyles?: any;
 }
 
 export interface FileParams {
@@ -72,10 +73,10 @@ export type MessageActionKeys =
   | 'forward'
   | 'issue'
   | 'delete'
-  //   | 'edit'
-  //   | 'star'
-  //   | 'pin'
   | 'parse';
+//   | 'edit'
+//   | 'star'
+//   | 'pin'
 
 export interface MessageActionProps {
   actions: MessageActionInterface[];
@@ -101,5 +102,9 @@ export interface MessageInputProps {
 }
 
 export interface MessageTagProps {
+  text: string;
+}
+
+export interface MessageBodyProps {
   text: string;
 }

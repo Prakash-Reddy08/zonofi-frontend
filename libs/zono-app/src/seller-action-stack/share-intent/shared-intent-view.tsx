@@ -1,5 +1,4 @@
 import { SharedIntent, useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
-import { getDocTypeIcon, getFileExtension } from '../../helpers';
 import { Image, StyleSheet, View } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import { SVGS } from '../../assets';
@@ -9,6 +8,7 @@ import { Text } from '../../common';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
 import { SharedIntentActionType } from '../../types';
+import { getDocTypeIcon, getFileExtension } from '@zonofi/chats-native';
 
 interface SharedIntentViewProps {
   onClose: () => void;

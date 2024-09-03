@@ -81,5 +81,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     position: 'absolute',
     backgroundColor: colors.white,
+    width: 100,
+    gap: 2,
   },
 });

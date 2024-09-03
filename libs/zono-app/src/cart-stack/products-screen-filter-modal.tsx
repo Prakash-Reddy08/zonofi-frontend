@@ -34,13 +34,11 @@ export const ProductsScreenFilterModal = forwardRef(
           currentTabIndex === 1
             ? [
                 ListInputItemOptions.divisions,
-                ListInputItemOptions.cfaInventory,
                 ListInputItemOptions.schemeType,
               ]
             : isCfa && isDistributorFlow
             ? [
                 ListInputItemOptions.divisions,
-                ListInputItemOptions.cfaInventory,
                 ListInputItemOptions.stockLevel,
               ]
             : [

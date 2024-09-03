@@ -1,5 +1,6 @@
 import { ScrollView, View } from 'react-native';
 import {
+  CategoryChildren,
   dispatch,
   getCategoriesList,
   getDefaultCategory,
@@ -10,21 +11,19 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import CategoryChip from './category-chip';
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import SubCategoryChips from './sub-category-chip';
 import { colors, globalStyles } from '../styles';
 
 export const CategoriesComponent = () => {
   const CategoryList = useAppSelector(getCategoriesList);
   const getSelectedCategory = useAppSelector(getSelectedChipCategory);
-
   const subCategoriesList = useAppSelector(getSubCategoryChipList);
-
   const defaultAllCategory = useAppSelector(getDefaultCategory);
 
   const scrollRef = useRef(null);
 
-  const handleChipPress = (item) => {
+  const handleChipPress = (item: CategoryChildren) => {
     if (item?.children?.length > 0) {
       dispatch(updateSubCategoriesChipList([...subCategoriesList, item]));
     }

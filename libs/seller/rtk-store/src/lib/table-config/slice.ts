@@ -98,6 +98,12 @@ import {
   chatActionViewProductsConfig,
   chatActionViewCampaignsConfig,
   bulkInvoiceUploadConfig,
+  principalReportsConfig,
+  customerReportsConfig,
+  cfaReportsConfig,
+  cfaOrderReportConfig,
+  customerOrderReportConfig,
+  schedulerConfig,
 } from './configs';
 import { ColumnConfig, ColumnKey, TableKey } from './model';
 import { zoeyDraftListConfig } from './configs/zoey-ai/draft-list-config';
@@ -222,6 +228,12 @@ export const initialTableConfigState: TableConfig = {
     zoeyPOList: zoeyDraftListConfig,
     paymentRequest: paymentRequestConfig,
     category: categoryConfig,
+    principalReports: principalReportsConfig,
+    cfaReports: cfaReportsConfig,
+    customerReports: customerReportsConfig,
+    customerOrderReport: customerOrderReportConfig,
+    cfaOrderReport: cfaOrderReportConfig,
+    scheduler: schedulerConfig,
   },
 };
 

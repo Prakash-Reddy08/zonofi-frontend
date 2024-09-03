@@ -8,24 +8,12 @@ import {
   styled,
 } from '@mui/material';
 import { grey } from '@mui/material/colors';
-import { getFormattedAmount } from '@zonofi/common';
-import { ThemeContext, getQueryParams } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 import { SVGS } from '@zonofi/zono-money-design-system';
-import {
-  OrderData,
-  OrderStatusEnum,
-  useAppSelector,
-} from '@zonofi/zono-money-helpers';
-import {
-  Product,
-  ProductListResponse,
-  ProductVariant,
-  getCustomerInvite,
-  useGetProductsMutation,
-} from '@zonofi/zono-money-store';
-import moment from 'moment';
+import { OrderData } from '@zonofi/zono-money-helpers';
+import { ProductVariant } from '@zonofi/zono-money-store';
 import React, { useContext, useEffect, useState } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 
 type ProductsData = {
   searchKey: string;
@@ -49,16 +37,10 @@ type Props = {
 // Drawer Find Product start
 const drawerBleeding = 56;
 
-const Root = styled('div')(({ theme }) => ({
-  height: '100%',
-  backgroundColor:
-    theme.palette.mode === 'light'
-      ? grey[100]
-      : theme.palette.background.default,
-}));
 const StyledBox = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.mode === 'light' ? '#fff' : grey[800],
 }));
+
 const Puller = styled('div')(({ theme }) => ({
   width: 30,
   height: 6,
@@ -83,10 +65,8 @@ const OrderEditScreenLayout: React.FC<Props> = ({
   isEditing,
 }) => {
   const { theme } = useContext(ThemeContext);
-  const inviteDetails = useAppSelector(getCustomerInvite);
-  const { buyer, seller } = inviteDetails;
   const [params] = useSearchParams();
-  const fromCampaign = params?.get('from') === 'campaign';
+  const fromScreen = params?.get('from');
 
   // Drawer Find Product start
   // const { window } = props;
@@ -120,7 +100,6 @@ const OrderEditScreenLayout: React.FC<Props> = ({
   useEffect(() => {
     let quantityMapData = {};
     orderData?.lines?.forEach((item) => {
-      console.log('item: ', item);
       if (item?.poFileLineId) {
         quantityMapData[item?.poFileLineId] = item?.quantity;
       } else {
@@ -129,8 +108,6 @@ const OrderEditScreenLayout: React.FC<Props> = ({
     });
     setQuantityMap({ ...quantityMapData });
   }, [orderData]);
-
-  console.log('quantityMap: ', quantityMap);
 
   return (
     <div
@@ -250,7 +227,7 @@ const OrderEditScreenLayout: React.FC<Props> = ({
             >
               {orderData?.lines?.length} items
             </span>
-            {!fromCampaign && (
+            {fromScreen === 'catalog' && (
               <span
                 style={{
                   fontSize: '15px',
@@ -293,7 +270,7 @@ const OrderEditScreenLayout: React.FC<Props> = ({
                   </span>
                   <h4
                     style={{
-                      padding: '0 0 4px',
+                      padding: '0 0 6px',
                       margin: 0,
                       fontSize: '14px',
                       lineHeight: '16px',
@@ -303,6 +280,34 @@ const OrderEditScreenLayout: React.FC<Props> = ({
                   >
                     {lineItem?.title || '-'}
                   </h4>
+                  {lineItem?.promotionIds?.length !== 0 && (
+                    <div style={{ display: 'flex' }}>
+                      <div
+                        style={{
+                          background: '#d3f7c7',
+                          padding: '2px 6px',
+                          margin: '0 0 2px',
+                          display: 'flex',
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                          gap: '5px',
+                          borderRadius: '3px',
+                        }}
+                      >
+                        {/* <img height={10} src={SVGS.DiscountIconFindProduct} /> */}
+                        <span
+                          style={{
+                            fontSize: '10px',
+                            color: '#6bbe4d',
+                            textTransform: 'none',
+                            ...theme.fontConfig.condensedSemiBold,
+                          }}
+                        >
+                          Offer Applied
+                        </span>
+                      </div>
+                    </div>
+                  )}
                 </div>
                 <div
                   style={{
@@ -381,7 +386,9 @@ const OrderEditScreenLayout: React.FC<Props> = ({
                         textAlign: 'center',
                         border: 0,
                       }}
-                      type="number"
+                      type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]*[.,]?[0-9]+"
                       key={lineItem?.poFileLineId || lineItem?.orderLineId}
                       onKeyDown={(e) => {
                         e.key === 'Enter' &&
@@ -392,6 +399,14 @@ const OrderEditScreenLayout: React.FC<Props> = ({
                             ]
                           );
                       }}
+                      onBlur={() =>
+                        onChangeQuantity(
+                          lineItem?.productVariantId,
+                          quantityMap[
+                            lineItem?.poFileLineId || lineItem?.orderLineId
+                          ]
+                        )
+                      }
                       // on={(e) => {
                       //   e.target.value &&
                       //     onChangeQuantity(
@@ -400,18 +415,19 @@ const OrderEditScreenLayout: React.FC<Props> = ({
                       //     );
                       // }}
                       onChange={(e) => {
-                        let initialQuantiyMap = quantityMap;
-                        if (lineItem?.poFileLineId) {
-                          initialQuantiyMap[lineItem?.poFileLineId] = Number(
-                            e.target.value
-                          );
-                        } else {
-                          initialQuantiyMap[lineItem?.orderLineId] = Number(
-                            e.target.value
-                          );
+                        if (!isNaN(Number(e.target.value))) {
+                          let initialQuantiyMap = quantityMap;
+                          if (lineItem?.poFileLineId) {
+                            initialQuantiyMap[lineItem?.poFileLineId] = Number(
+                              e.target.value
+                            );
+                          } else {
+                            initialQuantiyMap[lineItem?.orderLineId] = Number(
+                              e.target.value
+                            );
+                          }
+                          setQuantityMap({ ...initialQuantiyMap });
                         }
-
-                        setQuantityMap({ ...initialQuantiyMap });
                       }}
                       value={
                         quantityMap[
@@ -587,7 +603,7 @@ const OrderEditScreenLayout: React.FC<Props> = ({
                         fontFamily: `${theme.fontConfig.regular} !important`,
                       }}
                       type="text"
-                      placeholder="Search product to replace"
+                      placeholder="Search product to add"
                       value={productsData?.searchKey}
                       onChange={(e) =>
                         productsData?.setSearchKey(e.target.value)
@@ -690,6 +706,35 @@ const OrderEditScreenLayout: React.FC<Props> = ({
                           </span>
                           <span>{product?.packSize}</span>
                         </p>
+                        {(product?.promotions?.length !== 0 ||
+                          product?.collections?.length !== 0) && (
+                          <div style={{ display: 'flex' }}>
+                            <div
+                              style={{
+                                background: '#d3f7c7',
+                                padding: '2px 6px',
+                                margin: '0 0 2px',
+                                display: 'flex',
+                                justifyContent: 'center',
+                                alignItems: 'center',
+                                gap: '5px',
+                                borderRadius: '3px',
+                              }}
+                            >
+                              {/* <img height={10} src={SVGS.DiscountIconFindProduct} /> */}
+                              <span
+                                style={{
+                                  fontSize: '10px',
+                                  color: '#6bbe4d',
+                                  textTransform: 'none',
+                                  ...theme.fontConfig.condensedSemiBold,
+                                }}
+                              >
+                                Offer
+                              </span>
+                            </div>
+                          </div>
+                        )}
                       </div>
                       <div
                         style={{
@@ -697,6 +742,9 @@ const OrderEditScreenLayout: React.FC<Props> = ({
                           borderRadius: '16px',
                           width: '70px',
                           height: '28px',
+                          borderColor: isProductAlreadyAdded
+                            ? '#6bbe4d'
+                            : '#000',
                           ...theme.fontConfig.condensedSemiBold,
                         }}
                       >
@@ -715,7 +763,7 @@ const OrderEditScreenLayout: React.FC<Props> = ({
                               width: '70px',
                               height: '28px',
                               lineHeight: '28px',
-                              color: isProductAlreadyAdded ? 'green' : '#000',
+                              color: isProductAlreadyAdded ? '#6bbe4d' : '#000',
                               fontSize: '14px',
                               fontFamily: `${theme.fontConfig.condensedSemiBold} !important`,
                               padding: '0px',

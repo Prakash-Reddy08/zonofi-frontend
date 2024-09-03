@@ -142,7 +142,7 @@ export const LedgerScreen: React.FC<
           {Strings.Transactions}
         </Text>
       </View>
-      <LedgerView dateRange={dateRange} />
+      <LedgerView dateRange={dateRange} containerStyle={globalStyles.pH12} />
       <LedgerScreenModalGroup ref={ref} dateRange={dateRange} />
       <DatePickerModal
         locale="en"

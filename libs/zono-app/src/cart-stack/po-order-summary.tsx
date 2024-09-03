@@ -84,7 +84,7 @@ export const POOrderSummary: React.FC<POOrderSummaryProps> = ({
         <View
           style={{
             width:
-              selectedOrder?.modeOfOrder == ImportSourceEnum.MANUAL
+              selectedOrder?.modeOfOrder === ImportSourceEnum.MANUAL
                 ? ACTUAL_WIDTH / 3.7
                 : ACTUAL_WIDTH / 4.2,
           }}
@@ -115,7 +115,7 @@ export const POOrderSummary: React.FC<POOrderSummaryProps> = ({
         <View
           style={{
             width:
-              selectedOrder?.modeOfOrder == ImportSourceEnum.MANUAL
+              selectedOrder?.modeOfOrder === ImportSourceEnum.MANUAL
                 ? ACTUAL_WIDTH / 3.6
                 : ACTUAL_WIDTH / 4,
           }}

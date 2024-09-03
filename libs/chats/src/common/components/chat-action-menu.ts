@@ -17,12 +17,13 @@ export type ChatActions =
   | 'createOrder'
   | 'uploadInvoice'
   | 'price'
-  | 'scheme'
+  // | 'scheme'
   | 'invoice'
   | 'paymentRequest'
   | 'template'
   | 'ledger'
-  | 'campaign';
+  | 'campaign'
+  | 'priceList';
 
 interface ChatActionOptions {
   title: string;
@@ -35,17 +36,22 @@ interface ChatActionOptions {
 interface ChatActionsProps {
   inputDisabled?: boolean;
   actionEvents: Partial<Record<ChatActions, () => void>>;
+  onCustomerLocked?: () => void;
 }
 
 export const useGetChatActions = (
   props: ChatActionsProps
 ): ChatActionOptions[] => {
-  const { inputDisabled = false, actionEvents } = props;
+  const {
+    inputDisabled = false,
+    actionEvents,
+    onCustomerLocked = () => {},
+  } = props;
   const loggedInUser = useGetLoggedInUserType();
   const user = getUserData(store.getState());
   const isMember = user?.workspaceRoles?.[0] === 'member';
   const currentChannel = useAppSelector(getCurrentChannel);
-  const { type, customerId = '' } = currentChannel || {};
+  const { type, customerId = '', isLockedCustomer } = currentChannel || {};
   const isChannel = !type?.includes('TH');
 
   const actionPress = (type: ChatActionType) => {
@@ -104,13 +110,20 @@ export const useGetChatActions = (
       color: colors.lavender,
       disabled: isMember,
     },
-    scheme: {
-      title: 'Send Schemes',
-      icon: 'Scheme',
-      onPress: () => {},
-      color: colors.paleLavender,
-      disabled: true,
+    priceList: {
+      title: 'Send Price List',
+      icon: 'Prices',
+      onPress: () => actionPress(ChatActionType.SEND_PRICE_LIST),
+      color: colors.lavender,
+      disabled: isMember,
     },
+    // scheme: {
+    //   title: 'Send Schemes',
+    //   icon: 'Scheme',
+    //   onPress: () => {},
+    //   color: colors.paleLavender,
+    //   disabled: true,
+    // },
     invoice: {
       title: 'Send Invoices',
       icon: 'Invoice',
@@ -128,7 +141,13 @@ export const useGetChatActions = (
     ledger: {
       title: 'Send Ledger',
       icon: 'Ledger',
-      onPress: () => actionPress(ChatActionType.SEND_LEDGER),
+      onPress: () => {
+        if (isLockedCustomer) {
+          onCustomerLocked();
+        } else {
+          actionPress(ChatActionType.SEND_LEDGER);
+        }
+      },
       color: colors.mistyRose,
       disabled: isMember,
     },
@@ -164,7 +183,7 @@ export const useGetChatActions = (
     return Object.values(MEDIA_ACTIONS);
   } else if (isChannel) {
     const reqActions = Object.entries(CHAT_ACTION_BUTTONS)
-      .filter(([k]) => ['price', 'scheme', 'template'].includes(k))
+      .filter(([k]) => ['price', 'scheme', 'template', 'campaign'].includes(k))
       .map(([, v]) => v);
     return isWeb()
       ? [...reqActions, ...MEDIA_ACTIONS]
