@@ -5,10 +5,15 @@ import {
   Animated as RNAnimated,
   StatusBar,
 } from 'react-native';
-import { EmptyStateView } from '../common';
+import { EmptyStateView, ListShimmerLoader } from '../common';
 import { SchemesInfoCard } from '../quick-links-stack';
 import { colors, globalStyles } from '../styles';
-import { Strings, ZONOAPPROUTES } from '../constants';
+import {
+  ACTUAL_HEIGHT,
+  ACTUAL_WIDTH,
+  Strings,
+  ZONOAPPROUTES,
+} from '../constants';
 import {
   Scheme,
   clearAppliedFilter,
@@ -153,7 +158,10 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
   };
 
   return config.loading ? (
-    <ActivityIndicator size={'large'} style={{ flex: 1 }} />
+    <ListShimmerLoader
+      height={ACTUAL_HEIGHT * 0.2}
+      width={ACTUAL_WIDTH * 0.9}
+    />
   ) : (
     <>
       <StatusBar translucent backgroundColor={colors['lightTheme'].white} />

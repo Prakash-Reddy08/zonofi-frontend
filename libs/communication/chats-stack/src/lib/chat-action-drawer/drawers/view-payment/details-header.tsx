@@ -1,15 +1,14 @@
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '../../../assets';
 import { ThemeContext, colors } from '@zonofi/shared';
 import moment from 'moment';
 import React from 'react';
-import { Avatar } from '../../../avatar';
 import {
   OfflinePaymentDetails,
   getCurrentChannel,
   useAppSelector,
-  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { PaymentStatusTags } from '@zonofi/commerce-common';
+import { Avatar } from '@zonofi/chats-web';
 
 interface DetailsHeaderProps {
   data: OfflinePaymentDetails | undefined;
@@ -25,7 +24,6 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
   hideCloseIcon,
 }) => {
   const { theme } = React.useContext(ThemeContext);
-  const loggedInUserType = useGetLoggedInUserType();
   const currentChannel = useAppSelector(getCurrentChannel);
 
   return (
@@ -36,8 +34,8 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
           {currentChannel?.channelName && (
             <span className="customer">
               <Avatar
-                id={data?.inviteId ?? ''}
-                size={'below_medium'}
+                id={currentChannel?.id ?? ''}
+                size={'mini'}
                 title={currentChannel?.channelName}
               />
               <span
@@ -81,14 +79,6 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
         </div>
       </div>
       <div className="header-close">
-        {/* {loggedInUserType !== 'distributor' ? (
-          <COMMS_SVGS.AccessibilityIcon
-            width={22}
-            height={22}
-            style={{ cursor: 'pointer' }}
-            onClick={onOpenKeyboardInfo}
-          />
-        ) : null} */}
         {!hideCloseIcon && (
           <COMMS_SVGS.CloseCross
             height={22}

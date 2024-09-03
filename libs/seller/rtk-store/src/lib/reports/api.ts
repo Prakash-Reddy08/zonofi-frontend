@@ -36,22 +36,7 @@ import {
   LedgerSummaryReportsRequest,
   LedgerSummaryReportsResponse,
 } from './model';
-
-const mapDataToInputItems = (
-  data: any,
-  idKey: any,
-  valueKey: any,
-  name: string,
-  eitherOr: boolean
-) => {
-  const selectedOptions: any[] = [];
-  return data?.map((x: any) => ({
-    id: x[idKey],
-    value: x?.[valueKey],
-    selected: selectedOptions?.includes(x[idKey]) ? true : false,
-    eitherOr: eitherOr,
-  }));
-};
+import { mapDataToInputItems } from '../filter';
 
 export const reportsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -281,48 +266,48 @@ export const reportsApi = Api.injectEndpoints({
       },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then((response) => {
-          const tags = [
-            {
-              id: '1',
-              name: 'Morning',
-            },
-            {
-              id: '2',
-              name: 'Evening',
-            },
-          ];
+          if (request.dispatchFilters) {
+            const tags = [
+              {
+                id: '1',
+                name: 'Morning',
+              },
+              {
+                id: '2',
+                name: 'Evening',
+              },
+            ];
 
-          
-          const cfas = response?.data?.fulfillments?.map((x) => ({
-            id: x?.cfaIds,
-            name: x?.cfaName,
-          }))?.filter(
-            (obj, index, self) => index === self.findIndex((o) => o.id === obj.id)
+            const cfas = response?.data?.fulfillments
+            ?.map((x) => ({
+              id: x?.cfaIds,
+              name: x?.cfaName,
+            }))
+            ?.filter(
+              (obj, index, self) =>
+                index === self.findIndex((o) => o.id === obj.id)
+            );
+
+          const customers = response?.data?.customers
+            ?.map((x) => ({
+              id: x?.customerId,
+              name: x?.customerFirmName,
+            }))
+            ?.filter(
+              (obj, index, self) =>
+                index === self.findIndex((o) => o.id === obj.id)
+            );
+
+          const cfaItems = mapDataToInputItems(cfas, 'id', 'name')?.filter(
+            (x: any) => x.value
           );
-         
-          const customers = response?.data?.customers?.map((x) => ({
-            id: x?.customerId,
-            name: x?.customerFirmName,
-          }))?.filter(
-            (obj, index, self) => index === self.findIndex((o) => o.id === obj.id)
-          );
-
-          const cfaItems = mapDataToInputItems(
-            cfas,
-            'id',
-            'name',
-            ListInputItemOptions.cfaReports,
-            false
-          )?.filter((x: any) => x.value);
-
 
           const customerItems = mapDataToInputItems(
             customers,
             'id',
-            'name',
-            ListInputItemOptions.cfaCustomers,
-            false
+            'name'
           )?.filter((x: any) => x.value);
+
 
           dispatch(
             addListInputItems({
@@ -336,21 +321,18 @@ export const reportsApi = Api.injectEndpoints({
               key: ListInputItemOptions.cfaCustomers,
             })
           );
-
-
-          const tagsItems = mapDataToInputItems(
-            tags,
-            'id',
-            'name',
-            ListInputItemOptions.tags,
-            false
-          )?.filter((x: any) => x.value);
+          
+          const tagsItems = mapDataToInputItems(tags, 'id', 'name')?.filter(
+            (x: any) => x.value
+          );
           dispatch(
             addListInputItems({
               inputItems: tagsItems,
               key: ListInputItemOptions.tags,
             })
           );
+
+          }
         });
       },
     }),

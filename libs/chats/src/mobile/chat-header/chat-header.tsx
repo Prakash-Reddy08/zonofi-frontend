@@ -15,7 +15,8 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
   onGoBack,
   onOpenDetails,
 }) => {
-  const { channelName, channelMembersCount } = useGetCurrentChannelData();
+  const { channelName, channelMembersCount, locked } =
+    useGetCurrentChannelData();
 
   return (
     <View
@@ -29,6 +30,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
         <View>
           <Text style={[chatStyles.fontSemiBold20Primary, styles.title]}>
             {titleTruncate(startCase(camelCase(channelName)), 30)}
+            {locked && <ChatSVGS.Lock />}
           </Text>
           {channelMembersCount && (
             <Text style={[chatStyles.fontRegular12Secondary]}>

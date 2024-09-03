@@ -9,11 +9,7 @@ export const chatActionViewOrderConfig: Record<
     name: 'Product Title',
     field: 'component',
   },
-  // packSize: {
-  //   name: 'Pack Size',
-  //   alignment: 'flex-end',
-  //   sortField: 'packSize',
-  // },
+
   price: {
     name: 'Price',
     alignment: 'flex-end',

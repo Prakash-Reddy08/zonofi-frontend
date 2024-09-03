@@ -40,7 +40,6 @@ export interface CustomerDivisionCreditLimitRequest {
   divisionIds: string[];
 }
 
-
 interface CreditLimitData {
   id: string;
   createdDate: string;
@@ -60,7 +59,7 @@ export interface CustomerDivisionCreditLimitResponse {
 
 interface DivisionData {
   divisionId: string;
-  divisionName: string
+  divisionName: string;
 }
 
 export interface CustomerLedgerResponse {
@@ -93,6 +92,8 @@ export interface PartyAccountBook {
   chequeNumber?: string;
   clearingDate?: string;
   isProvisional?: boolean;
+  type?: string;
+  month?: string;
 }
 
 export interface Ledger {

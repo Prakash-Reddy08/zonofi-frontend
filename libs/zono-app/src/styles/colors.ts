@@ -36,6 +36,7 @@ const common = {
   midnightBlue: '#0E1723',
   vividBlue: '#0100ff',
   lightGray: '#D1D1D180',
+  lightAzure: '#6DA8FF',
   avatarRandomColors: [
     '#C8FAF9',
     '#E8D6FE',
@@ -119,6 +120,7 @@ const common = {
   royalPurple: '#4600AA',
   middleGreen: '#4F9E52',
   tropicteal: '#249F6C',
+  lightLimeGreen: '#E6FFAE',
   tropicteal87Opacity: '#249f6cde',
   champagnePink: '#F6DDD4',
   milkChocolate: '#8D532F',
@@ -221,6 +223,7 @@ const common = {
   },
   aquaMist: '#C8FAF9',
   sereneBlue: '#DCF0FB',
+  pineGreen: '#186846',
 };
 
 const zonoDigitalColors = {

@@ -1,4 +1,4 @@
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '../../../assets';
 import {
   SignedUrlResponse,
   getWorkspaceId,
@@ -336,4 +336,4 @@ export const QrImageList: React.FC<QrImageListProps> = ({
       </div>
     </div>
   );
-};;
+};

@@ -29,6 +29,7 @@ import {
   ParseFileRequest,
   SendCampaignRequest,
   SendCampaignResponse,
+  PublishToBotRes,
 } from './model';
 import { commsSlice, updateChannelMemberRoleLoader } from './slice';
 import { ErrorVariants, showToast } from '../toast';
@@ -409,7 +410,7 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
-    publishToBot: builder.mutation<void, {sellerInviteId?: string, body: any }>({
+    publishToBot: builder.mutation<PublishToBotRes, {sellerInviteId?: string, body: any }>({
       query(arg) {
         return {
           url: `hub/bot/api/v1/messages?sellerWorkspaceId=${

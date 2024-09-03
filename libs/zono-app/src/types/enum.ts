@@ -230,6 +230,16 @@ export enum FirmDetailsFieldErrors {
   CITY_EMPTY = "City can't be empty.",
   INVALID_CITY = 'Please enter a valid city name.',
   STATE_EMPTY = "State can't be empty.",
+  INVALID_FIRM_NAME = 'Please enter a valid Firm Name.',
+  CUSTOMER_NAME = "Customer Name can't be empty.",
+  CUSTOMER_VALID_NAME = 'Please enter a valid Customer Name.',
+  CUSTOMER_CODE = "Customer Code can't be empty.",
+  CUSTOMER_INVALID_CODE = 'Please enter a valid Customer Code.',
+  PHONE_EMPTY = "Phone Number can't be empty.",
+  PHONE_INVALID = 'Phone Number must contain 10 digits.',
+  GST_EMPTY = "GST Number can't be empty.",
+  GST_INVALID = 'Please enter a valid GST Number.',
+  POST_INVALID = 'Post code must contain 6 digits.',
 }
 
 export enum FirmDetailsStatus {

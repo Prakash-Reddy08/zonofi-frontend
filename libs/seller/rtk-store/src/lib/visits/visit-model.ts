@@ -19,9 +19,12 @@ export interface VisitResponse {
 }
 
 export interface VisitRequestParams {
-  userId: string;
+  userId?: string;
   startDate: string;
   endDate: string;
+  teamMemberId?: string;
+  sellerWorkspaceId?: string;
+  isSeller?: boolean;
 }
 export interface RecordCheckInResponse {
   userId: string;
@@ -34,10 +37,11 @@ export interface RecordCheckInResponse {
   updatedDate: string;
 }
 export interface RecordCheckInRequest {
-  userId: string;
+  userId?: string;
   customerId: string;
   lat: string;
   lng: string;
   visitedDateTime: string;
   workspaceId: string;
+  teamMemberId?: string;
 }

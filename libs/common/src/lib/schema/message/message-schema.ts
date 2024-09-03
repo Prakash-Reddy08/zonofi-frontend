@@ -71,15 +71,17 @@ export const mediaSchema = z.object({
   text: z.string().optional(),
 });
 
+export const textSchema = z.string();
+
 const messagePayloadSchema = (dataSchema: z.ZodTypeAny) =>
   z.object({
     medium: z.string().optional(),
     _v: z.number().optional(),
     sId: z.string(),
     cAt: z.union([z.number(), z.string()]).optional(),
-    source: z.string(),
+    source: z.string().optional(),
     chnType: z.string().optional(),
-    text: z.string().optional(),
+    text: textSchema.optional(),
     buyerDetails: buyerDetailsSchema.optional(),
     sellerDetails: buyerDetailsSchema.optional(),
     _id: z.string(),

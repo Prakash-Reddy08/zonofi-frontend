@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import {
   Invoice,
   dispatch,

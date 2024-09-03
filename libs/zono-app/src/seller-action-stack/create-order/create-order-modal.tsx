@@ -1,17 +1,11 @@
 import React, { Ref, useState } from 'react';
-import {
-  TouchableOpacity,
-  View,
-  Dimensions,
-  ActivityIndicator,
-} from 'react-native';
+import { TouchableOpacity, View, ActivityIndicator } from 'react-native';
 import {
   BottomSheetModal,
   BottomSheetView,
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
 import {
-  ACTUAL_WIDTH,
   BottomSheetModalWrapper,
   ErrorVariants,
   SVGS,
@@ -45,11 +39,10 @@ interface CreateOrderModalProps {
 
 // Configuration object for ImagePicker
 const imagePickerConfig = {
-  width: ACTUAL_WIDTH * 0.5,
-  height: ACTUAL_WIDTH * 0.5,
-  cropping: false,
+  cropping: true,
   freeStyleCropEnabled: true,
   mediaType: 'photo',
+  compressImageQuality: 0.5,
 };
 
 export const CreateOrderModal = React.forwardRef(
@@ -131,8 +124,17 @@ export const CreateOrderModal = React.forwardRef(
       }
     };
 
-    const uploadSuccess = (success: any) => {
+    const uploadSuccess = (successRes: any) => {
       onModalClose();
+      // @ts-ignore
+      navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
+        screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
+        params: {
+          fromCreateOrder: true,
+          orderId: successRes?.id,
+          customerId: successRes?.customerId,
+        },
+      });
     };
 
     const onUploadError = (error: any) => {

@@ -1,25 +1,41 @@
+import React, { useState, useEffect, useRef } from 'react';
+import {
+  ActivityIndicator,
+  RefreshControl,
+  ScrollView,
+  StatusBar,
+  View,
+} from 'react-native';
 import { DrawerActions, useFocusEffect } from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list/src';
 import {
+  CreateCustomerRequest,
+  CustomerAssignedDetail,
   ListInputItemOptions,
   clearAppliedFilter,
   dispatch,
   getAppliedFilters,
+  getCfaDivision,
   getUserData,
   updateIsDistributorFlow,
   updateSelectedPrincipal,
   useAppSelector,
+  useCreateCustomerMutation,
   useGetLoggedInUserType,
   useLazyGetAllAssignedCustomersQuery,
   useLazyGetCustomerListQuery,
   useLazyGetFilterDivisionsQuery,
+  CfaData,
+  updateSelectedCfaDivisionDetails,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
+  AddCustomerModal,
   AppliedFilters,
   CheckInModal,
   CheckinModalType,
+  CustomerCFAsDivisionSelectionModal,
   CustomerCard,
   CustomerSearchModal,
   EmptyStateView,
@@ -34,54 +50,69 @@ import {
   globalStyles,
   usePagination,
 } from '@zonofi/zono-app';
-import React, { useState, useEffect } from 'react';
-import {
-  ActivityIndicator,
-  RefreshControl,
-  ScrollView,
-  StatusBar,
-  View,
-} from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Divider } from 'react-native-paper';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { isEmpty } from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { BottomNavigationSalesRepStackNavProps } from '../../navigation';
 
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
-export const CustomersScreen = ({ navigation, route }) => {
-  const { workspaceId, inviteId } = useAppSelector(getUserData);
+export const CustomersScreen: React.FC<
+  BottomNavigationSalesRepStackNavProps<'CustomersScreen'>
+> = ({ navigation, route }) => {
+  // State
   const [refreshing, setRefreshing] = useState(false);
-  const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
   const [loadingMore, setLoadingMore] = useState(false);
+  const [DATA, setDATA] = useState<CustomerAssignedDetail[]>([]);
+  const [totalCustomers, setTotalCustomers] = useState<number | null>(null);
+  const [lastPageNo, setLastPageNo] = useState<number | undefined>();
+  const [loading, setLoading] = useState(false);
 
+  // Refs
+  const checkinBottomSheetModalRef = useRef<BottomSheetModal>(null);
+  const searchModalRef = useRef<BottomSheetModal>(null);
+  const filterModalRef = useRef<BottomSheetModal>(null);
+  const addCustomerModalRef = useRef<BottomSheetModal>(null);
+  const customerCFAsModalRef = useRef<BottomSheetModal>(null);
+
+  // Selectors and hooks
+  const { workspaceId, inviteId } = useAppSelector(getUserData);
+  const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
+  const loggedInUserType = useGetLoggedInUserType();
+  const isSales = loggedInUserType === InviteUserType.SALES_LOWER;
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const cfasDivisionData = useAppSelector(getCfaDivision);
+
+  // API queries
   const [fetchAssignedCustomers, fetchAssignedCustomersResponse] =
     useLazyGetAllAssignedCustomersQuery();
   const [fetchCustomers, fetchCustomersResponse] =
     useLazyGetCustomerListQuery();
   const [divisionFetch] = useLazyGetFilterDivisionsQuery();
+  const [createCustomerAPI, createCustomerAPIResponse] =
+    useCreateCustomerMutation();
 
-  const [DATA, setDATA] = useState([]);
-  const [totalCustomers, setTotalCustomers] = useState<number>();
-  const loggedInUserType = useGetLoggedInUserType();
-  const isSales = loggedInUserType === InviteUserType.SALES_LOWER;
-
+  // Constants
   const pageSize = 20;
 
-  const checkinBottomSheetModalRef = React.useRef<BottomSheetModal>(null);
-  const searchModalRef = React.useRef<BottomSheetModal>(null);
-  const filterModalRef = React.useRef<BottomSheetModal>(null);
-
+  // Handlers
   const onCheckInModalPress = () =>
-    checkinBottomSheetModalRef?.current?.present();
-  const onSearchModalPress = () => searchModalRef?.current?.present();
+    checkinBottomSheetModalRef.current?.present();
+  const onSearchModalPress = () => searchModalRef.current?.present();
   const showFilter = () => filterModalRef.current?.present();
+  const onPlusIconPress = () => addCustomerModalRef.current?.present();
   const updateRefresh = (val: boolean) => setRefreshing(val);
-  const [lastPageNo, setLastPageNo] = useState(null);
+  const onSelectCfaPress = () => {
+    addCustomerModalRef.current?.dismiss();
+    customerCFAsModalRef.current?.present();
+  };
+  const onDonePress = () => {
+    customerCFAsModalRef.current?.dismiss();
+    addCustomerModalRef.current?.present();
+  };
 
-  const [loading, setLoading] = useState(false);
-  const appliedFilters = useAppSelector(getAppliedFilters);
   const selectedSalesCfa = React.useMemo(
     () =>
       (appliedFilters?.listInputItem &&
@@ -104,7 +135,7 @@ export const CustomersScreen = ({ navigation, route }) => {
     [isSales]
   );
 
-  const fetchCustomersData = async () => {
+  const close = async () => {
     setLoading(true);
     const selectedDivisions =
       appliedFilters?.listInputItem &&
@@ -159,7 +190,7 @@ export const CustomersScreen = ({ navigation, route }) => {
     if (statusArray?.length > 0) {
       payload = { ...payload, isActive };
     }
-    if (selectedDivisions?.length > 0) {
+    if (selectedDivisions && selectedDivisions?.length > 0) {
       payload = {
         ...payload,
         divisionIds: selectedDivisions.map((x) => x.id),
@@ -180,8 +211,8 @@ export const CustomersScreen = ({ navigation, route }) => {
       )
     )?.map((item) => item.id) || []) as string[];
     fetchAssignedCustomers({
-      workspaceId: workspaceId,
-      teamMemberId: inviteId,
+      workspaceId: workspaceId as string,
+      teamMemberId: inviteId as string,
       ...(cfaIds?.length
         ? {
             fulfillmentLocationId: cfaIds,
@@ -195,7 +226,7 @@ export const CustomersScreen = ({ navigation, route }) => {
 
   const getCustomerDivisions = () => {
     divisionFetch({
-      workspaceId: workspaceId,
+      workspaceId: workspaceId as string,
       pageNo: pageNo,
       dispatchFilter: true,
     });
@@ -275,7 +306,7 @@ export const CustomersScreen = ({ navigation, route }) => {
     if (isSales) {
       fetchAssignedCustomersData();
     } else {
-      fetchCustomersData();
+      close();
     }
   }, [
     Object.keys(appliedFilters)?.length && appliedFilters,
@@ -301,6 +332,70 @@ export const CustomersScreen = ({ navigation, route }) => {
     dispatch(updateIsDistributorFlow(false));
   });
 
+  const showCfasDivision = React.useMemo(() => {
+    return cfasDivisionData.some((item) => item.isDefault === true);
+  }, [cfasDivisionData]);
+
+  const onAddCustomerPress = (newCustomerInfo: any, cfaDivisionData?: CfaData[]) => {
+    const CfaData = cfaDivisionData
+      ?.map((cfa) => ({
+        cfaCode: cfa?.fulfillmentLocationCode,
+        divisionCodes: cfa?.divisionData
+          ?.filter((division) => division?.id && division?.isSelected)
+          .map((division) => ({ code: division?.code })),
+      }))
+      .filter((cfa) => cfa?.divisionCodes?.length);
+
+    const customerDetails = {
+      telephone: newCustomerInfo?.mobile,
+      email: '',
+      CSTNumber: '',
+      gstin: '',
+      distributorCode: newCustomerInfo?.customerCode,
+      name: newCustomerInfo?.contactName,
+      companyName: newCustomerInfo?.firmName,
+      physicalAddress: {
+        address1: '',
+        address2: '',
+      },
+      shippingAddress: {
+        shippingAddress1: '',
+        shippingAddress2: '',
+        city: '',
+        state: '',
+        countryCode: 'IN',
+        pincode: '',
+      },
+      postalCode: '',
+      stateCode: '',
+      countryCode: 'IN',
+      cityName: '',
+      grossCreditLimit: 0,
+      creditLimitPeriod: 0,
+    };
+
+    const newCustomer: CreateCustomerRequest = {
+      senderWorkspaceId: workspaceId as string,
+      phone: newCustomerInfo?.mobile || '',
+      customerDetails,
+      cfa: showCfasDivision ? [] : CfaData || [],
+    };
+
+    createCustomerAPI({
+      workspaceId: workspaceId as string,
+      body: newCustomer,
+    });
+  };
+
+  useEffect(() => {
+    if (createCustomerAPIResponse.isSuccess && createCustomerAPIResponse.data) {
+      close();
+      dispatch(updateSelectedCfaDivisionDetails([]))
+      addCustomerModalRef?.current?.dismiss();
+      customerCFAsModalRef.current?.dismiss();
+    }
+  }, [createCustomerAPIResponse]);
+
   const numbersArray = Array.from({ length: 7 }, (_, index) => index + 1);
   return (
     <View
@@ -320,6 +415,11 @@ export const CustomersScreen = ({ navigation, route }) => {
         }
         onSearchClick={onSearchModalPress}
         onFilterClick={showFilter}
+        onPlusIconPress={
+          loggedInUserType === InviteUserType.PRINCIPAL
+            ? onPlusIconPress
+            : false
+        }
       />
       <View style={[globalStyles.flex1, globalStyles.mH16, globalStyles.mT16]}>
         {isSales ? (
@@ -370,7 +470,8 @@ export const CustomersScreen = ({ navigation, route }) => {
             data={DATA}
             estimatedItemSize={180}
             contentContainerStyle={{
-              paddingBottom: route?.params?.bottomInsets + 30,
+              paddingBottom:
+                route?.params?.bottomInsets && route?.params?.bottomInsets + 30,
             }}
             showsVerticalScrollIndicator={false}
             renderItem={({ item, index }) => (
@@ -427,6 +528,27 @@ export const CustomersScreen = ({ navigation, route }) => {
         onCheckInModalPress={onCheckInModalPress}
       />
       <RNSmartFilter ref={filterModalRef} listInputItemOptions={filerList} />
+      <AddCustomerModal
+        ref={addCustomerModalRef}
+        onLeftPress={() => addCustomerModalRef?.current?.dismiss()}
+        onBackdropPress={() => addCustomerModalRef?.current?.dismiss()}
+        onSelectCfaPress={onSelectCfaPress}
+        showCfasDivision={showCfasDivision}
+        onAddCustomerPress={onAddCustomerPress}
+      />
+      <CustomerCFAsDivisionSelectionModal
+        ref={customerCFAsModalRef}
+        onBackdropPress={() => {
+          addCustomerModalRef?.current?.present();
+          customerCFAsModalRef.current?.dismiss();
+        }}
+        onClose={() => {
+          customerCFAsModalRef.current?.dismiss();
+          addCustomerModalRef?.current?.present();
+        }}
+        screen="addCustomer"
+        onDonePress={onDonePress}
+      />
     </View>
   );
 };

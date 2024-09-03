@@ -355,7 +355,8 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
         if (!isEmpty(data)) {
           setMemberList(data);
         }
-      }).catch((error)=>{
+      })
+      .catch((error) => {
         setloading(false);
       });
   };
