@@ -12,6 +12,7 @@ import {
   updateChatActionDrawer,
   MultiToastType,
   getCurrentChannelId,
+  getCurrentChannel,
   getThreadTabNavigationValue,
   ChannelTypeEnum,
 } from '@zonofi/seller-rtk-store';
@@ -31,6 +32,7 @@ export const ThreadsListScreen: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
   const [detailsDrawerState, setDetailsDrawerState] = React.useState(false);
   const channel = useAppSelector(getCurrentChannelId);
+  const currentChannel = useAppSelector(getCurrentChannel);
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const threadTabNavigationValue = useAppSelector(getThreadTabNavigationValue);
 
@@ -136,8 +138,7 @@ export const ThreadsListScreen: React.FC = () => {
 
       {detailsDrawerState &&
         actionDrawer.type === ChatActionType.DETAILS &&
-        channel &&
-        threadTabNavigationValue === ChannelTypeEnum.CUSTOMERTHREAD && (
+        channel &&  currentChannel?.channelType === 'C' && (
           <ThreadDetailsScreen
             onClose={(val) => {
               dispatch(
