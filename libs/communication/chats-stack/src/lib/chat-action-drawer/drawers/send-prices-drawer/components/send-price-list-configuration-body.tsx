@@ -243,10 +243,6 @@ export const SendPriceListConfigurationBody = (
               fontSize: '14px',
               color: '#091E42',
             }}
-            anchorOrigin={{
-              vertical: 'bottom',
-              horizontal: 'left',
-            }}
             sx={{
               height: '40px',
               '& .MuiOutlinedInput-notchedOutline': {
