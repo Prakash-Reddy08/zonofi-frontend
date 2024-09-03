@@ -12,9 +12,11 @@ import {
   getChatActionDrawer,
   getCurrentChannel,
   getUserInviteId,
+  getWorkspace,
   getWorkspaceId,
   updateActionToastData,
   useAppSelector,
+  useLazySearchCustomerQuery,
   usePriceListSearchMutation,
   usePublishToBotMutation,
 } from '@zonofi/seller-rtk-store';
@@ -79,6 +81,8 @@ export const ChatActionSendPriceListDrawer: React.FC<
   const [currentStep, setCurrentStep] = useState(0);
   const [expiryDate, setExpiryDate] = useState<any>('');
   const [notes, setNotes] = React.useState('');
+  const [getCustomerDetails, getCustomerDetailsResponse] =
+    useLazySearchCustomerQuery();
 
   const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
   const [searchPriceListAPI, searchPriceListAPIResponse] =
@@ -118,6 +122,16 @@ export const ChatActionSendPriceListDrawer: React.FC<
       };
     });
   };
+
+  const workspaceId = useAppSelector(getWorkspace)?.id;
+  React.useEffect(() => {
+    getCustomerDetails({
+      workspaceId: workspaceId,
+      inviteId: currentChannel.customerId || '',
+      includeInactive: false,
+      includeCFA: false,
+    });
+  }, []);
 
   React.useEffect(() => {
     if (postBotMessageAPIResponse.isSuccess) {
@@ -182,10 +196,9 @@ export const ChatActionSendPriceListDrawer: React.FC<
                 fontSize: '12px',
               }}
             >
-              {/* ${getCustomerDetailsResponse.data?.name} */}
               {cfaPincodeString.cfa === '' &&
               cfaPincodeString.pincode === '' ? (
-                `Your CFA     customer name
+                `Your CFA: ${getCustomerDetailsResponse.data?.name}
                  does not have any prior price list for the products listed below.`
               ) : (
                 <>

@@ -546,14 +546,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
     }
   }, [searchPriceListAPIResponse]);
 
-  useEffect(() => {
-    getCustomerDetails({
-      workspaceId: workspaceId,
-      inviteId: currentChannel.customerId,
-      includeInactive: false,
-      includeCFA: false,
-    });
-  }, []);
+
 
   const onScroll = (event) => {
     const { scrollTop, clientHeight, scrollHeight } = event.currentTarget;
