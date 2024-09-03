@@ -27,8 +27,12 @@ import {
   getSelectedPrincipal,
   useGetLoggedInUserType,
   useUpdateCampaignMutation,
+  useSendChannelCampaignMutation,
   CampaignItem,
+  getUserData,
+  store,
 } from '@zonofi/seller-rtk-store';
+import moment from 'moment';
 import uuid from 'react-native-uuid';
 import { ChatDrawerForViewCampaign } from './chat-drawer-view-campaigns';
 import { ProductDetails } from './product-details';
@@ -73,6 +77,8 @@ export const ChatDrawerForCreateCampaign: React.FC<
   const [activeScreen, setActiveScreen] = useState<ActiveCampaignView>(
     ActiveCampaignView.Campaign_List_View
   );
+  const user = getUserData(store.getState());
+  const userId = user?.id;
 
   const [fetchCampaignById, campaignByIdResponse] =
     useLazyGetCampaignByIdQuery();
@@ -81,6 +87,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
   const loggedInUserType = useGetLoggedInUserType();
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
   const [sendCampaign] = useSendCampaignsMutation();
+  const [sendChannelCampaign] = useSendChannelCampaignMutation();
   const [updateCampaign, updateCampaignResponse] = useUpdateCampaignMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -149,6 +156,8 @@ export const ChatDrawerForCreateCampaign: React.FC<
     setUploadedFileDetails(undefined);
     setFileUploaded(false);
   };
+
+  console.log('currentChannel', currentChannel);
 
   const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
   React.useEffect(() => {
@@ -342,16 +351,58 @@ export const ChatDrawerForCreateCampaign: React.FC<
       type: 'campaign Request',
       text: 'campaign Request',
       workspaceId: workspaceId,
+
       conversation,
       inviteId: currentChannel?.customerId ?? '',
       channelId: currentChannel?.id ?? '',
     };
-
-    formData.append('activity', JSON.stringify(activity));
-    sendCampaign({
-      body: formData,
+    const messageId = uuid.v4() as string;
+    const sendChannelCampaignPayload = {
       sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
-    });
+      message: {
+        _id: messageId,
+        type: 'campaign',
+        sId: userId,
+        cId: currentChannel?.id ?? '',
+        cAt: moment().valueOf(),
+        user: {
+          firstName: user?.firstName,
+          lastName: user?.lastName,
+          mobile: user?.mobile,
+          email: user?.email,
+          id: userId,
+        },
+        data: {
+          id: campaignItem?.id,
+          name: campaignItem?.name,
+          description: campaignItem?.description,
+          type: selectedCampaignType,
+          sellerName:
+            loggedInUserType === 'distributor'
+              ? selectedSeller?.spaceName
+              : workspace?.spaceName,
+          assetUrl: campaignItem?.assets?.[0]?.source,
+          products: products,
+        },
+        intent: 'campaign',
+        workspaceId,
+        conversation: { id: uuid.v4() },
+        chnType: 'T',
+        _v: 2,
+        source: 'system',
+      },
+      channelId: currentChannel?.id ?? '',
+    };
+    formData.append('activity', JSON.stringify(activity));
+    if (currentChannel?.channelType === 'T') {
+      sendChannelCampaign(sendChannelCampaignPayload);
+    } else {
+      sendCampaign({
+        body: formData,
+        sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
+      });
+    }
+
     setActiveScreen(ActiveCampaignView.Campaign_List_View);
   };
 

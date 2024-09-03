@@ -91,3 +91,58 @@ export interface UpdateCampaignRequest {
   sellerWorkspaceId: string;
   body: UpdateCampaignBodyRequest;
 }
+
+
+interface User {
+  firstName: string;
+  lastName: string;
+  mobile: string;
+  email: string;
+  id: string;
+}
+
+interface Product {
+  name: string;
+  price: number;
+  qty: number;
+}
+
+interface Data {
+  id: string;
+  name: string;
+  description: string;
+  type: string;
+  sellerName: string;
+  assetUrl: string;
+  products: Product[];
+}
+
+interface Conversation {
+  id: string;
+}
+
+interface Message {
+  _id: string;
+  type: string;
+  sId: string;
+  cId: string;
+  cAt: number;
+  user: User;
+  data: Data;
+  intent: string;
+  workspaceId: string;
+  conversation: Conversation;
+  chnType: string;
+  _v: number;
+  source: string;
+}
+
+export interface SendChannelCampaignRequest {
+  sellerWorkspaceId: string;
+  message: Message;
+  channelId: string;
+}
+
+export interface SendChannelCampaignResponse {
+  
+}

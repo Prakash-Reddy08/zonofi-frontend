@@ -12,6 +12,7 @@ import {
   updateChatActionDrawer,
   MultiToastType,
   getCurrentChannelId,
+  getCurrentChannel,
 } from '@zonofi/seller-rtk-store';
 import './threads-list-screen.scss';
 import {
@@ -28,6 +29,7 @@ export const ThreadsListScreen: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
   const [detailsDrawerState, setDetailsDrawerState] = React.useState(true);
   const channel = useAppSelector(getCurrentChannelId);
+  const currentChannel = useAppSelector(getCurrentChannel);
   const actionDrawer = useAppSelector(getChatActionDrawer);
 
   const [searchParams] = useSearchParams();
@@ -128,7 +130,7 @@ export const ThreadsListScreen: React.FC = () => {
 
       {detailsDrawerState &&
         actionDrawer.type === ChatActionType.DETAILS &&
-        channel && (
+        channel &&  currentChannel?.channelType === 'C' && (
           <ThreadDetailsScreen
             onClose={(val) => {
               dispatch(
