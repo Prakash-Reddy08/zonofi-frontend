@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { View, TouchableOpacity, FlatList, RefreshControl } from 'react-native';
+import { View, FlatList, RefreshControl } from 'react-native';
 import {
   CfaData,
   dispatch,
@@ -22,25 +22,21 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   AddCustomerHeader,
+  CfaItemView,
   colors,
   globalStyles,
   Strings,
-  SVGS,
   Text,
 } from '@zonofi/zono-app';
 import {
-  AnimatedSearchBar,
   BottomSheetModalWrapper,
   GradientButton,
 } from '../common';
-import { hash } from '@zonofi/common';
 import {
   BottomSheetModal,
   BottomSheetView,
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
-import { Divider } from 'react-native-paper';
-import Icon from 'react-native-easy-icon';
 import { debounce, isEmpty } from 'lodash';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -170,93 +166,6 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
       selectedItemsRef.current = updatedSelectedItems;
     };
 
-    const renderItem = ({ item, index }) => {
-      const bgColor = backGrounds[hash(item?.supplierName, backGrounds.length)];
-      return (
-        <TouchableOpacity
-          activeOpacity={0.7}
-          style={[
-            index === 0 && globalStyles.borderRdTop12,
-            index === cfasData?.length - 1 && globalStyles.borderRdBottom12,
-            { backgroundColor: colors['lightTheme'].white },
-          ]}
-          onPress={() => onItemPress(item?.id)}
-          disabled={item.disabledCFA}
-        >
-          <View
-            style={[
-              globalStyles.flexRowAlCenterJcSpaceBetn,
-              globalStyles.pV10,
-              globalStyles.pL14,
-              globalStyles.pR18,
-            ]}
-          >
-            <View style={[globalStyles.flexRow]}>
-              <View
-                style={[
-                  globalStyles.p10,
-                  globalStyles.borderRd100,
-                  {
-                    backgroundColor: bgColor,
-                  },
-                ]}
-              >
-                <SVGS.CFASLocation />
-              </View>
-
-              <View style={[globalStyles.mL12]}>
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium16,
-                    {
-                      color: colors['lightTheme'].secondaryBlack,
-                    },
-                  ]}
-                >
-                  {item?.supplierName}
-                </Text>
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium12,
-                    {
-                      color: colors['lightTheme'].textPrimaryGrey,
-                    },
-                  ]}
-                >
-                  {`${item?.numberOfDivisions} ${Strings.DIVISIONS}`}
-                </Text>
-              </View>
-            </View>
-            <Icon
-              type={'material-community'}
-              name={
-                item?.disabledCFA
-                  ? 'checkbox-marked-circle'
-                  : item?.selected
-                  ? 'checkbox-marked-circle'
-                  : 'checkbox-blank-circle-outline'
-              }
-              size={20}
-              color={
-                item?.disabledCFA
-                  ? colors['lightTheme'].textSecondaryGRey
-                  : item?.selected
-                  ? colors['lightTheme'].brandiesBlue
-                  : colors['lightTheme'].textSecondaryGRey
-              }
-            />
-          </View>
-          <Divider
-            style={[
-              globalStyles.divider,
-              globalStyles.alignSelfFlexEnd,
-              { width: '84%' },
-            ]}
-          />
-        </TouchableOpacity>
-      );
-    };
-
     const onPreviewPress = () => {
       onPreviewButtonPress?.(selectedItemsRef.current);
       selectedItemsRef.current = [];
@@ -338,7 +247,14 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
             <FlatList
               extraData={cfasData}
               data={cfasData}
-              renderItem={renderItem}
+              renderItem={({ item, index }) => (
+                <CfaItemView
+                  item={item}
+                  index={index}
+                  onItemPress={onItemPress}
+                  isLast={index === cfasData?.length - 1}
+                />
+              )}
               keyExtractor={(item, index) => index.toString()}
               showsVerticalScrollIndicator={false}
               onEndReachedThreshold={0.5}
