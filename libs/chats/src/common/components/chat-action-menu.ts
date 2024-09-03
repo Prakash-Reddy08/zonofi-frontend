@@ -16,7 +16,7 @@ export type ChatActions =
   | 'media'
   | 'createOrder'
   | 'uploadInvoice'
-  | 'price'
+  // | 'price'
   // | 'scheme'
   | 'invoice'
   | 'paymentRequest'
