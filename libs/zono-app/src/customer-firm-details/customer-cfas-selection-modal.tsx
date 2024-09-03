@@ -20,7 +20,14 @@ import {
   useAppSelector,
   useLazyGetAllLocationsQuery,
 } from '@zonofi/seller-rtk-store';
-import { colors, globalStyles, Strings, SVGS, Text } from '@zonofi/zono-app';
+import {
+  AddCustomerHeader,
+  colors,
+  globalStyles,
+  Strings,
+  SVGS,
+  Text,
+} from '@zonofi/zono-app';
 import {
   AnimatedSearchBar,
   BottomSheetModalWrapper,
@@ -294,56 +301,23 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
           onLayout={handleContentLayout}
           style={[globalStyles.flex1]}
         >
-          <View style={[globalStyles.pH20]}>
-            <View
-              style={[
-                globalStyles.flexRowAlStartJcSpaceBetn,
-                globalStyles.mT10,
-              ]}
-            >
-              <TouchableOpacity
-                onPress={() => {
-                  selectedItemsRef.current = [];
-                  onClose?.();
-                }}
-              >
-                <Text
-                  style={[
-                    globalStyles.ttHovesDemiBold16,
-                    { color: colors['lightTheme'].brandiesBlue },
-                  ]}
-                >
-                  {Strings.CLOSE}
-                </Text>
-              </TouchableOpacity>
-              <View style={[globalStyles.centerItem]}>
-                <Text
-                  style={[
-                    globalStyles.ttHovesDemiBold18,
-                    { color: colors['lightTheme'].secondaryBlack },
-                  ]}
-                >
-                  {Strings.ADD_CFAS_DIVISION}
-                </Text>
-              </View>
-            </View>
-
-            <AnimatedSearchBar
-              placeholder={Strings.SEARCH_WITH_CFA}
-              hideCancel
-              showSearchIcon
-              onCrossIconPress={() => {
-                isSearchingRef.current = false;
+          <AddCustomerHeader
+            mainTitle={Strings.ADD_CFAS_DIVISION}
+            leftButtonPress={() => {
+              selectedItemsRef.current = [];
+              onClose?.();
+            }}
+            showSearch
+            onSearchClearPress={() => {
+              isSearchingRef.current = false;
+              fetchCFAsLoactionApi();
+            }}
+            onSearchTextChange={(text) => {
+              if (text === '' && searchedKey === '') {
                 fetchCFAsLoactionApi();
-              }}
-              onChangeText={(text) => {
-                if (text === '' && searchedKey === '') {
-                  fetchCFAsLoactionApi();
-                }
-              }}
-            />
-          </View>
-          <Divider style={[globalStyles.dividerGray]} />
+              }
+            }}
+          />
           <View
             style={[
               globalStyles.flex1,

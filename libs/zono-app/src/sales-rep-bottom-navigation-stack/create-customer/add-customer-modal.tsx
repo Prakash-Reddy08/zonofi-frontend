@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { FlatList, ScrollView, TouchableOpacity, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import {
   CfaData,
@@ -18,12 +18,13 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
+  AddCustomerHeader,
   AnimatedTextInput,
   AnimatedTextInputRef,
+  AssignComponent,
   BottomSheetModalWrapper,
   CFAPreviewItem,
   colors,
-  Divider,
   globalStyles,
   GradientButton,
   InputKeyboardType,
@@ -33,8 +34,6 @@ import {
   valueRequired,
 } from '@zonofi/zono-app';
 import { isEmpty, uniqBy, upperCase } from 'lodash';
-import Icon from 'react-native-easy-icon';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 interface AddCustomerModalProps {
   onLeftPress: () => void;
@@ -56,9 +55,7 @@ export const AddCustomerModal = forwardRef(
       onAddCustomerPress,
     } = props;
     const inputRef = useRef<AnimatedTextInputRef>();
-    const snapPointsBeforeDivision = useMemo(() => ['64%'], []);
-    const snapPointsAfterDivision = useMemo(() => ['95%'], []);
-    const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
+    const snapPointsAfterDivision = useMemo(() => ['90%'], []);
 
     const [newCustomerInfo, setNewCustomerInfo] = useState({
       firmName: '',
@@ -202,13 +199,7 @@ export const AddCustomerModal = forwardRef(
     return (
       <BottomSheetModalWrapper
         ref={ref}
-        snapPoints={
-          showCfasDivision
-            ? snapPointsBeforeDivision
-            : selectedCfaDivision?.length > 0
-            ? snapPointsAfterDivision
-            : snapPointsBeforeDivision
-        }
+        snapPoints={snapPointsAfterDivision}
         onBackdropPress={() => {
           setCfaDivisionData([]);
           dispatch(updateSelectedCfaDivisionDetails([]));
@@ -222,72 +213,30 @@ export const AddCustomerModal = forwardRef(
         }}
         onBackAction={() => {}}
       >
-        <KeyboardAwareScrollView
-          ref={scrollViewRef}
-          keyboardShouldPersistTaps={'handled'}
-          enableOnAndroid={true}
-          showsVerticalScrollIndicator={false}
+        <BottomSheetView
+          style={[
+            globalStyles.flex1,
+            { backgroundColor: colors['lightTheme'].background },
+          ]}
         >
-          <BottomSheetView
-            style={[
-              globalStyles.flex1,
-              { backgroundColor: colors['lightTheme'].background },
-            ]}
-          >
-            <View
-              style={[
-                globalStyles.pH20,
-                globalStyles.pB20,
-                { backgroundColor: colors['lightTheme'].white },
-              ]}
-            >
-              <View
-                style={[
-                  globalStyles.flexRowAlStartJcSpaceBetn,
-                  globalStyles.mT10,
-                ]}
-              >
-                <TouchableOpacity
-                  activeOpacity={0.7}
-                  onPress={() => {
-                    setNewCustomerInfo({
-                      firmName: '',
-                      contactName: '',
-                      mobile: '',
-                      customerCode: '',
-                    });
-                    setCfaDivisionData([]);
-                    dispatch(updateSelectedCfaDivisionDetails([]));
-                    onLeftPress?.();
-                  }}
-                >
-                  <Text
-                    style={[
-                      globalStyles.ttHovesDemiBold16,
-                      { color: colors['lightTheme'].brandiesBlue },
-                    ]}
-                  >
-                    {Strings.CLOSE}
-                  </Text>
-                </TouchableOpacity>
-                <View style={[globalStyles.centerItem]}>
-                  <Text
-                    style={[
-                      globalStyles.ttHovesDemiBold18,
-                      { color: colors['lightTheme'].secondaryBlack },
-                    ]}
-                  >
-                    {Strings.ADD_A_CUSTOMER}
-                  </Text>
-                </View>
-              </View>
-            </View>
-            <Divider
-              style={[
-                globalStyles.divider,
-                { backgroundColor: colors['lightTheme'].grey25Opacity },
-              ]}
+          {/* Add member modal */}
+          <>
+            <AddCustomerHeader
+              mainTitle={Strings.ADD_A_CUSTOMER}
+              leftButtonPress={() => {
+                setNewCustomerInfo({
+                  firmName: '',
+                  contactName: '',
+                  mobile: '',
+                  customerCode: '',
+                });
+                setCfaDivisionData([]);
+                dispatch(updateSelectedCfaDivisionDetails([]));
+                onLeftPress?.();
+              }}
+              mainViewStyle={globalStyles.pB20}
             />
+
             <ScrollView
               showsVerticalScrollIndicator={false}
               keyboardShouldPersistTaps="handled"
@@ -353,83 +302,40 @@ export const AddCustomerModal = forwardRef(
                   ))}
                 </View>
 
+                <AssignComponent
+                  data={[]}
+                  renderItem={({ item, index }) => (
+                    // <CFAPreviewItem
+                    //   item={item}
+                    //   index={index}
+                    //   onDivisionPress={onDivisionPress}
+                    //   onRemovePress={onRemovePress}
+                    //   handleShowDivisionPress={onShowDivisionPress}
+                    // />
+                    <></>
+                  )}
+                  onSelectPress={onSelectCfaPress}
+                  title={Strings.ASSIGN_TEAM_MEMBER}
+                  selectButtonLabel={Strings.SELECT_TEAM_MEMBER}
+                />
+
                 {!showCfasDivision && (
-                  <>
-                    <Text
-                      style={[
-                        globalStyles.ttHovesDemiBold10,
-                        globalStyles.letterSpaceOneAndtwoTenth,
-                        globalStyles.mB10,
-                        { color: colors['lightTheme'].secondaryBlack },
-                      ]}
-                    >
-                      {Strings.ASSIGN_CFA_DIVISION}
-                    </Text>
-                    {cfaDivisionData.length > 0 && (
-                      <FlatList
-                        data={cfaDivisionData}
-                        renderItem={({ item, index }) => (
-                          <CFAPreviewItem
-                            item={item}
-                            index={index}
-                            onDivisionPress={onDivisionPress}
-                            onRemovePress={onRemovePress}
-                            handleShowDivisionPress={onShowDivisionPress}
-                          />
-                        )}
-                        keyExtractor={(item) => item.id.toString()}
-                        showsVerticalScrollIndicator={false}
+                  <AssignComponent
+                    data={cfaDivisionData ?? []}
+                    renderItem={({ item, index }) => (
+                      <CFAPreviewItem
+                        item={item}
+                        index={index}
+                        onDivisionPress={onDivisionPress}
+                        onRemovePress={onRemovePress}
+                        handleShowDivisionPress={onShowDivisionPress}
                       />
                     )}
-                    <TouchableOpacity
-                      onPress={onSelectCfaPress}
-                      activeOpacity={0.7}
-                      style={[
-                        globalStyles.flexRowAlCenterJcSpaceBetn,
-                        globalStyles.p16,
-                        globalStyles.borderRd12,
-                        { backgroundColor: colors['lightTheme'].white },
-                      ]}
-                    >
-                      <View style={[globalStyles.flexRowAlCenter]}>
-                        <View
-                          style={[
-                            globalStyles.borderRd50,
-                            globalStyles.alCentJcCenter,
-                            {
-                              width: 24,
-                              height: 24,
-                              backgroundColor:
-                                colors['lightTheme'].brandiesBlue,
-                            },
-                          ]}
-                        >
-                          <Icon
-                            type={'feather'}
-                            name={'plus'}
-                            size={18}
-                            color={colors['lightTheme'].white}
-                          />
-                        </View>
-                        <Text
-                          style={[
-                            globalStyles.ttHovesMedium16,
-                            globalStyles.mL8,
-                            { color: colors['lightTheme'].brandiesBlue },
-                          ]}
-                        >
-                          {Strings.SEL_CFA}
-                        </Text>
-                      </View>
-
-                      <Icon
-                        type={'feather'}
-                        name={'chevron-right'}
-                        size={28}
-                        color={colors['lightTheme'].textSecondaryGRey}
-                      />
-                    </TouchableOpacity>
-                  </>
+                    onSelectPress={onSelectCfaPress}
+                    title={Strings.ASSIGN_CFA_DIVISION}
+                    selectButtonLabel={Strings.SEL_CFA}
+                    margintop={24}
+                  />
                 )}
               </View>
             </ScrollView>
@@ -437,7 +343,7 @@ export const AddCustomerModal = forwardRef(
             <View
               style={[
                 globalStyles.posAbsolute,
-                globalStyles.posBottom20,
+                globalStyles.posBottom10,
                 globalStyles.posLeft16,
                 globalStyles.posRight16,
               ]}
@@ -454,8 +360,8 @@ export const AddCustomerModal = forwardRef(
                 isLoading={false}
               />
             </View>
-          </BottomSheetView>
-        </KeyboardAwareScrollView>
+          </>
+        </BottomSheetView>
       </BottomSheetModalWrapper>
     );
   }
