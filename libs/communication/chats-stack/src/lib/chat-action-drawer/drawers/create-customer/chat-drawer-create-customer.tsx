@@ -2,7 +2,6 @@ import React, { useMemo, useState } from 'react';
 import { Drawer, SelectChangeEvent } from '@mui/material';
 import { TabNavigator, ThemeContext, WarningModal } from '@zonofi/shared';
 import {
-  MessageType,
   CreateCustomerCfa,
   CreateCustomerDivisionCode,
   CustomerFormDetails,
