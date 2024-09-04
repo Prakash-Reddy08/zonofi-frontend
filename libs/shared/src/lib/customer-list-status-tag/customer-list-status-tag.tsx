@@ -15,11 +15,12 @@ export function CustomerListStatusTag(props: CustomerListStatusTagProps) {
   const getStatusTag = (isActive: boolean) => {
     const color = isActive ? '#00C17F' : '#C93532';
     const iconName = isActive ? 'unlock' : 'lock';
-    const text = isActive ? 'UNLOCKED' : 'LOCKED';
+    const text = isActive ? 'UNLOCKED' : 'CLOSED';
     return (
       <View
         style={{
-          width: 75,
+          width: 'auto',
+          paddingHorizontal: 6,
           height: 18,
           backgroundColor: isActive ? '#64E6BA1A' : '#E85B491A',
           borderRadius: 2,
@@ -28,7 +29,7 @@ export function CustomerListStatusTag(props: CustomerListStatusTagProps) {
           alignItems: 'center',
         }}
       >
-        <Icon type={'evilicon'} name={iconName} size={14} color={color} />
+        {/* <Icon type={'evilicon'} name={iconName} size={14} color={color} /> */}
         <Text
           style={{
             fontSize: 10,

@@ -7,7 +7,7 @@ import { Tooltip } from '@mui/material';
 import {
   ChatHeaderProps,
   ChatSVGS,
-  
+
   chatStyles,
   useGetCurrentChannelData,
 } from '../../common';
@@ -33,7 +33,7 @@ export const ChatHeader: React.FC<ChatHeaderWebProps> = ({
           id={channelId}
           size={'small'}
           title={channelName}
-          variant={locked?'locked': 'user'}
+          variant={locked ? 'locked' : 'user'}
         />
         <div>
           <div

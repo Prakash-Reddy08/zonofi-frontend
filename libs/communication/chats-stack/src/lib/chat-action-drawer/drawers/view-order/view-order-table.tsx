@@ -598,96 +598,108 @@ const InputField = ({
         backgroundColor: '#FFFFFF',
       }}
     >
-      <div
-        style={{
-          display: 'flex',
-          userSelect: 'none',
-          borderRadius: 4,
-          borderWidth: 1,
-          borderColor: activeInput ? '#0067FF' : '#DCDFE4',
-          borderStyle: 'solid',
-          minWidth: 40,
-          maxWidth: 65,
-          alignItems: 'center',
-          opacity: isMappedLine ? 1 : 0,
-        }}
-        // onClick={() => {
-        //   setActiveRowInput(itemIndex);
-        //   setActiveInputType(activeInputType);
-        // }}
-        onClick={() => {
-          setActiveRowInput(itemIndex);
-          setActiveInputType(activeInputType);
-          // Move cursor to the end of the input field when clicked
-          if (ref.current) {
-            ref.current.setSelectionRange(val.length, val.length); // COMMENT: Set cursor position to end on click
-          }
-        }}
-      >
-        {prefix && (
-          <span
+      {isMappedLine &&
+        <div
+          style={{
+            display: 'flex',
+            userSelect: 'none',
+            borderRadius: 4,
+            borderWidth: 1,
+            borderColor: activeInput ? '#0067FF' : '#DCDFE4',
+            borderStyle: 'solid',
+            minWidth: 40,
+            maxWidth: 65,
+            alignItems: 'center',
+            opacity: isMappedLine ? 1 : 0,
+          }}
+          // onClick={() => {
+          //   setActiveRowInput(itemIndex);
+          //   setActiveInputType(activeInputType);
+          // }}
+          onClick={() => {
+            setActiveRowInput(itemIndex);
+            setActiveInputType(activeInputType);
+            // Move cursor to the end of the input field when clicked
+            if (ref.current) {
+              ref.current.setSelectionRange(val.length, val.length); // COMMENT: Set cursor position to end on click
+            }
+          }}
+        >
+          {prefix && (
+            <span
+              style={{
+                paddingLeft: 10,
+                paddingRight: 0,
+                paddingTop: 8,
+                paddingBottom: 8,
+              }}
+              className="comms-font-size-small"
+            >
+              {prefix}
+            </span>
+          )}
+          <input
             style={{
-              paddingLeft: 10,
-              paddingRight: 0,
+              border: 'none',
+              userSelect: 'none',
+              textAlign: prefix ? 'left' : 'center',
+              width: '100%',
+              background: 'inherit',
+              padding: 4,
               paddingTop: 8,
               paddingBottom: 8,
+              paddingLeft: 0,
+              fontFamily: 'Segoe-UI',
             }}
             className="comms-font-size-small"
-          >
-            {prefix}
-          </span>
-        )}
-        <input
-          style={{
-            border: 'none',
-            userSelect: 'none',
-            textAlign: prefix ? 'left' : 'center',
-            width: '100%',
-            background: 'inherit',
-            padding: 4,
-            paddingTop: 8,
-            paddingBottom: 8,
-            paddingLeft: 0,
-            fontFamily: 'Segoe-UI',
-          }}
-          className="comms-font-size-small"
-          ref={ref}
-          onChange={(e) => {
-            if (!_.isNaN(Number(e.target.value))) {
-              setVal(e?.target.value);
-            }
-          }}
-          disabled={disabled}
-          onKeyDown={(e) => {
-            if (
-              (e.shiftKey && e.code === 'Tab') ||
-              e.key === 'Tab' ||
-              e.key === 'Enter'
-            ) {
-              e.preventDefault();
+            ref={ref}
+            onChange={(e) => {
+              if (!_.isNaN(Number(e.target.value))) {
+                setVal(e?.target.value);
+              }
+            }}
+            disabled={disabled}
+            onKeyDown={(e) => {
+              if (
+                (e.shiftKey && e.code === 'Tab') ||
+                e.key === 'Tab' ||
+                e.key === 'Enter'
+              ) {
+                e.preventDefault();
+                const newVal = Number(val);
+                if (initialVal !== undefined && initialVal !== newVal) {
+                  onChange(itemIndex, !_.isNaN(newVal) ? newVal : initialVal);
+                }
+              }
+              keyboardHandler(itemIndex, !isMappedLine, e);
+            }}
+            onBlur={() => {
+              setActiveRowInput(-1);
+              setActiveInputType(undefined);
               const newVal = Number(val);
-              if (initialVal !== undefined && initialVal !== newVal) {
+              if (initialVal !== newVal) {
                 onChange(itemIndex, !_.isNaN(newVal) ? newVal : initialVal);
               }
-            }
-            keyboardHandler(itemIndex, !isMappedLine, e);
-          }}
-          onBlur={() => {
-            setActiveRowInput(-1);
-            setActiveInputType(undefined);
-            const newVal = Number(val);
-            if (initialVal !== newVal) {
-              onChange(itemIndex, !_.isNaN(newVal) ? newVal : initialVal);
-            }
-          }}
-          value={val}
-          key={itemIndex}
-        />
-      </div>
+            }}
+            value={val}
+            key={itemIndex}
+          />
+        </div>}
       {!isMappedLine && (
         <span
           style={{
             color: '#808080',
+            borderRadius: 4,
+            borderWidth: 1,
+            borderColor: '#DCDFE4',
+            borderStyle: 'solid',
+            width: 64,
+            paddingTop: 8,
+            paddingBottom: 8,
+            alignItems: 'center',
+            fontSize: 12,
+            display: 'flex',
+            justifyContent: 'center',
           }}
         >
           0

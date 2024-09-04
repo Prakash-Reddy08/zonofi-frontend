@@ -9,6 +9,7 @@ import {
 import Icon from 'react-native-easy-icon';
 import { colors } from '../colors/colors';
 import { ThemeContext } from '../contexts/ThemeContext';
+import { SHARED_SVGS } from '@zonofi/shared';
 
 interface CheckListItemProps {
   listItem: {
@@ -40,6 +41,37 @@ export const CheckListItem: React.FC<CheckListItemProps> = ({
       }}
       style={styles.container}
     >
+      {showCheckIcon ? (
+        selectedIds.includes(listItem.id) ? (
+          // <Icon
+          //   type="material"
+          //   name="check-circle"
+          //   color={colors.steelBlue.color}
+          //   size={20}
+          // />
+          <img
+            alt="svg"
+            src={SHARED_SVGS.CheckBoxZonoBlue}
+            width="12px"
+            height="12px"
+            style={{ marginRight: '8px' }}
+          />
+        ) : (
+          // <Icon
+          //   type="material"
+          //   name="circle"
+          //   color={colors.chineseBlack.secondary}
+          //   size={20}
+          // />
+          <img
+            alt="svg"
+            src={SHARED_SVGS.CheckBoxDefault}
+            width="12px"
+            height="12px"
+            style={{ marginRight: '8px' }}
+          />
+        )
+      ) : null}
       <View
         style={[
           {
@@ -77,23 +109,7 @@ export const CheckListItem: React.FC<CheckListItemProps> = ({
           </Text>
         )}
       </View>
-      {showCheckIcon ? (
-        selectedIds.includes(listItem.id) ? (
-          <Icon
-            type="material"
-            name="check-circle"
-            color={colors.steelBlue.color}
-            size={20}
-          />
-        ) : (
-          <Icon
-            type="material"
-            name="circle"
-            color={colors.chineseBlack.secondary}
-            size={20}
-          />
-        )
-      ) : null}
+
     </TouchableOpacity>
   );
 };
