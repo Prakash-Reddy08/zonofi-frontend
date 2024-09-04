@@ -143,9 +143,18 @@ export const OrderDetailsEditScreen: React.FC<
     'sales_order_accept',
   ]);
 
-  const subHeaderText = orderDetailsSummary?.createdDate
-    ? moment(orderDetailsSummary.createdDate).format('Do MMMM hh:mm A')
-    : '';
+  const subHeaderText = React.useMemo(() => {
+    const todayDate = moment().format('DD-MM-YYYY');
+    const currentDate = moment(orderDetailsSummary?.createdDate).format(
+      'DD-MM-YYYY'
+    );
+
+    return orderDetailsSummary?.createdDate
+      ? `${todayDate === currentDate ? 'Today - ' : ''} ${moment(
+          orderDetailsSummary.createdDate
+        ).format('Do MMMM hh:mm A')}`
+      : '';
+  }, [orderDetailsSummary?.createdDate]);
 
   const allowEdit = React.useMemo(() => {
     if (isDistributor) {
