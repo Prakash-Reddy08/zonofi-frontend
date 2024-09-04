@@ -29,7 +29,7 @@ export default function SendPriceListFooter(props: SendPriceListFooterProps) {
             // onCloseActionDrawer();
           }}
         >
-          {props.currentStep === 2 ? 'Sand Prices' : 'Continue'}
+          {props.currentStep === 2 ? 'Send Prices' : 'Continue'}
         </button>
       </div>
     </div>

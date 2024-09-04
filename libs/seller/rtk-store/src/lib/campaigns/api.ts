@@ -7,6 +7,8 @@ import {
   CampaignRequest,
   CampaignResponse,
   UpdateCampaignRequest,
+  SendChannelCampaignResponse,
+  SendChannelCampaignRequest,
 } from './model';
 
 export const campaginsApi = Api.injectEndpoints({
@@ -52,6 +54,18 @@ export const campaginsApi = Api.injectEndpoints({
         };
       },
     }),
+    sendChannelCampaign: builder.mutation<
+      SendChannelCampaignResponse,
+      SendChannelCampaignRequest
+    >({
+      query(props) {
+        return {
+          url: `hub/communication-v2/api/communicate/send`,
+          method: 'POST',
+          body: props,
+        };
+      },
+    }),
   }),
 });
 
@@ -60,4 +74,5 @@ export const {
   useLazyGetAllCampaignsQuery,
   useLazyGetCampaignByIdQuery,
   useUpdateCampaignMutation,
+  useSendChannelCampaignMutation,
 } = campaginsApi;

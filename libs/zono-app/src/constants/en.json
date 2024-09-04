@@ -922,5 +922,7 @@
   "VIEW_ORDER_SUMMARY": "View Order Summary",
   "NO_TAG_FOUND": "No tag found",
   "No_TAG_RESULT_MATCH": "No results that match your search",
-  "ADD_TAG": "Add Tags"
+  "ADD_TAG": "Add Tags",
+  "ASSIGN_TEAM_MEMBER": "ASSIGN TEAM MEMBER",
+  "SELECT_TEAM_MEMBER": "Select Team Member"
 }
