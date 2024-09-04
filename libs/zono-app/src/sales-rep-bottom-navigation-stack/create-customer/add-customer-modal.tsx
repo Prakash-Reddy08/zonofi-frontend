@@ -12,6 +12,7 @@ import {
   DivisionDaum,
   CreateCustomerRequest,
   useCreateCustomerMutation,
+  useLazyGetChannelMembersSentInviteQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   AddMemberComponent,
@@ -54,7 +55,7 @@ export const AddCustomerModal = forwardRef(
     const [modalType, setModalType] = useState(MODAL_TYPES.ADD_CUSTOMER);
     const [cfasData, setCfasData] = useState([]);
     const [cfaDivisionData, setCfaDivisionData] = useState<Location[]>([]);
-    const [refreshing, setRefreshing] = useState(false);
+    const [teamMemberData, setTeamMemeberData] = useState([]);
     const [loading, setLoading] = useState(false);
 
     const [newCustomerInfo, setNewCustomerInfo] = useState({
@@ -81,13 +82,12 @@ export const AddCustomerModal = forwardRef(
       useLazyGetAllLocationsQuery();
     const [createCustomerAPI, createCustomerAPIResponse] =
       useCreateCustomerMutation();
+    const [fetchTeamMembers, fetchTeamMembersResponse] =
+      useLazyGetChannelMembersSentInviteQuery();
 
     // Configurations
     const activeOffsetY = [-300, 300];
     const snapPoints = useMemo(() => ['90%'], []);
-
-    // Functions
-    const updateRefresh = (val: boolean) => setRefreshing(val);
 
     const inputs = useMemo(
       () => [
@@ -149,6 +149,17 @@ export const AddCustomerModal = forwardRef(
     }, [searchedKey, modalType]);
 
     useEffect(() => {
+      if (modalType === MODAL_TYPES.TEAM_MEMBER) {
+        fetchTeamMembers({
+          workspaceId: workspaceId,
+          includeInactive: true,
+          includePendingInvites: true,
+          includeTeamCustomersMapping: true,
+        });
+      }
+    }, [modalType]);
+
+    useEffect(() => {
       if (
         fetchCFAsLoactionResponse.isSuccess &&
         fetchCFAsLoactionResponse.data?.cfas
@@ -171,6 +182,12 @@ export const AddCustomerModal = forwardRef(
         }
       }
     }, [fetchCFAsLoactionResponse, searchedKey]);
+
+    useEffect(() => {
+      if (fetchTeamMembersResponse.isSuccess && fetchTeamMembersResponse.data) {
+        setTeamMemeberData(fetchTeamMembersResponse.data);
+      }
+    }, [fetchTeamMembersResponse]);
 
     useEffect(() => {
       if (
@@ -349,15 +366,40 @@ export const AddCustomerModal = forwardRef(
                   handleShowDivisionPress={onShowDivisionPress}
                 />
               )}
-              onAddCustomerPress={onAddCustomer}
-              //onAddCustomerPress={() => setModalType(MODAL_TYPES.TEAM_MEMBER)}
-              isFormValid={
-                !newCustomerInfo.contactName ||
-                !newCustomerInfo.firmName ||
-                !newCustomerInfo.customerCode ||
-                !newCustomerInfo.mobile
-              }
+              // onAddCustomerPress={onAddCustomer}
+              onAddCustomerPress={() => setModalType(MODAL_TYPES.TEAM_MEMBER)}
+              // isFormValid={
+              //   !newCustomerInfo.contactName ||
+              //   !newCustomerInfo.firmName ||
+              //   !newCustomerInfo.customerCode ||
+              //   !newCustomerInfo.mobile
+              // }
               isLoading={loading}
+              isFormValid={false}
+            />
+          );
+        case MODAL_TYPES.SELECT_MEMBER:
+          return (
+            <CFAsDivisionComponent
+              onLeftPress={() => {
+                selectedItemsRef.current.length = 0;
+                setTeamMemeberData([]);
+                setModalType(MODAL_TYPES.ADD_CUSTOMER);
+              }}
+              renderAllItem={({ item, index }) => (
+                <CfaItemView
+                  item={item}
+                  index={index}
+                  onItemPress={onItemPress}
+                  isLast={index === teamMemberData?.length - 1}
+                  type={modalType}
+                />
+              )}
+              onAssignCfaPress={onAssignCfaPress}
+              buttonText={`Assign ${selectedItemsRef.current?.length} Members`}
+              cfasData={teamMemberData ?? []}
+              isDisabled={selectedItemsRef.current?.length === 0}
+              modalType={modalType}
             />
           );
         case MODAL_TYPES.CFA_DIVISION:
@@ -380,8 +422,7 @@ export const AddCustomerModal = forwardRef(
               buttonText={`Assign ${selectedItemsRef.current?.length} CFAs`}
               cfasData={cfasData ?? []}
               isDisabled={selectedItemsRef.current?.length === 0}
-              refreshing={refreshing}
-              onRefresh={() => updateRefresh(true)}
+              modalType={modalType}
             />
           );
         case MODAL_TYPES.TEAM_MEMBER:
@@ -390,7 +431,9 @@ export const AddCustomerModal = forwardRef(
               teamMembersData={[]}
               onSavePress={() => {}}
               renderMemberItem={({ item, index }) => <></>}
-              onSelectMmeberPress={() => {}}
+              onSelectMmeberPress={() =>
+                setModalType(MODAL_TYPES.SELECT_MEMBER)
+              }
             />
           );
         default:

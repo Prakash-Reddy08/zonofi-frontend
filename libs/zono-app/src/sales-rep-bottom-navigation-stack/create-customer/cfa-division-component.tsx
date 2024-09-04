@@ -6,7 +6,9 @@ import {
   Text,
   AddCustomerHeader,
   Strings,
+  MODAL_TYPES,
 } from '@zonofi/zono-app';
+import { upperCase } from 'lodash';
 
 interface CFAsDivisionComponentProps {
   onLeftPress: () => void;
@@ -22,8 +24,7 @@ interface CFAsDivisionComponentProps {
   buttonText: string;
   isDisabled?: boolean;
   isLoading?: boolean;
-  refreshing: boolean;
-  onRefresh: () => void;
+  modalType: string;
 }
 
 export const CFAsDivisionComponent: React.FC<CFAsDivisionComponentProps> = ({
@@ -34,15 +35,25 @@ export const CFAsDivisionComponent: React.FC<CFAsDivisionComponentProps> = ({
   buttonText,
   isDisabled = false,
   isLoading,
-  refreshing,
-  onRefresh,
+  modalType,
 }) => {
+
   return (
     <>
       <AddCustomerHeader
-        mainTitle={Strings.ADD_CFAS_DIVISION}
+        mainTitle={
+          modalType === MODAL_TYPES.CFA_DIVISION
+            ? Strings.ADD_CFAS_DIVISION
+            : Strings.SELECT_TEAM_MEMBER
+        }
         leftButtonPress={onLeftPress}
         showSearch
+        searchBarPlaceholder={
+          modalType === MODAL_TYPES.CFA_DIVISION
+            ? 'Search with CFA name'
+            : 'Search with team member name'
+        }
+        leftButtonLabel={Strings.BACK}
       />
       <View
         style={[
@@ -59,7 +70,11 @@ export const CFAsDivisionComponent: React.FC<CFAsDivisionComponentProps> = ({
             globalStyles.mT20,
             { color: colors['lightTheme'].secondaryBlack },
           ]}
-        >{`${cfasData?.length} ${Strings.CFAS}`}</Text>
+        >{`${cfasData?.length} ${
+          modalType === MODAL_TYPES.CFA_DIVISION
+            ? Strings.CFAS
+            : upperCase(Strings.TEAM_MEMBERS)
+        }`}</Text>
 
         <FlatList
           extraData={cfasData ?? []}
@@ -67,10 +82,6 @@ export const CFAsDivisionComponent: React.FC<CFAsDivisionComponentProps> = ({
           renderItem={({ item, index }) => renderAllItem({ item, index })}
           keyExtractor={(item, index) => index.toString()}
           showsVerticalScrollIndicator={false}
-          onEndReachedThreshold={0.5}
-          refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-          }
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={[globalStyles.pB100]}
         />

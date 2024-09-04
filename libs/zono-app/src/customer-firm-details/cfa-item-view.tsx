@@ -2,14 +2,23 @@ import React from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import { Divider } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
-import { colors, globalStyles, Strings, Text, SVGS } from '@zonofi/zono-app';
+import {
+  colors,
+  globalStyles,
+  Strings,
+  Text,
+  SVGS,
+  MODAL_TYPES,
+} from '@zonofi/zono-app';
 import { hash } from '@zonofi/common';
+import { camelCase, startCase } from 'lodash';
 
 interface CfaItemViewProps {
   item: any;
   index: number;
   onItemPress: (id: string) => void;
   isLast?: boolean;
+  type?: string;
 }
 
 export const CfaItemView: React.FC<CfaItemViewProps> = ({
@@ -17,9 +26,10 @@ export const CfaItemView: React.FC<CfaItemViewProps> = ({
   index,
   onItemPress,
   isLast,
+  type = MODAL_TYPES.CFA_DIVISION,
 }) => {
   const backGrounds = colors.lightTheme.avatarRandomColors;
-  const bgColor = backGrounds[hash(item?.supplierName, backGrounds.length)];
+  const bgColor = backGrounds[hash(item?.id, backGrounds.length)];
 
   return (
     <TouchableOpacity
@@ -40,11 +50,12 @@ export const CfaItemView: React.FC<CfaItemViewProps> = ({
           globalStyles.pR18,
         ]}
       >
-        <View style={[globalStyles.flexRow]}>
+        <View style={[globalStyles.flexRow, globalStyles.alignItemsCenter]}>
           <View
             style={[
-              globalStyles.p10,
+              globalStyles.alCentJcCenter,
               globalStyles.borderRd100,
+              globalStyles.WH36,
               { backgroundColor: bgColor },
             ]}
           >
@@ -58,15 +69,31 @@ export const CfaItemView: React.FC<CfaItemViewProps> = ({
                 { color: colors['lightTheme'].secondaryBlack },
               ]}
             >
-              {item?.supplierName}
+              {type === MODAL_TYPES.CFA_DIVISION
+                ? item?.supplierName
+                : item?.name}
             </Text>
+
+            {type !== MODAL_TYPES.CFA_DIVISION && (
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium12,
+                  { color: colors['lightTheme'].textPrimaryGrey },
+                ]}
+              >
+                {`+91 ${item?.mobile.slice(3)}`}
+              </Text>
+            )}
+
             <Text
               style={[
                 globalStyles.ttHovesMedium12,
                 { color: colors['lightTheme'].textPrimaryGrey },
               ]}
             >
-              {`${item?.numberOfDivisions} ${Strings.DIVISIONS}`}
+              {type === MODAL_TYPES.CFA_DIVISION
+                ? `${item?.numberOfDivisions} ${Strings.DIVISIONS}`
+                : `${item?.userType} ${startCase(camelCase(item?.userRole))}`}
             </Text>
           </View>
         </View>

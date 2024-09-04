@@ -133,7 +133,7 @@ export const AddMemberComponent: React.FC<AddMemberComponentProps> = ({
             ))}
           </View>
 
-          {!showCfasDivision && (
+          {showCfasDivision && (
             <AssignComponent
               data={cfaDivisionData ?? []}
               renderItem={({ item, index }) => renderCfaItem({ item, index })}
