@@ -1,7 +1,7 @@
 import React, { useContext, useMemo } from 'react';
 import { Text, View } from 'react-native';
 import { Modal, ThemeContext } from '@zonofi/shared';
-import { COMMS_PNGS } from '@zonofi/communication-chats-stack';
+import { COMMS_PNGS } from '../../../assets';
 import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 
 interface KeyboardShortcutInfoProps {

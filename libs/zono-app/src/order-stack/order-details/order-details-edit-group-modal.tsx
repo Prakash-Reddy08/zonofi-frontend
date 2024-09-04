@@ -3,11 +3,9 @@ import React, { Ref, forwardRef } from 'react';
 import {
   ComOrderData,
   ComOrderDataLine,
-  OrderInvoice,
   ProductVariants,
 } from '@zonofi/seller-rtk-store';
 import {
-  InvoiceDownloadModal,
   OrderDetailsSearchModal,
   ReorderModal,
   StatusHistoryModal,
@@ -23,16 +21,10 @@ import { AddProductToOrderModal } from './add-product-to-order-modal';
 import { OrderLineDetailModal } from './order-line-detail-modal';
 import { OrderSummaryModal } from './order-summary-modal';
 import { OrderTagModal } from './order-tag-modal';
+import { OrderDownloadModal } from './order-download-modal';
 
 interface OrderDetailsEditModalGroupProps {
-  //order download related props
-  variant: 'order' | 'po';
   status?: string;
-  downloadId: string;
-  invoices: OrderInvoice[];
-  orderNumber: string;
-  orderFileName: string;
-
   modalType: AddProductToOrderModalType;
   orderLines: ComOrderDataLine[];
   onSave: (updatedLine: ComOrderDataLine, isPriceUpdated?: boolean) => void;
@@ -58,12 +50,7 @@ export const OrderDetailsEditModalGroup = forwardRef(
     ref: Ref<OrderDetailsEditModalGroupRefObject>
   ) => {
     const {
-      variant,
       status,
-      downloadId,
-      invoices,
-      orderNumber,
-      orderFileName,
       modalType,
       orderLines,
       onSave,
@@ -136,13 +123,11 @@ export const OrderDetailsEditModalGroup = forwardRef(
           data={selectedLine}
           orderSummary={orderSummary}
         />
-        <InvoiceDownloadModal
+        <OrderDownloadModal
           ref={downloadRef}
-          invoices={invoices}
-          orderNo={orderNumber}
-          summaryFileName={orderFileName}
-          variant={variant}
-          selectedId={downloadId}
+          orderId={orderId}
+          refOrderNumber={orderSummary?.orderNumber || '<Not Available>'}
+          customerId={orderSummary?.customerId}
         />
         <ReorderModal bottomSheetModalRef={reorderRef} />
         <StatusHistoryModal

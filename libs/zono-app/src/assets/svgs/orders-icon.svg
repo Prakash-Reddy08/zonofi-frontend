@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="74" height="64" viewBox="0 0 74 64">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="64" height="64" viewBox="0 0 64 64">
   <defs>
     <linearGradient id="linear-gradient" x1="0.5" y1="0.23" x2="0.5" y2="1" gradientUnits="objectBoundingBox">
       <stop offset="0" stop-color="#76d1f9"/>
@@ -6,8 +6,8 @@
     </linearGradient>
   </defs>
   <g id="Group_364640" data-name="Group 364640" transform="translate(-16 -595)">
-    <rect id="Rectangle_113804" data-name="Rectangle 113804" width="74" height="64" rx="4" transform="translate(16 595)" fill="#ccf1ff"/>
-    <g id="icons8-bill" transform="translate(33 607.999)">
+    <rect id="Rectangle_113804" data-name="Rectangle 113804" width="64" height="64" rx="32" transform="translate(16 595)" fill="#ccf1ff"/>
+    <g id="icons8-bill" transform="translate(28 607.999)">
       <path id="Path_345340" data-name="Path 345340" d="M8,3H32.382V35H8Z" transform="translate(0)" fill="url(#linear-gradient)"/>
       <path id="Path_345341" data-name="Path 345341" d="M8,11H32.382v.856H8ZM8,32.388H32.382v.856H8Z" transform="translate(0 -3.121)" fill="#9ae7ff"/>
       <g id="Group_364639" data-name="Group 364639" transform="translate(9.83 4.83)">

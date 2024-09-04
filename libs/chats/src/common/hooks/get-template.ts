@@ -240,9 +240,7 @@ const TemplateButtonsMap = (
 });
 
 const TemplateTypeButtonsMap: Record<TemplateKeys, TemplateButtonKeys[]> = {
-  billed_order: isWeb()
-    ? ['view_order', 'view_invoice', 'download_invoice']
-    : ['view_order', 'view_invoice'],
+  billed_order: ['view_order', 'view_invoice', 'download_invoice'],
   order_confirmed_seller: ['upload_invoice', 'view_order'],
   order_submitted: ['view_order'],
   order_modified: ['view_order'],

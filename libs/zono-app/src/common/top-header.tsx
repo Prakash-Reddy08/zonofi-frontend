@@ -286,7 +286,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                 <Icon
                   name="calendar"
                   type="antdesign"
-                  size={25}
+                  size={22}
                   color={colors['lightTheme'].black}
                 />
               </TouchableOpacity>

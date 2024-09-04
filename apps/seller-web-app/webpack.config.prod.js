@@ -85,7 +85,7 @@ module.exports = composePlugins(
     //   })
     // );
 
-    config.optimization.minimize = false;
+    config.optimization.minimize = true;
 
     // config.optimization.minimizer = [
     //   new TerserPlugin({
