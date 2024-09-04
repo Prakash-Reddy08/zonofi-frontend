@@ -22,6 +22,7 @@ import {
   pricelistItemSchema,
 } from './list-message-schema';
 import { invoiceArraySchema } from './payment-schema';
+import { campaignSchema } from './campaign-schema';
 
 export type MessageEnvelope = z.infer<typeof messageEnvelopeSchema>;
 
@@ -56,3 +57,5 @@ export type MappedTemplate = z.infer<typeof mappedTemplateSchema>;
 export type PaymentInvoiceData = z.infer<typeof invoiceArraySchema>;
 
 export type NoIntentTemplate = z.infer<typeof noIntentTemplateSchema>;
+
+export type CampaignMessage = z.infer<typeof campaignSchema>;
