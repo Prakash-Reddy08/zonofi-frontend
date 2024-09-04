@@ -3,7 +3,10 @@ import {
   BulkImportDataRecord,
   ErrorVariants,
   dispatch,
+  getAppliedFilters,
+  getSearchKey,
   showToast,
+  useAppSelector,
   useErpUploadBatchUpdateMutation,
   useLazyGetBulkImportDataQuery,
 } from '@zonofi/seller-rtk-store';
@@ -22,6 +25,8 @@ import { InvoiceStatusTags } from '@zonofi/commerce-common';
 export const useErpInvoiceView = (onContinue, uploadBatchId, isLastPage) => {
   const [params] = useSearchParams();
   const erpBatchStatus = params?.get('status');
+  const searchKey = useAppSelector(getSearchKey);
+  const appliedFilters = useAppSelector(getAppliedFilters);
 
   const [pageSize, setPageSize] = useState(20);
   const [pageNo, setPageNo] = useState(1);
@@ -258,15 +263,43 @@ export const useErpInvoiceView = (onContinue, uploadBatchId, isLastPage) => {
   }, [erpBatchStatus, getInvoicesPreviewAPIResponse, mappedValue]);
 
   useEffect(() => {
-    getInvoicesPreviewAPI({
-      uploadBatchId: uploadBatchId,
-      params: {
-        entity: 'INVOICE_INBOUND',
-        pageNo: pageNo,
-        pageSize: pageSize,
-      },
-    });
-  }, [uploadBatchId, pageNo, pageSize]);
+    if (uploadBatchId) {
+      const customerFirmName = appliedFilters?.listInputItem?.[
+        'Customer Firm Name'
+      ]
+        ?.filter((item) => {
+          return item?.selected;
+        })
+        ?.map((item) => item?.id?.toString());
+      const mapping_status = appliedFilters?.listInputItem?.['Sync Status']
+        ?.filter((item) => {
+          return item?.selected;
+        })
+        ?.map((item) => item?.id?.toString());
+
+      getInvoicesPreviewAPI({
+        uploadBatchId: uploadBatchId,
+        params: {
+          entity: 'INVOICE_INBOUND',
+          pageNo: pageNo,
+          pageSize: pageSize,
+          searchKey,
+        },
+        body: {
+          in: {
+            mapping_status,
+            customerFirmName,
+          },
+        },
+      });
+    }
+  }, [
+    uploadBatchId,
+    pageNo,
+    pageSize,
+    searchKey,
+    appliedFilters?.listInputItem,
+  ]);
 
   useEffect(() => {
     if (updateRecordAPIResponse?.isSuccess) {

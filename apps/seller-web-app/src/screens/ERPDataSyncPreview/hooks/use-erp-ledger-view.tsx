@@ -3,7 +3,10 @@ import {
   BulkImportDataRecord,
   ErrorVariants,
   dispatch,
+  getAppliedFilters,
+  getSearchKey,
   showToast,
+  useAppSelector,
   useErpUploadBatchUpdateMutation,
   useLazyGetBulkImportDataQuery,
 } from '@zonofi/seller-rtk-store';
@@ -18,6 +21,8 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
   const [params] = useSearchParams();
   const erpBatchStatus = params?.get('status');
   const { theme } = useContext(ThemeContext);
+  const searchKey = useAppSelector(getSearchKey);
+  const appliedFilters = useAppSelector(getAppliedFilters);
 
   const [pageSize, setPageSize] = useState(20);
   const [pageNo, setPageNo] = useState(1);
@@ -150,16 +155,50 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
 
   useEffect(() => {
     if (uploadBatchId) {
+      const customerFirmName = appliedFilters?.listInputItem?.[
+        'Customer Firm Name'
+      ]
+        ?.filter((item) => {
+          return item?.selected;
+        })
+        ?.map((item) => item?.id?.toString());
+      const mapping_status = appliedFilters?.listInputItem?.['Sync Status']
+        ?.filter((item) => {
+          return item?.selected;
+        })
+        ?.map((item) => item?.id?.toString());
+      const transactionType = appliedFilters?.listInputItem?.[
+        'Transaction Type'
+      ]
+        ?.filter((item) => {
+          return item?.selected;
+        })
+        ?.map((item) => item?.id?.toString());
+
       getLedgerPreviewAPI({
         uploadBatchId: uploadBatchId,
         params: {
           entity: 'LEDGER_DETAILS',
           pageNo: pageNo,
           pageSize: pageSize,
+          searchKey,
+        },
+        body: {
+          in: {
+            customerFirmName,
+            mapping_status,
+            transactionType,
+          },
         },
       });
     }
-  }, [uploadBatchId, pageNo, pageSize]);
+  }, [
+    uploadBatchId,
+    pageNo,
+    pageSize,
+    searchKey,
+    appliedFilters?.listInputItem,
+  ]);
 
   useEffect(() => {
     if (updateRecordAPIResponse?.isSuccess) {
