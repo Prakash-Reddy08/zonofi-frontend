@@ -10,7 +10,7 @@ import {
 } from '@zonofi/zono-app';
 
 export interface TeamMemberComponentProps {
-  teamMembersData: any[];
+  selectedTeamMembersData: any[];
   renderMemberItem: ({
     item,
     index,
@@ -25,7 +25,7 @@ export interface TeamMemberComponentProps {
 }
 
 export const TeamMemberComponent: React.FC<TeamMemberComponentProps> = ({
-  teamMembersData,
+  selectedTeamMembersData,
   renderMemberItem,
   onSavePress,
   isSaveDisabled = false,
@@ -59,13 +59,14 @@ export const TeamMemberComponent: React.FC<TeamMemberComponentProps> = ({
 
       <View style={[globalStyles.pH16]}>
         <AssignComponent
-          data={teamMembersData}
+          data={selectedTeamMembersData}
           renderItem={({ item, index }) => renderMemberItem({ item, index })}
           title={Strings.ASSIGN_TEAM_MEMBER}
           selectButtonLabel={Strings.SELECT_TEAM_MEMBER}
           margintop={16}
           subTitle={'Select the team members to assign to this customer'}
           onSelectPress={onSelectMmeberPress}
+          onSelectTop={10}
         />
       </View>
 

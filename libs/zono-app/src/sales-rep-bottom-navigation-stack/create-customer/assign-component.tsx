@@ -17,6 +17,7 @@ interface AssignComponentProps {
   subTitle?: string;
   selectButtonLabel: string;
   margintop?: number;
+  onSelectTop?: number;
 }
 
 export const AssignComponent: React.FC<AssignComponentProps> = ({
@@ -27,6 +28,7 @@ export const AssignComponent: React.FC<AssignComponentProps> = ({
   subTitle,
   selectButtonLabel,
   margintop,
+  onSelectTop,
 }) => (
   <>
     <Text
@@ -62,7 +64,7 @@ export const AssignComponent: React.FC<AssignComponentProps> = ({
         globalStyles.flexRowAlCenterJcSpaceBetn,
         globalStyles.p16,
         globalStyles.borderRd12,
-        { backgroundColor: colors['lightTheme'].white },
+        { backgroundColor: colors['lightTheme'].white, marginTop: onSelectTop },
       ]}
     >
       <View style={[globalStyles.flexRowAlCenter]}>

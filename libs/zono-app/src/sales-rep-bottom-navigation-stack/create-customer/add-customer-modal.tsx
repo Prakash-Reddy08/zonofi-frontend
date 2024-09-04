@@ -1,7 +1,14 @@
-import { Ref, forwardRef, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Ref,
+  SetStateAction,
+  forwardRef,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { View } from 'react-native';
 import {
-  DivisionItem,
   dispatch,
   getSearchKey,
   getWorkspace,
@@ -56,6 +63,7 @@ export const AddCustomerModal = forwardRef(
     const [cfasData, setCfasData] = useState([]);
     const [cfaDivisionData, setCfaDivisionData] = useState<Location[]>([]);
     const [teamMemberData, setTeamMemeberData] = useState([]);
+    const [selectedTeamMemberData, SetSelectedTeamMemberData] = useState([]);
     const [loading, setLoading] = useState(false);
 
     const [newCustomerInfo, setNewCustomerInfo] = useState({
@@ -185,7 +193,22 @@ export const AddCustomerModal = forwardRef(
 
     useEffect(() => {
       if (fetchTeamMembersResponse.isSuccess && fetchTeamMembersResponse.data) {
-        setTeamMemeberData(fetchTeamMembersResponse.data);
+        const teamMemberData = fetchTeamMembersResponse.data;
+        if (!isEmpty(selectedTeamMemberData)) {
+          const updatedTeamData = teamMemberData?.map((teamItem) => {
+            const isSelected = selectedTeamMemberData.some(
+              (selectedTeamItem) => selectedTeamItem?.id === teamItem?.id
+            );
+            return {
+              ...teamItem,
+              selected: isSelected ? true : false,
+            };
+          });
+          selectedItemsRef.current.length = selectedTeamMemberData?.length ?? 0;
+          setTeamMemeberData(updatedTeamData);
+        } else {
+          setTeamMemeberData(teamMemberData);
+        }
       }
     }, [fetchTeamMembersResponse]);
 
@@ -237,8 +260,17 @@ export const AddCustomerModal = forwardRef(
     };
 
     const onRemovePress = (item: any) => {
-      const updatedData = cfaDivisionData.filter((cfa) => cfa?.id !== item?.id);
-      setCfaDivisionData(updatedData);
+      if (modalType === MODAL_TYPES.ADD_CUSTOMER) {
+        const updatedData = cfaDivisionData.filter(
+          (cfa) => cfa?.id !== item?.id
+        );
+        setCfaDivisionData(updatedData);
+      } else {
+        const updatedData = selectedTeamMemberData.filter(
+          (teamItem) => teamItem?.id !== item?.id
+        );
+        SetSelectedTeamMemberData(updatedData);
+      }
     };
 
     const onShowDivisionPress = (index: number) => {
@@ -251,30 +283,44 @@ export const AddCustomerModal = forwardRef(
     };
 
     const onItemPress = (id: string) => {
-      const updatedData = cfasData.map((item: any) =>
-        item.id === id ? { ...item, selected: !item.selected } : item
-      );
-      setCfasData(updatedData);
+      let updatedData: SetStateAction<any[]>;
+      if (modalType === MODAL_TYPES.CFA_DIVISION) {
+        updatedData = cfasData.map((item: any) =>
+          item.id === id ? { ...item, selected: !item.selected } : item
+        );
+        setCfasData(updatedData);
+      } else {
+        updatedData = teamMemberData.map((item: any) =>
+          item.id === id ? { ...item, selected: !item.selected } : item
+        );
+        setTeamMemeberData(updatedData);
+      }
       selectedItemsRef.current.length =
         updatedData.filter((item) => item.selected).length ?? 0;
     };
 
     const onAssignCfaPress = () => {
-      const updatedItems = cfasData.filter((item) => item.selected);
-      const updatedData = updatedItems.map((item: Location) => {
-        const uniqueDivisions = uniqBy(item.divisionData, 'id');
-        const divisionsWithAll = [
-          { name: Strings.ALL_DIVISIONS, id: '0', isSelected: false },
-          ...uniqueDivisions.map((subItem: any) => ({
-            ...subItem,
-            showDivision: false,
-            isSelected: false,
-          })),
-        ];
-        return { ...item, divisionData: divisionsWithAll };
-      });
-      setCfaDivisionData(updatedData);
-      setModalType(MODAL_TYPES.ADD_CUSTOMER);
+      if (modalType === MODAL_TYPES.CFA_DIVISION) {
+        const updatedItems = cfasData.filter((item) => item.selected);
+        const updatedData = updatedItems.map((item: Location) => {
+          const uniqueDivisions = uniqBy(item.divisionData, 'id');
+          const divisionsWithAll = [
+            { name: Strings.ALL_DIVISIONS, id: '0', isSelected: false },
+            ...uniqueDivisions.map((subItem: any) => ({
+              ...subItem,
+              showDivision: false,
+              isSelected: false,
+            })),
+          ];
+          return { ...item, divisionData: divisionsWithAll };
+        });
+        setCfaDivisionData(updatedData);
+        setModalType(MODAL_TYPES.ADD_CUSTOMER);
+      } else {
+        const updatedItems = teamMemberData.filter((item) => item.selected);
+        SetSelectedTeamMemberData(updatedItems);
+        setModalType(MODAL_TYPES.TEAM_MEMBER);
+      }
     };
 
     const onAddCustomer = () => {
@@ -384,7 +430,7 @@ export const AddCustomerModal = forwardRef(
               onLeftPress={() => {
                 selectedItemsRef.current.length = 0;
                 setTeamMemeberData([]);
-                setModalType(MODAL_TYPES.ADD_CUSTOMER);
+                setModalType(MODAL_TYPES.TEAM_MEMBER);
               }}
               renderAllItem={({ item, index }) => (
                 <CfaItemView
@@ -428,9 +474,21 @@ export const AddCustomerModal = forwardRef(
         case MODAL_TYPES.TEAM_MEMBER:
           return (
             <TeamMemberComponent
-              teamMembersData={[]}
+              selectedTeamMembersData={selectedTeamMemberData}
               onSavePress={() => {}}
-              renderMemberItem={({ item, index }) => <></>}
+              renderMemberItem={({ item, index }) => (
+                <CfaItemView
+                  item={item}
+                  index={index}
+                  onItemPress={onItemPress}
+                  isLast={index === selectedTeamMemberData?.length - 1}
+                  type={modalType}
+                  requireCheckbox={false}
+                  isDisabled
+                  requireRemove
+                  onRemovePress={onRemovePress}
+                />
+              )}
               onSelectMmeberPress={() =>
                 setModalType(MODAL_TYPES.SELECT_MEMBER)
               }
@@ -446,9 +504,13 @@ export const AddCustomerModal = forwardRef(
         ref={ref}
         snapPoints={snapPoints}
         onBackdropPress={() => {
-          setCfaDivisionData([]);
-          dispatch(updateSelectedCfaDivisionDetails([]));
-          setModalType(MODAL_TYPES.ADD_CUSTOMER);
+          if (modalType === MODAL_TYPES.ADD_CUSTOMER) {
+            return;
+          } else {
+            setCfaDivisionData([]);
+            dispatch(updateSelectedCfaDivisionDetails([]));
+            setModalType(MODAL_TYPES.ADD_CUSTOMER);
+          }
         }}
         topInset={statusBarHeight}
         activeOffsetY={activeOffsetY}

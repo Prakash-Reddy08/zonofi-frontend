@@ -16,9 +16,13 @@ import { camelCase, startCase } from 'lodash';
 interface CfaItemViewProps {
   item: any;
   index: number;
-  onItemPress: (id: string) => void;
+  onItemPress?: (id: string) => void;
   isLast?: boolean;
   type?: string;
+  requireCheckbox?: boolean;
+  isDisabled?: boolean;
+  requireRemove?: boolean;
+  onRemovePress?: (item: any) => void;
 }
 
 export const CfaItemView: React.FC<CfaItemViewProps> = ({
@@ -27,6 +31,10 @@ export const CfaItemView: React.FC<CfaItemViewProps> = ({
   onItemPress,
   isLast,
   type = MODAL_TYPES.CFA_DIVISION,
+  requireCheckbox = true,
+  isDisabled = false,
+  requireRemove = false,
+  onRemovePress,
 }) => {
   const backGrounds = colors.lightTheme.avatarRandomColors;
   const bgColor = backGrounds[hash(item?.id, backGrounds.length)];
@@ -40,7 +48,7 @@ export const CfaItemView: React.FC<CfaItemViewProps> = ({
         { backgroundColor: colors['lightTheme'].white },
       ]}
       onPress={() => onItemPress(item?.id)}
-      disabled={item.disabledCFA}
+      disabled={isDisabled || item.disabledCFA}
     >
       <View
         style={[
@@ -78,6 +86,7 @@ export const CfaItemView: React.FC<CfaItemViewProps> = ({
               <Text
                 style={[
                   globalStyles.ttHovesMedium12,
+                  globalStyles.mV2,
                   { color: colors['lightTheme'].textPrimaryGrey },
                 ]}
               >
@@ -93,28 +102,42 @@ export const CfaItemView: React.FC<CfaItemViewProps> = ({
             >
               {type === MODAL_TYPES.CFA_DIVISION
                 ? `${item?.numberOfDivisions} ${Strings.DIVISIONS}`
-                : `${item?.userType} ${startCase(camelCase(item?.userRole))}`}
+                : `${item?.userType} ${Strings.DOT_SEPERATOR_M} ${startCase(
+                    camelCase(item?.userRole)
+                  )}`}
             </Text>
           </View>
         </View>
-        <Icon
-          type={'material-community'}
-          name={
-            item?.disabledCFA
-              ? 'checkbox-marked-circle'
-              : item?.selected
-              ? 'checkbox-marked-circle'
-              : 'checkbox-blank-circle-outline'
-          }
-          size={20}
-          color={
-            item?.disabledCFA
-              ? colors['lightTheme'].textSecondaryGRey
-              : item?.selected
-              ? colors['lightTheme'].brandiesBlue
-              : colors['lightTheme'].textSecondaryGRey
-          }
-        />
+        {requireRemove && (
+          <TouchableOpacity
+            activeOpacity={0.7}
+            hitSlop={{ top: 5, left: 5, right: 5, bottom: 5 }}
+            onPress={() => onRemovePress?.(item)}
+          >
+            <SVGS.RemoveThread />
+          </TouchableOpacity>
+        )}
+
+        {requireCheckbox && (
+          <Icon
+            type={'material-community'}
+            name={
+              item?.disabledCFA
+                ? 'checkbox-marked-circle'
+                : item?.selected
+                ? 'checkbox-marked-circle'
+                : 'checkbox-blank-circle-outline'
+            }
+            size={20}
+            color={
+              item?.disabledCFA
+                ? colors['lightTheme'].textSecondaryGRey
+                : item?.selected
+                ? colors['lightTheme'].brandiesBlue
+                : colors['lightTheme'].textSecondaryGRey
+            }
+          />
+        )}
       </View>
       <Divider
         style={[
