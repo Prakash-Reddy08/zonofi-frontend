@@ -22,7 +22,7 @@ import { LatestOrderCard } from './latest-order-card';
 import _ from 'lodash';
 import { EmptyStateView, ListShimmerLoader, Toast } from '../common';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { InvoiceDownloadModal } from '../order-stack';
+// import { InvoiceDownloadModal } from '../order-stack';
 import { SVGS } from '../assets';
 import { FlashList } from '@shopify/flash-list/src';
 import { Strings, ZONOAPPROUTES } from '../constants';
@@ -230,7 +230,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
       };
     }, [])
   );
-  
+
   const onOrderDownload = (item: OrderData) => {
     setSelectedOrder({
       id: item?.id?.toString(),
@@ -326,14 +326,14 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
           }
         />
       )}
-      <InvoiceDownloadModal
+      {/* <InvoiceDownloadModal
         ref={downloadInvoiceModalRef}
         invoices={selectedOrder?.invoices}
         orderNo={selectedOrder?.refNumber}
         variant={'order'}
         selectedId={selectedOrder?.id}
         summaryFileName={selectedOrder?.refNumber}
-      />
+      /> */}
       <Toast />
     </React.Fragment>
   );

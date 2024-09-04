@@ -65,3 +65,4 @@ export * from './upload-media-modal';
 export * from './text';
 export * from './divider';
 export * from './below-tab-header';
+export * from './download-view';
