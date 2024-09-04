@@ -359,8 +359,8 @@ export const OrderDetailsScreen: React.FC = () => {
   }
 
   if (
-    (data === undefined && fetchOrderResponse?.isSuccess) ||
-    fetchPoFileResponse?.isSuccess
+    data === undefined &&
+    (fetchOrderResponse?.isSuccess || fetchPoFileResponse?.isSuccess)
   ) {
     return <OrderDetailsEmptyCart />;
   }
