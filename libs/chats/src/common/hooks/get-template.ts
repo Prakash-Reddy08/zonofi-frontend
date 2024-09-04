@@ -263,6 +263,7 @@ const TemplateTypeButtonsMap: Record<TemplateKeys, TemplateButtonKeys[]> = {
   price_list: [],
   payment_received: ['confirm_payment', 'reject_payment'],
   unknown: [],
+  campaign: [],
 };
 
 const getTextTemplate = (text: string): MsgTemplate => {
@@ -799,6 +800,8 @@ const getTemplateKey = (status: string): TemplateKeys => {
       return 'invoice_list';
     case MessageType.PRICE_LIST.toLowerCase():
       return 'price_list';
+    case MessageType.CAMPAIGN.toLowerCase():
+      return 'campaign';
     default:
       return 'unknown';
   }
