@@ -8,9 +8,9 @@ module.exports = {
       libraryName === '@zonofi/seller-rtk-store' ||
       libraryName === '@zonofi/shared'
     ) {
-      return { ...libraryConfig, eager: false };
+      return { ...libraryConfig, eager: false, singleton: false };
     }
 
-    return { ...libraryConfig };
+    return { ...libraryConfig, singleton: false };
   },
 };
