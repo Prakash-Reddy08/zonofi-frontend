@@ -160,7 +160,7 @@ export const QRImageView: React.FC<QRImageViewProps> = ({
             {item.filename}
           </Text>
 
-          {/* <TouchableOpacity
+          <TouchableOpacity
             activeOpacity={0.7}
             onPress={() => onManagePress(item)}
           >
@@ -174,7 +174,7 @@ export const QRImageView: React.FC<QRImageViewProps> = ({
             >
               {Strings.MANAGE}
             </Text>
-          </TouchableOpacity> */}
+          </TouchableOpacity>
         </View>
       </Animated.View>
     </View>

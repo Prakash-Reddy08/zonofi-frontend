@@ -22,7 +22,7 @@ import {
   MessageType,
   OrderImportSourceEnum,
 } from '@zonofi/seller-rtk-store';
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import {
   AllInclusiveTable,
   LoadingSpinner,

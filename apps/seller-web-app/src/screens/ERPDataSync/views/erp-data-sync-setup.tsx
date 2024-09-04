@@ -89,7 +89,7 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
                     <span style={theme.fontConfig.semiBold}>Upload file</span>
                     <span style={theme.fontConfig.regular}>
                       Upload {selectedErp === 'tally' ? 'XML' : 'CSV'} file to
-                      process it
+                      process it.
                     </span>
                   </div>
                   {selectedType === 'upload' && (
@@ -100,18 +100,22 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
                   )}
                 </div>
                 <div
-                  className={`erp-data-sync-type-box erp-data-sync-disabled ${
+                  className={`erp-data-sync-type-box ${
                     selectedType === 'setup' && 'erp-data-sync-type-active'
                   }`}
                   onClick={() => false && setSelectedType('setup')}
                 >
-                  <img src={Z_SVGS.SettingsBlue} />
+                  <img
+                    src={Z_SVGS.SettingsBlue}
+                    className="erp-data-sync-disabled"
+                  />
                   <div className="erp-data-type-box-text">
                     <span style={theme.fontConfig.semiBold}>
-                      Setup integration
+                      Setup integration{' '}
+                      <span className="erp-data-coming-soon">COMING SOON</span>
                     </span>
                     <span style={theme.fontConfig.regular}>
-                      Download plugin to install in your ERP
+                      Download plugin to install in your ERP.
                     </span>
                   </div>
                   {selectedType === 'setup' && (
@@ -181,7 +185,8 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
                         style={theme.fontConfig.italic}
                         className="erp-data-sync-upload-box-subtitle"
                       >
-                        {selectedErp === 'tally' ? 'XML' : 'CSV'} file is supported.
+                        {selectedErp === 'tally' ? 'XML' : 'CSV'} file is
+                        supported.
                       </span>
                     </>
                   )}

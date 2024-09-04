@@ -1,6 +1,8 @@
 import { ProductVariants } from '../products/model';
 
 export type PriceListResponse = PriceListItem;
+export type PriceListSearchResponse = Record<any,any>;
+
 export interface PriceListItem {
   pricing: Pricing[];
   startRecord: number;
@@ -56,6 +58,15 @@ export interface PriceListRequest {
   criteria?: string[];
   status?: string;
 }
+
+export interface PriceListSearchRequest {
+  sellerWorkspaceId: string;
+  workspaceId?: string;
+  
+  customerId: string;
+  productVariantIds?: string[]
+}
+
 
 export interface FormRequest {
   name: string;

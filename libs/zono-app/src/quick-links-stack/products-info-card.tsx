@@ -19,8 +19,8 @@ import {
   OrderEditActionType,
   ProductCardType,
 } from '../types';
-import { isEmpty, startCase, camelCase } from 'lodash';
-import { AddToOrder } from '../chat-stack';
+import { startCase, camelCase } from 'lodash';
+import { AddToOrder } from '../order-stack';
 import { SVGS } from '../assets';
 import { Divider } from 'react-native-paper';
 
@@ -43,7 +43,6 @@ interface ProductsInfoCardProps {
   screen?: string;
   onProductItemPress?: (item: ProductVariants) => void;
   requiredThirdSection?: React.ReactNode;
-  cfaId?: string;
 }
 const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   item,
@@ -60,14 +59,8 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   screen = '',
   onProductItemPress,
   requiredThirdSection,
-  cfaId: currentCfaId,
 }) => {
   const CategoryList = useAppSelector(getCategoriesList);
-  const cfaId = currentCfaId || item?.cfas[0]?.cfaId || '';
-  const isActiveForOrder =
-    item?.isActiveForOrderCfaIds && !isEmpty(cfaId)
-      ? item?.isActiveForOrderCfaIds?.includes(cfaId)
-      : true;
   const allSelectedItems = useAppSelector(getAllSelectedItems);
   const isSelected = allSelectedItems.some(
     (selectedItem) => selectedItem.id === item.id
@@ -76,17 +69,17 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   const isAddToCart = useMemo(
     () =>
       !isHideAddToCartOrOrder &&
-      isActiveForOrder &&
+      !item?.isLocked &&
       type === ProductCardType.PRODUCT,
-    [isActiveForOrder, isHideAddToCartOrOrder, type]
+    [isHideAddToCartOrOrder, item?.isLocked, type]
   );
 
   const isAddToOrder = useMemo(
     () =>
       !isHideAddToCartOrOrder &&
-      isActiveForOrder &&
+      !item?.isLocked &&
       type === ProductCardType.ORDER,
-    [isActiveForOrder, isHideAddToCartOrOrder, type]
+    [isHideAddToCartOrOrder, item?.isLocked, type]
   );
 
   const ProductsInfoCardData = () => {
@@ -146,7 +139,11 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                   ? titleTruncate(startCase(camelCase(item.name)), 40)
                   : startCase(camelCase(item.name))}
               </Text>
-              {!isActiveForOrder && <SVGS.LockIcon />}
+              {item?.isLocked && (
+                <View style={[globalStyles.mL5]}>
+                  <SVGS.LockIcon />
+                </View>
+              )}
             </View>
           </View>
         }

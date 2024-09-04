@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import {
   getCurrentChannel,
   getUserData,
@@ -6,21 +7,21 @@ import {
   store,
   getWorkspaceId,
   getSelectedPrincipalAccount,
-  getSelectedThreadCustomer,
 } from '@zonofi/seller-rtk-store';
+import { titleTruncate } from '@zonofi/common';
 import { isEmpty, isNull } from 'lodash';
-import { useMemo } from 'react';
+
+const EMPTY_CUSTOMER_THREAD_MESSAGE =
+  'This is very beginning conversation with your buyer. Only two of you are in the Conversation.';
+
+const EMPTY_CHANNEL_MESSAGE = 'This is the very beginning of the channel.';
+
+const EMPTY_THREAD_MESSAGE =
+  'This is very beginning of the conversation in this group. Only X members are in this group.';
 
 export const useGetCurrentChannelData = () => {
   const channel = useAppSelector(getCurrentChannel);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const selectedCustomer = useAppSelector(getSelectedThreadCustomer);
-
-  const locked = !(selectedCustomer?.data
-    ? selectedCustomer?.data?.isActive === 1
-      ? true
-      : false
-    : true);
 
   const uuid = getUserData(store.getState()).id;
   const workspaceId = getWorkspaceId(store.getState());
@@ -36,6 +37,7 @@ export const useGetCurrentChannelData = () => {
     isActive,
     emojiId,
     sellerWorkspaceId,
+    isLockedCustomer,
   } = channel || {};
   const customerTeamMembers = customers
     .flatMap((x) => x.team)
@@ -56,11 +58,15 @@ export const useGetCurrentChannelData = () => {
   const channelMembersNames = channelMembers
     .filter((x) => !isNull(x))
     .join(', ');
+
   const channelMembersCount = `${
-    customer ? `${customer.distributorCode} · ` : ''
+    customer
+      ? `${titleTruncate(customer?.distributorCode as string, 30)} · `
+      : ''
   }${channelMembers.length} Members`;
 
   const isChannel = !type?.includes('TH');
+  const isCustomerThread = type === ChannelTypeEnum.CUSTOMERTHREAD;
   const isApp = type === ChannelTypeEnum.APP;
   const isMyIssue = type === ChannelTypeEnum.ISSUETHREAD && uuid === ownerId;
   const isClosedThread = type === ChannelTypeEnum.ISSUETHREAD && !isActive;
@@ -92,6 +98,13 @@ export const useGetCurrentChannelData = () => {
     sellerWorkspaceId:
       sellerWorkspaceId ||
       selectedPrincipal?.principalWorkspaceId ||
-      workspaceId,locked
+      workspaceId,
+    locked: isLockedCustomer,
+    isCustomerThread,
+    emptyChannelMessage: isChannel
+      ? EMPTY_CHANNEL_MESSAGE
+      : isCustomerThread
+      ? EMPTY_CUSTOMER_THREAD_MESSAGE
+      : EMPTY_THREAD_MESSAGE.replace('X', channelMembersCount.toString()),
   };
 };

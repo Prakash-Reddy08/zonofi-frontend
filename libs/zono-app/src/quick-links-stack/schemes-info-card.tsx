@@ -7,11 +7,10 @@ import { Strings } from '../constants';
 import { Scheme } from '@zonofi/seller-rtk-store';
 import { SchemeTypes, Status } from '../types';
 import { getSchemeStartEndDates, getSchemeStatusConfig } from '../helpers';
-import { AddToCart, Text } from '../common';
+import { AddToCart, Divider, Text } from '../common';
 import moment from 'moment';
 import { PromotionTag } from '../cart-stack';
 import _ from 'lodash';
-import Divider from '../common/divider';
 
 interface SchemesInfoCardProps {
   schemeItem: Scheme;

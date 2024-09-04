@@ -37,6 +37,7 @@ import {
   isWeb,
   noIntentTemplateSchema,
   NoIntentTemplate,
+  textSchema,
 } from '@zonofi/common';
 import moment from 'moment';
 import { isArray, isEmpty, isUndefined } from 'lodash';
@@ -259,7 +260,7 @@ const getTextTemplate = (text: string): MsgTemplate => {
   return {
     text: {
       params: [],
-      components: [{ type: 'BODY', text: text.split('/n').join('\n') }],
+      components: [{ type: 'BODY', text: text }],
     },
   };
 };
@@ -279,8 +280,8 @@ const getUnknownTemplate = (text: string): MsgTemplate => {
 const getNoIntentTemplate = (
   url: string,
   type: 'document' | 'image',
-  filename: string,
-  text: string
+  text: string,
+  filename?: string
 ): MsgTemplate => {
   return {
     media: {
@@ -814,9 +815,10 @@ export const useGetTemplateFromData = (
   envelope: MessageEnvelope
 ): { template: MsgTemplate; buttons: TemplateButtons[] } => {
   const { message } = envelope || {};
+
   const {
     template: originalTemplate = {},
-    text = '',
+    text: msgText = '',
     data,
     type,
     media = [],
@@ -829,6 +831,7 @@ export const useGetTemplateFromData = (
   const channel = useAppSelector(getCurrentChannel);
   const { channelName, customerId } = channel;
 
+  const text = textSchema.safeParse(msgText).success ? msgText : '';
   const msgData = data as any;
   const msgCustomerId = msgData?.inviteId || inviteId || customerId || '';
 
@@ -894,7 +897,7 @@ export const useGetTemplateFromData = (
       )?.[0];
       const { caption, filename, url } = currentTemplate?.[1] || {};
       const type = currentTemplate?.[0] === 'document' ? 'document' : 'image';
-      const temp = getNoIntentTemplate(url, type, filename, caption);
+      const temp = getNoIntentTemplate(url, type, caption, filename);
       return { template: temp, buttons: [] };
     }
     const mediaLink = media?.[0]?.cUrl;

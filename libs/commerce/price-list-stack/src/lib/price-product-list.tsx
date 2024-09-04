@@ -526,6 +526,9 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
               setActiveRow(index);
               setActiveInputType('price');
             }}
+            inputFieldProps={{
+              autoComplete: 'off',
+            }}
           />
         ),
         marginPrice: (
@@ -552,6 +555,9 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
             onFocus={() => {
               setActiveRow(index);
               setActiveInputType('margin');
+            }}
+            inputFieldProps={{
+              autoComplete: 'off',
             }}
           />
         ),

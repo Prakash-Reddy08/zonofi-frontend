@@ -54,7 +54,7 @@
 
     &__textarea {
       padding: 8px 14px;
-      border-radius: 20px;
+      border-radius: 8px;
       box-shadow: none;
       box-sizing: border-box;
       border: none;
@@ -63,7 +63,8 @@
       outline: none;
       vertical-align: middle;
       overflow-y: scroll;
-      max-height: 5em;
+      max-height: 8em;
+      min-height: 1.2em;
 
       &::placeholder {
         color: #bfc0c2;

@@ -1,14 +1,9 @@
 import React from 'react';
 import { Avatar } from '../avatar';
-import {
-  EMPTY_CHANNEL_MESSAGE,
-  EMPTY_THREAD_MESSAGE,
-  chatStyles,
-  useGetCurrentChannelData,
-} from '../../common';
+import { chatStyles, useGetCurrentChannelData } from '../../common';
 
 export const EmptyConversationView: React.FC = () => {
-  const { channelId, channelName, isChannel, emojiId } =
+  const { channelId, channelName, emojiId, emptyChannelMessage } =
     useGetCurrentChannelData();
 
   return (
@@ -21,9 +16,7 @@ export const EmptyConversationView: React.FC = () => {
         emojiId={emojiId}
       />
       <div style={chatStyles.fontSemiBold20Primary}>{channelName}</div>
-      <div style={chatStyles.fontRegular16Secondary}>
-        {isChannel ? EMPTY_CHANNEL_MESSAGE : EMPTY_THREAD_MESSAGE}
-      </div>
+      <div style={chatStyles.fontRegular16Secondary}>{emptyChannelMessage}</div>
     </div>
   );
 };

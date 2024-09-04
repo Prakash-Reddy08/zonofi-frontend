@@ -17,7 +17,29 @@ export interface BulkImportDataRequest {
 
 export interface BulkImportDataResponse {
   records: BulkImportDataRecord[];
+  mappingStatusAndCounts?: {
+    EXISTING: number;
+    MAPPING_FOUND: number;
+    MAPPED_PARTIALLY: number;
+    MAPPING_NOT_FOUND: number;
+    null: number;
+  };
+  id: string;
+  createdAt: string;
+  updatedAt: string;
   totalRecords: number;
+  processedRecords: number;
+  notProcessedRecords: number;
+  failedRecords: number;
+  successfulRecords: number;
+  status: string;
+  entity: string;
+  companyCode: string;
+  workspaceId: string;
+  reprocessCount: number;
+  fileName: string;
+  parentUploadBatches: any;
+  erpSyncBatchId: string;
   startRecord: number;
   endRecord: number;
 }
@@ -88,6 +110,8 @@ export interface BulkImportDataRecord {
   customerDetails_gstin: string;
   customerDetails_name: string;
   mapping_status: BulkRecordMappingStatus;
+  original_mapping_status: BulkRecordMappingStatus;
+  // original_mapping_criteria: string;
 
   isActive: boolean;
   customerDetails: any;
@@ -166,6 +190,20 @@ export interface BulkImportDataRecord {
   divisionCode: any;
   itemList: any;
   customerName: string;
+
+  customerCode: any;
+  transactionType: string;
+  transactionAmount: string;
+  transactionDate: string;
+  transactionReferenceCode: string;
+
+  erpOrderNumber: any;
+  customerFirmName: string;
+  clearingDocNumber: any;
+  docNumberAmountClearedList: string;
+  invoiceReferenceNumber: any;
+  clearingDate: any;
+  chequeReferenceNumber: any;
 }
 
 export interface ERPMappingSuggested {

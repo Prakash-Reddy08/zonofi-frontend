@@ -491,6 +491,7 @@ export type OrderStackParamList = {
     orderId: string;
     customerId?: string;
     fromDaybook?: boolean;
+    fromCreateOrder?: boolean;
   };
   TrackPODetailsScreen: { id: string };
   ReorderSuccessScreen: { skuCount: string };
@@ -718,6 +719,8 @@ export type SellerActionStackParamList = {
     file?: {
       uri: string;
       type: string;
+      size: number;
+      name: string;
     };
   };
   PaymentRequestScreen: { initialPage?: number };
@@ -739,6 +742,9 @@ export type SellerActionStackParamList = {
     fileSource: string;
     contentType: string;
   };
+  SendLedgerScreen: undefined;
+  SendCampaignScreen: undefined;
+  CreateNewCampaignScreen: undefined;
 };
 
 /**

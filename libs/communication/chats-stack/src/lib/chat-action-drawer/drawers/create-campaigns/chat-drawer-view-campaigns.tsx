@@ -189,7 +189,7 @@ export const ChatDrawerForViewCampaign: React.FC<
       />
       <div className="campaigns-list-container">
         {campaignsResponse?.isLoading || campaignsResponse?.isFetching ? (
-          <TableSkeleton columnCount={5} height={'90vh'} />
+          <TableSkeleton columnCount={5} />
         ) : (
           <AllInclusiveTable
             columns={columns}

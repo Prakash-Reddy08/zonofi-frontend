@@ -100,7 +100,10 @@ import {
   bulkInvoiceUploadConfig,
   principalReportsConfig,
   customerReportsConfig,
-  cfaReportsConfig
+  cfaReportsConfig,
+  cfaOrderReportConfig,
+  customerOrderReportConfig,
+  schedulerConfig,
 } from './configs';
 import { ColumnConfig, ColumnKey, TableKey } from './model';
 import { zoeyDraftListConfig } from './configs/zoey-ai/draft-list-config';
@@ -228,6 +231,9 @@ export const initialTableConfigState: TableConfig = {
     principalReports: principalReportsConfig,
     cfaReports: cfaReportsConfig,
     customerReports: customerReportsConfig,
+    customerOrderReport: customerOrderReportConfig,
+    cfaOrderReport: cfaOrderReportConfig,
+    scheduler: schedulerConfig,
   },
 };
 
