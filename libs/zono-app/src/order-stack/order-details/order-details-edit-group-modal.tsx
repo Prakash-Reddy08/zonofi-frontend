@@ -42,7 +42,6 @@ interface OrderDetailsEditModalGroupProps {
   ) => void;
   getOrder: () => void;
   orderId: string;
-  customerId?: string;
 }
 
 export const OrderDetailsEditModalGroup = forwardRef(
@@ -64,7 +63,6 @@ export const OrderDetailsEditModalGroup = forwardRef(
       onApplyDiscount,
       getOrder,
       orderId,
-      customerId,
     } = props;
 
     const searchRef = React.useRef<BottomSheetModal>(null);
@@ -128,8 +126,8 @@ export const OrderDetailsEditModalGroup = forwardRef(
         <OrderDownloadModal
           ref={downloadRef}
           orderId={orderId}
-          refOrderNumber={orderSummary.orderNumber || '<Not Available>'}
-          customerId={customerId}
+          refOrderNumber={orderSummary?.orderNumber || '<Not Available>'}
+          customerId={orderSummary?.customerId}
         />
         <ReorderModal bottomSheetModalRef={reorderRef} />
         <StatusHistoryModal
