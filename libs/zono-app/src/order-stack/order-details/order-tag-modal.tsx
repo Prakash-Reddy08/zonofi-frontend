@@ -313,7 +313,7 @@ export const OrderTagModal = React.forwardRef(
               </TouchableOpacity>
             </View>
             <AnimatedSearchBar
-              placeholder={Strings.SEARCH}
+              placeholder={Strings.TAG_SEARCH}
               showSearchIcon={false}
               hideCancel={true}
               onCrossIconPress={onClearSearch}
@@ -340,7 +340,10 @@ export const OrderTagModal = React.forwardRef(
               {searchedSelectedTags.map((tag) => {
                 return getTagItem(tag, true, onUnSelectTag);
               })}
-              <Divider />
+              {!!searchedSelectedTags.length &&
+                !!searchedUnSelectedTags.length && (
+                  <Divider style={[globalStyles.divider, globalStyles.mV16]} />
+                )}
               {searchedUnSelectedTags.map((tag) => {
                 return getTagItem(tag, false, onSelectTag);
               })}

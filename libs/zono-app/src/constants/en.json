@@ -462,6 +462,7 @@
   "LOCK_SCREEN_MESSAGE": "Your account has been locked due to maximum number of incorrect attempts. Kindly retry after",
   "MINUTES": "minutes.",
   "SEARCH": "Search ",
+  "TAG_SEARCH": "Search or create tags",
   "MFA_CANNOT_LOGIN": "You cannot login. MFA is enabled but both communication channels are not present",
   "WELCOME_X": "Welcome, X!",
   "CONNECTED_PRINCIPALS": "Connected Principals",
