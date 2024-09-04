@@ -118,13 +118,14 @@ export const AddThreadMembers: React.FC<AddThreadMembersProps> = ({
         <div
           style={{
             display: 'flex',
-            flexDirection: 'column',
             gap: 15,
             overflow: 'hidden',
             flex: 1,
           }}
         >
-          <MessageTemplate envelope={envelope} />
+          <div>
+            <MessageTemplate envelope={envelope} />
+          </div>
           <AddMembers
             variant="thread"
             selectedType={selectedType}
