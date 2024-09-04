@@ -3,9 +3,10 @@ import { ThemeContext } from '@zonofi/shared';
 import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import { ZoeyActionButton } from '../../zoey-components';
 import './zoey-reminder-card.scss';
+import { MessageType} from '@zonofi/common'
 import {
   dispatch,
-  MessageType,
+
   updateActiveZoAIMessageData,
   updateZoeyOrderStatus,
   updateZoeyScreen,

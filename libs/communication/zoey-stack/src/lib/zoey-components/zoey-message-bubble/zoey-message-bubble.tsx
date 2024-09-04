@@ -1,7 +1,7 @@
 import React, { useContext, useMemo } from 'react';
 import './zoey-message-bubble.scss';
 import { ThemeContext } from '@zonofi/shared';
-import { MessageType } from '@zonofi/seller-rtk-store';
+import { MessageType } from '@zonofi/common';
 import { ZoeyReminderCard } from '../zoey-reminder-card/zoey-reminder-card';
 import _ from 'lodash';
 import { displayDateTime, MessagePayload } from '@zonofi/common';
