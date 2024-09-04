@@ -3,7 +3,6 @@ import React, { Ref, forwardRef } from 'react';
 import {
   ComOrderData,
   ComOrderDataLine,
-  OrderInvoice,
   ProductVariants,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -20,19 +19,12 @@ import {
 import { AddOrderDiscountModal } from './add-order-discount-modal';
 import { AddProductToOrderModal } from './add-product-to-order-modal';
 import { OrderLineDetailModal } from './order-line-detail-modal';
-import { InvoiceDownloadModal } from '../../quick-links-stack';
 import { OrderSummaryModal } from './order-summary-modal';
 import { OrderTagModal } from './order-tag-modal';
+import { OrderDownloadModal } from './order-download-modal';
 
 interface OrderDetailsEditModalGroupProps {
-  //order download related props
-  variant: 'order' | 'po';
   status?: string;
-  downloadId: string;
-  invoices: OrderInvoice[];
-  orderNumber: string;
-  orderFileName: string;
-
   modalType: AddProductToOrderModalType;
   orderLines: ComOrderDataLine[];
   onSave: (updatedLine: ComOrderDataLine, isPriceUpdated?: boolean) => void;
@@ -50,6 +42,7 @@ interface OrderDetailsEditModalGroupProps {
   ) => void;
   getOrder: () => void;
   orderId: string;
+  customerId?: string;
 }
 
 export const OrderDetailsEditModalGroup = forwardRef(
@@ -58,12 +51,7 @@ export const OrderDetailsEditModalGroup = forwardRef(
     ref: Ref<OrderDetailsEditModalGroupRefObject>
   ) => {
     const {
-      variant,
       status,
-      downloadId,
-      invoices,
-      orderNumber,
-      orderFileName,
       modalType,
       orderLines,
       onSave,
@@ -76,6 +64,7 @@ export const OrderDetailsEditModalGroup = forwardRef(
       onApplyDiscount,
       getOrder,
       orderId,
+      customerId,
     } = props;
 
     const searchRef = React.useRef<BottomSheetModal>(null);
@@ -136,16 +125,11 @@ export const OrderDetailsEditModalGroup = forwardRef(
           data={selectedLine}
           orderSummary={orderSummary}
         />
-        <InvoiceDownloadModal
+        <OrderDownloadModal
           ref={downloadRef}
-          invoices={invoices.map(({ invoiceId, invoiceNumber }) => ({
-            invoiceId,
-            docNumber: invoiceNumber,
-          }))}
-          // orderNo={orderNumber}
-          // summaryFileName={orderFileName}
-          // variant={variant}
-          // selectedId={downloadId}
+          orderId={orderId}
+          refOrderNumber={orderSummary.orderNumber || '<Not Available>'}
+          customerId={customerId}
         />
         <ReorderModal bottomSheetModalRef={reorderRef} />
         <StatusHistoryModal

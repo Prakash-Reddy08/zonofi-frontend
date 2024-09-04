@@ -1,29 +1,18 @@
 import {
-  BottomSheetModal,
   BottomSheetView,
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
-import React, { forwardRef, Ref, useMemo } from 'react';
-import { colors, globalStyles } from '../styles';
-import {
-  TouchableOpacity,
-  View,
-  Text,
-  FlatList,
-  ActivityIndicator,
-} from 'react-native';
-import Icon from 'react-native-easy-icon';
-import { ACTUAL_WIDTH, Strings } from '../constants';
-import { Divider } from 'react-native-paper';
-import ReactNativeBlobUtil from 'react-native-blob-util';
-import { useDownloadFile } from '../hooks';
+import { forwardRef, RefObject, useMemo } from 'react';
+import { globalStyles } from '../styles';
+import { Strings } from '../constants';
+import { DownloadFileUrlData } from '../hooks';
 import {
   getSelectedPrincipalAccount,
   getWorkspaceId,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import _ from 'lodash';
-import { BottomSheetModalWrapper } from '../common';
+import { BottomSheetModalWrapper, DownloadView } from '../common';
+import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 
 interface DownloadInvoice {
   invoiceId: string;
@@ -36,7 +25,11 @@ interface InvoiceDownloadModalProps {
 }
 
 export const InvoiceDownloadModal = forwardRef(
-  (props: InvoiceDownloadModalProps, ref: Ref<BottomSheetModal>) => {
+  (
+    props: InvoiceDownloadModalProps,
+    ref: RefObject<BottomSheetModalMethods>
+  ) => {
+    const { invoices, onClose: onCloseModal } = props;
     const snapPoints = useMemo(() => ['CONTENT_HEIGHT'], []);
     const {
       animatedHandleHeight,
@@ -45,10 +38,36 @@ export const InvoiceDownloadModal = forwardRef(
       handleContentLayout,
     } = useBottomSheetDynamicSnapPoints(snapPoints);
 
+    const workspaceId = useAppSelector(getWorkspaceId);
+    const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+    const sellerWorkspaceId =
+      selectedPrincipal?.principalWorkspaceId || workspaceId;
+
     const onClose = () => {
       ref?.current?.close();
-      props?.onClose?.();
+      onCloseModal?.();
     };
+
+    const data = invoices.map(({ invoiceId, docNumber }) => ({
+      id: invoiceId,
+      itemName: docNumber,
+    }));
+
+    const generateDownloadPayload = (invoiceId: string, docNumber: string) =>
+      ({
+        url: `invoiceservice/invoices/download/${sellerWorkspaceId}?sellerWorkspaceId=${sellerWorkspaceId}`,
+        filename: docNumber,
+        method: 'POST',
+        body: {
+          invoiceIds: [invoiceId],
+          downloadType: 'AIOCD',
+          downloadFormat: 'text/csv',
+          includeHeaders: true,
+          includePayment: true,
+          startDate: '',
+          endDate: '',
+        },
+      } as DownloadFileUrlData);
 
     return (
       <BottomSheetModalWrapper
@@ -63,165 +82,14 @@ export const InvoiceDownloadModal = forwardRef(
           onLayout={handleContentLayout}
           style={[globalStyles.flex1]}
         >
-          <InvoiceDownloadView onClose={onClose} {...props} />
+          <DownloadView
+            title={Strings.SAVE_X.replace('X', Strings.INVOICES)}
+            data={data}
+            generateDownloadPayload={generateDownloadPayload}
+            onClose={onClose}
+          />
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
   }
 );
-
-interface InvoiceDownloadViewProps extends InvoiceDownloadModalProps {
-  onClose: () => void;
-}
-
-const InvoiceDownloadView: React.FC<InvoiceDownloadViewProps> = ({
-  onClose,
-  invoices,
-}) => {
-  return (
-    <View
-      style={[
-        globalStyles.pV12,
-        globalStyles.topBorderR24,
-        {
-          backgroundColor: colors['lightTheme'].secondary,
-        },
-      ]}
-    >
-      <View
-        style={[
-          globalStyles.flexRowAlCenterJcSpaceBetn,
-          globalStyles.pH12,
-          globalStyles.flex1,
-        ]}
-      >
-        <TouchableOpacity style={[globalStyles.flex1]} onPress={onClose}>
-          <Icon
-            type="antdesign"
-            name="close"
-            size={22}
-            color={colors['lightTheme'].textSecondary}
-          />
-        </TouchableOpacity>
-        <Text
-          style={[
-            globalStyles.poppinSemiBold18,
-            {
-              color: colors['lightTheme'].textPrimary,
-              right: ACTUAL_WIDTH / 2 - 126,
-            },
-            globalStyles.flex1,
-          ]}
-        >
-          {Strings.SAVE_X.replace('X', Strings.INVOICES)}
-        </Text>
-      </View>
-      <Divider style={[globalStyles.divider, globalStyles.mT10]} />
-      {!_.isEmpty(invoices) && (
-        <>
-          <View style={[globalStyles.pH24]}>
-            <Text
-              style={[
-                globalStyles.poppinBold14,
-                globalStyles.pV16,
-                { color: colors['lightTheme'].textPrimary },
-              ]}
-            >
-              {Strings.INVOICES}
-            </Text>
-            <FlatList
-              data={invoices}
-              renderItem={({ item }) => (
-                <InvoiceDownloadItem {...item} onClose={onClose} />
-              )}
-              ItemSeparatorComponent={() => (
-                <Divider style={[globalStyles.divider, globalStyles.mV10]} />
-              )}
-            />
-          </View>
-          <Divider style={[globalStyles.divider]} />
-        </>
-      )}
-    </View>
-  );
-};
-
-interface InvoiceDownloadItemProps extends DownloadInvoice {
-  onClose: () => void;
-}
-
-const InvoiceDownloadItem: React.FC<InvoiceDownloadItemProps> = ({
-  invoiceId,
-  docNumber,
-  onClose,
-}) => {
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const sellerWorkspaceId =
-    selectedPrincipal?.principalWorkspaceId || workspaceId;
-
-  const saveFilePath = ReactNativeBlobUtil.fs.dirs.DownloadDir;
-  const { checkFileExists, downloadFile, isFileExists, isLoading } =
-    useDownloadFile({
-      saveFilePath,
-      downloadFormat: 'csv',
-      onClose,
-    });
-
-  React.useEffect(() => {
-    checkFileExists(docNumber);
-  }, [docNumber]);
-
-  const onDownloadPress = () => {
-    downloadFile({
-      url: `invoiceservice/invoices/download/${sellerWorkspaceId}?sellerWorkspaceId=${sellerWorkspaceId}`,
-      filename: docNumber,
-      method: 'POST',
-      body: {
-        invoiceIds: [invoiceId],
-        downloadType: 'AIOCD',
-        downloadFormat: 'text/csv',
-        includeHeaders: true,
-        includePayment: true,
-        startDate: '',
-        endDate: '',
-      },
-    });
-  };
-
-  return (
-    <View style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pV6]}>
-      <Text
-        style={[
-          globalStyles.poppinMedium16,
-          {
-            color: colors['lightTheme'].textPrimary,
-            maxWidth: ACTUAL_WIDTH * 0.8,
-          },
-        ]}
-      >
-        {docNumber}
-      </Text>
-      <TouchableOpacity
-        onPress={onDownloadPress}
-        disabled={isLoading}
-        style={[globalStyles.pH4]}
-        activeOpacity={0.7}
-      >
-        {isLoading ? (
-          <ActivityIndicator
-            size={'small'}
-            color={colors['lightTheme'].brandiesBlue}
-          />
-        ) : (
-          <Icon
-            type="feather"
-            name={isFileExists ? 'eye' : 'download'}
-            size={22}
-            color={colors['lightTheme'].brandiesBlue}
-          />
-        )}
-      </TouchableOpacity>
-    </View>
-  );
-};

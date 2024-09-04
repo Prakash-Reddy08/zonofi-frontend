@@ -43,7 +43,7 @@ interface DownloadFileProps {
   onClose: () => void;
 }
 
-interface DownloadProps {
+export interface DownloadFileUrlData {
   filename: string;
   method: 'GET' | 'POST';
   url: string;
@@ -71,7 +71,7 @@ export const useDownloadFile = (props: DownloadFileProps) => {
     return fileExists;
   };
 
-  const downloadFile = async (props: DownloadProps) => {
+  const downloadFile = async (props: DownloadFileUrlData) => {
     const { filename, method, url, body } = props;
     const filePath = `${saveFilePath}/${filename}.${fileExtention}`;
 

@@ -80,7 +80,7 @@ export const OrderDetailsEditScreen: React.FC<
 
   // ref
   const orderDetailsEditModalGroupRef =
-    React.useRef<OrderDetailsEditModalGroupRefObject>();
+    React.useRef<OrderDetailsEditModalGroupRefObject>(null);
 
   // callbacks
   const handlePresentModalPress = React.useCallback(() => {
@@ -220,7 +220,7 @@ export const OrderDetailsEditScreen: React.FC<
     else {
       const { lines = [] } = orderDetailsSummary || {};
       const mappedLines = lines.filter(({ orderId }) => !isUndefined(orderId));
-      return mappedLines?.[0]?.orderId?.toString();
+      return mappedLines?.[0]?.orderId?.toString() || '';
     }
   }, [isPOFile, orderDetailsSummary, orderId]);
 
@@ -840,13 +840,8 @@ export const OrderDetailsEditScreen: React.FC<
       />
       {isRenderFooter && renderFooter()}
       <OrderDetailsEditModalGroup
-        downloadId={orderId}
-        variant={isPOFile ? 'po' : 'order'}
-        invoices={[]}
-        orderNumber={orderId}
-        orderFileName={orderId}
-        status={data?.status}
         ref={orderDetailsEditModalGroupRef}
+        status={data?.status}
         modalType={modalType}
         orderLines={editLines}
         onAddNewProduct={onAddNewProduct}
