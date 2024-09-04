@@ -6,7 +6,6 @@ import {
   ThemeContext,
 } from '@zonofi/shared';
 import {
-  MessageType,
   SchemeListMessageItem,
   getWorkspaceId,
   useAppSelector,
@@ -25,7 +24,7 @@ import { CustomHeader } from '@zonofi/seller-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import moment from 'moment';
 import { DrawerWrapper } from '../drawer-wrapper';
-import { getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount, MessageType } from '@zonofi/common';
 import { DrawerHeader } from './drawer-header';
 
 interface ChatActionSchemesDrawerProps {
