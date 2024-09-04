@@ -17994,10 +17994,10 @@ netmask@^2.0.2:
   resolved "https://registry.yarnpkg.com/netmask/-/netmask-2.0.2.tgz#8b01a07644065d536383835823bc52004ebac5e7"
   integrity sha512-dBpDMdxv9Irdq66304OLfEmQ9tbNRFnFTuZiLo+bD+r332bBmMJ8GBLXklIXXgxd3+v9+KUnZaUR5PJMa75Gsg==
 
-newrelic-react-native-agent@^1.4.3:
-  version "1.4.3"
-  resolved "https://registry.yarnpkg.com/newrelic-react-native-agent/-/newrelic-react-native-agent-1.4.3.tgz#df185e8bf256f4107e4bb89886f0d60e91bfd6a2"
-  integrity sha512-m2CEpXp24dH2CAHq0RqX1MOt5Iy42zAOluygE5dP/GrXfe7VPYtme4Jv9qzSCo+jRNFWYdw9/tnV+MNtsjRewg==
+newrelic-react-native-agent@^1.4.4:
+  version "1.4.4"
+  resolved "https://registry.yarnpkg.com/newrelic-react-native-agent/-/newrelic-react-native-agent-1.4.4.tgz#2ce582f9972698f490cfdeb584577245502f28c4"
+  integrity sha512-32uV0H6eoNh0zLDNqTUs50JYNIVjJQAzBrILOTjymwZ6IRuagjbusfOZGrQh0pHUVPfuu6anf1ILqa56S9nvvg==
   dependencies:
     "@expo/config-plugins" "^8.0.6"
     "@react-native-community/cli-platform-android" "^13.6.4"
