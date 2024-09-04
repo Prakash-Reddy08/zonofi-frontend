@@ -9,17 +9,17 @@ import {
 } from '@zonofi/zono-app';
 import { Divider } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
-import { CfaData, DivisionItem } from '@zonofi/seller-rtk-store';
+import { Location, DivisionDaum } from '@zonofi/seller-rtk-store';
 
 interface CFAPreviewRenderItemProps {
-  item: CfaData;
+  item: Location;
   index: number;
   onDivisionPress: (
-    item: DivisionItem,
+    item: DivisionDaum,
     index: number,
     cfaIndex: number
   ) => void;
-  onRemovePress: (item: CfaData) => void;
+  onRemovePress: (item: Location) => void;
   handleShowDivisionPress: (index: number) => void;
 }
 

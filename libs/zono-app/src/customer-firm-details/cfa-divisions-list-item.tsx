@@ -10,22 +10,10 @@ import {
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
-
-interface DivisionItem {
-  id: any;
-  name: string;
-  assignedToCustomer?: boolean;
-}
-
-interface CfaData {
-  showDivision: boolean;
-  id: number;
-  name: string;
-  divisions: DivisionItem[];
-}
+import { Location } from '@zonofi/seller-rtk-store';
 
 interface CFADivisonListItem {
-  item: CfaData;
+  item: Location;
   index: number;
   isEdit: boolean;
   itemIndex: number;

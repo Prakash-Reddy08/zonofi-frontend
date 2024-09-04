@@ -10,8 +10,6 @@ import {
 
 interface CFAsDivisionComponentProps {
   onLeftPress: () => void;
-  onSearchClearPress: () => void;
-  onSearchTextChange: (text: string) => void;
   cfasData: any[];
   renderAllItem: ({
     item,
@@ -22,7 +20,7 @@ interface CFAsDivisionComponentProps {
   }) => React.ReactElement;
   onAssignCfaPress: () => void;
   buttonText: string;
-  isDisabled: boolean;
+  isDisabled?: boolean;
   isLoading?: boolean;
   refreshing: boolean;
   onRefresh: () => void;
@@ -30,13 +28,11 @@ interface CFAsDivisionComponentProps {
 
 export const CFAsDivisionComponent: React.FC<CFAsDivisionComponentProps> = ({
   onLeftPress,
-  onSearchClearPress,
-  onSearchTextChange,
   cfasData,
   renderAllItem,
   onAssignCfaPress,
   buttonText,
-  isDisabled,
+  isDisabled = false,
   isLoading,
   refreshing,
   onRefresh,
@@ -47,8 +43,6 @@ export const CFAsDivisionComponent: React.FC<CFAsDivisionComponentProps> = ({
         mainTitle={Strings.ADD_CFAS_DIVISION}
         leftButtonPress={onLeftPress}
         showSearch
-        onSearchClearPress={onSearchClearPress}
-        onSearchTextChange={onSearchTextChange}
       />
       <View
         style={[

@@ -78,6 +78,9 @@ export interface CfaResponse {
 }
 
 export interface Location {
+  divisions?: DivisionDaum[];
+  name?: string;
+  showDivision?: boolean;
   id: string;
   supplierName: string;
   fulfillmentLocationCode: string;
@@ -108,6 +111,9 @@ export interface DivisionDaum {
   updatedDate: string;
   isAssignedToCustomer?: boolean;
   headDivisionId: any;
+  isSelected?: boolean;
+  assignedToCustomer?: boolean;
+  originalDivision?: boolean;
 }
 
 export interface LocationDetails {

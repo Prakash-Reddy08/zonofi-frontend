@@ -15,9 +15,7 @@ import {
   globalStyles,
 } from '@zonofi/zono-app';
 import {
-  CfaData,
   CreateCustomerRequest,
-  DivisionItem,
   dispatch,
   getSellerCustomerDetail,
   getWorkspaceId,
@@ -26,6 +24,8 @@ import {
   useAppSelector,
   useCreateCustomerMutation,
   useLazySearchCustomerQuery,
+  Location,
+  DivisionDaum,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty, isNull, isUndefined, uniqBy } from 'lodash';
 import moment from 'moment';
@@ -41,7 +41,9 @@ export const CustomerCFAsPreviewScreen: React.FC<
   //@ts-ignore
   const { data } = route.params;
 
-  const [allCFAsDivisionData, setAllCFAsDivisionData] = useState<CfaData[]>([]);
+  const [allCFAsDivisionData, setAllCFAsDivisionData] = useState<Location[]>(
+    []
+  );
   const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [getCustomerDetails] = useLazySearchCustomerQuery();
@@ -54,7 +56,7 @@ export const CustomerCFAsPreviewScreen: React.FC<
     const updatedData = data.map((item: { divisionData: any }) => {
       const uniqueDivisions = uniqBy(item.divisionData, 'id');
       const divisionsWithAll = [
-        { name: Strings.ALL_DIVISIONS, id: 0, isSelected: false },
+        { name: Strings.ALL_DIVISIONS, id: '0', isSelected: false },
         ...uniqueDivisions.map((subItem: any) => ({
           ...subItem,
           showDivision: false,
@@ -89,17 +91,17 @@ export const CustomerCFAsPreviewScreen: React.FC<
   }, [createCustomerAPIResponse]);
 
   const onDivisionPress = (
-    item: DivisionItem,
+    item: DivisionDaum,
     index: number,
     cfaIndex: number
   ) => {
     setAllCFAsDivisionData((prevData) =>
       prevData.map((cfa, prevCfaIndex) => {
         if (prevCfaIndex === cfaIndex) {
-          if (item.id === 0) {
+          if (item?.id === '0') {
             const updatedDivisions =
               cfa?.divisionData &&
-              cfa.divisionData.map((division: DivisionItem) => ({
+              cfa.divisionData.map((division: DivisionDaum) => ({
                 ...division,
                 isSelected: !item.isSelected,
               }));
@@ -107,7 +109,7 @@ export const CustomerCFAsPreviewScreen: React.FC<
           } else {
             const updatedDivisions =
               cfa?.divisionData &&
-              cfa.divisionData.map((division: DivisionItem, divIndex: number) =>
+              cfa.divisionData.map((division: DivisionDaum, divIndex: number) =>
                 divIndex === index
                   ? { ...division, isSelected: !division.isSelected }
                   : division
@@ -128,7 +130,7 @@ export const CustomerCFAsPreviewScreen: React.FC<
         divisionCodes:
           cfa?.divisionData &&
           cfa.divisionData
-            .filter((division) => division?.id !== 0 && division?.isSelected)
+            .filter((division) => division?.id !== '0' && division?.isSelected)
             .map((division) => ({ code: division?.code })),
       }))
       .filter((cfa) => cfa?.divisionCodes && cfa.divisionCodes.length > 0);

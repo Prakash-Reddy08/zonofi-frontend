@@ -2,13 +2,13 @@ import React from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import { Text, colors, globalStyles } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
-import { DivisionItem } from '@zonofi/seller-rtk-store';
+import { DivisionDaum } from '@zonofi/seller-rtk-store';
 
 interface DivisionItemViewProps {
-  item: DivisionItem;
+  item: DivisionDaum;
   isEdit?: boolean;
   isSelected?: boolean;
-  onPress: (item: DivisionItem) => void;
+  onPress: (item: DivisionDaum) => void;
 }
 
 export const DivisionItemView: React.FC<DivisionItemViewProps> = ({

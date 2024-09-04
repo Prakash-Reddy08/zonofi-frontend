@@ -1,7 +1,6 @@
 import {
   Ref,
   forwardRef,
-  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -9,14 +8,9 @@ import {
 } from 'react';
 import { View, FlatList, RefreshControl } from 'react-native';
 import {
-  CfaData,
-  dispatch,
   getSearchKey,
-  getSelectedCfaDivision,
   getSellerCustomerDetail,
   getWorkspace,
-  updateCfaDivisionDetails,
-  updateSelectedCfaDivisionDetails,
   useAppSelector,
   useLazyGetAllLocationsQuery,
 } from '@zonofi/seller-rtk-store';
@@ -28,24 +22,17 @@ import {
   Strings,
   Text,
 } from '@zonofi/zono-app';
-import {
-  BottomSheetModalWrapper,
-  GradientButton,
-} from '../common';
+import { BottomSheetModalWrapper, GradientButton } from '../common';
 import {
   BottomSheetModal,
   BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
-import { debounce, isEmpty } from 'lodash';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface CustomerCFAsDivisionSelectionModalProps {
   onBackdropPress: () => void;
   onClose: () => void;
   onPreviewButtonPress?: (item: any) => void;
-  screen?: string;
-  onDonePress?: () => void;
 }
 
 export const CustomerCFAsDivisionSelectionModal = forwardRef(
@@ -53,37 +40,19 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
     props: CustomerCFAsDivisionSelectionModalProps,
     ref: Ref<BottomSheetModal>
   ) => {
-    const {
-      onBackdropPress,
-      onClose,
-      onPreviewButtonPress,
-      screen = '',
-      onDonePress,
-    } = props;
+    const { onBackdropPress, onClose, onPreviewButtonPress } = props;
 
     const [refreshing, setRefreshing] = useState(false);
     const [cfasData, setCfasData] = useState([]);
 
     const selectedItemsRef = useRef([]);
-    const isSearchingRef = useRef(false);
 
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
     const activeOffsetY = [-300, 300];
-    const snapPoints = useMemo(() => ['CONTENT_HEIGHT'], []);
-    const {
-      animatedHandleHeight,
-      animatedSnapPoints,
-      animatedContentHeight,
-      handleContentLayout,
-    } = useBottomSheetDynamicSnapPoints(snapPoints);
+    const snapPoints = useMemo(() => ['90%'], []);
 
     const updateRefresh = (val: boolean) => setRefreshing(val);
-    const backGrounds = colors.lightTheme.avatarRandomColors;
-
-    const [cfaDivisionData, setCfaDivisionData] = useState<CfaData[]>([]);
-
-    const selectedCfaDivision = useAppSelector(getSelectedCfaDivision) ?? [];
     const workspaceData = useAppSelector(getWorkspace);
     const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
     const searchedKey = useAppSelector(getSearchKey);
@@ -92,69 +61,35 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
     const [fetchCFAsLoaction, fetchCFAsLoactionResponse] =
       useLazyGetAllLocationsQuery();
 
-    const fetchCFAsLoactionApi = () => {
-      if (!isSearchingRef.current) {
-        fetchCFAsLoaction({
-          workspaceId,
-        });
-      }
-    };
-
-    useEffect(() => {
-      setRefreshing(false);
-      fetchCFAsLoactionApi();
-    }, []);
-
-    const debounceSearch = useCallback(
-      debounce((searchKey) => {
-        isSearchingRef.current = true;
-        fetchCFAsLoaction({
-          workspaceId,
-          searchKey,
-        });
-      }, 100),
-      [workspaceId, fetchCFAsLoaction]
-    );
-
-    useEffect(() => {
-      if (!isEmpty(selectedCfaDivision)) {
-        setCfaDivisionData(selectedCfaDivision);
-      }
-    }, [selectedCfaDivision]);
-
-    useEffect(() => {
-      if (searchedKey && searchedKey.length > 2) {
-        debounceSearch(searchedKey);
-      } else if (searchedKey === '') {
-        fetchCFAsLoactionApi();
-      }
-
-      return () => {
-        debounceSearch.cancel();
-      };
-    }, [searchedKey, debounceSearch]);
-
     useEffect(() => {
       if (
         fetchCFAsLoactionResponse.isSuccess &&
         fetchCFAsLoactionResponse.data?.cfas
       ) {
         const cfasDivisionData = fetchCFAsLoactionResponse.data?.cfas;
-        if (screen === 'editCustomer') {
-          const updatedData = cfasDivisionData.map((item) => ({
-            ...item,
-            disabledCFA: cfa.some(
-              (assignCfa) => item.supplierName === assignCfa.name
-            ),
-          }));
+        const updatedData = cfasDivisionData.map((item) => ({
+          ...item,
+          disabledCFA: cfa.some(
+            (assignCfa) => item.supplierName === assignCfa.name
+          ),
+        }));
 
-          setCfasData(updatedData);
-        } else {
-          setCfasData(cfasDivisionData);
-          dispatch(updateCfaDivisionDetails(cfasDivisionData));
-        }
+        setCfasData(updatedData);
       }
     }, [fetchCFAsLoactionResponse, searchedKey]);
+
+    useEffect(() => {
+      if (searchedKey?.length > 2) {
+        fetchCFAsLoaction({
+          workspaceId,
+          searchKey: searchedKey,
+        });
+      } else {
+        fetchCFAsLoaction({
+          workspaceId,
+        });
+      }
+    }, [searchedKey]);
 
     const onItemPress = (id: string) => {
       const updatedData = cfasData.map((item: any) =>
@@ -176,29 +111,10 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
       setCfasData(updatedData);
     };
 
-    const onAssignCfaPress = () => {
-      const selectedItemsSet = new Set(
-        selectedItemsRef.current.map((item) => item.id)
-      );
-      const newItemsToAdd = selectedItemsRef.current.filter(
-        (item) => !cfaDivisionData.some((cfaItem) => cfaItem.id === item.id)
-      );
-      const updatedItems = cfaDivisionData.filter((item) =>
-        selectedItemsSet.has(item.id)
-      );
-      const finalUpdatedItems = [...updatedItems, ...newItemsToAdd];
-
-      dispatch(updateSelectedCfaDivisionDetails(finalUpdatedItems));
-      onDonePress?.();
-    };
-
     return (
       <BottomSheetModalWrapper
         ref={ref}
-        //@ts-ignore
-        snapPoints={animatedSnapPoints}
-        handleHeight={animatedHandleHeight}
-        contentHeight={animatedContentHeight}
+        snapPoints={snapPoints}
         onBackdropPress={onBackdropPress}
         topInset={statusBarHeight}
         activeOffsetY={activeOffsetY}
@@ -206,10 +122,7 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
         enablePanDownToClose={false}
         onBackAction={() => {}}
       >
-        <BottomSheetView
-          onLayout={handleContentLayout}
-          style={[globalStyles.flex1]}
-        >
+        <BottomSheetView style={[globalStyles.flex1]}>
           <AddCustomerHeader
             mainTitle={Strings.ADD_CFAS_DIVISION}
             leftButtonPress={() => {
@@ -217,15 +130,6 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
               onClose?.();
             }}
             showSearch
-            onSearchClearPress={() => {
-              isSearchingRef.current = false;
-              fetchCFAsLoactionApi();
-            }}
-            onSearchTextChange={(text) => {
-              if (text === '' && searchedKey === '') {
-                fetchCFAsLoactionApi();
-              }
-            }}
           />
           <View
             style={[
@@ -267,30 +171,23 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
               keyboardShouldPersistTaps="handled"
               contentContainerStyle={[globalStyles.pB100]}
             />
-
-            <View
-              style={[
-                globalStyles.posAbsolute,
-                globalStyles.posBottom10,
-                globalStyles.posLeft16,
-                globalStyles.posRight16,
-              ]}
-            >
-              <GradientButton
-                onPress={
-                  screen === 'addCustomer' ? onAssignCfaPress : onPreviewPress
-                }
-                text={
-                  screen === 'addCustomer'
-                    ? `Assign ${selectedItemsRef.current?.length} CFAs`
-                    : Strings.PREVIEW
-                }
-                gradientColor={Object.values(
-                  colors['lightTheme'].secondaryGradient
-                )}
-                disabled={selectedItemsRef.current?.length === 0}
-              />
-            </View>
+          </View>
+          <View
+            style={[
+              globalStyles.posAbsolute,
+              globalStyles.posBottom10,
+              globalStyles.posLeft16,
+              globalStyles.posRight16,
+            ]}
+          >
+            <GradientButton
+              onPress={onPreviewPress}
+              text={Strings.PREVIEW}
+              gradientColor={Object.values(
+                colors['lightTheme'].secondaryGradient
+              )}
+              disabled={selectedItemsRef.current?.length === 0}
+            />
           </View>
         </BottomSheetView>
       </BottomSheetModalWrapper>

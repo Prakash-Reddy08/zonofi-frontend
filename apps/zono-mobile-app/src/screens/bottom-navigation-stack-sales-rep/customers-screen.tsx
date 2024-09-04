@@ -9,7 +9,6 @@ import {
 import { DrawerActions, useFocusEffect } from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list/src';
 import {
-  CreateCustomerRequest,
   CustomerAssignedDetail,
   ListInputItemOptions,
   clearAppliedFilter,
@@ -20,13 +19,10 @@ import {
   updateIsDistributorFlow,
   updateSelectedPrincipal,
   useAppSelector,
-  useCreateCustomerMutation,
   useGetLoggedInUserType,
   useLazyGetAllAssignedCustomersQuery,
   useLazyGetCustomerListQuery,
   useLazyGetFilterDivisionsQuery,
-  CfaData,
-  updateSelectedCfaDivisionDetails,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_HEIGHT,
@@ -35,7 +31,6 @@ import {
   AppliedFilters,
   CheckInModal,
   CheckinModalType,
-  CustomerCFAsDivisionSelectionModal,
   CustomerCard,
   CustomerSearchModal,
   EmptyStateView,
@@ -75,7 +70,6 @@ export const CustomersScreen: React.FC<
   const searchModalRef = useRef<BottomSheetModal>(null);
   const filterModalRef = useRef<BottomSheetModal>(null);
   const addCustomerModalRef = useRef<BottomSheetModal>(null);
-  const customerCFAsModalRef = useRef<BottomSheetModal>(null);
 
   // Selectors and hooks
   const { workspaceId, inviteId } = useAppSelector(getUserData);
@@ -91,8 +85,6 @@ export const CustomersScreen: React.FC<
   const [fetchCustomers, fetchCustomersResponse] =
     useLazyGetCustomerListQuery();
   const [divisionFetch] = useLazyGetFilterDivisionsQuery();
-  const [createCustomerAPI, createCustomerAPIResponse] =
-    useCreateCustomerMutation();
 
   // Constants
   const pageSize = 20;
@@ -328,67 +320,10 @@ export const CustomersScreen: React.FC<
     return cfasDivisionData.some((item) => item.isDefault === true);
   }, [cfasDivisionData]);
 
-  const onAddCustomerPress = (
-    newCustomerInfo: any,
-    cfaDivisionData?: CfaData[]
-  ) => {
-    const CfaData = cfaDivisionData
-      ?.map((cfa) => ({
-        cfaCode: cfa?.fulfillmentLocationCode,
-        divisionCodes: cfa?.divisionData
-          ?.filter((division) => division?.id && division?.isSelected)
-          .map((division) => ({ code: division?.code })),
-      }))
-      .filter((cfa) => cfa?.divisionCodes?.length);
-
-    const customerDetails = {
-      telephone: newCustomerInfo?.mobile,
-      email: '',
-      CSTNumber: '',
-      gstin: '',
-      distributorCode: newCustomerInfo?.customerCode,
-      name: newCustomerInfo?.contactName,
-      companyName: newCustomerInfo?.firmName,
-      physicalAddress: {
-        address1: '',
-        address2: '',
-      },
-      shippingAddress: {
-        shippingAddress1: '',
-        shippingAddress2: '',
-        city: '',
-        state: '',
-        countryCode: 'IN',
-        pincode: '',
-      },
-      postalCode: '',
-      stateCode: '',
-      countryCode: 'IN',
-      cityName: '',
-      grossCreditLimit: 0,
-      creditLimitPeriod: 0,
-    };
-
-    const newCustomer: CreateCustomerRequest = {
-      senderWorkspaceId: workspaceId as string,
-      phone: newCustomerInfo?.mobile || '',
-      customerDetails,
-      cfa: showCfasDivision ? [] : CfaData || [],
-    };
-
-    createCustomerAPI({
-      workspaceId: workspaceId as string,
-      body: newCustomer,
-    });
+  const onAddCustomerPress = () => {
+    fetchCustomersData();
+    addCustomerModalRef.current?.dismiss();
   };
-
-  useEffect(() => {
-    if (createCustomerAPIResponse.isSuccess && createCustomerAPIResponse.data) {
-      fetchCustomersData();
-      dispatch(updateSelectedCfaDivisionDetails([]));
-      addCustomerModalRef?.current?.dismiss();
-    }
-  }, [createCustomerAPIResponse]);
 
   const numbersArray = Array.from({ length: 7 }, (_, index) => index + 1);
   return (
@@ -524,7 +459,7 @@ export const CustomersScreen: React.FC<
       <RNSmartFilter ref={filterModalRef} listInputItemOptions={filerList} />
       <AddCustomerModal
         ref={addCustomerModalRef}
-        onLeftPress={() => addCustomerModalRef?.current?.dismiss()}
+        onLeftPress={() => addCustomerModalRef.current?.dismiss()}
         showCfasDivision={showCfasDivision}
         onAddCustomerPress={onAddCustomerPress}
       />
