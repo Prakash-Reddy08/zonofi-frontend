@@ -9,7 +9,6 @@ module.exports = {
   shared: (libraryName, libraryConfig) => {
     return {
       ...libraryConfig,
-      singleton: false,
       eager: true,
     };
   },
