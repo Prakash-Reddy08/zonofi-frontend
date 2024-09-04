@@ -50,7 +50,7 @@ import {
   useGetIsUserPermitted,
 } from '@zonofi/zono-app';
 import React, { useMemo } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, BackHandler, View } from 'react-native';
 import { OrderStackNavProps } from '../../navigation';
 import { camelCase, isUndefined, startCase } from 'lodash';
 import moment from 'moment';
@@ -540,6 +540,18 @@ export const OrderDetailsEditScreen: React.FC<
   };
 
   // side effects
+
+  React.useEffect(() => {
+    const backHandler = BackHandler.addEventListener(
+      'hardwareBackPress',
+      () => {
+        onGoBack();
+        return true;
+      }
+    );
+    return () => backHandler.remove();
+  }, []);
+
   React.useEffect(() => {
     if (data?.lines?.length) {
       setEditLines(data.lines);
