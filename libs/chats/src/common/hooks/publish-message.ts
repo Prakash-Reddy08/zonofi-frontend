@@ -76,7 +76,7 @@ export const usePublishMessage = () => {
     sellerWorkspaceId: string,
     message: any,
     onSuccess?: (params?: PublishToBotRes) => void,
-    onError?: () => void
+    onError?: (error?: any) => void
   ) => {
     const formData = new FormData();
 
@@ -89,9 +89,9 @@ export const usePublishMessage = () => {
         onSuccess && onSuccess(res);
         dispatch(updateScrollToBottom(true));
       })
-      .catch((e) => {
-        console.error(e);
-        onError && onError();
+      .catch((err) => {
+        console.log(err);
+        onError && onError(err);
       });
   };
 

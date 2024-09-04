@@ -100,6 +100,8 @@ export const SideDrawerStack: React.FC = () => {
           backgroundColor: colors['lightTheme'].white,
           borderBottomRightRadius: 16,
           borderTopRightRadius: 16,
+          borderRightWidth: 6,
+          borderRightColor: colors['lightTheme'].teal,
         },
       }}
       drawerContent={(props) => <MainSideDrawer {...props} />}

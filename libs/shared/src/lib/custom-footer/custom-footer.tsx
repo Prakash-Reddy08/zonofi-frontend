@@ -10,6 +10,7 @@ export interface CustomFooterProps {
   width?: DimensionValue;
   customStyles?: React.CSSProperties;
   footerWidth?: string;
+  marginLeft?: string;
   marginRight?: string;
 }
 
@@ -20,6 +21,7 @@ export const CustomFooter: React.FC<CustomFooterProps> = ({
   width,
   customStyles,
   footerWidth,
+  marginLeft,
   marginRight,
 }) => {
   const currentTheme = useContext(ThemeContext);
@@ -59,6 +61,7 @@ export const CustomFooter: React.FC<CustomFooterProps> = ({
           shadowOpacity: 0.2,
           shadowRadius: 8,
           elevation: 2,
+          marginLeft: marginLeft ?? 'auto',
           marginRight: marginRight ?? 'auto',
         }}
       >

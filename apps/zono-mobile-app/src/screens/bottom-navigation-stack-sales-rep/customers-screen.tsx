@@ -104,14 +104,6 @@ export const CustomersScreen: React.FC<
   const showFilter = () => filterModalRef.current?.present();
   const onPlusIconPress = () => addCustomerModalRef.current?.present();
   const updateRefresh = (val: boolean) => setRefreshing(val);
-  const onSelectCfaPress = () => {
-    addCustomerModalRef.current?.dismiss();
-    customerCFAsModalRef.current?.present();
-  };
-  const onDonePress = () => {
-    customerCFAsModalRef.current?.dismiss();
-    addCustomerModalRef.current?.present();
-  };
 
   const selectedSalesCfa = React.useMemo(
     () =>
@@ -135,7 +127,7 @@ export const CustomersScreen: React.FC<
     [isSales]
   );
 
-  const close = async () => {
+  const fetchCustomersData = async () => {
     setLoading(true);
     const selectedDivisions =
       appliedFilters?.listInputItem &&
@@ -306,7 +298,7 @@ export const CustomersScreen: React.FC<
     if (isSales) {
       fetchAssignedCustomersData();
     } else {
-      close();
+      fetchCustomersData();
     }
   }, [
     Object.keys(appliedFilters)?.length && appliedFilters,
@@ -336,7 +328,10 @@ export const CustomersScreen: React.FC<
     return cfasDivisionData.some((item) => item.isDefault === true);
   }, [cfasDivisionData]);
 
-  const onAddCustomerPress = (newCustomerInfo: any, cfaDivisionData?: CfaData[]) => {
+  const onAddCustomerPress = (
+    newCustomerInfo: any,
+    cfaDivisionData?: CfaData[]
+  ) => {
     const CfaData = cfaDivisionData
       ?.map((cfa) => ({
         cfaCode: cfa?.fulfillmentLocationCode,
@@ -389,10 +384,9 @@ export const CustomersScreen: React.FC<
 
   useEffect(() => {
     if (createCustomerAPIResponse.isSuccess && createCustomerAPIResponse.data) {
-      close();
-      dispatch(updateSelectedCfaDivisionDetails([]))
+      fetchCustomersData();
+      dispatch(updateSelectedCfaDivisionDetails([]));
       addCustomerModalRef?.current?.dismiss();
-      customerCFAsModalRef.current?.dismiss();
     }
   }, [createCustomerAPIResponse]);
 
@@ -531,23 +525,8 @@ export const CustomersScreen: React.FC<
       <AddCustomerModal
         ref={addCustomerModalRef}
         onLeftPress={() => addCustomerModalRef?.current?.dismiss()}
-        onBackdropPress={() => addCustomerModalRef?.current?.dismiss()}
-        onSelectCfaPress={onSelectCfaPress}
         showCfasDivision={showCfasDivision}
         onAddCustomerPress={onAddCustomerPress}
-      />
-      <CustomerCFAsDivisionSelectionModal
-        ref={customerCFAsModalRef}
-        onBackdropPress={() => {
-          addCustomerModalRef?.current?.present();
-          customerCFAsModalRef.current?.dismiss();
-        }}
-        onClose={() => {
-          customerCFAsModalRef.current?.dismiss();
-          addCustomerModalRef?.current?.present();
-        }}
-        screen="addCustomer"
-        onDonePress={onDonePress}
       />
     </View>
   );

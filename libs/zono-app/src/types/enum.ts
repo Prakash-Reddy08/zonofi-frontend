@@ -293,3 +293,9 @@ export enum SharedIntentActionType {
   UPLOAD_INVOICE = 'uploadInvoice',
   SEND_IMAGE = 'sendImage',
 }
+
+export const MODAL_TYPES = {
+  ADD_CUSTOMER: 'addcustomer',
+  CFA_DIVISION: 'cfadivision',
+  TEAM_MEMBER: 'teammember',
+};
