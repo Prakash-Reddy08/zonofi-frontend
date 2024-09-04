@@ -44,8 +44,7 @@ interface ViewSchedulerProps {
   reportId: string;
   setSelectedSchedule: (val: Scheduler | undefined) => void;
   setSuccessModal: React.Dispatch<successModal>;
-  toastData: () => JSX.Element
-  
+  toastData: () => JSX.Element;
 }
 
 export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
@@ -80,13 +79,15 @@ export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
     fetchSchedulers({
       sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
       reportId,
-      isSeller: reportType === 'CFA' ? true : false
+      isSeller: reportType === 'CFA' ? true : false,
     });
   };
 
   useEffect(() => {
-    fetchSchedulers_();
-  }, [drawerOpen]);
+    if (reportId) {
+      fetchSchedulers_();
+    }
+  }, [drawerOpen, reportId]);
 
   const convertTo12HourFormat = (time24: string) => {
     let [hours, minutes] = time24.split(':').map(Number);
