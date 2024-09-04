@@ -42,27 +42,20 @@ interface AddCustomerModalProps {
 export const AddCustomerModal = forwardRef(
   (props: AddCustomerModalProps, ref: Ref<BottomSheetModal>) => {
     const { onLeftPress, showCfasDivision = false, onAddCustomerPress } = props;
+    // Refs
     const inputRef = useRef<AnimatedTextInputRef>();
+    const selectedItemsRef = useRef([]);
+
+    // Safe area insets
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
-    const activeOffsetY = [-300, 300];
-    const snapPoints = useMemo(() => ['90%'], []);
+
+    // State
     const [modalType, setModalType] = useState(MODAL_TYPES.ADD_CUSTOMER);
-
-    const selectedItemsRef = useRef([]);
-    const searchedKey = useAppSelector(getSearchKey);
     const [cfasData, setCfasData] = useState([]);
-    const [refreshing, setRefreshing] = useState(false);
-    const updateRefresh = (val: boolean) => setRefreshing(val);
     const [cfaDivisionData, setCfaDivisionData] = useState<Location[]>([]);
+    const [refreshing, setRefreshing] = useState(false);
     const [loading, setLoading] = useState(false);
-
-    const [fetchCFAsLoaction, fetchCFAsLoactionResponse] =
-      useLazyGetAllLocationsQuery();
-    const workspaceData = useAppSelector(getWorkspace);
-    const workspaceId = workspaceData.id;
-    const [createCustomerAPI, createCustomerAPIResponse] =
-      useCreateCustomerMutation();
 
     const [newCustomerInfo, setNewCustomerInfo] = useState({
       firmName: '',
@@ -77,6 +70,70 @@ export const AddCustomerModal = forwardRef(
       mobile: true,
       customerCode: true,
     });
+
+    // Hooks
+    const searchedKey = useAppSelector(getSearchKey);
+    const workspaceData = useAppSelector(getWorkspace);
+    const workspaceId = workspaceData.id;
+
+    // API Queries
+    const [fetchCFAsLoaction, fetchCFAsLoactionResponse] =
+      useLazyGetAllLocationsQuery();
+    const [createCustomerAPI, createCustomerAPIResponse] =
+      useCreateCustomerMutation();
+
+    // Configurations
+    const activeOffsetY = [-300, 300];
+    const snapPoints = useMemo(() => ['90%'], []);
+
+    // Functions
+    const updateRefresh = (val: boolean) => setRefreshing(val);
+
+    const inputs = useMemo(
+      () => [
+        {
+          key: 'firmName',
+          label: `${Strings.FIRM_NAME} *`,
+          keyboardType: InputKeyboardType.TEXT,
+          validationRules: [valueRequired],
+        },
+        {
+          key: 'contactName',
+          label: `${Strings.CUSTOMER_NAME} *`,
+          keyboardType: InputKeyboardType.TEXT,
+          validationRules: [valueRequired],
+        },
+        {
+          key: 'mobile',
+          label: `${Strings.MOBILE_NUM} *`,
+          keyboardType: InputKeyboardType.PHONE,
+          prefix: '+91',
+          validationRules: [valueRequired, mobileNumberValidate],
+          maxLength: 10,
+        },
+        {
+          key: 'customerCode',
+          label: `${Strings.CUSTOMER_CODE} *`,
+          keyboardType: InputKeyboardType.TEXT,
+          validationRules: [valueRequired],
+        },
+      ],
+      []
+    );
+
+    const onChangeText = (text: string, key: string) => {
+      setNewCustomerInfo((prev) => ({
+        ...prev,
+        [key]: text,
+      }));
+    };
+
+    const onValidateError = (isValid: boolean, key: string) => {
+      setErrors((prev) => ({
+        ...prev,
+        [key]: !isValid,
+      }));
+    };
 
     useEffect(() => {
       if (searchedKey?.length > 2) {
@@ -130,52 +187,6 @@ export const AddCustomerModal = forwardRef(
         onAddCustomerPress?.();
       }
     }, [createCustomerAPIResponse]);
-
-    const inputs = useMemo(
-      () => [
-        {
-          key: 'firmName',
-          label: `${Strings.FIRM_NAME} *`,
-          keyboardType: InputKeyboardType.TEXT,
-          validationRules: [valueRequired],
-        },
-        {
-          key: 'contactName',
-          label: `${Strings.CUSTOMER_NAME} *`,
-          keyboardType: InputKeyboardType.TEXT,
-          validationRules: [valueRequired],
-        },
-        {
-          key: 'mobile',
-          label: `${Strings.MOBILE_NUM} *`,
-          keyboardType: InputKeyboardType.PHONE,
-          prefix: '+91',
-          validationRules: [valueRequired, mobileNumberValidate],
-          maxLength: 10,
-        },
-        {
-          key: 'customerCode',
-          label: `${Strings.CUSTOMER_CODE} *`,
-          keyboardType: InputKeyboardType.TEXT,
-          validationRules: [valueRequired],
-        },
-      ],
-      []
-    );
-
-    const onChangeText = (text: string, key: string) => {
-      setNewCustomerInfo((prev) => ({
-        ...prev,
-        [key]: text,
-      }));
-    };
-
-    const onValidateError = (isValid: boolean, key: string) => {
-      setErrors((prev) => ({
-        ...prev,
-        [key]: !isValid,
-      }));
-    };
 
     const onDivisionPress = (
       item: DivisionDaum,
