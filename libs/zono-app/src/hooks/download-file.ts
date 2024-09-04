@@ -4,6 +4,7 @@ import { isNull } from 'lodash';
 import { useMemo, useState } from 'react';
 import { Alert, PermissionsAndroid, Platform } from 'react-native';
 import ReactNativeBlobUtil from 'react-native-blob-util';
+import Share from 'react-native-share';
 
 const MIMEMAP = {
   csv: 'text/csv',
@@ -48,12 +49,16 @@ export interface DownloadFileUrlData {
   method: 'GET' | 'POST';
   url: string;
   body: null | any;
+  isShare?: boolean;
+  shareTitle?: string;
 }
 
 export const useDownloadFile = (props: DownloadFileProps) => {
   const { saveFilePath, downloadFormat, onClose } = props;
   const [isFileExists, setIsFileExists] = useState<boolean | null>(null);
   const [isLoading, setLoading] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
+  const [isError, setIsError] = useState(false);
   const token = getToken(store.getState());
   const format = useMemo(
     () =>
@@ -72,10 +77,10 @@ export const useDownloadFile = (props: DownloadFileProps) => {
   };
 
   const downloadFile = async (props: DownloadFileUrlData) => {
-    const { filename, method, url, body } = props;
+    const { filename, method, url, body, isShare, shareTitle } = props;
     const filePath = `${saveFilePath}/${filename}.${fileExtention}`;
 
-    if (isFileExists) {
+    if (!isShare && isFileExists) {
       ReactNativeBlobUtil.android.actionViewIntent(filePath, format);
     } else {
       setLoading(true);
@@ -119,18 +124,44 @@ export const useDownloadFile = (props: DownloadFileProps) => {
           : {}),
       })
         .fetch(method, requestEndPoint, headers, requestBody)
-        .then(() => {
+        .then(async () => {
           setLoading(false);
+          setIsSuccess(true);
+          setIsError(false);
           checkFileExists(filename);
+          if (isShare) {
+            const filePath = `${saveFilePath}/${filename}.${fileExtention}`;
+            const options = {
+              title: shareTitle,
+              url: `file://${filePath}`, // You need to prefix file paths with "file://"
+              type: MIMEMAP[format], // MIME type for PDFs
+              failOnCancel: false,
+            };
+
+            try {
+              const shareResponse = await Share.open(options);
+              console.log('Share response:', shareResponse);
+            } catch (error) {
+              console.log('Error sharing file:', error);
+            }
+          }
         })
         .catch((e) => {
           setLoading(false);
+          setIsSuccess(false);
+          setIsError(true);
           console.error(e);
           onClose();
           Alert.alert('Something went wrong, please try again');
         });
     }
   };
-
-  return { downloadFile, checkFileExists, isLoading, isFileExists };
+  return {
+    downloadFile,
+    checkFileExists,
+    isLoading,
+    isFileExists,
+    isSuccess,
+    isError,
+  };
 };
