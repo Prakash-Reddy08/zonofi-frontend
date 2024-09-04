@@ -1,6 +1,6 @@
 import React from 'react';
 import { BottomNavigationSalesRepStackNavProps } from '../../navigation';
-import { View, Animated as RNAnimated } from 'react-native';
+import { View, Animated as RNAnimated, ActivityIndicator } from 'react-native';
 import {
   AppliedFilters,
   CheckInsView,
@@ -22,13 +22,16 @@ import {
   TabView,
   ZONOAPPROUTES,
   colors,
+  useDownloadFile,
   useGetHeaderText,
 } from '@zonofi/zono-app';
 import {
   ListInputItemOptions,
   clearAppliedFilter,
   dispatch,
+  getSelectedPrincipalAccount,
   getTabsCurrentIndex,
+  getWorkspaceId,
   updateSearchKey,
   updateSelectedPrincipal,
   useAppSelector,
@@ -40,6 +43,8 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useFocusEffect } from '@react-navigation/native';
 import { DatePickerModal } from 'react-native-paper-dates';
 import { isEqual } from 'lodash';
+import ReactNativeBlobUtil from 'react-native-blob-util';
+import Icon from 'react-native-easy-icon';
 const SLIDER_MARGIN = 25;
 const SLIDER_HEIGHT = 36;
 const SAFE_MARGINS = SLIDER_MARGIN * 2;
@@ -59,18 +64,55 @@ export const DayBookScreen: React.FC<
     React.useRef<BottomSheetModal>(null);
   const filterModalRef = React.useRef<BottomSheetModal>(null);
   const subHeaderText = useGetHeaderText().subHeaderText;
+  const downloadDirPath = ReactNativeBlobUtil.fs.dirs.DownloadDir;
+  const {
+    downloadFile,
+    isLoading,
+    isSuccess: isOrderSummarySuccess,
+  } = useDownloadFile({
+    downloadFormat: 'pdf',
+    saveFilePath: downloadDirPath,
+    onClose: () => {},
+  });
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const loggedInUserType = useGetLoggedInUserType();
+  const isSales = loggedInUserType === InviteUserType.SALES_LOWER;
   const moreOptionActionItems = React.useMemo(
     () => [
       {
-        text: 'Share Order Summary',
+        text: Strings.SHARE_ORDER_SUMMARY,
         onPress: () => {
-          setMoreOptionsOpen(false);
-          // invoiceDownloadModalRef.current?.present();
+          const fileName = `order-summary-${moment().toISOString()}`;
+          downloadFile({
+            filename: fileName,
+            method: 'POST',
+            url: 'hub/reports/api/v2/order-details-report/download',
+            body: {
+              sellerWorkspaceId:
+                loggedInUserType === 'distributor'
+                  ? selectedPrincipal.principalWorkspaceId
+                  : workspaceId,
+              startDate: moment(dateRange.startDate).format('YYYY-MM-DD'),
+              endDate: moment(dateRange.endDate).format('YYYY-MM-DD'),
+            },
+            isShare: true,
+            shareTitle: Strings.SHARE_ORDER_SUMMARY,
+          });
         },
-        icon: <SVGS.DownloadArrow />,
+        icon: isLoading ? (
+          <ActivityIndicator />
+        ) : (
+          <Icon
+            type="entypo"
+            name={'share'}
+            size={22}
+            color={colors['lightTheme'].textSecondary}
+          />
+        ),
       },
     ],
-    []
+    [selectedPrincipal, workspaceId, isLoading]
   );
 
   const handlePresentModalPress = React.useCallback(() => {
@@ -80,9 +122,6 @@ export const DayBookScreen: React.FC<
   const handlePresentSearchModalPress = () => {
     ordersScreenSearchFilterBottomSheetModalRef.current?.present();
   };
-
-  const loggedInUserType = useGetLoggedInUserType();
-  const isSales = loggedInUserType === InviteUserType.SALES_LOWER;
 
   const onDismiss = React.useCallback(() => {
     setOpenDateRange(false);
@@ -127,6 +166,12 @@ export const DayBookScreen: React.FC<
       setDateRange(route.params.dateRange);
     }
   }, [route]);
+
+  React.useEffect(() => {
+    if (isOrderSummarySuccess) {
+      setMoreOptionsOpen(false);
+    }
+  }, [isOrderSummarySuccess]);
 
   const navigateToOrderDetails = (orderId: string, customerId?: string) => {
     //@ts-ignore
