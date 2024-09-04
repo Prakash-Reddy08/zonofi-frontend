@@ -18,6 +18,7 @@ import {
   useLazyGetDivisionsQuery,
   useUpdateCustomersMutation,
 } from '@zonofi/seller-rtk-store';
+import { MessageType } from '@zonofi/common';
 import { useDrawer } from '@zonofi/seller-utilities';
 import { usePubNub } from 'pubnub-react';
 import {
