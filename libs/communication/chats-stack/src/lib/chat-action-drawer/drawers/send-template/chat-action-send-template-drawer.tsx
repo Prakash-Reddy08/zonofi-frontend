@@ -3,7 +3,6 @@ import { Button } from '@mui/material';
 import { LoadingSpinner, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import uuid from 'react-native-uuid';
 import {
-  MessageType,
   TemplateFormat,
   WhatsappTemplateData,
   closeChatActionDrawer,
@@ -25,7 +24,7 @@ import { CustomEllipsis } from '@zonofi/seller-design-system';
 import moment from 'moment';
 import { usePubNub } from 'pubnub-react';
 import { usePublishMessage } from '@zonofi/chats-common';
-import { MessagePayload } from '@zonofi/common';
+import { MessagePayload, MessageType } from '@zonofi/common';
 import { DrawerHeader } from '../drawer-header';
 
 interface ChatDrawerForSendTemplateProps {

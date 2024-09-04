@@ -15,10 +15,9 @@ import {
   getUserData,
   getZoeyChannel,
   useAppSelector,
-  MessageType,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { MessagePayload } from '@zonofi/common';
+import { MessagePayload, MessageType } from '@zonofi/common';
 import { usePublishMessage } from '@zonofi/chats-common';
 
 export const ZoeyFooter: React.FC = () => {
