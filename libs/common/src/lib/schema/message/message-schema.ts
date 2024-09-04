@@ -13,6 +13,7 @@ import {
   invoiceListItemSchema,
   pricelistItemSchema,
 } from './list-message-schema';
+import { campaignSchema } from './campaign-schema';
 
 const actionSchema = z.object({
   uuid: z.string(),
@@ -104,6 +105,7 @@ const messagePayloadSchema = (dataSchema: z.ZodTypeAny) =>
     pn_gcm: pngcmSchema.optional(),
     sType: messageTypeSchema.optional(),
     inviteId: z.string().optional(),
+    conversation: z.object({ id: z.string() }).optional(),
   });
 
 export const messagePayload = z.union([
@@ -121,6 +123,9 @@ export const messagePayload = z.union([
   }),
   messagePayloadSchema(invoiceListMessageSchema).extend({
     type: z.literal(MessageType.INVOICE_LIST),
+  }),
+  messagePayloadSchema(campaignSchema).extend({
+    type: z.literal(MessageType.CAMPAIGN),
   }),
   messagePayloadSchema(z.undefined()).extend({
     type: messageTypeSchema,
