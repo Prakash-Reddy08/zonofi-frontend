@@ -303,6 +303,7 @@ export const DayBookScreen: React.FC<
             ? appliedFilterComponent
             : undefined,
           onMenuOptionClick,
+          dateRange,
         }}
         headerProps={{
           headerText: Strings.DAYBOOK,

@@ -12,7 +12,7 @@ import { TabBar } from './tab-bar';
 import PagerView from 'react-native-pager-view';
 import React from 'react';
 import { usePagerScrollHandler } from '../helpers';
-import { Route } from '../types';
+import { DateRange, Route } from '../types';
 import { SceneView } from './scene-view';
 import { DrawerActions, useNavigation } from '@react-navigation/native';
 import {
@@ -29,6 +29,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ZONOAPPROUTES } from '../constants';
 import { TopHeader, TopHeaderProps } from './top-header';
+import { BelowTabHeader } from '..';
 
 interface TabViewProps {
   SceneList: Route[];
@@ -54,8 +55,10 @@ interface TabViewProps {
     showBack?: boolean;
     textStyle?: StyleProp<TextStyle>;
     showHeader?: boolean;
+    dateRange?: DateRange;
   };
   showTabHeader?: boolean;
+  showBelowTabHeader?: boolean;
   viewBackgroundColor?: string;
   onTabSliderChange?: <T>(arg: T) => void;
   renderScene: (route: Route, absoluteHeaderHeight?: number) => React.ReactNode;
@@ -103,6 +106,7 @@ export const TabView: React.FC<TabViewProps> = ({
   headerProps,
   initialPagePosition = 0,
   scrollEnabled = true,
+  showBelowTabHeader = false,
 }) => {
   const scrollAnimatedSharedValue = useSharedValue(initialPagePosition);
   const [height, setHeight] = React.useState(10);
@@ -255,6 +259,14 @@ export const TabView: React.FC<TabViewProps> = ({
           />
           <View>
             <AppliedFilterComponent />
+            {showBelowTabHeader && (
+              <BelowTabHeader
+                dateRange={tabBarConfig?.dateRange}
+                onCalendarClick={tabBarConfig?.onCalendarClick}
+                onFilterClick={tabBarConfig?.handlePresentModalPress}
+                onSearchClick={tabBarConfig?.handlePresentSearchModalPress}
+              />
+            )}
             {currScreenName === ZONOAPPROUTES.PRODUCTS_SCREEN ? (
               activeTab === 0 ? (
                 <CategoryFilterComponent />
