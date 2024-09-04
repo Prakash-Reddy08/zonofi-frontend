@@ -68,6 +68,28 @@ export const BulkImports: React.FC = () => {
 
   const companyCode = workspaceDetails?.code;
 
+  const ReloadBtn = () => {
+    return (
+      <div className="erp-refresh-btn">
+        <span
+          style={theme.fontConfig.semiBold}
+          className="erp-refresh-text"
+          onClick={onRefreshList}
+        >
+          Refresh
+        </span>
+      </div>
+    );
+  };
+
+  const onRefreshList = () => {
+    getBulkImports({
+      companyCode: companyCode,
+      pageNo: pageNo,
+      pageSize: pageSize,
+    });
+  };
+
   const getData = (entity, data) => {
     switch (entity) {
       case 'CFA_MASTER':
@@ -889,7 +911,14 @@ export const BulkImports: React.FC = () => {
         >
           <CustomHeader
             left={['heading', 'customComponent']}
-            right={['search', 'filter', 'calendar', 'pagination', 'other']}
+            right={[
+              'search',
+              'filter',
+              'calendar',
+              'other',
+              'break',
+              'pagination',
+            ]}
             heading={{
               text: `Import Source`,
             }}
@@ -986,7 +1015,7 @@ export const BulkImports: React.FC = () => {
                 </View>
               </View>,
             ]}
-            extraJSXElements={[<CreateProductDropdown />]}
+            extraJSXElements={[<ReloadBtn />, <CreateProductDropdown />]}
           />
           <AppliedSmartFilterView />
         </View>

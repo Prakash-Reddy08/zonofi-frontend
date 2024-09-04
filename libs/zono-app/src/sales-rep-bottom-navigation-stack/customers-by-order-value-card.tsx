@@ -122,7 +122,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
       customerByOrderValue({
         ...commonPayload,
         sortBy: 'purchaseValue',
-        customerIds: allAssignedCustomersIds,
+        inviteIds: allAssignedCustomersIds,
         limit: 10,
       });
     } else {

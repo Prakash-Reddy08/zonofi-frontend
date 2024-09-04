@@ -6,13 +6,13 @@ import {
   dispatch,
   getChatActionDrawer,
   useAppSelector,
-  MessageType,
 } from '@zonofi/seller-rtk-store';
 import { ChatDrawerCreateOrderUploadFileTab } from './chat-drawer-create-order-upload-file';
 import { ChatDrawerForCreateOrderInputText } from './chat-drawer-create-order-input-text';
 import { DrawerWrapper } from '../../drawer-wrapper';
 import { Toast } from '@zonofi/seller-design-system';
 import { DrawerHeader } from '../drawer-header';
+import { MessageType } from '@zonofi/common';
 
 type TabType = 'UploadFile' | 'InputText';
 

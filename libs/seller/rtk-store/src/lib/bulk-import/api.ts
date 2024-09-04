@@ -1,9 +1,15 @@
 import { Api } from '../api';
 import {
+  ListInputItemOptions,
+  addListInputItems,
+  mapDataToInputItems,
+} from '../filter';
+import {
   BulkImportDataRequest,
   BulkImportDataResponse,
   BulkImportListRequest,
   BulkImportListResponse,
+  BulkRecordMappingStatusTextEnum,
   BulkUploadRequest,
   DownloadErpFileRequest,
   DownloadErpFileResponse,
@@ -46,9 +52,71 @@ export const bulkImportApi = Api.injectEndpoints({
       query(arg) {
         return {
           url: `mdm-integration/uploadbatch/details/${arg?.uploadBatchId}`,
-          method: 'GET',
+          method: 'POST',
           params: arg?.params,
+          body: arg?.body
         };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((response) => {
+          const customerFirmName = response?.data?.customerFirmName?.map(
+            (item) => ({
+              id: item,
+              name: item,
+            })
+          );
+
+          const erpCustomerName = mapDataToInputItems(
+            customerFirmName,
+            'id',
+            'name'
+          )?.filter((x: any) => x.value);
+
+          dispatch(
+            addListInputItems({
+              inputItems: erpCustomerName,
+              key: ListInputItemOptions.erpCustomerName,
+            })
+          );
+
+          const mappingStatus = response?.data?.mapping_status?.map((item) => ({
+            id: item,
+            name: BulkRecordMappingStatusTextEnum[item],
+          }));
+
+          const erpMappingStatus = mapDataToInputItems(
+            mappingStatus,
+            'id',
+            'name'
+          )?.filter((x: any) => x.value);
+
+          dispatch(
+            addListInputItems({
+              inputItems: erpMappingStatus,
+              key: ListInputItemOptions.erpMappingStatus,
+            })
+          );
+
+          const transactionType = response?.data?.transactionType?.map(
+            (item) => ({
+              id: item,
+              name: item,
+            })
+          );
+
+          const erpTransactionType = mapDataToInputItems(
+            transactionType,
+            'id',
+            'name'
+          )?.filter((x: any) => x.value);
+
+          dispatch(
+            addListInputItems({
+              inputItems: erpTransactionType,
+              key: ListInputItemOptions.erpTransactionType,
+            })
+          );
+        });
       },
     }),
     erpFileUpload: builder.mutation<any, ErpFileUploadRequest>({
