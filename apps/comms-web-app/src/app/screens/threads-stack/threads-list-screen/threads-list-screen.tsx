@@ -57,14 +57,16 @@ export const ThreadsListScreen: React.FC = () => {
     );
   };
 
-
   useEffect(() => {
     if (threadTabNavigationValue === ChannelTypeEnum.CUSTOMERTHREAD) {
-      setDetailsDrawer(true);
+      if (viewportWidth > 766) {
+        setDetailsDrawer(true);
+      }
     } else {
       setDetailsDrawer(false);
     }
   }, [channel, threadTabNavigationValue]);
+
 
   const actionToastData = useAppSelector(getActionToastData);
 
@@ -112,18 +114,14 @@ export const ThreadsListScreen: React.FC = () => {
     };
   }, []);
 
-  console.log('viewportWidth', viewportWidth, channel?.id, actionDrawer?.type);
-
   return (
     <div className="threads-root">
-      {((viewportWidth <= 766 &&
-        _.isUndefined(channel?.id) &&
-        actionDrawer?.type === ChatActionType.NONE) ||
+      {((viewportWidth <= 766 && _.isUndefined(currentChannel?.id)) ||
         viewportWidth > 766) && (
         <ThreadsListLeftContainer showOrderDrawer={showOrderDrawer} />
       )}
       {(viewportWidth > 766 ||
-        (!_.isEmpty(channel?.id) &&
+        (!_.isEmpty(currentChannel?.id) &&
           actionDrawer?.type === ChatActionType.NONE)) && (
         <div
           className={`threads-conversation-container  ${
@@ -140,6 +138,9 @@ export const ThreadsListScreen: React.FC = () => {
         className={`threads-order-drawer ${
           showOrderDrawer ? 'threads-order-drawer-open' : ''
         } ${actionDrawer?.animations ? 'threads-order-drawer-animation' : ''}`}
+        style={{
+          minWidth: showOrderDrawer && viewportWidth > 766 ? 600 : undefined,
+        }}
       >
         {actionDrawer?.type === ChatActionType.VIEW_ORDER && (
           <ChatActionViewOrderDrawer isWindowComponent={true} />
@@ -150,6 +151,9 @@ export const ThreadsListScreen: React.FC = () => {
         className={`threads-order-drawer ${
           showInvoiceDrawer ? 'threads-order-drawer-open' : ''
         } ${actionDrawer?.animations ? 'threads-order-drawer-animation' : ''}`}
+        style={{
+          minWidth: showInvoiceDrawer && viewportWidth > 766 ? 600 : undefined,
+        }}
       >
         {actionDrawer?.type === ChatActionType.VIEW_INVOICE && (
           <ChatActionViewInvoiceDrawer isWindowComponent={true} />
@@ -160,6 +164,9 @@ export const ThreadsListScreen: React.FC = () => {
         className={`threads-order-drawer ${
           showPaymentDrawer ? 'threads-order-drawer-open' : ''
         }`}
+        style={{
+          minWidth: showPaymentDrawer && viewportWidth > 766 ? 600 : undefined,
+        }}
       >
         {actionDrawer?.type === ChatActionType.VIEW_PAYMENT && (
           <ChatActionViewPaymentDrawer isWindowComponent={true} />
@@ -168,7 +175,8 @@ export const ThreadsListScreen: React.FC = () => {
 
       {detailsDrawerState &&
         actionDrawer.type === ChatActionType.DETAILS &&
-        channel &&  currentChannel?.channelType === 'C' && (
+        channel &&
+        currentChannel?.channelType === 'C' && (
           <ThreadDetailsScreen
             onClose={(val) => {
               dispatch(
