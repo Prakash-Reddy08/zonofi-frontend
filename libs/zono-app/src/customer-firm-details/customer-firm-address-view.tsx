@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, View, StyleSheet, ActivityIndicator } from 'react-native';
 import {
   getSellerCustomerDetail,
   useAppSelector,
@@ -37,7 +37,11 @@ interface ShippingAddress {
 
 interface CustomerFirmAddressViewProps {
   onAddressSaveDetails: (item: any) => void;
-  loading?: boolean;
+  loading?: {
+    saveFirmDetails: boolean;
+    remove: boolean;
+    save: boolean;
+  };
 }
 
 export const CustomerFirmAddressView: React.FC<

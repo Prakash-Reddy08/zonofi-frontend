@@ -43,7 +43,12 @@ export const CustomerFirmDetailsScreen: React.FC<
 > = ({ navigation, route }) => {
   const headerTransparentOnScroll = new RNAnimated.Value(0);
   const customerCFAsSelectionModalRef = React.useRef<BottomSheetModal>(null);
-  const [isloading, setIsloading] = useState(false);
+  const [isLoading, setIsLoading] = useState({
+    saveFirmDetails: false,
+    remove: false,
+    save: false,
+  });
+
   const workspaceId = useAppSelector(getWorkspaceId);
   const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
   const [createCustomerAPI, createCustomerAPIResponse] =
@@ -99,11 +104,19 @@ export const CustomerFirmDetailsScreen: React.FC<
       })
         .unwrap()
         .then((data) => {
-          setIsloading(false);
+          setIsLoading({
+            saveFirmDetails: false,
+            remove: false,
+            save: false,
+          });
           dispatch(updateSellerCustomerDetails(data));
         });
     } else if (createCustomerAPIResponse.isError) {
-      setIsloading(false);
+      setIsLoading({
+        saveFirmDetails: false,
+        remove: false,
+        save: false,
+      });
       dispatch(
         showToast({
           canDisplay: true,
@@ -116,9 +129,9 @@ export const CustomerFirmDetailsScreen: React.FC<
   }, [createCustomerAPIResponse]);
 
   const handleSavePress = useCallback(
-    (section: 'details' | 'address' | 'cfa', data: any) => {
+    (section: 'details' | 'address' | 'savecfa' | 'removecfa', data: any) => {
       const handleValue = (value: string) => (value === 'N.A.' ? '' : value);
-      setIsloading(true);
+
       const AvailableCfaData =
         getSellerCustomer?.cfa?.map((cfaData) => ({
           cfaCode: cfaData?.cfaCode,
@@ -227,10 +240,19 @@ export const CustomerFirmDetailsScreen: React.FC<
           grossCreditLimit: Number(getSellerCustomer?.grossCreditLimit),
           creditLimitPeriod: Number(getSellerCustomer?.creditLimitPeriod),
         },
-        cfa: section === 'cfa' ? data : AvailableCfaData,
+        cfa:
+          section === 'savecfa' || section === 'removecfa'
+            ? data
+            : AvailableCfaData,
       };
 
       if (isValidate(newCustomer)) {
+        if (section === 'savecfa')
+          setIsLoading({ saveFirmDetails: false, remove: false, save: true });
+        else if (section === 'removecfa')
+          setIsLoading({ saveFirmDetails: false, save: false, remove: true });
+        else setIsLoading({ saveFirmDetails: true, save: false, remove: true });
+
         createCustomerAPI({
           workspaceId: workspaceId,
           body: newCustomer,
@@ -307,7 +329,7 @@ export const CustomerFirmDetailsScreen: React.FC<
         onFirmSaveDetails={(firmDetails) => {
           handleSavePress('details', firmDetails);
         }}
-        loading={isloading}
+        loading={isLoading}
       />
     );
   };
@@ -318,7 +340,7 @@ export const CustomerFirmDetailsScreen: React.FC<
         onAddressSaveDetails={(addressDetails) => {
           handleSavePress('address', addressDetails);
         }}
-        loading={isloading}
+        loading={isLoading}
       />
     );
   };
@@ -328,11 +350,12 @@ export const CustomerFirmDetailsScreen: React.FC<
       <>
         <CustomerFirmCFAsDivisionView
           onCfasDivisionSave={(cfasDivisionSave) => {
-            handleSavePress('cfa', cfasDivisionSave);
+            handleSavePress('savecfa', cfasDivisionSave);
           }}
           onCfasDivisionRemove={(onCfasDivisionRemove) => {
-            handleSavePress('cfa', onCfasDivisionRemove);
+            handleSavePress('removecfa', onCfasDivisionRemove);
           }}
+          loading={isLoading}
         />
         <CustomerCFAsDivisionSelectionModal
           ref={customerCFAsSelectionModalRef}

@@ -102,9 +102,13 @@ export const CfaItemView: React.FC<CfaItemViewProps> = ({
             >
               {type === MODAL_TYPES.CFA_DIVISION
                 ? `${item?.numberOfDivisions} ${Strings.DIVISIONS}`
-                : `${item?.userType} ${Strings.DOT_SEPERATOR_M} ${startCase(
-                    camelCase(item?.userRole)
-                  )}`}
+                : `${item?.userType}${
+                    item?.userRole
+                      ? ` ${Strings.DOT_SEPERATOR_M} ${startCase(
+                          camelCase(item?.userRole)
+                        )}`
+                      : ''
+                  }`}
             </Text>
           </View>
         </View>

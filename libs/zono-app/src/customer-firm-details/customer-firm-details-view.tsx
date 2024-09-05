@@ -30,7 +30,11 @@ interface FirmLicense {
 
 interface CustomerFirmDetailsViewProps {
   onFirmSaveDetails: (item: any) => void;
-  loading?: boolean;
+  loading?: {
+    saveFirmDetails: boolean;
+    remove: boolean;
+    save: boolean;
+  };
 }
 
 export const CustomerFirmDetailsView: React.FC<

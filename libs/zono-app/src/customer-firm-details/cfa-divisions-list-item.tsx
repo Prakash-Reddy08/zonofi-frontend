@@ -1,5 +1,5 @@
 import React from 'react';
-import { TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
 import {
   Text,
   SVGS,
@@ -23,6 +23,10 @@ interface CFADivisonListItem {
   onSaveCfaDivisiosPress: (index: number) => void;
   onRemoveCfaPress: (index: number) => void;
   handleShowDivisionPress: (index: number) => void;
+  loading?: {
+    save: boolean;
+    remove: boolean;
+  };
 }
 
 export const CFADivisonListItem: React.FC<CFADivisonListItem> = ({
@@ -36,7 +40,9 @@ export const CFADivisonListItem: React.FC<CFADivisonListItem> = ({
   onSaveCfaDivisiosPress = () => {},
   onRemoveCfaPress = () => {},
   handleShowDivisionPress = () => {},
+  loading,
 }) => {
+
   const renderDivisionItems = (withBorder: boolean) => (
     <>
       <Divider style={globalStyles.divider} />
@@ -56,7 +62,7 @@ export const CFADivisonListItem: React.FC<CFADivisonListItem> = ({
             item={division}
             isEdit={isEdit && itemIndex === index}
             isSelected={division.assignedToCustomer}
-            onPress={() => onDivisionSelection(division, divIndex, index)}
+            onPress={() => onDivisionSelection?.(division, divIndex, index)}
           />
         ))}
       </View>
@@ -72,22 +78,30 @@ export const CFADivisonListItem: React.FC<CFADivisonListItem> = ({
         { backgroundColor: colors['lightTheme'].white },
       ]}
     >
-      <TouchableOpacity
-        onPress={() => onRemoveCfaPress(index)}
-        activeOpacity={0.7}
-      >
-        <Text
-          style={[
-            globalStyles.ttHovesMedium16,
-            { color: colors['lightTheme'].red70Opacity },
-          ]}
+      {loading.remove ? (
+        <ActivityIndicator
+          size="small"
+          color={colors['lightTheme'].red70Opacity}
+        />
+      ) : (
+        <TouchableOpacity
+          onPress={() => onRemoveCfaPress?.(index)}
+          activeOpacity={0.7}
         >
-          {Strings.REMOVE_CFA}
-        </Text>
-      </TouchableOpacity>
+          <Text
+            style={[
+              globalStyles.ttHovesMedium16,
+              { color: colors['lightTheme'].red70Opacity },
+            ]}
+          >
+            {Strings.REMOVE_CFA}
+          </Text>
+        </TouchableOpacity>
+      )}
+
       <View style={globalStyles.flexRowAlCenter}>
         <TouchableOpacity
-          onPress={() => handleCancelPress(index)}
+          onPress={() => handleCancelPress?.(index)}
           activeOpacity={0.7}
         >
           <Text
@@ -99,20 +113,29 @@ export const CFADivisonListItem: React.FC<CFADivisonListItem> = ({
             {Strings.CANCEL}
           </Text>
         </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() => onSaveCfaDivisiosPress(index)}
-          activeOpacity={0.7}
-        >
-          <Text
-            style={[
-              globalStyles.ttHovesMedium16,
-              globalStyles.mL22,
-              { color: colors['lightTheme'].brandiesBlue },
-            ]}
+
+        {loading.save ? (
+          <ActivityIndicator
+            size="small"
+            color={colors['lightTheme'].brandiesBlue}
+            style={[globalStyles.mL10]}
+          />
+        ) : (
+          <TouchableOpacity
+            onPress={() => onSaveCfaDivisiosPress?.(index)}
+            activeOpacity={0.7}
           >
-            {Strings.SAVE}
-          </Text>
-        </TouchableOpacity>
+            <Text
+              style={[
+                globalStyles.ttHovesMedium16,
+                globalStyles.mL22,
+                { color: colors['lightTheme'].brandiesBlue },
+              ]}
+            >
+              {Strings.SAVE}
+            </Text>
+          </TouchableOpacity>
+        )}
       </View>
     </View>
   );
@@ -157,7 +180,7 @@ export const CFADivisonListItem: React.FC<CFADivisonListItem> = ({
             <TouchableOpacity
               activeOpacity={0.7}
               style={[{ opacity: isEdit && index !== itemIndex ? 0.5 : 1 }]}
-              onPress={() => handleEditPress(index)}
+              onPress={() => handleEditPress?.(index)}
               disabled={isEdit && index !== itemIndex}
             >
               <SVGS.FirmEdit />
@@ -165,7 +188,7 @@ export const CFADivisonListItem: React.FC<CFADivisonListItem> = ({
 
             <TouchableOpacity
               activeOpacity={0.7}
-              onPress={() => handleShowDivisionPress(index)}
+              onPress={() => handleShowDivisionPress?.(index)}
               disabled={isEdit}
               style={[{ opacity: isEdit ? 0.5 : 1 }, globalStyles.mL12]}
             >

@@ -25,11 +25,15 @@ interface DivisionItem {
 interface CustomerFirmCFAsDivisionViewProps {
   onCfasDivisionSave: (item: any) => void;
   onCfasDivisionRemove: (item: any) => void;
+  loading?: {
+    save: boolean;
+    remove: boolean;
+  };
 }
 
 export const CustomerFirmCFAsDivisionView: React.FC<
   CustomerFirmCFAsDivisionViewProps
-> = ({ onCfasDivisionSave, onCfasDivisionRemove }) => {
+> = ({ onCfasDivisionSave, onCfasDivisionRemove, loading }) => {
   const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
   const workspaceData = useAppSelector(getWorkspace);
   const workspaceId = workspaceData.id;
@@ -189,7 +193,7 @@ export const CustomerFirmCFAsDivisionView: React.FC<
         )
         .map((division: { code: any }) => ({ code: division.code })),
     }));
-    onCfasDivisionSave(filteredData);
+    onCfasDivisionSave?.(filteredData);
   };
 
   const onRemoveCfaPress = (index: any) => {
@@ -204,7 +208,7 @@ export const CustomerFirmCFAsDivisionView: React.FC<
           )
           .map((division: { code: any }) => ({ code: division.code })),
       }));
-    onCfasDivisionRemove(filteredData);
+    onCfasDivisionRemove?.(filteredData);
   };
 
   return (
@@ -243,6 +247,7 @@ export const CustomerFirmCFAsDivisionView: React.FC<
               onSaveCfaDivisiosPress={onSaveCfaDivisiosPress}
               onRemoveCfaPress={onRemoveCfaPress}
               handleShowDivisionPress={onShowDivisionPress}
+              loading={loading}
             />
           )}
           keyExtractor={(item) => item.id.toString()}
