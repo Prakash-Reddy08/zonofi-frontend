@@ -14,13 +14,13 @@ import {
   clearAppliedFilter,
   dispatch,
   getAppliedFilters,
-  getCfaDivision,
   getUserData,
   updateIsDistributorFlow,
   updateSelectedPrincipal,
   useAppSelector,
   useGetLoggedInUserType,
   useLazyGetAllAssignedCustomersQuery,
+  useLazyGetAllLocationsQuery,
   useLazyGetCustomerListQuery,
   useLazyGetFilterDivisionsQuery,
 } from '@zonofi/seller-rtk-store';
@@ -65,6 +65,7 @@ export const CustomersScreen: React.FC<
   const [totalCustomers, setTotalCustomers] = useState<number | null>(null);
   const [lastPageNo, setLastPageNo] = useState<number | undefined>();
   const [loading, setLoading] = useState(false);
+  const [showCfasDivision, setShowCfasDivision] = useState(false);
 
   // Refs
   const checkinBottomSheetModalRef = useRef<BottomSheetModal>(null);
@@ -78,8 +79,6 @@ export const CustomersScreen: React.FC<
   const loggedInUserType = useGetLoggedInUserType();
   const isSales = loggedInUserType === InviteUserType.SALES_LOWER;
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const cfasDivisionData = useAppSelector(getCfaDivision);
-
   const isUserAllowedToAddCustomer = useGetIsUserPermitted(['customer_write']);
 
   // API queries
@@ -88,6 +87,8 @@ export const CustomersScreen: React.FC<
   const [fetchCustomers, fetchCustomersResponse] =
     useLazyGetCustomerListQuery();
   const [divisionFetch] = useLazyGetFilterDivisionsQuery();
+  const [fetchCFAsLoaction, fetchCFAsLoactionResponse] =
+    useLazyGetAllLocationsQuery();
 
   // Constants
   const pageSize = 20;
@@ -99,6 +100,12 @@ export const CustomersScreen: React.FC<
   const showFilter = () => filterModalRef.current?.present();
   const onPlusIconPress = () => addCustomerModalRef.current?.present();
   const updateRefresh = (val: boolean) => setRefreshing(val);
+
+  useEffect(() => {
+    fetchCFAsLoaction({
+      workspaceId: workspaceId as string,
+    });
+  }, [workspaceId]);
 
   const selectedSalesCfa = React.useMemo(
     () =>
@@ -319,9 +326,18 @@ export const CustomersScreen: React.FC<
     dispatch(updateIsDistributorFlow(false));
   });
 
-  const showCfasDivision = React.useMemo(() => {
-    return cfasDivisionData.some((item) => item.isDefault === true);
-  }, [cfasDivisionData]);
+  useEffect(() => {
+    if (
+      fetchCFAsLoactionResponse.isSuccess &&
+      fetchCFAsLoactionResponse.data?.cfas
+    ) {
+      const cfasDivisionData = fetchCFAsLoactionResponse.data?.cfas;
+      let showCfasDivision = cfasDivisionData.some(
+        (item) => item.isDefault === true
+      );
+      setShowCfasDivision(showCfasDivision);
+    }
+  }, [fetchCFAsLoactionResponse]);
 
   const onAddCustomerPress = () => {
     fetchCustomersData();

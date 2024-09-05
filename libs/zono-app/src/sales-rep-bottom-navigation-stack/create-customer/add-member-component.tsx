@@ -9,6 +9,7 @@ import {
   AssignComponent,
   GradientButton,
   AnimatedTextInputRef,
+  Toast,
 } from '@zonofi/zono-app';
 import { upperCase } from 'lodash';
 
@@ -65,7 +66,7 @@ export const AddMemberComponent: React.FC<AddMemberComponentProps> = ({
         leftButtonPress={() => onLeftPress?.()}
         mainViewStyle={globalStyles.pB20}
       />
-
+      <Toast />
       <ScrollView
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
@@ -133,7 +134,7 @@ export const AddMemberComponent: React.FC<AddMemberComponentProps> = ({
             ))}
           </View>
 
-          {showCfasDivision && (
+          {!showCfasDivision && (
             <AssignComponent
               data={cfaDivisionData ?? []}
               renderItem={({ item, index }) => renderCfaItem({ item, index })}

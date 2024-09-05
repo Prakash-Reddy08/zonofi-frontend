@@ -249,6 +249,7 @@ export const AddCustomerModal = forwardRef(
           mobile: '',
           customerCode: '',
         });
+        setModalType(MODAL_TYPES.TEAM_MEMBER);
         dispatch(
           showToast({
             canDisplay: true,
@@ -257,8 +258,16 @@ export const AddCustomerModal = forwardRef(
             type: ErrorVariants.SUCCESS,
           })
         );
-        setModalType(MODAL_TYPES.TEAM_MEMBER);
-        onAddCustomerPress?.();
+      } else if (createCustomerAPIResponse.isError) {
+        setLoading(false);
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: Strings.SOMETHING_WENT_WRONG,
+            responseStatus: 'ERROR',
+            type: ErrorVariants.DANGER,
+          })
+        );
       }
     }, [createCustomerAPIResponse]);
 
@@ -272,11 +281,15 @@ export const AddCustomerModal = forwardRef(
             type: ErrorVariants.SUCCESS,
           })
         );
-        setModalType(MODAL_TYPES.ADD_CUSTOMER);
-        setCfaDivisionData([]);
-        SetSelectedTeamMemberData([]);
-        //@ts-ignore
-        ref.current?.dismiss();
+
+        setTimeout(() => {
+          setModalType(MODAL_TYPES.ADD_CUSTOMER);
+          setCfaDivisionData([]);
+          SetSelectedTeamMemberData([]);
+          //@ts-ignore
+          ref.current?.dismiss();
+          onAddCustomerPress?.();
+        }, 1000);
       }
     }, [assignTeamMemberResponse]);
 
@@ -377,6 +390,7 @@ export const AddCustomerModal = forwardRef(
 
     const onAddCustomer = () => {
       setLoading(true);
+
       const CfaData = cfaDivisionData
         ?.map((cfa) => ({
           cfaCode: cfa?.fulfillmentLocationCode,
@@ -414,17 +428,37 @@ export const AddCustomerModal = forwardRef(
         creditLimitPeriod: 0,
       };
 
-      const newCustomer: CreateCustomerRequest = {
-        senderWorkspaceId: workspaceId as string,
-        phone: '091' + newCustomerInfo?.mobile || '',
-        customerDetails,
-        cfa: showCfasDivision ? [] : CfaData || [],
+      const handleApiCall = (
+        cfaData: { cfaCode: string; divisionCodes: { code: string }[] }[]
+      ) => {
+        createCustomerAPI({
+          workspaceId: workspaceId as string,
+          body: {
+            senderWorkspaceId: workspaceId as string,
+            phone: '091' + (newCustomerInfo?.mobile || ''),
+            customerDetails,
+            cfa: cfaData,
+          },
+        });
       };
 
-      createCustomerAPI({
-        workspaceId: workspaceId as string,
-        body: newCustomer,
-      });
+      if (!showCfasDivision) {
+        if (cfasData.length > 0) {
+          handleApiCall(CfaData);
+        } else {
+          dispatch(
+            showToast({
+              canDisplay: true,
+              message: Strings.SELECT_CFAS_DIVISION,
+              responseStatus: 'ERROR',
+              type: ErrorVariants.DANGER,
+            })
+          );
+          setLoading(false);
+        }
+      } else {
+        handleApiCall([]);
+      }
     };
 
     const onSaveTeamMember = () => {
