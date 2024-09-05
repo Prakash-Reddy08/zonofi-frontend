@@ -36,7 +36,7 @@ export const TeamMemberComponent: React.FC<TeamMemberComponentProps> = ({
   customerName,
 }) => {
   return (
-    <View>
+    <>
       <AddCustomerHeader
         mainTitle={Strings.SELECT_TEAM_MEMBER}
         mainViewStyle={globalStyles.pB20}
@@ -89,6 +89,6 @@ export const TeamMemberComponent: React.FC<TeamMemberComponentProps> = ({
           isLoading={isLoading}
         />
       </View>
-    </View>
+    </>
   );
 };

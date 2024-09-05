@@ -17,7 +17,6 @@ import {
   useLazyGetAllLocationsQuery,
   Location,
   DivisionDaum,
-  CreateCustomerRequest,
   useCreateCustomerMutation,
   useLazyGetChannelMembersSentInviteQuery,
   showToast,

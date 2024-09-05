@@ -66,19 +66,11 @@ export const CustomerFirmDetailsScreen: React.FC<
     { key: 'third', title: Strings.CFA_DIVISION },
   ];
 
-  const isValidName = (str: string) => {
-    return /^[A-Za-z0-9\s]{4,}$/.test(str);
-  };
   const isValidCode = (str: string) => {
     return /^[A-Z0-9]+$/.test(str);
   };
   const isValidPhone = (str: string) => {
     return /^\d{13}$/.test(str);
-  };
-  const isValidGSTin = (gstin: string) => {
-    return /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}[Z]{1}[0-9A-Z]{1}$/.test(
-      gstin
-    );
   };
 
   const setErrorMessage = (key: string, msg: string) => {
@@ -120,7 +112,8 @@ export const CustomerFirmDetailsScreen: React.FC<
       dispatch(
         showToast({
           canDisplay: true,
-          message: Strings.SOMETHING_WENT_WRONG,
+          //@ts-ignore
+          message: createCustomerAPIResponse.error?.data?.message,
           responseStatus: 'ERROR',
           type: ErrorVariants.DANGER,
         })
@@ -268,20 +261,10 @@ export const CustomerFirmDetailsScreen: React.FC<
         Strings.COMPANY_NAME,
         FirmDetailsFieldErrors.NAME_EMPTY
       );
-    } else if (!isValidName(newCustomer.customerDetails.companyName)) {
-      return setErrorMessage(
-        Strings.COMPANY_NAME,
-        FirmDetailsFieldErrors.INVALID_FIRM_NAME
-      );
     } else if (isEmpty(newCustomer.customerDetails.name)) {
       return setErrorMessage(
         Strings.CUSTOMER_NAME_LABEL,
         FirmDetailsFieldErrors.CUSTOMER_NAME
-      );
-    } else if (!isValidName(newCustomer.customerDetails.name)) {
-      return setErrorMessage(
-        Strings.CUSTOMER_NAME_LABEL,
-        FirmDetailsFieldErrors.CUSTOMER_VALID_NAME
       );
     } else if (isEmpty(newCustomer.customerDetails.distributorCode)) {
       return setErrorMessage(
@@ -305,11 +288,6 @@ export const CustomerFirmDetailsScreen: React.FC<
       );
     } else if (isEmpty(newCustomer.customerDetails.gstin)) {
       return setErrorMessage(Strings.GST_IN, FirmDetailsFieldErrors.GST_EMPTY);
-    } else if (!isValidGSTin(newCustomer.customerDetails.gstin)) {
-      return setErrorMessage(
-        Strings.GST_IN,
-        FirmDetailsFieldErrors.GST_INVALID
-      );
     } else if (
       !isEmpty(newCustomer.customerDetails.postalCode) &&
       newCustomer.customerDetails.postalCode.length < 6
