@@ -204,7 +204,7 @@ export const CustomerFirmDetailsScreen: React.FC<
                   pincode: handleValue(data.shippingPostcode),
                 },
                 postalCode: handleValue(data.postcode),
-                stateCode: handleValue(data.state),
+                stateCode: '',
                 countryCode: 'IN',
                 cityName: handleValue(data.city),
               }
@@ -226,7 +226,7 @@ export const CustomerFirmDetailsScreen: React.FC<
                 },
                 postalCode: getSellerCustomer?.postalCode ?? '',
                 stateCode:
-                  (getSellerCustomer?.stateDetails?.name as string) ?? '',
+                  (getSellerCustomer?.stateDetails?.stateCode as string) ?? '',
                 countryCode: 'IN',
                 cityName: getSellerCustomer?.cityName ?? '',
               }),

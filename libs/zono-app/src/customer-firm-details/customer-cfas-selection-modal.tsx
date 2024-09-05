@@ -1,16 +1,12 @@
-import {
-  Ref,
-  forwardRef,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { Ref, forwardRef, useEffect, useMemo, useState } from 'react';
 import { View, FlatList, RefreshControl } from 'react-native';
 import {
+  dispatch,
+  getAllSelectedItems,
   getSearchKey,
   getSellerCustomerDetail,
   getWorkspace,
+  updateAllSelectedItem,
   useAppSelector,
   useLazyGetAllLocationsQuery,
 } from '@zonofi/seller-rtk-store';
@@ -23,10 +19,7 @@ import {
   Text,
 } from '@zonofi/zono-app';
 import { BottomSheetModalWrapper, GradientButton } from '../common';
-import {
-  BottomSheetModal,
-  BottomSheetView,
-} from '@gorhom/bottom-sheet';
+import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface CustomerCFAsDivisionSelectionModalProps {
@@ -45,8 +38,6 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
     const [refreshing, setRefreshing] = useState(false);
     const [cfasData, setCfasData] = useState([]);
 
-    const selectedItemsRef = useRef([]);
-
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
     const activeOffsetY = [-300, 300];
@@ -60,6 +51,8 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
     const { cfa = [] } = getSellerCustomer ?? {};
     const [fetchCFAsLoaction, fetchCFAsLoactionResponse] =
       useLazyGetAllLocationsQuery();
+
+    const allSelectedItems = useAppSelector(getAllSelectedItems);
 
     useEffect(() => {
       if (
@@ -91,24 +84,13 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
       }
     }, [searchedKey]);
 
-    const onItemPress = (id: string) => {
-      const updatedData = cfasData.map((item: any) =>
-        item.id === id ? { ...item, selected: !item.selected } : item
-      );
-      setCfasData(updatedData);
-
-      const updatedSelectedItems = updatedData.filter((item) => item.selected);
-      selectedItemsRef.current = updatedSelectedItems;
+    const onItemPress = (item: any) => {
+      dispatch(updateAllSelectedItem(item));
     };
 
     const onPreviewPress = () => {
-      onPreviewButtonPress?.(selectedItemsRef.current);
-      selectedItemsRef.current = [];
-      const updatedData = cfasData.map((item: any) => ({
-        ...item,
-        selected: false,
-      }));
-      setCfasData(updatedData);
+      onPreviewButtonPress?.(allSelectedItems);
+      dispatch(updateAllSelectedItem({}));
     };
 
     return (
@@ -126,7 +108,7 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
           <AddCustomerHeader
             mainTitle={Strings.ADD_CFAS_DIVISION}
             leftButtonPress={() => {
-              selectedItemsRef.current = [];
+              dispatch(updateAllSelectedItem({}));
               onClose?.();
             }}
             showSearch
@@ -159,7 +141,7 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
                   isLast={index === cfasData?.length - 1}
                 />
               )}
-              keyExtractor={(item, index) => index.toString()}
+              keyExtractor={(item, index) => item.id.toString()}
               showsVerticalScrollIndicator={false}
               onEndReachedThreshold={0.5}
               refreshControl={
@@ -186,7 +168,7 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
               gradientColor={Object.values(
                 colors['lightTheme'].secondaryGradient
               )}
-              disabled={selectedItemsRef.current?.length === 0}
+              disabled={allSelectedItems?.length === 0}
             />
           </View>
         </BottomSheetView>

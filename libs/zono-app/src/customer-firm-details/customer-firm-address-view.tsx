@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ScrollView, View, StyleSheet, ActivityIndicator } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import {
   getSellerCustomerDetail,
   useAppSelector,

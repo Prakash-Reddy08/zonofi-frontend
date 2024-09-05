@@ -12,11 +12,12 @@ import {
 } from '@zonofi/zono-app';
 import { hash } from '@zonofi/common';
 import { camelCase, startCase } from 'lodash';
+import { getAllSelectedItems, useAppSelector } from '@zonofi/seller-rtk-store';
 
 interface CfaItemViewProps {
   item: any;
   index: number;
-  onItemPress?: (id: string) => void;
+  onItemPress?: (item: any) => void;
   isLast?: boolean;
   type?: string;
   requireCheckbox?: boolean;
@@ -39,6 +40,11 @@ export const CfaItemView: React.FC<CfaItemViewProps> = ({
   const backGrounds = colors.lightTheme.avatarRandomColors;
   const bgColor = backGrounds[hash(item?.id, backGrounds.length)];
 
+  const allSelectedItems = useAppSelector(getAllSelectedItems);
+  const isSelected = allSelectedItems?.some(
+    (selectedItem) => selectedItem.id === item.id
+  );
+
   return (
     <TouchableOpacity
       activeOpacity={0.7}
@@ -47,7 +53,7 @@ export const CfaItemView: React.FC<CfaItemViewProps> = ({
         isLast && globalStyles.borderRdBottom12,
         { backgroundColor: colors['lightTheme'].white },
       ]}
-      onPress={() => onItemPress(item?.id)}
+      onPress={() => onItemPress(item)}
       disabled={isDisabled || item.disabledCFA}
     >
       <View
@@ -90,7 +96,7 @@ export const CfaItemView: React.FC<CfaItemViewProps> = ({
                   { color: colors['lightTheme'].textPrimaryGrey },
                 ]}
               >
-                {`+91 ${item?.mobile.slice(3)}`}
+                {`+91 ${item?.mobile?.slice(3)}`}
               </Text>
             )}
 
@@ -128,7 +134,7 @@ export const CfaItemView: React.FC<CfaItemViewProps> = ({
             name={
               item?.disabledCFA
                 ? 'checkbox-marked-circle'
-                : item?.selected
+                : isSelected
                 ? 'checkbox-marked-circle'
                 : 'checkbox-blank-circle-outline'
             }
@@ -136,7 +142,7 @@ export const CfaItemView: React.FC<CfaItemViewProps> = ({
             color={
               item?.disabledCFA
                 ? colors['lightTheme'].textSecondaryGRey
-                : item?.selected
+                : isSelected
                 ? colors['lightTheme'].brandiesBlue
                 : colors['lightTheme'].textSecondaryGRey
             }

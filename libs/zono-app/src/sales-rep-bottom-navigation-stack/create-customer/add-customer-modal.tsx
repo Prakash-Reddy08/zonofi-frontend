@@ -1,12 +1,4 @@
-import {
-  Ref,
-  SetStateAction,
-  forwardRef,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { Ref, forwardRef, useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import {
   dispatch,
@@ -21,6 +13,8 @@ import {
   useLazyGetChannelMembersSentInviteQuery,
   showToast,
   useAssignTeamMemberOrCustomerMutation,
+  updateAllSelectedItem,
+  getAllSelectedItems,
 } from '@zonofi/seller-rtk-store';
 import {
   AddMemberComponent,
@@ -54,7 +48,6 @@ export const AddCustomerModal = forwardRef(
     const { onLeftPress, showCfasDivision = false, onAddCustomerPress } = props;
     // Refs
     const inputRef = useRef<AnimatedTextInputRef>();
-    const selectedItemsRef = useRef([]);
 
     // Safe area insets
     const insets = useSafeAreaInsets();
@@ -96,6 +89,8 @@ export const AddCustomerModal = forwardRef(
       useLazyGetChannelMembersSentInviteQuery();
     const [assignTeamMember, assignTeamMemberResponse] =
       useAssignTeamMemberOrCustomerMutation();
+
+    const allSelectedItems = useAppSelector(getAllSelectedItems);
 
     // Configurations
     const activeOffsetY = [-300, 300];
@@ -179,21 +174,7 @@ export const AddCustomerModal = forwardRef(
         fetchCFAsLoactionResponse.data?.cfas
       ) {
         const cfasData = fetchCFAsLoactionResponse.data?.cfas;
-        if (isEmpty(cfaDivisionData)) {
-          setCfasData(cfasData);
-        } else {
-          const updatedCfasData = cfasData?.map((cfaItem) => {
-            const isSelected = cfaDivisionData.some(
-              (cfaDivisionItem) => cfaDivisionItem?.id === cfaItem?.id
-            );
-            return {
-              ...cfaItem,
-              selected: isSelected ? true : false,
-            };
-          });
-          selectedItemsRef.current.length = cfaDivisionData?.length ?? 0;
-          setCfasData(updatedCfasData);
-        }
+        setCfasData(cfasData);
       }
     }, [fetchCFAsLoactionResponse, searchedKey]);
 
@@ -218,18 +199,6 @@ export const AddCustomerModal = forwardRef(
           });
 
           setTeamMemeberData(filteredData);
-        } else if (!isEmpty(selectedTeamMemberData)) {
-          const updatedTeamData = notTheAdminData?.map((teamItem) => {
-            const isSelected = selectedTeamMemberData.some(
-              (selectedTeamItem) => selectedTeamItem?.id === teamItem?.id
-            );
-            return {
-              ...teamItem,
-              selected: isSelected ? true : false,
-            };
-          });
-          selectedItemsRef.current.length = selectedTeamMemberData?.length ?? 0;
-          setTeamMemeberData(updatedTeamData);
         } else {
           setTeamMemeberData(notTheAdminData);
         }
@@ -248,6 +217,7 @@ export const AddCustomerModal = forwardRef(
           mobile: '',
           customerCode: '',
         });
+        dispatch(updateAllSelectedItem({}));
         setModalType(MODAL_TYPES.TEAM_MEMBER);
         dispatch(
           showToast({
@@ -280,7 +250,7 @@ export const AddCustomerModal = forwardRef(
             type: ErrorVariants.SUCCESS,
           })
         );
-
+        dispatch(updateAllSelectedItem({}));
         setTimeout(() => {
           setModalType(MODAL_TYPES.ADD_CUSTOMER);
           setCfaDivisionData([]);
@@ -335,6 +305,7 @@ export const AddCustomerModal = forwardRef(
         );
         SetSelectedTeamMemberData(updatedData);
       }
+      dispatch(updateAllSelectedItem(item));
     };
 
     const onShowDivisionPress = (index: number) => {
@@ -346,27 +317,13 @@ export const AddCustomerModal = forwardRef(
       );
     };
 
-    const onItemPress = (id: string) => {
-      let updatedData: SetStateAction<any[]>;
-      if (modalType === MODAL_TYPES.CFA_DIVISION) {
-        updatedData = cfasData.map((item: any) =>
-          item.id === id ? { ...item, selected: !item.selected } : item
-        );
-        setCfasData(updatedData);
-      } else {
-        updatedData = teamMemberData.map((item: any) =>
-          item.id === id ? { ...item, selected: !item.selected } : item
-        );
-        setTeamMemeberData(updatedData);
-      }
-      selectedItemsRef.current.length =
-        updatedData.filter((item) => item.selected).length ?? 0;
+    const onItemPress = (item: any) => {
+      dispatch(updateAllSelectedItem(item));
     };
 
     const onAssignCfaPress = () => {
       if (modalType === MODAL_TYPES.CFA_DIVISION) {
-        const updatedItems = cfasData.filter((item) => item.selected);
-        const updatedData = updatedItems.map((item: Location) => {
+        const updatedData = allSelectedItems?.map((item: Location) => {
           const uniqueDivisions = uniqBy(item.divisionData, 'id');
           const divisionsWithAll = [
             { name: Strings.ALL_DIVISIONS, id: '0', isSelected: false },
@@ -381,8 +338,7 @@ export const AddCustomerModal = forwardRef(
         setCfaDivisionData(updatedData);
         setModalType(MODAL_TYPES.ADD_CUSTOMER);
       } else {
-        const updatedItems = teamMemberData.filter((item) => item.selected);
-        SetSelectedTeamMemberData(updatedItems);
+        SetSelectedTeamMemberData(allSelectedItems);
         setModalType(MODAL_TYPES.TEAM_MEMBER);
       }
     };
@@ -520,7 +476,6 @@ export const AddCustomerModal = forwardRef(
           return (
             <CFAsDivisionComponent
               onLeftPress={() => {
-                selectedItemsRef.current.length = 0;
                 setTeamMemeberData([]);
                 setModalType(MODAL_TYPES.TEAM_MEMBER);
               }}
@@ -534,9 +489,9 @@ export const AddCustomerModal = forwardRef(
                 />
               )}
               onAssignCfaPress={onAssignCfaPress}
-              buttonText={`Assign ${selectedItemsRef.current?.length} Members`}
+              buttonText={`Assign ${allSelectedItems?.length} Members`}
               cfasData={teamMemberData ?? []}
-              isDisabled={selectedItemsRef.current?.length === 0}
+              isDisabled={allSelectedItems?.length === 0}
               modalType={modalType}
               loaderShimmer={fetchTeamMembersResponse.isLoading}
             />
@@ -545,7 +500,6 @@ export const AddCustomerModal = forwardRef(
           return (
             <CFAsDivisionComponent
               onLeftPress={() => {
-                selectedItemsRef.current.length = 0;
                 setCfasData([]);
                 setModalType(MODAL_TYPES.ADD_CUSTOMER);
               }}
@@ -558,9 +512,9 @@ export const AddCustomerModal = forwardRef(
                 />
               )}
               onAssignCfaPress={onAssignCfaPress}
-              buttonText={`Assign ${selectedItemsRef.current?.length} CFAs`}
+              buttonText={`Assign ${allSelectedItems?.length} CFAs`}
               cfasData={cfasData ?? []}
-              isDisabled={selectedItemsRef.current?.length === 0}
+              isDisabled={allSelectedItems?.length === 0}
               modalType={modalType}
               loaderShimmer={fetchCFAsLoactionResponse?.isLoading}
             />
@@ -574,7 +528,6 @@ export const AddCustomerModal = forwardRef(
                 <CfaItemView
                   item={item}
                   index={index}
-                  onItemPress={onItemPress}
                   isLast={index === selectedTeamMemberData?.length - 1}
                   type={modalType}
                   requireCheckbox={false}

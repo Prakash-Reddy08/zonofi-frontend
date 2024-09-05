@@ -26,6 +26,7 @@ import {
   useLazySearchCustomerQuery,
   Location,
   DivisionDaum,
+  updateAllSelectedItem,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty, isNull, isUndefined, uniqBy } from 'lodash';
 import moment from 'moment';
@@ -189,7 +190,8 @@ export const CustomerCFAsPreviewScreen: React.FC<
             pincode: getSellerCustomer?.postalCode ?? '',
           },
           postalCode: getSellerCustomer?.postalCode ?? '',
-          stateCode: (getSellerCustomer?.stateDetails?.name as string) ?? '',
+          stateCode:
+            (getSellerCustomer?.stateDetails?.stateCode as string) ?? '',
           countryCode: 'IN',
           cityName: getSellerCustomer?.cityName ?? '',
           grossCreditLimit: Number(getSellerCustomer?.grossCreditLimit),
@@ -220,6 +222,7 @@ export const CustomerCFAsPreviewScreen: React.FC<
       (cfa) => cfa?.id !== item?.id
     );
     setAllCFAsDivisionData(updatedData);
+    dispatch(updateAllSelectedItem(item));
   };
 
   const onShowDivisionPress = (index: number) => {
