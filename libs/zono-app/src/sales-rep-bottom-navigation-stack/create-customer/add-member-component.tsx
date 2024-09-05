@@ -145,24 +145,26 @@ export const AddMemberComponent: React.FC<AddMemberComponentProps> = ({
             />
           )}
         </View>
-      </ScrollView>
 
-      <View
-        style={[
-          globalStyles.posAbsolute,
-          globalStyles.posBottom10,
-          globalStyles.posLeft16,
-          globalStyles.posRight16,
-        ]}
-      >
-        <GradientButton
-          onPress={() => onAddCustomerPress?.()}
-          text={Strings.ADD_CUSTOMER}
-          gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
-          disabled={isFormValid}
-          isLoading={isLoading}
-        />
-      </View>
+        <View
+          style={[
+            globalStyles.posAbsolute,
+            globalStyles.posBottom10,
+            globalStyles.posLeft16,
+            globalStyles.posRight16,
+          ]}
+        >
+          <GradientButton
+            onPress={() => onAddCustomerPress?.()}
+            text={Strings.ADD_CUSTOMER}
+            gradientColor={Object.values(
+              colors['lightTheme'].secondaryGradient
+            )}
+            disabled={isFormValid}
+            isLoading={isLoading}
+          />
+        </View>
+      </ScrollView>
     </>
   );
 };

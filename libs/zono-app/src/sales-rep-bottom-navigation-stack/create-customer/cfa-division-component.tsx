@@ -42,7 +42,7 @@ export const CFAsDivisionComponent: React.FC<CFAsDivisionComponentProps> = ({
   loaderShimmer,
 }) => {
   return (
-    <>
+    <View style={[globalStyles.flex1]}>
       <AddCustomerHeader
         mainTitle={
           modalType === MODAL_TYPES.CFA_DIVISION
@@ -112,6 +112,6 @@ export const CFAsDivisionComponent: React.FC<CFAsDivisionComponentProps> = ({
           />
         </View>
       </View>
-    </>
+    </View>
   );
 };
