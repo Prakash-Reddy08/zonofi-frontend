@@ -5,7 +5,10 @@ import {
   ERPMappingSuggested,
   ErrorVariants,
   dispatch,
+  getAppliedFilters,
+  getSearchKey,
   showToast,
+  useAppSelector,
   useErpUploadBatchUpdateMutation,
   useLazyGetBulkImportDataQuery,
 } from '@zonofi/seller-rtk-store';
@@ -33,6 +36,9 @@ export const useErpCustomerView = (
   isLastPage
 ) => {
   const { theme } = useContext(ThemeContext);
+
+  const searchKey = useAppSelector(getSearchKey);
+  const appliedFilters = useAppSelector(getAppliedFilters);
 
   const [pageSize, setPageSize] = useState(20);
   const [pageNo, setPageNo] = useState(1);
@@ -531,16 +537,34 @@ export const useErpCustomerView = (
 
   useEffect(() => {
     if (uploadBatchId) {
+      const mapping_status = appliedFilters?.listInputItem?.['Sync Status']
+        ?.filter((item) => {
+          return item?.selected;
+        })
+        ?.map((item) => item?.id?.toString());
+
       getCustomersPreviewAPI({
         uploadBatchId: uploadBatchId,
         params: {
           entity: 'CUSTOMER_MASTER',
-          pageNo: pageNo,
-          pageSize: pageSize,
+          pageNo,
+          pageSize,
+          searchKey,
+        },
+        body: {
+          in: {
+            mapping_status: mapping_status,
+          },
         },
       });
     }
-  }, [uploadBatchId, pageNo, pageSize]);
+  }, [
+    uploadBatchId,
+    pageNo,
+    pageSize,
+    searchKey,
+    appliedFilters?.listInputItem,
+  ]);
 
   useEffect(() => {
     if (updateRecordAPIResponse?.isSuccess) {
