@@ -5,6 +5,7 @@ import {
   AssignComponent,
   GradientButton,
   Strings,
+  Toast,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
@@ -22,6 +23,7 @@ export interface TeamMemberComponentProps {
   isSaveDisabled?: boolean;
   isLoading?: boolean;
   onSelectMmeberPress: () => void;
+  customerName: string;
 }
 
 export const TeamMemberComponent: React.FC<TeamMemberComponentProps> = ({
@@ -31,6 +33,7 @@ export const TeamMemberComponent: React.FC<TeamMemberComponentProps> = ({
   isSaveDisabled = false,
   isLoading = false,
   onSelectMmeberPress,
+  customerName,
 }) => {
   return (
     <>
@@ -39,7 +42,7 @@ export const TeamMemberComponent: React.FC<TeamMemberComponentProps> = ({
         mainViewStyle={globalStyles.pB20}
         marginTop={30}
       />
-
+      <Toast />
       <View
         style={[
           globalStyles.pV12,
@@ -53,7 +56,7 @@ export const TeamMemberComponent: React.FC<TeamMemberComponentProps> = ({
             { color: colors['lightTheme'].secondaryBlack },
           ]}
         >
-          {'Customer firm name'}
+          {customerName}
         </Text>
       </View>
 
@@ -64,7 +67,7 @@ export const TeamMemberComponent: React.FC<TeamMemberComponentProps> = ({
           title={Strings.ASSIGN_TEAM_MEMBER}
           selectButtonLabel={Strings.SELECT_TEAM_MEMBER}
           margintop={16}
-          subTitle={'Select the team members to assign to this customer'}
+          subTitle={Strings.SELECT_TEAM_MEMEBER_SUB}
           onSelectPress={onSelectMmeberPress}
           onSelectTop={10}
         />

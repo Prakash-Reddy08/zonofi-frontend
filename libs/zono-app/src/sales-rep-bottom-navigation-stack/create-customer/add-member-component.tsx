@@ -140,7 +140,7 @@ export const AddMemberComponent: React.FC<AddMemberComponentProps> = ({
               onSelectPress={onSelectCfaPress}
               title={Strings.ASSIGN_CFA_DIVISION}
               selectButtonLabel={Strings.SEL_CFA}
-              subTitle={'Select the CFAs and choose the divisions'}
+              subTitle={Strings.SELECT_CFAS_SUB}
             />
           )}
         </View>

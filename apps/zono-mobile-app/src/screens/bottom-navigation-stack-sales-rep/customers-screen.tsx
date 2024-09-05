@@ -322,7 +322,6 @@ export const CustomersScreen: React.FC<
 
   const onAddCustomerPress = () => {
     fetchCustomersData();
-    addCustomerModalRef.current?.dismiss();
   };
 
   const numbersArray = Array.from({ length: 7 }, (_, index) => index + 1);

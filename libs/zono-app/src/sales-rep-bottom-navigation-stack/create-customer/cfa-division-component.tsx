@@ -1,4 +1,4 @@
-import { FlatList, RefreshControl, View } from 'react-native';
+import { FlatList, View } from 'react-native';
 import {
   GradientButton,
   colors,
@@ -7,6 +7,8 @@ import {
   AddCustomerHeader,
   Strings,
   MODAL_TYPES,
+  ListShimmerLoader,
+  ACTUAL_HEIGHT,
 } from '@zonofi/zono-app';
 import { upperCase } from 'lodash';
 
@@ -25,6 +27,7 @@ interface CFAsDivisionComponentProps {
   isDisabled?: boolean;
   isLoading?: boolean;
   modalType: string;
+  loaderShimmer?: boolean;
 }
 
 export const CFAsDivisionComponent: React.FC<CFAsDivisionComponentProps> = ({
@@ -36,8 +39,8 @@ export const CFAsDivisionComponent: React.FC<CFAsDivisionComponentProps> = ({
   isDisabled = false,
   isLoading,
   modalType,
+  loaderShimmer,
 }) => {
-
   return (
     <>
       <AddCustomerHeader
@@ -50,8 +53,8 @@ export const CFAsDivisionComponent: React.FC<CFAsDivisionComponentProps> = ({
         showSearch
         searchBarPlaceholder={
           modalType === MODAL_TYPES.CFA_DIVISION
-            ? 'Search with CFA name'
-            : 'Search with team member name'
+            ? Strings.SEARCH_CFS
+            : Strings.SEARCH_MEMBER
         }
         leftButtonLabel={Strings.BACK}
       />
@@ -76,15 +79,19 @@ export const CFAsDivisionComponent: React.FC<CFAsDivisionComponentProps> = ({
             : upperCase(Strings.TEAM_MEMBERS)
         }`}</Text>
 
-        <FlatList
-          extraData={cfasData ?? []}
-          data={cfasData}
-          renderItem={({ item, index }) => renderAllItem({ item, index })}
-          keyExtractor={(item, index) => index.toString()}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={[globalStyles.pB100]}
-        />
+        {loaderShimmer ? (
+          <ListShimmerLoader height={ACTUAL_HEIGHT * 0.07} />
+        ) : (
+          <FlatList
+            extraData={cfasData ?? []}
+            data={cfasData}
+            renderItem={({ item, index }) => renderAllItem({ item, index })}
+            keyExtractor={(item) => item.id.toString()}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={[globalStyles.pB100]}
+          />
+        )}
 
         <View
           style={[
