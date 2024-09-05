@@ -33,6 +33,7 @@ interface FirmSectionProps {
   isAddressSame?: boolean;
   onCheckPress?: () => void;
   nonEditableFields?: any;
+  loading?: boolean;
 }
 
 export const FirmSection = ({
@@ -50,6 +51,7 @@ export const FirmSection = ({
   onCheckPress,
   isAddressSame,
   nonEditableFields,
+  loading = false,
 }: FirmSectionProps) => {
   const inputRef = useRef<AnimatedTextInputRef>();
 
@@ -207,7 +209,7 @@ export const FirmSection = ({
             }}
             edit={editMode}
             onSavePress={handleSave}
-            loader={false}
+            loader={loading}
           />
         )}
       </View>

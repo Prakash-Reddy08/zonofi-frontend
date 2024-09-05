@@ -37,11 +37,12 @@ interface ShippingAddress {
 
 interface CustomerFirmAddressViewProps {
   onAddressSaveDetails: (item: any) => void;
+  loading?: boolean;
 }
 
 export const CustomerFirmAddressView: React.FC<
   CustomerFirmAddressViewProps
-> = ({ onAddressSaveDetails }) => {
+> = ({ onAddressSaveDetails, loading }) => {
   const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
 
   const [editPhysicalAddress, setEditPhysicalAddress] = useState(false);
@@ -213,6 +214,7 @@ export const CustomerFirmAddressView: React.FC<
       buttonTitle: Strings.PHYSICAL_ADDRESS,
       state: physicalAddressState,
       requireCheck: false,
+      loading: loading,
     },
     {
       data: shippingAddressDetails,
@@ -224,6 +226,7 @@ export const CustomerFirmAddressView: React.FC<
       state: shippingAddressState,
       requireCheck: true,
       isAddressSame: isAddressSame,
+      loading: loading,
     },
   ];
 
@@ -284,6 +287,7 @@ export const CustomerFirmAddressView: React.FC<
             requireCheck={section.requireCheck}
             isAddressSame={section.isAddressSame}
             onCheckPress={handleIsAddressSameChange}
+            loading={section.loading}
           />
         ))}
       </ScrollView>

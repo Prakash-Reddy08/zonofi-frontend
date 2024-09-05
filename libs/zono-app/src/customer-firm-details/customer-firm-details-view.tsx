@@ -30,11 +30,12 @@ interface FirmLicense {
 
 interface CustomerFirmDetailsViewProps {
   onFirmSaveDetails: (item: any) => void;
+  loading?: boolean;
 }
 
 export const CustomerFirmDetailsView: React.FC<
   CustomerFirmDetailsViewProps
-> = ({ onFirmSaveDetails }) => {
+> = ({ onFirmSaveDetails, loading }) => {
   const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
 
   const [firmDetailsState, setFirmdetails] = useState<FirmDetails>();
@@ -152,6 +153,7 @@ export const CustomerFirmDetailsView: React.FC<
       title: Strings.FIRM_DETAILS,
       buttonTitle: Strings.EDIT_FDETAILS,
       state: firmDetailsState,
+      loading: loading,
     },
     {
       data: firmLicenseDetails,
@@ -161,6 +163,7 @@ export const CustomerFirmDetailsView: React.FC<
       title: Strings.LICENCSE_DETAILS,
       buttonTitle: Strings.EDIT_FLICENSE,
       state: firmLicenseState,
+      loading: loading,
     },
   ];
 
@@ -205,6 +208,7 @@ export const CustomerFirmDetailsView: React.FC<
             title={section.title}
             buttonTitle={section.buttonTitle}
             state={section.state}
+            loading={section.loading}
           />
         ))}
       </ScrollView>
