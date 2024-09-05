@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useMemo } from 'react';
 import {
   ThemeContext,
   AllInclusiveTable,
@@ -22,7 +22,7 @@ export const UploadedBulkFileView: React.FC = () => {
     getUploadedFileData,
     id,
     companyCode,
-    recordsResponse,
+    fetchRecordsAPIResponse,
     pageNo,
     setPageNo,
     pageSize,
@@ -34,6 +34,12 @@ export const UploadedBulkFileView: React.FC = () => {
     columns,
     getRowCellDataMap,
     editableData,
+    customHeaderRightOptions,
+    onBack,
+    openCalender,
+    setOpenCalender,
+    dateSelectionRange,
+    setDateSelectionRange,
   } = useUploadedBulkFileView();
 
   return (
@@ -46,7 +52,7 @@ export const UploadedBulkFileView: React.FC = () => {
       }}
     >
       <BulkUploadHeader
-        goBack={() => navigate(ALL_ROUTES.BULK_IMPORTS.path)}
+        goBack={onBack}
         goBackText={`${fileName}`}
         redirectToMapping={false}
         showDownload={true}
@@ -72,25 +78,31 @@ export const UploadedBulkFileView: React.FC = () => {
         <div style={{ paddingLeft: 20 }}>
           <CustomHeader
             left={['tabs']}
-            right={['search', 'filter', 'break', 'pagination']}
+            right={customHeaderRightOptions}
             headingStyle={{
               fontSize: 16,
               fontFamily: theme.fontConfig.bold.fontFamily,
             }}
             pagination={{
-              startRecord: recordsResponse?.data?.startRecord,
-              endRecord: recordsResponse?.data?.endRecord,
-              totalRecords: recordsResponse?.data?.totalRecords ?? 0,
+              startRecord: fetchRecordsAPIResponse?.data?.startRecord,
+              endRecord: fetchRecordsAPIResponse?.data?.endRecord,
+              totalRecords: fetchRecordsAPIResponse?.data?.totalRecords ?? 0,
               setPageNo: setPageNo,
               pageNo: pageNo,
               lastPage: Math.ceil(
-                recordsResponse?.data?.totalRecords / pageSize
+                fetchRecordsAPIResponse?.data?.totalRecords / pageSize
               ),
               setPageSize: onSelectPage,
               pageSize: pageSize,
             }}
             filter={{
               listInputItemOptions: listInputItemOptionsFilters,
+            }}
+            calendar={{
+              dateSelectionRange: dateSelectionRange,
+              setDateSelectionRange: setDateSelectionRange,
+              open: openCalender,
+              setOpen: setOpenCalender,
             }}
             search={{}}
             tabs={{
@@ -107,7 +119,7 @@ export const UploadedBulkFileView: React.FC = () => {
             flex: 1,
           }}
         >
-          {recordsResponse?.isLoading || recordsResponse?.isFetching ? (
+          {fetchRecordsAPIResponse?.isLoading || fetchRecordsAPIResponse?.isFetching ? (
             <TableSkeleton columnCount={5} />
           ) : editableData?.length === 0 ? (
             <span

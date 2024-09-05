@@ -11,6 +11,8 @@ import './erp-data-sync-preview.scss';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ListErpUploadsStatus,
+  clearAppliedFilter,
+  dispatch,
   useErpUploadBatchDetailsMutation,
 } from '@zonofi/seller-rtk-store';
 import { Skeleton } from '@mui/material';
@@ -49,11 +51,12 @@ export const ERPDataSyncPreview: React.FC = () => {
         <div
           className="erp-sync-preview-back-section"
           style={{ ...theme.fontConfig.semiBold, cursor: 'pointer' }}
-          onClick={() =>
+          onClick={() => {
             navigate(ALL_ROUTES.BULK_IMPORTS.path, {
               state: 'erp',
-            })
-          }
+            });
+            dispatch(clearAppliedFilter());
+          }}
         >
           <img alt="back-btn" src={SVGS.BackArrowLT} height={14} width={14} />
           Back
