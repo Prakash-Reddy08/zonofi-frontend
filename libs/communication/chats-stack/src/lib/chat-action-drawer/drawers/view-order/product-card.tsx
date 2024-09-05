@@ -132,9 +132,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           className="sub-text comms-font-size-small"
           style={{ ...theme.fontConfig.regular, color: colors.gray.primary }}
         >
-          {`PTS: ${getFormattedAmount(product?.price / 100)} | MOQ: ${
-            product?.minOrderQty
-          } | SKU Code: ${product?.sku}`}
+          {`PTS: ${getFormattedAmount(product?.price / 100)} | MOQ: ${product?.minOrderQty
+            } | SKU Code: ${product?.sku}`}
         </div>
         {!isEmpty(promotion) && (
           <div
@@ -152,7 +151,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               <div className="icon" onClick={onDecrement}>
                 <Icon type="antdesign" name="minus" color="#34a7e8" size={16} />
               </div>
-              <input
+              <input style={{ height: 28, padding: 0 }}
                 value={value}
                 onChange={(e) => setValue(e?.target.value)}
                 onBlur={(e) => {

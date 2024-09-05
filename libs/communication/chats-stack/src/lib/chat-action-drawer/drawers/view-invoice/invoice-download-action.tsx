@@ -18,6 +18,7 @@ import {
   useDownloadOrderInvoiceMutation,
 } from '@zonofi/seller-rtk-store';
 import { TailSpin } from 'react-loader-spinner';
+import { color } from '@mui/system';
 
 export interface SelectedInvoiceIds {
   id: string;
@@ -153,7 +154,7 @@ export const InvoiceDownloadAction: React.FC<InvoiceDownloadProps> = ({
                   colors={{
                     fill: highlight
                       ? theme.filter.highlight
-                      : theme.filter.highlight,
+                      : '#808080',
                   }}
                 />
               )
@@ -227,7 +228,7 @@ export const InvoiceDownloadAction: React.FC<InvoiceDownloadProps> = ({
                       fontWeight: 600,
                     }}
                   >
-                    Invoice Summary
+                    Download Invoice Summary
                   </div>
                 </div>
               </>

@@ -199,11 +199,10 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
               setSelectedRow(index);
               onPress();
             }}
-            className={`${
-              tab?.id === currentThread || hovered
-                ? 'threads-tab-list-item-selected'
-                : 'threads-tab-list-item'
-            }`}
+            className={`${tab?.id === currentThread || hovered
+              ? 'threads-tab-list-item-selected'
+              : 'threads-tab-list-item'
+              }`}
           >
             <ListItemButton disableGutters style={styles.container}>
               <Avatar
@@ -237,9 +236,9 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
                       style={
                         unreadMessages
                           ? {
-                              ...theme.fontConfig.semiBoldRegFW,
-                              ...styles.textBlack,
-                            }
+                            ...theme.fontConfig.semiBoldRegFW,
+                            ...styles.textBlack,
+                          }
                           : { ...theme.fontConfig.regular, ...styles.textBlack }
                       }
                       className="comms-font-size-regular"
@@ -250,7 +249,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
                       )}
                     </div>
                     {tab.isActive === false && (
-                      <CustomerListStatusTag isActive={tab?.isActive} />
+                      <CustomerListStatusTag isActive={tab?.isActive} statusText='CLOSED' />
                     )}
                   </div>
 

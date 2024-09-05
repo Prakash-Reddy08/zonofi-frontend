@@ -43,7 +43,7 @@ export const ChatHeader: React.FC<ChatHeaderWebProps> = ({
             {titleTruncate(startCase(camelCase(channelName)), 50)}
           </div>
           <div
-            className="comms-font-size-small"
+            className="comms-font-size-small channel-members"
             style={chatStyles.fontRegular10Secondary}
           >
             {titleTruncate(channelMembersNames, 30)}

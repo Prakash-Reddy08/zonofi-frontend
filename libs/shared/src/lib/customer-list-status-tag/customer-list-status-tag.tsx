@@ -6,6 +6,7 @@ import { ThemeContext } from '../contexts/ThemeContext';
 /* eslint-disable-next-line */
 export interface CustomerListStatusTagProps {
   isActive: boolean;
+  statusText?: string;
 }
 
 export function CustomerListStatusTag(props: CustomerListStatusTagProps) {
@@ -15,12 +16,11 @@ export function CustomerListStatusTag(props: CustomerListStatusTagProps) {
   const getStatusTag = (isActive: boolean) => {
     const color = isActive ? '#00C17F' : '#C93532';
     const iconName = isActive ? 'unlock' : 'lock';
-    const text = isActive ? 'UNLOCKED' : 'CLOSED';
+    const text = props?.statusText ? props?.statusText : isActive ? 'UNLOCKED' : 'LOCKED';
     return (
       <View
         style={{
-          width: 'auto',
-          paddingHorizontal: 6,
+          width: 75,
           height: 18,
           backgroundColor: isActive ? '#64E6BA1A' : '#E85B491A',
           borderRadius: 2,
@@ -30,6 +30,9 @@ export function CustomerListStatusTag(props: CustomerListStatusTagProps) {
         }}
       >
         {/* <Icon type={'evilicon'} name={iconName} size={14} color={color} /> */}
+        {!props?.statusText && (
+          <Icon type={'evilicon'} name={iconName} size={14} color={color} />
+        )}
         <Text
           style={{
             fontSize: 10,
