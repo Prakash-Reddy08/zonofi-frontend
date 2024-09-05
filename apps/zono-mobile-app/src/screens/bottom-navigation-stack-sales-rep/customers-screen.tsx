@@ -43,6 +43,7 @@ import {
   TopHeader,
   colors,
   globalStyles,
+  useGetIsUserPermitted,
   usePagination,
 } from '@zonofi/zono-app';
 import LinearGradient from 'react-native-linear-gradient';
@@ -78,6 +79,8 @@ export const CustomersScreen: React.FC<
   const isSales = loggedInUserType === InviteUserType.SALES_LOWER;
   const appliedFilters = useAppSelector(getAppliedFilters);
   const cfasDivisionData = useAppSelector(getCfaDivision);
+
+  const isUserAllowedToAddCustomer = useGetIsUserPermitted(['customer_write']);
 
   // API queries
   const [fetchAssignedCustomers, fetchAssignedCustomersResponse] =
@@ -343,11 +346,7 @@ export const CustomersScreen: React.FC<
         }
         onSearchClick={onSearchModalPress}
         onFilterClick={showFilter}
-        onPlusIconPress={
-          loggedInUserType === InviteUserType.PRINCIPAL
-            ? onPlusIconPress
-            : false
-        }
+        onPlusIconPress={isUserAllowedToAddCustomer ? onPlusIconPress : false}
       />
       <View style={[globalStyles.flex1, globalStyles.mH16, globalStyles.mT16]}>
         {isSales ? (

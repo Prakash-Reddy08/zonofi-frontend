@@ -6,6 +6,7 @@ import {
   CustomerFirmAddressView,
   CustomerFirmCFAsDivisionView,
   CustomerFirmDetailsView,
+  ErrorVariants,
   FirmDetailsFieldErrors,
   FloatingButton,
   Strings,
@@ -13,6 +14,7 @@ import {
   ZONOAPPROUTES,
   colors,
   globalStyles,
+  useGetIsUserPermitted,
 } from '@zonofi/zono-app';
 import {
   CreateCustomerRequest,
@@ -24,6 +26,7 @@ import {
   updateErrorMessage,
   dispatch,
   updateSellerCustomerDetails,
+  showToast,
 } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
 import { isEmpty, isNull, isUndefined } from 'lodash';
@@ -45,6 +48,8 @@ export const CustomerFirmDetailsScreen: React.FC<
   const [createCustomerAPI, createCustomerAPIResponse] =
     useCreateCustomerMutation();
   const [getCustomerDetails] = useLazySearchCustomerQuery();
+
+  const isUserAllowedToEditCustomer = useGetIsUserPermitted(['customer_write']);
 
   //@ts-ignore
   const initialPage = route?.params?.initialPage || 0;
@@ -77,6 +82,14 @@ export const CustomerFirmDetailsScreen: React.FC<
 
   useEffect(() => {
     if (createCustomerAPIResponse.isSuccess && createCustomerAPIResponse.data) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: Strings.CUSTOMER_EDITED,
+          responseStatus: 'SUCCESS',
+          type: ErrorVariants.SUCCESS,
+        })
+      );
       getCustomerDetails({
         workspaceId: workspaceId,
         inviteId: String(getSellerCustomer?.inviteId),
@@ -87,6 +100,15 @@ export const CustomerFirmDetailsScreen: React.FC<
         .then((data) => {
           dispatch(updateSellerCustomerDetails(data));
         });
+    } else if (createCustomerAPIResponse.isError) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: Strings.SOMETHING_WENT_WRONG,
+          responseStatus: 'ERROR',
+          type: ErrorVariants.DANGER,
+        })
+      );
     }
   }, [createCustomerAPIResponse]);
 
@@ -317,22 +339,23 @@ export const CustomerFirmDetailsScreen: React.FC<
               data: selectedItems,
             });
           }}
-          screen="editCustomer"
         />
-        <FloatingButton
-          iconComponent={
-            <Icon
-              type={'entypo'}
-              name={'plus'}
-              color={colors['lightTheme'].white}
-              size={22}
-            />
-          }
-          title={Strings.ADD}
-          onFloatingButtonPress={() => {
-            customerCFAsSelectionModalRef.current?.present();
-          }}
-        />
+        {isUserAllowedToEditCustomer && (
+          <FloatingButton
+            iconComponent={
+              <Icon
+                type={'entypo'}
+                name={'plus'}
+                color={colors['lightTheme'].white}
+                size={22}
+              />
+            }
+            title={Strings.ADD}
+            onFloatingButtonPress={() => {
+              customerCFAsSelectionModalRef.current?.present();
+            }}
+          />
+        )}
       </>
     );
   };

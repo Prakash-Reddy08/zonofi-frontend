@@ -932,5 +932,6 @@
   "SELECT_TEAM_MEMEBER_SUB": "Select the team members to assign to this customer",
   "SEARCH_CFS": "Search with CFA name",
   "SEARCH_MEMBER": "Search with team member name",
-  "SELECT_CFAS_SUB": "Select the CFAs and choose the divisions"
+  "SELECT_CFAS_SUB": "Select the CFAs and choose the divisions",
+  "CUSTOMER_EDITED": "Customer edited successfully!"
 }

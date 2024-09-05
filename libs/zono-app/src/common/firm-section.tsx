@@ -16,6 +16,7 @@ import {
   getFieldError,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { useGetIsUserPermitted } from '../hooks';
 
 interface FirmSectionProps {
   data: any[];
@@ -57,6 +58,7 @@ export const FirmSection = ({
   };
 
   const fieldErrors = useAppSelector(getFieldError);
+  const isUserAllowedToEditCustomer = useGetIsUserPermitted(['customer_write']);
 
   return (
     <View>
@@ -193,7 +195,7 @@ export const FirmSection = ({
             }
           }
         })}
-        {!!buttonTitle && (
+        {isUserAllowedToEditCustomer && !!buttonTitle && (
           <CustomEditButton
             text={
               editMode

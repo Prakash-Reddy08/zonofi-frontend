@@ -24,7 +24,7 @@ export const FloatingButton: React.FC<FloatingButtonProps> = ({
   titleStyle,
   onFloatingButtonPress,
 }) => {
-  const translateY = new Animated.Value(100);
+  const translateY = React.useRef(new Animated.Value(100)).current;
 
   React.useEffect(() => {
     Animated.timing(translateY, {

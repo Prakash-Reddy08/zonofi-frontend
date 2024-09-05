@@ -459,7 +459,7 @@ export const AddCustomerModal = forwardRef(
               newCustomerInfo={newCustomerInfo}
               onChangeText={onChangeText}
               onValidateError={onValidateError}
-              showCfasDivision={!showCfasDivision}
+              showCfasDivision={showCfasDivision}
               cfaDivisionData={cfaDivisionData ?? []}
               onSelectCfaPress={() => {
                 setModalType(MODAL_TYPES.CFA_DIVISION);
