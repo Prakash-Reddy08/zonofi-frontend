@@ -250,7 +250,9 @@ export const ProductEditCard: React.FC<Props> = ({
                     { color: colors['lightTheme'].textPrimary },
                   ]}
                 >
-                  {getCalculatedAmount(String(data.total || 0))}
+                  {getCalculatedAmount(
+                    String(data?.discountedTotal || data?.total || 0)
+                  )}
                 </Text>
                 {onOpenOrderLineDetailModal && (
                   <Icon

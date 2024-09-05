@@ -2,7 +2,6 @@ import React, { useContext, useState } from 'react';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import {
   Cfa,
-  MessageType,
   MultiToastType,
   PriceListMessageItem,
   ProductVariants,
@@ -29,6 +28,7 @@ import SendPriceListFooter from './components/send-price-list-footer';
 import './chat-action-send-price-list-drawer.scss';
 import { SendPriceListConfigurationBody } from './components/send-price-list-configuration-body';
 import moment from 'moment';
+import { MessageType } from '@zonofi/common';
 
 interface ProductsList extends ProductVariants {
   newPrice?: string;

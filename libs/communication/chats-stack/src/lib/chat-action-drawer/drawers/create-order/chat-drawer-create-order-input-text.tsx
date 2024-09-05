@@ -9,7 +9,6 @@ import {
 import {
   actionToastContent,
   MultiToastType,
-  MessageType,
   dispatch,
   getCurrentChannel,
   getWorkspaceId,
@@ -20,6 +19,7 @@ import {
   closeChatActionDrawer,
 } from '@zonofi/seller-rtk-store';
 import uuid from 'react-native-uuid';
+import { MessageType } from '@zonofi/common';
 
 type TabType = 'UploadFile' | 'InputText';
 

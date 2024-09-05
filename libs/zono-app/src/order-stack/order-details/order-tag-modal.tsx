@@ -76,7 +76,7 @@ export const OrderTagModal = React.forwardRef(
 
     const isTagsEmpty = !tags.length;
     const isSearchNotFound =
-      !searchedSelectedTags.length && !searchedUnSelectedTags.length
+      !searchedSelectedTags.length && !searchedUnSelectedTags.length;
     // methods
     const onClearSearch = () => {
       dispatch(updateSearchKey(''));
@@ -131,8 +131,7 @@ export const OrderTagModal = React.forwardRef(
 
     // side effects
     React.useEffect(() => {
-      console.log('orderTags => ', orderTags);
-      if (orderTags.length) {
+      if (orderTags?.length) {
         setSelectedTags(orderTags);
       }
     }, [orderTags]);
@@ -314,7 +313,7 @@ export const OrderTagModal = React.forwardRef(
               </TouchableOpacity>
             </View>
             <AnimatedSearchBar
-              placeholder={Strings.SEARCH}
+              placeholder={Strings.TAG_SEARCH}
               showSearchIcon={false}
               hideCancel={true}
               onCrossIconPress={onClearSearch}
@@ -341,7 +340,10 @@ export const OrderTagModal = React.forwardRef(
               {searchedSelectedTags.map((tag) => {
                 return getTagItem(tag, true, onUnSelectTag);
               })}
-              <Divider />
+              {!!searchedSelectedTags.length &&
+                !!searchedUnSelectedTags.length && (
+                  <Divider style={[globalStyles.divider, globalStyles.mV16]} />
+                )}
               {searchedUnSelectedTags.map((tag) => {
                 return getTagItem(tag, false, onSelectTag);
               })}
@@ -367,8 +369,10 @@ const EmptyTagView: React.FC<EmptyTagViewProps> = ({
   return (
     <View
       style={[
-        globalStyles.flex1,
+        globalStyles.m16,
         globalStyles.alCentJcCenter,
+        globalStyles.borderRd12,
+        globalStyles.gap8,
         globalStyles.pV30,
         { backgroundColor: colors['lightTheme'].white },
       ]}

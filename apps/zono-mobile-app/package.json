@@ -96,6 +96,7 @@
     "react-content-loader": "*",
     "newrelic-react-native-agent": "*",
     "dompurify": "*",
-    "html-react-parser": "*"
+    "html-react-parser": "*",
+    "react-native-share": "*"
   }
 }

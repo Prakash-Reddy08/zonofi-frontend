@@ -9,7 +9,6 @@ import {
   getWorkspaceId,
   useAppSelector,
   useTrackEventMutation,
-  MessageType,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import uuid from 'react-native-uuid';
@@ -29,7 +28,7 @@ import {
   ChatActionSendPriceListDrawer,
 } from './drawers';
 import './chat-action-drawer.scss';
-import { ChatActionType, MessagePayload } from '@zonofi/common';
+import { ChatActionType, MessagePayload, MessageType } from '@zonofi/common';
 import { usePublishMessage } from '@zonofi/chats-common';
 
 export const ChatActionDrawer: React.FC = () => {
