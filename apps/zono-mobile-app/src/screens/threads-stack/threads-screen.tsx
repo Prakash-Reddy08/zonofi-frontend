@@ -36,6 +36,7 @@ import {
   ChannelDetails,
   useGetLoggedInUserType,
   addListInputItems,
+  updateFiltersActive,
 } from '@zonofi/seller-rtk-store';
 import PagerView from 'react-native-pager-view';
 import { ThreadItem } from 'libs/zono-app/src/threads-stack/thread-item';
@@ -79,7 +80,7 @@ export const ThreadsScreen: React.FC<
     const avaiableActions = uniq(
       allThreads.filter((x) => !isUndefined(x.action)).map((x) => x.action)
     );
-
+    console.log('all threads => ', allThreads);
     dispatch(
       addListInputItems({
         key: ListInputItemOptions.threadActionsTags,
@@ -91,7 +92,7 @@ export const ThreadsScreen: React.FC<
         })),
       })
     );
-  }, [allThreads]);
+  }, []);
 
   useEffect(() => {
     if (!isNotDistributor) {
@@ -238,6 +239,7 @@ export const ThreadsScreen: React.FC<
     useCallback(() => {
       return () => {
         dispatch(clearAppliedFilter());
+        dispatch(updateFiltersActive(false));
       };
     }, [])
   );
