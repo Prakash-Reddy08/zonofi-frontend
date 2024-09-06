@@ -29,6 +29,8 @@ import {
   ListInputItemOptions,
   clearAppliedFilter,
   dispatch,
+  getAppliedFilters,
+  getSelectedFilterIds,
   getSelectedPrincipalAccount,
   getTabsCurrentIndex,
   getWorkspaceId,
@@ -75,6 +77,16 @@ export const DayBookScreen: React.FC<
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const loggedInUserType = useGetLoggedInUserType();
   const isSales = loggedInUserType === InviteUserType.SALES_LOWER;
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const orderCfaIds = getSelectedFilterIds(
+    appliedFilters,
+    ListInputItemOptions.cfa
+  );
+  const orderStatus = getSelectedFilterIds(
+    appliedFilters,
+    ListInputItemOptions.orderStatus
+  );
+
   const moreOptionActionItems = React.useMemo(
     () => [
       {
@@ -93,8 +105,14 @@ export const DayBookScreen: React.FC<
                 loggedInUserType === 'distributor'
                   ? selectedPrincipal.principalWorkspaceId
                   : workspaceId,
-              startDate: moment(dateRange.startDate).toISOString(),
-              endDate: moment(dateRange.endDate).toISOString(),
+              startDate: moment(dateRange.startDate)
+                .format('YYYY-MM-DD')
+                .toString(),
+              endDate: moment(dateRange.endDate)
+                .format('YYYY-MM-DD')
+                .toString(),
+              cfaIds: orderCfaIds,
+              status: orderStatus,
             },
             isShare: true,
             shareTitle: Strings.SHARE_ORDER_SUMMARY,
@@ -112,7 +130,14 @@ export const DayBookScreen: React.FC<
         ),
       },
     ],
-    [selectedPrincipal, workspaceId, isLoading, dateRange]
+    [
+      selectedPrincipal,
+      workspaceId,
+      isLoading,
+      dateRange,
+      orderStatus,
+      orderCfaIds,
+    ]
   );
 
   const handlePresentModalPress = React.useCallback(() => {
