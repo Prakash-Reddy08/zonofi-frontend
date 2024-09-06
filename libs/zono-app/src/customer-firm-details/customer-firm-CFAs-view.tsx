@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { ScrollView, View, FlatList } from 'react-native';
 import {
+  dispatch,
   getDivisionListData,
   getSellerCustomerDetail,
-  getWorkspace,
+  updateShowDivisionIdsData,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -49,18 +50,9 @@ export const CustomerFirmCFAsDivisionView: React.FC<
   );
 
   useEffect(() => {
-    const updatedCfa = cfa.map((item) => ({
-      ...item,
-      showDivision: false,
-      divisions: item.divisions.map((division) => ({
-        ...division,
-        assignedToCustomer: true,
-        originalDivision: true,
-      })),
-    }));
-
-    setCfaData(updatedCfa);
-  }, [cfa]);
+    dispatch(updateShowDivisionIdsData({ items: cfa }));
+    setCfaData(cfa);
+  }, []);
 
   const combinedDivisions = (index: number) => {
     const customerAssignedDivisions = cfaData[index]?.divisions ?? [];
@@ -164,13 +156,8 @@ export const CustomerFirmCFAsDivisionView: React.FC<
     );
   };
 
-  const onShowDivisionPress = (index: any) => {
-    setCfaData((prevCfaData) =>
-      prevCfaData.map((cfa, idx) => ({
-        ...cfa,
-        showDivision: idx === index ? !cfa.showDivision : false,
-      }))
-    );
+  const onShowDivisionPress = (item: any) => {
+    dispatch(updateShowDivisionIdsData({ idToCheck: item.id }));
   };
 
   const onSaveCfaDivisiosPress = (index: any) => {

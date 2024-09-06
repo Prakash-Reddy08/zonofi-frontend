@@ -10,19 +10,23 @@ import {
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
-import { Location } from '@zonofi/seller-rtk-store';
+import {
+  Location,
+  getShowDivisionIds,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 interface CFADivisonListItem {
   item: Location;
   index: number;
-  isEdit: boolean;
-  itemIndex: number;
+  isEdit?: boolean;
+  itemIndex?: number;
   handleEditPress: (index: number) => void;
   handleCancelPress: (index: number) => void;
   onDivisionSelection: (item: any, divIndex: number, cfaIndex: number) => void;
   onSaveCfaDivisiosPress: (index: number) => void;
   onRemoveCfaPress: (index: number) => void;
-  handleShowDivisionPress: (index: number) => void;
+  handleShowDivisionPress: (item: any) => void;
   loading?: {
     save: boolean;
     remove: boolean;
@@ -42,6 +46,8 @@ export const CFADivisonListItem: React.FC<CFADivisonListItem> = ({
   handleShowDivisionPress = () => {},
   loading,
 }) => {
+  const showDivisionDataIds = useAppSelector(getShowDivisionIds);
+  const showDivision = showDivisionDataIds.includes(item?.id);
 
   const renderDivisionItems = (withBorder: boolean) => (
     <>
@@ -61,7 +67,6 @@ export const CFADivisonListItem: React.FC<CFADivisonListItem> = ({
             key={division.id}
             item={division}
             isEdit={isEdit && itemIndex === index}
-            isSelected={division.assignedToCustomer}
             onPress={() => onDivisionSelection?.(division, divIndex, index)}
           />
         ))}
@@ -151,9 +156,9 @@ export const CFADivisonListItem: React.FC<CFADivisonListItem> = ({
           {
             backgroundColor: colors['lightTheme'].white,
             borderBottomLeftRadius:
-              (isEdit && index === itemIndex) || item?.showDivision ? 0 : 12,
+              (isEdit && index === itemIndex) || showDivision ? 0 : 12,
             borderBottomRightRadius:
-              (isEdit && index === itemIndex) || item?.showDivision ? 0 : 12,
+              (isEdit && index === itemIndex) || showDivision ? 0 : 12,
           },
         ]}
       >
@@ -188,13 +193,13 @@ export const CFADivisonListItem: React.FC<CFADivisonListItem> = ({
 
             <TouchableOpacity
               activeOpacity={0.7}
-              onPress={() => handleShowDivisionPress?.(index)}
+              onPress={() => handleShowDivisionPress?.(item)}
               disabled={isEdit}
               style={[{ opacity: isEdit ? 0.5 : 1 }, globalStyles.mL12]}
             >
               <Icon
                 type={'feather'}
-                name={item?.showDivision ? 'chevron-up' : 'chevron-down'}
+                name={showDivision ? 'chevron-up' : 'chevron-down'}
                 size={26}
                 color={colors['lightTheme'].textSecondaryGRey}
               />
@@ -203,7 +208,7 @@ export const CFADivisonListItem: React.FC<CFADivisonListItem> = ({
         ) : null}
       </View>
 
-      {item?.showDivision && !isEdit && <>{renderDivisionItems(true)}</>}
+      {showDivision && !isEdit && <>{renderDivisionItems(true)}</>}
 
       {isEdit && index === itemIndex && (
         <>
