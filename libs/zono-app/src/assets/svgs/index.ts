@@ -252,6 +252,7 @@ import ThreadGray from './thread-gray.svg';
 import AvatarGray from './avatar-gray.svg';
 import Tag from './tag.svg';
 import TagLarge from './tag-large.svg';
+import TagBlack from './tag-black.svg';
 import ZoAIBlue from './zoai_blue.svg';
 import PaymentCircle from './payment-circle.svg';
 
@@ -514,6 +515,7 @@ export const SVGS = {
   AvatarGray,
   Tag,
   TagLarge,
+  TagBlack,
   ZoAIBlue,
   PaymentCircle,
 };

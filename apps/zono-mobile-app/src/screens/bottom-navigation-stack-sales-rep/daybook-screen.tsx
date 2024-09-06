@@ -129,6 +129,11 @@ export const DayBookScreen: React.FC<
           />
         ),
       },
+      {
+        text: Strings.ASSIGN_TAGS,
+        icon: <SVGS.TagBlack />,
+        onPress: () => {},
+      },
     ],
     [
       selectedPrincipal,
