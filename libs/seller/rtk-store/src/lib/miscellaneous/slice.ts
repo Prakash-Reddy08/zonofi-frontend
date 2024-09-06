@@ -67,6 +67,7 @@ export const initialMiscellaneousState: Miscellaneous = {
   isDistributorFlow: false,
   fromSellerAction: false,
   sharedIntent: null,
+  isAssignTags: false,
 };
 
 export const miscellaneousSlice = createSlice({
@@ -201,6 +202,9 @@ export const miscellaneousSlice = createSlice({
     },
     updatefromSellerAction(state, action: PayloadAction<boolean>) {
       state.fromSellerAction = action.payload;
+    },
+    updateIsAssignTags(state, action: PayloadAction<boolean>) {
+      state.isAssignTags = action.payload;
     },
   },
 });
@@ -355,4 +359,9 @@ export const getSharedIntent = createSelector(
 export const getIsfromSellerAction = createSelector(
   getMiscellaneousSliceState,
   (state) => state.fromSellerAction
+);
+
+export const getIsAssignTags = createSelector(
+  getMiscellaneousSliceState,
+  (state) => state.isAssignTags
 );
