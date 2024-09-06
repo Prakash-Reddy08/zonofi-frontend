@@ -3,12 +3,12 @@ import { View, FlatList } from 'react-native';
 import {
   dispatch,
   getAllSelectedItems,
+  getDivisionListData,
   getSearchKey,
   getWorkspace,
   updateAllSelectedItem,
   useAppSelector,
   useLazyGetAllLocationsQuery,
-  useLazyGetDivisionsQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   AddCustomerHeader,
@@ -47,10 +47,10 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
     const workspaceId = workspaceData.id;
     const [fetchCFAsLoaction, fetchCFAsLoactionResponse] =
       useLazyGetAllLocationsQuery();
-    const [divisionsAPI, divisionsAPIResponse] = useLazyGetDivisionsQuery();
 
     const allSelectedItems = useAppSelector(getAllSelectedItems);
-
+    const divisionData = useAppSelector(getDivisionListData);
+    
     useEffect(() => {
       if (
         fetchCFAsLoactionResponse.isSuccess &&
@@ -60,12 +60,6 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
         setCfasData(cfasDivisionData);
       }
     }, [fetchCFAsLoactionResponse, searchedKey]);
-
-    useEffect(() => {
-      divisionsAPI({
-        workspaceId,
-      });
-    }, []);
 
     useEffect(() => {
       if (searchedKey?.length > 2) {
@@ -135,7 +129,7 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
                   index={index}
                   onItemPress={onItemPress}
                   isLast={index === cfasData?.length - 1}
-                  numberOfDivisions={divisionsAPIResponse?.data?.totalRecords}
+                  numberOfDivisions={divisionData?.totalRecords}
                 />
               )}
               keyExtractor={(item) => item.id.toString()}

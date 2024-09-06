@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { ScrollView, View, FlatList } from 'react-native';
 import {
+  getDivisionListData,
   getSellerCustomerDetail,
   getWorkspace,
   useAppSelector,
-  useLazyGetDivisionsQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   CFADivisonListItem,
@@ -35,9 +35,7 @@ export const CustomerFirmCFAsDivisionView: React.FC<
   CustomerFirmCFAsDivisionViewProps
 > = ({ onCfasDivisionSave, onCfasDivisionRemove, loading }) => {
   const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
-  const workspaceData = useAppSelector(getWorkspace);
-  const workspaceId = workspaceData.id;
-  const [cfaDivisionsAPI, cfaDivisionsAPIResponse] = useLazyGetDivisionsQuery();
+  const divisionData = useAppSelector(getDivisionListData);
 
   const [isEdit, setIsEdit] = useState(false);
   const [itemIndex, setItemIndex] = useState(0);
@@ -64,28 +62,20 @@ export const CustomerFirmCFAsDivisionView: React.FC<
     setCfaData(updatedCfa);
   }, [cfa]);
 
-  useEffect(() => {
-    cfaDivisionsAPI({
-      workspaceId,
-    });
-  }, []);
-
   const combinedDivisions = (index: number) => {
     const customerAssignedDivisions = cfaData[index]?.divisions ?? [];
     const allDivisions =
-      cfaDivisionsAPIResponse?.data?.divisions?.map(
-        (allDivision: DivisionItem) => ({
-          ...allDivision,
-          assignedToCustomer: customerAssignedDivisions.some(
-            (assignedDivision: { id: any }) =>
-              assignedDivision.id === allDivision.id
-          ),
-          originalDivision: customerAssignedDivisions.some(
-            (assignedDivision: { id: any }) =>
-              assignedDivision.id === allDivision.id
-          ),
-        })
-      ) || [];
+      divisionData?.divisions?.map((allDivision: DivisionItem) => ({
+        ...allDivision,
+        assignedToCustomer: customerAssignedDivisions.some(
+          (assignedDivision: { id: any }) =>
+            assignedDivision.id === allDivision.id
+        ),
+        originalDivision: customerAssignedDivisions.some(
+          (assignedDivision: { id: any }) =>
+            assignedDivision.id === allDivision.id
+        ),
+      })) || [];
 
     const allDivisionsWithAllOption = [
       {
