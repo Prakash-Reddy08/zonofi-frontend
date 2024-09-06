@@ -74,6 +74,8 @@ export const CustomerCFAsPreviewScreen: React.FC<
         .unwrap()
         .then((data) => {
           dispatch(updateSellerCustomerDetails(data));
+          dispatch(updateAllSelectedItem({}));
+          dispatch(clearSelectedCfaWithDivisions());
           navigation.navigate(ZONOAPPROUTES.CUSTOMER_FIRM_DETAILS_SCREEN, {
             initialPage: 2,
           });
