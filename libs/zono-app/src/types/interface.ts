@@ -153,6 +153,7 @@ export interface PrincipalsModalListDetails {
 export interface MoreOptionToolTipItem {
   icon: JSX.Element;
   text: string;
+  extraText?: string;
   onPress: () => void;
 }
 export interface Copilot {

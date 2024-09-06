@@ -65,14 +65,11 @@ export const DayBookScreen: React.FC<
   const filterModalRef = React.useRef<BottomSheetModal>(null);
   const subHeaderText = useGetHeaderText().subHeaderText;
   const downloadDirPath = ReactNativeBlobUtil.fs.dirs.DownloadDir;
-  const {
-    downloadFile,
-    isLoading,
-    isSuccess: isOrderSummarySuccess,
-  } = useDownloadFile({
+  const { downloadFile, isLoading } = useDownloadFile({
     downloadFormat: 'pdf',
     saveFilePath: downloadDirPath,
     onClose: () => {},
+    onSuccess: () => setMoreOptionsOpen(false),
   });
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -82,6 +79,9 @@ export const DayBookScreen: React.FC<
     () => [
       {
         text: Strings.SHARE_ORDER_SUMMARY,
+        extraText: `Date: ${moment(dateRange.startDate).format(
+          'Do MMM'
+        )} - ${moment(dateRange.endDate).format('Do MMM')}`,
         onPress: () => {
           const fileName = `order-summary-${moment().toISOString()}`;
           downloadFile({
@@ -93,8 +93,8 @@ export const DayBookScreen: React.FC<
                 loggedInUserType === 'distributor'
                   ? selectedPrincipal.principalWorkspaceId
                   : workspaceId,
-              startDate: moment(dateRange.startDate).format('YYYY-MM-DD'),
-              endDate: moment(dateRange.endDate).format('YYYY-MM-DD'),
+              startDate: moment(dateRange.startDate).toISOString(),
+              endDate: moment(dateRange.endDate).toISOString(),
             },
             isShare: true,
             shareTitle: Strings.SHARE_ORDER_SUMMARY,
@@ -112,7 +112,7 @@ export const DayBookScreen: React.FC<
         ),
       },
     ],
-    [selectedPrincipal, workspaceId, isLoading]
+    [selectedPrincipal, workspaceId, isLoading, dateRange]
   );
 
   const handlePresentModalPress = React.useCallback(() => {
@@ -167,12 +167,6 @@ export const DayBookScreen: React.FC<
     }
   }, [route]);
 
-  React.useEffect(() => {
-    if (isOrderSummarySuccess) {
-      setMoreOptionsOpen(false);
-    }
-  }, [isOrderSummarySuccess]);
-
   const navigateToOrderDetails = (orderId: string, customerId?: string) => {
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
@@ -207,7 +201,7 @@ export const DayBookScreen: React.FC<
         parentScreenType={ZONOAPPROUTES.DAYBOOK_SCREEN}
       />
     ),
-    []
+    [dateRange]
   );
 
   const SecondRoute = React.useCallback(

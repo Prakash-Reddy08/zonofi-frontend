@@ -12,7 +12,25 @@ export interface BulkImportDataRequest {
     entity: string;
     pageNo: number;
     pageSize: number;
+    searchKey?: string;
   };
+  body?: {
+    in?: {
+      customerFirmName?: string[];
+      mapping_status?: string[];
+      upload_status?: string[];
+      transactionType?: string[];
+    };
+    date?: {
+      transactionDate?: TransactionDate;
+      dueDate?: TransactionDate;
+    };
+  };
+}
+
+interface TransactionDate {
+  startDate: string;
+  endDate: string;
 }
 
 export interface BulkImportDataResponse {
@@ -42,6 +60,12 @@ export interface BulkImportDataResponse {
   erpSyncBatchId: string;
   startRecord: number;
   endRecord: number;
+
+  mapping_status?: BulkRecordMappingStatus[];
+  upload_status?: string[];
+  customerFirmName?: string[];
+  transactionType?: string[];
+  dateFilter?: string[];
 }
 
 export interface BulkImportDataRecord {
@@ -452,6 +476,18 @@ export type BulkRecordMappingStatus =
   | 'MAPPED_PARTIALLY'
   | 'MAPPING_NOT_FOUND'
   | 'NEW';
+
+export const BulkRecordMappingStatusTextEnum: Record<
+  BulkRecordMappingStatus,
+  string
+> = {
+  EXISTING: 'Existing',
+  MAPPED_PARTIALLY: 'Partial Data Found',
+  MAPPING_FOUND: 'Similar Data Found',
+  MAPPING_NOT_FOUND: 'Data Not Found',
+  MANUALLY_MAPPED: 'Manually Mapped',
+  NEW: 'New',
+};
 
 export interface ERPUploadBatchUpdateRequest {
   uploadBatchId: string;

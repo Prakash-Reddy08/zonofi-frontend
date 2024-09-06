@@ -12,7 +12,7 @@ import { ThemeContext } from '@zonofi/shared';
 import { SVGS } from '@zonofi/zono-money-design-system';
 import { OrderData } from '@zonofi/zono-money-helpers';
 import { ProductVariant } from '@zonofi/zono-money-store';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 type ProductsData = {
@@ -96,6 +96,16 @@ const OrderEditScreenLayout: React.FC<Props> = ({
   const handleDecrease = () => {
     setQuantity((prevQuantity) => (prevQuantity > 1 ? prevQuantity - 1 : 0));
   };
+
+  const showAddMore = useMemo(() => {
+    if (
+      fromScreen &&
+      (fromScreen === 'campaign' || fromScreen === 'price-list')
+    ) {
+      return false;
+    }
+    return true;
+  }, [fromScreen]);
 
   useEffect(() => {
     let quantityMapData = {};
@@ -227,7 +237,7 @@ const OrderEditScreenLayout: React.FC<Props> = ({
             >
               {orderData?.lines?.length} items
             </span>
-            {fromScreen === 'catalog' && (
+            {showAddMore && (
               <span
                 style={{
                   fontSize: '15px',
