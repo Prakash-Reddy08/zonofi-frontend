@@ -7,6 +7,7 @@ import {
   getSearchKey,
   getWorkspace,
   updateAllSelectedItem,
+  updateShowDivisionIdsData,
   useAppSelector,
   useLazyGetAllLocationsQuery,
 } from '@zonofi/seller-rtk-store';
@@ -50,7 +51,7 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
 
     const allSelectedItems = useAppSelector(getAllSelectedItems);
     const divisionData = useAppSelector(getDivisionListData);
-    
+
     useEffect(() => {
       if (
         fetchCFAsLoactionResponse.isSuccess &&
@@ -79,7 +80,22 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
     };
 
     const onPreviewPress = () => {
-      onPreviewButtonPress?.(allSelectedItems);
+      const processedData = allSelectedItems.map(
+        (item: {
+          id: any;
+          supplierName: any;
+          fulfillmentLocationCode: any;
+        }) => {
+          return {
+            id: item.id,
+            supplierName: item.supplierName,
+            fulfillmentLocationCode: item.fulfillmentLocationCode,
+            divisionData: divisionData.divisions,
+          };
+        }
+      );
+      onPreviewButtonPress?.(processedData);
+      dispatch(updateShowDivisionIdsData({ items: allSelectedItems }));
       dispatch(updateAllSelectedItem({}));
     };
 

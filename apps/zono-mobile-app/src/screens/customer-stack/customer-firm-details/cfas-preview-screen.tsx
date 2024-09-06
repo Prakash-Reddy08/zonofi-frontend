@@ -27,8 +27,13 @@ import {
   Location,
   DivisionDaum,
   updateAllSelectedItem,
+  updateSelectedCfaWithDivisions,
+  getSelectedCfaWithDivisions,
+  removeCfaItem,
+  clearSelectedCfaWithDivisions,
+  updateShowDivisionIdsData,
 } from '@zonofi/seller-rtk-store';
-import { isEmpty, isNull, isUndefined, uniqBy } from 'lodash';
+import { isEmpty, isNull, isUndefined } from 'lodash';
 import moment from 'moment';
 
 interface CustomerCFAsPreviewScreenProps {
@@ -41,12 +46,13 @@ export const CustomerCFAsPreviewScreen: React.FC<
 > = ({ navigation, route }) => {
   //@ts-ignore
   const { data } = route.params;
-
   const [allCFAsDivisionData, setAllCFAsDivisionData] = useState<Location[]>(
     []
   );
   const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const selectedCfaDivisions = useAppSelector(getSelectedCfaWithDivisions);
+
   const [getCustomerDetails] = useLazySearchCustomerQuery();
   const [createCustomerAPI, createCustomerAPIResponse] =
     useCreateCustomerMutation();
@@ -54,19 +60,7 @@ export const CustomerCFAsPreviewScreen: React.FC<
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
-    const updatedData = data.map((item: { divisionData: any }) => {
-      const uniqueDivisions = uniqBy(item.divisionData, 'id');
-      const divisionsWithAll = [
-        { name: Strings.ALL_DIVISIONS, id: '0', isSelected: false },
-        ...uniqueDivisions.map((subItem: any) => ({
-          ...subItem,
-          showDivision: false,
-          isSelected: false,
-        })),
-      ];
-      return { ...item, divisionData: divisionsWithAll };
-    });
-    setAllCFAsDivisionData(updatedData);
+    setAllCFAsDivisionData(data);
   }, [data]);
 
   useEffect(() => {
@@ -91,50 +85,31 @@ export const CustomerCFAsPreviewScreen: React.FC<
     }
   }, [createCustomerAPIResponse]);
 
-  const onDivisionPress = (
-    item: DivisionDaum,
-    index: number,
-    cfaIndex: number
-  ) => {
-    setAllCFAsDivisionData((prevData) =>
-      prevData.map((cfa, prevCfaIndex) => {
-        if (prevCfaIndex === cfaIndex) {
-          if (item?.id === '0') {
-            const updatedDivisions =
-              cfa?.divisionData &&
-              cfa.divisionData.map((division: DivisionDaum) => ({
-                ...division,
-                isSelected: !item.isSelected,
-              }));
-            return { ...cfa, divisionData: updatedDivisions };
-          } else {
-            const updatedDivisions =
-              cfa?.divisionData &&
-              cfa.divisionData.map((division: DivisionDaum, divIndex: number) =>
-                divIndex === index
-                  ? { ...division, isSelected: !division.isSelected }
-                  : division
-              );
-            return { ...cfa, divisionData: updatedDivisions };
-          }
-        }
-        return cfa;
-      })
+  const onDivisionPress = (cfa: Location, division: DivisionDaum) => {
+    dispatch(updateSelectedCfaWithDivisions({ cfa, division }));
+  };
+
+  const onRemovePress = (item: any) => {
+    const updatedData = allCFAsDivisionData.filter(
+      (cfa) => cfa?.id !== item?.id
     );
+    dispatch(removeCfaItem(item));
+    dispatch(updateAllSelectedItem(item));
+    setAllCFAsDivisionData(updatedData);
+  };
+
+  const onShowDivisionPress = (item: Location) => {
+    dispatch(updateShowDivisionIdsData({ idToCheck: item.id }));
   };
 
   const onAddCFAsPress = () => {
     setIsLoading(true);
-    const CfaData = allCFAsDivisionData
-      ?.map((cfa) => ({
-        cfaCode: cfa?.fulfillmentLocationCode,
-        divisionCodes:
-          cfa?.divisionData &&
-          cfa.divisionData
-            .filter((division) => division?.id !== '0' && division?.isSelected)
-            .map((division) => ({ code: division?.code })),
-      }))
-      .filter((cfa) => cfa?.divisionCodes && cfa.divisionCodes.length > 0);
+    const newCfaData = selectedCfaDivisions.map((cfa) => ({
+      cfaCode: cfa.fulfillmentLocationCode,
+      divisionCodes: cfa.division.map((division) => ({
+        code: division.code,
+      })),
+    }));
 
     const AvailableCfaData =
       getSellerCustomer?.cfa?.map((cfa) => ({
@@ -144,7 +119,7 @@ export const CustomerCFAsPreviewScreen: React.FC<
         })),
       })) ?? [];
 
-    if (CfaData.length > 0) {
+    if (newCfaData.length > 0) {
       const newCustomer: CreateCustomerRequest = {
         senderWorkspaceId: workspaceId,
         phone: getSellerCustomer?.invite?.phone as string,
@@ -197,7 +172,7 @@ export const CustomerCFAsPreviewScreen: React.FC<
           grossCreditLimit: Number(getSellerCustomer?.grossCreditLimit),
           creditLimitPeriod: Number(getSellerCustomer?.creditLimitPeriod),
         },
-        cfa: [...AvailableCfaData, ...CfaData],
+        cfa: [...AvailableCfaData, ...newCfaData],
       };
 
       createCustomerAPI({
@@ -209,29 +184,12 @@ export const CustomerCFAsPreviewScreen: React.FC<
       dispatch(
         showToast({
           canDisplay: true,
-          message: `Please select the divisions required from a CFA`,
+          message: Strings.PLEASE_SELECT_DIVISIONS,
           responseStatus: 'Error',
           type: ErrorVariants.DANGER,
         })
       );
     }
-  };
-
-  const onRemovePress = (item: any) => {
-    const updatedData = allCFAsDivisionData.filter(
-      (cfa) => cfa?.id !== item?.id
-    );
-    setAllCFAsDivisionData(updatedData);
-    dispatch(updateAllSelectedItem(item));
-  };
-
-  const onShowDivisionPress = (index: number) => {
-    setAllCFAsDivisionData((prevCfaData) =>
-      prevCfaData.map((cfa, idx) => ({
-        ...cfa,
-        showDivision: idx === index ? !cfa.showDivision : false,
-      }))
-    );
   };
 
   return (
@@ -244,6 +202,7 @@ export const CustomerCFAsPreviewScreen: React.FC<
       <TopHeader
         headerText={Strings.PREVIEW_ADD_CFA}
         onGoBack={() => {
+          dispatch(clearSelectedCfaWithDivisions());
           navigation.navigate(ZONOAPPROUTES.CUSTOMER_FIRM_DETAILS_SCREEN, {
             initialPage: 2,
           });
@@ -316,6 +275,7 @@ export const CustomerCFAsPreviewScreen: React.FC<
           text={Strings.ADD_CFAs}
           gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
           isLoading={isLoading}
+          disabled={selectedCfaDivisions.length === 0}
         />
       </View>
     </SafeAreaView>

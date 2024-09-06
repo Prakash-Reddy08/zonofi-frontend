@@ -934,5 +934,6 @@
   "SEARCH_MEMBER": "Search with team member name",
   "SELECT_CFAS_SUB": "Select the CFAs and choose the divisions",
   "CUSTOMER_EDITED": "Customer edited successfully!",
-  "SELECT_CFAS_DIVISION": "Please select CFAs along with divisions"
+  "SELECT_CFAS_DIVISION": "Please select CFAs along with divisions",
+  "PLEASE_SELECT_DIVISIONS": "Please select the divisions required from a CFA"
 }

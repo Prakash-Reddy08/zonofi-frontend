@@ -12,13 +12,13 @@ export interface Division {
   id: string;
   name: string;
   code: string;
-  workspaceId: string;
-  isDefault: boolean;
-  createdDate: string | null;
-  updatedDate: string | null;
-  headDivisionId: any;
-  stateId: any;
-  numberOfCustomer: number;
+  workspaceId?: string;
+  isDefault?: boolean;
+  createdDate?: string | null;
+  updatedDate?: string | null;
+  headDivisionId?: any;
+  stateId?: any;
+  numberOfCustomer?: number;
   state?: DivisionState;
   headDivision?: HeadDivisionItem;
 }

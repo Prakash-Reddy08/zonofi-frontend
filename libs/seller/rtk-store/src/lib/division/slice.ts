@@ -1,19 +1,36 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
-import { Division, DivisionResponse } from './model';
 import { RootState } from '../root';
+import {
+  DivisionDaum,
+  DivisionResponse,
+  Location,
+} from '@zonofi/seller-rtk-store';
 
 export const DIVISION_FEATURE_KEY = 'divisionData';
 
 export interface DivisionDataState {
-  divisionData: DivisionResponse;
+  divisionListData: DivisionResponse;
+  selectedCfaWithDivisions: {
+    id: string;
+    supplierName: string;
+    fulfillmentLocationCode: string;
+    division: {
+      id: string;
+      name: string;
+      code: string;
+    }[];
+  }[];
+  showDivisionDataIds: string[];
 }
 
 export const initialDivisionState: DivisionDataState = {
-  divisionData: {
+  divisionListData: {
     divisions: [],
     status: '',
     statusCode: 0,
   },
+  selectedCfaWithDivisions: [],
+  showDivisionDataIds: [],
 };
 
 export const divisionSlice = createSlice({
@@ -21,14 +38,116 @@ export const divisionSlice = createSlice({
   initialState: initialDivisionState,
   reducers: {
     updateDivisionData(state, action: PayloadAction<DivisionResponse>) {
-      state.divisionData = action.payload;
+      state.divisionListData = {
+        ...action.payload,
+        divisions: [
+          { id: '0', name: 'All Division', code: '' },
+          ...action.payload.divisions,
+        ],
+      };
+    },
+    updateSelectedCfaWithDivisions(
+      state,
+      action: PayloadAction<{ cfa: Location; division: DivisionDaum }>
+    ) {
+      const { cfa, division } = action.payload;
+      const allDivisions = state.divisionListData.divisions;
+
+      if (division.id === '0' && division.code === '') {
+        const existingCfa = state.selectedCfaWithDivisions.find(
+          (item) => item.id === cfa.id
+        );
+
+        if (
+          existingCfa &&
+          existingCfa.division.length === allDivisions.length
+        ) {
+          state.selectedCfaWithDivisions =
+            state.selectedCfaWithDivisions.filter((item) => item.id !== cfa.id);
+        } else {
+          if (existingCfa) {
+            existingCfa.division = allDivisions;
+          } else {
+            state.selectedCfaWithDivisions.push({
+              id: cfa.id,
+              supplierName: cfa.supplierName,
+              fulfillmentLocationCode: cfa.fulfillmentLocationCode as string,
+              division: allDivisions,
+            });
+          }
+        }
+      } else {
+        const existingCfa = state.selectedCfaWithDivisions.find(
+          (item) => item.id === cfa.id
+        );
+
+        if (existingCfa) {
+          const existingDivisionIndex = existingCfa.division.findIndex(
+            (div) => div.id === division.id
+          );
+
+          if (existingDivisionIndex !== -1) {
+            existingCfa.division.splice(existingDivisionIndex, 1);
+          } else {
+            existingCfa.division.push(division);
+          }
+
+          if (existingCfa.division.length === 0) {
+            state.selectedCfaWithDivisions =
+              state.selectedCfaWithDivisions.filter(
+                (item) => item.id !== cfa.id
+              );
+          }
+        } else {
+          state.selectedCfaWithDivisions.push({
+            id: cfa.id,
+            supplierName: cfa.supplierName,
+            fulfillmentLocationCode: cfa.fulfillmentLocationCode as string,
+            division: [division],
+          });
+        }
+      }
+    },
+    removeCfaItem(state, action: PayloadAction<{ id: string }>) {
+      const { id } = action.payload;
+      state.selectedCfaWithDivisions = state.selectedCfaWithDivisions.filter(
+        (cfa) => cfa.id !== id
+      );
+    },
+    updateShowDivisionIdsData: (
+      state,
+      action: PayloadAction<{ items?: Location[]; idToCheck?: string }>
+    ) => {
+      if (action.payload.items) {
+        state.showDivisionDataIds = action.payload.items.map((item) => item.id);
+      }
+
+      if (action.payload.idToCheck) {
+        const id = action.payload.idToCheck;
+        if (state.showDivisionDataIds.includes(id)) {
+          state.showDivisionDataIds = state.showDivisionDataIds.filter(
+            (cfaId) => cfaId !== id
+          );
+        } else {
+          state.showDivisionDataIds.push(id);
+        }
+      }
+    },
+    clearSelectedCfaWithDivisions(state) {
+      state.selectedCfaWithDivisions = [];
     },
   },
 });
 
 export const divisionReducer = divisionSlice.reducer;
 
-export const { updateDivisionData } = divisionSlice.actions;
+export const {
+  updateDivisionData,
+  updateSelectedCfaWithDivisions,
+  removeCfaItem,
+  clearSelectedCfaWithDivisions,
+  updateShowDivisionIdsData,
+} = divisionSlice.actions;
 
 export const getDivisionSliceState = (
   rootState: RootState
@@ -36,5 +155,15 @@ export const getDivisionSliceState = (
 
 export const getDivisionListData = createSelector(
   getDivisionSliceState,
-  (state) => state.divisionData
+  (state) => state.divisionListData
+);
+
+export const getSelectedCfaWithDivisions = createSelector(
+  getDivisionSliceState,
+  (state) => state.selectedCfaWithDivisions
+);
+
+export const getShowDivisionIds = createSelector(
+  getDivisionSliceState,
+  (state) => state.showDivisionDataIds
 );
