@@ -283,6 +283,7 @@ export interface DeleteChannelV2Request {
 
 export interface GetWhatsappTemplateRequest {
   sellerWorkspaceId: string;
+  name: string;
 }
 
 interface Component {
