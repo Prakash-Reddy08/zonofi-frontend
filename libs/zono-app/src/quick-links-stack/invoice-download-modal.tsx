@@ -77,6 +77,8 @@ export const InvoiceDownloadModal = forwardRef(
         handleHeight={animatedHandleHeight}
         contentHeight={animatedContentHeight}
         handleIndicatorStyle={{ height: 0 }}
+        onBackdropPress={onClose}
+        enablePanDownToClose={true}
       >
         <BottomSheetView
           onLayout={handleContentLayout}
