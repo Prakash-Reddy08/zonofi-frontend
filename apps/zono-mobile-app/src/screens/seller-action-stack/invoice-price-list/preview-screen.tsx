@@ -14,7 +14,6 @@ import {
   useSendAction,
 } from '@zonofi/zono-app';
 import {
-  MessageType,
   TrackEventType,
   getAllSelectedItems,
   getLoaderState,
@@ -23,6 +22,7 @@ import {
 import { Divider } from 'react-native-paper';
 import { isEmpty } from 'lodash';
 import { SellerActionStackNavProps } from '../../../navigation';
+import { MessageType } from '@zonofi/common';
 
 interface RemoveButtonProps {
   onRemove: (item: any) => void;

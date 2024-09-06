@@ -42,6 +42,7 @@ interface DownloadFileProps {
   saveFilePath: string;
   downloadFormat: string;
   onClose: () => void;
+  onSuccess?: () => void;
 }
 
 export interface DownloadFileUrlData {
@@ -54,7 +55,7 @@ export interface DownloadFileUrlData {
 }
 
 export const useDownloadFile = (props: DownloadFileProps) => {
-  const { saveFilePath, downloadFormat, onClose } = props;
+  const { saveFilePath, downloadFormat, onClose, onSuccess } = props;
   const [isFileExists, setIsFileExists] = useState<boolean | null>(null);
   const [isLoading, setLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -128,7 +129,9 @@ export const useDownloadFile = (props: DownloadFileProps) => {
           setLoading(false);
           setIsSuccess(true);
           setIsError(false);
+          onSuccess?.();
           checkFileExists(filename);
+          
           if (isShare) {
             const filePath = `${saveFilePath}/${filename}.${fileExtention}`;
             const options = {

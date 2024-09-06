@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
-import { isArray, isNaN, isString, startCase } from 'lodash';
+import { isArray, isNaN, isNull, isString, startCase } from 'lodash';
 import {
   useAppSelector,
   getWorkspaceId,
@@ -15,6 +15,7 @@ import {
   ListInputItemOptions,
   getAppliedFilters,
   getSearchKey,
+  clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { useJsonToCsv } from 'react-json-csv';
@@ -23,9 +24,15 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import moment from 'moment';
 import { getFormattedAmount } from '@zonofi/common';
 import { InvoiceStatusTags } from '@zonofi/commerce-common';
+import { HeaderFeatures } from '@zonofi/seller-design-system';
+import { ALL_ROUTES } from '@zonofi/shared';
 
 export const useUploadedBulkFileView = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
+  const defaultInitialDates = {
+    startDate: new Date(),
+    endDate: new Date(),
+  };
   const [getNotifications, notificationsResponse] =
     useLazyGetNotificationsQuery();
 
@@ -34,6 +41,9 @@ export const useUploadedBulkFileView = () => {
   const searchKey = useAppSelector(getSearchKey);
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(pagination);
+  const [openCalender, setOpenCalender] = useState(false);
+  const [dateSelectionRange, setDateSelectionRange] =
+    useState(defaultInitialDates);
 
   const [searchParams] = useSearchParams();
   const id = searchParams.get('id');
@@ -42,7 +52,8 @@ export const useUploadedBulkFileView = () => {
 
   const [formattedData, setFormattedData] = useState([]);
 
-  const [fetchRecords, recordsResponse] = useLazyGetBulkImportDataQuery();
+  const [fetchRecordsAPI, fetchRecordsAPIResponse] =
+    useLazyGetBulkImportDataQuery();
 
   const [getUploadedFileData, fileDataResponse] =
     useLazyGetuploadedFileDataQuery();
@@ -55,6 +66,11 @@ export const useUploadedBulkFileView = () => {
   const [editableData, setEditableData] = useState<any[]>([]);
 
   // const [screenFilters, setScreenFilters] = useState([]);
+
+  const onBack = () => {
+    navigate(ALL_ROUTES.BULK_IMPORTS.path);
+    dispatch(clearAppliedFilter());
+  };
 
   const screenColumnConfig = useMemo(() => {
     switch (entity) {
@@ -97,6 +113,13 @@ export const useUploadedBulkFileView = () => {
       default:
         return [];
     }
+  }, [entity]);
+
+  const customHeaderRightOptions: HeaderFeatures[] = useMemo(() => {
+    // if (entity === 'LEDGER_DETAILS' || entity === 'INVOICE_INBOUND') {
+    //   return ['search', 'calendar', 'filter', 'break', 'pagination'];
+    // }
+    return ['search', 'filter', 'break', 'pagination'];
   }, [entity]);
 
   const getData = (entity, data) => {
@@ -382,10 +405,6 @@ export const useUploadedBulkFileView = () => {
     setEditableData(filteredData);
   }, [selectedTab, formattedData]);
 
-  const getCustomerSearchList = (eventType: any) => {
-    return;
-  };
-
   useEffect(() => {
     const customerFirmName = appliedFilters?.listInputItem?.[
       'Customer Firm Name'
@@ -405,7 +424,26 @@ export const useUploadedBulkFileView = () => {
       })
       ?.map((item) => item?.id?.toString());
 
-    fetchRecords({
+    let date = {};
+
+    if (
+      !isNull(dateSelectionRange?.startDate) &&
+      fetchRecordsAPIResponse?.data?.dateFilter &&
+      fetchRecordsAPIResponse?.data?.dateFilter?.[0]
+    ) {
+      date = {
+        [fetchRecordsAPIResponse?.data?.dateFilter?.[0]]: {
+          startDate: moment(dateSelectionRange?.startDate)
+            .format('YYYY-MM-DD')
+            .toString(),
+          endDate: moment(dateSelectionRange?.endDate)
+            .format('YYYY-MM-DD')
+            .toString(),
+        },
+      };
+    }
+
+    fetchRecordsAPI({
       uploadBatchId: id,
       params: {
         entity: entity,
@@ -415,10 +453,14 @@ export const useUploadedBulkFileView = () => {
       },
       body: {
         in: {
-          customerFirmName,
-          mapping_status,
-          transactionType,
+          ...(Array.isArray(customerFirmName) &&
+            customerFirmName.length > 0 && { customerFirmName }),
+          ...(Array.isArray(mapping_status) &&
+            mapping_status.length > 0 && { mapping_status }),
+          ...(Array.isArray(transactionType) &&
+            transactionType.length > 0 && { transactionType }),
         },
+        date: date,
       },
     });
   }, [
@@ -428,6 +470,7 @@ export const useUploadedBulkFileView = () => {
     appliedFilters,
     appliedFilters?.listInputItem,
     searchKey,
+    dateSelectionRange,
   ]);
 
   const onSelectPage = (pageSize: number) => {
@@ -542,7 +585,7 @@ export const useUploadedBulkFileView = () => {
         cfaCodes = '-';
       }
       return {
-        rowNo: recordsResponse?.data?.startRecord + index,
+        rowNo: fetchRecordsAPIResponse?.data?.startRecord + index,
         cfaName: {
           companyName: item?.supplierName,
           profilePic: item?.profilePic,
@@ -716,62 +759,65 @@ export const useUploadedBulkFileView = () => {
   };
 
   useEffect(() => {
-    if (recordsResponse?.isSuccess) {
-      const newParsedArray = recordsResponse?.data?.records?.map((i) => {
-        let newObj = {
-          ...i,
-          mdmerror: { ...i?.mdmerror },
-          entityObj: JSON.parse(i?.entityObj),
-          status: i?.isMsgConsumed ? 'SUCCESS' : 'FAILED',
-        };
-        if (entity === 'CUSTOMER_MASTER') {
-          newObj = {
+    if (fetchRecordsAPIResponse?.isSuccess) {
+      const newParsedArray = fetchRecordsAPIResponse?.data?.records?.map(
+        (i) => {
+          let newObj = {
+            ...i,
+            mdmerror: { ...i?.mdmerror },
+            entityObj: JSON.parse(i?.entityObj),
+            status: i?.isMsgConsumed ? 'SUCCESS' : 'FAILED',
+          };
+          if (entity === 'CUSTOMER_MASTER') {
+            newObj = {
+              ...newObj,
+              ...newObj.entityObj?.data,
+              ...newObj.entityObj?.data?.customerDetails,
+            };
+            delete newObj.entityObj?.data.customerDetails;
+            return newObj;
+          }
+          if (entity === 'LEDGER_DETAILS') {
+            newObj = {
+              ...newObj,
+              ...newObj.entityObj?.data?.ledgerDetails?.[0],
+              docNumberAmountClearedList: isString(
+                newObj.entityObj?.data?.ledgerDetails?.[0]
+                  ?.docNumberAmountClearedList
+              )
+                ? JSON.parse(
+                    newObj.entityObj?.data?.ledgerDetails?.[0]
+                      ?.docNumberAmountClearedList
+                  )
+                : newObj.entityObj?.data?.ledgerDetails?.[0]
+                    ?.docNumberAmountClearedList,
+            };
+            return newObj;
+          }
+          return {
             ...newObj,
             ...newObj.entityObj?.data,
-            ...newObj.entityObj?.data?.customerDetails,
+            status: newObj?.status,
+            mdmerror: { ...newObj?.mdmerror },
           };
-          delete newObj.entityObj?.data.customerDetails;
-          return newObj;
         }
-        if (entity === 'LEDGER_DETAILS') {
-          newObj = {
-            ...newObj,
-            ...newObj.entityObj?.data?.ledgerDetails?.[0],
-            docNumberAmountClearedList: isString(
-              newObj.entityObj?.data?.ledgerDetails?.[0]
-                ?.docNumberAmountClearedList
-            )
-              ? JSON.parse(
-                  newObj.entityObj?.data?.ledgerDetails?.[0]
-                    ?.docNumberAmountClearedList
-                )
-              : newObj.entityObj?.data?.ledgerDetails?.[0]
-                  ?.docNumberAmountClearedList,
-          };
-          return newObj;
-        }
-        return {
-          ...newObj,
-          ...newObj.entityObj?.data,
-          status: newObj?.status,
-          mdmerror: { ...newObj?.mdmerror },
-        };
-      });
+      );
       setFormattedData(newParsedArray);
       setEditableData(newParsedArray);
     }
-  }, [recordsResponse]);
+  }, [fetchRecordsAPIResponse]);
 
   return {
     fileName,
     getUploadedFileData,
     id,
     companyCode,
-    recordsResponse,
+    fetchRecordsAPIResponse,
     pageNo,
     setPageNo,
     pageSize,
     listInputItemOptionsFilters,
+    customHeaderRightOptions,
     onSelectPage,
     tabs,
     selectedTab,
@@ -779,5 +825,10 @@ export const useUploadedBulkFileView = () => {
     columns,
     getRowCellDataMap,
     editableData,
+    onBack,
+    openCalender,
+    setOpenCalender,
+    dateSelectionRange,
+    setDateSelectionRange,
   };
 };
