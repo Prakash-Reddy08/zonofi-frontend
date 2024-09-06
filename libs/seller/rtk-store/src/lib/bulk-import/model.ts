@@ -21,7 +21,16 @@ export interface BulkImportDataRequest {
       upload_status?: string[];
       transactionType?: string[];
     };
+    date?: {
+      transactionDate?: TransactionDate;
+      dueDate?: TransactionDate;
+    };
   };
+}
+
+interface TransactionDate {
+  startDate: string;
+  endDate: string;
 }
 
 export interface BulkImportDataResponse {
@@ -56,6 +65,7 @@ export interface BulkImportDataResponse {
   upload_status?: string[];
   customerFirmName?: string[];
   transactionType?: string[];
+  dateFilter?: string[];
 }
 
 export interface BulkImportDataRecord {
