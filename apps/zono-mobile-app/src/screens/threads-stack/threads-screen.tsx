@@ -80,7 +80,6 @@ export const ThreadsScreen: React.FC<
     const avaiableActions = uniq(
       allThreads.filter((x) => !isUndefined(x.action)).map((x) => x.action)
     );
-    console.log('all threads => ', allThreads);
     dispatch(
       addListInputItems({
         key: ListInputItemOptions.threadActionsTags,
