@@ -101,7 +101,7 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
       value: summaryData?.availableLimit ?? '-',
       color: colors.middleGreen.color,
       isButton: false,
-      buttonAction: () => {},
+      buttonAction: () => { },
     },
     {
       heading: 'Total Limit',
@@ -210,9 +210,9 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
       ?.sort(
         (a, b) =>
           new Date(b?.documentDate).getTime() -
-            new Date(a?.documentDate).getTime() ||
+          new Date(a?.documentDate).getTime() ||
           parseInt(b?.documentDate.slice(-3)) -
-            parseInt(a?.documentDate.slice(-3))
+          parseInt(a?.documentDate.slice(-3))
       )
       ?.slice(0, 2) ?? [];
 
@@ -221,9 +221,9 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
       ?.sort(
         (a, b) =>
           new Date(b?.invoiceDate).getTime() -
-            new Date(a?.invoiceDate).getTime() ||
+          new Date(a?.invoiceDate).getTime() ||
           parseInt(b?.invoiceDate.slice(-3)) -
-            parseInt(a?.invoiceDate.slice(-3))
+          parseInt(a?.invoiceDate.slice(-3))
       )
       ?.slice(0, 2) ?? [];
   const latestPayments =
@@ -231,9 +231,9 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
       ?.sort(
         (a, b) =>
           new Date(b?.paymentDate).getTime() -
-            new Date(a?.paymentDate).getTime() ||
+          new Date(a?.paymentDate).getTime() ||
           parseInt(b?.paymentDate?.slice(-3)) -
-            parseInt(a?.paymentDate?.slice(-3))
+          parseInt(a?.paymentDate?.slice(-3))
       )
       ?.slice(0, 2) ?? [];
   return (
@@ -245,7 +245,7 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
         ...globalStyles.flexColumn,
       }}
     >
-      <div className="pn-header" style={{ borderBottom: 'none', padding: 16 }}>
+      <div className="pn-header" style={{ borderBottom: 'none', padding: '12px 16px' }}>
         <div className="pn-header__left">
           <Avatar
             size="small"
@@ -291,17 +291,17 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
       </div>
 
       <div className="thread-summary-customer-details-container">
-        {renderDetailItem(customerDetails?.name, SHARED_SVGS.UserIcon, 0, 5, 8)}
+        {renderDetailItem(customerDetails?.name, SHARED_SVGS.UserIcon, 0, 5, 2)}
         {renderDetailItem(
           isCustomerLoading
             ? '-----'
             : customerDetails?.mobile
-            ? formatPhoneNumber(customerDetails?.mobile)
-            : '<Not Available>',
+              ? formatPhoneNumber(customerDetails?.mobile)
+              : '<Not Available>',
           SHARED_SVGS.PhoneIcon,
           0,
           4,
-          8
+          2
         )}
         {renderDetailItem(customerDetails?.email, SHARED_SVGS.Email, 3, 8.6, 0)}
       </div>
@@ -343,7 +343,7 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
           )}
         </div>
         {latestInvoicesResponse?.isFetching ||
-        latestInvoicesResponse?.isLoading ? (
+          latestInvoicesResponse?.isLoading ? (
           <div className="thread-summary-card-loader">
             <TailSpin
               height={40}

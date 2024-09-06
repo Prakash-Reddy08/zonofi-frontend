@@ -1,87 +1,105 @@
 :root {
-    --header__display: flex;
-    --header__justifyContent: space-between;
-    --header__flexDirection: row;
-    --header__alignItems: center;
-    --header__padding: 6px 8px;
-    --header__border: 1px solid var(--chat--light__border--1);
-    --header__fontFamily: var(--chat__font-semibold);
-    
-  }
-  
-  .pn-header:hover {
+  --header__display: flex;
+  --header__justifyContent: space-between;
+  --header__flexDirection: row;
+  --header__alignItems: center;
+  --header__padding: 6px 8px;
+  --header__border: 1px solid var(--chat--light__border--1);
+  --header__fontFamily: var(--chat__font-semibold);
+}
 
-  }
-  
-  .pn-header {
+.pn-header:hover {
+}
+
+.pn-header {
+  display: var(--header__display);
+  flex-direction: var(--header__flexDirection);
+  align-items: var(--header__alignItems);
+  justify-content: var(--header__justifyContent);
+  padding: var(--header__padding);
+  border-bottom: var(--header__border);
+  min-height: 48px;
+  max-height: 48px;
+  box-shadow: 0px 3px 10px 0px #00000014;
+  z-index: 'revert-layer';
+  background: white;
+  cursor: pointer;
+  & &__left {
     display: var(--header__display);
     flex-direction: var(--header__flexDirection);
     align-items: var(--header__alignItems);
-    justify-content: var(--header__justifyContent);
-    padding: var(--header__padding);
-    border-bottom: var(--header__border);
-    min-height: 48px;
-    max-height: 48px;
-    box-shadow: 0px 3px 10px 0px #00000014;
-    z-index: 'revert-layer';
-    background: white;
-    cursor: pointer;
-    &
-    &__left {
-      display: var(--header__display);
-      flex-direction: var(--header__flexDirection);
-      align-items: var(--header__alignItems);
-      font-family: var(--header__fontFamily);
-  
-      &__text {
-        color: var(--chat--light__color--1);
-        font-size: 18px;
-        font-weight: 900;
-      }
+    font-family: var(--header__fontFamily);
 
-      &__icon {
-        height: 20px;
-        width: 20px;
-        margin-right: 20px;
-      }
+    &__text {
+      color: var(--chat--light__color--1);
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    &__icon {
+      height: 20px;
+      width: 20px;
+      margin-right: 20px;
     }
   }
+}
 
-  .thread-media-doc-list-item-container {
-      padding: 10px;
-      margin-top: 10px;
-      overflow-y: scroll;
-      height: 78vh;
-      
-  }
-  .thread-document-container {
-    width: 100%;
-    height: 116px;
-    border: 1px solid #D5DAE3;
-    border-radius: 8px 8px 8px 0px;
-    background: #FDFEFF 0% 0% no-repeat padding-box;
-    display: flex;
-    align-items: center;
-    padding-left: 10px;
-    padding-right: 10px;
-    min-width: 346px;
-    margin-bottom: 10px;
-  }
+.thread-media-doc-list-item-container {
+  padding: 8px 0 8px 10px;
+  overflow-y: scroll;
+  height: 83vh;
+  margin: 0 auto;
 
-  .thread-document-box {
-    background-color: #F1F2F4;
-    border-radius: 8px;
-    display: flex;
-    width: 100%;
-    min-height: 59px;
-    justify-content: space-between;
-    align-items: center;
-    padding-left: 10px;
-    padding-right: 10px;
+  .thread_media_img {
+    width: 140px;
+    height: 140px;
+    overflow: hidden;
+    border: 1px solid #acacac;
+    border-radius: 6px;
+    padding: 0px;
+    margin: 0 auto;
+    text-align: center;
   }
+  .thread_media_img img {
+    text-align: center;
+    margin: 0 auto;
+    border-radius: 6px !important;
+    height: 100% !important;
+    width: 100% !important;
+    transition: transform 0.9s ease;
+    object-fit: cover;
+  }
+  .thread_media_img img:hover {
+    transform: scale(1.5);
+  }
+}
+.thread-document-container {
+  width: 100%;
+  height: 116px;
+  border: 1px solid #d5dae3;
+  border-radius: 8px 8px 8px 0px;
+  background: #fdfeff 0% 0% no-repeat padding-box;
+  display: flex;
+  align-items: center;
+  padding-left: 10px;
+  padding-right: 10px;
+  min-width: 346px;
+  margin-bottom: 10px;
+}
 
-  .thredDocumentIcon {
-    width: 24.38px;
-    height: 24.53px;
-  }
-  
+.thread-document-box {
+  background-color: #f1f2f4;
+  border-radius: 8px;
+  display: flex;
+  width: 100%;
+  min-height: 59px;
+  justify-content: space-between;
+  align-items: center;
+  padding-left: 10px;
+  padding-right: 10px;
+}
+
+.thredDocumentIcon {
+  width: 24.38px;
+  height: 24.53px;
+}

@@ -22,7 +22,7 @@ export const ZoeyDrawer: React.FC = () => {
       }}
       anchor="right"
       PaperProps={{
-        sx: { width: '68%', overflowX: 'hidden', zIndex: 999999 },
+        sx: { width: '50%', overflowX: 'hidden', zIndex: 999999 },
       }}
       style={{
         backdropFilter: 'blur(8px)',

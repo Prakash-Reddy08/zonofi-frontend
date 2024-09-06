@@ -96,7 +96,7 @@ main.order-container {
       flex: 0.8;
       margin: 6px 12px;
       margin-right: 0px;
-      position: relative;
+      // position: relative;
 
       .search_bar {
         display: flex;
@@ -144,9 +144,9 @@ main.order-container {
       .product-list {
         z-index: 999;
         position: absolute;
-        top: 45px;
-        right: 0;
-        width: 160%;
+        top: 46px;
+        right: 2.2%;
+        width: 96%;
         padding: 8px 0;
         border-radius: 8px;
         background-color: #ffffff;
@@ -250,6 +250,7 @@ main.order-container {
       justify-content: flex-start;
       overflow: hidden;
       margin-bottom: 4px;
+      position: relative;
 
       .order-header {
         display: flex;
