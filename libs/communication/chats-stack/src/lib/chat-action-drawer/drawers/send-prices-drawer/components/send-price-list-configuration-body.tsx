@@ -340,7 +340,7 @@ export const SendPriceListConfigurationBody = (
   };
 
   return (
-    <div className="list-container">
+    <div className="list-container" style={{ marginRight: '-24px' }}>
       <div
         style={{
           width: '100%',

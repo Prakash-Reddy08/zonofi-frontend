@@ -584,10 +584,8 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
           // width: '100%',
           height: '100%',
           overflow: 'auto',
-          border: '1px solid rgb(228, 232, 240)',
-          borderBottom: 0,
-          borderRadius: 4,
-
+          border: '1px solid #DFE0E0',
+          borderRadius:'4px',
           display: 'flex',
         }}
       >
