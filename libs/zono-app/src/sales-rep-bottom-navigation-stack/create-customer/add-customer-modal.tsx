@@ -7,107 +7,116 @@ import {
   useRef,
   useState,
 } from 'react';
-import {
-  FlatList,
-  ScrollView,
-  TouchableOpacity,
-  View,
-} from 'react-native';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import {
   CfaData,
   DivisionItem,
   dispatch,
+  getSearchKey,
   getSelectedCfaDivision,
+  getWorkspace,
+  updateCfaDivisionDetails,
   updateSelectedCfaDivisionDetails,
   useAppSelector,
+  useLazyGetAllLocationsQuery,
 } from '@zonofi/seller-rtk-store';
 import {
-  AnimatedTextInput,
+  AddMemberComponent,
   AnimatedTextInputRef,
   BottomSheetModalWrapper,
+  CfaItemView,
   CFAPreviewItem,
+  CFAsDivisionComponent,
   colors,
-  Divider,
   globalStyles,
-  GradientButton,
   InputKeyboardType,
   mobileNumberValidate,
+  MODAL_TYPES,
   Strings,
-  Text,
   valueRequired,
 } from '@zonofi/zono-app';
-import { isEmpty, uniqBy, upperCase } from 'lodash';
-import Icon from 'react-native-easy-icon';
+import { debounce, isEmpty, uniqBy } from 'lodash';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface AddCustomerModalProps {
-  onLeftPress: () => void;
-  onBackdropPress: () => void;
+  onLeftPress?: () => void;
   loading?: boolean;
-  onSelectCfaPress?: () => void;
   showCfasDivision?: boolean;
   onAddCustomerPress: (val: any, cfaData?: CfaData[]) => void;
 }
 
 export const AddCustomerModal = forwardRef(
   (props: AddCustomerModalProps, ref: Ref<BottomSheetModal>) => {
-    const {
-      onLeftPress,
-      onBackdropPress,
-      loading = false,
-      onSelectCfaPress,
-      showCfasDivision = false,
-      onAddCustomerPress,
-    } = props;
+    const { onLeftPress, showCfasDivision = false, onAddCustomerPress } = props;
     const inputRef = useRef<AnimatedTextInputRef>();
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
     const activeOffsetY = [-300, 300];
-    const snapPointsBeforeDivision = useMemo(() => ['70%'], []);
-    const snapPointsAfterDivision = useMemo(() => ['95%'], []);
+    const snapPointsAfterDivision = useMemo(() => ['90%'], []);
+    const [modalType, setModalType] = useState(MODAL_TYPES.ADD_CUSTOMER);
 
-    const [newCustomerInfo, setNewCustomerInfo] = useState({
-      firmName: '',
-      contactName: '',
-      mobile: '',
-      customerCode: '',
-    });
-    const [errors, setErrors] = useState({
-      firmName: true,
-      contactName: true,
-      mobile: true,
-      customerCode: true,
-    });
-
+    const selectedItemsRef = useRef([]);
+    const isSearchingRef = useRef(false);
+    const searchedKey = useAppSelector(getSearchKey);
+    const [cfasData, setCfasData] = useState([]);
+    const [refreshing, setRefreshing] = useState(false);
+    const updateRefresh = (val: boolean) => setRefreshing(val);
     const [cfaDivisionData, setCfaDivisionData] = useState<CfaData[]>([]);
+
     const selectedCfaDivision = useAppSelector(getSelectedCfaDivision) ?? [];
+    const [fetchCFAsLoaction, fetchCFAsLoactionResponse] =
+      useLazyGetAllLocationsQuery();
+    const workspaceData = useAppSelector(getWorkspace);
+    const workspaceId = workspaceData.id;
 
-    useEffect(() => {
-      if (!isEmpty(selectedCfaDivision)) {
-        setCfaDivisionData(selectedCfaDivision);
-      }
-    }, [selectedCfaDivision]);
-
-    useEffect(() => {
-      if (!isEmpty(selectedCfaDivision)) {
-        const updatedData = selectedCfaDivision.map((item: CfaData) => {
-          const uniqueDivisions = uniqBy(item.divisionData, 'id');
-          const divisionsWithAll = [
-            { name: Strings.ALL_DIVISIONS, id: 0, isSelected: false },
-            ...uniqueDivisions.map((subItem: any) => ({
-              ...subItem,
-              showDivision: false,
-              isSelected: false,
-            })),
-          ];
-          return { ...item, divisionData: divisionsWithAll };
+    const fetchCFAsLoactionApi = () => {
+      if (!isSearchingRef.current) {
+        fetchCFAsLoaction({
+          workspaceId,
         });
-
-        //@ts-ignore
-        setCfaDivisionData(updatedData);
       }
-    }, [selectedCfaDivision]);
+    };
+
+    useEffect(() => {
+      setRefreshing(false);
+      fetchCFAsLoactionApi();
+    }, []);
+
+    const debounceSearch = useCallback(
+      debounce((searchKey) => {
+        isSearchingRef.current = true;
+        fetchCFAsLoaction({
+          workspaceId,
+          searchKey,
+        });
+      }, 100),
+      [workspaceId, fetchCFAsLoaction]
+    );
+
+    useEffect(() => {
+      if (searchedKey && searchedKey.length > 2) {
+        debounceSearch(searchedKey);
+      } else if (searchedKey === '') {
+        fetchCFAsLoactionApi();
+      }
+
+      return () => {
+        debounceSearch.cancel();
+      };
+    }, [searchedKey, debounceSearch]);
+
+    useEffect(() => {
+      if (
+        fetchCFAsLoactionResponse.isSuccess &&
+        fetchCFAsLoactionResponse.data?.cfas
+      ) {
+        const cfasDivisionData = fetchCFAsLoactionResponse.data?.cfas;
+
+        setCfasData(cfasDivisionData);
+        dispatch(updateCfaDivisionDetails(cfasDivisionData));
+      }
+    }, [fetchCFAsLoactionResponse, searchedKey]);
 
     const inputs = useMemo(
       () => [
@@ -140,6 +149,45 @@ export const AddCustomerModal = forwardRef(
       ],
       []
     );
+
+    const [newCustomerInfo, setNewCustomerInfo] = useState({
+      firmName: '',
+      contactName: '',
+      mobile: '',
+      customerCode: '',
+    });
+
+    const [errors, setErrors] = useState({
+      firmName: true,
+      contactName: true,
+      mobile: true,
+      customerCode: true,
+    });
+
+    const isFormValid = useMemo(
+      () => !Object.values(errors).some((error) => error === true),
+      [errors]
+    );
+
+    useEffect(() => {
+      if (!isEmpty(selectedCfaDivision)) {
+        const updatedData = selectedCfaDivision.map((item: CfaData) => {
+          const uniqueDivisions = uniqBy(item.divisionData, 'id');
+          const divisionsWithAll = [
+            { name: Strings.ALL_DIVISIONS, id: 0, isSelected: false },
+            ...uniqueDivisions.map((subItem: any) => ({
+              ...subItem,
+              showDivision: false,
+              isSelected: false,
+            })),
+          ];
+          return { ...item, divisionData: divisionsWithAll };
+        });
+
+        //@ts-ignore
+        setCfaDivisionData(updatedData);
+      }
+    }, [selectedCfaDivision]);
 
     const onChangeText = useCallback((text: string, key: string) => {
       setNewCustomerInfo((prev) => ({
@@ -201,17 +249,41 @@ export const AddCustomerModal = forwardRef(
       );
     };
 
+    const onItemPress = (id: string) => {
+      const updatedData = cfasData.map((item: any) =>
+        item.id === id ? { ...item, selected: !item.selected } : item
+      );
+      setCfasData(updatedData);
+
+      const updatedSelectedItems = updatedData.filter((item) => item.selected);
+      selectedItemsRef.current = updatedSelectedItems;
+    };
+
+    const onAssignCfaPress = () => {
+      const selectedItemsSet = new Set(
+        selectedItemsRef.current.map((item) => item.id)
+      );
+      const newItemsToAdd = selectedItemsRef.current.filter(
+        (item) => !cfaDivisionData.some((cfaItem) => cfaItem.id === item.id)
+      );
+      const updatedItems = cfaDivisionData.filter((item) =>
+        selectedItemsSet.has(item.id)
+      );
+      const finalUpdatedItems = [...updatedItems, ...newItemsToAdd];
+
+      dispatch(updateSelectedCfaDivisionDetails(finalUpdatedItems));
+      setModalType(MODAL_TYPES.ADD_CUSTOMER);
+    };
+
     return (
       <BottomSheetModalWrapper
         ref={ref}
-        snapPoints={
-          showCfasDivision
-            ? snapPointsBeforeDivision
-            : selectedCfaDivision?.length > 0
-            ? snapPointsAfterDivision
-            : snapPointsBeforeDivision
-        }
-        onBackdropPress={onBackdropPress}
+        snapPoints={snapPointsAfterDivision}
+        onBackdropPress={() => {
+          setCfaDivisionData([]);
+          dispatch(updateSelectedCfaDivisionDetails([]));
+          setModalType(MODAL_TYPES.ADD_CUSTOMER);
+        }}
         topInset={statusBarHeight}
         activeOffsetY={activeOffsetY}
         hasBlur={true}
@@ -228,22 +300,10 @@ export const AddCustomerModal = forwardRef(
             { backgroundColor: colors['lightTheme'].background },
           ]}
         >
-          <View
-            style={[
-              globalStyles.pH20,
-              globalStyles.pB20,
-              { backgroundColor: colors['lightTheme'].white },
-            ]}
-          >
-            <View
-              style={[
-                globalStyles.flexRowAlStartJcSpaceBetn,
-                globalStyles.mT10,
-              ]}
-            >
-              <TouchableOpacity
-                activeOpacity={0.7}
-                onPress={() => {
+          <View style={[globalStyles.flex1]}>
+            {modalType === MODAL_TYPES.ADD_CUSTOMER ? (
+              <AddMemberComponent
+                onLeftPress={() => {
                   setNewCustomerInfo({
                     firmName: '',
                     contactName: '',
@@ -252,202 +312,68 @@ export const AddCustomerModal = forwardRef(
                   });
                   setCfaDivisionData([]);
                   dispatch(updateSelectedCfaDivisionDetails([]));
+                  setModalType(MODAL_TYPES.ADD_CUSTOMER);
                   onLeftPress?.();
                 }}
-              >
-                <Text
-                  style={[
-                    globalStyles.ttHovesDemiBold16,
-                    { color: colors['lightTheme'].brandiesBlue },
-                  ]}
-                >
-                  {Strings.CLOSE}
-                </Text>
-              </TouchableOpacity>
-              <View style={[globalStyles.centerItem]}>
-                <Text
-                  style={[
-                    globalStyles.ttHovesDemiBold18,
-                    { color: colors['lightTheme'].secondaryBlack },
-                  ]}
-                >
-                  {Strings.ADD_A_CUSTOMER}
-                </Text>
-              </View>
-            </View>
-          </View>
-          <Divider
-            style={[
-              globalStyles.divider,
-              { backgroundColor: colors['lightTheme'].grey25Opacity },
-            ]}
-          />
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
-            contentContainerStyle={[globalStyles.pB80]}
-          >
-            <View style={[globalStyles.p16]}>
-              <Text
-                style={[
-                  globalStyles.ttHovesDemiBold10,
-                  globalStyles.letterSpaceOneAndtwoTenth,
-                  globalStyles.mB10,
-                  { color: colors['lightTheme'].secondaryBlack },
-                ]}
-              >
-                {upperCase(Strings.CUSTOMER_DETAILS)}
-              </Text>
-
-              <View
-                style={[
-                  globalStyles.pH16,
-                  globalStyles.pV20,
-                  globalStyles.borderRd12,
-                  globalStyles.mB24,
-                  { backgroundColor: colors['lightTheme'].white },
-                ]}
-              >
-                {inputs.map((item, index) => (
-                  <AnimatedTextInput
-                    key={item.key}
-                    ref={inputRef}
-                    value={newCustomerInfo[item.key]}
-                    label={` ${item.label} `}
-                    onChangeText={(text) => {
-                      onChangeText(text, item.key);
-                    }}
-                    onValidate={(isValid) => {
-                      if (isValid === errors[item.key]) {
-                        onValidateError(isValid, item.key);
-                      }
-                    }}
-                    textInputheight={50}
-                    maxLength={item?.maxLength}
-                    containerStyle={[
-                      globalStyles.width100,
-                      globalStyles.alignSelfCenter,
-                      globalStyles.height50,
-                      index !== inputs.length - 1 && globalStyles.mB24,
-                    ]}
-                    keyboardType={item.keyboardType}
-                    displayError={true}
-                    prefix={item?.prefix || ''}
-                    prefixTextStyle={[
-                      globalStyles.ttHovesMedium16,
-                      { color: colors['lightTheme'].textPrimary },
-                    ]}
-                    validationRules={item.validationRules}
-                    labelText={globalStyles.ttHovesMedium14.fontFamily}
-                    bordercolor={colors['lightTheme'].textSecondary}
-                    labeltextColor={colors['lightTheme'].textSecondary}
-                    textFontStyle={globalStyles.ttHovesMedium16}
-                    displayErrorTop={globalStyles.mT3}
+                inputs={inputs}
+                errors={errors}
+                inputRef={inputRef}
+                newCustomerInfo={newCustomerInfo}
+                onChangeText={onChangeText}
+                onValidateError={onValidateError}
+                showCfasDivision={false}
+                temMemberData={[]}
+                onSelectTemMemberPress={() => {
+                  setModalType(MODAL_TYPES.TEAM_MEMBER);
+                }}
+                cfaDivisionData={cfaDivisionData ?? []}
+                onSelectCfaPress={() => {
+                  setModalType(MODAL_TYPES.CFA_DIVISION);
+                }}
+                renderTeamItem={() => <></>}
+                renderCfaItem={({ item, index }) => (
+                  <CFAPreviewItem
+                    item={item}
+                    index={index}
+                    onDivisionPress={onDivisionPress}
+                    onRemovePress={onRemovePress}
+                    handleShowDivisionPress={onShowDivisionPress}
                   />
-                ))}
-              </View>
-
-              {!showCfasDivision && (
-                <>
-                  <Text
-                    style={[
-                      globalStyles.ttHovesDemiBold10,
-                      globalStyles.letterSpaceOneAndtwoTenth,
-                      globalStyles.mB10,
-                      { color: colors['lightTheme'].secondaryBlack },
-                    ]}
-                  >
-                    {Strings.ASSIGN_CFA_DIVISION}
-                  </Text>
-                  {cfaDivisionData.length > 0 && (
-                    <FlatList
-                      data={cfaDivisionData}
-                      renderItem={({ item, index }) => (
-                        <CFAPreviewItem
-                          item={item}
-                          index={index}
-                          onDivisionPress={onDivisionPress}
-                          onRemovePress={onRemovePress}
-                          handleShowDivisionPress={onShowDivisionPress}
-                        />
-                      )}
-                      keyExtractor={(item) => item.id.toString()}
-                      showsVerticalScrollIndicator={false}
-                    />
-                  )}
-                  <TouchableOpacity
-                    onPress={onSelectCfaPress}
-                    activeOpacity={0.7}
-                    style={[
-                      globalStyles.flexRowAlCenterJcSpaceBetn,
-                      globalStyles.p16,
-                      globalStyles.borderRd12,
-                      { backgroundColor: colors['lightTheme'].white },
-                    ]}
-                  >
-                    <View style={[globalStyles.flexRowAlCenter]}>
-                      <View
-                        style={[
-                          globalStyles.borderRd50,
-                          globalStyles.alCentJcCenter,
-                          {
-                            width: 24,
-                            height: 24,
-                            backgroundColor: colors['lightTheme'].brandiesBlue,
-                          },
-                        ]}
-                      >
-                        <Icon
-                          type={'feather'}
-                          name={'plus'}
-                          size={18}
-                          color={colors['lightTheme'].white}
-                        />
-                      </View>
-                      <Text
-                        style={[
-                          globalStyles.ttHovesMedium16,
-                          globalStyles.mL8,
-                          { color: colors['lightTheme'].brandiesBlue },
-                        ]}
-                      >
-                        {Strings.SEL_CFA}
-                      </Text>
-                    </View>
-
-                    <Icon
-                      type={'feather'}
-                      name={'chevron-right'}
-                      size={28}
-                      color={colors['lightTheme'].textSecondaryGRey}
-                    />
-                  </TouchableOpacity>
-                </>
-              )}
-            </View>
-          </ScrollView>
-          <View
-            style={[
-              globalStyles.posAbsolute,
-              globalStyles.posBottom10,
-              globalStyles.posLeft10,
-              globalStyles.posRight10,
-            ]}
-          >
-            <GradientButton
-              onPress={() => onAddCustomerPress?.(newCustomerInfo, cfaDivisionData)}
-              text={Strings.ADD_CUSTOMER}
-              gradientColor={Object.values(
-                colors['lightTheme'].secondaryGradient
-              )}
-              disabled={
-                !newCustomerInfo.firmName ||
-                !newCustomerInfo.contactName ||
-                !newCustomerInfo.mobile ||
-                !newCustomerInfo.customerCode
-              }
-              isLoading={false}
-            />
+                )}
+                onAddCustomerPress={onAddCustomerPress}
+                isFormValid={isFormValid}
+              />
+            ) : (
+              <CFAsDivisionComponent
+                onLeftPress={() => {
+                  selectedItemsRef.current = [];
+                  setModalType(MODAL_TYPES.ADD_CUSTOMER);
+                }}
+                renderAllItem={({ item, index }) => (
+                  <CfaItemView
+                    item={item}
+                    index={index}
+                    onItemPress={onItemPress}
+                    isLast={index === cfasData?.length - 1}
+                  />
+                )}
+                onAssignCfaPress={onAssignCfaPress}
+                buttonText={`Assign ${selectedItemsRef.current?.length} CFAs`}
+                onSearchClearPress={() => {
+                  isSearchingRef.current = false;
+                  fetchCFAsLoactionApi();
+                }}
+                onSearchTextChange={(text) => {
+                  if (text === '' && searchedKey === '') {
+                    fetchCFAsLoactionApi();
+                  }
+                }}
+                cfasData={cfasData ?? []}
+                isDisabled={selectedItemsRef.current?.length === 0}
+                refreshing={refreshing}
+                onRefresh={() => updateRefresh(true)}
+              />
+            )}
           </View>
         </BottomSheetView>
       </BottomSheetModalWrapper>

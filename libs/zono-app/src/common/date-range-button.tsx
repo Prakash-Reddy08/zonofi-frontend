@@ -45,12 +45,9 @@ export const DateRangeButton: React.FC<Props> = ({
         ]}
       >
         {' '}
-        {Strings.DATE_X.replace(
-          'X',
-          `${moment(dateRange.startDate).format('MMMM D')} - ${moment(
-            dateRange.endDate
-          ).format('MMMM D')}`
-        )}
+        {`${moment(dateRange.startDate).format('MMM D')} - ${moment(
+          dateRange.endDate
+        ).format('MMM D')}`}
       </Text>
     </TouchableOpacity>
   );

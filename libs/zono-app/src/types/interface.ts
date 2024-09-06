@@ -153,6 +153,7 @@ export interface PrincipalsModalListDetails {
 export interface MoreOptionToolTipItem {
   icon: JSX.Element;
   text: string;
+  extraText?: string;
   onPress: () => void;
 }
 export interface Copilot {
@@ -212,6 +213,7 @@ export interface ConversationModalRef {
   onZoomImage: (url: string) => void;
   onCreateIssue: () => void;
   onUploadInvoice: () => void;
+  onDownloadInvoice: () => void;
 }
 
 export interface ThreadScreenModalRef {

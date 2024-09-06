@@ -1,7 +1,15 @@
 import * as React from 'react';
 import { ChannelNameInput } from '../channel-name-input/channel-name-input';
 import { ThemeContext } from '@zonofi/shared';
-import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  getCurrentChannel,
+  getSelectedPrincipalAccount,
+  getUserData,
+  getWorkspace,
+  getWorkspaceId,
+  useAppSelector,
+  useCreateChannelMutation,
+} from '@zonofi/seller-rtk-store';
 
 export interface IChannelNameAndDetailsProps {
   disableInput?: boolean;
@@ -10,12 +18,33 @@ export interface IChannelNameAndDetailsProps {
 export default function ChannelNameAndDetails(
   props: IChannelNameAndDetailsProps
 ) {
+  const inviteId = useAppSelector(getUserData).inviteId;
+  const workspaceId = useAppSelector(getWorkspace).id;
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+
+  const sellerWorkspaceId = selectedPrincipal.workspaceId;
   const currentChannel = useAppSelector(getCurrentChannel);
   const currentChannelName = currentChannel?.channelName;
   const [channelName, setChannelName] = React.useState('');
   const [createClicked, setCreateClicked] = React.useState(false);
+  const [btnDisabled, setBtnDisabled] = React.useState(true);
   const validationError = false;
   const { theme } = React.useContext(ThemeContext);
+  const [updateChannelAPI, updateChannelAPIResponse] =
+    useCreateChannelMutation();
+
+  const onRename = () => {
+    updateChannelAPI({
+      workspaceId: workspaceId,
+      inviteId: inviteId ? inviteId : '',
+      channelName: channelName,
+      folderId: currentChannel?.folderId || '',
+      emojiId: currentChannel?.emojiId,
+      id: currentChannel?.id,
+      sellerWorkspaceId:
+        sellerWorkspaceId === '' ? workspaceId : sellerWorkspaceId,
+    });
+  };
 
   React.useEffect(() => {
     if (currentChannelName) {
@@ -45,11 +74,17 @@ export default function ChannelNameAndDetails(
       <ChannelNameInput
         channelName={channelName}
         setCreateClicked={setCreateClicked}
-        setChannelName={setChannelName}
+        setChannelName={(val) => {
+          setChannelName(val);
+          setBtnDisabled(false);
+        }}
         validationError={validationError}
         disableInput={props.disableInput || false}
         selectedEmojiId=""
-      />{' '}
+        btnDisabled={btnDisabled}
+        onRename={onRename}
+        showSaveBtn={true}
+      />
     </div>
   );
 }

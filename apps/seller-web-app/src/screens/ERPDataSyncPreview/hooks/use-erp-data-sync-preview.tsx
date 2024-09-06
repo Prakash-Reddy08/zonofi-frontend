@@ -4,6 +4,8 @@ import { MasterEnum, MasterToStepperEnum } from '../model';
 import {
   ErpUploadBatchDetailsResponse,
   ListErpUploadsStatus,
+  dispatch,
+  updateAppliedFilters,
 } from '@zonofi/seller-rtk-store';
 import { ALL_ROUTES, ThemeContext } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
@@ -50,6 +52,7 @@ export const useERPDataSyncPreview = (
         return (
           <Customers
             onContinue={onContinue}
+            isLastPage={steps?.indexOf(activeStep) === steps?.length - 1}
             uploadBatchId={
               erpBatchDetailsAPIResponse?.records?.filter(
                 (item) => item?.entity === MasterEnum.CUSTOMER_MASTER
@@ -61,6 +64,7 @@ export const useERPDataSyncPreview = (
         return (
           <Products
             onContinue={onContinue}
+            isLastPage={steps?.indexOf(activeStep) === steps?.length - 1}
             uploadBatchId={
               erpBatchDetailsAPIResponse?.records?.filter(
                 (item) => item?.entity === MasterEnum.PRODUCT_MASTER
@@ -84,6 +88,7 @@ export const useERPDataSyncPreview = (
         return (
           <Ledger
             onContinue={onContinue}
+            isLastPage={steps?.indexOf(activeStep) === steps?.length - 1}
             uploadBatchId={
               erpBatchDetailsAPIResponse?.records?.filter(
                 (item) => item?.entity === MasterEnum.LEDGER_DETAILS
@@ -194,6 +199,10 @@ export const useERPDataSyncPreview = (
       );
     }
   }, [erpBatchDetailsAPIResponse]);
+
+  useEffect(() => {
+    dispatch(updateAppliedFilters());
+  }, [activeStep]);
 
   return {
     steps,

@@ -66,7 +66,7 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
 
   const selectedInvoiceStatus = useAppSelector(getSelectedInvoiceStatus);
 
-  const [invoiceList, setInvoiceList] = useState<Invoice[]>();
+  const [invoiceList, setInvoiceList] = useState<Invoice[]>([]);
 
   const invoiceStatusTypes = [
     { id: '', value: 'All' },

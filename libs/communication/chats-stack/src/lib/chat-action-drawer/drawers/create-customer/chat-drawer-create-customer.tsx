@@ -2,7 +2,6 @@ import React, { useMemo, useState } from 'react';
 import { Drawer, SelectChangeEvent } from '@mui/material';
 import { TabNavigator, ThemeContext, WarningModal } from '@zonofi/shared';
 import {
-  MessageType,
   CreateCustomerCfa,
   CreateCustomerDivisionCode,
   CustomerFormDetails,
@@ -19,6 +18,7 @@ import {
   useLazyGetDivisionsQuery,
   useUpdateCustomersMutation,
 } from '@zonofi/seller-rtk-store';
+import { MessageType } from '@zonofi/common';
 import { useDrawer } from '@zonofi/seller-utilities';
 import { usePubNub } from 'pubnub-react';
 import {
