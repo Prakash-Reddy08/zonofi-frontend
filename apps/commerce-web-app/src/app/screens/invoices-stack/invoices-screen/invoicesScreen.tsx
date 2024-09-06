@@ -10,7 +10,7 @@ import {
 } from '@zonofi/commerce-invoices-stack';
 import moment from 'moment-timezone';
 import { useNavigate } from 'react-router-dom';
-import _ from 'lodash';
+import {isEmpty} from 'lodash';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import {
   CFA_COMMERCE_ROUTES_VARIABLES,
@@ -26,7 +26,6 @@ import {
   getAppliedFilters,
   getSearchKey,
   Invoice,
-  PaymentInvoicesPayloadProps,
   updateSearchKey,
   useAppSelector,
   useLazyGetDaybookSummaryQuery,
@@ -140,12 +139,12 @@ export const InvoicesScreen: React.FC = () => {
 
   const fetchInvoices = () => {
     let requestObject: InvoiceRequest = {
-      endDate: !_.isEmpty(selectedDateFilters)
+      endDate: !isEmpty(selectedDateFilters)
         ? `${moment(dateSelectionRange?.endDate, 'DD/MM/YYYY').format(
             'YYYY-MM-DD'
           )} 23:59:59`
         : endDate,
-      startDate: !_.isEmpty(selectedDateFilters)
+      startDate: !isEmpty(selectedDateFilters)
         ? `${moment(dateSelectionRange?.startDate, 'DD/MM/YYYY').format(
             'YYYY-MM-DD'
           )} 00:00:00`
@@ -160,7 +159,7 @@ export const InvoicesScreen: React.FC = () => {
       ...(loggedInUserType === 'distributor'
         ? { inviteId: selectedPrincipal.inviteId }
         : []),
-      dispatchFilter: _.isEmpty(inviteId) && _.isEmpty(invoiceStatus),
+      dispatchFilter: isEmpty(inviteId) && isEmpty(invoiceStatus),
     };
 
     if (invoiceStatus?.length > 0) {
@@ -267,7 +266,7 @@ export const InvoicesScreen: React.FC = () => {
   }, [Object.keys(appliedFilters)?.length && appliedFilters]);
 
   useEffect(() => {
-    if (_.isEmpty(selectedDateFilters)) {
+    if (isEmpty(selectedDateFilters)) {
       setDateSelectionRange({
         startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
         endDate: new Date(moment().format('YYYY-MM-DD')),

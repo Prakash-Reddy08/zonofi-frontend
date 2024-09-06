@@ -2,7 +2,6 @@ import React, { useContext, useEffect, useState } from 'react';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import Icon from 'react-native-easy-icon';
 import { useNavigate } from 'react-router-dom';
-import { CustomerSearchCard } from '@zonofi/commerce-customers-stack';
 import { DivisionAddDrawer } from '@zonofi/commerce-divisions-stack';
 import {
   dispatch,

@@ -12,7 +12,7 @@ import {
 import { Image, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { TouchableOpacity } from 'react-native';
-import _ from 'lodash';
+import {isEmpty} from 'lodash';
 import { checkIsValidFile } from '@zonofi/common';
 
 export interface UploadReturnScreenProps {
@@ -208,18 +208,18 @@ export const UploadReturnScreen: React.FC<UploadReturnScreenProps> = ({
                       styles.fileTypes,
                       {
                         ...theme.fontConfig.italic,
-                        color: !_.isEmpty(error)
+                        color: !isEmpty(error)
                           ? theme.status.danger
                           : theme.status.success,
                       },
                     ]}
                   >
-                    {!_.isEmpty(error) ? error : `Uploaded`}
+                    {!isEmpty(error) ? error : `Uploaded`}
                   </Text>
                 </View>
                 <View
                   style={{
-                    backgroundColor: !_.isEmpty(error)
+                    backgroundColor: !isEmpty(error)
                       ? theme.status.danger
                       : theme.status.success,
                     height: 3,
@@ -229,7 +229,7 @@ export const UploadReturnScreen: React.FC<UploadReturnScreenProps> = ({
                     marginVertical: 10,
                   }}
                 />
-                {!_.isEmpty(error) ? (
+                {!isEmpty(error) ? (
                   <Text
                     style={{
                       ...theme.fontConfig.bold,
@@ -292,8 +292,8 @@ export const UploadReturnScreen: React.FC<UploadReturnScreenProps> = ({
             )}
           </View>
           <Button
-            disabled={!(fileUploaded && _.isEmpty(error))}
-            variant={fileUploaded && _.isEmpty(error) ? 'gradient' : 'plain'}
+            disabled={!(fileUploaded && isEmpty(error))}
+            variant={fileUploaded && isEmpty(error) ? 'gradient' : 'plain'}
             text={'Continue'}
             onPress={uploadFile}
             gradientColors={Object.values(theme.gradientButton)}
@@ -304,7 +304,7 @@ export const UploadReturnScreen: React.FC<UploadReturnScreenProps> = ({
               {
                 alignSelf: 'center',
                 color:
-                  fileUploaded && _.isEmpty(error)
+                  fileUploaded && isEmpty(error)
                     ? colors.white.color
                     : theme.disabledButton.text,
               },

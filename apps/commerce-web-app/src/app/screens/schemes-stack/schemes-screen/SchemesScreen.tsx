@@ -53,7 +53,7 @@ import {
   CustomHeader,
   HeaderFeatures,
 } from '@zonofi/seller-design-system';
-import _ from 'lodash';
+import {isEmpty, isArray} from 'lodash';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { getConfigValue } from '@zonofi/common';
 import { Hoverable } from 'react-native-web-hover';
@@ -366,7 +366,7 @@ export const SchemesScreen: React.FC = () => {
 
   const setResponse = (res) => {
     if (res?.data?.promotions) {
-      const stateList = _.isArray(res?.data?.promotions)
+      const stateList = isArray(res?.data?.promotions)
         ? res?.data?.promotions
         : [];
       const data = stateList?.map((obj) => {
@@ -671,7 +671,7 @@ export const SchemesScreen: React.FC = () => {
                 columnCount={5}
               />
             </View>
-          ) : hasPromotions && !_.isEmpty(schemesData) ? (
+          ) : hasPromotions && !isEmpty(schemesData) ? (
             <SchemesList
               schemes={schemesData}
               onOpenDrawer={onOpenDrawer}

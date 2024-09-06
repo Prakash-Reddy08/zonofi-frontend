@@ -39,7 +39,7 @@ import {
   AppliedSmartFilterView,
 } from '@zonofi/seller-design-system';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import _ from 'lodash';
+import {isEmpty} from 'lodash';
 
 export const PaymentsScreen: React.FC = () => {
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -149,12 +149,12 @@ export const PaymentsScreen: React.FC = () => {
   const getPaymentsData = async (action: string) => {
     const status = getSelectedIds(ListInputItemOptions.paymentStatus)[0];
     const requestObject = {
-      endDate: !_.isEmpty(selectedDateFilters)
+      endDate: !isEmpty(selectedDateFilters)
         ? `${moment(dateSelectionRange?.endDate, 'DD/MM/YYYY').format(
             'YYYY-MM-DD'
           )} 23:59:59`
         : endDate,
-      startDate: !_.isEmpty(selectedDateFilters)
+      startDate: !isEmpty(selectedDateFilters)
         ? `${moment(dateSelectionRange?.startDate, 'DD/MM/YYYY').format(
             'YYYY-MM-DD'
           )} 00:00:00`
@@ -208,7 +208,7 @@ export const PaymentsScreen: React.FC = () => {
   }, [searchText]);
 
   useEffect(() => {
-    if (_.isEmpty(selectedDateFilters)) {
+    if (isEmpty(selectedDateFilters)) {
       setDateSelectionRange({
         startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
         endDate: new Date(moment().format('YYYY-MM-DD')),

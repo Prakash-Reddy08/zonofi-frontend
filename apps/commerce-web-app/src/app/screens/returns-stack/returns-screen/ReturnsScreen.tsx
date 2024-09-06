@@ -51,7 +51,7 @@ import {
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import _ from 'lodash';
+import {isEmpty} from 'lodash';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   useGetIsUserPermitted,
@@ -214,12 +214,12 @@ export const ReturnsScreen: React.FC = () => {
     return (
       <ReturnorderSearchCard
         id={item?.id}
-        orderNo={!_.isEmpty(item?.refOrderNumber) ? item?.refOrderNumber : '-'}
+        orderNo={!isEmpty(item?.refOrderNumber) ? item?.refOrderNumber : '-'}
         erpOrderNo={
-          !_.isEmpty(item?.erpOrderNumber) ? item?.erpOrderNumber : '-'
+          !isEmpty(item?.erpOrderNumber) ? item?.erpOrderNumber : '-'
         }
         date={
-          !_.isEmpty(item?.documentDate)
+          !isEmpty(item?.documentDate)
             ? moment(item?.documentDate).format('DD/MM/YYYY')
             : '-'
         }
@@ -227,7 +227,7 @@ export const ReturnsScreen: React.FC = () => {
         skuCount={item?.skucount}
         returnAmt={item?.grossTotal}
         enableDivider={true}
-        cfaName={!_.isEmpty(item?.cfaName) ? item?.cfaName : '-'}
+        cfaName={!isEmpty(item?.cfaName) ? item?.cfaName : '-'}
         handleNavigate={(id) => handleNavigate(Number(id), item?.customerId)}
         searchKey={searchKey}
       />
@@ -368,12 +368,12 @@ export const ReturnsScreen: React.FC = () => {
         customerId: selectedPrincipal.inviteId,
         userType: cfaView ? 'CFA' : selectedPrincipal.type === 'P' ? 'C' : '',
         filters: filters,
-        startDate: !_.isEmpty(selectedDateFilters)
+        startDate: !isEmpty(selectedDateFilters)
           ? moment(dateSelectionRange?.startDate?.toString()).format(
               'YYYY-MM-DD'
             )
           : startDate,
-        endDate: !_.isEmpty(selectedDateFilters)
+        endDate: !isEmpty(selectedDateFilters)
           ? moment(dateSelectionRange?.endDate?.toString()).format('YYYY-MM-DD')
           : endDate,
       };
@@ -403,7 +403,7 @@ export const ReturnsScreen: React.FC = () => {
   ]);
 
   useEffect(() => {
-    if (_.isEmpty(selectedDateFilters)) {
+    if (isEmpty(selectedDateFilters)) {
       setDateSelectionRange({
         startDate: new Date(
           moment()
@@ -443,7 +443,7 @@ export const ReturnsScreen: React.FC = () => {
             location?.state?.appliedFilters?.calendarInputItem
           ).flat(1)[0] as string)
         : '';
-      if (!_.isEmpty(selectedDateFilters)) {
+      if (!isEmpty(selectedDateFilters)) {
         const temp = selectedDateFilters.split('-');
         const selectionRange = {
           startDate: new Date(moment(temp[0], 'DD MMMM YYYY').toISOString()),
@@ -620,7 +620,7 @@ export const ReturnsScreen: React.FC = () => {
                 >
                   <TableSkeleton columnCount={5} />
                 </View>
-              ) : !_.isEmpty(allReturns?.returnOrders) ? (
+              ) : !isEmpty(allReturns?.returnOrders) ? (
                 <ReturnsAllList
                   data={allReturns?.returnOrders}
                   setSortBy={setSortBy}

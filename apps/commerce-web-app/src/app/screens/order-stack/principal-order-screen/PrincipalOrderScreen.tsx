@@ -46,7 +46,7 @@ import {
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import { useLocation, useNavigate } from 'react-router-dom';
-import _ from 'lodash';
+import {isEmpty} from 'lodash';
 import { SummaryCardHeader } from '@zonofi/commerce-common';
 import OrderTag from 'libs/commerce/orders-stack/src/lib/order-tag/order-tag';
 
@@ -78,7 +78,7 @@ export const PrincipalOrderScreen: React.FC = () => {
 
   const [fetch, response] = useListOrdersMutation();
   const [fetchSearch, responseSearch] = useListOrdersMutation();
- 
+
 
   const [fetchPo, responsePo] = useListPoOrdersMutation();
   const [fetchPoEnter, poOrderEnterResponse] = useListPoOrdersMutation();
@@ -178,7 +178,7 @@ export const PrincipalOrderScreen: React.FC = () => {
     console.log("getAppliedFilters",appliedFilters)
     console.log()
     const commonOptions: ListOrderRequest = {
-      params: { 
+      params: {
         customerWorkspaceId: selectedPrincipal.customerId,
         workspaceId: selectedPrincipal.sellerId,
       },
@@ -187,7 +187,7 @@ export const PrincipalOrderScreen: React.FC = () => {
         customerId: selectedPrincipal.inviteId,
         pageNo,
         pageSize,
-        sortBy: !_.isEmpty(sortBy) ? sortBy : 'orderPlacedAt',
+        sortBy: !isEmpty(sortBy) ? sortBy : 'orderPlacedAt',
         sortDirection: sortDirection,
         includeSummary: true,
         includeInvoice: true,
@@ -196,10 +196,10 @@ export const PrincipalOrderScreen: React.FC = () => {
         includeCFA: true,
         includeDivision: true,
         searchKeyword: searchTerm,
-        startDate: !_.isEmpty(selectedDateFilters)
+        startDate: !isEmpty(selectedDateFilters)
           ? moment(dateSelectionRange?.startDate).format().toString()
           : startDate,
-        endDate: !_.isEmpty(selectedDateFilters)
+        endDate: !isEmpty(selectedDateFilters)
           ? moment(addDays(dateSelectionRange?.endDate)).format().toString()
           : endDate,
         filterModel: {
@@ -247,10 +247,10 @@ export const PrincipalOrderScreen: React.FC = () => {
         includeCFA: true,
         includeDivision: true,
         searchKeyword: searchTerm,
-        startDate: !_.isEmpty(selectedDateFilters)
+        startDate: !isEmpty(selectedDateFilters)
           ? moment(dateSelectionRange?.startDate).format().toString()
           : startDate,
-        endDate: !_.isEmpty(selectedDateFilters)
+        endDate: !isEmpty(selectedDateFilters)
           ? moment(addDays(dateSelectionRange?.endDate)).format().toString()
           : endDate,
         filterModel: {
@@ -296,10 +296,10 @@ export const PrincipalOrderScreen: React.FC = () => {
         includeCFA: true,
         includeDivision: true,
         searchKeyword: searchTerm,
-        startDate: !_.isEmpty(selectedDateFilters)
+        startDate: !isEmpty(selectedDateFilters)
           ? moment(dateSelectionRange?.startDate).format().toString()
           : startDate,
-        endDate: !_.isEmpty(selectedDateFilters)
+        endDate: !isEmpty(selectedDateFilters)
           ? moment(addDays(dateSelectionRange?.endDate)).format().toString()
           : endDate,
         filterModel: {
@@ -332,21 +332,21 @@ export const PrincipalOrderScreen: React.FC = () => {
         pageNo: poPageNo,
         pageSize: poPageSize,
         sortDirection: sortDirection,
-        sortBy: !_.isEmpty(sortBy) ? sortBy : 'orderDate',
+        sortBy: !isEmpty(sortBy) ? sortBy : 'orderDate',
         includeSummary: true,
         searchKey: type === 'enter' || type === 'search' ? searchTerm : '',
-        startDate: !_.isEmpty(selectedDateFilters)
+        startDate: !isEmpty(selectedDateFilters)
           ? moment(dateSelectionRange?.startDate?.toString()).format(
               'YYYY-MM-DD'
             )
           : startDate,
-        endDate: !_.isEmpty(selectedDateFilters)
+        endDate: !isEmpty(selectedDateFilters)
           ? moment(dateSelectionRange?.endDate?.toString()).format('YYYY-MM-DD')
           : endDate,
         importSource: getSelectedIds(ListInputItemOptions.poImportSource)[0],
         orderState: getSelectedIds(ListInputItemOptions.orderStatus),
         filterParams: {
-          ...(!_.isEmpty(getSelectedIds(ListInputItemOptions.distributors))
+          ...(!isEmpty(getSelectedIds(ListInputItemOptions.distributors))
             ? { customerIds: getSelectedIds(ListInputItemOptions.distributors) }
             : {}),
         },
@@ -372,7 +372,7 @@ export const PrincipalOrderScreen: React.FC = () => {
           searchKey
         )}
         date={moment(item?.documentDate).format('DD/MM/YYYY')}
-        poNo={!_.isEmpty(item?.poFile?.poNumber) ? item?.poFile?.poNumber : '-'}
+        poNo={!isEmpty(item?.poFile?.poNumber) ? item?.poFile?.poNumber : '-'}
         refOrderNumber={item?.orderMetaData?.refOrderNumber}
         status={item?.status}
         coNo={item?.erpOrderNumber ?? '-'}
@@ -431,7 +431,7 @@ export const PrincipalOrderScreen: React.FC = () => {
 
   useEffect(() => {
     dispatch(updateSearchActive(false));
-    if (!_.isEmpty(response?.data?.order)) {
+    if (!isEmpty(response?.data?.order)) {
       setFilteredData(response?.data?.order);
       setFilterEmpty(true);
     } else {
@@ -440,7 +440,7 @@ export const PrincipalOrderScreen: React.FC = () => {
   }, [response, Object.keys(appliedFilters)?.length && appliedFilters]);
 
   useEffect(() => {
-    if (_.isEmpty(selectedDateFilters)) {
+    if (isEmpty(selectedDateFilters)) {
       setDateSelectionRange(defaultInitialDates);
     }
   }, [appliedFilters?.calendarInputItem]);
@@ -471,10 +471,10 @@ export const PrincipalOrderScreen: React.FC = () => {
     const body = {
       workspaceId: selectedPrincipal.sellerId,
       customerId: selectedPrincipal.inviteId,
-      startDate: !_.isEmpty(selectedDateFilters)
+      startDate: !isEmpty(selectedDateFilters)
         ? moment(dateSelectionRange?.startDate).format().toString()
         : startDate,
-      endDate: !_.isEmpty(selectedDateFilters)
+      endDate: !isEmpty(selectedDateFilters)
         ? moment(addDays(dateSelectionRange?.endDate)).format().toString()
         : endDate,
       filterModel: {
@@ -690,7 +690,7 @@ export const PrincipalOrderScreen: React.FC = () => {
                 columnCount={5}
               />
             </View>
-          ) : !_.isEmpty(response?.data?.order) ? (
+          ) : !isEmpty(response?.data?.order) ? (
             <OrdersList
               data={response?.data?.order}
               setSortBy={setSortBy}

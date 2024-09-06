@@ -52,7 +52,7 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import _ from 'lodash';
+import {isEmpty} from 'lodash';
 
 export const AppNavigator = () => {
   const location = useLocation();
@@ -65,7 +65,7 @@ export const AppNavigator = () => {
       userPermissions &&
       permissions.some((item) => userPermissions.includes(item));
 
-    if (!_.isEmpty(permissions) && !hasPermission) {
+    if (!isEmpty(permissions) && !hasPermission) {
       return (
         <Navigate
           to={ALL_ROUTES.HOME_PAGE.path}

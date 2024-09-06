@@ -10,7 +10,7 @@ import {
   highlight,
 } from '@zonofi/shared';
 import React, { useState, useEffect, useContext } from 'react';
-import _ from 'lodash';
+import {isEmpty, isUndefined} from 'lodash';
 import { EmptyView, SVGS, ToastType } from '@zonofi/commerce-design-system';
 import {
   dispatch,
@@ -243,7 +243,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
     if (
       categoriesResponse?.data &&
       categoriesResponse?.isSuccess &&
-      !_.isEmpty(categoriesResponse?.data?.individualCategories)
+      !isEmpty(categoriesResponse?.data?.individualCategories)
     ) {
       let categoriesObjData: CategoryItem = {};
       categoriesResponse?.data?.individualCategories?.forEach((item) => {
@@ -312,7 +312,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
       });
       setExtendedIds(extendedIds);
 
-      setCategoriesList(results?.filter((x) => !_.isUndefined(x)));
+      setCategoriesList(results?.filter((x) => !isUndefined(x)));
     }
   }, [categoriesResponse]);
 
@@ -333,11 +333,11 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
       getSubCategoriesRecursively(item);
     });
 
-    setCategoriesList(results?.filter((x) => !_.isUndefined(x)));
+    setCategoriesList(results?.filter((x) => !isUndefined(x)));
   }, [extendedIds]);
 
   useEffect(() => {
-    if (!_.isEmpty(categorySearchEnterList)) {
+    if (!isEmpty(categorySearchEnterList)) {
       const categorySearchEnterIds = categorySearchEnterList?.map((x) => x?.id);
       const filteredList = categoriesList?.filter((x) =>
         categorySearchEnterIds?.includes(x?.id)
@@ -552,13 +552,13 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
                         onChange={(e) => item.onChange(e?.target?.value)}
                         value={inputItem[item?.name]?.value}
                         onBlur={() => {
-                          const isEmpty = _.isEmpty(
+                          const empty = isEmpty(
                             inputItem[item?.name]?.value
                           );
                           const isInvalid =
                             inputItem[item?.name]?.value?.length < 3;
-                          const error = isEmpty || isInvalid;
-                          const errorType = isEmpty
+                          const error = empty || isInvalid;
+                          const errorType = empty
                             ? 'required'
                             : isInvalid
                             ? 'invalid'
@@ -643,7 +643,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
   }, [location]);
 
   const isListEmpty = () => {
-    if (_.isEmpty(categorySearchEnterList) && searchTerm?.length < 2) {
+    if (isEmpty(categorySearchEnterList) && searchTerm?.length < 2) {
       return categoriesList.length === 0;
     } else {
       return categorySearchEnterList.length === 0;
@@ -722,7 +722,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
         ) : (
           <CategoryList
             data={
-              _.isEmpty(categorySearchEnterList) && searchTerm?.length < 2
+              isEmpty(categorySearchEnterList) && searchTerm?.length < 2
                 ? categoriesList
                 : categorySearchEnterList
             }

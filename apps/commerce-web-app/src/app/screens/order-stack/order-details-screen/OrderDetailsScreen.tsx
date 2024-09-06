@@ -43,7 +43,6 @@ import {
   LineData,
   useLazyDownloadPOFileDetailsQuery,
   EditLineData,
-  useEditOrderMutation,
   UpdatedLine,
   ModifiedQtyInput,
   getSearchActiveScreen,
@@ -60,7 +59,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import _ from 'lodash';
+import {isEmpty, isUndefined} from 'lodash';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   OrderDetailsHeader,
@@ -316,7 +315,7 @@ export const OrderDetailsScreen: React.FC = () => {
         endDate: moment(new Date(moment().format('YYYY-MM-DD'))).format(
           'YYYY-MM-DD'
         ),
-        divisionId: !_.isEmpty(response?.data?.divisions)
+        divisionId: !isEmpty(response?.data?.divisions)
           ? response?.data?.divisions[0]?.divisionId
           : '',
         searchKey: '',
@@ -376,7 +375,7 @@ export const OrderDetailsScreen: React.FC = () => {
       getCustomerDivisionCreditLimit({
         sellerWorkspaceId: workspaceId,
         inviteId: response?.data?.customerId,
-        divisionIds: !_.isEmpty(response?.data?.divisions)
+        divisionIds: !isEmpty(response?.data?.divisions)
           ? [response?.data?.divisions[0]?.divisionId]
           : [],
       });
@@ -397,7 +396,7 @@ export const OrderDetailsScreen: React.FC = () => {
     BeforeConfirmedOrderStatuses.includes(
       orderDetailsSummary?.status as OrderStatusEnum
     );
-  
+
   const isUserPermittedToEditPrice = useGetIsUserPermitted([
     'sales_order_price_edit',
   ]);
@@ -493,7 +492,7 @@ export const OrderDetailsScreen: React.FC = () => {
         tax={`${getFormattedAmount(
           Number(item.linePriceWithTax) - Number(item.linePrice)
         )} ${
-          item.taxLines && !_.isEmpty(item.taxLines)
+          item.taxLines && !isEmpty(item.taxLines)
             ? `(${item.taxLines[0]?.taxCategory})`
             : ''
         }`}
@@ -538,7 +537,7 @@ export const OrderDetailsScreen: React.FC = () => {
       divisionIds,
     };
 
-    if (!_.isUndefined(modifiedQtyId)) {
+    if (!isUndefined(modifiedQtyId)) {
       filter = {
         ...filter,
         modifiedQty: isModified
@@ -567,16 +566,16 @@ export const OrderDetailsScreen: React.FC = () => {
     return payload;
   };
   const isAppliedFilter =
-    !_.isUndefined(selectedScheme) ||
-    !_.isEmpty(divisionIds) ||
-    !_.isUndefined(modifiedQtyId) ||
-    !_.isUndefined(selectedScheme) ||
-    !_.isUndefined(selectedInvoice);
+    !isUndefined(selectedScheme) ||
+    !isEmpty(divisionIds) ||
+    !isUndefined(modifiedQtyId) ||
+    !isUndefined(selectedScheme) ||
+    !isUndefined(selectedInvoice);
 
   const setMultiMapfilterData = () => {
     const regexPattern = new RegExp('true');
     const isTrue = regexPattern.test(multiMappingId);
-    if (!_.isUndefined(multiMappingId)) {
+    if (!isUndefined(multiMappingId)) {
       if (isTrue) {
         setFilteredData(
           response?.data?.lines?.filter(
@@ -630,7 +629,7 @@ export const OrderDetailsScreen: React.FC = () => {
         );
       }
     }
-    if (!_.isUndefined(divisionIds) && divisionIds?.length) {
+    if (!isUndefined(divisionIds) && divisionIds?.length) {
       tempData = tempData?.filter((item) =>
         divisionIds?.includes(item?.divisionId)
       );
@@ -651,9 +650,9 @@ export const OrderDetailsScreen: React.FC = () => {
       workspaceId &&
       orderId &&
       sortBy !== 'sequence' &&
-      (_.isUndefined(multiMappingId) ||
+      (isUndefined(multiMappingId) ||
         isAppliedFilter ||
-        !_.isUndefined(multiMappingId))
+        !isUndefined(multiMappingId))
     ) {
       fetch(getPayload());
       dispatch(updateSearchActive(false));
@@ -729,23 +728,23 @@ export const OrderDetailsScreen: React.FC = () => {
 
   useEffect(() => {
     if (
-      !_.isEmpty(response?.data?.lines) &&
-      (_.isUndefined(multiMappingId) ||
+      !isEmpty(response?.data?.lines) &&
+      (isUndefined(multiMappingId) ||
         isAppliedFilter ||
-        !_.isUndefined(multiMappingId))
+        !isUndefined(multiMappingId))
     ) {
-      !_.isUndefined(multiMappingId)
+      !isUndefined(multiMappingId)
         ? setMultiMapfilterData()
         : setFilteredData(response?.data?.lines);
 
       setImportSource(response?.data?.poFile?.importSource);
       setFilterEmpty(false);
-    } else if (_.isUndefined(response?.data?.lines)) {
+    } else if (isUndefined(response?.data?.lines)) {
       setFilteredData([]);
     } else if (
       sortBy !== 'multiMapping' &&
       sortBy !== 'sequence' &&
-      _.isUndefined(multiMappingId)
+      isUndefined(multiMappingId)
     ) {
       setFilteredData([]);
       setFilterEmpty(true);
@@ -1251,7 +1250,7 @@ export const OrderDetailsScreen: React.FC = () => {
       });
     }
     if (editOrderResponse?.isError) {
-      if (!_.isEmpty(editOrderResponse?.data?.errors?.[0])) {
+      if (!isEmpty(editOrderResponse?.data?.errors?.[0])) {
         dispatch(
           showToast({
             message: editOrderResponse?.data?.errors?.[0],
@@ -1468,7 +1467,7 @@ export const OrderDetailsScreen: React.FC = () => {
             >
               <TableSkeleton columnCount={5} />
             </View>
-          ) : !_.isEmpty(filteredData) ? (
+          ) : !isEmpty(filteredData) ? (
             <OrderDetailsList
               data={filteredData}
               response={response}

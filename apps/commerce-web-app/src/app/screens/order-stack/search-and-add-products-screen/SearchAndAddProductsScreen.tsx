@@ -36,7 +36,7 @@ import { View, TouchableOpacity, Text } from 'react-native';
 import { useNavigate } from 'react-router-dom';
 import Icon from 'react-native-easy-icon';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import _ from 'lodash';
+import {isArray, isEmpty, isUndefined} from 'lodash';
 import {
   AppliedSmartFilterView,
   CartButton,
@@ -141,7 +141,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
           ...(cfaView ? { customerId: selectedCustomer?.id } : {}),
         },
         dispatchFilter:
-          _.isEmpty(filter?.divisionIds) && _.isEmpty(filter?.cfaIds),
+          isEmpty(filter?.divisionIds) && isEmpty(filter?.cfaIds),
       });
     } else {
       setProductsData([]);
@@ -169,16 +169,16 @@ export const SearchAndAddProductsScreen: React.FC = () => {
         (x) => x[0] === 'CFA Inventory'
       );
       const findStocks = selectedFilters.find((x) => x[0] === 'Stock Level');
-      selectedDivisions = !_.isUndefined(findDiv) ? findDiv[1] : [];
-      selectedStatus = !_.isUndefined(findStatus) ? findStatus[1] : [];
-      selectedCollections = !_.isUndefined(findCollections)
+      selectedDivisions = !isUndefined(findDiv) ? findDiv[1] : [];
+      selectedStatus = !isUndefined(findStatus) ? findStatus[1] : [];
+      selectedCollections = !isUndefined(findCollections)
         ? findCollections[1]
         : [];
-      selectedInventories = !_.isUndefined(findInventories)
+      selectedInventories = !isUndefined(findInventories)
         ? findInventories[1]
         : [];
-      selectedStocks = !_.isUndefined(findStocks) ? findStocks[1] : [];
-      selectedCFAs = !_.isUndefined(findCFA) ? findCFA[1] : [];
+      selectedStocks = !isUndefined(findStocks) ? findStocks[1] : [];
+      selectedCFAs = !isUndefined(findCFA) ? findCFA[1] : [];
 
       selectedFilters
         .filter(
@@ -355,7 +355,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
         temp = [...temp, ...item.productVariants];
       });
       const productVariantData = temp;
-      const stateList = _.isArray(res?.data?.products)
+      const stateList = isArray(res?.data?.products)
         ? productVariantData
         : [];
 

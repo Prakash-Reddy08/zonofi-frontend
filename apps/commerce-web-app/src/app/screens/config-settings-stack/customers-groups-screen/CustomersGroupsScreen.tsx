@@ -1,4 +1,4 @@
-import { Text, View, StyleSheet } from 'react-native';
+import { View } from 'react-native';
 import React, { useContext, useState } from 'react';
 import {
   LoadingSpinner,
@@ -22,7 +22,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useLazyGetCustomersGroupsQuery } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import _ from 'lodash';
+import {isUndefined} from 'lodash';
 import { CustomHeader, CustomHeaderProps } from '@zonofi/seller-design-system';
 
 interface Data {
@@ -74,7 +74,7 @@ export const CustomersGroupsScreen: React.FC = () => {
 
   const getSelectedDay = (date: string) => {
     const DATE = date?.split('T')[0];
-    if (!_.isUndefined(DATE)) {
+    if (!isUndefined(DATE)) {
       return `${moment(date, 'YYYY-MM-DD').format('Do MMM, YYYY')}`;
     } else {
       return '';

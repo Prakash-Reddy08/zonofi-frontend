@@ -27,7 +27,7 @@ import {
   ConfigSettingsDrawer,
 } from '@zonofi/commerce-sales-settings-stack';
 import moment from 'moment';
-import _ from 'lodash';
+import {isUndefined} from 'lodash';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { DivisionSearchCard } from '@zonofi/commerce-divisions-stack';
 import {
@@ -90,7 +90,7 @@ export const DivisionsScreen: React.FC = () => {
 
   const getSelectedDay = (date: string) => {
     const DATE = date?.split('T')[0];
-    if (!_.isUndefined(DATE)) {
+    if (!isUndefined(DATE)) {
       return `${moment(date, 'YYYY-MM-DD').format('Do MMM, YYYY')}`;
     } else {
       return '';
@@ -124,7 +124,7 @@ export const DivisionsScreen: React.FC = () => {
     if (selectedFilters) {
       let temp: any[] = [];
       const findState = selectedFilters.find((x) => x[0] === 'States');
-      const selectedStates = !_.isUndefined(findState) ? findState[1] : [];
+      const selectedStates = !isUndefined(findState) ? findState[1] : [];
       selectedFilters
         .filter((x) => x[0] !== 'States')
         ?.map((x) => (temp = [...temp, ...x[1]]));

@@ -19,7 +19,7 @@ import {
   ListInputItemOptions,
   getSelectedFilterIds,
 } from '@zonofi/seller-rtk-store';
-import _ from 'lodash';
+import {isEmpty, isNaN} from 'lodash';
 import { getGroupedReturnsData } from '@zonofi/seller-utilities';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -62,7 +62,7 @@ export const ReturnDetailScreen: React.FC = () => {
     useState<FetchReturnOrderDetailsResponse>();
   const [returnLines, setReturnLines] = useState<CreateReturnData[]>([]);
   const [eventType, setEventType] = useState('');
-  const [isEdit, setIsEdit] = useState(_.isNaN(returnId));
+  const [isEdit, setIsEdit] = useState(isNaN(returnId));
   const [sortDirection, setSortDirection] = useState('DESC');
   const [sortBy, setSortBy] = useState('pts');
   const [isSearchShow, setIsSearchShow] = useState(false);
@@ -141,7 +141,7 @@ export const ReturnDetailScreen: React.FC = () => {
         comments: x?.remarks,
         edited: false,
       };
-      if (x?.invoiceNumber && !_.isEmpty(x?.invoiceNumber)) {
+      if (x?.invoiceNumber && !isEmpty(x?.invoiceNumber)) {
         obj = {
           ...obj,
           selectedInvoice: { invoiceNumber: x.invoiceNumber },
@@ -153,7 +153,7 @@ export const ReturnDetailScreen: React.FC = () => {
   };
 
   const getReturnDetails = () => {
-    if (selectedPrincipal && !_.isNaN(returnId)) {
+    if (selectedPrincipal && !isNaN(returnId)) {
       const body: any = {
         returnOrderId: returnId.toString(),
         includeProduct: true,
@@ -187,7 +187,7 @@ export const ReturnDetailScreen: React.FC = () => {
       } else {
         updateDetails(response?.data);
       }
-      if (!_.isEmpty(response?.data?.lines)) {
+      if (!isEmpty(response?.data?.lines)) {
         updateLines(response?.data?.lines);
       }
     }
@@ -230,7 +230,7 @@ export const ReturnDetailScreen: React.FC = () => {
   useEffect(() => {
     const handleBeforeUnload = (e) => {
       e.preventDefault();
-      if (_.isNaN(returnId)) {
+      if (isNaN(returnId)) {
         localStorage.setItem('refreshing', 'true');
       }
     };

@@ -1,14 +1,12 @@
 import {
   checkRouteType,
   LinearGradientCard,
-  LoadingSpinner,
   Strings,
   TableSkeleton,
   ThemeContext,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import { PaymentInfoList } from '@zonofi/commerce-ledger-stack';
-import _ from 'lodash';
 import {
   getConfigByTableKey,
   getPrincipalWorkspaceDetails,
@@ -25,7 +23,6 @@ import {
 } from '@zonofi/commerce-payments-stack';
 
 import LinearGradient from 'react-native-linear-gradient';
-import { View } from 'react-native';
 import { EmptyView } from '@zonofi/commerce-design-system';
 import { SVGS } from '@zonofi/seller-components';
 

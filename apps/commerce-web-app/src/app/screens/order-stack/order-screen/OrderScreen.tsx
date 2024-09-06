@@ -27,7 +27,6 @@ import {
   useGetLoggedInUserType,
   getSelectedFilterIds,
   ListInputItemOptions,
-  TableKey,
 } from '@zonofi/seller-rtk-store';
 import {
   highlight,
@@ -37,7 +36,6 @@ import {
   CUSTOMER_COMMERCE_APP_ROUTES,
   CFA_COMMERCE_ROUTES_VARIABLES,
   TableSkeleton,
-  Environment,
 } from '@zonofi/shared';
 import {
   AppliedSmartFilterView,
@@ -49,7 +47,7 @@ import {
 } from '@zonofi/seller-utilities';
 import { View } from 'react-native';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import _ from 'lodash';
+import {isEmpty} from 'lodash';
 import {
   OrderSearchCard,
   CreateOrderDropdown,
@@ -111,8 +109,8 @@ export const OrderScreen: React.FC = () => {
   const [fetchOrdersEnterlist, ordersEnterlistResponse] =
     useListOrdersMutation();
 
-  
- 
+
+
   const [fetchPo, responsePo] = useListPoOrdersMutation();
   const [fetchPoSearch, poOrderSearchResponse] = useListPoOrdersMutation();
   const [fetchPoEnter, poOrderEnterResponse] = useListPoOrdersMutation();
@@ -213,10 +211,10 @@ export const OrderScreen: React.FC = () => {
     const body: OrderFilterRequest = {
       workspaceId: selectedPrincipal.sellerId,
       customerId: selectedPrincipal.inviteId,
-      startDate: !_.isEmpty(selectedDateFilters)
+      startDate: !isEmpty(selectedDateFilters)
         ? moment(dateSelectionRange?.startDate).format().toString()
         : startDate,
-      endDate: !_.isEmpty(selectedDateFilters)
+      endDate: !isEmpty(selectedDateFilters)
         ? moment(addDays(dateSelectionRange?.endDate)).format().toString()
         : endDate,
       filterModel: {
@@ -250,10 +248,10 @@ export const OrderScreen: React.FC = () => {
           includeSummary: true,
           includeInvoice: true,
           includeStatus: true,
-          startDate: !_.isEmpty(selectedDateFilters)
+          startDate: !isEmpty(selectedDateFilters)
             ? moment(dateSelectionRange?.startDate).format().toString()
             : startDate,
-          endDate: !_.isEmpty(selectedDateFilters)
+          endDate: !isEmpty(selectedDateFilters)
             ? moment(addDays(dateSelectionRange?.endDate)).format().toString()
             : endDate,
           searchKeyword:
@@ -296,7 +294,7 @@ export const OrderScreen: React.FC = () => {
     1: [poPageNo, poPageSize, sortDirection],
   };
   const fetchOrders = () => {
-    if (!_.isEmpty(searchTerm)) {
+    if (!isEmpty(searchTerm)) {
       if (searchTerm?.length > 2) {
         if (selectedTab === 0) {
           getOrders('search');
@@ -360,10 +358,10 @@ export const OrderScreen: React.FC = () => {
         sortBy: sortBy,
         includeSummary: true,
         searchKey: type === 'enter' || type === 'search' ? searchTerm : '',
-        startDate: !_.isEmpty(selectedDateFilters)
+        startDate: !isEmpty(selectedDateFilters)
           ? moment(dateSelectionRange?.startDate).format().toString()
           : startDate,
-        endDate: !_.isEmpty(selectedDateFilters)
+        endDate: !isEmpty(selectedDateFilters)
           ? moment(addDays(dateSelectionRange?.endDate)).format().toString()
           : endDate,
         orderState: getSelectedIds(ListInputItemOptions.orderStatus),
@@ -390,7 +388,7 @@ export const OrderScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    if (_.isEmpty(selectedDateFilters)) {
+    if (isEmpty(selectedDateFilters)) {
       setDateSelectionRange(defaultInitialDates);
     }
   }, [appliedFilters?.calendarInputItem]);
@@ -446,8 +444,8 @@ export const OrderScreen: React.FC = () => {
 
   useEffect(() => {
     if (
-      !_.isEmpty(response?.data?.order) ||
-      !_.isEmpty(responsePo?.data?.files)
+      !isEmpty(response?.data?.order) ||
+      !isEmpty(responsePo?.data?.files)
     ) {
       setFilterEmpty(false);
     } else {
@@ -460,7 +458,7 @@ export const OrderScreen: React.FC = () => {
   ]);
 
   useEffect(() => {
-    if (!_.isEmpty(responsePo?.data?.files)) {
+    if (!isEmpty(responsePo?.data?.files)) {
       setFilterEmptyPO(false);
     } else {
       setFilterEmptyPO(true);
@@ -488,7 +486,7 @@ export const OrderScreen: React.FC = () => {
             location?.state?.appliedFilters?.calendarInputItem
           ).flat(1)[0] as string)
         : '';
-      if (!_.isEmpty(selectedDateFilters)) {
+      if (!isEmpty(selectedDateFilters)) {
         const temp = selectedDateFilters.split('-');
         const selectionRange = {
           startDate: new Date(moment(temp[0]).format().toString()),
@@ -783,7 +781,7 @@ export const OrderScreen: React.FC = () => {
                   columnCount={5}
                 />
               </View>
-            ) : !_.isEmpty(ordersList) ? (
+            ) : !isEmpty(ordersList) ? (
               <OrdersList
                 //@ts-ignore
                 data={ordersList}
@@ -818,7 +816,7 @@ export const OrderScreen: React.FC = () => {
                 columnCount={5}
               />
             </View>
-          ) : !_.isEmpty(poList) ? (
+          ) : !isEmpty(poList) ? (
             <PoOrdersList
               navigate={navigate}
               //@ts-ignore

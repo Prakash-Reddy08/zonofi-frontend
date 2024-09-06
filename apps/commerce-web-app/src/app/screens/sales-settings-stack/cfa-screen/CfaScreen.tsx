@@ -36,7 +36,7 @@ import {
   colors,
   highlight,
 } from '@zonofi/shared';
-import _ from 'lodash';
+import {isUndefined, isEmpty} from 'lodash';
 import React, { useContext, useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -116,8 +116,8 @@ export const CfaScreen: React.FC = () => {
       let filterResult: any = [];
       const findStatus = selectedFilters.find((x) => x[0] === 'CFA_Status');
       const findState = selectedFilters.find((x) => x[0] === 'States');
-      selectedStatus = !_.isUndefined(findStatus) ? findStatus[1] : [];
-      selectedStates = !_.isUndefined(findState) ? findState[1] : [];
+      selectedStatus = !isUndefined(findStatus) ? findStatus[1] : [];
+      selectedStates = !isUndefined(findState) ? findState[1] : [];
       const final = selectedStates.filter((x) => x.selected).map((x) => x.id);
       selectedFilters
         .filter((x) => x[0] !== 'CFA_Status' && 'States')
@@ -134,12 +134,12 @@ export const CfaScreen: React.FC = () => {
         .map((x) => x.id)
         .toString();
 
-      _.isEmpty(finalStatus)
+      isEmpty(finalStatus)
         ? (filterResult = {
             stateId: selectedStates.filter((x) => x.selected).map((x) => x.id),
           })
         : (filterResult = {
-            isActive: !_.isEmpty(final)
+            isActive: !isEmpty(final)
               ? true
               : selectedStatus
                   .filter((x) => x.selected)

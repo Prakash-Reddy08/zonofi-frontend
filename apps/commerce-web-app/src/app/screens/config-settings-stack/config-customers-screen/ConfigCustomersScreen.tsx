@@ -22,7 +22,7 @@ import {
   getSearchKey,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import _ from 'lodash';
+import {isUndefined} from 'lodash';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import { CustomerSearchCard } from '@zonofi/commerce-customers-stack';
 
@@ -75,7 +75,7 @@ export const ConfigCustomersScreen: React.FC = () => {
 
   const getSelectedDay = (date: string) => {
     const DATE = date?.split('T')[0];
-    if (!_.isUndefined(DATE)) {
+    if (!isUndefined(DATE)) {
       return `${moment(date, 'YYYY-MM-DD').format('Do MMM, YYYY')}`;
     } else {
       return '';

@@ -1,5 +1,5 @@
 import React, { useContext } from 'react';
-import { ThemeContext, colors } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 import {
   Pressable,
   StyleSheet,

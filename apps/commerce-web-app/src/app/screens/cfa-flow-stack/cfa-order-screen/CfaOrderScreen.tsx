@@ -49,7 +49,7 @@ import {
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import { useLocation, useNavigate } from 'react-router-dom';
-import _ from 'lodash';
+import {isEmpty} from 'lodash';
 import { SummaryCardHeader } from '@zonofi/commerce-common';
 
 export const CfaOrderScreen: React.FC = () => {
@@ -187,7 +187,7 @@ export const CfaOrderScreen: React.FC = () => {
         customerId: selectedPrincipal.inviteId,
         pageNo,
         pageSize,
-        sortBy: !_.isEmpty(sortBy) ? sortBy : 'orderPlacedAt',
+        sortBy: !isEmpty(sortBy) ? sortBy : 'orderPlacedAt',
         sortDirection: sortDirection,
         includeSummary: true,
         includeInvoice: true,
@@ -196,10 +196,10 @@ export const CfaOrderScreen: React.FC = () => {
         includeCFA: true,
         includeDivision: true,
         searchKeyword: searchTerm,
-        startDate: !_.isEmpty(selectedDateFilters)
+        startDate: !isEmpty(selectedDateFilters)
           ? moment(dateSelectionRange?.startDate).format().toString()
           : startDate,
-        endDate: !_.isEmpty(selectedDateFilters)
+        endDate: !isEmpty(selectedDateFilters)
           ? moment(addDays(dateSelectionRange?.endDate)).format().toString()
           : endDate,
         filterModel: {
@@ -244,10 +244,10 @@ export const CfaOrderScreen: React.FC = () => {
         includeCFA: true,
         includeDivision: true,
         searchKeyword: searchTerm,
-        startDate: !_.isEmpty(selectedDateFilters)
+        startDate: !isEmpty(selectedDateFilters)
           ? moment(dateSelectionRange?.startDate).format().toString()
           : startDate,
-        endDate: !_.isEmpty(selectedDateFilters)
+        endDate: !isEmpty(selectedDateFilters)
           ? moment(addDays(dateSelectionRange?.endDate)).format().toString()
           : endDate,
         filterModel: {
@@ -290,10 +290,10 @@ export const CfaOrderScreen: React.FC = () => {
         includeCFA: true,
         includeDivision: true,
         searchKeyword: searchTerm,
-        startDate: !_.isEmpty(selectedDateFilters)
+        startDate: !isEmpty(selectedDateFilters)
           ? moment(dateSelectionRange?.startDate).format().toString()
           : startDate,
-        endDate: !_.isEmpty(selectedDateFilters)
+        endDate: !isEmpty(selectedDateFilters)
           ? moment(addDays(dateSelectionRange?.endDate)).format().toString()
           : endDate,
         filterModel: {
@@ -323,21 +323,21 @@ export const CfaOrderScreen: React.FC = () => {
         pageNo: poPageNo,
         pageSize: poPageSize,
         sortDirection: sortDirection,
-        sortBy: !_.isEmpty(sortBy) ? sortBy : 'orderDate',
+        sortBy: !isEmpty(sortBy) ? sortBy : 'orderDate',
         includeSummary: true,
         searchKey: type === 'enter' || type === 'search' ? searchTerm : '',
-        startDate: !_.isEmpty(selectedDateFilters)
+        startDate: !isEmpty(selectedDateFilters)
           ? moment(dateSelectionRange?.startDate?.toString()).format(
               'YYYY-MM-DD'
             )
           : startDate,
-        endDate: !_.isEmpty(selectedDateFilters)
+        endDate: !isEmpty(selectedDateFilters)
           ? moment(dateSelectionRange?.endDate?.toString()).format('YYYY-MM-DD')
           : endDate,
         importSource: getSelectedIds(ListInputItemOptions.poImportSource)[0],
         orderState: getSelectedIds(ListInputItemOptions.orderStatus),
         filterParams: {
-          ...(!_.isEmpty(getSelectedIds(ListInputItemOptions.distributors))
+          ...(!isEmpty(getSelectedIds(ListInputItemOptions.distributors))
             ? { customerIds: getSelectedIds(ListInputItemOptions.distributors) }
             : {}),
         },
@@ -363,7 +363,7 @@ export const CfaOrderScreen: React.FC = () => {
           searchKey
         )}
         date={moment(item?.documentDate).format('DD/MM/YYYY')}
-        poNo={!_.isEmpty(item?.poFile?.poNumber) ? item?.poFile?.poNumber : '-'}
+        poNo={!isEmpty(item?.poFile?.poNumber) ? item?.poFile?.poNumber : '-'}
         refOrderNumber={item?.orderMetaData?.refOrderNumber}
         status={item?.status}
         coNo={item?.erpOrderNumber ?? '-'}
@@ -422,7 +422,7 @@ export const CfaOrderScreen: React.FC = () => {
 
   useEffect(() => {
     dispatch(updateSearchActive(false));
-    if (!_.isEmpty(response?.data?.order)) {
+    if (!isEmpty(response?.data?.order)) {
       setFilteredData(response?.data?.order);
       setFilterEmpty(true);
     } else {
@@ -431,7 +431,7 @@ export const CfaOrderScreen: React.FC = () => {
   }, [response, Object.keys(appliedFilters)?.length && appliedFilters]);
 
   useEffect(() => {
-    if (_.isEmpty(selectedDateFilters)) {
+    if (isEmpty(selectedDateFilters)) {
       setDateSelectionRange(defaultInitialDates);
     }
   }, [appliedFilters?.calendarInputItem]);
@@ -462,10 +462,10 @@ export const CfaOrderScreen: React.FC = () => {
     const body = {
       workspaceId: selectedPrincipal.sellerId,
       customerId: selectedPrincipal.inviteId,
-      startDate: !_.isEmpty(selectedDateFilters)
+      startDate: !isEmpty(selectedDateFilters)
         ? moment(dateSelectionRange?.startDate).format().toString()
         : startDate,
-      endDate: !_.isEmpty(selectedDateFilters)
+      endDate: !isEmpty(selectedDateFilters)
         ? moment(addDays(dateSelectionRange?.endDate)).format().toString()
         : endDate,
       filterModel: {
@@ -677,7 +677,7 @@ export const CfaOrderScreen: React.FC = () => {
                 columnCount={5}
               />
             </View>
-          ) : !_.isEmpty(response?.data?.order) ? (
+          ) : !isEmpty(response?.data?.order) ? (
             <OrdersList
               data={response?.data?.order}
               setSortBy={setSortBy}

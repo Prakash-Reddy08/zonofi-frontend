@@ -9,7 +9,7 @@ import {
   highlight,
 } from '@zonofi/shared';
 import React, { useState, useEffect, useContext, useMemo } from 'react';
-import _ from 'lodash';
+import {isUndefined} from 'lodash';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import {
   dispatch,
@@ -202,7 +202,7 @@ export const DivisionScreen: React.FC = () => {
       let selectedStates: any = [];
       let filterResult: any = {};
       const findState = selectedFilters.find((x) => x[0] === 'States');
-      selectedStates = !_.isUndefined(findState) ? findState[1] : [];
+      selectedStates = !isUndefined(findState) ? findState[1] : [];
       selectedFilters
         .filter((x) => x[0] != 'States')
         ?.map((x) => (temp = [...temp, ...x[1]]));

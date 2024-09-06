@@ -4,7 +4,6 @@ import { SelectChangeEvent } from '@mui/material';
 import {
   ErrorVariants,
   CreateCustomerCfa,
-  CreateCustomerDivisionCode,
   CreateCustomerRequest,
   CustomerFormDetails,
   CustomerSearchResponse,

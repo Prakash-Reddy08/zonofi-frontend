@@ -1,4 +1,4 @@
-import { View, StyleSheet } from 'react-native';
+import { View } from 'react-native';
 import React, { useContext, useState, useMemo, useEffect } from 'react';
 import {
   LoadingSpinner,
@@ -23,7 +23,7 @@ import {
   ConfigSettingsDrawer,
 } from '@zonofi/commerce-sales-settings-stack';
 import moment from 'moment';
-import _ from 'lodash';
+import {isUndefined} from 'lodash';
 import LinearGradient from 'react-native-linear-gradient';
 import { CustomHeader, CustomHeaderProps } from '@zonofi/seller-design-system';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -72,7 +72,7 @@ export const WorkspaceScreen: React.FC = () => {
 
   const getSelectedDay = (date: string) => {
     const DATE = date?.split('T')[0];
-    if (!_.isUndefined(DATE)) {
+    if (!isUndefined(DATE)) {
       return `${moment(date, 'YYYY-MM-DD').format('Do MMM, YYYY')}`;
     } else {
       return '';

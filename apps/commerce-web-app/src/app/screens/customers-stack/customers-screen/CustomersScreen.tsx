@@ -11,7 +11,6 @@ import {
   StyleSheet,
   View,
   Text,
-  TouchableOpacity,
 } from 'react-native';
 import {
   AppliedSmartFilterView,
@@ -72,19 +71,17 @@ import {
   TableSkeleton,
   ThemeContext,
   colors,
-  globalStyles,
 } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { SearchAndAddProductsHeader } from '@zonofi/commerce-orders-stack';
 import { Hoverable } from 'react-native-web-hover';
-import { isEmpty } from 'lodash';
 import { AssignTeamMemberToCustomer } from '@zonofi/commerce-customers-stack';
 import Icon from 'react-native-easy-icon';
 import { CfaSelectionModal } from '@zonofi/commerce-common';
 import { getConfigValue } from '@zonofi/common';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
-import _ from 'lodash';
+import {isUndefined, isEmpty} from 'lodash';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
 
 interface SortBy {
@@ -337,7 +334,7 @@ const Customers: React.FC = () => {
   const customerCode =
     appliedFilters?.stringInputItem &&
     appliedFilters?.stringInputItem[StringInputItemOptions.customerCode];
-  
+
 
   const mobileNumber =
     appliedFilters?.stringInputItem &&
@@ -935,7 +932,7 @@ const Customers: React.FC = () => {
       Object.entries(appliedFilters?.listInputItem)) ||
     [];
   const findStatus = selectedFilters.find((x) => x[0] === 'Status');
-  const selectedStatus = !_.isUndefined(findStatus) ? findStatus[1] : [];
+  const selectedStatus = !isUndefined(findStatus) ? findStatus[1] : [];
 
   const statusCode: InputItem[] =
     appliedFilters?.listInputItem &&

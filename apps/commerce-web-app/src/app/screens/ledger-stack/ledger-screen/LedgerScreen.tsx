@@ -53,7 +53,6 @@ import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { LedgerSearchCard } from './LedgerSearchCard';
 import { TouchableOpacity } from 'react-native';
 import { LedgerDownloadAction } from './LedgerDownloadAction';
-import _ from 'lodash';
 import { getConfigValue } from '@zonofi/common';
 
 const defaultDateRange = {
@@ -176,10 +175,10 @@ export const LedgerScreen: React.FC = () => {
 
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const commonPayload = useMemo(() => {
-    const formattedStartDate = !_.isEmpty(selectedDateFilters)
+    const formattedStartDate = !isEmpty(selectedDateFilters)
       ? moment(dateSelectionRange.startDate).format('YYYY-MM-DD')
       : startDate;
-    const formattedEndDate = !_.isEmpty(selectedDateFilters)
+    const formattedEndDate = !isEmpty(selectedDateFilters)
       ? moment(dateSelectionRange.endDate).format('YYYY-MM-DD')
       : endDate;
     const inviteId =

@@ -2,7 +2,7 @@ import React, { useContext, useEffect, useState } from 'react';
 import './list.scss';
 import { Button, ThemeContext } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
-import { PriceListState, useAppSelector } from '@zonofi/seller-rtk-store';
+import { PriceListState } from '@zonofi/seller-rtk-store';
 
 interface BottomViewProps {
   priceListData: PriceListState;

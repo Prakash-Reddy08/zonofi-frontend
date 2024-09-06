@@ -21,7 +21,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { BatchNumberLookupList } from '@zonofi/commerce-returns-stack';
 import { useNavigate } from 'react-router-dom';
-import _ from 'lodash';
+import {isEmpty} from 'lodash';
 import { ProductDetailsDrawer } from '@zonofi/commerce-products-stack';
 import EStyleSheet from 'react-native-extended-stylesheet';
 
@@ -165,7 +165,7 @@ export const BatchNumberLookupScreen: React.FC<
                           {selectedHeaderDivision?.name}
                         </Text>
                       }
-                      , {!_.isEmpty(selectedCategory?.id) ? 'Category: ' : ''}
+                      , {!isEmpty(selectedCategory?.id) ? 'Category: ' : ''}
                       {
                         <Text
                           style={{

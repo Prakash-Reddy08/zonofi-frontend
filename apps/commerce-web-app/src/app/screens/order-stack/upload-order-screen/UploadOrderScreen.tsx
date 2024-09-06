@@ -13,7 +13,7 @@ import {
 import { Animated, Image, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { TouchableOpacity } from 'react-native';
-import _ from 'lodash';
+import {isEmpty} from 'lodash';
 import { checkIsValidFile } from '@zonofi/common';
 
 interface fileData {
@@ -51,7 +51,7 @@ export const UploadOrderScreen: React.FC<UploadOrderScreenProps> = ({
   const slideAnim = useRef(new Animated.Value(0)).current;
 
   const animations = () => {
-    if (fileUploaded && _.isEmpty(error)) {
+    if (fileUploaded && isEmpty(error)) {
       Animated.timing(slideAnim, {
         toValue: -200,
         duration: 150,
@@ -248,18 +248,18 @@ export const UploadOrderScreen: React.FC<UploadOrderScreenProps> = ({
                       styles.fileTypes,
                       {
                         ...theme.fontConfig.italic,
-                        color: !_.isEmpty(error)
+                        color: !isEmpty(error)
                           ? theme.status.danger
                           : theme.status.success,
                       },
                     ]}
                   >
-                    {!_.isEmpty(error) ? error : `Uploaded`}
+                    {!isEmpty(error) ? error : `Uploaded`}
                   </Text>
                 </View>
                 <View
                   style={{
-                    backgroundColor: !_.isEmpty(error)
+                    backgroundColor: !isEmpty(error)
                       ? theme.status.danger
                       : theme.status.success,
                     height: 3,
@@ -269,7 +269,7 @@ export const UploadOrderScreen: React.FC<UploadOrderScreenProps> = ({
                     marginVertical: 10,
                   }}
                 />
-                {!_.isEmpty(error) ? (
+                {!isEmpty(error) ? (
                   <Text
                     style={{
                       ...theme.fontConfig.bold,
@@ -332,8 +332,8 @@ export const UploadOrderScreen: React.FC<UploadOrderScreenProps> = ({
             )}
           </View>
           <Button
-            disabled={!(fileUploaded && _.isEmpty(error))}
-            variant={fileUploaded && _.isEmpty(error) ? 'gradient' : 'plain'}
+            disabled={!(fileUploaded && isEmpty(error))}
+            variant={fileUploaded && isEmpty(error) ? 'gradient' : 'plain'}
             text={'Continue'}
             onPress={uploadFile}
             gradientColors={Object.values(theme.gradientButton)}
@@ -344,14 +344,14 @@ export const UploadOrderScreen: React.FC<UploadOrderScreenProps> = ({
               {
                 alignSelf: 'center',
                 color:
-                  fileUploaded && _.isEmpty(error)
+                  fileUploaded && isEmpty(error)
                     ? colors.white.color
                     : theme.disabledButton.text,
               },
             ]}
           />
         </Animated.View>
-        {fileUploaded && _.isEmpty(error) && (
+        {fileUploaded && isEmpty(error) && (
           <ExcelPreview fileData={fileData} />
         )}
       </View>
