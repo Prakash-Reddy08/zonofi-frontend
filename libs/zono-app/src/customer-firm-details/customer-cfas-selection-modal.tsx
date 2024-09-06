@@ -1,14 +1,14 @@
 import { Ref, forwardRef, useEffect, useMemo, useState } from 'react';
-import { View, FlatList, RefreshControl } from 'react-native';
+import { View, FlatList } from 'react-native';
 import {
   dispatch,
   getAllSelectedItems,
   getSearchKey,
-  getSellerCustomerDetail,
   getWorkspace,
   updateAllSelectedItem,
   useAppSelector,
   useLazyGetAllLocationsQuery,
+  useLazyGetDivisionsQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   AddCustomerHeader,
@@ -35,7 +35,6 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
   ) => {
     const { onBackdropPress, onClose, onPreviewButtonPress } = props;
 
-    const [refreshing, setRefreshing] = useState(false);
     const [cfasData, setCfasData] = useState([]);
 
     const insets = useSafeAreaInsets();
@@ -43,14 +42,12 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
     const activeOffsetY = [-300, 300];
     const snapPoints = useMemo(() => ['90%'], []);
 
-    const updateRefresh = (val: boolean) => setRefreshing(val);
     const workspaceData = useAppSelector(getWorkspace);
-    const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
     const searchedKey = useAppSelector(getSearchKey);
     const workspaceId = workspaceData.id;
-    const { cfa = [] } = getSellerCustomer ?? {};
     const [fetchCFAsLoaction, fetchCFAsLoactionResponse] =
       useLazyGetAllLocationsQuery();
+    const [divisionsAPI, divisionsAPIResponse] = useLazyGetDivisionsQuery();
 
     const allSelectedItems = useAppSelector(getAllSelectedItems);
 
@@ -60,16 +57,15 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
         fetchCFAsLoactionResponse.data?.cfas
       ) {
         const cfasDivisionData = fetchCFAsLoactionResponse.data?.cfas;
-        const updatedData = cfasDivisionData.map((item) => ({
-          ...item,
-          disabledCFA: cfa.some(
-            (assignCfa) => item.supplierName === assignCfa.name
-          ),
-        }));
-
-        setCfasData(updatedData);
+        setCfasData(cfasDivisionData);
       }
     }, [fetchCFAsLoactionResponse, searchedKey]);
+
+    useEffect(() => {
+      divisionsAPI({
+        workspaceId,
+      });
+    }, []);
 
     useEffect(() => {
       if (searchedKey?.length > 2) {
@@ -139,17 +135,11 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
                   index={index}
                   onItemPress={onItemPress}
                   isLast={index === cfasData?.length - 1}
+                  numberOfDivisions={divisionsAPIResponse?.data?.totalRecords}
                 />
               )}
-              keyExtractor={(item, index) => item.id.toString()}
+              keyExtractor={(item) => item.id.toString()}
               showsVerticalScrollIndicator={false}
-              onEndReachedThreshold={0.5}
-              refreshControl={
-                <RefreshControl
-                  refreshing={refreshing}
-                  onRefresh={() => updateRefresh(true)}
-                />
-              }
               keyboardShouldPersistTaps="handled"
               contentContainerStyle={[globalStyles.pB100]}
             />

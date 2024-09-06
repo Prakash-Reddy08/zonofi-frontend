@@ -12,7 +12,11 @@ import {
 } from '@zonofi/zono-app';
 import { hash } from '@zonofi/common';
 import { camelCase, startCase } from 'lodash';
-import { getAllSelectedItems, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  getAllSelectedItems,
+  getSellerCustomerDetail,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 interface CfaItemViewProps {
   item: any;
@@ -24,6 +28,7 @@ interface CfaItemViewProps {
   isDisabled?: boolean;
   requireRemove?: boolean;
   onRemovePress?: (item: any) => void;
+  numberOfDivisions?: number;
 }
 
 export const CfaItemView: React.FC<CfaItemViewProps> = ({
@@ -36,14 +41,18 @@ export const CfaItemView: React.FC<CfaItemViewProps> = ({
   isDisabled = false,
   requireRemove = false,
   onRemovePress,
+  numberOfDivisions = 0,
 }) => {
   const backGrounds = colors.lightTheme.avatarRandomColors;
   const bgColor = backGrounds[hash(item?.id, backGrounds.length)];
 
   const allSelectedItems = useAppSelector(getAllSelectedItems);
-  const isSelected = allSelectedItems?.some(
-    (selectedItem) => selectedItem.id === item.id
-  );
+  const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
+  const { cfa } = getSellerCustomer ?? {};
+
+  const isItemSelected =
+    allSelectedItems?.some((selectedItem) => selectedItem.id === item.id) ||
+    cfa?.some((selectedItem) => selectedItem.id === item.id);
 
   return (
     <TouchableOpacity
@@ -54,7 +63,7 @@ export const CfaItemView: React.FC<CfaItemViewProps> = ({
         { backgroundColor: colors['lightTheme'].white },
       ]}
       onPress={() => onItemPress(item)}
-      disabled={isDisabled || item.disabledCFA}
+      disabled={isDisabled}
     >
       <View
         style={[
@@ -107,7 +116,7 @@ export const CfaItemView: React.FC<CfaItemViewProps> = ({
               ]}
             >
               {type === MODAL_TYPES.CFA_DIVISION
-                ? `${item?.numberOfDivisions} ${Strings.DIVISIONS}`
+                ? `${numberOfDivisions} ${Strings.DIVISIONS}`
                 : `${item?.userType}${
                     item?.userRole
                       ? ` ${Strings.DOT_SEPERATOR_M} ${startCase(
@@ -132,17 +141,13 @@ export const CfaItemView: React.FC<CfaItemViewProps> = ({
           <Icon
             type={'material-community'}
             name={
-              item?.disabledCFA
-                ? 'checkbox-marked-circle'
-                : isSelected
+              isItemSelected
                 ? 'checkbox-marked-circle'
                 : 'checkbox-blank-circle-outline'
             }
             size={20}
             color={
-              item?.disabledCFA
-                ? colors['lightTheme'].textSecondaryGRey
-                : isSelected
+              isItemSelected
                 ? colors['lightTheme'].brandiesBlue
                 : colors['lightTheme'].textSecondaryGRey
             }
