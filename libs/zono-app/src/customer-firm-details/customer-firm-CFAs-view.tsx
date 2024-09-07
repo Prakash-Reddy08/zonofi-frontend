@@ -1,27 +1,28 @@
 import React, { useState, useEffect } from 'react';
 import { ScrollView, View, FlatList } from 'react-native';
 import {
+  DivisionDaum,
   dispatch,
   getDivisionListData,
   getSellerCustomerDetail,
   updateShowDivisionIdsData,
   useAppSelector,
+  Location,
+  updateSelectedCfaWithDivisions,
+  getSelectedCfaWithDivisions,
 } from '@zonofi/seller-rtk-store';
 import {
   CFADivisonListItem,
   colors,
+  Divider,
+  DivisionItemView,
   EmptyStateView,
   globalStyles,
   Strings,
   SVGS,
   Text,
 } from '@zonofi/zono-app';
-
-interface DivisionItem {
-  id: any;
-  name: string;
-  assignedToCustomer?: boolean;
-}
+import { isEmpty } from 'lodash';
 
 interface CustomerFirmCFAsDivisionViewProps {
   onCfasDivisionSave: (item: any) => void;
@@ -37,155 +38,115 @@ export const CustomerFirmCFAsDivisionView: React.FC<
 > = ({ onCfasDivisionSave, onCfasDivisionRemove, loading }) => {
   const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
   const divisionData = useAppSelector(getDivisionListData);
+  const selectedCfaDivisions = useAppSelector(getSelectedCfaWithDivisions);
 
-  const [isEdit, setIsEdit] = useState(false);
-  const [itemIndex, setItemIndex] = useState(0);
   const [cfaData, setCfaData] = useState([]);
 
-  const { cfa = [] } = getSellerCustomer;
+  const { cfa } = getSellerCustomer ?? {};
   const totalCFAs = cfa.length || '0';
   const totalDivisions = cfa?.reduce(
     (sum, cfa) => sum + cfa?.divisions?.length,
     0
   );
+  const [editCfaId, setEditCfaId] = useState<string | null>(null);
 
   useEffect(() => {
-    dispatch(updateShowDivisionIdsData({ items: cfa }));
-    setCfaData(cfa);
-  }, []);
+    if (!isEmpty(cfa)) {
+      cfa.forEach((cfaItem) => {
+        const cfaObj = {
+          id: cfaItem.id,
+          supplierName: cfaItem.name,
+          fulfillmentLocationCode: cfaItem.cfaCode,
+        };
 
-  const combinedDivisions = (index: number) => {
-    const customerAssignedDivisions = cfaData[index]?.divisions ?? [];
-    const allDivisions =
-      divisionData?.divisions?.map((allDivision: DivisionItem) => ({
-        ...allDivision,
-        assignedToCustomer: customerAssignedDivisions.some(
-          (assignedDivision: { id: any }) =>
-            assignedDivision.id === allDivision.id
-        ),
-        originalDivision: customerAssignedDivisions.some(
-          (assignedDivision: { id: any }) =>
-            assignedDivision.id === allDivision.id
-        ),
-      })) || [];
+        cfaItem.divisions.forEach((divisionItem) => {
+          const division = {
+            id: divisionItem.id,
+            name: divisionItem.name,
+            code: divisionItem.code,
+          };
 
-    const allDivisionsWithAllOption = [
-      {
-        name: Strings.ALL_DIVISIONS,
-        id: 0,
-        assignedToCustomer: false,
-        originalDivision: false,
-      },
-      ...allDivisions,
-    ];
+          dispatch(updateSelectedCfaWithDivisions({ cfa: cfaObj, division }));
+        });
+      });
 
-    return allDivisionsWithAllOption;
+      dispatch(updateShowDivisionIdsData({ items: cfa }));
+      setCfaData(cfa);
+    }
+  }, [cfa]);
+
+  const handleEditPress = (id: string) => {
+    if (editCfaId === id) {
+      setEditCfaId(null);
+    } else {
+      setEditCfaId(id);
+    }
   };
 
-  const handleEditPress = (index: number) => {
-    setItemIndex(index);
-    setIsEdit(true);
-    let allcombinedDivisionsData: any[] = combinedDivisions(index);
-
-    setCfaData((prevCfaData) =>
-      prevCfaData.map((cfa, cfaIndex) =>
-        cfaIndex === index
-          ? {
-              ...cfa,
-              divisions: allcombinedDivisionsData.map((combinedDivision) => ({
-                ...combinedDivision,
-              })),
-            }
-          : cfa
-      )
-    );
+  const handleCancelPress = (id: string) => {
+    setEditCfaId(null);
   };
 
-  const handleCancelPress = (index: number) => {
-    setItemIndex(0);
-    setIsEdit(false);
-
-    const originalDivisions = cfa[index].divisions;
-    setCfaData((prevCfaData) =>
-      prevCfaData.map((cfa, cfaIndex) =>
-        cfaIndex === index
-          ? {
-              ...cfa,
-              divisions: originalDivisions.map((division: DivisionItem) => ({
-                ...division,
-                assignedToCustomer: true,
-                originalDivision: true,
-              })),
-            }
-          : cfa
-      )
-    );
-  };
-
-  const onDivisionSelection = (
-    item: any,
-    divIndex: number,
-    cfaIndex: number
-  ) => {
-    setCfaData((prevData) =>
-      prevData.map((cfa, prevCfaIndex) => {
-        if (prevCfaIndex === cfaIndex) {
-          if (item.id === 0) {
-            const updatedDivisions = cfa.divisions.map((division: any) => {
-              return {
-                ...division,
-                assignedToCustomer: !item.assignedToCustomer,
-              };
-            });
-            return { ...cfa, divisions: updatedDivisions };
-          } else {
-            const updatedDivisions = cfa.divisions.map(
-              (item: { assignedToCustomer: any }, index: number) =>
-                divIndex === index
-                  ? {
-                      ...item,
-                      assignedToCustomer: !item?.assignedToCustomer,
-                    }
-                  : item
-            );
-            return { ...cfa, divisions: updatedDivisions };
-          }
-        }
-        return cfa;
-      })
-    );
+  const onDivisionSelection = (cfa: Location, division: DivisionDaum) => {
+    dispatch(updateSelectedCfaWithDivisions({ cfa, division }));
   };
 
   const onShowDivisionPress = (item: any) => {
+    setEditCfaId(null);
     dispatch(updateShowDivisionIdsData({ idToCheck: item.id }));
   };
 
-  const onSaveCfaDivisiosPress = (index: any) => {
-    const filteredData = cfaData.map((item) => ({
-      cfaCode: item.cfaCode,
-      divisionCodes: item.divisions
-        .filter(
-          (division: { id: number; assignedToCustomer: boolean }) =>
-            division.id !== 0 && division.assignedToCustomer === true
-        )
-        .map((division: { code: any }) => ({ code: division.code })),
-    }));
-    onCfasDivisionSave?.(filteredData);
-  };
+  const renderDivisionItems = (item: Location) => {
+    const divisions =
+      item.id === editCfaId ? divisionData?.divisions : item?.divisions;
 
-  const onRemoveCfaPress = (index: any) => {
-    const filteredData = cfaData
-      .filter((item, itemIndex) => itemIndex !== index)
-      .map((item) => ({
-        cfaCode: item.cfaCode,
-        divisionCodes: item.divisions
-          .filter(
-            (division: { id: number; assignedToCustomer: boolean }) =>
-              division.id !== 0 && division.assignedToCustomer === true
-          )
-          .map((division: { code: any }) => ({ code: division.code })),
-      }));
-    onCfasDivisionRemove?.(filteredData);
+    const isDivisionSelected = (cfaId: string, divisionId: string) => {
+      return selectedCfaDivisions.some(
+        (cfa) =>
+          cfa.id === cfaId &&
+          cfa.division.some((division) => division.id === divisionId)
+      );
+    };
+    return (
+      <>
+        <Divider style={globalStyles.divider} />
+        <View
+          style={[
+            globalStyles.pV16,
+            globalStyles.flexRow,
+            globalStyles.flexWrap,
+            globalStyles.pH12,
+            globalStyles.borderRdBottom12,
+            { backgroundColor: colors['lightTheme'].white },
+          ]}
+        >
+          {divisions?.map((division: DivisionDaum) => {
+            return (
+              <DivisionItemView
+                key={division.id}
+                item={division}
+                onPress={() => {
+                  const cfa = {
+                    id: item.id,
+                    supplierName: item.supplierName,
+                    fulfillmentLocationCode: item.fulfillmentLocationCode,
+                  };
+
+                  const selectedDivision = {
+                    id: division.id,
+                    name: division.name,
+                    code: division.code,
+                  };
+                  onDivisionSelection?.(cfa, selectedDivision);
+                }}
+                isEdit={item.id === editCfaId}
+                isSelected={isDivisionSelected(item.id, division.id)}
+              />
+            );
+          })}
+        </View>
+      </>
+    );
   };
 
   return (
@@ -216,15 +177,11 @@ export const CustomerFirmCFAsDivisionView: React.FC<
             <CFADivisonListItem
               item={item}
               index={index}
-              isEdit={isEdit}
-              itemIndex={itemIndex}
               handleEditPress={handleEditPress}
-              handleCancelPress={handleCancelPress}
-              onDivisionSelection={onDivisionSelection}
-              onSaveCfaDivisiosPress={onSaveCfaDivisiosPress}
-              onRemoveCfaPress={onRemoveCfaPress}
               handleShowDivisionPress={onShowDivisionPress}
               loading={loading}
+              renderDivisionItems={renderDivisionItems}
+              handleCancelPress={handleCancelPress}
             />
           )}
           keyExtractor={(item) => item.id.toString()}

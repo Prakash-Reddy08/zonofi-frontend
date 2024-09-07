@@ -20,129 +20,105 @@ interface CFADivisonListItem {
   item: Location;
   index: number;
   isEdit?: boolean;
-  itemIndex?: number;
-  handleEditPress: (index: number) => void;
-  handleCancelPress: (index: number) => void;
-  onDivisionSelection: (item: any, divIndex: number, cfaIndex: number) => void;
-  onSaveCfaDivisiosPress: (index: number) => void;
-  onRemoveCfaPress: (index: number) => void;
+  handleEditPress?: (id: string) => void;
+  handleCancelPress?: (id: string) => void;
+  onSaveCfaDivisiosPress?: (id: string) => void;
+  onRemoveCfaPress?: (id: string) => void;
   handleShowDivisionPress: (item: any) => void;
   loading?: {
     save: boolean;
     remove: boolean;
   };
+  renderDivisionItems: (item: any, withBorder?: boolean) => void;
 }
 
 export const CFADivisonListItem: React.FC<CFADivisonListItem> = ({
   item,
   index,
-  isEdit,
-  itemIndex,
+  isEdit = true,
   handleEditPress = () => {},
   handleCancelPress = () => {},
-  onDivisionSelection = () => {},
   onSaveCfaDivisiosPress = () => {},
   onRemoveCfaPress = () => {},
   handleShowDivisionPress = () => {},
   loading,
+  renderDivisionItems,
 }) => {
   const showDivisionDataIds = useAppSelector(getShowDivisionIds);
   const showDivision = showDivisionDataIds.includes(item?.id);
 
-  const renderDivisionItems = (withBorder: boolean) => (
+  const renderEditControls = () => (
     <>
       <Divider style={globalStyles.divider} />
       <View
         style={[
-          globalStyles.pV16,
-          globalStyles.flexRow,
-          globalStyles.flexWrap,
-          globalStyles.pH12,
-          withBorder && globalStyles.borderRdBottom12,
+          globalStyles.flexRowAlCenterJcSpaceBetn,
+          globalStyles.borderRdBottom12,
+          globalStyles.p16,
           { backgroundColor: colors['lightTheme'].white },
         ]}
       >
-        {item?.divisions?.map((division, divIndex) => (
-          <DivisionItemView
-            key={division.id}
-            item={division}
-            isEdit={isEdit && itemIndex === index}
-            onPress={() => onDivisionSelection?.(division, divIndex, index)}
-          />
-        ))}
-      </View>
-    </>
-  );
-
-  const renderEditControls = () => (
-    <View
-      style={[
-        globalStyles.flexRowAlCenterJcSpaceBetn,
-        globalStyles.borderRdBottom12,
-        globalStyles.p16,
-        { backgroundColor: colors['lightTheme'].white },
-      ]}
-    >
-      {loading.remove ? (
-        <ActivityIndicator
-          size="small"
-          color={colors['lightTheme'].red70Opacity}
-        />
-      ) : (
-        <TouchableOpacity
-          onPress={() => onRemoveCfaPress?.(index)}
-          activeOpacity={0.7}
-        >
-          <Text
-            style={[
-              globalStyles.ttHovesMedium16,
-              { color: colors['lightTheme'].red70Opacity },
-            ]}
-          >
-            {Strings.REMOVE_CFA}
-          </Text>
-        </TouchableOpacity>
-      )}
-
-      <View style={globalStyles.flexRowAlCenter}>
-        <TouchableOpacity
-          onPress={() => handleCancelPress?.(index)}
-          activeOpacity={0.7}
-        >
-          <Text
-            style={[
-              globalStyles.ttHovesMedium16,
-              { color: colors['lightTheme'].textSecondary },
-            ]}
-          >
-            {Strings.CANCEL}
-          </Text>
-        </TouchableOpacity>
-
-        {loading.save ? (
+        {loading.remove ? (
           <ActivityIndicator
             size="small"
-            color={colors['lightTheme'].brandiesBlue}
-            style={[globalStyles.mL10]}
+            color={colors['lightTheme'].red70Opacity}
           />
         ) : (
           <TouchableOpacity
-            onPress={() => onSaveCfaDivisiosPress?.(index)}
+            onPress={() => onRemoveCfaPress?.(item?.id)}
             activeOpacity={0.7}
           >
             <Text
               style={[
                 globalStyles.ttHovesMedium16,
-                globalStyles.mL22,
-                { color: colors['lightTheme'].brandiesBlue },
+                { color: colors['lightTheme'].red70Opacity },
               ]}
             >
-              {Strings.SAVE}
+              {Strings.REMOVE_CFA}
             </Text>
           </TouchableOpacity>
         )}
+
+        <View style={globalStyles.flexRowAlCenter}>
+          <TouchableOpacity
+            onPress={() => handleCancelPress?.(item?.id)}
+            activeOpacity={0.7}
+          >
+            <Text
+              style={[
+                globalStyles.ttHovesMedium16,
+                { color: colors['lightTheme'].textSecondary },
+              ]}
+            >
+              {Strings.CANCEL}
+            </Text>
+          </TouchableOpacity>
+
+          {loading.save ? (
+            <ActivityIndicator
+              size="small"
+              color={colors['lightTheme'].brandiesBlue}
+              style={[globalStyles.mL10]}
+            />
+          ) : (
+            <TouchableOpacity
+              onPress={() => onSaveCfaDivisiosPress?.(item?.id)}
+              activeOpacity={0.7}
+            >
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium16,
+                  globalStyles.mL22,
+                  { color: colors['lightTheme'].brandiesBlue },
+                ]}
+              >
+                {Strings.SAVE}
+              </Text>
+            </TouchableOpacity>
+          )}
+        </View>
       </View>
-    </View>
+    </>
   );
 
   return (
@@ -153,12 +129,9 @@ export const CFADivisonListItem: React.FC<CFADivisonListItem> = ({
           globalStyles.p16,
           globalStyles.pT20,
           globalStyles.borderRdTop12,
+          !showDivision && globalStyles.borderRdBottom12,
           {
             backgroundColor: colors['lightTheme'].white,
-            borderBottomLeftRadius:
-              (isEdit && index === itemIndex) || showDivision ? 0 : 12,
-            borderBottomRightRadius:
-              (isEdit && index === itemIndex) || showDivision ? 0 : 12,
           },
         ]}
       >
@@ -180,43 +153,32 @@ export const CFADivisonListItem: React.FC<CFADivisonListItem> = ({
           </Text>
         </View>
 
-        {!isEdit || index !== itemIndex ? (
-          <View style={[globalStyles.flexRowAlCenter]}>
-            <TouchableOpacity
-              activeOpacity={0.7}
-              style={[{ opacity: isEdit && index !== itemIndex ? 0.5 : 1 }]}
-              onPress={() => handleEditPress?.(index)}
-              disabled={isEdit && index !== itemIndex}
-            >
-              <SVGS.FirmEdit />
-            </TouchableOpacity>
+        <View style={[globalStyles.flexRowAlCenter]}>
+          <TouchableOpacity
+            activeOpacity={0.7}
+            onPress={() => handleEditPress?.(item.id)}
+            style={[{ opacity: showDivision ? 1 : 0.3 }, globalStyles.mL12]}
+            disabled={!showDivision}
+          >
+            <SVGS.FirmEdit />
+          </TouchableOpacity>
 
-            <TouchableOpacity
-              activeOpacity={0.7}
-              onPress={() => handleShowDivisionPress?.(item)}
-              disabled={isEdit}
-              style={[{ opacity: isEdit ? 0.5 : 1 }, globalStyles.mL12]}
-            >
-              <Icon
-                type={'feather'}
-                name={showDivision ? 'chevron-up' : 'chevron-down'}
-                size={26}
-                color={colors['lightTheme'].textSecondaryGRey}
-              />
-            </TouchableOpacity>
-          </View>
-        ) : null}
+          <TouchableOpacity
+            activeOpacity={0.7}
+            onPress={() => handleShowDivisionPress?.(item)}
+          >
+            <Icon
+              type={'feather'}
+              name={showDivision ? 'chevron-up' : 'chevron-down'}
+              size={26}
+              color={colors['lightTheme'].textSecondaryGRey}
+            />
+          </TouchableOpacity>
+        </View>
       </View>
 
-      {showDivision && !isEdit && <>{renderDivisionItems(true)}</>}
-
-      {isEdit && index === itemIndex && (
-        <>
-          {renderDivisionItems(false)}
-          <Divider style={globalStyles.divider} />
-          {renderEditControls()}
-        </>
-      )}
+      {showDivision && <>{renderDivisionItems(item)}</>}
+      {/* {isEdit && showDivision && renderEditControls()} */}
     </View>
   );
 };
