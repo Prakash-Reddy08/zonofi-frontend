@@ -12,7 +12,6 @@ import Icon from 'react-native-easy-icon';
 import {
   Location,
   useAppSelector,
-  getSelectedCfaWithDivisions,
   getShowDivisionIds,
 } from '@zonofi/seller-rtk-store';
 
@@ -41,16 +40,7 @@ export const CFAPreviewItem: React.FC<CFAPreviewRenderItemProps> = ({
   onRemovePress = () => {},
   handleShowDivisionPress = () => {},
 }) => {
-  const selectedCfaDivisions = useAppSelector(getSelectedCfaWithDivisions);
   const showDivisionDataIds = useAppSelector(getShowDivisionIds);
-
-  const isDivisionSelected = (cfaId: string, divisionId: string) => {
-    return selectedCfaDivisions.some(
-      (cfa) =>
-        cfa.id === cfaId &&
-        cfa.division.some((division) => division.id === divisionId)
-    );
-  };
   const showDivision = showDivisionDataIds.includes(item?.id);
 
   const renderDivisionItems = () => (
@@ -70,7 +60,7 @@ export const CFAPreviewItem: React.FC<CFAPreviewRenderItemProps> = ({
           <DivisionItemView
             key={division.id}
             item={division}
-            isSelected={isDivisionSelected(item.id, division.id)}
+            cfaId={item.id}
             onPress={() => {
               const cfa = {
                 id: item.id,
