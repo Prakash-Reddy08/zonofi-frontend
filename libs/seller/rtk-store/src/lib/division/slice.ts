@@ -1,6 +1,7 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
 import { RootState } from '../root';
 import {
+  CustomerSearchCFA,
   DivisionDaum,
   DivisionResponse,
   Location,
@@ -48,63 +49,98 @@ export const divisionSlice = createSlice({
     },
     updateSelectedCfaWithDivisions(
       state,
-      action: PayloadAction<{ cfa: Location; division: DivisionDaum }>
+      action: PayloadAction<{
+        cfa?: Location;
+        division?: DivisionDaum;
+        cfaList?: CustomerSearchCFA[];
+        type: 'single' | 'batch';
+      }>
     ) {
-      const { cfa, division } = action.payload;
-      const allDivisions = state.divisionListData.divisions;
+      const { cfa, division, cfaList, type } = action.payload;
 
-      if (division.id === '0' && division.code === '') {
-        const existingCfa = state.selectedCfaWithDivisions.find(
-          (item) => item.id === cfa.id
-        );
+      if (type === 'batch' && cfaList) {
+        cfaList.forEach((batchCfa) => {
+          const divisions = (batchCfa?.divisions || [])?.map(
+            (divisionItem) => ({
+              id: divisionItem.id,
+              name: divisionItem.name,
+              code: divisionItem.code,
+            })
+          );
 
-        if (
-          existingCfa &&
-          existingCfa.division.length === allDivisions.length
-        ) {
-          state.selectedCfaWithDivisions =
-            state.selectedCfaWithDivisions.filter((item) => item.id !== cfa.id);
-        } else {
+          const existingCfa = state.selectedCfaWithDivisions.find(
+            (item) => item.id === batchCfa.id
+          );
+
           if (existingCfa) {
-            existingCfa.division = allDivisions;
+            existingCfa.division = divisions;
+          } else {
+            state.selectedCfaWithDivisions.push({
+              id: batchCfa.id,
+              supplierName: batchCfa.name,
+              fulfillmentLocationCode: batchCfa.cfaCode as string,
+              division: divisions,
+            });
+          }
+        });
+      } else if (type === 'single' && cfa && division) {
+        const allDivisions = state.divisionListData.divisions;
+
+        if (division.id === '0' && division.code === '') {
+          const existingCfa = state.selectedCfaWithDivisions.find(
+            (item) => item.id === cfa.id
+          );
+
+          if (
+            existingCfa &&
+            existingCfa.division.length === allDivisions.length
+          ) {
+            state.selectedCfaWithDivisions =
+              state.selectedCfaWithDivisions.filter(
+                (item) => item.id !== cfa.id
+              );
+          } else {
+            if (existingCfa) {
+              existingCfa.division = allDivisions;
+            } else {
+              state.selectedCfaWithDivisions.push({
+                id: cfa.id,
+                supplierName: cfa.supplierName,
+                fulfillmentLocationCode: cfa.fulfillmentLocationCode as string,
+                division: allDivisions,
+              });
+            }
+          }
+        } else {
+          const existingCfa = state.selectedCfaWithDivisions.find(
+            (item) => item.id === cfa.id
+          );
+
+          if (existingCfa) {
+            const existingDivisionIndex = existingCfa.division.findIndex(
+              (div) => div.id === division.id
+            );
+
+            if (existingDivisionIndex !== -1) {
+              existingCfa.division.splice(existingDivisionIndex, 1);
+            } else {
+              existingCfa.division.push(division);
+            }
+
+            if (existingCfa.division.length === 0) {
+              state.selectedCfaWithDivisions =
+                state.selectedCfaWithDivisions.filter(
+                  (item) => item.id !== cfa.id
+                );
+            }
           } else {
             state.selectedCfaWithDivisions.push({
               id: cfa.id,
               supplierName: cfa.supplierName,
               fulfillmentLocationCode: cfa.fulfillmentLocationCode as string,
-              division: allDivisions,
+              division: [division],
             });
           }
-        }
-      } else {
-        const existingCfa = state.selectedCfaWithDivisions.find(
-          (item) => item.id === cfa.id
-        );
-
-        if (existingCfa) {
-          const existingDivisionIndex = existingCfa.division.findIndex(
-            (div) => div.id === division.id
-          );
-
-          if (existingDivisionIndex !== -1) {
-            existingCfa.division.splice(existingDivisionIndex, 1);
-          } else {
-            existingCfa.division.push(division);
-          }
-
-          if (existingCfa.division.length === 0) {
-            state.selectedCfaWithDivisions =
-              state.selectedCfaWithDivisions.filter(
-                (item) => item.id !== cfa.id
-              );
-          }
-        } else {
-          state.selectedCfaWithDivisions.push({
-            id: cfa.id,
-            supplierName: cfa.supplierName,
-            fulfillmentLocationCode: cfa.fulfillmentLocationCode as string,
-            division: [division],
-          });
         }
       }
     },

@@ -71,23 +71,12 @@ export const CustomerFirmDetailsScreen: React.FC<
     if (!isEmpty(cfa)) {
       //@ts-ignore
       dispatch(updateShowDivisionIdsData({ items: cfa }));
-      cfa?.forEach((cfaItem) => {
-        const cfaObj = {
-          id: cfaItem.id,
-          supplierName: cfaItem.name,
-          fulfillmentLocationCode: cfaItem.cfaCode,
-        };
-
-        cfaItem.divisions.forEach((divisionItem) => {
-          const division = {
-            id: divisionItem.id,
-            name: divisionItem.name,
-            code: divisionItem.code,
-          };
-
-          dispatch(updateSelectedCfaWithDivisions({ cfa: cfaObj, division }));
-        });
-      });
+      dispatch(
+        updateSelectedCfaWithDivisions({
+          cfaList: cfa,
+          type: 'batch',
+        })
+      );
     }
   }, [cfa]);
 

@@ -278,7 +278,13 @@ export const AddCustomerModal = forwardRef(
     }, [assignTeamMemberResponse]);
 
     const onDivisionPress = (cfa: Location, division: DivisionDaum) => {
-      dispatch(updateSelectedCfaWithDivisions({ cfa, division }));
+      dispatch(
+        updateSelectedCfaWithDivisions({
+          cfa,
+          division,
+          type: 'single',
+        })
+      );
     };
 
     const onRemovePress = (item: any) => {

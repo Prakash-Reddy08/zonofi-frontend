@@ -65,7 +65,13 @@ export const CustomerFirmCFAsDivisionView: React.FC<
   };
 
   const onDivisionSelection = (cfa: Location, division: DivisionDaum) => {
-    dispatch(updateSelectedCfaWithDivisions({ cfa, division }));
+    dispatch(
+      updateSelectedCfaWithDivisions({
+        cfa,
+        division,
+        type: 'single',
+      })
+    );
   };
 
   const onShowDivisionPress = (item: Location) => {
