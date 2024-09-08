@@ -6,7 +6,6 @@ import {
   colors,
   globalStyles,
   Strings,
-  DivisionItemView,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
@@ -35,7 +34,7 @@ interface CFADivisonListItem {
 export const CFADivisonListItem: React.FC<CFADivisonListItem> = ({
   item,
   index,
-  isEdit = true,
+  isEdit,
   handleEditPress = () => {},
   handleCancelPress = () => {},
   onSaveCfaDivisiosPress = () => {},
@@ -177,8 +176,12 @@ export const CFADivisonListItem: React.FC<CFADivisonListItem> = ({
         </View>
       </View>
 
-      {showDivision && <>{renderDivisionItems(item)}</>}
-      {/* {isEdit && showDivision && renderEditControls()} */}
+      {showDivision && (
+        <>
+          {renderDivisionItems(item)}
+          {isEdit && renderEditControls()}
+        </>
+      )}
     </View>
   );
 };

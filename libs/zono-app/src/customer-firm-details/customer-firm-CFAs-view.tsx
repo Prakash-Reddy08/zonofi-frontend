@@ -84,7 +84,7 @@ export const CustomerFirmCFAsDivisionView: React.FC<
             globalStyles.flexRow,
             globalStyles.flexWrap,
             globalStyles.pH12,
-            globalStyles.borderRdBottom12,
+            item.id !== editCfaId && globalStyles.borderRdBottom12,
             { backgroundColor: colors['lightTheme'].white },
           ]}
         >
@@ -147,6 +147,7 @@ export const CustomerFirmCFAsDivisionView: React.FC<
               loading={loading}
               renderDivisionItems={renderDivisionItems}
               handleCancelPress={handleCancelPress}
+              isEdit={item.id === editCfaId}
             />
           )}
           keyExtractor={(item) => item.id.toString()}
