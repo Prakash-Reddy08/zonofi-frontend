@@ -82,9 +82,9 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
     const onPreviewPress = () => {
       const processedData = allSelectedItems.map(
         (item: {
-          id: any;
-          supplierName: any;
-          fulfillmentLocationCode: any;
+          id: string;
+          supplierName: string;
+          fulfillmentLocationCode: string;
         }) => {
           return {
             id: item.id,

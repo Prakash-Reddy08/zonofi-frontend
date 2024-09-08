@@ -204,6 +204,7 @@ export const CustomerCFAsPreviewScreen: React.FC<
       <TopHeader
         headerText={Strings.PREVIEW_ADD_CFA}
         onGoBack={() => {
+          dispatch(updateAllSelectedItem({}));
           dispatch(clearSelectedCfaWithDivisions());
           navigation.navigate(ZONOAPPROUTES.CUSTOMER_FIRM_DETAILS_SCREEN, {
             initialPage: 2,
