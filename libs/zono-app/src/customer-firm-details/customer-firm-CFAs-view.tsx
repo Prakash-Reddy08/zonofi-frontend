@@ -9,6 +9,7 @@ import {
   useAppSelector,
   Location,
   updateSelectedCfaWithDivisions,
+  getSelectedCfaWithDivisions,
 } from '@zonofi/seller-rtk-store';
 import {
   CFADivisonListItem,
@@ -37,6 +38,7 @@ export const CustomerFirmCFAsDivisionView: React.FC<
 > = ({ onCfasDivisionSave, onCfasDivisionRemove, loading }) => {
   const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
   const divisionData = useAppSelector(getDivisionListData);
+  const selectedCfaDivisions = useAppSelector(getSelectedCfaWithDivisions);
 
   const [cfaData, setCfaData] = useState([]);
   const [editCfaId, setEditCfaId] = useState<string | null>(null);
@@ -69,6 +71,28 @@ export const CustomerFirmCFAsDivisionView: React.FC<
   const onShowDivisionPress = (item: Location) => {
     setEditCfaId(null);
     dispatch(updateShowDivisionIdsData({ idToCheck: item.id }));
+  };
+
+  const onSaveCfaDivisionsPress = (id: string) => {
+    const newCfaData = selectedCfaDivisions.map((cfa) => ({
+      cfaCode: cfa.fulfillmentLocationCode,
+      divisionCodes: cfa.division.map((division) => ({
+        code: division.code,
+      })),
+    }));
+    onCfasDivisionSave?.(newCfaData);
+  };
+
+  const onRemoveCfaPress = (id: string) => {
+    const newCfaData = selectedCfaDivisions
+      .filter((cfa) => cfa.id !== id)
+      .map((cfa) => ({
+        cfaCode: cfa.fulfillmentLocationCode,
+        divisionCodes: cfa.division.map((division) => ({
+          code: division.code,
+        })),
+      }));
+    onCfasDivisionRemove?.(newCfaData);
   };
 
   const renderDivisionItems = (item: Location) => {
@@ -148,6 +172,8 @@ export const CustomerFirmCFAsDivisionView: React.FC<
               renderDivisionItems={renderDivisionItems}
               handleCancelPress={handleCancelPress}
               isEdit={item.id === editCfaId}
+              onSaveCfaDivisionsPress={onSaveCfaDivisionsPress}
+              onRemoveCfaPress={onRemoveCfaPress}
             />
           )}
           keyExtractor={(item) => item.id.toString()}
