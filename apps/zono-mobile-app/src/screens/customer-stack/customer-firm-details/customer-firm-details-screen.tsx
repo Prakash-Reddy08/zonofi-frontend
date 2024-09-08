@@ -28,6 +28,8 @@ import {
   updateSellerCustomerDetails,
   showToast,
   useLazyGetDivisionsQuery,
+  updateSelectedCfaWithDivisions,
+  updateShowDivisionIdsData,
 } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
 import { isEmpty, isNull, isUndefined } from 'lodash';
@@ -57,11 +59,37 @@ export const CustomerFirmDetailsScreen: React.FC<
   const [getCustomerDetails] = useLazySearchCustomerQuery();
   const [divisionsAPI] = useLazyGetDivisionsQuery();
 
+  const { cfa = [] } = getSellerCustomer ?? {};
+
   useEffect(() => {
     divisionsAPI({
       workspaceId,
     });
   }, []);
+
+  useEffect(() => {
+    if (!isEmpty(cfa)) {
+      //@ts-ignore
+      dispatch(updateShowDivisionIdsData({ items: cfa }));
+      cfa?.forEach((cfaItem) => {
+        const cfaObj = {
+          id: cfaItem.id,
+          supplierName: cfaItem.name,
+          fulfillmentLocationCode: cfaItem.cfaCode,
+        };
+
+        cfaItem.divisions.forEach((divisionItem) => {
+          const division = {
+            id: divisionItem.id,
+            name: divisionItem.name,
+            code: divisionItem.code,
+          };
+
+          dispatch(updateSelectedCfaWithDivisions({ cfa: cfaObj, division }));
+        });
+      });
+    }
+  }, [cfa]);
 
   const isUserAllowedToEditCustomer = useGetIsUserPermitted(['customer_write']);
 

@@ -2,21 +2,37 @@ import React from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import { Text, colors, globalStyles } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
-import { DivisionDaum } from '@zonofi/seller-rtk-store';
+import {
+  DivisionDaum,
+  getSelectedCfaWithDivisions,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 interface DivisionItemViewProps {
   item: DivisionDaum;
+  cfaId?: string;
   isEdit?: boolean;
-  isSelected?: boolean;
   onPress: (item: DivisionDaum) => void;
 }
 
 export const DivisionItemView: React.FC<DivisionItemViewProps> = ({
   item,
+  cfaId,
   isEdit = false,
-  isSelected = false,
   onPress,
 }) => {
+  const selectedCfaDivisions = useAppSelector(getSelectedCfaWithDivisions);
+
+  const isDivisionSelected = (cfaId: string, divisionId: string) => {
+    return selectedCfaDivisions.some(
+      (cfa) =>
+        cfa.id === cfaId &&
+        cfa.division.some((division) => division.id === divisionId)
+    );
+  };
+
+  const isSelected = isDivisionSelected(cfaId, item.id);
+
   return (
     <TouchableOpacity
       key={item?.name}
