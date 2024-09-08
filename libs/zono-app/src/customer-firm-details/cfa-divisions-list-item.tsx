@@ -21,7 +21,7 @@ interface CFADivisonListItem {
   isEdit?: boolean;
   handleEditPress?: (id: string) => void;
   handleCancelPress?: (id: string) => void;
-  onSaveCfaDivisiosPress?: (id: string) => void;
+  onSaveCfaDivisionsPress?: (id: string) => void;
   onRemoveCfaPress?: (id: string) => void;
   handleShowDivisionPress: (item: any) => void;
   loading?: {
@@ -37,7 +37,7 @@ export const CFADivisonListItem: React.FC<CFADivisonListItem> = ({
   isEdit,
   handleEditPress = () => {},
   handleCancelPress = () => {},
-  onSaveCfaDivisiosPress = () => {},
+  onSaveCfaDivisionsPress = () => {},
   onRemoveCfaPress = () => {},
   handleShowDivisionPress = () => {},
   loading,
@@ -101,7 +101,7 @@ export const CFADivisonListItem: React.FC<CFADivisonListItem> = ({
             />
           ) : (
             <TouchableOpacity
-              onPress={() => onSaveCfaDivisiosPress?.(item?.id)}
+              onPress={() => onSaveCfaDivisionsPress?.(item?.id)}
               activeOpacity={0.7}
             >
               <Text
