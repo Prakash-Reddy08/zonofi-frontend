@@ -249,6 +249,11 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
     return false;
   };
 
+  function getUpdatePriceListValue() {
+    const urlParams = new URLSearchParams(window.location.search);
+    return urlParams.get('updatePriceList');
+  }
+
   useEffect(() => {
     if (page === 2) {
       if (searchKey.length >= 3) {
@@ -288,6 +293,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
             pageNo: pageNo,
             pageSize: pageSize,
             includeCategoryCodesList: true,
+            includeModifiedProducts: Boolean(getUpdatePriceListValue()),
             statusFilter: selectedStatus
               ?.filter((x) => x.selected)
               .map((x) => x.id)
@@ -426,10 +432,6 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
     return { bgColor: '#4F9E521A', fontColor: '#4F9E52' };
   };
 
-  function getUpdatePriceListValue() {
-    const urlParams = new URLSearchParams(window.location.search);
-    return urlParams.get('updatePriceList');
-  }
 
   const handleInputChange = useCallback(
     (

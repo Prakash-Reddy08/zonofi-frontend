@@ -62,7 +62,7 @@ export interface PriceListRequest {
 export interface PriceListSearchRequest {
   sellerWorkspaceId: string;
   workspaceId?: string;
-  
+
   customerId: string;
   productVariantIds?: string[]
 }
@@ -169,10 +169,10 @@ export interface GetPriceListItemsRequest {
 }
 export interface GetPriceListItemsRsponse {
   priceList: Pricing[];
-  getPriceListProducts: GetPriceListProduct[];
+  getPriceListProducts: existingProductList[];
 }
 
-export interface GetPriceListProduct {
+export interface existingProductList {
   parentSku: string;
   productAsset: ProductAsset;
   source: string;

@@ -59,11 +59,12 @@ export const priceListApi = Api.injectEndpoints({
           args.productPriceList.priceListId
             ? `priceListId=${args.productPriceList.priceListId}`
             : ''
-        }${
-          args.productPriceList.isDetails
-            ? `&isDetails=${args.productPriceList.isDetails}`
-            : ''
-        }`,
+        }${`&isDetails=${
+          args.productPriceList.isDetails ?? false
+        }`}${`&includeModifiedProducts=${
+          args.productPriceList.includeModifiedProducts ?? false
+        }`}
+        `,
         method: 'POST',
         body: args.productPriceList,
       }),
@@ -242,5 +243,5 @@ export const {
   useLazyGetPriceListQuery,
   useLazyValidatePriceListQuery,
   useUpdatePriceListMutation,
-  usePriceListSearchMutation
+  usePriceListSearchMutation,
 } = priceListApi;

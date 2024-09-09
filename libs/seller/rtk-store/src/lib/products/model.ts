@@ -1,5 +1,5 @@
 import { Location } from '../cfa';
-import { GetPriceListProduct, Pricing } from '../price-list';
+import { existingProductList, Pricing } from '../price-list';
 
 export interface CategoryFilterItem {
   categoryCode: string;
@@ -26,7 +26,7 @@ export interface Products {
   input?: Input;
   priceList: Pricing[];
   modifiedProducts: Product[];
-  getPriceListProducts: GetPriceListProduct[];
+  existingProductList: existingProductList[];
 }
 
 interface DropdownInputProps {
@@ -275,6 +275,7 @@ export interface ProductsRequestBody {
   includeDivisions?: boolean;
   includeCfas?: boolean;
   includeCollections?: boolean;
+  includeModifiedProducts?:boolean;
   includeCategoryCodesList?: boolean;
   includeCategoryTreeList?: boolean;
   categoryCodes?: string[];
