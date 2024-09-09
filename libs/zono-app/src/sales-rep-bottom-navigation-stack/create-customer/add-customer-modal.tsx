@@ -221,10 +221,7 @@ export const AddCustomerModal = forwardRef(
     }, [fetchTeamMembersResponse, searchedKey]);
 
     useEffect(() => {
-      if (
-        createCustomerAPIResponse.isSuccess &&
-        createCustomerAPIResponse.data
-      ) {
+      if (createCustomerAPIResponse.isSuccess) {
         setLoading(false);
         setNewCustomerInfo({
           firmName: '',
