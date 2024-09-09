@@ -5,6 +5,7 @@ import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
 import {
   Location,
+  getCustomerLoaderState,
   getShowDivisionIds,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -18,10 +19,6 @@ interface CFADivisonListItem {
   onSaveCfaDivisionsPress?: (id: string) => void;
   onRemoveCfaPress?: (id: string) => void;
   handleShowDivisionPress: (item: any) => void;
-  loading?: {
-    save: boolean;
-    remove: boolean;
-  };
   renderDivisionItems: (item: any, withBorder?: boolean) => void;
 }
 
@@ -34,11 +31,12 @@ export const CFADivisonListItem: React.FC<CFADivisonListItem> = ({
   onSaveCfaDivisionsPress = () => {},
   onRemoveCfaPress = () => {},
   handleShowDivisionPress = () => {},
-  loading,
   renderDivisionItems,
 }) => {
   const showDivisionDataIds = useAppSelector(getShowDivisionIds);
   const showDivision = showDivisionDataIds.includes(item?.id);
+
+  const showLoaderState = useAppSelector(getCustomerLoaderState);
 
   const renderEditControls = () => (
     <>
@@ -51,7 +49,7 @@ export const CFADivisonListItem: React.FC<CFADivisonListItem> = ({
           { backgroundColor: colors['lightTheme'].white },
         ]}
       >
-        {loading.remove ? (
+        {showLoaderState?.removeLoader ? (
           <ActivityIndicator
             size="small"
             color={colors['lightTheme'].red70Opacity}
@@ -87,7 +85,7 @@ export const CFADivisonListItem: React.FC<CFADivisonListItem> = ({
             </Text>
           </TouchableOpacity>
 
-          {loading.save ? (
+          {showLoaderState?.saveLoader ? (
             <ActivityIndicator
               size="small"
               color={colors['lightTheme'].brandiesBlue}

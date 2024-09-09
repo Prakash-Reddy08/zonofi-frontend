@@ -107,7 +107,14 @@ export const initialCustomerState: CustomersState = {
   sellerCustomerDetail: null,
   fieldError: {},
   selectedCfasDivision: [],
-  showLoaderState: {},
+  showLoaderState: {
+    firmLoader: false,
+    licenseLoader: false,
+    saveLoader: false,
+    removeLoader: false,
+    physicalLoader: false,
+    shippingLoader: false,
+  },
 };
 
 export const customersSlice = createSlice({
@@ -395,10 +402,22 @@ export const customersSlice = createSlice({
     },
     updateShowLoaderState(
       state,
-      action: PayloadAction<{ key: LoaderStateKeys; value: boolean }>
+      action: PayloadAction<{
+        key?: LoaderStateKeys;
+        value?: boolean;
+        resetAll?: boolean;
+      }>
     ) {
-      state.showLoaderState[action.payload.key as LoaderStateKeys] =
-        action.payload.value;
+      if (action.payload.resetAll) {
+        Object.keys(state.showLoaderState).forEach((key) => {
+          state.showLoaderState[key as LoaderStateKeys] = false;
+        });
+      } else if (
+        action.payload.key !== undefined &&
+        action.payload.value !== undefined
+      ) {
+        state.showLoaderState[action.payload.key] = action.payload.value;
+      }
     },
   },
   extraReducers: (builder) => {

@@ -30,6 +30,7 @@ import {
   useLazyGetDivisionsQuery,
   updateSelectedCfaWithDivisions,
   updateShowDivisionIdsData,
+  updateShowLoaderState,
 } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
 import { isEmpty, isNull, isUndefined } from 'lodash';
@@ -46,11 +47,6 @@ export const CustomerFirmDetailsScreen: React.FC<
 > = ({ navigation, route }) => {
   const headerTransparentOnScroll = new RNAnimated.Value(0);
   const customerCFAsSelectionModalRef = React.useRef<BottomSheetModal>(null);
-  const [isLoading, setIsLoading] = useState({
-    saveFirmDetails: false,
-    remove: false,
-    save: false,
-  });
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
@@ -119,19 +115,11 @@ export const CustomerFirmDetailsScreen: React.FC<
       })
         .unwrap()
         .then((data) => {
-          setIsLoading({
-            saveFirmDetails: false,
-            remove: false,
-            save: false,
-          });
+          dispatch(updateShowLoaderState({ resetAll: true }));
           dispatch(updateSellerCustomerDetails(data));
         });
     } else if (createCustomerAPIResponse.isError) {
-      setIsLoading({
-        saveFirmDetails: false,
-        remove: false,
-        save: false,
-      });
+      dispatch(updateShowLoaderState({ resetAll: true }));
       dispatch(
         showToast({
           canDisplay: true,
@@ -263,12 +251,6 @@ export const CustomerFirmDetailsScreen: React.FC<
       };
 
       if (isValidate(newCustomer)) {
-        if (section === 'savecfa')
-          setIsLoading({ saveFirmDetails: false, remove: false, save: true });
-        else if (section === 'removecfa')
-          setIsLoading({ saveFirmDetails: false, save: false, remove: true });
-        else setIsLoading({ saveFirmDetails: true, save: false, remove: true });
-
         createCustomerAPI({
           workspaceId: workspaceId,
           body: newCustomer,
@@ -330,7 +312,6 @@ export const CustomerFirmDetailsScreen: React.FC<
         onFirmSaveDetails={(firmDetails) => {
           handleSavePress('details', firmDetails);
         }}
-        loading={isLoading}
       />
     );
   };
@@ -341,7 +322,6 @@ export const CustomerFirmDetailsScreen: React.FC<
         onAddressSaveDetails={(addressDetails) => {
           handleSavePress('address', addressDetails);
         }}
-        loading={isLoading}
       />
     );
   };
@@ -356,7 +336,6 @@ export const CustomerFirmDetailsScreen: React.FC<
           onCfasDivisionRemove={(onCfasDivisionRemove) => {
             handleSavePress('removecfa', onCfasDivisionRemove);
           }}
-          loading={isLoading}
         />
         <CustomerCFAsDivisionSelectionModal
           ref={customerCFAsSelectionModalRef}

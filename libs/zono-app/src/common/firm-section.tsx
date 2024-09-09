@@ -35,11 +35,7 @@ interface FirmSectionProps {
   isAddressSame?: boolean;
   onCheckPress?: () => void;
   nonEditableFields?: any;
-  loading?: {
-    saveFirmDetails: boolean;
-    remove: boolean;
-    save: boolean;
-  };
+  loading?: boolean;
   statesList?: State[];
 }
 
@@ -287,7 +283,7 @@ export const FirmSection = ({
             }}
             edit={editMode}
             onSavePress={handleSave}
-            loader={loading.saveFirmDetails}
+            loader={loading}
           />
         )}
       </View>

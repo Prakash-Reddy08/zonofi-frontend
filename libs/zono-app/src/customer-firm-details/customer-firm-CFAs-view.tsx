@@ -10,6 +10,7 @@ import {
   Location,
   updateSelectedCfaWithDivisions,
   getSelectedCfaWithDivisions,
+  updateShowLoaderState,
 } from '@zonofi/seller-rtk-store';
 import {
   CFADivisonListItem,
@@ -27,15 +28,11 @@ import { isEmpty } from 'lodash';
 interface CustomerFirmCFAsDivisionViewProps {
   onCfasDivisionSave: (item: any) => void;
   onCfasDivisionRemove: (item: any) => void;
-  loading?: {
-    save: boolean;
-    remove: boolean;
-  };
 }
 
 export const CustomerFirmCFAsDivisionView: React.FC<
   CustomerFirmCFAsDivisionViewProps
-> = ({ onCfasDivisionSave, onCfasDivisionRemove, loading }) => {
+> = ({ onCfasDivisionSave, onCfasDivisionRemove }) => {
   const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
   const divisionData = useAppSelector(getDivisionListData);
   const selectedCfaDivisions = useAppSelector(getSelectedCfaWithDivisions);
@@ -87,6 +84,12 @@ export const CustomerFirmCFAsDivisionView: React.FC<
 
   const onSaveCfaDivisionsPress = useCallback(
     (id: string) => {
+      dispatch(
+        updateShowLoaderState({
+          key: 'saveLoader',
+          value: true,
+        })
+      );
       const newCfaData = selectedCfaDivisions.map((cfa) => ({
         cfaCode: cfa.fulfillmentLocationCode,
         divisionCodes: cfa.division.map((division) => ({
@@ -100,6 +103,12 @@ export const CustomerFirmCFAsDivisionView: React.FC<
 
   const onRemoveCfaPress = useCallback(
     (id: string) => {
+      dispatch(
+        updateShowLoaderState({
+          key: 'removeLoader',
+          value: true,
+        })
+      );
       const newCfaData = selectedCfaDivisions
         .filter((cfa) => cfa.id !== id)
         .map((cfa) => ({
@@ -167,7 +176,6 @@ export const CustomerFirmCFAsDivisionView: React.FC<
         index={index}
         handleEditPress={handleEditPress}
         handleShowDivisionPress={onShowDivisionPress}
-        loading={loading}
         renderDivisionItems={renderDivisionItems}
         handleCancelPress={handleCancelPress}
         isEdit={item.id === editCfaId}
@@ -178,7 +186,6 @@ export const CustomerFirmCFAsDivisionView: React.FC<
     [
       handleEditPress,
       onShowDivisionPress,
-      loading,
       renderDivisionItems,
       handleCancelPress,
       editCfaId,

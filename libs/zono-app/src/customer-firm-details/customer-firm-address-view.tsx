@@ -2,7 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import {
   State,
+  dispatch,
+  getCustomerLoaderState,
   getSellerCustomerDetail,
+  updateShowLoaderState,
   useAppSelector,
   useLazyGetAllStatesQuery,
 } from '@zonofi/seller-rtk-store';
@@ -53,6 +56,7 @@ export const CustomerFirmAddressView: React.FC<
   CustomerFirmAddressViewProps
 > = ({ onAddressSaveDetails, loading }) => {
   const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
+  const showLoaderState = useAppSelector(getCustomerLoaderState);
 
   const [editPhysicalAddress, setEditPhysicalAddress] = useState(false);
   const [physicalAddressState, setPhysicalAddressState] =
@@ -237,7 +241,7 @@ export const CustomerFirmAddressView: React.FC<
       buttonTitle: Strings.PHYSICAL_ADDRESS,
       state: physicalAddressState,
       requireCheck: false,
-      loading: loading,
+      loading: showLoaderState?.physicalLoader,
     },
     {
       data: shippingAddressDetails,
@@ -249,12 +253,18 @@ export const CustomerFirmAddressView: React.FC<
       state: shippingAddressState,
       requireCheck: true,
       isAddressSame: isAddressSame,
-      loading: loading,
+      loading: showLoaderState?.shippingLoader,
     },
   ];
 
   const onSaveDetails = (updatedData: any, title: string) => {
     if (title === Strings.PHYSICAL_ADDRESS) {
+      dispatch(
+        updateShowLoaderState({
+          key: 'physicalLoader',
+          value: true,
+        })
+      );
       const selectedState = statesList.find(
         (state) => state.name === updatedData.state
       );
@@ -272,6 +282,12 @@ export const CustomerFirmAddressView: React.FC<
         stateCode: selectedState.stateCode,
       }));
     } else if (title === Strings.SHIPPING_ADDRESS) {
+      dispatch(
+        updateShowLoaderState({
+          key: 'shippingLoader',
+          value: true,
+        })
+      );
       const selectedState = statesList.find(
         (state) => state.name === updatedData.state
       );
@@ -318,8 +334,8 @@ export const CustomerFirmAddressView: React.FC<
             requireCheck={section.requireCheck}
             isAddressSame={section.isAddressSame}
             onCheckPress={handleIsAddressSameChange}
-            loading={section.loading}
             statesList={statesList}
+            loading={section.loading}
           />
         ))}
       </ScrollView>
