@@ -24,7 +24,7 @@ import { RootState } from '../root';
 import moment from 'moment-timezone';
 import _ from 'lodash';
 import { customersApi } from './api';
-import { Location } from '../cfa';
+import { LoaderStateKeys, LoaderStates } from '@zonofi/seller-rtk-store';
 
 export const CUSTOMER_FEATURE_KEY = 'customerData';
 
@@ -67,7 +67,7 @@ export interface CustomersState {
   sellerCustomerDetail: CustomerSearchResponse | null;
   fieldError: FieldErrorStates;
   selectedCfasDivision: CfaData[];
-  cfasDivisionData: Location[];
+  showLoaderState: LoaderStates;
 }
 
 export const initialCustomerState: CustomersState = {
@@ -107,7 +107,7 @@ export const initialCustomerState: CustomersState = {
   sellerCustomerDetail: null,
   fieldError: {},
   selectedCfasDivision: [],
-  cfasDivisionData: [],
+  showLoaderState: {},
 };
 
 export const customersSlice = createSlice({
@@ -393,8 +393,12 @@ export const customersSlice = createSlice({
     updateSelectedCfaDivisionDetails(state, action: PayloadAction<CfaData[]>) {
       state.selectedCfasDivision = action.payload;
     },
-    updateCfaDivisionDetails(state, action: PayloadAction<Location[]>) {
-      state.cfasDivisionData = action.payload;
+    updateShowLoaderState(
+      state,
+      action: PayloadAction<{ key: LoaderStateKeys; value: boolean }>
+    ) {
+      state.showLoaderState[action.payload.key as LoaderStateKeys] =
+        action.payload.value;
     },
   },
   extraReducers: (builder) => {
@@ -442,7 +446,7 @@ export const {
   updateErrorMessage,
   clearErrorMessage,
   updateSelectedCfaDivisionDetails,
-  updateCfaDivisionDetails,
+  updateShowLoaderState,
 } = customersSlice.actions;
 
 export const getCustomersSliceState = (rootState: RootState): CustomersState =>
@@ -503,7 +507,7 @@ export const getSelectedCfaDivision = createSelector(
   (state) => state.selectedCfasDivision
 );
 
-export const getCfaDivision = createSelector(
+export const getCustomerLoaderState = createSelector(
   getCustomersSliceState,
-  (state) => state.cfasDivisionData
+  (state) => state.showLoaderState
 );
