@@ -37,6 +37,7 @@ interface ShippingAddress {
     address2: string;
   };
   stateCode: string;
+  state?: string;
 }
 
 interface CustomerFirmAddressViewProps {
@@ -105,6 +106,7 @@ export const CustomerFirmAddressView: React.FC<
       shippingPostcode: getSellerCustomer?.shippingAddress?.pincode || 'N.A.',
       shippingCity: getSellerCustomer?.shippingAddress?.city || 'N.A.',
       shippingState: getSellerCustomer?.shippingAddress?.state || 'N.A.',
+      state: getSellerCustomer?.shippingAddress?.state || 'N.A.',
       country: 'India',
       stateCode: getSellerCustomer?.stateDetails.stateCode,
     };
@@ -127,6 +129,7 @@ export const CustomerFirmAddressView: React.FC<
           address1: physicalAddressState?.physicalAddress?.address1,
           address2: physicalAddressState?.physicalAddress?.address2,
         },
+        state: physicalAddressState.state,
         stateCode: physicalAddressState?.stateCode,
       });
     } else if (!isAddressSame) {
@@ -252,6 +255,9 @@ export const CustomerFirmAddressView: React.FC<
 
   const onSaveDetails = (updatedData: any, title: string) => {
     if (title === Strings.PHYSICAL_ADDRESS) {
+      const selectedState = statesList.find(
+        (state) => state.name === updatedData.state
+      );
       setPhysicalAddressState((prevState) => ({
         ...prevState,
         address: updatedData.address,
@@ -263,19 +269,24 @@ export const CustomerFirmAddressView: React.FC<
           address1: updatedData.physicalAddress.address1,
           address2: updatedData.physicalAddress.address2,
         },
+        stateCode: selectedState.stateCode,
       }));
     } else if (title === Strings.SHIPPING_ADDRESS) {
+      const selectedState = statesList.find(
+        (state) => state.name === updatedData.state
+      );
       setShippingAddressState((prevState) => ({
         ...prevState,
         shippingAddress: updatedData.shippingAddress,
         shippingPostcode: updatedData.shippingPostcode,
         shippingCity: updatedData.shippingCity,
-        shippingState: updatedData.shippingState,
+        shippingState: updatedData.state,
         country: 'India',
         physicalShippingAddress: {
           address1: updatedData.physicalShippingAddress.address1,
           address2: updatedData.physicalShippingAddress.address2,
         },
+        stateCode: selectedState.stateCode,
       }));
     }
 

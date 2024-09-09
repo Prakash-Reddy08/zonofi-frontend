@@ -59,6 +59,9 @@ export const CustomerFirmDetailsScreen: React.FC<
   const [getCustomerDetails] = useLazySearchCustomerQuery();
   const [divisionsAPI] = useLazyGetDivisionsQuery();
 
+  const isUserAllowedToEditCustomer = useGetIsUserPermitted(['customer_write']);
+  //@ts-ignore
+  const initialPage = route?.params?.initialPage || 0;
   const { cfa = [] } = getSellerCustomer ?? {};
 
   useEffect(() => {
@@ -79,11 +82,6 @@ export const CustomerFirmDetailsScreen: React.FC<
       );
     }
   }, [cfa]);
-
-  const isUserAllowedToEditCustomer = useGetIsUserPermitted(['customer_write']);
-
-  //@ts-ignore
-  const initialPage = route?.params?.initialPage || 0;
 
   const firmList = [
     { key: 'first', title: Strings.DETAILS },
@@ -229,7 +227,7 @@ export const CustomerFirmDetailsScreen: React.FC<
                   pincode: handleValue(data.shippingPostcode),
                 },
                 postalCode: handleValue(data.postcode),
-                stateCode: '',
+                stateCode: handleValue(data.stateCode),
                 countryCode: 'IN',
                 cityName: handleValue(data.city),
               }

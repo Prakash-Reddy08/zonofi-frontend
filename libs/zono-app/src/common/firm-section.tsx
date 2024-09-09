@@ -173,7 +173,7 @@ export const FirmSection = ({
                           <Picker.Item
                             key={stateItem.id}
                             label={stateItem.name}
-                            value={stateItem.stateCode}
+                            value={stateItem.name}
                             style={[
                               globalStyles.ttHovesMedium16,
                               {
