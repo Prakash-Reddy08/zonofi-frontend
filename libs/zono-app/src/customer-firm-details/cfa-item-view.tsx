@@ -2,14 +2,33 @@ import React from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import { Divider } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
-import { colors, globalStyles, Strings, Text, SVGS } from '@zonofi/zono-app';
+import {
+  colors,
+  globalStyles,
+  Strings,
+  Text,
+  SVGS,
+  MODAL_TYPES,
+} from '@zonofi/zono-app';
 import { hash } from '@zonofi/common';
+import { camelCase, startCase } from 'lodash';
+import {
+  getAllSelectedItems,
+  getSellerCustomerDetail,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 interface CfaItemViewProps {
   item: any;
   index: number;
-  onItemPress: (id: string) => void;
+  onItemPress?: (item: any) => void;
   isLast?: boolean;
+  type?: string;
+  requireCheckbox?: boolean;
+  isDisabled?: boolean;
+  requireRemove?: boolean;
+  onRemovePress?: (item: any) => void;
+  numberOfDivisions?: number;
 }
 
 export const CfaItemView: React.FC<CfaItemViewProps> = ({
@@ -17,9 +36,26 @@ export const CfaItemView: React.FC<CfaItemViewProps> = ({
   index,
   onItemPress,
   isLast,
+  type = MODAL_TYPES.CFA_DIVISION,
+  requireCheckbox = true,
+  isDisabled = false,
+  requireRemove = false,
+  onRemovePress,
+  numberOfDivisions = 0,
 }) => {
   const backGrounds = colors.lightTheme.avatarRandomColors;
-  const bgColor = backGrounds[hash(item?.supplierName, backGrounds.length)];
+  const bgColor = backGrounds[hash(item?.id, backGrounds.length)];
+
+  const allSelectedItems = useAppSelector(getAllSelectedItems);
+  const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
+  const { cfa } = getSellerCustomer ?? {};
+
+  const isItemSelected = allSelectedItems?.some(
+    (selectedItem) => selectedItem.id === item.id
+  );
+  const defaultCfaSelected = cfa?.some(
+    (selectedItem) => selectedItem.id === item.id
+  );
 
   return (
     <TouchableOpacity
@@ -27,10 +63,13 @@ export const CfaItemView: React.FC<CfaItemViewProps> = ({
       style={[
         index === 0 && globalStyles.borderRdTop12,
         isLast && globalStyles.borderRdBottom12,
-        { backgroundColor: colors['lightTheme'].white },
+        {
+          backgroundColor: colors['lightTheme'].white,
+          opacity: defaultCfaSelected ? 0.7 : 1,
+        },
       ]}
-      onPress={() => onItemPress(item?.id)}
-      disabled={item.disabledCFA}
+      onPress={() => onItemPress(item)}
+      disabled={isDisabled || defaultCfaSelected}
     >
       <View
         style={[
@@ -40,11 +79,12 @@ export const CfaItemView: React.FC<CfaItemViewProps> = ({
           globalStyles.pR18,
         ]}
       >
-        <View style={[globalStyles.flexRow]}>
+        <View style={[globalStyles.flexRow, globalStyles.alignItemsCenter]}>
           <View
             style={[
-              globalStyles.p10,
+              globalStyles.alCentJcCenter,
               globalStyles.borderRd100,
+              globalStyles.WH36,
               { backgroundColor: bgColor },
             ]}
           >
@@ -58,36 +98,67 @@ export const CfaItemView: React.FC<CfaItemViewProps> = ({
                 { color: colors['lightTheme'].secondaryBlack },
               ]}
             >
-              {item?.supplierName}
+              {type === MODAL_TYPES.CFA_DIVISION
+                ? item?.supplierName
+                : item?.name}
             </Text>
+
+            {type !== MODAL_TYPES.CFA_DIVISION && (
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium12,
+                  globalStyles.mV2,
+                  { color: colors['lightTheme'].textPrimaryGrey },
+                ]}
+              >
+                {`+91 ${item?.mobile?.slice(3)}`}
+              </Text>
+            )}
+
             <Text
               style={[
                 globalStyles.ttHovesMedium12,
                 { color: colors['lightTheme'].textPrimaryGrey },
               ]}
             >
-              {`${item?.numberOfDivisions} ${Strings.DIVISIONS}`}
+              {type === MODAL_TYPES.CFA_DIVISION
+                ? `${numberOfDivisions} ${Strings.DIVISIONS}`
+                : `${item?.userType}${
+                    item?.userRole
+                      ? ` ${Strings.DOT_SEPERATOR_M} ${startCase(
+                          camelCase(item?.userRole)
+                        )}`
+                      : ''
+                  }`}
             </Text>
           </View>
         </View>
-        <Icon
-          type={'material-community'}
-          name={
-            item?.disabledCFA
-              ? 'checkbox-marked-circle'
-              : item?.selected
-              ? 'checkbox-marked-circle'
-              : 'checkbox-blank-circle-outline'
-          }
-          size={20}
-          color={
-            item?.disabledCFA
-              ? colors['lightTheme'].textSecondaryGRey
-              : item?.selected
-              ? colors['lightTheme'].brandiesBlue
-              : colors['lightTheme'].textSecondaryGRey
-          }
-        />
+        {requireRemove && (
+          <TouchableOpacity
+            activeOpacity={0.7}
+            hitSlop={{ top: 5, left: 5, right: 5, bottom: 5 }}
+            onPress={() => onRemovePress?.(item)}
+          >
+            <SVGS.RemoveThread />
+          </TouchableOpacity>
+        )}
+
+        {requireCheckbox && (
+          <Icon
+            type={'material-community'}
+            name={
+              isItemSelected || defaultCfaSelected
+                ? 'checkbox-marked-circle'
+                : 'checkbox-blank-circle-outline'
+            }
+            size={20}
+            color={
+              isItemSelected || defaultCfaSelected
+                ? colors['lightTheme'].brandiesBlue
+                : colors['lightTheme'].textSecondaryGRey
+            }
+          />
+        )}
       </View>
       <Divider
         style={[

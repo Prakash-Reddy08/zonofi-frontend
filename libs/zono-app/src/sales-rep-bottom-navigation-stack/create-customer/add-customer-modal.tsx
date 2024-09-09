@@ -1,24 +1,27 @@
+import { Ref, forwardRef, useEffect, useMemo, useRef, useState } from 'react';
+import { View } from 'react-native';
 import {
-  Ref,
-  forwardRef,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
-import {
-  CfaData,
-  DivisionItem,
   dispatch,
   getSearchKey,
-  getSelectedCfaDivision,
   getWorkspace,
-  updateCfaDivisionDetails,
   updateSelectedCfaDivisionDetails,
   useAppSelector,
   useLazyGetAllLocationsQuery,
+  Location,
+  DivisionDaum,
+  useCreateCustomerMutation,
+  useLazyGetChannelMembersSentInviteQuery,
+  showToast,
+  useAssignTeamMemberOrCustomerMutation,
+  updateAllSelectedItem,
+  getAllSelectedItems,
+  getDivisionListData,
+  useLazyGetDivisionsQuery,
+  updateShowDivisionIdsData,
+  updateSelectedCfaWithDivisions,
+  removeCfaItem,
+  getSelectedCfaWithDivisions,
+  clearSelectedCfaWithDivisions,
 } from '@zonofi/seller-rtk-store';
 import {
   AddMemberComponent,
@@ -34,89 +37,74 @@ import {
   MODAL_TYPES,
   Strings,
   valueRequired,
+  TeamMemberComponent,
+  ErrorVariants,
 } from '@zonofi/zono-app';
-import { debounce, isEmpty, uniqBy } from 'lodash';
-import { View } from 'react-native';
+import { isEmpty } from 'lodash';
+import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface AddCustomerModalProps {
   onLeftPress?: () => void;
-  loading?: boolean;
   showCfasDivision?: boolean;
-  onAddCustomerPress: (val: any, cfaData?: CfaData[]) => void;
+  onAddCustomerPress: () => void;
 }
 
 export const AddCustomerModal = forwardRef(
   (props: AddCustomerModalProps, ref: Ref<BottomSheetModal>) => {
     const { onLeftPress, showCfasDivision = false, onAddCustomerPress } = props;
+    // Refs
     const inputRef = useRef<AnimatedTextInputRef>();
+
+    // Safe area insets
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
-    const activeOffsetY = [-300, 300];
-    const snapPointsAfterDivision = useMemo(() => ['90%'], []);
+
+    // State
     const [modalType, setModalType] = useState(MODAL_TYPES.ADD_CUSTOMER);
-
-    const selectedItemsRef = useRef([]);
-    const isSearchingRef = useRef(false);
-    const searchedKey = useAppSelector(getSearchKey);
     const [cfasData, setCfasData] = useState([]);
-    const [refreshing, setRefreshing] = useState(false);
-    const updateRefresh = (val: boolean) => setRefreshing(val);
-    const [cfaDivisionData, setCfaDivisionData] = useState<CfaData[]>([]);
+    const [cfaDivisionData, setCfaDivisionData] = useState<Location[]>([]);
+    const [teamMemberData, setTeamMemeberData] = useState([]);
+    const [selectedTeamMemberData, SetSelectedTeamMemberData] = useState([]);
+    const [loading, setLoading] = useState(false);
 
-    const selectedCfaDivision = useAppSelector(getSelectedCfaDivision) ?? [];
-    const [fetchCFAsLoaction, fetchCFAsLoactionResponse] =
-      useLazyGetAllLocationsQuery();
+    const [newCustomerInfo, setNewCustomerInfo] = useState({
+      firmName: '',
+      contactName: '',
+      mobile: '',
+      customerCode: '',
+    });
+
+    const [errors, setErrors] = useState({
+      firmName: true,
+      contactName: true,
+      mobile: true,
+      customerCode: true,
+    });
+
+    // Hooks
+    const searchedKey = useAppSelector(getSearchKey);
     const workspaceData = useAppSelector(getWorkspace);
     const workspaceId = workspaceData.id;
 
-    const fetchCFAsLoactionApi = () => {
-      if (!isSearchingRef.current) {
-        fetchCFAsLoaction({
-          workspaceId,
-        });
-      }
-    };
+    // API Queries
+    const [fetchCFAsLoaction, fetchCFAsLoactionResponse] =
+      useLazyGetAllLocationsQuery();
+    const [createCustomerAPI, createCustomerAPIResponse] =
+      useCreateCustomerMutation();
+    const [fetchTeamMembers, fetchTeamMembersResponse] =
+      useLazyGetChannelMembersSentInviteQuery();
+    const [assignTeamMember, assignTeamMemberResponse] =
+      useAssignTeamMemberOrCustomerMutation();
+    const [divisionsAPI] = useLazyGetDivisionsQuery();
 
-    useEffect(() => {
-      setRefreshing(false);
-      fetchCFAsLoactionApi();
-    }, []);
+    const allSelectedItems = useAppSelector(getAllSelectedItems);
+    const divisionData = useAppSelector(getDivisionListData);
+    const selectedCfaDivisions = useAppSelector(getSelectedCfaWithDivisions);
 
-    const debounceSearch = useCallback(
-      debounce((searchKey) => {
-        isSearchingRef.current = true;
-        fetchCFAsLoaction({
-          workspaceId,
-          searchKey,
-        });
-      }, 100),
-      [workspaceId, fetchCFAsLoaction]
-    );
-
-    useEffect(() => {
-      if (searchedKey && searchedKey.length > 2) {
-        debounceSearch(searchedKey);
-      } else if (searchedKey === '') {
-        fetchCFAsLoactionApi();
-      }
-
-      return () => {
-        debounceSearch.cancel();
-      };
-    }, [searchedKey, debounceSearch]);
-
-    useEffect(() => {
-      if (
-        fetchCFAsLoactionResponse.isSuccess &&
-        fetchCFAsLoactionResponse.data?.cfas
-      ) {
-        const cfasDivisionData = fetchCFAsLoactionResponse.data?.cfas;
-
-        setCfasData(cfasDivisionData);
-        dispatch(updateCfaDivisionDetails(cfasDivisionData));
-      }
-    }, [fetchCFAsLoactionResponse, searchedKey]);
+    // Configurations
+    const activeOffsetY = [-300, 300];
+    const snapPoints = useMemo(() => ['90%'], []);
 
     const inputs = useMemo(
       () => [
@@ -150,51 +138,12 @@ export const AddCustomerModal = forwardRef(
       []
     );
 
-    const [newCustomerInfo, setNewCustomerInfo] = useState({
-      firmName: '',
-      contactName: '',
-      mobile: '',
-      customerCode: '',
-    });
-
-    const [errors, setErrors] = useState({
-      firmName: true,
-      contactName: true,
-      mobile: true,
-      customerCode: true,
-    });
-
-    const isFormValid = useMemo(
-      () => !Object.values(errors).some((error) => error === true),
-      [errors]
-    );
-
-    useEffect(() => {
-      if (!isEmpty(selectedCfaDivision)) {
-        const updatedData = selectedCfaDivision.map((item: CfaData) => {
-          const uniqueDivisions = uniqBy(item.divisionData, 'id');
-          const divisionsWithAll = [
-            { name: Strings.ALL_DIVISIONS, id: 0, isSelected: false },
-            ...uniqueDivisions.map((subItem: any) => ({
-              ...subItem,
-              showDivision: false,
-              isSelected: false,
-            })),
-          ];
-          return { ...item, divisionData: divisionsWithAll };
-        });
-
-        //@ts-ignore
-        setCfaDivisionData(updatedData);
-      }
-    }, [selectedCfaDivision]);
-
-    const onChangeText = useCallback((text: string, key: string) => {
+    const onChangeText = (text: string, key: string) => {
       setNewCustomerInfo((prev) => ({
         ...prev,
         [key]: text,
       }));
-    }, []);
+    };
 
     const onValidateError = (isValid: boolean, key: string) => {
       setErrors((prev) => ({
@@ -203,86 +152,417 @@ export const AddCustomerModal = forwardRef(
       }));
     };
 
-    const onDivisionPress = (
-      item: DivisionItem,
-      index: number,
-      cfaIndex: number
-    ) => {
-      setCfaDivisionData((prevData) =>
-        prevData.map((cfa, prevCfaIndex) => {
-          if (prevCfaIndex === cfaIndex) {
-            if (item.id === 0) {
-              const updatedDivisions = cfa.divisionData.map(
-                (division: any) => ({
-                  ...division,
-                  isSelected: !item.isSelected,
-                })
-              );
-              return { ...cfa, divisionData: updatedDivisions };
-            } else {
-              const updatedDivisions = cfa.divisionData.map(
-                (division: { isSelected: any }, divIndex: number) =>
-                  divIndex === index
-                    ? { ...division, isSelected: !division.isSelected }
-                    : division
-              );
-              return { ...cfa, divisionData: updatedDivisions };
-            }
-          }
-          return cfa;
+    useEffect(() => {
+      divisionsAPI({
+        workspaceId,
+      });
+    }, []);
+
+    useEffect(() => {
+      if (modalType === MODAL_TYPES.CFA_DIVISION) {
+        if (searchedKey?.length > 2) {
+          fetchCFAsLoaction({
+            workspaceId,
+            searchKey: searchedKey,
+          });
+        } else {
+          fetchCFAsLoaction({
+            workspaceId,
+          });
+        }
+      }
+    }, [searchedKey, modalType]);
+
+    useEffect(() => {
+      if (modalType === MODAL_TYPES.SELECT_MEMBER) {
+        fetchTeamMembers({
+          workspaceId: workspaceId,
+          includeInactive: true,
+          includePendingInvites: true,
+          includeTeamCustomersMapping: true,
+        });
+      }
+    }, [modalType]);
+
+    useEffect(() => {
+      if (
+        fetchCFAsLoactionResponse.isSuccess &&
+        fetchCFAsLoactionResponse.data?.cfas
+      ) {
+        const cfasData = fetchCFAsLoactionResponse.data?.cfas;
+        setCfasData(cfasData);
+      }
+    }, [fetchCFAsLoactionResponse, searchedKey]);
+
+    useEffect(() => {
+      if (fetchTeamMembersResponse.isSuccess && fetchTeamMembersResponse.data) {
+        const teamMemberData = fetchTeamMembersResponse.data;
+        const notTheAdminData = teamMemberData?.filter(
+          (item) => item.userType !== null
+        );
+
+        if (searchedKey?.length > 2) {
+          const filteredData = notTheAdminData?.filter((teamMember) => {
+            return (
+              teamMember?.name
+                ?.toLowerCase()
+                ?.includes(searchedKey.toLowerCase()) ||
+              teamMember?.mobile?.includes(searchedKey) ||
+              teamMember?.userType
+                ?.toLowerCase()
+                ?.includes(searchedKey.toLowerCase())
+            );
+          });
+
+          setTeamMemeberData(filteredData);
+        } else {
+          setTeamMemeberData(notTheAdminData);
+        }
+      }
+    }, [fetchTeamMembersResponse, searchedKey]);
+
+    useEffect(() => {
+      if (createCustomerAPIResponse.isSuccess) {
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: Strings.CUSTOMER_ADDED,
+            responseStatus: 'Success',
+            type: ErrorVariants.SUCCESS,
+          })
+        );
+        setLoading(false);
+        setNewCustomerInfo({
+          firmName: '',
+          contactName: '',
+          mobile: '',
+          customerCode: '',
+        });
+        dispatch(updateAllSelectedItem({}));
+        setModalType(MODAL_TYPES.TEAM_MEMBER);
+      } else if (createCustomerAPIResponse.isError) {
+        setLoading(false);
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: Strings.SOMETHING_WENT_WRONG,
+            responseStatus: 'ERROR',
+            type: ErrorVariants.DANGER,
+          })
+        );
+      }
+    }, [createCustomerAPIResponse]);
+
+    useEffect(() => {
+      if (assignTeamMemberResponse.isSuccess) {
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: Strings.MEMEBER_ASSIGNED,
+            responseStatus: 'Success',
+            type: ErrorVariants.SUCCESS,
+          })
+        );
+        dispatch(updateAllSelectedItem({}));
+        dispatch(clearSelectedCfaWithDivisions());
+        setTimeout(() => {
+          setModalType(MODAL_TYPES.ADD_CUSTOMER);
+          setCfaDivisionData([]);
+          SetSelectedTeamMemberData([]);
+          //@ts-ignore
+          ref.current?.dismiss();
+          onAddCustomerPress?.();
+        }, 1000);
+      }
+    }, [assignTeamMemberResponse]);
+
+    const onDivisionPress = (cfa: Location, division: DivisionDaum) => {
+      dispatch(
+        updateSelectedCfaWithDivisions({
+          cfa,
+          division,
+          type: 'single',
         })
       );
     };
 
     const onRemovePress = (item: any) => {
-      const updatedData = cfaDivisionData.filter((cfa) => cfa?.id !== item?.id);
-      setCfaDivisionData(updatedData);
-      dispatch(updateSelectedCfaDivisionDetails(updatedData));
+      if (modalType === MODAL_TYPES.ADD_CUSTOMER) {
+        const updatedData = cfaDivisionData.filter(
+          (cfa) => cfa?.id !== item?.id
+        );
+        dispatch(removeCfaItem(item));
+        setCfaDivisionData(updatedData);
+      } else {
+        const updatedData = selectedTeamMemberData.filter(
+          (teamItem) => teamItem?.id !== item?.id
+        );
+        SetSelectedTeamMemberData(updatedData);
+      }
+      dispatch(updateAllSelectedItem(item));
     };
 
-    const onShowDivisionPress = (index: number) => {
-      setCfaDivisionData((prevCfaData) =>
-        prevCfaData.map((cfa, idx) => ({
-          ...cfa,
-          showDivision: idx === index ? !cfa.showDivision : false,
-        }))
-      );
+    const onShowDivisionPress = (item: Location) => {
+      dispatch(updateShowDivisionIdsData({ idToCheck: item.id }));
     };
 
-    const onItemPress = (id: string) => {
-      const updatedData = cfasData.map((item: any) =>
-        item.id === id ? { ...item, selected: !item.selected } : item
-      );
-      setCfasData(updatedData);
-
-      const updatedSelectedItems = updatedData.filter((item) => item.selected);
-      selectedItemsRef.current = updatedSelectedItems;
+    const onItemPress = (item: any) => {
+      dispatch(updateAllSelectedItem(item));
     };
 
     const onAssignCfaPress = () => {
-      const selectedItemsSet = new Set(
-        selectedItemsRef.current.map((item) => item.id)
-      );
-      const newItemsToAdd = selectedItemsRef.current.filter(
-        (item) => !cfaDivisionData.some((cfaItem) => cfaItem.id === item.id)
-      );
-      const updatedItems = cfaDivisionData.filter((item) =>
-        selectedItemsSet.has(item.id)
-      );
-      const finalUpdatedItems = [...updatedItems, ...newItemsToAdd];
+      if (modalType === MODAL_TYPES.CFA_DIVISION) {
+        const processedData = allSelectedItems.map(
+          (item: {
+            id: string;
+            supplierName: string;
+            fulfillmentLocationCode: string;
+          }) => {
+            return {
+              id: item.id,
+              supplierName: item.supplierName,
+              fulfillmentLocationCode: item.fulfillmentLocationCode,
+              divisionData: divisionData.divisions,
+            };
+          }
+        );
+        setCfaDivisionData(processedData);
+        dispatch(updateShowDivisionIdsData({ items: allSelectedItems }));
+        setModalType(MODAL_TYPES.ADD_CUSTOMER);
+      } else {
+        SetSelectedTeamMemberData(allSelectedItems);
+        setModalType(MODAL_TYPES.TEAM_MEMBER);
+      }
+    };
 
-      dispatch(updateSelectedCfaDivisionDetails(finalUpdatedItems));
-      setModalType(MODAL_TYPES.ADD_CUSTOMER);
+    const onAddCustomer = () => {
+      setLoading(true);
+      const newCfaData = selectedCfaDivisions.map((cfa) => ({
+        cfaCode: cfa.fulfillmentLocationCode,
+        divisionCodes: cfa.division
+          .filter((division) => division.id !== '0' && division.code !== '')
+          .map((division) => ({
+            code: division.code,
+          })),
+      }));
+
+      const customerDetails = {
+        telephone: '091' + newCustomerInfo?.mobile,
+        email: '',
+        CSTNumber: '',
+        gstin: '',
+        distributorCode: newCustomerInfo?.customerCode,
+        name: newCustomerInfo?.contactName,
+        companyName: newCustomerInfo?.firmName,
+        physicalAddress: {
+          address1: '',
+          address2: '',
+        },
+        shippingAddress: {
+          shippingAddress1: '',
+          shippingAddress2: '',
+          city: '',
+          state: '',
+          countryCode: 'IN',
+          pincode: '',
+        },
+        postalCode: '',
+        stateCode: '',
+        countryCode: 'IN',
+        cityName: '',
+        grossCreditLimit: 0,
+        creditLimitPeriod: 0,
+      };
+
+      const handleApiCall = (
+        cfaData: { cfaCode: string; divisionCodes: { code: string }[] }[]
+      ) => {
+        createCustomerAPI({
+          workspaceId: workspaceId as string,
+          body: {
+            senderWorkspaceId: workspaceId as string,
+            phone: '091' + (newCustomerInfo?.mobile || ''),
+            customerDetails,
+            cfa: cfaData,
+          },
+        });
+      };
+
+      const hasValidCfaData =
+        newCfaData.length > 0 &&
+        newCfaData.every((cfa) => cfa.divisionCodes.length > 0);
+
+      if (!showCfasDivision) {
+        if (hasValidCfaData) {
+          handleApiCall(newCfaData);
+        } else {
+          dispatch(
+            showToast({
+              canDisplay: true,
+              message: Strings.SELECT_CFAS_DIVISION,
+              responseStatus: 'ERROR',
+              type: ErrorVariants.DANGER,
+            })
+          );
+          setLoading(false);
+        }
+      } else {
+        handleApiCall([]);
+      }
+    };
+
+    const onSaveTeamMember = () => {
+      const newAssignedTeam = selectedTeamMemberData.map((member) => member.id);
+      assignTeamMember({
+        workspaceId: workspaceId,
+        customerIds: [createCustomerAPIResponse?.data?.customer?.id],
+        teamMemberIds: newAssignedTeam,
+      });
+    };
+
+    const renderComponent = () => {
+      switch (modalType) {
+        case MODAL_TYPES.ADD_CUSTOMER:
+          return (
+            <AddMemberComponent
+              onLeftPress={() => {
+                setNewCustomerInfo({
+                  firmName: '',
+                  contactName: '',
+                  mobile: '',
+                  customerCode: '',
+                });
+                setCfaDivisionData([]);
+                dispatch(updateSelectedCfaDivisionDetails([]));
+                dispatch(updateAllSelectedItem({}));
+                setModalType(MODAL_TYPES.ADD_CUSTOMER);
+                onLeftPress?.();
+              }}
+              inputs={inputs}
+              errors={errors}
+              inputRef={inputRef}
+              newCustomerInfo={newCustomerInfo}
+              onChangeText={onChangeText}
+              onValidateError={onValidateError}
+              showCfasDivision={showCfasDivision}
+              cfaDivisionData={cfaDivisionData ?? []}
+              onSelectCfaPress={() => {
+                setModalType(MODAL_TYPES.CFA_DIVISION);
+              }}
+              renderCfaItem={({ item, index }) => (
+                <CFAPreviewItem
+                  item={item}
+                  index={index}
+                  onDivisionPress={onDivisionPress}
+                  onRemovePress={onRemovePress}
+                  handleShowDivisionPress={onShowDivisionPress}
+                />
+              )}
+              onAddCustomerPress={onAddCustomer}
+              isFormValid={
+                !newCustomerInfo.contactName ||
+                !newCustomerInfo.firmName ||
+                !newCustomerInfo.customerCode ||
+                !newCustomerInfo.mobile
+              }
+              isLoading={loading}
+            />
+          );
+        case MODAL_TYPES.SELECT_MEMBER:
+          return (
+            <CFAsDivisionComponent
+              onLeftPress={() => {
+                setTeamMemeberData([]);
+                setModalType(MODAL_TYPES.TEAM_MEMBER);
+              }}
+              renderAllItem={({ item, index }) => (
+                <CfaItemView
+                  item={item}
+                  index={index}
+                  onItemPress={onItemPress}
+                  isLast={index === teamMemberData?.length - 1}
+                  type={modalType}
+                />
+              )}
+              onAssignCfaPress={onAssignCfaPress}
+              buttonText={`Assign ${allSelectedItems?.length} Members`}
+              cfasData={teamMemberData ?? []}
+              isDisabled={allSelectedItems?.length === 0}
+              modalType={modalType}
+              loaderShimmer={fetchTeamMembersResponse.isLoading}
+            />
+          );
+        case MODAL_TYPES.CFA_DIVISION:
+          return (
+            <CFAsDivisionComponent
+              onLeftPress={() => {
+                setCfasData([]);
+                setModalType(MODAL_TYPES.ADD_CUSTOMER);
+                dispatch(updateAllSelectedItem({}));
+              }}
+              renderAllItem={({ item, index }) => (
+                <CfaItemView
+                  item={item}
+                  index={index}
+                  onItemPress={onItemPress}
+                  isLast={index === cfasData?.length - 1}
+                  numberOfDivisions={divisionData?.totalRecords}
+                />
+              )}
+              onAssignCfaPress={onAssignCfaPress}
+              buttonText={`Assign ${allSelectedItems?.length} CFAs`}
+              cfasData={cfasData ?? []}
+              isDisabled={allSelectedItems?.length === 0}
+              modalType={modalType}
+              loaderShimmer={fetchCFAsLoactionResponse?.isLoading}
+            />
+          );
+        case MODAL_TYPES.TEAM_MEMBER:
+          return (
+            <TeamMemberComponent
+              selectedTeamMembersData={selectedTeamMemberData}
+              onSavePress={onSaveTeamMember}
+              renderMemberItem={({ item, index }) => (
+                <CfaItemView
+                  item={item}
+                  index={index}
+                  isLast={index === selectedTeamMemberData?.length - 1}
+                  type={modalType}
+                  requireCheckbox={false}
+                  isDisabled
+                  requireRemove
+                  onRemovePress={onRemovePress}
+                />
+              )}
+              onSelectMmeberPress={() =>
+                setModalType(MODAL_TYPES.SELECT_MEMBER)
+              }
+              isSaveDisabled={isEmpty(selectedTeamMemberData)}
+              isLoading={assignTeamMemberResponse.isLoading}
+              customerName={
+                createCustomerAPIResponse?.data &&
+                createCustomerAPIResponse?.data?.customer?.customerDetails
+                  ?.companyName
+              }
+            />
+          );
+        default:
+          return <></>;
+      }
     };
 
     return (
       <BottomSheetModalWrapper
         ref={ref}
-        snapPoints={snapPointsAfterDivision}
+        snapPoints={snapPoints}
         onBackdropPress={() => {
-          setCfaDivisionData([]);
-          dispatch(updateSelectedCfaDivisionDetails([]));
-          setModalType(MODAL_TYPES.ADD_CUSTOMER);
+          if (modalType === MODAL_TYPES.ADD_CUSTOMER) {
+            return;
+          } else {
+            setCfaDivisionData([]);
+            dispatch(updateSelectedCfaDivisionDetails([]));
+            setModalType(MODAL_TYPES.ADD_CUSTOMER);
+          }
         }}
         topInset={statusBarHeight}
         activeOffsetY={activeOffsetY}
@@ -295,86 +575,13 @@ export const AddCustomerModal = forwardRef(
         onBackAction={() => {}}
       >
         <BottomSheetView
+          key={modalType}
           style={[
             globalStyles.flex1,
             { backgroundColor: colors['lightTheme'].background },
           ]}
         >
-          <View style={[globalStyles.flex1]}>
-            {modalType === MODAL_TYPES.ADD_CUSTOMER ? (
-              <AddMemberComponent
-                onLeftPress={() => {
-                  setNewCustomerInfo({
-                    firmName: '',
-                    contactName: '',
-                    mobile: '',
-                    customerCode: '',
-                  });
-                  setCfaDivisionData([]);
-                  dispatch(updateSelectedCfaDivisionDetails([]));
-                  setModalType(MODAL_TYPES.ADD_CUSTOMER);
-                  onLeftPress?.();
-                }}
-                inputs={inputs}
-                errors={errors}
-                inputRef={inputRef}
-                newCustomerInfo={newCustomerInfo}
-                onChangeText={onChangeText}
-                onValidateError={onValidateError}
-                showCfasDivision={false}
-                temMemberData={[]}
-                onSelectTemMemberPress={() => {
-                  setModalType(MODAL_TYPES.TEAM_MEMBER);
-                }}
-                cfaDivisionData={cfaDivisionData ?? []}
-                onSelectCfaPress={() => {
-                  setModalType(MODAL_TYPES.CFA_DIVISION);
-                }}
-                renderTeamItem={() => <></>}
-                renderCfaItem={({ item, index }) => (
-                  <CFAPreviewItem
-                    item={item}
-                    index={index}
-                    onDivisionPress={onDivisionPress}
-                    onRemovePress={onRemovePress}
-                    handleShowDivisionPress={onShowDivisionPress}
-                  />
-                )}
-                onAddCustomerPress={onAddCustomerPress}
-                isFormValid={isFormValid}
-              />
-            ) : (
-              <CFAsDivisionComponent
-                onLeftPress={() => {
-                  selectedItemsRef.current = [];
-                  setModalType(MODAL_TYPES.ADD_CUSTOMER);
-                }}
-                renderAllItem={({ item, index }) => (
-                  <CfaItemView
-                    item={item}
-                    index={index}
-                    onItemPress={onItemPress}
-                    isLast={index === cfasData?.length - 1}
-                  />
-                )}
-                onAssignCfaPress={onAssignCfaPress}
-                buttonText={`Assign ${selectedItemsRef.current?.length} CFAs`}
-                onSearchClearPress={() => {
-                  isSearchingRef.current = false;
-                  fetchCFAsLoactionApi();
-                }}
-                onSearchTextChange={(text) => {
-                  if (text === '' && searchedKey === '') {
-                    fetchCFAsLoactionApi();
-                  }
-                }}
-                cfasData={cfasData ?? []}
-                isDisabled={selectedItemsRef.current?.length === 0}
-                refreshing={refreshing}
-                onRefresh={() => updateRefresh(true)}
-              />
-            )}
-          </View>
+          <View style={[globalStyles.flex1]}>{renderComponent()}</View>
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
