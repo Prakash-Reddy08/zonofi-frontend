@@ -12,6 +12,7 @@ import {
   getSelectedFilterIds,
   dispatch,
   clearAppliedFilter,
+  SortDirection,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import React, { useCallback, useEffect, useState } from 'react';
@@ -226,7 +227,12 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   useFocusEffect(
     useCallback(() => {
       return () => {
-        dispatch(clearAppliedFilter());
+        dispatch(
+          clearAppliedFilter({
+            field: 'orderDate',
+            direction: SortDirection.DESCENDING,
+          })
+        );
       };
     }, [])
   );
