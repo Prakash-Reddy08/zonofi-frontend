@@ -223,6 +223,14 @@ export const AddCustomerModal = forwardRef(
 
     useEffect(() => {
       if (createCustomerAPIResponse.isSuccess) {
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: Strings.CUSTOMER_ADDED,
+            responseStatus: 'Success',
+            type: ErrorVariants.SUCCESS,
+          })
+        );
         setLoading(false);
         setNewCustomerInfo({
           firmName: '',
@@ -232,14 +240,6 @@ export const AddCustomerModal = forwardRef(
         });
         dispatch(updateAllSelectedItem({}));
         setModalType(MODAL_TYPES.TEAM_MEMBER);
-        dispatch(
-          showToast({
-            canDisplay: true,
-            message: Strings.CUSTOMER_ADDED,
-            responseStatus: 'Success',
-            type: ErrorVariants.SUCCESS,
-          })
-        );
       } else if (createCustomerAPIResponse.isError) {
         setLoading(false);
         dispatch(
@@ -339,9 +339,11 @@ export const AddCustomerModal = forwardRef(
       setLoading(true);
       const newCfaData = selectedCfaDivisions.map((cfa) => ({
         cfaCode: cfa.fulfillmentLocationCode,
-        divisionCodes: cfa.division.map((division) => ({
-          code: division.code,
-        })),
+        divisionCodes: cfa.division
+          .filter((division) => division.id !== '0' && division.code !== '')
+          .map((division) => ({
+            code: division.code,
+          })),
       }));
 
       const customerDetails = {
@@ -386,8 +388,12 @@ export const AddCustomerModal = forwardRef(
         });
       };
 
+      const hasValidCfaData =
+        newCfaData.length > 0 &&
+        newCfaData.every((cfa) => cfa.divisionCodes.length > 0);
+
       if (!showCfasDivision) {
-        if (cfasData.length > 0) {
+        if (hasValidCfaData) {
           handleApiCall(newCfaData);
         } else {
           dispatch(
@@ -428,6 +434,7 @@ export const AddCustomerModal = forwardRef(
                 });
                 setCfaDivisionData([]);
                 dispatch(updateSelectedCfaDivisionDetails([]));
+                dispatch(updateAllSelectedItem({}));
                 setModalType(MODAL_TYPES.ADD_CUSTOMER);
                 onLeftPress?.();
               }}
