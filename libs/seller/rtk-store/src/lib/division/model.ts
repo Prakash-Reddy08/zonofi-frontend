@@ -140,6 +140,15 @@ export interface CreateHeadDivision {
   name: string;
   companyCode: string;
   code: string;
-
   id?: string;
 }
+
+export type LoaderStateKeys =
+  | 'firmLoader'
+  | 'licenseLoader'
+  | 'saveLoader'
+  | 'removeLoader'
+  | 'physicalLoader'
+  | 'shippingLoader';
+
+export type LoaderStates = Partial<Record<LoaderStateKeys, boolean>>;

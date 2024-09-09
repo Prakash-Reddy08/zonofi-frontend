@@ -3,6 +3,7 @@ import { View, TouchableOpacity } from 'react-native';
 import {
   DivisionItemView,
   SVGS,
+  Strings,
   Text,
   colors,
   globalStyles,
@@ -13,6 +14,7 @@ import {
   Location,
   useAppSelector,
   getShowDivisionIds,
+  getSelectedCfaWithDivisions,
 } from '@zonofi/seller-rtk-store';
 
 interface CFAPreviewRenderItemProps {
@@ -42,6 +44,11 @@ export const CFAPreviewItem: React.FC<CFAPreviewRenderItemProps> = ({
 }) => {
   const showDivisionDataIds = useAppSelector(getShowDivisionIds);
   const showDivision = showDivisionDataIds.includes(item?.id);
+  const selectedCfaDivisions = useAppSelector(getSelectedCfaWithDivisions);
+  const matchingItem = selectedCfaDivisions.find(
+    (cfaItem) => cfaItem.id === item.id
+  );
+  const divisionLength = matchingItem ? matchingItem.division.length : 0;
 
   const renderDivisionItems = () => (
     <>
@@ -94,21 +101,34 @@ export const CFAPreviewItem: React.FC<CFAPreviewRenderItemProps> = ({
           { backgroundColor: colors['lightTheme'].white },
         ]}
       >
-        <View style={globalStyles.flexRowAlCenter}>
-          <Icon
-            type="feather"
-            name="map-pin"
-            color={colors['lightTheme'].secondaryTextBlack}
-            size={16}
-          />
+        <View>
+          <View style={globalStyles.flexRowAlCenter}>
+            <Icon
+              type="feather"
+              name="map-pin"
+              color={colors['lightTheme'].secondaryTextBlack}
+              size={16}
+            />
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold16,
+                globalStyles.mL8,
+                { color: colors['lightTheme'].secondaryTextBlack },
+              ]}
+            >
+              {item?.supplierName}
+            </Text>
+          </View>
           <Text
             style={[
-              globalStyles.ttHovesDemiBold16,
-              globalStyles.mL8,
-              { color: colors['lightTheme'].secondaryTextBlack },
+              globalStyles.ttHovesMedium12,
+              globalStyles.mL24,
+              { color: colors['lightTheme'].textSecondary },
             ]}
           >
-            {item?.supplierName}
+            {`${divisionLength > 9 ? divisionLength : `0${divisionLength}`}/${
+              item?.divisionData?.length
+            } ${Strings.DIVISIONS}`}
           </Text>
         </View>
 

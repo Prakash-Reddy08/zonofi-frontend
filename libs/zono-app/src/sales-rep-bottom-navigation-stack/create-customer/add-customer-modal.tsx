@@ -21,6 +21,7 @@ import {
   updateSelectedCfaWithDivisions,
   removeCfaItem,
   getSelectedCfaWithDivisions,
+  clearSelectedCfaWithDivisions,
 } from '@zonofi/seller-rtk-store';
 import {
   AddMemberComponent,
@@ -263,6 +264,7 @@ export const AddCustomerModal = forwardRef(
           })
         );
         dispatch(updateAllSelectedItem({}));
+        dispatch(clearSelectedCfaWithDivisions());
         setTimeout(() => {
           setModalType(MODAL_TYPES.ADD_CUSTOMER);
           setCfaDivisionData([]);

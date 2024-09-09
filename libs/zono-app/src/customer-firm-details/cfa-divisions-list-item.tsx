@@ -1,12 +1,6 @@
 import React from 'react';
 import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
-import {
-  Text,
-  SVGS,
-  colors,
-  globalStyles,
-  Strings,
-} from '@zonofi/zono-app';
+import { Text, SVGS, colors, globalStyles, Strings } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
 import {
