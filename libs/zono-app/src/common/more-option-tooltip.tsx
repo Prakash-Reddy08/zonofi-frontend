@@ -75,16 +75,30 @@ export const MoreOptionTootlip: React.FC<Props> = ({
                   ]}
                   onPress={item?.onPress}
                 >
-                  {item.icon}
-                  <Text
-                    style={[
-                      globalStyles.mL16,
-                      globalStyles.ttHovesMedium16,
-                      { color: colors['lightTheme'].primaryTextBlack },
-                    ]}
-                  >
-                    {item.text}
-                  </Text>
+                  <View>
+                    {!!item?.extraText && (
+                      <Text
+                        style={[
+                          globalStyles.ttHovesRegular10,
+                          { color: colors['lightTheme'].primaryTextBlack },
+                        ]}
+                      >
+                        {item.extraText}
+                      </Text>
+                    )}
+                    <View style={[globalStyles.flexRowAlCenter]}>
+                      {item.icon}
+                      <Text
+                        style={[
+                          globalStyles.mL16,
+                          globalStyles.ttHovesMedium16,
+                          { color: colors['lightTheme'].primaryTextBlack },
+                        ]}
+                      >
+                        {item.text}
+                      </Text>
+                    </View>
+                  </View>
                 </TouchableOpacity>
               );
             }}

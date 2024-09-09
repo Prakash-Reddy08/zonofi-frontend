@@ -197,6 +197,7 @@ export interface ChannelDetails {
   isLockedCustomer?: boolean;
   customerInfo?: CustomerData;
   customerIsLoading?: boolean;
+  totalMessageCount?: number;
 }
 
 export interface CustomerTeam {
@@ -283,6 +284,7 @@ export interface DeleteChannelV2Request {
 
 export interface GetWhatsappTemplateRequest {
   sellerWorkspaceId: string;
+  name: string;
 }
 
 interface Component {
@@ -434,7 +436,7 @@ export interface PublishToBotRes {
   originalFileName: any;
   status: string;
   dateTimeOfImport: string;
-  importSource: OrderImportSourceEnum,
+  importSource: OrderImportSourceEnum;
   parsedOutput: string;
   mappedOutput: string;
   channelId: number;

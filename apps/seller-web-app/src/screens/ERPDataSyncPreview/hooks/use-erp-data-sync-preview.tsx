@@ -4,6 +4,8 @@ import { MasterEnum, MasterToStepperEnum } from '../model';
 import {
   ErpUploadBatchDetailsResponse,
   ListErpUploadsStatus,
+  dispatch,
+  updateAppliedFilters,
 } from '@zonofi/seller-rtk-store';
 import { ALL_ROUTES, ThemeContext } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
@@ -197,6 +199,10 @@ export const useERPDataSyncPreview = (
       );
     }
   }, [erpBatchDetailsAPIResponse]);
+
+  useEffect(() => {
+    dispatch(updateAppliedFilters());
+  }, [activeStep]);
 
   return {
     steps,

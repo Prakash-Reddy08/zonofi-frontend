@@ -274,6 +274,7 @@ export const AddCustomerThreadModal = React.forwardRef(
                 globalStyles.flexRow,
                 globalStyles.gap16,
                 globalStyles.width86,
+                globalStyles.pB16,
               ]}
             >
               {actions.map((item, index) => (

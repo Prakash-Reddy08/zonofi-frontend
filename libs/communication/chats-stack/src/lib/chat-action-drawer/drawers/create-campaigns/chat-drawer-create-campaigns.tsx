@@ -992,7 +992,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                       backgroundImage: `url(${SHARED_SVGS.WhatsAppBackground})`,
                       maxHeight: 500,
                       overflowY: 'scroll',
-                      borderRadius: 0,
+                      borderRadius: 18,
                     }}
                   >
                     <div className="bubble-container">
