@@ -7,7 +7,6 @@ import { Tooltip } from '@mui/material';
 import {
   ChatHeaderProps,
   ChatSVGS,
-  
   chatStyles,
   useGetCurrentChannelData,
 } from '../../common';
@@ -22,22 +21,24 @@ interface ChatHeaderWebProps extends ChatHeaderProps {
 export const ChatHeader: React.FC<ChatHeaderWebProps> = ({
   onOpenDetails,
   rightSection,
-  isBackShow = false
+  isBackShow = false,
 }) => {
   const { channelId, channelName, channelMembersNames, isApp, locked } =
     useGetCurrentChannelData();
 
   const goBack = () => {
-    dispatch(updateCurrentChannel(''))
-  }  
+    dispatch(updateCurrentChannel(''));
+  };
 
   return (
     <div
       className="pn-header chat-flexRowAlCenterJcSpaceBetn"
       style={{ background: theme.chat.header }}
     >
-      <div style={{...globalStyles.displayFlex}}>
-      {isBackShow && (
+      <div
+        style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
+      >
+        {isBackShow && (
           <div
             onClick={() => {
               goBack();
@@ -51,30 +52,30 @@ export const ChatHeader: React.FC<ChatHeaderWebProps> = ({
             />
           </div>
         )}
-      <div className="chat-flexRowAlCenter" onClick={onOpenDetails}>
-        <Avatar
-          id={channelId}
-          size={'small'}
-          title={channelName}
-          variant={locked?'locked': 'user'}
-        />
-        <div>
-          <div
-            className="comms-font-size-regular"
-            style={chatStyles.fontSemiBold14Primary}
-          >
-            {titleTruncate(startCase(camelCase(channelName)), 50)}
-          </div>
-          <div
-            className="comms-font-size-small"
-            style={chatStyles.fontRegular10Secondary}
-          >
-            {titleTruncate(channelMembersNames, 30)}
+        <div className="chat-flexRowAlCenter" onClick={onOpenDetails}>
+          <Avatar
+            id={channelId}
+            size={'small'}
+            title={channelName}
+            variant={locked ? 'locked' : 'user'}
+          />
+          <div>
+            <div
+              className="comms-font-size-regular"
+              style={chatStyles.fontSemiBold14Primary}
+            >
+              {titleTruncate(startCase(camelCase(channelName)), 50)}
+            </div>
+            <div
+              className="comms-font-size-small"
+              style={chatStyles.fontRegular10Secondary}
+            >
+              {titleTruncate(channelMembersNames, 30)}
+            </div>
           </div>
         </div>
       </div>
-      </div>
-            
+
       {!isApp && (
         <div className="pn-header__right">
           {rightSection}
