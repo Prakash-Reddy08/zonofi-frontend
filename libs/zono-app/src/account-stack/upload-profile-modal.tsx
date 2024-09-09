@@ -94,7 +94,7 @@ const UploadView: React.FC<UploadViewProps> = ({
         </TouchableOpacity>
         <Text
           style={[
-            globalStyles.poppinSemiBold18,
+            globalStyles.ttHovesDemiBold18,
             globalStyles.alignSelfCenter,
             { color: colors['lightTheme'].textPrimary },
           ]}
@@ -111,7 +111,7 @@ const UploadView: React.FC<UploadViewProps> = ({
         <Text
           style={[
             globalStyles.mL16,
-            globalStyles.poppinMedium16,
+            globalStyles.ttHovesMedium16,
             { color: colors['lightTheme'].lightBlack },
           ]}
         >
@@ -127,7 +127,7 @@ const UploadView: React.FC<UploadViewProps> = ({
         <Text
           style={[
             globalStyles.mL16,
-            globalStyles.poppinMedium16,
+            globalStyles.ttHovesMedium16,
             { color: colors['lightTheme'].lightBlack },
           ]}
         >

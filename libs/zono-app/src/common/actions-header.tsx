@@ -46,7 +46,7 @@ export const ActionsHeader: React.FC<ActionsHeaderProps> = ({
         )}
         <Text
           style={[
-            globalStyles.poppinSemiBold18,
+            globalStyles.ttHovesDemiBold18,
             globalStyles.mL2,
             { color: colors['lightTheme'].textFive },
           ]}

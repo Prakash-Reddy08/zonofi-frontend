@@ -115,7 +115,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
               {item?.collections?.includes(Strings.NEW.toLowerCase()) && (
                 <NewTag
                   containerStyle={globalStyles.mL12}
-                  textFontStyle={globalStyles.segoeUIBold8}
+                  textFontStyle={globalStyles.ttHovesBold8}
                 />
               )}
               {item?.promotions?.map((item) => (

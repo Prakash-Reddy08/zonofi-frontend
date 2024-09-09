@@ -39,7 +39,7 @@ export const IconWithTextButton: React.FC<IconWithTextButtonProps> = ({
       </View>
       <Text
         style={[
-          globalStyles.poppinMedium12,
+          globalStyles.ttHovesMedium12,
           globalStyles.mT4,
           { color: disabled ? colors['lightTheme'].grey : textColor },
         ]}

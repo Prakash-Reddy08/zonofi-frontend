@@ -112,7 +112,7 @@ export const ActivateMfaModalView: React.FC<ActivateMfaModalViewProps> = ({
           <View>
             <Text
               style={[
-                globalStyles.poppinRegular18,
+                globalStyles.ttHovesRegular18,
                 globalStyles.alignSelfCenter,
               ]}
             >
@@ -120,7 +120,7 @@ export const ActivateMfaModalView: React.FC<ActivateMfaModalViewProps> = ({
             </Text>
             <Text
               style={[
-                globalStyles.poppinMedium12,
+                globalStyles.ttHovesMedium12,
                 globalStyles.mB16,
                 globalStyles.mT8,
               ]}

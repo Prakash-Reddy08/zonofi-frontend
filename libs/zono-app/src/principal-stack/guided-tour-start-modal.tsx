@@ -89,7 +89,7 @@ export const GuidedTourStartModal: React.FC<GuidedTourStartModalProps> =
               />
               <Text
                 style={[
-                  globalStyles.poppinRegular14,
+                  globalStyles.ttHovesRegular14,
                   { color: colors['lightTheme'].spanishGray },
                   globalStyles.mL8,
                 ]}
@@ -100,7 +100,7 @@ export const GuidedTourStartModal: React.FC<GuidedTourStartModalProps> =
 
             <Text
               style={[
-                globalStyles.poppinMedium24,
+                globalStyles.ttHovesMedium24,
                 { color: colors['lightTheme'].textPrimary },
               ]}
             >

@@ -25,7 +25,7 @@ export const CheckBoxWithLabel: React.FC<CheckBoxWithLabel> = ({
       </Pressable>
       <Text
         style={[
-          globalStyles.poppinMedium16,
+          globalStyles.ttHovesMedium16,
           { color: colors['lightTheme'].textSecondary },
         ]}
       >

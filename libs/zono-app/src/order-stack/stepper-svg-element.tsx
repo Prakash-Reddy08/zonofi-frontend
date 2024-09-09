@@ -143,7 +143,7 @@ export const SvgStepperElement: React.FC<SvgStepperElementProps> = ({
         <View style={[globalStyles.pL16]}>
           <Text
             style={[
-              globalStyles.poppinSemiBold12,
+              globalStyles.ttHovesDemiBold12,
               { color: colors['lightTheme'].textPrimary },
             ]}
           >
@@ -151,7 +151,7 @@ export const SvgStepperElement: React.FC<SvgStepperElementProps> = ({
           </Text>
           <Text
             style={[
-              globalStyles.poppinRegular12,
+              globalStyles.ttHovesRegular10,
               globalStyles.mT2,
               { color: colors['lightTheme'].grey },
             ]}

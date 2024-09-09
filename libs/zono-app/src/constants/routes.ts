@@ -15,7 +15,6 @@ export const ZONOAPPROUTES = {
   THREADS_STACK: 'ThreadsStack',
   ONBOARDING_SCREEN: 'OnboardingScreen',
   LOGIN_SCREEN: 'LoginScreen',
-  PRINCIPAL_SELECTION_SCREEN: 'PrincipalSelectionScreen',
   OTP_SCREEN: 'OtpScreen',
   HOME_SCREEN: 'HomeScreen',
   SALES_REP_HOME_SCREEN: 'SalesRepHomeScreen',

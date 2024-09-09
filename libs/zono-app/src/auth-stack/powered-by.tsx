@@ -15,16 +15,11 @@ interface PoweredByProps {
 export const PoweredBy: React.FC<PoweredByProps> = ({
   containerStyle = globalStyles.flexColumnAlCenter,
   textStyle = [
-    UltimateConfig.APP === AppName.PHARMCONNECT
-      ? globalStyles.poppinRegular14
-      : globalStyles.ttHovesRegular12,
+    globalStyles.ttHovesRegular12,
     globalStyles.mB3,
     globalStyles.mR4,
     {
-      color:
-        UltimateConfig.APP === AppName.PHARMCONNECT
-          ? colors['lightTheme'].textPrimary
-          : colors['lightTheme'].primaryTextBlack,
+      color: colors['lightTheme'].primaryTextBlack,
     },
   ],
 }) => {
