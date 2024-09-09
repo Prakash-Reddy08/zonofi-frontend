@@ -134,56 +134,70 @@ export const FirmSection = ({
               <>
                 <View style={[globalStyles.p20, globalStyles.pB10]} key={index}>
                   {option.label === Strings.STATE ? (
-                    <View
-                      style={[
-                        globalStyles.borderWidth1,
-                        globalStyles.borderRd12,
-                        {
-                          borderColor: colors['lightTheme'].textSecondary,
-                        },
-                      ]}
-                    >
-                      <Picker
-                        enabled={!isAddressSame}
-                        selectedValue={state[option.field]}
-                        onValueChange={(itemValue) => {
-                          setFieldState((prev: any) => ({
-                            ...prev,
-                            [option.field]: itemValue,
-                          }));
-                        }}
+                    <View>
+                      <Text
                         style={[
-                          globalStyles.ttHovesMedium16,
-                          globalStyles.height50,
-                          {
-                            opacity: isAddressSame ? 0.5 : 1,
-                            color: colors['lightTheme'].secondaryTextBlack,
-                          },
+                          globalStyles.ttHovesMedium10,
+                          globalStyles.mL12,
+                          globalStyles.mB3,
+                          globalStyles.mTMinus10,
+                          { color: colors['lightTheme'].textSecondary },
                         ]}
-                        itemStyle={[
-                          globalStyles.ttHovesMedium16,
-                          {
-                            color: colors['lightTheme'].secondaryTextBlack,
-                            backgroundColor: colors['lightTheme'].white,
-                          },
-                        ]}
-                        placeholder={Strings.STATE}
                       >
-                        {statesList.map((stateItem) => (
-                          <Picker.Item
-                            key={stateItem.id}
-                            label={stateItem.name}
-                            value={stateItem.name}
-                            style={[
-                              globalStyles.ttHovesMedium16,
-                              {
-                                color: colors['lightTheme'].secondaryTextBlack,
-                                backgroundColor: colors['lightTheme'].white,
-                              },
-                            ]}
-                          />
-                        ))}
-                      </Picker>
+                        {Strings.STATE}
+                      </Text>
+                      <View
+                        style={[
+                          globalStyles.borderWidth1,
+                          globalStyles.borderRd12,
+                          {
+                            borderColor: colors['lightTheme'].textSecondary,
+                          },
+                        ]}
+                      >
+                        <Picker
+                          enabled={!isAddressSame}
+                          selectedValue={state[option.field]}
+                          onValueChange={(itemValue) => {
+                            setFieldState((prev: any) => ({
+                              ...prev,
+                              [option.field]: itemValue,
+                            }));
+                          }}
+                          style={[
+                            globalStyles.ttHovesMedium16,
+                            globalStyles.height50,
+                            {
+                              opacity: isAddressSame ? 0.5 : 1,
+                              color: colors['lightTheme'].secondaryTextBlack,
+                            },
+                          ]}
+                          itemStyle={[
+                            globalStyles.ttHovesMedium16,
+                            {
+                              color: colors['lightTheme'].secondaryTextBlack,
+                              backgroundColor: colors['lightTheme'].white,
+                            },
+                          ]}
+                          placeholder={Strings.STATE}
+                        >
+                          {statesList.map((stateItem) => (
+                            <Picker.Item
+                              key={stateItem.id}
+                              label={stateItem.name}
+                              value={stateItem.name}
+                              style={[
+                                globalStyles.ttHovesMedium16,
+                                {
+                                  color:
+                                    colors['lightTheme'].secondaryTextBlack,
+                                  backgroundColor: colors['lightTheme'].white,
+                                },
+                              ]}
+                            />
+                          ))}
+                        </Picker>
+                      </View>
                     </View>
                   ) : (
                     <AnimatedTextInput
