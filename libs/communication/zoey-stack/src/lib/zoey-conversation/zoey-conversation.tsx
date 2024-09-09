@@ -17,7 +17,6 @@ import {
   getChatActionDrawer,
   getWorkspaceId,
   getSelectedPrincipalAccount,
-  MessageType,
 } from '@zonofi/seller-rtk-store';
 import {
   PendingDraftOrders,
@@ -25,8 +24,8 @@ import {
   ChatActionSendPaymentRequest,
 } from '../zoey-pages';
 import moment from 'moment';
-import { MessagePayload } from '@zonofi/common';
-import { useMessageListCore, usePublishMessage } from '@zonofi/chats-web';
+import { MessagePayload, MessageType } from '@zonofi/common';
+import { useMessageListCore, usePublishMessage } from '@zonofi/chats-common';
 
 export const ZoeyConversation: React.FC = () => {
   const pubnub = usePubNub();

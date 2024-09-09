@@ -24,7 +24,7 @@ import {
 } from '@zonofi/comms-helpers';
 import { Hoverable } from 'react-native-web-hover';
 import { titleTruncate } from '@zonofi/common';
-import { useGetChannelDetails } from '@zonofi/chats-web';
+import { useGetChannelDetails } from '@zonofi/chats-common';
 
 export interface IChannelDetailDrawerProps {
   open: boolean;
@@ -206,7 +206,7 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
   > = {
     [ChannelDetailsTabs.ABOUT]: {
       title: 'About',
-      component: <ChannelNameAndDetails disableInput={true} />,
+      component: <ChannelNameAndDetails disableInput={false} />,
     },
     [ChannelDetailsTabs.MEDIA]: {
       title: 'Media, Links & Docs',

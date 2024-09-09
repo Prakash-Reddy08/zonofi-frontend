@@ -131,7 +131,7 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
     },
     {
       name: Strings.PAYMENTS,
-      iconName: 'PaymentsIcon',
+      iconName: 'PaymentIcon',
       onPress: () => null,
       alignment: 'col',
       textStyle: [globalStyles.ttHovesMedium14, { marginTop: -6 }],

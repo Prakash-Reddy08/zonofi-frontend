@@ -234,9 +234,8 @@ import CameraBlack from './camera-black.svg';
 import PhotoBlack from './photo-black.svg';
 import UploadBlack from './upload-black.svg';
 import InfoIconBlue from './infoIcon_blue.svg';
-import OrdersIcon from './OrdersIcon.svg';
-import PaymentsIcon from './PaymentsIcon.svg';
-import SchemesIcon from './schemesIcon.svg';
+import OrdersIcon from './orders-icon.svg';
+import SchemesIcon from './schemes-icon.svg';
 import FileBlue from './file-blue.svg';
 import GalleryBlue from './gallery-blue.svg';
 import PlusGreen from './plus-green.svg';
@@ -249,6 +248,12 @@ import TickBlack from './tick_black.svg';
 import EditBlack from './edit_black.svg';
 import CSVfile from './csv_file.svg';
 import Catalogue from './catalogue.svg';
+import ThreadGray from './thread-gray.svg';
+import AvatarGray from './avatar-gray.svg';
+import Tag from './tag.svg';
+import TagLarge from './tag-large.svg';
+import ZoAIBlue from './zoai_blue.svg';
+import PaymentCircle from './payment-circle.svg';
 
 export const SVGS = {
   CSVfile: CSVfile,
@@ -496,7 +501,6 @@ export const SVGS = {
   UploadBlack,
   InfoIconBlue,
   OrdersIcon,
-  PaymentsIcon,
   SchemesIcon,
   FileBlue,
   GalleryBlue,
@@ -506,4 +510,10 @@ export const SVGS = {
   CreateOrderSmall,
   InvoiceUploadSmall,
   GalleryBlueSmall,
+  ThreadGray,
+  AvatarGray,
+  Tag,
+  TagLarge,
+  ZoAIBlue,
+  PaymentCircle,
 };

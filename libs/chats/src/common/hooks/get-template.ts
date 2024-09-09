@@ -37,6 +37,8 @@ import {
   isWeb,
   noIntentTemplateSchema,
   NoIntentTemplate,
+  textSchema,
+  CampaignMessage,
 } from '@zonofi/common';
 import moment from 'moment';
 import { isArray, isEmpty, isUndefined } from 'lodash';
@@ -151,6 +153,16 @@ const TemplateComponentsMap: Record<TemplateKeys, TemplateComponents> = {
       text: '*₹ Price List for:* \n\n {{1}} \n\n---------------------------------------------\n*Note: Copy this message and paste in the chat box and add text “Qty:ex:10” for each product to create order.*',
     },
   ],
+  campaign: [
+    {
+      type: 'HEADER',
+      format: 'IMAGE',
+    },
+    {
+      text: '🏠 *{{1}}*\n--------------------------------------------\n*{{2}}*\n\nAmazing Offer on *{{3}}*\n\n🔥 *Hurry up !!! Get your exclusive quote today.*\n\nTeam\n*{{1}}*',
+      type: 'BODY',
+    },
+  ],
   unknown: [{ type: 'BODY', text: 'This message cannot be displayed' }],
 };
 
@@ -239,9 +251,7 @@ const TemplateButtonsMap = (
 });
 
 const TemplateTypeButtonsMap: Record<TemplateKeys, TemplateButtonKeys[]> = {
-  billed_order: isWeb()
-    ? ['view_order', 'view_invoice', 'download_invoice']
-    : ['view_order', 'view_invoice'],
+  billed_order: ['view_order', 'view_invoice', 'download_invoice'],
   order_confirmed_seller: ['upload_invoice', 'view_order'],
   order_submitted: ['view_order'],
   order_modified: ['view_order'],
@@ -253,6 +263,7 @@ const TemplateTypeButtonsMap: Record<TemplateKeys, TemplateButtonKeys[]> = {
   price_list: [],
   payment_received: ['confirm_payment', 'reject_payment'],
   unknown: [],
+  campaign: [],
 };
 
 const getTextTemplate = (text: string): MsgTemplate => {
@@ -732,6 +743,43 @@ const getListTemplateParams = (
   };
 };
 
+const getCampaignParams = (
+  data: CampaignMessage
+): Partial<Record<TemplateKeys, TemplateParams>> => {
+  return {
+    campaign: [
+      {
+        type: 'body',
+        parameters: [
+          {
+            text: data.sellerName,
+            type: 'text',
+          },
+          {
+            text: `*${data.name}*`,
+            type: 'text',
+          },
+          {
+            text: data.description,
+            type: 'text',
+          },
+        ],
+      },
+      {
+        type: 'header',
+        parameters: [
+          {
+            image: {
+              link: data.assetUrl,
+            },
+            type: 'image',
+          },
+        ],
+      },
+    ],
+  };
+};
+
 const getTemplateKey = (status: string): TemplateKeys => {
   switch (status.toLowerCase()) {
     case 'addingitems':
@@ -752,6 +800,8 @@ const getTemplateKey = (status: string): TemplateKeys => {
       return 'invoice_list';
     case MessageType.PRICE_LIST.toLowerCase():
       return 'price_list';
+    case MessageType.CAMPAIGN.toLowerCase():
+      return 'campaign';
     default:
       return 'unknown';
   }
@@ -814,9 +864,10 @@ export const useGetTemplateFromData = (
   envelope: MessageEnvelope
 ): { template: MsgTemplate; buttons: TemplateButtons[] } => {
   const { message } = envelope || {};
+
   const {
     template: originalTemplate = {},
-    text = '',
+    text: msgText = '',
     data,
     type,
     media = [],
@@ -829,6 +880,7 @@ export const useGetTemplateFromData = (
   const channel = useAppSelector(getCurrentChannel);
   const { channelName, customerId } = channel;
 
+  const text = textSchema.safeParse(msgText).success ? msgText : '';
   const msgData = data as any;
   const msgCustomerId = msgData?.inviteId || inviteId || customerId || '';
 
@@ -956,12 +1008,14 @@ export const useGetTemplateFromData = (
     );
 
     const listTemplate = getListTemplateParams(data);
+    const campaignTemplate = getCampaignParams(data);
 
     const TemplateParamsMap = {
       ...orderTemplates,
       ...invoiceTemplate,
       ...paymentTempate,
       ...listTemplate,
+      ...campaignTemplate,
       unknown: [],
     } as Record<TemplateKeys, TemplateParams>;
 

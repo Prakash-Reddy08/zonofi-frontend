@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20">
+  <g id="Group_384134" data-name="Group 384134" transform="translate(-12 -20)">
+    <rect id="Rectangle_121027" data-name="Rectangle 121027" width="20" height="20" transform="translate(12 20)" fill="none"/>
+    <path id="icons8-price_tag" d="M8.812,4a1.8,1.8,0,0,1,1.273.527l5.4,5.4a1.807,1.807,0,0,1,0,2.545l-3,3a1.8,1.8,0,0,1-2.546,0l-5.4-5.4A1.8,1.8,0,0,1,4.01,8.8V5.5A1.507,1.507,0,0,1,5.511,4Zm0,.9h-3.3a.6.6,0,0,0-.6.6V8.8a.884.884,0,0,0,.264.637l5.4,5.4a.9.9,0,0,0,1.273,0l3-3a.9.9,0,0,0,0-1.273l-5.4-5.4A.883.883,0,0,0,8.812,4.9Zm-1.8,1.2a.9.9,0,1,1-.9.9A.9.9,0,0,1,7.011,6.1Z" transform="translate(11.99 20)" fill="#758195" stroke="#758195" stroke-width="0.1"/>
+  </g>
+</svg>

@@ -9,7 +9,6 @@ import {
   getWorkspaceId,
   useAppSelector,
   useTrackEventMutation,
-  MessageType,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import uuid from 'react-native-uuid';
@@ -29,8 +28,8 @@ import {
   ChatActionSendPriceListDrawer,
 } from './drawers';
 import './chat-action-drawer.scss';
-import { ChatActionType, MessagePayload } from '@zonofi/common';
-import { usePublishMessage } from '@zonofi/chats-web';
+import { ChatActionType, MessagePayload, MessageType } from '@zonofi/common';
+import { usePublishMessage } from '@zonofi/chats-common';
 
 export const ChatActionDrawer: React.FC = () => {
   const pubnub = usePubNub();
@@ -117,13 +116,13 @@ export const ChatActionDrawer: React.FC = () => {
   };
 
   switch (type) {
-    case ChatActionType.SEND_PRICES:
-      return (
-        <ChatActionPricesDrawer
-          publishMessage={onPublishMessage}
-          suggestions={suggestions}
-        />
-      );
+    // case ChatActionType.SEND_PRICES:
+    //   return (
+    //     <ChatActionPricesDrawer
+    //       publishMessage={onPublishMessage}
+    //       suggestions={suggestions}
+    //     />
+    //   );
     case ChatActionType.SEND_INVOICES:
       return <ChatActionInvoicesDrawer publishMessage={onPublishMessage} />;
     case ChatActionType.SEND_SCHEMES:

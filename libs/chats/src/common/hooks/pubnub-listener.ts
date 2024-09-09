@@ -4,10 +4,12 @@ import {
   ChannelDetails,
   ChannelTypeEnum,
   dispatch,
+  getAllChannelsAndThreads,
   getAllMessages,
   getCurrentChannelId,
   getUnreadMesssageCount,
   removeChannel,
+  store,
   updateUnreadMessageCount,
   upsertChannel,
   upsertMessage,
@@ -29,6 +31,7 @@ import { useSetMessageStatus } from './set-message-status';
 
 export const usePubnubListener = () => {
   const pubnub = usePubNub();
+  const allChannnels = getAllChannelsAndThreads(store.getState());
   const messages = useAppSelector(getAllMessages);
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
   const loggedInUserType = useGetLoggedInUserType();
@@ -116,11 +119,19 @@ export const usePubnubListener = () => {
             updateLastVisitTimetoken(pubnub, currentChannel);
           }
 
+          const chnlDetails = allChannnels?.[channel];
+
           dispatch(
             upsertChannel({
               [channel]: {
                 latestMessage: text || type,
                 latestMessageTimeToken: timetoken as string,
+                ...(chnlDetails?.type === ChannelTypeEnum.ISSUETHREAD
+                  ? {
+                      totalMessageCount:
+                        (chnlDetails?.totalMessageCount || 0) + 1,
+                    }
+                  : {}),
               },
             })
           );

@@ -155,6 +155,9 @@ export const ConversationScreen: React.FC<
           ? distributorIssueAction()
           : ref?.current?.onCreateIssue();
         break;
+      case 'download_invoice':
+        ref?.current?.onDownloadInvoice();
+        break;
       default:
         break;
     }

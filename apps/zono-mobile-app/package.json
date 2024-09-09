@@ -95,6 +95,8 @@
     "@emoji-mart/react": "*",
     "react-content-loader": "*",
     "newrelic-react-native-agent": "*",
-    "dompurify": "*"
+    "dompurify": "*",
+    "html-react-parser": "*",
+    "react-native-share": "*"
   }
 }

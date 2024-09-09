@@ -6,6 +6,9 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
+import { ChatMobileLayout } from '../../../../chat-mobile-layout/chat-mobile-layout';
+import { TemplatePreviewBubble } from '../../create-campaigns/template-preview-bubble';
+import { PriceListItemForPayload } from '../chat-action-send-prices-drawer-new';
 
 export interface SendPriceListConfigurationBodyProps {
   onChangeDate: (val: any) => void;
@@ -13,6 +16,9 @@ export interface SendPriceListConfigurationBodyProps {
   setIsGlobal: (val: boolean) => void;
   notes: string;
   setNotes: (val: string) => void;
+  expiryDate: any;
+  selectedPriceListItem: PriceListItemForPayload[];
+  currentStep: number;
 }
 
 const instructionsOptions = [
@@ -46,7 +52,15 @@ const instructionsOptions = [
 export const SendPriceListConfigurationBody = (
   props: SendPriceListConfigurationBodyProps
 ) => {
-  const { isGlobal, setIsGlobal, notes, setNotes } = props;
+  const {
+    isGlobal,
+    setIsGlobal,
+    notes,
+    setNotes,
+    expiryDate,
+    selectedPriceListItem,
+    currentStep,
+  } = props;
   const { theme } = React.useContext(ThemeContext);
   const [instructionsValue, setInstructionsValue] = React.useState<string>();
 
@@ -57,14 +71,24 @@ export const SendPriceListConfigurationBody = (
   const onDropDownChange = (e: SelectChangeEvent<string>) => {
     setNotes(
       //@ts-ignore
-      instructionsOptions.find((item) => item.value === +e.target.value)?.label
+      e.target.value === 'Custom Instruction'
+        ? ''
+        : instructionsOptions.find((item) => item.value === +e.target.value)
+            ?.label
     );
     setInstructionsValue(e.target.value);
   };
 
   const renderLeft = () => {
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', width: '50%' }}>
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          width: '50%',
+          flex: 1,
+        }}
+      >
         <div
           style={{
             ...theme.fontConfig.semiBold,
@@ -122,7 +146,12 @@ export const SendPriceListConfigurationBody = (
             {' '}
             <div
               style={{ marginTop: 5, cursor: 'pointer' }}
-              onClick={() => setEnableExpiryDate(!enableExpirtyDate)}
+              onClick={() => {
+                if (enableExpirtyDate) {
+                  props?.onChangeDate(null);
+                }
+                setEnableExpiryDate(!enableExpirtyDate);
+              }}
             >
               <img
                 alt="check-box"
@@ -232,6 +261,14 @@ export const SendPriceListConfigurationBody = (
               return instructionsOptions.find((item) => item.value === value)
                 ?.label;
             }}
+            MenuProps={{
+              PaperProps: {
+                sx: {
+                  maxWidth: '300px',
+                  wordWrap: 'break-word',
+                },
+              },
+            }}
             onChange={(e) => {
               onDropDownChange(e);
             }}
@@ -244,6 +281,7 @@ export const SendPriceListConfigurationBody = (
                   fontSize: 14,
                   color: '#414854',
                 }}
+                sx={{ whiteSpace: 'normal', wordWrap: 'break-word' }}
               >
                 {item.label}
               </MenuItem>
@@ -275,7 +313,7 @@ export const SendPriceListConfigurationBody = (
                 cursor: 'text',
                 display: 'flex',
                 backgroundColor: 'white',
-                width: '100%',
+
                 flexDirection: 'column',
                 ...theme.fontConfig.regular,
               },
@@ -286,23 +324,41 @@ export const SendPriceListConfigurationBody = (
     );
   };
   const renderRight = () => {
-    return <></>;
+    return (
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'center',
+          padding: '32px 0px 32px 0px',
+          flex: 1,
+        }}
+        className="content-right-container"
+      >
+        <ChatMobileLayout>
+          <TemplatePreviewBubble
+            selectedPriceListItem={selectedPriceListItem}
+            expiryDate={expiryDate}
+            notes={notes}
+          />
+        </ChatMobileLayout>
+      </div>
+    );
   };
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        height: '100%',
-        flexDirection: 'row',
-        paddingTop: 24,
-        paddingLeft: '24px',
-        paddingRight: '24px',
-        background: 'white',
-      }}
-    >
-      {renderLeft()}
-      {renderRight()}
+    <div className="list-container" style={{ marginRight: '-24px' }}>
+      <div
+        style={{
+          width: '100%',
+          height: '100%',
+          overflow: 'auto',
+          display: 'flex',
+          flexDirection: 'row',
+        }}
+      >
+        {renderLeft()}
+        {renderRight()}
+      </div>
     </div>
   );
 };

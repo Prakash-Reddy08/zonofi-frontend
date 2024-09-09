@@ -74,6 +74,8 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
     useGetCfaProductsListMutation();
   const [getCustomerDetails, getCustomerDetailsResponse] =
     useLazySearchCustomerQuery();
+  const [stopFurtherPriceListSearches, setStopFurtherPriceListSearches] =
+    useState(false);
 
   const { theme } = React.useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -83,15 +85,16 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
   React.useEffect(() => {
-    searchPriceListAPI({
-      customerId: currentChannel?.customerId || '',
-      sellerWorkspaceId: currentChannel?.sellerWorkspaceId || workspaceId,
-    });
+    if (!stopFurtherPriceListSearches) {
+      searchPriceListAPI({
+        customerId: currentChannel?.customerId || '',
+        sellerWorkspaceId: currentChannel?.sellerWorkspaceId || workspaceId,
+      });
+    }
   }, []);
 
   React.useEffect(() => {
-    console.log('im trying to search', currentChannel, workspaceId);
-    if (currentStep === 1) {
+    if (currentStep === 1 && !stopFurtherPriceListSearches) {
       searchPriceListAPI({
         customerId: currentChannel?.customerId || '',
         sellerWorkspaceId: currentChannel?.sellerWorkspaceId || workspaceId,
@@ -100,6 +103,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
             item.productVariantId.toString()
           ) || [],
       });
+      setStopFurtherPriceListSearches(true);
     }
   }, [currentStep]);
 
@@ -213,6 +217,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
           ...theme.fontConfig.regular,
           fontSize: fontSize || '14px',
           color: '#1D1D22',
+          textTransform: 'capitalize',
         }}
       >
         {text}
@@ -469,7 +474,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
       setPageNo(1);
       productListApiCall();
     }
-  }, [sortDirection, appliedFilters]);
+  }, [sortDirection, appliedFilters, searchPriceListAPIResponse]);
 
   useEffect(() => {
     if (customerProductsAPIResponse.isSuccess) {
@@ -541,14 +546,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
     }
   }, [searchPriceListAPIResponse]);
 
-  useEffect(() => {
-    getCustomerDetails({
-      workspaceId: workspaceId,
-      inviteId: currentChannel.customerId,
-      includeInactive: false,
-      includeCFA: false,
-    });
-  }, []);
+
 
   const onScroll = (event) => {
     const { scrollTop, clientHeight, scrollHeight } = event.currentTarget;
@@ -560,129 +558,183 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
   };
 
   return (
-    <>
-      {currentStep === 1 && (
-        <div className="info">
-          <img alt="info" src={SHARED_SVGS.iconInfo} />
-          <span
-            style={{
-              ...theme.fontConfig.regular,
-              color: '#002966',
-              fontSize: '12px',
-            }}
-          >
-            {cfaPincodeString.cfa === '' && cfaPincodeString.pincode === '' ? (
-              `Your CFA: ${getCustomerDetailsResponse.data?.name} does not have any prior price list for the products listed below.`
-            ) : (
-              <>
-                Prices for the products below were fetched from the price list
-                combination “
-                <strong>
-                  {cfaPincodeString.pincode !== '' &&
-                    `Pin Code ${cfaPincodeString.pincode}`}
-                  {cfaPincodeString.cfa !== '' &&
-                    `, CFA: ${cfaPincodeString.cfa}`}
-                  , exclusive for {currentChannel.channelName}
-                </strong>
-                .
-              </>
-            )}
-          </span>
-        </div>
-      )}
-      <div
-        style={{
-          margin: '0px 16px',
+    <div className="list-container">
+      <CustomHeader
+        left={['heading']}
+        right={currentStep === 0 ? ['search', 'filter'] : []}
+        filter={{
+          listInputItemOptions: [ListInputItemOptions.categories],
         }}
-      >
-        <CustomHeader
-          left={['heading']}
-          right={currentStep === 0 ? ['search', 'filter'] : []}
-          filter={{
-            listInputItemOptions: [ListInputItemOptions.categories],
-          }}
-          heading={{ text: tableTtitle, fontSize: 16 }}
-          customHeight={50}
-          subHeading={{
-            text: SubTitle,
-            fontSize: 12,
-            textColor: '#676769',
-          }}
-          search={{
-            handleKeyEnter: () => {},
-            placeholderText: 'Search with Product Title',
-            onCancelSearch: () => productListApiCall(),
-          }}
-        />
-        <AppliedSmartFilterView />
-      </div>
+        heading={{ text: tableTtitle, fontSize: 16 }}
+        customHeight={50}
+        subHeading={{
+          text: SubTitle,
+          fontSize: 12,
+          textColor: '#676769',
+        }}
+        search={{
+          handleKeyEnter: () => {},
+          placeholderText: 'Search with Product Title',
+          onCancelSearch: () => productListApiCall(),
+        }}
+      />
+      <AppliedSmartFilterView />
       <div
         style={{
-          margin: '0px 16px',
+          // width: '100%',
           height: '100%',
           overflow: 'auto',
-          background: 'white',
-          marginTop: '14px',
           border: '1px solid #DFE0E0',
-          borderRadius: '6px',
+          borderRadius:'4px',
+          display: 'flex',
         }}
-        ref={containerRef}
       >
-        {customerProductsAPIResponse.isLoading && pageNo === 1 ? (
-          <div style={{ height: '100vh', display: 'flex' }}>
-            <TableSkeleton columnCount={5} />
-          </div>
-        ) : productData.length !== 0 ? (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <AllInclusiveTable
-              columns={columns}
-              data={getData()}
-              customStyles={{
-                borderTop: 'none',
-                borderBottom: '1px solid #DFE0E0',
-              }}
-              currentActiveIndex={currentStep === 1 && activeRowInput}
-              wrapperClassName={'fixActionColumn'}
-              onScrollList={onScroll}
-            />
-            {/* {customerProductsAPIResponse.isLoading && pageNo !== 1 && ( */}
-            {currentStep === 0 && (
-              <div>
-                Count : {customerProductsAPIResponse?.data?.total} , Loaded:{' '}
-                {productData?.length}{' '}
-              </div>
-            )}
-            {customerProductsAPIResponse?.data?.products.length !== 0 &&
-              currentStep === 0 && (
-                <LoadingButton
-                  onClick={() => setPageNo(pageNo + 1)}
-                  loading={customerProductsAPIResponse.isLoading}
-                  variant="outlined"
-                  sx={{ marginTop: '8px', marginBottom: '8px' }}
-                >
-                  {customerProductsAPIResponse?.isLoading
-                    ? 'Loading..'
-                    : 'Load More'}
-                </LoadingButton>
-              )}
-            {/* )} */}
-          </div>
+        {(customerProductsAPIResponse.isLoading ||
+          searchPriceListAPIResponse?.isLoading) &&
+        pageNo === 1 ? (
+          <TableSkeleton columnCount={5} />
         ) : (
-          <EmptyView
-            image={SHARED_SVGS.NoProducts}
-            minHeight={'75vh'}
-            header={'No matching orders for the applied filter.'}
+          <AllInclusiveTable
+            columns={columns}
+            data={getData()}
+            customStyles={{
+              borderTop: 'none',
+              borderBottom: '1px solid #DFE0E0',
+            }}
+            currentActiveIndex={currentStep === 1 && activeRowInput}
+            wrapperClassName={'fixActionColumn'}
+            onScrollList={onScroll}
           />
         )}
       </div>
-    </>
+    </div>
+
+    // <div
+
+    //   style={{ display: currentStep !== 2 ? 'flex' : 'none', height: '84%' }}
+    // >
+    //   {currentStep === 1 && (
+    //     <div className="info">
+    //       <img alt="info" src={SHARED_SVGS.iconInfo} />
+    //       <span
+    //         style={{
+    //           ...theme.fontConfig.regular,
+    //           color: '#002966',
+    //           fontSize: '12px',
+    //         }}
+    //       >
+    //         {cfaPincodeString.cfa === '' && cfaPincodeString.pincode === '' ? (
+    //           `Your CFA: ${getCustomerDetailsResponse.data?.name} does not have any prior price list for the products listed below.`
+    //         ) : (
+    //           <>
+    //             Prices for the products below were fetched from the price list
+    //             combination “
+    //             <strong>
+    //               {cfaPincodeString.pincode !== '' &&
+    //                 `Pin Code ${cfaPincodeString.pincode}`}
+    //               {cfaPincodeString.cfa !== '' &&
+    //                 `, CFA: ${cfaPincodeString.cfa}`}
+    //               , exclusive for {currentChannel.channelName}
+    //             </strong>
+    //             .
+    //           </>
+    //         )}
+    //       </span>
+    //     </div>
+    //   )}
+    //   <div
+    //     style={{
+    //       margin: '0px 16px',
+    //     }}
+    //   >
+    //     <CustomHeader
+    //       left={['heading']}
+    //       right={currentStep === 0 ? ['search', 'filter'] : []}
+    //       filter={{
+    //         listInputItemOptions: [ListInputItemOptions.categories],
+    //       }}
+    //       heading={{ text: tableTtitle, fontSize: 16 }}
+    //       customHeight={50}
+    //       subHeading={{
+    //         text: SubTitle,
+    //         fontSize: 12,
+    //         textColor: '#676769',
+    //       }}
+    //       search={{
+    //         handleKeyEnter: () => {},
+    //         placeholderText: 'Search with Product Title',
+    //         onCancelSearch: () => productListApiCall(),
+    //       }}
+    //     />
+    //     <AppliedSmartFilterView />
+    //   </div>
+    //   <div
+    //     style={{
+    //       margin: '0px 16px',
+    //       height: '100%',
+    //       overflow: 'auto',
+    //       background: 'white',
+    //       marginTop: '14px',
+    //       border: '1px solid #DFE0E0',
+    //       borderRadius: '6px',
+    //     }}
+    //     ref={containerRef}
+    //   >
+    //     {customerProductsAPIResponse.isLoading && pageNo === 1 ? (
+    //       <div style={{ height: '100vh', display: 'flex' }}>
+    //         <TableSkeleton columnCount={5} />
+    //       </div>
+    //     ) : productData.length !== 0 ? (
+    //       <div
+    //         style={{
+    //           display: 'flex',
+    //           flexDirection: 'column',
+    //           alignItems: 'center',
+    //           justifyContent: 'center',
+    //         }}
+    //       >
+    //         <AllInclusiveTable
+    //           columns={columns}
+    //           data={getData()}
+    //           customStyles={{
+    //             borderTop: 'none',
+    //             borderBottom: '1px solid #DFE0E0',
+    //           }}
+    //           currentActiveIndex={currentStep === 1 && activeRowInput}
+    //           wrapperClassName={'fixActionColumn'}
+    //           onScrollList={onScroll}
+    //         />
+    //         {/* {customerProductsAPIResponse.isLoading && pageNo !== 1 && ( */}
+    //         {currentStep === 0 && (
+    //           <div>
+    //             Count : {customerProductsAPIResponse?.data?.total} , Loaded:{' '}
+    //             {productData?.length}{' '}
+    //           </div>
+    //         )}
+    //         {customerProductsAPIResponse?.data?.products.length !== 0 &&
+    //           currentStep === 0 && (
+    //             <LoadingButton
+    //               onClick={() => setPageNo(pageNo + 1)}
+    //               loading={customerProductsAPIResponse.isLoading}
+    //               variant="outlined"
+    //               sx={{ marginTop: '8px', marginBottom: '8px' }}
+    //             >
+    //               {customerProductsAPIResponse?.isLoading
+    //                 ? 'Loading..'
+    //                 : 'Load More'}
+    //             </LoadingButton>
+    //           )}
+    //         {/* )} */}
+    //       </div>
+    //     ) : (
+    //       <EmptyView
+    //         image={SHARED_SVGS.NoProducts}
+    //         minHeight={'75vh'}
+    //         header={'No matching orders for the applied filter.'}
+    //       />
+    //     )}
+    //   </div>
+    // </div>
   );
 }
 

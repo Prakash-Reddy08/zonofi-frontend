@@ -318,6 +318,7 @@ export interface CustomerCfaReportRequest {
   customerIds?: string[];
   slot?: string;
   searchKey?: string;
+  dispatchFilters?: boolean;
 }
 
 export interface DateSelectionRange {
@@ -425,6 +426,14 @@ export interface LedgerSummaryReportsResponse {
   data: Records[];
 }
 
+export interface OrderSummaryReportDownloadReq {
+  body: {
+    sellerWorkspaceId: string;
+    // "2023-06-26"
+    startDate: string;
+    endDate: string;
+  };
+}
 
 export enum ReportModule {
   CUSTOMER_CFA_REPORT = 'Customer Cfa Report',
@@ -432,17 +441,17 @@ export enum ReportModule {
 
 export enum FrequencyEnum {
   SELECT = 'Select',
-  DAILY = "Daily",
-  WEEKLY = "Weekly",
-  MONTHLY = "Monthly",
+  DAILY = 'Daily',
+  WEEKLY = 'Weekly',
+  MONTHLY = 'Monthly',
 }
 
 export enum Days {
-  SUNDAY = 'Sunday', 
-  MONDAY = 'Monday', 
-  TUSEDAY = 'Tuesday', 
-  WEDNESDAY = 'Wednesday', 
-  THURSDAY = 'Thursday', 
+  SUNDAY = 'Sunday',
+  MONDAY = 'Monday',
+  TUSEDAY = 'Tuesday',
+  WEDNESDAY = 'Wednesday',
+  THURSDAY = 'Thursday',
   FRIDAY = 'Friday',
-  SATURDAY =  'Saturday',
+  SATURDAY = 'Saturday',
 }

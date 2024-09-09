@@ -95,6 +95,7 @@ export const ModalWrapper = forwardRef(
             </Text>
           </View>
           <TouchableOpacity
+            activeOpacity={0.7}
             style={[globalStyles.pV22, globalStyles.pL8, { width: width / 4 }]}
             onPress={onActionPress}
           >
@@ -129,7 +130,7 @@ export const ModalWrapper = forwardRef(
                 globalStyles.mT10,
               ]}
             >
-              <TouchableOpacity onPress={onLeftPress}>
+              <TouchableOpacity activeOpacity={0.7} onPress={onLeftPress}>
                 <Text
                   style={[
                     globalStyles.ttHovesDemiBold16,
@@ -159,7 +160,10 @@ export const ModalWrapper = forwardRef(
                       style={[globalStyles.mR10]}
                     />
                   ) : (
-                    <TouchableOpacity onPress={onRightPress}>
+                    <TouchableOpacity
+                      activeOpacity={0.7}
+                      onPress={onRightPress}
+                    >
                       <Text
                         style={[
                           globalStyles.ttHovesDemiBold16,
