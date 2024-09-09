@@ -155,7 +155,9 @@ export const divisionSlice = createSlice({
       action: PayloadAction<{ items?: Location[]; idToCheck?: string }>
     ) => {
       if (action.payload.items) {
-        state.showDivisionDataIds = action.payload.items.map((item) => item.id);
+        const newIds = action.payload.items.map((item) => item.id);
+        const uniqueIds = new Set([...state.showDivisionDataIds, ...newIds]);
+        state.showDivisionDataIds = Array.from(uniqueIds);
       }
 
       if (action.payload.idToCheck) {
