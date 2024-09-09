@@ -15,6 +15,7 @@ import { MessageInput } from '../message-input';
 interface ConversationWebProps extends ConversationProps {
   headerRightSection: JSX.Element;
   handleUploadMedia: (onSuccess: (files: FileUploadOutput[]) => void) => void;
+  isBackShow?: boolean;
   onCustomerLocked: () => void;
 }
 
@@ -24,12 +25,14 @@ export const Conversation: React.FC<ConversationWebProps> = ({
   navigateToIssueThread,
   handleUploadMedia,
   onCustomerLocked,
+  isBackShow
 }) => {
   const location = useLocation();
   const entityIsChannels = location.pathname.split('/')[2] === 'communication';
   const entityName = entityIsChannels ? 'Channel' : 'Thread';
 
   const { channelId, hideInput, isApp } = useGetCurrentChannelData();
+
 
   return isEmpty(channelId) ? (
     <div
@@ -54,6 +57,7 @@ export const Conversation: React.FC<ConversationWebProps> = ({
       <ChatHeader
         onOpenDetails={onOpenDetails}
         rightSection={headerRightSection}
+        isBackShow={isBackShow}
       />
       <MessageList
         isAppChannel={isApp}

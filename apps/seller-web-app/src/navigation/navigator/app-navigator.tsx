@@ -253,9 +253,9 @@ const AppNavigator: React.FC = () => {
 
   console.log(isMobileDevice(), 'isMobileDevice');
 
-  if (isMobileDevice()) {
-    return <MobileWarningScreen />;
-  }
+  // if (isMobileDevice()) {
+  //   return <MobileWarningScreen />;
+  // }
 
   return (
     <>

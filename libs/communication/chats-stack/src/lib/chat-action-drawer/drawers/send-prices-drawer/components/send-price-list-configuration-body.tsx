@@ -262,7 +262,12 @@ export const SendPriceListConfigurationBody = (
                 ?.label;
             }}
             MenuProps={{
-              sx: {},
+              PaperProps: {
+                sx: {
+                  maxWidth: '300px',
+                  wordWrap: 'break-word',
+                },
+              },
             }}
             onChange={(e) => {
               onDropDownChange(e);
@@ -276,6 +281,7 @@ export const SendPriceListConfigurationBody = (
                   fontSize: 14,
                   color: '#414854',
                 }}
+                sx={{ whiteSpace: 'normal', wordWrap: 'break-word' }}
               >
                 {item.label}
               </MenuItem>
@@ -340,7 +346,7 @@ export const SendPriceListConfigurationBody = (
   };
 
   return (
-    <div className="list-container">
+    <div className="list-container" style={{ marginRight: '-24px' }}>
       <div
         style={{
           width: '100%',
