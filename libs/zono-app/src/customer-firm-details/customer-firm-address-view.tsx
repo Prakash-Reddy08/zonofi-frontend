@@ -258,6 +258,7 @@ export const CustomerFirmAddressView: React.FC<
   ];
 
   const onSaveDetails = (updatedData: any, title: string) => {
+    let addressData;
     if (title === Strings.PHYSICAL_ADDRESS) {
       dispatch(
         updateShowLoaderState({
@@ -268,8 +269,11 @@ export const CustomerFirmAddressView: React.FC<
       const selectedState = statesList.find(
         (state) => state.name === updatedData.state
       );
-      setPhysicalAddressState((prevState) => ({
-        ...prevState,
+      const mainShippingAddress = {
+        address1: getSellerCustomer?.shippingAddress?.shippingAddress1,
+        address2: getSellerCustomer?.shippingAddress?.shippingAddress2,
+      };
+      addressData = {
         address: updatedData.address,
         postcode: updatedData.postcode,
         city: updatedData.city,
@@ -280,7 +284,15 @@ export const CustomerFirmAddressView: React.FC<
           address2: updatedData.physicalAddress.address2,
         },
         stateCode: selectedState.stateCode,
-      }));
+        physicalShippingAddress: {
+          address1: mainShippingAddress?.address1 || '',
+          address2: mainShippingAddress?.address2 || '',
+        },
+        shippingAddress: formatAddress(mainShippingAddress) || '',
+        shippingPostcode: getSellerCustomer?.shippingAddress?.pincode || '',
+        shippingCity: getSellerCustomer?.shippingAddress?.city || '',
+        shippingState: getSellerCustomer?.shippingAddress?.state || '',
+      };
     } else if (title === Strings.SHIPPING_ADDRESS) {
       dispatch(
         updateShowLoaderState({
@@ -291,24 +303,31 @@ export const CustomerFirmAddressView: React.FC<
       const selectedState = statesList.find(
         (state) => state.name === updatedData.state
       );
-      setShippingAddressState((prevState) => ({
-        ...prevState,
+
+      addressData = {
+        physicalAddress: {
+          address1: getSellerCustomer?.physicalAddress?.address1 || '',
+          address2: getSellerCustomer?.physicalAddress?.address2 || '',
+        },
+        address: formatAddress(getSellerCustomer?.physicalAddress) || '',
+        postcode: getSellerCustomer?.postalCode || '',
+        city: getSellerCustomer?.cityName || '',
+        state: getSellerCustomer?.stateDetails.name || '',
+        country: 'India',
         shippingAddress: updatedData.shippingAddress,
         shippingPostcode: updatedData.shippingPostcode,
         shippingCity: updatedData.shippingCity,
         shippingState: updatedData.state,
-        country: 'India',
         physicalShippingAddress: {
           address1: updatedData.physicalShippingAddress.address1,
           address2: updatedData.physicalShippingAddress.address2,
         },
         stateCode: selectedState.stateCode,
-      }));
+      };
     }
 
     onAddressSaveDetails?.({
-      ...physicalAddressState,
-      ...shippingAddressState,
+      ...addressData,
     });
   };
 
