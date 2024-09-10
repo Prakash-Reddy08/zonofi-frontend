@@ -496,6 +496,9 @@ export type OrderStackParamList = {
   };
   TrackPODetailsScreen: { id: string };
   ReorderSuccessScreen: { skuCount: string };
+  OrderTagAssignScreen: {
+    dateRange: DateRange;
+  };
 };
 
 /**
