@@ -52,7 +52,6 @@ interface reportData {
   reportsData: any[];
 }
 
-
 export interface TostMsg {
   toast: boolean;
   toastType: ToastType;
@@ -95,10 +94,9 @@ interface ReportDataHookReturnInterface {
   setSelectedSchedule: (val: Scheduler | undefined) => void;
   setSuccessModal: React.Dispatch<successModal>;
   successModal: successModal;
-  setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>
-  toastMsg: TostMsg
+  setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>;
+  toastMsg: TostMsg;
 }
-
 
 export function useReportsDataHook(
   props: IReportsDataHookProps
@@ -115,7 +113,7 @@ export function useReportsDataHook(
 
   const workSpaceId = useAppSelector(getWorkspaceId);
 
-  const [sortBy, setSortBy] = useState('orderDate');
+  const [sortBy, setSortBy] = useState('orderdate');
   const [sortDirection, setSortDirection] = useState('DESC');
   const [showSearchCard, setShowSearchCard] = useState(true);
 
@@ -206,14 +204,18 @@ export function useReportsDataHook(
       sellerWorkspaceId: workSpaceId,
       pageSize: pageSize,
       pageNumber: pageNo,
-      sortBy: sortBy,
       dispatchFilters:
         _.isEmpty(getSelectedIds(ListInputItemOptions.tags)) &&
         _.isEmpty(getSelectedIds(ListInputItemOptions.cfaCustomers)),
       ...(type === 'search' || type === 'keyEnter'
         ? { searchKey: searchText }
         : {}),
-      sortDirection: sortDirection,
+      orderBy: [
+        {
+          column: sortBy,
+          order: sortDirection,
+        },
+      ],
       ...(additionalPayloadParams ? { ...additionalPayloadParams } : {}),
       slot:
         getSelectedIds(ListInputItemOptions.tags)[0] === '1'
