@@ -56,6 +56,7 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
   const { theme } = React.useContext(ThemeContext);
   const [openModal, setOpenModal] = React.useState(false);
   const [copied, setCopied] = React.useState(false);
+  const [hovered, setHovered] = React.useState(false);
   const [selectedTab, setSelectedTab] = React.useState(0);
   const [tagsList, setTagsList] = React.useState<FilterOption[]>([]);
   const [teamsList, setTeamsList] = React.useState<FilterOption[]>([]);
@@ -77,9 +78,12 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
 
   const client_base_url = getConfigValue('APP_ENDPOINT');
   const wapp_platform_number = getConfigValue('WAPP_PLATFORM_NUMBER');
-  const invite_url = `${client_base_url}/wa-invite?wa=${encodeURIComponent(
+  // const invite_url = `${client_base_url}/wa-invite?wa=${encodeURIComponent(
+  //   wapp_platform_number || ''
+  // )}&token=${token}`;
+  const invite_url = `https://api.whatsapp.com/send/?phone=${encodeURIComponent(
     wapp_platform_number || ''
-  )}&token=${token}`;
+  )}&text=hi`;
 
   const onClick = () => {
     dispatch(openZoeyDrawer());
@@ -372,7 +376,7 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
                 begin using WhatsApp for placing orders.
               </span>
             </div>
-            <div
+            {/* <div
               className="threads-wapp-invite-modal-section-2"
               onClick={() =>
                 window.open('https://web.whatsapp.com/', '_blank').focus()
@@ -401,10 +405,33 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
                   customers.
                 </span>
               </div>
-            </div>
-            <div className="threads-wapp-invite-modal-section-3">
+            </div> */}
+            <div
+              className="threads-wapp-invite-modal-section-3"
+              onClick={() => {
+                trackEventAPI({
+                  eventType: TrackEventType.WAPP_INVITE_SHARED,
+                });
+                navigator.clipboard.writeText(invite_url || '');
+                setCopied(true);
+              }}
+              onMouseEnter={() => setHovered(true)}
+              onMouseLeave={() => setHovered(false)}
+            >
               <div>
-                <img src={SHARED_SVGS.InviteLinkIcon} width={26} height={26} />
+                <CustomSvg
+                  colors={
+                    hovered
+                      ? {
+                          fill: '#4481b4',
+                          stroke: '4481b4',
+                        }
+                      : {}
+                  }
+                  svg={SHARED_SVGS.InviteLinkIconComponent}
+                  width={26}
+                  height={26}
+                />
               </div>
               <div className="invite-modal-section-3-text">
                 <span
@@ -438,13 +465,6 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
                     width={30}
                     height={30}
                     className="wapp-invite-modal-link-copy"
-                    onClick={() => {
-                      trackEventAPI({
-                        eventType: TrackEventType.WAPP_INVITE_SHARED,
-                      });
-                      navigator.clipboard.writeText(invite_url || '');
-                      setCopied(true);
-                    }}
                   />
                 )}
               </div>
