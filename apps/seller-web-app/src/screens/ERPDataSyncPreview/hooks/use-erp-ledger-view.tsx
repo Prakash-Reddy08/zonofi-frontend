@@ -65,8 +65,16 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
       uploadBatchId,
       body: Object.keys(editedRecords)?.map((key) => {
         const value = editedRecords[key];
+        const mapping_status =
+          value?.mapping_status === 'NEW'
+            ? 'MANUALLY_MAPPED'
+            : value?.mapping_status;
         return {
           id: value?.id,
+          transactionReferenceCode: value?.transactionReferenceCode,
+          mapping_status: mapping_status,
+          mapping_criteria: value?.mapping_criteria,
+          mapping_selected: value?.mapping_selected,
           toBeProcessed: value?.toBeProcessed,
         };
       }),
@@ -77,9 +85,9 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
   };
 
   const verifyAndUpdate = (editedRecord: BulkImportDataRecord) => {
-    const originalRecord = getLedgerPreviewAPIResponse?.data?.records?.filter(
+    const originalRecord = getLedgerPreviewAPIResponse?.data?.records?.find(
       (i) => i?.id === editedRecord?.id
-    )?.[0];
+    );
     const isEdited =
       originalRecord?.toBeProcessed !== editedRecord?.toBeProcessed ||
       originalRecord?.mapping_selected !== editedRecord?.mapping_selected ||
@@ -100,7 +108,34 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
   };
 
   const onSelectLedger = (selectedLedger: PaymentList) => {
-    console.log('selectedLedger: ', selectedLedger);
+
+    let temp = { ...openPaymentListDrawer?.editingRecord };
+
+    const newSuggestedLedger = {
+      customer_name: selectedLedger?.customerName,
+      transactionReferenceCode: selectedLedger?.paymentRefCode,
+      transaction_Amount: selectedLedger?.amountPaid,
+    };
+    temp = {
+      ...temp,
+      original_mapping_status: temp?.mapping_status,
+      mapping_status: 'MAPPING_FOUND',
+      mapping_criteria: {
+        criteria: null,
+      },
+      mapping_selected: selectedLedger?.paymentRefCode?.toString(),
+      mapping_suggested: [
+        ...(temp?.mapping_suggested || []),
+        { ...newSuggestedLedger },
+      ],
+    };
+
+    verifyAndUpdate(temp);
+
+    setOpenPaymentListDrawer({
+      open: false,
+      editingRecord: null,
+    });
   };
 
   const onSelectCreateNew = (recordToUpdate: BulkImportDataRecord) => {
@@ -244,7 +279,7 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
               })
           }
           onSelectOption={(option) => {
-            onSelectRecommendedPayment(option?.id, item);
+            onSelectRecommendedPayment(option?.text1, item);
           }}
           hideAvatar={true}
           showCreateNew={true}
@@ -267,7 +302,7 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
                     item?.mapping_selected
                 )
                 ?.map((option) => ({
-                  id: option?.productId?.toString(),
+                  id: option?.transactionReferenceCode?.toString(),
                   text1: option?.transactionReferenceCode ?? '-',
                   text2:
                     `Amt: ${getFormattedAmount(option?.transaction_Amount)}` ??
@@ -301,7 +336,9 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
 
       if (item?.mapping_selected && item?.mapping_selected?.length !== 0) {
         isMapped = true;
-        mappedTo = item?.mapping_suggested?.[0];
+        mappedTo = item?.mapping_suggested?.filter(
+          (i) => i?.transactionReferenceCode === item?.mapping_selected
+        )?.[0];
       }
 
       return {
