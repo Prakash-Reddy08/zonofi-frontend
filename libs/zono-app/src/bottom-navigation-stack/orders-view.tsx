@@ -28,15 +28,18 @@ import { SVGS } from '../assets';
 import { FlashList } from '@shopify/flash-list/src';
 import { Strings, ZONOAPPROUTES } from '../constants';
 import { useFocusEffect, useRoute } from '@react-navigation/native';
-
+import { DateRange } from '../types';
 interface OrdersViewProps {
   navigate: (orderId: string, customerId?: string) => void;
-  dateRange: any;
+  dateRange: DateRange;
   paddingTop?: number;
   setDatesChanged?: (val: boolean) => void;
   datesChanged?: boolean;
   headerTransparentOnScroll?: RNAnimated.Value;
   parentScreenType?: string;
+  isEdit?: boolean;
+  selectedIds?: string[];
+  isAssignTag?: boolean;
 }
 const AnimatedFlashList = RNAnimated.createAnimatedComponent(FlashList);
 export const OrdersView: React.FC<OrdersViewProps> = ({
@@ -47,9 +50,11 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   paddingTop = 0,
   headerTransparentOnScroll,
   parentScreenType,
+  isEdit = false,
+  selectedIds = [],
+  isAssignTag = false,
 }) => {
   const [refreshing, setRefreshing] = React.useState(false);
-
   const onRefresh = React.useCallback(() => {
     setRefreshing(true);
     setTimeout(() => {
@@ -72,7 +77,6 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     invoices: OrderInvoice[];
     refNumber: string;
   }>();
-
   const downloadInvoiceModalRef = React.useRef<BottomSheetModal>(null);
   const showInvoiceDownloadModal = React.useCallback(() => {
     downloadInvoiceModalRef?.current?.present();
@@ -82,9 +86,10 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
 
   const customerId = React.useMemo(
     () =>
-      routes.name === ZONOAPPROUTES.DAYBOOK_SCREEN
+      routes.name === ZONOAPPROUTES.DAYBOOK_SCREEN ||
+      routes.name === ZONOAPPROUTES.ORDER_TAG_ASSIGN_SCREEN
         ? ''
-        : selectedPrincipal.inviteId || workspaceId,
+        : selectedPrincipal?.inviteId || workspaceId,
     [routes, selectedPrincipal, workspaceId]
   );
 
@@ -98,9 +103,10 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
 
   const customerWorkspaceId = React.useMemo(
     () =>
-      routes.name === ZONOAPPROUTES.DAYBOOK_SCREEN
+      routes.name === ZONOAPPROUTES.DAYBOOK_SCREEN ||
+      routes.name === ZONOAPPROUTES.ORDER_TAG_ASSIGN_SCREEN
         ? ''
-        : selectedPrincipal.workspaceId,
+        : selectedPrincipal?.workspaceId,
     [routes, selectedPrincipal]
   );
 
@@ -222,19 +228,21 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
       },
     });
     setDatesChanged?.(false);
-  }, [appliedFilters, pageNo, dateRange.startDate, dateRange.endDate]);
+  }, [appliedFilters, pageNo, dateRange?.startDate, dateRange?.endDate]);
 
   useFocusEffect(
     useCallback(() => {
       return () => {
-        dispatch(
-          clearAppliedFilter({
-            field: 'orderDate',
-            direction: SortDirection.DESCENDING,
-          })
-        );
+        if (!isAssignTag) {
+          dispatch(
+            clearAppliedFilter({
+              field: 'orderDate',
+              direction: SortDirection.DESCENDING,
+            })
+          );
+        }
       };
-    }, [])
+    }, [isAssignTag])
   );
 
   const onOrderDownload = (item: OrderData) => {
@@ -246,18 +254,23 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     showInvoiceDownloadModal();
   };
 
-  const renderItem = React.useCallback(({ item }: { item: OrderData }) => {
-    return (
-      <LatestOrderCard
-        orderItem={item}
-        onPress={navigate}
-        isLatest={false}
-        onDownloadPress={() => onOrderDownload(item)}
-        containerStyles={[globalStyles.pV12, globalStyles.mV4]}
-        isShowCustomerName={parentScreenType === ZONOAPPROUTES.DAYBOOK_SCREEN}
-      />
-    );
-  }, []);
+  const renderItem = React.useCallback(
+    ({ item }: { item: OrderData }) => {
+      return (
+        <LatestOrderCard
+          orderItem={item}
+          onPress={navigate}
+          isLatest={false}
+          onDownloadPress={() => onOrderDownload(item)}
+          containerStyles={[globalStyles.pV12, globalStyles.mV4]}
+          isShowCustomerName={parentScreenType === ZONOAPPROUTES.DAYBOOK_SCREEN}
+          selectedIds={selectedIds}
+          isSelectable={isEdit}
+        />
+      );
+    },
+    [selectedIds]
+  );
 
   return pageNo === 1 && config?.loading ? (
     <ListShimmerLoader paddingTop={paddingTop} />
@@ -303,6 +316,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
           refreshControl={
             <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
           }
+          extraData={selectedIds}
         />
       ) : (
         <FlashList
@@ -330,6 +344,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
           refreshControl={
             <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
           }
+          extraData={selectedIds}
         />
       )}
       {/* <InvoiceDownloadModal
