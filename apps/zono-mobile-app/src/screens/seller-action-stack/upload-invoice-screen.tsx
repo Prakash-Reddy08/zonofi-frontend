@@ -275,10 +275,12 @@ export const UploadInvoiceScreen: React.FC<
         mimeType: item?.type,
         subType: 'invoice_copy',
         sequenceNo: (index + 1).toString(),
-      }).unwrap().catch(() => {
-        setUploadButtonLoading(false)
-        errorOccured = true;
-      });
+      })
+        .unwrap()
+        .catch(() => {
+          setUploadButtonLoading(false);
+          errorOccured = true;
+        });
 
       if (response?.presignedUrl) {
         const presignedUrl = response.presignedUrl;
@@ -523,6 +525,7 @@ export const UploadInvoiceScreen: React.FC<
         <DocumentView
           item={item}
           key={index}
+          showViewText={false}
           onCrossPress={() => onRemoveUploadFile(index)}
         />
       ))}

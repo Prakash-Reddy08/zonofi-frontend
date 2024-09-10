@@ -27,6 +27,7 @@ export const MoreOptionTootlip: React.FC<Props> = ({
   onClose,
   top,
   left,
+  right,
   tooltipItems,
 }) => {
   return (
@@ -53,7 +54,7 @@ export const MoreOptionTootlip: React.FC<Props> = ({
             {
               backgroundColor: colors['lightTheme'].white,
               top: top || 60,
-              right: 10,
+              right: right || 10,
               maxWidth: ACTUAL_WIDTH * 0.8,
             },
           ]}
@@ -76,10 +77,11 @@ export const MoreOptionTootlip: React.FC<Props> = ({
                   ]}
                   onPress={item?.onPress}
                 >
-                  <View>
+                  <View style={[globalStyles.gap4]}>
                     {!!item?.extraText && (
                       <Text
                         style={[
+                          item?.extraTextStyle,
                           globalStyles.ttHovesRegular10,
                           { color: colors['lightTheme'].primaryTextBlack },
                         ]}
