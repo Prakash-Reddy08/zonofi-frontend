@@ -106,7 +106,7 @@ export interface DivisionDaum {
   code: string;
   workspaceId?: string;
   isDefault?: boolean;
-  isActive?: boolean;
+  isActive: boolean;
   createdDate?: string;
   updatedDate?: string;
   isAssignedToCustomer?: boolean;

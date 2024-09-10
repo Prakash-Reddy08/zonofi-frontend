@@ -1,11 +1,8 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import {
-  CustomerSearchCFA,
-  DivisionDaum,
-  DivisionResponse,
-  Location,
-} from '@zonofi/seller-rtk-store';
+import { DivisionResponse } from './model';
+import { DivisionDaum, Location } from '../cfa';
+import { CustomerSearchCFA } from '../customers';
 
 export const DIVISION_FEATURE_KEY = 'divisionData';
 
@@ -42,7 +39,18 @@ export const divisionSlice = createSlice({
       state.divisionListData = {
         ...action.payload,
         divisions: [
-          { id: '0', name: 'All Division', code: '' },
+          {
+            id: '0',
+            name: 'All Division',
+            code: '',
+            workspaceId: '',
+            isDefault: false,
+            createdDate: null,
+            updatedDate: null,
+            headDivisionId: undefined,
+            stateId: undefined,
+            numberOfCustomer: 0,
+          },
           ...action.payload.divisions,
         ],
       };
@@ -56,7 +64,7 @@ export const divisionSlice = createSlice({
         type: 'single' | 'batch';
       }>
     ) {
-      const { cfa, division, cfaList, type } = action.payload;
+      const { cfa, division, cfaList, type } = action.payload || {};
 
       if (type === 'batch' && cfaList) {
         cfaList.forEach((batchCfa) => {
