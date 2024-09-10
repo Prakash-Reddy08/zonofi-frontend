@@ -223,15 +223,6 @@ export const AddCustomerModal = forwardRef(
 
     useEffect(() => {
       if (createCustomerAPIResponse.isSuccess) {
-        setLoading(false);
-        setNewCustomerInfo({
-          firmName: '',
-          contactName: '',
-          mobile: '',
-          customerCode: '',
-        });
-        dispatch(updateAllSelectedItem({}));
-        setModalType(MODAL_TYPES.TEAM_MEMBER);
         dispatch(
           showToast({
             canDisplay: true,
@@ -240,6 +231,17 @@ export const AddCustomerModal = forwardRef(
             type: ErrorVariants.SUCCESS,
           })
         );
+        setTimeout(() => {
+          setLoading(false);
+          setNewCustomerInfo({
+            firmName: '',
+            contactName: '',
+            mobile: '',
+            customerCode: '',
+          });
+          dispatch(updateAllSelectedItem({}));
+          setModalType(MODAL_TYPES.TEAM_MEMBER);
+        }, 1000);
       } else if (createCustomerAPIResponse.isError) {
         setLoading(false);
         dispatch(
@@ -266,7 +268,6 @@ export const AddCustomerModal = forwardRef(
         dispatch(updateAllSelectedItem({}));
         dispatch(clearSelectedCfaWithDivisions());
         setTimeout(() => {
-          setModalType(MODAL_TYPES.ADD_CUSTOMER);
           setCfaDivisionData([]);
           SetSelectedTeamMemberData([]);
           //@ts-ignore
@@ -280,6 +281,7 @@ export const AddCustomerModal = forwardRef(
               type: ErrorVariants.SUCCESS,
             })
           );
+          setModalType(MODAL_TYPES.ADD_CUSTOMER);
         }, 1000);
       }
     }, [assignTeamMemberResponse]);
