@@ -4,6 +4,7 @@ import {
   BulkRecordMappingStatus,
   ERPMappingSuggested,
   ErrorVariants,
+  PaymentList,
   dispatch,
   getAppliedFilters,
   getSearchKey,
@@ -98,7 +99,9 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
     }
   };
 
-  const onSelectLedger = (selectedLedger) => {};
+  const onSelectLedger = (selectedLedger: PaymentList) => {
+    console.log('selectedLedger: ', selectedLedger);
+  };
 
   const onSelectCreateNew = (recordToUpdate: BulkImportDataRecord) => {
     let temp = recordToUpdate;
@@ -139,23 +142,21 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
 
   const getMappingBasedOnText = (key: string) => {
     const getKey = () => {
-      let res = '';
-      typeof key === 'string' &&
-        key?.split(',')?.forEach((i) => {
-          switch (i) {
+      let res = key
+        ?.split(',')
+        ?.map((i) => {
+          switch (i?.replace(/ /g, '')) {
             case 'AMOUNT':
-              res += 'Amount';
-              break;
+              return 'Amount';
             case 'CUSTOMER_NAME':
-              res += 'Customer Name';
-              break;
+              return 'Customer Name';
             case 'REFERENCE_TRANSACTION_NUMBER':
-              res += 'Transaction Reference No.';
-              break;
+              return 'Transaction Reference No.';
             default:
-              break;
+              return '';
           }
-        });
+        })
+        ?.join(' & ');
       return res;
     };
 
@@ -267,10 +268,10 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
                 )
                 ?.map((option) => ({
                   id: option?.productId?.toString(),
-                  text1: option?.transactionReferenceCode,
-                  text2: `Amt: ${getFormattedAmount(
-                    option?.transaction_Amount
-                  )}`,
+                  text1: option?.transactionReferenceCode ?? '-',
+                  text2:
+                    `Amt: ${getFormattedAmount(option?.transaction_Amount)}` ??
+                    '-',
                 }))) ||
             []
           }

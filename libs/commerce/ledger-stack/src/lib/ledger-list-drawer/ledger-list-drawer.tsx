@@ -1,11 +1,13 @@
 import { Drawer, IconButton } from '@mui/material';
+import { PaymentStatusTags } from '@zonofi/commerce-common';
 import { SVGS } from '@zonofi/commerce-design-system';
+import { getFormattedAmount } from '@zonofi/common';
 import {
   ColumnConfig,
-  CustomerData,
+  PaymentList,
   getWorkspaceId,
   useAppSelector,
-  useLazyGetCustomerListQuery,
+  useGetCustomerPaymentsMutation,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
@@ -14,6 +16,7 @@ import {
   TableSkeleton,
   ThemeContext,
 } from '@zonofi/shared';
+import moment from 'moment';
 import React, { useContext, useEffect, useState } from 'react';
 import Icon from 'react-native-easy-icon';
 
@@ -21,7 +24,7 @@ interface CustomerListDrawerProps {
   open: boolean;
   onClose?: () => any;
   headingText: string;
-  onSelect: (selectedCustomer: CustomerData) => any;
+  onSelect: (selectedPayment: PaymentList) => any;
 }
 
 export const LedgerListDrawer: React.FC<CustomerListDrawerProps> = ({
@@ -35,22 +38,31 @@ export const LedgerListDrawer: React.FC<CustomerListDrawerProps> = ({
 
   const [searchKey, setSearchKey] = useState('');
 
-  const [customersListAPI, customersListAPIResponse] =
-    useLazyGetCustomerListQuery();
+  const [paymentsListAPI, paymentsListAPIResponse] =
+    useGetCustomerPaymentsMutation();
 
   const columnConfig: Record<any, ColumnConfig> = {
+    paymentId: {
+      name: 'Payment ID',
+      field: 'textWithImage',
+      isHyperlink: true,
+    },
+    date: {
+      name: 'Payment Date',
+    },
     customers: {
       name: 'Customer Name',
       field: 'avatarNameStatus',
     },
-    customerId: {
-      name: 'Customer ID',
+    paymentType: {
+      name: 'Payment Type',
     },
-    city: {
-      name: 'City',
+    amount: {
+      name: 'Amount',
+      alignment: 'flex-end',
     },
-    state: {
-      name: 'State',
+    status: {
+      name: 'Status',
     },
     action: {
       name: '',
@@ -66,20 +78,37 @@ export const LedgerListDrawer: React.FC<CustomerListDrawerProps> = ({
     ''
   );
 
+  const endDate = `${moment(
+    new Date(moment().format('YYYY-MM-DD')),
+    'DD/MM/YYYY'
+  ).format('YYYY-MM-DD')} 23:59:59`;
+
+  const startDate = `${moment(
+    new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+    'DD/MM/YYYY'
+  ).format('YYYY-MM-DD')} 00:00:00`;
+
   const getData = () => {
-    return customersListAPIResponse?.data?.customers?.map((customer) => {
+    return paymentsListAPIResponse?.data?.payments?.map((payment) => {
       return {
-        customers: {
-          companyName: customer?.companyName
-            ? customer.companyName
-            : customer.name || '-',
-          profilePic: customer.profilePic,
-          isHyperLink: false,
-          textOverflowLimit: 40,
+        paymentId: {
+          title: payment?.paymentRefCode || '<Not Available>',
+          image: null,
+          isHyperLink: true,
+          navigate: () => {},
         },
-        customerId: customer?.distributorCode || '-',
-        city: customer?.cityName || '-',
-        state: customer?.stateName || '-',
+        date: moment(payment?.paymentDate).format('Do MMM, YYYY'),
+        customers: {
+          companyName: payment?.customerName ? payment.customerName : '-',
+          profilePic: '',
+          status: '',
+          isHyperLink: false,
+          onClick: () => {},
+          textOverflowLimit: 25,
+        },
+        paymentType: payment?.paymentType ?? '-',
+        amount: getFormattedAmount(payment?.amountPaid),
+        status: <PaymentStatusTags paymentStatus={payment?.status} />,
         action: (
           <div
             style={{
@@ -88,7 +117,7 @@ export const LedgerListDrawer: React.FC<CustomerListDrawerProps> = ({
               fontSize: 13,
               textAlign: 'center',
             }}
-            onClick={() => onSelect(customer)}
+            onClick={() => onSelect(payment)}
           >
             <span style={theme.fontConfig.semiBold}>Select</span>
             <Icon
@@ -114,11 +143,13 @@ export const LedgerListDrawer: React.FC<CustomerListDrawerProps> = ({
 
   useEffect(() => {
     if (open) {
-      customersListAPI({
-        workspaceId,
+      paymentsListAPI({
+        sellerWorkspaceId: workspaceId,
         pageNo: 1,
         pageSize: 20,
         searchKey: searchKey,
+        endDate: endDate,
+        startDate: startDate,
       });
     }
   }, [searchKey, open]);
@@ -165,7 +196,7 @@ export const LedgerListDrawer: React.FC<CustomerListDrawerProps> = ({
           >
             <img src={SVGS.SearchIconGrey} style={{ width: 20 }} />
             <input
-              placeholder="Search with Customer Name or phone"
+              placeholder="Search with Customer Name or invoice number"
               style={{ border: 'none', width: '100%' }}
               onChange={(e) => setSearchKey(e?.target?.value)}
             />
@@ -189,10 +220,10 @@ export const LedgerListDrawer: React.FC<CustomerListDrawerProps> = ({
           overflow: 'hidden',
         }}
       >
-        {customersListAPIResponse?.isFetching ? (
+        {paymentsListAPIResponse?.isLoading ? (
           <TableSkeleton columnCount={5} />
-        ) : customersListAPIResponse?.isSuccess &&
-          customersListAPIResponse?.data?.customers?.length === 0 ? (
+        ) : paymentsListAPIResponse?.isSuccess &&
+          paymentsListAPIResponse?.data?.payments?.length === 0 ? (
           <div
             style={{
               display: 'flex',

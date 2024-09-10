@@ -147,7 +147,7 @@ export const Ledger: React.FC<LedgerProps> = ({
             editingRecord: null,
           })
         }
-        headingText="View All Products"
+        headingText="View All Ledgers"
         onSelect={(selectedLedger) => onSelectLedger(selectedLedger)}
       />
     </>
