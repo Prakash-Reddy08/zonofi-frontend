@@ -507,6 +507,8 @@ export interface ERPUploadBatchUpdateRequest {
 
     parentSku?: string;
 
+    transactionReferenceCode?: string;
+
     mapping_status?: any;
     mapping_criteria?: any;
     mapping_selected?: any;
