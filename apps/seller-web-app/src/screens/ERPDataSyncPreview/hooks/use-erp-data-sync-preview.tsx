@@ -108,10 +108,10 @@ export const useERPDataSyncPreview = () => {
   const getOrderedEntitySteps = (data) => {
     const data2 = [...data];
     const entityOrder = [
-      'LEDGER_DETAILS',
       'CUSTOMER_MASTER',
       'PRODUCT_MASTER',
       'INVOICE_INBOUND',
+      'LEDGER_DETAILS',
     ];
     const orderedEntitySteps = data2?.sort((a, b) => {
       const indexA = entityOrder.indexOf(a.entity);
