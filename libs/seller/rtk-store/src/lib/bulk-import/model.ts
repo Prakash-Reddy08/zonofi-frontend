@@ -248,6 +248,14 @@ export interface ERPMappingSuggested {
 
   docNumber?: string;
   customerName?: string;
+
+  transactionAmount?: string;
+  transactionType?: string;
+  customerFirmName?: string;
+
+  customer_name?: string;
+  transactionReferenceCode?: string;
+  transaction_Amount?: number;
 }
 
 export interface BulkImportDataMdmerror {

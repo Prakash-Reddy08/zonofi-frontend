@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import { Avatar, CustomSvg, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import './drop-down.scss';
+import { isEmpty } from 'lodash';
 
 interface Option {
   id: string;
@@ -102,10 +103,11 @@ export const DropDown: React.FC<DropDownProps> = (props) => {
             fontSize: '14px',
             whiteSpace: 'nowrap',
             cursor: 'pointer',
+            minWidth: 60,
             ...selectedValueStyle,
           }}
         >
-          {selectedValue}
+          {isEmpty(selectedValue) ? '-' : selectedValue}
         </span>
         <CustomSvg
           svg={
