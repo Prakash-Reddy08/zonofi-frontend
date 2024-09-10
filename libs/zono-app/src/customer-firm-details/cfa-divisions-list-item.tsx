@@ -1,6 +1,13 @@
 import React from 'react';
 import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
-import { Text, SVGS, colors, globalStyles, Strings } from '@zonofi/zono-app';
+import {
+  Text,
+  SVGS,
+  colors,
+  globalStyles,
+  Strings,
+  useGetIsUserPermitted,
+} from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
 import {
@@ -35,6 +42,7 @@ export const CFADivisonListItem: React.FC<CFADivisonListItem> = ({
 }) => {
   const showDivisionDataIds = useAppSelector(getShowDivisionIds);
   const showDivision = showDivisionDataIds.includes(item?.id);
+  const isUserAllowedToEditCustomer = useGetIsUserPermitted(['customer_write']);
 
   const showLoaderState = useAppSelector(getCustomerLoaderState);
 
@@ -145,15 +153,16 @@ export const CFADivisonListItem: React.FC<CFADivisonListItem> = ({
         </View>
 
         <View style={[globalStyles.flexRowAlCenter]}>
-          <TouchableOpacity
-            activeOpacity={0.7}
-            onPress={() => handleEditPress?.(item.id)}
-            style={[{ opacity: showDivision ? 1 : 0.3 }, globalStyles.mL12]}
-            disabled={!showDivision}
-          >
-            <SVGS.FirmEdit />
-          </TouchableOpacity>
-
+          {isUserAllowedToEditCustomer && (
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={() => handleEditPress?.(item.id)}
+              style={[{ opacity: showDivision ? 1 : 0.3 }, globalStyles.mL12]}
+              disabled={!showDivision}
+            >
+              <SVGS.FirmEdit />
+            </TouchableOpacity>
+          )}
           <TouchableOpacity
             activeOpacity={0.7}
             onPress={() => handleShowDivisionPress?.(item)}

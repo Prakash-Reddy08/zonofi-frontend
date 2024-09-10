@@ -11,7 +11,6 @@ import {
   useGetCurrentChannelData,
 } from '../../common';
 import { updateCurrentChannel, dispatch } from '@zonofi/seller-rtk-store';
-import { SHARED_SVGS, globalStyles } from '@zonofi/shared';
 
 interface ChatHeaderWebProps extends ChatHeaderProps {
   rightSection: JSX.Element;
@@ -35,18 +34,11 @@ export const ChatHeader: React.FC<ChatHeaderWebProps> = ({
       className="pn-header chat-flexRowAlCenterJcSpaceBetn"
       style={{ background: theme.chat.header }}
     >
-      <div
-        style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
-      >
+      <div className="chat-flexRowAlCenter">
         {isBackShow && (
-          <div
-            onClick={() => {
-              goBack();
-            }}
-            style={{ cursor: 'pointer', minWidth: 50 }}
-          >
+          <div onClick={goBack} style={{ cursor: 'pointer', minWidth: 50 }}>
             <img
-              src={SHARED_SVGS.ArrowLeft}
+              src={ChatSVGS.BackIcon}
               alt=""
               style={{ marginLeft: 6, marginTop: 6, marginRight: -30 }}
             />
