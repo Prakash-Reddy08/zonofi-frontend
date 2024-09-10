@@ -239,6 +239,7 @@ export const {
   updateIsDistributorFlow,
   updatefromSellerAction,
   updateSharedIntent,
+  updateIsAssignTags,
 } = miscellaneousSlice.actions;
 
 export const getMiscellaneousSliceState = (

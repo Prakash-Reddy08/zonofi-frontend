@@ -927,5 +927,6 @@
   "ASSIGN_TAGS": "Assign Tags",
   "ASSIGN_TEAM_MEMBER": "ASSIGN TEAM MEMBER",
   "SELECT_TEAM_MEMBER": "Select Team Member",
-  "SHARE_ORDER_SUMMARY": "Share Order Summary"
+  "SHARE_ORDER_SUMMARY": "Share Order Summary",
+  "SELECT_TO_ASSIGN_TAGS": "SELECT TO ASSIGN TAGS"
 }

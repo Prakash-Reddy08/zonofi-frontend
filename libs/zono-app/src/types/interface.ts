@@ -272,3 +272,8 @@ export interface UploadFile {
   name: string;
   file: Blob;
 }
+
+export interface Tags {
+  id: number;
+  name: string;
+}

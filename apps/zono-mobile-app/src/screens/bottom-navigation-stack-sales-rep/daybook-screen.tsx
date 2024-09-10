@@ -61,6 +61,7 @@ export const DayBookScreen: React.FC<
   const [openDateRange, setOpenDateRange] = React.useState(false);
   const [datesChanged, setDatesChanged] = React.useState(false);
   const [moreOptionsOpen, setMoreOptionsOpen] = React.useState(false);
+  const [isAssignTag, setIsAssignTag] = React.useState(false);
   const headerTransparentOnScroll = new RNAnimated.Value(0);
   const ordersScreenSearchFilterBottomSheetModalRef =
     React.useRef<BottomSheetModal>(null);
@@ -105,12 +106,10 @@ export const DayBookScreen: React.FC<
                 loggedInUserType === 'distributor'
                   ? selectedPrincipal.principalWorkspaceId
                   : workspaceId,
-              startDate: moment(dateRange.startDate)
-                .format('YYYY-MM-DD')
-                .toString(),
-              endDate: moment(dateRange.endDate)
-                .format('YYYY-MM-DD')
-                .toString(),
+              startDate: `${moment(dateRange?.startDate).format(
+                'YYYY-MM-DD'
+              )}T00:00:00.000Z`,
+              endDate: moment(dateRange.endDate).format().toString(),
               cfaIds: orderCfaIds,
               status: orderStatus,
             },
@@ -132,7 +131,17 @@ export const DayBookScreen: React.FC<
       {
         text: Strings.ASSIGN_TAGS,
         icon: <SVGS.TagBlack />,
-        onPress: () => {},
+        onPress: () => {
+          setMoreOptionsOpen(false);
+          setIsAssignTag(true);
+          // @ts-ignore
+          navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
+            screen: ZONOAPPROUTES.ORDER_TAG_ASSIGN_SCREEN,
+            params: {
+              dateRange,
+            },
+          });
+        },
       },
     ],
     [
@@ -173,18 +182,26 @@ export const DayBookScreen: React.FC<
   useFocusEffect(
     React.useCallback(() => {
       return () => {
-        dispatch(clearAppliedFilter());
-        dispatch(updateSearchKey(''));
-        dispatch(
-          updateSelectedPrincipal({
-            principalWorkspaceId: '',
-            inviteId: '',
-            customerName: '',
-            id: '',
-            workspaceId: '',
-          })
-        );
+        if (!isAssignTag) {
+          dispatch(clearAppliedFilter());
+          dispatch(updateSearchKey(''));
+          dispatch(
+            updateSelectedPrincipal({
+              principalWorkspaceId: '',
+              inviteId: '',
+              customerName: '',
+              id: '',
+              workspaceId: '',
+            })
+          );
+        }
       };
+    }, [isAssignTag])
+  );
+
+  useFocusEffect(
+    React.useCallback(() => {
+      setIsAssignTag(false);
     }, [])
   );
 
@@ -229,9 +246,10 @@ export const DayBookScreen: React.FC<
         datesChanged={datesChanged}
         headerTransparentOnScroll={headerTransparentOnScroll}
         parentScreenType={ZONOAPPROUTES.DAYBOOK_SCREEN}
+        isAssignTag={isAssignTag}
       />
     ),
-    [dateRange]
+    [dateRange, isAssignTag]
   );
 
   const SecondRoute = React.useCallback(
