@@ -223,14 +223,6 @@ export const AddCustomerModal = forwardRef(
 
     useEffect(() => {
       if (createCustomerAPIResponse.isSuccess) {
-        dispatch(
-          showToast({
-            canDisplay: true,
-            message: Strings.CUSTOMER_ADDED,
-            responseStatus: 'Success',
-            type: ErrorVariants.SUCCESS,
-          })
-        );
         setLoading(false);
         setNewCustomerInfo({
           firmName: '',
@@ -240,6 +232,14 @@ export const AddCustomerModal = forwardRef(
         });
         dispatch(updateAllSelectedItem({}));
         setModalType(MODAL_TYPES.TEAM_MEMBER);
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: Strings.USER_CREATED,
+            responseStatus: 'Success',
+            type: ErrorVariants.SUCCESS,
+          })
+        );
       } else if (createCustomerAPIResponse.isError) {
         setLoading(false);
         dispatch(
@@ -272,6 +272,14 @@ export const AddCustomerModal = forwardRef(
           //@ts-ignore
           ref.current?.dismiss();
           onAddCustomerPress?.();
+          dispatch(
+            showToast({
+              canDisplay: true,
+              message: 'User Created Successfully',
+              responseStatus: 'Success',
+              type: ErrorVariants.SUCCESS,
+            })
+          );
         }, 1000);
       }
     }, [assignTeamMemberResponse]);
@@ -485,7 +493,9 @@ export const AddCustomerModal = forwardRef(
                 />
               )}
               onAssignCfaPress={onAssignCfaPress}
-              buttonText={`Assign ${allSelectedItems?.length} Members`}
+              buttonText={`Assign ${allSelectedItems?.length} Member${
+                allSelectedItems?.length > 1 ? 's' : ''
+              }`}
               cfasData={teamMemberData ?? []}
               isDisabled={allSelectedItems?.length === 0}
               modalType={modalType}

@@ -23,10 +23,8 @@ interface PhysicalAddress {
   postcode: string | null;
   city: string | null;
   state: string | null;
-  physicalAddress: {
-    address1: string;
-    address2: string;
-  };
+  address1: string;
+  address2: string;
   stateCode: string;
 }
 
@@ -35,10 +33,8 @@ interface ShippingAddress {
   shippingPostcode: string | null;
   shippingCity: string | null;
   shippingState: string | null;
-  physicalShippingAddress: {
-    address1: string;
-    address2: string;
-  };
+  address1: string;
+  address2: string;
   stateCode: string;
   state?: string;
 }
@@ -82,10 +78,8 @@ export const CustomerFirmAddressView: React.FC<
 
   useEffect(() => {
     const physicalAddress = {
-      physicalAddress: {
-        address1: getSellerCustomer?.physicalAddress?.address1 || 'N.A.',
-        address2: getSellerCustomer?.physicalAddress?.address2 || 'N.A.',
-      },
+      address1: getSellerCustomer?.physicalAddress?.address1 || 'N.A.',
+      address2: getSellerCustomer?.physicalAddress?.address2 || 'N.A.',
       address: formatAddress(getSellerCustomer?.physicalAddress) || 'N.A.',
       postcode: getSellerCustomer?.postalCode || 'N.A.',
       city: getSellerCustomer?.cityName || 'N.A.',
@@ -94,7 +88,7 @@ export const CustomerFirmAddressView: React.FC<
       stateCode: getSellerCustomer?.stateDetails.stateCode,
     };
     setPhysicalAddressState(physicalAddress);
-  }, [getSellerCustomer, setPhysicalAddressState]);
+  }, [getSellerCustomer]);
 
   useEffect(() => {
     const mainShippingAddress = {
@@ -102,10 +96,8 @@ export const CustomerFirmAddressView: React.FC<
       address2: getSellerCustomer?.shippingAddress?.shippingAddress2,
     };
     const shippingAddress = {
-      physicalShippingAddress: {
-        address1: mainShippingAddress?.address1 || 'N.A.',
-        address2: mainShippingAddress?.address2 || 'N.A.',
-      },
+      address1: mainShippingAddress?.address1 || 'N.A.',
+      address2: mainShippingAddress?.address2 || 'N.A.',
       shippingAddress: formatAddress(mainShippingAddress) || 'N.A.',
       shippingPostcode: getSellerCustomer?.shippingAddress?.pincode || 'N.A.',
       shippingCity: getSellerCustomer?.shippingAddress?.city || 'N.A.',
@@ -129,10 +121,8 @@ export const CustomerFirmAddressView: React.FC<
         shippingPostcode: physicalAddressState.postcode,
         shippingCity: physicalAddressState.city,
         shippingState: physicalAddressState.state,
-        physicalShippingAddress: {
-          address1: physicalAddressState?.physicalAddress?.address1,
-          address2: physicalAddressState?.physicalAddress?.address2,
-        },
+        address1: physicalAddressState?.address1,
+        address2: physicalAddressState?.address2,
         state: physicalAddressState.state,
         stateCode: physicalAddressState?.stateCode,
       });
@@ -166,12 +156,12 @@ export const CustomerFirmAddressView: React.FC<
     ? [
         {
           label: startCase(camelCase(Strings.ADDRESS1)),
-          value: physicalAddressState?.physicalAddress.address1,
+          value: physicalAddressState?.address1,
           field: Strings.ADDRESS1,
         },
         {
           label: startCase(camelCase(Strings.ADDRESS2)),
-          value: physicalAddressState?.physicalAddress.address2,
+          value: physicalAddressState?.address2,
           field: Strings.ADDRESS2,
         },
         ...commonPhysicalAddressDetails,
@@ -190,14 +180,14 @@ export const CustomerFirmAddressView: React.FC<
     {
       label: Strings.PIN_CODE,
       value: shippingAddressState?.shippingPostcode,
-      field: Strings.POST_CODE,
+      field: 'shippingPostcode',
       maxLength: 6,
       keyboardType: InputKeyboardType.PHONE,
     },
     {
       label: Strings.CITY,
       value: shippingAddressState?.shippingCity,
-      field: Strings.CITY.toLowerCase(),
+      field: 'shippingCity',
     },
     {
       label: Strings.STATE,
@@ -211,12 +201,12 @@ export const CustomerFirmAddressView: React.FC<
     ? [
         {
           label: startCase(camelCase(Strings.ADDRESS1)),
-          value: shippingAddressState?.physicalShippingAddress.address1,
+          value: shippingAddressState?.address1,
           field: Strings.ADDRESS1,
         },
         {
           label: startCase(camelCase(Strings.ADDRESS2)),
-          value: shippingAddressState?.physicalShippingAddress.address2,
+          value: shippingAddressState?.address2,
           field: Strings.ADDRESS2,
         },
         ...commonShippingAddressDetails,
@@ -280,8 +270,8 @@ export const CustomerFirmAddressView: React.FC<
         state: updatedData.state,
         country: 'India',
         physicalAddress: {
-          address1: updatedData.physicalAddress.address1,
-          address2: updatedData.physicalAddress.address2,
+          address1: updatedData.address1,
+          address2: updatedData.address2,
         },
         stateCode: selectedState.stateCode,
         physicalShippingAddress: {
@@ -319,8 +309,8 @@ export const CustomerFirmAddressView: React.FC<
         shippingCity: updatedData.shippingCity,
         shippingState: updatedData.state,
         physicalShippingAddress: {
-          address1: updatedData.physicalShippingAddress.address1,
-          address2: updatedData.physicalShippingAddress.address2,
+          address1: updatedData.address1,
+          address2: updatedData.address2,
         },
         stateCode: selectedState.stateCode,
       };

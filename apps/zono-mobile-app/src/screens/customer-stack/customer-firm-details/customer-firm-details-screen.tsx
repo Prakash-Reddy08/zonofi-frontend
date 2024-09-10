@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import { SafeAreaView, Animated as RNAnimated } from 'react-native';
 import {
   ACTUAL_WIDTH,
@@ -135,7 +135,6 @@ export const CustomerFirmDetailsScreen: React.FC<
   const handleSavePress = useCallback(
     (section: 'details' | 'address' | 'savecfa' | 'removecfa', data: any) => {
       const handleValue = (value: string) => (value === 'N.A.' ? '' : value);
-
       const AvailableCfaData =
         getSellerCustomer?.cfa?.map((cfaData) => ({
           cfaCode: cfaData?.cfaCode,
@@ -249,7 +248,6 @@ export const CustomerFirmDetailsScreen: React.FC<
             ? data
             : AvailableCfaData,
       };
-
       if (isValidate(newCustomer)) {
         createCustomerAPI({
           workspaceId: workspaceId,
