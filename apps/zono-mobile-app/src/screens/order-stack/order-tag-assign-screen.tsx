@@ -92,6 +92,7 @@ export const OrderTagAssignScreen: React.FC<
         globalStyles.flex1,
         {
           marginTop: topInsets,
+          paddingBottom: 16,
         },
         {
           backgroundColor: colors['lightTheme'].white,

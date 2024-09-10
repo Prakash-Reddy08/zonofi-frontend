@@ -248,6 +248,7 @@ export const OrderAssignTagModal = React.forwardRef(
                 globalStyles.gap8,
                 globalStyles.pH20,
                 globalStyles.pT12,
+                globalStyles.pB12,
               ]}
             >
               {searchedSelectedTags.map((tag) => {
@@ -263,7 +264,7 @@ export const OrderAssignTagModal = React.forwardRef(
             </ScrollView>
           )}
           {!isTagsEmpty && !isSearchNotFound && (
-            <View style={[globalStyles.mH20]}>
+            <View style={[globalStyles.mH20, globalStyles.pB12]}>
               <GradientButton
                 onPress={() => {
                   setIsLoading(true);
