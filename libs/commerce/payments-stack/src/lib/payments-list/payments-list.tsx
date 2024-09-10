@@ -1,9 +1,5 @@
 import React, { useContext, useState } from 'react';
-import {
-  ThemeContext,
-  AllInclusiveTable,
-  SHARED_SVGS,
-} from '@zonofi/shared';
+import { ThemeContext, AllInclusiveTable, SHARED_SVGS } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { PaymentList, ColumnKey, ColumnConfig } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
@@ -17,8 +13,6 @@ interface PaymentsListProps {
   setSortDirection: (value: string) => void;
   handleNavigate: (id: string) => void;
 }
-
-
 
 export const PaymentsList: React.FC<PaymentsListProps> = ({
   paymentsList,
@@ -54,7 +48,7 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
         },
         paymentDate: moment(item?.paymentDate).format('Do MMM, YYYY'),
         customerName: {
-          companyName: item?.customerName? item.customerName : "-",
+          companyName: item?.customerName ? item.customerName : '-',
           profilePic: '',
           status: '',
           isHyperLink: false,
@@ -62,8 +56,9 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
           textOverflowLimit: 25,
         },
         typeOfPayment: item?.paymentType ?? '-',
+        modeOfPayment: item?.paymentMode ?? '-',
         amount: item?.amountPaid,
-        status: <PaymentStatusTags paymentStatus={item?.status} /> ,
+        status: <PaymentStatusTags paymentStatus={item?.status} />,
       };
     });
   };

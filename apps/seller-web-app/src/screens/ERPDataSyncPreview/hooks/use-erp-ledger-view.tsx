@@ -98,6 +98,8 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
     }
   };
 
+  const onSelectLedger = (selectedLedger) => {};
+
   const onSelectCreateNew = (recordToUpdate: BulkImportDataRecord) => {
     let temp = recordToUpdate;
     temp = {
@@ -432,5 +434,10 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
     isModalBtnDisable,
     onConfirm,
     updateRecordAPIResponse,
+    openConfirmationModal,
+    openPaymentListDrawer,
+    setOpenConfirmationModal,
+    setOpenPaymentListDrawer,
+    onSelectLedger,
   };
 };
