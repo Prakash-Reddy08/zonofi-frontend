@@ -1,8 +1,4 @@
-import React, { Ref } from 'react';
-import { AnimatedSearchBar, BottomSheetModalWrapper, Text } from '../../common';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { View } from 'react-native';
-import { Strings } from '../../constants';
 import {
   RecentSearchTypes,
   dispatch,
@@ -15,26 +11,22 @@ import {
   useApplyTagMutation,
   useCreateTagMutation,
   useGetLoggedInUserType,
-  useLazyTagListQuery,
-  useListOrdersMutation,
-  workspaceApi,
+  useLazyTagListQuery
 } from '@zonofi/seller-rtk-store';
-import { ScrollView } from 'react-native';
-import { Divider } from 'react-native-paper';
-import { TouchableOpacity } from 'react-native';
-import { SVGS } from '../../assets';
-import { colors, globalStyles } from '../../styles';
+import React, { Ref } from 'react';
+import { ScrollView, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import { Divider } from 'react-native-paper';
+import { SVGS } from '../../assets';
+import { AnimatedSearchBar, BottomSheetModalWrapper, Text } from '../../common';
+import { Strings } from '../../constants';
+import { colors, globalStyles } from '../../styles';
+import { Tags } from '../../types';
 
 interface Props {
   tags?: { id: number; name: string }[];
   orderIds: number[];
   getOrder: () => void;
-}
-
-interface Tags {
-  id: number;
-  name: string;
 }
 
 export const OrderTagModal = React.forwardRef(
