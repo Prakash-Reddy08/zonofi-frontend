@@ -340,7 +340,12 @@ export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
                   key={header.id}
                   style={{
                     textAlign: 'left',
-                    paddingLeft: 12,
+                    paddingLeft:
+                      index === 0
+                        ? headerPaddingLeft
+                          ? headerPaddingLeft
+                          : 12
+                        : 12,
                     paddingRight: overrideCellWidth ? 12 : 20,
                     borderTop:
                       customStyles?.borderTop ??
