@@ -33,8 +33,7 @@ export type ColumnKey =
   | ChatActionViewCampaignColumnKey
   | PrincipalReportsColumnKey
   | CustomerReportsColumnKey
-  | CfaReportsColumnKey
-  ;
+  | CfaReportsColumnKey;
 
 export type PriceListColumnKey =
   | 'name'
@@ -757,7 +756,7 @@ export type CustomerPaymentsColumnKey =
   | 'amount'
   | 'status';
 
-export type SchedulerColumnKey = 
+export type SchedulerColumnKey =
   | 'scheduleName'
   | 'frequency'
   | 'sentToTeamMembers'
@@ -766,7 +765,7 @@ export type SchedulerColumnKey =
 
 export type CfaPaymentsColumnKey = CustomerPaymentsColumnKey | 'customerName';
 
-export type PrincipalPaymentsColumnKey = CfaPaymentsColumnKey;
+export type PrincipalPaymentsColumnKey = CfaPaymentsColumnKey | 'modeOfPayment';
 
 export type CustomerTrackPODetailsColumnKey =
   | 'sequence'
@@ -863,8 +862,6 @@ export type ProductsCfaColumnKey = 'cfa' | 'currentStock' | 'divisions' | 'moq';
 
 export type SchemesCfaColumnKey = 'cfa' | 'code';
 
-
-
 export type CfaProductColumnKey =
   | 'skuCode'
   | 'status'
@@ -877,27 +874,25 @@ export type CfaProductColumnKey =
   | 'taxCategory'
   | 'packSize';
 
+export type CfaReportsColumnKey =
+  | 'customerName'
+  | 'tags'
+  | 'skuCode'
+  | 'productTitle'
+  | 'orderDate'
+  | 'orderQty'
+  | 'orders'
+  | 'orderAmt';
 
-export type CfaReportsColumnKey = 
-| 'customerName'
-| 'tags'  
-| 'skuCode'
-| 'productTitle'
-| 'orderDate'
-| 'orderQty'
-| 'orders'
-| 'orderAmt'
-
-
-export type PrincipalReportsColumnKey = 
-| 'cfa'
-| 'tags'  
-| 'skuCode'
-| 'productTitle'
-| 'orderDate'
-| 'orderQty'
-| 'orders'
-| 'orderAmt'
+export type PrincipalReportsColumnKey =
+  | 'cfa'
+  | 'tags'
+  | 'skuCode'
+  | 'productTitle'
+  | 'orderDate'
+  | 'orderQty'
+  | 'orders'
+  | 'orderAmt';
 
 export type CustomerReportsColumnKey = PrincipalReportsColumnKey;
 
@@ -1124,7 +1119,7 @@ export type TableKey =
   | 'bulkInvoiceUpload'
   | 'cfaReports'
   | 'customerReports'
-  | 'principalReports' 
+  | 'principalReports'
   | 'customerOrderReport'
   | 'cfaOrderReport'
   | 'scheduler';

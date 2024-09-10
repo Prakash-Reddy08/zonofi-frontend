@@ -1,4 +1,4 @@
-import React, { useContext, useEffect } from 'react';
+import React, { useContext } from 'react';
 import {
   ALL_ROUTES,
   ScreenStepper,
@@ -8,42 +8,21 @@ import {
 import { SVGS } from '@zonofi/seller-components';
 import { useERPDataSyncPreview } from './hooks/use-erp-data-sync-preview';
 import './erp-data-sync-preview.scss';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import {
-  ListErpUploadsStatus,
-  clearAppliedFilter,
-  dispatch,
-  useErpUploadBatchDetailsMutation,
-} from '@zonofi/seller-rtk-store';
+import { useNavigate } from 'react-router-dom';
+import { clearAppliedFilter, dispatch } from '@zonofi/seller-rtk-store';
 import { Skeleton } from '@mui/material';
 
 export const ERPDataSyncPreview: React.FC = () => {
   const navigate = useNavigate();
-  const [params] = useSearchParams();
   const { theme } = useContext(ThemeContext);
-  const erpBatchId = params?.get('batchId');
-  const erpBatchStatus = params?.get('status') as ListErpUploadsStatus;
 
-  const [erpBatchDetailsAPI, erpBatchDetailsAPIResponse] =
-    useErpUploadBatchDetailsMutation();
-
-  const { steps, activeStep, getActiveStep, getErpStatusTag } =
-    useERPDataSyncPreview(
-      erpBatchDetailsAPIResponse?.data,
-      erpBatchDetailsAPIResponse?.isSuccess
-    );
-
-  useEffect(() => {
-    if (erpBatchId) {
-      erpBatchDetailsAPI({
-        erpBatchId,
-        params: {
-          pageNo: 1,
-          pageSize: 20,
-        },
-      });
-    }
-  }, []);
+  const {
+    steps,
+    activeStep,
+    getActiveStep,
+    getErpStatusTag,
+    erpBatchDetailsAPIResponse,
+  } = useERPDataSyncPreview();
 
   return (
     <div className="erp-data-sync-preview">
