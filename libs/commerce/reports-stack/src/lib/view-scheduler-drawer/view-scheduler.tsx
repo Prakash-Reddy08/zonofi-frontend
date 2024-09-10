@@ -297,11 +297,12 @@ export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
     return data.map((item: Scheduler) => {
       let filtersString = '';
       item?.filters?.forEach((x) => {
-        filtersString = filtersString + `${x?.filter?.toUpperCase()}s: `;
-        const nameOfStrings = x?.name?.join(', ');
-        filtersString = _.isEmpty(x?.name)
-          ? ''
-          : filtersString + `${nameOfStrings}; `;
+        if (x?.filter !== 'isSeller' && x?.filter !== 'sellerWorkspaceId') {
+          filtersString =
+            filtersString + `${x?.filter === 'cfaIds' ? 'CFAS' : x?.filter}: `;
+          const nameOfStrings = x?.name?.join(', ');
+          filtersString = filtersString + `${nameOfStrings}; `;
+        }
       });
 
       return {

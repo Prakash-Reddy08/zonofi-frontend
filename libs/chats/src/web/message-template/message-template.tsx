@@ -210,7 +210,7 @@ const TemplateComponents = (
           className="message-header comms-font-size-medium"
           style={theme.fontConfig.semiBold}
         >
-          {text}
+          {text} Sonu
         </div>
       )}
       {file?.map(({ link, filename }, index) => (
