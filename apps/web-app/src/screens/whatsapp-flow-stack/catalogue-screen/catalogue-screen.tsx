@@ -117,14 +117,18 @@ export const CatalogueScreen: React.FC = () => {
           <div className="catalogue_main_section_loading">
             <LoadingSpinner />
           </div>
-        ) : campaignId ? (
+        ) : campaignId || isCatalogue ? (
           <CampaignCatalogue
             listData={listData}
             btnDisabled={btnDisabled}
             onDecrement={onDecrement}
             onIncrement={onIncrement}
             onAddToCart={onAddToCart}
-            campaignType={getCampaignDetailsResponse?.data?.data?.type}
+            campaignType={
+              isCatalogue
+                ? 'ORDER'
+                : getCampaignDetailsResponse?.data?.data?.type
+            }
           />
         ) : (
           <ProductCatalogue
