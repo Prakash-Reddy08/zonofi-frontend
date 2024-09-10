@@ -80,7 +80,6 @@ export interface CfaResponse {
 export interface Location {
   divisions?: DivisionDaum[];
   name?: string;
-  showDivision?: boolean;
   id: string;
   supplierName: string;
   fulfillmentLocationCode?: string;

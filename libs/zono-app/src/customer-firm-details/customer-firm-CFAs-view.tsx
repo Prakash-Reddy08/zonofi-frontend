@@ -92,9 +92,11 @@ export const CustomerFirmCFAsDivisionView: React.FC<
       );
       const newCfaData = selectedCfaDivisions.map((cfa) => ({
         cfaCode: cfa.fulfillmentLocationCode,
-        divisionCodes: cfa.division.map((division) => ({
-          code: division.code,
-        })),
+        divisionCodes: cfa.division
+          .filter((division) => division.id !== '0' && division.code !== '')
+          .map((division) => ({
+            code: division.code,
+          })),
       }));
       onCfasDivisionSave?.(newCfaData);
     },
