@@ -15,6 +15,7 @@ interface ProductCatalogueProps {
   onDecrement: (item: LineInOrder) => any;
   onIncrement: (item: LineInOrder) => any;
   onAddToCart: (item: CatalogListData) => any;
+  buttonText: string;
 }
 
 export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
@@ -23,6 +24,7 @@ export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
   onAddToCart,
   onDecrement,
   onIncrement,
+  buttonText,
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -35,7 +37,7 @@ export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
       >
         <span className="product_item_sku">SKU: {item?.sku}</span>
         <span className="product_item_name">{item?.name}</span>
-        <div className="product_item_info_section">
+        {/* <div className="product_item_info_section">
           <div>
             <span className="product_item_info">PTR: </span>
             <span className="product_item_ptr">
@@ -52,16 +54,14 @@ export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
             <span className="product_item_info">MOQ: </span>
             <span className="product_item_moq">{item?.minOrderQty ?? 0}</span>
           </div>
-        </div>
-        <div className="product_item_divider" />
+        </div> */}
+        {/* <div className="product_item_divider" /> */}
         <div className="product_item_add_section">
           <div>
-            <div>
-              <span className="product_item_info">PTS: </span>
-              <span className="product_item_pts">
-                {getFormattedAmount((item?.pts ?? 0) / 100) ?? 0}
-              </span>
-            </div>
+            <span className="product_item_info">Price: </span>
+            <span className="product_item_pts">
+              {getFormattedAmount((item?.pts ?? 0) / 100) ?? 0}
+            </span>
           </div>
           <div className="product_add_to_cart">
             {item?.isAddedToCart ? (
@@ -91,7 +91,7 @@ export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
                 className={`${btnDisabled && ' addToCart_disabled '} addToCart`}
                 onClick={() => onAddToCart(item)}
               >
-                Add
+                {buttonText}
               </Button>
             )}
           </div>

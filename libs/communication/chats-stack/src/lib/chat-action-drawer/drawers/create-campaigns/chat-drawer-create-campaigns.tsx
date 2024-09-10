@@ -492,12 +492,13 @@ export const ChatDrawerForCreateCampaign: React.FC<
     getDocumentAsync({})
       .then((result: any) => {
         const file = result?.output[0].file;
+
         setFileData({
           uri: result?.output[0].uri as string,
           type: result?.output[0].file.type,
           data: result?.output[0].data,
         });
-
+        
         setUploadedFileDetails(file);
       })
       .catch((err) => {
@@ -991,7 +992,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                       backgroundImage: `url(${SHARED_SVGS.WhatsAppBackground})`,
                       maxHeight: 500,
                       overflowY: 'scroll',
-                      borderRadius: 0,
+                      borderRadius: 18,
                     }}
                   >
                     <div className="bubble-container">

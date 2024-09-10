@@ -49,11 +49,12 @@ export const MoreOptionTootlip: React.FC<Props> = ({
             globalStyles.borderRd16,
             globalStyles.pV4,
             globalStyles.shadowGrey90Effect,
+            globalStyles.posAbsolute,
             {
               backgroundColor: colors['lightTheme'].white,
               top: top || 60,
-              left: 180,
-              maxWidth: ACTUAL_WIDTH * 0.5,
+              right: 10,
+              maxWidth: ACTUAL_WIDTH * 0.8,
             },
           ]}
         >

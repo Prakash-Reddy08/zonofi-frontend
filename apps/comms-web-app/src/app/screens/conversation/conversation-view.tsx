@@ -34,6 +34,7 @@ import {
 import {
   ALL_ROUTES,
   getDocumentAsync,
+  SHARED_SVGS,
   ToastType,
   TostMsg,
   WarningModal,
@@ -52,11 +53,13 @@ import { Toast } from '@zonofi/seller-design-system';
 interface ConversationProps {
   setDetailsDrawer: (val: boolean) => void;
   addCustomerModal?: () => void;
+  isBackShow?: boolean;
 }
 
 export const ConversationView: React.FC<ConversationProps> = ({
   setDetailsDrawer,
   addCustomerModal,
+  isBackShow,
 }) => {
   const pubnub = usePubNub();
   const { publishBotMessage } = usePublishMessage();
@@ -156,6 +159,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
     }
   }, [action, loggedInUser, envelope, sellerWorkspaceId]);
 
+  // ChatActionType.NONE
   useEffect(() => {
     if (
       downloadInvoiceAPIResponse?.isSuccess &&
@@ -285,13 +289,14 @@ export const ConversationView: React.FC<ConversationProps> = ({
       <Conversation
         onOpenDetails={onOpenDetails}
         navigateToIssueThread={navigateToIssueThread}
+        isBackShow={isBackShow}
         headerRightSection={
           isMyIssue ? (
             <span className="pn-header__right__action" onClick={onUpdateThread}>
               {isActive ? 'End Thread' : 'Re-open Thread'}
             </span>
           ) : type === ChannelTypeEnum.CUSTOMERTHREAD ? (
-            <AssignTeamMemberDropDown />
+              <AssignTeamMemberDropDown />
           ) : null
         }
         handleUploadMedia={handleUploadMedia}

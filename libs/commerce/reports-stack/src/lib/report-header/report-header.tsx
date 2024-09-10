@@ -235,12 +235,10 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
               sellerWorkspaceId,
               ...(loggedInUserType === 'principal'
                 ? {
-                    cfaIds:
-                      getSelectedIds(ListInputItemOptions.cfaReports) ?? [],
+                    cfaIds: getSelectedIds(ListInputItemOptions.cfaReports) ?? [],
                   }
                 : {
-                    inviteIds:
-                      getSelectedIds(ListInputItemOptions.cfaCustomers) ?? [],
+                    inviteIds: getSelectedIds(ListInputItemOptions.cfaCustomers) ?? [],
                   }),
             });
           }}
