@@ -214,7 +214,7 @@ export const CustomerFirmDetailsScreen: React.FC<
                   pincode: handleValue(data.shippingPostcode),
                 },
                 postalCode: handleValue(data.postcode),
-                stateCode: handleValue(data.stateCode),
+                stateCode: handleValue(data?.stateCode),
                 countryCode: 'IN',
                 cityName: handleValue(data.city),
               }

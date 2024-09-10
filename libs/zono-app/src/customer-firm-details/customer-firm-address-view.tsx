@@ -85,7 +85,7 @@ export const CustomerFirmAddressView: React.FC<
       city: getSellerCustomer?.cityName || 'N.A.',
       state: getSellerCustomer?.stateDetails.name || 'N.A.',
       country: 'India',
-      stateCode: getSellerCustomer?.stateDetails.stateCode,
+      stateCode: getSellerCustomer?.stateDetails?.stateCode,
     };
     setPhysicalAddressState(physicalAddress);
   }, [getSellerCustomer]);
@@ -104,7 +104,7 @@ export const CustomerFirmAddressView: React.FC<
       shippingState: getSellerCustomer?.shippingAddress?.state || 'N.A.',
       state: getSellerCustomer?.shippingAddress?.state || 'N.A.',
       country: 'India',
-      stateCode: getSellerCustomer?.stateDetails.stateCode,
+      stateCode: getSellerCustomer?.stateDetails?.stateCode,
     };
     setShippingAddressState(shippingAddress);
     setOriginalShippingAddress(shippingAddress);
@@ -273,7 +273,7 @@ export const CustomerFirmAddressView: React.FC<
           address1: updatedData.address1,
           address2: updatedData.address2,
         },
-        stateCode: selectedState.stateCode,
+        stateCode: selectedState?.stateCode,
         physicalShippingAddress: {
           address1: mainShippingAddress?.address1 || '',
           address2: mainShippingAddress?.address2 || '',
@@ -312,7 +312,7 @@ export const CustomerFirmAddressView: React.FC<
           address1: updatedData.address1,
           address2: updatedData.address2,
         },
-        stateCode: selectedState.stateCode,
+        stateCode: selectedState?.stateCode,
       };
     }
 
