@@ -294,3 +294,24 @@ export interface FirmLicense {
   dlExpiry: string;
   cstnumber?: string;
 }
+
+export interface PhysicalAddress {
+  address: string | null;
+  postcode: string | null;
+  city: string | null;
+  state: string | null;
+  address1: string;
+  address2: string;
+  stateCode?: string;
+}
+
+export interface ShippingAddress {
+  shippingAddress: string | null;
+  shippingPostcode: string | null;
+  shippingCity: string | null;
+  shippingState: string | null;
+  address1: string;
+  address2: string;
+  stateCode?: string;
+  state?: string;
+}

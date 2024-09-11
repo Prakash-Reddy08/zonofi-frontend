@@ -35,7 +35,7 @@ export const CustomerFirmDetailsView: React.FC<
             key={index}
             data={section.data.map((item) => ({
               ...item,
-              icon: ICON_MAP[item.icon],
+              icon: ICON_MAP?.[item?.icon],
             }))}
             editMode={section.editMode}
             setEditMode={section.setEditMode}

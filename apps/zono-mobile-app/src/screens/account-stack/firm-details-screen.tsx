@@ -1,5 +1,6 @@
 import {
   ErrorVariants,
+  FirmDetails,
   FirmDetailsFieldErrors,
   FirmDetailsStatus,
   FirmSection,
@@ -25,15 +26,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
 import { lowerCase, isEmpty } from 'lodash';
-
-interface FirmDetails {
-  companyName: string | null;
-  spaceName: string | null;
-  companyEmail: string | null;
-  customerCode?: string;
-  companyPhone1?: string;
-  companyPhone2?: string;
-}
 
 interface FirmAddress {
   address: string | null;
@@ -141,7 +133,7 @@ export const FirmDetailsScreen: React.FC<
     setFirmdetails(firmData);
 
     const firmAddress = {
-      address: getAddress([firm.neighborhood, firm?.formatted, firm?.suburb]),
+      address: getAddress([firm?.neighborhood, firm?.formatted, firm?.suburb]),
       postcode: firm?.postcode,
       city: firm?.city,
       state: firm?.state,
