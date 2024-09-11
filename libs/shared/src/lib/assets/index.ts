@@ -209,13 +209,15 @@ import Truck from './svgs/truck.svg';
 import Steering from './svgs/steering.svg';
 import DriverIcon from './svgs/driver.svg';
 import City from './svgs/city.svg';
-import Pincode from './svgs/pincode.svg'
+import Pincode from './svgs/pincode.svg';
+import UploadIconBlue from './svgs/upload-icon-blue.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
 };
 
 export const SHARED_SVGS = {
+  UploadIconBlue: UploadIconBlue,
   Pincode: Pincode,
   CityIcon: City,
   Truck: Truck,

@@ -56,7 +56,7 @@ const TransporterVehicleDetails = () => {
     ...theme.fontConfig.regular,
     fontSize: '14px',
     color: '#091E42',
-    padding: '6px 2px',
+    padding: '6px 8px',
   };
 
   return (
