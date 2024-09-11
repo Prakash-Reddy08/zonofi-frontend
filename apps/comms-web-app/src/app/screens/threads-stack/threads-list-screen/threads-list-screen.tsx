@@ -19,6 +19,7 @@ import {
 import './threads-list-screen.scss';
 import {
   ChatActionViewInvoiceDrawer,
+  ChatActionViewIssueThreadDrawer,
   ChatActionViewOrderDrawer,
   ChatActionViewPaymentDrawer,
 } from '@zonofi/communication-chats-stack';
@@ -46,15 +47,22 @@ export const ThreadsListScreen: React.FC = () => {
     setDetailsDrawerState(val);
     dispatch(
       updateChatActionDrawer({
-        open: false,
-        type: ChatActionType.DETAILS,
-        suggestions: [],
-        entityId: null,
-        tab: 0,
-        customerId: '',
-        timetoken: '',
+        open: true,
+        type: ChatActionType.VIEW_ISSUE_THREAD,
+        channelId: '1ed354c2-2172-44c8-a975-9e0116773206',
       })
     );
+    // dispatch(
+    //   updateChatActionDrawer({
+    //     open: false,
+    //     type: ChatActionType.DETAILS,
+    //     suggestions: [],
+    //     entityId: null,
+    //     tab: 0,
+    //     customerId: '',
+    //     timetoken: '',
+    //   })
+    // );
   };
 
   useEffect(() => {
@@ -66,7 +74,6 @@ export const ThreadsListScreen: React.FC = () => {
       setDetailsDrawer(false);
     }
   }, [channel, threadTabNavigationValue]);
-
 
   const actionToastData = useAppSelector(getActionToastData);
 
@@ -85,6 +92,13 @@ export const ThreadsListScreen: React.FC = () => {
   const showPaymentDrawer = useMemo(() => {
     return (
       actionDrawer?.open && actionDrawer?.type === ChatActionType.VIEW_PAYMENT
+    );
+  }, [actionDrawer]);
+
+  const showIssueThread = useMemo(() => {
+    return (
+      actionDrawer?.open &&
+      actionDrawer?.type === ChatActionType.VIEW_ISSUE_THREAD
     );
   }, [actionDrawer]);
 
@@ -134,44 +148,51 @@ export const ThreadsListScreen: React.FC = () => {
           />
         </div>
       )}
-      <div
-        className={`threads-order-drawer ${
-          showOrderDrawer ? 'threads-order-drawer-open' : ''
-        } ${actionDrawer?.animations ? 'threads-order-drawer-animation' : ''}`}
-        style={{
-          minWidth: showOrderDrawer && viewportWidth > 766 ? 600 : undefined,
-        }}
-      >
-        {actionDrawer?.type === ChatActionType.VIEW_ORDER && (
+
+      {actionDrawer?.type === ChatActionType.VIEW_ORDER && (
+        <div
+          className={`threads-order-drawer ${
+            showOrderDrawer ? 'threads-order-drawer-open' : ''
+          } ${
+            actionDrawer?.animations ? 'threads-order-drawer-animation' : ''
+          }`}
+          style={{
+            minWidth: showOrderDrawer && viewportWidth > 766 ? 600 : undefined,
+          }}
+        >
           <ChatActionViewOrderDrawer isWindowComponent={true} />
-        )}
-      </div>
+        </div>
+      )}
 
-      <div
-        className={`threads-order-drawer ${
-          showInvoiceDrawer ? 'threads-order-drawer-open' : ''
-        } ${actionDrawer?.animations ? 'threads-order-drawer-animation' : ''}`}
-        style={{
-          minWidth: showInvoiceDrawer && viewportWidth > 766 ? 600 : undefined,
-        }}
-      >
-        {actionDrawer?.type === ChatActionType.VIEW_INVOICE && (
+      {actionDrawer?.type === ChatActionType.VIEW_INVOICE && (
+        <div
+          className={`threads-order-drawer ${
+            showInvoiceDrawer ? 'threads-order-drawer-open' : ''
+          } ${
+            actionDrawer?.animations ? 'threads-order-drawer-animation' : ''
+          }`}
+          style={{
+            minWidth:
+              showInvoiceDrawer && viewportWidth > 766 ? 600 : undefined,
+          }}
+        >
           <ChatActionViewInvoiceDrawer isWindowComponent={true} />
-        )}
-      </div>
+        </div>
+      )}
 
-      <div
-        className={`threads-order-drawer ${
-          showPaymentDrawer ? 'threads-order-drawer-open' : ''
-        }`}
-        style={{
-          minWidth: showPaymentDrawer && viewportWidth > 766 ? 600 : undefined,
-        }}
-      >
-        {actionDrawer?.type === ChatActionType.VIEW_PAYMENT && (
+      {actionDrawer?.type === ChatActionType.VIEW_PAYMENT && (
+        <div
+          className={`threads-order-drawer ${
+            showPaymentDrawer ? 'threads-order-drawer-open' : ''
+          }`}
+          style={{
+            minWidth:
+              showPaymentDrawer && viewportWidth > 766 ? 600 : undefined,
+          }}
+        >
           <ChatActionViewPaymentDrawer isWindowComponent={true} />
-        )}
-      </div>
+        </div>
+      )}
 
       {detailsDrawerState &&
         actionDrawer.type === ChatActionType.DETAILS &&
@@ -210,19 +231,20 @@ export const ThreadsListScreen: React.FC = () => {
           />
         )}
 
-      {detailsDrawerState &&
-        actionDrawer.type === ChatActionType.DETAILS &&
-        channel &&
-        threadTabNavigationValue !== ChannelTypeEnum.CUSTOMERTHREAD && (
-          <ChannelDetailsDrawer
-            open={detailsDrawerState}
-            onClose={() => setDetailsDrawerState(false)}
-            onOpenAddChannelMembers={(val: string) => {
-              // setTabSelection(val);
-              // setOpenModal(true);
-            }}
-          />
-        )}
+      {showIssueThread ? (
+        <div
+          className={`threads-order-drawer ${
+            showIssueThread ? 'threads-order-drawer-open' : ''
+          } ${
+            actionDrawer?.animations ? 'threads-order-drawer-animation' : ''
+          }`}
+          style={{
+            minWidth: showIssueThread && viewportWidth > 766 ? 600 : undefined,
+          }}
+        >
+          <ChatActionViewIssueThreadDrawer />
+        </div>
+      ) : null}
 
       {actionToastData.visibility && (
         <MultiToast

@@ -247,6 +247,7 @@ export interface ActionDrawer {
   animations?: boolean;
   tab?: number;
   onClickNavigation?: () => void;
+  channelId?: string;
 }
 
 export interface BotMessage {
