@@ -96,12 +96,10 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
     ({ title }) => !title.includes('Send')
   );
 
-  const actions = [...otherActions, ...sendActions];
-
   return (
     <View style={styles.container}>
       <View style={styles.optionContainer}>
-        {actions.map((item) => (
+        {otherActions.map((item) => (
           <OptionButton
             key={item.title}
             {...item}
@@ -112,7 +110,7 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
           />
         ))}
         {Array.from({
-          length: ITEM_PER_LINE - (actions.length % ITEM_PER_LINE),
+          length: ITEM_PER_LINE - (otherActions.length % ITEM_PER_LINE),
         }).map((_) => (
           <View />
         ))}
