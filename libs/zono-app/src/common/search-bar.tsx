@@ -120,7 +120,6 @@ export const SearchBar: React.FC<SearchBarProps> = ({
             ]}
             autoFocus={true}
             onChangeText={onChangeTextHandler}
-            autoFocus={true}
           />
           {crossIcon && value && (
             <TouchableOpacity

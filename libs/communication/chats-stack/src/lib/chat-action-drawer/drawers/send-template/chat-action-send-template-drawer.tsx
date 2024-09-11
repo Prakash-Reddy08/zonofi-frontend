@@ -387,7 +387,7 @@ export const ChatDrawerForSendTemplate: React.FC<
   };
 
   React.useEffect(() => {
-    getTemplatesAPI({ sellerWorkspaceId });
+    getTemplatesAPI({ sellerWorkspaceId, name: 'custom' });
   }, []);
   const channel = useAppSelector(getCurrentChannel);
 

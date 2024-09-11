@@ -6,6 +6,7 @@ import {
   CustomerFirmAddressView,
   CustomerFirmCFAsDivisionView,
   CustomerFirmDetailsView,
+  ErrorVariants,
   FirmDetailsFieldErrors,
   FloatingButton,
   Strings,
@@ -13,6 +14,7 @@ import {
   ZONOAPPROUTES,
   colors,
   globalStyles,
+  useGetIsUserPermitted,
 } from '@zonofi/zono-app';
 import {
   CreateCustomerRequest,
@@ -24,6 +26,11 @@ import {
   updateErrorMessage,
   dispatch,
   updateSellerCustomerDetails,
+  showToast,
+  useLazyGetDivisionsQuery,
+  updateSelectedCfaWithDivisions,
+  updateShowDivisionIdsData,
+  updateShowLoaderState,
 } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
 import { isEmpty, isNull, isUndefined } from 'lodash';
@@ -40,14 +47,37 @@ export const CustomerFirmDetailsScreen: React.FC<
 > = ({ navigation, route }) => {
   const headerTransparentOnScroll = new RNAnimated.Value(0);
   const customerCFAsSelectionModalRef = React.useRef<BottomSheetModal>(null);
+
   const workspaceId = useAppSelector(getWorkspaceId);
   const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
   const [createCustomerAPI, createCustomerAPIResponse] =
     useCreateCustomerMutation();
   const [getCustomerDetails] = useLazySearchCustomerQuery();
+  const [divisionsAPI] = useLazyGetDivisionsQuery();
 
+  const isUserAllowedToEditCustomer = useGetIsUserPermitted(['customer_write']);
   //@ts-ignore
   const initialPage = route?.params?.initialPage || 0;
+  const { cfa = [] } = getSellerCustomer ?? {};
+
+  useEffect(() => {
+    divisionsAPI({
+      workspaceId,
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!isEmpty(cfa)) {
+      //@ts-ignore
+      dispatch(updateShowDivisionIdsData({ items: cfa }));
+      dispatch(
+        updateSelectedCfaWithDivisions({
+          cfaList: cfa,
+          type: 'batch',
+        })
+      );
+    }
+  }, [cfa]);
 
   const firmList = [
     { key: 'first', title: Strings.DETAILS },
@@ -55,19 +85,11 @@ export const CustomerFirmDetailsScreen: React.FC<
     { key: 'third', title: Strings.CFA_DIVISION },
   ];
 
-  const isValidName = (str: string) => {
-    return /^[A-Za-z0-9\s]{4,}$/.test(str);
-  };
   const isValidCode = (str: string) => {
     return /^[A-Z0-9]+$/.test(str);
   };
   const isValidPhone = (str: string) => {
     return /^\d{13}$/.test(str);
-  };
-  const isValidGSTin = (gstin: string) => {
-    return /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}[Z]{1}[0-9A-Z]{1}$/.test(
-      gstin
-    );
   };
 
   const setErrorMessage = (key: string, msg: string) => {
@@ -77,6 +99,14 @@ export const CustomerFirmDetailsScreen: React.FC<
 
   useEffect(() => {
     if (createCustomerAPIResponse.isSuccess && createCustomerAPIResponse.data) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: Strings.CUSTOMER_EDITED,
+          responseStatus: 'SUCCESS',
+          type: ErrorVariants.SUCCESS,
+        })
+      );
       getCustomerDetails({
         workspaceId: workspaceId,
         inviteId: String(getSellerCustomer?.inviteId),
@@ -85,15 +115,26 @@ export const CustomerFirmDetailsScreen: React.FC<
       })
         .unwrap()
         .then((data) => {
+          dispatch(updateShowLoaderState({ resetAll: true }));
           dispatch(updateSellerCustomerDetails(data));
         });
+    } else if (createCustomerAPIResponse.isError) {
+      dispatch(updateShowLoaderState({ resetAll: true }));
+      dispatch(
+        showToast({
+          canDisplay: true,
+          //@ts-ignore
+          message: createCustomerAPIResponse.error?.data?.message,
+          responseStatus: 'ERROR',
+          type: ErrorVariants.DANGER,
+        })
+      );
     }
   }, [createCustomerAPIResponse]);
 
   const handleSavePress = useCallback(
-    (section: 'details' | 'address' | 'cfa', data: any) => {
+    (section: 'details' | 'address' | 'savecfa' | 'removecfa', data: any) => {
       const handleValue = (value: string) => (value === 'N.A.' ? '' : value);
-
       const AvailableCfaData =
         getSellerCustomer?.cfa?.map((cfaData) => ({
           cfaCode: cfaData?.cfaCode,
@@ -173,7 +214,7 @@ export const CustomerFirmDetailsScreen: React.FC<
                   pincode: handleValue(data.shippingPostcode),
                 },
                 postalCode: handleValue(data.postcode),
-                stateCode: handleValue(data.state),
+                stateCode: handleValue(data?.stateCode),
                 countryCode: 'IN',
                 cityName: handleValue(data.city),
               }
@@ -195,16 +236,18 @@ export const CustomerFirmDetailsScreen: React.FC<
                 },
                 postalCode: getSellerCustomer?.postalCode ?? '',
                 stateCode:
-                  (getSellerCustomer?.stateDetails?.name as string) ?? '',
+                  (getSellerCustomer?.stateDetails?.stateCode as string) ?? '',
                 countryCode: 'IN',
                 cityName: getSellerCustomer?.cityName ?? '',
               }),
           grossCreditLimit: Number(getSellerCustomer?.grossCreditLimit),
           creditLimitPeriod: Number(getSellerCustomer?.creditLimitPeriod),
         },
-        cfa: section === 'cfa' ? data : AvailableCfaData,
+        cfa:
+          section === 'savecfa' || section === 'removecfa'
+            ? data
+            : AvailableCfaData,
       };
-
       if (isValidate(newCustomer)) {
         createCustomerAPI({
           workspaceId: workspaceId,
@@ -221,20 +264,10 @@ export const CustomerFirmDetailsScreen: React.FC<
         Strings.COMPANY_NAME,
         FirmDetailsFieldErrors.NAME_EMPTY
       );
-    } else if (!isValidName(newCustomer.customerDetails.companyName)) {
-      return setErrorMessage(
-        Strings.COMPANY_NAME,
-        FirmDetailsFieldErrors.INVALID_FIRM_NAME
-      );
     } else if (isEmpty(newCustomer.customerDetails.name)) {
       return setErrorMessage(
         Strings.CUSTOMER_NAME_LABEL,
         FirmDetailsFieldErrors.CUSTOMER_NAME
-      );
-    } else if (!isValidName(newCustomer.customerDetails.name)) {
-      return setErrorMessage(
-        Strings.CUSTOMER_NAME_LABEL,
-        FirmDetailsFieldErrors.CUSTOMER_VALID_NAME
       );
     } else if (isEmpty(newCustomer.customerDetails.distributorCode)) {
       return setErrorMessage(
@@ -258,11 +291,6 @@ export const CustomerFirmDetailsScreen: React.FC<
       );
     } else if (isEmpty(newCustomer.customerDetails.gstin)) {
       return setErrorMessage(Strings.GST_IN, FirmDetailsFieldErrors.GST_EMPTY);
-    } else if (!isValidGSTin(newCustomer.customerDetails.gstin)) {
-      return setErrorMessage(
-        Strings.GST_IN,
-        FirmDetailsFieldErrors.GST_INVALID
-      );
     } else if (
       !isEmpty(newCustomer.customerDetails.postalCode) &&
       newCustomer.customerDetails.postalCode.length < 6
@@ -301,10 +329,10 @@ export const CustomerFirmDetailsScreen: React.FC<
       <>
         <CustomerFirmCFAsDivisionView
           onCfasDivisionSave={(cfasDivisionSave) => {
-            handleSavePress('cfa', cfasDivisionSave);
+            handleSavePress('savecfa', cfasDivisionSave);
           }}
           onCfasDivisionRemove={(onCfasDivisionRemove) => {
-            handleSavePress('cfa', onCfasDivisionRemove);
+            handleSavePress('removecfa', onCfasDivisionRemove);
           }}
         />
         <CustomerCFAsDivisionSelectionModal
@@ -317,22 +345,23 @@ export const CustomerFirmDetailsScreen: React.FC<
               data: selectedItems,
             });
           }}
-          screen="editCustomer"
         />
-        <FloatingButton
-          iconComponent={
-            <Icon
-              type={'entypo'}
-              name={'plus'}
-              color={colors['lightTheme'].white}
-              size={22}
-            />
-          }
-          title={Strings.ADD}
-          onFloatingButtonPress={() => {
-            customerCFAsSelectionModalRef.current?.present();
-          }}
-        />
+        {isUserAllowedToEditCustomer && (
+          <FloatingButton
+            iconComponent={
+              <Icon
+                type={'entypo'}
+                name={'plus'}
+                color={colors['lightTheme'].white}
+                size={22}
+              />
+            }
+            title={Strings.ADD}
+            onFloatingButtonPress={() => {
+              customerCFAsSelectionModalRef.current?.present();
+            }}
+          />
+        )}
       </>
     );
   };

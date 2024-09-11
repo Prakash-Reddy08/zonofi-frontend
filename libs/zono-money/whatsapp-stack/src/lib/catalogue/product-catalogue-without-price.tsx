@@ -4,22 +4,22 @@ import { SVGS } from '@zonofi/zono-money-design-system';
 import { CatalogListData, LineInOrder } from '@zonofi/zono-money-store';
 import './catalogue.scss';
 
-interface CampaignCatalogueProps {
+interface ProductCatalogueWithoutPriceProps {
   listData: CatalogListData[];
   btnDisabled: boolean;
   onDecrement: (item: LineInOrder) => any;
   onIncrement: (item: LineInOrder) => any;
   onAddToCart: (item: CatalogListData) => any;
-  campaignType: string;
+  buttonText: string;
 }
 
-export const CampaignCatalogue: React.FC<CampaignCatalogueProps> = ({
+export const ProductCatalogueWithoutPrice: React.FC<ProductCatalogueWithoutPriceProps> = ({
   listData,
   btnDisabled,
   onAddToCart,
   onDecrement,
   onIncrement,
-  campaignType,
+  buttonText,
 }) => {
   return listData?.map((item) => {
     return (
@@ -27,15 +27,6 @@ export const CampaignCatalogue: React.FC<CampaignCatalogueProps> = ({
         <div className="left">
           <p className="sku">SKU: {item?.sku}</p>
           <h4 className="title">{item?.name}</h4>
-          {/* <div className="price_sec">
-                    <p className="buyingprice">
-                      <span>₹</span>
-                      {item?.productVariantPrices?.[0]?.price / 100}
-                    </p>
-                    <p className="mrp">
-                      {item?.productVariantAttribute?.MRP / 100}
-                    </p>
-                  </div> */}
         </div>
         <div className="right">
           {item?.isAddedToCart ? (
@@ -68,7 +59,7 @@ export const CampaignCatalogue: React.FC<CampaignCatalogueProps> = ({
                 className={`${btnDisabled && ' addToCart_disabled '} addToCart`}
                 onClick={() => onAddToCart(item)}
               >
-                {campaignType === 'ORDER' ? 'Add' : 'Select'}
+                {buttonText}
               </Button>
             </div>
           )}

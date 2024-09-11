@@ -58,6 +58,9 @@
   position: relative;
   overflow-y: scroll;
   display: flex;
+  align-items: flex-end;
+  padding-left: 6px;
+  padding-bottom: 12px;
 }
 
 .chat-mobile-layout-footer {

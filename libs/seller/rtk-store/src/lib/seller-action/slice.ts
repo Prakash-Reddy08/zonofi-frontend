@@ -1,9 +1,10 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
 import { isEmpty } from 'lodash';
 import { RootState } from '../root';
+import { Location } from '../cfa';
 
 export interface sellerActionState {
-  allSelectedItem: any[];
+  allSelectedItem: Location[];
   loader: boolean;
 }
 

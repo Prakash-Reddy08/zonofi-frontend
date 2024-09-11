@@ -68,6 +68,7 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
   const workspace = useAppSelector(getWorkspace);
   const [showKeyboardShortcuts, setShowKeyboardShortcuts] = useState(false);
   const [zoomLevel, setZoomLevel] = useState(100);
+  const [viewportWidth, setViewportWidth] = React.useState(window.innerWidth);
 
   const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
@@ -78,6 +79,17 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
     };
 
     handleResize(); // Initial calculation
+    window.addEventListener('resize', handleResize);
+    return () => {
+      window.removeEventListener('resize', handleResize);
+    };
+  }, []);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setViewportWidth(window.innerWidth);
+    };
+
     window.addEventListener('resize', handleResize);
     return () => {
       window.removeEventListener('resize', handleResize);
@@ -310,16 +322,19 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
       nativeID="base-layout"
     >
-      <PrimarySideBar
-        leftSidebarTourRefs={{
-          dt_home: tour1,
-          dt_principals: tour2,
-          dt_sales: tour3,
-          dt_reports: tour4,
-          dt_profile_settings: tour5,
-        }}
-        rightSidebarTourRefs={{ dt_principal_selection: tour6 }}
-      />
+      {viewportWidth > 766 && (
+        <PrimarySideBar
+          leftSidebarTourRefs={{
+            dt_home: tour1,
+            dt_principals: tour2,
+            dt_sales: tour3,
+            dt_reports: tour4,
+            dt_profile_settings: tour5,
+          }}
+          rightSidebarTourRefs={{ dt_principal_selection: tour6 }}
+        />
+      )}
+
       {/* {zoomLevel < 79 ? (
         <div
           style={{

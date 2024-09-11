@@ -19,7 +19,10 @@ function App(): JSX.Element {
 
   const [getTemplatesAPI] = useGetWhatsappTemplatesMutation();
   useEffect(() => {
-    getTemplatesAPI({ sellerWorkspaceId: sellerWorkspaceId || workspaceId });
+    getTemplatesAPI({
+      sellerWorkspaceId: sellerWorkspaceId || workspaceId,
+      name: 'custom',
+    });
   }, []);
 
   return (

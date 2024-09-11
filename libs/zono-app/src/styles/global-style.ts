@@ -330,8 +330,17 @@ export const globalStyles = StyleSheet.create({
   mL20: {
     marginLeft: 20,
   },
+  mL24: {
+    marginLeft: 24,
+  },
   mL28: {
     marginLeft: 28,
+  },
+  mL36: {
+    marginLeft: 36,
+  },
+  mL38: {
+    marginLeft: 38,
   },
   mL4per: {
     marginLeft: '3.5%',
