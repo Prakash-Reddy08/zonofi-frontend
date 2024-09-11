@@ -334,7 +334,7 @@ export const AddCustomerModal = forwardRef(
               fulfillmentLocationCode: item.fulfillmentLocationCode,
               divisionData: divisionData.divisions.map((division) => ({
                 ...division,
-                isActive: division.isActive ?? false,
+                isActive: division.isActive ?? true,
               })),
             };
           }
