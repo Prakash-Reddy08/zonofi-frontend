@@ -22,6 +22,7 @@ import {
   removeCfaItem,
   getSelectedCfaWithDivisions,
   clearSelectedCfaWithDivisions,
+  clearShowDivisionIds,
 } from '@zonofi/seller-rtk-store';
 import {
   AddMemberComponent,
@@ -332,7 +333,10 @@ export const AddCustomerModal = forwardRef(
               id: item.id,
               supplierName: item.supplierName,
               fulfillmentLocationCode: item.fulfillmentLocationCode,
-              divisionData: divisionData.divisions,
+              divisionData: divisionData.divisions.map((division) => ({
+                ...division,
+                isActive: division.isActive ?? true,
+              })),
             };
           }
         );
@@ -443,9 +447,10 @@ export const AddCustomerModal = forwardRef(
                   customerCode: '',
                 });
                 setCfaDivisionData([]);
-                dispatch(updateSelectedCfaDivisionDetails([]));
-                dispatch(updateAllSelectedItem({}));
                 setModalType(MODAL_TYPES.ADD_CUSTOMER);
+                dispatch(updateSelectedCfaDivisionDetails());
+                dispatch(updateAllSelectedItem({}));
+                dispatch(clearShowDivisionIds());
                 onLeftPress?.();
               }}
               inputs={inputs}

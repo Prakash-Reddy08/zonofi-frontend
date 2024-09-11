@@ -290,10 +290,6 @@ export const CustomerFirmAddressView: React.FC<
           value: true,
         })
       );
-      const selectedState = statesList.find(
-        (state) => state.name === updatedData.state
-      );
-
       addressData = {
         physicalAddress: {
           address1: getSellerCustomer?.physicalAddress?.address1 || '',
@@ -312,10 +308,9 @@ export const CustomerFirmAddressView: React.FC<
           address1: updatedData.address1,
           address2: updatedData.address2,
         },
-        stateCode: selectedState?.stateCode,
+        stateCode: getSellerCustomer?.stateDetails.stateCode,
       };
     }
-
     onAddressSaveDetails?.({
       ...addressData,
     });
