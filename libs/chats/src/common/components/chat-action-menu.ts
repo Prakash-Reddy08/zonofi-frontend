@@ -23,7 +23,8 @@ export type ChatActions =
   | 'template'
   | 'ledger'
   | 'campaign'
-  | 'priceList';
+  | 'priceList'
+  | 'createDispatchNotes';
 
 interface ChatActionOptions {
   title: string;
@@ -94,6 +95,13 @@ export const useGetChatActions = (
       icon: 'CreateOrder',
       onPress: () => actionPress(ChatActionType.SEND_ORDERS),
       color: colors.azureishWhite,
+      disabled: isMember,
+    },
+    createDispatchNotes: {
+      title: 'Create Dispatch Note',
+      icon: 'Dispatch',
+      onPress: () => actionPress(ChatActionType.CREATE_DISPATCH_NOTES),
+      color: colors.lavender,
       disabled: isMember,
     },
     uploadInvoice: {

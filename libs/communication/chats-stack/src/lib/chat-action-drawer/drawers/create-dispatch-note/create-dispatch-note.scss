@@ -1,0 +1,43 @@
+.dispatch-note {
+  flex: 1;
+  background-color: #F1F2F4;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  &-header {
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: #FFFFFF;
+  }
+
+  &-form-mobile-preview {
+    display: flex;
+    justify-content: space-between;
+    padding: 20px 16px;
+    overflow: hidden;
+  }
+
+  &-from {
+    display: flex;
+    flex-direction: column;
+    padding: 12px;
+    box-shadow: 0px 0px 4px #0000001A;
+    border: 1px solid #DCDFE4;
+    border-radius: 8px;
+    background-color: white;
+  }
+
+  &-create-button {
+    padding: 8px 12px;
+    background-color: #32A7E8;
+    box-shadow: 0px 0px 4px #0000001A;
+    border-radius: 8px;
+    font-size: 14px;
+    color: white;
+    font-family: Segoe-UI;
+    font-weight: 600;
+  }
+}
