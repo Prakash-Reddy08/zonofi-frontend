@@ -65,9 +65,7 @@ export const CfaItemView: React.FC<CfaItemViewProps> = ({
       style={[
         index === 0 && globalStyles.borderRdTop12,
         isLast && globalStyles.borderRdBottom12,
-        {
-          backgroundColor: colors['lightTheme'].white,
-        },
+        { backgroundColor: colors['lightTheme'].white },
       ]}
       onPress={() => onItemPress(item)}
       disabled={isDisabled || (checDefaultCfa && defaultCfaSelected)}

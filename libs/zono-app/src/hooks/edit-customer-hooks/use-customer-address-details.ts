@@ -14,7 +14,7 @@ import {
   Strings,
 } from '@zonofi/zono-app';
 import { useEffect, useState } from 'react';
-import { formatAddress } from '../helpers';
+import { formatAddress } from '../../helpers';
 import { camelCase, startCase } from 'lodash';
 
 interface UseCustomerAddressDetailsProps {

@@ -6,6 +6,4 @@ export * from './use-get-order-processed';
 export * from './use-send-request-api';
 export * from './get-products-list';
 export * from './use-add-customer-modal';
-export * from './use-manage-customer-details';
-export * from './use-customer-firm-details';
-export * from './use-customer-address-details'
+export * from './edit-customer-hooks';

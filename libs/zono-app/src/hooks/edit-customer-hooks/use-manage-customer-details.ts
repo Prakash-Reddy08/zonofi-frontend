@@ -18,9 +18,9 @@ import {
   CustomerSearchResponse,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty, isNull, isUndefined } from 'lodash';
-import { Strings } from '../constants';
-import { FirmDetailsFieldErrors } from '../types';
-import { useGetIsUserPermitted } from './get-is-user-permitted';
+import { Strings } from '../../constants';
+import { FirmDetailsFieldErrors } from '../../types';
+import { useGetIsUserPermitted } from '../get-is-user-permitted';
 import moment from 'moment';
 
 export const useCustomerManagement = () => {
