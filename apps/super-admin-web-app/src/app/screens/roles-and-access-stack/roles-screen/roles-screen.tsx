@@ -59,13 +59,8 @@ export const RolesScreen: React.FC = () => {
           theme.table.linearGradient.secondary,
         ])}
       >
-        <div className='role_screen_main'>
-          <div className='left'
-            style={{
-              flex: 0.3,
-              borderRight: `1px solid ${theme.communication.userChatBubbleBg}`,
-            }}
-          >
+        <div className='roles_access_section'>
+          <div className='roles_left_sec'>
             <RolesLeftContent
               setSelectedRoleData={setSelectedRoleData}
               workspaceRolesData={workspaceRolesData}
@@ -75,7 +70,7 @@ export const RolesScreen: React.FC = () => {
               setViewType={setViewType}
             />
           </div>
-          <div className='right' style={{ flex: 0.7 }}>
+          <div className='roles_right_sec'>
             <RolesRightContent
               viewType={viewType}
               selectedRoleData={selectedRoleData}

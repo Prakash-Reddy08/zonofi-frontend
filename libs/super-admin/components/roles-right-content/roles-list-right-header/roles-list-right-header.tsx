@@ -14,13 +14,7 @@ const RolesListRightHeader: React.FC<RolesListRightHeaderProps> = (props) => {
   const { theme } = useContext(ThemeContext);
 
   return (
-    <div className='role_list_right_header zono-font-bold'
-      style={{
-        // fontFamily: theme.fontConfig.bold.fontFamily,
-        // color: theme.teritiary,
-        // borderBottom: `1px solid ${theme.communication.userChatBubbleBg}`,
-      }}
-    >
+    <div className='role_list_right_header zono-font-bold'>
       <div className='title_sec'>
         {selectedRoleData?.title}
       </div>

@@ -72,7 +72,7 @@ const RolesRightBody: React.FC<RolesRightBodyProps> = ({
 
   const renderBodyHeader = () => {
     return (
-      <div className='body_header'>
+      <div className='functional_header'>
         <div className='title zono-font-semiBold'>
           Functional Access
         </div>
@@ -89,24 +89,24 @@ const RolesRightBody: React.FC<RolesRightBodyProps> = ({
 
   const renderPermissionItem = (item: Permission) => {
     return (
-      <div className='permission_item'>
-        <div className='left'>
-          <div className='title zono-font-semiBold'>
+      <div className="permission_item">
+        <div className="permission_left_sec">
+          <div className="title zono-font-semiBold">
             {_.startCase(item.code)}
           </div>
           <div className='content zono-font-semiBold'>
             {`Grants permissions for ${_.startCase(item.code)}`}
           </div>
         </div>
-        <div className='right zono-font-regular'>
-          <div className='read_write'>
-            <div className='icon'>
-              <Image
-                source={{
-                  uri: doesPermisssionExist(item.slugs, 'read')
+        <div className="permission_right_sec zono-font-regular">
+          <div className="read_write">
+            <div className="icon">
+              <img
+                src={
+                  doesPermisssionExist(item.slugs, 'read')
                     ? SHARED_SVGS.CheckBoxGreenSVG
-                    : Z_SVGS.DefaultCheck,
-                }}
+                    : Z_SVGS.DefaultCheck
+                }
                 style={{ height: 16, width: 16, top: 1 }}
               />
             </div>
@@ -136,7 +136,7 @@ const RolesRightBody: React.FC<RolesRightBodyProps> = ({
   };
 
   return (
-    <div className='roledata_main_sec'>
+    <div className='roledata_section'>
       {renderBodyHeader()}
       <div className='permissions_sec'>
         {selectedRoleData?.permissions.map((item) => {

@@ -1,14 +1,14 @@
-.role_screen_main {
+.roles_access_section {
   display: flex;
   flex-direction: row;
   height: 100%;
   width: 100%;
 
-  //   .left {
-  //     flex: 0.3;
-  //     border-right: 1px solid var(--userChatBubbleBg);
-  //   }
-  //   .right {
-  //     flex: 0.7;
-  //   }
+  .roles_left_sec {
+    flex: 0.3;
+    border-right: 1px solid var(--userChatBubbleBg);
+  }
+  .roles_right_sec {
+    flex: 0.7;
+  }
 }

@@ -28,12 +28,7 @@ export function RolesLeftContent(props: RolesLeftContentProps) {
     setViewType,
   } = props;
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-      }}
-    >
+    <div className='roles_left_column_sec'>
       <div>
         <RolesListLeftHeader />
       </div>

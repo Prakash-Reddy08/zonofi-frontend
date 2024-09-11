@@ -11,19 +11,14 @@ export interface RolesRightContentProps {
 export function RolesRightContent(props: RolesRightContentProps) {
   const { selectedRoleData, viewType } = props;
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-      }}
-    >
+    <div className='role_right_column_sec'>
       <div>
         <RolesListRightHeader
           viewType={viewType}
           selectedRoleData={selectedRoleData}
         />
       </div>
-      <div style={{}}>
+      <div>
         <RolesListRightBody selectedRoleData={selectedRoleData} />
       </div>
     </div>

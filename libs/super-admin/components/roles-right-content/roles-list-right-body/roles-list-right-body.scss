@@ -1,4 +1,4 @@
-.roledata_main_sec {
+.roledata_section {
   padding: 0px 24px;
 }
 .permissions_sec {
@@ -6,7 +6,7 @@
   scrollbar-width: thin;
   height: 70vh;
 }
-.body_header {
+.functional_header {
   margin-top: 24px;
   padding-bottom: 24px;
   flex-direction: column;
@@ -21,6 +21,7 @@
     font-size: 12px;
     margin-top: 2px;
     color: var(--primary-gray-color);
+    font-family: 'Segoe-UI';
   }
 }
 
@@ -30,7 +31,7 @@
   align-items: center;
   margin-top: 32px;
 
-  .left {
+  .permission_left_sec {
     .title {
       font-size: 16px;
       color: var(--black-color);
@@ -42,7 +43,7 @@
     }
   }
 
-  .right {
+  .permission_right_sec {
     color: var(--black-color);
     font-size: 16px;
     display: flex;
