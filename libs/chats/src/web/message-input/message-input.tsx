@@ -20,6 +20,7 @@ import emojiData from '@emoji-mart/data';
 import Picker from '@emoji-mart/react';
 import { CircularProgress } from '@mui/material';
 import { MediaPreview } from './media-preview';
+import { useAppSelector, getCurrentChannelId } from '@zonofi/seller-rtk-store';
 
 interface MessageInputWebProps extends MessageInputProps {
   handleUploadMedia: (onSuccess: (files: FileUploadOutput[]) => void) => void;
@@ -31,6 +32,8 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
   handleUploadMedia,
   onCustomerLocked,
 }) => {
+  const channelId = useAppSelector(getCurrentChannelId);
+
   const {
     disabled,
     handleInputChange: onInputChange,
@@ -42,7 +45,7 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
     file,
     handleFileChange,
     handleRemoveFile,
-  } = useMessageInputCore();
+  } = useMessageInputCore({ channelId });
 
   const autoSize = () => {
     const input = inputRef.current;

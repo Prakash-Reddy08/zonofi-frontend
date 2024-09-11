@@ -13,6 +13,7 @@ import { useGetMediaActions } from '../hooks';
 import { DocumentPickerResponse } from 'react-native-document-picker';
 import { Image } from 'react-native-image-crop-picker';
 import ReactNativeBlobUtil from 'react-native-blob-util';
+import { getCurrentChannelId, useAppSelector } from '@zonofi/seller-rtk-store';
 
 interface ChatActionMenuProps {
   onClose: () => void;
@@ -25,12 +26,13 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
   onClose,
   handleFileChange,
 }) => {
+  const channelId = useAppSelector(getCurrentChannelId);
   const ITEM_PER_LINE = Math.ceil(ACTUAL_WIDTH / ITEM_WIDTH);
 
   const onUploadDoc = async (res: DocumentPickerResponse[]) => {
     const file = res?.[0];
     const fileData = await ReactNativeBlobUtil.fs.readFile(file.uri, 'base64');
-  
+
     handleFileChange([
       {
         uri: fileData,
@@ -83,7 +85,7 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
     camera: onCameraOpen,
     file: onDocumentOpen,
   };
-  const chatActions = useGetChatActions({ actionEvents });
+  const chatActions = useGetChatActions({ channelId, actionEvents });
   const sendActions = chatActions
     .filter(({ title }) => title.includes('Send'))
     .map((x) => ({ ...x, title: x.title.slice(5) }));
