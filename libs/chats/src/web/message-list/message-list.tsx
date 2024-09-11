@@ -6,13 +6,15 @@ import { MessageListProps, chatStyles, useMessageListCore } from '../../common';
 import { UnreadCountBubble } from './unread-count-bubble';
 import { displayDateTime, MessageEnvelope, colors } from '@zonofi/common';
 import { MessageItem } from '../message-item';
+import { getCurrentChannelId, useAppSelector } from '@zonofi/seller-rtk-store';
 
 export const MessageList: React.FC<MessageListProps> = ({
   isAppChannel,
   navigateToIssueThread,
 }) => {
+  const channelId = useAppSelector(getCurrentChannelId);
+
   const {
-    channelId,
     prevChannelId,
     scrolledBottom,
     setScrolledBottom,
@@ -24,7 +26,7 @@ export const MessageList: React.FC<MessageListProps> = ({
     hasNewMessages,
     goToBottom,
     toBottom,
-  } = useMessageListCore({ isZoey: false });
+  } = useMessageListCore({ channelId });
 
   const listRef = useRef<HTMLDivElement>(null);
   const [loadMore, setLoadMore] = useState(false);
