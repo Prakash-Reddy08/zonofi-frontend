@@ -6,6 +6,7 @@ import {
   getUserData,
   getWorkspaceId,
   PublishMessagePayload,
+  PublishToBotRes,
   store,
   updateScrollToBottom,
   upsertMessage,
@@ -74,8 +75,8 @@ export const usePublishMessage = () => {
   const publishBotMessage = async (
     sellerWorkspaceId: string,
     message: any,
-    onSuccess?: () => void,
-    onError?: () => void
+    onSuccess?: (params?: PublishToBotRes) => void,
+    onError?: (error?: any) => void
   ) => {
     const formData = new FormData();
 
@@ -84,13 +85,13 @@ export const usePublishMessage = () => {
       body: { formData, sellerWorkspaceId },
     })
       .unwrap()
-      .then(() => {
-        onSuccess && onSuccess();
+      .then((res) => {
+        onSuccess && onSuccess(res);
         dispatch(updateScrollToBottom(true));
       })
-      .catch((e) => {
-        console.error(e);
-        onError && onError();
+      .catch((err) => {
+        console.log(err);
+        onError && onError(err);
       });
   };
 

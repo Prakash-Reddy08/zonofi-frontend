@@ -14,7 +14,6 @@ import {
   colors,
 } from '@zonofi/shared';
 import {
-  MessageType,
   ChatActionViewVariant,
   PriceListMessageItem,
   ProductVariants,
@@ -32,7 +31,7 @@ import {
   ListInputItemOptions,
   useGetCfaProductsListMutation,
 } from '@zonofi/seller-rtk-store';
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '../../assets';
 import { TextInput } from '../../text-input';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
@@ -41,7 +40,7 @@ import {
 } from '@zonofi/seller-design-system';
 import { isEmpty, isNaN } from 'lodash';
 import { DrawerWrapper } from '../drawer-wrapper';
-import { getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount, MessageType } from '@zonofi/common';
 import { DrawerHeader } from './drawer-header';
 
 interface ProductsList extends ProductVariants {

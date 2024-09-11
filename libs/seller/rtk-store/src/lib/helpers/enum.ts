@@ -93,7 +93,6 @@ export const BeforeConfirmedOrderStatuses = [
   OrderStatusEnum.SUBMITTED_2,
 ];
 
-
 export enum PaymentCodes {
   All_Payments = '',
   Pending = 'P',
@@ -131,25 +130,6 @@ export enum AllReturnTypes {
 export enum ReturnOrderLineStatusEnum {
   Accepted = 'ACCEPTED',
   Rejected = 'REJECTED',
-}
-
-export enum MessageType {
-  TEXT = 'text',
-  MEDIA = 'media',
-  FORWARD = 'forward',
-  ISSUE = 'issue',
-  ORDER = 'order',
-  PRICE_LIST = 'priceList',
-  INVOICE_LIST = 'invoiceList',
-  SCHEME_LIST = 'schemeList',
-  PAYMENT = 'payment',
-  INVOICE = 'invoice',
-  REQUIREMENT = 'requirement',
-  CUSTOMER_NOT_FOUND = 'customerNotFound',
-  WHATSAPP_TEMPLATE = 'waCustomTemplate',
-  ZOEY_ORDER_REPORT = 'orderReport',
-  ZOEY_INVOICE_REPORT = 'invoiceReport',
-  LEDGER = 'ledger',
 }
 
 export enum MultiToastType {

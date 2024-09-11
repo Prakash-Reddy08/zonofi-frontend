@@ -2,6 +2,7 @@ import {
   checkRouteType,
   LoadingSpinner,
   Strings,
+  TableSkeleton,
   ThemeContext,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
@@ -127,7 +128,14 @@ export const PaymentDetailsScreen: React.FC = () => {
         }}
       >
         {response?.isLoading ? (
-          <LoadingSpinner size={'large'} />
+          <TableSkeleton columnCount={5} />
+        ) : filteredTransactionData?.length === 0 ? (
+          <EmptyView
+            image={SVGS.InvoiceDoc}
+            header={'No invoices available.'}
+            subHeader={''}
+            minHeight="0"
+          />
         ) : (
           <PaymentInfoList
             data={filteredTransactionData}

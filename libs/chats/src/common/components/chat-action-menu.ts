@@ -1,12 +1,11 @@
 import { ChatActionType, colors, isWeb } from '@zonofi/common';
 import {
-  getCurrentChannel,
-  useAppSelector,
   useGetLoggedInUserType,
   getUserData,
   store,
   dispatch,
   updateChatActionDrawer,
+  getAllChannelsAndThreads,
 } from '@zonofi/seller-rtk-store';
 
 export type ChatActions =
@@ -16,13 +15,14 @@ export type ChatActions =
   | 'media'
   | 'createOrder'
   | 'uploadInvoice'
-  | 'price'
-  | 'scheme'
+  // | 'price'
+  // | 'scheme'
   | 'invoice'
   | 'paymentRequest'
   | 'template'
   | 'ledger'
-  | 'campaign';
+  | 'campaign'
+  | 'priceList';
 
 interface ChatActionOptions {
   title: string;
@@ -33,6 +33,7 @@ interface ChatActionOptions {
 }
 
 interface ChatActionsProps {
+  channelId: string;
   inputDisabled?: boolean;
   actionEvents: Partial<Record<ChatActions, () => void>>;
   onCustomerLocked?: () => void;
@@ -42,6 +43,7 @@ export const useGetChatActions = (
   props: ChatActionsProps
 ): ChatActionOptions[] => {
   const {
+    channelId,
     inputDisabled = false,
     actionEvents,
     onCustomerLocked = () => {},
@@ -49,7 +51,7 @@ export const useGetChatActions = (
   const loggedInUser = useGetLoggedInUserType();
   const user = getUserData(store.getState());
   const isMember = user?.workspaceRoles?.[0] === 'member';
-  const currentChannel = useAppSelector(getCurrentChannel);
+  const currentChannel = getAllChannelsAndThreads(store.getState())[channelId];
   const { type, customerId = '', isLockedCustomer } = currentChannel || {};
   const isChannel = !type?.includes('TH');
 
@@ -102,20 +104,27 @@ export const useGetChatActions = (
       color: colors.sereneBlue,
       disabled: isMember,
     },
-    price: {
-      title: 'Send Prices',
+    // price: {
+    //   title: 'Send Prices',
+    //   icon: 'Prices',
+    //   onPress: () => actionPress(ChatActionType.SEND_PRICES),
+    //   color: colors.lavender,
+    //   disabled: isMember,
+    // },
+    priceList: {
+      title: 'Send Price List',
       icon: 'Prices',
-      onPress: () => actionPress(ChatActionType.SEND_PRICES),
+      onPress: () => actionPress(ChatActionType.SEND_PRICE_LIST),
       color: colors.lavender,
       disabled: isMember,
     },
-    scheme: {
-      title: 'Send Schemes',
-      icon: 'Scheme',
-      onPress: () => {},
-      color: colors.paleLavender,
-      disabled: true,
-    },
+    // scheme: {
+    //   title: 'Send Schemes',
+    //   icon: 'Scheme',
+    //   onPress: () => {},
+    //   color: colors.paleLavender,
+    //   disabled: true,
+    // },
     invoice: {
       title: 'Send Invoices',
       icon: 'Invoice',
@@ -175,7 +184,7 @@ export const useGetChatActions = (
     return Object.values(MEDIA_ACTIONS);
   } else if (isChannel) {
     const reqActions = Object.entries(CHAT_ACTION_BUTTONS)
-      .filter(([k]) => ['price', 'scheme', 'template'].includes(k))
+      .filter(([k]) => ['price', 'scheme', 'template', 'campaign'].includes(k))
       .map(([, v]) => v);
     return isWeb()
       ? [...reqActions, ...MEDIA_ACTIONS]

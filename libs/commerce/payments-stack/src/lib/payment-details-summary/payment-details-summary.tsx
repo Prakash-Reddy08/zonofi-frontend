@@ -39,7 +39,9 @@ export const PaymentDetailsSummary: React.FC<PaymentDetailsSummaryProps> = ({
     {
       id: 'paymentDate',
       header: 'Payment Date',
-      value: formatDate(paymentDetails?.paymentDate) ?? '-',
+      value: paymentDetails?.paymentDate
+        ? formatDate(paymentDetails?.paymentDate)
+        : '-',
       size: 2,
     },
     // {

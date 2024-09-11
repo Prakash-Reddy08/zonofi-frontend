@@ -81,7 +81,7 @@ export const CustomersDrawerConfig: Record<CustomerDrawerKey, DrawerConfigValues
                 inputType: 'textInput',
                 name: 'gst',
                 label: 'GST Number',
-                required: true,
+                required: false,
                 placeholder: 'Enter GST Number',
               },
               {

@@ -10,7 +10,7 @@ export interface CustomerByOrderValue {
 export type CustomerByOrderValueRes = CustomerByOrderValue[];
 
 export interface CustomerByOrderValueReq {
-  customerIds: string[];
+  inviteIds: string[];
   sellerWorkspaceId: string;
   startDate: string;
   endDate: string;

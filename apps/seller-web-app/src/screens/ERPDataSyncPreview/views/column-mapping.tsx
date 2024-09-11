@@ -3,7 +3,7 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 import { AllInclusiveTable, ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { ERPDataSyncColumnMappingConfig } from '../configs/column-mapping';
-import TextPair from './text-pair';
+import { TextPair } from '../common';
 
 interface ColumnMappingProps {
   isMapColumnDisable: boolean;

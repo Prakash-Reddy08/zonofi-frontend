@@ -7,7 +7,6 @@ import {
   getCurrentChannel,
   getWorkspaceId,
   useAppSelector,
-  MessageType,
 } from '@zonofi/seller-rtk-store';
 import React, { useState } from 'react';
 import { DrawerWrapper } from '../../drawer-wrapper';
@@ -19,7 +18,7 @@ import {
   TostMsg,
   colors,
 } from '@zonofi/shared';
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '../../../assets';
 import Icon from 'react-native-easy-icon';
 import { RequestPayment } from './request-payment';
 import { PendingInvoiceList } from './pending-invoice-list';
@@ -27,6 +26,7 @@ import { sum } from 'lodash';
 import moment from 'moment';
 import { Toast } from '@zonofi/seller-design-system';
 import { DrawerHeader } from '../drawer-header';
+import { MessageType } from '@zonofi/common';
 
 interface SendPaymentRequestMessage extends BotMessage {
   sendPaymentRequest: any;

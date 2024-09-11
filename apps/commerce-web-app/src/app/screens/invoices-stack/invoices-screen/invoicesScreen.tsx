@@ -82,7 +82,7 @@ export const InvoicesScreen: React.FC = () => {
     }
   }, [invoicesResponse]);
   const [pageNo, setPageNo] = useState(1);
-  const [sortBy, setSortBy] = useState('createdDate');
+  const [sortBy, setSortBy] = useState('invoiceDate');
   const searchText = useAppSelector(getSearchKey);
   const [startRecord, setStartRecord] = useState(0);
   const [endRecord, setEndRecord] = useState(20);

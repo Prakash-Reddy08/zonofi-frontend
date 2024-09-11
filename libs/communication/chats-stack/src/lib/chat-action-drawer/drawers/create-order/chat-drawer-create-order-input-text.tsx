@@ -9,7 +9,6 @@ import {
 import {
   actionToastContent,
   MultiToastType,
-  MessageType,
   dispatch,
   getCurrentChannel,
   getWorkspaceId,
@@ -17,8 +16,10 @@ import {
   useAppSelector,
   usePublishToBotMutation,
   getUserInviteId,
+  closeChatActionDrawer,
 } from '@zonofi/seller-rtk-store';
 import uuid from 'react-native-uuid';
+import { MessageType } from '@zonofi/common';
 
 type TabType = 'UploadFile' | 'InputText';
 
@@ -57,7 +58,7 @@ export const ChatDrawerForCreateOrderInputText = <T,>({
           type: MultiToastType.SUCCESS,
         })
       );
-      onCloseDrawer();
+      dispatch(closeChatActionDrawer());
     }
   }, [postBotMessageAPIResponse]);
 

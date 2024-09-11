@@ -85,18 +85,11 @@ export const AddThreadMembersHeader: React.FC<AddThreadMembersHeaderProps> = ({
           />
         </div>
       </div>
-      <div
-        style={{
-          ...globalStyles.displayFlex,
-          ...globalStyles.flexRowAlCenter,
-        }}
-      >
-        <div style={{ cursor: 'pointer' }} onClick={onClose}>
-          <CustomSvg
-            svg={SHARED_SVGS.CloseIcon}
-            colors={{ fill: theme.closeIcon }}
-          />
-        </div>
+      <div style={{ cursor: 'pointer' }} onClick={onClose}>
+        <CustomSvg
+          svg={SHARED_SVGS.CloseIcon}
+          colors={{ fill: theme.closeIcon }}
+        />
       </div>
     </div>
   );

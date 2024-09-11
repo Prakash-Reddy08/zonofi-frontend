@@ -12,7 +12,7 @@ import { ThemeContext } from '@zonofi/shared';
 import { SVGS } from '@zonofi/zono-money-design-system';
 import { OrderData } from '@zonofi/zono-money-helpers';
 import { ProductVariant } from '@zonofi/zono-money-store';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 type ProductsData = {
@@ -66,7 +66,7 @@ const OrderEditScreenLayout: React.FC<Props> = ({
 }) => {
   const { theme } = useContext(ThemeContext);
   const [params] = useSearchParams();
-  const fromCampaign = params?.get('from') === 'campaign';
+  const fromScreen = params?.get('from');
 
   // Drawer Find Product start
   // const { window } = props;
@@ -97,10 +97,19 @@ const OrderEditScreenLayout: React.FC<Props> = ({
     setQuantity((prevQuantity) => (prevQuantity > 1 ? prevQuantity - 1 : 0));
   };
 
+  const showAddMore = useMemo(() => {
+    if (
+      fromScreen &&
+      (fromScreen === 'campaign' || fromScreen === 'price-list')
+    ) {
+      return false;
+    }
+    return true;
+  }, [fromScreen]);
+
   useEffect(() => {
     let quantityMapData = {};
     orderData?.lines?.forEach((item) => {
-      console.log('item: ', item);
       if (item?.poFileLineId) {
         quantityMapData[item?.poFileLineId] = item?.quantity;
       } else {
@@ -109,8 +118,6 @@ const OrderEditScreenLayout: React.FC<Props> = ({
     });
     setQuantityMap({ ...quantityMapData });
   }, [orderData]);
-
-  console.log('quantityMap: ', quantityMap);
 
   return (
     <div
@@ -230,7 +237,7 @@ const OrderEditScreenLayout: React.FC<Props> = ({
             >
               {orderData?.lines?.length} items
             </span>
-            {!fromCampaign && (
+            {showAddMore && (
               <span
                 style={{
                   fontSize: '15px',

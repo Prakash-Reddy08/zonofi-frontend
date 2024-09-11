@@ -47,8 +47,9 @@ export const IconTextBox: React.FC<IconTextBoxProps> = ({
               alignSelf: 'center',
               backgroundColor: '#b3b9c433',
             },
-            globalStyles.topBorderR8,
+            globalStyles.borderRd4,
             globalStyles.mT56,
+            globalStyles.pH4,
           ]}
         >
           <Text

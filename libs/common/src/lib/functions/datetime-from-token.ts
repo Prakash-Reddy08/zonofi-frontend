@@ -41,7 +41,7 @@ export const displayDateTime = (
     case 'date':
       if (isToday) return 'Today';
       if (isYesterday) return 'Yesterday';
-      return date.toLocaleString('en-US', dateOptions);
+      return date.toLocaleString('en-GB', dateOptions);
     default:
       if (isToday || isYesterday)
         return (

@@ -9,7 +9,6 @@ import {
 } from '@zonofi/shared';
 import { Toast } from '@zonofi/seller-design-system';
 import {
-  MessageType,
   useAppSelector,
   dispatch,
   getChatActionDrawer,
@@ -36,7 +35,7 @@ import moment from 'moment';
 import { CalendarComponent } from '@zonofi/seller-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { DrawerWrapper } from '../drawer-wrapper';
-import { getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount, MessageType } from '@zonofi/common';
 import { LedgerSummaryCard } from './ledger-summary-card';
 import { DrawerHeader } from './drawer-header';
 

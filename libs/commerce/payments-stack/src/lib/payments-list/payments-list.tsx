@@ -1,9 +1,5 @@
 import React, { useContext, useState } from 'react';
-import {
-  ThemeContext,
-  AllInclusiveTable,
-  SHARED_SVGS,
-} from '@zonofi/shared';
+import { ThemeContext, AllInclusiveTable, SHARED_SVGS } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { PaymentList, ColumnKey, ColumnConfig } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
@@ -18,32 +14,6 @@ interface PaymentsListProps {
   handleNavigate: (id: string) => void;
 }
 
-const getTag = (mainText: string, background: string, color: string) => (
-  <div
-    style={{
-      display: 'flex',
-      borderRadius: '3px',
-      flexDirection: 'row',
-      justifyContent: 'center',
-      alignItems: 'center',
-      height: 17,
-      backgroundColor: background,
-      borderColor: 'transparent',
-      padding: '2px 6px',
-    }}
-  >
-    <span
-      style={{
-        fontFamily: 'Segoe-UI',
-        fontSize: '12px',
-        lineHeight: '25px',
-        color: color,
-      }}
-    >
-      {mainText}
-    </span>
-  </div>
-);
 
 
 export const PaymentsList: React.FC<PaymentsListProps> = ({
@@ -80,7 +50,7 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
         },
         paymentDate: moment(item?.paymentDate).format('Do MMM, YYYY'),
         customerName: {
-          companyName: item?.customerName? item.customerName : "-",
+          companyName: item?.customerName ? item.customerName : '-',
           profilePic: '',
           status: '',
           isHyperLink: false,
@@ -88,8 +58,9 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
           textOverflowLimit: 25,
         },
         typeOfPayment: item?.paymentType ?? '-',
+        modeOfPayment: item?.paymentMode ?? '-',
         amount: item?.amountPaid,
-        status: <PaymentStatusTags paymentStatus={item?.status} /> ,
+        status: <PaymentStatusTags paymentStatus={item?.status} />,
       };
     });
   };

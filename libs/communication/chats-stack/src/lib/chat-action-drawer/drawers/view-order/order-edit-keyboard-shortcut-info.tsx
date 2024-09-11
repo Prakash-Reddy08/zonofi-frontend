@@ -1,6 +1,6 @@
 import React, { useContext, useMemo } from 'react';
 import { Modal, ThemeContext } from '@zonofi/shared';
-import { COMMS_PNGS } from '@zonofi/communication-components';
+import { COMMS_PNGS } from '../../../assets';
 import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 
 interface KeyboardShortcutInfoProps {

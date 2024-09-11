@@ -330,8 +330,17 @@ export const globalStyles = StyleSheet.create({
   mL20: {
     marginLeft: 20,
   },
+  mL24: {
+    marginLeft: 24,
+  },
   mL28: {
     marginLeft: 28,
+  },
+  mL36: {
+    marginLeft: 36,
+  },
+  mL38: {
+    marginLeft: 38,
   },
   mL4per: {
     marginLeft: '3.5%',
@@ -705,6 +714,9 @@ export const globalStyles = StyleSheet.create({
   },
   pV35: {
     paddingVertical: 35,
+  },
+  pV60: {
+    paddingVertical: 60,
   },
   pV3: {
     paddingVertical: 3,
@@ -1383,6 +1395,9 @@ export const globalStyles = StyleSheet.create({
   },
   posLeft15: {
     left: 15,
+  },
+  posLeft20: {
+    left: 20,
   },
   posLeft16: {
     left: 16,

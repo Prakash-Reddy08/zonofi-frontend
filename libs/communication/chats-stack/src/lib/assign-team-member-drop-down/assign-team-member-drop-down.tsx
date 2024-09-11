@@ -10,7 +10,7 @@ import {
   useLazyGetChannelMembersSentInviteQuery,
   useLazyGetCustomerListSearchQuery,
 } from '@zonofi/seller-rtk-store';
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '../assets';
 import { Avatar } from '@zonofi/chats-web';
 import './header-drop-down.scss';
 
@@ -47,10 +47,12 @@ export const AssignTeamMemberDropDown: React.FC = () => {
   const [searchMemberData, setSearchMemberData] = useState<
     DropDownOptionProps[]
   >([]);
+  const [viewportWidth, setViewportWidth] = React.useState(window.innerWidth);
   const [customerListReq, customerListRes] =
     useLazyGetCustomerListSearchQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
   const channel = useAppSelector(getCurrentChannel);
+  const { customerId = '' } = channel || {};
   const [assignTeamMemberReq] = useAssignTeamMemberOrCustomerMutation();
   const [deleteTeamMeberReq] = useDeleteTeamMemberOrCustomerMutation();
   const [fetchTeamMembers, teamMembersResponse] =
@@ -76,14 +78,14 @@ export const AssignTeamMemberDropDown: React.FC = () => {
     if (newAssignedTeam.length !== 0) {
       assignTeamMemberReq({
         workspaceId: workspaceId,
-        customerIds: [channel.customerId],
+        customerIds: [customerId],
         teamMemberIds: newAssignedTeam,
       });
     }
 
     if (unAssignedTeam.length !== 0) {
       deleteTeamMeberReq({
-        customerIds: [channel.customerId],
+        customerIds: [customerId],
         teamMemberIds: unAssignedTeam,
         workspaceId: workspaceId,
       });
@@ -149,21 +151,20 @@ export const AssignTeamMemberDropDown: React.FC = () => {
     includeCustomerGroupAssignments: 1,
     includeWorkspaceMembers: 1,
     searchKey: '',
-    inviteIds: [channel?.customerId],
+    inviteIds: [customerId],
     includeTeamCustomersMapping: true,
   };
 
   useEffect(() => {
-    if (channel.customerId) {
+    if (customerId) {
       customerListReq(customerPayload);
     }
-  }, [channel?.id, showDropDown]);
+  }, [customerId, showDropDown]);
 
   useEffect(() => {
     if (customerListRes?.isSuccess) {
       const customerIds =
-        //@ts-ignore
-        customerListRes?.data?.customers[0]?.teamCustomers?.map(
+        customerListRes?.data?.customers?.[0]?.teamCustomers?.map(
           (item) => item.id
         ) || [];
 
@@ -199,6 +200,17 @@ export const AssignTeamMemberDropDown: React.FC = () => {
   }, [customerListRes]);
 
   useEffect(() => {
+    const handleResize = () => {
+      setViewportWidth(window.innerWidth);
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => {
+      window.removeEventListener('resize', handleResize);
+    };
+  }, []);
+
+  useEffect(() => {
     setShowDropDown(false);
     setAssigne({ assign: 0, removed: 0 });
     setSearchText('');
@@ -226,47 +238,61 @@ export const AssignTeamMemberDropDown: React.FC = () => {
 
   return (
     <div style={{ position: 'relative', marginRight: '8px' }}>
-      <div
-        className="header-drop-down-main-con"
-        onClick={() => {
-          setShowDropDown(!showDropDown);
-          setAssigne({ assign: 0, removed: 0 });
-          setSearchText('');
-        }}
-      >
-        <Avatar
-          id={channel.id}
-          size="mini"
-          title={selectedMember.firstMember}
-        />
-        <CustomEllipsis
-          content={selectedMember.firstMember}
-          customTextStyle={{
-            ...theme.fontConfig.regular,
-            fontSize: '12px',
-          }}
-          maxLength={14}
-        />
-        {selectedMember.memberLength !== 0 && (
-          <span
-            style={{
-              ...theme.fontConfig.semiBold,
-              fontSize: '12px',
-              position: 'absolute',
-              right: '26px',
-            }}
-          >
-            {`+${selectedMember.memberLength}`}
-          </span>
-        )}
+      {viewportWidth ? (
         <img
+          src={SHARED_SVGS.AddMember}
+          style={{ height: 30, width: 30, marginTop: 5, cursor: 'pointer' }}
           alt=""
-          width="12px"
-          height="6px"
-          style={{ position: 'absolute', right: '12px' }}
-          src={showDropDown ? SHARED_SVGS.UpIcon : SHARED_SVGS.DownIcon}
+          onClick={() => {
+            setShowDropDown(!showDropDown);
+            setAssigne({ assign: 0, removed: 0 });
+            setSearchText('');
+          }}
         />
-      </div>
+      ) : (
+        <div
+          className="header-drop-down-main-con"
+          onClick={() => {
+            setShowDropDown(!showDropDown);
+            setAssigne({ assign: 0, removed: 0 });
+            setSearchText('');
+          }}
+        >
+          <Avatar
+            id={channel.id}
+            size="mini"
+            title={selectedMember.firstMember}
+          />
+          <CustomEllipsis
+            content={selectedMember.firstMember}
+            customTextStyle={{
+              ...theme.fontConfig.regular,
+              fontSize: '12px',
+            }}
+            maxLength={14}
+          />
+          {selectedMember.memberLength !== 0 && (
+            <span
+              style={{
+                ...theme.fontConfig.semiBold,
+                fontSize: '12px',
+                position: 'absolute',
+                right: '26px',
+              }}
+            >
+              {`+${selectedMember.memberLength}`}
+            </span>
+          )}
+          <img
+            alt=""
+            width="12px"
+            height="6px"
+            style={{ position: 'absolute', right: '12px' }}
+            src={showDropDown ? SHARED_SVGS.UpIcon : SHARED_SVGS.DownIcon}
+          />
+        </div>
+      )}
+
       {showDropDown && (
         <div className="header-drop-down-drop-down-con">
           <span

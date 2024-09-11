@@ -3,16 +3,11 @@ import { View } from 'react-native';
 import { Text } from '../text';
 import { conversationStyles } from '../styles';
 import { Avatar } from '../avatar';
-import {
-  EMPTY_CHANNEL_MESSAGE,
-  EMPTY_THREAD_MESSAGE,
-  chatStyles,
-  useGetCurrentChannelData,
-} from '../../common';
+import { chatStyles, useGetCurrentChannelData } from '../../common';
 import { msgListStyles } from './styles';
 
 export const EmptyConversationView: React.FC = () => {
-  const { channelId, channelName, isChannel, emojiId } =
+  const { channelId, channelName, emojiId, emptyChannelMessage } =
     useGetCurrentChannelData();
 
   return (
@@ -33,7 +28,7 @@ export const EmptyConversationView: React.FC = () => {
       <Text
         style={[chatStyles.fontRegular16Secondary, msgListStyles.emptyMessage]}
       >
-        {isChannel ? EMPTY_CHANNEL_MESSAGE : EMPTY_THREAD_MESSAGE}
+        {emptyChannelMessage}
       </Text>
     </View>
   );
