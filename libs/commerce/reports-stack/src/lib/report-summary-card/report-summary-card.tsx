@@ -9,9 +9,13 @@ interface SummaryData {
 
 interface ReportSummaryCardProps {
   summaryData: SummaryData;
+  isShowPercentage?: boolean;
 }
 
-export const ReportSummaryCard: React.FC<ReportSummaryCardProps> = ({ summaryData }) => {
+export const ReportSummaryCard: React.FC<ReportSummaryCardProps> = ({
+  summaryData,
+  isShowPercentage = true,
+}) => {
   const { theme } = useContext(ThemeContext);
 
   const isAbs = summaryData?.percentage < 0;
@@ -35,38 +39,42 @@ export const ReportSummaryCard: React.FC<ReportSummaryCardProps> = ({ summaryDat
       >
         {summaryData?.value}
       </span>
-      <div style={{ display: 'flex' }}>
-        <img
-          alt="trending-up"
-          src={isAbs ? SHARED_SVGS.TrendingDown : SHARED_SVGS.TrendingUp}
-          style={{ marginRight: '4px' }}
-        />
-        <span>
-          <span
-            style={{
-              ...theme.fontConfig.semiBold,
-              fontSize: '12px',
-              color: isAbs ? '#DD360C' : '#3FC227',
-            }}
-          >
-            {' '}
-            {Math.abs(
-              Math.round((summaryData?.percentage + Number.EPSILON) * 100) / 100
-            )}{'% '}
+      {isShowPercentage && (
+        <div style={{ display: 'flex' }}>
+          <img
+            alt="trending-up"
+            src={isAbs ? SHARED_SVGS.TrendingDown : SHARED_SVGS.TrendingUp}
+            style={{ marginRight: '4px' }}
+          />
+          <span>
+            <span
+              style={{
+                ...theme.fontConfig.semiBold,
+                fontSize: '12px',
+                color: isAbs ? '#DD360C' : '#3FC227',
+              }}
+            >
+              {' '}
+              {Math.abs(
+                Math.round((summaryData?.percentage + Number.EPSILON) * 100) /
+                  100
+              )}
+              {'% '}
+            </span>
+            <span
+              style={{
+                ...theme.fontConfig.semiBold,
+                fontSize: '12px',
+                color: '#606060',
+              }}
+            >
+              {isAbs ? ' Down from Yesterday' : ' Up from Yesterday'}
+            </span>
           </span>
-          <span
-            style={{
-              ...theme.fontConfig.semiBold,
-              fontSize: '12px',
-              color: '#606060',
-            }}
-          >
-            {isAbs ? ' Down from Yesterday' : ' Up from Yesterday'}
-          </span>
-        </span>
-      </div>
+        </div>
+      )}
     </div>
   );
 };
 
-export default ReportSummaryCard
+export default ReportSummaryCard;

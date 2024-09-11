@@ -36,6 +36,8 @@ import {
   LedgerSummaryReportsRequest,
   LedgerSummaryReportsResponse,
   OrderSummaryReportDownloadReq,
+  OrderDetailsReportResponse,
+  OrderDetailsReportRequest,
 } from './model';
 import { mapDataToInputItems } from '../filter';
 
@@ -347,6 +349,20 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
+
+    orderDetailsReport: builder.mutation<
+      OrderDetailsReportResponse,
+      OrderDetailsReportRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/reports/api/v2/order-details-report`,
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+
     orderSummaryReportDownload: builder.mutation<
       any,
       OrderSummaryReportDownloadReq
@@ -359,6 +375,7 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
+
   }),
 });
 
@@ -384,4 +401,5 @@ export const {
   useDownloadCfaReportsMutation,
   useLedgerSummaryReportMutation,
   useOrderSummaryReportDownloadMutation,
+  useOrderDetailsReportMutation
 } = reportsApi;
