@@ -16,14 +16,19 @@ import { Text } from '../text';
 import { ACTUAL_WIDTH, conversationStyles } from '../styles';
 import { msgListStyles } from './styles';
 import { MessageItem } from '../message-item';
-import { getShowLoader, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  getCurrentChannelId,
+  getShowLoader,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 export const MessageList: React.FC<MessageListProps> = ({
   isAppChannel,
   navigateToIssueThread,
 }) => {
+  const channelId = useAppSelector(getCurrentChannelId);
+
   const {
-    channelId,
     prevChannelId,
     scrolledBottom,
     setScrolledBottom,
@@ -36,7 +41,7 @@ export const MessageList: React.FC<MessageListProps> = ({
     hasNewMessages,
     goToBottom,
     toBottom,
-  } = useMessageListCore({ isZoey: false });
+  } = useMessageListCore({ channelId });
 
   const flatlistRef =
     React.useRef<FlashList<(string | MessageEnvelope)[]>>(null);
