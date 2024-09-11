@@ -79,6 +79,7 @@ export const CFAPreviewItem: React.FC<CFAPreviewRenderItemProps> = ({
                 id: division.id,
                 name: division.name,
                 code: division.code,
+                isActive: division.isActive ?? true,
               };
               onDivisionPress?.(cfa, selectedDivision);
             }}

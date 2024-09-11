@@ -85,7 +85,7 @@ export const CustomerCFAsPreviewScreen: React.FC<
     }
   }, [createCustomerAPIResponse]);
 
-  const onDivisionPress = (cfa: Location, division: DivisionDaum) => {
+  const onDivisionPress = (cfa: Location, division: any) => {
     dispatch(
       updateSelectedCfaWithDivisions({
         cfa,
