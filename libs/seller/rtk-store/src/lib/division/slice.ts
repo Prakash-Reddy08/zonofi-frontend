@@ -189,6 +189,9 @@ export const divisionSlice = createSlice({
     clearSelectedCfaWithDivisions(state) {
       state.selectedCfaWithDivisions = [];
     },
+    clearShowDivisionIds(state) {
+      state.showDivisionDataIds = [];
+    },
   },
 });
 
@@ -200,6 +203,7 @@ export const {
   removeCfaItem,
   clearSelectedCfaWithDivisions,
   updateShowDivisionIdsData,
+  clearShowDivisionIds
 } = divisionSlice.actions;
 
 export const getDivisionSliceState = (
