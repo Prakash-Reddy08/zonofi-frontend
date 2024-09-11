@@ -106,7 +106,7 @@ export const useCustomerFirmDetails = ({
   const firmLicenseDetails = [
     {
       icon: 'FirmGSTIcon',
-      label: `${Strings.GST_NO} *`,
+      label: Strings.GST_NO,
       value: firmLicenseState?.gstin,
       field: Strings.GST_IN,
       maxLength: 16,

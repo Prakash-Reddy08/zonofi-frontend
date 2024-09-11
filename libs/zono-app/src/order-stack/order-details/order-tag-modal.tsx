@@ -11,7 +11,7 @@ import {
   useApplyTagMutation,
   useCreateTagMutation,
   useGetLoggedInUserType,
-  useLazyTagListQuery
+  useLazyTagListQuery,
 } from '@zonofi/seller-rtk-store';
 import React, { Ref } from 'react';
 import { ScrollView, TouchableOpacity, View } from 'react-native';
@@ -229,16 +229,14 @@ export const OrderTagModal = React.forwardRef(
               {tag.name}
             </Text>
           </View>
-          {canTagsEdit && (
-            <TouchableOpacity onPress={() => onDeleteTag(tag.id)}>
-              <Icon
-                type="antdesign"
-                name="closecircle"
-                color={colors['lightTheme'].textPrimaryGrey}
-                size={14}
-                //   style={[globalStyles.mL4, globalStyles.mR8]}
-              />
-            </TouchableOpacity>
+          {isSelected && (
+            <Icon
+              type="antdesign"
+              name="closecircle"
+              color={colors['lightTheme'].textPrimaryGrey}
+              size={14}
+              //   style={[globalStyles.mL4, globalStyles.mR8]}
+            />
           )}
         </TouchableOpacity>
       );

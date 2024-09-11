@@ -47,7 +47,6 @@ export const useOrderTag = ({ orderTags = [], orderIds }) => {
   const canTagsApply = !isDistributor;
   const canTagsEdit = userData?.workspaceRoles?.includes(Strings.ADM);
 
-
   const onFetchTags = () => {
     fetchTag({
       workspaceId: sellerWorkspaceId,
@@ -136,12 +135,16 @@ export const useOrderTag = ({ orderTags = [], orderIds }) => {
   }, [fetchTagRes]);
 
   React.useEffect(() => {
-    const unSelectedTags = tags.filter((tag) => {
-      if (selectedTags.find((sTag) => sTag.id === tag.id)) {
-        return false;
-      }
-      return true;
-    });
+    const tempSelectedTags = tags.filter((tag) =>
+      selectedTags.find((stag) => stag.id === tag.id)
+    );
+    setSelectedTags(tempSelectedTags);
+  }, [tags]);
+
+  React.useEffect(() => {
+    const unSelectedTags = tags.filter(
+      (tag) => !selectedTags.find((sTag) => sTag.id === tag.id)
+    );
     setUnSelectedTags(unSelectedTags);
   }, [selectedTags, tags]);
 

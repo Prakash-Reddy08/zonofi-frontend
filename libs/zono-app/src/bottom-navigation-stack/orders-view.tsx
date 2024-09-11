@@ -37,9 +37,7 @@ interface OrdersViewProps {
   datesChanged?: boolean;
   headerTransparentOnScroll?: RNAnimated.Value;
   parentScreenType?: string;
-  isEdit?: boolean;
   selectedIds?: string[];
-  isAssignTag?: boolean;
 }
 const AnimatedFlashList = RNAnimated.createAnimatedComponent(FlashList);
 export const OrdersView: React.FC<OrdersViewProps> = ({
@@ -50,9 +48,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   paddingTop = 0,
   headerTransparentOnScroll,
   parentScreenType,
-  isEdit = false,
   selectedIds = [],
-  isAssignTag = false,
 }) => {
   const [refreshing, setRefreshing] = React.useState(false);
   const onRefresh = React.useCallback(() => {
@@ -97,7 +93,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     () =>
       routes.name === ZONOAPPROUTES.DAYBOOK_SCREEN
         ? workspaceId
-        : selectedPrincipal.principalWorkspaceId || workspaceId,
+        : selectedPrincipal?.principalWorkspaceId || workspaceId,
     [routes, selectedPrincipal, workspaceId]
   );
 
@@ -233,16 +229,14 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   useFocusEffect(
     useCallback(() => {
       return () => {
-        if (!isAssignTag) {
           dispatch(
             clearAppliedFilter({
               field: 'orderDate',
               direction: SortDirection.DESCENDING,
             })
           );
-        }
       };
-    }, [isAssignTag])
+    }, [])
   );
 
   const onOrderDownload = (item: OrderData) => {
@@ -264,8 +258,6 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
           onDownloadPress={() => onOrderDownload(item)}
           containerStyles={[globalStyles.pV12, globalStyles.mV4]}
           isShowCustomerName={parentScreenType === ZONOAPPROUTES.DAYBOOK_SCREEN}
-          selectedIds={selectedIds}
-          isSelectable={isEdit}
         />
       );
     },

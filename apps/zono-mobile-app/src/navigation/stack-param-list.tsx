@@ -1,6 +1,6 @@
 import { RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { RecentSearchTypes } from '@zonofi/seller-rtk-store';
+import { FilterInputs, RecentSearchTypes } from '@zonofi/seller-rtk-store';
 import { DateRange, RouteDataType } from '@zonofi/zono-app';
 
 /**
@@ -498,6 +498,7 @@ export type OrderStackParamList = {
   ReorderSuccessScreen: { skuCount: string };
   OrderTagAssignScreen: {
     dateRange: DateRange;
+    appliedFilters: FilterInputs;
   };
 };
 
