@@ -432,6 +432,7 @@ export interface OrderSummaryReportDownloadReq {
     // "2023-06-26"
     startDate: string;
     endDate: string;
+
   };
 }
 
@@ -458,8 +459,11 @@ export enum Days {
 
 export interface OrderDetailsReportRequest {
   sellerWorkspaceId: string;
-  endRecord: number;
-  startRecord: number;
+  endDate: string;
+  startDate: string;
+  pageNumber?: number;
+  sortBy?: string;
+  sortDirection?: string;
   pageSize: number;
   pageNo: number;
   orderBy: {

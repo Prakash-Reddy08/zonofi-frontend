@@ -372,6 +372,7 @@ export const reportsApi = Api.injectEndpoints({
           url: '/hub/reports/api/v2/order-details-report/download',
           method: 'POST',
           body: arg.body,
+          responseHandler: (response) => response.blob(),
         };
       },
     }),

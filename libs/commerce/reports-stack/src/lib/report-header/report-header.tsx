@@ -15,6 +15,7 @@ import {
   useGetLoggedInUserType,
   useDownloadCfaReportsMutation,
   getPrincipalWorkspaceDetails,
+  useOrderSummaryReportDownloadMutation,
   ListInputItemOptions,
   getSelectedFilterIds,
   getAppliedFilters,
@@ -76,6 +77,8 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
 
   const [downloadCfaReports, downloadCfaReportsResponse] =
     useDownloadCfaReportsMutation();
+  const [orderReportDownload, OrderReportDownloadResponse] =
+    useOrderSummaryReportDownloadMutation();
 
   React.useEffect(() => {
     if (downloadCfaReportsResponse?.status === 'fulfilled') {
@@ -98,16 +101,62 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
     }
   }, [downloadCfaReportsResponse]);
 
-  const getUser = () => {
-    switch (currentUser) {
-      case 'cfa':
-        return 'CFA';
-      case 'principal':
-        return 'Seller';
+  React.useEffect(() => {
+    if (
+      OrderReportDownloadResponse?.data &&
+      OrderReportDownloadResponse?.isSuccess
+    ) {
+      const url = window.URL.createObjectURL(
+        new Blob([OrderReportDownloadResponse?.data])
+      );
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `order_report_from_${moment(
+        dateSelectionRange.dateSelectionRange.startDate
+      ).format('DD-MM-YYYY')}_to_${moment(
+        dateSelectionRange.dateSelectionRange.endDate
+      ).format('DD-MM-YYYY')}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+  }, [OrderReportDownloadResponse]);
+
+  const getFetchDownloadApi = () => {
+    const commomParams = {
+      startDate: moment(dateSelectionRange?.dateSelectionRange?.startDate)
+        .format('YYYY-MM-DD')
+        .toString(),
+      endDate: moment(dateSelectionRange?.dateSelectionRange?.endDate)
+        .format('YYYY-MM-DD')
+        .toString(),
+      sellerWorkspaceId,
+    };
+    switch (reportType) {
+      case 'CFA':
+      case 'Customer':
+        downloadCfaReports({
+          ...commomParams,
+          ...(loggedInUserType === 'principal'
+            ? {
+                cfaIds: getSelectedIds(ListInputItemOptions.cfaReports) ?? [],
+              }
+            : {
+                inviteIds:
+                  getSelectedIds(ListInputItemOptions.cfaCustomers) ?? [],
+              }),
+        });
+        break;
+      case 'Order':
+        orderReportDownload({
+          body: {
+            ...commomParams,
+          },
+        });
+        break;
       default:
         break;
     }
-    return '';
   };
 
   const truncatedDateString = lastUpdateAt?.split('.')?.[0];
@@ -222,25 +271,7 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
         <button
           className="download-button"
           onClick={() => {
-            downloadCfaReports({
-              endDate: moment(dateSelectionRange?.dateSelectionRange?.endDate)
-                .format('YYYY-MM-DD')
-                .toString(),
-              startDate: moment(
-                dateSelectionRange?.dateSelectionRange?.startDate
-              )
-                .format('YYYY-MM-DD')
-                .toString(),
-              isSeller: loggedInUserType === 'principal' ? true : false,
-              sellerWorkspaceId,
-              ...(loggedInUserType === 'principal'
-                ? {
-                    cfaIds: getSelectedIds(ListInputItemOptions.cfaReports) ?? [],
-                  }
-                : {
-                    inviteIds: getSelectedIds(ListInputItemOptions.cfaCustomers) ?? [],
-                  }),
-            });
+            getFetchDownloadApi();
           }}
         >
           <img alt="download" src={SHARED_SVGS.Download} />
