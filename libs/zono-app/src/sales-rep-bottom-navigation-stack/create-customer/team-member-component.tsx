@@ -37,12 +37,12 @@ export const TeamMemberComponent: React.FC<TeamMemberComponentProps> = ({
 }) => {
   return (
     <>
+      <Toast />
       <AddCustomerHeader
         mainTitle={Strings.SELECT_TEAM_MEMBER}
         mainViewStyle={globalStyles.pB20}
         marginTop={30}
       />
-      <Toast />
       <View
         style={[
           globalStyles.pV12,

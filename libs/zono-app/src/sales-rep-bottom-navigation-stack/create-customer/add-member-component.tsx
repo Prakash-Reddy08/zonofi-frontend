@@ -61,12 +61,12 @@ export const AddMemberComponent: React.FC<AddMemberComponentProps> = ({
 }) => {
   return (
     <>
+      <Toast />
       <AddCustomerHeader
         mainTitle={Strings.ADD_A_CUSTOMER}
         leftButtonPress={() => onLeftPress?.()}
         mainViewStyle={globalStyles.pB20}
       />
-      <Toast />
       <ScrollView
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"

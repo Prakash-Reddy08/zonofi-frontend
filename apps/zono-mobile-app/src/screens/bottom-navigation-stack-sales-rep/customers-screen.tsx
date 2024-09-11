@@ -475,7 +475,7 @@ export const CustomersScreen: React.FC<
         ref={addCustomerModalRef}
         onLeftPress={() => addCustomerModalRef.current?.dismiss()}
         showCfasDivision={showCfasDivision}
-        onAddCustomerPress={onAddCustomerPress}
+        addCustomerPress={onAddCustomerPress}
       />
     </View>
   );
