@@ -158,6 +158,7 @@ export const CustomerFirmCFAsDivisionView: React.FC<
                     id: division.id,
                     name: division.name,
                     code: division.code,
+                    isActive: division.isActive ?? false,
                   };
                   onDivisionSelection?.(cfa, selectedDivision);
                 }}

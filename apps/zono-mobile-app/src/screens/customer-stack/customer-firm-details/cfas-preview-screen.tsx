@@ -30,7 +30,6 @@ import {
   updateSelectedCfaWithDivisions,
   getSelectedCfaWithDivisions,
   removeCfaItem,
-  clearSelectedCfaWithDivisions,
   updateShowDivisionIdsData,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty, isNull, isUndefined } from 'lodash';
@@ -113,18 +112,12 @@ export const CustomerCFAsPreviewScreen: React.FC<
     setIsLoading(true);
     const newCfaData = selectedCfaDivisions.map((cfa) => ({
       cfaCode: cfa.fulfillmentLocationCode,
-      divisionCodes: cfa.division.map((division) => ({
-        code: division.code,
-      })),
-    }));
-
-    const AvailableCfaData =
-      getSellerCustomer?.cfa?.map((cfa) => ({
-        cfaCode: cfa?.cfaCode,
-        divisionCodes: cfa?.divisions?.map((division) => ({
-          code: division?.code,
+      divisionCodes: cfa.division
+        .filter((division) => division.id !== '0' && division.code !== '')
+        .map((division) => ({
+          code: division.code,
         })),
-      })) ?? [];
+    }));
 
     if (newCfaData.length > 0) {
       const newCustomer: CreateCustomerRequest = {
@@ -179,7 +172,7 @@ export const CustomerCFAsPreviewScreen: React.FC<
           grossCreditLimit: Number(getSellerCustomer?.grossCreditLimit),
           creditLimitPeriod: Number(getSellerCustomer?.creditLimitPeriod),
         },
-        cfa: [...AvailableCfaData, ...newCfaData],
+        cfa: newCfaData,
       };
 
       createCustomerAPI({
@@ -199,6 +192,20 @@ export const CustomerCFAsPreviewScreen: React.FC<
     }
   };
 
+  const onGoBack = () => {
+    const itemsToRemove = selectedCfaDivisions.filter((selectedItem) =>
+      allCFAsDivisionData.some((cfaItem) => cfaItem.id === selectedItem.id)
+    );
+    if (itemsToRemove.length > 0) {
+      dispatch(removeCfaItem(itemsToRemove));
+    }
+
+    dispatch(updateAllSelectedItem({}));
+    navigation.navigate(ZONOAPPROUTES.CUSTOMER_FIRM_DETAILS_SCREEN, {
+      initialPage: 2,
+    });
+  };
+
   return (
     <SafeAreaView
       style={[
@@ -208,12 +215,7 @@ export const CustomerCFAsPreviewScreen: React.FC<
     >
       <TopHeader
         headerText={Strings.PREVIEW_ADD_CFA}
-        onGoBack={() => {
-          dispatch(updateAllSelectedItem({}));
-          navigation.navigate(ZONOAPPROUTES.CUSTOMER_FIRM_DETAILS_SCREEN, {
-            initialPage: 2,
-          });
-        }}
+        onGoBack={onGoBack}
         truncateText={false}
         headerTextWidth={ACTUAL_WIDTH * 0.8}
       />
