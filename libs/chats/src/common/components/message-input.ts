@@ -1,8 +1,8 @@
 import {
   ChannelTypeEnum,
   dispatch,
+  getAllChannelsAndThreads,
   getAllMessages,
-  getCurrentChannel,
   getSelectedMessage,
   getUserData,
   store,
@@ -27,19 +27,18 @@ import {
 import { getPresignedUrl } from '../functions';
 import { usePublishMessage } from '../hooks';
 
-export const useMessageInputCore = () => {
+interface MessageInputCoreProps {
+  channelId: string;
+}
+
+export const useMessageInputCore = ({ channelId }: MessageInputCoreProps) => {
   const loggedInUser = useGetLoggedInUserType();
   const { publishMessage } = usePublishMessage();
 
   const user = getUserData(store.getState());
   const userId = user?.id;
-  const channel = useAppSelector(getCurrentChannel);
-  const {
-    id: channelId,
-    latestWaMessageTimeToken,
-    channelType,
-    status,
-  } = channel || {};
+  const channel = getAllChannelsAndThreads(store.getState())[channelId];
+  const { latestWaMessageTimeToken, channelType, status } = channel || {};
   const channelMessages = useAppSelector(getAllMessages)?.[channelId];
   const { action: msgAction, envelope: actionEnvelope } =
     useAppSelector(getSelectedMessage) || {};
