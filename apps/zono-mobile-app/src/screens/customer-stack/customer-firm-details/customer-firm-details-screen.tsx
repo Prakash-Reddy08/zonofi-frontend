@@ -289,8 +289,6 @@ export const CustomerFirmDetailsScreen: React.FC<
         Strings.COMPANY_PHONE1,
         FirmDetailsFieldErrors.PHONE_INVALID
       );
-    } else if (isEmpty(newCustomer.customerDetails.gstin)) {
-      return setErrorMessage(Strings.GST_IN, FirmDetailsFieldErrors.GST_EMPTY);
     } else if (
       !isEmpty(newCustomer.customerDetails.postalCode) &&
       newCustomer.customerDetails.postalCode.length < 6
