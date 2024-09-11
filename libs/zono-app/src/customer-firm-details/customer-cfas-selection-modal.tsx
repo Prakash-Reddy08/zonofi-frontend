@@ -1,16 +1,6 @@
-import { Ref, forwardRef, useEffect, useMemo, useState } from 'react';
+import { Ref, forwardRef, useMemo } from 'react';
 import { View, FlatList } from 'react-native';
-import {
-  dispatch,
-  getAllSelectedItems,
-  getDivisionListData,
-  getSearchKey,
-  getWorkspace,
-  updateAllSelectedItem,
-  updateShowDivisionIdsData,
-  useAppSelector,
-  useLazyGetAllLocationsQuery,
-} from '@zonofi/seller-rtk-store';
+import { dispatch, updateAllSelectedItem } from '@zonofi/seller-rtk-store';
 import {
   AddCustomerHeader,
   CfaItemView,
@@ -18,6 +8,7 @@ import {
   globalStyles,
   Strings,
   Text,
+  useCustomerCFAsDivisionSelectionModal,
 } from '@zonofi/zono-app';
 import { BottomSheetModalWrapper, GradientButton } from '../common';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
@@ -36,81 +27,22 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
   ) => {
     const { onBackdropPress, onClose, onPreviewButtonPress } = props;
 
-    const [cfasData, setCfasData] = useState([]);
-
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
     const activeOffsetY = [-300, 300];
-    const snapPoints = useMemo(() => ['90%'], []);
+    const snapPoints = useMemo(() => ['95%'], []);
 
-    const workspaceData = useAppSelector(getWorkspace);
-    const searchedKey = useAppSelector(getSearchKey);
-    const workspaceId = workspaceData.id;
-    const [fetchCFAsLoaction, fetchCFAsLoactionResponse] =
-      useLazyGetAllLocationsQuery();
+    const {
+      cfasData,
+      allSelectedItems,
+      divisionData,
+      onItemPress,
+      onPreviewPress,
+    } = useCustomerCFAsDivisionSelectionModal({ onPreviewButtonPress });
 
-    const allSelectedItems = useAppSelector(getAllSelectedItems);
-    const divisionData = useAppSelector(getDivisionListData);
-
-    useEffect(() => {
-      if (
-        fetchCFAsLoactionResponse.isSuccess &&
-        fetchCFAsLoactionResponse.data?.cfas
-      ) {
-        const cfasDivisionData = fetchCFAsLoactionResponse.data?.cfas;
-        setCfasData(cfasDivisionData);
-      }
-    }, [fetchCFAsLoactionResponse, searchedKey]);
-
-    useEffect(() => {
-      if (searchedKey?.length > 2) {
-        fetchCFAsLoaction({
-          workspaceId,
-          searchKey: searchedKey,
-        });
-      } else {
-        fetchCFAsLoaction({
-          workspaceId,
-        });
-      }
-    }, [searchedKey]);
-
-    const onItemPress = (item: any) => {
-      dispatch(updateAllSelectedItem(item));
-    };
-
-    const onPreviewPress = () => {
-      const processedData = allSelectedItems.map(
-        (item: {
-          id: string;
-          supplierName: string;
-          fulfillmentLocationCode: string;
-        }) => {
-          return {
-            id: item.id,
-            supplierName: item.supplierName,
-            fulfillmentLocationCode: item.fulfillmentLocationCode,
-            divisionData: divisionData.divisions,
-          };
-        }
-      );
-      onPreviewButtonPress?.(processedData);
-      dispatch(updateShowDivisionIdsData({ items: allSelectedItems }));
-      dispatch(updateAllSelectedItem({}));
-    };
-
-    return (
-      <BottomSheetModalWrapper
-        ref={ref}
-        snapPoints={snapPoints}
-        onBackdropPress={onBackdropPress}
-        topInset={statusBarHeight}
-        activeOffsetY={activeOffsetY}
-        hasBlur={true}
-        enablePanDownToClose={false}
-        onBackAction={() => {}}
-      >
-        <BottomSheetView style={[globalStyles.flex1]}>
+    const ModalRenderComponent = () => {
+      return (
+        <>
           <AddCustomerHeader
             mainTitle={Strings.ADD_CFAS_DIVISION}
             leftButtonPress={() => {
@@ -172,6 +104,22 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
               disabled={allSelectedItems?.length === 0}
             />
           </View>
+        </>
+      );
+    };
+    return (
+      <BottomSheetModalWrapper
+        ref={ref}
+        snapPoints={snapPoints}
+        onBackdropPress={onBackdropPress}
+        topInset={statusBarHeight}
+        activeOffsetY={activeOffsetY}
+        hasBlur={true}
+        enablePanDownToClose={false}
+        onBackAction={() => {}}
+      >
+        <BottomSheetView style={[globalStyles.flex1]}>
+          <ModalRenderComponent />
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
