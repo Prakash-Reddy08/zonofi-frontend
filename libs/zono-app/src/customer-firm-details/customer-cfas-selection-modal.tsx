@@ -146,6 +146,7 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
                   onItemPress={onItemPress}
                   isLast={index === cfasData?.length - 1}
                   numberOfDivisions={divisionData?.totalRecords}
+                  checDefaultCfa={true}
                 />
               )}
               keyExtractor={(item) => item.id.toString()}
