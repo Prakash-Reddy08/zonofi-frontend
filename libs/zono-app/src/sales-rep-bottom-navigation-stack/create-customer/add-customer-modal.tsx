@@ -74,6 +74,22 @@ export const AddCustomerModal = forwardRef(
       ref,
     });
 
+    const renderAllCfaItem = (
+      { item, index }: { item: any; index: number },
+      data: any[],
+      modalType: string,
+      additionalProps: any = {}
+    ) => (
+      <CfaItemView
+        item={item}
+        index={index}
+        isLast={index === data?.length - 1}
+        type={modalType}
+        onItemPress={onItemPress}
+        {...additionalProps}
+      />
+    );
+
     const renderComponent = () => {
       switch (modalType) {
         case MODAL_TYPES.ADD_CUSTOMER:
@@ -130,15 +146,9 @@ export const AddCustomerModal = forwardRef(
                 setTeamMemberData([]);
                 setModalType(MODAL_TYPES.TEAM_MEMBER);
               }}
-              renderAllItem={({ item, index }) => (
-                <CfaItemView
-                  item={item}
-                  index={index}
-                  onItemPress={onItemPress}
-                  isLast={index === teamMemberData?.length - 1}
-                  type={modalType}
-                />
-              )}
+              renderAllItem={(props) =>
+                renderAllCfaItem(props, teamMemberData, modalType)
+              }
               onAssignCfaPress={onAssignCfaPress}
               buttonText={`Assign ${allSelectedItems?.length} Member${
                 allSelectedItems?.length > 1 ? 's' : ''
@@ -157,15 +167,11 @@ export const AddCustomerModal = forwardRef(
                 setModalType(MODAL_TYPES.ADD_CUSTOMER);
                 dispatch(updateAllSelectedItem({}));
               }}
-              renderAllItem={({ item, index }) => (
-                <CfaItemView
-                  item={item}
-                  index={index}
-                  onItemPress={onItemPress}
-                  isLast={index === cfasData?.length - 1}
-                  numberOfDivisions={divisionData?.totalRecords}
-                />
-              )}
+              renderAllItem={(props) =>
+                renderAllCfaItem(props, cfasData, modalType, {
+                  numberOfDivisions: divisionData?.totalRecords,
+                })
+              }
               onAssignCfaPress={onAssignCfaPress}
               buttonText={`Assign ${allSelectedItems?.length} CFAs`}
               cfasData={cfasData ?? []}
@@ -179,18 +185,14 @@ export const AddCustomerModal = forwardRef(
             <TeamMemberComponent
               selectedTeamMembersData={selectedTeamMemberData}
               onSavePress={onSaveTeamMember}
-              renderMemberItem={({ item, index }) => (
-                <CfaItemView
-                  item={item}
-                  index={index}
-                  isLast={index === selectedTeamMemberData?.length - 1}
-                  type={modalType}
-                  requireCheckbox={false}
-                  isDisabled
-                  requireRemove
-                  onRemovePress={onRemovePress}
-                />
-              )}
+              renderMemberItem={(props) =>
+                renderAllCfaItem(props, selectedTeamMemberData, modalType, {
+                  requireCheckbox: false,
+                  isDisabled: true,
+                  requireRemove: true,
+                  onRemovePress,
+                })
+              }
               onSelectMmeberPress={() =>
                 setModalType(MODAL_TYPES.SELECT_MEMBER)
               }
