@@ -63,6 +63,7 @@ export const OrderAssignTagModal = React.forwardRef(
     } = props;
     const snapPoints = React.useMemo(() => ['60%'], []);
     const onClose = () => {
+      onToggleFullView();
       ref?.current?.close();
     };
 
@@ -76,11 +77,16 @@ export const OrderAssignTagModal = React.forwardRef(
       React.useState<Tags[]>(selectedTags);
     const [searchedUnSelectedTags, setSearchedUnSelectedTags] =
       React.useState(unSelectedTags);
+    const [searchedAllTags, setSearchedAllTags] =
+      React.useState<Tags[]>(allTags);
     const sellerWorkspaceId = isDistributor
       ? selectedPrincipal.workspaceId
       : workspaceId;
 
     const [isLoading, setIsLoading] = React.useState<boolean>(false);
+    // for permforming operations like delete tag
+    const [isManageOptions, setIsManageOptions] =
+      React.useState<boolean>(false);
     // permissions and conditions
     const canTagsApply = !isDistributor;
     const canTagsEdit = userData?.workspaceRoles?.includes(Strings.ADM);
@@ -93,32 +99,38 @@ export const OrderAssignTagModal = React.forwardRef(
       dispatch(updateSearchKey(''));
     };
 
+    const onManageOption = () => {
+      setIsManageOptions((prev) => !prev);
+    };
+
     React.useEffect(() => {
       if (searchKey) {
         const searchedSTags = selectedTags.filter((sTag) =>
-          sTag?.name
-            ?.toLocaleLowerCase()
-            ?.includes(searchKey?.toLocaleLowerCase())
+          sTag?.name?.toLowerCase()?.includes(searchKey?.toLowerCase())
         );
 
         const searchedUnTags = unSelectedTags.filter((sTag) =>
-          sTag?.name
-            ?.toLocaleLowerCase()
-            ?.includes(searchKey?.toLocaleLowerCase())
+          sTag?.name?.toLowerCase()?.includes(searchKey?.toLowerCase())
         );
 
+        const searchedAllTags = allTags.filter((tag) =>
+          tag?.name?.toLowerCase()?.includes(searchKey?.toLowerCase())
+        );
         setSearchedSelectedTags(searchedSTags);
         setSearchedUnSelectedTags(searchedUnTags);
+        setSearchedAllTags(searchedAllTags);
       } else {
         setSearchedSelectedTags(selectedTags);
         setSearchedUnSelectedTags(unSelectedTags);
+        setSearchedAllTags(allTags);
       }
     }, [searchKey, selectedTags, unSelectedTags]);
 
     const getTagItem = (
       tag: Tags,
       isSelected: boolean,
-      onPress: (tag: Tags) => void
+      onPress: (tag: Tags) => void,
+      isDelete = false
     ) => {
       return (
         <TouchableOpacity
@@ -137,7 +149,7 @@ export const OrderAssignTagModal = React.forwardRef(
             },
           ]}
           disabled={!canTagsApply}
-          onPress={() => onPress(tag)}
+          onPress={() => (isDelete ? onDeleteTag(tag.id) : onPress(tag))}
           key={tag.id}
         >
           <View style={[globalStyles.flexRowAlCenter, globalStyles.gap8]}>
@@ -151,15 +163,13 @@ export const OrderAssignTagModal = React.forwardRef(
               {tag.name}
             </Text>
           </View>
-          {canTagsEdit && (
-            <TouchableOpacity onPress={() => onDeleteTag(tag.id)}>
-              <Icon
-                type="antdesign"
-                name="closecircle"
-                color={colors['lightTheme'].textPrimaryGrey}
-                size={14}
-              />
-            </TouchableOpacity>
+          {(isSelected || isDelete) && (
+            <Icon
+              type="antdesign"
+              name="closecircle"
+              color={colors['lightTheme'].textPrimaryGrey}
+              size={14}
+            />
           )}
         </TouchableOpacity>
       );
@@ -203,24 +213,44 @@ export const OrderAssignTagModal = React.forwardRef(
                 {Strings.SELECT_TO_ASSIGN_TAGS}
               </Text>
               <TouchableOpacity onPress={onToggleFullView}>
-                <View style={[globalStyles.flexRowAlCenter]}>
-                  <Text
-                    style={[
-                      globalStyles.ttHovesMedium10,
-                      {
-                        color: colors['lightTheme'].brandiesBlue,
-                      },
-                    ]}
-                  >
-                    {isFullView ? Strings.VIEW_LESS : Strings.VIEW_ALL}
-                  </Text>
-                  <Icon
-                    type="entypo"
-                    name={`chevron-${isFullView ? 'up' : 'down'}`}
-                    size={18}
-                    color={colors['lightTheme'].brandiesBlue}
-                    style={[isFullView && globalStyles.mT4]}
-                  />
+                <View style={[globalStyles.gap4]}>
+                  <View style={[globalStyles.flexRowAlCenter]}>
+                    <Text
+                      style={[
+                        globalStyles.ttHovesMedium10,
+                        {
+                          color: colors['lightTheme'].brandiesBlue,
+                        },
+                      ]}
+                    >
+                      {isFullView ? Strings.VIEW_LESS : Strings.VIEW_ALL}
+                    </Text>
+                    <Icon
+                      type="entypo"
+                      name={`chevron-${isFullView ? 'up' : 'down'}`}
+                      size={18}
+                      color={colors['lightTheme'].brandiesBlue}
+                      style={[isFullView && globalStyles.mT4]}
+                    />
+                  </View>
+
+                  {canTagsEdit && (
+                    <TouchableOpacity
+                      style={[globalStyles.flexRowAlCenter]}
+                      onPress={onManageOption}
+                    >
+                      <Text
+                        style={[
+                          globalStyles.ttHovesMedium14,
+                          {
+                            color: colors['lightTheme'].brandiesBlue,
+                          },
+                        ]}
+                      >
+                        {isManageOptions ? Strings.DONE : Strings.MANAGE}
+                      </Text>
+                    </TouchableOpacity>
+                  )}
                 </View>
               </TouchableOpacity>
             </View>
@@ -236,7 +266,7 @@ export const OrderAssignTagModal = React.forwardRef(
             <EmptyTagView canTagsEdit={false} />
           ) : isSearchNotFound ? (
             <EmptyTagView
-              canTagsEdit={canTagsEdit}
+              canTagsEdit={canTagsEdit && !isManageOptions}
               onPress={() => onCreateNewTag(searchKey)}
               value={searchKey}
             />
@@ -251,19 +281,31 @@ export const OrderAssignTagModal = React.forwardRef(
                 globalStyles.pB12,
               ]}
             >
-              {searchedSelectedTags.map((tag) => {
-                return getTagItem(tag, true, onUnSelectTag);
-              })}
-              {!!searchedSelectedTags.length &&
-                !!searchedUnSelectedTags.length && (
-                  <Divider style={[globalStyles.divider, globalStyles.mV16]} />
-                )}
-              {searchedUnSelectedTags.map((tag) => {
-                return getTagItem(tag, false, onSelectTag);
-              })}
+              {isManageOptions ? (
+                <>
+                  {searchedAllTags.map((tag) => {
+                    return getTagItem(tag, false, (tags) => {}, true);
+                  })}
+                </>
+              ) : (
+                <>
+                  {searchedSelectedTags.map((tag) => {
+                    return getTagItem(tag, true, onUnSelectTag);
+                  })}
+                  {!!searchedSelectedTags.length &&
+                    !!searchedUnSelectedTags.length && (
+                      <Divider
+                        style={[globalStyles.divider, globalStyles.mV16]}
+                      />
+                    )}
+                  {searchedUnSelectedTags.map((tag) => {
+                    return getTagItem(tag, false, onSelectTag);
+                  })}
+                </>
+              )}
             </ScrollView>
           )}
-          {!isTagsEmpty && !isSearchNotFound && (
+          {!isTagsEmpty && !isSearchNotFound && !isManageOptions && (
             <View style={[globalStyles.mH20, globalStyles.pB12]}>
               <GradientButton
                 onPress={() => {

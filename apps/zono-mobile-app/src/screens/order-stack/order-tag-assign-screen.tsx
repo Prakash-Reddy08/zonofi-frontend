@@ -7,6 +7,7 @@ import {
   OrdersView,
   SVGS,
   Strings,
+  TaggedOrderView,
   Text,
   colors,
   globalStyles,
@@ -92,7 +93,7 @@ export const OrderTagAssignScreen: React.FC<
         globalStyles.flex1,
         {
           marginTop: topInsets,
-          paddingBottom: 16,
+          paddingBottom: selectedOrderIds.length && 16,
         },
         {
           backgroundColor: colors['lightTheme'].white,
@@ -124,15 +125,17 @@ export const OrderTagAssignScreen: React.FC<
               },
             ]}
           >
-            {`${selectedOrderIds.length.toString().padStart(2, '0')} Selected`}
+            {`${selectedOrderIds.length
+              .toString()
+              .padStart(selectedOrderIds?.length == 0 ? 1 : 2, '0')} Selected`}
           </Text>
         </View>
       </View>
-      <OrdersView
-        dateRange={route.params.dateRange}
+      <TaggedOrderView
+        dateRange={route.params?.dateRange}
         navigate={onSelectOrder}
-        isEdit
         selectedIds={selectedOrderIds}
+        appliedFilters={route.params?.appliedFilters}
       />
       {!!selectedOrderIds.length && (
         <View
@@ -186,7 +189,7 @@ export const OrderTagAssignScreen: React.FC<
             </View>
             <ScrollView
               horizontal
-              contentContainerStyle={[globalStyles.pV8, globalStyles.gap4]}
+              contentContainerStyle={[globalStyles.pV12, globalStyles.gap4]}
             >
               {selectedTags.map((tag) => (
                 <TouchableOpacity
@@ -212,16 +215,13 @@ export const OrderTagAssignScreen: React.FC<
                   >
                     {tag.name}
                   </Text>
-                  {!!canTagsEdit && (
-                    <TouchableOpacity onPress={() => onDeleteTag(tag.id)}>
-                      <Icon
-                        type="antdesign"
-                        name="closecircle"
-                        color={colors['lightTheme'].textPrimaryGrey}
-                        size={14}
-                      />
-                    </TouchableOpacity>
-                  )}
+
+                  <Icon
+                    type="antdesign"
+                    name="closecircle"
+                    color={colors['lightTheme'].textPrimaryGrey}
+                    size={14}
+                  />
                 </TouchableOpacity>
               ))}
               {unSelectedTags.map((tag) => (
@@ -251,16 +251,6 @@ export const OrderTagAssignScreen: React.FC<
                   >
                     {tag.name}
                   </Text>
-                  {!!canTagsEdit && (
-                    <TouchableOpacity onPress={() => onDeleteTag(tag.id)}>
-                      <Icon
-                        type="antdesign"
-                        name="closecircle"
-                        color={colors['lightTheme'].textPrimaryGrey}
-                        size={14}
-                      />
-                    </TouchableOpacity>
-                  )}
                 </TouchableOpacity>
               ))}
             </ScrollView>
