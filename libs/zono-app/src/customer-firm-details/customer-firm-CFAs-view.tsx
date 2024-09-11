@@ -61,26 +61,20 @@ export const CustomerFirmCFAsDivisionView: React.FC<
     setEditCfaId(null);
   };
 
-  const onDivisionSelection = useCallback(
-    (cfa: Location, division: DivisionDaum) => {
-      dispatch(
-        updateSelectedCfaWithDivisions({
-          cfa,
-          division,
-          type: 'single',
-        })
-      );
-    },
-    [dispatch]
-  );
+  const onDivisionSelection = (cfa: Location, division: DivisionDaum) => {
+    dispatch(
+      updateSelectedCfaWithDivisions({
+        cfa,
+        division,
+        type: 'single',
+      })
+    );
+  };
 
-  const onShowDivisionPress = useCallback(
-    (item: Location) => {
-      setEditCfaId(null);
-      dispatch(updateShowDivisionIdsData({ idToCheck: item.id }));
-    },
-    [dispatch]
-  );
+  const onShowDivisionPress = (item: Location) => {
+    setEditCfaId(null);
+    dispatch(updateShowDivisionIdsData({ idToCheck: item.id }));
+  };
 
   const onSaveCfaDivisionsPress = useCallback(
     (id: string) => {

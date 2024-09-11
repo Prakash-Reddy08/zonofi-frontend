@@ -41,16 +41,11 @@ interface ShippingAddress {
 
 interface CustomerFirmAddressViewProps {
   onAddressSaveDetails: (item: any) => void;
-  loading?: {
-    saveFirmDetails: boolean;
-    remove: boolean;
-    save: boolean;
-  };
 }
 
 export const CustomerFirmAddressView: React.FC<
   CustomerFirmAddressViewProps
-> = ({ onAddressSaveDetails, loading }) => {
+> = ({ onAddressSaveDetails }) => {
   const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
   const showLoaderState = useAppSelector(getCustomerLoaderState);
 

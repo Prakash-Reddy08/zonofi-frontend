@@ -278,3 +278,19 @@ export interface Tags {
   id: number;
   name: string;
 }
+
+export interface FirmDetails {
+  companyName: string | null;
+  spaceName: string | null;
+  companyEmail: string | null;
+  customerCode?: string;
+  companyPhone1?: string;
+  companyPhone2?: string;
+}
+
+export interface FirmLicense {
+  gstin: string | null;
+  dlNumber: string;
+  dlExpiry: string;
+  cstnumber?: string;
+}
