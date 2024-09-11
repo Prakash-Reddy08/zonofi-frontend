@@ -10,15 +10,22 @@ import { Text } from './text';
 import { AnimatedTextInput } from './animated-text-input';
 import { RowInputFields } from './row-input-fields';
 import { InputField } from './input-field';
+import {
+  State,
+  clearErrorMessage,
+  dispatch,
+  getFieldError,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import { useGetIsUserPermitted } from '../hooks';
+import { Picker } from '@react-native-picker/picker';
 
 interface FirmSectionProps {
   data: any[];
   editMode: boolean;
   setEditMode: (editMode: boolean) => void;
-  onSave: (updatedData: any) => void;
-  fieldError: any;
+  onSave: (updatedData: any, title?: string) => void;
   setFieldState: (state: any) => void;
-  setErrorMessage: (key: string, msg: string) => void;
   state: any;
   title: string;
   buttonTitle?: string;
@@ -28,6 +35,8 @@ interface FirmSectionProps {
   isAddressSame?: boolean;
   onCheckPress?: () => void;
   nonEditableFields?: any;
+  loading?: boolean;
+  statesList?: State[];
 }
 
 export const FirmSection = ({
@@ -35,9 +44,7 @@ export const FirmSection = ({
   editMode,
   setEditMode,
   onSave,
-  fieldError,
   setFieldState,
-  setErrorMessage,
   state,
   title,
   buttonTitle,
@@ -47,12 +54,17 @@ export const FirmSection = ({
   onCheckPress,
   isAddressSame,
   nonEditableFields,
+  loading,
+  statesList = [],
 }: FirmSectionProps) => {
   const inputRef = useRef<AnimatedTextInputRef>();
 
   const handleSave = () => {
-    onSave(state);
+    onSave(state, title);
   };
+
+  const fieldErrors = useAppSelector(getFieldError);
+  const isUserAllowedToEditCustomer = useGetIsUserPermitted(['customer_write']);
 
   return (
     <View>
@@ -117,31 +129,112 @@ export const FirmSection = ({
             return (
               <>
                 <View style={[globalStyles.p20, globalStyles.pB10]} key={index}>
-                  <AnimatedTextInput
-                    ref={inputRef}
-                    editable={
-                      isAddressSame
-                        ? false
-                        : !isEmpty(nonEditableFields)
-                        ? !nonEditableFields?.includes(option.label)
-                        : true
-                    }
-                    value={option.value}
-                    label={` ${option.label} `}
-                    onChangeText={(text) => {
-                      setFieldState((prev: any) => ({
-                        ...prev,
-                        [option.field]: text,
-                      }));
-                      setErrorMessage(option?.field, '');
-                    }}
-                    maxLength={undefined}
-                    containerStyle={[globalStyles.width100]}
-                    keyboardType={InputKeyboardType.EMAIL}
-                  />
+                  {option.label === Strings.STATE ? (
+                    <View>
+                      <Text
+                        style={[
+                          globalStyles.ttHovesMedium10,
+                          globalStyles.mL12,
+                          globalStyles.mB3,
+                          globalStyles.mTMinus10,
+                          { color: colors['lightTheme'].textSecondary },
+                        ]}
+                      >
+                        {Strings.STATE}
+                      </Text>
+                      <View
+                        style={[
+                          globalStyles.borderWidth1,
+                          globalStyles.borderRd12,
+                          {
+                            borderColor: colors['lightTheme'].textSecondary,
+                          },
+                        ]}
+                      >
+                        <Picker
+                          enabled={!isAddressSame}
+                          selectedValue={state[option.field]}
+                          onValueChange={(itemValue) => {
+                            setFieldState((prev: any) => ({
+                              ...prev,
+                              [option.field]: itemValue,
+                            }));
+                          }}
+                          style={[
+                            globalStyles.ttHovesMedium16,
+                            globalStyles.height50,
+                            {
+                              opacity: isAddressSame ? 0.5 : 1,
+                              color: colors['lightTheme'].secondaryTextBlack,
+                            },
+                          ]}
+                          itemStyle={[
+                            globalStyles.ttHovesMedium16,
+                            {
+                              color: colors['lightTheme'].secondaryTextBlack,
+                              backgroundColor: colors['lightTheme'].white,
+                            },
+                          ]}
+                          placeholder={Strings.STATE}
+                        >
+                          {statesList.map((stateItem) => (
+                            <Picker.Item
+                              key={stateItem.id}
+                              label={stateItem.name}
+                              value={stateItem.name}
+                              style={[
+                                globalStyles.ttHovesMedium16,
+                                {
+                                  color:
+                                    colors['lightTheme'].secondaryTextBlack,
+                                  backgroundColor: colors['lightTheme'].white,
+                                },
+                              ]}
+                            />
+                          ))}
+                        </Picker>
+                      </View>
+                    </View>
+                  ) : (
+                    <AnimatedTextInput
+                      ref={inputRef}
+                      editable={
+                        isAddressSame
+                          ? false
+                          : !isEmpty(nonEditableFields)
+                          ? !nonEditableFields?.includes(option?.label)
+                          : true
+                      }
+                      prefix={option?.prefix || undefined}
+                      value={option?.value === 'N.A.' ? '' : option?.value}
+                      label={` ${option?.label} `}
+                      onChangeText={(text) => {
+                        setFieldState((prev: any) => ({
+                          ...prev,
+                          [option?.field]: text,
+                        }));
+                        if (text) {
+                          dispatch(clearErrorMessage(option?.field));
+                        }
+                      }}
+                      maxLength={option.maxLength || undefined}
+                      containerStyle={[globalStyles.width100]}
+                      keyboardType={
+                        option.keyboardType || InputKeyboardType.TEXT
+                      }
+                      labelText={globalStyles.ttHovesMedium15.fontFamily}
+                      bordercolor={colors['lightTheme'].textSecondary}
+                      labeltextColor={colors['lightTheme'].textSecondary}
+                      textFontStyle={globalStyles.ttHovesMedium16}
+                      prefixTextStyle={[
+                        globalStyles.ttHovesMedium16,
+                        { color: colors['lightTheme'].textPrimary },
+                      ]}
+                    />
+                  )}
                 </View>
-                {fieldError[option.field]?.isShow &&
-                  fieldError[option.field]?.msg && (
+                {fieldErrors?.[option?.field]?.isShow &&
+                  fieldErrors?.[option?.field]?.msg && (
                     <View style={[globalStyles.pH20]} key={`error-${index}`}>
                       <Text
                         style={[
@@ -149,14 +242,14 @@ export const FirmSection = ({
                           globalStyles.ttHovesMedium14,
                         ]}
                       >
-                        {fieldError[option.field]?.msg}
+                        {fieldErrors?.[option?.field]?.msg}
                       </Text>
                     </View>
                   )}
               </>
             );
           } else {
-            if (condition.includes(option.label)) {
+            if (condition?.includes(option?.label)) {
               return index === 1 ? (
                 <RowInputFields
                   key={index}
@@ -178,7 +271,7 @@ export const FirmSection = ({
             }
           }
         })}
-        {!!buttonTitle && (
+        {isUserAllowedToEditCustomer && !!buttonTitle && (
           <CustomEditButton
             text={
               editMode
@@ -190,7 +283,7 @@ export const FirmSection = ({
             }}
             edit={editMode}
             onSavePress={handleSave}
-            loader={false}
+            loader={loading}
           />
         )}
       </View>

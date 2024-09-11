@@ -2,10 +2,10 @@ import { Image, TouchableOpacity, View } from 'react-native';
 import { UploadFile } from '../../types';
 import { colors, globalStyles } from '../../styles';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
-import { getDocTypeIcon, getFileExtension } from '../../helpers';
 import { titleTruncate } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
 import { Text } from '../../common';
+import { getDocTypeIcon, getFileExtension } from '@zonofi/chats-native';
 
 export const DocumentView: React.FC<{
   item: UploadFile;
@@ -13,12 +13,14 @@ export const DocumentView: React.FC<{
   imageWidth?: number;
   imageHeight?: number;
   needViewComponent?: boolean;
+  showViewText?: boolean;
 }> = ({
   item,
   onCrossPress,
   imageWidth,
   imageHeight,
   needViewComponent = true,
+  showViewText = true,
 }) => {
   return (
     <View
@@ -88,6 +90,7 @@ export const DocumentView: React.FC<{
       {needViewComponent && (
         <TouchableOpacity
           style={[
+            globalStyles.flex1,
             globalStyles.p8,
             globalStyles.borderRdBottom12,
             {
@@ -103,14 +106,16 @@ export const DocumentView: React.FC<{
           >
             {`${titleTruncate(item.name, 20)}.${getFileExtension(item.type)}`}
           </Text>
-          <Text
-            style={[
-              globalStyles.ttHovesMedium8,
-              { color: colors['lightTheme'].brandiesBlue },
-            ]}
-          >
-            {Strings.VIEW}
-          </Text>
+          {showViewText && (
+            <Text
+              style={[
+                globalStyles.ttHovesMedium8,
+                { color: colors['lightTheme'].brandiesBlue },
+              ]}
+            >
+              {Strings.VIEW}
+            </Text>
+          )}
         </TouchableOpacity>
       )}
     </View>

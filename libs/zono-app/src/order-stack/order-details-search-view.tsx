@@ -4,17 +4,13 @@ import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import {
   ComOrderDataLine,
-  LineData,
-  POLines,
   RecentSearchTypes,
-  dispatch,
   getSearchKey,
-  updateSearchKey,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { Strings } from '../constants';
 import { useGetSearchedData } from '../helpers';
-import { ProductEditCard } from '../chat-stack';
+import { ProductEditCard } from './order-details';
 
 interface OrderDetailsSearchViewProps {
   data: ComOrderDataLine[];
@@ -65,7 +61,11 @@ export const OrderDetailsSearchView: React.FC<OrderDetailsSearchViewProps> = ({
               globalStyles.borderRd8,
             ]}
           >
-            <ProductEditCard data={item} isEditable={false} />
+            <ProductEditCard
+              data={item}
+              isEditable={false}
+              isRemapable={false}
+            />
           </View>
         )}
       />

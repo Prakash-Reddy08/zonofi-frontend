@@ -14,7 +14,6 @@ import {
   useSendAction,
 } from '@zonofi/zono-app';
 import {
-  MessageType,
   TrackEventType,
   getAllSelectedItems,
   getLoaderState,
@@ -23,6 +22,7 @@ import {
 import { Divider } from 'react-native-paper';
 import { isEmpty } from 'lodash';
 import { SellerActionStackNavProps } from '../../../navigation';
+import { MessageType } from '@zonofi/common';
 
 interface RemoveButtonProps {
   onRemove: (item: any) => void;
@@ -105,7 +105,6 @@ const itemTypeConfigs: Record<string, ItemTypeConfig> = {
     pluralLabel: Strings.PRODUCTS,
     headerLabel: Strings.SEND_PRICE,
   },
-  // Add new types here
 };
 
 const formatSubHeaderText = (type: string, channelName: string) => {
@@ -134,7 +133,7 @@ export const PreviewScreen: FC<SellerActionStackNavProps<'PreviewScreen'>> = ({
     messageType,
     trackEventType,
     transformData,
-  } = itemTypeConfigs[type];
+  } = itemTypeConfigs[type as string];
 
   const messageData = transformData(selectedItems);
 
@@ -180,7 +179,10 @@ export const PreviewScreen: FC<SellerActionStackNavProps<'PreviewScreen'>> = ({
       <TopHeader
         headerText={Strings.PREVIEW}
         onGoBack={navigation.canGoBack() && navigation.goBack}
-        subHeaderText={formatSubHeaderText(type, channel?.channelName || '')}
+        subHeaderText={formatSubHeaderText(
+          type as string,
+          channel?.channelName || ''
+        )}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
         truncateText={false}
       />
@@ -199,7 +201,7 @@ export const PreviewScreen: FC<SellerActionStackNavProps<'PreviewScreen'>> = ({
             { color: colors['lightTheme'].black },
           ]}
         >
-          {formatCountText(type, selectedItems.length)}
+          {formatCountText(type as string, selectedItems.length)}
         </Text>
       </View>
 
@@ -224,7 +226,7 @@ export const PreviewScreen: FC<SellerActionStackNavProps<'PreviewScreen'>> = ({
         <GradientButton
           onPress={handleSentPress}
           text={`${Strings.SEND} ${selectedItems.length} ${
-            itemTypeConfigs[type]?.singularLabel
+            itemTypeConfigs[type as string]?.singularLabel
           }${selectedItems.length > 1 ? 's' : ''}`}
           gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
           disabled={isEmpty(selectedItems)}

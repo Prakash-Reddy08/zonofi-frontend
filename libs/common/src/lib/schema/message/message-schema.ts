@@ -13,6 +13,7 @@ import {
   invoiceListItemSchema,
   pricelistItemSchema,
 } from './list-message-schema';
+import { campaignSchema } from './campaign-schema';
 
 const actionSchema = z.object({
   uuid: z.string(),
@@ -71,15 +72,17 @@ export const mediaSchema = z.object({
   text: z.string().optional(),
 });
 
+export const textSchema = z.string();
+
 const messagePayloadSchema = (dataSchema: z.ZodTypeAny) =>
   z.object({
     medium: z.string().optional(),
     _v: z.number().optional(),
     sId: z.string(),
     cAt: z.union([z.number(), z.string()]).optional(),
-    source: z.string(),
+    source: z.string().optional(),
     chnType: z.string().optional(),
-    text: z.string().optional(),
+    text: textSchema.optional(),
     buyerDetails: buyerDetailsSchema.optional(),
     sellerDetails: buyerDetailsSchema.optional(),
     _id: z.string(),
@@ -102,6 +105,7 @@ const messagePayloadSchema = (dataSchema: z.ZodTypeAny) =>
     pn_gcm: pngcmSchema.optional(),
     sType: messageTypeSchema.optional(),
     inviteId: z.string().optional(),
+    conversation: z.object({ id: z.string() }).optional(),
   });
 
 export const messagePayload = z.union([
@@ -119,6 +123,9 @@ export const messagePayload = z.union([
   }),
   messagePayloadSchema(invoiceListMessageSchema).extend({
     type: z.literal(MessageType.INVOICE_LIST),
+  }),
+  messagePayloadSchema(campaignSchema).extend({
+    type: z.literal(MessageType.CAMPAIGN),
   }),
   messagePayloadSchema(z.undefined()).extend({
     type: messageTypeSchema,

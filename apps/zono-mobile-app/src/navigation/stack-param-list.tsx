@@ -1,6 +1,6 @@
 import { RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { RecentSearchTypes } from '@zonofi/seller-rtk-store';
+import { FilterInputs, RecentSearchTypes } from '@zonofi/seller-rtk-store';
 import { DateRange, RouteDataType } from '@zonofi/zono-app';
 
 /**
@@ -411,6 +411,7 @@ export type QuickLinksStackParamList = {
     headerText: string;
     navigationScreen: string;
   };
+  HomeScreen: undefined;
   FeedsScreen: undefined;
   SalesLeaderboardScreen: undefined;
 };
@@ -491,9 +492,14 @@ export type OrderStackParamList = {
     orderId: string;
     customerId?: string;
     fromDaybook?: boolean;
+    fromCreateOrder?: boolean;
   };
   TrackPODetailsScreen: { id: string };
   ReorderSuccessScreen: { skuCount: string };
+  OrderTagAssignScreen: {
+    dateRange: DateRange;
+    appliedFilters: FilterInputs;
+  };
 };
 
 /**
@@ -741,6 +747,9 @@ export type SellerActionStackParamList = {
     fileSource: string;
     contentType: string;
   };
+  SendLedgerScreen: undefined;
+  SendCampaignScreen: undefined;
+  CreateNewCampaignScreen: undefined;
 };
 
 /**

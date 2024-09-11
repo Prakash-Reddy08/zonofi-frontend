@@ -1,16 +1,21 @@
 import {
   ChannelDetails,
   dispatch,
+  getAllChannelsAndThreads,
   getSelectedPrincipalAccount,
   getWorkspaceId,
   store,
   updateCurrentChannel,
   updateUnreadMessageCount,
+  upsertChannel,
   useAppSelector,
   useLazyGetChannelDetailsQuery,
+  useLazyGetCustomerListSearchQuery,
 } from '@zonofi/seller-rtk-store';
 import { usePubNub } from 'pubnub-react';
 import { updateLastVisitTimetoken } from '../functions';
+import { useEffect, useState } from 'react';
+import { isUndefined } from 'lodash';
 
 interface GetChannelDetailsProps {
   onSuccess?: (data?: ChannelDetails) => void;
@@ -23,20 +28,34 @@ export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
   const workspaceId = getWorkspaceId(store.getState());
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [fetch, response] = useLazyGetChannelDetailsQuery();
+  const [fetchCustomer, customerResponse] = useLazyGetCustomerListSearchQuery();
+  const allChannels = getAllChannelsAndThreads(store.getState());
+  const sellerWorkspaceId =
+    selectedPrincipal?.principalWorkspaceId || workspaceId;
+  const [isLoading, setIsLoading] = useState(false);
+  const [channelId, setChannelId] = useState('');
 
   const getChannelDetails = (channelId: string) => {
+    const currentChannel = allChannels?.[channelId];
+    setChannelId(channelId);
     try {
+      setIsLoading(true);
       dispatch(updateCurrentChannel(channelId));
       dispatch(updateUnreadMessageCount({ [channelId]: { count: 0 } }));
       updateLastVisitTimetoken(pubnub, channelId);
       fetch({
-        channelId: channelId,
-        workspaceId: workspaceId,
-        sellerWorkspaceId:
-          selectedPrincipal?.principalWorkspaceId || workspaceId,
+        channelId,
+        workspaceId,
+        sellerWorkspaceId,
       })
         .unwrap()
         .then((data) => {
+          if (data?.customerId && isUndefined(currentChannel?.customerInfo)) {
+            fetchCustomer({
+              workspaceId,
+              inviteIds: [data?.customerId],
+            });
+          }
           onSuccess && onSuccess(data);
         })
         .catch((error) => {
@@ -44,12 +63,37 @@ export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
         });
     } catch (error) {
       onError && onError();
+    } finally {
+      setIsLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (customerResponse?.isSuccess && customerResponse?.data) {
+      const customer = customerResponse?.data?.customers?.[0];
+      const isLockedCustomer = customer?.isActive === 0;
+      dispatch(
+        upsertChannel({
+          [channelId]: {
+            isLockedCustomer,
+            customerInfo: customer,
+          },
+        })
+      );
+    }
+    dispatch(
+      upsertChannel({
+        [channelId]: {
+          customerIsLoading: customerResponse?.isLoading,
+        },
+      })
+    );
+  }, [channelId, customerResponse]);
 
   return {
     getChannelDetails,
     channelDetails: response.data,
-    channelDetailsIsLoading: response?.isLoading || response?.isFetching,
+    channelDetailsIsLoading:
+      response?.isLoading || response?.isFetching || isLoading,
   };
 };

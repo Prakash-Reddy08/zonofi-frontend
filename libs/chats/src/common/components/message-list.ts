@@ -1,10 +1,6 @@
 import { MessageEnvelope, MessagePayload } from '@zonofi/common';
 import {
-  getCurrentChannel,
   getCurrentChannelMessages,
-  getUserData,
-  getZoeyChannel,
-  store,
   useAppSelector,
   getCurrentChannelPagination,
   updateMessagesByChannelId,
@@ -13,16 +9,11 @@ import {
   getIsScrollToBottom,
   updateScrollToBottom,
 } from '@zonofi/seller-rtk-store';
-import { isUndefined } from 'lodash';
 import { FetchMessagesResponse } from 'pubnub';
 import { usePubNub } from 'pubnub-react';
 import { useCallback, useEffect, useState } from 'react';
-import {
-  getPresignedUrl,
-  groupMessagesByDay,
-  setMessageDelivered,
-} from '../functions';
-import { usePrevious } from '../hooks';
+import { getPresignedUrl, groupMessagesByDay } from '../functions';
+import { usePrevious, useSetMessageStatus } from '../hooks';
 
 interface ProperFetchMessagesResponse extends FetchMessagesResponse {
   error: boolean;
@@ -36,21 +27,18 @@ interface ProperFetchMessagesResponse extends FetchMessagesResponse {
 }
 
 interface MessageListCoreProps {
-  isZoey: boolean;
+  channelId: string;
+  isZoey?: boolean;
 }
 
 export const useMessageListCore = ({
+  channelId,
   isZoey = false,
 }: MessageListCoreProps) => {
   const pubnub = usePubNub();
+  const { setMessageDelivered } = useSetMessageStatus();
 
-  const user = getUserData(store.getState());
-  const userId = user?.id;
-  const channel = useAppSelector(getCurrentChannel);
   const goToBottom = useAppSelector(getIsScrollToBottom);
-
-  const zoeyChannel = useAppSelector(getZoeyChannel) || `${userId}_inbound_v1`;
-  const channelId = isZoey ? zoeyChannel : channel?.id;
   const prevChannelId = usePrevious(channelId);
   const messages = useAppSelector(
     getCurrentChannelMessages(channelId)
@@ -60,7 +48,7 @@ export const useMessageListCore = ({
     (messages: MessageEnvelope[]) => {
       dispatch(updateMessagesByChannelId({ channelId, messages }));
     },
-    [channel]
+    [channelId]
   );
   const paginationEnd = useAppSelector(getCurrentChannelPagination(channelId));
   const setPaginationEnd = useCallback(
@@ -72,7 +60,7 @@ export const useMessageListCore = ({
         })
       );
     },
-    [channel]
+    [channelId]
   );
 
   const [scrolledBottom, setScrolledBottom] = useState(true);
@@ -130,15 +118,7 @@ export const useMessageListCore = ({
       )) as ProperFetchMessagesResponse;
       const newMessages = await Promise.all(
         (response?.channels[channelId] || []).map((m) => {
-          if (
-            isUndefined(
-              m.actions?.['status']?.['delivered'].find(
-                (x) => x.uuid === userId
-              )
-            )
-          )
-            setMessageDelivered(pubnub, m);
-
+          setMessageDelivered(m);
           return updateMediaUrl(m);
         }) as unknown as MessageEnvelope[]
       );
@@ -180,7 +160,6 @@ export const useMessageListCore = ({
   }, [messages, prevMessages, scrolledBottom]);
 
   return {
-    channelId,
     prevChannelId,
     scrolledBottom,
     setScrolledBottom,

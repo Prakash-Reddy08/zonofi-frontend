@@ -1,0 +1,35 @@
+main.scheduler-view-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background-color: #fff!important;
+    section {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      border-width: 0px;
+      &.header-section {
+        margin-block: 4px;
+        padding-left: 38px;
+        padding-right: 24px;
+        padding-top: 20px;
+        padding-bottom: 15px;
+        .header-content {
+          display: flex;
+          align-items: center;
+        }
+        .schedule-header-right {
+          display: flex;
+          align-items: center;
+          .header-close {
+            display: flex;
+            gap: 12px;
+          }
+        }
+      }
+    }
+    .scheduler-view-selection-container {
+
+    }
+  }

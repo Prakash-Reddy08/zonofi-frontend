@@ -8,25 +8,12 @@ import {
   styled,
 } from '@mui/material';
 import { grey } from '@mui/material/colors';
-import { getFormattedAmount } from '@zonofi/common';
-import { ThemeContext, getQueryParams } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 import { SVGS } from '@zonofi/zono-money-design-system';
-import {
-  OrderData,
-  OrderStatusEnum,
-  useAppSelector,
-} from '@zonofi/zono-money-helpers';
-import {
-  Product,
-  ProductListResponse,
-  ProductVariant,
-  getCustomerInvite,
-  useGetProductsMutation,
-} from '@zonofi/zono-money-store';
-import { isNumber } from 'lodash';
-import moment from 'moment';
-import React, { useContext, useEffect, useState } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { OrderData } from '@zonofi/zono-money-helpers';
+import { ProductVariant } from '@zonofi/zono-money-store';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 
 type ProductsData = {
   searchKey: string;
@@ -50,16 +37,10 @@ type Props = {
 // Drawer Find Product start
 const drawerBleeding = 56;
 
-const Root = styled('div')(({ theme }) => ({
-  height: '100%',
-  backgroundColor:
-    theme.palette.mode === 'light'
-      ? grey[100]
-      : theme.palette.background.default,
-}));
 const StyledBox = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.mode === 'light' ? '#fff' : grey[800],
 }));
+
 const Puller = styled('div')(({ theme }) => ({
   width: 30,
   height: 6,
@@ -84,10 +65,8 @@ const OrderEditScreenLayout: React.FC<Props> = ({
   isEditing,
 }) => {
   const { theme } = useContext(ThemeContext);
-  const inviteDetails = useAppSelector(getCustomerInvite);
-  const { buyer, seller } = inviteDetails;
   const [params] = useSearchParams();
-  const fromCampaign = params?.get('from') === 'campaign';
+  const fromScreen = params?.get('from');
 
   // Drawer Find Product start
   // const { window } = props;
@@ -118,10 +97,19 @@ const OrderEditScreenLayout: React.FC<Props> = ({
     setQuantity((prevQuantity) => (prevQuantity > 1 ? prevQuantity - 1 : 0));
   };
 
+  const showAddMore = useMemo(() => {
+    if (
+      fromScreen &&
+      (fromScreen === 'campaign' || fromScreen === 'price-list')
+    ) {
+      return false;
+    }
+    return true;
+  }, [fromScreen]);
+
   useEffect(() => {
     let quantityMapData = {};
     orderData?.lines?.forEach((item) => {
-      console.log('item: ', item);
       if (item?.poFileLineId) {
         quantityMapData[item?.poFileLineId] = item?.quantity;
       } else {
@@ -130,8 +118,6 @@ const OrderEditScreenLayout: React.FC<Props> = ({
     });
     setQuantityMap({ ...quantityMapData });
   }, [orderData]);
-
-  console.log('quantityMap: ', quantityMap);
 
   return (
     <div
@@ -251,7 +237,7 @@ const OrderEditScreenLayout: React.FC<Props> = ({
             >
               {orderData?.lines?.length} items
             </span>
-            {!fromCampaign && (
+            {showAddMore && (
               <span
                 style={{
                   fontSize: '15px',

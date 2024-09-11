@@ -13,7 +13,7 @@ import {
   useGetLoggedInUserType,
   ChannelTypeEnum,
 } from '@zonofi/seller-rtk-store';
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import './threads-tab-navigator.scss';
 
 const ThreadsTabNavigator: React.FC = () => {

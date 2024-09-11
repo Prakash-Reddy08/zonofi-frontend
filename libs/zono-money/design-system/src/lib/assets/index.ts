@@ -30,6 +30,7 @@ import Offer1 from './pngs/offer1.png';
 import Offer2 from './pngs/offer2.png';
 import Offer3 from './pngs/offer3.png';
 import Offer4 from './pngs/offer4.png';
+import Gpay from './pngs/Gpay_icon.png';
 import UserLogin from './svgs/login_user.svg';
 import ZCoinBackground from './svgs/Zcoins.svg';
 import Promo from './svgs/promo.svg';
@@ -75,6 +76,8 @@ import OrderSuccess from './svgs/ordersuccess_icon.svg';
 import ZotokLogoGreen from './svgs/ZoTok_Logo_Green.svg';
 import InfoIcon from './svgs/info_icon.svg';
 import DeleteIcon from './svgs/delete_icon.svg';
+import OppsIcon from './svgs/opps_icon.svg';
+import ZotokNewLogo from './svgs/ZoTok_Logo.svg';
 
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
@@ -149,6 +152,8 @@ export const SVGS = {
   ZotokLogoGreen,
   InfoIcon,
   DeleteIcon,
+  OppsIcon,
+  ZotokNewLogo,
 };
 
 export const PNGS = {
@@ -156,6 +161,7 @@ export const PNGS = {
   Offer2: Offer2,
   Offer3: Offer3,
   Offer4: Offer4,
+  Gpay: Gpay,
 };
 
 export const ICONS = {

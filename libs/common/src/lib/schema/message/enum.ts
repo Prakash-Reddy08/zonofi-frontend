@@ -15,6 +15,7 @@ export enum MessageType {
   ZOEY_ORDER_REPORT = 'orderReport',
   ZOEY_INVOICE_REPORT = 'invoiceReport',
   LEDGER = 'ledger',
+  CAMPAIGN = 'campaign',
 }
 
 export const ImageFileExtentions = [
@@ -25,6 +26,8 @@ export const ImageFileExtentions = [
   'png',
   'webp',
   'bmp',
+  'whatsapp-image',
+  'sendPaymentRequestQR',
 ];
 
 export enum PnGcmMessageType {
@@ -41,7 +44,8 @@ export enum PnGcmMessageType {
 }
 
 export enum ChatActionType {
-  SEND_PRICES = 'Send Prices',
+  // SEND_PRICES = 'Send Prices',
+  SEND_PRICE_LIST = 'Send Price List',
   SEND_SCHEMES = 'Send Schemes',
   SEND_ORDERS = 'Send Orders',
   SEND_INVOICES = 'Send Invoices',
@@ -72,4 +76,5 @@ export type MessageActionType =
   | 'issue'
   | 'download_invoice'
   | 'confirm_payment'
-  | 'reject_payment';
+  | 'reject_payment'
+  | 'create_customer';

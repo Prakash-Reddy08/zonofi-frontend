@@ -2,7 +2,7 @@ import { useGetNestedChannelList } from '@zonofi/comms-helpers';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ForwardChannelList } from './forward-channel-list';
 import { RadioButton, ThemeContext } from '@zonofi/shared';
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '../assets';
 import _ from 'lodash';
 import {
   CustomerData,

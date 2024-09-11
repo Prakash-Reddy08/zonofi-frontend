@@ -20,7 +20,7 @@ import {
   ProductCardType,
 } from '../types';
 import { startCase, camelCase } from 'lodash';
-import { AddToOrder } from '../chat-stack';
+import { AddToOrder } from '../order-stack';
 import { SVGS } from '../assets';
 import { Divider } from 'react-native-paper';
 

@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ThreadsTab } from './threads-tab';
-import { useGetAllChannelsMetaData } from '@zonofi/pubnub-common';
 import {
   ThreadListItem,
   dispatch,
@@ -19,11 +18,13 @@ import {
   getCurrentChannelId,
 } from '@zonofi/seller-rtk-store';
 import { orderTags } from './threads-side-panel-header';
-
 import { SHARED_SVGS, ThemeContext, globalStyles } from '@zonofi/shared';
 import { List } from '@mui/material';
 import _ from 'lodash';
-import { useGetChannelDetails } from '@zonofi/chats-web';
+import {
+  useGetChannelDetails,
+  useGetAllChannelsMetaData,
+} from '@zonofi/chats-common';
 
 interface ThreadsSidePanelListProps {
   selectedIds: string[];

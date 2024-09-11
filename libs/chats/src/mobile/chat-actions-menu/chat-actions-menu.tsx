@@ -7,22 +7,88 @@ import {
   chatStyles,
   useGetChatActions,
 } from '../../common';
-import { colors } from '@zonofi/common';
+import { FileUploadOutput, colors } from '@zonofi/common';
 import { ACTUAL_WIDTH, conversationStyles } from '../styles';
+import { useGetMediaActions } from '../hooks';
+import { DocumentPickerResponse } from 'react-native-document-picker';
+import { Image } from 'react-native-image-crop-picker';
+import ReactNativeBlobUtil from 'react-native-blob-util';
+import { v4 as uuidv4 } from 'uuid';
+import { getCurrentChannelId, useAppSelector } from '@zonofi/seller-rtk-store';
 
 interface ChatActionMenuProps {
   onClose: () => void;
+  handleFileChange: (file: FileUploadOutput[]) => void;
 }
 
 const ITEM_WIDTH = 75;
 
-export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({ onClose }) => {
+export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
+  onClose,
+  handleFileChange,
+}) => {
+  const channelId = useAppSelector(getCurrentChannelId);
   const ITEM_PER_LINE = Math.ceil(ACTUAL_WIDTH / ITEM_WIDTH);
-  const actionEvents: Partial<Record<ChatActions, () => void>> = {};
 
-  const chatActions = useGetChatActions({ actionEvents });
+  const onUploadDoc = async (res: DocumentPickerResponse[]) => {
+    const file = res?.[0];
+    const fileData = await ReactNativeBlobUtil.fs.readFile(file.uri, 'base64');
 
+    handleFileChange([
+      {
+        uri: fileData,
+        name: file.name || uuidv4(),
+        lastModified: 0,
+        size: file.size as number,
+        data: fileData,
+        type: file.type as string,
+        file: {
+          name: file.name || uuidv4(),
+          type: file.type as string,
+          size: file.size as number,
+          webkitRelativePath: file.uri,
+        } as any,
+      },
+    ]);
+  };
+
+  const onUploadPic = async (image: Image) => {
+    const fileData = await ReactNativeBlobUtil.fs.readFile(
+      image.path,
+      'base64'
+    );
+    handleFileChange([
+      {
+        uri: fileData,
+        name: image.filename || uuidv4(),
+        lastModified: 0,
+        size: image.size as number,
+        data: fileData,
+        type: image.mime as string,
+        file: {
+          name: image.filename || uuidv4(),
+          type: image.mime as string,
+          size: image.size as number,
+          webkitRelativePath: image.path,
+        } as any,
+      },
+    ]);
+  };
+
+  const { onCameraOpen, onDocumentOpen, onGalleryOpen } = useGetMediaActions({
+    onUploadDoc,
+    onUploadPic,
+    onClose,
+  });
+
+  const actionEvents: Partial<Record<ChatActions, () => void>> = {
+    image: onGalleryOpen,
+    camera: onCameraOpen,
+    file: onDocumentOpen,
+  };
+  const chatActions = useGetChatActions({ channelId, actionEvents });
   const sendActions = chatActions
+    .filter(({ hide }) => !hide)
     .filter(({ title }) => title.includes('Send'))
     .map((x) => ({ ...x, title: x.title.slice(5) }));
 
@@ -51,26 +117,30 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({ onClose }) => {
           <View />
         ))}
       </View>
-      {/* <Text style={[chatStyles.fontSemiBold12Secondary, styles.sendText]}>
-        SEND
-      </Text>
-      <View style={styles.optionContainer}>
-        {sendActions.map((item) => (
-          <OptionButton
-            key={item.title}
-            {...item}
-            onPress={() => {
-              item.onPress();
-              onClose();
-            }}
-          />
-        ))}
-        {Array.from({
-          length: ITEM_PER_LINE - (sendActions.length % ITEM_PER_LINE),
-        }).map((_) => (
-          <View />
-        ))}
-      </View> */}
+      {sendActions?.length > 0 && (
+        <>
+          <Text style={[chatStyles.fontSemiBold12Secondary, styles.sendText]}>
+            SEND
+          </Text>
+          <View style={styles.optionContainer}>
+            {sendActions.map((item) => (
+              <OptionButton
+                key={item.title}
+                {...item}
+                onPress={() => {
+                  item.onPress();
+                  onClose();
+                }}
+              />
+            ))}
+            {Array.from({
+              length: ITEM_PER_LINE - (sendActions.length % ITEM_PER_LINE),
+            }).map((_) => (
+              <View />
+            ))}
+          </View>
+        </>
+      )}
     </View>
   );
 };

@@ -37,7 +37,6 @@ import {
   SelectedTabEnum,
 } from '@zonofi/shared';
 import { ThemeContext, globalStyles } from '@zonofi/shared';
-import { Avatar } from '@zonofi/communication-chats-stack';
 import Icon from 'react-native-easy-icon';
 import './styles.scss';
 import Popup from 'reactjs-popup';
@@ -45,7 +44,8 @@ import _ from 'lodash';
 import { TextField } from '@mui/material';
 import { MultiToast, ToastType } from '@zonofi/seller-design-system';
 import { titleTruncate } from '@zonofi/common';
-import { useGetChannelDetails } from '@zonofi/chats-web';
+import { Avatar } from '@zonofi/chats-web';
+import { useGetChannelDetails } from '@zonofi/chats-common';
 
 export interface TostMsg {
   toast: boolean;
@@ -111,7 +111,6 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
 
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
-  // const { id, emojiId, ownerId, customers, teamMembers } = channel;
 
   const [fetchTeamMember, teamMemberResponse] = useLazyTeamsSearchQuery();
   const [openWarningModal, setOpenWarningModal] = useState(false);
@@ -755,6 +754,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
             </div>
           </div>
         </div>
+        
         {customer?.inviteId !== member?.id && (
           <Popup
             open={popup?.id === member?.id?.toString() && popup.open}
@@ -939,9 +939,8 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
           size="large"
           title={title}
           id={channel?.id}
-          imgUrl={isActive ? '' : SHARED_SVGS.LockIcon}
-          fontClass={'--'}
-          emoji={
+          variant={isActive ? 'user' : 'locked'}
+          emojiId={
             customer?.inviteId === channel?.customerId ? channel?.emojiId : ''
           }
         />
@@ -1163,6 +1162,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
           ))}
         </div>
       )}
+
 
       {customer?.inviteId !== channel?.customerId &&
       teamMember?.inviteId !== channel?.customerId

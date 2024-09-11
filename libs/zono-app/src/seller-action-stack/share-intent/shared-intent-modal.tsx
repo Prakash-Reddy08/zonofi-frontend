@@ -39,7 +39,7 @@ import {
   getPresignedUrl,
   useGetChannelDetails,
   usePublishMessage,
-} from '@zonofi/chats-native';
+} from '@zonofi/chats-common';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { MessagePayload, MessageType, UploadToS3 } from '@zonofi/common';
 import { v4 as uuidv4 } from 'uuid';
@@ -77,6 +77,7 @@ export const SharedIntentModal = forwardRef(
       //@ts-ignore
       await ref.current?.close();
       setSelectedIds([]);
+      setIsRightPressLoading(false);
       dispatch(updateSharedIntent(null));
     };
     const snapPoints = useMemo(
@@ -125,6 +126,12 @@ export const SharedIntentModal = forwardRef(
         params: {
           customerId: channelDetails?.customerId,
           isFromSharedIntent: true,
+          file: {
+            uri: sharedIntent?.uri,
+            type: fileType || sharedIntent?.type,
+            size: sharedIntent?.size,
+            name: sharedIntent?.name,
+          },
         },
       });
       await onClose();
@@ -169,7 +176,7 @@ export const SharedIntentModal = forwardRef(
       try {
         const fileStats = await ReactNativeBlobUtil.fs.stat(sharedIntent?.uri);
         const fileUri = sharedIntent?.uri;
-        const fileName = fileStats.filename || 'unknown';
+        const fileName = fileStats.filename || uuidv4();
         const fileType = await getSharedFileType();
         const channel = customerThread?.find(
           (thread) => thread.id === selectedIds?.[0]

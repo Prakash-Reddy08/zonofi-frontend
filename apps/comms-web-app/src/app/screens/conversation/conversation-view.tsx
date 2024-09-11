@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ChatActionDrawer,
   ForwardMessage,
@@ -24,14 +24,21 @@ import {
   closeChatActionDrawer,
   PaymentActionMessage,
 } from '@zonofi/seller-rtk-store';
+import { Conversation } from '@zonofi/chats-web';
 import {
-  Conversation,
+  usePublishMessage,
   deleteMessage,
   useCreateIssueThread,
   useGetCurrentChannelData,
-  usePublishMessage,
-} from '@zonofi/chats-web';
-import { ALL_ROUTES, getDocumentAsync, WarningModal } from '@zonofi/shared';
+} from '@zonofi/chats-common';
+import {
+  ALL_ROUTES,
+  getDocumentAsync,
+  SHARED_SVGS,
+  ToastType,
+  TostMsg,
+  WarningModal,
+} from '@zonofi/shared';
 import { usePubNub } from 'pubnub-react';
 import { AddThreadMembers } from '@zonofi/comms-channels-stack';
 import { useNavigate } from 'react-router-dom';
@@ -41,15 +48,18 @@ import {
   MessageActionType,
   PaymentMessage,
 } from '@zonofi/common';
+import { Toast } from '@zonofi/seller-design-system';
 
 interface ConversationProps {
-  setDetailsDrawer: (val?: boolean) => void;
+  setDetailsDrawer: (val: boolean) => void;
   addCustomerModal?: () => void;
+  isBackShow?: boolean;
 }
 
 export const ConversationView: React.FC<ConversationProps> = ({
   setDetailsDrawer,
   addCustomerModal,
+  isBackShow,
 }) => {
   const pubnub = usePubNub();
   const { publishBotMessage } = usePublishMessage();
@@ -62,6 +72,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
     type,
     customerId,
     isChannel,
+    channelName,
   } = useGetCurrentChannelData();
   const [updateThread] = useUpdateThreadStateMutation();
   const [downloadInvoiceAPI, downloadInvoiceAPIResponse] =
@@ -148,6 +159,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
     }
   }, [action, loggedInUser, envelope, sellerWorkspaceId]);
 
+  // ChatActionType.NONE
   useEffect(() => {
     if (
       downloadInvoiceAPIResponse?.isSuccess &&
@@ -253,11 +265,23 @@ export const ConversationView: React.FC<ConversationProps> = ({
   };
 
   const onOpenDetails = () => {
-    if (isChannel) {
-      setDetailsDrawer(true);
-    } else {
-      setDetailsDrawer();
-    }
+    setDetailsDrawer(true);
+  };
+
+  const [toastMsg, setToastMsg] = useState<TostMsg>({
+    toast: false,
+    toastType: ToastType.WARNING,
+    title: '',
+    msg: '',
+  });
+
+  const onCustomerLocked = () => {
+    setToastMsg({
+      toast: true,
+      toastType: ToastType.ERROR,
+      msg: `${channelName || 'Customer'} is Locked`,
+      title: `Error`,
+    });
   };
 
   return (
@@ -265,16 +289,18 @@ export const ConversationView: React.FC<ConversationProps> = ({
       <Conversation
         onOpenDetails={onOpenDetails}
         navigateToIssueThread={navigateToIssueThread}
+        isBackShow={isBackShow}
         headerRightSection={
           isMyIssue ? (
             <span className="pn-header__right__action" onClick={onUpdateThread}>
               {isActive ? 'End Thread' : 'Re-open Thread'}
             </span>
           ) : type === ChannelTypeEnum.CUSTOMERTHREAD ? (
-            <AssignTeamMemberDropDown />
+              <AssignTeamMemberDropDown />
           ) : null
         }
         handleUploadMedia={handleUploadMedia}
+        onCustomerLocked={onCustomerLocked}
       />
       <ChatActionDrawer />
       <ForwardMessage
@@ -300,6 +326,15 @@ export const ConversationView: React.FC<ConversationProps> = ({
           onPress: MODAL_CONTENT[action]?.onPress,
         }}
         onClose={onCloseModal}
+      />
+      <Toast
+        open={toastMsg.toast}
+        setToast={() =>
+          setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
+        }
+        title={toastMsg.title}
+        description={toastMsg.msg}
+        toastType={toastMsg.toastType}
       />
     </>
   );

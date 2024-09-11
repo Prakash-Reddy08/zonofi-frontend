@@ -15,13 +15,16 @@ import {
   CustomerSummaryResponse,
   CustomerAssignedDetail,
   CustomerSearchResponse,
-  CustomerData,
+  FieldErrorStates,
+  FieldErrorStateKeys,
+  CfaData,
 } from './model';
 import { CustomerInvoicesResponse } from '../invoice/model';
 import { RootState } from '../root';
 import moment from 'moment-timezone';
 import _ from 'lodash';
 import { customersApi } from './api';
+import { LoaderStateKeys, LoaderStates } from '@zonofi/seller-rtk-store';
 
 export const CUSTOMER_FEATURE_KEY = 'customerData';
 
@@ -62,10 +65,9 @@ export interface CustomersState {
   allAssignedCustomers: CustomerAssignedDetail[];
   selectedAssignedCustomer: CustomerAssignedDetail | null;
   sellerCustomerDetail: CustomerSearchResponse | null;
-  selectedThreadCustomer: {
-    data: CustomerData | null;
-    isLoading: boolean;
-  };
+  fieldError: FieldErrorStates;
+  selectedCfasDivision: CfaData[];
+  showLoaderState: LoaderStates;
 }
 
 export const initialCustomerState: CustomersState = {
@@ -89,10 +91,6 @@ export const initialCustomerState: CustomersState = {
     totalCount: null,
   },
   selectedCustomerIds: [],
-  selectedThreadCustomer: {
-    data: null,
-    isLoading: false,
-  },
   inviteId: null,
   ledgerSearchFilterInputs: {
     startDate: moment().startOf('month').format('YYYY-MM-DD').toString(),
@@ -107,6 +105,16 @@ export const initialCustomerState: CustomersState = {
   allAssignedCustomers: [],
   selectedAssignedCustomer: null,
   sellerCustomerDetail: null,
+  fieldError: {},
+  selectedCfasDivision: [],
+  showLoaderState: {
+    firmLoader: false,
+    licenseLoader: false,
+    saveLoader: false,
+    removeLoader: false,
+    physicalLoader: false,
+    shippingLoader: false,
+  },
 };
 
 export const customersSlice = createSlice({
@@ -122,18 +130,6 @@ export const customersSlice = createSlice({
     },
     updateCustomerSelectedTab(state, action: PayloadAction<boolean>) {
       state.isAllCustomersTab = action.payload;
-    },
-    updateSelectedThreadCustomer(
-      state,
-      action: PayloadAction<{
-        data: CustomerData | null;
-        isLoading: boolean;
-      }>
-    ) {
-      state.selectedThreadCustomer = {
-        data: action.payload.data,
-        isLoading: action.payload.isLoading,
-      };
     },
     getOutstandingCustomerList(
       state,
@@ -253,7 +249,6 @@ export const customersSlice = createSlice({
         : updateRemoved;
     },
     updateCustomerSelectionById(state, action) {
-      console.log('state', state);
       const index = state.outStandingCustomers.findIndex(
         (x) => x.id === action.payload?.id
       );
@@ -388,6 +383,42 @@ export const customersSlice = createSlice({
     ) {
       state.sellerCustomerDetail = action.payload;
     },
+    updateErrorMessage(
+      state,
+      action: PayloadAction<{
+        key: string;
+        msg: string;
+      }>
+    ) {
+      const { key, msg } = action.payload;
+      state.fieldError[key as FieldErrorStateKeys] = { isShow: true, msg };
+    },
+    clearErrorMessage(state, action: PayloadAction<string>) {
+      const key = action.payload;
+      state.fieldError[key as FieldErrorStateKeys] = { isShow: false, msg: '' };
+    },
+    updateSelectedCfaDivisionDetails(state, action: PayloadAction<CfaData[]>) {
+      state.selectedCfasDivision = action.payload;
+    },
+    updateShowLoaderState(
+      state,
+      action: PayloadAction<{
+        key?: LoaderStateKeys;
+        value?: boolean;
+        resetAll?: boolean;
+      }>
+    ) {
+      if (action.payload.resetAll) {
+        Object.keys(state.showLoaderState).forEach((key) => {
+          state.showLoaderState[key as LoaderStateKeys] = false;
+        });
+      } else if (
+        action.payload.key !== undefined &&
+        action.payload.value !== undefined
+      ) {
+        state.showLoaderState[action.payload.key] = action.payload.value;
+      }
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -431,7 +462,10 @@ export const {
   updateAllAssignedCustomers,
   updateSelectedAssignedCustomer,
   updateSellerCustomerDetails,
-  updateSelectedThreadCustomer,
+  updateErrorMessage,
+  clearErrorMessage,
+  updateSelectedCfaDivisionDetails,
+  updateShowLoaderState,
 } = customersSlice.actions;
 
 export const getCustomersSliceState = (rootState: RootState): CustomersState =>
@@ -482,7 +516,17 @@ export const getSellerCustomerDetail = createSelector(
   (state) => state.sellerCustomerDetail
 );
 
-export const getSelectedThreadCustomer = createSelector(
+export const getFieldError = createSelector(
   getCustomersSliceState,
-  (state) => state.selectedThreadCustomer
+  (state) => state.fieldError
+);
+
+export const getSelectedCfaDivision = createSelector(
+  getCustomersSliceState,
+  (state) => state.selectedCfasDivision
+);
+
+export const getCustomerLoaderState = createSelector(
+  getCustomersSliceState,
+  (state) => state.showLoaderState
 );

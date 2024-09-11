@@ -65,6 +65,7 @@ export interface CreateOrderResponse {
   splitBy: string;
   showPrice: boolean;
   distributorFirmName?: string;
+  tags?: { id: number; name: string }[];
 }
 export interface OrderInvoiceSummary {
   totalQty: number;
@@ -774,7 +775,7 @@ export interface ListOrderRequest {
       status?: string[];
       customerIds?: string[];
       importSource?: string;
-      tagIds?:any[]
+      tagIds?: any[];
     };
     searchKeyword?: string;
     includeProductInfo?: boolean;
@@ -1362,6 +1363,7 @@ export interface PoOrderDetailsResponse {
   refOrderNumber?: string;
   notifyToBuyer?: boolean;
   promotionNames?: Array<string>;
+  tags?: { id: number; name: string }[];
 }
 
 export interface PoDetailsSummaryData {
@@ -2076,6 +2078,7 @@ export interface ComOrderData {
   orderedBy?: string;
   notifyToBuyer: boolean;
   cfaId?: string;
+  tags?: { id: number; name: string }[];
 }
 export interface ComOrderDataLine {
   sequence: string | number;
@@ -2107,4 +2110,16 @@ export interface ComOrderDataLine {
   lineTax?: string;
   linePrice?: string;
   selected?: boolean;
+}
+
+export interface TagListRes {
+  createdAt: string;
+  updatedAt: string;
+  name: string;
+  workspaceId: string;
+  criteria: any;
+  condition: any;
+  isStatic: boolean;
+  isArchived: boolean;
+  id: number;
 }

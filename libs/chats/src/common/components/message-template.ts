@@ -16,6 +16,7 @@ export type TemplateKeys =
   | 'invoice_list'
   | 'price_list'
   | 'payment_received'
+  | 'campaign'
   | 'unknown';
 
 export type TemplateButtonKeys =

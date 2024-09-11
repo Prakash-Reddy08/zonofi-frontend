@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   RefreshControl,
@@ -43,6 +43,7 @@ interface LedgerViewProps {
   containerStyle?: any;
   chipsRequired?: boolean;
   screen?: string;
+  onLedgerListUpdate?: (ledgerList: PartyAccountBook[]) => void;
 }
 
 export const LedgerView: React.FC<LedgerViewProps> = ({
@@ -53,6 +54,7 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
   containerStyle,
   chipsRequired = true,
   screen = '',
+  onLedgerListUpdate = () => {},
 }) => {
   const [refreshing, setRefreshing] = React.useState(false);
 
@@ -76,6 +78,7 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
   const transactionType = useAppSelector(getSelectedTransactionType);
 
   const [ledgerList, setLedgerList] = useState<PartyAccountBook[]>([]);
+  const listLength = useMemo(() => ledgerList.length - 1, [ledgerList]);
 
   const invoiceTypes = [
     { key: 'All', value: '' },
@@ -109,6 +112,66 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
   }, [dateRange, appliedFilters, pageNo, transactionType]);
 
   useEffect(() => {
+    if (
+      config.loading ||
+      config.paginatedLoading ||
+      !fetchLedgerResponse.data?.partyAccountBook
+    )
+      return;
+
+    const currentPageNo = fetchLedgerResponse.originalArgs?.pageNo;
+
+    const processLedgerList = (
+      list: PartyAccountBook[],
+      previousList: any[]
+    ) => {
+      let result = [...previousList];
+      let currentMonth = '';
+
+      if (previousList.length > 0) {
+        const lastItem = previousList[previousList.length - 1];
+        currentMonth = moment(lastItem?.transactionDate).format('MMMM YYYY');
+      }
+
+      list.forEach((item) => {
+        const itemMonth = moment(item?.transactionDate).format('MMMM YYYY');
+        if (itemMonth !== currentMonth) {
+          currentMonth = itemMonth;
+          result.push({ type: 'month', month: currentMonth });
+        }
+        result.push(item);
+      });
+
+      return result;
+    };
+
+    const updateLedgerList = (newData: PartyAccountBook[]) => {
+      setLedgerList((prevData) => {
+        if (currentPageNo === 1) return newData;
+        if (currentPageNo !== lastPageNo) return [...prevData, ...newData];
+        return prevData;
+      });
+    };
+
+    const updateThreadLedgerList = (newData: PartyAccountBook[]) => {
+      setLedgerList((prevData) => {
+        if (currentPageNo === 1) return processLedgerList(newData, []);
+        if (currentPageNo !== lastPageNo)
+          return processLedgerList(newData, prevData);
+        return prevData;
+      });
+    };
+
+    if (screen === 'thread') {
+      updateThreadLedgerList(fetchLedgerResponse.data.partyAccountBook);
+    } else {
+      updateLedgerList(fetchLedgerResponse.data.partyAccountBook);
+    }
+
+    setLastPageNo(currentPageNo);
+  }, [fetchLedgerResponse, config]);
+
+  useEffect(() => {
     const sortedData = ledgerList ? [...ledgerList] : [];
 
     const sortFunctions = {
@@ -136,6 +199,12 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
   }, [sortField]);
 
   useEffect(() => {
+    if (onLedgerListUpdate) {
+      onLedgerListUpdate(ledgerList);
+    }
+  }, [ledgerList]);
+
+  useEffect(() => {
     resetPageNo();
   }, [dateRange, appliedFilters?.listInputItem]);
 
@@ -152,28 +221,6 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
       nextPage();
     }
   };
-
-  useEffect(() => {
-    if (
-      !config.loading &&
-      !config.paginatedLoading &&
-      fetchLedgerResponse.data?.partyAccountBook
-    ) {
-      const currentPageNo = fetchLedgerResponse.originalArgs?.pageNo;
-      setLedgerList((prevData) => {
-        if (currentPageNo === 1) {
-          return fetchLedgerResponse.data?.partyAccountBook;
-        } else {
-          if (currentPageNo !== lastPageNo) {
-            return [...prevData, ...fetchLedgerResponse.data?.partyAccountBook];
-          } else {
-            return prevData;
-          }
-        }
-      });
-      setLastPageNo(currentPageNo);
-    }
-  }, [fetchLedgerResponse, config]);
 
   const TransactionChips = () => {
     return (
@@ -234,20 +281,25 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
     );
   };
 
-  const renderItem = React.useCallback(({ item, index }) => {
-    return (
-      <LedgerInfoCard
-        item={item}
-        index={index}
-        onPress={() => {
-          modalRef?.current?.present();
-          getPaymentDetails(item?.paymentId);
-        }}
-      />
-    );
-  }, []);
+  const renderItem = React.useCallback(
+    ({ item, index }) => {
+      return (
+        <LedgerInfoCard
+          item={item}
+          index={index}
+          onPress={() => {
+            modalRef?.current?.present();
+            getPaymentDetails(item?.paymentId);
+          }}
+          screen={screen}
+          isLast={index === listLength}
+        />
+      );
+    },
+    [listLength]
+  );
 
-  const getPaymentDetails = (id) => {
+  const getPaymentDetails = (id: any) => {
     if (id) {
       fetchPaymentDetails({
         paymentId: String(id),

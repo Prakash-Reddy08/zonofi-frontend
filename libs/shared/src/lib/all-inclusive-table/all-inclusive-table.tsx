@@ -145,7 +145,7 @@ export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
       ...(row?.original?.style ? row?.original.style : {}),
       border: isSelected ? '1px solid #3A94F5' : '1px solid transparent',
     };
- 
+
     return styleObj;
   };
 
@@ -167,7 +167,7 @@ export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
 
     const styleObj: React.CSSProperties = {
       textAlign: 'left',
-      paddingLeft: cellIndex === 0 && (rowPaddingLeft || 12),
+      paddingLeft: 12,
       paddingRight: overrideCellWidth ? 12 : 20,
       borderRadius:
         modifiedIndices?.includes(index) && cellIndex === 0
@@ -193,9 +193,12 @@ export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
       : {};
     const borderStyle = isSelected
       ? {
-          borderLeft: cellIndex === 0 ? '1px solid #3A94F5' : '1px solid transparent',
+          borderLeft:
+            cellIndex === 0 ? '1px solid #3A94F5' : '1px solid transparent',
           borderRight:
-            cellIndex === totalCells - 1 ? '1px solid #3A94F5' : '1px solid transparent',
+            cellIndex === totalCells - 1
+              ? '1px solid #3A94F5'
+              : '1px solid transparent',
         }
       : {};
     const borderRadiusStyle = isSelected
@@ -337,7 +340,12 @@ export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
                   key={header.id}
                   style={{
                     textAlign: 'left',
-                    paddingLeft: index === 0 && (headerPaddingLeft || 12),
+                    paddingLeft:
+                      index === 0
+                        ? headerPaddingLeft
+                          ? headerPaddingLeft
+                          : 12
+                        : 12,
                     paddingRight: overrideCellWidth ? 12 : 20,
                     borderTop:
                       customStyles?.borderTop ??
@@ -376,7 +384,7 @@ export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
 
             return row.getCanExpand() ? (
               <tr key={row.id}>
-                <td colSpan={colSpan && colSpan} >
+                <td colSpan={colSpan && colSpan}>
                   <ExpandableComponent row={row} />
                 </td>
               </tr>

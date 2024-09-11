@@ -318,23 +318,20 @@ export interface CustomerCfaReportRequest {
   customerIds?: string[];
   slot?: string;
   searchKey?: string;
+  dispatchFilters?: boolean;
 }
 
-export interface ReportsState {
+export interface DateSelectionRange {
   dateSelectionRange: {
     startDate: Date;
     endDate: Date;
   };
-  timeFrame: string;
-  selectedCfaList: string[];
-  setSelectedCfaList: React.Dispatch<React.SetStateAction<string[]>>;
   setDateSelectionRange: React.Dispatch<
     React.SetStateAction<{
       startDate: Date;
       endDate: Date;
     }>
   >;
-  setTimeFrame: React.Dispatch<React.SetStateAction<string>>;
 }
 
 interface AirbyteMeta {
@@ -378,6 +375,7 @@ export interface CustomerCfaReportResponse {
   customers: Customers[];
   fulfillments: Fulfillments[];
   endRecord: number;
+  reportId: string;
   percentOrderCountIncrease: number;
   percentCfaIncrease: number;
   percentSkuIncrease: number;
@@ -426,4 +424,34 @@ export interface LedgerSummaryReportsResponse {
   endRecord: number;
   totalRecords: number;
   data: Records[];
+}
+
+export interface OrderSummaryReportDownloadReq {
+  body: {
+    sellerWorkspaceId: string;
+    // "2023-06-26"
+    startDate: string;
+    endDate: string;
+  };
+}
+
+export enum ReportModule {
+  CUSTOMER_CFA_REPORT = 'Customer Cfa Report',
+}
+
+export enum FrequencyEnum {
+  SELECT = 'Select',
+  DAILY = 'Daily',
+  WEEKLY = 'Weekly',
+  MONTHLY = 'Monthly',
+}
+
+export enum Days {
+  SUNDAY = 'Sunday',
+  MONDAY = 'Monday',
+  TUSEDAY = 'Tuesday',
+  WEDNESDAY = 'Wednesday',
+  THURSDAY = 'Thursday',
+  FRIDAY = 'Friday',
+  SATURDAY = 'Saturday',
 }

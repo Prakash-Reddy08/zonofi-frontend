@@ -32,15 +32,12 @@ interface OrderTagProps {
   fetchOrderRes?: any;
   activateOrder?: any;
   handleActiveorder?: any;
-  
 }
 
 interface warningModal {
   warningMsg: any;
   action: () => void;
 }
-
-const normalizeTag = (tag) => tag.trim().toLowerCase();
 
 const TAG_COLORS: any = {
   Morning: '#FFE1D9',
@@ -49,7 +46,7 @@ const TAG_COLORS: any = {
   every2hours: 'blue',
 };
 
-export const OrderTag: React.FC<OrderTagProps> = ({
+const OrderTagComponent: React.FC<OrderTagProps> = ({
   orderRes,
   itemProp,
   isFooter = false,
@@ -80,13 +77,23 @@ export const OrderTag: React.FC<OrderTagProps> = ({
   const [newTag, setNewTag] = useState<string>('');
   const [isAddingNewTag, setIsAddingNewTag] = useState<boolean>(false);
 
-  const [activeTag, setActiveTag] = useState<string>('');
-
+  const [activeTag, setActiveTag] = useState<any>();
+ 
   const [fetchTag, fetchTagResponse] = useLazyTagListQuery();
   const [createTag, createTagResponse] = useCreateTagMutation();
+
   const [applyTag, applyTagResponse] = useApplyTagMutation();
   const [fetch, response] = useListOrdersMutation();
-  
+
+  useEffect(() => {
+    if (createTagResponse?.isSuccess) {
+      const createTagOrder = {
+        id: createTagResponse?.data?.id,
+        name: createTagResponse?.data?.name,
+      };
+      handleApplyClick(createTagOrder);
+    }
+  }, [createTagResponse?.isSuccess]);
 
   const handleUpdateTagTickIcon = () => {
     if (newTag && principalWorkspaceDetails?.sellerId) {
@@ -96,13 +103,18 @@ export const OrderTag: React.FC<OrderTagProps> = ({
         name: newTag,
       });
     }
+    setPopup({
+      open: false,
+      id: '',
+    });
+    
     if (newTag.trim() !== '') {
       setNewTag('');
       setIsAddingNewTag(false);
     }
-    if (fetchOrderRes) {
-      fetch(fetchOrderRes());
-    }
+    // if (fetchOrderRes) {
+    //   fetch(fetchOrderRes());
+    // }
   };
 
   function getRandomLightColor(tag) {
@@ -114,19 +126,13 @@ export const OrderTag: React.FC<OrderTagProps> = ({
     const blue = getRandomValue();
 
     const toHex = (value) => value.toString(16).padStart(2, '0');
-    const tagColorExist=tag?.name in TAG_COLORS
-    if (!tagColorExist){
-      console.log("tag Name",tag?.name)
-
-      TAG_COLORS[tag?.name]= `#${toHex(red)}${toHex(green)}${toHex(blue)}`
-      
+    const tagColorExist = tag?.name in TAG_COLORS;
+    if (!tagColorExist) {
+      TAG_COLORS[tag?.name] = `#${toHex(red)}${toHex(green)}${toHex(blue)}`;
     }
-    console.log(TAG_COLORS,"return the TAG_color")
-    
 
     return `#${toHex(red)}${toHex(green)}${toHex(blue)}`;
   }
-
 
   const handleEditTag = (index: number) => {
     setEditIndex(index);
@@ -144,12 +150,17 @@ export const OrderTag: React.FC<OrderTagProps> = ({
     createTag({
       workspaceId: principalWorkspaceDetails?.sellerId,
       sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
-      id: activeTag,
+      id: activeTag?.id,
       isArchived: true,
     });
-    if (fetchOrderRes) {
-      fetch(fetchOrderRes());
-    }
+    const timer = setTimeout(() => {
+      if (fetchOrderRes) {
+        fetch(fetchOrderRes());
+      }
+    }, 1000);
+    return () => clearTimeout(timer);
+
+    
   };
 
   const handleSaveEdit = (index: number) => {
@@ -169,6 +180,12 @@ export const OrderTag: React.FC<OrderTagProps> = ({
       setEditIndex(null);
       setNewTag('');
     }
+    const timer = setTimeout(() => {
+      if (fetchOrderRes) {
+        fetch(fetchOrderRes());
+      }
+    }, 1000);
+    return () => clearTimeout(timer);
     if (fetchOrderRes) {
       fetch(fetchOrderRes());
     }
@@ -269,7 +286,7 @@ export const OrderTag: React.FC<OrderTagProps> = ({
       open={openWarningModal}
       onClose={() => setOpenWarningModal(false)}
       heading={'Warning!'}
-      content={'Are you sure you want to remove this Tag'}
+      content={`Are you sure you want to remove ${activeTag?.name} Tag`}
       cancelButton={{
         text: 'Discard',
         onPress: () => setOpenWarningModal(false),
@@ -278,7 +295,12 @@ export const OrderTag: React.FC<OrderTagProps> = ({
         text: 'Remove',
         onPress: () => {
           warningModal?.action();
+          setPopup({
+            open: false,
+            id: '',
+          });
           handleDelete();
+          
           setOpenWarningModal(false);
         },
       }}
@@ -288,8 +310,6 @@ export const OrderTag: React.FC<OrderTagProps> = ({
     const resultTagId = orderTagIdsRes.includes(tag?.id);
     return resultTagId;
   };
-
- 
 
   const FooterIcon: React.FC<any> = () => {
     return (
@@ -569,7 +589,7 @@ export const OrderTag: React.FC<OrderTagProps> = ({
                                   },
                                 ]}
                               >
-                                {titleTruncate(tag.name, 10)}
+                                {titleTruncate(tag.name, 20)}
                               </Text>
                             </TouchableOpacity>
 
@@ -595,7 +615,7 @@ export const OrderTag: React.FC<OrderTagProps> = ({
                               <TouchableOpacity
                                 onPress={() => {
                                   setOpenWarningModal(true);
-                                  setActiveTag(tag?.id);
+                                  setActiveTag(tag);
                                 }}
                                 style={styles.editDelete}
                               >
@@ -835,7 +855,7 @@ export const OrderTag: React.FC<OrderTagProps> = ({
                             },
                           ]}
                         >
-                          {titleTruncate(tag.name, 10)}
+                          {titleTruncate(tag.name, 15)}
                         </Text>
                         {isExistTag(tag) && (
                           <TouchableOpacity
@@ -878,7 +898,7 @@ export const OrderTag: React.FC<OrderTagProps> = ({
                         <TouchableOpacity
                           onPress={() => {
                             setOpenWarningModal(true);
-                            setActiveTag(tag?.id);
+                            setActiveTag(tag);
                           }}
                           style={styles.editDelete}
                         >
@@ -998,6 +1018,10 @@ export const OrderTag: React.FC<OrderTagProps> = ({
   );
 };
 
+const OrderTag = React.memo(OrderTagComponent);
+
+export default OrderTag;
+
 const styles = StyleSheet.create({
   footerButton: {
     flexDirection: 'row',
@@ -1058,6 +1082,9 @@ const styles = StyleSheet.create({
     paddingTop: 8,
     paddingBottom: 8,
     paddingHorizontal: 0,
+    maxHeight: 190,
+    overflow: 'hidden',
+    overflowY: 'scroll',
   },
   tagRow: {
     flexDirection: 'row',

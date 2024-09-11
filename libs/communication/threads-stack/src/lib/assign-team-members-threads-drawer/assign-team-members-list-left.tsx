@@ -7,7 +7,7 @@ import React, { useContext, useEffect, useState } from 'react';
 import { Avatar } from '../avatar/avatar';
 import { ListSkeleton, ThemeContext } from '@zonofi/shared';
 import { Input, InputAdornment } from '@mui/material';
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 
 function toTitleCase(str = '') {
   return str.replace(/\w\S*/g, function (txt) {

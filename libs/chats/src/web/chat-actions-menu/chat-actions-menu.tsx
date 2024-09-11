@@ -8,20 +8,29 @@ import {
 import Popup from 'reactjs-popup';
 import { colors, theme } from '@zonofi/common';
 import './chat-actions-menu.scss';
+import { PopupActions } from 'reactjs-popup/dist/types';
+import { getCurrentChannelId, useAppSelector } from '@zonofi/seller-rtk-store';
 
 interface ChatActionsMenuWebProps {
   onUploadMedia: () => void;
+  onCustomerLocked: () => void;
 }
 
 export const ChatActionsMenu: React.FC<ChatActionsMenuWebProps> = ({
   onUploadMedia,
+  onCustomerLocked,
 }) => {
+  const channelId = useAppSelector(getCurrentChannelId);
   const actionEvents: Partial<Record<ChatActions, () => void>> = {
     media: onUploadMedia,
   };
-  const ref = useRef(null);
+  const ref = useRef<PopupActions>(null);
   const [iconClass, setIconClass] = useState('');
-  const chatActions = useGetChatActions({ actionEvents });
+  const chatActions = useGetChatActions({
+    channelId,
+    actionEvents,
+    onCustomerLocked,
+  });
 
   const onClose = () => {
     setIconClass('');

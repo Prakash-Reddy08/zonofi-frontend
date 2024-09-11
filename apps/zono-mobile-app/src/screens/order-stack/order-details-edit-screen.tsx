@@ -4,6 +4,7 @@ import {
   ComOrderData,
   ComOrderDataLine,
   ErrorVariants,
+  OrderImportSourceEnum,
   OrderStatusEnum,
   ProductVariants,
   UpdatedLine,
@@ -41,6 +42,7 @@ import {
   Strings,
   Text,
   TopHeader,
+  ZONOAPPROUTES,
   colors,
   getFormattedNumber,
   getOrderStatus,
@@ -48,9 +50,10 @@ import {
   useGetIsUserPermitted,
 } from '@zonofi/zono-app';
 import React, { useMemo } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, BackHandler, View } from 'react-native';
 import { OrderStackNavProps } from '../../navigation';
 import { camelCase, isUndefined, startCase } from 'lodash';
+import moment from 'moment';
 
 export const OrderDetailsEditScreen: React.FC<
   OrderStackNavProps<'OrderDetailsScreen'>
@@ -60,6 +63,7 @@ export const OrderDetailsEditScreen: React.FC<
     orderId,
     fromDaybook: isDaybook,
     customerId: routeCustomerId,
+    fromCreateOrder: isCreateOrderFlow,
   } = route.params || {};
   const isPOFile = isNaN(Number(orderId));
 
@@ -70,12 +74,13 @@ export const OrderDetailsEditScreen: React.FC<
     useUpdateDiscountAndPriceOrderMutation();
   const [replaceOrderLine, replaceOrderLineResponse] =
     useUpdateQtyOrRemapOrderMutation();
+  const [replaceOrderLine2] = useUpdateQtyOrRemapOrderMutation();
   const [approveOrder, approveOrderResponse] = useUpdateOrderMutation();
   const [approvePo, approvePoResponse] = useUpdatePOStatusMutation();
 
   // ref
   const orderDetailsEditModalGroupRef =
-    React.useRef<OrderDetailsEditModalGroupRefObject>();
+    React.useRef<OrderDetailsEditModalGroupRefObject>(null);
 
   // callbacks
   const handlePresentModalPress = React.useCallback(() => {
@@ -100,7 +105,12 @@ export const OrderDetailsEditScreen: React.FC<
   const showOrderLineDetailModal = () => {
     orderDetailsEditModalGroupRef?.current?.showOrderLineDetailModal();
   };
-
+  const showOrderSummaryModal = () => {
+    orderDetailsEditModalGroupRef?.current?.showOrderSummaryModal();
+  };
+  const showOrderTagModal = () => {
+    orderDetailsEditModalGroupRef?.current?.showOrderTagModal();
+  };
   // local, redux state
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -133,13 +143,18 @@ export const OrderDetailsEditScreen: React.FC<
     'sales_order_accept',
   ]);
 
-  const subHeaderText = startCase(
-    camelCase(
-      isDistributor
-        ? selectedPrincipal?.spaceName || ''
-        : orderDetailsSummary?.customerName || ''
-    )
-  );
+  const subHeaderText = React.useMemo(() => {
+    const todayDate = moment().format('DD-MM-YYYY');
+    const currentDate = moment(orderDetailsSummary?.createdDate).format(
+      'DD-MM-YYYY'
+    );
+
+    return orderDetailsSummary?.createdDate
+      ? `${todayDate === currentDate ? 'Today - ' : ''} ${moment(
+          orderDetailsSummary.createdDate
+        ).format('Do MMMM hh:mm A')}`
+      : '';
+  }, [orderDetailsSummary?.createdDate]);
 
   const allowEdit = React.useMemo(() => {
     if (isDistributor) {
@@ -147,19 +162,31 @@ export const OrderDetailsEditScreen: React.FC<
         data?.status
       );
     }
-    if ([OrderStatusEnum.ADDING_ITEMS, 'Submitted'].includes(data?.status)) {
+    if (
+      [OrderStatusEnum.ADDING_ITEMS, OrderStatusEnum.SUBMITTED_2].includes(
+        data?.status as OrderStatusEnum
+      )
+    ) {
       return isUserAllowedToEditOrder;
     }
 
     return false;
   }, [isDistributor, data?.status, isUserAllowedToEditOrder]);
 
-  const allowAccept = React.useMemo(
+  const isRenderFooter = React.useMemo(
     () =>
       !isDistributor &&
-      [OrderStatusEnum.ADDING_ITEMS, 'Submitted'].includes(data?.status) &&
-      isUserAllowedToAcceptOrder,
-    [data?.status, isDistributor, isUserAllowedToAcceptOrder]
+      (data?.status === OrderStatusEnum.SUBMITTED_2
+        ? isUserAllowedToEditOrder
+        : data?.status === OrderStatusEnum.ADDING_ITEMS),
+    [data?.status, isDistributor]
+  );
+
+  const isSubmitOrder = React.useMemo(
+    () =>
+      !isUserAllowedToAcceptOrder &&
+      data?.status === OrderStatusEnum.ADDING_ITEMS,
+    [data?.status, isUserAllowedToAcceptOrder]
   );
 
   const isLoading = React.useMemo(() => {
@@ -193,7 +220,7 @@ export const OrderDetailsEditScreen: React.FC<
     else {
       const { lines = [] } = orderDetailsSummary || {};
       const mappedLines = lines.filter(({ orderId }) => !isUndefined(orderId));
-      return mappedLines?.[0]?.orderId?.toString();
+      return mappedLines?.[0]?.orderId?.toString() || '';
     }
   }, [isPOFile, orderDetailsSummary, orderId]);
 
@@ -299,7 +326,7 @@ export const OrderDetailsEditScreen: React.FC<
     });
   };
   const onRemapProduct = (selectedProduct: ProductVariants) => {
-    replaceOrderLine({
+    replaceOrderLine2({
       workspaceId: sellerWorkspaceId,
       body: {
         customerId: customerId,
@@ -333,10 +360,8 @@ export const OrderDetailsEditScreen: React.FC<
         );
         const replacedLine = formattedEditResponse?.lines?.[0];
         // update lines
-        const foundIndex = editLines.findIndex((line) =>
-          line?.productVariantId
-            ? line?.productVariantId === replacedLine?.productVariantId
-            : line.poFileLineId === replacedLine?.poFileLineId
+        const foundIndex = editLines.findIndex(
+          (line) => line.poFileLineId === replacedLine?.poFileLineId
         );
 
         const newLines = [...editLines];
@@ -429,7 +454,7 @@ export const OrderDetailsEditScreen: React.FC<
     });
   };
   const onDelete = (item: ComOrderDataLine) => {
-    replaceOrderLine({
+    replaceOrderLine2({
       workspaceId: sellerWorkspaceId,
       body: {
         customerId: customerId,
@@ -493,7 +518,10 @@ export const OrderDetailsEditScreen: React.FC<
         sellerWorkspaceId,
         customerId: customerId,
         poFileId: orderId,
-        status: OrderStatusEnum.APPROVED,
+        status:
+          data?.status === OrderStatusEnum.ADDING_ITEMS
+            ? OrderStatusEnum.SUBMITTED_BY_CUSTOMER
+            : OrderStatusEnum.APPROVED,
       });
     } else {
       approveOrder({
@@ -501,7 +529,10 @@ export const OrderDetailsEditScreen: React.FC<
         body: [
           {
             orderId: Number(orderId),
-            status: OrderStatusEnum.APPROVED,
+            status:
+              data?.status === OrderStatusEnum.ADDING_ITEMS
+                ? OrderStatusEnum.SUBMITTED_BY_CUSTOMER
+                : OrderStatusEnum.APPROVED,
           },
         ],
       });
@@ -509,6 +540,18 @@ export const OrderDetailsEditScreen: React.FC<
   };
 
   // side effects
+
+  React.useEffect(() => {
+    const backHandler = BackHandler.addEventListener(
+      'hardwareBackPress',
+      () => {
+        onGoBack();
+        return true;
+      }
+    );
+    return () => backHandler.remove();
+  }, []);
+
   React.useEffect(() => {
     if (data?.lines?.length) {
       setEditLines(data.lines);
@@ -663,7 +706,16 @@ export const OrderDetailsEditScreen: React.FC<
           responseStatus: '',
         })
       );
-      setTimeout(() => navigation.goBack(), 200);
+      setTimeout(
+        () =>
+          isCreateOrderFlow
+            ? // @ts-ignore
+              navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+                screen: ZONOAPPROUTES.THREAD_SCREEN,
+              })
+            : navigation.goBack(),
+        200
+      );
     } else if (approveOrderResponse.isError || approvePoResponse.isError) {
       dispatch(
         showToast({
@@ -682,7 +734,11 @@ export const OrderDetailsEditScreen: React.FC<
         <ListShimmerLoader paddingTop={16} listItemCount={1} />
       ) : (
         <>
-          <OrderDetailSummaryCard data={orderDetailsSummary} />
+          <OrderDetailSummaryCard
+            data={orderDetailsSummary}
+            onPressTags={showOrderTagModal}
+            isShowSummary={!isRenderFooter}
+          />
           {Boolean(editLines?.length) && (
             <Text
               style={[
@@ -715,8 +771,10 @@ export const OrderDetailsEditScreen: React.FC<
           orderDetailsSummary?.totalWithTax || 0
         )}
         onOpenDiscountModal={onOpenDiscountModal}
+        isSubmitOrder={isSubmitOrder}
         onAcceptOrder={onAcceptOrder}
-        disabled={!allowAccept}
+        disabled={false}
+        onShowOrderSummary={showOrderSummaryModal}
       />
     );
   };
@@ -728,12 +786,18 @@ export const OrderDetailsEditScreen: React.FC<
   };
 
   const onGoBack = () => {
-    if (navigation.canGoBack()) {
-      navigation.goBack();
-      dispatch(closeChatActionDrawer());
-    }
+    isCreateOrderFlow
+      ? // @ts-ignore
+        navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+          screen: ZONOAPPROUTES.THREAD_SCREEN,
+        })
+      : navigation.canGoBack() && navigation.goBack();
+    dispatch(closeChatActionDrawer());
   };
 
+  const onMenuOptionClick = () => {
+    setMoreOptionsOpen(!moreOptionsOpen);
+  };
   return (
     <View
       style={[
@@ -753,8 +817,8 @@ export const OrderDetailsEditScreen: React.FC<
           !isDaybook &&
           handleReorderClick
         }
-        onMenuOptionClick={() => setMoreOptionsOpen(!moreOptionsOpen)}
-        onSearchClick={showSearchModal}
+        onMenuOptionClick={!isRenderFooter && onMenuOptionClick}
+        //  onSearchClick={showSearchModal}
       />
       <FlashList
         data={isLoading ? [] : editLines}
@@ -769,6 +833,9 @@ export const OrderDetailsEditScreen: React.FC<
               onSave={onSaveChanges}
               onDelete={onDelete}
               isEditable={allowEdit}
+              isRemapable={
+                allowEdit && data?.importSource !== OrderImportSourceEnum.MANUAL
+              }
               onRemap={onOpenRemapProductModal}
               onOpenDiscountModal={onOpenDiscountModal}
               onOpenOrderLineDetailModal={onOpenOrderLineDetailModal}
@@ -783,15 +850,10 @@ export const OrderDetailsEditScreen: React.FC<
           )
         }
       />
-      {allowAccept && renderFooter()}
+      {isRenderFooter && renderFooter()}
       <OrderDetailsEditModalGroup
-        downloadId={orderId}
-        variant={isPOFile ? 'po' : 'order'}
-        invoices={[]}
-        orderNumber={orderId}
-        orderFileName={orderId}
-        status={data?.status}
         ref={orderDetailsEditModalGroupRef}
+        status={data?.status}
         modalType={modalType}
         orderLines={editLines}
         onAddNewProduct={onAddNewProduct}
@@ -802,6 +864,8 @@ export const OrderDetailsEditScreen: React.FC<
         orderDiscountType={orderDiscountType}
         selectedLine={selectedLine}
         orderSummary={orderDetailsSummary}
+        orderId={currentOrderId}
+        getOrder={getOrder}
       />
       <MoreOptionTootlip
         showToolTip={moreOptionsOpen}
