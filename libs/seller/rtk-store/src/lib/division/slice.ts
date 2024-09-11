@@ -152,10 +152,17 @@ export const divisionSlice = createSlice({
         }
       }
     },
-    removeCfaItem(state, action: PayloadAction<{ id: string }>) {
-      const { id } = action.payload;
+    removeCfaItem(
+      state,
+      action: PayloadAction<{ id: string } | { id: string }[]>
+    ) {
+      const payload = action.payload;
+      const idsToRemove = Array.isArray(payload)
+        ? payload.map((item) => item.id)
+        : [payload.id];
+
       state.selectedCfaWithDivisions = state.selectedCfaWithDivisions.filter(
-        (cfa) => cfa.id !== id
+        (cfa) => !idsToRemove.includes(cfa.id)
       );
     },
     updateShowDivisionIdsData: (

@@ -332,7 +332,10 @@ export const AddCustomerModal = forwardRef(
               id: item.id,
               supplierName: item.supplierName,
               fulfillmentLocationCode: item.fulfillmentLocationCode,
-              divisionData: divisionData.divisions,
+              divisionData: divisionData.divisions.map((division) => ({
+                ...division,
+                isActive: division.isActive ?? true,
+              })),
             };
           }
         );
