@@ -128,7 +128,7 @@ export const CustomerFirmDetailsView: React.FC<
   const firmLicenseDetails = [
     {
       icon: <SVGS.FirmGST />,
-      label: `${Strings.GST_NO} *`,
+      label: Strings.GST_NO,
       value: firmLicenseState?.gstin,
       field: Strings.GST_IN,
       maxLength: 16,
