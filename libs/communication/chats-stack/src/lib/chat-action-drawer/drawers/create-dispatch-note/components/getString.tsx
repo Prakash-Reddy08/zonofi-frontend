@@ -25,8 +25,9 @@ const GetString: React.FC<getStringProps> = ({
         ...fontConfig,
         fontSize: fontSize || '14px',
         color: '#1D1D22',
-        marginBottom: marginBottom || '4px',
+        marginBottom: marginBottom || '6px',
         marginTop: marginTop || '12px',
+        overflowWrap:'anywhere'
       }}
     >
       {text}

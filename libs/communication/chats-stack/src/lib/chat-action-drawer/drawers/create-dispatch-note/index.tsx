@@ -9,20 +9,74 @@ import {
 import Header from './components/header';
 import FormMobilePreviewSection from './components/form-mobile-section';
 import './create-dispatch-note.scss';
+
+export interface DispatchNoteState {
+  awbLrDocketNumber: string;
+  dispatchDate: string;
+  totalBox: string;
+  totalWeight: string;
+  transporterName: string;
+  vehicleNumber: string;
+  driverName: string;
+  driverPhoneNumber: string;
+  city: string;
+  pincode: string;
+  fullAddress: string;
+  customerMaster: boolean;
+  deliveryTerms: string;
+  selectedOrder: string[];
+  selectedInvoice: string[];
+}
+
+const dispatchNoteInitialState = {
+  awbLrDocketNumber: '',
+  dispatchDate: '',
+  totalBox: '',
+  totalWeight: '',
+  transporterName: '',
+  vehicleNumber: '',
+  driverName: '',
+  driverPhoneNumber: '',
+  city: '',
+  pincode: '',
+  fullAddress: '',
+  customerMaster: false,
+  deliveryTerms: '',
+  selectedOrder: [],
+  selectedInvoice: [],
+};
+
 const CreateDispatchNote = () => {
+  const [dispatchNoteData, setDispatchNoteData] =
+    React.useState<DispatchNoteState>(dispatchNoteInitialState);
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const onCloseActionDrawer = () => {
+    setDispatchNoteData(dispatchNoteInitialState);
     dispatch(closeChatActionDrawer());
   };
+
+  const onChange = (key: string, val: any) => {
+    setDispatchNoteData((prevState) => {
+      return {
+        ...prevState,
+        [key]: val,
+      };
+    });
+  };
+  // console.log('dispatchNoteData',dispatchNoteData)
   return (
     <DrawerWrapperNew
+      width="700px"
       open={actionDrawer?.open}
       onClose={() => onCloseActionDrawer()}
       variant="default"
     >
       <div className="dispatch-note">
         <Header onCloseActionDrawer={onCloseActionDrawer} />
-        <FormMobilePreviewSection />
+        <FormMobilePreviewSection
+          dispatchNoteData={dispatchNoteData}
+          onChange={onChange}
+        />
       </div>
     </DrawerWrapperNew>
   );

@@ -4,8 +4,26 @@ import { TextareaAutosize as BaseTextareaAutosize } from '@mui/base/TextareaAuto
 import { ThemeContext } from '@zonofi/shared';
 
 interface InputTextAreaProps {
+  /**
+   * The placeholder text displayed inside the input field when it is empty.
+   */
   placeholder?: string;
+  /**
+   * The current value of the input field.
+   * This should be controlled by the parent component.
+   */
+  value?: string | any;
+  /**
+   * Maximum number of rows to display.
+   */
+  maxRows?: number;
+  /**
+   * Additional HTML attributes to be spread onto the input element.
+   */
   inputTextAreaStyle?: React.CSSProperties;
+  /**
+   * onChange function to be called on onchange of input
+   */
   onChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
 }
 
@@ -41,7 +59,7 @@ const Textarea = styled(BaseTextareaAutosize)(
 );
 
 const InputTextArea = (props: InputTextAreaProps) => {
-  const { onChange, inputTextAreaStyle, placeholder } = props;
+  const { onChange, inputTextAreaStyle, placeholder, maxRows, value } = props;
   const { theme } = useContext(ThemeContext);
 
   const styleContainer = {
@@ -53,7 +71,8 @@ const InputTextArea = (props: InputTextAreaProps) => {
   return (
     <Textarea
       style={styleContainer}
-      maxRows={8}
+      value={value}
+      maxRows={maxRows}
       onChange={(e) => {
         onChange(e);
       }}

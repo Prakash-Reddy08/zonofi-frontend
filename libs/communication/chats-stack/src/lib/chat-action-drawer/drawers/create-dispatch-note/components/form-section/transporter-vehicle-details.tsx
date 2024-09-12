@@ -1,7 +1,12 @@
 import React, { useContext } from 'react';
 import { InputText, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import SwitchComponent from 'libs/ui-components/src/switch/switch';
+import { DispatchNoteState } from '../../index';
 
+interface TransporterVehicleDetailsProps {
+  dispatchNoteData: DispatchNoteState;
+  onChange: (key: string, val: any) => any;
+}
 interface getStringProps {
   text: string;
   fontSize?: string;
@@ -22,7 +27,8 @@ const getImageIcon = (src: string) => {
   );
 };
 
-const TransporterVehicleDetails = () => {
+const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
+  const { dispatchNoteData, onChange } = props;
   const { theme } = useContext(ThemeContext);
   const [showTransporterVehicleDetails, setTransporterVehicleDetails] =
     React.useState(false);
@@ -76,7 +82,7 @@ const TransporterVehicleDetails = () => {
           }}
         />
         {getString({
-          text: 'TransporterVehicleDetails',
+          text: 'Transporter Vehicle Details',
           fontSize: '14px',
           fontStyle: 'semibold',
           marginTop: '0px',
@@ -92,11 +98,14 @@ const TransporterVehicleDetails = () => {
           <InputText
             name={'transporterName'}
             placeholder="Transporter Name"
+            value={dispatchNoteData.transporterName}
             onBlur={() => {}}
             startAdornment={getImageIcon(SHARED_SVGS.Truck)}
             inputFieldProps={{
               style: styleInputContainer,
-              onChange: (e) => {},
+              onChange: (e) => {
+                onChange('transporterName', e.target.value);
+              },
             }}
             textFeildStyleProps={{
               height: '32px',
@@ -106,11 +115,14 @@ const TransporterVehicleDetails = () => {
           <InputText
             name={'vehicleNumber'}
             placeholder="Vehicle number"
+            value={dispatchNoteData.vehicleNumber}
             startAdornment={getImageIcon(SHARED_SVGS.Steering)}
             onBlur={() => {}}
             inputFieldProps={{
               style: styleInputContainer,
-              onChange: (e) => {},
+              onChange: (e) => {
+                onChange('vehicleNumber', e.target.value);
+              },
             }}
             textFeildStyleProps={{
               height: '32px',
@@ -124,10 +136,13 @@ const TransporterVehicleDetails = () => {
             name={'driverName'}
             placeholder="Driver name"
             onBlur={() => {}}
+            value={dispatchNoteData.driverName}
             startAdornment={getImageIcon(SHARED_SVGS.DriverIcon)}
             inputFieldProps={{
               style: styleInputContainer,
-              onChange: (e) => {},
+              onChange: (e) => {
+                onChange('driverName', e.target.value);
+              },
             }}
             textFeildStyleProps={{
               height: '32px',
@@ -137,10 +152,13 @@ const TransporterVehicleDetails = () => {
             name={'driverPhone'}
             placeholder="Driver phone number"
             onBlur={() => {}}
+            value={dispatchNoteData.driverPhoneNumber}
             startAdornment={getImageIcon(SHARED_SVGS.PhoneIcon)}
             inputFieldProps={{
               style: styleInputContainer,
-              onChange: (e) => {},
+              onChange: (e) => {
+                onChange('driverPhoneNumber', e.target.value);
+              },
             }}
             textFeildStyleProps={{
               height: '32px',

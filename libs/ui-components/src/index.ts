@@ -1,5 +1,5 @@
 export * from './lib/ui-componets';
 export * from './ui-wrappers/index';
-export * from './switch/switch';
-export * from './Inputs/InputTextArea';
-export * from './Inputs/DatePicker';
+export { default as SwitchComponent } from './switch/switch';
+export { default as InputTextArea } from './Inputs/InputTextArea';
+export { default as DatePickers } from './Inputs/DatePicker';

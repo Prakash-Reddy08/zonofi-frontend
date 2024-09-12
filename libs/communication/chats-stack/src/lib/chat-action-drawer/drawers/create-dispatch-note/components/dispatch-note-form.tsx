@@ -4,8 +4,14 @@ import TransporterVehicleDetails from '../components/form-section/transporter-ve
 import Destination from '../components/form-section/destination';
 import TermsOfDelivery from '../components/form-section/terms-of-delivery';
 import Reference from '../components/form-section/reference';
+import { DispatchNoteState } from '../index';
 
-const DispatchNoteForm = () => {
+interface DispatchNoteFormProps {
+  dispatchNoteData: DispatchNoteState;
+  onChange: (key: string, val: any) => any;
+}
+
+const DispatchNoteForm = (props: DispatchNoteFormProps) => {
   return (
     <div
       style={{
@@ -16,11 +22,11 @@ const DispatchNoteForm = () => {
         margin: '-20px 0px',
       }}
     >
-      <DispatchDetails />
-      <TransporterVehicleDetails />
-      <Destination />
-      <TermsOfDelivery />
-      <Reference />
+      <DispatchDetails {...props} />
+      <TransporterVehicleDetails {...props} />
+      <Destination {...props} />
+      <TermsOfDelivery {...props} />
+      <Reference {...props} />
       <button className="dispatch-note-create-button">
         Create Dispatch Note
       </button>

@@ -31,6 +31,7 @@
   }
 
   &-create-button {
+    margin-bottom: 16px;
     padding: 8px 12px;
     background-color: #32A7E8;
     box-shadow: 0px 0px 4px #0000001A;
@@ -46,10 +47,51 @@
     gap: 8px;
     align-items: center;
     justify-content: center;
-    padding: 16px 90px;
+    padding: 12px 16px;
     background-color: #DCF0FB;
     border: 1px dashed #56B6EC;
     border-radius: 4px;
     cursor: pointer;
+  }
+
+  &-upload-file {
+    width: 100%;
+    align-items: center;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  &-file-upload-option {
+    width: 100%;
+    z-index: 99;
+    background-color: white;
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    box-shadow: 0px 0px 4px #0000001A;
+    border: 1px solid #DCDFE4;
+    border-radius: 8px;
+    padding: 8px 0px;
+  }
+
+  &-file-option {
+    font-family: 'Segoe-UI';
+    font-size: 14px;
+    color: #1D1D22;
+    padding: 8px 12px;
+    cursor: pointer;
+    &:hover {
+      background-color: #E0F2FF;
+    }
+  }
+
+
+  &-mobile-preview {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    align-items: center;
+    padding-left: 16px;
   }
 }

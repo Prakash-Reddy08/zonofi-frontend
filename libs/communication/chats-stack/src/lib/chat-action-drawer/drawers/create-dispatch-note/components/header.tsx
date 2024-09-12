@@ -13,24 +13,21 @@ const Header = (props: HeaderProps) => {
   const { onCloseActionDrawer } = props;
   return (
     <div className="dispatch-note-header">
-      <div>
-        <span
-          style={{
-            ...theme.fontConfig.semiBold,
-            fontSize: '16px',
-            color: '#1D1D22',
-            display: 'flex',
-            alignItems: 'center',
-          }}
-        >
-          Create Dispatch Note for
-          <span style={{ marginLeft: '5px' }}>
-            <Avatar size="mini" title={channelName} id={id} emojiId={emojiId}/>
-          </span>
-          {channelName}
+      <span
+        style={{
+          ...theme.fontConfig.semiBold,
+          fontSize: '16px',
+          color: '#1D1D22',
+          display: 'flex',
+          alignItems: 'center',
+        }}
+      >
+        Create Dispatch Note for
+        <span style={{ marginLeft: '5px' }}>
+          <Avatar size="mini" title={channelName} id={id} emojiId={emojiId} />
         </span>
-        <div>Progress bar</div>
-      </div>
+        {channelName}
+      </span>
       <COMMS_SVGS.CloseCross
         color={colors.gray.primary}
         onClick={() => {

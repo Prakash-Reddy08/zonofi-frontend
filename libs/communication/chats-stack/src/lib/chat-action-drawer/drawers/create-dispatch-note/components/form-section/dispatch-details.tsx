@@ -1,7 +1,15 @@
 import React, { useContext } from 'react';
 import getString from '../getString';
-import DatePickers from 'libs/ui-components/src/Inputs/DatePicker';
+import { DatePickers } from '@zonofi/ui-components';
 import { InputText, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { DispatchNoteState } from '../../index';
+import dayjs from 'dayjs';
+import FileUpload from '../file-upload';
+
+interface DispatchDetailsProps {
+  dispatchNoteData: DispatchNoteState;
+  onChange: (key: string, val: any) => any;
+}
 
 const getImageIcon = (src: string, marginLeft?: string, size?: string) => {
   return (
@@ -15,38 +23,30 @@ const getImageIcon = (src: string, marginLeft?: string, size?: string) => {
   );
 };
 
-const DispatchDetails = () => {
+const DispatchDetails = (props: DispatchDetailsProps) => {
+  const { dispatchNoteData, onChange } = props;
   const { theme } = useContext(ThemeContext);
 
+  const onDateChange = (val: any) => {
+    const date = dayjs(val).format('YYYY-MM-DD');
+
+    onChange('dispatchDate', date);
+  };
+
   return (
-    <div className="dispatch-note-from" style={{ marginTop: '8px' }}>
+    <div className="dispatch-note-from" style={{ marginTop: '16px' }}>
       {getString({
-        text: 'Dispatch Note Form',
-        fontSize: '14px',
+        text: 'Upload dispatch note document',
         fontStyle: 'semibold',
-        marginBottom: '0px',
         marginTop: '0px',
       })}
+      <FileUpload />
       {getString({
-        text: 'Upload your dispatch here. Accepted file formats PNG, JPEG & PDF. Maximum file size: 5MB.',
-        fontSize: '12px',
+        text: 'Dispatch details',
+        fontStyle: 'semibold',
+        marginTop: '24px',
+        marginBottom: '12px',
       })}
-
-      <div className="dispatch-note-upload">
-        {getImageIcon(SHARED_SVGS.UploadIconBlue, '0', '14px')}
-        <span
-          style={{
-            ...theme.fontConfig.semiBold,
-            fontSize: '14px',
-            color: '#32A7E8',
-          }}
-        >
-          Upload file
-        </span>
-      </div>
-
-      {getString({ text: 'Dispatch details', fontStyle: 'semibold' })}
-
       {getString({
         text: 'AWB / LR / Docket Number*',
         fontSize: '12px',
@@ -54,6 +54,7 @@ const DispatchDetails = () => {
       <InputText
         name={'awb'}
         onBlur={() => {}}
+        value={dispatchNoteData.awbLrDocketNumber}
         placeholder="AWB / LR / Docket Number"
         inputFieldProps={{
           style: {
@@ -62,7 +63,9 @@ const DispatchDetails = () => {
             color: '#091E42',
             padding: '6px 12px',
           },
-          onChange: (e) => {},
+          onChange: (e) => {
+            onChange('awbLrDocketNumber', e.target.value);
+          },
         }}
         textFeildStyleProps={{
           height: '32px',
@@ -71,8 +74,11 @@ const DispatchDetails = () => {
       {getString({ text: 'Select the dispatch date*', fontSize: '12px' })}
       <DatePickers
         label={''}
-        onChange={(e) => {}}
-        value={''}
+        disablePast
+        onChange={(val) => {
+          onDateChange(val);
+        }}
+        value={dispatchNoteData.dispatchDate}
         placeholder="Select date"
         startAdornment={getImageIcon(SHARED_SVGS.CalendarIcon, '0px')}
         inputFieldProps={{ padding: '6px 8px' }}
@@ -86,6 +92,7 @@ const DispatchDetails = () => {
         <InputText
           name={'box'}
           onBlur={() => {}}
+          value={dispatchNoteData.totalBox}
           placeholder="Total Box"
           startAdornment={getImageIcon(SHARED_SVGS.Assets)}
           inputFieldProps={{
@@ -95,7 +102,12 @@ const DispatchDetails = () => {
               color: '#091E42',
               padding: '6px 8px',
             },
-            onChange: (e) => {},
+            onChange: (e) => {
+              if (dispatchNoteData.totalWeight) {
+                onChange('totalWeight', '');
+              }
+              onChange('totalBox', e.target.value);
+            },
           }}
           textFeildStyleProps={{
             height: '32px',
@@ -113,6 +125,7 @@ const DispatchDetails = () => {
         <InputText
           name={'weight'}
           onBlur={() => {}}
+          value={dispatchNoteData.totalWeight}
           placeholder="Total Weight"
           startAdornment={getImageIcon(SHARED_SVGS.Weight)}
           inputFieldProps={{
@@ -122,7 +135,12 @@ const DispatchDetails = () => {
               color: '#091E42',
               padding: '6px 8px',
             },
-            onChange: (e) => {},
+            onChange: (e) => {
+              if (dispatchNoteData.totalBox) {
+                onChange('totalBox', '');
+              }
+              onChange('totalWeight', e.target.value);
+            },
           }}
           textFeildStyleProps={{
             height: '32px',

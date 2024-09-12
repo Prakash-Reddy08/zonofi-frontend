@@ -1,9 +1,14 @@
 import React, { useContext } from 'react';
 import getString from '../getString';
-import SwitchComponent from 'libs/ui-components/src/switch/switch';
+import { SwitchComponent } from '@zonofi/ui-components';
 import { InputText, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
-import InputTextArea from 'libs/ui-components/src/Inputs/InputTextArea';
+import { InputTextArea } from '@zonofi/ui-components';
+import { DispatchNoteState } from '../../index';
 
+interface DestinationProps {
+  dispatchNoteData: DispatchNoteState;
+  onChange: (key: string, val: any) => any;
+}
 const getImageIcon = (src: string, marginLeft?: string, size?: string) => {
   return (
     <img
@@ -15,7 +20,8 @@ const getImageIcon = (src: string, marginLeft?: string, size?: string) => {
     />
   );
 };
-const Destination = () => {
+const Destination = (props: DestinationProps) => {
+  const { dispatchNoteData, onChange } = props;
   const { theme } = useContext(ThemeContext);
   const [showDestination, setDestination] = React.useState(false);
   const styleInputContainer: React.CSSProperties = {
@@ -57,11 +63,14 @@ const Destination = () => {
           <InputText
             name={'City'}
             placeholder="City Name"
+            value={dispatchNoteData.city}
             onBlur={() => {}}
             startAdornment={getImageIcon(SHARED_SVGS.CityIcon)}
             inputFieldProps={{
               style: styleInputContainer,
-              onChange: (e) => {},
+              onChange: (e) => {
+                onChange('city', e.target.value);
+              },
             }}
             textFeildStyleProps={{
               height: '32px',
@@ -70,11 +79,14 @@ const Destination = () => {
           <InputText
             name={'pincode'}
             placeholder="Pincode"
+            value={dispatchNoteData.pincode}
             onBlur={() => {}}
             startAdornment={getImageIcon(SHARED_SVGS.Pincode)}
             inputFieldProps={{
               style: styleInputContainer,
-              onChange: (e) => {},
+              onChange: (e) => {
+                onChange('pincode', e.target.value);
+              },
             }}
             textFeildStyleProps={{
               height: '32px',
@@ -94,7 +106,11 @@ const Destination = () => {
             {getImageIcon(SHARED_SVGS.Location, '0px')}
             <InputTextArea
               placeholder="Please Provide Address"
-              onChange={(e) => {}}
+              maxRows={1}
+              value={dispatchNoteData.fullAddress}
+              onChange={(e) => {
+                onChange('fullAddress', e.target.value);
+              }}
               inputTextAreaStyle={{
                 marginTop: '8px',
                 border: 'none',
@@ -110,11 +126,20 @@ const Destination = () => {
               alignItems: 'center',
               marginTop: '8px',
             }}
+            onClick={() =>
+              onChange('customerMaster', !dispatchNoteData.customerMaster)
+            }
           >
-            {getImageIcon(SHARED_SVGS.CheckBoxZonoBlue, '0px', '14px')}
+            {getImageIcon(
+              dispatchNoteData.customerMaster
+                ? SHARED_SVGS.CheckBoxZonoBlue
+                : SHARED_SVGS.UncheckedBox,
+              '0px',
+              '14px'
+            )}
             {getString({
               text: 'Update the customer master',
-              fontSize: '12',
+              fontSize: '12px',
               marginTop: '0px',
               marginBottom: '0px',
             })}
