@@ -436,6 +436,7 @@ export interface OrderSummaryReportDownloadReq {
     // "2023-06-26"
     startDate: string;
     endDate: string;
+
   };
 }
 
@@ -458,4 +459,84 @@ export enum Days {
   THURSDAY = 'Thursday',
   FRIDAY = 'Friday',
   SATURDAY = 'Saturday',
+}
+
+export interface OrderDetailsReportRequest {
+  sellerWorkspaceId: string;
+  endDate: string;
+  startDate: string;
+  pageNumber?: number;
+  sortBy?: string;
+  sortDirection?: string;
+  pageSize: number;
+  pageNo: number;
+  orderBy: {
+      column: string;
+      order: string;
+  }[];
+}
+
+export interface OrderDetailsReportData {
+  tags: string;
+  cfaid: string;
+  status: string;
+  cfaname: string;
+  orderid: string;
+  inviteid: any;
+  skucount: string;
+  orderdate: string;
+  created_at: string;
+  customerid: string;
+  updated_at: string;
+  ordersaving: string;
+  customername: any;
+  invoiceamount: any;
+  invoicenumber: any;
+  netordervalue: string;
+  refordernumber: string;
+  invoicedquantity: any;
+  salesteammemberid: any;
+  sellerworkspaceid: string;
+  salesteammembername: any;
+  sellerworkspacename: string;
+  _airbyte_raw_id: string;
+  _airbyte_extracted_at: string;
+  _airbyte_meta: {
+    changes: any[];
+  };
+}
+
+export interface OrderDetailsReportResponse {
+  data: OrderDetailsReportData;
+  totalSkus: number;
+  totalCfas: number;
+  totalCustomers: number;
+  totalOrderValue: number;
+  totalOrders: number;
+  lastUpdatedAt: string;
+  startDate: string;
+  endDate: string;
+  endRecord: number;
+  startRecord: number;
+  totalRecords: number;
+  reportId: string;
+}
+
+
+export interface reportApiReqObject {
+  slot: string;
+  cfaIds?: string[];
+  inviteIds?: string[];
+  isSeller?: boolean;
+  orderBy: {
+      column: string;
+      order: string;
+  }[];
+  searchKey?: string | undefined;
+  startDate: string;
+  endDate: string;
+  sellerWorkspaceId: string;
+  pageSize: number;
+  pageNumber: number;
+  dispatchFilters: boolean;
 }

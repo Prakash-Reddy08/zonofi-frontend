@@ -41,3 +41,4 @@ export * from './bulk-invoice-upload-config';
 export * from './customer-order-report-config';
 export * from './cfa-order-report-config'
 export * from './scheduler.config';
+export * from './order-details-report-config';
