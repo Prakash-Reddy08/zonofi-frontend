@@ -6,6 +6,7 @@ import {
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
 import {
+  ACTUAL_WIDTH,
   BottomSheetModalWrapper,
   ErrorVariants,
   SVGS,
