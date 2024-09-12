@@ -45,24 +45,24 @@ export const ThreadsListScreen: React.FC = () => {
 
   const setDetailsDrawer = (val: boolean) => {
     setDetailsDrawerState(val);
-    dispatch(
-      updateChatActionDrawer({
-        open: true,
-        type: ChatActionType.VIEW_ISSUE_THREAD,
-        channelId: '1ed354c2-2172-44c8-a975-9e0116773206',
-      })
-    );
     // dispatch(
     //   updateChatActionDrawer({
-    //     open: false,
-    //     type: ChatActionType.DETAILS,
-    //     suggestions: [],
-    //     entityId: null,
-    //     tab: 0,
-    //     customerId: '',
-    //     timetoken: '',
+    //     open: true,
+    //     type: ChatActionType.VIEW_ISSUE_THREAD,
+    //     channelId: '1ed354c2-2172-44c8-a975-9e0116773206',
     //   })
     // );
+    dispatch(
+      updateChatActionDrawer({
+        open: false,
+        type: ChatActionType.DETAILS,
+        suggestions: [],
+        entityId: null,
+        tab: 0,
+        customerId: '',
+        timetoken: '',
+      })
+    );
   };
 
   useEffect(() => {
@@ -238,9 +238,6 @@ export const ThreadsListScreen: React.FC = () => {
           } ${
             actionDrawer?.animations ? 'threads-order-drawer-animation' : ''
           }`}
-          style={{
-            minWidth: showIssueThread && viewportWidth > 766 ? 600 : undefined,
-          }}
         >
           <ChatActionViewIssueThreadDrawer />
         </div>
