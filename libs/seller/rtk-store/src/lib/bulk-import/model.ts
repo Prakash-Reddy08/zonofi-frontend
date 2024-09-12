@@ -228,6 +228,12 @@ export interface BulkImportDataRecord {
   invoiceReferenceNumber: any;
   clearingDate: any;
   chequeReferenceNumber: any;
+
+  referenceTransactionNumber: string;
+  instrumentNumber: any;
+  bankReference: any;
+  bankName: any;
+  paymentMode: any;
 }
 
 export interface ERPMappingSuggested {
