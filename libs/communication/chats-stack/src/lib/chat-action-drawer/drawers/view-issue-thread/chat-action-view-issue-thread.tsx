@@ -1,34 +1,20 @@
-import React, { useContext, useEffect } from 'react';
+import React, { useContext } from 'react';
 import './chat-action-view-issue-thread.scss';
-import {
-  dispatch,
-  getChatActionDrawer,
-  updateChatActionDrawer,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
-import { ChatSVGS, useGetChannelDetails } from '@zonofi/chats-common';
+import { dispatch, updateChatActionDrawer } from '@zonofi/seller-rtk-store';
+import { ChatSVGS } from '@zonofi/chats-common';
 import { CustomSvg, ThemeContext } from '@zonofi/shared';
 import { COMMS_SVGS } from '../../../assets';
 import moment from 'moment';
 import { MessageInput, MessageList } from '@zonofi/chats-web';
 import { ChatActionType } from '@zonofi/common';
 import { Skeleton } from '@mui/material';
+import { useChatActionViewIssueThread } from './hooks/use-chat-action-view-issue-thread';
 
 export const ChatActionViewIssueThreadDrawer: React.FC<any> = () => {
   const { theme } = useContext(ThemeContext);
-  const actionDrawer = useAppSelector(getChatActionDrawer);
-  const channelId = actionDrawer?.channelId;
-  const { getChannelDetails, channelDetails, channelDetailsIsLoading } =
-    useGetChannelDetails({});
 
-  console.log('channelId: ', channelId);
-  console.log('channelDetails: ', channelDetails);
-
-  useEffect(() => {
-    if (channelId) {
-      getChannelDetails(channelId, true);
-    }
-  }, [channelId]);
+  const { channelDetails, channelDetailsIsLoading, channelId } =
+    useChatActionViewIssueThread();
 
   return (
     <div className="chat-action-view-issue-container">
