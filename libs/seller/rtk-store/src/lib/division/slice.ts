@@ -203,7 +203,7 @@ export const {
   removeCfaItem,
   clearSelectedCfaWithDivisions,
   updateShowDivisionIdsData,
-  clearShowDivisionIds
+  clearShowDivisionIds,
 } = divisionSlice.actions;
 
 export const getDivisionSliceState = (

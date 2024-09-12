@@ -57,6 +57,7 @@ export interface TopHeaderProps {
   onMarkAsReadClick?: (() => void) | false;
   onShowLoader?: boolean;
   onPlusIconPress?: (() => void) | false;
+  onCrossPress?: (() => void) | false;
 
   // Additional styles
   containerStyles?: StyleProp<ViewStyle>;
@@ -91,6 +92,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   onMarkAsReadClick,
   onShowLoader,
   onPlusIconPress,
+  onCrossPress,
 
   containerStyles,
   blurryBackground = true,
@@ -169,6 +171,18 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               <SVGS.BackIcon />
             </TouchableOpacity>
           )}
+          {onCrossPress && (
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={() => {
+                dispatch(updateFiltersActive(false));
+                onCrossPress?.();
+              }}
+            >
+              <SVGS.CrossBlack />
+            </TouchableOpacity>
+          )}
+
           <View style={[headerTextStyle]}>
             <Text
               style={[
