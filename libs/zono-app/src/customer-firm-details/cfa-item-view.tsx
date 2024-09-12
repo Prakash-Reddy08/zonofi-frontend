@@ -29,6 +29,7 @@ interface CfaItemViewProps {
   requireRemove?: boolean;
   onRemovePress?: (item: any) => void;
   numberOfDivisions?: number;
+  checDefaultCfa?: boolean;
 }
 
 export const CfaItemView: React.FC<CfaItemViewProps> = ({
@@ -42,6 +43,7 @@ export const CfaItemView: React.FC<CfaItemViewProps> = ({
   requireRemove = false,
   onRemovePress,
   numberOfDivisions = 0,
+  checDefaultCfa = false,
 }) => {
   const backGrounds = colors.lightTheme.avatarRandomColors;
   const bgColor = backGrounds[hash(item?.id, backGrounds.length)];
@@ -65,11 +67,10 @@ export const CfaItemView: React.FC<CfaItemViewProps> = ({
         isLast && globalStyles.borderRdBottom12,
         {
           backgroundColor: colors['lightTheme'].white,
-          opacity: defaultCfaSelected ? 0.7 : 1,
         },
       ]}
       onPress={() => onItemPress(item)}
-      disabled={isDisabled || defaultCfaSelected}
+      disabled={isDisabled || (checDefaultCfa && defaultCfaSelected)}
     >
       <View
         style={[
@@ -147,13 +148,17 @@ export const CfaItemView: React.FC<CfaItemViewProps> = ({
           <Icon
             type={'material-community'}
             name={
-              isItemSelected || defaultCfaSelected
+              checDefaultCfa && defaultCfaSelected
+                ? 'checkbox-marked-circle'
+                : isItemSelected
                 ? 'checkbox-marked-circle'
                 : 'checkbox-blank-circle-outline'
             }
             size={20}
             color={
-              isItemSelected || defaultCfaSelected
+              checDefaultCfa && defaultCfaSelected
+                ? colors['lightTheme'].textSecondaryGRey
+                : isItemSelected
                 ? colors['lightTheme'].brandiesBlue
                 : colors['lightTheme'].textSecondaryGRey
             }

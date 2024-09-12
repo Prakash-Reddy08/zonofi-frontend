@@ -10,6 +10,7 @@ import {
   InviteUserType,
   InvoiceSearchModal,
   InvoiceView,
+  MoreOptionToolTipItem,
   MoreOptionTootlip,
   OrdersScreenSearchModal,
   OrdersView,
@@ -22,6 +23,7 @@ import {
   TabView,
   ZONOAPPROUTES,
   colors,
+  globalStyles,
   useDownloadFile,
   useGetHeaderText,
 } from '@zonofi/zono-app';
@@ -61,7 +63,6 @@ export const DayBookScreen: React.FC<
   const [openDateRange, setOpenDateRange] = React.useState(false);
   const [datesChanged, setDatesChanged] = React.useState(false);
   const [moreOptionsOpen, setMoreOptionsOpen] = React.useState(false);
-  const [isAssignTag, setIsAssignTag] = React.useState(false);
   const headerTransparentOnScroll = new RNAnimated.Value(0);
   const ordersScreenSearchFilterBottomSheetModalRef =
     React.useRef<BottomSheetModal>(null);
@@ -88,13 +89,14 @@ export const DayBookScreen: React.FC<
     ListInputItemOptions.orderStatus
   );
 
-  const moreOptionActionItems = React.useMemo(
+  const moreOptionActionItems: MoreOptionToolTipItem[] = React.useMemo(
     () => [
       {
         text: Strings.SHARE_ORDER_SUMMARY,
         extraText: `Date: ${moment(dateRange.startDate).format(
           'Do MMM'
         )} - ${moment(dateRange.endDate).format('Do MMM')}`,
+        extraTextStyle: [globalStyles.mL38],
         onPress: () => {
           const fileName = `order-summary-${moment().toISOString()}`;
           downloadFile({
@@ -118,13 +120,13 @@ export const DayBookScreen: React.FC<
           });
         },
         icon: isLoading ? (
-          <ActivityIndicator />
+          <ActivityIndicator color={colors['lightTheme'].primaryTextBlack} />
         ) : (
           <Icon
             type="entypo"
             name={'share'}
             size={22}
-            color={colors['lightTheme'].textSecondary}
+            color={colors['lightTheme'].primaryTextBlack}
           />
         ),
       },
@@ -133,12 +135,12 @@ export const DayBookScreen: React.FC<
         icon: <SVGS.TagBlack />,
         onPress: () => {
           setMoreOptionsOpen(false);
-          setIsAssignTag(true);
           // @ts-ignore
           navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
             screen: ZONOAPPROUTES.ORDER_TAG_ASSIGN_SCREEN,
             params: {
               dateRange,
+              appliedFilters,
             },
           });
         },
@@ -182,26 +184,18 @@ export const DayBookScreen: React.FC<
   useFocusEffect(
     React.useCallback(() => {
       return () => {
-        if (!isAssignTag) {
-          dispatch(clearAppliedFilter());
-          dispatch(updateSearchKey(''));
-          dispatch(
-            updateSelectedPrincipal({
-              principalWorkspaceId: '',
-              inviteId: '',
-              customerName: '',
-              id: '',
-              workspaceId: '',
-            })
-          );
-        }
+        dispatch(clearAppliedFilter());
+        dispatch(updateSearchKey(''));
+        dispatch(
+          updateSelectedPrincipal({
+            principalWorkspaceId: '',
+            inviteId: '',
+            customerName: '',
+            id: '',
+            workspaceId: '',
+          })
+        );
       };
-    }, [isAssignTag])
-  );
-
-  useFocusEffect(
-    React.useCallback(() => {
-      setIsAssignTag(false);
     }, [])
   );
 
@@ -246,10 +240,9 @@ export const DayBookScreen: React.FC<
         datesChanged={datesChanged}
         headerTransparentOnScroll={headerTransparentOnScroll}
         parentScreenType={ZONOAPPROUTES.DAYBOOK_SCREEN}
-        isAssignTag={isAssignTag}
       />
     ),
-    [dateRange, isAssignTag]
+    [dateRange]
   );
 
   const SecondRoute = React.useCallback(
@@ -447,7 +440,6 @@ export const DayBookScreen: React.FC<
           />
         </>
       )}
-
       <DatePickerModal
         locale="en"
         mode="range"

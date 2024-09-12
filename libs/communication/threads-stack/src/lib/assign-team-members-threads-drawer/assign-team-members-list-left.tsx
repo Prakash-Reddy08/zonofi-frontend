@@ -57,8 +57,8 @@ export const AssignTeamMembersListLeft: React.FC<{
   }, [searchText, cfas, teamMembers, salesMembers]);
 
   return (
-    <div className="sync-wapp-groups-list">
-      <div className="sync-wapp-groups-section">
+    <div className="assign-team-member-list">
+      <div className="assign-team-member-section">
         <div>
           <Input
             onKeyDown={(e) => {
@@ -117,7 +117,7 @@ export const AssignTeamMembersListLeft: React.FC<{
         </div>
         {filteredTeamMembers.length > 0 && (
           <span
-            className="sync-wapp-groups-heading comms-font-size-regular"
+            className="assign-team-member-heading comms-font-size-regular"
             style={{ ...theme.fontConfig.regular, color: '#808285' }}
           >
             Members
@@ -135,7 +135,7 @@ export const AssignTeamMembersListLeft: React.FC<{
           filteredTeamMembers?.map((tM) => {
             return (
               <div
-                className={`sync-wapp-groups-list-item ${
+                className={`assign-team-member-list-item ${
                   tM?.id === selectedMemberId ? 'selected-group' : ''
                 }`}
                 style={{ padding: '8px 16px' }}
@@ -144,13 +144,13 @@ export const AssignTeamMembersListLeft: React.FC<{
                 <Avatar title={tM?.name} />
                 <span style={{ display: 'flex', flexDirection: 'column' }}>
                   <span
-                    className="sync-wapp-groups-list-item-name comms-font-size-regular"
+                    className="assign-team-member-list-item-name comms-font-size-regular"
                     style={{ ...theme.fontConfig.regular, color: '#091E42' }}
                   >
                     {toTitleCase(tM?.name?.toLowerCase())}
                   </span>
                   <span
-                    className="sync-wapp-groups-list-item-name comms-font-size-small"
+                    className="assign-team-member-list-item-name comms-font-size-small"
                     style={{ ...theme.fontConfig.regular, color: 'grey' }}
                   >
                     {tM?.teamCustomers?.length || 0} Customers
@@ -161,10 +161,10 @@ export const AssignTeamMembersListLeft: React.FC<{
           })
         )}
       </div>
-      <div className="sync-wapp-groups-section">
+      <div className="assign-team-member-section">
         {filteredCfas?.length > 0 && (
           <span
-            className="sync-wapp-groups-heading comms-font-size-regular"
+            className="assign-team-member-heading comms-font-size-regular"
             style={{ ...theme.fontConfig.regular, color: '#808285' }}
           >
             CFAs
@@ -182,7 +182,7 @@ export const AssignTeamMembersListLeft: React.FC<{
           filteredCfas?.map((tM) => {
             return (
               <div
-                className={`sync-wapp-groups-list-item ${
+                className={`assign-team-member-list-item ${
                   tM?.id === selectedMemberId ? 'selected-group' : ''
                 }`}
                 onClick={() => onGroupSelected(tM)}
@@ -191,13 +191,13 @@ export const AssignTeamMembersListLeft: React.FC<{
                 <Avatar title={tM?.name} />
                 <span style={{ display: 'flex', flexDirection: 'column' }}>
                   <span
-                    className="sync-wapp-groups-list-item-name comms-font-size-regular"
+                    className="assign-team-member-list-item-name comms-font-size-regular"
                     style={{ ...theme.fontConfig.regular, color: '#091E42' }}
                   >
                     {toTitleCase(tM?.name?.toLowerCase())}
                   </span>
                   <span
-                    className="sync-wapp-groups-list-item-name comms-font-size-small"
+                    className="assign-team-member-list-item-name comms-font-size-small"
                     style={{ ...theme.fontConfig.regular, color: 'grey' }}
                   >
                     {tM?.teamCustomers?.length || 0} Customers
@@ -208,10 +208,10 @@ export const AssignTeamMembersListLeft: React.FC<{
           })
         )}
       </div>
-      <div className="sync-wapp-groups-section">
+      <div className="assign-team-member-section">
         {filteredSalesMembers.length > 0 && (
           <span
-            className="sync-wapp-groups-heading comms-font-size-regular"
+            className="assign-team-member-heading comms-font-size-regular"
             style={{ ...theme.fontConfig.semiBold, color: '#808285' }}
           >
             Sales Reps
@@ -229,7 +229,7 @@ export const AssignTeamMembersListLeft: React.FC<{
           filteredSalesMembers?.map((sM) => {
             return (
               <div
-                className={`sync-wapp-groups-list-item ${
+                className={`assign-team-member-list-item ${
                   sM?.id === selectedMemberId ? 'selected-group' : ''
                 }`}
                 onClick={() => onGroupSelected(sM)}
@@ -238,13 +238,13 @@ export const AssignTeamMembersListLeft: React.FC<{
                 <Avatar title={sM?.name} />
                 <span style={{ display: 'flex', flexDirection: 'column' }}>
                   <span
-                    className="sync-wapp-groups-list-item-name comms-font-size-regular"
+                    className="assign-team-member-list-item-name comms-font-size-regular"
                     style={{ ...theme.fontConfig.regular, color: '#091E42' }}
                   >
                     {toTitleCase(sM?.name?.toLowerCase())}
                   </span>
                   <span
-                    className="sync-wapp-groups-list-item-name comms-font-size-small"
+                    className="assign-team-member-list-item-name comms-font-size-small"
                     style={{ ...theme.fontConfig.regular, color: 'grey' }}
                   >
                     {sM?.teamCustomers?.length || 0} Customers

@@ -13,3 +13,4 @@ export * from './reordered-success-page';
 export * from './order-details-search-modal';
 export * from './reorder-modal';
 export * from './order-details';
+export * from './tagged-order-view';
