@@ -11,7 +11,7 @@ let appToken;
 if (Platform.OS === 'ios') {
   appToken = '<YOUR_IOS_TOKEN>';
 } else {
-  appToken = 'AA6636c83444a139af9dd1c6d485ece15728fdf72f-NRMA';
+  appToken = 'AAd11b3aace2d9f0dfcae7cfc5013ccbca2ed13df4-NRMA';
 }
 
 const agentConfiguration = {
