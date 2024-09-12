@@ -11,6 +11,7 @@ import {
 } from './model';
 import { ListInputItemOptions, addListInputItems } from '../filter';
 import { getQueryParams } from '../helpers';
+import { updateDivisionData } from './slice';
 
 export const divisionApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -34,6 +35,14 @@ export const divisionApi = Api.injectEndpoints({
           url: `division?workspaceId=${workspaceId}&${queryParams}`,
           method: 'GET',
         };
+      },
+      async onQueryStarted(id, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          dispatch(updateDivisionData(data));
+        } catch (err) {
+          console.log(err, 'dispatchErr');
+        }
       },
       providesTags: ['divsionList'],
     }),

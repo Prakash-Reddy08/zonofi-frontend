@@ -40,7 +40,7 @@ export const bulkImportApi = Api.injectEndpoints({
       query(arg) {
         return {
           url: `mdm-integration/uploadbatch/history`,
-          method: 'GET',
+          method: 'POST',
           params: arg,
         };
       },

@@ -6,18 +6,22 @@ import {
   ListErpUploadsStatus,
   dispatch,
   updateAppliedFilters,
+  useErpUploadBatchDetailsMutation,
 } from '@zonofi/seller-rtk-store';
 import { ALL_ROUTES, ThemeContext } from '@zonofi/shared';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
-export const useERPDataSyncPreview = (
-  erpBatchDetailsAPIResponse: ErpUploadBatchDetailsResponse,
-  erpBatchDetailsSuccess: boolean
-) => {
+export const useERPDataSyncPreview = () => {
   const navigate = useNavigate();
+  const [params] = useSearchParams();
   const { theme } = useContext(ThemeContext);
   const [steps, setSteps] = useState<string[]>([]);
   const [activeStep, setActiveStep] = useState<string>();
+  const erpBatchId = params?.get('batchId');
+  const erpBatchStatus = params?.get('status') as ListErpUploadsStatus;
+
+  const [erpBatchDetailsAPI, erpBatchDetailsAPIResponse] =
+    useErpUploadBatchDetailsMutation();
 
   const onContinue = () => {
     let isLastStep = false;
@@ -54,7 +58,7 @@ export const useERPDataSyncPreview = (
             onContinue={onContinue}
             isLastPage={steps?.indexOf(activeStep) === steps?.length - 1}
             uploadBatchId={
-              erpBatchDetailsAPIResponse?.records?.filter(
+              erpBatchDetailsAPIResponse?.data?.records?.filter(
                 (item) => item?.entity === MasterEnum.CUSTOMER_MASTER
               )?.[0]?.id
             }
@@ -66,7 +70,7 @@ export const useERPDataSyncPreview = (
             onContinue={onContinue}
             isLastPage={steps?.indexOf(activeStep) === steps?.length - 1}
             uploadBatchId={
-              erpBatchDetailsAPIResponse?.records?.filter(
+              erpBatchDetailsAPIResponse?.data?.records?.filter(
                 (item) => item?.entity === MasterEnum.PRODUCT_MASTER
               )?.[0]?.id
             }
@@ -78,7 +82,7 @@ export const useERPDataSyncPreview = (
             onContinue={onContinue}
             isLastPage={steps?.indexOf(activeStep) === steps?.length - 1}
             uploadBatchId={
-              erpBatchDetailsAPIResponse?.records?.filter(
+              erpBatchDetailsAPIResponse?.data?.records?.filter(
                 (item) => item?.entity === MasterEnum.INVOICE_INBOUND
               )?.[0]?.id
             }
@@ -90,7 +94,7 @@ export const useERPDataSyncPreview = (
             onContinue={onContinue}
             isLastPage={steps?.indexOf(activeStep) === steps?.length - 1}
             uploadBatchId={
-              erpBatchDetailsAPIResponse?.records?.filter(
+              erpBatchDetailsAPIResponse?.data?.records?.filter(
                 (item) => item?.entity === MasterEnum.LEDGER_DETAILS
               )?.[0]?.id
             }
@@ -177,11 +181,11 @@ export const useERPDataSyncPreview = (
 
   useEffect(() => {
     if (
-      erpBatchDetailsSuccess &&
-      erpBatchDetailsAPIResponse?.records?.length !== 0
+      erpBatchDetailsAPIResponse?.isSuccess &&
+      erpBatchDetailsAPIResponse?.data?.records?.length !== 0
     ) {
       const orderedSteps = getOrderedEntitySteps(
-        erpBatchDetailsAPIResponse?.records
+        erpBatchDetailsAPIResponse?.data?.records
       );
 
       setSteps(
@@ -194,7 +198,8 @@ export const useERPDataSyncPreview = (
       );
       setActiveStep(
         MasterToStepperEnum[
-          getOrderedEntitySteps(erpBatchDetailsAPIResponse?.records)[0]?.entity
+          getOrderedEntitySteps(erpBatchDetailsAPIResponse?.data?.records)[0]
+            ?.entity
         ]
       );
     }
@@ -204,6 +209,18 @@ export const useERPDataSyncPreview = (
     dispatch(updateAppliedFilters());
   }, [activeStep]);
 
+  useEffect(() => {
+    if (erpBatchId) {
+      erpBatchDetailsAPI({
+        erpBatchId,
+        params: {
+          pageNo: 1,
+          pageSize: 20,
+        },
+      });
+    }
+  }, []);
+
   return {
     steps,
     activeStep,
@@ -211,5 +228,6 @@ export const useERPDataSyncPreview = (
     getActiveStep,
     onContinue,
     getErpStatusTag,
+    erpBatchDetailsAPIResponse,
   };
 };

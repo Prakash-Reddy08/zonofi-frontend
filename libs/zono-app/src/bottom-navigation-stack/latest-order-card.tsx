@@ -40,6 +40,8 @@ interface LatestOrderCardProps {
   showShadow?: boolean;
   containerStyles?: StyleProp<ViewStyle>;
   isShowCustomerName?: boolean;
+  isSelectable?: boolean;
+  selectedIds?: string[];
 }
 
 const ICON_SIZE = 15;
@@ -54,6 +56,8 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
   showShadow = true,
   containerStyles = [],
   isShowCustomerName = false,
+  isSelectable = false,
+  selectedIds = [],
 }) => {
   const svgTopPadding = isLatest ? [globalStyles.mT4] : [];
 
@@ -90,6 +94,46 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
     return temp;
   }, [orderItem]);
   const extraTagsCount = orderItem?.tags.length - 3;
+
+  const isSelected = selectedIds?.includes(String(orderItem?.id));
+  const leftIcon = isSelectable ? (
+    <Icon
+      type={'material-community'}
+      name={isSelected ? 'checkbox-marked' : 'checkbox-blank-outline'}
+      color={
+        isSelected
+          ? colors['lightTheme'].black
+          : colors['lightTheme'].textSecondaryGRey
+      }
+      size={20}
+      style={[]}
+    />
+  ) : (
+    <View
+      style={[globalStyles.alignSelfFlexStart, !isLatest && globalStyles.mB4]}
+    >
+      <View>
+        <SVGS.LatestOrder />
+        <View
+          style={[
+            {
+              position: 'absolute',
+              bottom: 0,
+              right: 0,
+              backgroundColor: colors['lightTheme'].white,
+              width: 18,
+              height: 18,
+            },
+            globalStyles.flexRowAlCenterJcCenter,
+            globalStyles.borderRd4,
+          ]}
+        >
+          {getOrderSvg(importSource?.text)}
+        </View>
+      </View>
+    </View>
+  );
+
   return isLoading ? (
     <View
       style={[
@@ -267,6 +311,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
     //     </>
     //   }
     // />
+
     <View>
       {isLatest && (
         <View
@@ -320,7 +365,8 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
       <Pressable
         onPress={() =>
           onPress(
-            orderItem?.poFile?.importSource !== OrderImportSourceEnum.MANUAL
+            !isSelectable &&
+              orderItem?.poFile?.importSource !== OrderImportSourceEnum.MANUAL
               ? orderItem?.poFile?.id
               : String(orderItem?.id),
             orderItem?.customerId
@@ -338,32 +384,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
           containerStyles,
         ]}
       >
-        <View
-          style={[
-            globalStyles.alignSelfFlexStart,
-            !isLatest && globalStyles.mB4,
-          ]}
-        >
-          <View>
-            <SVGS.LatestOrder />
-            <View
-              style={[
-                {
-                  position: 'absolute',
-                  bottom: 0,
-                  right: 0,
-                  backgroundColor: colors['lightTheme'].white,
-                  width: 18,
-                  height: 18,
-                },
-                globalStyles.flexRowAlCenterJcCenter,
-                globalStyles.borderRd4,
-              ]}
-            >
-              {getOrderSvg(importSource?.text)}
-            </View>
-          </View>
-        </View>
+        {leftIcon}
         <View style={[globalStyles.gap8, globalStyles.flex1]}>
           <View style={[globalStyles.flexRow, globalStyles.gap4]}>
             <Text

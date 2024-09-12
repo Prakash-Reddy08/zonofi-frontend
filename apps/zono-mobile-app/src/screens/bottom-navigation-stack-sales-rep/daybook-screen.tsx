@@ -10,6 +10,7 @@ import {
   InviteUserType,
   InvoiceSearchModal,
   InvoiceView,
+  MoreOptionToolTipItem,
   MoreOptionTootlip,
   OrdersScreenSearchModal,
   OrdersView,
@@ -22,6 +23,7 @@ import {
   TabView,
   ZONOAPPROUTES,
   colors,
+  globalStyles,
   useDownloadFile,
   useGetHeaderText,
 } from '@zonofi/zono-app';
@@ -87,13 +89,14 @@ export const DayBookScreen: React.FC<
     ListInputItemOptions.orderStatus
   );
 
-  const moreOptionActionItems = React.useMemo(
+  const moreOptionActionItems: MoreOptionToolTipItem[] = React.useMemo(
     () => [
       {
         text: Strings.SHARE_ORDER_SUMMARY,
         extraText: `Date: ${moment(dateRange.startDate).format(
           'Do MMM'
         )} - ${moment(dateRange.endDate).format('Do MMM')}`,
+        extraTextStyle: [globalStyles.mL38],
         onPress: () => {
           const fileName = `order-summary-${moment().toISOString()}`;
           downloadFile({
@@ -105,12 +108,10 @@ export const DayBookScreen: React.FC<
                 loggedInUserType === 'distributor'
                   ? selectedPrincipal.principalWorkspaceId
                   : workspaceId,
-              startDate: moment(dateRange.startDate)
-                .format('YYYY-MM-DD')
-                .toString(),
-              endDate: moment(dateRange.endDate)
-                .format('YYYY-MM-DD')
-                .toString(),
+              startDate: `${moment(dateRange?.startDate).format(
+                'YYYY-MM-DD'
+              )}T00:00:00.000Z`,
+              endDate: moment(dateRange.endDate).format().toString(),
               cfaIds: orderCfaIds,
               status: orderStatus,
             },
@@ -119,15 +120,30 @@ export const DayBookScreen: React.FC<
           });
         },
         icon: isLoading ? (
-          <ActivityIndicator />
+          <ActivityIndicator color={colors['lightTheme'].primaryTextBlack} />
         ) : (
           <Icon
             type="entypo"
             name={'share'}
             size={22}
-            color={colors['lightTheme'].textSecondary}
+            color={colors['lightTheme'].primaryTextBlack}
           />
         ),
+      },
+      {
+        text: Strings.ASSIGN_TAGS,
+        icon: <SVGS.TagBlack />,
+        onPress: () => {
+          setMoreOptionsOpen(false);
+          // @ts-ignore
+          navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
+            screen: ZONOAPPROUTES.ORDER_TAG_ASSIGN_SCREEN,
+            params: {
+              dateRange,
+              appliedFilters,
+            },
+          });
+        },
       },
     ],
     [
@@ -424,7 +440,6 @@ export const DayBookScreen: React.FC<
           />
         </>
       )}
-
       <DatePickerModal
         locale="en"
         mode="range"

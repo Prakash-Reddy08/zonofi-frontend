@@ -46,21 +46,21 @@ export const ZoAiInsightsCard: React.FC<ZoAiInsightsCardProps> = ({
       [
         {
           text: Strings.TOTAL_ORDERS,
-          val: 122 || zoAiReportResponse?.data?.totalOrders || '0',
+          val: zoAiReportResponse?.data?.totalOrders || '0',
         },
         {
           text: Strings.NEED_ORDERS_APPROVAL,
-          val: 456 || zoAiReportResponse?.data?.ordersPendingApproval || '0',
+          val: zoAiReportResponse?.data?.ordersPendingApproval || '0',
         },
       ],
       [
         {
           text: Strings.ORDERS_INVOICED,
-          val: 648 || zoAiReportResponse?.data?.ordersToBeInvoiced || '0',
+          val: zoAiReportResponse?.data?.ordersToBeInvoiced || '0',
         },
         {
           text: Strings.OVERDUE_INVOICES,
-          val: 212 || zoAiReportResponse?.data?.dueInvoices || '0',
+          val: zoAiReportResponse?.data?.dueInvoices || '0',
         },
       ],
     ],

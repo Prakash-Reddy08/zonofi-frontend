@@ -1,7 +1,7 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { OrderStackParamList } from './stack-param-list';
 import React from 'react';
-import { OrderDetailsEditScreen } from '../screens';
+import { OrderDetailsEditScreen, OrderTagAssignScreen } from '../screens';
 import {
   Header,
   ReorderSuccessView,
@@ -29,6 +29,11 @@ export const OrderStack: React.FC<OrderStackProps> = () => {
         options={{
           headerShown: false,
         }}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.ORDER_TAG_ASSIGN_SCREEN}
+        component={OrderTagAssignScreen}
+        options={{ headerShown: false }}
       />
     </Stack.Navigator>
   );

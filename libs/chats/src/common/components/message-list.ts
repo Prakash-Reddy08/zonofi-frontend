@@ -1,10 +1,6 @@
 import { MessageEnvelope, MessagePayload } from '@zonofi/common';
 import {
-  getCurrentChannel,
   getCurrentChannelMessages,
-  getUserData,
-  getZoeyChannel,
-  store,
   useAppSelector,
   getCurrentChannelPagination,
   updateMessagesByChannelId,
@@ -31,22 +27,18 @@ interface ProperFetchMessagesResponse extends FetchMessagesResponse {
 }
 
 interface MessageListCoreProps {
-  isZoey: boolean;
+  channelId: string;
+  isZoey?: boolean;
 }
 
 export const useMessageListCore = ({
+  channelId,
   isZoey = false,
 }: MessageListCoreProps) => {
   const pubnub = usePubNub();
   const { setMessageDelivered } = useSetMessageStatus();
 
-  const user = getUserData(store.getState());
-  const userId = user?.id;
-  const channel = useAppSelector(getCurrentChannel);
   const goToBottom = useAppSelector(getIsScrollToBottom);
-
-  const zoeyChannel = useAppSelector(getZoeyChannel) || `${userId}_inbound_v1`;
-  const channelId = isZoey ? zoeyChannel : channel?.id;
   const prevChannelId = usePrevious(channelId);
   const messages = useAppSelector(
     getCurrentChannelMessages(channelId)
@@ -56,7 +48,7 @@ export const useMessageListCore = ({
     (messages: MessageEnvelope[]) => {
       dispatch(updateMessagesByChannelId({ channelId, messages }));
     },
-    [channel]
+    [channelId]
   );
   const paginationEnd = useAppSelector(getCurrentChannelPagination(channelId));
   const setPaginationEnd = useCallback(
@@ -68,7 +60,7 @@ export const useMessageListCore = ({
         })
       );
     },
-    [channel]
+    [channelId]
   );
 
   const [scrolledBottom, setScrolledBottom] = useState(true);
@@ -168,7 +160,6 @@ export const useMessageListCore = ({
   }, [messages, prevMessages, scrolledBottom]);
 
   return {
-    channelId,
     prevChannelId,
     scrolledBottom,
     setScrolledBottom,
