@@ -95,28 +95,15 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
         disabled={screen === 'product' || screen === 'preview'}
         firstSection={
           <View style={[globalStyles.flexColumn]}>
-            <View style={[globalStyles.flexRowAlCenter, globalStyles.mB3]}>
-              <Text
-                style={[
-                  globalStyles.textSecondaryGreyHmedium14,
-                  { fontSize: 12 },
-                ]}
-              >
-                {Strings.SKU_X.replace('X', '')}
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium12,
-                    { color: colors['lightTheme'].textPrimaryGrey },
-                  ]}
-                >
-                  {item?.sku?.toString()}
-                </Text>
-              </Text>
+            <View
+              style={[
+                globalStyles.flexRowAlCenter,
+                globalStyles.mB3,
+                globalStyles.gap4,
+              ]}
+            >
               {item?.collections?.includes(Strings.NEW.toLowerCase()) && (
-                <NewTag
-                  containerStyle={globalStyles.mL12}
-                  textFontStyle={globalStyles.segoeUIBold8}
-                />
+                <NewTag/>
               )}
               {item?.promotions?.map((item) => (
                 <PromotionTag
@@ -124,14 +111,13 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                   baseQty={item?.minQtyASC}
                   freeQty={item?.freeQtyASC}
                   discount={Number(item?.discount)}
-                  containerStyle={[globalStyles.mL4]}
                 />
               ))}
             </View>
             <View style={[globalStyles.flexRowAlCenter]}>
               <Text
                 style={[
-                  globalStyles.ttHovesDemiBold16,
+                  globalStyles.ttHovesMedium16,
                   { color: colors['lightTheme'].primaryTextBlack },
                 ]}
               >
@@ -156,16 +142,23 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
             ]}
           >
             <View style={[globalStyles.flexRowAlBaselineJcStart]}>
-              <Text style={[globalStyles.textSecondaryGreyHmedium14]}>
-                {`${Strings.PTR}: `}
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium12,
+                  {
+                    color: colors['lightTheme'].textSecondary,
+                  },
+                ]}
+              >
+                {`${Strings.TAX}: `}
               </Text>
               <Text
                 style={[
-                  globalStyles.ttHovesMedium14,
-                  { color: colors['lightTheme'].brandiesBlue },
+                  globalStyles.ttHovesMedium12,
+                  { color: colors['lightTheme'].primaryTextBlack },
                 ]}
               >
-                {`${getFormattedAmount(item?.PTR / 100)}`}
+                {`${item.taxCategory?.name?.split('-')?.[1] || 0}%`}
               </Text>
             </View>
             <Icon
@@ -175,53 +168,28 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
               style={[globalStyles.mH2]}
             />
             <View style={[globalStyles.flexRowAlBaselineJcStart]}>
-              <Text style={[globalStyles.textSecondaryGreyHmedium14]}>
-                {Strings.MARGIN}
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium12,
+                  {
+                    color: colors['lightTheme'].textSecondary,
+                  },
+                ]}
+              >
+                {Strings.PACK_SIZE}
               </Text>
               <View style={[globalStyles.flexRowAlCenterJcCenter]}>
                 <View>
                   <Text
                     style={[
-                      globalStyles.ttHovesMedium14,
-                      { color: colors['lightTheme'].lightPurple },
+                      globalStyles.ttHovesMedium12,
+                      { color: colors['lightTheme'].primaryTextBlack },
                     ]}
                   >
-                    {getFormattedAmount((item?.PTR - item?.price) / 100)}
+                    {item?.packSize || 0}
                   </Text>
                 </View>
-                {screen !== 'product' && (
-                  <View style={[globalStyles.mT4]}>
-                    <Text
-                      style={[
-                        globalStyles.ttHovesMedium14,
-                        styles.percentText,
-                        { color: colors['lightTheme'].lightPurple },
-                      ]}
-                    >
-                      {item?.margin ? `  (${item?.margin})` : ``}
-                    </Text>
-                  </View>
-                )}
               </View>
-            </View>
-            <Icon
-              name="dot-single"
-              type="entypo"
-              color="black"
-              style={[globalStyles.mH2]}
-            />
-            <View style={[globalStyles.flexRowAlBaselineJcStart]}>
-              <Text style={[globalStyles.textSecondaryGreyHmedium14]}>
-                {Strings.MOQ}
-              </Text>
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium14,
-                  { color: colors['lightTheme'].secondaryBlack },
-                ]}
-              >
-                {item.minOrderQty}
-              </Text>
             </View>
           </View>
         }
@@ -240,12 +208,19 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                 ]}
               >
                 <View style={[globalStyles.flexRowAlBaselineJcStart]}>
-                  <Text style={[globalStyles.textSecondaryGreyHmedium14]}>
-                    {Strings.PTS}
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium12,
+                      {
+                        color: colors['lightTheme'].textSecondary,
+                      },
+                    ]}
+                  >
+                    {Strings.PRICE}
                   </Text>
                   <Text
                     style={[
-                      globalStyles.ttHovesDemiBold18,
+                      globalStyles.ttHovesDemiBold16,
                       globalStyles.mL4,
                       { color: colors['lightTheme'].textPrimary },
                     ]}

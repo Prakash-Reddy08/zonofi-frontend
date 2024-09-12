@@ -11,7 +11,7 @@ interface Props {
   containerStyle?: StyleProp<ViewStyle>;
 }
 export const NewTag: React.FC<Props> = ({
-  textFontStyle = globalStyles.segoeUIBold10,
+  textFontStyle = globalStyles.ttHovesMedium10,
   containerStyle,
 }) => {
   return (
