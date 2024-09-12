@@ -93,6 +93,7 @@ export const AddProductToOrderSearchView: React.FC<
         onDelete={onDelete}
         onAddNewProduct={onAddNewProduct}
         onRemapProduct={onRemapProduct}
+        cfaId={cfaId}
       />
     );
   };

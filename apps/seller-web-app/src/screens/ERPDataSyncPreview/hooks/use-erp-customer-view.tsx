@@ -1,9 +1,11 @@
 import {
   BulkImportDataRecord,
+  BulkImportStatus,
   BulkRecordMappingStatus,
   CustomerData,
   ERPMappingSuggested,
   ErrorVariants,
+  ListErpUploadsStatus,
   dispatch,
   getAppliedFilters,
   getSearchKey,
@@ -142,10 +144,7 @@ export const useErpCustomerView = (
         </span>
         <DropDown
           master="Customers"
-          disabled={
-            erpBatchStatus === 'COMPLETED' ||
-            item?.mapping_status === 'EXISTING'
-          }
+          disabled={!isBatchEditable || item?.mapping_status === 'EXISTING'}
           selectedValue={
             isMapped
               ? mappedTo?.firmName
@@ -196,10 +195,7 @@ export const useErpCustomerView = (
   const renderCheckbox = (item: BulkImportDataRecord) => {
     let onCheck = undefined;
     let opacity = 0.5;
-    if (
-      erpBatchStatus !== 'COMPLETED'
-      // && item?.mapping_status !== 'EXISTING'
-    ) {
+    if (isBatchEditable) {
       onCheck = () => toggleSelection(item);
       opacity = 1;
     }
@@ -492,6 +488,20 @@ export const useErpCustomerView = (
     );
   };
 
+  const onClickFirstButton = () => {
+    if (erpBatchStatus === 'COMPLETED' || !isBatchEditable) {
+      onContinue();
+      return;
+    }
+    updateRecordAPI({
+      uploadBatchId,
+      body: [],
+      params: {
+        isConfirmed: false,
+      },
+    });
+  };
+
   const isModalBtnDisable = useMemo(() => {
     return updateRecordAPIResponse?.isLoading;
   }, [updateRecordAPIResponse]);
@@ -508,17 +518,29 @@ export const useErpCustomerView = (
     })?.length;
   }, [getCustomersPreviewAPIResponse, editedRecords]);
 
+  const isBatchEditable = useMemo(() => {
+    if (
+      getCustomersPreviewAPIResponse?.data?.status === BulkImportStatus.ANALYSED
+    ) {
+      return true;
+    }
+    return false;
+  }, [getCustomersPreviewAPIResponse]);
+
   const firstButtonText = useMemo(() => {
     return erpBatchStatus === 'COMPLETED' ||
-      getCustomersPreviewAPIResponse?.data?.status === 'SKIPPED'
+      getCustomersPreviewAPIResponse?.data?.records?.length === 0 ||
+      !isBatchEditable
       ? 'Next'
+      : updateRecordAPIResponse?.isLoading
+      ? 'Please Wait...'
       : 'Skip';
-  }, [erpBatchStatus, getCustomersPreviewAPIResponse]);
+  }, [erpBatchStatus, getCustomersPreviewAPIResponse, updateRecordAPIResponse]);
 
   const secondButtonText = useMemo(() => {
     return erpBatchStatus === 'COMPLETED' ||
       getCustomersPreviewAPIResponse?.data?.records?.length === 0 ||
-      getCustomersPreviewAPIResponse?.data?.status === 'SKIPPED'
+      !isBatchEditable
       ? undefined
       : isLastPage
       ? 'Done'
@@ -624,5 +646,6 @@ export const useErpCustomerView = (
     firstButtonText,
     secondButtonText,
     progressBar,
+    onClickFirstButton,
   };
 };

@@ -1,4 +1,4 @@
-import { MessageEnvelope, MessagePayload } from '@zonofi/common';
+import { MessageEnvelope, MessagePayload, MessageType } from '@zonofi/common';
 import {
   getCurrentChannelMessages,
   useAppSelector,
@@ -79,14 +79,20 @@ export const useMessageListCore = ({
   const updateMediaUrl = useCallback(async (envelope: MessageEnvelope) => {
     const message = envelope?.message as unknown as MessagePayload;
     if (message?.media?.length) {
-      const { media = [] } = message || {};
+      const { media = [], type, data } = message || {};
+      const channelId = [MessageType.FORWARD, MessageType.ISSUE].includes(type)
+        ? data?.channel
+        : envelope?.channel;
+      const messageId = [MessageType.FORWARD, MessageType.ISSUE].includes(type)
+        ? data?.messageId
+        : message?._id;
       try {
         const filePromises = media.map(async (file) => {
           const { path, cUrl, cntType, name } = file;
           if (path || cUrl) return file;
           const presignedUrl = await getPresignedUrl(
-            envelope?.channel,
-            message?._id,
+            channelId,
+            messageId,
             { name, cntType },
             'get'
           );

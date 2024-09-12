@@ -5,11 +5,9 @@ import {
 } from '@zonofi/seller-design-system';
 import {
   dispatch,
-  getConfigByTableKey,
   updateSearchKey,
-  useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
+import { SHARED_SVGS, TableSkeleton, globalStyles } from '@zonofi/shared';
 import {
   ReportHeader,
   ReportsBaseLayout,
@@ -21,6 +19,7 @@ import {
   ViewScheduler,
 } from 'commerce/reports-stack';
 import { SuccessModal } from '@zonofi/commerce-common';
+import '../order-details-report-screen/styles.scss';
 
 import React from 'react';
 
@@ -66,11 +65,10 @@ export const OrderByCFAReportScreen: React.FC<
     successModal,
     setToastMsg,
     toastMsg,
+    reportColumnConfig
   } = useReportsDataHook({
     reportType: 'CFA',
   });
-
-  const columnConfig = useAppSelector(getConfigByTableKey('cfaOrderReport'));
 
   return (
     <ReportsBaseLayout>
@@ -86,10 +84,7 @@ export const OrderByCFAReportScreen: React.FC<
         }}
       />
       <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-        }}
+        style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
       >
         {summaryData?.map((data) => (
           <ReportSummaryCard summaryData={data} />
@@ -97,9 +92,7 @@ export const OrderByCFAReportScreen: React.FC<
       </div>
       <ReportsTableLayout>
         <div
-          style={{
-            padding: '0px 16px',
-          }}
+          className='order-report-custom-header'
         >
           <CustomHeader
             left={['heading']}
@@ -165,16 +158,11 @@ export const OrderByCFAReportScreen: React.FC<
           }}
         />
         <div
-          style={{
-            height: '100vh',
-            overflow: 'auto',
-            position: 'relative',
-            zIndex: -1,
-          }}
+          className="order-report-table-view"
         >
           {isReportFetching?.isDataLoading ||
           isReportFetching?.isEnterLoading ? (
-            <div style={{ height: '100vh', display: 'flex' }}>
+            <div className='order-report-table-loading-view'>
               <TableSkeleton columnCount={5} />
             </div>
           ) : (
@@ -183,7 +171,7 @@ export const OrderByCFAReportScreen: React.FC<
               setSortBy={setSortBy}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
-              columnConfig={columnConfig}
+              columnConfig={reportColumnConfig}
             />
           )}
         </div>
@@ -225,21 +213,12 @@ export const OrderByCFAReportScreen: React.FC<
           successMessage={
             <>
               <span
-                style={{
-                  ...theme.fontConfig.semiBold,
-                  fontSize: '20px',
-                  color: '#414854',
-                  marginBottom: '18px',
-                }}
+                className="order-report-success-msg-heading"
               >
                 {successModal.heading}
               </span>
               <span
-                style={{
-                  ...theme.fontConfig.regular,
-                  fontSize: '16px',
-                  color: '#414854',
-                }}
+                className="order-report-success-msg-descreption"
               >
                 {successModal.successMsg}
               </span>

@@ -27,7 +27,6 @@ export const ERPDataSyncLedgerConfig: Record<any, ColumnConfig> = {
   },
   transactionType: {
     name: 'Transaction Type',
-    field: 'component',
   },
   instrumentNo: {
     name: 'Instrument Number',
