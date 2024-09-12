@@ -1,5 +1,5 @@
 import React, { useContext } from 'react';
-import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { SHARED_SVGS, ThemeContext, globalStyles } from '@zonofi/shared';
 import './styles.scss';
 interface SummaryData {
   title: string;
@@ -24,23 +24,21 @@ export const ReportSummaryCard: React.FC<ReportSummaryCardProps> = ({
       <span
         style={{
           ...theme.fontConfig.regular,
-          fontSize: '14px',
-          color: '#2E333C',
         }}
+        className="report-summary-card-header"
       >
         {summaryData?.title ?? ''}
       </span>
       <span
         style={{
           ...theme.fontConfig.semiBold,
-          fontSize: '20px',
-          color: '#414854',
         }}
+        className="report-summary-card-description"
       >
         {summaryData?.value}
       </span>
       {isShowPercentage && (
-        <div style={{ display: 'flex' }}>
+        <div style={{ ...globalStyles.displayFlex }}>
           <img
             alt="trending-up"
             src={isAbs ? SHARED_SVGS.TrendingDown : SHARED_SVGS.TrendingUp}
@@ -50,7 +48,7 @@ export const ReportSummaryCard: React.FC<ReportSummaryCardProps> = ({
             <span
               style={{
                 ...theme.fontConfig.semiBold,
-                fontSize: '12px',
+                ...globalStyles.font12,
                 color: isAbs ? '#DD360C' : '#3FC227',
               }}
             >
@@ -64,9 +62,8 @@ export const ReportSummaryCard: React.FC<ReportSummaryCardProps> = ({
             <span
               style={{
                 ...theme.fontConfig.semiBold,
-                fontSize: '12px',
-                color: '#606060',
               }}
+              className="report-percentage-description"
             >
               {isAbs ? ' Down from Yesterday' : ' Up from Yesterday'}
             </span>
