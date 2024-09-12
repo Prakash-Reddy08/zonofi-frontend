@@ -152,7 +152,7 @@ export const reportsApi = Api.injectEndpoints({
       },
     }),
     topCustomersByOrderValue: builder.mutation<
-      CustomersByOrderValueResponse[],
+      CustomersByOrderValueResponse,
       CustomersByOrderValueRequest
     >({
       query(arg) {
@@ -164,7 +164,7 @@ export const reportsApi = Api.injectEndpoints({
       },
     }),
     bottomCustomersByOrderValue: builder.mutation<
-      CustomersByOrderValueResponse[],
+      CustomersByOrderValueResponse,
       CustomersByOrderValueRequest
     >({
       query(arg) {
