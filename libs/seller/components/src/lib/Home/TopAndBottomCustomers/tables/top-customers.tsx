@@ -94,7 +94,7 @@ export const TopCustomers: React.FC<{
           <ChartSkeleton />
         </div>
       ) : customerByOrderValueResponse?.isError ||
-        customerByOrderValueResponse?.data?.length === 0 ? (
+        customerByOrderValueResponse?.data?.data?.length === 0 ? (
         <span
           className="top-and-bottom-customers-no-data-table"
           style={{ ...theme.fontConfig.regular }}
@@ -104,7 +104,7 @@ export const TopCustomers: React.FC<{
       ) : (
         <AllInclusiveTable
           columns={columns}
-          data={getRowCellDataMap(customerByOrderValueResponse?.data ?? [])}
+          data={getRowCellDataMap(customerByOrderValueResponse?.data?.data ?? [])}
         />
       )}
     </HomeCard>

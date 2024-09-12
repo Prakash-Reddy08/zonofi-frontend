@@ -154,7 +154,7 @@ export const reportsApi = Api.injectEndpoints({
       },
     }),
     topCustomersByOrderValue: builder.mutation<
-      CustomersByOrderValueResponse[],
+      { data: CustomersByOrderValueResponse[]; updatedAt: string },
       CustomersByOrderValueRequest
     >({
       query(arg) {
@@ -166,7 +166,7 @@ export const reportsApi = Api.injectEndpoints({
       },
     }),
     bottomCustomersByOrderValue: builder.mutation<
-      CustomersByOrderValueResponse[],
+      { data: CustomersByOrderValueResponse[]; updatedAt: string },
       CustomersByOrderValueRequest
     >({
       query(arg) {
@@ -376,7 +376,6 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
-
   }),
 });
 
@@ -402,5 +401,5 @@ export const {
   useDownloadCfaReportsMutation,
   useLedgerSummaryReportMutation,
   useOrderSummaryReportDownloadMutation,
-  useOrderDetailsReportMutation
+  useOrderDetailsReportMutation,
 } = reportsApi;

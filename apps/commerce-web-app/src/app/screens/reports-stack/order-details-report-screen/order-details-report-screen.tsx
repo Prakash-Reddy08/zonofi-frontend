@@ -4,13 +4,8 @@ import {
   CustomHeader,
   Toast,
 } from '@zonofi/seller-design-system';
-import {
-  dispatch,
-  getConfigByTableKey,
-  updateSearchKey,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
-import { TableSkeleton } from '@zonofi/shared';
+import { dispatch, updateSearchKey } from '@zonofi/seller-rtk-store';
+import { TableSkeleton, globalStyles } from '@zonofi/shared';
 import {
   ReportHeader,
   ReportsBaseLayout,
@@ -23,6 +18,7 @@ import {
 } from 'commerce/reports-stack';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { SuccessModal } from '@zonofi/commerce-common';
+import './styles.scss';
 
 interface OrderDetailsReportScreenProps {}
 
@@ -66,13 +62,10 @@ export const OrderDetailsReportScreen: React.FC<
     successModal,
     setToastMsg,
     toastMsg,
+    reportColumnConfig,
   } = useReportsDataHook({
     reportType: 'Order',
   });
-
-  const columnConfig = useAppSelector(
-    getConfigByTableKey('orderDetailsReport')
-  );
 
   return (
     <ReportsBaseLayout>
@@ -88,10 +81,7 @@ export const OrderDetailsReportScreen: React.FC<
         }}
       />
       <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-        }}
+        style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
       >
         {summaryData?.map((data) => (
           <ReportSummaryCard summaryData={data} isShowPercentage={false} />
@@ -99,9 +89,7 @@ export const OrderDetailsReportScreen: React.FC<
       </div>
       <ReportsTableLayout>
         <div
-          style={{
-            padding: '0px 16px',
-          }}
+          className='order-report-custom-header'
         >
           <CustomHeader
             left={['heading']}
@@ -172,17 +160,10 @@ export const OrderDetailsReportScreen: React.FC<
             ],
           }}
         />
-        <div
-          style={{
-            height: '100vh',
-            overflow: 'auto',
-            position: 'relative',
-            zIndex: -1,
-          }}
-        >
+        <div className="order-report-table-view">
           {isReportFetching?.isDataLoading ||
           isReportFetching?.isEnterLoading ? (
-            <div style={{ height: '100vh', display: 'flex' }}>
+            <div className='order-report-table-loading-view'>
               <TableSkeleton columnCount={5} />
             </div>
           ) : (
@@ -191,7 +172,7 @@ export const OrderDetailsReportScreen: React.FC<
               setSortBy={setSortBy}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
-              columnConfig={columnConfig}
+              columnConfig={reportColumnConfig}
             />
           )}
         </div>
@@ -233,11 +214,9 @@ export const OrderDetailsReportScreen: React.FC<
           successMessage={
             <>
               <span
+                className="order-report-success-msg-heading"
                 style={{
                   ...theme.fontConfig.semiBold,
-                  fontSize: '20px',
-                  color: '#414854',
-                  marginBottom: '18px',
                 }}
               >
                 {successModal.heading}
@@ -245,9 +224,8 @@ export const OrderDetailsReportScreen: React.FC<
               <span
                 style={{
                   ...theme.fontConfig.regular,
-                  fontSize: '16px',
-                  color: '#414854',
                 }}
+                className="order-report-success-msg-descreption"
               >
                 {successModal.successMsg}
               </span>

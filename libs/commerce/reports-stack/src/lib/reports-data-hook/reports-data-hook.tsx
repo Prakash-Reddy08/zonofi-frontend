@@ -7,12 +7,10 @@ import {
   getWorkspaceId,
   useAppSelector,
   Scheduler,
+  ColumnConfig,
 } from '@zonofi/seller-rtk-store';
 import { ToastType } from '@zonofi/commerce-design-system';
-import {
-  Theme,
-  ThemeContext,
-} from '@zonofi/shared';
+import { Theme, ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
 import moment from 'moment';
 import * as React from 'react';
@@ -85,6 +83,7 @@ interface ReportDataHookReturnInterface {
   successModal: successModal;
   setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>;
   toastMsg: TostMsg;
+  reportColumnConfig:  Record<any, ColumnConfig> | undefined;
 }
 
 export function useReportsDataHook(
@@ -139,8 +138,7 @@ export function useReportsDataHook(
     setPageSize(pageSize);
     setPageNo(1);
   };
-  
-  
+
 
   const {
     reportApiRequest,
@@ -150,10 +148,9 @@ export function useReportsDataHook(
     onEnterPagination,
     lastUpdatedAt,
     reportId,
-    summaryData
-  } = useReportsApiHook({reportType})
-
-
+    summaryData,
+    reportColumnConfig,
+  } = useReportsApiHook({ reportType });
 
   const additionalPayloadParams = {
     isSeller: reportType === 'CFA' ? true : false,
@@ -306,5 +303,6 @@ export function useReportsDataHook(
     successModal,
     setToastMsg,
     toastMsg,
+    reportColumnConfig
   };
 }

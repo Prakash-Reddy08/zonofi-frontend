@@ -3,6 +3,9 @@ import {
   useCustomerCfaReportMutation,
   useOrderDetailsReportMutation,
   reportApiReqObject,
+  getConfigByTableKey,
+  useAppSelector,
+  ColumnConfig,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, TogglePopUp, globalStyles } from '@zonofi/shared';
 import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
@@ -42,6 +45,7 @@ interface ReportApiHookReturnInterface {
   lastUpdatedAt: string;
   reportId?: string;
   summaryData: SummaryData[];
+  reportColumnConfig?:  Record<any, ColumnConfig>;
 }
 
 interface IReportsAPIHookProps {
@@ -87,6 +91,28 @@ export function useReportsApiHook(
         };
       default:
         return undefined;
+    }
+  };
+
+
+  const cfaOrderReportColumnConfig = useAppSelector(
+    getConfigByTableKey('cfaOrderReport')
+  );
+
+  const orderReportColumnConfig = useAppSelector(
+    getConfigByTableKey('orderDetailsReport')
+  );
+
+
+  const getColumnConfig = () => {
+    switch (reportType) {
+      case 'CFA':
+      case 'Customer':
+        return cfaOrderReportColumnConfig;
+      case 'Order':
+        return orderReportColumnConfig;
+      default:
+        return cfaOrderReportColumnConfig;
     }
   };
 
@@ -305,6 +331,7 @@ export function useReportsApiHook(
   const lastUpdatedAt = getLastUpdatedAt();
   const reportId = getReportId();
   const summaryData = getSummaryData();
+  const reportColumnConfig = getColumnConfig();
 
   return {
     reportApiRequest,
@@ -315,5 +342,6 @@ export function useReportsApiHook(
     lastUpdatedAt,
     reportId,
     summaryData,
+    reportColumnConfig
   };
 }
