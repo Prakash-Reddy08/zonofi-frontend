@@ -894,6 +894,16 @@ export type PrincipalReportsColumnKey =
   | 'orders'
   | 'orderAmt';
 
+export type OrderDetailsReportsColumnKey = 
+ | 'orderNumber'
+ | 'createdDate'  
+ | 'cfaName'
+ | 'customerName'
+ | 'salesrepName'
+ | 'totalSku'
+ | 'totalOrderValue'
+
+
 export type CustomerReportsColumnKey = PrincipalReportsColumnKey;
 
 export type CfaAddProductToOrderConfig =
@@ -1122,7 +1132,8 @@ export type TableKey =
   | 'principalReports'
   | 'customerOrderReport'
   | 'cfaOrderReport'
-  | 'scheduler';
+  | 'scheduler'
+  | 'orderDetailsReport';
 
 export type BankAccountColumnKey =
   | 'bankName'
