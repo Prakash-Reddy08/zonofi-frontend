@@ -59,6 +59,8 @@ export const OrderDownloadModal = forwardRef(
         handleHeight={animatedHandleHeight}
         contentHeight={animatedContentHeight}
         handleIndicatorStyle={{ height: 0 }}
+        enablePanDownToClose={true}
+        onBackdropPress={onClose}
       >
         <BottomSheetView
           onLayout={handleContentLayout}

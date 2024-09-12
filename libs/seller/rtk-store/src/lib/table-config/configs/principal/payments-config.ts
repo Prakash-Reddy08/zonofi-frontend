@@ -19,6 +19,9 @@ export const principalPaymentsConfig: Record<
   typeOfPayment: {
     name: 'Type Of Payment',
   },
+  modeOfPayment: {
+    name: 'Payment Mode',
+  },
   amount: {
     name: 'Amount',
     sortField: 'amount',

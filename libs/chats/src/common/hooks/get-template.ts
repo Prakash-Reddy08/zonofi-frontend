@@ -1,7 +1,6 @@
 import { useMemo } from 'react';
 import {
   dispatch,
-  getCurrentChannel,
   getSelectedPrincipalAccount,
   getWorkspace,
   OrderImportSourceEnum,
@@ -11,6 +10,7 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
   getSelectedMessage,
+  getAllChannelsAndThreads,
 } from '@zonofi/seller-rtk-store';
 import {
   getFormattedAmount,
@@ -863,7 +863,7 @@ const getValidTemplate = (
 export const useGetTemplateFromData = (
   envelope: MessageEnvelope
 ): { template: MsgTemplate; buttons: TemplateButtons[] } => {
-  const { message } = envelope || {};
+  const { message, channel: channelId } = envelope || {};
 
   const {
     template: originalTemplate = {},
@@ -877,8 +877,8 @@ export const useGetTemplateFromData = (
   const workspace = getWorkspace(store.getState());
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const { action, isLoading } = useAppSelector(getSelectedMessage) || {};
-  const channel = useAppSelector(getCurrentChannel);
-  const { channelName, customerId } = channel;
+  const channel = getAllChannelsAndThreads(store.getState())[channelId];
+  const { channelName, customerId } = channel || {};
 
   const text = textSchema.safeParse(msgText).success ? msgText : '';
   const msgData = data as any;

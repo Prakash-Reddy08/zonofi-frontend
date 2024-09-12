@@ -1,28 +1,22 @@
-import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount } from '@zonofi/common';
 import {
-  DateSelectionRange,
   ListInputItemOptions,
   getAppliedFilters,
   getSearchKey,
   getSelectedFilterIds,
   getWorkspaceId,
   useAppSelector,
-  useCustomerCfaReportMutation,
   Scheduler,
+  ColumnConfig,
 } from '@zonofi/seller-rtk-store';
 import { ToastType } from '@zonofi/commerce-design-system';
-import {
-  Theme,
-  ThemeContext,
-  TogglePopUp,
-  getFormattedDate,
-  globalStyles,
-} from '@zonofi/shared';
+import { Theme, ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
 import moment from 'moment';
 import * as React from 'react';
 import { useState, useEffect } from 'react';
 import ReportSearchCard from '../report-search-card/reports-search-card';
+import { useReportsApiHook } from '../report-api-hook/report-api-hook';
 
 interface successModal {
   successMsg: string;
@@ -39,19 +33,11 @@ interface isReportFetching {
   isEnterLoading: boolean;
   isDataLoading: boolean;
 }
-
-interface ReportApiRequest {
-  reportApi: any;
-  reportSearchApi: any;
-  reportEnterApi: any;
-}
-
 interface reportData {
   reportSearchData: any[];
   reportEnterData: any[];
   reportsData: any[];
 }
-
 
 export interface TostMsg {
   toast: boolean;
@@ -95,10 +81,10 @@ interface ReportDataHookReturnInterface {
   setSelectedSchedule: (val: Scheduler | undefined) => void;
   setSuccessModal: React.Dispatch<successModal>;
   successModal: successModal;
-  setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>
-  toastMsg: TostMsg
+  setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>;
+  toastMsg: TostMsg;
+  reportColumnConfig:  Record<any, ColumnConfig> | undefined;
 }
-
 
 export function useReportsDataHook(
   props: IReportsDataHookProps
@@ -115,7 +101,7 @@ export function useReportsDataHook(
 
   const workSpaceId = useAppSelector(getWorkspaceId);
 
-  const [sortBy, setSortBy] = useState('orderDate');
+  const [sortBy, setSortBy] = useState('orderdate');
   const [sortDirection, setSortDirection] = useState('DESC');
   const [showSearchCard, setShowSearchCard] = useState(true);
 
@@ -153,40 +139,18 @@ export function useReportsDataHook(
     setPageNo(1);
   };
 
-  const [reportReq, reportResponse] = useCustomerCfaReportMutation();
-  const [reportSearchReq, reportSearchResponse] =
-    useCustomerCfaReportMutation();
-  const [reportEnterhReq, reportEnterResponse] = useCustomerCfaReportMutation();
 
-  const reportApiRequest = {
-    reportApi: reportReq,
-    reportSearchApi: reportSearchReq,
-    reportEnterApi: reportEnterhReq,
-  };
-
-  const reportData = {
-    reportSearchData: reportSearchResponse?.data?.data ?? [],
-    reportEnterData: reportEnterResponse?.data?.data ?? [],
-    reportsData: reportResponse?.data?.data ?? [],
-  };
-
-  const isReportFetching = {
-    isSearchLoading: reportSearchResponse?.isLoading,
-    isEnterLoading: reportEnterResponse?.isLoading,
-    isDataLoading: reportResponse?.isLoading,
-  };
-
-  const pagination = {
-    startRecord: reportResponse?.data?.startRecord,
-    endRecord: reportResponse?.data?.endRecord,
-    totalRecords: reportResponse?.data?.totalRecords,
-  };
-
-  const onEnterPagination = {
-    startRecord: reportEnterResponse?.data?.startRecord,
-    endRecord: reportEnterResponse?.data?.endRecord,
-    totalRecords: reportEnterResponse?.data?.totalRecords,
-  };
+  const {
+    reportApiRequest,
+    reportData,
+    isReportFetching,
+    pagination,
+    onEnterPagination,
+    lastUpdatedAt,
+    reportId,
+    summaryData,
+    reportColumnConfig,
+  } = useReportsApiHook({ reportType });
 
   const additionalPayloadParams = {
     isSeller: reportType === 'CFA' ? true : false,
@@ -206,14 +170,18 @@ export function useReportsDataHook(
       sellerWorkspaceId: workSpaceId,
       pageSize: pageSize,
       pageNumber: pageNo,
-      sortBy: sortBy,
       dispatchFilters:
         _.isEmpty(getSelectedIds(ListInputItemOptions.tags)) &&
         _.isEmpty(getSelectedIds(ListInputItemOptions.cfaCustomers)),
       ...(type === 'search' || type === 'keyEnter'
         ? { searchKey: searchText }
         : {}),
-      sortDirection: sortDirection,
+      orderBy: [
+        {
+          column: sortBy,
+          order: sortDirection,
+        },
+      ],
       ...(additionalPayloadParams ? { ...additionalPayloadParams } : {}),
       slot:
         getSelectedIds(ListInputItemOptions.tags)[0] === '1'
@@ -228,7 +196,7 @@ export function useReportsDataHook(
         : type === 'keyEnter'
         ? reportApiRequest?.reportEnterApi
         : reportApiRequest?.reportApi;
-    apiRequest(payload);
+    apiRequest && apiRequest(payload);
   };
 
   const selectedDateFilters = appliedFilters?.calendarInputItem
@@ -271,61 +239,6 @@ export function useReportsDataHook(
     ? reportData?.reportEnterData
     : reportData?.reportsData;
 
-  const summaryData = [
-    reportType === 'CFA'
-      ? {
-          title: 'Total CFAs',
-          value: reportResponse?.data?.totalCfas ?? 0,
-          percentage: reportResponse?.data?.percentCfaIncrease ?? 0,
-        }
-      : {
-          title: 'Total Customers',
-          value: reportResponse?.data?.totalCustomers ?? 0,
-          percentage: reportResponse?.data?.percentCustomersIncrease ?? 0,
-        },
-    {
-      title: 'Total SKUs',
-      value: reportResponse?.data?.totalSku ?? 0,
-      percentage: reportResponse?.data?.percentSkuIncrease ?? 0,
-    },
-    {
-      title: 'Total Orders',
-      value: reportResponse?.data?.totalOrderCount ?? 0,
-      percentage: reportResponse?.data?.percentTotalOrderValueIncrease ?? 0,
-    },
-    {
-      title: 'Total Order Quantity',
-      value: reportResponse?.data?.totalQuantity ?? 0,
-      percentage: reportResponse?.data?.percentTotalQuantityIncrease ?? 0,
-    },
-    {
-      title: 'Total Orders Amount',
-      value: (
-        <div
-          style={{
-            ...globalStyles.flexRowAlCenter,
-            ...globalStyles.displayFlex,
-          }}
-        >
-          <div style={{ ...theme.fontConfig.semiBold, ...globalStyles.font20 }}>
-            {getCalculatedAmount(
-              reportResponse?.data?.totalOrderValue
-                ? reportResponse?.data?.totalOrderValue?.toString()
-                : '0'
-            )}
-          </div>
-          <TogglePopUp
-            heading={'Total Orders Amount'}
-            value={
-              getFormattedAmount(reportResponse?.data?.totalOrderValue) ?? '0'
-            }
-          />
-        </div>
-      ),
-      percentage: reportResponse?.data?.percentTotalOrderValueIncrease ?? 0,
-    },
-  ];
-
   const handleKeyEnter = () => {
     setShowSearchCard(false);
     fetchReports('keyEnter');
@@ -355,8 +268,8 @@ export function useReportsDataHook(
 
   return {
     dateSelectionRange: dateSelectionRange,
-    lastUpdatedAt: reportResponse?.data?.lastUpdatedAt || '',
-    reportId: reportResponse?.data?.reportId || '',
+    lastUpdatedAt: lastUpdatedAt || '',
+    reportId: reportId || '',
     summaryData,
     isSearchShow,
     setDateSelectionRange,
@@ -390,5 +303,6 @@ export function useReportsDataHook(
     successModal,
     setToastMsg,
     toastMsg,
+    reportColumnConfig
   };
 }

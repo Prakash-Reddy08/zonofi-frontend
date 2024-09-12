@@ -117,9 +117,11 @@ export const UploadedBulkFileView: React.FC = () => {
           style={{
             display: 'flex',
             flex: 1,
+            overflow: 'auto',
           }}
         >
-          {fetchRecordsAPIResponse?.isLoading || fetchRecordsAPIResponse?.isFetching ? (
+          {fetchRecordsAPIResponse?.isLoading ||
+          fetchRecordsAPIResponse?.isFetching ? (
             <TableSkeleton columnCount={5} />
           ) : editableData?.length === 0 ? (
             <span

@@ -22,6 +22,7 @@ import {
   removeCfaItem,
   getSelectedCfaWithDivisions,
   clearSelectedCfaWithDivisions,
+  clearShowDivisionIds,
 } from '@zonofi/seller-rtk-store';
 import {
   AddMemberComponent,
@@ -226,20 +227,22 @@ export const AddCustomerModal = forwardRef(
         dispatch(
           showToast({
             canDisplay: true,
-            message: Strings.CUSTOMER_ADDED,
+            message: Strings.USER_CREATED,
             responseStatus: 'Success',
             type: ErrorVariants.SUCCESS,
           })
         );
-        setLoading(false);
-        setNewCustomerInfo({
-          firmName: '',
-          contactName: '',
-          mobile: '',
-          customerCode: '',
-        });
-        dispatch(updateAllSelectedItem({}));
-        setModalType(MODAL_TYPES.TEAM_MEMBER);
+        setTimeout(() => {
+          setLoading(false);
+          setNewCustomerInfo({
+            firmName: '',
+            contactName: '',
+            mobile: '',
+            customerCode: '',
+          });
+          dispatch(updateAllSelectedItem({}));
+          setModalType(MODAL_TYPES.TEAM_MEMBER);
+        }, 1000);
       } else if (createCustomerAPIResponse.isError) {
         setLoading(false);
         dispatch(
@@ -266,12 +269,20 @@ export const AddCustomerModal = forwardRef(
         dispatch(updateAllSelectedItem({}));
         dispatch(clearSelectedCfaWithDivisions());
         setTimeout(() => {
-          setModalType(MODAL_TYPES.ADD_CUSTOMER);
           setCfaDivisionData([]);
           SetSelectedTeamMemberData([]);
           //@ts-ignore
           ref.current?.dismiss();
           onAddCustomerPress?.();
+          dispatch(
+            showToast({
+              canDisplay: true,
+              message: 'User Created Successfully',
+              responseStatus: 'Success',
+              type: ErrorVariants.SUCCESS,
+            })
+          );
+          setModalType(MODAL_TYPES.ADD_CUSTOMER);
         }, 1000);
       }
     }, [assignTeamMemberResponse]);
@@ -322,7 +333,10 @@ export const AddCustomerModal = forwardRef(
               id: item.id,
               supplierName: item.supplierName,
               fulfillmentLocationCode: item.fulfillmentLocationCode,
-              divisionData: divisionData.divisions,
+              divisionData: divisionData.divisions.map((division) => ({
+                ...division,
+                isActive: division.isActive ?? true,
+              })),
             };
           }
         );
@@ -433,9 +447,10 @@ export const AddCustomerModal = forwardRef(
                   customerCode: '',
                 });
                 setCfaDivisionData([]);
-                dispatch(updateSelectedCfaDivisionDetails([]));
-                dispatch(updateAllSelectedItem({}));
                 setModalType(MODAL_TYPES.ADD_CUSTOMER);
+                dispatch(updateSelectedCfaDivisionDetails());
+                dispatch(updateAllSelectedItem({}));
+                dispatch(clearShowDivisionIds());
                 onLeftPress?.();
               }}
               inputs={inputs}
@@ -485,7 +500,9 @@ export const AddCustomerModal = forwardRef(
                 />
               )}
               onAssignCfaPress={onAssignCfaPress}
-              buttonText={`Assign ${allSelectedItems?.length} Members`}
+              buttonText={`Assign ${allSelectedItems?.length} Member${
+                allSelectedItems?.length > 1 ? 's' : ''
+              }`}
               cfasData={teamMemberData ?? []}
               isDisabled={allSelectedItems?.length === 0}
               modalType={modalType}

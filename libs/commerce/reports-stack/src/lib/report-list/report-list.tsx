@@ -70,7 +70,10 @@ export const ReportList: React.FC<ReportListProps> = ({
   const getTableData = (data: any[]) => {
     return data?.map((item) => ({
       customerName: (
-        <TexWithTruncate title={item?.customerfirmname} truncateValue={20} />
+        <TexWithTruncate
+          title={item?.customerfirmname || item?.customername}
+          truncateValue={20}
+        />
       ),
       cfa: <TexWithTruncate title={item?.cfaname} truncateValue={20} />,
       tags: getReportTag(item?.slot, theme),
@@ -94,6 +97,14 @@ export const ReportList: React.FC<ReportListProps> = ({
       orderQty: item?.totalqty,
       orders: item?.totalorders ?? '0',
       orderAmt: getFormattedAmount(Number(item?.totalvalue) / 100),
+      orderNumber: item?.refordernumber ?? '<Not-Available>',
+      createdDate: item?.created_at
+        ? moment(item?.created_at).format('Do MMM, YYYY')
+        : '-',
+      cfaName: item?.cfaname ?? '-',
+      salesrepName: item?.salesteammembername ?? '-',
+      totalSku: item?.skucount ?? '-',
+      totalOrderValue: item?.netordervalue ?? '-',
     }));
   };
 

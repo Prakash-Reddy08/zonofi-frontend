@@ -1,12 +1,11 @@
 import { ChatActionType, colors, isWeb } from '@zonofi/common';
 import {
-  getCurrentChannel,
-  useAppSelector,
   useGetLoggedInUserType,
   getUserData,
   store,
   dispatch,
   updateChatActionDrawer,
+  getAllChannelsAndThreads,
 } from '@zonofi/seller-rtk-store';
 
 export type ChatActions =
@@ -35,6 +34,7 @@ interface ChatActionOptions {
 }
 
 interface ChatActionsProps {
+  channelId: string;
   inputDisabled?: boolean;
   actionEvents: Partial<Record<ChatActions, () => void>>;
   onCustomerLocked?: () => void;
@@ -44,6 +44,7 @@ export const useGetChatActions = (
   props: ChatActionsProps
 ): ChatActionOptions[] => {
   const {
+    channelId,
     inputDisabled = false,
     actionEvents,
     onCustomerLocked = () => {},
@@ -51,7 +52,7 @@ export const useGetChatActions = (
   const loggedInUser = useGetLoggedInUserType();
   const user = getUserData(store.getState());
   const isMember = user?.workspaceRoles?.[0] === 'member';
-  const currentChannel = useAppSelector(getCurrentChannel);
+  const currentChannel = getAllChannelsAndThreads(store.getState())[channelId];
   const { type, customerId = '', isLockedCustomer } = currentChannel || {};
   const isChannel = !type?.includes('TH');
 

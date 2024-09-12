@@ -1,7 +1,10 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import {
   BulkImportDataRecord,
+  BulkRecordMappingStatus,
+  ERPMappingSuggested,
   ErrorVariants,
+  PaymentList,
   dispatch,
   getAppliedFilters,
   getSearchKey,
@@ -12,7 +15,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ERPDataSyncLedgerConfig } from '../configs/ledger';
-import { MappingStatusTag } from '../common';
+import { DropDown, MappingStatusTag, TextPair } from '../common';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
 import { useSearchParams } from 'react-router-dom';
@@ -26,9 +29,26 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
 
   const [pageSize, setPageSize] = useState(20);
   const [pageNo, setPageNo] = useState(1);
+  const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
   const [editedRecords, setEditedRecords] = useState<
     Record<string, BulkImportDataRecord>
   >({});
+  const [openPaymentListDrawer, setOpenPaymentListDrawer] = useState<{
+    open: boolean;
+    editingRecord: BulkImportDataRecord;
+  }>({
+    open: false,
+    editingRecord: null,
+  });
+  const [originalStatuses, setOriginalStatuses] = useState<
+    Record<
+      string,
+      {
+        status: BulkRecordMappingStatus;
+        criteria: string;
+      }
+    >
+  >();
 
   const [getLedgerPreviewAPI, getLedgerPreviewAPIResponse] =
     useLazyGetBulkImportDataQuery();
@@ -45,8 +65,16 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
       uploadBatchId,
       body: Object.keys(editedRecords)?.map((key) => {
         const value = editedRecords[key];
+        const mapping_status =
+          value?.mapping_status === 'NEW'
+            ? 'MANUALLY_MAPPED'
+            : value?.mapping_status;
         return {
           id: value?.id,
+          transactionReferenceCode: value?.transactionReferenceCode,
+          mapping_status: mapping_status,
+          mapping_criteria: value?.mapping_criteria,
+          mapping_selected: value?.mapping_selected,
           toBeProcessed: value?.toBeProcessed,
         };
       }),
@@ -57,9 +85,9 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
   };
 
   const verifyAndUpdate = (editedRecord: BulkImportDataRecord) => {
-    const originalRecord = getLedgerPreviewAPIResponse?.data?.records?.filter(
+    const originalRecord = getLedgerPreviewAPIResponse?.data?.records?.find(
       (i) => i?.id === editedRecord?.id
-    )?.[0];
+    );
     const isEdited =
       originalRecord?.toBeProcessed !== editedRecord?.toBeProcessed ||
       originalRecord?.mapping_selected !== editedRecord?.mapping_selected ||
@@ -79,10 +107,125 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
     }
   };
 
+  const onSelectLedger = (selectedLedger: PaymentList) => {
+    let temp = { ...openPaymentListDrawer?.editingRecord };
+
+    const newSuggestedLedger = {
+      customer_name: selectedLedger?.customerName,
+      transactionReferenceCode: selectedLedger?.paymentRefCode,
+      transaction_Amount: selectedLedger?.amountPaid,
+    };
+    temp = {
+      ...temp,
+      original_mapping_status: temp?.mapping_status,
+      mapping_status: 'MAPPING_FOUND',
+      mapping_criteria: {
+        criteria: null,
+      },
+      mapping_selected: selectedLedger?.paymentRefCode?.toString(),
+      mapping_suggested: [
+        ...(temp?.mapping_suggested || []),
+        { ...newSuggestedLedger },
+      ],
+    };
+
+    verifyAndUpdate(temp);
+
+    setOpenPaymentListDrawer({
+      open: false,
+      editingRecord: null,
+    });
+  };
+
+  const onSelectCreateNew = (recordToUpdate: BulkImportDataRecord) => {
+    let temp = recordToUpdate;
+    temp = {
+      ...temp,
+      original_mapping_status: temp?.mapping_status,
+      mapping_selected: null,
+      mapping_criteria: {
+        criteria: 'NEW',
+      },
+      mapping_status: 'NEW',
+    };
+    verifyAndUpdate(temp);
+  };
+
+  const onSelectRecommendedPayment = (
+    selectedPaymentId: string,
+    recordToUpdateTo: BulkImportDataRecord
+  ) => {
+    let temp = recordToUpdateTo;
+    temp = {
+      ...temp,
+      original_mapping_status: temp?.mapping_status,
+      mapping_selected: selectedPaymentId,
+      mapping_criteria: {
+        criteria: originalStatuses[recordToUpdateTo?.id]?.criteria,
+      },
+      mapping_status: originalStatuses[recordToUpdateTo?.id]?.status,
+    };
+    verifyAndUpdate(temp);
+  };
+
   const toggleSelection = (item: BulkImportDataRecord) => {
     let temp = { ...item };
     temp = { ...temp, toBeProcessed: !item?.toBeProcessed };
     verifyAndUpdate(temp);
+  };
+
+  const getMappingBasedOnText = (key: string) => {
+    const getKey = () => {
+      let res = key
+        ?.split(',')
+        ?.map((i) => {
+          switch (i?.replace(/ /g, '')) {
+            case 'AMOUNT':
+              return 'Amount';
+            case 'CUSTOMER_NAME':
+              return 'Customer Name';
+            case 'REFERENCE_TRANSACTION_NUMBER':
+              return 'Transaction Reference No.';
+            case 'BANK_TRANSACTION_ID':
+              return 'Bank Transaction ID';
+            default:
+              return '';
+          }
+        })
+        ?.join(' & ');
+      return res;
+    };
+
+    if (!key) {
+      return <></>;
+    }
+
+    if (key === 'NEW') {
+      return (
+        <span
+          style={{
+            color: '#414854',
+            fontSize: 12,
+            ...theme.fontConfig.italic,
+          }}
+        >
+          This will be added as new Payment
+        </span>
+      );
+    }
+
+    return (
+      <span
+        style={{
+          color: '#414854',
+          fontSize: 12,
+          ...theme.fontConfig.italic,
+        }}
+      >
+        Mapping based on{' '}
+        <span style={theme.fontConfig.semiBoldItalic}>{getKey()}</span>
+      </span>
+    );
   };
 
   const renderCheckbox = (item: any) => {
@@ -104,6 +247,76 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
     );
   };
 
+  const getPaymentDetails = (
+    item: BulkImportDataRecord,
+    isMapped: boolean,
+    mappedTo: ERPMappingSuggested
+  ) => {
+    return (
+      <div className="erp-title-with-dropdown">
+        <span style={{ ...theme.fontConfig.semiBold, fontSize: '14px' }}>
+          {item?.transactionReferenceCode}
+        </span>
+        <DropDown
+          master="Ledgers"
+          disabled={
+            erpBatchStatus === 'COMPLETED' ||
+            item?.mapping_status === 'EXISTING'
+          }
+          selectedValue={
+            isMapped
+              ? mappedTo?.transactionReferenceCode
+              : item?.mapping_status === 'NEW'
+              ? 'Create as New Ledger'
+              : 'Add as new or select existing ledger'
+          }
+          selectedValueStyle={
+            (erpBatchStatus === 'COMPLETED' && {
+              color: '#5d5d5d',
+            }) ||
+            (!isMapped &&
+              item?.mapping_status !== 'NEW' && {
+                color: '#758195',
+              })
+          }
+          onSelectOption={(option) => {
+            onSelectRecommendedPayment(option?.text1, item);
+          }}
+          hideAvatar={true}
+          showCreateNew={true}
+          showViewAll={true}
+          onClickCreateNew={() => {
+            onSelectCreateNew(item);
+          }}
+          onClickViewAll={() => {
+            setOpenPaymentListDrawer({
+              open: true,
+              editingRecord: item,
+            });
+          }}
+          options={
+            (item?.mapping_suggested &&
+              item?.mapping_suggested
+                ?.filter(
+                  (i) =>
+                    i?.transactionReferenceCode?.toString() !==
+                    item?.mapping_selected
+                )
+                ?.map((option) => ({
+                  id: option?.transactionReferenceCode?.toString(),
+                  text1: option?.transactionReferenceCode ?? '-',
+                  text2:
+                    `Amt: ${getFormattedAmount(option?.transaction_Amount)}` ??
+                    '-',
+                }))) ||
+            []
+          }
+          optionsCustomClass="drop-down-option-item-column"
+        />
+      </div>
+    );
+  };
+
   const columns = useReactTableCell(
     ERPDataSyncLedgerConfig,
     () => {},
@@ -114,24 +327,63 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
 
   const getColumnData = () => {
     return getLedgerPreviewAPIResponse?.data?.records?.map((item, index) => {
+      let isMapped = false;
+      let mappedTo: ERPMappingSuggested = null;
       let isEdited = editedRecords?.[item?.id];
 
       if (isEdited) {
         item = editedRecords[item?.id];
       }
 
+      if (item?.mapping_selected && item?.mapping_selected?.length !== 0) {
+        isMapped = true;
+        mappedTo = item?.mapping_suggested?.filter(
+          (i) => i?.transactionReferenceCode === item?.mapping_selected
+        )?.[0];
+      }
+
       return {
-        sNo: index + 1,
+        sNo: getLedgerPreviewAPIResponse?.data?.startRecord + index,
         updateData: renderCheckbox(item),
         paymentId: item?.docNumber,
+        transactionRefNo: getPaymentDetails(item, isMapped, mappedTo),
         paymentDate: item?.transactionDate,
-        customerName: item?.customerFirmName,
+        customerName: (
+          <TextPair
+            firstText={item?.customerFirmName}
+            secondText={isMapped ? mappedTo?.customer_name : 'N/A'}
+          />
+        ),
         transactionType: item?.transactionType,
-        amountPaid: getFormattedAmount(Number(item?.transactionAmount)),
-        transactionRefNo: item?.transactionReferenceCode,
-        noOfInvoices: '-',
+        amountPaid: (
+          <TextPair
+            firstText={getFormattedAmount(Number(item?.transactionAmount))}
+            secondText={
+              isMapped
+                ? getFormattedAmount(mappedTo?.transaction_Amount)
+                : 'N/A'
+            }
+          />
+        ),
+        instrumentNo: (
+          <TextPair
+            firstText={item?.instrumentNumber ?? '-'}
+            secondText={'N/A'}
+          />
+        ),
+        bankReferenceNo: (
+          <TextPair firstText={item?.bankReference ?? '-'} secondText={'N/A'} />
+        ),
         mappingStatus: (
-          <MappingStatusTag status={item?.mapping_status} entity="LEDGER" />
+          <MappingStatusTag
+            status={
+              item?.mapping_status === 'MAPPING_NOT_FOUND'
+                ? 'NEW'
+                : item?.mapping_status
+            }
+            entity="LEDGER"
+            subText={getMappingBasedOnText(item?.mapping_criteria?.criteria)}
+          />
         ),
       };
     });
@@ -229,5 +481,10 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
     isModalBtnDisable,
     onConfirm,
     updateRecordAPIResponse,
+    openConfirmationModal,
+    openPaymentListDrawer,
+    setOpenConfirmationModal,
+    setOpenPaymentListDrawer,
+    onSelectLedger,
   };
 };
