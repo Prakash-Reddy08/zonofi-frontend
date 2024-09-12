@@ -142,14 +142,14 @@ export interface CustomersByOrderValueRequest {
   cfaId?: string;
 }
 
-export interface CustomerByOrderValue {
+export interface CustomerByOrderValuee {
   customerName: string;
   totalValue: string;
   totalOrders?: string;
   companyName: string;
 }
 export interface CustomersByOrderValueResponse {
-  data: CustomerByOrderValue[];
+  data: CustomerByOrderValuee[];
   updatedAt: string;
 }
 
