@@ -40,7 +40,7 @@ export const AssignTeamMembersList: React.FC = () => {
     AssignedCustomer[]
   >([]);
   const [pageNo, setPageNo] = useState(1);
-    const [customerSearchText, setCustomerSearchText] = useState('');
+  const [customerSearchText, setCustomerSearchText] = useState('');
 
   const [hasMoreCustomers, setHasMoreCustomers] = useState(true);
   const [customerData, setCustomerData] = useState<AssignedCustomer[]>([]);
@@ -242,7 +242,7 @@ export const AssignTeamMembersList: React.FC = () => {
   //   }, [syncGroupsResponse]);
 
   return (
-    <div className="sync-wapp-groups-main">
+    <div className="assign-team-member-main">
       <AssignTeamMembersHeader
         isLoading={false}
         selectedTeamMember={{
@@ -253,7 +253,7 @@ export const AssignTeamMembersList: React.FC = () => {
         customerSearchText={customerSearchText}
         setCustomerSearchText={setCustomerSearchText}
       />
-      <div className="sync-wapp-groups-main-content">
+      <div className="assign-team-member-main-content">
         <AssignTeamMembersListLeft
           salesMembers={
             teamMembersResponse?.data?.filter(
@@ -275,7 +275,7 @@ export const AssignTeamMembersList: React.FC = () => {
             setSelectedTeamMember(tm);
           }}
         />
-        <div className="sync-wapp-groups-details">
+        <div className="assign-team-member-details">
           {/* {fetchWhatsAppSyncPreviewResponse?.isFetching ||
           fetchWhatsAppSyncPreviewResponse?.isLoading ? (
             <TableSkeleton columnCount={3} />
@@ -300,7 +300,10 @@ export const AssignTeamMembersList: React.FC = () => {
             handleLoadMoreCustomers={() => {
               fetchCustomers();
             }}
-            isFetchingCustomers={fetchCustomerListResponse?.isLoading}
+            isFetchingCustomers={
+              fetchCustomerListResponse?.isLoading ||
+              fetchCustomerListResponse?.isFetching
+            }
             fetchCustomersResponseData={fetchCustomerListResponse?.data}
             hasMoreCustomers={hasMoreCustomers}
             //@ts-ignore

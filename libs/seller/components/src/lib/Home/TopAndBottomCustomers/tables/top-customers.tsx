@@ -8,7 +8,7 @@ import {
   getWorkspaceId,
   useAppSelector,
   useTopCustomersByOrderValueMutation,
-  CustomersByOrderValueResponse,
+  CustomerByOrderValue,
   useGetLoggedInUserType,
   getUserData,
 } from '@zonofi/seller-rtk-store';
@@ -41,7 +41,7 @@ export const TopCustomers: React.FC<{
     },
   };
 
-  const getRowCellDataMap = (data: CustomersByOrderValueResponse[]) => {
+  const getRowCellDataMap = (data: CustomerByOrderValue[]) => {
     return data?.map((item) => {
       return {
         customerName: (
@@ -104,7 +104,9 @@ export const TopCustomers: React.FC<{
       ) : (
         <AllInclusiveTable
           columns={columns}
-          data={getRowCellDataMap(customerByOrderValueResponse?.data?.data ?? [])}
+          data={getRowCellDataMap(
+            customerByOrderValueResponse?.data?.data ?? []
+          )}
         />
       )}
     </HomeCard>

@@ -8,9 +8,9 @@ import {
   getWorkspaceId,
   useAppSelector,
   useBottomCustomersByOrderValueMutation,
-  CustomersByOrderValueResponse,
   useGetLoggedInUserType,
   getUserData,
+  CustomerByOrderValue,
 } from '@zonofi/seller-rtk-store';
 import { getCalculatedAmount } from '@zonofi/common';
 
@@ -40,7 +40,7 @@ export const BottomCustomers: React.FC<{
     },
   };
 
-  const getRowCellDataMap = (data: CustomersByOrderValueResponse[]) => {
+  const getRowCellDataMap = (data: CustomerByOrderValue[]) => {
     return data?.map((item) => {
       return {
         customerName: (

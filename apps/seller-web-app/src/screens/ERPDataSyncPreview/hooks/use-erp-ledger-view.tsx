@@ -108,7 +108,6 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
   };
 
   const onSelectLedger = (selectedLedger: PaymentList) => {
-
     let temp = { ...openPaymentListDrawer?.editingRecord };
 
     const newSuggestedLedger = {
@@ -187,6 +186,8 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
               return 'Customer Name';
             case 'REFERENCE_TRANSACTION_NUMBER':
               return 'Transaction Reference No.';
+            case 'BANK_TRANSACTION_ID':
+              return 'Bank Transaction ID';
             default:
               return '';
           }
@@ -364,7 +365,15 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
             }
           />
         ),
-        noOfInvoices: '-',
+        instrumentNo: (
+          <TextPair
+            firstText={item?.instrumentNumber ?? '-'}
+            secondText={'N/A'}
+          />
+        ),
+        bankReferenceNo: (
+          <TextPair firstText={item?.bankReference ?? '-'} secondText={'N/A'} />
+        ),
         mappingStatus: (
           <MappingStatusTag
             status={
