@@ -50,7 +50,7 @@ export interface BulkImportDataResponse {
   notProcessedRecords: number;
   failedRecords: number;
   successfulRecords: number;
-  status: string;
+  status: BulkImportStatus;
   entity: string;
   companyCode: string;
   workspaceId: string;

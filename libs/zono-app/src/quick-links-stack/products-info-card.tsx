@@ -43,6 +43,7 @@ interface ProductsInfoCardProps {
   screen?: string;
   onProductItemPress?: (item: ProductVariants) => void;
   requiredThirdSection?: React.ReactNode;
+  cfaId?: string;
 }
 const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   item,
@@ -59,6 +60,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   screen = '',
   onProductItemPress,
   requiredThirdSection,
+  cfaId: currentCfaId,
 }) => {
   const CategoryList = useAppSelector(getCategoriesList);
   const allSelectedItems = useAppSelector(getAllSelectedItems);
