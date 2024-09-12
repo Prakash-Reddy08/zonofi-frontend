@@ -1,4 +1,4 @@
-.sync-wapp-groups-root {
+.assign-team-member-root {
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -9,18 +9,18 @@
   overflow: hidden;
 }
 
-.sync-wapp-groups-header {
+.assign-team-member-header {
   display: flex;
   justify-content: space-between;
 }
 
-.sync-wapp-groups-close {
+.assign-team-member-close {
   min-width: 0 !important;
   padding: 5px !important;
   border-radius: 20px !important;
 }
 
-.sync-wapp-groups-main {
+.assign-team-member-main {
   display: flex;
   flex-direction: column;
   background-color: #fff;
@@ -30,7 +30,7 @@
   overflow: hidden;
 }
 
-.sync-wapp-groups-steps-main {
+.assign-team-member-steps-main {
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -43,11 +43,11 @@
   gap: 20px;
 }
 
-.sync-wapp-groups-main-header {
+.assign-team-member-main-header {
   display: flex;
 }
 
-.sync-wapp-groups-list-header {
+.assign-team-member-list-header {
   display: flex;
   flex-direction: column;
   width: 20%;
@@ -57,12 +57,12 @@
   padding-bottom: 15px;
 }
 
-.sync-wapp-groups-list-header-text {
+.assign-team-member-list-header-text {
   padding-left: 15px;
   padding-right: 15px;
 }
 
-.sync-wapp-groups-details-header {
+.assign-team-member-details-header {
   display: flex;
   flex: 1;
   border-bottom: 1px solid #dfe0e0;
@@ -70,17 +70,17 @@
   padding: 15px;
 }
 
-.sync-wapp-groups-details-title {
+.assign-team-member-details-title {
   display: flex;
   gap: 10px;
 }
 
-.sync-wapp-groups-details-title-name {
+.assign-team-member-details-title-name {
   display: flex;
   flex-direction: column;
 }
 
-.sync-wapp-groups-details-title-status {
+.assign-team-member-details-title-status {
   color: #6e6e6e;
   font-size: 12px;
   gap: 5px;
@@ -88,13 +88,13 @@
   align-items: center;
 }
 
-.sync-wapp-groups-main-content {
+.assign-team-member-main-content {
   display: flex;
   flex: 1;
   overflow: hidden;
 }
 
-.sync-wapp-groups-list {
+.assign-team-member-list {
   display: flex;
   flex-direction: column;
   width: 20%;
@@ -103,30 +103,30 @@
   overflow: auto;
 }
 
-.sync-wapp-groups-section {
+.assign-team-member-section {
   display: flex;
   flex-direction: column;
 }
 
-.sync-wapp-groups-heading {
+.assign-team-member-heading {
   font-size: 12px;
   color: #6e6e6e;
   padding: 15px;
   padding-bottom: 10px;
 }
 
-.sync-wapp-groups-details {
+.assign-team-member-details {
   flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  overflow: hidden;
 }
 
-.sync-wapp-groups-list-item:hover {
-background: #E0F2FF 0% 0% no-repeat padding-box;}
+.assign-team-member-list-item:hover {
+  background: #e0f2ff 0% 0% no-repeat padding-box;
+}
 
-
-.sync-wapp-groups-list-item {
+.assign-team-member-list-item {
   display: flex;
   cursor: pointer;
   gap: 10px;
@@ -135,10 +135,10 @@ background: #E0F2FF 0% 0% no-repeat padding-box;}
 }
 
 .selected-group {
-background: #E0F2FF 0% 0% no-repeat padding-box;}
+  background: #e0f2ff 0% 0% no-repeat padding-box;
+}
 
-
-.sync-wapp-groups-list-item-name {
+.assign-team-member-list-item-name {
   font-size: 16px;
 }
 
@@ -191,13 +191,13 @@ background: #E0F2FF 0% 0% no-repeat padding-box;}
   display: inline-block;
 }
 
-.sync-wapp-groups-steps {
+.assign-team-member-steps {
   display: flex;
   flex-direction: column;
   justify-content: center;
   gap: 12px;
 }
 
-.sync-wapp-groups-steps-icon {
+.assign-team-member-steps-icon {
   width: 350px;
 }
