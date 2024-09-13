@@ -42,9 +42,9 @@ export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
       setIsLoading(true);
       if (!isSubChannel) {
         dispatch(updateCurrentChannel(channelId));
-        dispatch(updateUnreadMessageCount({ [channelId]: { count: 0 } }));
-        updateLastVisitTimetoken(pubnub, channelId);
       }
+      dispatch(updateUnreadMessageCount({ [channelId]: { count: 0 } }));
+      updateLastVisitTimetoken(pubnub, channelId);
       fetch({
         channelId,
         workspaceId,

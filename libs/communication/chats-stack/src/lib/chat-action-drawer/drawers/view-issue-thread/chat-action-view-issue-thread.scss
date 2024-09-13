@@ -2,42 +2,42 @@
   display: flex;
   flex-direction: column;
   flex: 1;
-}
 
-.chat-action-view-issue-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 16px;
-  border-bottom: 1px solid #efefef;
-}
+  &-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-bottom: 1px solid #efefef;
+  }
 
-.chat-action-view-issue-channel-info {
-  display: flex;
-  flex-direction: column;
-}
+  &-channel-info {
+    display: flex;
+    flex-direction: column;
+  }
 
-.chat-action-view-issue-channel-name {
-  font-size: 14px;
+  &-channel-name {
+    font-size: 14px;
 
-  white-space: nowrap;
-  display: inline-block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  width: 450px;
-}
+    white-space: nowrap;
+    display: inline-block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    width: 450px;
+  }
 
-.chat-action-view-issue-channel-created {
-  font-size: 12px;
-  color: #808285;
-}
+  &-channel-created {
+    font-size: 12px;
+    color: #808285;
+  }
 
-.chat-action-view-issue-header-close {
-  cursor: pointer;
-}
+  &-header-close {
+    cursor: pointer;
+  }
 
-.chat-action-view-issue-conversation {
-  background-repeat: repeat;
-  background-color: #fcf9f3;
-  overflow: hidden;
+  &-conversation {
+    background-repeat: repeat;
+    background-color: #fcf9f3;
+    overflow: hidden;
+  }
 }

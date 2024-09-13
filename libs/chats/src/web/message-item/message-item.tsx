@@ -13,7 +13,6 @@ import './message-item.scss';
 import { ChatActionType, displayDateTime, theme } from '@zonofi/common';
 import { isUndefined } from 'lodash';
 import { dispatch, updateChatActionDrawer } from '@zonofi/seller-rtk-store';
-import { CustomSvg } from '@zonofi/shared';
 import { ChatSVGS } from '../../common/assets/svgs';
 
 const ACTION_ITEM_HEIGHT = 36;
@@ -131,13 +130,11 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
                   connectedThread?.latestMessageTimeToken || '0'
                 )}`}
               </span>
-              <div
+              <ChatSVGS.Redirect
                 onClick={() => {
                   navigateToIssueThread(connectedThread?.threadId || '');
                 }}
-              >
-                <CustomSvg colors={{}} svg={ChatSVGS.Redirect} />
-              </div>
+              />
             </div>
           )}
         </div>
