@@ -108,6 +108,7 @@ export const useGetChatActions = (
       onPress: () => actionPress(ChatActionType.CREATE_DISPATCH_NOTES),
       color: colors.lavender,
       disabled: isMember,
+      hide: false,
     },
     uploadInvoice: {
       title: 'Upload Invoice',
