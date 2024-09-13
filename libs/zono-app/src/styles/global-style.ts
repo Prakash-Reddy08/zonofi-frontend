@@ -1343,6 +1343,9 @@ export const globalStyles = StyleSheet.create({
   height35: {
     height: 35,
   },
+  height40: {
+    height: 40,
+  },
   height50: {
     height: 50,
   },

@@ -36,7 +36,7 @@ export const divisionApi = Api.injectEndpoints({
           method: 'GET',
         };
       },
-      async onQueryStarted(id, { dispatch, queryFulfilled }) {
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;
           dispatch(updateDivisionData(data));

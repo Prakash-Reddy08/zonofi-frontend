@@ -1,4 +1,4 @@
-import { TextInput, TouchableOpacity, View } from 'react-native';
+import { ColorValue, TextInput, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { dispatch, updateSearchKey } from '@zonofi/seller-rtk-store';
@@ -24,9 +24,11 @@ interface SearchBarProps {
   showTag?: boolean;
   tagText?: string;
   placeholderTextColor?: string;
+  iconColor?: ColorValue;
+  ICON_SIZE?: number;
+  autoFocus?: boolean;
 }
 
-const ICON_SIZE = 18;
 export const SearchBar: React.FC<SearchBarProps> = ({
   placeholder,
   placeHolderStyle = [globalStyles.ttHovesMedium14],
@@ -41,10 +43,15 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   showTag = false,
   tagText = '',
   placeholderTextColor,
+  iconColor,
+  ICON_SIZE = 18,
+  autoFocus = true,
 }) => {
   const textInputRef = React.useRef<TextInput>(null);
   React.useEffect(() => {
-    textInputRef?.current?.focus();
+    if (autoFocus) {
+      textInputRef?.current?.focus();
+    }
   }, []);
 
   useFocusEffect(
@@ -102,7 +109,11 @@ export const SearchBar: React.FC<SearchBarProps> = ({
                 placeholderTextColor || colors['lightTheme'].textSecondaryGRey
               }
               size={ICON_SIZE}
-              style={[globalStyles.mL2, globalStyles.mR4]}
+              style={[
+                globalStyles.mL2,
+                globalStyles.mR4,
+                { color: iconColor || colors['lightTheme'].textSecondaryGRey },
+              ]}
             />
           )}
           <TextInput
@@ -118,7 +129,6 @@ export const SearchBar: React.FC<SearchBarProps> = ({
               globalStyles.flex1,
               { color: colors['lightTheme'].black },
             ]}
-            autoFocus={true}
             onChangeText={onChangeTextHandler}
           />
           {crossIcon && value && (
