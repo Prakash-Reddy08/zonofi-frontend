@@ -20,6 +20,7 @@ import {
   PriceListSearchRequest,
   PriceListSearchResponse,
 } from './model';
+import { updatePriceListSearchData } from './slice';
 
 export const priceListApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -46,6 +47,14 @@ export const priceListApi = Api.injectEndpoints({
           method: 'POST',
           body: priceListRequest,
         };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          dispatch(updatePriceListSearchData(data));
+        } catch (err) {
+          console.log(err, 'dispatchErr');
+        }
       },
     }),
     productPriceList: builder.mutation<
@@ -242,5 +251,5 @@ export const {
   useLazyGetPriceListQuery,
   useLazyValidatePriceListQuery,
   useUpdatePriceListMutation,
-  usePriceListSearchMutation
+  usePriceListSearchMutation,
 } = priceListApi;

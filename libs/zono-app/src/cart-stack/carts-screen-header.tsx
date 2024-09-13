@@ -23,7 +23,7 @@ export const CartsScreenHeader: React.FC<CartsScreenHeaderProps> = ({
     >
       <Text
         style={[
-          globalStyles.poppinSemiBold18,
+          globalStyles.ttHovesDemiBold18,
           { color: colors['lightTheme'].textTertiary },
         ]}
       >

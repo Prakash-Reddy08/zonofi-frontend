@@ -44,7 +44,7 @@ export const DownloadView: React.FC<DownloadViewProps> = (props) => {
         </TouchableOpacity>
         <Text
           style={[
-            globalStyles.poppinSemiBold18,
+            globalStyles.ttHovesDemiBold18,
             {
               color: colors['lightTheme'].textPrimary,
               right: ACTUAL_WIDTH / 2 - 126,

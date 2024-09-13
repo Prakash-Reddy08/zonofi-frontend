@@ -23,7 +23,7 @@ export const SalesTag: React.FC<SalesTagProps> = ({ text }) => {
       <Icon name="sun" type="octicon" color="red" size={8} />
       <Text
         style={[
-          globalStyles.poppinSemiBold8,
+          globalStyles.ttHovesDemiBold8,
           globalStyles.mL4,
           { color: colors['lightTheme'].textPrimary },
         ]}

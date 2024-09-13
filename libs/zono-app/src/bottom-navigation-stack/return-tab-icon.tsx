@@ -23,7 +23,7 @@ export const ReturnTabIcon: React.FC<ReturnTabIconProps> = ({
       />
       <Text
         style={[
-          globalStyles.poppinMedium10,
+          globalStyles.ttHovesMedium10,
           globalStyles.mT2,
           {
             color: isFocused

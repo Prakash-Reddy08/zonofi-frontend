@@ -105,18 +105,18 @@ export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
           <LedgerEntry
             amount={getFormattedAmount(legderData.totalOrderValue)}
             entry={Strings.TOTAL_ORDER_VAL}
-            amountStyle={[globalStyles.poppinMedium14]}
+            amountStyle={[globalStyles.ttHovesMedium14]}
             entryFontStyle={[
-              globalStyles.poppinMedium14,
+              globalStyles.ttHovesMedium14,
               { color: colors['lightTheme'].textPrimary },
             ]}
           />
           <LedgerEntry
             amount={getFormattedAmount(legderData.schemeSavings)}
             entry={Strings.SCHEME_SAV}
-            amountStyle={[globalStyles.poppinRegular14]}
+            amountStyle={[globalStyles.ttHovesRegular14]}
             entryFontStyle={[
-              globalStyles.poppinMedium14,
+              globalStyles.ttHovesMedium14,
               { color: colors['lightTheme'].textPrimary },
             ]}
             credit
@@ -124,9 +124,9 @@ export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
           <LedgerEntry
             amount={getFormattedAmount(legderData.grossOrderValue)}
             entry={Strings.GROSS_ORD_VAL}
-            amountStyle={[globalStyles.poppinSemiBold14]}
+            amountStyle={[globalStyles.ttHovesDemiBold14]}
             entryFontStyle={[
-              globalStyles.poppinMedium14,
+              globalStyles.ttHovesMedium14,
               { color: colors['lightTheme'].textPrimary },
             ]}
             equal
@@ -135,9 +135,9 @@ export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
           <LedgerEntry
             amount={getFormattedAmount(legderData.tax)}
             entry={Strings.TAX}
-            amountStyle={[globalStyles.poppinMedium14]}
+            amountStyle={[globalStyles.ttHovesMedium14]}
             entryFontStyle={[
-              globalStyles.poppinMedium14,
+              globalStyles.ttHovesMedium14,
               { color: colors['lightTheme'].textPrimary },
             ]}
           />
@@ -189,7 +189,7 @@ const CheckoutButton: React.FC<CheckoutButtonProps> = ({ onPress }) => {
       ]}
       gradientColor={Object.values(colors['lightTheme'].shadowGreenGradient)}
       textStyle={[
-        globalStyles.poppinBold16,
+        globalStyles.ttHovesBold16,
         globalStyles.textAlignCenter,
         { color: colors['lightTheme'].textTertiary },
       ]}
