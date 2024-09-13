@@ -56,7 +56,7 @@ export const Ledger: React.FC<LedgerProps> = ({
             fontSize: 16,
           }}
           left={['heading']}
-          right={['search', 'filter', 'break', 'pagination']}
+          right={['search', 'break', 'pagination']}
           pagination={{
             startRecord: getLedgerPreviewAPIResponse?.data?.startRecord ?? 0,
             endRecord: getLedgerPreviewAPIResponse?.data?.endRecord ?? 0,
