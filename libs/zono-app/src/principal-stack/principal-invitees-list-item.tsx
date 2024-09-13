@@ -87,7 +87,7 @@ export const PrincipalInviteesListItem: React.FC<
     return (
       <Text
         style={[
-          globalStyles.poppinMedium14,
+          globalStyles.ttHovesMedium14,
           globalStyles.mT12,
           globalStyles.mH20,
           globalStyles.pB10,
@@ -177,7 +177,7 @@ const InviteListTouchableItem: React.FC<InviteListTouchableItemProps> = ({
           <View style={[globalStyles.flexColumn]}>
             <Text
               style={[
-                globalStyles.poppinSemiBold16,
+                globalStyles.ttHovesDemiBold16,
 
                 {
                   color: colors['lightTheme'].textPrimary,
@@ -188,7 +188,7 @@ const InviteListTouchableItem: React.FC<InviteListTouchableItemProps> = ({
             </Text>
             <Text
               style={[
-                globalStyles.poppinMedium12,
+                globalStyles.ttHovesMedium12,
                 { color: colors['lightTheme'].grey87Opacity },
               ]}
             >

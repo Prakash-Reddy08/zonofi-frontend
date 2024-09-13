@@ -24,7 +24,7 @@ export const ComingSoonPlaceholder: React.FC<ComingSoonPlaceholderProps> = ({
       <SVGS.Rocket />
       <Text
         style={[
-          globalStyles.poppinSemiBold14,
+          globalStyles.ttHovesDemiBold14,
           globalStyles.mT6,
           globalStyles.textAlignCenter,
           { color: colors['lightTheme'].textPrimary },
@@ -34,7 +34,7 @@ export const ComingSoonPlaceholder: React.FC<ComingSoonPlaceholderProps> = ({
       </Text>
       <Text
         style={[
-          globalStyles.poppinRegular14,
+          globalStyles.ttHovesRegular14,
           globalStyles.textAlignCenter,
           { color: colors['lightTheme'].textPrimary },
         ]}

@@ -25,14 +25,18 @@ import { useAppSelector, getCurrentChannelId } from '@zonofi/seller-rtk-store';
 interface MessageInputWebProps extends MessageInputProps {
   handleUploadMedia: (onSuccess: (files: FileUploadOutput[]) => void) => void;
   onCustomerLocked: () => void;
+  channelId?: string;
+  showChatActionMenu?: boolean;
 }
 
 export const MessageInput: React.FC<MessageInputWebProps> = ({
   hidden,
   handleUploadMedia,
   onCustomerLocked,
+  channelId: subChannelId,
+  showChatActionMenu = true,
 }) => {
-  const channelId = useAppSelector(getCurrentChannelId);
+  const channelId = subChannelId || useAppSelector(getCurrentChannelId);
 
   const {
     disabled,
@@ -125,17 +129,19 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
       className={`msg-input-root ${hidden ? 'msg-input-root__hidden' : ''}`}
       style={{ background: theme.chat.input.container }}
     >
-      <ReplyTo />
+      <ReplyTo channelId={channelId} />
       <div
         className="chat-flexRowAlCenter msg-input"
         style={{
           alignItems: !isMultiline ? 'center' : 'flex-start',
         }}
       >
-        <ChatActionsMenu
-          onUploadMedia={onUploadMedia}
-          onCustomerLocked={onCustomerLocked}
-        />
+        {showChatActionMenu && (
+          <ChatActionsMenu
+            onUploadMedia={onUploadMedia}
+            onCustomerLocked={onCustomerLocked}
+          />
+        )}
         <div className={`wrapper ${disabled ? 'wrapper__disabled' : ''}`}>
           <div
             className="input comms-font-size-regular"

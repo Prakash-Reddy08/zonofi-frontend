@@ -364,7 +364,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               >
                 <Text
                   style={[
-                    globalStyles.poppinSemiBold14,
+                    globalStyles.ttHovesDemiBold14,
                     { color: colors['lightTheme'].brandiesBlue },
                   ]}
                 >
