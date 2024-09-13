@@ -79,7 +79,7 @@ export const FeedsModal = forwardRef(
           >
             <Text
               style={[
-                globalStyles.poppinSemiBold18,
+                globalStyles.ttHovesDemiBold18,
                 { color: colors['lightTheme'].textPrimary },
               ]}
             >
@@ -89,7 +89,7 @@ export const FeedsModal = forwardRef(
               <TouchableOpacity onPress={markAllAsRead}>
                 <Text
                   style={[
-                    globalStyles.poppinSemiBold14,
+                    globalStyles.ttHovesDemiBold14,
                     { color: colors['lightTheme'].brandiesBlue },
                   ]}
                 >

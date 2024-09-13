@@ -58,7 +58,7 @@ export const CongratulationsCartModal = forwardRef(
           >
             <Text
               style={[
-                globalStyles.poppinBold20,
+                globalStyles.ttHovesBold20,
                 { color: colors['lightTheme'].textPrimary },
               ]}
             >
@@ -68,7 +68,7 @@ export const CongratulationsCartModal = forwardRef(
             </Text>
             <Text
               style={[
-                globalStyles.poppinMedium14,
+                globalStyles.ttHovesMedium14,
                 globalStyles.textAlignCenter,
                 { color: colors['lightTheme'].grey },
               ]}
@@ -95,7 +95,7 @@ export const CongratulationsCartModal = forwardRef(
             >
               <Text
                 style={[
-                  globalStyles.poppinBold16,
+                  globalStyles.ttHovesBold16,
                   { color: colors['lightTheme'].primary },
                 ]}
               >

@@ -230,7 +230,7 @@ export const StatusHistoryModalView: React.FC<StatusHistoryModalViewProps> = ({
         </TouchableOpacity>
         <Text
           style={[
-            globalStyles.poppinSemiBold18,
+            globalStyles.ttHovesDemiBold18,
             globalStyles.alignSelfCenter,
             { color: colors['lightTheme'].textPrimary },
           ]}

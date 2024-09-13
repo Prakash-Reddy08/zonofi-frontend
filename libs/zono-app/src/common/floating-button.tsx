@@ -51,7 +51,7 @@ export const FloatingButton: React.FC<FloatingButtonProps> = ({
         <Text
           style={[
             titleStyle,
-            globalStyles.poppinMedium18,
+            globalStyles.ttHovesMedium18,
             globalStyles.mL6,
             globalStyles.mT4,
             {

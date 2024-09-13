@@ -48,7 +48,7 @@ export const SearchModal = forwardRef(
                 crossIcon
                 onCrossIconPress={onSearchClose}
                 containerStyle={[globalStyles.elevatedBackdrop]}
-                placeHolderStyle={[globalStyles.poppinMedium10]}
+                placeHolderStyle={[globalStyles.ttHovesMedium10]}
               />
             </View>
             <View style={[globalStyles.mH8]}>{searchList}</View>

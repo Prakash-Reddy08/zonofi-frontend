@@ -55,7 +55,7 @@ export const AddAuthChannelScreen: React.FC<
         >
           <Text
             style={[
-              globalStyles.poppinSemiBold16,
+              globalStyles.ttHovesDemiBold16,
               { color: colors['lightTheme'].textPrimary },
             ]}
           >
@@ -63,7 +63,7 @@ export const AddAuthChannelScreen: React.FC<
           </Text>
           <Text
             style={[
-              globalStyles.poppinSemiBold16,
+              globalStyles.ttHovesDemiBold16,
               { color: colors['lightTheme'].textPrimary },
               globalStyles.mT40,
             ]}
@@ -72,7 +72,7 @@ export const AddAuthChannelScreen: React.FC<
           </Text>
           <Text
             style={[
-              globalStyles.poppinRegular12,
+              globalStyles.ttHovesRegular10,
               { color: colors['lightTheme'].textPrimary },
               globalStyles.textAlignCenter,
             ]}
