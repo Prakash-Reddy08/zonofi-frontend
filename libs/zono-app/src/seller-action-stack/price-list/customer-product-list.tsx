@@ -1,29 +1,24 @@
 import { TouchableOpacity, View } from 'react-native';
 import {
-  Cfa,
   getSavedProductIds,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { colors, globalStyles, Strings, Text } from '@zonofi/zono-app';
+import {
+  colors,
+  globalStyles,
+  PriceProductListItem,
+  Strings,
+  Text,
+} from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 
-export interface PriceListItem {
-  productId: number;
-  productVariantId: number;
-  name: string;
-  ptr: number;
-  pts: number;
-  cfas: Cfa[];
-  sku: string;
-}
-
 export const CustomerProductList: React.FC<{
-  item: PriceListItem;
+  item: PriceProductListItem;
   index: number;
-  onItemPress: (item: PriceListItem) => void;
+  onItemPress: (item: PriceProductListItem) => void;
 }> = ({ item, index, onItemPress }) => {
   const savedProductIds = useAppSelector(getSavedProductIds);
-  const isSelected = savedProductIds.includes(item.productId);
+  const isSelected = savedProductIds.includes(item?.productId);
   return (
     <TouchableOpacity
       activeOpacity={0.7}

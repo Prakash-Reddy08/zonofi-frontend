@@ -1,1 +1,1 @@
-export * from './custome-product-list';
+export * from './customer-product-list';

@@ -34,12 +34,15 @@ export const priceListSlice = createSlice({
         state.savedProductIds.push(productId);
       }
     },
+    clearProductId(state) {
+      state.savedProductIds = [];
+    },
   },
 });
 
 export const priceListReducer = priceListSlice.reducer;
 
-export const { updatePriceListSearchData, updateProductId } =
+export const { updatePriceListSearchData, updateProductId, clearProductId } =
   priceListSlice.actions;
 
 export const getPriceListSliceState = (
