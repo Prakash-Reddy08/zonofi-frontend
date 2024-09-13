@@ -32,5 +32,6 @@ export const useGetReplyForMessage = () => {
     replyForText: shortText,
     markerColor: userNameColor,
     originalSender: variant === 'receiver' ? userName : 'You',
+    channelId: envelope?.channel,
   };
 };

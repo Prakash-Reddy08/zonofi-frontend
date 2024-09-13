@@ -14,10 +14,10 @@ interface LedgerEntryProps {
 export const LedgerEntry: React.FC<LedgerEntryProps> = ({
   amount,
   entryFontStyle = [
-    globalStyles.poppinRegular16,
+    globalStyles.ttHovesRegular16,
     { color: colors['lightTheme'].grey },
   ],
-  amountStyle = [globalStyles.poppinSemiBold16],
+  amountStyle = [globalStyles.ttHovesDemiBold16],
   credit = false,
   entry,
   equal = false,
@@ -37,7 +37,7 @@ export const LedgerEntry: React.FC<LedgerEntryProps> = ({
         ]}
       >
         {`${credit ? '- ' : equal ? '=' : ''} ${amt[0]}`}
-        <Text style={[globalStyles.poppinSemiBold10]}>
+        <Text style={[globalStyles.ttHovesDemiBold10]}>
           {amt[1] ? `.${amt[1]}` : Strings.DECIMAL}
         </Text>
       </Text>

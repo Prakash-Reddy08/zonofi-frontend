@@ -80,7 +80,6 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
             >
               <Text
                 style={[
-                  globalStyles.poppinBlack16,
                   {
                     color: colors['lightTheme'].black,
                   },
@@ -102,7 +101,7 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
                 >
                   <Text
                     style={[
-                      globalStyles.poppinSemiBold12,
+                      globalStyles.ttHovesDemiBold12,
                       {
                         color: colors['lightTheme'].cashyGreen,
                       },
@@ -118,7 +117,7 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
                 >
                   <Text
                     style={[
-                      globalStyles.poppinSemiBold12,
+                      globalStyles.ttHovesDemiBold12,
                       {
                         color: colors['lightTheme'].textFour,
                       },
@@ -141,7 +140,7 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
             <View>
               <Text
                 style={[
-                  globalStyles.poppinMedium12,
+                  globalStyles.ttHovesMedium12,
                   {
                     color: colors['lightTheme'].textSecondary,
                   },
@@ -157,7 +156,7 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
               <Text
                 style={[
                   globalStyles.mT2,
-                  globalStyles.poppinSemiBold16,
+                  globalStyles.ttHovesDemiBold16,
                   {
                     color: colors['lightTheme'].crayolaBlue,
                   },
@@ -212,7 +211,7 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
                   />
                   <Text
                     style={[
-                      globalStyles.poppinMedium14,
+                      globalStyles.ttHovesMedium14,
                       {
                         color: importSource.color,
                       },
@@ -231,7 +230,7 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
               />
               <Text
                 style={[
-                  globalStyles.poppinMedium14,
+                  globalStyles.ttHovesMedium14,
                   { color: colors['lightTheme'].persianIndigo },
                 ]}
               >

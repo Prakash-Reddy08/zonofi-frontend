@@ -50,7 +50,7 @@ export const ExpandableText: React.FC<ExpandableTextProps> = ({ text }) => {
       <AccordionT animatedRef={animatedRef} height={height} open={open}>
         <Text
           style={[
-            globalStyles.poppinRegular12,
+            globalStyles.ttHovesRegular10,
             globalStyles.flex1,
             { color: colors['lightTheme'].textSecondary },
           ]}
@@ -65,7 +65,7 @@ export const ExpandableText: React.FC<ExpandableTextProps> = ({ text }) => {
             numberOfLines={2}
             ellipsizeMode="tail"
             style={[
-              globalStyles.poppinRegular12,
+              globalStyles.ttHovesRegular10,
               globalStyles.flex1,
               { color: colors['lightTheme'].textSecondary },
             ]}
@@ -85,7 +85,7 @@ export const ExpandableText: React.FC<ExpandableTextProps> = ({ text }) => {
         >
           <Text
             style={[
-              globalStyles.poppinRegular12,
+              globalStyles.ttHovesRegular10,
               globalStyles.textUnderline,
               { color: colors['lightTheme'].crayolaBlue },
             ]}
@@ -106,7 +106,7 @@ export const ExpandableText: React.FC<ExpandableTextProps> = ({ text }) => {
   ) : (
     <Text
       style={[
-        globalStyles.poppinRegular12,
+        globalStyles.ttHovesRegular10,
         globalStyles.flex1,
         { color: colors['lightTheme'].textSecondary },
       ]}

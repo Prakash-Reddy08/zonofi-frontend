@@ -11,8 +11,9 @@ import { getCurrentChannelId, useAppSelector } from '@zonofi/seller-rtk-store';
 export const MessageList: React.FC<MessageListProps> = ({
   isAppChannel,
   navigateToIssueThread,
+  channelId: subChannelId,
 }) => {
-  const channelId = useAppSelector(getCurrentChannelId);
+  const channelId = subChannelId || useAppSelector(getCurrentChannelId);
 
   const {
     prevChannelId,
