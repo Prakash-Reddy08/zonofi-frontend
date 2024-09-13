@@ -28,7 +28,7 @@ export interface DispatchNoteState {
   selectedInvoice: string[];
 }
 
-const dispatchNoteInitialState = {
+const dispatchNoteInitialState: DispatchNoteState = {
   awbLrDocketNumber: '',
   dispatchDate: '',
   totalBox: '',

@@ -39,17 +39,13 @@ const FileUpload = () => {
     const target = event.target as HTMLElement;
     if (target && target.matches('.dispatch-note-file-option')) {
       cancelUpload();
+      setOpenFileOption(false);
       setSelectedType(target.textContent || '');
       openFileSelector();
     }
   };
   return (
-    <div
-      style={{ position: 'relative' }}
-      onClick={() => {
-        setOpenFileOption(!openFileOption);
-      }}
-    >
+    <div style={{ position: 'relative' }}>
       {getString({
         text: 'Upload your dispatch here. Accepted file formats PNG, JPEG & PDF. Maximum file size: 5MB.',
         fontSize: '12px',
@@ -57,8 +53,11 @@ const FileUpload = () => {
 
       <div
         className="dispatch-note-upload"
+        onClick={() => {
+          setOpenFileOption(!openFileOption);
+        }}
         style={{
-          marginTop:'8px',
+          marginTop: '8px',
           backgroundColor: fileError && 'white',
           borderColor: fileError && 'red',
         }}

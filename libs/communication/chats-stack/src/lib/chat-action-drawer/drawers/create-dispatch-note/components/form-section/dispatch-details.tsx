@@ -1,7 +1,12 @@
 import React, { useContext } from 'react';
 import getString from '../getString';
 import { DatePickers } from '@zonofi/ui-components';
-import { InputText, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import {
+  InputText,
+  onlyDigits,
+  SHARED_SVGS,
+  ThemeContext,
+} from '@zonofi/shared';
 import { DispatchNoteState } from '../../index';
 import dayjs from 'dayjs';
 import FileUpload from '../file-upload';
@@ -92,7 +97,6 @@ const DispatchDetails = (props: DispatchDetailsProps) => {
         <InputText
           name={'box'}
           onBlur={() => {}}
-          value={dispatchNoteData.totalBox}
           placeholder="Total Box"
           startAdornment={getImageIcon(SHARED_SVGS.Assets)}
           inputFieldProps={{
@@ -102,11 +106,16 @@ const DispatchDetails = (props: DispatchDetailsProps) => {
               color: '#091E42',
               padding: '6px 8px',
             },
+            value: dispatchNoteData.totalBox,
             onChange: (e) => {
-              if (dispatchNoteData.totalWeight) {
-                onChange('totalWeight', '');
+              if (
+                onlyDigits(e.target.value || dispatchNoteData.totalBox).success
+              ) {
+                if (dispatchNoteData.totalWeight) {
+                  onChange('totalWeight', '');
+                }
+                onChange('totalBox', e.target.value);
               }
-              onChange('totalBox', e.target.value);
             },
           }}
           textFeildStyleProps={{
@@ -125,7 +134,6 @@ const DispatchDetails = (props: DispatchDetailsProps) => {
         <InputText
           name={'weight'}
           onBlur={() => {}}
-          value={dispatchNoteData.totalWeight}
           placeholder="Total Weight"
           startAdornment={getImageIcon(SHARED_SVGS.Weight)}
           inputFieldProps={{
@@ -135,11 +143,17 @@ const DispatchDetails = (props: DispatchDetailsProps) => {
               color: '#091E42',
               padding: '6px 8px',
             },
+            value: dispatchNoteData.totalWeight,
             onChange: (e) => {
-              if (dispatchNoteData.totalBox) {
-                onChange('totalBox', '');
+              if (
+                onlyDigits(e.target.value || dispatchNoteData.totalWeight)
+                  .success
+              ) {
+                if (dispatchNoteData.totalBox) {
+                  onChange('totalBox', '');
+                }
+                onChange('totalWeight', e.target.value);
               }
-              onChange('totalWeight', e.target.value);
             },
           }}
           textFeildStyleProps={{

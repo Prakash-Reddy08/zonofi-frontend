@@ -1,6 +1,11 @@
 import React, { useContext } from 'react';
-import { InputText, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
-import SwitchComponent from 'libs/ui-components/src/switch/switch';
+import {
+  InputText,
+  mobileNumberValidateWhileTyping,
+  SHARED_SVGS,
+  ThemeContext,
+} from '@zonofi/shared';
+import { SwitchComponent } from '@zonofi/ui-components';
 import { DispatchNoteState } from '../../index';
 
 interface TransporterVehicleDetailsProps {
@@ -65,6 +70,15 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
     padding: '6px 8px',
   };
 
+  const onChangePhoneNumber = (value: string) => {
+    const { success } = mobileNumberValidateWhileTyping(
+      value || dispatchNoteData.driverPhoneNumber
+    );
+    if (success) {
+      onChange('driverPhoneNumber', value);
+    }
+  };
+
   return (
     <div className="dispatch-note-from">
       <div
@@ -119,6 +133,7 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
             startAdornment={getImageIcon(SHARED_SVGS.Steering)}
             onBlur={() => {}}
             inputFieldProps={{
+              maxLength: 10,
               style: styleInputContainer,
               onChange: (e) => {
                 onChange('vehicleNumber', e.target.value);
@@ -152,12 +167,13 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
             name={'driverPhone'}
             placeholder="Driver phone number"
             onBlur={() => {}}
-            value={dispatchNoteData.driverPhoneNumber}
             startAdornment={getImageIcon(SHARED_SVGS.PhoneIcon)}
             inputFieldProps={{
               style: styleInputContainer,
+              value: dispatchNoteData.driverPhoneNumber,
+              maxLength: 10,
               onChange: (e) => {
-                onChange('driverPhoneNumber', e.target.value);
+                onChangePhoneNumber(e.target.value);
               },
             }}
             textFeildStyleProps={{

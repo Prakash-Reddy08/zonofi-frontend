@@ -1,7 +1,12 @@
 import React, { useContext } from 'react';
 import getString from '../getString';
 import { SwitchComponent } from '@zonofi/ui-components';
-import { InputText, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import {
+  InputText,
+  pincodeValidateWhileTyping,
+  SHARED_SVGS,
+  ThemeContext,
+} from '@zonofi/shared';
 import { InputTextArea } from '@zonofi/ui-components';
 import { DispatchNoteState } from '../../index';
 
@@ -29,6 +34,14 @@ const Destination = (props: DestinationProps) => {
     fontSize: '14px',
     color: '#091E42',
     padding: '6px 8px',
+  };
+  const onChangePincode = (value: string) => {
+    const { success } = pincodeValidateWhileTyping(
+      value || dispatchNoteData.pincode
+    );
+    if (success) {
+      onChange('pincode', value);
+    }
   };
   return (
     <div className="dispatch-note-from">
@@ -84,8 +97,9 @@ const Destination = (props: DestinationProps) => {
             startAdornment={getImageIcon(SHARED_SVGS.Pincode)}
             inputFieldProps={{
               style: styleInputContainer,
+              value: dispatchNoteData.pincode,
               onChange: (e) => {
-                onChange('pincode', e.target.value);
+                onChangePincode(e.target.value);
               },
             }}
             textFeildStyleProps={{
