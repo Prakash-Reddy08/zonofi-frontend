@@ -8,6 +8,7 @@ import {
   getCategoriesList,
   getCurrentChannel,
   getPriceListSearchData,
+  getSavedProductIds,
   getSearchKey,
   updateCategoriesChipList,
   updateProductId,
@@ -34,6 +35,7 @@ export const usePriceListSearch = () => {
   const searchKey = useAppSelector(getSearchKey) ?? '';
   const appliedFilters = useAppSelector(getAppliedFilters);
   const CategoryList = useAppSelector(getCategoriesList);
+  const savedProductIds = useAppSelector(getSavedProductIds);
 
   const { paginate, config, pageNo, nextPage, resetPageNo } = usePagination();
   const cfaIds =
@@ -148,6 +150,7 @@ export const usePriceListSearch = () => {
     pageNo,
     refreshing,
     searchKey,
+    savedProductIds,
     onRefresh,
     handleEndReached,
     handlePresentModalPress,

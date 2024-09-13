@@ -21,8 +21,10 @@ import {
   CustomerProductList,
   Strings,
   usePriceListSearch,
+  CustomButton,
 } from '@zonofi/zono-app';
 import { SellerActionStackNavProps } from '../../../navigation';
+import { startCase } from 'lodash';
 
 export const PriceListSearchScreen: React.FC<
   SellerActionStackNavProps<'PriceListSearchScreen'>
@@ -35,6 +37,7 @@ export const PriceListSearchScreen: React.FC<
     pageNo,
     refreshing,
     searchKey,
+    savedProductIds,
     onRefresh,
     handleEndReached,
     handlePresentModalPress,
@@ -126,6 +129,17 @@ export const PriceListSearchScreen: React.FC<
             onEndReached={handleEndReached}
           />
         </>
+      )}
+      {savedProductIds.length > 0 && (
+        <CustomButton
+          countText={`${
+            savedProductIds.length > 9
+              ? savedProductIds.length
+              : `0${savedProductIds.length}`
+          } ${startCase(Strings.SELELCTED)}`}
+          titleText={'Add to Price List'}
+          onButtonPress={() => {}}
+        />
       )}
       <ProductsScreenFilterModal ref={productsFilterModalRef} />
     </View>
