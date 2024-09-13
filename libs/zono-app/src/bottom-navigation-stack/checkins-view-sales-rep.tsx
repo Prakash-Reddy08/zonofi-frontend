@@ -68,13 +68,13 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
       });
 
       fetchOrdersPlacedBySalesMan({
-        teamMemberId: inviteId,
+        ...(isSales ? { teamMemberId: inviteId } : {}),
         sellerWorkspaceId: workspaceId,
         startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
         endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),
       });
     }
-  }, [inviteId, dateRange]);
+  }, [inviteId, dateRange, isSales]);
 
   React.useEffect(() => {
     if (visitsResponse.isSuccess) {
