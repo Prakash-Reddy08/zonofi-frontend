@@ -7,21 +7,6 @@ interface Props {
 }
 
 export const OrderTagChip: React.FC<Props> = ({ tagName }) => {
-  const LeftTail = ({ position }: { position: string }) => {
-    return (
-      <View
-        style={[
-          position === 'top' ? styles.leftTailTop : styles.leftTailBottom,
-          styles.leftTail,
-          globalStyles.pH12,
-          globalStyles.pV8,
-          globalStyles.borderWidth1,
-          globalStyles.posAbsolute,
-        ]}
-      />
-    );
-  };
-
   return (
     <View style={[globalStyles.borderR45, styles.container]}>
       <LeftTail position="top" />
@@ -40,6 +25,21 @@ export const OrderTagChip: React.FC<Props> = ({ tagName }) => {
         {tagName}
       </Text>
     </View>
+  );
+};
+
+const LeftTail = ({ position }: { position: string }) => {
+  return (
+    <View
+      style={[
+        position === 'top' ? styles.leftTailTop : styles.leftTailBottom,
+        styles.leftTail,
+        globalStyles.pH12,
+        globalStyles.pV8,
+        globalStyles.borderWidth1,
+        globalStyles.posAbsolute,
+      ]}
+    />
   );
 };
 

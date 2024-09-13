@@ -427,6 +427,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
           <Text
             style={[
               globalStyles.ttHovesMedium12,
+              globalStyles.lineHeight18,
               {
                 color: colors['lightTheme'].textSecondary,
               },
