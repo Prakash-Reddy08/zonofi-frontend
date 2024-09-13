@@ -48,7 +48,7 @@ export const TrackPOCard: React.FC<TrackPOCardProps> = ({
           <View>
             <Text
               style={[
-                globalStyles.poppinMedium12,
+                globalStyles.ttHovesMedium12,
                 {
                   color: colors['lightTheme'].textSecondary,
                 },
@@ -62,7 +62,7 @@ export const TrackPOCard: React.FC<TrackPOCardProps> = ({
             <Text
               style={[
                 globalStyles.mT2,
-                globalStyles.poppinSemiBold16,
+                globalStyles.ttHovesDemiBold16,
                 {
                   color: colors['lightTheme'].crayolaBlue,
                 },
@@ -114,7 +114,7 @@ export const TrackPOCard: React.FC<TrackPOCardProps> = ({
             />
             <Text
               style={[
-                globalStyles.poppinMedium14,
+                globalStyles.ttHovesMedium14,
                 {
                   color: importSource.color,
                 },
@@ -131,7 +131,7 @@ export const TrackPOCard: React.FC<TrackPOCardProps> = ({
             />
             <Text
               style={[
-                globalStyles.poppinMedium14,
+                globalStyles.ttHovesMedium14,
                 { color: colors['lightTheme'].persianIndigo },
               ]}
             >

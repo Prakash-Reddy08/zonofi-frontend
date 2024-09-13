@@ -28,7 +28,7 @@ export const CartActionButton: React.FC<CartActionButtonProps> = ({
     <View style={[globalStyles.flexRowAlCenter]}>
       <Text
         style={[
-          globalStyles.poppinBold10,
+          globalStyles.ttHovesBold10,
           { color: colors['lightTheme'].cashyGreen },
         ]}
       >

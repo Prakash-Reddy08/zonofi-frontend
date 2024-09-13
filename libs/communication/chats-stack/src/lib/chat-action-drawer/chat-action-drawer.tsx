@@ -161,6 +161,8 @@ export const ChatActionDrawer: React.FC = () => {
       );
     case ChatActionType.CREATE_DISPATCH_NOTES:
       return <CreateDispatchNote />;
+    // case ChatActionType.VIEW_ISSUE_THREAD:
+    //   return <div />;
     default:
       return null;
   }

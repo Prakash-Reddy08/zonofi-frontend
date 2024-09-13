@@ -88,6 +88,7 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
   };
   const chatActions = useGetChatActions({ channelId, actionEvents });
   const sendActions = chatActions
+    .filter(({ hide }) => !hide)
     .filter(({ title }) => title.includes('Send'))
     .map((x) => ({ ...x, title: x.title.slice(5) }));
 

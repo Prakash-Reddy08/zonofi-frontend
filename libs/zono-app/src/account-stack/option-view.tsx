@@ -30,7 +30,7 @@ export const OptionView: React.FC<OptionView> = ({
         {Icon && <View style={[globalStyles.mL16]}>{Icon}</View>}
         <Text
           style={[
-            globalStyles.poppinMedium16,
+            globalStyles.ttHovesMedium16,
             globalStyles.mL16,
             {
               color:

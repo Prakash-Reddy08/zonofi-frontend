@@ -298,7 +298,7 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
               <View style={[globalStyles.flexColAlCenterJcCenter]}>
                 <Text
                   style={[
-                    globalStyles.poppinSemiBold14,
+                    globalStyles.ttHovesDemiBold14,
                     { color: colors['lightTheme'].darkRed },
                   ]}
                 >
@@ -325,7 +325,7 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
                     >
                       <Text
                         style={[
-                          globalStyles.poppinBold14,
+                          globalStyles.ttHovesBold14,
                           { color: colors['lightTheme'].textTertiary },
                         ]}
                       >

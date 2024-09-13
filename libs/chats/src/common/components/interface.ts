@@ -37,6 +37,7 @@ export interface UnreadCountBubbleProps {
 export interface MessageListProps {
   isAppChannel: boolean;
   navigateToIssueThread: (threadId: string) => void;
+  channelId?: string;
 }
 
 // MESSAGE ITEM

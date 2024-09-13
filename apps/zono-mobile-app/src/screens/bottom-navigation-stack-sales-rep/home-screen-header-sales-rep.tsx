@@ -61,7 +61,7 @@ export const HomeScreenHeaderSalesRep: React.FC<HomeScreenHeaderProps> = ({
             <View style={[globalStyles.flexRowAlCenter]}>
               <Text
                 style={[
-                  globalStyles.poppinMedium16,
+                  globalStyles.ttHovesMedium16,
                   globalStyles.textAlignVerticalBottom,
                   { color: colors['lightTheme'].homeScreenHeaderText },
                 ]}
@@ -81,7 +81,7 @@ export const HomeScreenHeaderSalesRep: React.FC<HomeScreenHeaderProps> = ({
             {linkedWorkSpaces && linkedWorkSpaces?.length > 1 && (
               <Text
                 style={[
-                  globalStyles.poppinMedium12,
+                  globalStyles.ttHovesMedium12,
                   { color: colors['lightTheme'].textSecondary },
                 ]}
               >
@@ -112,7 +112,7 @@ export const HomeScreenHeaderSalesRep: React.FC<HomeScreenHeaderProps> = ({
           <View style={[globalStyles.flexColumn, globalStyles.mL12]}>
             <View style={[globalStyles.flexRowAlCenter]}>
               <Text
-                style={[globalStyles.poppinSemiBold14, { color: '#0067FF' }]}
+                style={[globalStyles.ttHovesDemiBold14, { color: '#0067FF' }]}
               >
                 Last Week
               </Text>
@@ -124,7 +124,7 @@ export const HomeScreenHeaderSalesRep: React.FC<HomeScreenHeaderProps> = ({
                 style={[globalStyles.mL4]}
               />
             </View>
-            <Text style={[globalStyles.poppinMedium10, { color: '#626F86' }]}>
+            <Text style={[globalStyles.ttHovesMedium10, { color: '#626F86' }]}>
               {`${moment(dateRange.startDate).format('Do MMM')} - ${moment(
                 dateRange.endDate
               ).format('Do MMM')}`}
