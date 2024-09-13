@@ -1,6 +1,6 @@
 .message-item {
   gap: 2px;
-  margin: 8px 0;
+  padding: 4px;
 
   .template-root {
     position: relative;
@@ -28,12 +28,6 @@
       flex-direction: row;
       align-items: center;
     }
-
-    &:hover {
-      .message-actions {
-        display: block;
-      }
-    }
   }
 
   .view-thread {
@@ -43,38 +37,28 @@
     min-width: 180px;
     align-items: center;
     gap: 4px;
-    padding: 2;
+    line-height: 1;
 
     &-sender {
       border-radius: 12px 0px 0px 12px;
-      padding-left: 8px;
+      padding: 8px;
     }
 
     &-receiver {
       border-radius: 0px 12px 12px 0px;
-      padding-right: 8px;
+      padding: 8px;
     }
 
     .replyCount {
       letter-spacing: -0.14px;
     }
+  }
 
-    .lastReply {
-      display: block;
-    }
+  &:hover {
+    background-color: rgba($color: #000000, $alpha: 0.05);
 
-    .view {
-      display: none;
-    }
-
-    &:hover {
-      .lastReply {
-        display: none;
-      }
-
-      .view {
-        display: block;
-      }
+    .message-actions {
+      display: flex;
     }
   }
 }

@@ -49,6 +49,7 @@ import {
   NotifyToBuyerRequest,
   OrderFilterResponse,
   OrderFilterRequest,
+  TagListRes,
 } from './model';
 import {
   addListInputItems,
@@ -1076,12 +1077,15 @@ export const ordersApi = Api.injectEndpoints({
         };
       },
     }),
-    tagList: builder.query<any, any>({
+    tagList: builder.query<TagListRes[], any>({
       query(params) {
         return {
           url: `/hub/commerce-v2/tags`,
           method: 'GET',
           params,
+          headers: {
+            'Cache-control': 'no-cache',
+          },
         };
       },
     }),

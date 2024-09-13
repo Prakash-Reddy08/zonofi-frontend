@@ -1,36 +1,29 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext } from 'react';
 import {
   SHARED_SVGS,
   ThemeContext,
-  CFAReportsDateSelectionOptionsArray,
   DateFilter,
   globalStyles,
+  CustomPopUp,
 } from '@zonofi/shared';
 import WeekList from '../week-list/week-list';
 import {
   DateSelectionRange,
-  useAppSelector,
-  useGetLoggedInUserType,
-  useDownloadCfaReportsMutation,
-  getPrincipalWorkspaceDetails,
-  ListInputItemOptions,
-  getSelectedFilterIds,
-  getAppliedFilters,
 } from '@zonofi/seller-rtk-store';
+import { DateRangeCalendar } from '@zonofi/seller-design-system';
 import moment from 'moment';
+import { useReportDownloadHook } from '../report-download-hook/report-download-hook'; 
 import './styles.scss';
 
 interface ReportHeaderProps {
   dateSelectionRange: DateSelectionRange;
   lastUpdateAt: string;
   reportType: string;
-}
-
-interface SelectedDate {
-  label: DateFilter;
-  dateTime: {
-    startDate: Date;
-    endDate: Date;
+  calendar: {
+    open: boolean;
+    setOpen: (state: boolean) => void;
+    dateSelectionRange: { startDate: Date; endDate: Date };
+    setDateSelectionRange: (val: { startDate: Date; endDate: Date }) => void;
   };
 }
 
@@ -45,85 +38,68 @@ interface ReportDropDownProps {
 export const ReportHeader: React.FC<ReportHeaderProps> = ({
   dateSelectionRange,
   lastUpdateAt,
-  reportType
+  reportType,
+  calendar,
 }) => {
   const { theme } = useContext(ThemeContext);
-  const [openWeekList, setOpenWeekList] = useState(false);
-  const currentUser = useAppSelector(useGetLoggedInUserType);
-  const loggedInUserType = useGetLoggedInUserType();
-  const sellerWorkspaceId = useAppSelector(
-    getPrincipalWorkspaceDetails
-  ).sellerId;
-  const appliedFilters = useAppSelector(getAppliedFilters);
-  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
-  const [selectedDate, setSelectedDate] = useState<SelectedDate>(
-    CFAReportsDateSelectionOptionsArray?.[3]
-  );
-
-  const [downloadCfaReports, downloadCfaReportsResponse] =
-    useDownloadCfaReportsMutation();
-
-  React.useEffect(() => {
-    if (downloadCfaReportsResponse?.status === 'fulfilled') {
-      const blob = new Blob([downloadCfaReportsResponse?.data], {
-        type: 'text/csv',
-      });
-      const filename = `${
-        loggedInUserType === 'principal' ? 'cfa' : 'customer'
-      }_sales_order_report_from_${moment(
-        dateSelectionRange.dateSelectionRange.startDate
-      ).format('DD-MM-YYYY')}_to_${moment(
-        dateSelectionRange.dateSelectionRange.endDate
-      ).format('DD-MM-YYYY')}.csv`;
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = filename;
-      link.click();
-      URL.revokeObjectURL(url);
-    }
-  }, [downloadCfaReportsResponse]);
-
-  const getUser = () => {
-    switch (currentUser) {
-      case 'cfa':
-        return 'CFA';
-      case 'principal':
-        return 'Seller';
-      default:
-        break;
-    }
-    return '';
-  };
-
-  const truncatedDateString = lastUpdateAt?.split('.')?.[0];
-
+  const {
+    popup,
+    setPopup,
+    onOpenWeekDropDown,
+    onOpenWeekList,
+    getFetchDownloadApi,
+    popupRef,
+    openWeekList,
+    setOpenWeekList,
+    selectedDate
+  } = useReportDownloadHook({dateSelectionRange, reportType})
   const renderDropDown = (data: ReportDropDownProps) => {
     return (
-      <div style={{ position: 'relative' }}>
-        <div
-          className="report-drop-down"
-          style={{ width: data?.width ?? '226px' }}
-          onClick={() => data?.onOpen()}
-        >
-          {data?.value}
-          <img
-            alt=""
-            width="12px"
-            height="6px"
-            style={{ position: 'absolute', right: '12px' }}
-            src={data?.open ? SHARED_SVGS.UpIcon : SHARED_SVGS.DownIcon}
-          />
-        </div>
-        {data?.open && data?.optionList}
-      </div>
+      <CustomPopUp
+        open={popup}
+        popupRef={popupRef}
+        onOpen={() => setPopup(true)}
+        onClose={() => setPopup(false)}
+        icon={
+          <div
+            className="report-drop-down"
+            style={{ width: data?.width ?? 226 }}
+            onClick={() => data?.onOpen()}
+          >
+            {data?.value}
+            <img
+              alt=""
+              width="12px"
+              height="6px"
+              style={{ position: 'absolute', right: '12px' }}
+              src={data?.open ? SHARED_SVGS.UpIcon : SHARED_SVGS.DownIcon}
+            />
+          </div>
+        }
+        iconStyles={{}}
+        event="click"
+        arrow={false}
+        position={['bottom center', 'bottom center']}
+        content={
+          selectedDate.label === DateFilter.CUSTOM_DATE ? (
+            <DateRangeCalendar
+              closeDialog={() => {
+                calendar.setOpen(false);
+                popupRef.current?.close();
+              }}
+              startDate={calendar.dateSelectionRange?.startDate}
+              endDate={calendar.dateSelectionRange?.endDate}
+              setDateSelectionRange={calendar.setDateSelectionRange}
+            />
+          ) : (
+            data?.optionList
+          )
+        }
+      />
     );
   };
 
-  React.useEffect(() => {
-    dateSelectionRange.setDateSelectionRange(selectedDate.dateTime);
-  }, [selectedDate]);
 
   const style = {
     ...theme.fontConfig.regular,
@@ -152,7 +128,7 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
             ...globalStyles.font12,
           }}
         >
-          {`Last updated at ${moment(truncatedDateString).format(
+          {`Last updated at ${moment(lastUpdateAt?.split('.')?.[0]).format(
             'Do MMM, YYYY hh:mm:ss a'
           )}`}
         </div>
@@ -160,11 +136,14 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
           open: openWeekList,
           value: <span style={style}>{selectedDate.label}</span>,
           onOpen: () => {
-            setOpenWeekList(!openWeekList);
+            onOpenWeekDropDown()
           },
           optionList: (
             <WeekList
-              setSelectedDate={setSelectedDate}
+              setSelectedDate={(data) => {
+                //@ts-ignore
+                onOpenWeekList(data)
+              }}
               setOpenWeekList={setOpenWeekList}
               selectedDate={selectedDate}
             />
@@ -174,25 +153,7 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
         <button
           className="download-button"
           onClick={() => {
-            downloadCfaReports({
-              endDate: moment(dateSelectionRange?.dateSelectionRange?.endDate)
-                .format('YYYY-MM-DD')
-                .toString(),
-              startDate: moment(dateSelectionRange?.dateSelectionRange?.startDate)
-                .format('YYYY-MM-DD')
-                .toString(),
-              isSeller: loggedInUserType === 'principal' ? true : false,
-              sellerWorkspaceId,
-              ...(loggedInUserType === 'principal'
-                ? {
-                    cfaIds:
-                      getSelectedIds(ListInputItemOptions.cfaReports) ?? [],
-                  }
-                : {
-                    inviteIds:
-                      getSelectedIds(ListInputItemOptions.cfaCustomers) ?? [],
-                  }),
-            });
+            getFetchDownloadApi();
           }}
         >
           <img alt="download" src={SHARED_SVGS.Download} />

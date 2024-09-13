@@ -37,6 +37,7 @@ export interface UnreadCountBubbleProps {
 export interface MessageListProps {
   isAppChannel: boolean;
   navigateToIssueThread: (threadId: string) => void;
+  channelId?: string;
 }
 
 // MESSAGE ITEM
@@ -53,6 +54,7 @@ export type MessageVariant = 'sender' | 'receiver';
 export interface MessageTemplateProps {
   envelope: MessageEnvelope;
   scrollToItem?: (msgId: string) => void;
+  customStyles?: any;
 }
 
 export interface FileParams {
@@ -72,10 +74,10 @@ export type MessageActionKeys =
   | 'forward'
   | 'issue'
   | 'delete'
-  //   | 'edit'
-  //   | 'star'
-  //   | 'pin'
   | 'parse';
+//   | 'edit'
+//   | 'star'
+//   | 'pin'
 
 export interface MessageActionProps {
   actions: MessageActionInterface[];
@@ -101,5 +103,9 @@ export interface MessageInputProps {
 }
 
 export interface MessageTagProps {
+  text: string;
+}
+
+export interface MessageBodyProps {
   text: string;
 }

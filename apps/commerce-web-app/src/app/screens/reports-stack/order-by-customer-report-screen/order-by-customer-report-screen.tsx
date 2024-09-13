@@ -1,14 +1,13 @@
 import {
   AppliedSmartFilterView,
   CustomHeader,
+  Toast
 } from '@zonofi/seller-design-system';
 import {
   dispatch,
-  getConfigByTableKey,
   updateSearchKey,
-  useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { TableSkeleton } from '@zonofi/shared';
+import { TableSkeleton, globalStyles } from '@zonofi/shared';
 import {
   ReportHeader,
   ReportsBaseLayout,
@@ -17,11 +16,13 @@ import {
   ReportsTableLayout,
   ReportList,
   SchedulerDrawer,
-  ViewScheduler
+  ViewScheduler,
 } from 'commerce/reports-stack';
 import { SHARED_SVGS } from '@zonofi/shared';
 
 import React from 'react';
+import { SuccessModal } from '@zonofi/commerce-common';
+import '../order-details-report-screen/styles.scss';
 
 interface OrderByCustomerReportScreenProps {}
 
@@ -59,13 +60,16 @@ export const OrderByCustomerReportScreen: React.FC<
     reportId,
     setViewSchedulersDrawerOpen,
     viewSchedulersDrawerOpen,
+    setSelectedSchedule,
+    selectedSchedule,
+    setSuccessModal,
+    successModal,
+    setToastMsg,
+    toastMsg,
+    reportColumnConfig,
   } = useReportsDataHook({
     reportType: 'Customer',
   });
-
-  const columnConfig = useAppSelector(
-    getConfigByTableKey('customerOrderReport')
-  );
 
   return (
     <ReportsBaseLayout>
@@ -73,12 +77,15 @@ export const OrderByCustomerReportScreen: React.FC<
         dateSelectionRange={{ dateSelectionRange, setDateSelectionRange }}
         lastUpdateAt={lastUpdatedAt ?? '-'}
         reportType={'Customer'}
+        calendar={{
+          dateSelectionRange: dateSelectionRange,
+          setDateSelectionRange: setDateSelectionRange,
+          open: openCalender,
+          setOpen: setOpenCalender,
+        }}
       />
       <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-        }}
+        style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
       >
         {summaryData?.map((data) => (
           <ReportSummaryCard summaryData={data} />
@@ -86,13 +93,17 @@ export const OrderByCustomerReportScreen: React.FC<
       </div>
       <ReportsTableLayout>
         <div
-          style={{
-            padding: '0px 16px',
-          }}
+          className='order-report-custom-header'
         >
           <CustomHeader
             left={['heading']}
-            right={['search', 'filter', 'calendar', 'scheduler', 'break', 'pagination']}
+            right={[
+              'search',
+              'filter',
+              'scheduler',
+              'break',
+              'pagination',
+            ]}
             heading={{
               text: 'Products',
             }}
@@ -118,7 +129,8 @@ export const OrderByCustomerReportScreen: React.FC<
               setPageSize: onSelectPage,
             }}
             onScheduleOpen={() => {
-              setViewSchedulersDrawerOpen(true)
+              setSelectedSchedule(undefined);
+              setViewSchedulersDrawerOpen(true);
             }}
             search={{
               renderSearchCard: renderSearchCard,
@@ -159,16 +171,11 @@ export const OrderByCustomerReportScreen: React.FC<
           }}
         />
         <div
-          style={{
-            height: '100vh',
-            overflow: 'auto',
-            position: 'relative',
-            zIndex: -1,
-          }}
+          className="order-report-table-view"
         >
           {isReportFetching?.isDataLoading ||
           isReportFetching?.isEnterLoading ? (
-            <div style={{ height: '100vh', display: 'flex' }}>
+            <div className='order-report-table-loading-view'>
               <TableSkeleton columnCount={5} />
             </div>
           ) : (
@@ -177,7 +184,7 @@ export const OrderByCustomerReportScreen: React.FC<
               setSortBy={setSortBy}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
-              columnConfig={columnConfig}
+              columnConfig={reportColumnConfig}
             />
           )}
         </div>
@@ -186,7 +193,10 @@ export const OrderByCustomerReportScreen: React.FC<
           drawerOpen={drawerOpen}
           reportType={'Customer'}
           reportId={reportId}
+          selectedSchedule={selectedSchedule}
           setViewSchedulersDrawerOpen={setViewSchedulersDrawerOpen}
+          setSuccessModal={setSuccessModal}
+          setToastMsg={setToastMsg}
         />
         <ViewScheduler
           setDrawerOpen={setViewSchedulersDrawerOpen}
@@ -194,6 +204,43 @@ export const OrderByCustomerReportScreen: React.FC<
           reportType={'Customer'}
           reportId={reportId}
           setCreateScheduleDrawerOpen={setDrawerOpen}
+          setSelectedSchedule={setSelectedSchedule}
+          setSuccessModal={setSuccessModal}
+          toastData={() => (
+            <Toast
+              open={toastMsg.toast}
+              setToast={() =>
+                setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
+              }
+              title={toastMsg.title}
+              description={toastMsg.msg}
+              toastType={toastMsg.toastType}
+            />
+          )}
+        />
+        <SuccessModal
+          open={successModal.open}
+          onClose={() => {
+            setSuccessModal({ ...successModal, open: false });
+          }}
+          successMessage={
+            <>
+              <span
+                className="order-report-success-msg-heading"
+              >
+                {successModal.heading}
+              </span>
+              <span
+                className="order-report-success-msg-descreption"
+              >
+                {successModal.successMsg}
+              </span>
+            </>
+          }
+          buttonText={'Done'}
+          onButtonPress={() => {
+            setSuccessModal({ ...successModal, open: false });
+          }}
         />
       </ReportsTableLayout>
     </ReportsBaseLayout>

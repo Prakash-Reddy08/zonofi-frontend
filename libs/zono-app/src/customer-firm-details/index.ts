@@ -5,3 +5,4 @@ export * from './customer-cfas-selection-modal';
 export * from './cfa-preview-render-item';
 export * from './cfa-divisions-list-item';
 export * from './division-item-view';
+export * from './cfa-item-view'

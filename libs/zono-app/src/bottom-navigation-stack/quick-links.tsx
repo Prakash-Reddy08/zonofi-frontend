@@ -131,7 +131,7 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
     },
     {
       name: Strings.PAYMENTS,
-      iconName: 'PaymentsIcon',
+      iconName: 'PaymentIcon',
       onPress: () => null,
       alignment: 'col',
       textStyle: [globalStyles.ttHovesMedium14, { marginTop: -6 }],
@@ -141,7 +141,7 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
     <View style={[globalStyles.mT12, containerStyle]}>
       <Text
         style={[
-          globalStyles.poppinSemiBold10,
+          globalStyles.ttHovesDemiBold10,
           { color: colors['lightTheme'].homeScreenHeaderText },
           styles.scrollHeader,
         ]}

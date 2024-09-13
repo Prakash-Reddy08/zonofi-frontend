@@ -1,10 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import {
+  dispatch,
+  getCustomerLoaderState,
   getSellerCustomerDetail,
+  updateShowLoaderState,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { FirmSection, Strings, SVGS } from '@zonofi/zono-app';
+import {
+  FirmSection,
+  InputKeyboardType,
+  Strings,
+  SVGS,
+} from '@zonofi/zono-app';
 import moment from 'moment';
 
 interface FirmDetails {
@@ -25,13 +33,16 @@ interface FirmLicense {
 
 interface CustomerFirmDetailsViewProps {
   onFirmSaveDetails: (item: any) => void;
-  fieldError?: any;
-  setErrorMessage?: (key: string, msg: string) => void;
+  loading?: {
+    saveFirmDetails: boolean;
+    remove: boolean;
+    save: boolean;
+  };
 }
 
 export const CustomerFirmDetailsView: React.FC<
   CustomerFirmDetailsViewProps
-> = ({ onFirmSaveDetails, fieldError, setErrorMessage }) => {
+> = ({ onFirmSaveDetails }) => {
   const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
 
   const [firmDetailsState, setFirmdetails] = useState<FirmDetails>();
@@ -39,6 +50,7 @@ export const CustomerFirmDetailsView: React.FC<
 
   const [editfirmDetails, setEditfirmDetails] = useState(false);
   const [editfirmLicense, setEditfirmLicense] = useState(false);
+  const showLoaderState = useAppSelector(getCustomerLoaderState);
 
   useEffect(() => {
     const firmData = {
@@ -47,10 +59,10 @@ export const CustomerFirmDetailsView: React.FC<
       companyEmail: getSellerCustomer?.email || 'N.A.',
       customerCode: getSellerCustomer?.distributorCode || 'N.A.',
       companyPhone1: getSellerCustomer?.invite?.phone
-        ? `+91 ${getSellerCustomer.invite.phone.slice(3)}`
+        ? `${getSellerCustomer.invite.phone.slice(3)}`
         : 'N.A.',
       companyPhone2: getSellerCustomer?.invite?.phone2
-        ? `+91 ${getSellerCustomer.invite.phone2.slice(3)}`
+        ? `${getSellerCustomer.invite.phone2.slice(3)}`
         : 'N.A.',
     };
     setFirmdetails(firmData);
@@ -92,26 +104,34 @@ export const CustomerFirmDetailsView: React.FC<
       label: Strings.EMAIL_ID,
       value: firmDetailsState?.companyEmail,
       field: Strings.COMPANY_EMAIL,
+      keyboardType: InputKeyboardType.EMAIL,
     },
     {
       icon: <SVGS.FirmCall />,
       label: `${Strings.PHONE_NUMBER} *`,
       value: firmDetailsState?.companyPhone1,
       field: Strings.COMPANY_PHONE1,
+      maxLength: 10,
+      prefix: '+91',
+      keyboardType: InputKeyboardType.PHONE,
     },
     {
       label: `${Strings.PHONE_NUMBER} 2`,
       value: firmDetailsState?.companyPhone2,
       field: Strings.COMPANY_PHONE2,
+      maxLength: 10,
+      prefix: '+91',
+      keyboardType: InputKeyboardType.PHONE,
     },
   ];
 
   const firmLicenseDetails = [
     {
       icon: <SVGS.FirmGST />,
-      label: `${Strings.GST_NO} *`,
+      label: Strings.GST_NO,
       value: firmLicenseState?.gstin,
       field: Strings.GST_IN,
+      maxLength: 16,
     },
     {
       icon: <SVGS.FirmCST />,
@@ -141,6 +161,7 @@ export const CustomerFirmDetailsView: React.FC<
       title: Strings.FIRM_DETAILS,
       buttonTitle: Strings.EDIT_FDETAILS,
       state: firmDetailsState,
+      loading: showLoaderState?.firmLoader,
     },
     {
       data: firmLicenseDetails,
@@ -150,11 +171,18 @@ export const CustomerFirmDetailsView: React.FC<
       title: Strings.LICENCSE_DETAILS,
       buttonTitle: Strings.EDIT_FLICENSE,
       state: firmLicenseState,
+      loading: showLoaderState?.licenseLoader,
     },
   ];
 
   const onSaveDetails = (updatedData: any, title: string) => {
     if (title === Strings.FIRM_DETAILS) {
+      dispatch(
+        updateShowLoaderState({
+          key: 'firmLoader',
+          value: true,
+        })
+      );
       setFirmdetails((prevState) => ({
         ...prevState,
         companyName: updatedData.companyName,
@@ -165,6 +193,12 @@ export const CustomerFirmDetailsView: React.FC<
         companyPhone2: updatedData.companyPhone2,
       }));
     } else if (title === Strings.LICENCSE_DETAILS) {
+      dispatch(
+        updateShowLoaderState({
+          key: 'licenseLoader',
+          value: true,
+        })
+      );
       setFirmLicense((prevState) => ({
         ...prevState,
         gstin: updatedData.gstin,
@@ -188,14 +222,13 @@ export const CustomerFirmDetailsView: React.FC<
             key={index}
             data={section.data}
             editMode={section.editMode}
-            setErrorMessage={setErrorMessage}
             setEditMode={section.setEditMode}
             onSave={onSaveDetails}
-            fieldError={fieldError}
             setFieldState={section.setFieldState}
             title={section.title}
             buttonTitle={section.buttonTitle}
             state={section.state}
+            loading={section.loading}
           />
         ))}
       </ScrollView>

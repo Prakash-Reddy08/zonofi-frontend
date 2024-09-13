@@ -6,13 +6,14 @@ export const cfaOrderReportConfig: Record<
 > = {
   orderDate: {
     name: 'Date',
-    sortField: 'orderDate',
+    sortField: 'orderdate',
   },
   tags: {
     name: 'Tags',
   },
   cfa: {
     name: 'CFAs',
+    sortField: 'cfaname',
   },
   skuCode: {
     name: 'SKU Code',
@@ -22,18 +23,18 @@ export const cfaOrderReportConfig: Record<
     field: 'component',
   },
   orders: {
-    name: 'orders',
-    sortField: 'orders',
+    name: 'Orders',
+    sortField: 'totalorders',
     alignment: 'flex-end',
   },
   orderQty: {
     name: ' Ord. Qty',
-    sortField: 'ordQty',
+    sortField: 'totalqty',
     alignment: 'flex-end',
   },
   orderAmt: {
     name: 'Ord Amt',
-    sortField: 'ordAmt',
+    sortField: 'totalvalue',
     alignment: 'flex-end',
   },
 };

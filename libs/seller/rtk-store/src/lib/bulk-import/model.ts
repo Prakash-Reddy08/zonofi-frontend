@@ -12,7 +12,25 @@ export interface BulkImportDataRequest {
     entity: string;
     pageNo: number;
     pageSize: number;
+    searchKey?: string;
   };
+  body?: {
+    in?: {
+      customerFirmName?: string[];
+      mapping_status?: string[];
+      upload_status?: string[];
+      transactionType?: string[];
+    };
+    date?: {
+      transactionDate?: TransactionDate;
+      dueDate?: TransactionDate;
+    };
+  };
+}
+
+interface TransactionDate {
+  startDate: string;
+  endDate: string;
 }
 
 export interface BulkImportDataResponse {
@@ -24,9 +42,30 @@ export interface BulkImportDataResponse {
     MAPPING_NOT_FOUND: number;
     null: number;
   };
+  id: string;
+  createdAt: string;
+  updatedAt: string;
   totalRecords: number;
+  processedRecords: number;
+  notProcessedRecords: number;
+  failedRecords: number;
+  successfulRecords: number;
+  status: BulkImportStatus;
+  entity: string;
+  companyCode: string;
+  workspaceId: string;
+  reprocessCount: number;
+  fileName: string;
+  parentUploadBatches: any;
+  erpSyncBatchId: string;
   startRecord: number;
   endRecord: number;
+
+  mapping_status?: BulkRecordMappingStatus[];
+  upload_status?: string[];
+  customerFirmName?: string[];
+  transactionType?: string[];
+  dateFilter?: string[];
 }
 
 export interface BulkImportDataRecord {
@@ -96,6 +135,7 @@ export interface BulkImportDataRecord {
   customerDetails_name: string;
   mapping_status: BulkRecordMappingStatus;
   original_mapping_status: BulkRecordMappingStatus;
+  // original_mapping_criteria: string;
 
   isActive: boolean;
   customerDetails: any;
@@ -188,6 +228,12 @@ export interface BulkImportDataRecord {
   invoiceReferenceNumber: any;
   clearingDate: any;
   chequeReferenceNumber: any;
+
+  referenceTransactionNumber: string;
+  instrumentNumber: any;
+  bankReference: any;
+  bankName: any;
+  paymentMode: any;
 }
 
 export interface ERPMappingSuggested {
@@ -208,6 +254,14 @@ export interface ERPMappingSuggested {
 
   docNumber?: string;
   customerName?: string;
+
+  transactionAmount?: string;
+  transactionType?: string;
+  customerFirmName?: string;
+
+  customer_name?: string;
+  transactionReferenceCode?: string;
+  transaction_Amount?: number;
 }
 
 export interface BulkImportDataMdmerror {
@@ -437,6 +491,18 @@ export type BulkRecordMappingStatus =
   | 'MAPPING_NOT_FOUND'
   | 'NEW';
 
+export const BulkRecordMappingStatusTextEnum: Record<
+  BulkRecordMappingStatus,
+  string
+> = {
+  EXISTING: 'Existing',
+  MAPPED_PARTIALLY: 'Partial Data Found',
+  MAPPING_FOUND: 'Similar Data Found',
+  MAPPING_NOT_FOUND: 'Data Not Found',
+  MANUALLY_MAPPED: 'Manually Mapped',
+  NEW: 'New',
+};
+
 export interface ERPUploadBatchUpdateRequest {
   uploadBatchId: string;
   body: {
@@ -446,6 +512,8 @@ export interface ERPUploadBatchUpdateRequest {
     customerDetails_companyName?: string;
 
     parentSku?: string;
+
+    transactionReferenceCode?: string;
 
     mapping_status?: any;
     mapping_criteria?: any;

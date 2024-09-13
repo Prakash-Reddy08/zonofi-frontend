@@ -60,10 +60,10 @@ export const AssignTeamMembersThreadsDrawer: React.FC<{
       style={{
         backdropFilter: 'blur(8px)',
       }}
-      id="sync-wapp-groups"
+      id="assign-team-member"
     >
-      <div className="sync-wapp-groups-root">
-        <div className="sync-wapp-groups-header">
+      <div className="assign-team-member-root">
+        <div className="assign-team-member-header">
           <div>
             <span
               className=" comms-font-size-medium"
@@ -72,7 +72,7 @@ export const AssignTeamMembersThreadsDrawer: React.FC<{
               Assign Team Members
             </span>
           </div>
-          <Button className="sync-wapp-groups-close">
+          <Button className="assign-team-member-close">
             <img src={SHARED_SVGS.CloseIconOutline} onClick={onClose} />
           </Button>
         </div>

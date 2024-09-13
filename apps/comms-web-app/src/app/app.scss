@@ -14,6 +14,20 @@ li {
   --zoey-ai-btn-bg-color: #f4f0ff;
   --zoey-ai-btn-bg-color-hover: #e5dbffd8;
   --zoey-ai-message-bubble-border-color: #e2e2e2;
+
+  --chat__font-regular: 'Segoe-UI', sans-serif;
+  --chat__font-semibold: 'Segoe-UI-SemiBold', sans-serif;
+  --chat__font-bold: 'Segoe-UI-Bold', sans-serif;
+  --chat--light__background--1: #ffffff;
+  --chat--light__background--5: #ecf0f4;
+  --chat--light__background--8: #dbe9ff80;
+  --chat--light__color--1: #1d1d22;
+  --chat--light__color--2: #808285;
+  --chat--light__color--3: #bfc0c2;
+  --chat--light__border--1: #dfe0e0;
+  --chat--light__border--3: #d5dae380;
+  --chat--light__border--4: #4500ff;
+  --chat--light__hover--1: #4481b4;
 }
 
 @media screen and (max-width: 1366px) {
@@ -41,8 +55,16 @@ li {
 
   .comms-threads-list-container {
     width: 25%;
-    // min-width: 210px;
   }
+
+  @media screen and (max-width: 767px) {
+    .comms-threads-list-container {
+      width: 100%;
+    }
+  }
+
+
+
   .comms-channels-list-container {
     width: 25%;
     min-width: 210px;

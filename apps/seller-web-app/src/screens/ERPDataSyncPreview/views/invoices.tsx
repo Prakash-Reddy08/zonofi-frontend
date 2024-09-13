@@ -13,21 +13,21 @@ import {
 } from '@zonofi/shared';
 import './views.scss';
 import Footer from './footer';
-import { useSearchParams } from 'react-router-dom';
 import { useErpInvoiceView } from '../hooks/use-erp-invoice-view';
+import { ListInputItemOptions } from '@zonofi/seller-rtk-store';
 
 interface InvoicesProps {
   onContinue: () => any;
   uploadBatchId: string;
+  isLastPage: boolean;
 }
 
 export const Invoices: React.FC<InvoicesProps> = ({
   uploadBatchId,
   onContinue,
+  isLastPage,
 }) => {
   const { theme } = useContext(ThemeContext);
-  const [params] = useSearchParams();
-  const erpBatchStatus = params?.get('status');
 
   const {
     pageNo,
@@ -44,7 +44,11 @@ export const Invoices: React.FC<InvoicesProps> = ({
     isModalBtnDisable,
     onConfirm,
     updateRecordAPIResponse,
-  } = useErpInvoiceView(onContinue, uploadBatchId);
+    firstButtonText,
+    secondButtonText,
+    progressBar,
+    onClickFirstButton
+  } = useErpInvoiceView(onContinue, uploadBatchId, isLastPage);
 
   return (
     <>
@@ -58,7 +62,7 @@ export const Invoices: React.FC<InvoicesProps> = ({
             fontSize: 16,
           }}
           left={['heading']}
-          right={['pagination']}
+          right={['search', 'break', 'pagination']}
           pagination={{
             startRecord: getInvoicesPreviewAPIResponse?.data?.startRecord ?? 0,
             endRecord: getInvoicesPreviewAPIResponse?.data?.endRecord ?? 0,
@@ -72,6 +76,13 @@ export const Invoices: React.FC<InvoicesProps> = ({
             setPageSize: onSelectPage,
             pageSize: pageSize,
           }}
+          filter={{
+            listInputItemOptions: [
+              ListInputItemOptions.erpCustomerName,
+              ListInputItemOptions.erpMappingStatus,
+            ],
+          }}
+          search={{}}
         />
       </div>
       <div style={{ zIndex: 1, position: 'relative' }}>
@@ -82,8 +93,8 @@ export const Invoices: React.FC<InvoicesProps> = ({
         getInvoicesPreviewAPIResponse?.isLoading ? (
           <TableSkeleton columnCount={5} />
         ) : getInvoicesPreviewAPIResponse?.isSuccess ? (
-          getInvoicesPreviewAPIResponse?.data?.records?.length !== 0 ? (
-            <>
+          <>
+            {getInvoicesPreviewAPIResponse?.data?.records?.length !== 0 ? (
               <AllInclusiveTable
                 headerPaddingLeft={32}
                 rowPaddingLeft={32}
@@ -92,41 +103,19 @@ export const Invoices: React.FC<InvoicesProps> = ({
                 data={getColumnData() || []}
                 wrapperClassName={'fixActionColumn'}
               />
-              <Footer
-                progressBar={{
-                  totalValue:
-                    getInvoicesPreviewAPIResponse?.data?.records?.length,
-                  mappedValue: mappedValue,
-                }}
-                firstButtonText={
-                  erpBatchStatus === 'COMPLETED' ? 'Done' : undefined
-                }
-                onClickFirstButton={onContinue}
-                secondButtonText={
-                  erpBatchStatus === 'COMPLETED'
-                    ? undefined
-                    : updateRecordAPIResponse?.isLoading
-                    ? 'Please Wait...'
-                    : 'Done'
-                }
-                onClickSecondButton={onConfirm}
-              />
-            </>
-          ) : (
-            <>
+            ) : (
               <div className="erp-error-screen">
                 <span style={theme.fontConfig.regular}>No records found</span>
               </div>
-              <Footer
-                secondButtonText={
-                  erpBatchStatus === 'COMPLETED'
-                    ? undefined
-                    : 'Confirm & Continue'
-                }
-                onClickSecondButton={isModalBtnDisable ? null : onConfirm}
-              />
-            </>
-          )
+            )}
+            <Footer
+              progressBar={progressBar}
+              firstButtonText={firstButtonText}
+              onClickFirstButton={onClickFirstButton}
+              secondButtonText={secondButtonText}
+              onClickSecondButton={onConfirm}
+            />
+          </>
         ) : getInvoicesPreviewAPIResponse?.isError ? (
           <div className="erp-error-screen">
             <span style={theme.fontConfig.regular}>Something went wrong!</span>

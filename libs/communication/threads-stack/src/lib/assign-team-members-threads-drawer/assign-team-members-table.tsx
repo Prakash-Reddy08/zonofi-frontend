@@ -4,39 +4,23 @@ import {
   AssignedCustomer,
   ColumnConfig,
   CustomerListResponse,
-  MultiToastType,
-  PreviewWhatsAppSyncCustomer,
   TeamMember,
-  WhatsAppSyncCustomerStatus,
-  WhatsAppSyncCustomerType,
-  actionToastContent,
-  dispatch,
   getWorkspaceId,
-  updateActionToastData,
   useAppSelector,
   useAssignTeamMemberOrCustomerMutation,
   useDeleteTeamMemberOrCustomerMutation,
   NotificationTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import { TailSpin } from 'react-loader-spinner';
 import _, { isUndefined } from 'lodash';
 import {
   Box,
-  Button,
-  Checkbox,
   Chip,
-  ClickAwayListener,
   FormControl,
-  Grow,
   InputLabel,
-  ListItemText,
   MenuItem,
-  MenuList,
-  Paper,
-  Popover,
-  Popper,
   Select,
   Tab,
   Tabs,
@@ -45,7 +29,6 @@ import {
 } from '@mui/material';
 import { triggerToast } from '@zonofi/seller-design-system';
 import { Avatar } from '../avatar/avatar';
-import Popup from 'reactjs-popup';
 import { styled } from '@mui/system';
 import { tooltipClasses } from '@mui/material/Tooltip';
 // import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
@@ -512,72 +495,80 @@ export const AssignTeamMembersTable: React.FC<{
 
   return !_.isEmpty(selectedTeamMemberId) ? (
     <>
-      <span
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'flex-start',
-          height: '90%',
+      <Tabs
+        value={tabValue}
+        onChange={(e, val) => {
+          setSelectedCustomers([]);
+          setTabValue(val);
+        }}
+        TabIndicatorProps={{
+          sx: {
+            color: '#32A7E8',
+            backgroundColor: '#32A7E8',
+          },
         }}
       >
-        <Tabs
-          value={tabValue}
-          onChange={(e, val) => {
-            setSelectedCustomers([]);
-            setTabValue(val);
-          }}
-          TabIndicatorProps={{
-            sx: {
+        <Tab
+          value="assigned"
+          className="comms-font-size-medium"
+          sx={{
+            '&.MuiTab-root.Mui-selected': {
               color: '#32A7E8',
-              backgroundColor: '#32A7E8',
             },
           }}
-        >
-          <Tab
-            value="assigned"
-            className="comms-font-size-medium"
-            sx={{
-              '&.MuiTab-root.Mui-selected': {
-                color: '#32A7E8',
-              },
-            }}
-            label={
-              <span
-                style={{
-                  textTransform: 'none',
-                  ...theme.fontConfig.semiBold,
-                }}
-              >
-                Assigned Customers
-              </span>
-            }
-          />
+          label={
+            <span
+              style={{
+                textTransform: 'none',
+                ...theme.fontConfig.semiBold,
+              }}
+            >
+              Assigned Customers
+            </span>
+          }
+        />
 
-          <Tab
-            value="unassigned"
-            className="comms-font-size-medium"
-            sx={{
-              '&.MuiTab-root.Mui-selected': {
-                color: '#32A7E8',
-              },
-            }}
-            label={
-              <span
-                style={{
-                  textTransform: 'none',
-                  ...theme.fontConfig.semiBold,
-                }}
-              >
-                Unassigned Customers
-              </span>
-            }
-          />
-        </Tabs>
-        {tabValue === 'assigned' ? (
+        <Tab
+          value="unassigned"
+          className="comms-font-size-medium"
+          sx={{
+            '&.MuiTab-root.Mui-selected': {
+              color: '#32A7E8',
+            },
+          }}
+          label={
+            <span
+              style={{
+                textTransform: 'none',
+                ...theme.fontConfig.semiBold,
+              }}
+            >
+              Unassigned Customers
+            </span>
+          }
+        />
+      </Tabs>
+      {tabValue === 'assigned' ? (
+        <AllInclusiveTable
+          columns={columns}
+          data={getRowCellDataMap(
+            customersList.filter((item) =>
+              item?.name
+                ? item?.name
+                    ?.toLowerCase()
+                    .includes(customerSearchText.toLowerCase())
+                : !_.isEmpty(customerSearchText)
+                ? false
+                : true
+            ) ?? []
+          )}
+        />
+      ) : (
+        <>
           <AllInclusiveTable
             columns={columns}
             data={getRowCellDataMap(
-              customersList.filter((item) =>
+              customerData.filter((item) =>
                 item?.name
                   ? item?.name
                       ?.toLowerCase()
@@ -588,45 +579,27 @@ export const AssignTeamMembersTable: React.FC<{
               ) ?? []
             )}
           />
-        ) : (
-          <>
-            <AllInclusiveTable
-              columns={columns}
-              data={getRowCellDataMap(
-                customerData.filter((item) =>
-                  item?.name
-                    ? item?.name
-                        ?.toLowerCase()
-                        .includes(customerSearchText.toLowerCase())
-                    : !_.isEmpty(customerSearchText)
-                    ? false
-                    : true
-                ) ?? []
-              )}
-            />
-            {hasMoreCustomers &&
-            !isFetchingCustomers &&
-            customerData?.length !== 0 &&
-            fetchCustomersResponseData?.totalCount !== customerData?.length ? (
-              <div className="zoey-empty-page">
-                <span
-                  onClick={() =>
-                    !isFetchingCustomers && handleLoadMoreCustomers()
-                  }
-                  style={{
-                    ...theme.fontConfig.regular,
-                    borderColor: '#32A7E8',
-                    marginBottom: 8,
-                  }}
-                  className="zoey-page-load-more comms-font-size-small"
-                >
-                  {isFetchingCustomers ? 'Loading...' : 'Load More'}
-                </span>
-              </div>
-            ) : null}
-          </>
-        )}
-      </span>
+          {hasMoreCustomers &&
+          customerData?.length !== 0 &&
+          fetchCustomersResponseData?.totalCount !== customerData?.length ? (
+            <div className="zoey-empty-page">
+              <span
+                onClick={() =>
+                  !isFetchingCustomers && handleLoadMoreCustomers()
+                }
+                style={{
+                  ...theme.fontConfig.regular,
+                  borderColor: '#32A7E8',
+                  marginBottom: 8,
+                }}
+                className="zoey-page-load-more comms-font-size-small"
+              >
+                {isFetchingCustomers ? 'Loading...' : 'Load More'}
+              </span>
+            </div>
+          ) : null}
+        </>
+      )}
       {selectedCustomers?.length !== 0 && (
         <div className="sync-wapp-action-footer">
           <div className="sync-wapp-action-bar">

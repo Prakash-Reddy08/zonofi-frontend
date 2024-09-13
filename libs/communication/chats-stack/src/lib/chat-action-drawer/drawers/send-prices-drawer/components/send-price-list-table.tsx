@@ -1,13 +1,21 @@
-import { CustomHeader, EmptyView } from '@zonofi/seller-design-system';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+  EmptyView,
+} from '@zonofi/seller-design-system';
 import {
   ColumnConfig,
+  getAppliedFilters,
   getCurrentChannel,
   getSearchKey,
+  getSelectedFilterIds,
   getWorkspaceId,
+  ListInputItemOptions,
   useAppSelector,
   useGetCfaProductsListMutation,
-  usePriceListSearchMutation,
+  useLazySearchCustomerQuery,
 } from '@zonofi/seller-rtk-store';
+import LoadingButton from '@mui/lab/LoadingButton';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
@@ -25,9 +33,9 @@ import React, {
 } from 'react';
 import { data } from './dummydata';
 import { getFormattedAmount } from '@zonofi/common';
-import { COMMS_SVGS } from '@zonofi/communication-components';
-import _, { filter } from 'lodash';
+import _ from 'lodash';
 import { PriceListItemForPayload } from '../chat-action-send-prices-drawer-new';
+import { COMMS_SVGS } from '../../../../assets';
 
 export interface SendPriceListTableProps {
   priceStateData: any;
@@ -43,10 +51,7 @@ export interface SendPriceListTableProps {
 
 export default function SendPriceListTable(props: SendPriceListTableProps) {
   const {
-    priceStateData,
     onChange,
-    selectedOption,
-    setSelectedOption,
     currentStep,
     selectedPriceListItem,
     setSelectedPriceListItem,
@@ -54,24 +59,70 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
     searchPriceListAPIResponse,
   } = props;
   const [productData, setProductData] = useState<PriceListItemForPayload[]>([]);
+  const [pagewiseData, setPageWiseData] = useState<
+    Record<number, PriceListItemForPayload[]>
+  >({});
+
   const [pageNo, setPageNo] = useState(1);
   const [sortDirection, setSortDirection] = useState<string>('DESC');
   const [activeRowInput, setActiveRowInput] = useState<number>(0);
+  const [cfaPincodeString, setCfaPincodeString] = useState<{
+    pincode: string;
+    cfa: string;
+  }>({ pincode: '', cfa: '' });
   const [customerProductsAPI, customerProductsAPIResponse] =
     useGetCfaProductsListMutation();
+  const [getCustomerDetails, getCustomerDetailsResponse] =
+    useLazySearchCustomerQuery();
+  const [stopFurtherPriceListSearches, setStopFurtherPriceListSearches] =
+    useState(false);
 
   const { theme } = React.useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
   const currentChannel = useAppSelector(getCurrentChannel);
   const searchKey = useAppSelector(getSearchKey);
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
   React.useEffect(() => {
-    console.log('im trying to search', currentChannel, workspaceId);
-    searchPriceListAPI({
-      customerId: currentChannel?.customerId || '',
-      sellerWorkspaceId: currentChannel?.sellerWorkspaceId || workspaceId,
-    });
+    if (!stopFurtherPriceListSearches) {
+      searchPriceListAPI({
+        customerId: currentChannel?.customerId || '',
+        sellerWorkspaceId: currentChannel?.sellerWorkspaceId || workspaceId,
+      });
+    }
   }, []);
+
+  React.useEffect(() => {
+    if (currentStep === 1 && !stopFurtherPriceListSearches) {
+      searchPriceListAPI({
+        customerId: currentChannel?.customerId || '',
+        sellerWorkspaceId: currentChannel?.sellerWorkspaceId || workspaceId,
+        productVariantIds:
+          selectedPriceListItem?.map((item) =>
+            item.productVariantId.toString()
+          ) || [],
+      });
+      setStopFurtherPriceListSearches(true);
+    }
+  }, [currentStep]);
+
+  React.useEffect(() => {
+    if (searchPriceListAPIResponse?.isSuccess && currentStep === 1) {
+      let exisitingSelectedProductData = selectedPriceListItem;
+      exisitingSelectedProductData = exisitingSelectedProductData.map(
+        (item) => {
+          const newPrice =
+            searchPriceListAPIResponse?.data?.products.find(
+              (fp) => fp?.productVariants?.[0]?.id === item?.productVariantId
+            )?.productVariants?.[0]?.price / 100;
+          return { ...item, pts: newPrice };
+        }
+      );
+
+      setSelectedPriceListItem(exisitingSelectedProductData);
+    }
+  }, [searchPriceListAPIResponse]);
 
   const tableConfig: Record<any, ColumnConfig> = {
     sNo: {
@@ -125,6 +176,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
             ptr: productData[i].ptr,
             pts: productData[i].pts,
             cfas: productData[i].cfas,
+            sku: productData[i].sku,
           });
         }
         setSelectedPriceListItem(data);
@@ -155,7 +207,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
     setSortDirection,
     SHARED_SVGS.SortIcon,
     '',
-    checkboxData,
+    checkboxData
   );
 
   const getString = (text: string, fontSize?: string) => {
@@ -165,6 +217,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
           ...theme.fontConfig.regular,
           fontSize: fontSize || '14px',
           color: '#1D1D22',
+          textTransform: 'capitalize',
         }}
       >
         {text}
@@ -211,6 +264,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
           ptr: currentData.ptr,
           pts: currentData.pts,
           cfas: currentData.cfas,
+          sku: currentData.sku,
         });
     }
     setSelectedPriceListItem(data);
@@ -259,6 +313,25 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
     data = data.filter((item) => item.productVariantId !== id);
     setSelectedPriceListItem(data);
   };
+
+  // useEffect(() => {
+  //   const onScroll = (e) => {
+  //     console.log('im scrolling', e.target);
+  //     const bottom =
+  //       e.target.scrollHeight - e.target.scrollTop === e.target.clientHeight;
+  //     if (bottom) {
+  //       console.log('reached');
+  //       setPageNo(pageNo + 1);
+  //     }
+  //   };
+
+  //   window.addEventListener('scroll', onScroll);
+
+  //   // Cleanup event listener on component unmount
+  //   return () => {
+  //     window.removeEventListener('scroll', onScroll);
+  //   };
+  // }, []);
 
   const getData = () => {
     const data = [];
@@ -344,22 +417,30 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
   const productListApiCall = () => {
     customerProductsAPI({
       workspaceId: currentChannel.sellerWorkspaceId || workspaceId,
-      params: { pageNo: pageNo, pageSize: 40, },
+      params: { pageNo: pageNo, pageSize: 40 },
       body: {
         customerId: currentChannel?.customerId,
         sortDirection: sortDirection,
-        cfaIds: searchPriceListAPIResponse?.data?.priceList?.cfas || [],
+        cfaIds:
+          searchPriceListAPIResponse?.data?.priceList?.cfas?.map(
+            (item) => item.id
+          ) || [],
+        categoryCodes: getSelectedIds(ListInputItemOptions.categories),
         includeCfas: true,
         includeDivisions: true,
         includeFacets: true,
         searchKey: '',
+        includeCategoryCodesList: true,
       },
+      dispatchFilter:
+        getSelectedIds(ListInputItemOptions.categories).length === 0,
     });
   };
 
   //debounce funtion
   const debounceSearch = useCallback(
     _.debounce((searchKey) => {
+      setProductData([]);
       customerProductsAPI({
         workspaceId: currentChannel.sellerWorkspaceId || workspaceId,
         body: { searchKey },
@@ -385,17 +466,27 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
     if (searchPriceListAPIResponse?.isSuccess) {
       productListApiCall();
     }
-  }, [pageNo, searchPriceListAPIResponse, sortDirection]);
+  }, [pageNo, searchPriceListAPIResponse, sortDirection, appliedFilters]);
+
+  useEffect(() => {
+    if (searchPriceListAPIResponse?.isSuccess) {
+      setProductData([]);
+      setPageNo(1);
+      productListApiCall();
+    }
+  }, [sortDirection, appliedFilters, searchPriceListAPIResponse]);
 
   useEffect(() => {
     if (customerProductsAPIResponse.isSuccess) {
+      const currentPage = pageNo;
+
       const data: PriceListItemForPayload[] = [];
       for (
         let i = 0;
         i < customerProductsAPIResponse.data.products.length;
         i++
       ) {
-        const { name, productVariantId, PTR, price, cfas } =
+        const { name, productVariantId, PTR, price, cfas, sku } =
           customerProductsAPIResponse.data.products[i].productVariants[0];
         data.push({
           name: name,
@@ -403,11 +494,22 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
           ptr: Number((PTR ?? 0) / 100),
           pts: Number((price ?? 0) / 100),
           cfas: cfas || [],
+          sku: sku,
         });
       }
-      setProductData(data);
+      console.log(pagewiseData, data, '1111 ============>');
+      setPageWiseData({ ...pagewiseData, [currentPage]: data });
     }
   }, [customerProductsAPIResponse]);
+
+  React.useEffect(() => {
+    let combinedData: PriceListItemForPayload[] = [];
+    Object.values(pagewiseData).forEach((value) => {
+      combinedData = [...combinedData, ...value];
+    });
+
+    setProductData(combinedData);
+  }, [pagewiseData]);
 
   const tableTtitle =
     currentStep === 0
@@ -422,47 +524,76 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
       ? 'Set the buying price for the selected products below, or you can choose to keep it the same.'
       : '';
 
+  useEffect(() => {
+    if (searchPriceListAPIResponse.isSuccess) {
+      const cfasData = searchPriceListAPIResponse?.data?.priceList?.cfas?.map(
+        (item) => item.name || []
+      );
+      const pinCodeData =
+        searchPriceListAPIResponse?.data?.priceList?.pinCodes || [];
+
+      const pinCodeDisplayString =
+        pinCodeData.slice(0, 3).join(', ') +
+        (pinCodeData.length - 3 > 0 ? ` +${pinCodeData.length - 3} more` : '');
+
+      const cfaDisplayString =
+        cfasData.slice(0, 3).join(', ') +
+        (cfasData.length - 3 > 0 ? ` +${cfasData.length - 3} more` : '');
+      setCfaPincodeString({
+        cfa: cfaDisplayString,
+        pincode: pinCodeDisplayString,
+      });
+    }
+  }, [searchPriceListAPIResponse]);
+
+
+
+  const onScroll = (event) => {
+    const { scrollTop, clientHeight, scrollHeight } = event.currentTarget;
+    console.log(scrollHeight - scrollTop === clientHeight);
+    if (scrollHeight - scrollTop === clientHeight) {
+      console.log('Reached bottom');
+      setPageNo(pageNo + 1);
+    }
+  };
+
   return (
-    <>
-      <div
-        style={{
-          margin: '0px 16px',
+    <div className="list-container">
+      <CustomHeader
+        left={['heading']}
+        right={currentStep === 0 ? ['search', 'filter'] : []}
+        filter={{
+          listInputItemOptions: [ListInputItemOptions.categories],
         }}
-      >
-        <CustomHeader
-          left={['heading']}
-          right={currentStep === 0 ? ['search', 'filter'] : []}
-          heading={{ text: tableTtitle, fontSize: 16 }}
-          customHeight={50}
-          subHeading={{
-            text: SubTitle,
-            fontSize: 12,
-            textColor: '#676769',
-          }}
-          search={{
-            handleKeyEnter: () => {},
-            placeholderText: 'Search with Product Title',
-            onCancelSearch: () => productListApiCall(),
-          }}
-        />
-      </div>
+        heading={{ text: tableTtitle, fontSize: 16 }}
+        customHeight={50}
+        subHeading={{
+          text: SubTitle,
+          fontSize: 12,
+          textColor: '#676769',
+        }}
+        search={{
+          handleKeyEnter: () => {},
+          placeholderText: 'Search with Product Title',
+          onCancelSearch: () => productListApiCall(),
+        }}
+      />
+      <AppliedSmartFilterView />
       <div
         style={{
-          margin: '0px 16px',
+          // width: '100%',
           height: '100%',
           overflow: 'auto',
-          background: 'white',
-          marginTop: '14px',
           border: '1px solid #DFE0E0',
-          borderRadius: '6px',
+          borderRadius:'4px',
+          display: 'flex',
         }}
-        ref={containerRef}
       >
-        {customerProductsAPIResponse.isLoading ? (
-          <div style={{ height: '100vh', display: 'flex' }}>
-            <TableSkeleton columnCount={5} />
-          </div>
-        ) : productData.length !== 0 ? (
+        {(customerProductsAPIResponse.isLoading ||
+          searchPriceListAPIResponse?.isLoading) &&
+        pageNo === 1 ? (
+          <TableSkeleton columnCount={5} />
+        ) : (
           <AllInclusiveTable
             columns={columns}
             data={getData()}
@@ -472,16 +603,138 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
             }}
             currentActiveIndex={currentStep === 1 && activeRowInput}
             wrapperClassName={'fixActionColumn'}
-          />
-        ) : (
-          <EmptyView
-            image={SHARED_SVGS.NoProducts}
-            minHeight={'75vh'}
-            header={'No matching orders for the applied filter.'}
+            onScrollList={onScroll}
           />
         )}
       </div>
-    </>
+    </div>
+
+    // <div
+
+    //   style={{ display: currentStep !== 2 ? 'flex' : 'none', height: '84%' }}
+    // >
+    //   {currentStep === 1 && (
+    //     <div className="info">
+    //       <img alt="info" src={SHARED_SVGS.iconInfo} />
+    //       <span
+    //         style={{
+    //           ...theme.fontConfig.regular,
+    //           color: '#002966',
+    //           fontSize: '12px',
+    //         }}
+    //       >
+    //         {cfaPincodeString.cfa === '' && cfaPincodeString.pincode === '' ? (
+    //           `Your CFA: ${getCustomerDetailsResponse.data?.name} does not have any prior price list for the products listed below.`
+    //         ) : (
+    //           <>
+    //             Prices for the products below were fetched from the price list
+    //             combination “
+    //             <strong>
+    //               {cfaPincodeString.pincode !== '' &&
+    //                 `Pin Code ${cfaPincodeString.pincode}`}
+    //               {cfaPincodeString.cfa !== '' &&
+    //                 `, CFA: ${cfaPincodeString.cfa}`}
+    //               , exclusive for {currentChannel.channelName}
+    //             </strong>
+    //             .
+    //           </>
+    //         )}
+    //       </span>
+    //     </div>
+    //   )}
+    //   <div
+    //     style={{
+    //       margin: '0px 16px',
+    //     }}
+    //   >
+    //     <CustomHeader
+    //       left={['heading']}
+    //       right={currentStep === 0 ? ['search', 'filter'] : []}
+    //       filter={{
+    //         listInputItemOptions: [ListInputItemOptions.categories],
+    //       }}
+    //       heading={{ text: tableTtitle, fontSize: 16 }}
+    //       customHeight={50}
+    //       subHeading={{
+    //         text: SubTitle,
+    //         fontSize: 12,
+    //         textColor: '#676769',
+    //       }}
+    //       search={{
+    //         handleKeyEnter: () => {},
+    //         placeholderText: 'Search with Product Title',
+    //         onCancelSearch: () => productListApiCall(),
+    //       }}
+    //     />
+    //     <AppliedSmartFilterView />
+    //   </div>
+    //   <div
+    //     style={{
+    //       margin: '0px 16px',
+    //       height: '100%',
+    //       overflow: 'auto',
+    //       background: 'white',
+    //       marginTop: '14px',
+    //       border: '1px solid #DFE0E0',
+    //       borderRadius: '6px',
+    //     }}
+    //     ref={containerRef}
+    //   >
+    //     {customerProductsAPIResponse.isLoading && pageNo === 1 ? (
+    //       <div style={{ height: '100vh', display: 'flex' }}>
+    //         <TableSkeleton columnCount={5} />
+    //       </div>
+    //     ) : productData.length !== 0 ? (
+    //       <div
+    //         style={{
+    //           display: 'flex',
+    //           flexDirection: 'column',
+    //           alignItems: 'center',
+    //           justifyContent: 'center',
+    //         }}
+    //       >
+    //         <AllInclusiveTable
+    //           columns={columns}
+    //           data={getData()}
+    //           customStyles={{
+    //             borderTop: 'none',
+    //             borderBottom: '1px solid #DFE0E0',
+    //           }}
+    //           currentActiveIndex={currentStep === 1 && activeRowInput}
+    //           wrapperClassName={'fixActionColumn'}
+    //           onScrollList={onScroll}
+    //         />
+    //         {/* {customerProductsAPIResponse.isLoading && pageNo !== 1 && ( */}
+    //         {currentStep === 0 && (
+    //           <div>
+    //             Count : {customerProductsAPIResponse?.data?.total} , Loaded:{' '}
+    //             {productData?.length}{' '}
+    //           </div>
+    //         )}
+    //         {customerProductsAPIResponse?.data?.products.length !== 0 &&
+    //           currentStep === 0 && (
+    //             <LoadingButton
+    //               onClick={() => setPageNo(pageNo + 1)}
+    //               loading={customerProductsAPIResponse.isLoading}
+    //               variant="outlined"
+    //               sx={{ marginTop: '8px', marginBottom: '8px' }}
+    //             >
+    //               {customerProductsAPIResponse?.isLoading
+    //                 ? 'Loading..'
+    //                 : 'Load More'}
+    //             </LoadingButton>
+    //           )}
+    //         {/* )} */}
+    //       </div>
+    //     ) : (
+    //       <EmptyView
+    //         image={SHARED_SVGS.NoProducts}
+    //         minHeight={'75vh'}
+    //         header={'No matching orders for the applied filter.'}
+    //       />
+    //     )}
+    //   </div>
+    // </div>
   );
 }
 

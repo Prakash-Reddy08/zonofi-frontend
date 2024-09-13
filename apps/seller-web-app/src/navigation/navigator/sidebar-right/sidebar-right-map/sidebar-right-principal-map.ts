@@ -123,7 +123,12 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
       icon: SVGS.CustomersTabIcon,
       path: PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_REPORTS,
     },
-
+    {
+      displayText: 'Order',
+      permissions: [],
+      icon: SVGS.OrdersTabIcon,
+      path: PRINCIPAL_COMMERCE_APP_ROUTES.ORDER_REPORTS,
+    },
     // {
     //   displayText: 'OTIF',
     //   permissions: [],

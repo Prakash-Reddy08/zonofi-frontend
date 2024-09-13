@@ -14,7 +14,7 @@ main.scheduler-container {
     border-style: solid;
     &.header-section {
       margin-block: 4px;
-      padding-left: 38px;
+      padding-left: 26px;
       padding-right: 24px;
       padding-top: 20px;
       padding-bottom: 15px;
@@ -38,7 +38,7 @@ main.scheduler-container {
   .footer-container {
     height: 52px;
     border-width: 0px;
-    border-top-width: 1px;
+    // border-top-width: 1px;
     border-top-color: #dfe0e0;
     border-style: solid;
     background-color: #fff;
@@ -51,20 +51,21 @@ main.scheduler-container {
     z-index: 200;
    
     .create-schedule-button {
-      height: 35px;
+      height: 45px;
       width: auto;
       padding-left: 10px;
       padding-right: 10px;
-      min-width: 98px;
+      min-width: 187px;
       display: flex;
       align-items: center;
       justify-content: center;
-      background-color: #32a7e8;
+      background-color: #33A7E8;
       color: #fff;
       border-radius: 54px;
+      margin-bottom: 24px;
       cursor: pointer;
-      margin-right: 20px;
-      font-size: 14px;
+      margin-right: 29px;
+      font-size: 16px;
     }
   }
 }

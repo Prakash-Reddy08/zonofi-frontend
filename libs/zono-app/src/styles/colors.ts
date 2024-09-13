@@ -223,6 +223,9 @@ const common = {
   },
   aquaMist: '#C8FAF9',
   sereneBlue: '#DCF0FB',
+  pineGreen: '#186846',
+  tropicBlue: '#27B5CA',
+  aquaSky: '#27B8CB',
 };
 
 const zonoDigitalColors = {

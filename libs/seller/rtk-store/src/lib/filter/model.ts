@@ -59,7 +59,10 @@ export enum ListInputItemOptions {
   mappingStatus = 'Mapping Status',
   adminOrderStatus = 'Orders Status',
   Ztag = 'Order Tags',
-  cfaReports='CFAs  ',
+  cfaReports = 'CFAs  ',
+  erpCustomerName = 'Customer Firm Name',
+  erpMappingStatus = 'Sync Status',
+  erpTransactionType = 'Transaction Type',
 }
 
 export enum StringInputItemOptions {
@@ -158,4 +161,5 @@ export enum RecentSearchTypes {
   CUTOMERS = 'customers',
   THREADS = 'threads',
   FORWARD = 'forward',
+  TAGS = 'tags',
 }

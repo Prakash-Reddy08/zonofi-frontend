@@ -27,12 +27,17 @@ import {
   getSelectedPrincipal,
   useGetLoggedInUserType,
   useUpdateCampaignMutation,
+  useSendChannelCampaignMutation,
   CampaignItem,
+  getUserData,
+  store,
+  SendChannelCampaignRequest,
 } from '@zonofi/seller-rtk-store';
+import moment from 'moment';
 import uuid from 'react-native-uuid';
 import { ChatDrawerForViewCampaign } from './chat-drawer-view-campaigns';
 import { ProductDetails } from './product-details';
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '../../../assets';
 import { ChatDetailsHeader } from './chat-details-header';
 import { DrawerWrapper } from '../../drawer-wrapper';
 import { checkIsValidFile } from '@zonofi/common';
@@ -41,6 +46,8 @@ import _ from 'lodash';
 import { FormControlLabel, Radio, RadioGroup, TextField } from '@mui/material';
 import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
 import { Toast } from '@zonofi/seller-design-system';
+import { ChatMobileLayout } from '../../../chat-mobile-layout/chat-mobile-layout';
+import { TemplatePreviewBubble } from './template-preview-bubble';
 import { Avatar } from '@zonofi/chats-web';
 
 interface ChatDrawerForCreateCampaign {}
@@ -73,6 +80,8 @@ export const ChatDrawerForCreateCampaign: React.FC<
   const [activeScreen, setActiveScreen] = useState<ActiveCampaignView>(
     ActiveCampaignView.Campaign_List_View
   );
+  const user = getUserData(store.getState());
+  const userId = user?.id;
 
   const [fetchCampaignById, campaignByIdResponse] =
     useLazyGetCampaignByIdQuery();
@@ -81,6 +90,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
   const loggedInUserType = useGetLoggedInUserType();
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
   const [sendCampaign] = useSendCampaignsMutation();
+  const [sendChannelCampaign] = useSendChannelCampaignMutation();
   const [updateCampaign, updateCampaignResponse] = useUpdateCampaignMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -149,6 +159,8 @@ export const ChatDrawerForCreateCampaign: React.FC<
     setUploadedFileDetails(undefined);
     setFileUploaded(false);
   };
+
+  console.log('currentChannel', currentChannel);
 
   const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
   React.useEffect(() => {
@@ -342,16 +354,58 @@ export const ChatDrawerForCreateCampaign: React.FC<
       type: 'campaign Request',
       text: 'campaign Request',
       workspaceId: workspaceId,
+
       conversation,
       inviteId: currentChannel?.customerId ?? '',
       channelId: currentChannel?.id ?? '',
     };
-
-    formData.append('activity', JSON.stringify(activity));
-    sendCampaign({
-      body: formData,
+    const messageId = uuid.v4() as string;
+    const sendChannelCampaignPayload: SendChannelCampaignRequest = {
       sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
-    });
+      message: {
+        _id: messageId,
+        type: 'campaign',
+        sId: userId,
+        cId: currentChannel?.id ?? '',
+        cAt: moment().valueOf(),
+        user: {
+          firstName: user?.firstName,
+          lastName: user?.lastName,
+          mobile: user?.mobile,
+          email: user?.email ?? '',
+          id: userId,
+        },
+        data: {
+          id: campaignItem?.id,
+          name: campaignItem?.name,
+          description: campaignItem?.description,
+          type: selectedCampaignType,
+          sellerName:
+            loggedInUserType === 'distributor'
+              ? selectedSeller?.spaceName ?? ''
+              : workspace?.spaceName,
+          assetUrl: campaignItem?.assets?.[0]?.source,
+          products: products,
+        },
+        intent: 'campaign',
+        workspaceId,
+        conversation: { id: uuid.v4() },
+        chnType: 'T',
+        _v: 2,
+        source: 'system',
+      },
+      channelId: currentChannel?.id ?? '',
+    };
+    formData.append('activity', JSON.stringify(activity));
+    if (currentChannel?.channelType === 'T') {
+      sendChannelCampaign(sendChannelCampaignPayload);
+    } else {
+      sendCampaign({
+        body: formData,
+        sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
+      });
+    }
+
     setActiveScreen(ActiveCampaignView.Campaign_List_View);
   };
 
@@ -410,8 +464,8 @@ export const ChatDrawerForCreateCampaign: React.FC<
   }, [updateCampaignResponse]);
 
   const sendCampaigns = () => {
-    if (updateCampaignResponse?.data?.data) {
-      fetchSendCampaign(updateCampaignResponse?.data?.data);
+    if (campaignByIdResponse?.data?.data) {
+      fetchSendCampaign(campaignByIdResponse?.data?.data);
     }
   };
 
@@ -438,12 +492,13 @@ export const ChatDrawerForCreateCampaign: React.FC<
     getDocumentAsync({})
       .then((result: any) => {
         const file = result?.output[0].file;
+
         setFileData({
           uri: result?.output[0].uri as string,
           type: result?.output[0].file.type,
           data: result?.output[0].data,
         });
-
+        
         setUploadedFileDetails(file);
       })
       .catch((err) => {
@@ -937,7 +992,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                       backgroundImage: `url(${SHARED_SVGS.WhatsAppBackground})`,
                       maxHeight: 500,
                       overflowY: 'scroll',
-                      borderRadius: 0,
+                      borderRadius: 18,
                     }}
                   >
                     <div className="bubble-container">
@@ -1100,6 +1155,9 @@ export const ChatDrawerForCreateCampaign: React.FC<
                     </div>
                   </div>
                 </div>
+                {/* <ChatMobileLayout>
+                  <TemplatePreviewBubble />
+                </ChatMobileLayout> */}
               </div>
             </div>
           </div>
@@ -1207,8 +1265,15 @@ export const ChatDrawerForCreateCampaign: React.FC<
                   cursor: isContinueEnable ? 'pointer' : 'default',
                 }}
                 onClick={() => {
-                  if (!currentChannel?.isLockedCustomer) {
+                  if (
+                    !currentChannel?.isLockedCustomer &&
+                    currentChannel?.type !== 'T'
+                  ) {
                     sendCampaigns();
+                  } else if (
+                    !currentChannel?.isLockedCustomer &&
+                    currentChannel?.type === 'T'
+                  ) {
                   } else {
                     setCustomerLockedMsg();
                   }

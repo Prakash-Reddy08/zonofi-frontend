@@ -38,7 +38,7 @@ export const OrdersScreenHeader: React.FC<OrdersScreenHeaderProps> = ({
         </View>
         <Text
           style={[
-            globalStyles.poppinMedium14,
+            globalStyles.ttHovesMedium14,
             globalStyles.textAlignVerticalBottom,
             { color: colors['lightTheme'].grey },
           ]}

@@ -86,15 +86,10 @@ export const ConversationScreen: React.FC<
             params: { id: entityId },
           });
           break;
-        case ChatActionType.SEND_PRICES:
+        case ChatActionType.SEND_PRICE_LIST:
           //@ts-ignore
           navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
-            screen: ZONOAPPROUTES.LIST_SCREEN,
-            params: {
-              screenName: ZONOAPPROUTES.CONVERSATION_SCREEN,
-              type: Strings.PRICE,
-              isHideAddToCartOrOrder: true,
-            },
+            screen: ZONOAPPROUTES.PRICE_LIST_SCREEN,
           });
           break;
         case ChatActionType.SEND_INVOICES:
@@ -154,6 +149,9 @@ export const ConversationScreen: React.FC<
         loggedInUser === InviteUserType.DISTRIBUTOR
           ? distributorIssueAction()
           : ref?.current?.onCreateIssue();
+        break;
+      case 'download_invoice':
+        ref?.current?.onDownloadInvoice();
         break;
       default:
         break;

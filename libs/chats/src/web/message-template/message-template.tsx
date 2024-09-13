@@ -17,10 +17,11 @@ import { ImageView } from './image-view';
 import './message-template.scss';
 import { ReplyView } from './reply-view';
 import { MessageTag } from './message-tag';
+import { MessageBody } from './message-body';
 
 const MessageTemplateView = forwardRef(
   (props: MessageTemplateProps, ref: Ref<HTMLDivElement>) => {
-    const { envelope, scrollToItem = () => {} } = props;
+    const { envelope, scrollToItem = () => {}, customStyles } = props;
     const {
       chat: { message: msgTheme },
     } = theme;
@@ -37,6 +38,8 @@ const MessageTemplateView = forwardRef(
       isForwarded,
       repliedForMessage,
       tag,
+      actionButton,
+      isTextMessage,
     } = useGetMessageData(envelope);
 
     const renderedComponents = useRenderComponent(
@@ -48,7 +51,10 @@ const MessageTemplateView = forwardRef(
       <div
         ref={ref}
         className={`message-template ${variant}`}
-        style={{ background: msgTheme.background[variant] }}
+        style={{
+          ...(customStyles || {}),
+          background: msgTheme.background[variant],
+        }}
       >
         {variant === 'receiver' && (
           <div
@@ -76,6 +82,34 @@ const MessageTemplateView = forwardRef(
         )}
         <MessageTag text={tag} />
         {renderedComponents}
+        {actionButton && (
+          <div
+            className="wa-action comms-font-size-regular"
+            onClick={actionButton?.onPress}
+            style={
+              actionButton?.color === 'green'
+                ? { borderColor: '#6BBE4E', color: '#6BBE4E' }
+                : { borderColor: '#4500ff', color: '#4500ff' }
+            }
+          >
+            {actionButton?.text}
+            <Icon
+              {...(actionButton?.color === 'green'
+                ? {
+                    name: 'checkcircle',
+                    type: 'antdesign',
+                    color: '#6BBE4E',
+                  }
+                : {
+                    name: 'paper-airplane',
+                    type: 'octicon',
+                    color: '#4500ff',
+                  })}
+              style={{ transform: 'translateY(1px)' }}
+              size={14}
+            />
+          </div>
+        )}
         <span
           className="chat-flexRowAlCenter message-footer comms-font-size-mini"
           style={{
@@ -168,36 +202,7 @@ const TemplateComponents = (
       ))}
     </div>
   ),
-  body: (_: string, text: string) => {
-    if (text.length === 0) return null;
-    const parseText = (): React.ReactNode[] => {
-      const parts = (text || '').split(/(\*.*?\*)/g);
-      return parts.map((part, index) => {
-        if (part.startsWith('*') && part.endsWith('*')) {
-          return (
-            <span key={index} style={theme.fontConfig.semiBold}>
-              {part.slice(1, -1)}
-            </span>
-          );
-        } else {
-          return (
-            <span key={index} style={theme.fontConfig.regular}>
-              {part}
-            </span>
-          );
-        }
-      });
-    };
-
-    return (
-      <div
-        className="message-body comms-font-size-regular"
-        style={chatStyles.fontRegular14Primary}
-      >
-        {parseText()}
-      </div>
-    );
-  },
+  body: (_: string, text: string) => <MessageBody text={text} />,
   document: (templateName: string, text: string, file?: FileParams[]) => (
     <div>
       {text.length > 0 && (
@@ -205,7 +210,7 @@ const TemplateComponents = (
           className="message-header comms-font-size-medium"
           style={theme.fontConfig.semiBold}
         >
-          {text}
+          {text} Sonu
         </div>
       )}
       {file?.map(({ link, filename }, index) => (

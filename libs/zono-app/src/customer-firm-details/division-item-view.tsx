@@ -2,27 +2,37 @@ import React from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import { Text, colors, globalStyles } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
-
-interface DivisionItem {
-  id: number;
-  name: string;
-  isSelected?: boolean;
-  assignedToCustomer?: boolean;
-}
+import {
+  DivisionDaum,
+  getSelectedCfaWithDivisions,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 interface DivisionItemViewProps {
-  item: DivisionItem;
+  item: DivisionDaum;
+  cfaId?: string;
   isEdit?: boolean;
-  isSelected?: boolean;
-  onPress: (item: DivisionItem) => void;
+  onPress: (item: DivisionDaum) => void;
 }
 
 export const DivisionItemView: React.FC<DivisionItemViewProps> = ({
   item,
+  cfaId,
   isEdit = false,
-  isSelected = false,
   onPress,
 }) => {
+  const selectedCfaDivisions = useAppSelector(getSelectedCfaWithDivisions);
+
+  const isDivisionSelected = (cfaId: string, divisionId: string) => {
+    return selectedCfaDivisions.some(
+      (cfa) =>
+        cfa.id === cfaId &&
+        cfa.division.some((division) => division.id === divisionId)
+    );
+  };
+
+  const isSelected = isDivisionSelected(cfaId, item.id);
+
   return (
     <TouchableOpacity
       key={item?.name}
@@ -39,8 +49,8 @@ export const DivisionItemView: React.FC<DivisionItemViewProps> = ({
           globalStyles.flexRowAlCenter,
           {
             backgroundColor: isSelected
-              ? colors['lightTheme'].background
-              : colors['lightTheme'].cerulean,
+              ? colors['lightTheme'].cerulean
+              : colors['lightTheme'].background,
           },
         ]}
       >
@@ -49,8 +59,8 @@ export const DivisionItemView: React.FC<DivisionItemViewProps> = ({
             globalStyles.ttHovesMedium13,
             {
               color: isSelected
-                ? colors['lightTheme'].secondaryTextBlack
-                : colors['lightTheme'].brandiesBlue,
+                ? colors['lightTheme'].brandiesBlue
+                : colors['lightTheme'].secondaryTextBlack,
             },
           ]}
         >
@@ -63,8 +73,8 @@ export const DivisionItemView: React.FC<DivisionItemViewProps> = ({
               name={isSelected ? 'x-circle' : 'plus-circle'}
               color={
                 isSelected
-                  ? colors['lightTheme'].secondaryTextBlack
-                  : colors['lightTheme'].brandiesBlue
+                  ? colors['lightTheme'].brandiesBlue
+                  : colors['lightTheme'].secondaryTextBlack
               }
               size={14}
             />

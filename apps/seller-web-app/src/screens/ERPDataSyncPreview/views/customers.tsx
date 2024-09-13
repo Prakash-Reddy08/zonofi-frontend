@@ -1,5 +1,9 @@
 import React, { useContext } from 'react';
-import { CustomHeader, Z_SVGS } from '@zonofi/seller-design-system';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+  Z_SVGS,
+} from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
   Modal,
@@ -12,15 +16,18 @@ import { CustomerListDrawer } from '@zonofi/commerce-customers-stack';
 import Footer from './footer';
 import { useSearchParams } from 'react-router-dom';
 import { useErpCustomerView } from '../hooks/use-erp-customer-view';
+import { ListInputItemOptions } from '@zonofi/seller-rtk-store';
 
 interface CustomersProps {
   onContinue: () => any;
   uploadBatchId: string;
+  isLastPage: boolean;
 }
 
 export const Customers: React.FC<CustomersProps> = ({
   onContinue,
   uploadBatchId,
+  isLastPage,
 }) => {
   const [params] = useSearchParams();
   const erpBatchStatus = params?.get('status');
@@ -35,19 +42,20 @@ export const Customers: React.FC<CustomersProps> = ({
     columns,
     getData,
     mappedValue,
-    isSkip,
-    onSkip,
     openCustomerListDrawer,
     setOpenCustomerListDrawer,
     openConfirmationModal,
     setOpenConfirmationModal,
-    disableConfirmBtn,
     onSelectCustomer,
     ConfirmModalContent,
     isModalBtnDisable,
     onConfirm,
     updateRecordAPIResponse,
-  } = useErpCustomerView(onContinue, uploadBatchId, erpBatchStatus);
+    firstButtonText,
+    secondButtonText,
+    progressBar,
+    onClickFirstButton,
+  } = useErpCustomerView(onContinue, uploadBatchId, erpBatchStatus, isLastPage);
 
   return (
     <>
@@ -55,7 +63,7 @@ export const Customers: React.FC<CustomersProps> = ({
         <CustomHeader
           customHeight={50}
           left={['heading']}
-          right={['pagination']}
+          right={['search', 'break', 'pagination']}
           pagination={{
             startRecord: getCustomersPreviewAPIResponse?.data?.startRecord ?? 0,
             endRecord: getCustomersPreviewAPIResponse?.data?.endRecord ?? 0,
@@ -69,6 +77,10 @@ export const Customers: React.FC<CustomersProps> = ({
             setPageSize: onSelectPage,
             pageSize: pageSize,
           }}
+          filter={{
+            listInputItemOptions: [ListInputItemOptions.erpMappingStatus],
+          }}
+          search={{}}
           heading={{
             text: 'Customers',
           }}
@@ -78,12 +90,15 @@ export const Customers: React.FC<CustomersProps> = ({
           }}
         />
       </div>
+      <div style={{ zIndex: 1, position: 'relative' }}>
+        <AppliedSmartFilterView />
+      </div>
       {getCustomersPreviewAPIResponse?.isFetching ||
       getCustomersPreviewAPIResponse?.isLoading ? (
         <TableSkeleton columnCount={5} />
       ) : getCustomersPreviewAPIResponse?.isSuccess ? (
-        getCustomersPreviewAPIResponse?.data?.records?.length !== 0 ? (
-          <>
+        <>
+          {getCustomersPreviewAPIResponse?.data?.records?.length !== 0 ? (
             <AllInclusiveTable
               headerPaddingLeft={32}
               rowPaddingLeft={32}
@@ -93,49 +108,19 @@ export const Customers: React.FC<CustomersProps> = ({
               wrapperClassName={'fixActionColumn'}
               showFixedColumnShadow={true}
             />
-            <Footer
-              progressBar={{
-                totalValue:
-                  getCustomersPreviewAPIResponse?.data?.records?.length,
-                mappedValue: mappedValue,
-              }}
-              firstButtonText={
-                erpBatchStatus === 'COMPLETED'
-                  ? 'Next'
-                  : isSkip
-                  ? 'Please wait...'
-                  : 'Skip'
-              }
-              onClickFirstButton={() => onSkip()}
-              secondButtonText={
-                erpBatchStatus === 'COMPLETED'
-                  ? undefined
-                  : 'Confirm & Continue'
-              }
-              onClickSecondButton={() => setOpenConfirmationModal(true)}
-              isBtnsDisabled={isSkip}
-              secondButtonDisabled={disableConfirmBtn}
-            />
-          </>
-        ) : (
-          <>
+          ) : (
             <div className="erp-error-screen">
               <span style={theme.fontConfig.regular}>No records found</span>
             </div>
-            <Footer
-              firstButtonText={
-                erpBatchStatus === 'COMPLETED'
-                  ? 'Next'
-                  : isSkip
-                  ? 'Please wait...'
-                  : 'Skip'
-              }
-              onClickFirstButton={() => onSkip()}
-              isBtnsDisabled={isSkip}
-              secondButtonDisabled={disableConfirmBtn}
-            />
-          </>
-        )
+          )}
+          <Footer
+            progressBar={progressBar}
+            firstButtonText={firstButtonText}
+            onClickFirstButton={onClickFirstButton}
+            secondButtonText={secondButtonText}
+            onClickSecondButton={() => setOpenConfirmationModal(true)}
+          />
+        </>
       ) : getCustomersPreviewAPIResponse?.isError ? (
         <div className="erp-error-screen">
           <span style={theme.fontConfig.regular}>Something went wrong!</span>

@@ -180,11 +180,6 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
           globalStyles.flexRowAlCenter,
           globalStyles.alignSelfCenter,
         ]}
-        textStyle={[
-          globalStyles.poppinRegular10,
-          globalStyles.mR4,
-          { color: colors['lightTheme'].textPrimary },
-        ]}
       />
     </LinearGradient>
   );

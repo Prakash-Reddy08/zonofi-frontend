@@ -4,10 +4,12 @@ import {
   ChannelDetails,
   ChannelTypeEnum,
   dispatch,
+  getAllChannelsAndThreads,
   getAllMessages,
   getCurrentChannelId,
   getUnreadMesssageCount,
   removeChannel,
+  store,
   updateUnreadMessageCount,
   upsertChannel,
   upsertMessage,
@@ -24,18 +26,17 @@ import {
 } from 'pubnub';
 import { usePubNub } from 'pubnub-react';
 import { useCallback, useEffect, useMemo } from 'react';
-import {
-  getPresignedUrl,
-  setMessageDelivered,
-  updateLastVisitTimetoken,
-} from '../functions';
+import { getPresignedUrl, updateLastVisitTimetoken } from '../functions';
+import { useSetMessageStatus } from './set-message-status';
 
 export const usePubnubListener = () => {
   const pubnub = usePubNub();
+  const allChannnels = getAllChannelsAndThreads(store.getState());
   const messages = useAppSelector(getAllMessages);
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
   const loggedInUserType = useGetLoggedInUserType();
   const currentChannel = useAppSelector(getCurrentChannelId);
+  const { setMessageDelivered } = useSetMessageStatus();
 
   const handleMessage = useCallback(
     async (
@@ -53,6 +54,7 @@ export const usePubnubListener = () => {
           text = '',
           type,
           cId = '',
+          data,
         } = message || {};
 
         if (pn_gcm) {
@@ -86,11 +88,22 @@ export const usePubnubListener = () => {
           }
         } else {
           if (media.length > 0) {
+            const channelId = [MessageType.FORWARD, MessageType.ISSUE].includes(
+              type
+            )
+              ? data?.channel
+              : channel;
+            const messageId = [MessageType.FORWARD, MessageType.ISSUE].includes(
+              type
+            )
+              ? data?.messageId
+              : msgId;
+
             const filePromises = media?.map(async (file) => {
               const f = { name: file.name, cntType: file.cntType };
               const presignedUrl = await getPresignedUrl(
-                channel,
-                msgId,
+                channelId,
+                messageId,
                 f,
                 'get'
               );
@@ -118,15 +131,23 @@ export const usePubnubListener = () => {
             updateLastVisitTimetoken(pubnub, currentChannel);
           }
 
+          const chnlDetails = allChannnels?.[channel];
+
           dispatch(
             upsertChannel({
               [channel]: {
                 latestMessage: text || type,
                 latestMessageTimeToken: timetoken as string,
+                ...(chnlDetails?.type === ChannelTypeEnum.ISSUETHREAD
+                  ? {
+                      totalMessageCount:
+                        (chnlDetails?.totalMessageCount || 0) + 1,
+                    }
+                  : {}),
               },
             })
           );
-          setMessageDelivered(pubnub, envelope as MessageEnvelope);
+          setMessageDelivered(envelope as MessageEnvelope);
         }
       } catch (e) {
         console.error(e);

@@ -20,7 +20,7 @@ import {
 import { Strings } from '../constants';
 import { ActivityIndicator, View, TouchableOpacity } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { RemoveThreadBottomSheet } from '../chat-stack';
+import { RemoveThreadBottomSheet } from './remove-thread-modal';
 import { ThreadDetailSection } from './thread-detail-section';
 import { SVGS } from '../assets';
 

@@ -35,6 +35,8 @@ import CheckBoxGreenSVG from './svgs/checkboxGreen.svg';
 import CheckBoxBlueSVG from './svgs/checkboxBlue.svg';
 import ChechBoxGreySVG from './svgs/checkboxGrey.svg';
 import { ReactComponent as ConfigIconSVG } from './svgs/configIcon.svg';
+import { ReactComponent as DeactivateIcon } from './svgs/deactivate.svg';
+import { ReactComponent as ExecuteIcon } from './svgs/execute.svg';
 import PhotoIcon from './svgs/photo.svg';
 import {
   brandLogo,
@@ -59,6 +61,7 @@ import { ReactComponent as SearchProperty } from './svgs/search_property.svg';
 import Bot from './svgs/bot.svg';
 import ViewDetailsIcon from './svgs/view-details-icon.svg';
 import InviteLinkIcon from './svgs/invite-link-icon.svg';
+import {ReactComponent as InviteLinkIconComponent} from './svgs/invite-link-icon.svg';
 import MoveChannelIcon from './svgs/move-channel-icon.svg';
 import CheckBoxDefault from './svgs/DefaultCheck.svg';
 import Neutral from './svgs/Neutral.svg';
@@ -126,6 +129,7 @@ import UncheckedBox from './svgs/unchecked_checkbox.svg';
 import CalendarIcon from './svgs/calendarIcon.svg';
 import TrashIcon from './svgs/trash_can.svg';
 import EditIcon from './svgs/edit-icon.svg';
+import {ReactComponent as EditIconComponent } from './svgs/edit-icon.svg';
 import CalendarFaded from './svgs/calender-faded.svg';
 import LockIcon from './svgs/lock.svg';
 import DownIcon from './svgs/down-icon.svg';
@@ -199,7 +203,7 @@ import DownloadIcon from './svgs/icon-download.svg';
 import DocumentIcon from './svgs/document-icon.svg';
 import TrendingDown from './svgs/trending-down.svg';
 import ScheduleIcon from './svgs/schedule.svg';
-import SchedulerIcon from './svgs/scheduler.svg';
+import{ ReactComponent as SchedulerIcon }from './svgs/scheduler.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -218,6 +222,7 @@ export const SHARED_SVGS = {
   DownIconComponent: DownIconComponent,
   CalendarFaded: CalendarFaded,
   EditIcon: EditIcon,
+  EditIconComponent: EditIconComponent, 
   TrashIcon: TrashIcon,
   CalendarIcon: CalendarIcon,
   UncheckedBox: UncheckedBox,
@@ -285,6 +290,7 @@ export const SHARED_SVGS = {
   ViewDetailsIcon: ViewDetailsIcon,
   MoveChannelIcon: MoveChannelIcon,
   InviteLinkIcon: InviteLinkIcon,
+  InviteLinkIconComponent,
   WarningSymbol,
   HoverActive,
   Default,
@@ -399,5 +405,7 @@ export const SHARED_SVGS = {
   DocumentIcon,
   ScheduleIcon,
   iconInfo,
-  SchedulerIcon
+  SchedulerIcon,
+  DeactivateIcon,
+  ExecuteIcon
 };

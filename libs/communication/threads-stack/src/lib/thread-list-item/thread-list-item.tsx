@@ -44,7 +44,8 @@ import _ from 'lodash';
 import { TextField } from '@mui/material';
 import { MultiToast, ToastType } from '@zonofi/seller-design-system';
 import { titleTruncate } from '@zonofi/common';
-import { Avatar, useGetChannelDetails } from '@zonofi/chats-web';
+import { Avatar } from '@zonofi/chats-web';
+import { useGetChannelDetails } from '@zonofi/chats-common';
 
 export interface TostMsg {
   toast: boolean;
@@ -753,6 +754,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
             </div>
           </div>
         </div>
+        
         {customer?.inviteId !== member?.id && (
           <Popup
             open={popup?.id === member?.id?.toString() && popup.open}
@@ -1160,6 +1162,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
           ))}
         </div>
       )}
+
 
       {customer?.inviteId !== channel?.customerId &&
       teamMember?.inviteId !== channel?.customerId
