@@ -1,5 +1,9 @@
 import React, { useContext } from 'react';
-import { AppliedSmartFilterView, CustomHeader, Z_SVGS } from '@zonofi/seller-design-system';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+  Z_SVGS,
+} from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
   Modal,
@@ -50,6 +54,7 @@ export const Customers: React.FC<CustomersProps> = ({
     firstButtonText,
     secondButtonText,
     progressBar,
+    onClickFirstButton,
   } = useErpCustomerView(onContinue, uploadBatchId, erpBatchStatus, isLastPage);
 
   return (
@@ -58,7 +63,7 @@ export const Customers: React.FC<CustomersProps> = ({
         <CustomHeader
           customHeight={50}
           left={['heading']}
-          right={['search', 'filter', 'break', 'pagination']}
+          right={['search', 'break', 'pagination']}
           pagination={{
             startRecord: getCustomersPreviewAPIResponse?.data?.startRecord ?? 0,
             endRecord: getCustomersPreviewAPIResponse?.data?.endRecord ?? 0,
@@ -111,7 +116,7 @@ export const Customers: React.FC<CustomersProps> = ({
           <Footer
             progressBar={progressBar}
             firstButtonText={firstButtonText}
-            onClickFirstButton={onContinue}
+            onClickFirstButton={onClickFirstButton}
             secondButtonText={secondButtonText}
             onClickSecondButton={() => setOpenConfirmationModal(true)}
           />

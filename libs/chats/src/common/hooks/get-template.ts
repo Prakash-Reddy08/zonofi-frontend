@@ -163,6 +163,7 @@ const TemplateComponentsMap: Record<TemplateKeys, TemplateComponents> = {
       type: 'BODY',
     },
   ],
+  media: [],
   unknown: [{ type: 'BODY', text: 'This message cannot be displayed' }],
 };
 
@@ -264,6 +265,7 @@ const TemplateTypeButtonsMap: Record<TemplateKeys, TemplateButtonKeys[]> = {
   payment_received: ['confirm_payment', 'reject_payment'],
   unknown: [],
   campaign: [],
+  media: [],
 };
 
 const getTextTemplate = (text: string): MsgTemplate => {
@@ -802,6 +804,9 @@ const getTemplateKey = (status: string): TemplateKeys => {
       return 'price_list';
     case MessageType.CAMPAIGN.toLowerCase():
       return 'campaign';
+    case MessageType.FORWARD.toLowerCase():
+    case MessageType.ISSUE.toLowerCase():
+      return 'media';
     default:
       return 'unknown';
   }
@@ -863,7 +868,7 @@ const getValidTemplate = (
 export const useGetTemplateFromData = (
   envelope: MessageEnvelope
 ): { template: MsgTemplate; buttons: TemplateButtons[] } => {
-  const { message, channel: channelId } = envelope || {};
+  const { message, channel: channelId, timetoken } = envelope || {};
 
   const {
     template: originalTemplate = {},
@@ -938,6 +943,8 @@ export const useGetTemplateFromData = (
       );
     return [];
   };
+
+  // console.log(timetoken, message);
 
   if (originalTemplate && !isEmpty(originalTemplate)) {
     if (noIntentTemplateSchema.safeParse(originalTemplate).success) {
@@ -1016,10 +1023,13 @@ export const useGetTemplateFromData = (
       ...paymentTempate,
       ...listTemplate,
       ...campaignTemplate,
+      media: [],
       unknown: [],
     } as Record<TemplateKeys, TemplateParams>;
 
-    if (templateName === 'unknown' && !isEmpty(text)) {
+    if (templateName === 'media') {
+      return { template: getMediaTemplateFromObject(media, text), buttons: [] };
+    } else if (templateName === 'unknown' && !isEmpty(text)) {
       return { template: getUnknownTemplate(text), buttons: [] };
     }
 

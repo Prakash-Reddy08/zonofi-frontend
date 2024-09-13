@@ -200,7 +200,7 @@ export const CustomersScreen: React.FC<
   const fetchAssignedCustomersData = () => {
     const cfaIds = ((
       appliedFilters?.listInputItem &&
-      appliedFilters?.listInputItem[ListInputItemOptions.cfa]?.filter(
+      appliedFilters?.listInputItem[ListInputItemOptions.salesCfa]?.filter(
         (x) => x.selected
       )
     )?.map((item) => item.id) || []) as string[];
@@ -212,9 +212,9 @@ export const CustomersScreen: React.FC<
             fulfillmentLocationId: cfaIds,
           }
         : {}),
-      dispatchFilter: !Boolean(
-        appliedFilters?.listInputItem?.[ListInputItemOptions.salesCfa]?.length
-      ),
+      dispatchFilter:
+        appliedFilters?.listInputItem?.[ListInputItemOptions.salesCfa]
+          ?.length !== 0,
     });
   };
 
