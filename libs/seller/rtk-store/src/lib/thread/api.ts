@@ -79,6 +79,7 @@ export const threadApi = Api.injectEndpoints({
         sellerWorkspaceId: string;
         isActive: boolean;
         channelId: string;
+        noChannelUpdate?: boolean;
       }
     >({
       query(arg) {
@@ -100,6 +101,9 @@ export const threadApi = Api.injectEndpoints({
                 },
               })
             );
+            if (request?.noChannelUpdate) {
+              return;
+            }
             dispatch(updateCurrentChannel(id));
           })
           .catch((error) => console.log(error));

@@ -13,8 +13,15 @@ import { useChatActionViewIssueThread } from './hooks/use-chat-action-view-issue
 export const ChatActionViewIssueThreadDrawer: React.FC<any> = () => {
   const { theme } = useContext(ThemeContext);
 
-  const { channelDetails, channelDetailsIsLoading, channelId } =
-    useChatActionViewIssueThread();
+  const {
+    channelDetails,
+    channelDetailsIsLoading,
+    channelId,
+    onUpdateThread,
+    currentChannelInfo,
+    navigateToIssueThread,
+    updateThreadAPIResponse,
+  } = useChatActionViewIssueThread();
 
   return (
     <div className="chat-action-view-issue-container">
@@ -53,22 +60,41 @@ export const ChatActionViewIssueThreadDrawer: React.FC<any> = () => {
             )}
           </span>
         </div>
-        <div
-          onClick={() => {
-            dispatch(
-              updateChatActionDrawer({
-                open: false,
-                type: ChatActionType.NONE,
-              })
-            );
-          }}
-        >
-          <CustomSvg
-            colors={{
-              fill: 'rgb(128, 130, 133);',
-              stroke: 'rgb(128, 130, 133);',
+        <div className="chat-action-view-issue-channel-action">
+          <div
+            className={`${
+              currentChannelInfo?.isActive
+                ? 'chat-action-view-issue-mark-as-resolved'
+                : 'chat-action-view-issue-mark-as-resolved-inactive'
+            } `}
+            style={{ ...theme.fontConfig.regular }}
+            onClick={onUpdateThread}
+          >
+            {updateThreadAPIResponse?.isLoading
+              ? 'Please wait...'
+              : currentChannelInfo?.isActive
+              ? `Mark as Resolved`
+              : 'Re-Open Issue'}
+          </div>
+          <ChatSVGS.Redirect
+            onClick={() => {
+              navigateToIssueThread(channelId || '');
             }}
-            svg={COMMS_SVGS.CloseCross}
+            className="chat-action-view-issue-redirect"
+          />
+
+          <COMMS_SVGS.CloseCross
+            onClick={() => {
+              dispatch(
+                updateChatActionDrawer({
+                  open: false,
+                  type: ChatActionType.NONE,
+                })
+              );
+            }}
+            color="#808285"
+            width={13}
+            height={13}
             className="chat-action-view-issue-header-close"
           />
         </div>
