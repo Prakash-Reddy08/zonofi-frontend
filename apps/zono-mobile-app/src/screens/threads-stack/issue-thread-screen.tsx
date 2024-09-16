@@ -27,7 +27,7 @@ export const IssueThreadScreen: React.FC<
 
   const isThreadActive = React.useMemo(
     () => currentChannelInfo?.isActive,
-    [currentChannelInfo.isActive]
+    [currentChannelInfo?.isActive]
   );
   const IssueThreadAction: React.FC<{ isActive: boolean }> = ({ isActive }) => {
     return (
