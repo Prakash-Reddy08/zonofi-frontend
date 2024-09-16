@@ -943,5 +943,6 @@
   "PLEASE_CHECK_BOX": "Please check the box if you want to update for all customers.",
   "SEND_PRICE_LIST": "Send Prices List to",
   "PRODUCT_CATALOGUE": "Product Catalogue",
-  "NO_PRODUCT": "No Products Found"
+  "NO_PRODUCT": "No Products Found",
+  "ADD_TO_PRICE": "Add to Price List"
 }

@@ -1,8 +1,5 @@
 import { TouchableOpacity, View } from 'react-native';
-import {
-  getSavedProductIds,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
+import { getSavedProductIds, useAppSelector } from '@zonofi/seller-rtk-store';
 import {
   colors,
   globalStyles,
@@ -18,7 +15,7 @@ export const CustomerProductList: React.FC<{
   onItemPress: (item: PriceProductListItem) => void;
 }> = ({ item, index, onItemPress }) => {
   const savedProductIds = useAppSelector(getSavedProductIds);
-  const isSelected = savedProductIds.includes(item?.productId);
+  const isSelected = savedProductIds.includes(item?.productVariantId);
   return (
     <TouchableOpacity
       activeOpacity={0.7}

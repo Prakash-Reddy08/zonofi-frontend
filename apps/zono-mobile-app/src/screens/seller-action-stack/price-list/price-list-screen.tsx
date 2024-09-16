@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import {
   getCurrentChannel,
+  getPriceListSearchData,
   getWorkspaceId,
   useAppSelector,
   usePriceListSearchMutation,
@@ -24,10 +25,10 @@ export const PriceListScreen: React.FC<
 > = ({ navigation }) => {
   const channel = useAppSelector(getCurrentChannel);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const priceListSearchData = useAppSelector(getPriceListSearchData);
 
   const [selectAllProducts, setSelectAllProducts] = useState(false);
-  const [searchPriceListAPI, searchPriceListAPIResponse] =
-    usePriceListSearchMutation();
+  const [searchPriceListAPI] = usePriceListSearchMutation();
 
   useEffect(() => {
     searchPriceListAPI({
@@ -35,14 +36,6 @@ export const PriceListScreen: React.FC<
       sellerWorkspaceId: channel?.sellerWorkspaceId || workspaceId,
     });
   }, []);
-
-  //   useEffect(() => {
-  //     if (
-  //       searchPriceListAPIResponse.isSuccess &&
-  //       searchPriceListAPIResponse.data
-  //     ) {
-  //     }
-  //   }, [searchPriceListAPIResponse]);
 
   const onSearchClick = () => {
     //@ts-ignore

@@ -1,4 +1,4 @@
-import { TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles, Text } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 
@@ -6,10 +6,11 @@ interface CustomButtonProps {
   countText: string;
   titleText: string;
   onButtonPress: () => void;
+  showLoader?: boolean;
 }
 
 export const CustomButton: React.FC<CustomButtonProps> = (props) => {
-  const { countText, titleText, onButtonPress } = props;
+  const { countText, titleText, onButtonPress, showLoader } = props;
   return (
     <TouchableOpacity
       activeOpacity={0.7}
@@ -19,7 +20,7 @@ export const CustomButton: React.FC<CustomButtonProps> = (props) => {
         globalStyles.pR16,
         globalStyles.borderRd12,
         globalStyles.flexRowAlCenterJcSpaceBetn,
-        globalStyles.pV16,
+        showLoader ? globalStyles.pV18 : globalStyles.pV16,
         { backgroundColor: colors['lightTheme'].black },
       ]}
       onPress={onButtonPress}
@@ -32,23 +33,27 @@ export const CustomButton: React.FC<CustomButtonProps> = (props) => {
       >
         {countText}
       </Text>
-      <View style={[globalStyles.flexRowAlCenter]}>
-        <Text
-          style={[
-            globalStyles.ttHovesDemiBold16,
-            globalStyles.mR6,
-            { color: colors['lightTheme'].white },
-          ]}
-        >
-          {titleText}
-        </Text>
-        <Icon
-          type={'feather'}
-          name={'chevron-right'}
-          size={24}
-          color={colors['lightTheme'].white}
-        />
-      </View>
+      {showLoader ? (
+        <ActivityIndicator size={'small'} color={colors['lightTheme'].white} />
+      ) : (
+        <View style={[globalStyles.flexRowAlCenter]}>
+          <Text
+            style={[
+              globalStyles.ttHovesDemiBold16,
+              globalStyles.mR6,
+              { color: colors['lightTheme'].white },
+            ]}
+          >
+            {titleText}
+          </Text>
+          <Icon
+            type={'feather'}
+            name={'chevron-right'}
+            size={24}
+            color={colors['lightTheme'].white}
+          />
+        </View>
+      )}
     </TouchableOpacity>
   );
 };

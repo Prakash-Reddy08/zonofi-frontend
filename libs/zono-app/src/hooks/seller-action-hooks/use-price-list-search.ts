@@ -10,9 +10,12 @@ import {
   getPriceListSearchData,
   getSavedProductIds,
   getSearchKey,
+  getWorkspaceId,
   updateCategoriesChipList,
+  updatePriceListSearchData,
   updateProductId,
   useAppSelector,
+  usePriceListSearchMutation,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty, isUndefined } from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -36,6 +39,7 @@ export const usePriceListSearch = () => {
   const appliedFilters = useAppSelector(getAppliedFilters);
   const CategoryList = useAppSelector(getCategoriesList);
   const savedProductIds = useAppSelector(getSavedProductIds);
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const { paginate, config, pageNo, nextPage, resetPageNo } = usePagination();
   const cfaIds =
@@ -49,6 +53,9 @@ export const usePriceListSearch = () => {
     screen: 'product',
     orderCfaId: cfaIds,
   });
+
+  const [addProductsToPriceListAPI, addProductsToPriceListAPIResponse] =
+    usePriceListSearchMutation();
 
   const productsFilterModalRef = useRef<BottomSheetModal>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -134,13 +141,34 @@ export const usePriceListSearch = () => {
   }, []);
 
   const onItemPress = (item: PriceProductListItem) => {
-    dispatch(updateProductId(item?.productId));
+    dispatch(updateProductId(item?.productVariantId));
   };
 
   const onBack = () => {
     dispatch(clearProductId());
     navigation.canGoBack() && navigation.goBack();
   };
+
+  const onButtonPress = () => {
+    const productVariantIds = savedProductIds.map((id) => id.toString());
+    addProductsToPriceListAPI({
+      customerId: channel?.customerId || '',
+      sellerWorkspaceId: channel?.sellerWorkspaceId || workspaceId,
+      productVariantIds: productVariantIds,
+    });
+  };
+
+  useEffect(() => {
+    if (
+      addProductsToPriceListAPIResponse.isSuccess &&
+      !isEmpty(addProductsToPriceListAPIResponse.data?.products)
+    ) {
+      dispatch(
+        updatePriceListSearchData(addProductsToPriceListAPIResponse.data)
+      );
+      onBack();
+    }
+  }, [addProductsToPriceListAPIResponse]);
 
   return {
     channel,
@@ -156,5 +184,7 @@ export const usePriceListSearch = () => {
     handlePresentModalPress,
     onItemPress,
     onBack,
+    onButtonPress,
+    addProductsToPriceListAPIResponse,
   };
 };

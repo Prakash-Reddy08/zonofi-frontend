@@ -23,8 +23,8 @@ import {
   usePriceListSearch,
   CustomButton,
 } from '@zonofi/zono-app';
-import { SellerActionStackNavProps } from '../../../navigation';
 import { startCase } from 'lodash';
+import { SellerActionStackNavProps } from '../../../navigation';
 
 export const PriceListSearchScreen: React.FC<
   SellerActionStackNavProps<'PriceListSearchScreen'>
@@ -43,6 +43,8 @@ export const PriceListSearchScreen: React.FC<
     handlePresentModalPress,
     onItemPress,
     onBack,
+    onButtonPress,
+    addProductsToPriceListAPIResponse,
   } = usePriceListSearch();
 
   return (
@@ -97,7 +99,7 @@ export const PriceListSearchScreen: React.FC<
           <CategoriesComponent />
           <FlatList
             data={customerProductsList}
-            keyExtractor={(item, index) => index.toString()}
+            keyExtractor={(item) => item.productVariantId.toString()}
             renderItem={({ item, index }) => (
               <CustomerProductList
                 item={item}
@@ -137,8 +139,9 @@ export const PriceListSearchScreen: React.FC<
               ? savedProductIds.length
               : `0${savedProductIds.length}`
           } ${startCase(Strings.SELELCTED)}`}
-          titleText={'Add to Price List'}
-          onButtonPress={() => {}}
+          titleText={Strings.ADD_TO_PRICE}
+          onButtonPress={onButtonPress}
+          showLoader={addProductsToPriceListAPIResponse.isLoading}
         />
       )}
       <ProductsScreenFilterModal ref={productsFilterModalRef} />
