@@ -190,7 +190,12 @@ export const ConversationScreen: React.FC<
         }}
         onGoBack={onGoBack}
         navigateToIssueThread={(threadId) =>
-          dispatch(updateCurrentChannel(threadId))
+          navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+            screen: ZONOAPPROUTES.ISSUE_THREAD_SCREEN,
+            params: {
+              id: threadId,
+            },
+          })
         }
       />
       <ConversationModalGroup

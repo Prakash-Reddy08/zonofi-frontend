@@ -645,6 +645,9 @@ export type SideDrawerStackNavProps<T extends keyof SideDrawerStackParamList> =
  */
 export type ThreadsStackParamList = {
   ConversationScreen: undefined;
+  IssueThreadScreen: {
+    id: string;
+  };
   MediaScreen: undefined;
   ThreadDetails: undefined;
   ThreadSearchScreen: {
