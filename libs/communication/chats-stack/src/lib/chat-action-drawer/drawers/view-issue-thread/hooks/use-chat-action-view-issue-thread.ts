@@ -2,28 +2,23 @@ import { useGetChannelDetails } from '@zonofi/chats-common';
 import {
   ChannelTypeEnum,
   dispatch,
-  getAllChannelsAndThreads,
   getChatActionDrawer,
   getWorkspaceId,
-  store,
   updateCurrentChannel,
   updateThreadTabNavigationValue,
   useAppSelector,
   useUpdateThreadStateMutation,
 } from '@zonofi/seller-rtk-store';
-import { ALL_ROUTES } from '@zonofi/shared';
-import { useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useMemo } from 'react';
 
-export const useChatActionViewIssueThread = () => {
-  const navigate = useNavigate();
+export const useChatActionViewIssueThread = ({
+  onSuccess,
+}: {
+  onSuccess: () => any;
+}) => {
   const actionDrawer = useAppSelector(getChatActionDrawer);
-  const channelId = actionDrawer?.channelId || '';
+  const subChannelId = actionDrawer?.channelId || '';
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
-
-  const currentChannelInfo = getAllChannelsAndThreads(store.getState())[
-    channelId
-  ];
 
   const [updateThreadAPI, updateThreadAPIResponse] =
     useUpdateThreadStateMutation();
@@ -34,8 +29,8 @@ export const useChatActionViewIssueThread = () => {
   const onUpdateThread = () => {
     updateThreadAPI({
       sellerWorkspaceId,
-      channelId: channelId || '',
-      isActive: !currentChannelInfo?.isActive,
+      channelId: subChannelId || '',
+      isActive: !isThreadActive,
       noChannelUpdate: true,
     });
   };
@@ -43,22 +38,29 @@ export const useChatActionViewIssueThread = () => {
   const navigateToIssueThread = (threadId: string) => {
     dispatch(updateThreadTabNavigationValue(ChannelTypeEnum.ISSUETHREAD));
     dispatch(updateCurrentChannel(threadId));
-    navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
+    onSuccess();
   };
 
-  useEffect(() => {
-    if (channelId) {
-      getChannelDetails(channelId, true);
+  const isThreadActive = useMemo(() => {
+    if (updateThreadAPIResponse?.isSuccess) {
+      return updateThreadAPIResponse?.data?.isActive;
     }
-  }, [channelId]);
+    return channelDetails?.isActive || false;
+  }, [updateThreadAPIResponse, channelDetails]);
+
+  useEffect(() => {
+    if (subChannelId) {
+      getChannelDetails(subChannelId, true);
+    }
+  }, [subChannelId]);
 
   return {
-    channelId,
+    subChannelId,
     channelDetails,
     channelDetailsIsLoading,
     onUpdateThread,
-    currentChannelInfo,
     navigateToIssueThread,
     updateThreadAPIResponse,
+    isThreadActive,
   };
 };

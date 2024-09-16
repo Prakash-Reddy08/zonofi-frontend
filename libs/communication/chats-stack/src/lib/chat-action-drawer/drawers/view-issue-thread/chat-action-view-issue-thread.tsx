@@ -2,26 +2,33 @@ import React, { useContext } from 'react';
 import './chat-action-view-issue-thread.scss';
 import { dispatch, updateChatActionDrawer } from '@zonofi/seller-rtk-store';
 import { ChatSVGS } from '@zonofi/chats-common';
-import { CustomSvg, ThemeContext } from '@zonofi/shared';
+import { ALL_ROUTES, ThemeContext } from '@zonofi/shared';
 import { COMMS_SVGS } from '../../../assets';
 import moment from 'moment';
 import { MessageInput, MessageList } from '@zonofi/chats-web';
 import { ChatActionType } from '@zonofi/common';
 import { Skeleton } from '@mui/material';
 import { useChatActionViewIssueThread } from './hooks/use-chat-action-view-issue-thread';
+import { useNavigate } from 'react-router-dom';
 
 export const ChatActionViewIssueThreadDrawer: React.FC<any> = () => {
   const { theme } = useContext(ThemeContext);
+  const navigate = useNavigate();
+
+  // Adding here so that hook can be used for mobile
+  const onSuccess = () => {
+    navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
+  };
 
   const {
     channelDetails,
     channelDetailsIsLoading,
-    channelId,
+    subChannelId,
     onUpdateThread,
-    currentChannelInfo,
     navigateToIssueThread,
     updateThreadAPIResponse,
-  } = useChatActionViewIssueThread();
+    isThreadActive,
+  } = useChatActionViewIssueThread({ onSuccess });
 
   return (
     <div className="chat-action-view-issue-container">
@@ -63,7 +70,7 @@ export const ChatActionViewIssueThreadDrawer: React.FC<any> = () => {
         <div className="chat-action-view-issue-channel-action">
           <div
             className={`comms-font-size-regular ${
-              currentChannelInfo?.isActive
+              isThreadActive
                 ? 'chat-action-view-issue-mark-as-resolved'
                 : 'chat-action-view-issue-mark-as-resolved-inactive'
             } `}
@@ -72,13 +79,13 @@ export const ChatActionViewIssueThreadDrawer: React.FC<any> = () => {
           >
             {updateThreadAPIResponse?.isLoading
               ? 'Please wait...'
-              : currentChannelInfo?.isActive
+              : isThreadActive
               ? `Mark as Resolved`
               : 'Re-Open Issue'}
           </div>
           <ChatSVGS.Redirect
             onClick={() => {
-              navigateToIssueThread(channelId || '');
+              navigateToIssueThread(subChannelId || '');
             }}
             className="chat-action-view-issue-redirect"
           />
@@ -104,14 +111,14 @@ export const ChatActionViewIssueThreadDrawer: React.FC<any> = () => {
         <MessageList
           isAppChannel={false}
           navigateToIssueThread={() => {}}
-          channelId={channelId}
+          channelId={subChannelId}
         />
       </div>
       <MessageInput
         hidden={false}
         handleUploadMedia={() => {}}
         onCustomerLocked={() => {}}
-        channelId={channelId}
+        channelId={subChannelId}
         showChatActionMenu={false}
       />
     </div>
