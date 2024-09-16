@@ -92,7 +92,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   } = envelope || {};
   const {
     _id: msgId,
-    rFor = '',
+    rFor,
     user,
     source,
     type = MessageType.TEXT,
@@ -105,7 +105,9 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const loggedInUserId = getUserData(store.getState()).id;
   const repliedForMessage = useAppSelector(getAllMessages)?.[
     channel || ''
-  ]?.find((x) => x.message._id === rFor) as MessageEnvelope;
+  ]?.find(
+    (x) => !isUndefined(rFor) && x.message._id === rFor
+  ) as MessageEnvelope;
   const { msgActions, actionsLoading } = useGetMessageActionsMap(envelope);
   const { setMessageSeen } = useSetMessageStatus();
 
