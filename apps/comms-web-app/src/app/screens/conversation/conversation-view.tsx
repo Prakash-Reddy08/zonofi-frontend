@@ -35,6 +35,7 @@ import {
   ALL_ROUTES,
   getDocumentAsync,
   SHARED_SVGS,
+  ThemeContext,
   ToastType,
   TostMsg,
   WarningModal,
@@ -49,6 +50,7 @@ import {
   PaymentMessage,
 } from '@zonofi/common';
 import { Toast } from '@zonofi/seller-design-system';
+import './coonverstion-view.scss';
 
 interface ConversationProps {
   setDetailsDrawer: (val: boolean) => void;
@@ -63,6 +65,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
 }) => {
   const pubnub = usePubNub();
   const { publishBotMessage } = usePublishMessage();
+  const { theme } = React.useContext(ThemeContext);
   const navigate = useNavigate();
   const {
     channelId,
@@ -291,12 +294,30 @@ export const ConversationView: React.FC<ConversationProps> = ({
         navigateToIssueThread={navigateToIssueThread}
         isBackShow={isBackShow}
         headerRightSection={
-          isMyIssue ? (
-            <span className="pn-header__right__action" onClick={onUpdateThread}>
-              {isActive ? 'End Thread' : 'Re-open Thread'}
-            </span>
+          type === ChannelTypeEnum.ISSUETHREAD ? (
+            isActive ? (
+              <div className="conversation-pn-header-right-action-button">
+                <span
+                  className="button-text"
+                  onClick={onUpdateThread}
+                  style={theme.fontConfig.regular}
+                >
+                  Mark as Resolved
+                </span>
+              </div>
+            ) : (
+              <div className="conversation-pn-header-right-action-button2">
+                <span
+                  className="button-text"
+                  onClick={onUpdateThread}
+                  style={theme.fontConfig.regular}
+                >
+                  Reopen Issue
+                </span>
+              </div>
+            )
           ) : type === ChannelTypeEnum.CUSTOMERTHREAD ? (
-              <AssignTeamMemberDropDown />
+            <AssignTeamMemberDropDown />
           ) : null
         }
         handleUploadMedia={handleUploadMedia}

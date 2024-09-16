@@ -1,0 +1,27 @@
+.conversation-pn-header-right-action-button {
+  height: 32px;
+  width: 125px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 34px;
+  background-color: #2ABB7F;
+  .button-text {
+    color: #fff;
+    font-size: 12px;
+  }
+}
+
+.conversation-pn-header-right-action-button2 {
+    height: 32px;
+    width: 101px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 34px;
+    border: 1px solid #2ABB7F;
+    .button-text {
+      color: #2ABB7F ;
+      font-size: 12px;
+    }
+}
