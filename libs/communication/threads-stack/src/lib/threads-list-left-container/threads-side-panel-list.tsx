@@ -68,8 +68,6 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
         .map((thread) => ({
           ...thread,
           unreadCount: unReadMessagesCount?.[thread.id]?.count || 0,
-          hasLatestOrder: thread.hasLatestOrder,
-          hasLatestPayment: thread.hasLatestPayment,
           hasPriceListEnquiry: thread.hasPriceListEnquiry,
           action: thread.action,
         }))

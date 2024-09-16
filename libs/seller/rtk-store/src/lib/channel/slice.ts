@@ -15,7 +15,7 @@ import {
   updateChannelListForUnreadHelper,
   getChannelsAndFolders,
 } from './helpers';
-import { isNull, isUndefined } from 'lodash';
+import { isEmpty, isNull, isUndefined } from 'lodash';
 import { MultiToastType, UnreadMessageCount } from '../helpers';
 
 export const COMMUNICATION_FEATURE_KEY = 'commsData';
@@ -65,6 +65,7 @@ export interface CommsState {
   zoai: Record<string, ChannelDetails>;
   commonThreads: ChannelThread[];
   recentThreadSearchList: RecentThreadSearcList[];
+  customersThreadsMap: Record<string, string[]>;
 }
 
 export const initialCommsState: CommsState = {
@@ -96,6 +97,7 @@ export const initialCommsState: CommsState = {
   zoai: {},
   commonThreads: [],
   recentThreadSearchList: [],
+  customersThreadsMap: {},
 };
 
 export const commsSlice = createSlice({
@@ -223,7 +225,13 @@ export const commsSlice = createSlice({
         const updatedData = { ...(oldData || {}), ...newData };
         if (updatedData.channelType === 'C')
           updatedData.type = ChannelTypeEnum.CUSTOMERTHREAD;
-        const { type, channelType, channelName, channelSubType } = updatedData;
+        const {
+          type,
+          channelType,
+          channelName,
+          channelSubType,
+          customerId = '',
+        } = updatedData;
 
         const targetState =
           channelName === 'zo.ai'
@@ -237,6 +245,18 @@ export const commsSlice = createSlice({
             : state.channels;
 
         targetState[cId] = updatedData as ChannelDetails;
+
+        if (type === ChannelTypeEnum.ISSUETHREAD && !isEmpty(customerId)) {
+          // Ensure the map is initialized for the customerId
+          if (!(customerId in state.customersThreadsMap)) {
+            state.customersThreadsMap[customerId] = [];
+          }
+
+          // Add cId if it doesn't already exist
+          if (!state.customersThreadsMap[customerId].includes(cId)) {
+            state.customersThreadsMap[customerId].push(cId);
+          }
+        }
       }
     },
     removeChannel(state, action: PayloadAction<string>) {
@@ -370,7 +390,6 @@ export const {
   updateThreadTabNavigationValue,
   updateLogInTracked,
   updateIsSessionStarted,
-  removeThread,
   allCommonTheads,
 } = commsSlice.actions;
 
