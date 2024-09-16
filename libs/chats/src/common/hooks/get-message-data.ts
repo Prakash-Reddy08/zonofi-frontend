@@ -213,5 +213,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
       ? TextActions?.[acceptCustomer ? 'acceptCustomer' : type]
       : undefined,
     isTextMessage,
+    msgType: type,
+    text,
   };
 };
