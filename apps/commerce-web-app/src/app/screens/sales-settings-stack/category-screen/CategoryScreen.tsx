@@ -34,7 +34,7 @@ import {
   CategoryItem,
   CategorySearchCard,
 } from '@zonofi/commerce-products-stack';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
@@ -453,18 +453,17 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
           onOpen={() => setPopup(true)}
           onClose={() => setPopup(false)}
           icon={
-            <View
-              style={[
-                styles.buttonStyle,
-                {
-                  width: 140,
-                  backgroundColor: hovered || popup ? '#e8f4fb' : 'transparent',
-                  borderColor: hovered || popup ? '#78c4ef' : 'transparent',
-                },
-              ]}
+            <div
+              style={{
+                ...styles.buttonStyle,
+                width: 140,
+                backgroundColor: hovered || popup ? '#e8f4fb' : 'transparent',
+                borderColor: hovered || popup ? '#78c4ef' : 'transparent',
+              }}
             >
-              <View
+              <div
                 style={{
+                  display: 'flex',
                   backgroundColor: '#33A7E8',
                   borderRadius: 15,
                   flexDirection: 'row',
@@ -477,8 +476,8 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
                 }}
               >
                 <span style={{ color: '#fff' }}>+</span>
-              </View>
-              <Text
+              </div>
+              <div
                 style={{
                   color: '#33A7E8',
                   fontFamily: theme.fontConfig.medium.fontFamily,
@@ -487,13 +486,10 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
                 }}
               >
                 Add Category
-              </Text>
-            </View>
+              </div>
+            </div>
           }
           iconStyles={{
-            padding: 10,
-            marginHorizontal: 2,
-            marginVertical: 4,
             fontFamily: theme.fontConfig.bold.fontFamily,
             color: colors.steelBlue.color,
             cursor: 'pointer',
@@ -507,32 +503,28 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
           arrow={false}
           position={['bottom left', 'bottom right']}
           content={
-            <View
-              style={[
-                {
-                  borderColor: colors.chineseWhite.primary,
-                  backgroundColor: '#fff',
-                },
-                styles.modelContainer,
-              ]}
+            <div
+              style={{
+                borderColor: colors.chineseWhite.primary,
+                backgroundColor: '#fff',
+                ...styles.modelContainer,
+              }}
             >
-              <Text
-                style={[
-                  {
-                    fontSize: 16,
-                    color: theme.text.primary,
-                    fontFamily: theme.fontConfig.semiBold.fontFamily,
-                    marginBottom: 16,
-                  },
-                ]}
+              <span
+                style={{
+                  fontSize: '16px',
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  marginBottom: '16px',
+                }}
               >
                 Add Category
-              </Text>
-              <View style={{ flexDirection: 'column' }}>
+              </span>
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
                 {Object.keys(categoryFileds)?.map((key, index) => {
                   const item = categoryFileds[key];
                   return (
-                    <View style={{ marginBottom: 16 }}>
+                    <div style={{ marginBottom: '16px' }}>
                       <TextField
                         variant="outlined"
                         inputProps={{
@@ -572,6 +564,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
                         }}
                         disabled={item?.disabled}
                         style={{
+                          display: 'flex',
                           flex: 1,
                           marginLeft: 5,
                           marginRight: 5,
@@ -587,11 +580,11 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
                             : null
                         }
                       />
-                    </View>
+                    </div>
                   );
                 })}
 
-                <View style={styles.button2}>
+                <div style={styles.button2}>
                   <Button
                     variant={'gradient'}
                     text={'Add'}
@@ -617,9 +610,9 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
                       { fontFamily: theme.fontConfig.regular.fontFamily },
                     ]}
                   />
-                </View>
-              </View>
-            </View>
+                </div>
+              </div>
+            </div>
           }
         />
       )}
@@ -627,13 +620,13 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
   );
 
   const renderTotalCount = () => (
-    <Text
+    <span
       style={{
         fontFamily: theme.fontConfig.semiBold.fontFamily,
-        fontSize: 16,
+        fontSize: '16px',
         color: theme.text.primary,
       }}
-    >{`(${categoriesResponse?.data?.categoriesCount ?? 0}) Categories`}</Text>
+    >{`(${categoriesResponse?.data?.categoriesCount ?? 0}) Categories`}</span>
   );
 
   useEffect(() => {
@@ -659,48 +652,46 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
         height: '100%',
       }}
     >
-      <View style={{ paddingVertical: 8, paddingRight: 12 }}>
-        <CustomHeader
-          left={['heading', 'newTabs']}
-          right={
-            selectedTab === 0 ? ['other'] : ['search', 'other', 'break', 'text']
-          }
-          heading={{ text: '' }}
-          pagination={{
-            startRecord: 0,
-            endRecord: categoriesResponse?.data?.categoriesCount ?? 0,
-            totalRecords: categoriesResponse?.data?.categoriesCount ?? 0,
-            setPageNo: setPageNo,
-            pageNo: pageNo,
-            lastPage: Math.ceil(
-              categoriesResponse?.data?.categoriesCount / pageDetails
-            ),
-            setPageSize: onSelectPage,
-            pageSize: pageDetails,
-          }}
-          filter={{}}
-          tabs={{
-            setSelectedTab: setSelectedTab,
-            selectedTab: selectedTab,
-            tabContent: tabs,
-          }}
-          search={{
-            handleKeyEnter: handleKeyEnter,
-            renderSearchCard: renderSearchCard,
-            searchData: filteredCategoryList,
-            showSearchCard: showSearchCard,
-            placeholderText: 'Search by Category Name, Category Code ....',
-            isLoading: false,
-          }}
-          iconViewColor={theme.table.linearGradient.primary}
-          textJsxElement={renderTotalCount()}
-          extraJSXElements={
-            isZonoDigital &&
-            loggedInUserType === 'principal' && [createCategoryPopup()]
-          }
-        />
-        <AppliedSmartFilterView />
-      </View>
+      <CustomHeader
+        left={['heading', 'newTabs']}
+        right={
+          selectedTab === 0 ? ['other'] : ['search', 'other', 'break', 'text']
+        }
+        heading={{ text: '' }}
+        pagination={{
+          startRecord: 0,
+          endRecord: categoriesResponse?.data?.categoriesCount ?? 0,
+          totalRecords: categoriesResponse?.data?.categoriesCount ?? 0,
+          setPageNo: setPageNo,
+          pageNo: pageNo,
+          lastPage: Math.ceil(
+            categoriesResponse?.data?.categoriesCount / pageDetails
+          ),
+          setPageSize: onSelectPage,
+          pageSize: pageDetails,
+        }}
+        filter={{}}
+        tabs={{
+          setSelectedTab: setSelectedTab,
+          selectedTab: selectedTab,
+          tabContent: tabs,
+        }}
+        search={{
+          handleKeyEnter: handleKeyEnter,
+          renderSearchCard: renderSearchCard,
+          searchData: filteredCategoryList,
+          showSearchCard: showSearchCard,
+          placeholderText: 'Search by Category Name, Category Code ....',
+          isLoading: false,
+        }}
+        iconViewColor={theme.table.linearGradient.primary}
+        textJsxElement={renderTotalCount()}
+        extraJSXElements={
+          isZonoDigital &&
+          loggedInUserType === 'principal' && [createCategoryPopup()]
+        }
+      />
+      <AppliedSmartFilterView />
       <LinearGradientCard
         cardStyle={{
           borderRadius: 4,
@@ -709,9 +700,9 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
         }}
       >
         {categoriesResponse?.isLoading ? (
-          <View style={{ height: '83%' }}>
+          <div style={{ height: '100vh', display: 'flex' }}>
             <TableSkeleton columnCount={5} />
-          </View>
+          </div>
         ) : isListEmpty() ? (
           <EmptyView
             image={SVGS.NoProducts}
@@ -754,53 +745,22 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
 };
 
 const styles = StyleSheet.create({
-  listItem: {
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    cursor: 'pointer',
-    alignItems: 'center',
-    flexDirection: 'row',
-  },
-  listText: {
-    paddingLeft: 8,
-    fontSize: 16,
-  },
   buttonText: {
     ...fontConfig.default.semiBold,
     color: colors.white.color,
     fontSize: 16,
     textAlign: 'center',
   },
-  button: {
-    paddingVertical: 10,
-    borderRadius: 10,
-    paddingHorizontal: 15,
-  },
-  headerContainer: {
-    marginVertical: 10,
-    paddingVertical: '1%',
-    borderRadius: 6,
-    flexDirection: 'row',
-  },
-  backIconStyle: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  headerNavigation: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    fontSize: 22,
-  },
   buttonStyle: {
     flexDirection: 'row',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    height: 38,
     width: 135,
-    borderWidth: 1.2,
+    borderWidth: 1,
     borderRadius: 4,
     borderStyle: 'solid',
+    padding: 4,
   },
   button2: {
     height: 42,

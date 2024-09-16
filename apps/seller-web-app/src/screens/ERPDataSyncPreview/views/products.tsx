@@ -126,7 +126,6 @@ export const Products: React.FC<ProductsProps> = ({
           </div>
         ) : null}
       </div>
-
       <ProductListDrawer
         open={openProductListDrawer?.open}
         onClose={() =>

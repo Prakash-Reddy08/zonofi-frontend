@@ -1,0 +1,14 @@
+.drop-down-item {
+  &-main-con {
+    display: flex;
+    flex-direction: row;
+    padding: 10px 15px;
+    align-items: center;
+    cursor: pointer;
+    white-space: nowrap;
+
+    &:hover {
+      background-color: #dcf0fb;
+    }
+  }
+}

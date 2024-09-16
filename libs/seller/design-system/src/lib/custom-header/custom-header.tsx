@@ -425,7 +425,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         <Tooltip title="Download History">
           <div
             onClick={download?.onClick}
-            style={{ paddingRight: 5, paddingLeft: 5 }}
+            style={{ paddingRight: 5, paddingLeft: 5, display: 'flex' }}
           >
             <CustomSvg
               svg={Z_SVGS.DownloadFile}

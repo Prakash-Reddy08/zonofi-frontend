@@ -868,7 +868,7 @@ const getValidTemplate = (
 export const useGetTemplateFromData = (
   envelope: MessageEnvelope
 ): { template: MsgTemplate; buttons: TemplateButtons[] } => {
-  const { message, channel: channelId, timetoken } = envelope || {};
+  const { message, channel: channelId } = envelope || {};
 
   const {
     template: originalTemplate = {},
@@ -946,7 +946,9 @@ export const useGetTemplateFromData = (
 
   // console.log(timetoken, message);
 
-  if (originalTemplate && !isEmpty(originalTemplate)) {
+  if (type === MessageType.CHANNEL_UPDATE) {
+    return { template: getTextTemplate(text), buttons: [] };
+  } else if (originalTemplate && !isEmpty(originalTemplate)) {
     if (noIntentTemplateSchema.safeParse(originalTemplate).success) {
       const currentTemplate = Object.entries(
         originalTemplate as NoIntentTemplate

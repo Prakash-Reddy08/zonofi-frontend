@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
-import { View } from 'react-native';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { dispatch, updateHeaderVisible } from '@zonofi/seller-rtk-store';
 import {
@@ -62,9 +61,9 @@ export const BulkUploadScreen: React.FC<any> = () => {
         goBackText={`Bulk ${screen} Upload`}
         redirectToMapping={false}
       />
-      <View style={{ marginHorizontal: 10, marginBottom: 10, flex: 1 }}>
+      <div style={{ margin:"0 10px", marginBottom:"10px", flex: 1 }}>
         {convertedData?.length === 0 ? (
-          <View
+          <div
             // @ts-ignore
             style={{
               height: '100%',
@@ -79,7 +78,7 @@ export const BulkUploadScreen: React.FC<any> = () => {
               screen={screen}
               setFileName={setFileName}
             />
-          </View>
+          </div>
         ) : screen === 'Cfas' ? (
           <BulkUploadCfa fileData={convertedData} fileName={fileName} />
         ) : screen === 'Divisions' || screen === 'Head Divisions' ? (
@@ -103,7 +102,7 @@ export const BulkUploadScreen: React.FC<any> = () => {
             screen={screen}
           />
         ) : null}
-      </View>
+      </div>
     </>
   );
 };

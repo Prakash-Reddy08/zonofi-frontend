@@ -25,14 +25,12 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
-  LinearGradientCard,
-  LoadingSpinner,
+  TableSkeleton,
   ThemeContext,
   colors,
   highlight,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
-import { View, TouchableOpacity, Text } from 'react-native';
 import { useNavigate } from 'react-router-dom';
 import Icon from 'react-native-easy-icon';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
@@ -409,220 +407,194 @@ export const SearchAndAddProductsScreen: React.FC = () => {
   }, []);
 
   return (
-    <>
-      <View
-        style={[
-          styles.headerContainer,
-          {
-            backgroundColor: theme.dropDown.background,
-          },
-        ]}
+    <div
+      style={{
+        flex: '1',
+        margin: '8px',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '8px',
+        overflow: 'hidden',
+      }}
+    >
+      <div
+        style={{
+          borderRadius: '6px',
+          display: 'flex',
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          padding: '15px 10px',
+          backgroundColor: theme.dropDown.background,
+        }}
       >
-        <TouchableOpacity onPress={goBack} style={styles.headerNavigation}>
+        <div
+          onClick={goBack}
+          style={{
+            display: 'flex',
+            flexDirection: 'row',
+            alignItems: 'center',
+            fontSize: '22px',
+          }}
+        >
           <Icon
             type="ionicon"
             name="chevron-back"
             color={theme.text.primary}
-            size={28}
-            style={styles.backIconStyle}
+            size={22}
+            style={{ alignItems: 'center', justifyContent: 'center' }}
           />
-          <Text
+          <span
             style={{
-              color: theme.text.primary,
-              fontSize: 18,
               ...theme.fontConfig.regular,
+              fontSize: '18px',
+              color: theme.text.primary,
             }}
           >
             {[selectedCustomer.name, 'Search & Add Products to Cart']
               .filter(Boolean)
               .join(' / ')}
-          </Text>
-        </TouchableOpacity>
-        <View style={{ paddingHorizontal: 10 }}>
-          <CartButton
-            isHeader={true}
-            summary={cartSummary}
-            isLoading={response?.isLoading}
-          />
-        </View>
-      </View>
-      <LinearGradientCard
-        cardStyle={{
-          borderRadius: 4,
+          </span>
+        </div>
+        <CartButton
+          isHeader={true}
+          summary={cartSummary}
+          isLoading={response?.isLoading}
+        />
+      </div>
+      <div
+        style={{
+          borderRadius: '6px',
           overflow: 'hidden',
           flex: 1,
-          marginHorizontal: 8,
-          height: '100%',
+          backgroundColor: 'white',
+          display: 'flex',
+          flexDirection: 'column',
+          zIndex: '1',
         }}
       >
-        <View style={{ paddingHorizontal: 20 }}>
-          <CustomHeader
-            left={['heading']}
-            right={['search', 'filter', 'break', 'pagination']}
-            heading={{ text: 'Add Products To Cart', fontSize: 18 }}
-            pagination={{
-              startRecord: productsResponse?.data?.startRecord ?? 0,
-              endRecord: productsResponse?.data?.endRecord ?? 0,
-              totalRecords: productsResponse?.data?.total ?? 0,
-              setPageNo: setPageNo,
-              pageNo: pageNo,
-              lastPage: Math.ceil(productsResponse?.data?.total / pageSize),
-              setPageSize: onSelectPage,
-              pageSize: pageSize,
-            }}
-            filter={{
-              stringInputItemOptions: [StringInputItemOptions.skuCode],
-              listInputItemOptions: [
-                ListInputItemOptions.activeStatus,
-                ListInputItemOptions.divisions,
-                // ListInputItemOptions.collections,
-                ListInputItemOptions.activeStatus,
-                ListInputItemOptions.cfaInventory,
-                ListInputItemOptions.stockLevel,
-                ListInputItemOptions.cfa,
-              ],
-            }}
-            search={{
-              searchData: cfaView
-                ? cfaProductSearchResponse?.data?.products
-                : productSearchResponse?.data?.products,
-              handleKeyEnter: handleKeyEnter,
-              renderSearchCard: renderSearchCard,
-              showSearchCard: showSearchCard,
-              isLoading: cfaView
-                ? cfaProductSearchResponse?.isLoading
-                : productSearchResponse?.isLoading,
-            }}
-            iconViewColor={theme.table.linearGradient.primary}
-          />
-          <AppliedSmartFilterView />
-        </View>
-        <LinearGradientCard
-          cardStyle={{
-            borderRadius: 4,
-            zIndex: -1,
-            flex: 1,
+        <CustomHeader
+          left={['heading']}
+          right={['search', 'filter', 'break', 'pagination']}
+          heading={{ text: 'Add Products To Cart', fontSize: 18 }}
+          pagination={{
+            startRecord: productsResponse?.data?.startRecord ?? 0,
+            endRecord: productsResponse?.data?.endRecord ?? 0,
+            totalRecords: productsResponse?.data?.total ?? 0,
+            setPageNo: setPageNo,
+            pageNo: pageNo,
+            lastPage: Math.ceil(productsResponse?.data?.total / pageSize),
+            setPageSize: onSelectPage,
+            pageSize: pageSize,
           }}
-        >
-          {productsResponse?.isLoading ? (
-            <View
-              // @ts-ignore
-              style={{ height: '100vh' }}
-            >
-              <View
-                style={{
-                  borderWidth: 1,
-                  borderColor: theme.table.highlight,
-                  backgroundColor: theme.table.highlight,
-                  marginHorizontal: 10,
-                }}
-              />
-              <LoadingSpinner size={'large'} />
-            </View>
-          ) : productsData?.length > 0 && productsResponse?.data?.total > 0 ? (
-            <ProductsList
-              data={productsData ?? []}
-              onOpenDrawer={onOpenDrawer}
-              selectedIds={selectedIds}
-              setSelectedIds={setSelectedIds}
-              setSortBy={setSortBy}
-              sortDirection={sortDirection}
-              setSortDirection={setSortDirection}
-              columnConfig={columnConfig}
-              selectedRows={selectedRows}
-              setSelectedRows={setSelectedRows}
-            />
-          ) : filterEmpty ? (
-            <EmptyView
-              image={SVGS.NoProducts}
-              header={'No products available.'}
-              subHeader={
-                'Kindly contact your Principal or support team to enable product catalogue.'
-              }
-            />
-          ) : (
-            <EmptyView
-              image={SVGS.NoProducts}
-              header={'No filtered products available.'}
-              subHeader={
-                'Kindly contact your Principal or support team to enable product catalogue.'
-              }
-            />
-          )}
-        </LinearGradientCard>
-        {toast && (
-          <CustomFooter
-            left={
-              <Text
-                style={{
-                  color: theme.text.primary,
-                  fontFamily: theme.fontConfig.bold.fontFamily,
-                }}
-              >{`${selectedIds.length} Products Selected`}</Text>
+          filter={{
+            stringInputItemOptions: [StringInputItemOptions.skuCode],
+            listInputItemOptions: [
+              ListInputItemOptions.activeStatus,
+              ListInputItemOptions.divisions,
+              // ListInputItemOptions.collections,
+              ListInputItemOptions.activeStatus,
+              ListInputItemOptions.cfaInventory,
+              ListInputItemOptions.stockLevel,
+              ListInputItemOptions.cfa,
+            ],
+          }}
+          search={{
+            searchData: cfaView
+              ? cfaProductSearchResponse?.data?.products
+              : productSearchResponse?.data?.products,
+            handleKeyEnter: handleKeyEnter,
+            renderSearchCard: renderSearchCard,
+            showSearchCard: showSearchCard,
+            isLoading: cfaView
+              ? cfaProductSearchResponse?.isLoading
+              : productSearchResponse?.isLoading,
+          }}
+          iconViewColor={theme.table.linearGradient.primary}
+        />
+        <AppliedSmartFilterView />
+
+        {productsResponse?.isLoading ? (
+          <div style={{ height: '100vh', display: 'flex' }}>
+            <TableSkeleton columnCount={5} />
+          </div>
+        ) : productsData?.length > 0 && productsResponse?.data?.total > 0 ? (
+          <ProductsList
+            data={productsData ?? []}
+            onOpenDrawer={onOpenDrawer}
+            selectedIds={selectedIds}
+            setSelectedIds={setSelectedIds}
+            setSortBy={setSortBy}
+            sortDirection={sortDirection}
+            setSortDirection={setSortDirection}
+            columnConfig={columnConfig}
+            selectedRows={selectedRows}
+            setSelectedRows={setSelectedRows}
+          />
+        ) : filterEmpty ? (
+          <EmptyView
+            image={SVGS.NoProducts}
+            header={'No products available.'}
+            subHeader={
+              'Kindly contact your Principal or support team to enable product catalogue.'
             }
-            right={
-              <Button
-                variant={'gradient'}
-                text={'Add to Cart'}
-                onPress={postAddToCartItems}
-                gradientColors={Object.values(theme.gradientButton)}
-                textStyle={[
-                  styles.buttonText,
-                  { fontFamily: theme.fontConfig.semiBold.fontFamily },
-                ]}
-                style={styles.button}
-                icon={
-                  <Icon
-                    type={'font-awesome'}
-                    name={'arrow-circle-right'}
-                    color={'white'}
-                    size={16}
-                    style={{ marginLeft: 8, marginTop: 3 }}
-                  />
-                }
-                isLoading={cartResponse?.isLoading}
-              />
+          />
+        ) : (
+          <EmptyView
+            image={SVGS.NoProducts}
+            header={'No filtered products available.'}
+            subHeader={
+              'Kindly contact your Principal or support team to enable product catalogue.'
             }
           />
         )}
-      </LinearGradientCard>
+      </div>
+
+      {toast && (
+        <CustomFooter
+          left={
+            <span
+              style={{
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.bold.fontFamily,
+              }}
+            >{`${selectedIds.length} Products Selected`}</span>
+          }
+          right={
+            <Button
+              variant={'gradient'}
+              text={'Add to Cart'}
+              onPress={postAddToCartItems}
+              gradientColors={Object.values(theme.gradientButton)}
+              textStyle={{
+                color: colors.white.color,
+                fontSize: 16,
+                textAlign: 'center',
+                fontFamily: theme.fontConfig.semiBold.fontFamily,
+              }}
+              style={{
+                paddingVertical: 10,
+                borderRadius: 10,
+                paddingHorizontal: 15,
+              }}
+              icon={
+                <Icon
+                  type={'font-awesome'}
+                  name={'arrow-circle-right'}
+                  color={'white'}
+                  size={16}
+                  style={{ marginLeft: 8, marginTop: 3 }}
+                />
+              }
+              isLoading={cartResponse?.isLoading}
+            />
+          }
+        />
+      )}
       <ProductDetailsDrawer
         open={isOpen}
         closeDrawer={onCloseDrawer}
         selectedId={selectedId}
       />
-    </>
+    </div>
   );
 };
-
-import EStyleSheet from 'react-native-extended-stylesheet';
-
-const styles = EStyleSheet.create({
-  buttonText: {
-    color: colors.white.color,
-    fontSize: 16,
-    textAlign: 'center',
-  },
-  button: {
-    paddingVertical: 10,
-    borderRadius: 10,
-    paddingHorizontal: 15,
-  },
-  headerContainer: {
-    borderRadius: 6,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    margin: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 15,
-  },
-  backIconStyle: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  headerNavigation: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    fontSize: 22,
-  },
-});

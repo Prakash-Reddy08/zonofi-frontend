@@ -1,4 +1,3 @@
-import { Text, View, StyleSheet } from 'react-native';
 import React, { useContext, useState } from 'react';
 import {
   LoadingSpinner,
@@ -25,6 +24,7 @@ import moment from 'moment';
 import _ from 'lodash';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import { CustomerSearchCard } from '@zonofi/commerce-customers-stack';
+import EStyleSheet from 'react-native-extended-stylesheet';
 
 interface Data {
   id: string;
@@ -216,16 +216,16 @@ export const ConfigCustomersScreen: React.FC = () => {
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
     >
       {isLoading ? (
-        <View
+        <div
           // @ts-ignore
-          style={{ height: '100vh' }}
+          style={{ height: '100vh', display:"flex" }}
         >
           <LoadingSpinner size={'large'} />
-        </View>
+        </div>
       ) : (
         <>
           <LinearGradientCard cardStyle={styles.cardStyle}>
-            <View style={{ paddingHorizontal: 20 }}>
+            <div style={{ padding: "0px 20px" }}>
               <CustomHeader
                 left={['heading']}
                 right={['search', 'break', 'pagination']}
@@ -248,7 +248,7 @@ export const ConfigCustomersScreen: React.FC = () => {
                   pageSize: pageSize,
                 }}
               />
-            </View>
+            </div>
             <CustomersList data={data} onOpenDrawer={onOpenDrawer} />
           </LinearGradientCard>
           <ConfigSettingsDrawer
@@ -265,8 +265,6 @@ export const ConfigCustomersScreen: React.FC = () => {
 };
 
 export default ConfigCustomersScreen;
-
-import EStyleSheet from 'react-native-extended-stylesheet';
 
 const styles = EStyleSheet.create({
   cardStyle: {

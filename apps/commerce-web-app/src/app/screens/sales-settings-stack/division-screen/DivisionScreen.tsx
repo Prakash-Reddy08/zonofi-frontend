@@ -1,16 +1,18 @@
 import {
-  CustomPopUp,
-  CustomSvg,
   Environment,
   LinearGradientCard,
   TableSkeleton,
   ThemeContext,
-  colors,
   highlight,
 } from '@zonofi/shared';
 import React, { useState, useEffect, useContext, useMemo } from 'react';
 import _ from 'lodash';
-import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import {
+  DropDownProps,
+  EmptyView,
+  HeaderDropDown,
+  SVGS,
+} from '@zonofi/commerce-design-system';
 import {
   dispatch,
   Division,
@@ -35,12 +37,10 @@ import {
   DivisionSearchCard,
   HeadDivisionList,
 } from '@zonofi/commerce-divisions-stack';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
-import { Hoverable } from 'react-native-web-hover';
 import Icon from 'react-native-easy-icon';
 import { useLocation } from 'react-router-dom';
 import { getConfigValue } from '@zonofi/common';
@@ -244,158 +244,86 @@ export const DivisionScreen: React.FC = () => {
   const goToUploadDivision = () => {
     return navigateFunctions.navigateToUploadDivisions();
   };
+  
+  const headDivisionOptions: DropDownProps[] = [
+    {
+      name: 'Add Head Division',
+      onClick: () => {
+        setIsOpenDrawer({ open: true, type: 'new' });
+        setPopup(false);
+      },
+      icon: {
+        iconType: 'feather',
+        iconName: 'plus-circle',
+        size: 18,
+      },
+    },
+    {
+      name: 'Bulk Upload',
+      svgIcon: {
+        svg: SVGS.UploadIcon,
+      },
+      onClick: () => {
+        goToUploadHeadDivisions();
+      },
+    },
+  ];
 
-  const onBulkUploadClick = (name) => {
-    if (name === 'headDivision') {
-      goToUploadHeadDivisions();
-    } else {
-      goToUploadDivision();
-    }
+  const divisionOptions: DropDownProps[] = [
+    {
+      name: 'Add Division',
+      onClick: () => {
+        setIsOpenDrawer({ open: true, type: 'new' });
+        setPopup(false);
+      },
+      icon: {
+        iconType: 'feather',
+        iconName: 'plus-circle',
+        size: 18,
+      },
+    },
+    {
+      name: 'Bulk Upload',
+      svgIcon: {
+        svg: SVGS.UploadIcon,
+      },
+      onClick: () => {
+        goToUploadDivision();
+      },
+    },
+  ];
+
+  const renderAddHeadDivision = () => {
+    return (
+      <HeaderDropDown
+        leftIcon={
+          <Icon
+            type={'antdesign'}
+            color="#33a7e8"
+            name={'pluscircle'}
+            size={18}
+          />
+        }
+        dropDownTitle={'Add Head Division'}
+        doropDownItems={headDivisionOptions}
+      />
+    );
   };
 
-  const CreateDropdown = (props: {
-    name: string;
-    label: string;
-    width: number;
-  }) => {
+  const renderAddDivision = () => {
     return (
-      <Hoverable>
-        {({ hovered }) => (
-          <CustomPopUp
-            open={popup}
-            onOpen={() => setPopup(true)}
-            onClose={() => setPopup(false)}
-            icon={
-              <View
-                style={[
-                  {
-                    flexDirection: 'row',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    height: 38,
-                    borderWidth: 1.2,
-                    borderRadius: 4,
-                    borderStyle: 'solid',
-                    width: props?.width,
-                    backgroundColor:
-                      hovered || popup ? '#e8f4fb' : 'transparent',
-                    borderColor: hovered || popup ? '#78c4ef' : 'transparent',
-                  },
-                ]}
-              >
-                <View
-                  style={{
-                    backgroundColor: '#33A7E8',
-                    borderRadius: 15,
-                    flexDirection: 'row',
-                    justifyContent: 'center',
-                    alignItems: 'flex-end',
-                    marginRight: 4,
-                    paddingBottom: 0.3,
-                    height: 18,
-                    width: 18,
-                  }}
-                >
-                  <span style={{ color: '#fff' }}>+</span>
-                </View>
-                <Text
-                  style={{
-                    color: '#33A7E8',
-                    fontFamily: theme.fontConfig.medium.fontFamily,
-                    fontSize: 16,
-                    marginBottom: 3,
-                  }}
-                >
-                  {props.label}
-                </Text>
-              </View>
-            }
-            iconStyles={{
-              padding: 10,
-              marginHorizontal: 2,
-              marginVertical: 4,
-              fontFamily: theme.fontConfig.bold.fontFamily,
-              color: colors.steelBlue.color,
-              cursor: 'pointer',
-              flexDirection: 'row',
-              alignItems: 'baseline',
-              justifyContent: 'space-between',
-              borderRadius: 4,
-              backgroundColor: 'inherit',
-            }}
-            event="click"
-            arrow={false}
-            position={['bottom left', 'bottom right']}
-            content={
-              <View
-                style={{
-                  backgroundColor: theme.dropDown.background,
-                  borderWidth: 1,
-                  borderColor: colors.chineseWhite.primary,
-                  borderRadius: 6,
-                  borderStyle: 'solid',
-                }}
-              >
-                <Pressable
-                  onPress={() => {
-                    setIsOpenDrawer({
-                      open: true,
-                      type: 'new',
-                    });
-                    setPopup(false);
-                  }}
-                  style={{
-                    flexDirection: 'row',
-                    paddingHorizontal: 15,
-                    paddingVertical: 10,
-                    alignItems: 'center',
-                  }}
-                >
-                  <Icon
-                    type={'feather'}
-                    name={'plus-circle'}
-                    size={18}
-                    style={{ marginTop: 2, marginLeft: 3, fontWeight: 'bold' }}
-                  />
-                  <Text
-                    style={{
-                      fontSize: 16,
-                      marginLeft: 5,
-                    }}
-                  >
-                    {props.label}
-                  </Text>
-                </Pressable>
-                <Pressable
-                  onPress={() => {
-                    onBulkUploadClick(props.name);
-                  }}
-                  style={[]}
-                >
-                  <View style={[styles.listItem]}>
-                    <CustomSvg
-                      svg={SVGS.UploadIcon}
-                      colors={{ fill: theme.text.primary }}
-                    />
-                    <Text
-                      style={[
-                        styles.listText,
-                        {
-                          color: theme.text.primary,
-                          fontFamily: theme.fontConfig.regular.fontFamily,
-                        },
-                      ]}
-                    >
-                      Bulk Upload
-                    </Text>
-                  </View>
-                </Pressable>
-              </View>
-            }
+      <HeaderDropDown
+        leftIcon={
+          <Icon
+            type={'antdesign'}
+            color="#33a7e8"
+            name={'pluscircle'}
+            size={18}
           />
-        )}
-      </Hoverable>
+        }
+        dropDownTitle={'Add Division'}
+        doropDownItems={divisionOptions}
+      />
     );
   };
 
@@ -447,66 +375,52 @@ export const DivisionScreen: React.FC = () => {
           margin: 8,
         }}
       >
-        <View style={{ paddingVertical: 10, paddingHorizontal: 20 }}>
-          <CustomHeader
-            left={isZonoDigital ? ['tabs'] : ['heading']}
-            right={
-              selectedTab === 0
-                ? ['other']
-                : ['search', 'other', 'break', 'pagination']
-            }
-            heading={{ text: 'Divisions' }}
-            pagination={{
-              startRecord: listDivisionAPIResponse?.data?.startRecord ?? 0,
-              endRecord: listDivisionAPIResponse?.data?.endRecord ?? 0,
-              totalRecords: listDivisionAPIResponse.data?.totalRecords ?? 0,
-              setPageNo: setPageNo,
-              pageNo: pageNo,
-              lastPage: Math.ceil(
-                listDivisionAPIResponse?.data?.totalRecords / pageDetails
-              ),
-              setPageSize: onSelectPage,
-              pageSize: pageDetails,
-            }}
-            filter={{}}
-            tabs={{
-              setSelectedTab: setSelectedTab,
-              selectedTab: selectedTab,
-              tabContent: tabs,
-            }}
-            search={{
-              handleKeyEnter: handleKeyEnter,
-              renderSearchCard: renderSearchCard,
-              searchData: searchResponse?.data?.divisions,
-              showSearchCard: showSearchCard,
-              placeholderText: 'Search by Division Name, Division Code ....',
-              isLoading: searchResponse?.isLoading,
-            }}
-            iconViewColor={theme.table.linearGradient.primary}
-            extraJSXElements={
-              isZonoDigital &&
-              loggedInUserType !== 'distributor' &&
-              isUserPermittedToCreateDivisions
-                ? selectedTab === 0
-                  ? [
-                      <CreateDropdown
-                        name={'headDivision'}
-                        label={'Add New Head Division'}
-                        width={210}
-                      />,
-                    ]
-                  : [
-                      <CreateDropdown
-                        name="division"
-                        label="Add New Division"
-                        width={168}
-                      />,
-                    ]
-                : []
-            }
-          />
-          <AppliedSmartFilterView />
-        </View>
+        <CustomHeader
+          left={isZonoDigital ? ['tabs'] : ['heading']}
+          right={
+            selectedTab === 0
+              ? ['other']
+              : ['search', 'other', 'break', 'pagination']
+          }
+          heading={{ text: 'Divisions' }}
+          pagination={{
+            startRecord: listDivisionAPIResponse?.data?.startRecord ?? 0,
+            endRecord: listDivisionAPIResponse?.data?.endRecord ?? 0,
+            totalRecords: listDivisionAPIResponse.data?.totalRecords ?? 0,
+            setPageNo: setPageNo,
+            pageNo: pageNo,
+            lastPage: Math.ceil(
+              listDivisionAPIResponse?.data?.totalRecords / pageDetails
+            ),
+            setPageSize: onSelectPage,
+            pageSize: pageDetails,
+          }}
+          filter={{}}
+          tabs={{
+            setSelectedTab: setSelectedTab,
+            selectedTab: selectedTab,
+            tabContent: tabs,
+          }}
+          search={{
+            handleKeyEnter: handleKeyEnter,
+            renderSearchCard: renderSearchCard,
+            searchData: searchResponse?.data?.divisions,
+            showSearchCard: showSearchCard,
+            placeholderText: 'Search by Division Name, Division Code ....',
+            isLoading: searchResponse?.isLoading,
+          }}
+          iconViewColor={theme.table.linearGradient.primary}
+          extraJSXElements={
+            isZonoDigital &&
+            loggedInUserType !== 'distributor' &&
+            isUserPermittedToCreateDivisions
+              ? selectedTab === 0
+                ? [renderAddHeadDivision()]
+                : [renderAddDivision()]
+              : []
+          }
+        />
+        <AppliedSmartFilterView />
         <LinearGradientCard
           cardStyle={{
             borderRadius: 4,
@@ -516,15 +430,7 @@ export const DivisionScreen: React.FC = () => {
         >
           {listDivisionAPIResponse?.isLoading ||
           listHeadDivisionAPIResponse?.isLoading ? (
-            <View
-              // @ts-ignore
-              style={{ height: '83vh' }}
-            >
-              <TableSkeleton
-                // columnCount={Object?.keys(columnConfig)?.length}
-                columnCount={5}
-              />
-            </View>
+            <TableSkeleton columnCount={5} />
           ) : selectedTab === 0 ? (
             listHeadDivisionAPIResponse?.data?.length > 0 ? (
               <HeadDivisionList
@@ -579,42 +485,3 @@ export const DivisionScreen: React.FC = () => {
     </>
   );
 };
-
-const styles = StyleSheet.create({
-  listItem: {
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    cursor: 'pointer',
-    alignItems: 'center',
-    flexDirection: 'row',
-  },
-  listText: {
-    paddingLeft: 8,
-    fontSize: 16,
-  },
-  buttonText: {
-    color: colors.white.color,
-    fontSize: 16,
-    textAlign: 'center',
-  },
-  button: {
-    paddingVertical: 10,
-    borderRadius: 10,
-    paddingHorizontal: 15,
-  },
-  headerContainer: {
-    marginVertical: 10,
-    paddingVertical: '1%',
-    borderRadius: 6,
-    flexDirection: 'row',
-  },
-  backIconStyle: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  headerNavigation: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    fontSize: 22,
-  },
-});

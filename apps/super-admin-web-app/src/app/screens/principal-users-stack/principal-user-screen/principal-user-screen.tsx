@@ -1,9 +1,4 @@
-import {
-  CustomHeader,
-  EmptyView,
-  SearchCard,
-  Z_SVGS,
-} from '@zonofi/seller-design-system';
+import { CustomHeader, SearchCard } from '@zonofi/seller-design-system';
 import {
   CustomerWorkspace,
   PrincipalUser,
@@ -12,17 +7,10 @@ import {
   useAppSelector,
   useLazyGetCustomersQuery,
 } from '@zonofi/seller-rtk-store';
-import {
-  ListingPageBaseLayout,
-  SHARED_SVGS,
-  TableSkeleton,
-  ThemeContext,
-} from '@zonofi/shared';
+import { ListingPageBaseLayout, ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { dummyUsers } from './dummy-data';
-import { PrincipalUserList } from './principal-user-list';
 import { AddPrincipalUserAction } from './add-principal-user-action';
-import { isEmpty } from 'lodash';
 // import './style.css';
 
 export const PrincipalUserScreen: React.FC = () => {
@@ -33,7 +21,8 @@ export const PrincipalUserScreen: React.FC = () => {
     useLazyGetCustomersQuery();
   const [principalUserList, setPrincipalUserList] = React.useState<
     PrincipalUser[]
-  >([]); principalsRes
+  >([]);
+  principalsRes;
 
   const [pageNo, setPageNo] = React.useState(1);
   const [pageSize, setPageSize] = React.useState(20);
@@ -41,7 +30,7 @@ export const PrincipalUserScreen: React.FC = () => {
   const searchKey = useAppSelector(getSearchKey);
   const [sortBy, setSortBy] = React.useState('spaceName');
   const [showSearchCard, setShowSearchCard] = React.useState(true);
-  console.log(principalsRes, "return the principalsREsponse")
+  console.log(principalsRes, 'return the principalsREsponse');
   const payloadParams = {
     pageNo,
     pageSize,
@@ -93,7 +82,7 @@ export const PrincipalUserScreen: React.FC = () => {
         theme.table.linearGradient.secondary,
       ])}
     >
-      <div className='principal_user_heading'>
+      <div className="principal_user_heading">
         <CustomHeader
           heading={{ text: 'Principal User' }}
           left={['heading']}
@@ -127,20 +116,6 @@ export const PrincipalUserScreen: React.FC = () => {
           ]}
         />
       </div>
-      {principalsRes.isFetching ? (
-        <TableSkeleton columnCount={5} />
-      ) : !isEmpty(principalsRes.data?.workspaces) ? (
-        <PrincipalUserList
-          userList={principalsRes.data?.workspaces ?? []}
-          // @ts-ignore
-          columnConfig={columnConfig}
-        />
-      ) : (
-        <EmptyView
-          image={Z_SVGS.InfoIcon}
-          header={'No principal user found.'}
-        />
-      )}
     </ListingPageBaseLayout>
   );
 };

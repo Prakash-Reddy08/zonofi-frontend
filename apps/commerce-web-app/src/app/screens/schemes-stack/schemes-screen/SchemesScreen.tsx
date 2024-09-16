@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
   SchemesList,
   SchemeDetailsDrawer,
@@ -8,8 +8,6 @@ import {
 import {
   Button,
   colors,
-  CustomPopUp,
-  CustomSvg,
   Environment,
   highlight,
   KeyboardItemMetaData,
@@ -17,9 +15,15 @@ import {
   SuccessModal,
   TableSkeleton,
   ThemeContext,
-  WarningModal,
 } from '@zonofi/shared';
-import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import {
+  CustomFooter,
+  DropDownItem,
+  DropDownProps,
+  EmptyView,
+  HeaderDropDown,
+  SVGS,
+} from '@zonofi/commerce-design-system';
 import {
   getPrincipalWorkspaceDetails,
   getToken,
@@ -42,11 +46,7 @@ import {
   getConfigByTableKey,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { View, Text, Pressable } from 'react-native';
-import {
-  UseTableConfigSelector,
-  useGetIsUserPermitted,
-} from '@zonofi/seller-utilities';
+import { UseTableConfigSelector, useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import Icon from 'react-native-easy-icon';
 import {
   AppliedSmartFilterView,
@@ -56,7 +56,6 @@ import {
 import _ from 'lodash';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { getConfigValue } from '@zonofi/common';
-import { Hoverable } from 'react-native-web-hover';
 
 export const SchemesScreen: React.FC = () => {
   // State Hooks
@@ -68,6 +67,7 @@ export const SchemesScreen: React.FC = () => {
   });
   const [popup, setPopup] = useState(false);
   const [open, setOpen] = useState(false);
+  const [schemeBgColor, setSchemeBgColor] = useState('transparent');
   const [openCalender, setOpenCalender] = useState(false);
   const [selectedId, setSelectedId] = useState(0);
   const [pageDetails, setPageSize] = useState(20);
@@ -441,153 +441,50 @@ export const SchemesScreen: React.FC = () => {
     return navigateFunctions.navigateToUploadSchemes();
   };
 
-  const CreateSchemeDropdown = () => {
+  const divRef = useRef(null);
+
+  const handleClickOutside = (event) => {
+    if (divRef.current && !divRef.current.contains(event.target)) {
+      setPopup(false); // Reset the value
+    }
+  };
+
+  useEffect(() => {
+    document.addEventListener('click', handleClickOutside);
+
+    return () => {
+      document.removeEventListener('click', handleClickOutside);
+    };
+  }, []);
+
+  const schemeDropDownItems: DropDownProps[] = [
+    {
+      name: 'Add Scheme',
+      icon: {
+        iconType: 'feather',
+        iconName: 'plus-circle',
+        size: 18,
+      },
+      onClick: () => {
+        setIsOpenDrawer({ open: true, type: 'new' });
+      },
+    },
+  ];
+
+  const schemeDropDown = () => {
     return (
-      <Hoverable>
-        {({ hovered }) => (
-          <CustomPopUp
-            open={popup}
-            onOpen={() => setPopup(true)}
-            onClose={() => setPopup(false)}
-            icon={
-              <View
-                style={[
-                  {
-                    flexDirection: 'row',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    height: 38,
-                    borderWidth: 1.2,
-                    borderRadius: 4,
-                    borderStyle: 'solid',
-                    width: 130,
-                    backgroundColor:
-                      hovered || popup ? '#e8f4fb' : 'transparent',
-                    borderColor: hovered || popup ? '#78c4ef' : 'transparent',
-                  },
-                ]}
-              >
-                <View
-                  style={{
-                    backgroundColor: '#33A7E8',
-                    borderRadius: 15,
-                    flexDirection: 'row',
-                    justifyContent: 'center',
-                    alignItems: 'flex-end',
-                    marginRight: 4,
-                    paddingBottom: 0.3,
-                    height: 18,
-                    width: 18,
-                  }}
-                >
-                  <span style={{ color: '#fff' }}>+</span>
-                </View>
-                <Text
-                  style={{
-                    color: '#33A7E8',
-                    fontFamily: theme.fontConfig.medium.fontFamily,
-                    fontSize: 16,
-                    marginBottom: 3,
-                  }}
-                >
-                  Add Scheme
-                </Text>
-              </View>
-            }
-            iconStyles={{
-              padding: 10,
-              marginHorizontal: 2,
-              marginVertical: 4,
-              fontFamily: theme.fontConfig.bold.fontFamily,
-              color: colors.steelBlue.color,
-              cursor: 'pointer',
-              flexDirection: 'row',
-              alignItems: 'baseline',
-              justifyContent: 'space-between',
-              borderRadius: 4,
-              backgroundColor: 'inherit',
-            }}
-            event="click"
-            arrow={false}
-            position={['bottom left', 'bottom right']}
-            content={
-              <View
-                style={{
-                  backgroundColor: theme.dropDown.background,
-                  borderWidth: 1,
-                  borderColor: colors.chineseWhite.primary,
-                  borderRadius: 6,
-                  borderStyle: 'solid',
-                }}
-              >
-                <Pressable
-                  onPress={() => {
-                    setIsOpenDrawer({ open: true, type: 'new' });
-                    setPopup(false);
-                  }}
-                  style={[
-                    {
-                      paddingHorizontal: 14,
-                      paddingVertical: 10,
-                      alignItems: 'center',
-                      flexDirection: 'row',
-                    },
-                  ]}
-                >
-                  <Icon
-                    type={'feather'}
-                    name={'plus-circle'}
-                    size={18}
-                    style={{ marginTop: 2, marginLeft: 3, fontWeight: 'bold' }}
-                  />
-                  <Text
-                    style={[
-                      {
-                        paddingLeft: 8,
-                        fontSize: 16,
-                        color: theme.text.primary,
-                        fontFamily: theme.fontConfig.regular.fontFamily,
-                      },
-                    ]}
-                  >
-                    Add Scheme
-                  </Text>
-                </Pressable>
-                {/* <Pressable onPress={goToUploadScheme} style={[]}>
-              <View
-                style={[
-                  {
-                    paddingHorizontal: 14,
-                    paddingVertical: 10,
-                    alignItems: 'center',
-                    flexDirection: 'row',
-                  },
-                ]}
-              >
-                <CustomSvg
-                  svg={SVGS.UploadIcon}
-                  colors={{ fill: theme.text.primary }}
-                />
-                <Text
-                  style={[
-                    {
-                      paddingLeft: 8,
-                      fontSize: 16,
-                      color: theme.text.primary,
-                      fontFamily: theme.fontConfig.regular.fontFamily,
-                    },
-                  ]}
-                >
-                  Bulk Upload
-                </Text>
-              </View>
-            </Pressable> */}
-              </View>
-            }
+      <HeaderDropDown
+        leftIcon={
+          <Icon
+            type={'antdesign'}
+            color="#33a7e8"
+            name={'pluscircle'}
+            size={18}
           />
-        )}
-      </Hoverable>
+        }
+        dropDownTitle={'Add Scheme'}
+        doropDownItems={schemeDropDownItems}
+      />
     );
   };
 
@@ -604,56 +501,54 @@ export const SchemesScreen: React.FC = () => {
           height: '100%',
         }}
       >
-        <View style={{ paddingVertical: 8, paddingHorizontal: 12 }}>
-          <CustomHeader
-            left={['heading']}
-            right={headerRight}
-            heading={{ text: 'Schemes' }}
-            pagination={{
-              startRecord: response?.data?.startRecord ?? 0,
-              endRecord: response?.data?.endRecord ?? 0,
-              totalRecords: response.data?.totalRecords ?? 0,
-              setPageNo: setPageNo,
-              pageNo: pageNo,
-              lastPage: Math.ceil(response?.data?.totalRecords / pageDetails),
-              setPageSize: onSelectPage,
-              pageSize: pageDetails,
-            }}
-            filter={
-              !response?.isLoading && {
-                listInputItemOptions: [
-                  ListInputItemOptions.schemeActiveStatus,
-                  ListInputItemOptions.schemeType,
-                  response?.data?.division?.length > 0
-                    ? ListInputItemOptions.divisions
-                    : null,
-                  // ListInputItemOptions.cfa,
-                ],
-                stringInputItemOptions: [StringInputItemOptions.skuCode],
-              }
+        <CustomHeader
+          left={['heading']}
+          right={headerRight}
+          heading={{ text: 'Schemes' }}
+          pagination={{
+            startRecord: response?.data?.startRecord ?? 0,
+            endRecord: response?.data?.endRecord ?? 0,
+            totalRecords: response.data?.totalRecords ?? 0,
+            setPageNo: setPageNo,
+            pageNo: pageNo,
+            lastPage: Math.ceil(response?.data?.totalRecords / pageDetails),
+            setPageSize: onSelectPage,
+            pageSize: pageDetails,
+          }}
+          filter={
+            !response?.isLoading && {
+              listInputItemOptions: [
+                ListInputItemOptions.schemeActiveStatus,
+                ListInputItemOptions.schemeType,
+                response?.data?.division?.length > 0
+                  ? ListInputItemOptions.divisions
+                  : null,
+                // ListInputItemOptions.cfa,
+              ],
+              stringInputItemOptions: [StringInputItemOptions.skuCode],
             }
-            calendar={{
-              dateSelectionRange: dateSelectionRange,
-              setDateSelectionRange: setDateSelectionRange,
-              open: openCalender,
-              setOpen: setOpenCalender,
-            }}
-            search={{
-              searchData: searchSchemesResponse?.data?.promotions,
-              handleKeyEnter: handleKeyEnter,
-              renderSearchCard: renderSearchCard,
-              showSearchCard: showSearchCard,
-              isLoading: searchSchemesResponse?.isLoading,
-              placeholderText: 'Search by SKU Code, Title',
-              searchKeyboardHandler: true,
-            }}
-            extraJSXElements={
-              isUserPermittedToCreateSchemes ? [<CreateSchemeDropdown />] : []
-            }
-            iconViewColor={theme.table.linearGradient.primary}
-          />
-          <AppliedSmartFilterView />
-        </View>
+          }
+          calendar={{
+            dateSelectionRange: dateSelectionRange,
+            setDateSelectionRange: setDateSelectionRange,
+            open: openCalender,
+            setOpen: setOpenCalender,
+          }}
+          search={{
+            searchData: searchSchemesResponse?.data?.promotions,
+            handleKeyEnter: handleKeyEnter,
+            renderSearchCard: renderSearchCard,
+            showSearchCard: showSearchCard,
+            isLoading: searchSchemesResponse?.isLoading,
+            placeholderText: 'Search by SKU Code, Title',
+            searchKeyboardHandler: true,
+          }}
+          extraJSXElements={
+            isUserPermittedToCreateSchemes ? [schemeDropDown()] : []
+          }
+          iconViewColor={theme.table.linearGradient.primary}
+        />
+        <AppliedSmartFilterView />
         <LinearGradientCard
           cardStyle={{
             flex: 1,
@@ -662,15 +557,15 @@ export const SchemesScreen: React.FC = () => {
           }}
         >
           {response?.isUninitialized || response?.isLoading ? (
-            <View
+            <div
               // @ts-ignore
-              style={{ height: '82vh' }}
+              style={{ height: '100vh', display: 'flex' }}
             >
               <TableSkeleton
                 // columnCount={Object?.keys(columnConfig)?.length}
                 columnCount={5}
               />
-            </View>
+            </div>
           ) : hasPromotions && !_.isEmpty(schemesData) ? (
             <SchemesList
               schemes={schemesData}
@@ -704,12 +599,12 @@ export const SchemesScreen: React.FC = () => {
         {toast && (
           <CustomFooter
             left={
-              <Text
+              <span
                 style={{
                   color: theme.text.primary,
                   fontFamily: theme.fontConfig.bold.fontFamily,
                 }}
-              >{`${selectedIds.length} Schemes Selected`}</Text>
+              >{`${selectedIds.length} Schemes Selected`}</span>
             }
             right={
               <Button

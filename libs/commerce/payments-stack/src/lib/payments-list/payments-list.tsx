@@ -14,6 +14,8 @@ interface PaymentsListProps {
   handleNavigate: (id: string) => void;
 }
 
+
+
 export const PaymentsList: React.FC<PaymentsListProps> = ({
   paymentsList,
   columnConfig,

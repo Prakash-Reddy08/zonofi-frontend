@@ -70,15 +70,6 @@ import {
   OrderLogs,
 } from '@zonofi/commerce-orders-stack';
 import {
-  Image,
-  Linking,
-  Pressable,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
-import {
   AppliedSmartFilterView,
   CustomHeader,
   MultiToast,
@@ -438,7 +429,7 @@ export const OrderDetailsScreen: React.FC = () => {
 
   useEffect(() => {
     if (downloadPoFileResponse?.data && downloadPoFileResponse?.isSuccess) {
-      Linking.openURL(downloadPoFileResponse?.data);
+      window.open(downloadPoFileResponse?.data);
     }
   }, [downloadPoFileResponse]);
 
@@ -912,10 +903,17 @@ export const OrderDetailsScreen: React.FC = () => {
 
   const reorderFailList = () => {
     return (
-      <View style={{ height: 80, overflow: 'scroll' }}>
+      <div
+        style={{
+          height: 80,
+          overflow: 'scroll',
+          display: 'flex',
+          flexDirection: 'column',
+        }}
+      >
         {reorderFailProducts?.map((item, index) => {
           return (
-            <Text
+            <span
               style={{
                 ...theme.fontConfig.regular,
                 color: '#808285',
@@ -924,10 +922,10 @@ export const OrderDetailsScreen: React.FC = () => {
               }}
             >
               {index + 1}. {item?.name} - {item?.status}
-            </Text>
+            </span>
           );
         })}
-      </View>
+      </div>
     );
   };
 
@@ -942,59 +940,93 @@ export const OrderDetailsScreen: React.FC = () => {
     btnRightOnClick: any;
   }) => {
     return (
-      <View>
-        <View style={styles.warningModalContentSectionOne}>
-          <View style={styles.warningModalIconContainer}>
+      <div style={{ display: 'flex', flexDirection: 'column' }}>
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            width: '80%',
+            marginLeft: 'auto',
+            marginRight: 'auto',
+            alignItems: 'center',
+          }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              marginTop: '5%',
+              marginBottom: '5%',
+            }}
+          >
             {content.type === 'warning' ? (
-              <Image
-                source={{ uri: SHARED_SVGS.WarningIcon }}
+              <img
+                src={SHARED_SVGS.WarningIcon}
                 style={{
                   height: 100,
                   width: 100,
                 }}
               />
             ) : (
-              <Image
-                source={{ uri: SVGS.AcceptTickPath }}
+              <img
+                src={SVGS.AcceptTickPath}
                 style={{
                   height: 100,
                   width: 100,
                 }}
               />
             )}
-          </View>
-          <View style={[styles.warningModalTitleContainer]}>
-            <Text
-              style={[
-                styles.warningModalTitle,
-                {
-                  fontFamily: theme.fontConfig.semiBold.fontFamily,
-                  color: theme.text.primary,
-                },
-              ]}
+          </div>
+          <div
+            style={{
+              display: 'flex',
+              marginTop: '3%',
+              marginBottom: '3%',
+            }}
+          >
+            <span
+              style={{
+                fontSize: 26,
+                ...theme.fontConfig.semiBold,
+              }}
             >
               {content.title}
-            </Text>
-          </View>
-          <View style={[styles.warningModalDescriptionContainer, {}]}>
-            <Text
-              style={[
-                styles.warningModalDescription,
-                {
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                  color: theme.text.primary,
-                },
-              ]}
+            </span>
+          </div>
+          <div
+            style={{
+              display: 'flex',
+              marginTop: '8%',
+              marginBottom: '8%',
+              textAlign: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <span
+              style={{
+                fontSize: 15,
+                marginBottom: '2%',
+                ...theme.fontConfig.regular,
+              }}
             >
               {content.description}
-            </Text>
-          </View>
-        </View>
-        <View
+            </span>
+          </div>
+        </div>
+        <div
           style={
             content.singleBtn
-              ? styles.warningModalButtonContainerSingle
-              : styles.warningModalButtonContainer
+              ? {
+                  display: 'flex',
+                  marginTop: '2%',
+                  marginBottom: '2%',
+                  justifyContent: 'center',
+                }
+              : {
+                  display: 'flex',
+                  marginTop: '2%',
+                  marginBottom: '2%',
+                  justifyContent: 'space-between',
+                }
           }
         >
           {content.singleBtn ? (
@@ -1007,28 +1039,36 @@ export const OrderDetailsScreen: React.FC = () => {
                 {
                   fontFamily: theme.fontConfig.medium.fontFamily,
                   color: colors.white.color,
+                  fontSize: 15,
                 },
-                { ...styles.warningModalButton },
               ]}
-              outerStyle={styles.warningModalButtonOuterStyleSingle}
+              outerStyle={{ width: '85%' }}
             />
           ) : (
             <>
-              <TouchableOpacity
-                style={[styles.warningModalReturnButton]}
-                onPress={content.btnLeftOnClick}
+              <div
+                style={{
+                  width: '48%',
+                  marginRight: '1%',
+                  padding: '1% 0',
+                  border: '1px solid #5281B0',
+                  borderRadius: 10,
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  flexDirection: 'column',
+                }}
+                onClick={content.btnLeftOnClick}
               >
-                <Text
-                  style={[
-                    {
-                      fontFamily: theme.fontConfig.semiBold.fontFamily,
-                      color: '#5281B0',
-                    },
-                  ]}
+                <span
+                  style={{
+                    ...theme.fontConfig.semiBold,
+                    color: '#5281B0',
+                  }}
                 >
                   {content.btnLeftText}
-                </Text>
-              </TouchableOpacity>
+                </span>
+              </div>
               <Button
                 variant={'gradient'}
                 text={content.btnRightText}
@@ -1038,15 +1078,17 @@ export const OrderDetailsScreen: React.FC = () => {
                   {
                     fontFamily: theme.fontConfig.medium.fontFamily,
                     color: colors.white.color,
+                    fontSize: 15,
                   },
-                  { ...styles.warningModalButton },
                 ]}
-                outerStyle={styles.warningModalButtonOuterStyle}
+                outerStyle={{
+                  width: '48%',
+                }}
               />
             </>
           )}
-        </View>
-      </View>
+        </div>
+      </div>
     );
   };
 
@@ -1318,7 +1360,7 @@ export const OrderDetailsScreen: React.FC = () => {
           userType: response?.data?.userType,
         }}
         onPoFileDownload={
-          response?.data?.poFile?.importSource === 'upload'
+          response?.data?.importSource === 'upload'
             ? () =>
                 downloadPoFileDetails({
                   workspaceId,
@@ -1387,87 +1429,89 @@ export const OrderDetailsScreen: React.FC = () => {
           marginBottom: 8,
         }}
       >
-        <View style={{ paddingLeft: 18, paddingRight: 12 }}>
-          <CustomHeader
-            left={['heading']}
-            right={['search', 'filter', 'columns', 'other']}
-            heading={{ text: 'Order Details' }}
-            filter={{
-              listInputItemOptions:
-                location?.state?.importSource === 'manual' ||
-                importSource === 'manual'
-                  ? listInputItems
-                  : [...listInputItems, ListInputItemOptions.modifiedQty],
-              stringInputItemOptions: [],
-            }}
-            search={{
-              renderSearchCard: renderSearchCard,
-              searchData: [],
-              handleKeyEnter: () => {},
-              showSearchCard: false,
-              isLoading: false,
-              onCancelSearch: () => dispatch(updateSearchKey('')),
-              placeholderText: 'Search by SKU and Product Title',
-              searchActiveScreen: searchScreenName,
-            }}
-            extraJSXElements={
-              isEditable
-                ? [
-                    <Pressable
-                      onPress={() => {
-                        dispatch(updateSearchActive(false));
-                        dispatch(updateSearchKey(''));
-                        dispatch(clearAppliedFilter());
-                        setIsOpenAddProduct(true);
+        <CustomHeader
+          left={['heading']}
+          right={['search', 'filter', 'columns', 'other']}
+          heading={{ text: 'Order Details' }}
+          filter={{
+            listInputItemOptions:
+              location?.state?.importSource === 'manual' ||
+              importSource === 'manual'
+                ? listInputItems
+                : [...listInputItems, ListInputItemOptions.modifiedQty],
+            stringInputItemOptions: [],
+          }}
+          search={{
+            renderSearchCard: renderSearchCard,
+            searchData: [],
+            handleKeyEnter: () => {},
+            showSearchCard: false,
+            isLoading: false,
+            onCancelSearch: () => dispatch(updateSearchKey('')),
+            placeholderText: 'Search by SKU and Product Title',
+            searchActiveScreen: searchScreenName,
+          }}
+          extraJSXElements={
+            isEditable
+              ? [
+                  <div
+                    onClick={() => {
+                      dispatch(updateSearchActive(false));
+                      dispatch(updateSearchKey(''));
+                      dispatch(clearAppliedFilter());
+                      setIsOpenAddProduct(true);
+                    }}
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'row',
+                      padding: '10px 15px',
+                      alignItems: 'end',
+                    }}
+                  >
+                    <CustomSvg
+                      svg={SVGS.AddCircle}
+                      colors={{
+                        fill: colors.steelBlue.color,
                       }}
+                    />
+                    <span
                       style={{
-                        flexDirection: 'row',
-                        paddingHorizontal: 15,
-                        paddingVertical: 10,
+                        color: colors.steelBlue.color,
+                        fontSize: 16,
+                        marginLeft: 5,
+                        ...theme.fontConfig.bold,
                       }}
                     >
-                      <CustomSvg
-                        svg={SVGS.AddCircle}
-                        colors={{
-                          fill: colors.steelBlue.color,
-                        }}
-                      />
-                      <Text
-                        style={{
-                          color: colors.steelBlue.color,
-                          fontSize: 16,
-                          marginLeft: 5,
-                          ...theme.fontConfig.bold,
-                        }}
-                      >
-                        Add Product
-                      </Text>
-                    </Pressable>,
-                  ]
-                : []
-            }
-            columnsFilter={{
-              columns: additionalColumns,
-              setColumns: (val) => {
-                dispatch(
-                  updateColumnToggleState({
-                    key: columnConfigKey,
-                    toggleColumn: val.key,
-                  })
-                );
-              },
-            }}
-          />
-          <AppliedSmartFilterView />
-        </View>
-        <View style={{ zIndex: 0, flex: 1 }}>
+                      Add Product
+                    </span>
+                  </div>,
+                ]
+              : []
+          }
+          columnsFilter={{
+            columns: additionalColumns,
+            setColumns: (val) => {
+              dispatch(
+                updateColumnToggleState({
+                  key: columnConfigKey,
+                  toggleColumn: val.key,
+                })
+              );
+            },
+          }}
+        />
+        <AppliedSmartFilterView />
+        <div
+          style={{
+            zIndex: -1,
+            flex: 1,
+            display: 'flex',
+            flexDirection: 'column',
+            overflow: 'hidden',
+          }}
+        >
           {response?.isLoading ? (
-            <View
-              // @ts-ignore
-              style={{ height: '72vh' }}
-            >
-              <TableSkeleton columnCount={5} />
-            </View>
+            <TableSkeleton columnCount={5} />
           ) : !_.isEmpty(filteredData) ? (
             <OrderDetailsList
               data={filteredData}
@@ -1507,7 +1551,7 @@ export const OrderDetailsScreen: React.FC = () => {
               subHeader={''}
             />
           )}
-        </View>
+        </div>
       </LinearGradientCard>
       <AddProductDrawer
         open={isOpenAddProduct}
@@ -1590,58 +1634,3 @@ export const OrderDetailsScreen: React.FC = () => {
 };
 
 export default OrderDetailsScreen;
-
-const styles = StyleSheet.create({
-  warningModalContentSectionOne: {
-    width: '80%',
-    marginHorizontal: 'auto',
-    alignItems: 'center',
-  },
-  warningModalIconContainer: {
-    marginVertical: '5%',
-  },
-  warningModalTitleContainer: {
-    marginVertical: '3%',
-  },
-  warningModalTitle: {
-    fontSize: 26,
-  },
-  warningModalDescriptionContainer: {
-    marginVertical: '8%',
-    textAlign: 'center',
-    justifyContent: 'center',
-  },
-  warningModalDescription: {
-    fontSize: 15,
-    marginBottom: '2%',
-  },
-  warningModalButtonContainer: {
-    marginVertical: '2%',
-    fontSize: 15,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  warningModalButtonContainerSingle: {
-    marginVertical: '2%',
-    fontSize: 15,
-    flexDirection: 'row',
-    justifyContent: 'center',
-  },
-  warningModalReturnButton: {
-    width: '48%',
-    marginRight: '1%',
-    paddingVertical: '1%',
-    border: '1px solid #5281B0',
-    borderRadius: 10,
-    justifyContent: 'center',
-  },
-  warningModalButton: {
-    fontSize: 15,
-  },
-  warningModalButtonOuterStyle: {
-    width: '48%',
-  },
-  warningModalButtonOuterStyleSingle: {
-    width: '85%',
-  },
-});

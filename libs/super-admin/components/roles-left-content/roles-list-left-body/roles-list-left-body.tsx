@@ -1,8 +1,5 @@
-import { LoadingSpinner, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import React, { useContext, useEffect, useRef, useState } from 'react';
-import './styles.css';
-import RolesOptionMenu from './roles-option-menu';
-import { Image, View } from 'react-native';
+import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import {
   dispatch,
   EntityViewType,
@@ -11,8 +8,8 @@ import {
   Role,
   updateWorkspaceRoles,
   useAppSelector,
-  useRenameRoleMutation,
 } from '@zonofi/seller-rtk-store';
+import './styles.css';
 
 type Props = {
   workspaceRolesData: Role[];
@@ -23,7 +20,7 @@ type Props = {
   setViewType: (viewType: EntityViewType) => void;
 };
 
-const RolesListLeftBody = (props: Props) => {
+const RolesListLeftBody: React.FC<Props> = (props) => {
   const {
     workspaceRolesData,
     setSelectedRoleData,
@@ -188,9 +185,8 @@ const RolesListLeftBody = (props: Props) => {
             }
             className="iconHoverStyle"
           >
-            <Image
-              resizeMode="contain"
-              source={{ uri: SHARED_SVGS.TickIcon }}
+            <img
+              src={SHARED_SVGS.TickIcon}
               style={{
                 height: 24,
                 width: 24,
@@ -206,9 +202,8 @@ const RolesListLeftBody = (props: Props) => {
             }
             className="iconHoverStyle"
           >
-            <Image
-              resizeMode="contain"
-              source={{ uri: SHARED_SVGS.CrossIcon }}
+            <img
+              src={SHARED_SVGS.CrossIcon}
               style={{
                 height: 24,
                 width: 24,

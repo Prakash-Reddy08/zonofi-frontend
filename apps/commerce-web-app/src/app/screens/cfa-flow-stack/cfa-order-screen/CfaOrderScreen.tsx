@@ -12,7 +12,6 @@ import {
   TableSkeleton,
 } from '@zonofi/shared';
 import React, { useContext, useState, useEffect } from 'react';
-import { View } from 'react-native';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import {
   OrderStatusEnum,
@@ -559,124 +558,134 @@ export const CfaOrderScreen: React.FC = () => {
   ];
 
   return (
-    <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        margin: 8,
+        marginTop: 0,
+        height: '100%',
+      }}
+    >
       <SummaryCardHeader heading={'Orders'} cards={cards} />
 
       <LinearGradientCard
         cardStyle={{
+          marginTop: 0,
+          marginBottom: 8,
           borderRadius: 4,
           flex: 1,
+          overflow: 'hidden',
+          height: '100%',
         }}
       >
-        <View style={{ paddingHorizontal: 20 }}>
-          <CustomHeader
-            heading={{ text: 'Orders' }}
-            left={['tabs']}
-            right={[
-              'search',
-              'filter',
-              'columns',
-              'calendar',
-              'other',
-              'break',
-              'pagination',
-            ]}
-            filter={{
-              listInputItemOptions: [
-                ListInputItemOptions.cfa,
-                ListInputItemOptions.headDivision,
-                ListInputItemOptions.orderStatus,
-                ListInputItemOptions.customers,
-                ListInputItemOptions.importSource,
-              ],
-              stringInputItemOptions: [],
-            }}
-            pagination={{
-              startRecord: response?.data?.startRecord ?? 0,
-              // selectedTab === 2
-              //   ? responsePo?.data?.startRecord ?? 0
-              //   : response?.data?.startRecord ?? 0,
-              endRecord: response?.data?.endRecord ?? 0,
-              // selectedTab === 2
-              //   ? responsePo?.data?.endRecord ?? 0
-              //   : response?.data?.endRecord ?? 0,
-              totalRecords: response?.data?.totalRecords ?? 0,
-              // selectedTab === 2
-              //   ? responsePo?.data?.totalRecords ?? 0
-              //   : response?.data?.totalRecords ?? 0,
-              setPageNo: setPageNo,
-              pageNo: pageNo,
-              // setPageNo: selectedTab === 2 ? setPoPageNo : setPageNo,
-              // pageNo: selectedTab === 2 ? poPageNo : pageNo,
-              lastPage: Math.ceil(response?.data?.totalRecords / pageSize),
-              // Math.ceil(
-              //   (selectedTab === 2
-              //     ? responsePo?.data?.totalRecords
-              //     : response?.data?.totalRecords) / pageSize
-              // ),
-              pageSize: pageSize,
-              setPageSize: onSelectPage,
-            }}
-            tabs={{
-              setSelectedTab: setSelectedTab,
-              selectedTab: selectedTab,
-              tabContent: tabs,
-            }}
-            calendar={{
-              dateSelectionRange: dateSelectionRange,
-              setDateSelectionRange: setDateSelectionRange,
-              open: openCalender,
-              setOpen: setOpenCalender,
-            }}
-            search={{
-              showSearchCard: searchTerm?.length > 5 && searchActive,
-              renderSearchCard: renderSearchCard,
-              searchData: filteredData,
-              handleKeyEnter: () =>
-                searchTerm?.length > 5
-                  ? selectedTab === 0
-                    ? fetchCfaOrdersList()
-                    : selectedTab === 1
-                    ? getWFCOrders()
-                    : getDraftOrders('enter')
-                  : () => {},
-              isLoading: responseSearch?.isLoading,
-              onCancelSearch: () => {
-                dispatch(updateSearchKey(''));
-                selectedTab === 0 ? fetchCfaOrdersList() : getWFCOrders();
-              },
-              placeholderText:
-                'Search by Order Number, PO Number and Company Order Number',
-            }}
-            columnsFilter={{
-              columns: additionalColumns,
-              setColumns: (val) => {
-                dispatch(
-                  updateColumnToggleState({
-                    key: 'cfaOrders',
-                    // key: selectedTab === 2 ? 'cfaTrackPO' : 'cfaOrders',
-                    toggleColumn: val.key,
-                  })
-                );
-              },
-            }}
-            extraJSXElements={
-              isUserPermittedToCreateOrder ? [<CreateOrderDropdown />] : null
-            }
-          />
-          <AppliedSmartFilterView />
-        </View>
-        <View style={{ zIndex: -1, flex: 1 }}>
+        <CustomHeader
+          heading={{ text: 'Orders' }}
+          left={['tabs']}
+          right={[
+            'search',
+            'filter',
+            'columns',
+            'calendar',
+            'other',
+            'break',
+            'pagination',
+          ]}
+          filter={{
+            listInputItemOptions: [
+              ListInputItemOptions.cfa,
+              ListInputItemOptions.headDivision,
+              ListInputItemOptions.orderStatus,
+              ListInputItemOptions.customers,
+              ListInputItemOptions.importSource,
+            ],
+            stringInputItemOptions: [],
+          }}
+          pagination={{
+            startRecord: response?.data?.startRecord ?? 0,
+            // selectedTab === 2
+            //   ? responsePo?.data?.startRecord ?? 0
+            //   : response?.data?.startRecord ?? 0,
+            endRecord: response?.data?.endRecord ?? 0,
+            // selectedTab === 2
+            //   ? responsePo?.data?.endRecord ?? 0
+            //   : response?.data?.endRecord ?? 0,
+            totalRecords: response?.data?.totalRecords ?? 0,
+            // selectedTab === 2
+            //   ? responsePo?.data?.totalRecords ?? 0
+            //   : response?.data?.totalRecords ?? 0,
+            setPageNo: setPageNo,
+            pageNo: pageNo,
+            // setPageNo: selectedTab === 2 ? setPoPageNo : setPageNo,
+            // pageNo: selectedTab === 2 ? poPageNo : pageNo,
+            lastPage: Math.ceil(response?.data?.totalRecords / pageSize),
+            // Math.ceil(
+            //   (selectedTab === 2
+            //     ? responsePo?.data?.totalRecords
+            //     : response?.data?.totalRecords) / pageSize
+            // ),
+            pageSize: pageSize,
+            setPageSize: onSelectPage,
+          }}
+          tabs={{
+            setSelectedTab: setSelectedTab,
+            selectedTab: selectedTab,
+            tabContent: tabs,
+          }}
+          calendar={{
+            dateSelectionRange: dateSelectionRange,
+            setDateSelectionRange: setDateSelectionRange,
+            open: openCalender,
+            setOpen: setOpenCalender,
+          }}
+          search={{
+            showSearchCard: searchTerm?.length > 5 && searchActive,
+            renderSearchCard: renderSearchCard,
+            searchData: filteredData,
+            handleKeyEnter: () =>
+              searchTerm?.length > 5
+                ? selectedTab === 0
+                  ? fetchCfaOrdersList()
+                  : selectedTab === 1
+                  ? getWFCOrders()
+                  : getDraftOrders('enter')
+                : () => {},
+            isLoading: responseSearch?.isLoading,
+            onCancelSearch: () => {
+              dispatch(updateSearchKey(''));
+              selectedTab === 0 ? fetchCfaOrdersList() : getWFCOrders();
+            },
+            placeholderText:
+              'Search by Order Number, PO Number and Company Order Number',
+          }}
+          columnsFilter={{
+            columns: additionalColumns,
+            setColumns: (val) => {
+              dispatch(
+                updateColumnToggleState({
+                  key: 'cfaOrders',
+                  // key: selectedTab === 2 ? 'cfaTrackPO' : 'cfaOrders',
+                  toggleColumn: val.key,
+                })
+              );
+            },
+          }}
+          extraJSXElements={
+            isUserPermittedToCreateOrder ? [<CreateOrderDropdown />] : null
+          }
+        />
+        <AppliedSmartFilterView />
+        <div
+          style={{
+            zIndex: -1,
+            display: 'flex',
+            flexDirection: 'column',
+            overflow: 'hidden',
+            flex: 1,
+          }}
+        >
           {response?.isLoading ? (
-            <View
-              // @ts-ignore
-              style={{ height: '83vh' }}
-            >
-              <TableSkeleton
-                // columnCount={Object?.keys(columnConfig)?.length}
-                columnCount={5}
-              />
-            </View>
+            <TableSkeleton columnCount={5} />
           ) : !_.isEmpty(response?.data?.order) ? (
             <OrdersList
               data={response?.data?.order}
@@ -705,8 +714,8 @@ export const CfaOrderScreen: React.FC = () => {
               subHeader={''}
             />
           )}
-        </View>
+        </div>
       </LinearGradientCard>
-    </View>
+    </div>
   );
 };

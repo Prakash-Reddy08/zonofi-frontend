@@ -1,9 +1,9 @@
-import { Z_PNGS, Z_SVGS } from '@zonofi/seller-design-system';
+import { Z_SVGS } from '@zonofi/seller-design-system';
 import { Permission, Role, Slug } from '@zonofi/seller-rtk-store';
-import { colors, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { SHARED_SVGS } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useContext } from 'react';
-import { Text, ScrollView, View, Image } from 'react-native';
+import React from 'react';
+import { Image } from 'react-native';
 import './roles-list-right-body.scss';
 
 type RolesRightBodyProps = {
@@ -66,17 +66,13 @@ const getAccessCount = (selectedRoleData: Role): AccessCount => {
 const RolesRightBody: React.FC<RolesRightBodyProps> = ({
   selectedRoleData,
 }) => {
-  const { theme } = useContext(ThemeContext);
-
   const accessCounts = getAccessCount(selectedRoleData);
 
   const renderBodyHeader = () => {
     return (
-      <div className='functional_header'>
-        <div className='title zono-font-semiBold'>
-          Functional Access
-        </div>
-        <div className='details'>
+      <div className="functional_header">
+        <div className="title zono-font-semiBold">Functional Access</div>
+        <div className="details">
           {`${accessCounts.fullAccess} Full Access | ${accessCounts.readCount} Read Access | ${accessCounts.writeCount} Write Access`}
         </div>
       </div>
@@ -90,7 +86,7 @@ const RolesRightBody: React.FC<RolesRightBodyProps> = ({
           <div className="title zono-font-semiBold">
             {_.startCase(item.code)}
           </div>
-          <div className='content zono-font-semiBold'>
+          <div className="content zono-font-semiBold">
             {`Grants permissions for ${_.startCase(item.code)}`}
           </div>
         </div>
@@ -103,26 +99,22 @@ const RolesRightBody: React.FC<RolesRightBodyProps> = ({
                     ? SHARED_SVGS.CheckBoxGreenSVG
                     : Z_SVGS.DefaultCheck
                 }
+                alt=""
               />
             </div>
-            <div className='content'>
-              Read
-            </div>
+            <div className="content">Read</div>
           </div>
-          <div className='read_write'>
-            <div className='icon'>
+          <div className="read_write">
+            <div className="icon">
               <Image
                 source={{
                   uri: doesPermisssionExist(item.slugs, 'write')
                     ? SHARED_SVGS.CheckBoxGreenSVG
                     : Z_SVGS.DefaultCheck,
                 }}
-              // @ts-ignore
               />
             </div>
-            <div className='content'>
-              Write
-            </div>
+            <div className="content">Write</div>
           </div>
         </div>
       </div>
@@ -130,9 +122,9 @@ const RolesRightBody: React.FC<RolesRightBodyProps> = ({
   };
 
   return (
-    <div className='roledata_section'>
+    <div className="roledata_section">
       {renderBodyHeader()}
-      <div className='permissions_sec'>
+      <div className="permissions_sec">
         {selectedRoleData?.permissions.map((item) => {
           return renderPermissionItem(item);
         })}

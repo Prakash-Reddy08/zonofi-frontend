@@ -1,7 +1,5 @@
 import {
   checkRouteType,
-  LinearGradientCard,
-  LoadingSpinner,
   Strings,
   TableSkeleton,
   ThemeContext,
@@ -23,11 +21,7 @@ import {
   PaymentDetailsHeader,
   PaymentDetailsSummary,
 } from '@zonofi/commerce-payments-stack';
-
-import LinearGradient from 'react-native-linear-gradient';
-import { View } from 'react-native';
-import { EmptyView } from '@zonofi/commerce-design-system';
-import { SVGS } from '@zonofi/seller-components';
+import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 
 export const PaymentDetailsScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -105,9 +99,13 @@ export const PaymentDetailsScreen: React.FC = () => {
   }, [sortBy]);
 
   return (
-    <LinearGradient
-      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      style={{ flex: 1, margin: 8 }}
+    <div
+      style={{
+        flex: 1,
+        padding: '8px 12px',
+        display: 'flex',
+        flexDirection: 'column',
+      }}
     >
       <PaymentDetailsHeader
         title={Strings.PAYMENT_DETAIL}
@@ -121,12 +119,12 @@ export const PaymentDetailsScreen: React.FC = () => {
       />
       <PaymentDetailsSummary paymentDetails={response?.data} />
 
-      <LinearGradientCard
-        cardStyle={{
+      <div
+        style={{
           flex: 1,
-          borderRadius: 4,
-          zIndex: -1,
-          marginTop: 8,
+          borderRadius: '10px',
+          marginTop: checkSales ? '20px' : '10px',
+          backgroundColor: 'white',
         }}
       >
         {response?.isLoading ? (
@@ -147,7 +145,7 @@ export const PaymentDetailsScreen: React.FC = () => {
             columnConfig={columnConfig}
           />
         )}
-      </LinearGradientCard>
-    </LinearGradient>
+      </div>
+    </div>
   );
 };

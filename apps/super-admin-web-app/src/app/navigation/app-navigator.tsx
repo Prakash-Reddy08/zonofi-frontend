@@ -3,13 +3,13 @@ import { Route, Routes } from 'react-router-dom';
 import { SUPER_ADMIN_ROUTES, USERS_LIST } from '@zonofi/shared';
 import {
   RolesScreen,
-  SupportUsers as SupportUserScreen,
+  SupportUserScreen,
   SupportUserManageAccessScreen,
 } from '../screens';
 import { PrincipalUserScreen } from '../screens/principal-users-stack';
 import { MappingReportScreen } from '../screens/mappingl-report-stack/mapping-report-screen';
 
-export const AppNavigator = () => {
+export const AppNavigator: React.FC = () => {
   return (
     <Routes>
       <Route path={SUPER_ADMIN_ROUTES.ROLES_LIST} element={<RolesScreen />} />

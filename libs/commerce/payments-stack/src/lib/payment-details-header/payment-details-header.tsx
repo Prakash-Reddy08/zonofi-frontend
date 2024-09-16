@@ -1,11 +1,5 @@
 import React, { useContext } from 'react';
-import {
-  LinearGradientCard,
-  ThemeContext,
-  colors,
-  fontConfig,
-} from '@zonofi/shared';
-import { View, Text, StyleSheet } from 'react-native';
+import { ThemeContext, colors, fontConfig } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { PaymentStatusTags } from '@zonofi/commerce-common';
 import { useSearchParams } from 'react-router-dom';
@@ -29,95 +23,55 @@ export const PaymentDetailsHeader: React.FC<PaymentDetailsHeaderProps> = ({
   const [searchParams] = useSearchParams();
 
   return (
-    <LinearGradientCard cardStyle={styles.container}>
-      <View style={styles.left}>
-        <Icon
-          type={'entypo'}
-          name={'chevron-thin-left'}
-          style={{ marginRight: 12 }}
-          onPress={() => goBack()}
-          size={16}
-        />
-        <Text
+    <div
+      style={{
+        backgroundColor: 'white',
+        padding: '10px',
+        borderRadius: '4px',
+        display: 'flex',
+        alignItems: 'center',
+        gap: '6px',
+      }}
+    >
+      <Icon
+        type={'entypo'}
+        name={'chevron-thin-left'}
+        onPress={() => goBack()}
+        size={16}
+      />
+      <span
+        style={{
+          color: theme.text.primary,
+          fontSize: '16px',
+          fontFamily: theme.fontConfig.regular.fontFamily,
+        }}
+        onClick={() => goBack()}
+      >
+        {title}
+      </span>
+      {status && <PaymentStatusTags paymentStatus={status} />}
+      {totalRecords && (
+        <div
           style={{
-            color: theme.text.primary,
-            fontSize: 16,
-            fontFamily: theme.fontConfig.regular.fontFamily,
+            backgroundColor: theme.table.tag,
+            padding: '6px',
+            borderRadius: '4px',
+            width: 'fit-content',
           }}
-          onPress={() => goBack()}
         >
-          {title}
-        </Text>
-        {status && (
-          <View style={{ marginLeft: 10, marginTop: 6 }}>
-            <PaymentStatusTags paymentStatus={status} />
-          </View>
-        )}
-        {totalRecords && (
           <div
             style={{
-              backgroundColor: theme.table.tag,
-              padding: 6,
-              borderRadius: 4,
-              width: 'fit-content',
-              marginLeft: 10,
-              marginTop: 4,
+              ...fontConfig.default.semiBold,
+              fontSize: '10px',
+              color: colors.manatee.color,
             }}
           >
-            <div
-              style={{
-                ...fontConfig.default.semiBold,
-                fontSize: 10,
-                color: colors.manatee.color,
-              }}
-            >
-              {`Total Records : ${totalRecords}`}
-            </div>
+            {`Total Records : ${totalRecords}`}
           </div>
-        )}
-      </View>
-      <View style={styles.right}></View>
-    </LinearGradientCard>
+        </div>
+      )}
+    </div>
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    borderRadius: 4,
-    marginTop: 10,
-    maxHeight: 56,
-    minHeight: 56,
-    alignItems: 'center',
-    paddingHorizontal: 10,
-    flexDirection: 'row',
-    // @ts-ignore
-    maxWidth: '110vw',
-    justifyContent: 'space-between',
-  },
-  left: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  right: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingRight: 5,
-  },
-  button: {
-    paddingVertical: 9,
-    paddingHorizontal: 15,
-    marginVertical: 10,
-    marginHorizontal: 7,
-    borderRadius: 6,
-    borderWidth: 1,
-    // @ts-ignore
-    cursor: 'pointer',
-  },
-  reorderButton: {
-    paddingVertical: 9,
-    paddingHorizontal: 15,
-    marginVertical: 10,
-    marginHorizontal: 7,
-  },
-});
 export default PaymentDetailsHeader;

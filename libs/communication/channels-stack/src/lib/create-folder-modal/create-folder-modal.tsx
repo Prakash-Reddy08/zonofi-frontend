@@ -17,7 +17,6 @@ import { FolderNameInput } from '../folder-name-input/folder-name-input';
 import { MoveToFolder } from '../move-to-folder/move-to-folder';
 import { SelectedFolderType } from '../channel-side-panel-list/channels-side-panel-list';
 import { colorShadeConfig } from '../channel-side-panel-list/colorConfig';
-import { View } from 'react-native';
 
 export interface ICreateFolderModalProps {
   createModalOpen: boolean;
@@ -222,7 +221,7 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
               <>
                 {clor === folderColor ||
                 index === subfolderColorVariationIndex ? (
-                  <View style={{ position: 'relative' }}>
+                  <div style={{ display: 'flex', position: 'relative' }}>
                     <Icon
                       type="octicon"
                       name="check"
@@ -234,7 +233,7 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
                         top: 7,
                       }}
                     />
-                  </View>
+                  </div>
                 ) : null}
                 <span
                   onClick={() => {

@@ -36,7 +36,6 @@ import { CalendarComponent } from '@zonofi/seller-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { DrawerWrapper } from '../drawer-wrapper';
 import { getFormattedAmount, MessageType } from '@zonofi/common';
-import { View, TouchableOpacity } from 'react-native';
 import { LedgerSummaryCard } from './ledger-summary-card';
 import { DrawerHeader } from './drawer-header';
 
@@ -410,7 +409,6 @@ export const ChatActionsLedgersDrawer: React.FC<
       heading,
       value: Math.abs(summaryData?.outStandingBalance ?? 0),
       color,
-      isButton: true,
       buttonAction: () => {},
     };
   }, [summaryData]);
@@ -420,20 +418,17 @@ export const ChatActionsLedgersDrawer: React.FC<
       heading: 'Opening Balance',
       value: summaryData?.openingBalance ?? 0,
       color: theme.text.primary,
-      isButton: false,
     },
     {
       heading: 'Credited',
       value: summaryData?.creditAmount ?? 0,
       color: colors.mariGold.color,
-      isButton: true,
       buttonAction: () => {},
     },
     {
       heading: 'Debited',
       value: summaryData?.debitAmount ?? 0,
       color: colors.middleGreen.color,
-      isButton: true,
       buttonAction: () => {},
     },
     firstCardConfig,
@@ -457,25 +452,14 @@ export const ChatActionsLedgersDrawer: React.FC<
             gap: '12px',
           }}
         >
-          {cards.map((x, index) =>
-            x?.isButton ? (
-              <TouchableOpacity style={[{ marginLeft: 10 }]} key={index}>
-                <LedgerSummaryCard
-                  heading={x?.heading}
-                  value={x?.value?.toString()}
-                  color={x?.color ?? theme.text.primary}
-                />
-              </TouchableOpacity>
-            ) : (
-              <View style={{ marginLeft: 10 }} key={index}>
-                <LedgerSummaryCard
-                  heading={x?.heading}
-                  value={x?.value?.toString()}
-                  color={x?.color ?? theme.text.primary}
-                />
-              </View>
-            )
-          )}
+          {cards.map((x, index) => (
+            <LedgerSummaryCard
+              heading={x?.heading}
+              value={x?.value?.toString()}
+              color={x?.color ?? theme.text.primary}
+              key={index}
+            />
+          ))}
         </div>
         <div className="contents">
           {renderTopSection()}
