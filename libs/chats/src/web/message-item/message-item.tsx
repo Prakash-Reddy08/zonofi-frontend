@@ -130,11 +130,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
                   connectedThread?.latestMessageTimeToken || '0'
                 )}`}
               </span>
-              <ChatSVGS.Redirect
-                onClick={() => {
-                  navigateToIssueThread(connectedThread?.threadId || '');
-                }}
-              />
+              <ChatSVGS.Redirect />
             </div>
           )}
         </div>
