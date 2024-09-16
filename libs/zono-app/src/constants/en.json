@@ -941,8 +941,9 @@
   "PLEASE_SELECT_DIVISIONS": "Please select the divisions required from a CFA",
   "CURRENT_PRICES": "Currently, prices are exclusive to",
   "PLEASE_CHECK_BOX": "Please check the box if you want to update for all customers.",
-  "SEND_PRICE_LIST": "Send Prices List to",
+  "SEND_PRICE_LIST_TO": "Send Prices List to",
   "PRODUCT_CATALOGUE": "Product Catalogue",
   "NO_PRODUCT": "No Products Found",
-  "ADD_TO_PRICE": "Add to Price List"
+  "ADD_TO_PRICE": "Add to Price List",
+  "SEND_PRICE_LIST": "Send Price List"
 }

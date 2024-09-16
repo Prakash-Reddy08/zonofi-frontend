@@ -14,6 +14,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { useNavigation } from '@react-navigation/native';
+import { BackHandler } from 'react-native';
 
 export const usePriceList = () => {
   const navigation = useNavigation();
@@ -56,6 +57,26 @@ export const usePriceList = () => {
       setPriceListData(newProducts);
     }
   }, [priceListSearchData]);
+
+  useEffect(() => {
+    const backHandler = BackHandler.addEventListener(
+      'hardwareBackPress',
+      onBackPress
+    );
+    return () => {
+      backHandler.remove();
+    };
+  }, []);
+
+  const onBackPress = () => {
+    dispatch(removeNewPriceData());
+
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+      return true;
+    }
+    return false;
+  };
 
   const handleNewPriceChange = (
     product: PriceProductListItem,

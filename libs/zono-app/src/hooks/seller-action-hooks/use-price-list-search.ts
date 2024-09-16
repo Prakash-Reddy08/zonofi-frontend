@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { BackHandler } from 'react-native';
 import { usePagination, useGetProductsList } from '@zonofi/zono-app';
 import {
-  Cfa,
   PriceProductListItem,
   clearProductId,
   dispatch,
@@ -120,6 +120,26 @@ export const usePriceListSearch = () => {
       dispatch(updateCategoriesChipList(allCategories));
     }
   }, [productsResponse]);
+
+  useEffect(() => {
+    const backHandler = BackHandler.addEventListener(
+      'hardwareBackPress',
+      onBackPress
+    );
+    return () => {
+      backHandler.remove();
+    };
+  }, []);
+
+  const onBackPress = () => {
+    dispatch(clearProductId());
+
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+      return true;
+    }
+    return false;
+  };
 
   const handleEndReached = () => {
     if (!isEmpty(productsResponse.data?.products)) {

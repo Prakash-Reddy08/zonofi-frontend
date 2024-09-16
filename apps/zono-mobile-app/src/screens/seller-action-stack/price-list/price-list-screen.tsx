@@ -10,10 +10,14 @@ import {
   CustomerProductList,
   CustomButton,
   usePriceList,
+  PriceListConfigModal,
+  MODAL_TYPES,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { SellerActionStackNavProps } from '../../../navigation';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import { useRef, useState } from 'react';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 export const PriceListScreen: React.FC<
   SellerActionStackNavProps<'PriceListScreen'>
@@ -30,6 +34,16 @@ export const PriceListScreen: React.FC<
     onBack,
   } = usePriceList();
 
+  const priceListModalRef = useRef<BottomSheetModal>(null);
+
+  const onNextPress = () => {
+    priceListModalRef.current?.present();
+  };
+
+  const [isEnabled, setIsEnabled] = useState(false);
+  const [inputVal, setInputVal] = useState('');
+  const [modalType, setModalType] = useState(MODAL_TYPES.SEND_PRICE);
+
   return (
     <View
       style={[
@@ -39,7 +53,7 @@ export const PriceListScreen: React.FC<
       ]}
     >
       <TopHeader
-        headerText={Strings.SEND_PRICE_LIST}
+        headerText={Strings.SEND_PRICE_LIST_TO}
         onCrossPress={onBack}
         subHeaderText={`${Strings.THREADS} / ${channel.channelName}`}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.7}
@@ -124,10 +138,30 @@ export const PriceListScreen: React.FC<
               : `0${priceListData.length}`
           } Modified`}
           titleText={Strings.NEXT}
-          onButtonPress={() => {}}
+          onButtonPress={onNextPress}
           showLoader={false}
         />
       )}
+
+      <PriceListConfigModal
+        ref={priceListModalRef}
+        onBackdropPress={() => {
+          priceListModalRef.current?.close();
+          setModalType(MODAL_TYPES.SEND_PRICE);
+        }}
+        onChangeText={(text: string) => setInputVal(text)}
+        onValueChange={() => setIsEnabled(!isEnabled)}
+        isEnabled={isEnabled}
+        onSendPriceList={() => {}}
+        inputValue={inputVal}
+        onClose={() => {
+          modalType === MODAL_TYPES.SEND_PRICE
+            ? priceListModalRef.current?.close()
+            : setModalType(MODAL_TYPES.SEND_PRICE);
+        }}
+        onSelectInstruction={() => setModalType(MODAL_TYPES.SELECT_INSTRUCTION)}
+        modalType={modalType}
+      />
     </View>
   );
 };
