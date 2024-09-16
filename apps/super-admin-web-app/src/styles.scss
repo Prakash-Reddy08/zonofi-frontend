@@ -20,13 +20,20 @@
 }
 
 :root {
+  //fontColor
   --black-color: #000000;
   --black-color-opacity80: #000000d9;
   --primary-eerieBlack-teritiary: #242b35;
   --primary-gray-color: #808285;
   --raisinBlack-secondary: #1d1d22;
+  --lightGrey-secondColor: #c9ccd680;
 
+  //BackgroundColor
+  --white-primaryColor: #ffffff;
   --userChatBubbleBg: #dfe0e0;
   --accordionIcon: #4481b4;
-  --raisinBlack-secondary: #1d1d22;
+  --lightGray-BgColor: #4481b41f;
+
+  //BorderColor
+  --light-gray-border-color: #dfe0e080;
 }

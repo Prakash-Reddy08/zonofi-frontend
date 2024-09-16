@@ -29,11 +29,7 @@ export const ClientModal: React.FC<ClientModalProps> = ({
   const actionToastData = useAppSelector(getActionToastData);
 
   return (
-    <div className='client-model'
-      style={{
-        background: theme.primary,
-      }}
-    >
+    <div className='client-model'>
       <div className='client_id zono-font-semiBold'>
         Clent Id:
       </div>
@@ -43,33 +39,13 @@ export const ClientModal: React.FC<ClientModalProps> = ({
       <div className='secret_id zono-font-semiBold'>
         Client Secret Id:
       </div>
-      <div className='secret_info'
-      // style={{
-      //   ...globalStyles.displayFlex,
-      //   ...globalStyles.flexRowAlCenterJcSpaceBetn,
-      //   ...globalStyles.borderRd8,
-      //   ...globalStyles.p12,
-      //   ...globalStyles.mT8,
-      //   background: '#F5F5F5',
-      //   border: '1px solid #DFE0E080',
-      //   maxWidth: 400,
-      // }}
-      >
-        <span
-          style={{
-            ...theme.fontConfig.regular,
-            color: theme.text.primary,
-            fontSize: 16,
-            whiteSpace: 'nowrap',
-            overflow: 'auto',
-          }}
-        >
+      <div className='secret_info'>
+        <span className='client_secret_id zono-font-regular'>
           {clientSecret}
         </span>
         <img
           src={SHARED_SVGS.CopyIcon}
           alt=""
-          style={{ cursor: 'pointer' }}
           onClick={() => {
             navigator.clipboard.writeText(clientSecret);
             const actionToastContentData = actionToastContent({

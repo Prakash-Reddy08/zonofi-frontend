@@ -210,16 +210,7 @@ export const AddUserAction: React.FC<Props> = ({ getUserList }) => {
 
   const inviteDetailsContent = () => {
     return (
-      <div className='create_user_success'
-      // style={{
-      //   padding: '16px',
-      //   paddingBottom: '10px',
-      //   backgroundColor: 'white',
-      //   display: 'flex',
-      //   flexDirection: 'column',
-      //   gap: '2px',
-      // }}
-      >
+      <div className='create_user_success'>
         <div className='createUserText'>
           You have successfully created user
         </div>

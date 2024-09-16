@@ -55,20 +55,6 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
     padding: '8px',
     cursor: 'pointer',
   },
-  // createUserText: {
-  //   fontFamily: theme.fontConfig.semiBold.fontFamily,
-  //   fontWeight: '800',
-  //   fontSize: 16,
-  //   color: colors.raisinBlack.secondary,
-  // },
-  // detailsInfo: {
-  //   fontFamily: theme.fontConfig.regular.fontFamily,
-  //   fontWeight: '400',
-  //   fontSize: 12,
-  //   color: colors.gray.primary,
-  //   lineHeight: '1.5em',
-  //   height: '3em',
-  // },
   addUserTextFocus: {
     fontFamily: theme.fontConfig.regular.fontFamily,
     fontWeight: '600',
@@ -82,29 +68,10 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
     padding: '8px',
     cursor: 'pointer',
   },
-  buttonStyles: {
-    // backgroundColor: 'transparent',
-    // border: 'none',
-    background: `linear-gradient(to right, ${Object.values(theme.gradientButton)[0]
-      }, ${Object.values(theme.gradientButton)[1]})`,
-    // cursor: 'pointer',
-    // borderRadius: 6,
-    // justifyContent: 'center',
-    // alignItems: 'center',
-    // height: 36,
-    // width: 135,
-    // marginRight: 20,
-  },
+
   modalContainer: {
     backgroundColor: theme?.menu?.background,
   },
-  // headingTextStyles: {
-  //   fontSize: 16,
-  //   color: theme.text.primary,
-  //   fontFamily: theme.fontConfig.semiBold.fontFamily,
-  //   marginTop: 16,
-  //   marginBottom: 6,
-  // },
 });
 
 export const AddPrincipalUserAction: React.FC<Props> = ({ getUserList }) => {

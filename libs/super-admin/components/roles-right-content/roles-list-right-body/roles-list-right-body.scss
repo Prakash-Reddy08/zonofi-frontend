@@ -56,6 +56,13 @@
       .icon {
         display: flex;
         align-items: center;
+        position: relative;
+        top: 1px;
+        img {
+          height: 16px;
+          width: 16px;
+          position: relative;
+        }
       }
       .content {
         margin-left: 8px;

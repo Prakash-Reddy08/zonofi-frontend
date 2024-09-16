@@ -76,11 +76,7 @@ const RolesRightBody: React.FC<RolesRightBodyProps> = ({
         <div className='title zono-font-semiBold'>
           Functional Access
         </div>
-        <div className='details'
-          style={{
-            // color: theme.enableEdit ? theme.text.primary : '#808285',
-          }}
-        >
+        <div className='details'>
           {`${accessCounts.fullAccess} Full Access | ${accessCounts.readCount} Read Access | ${accessCounts.writeCount} Write Access`}
         </div>
       </div>
@@ -107,7 +103,6 @@ const RolesRightBody: React.FC<RolesRightBodyProps> = ({
                     ? SHARED_SVGS.CheckBoxGreenSVG
                     : Z_SVGS.DefaultCheck
                 }
-                style={{ height: 16, width: 16, top: 1 }}
               />
             </div>
             <div className='content'>
@@ -122,8 +117,7 @@ const RolesRightBody: React.FC<RolesRightBodyProps> = ({
                     ? SHARED_SVGS.CheckBoxGreenSVG
                     : Z_SVGS.DefaultCheck,
                 }}
-                // @ts-ignore
-                style={{ height: 16, width: 16, top: 1 }}
+              // @ts-ignore
               />
             </div>
             <div className='content'>
