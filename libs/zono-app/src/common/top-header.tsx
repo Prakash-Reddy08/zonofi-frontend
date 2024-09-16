@@ -66,6 +66,7 @@ export interface TopHeaderProps {
   headerTextWidth?: number;
   subHeaderTextWidth?: number;
   truncateText?: boolean;
+  extraAction?: boolean | JSX.Element;
 }
 
 export const TopHeader: React.FC<TopHeaderProps> = ({
@@ -100,6 +101,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   headerTextWidth,
   subHeaderTextWidth,
   truncateText = true,
+  extraAction = false,
 }) => {
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const showAppliedFilter = useAppSelector(getFiltersActive);
@@ -392,6 +394,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                 <SVGS.PlusIconBlack />
               </TouchableOpacity>
             )}
+            {extraAction && extraAction}
           </View>
         )}
       </View>

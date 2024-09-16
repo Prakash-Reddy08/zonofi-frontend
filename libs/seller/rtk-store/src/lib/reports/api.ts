@@ -116,6 +116,12 @@ export const reportsApi = Api.injectEndpoints({
           body: arg,
         };
       },
+      transformResponse: (response: {
+        data: ReceivedOrdersReportResponse[];
+        updatedAt: string;
+      }) => {
+        return response?.data;
+      },
     }),
     dailyOrdersReport: builder.mutation<
       DailyOrdersReportResponse,
