@@ -14,6 +14,7 @@ import {
   getUserData,
   Enquiry,
   getCurrentChannelId,
+  ChannelTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import { orderTags } from './threads-side-panel-header';
 import { SHARED_SVGS, ThemeContext, globalStyles } from '@zonofi/shared';
@@ -26,10 +27,12 @@ import {
 
 interface ThreadsSidePanelListProps {
   selectedIds: string[];
+  isArchivedShow?: boolean;
 }
 
 export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
   selectedIds,
+  isArchivedShow = false,
 }) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const sellerWorkspaceId = useAppSelector(
@@ -122,9 +125,29 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
     fetchChannelDetails();
   }, [currentChannelId]);
 
+  const archivedIssueThreads = useMemo(
+    () =>
+      allThreads
+        ?.filter((thread) => thread?.type === ChannelTypeEnum.ISSUETHREAD)
+        ?.filter((x) => !x?.isActive),
+    [allThreads]
+  );
+
+  const nonArchivedIssueThreads = useMemo(
+    () =>
+      allThreads
+        ?.filter((thread) => thread?.type === ChannelTypeEnum.ISSUETHREAD)
+        ?.filter((x) => x?.isActive),
+    [allThreads]
+  );
+
   const data =
     !_.isUndefined(filteredThreadData) && threadTabNavigationValue === 'THC'
       ? filteredThreadData
+      : isArchivedShow
+      ? archivedIssueThreads
+      : threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD
+      ? nonArchivedIssueThreads
       : threadData;
 
   useEffect(() => {

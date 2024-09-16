@@ -247,9 +247,9 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
                         30
                       )}
                     </div>
-                    {tab.isActive === false && (
+                    {/* {tab.isActive === false && (
                       <CustomerListStatusTag isActive={tab?.isActive} />
-                    )}
+                    )} */}
                   </div>
 
                   {unreadMessages && (
