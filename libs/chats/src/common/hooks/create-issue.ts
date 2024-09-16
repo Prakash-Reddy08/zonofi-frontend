@@ -2,6 +2,7 @@ import { MessageEnvelope } from '@zonofi/common';
 import {
   CreateIssueThread,
   getAllChannelsAndThreads,
+  getUserData,
   getWorkspaceId,
   store,
   useAppSelector,
@@ -25,6 +26,7 @@ export const useCreateIssueThread = (
   const currentChannel = useAppSelector(getAllChannelsAndThreads)?.[channel];
   const workspaceId = getWorkspaceId(store.getState());
   const { sellerWorkspaceId, customerId = '' } = currentChannel || {};
+  const { inviteId = '' } = getUserData(store.getState());
 
   const payload: CreateIssueThread = {
     sellerWorkspaceId: sellerWorkspaceId || workspaceId,
@@ -41,7 +43,7 @@ export const useCreateIssueThread = (
     createIssue({
       ...payload,
       customerInviteIds: [customerId],
-      teamMemberIds: teamMembers,
+      teamMemberIds: [...teamMembers, inviteId],
     });
   };
 
@@ -49,7 +51,7 @@ export const useCreateIssueThread = (
     createIssue({
       ...payload,
       customerInviteIds: customers,
-      teamMemberIds: teamMembers,
+      teamMemberIds: [...teamMembers, inviteId],
     });
   };
 
