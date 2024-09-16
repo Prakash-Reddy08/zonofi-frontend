@@ -9,7 +9,6 @@ import './styles.scss';
 
 interface ThreadSideArchivedHeaderProps {
   archivedCount: number;
-  showrArchivedThreads: () => void;
   setIsArchivedShow: React.Dispatch<React.SetStateAction<boolean>>
 }
 
@@ -55,7 +54,6 @@ export const ThreadSideArchivedHeader: React.FC<
         onClick={() => {
           setHeaderShow(true);
           setIsArchivedShow(true)
-          showrArchivedThreads();
         }}
         style={{ cursor: 'pointer' }}
       >

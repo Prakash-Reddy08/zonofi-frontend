@@ -134,7 +134,6 @@ export const ThreadsListLeftContainer: React.FC<{
         issueThreadArchivedCount > 0 && (
           <ThreadSideArchivedHeader
             archivedCount={issueThreadArchivedCount}
-            showrArchivedThreads={() => {}}
             setIsArchivedShow={setIsArchivedShow}
           />
         )}
