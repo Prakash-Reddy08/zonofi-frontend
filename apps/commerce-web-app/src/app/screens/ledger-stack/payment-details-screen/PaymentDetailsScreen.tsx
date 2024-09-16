@@ -1,6 +1,5 @@
 import {
   checkRouteType,
-  LoadingSpinner,
   Strings,
   TableSkeleton,
   ThemeContext,
@@ -22,6 +21,7 @@ import {
   PaymentDetailsHeader,
   PaymentDetailsSummary,
 } from '@zonofi/commerce-payments-stack';
+import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 
 export const PaymentDetailsScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);

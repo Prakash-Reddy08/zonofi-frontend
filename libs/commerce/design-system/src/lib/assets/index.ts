@@ -148,6 +148,7 @@ import { ReactComponent as DownloadInprogress } from './svgs/downloadInprogress.
 import SchemeDiscount from './svgs/scheme-discount.svg';
 import SchemeFreeProduct from './svgs/scheme-free-product.svg';
 import CfaDivision from './svgs/cfaDivision.svg';
+import InvoiceDoc from './svgs/invoice_doc.svg';
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
@@ -204,7 +205,7 @@ export const SVGS = {
   Neutral: Neutral,
   DefaultCheck: DefaultCheck,
   Checked: Checked,
-  
+
   New: New,
   offer: offer,
   Special: Special,
@@ -293,6 +294,7 @@ export const SVGS = {
   SchemeDiscount,
   SchemeFreeProduct,
   CfaDivision,
+  InvoiceDoc,
 };
 
 export const PNGS = {
