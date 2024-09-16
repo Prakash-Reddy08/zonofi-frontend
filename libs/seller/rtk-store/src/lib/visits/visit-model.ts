@@ -2,10 +2,11 @@ export interface VisitResponse {
   id: string;
   createdDate: string;
   updatedDate: string;
-  userId: string;
+  teamMemberId: string;
   customerId: string;
   lat: string;
   lng: string;
+  employeeName: string;
   visitedDateTime?: string;
   workspaceInfo?: {
     spaceName: string | null;
