@@ -10,10 +10,16 @@ import {
 import { MessageTemplate } from '../message-template';
 import { Avatar } from '../avatar';
 import './message-item.scss';
-import { ChatActionType, displayDateTime, theme } from '@zonofi/common';
+import {
+  ChatActionType,
+  displayDateTime,
+  MessageType,
+  theme,
+} from '@zonofi/common';
 import { isUndefined } from 'lodash';
 import { dispatch, updateChatActionDrawer } from '@zonofi/seller-rtk-store';
 import { ChatSVGS } from '../../common/assets/svgs';
+import { ChannelUpdateMessage } from './channel-update-message';
 
 const ACTION_ITEM_HEIGHT = 36;
 
@@ -29,8 +35,6 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
   const ref = useRef<HTMLDivElement>(null);
   const { messageCount, getMessageCount } = useGetTotalMessageCount();
 
-  const [isHover, setIsHover] = useState(false);
-
   const {
     deleted,
     variant,
@@ -42,6 +46,9 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
     actionsLoading,
     connectedThread,
     msgId,
+    msgType,
+    text = '',
+    msgTime,
   } = useGetMessageData(envelope);
 
   const ACTIONS_VIEW_HEIGHT = ACTION_ITEM_HEIGHT * msgActions.length;
@@ -54,6 +61,10 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
   }, [connectedThread]);
 
   if (deleted) return null;
+
+  if (msgType === MessageType.CHANNEL_UPDATE) {
+    return <ChannelUpdateMessage text={text} updateTime={msgTime} />;
+  }
 
   return (
     <div

@@ -8,7 +8,6 @@ import {
 import {
   dispatch,
   getCurrentChannelId,
-  updateIsCreateNewThread,
   useAppSelector,
   closeChatActionDrawer,
   ThreadListItem,
@@ -178,7 +177,6 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({
 
   const onPress = () => {
     const threadId = tab.id;
-    dispatch(updateIsCreateNewThread(false));
     dispatch(closeChatActionDrawer());
     getChannelDetails(threadId);
   };
