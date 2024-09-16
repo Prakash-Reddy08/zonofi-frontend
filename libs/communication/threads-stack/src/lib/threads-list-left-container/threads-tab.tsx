@@ -336,6 +336,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({
                               padding: '2px 6px',
                               ...theme.fontConfig.semiBold,
                             }}
+                            className="comms-font-size-mini"
                           >
                             {tab?.action === OrderAction.orderToBeApproved
                               ? 'Order To Be Accepted'
@@ -351,6 +352,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({
                             padding: '2px 6px',
                             ...theme.fontConfig.semiBold,
                           }}
+                          className="comms-font-size-mini"
                         >
                           <PulseDot
                             color="#A38E4E"
