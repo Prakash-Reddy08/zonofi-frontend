@@ -51,7 +51,7 @@ export interface Channel {
   ownerId: null;
   appId: string;
   type: string;
-  customerId: null;
+  customerId?: string;
   folderId: string;
   emojiId: string;
   channelMembers?: ChannelMembers;

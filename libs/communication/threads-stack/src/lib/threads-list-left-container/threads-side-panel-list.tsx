@@ -7,15 +7,14 @@ import {
   getSelectedPrincipalAccount,
   getThreadTabNavigationValue,
   getUnreadMesssageCount,
-  getViewOpenThreadsState,
   getWorkspaceId,
-  updateCurrentChannel,
   upsertChannel,
   useAppSelector,
   useFilterCustomerThreadMutation,
   getUserData,
   Enquiry,
   getCurrentChannelId,
+  ChannelTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import { orderTags } from './threads-side-panel-header';
 import { SHARED_SVGS, ThemeContext, globalStyles } from '@zonofi/shared';
@@ -28,10 +27,12 @@ import {
 
 interface ThreadsSidePanelListProps {
   selectedIds: string[];
+  isArchivedShow?: boolean;
 }
 
 export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
   selectedIds,
+  isArchivedShow = false,
 }) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const sellerWorkspaceId = useAppSelector(
@@ -51,12 +52,11 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
   useEffect(() => {
     dispatch(upsertChannel(channelMetadata));
   }, [channelMetadata]);
-  const switchState = useAppSelector(getViewOpenThreadsState);
 
   const allThreads = Object.values(useAppSelector(getAllThreads));
   const threadTabNavigationValue = useAppSelector(getThreadTabNavigationValue);
 
-  const isUUID = (str) => {
+  const isUUID = (str: string) => {
     const uuidPattern =
       /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     return uuidPattern.test(str);
@@ -64,7 +64,6 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
   const threadData: any[] = useMemo(
     () =>
       allThreads
-        ?.filter((thread) => (switchState ? thread.isActive !== false : thread))
         ?.filter((thread) => thread.type === threadTabNavigationValue)
         .map((thread) => ({
           ...thread,
@@ -79,7 +78,7 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
             Number(b.latestMessageTimeToken || '0') -
             Number(a.latestMessageTimeToken || '0')
         ),
-    [allThreads, switchState, unReadMessagesCount]
+    [allThreads, unReadMessagesCount]
   );
 
   const getFilteredTagsData = (data: any[]) => {
@@ -126,14 +125,30 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
     fetchChannelDetails();
   }, [currentChannelId]);
 
+  const archivedIssueThreads = useMemo(
+    () =>
+      allThreads
+        ?.filter((thread) => thread?.type === ChannelTypeEnum.ISSUETHREAD)
+        ?.filter((x) => !x?.isActive),
+    [allThreads]
+  );
+
+  const nonArchivedIssueThreads = useMemo(
+    () =>
+      allThreads
+        ?.filter((thread) => thread?.type === ChannelTypeEnum.ISSUETHREAD)
+        ?.filter((x) => x?.isActive),
+    [allThreads]
+  );
+
   const data =
     !_.isUndefined(filteredThreadData) && threadTabNavigationValue === 'THC'
       ? filteredThreadData
+      : isArchivedShow
+      ? archivedIssueThreads
+      : threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD
+      ? nonArchivedIssueThreads
       : threadData;
-
-  useEffect(() => {
-    if (switchState) dispatch(updateCurrentChannel(''));
-  }, [switchState]);
 
   useEffect(() => {
     if (selectedIds?.some((x) => isUUID(x))) {
