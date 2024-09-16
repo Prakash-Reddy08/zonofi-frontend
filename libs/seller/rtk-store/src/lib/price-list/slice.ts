@@ -1,17 +1,21 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
 import { PriceListSearchResponse } from './model';
 import { RootState } from '../root';
+import { PriceProductListItem } from '@zonofi/seller-rtk-store';
+import { isEmpty } from 'lodash';
 
 export const PRICE_LIST_FEATURE_KEY = 'priceList';
 
 export interface PriceListDataState {
   priceListSearchData: PriceListSearchResponse;
   savedProductIds: number[];
+  newPricesListData: PriceProductListItem[];
 }
 
 export const initialPriceListState: PriceListDataState = {
   priceListSearchData: {},
   savedProductIds: [],
+  newPricesListData: [],
 };
 
 export const priceListSlice = createSlice({
@@ -37,13 +41,39 @@ export const priceListSlice = createSlice({
     clearProductId(state) {
       state.savedProductIds = [];
     },
+    updateNewPriceData(state, action: PayloadAction<PriceProductListItem>) {
+      if (!isEmpty(action.payload)) {
+        const { productVariantId } = action.payload;
+
+        const existingIndex = state.newPricesListData.findIndex(
+          (item) => item.productVariantId === productVariantId
+        );
+
+        if (existingIndex !== -1) {
+          state.newPricesListData[existingIndex] = action.payload;
+        } else {
+          state.newPricesListData.push(action.payload);
+        }
+      }
+    },
+    removeNewPriceData(state, action: PayloadAction<number>) {
+      const productIdToRemove = action.payload;
+      state.newPricesListData = state.newPricesListData.filter(
+        (item) => item.productVariantId !== productIdToRemove
+      );
+    },
   },
 });
 
 export const priceListReducer = priceListSlice.reducer;
 
-export const { updatePriceListSearchData, updateProductId, clearProductId } =
-  priceListSlice.actions;
+export const {
+  updatePriceListSearchData,
+  updateProductId,
+  clearProductId,
+  updateNewPriceData,
+  removeNewPriceData,
+} = priceListSlice.actions;
 
 export const getPriceListSliceState = (
   rootState: RootState
@@ -57,4 +87,9 @@ export const getPriceListSearchData = createSelector(
 export const getSavedProductIds = createSelector(
   getPriceListSliceState,
   (state) => state.savedProductIds
+);
+
+export const getNewPricesListData = createSelector(
+  getPriceListSliceState,
+  (state) => state.newPricesListData
 );

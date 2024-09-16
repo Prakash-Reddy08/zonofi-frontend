@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePagination, useGetProductsList } from '@zonofi/zono-app';
 import {
   Cfa,
+  PriceProductListItem,
   clearProductId,
   dispatch,
   getAppliedFilters,
@@ -20,16 +21,6 @@ import {
 import { isEmpty, isUndefined } from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useNavigation } from '@react-navigation/native';
-
-export interface PriceProductListItem {
-  productId: number;
-  productVariantId: number;
-  name: string;
-  ptr: number;
-  pts: number;
-  cfas: Cfa[];
-  sku: string;
-}
 
 export const usePriceListSearch = () => {
   const navigation = useNavigation();

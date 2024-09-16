@@ -1,9 +1,14 @@
-import { useEffect, useState } from 'react';
-import { TouchableOpacity, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { FlatList, TouchableOpacity, View } from 'react-native';
 import {
+  PriceProductListItem,
+  dispatch,
   getCurrentChannel,
+  getNewPricesListData,
   getPriceListSearchData,
   getWorkspaceId,
+  removeNewPriceData,
+  updateNewPriceData,
   useAppSelector,
   usePriceListSearchMutation,
 } from '@zonofi/seller-rtk-store';
@@ -16,18 +21,27 @@ import {
   globalStyles,
   Text,
   ZONOAPPROUTES,
+  CustomerProductList,
+  CustomButton,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { SellerActionStackNavProps } from '../../../navigation';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 export const PriceListScreen: React.FC<
   SellerActionStackNavProps<'PriceListScreen'>
 > = ({ navigation }) => {
+  const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
+
   const channel = useAppSelector(getCurrentChannel);
   const workspaceId = useAppSelector(getWorkspaceId);
   const priceListSearchData = useAppSelector(getPriceListSearchData);
+  const newPricesListData = useAppSelector(getNewPricesListData);
 
   const [selectAllProducts, setSelectAllProducts] = useState(false);
+  const [priceListData, setPriceListData] = useState<PriceProductListItem[]>(
+    []
+  );
   const [searchPriceListAPI] = usePriceListSearchMutation();
 
   useEffect(() => {
@@ -37,11 +51,54 @@ export const PriceListScreen: React.FC<
     });
   }, []);
 
+  useEffect(() => {
+    if (priceListSearchData?.products?.length > 0) {
+      const newProducts = priceListSearchData.products.map((product: any) => {
+        const { name, productVariantId, PTR, price, cfas, sku, productId } =
+          product?.productVariants?.[0] || {};
+        return {
+          productId: productId,
+          name: name,
+          productVariantId: productVariantId,
+          ptr: Number((PTR ?? 0) / 100),
+          pts: Number((price ?? 0) / 100),
+          cfas: cfas || [],
+          sku: sku,
+          oldPtr: Number((PTR ?? 0) / 100),
+        };
+      });
+      setPriceListData(newProducts);
+    }
+  }, [priceListSearchData]);
+
   const onSearchClick = () => {
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
       screen: ZONOAPPROUTES.PRICE_LIST_SEARCH_SCREEN,
     });
+  };
+
+  const handleNewPriceChange = (
+    product: PriceProductListItem,
+    newPtr: string
+  ) => {
+    const updatedList = priceListData.map((item) =>
+      item.productVariantId === product.productVariantId
+        ? { ...item, ptr: Number(newPtr) }
+        : item
+    );
+    setPriceListData(updatedList);
+
+    if (Number(newPtr) !== product.oldPtr) {
+      dispatch(
+        updateNewPriceData({
+          ...product,
+          ptr: Number(newPtr),
+        })
+      );
+    } else {
+      dispatch(removeNewPriceData(product.productVariantId));
+    }
   };
 
   return (
@@ -100,6 +157,43 @@ export const PriceListScreen: React.FC<
           {Strings.PLEASE_CHECK_BOX}
         </Text>
       </TouchableOpacity>
+      <KeyboardAwareScrollView
+        ref={scrollViewRef}
+        keyboardShouldPersistTaps={'handled'}
+        enableOnAndroid={true}
+        showsVerticalScrollIndicator={false}
+      >
+        <FlatList
+          data={priceListData}
+          keyExtractor={(item, index) => index.toString()}
+          renderItem={({ item, index }) => (
+            <CustomerProductList
+              item={item}
+              index={index}
+              isDisabled
+              requireCheckBox={false}
+              priceEditable
+              requireClose
+              onChangeText={handleNewPriceChange}
+            />
+          )}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={[globalStyles.mT10]}
+        />
+      </KeyboardAwareScrollView>
+
+      {newPricesListData.length > 0 && (
+        <CustomButton
+          countText={`${
+            newPricesListData.length > 9
+              ? `0${newPricesListData.length}`
+              : newPricesListData.length
+          } of ${priceListData.length} Modified`}
+          titleText={Strings.NEXT}
+          onButtonPress={() => {}}
+          showLoader={false}
+        />
+      )}
     </View>
   );
 };
