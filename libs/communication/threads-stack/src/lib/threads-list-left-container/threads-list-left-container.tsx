@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Theme, ThemeContext, globalStyles } from '@zonofi/shared';
 import { ThreadsSidePanelHeader } from './threads-side-panel-header';
 import { ThreadsSidePanelList } from './threads-side-panel-list';
@@ -7,10 +7,15 @@ import Icon from 'react-native-easy-icon';
 import {
   OrderAction,
   dispatch,
+  getAllThreads,
   resetUpdateChannelListForUnread,
   updateChannelListSearchQuery,
   updateIsCreateNewThread,
+  useAppSelector,
+  getThreadTabNavigationValue,
+  ChannelTypeEnum,
 } from '@zonofi/seller-rtk-store';
+import { ThreadSideArchivedHeader } from './threads-side-archived-header';
 import ThreadsTabNavigator from '../threads-tab-navigator/threads-tab-navigator';
 import './styles.scss';
 
@@ -62,11 +67,15 @@ export const ThreadsListLeftContainer: React.FC<{
   const styles = getStyles(theme);
   const [selectedIds, setSelectedIds] = React.useState<string[]>(['all']);
 
+  const allThreads = Object.values(useAppSelector(getAllThreads));
+  const threadTabNavigationValue = useAppSelector(getThreadTabNavigationValue);
   const isUUID = (str: string) => {
     const uuidPattern =
       /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     return uuidPattern.test(str);
   };
+
+  const [isArchivedShow, setIsArchivedShow] = React.useState(false)
 
   React.useEffect(() => {
     return () => {
@@ -98,6 +107,14 @@ export const ThreadsListLeftContainer: React.FC<{
   const isTagsApplied = selectedIds?.some((x: any) => orderTags?.includes(x));
   const isTeamMemberApplied = selectedIds?.some((x) => isUUID(x));
 
+  const issueThreadArchivedCount = useMemo(
+    () =>
+      allThreads
+        ?.filter((thread) => thread?.type === ChannelTypeEnum.ISSUETHREAD)
+        ?.filter((x) => !x?.isActive)?.length,
+    [allThreads]
+  );
+
   const appliedFiltersCount = isTagsApplied && isTeamMemberApplied ? 2 : 1;
   return (
     <div
@@ -123,8 +140,18 @@ export const ThreadsListLeftContainer: React.FC<{
           }}
         />
       )}
-      <ThreadsSidePanelList selectedIds={selectedIds} orderTags={orderTags} />
+      {threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD &&
+        issueThreadArchivedCount &&
+        issueThreadArchivedCount > 0 && (
+          <ThreadSideArchivedHeader
+            archivedCount={issueThreadArchivedCount}
+            setIsArchivedShow={setIsArchivedShow}
+          />
+        )}
+      <ThreadsSidePanelList selectedIds={selectedIds} isArchivedShow={isArchivedShow} orderTags={orderTags}  />
       {/* <CreateThreadButton /> */}
     </div>
   );
 };
+
+
