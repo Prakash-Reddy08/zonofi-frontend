@@ -62,7 +62,7 @@ export const ChatActionViewIssueThreadDrawer: React.FC<any> = () => {
         </div>
         <div className="chat-action-view-issue-channel-action">
           <div
-            className={`${
+            className={`comms-font-size-regular ${
               currentChannelInfo?.isActive
                 ? 'chat-action-view-issue-mark-as-resolved'
                 : 'chat-action-view-issue-mark-as-resolved-inactive'
@@ -100,12 +100,7 @@ export const ChatActionViewIssueThreadDrawer: React.FC<any> = () => {
         </div>
       </div>
       <div className="chat-action-view-issue-info-section"></div>
-      <div
-        className="chat-action-view-issue-conversation conversation"
-        style={{
-          backgroundImage: `url(${ChatSVGS.ChatBackground})`,
-        }}
-      >
+      <div className="chat-action-view-issue-conversation conversation">
         <MessageList
           isAppChannel={false}
           navigateToIssueThread={() => {}}

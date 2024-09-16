@@ -40,6 +40,7 @@ const MessageTemplateView = forwardRef(
       tag,
       actionButton,
       isTextMessage,
+      connectedThread,
     } = useGetMessageData(envelope);
 
     const renderedComponents = useRenderComponent(
@@ -50,7 +51,9 @@ const MessageTemplateView = forwardRef(
     return (
       <div
         ref={ref}
-        className={`message-template ${variant}`}
+        className={`message-template ${variant} ${
+          connectedThread && 'have-reply'
+        }`}
         style={{
           ...(customStyles || {}),
           background: msgTheme.background[variant],
