@@ -14,7 +14,7 @@ interface ThreadSideArchivedHeaderProps {
 
 export const ThreadSideArchivedHeader: React.FC<
   ThreadSideArchivedHeaderProps
-> = ({ archivedCount, showrArchivedThreads, setIsArchivedShow }) => {
+> = ({ archivedCount, setIsArchivedShow }) => {
   const { theme } = React.useContext(ThemeContext);
   const [headerShow, setHeaderShow] = useState(false);
 
