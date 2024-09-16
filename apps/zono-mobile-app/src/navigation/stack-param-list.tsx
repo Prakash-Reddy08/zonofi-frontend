@@ -750,6 +750,8 @@ export type SellerActionStackParamList = {
     fileSource: string;
     contentType: string;
   };
+  PriceListScreen: undefined;
+  PriceListSearchScreen: undefined;
   SendLedgerScreen: undefined;
   SendCampaignScreen: undefined;
   CreateNewCampaignScreen: undefined;

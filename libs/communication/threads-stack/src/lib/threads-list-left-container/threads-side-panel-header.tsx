@@ -23,6 +23,8 @@ import {
   getUserData,
   OrderAction,
   Enquiry,
+  getThreadTabNavigationValue,
+  ChannelTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -62,21 +64,36 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
   const [teamsList, setTeamsList] = React.useState<FilterOption[]>([]);
   const userData = useAppSelector(getUserData);
   const [fetchTeamMember, teamMemberResponse] = useLazyTeamsSearchQuery();
-  const uuid = useAppSelector(getUserData)?.id;
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const token = useAppSelector(getToken);
   const loggedInUserType = useGetLoggedInUserType();
+  const selectedThreadTabValue = useAppSelector(getThreadTabNavigationValue);
 
   const [assignTeamMembersDrawerOpen, setAsssignTeamMembersDrawerOpen] =
     React.useState(false);
-  const tabItems = [
-    { tabName: 'Tags', tabIcon: '' },
-    { tabName: 'Team Members', tabIcon: '' },
-  ];
+
+  const tabItems = React.useMemo(() => {
+    let tabs = [
+      { tabName: 'Tags', tabIcon: '' },
+      { tabName: 'Team Members', tabIcon: '' },
+    ];
+    if (selectedThreadTabValue === ChannelTypeEnum.ISSUETHREAD) {
+      tabs.unshift({
+        tabName: 'Transaction',
+        tabIcon: '',
+      });
+    }
+    return tabs;
+  }, [selectedThreadTabValue]);
+
+  const CustomFiltersActiveOptions = React.useMemo(() => {
+    let allOptions = [[...tagsList], [...teamsList]];
+    if (selectedThreadTabValue === ChannelTypeEnum.ISSUETHREAD) {
+      allOptions.unshift([]);
+    }
+    return allOptions[selectedTab];
+  }, [selectedTab, selectedThreadTabValue, tagsList, teamsList]);
 
   const [trackEventAPI, trackEventAPIResponse] = useTrackEventMutation();
 
-  const client_base_url = getConfigValue('APP_ENDPOINT');
   const wapp_platform_number = getConfigValue('WAPP_PLATFORM_NUMBER');
   // const invite_url = `${client_base_url}/wa-invite?wa=${encodeURIComponent(
   //   wapp_platform_number || ''
@@ -178,7 +195,7 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
         {(loggedInUserType === 'principal' || loggedInUserType === 'cfa') && (
           <CustomFilters
             multiSelection={true}
-            options={selectedTab === 0 ? tagsList : teamsList}
+            options={CustomFiltersActiveOptions}
             setSelectedIds={setSelectedIds}
             selectedIds={selectedIds}
             searchInput={{
