@@ -1,31 +1,30 @@
 import {
-  ChatHeader,
   MessageInput,
   MessageList,
-  useGetChannelDetails,
-  useGetCurrentChannelData,
+  useGetIssueThread
 } from '@zonofi/chats-native';
-import { Text, ZONOAPPROUTES, colors, globalStyles } from '@zonofi/zono-app';
+import {
+  Text,
+  TopHeader,
+  colors,
+  globalStyles
+} from '@zonofi/zono-app';
+import moment from 'moment';
 import React from 'react';
-import { StatusBar, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { ThreadsStackNavProps } from '../../navigation';
-import { StyleSheet } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { closeChatActionDrawer, dispatch } from '@zonofi/seller-rtk-store';
 
 export const IssueThreadScreen: React.FC<
   ThreadsStackNavProps<'IssueThreadScreen'>
 > = ({ navigation, route }) => {
-  // Hooks
-  const { hideInput, isApp, channelName } = useGetCurrentChannelData();
-  const { getChannelDetails, channelDetails, channelDetailsIsLoading } =
-    useGetChannelDetails({});
-
-  React.useEffect(() => {
-    if (route.params?.id) {
-      getChannelDetails(route.params?.id, true);
-    }
-  }, [route.params?.id]);
+  // Hook
+  const {
+    channelDetails,
+    channelDetailsIsLoading,
+    onUpdateThread,
+    currentChannelInfo,
+    updateThreadAPIResponse,
+  } = useGetIssueThread({ channelId: route.params?.id });
 
   // Selectors
 
@@ -33,54 +32,56 @@ export const IssueThreadScreen: React.FC<
     navigation.goBack();
   };
 
-  const onOpenDetails = () => {
-    dispatch(closeChatActionDrawer());
-    navigation.navigate(ZONOAPPROUTES.THREAD_DETAILS);
-  };
-
-  //@ts-ignore
-  const insets = useSafeAreaInsets();
-  const Header = () => {
+  const IssueThreadAction = ({ isActive }: { isActive: boolean }) => {
     return (
-      <View
+      <TouchableOpacity
+        onPress={onUpdateThread}
         style={[
-          globalStyles.flexRowAlCenterJcSpaceBetn,
-          globalStyles.pH16,
-          globalStyles.pT16,
-          globalStyles.pB12,
-          {
-            marginTop: insets.top,
-            backgroundColor: colors['lightTheme'].white,
-            borderBottomColor: colors['lightTheme'].background,
-          },
+          globalStyles.alCentJcCenter,
+          globalStyles.pH8,
+          globalStyles.pV4,
+          globalStyles.borderRd12,
+          isActive ? styles.resolveAction : styles.reOpenAction,
         ]}
       >
-        <StatusBar
-          translucent
-          backgroundColor={colors['lightTheme'].white}
-          barStyle={'dark-content'}
-        />
         <Text
           style={[
+            globalStyles.textAlignCenter,
             globalStyles.ttHovesMedium12,
-            { color: colors['lightTheme'].primaryTextBlack },
+            isActive ? styles.resolveActionText : styles.reOpenActionText,
           ]}
         >
-          {channelDetails?.channelName}
+          {updateThreadAPIResponse?.isLoading
+            ? 'Please wait...'
+            : isActive
+            ? `Mark as Resolved`
+            : 'Re-Open Issue'}
         </Text>
-      </View>
+      </TouchableOpacity>
     );
   };
+
   return (
     <View style={[globalStyles.flex1]}>
-      <Header />
-      {/* <ChatHeader onOpenDetails={onOpenDetails} onGoBack={onGoBack} /> */}
+      <TopHeader
+        onGoBack={onGoBack}
+        headerText={channelDetails?.channelName}
+        subHeaderText={`Created on: ${moment(channelDetails?.createdAt).format(
+          'DD/MM/YYYY'
+        )}`}
+        extraAction={
+          <IssueThreadAction isActive={currentChannelInfo.isActive} />
+        }
+      />
+      <View style={[{ backgroundColor: colors['lightTheme'].white }]}>
+        <IssueThreadAction isActive={currentChannelInfo.isActive} />
+      </View>
       <MessageList
-        isAppChannel={isApp}
+        isAppChannel={false}
         navigateToIssueThread={() => {}}
         channelId={route.params?.id}
       />
-      <MessageInput hidden={hideInput} />
+      <MessageInput hidden={!channelDetails?.isActive} />
     </View>
   );
 };
@@ -91,5 +92,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingBottom: 16,
     backgroundColor: colors['lightTheme'].white,
+  },
+  resolveAction: {
+    backgroundColor: colors['lightTheme'].middleGreen,
+  },
+  resolveActionText: {
+    color: colors['lightTheme'].white,
+  },
+  reOpenAction: {
+    backgroundColor: colors['lightTheme'].white,
+    borderWidth: 1,
+    borderColor: colors['lightTheme'].lynxBlue,
+  },
+  reOpenActionText: {
+    color: colors['lightTheme'].lynxBlue,
   },
 });
