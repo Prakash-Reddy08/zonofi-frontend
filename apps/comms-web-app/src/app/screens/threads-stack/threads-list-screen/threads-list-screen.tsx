@@ -231,17 +231,7 @@ export const ThreadsListScreen: React.FC = () => {
           />
         )}
 
-      {showIssueThread ? (
-        <div
-          className={`threads-order-drawer ${
-            showIssueThread ? 'threads-order-drawer-open' : ''
-          } ${
-            actionDrawer?.animations ? 'threads-order-drawer-animation' : ''
-          }`}
-        >
-          <ChatActionViewIssueThreadDrawer />
-        </div>
-      ) : null}
+      {showIssueThread ? <ChatActionViewIssueThreadDrawer /> : null}
 
       {actionToastData.visibility && (
         <MultiToast

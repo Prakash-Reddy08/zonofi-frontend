@@ -4,6 +4,7 @@ import { ThreadsSidePanelHeader } from './threads-side-panel-header';
 import { ThreadsSidePanelList } from './threads-side-panel-list';
 import { ThreadSidePanelClearFilter } from './threads-side-panel-clear-filter';
 import {
+  OrderAction,
   dispatch,
   getAllThreads,
   resetUpdateChannelListForUnread,
@@ -14,8 +15,16 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ThreadSideArchivedHeader } from './threads-side-archived-header';
 import ThreadsTabNavigator from '../threads-tab-navigator/threads-tab-navigator';
-import { orderTags } from './threads-side-panel-header';
 import './styles.scss';
+
+const orderTags = [
+  OrderAction.orderToBeApproved,
+  OrderAction.toBeInvoiced,
+  OrderAction.sendPaymentRequest,
+  OrderAction.paymentReceived,
+];
+
+const transactionsType = [];
 
 const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
   createButton: {
@@ -55,6 +64,7 @@ export const ThreadsListLeftContainer: React.FC<{
   const { theme } = React.useContext(ThemeContext);
   const styles = getStyles(theme);
   const [selectedIds, setSelectedIds] = React.useState<string[]>(['all']);
+
   const allThreads = Object.values(useAppSelector(getAllThreads));
   const threadTabNavigationValue = useAppSelector(getThreadTabNavigationValue);
   const isUUID = (str: string) => {
@@ -97,6 +107,7 @@ export const ThreadsListLeftContainer: React.FC<{
       <ThreadsSidePanelHeader
         setSelectedIds={setSelectedIds}
         selectedIds={selectedIds}
+        orderTags={orderTags}
       />
       <ThreadsTabNavigator />
       {selectedIds?.length > 0 && (isTagsApplied || isTeamMemberApplied) && (
@@ -118,6 +129,7 @@ export const ThreadsListLeftContainer: React.FC<{
       <ThreadsSidePanelList
         selectedIds={selectedIds}
         isArchivedShow={isArchivedShow}
+        orderTags={orderTags}
       />
       {/* <CreateThreadButton /> */}
     </div>

@@ -39,21 +39,16 @@ import { getConfigValue } from '@zonofi/common';
 import { MoreVertIcon } from '@zonofi/seller-components';
 import { AssignTeamMembersThreadsDrawer } from '../assign-team-members-threads-drawer/assign-team-members-threads-drawer';
 
-export const orderTags = [
-  OrderAction.orderToBeApproved,
-  OrderAction.toBeInvoiced,
-  OrderAction.sendPaymentRequest,
-  OrderAction.paymentReceived,
-];
-
 interface ThreadsSidePanelHeaderProps {
   setSelectedIds: React.Dispatch<React.SetStateAction<string[]>>;
   selectedIds: string[];
+  orderTags: OrderAction[];
 }
 
 export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
   selectedIds,
   setSelectedIds,
+  orderTags,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const [openModal, setOpenModal] = React.useState(false);
@@ -105,6 +100,21 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
   const onClick = () => {
     dispatch(openZoeyDrawer());
   };
+
+  const filterShowTextWithImage = React.useMemo(() => {
+    if (
+      selectedThreadTabValue === ChannelTypeEnum.ISSUETHREAD &&
+      selectedTab === 2
+    ) {
+      return true;
+    } else if (
+      selectedThreadTabValue !== ChannelTypeEnum.ISSUETHREAD &&
+      selectedTab === 1
+    ) {
+      return true;
+    }
+    return false;
+  }, [selectedTab, selectedThreadTabValue]);
 
   React.useEffect(() => {
     fetchTeamMember({
@@ -199,10 +209,12 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
             setSelectedIds={setSelectedIds}
             selectedIds={selectedIds}
             searchInput={{
-              isSearchIncludes: selectedTab === 1,
-              placeholderText: selectedTab === 1 ? 'Search team member' : '',
+              isSearchIncludes: filterShowTextWithImage,
+              placeholderText: filterShowTextWithImage
+                ? 'Search team member'
+                : '',
             }}
-            textWithImage={selectedTab === 1}
+            textWithImage={filterShowTextWithImage}
             tabs={{
               tabButtonStyle: {
                 minWidth: 130,
