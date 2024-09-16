@@ -3,13 +3,11 @@ import { Theme, ThemeContext, globalStyles } from '@zonofi/shared';
 import { ThreadsSidePanelHeader } from './threads-side-panel-header';
 import { ThreadsSidePanelList } from './threads-side-panel-list';
 import { ThreadSidePanelClearFilter } from './threads-side-panel-clear-filter';
-import Icon from 'react-native-easy-icon';
 import {
   dispatch,
   getAllThreads,
   resetUpdateChannelListForUnread,
   updateChannelListSearchQuery,
-  updateIsCreateNewThread,
   useAppSelector,
   getThreadTabNavigationValue,
   ChannelTypeEnum,
@@ -65,7 +63,7 @@ export const ThreadsListLeftContainer: React.FC<{
     return uuidPattern.test(str);
   };
 
-  const [isArchivedShow, setIsArchivedShow] = React.useState(false)
+  const [isArchivedShow, setIsArchivedShow] = React.useState(false);
 
   React.useEffect(() => {
     return () => {
@@ -74,26 +72,6 @@ export const ThreadsListLeftContainer: React.FC<{
     };
   }, []);
 
-  const CreateThreadButton = () => {
-    const createThreadHandler = () => {
-      dispatch(updateIsCreateNewThread(true));
-    };
-
-    return (
-      <div onClick={createThreadHandler} style={styles.createButtonContainer}>
-        <div style={styles.createButton}>
-          <Icon
-            type="antdesign"
-            style={{ marginRight: 8 }}
-            name="pluscircle"
-            color="#4481B4"
-            size={16}
-          />
-          <div>Create Thread</div>
-        </div>
-      </div>
-    );
-  };
   const isTagsApplied = selectedIds?.some((x: any) => orderTags?.includes(x));
   const isTeamMemberApplied = selectedIds?.some((x) => isUUID(x));
 
@@ -137,10 +115,11 @@ export const ThreadsListLeftContainer: React.FC<{
             setIsArchivedShow={setIsArchivedShow}
           />
         )}
-      <ThreadsSidePanelList selectedIds={selectedIds} isArchivedShow={isArchivedShow} />
+      <ThreadsSidePanelList
+        selectedIds={selectedIds}
+        isArchivedShow={isArchivedShow}
+      />
       {/* <CreateThreadButton /> */}
     </div>
   );
 };
-
-

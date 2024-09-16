@@ -8,7 +8,6 @@ import {
 import {
   dispatch,
   getCurrentChannelId,
-  updateIsCreateNewThread,
   useAppSelector,
   closeChatActionDrawer,
   ThreadListItem,
@@ -174,7 +173,6 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
 
   const onPress = () => {
     const threadId = tab.id;
-    dispatch(updateIsCreateNewThread(false));
     dispatch(closeChatActionDrawer());
     getChannelDetails(threadId);
   };
@@ -301,7 +299,6 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
                     style={{ display: 'flex', justifyContent: 'space-between' }}
                   >
                     <div style={{ display: 'flex', flexDirection: 'row' }}>
-                      
                       {/* {tab?.hasLatestOrder && (
                       <div style={{ ...styles.tag, marginRight: 4 }}>
                         <PulseDot
