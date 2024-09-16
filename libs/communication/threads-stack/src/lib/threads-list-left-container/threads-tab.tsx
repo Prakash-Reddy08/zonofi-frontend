@@ -21,13 +21,13 @@ import { ListItem, ListItemButton } from '@mui/material';
 import PulseDot from 'react-pulse-dot';
 import 'react-pulse-dot/dist/index.css';
 import { Hoverable } from 'react-native-web-hover';
-import { orderTags } from './threads-side-panel-header';
 import { displayDateTime, titleTruncate } from '@zonofi/common';
 import { Avatar } from '@zonofi/chats-web';
 import { useGetChannelDetails } from '@zonofi/chats-common';
 
 interface IThreadsTab {
   tab: ThreadListItem;
+  orderTags: OrderAction[];
   index?: number;
 }
 
@@ -105,7 +105,11 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
   },
 });
 
-export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
+export const ThreadsTab: React.FC<IThreadsTab> = ({
+  tab,
+  index,
+  orderTags,
+}) => {
   const { theme } = React.useContext(ThemeContext);
   const styles = getStyles(theme);
   const currentThread = useAppSelector(getCurrentChannelId);
@@ -301,7 +305,6 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
                     style={{ display: 'flex', justifyContent: 'space-between' }}
                   >
                     <div style={{ display: 'flex', flexDirection: 'row' }}>
-                      
                       {/* {tab?.hasLatestOrder && (
                       <div style={{ ...styles.tag, marginRight: 4 }}>
                         <PulseDot
