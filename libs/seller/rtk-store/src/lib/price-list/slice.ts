@@ -56,11 +56,16 @@ export const priceListSlice = createSlice({
         }
       }
     },
-    removeNewPriceData(state, action: PayloadAction<number>) {
+    removeNewPriceData(state, action: PayloadAction<number | undefined>) {
       const productIdToRemove = action.payload;
-      state.newPricesListData = state.newPricesListData.filter(
-        (item) => item.productVariantId !== productIdToRemove
-      );
+
+      if (productIdToRemove === undefined) {
+        state.newPricesListData = [];
+      } else {
+        state.newPricesListData = state.newPricesListData.filter(
+          (item) => item.productVariantId !== productIdToRemove
+        );
+      }
     },
   },
 });
