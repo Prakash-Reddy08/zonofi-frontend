@@ -18,8 +18,9 @@ import {
 } from 'react-native';
 import { Text } from '../text';
 import { conversationStyles } from '../styles';
-import { displayDateTime, theme } from '@zonofi/common';
+import { displayDateTime, MessageType, theme } from '@zonofi/common';
 import { isUndefined } from 'lodash';
+import { ChannelUpdateMessage } from './channel-update-message';
 
 interface Position {
   x: number;
@@ -77,6 +78,9 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
     avatarVariant,
     actionsLoading,
     connectedThread,
+    msgType,
+    text = '',
+    msgTime,
   } = useGetMessageData(envelope);
 
   useEffect(() => {
@@ -87,6 +91,10 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
   }, [connectedThread]);
 
   if (deleted) return null;
+
+  if (msgType === MessageType.CHANNEL_UPDATE) {
+    return <ChannelUpdateMessage text={text} updateTime={msgTime} />;
+  }
 
   return (
     <Pressable

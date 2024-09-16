@@ -10,10 +10,16 @@ import {
 import { MessageTemplate } from '../message-template';
 import { Avatar } from '../avatar';
 import './message-item.scss';
-import { ChatActionType, displayDateTime, theme } from '@zonofi/common';
+import {
+  ChatActionType,
+  displayDateTime,
+  MessageType,
+  theme,
+} from '@zonofi/common';
 import { isUndefined } from 'lodash';
 import { dispatch, updateChatActionDrawer } from '@zonofi/seller-rtk-store';
 import { ChatSVGS } from '../../common/assets/svgs';
+import { ChannelUpdateMessage } from './channel-update-message';
 
 const ACTION_ITEM_HEIGHT = 36;
 
@@ -24,12 +30,10 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
   scrollToItem,
 }) => {
   const {
-    chat: { message: msgTheme },
+    chat: { reply: msgTheme },
   } = theme;
   const ref = useRef<HTMLDivElement>(null);
   const { messageCount, getMessageCount } = useGetTotalMessageCount();
-
-  const [isHover, setIsHover] = useState(false);
 
   const {
     deleted,
@@ -42,6 +46,9 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
     actionsLoading,
     connectedThread,
     msgId,
+    msgType,
+    text = '',
+    msgTime,
   } = useGetMessageData(envelope);
 
   const ACTIONS_VIEW_HEIGHT = ACTION_ITEM_HEIGHT * msgActions.length;
@@ -54,6 +61,10 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
   }, [connectedThread]);
 
   if (deleted) return null;
+
+  if (msgType === MessageType.CHANNEL_UPDATE) {
+    return <ChannelUpdateMessage text={text} updateTime={msgTime} />;
+  }
 
   return (
     <div
@@ -80,15 +91,51 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
         <div
           className={
             ACTIONS_VIEW_HEIGHT < (ref.current?.clientHeight || 0)
-              ? 'chat-flexColumnAlStretch'
-              : 'chat-flexColumnAlStretch'
+              ? 'chat-flexRowAlStart'
+              : 'chat-flexRowAlEnd'
           }
         >
-          <MessageTemplate
-            ref={ref}
-            envelope={envelope}
-            scrollToItem={scrollToItem}
-          />
+          <div>
+            <MessageTemplate
+              ref={ref}
+              envelope={envelope}
+              scrollToItem={scrollToItem}
+            />
+            {!isUndefined(connectedThread) && (
+              <div
+                className={`view-thread view-thread-${variant}`}
+                style={{
+                  background: msgTheme.background[variant],
+                }}
+                onClick={() => {
+                  dispatch(
+                    updateChatActionDrawer({
+                      open: true,
+                      type: ChatActionType.VIEW_ISSUE_THREAD,
+                      channelId: connectedThread?.threadId,
+                    })
+                  );
+                }}
+              >
+                <span
+                  className="replyCount comms-font-size-regular"
+                  style={{ ...chatStyles.fontSemiBold14Primary }}
+                >
+                  {`${messageCount} replies`}
+                </span>
+                <span
+                  className="lastReply"
+                  style={{ ...chatStyles.fontRegular12Secondary }}
+                >
+                  {`Last reply ${displayDateTime(
+                    connectedThread?.latestMessageTimeToken || '0'
+                  )}`}
+                </span>
+                <ChatSVGS.Redirect />
+              </div>
+            )}
+          </div>
+
           {!isAppChannel && !isIssue && (
             <MessageActions
               posX={
@@ -99,39 +146,6 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
               variant={variant}
               actionsLoading={actionsLoading}
             />
-          )}
-          {!isUndefined(connectedThread) && (
-            <div
-              className={`view-thread view-thread-${variant}`}
-              style={{
-                background: msgTheme.background[variant],
-              }}
-              onClick={() => {
-                dispatch(
-                  updateChatActionDrawer({
-                    open: true,
-                    type: ChatActionType.VIEW_ISSUE_THREAD,
-                    channelId: connectedThread?.threadId,
-                  })
-                );
-              }}
-            >
-              <span
-                className="replyCount"
-                style={{ ...chatStyles.fontSemiBold14Primary }}
-              >
-                {`${messageCount} replies`}
-              </span>
-              <span
-                className="lastReply"
-                style={{ ...chatStyles.fontRegular12Secondary }}
-              >
-                {`Last reply ${displayDateTime(
-                  connectedThread?.latestMessageTimeToken || '0'
-                )}`}
-              </span>
-              <ChatSVGS.Redirect />
-            </div>
           )}
         </div>
       </div>

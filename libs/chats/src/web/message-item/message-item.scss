@@ -39,23 +39,20 @@
     gap: 4px;
     line-height: 1;
 
+
     &-sender {
-      border-radius: 12px 0px 0px 12px;
+      border-radius: 0px 0px 0px 12px;
       padding: 8px;
     }
 
     &-receiver {
-      border-radius: 0px 12px 12px 0px;
+      border-radius: 0px 0px 12px 0px;
       padding: 8px;
     }
 
     .replyCount {
       letter-spacing: -0.14px;
     }
-  }
-
-  .view-thread:hover {
-    text-decoration: underline;
   }
 
   &:hover {
