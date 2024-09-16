@@ -25,7 +25,7 @@ import { DrawerWrapperNew } from '@zonofi/ui-components';
 import SendPriceListHeader from './components/send-price-list-header';
 import SendPriceListTable from './components/send-price-list-table';
 import SendPriceListFooter from './components/send-price-list-footer';
-import AdditonalSettingsModal from './components/additional-settings-modal';
+import { AdditionalSettingsModal } from './components/additional-settings-modal';
 import './chat-action-send-price-list-drawer.scss';
 import { SendPriceListConfigurationBody } from './components/send-price-list-configuration-body';
 import moment from 'moment';
@@ -197,31 +197,20 @@ export const ChatActionSendPriceListDrawer: React.FC<
                 fontSize: '12px',
               }}
             >
-              {cfaPincodeString.cfa === '' &&
-              cfaPincodeString.pincode === '' ? (
-                `Your CFA: ${getCustomerDetailsResponse.data?.name}
-                 does not have any prior price list for the products listed below.`
-              ) : (
-                <>
-                  Prices for the products below were fetched from the price list
-                  combination “
-                  <strong>
-                    {cfaPincodeString.pincode !== '' &&
-                      `Pin Code ${cfaPincodeString.pincode}`}
-                    {cfaPincodeString.cfa !== '' &&
-                      `, CFA: ${cfaPincodeString.cfa}`}
-                    , exclusive for {currentChannel.channelName}
-                  </strong>
-                  .
-                </>
-              )}
+              <>
+                Currently Prices are exclusive to
+                <strong style={{ marginLeft: 4, marginRight: 4 }}>
+                  Customer.
+                </strong>
+                Please check the box if you want to update for all customers
+              </>
             </span>
           </div>
         }
         <div
           className="contents"
           style={{
-            padding: '0px 24px',
+            padding: '16px 24px 0px 24px',
             margin: '0px',
             background: 'white',
           }}
@@ -261,6 +250,7 @@ export const ChatActionSendPriceListDrawer: React.FC<
             currentStep={currentStep}
             numberOfSelectedProducts={selectedPriceListItem?.length}
             onContinue={() => {
+              setIsAdditionalSettingsModalOpen(true);
               currentStep < 2 && setCurrentStep(currentStep + 1);
 
               if (currentStep === 2) {
