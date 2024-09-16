@@ -54,6 +54,7 @@ export const usePubnubListener = () => {
           text = '',
           type,
           cId = '',
+          data,
         } = message || {};
 
         if (pn_gcm) {
@@ -87,11 +88,22 @@ export const usePubnubListener = () => {
           }
         } else {
           if (media.length > 0) {
+            const channelId = [MessageType.FORWARD, MessageType.ISSUE].includes(
+              type
+            )
+              ? data?.channel
+              : channel;
+            const messageId = [MessageType.FORWARD, MessageType.ISSUE].includes(
+              type
+            )
+              ? data?.messageId
+              : msgId;
+
             const filePromises = media?.map(async (file) => {
               const f = { name: file.name, cntType: file.cntType };
               const presignedUrl = await getPresignedUrl(
-                channel,
-                msgId,
+                channelId,
+                messageId,
                 f,
                 'get'
               );

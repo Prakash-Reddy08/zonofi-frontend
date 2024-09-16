@@ -36,6 +36,8 @@ import {
   LedgerSummaryReportsRequest,
   LedgerSummaryReportsResponse,
   OrderSummaryReportDownloadReq,
+  OrderDetailsReportResponse,
+  OrderDetailsReportRequest,
 } from './model';
 import { mapDataToInputItems } from '../filter';
 
@@ -114,6 +116,12 @@ export const reportsApi = Api.injectEndpoints({
           body: arg,
         };
       },
+      transformResponse: (response: {
+        data: ReceivedOrdersReportResponse[];
+        updatedAt: string;
+      }) => {
+        return response?.data;
+      },
     }),
     dailyOrdersReport: builder.mutation<
       DailyOrdersReportResponse,
@@ -152,7 +160,7 @@ export const reportsApi = Api.injectEndpoints({
       },
     }),
     topCustomersByOrderValue: builder.mutation<
-      CustomersByOrderValueResponse[],
+      CustomersByOrderValueResponse,
       CustomersByOrderValueRequest
     >({
       query(arg) {
@@ -164,7 +172,7 @@ export const reportsApi = Api.injectEndpoints({
       },
     }),
     bottomCustomersByOrderValue: builder.mutation<
-      CustomersByOrderValueResponse[],
+      CustomersByOrderValueResponse,
       CustomersByOrderValueRequest
     >({
       query(arg) {
@@ -186,6 +194,9 @@ export const reportsApi = Api.injectEndpoints({
           body: arg,
         };
       },
+      transformResponse(response: {data: ProductsByQuantitySoldResponse[]}){
+        return response?.data;
+      }
     }),
     bottomProductsByQuantitySold: builder.mutation<
       ProductsByQuantitySoldResponse[],
@@ -198,6 +209,9 @@ export const reportsApi = Api.injectEndpoints({
           body: arg,
         };
       },
+      transformResponse(response: {data: ProductsByQuantitySoldResponse[]}){
+        return response?.data;
+      }
     }),
     zoaiReport: builder.mutation<ZoAiReportResponse, ZoAiReportRequest>({
       query(args) {
@@ -347,6 +361,20 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
+
+    orderDetailsReport: builder.mutation<
+      OrderDetailsReportResponse,
+      OrderDetailsReportRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/reports/api/v2/order-details-report`,
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+
     orderSummaryReportDownload: builder.mutation<
       any,
       OrderSummaryReportDownloadReq
@@ -356,6 +384,7 @@ export const reportsApi = Api.injectEndpoints({
           url: '/hub/reports/api/v2/order-details-report/download',
           method: 'POST',
           body: arg.body,
+          responseHandler: (response) => response.blob(),
         };
       },
     }),
@@ -384,4 +413,5 @@ export const {
   useDownloadCfaReportsMutation,
   useLedgerSummaryReportMutation,
   useOrderSummaryReportDownloadMutation,
+  useOrderDetailsReportMutation,
 } = reportsApi;

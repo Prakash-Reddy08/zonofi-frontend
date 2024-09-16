@@ -6,7 +6,7 @@ export const ComingSoonTooltipContent: React.FC = () => {
   return (
     <Text
       style={[
-        globalStyles.poppinSemiBold14,
+        globalStyles.ttHovesDemiBold14,
         globalStyles.textAlignCenter,
         { color: colors['lightTheme'].textTertiary },
       ]}

@@ -43,6 +43,7 @@ interface ProductsInfoCardProps {
   screen?: string;
   onProductItemPress?: (item: ProductVariants) => void;
   requiredThirdSection?: React.ReactNode;
+  cfaId?: string;
 }
 const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   item,
@@ -59,6 +60,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   screen = '',
   onProductItemPress,
   requiredThirdSection,
+  cfaId: currentCfaId,
 }) => {
   const CategoryList = useAppSelector(getCategoriesList);
   const allSelectedItems = useAppSelector(getAllSelectedItems);
@@ -115,7 +117,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
               {item?.collections?.includes(Strings.NEW.toLowerCase()) && (
                 <NewTag
                   containerStyle={globalStyles.mL12}
-                  textFontStyle={globalStyles.segoeUIBold8}
+                  textFontStyle={globalStyles.ttHovesBold8}
                 />
               )}
               {item?.promotions?.map((item) => (

@@ -1,0 +1,124 @@
+import React, { useContext } from 'react';
+import './chat-action-view-issue-thread.scss';
+import { dispatch, updateChatActionDrawer } from '@zonofi/seller-rtk-store';
+import { ChatSVGS } from '@zonofi/chats-common';
+import { CustomSvg, ThemeContext } from '@zonofi/shared';
+import { COMMS_SVGS } from '../../../assets';
+import moment from 'moment';
+import { MessageInput, MessageList } from '@zonofi/chats-web';
+import { ChatActionType } from '@zonofi/common';
+import { Skeleton } from '@mui/material';
+import { useChatActionViewIssueThread } from './hooks/use-chat-action-view-issue-thread';
+
+export const ChatActionViewIssueThreadDrawer: React.FC<any> = () => {
+  const { theme } = useContext(ThemeContext);
+
+  const {
+    channelDetails,
+    channelDetailsIsLoading,
+    channelId,
+    onUpdateThread,
+    currentChannelInfo,
+    navigateToIssueThread,
+    updateThreadAPIResponse,
+  } = useChatActionViewIssueThread();
+
+  return (
+    <div className="chat-action-view-issue-container">
+      <div className="chat-action-view-issue-header">
+        <div className="chat-action-view-issue-channel-info">
+          <span
+            className="chat-action-view-issue-channel-name"
+            style={{ ...theme.fontConfig.semiBold }}
+          >
+            {channelDetailsIsLoading ? (
+              <Skeleton
+                animation="wave"
+                variant="text"
+                sx={{ fontSize: 12 }}
+                width={150}
+              />
+            ) : (
+              channelDetails?.channelName
+            )}
+          </span>
+          <span
+            className="chat-action-view-issue-channel-created"
+            style={{ ...theme.fontConfig.regular }}
+          >
+            {channelDetailsIsLoading ? (
+              <Skeleton
+                animation="wave"
+                variant="text"
+                sx={{ fontSize: 12 }}
+                width={60}
+              />
+            ) : (
+              `Created on: ${moment(channelDetails?.createdAt).format(
+                'DD/MM/YYYY'
+              )}`
+            )}
+          </span>
+        </div>
+        <div className="chat-action-view-issue-channel-action">
+          <div
+            className={`${
+              currentChannelInfo?.isActive
+                ? 'chat-action-view-issue-mark-as-resolved'
+                : 'chat-action-view-issue-mark-as-resolved-inactive'
+            } `}
+            style={{ ...theme.fontConfig.regular }}
+            onClick={onUpdateThread}
+          >
+            {updateThreadAPIResponse?.isLoading
+              ? 'Please wait...'
+              : currentChannelInfo?.isActive
+              ? `Mark as Resolved`
+              : 'Re-Open Issue'}
+          </div>
+          <ChatSVGS.Redirect
+            onClick={() => {
+              navigateToIssueThread(channelId || '');
+            }}
+            className="chat-action-view-issue-redirect"
+          />
+
+          <COMMS_SVGS.CloseCross
+            onClick={() => {
+              dispatch(
+                updateChatActionDrawer({
+                  open: false,
+                  type: ChatActionType.NONE,
+                })
+              );
+            }}
+            color="#808285"
+            width={13}
+            height={13}
+            className="chat-action-view-issue-header-close"
+          />
+        </div>
+      </div>
+      <div className="chat-action-view-issue-info-section"></div>
+      <div
+        className="chat-action-view-issue-conversation conversation"
+        style={{
+          backgroundImage: `url(${ChatSVGS.ChatBackground})`,
+        }}
+      >
+        <MessageList
+          isAppChannel={false}
+          navigateToIssueThread={() => {}}
+          channelId={channelId}
+        />
+      </div>
+      <MessageInput
+        hidden={false}
+        handleUploadMedia={() => {}}
+        onCustomerLocked={() => {}}
+        channelId={channelId}
+        showChatActionMenu={false}
+      />
+    </div>
+  );
+};

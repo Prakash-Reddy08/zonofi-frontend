@@ -158,6 +158,8 @@ export const ChatActionDrawer: React.FC = () => {
           publishMessage={onPublishMessage}
         />
       );
+    // case ChatActionType.VIEW_ISSUE_THREAD:
+    //   return <div />;
     default:
       return null;
   }

@@ -47,7 +47,7 @@ export const CartCountButton: React.FC<Props> = ({ onCartPress }) => {
           <Text
             style={[
               globalStyles.textAlignCenter,
-              globalStyles.poppinSemiBold10,
+              globalStyles.ttHovesDemiBold10,
               {
                 color: colors['lightTheme'].white,
               },

@@ -51,6 +51,11 @@
       flex-direction: column;
       justify-items: flex-end;
     }
+    &-flexColumnAlStretch {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
   }
 }
 

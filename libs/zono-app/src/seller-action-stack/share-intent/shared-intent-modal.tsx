@@ -176,7 +176,7 @@ export const SharedIntentModal = forwardRef(
       try {
         const fileStats = await ReactNativeBlobUtil.fs.stat(sharedIntent?.uri);
         const fileUri = sharedIntent?.uri;
-        const fileName = fileStats.filename || 'unknown';
+        const fileName = fileStats.filename || uuidv4();
         const fileType = await getSharedFileType();
         const channel = customerThread?.find(
           (thread) => thread.id === selectedIds?.[0]

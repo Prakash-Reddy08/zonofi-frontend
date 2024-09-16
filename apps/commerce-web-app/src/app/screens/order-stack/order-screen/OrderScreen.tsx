@@ -370,7 +370,6 @@ export const OrderScreen: React.FC = () => {
           ...getSelectedIds(ListInputItemOptions.divisions),
         ],
       },
-
       dispatchFilters: Object.keys(appliedFilters)?.length === 0 ? true : false,
     };
     if (type === 'search') {

@@ -141,7 +141,7 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
     <View style={[globalStyles.mT12, containerStyle]}>
       <Text
         style={[
-          globalStyles.poppinSemiBold10,
+          globalStyles.ttHovesDemiBold10,
           { color: colors['lightTheme'].homeScreenHeaderText },
           styles.scrollHeader,
         ]}

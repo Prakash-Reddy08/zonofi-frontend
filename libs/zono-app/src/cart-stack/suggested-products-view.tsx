@@ -290,7 +290,7 @@ export const SuggestedProductsView: React.FC<SuggestedProductsViewProps> = ({
 
   const styles = {
     pickerText: [
-      globalStyles.poppinSemiBold14,
+      globalStyles.ttHovesDemiBold14,
       { color: colors['lightTheme'].textPrimary },
     ],
   };
@@ -383,14 +383,14 @@ export const SuggestedProductsView: React.FC<SuggestedProductsViewProps> = ({
                       keyboardType="numeric"
                       onChangeText={handleChangeText}
                       value={recommendedProducts.multiplier}
-                      style={[globalStyles.poppinMedium14]}
+                      style={[globalStyles.ttHovesMedium14]}
                       placeholder="Qty Multiplier"
                       placeholderTextColor={colors['lightTheme'].grey50Opacity}
                     />
                     {recommendedProducts.multiplier !== '' && (
                       <Text
                         style={[
-                          globalStyles.poppinMedium14,
+                          globalStyles.ttHovesMedium14,
                           { color: colors['lightTheme'].grey50Opacity },
                         ]}
                       >
@@ -485,7 +485,7 @@ export const SuggestedProductsView: React.FC<SuggestedProductsViewProps> = ({
             >
               <Text
                 style={[
-                  globalStyles.poppinSemiBold16,
+                  globalStyles.ttHovesDemiBold16,
                   {
                     color: checkMultiplierIsEmpty
                       ? colors['lightTheme'].grey
@@ -550,7 +550,7 @@ export const SuggestedProductsView: React.FC<SuggestedProductsViewProps> = ({
             <Text
               style={[
                 globalStyles.textAlignCenter,
-                globalStyles.poppinBold16,
+                globalStyles.ttHovesBold16,
                 { color: colors['lightTheme'].textTertiary },
               ]}
             >
@@ -589,7 +589,7 @@ export const SuggestedProductsView: React.FC<SuggestedProductsViewProps> = ({
             <Text
               style={[
                 globalStyles.textAlignRight,
-                globalStyles.poppinBold16,
+                globalStyles.ttHovesBold16,
                 {
                   color: colors['lightTheme'].grey50Opacity,
                 },

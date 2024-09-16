@@ -28,8 +28,12 @@ export const ERPDataSyncLedgerConfig: Record<any, ColumnConfig> = {
   transactionType: {
     name: 'Transaction Type',
   },
-  noOfInvoices: {
-    name: 'Invoices',
+  instrumentNo: {
+    name: 'Instrument Number',
+    field: 'component',
+  },
+  bankReferenceNo: {
+    name: 'Bank Reference Number',
   },
   mappingStatus: {
     name: 'Status',

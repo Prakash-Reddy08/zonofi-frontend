@@ -156,7 +156,7 @@ export const AddToOrder = React.forwardRef(
         ]}
         gradientColor={[colors['lightTheme'].white, colors['lightTheme'].white]}
         textStyle={[
-          globalStyles.poppinSemiBold14,
+          globalStyles.ttHovesDemiBold14,
           globalStyles.textAlignCenter,
           globalStyles.mT2,
           { color: colors['lightTheme'].black },

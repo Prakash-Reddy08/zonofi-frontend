@@ -2,16 +2,27 @@ import { theme } from '@zonofi/common';
 import React from 'react';
 import { ChatSVGS, chatStyles, useGetReplyForMessage } from '../../common';
 
-export const ReplyTo: React.FC = () => {
+interface ReplyToProps {
+  channelId: string;
+}
+
+export const ReplyTo: React.FC<ReplyToProps> = ({
+  channelId: subChannelId,
+}) => {
   const {
     closeReplyView,
     markerColor,
     replyForText,
     showReplyView,
     originalSender,
+    channelId,
   } = useGetReplyForMessage();
 
   if (!showReplyView) {
+    return null;
+  }
+
+  if (subChannelId === channelId) {
     return null;
   }
 

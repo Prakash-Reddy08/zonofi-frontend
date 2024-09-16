@@ -42,7 +42,7 @@ export const TourTooltip: React.FC<TourTooltipProps> = ({
       <View style={[globalStyles.flexRow]}>
         <Text
           style={[
-            globalStyles.poppinSemiBold16,
+            globalStyles.ttHovesDemiBold16,
             globalStyles.mB16,
             globalStyles.flex1,
             globalStyles.flexWrap,
@@ -60,13 +60,13 @@ export const TourTooltip: React.FC<TourTooltipProps> = ({
         <View style={[globalStyles.flexRowAlCenterJcCenter]}>
           <Text
             style={[
-              globalStyles.poppinRegular12,
+              globalStyles.ttHovesRegular10,
               { color: colors['lightTheme'].spanishGray },
             ]}
           >
             <Text
               style={[
-                globalStyles.poppinBold12,
+                globalStyles.ttHovesBold12,
                 { color: colors['lightTheme'].textPrimary },
               ]}
             >
@@ -82,7 +82,7 @@ export const TourTooltip: React.FC<TourTooltipProps> = ({
         >
           <Text
             style={[
-              globalStyles.poppinSemiBold16,
+              globalStyles.ttHovesDemiBold16,
               { color: colors['lightTheme'].tourColor },
               globalStyles.mR6,
             ]}
