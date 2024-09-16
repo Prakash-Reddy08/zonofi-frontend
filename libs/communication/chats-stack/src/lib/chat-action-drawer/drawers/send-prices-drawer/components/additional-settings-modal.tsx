@@ -61,7 +61,7 @@ interface AdditionalSettingsModalProps {
   setIsAdditionalSettingsModalOpen: (val: boolean) => void;
 }
 
-export const AdditionalSettingsModal: React.FC<
+export default const AdditionalSettingsModal: React.FC<
   AdditionalSettingsModalProps
 > = ({ isAdditionalSettingsModalOpen, setIsAdditionalSettingsModalOpen }) => {
   const renderHeader = () => (
