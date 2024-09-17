@@ -88,7 +88,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
   const [updateThread] = useUpdateThreadStateMutation();
   const [downloadInvoiceAPI, downloadInvoiceAPIResponse] =
     useDownloadOrderInvoiceMutation();
-    const actionDrawer = useAppSelector(getChatActionDrawer);
+  const actionDrawer = useAppSelector(getChatActionDrawer);
 
   const onUpdateThread = () => {
     updateThread({
@@ -296,6 +296,8 @@ export const ConversationView: React.FC<ConversationProps> = ({
     });
   };
 
+  const isActiveActivities =
+    actionDrawer.subType === SelectedTabEnum.ACTIVITIES;
   return (
     <>
       <Conversation
@@ -334,50 +336,47 @@ export const ConversationView: React.FC<ConversationProps> = ({
             >
               <AssignTeamMemberDropDown />
               <Tooltip title="Activities">
-                <Hoverable>
-                  {({ hovered }) => (
-                    <div
-                      className="conversation-icon-hover-view"
-                      style={{
-                        backgroundColor: hovered ? '#E8F4FA' : 'transparent',
-                        borderColor: hovered ? '#32A7E8' : 'transparent',
-                      }}
-                      onClick={() => {
-                        if (actionDrawer.subType === SelectedTabEnum.ACTIVITIES) {
-                          dispatch(
-                            updateChatActionDrawer({
-                              open: false,
-                              type: ChatActionType.NONE,
-                              suggestions: [],
-                              entityId: null,
-                              tab: 0,
-                              customerId: '',
-                              timetoken: '',
-                            })
-                          );
-                        } else {
-                          dispatch(
-                            updateChatActionDrawer({
-                              open: true,
-                              type: ChatActionType.DETAILS,
-                              subType: SelectedTabEnum.ACTIVITIES,
-                              entityId: null,
-                              tab: 1,
-                            })
-                          );
-                        }
-      
-                      }}
-                    >
-                      <CustomSvg
-                        svg={SHARED_SVGS.Notification}
-                        colors={{
-                          fill: hovered ? '#33A7E8' : '#808285',
-                        }}
-                      />
-                    </div>
-                  )}
-                </Hoverable>
+                <div
+                  style={{
+                    backgroundColor: isActiveActivities
+                      ? '#E8F4FA'
+                      : 'transparent',
+                    borderColor: isActiveActivities ? '#32A7E8' : 'transparent',
+                  }}
+                  className="conversation-icon-hover-view"
+                  onClick={() => {
+                    if (isActiveActivities) {
+                      dispatch(
+                        updateChatActionDrawer({
+                          open: false,
+                          type: ChatActionType.NONE,
+                          suggestions: [],
+                          entityId: null,
+                          tab: 0,
+                          customerId: '',
+                          timetoken: '',
+                        })
+                      );
+                    } else {
+                      dispatch(
+                        updateChatActionDrawer({
+                          open: true,
+                          type: ChatActionType.DETAILS,
+                          subType: SelectedTabEnum.ACTIVITIES,
+                          entityId: null,
+                          tab: 1,
+                        })
+                      );
+                    }
+                  }}
+                >
+                  <CustomSvg
+                    svg={SHARED_SVGS.Notification}
+                    colors={{
+                      fill: isActiveActivities ? '#33A7E8' : '#808285',
+                    }}
+                  />
+                </div>
               </Tooltip>
             </div>
           ) : null

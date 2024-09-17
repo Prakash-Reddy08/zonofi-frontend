@@ -9,9 +9,11 @@ import {
   updateThreadTabNavigationValue,
   useAppSelector,
   dispatch,
+  updateChatActionDrawer,
 } from '@zonofi/seller-rtk-store';
 import { ThreadsTab } from '../threads-list-left-container/threads-tab';
 import './styles.scss';
+import { ChatActionType } from '@zonofi/common';
 interface ThreadActivitiesProps {}
 
 export const ThreadActivities: React.FC<ThreadActivitiesProps> = () => {
@@ -29,14 +31,27 @@ export const ThreadActivities: React.FC<ThreadActivitiesProps> = () => {
     <div style={globalStyles.flexColumn}>
       <div className="pn-header">
         <div className="pn-header__left">
-          <div className="pn-header__left__text comms-font-size-regular">
+          <div
+            className="pn-header__left__text comms-font-size-regular"
+            style={{ ...globalStyles.mL8 }}
+          >
             Activities
           </div>
         </div>
         <div className="pn-header__right">
           <div
             onClick={() => {
-              //   onClose && onClose(false);
+              dispatch(
+                updateChatActionDrawer({
+                  open: false,
+                  type: ChatActionType.NONE,
+                  suggestions: [],
+                  entityId: '',
+                  tab: 0,
+                  customerId: '',
+                  timetoken: '',
+                })
+              );
             }}
             style={{ cursor: 'pointer' }}
           >

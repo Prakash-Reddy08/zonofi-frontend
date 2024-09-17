@@ -33,7 +33,13 @@
   border-radius: 4px;
   display: flex;
   align-items: center;
-  border-width: 1px;
   justify-content: center;
   margin-right: 8px;
+  border-width: 1px;
+  border-color: transparent;
+  // &:hover {
+  //   border-width: 1px;
+  //   background-color: #E8F4FA;
+  //   border-color: #32A7E8;
+  // }
 }
