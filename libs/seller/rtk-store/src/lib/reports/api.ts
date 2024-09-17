@@ -38,6 +38,8 @@ import {
   OrderSummaryReportDownloadReq,
   OrderDetailsReportResponse,
   OrderDetailsReportRequest,
+  SalesLeaderboardReportResponse,
+  SalesLeaderboardReportRequest
 } from './model';
 import { mapDataToInputItems } from '../filter';
 
@@ -388,6 +390,21 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
+
+
+    salesLeaderboardReport: builder.mutation<
+    SalesLeaderboardReportResponse,
+    SalesLeaderboardReportRequest
+  >({
+    query(arg) {
+      return {
+        url: `/hub/reports/api/v2/sales-order-report/leader-board`,
+        method: 'POST',
+        body: arg,
+      };
+    },
+  }),
+    
   }),
 });
 

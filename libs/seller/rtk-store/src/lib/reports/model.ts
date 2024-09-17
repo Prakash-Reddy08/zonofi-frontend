@@ -540,3 +540,12 @@ export interface reportApiReqObject {
   pageNumber: number;
   dispatchFilters: boolean;
 }
+
+
+export const  SalesLeaderboardReportResponse {
+  
+}
+
+export const SalesLeaderboardReportRequest {
+   
+}
