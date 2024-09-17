@@ -23,6 +23,7 @@ interface CustomerProductListProps {
   priceEditable?: boolean;
   onChangeText?: (item: PriceProductListItem, text: string) => void;
   requireClose?: boolean;
+  onClosePress?: () => void;
 }
 
 export const CustomerProductList: React.FC<CustomerProductListProps> = ({
@@ -34,6 +35,7 @@ export const CustomerProductList: React.FC<CustomerProductListProps> = ({
   priceEditable = false,
   onChangeText,
   requireClose = false,
+  onClosePress
 }) => {
   const savedProductIds = useAppSelector(getSavedProductIds);
   const isSelected = savedProductIds.includes(item?.productVariantId);
@@ -81,6 +83,7 @@ export const CustomerProductList: React.FC<CustomerProductListProps> = ({
             <TouchableOpacity
               activeOpacity={0.7}
               hitSlop={{ left: 10, right: 10, top: 10, bottom: 10 }}
+              onPress={onClosePress}
             >
               <Icon
                 type={'antdesign'}
