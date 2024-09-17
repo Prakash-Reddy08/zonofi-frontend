@@ -106,7 +106,7 @@ export const reportsApi = Api.injectEndpoints({
       }),
     }),
     receivedOrdersReport: builder.mutation<
-      ReceivedOrdersReportResponse[],
+      { data: ReceivedOrdersReportResponse[]; updatedAt: string },
       ReceivedOrdersReportRequest
     >({
       query(arg) {
@@ -178,7 +178,10 @@ export const reportsApi = Api.injectEndpoints({
       },
     }),
     topProductsByQuantitySold: builder.mutation<
-      ProductsByQuantitySoldResponse[],
+      {
+        data: ProductsByQuantitySoldResponse[];
+        updatedAt: string;
+      },
       ProductsByQuantitySoldRequest
     >({
       query(arg) {

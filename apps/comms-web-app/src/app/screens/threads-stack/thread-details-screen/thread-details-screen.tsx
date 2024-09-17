@@ -15,6 +15,7 @@ import {
   ThreadSummary,
   ThreadMediaLinkDoc,
   ThreadPayments,
+  ThreadActivities,
 } from '@zonofi/comms-threads-stack';
 import { globalStyles, SelectedTabEnum, SHARED_SVGS } from '@zonofi/shared';
 import _ from 'lodash';
@@ -187,6 +188,8 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
             goBack={() => setSelectedTab(SelectedTabEnum.DETAILS)}
           />
         );
+      case SelectedTabEnum.ACTIVITIES:
+        return <ThreadActivities />;
       default:
         return (
           <>

@@ -23,6 +23,8 @@ import {
   useDownloadOrderInvoiceMutation,
   closeChatActionDrawer,
   PaymentActionMessage,
+  updateChatActionDrawer,
+  getChatActionDrawer,
 } from '@zonofi/seller-rtk-store';
 import { Conversation } from '@zonofi/chats-web';
 import {
@@ -33,7 +35,10 @@ import {
 } from '@zonofi/chats-common';
 import {
   ALL_ROUTES,
+  CustomSvg,
   getDocumentAsync,
+  globalStyles,
+  SelectedTabEnum,
   SHARED_SVGS,
   ThemeContext,
   ToastType,
@@ -44,13 +49,16 @@ import { usePubNub } from 'pubnub-react';
 import { AddThreadMembers } from '@zonofi/comms-channels-stack';
 import { useNavigate } from 'react-router-dom';
 import {
+  ChatActionType,
   FileUploadOutput,
   InvoiceMessage,
   MessageActionType,
   PaymentMessage,
 } from '@zonofi/common';
+import { Tooltip } from '@mui/material';
 import { Toast } from '@zonofi/seller-design-system';
 import './coonverstion-view.scss';
+import { Hoverable } from 'react-native-web-hover';
 
 interface ConversationProps {
   setDetailsDrawer: (val: boolean) => void;
@@ -80,6 +88,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
   const [updateThread] = useUpdateThreadStateMutation();
   const [downloadInvoiceAPI, downloadInvoiceAPIResponse] =
     useDownloadOrderInvoiceMutation();
+    const actionDrawer = useAppSelector(getChatActionDrawer);
 
   const onUpdateThread = () => {
     updateThread({
@@ -317,7 +326,60 @@ export const ConversationView: React.FC<ConversationProps> = ({
               </div>
             )
           ) : type === ChannelTypeEnum.CUSTOMERTHREAD ? (
-            <AssignTeamMemberDropDown />
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+              }}
+            >
+              <AssignTeamMemberDropDown />
+              <Tooltip title="Activities">
+                <Hoverable>
+                  {({ hovered }) => (
+                    <div
+                      className="conversation-icon-hover-view"
+                      style={{
+                        backgroundColor: hovered ? '#E8F4FA' : 'transparent',
+                        borderColor: hovered ? '#32A7E8' : 'transparent',
+                      }}
+                      onClick={() => {
+                        if (actionDrawer.subType === SelectedTabEnum.ACTIVITIES) {
+                          dispatch(
+                            updateChatActionDrawer({
+                              open: false,
+                              type: ChatActionType.NONE,
+                              suggestions: [],
+                              entityId: null,
+                              tab: 0,
+                              customerId: '',
+                              timetoken: '',
+                            })
+                          );
+                        } else {
+                          dispatch(
+                            updateChatActionDrawer({
+                              open: true,
+                              type: ChatActionType.DETAILS,
+                              subType: SelectedTabEnum.ACTIVITIES,
+                              entityId: null,
+                              tab: 1,
+                            })
+                          );
+                        }
+      
+                      }}
+                    >
+                      <CustomSvg
+                        svg={SHARED_SVGS.Notification}
+                        colors={{
+                          fill: hovered ? '#33A7E8' : '#808285',
+                        }}
+                      />
+                    </div>
+                  )}
+                </Hoverable>
+              </Tooltip>
+            </div>
           ) : null
         }
         handleUploadMedia={handleUploadMedia}
