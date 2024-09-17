@@ -25,7 +25,8 @@
     display: inline-block;
     overflow: hidden;
     text-overflow: ellipsis;
-    width: 400px;
+    min-width: 200px;
+    max-width: 200px;
   }
 
   &-channel-created {
@@ -40,8 +41,7 @@
   }
 
   &-conversation {
-    background-repeat: repeat;
-    background-color: #fcf9f3;
+    background-color: #ecf0f4;
     overflow: hidden;
   }
 

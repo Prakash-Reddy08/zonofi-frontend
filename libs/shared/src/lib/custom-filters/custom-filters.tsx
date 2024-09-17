@@ -328,7 +328,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
             selectedTab={tabs?.selectedTab}
             setSelectedTab={tabs?.setSelectedTab}
             tabButtonStyle={tabs?.tabButtonStyle}
-            tabButtonContainerStyles={{paddingTop: 12}}
+            tabButtonContainerStyles={{ paddingTop: 12 }}
           />
           <View style={styles.hrLine} />
           {searchInput?.isSearchIncludes && (
@@ -405,7 +405,7 @@ const styles = StyleSheet.create({
   container: {
     borderRadius: 6,
     borderWidth: 1,
-    width: 336,
+    minWidth: 336,
     borderStyle: 'solid',
     shadowColor: '#0000000A',
     shadowOffset: { width: 0, height: 0 },
