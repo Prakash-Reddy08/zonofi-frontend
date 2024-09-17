@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   CircularProgress,
   FormControl,
@@ -37,60 +37,33 @@ const getImageIcon = (src: string, marginLeft?: string, size?: string) => (
 
 const SelectInvoice = (props: SelecteOrderProps) => {
   const {
-    placeholder,
-    value,
-    onChange,
-    onOpenDropDown,
     startAdornment,
-    isLoading,
+    placeholder,
+    onChange,
+    value,
     optionList,
+    isLoading,
+    onOpenDropDown,
   } = props;
   const { theme } = React.useContext(ThemeContext);
-  const [selectedOption, setPersonName] = React.useState<string[]>(value);
+  const [selectedOption, setSelectedOption] = useState<string[]>([]);
+  const [selectedIds, setSelectedIds] = React.useState<string[]>(value);
 
-  const handleChange = (event: SelectChangeEvent<typeof selectedOption>) => {
+  const handleChange = (event: SelectChangeEvent<typeof selectedIds>) => {
     const {
-      target: { value: selectedValue },
+      target: { value },
     } = event;
-    console.log('🚀 ~ handleChange ~ value:', selectedValue);
-
-    const option: string[] = [...selectedOption];
-
-    for (let i = 0; i < optionList.length; i++) {
-      if (selectedValue.includes(optionList[i]?.id?.toString())) {
-        option.push(optionList[i].name);
-      }
-    }
-    let singleValue = '';
-    if (typeof selectedValue === 'string') {
-      singleValue = optionList.filter(
-        (item) => item?.id?.toString() === selectedValue
-      )[0].name;
-    }
-
-    onChange(
-      typeof selectedValue === 'string'
-        ? selectedValue.split(',')
-        : selectedValue
-    );
-
-    setPersonName(
-      typeof selectedValue === 'string' ? singleValue.split(',') : option
-    );
+    onChange(typeof value === 'string' ? value.split(',') : value);
+    setSelectedIds(typeof value === 'string' ? value.split(',') : value);
   };
 
   useEffect(() => {
-    const option: string[] = [...selectedOption];
-
-    for (let i = 0; i < optionList.length; i++) {
-      if (value.includes(optionList[i]?.id?.toString())) {
-        option.push(optionList[i].name);
-      }
-    }
-
-    setPersonName(value.length === 1 ? value[0].split(',') : option);
-    console.log("🚀 ~ useEffect ~ option:", option)
-  }, [value]);
+    const option = optionList
+      .filter((item) => selectedIds.includes(item.id))
+      .map((key) => key.name || 'NA');
+    console.log('🚀 ~ handleChange ~ option:', option);
+    setSelectedOption(option);
+  }, [selectedIds]);
 
   const ITEM_HEIGHT = 80;
   const ITEM_PADDING_TOP = 8;
@@ -109,6 +82,10 @@ const SelectInvoice = (props: SelecteOrderProps) => {
         multiple
         displayEmpty
         size="small"
+        value={selectedIds}
+        onOpen={() =>
+          optionList.length === 0 && onOpenDropDown && onOpenDropDown()
+        }
         style={{ paddingLeft: '4px' }}
         sx={{
           '.MuiOutlinedInput-notchedOutline': {
@@ -121,11 +98,7 @@ const SelectInvoice = (props: SelecteOrderProps) => {
             border: '1px solid #33A7E8',
           },
         }}
-        value={selectedOption}
-        onChange={(e) => handleChange(e)}
-        onOpen={() => {
-          onOpenDropDown && onOpenDropDown();
-        }}
+        onChange={handleChange}
         input={
           <OutlinedInput
             startAdornment={
@@ -137,8 +110,8 @@ const SelectInvoice = (props: SelecteOrderProps) => {
             }
           />
         }
-        renderValue={(selected) => {
-          if (selected.length === 0) {
+        renderValue={() => {
+          if (selectedOption.length === 0) {
             return (
               <span
                 style={{
@@ -161,7 +134,7 @@ const SelectInvoice = (props: SelecteOrderProps) => {
               }}
             >
               {' '}
-              {selected.join(', ')}{' '}
+              {selectedOption.join(', ')}{' '}
             </span>
           );
         }}
@@ -174,9 +147,9 @@ const SelectInvoice = (props: SelecteOrderProps) => {
           </MenuItem>
         ) : (
           optionList.map((item) => (
-            <MenuItem key={item?.id?.toString()} value={item?.id?.toString()}>
+            <MenuItem key={item.id} value={item.id}>
               {getImageIcon(
-                selectedOption.includes(item.name)
+                selectedIds.includes(item.id)
                   ? SHARED_SVGS.CheckBoxZonoBlue
                   : SHARED_SVGS.UncheckedBox,
                 '0px',
