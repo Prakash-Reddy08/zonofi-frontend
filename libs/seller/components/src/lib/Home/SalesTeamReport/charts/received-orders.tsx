@@ -51,7 +51,7 @@ export const ReceivedOrdersChart: React.FC<{
 
   const chartData = useMemo(
     () =>
-      fetchReceivedOrdersResponse?.data?.map((item) => {
+      fetchReceivedOrdersResponse?.data?.data?.map((item) => {
         const dateRange = item?.order_date_range.split(' - ');
         return {
           ...item,
@@ -92,7 +92,7 @@ export const ReceivedOrdersChart: React.FC<{
           <ChartSkeleton />
         </div>
       ) : fetchReceivedOrdersResponse?.isError ||
-        fetchReceivedOrdersResponse?.data?.length === 0 ? (
+        fetchReceivedOrdersResponse?.data?.data?.length === 0 ? (
         <span
           className="daily-sales-no-data"
           style={{ ...theme.fontConfig.regular }}
