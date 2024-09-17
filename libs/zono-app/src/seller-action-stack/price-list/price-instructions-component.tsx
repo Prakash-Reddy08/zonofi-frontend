@@ -23,6 +23,11 @@ interface PriceInstructionComponentProps {
   isEnabled: boolean;
   onValueChange: (value: boolean) => void;
   onSendPriceList: () => void;
+  onDismissSingle: () => void;
+  onConfirmSingle: (params: { date: Date }) => void;
+  visible: boolean;
+  date: Date | undefined;
+  onDatePress: () => void;
 }
 
 export const PriceInstructionComponent: React.FC<
@@ -34,23 +39,13 @@ export const PriceInstructionComponent: React.FC<
   isEnabled,
   onValueChange,
   onSendPriceList,
+  onDismissSingle,
+  onConfirmSingle,
+  visible,
+  date,
+  onDatePress,
 }) => {
   const inputRef = useRef<AnimatedTextInputRef>(null);
-
-  const [date, setDate] = useState(undefined);
-  const [open, setOpen] = useState(false);
-
-  const onDismissSingle = useCallback(() => {
-    setOpen(false);
-  }, [setOpen]);
-
-  const onConfirmSingle = useCallback(
-    (params: { date: Date }) => {
-      setOpen(false);
-      setDate(params.date);
-    },
-    [setOpen, setDate]
-  );
 
   return (
     <View style={[globalStyles.p16]}>
@@ -150,7 +145,7 @@ export const PriceInstructionComponent: React.FC<
                 globalStyles.flexRowAlCenterJcSpaceBetn,
                 { width: ACTUAL_WIDTH * 0.28 },
               ]}
-              onPress={() => setOpen(true)}
+              onPress={onDatePress}
             >
               <Text
                 style={[
@@ -215,7 +210,7 @@ export const PriceInstructionComponent: React.FC<
       <DatePickerModal
         locale="en"
         mode="single"
-        visible={open}
+        visible={visible}
         onDismiss={onDismissSingle}
         date={date}
         onConfirm={onConfirmSingle}

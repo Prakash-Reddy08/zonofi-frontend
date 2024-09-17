@@ -15,18 +15,6 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { isEmpty } from 'lodash';
 
-interface PriceListConfigModalProps {
-  onBackdropPress: () => void;
-  onChangeText: (text: string) => void;
-  onValueChange: () => void;
-  isEnabled: boolean;
-  onSendPriceList: () => void;
-  inputValue: string;
-  onClose: () => void;
-  onSelectInstruction: () => void;
-  modalType: string;
-  onDone: (item: InstructionsOptions) => void;
-}
 interface InstructionsOptions {
   value: number;
   label: string;
@@ -82,6 +70,24 @@ const instructionsOptions: InstructionsOptions[] = [
   },
 ];
 
+interface PriceListConfigModalProps {
+  onBackdropPress: () => void;
+  onChangeText: (text: string) => void;
+  onValueChange: () => void;
+  isEnabled: boolean;
+  onSendPriceList: () => void;
+  inputValue: string;
+  onClose: () => void;
+  onSelectInstruction: () => void;
+  modalType: string;
+  onDone: (item: InstructionsOptions) => void;
+  onDismissSingle: () => void;
+  onConfirmSingle: (params: { date: Date }) => void;
+  visible: boolean;
+  date: Date | undefined;
+  onDatePress: () => void;
+}
+
 export const PriceListConfigModal = forwardRef(
   (props: PriceListConfigModalProps, ref: Ref<BottomSheetModal>) => {
     const {
@@ -95,6 +101,11 @@ export const PriceListConfigModal = forwardRef(
       onSelectInstruction,
       modalType,
       onDone,
+      onDismissSingle,
+      onConfirmSingle,
+      visible,
+      date,
+      onDatePress,
     } = props;
 
     const insets = useSafeAreaInsets();
@@ -198,6 +209,11 @@ export const PriceListConfigModal = forwardRef(
               isEnabled={isEnabled}
               onValueChange={onValueChange}
               onSendPriceList={onSendPriceList}
+              onDismissSingle={onDismissSingle}
+              onConfirmSingle={onConfirmSingle}
+              visible={visible}
+              date={date}
+              onDatePress={onDatePress}
             />
           ) : (
             <FlatList

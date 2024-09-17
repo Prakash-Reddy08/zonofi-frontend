@@ -1,3 +1,4 @@
+import { useCallback, useRef, useState } from 'react';
 import { FlatList, TouchableOpacity, View } from 'react-native';
 import {
   ACTUAL_WIDTH,
@@ -16,7 +17,6 @@ import {
 import Icon from 'react-native-easy-icon';
 import { SellerActionStackNavProps } from '../../../navigation';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
-import { useRef, useState } from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 export const PriceListScreen: React.FC<
@@ -43,6 +43,23 @@ export const PriceListScreen: React.FC<
   const [isEnabled, setIsEnabled] = useState(false);
   const [inputVal, setInputVal] = useState('');
   const [modalType, setModalType] = useState(MODAL_TYPES.SEND_PRICE);
+
+  const [date, setDate] = useState(undefined);
+  const [open, setOpen] = useState(false);
+
+  const onDismissSingle = useCallback(() => {
+    setOpen(false);
+  }, [setOpen]);
+
+  const onConfirmSingle = useCallback(
+    (params: any) => {
+      setOpen(false);
+      setDate(params?.date);
+    },
+    [setOpen, setDate]
+  );
+
+  const onSendPriceList = () => {};
 
   return (
     <View
@@ -152,7 +169,7 @@ export const PriceListScreen: React.FC<
         onChangeText={(text: string) => setInputVal(text)}
         onValueChange={() => setIsEnabled(!isEnabled)}
         isEnabled={isEnabled}
-        onSendPriceList={() => {}}
+        onSendPriceList={onSendPriceList}
         inputValue={inputVal}
         onClose={() => {
           modalType === MODAL_TYPES.SEND_PRICE
@@ -165,6 +182,11 @@ export const PriceListScreen: React.FC<
           setInputVal(item.label);
           setModalType(MODAL_TYPES.SEND_PRICE);
         }}
+        onDismissSingle={onDismissSingle}
+        onConfirmSingle={onConfirmSingle}
+        visible={open}
+        date={date}
+        onDatePress={() => setOpen(true)}
       />
     </View>
   );
