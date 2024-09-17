@@ -81,13 +81,7 @@ export const ThreadActivities: React.FC<ThreadActivitiesProps> = () => {
           ))
         ) : (
           <div className="thread-activities-items-ul">
-            <div
-              style={{
-                ...globalStyles.flexColAlCenterJcCenter,
-                ...globalStyles.displayFlex,
-                height: '85vh',
-              }}
-            >
+            <div className="no-thread-activities-view">
               <img
                 src={SHARED_SVGS.NoProducts}
                 alt=""
