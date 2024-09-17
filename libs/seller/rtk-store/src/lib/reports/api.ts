@@ -190,10 +190,7 @@ export const reportsApi = Api.injectEndpoints({
       },
     }),
     topProductsByQuantitySold: builder.mutation<
-      {
-        data: ProductsByQuantitySoldResponse[];
-        updatedAt: string;
-      },
+      ProductsByQuantitySoldResponse[],
       ProductsByQuantitySoldRequest
     >({
       query(arg) {
@@ -201,15 +198,6 @@ export const reportsApi = Api.injectEndpoints({
           url: '/hub/reports/api/v2/product-performance-report',
           method: 'POST',
           body: arg,
-        };
-      },
-      transformResponse(response: {
-        data: ProductsByQuantitySoldResponse[];
-        updatedAt: string;
-      }) {
-        return {
-          data: response?.data,
-          updatedAt: response?.updatedAt,
         };
       },
     }),
