@@ -48,8 +48,7 @@ interface ReportApiHookReturnInterface {
   lastUpdatedAt: string;
   reportId?: string;
   summaryData: SummaryData[];
-  reportColumnConfig?: Record<any, ColumnConfig>;
-  reportColumnConfig?: Record<any, ColumnConfig>;
+  reportColumnConfig: any;
 }
 
 interface IReportsAPIHookProps {
@@ -107,7 +106,7 @@ export function useReportsApiHook(
           reportSearchApi: salesLeaderboardSearchReq as unknown as (
             val: reportApiReqObject
           ) => void,
-          salesLeaderboardEnterReq: salesLeaderboardEnterReq as unknown as (
+          reportEnterApi: salesLeaderboardEnterReq as unknown as (
             val: reportApiReqObject
           ) => void,
         };
@@ -117,18 +116,18 @@ export function useReportsApiHook(
   };
 
   const getConfig = (key: TableKey) => {
-     return  getConfigByTableKey(key)
-  }
+    return getConfigByTableKey(key);
+  };
 
   const getColumnConfig = () => {
     switch (reportType) {
       case ReportType.CFA_ORDER_REPORT:
-      case  ReportType.CUSTOMER_ORDER_REPORT:
+      case ReportType.CUSTOMER_ORDER_REPORT:
         return getConfig('cfaOrderReport');
       case ReportType.ORDER_REPORT:
-        return getConfig('orderDetailsReport')
+        return getConfig('orderDetailsReport');
       case ReportType.SALES_LEADERBOARD_REPORT:
-        return getConfig('salesLeaderboardReport') 
+        return getConfig('salesLeaderboardReport');
       default:
         return getConfig('cfaOrderReport');
     }
@@ -148,6 +147,12 @@ export function useReportsApiHook(
           reportSearchData: orderReportSearchResponse?.data?.data ?? [],
           reportEnterData: orderReportEnterResponse?.data?.data ?? [],
           reportsData: orderReportResponse?.data?.data ?? [],
+        };
+      case ReportType.SALES_LEADERBOARD_REPORT:
+        return {
+          reportSearchData: salesLeaderboardSearchResponse?.data?.data ?? [],
+          reportEnterData: salesLeaderboardEnterResponse?.data?.data ?? [],
+          reportsData: salesLeaderboardResponse?.data?.data ?? [],
         };
       default:
         return {
@@ -173,6 +178,12 @@ export function useReportsApiHook(
           isEnterLoading: orderReportEnterResponse?.isLoading,
           isDataLoading: orderReportResponse?.isLoading,
         };
+      case ReportType.SALES_LEADERBOARD_REPORT:
+        return {
+          isSearchLoading: salesLeaderboardSearchResponse?.isLoading,
+          isEnterLoading: salesLeaderboardEnterResponse?.isLoading,
+          isDataLoading: salesLeaderboardResponse?.isLoading,
+        };
       default:
         return {
           isSearchLoading: false,
@@ -197,6 +208,13 @@ export function useReportsApiHook(
           endRecord: orderReportResponse?.data?.endRecord ?? 20,
           totalRecords: orderReportResponse?.data?.totalRecords ?? 0,
         };
+      case ReportType.SALES_LEADERBOARD_REPORT:
+        return {
+          startRecord: salesLeaderboardResponse?.data?.startRecord ?? 0,
+          endRecord: salesLeaderboardResponse?.data?.endRecord ?? 20,
+          totalRecords: salesLeaderboardResponse?.data?.totalRecords ?? 0,
+        };
+
       default:
         return undefined;
     }
@@ -217,6 +235,13 @@ export function useReportsApiHook(
           endRecord: orderReportEnterResponse.data?.endRecord ?? 20,
           totalRecords: orderReportEnterResponse.data?.totalRecords ?? 0,
         };
+      case ReportType.SALES_LEADERBOARD_REPORT:
+        return {
+          startRecord: salesLeaderboardEnterResponse?.data?.startRecord ?? 0,
+          endRecord: salesLeaderboardEnterResponse?.data?.endRecord ?? 20,
+          totalRecords: salesLeaderboardEnterResponse?.data?.totalRecords ?? 0,
+        };
+
       default:
         return undefined;
     }
@@ -229,6 +254,8 @@ export function useReportsApiHook(
         return reportResponse?.data?.lastUpdatedAt ?? '';
       case ReportType.ORDER_REPORT:
         return orderReportResponse?.data?.lastUpdatedAt ?? '';
+      case ReportType.SALES_LEADERBOARD_REPORT:
+        return salesLeaderboardResponse?.data?.updatedAt ?? '';
       default:
         return '';
     }
@@ -335,7 +362,32 @@ export function useReportsApiHook(
             value: orderReportResponse?.data?.totalOrderValue ?? 0,
           },
         ];
-
+      case ReportType.SALES_LEADERBOARD_REPORT:
+        return [
+          {
+            title: 'Total Salespersons',
+            value:
+              Number(salesLeaderboardResponse?.data?.totalSalesPersons) ?? 0,
+          },
+          {
+            title: 'Total Customers',
+            value: Number(salesLeaderboardResponse?.data?.totalCustomers) ?? 0,
+          },
+          {
+            title: 'Total Orders',
+            value: Number(salesLeaderboardResponse?.data?.totalOrders) ?? 0,
+          },
+          {
+            title: 'Total Order Value',
+            value: Number(salesLeaderboardResponse?.data?.totalOrderValue) ?? 0,
+          },
+          {
+            title: 'Total Payments Collected',
+            value:
+              Number(salesLeaderboardResponse?.data?.totalPaymentCollected) ??
+              0,
+          },
+        ];
       default:
         return [];
     }
@@ -349,6 +401,7 @@ export function useReportsApiHook(
   const lastUpdatedAt = getLastUpdatedAt();
   const reportId = getReportId();
   const summaryData = getSummaryData();
+
   const reportColumnConfig = getColumnConfig();
 
   return {

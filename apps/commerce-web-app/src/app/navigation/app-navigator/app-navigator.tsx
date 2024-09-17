@@ -41,6 +41,7 @@ import {
   OrderDetailsReportScreen,
   CustomerPerformaceReportScreen,
   ProductPerformaceReportScreen,
+  SalesLeaderboardReportScreen,
 } from '../../screens';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -135,6 +136,18 @@ export const AppNavigator = () => {
             OrderDetailsReportScreen
           ),
         }))
+      )}
+
+      {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.SALES_LEADERBOARD_REPORTS].map(
+          (path) => ({
+            path,
+            element: permissionWrapper(
+              CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
+              SalesLeaderboardReportScreen
+            ),
+          })
+        )
       )}
 
       {useRoutes(

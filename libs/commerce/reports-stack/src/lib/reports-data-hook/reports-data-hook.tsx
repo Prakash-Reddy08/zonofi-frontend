@@ -170,7 +170,7 @@ export function useReportsDataHook(
         .toString(),
       sellerWorkspaceId: workSpaceId,
       pageSize: pageSize,
-      pageNumber: pageNo,
+      pageNo: pageNo,
       dispatchFilters:
         _.isEmpty(getSelectedIds(ListInputItemOptions.tags)) &&
         _.isEmpty(getSelectedIds(ListInputItemOptions.cfaCustomers)),

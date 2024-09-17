@@ -596,8 +596,8 @@ export interface SalesLeaderboardReportDownloadRequest {
   startDate: string;
   sellerWorkspaceId: string;
   orderBy: {
-      column: string;
-      order: string;
+      column?: string;
+      order?: string;
   }[];
   filters: {
       range: number;

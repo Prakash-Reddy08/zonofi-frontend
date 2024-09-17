@@ -105,6 +105,17 @@ export const ReportList: React.FC<ReportListProps> = ({
       salesrepName: item?.salesteammembername ?? '-',
       totalSku: item?.skucount ?? '-',
       totalOrderValue: item?.netordervalue ?? '-',
+      salespersonName: item?.salesPersonsName ?? '-',
+      customers: item?.customers ?? '-',
+      checkIns: item?.checkins ?? '-',
+      numberOfOrders: item?.noOfOrders ?? '-',
+      totalSKU: item?.totalSku ?? '-',
+      orderValue: item?.totalValue ?? '-',
+      invoices: item?.totalInvoices ?? '-',
+      totalPaymentsCollected: item?.paymentCollected ?? '-',
+      paymentsCollectedByUPI: item?.paymentCollectedByUpi ?? '-',
+      paymentsCollectedByCash: item?.paymentCollectedByCash ?? '-',
+      paymentsCollectedByCheque: item?.paymentCollectedByCheque ?? '-',
     }));
   };
 

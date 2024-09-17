@@ -75,6 +75,8 @@ export const OrderDetailsReportScreen: React.FC<
         lastUpdateAt={lastUpdatedAt ?? '-'}
         reportType={ReportType.ORDER_REPORT}
         reportHeadingLabel={'Order Report'}
+        sortBy={sortBy}
+        sortDirection={sortDirection}
         calendar={{
           dateSelectionRange: dateSelectionRange,
           setDateSelectionRange: setDateSelectionRange,
