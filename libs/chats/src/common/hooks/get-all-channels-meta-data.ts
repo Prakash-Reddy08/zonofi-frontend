@@ -76,10 +76,6 @@ export const useGetAllChannelsMetaData = (workspaceId?: string | string[]) => {
                     type,
                     latestMessage: channelCustom['latestMessage'] as string,
                     action: channelCustom['action'] as string,
-                    hasLatestOrder: channelCustom['hasLatestOrder'] as boolean,
-                    hasLatestPayment: channelCustom[
-                      'hasLatestPayment'
-                    ] as boolean,
                     hasPriceListEnquiry: channelCustom[
                       'hasPriceListEnquiry'
                     ] as boolean,
@@ -91,6 +87,7 @@ export const useGetAllChannelsMetaData = (workspaceId?: string | string[]) => {
                       'latestWaMessageTimeToken'
                     ] as string,
                     sellerWorkspaceId: (item?.custom?.['sid'] as string) || '',
+                    customerId: channelCustom['customer_id'] as string,
                   };
                 }
               });

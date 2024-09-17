@@ -13,7 +13,8 @@ export const MessageList: React.FC<MessageListProps> = ({
   navigateToIssueThread,
   channelId: subChannelId,
 }) => {
-  const channelId = subChannelId || useAppSelector(getCurrentChannelId);
+  const channel = useAppSelector(getCurrentChannelId);
+  const channelId = subChannelId || channel;
 
   const {
     prevChannelId,

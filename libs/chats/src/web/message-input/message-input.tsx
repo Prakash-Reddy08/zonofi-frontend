@@ -25,7 +25,6 @@ import { useAppSelector, getCurrentChannelId } from '@zonofi/seller-rtk-store';
 interface MessageInputWebProps extends MessageInputProps {
   handleUploadMedia: (onSuccess: (files: FileUploadOutput[]) => void) => void;
   onCustomerLocked: () => void;
-  channelId?: string;
   showChatActionMenu?: boolean;
 }
 
@@ -36,7 +35,8 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
   channelId: subChannelId,
   showChatActionMenu = true,
 }) => {
-  const channelId = subChannelId || useAppSelector(getCurrentChannelId);
+  const channel = useAppSelector(getCurrentChannelId);
+  const channelId = subChannelId || channel;
 
   const {
     disabled,
