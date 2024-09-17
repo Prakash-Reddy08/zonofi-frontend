@@ -537,15 +537,69 @@ export interface reportApiReqObject {
   endDate: string;
   sellerWorkspaceId: string;
   pageSize: number;
-  pageNumber: number;
+  pageNo: number;
   dispatchFilters: boolean;
 }
 
-
-export const  SalesLeaderboardReportResponse {
-  
+export interface SalesLeaderboardReport {
+  updatedAt: string;
+  salesTeamMemberId: string;
+  salesPersonsName: string;
+  sellerworkspacename: string;
+  customers: string;
+  checkins: null;
+  noOfOrders: string;
+  totalSku: number;
+  totalValue: string;
+  totalInvoices: string;
+  paymentCollected: string;
+  paymentCollectedByUpi: string;
+  paymentCollectedByCash: string;
+  paymentCollectedByCheque: string;
+  position: number;
+  name: string;
 }
 
-export const SalesLeaderboardReportRequest {
-   
+export interface SalesLeaderboardReportRequest {
+  endDate: string;
+  startDate: string;
+  sellerWorkspaceId: string;
+  pageNo: number;
+  pageSize: number;
+  orderBy: {
+      column: string;
+      order: string;
+  }[];
+  searchKeyword: string;
+}
+
+export interface  SalesLeaderboardReportResponse {
+  data:  SalesLeaderboardReport[];
+  teamMember: any;
+  totalSalesPersons: string;
+  totalCustomers: string;
+  totalOrders: string;
+  totalOrderValue: string;
+  totalPaymentCollected: string;
+  totalPaymentCollectedByUpi: string;
+  totalPaymentCollectedByCash: string;
+  totalPaymentCollectedByCheque: string;
+  updatedAt: string;
+  endRecord: number;
+  startRecord: number;
+  totalRecords: number;
+}
+
+
+export interface SalesLeaderboardReportDownloadRequest {
+  endDate: string;
+  startDate: string;
+  sellerWorkspaceId: string;
+  orderBy: {
+      column: string;
+      order: string;
+  }[];
+  filters: {
+      range: number;
+  }[];
 }

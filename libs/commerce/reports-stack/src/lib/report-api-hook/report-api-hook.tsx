@@ -6,6 +6,8 @@ import {
   getConfigByTableKey,
   useAppSelector,
   ColumnConfig,
+  useSalesLeaderboardReportMutation,
+  TableKey,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, TogglePopUp, globalStyles } from '@zonofi/shared';
 import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
@@ -45,7 +47,7 @@ interface ReportApiHookReturnInterface {
   lastUpdatedAt: string;
   reportId?: string;
   summaryData: SummaryData[];
-  reportColumnConfig?:  Record<any, ColumnConfig>;
+  reportColumnConfig?: Record<any, ColumnConfig>;
 }
 
 interface IReportsAPIHookProps {
@@ -67,6 +69,12 @@ export function useReportsApiHook(
     useOrderDetailsReportMutation();
   const [orderReportEnterReq, orderReportEnterResponse] =
     useOrderDetailsReportMutation();
+  const [salesLeaderboardReq, salesLeaderboardResponse] =
+    useSalesLeaderboardReportMutation();
+  const [salesLeaderboardSearchReq, salesLeaderboardSearchResponse] =
+    useSalesLeaderboardReportMutation();
+  const [salesLeaderboardEnterReq, salesLeaderboardEnterResponse] =
+    useSalesLeaderboardReportMutation();
 
   const getReportApiRequest = () => {
     switch (reportType) {
@@ -89,30 +97,39 @@ export function useReportsApiHook(
             val: reportApiReqObject
           ) => void,
         };
+      case 'Sales Leaderboard':
+        return {
+          reportApi: salesLeaderboardReq as unknown as (
+            val: reportApiReqObject
+          ) => void,
+          reportSearchApi: salesLeaderboardSearchReq as unknown as (
+            val: reportApiReqObject
+          ) => void,
+          salesLeaderboardEnterReq: salesLeaderboardEnterReq as unknown as (
+            val: reportApiReqObject
+          ) => void,
+        };
       default:
         return undefined;
     }
   };
 
 
-  const cfaOrderReportColumnConfig = useAppSelector(
-    getConfigByTableKey('cfaOrderReport')
-  );
-
-  const orderReportColumnConfig = useAppSelector(
-    getConfigByTableKey('orderDetailsReport')
-  );
-
+  const getConfig = (key: TableKey) => {
+     return  getConfigByTableKey(key)
+  }
 
   const getColumnConfig = () => {
     switch (reportType) {
       case 'CFA':
       case 'Customer':
-        return cfaOrderReportColumnConfig;
+        return getConfig('cfaOrderReport');
       case 'Order':
-        return orderReportColumnConfig;
+        return getConfig('orderDetailsReport');
+      case 'Sales Leaderboard':
+        getConfig('salesLeaderboardReport') 
       default:
-        return cfaOrderReportColumnConfig;
+        return getConfig('cfaOrderReport');
     }
   };
 
@@ -342,6 +359,6 @@ export function useReportsApiHook(
     lastUpdatedAt,
     reportId,
     summaryData,
-    reportColumnConfig
+    reportColumnConfig,
   };
 }
