@@ -2,12 +2,10 @@ import React, { useEffect, useRef, useState, useContext } from 'react';
 import Icon from 'react-native-easy-icon';
 import {
   FlatList,
-  ScrollView,
   StyleSheet,
   Switch,
   Text,
   TextInput,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import Popup from 'reactjs-popup';
@@ -23,12 +21,10 @@ import {
   // updateSearchListInputItem,
   updateListInputItem,
   updateStringInputItems,
-  updateAppliedFilters,
   addOperationInputItem,
   updateOperationInputItem,
   addListInputItems,
   getPrincipalWorkspaceDetails,
-  clearAppliedFilter,
   getAppliedFilters,
   useLazyGetAllStatesQuery,
   useLazyCollectionListQuery,
@@ -47,11 +43,11 @@ import {
   textInputValidate,
 } from '@zonofi/shared';
 import { SmartFilterAccordion } from '../smart-filter-accordian/smart-filter-accordian';
-import { Button } from '../button/button';
-import { SmartFilterSearchBar } from '../smart-filter-search-bar/smart-filter-search-bar';
 import { SmartFilterCheckListItem } from '../smart-filter-check-list-item/smart-filter-check-list-item';
 import { Z_SVGS } from '../assets';
 import { getConfigValue } from '@zonofi/common';
+import { Button } from '@mui/material';
+import './smart-filter.scss';
 
 interface SmartFilterProps {
   listInputItemOptions?: ListInputItemOptions[];
@@ -499,37 +495,31 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                     id: 'MAPPED',
                     value: 'Mapped',
                     selected: false,
-                 
                   },
                   {
                     id: 'UNMAPPED',
                     value: 'Unmapped',
                     selected: false,
-                  
                   },
                   {
                     id: 'ORDER_CREATED',
                     value: 'Order created',
                     selected: false,
-                  
                   },
                   {
                     id: 'ORDER_SUBMITTED',
                     value: 'Order submitted',
                     selected: false,
-                  
                   },
                   {
                     id: 'LOCKED',
                     value: 'Locked ',
                     selected: false,
-                  
                   },
                   {
                     id: 'PRODUCT_NOT_FOUND',
                     value: 'product not found',
                     selected: false,
-                  
                   },
                 ],
               })
@@ -976,31 +966,29 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   const ref = useRef() as any;
 
   return (
-    <TouchableOpacity activeOpacity={1}>
+    <div>
       <Popup
         ref={ref}
         trigger={
-          <View
-            style={[
-              styles.filterButton,
+          <div
+            className="filter-button"
+            style={
               highlight
                 ? theme.filterButton.selected
                 : baseColor
                 ? { backgroundColor: baseColor, borderColor: baseColor }
-                : theme.filterButton.unselected,
-            ]}
+                : theme.filterButton.unselected
+            }
           >
-            {icon ?? (
-              <CustomSvg
-                svg={Z_SVGS.FilterNew}
-                height={iconSize}
-                width={iconSize}
-                colors={{
-                  fill: highlight ? theme.filter.highlight : theme.filter.text,
-                }}
-              />
-            )}
-          </View>
+            <CustomSvg
+              svg={Z_SVGS.FilterNew}
+              height={iconSize}
+              width={iconSize}
+              colors={{
+                fill: highlight ? theme.filter.highlight : theme.filter.text,
+              }}
+            />
+          </div>
         }
         on={['click']}
         position={['bottom left', 'bottom right']}
@@ -1022,99 +1010,46 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
           boxShadow: '0px 2px 4px #00000014',
         }}
       >
-        <View
-          style={[
-            styles.container,
-            {
-              backgroundColor: theme.enableEdit
-                ? 'rgb(52, 53, 62)'
-                : theme.primary,
-              borderColor: theme.enableEdit ? 'transparent' : '#C9CCD680',
-            },
-          ]}
-        >
-          {!_.isEmpty(storeFilterInputs?.booleanInputItem) &&
-            getBooleanInputItem()}
-          <View
-            style={{
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              paddingHorizontal: 8,
-            }}
-          >
-            <Text
-              style={[
-                styles.semiBoldText,
-                {
-                  fontSize: 14,
-                  color: theme.text.primary,
-                  fontFamily: theme.fontConfig.bold.fontFamily,
-                },
-              ]}
+        <div className="filter-container">
+          <div className="header-row">
+            <span
+              className="title"
+              style={{ ...theme.fontConfig.bold, color: theme.text.primary }}
             >
               FILTERS
-            </Text>
-            <TouchableOpacity
-              disabled={Object.keys(appliedFilters)?.length === 0}
-              onPress={() => {
-                dispatch(clearAppliedFilter());
-                ref?.current?.close();
+            </span>
+            <span
+              style={{ ...theme.fontConfig.bold, color: theme.filter.tick }}
+            >
+              Clear Filter
+            </span>
+          </div>
+          <div className="scrollable-container">
+            <SmartFilterAccordion list={accordionList()} />
+          </div>
+          <div className="apply-filter-container">
+            <Button
+              variant="contained"
+              sx={{
+                background:
+                  'linear-gradient(45deg, rgb(52, 167, 232), rgb(119, 196, 240))',
+                color: 'white',
+                borderRadius: '4px',
+                '&:hover': {
+                  background:
+                    'linear-gradient(45deg, rgb(52, 167, 232), rgb(119, 196, 240))',
+                  opacity: 0.9,
+                },
+                textTransform: 'capitalize',
+                ...theme.fontConfig.semiBold,
               }}
             >
-              <Text
-                style={{
-                  fontSize: 14,
-                  fontFamily: theme.fontConfig.bold.fontFamily,
-                  color:
-                    Object.keys(appliedFilters)?.length > 0
-                      ? theme.filter.tick
-                      : theme.addToCart.backGround,
-                }}
-              >
-                Clear Filter
-              </Text>
-            </TouchableOpacity>
-          </View>
-          <ScrollView
-            ref={scrollViewRef}
-            showsVerticalScrollIndicator={true}
-            style={{
-              height: 'auto',
-              maxHeight: 450,
-              paddingTop: 10,
-              flexDirection: 'column',
-            }}
-          >
-            <SmartFilterAccordion list={accordionList()} />
-          </ScrollView>
-          <View
-            style={{
-              paddingHorizontal: 8,
-              paddingTop: 15,
-              justifyContent: 'center',
-            }}
-          >
-            <Button
-              variant="gradient"
-              gradientColors={Object.values(theme.gradientButton)}
-              text={'Apply Filter'}
-              style={styles.button}
-              textStyle={[
-                styles.buttonText,
-                {
-                  fontFamily: theme.fontConfig.semiBold.fontFamily,
-                },
-              ]}
-              onPress={() => {
-                dispatch(updateAppliedFilters());
-                ref?.current?.close();
-              }}
-            />
-          </View>
-        </View>
+              Apply Filter
+            </Button>
+          </div>
+        </div>
       </Popup>
-    </TouchableOpacity>
+    </div>
   );
 };
 
