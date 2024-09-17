@@ -93,6 +93,7 @@ export interface Invoice {
   description?: string;
   refOrderNumbers?: string[];
   orderIds?: number[];
+  orderId: number;
 }
 
 export interface InvoiceDetailsRequest {
