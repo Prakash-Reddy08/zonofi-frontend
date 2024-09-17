@@ -1,18 +1,15 @@
-import { Ref, forwardRef, useMemo, useRef, useState } from 'react';
+import { Ref, forwardRef, useMemo, useState } from 'react';
 import { FlatList, TouchableOpacity, View } from 'react-native';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import {
-  ACTUAL_WIDTH,
-  AnimatedTextInput,
-  AnimatedTextInputRef,
   BottomSheetModalWrapper,
   colors,
   Divider,
   globalStyles,
-  GradientButton,
+  InstructionListComp,
   MODAL_TYPES,
+  PriceInstructionComponent,
   Strings,
-  Switch,
   Text,
 } from '@zonofi/zono-app';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -104,84 +101,11 @@ export const PriceListConfigModal = forwardRef(
     const statusBarHeight = insets.top;
     const activeOffsetY = [-300, 300];
 
-    const inputRef = useRef<AnimatedTextInputRef>(null);
-    const sendPricePoints = useMemo(() => ['54%'], []);
+    const sendPricePoints = useMemo(() => ['74%'], []);
     const instructionPoints = useMemo(() => ['94%'], []);
 
     const [selectedItem, setSelectedItem] = useState<InstructionsOptions>();
 
-    const InstructionComp = ({ item, index }) => {
-      return (
-        <TouchableOpacity
-          activeOpacity={0.7}
-          style={[
-            globalStyles.mH16,
-            index === 0 && globalStyles.borderRdTop12,
-            index === instructionsOptions.length - 1 &&
-              globalStyles.borderRdBottom12,
-            {
-              backgroundColor: colors['lightTheme'].white,
-            },
-          ]}
-          onPress={() => setSelectedItem(item)}
-        >
-          <View
-            style={[
-              globalStyles.flexRow,
-              globalStyles.pV16,
-              globalStyles.pL16,
-              { paddingRight: 40 },
-            ]}
-          >
-            <View
-              style={[
-                globalStyles.height20,
-                globalStyles.borderRd100,
-                globalStyles.borderWidth1plus,
-                globalStyles.alCentJcCenter,
-                {
-                  width: 20,
-                  borderColor:
-                    selectedItem?.value === item?.value
-                      ? colors['lightTheme'].secondaryBlack
-                      : colors['lightTheme'].textSecondaryGRey,
-                },
-              ]}
-            >
-              {selectedItem?.value === item?.value && (
-                <View
-                  style={[
-                    globalStyles.borderRd100,
-                    {
-                      height: 13,
-                      width: 13,
-                      backgroundColor: colors['lightTheme'].secondaryBlack,
-                    },
-                  ]}
-                />
-              )}
-            </View>
-            <Text
-              style={[
-                globalStyles.mL8,
-                globalStyles.ttHovesRegular14,
-                { color: colors['lightTheme'].secondaryBlack },
-              ]}
-            >
-              {item.label}
-            </Text>
-          </View>
-          {index !== instructionsOptions.length - 1 && (
-            <Divider
-              style={[
-                globalStyles.divider,
-                { backgroundColor: colors['lightTheme'].cloudedPearl },
-              ]}
-            />
-          )}
-        </TouchableOpacity>
-      );
-    };
     return (
       <BottomSheetModalWrapper
         ref={ref}
@@ -265,113 +189,31 @@ export const PriceListConfigModal = forwardRef(
           />
 
           {modalType === MODAL_TYPES.SEND_PRICE ? (
-            <View style={[globalStyles.p16]}>
-              <View
-                style={[
-                  globalStyles.flexRowAlCenterJcSpaceBetn,
-                  globalStyles.mB10,
-                ]}
-              >
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium14,
-                    { color: colors['lightTheme'].secondaryBlack },
-                  ]}
-                >
-                  {'Instructions to the Buyer'}
-                </Text>
-
-                <TouchableOpacity
-                  activeOpacity={0.7}
-                  onPress={onSelectInstruction}
-                >
-                  <Text
-                    style={[
-                      globalStyles.ttHovesMedium14,
-                      { color: colors['lightTheme'].brandiesBlue },
-                    ]}
-                  >
-                    {'Select Instructions'}
-                  </Text>
-                </TouchableOpacity>
-              </View>
-
-              <AnimatedTextInput
-                ref={inputRef}
-                value={inputValue}
-                label={` Enter instructions `}
-                onChangeText={(text) => {
-                  onChangeText(text);
-                }}
-                containerStyle={[
-                  globalStyles.width100,
-                  globalStyles.mB4,
-                  globalStyles.alignSelfCenter,
-                  globalStyles.height155,
-                  { backgroundColor: colors['lightTheme'].white },
-                ]}
-                textInputheight={155}
-                multiline={true}
-                labelText={globalStyles.ttHovesMedium14.fontFamily}
-                bordercolor={colors['lightTheme'].textSecondary}
-                labeltextColor={colors['lightTheme'].ashGray}
-                textFontStyle={globalStyles.ttHovesMedium16}
-              />
-
-              <View
-                style={[
-                  globalStyles.flexRowAlCenterJcSpaceBetn,
-                  globalStyles.p14,
-                  globalStyles.borderRd12,
-                  globalStyles.mT14,
-                  globalStyles.mB24,
-                  { backgroundColor: colors['lightTheme'].white },
-                ]}
-              >
-                <Text
-                  style={[
-                    globalStyles.ttHovesRegular14,
-                    {
-                      color: colors['lightTheme'].secondaryBlack,
-                      maxWidth: ACTUAL_WIDTH * 0.7,
-                    },
-                  ]}
-                >
-                  {`Select this if you want to`}
-                  <Text
-                    style={[
-                      globalStyles.ttHovesMedium14,
-                      { color: colors['lightTheme'].secondaryBlack },
-                    ]}
-                  >{` set an expiry date `}</Text>
-                  {`for the exclusive prices.`}
-                </Text>
-
-                <Switch value={isEnabled} onValueChange={onValueChange} />
-              </View>
-
-              <GradientButton
-                onPress={onSendPriceList}
-                text={Strings.SEND_PRICE_LIST}
-                gradientColor={Object.values(
-                  colors['lightTheme'].secondaryGradient
-                )}
-                disabled={false}
-                isLoading={false}
-              />
-            </View>
+            <PriceInstructionComponent
+              onSelectInstruction={onSelectInstruction}
+              inputValue={inputValue}
+              onChangeText={(text) => {
+                onChangeText(text);
+              }}
+              isEnabled={isEnabled}
+              onValueChange={onValueChange}
+              onSendPriceList={onSendPriceList}
+            />
           ) : (
-            <>
-              <FlatList
-                data={instructionsOptions}
-                keyExtractor={(_, index) => `${index}`}
-                renderItem={({ item, index }) => (
-                  <InstructionComp item={item} index={index} />
-                )}
-                showsVerticalScrollIndicator={false}
-                contentContainerStyle={[globalStyles.mT14]}
-              />
-            </>
+            <FlatList
+              data={instructionsOptions}
+              keyExtractor={(_, index) => `${index}`}
+              renderItem={({ item, index }) => (
+                <InstructionListComp
+                  item={item}
+                  index={index}
+                  onItemSelect={(item) => setSelectedItem(item)}
+                  selectedItem={selectedItem}
+                />
+              )}
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={[globalStyles.mT14]}
+            />
           )}
         </BottomSheetView>
       </BottomSheetModalWrapper>
