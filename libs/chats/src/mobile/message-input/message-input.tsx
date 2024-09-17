@@ -19,8 +19,12 @@ import { theme } from '@zonofi/common';
 import { FilePreview } from './file-preview';
 import { useAppSelector, getCurrentChannelId } from '@zonofi/seller-rtk-store';
 
-export const MessageInput: React.FC<MessageInputProps> = ({ hidden }) => {
-  const channelId = useAppSelector(getCurrentChannelId);
+export const MessageInput: React.FC<MessageInputProps> = ({
+  hidden,
+  channelId: subChannelId,
+}) => {
+  const channel = useAppSelector(getCurrentChannelId);
+  const channelId = subChannelId || channel;
 
   const {
     disabled,
