@@ -15,9 +15,10 @@ import {
   DateFilter,
 } from '@zonofi/shared';
 import moment from 'moment';
+import { ReportType } from '../../model';
 
 interface IReportDownloadHookProps {
-  reportType: string;
+  reportType: ReportType;
   dateSelectionRange: DateSelectionRange;
 }
 interface ReportDownloadHookReturnInterface {
@@ -50,7 +51,8 @@ export function useReportDownloadHook(
     getPrincipalWorkspaceDetails
   ).sellerId;
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+  const getSelectedIds = (key: string) =>
+    getSelectedFilterIds(appliedFilters, key);
   const popupRef = useRef() as any;
   const [popup, setPopup] = useState(false);
 
@@ -119,8 +121,8 @@ export function useReportDownloadHook(
       sellerWorkspaceId,
     };
     switch (reportType) {
-      case 'CFA':
-      case 'Customer':
+      case ReportType.CFA_ORDER_REPORT:
+      case ReportType.CUSTOMER_ORDER_REPORT:
         downloadCfaReports({
           ...commomParams,
           ...(loggedInUserType === 'principal'
@@ -133,7 +135,7 @@ export function useReportDownloadHook(
               }),
         });
         break;
-      case 'Order':
+      case ReportType.ORDER_REPORT:
         orderReportDownload({
           body: {
             ...commomParams,
