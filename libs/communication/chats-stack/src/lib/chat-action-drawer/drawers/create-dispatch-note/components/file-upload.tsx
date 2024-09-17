@@ -75,25 +75,28 @@ const FileUpload = () => {
                 {fileError}{' '}
               </span>
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column' }}>
-                {getString({
-                  text: uploadedFile?.name || '',
-                  fontSize: '12px',
-                  fontStyle: 'semibold',
-                  marginBottom: '0px',
-                  marginTop: '0px',
-                })}
-                <span
-                  style={{
-                    ...theme.fontConfig.regular,
-                    fontSize: '10px',
-                    color: '#808285',
-                  }}
-                >
-                  {selectedType}•{' '}
-                  {uploadedFile?.type.split('/')[1].toUpperCase()} •{' '}
-                  {fileSize.size + fileSize.unit}
-                </span>
+              <div>
+                {getImageIcon(SHARED_SVGS.UploadIcon)}
+                <div style={{ display: 'flex', flexDirection: 'column' }}>
+                  {getString({
+                    text: uploadedFile?.name || '',
+                    fontSize: '12px',
+                    fontStyle: 'semibold',
+                    marginBottom: '0px',
+                    marginTop: '0px',
+                  })}
+                  <span
+                    style={{
+                      ...theme.fontConfig.regular,
+                      fontSize: '10px',
+                      color: '#808285',
+                    }}
+                  >
+                    {selectedType}•{' '}
+                    {uploadedFile?.type.split('/')[1].toUpperCase()} •{' '}
+                    {fileSize.size + fileSize.unit}
+                  </span>
+                </div>
               </div>
             )}
             <COMMS_SVGS.CloseCross

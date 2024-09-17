@@ -1,9 +1,11 @@
 import React from 'react';
 import getString from '../getString';
-import DropDown from '../drop-down';
 import { SwitchComponent } from '@zonofi/ui-components';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { DispatchNoteState } from '../../index';
+import useReference from '../../hooks/use-reference';
+import SelectOrder from '../select-order';
+import SelectInvoice from '../select-invoice';
 
 const getImageIcon = (src: string, marginLeft?: string, size?: string) => {
   return (
@@ -25,6 +27,16 @@ interface ReferenceProps {
 const Reference = (props: ReferenceProps) => {
   const { dispatchNoteData, onChange } = props;
   const [showReference, setReference] = React.useState(false);
+
+  const {
+    getInvoice,
+    invoiceOption,
+    invoiceResponse,
+    orderOption,
+    getOrder,
+    fetchOrdersResponse,
+  } = useReference();
+
   return (
     <div className="dispatch-note-from">
       <div
@@ -55,17 +67,23 @@ const Reference = (props: ReferenceProps) => {
             text: 'Please select the order number and invoice number for this dispatch.',
             fontSize: '12px',
           })}
-          <DropDown
+          <SelectOrder
+            optionList={orderOption}
+            isLoading={fetchOrdersResponse.isLoading}
             value={dispatchNoteData.selectedOrder}
             placeholder="Select order"
+            onOpenDropDown={() => getOrder()}
             onChange={(e) => onChange('selectedOrder', e)}
             startAdornment={getImageIcon(SHARED_SVGS.Order, '0px', '28px')}
           />
           <div style={{ marginTop: '12px' }} />
-          <DropDown
+          <SelectInvoice
+            optionList={invoiceOption}
+            isLoading={invoiceResponse.isLoading}
             value={dispatchNoteData.selectedInvoice}
+            placeholder="Select order"
+            onOpenDropDown={() => getInvoice()}
             onChange={(e) => onChange('selectedInvoice', e)}
-            placeholder="Select invoice"
             startAdornment={getImageIcon(SHARED_SVGS.Invoice, '0px', '28px')}
           />
         </>

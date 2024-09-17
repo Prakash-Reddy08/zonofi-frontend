@@ -24,7 +24,7 @@ export interface DispatchNoteState {
   fullAddress: string;
   customerMaster: boolean;
   deliveryTerms: string;
-  selectedOrder: string[];
+  selectedOrder: string;
   selectedInvoice: string[];
 }
 
@@ -42,7 +42,7 @@ const dispatchNoteInitialState: DispatchNoteState = {
   fullAddress: '',
   customerMaster: false,
   deliveryTerms: '',
-  selectedOrder: [],
+  selectedOrder: '',
   selectedInvoice: [],
 };
 
