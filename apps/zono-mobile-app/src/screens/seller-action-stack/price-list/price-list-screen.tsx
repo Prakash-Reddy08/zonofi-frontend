@@ -161,6 +161,10 @@ export const PriceListScreen: React.FC<
         }}
         onSelectInstruction={() => setModalType(MODAL_TYPES.SELECT_INSTRUCTION)}
         modalType={modalType}
+        onDone={(item) => {
+          setInputVal(item.label);
+          setModalType(MODAL_TYPES.SEND_PRICE);
+        }}
       />
     </View>
   );

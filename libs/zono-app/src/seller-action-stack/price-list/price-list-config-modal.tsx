@@ -16,8 +16,7 @@ import {
   Text,
 } from '@zonofi/zono-app';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Icon from 'react-native-easy-icon';
-import { AnimatedRadioButton } from '../../common/animated-radio-button';
+import { isEmpty } from 'lodash';
 
 interface PriceListConfigModalProps {
   onBackdropPress: () => void;
@@ -29,9 +28,14 @@ interface PriceListConfigModalProps {
   onClose: () => void;
   onSelectInstruction: () => void;
   modalType: string;
+  onDone: (item: InstructionsOptions) => void;
+}
+interface InstructionsOptions {
+  value: number;
+  label: string;
 }
 
-const instructionsOptions = [
+const instructionsOptions: InstructionsOptions[] = [
   {
     value: 0,
     label:
@@ -93,6 +97,7 @@ export const PriceListConfigModal = forwardRef(
       onClose,
       onSelectInstruction,
       modalType,
+      onDone,
     } = props;
 
     const insets = useSafeAreaInsets();
@@ -103,7 +108,8 @@ export const PriceListConfigModal = forwardRef(
     const sendPricePoints = useMemo(() => ['54%'], []);
     const instructionPoints = useMemo(() => ['94%'], []);
 
-    const [checked, setIsChecked] = useState(false);
+    const [selectedItem, setSelectedItem] = useState<InstructionsOptions>();
+
     const InstructionComp = ({ item, index }) => {
       return (
         <TouchableOpacity
@@ -117,6 +123,7 @@ export const PriceListConfigModal = forwardRef(
               backgroundColor: colors['lightTheme'].white,
             },
           ]}
+          onPress={() => setSelectedItem(item)}
         >
           <View
             style={[
@@ -134,20 +141,25 @@ export const PriceListConfigModal = forwardRef(
                 globalStyles.alCentJcCenter,
                 {
                   width: 20,
-                  borderColor: colors['lightTheme'].textSecondaryGRey,
+                  borderColor:
+                    selectedItem?.value === item?.value
+                      ? colors['lightTheme'].secondaryBlack
+                      : colors['lightTheme'].textSecondaryGRey,
                 },
               ]}
             >
-              <View
-                style={[
-                  globalStyles.borderRd100,
-                  {
-                    height: 13,
-                    width: 13,
-                    backgroundColor: colors['lightTheme'].textSecondaryGRey,
-                  },
-                ]}
-              />
+              {selectedItem?.value === item?.value && (
+                <View
+                  style={[
+                    globalStyles.borderRd100,
+                    {
+                      height: 13,
+                      width: 13,
+                      backgroundColor: colors['lightTheme'].secondaryBlack,
+                    },
+                  ]}
+                />
+              )}
             </View>
             <Text
               style={[
@@ -228,18 +240,22 @@ export const PriceListConfigModal = forwardRef(
               </Text>
             </View>
 
-            {modalType === MODAL_TYPES.SELECT_INSTRUCTION && (
-              <TouchableOpacity onPress={onClose} activeOpacity={0.7}>
-                <Text
-                  style={[
-                    globalStyles.ttHovesDemiBold16,
-                    { color: colors['lightTheme'].brandiesBlue },
-                  ]}
+            {modalType === MODAL_TYPES.SELECT_INSTRUCTION &&
+              !isEmpty(selectedItem) && (
+                <TouchableOpacity
+                  onPress={() => onDone(selectedItem)}
+                  activeOpacity={0.7}
                 >
-                  {Strings.DONE}
-                </Text>
-              </TouchableOpacity>
-            )}
+                  <Text
+                    style={[
+                      globalStyles.ttHovesDemiBold16,
+                      { color: colors['lightTheme'].brandiesBlue },
+                    ]}
+                  >
+                    {Strings.DONE}
+                  </Text>
+                </TouchableOpacity>
+              )}
           </View>
           <Divider
             style={[
