@@ -101,7 +101,7 @@ export const PriceListConfigModal = forwardRef(
     const statusBarHeight = insets.top;
     const activeOffsetY = [-300, 300];
 
-    const sendPricePoints = useMemo(() => ['74%'], []);
+    const sendPricePoints = useMemo(() => ['62%'], []);
     const instructionPoints = useMemo(() => ['94%'], []);
 
     const [selectedItem, setSelectedItem] = useState<InstructionsOptions>();

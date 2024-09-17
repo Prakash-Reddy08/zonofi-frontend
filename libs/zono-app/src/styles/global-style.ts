@@ -970,6 +970,10 @@ export const globalStyles = StyleSheet.create({
     borderTopLeftRadius: 8,
     borderBottomLeftRadius: 8,
   },
+  borderRdRight8: {
+    borderTopRightRadius: 8,
+    borderBottomRightRadius: 8,
+  },
   borderRdTop12: {
     borderTopLeftRadius: 12,
     borderTopRightRadius: 12,
@@ -1314,6 +1318,9 @@ export const globalStyles = StyleSheet.create({
   },
   height100: {
     height: '100%',
+  },
+  width1: {
+    width: 1,
   },
   width2: {
     width: 2,

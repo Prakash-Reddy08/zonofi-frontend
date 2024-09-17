@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import {
   ACTUAL_WIDTH,
@@ -8,9 +8,13 @@ import {
   globalStyles,
   GradientButton,
   Strings,
+  SVGS,
   Switch,
   Text,
 } from '@zonofi/zono-app';
+import { DatePickerModal } from 'react-native-paper-dates';
+import moment from 'moment';
+import Icon from 'react-native-easy-icon';
 
 interface PriceInstructionComponentProps {
   onSelectInstruction: () => void;
@@ -32,6 +36,21 @@ export const PriceInstructionComponent: React.FC<
   onSendPriceList,
 }) => {
   const inputRef = useRef<AnimatedTextInputRef>(null);
+
+  const [date, setDate] = useState(undefined);
+  const [open, setOpen] = useState(false);
+
+  const onDismissSingle = useCallback(() => {
+    setOpen(false);
+  }, [setOpen]);
+
+  const onConfirmSingle = useCallback(
+    (params: { date: Date }) => {
+      setOpen(false);
+      setDate(params.date);
+    },
+    [setOpen, setDate]
+  );
 
   return (
     <View style={[globalStyles.p16]}>
@@ -86,12 +105,11 @@ export const PriceInstructionComponent: React.FC<
           globalStyles.borderRd12,
           globalStyles.mT14,
           globalStyles.mB24,
+          globalStyles.p14,
           { backgroundColor: colors['lightTheme'].white },
         ]}
       >
-        <View
-          style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.p14]}
-        >
+        <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
           <Text
             style={[
               globalStyles.ttHovesRegular14,
@@ -113,13 +131,95 @@ export const PriceInstructionComponent: React.FC<
 
           <Switch value={isEnabled} onValueChange={onValueChange} />
         </View>
+
+        {isEnabled && (
+          <View
+            style={[
+              globalStyles.mT16,
+              globalStyles.borderWidth1,
+              globalStyles.borderRd8,
+              globalStyles.flexRow,
+              { borderColor: colors['lightTheme'].textSecondary },
+            ]}
+          >
+            <TouchableOpacity
+              activeOpacity={0.7}
+              style={[
+                globalStyles.pV16,
+                globalStyles.pH12,
+                globalStyles.flexRowAlCenterJcSpaceBetn,
+                { width: ACTUAL_WIDTH * 0.28 },
+              ]}
+              onPress={() => setOpen(true)}
+            >
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium16,
+                  { color: colors['lightTheme'].secondaryBlack },
+                ]}
+              >
+                {'Date'}
+              </Text>
+              <Icon
+                type={'antdesign'}
+                name={'caretdown'}
+                size={10}
+                color={colors['lightTheme'].secondaryBlack}
+              />
+            </TouchableOpacity>
+            <View
+              style={[
+                globalStyles.pV16,
+                globalStyles.width1,
+                {
+                  backgroundColor: colors['lightTheme'].textSecondary,
+                },
+              ]}
+            />
+
+            <View
+              style={[
+                globalStyles.flexRowAlCenterJcSpaceBetn,
+                globalStyles.pL4,
+                globalStyles.pR12,
+                { width: ACTUAL_WIDTH * 0.56 },
+              ]}
+            >
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium16,
+                  {
+                    color: colors['lightTheme'].secondaryBlack,
+                  },
+                ]}
+              >
+                {`  ${Strings.X.replace(
+                  'X',
+                  `${moment(date).format('DD MMMM YYYY')}`
+                )}`}
+              </Text>
+              <SVGS.CalendarIcon />
+            </View>
+          </View>
+        )}
       </View>
+
       <GradientButton
         onPress={onSendPriceList}
         text={Strings.SEND_PRICE_LIST}
         gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
         disabled={false}
         isLoading={false}
+      />
+
+      <DatePickerModal
+        locale="en"
+        mode="single"
+        visible={open}
+        onDismiss={onDismissSingle}
+        date={date}
+        onConfirm={onConfirmSingle}
+        saveLabel="apply"
       />
     </View>
   );
