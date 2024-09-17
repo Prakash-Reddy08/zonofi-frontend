@@ -109,7 +109,7 @@ export const reportsApi = Api.injectEndpoints({
       }),
     }),
     receivedOrdersReport: builder.mutation<
-      ReceivedOrdersReportResponse[],
+      { data: ReceivedOrdersReportResponse[]; updatedAt: string },
       ReceivedOrdersReportRequest
     >({
       query(arg) {
@@ -123,7 +123,10 @@ export const reportsApi = Api.injectEndpoints({
         data: ReceivedOrdersReportResponse[];
         updatedAt: string;
       }) => {
-        return response?.data;
+        return {
+          data: response?.data,
+          updatedAt: response?.updatedAt,
+        };
       },
     }),
     dailyOrdersReport: builder.mutation<
@@ -187,7 +190,10 @@ export const reportsApi = Api.injectEndpoints({
       },
     }),
     topProductsByQuantitySold: builder.mutation<
-      ProductsByQuantitySoldResponse[],
+      {
+        data: ProductsByQuantitySoldResponse[];
+        updatedAt: string;
+      },
       ProductsByQuantitySoldRequest
     >({
       query(arg) {
@@ -197,8 +203,14 @@ export const reportsApi = Api.injectEndpoints({
           body: arg,
         };
       },
-      transformResponse(response: { data: ProductsByQuantitySoldResponse[] }) {
-        return response?.data;
+      transformResponse(response: {
+        data: ProductsByQuantitySoldResponse[];
+        updatedAt: string;
+      }) {
+        return {
+          data: response?.data,
+          updatedAt: response?.updatedAt,
+        };
       },
     }),
     bottomProductsByQuantitySold: builder.mutation<
