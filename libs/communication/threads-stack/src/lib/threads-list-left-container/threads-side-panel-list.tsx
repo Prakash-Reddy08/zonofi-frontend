@@ -7,18 +7,16 @@ import {
   getSelectedPrincipalAccount,
   getThreadTabNavigationValue,
   getUnreadMesssageCount,
-  getViewOpenThreadsState,
   getWorkspaceId,
-  updateCurrentChannel,
   upsertChannel,
   useAppSelector,
   useFilterCustomerThreadMutation,
   getUserData,
   Enquiry,
   getCurrentChannelId,
+  OrderAction,
   ChannelTypeEnum,
 } from '@zonofi/seller-rtk-store';
-import { orderTags } from './threads-side-panel-header';
 import { SHARED_SVGS, ThemeContext, globalStyles } from '@zonofi/shared';
 import { List } from '@mui/material';
 import _ from 'lodash';
@@ -29,11 +27,13 @@ import {
 
 interface ThreadsSidePanelListProps {
   selectedIds: string[];
+  orderTags: OrderAction[];
   isArchivedShow?: boolean;
 }
 
 export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
   selectedIds,
+  orderTags,
   isArchivedShow = false,
 }) => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -54,12 +54,11 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
   useEffect(() => {
     dispatch(upsertChannel(channelMetadata));
   }, [channelMetadata]);
-  const switchState = useAppSelector(getViewOpenThreadsState);
 
   const allThreads = Object.values(useAppSelector(getAllThreads));
   const threadTabNavigationValue = useAppSelector(getThreadTabNavigationValue);
 
-  const isUUID = (str) => {
+  const isUUID = (str: string) => {
     const uuidPattern =
       /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     return uuidPattern.test(str);
@@ -67,7 +66,6 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
   const threadData: any[] = useMemo(
     () =>
       allThreads
-        ?.filter((thread) => (switchState ? thread.isActive !== false : thread))
         ?.filter((thread) => thread.type === threadTabNavigationValue)
         .map((thread) => ({
           ...thread,
@@ -82,7 +80,7 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
             Number(b.latestMessageTimeToken || '0') -
             Number(a.latestMessageTimeToken || '0')
         ),
-    [allThreads, switchState, unReadMessagesCount]
+    [allThreads, unReadMessagesCount]
   );
 
   const getFilteredTagsData = (data: any[]) => {
@@ -155,10 +153,6 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
       : threadData;
 
   useEffect(() => {
-    if (switchState) dispatch(updateCurrentChannel(''));
-  }, [switchState]);
-
-  useEffect(() => {
     if (selectedIds?.some((x) => isUUID(x))) {
       fetchFilteredCustomerThread({
         inviteId: userData?.inviteId ?? '',
@@ -204,7 +198,12 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
         </div>
       ) : (
         data.map((tab, index) => (
-          <ThreadsTab key={tab.id} tab={tab} index={index} />
+          <ThreadsTab
+            key={tab.id}
+            tab={tab}
+            index={index}
+            orderTags={orderTags}
+          />
         ))
       )}
     </List>

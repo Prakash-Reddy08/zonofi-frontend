@@ -109,3 +109,8 @@ export interface MessageTagProps {
 export interface MessageBodyProps {
   text: string;
 }
+
+export interface ChannelUpdateMessageProps {
+  text: string;
+  updateTime: string;
+}

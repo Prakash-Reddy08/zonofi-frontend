@@ -16,6 +16,7 @@ export enum MessageType {
   ZOEY_INVOICE_REPORT = 'invoiceReport',
   LEDGER = 'ledger',
   CAMPAIGN = 'campaign',
+  CHANNEL_UPDATE = 'CU',
 }
 
 export const ImageFileExtentions = [

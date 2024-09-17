@@ -116,6 +116,12 @@ export const reportsApi = Api.injectEndpoints({
           body: arg,
         };
       },
+      transformResponse: (response: {
+        data: ReceivedOrdersReportResponse[];
+        updatedAt: string;
+      }) => {
+        return response?.data;
+      },
     }),
     dailyOrdersReport: builder.mutation<
       DailyOrdersReportResponse,
@@ -191,6 +197,9 @@ export const reportsApi = Api.injectEndpoints({
           body: arg,
         };
       },
+      transformResponse(response: {data: ProductsByQuantitySoldResponse[]}){
+        return response?.data;
+      }
     }),
     bottomProductsByQuantitySold: builder.mutation<
       ProductsByQuantitySoldResponse[],
@@ -203,6 +212,9 @@ export const reportsApi = Api.injectEndpoints({
           body: arg,
         };
       },
+      transformResponse(response: {data: ProductsByQuantitySoldResponse[]}){
+        return response?.data;
+      }
     }),
     zoaiReport: builder.mutation<ZoAiReportResponse, ZoAiReportRequest>({
       query(args) {
