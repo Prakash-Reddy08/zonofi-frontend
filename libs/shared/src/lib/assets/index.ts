@@ -130,7 +130,7 @@ import UncheckedBox from './svgs/unchecked_checkbox.svg';
 import CalendarIcon from './svgs/calendarIcon.svg';
 import TrashIcon from './svgs/trash_can.svg';
 import EditIcon from './svgs/edit-icon.svg';
-import {ReactComponent as EditIconComponent } from './svgs/edit-icon.svg';
+import { ReactComponent as EditIconComponent } from './svgs/edit-icon.svg';
 import CalendarFaded from './svgs/calender-faded.svg';
 import LockIcon from './svgs/lock.svg';
 import DownIcon from './svgs/down-icon.svg';
@@ -161,7 +161,7 @@ import InvoiceIcon from './svgs/invoices-icon.svg';
 import OrderIcon from './svgs/orders-icon.svg';
 import orderTagIcon from './svgs/orderTag-icon.svg';
 import { ReactComponent as TagIcon } from './svgs/orderTag-icon.svg';
-import iconInfo from './svgs/icon-info.svg'
+import iconInfo from './svgs/icon-info.svg';
 
 import { ReactComponent as CloseCross } from './svgs/close.svg';
 import handwritingFont from './svgs/thumbnails/thumbnail7083951586191850396.png';
@@ -204,13 +204,29 @@ import DownloadIcon from './svgs/icon-download.svg';
 import DocumentIcon from './svgs/document-icon.svg';
 import TrendingDown from './svgs/trending-down.svg';
 import ScheduleIcon from './svgs/schedule.svg';
-import{ ReactComponent as SchedulerIcon }from './svgs/scheduler.svg';
+import { ReactComponent as SchedulerIcon } from './svgs/scheduler.svg';
+import Assets from './svgs/assets.svg';
+import Weight from './svgs/weight.svg';
+import Truck from './svgs/truck.svg';
+import Steering from './svgs/steering.svg';
+import DriverIcon from './svgs/driver.svg';
+import City from './svgs/city.svg';
+import Pincode from './svgs/pincode.svg';
+import UploadIconBlue from './svgs/upload-icon-blue.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
 };
 
 export const SHARED_SVGS = {
+  UploadIconBlue: UploadIconBlue,
+  Pincode: Pincode,
+  CityIcon: City,
+  Truck: Truck,
+  Steering: Steering,
+  DriverIcon: DriverIcon,
+  Weight: Weight,
+  Assets: Assets,
   orderTagIcon: orderTagIcon,
   TagIcon: TagIcon,
   Download: DownLoad,
@@ -223,7 +239,7 @@ export const SHARED_SVGS = {
   DownIconComponent: DownIconComponent,
   CalendarFaded: CalendarFaded,
   EditIcon: EditIcon,
-  EditIconComponent: EditIconComponent, 
+  EditIconComponent: EditIconComponent,
   TrashIcon: TrashIcon,
   CalendarIcon: CalendarIcon,
   UncheckedBox: UncheckedBox,
@@ -409,5 +425,5 @@ export const SHARED_SVGS = {
   SchedulerIcon,
   DeactivateIcon,
   ExecuteIcon,
-  Notification
+  Notification,
 };
