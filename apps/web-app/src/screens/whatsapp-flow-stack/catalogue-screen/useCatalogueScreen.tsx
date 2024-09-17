@@ -13,6 +13,7 @@ import {
   useLazyListCartQuery,
   useLazyPriceListDetailsQuery,
 } from '@zonofi/zono-money-store';
+import { isNull } from 'lodash';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 
@@ -188,6 +189,11 @@ export const useCatalogueScreen = () => {
   }, [campaignId, getCampaignDetailsResponse]);
 
   const showPrice = useMemo(() => {
+    if (listData?.length !== 0) {
+      if (isNull(listData?.[0]?.pts)) {
+        return false;
+      }
+    }
     if (
       isPriceList ||
       (campaignId &&
@@ -197,7 +203,7 @@ export const useCatalogueScreen = () => {
       return true;
     }
     return false;
-  }, [isPriceList, campaignId, getCampaignDetailsResponse]);
+  }, [listData, isPriceList, campaignId, getCampaignDetailsResponse]);
 
   useEffect(() => {
     if (isPriceList && pricelistId) {
