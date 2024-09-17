@@ -77,6 +77,7 @@ export const OrderDetailsReportScreen: React.FC<
         reportHeadingLabel={'Order Report'}
         sortBy={sortBy}
         sortDirection={sortDirection}
+        pageSize={pageSize}
         calendar={{
           dateSelectionRange: dateSelectionRange,
           setDateSelectionRange: setDateSelectionRange,

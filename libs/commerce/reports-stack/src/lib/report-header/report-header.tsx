@@ -21,13 +21,13 @@ interface ReportHeaderProps {
   reportHeadingLabel: string;
   sortDirection?: string;
   sortBy?: string;
+  pageSize?: number;
   calendar: {
     open: boolean;
     setOpen: (state: boolean) => void;
     dateSelectionRange: { startDate: Date; endDate: Date };
     setDateSelectionRange: (val: { startDate: Date; endDate: Date }) => void;
   };
-
 }
 
 interface ReportDropDownProps {
@@ -46,6 +46,7 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
   calendar,
   sortDirection,
   sortBy,
+  pageSize,
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -59,7 +60,13 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
     openWeekList,
     setOpenWeekList,
     selectedDate,
-  } = useReportDownloadHook({ dateSelectionRange, reportType, sortDirection, sortBy });
+  } = useReportDownloadHook({
+    dateSelectionRange,
+    reportType,
+    sortDirection,
+    sortBy,
+    pageSize,
+  });
   const renderDropDown = (data: ReportDropDownProps) => {
     return (
       <CustomPopUp

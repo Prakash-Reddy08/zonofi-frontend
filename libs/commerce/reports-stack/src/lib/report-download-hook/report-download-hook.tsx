@@ -23,6 +23,7 @@ interface IReportDownloadHookProps {
   dateSelectionRange: DateSelectionRange;
   sortBy?: string;
   sortDirection?: string;
+  pageSize?: number;
 }
 interface ReportDownloadHookReturnInterface {
   popup: boolean;
@@ -47,7 +48,7 @@ interface SelectedDate {
 export function useReportDownloadHook(
   props: IReportDownloadHookProps
 ): ReportDownloadHookReturnInterface {
-  const { reportType, dateSelectionRange, sortBy, sortDirection } = props;
+  const { reportType, dateSelectionRange, sortBy, sortDirection, pageSize } = props;
   const [openWeekList, setOpenWeekList] = useState(false);
   const loggedInUserType = useGetLoggedInUserType();
   const sellerWorkspaceId = useAppSelector(
@@ -177,7 +178,7 @@ export function useReportDownloadHook(
               order: sortDirection,
             },
           ],
-          filters: [{ range: 2 }],
+          filters: [{ range: pageSize }],
         });
 
         break;

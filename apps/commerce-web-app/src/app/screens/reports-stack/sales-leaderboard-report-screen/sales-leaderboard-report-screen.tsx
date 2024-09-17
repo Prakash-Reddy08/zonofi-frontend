@@ -77,6 +77,7 @@ export const SalesLeaderboardReportScreen: React.FC<
         reportHeadingLabel={'Sales Leaderboard Report'}
         sortBy={sortBy}
         sortDirection={sortDirection}
+        pageSize={pageSize}
         calendar={{
           dateSelectionRange: dateSelectionRange,
           setDateSelectionRange: setDateSelectionRange,

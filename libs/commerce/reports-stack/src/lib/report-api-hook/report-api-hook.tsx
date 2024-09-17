@@ -7,7 +7,6 @@ import {
   useAppSelector,
   ColumnConfig,
   useSalesLeaderboardReportMutation,
-  TableKey,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, TogglePopUp, globalStyles } from '@zonofi/shared';
 import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
@@ -48,7 +47,7 @@ interface ReportApiHookReturnInterface {
   lastUpdatedAt: string;
   reportId?: string;
   summaryData: SummaryData[];
-  reportColumnConfig: any;
+  reportColumnConfig?: Record<any, ColumnConfig>;
 }
 
 interface IReportsAPIHookProps {
@@ -114,22 +113,32 @@ export function useReportsApiHook(
         return undefined;
     }
   };
+;
 
-  const getConfig = (key: TableKey) => {
-    return getConfigByTableKey(key);
-  };
+const cfaOrderReportColumnConfig = useAppSelector(
+  getConfigByTableKey('cfaOrderReport')
+);
+
+const orderReportColumnConfig = useAppSelector(
+  getConfigByTableKey('orderDetailsReport')
+);
+
+const salesLeaderboardColumnConfig = useAppSelector(
+  getConfigByTableKey('salesLeaderboardReport')
+);
+
 
   const getColumnConfig = () => {
     switch (reportType) {
       case ReportType.CFA_ORDER_REPORT:
       case ReportType.CUSTOMER_ORDER_REPORT:
-        return getConfig('cfaOrderReport');
+        return cfaOrderReportColumnConfig;
       case ReportType.ORDER_REPORT:
-        return getConfig('orderDetailsReport');
+        return orderReportColumnConfig;
       case ReportType.SALES_LEADERBOARD_REPORT:
-        return getConfig('salesLeaderboardReport');
+        return salesLeaderboardColumnConfig;
       default:
-        return getConfig('cfaOrderReport');
+        return cfaOrderReportColumnConfig;
     }
   };
 
