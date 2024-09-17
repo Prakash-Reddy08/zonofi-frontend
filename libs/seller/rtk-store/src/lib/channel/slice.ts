@@ -65,7 +65,7 @@ export interface CommsState {
   zoai: Record<string, ChannelDetails>;
   commonThreads: ChannelThread[];
   recentThreadSearchList: RecentThreadSearcList[];
-  customersThreadsMap: Record<string, string[]>;
+  customersIssueThreadsMap: Record<string, string[]>;
 }
 
 export const initialCommsState: CommsState = {
@@ -97,7 +97,7 @@ export const initialCommsState: CommsState = {
   zoai: {},
   commonThreads: [],
   recentThreadSearchList: [],
-  customersThreadsMap: {},
+  customersIssueThreadsMap: {},
 };
 
 export const commsSlice = createSlice({
@@ -248,13 +248,13 @@ export const commsSlice = createSlice({
 
         if (type === ChannelTypeEnum.ISSUETHREAD && !isEmpty(customerId)) {
           // Ensure the map is initialized for the customerId
-          if (!(customerId in state.customersThreadsMap)) {
-            state.customersThreadsMap[customerId] = [];
+          if (!(customerId in state.customersIssueThreadsMap)) {
+            state.customersIssueThreadsMap[customerId] = [];
           }
 
           // Add cId if it doesn't already exist
-          if (!state.customersThreadsMap[customerId].includes(cId)) {
-            state.customersThreadsMap[customerId].push(cId);
+          if (!state.customersIssueThreadsMap[customerId].includes(cId)) {
+            state.customersIssueThreadsMap[customerId].push(cId);
           }
         }
       }
@@ -505,4 +505,9 @@ export const getZoeyChannel = createSelector(
 export const getCommonThreads = createSelector(
   getCommsSliceState,
   (state) => state.commonThreads
+);
+
+export const getCustomerIssueThreadsMap = createSelector(
+  getCommsSliceState,
+  (state) => state.customersIssueThreadsMap
 );
