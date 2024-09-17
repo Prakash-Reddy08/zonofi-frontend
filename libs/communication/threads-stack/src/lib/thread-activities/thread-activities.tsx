@@ -1,31 +1,29 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 
-import { ThemeContext, globalStyles } from '@zonofi/shared';
+import { SHARED_SVGS, ThemeContext, globalStyles } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import {
   ChannelTypeEnum,
   closeChatActionDrawer,
-  getAllThreads,
   updateThreadTabNavigationValue,
   useAppSelector,
   dispatch,
   updateChatActionDrawer,
+  getCurrentChannel,
 } from '@zonofi/seller-rtk-store';
 import { ThreadsTab } from '../threads-list-left-container/threads-tab';
 import './styles.scss';
 import { ChatActionType } from '@zonofi/common';
+import { useGetIssueThreadsByCustomer } from '@zonofi/chats-common';
 interface ThreadActivitiesProps {}
 
 export const ThreadActivities: React.FC<ThreadActivitiesProps> = () => {
-  const allThreads = Object.values(useAppSelector(getAllThreads));
+  const channel = useAppSelector(getCurrentChannel);
   const { theme } = React.useContext(ThemeContext);
-  const nonArchivedIssueThreads = useMemo(
-    () =>
-      allThreads
-        ?.filter((thread) => thread?.type === ChannelTypeEnum.ISSUETHREAD)
-        ?.filter((x) => x?.isActive),
-    [allThreads]
-  );
+
+  const selectedCustomerIssueThread = useGetIssueThreadsByCustomer({
+    customerId: channel?.customerId ?? '',
+  })?.issueThreads;
 
   return (
     <div style={globalStyles.flexColumn}>
@@ -66,20 +64,44 @@ export const ThreadActivities: React.FC<ThreadActivitiesProps> = () => {
       </div>
 
       <div className="thread-activities-items-list-container">
-        <div className="thread-activities-items-ul">
-          {nonArchivedIssueThreads.map((tab, index) => (
+        {selectedCustomerIssueThread?.length > 0 ? (
+          selectedCustomerIssueThread.map((tab, index) => (
+            <div className="thread-activities-items-ul">
+              <div
+                onClick={() => {
+                  dispatch(
+                    updateThreadTabNavigationValue(ChannelTypeEnum.ISSUETHREAD)
+                  );
+                  dispatch(closeChatActionDrawer());
+                }}
+              >
+                <ThreadsTab key={tab.id} tab={tab as any} index={index} />
+              </div>
+            </div>
+          ))
+        ) : (
+          <div className="thread-activities-items-ul">
             <div
-              onClick={() => {
-                dispatch(
-                  updateThreadTabNavigationValue(ChannelTypeEnum.ISSUETHREAD)
-                );
-                dispatch(closeChatActionDrawer());
+              style={{
+                ...globalStyles.flexColAlCenterJcCenter,
+                ...globalStyles.displayFlex,
+                height: '85vh',
               }}
             >
-              <ThreadsTab key={tab.id} tab={tab as any} index={index} />
+              <img
+                src={SHARED_SVGS.NoProducts}
+                alt=""
+                style={{ width: 40, height: 40 }}
+              />
+              <h1
+                style={theme.fontConfig.regular}
+                className="comms-font-size-regular"
+              >
+                No Issue Thread Found.
+              </h1>
             </div>
-          ))}
-        </div>
+          </div>
+        )}
       </div>
     </div>
   );
