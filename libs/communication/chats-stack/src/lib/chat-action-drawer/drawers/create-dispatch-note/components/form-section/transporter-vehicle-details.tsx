@@ -6,7 +6,7 @@ import {
   ThemeContext,
 } from '@zonofi/shared';
 import { SwitchComponent } from '@zonofi/ui-components';
-import { DispatchNoteState } from '../../index';
+import { DispatchNoteState } from '../../create-dispatch-note';
 
 interface TransporterVehicleDetailsProps {
   dispatchNoteData: DispatchNoteState;
@@ -81,14 +81,7 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
 
   return (
     <div className="dispatch-note-from">
-      <div
-        style={{
-          display: 'flex',
-          gap: '10px',
-          alignItems: 'center',
-          marginBottom: '4px',
-        }}
-      >
+      <div className="dispatch-note-switch-title">
         <SwitchComponent
           checked={showTransporterVehicleDetails}
           onClick={() => {

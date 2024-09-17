@@ -2,7 +2,7 @@ import React from 'react';
 import getString from '../getString';
 import { SwitchComponent } from '@zonofi/ui-components';
 import { InputTextArea } from '@zonofi/ui-components';
-import { DispatchNoteState } from '../../index';
+import { DispatchNoteState } from '../../create-dispatch-note';
 
 interface TermsOfDeliveryProps {
   dispatchNoteData: DispatchNoteState;
@@ -13,14 +13,7 @@ const TermsOfDelivery = (props: TermsOfDeliveryProps) => {
   const [showTermsOfDelivery, setTermsOfDelivery] = React.useState(false);
   return (
     <div className="dispatch-note-from">
-      <div
-        style={{
-          display: 'flex',
-          gap: '10px',
-          alignItems: 'center',
-          marginBottom: '4px',
-        }}
-      >
+      <div className="dispatch-note-switch-title">
         <SwitchComponent
           checked={showTermsOfDelivery}
           onClick={() => {

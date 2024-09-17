@@ -1,7 +1,7 @@
 import React from 'react';
 import { ChatMobileLayout } from '../../../../chat-mobile-layout/chat-mobile-layout';
 import GetString from './getString';
-import { DispatchNoteState } from '../index';
+import { DispatchNoteState } from '../create-dispatch-note';
 import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 
 interface MobilePreviewProps {

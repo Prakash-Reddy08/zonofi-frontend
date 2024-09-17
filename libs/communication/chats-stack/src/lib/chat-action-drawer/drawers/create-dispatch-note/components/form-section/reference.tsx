@@ -2,7 +2,7 @@ import React from 'react';
 import getString from '../getString';
 import { SwitchComponent } from '@zonofi/ui-components';
 import { SHARED_SVGS } from '@zonofi/shared';
-import { DispatchNoteState } from '../../index';
+import { DispatchNoteState } from '../../create-dispatch-note';
 import useReference from '../../hooks/use-reference';
 import SelectOrder from '../select-order';
 import SelectInvoice from '../select-invoice';
