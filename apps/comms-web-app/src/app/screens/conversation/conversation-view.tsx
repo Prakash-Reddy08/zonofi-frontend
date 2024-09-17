@@ -58,7 +58,6 @@ import {
 import { Tooltip } from '@mui/material';
 import { Toast } from '@zonofi/seller-design-system';
 import './coonverstion-view.scss';
-import { Hoverable } from 'react-native-web-hover';
 
 interface ConversationProps {
   setDetailsDrawer: (val: boolean) => void;
