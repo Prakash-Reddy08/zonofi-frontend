@@ -42,6 +42,7 @@ import {
 } from '@mui/material';
 import { TostMsg } from '../reports-data-hook/reports-data-hook';
 import _ from 'lodash';
+import { ReportType } from '../../model';
 
 interface successModal {
   successMsg: string;
@@ -53,7 +54,7 @@ interface SchedulerDrawerProps {
   setDrawerOpen: React.Dispatch<React.SetStateAction<boolean>>;
   setViewSchedulersDrawerOpen: React.Dispatch<React.SetStateAction<boolean>>;
   drawerOpen: boolean;
-  reportType: string;
+  reportType: ReportType;
   reportId: string;
   selectedSchedule: Scheduler;
   setSuccessModal?: React.Dispatch<successModal>;
@@ -73,8 +74,8 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
   const { theme } = useContext(ThemeContext);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
-  const getSelectedName = (key) => getSelectedFilterValues(appliedFilters, key);
+  const getSelectedIds = (key: string) => getSelectedFilterIds(appliedFilters, key);
+  const getSelectedName = (key: string) => getSelectedFilterValues(appliedFilters, key);
   const [isSendCopy, setIsSendCopy] = useState(false);
   const [fetchTeamMembers] = useLazyGetChannelMembersSentInviteQuery();
   const teamMembers = useAppSelector(getTeamMembers);
@@ -503,7 +504,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
         {
           filter: 'isSeller',
           type: 'Include',
-          value: reportType === 'CFA' ? true : false,
+          value: reportType === ReportType.CFA_ORDER_REPORT ? true : false,
           name: [],
         },
         {
@@ -647,7 +648,8 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
           </div>
         ) : null}
 
-        {(!_.isEmpty(cfaNames) && reportType === 'CFA') || selectedCfa ? (
+        {(!_.isEmpty(cfaNames) && reportType === ReportType.CFA_ORDER_REPORT) ||
+        selectedCfa ? (
           <div
             style={{
               ...globalStyles.displayFlex,
@@ -720,7 +722,8 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
           </div>
         ) : null}
 
-        {(!_.isEmpty(customerNames) && reportType === 'Customer') ||
+        {(!_.isEmpty(customerNames) &&
+          reportType === ReportType.CUSTOMER_ORDER_REPORT) ||
         selectedCustomer ? (
           <div
             style={{
