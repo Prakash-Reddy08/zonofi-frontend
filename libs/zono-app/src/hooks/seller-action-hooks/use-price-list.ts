@@ -6,6 +6,7 @@ import {
   getCurrentChannel,
   getNewPricesListData,
   getPriceListSearchData,
+  getUserInviteId,
   getWorkspaceId,
   removeNewPriceData,
   updateNewPriceData,
@@ -24,6 +25,7 @@ export const usePriceList = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const priceListSearchData = useAppSelector(getPriceListSearchData);
   const newPricesListData = useAppSelector(getNewPricesListData);
+  const userInviteId = useAppSelector(getUserInviteId);
 
   const [selectAllProducts, setSelectAllProducts] = useState(false);
   const [priceListData, setPriceListData] = useState<PriceProductListItem[]>(
@@ -113,15 +115,28 @@ export const usePriceList = () => {
     navigation.canGoBack() && navigation.goBack();
   };
 
+  const onClosePress = (item: PriceProductListItem) => {
+    const updatedList = priceListData.filter(
+      (product) => product.productVariantId !== item.productVariantId
+    );
+
+    setPriceListData(updatedList);
+    dispatch(removeNewPriceData(item.productVariantId));
+  };
+
   return {
     channel,
     scrollViewRef,
     selectAllProducts,
+    priceListSearchData,
     setSelectAllProducts,
     priceListData,
     handleNewPriceChange,
     onSearchClick,
     newPricesListData,
     onBack,
+    workspaceId,
+    userInviteId,
+    onClosePress,
   };
 };
