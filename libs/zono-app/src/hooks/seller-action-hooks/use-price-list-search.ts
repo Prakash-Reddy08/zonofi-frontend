@@ -177,7 +177,7 @@ export const usePriceListSearch = () => {
       dispatch(
         updatePriceListSearchData(addProductsToPriceListAPIResponse.data)
       );
-      onBack();
+      navigation.goBack();
     }
   }, [addProductsToPriceListAPIResponse]);
 

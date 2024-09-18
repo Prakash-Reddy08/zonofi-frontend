@@ -84,6 +84,8 @@ export const usePriceList = (props: usePriceListProps) => {
         };
       });
       setPriceListData(newProducts);
+    } else {
+      onSearchClick();
     }
   }, [priceListSearchData]);
 
@@ -208,7 +210,6 @@ export const usePriceList = (props: usePriceListProps) => {
       },
     };
 
-    console.log('body---------<>>', body);
     publishBotMessage(
       //@ts-ignore
       workspaceId || channel?.sellerWorkspaceId,
