@@ -128,6 +128,10 @@ const salesLeaderboardColumnConfig = useAppSelector(
 );
 
 
+  const customerPerformanceReportColumnConfig = useAppSelector(
+    getConfigByTableKey('customerPerformanceReport')
+  );
+
   const getColumnConfig = () => {
     switch (reportType) {
       case ReportType.CFA_ORDER_REPORT:
@@ -135,6 +139,8 @@ const salesLeaderboardColumnConfig = useAppSelector(
         return cfaOrderReportColumnConfig;
       case ReportType.ORDER_REPORT:
         return orderReportColumnConfig;
+      case ReportType.CUSTOMER_PERFORMANCE_REPORT:
+        return customerPerformanceReportColumnConfig;
       case ReportType.SALES_LEADERBOARD_REPORT:
         return salesLeaderboardColumnConfig;
       default:
@@ -395,6 +401,61 @@ const salesLeaderboardColumnConfig = useAppSelector(
             value:
               Number(salesLeaderboardResponse?.data?.totalPaymentCollected) ??
               0,
+          },
+        ];      case ReportType.CUSTOMER_PERFORMANCE_REPORT:
+        return [
+          {
+            title: 'Total Orders',
+            value: 1000,
+            percentage: 0,
+          },
+          {
+            title: 'Total Order Value',
+            value: 1000,
+            percentage: 0,
+          },
+          {
+            title: 'Total Invoices',
+            value: 1000,
+            percentage: 0,
+          },
+          {
+            title: 'Total Invoices Value',
+            value: 1000,
+            percentage: 0,
+          },
+          {
+            title: 'Total Outstanding',
+            value: 1000,
+            percentage: 0,
+          },
+        ];
+      case ReportType.PRODUCT_PERFORMANCE_REPORT:
+        return [
+          {
+            title: 'Total SKUs',
+            value: 1000,
+            percentage: 0,
+          },
+          {
+            title: 'Total Orders',
+            value: 1000,
+            percentage: 0,
+          },
+          {
+            title: 'Total Quantity Sold',
+            value: 1000,
+            percentage: 0,
+          },
+          {
+            title: 'Total Sales Value',
+            value: 1000,
+            percentage: 0,
+          },
+          {
+            title: 'Avg Selling Price (ASP)',
+            value: 1000,
+            percentage: 0,
           },
         ];
       default:
