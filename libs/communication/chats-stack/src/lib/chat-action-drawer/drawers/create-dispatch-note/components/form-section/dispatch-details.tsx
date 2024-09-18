@@ -45,7 +45,7 @@ const DispatchDetails = (props: DispatchDetailsProps) => {
         fontStyle: 'semibold',
         marginTop: '0px',
       })}
-      <FileUpload />
+      <FileUpload {...props}/>
       {getString({
         text: 'Dispatch details',
         fontStyle: 'semibold',
