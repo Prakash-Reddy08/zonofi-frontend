@@ -945,5 +945,14 @@
   "PRODUCT_CATALOGUE": "Product Catalogue",
   "NO_PRODUCT": "No Products Found",
   "ADD_TO_PRICE": "Add to Price List",
-  "SEND_PRICE_LIST": "Send Price List"
+  "SEND_PRICE_LIST": "Send Price List",
+  "OPTIONAL_SETTINGS": "Optional settings",
+  "INSTRUCTIONS": "Instructions",
+  "INSTRUCTIONS_TO_BUYER": "Instructions to the Buyer",
+  "SELECT_INSTRUCTIONS": "Select Instructions",
+  "ENTER_INSTRUCTIONS": "Enter instructions",
+  "SELECT_THIS_PRODUCT": "Select this if you want to",
+  "SET_EXPIRY_DATE": "set an expiry date",
+  "EXCLUSIVE_PRICES": "for the exclusive prices.",
+  "DATE": "Date"
 }

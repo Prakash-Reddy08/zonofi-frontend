@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { FlatList, TouchableOpacity, View } from 'react-native';
 import {
   ACTUAL_WIDTH,
@@ -16,136 +16,41 @@ import {
   ZONOAPPROUTES,
   ErrorVariants,
 } from '@zonofi/zono-app';
+import {
+  dispatch,
+  removeNewPriceData,
+  showToast,
+  updateExpiryDate,
+  updateShowLoader,
+} from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
 import { SellerActionStackNavProps } from '../../../navigation';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import uuid from 'react-native-uuid';
-import moment from 'moment';
-import { usePublishMessage } from '@zonofi/chats-common';
-import {
-  dispatch,
-  showToast,
-  updateShowLoader,
-} from '@zonofi/seller-rtk-store';
 
 export const PriceListScreen: React.FC<
   SellerActionStackNavProps<'PriceListScreen'>
 > = ({ navigation }) => {
-  const {
-    channel,
-    scrollViewRef,
-    selectAllProducts,
-    setSelectAllProducts,
-    priceListData,
-    priceListSearchData,
-    handleNewPriceChange,
-    onSearchClick,
-    newPricesListData,
-    onBack,
-    workspaceId,
-    userInviteId,
-    onClosePress,
-  } = usePriceList();
+  const [inputValue, setInputValue] = useState('');
 
-  const priceListModalRef = useRef<BottomSheetModal>(null);
-
-  const onNextPress = () => {
-    priceListModalRef.current?.present();
-  };
-
-  const [isEnabled, setIsEnabled] = useState(false);
-  const [inputVal, setInputVal] = useState('');
-  const [modalType, setModalType] = useState(MODAL_TYPES.SEND_PRICE);
-
-  const [date, setDate] = useState<Date | undefined>(undefined);
-  const [open, setOpen] = useState(false);
-
-  const onDismissSingle = useCallback(() => {
-    setOpen(false);
-  }, [setOpen]);
-
-  const onConfirmSingle = useCallback(
-    (params: any) => {
-      setOpen(false);
-      setDate(params?.date);
-    },
-    [setOpen, setDate]
-  );
-
-  const { publishBotMessage } = usePublishMessage();
-
-  const onSendPriceList = () => {
-    dispatch(updateShowLoader(true));
-    let cfaIdsData: string[] = [];
-    if (priceListSearchData?.data?.priceList?.cfas?.length > 0) {
-      cfaIdsData = priceListSearchData?.data?.priceList?.cfas.map(
-        (item: any) => item.id
-      );
-    } else {
-      newPricesListData.forEach((item) => {
-        const cfaIds = item.cfas.map((cfa) => cfa.cfaId);
-        cfaIdsData = cfaIdsData.concat(cfaIds);
-      });
-    }
-    cfaIdsData = cfaIdsData.filter(
-      (item, index) => cfaIdsData.indexOf(item) === index
-    );
-
-    const newPriceListItems = newPricesListData.map((item) => {
-      const newItem = {
-        productVariantId: item?.productVariantId,
-        name: item?.name,
-        ptr: item?.ptr,
-        pts: item?.pts,
-        sku: item?.sku,
-      };
-      return newItem;
-    });
-
-    const body = {
-      type: 'send_price_list',
-      intent: 'price_list',
-      conversation: { id: uuid.v4() },
-      channelId: channel?.id,
-      inviteId: channel?.customerId,
-      workspaceId: workspaceId,
-      sellerInviteId: userInviteId,
-      text: 'send PriceList Request',
-      sendPriceListRequest: {
-        startDate: moment().format('YYYY-MM-DD'),
-        endDate: date ? date?.format('YYYY-MM -DD') : null,
-        instructions: inputVal,
-
-        globalPriceListId:
-          priceListSearchData?.data?.priceList?.globalPriceListId,
-        exclusivePriceListId:
-          priceListSearchData?.data?.priceList?.exclusivePriceListId,
-        inviteId: channel?.customerId,
-        cfaIds: cfaIdsData,
-        priceListItems: newPriceListItems,
-        isGlobal: selectAllProducts,
-      },
-    };
-
-    // publishBotMessage(
-    //   //@ts-ignore
-    //   workspaceId || channel?.sellerWorkspaceId,
-    //   body,
-    //   onSuccess,
-    //   onError
-    // );
-  };
-
-  const onSuccess = () => {
+  const handleCommonActions = () => {
     dispatch(updateShowLoader(false));
+    dispatch(updateExpiryDate(''));
+    dispatch(removeNewPriceData());
+    priceListModalRef.current?.close();
+  };
+
+  const onSuccess = (res: any) => {
+    handleCommonActions();
+    console.log('onSuccess---------<>>', res);
     priceListModalRef.current?.close();
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
   };
 
-  const onError = () => {
-    dispatch(updateShowLoader(false));
+  const onError = (err: any) => {
+    console.log('onError---------<>>', err);
+    handleCommonActions();
     priceListModalRef.current?.close();
     dispatch(
       showToast({
@@ -155,6 +60,28 @@ export const PriceListScreen: React.FC<
         type: ErrorVariants.WARNING,
       })
     );
+  };
+
+  const {
+    channel,
+    scrollViewRef,
+    selectAllProducts,
+    setSelectAllProducts,
+    priceListData,
+    handleNewPriceChange,
+    onSearchClick,
+    newPricesListData,
+    onBack,
+    onClosePress,
+    setModalType,
+    modalType,
+    onSendPriceList,
+  } = usePriceList({ inputValue, onSuccess, onError });
+
+  const priceListModalRef = useRef<BottomSheetModal>(null);
+
+  const onNextPress = () => {
+    priceListModalRef.current?.present();
   };
 
   return (
@@ -263,12 +190,11 @@ export const PriceListScreen: React.FC<
           priceListModalRef.current?.close();
           setModalType(MODAL_TYPES.SEND_PRICE);
         }}
-        onChangeText={(text: string) => setInputVal(text)}
-        onValueChange={() => setIsEnabled(!isEnabled)}
-        isEnabled={isEnabled}
+        onChangeText={(text: string) => setInputValue(text)}
         onSendPriceList={onSendPriceList}
-        inputValue={inputVal}
+        inputValue={inputValue}
         onClose={() => {
+          dispatch(updateExpiryDate(''));
           modalType === MODAL_TYPES.SEND_PRICE
             ? priceListModalRef.current?.close()
             : setModalType(MODAL_TYPES.SEND_PRICE);
@@ -276,14 +202,9 @@ export const PriceListScreen: React.FC<
         onSelectInstruction={() => setModalType(MODAL_TYPES.SELECT_INSTRUCTION)}
         modalType={modalType}
         onDone={(item) => {
-          setInputVal(item.label);
+          setInputValue(item.label);
           setModalType(MODAL_TYPES.SEND_PRICE);
         }}
-        onDismissSingle={onDismissSingle}
-        onConfirmSingle={onConfirmSingle}
-        visible={open}
-        date={date}
-        onDatePress={() => setOpen(true)}
       />
     </View>
   );

@@ -10,12 +10,14 @@ export interface PriceListDataState {
   priceListSearchData: PriceListSearchResponse;
   savedProductIds: number[];
   newPricesListData: PriceProductListItem[];
+  expiryDate: string;
 }
 
 export const initialPriceListState: PriceListDataState = {
   priceListSearchData: { products: [] },
   savedProductIds: [],
   newPricesListData: [],
+  expiryDate: '',
 };
 
 export const priceListSlice = createSlice({
@@ -67,6 +69,9 @@ export const priceListSlice = createSlice({
         );
       }
     },
+    updateExpiryDate(state, action: PayloadAction<string>) {
+      state.expiryDate = action.payload;
+    },
   },
 });
 
@@ -78,6 +83,7 @@ export const {
   clearProductId,
   updateNewPriceData,
   removeNewPriceData,
+  updateExpiryDate,
 } = priceListSlice.actions;
 
 export const getPriceListSliceState = (
@@ -97,4 +103,9 @@ export const getSavedProductIds = createSelector(
 export const getNewPricesListData = createSelector(
   getPriceListSliceState,
   (state) => state.newPricesListData
+);
+
+export const getExpiryDate = createSelector(
+  getPriceListSliceState,
+  (state) => state.expiryDate
 );

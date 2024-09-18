@@ -1,9 +1,7 @@
-import { useCallback, useRef, useState } from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import {
   ACTUAL_WIDTH,
   AnimatedTextInput,
-  AnimatedTextInputRef,
   colors,
   globalStyles,
   GradientButton,
@@ -11,43 +9,40 @@ import {
   SVGS,
   Switch,
   Text,
+  usePriceList,
 } from '@zonofi/zono-app';
+import { getShowLoader, useAppSelector } from '@zonofi/seller-rtk-store';
 import { DatePickerModal } from 'react-native-paper-dates';
 import moment from 'moment';
 import Icon from 'react-native-easy-icon';
-import { getShowLoader, useAppSelector } from '@zonofi/seller-rtk-store';
 
 interface PriceInstructionComponentProps {
   onSelectInstruction: () => void;
   inputValue: string;
   onChangeText: (text: string) => void;
-  isEnabled: boolean;
-  onValueChange: (value: boolean) => void;
   onSendPriceList: () => void;
-  onDismissSingle: () => void;
-  onConfirmSingle: (params: { date: Date }) => void;
-  visible: boolean;
-  date: Date | undefined;
-  onDatePress: () => void;
 }
 
 export const PriceInstructionComponent: React.FC<
   PriceInstructionComponentProps
-> = ({
-  onSelectInstruction,
-  inputValue,
-  onChangeText,
-  isEnabled,
-  onValueChange,
-  onSendPriceList,
-  onDismissSingle,
-  onConfirmSingle,
-  visible,
-  date,
-  onDatePress,
-}) => {
-  const inputRef = useRef<AnimatedTextInputRef>(null);
+> = ({ onSelectInstruction, inputValue, onChangeText, onSendPriceList }) => {
   const showLoader = useAppSelector(getShowLoader);
+
+  const {
+    date,
+    isEnabled,
+    onValueChange,
+    onDatePress,
+    open,
+    onDismissSingle,
+    onConfirmSingle,
+    inputRef,
+  } = usePriceList({
+    inputValue,
+    onSuccess: () => {},
+    onError: () => {},
+  });
+
   return (
     <View style={[globalStyles.p16]}>
       <View
@@ -59,7 +54,7 @@ export const PriceInstructionComponent: React.FC<
             { color: colors['lightTheme'].secondaryBlack },
           ]}
         >
-          {'Instructions to the Buyer'}
+          {Strings.INSTRUCTIONS_TO_BUYER}
         </Text>
 
         <TouchableOpacity activeOpacity={0.7} onPress={onSelectInstruction}>
@@ -69,7 +64,7 @@ export const PriceInstructionComponent: React.FC<
               { color: colors['lightTheme'].brandiesBlue },
             ]}
           >
-            {'Select Instructions'}
+            {Strings.SELECT_INSTRUCTIONS}
           </Text>
         </TouchableOpacity>
       </View>
@@ -77,7 +72,7 @@ export const PriceInstructionComponent: React.FC<
       <AnimatedTextInput
         ref={inputRef}
         value={inputValue}
-        label={` Enter instructions `}
+        label={` ${Strings.ENTER_INSTRUCTIONS} `}
         onChangeText={(text) => {
           onChangeText(text);
         }}
@@ -115,14 +110,14 @@ export const PriceInstructionComponent: React.FC<
               },
             ]}
           >
-            {`Select this if you want to`}
+            {Strings.SELECT_THIS_PRODUCT}
             <Text
               style={[
                 globalStyles.ttHovesMedium14,
                 { color: colors['lightTheme'].secondaryBlack },
               ]}
-            >{` set an expiry date `}</Text>
-            {`for the exclusive prices.`}
+            >{` ${Strings.SET_EXPIRY_DATE} `}</Text>
+            {Strings.EXCLUSIVE_PRICES}
           </Text>
 
           <Switch value={isEnabled} onValueChange={onValueChange} />
@@ -154,7 +149,7 @@ export const PriceInstructionComponent: React.FC<
                   { color: colors['lightTheme'].secondaryBlack },
                 ]}
               >
-                {'Date'}
+                {Strings.DATE}
               </Text>
               <Icon
                 type={'antdesign'}
@@ -211,7 +206,7 @@ export const PriceInstructionComponent: React.FC<
       <DatePickerModal
         locale="en"
         mode="single"
-        visible={visible}
+        visible={open}
         onDismiss={onDismissSingle}
         date={date}
         onConfirm={onConfirmSingle}

@@ -1,6 +1,10 @@
 import { Ref, forwardRef, useMemo, useState } from 'react';
 import { FlatList, TouchableOpacity, View } from 'react-native';
-import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
+import {
+  BottomSheetModal,
+  BottomSheetView,
+  useBottomSheetDynamicSnapPoints,
+} from '@gorhom/bottom-sheet';
 import {
   BottomSheetModalWrapper,
   colors,
@@ -73,58 +77,48 @@ const instructionsOptions: InstructionsOptions[] = [
 interface PriceListConfigModalProps {
   onBackdropPress: () => void;
   onChangeText: (text: string) => void;
-  onValueChange: () => void;
-  isEnabled: boolean;
   onSendPriceList: () => void;
   inputValue: string;
   onClose: () => void;
   onSelectInstruction: () => void;
   modalType: string;
   onDone: (item: InstructionsOptions) => void;
-  onDismissSingle: () => void;
-  onConfirmSingle: (params: { date: Date }) => void;
-  visible: boolean;
-  date: Date | undefined;
-  onDatePress: () => void;
 }
 
 export const PriceListConfigModal = forwardRef(
   (props: PriceListConfigModalProps, ref: Ref<BottomSheetModal>) => {
     const {
       onBackdropPress,
-      isEnabled,
       onChangeText,
-      onValueChange,
       onSendPriceList,
       inputValue,
       onClose,
       onSelectInstruction,
       modalType,
       onDone,
-      onDismissSingle,
-      onConfirmSingle,
-      visible,
-      date,
-      onDatePress,
     } = props;
 
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
     const activeOffsetY = [-300, 300];
 
-    const sendPricePoints = useMemo(() => ['62%'], []);
-    const instructionPoints = useMemo(() => ['94%'], []);
-
     const [selectedItem, setSelectedItem] = useState<InstructionsOptions>();
+    const snapPoints = useMemo(() => ['CONTENT_HEIGHT'], []);
+    const {
+      animatedHandleHeight,
+      animatedSnapPoints,
+      animatedContentHeight,
+      handleContentLayout,
+    } = useBottomSheetDynamicSnapPoints(snapPoints);
 
     return (
       <BottomSheetModalWrapper
         ref={ref}
-        snapPoints={
-          modalType === MODAL_TYPES.SEND_PRICE
-            ? sendPricePoints
-            : instructionPoints
-        }
+        index={0}
+        //@ts-ignore
+        snapPoints={animatedSnapPoints}
+        handleHeight={animatedHandleHeight}
+        contentHeight={animatedContentHeight}
         onBackdropPress={onBackdropPress}
         topInset={statusBarHeight}
         activeOffsetY={activeOffsetY}
@@ -135,6 +129,7 @@ export const PriceListConfigModal = forwardRef(
         }}
       >
         <BottomSheetView
+          onLayout={handleContentLayout}
           style={[
             globalStyles.flex1,
             { backgroundColor: colors['lightTheme'].background },
@@ -170,8 +165,8 @@ export const PriceListConfigModal = forwardRef(
                 ]}
               >
                 {modalType === MODAL_TYPES.SEND_PRICE
-                  ? 'Optional settings'
-                  : 'Instructions'}
+                  ? Strings.OPTIONAL_SETTINGS
+                  : Strings.INSTRUCTIONS}
               </Text>
             </View>
 
@@ -206,14 +201,7 @@ export const PriceListConfigModal = forwardRef(
               onChangeText={(text) => {
                 onChangeText(text);
               }}
-              isEnabled={isEnabled}
-              onValueChange={onValueChange}
               onSendPriceList={onSendPriceList}
-              onDismissSingle={onDismissSingle}
-              onConfirmSingle={onConfirmSingle}
-              visible={visible}
-              date={date}
-              onDatePress={onDatePress}
             />
           ) : (
             <FlatList
@@ -228,7 +216,7 @@ export const PriceListConfigModal = forwardRef(
                 />
               )}
               showsVerticalScrollIndicator={false}
-              contentContainerStyle={[globalStyles.mT14]}
+              contentContainerStyle={[globalStyles.mT14, globalStyles.pB50]}
             />
           )}
         </BottomSheetView>

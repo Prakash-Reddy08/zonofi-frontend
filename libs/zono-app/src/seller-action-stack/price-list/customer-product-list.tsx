@@ -61,7 +61,7 @@ export const CustomerProductList: React.FC<CustomerProductListProps> = ({
           size={18}
           color={
             isSelected
-              ? colors['lightTheme'].brandiesBlue
+              ? colors['lightTheme'].black
               : colors['lightTheme'].textSecondaryGRey
           }
           style={[globalStyles.mR12]}
