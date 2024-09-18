@@ -17,6 +17,7 @@ import {
   ErrorVariants,
 } from '@zonofi/zono-app';
 import {
+  clearProductId,
   dispatch,
   removeNewPriceData,
   showToast,
@@ -37,19 +38,19 @@ export const PriceListScreen: React.FC<
     dispatch(updateShowLoader(false));
     dispatch(updateExpiryDate(''));
     dispatch(removeNewPriceData());
+    dispatch(clearProductId());
+    setInputValue('');
     priceListModalRef.current?.close();
   };
 
   const onSuccess = (res: any) => {
     handleCommonActions();
-    console.log('onSuccess---------<>>', res);
     priceListModalRef.current?.close();
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
   };
 
   const onError = (err: any) => {
-    console.log('onError---------<>>', err);
     handleCommonActions();
     priceListModalRef.current?.close();
     dispatch(
@@ -177,7 +178,7 @@ export const PriceListScreen: React.FC<
             priceListData.length > 9
               ? priceListData.length
               : `0${priceListData.length}`
-          } Modified`}
+          } ${Strings.MODIFIED}`}
           titleText={Strings.NEXT}
           onButtonPress={onNextPress}
           showLoader={false}

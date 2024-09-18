@@ -15,6 +15,7 @@ import { getShowLoader, useAppSelector } from '@zonofi/seller-rtk-store';
 import { DatePickerModal } from 'react-native-paper-dates';
 import moment from 'moment';
 import Icon from 'react-native-easy-icon';
+import { isUndefined } from 'lodash';
 
 interface PriceInstructionComponentProps {
   onSelectInstruction: () => void;
@@ -179,17 +180,28 @@ export const PriceInstructionComponent: React.FC<
               <Text
                 style={[
                   globalStyles.ttHovesMedium16,
+                  isUndefined(date) && globalStyles.mL6,
                   {
-                    color: colors['lightTheme'].secondaryBlack,
+                    color: !isUndefined(date)
+                      ? colors['lightTheme'].secondaryBlack
+                      : colors['lightTheme'].textSecondaryGRey,
                   },
                 ]}
               >
-                {`  ${Strings.X.replace(
-                  'X',
-                  `${moment(date).format('DD MMMM YYYY')}`
-                )}`}
+                {!isUndefined(date)
+                  ? `  ${Strings.X.replace(
+                      'X',
+                      `${moment(date).format('DD MMMM YYYY')}`
+                    )}`
+                  : Strings.DATE_MONTH_FORMAT}
               </Text>
-              <SVGS.CalendarIcon />
+              <TouchableOpacity
+                activeOpacity={0.7}
+                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                onPress={onDatePress}
+              >
+                <SVGS.CalendarIcon />
+              </TouchableOpacity>
             </View>
           </View>
         )}
