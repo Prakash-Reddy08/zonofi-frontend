@@ -24,6 +24,9 @@
   display: flex;
   padding-left: 22vw;
   animation: scroll-left 10s linear infinite;
+  &:hover {
+    animation: none;
+  }
 }
 
 @keyframes scroll-left {

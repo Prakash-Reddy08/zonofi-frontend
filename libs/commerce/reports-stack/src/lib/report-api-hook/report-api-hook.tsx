@@ -8,7 +8,7 @@ import {
   ColumnConfig,
   useSalesLeaderboardReportMutation,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, TogglePopUp, globalStyles } from '@zonofi/shared';
+import { ThemeContext, TogglePopUp, colors, globalStyles } from '@zonofi/shared';
 import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
 import { ReportType } from '../../model';
 import { MutationTrigger } from '@reduxjs/toolkit/dist/query/react/buildHooks';
@@ -52,6 +52,7 @@ interface ReportApiHookReturnInterface {
   summaryFooterData: {
     title: string;
     value: any;
+    color?: string;
   }[];
 }
 
@@ -520,6 +521,7 @@ export function useReportsApiHook(
               getFormattedAmount(
                 Number(salesLeaderboardResponse?.data?.totalOrderValue) / 100
               ) ?? 0,
+            color: colors.middleGreen.color,
           },
         ];
       default:

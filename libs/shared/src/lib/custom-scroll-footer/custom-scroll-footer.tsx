@@ -6,6 +6,7 @@ import './styles.scss';
 interface CustomScrollFooterListItem {
   title: string;
   value: any;
+  color?: string;
 }
 
 export interface CustomScrollFooterProps {
@@ -37,7 +38,12 @@ export const CustomScrollFooter: React.FC<CustomScrollFooterProps> = ({
           >
             {item?.title}
           </div>
-          <div style={{ fontFamily: theme.fontConfig.regular.fontFamily }}>
+          <div
+            style={{
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              color: item?.color,
+            }}
+          >
             {item?.value}
           </div>
         </div>

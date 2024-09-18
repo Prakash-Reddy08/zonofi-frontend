@@ -88,6 +88,7 @@ interface ReportDataHookReturnInterface {
   summaryFooterData: {
     title: string;
     value: any;
+    color?: string;
   }[]
 }
 
