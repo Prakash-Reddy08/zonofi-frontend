@@ -1,11 +1,5 @@
-import { useEffect, useState } from 'react';
-import { TouchableOpacity, View } from 'react-native';
-import {
-  getCurrentChannel,
-  getWorkspaceId,
-  useAppSelector,
-  usePriceListSearchMutation,
-} from '@zonofi/seller-rtk-store';
+import { useRef, useState } from 'react';
+import { FlatList, TouchableOpacity, View } from 'react-native';
 import {
   ACTUAL_WIDTH,
   Divider,
@@ -14,41 +8,81 @@ import {
   colors,
   globalStyles,
   Text,
+  CustomerProductList,
+  CustomButton,
+  usePriceList,
+  PriceListConfigModal,
+  MODAL_TYPES,
   ZONOAPPROUTES,
+  ErrorVariants,
 } from '@zonofi/zono-app';
+import {
+  clearProductId,
+  dispatch,
+  removeNewPriceData,
+  showToast,
+  updateExpiryDate,
+  updateShowLoader,
+} from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
 import { SellerActionStackNavProps } from '../../../navigation';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 export const PriceListScreen: React.FC<
   SellerActionStackNavProps<'PriceListScreen'>
 > = ({ navigation }) => {
-  const channel = useAppSelector(getCurrentChannel);
-  const workspaceId = useAppSelector(getWorkspaceId);
+  const [inputValue, setInputValue] = useState('');
 
-  const [selectAllProducts, setSelectAllProducts] = useState(false);
-  const [searchPriceListAPI, searchPriceListAPIResponse] =
-    usePriceListSearchMutation();
+  const handleCommonActions = () => {
+    dispatch(updateShowLoader(false));
+    dispatch(updateExpiryDate(''));
+    dispatch(removeNewPriceData());
+    dispatch(clearProductId());
+    setInputValue('');
+    priceListModalRef.current?.close();
+  };
 
-  useEffect(() => {
-    searchPriceListAPI({
-      customerId: channel?.customerId || '',
-      sellerWorkspaceId: channel?.sellerWorkspaceId || workspaceId,
-    });
-  }, []);
-
-  //   useEffect(() => {
-  //     if (
-  //       searchPriceListAPIResponse.isSuccess &&
-  //       searchPriceListAPIResponse.data
-  //     ) {
-  //     }
-  //   }, [searchPriceListAPIResponse]);
-
-  const onSearchClick = () => {
+  const onSuccess = (res: any) => {
+    handleCommonActions();
+    priceListModalRef.current?.close();
     //@ts-ignore
-    navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
-      screen: ZONOAPPROUTES.PRICE_LIST_SEARCH_SCREEN,
-    });
+    navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
+  };
+
+  const onError = (err: any) => {
+    handleCommonActions();
+    priceListModalRef.current?.close();
+    dispatch(
+      showToast({
+        canDisplay: true,
+        message: Strings.SOMETHING_WENT_WRONG,
+        responseStatus: 'Warning',
+        type: ErrorVariants.WARNING,
+      })
+    );
+  };
+
+  const {
+    channel,
+    scrollViewRef,
+    selectAllProducts,
+    setSelectAllProducts,
+    priceListData,
+    handleNewPriceChange,
+    onSearchClick,
+    newPricesListData,
+    onBack,
+    onClosePress,
+    setModalType,
+    modalType,
+    onSendPriceList,
+  } = usePriceList({ inputValue, onSuccess, onError });
+
+  const priceListModalRef = useRef<BottomSheetModal>(null);
+
+  const onNextPress = () => {
+    priceListModalRef.current?.present();
   };
 
   return (
@@ -60,8 +94,8 @@ export const PriceListScreen: React.FC<
       ]}
     >
       <TopHeader
-        headerText={Strings.SEND_PRICE_LIST}
-        onCrossPress={navigation.canGoBack() && navigation.goBack}
+        headerText={Strings.SEND_PRICE_LIST_TO}
+        onCrossPress={onBack}
         subHeaderText={`${Strings.THREADS} / ${channel.channelName}`}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.7}
         truncateText={false}
@@ -107,6 +141,72 @@ export const PriceListScreen: React.FC<
           {Strings.PLEASE_CHECK_BOX}
         </Text>
       </TouchableOpacity>
+
+      <KeyboardAwareScrollView
+        ref={scrollViewRef}
+        keyboardShouldPersistTaps={'handled'}
+        enableOnAndroid={true}
+        showsVerticalScrollIndicator={false}
+      >
+        <FlatList
+          data={priceListData}
+          keyExtractor={(item, index) => index.toString()}
+          renderItem={({ item, index }) => (
+            <CustomerProductList
+              item={item}
+              index={index}
+              isDisabled
+              requireCheckBox={false}
+              priceEditable
+              requireClose
+              onChangeText={handleNewPriceChange}
+              onClosePress={() => onClosePress(item)}
+            />
+          )}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={[globalStyles.mT10]}
+        />
+      </KeyboardAwareScrollView>
+
+      {newPricesListData.length > 0 && (
+        <CustomButton
+          countText={`${
+            newPricesListData.length > 9
+              ? newPricesListData.length
+              : `0${newPricesListData.length}`
+          } of ${
+            priceListData.length > 9
+              ? priceListData.length
+              : `0${priceListData.length}`
+          } ${Strings.MODIFIED}`}
+          titleText={Strings.NEXT}
+          onButtonPress={onNextPress}
+          showLoader={false}
+        />
+      )}
+
+      <PriceListConfigModal
+        ref={priceListModalRef}
+        onBackdropPress={() => {
+          priceListModalRef.current?.close();
+          setModalType(MODAL_TYPES.SEND_PRICE);
+        }}
+        onChangeText={(text: string) => setInputValue(text)}
+        onSendPriceList={onSendPriceList}
+        inputValue={inputValue}
+        onClose={() => {
+          dispatch(updateExpiryDate(''));
+          modalType === MODAL_TYPES.SEND_PRICE
+            ? priceListModalRef.current?.close()
+            : setModalType(MODAL_TYPES.SEND_PRICE);
+        }}
+        onSelectInstruction={() => setModalType(MODAL_TYPES.SELECT_INSTRUCTION)}
+        modalType={modalType}
+        onDone={(item) => {
+          setInputValue(item.label);
+          setModalType(MODAL_TYPES.SEND_PRICE);
+        }}
+      />
     </View>
   );
 };

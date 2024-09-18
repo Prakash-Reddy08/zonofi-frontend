@@ -760,3 +760,14 @@ export interface GeneratedProductListEventResponse {
     };
   };
 }
+
+export interface PriceProductListItem {
+  productId: number;
+  productVariantId: number;
+  name: string;
+  ptr: number;
+  pts: number;
+  cfas: Cfa[];
+  sku?: string;
+  oldPtr?: number;
+}

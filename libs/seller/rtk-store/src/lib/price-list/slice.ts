@@ -1,17 +1,23 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
 import { PriceListSearchResponse } from './model';
 import { RootState } from '../root';
+import { isEmpty } from 'lodash';
+import { PriceProductListItem } from '../products';
 
 export const PRICE_LIST_FEATURE_KEY = 'priceList';
 
 export interface PriceListDataState {
   priceListSearchData: PriceListSearchResponse;
   savedProductIds: number[];
+  newPricesListData: PriceProductListItem[];
+  expiryDate: string;
 }
 
 export const initialPriceListState: PriceListDataState = {
   priceListSearchData: { products: [] },
   savedProductIds: [],
+  newPricesListData: [],
+  expiryDate: '',
 };
 
 export const priceListSlice = createSlice({
@@ -37,13 +43,48 @@ export const priceListSlice = createSlice({
     clearProductId(state) {
       state.savedProductIds = [];
     },
+    updateNewPriceData(state, action: PayloadAction<PriceProductListItem>) {
+      if (!isEmpty(action.payload)) {
+        const { productVariantId } = action.payload;
+
+        const existingIndex = state.newPricesListData.findIndex(
+          (item) => item.productVariantId === productVariantId
+        );
+
+        if (existingIndex !== -1) {
+          state.newPricesListData[existingIndex] = action.payload;
+        } else {
+          state.newPricesListData.push(action.payload);
+        }
+      }
+    },
+    removeNewPriceData(state, action: PayloadAction<number | undefined>) {
+      const productIdToRemove = action.payload;
+
+      if (productIdToRemove === undefined) {
+        state.newPricesListData = [];
+      } else {
+        state.newPricesListData = state.newPricesListData.filter(
+          (item) => item.productVariantId !== productIdToRemove
+        );
+      }
+    },
+    updateExpiryDate(state, action: PayloadAction<string>) {
+      state.expiryDate = action.payload;
+    },
   },
 });
 
 export const priceListReducer = priceListSlice.reducer;
 
-export const { updatePriceListSearchData, updateProductId, clearProductId } =
-  priceListSlice.actions;
+export const {
+  updatePriceListSearchData,
+  updateProductId,
+  clearProductId,
+  updateNewPriceData,
+  removeNewPriceData,
+  updateExpiryDate,
+} = priceListSlice.actions;
 
 export const getPriceListSliceState = (
   rootState: RootState
@@ -57,4 +98,14 @@ export const getPriceListSearchData = createSelector(
 export const getSavedProductIds = createSelector(
   getPriceListSliceState,
   (state) => state.savedProductIds
+);
+
+export const getNewPricesListData = createSelector(
+  getPriceListSliceState,
+  (state) => state.newPricesListData
+);
+
+export const getExpiryDate = createSelector(
+  getPriceListSliceState,
+  (state) => state.expiryDate
 );

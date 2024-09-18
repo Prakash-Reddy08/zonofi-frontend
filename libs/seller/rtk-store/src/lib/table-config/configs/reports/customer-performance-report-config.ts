@@ -4,9 +4,9 @@ export const CustomerPerformanceReportConfig: Record<
   CustomerPerformanceReportColumnKey,
   ColumnConfig
 > = {
-  sNo: {
-    name: 'S.NO',
-  },
+  // sNo: {
+  //   name: 'S.NO',
+  // },
   customerName: {
     name: 'Customer Name',
   },
@@ -15,9 +15,6 @@ export const CustomerPerformanceReportConfig: Record<
   },
   orderValue: {
     name: 'Order value',
-  },
-  totalOrders: {
-    name: 'Total Orders',
   },
   noOfInvoices: {
     name: 'Number of Invoices',
