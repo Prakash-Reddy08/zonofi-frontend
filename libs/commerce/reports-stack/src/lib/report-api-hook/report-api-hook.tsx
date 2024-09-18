@@ -514,6 +514,7 @@ export function useReportsApiHook(
               Number(
                 salesLeaderboardResponse?.data?.totalPaymentCollectedByCheque
               ) ?? 0,
+            color: theme.status.neutral,  
           },
           {
             title: 'Total Order Value',
