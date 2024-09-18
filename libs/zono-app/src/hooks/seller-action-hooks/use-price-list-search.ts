@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BackHandler } from 'react-native';
-import { usePagination, useGetProductsList } from '@zonofi/zono-app';
 import {
   PriceProductListItem,
   clearProductId,
@@ -21,6 +20,8 @@ import {
 import { isEmpty } from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useNavigation } from '@react-navigation/native';
+import { useGetProductsList } from '../get-products-list';
+import { usePagination } from '../../helpers';
 
 export const usePriceListSearch = () => {
   const navigation = useNavigation();

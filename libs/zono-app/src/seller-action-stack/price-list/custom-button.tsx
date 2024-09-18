@@ -1,6 +1,7 @@
 import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
-import { colors, globalStyles, Text } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
+import { colors, globalStyles } from '../../styles';
+import { Text } from '../../common';
 
 interface CustomButtonProps {
   countText: string;

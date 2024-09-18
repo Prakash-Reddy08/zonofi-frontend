@@ -1,8 +1,8 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
 import { PriceListSearchResponse } from './model';
 import { RootState } from '../root';
-import { PriceProductListItem } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
+import { PriceProductListItem } from '../products';
 
 export const PRICE_LIST_FEATURE_KEY = 'priceList';
 

@@ -4,15 +4,12 @@ import {
   getSavedProductIds,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import {
-  colors,
-  globalStyles,
-  InputKeyboardType,
-  Strings,
-  Text,
-} from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { isUndefined } from 'lodash';
+import { colors, globalStyles } from '../../styles';
+import { Text } from '../../common';
+import { Strings } from '../../constants';
+import { InputKeyboardType } from '../../types';
 
 interface CustomerProductListProps {
   item: PriceProductListItem;
@@ -35,7 +32,7 @@ export const CustomerProductList: React.FC<CustomerProductListProps> = ({
   priceEditable = false,
   onChangeText,
   requireClose = false,
-  onClosePress
+  onClosePress,
 }) => {
   const savedProductIds = useAppSelector(getSavedProductIds);
   const isSelected = savedProductIds.includes(item?.productVariantId);
