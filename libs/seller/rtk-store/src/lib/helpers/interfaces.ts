@@ -19,6 +19,8 @@ export interface ChannelMetadata {
   profilePic?: string;
   action?: string;
   customerId?: string;
+  customerName?: string;
+  companyName?: string;
 }
 
 export interface ThreadListItem extends ChannelMetadata {

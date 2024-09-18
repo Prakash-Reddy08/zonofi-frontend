@@ -85,16 +85,21 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
     const tags = orderTags;
     const isTagsApplied = selectedIds?.some((x: any) => tags?.includes(x));
     if (isTagsApplied) {
-      const filteredTagsData = data?.filter(
-        (x) =>
-          selectedIds?.includes(x?.action) ||
-          (selectedIds?.includes(Enquiry.priceEnquiry) &&
-            x?.hasPriceListEnquiry)
+      const filteredTagsData = data?.filter((x) =>
+        x?.action
+          ? selectedIds?.includes(x?.action)
+          : true ||
+            (selectedIds?.includes(Enquiry.priceEnquiry) &&
+              x?.hasPriceListEnquiry)
       );
       return filteredTagsData;
     } else {
       return data;
     }
+  };
+
+  const getDataFilteredByCustomer = (data: any[]) => {
+    return data.filter((obj) => selectedIds.includes(obj?.customerId));
   };
 
   React.useEffect(() => {
@@ -152,19 +157,27 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
 
   useEffect(() => {
     if (selectedIds?.some((x) => isUUID(x))) {
-      fetchFilteredCustomerThread({
-        inviteId: userData?.inviteId ?? '',
-        sellerWorkspaceId: sellerWorkspaceId || workspaceId,
-        channelType: 'C',
-        teamMemberIds: selectedIds,
-      });
+      console.log('selectedIds: ', selectedIds);
+      let filterResults = getDataFilteredByCustomer(threadData);
+      console.log('filterResults: ', filterResults);
+      setFilteredThreadData(filterResults);
+      // fetchFilteredCustomerThread({
+      //   inviteId: userData?.inviteId ?? '',
+      //   sellerWorkspaceId: sellerWorkspaceId || workspaceId,
+      //   channelType: 'C',
+      //   teamMemberIds: selectedIds,
+      // });
     } else if (selectedIds?.length > 0 && !selectedIds?.includes('all')) {
-      const filterResults = getFilteredTagsData(threadData);
+      let filterResults = getFilteredTagsData(threadData);
+      console.log('threadData: ', threadData);
+      console.log('filterResults: ', filterResults);
       setFilteredThreadData(filterResults);
     } else if (_.isEmpty(selectedIds)) {
       setFilteredThreadData(threadData);
     }
   }, [selectedIds]);
+
+  console.log('filteredThreadData: ', filteredThreadData);
 
   return (
     <List

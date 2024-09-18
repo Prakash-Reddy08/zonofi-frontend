@@ -25,6 +25,7 @@ import {
   Enquiry,
   getThreadTabNavigationValue,
   ChannelTypeEnum,
+  getAllThreads,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -38,6 +39,7 @@ import {
 import { getConfigValue } from '@zonofi/common';
 import { MoreVertIcon } from '@zonofi/seller-components';
 import { AssignTeamMembersThreadsDrawer } from '../assign-team-members-threads-drawer/assign-team-members-threads-drawer';
+import { isUndefined } from 'lodash';
 
 interface ThreadsSidePanelHeaderProps {
   setSelectedIds: React.Dispatch<React.SetStateAction<string[]>>;
@@ -57,35 +59,81 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
   const [selectedTab, setSelectedTab] = React.useState(0);
   const [tagsList, setTagsList] = React.useState<FilterOption[]>([]);
   const [teamsList, setTeamsList] = React.useState<FilterOption[]>([]);
+  const [customersList, setCustomersList] = React.useState<FilterOption[]>([]);
   const userData = useAppSelector(getUserData);
   const [fetchTeamMember, teamMemberResponse] = useLazyTeamsSearchQuery();
   const loggedInUserType = useGetLoggedInUserType();
   const selectedThreadTabValue = useAppSelector(getThreadTabNavigationValue);
+  const allIssueThreads = Object.values(useAppSelector(getAllThreads))?.filter(
+    (i) => i?.type === ChannelTypeEnum.ISSUETHREAD
+  );
 
   const [assignTeamMembersDrawerOpen, setAsssignTeamMembersDrawerOpen] =
     React.useState(false);
 
   const tabItems = React.useMemo(() => {
-    let tabs = [
-      { tabName: 'Tags', tabIcon: '' },
+    const customerThreadsFilterTabs = [
+      { tabName: 'Status', tabIcon: '' },
       { tabName: 'Team Members', tabIcon: '' },
     ];
-    if (selectedThreadTabValue === ChannelTypeEnum.ISSUETHREAD) {
-      tabs.unshift({
-        tabName: 'Transaction',
-        tabIcon: '',
-      });
+    const issueThreadsFilterTabs = [
+      { tabName: 'Transaction Type', tabIcon: '' },
+      { tabName: 'Status', tabIcon: '' },
+      { tabName: 'Customers', tabIcon: '' },
+    ];
+    const groupThreadsFilterTabs = [
+      { tabName: 'Status', tabIcon: '' },
+      { tabName: 'Team Members', tabIcon: '' },
+    ];
+    switch (selectedThreadTabValue) {
+      case ChannelTypeEnum.CUSTOMERTHREAD:
+        return customerThreadsFilterTabs;
+      case ChannelTypeEnum.ISSUETHREAD:
+        return issueThreadsFilterTabs;
+      case ChannelTypeEnum.GROUPTHREAD:
+        return groupThreadsFilterTabs;
+      default:
+        return customerThreadsFilterTabs;
     }
-    return tabs;
   }, [selectedThreadTabValue]);
 
   const CustomFiltersActiveOptions = React.useMemo(() => {
-    let allOptions = [[...tagsList], [...teamsList]];
-    if (selectedThreadTabValue === ChannelTypeEnum.ISSUETHREAD) {
-      allOptions.unshift([]);
+    const customerThreadFilters = [tagsList, teamsList];
+    const issueThreadFilters = [[], tagsList, customersList];
+    const groupThreadFilters = [tagsList, teamsList];
+
+    switch (selectedThreadTabValue) {
+      case ChannelTypeEnum.CUSTOMER:
+        return customerThreadFilters[selectedTab];
+      case ChannelTypeEnum.ISSUETHREAD:
+        return issueThreadFilters[selectedTab];
+      case ChannelTypeEnum.GROUPTHREAD:
+        return groupThreadFilters[selectedTab];
+      default:
+        return customerThreadFilters[selectedTab];
     }
-    return allOptions[selectedTab];
   }, [selectedTab, selectedThreadTabValue, tagsList, teamsList]);
+
+  React.useEffect(() => {
+    if (allIssueThreads) {
+      let allCustomers = allIssueThreads
+        ?.filter((i) => !isUndefined(i?.customerId))
+        ?.map((i) => {
+          return {
+            id: i?.customerId || '',
+            text: `${i?.companyName} (${i?.customerName})` || '',
+          };
+        });
+
+      const uniqueCustomers = allCustomers.filter(
+        (obj1, i, arr) => arr.findIndex((obj2) => obj2?.id === obj1?.id) === i
+      );
+
+      setCustomersList(() => {
+        return uniqueCustomers;
+      });
+    }
+  }, [allIssueThreads?.length]);
 
   const [trackEventAPI, trackEventAPIResponse] = useTrackEventMutation();
 
@@ -218,7 +266,8 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
             tabs={{
               tabButtonStyle: {
                 minWidth: 130,
-                marginRight: 10,
+                marginLeft: 5,
+                marginRight: 5,
               },
               tabItems: tabItems,
               selectedTab,
