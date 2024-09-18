@@ -11,13 +11,16 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useMemo } from 'react';
 
+interface Params {
+  onSuccess: () => any;
+  channelId?: string;
+}
 export const useChatActionViewIssueThread = ({
   onSuccess,
-}: {
-  onSuccess: () => any;
-}) => {
+  channelId,
+}: Params) => {
   const actionDrawer = useAppSelector(getChatActionDrawer);
-  const subChannelId = actionDrawer?.channelId || '';
+  const subChannelId = channelId || actionDrawer?.channelId || '';
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
 
   const [updateThreadAPI, updateThreadAPIResponse] =

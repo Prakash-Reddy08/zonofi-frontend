@@ -1,4 +1,4 @@
-import { ColumnConfig, SalesLeaderboardReportColumnKey } from '../model';
+import { ColumnConfig, SalesLeaderboardReportColumnKey } from '../../model';
 
 export const salesLeaderboardReportConfig: Record<
   SalesLeaderboardReportColumnKey,
