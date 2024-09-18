@@ -34,6 +34,7 @@ import {
   PriceListItemForPayload,
   useSendPriceListDataHook,
 } from '../../../data-hooks';
+import Checkbox from '@mui/material/Checkbox';
 
 interface ProductsList extends ProductVariants {
   newPrice?: string;
@@ -189,7 +190,10 @@ export const ChatActionSendPriceListDrawer: React.FC<
         />
         {
           <div className="info">
-            <img alt="info" src={SHARED_SVGS.iconInfo} />
+            <Checkbox
+              style={{ borderColor: '#DBE9FF' }}
+              sx={{ borderColor: '#DBE9FF', width: 20, height: 20 }}
+            />
             <span
               style={{
                 ...theme.fontConfig.regular,
