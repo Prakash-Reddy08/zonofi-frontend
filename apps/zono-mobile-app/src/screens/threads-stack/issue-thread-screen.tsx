@@ -1,14 +1,9 @@
 import {
   MessageInput,
   MessageList,
-  useGetIssueThread
+  useChatActionViewIssueThread,
 } from '@zonofi/chats-native';
-import {
-  Text,
-  TopHeader,
-  colors,
-  globalStyles
-} from '@zonofi/zono-app';
+import { Text, TopHeader, colors, globalStyles } from '@zonofi/zono-app';
 import moment from 'moment';
 import React from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
@@ -20,19 +15,19 @@ export const IssueThreadScreen: React.FC<
   // Hook
   const {
     channelDetails,
-    channelDetailsIsLoading,
     onUpdateThread,
-    currentChannelInfo,
     updateThreadAPIResponse,
-  } = useGetIssueThread({ channelId: route.params?.id });
-
-  // Selectors
+    isThreadActive,
+  } = useChatActionViewIssueThread({
+    onSuccess: () => {},
+    channelId: route.params?.id,
+  });
 
   const onGoBack = () => {
     navigation.goBack();
   };
 
-  const IssueThreadAction = ({ isActive }: { isActive: boolean }) => {
+  const IssueThreadAction: React.FC<{ isActive: boolean }> = ({ isActive }) => {
     return (
       <TouchableOpacity
         onPress={onUpdateThread}
@@ -69,19 +64,14 @@ export const IssueThreadScreen: React.FC<
         subHeaderText={`Created on: ${moment(channelDetails?.createdAt).format(
           'DD/MM/YYYY'
         )}`}
-        extraAction={
-          <IssueThreadAction isActive={currentChannelInfo.isActive} />
-        }
+        extraAction={<IssueThreadAction isActive={isThreadActive} />}
       />
-      <View style={[{ backgroundColor: colors['lightTheme'].white }]}>
-        <IssueThreadAction isActive={currentChannelInfo.isActive} />
-      </View>
       <MessageList
         isAppChannel={false}
         navigateToIssueThread={() => {}}
         channelId={route.params?.id}
       />
-      <MessageInput hidden={!channelDetails?.isActive} />
+      <MessageInput hidden={!isThreadActive} />
     </View>
   );
 };
