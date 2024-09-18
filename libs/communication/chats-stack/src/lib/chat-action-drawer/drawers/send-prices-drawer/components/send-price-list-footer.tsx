@@ -19,7 +19,7 @@ export default function SendPriceListFooter(props: SendPriceListFooterProps) {
           alignSelf: 'center',
         }}
       >
-        {props.numberOfSelectedProducts} products selected
+        4 of 14 modified
       </span>
       <button
         className="footer-button"
@@ -36,7 +36,7 @@ export default function SendPriceListFooter(props: SendPriceListFooterProps) {
           // onCloseActionDrawer();
         }}
       >
-        {props.currentStep === 2 ? 'Send Prices' : 'Continue'}
+        Next
       </button>
     </div>
   );

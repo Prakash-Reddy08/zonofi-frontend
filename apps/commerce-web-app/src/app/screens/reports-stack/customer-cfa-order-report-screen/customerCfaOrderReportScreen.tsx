@@ -11,7 +11,7 @@ import { ThemeContext, TogglePopUp, globalStyles } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { useLocation } from 'react-router-dom';
 
-import { CustomReportLayout } from 'commerce/reports-stack';
+import { CustomReportLayout, ReportType } from 'commerce/reports-stack';
 
 interface CustomerCfaOrderReportScreenProps {}
 
@@ -29,15 +29,19 @@ export const CustomerCfaOrderReportScreen: React.FC<
   const location = useLocation();
   const pathName = location?.pathname;
 
-  const reportType = pathName?.includes('customer') ? 'Customer' : 'CFA';
+  const reportType = pathName?.includes('customer')
+    ? ReportType.CUSTOMER_ORDER_REPORT
+    : ReportType.CFA_ORDER_REPORT;
 
   const columnConfig = useAppSelector(
     getConfigByTableKey(
-      reportType === 'Customer' ? 'customerOrderReport' : 'cfaOrderReport'
+      reportType === ReportType.CUSTOMER_ORDER_REPORT
+        ? 'customerOrderReport'
+        : 'cfaOrderReport'
     )
   );
   const summaryData = [
-    reportType === 'CFA'
+    reportType === ReportType.CFA_ORDER_REPORT
       ? {
           title: 'Total CFAs',
           value: reportResponse?.data?.totalCfas ?? 0,
@@ -134,14 +138,14 @@ export const CustomerCfaOrderReportScreen: React.FC<
       reportType={reportType}
       columnConfig={columnConfig}
       additionalPayloadParams={{
-        isSeller: reportType === 'CFA' ? true : false,
-        ...(reportType === 'CFA'
+        isSeller: reportType === ReportType.CFA_ORDER_REPORT ? true : false,
+        ...(reportType === ReportType.CFA_ORDER_REPORT
           ? { cfaIds: getSelectedIds(ListInputItemOptions.cfaReports) }
           : { inviteIds: getSelectedIds(ListInputItemOptions.cfaCustomers) }),
       }}
       filters={[
         ListInputItemOptions.tags,
-        reportType === 'CFA'
+        reportType === ReportType.CFA_ORDER_REPORT
           ? ListInputItemOptions.cfaReports
           : ListInputItemOptions.cfaCustomers,
       ]}

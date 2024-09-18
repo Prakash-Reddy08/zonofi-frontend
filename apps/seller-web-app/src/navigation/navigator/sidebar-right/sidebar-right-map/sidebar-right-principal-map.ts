@@ -129,6 +129,18 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
       icon: SVGS.OrdersTabIcon,
       path: PRINCIPAL_COMMERCE_APP_ROUTES.ORDER_REPORTS,
     },
+    {
+      displayText: 'Customer Analysis',
+      permissions: [],
+      icon: SVGS.CustomersTabIcon,
+      path: PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_PERFORMACE_REPORTS,
+    },
+    {
+      displayText: 'Product Analysis',
+      permissions: [],
+      icon: SVGS.CustomersTabIcon,
+      path: PRINCIPAL_COMMERCE_APP_ROUTES.PRODUCT_PERFORMACE_REPORTS,
+    },
     // {
     //   displayText: 'OTIF',
     //   permissions: [],

@@ -1,9 +1,6 @@
-import { ColumnConfig, PrincipalReportsColumnKey } from '../model';
+import { ColumnConfig, CfaReportsColumnKey } from '../../model';
 
-export const cfaOrderReportConfig: Record<
-  PrincipalReportsColumnKey,
-  ColumnConfig
-> = {
+export const customerOrderReportConfig: Record<CfaReportsColumnKey, ColumnConfig> = {
   orderDate: {
     name: 'Date',
     sortField: 'orderdate',
@@ -11,10 +8,11 @@ export const cfaOrderReportConfig: Record<
   tags: {
     name: 'Tags',
   },
-  cfa: {
-    name: 'CFAs',
-    sortField: 'cfaname',
+  customerName: {
+    name: 'Customer Name',
+    sortField: 'customerfirmname',
   },
+
   skuCode: {
     name: 'SKU Code',
   },

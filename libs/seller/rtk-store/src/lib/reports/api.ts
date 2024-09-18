@@ -106,7 +106,7 @@ export const reportsApi = Api.injectEndpoints({
       }),
     }),
     receivedOrdersReport: builder.mutation<
-      ReceivedOrdersReportResponse[],
+      { data: ReceivedOrdersReportResponse[]; updatedAt: string },
       ReceivedOrdersReportRequest
     >({
       query(arg) {
@@ -120,7 +120,10 @@ export const reportsApi = Api.injectEndpoints({
         data: ReceivedOrdersReportResponse[];
         updatedAt: string;
       }) => {
-        return response?.data;
+        return {
+          data: response?.data,
+          updatedAt: response?.updatedAt,
+        };
       },
     }),
     dailyOrdersReport: builder.mutation<
@@ -184,7 +187,10 @@ export const reportsApi = Api.injectEndpoints({
       },
     }),
     topProductsByQuantitySold: builder.mutation<
-      ProductsByQuantitySoldResponse[],
+      {
+        data: ProductsByQuantitySoldResponse[];
+        updatedAt: string;
+      },
       ProductsByQuantitySoldRequest
     >({
       query(arg) {
@@ -192,6 +198,15 @@ export const reportsApi = Api.injectEndpoints({
           url: '/hub/reports/api/v2/product-performance-report',
           method: 'POST',
           body: arg,
+        };
+      },
+      transformResponse(response: {
+        data: ProductsByQuantitySoldResponse[];
+        updatedAt: string;
+      }) {
+        return {
+          data: response?.data,
+          updatedAt: response?.updatedAt,
         };
       },
     }),
@@ -205,6 +220,9 @@ export const reportsApi = Api.injectEndpoints({
           method: 'POST',
           body: arg,
         };
+      },
+      transformResponse(response: { data: ProductsByQuantitySoldResponse[] }) {
+        return response?.data;
       },
     }),
     zoaiReport: builder.mutation<ZoAiReportResponse, ZoAiReportRequest>({
