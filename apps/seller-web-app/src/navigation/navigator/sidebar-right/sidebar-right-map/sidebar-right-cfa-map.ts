@@ -120,6 +120,12 @@ export const sidebarRightCFAMap: SidebarRightMap = {
       icon: SVGS.OrdersTabIcon,
       path: PRINCIPAL_COMMERCE_APP_ROUTES.ORDER_REPORTS,
     },
+    {
+      displayText: 'Sales',
+      permissions: [],
+      icon: SVGS.ProductsTabIcon,
+      path: PRINCIPAL_COMMERCE_APP_ROUTES.SALES_LEADERBOARD_REPORTS,
+    },
     // {
     //   displayText: 'OTIF',
     //   permissions: [],

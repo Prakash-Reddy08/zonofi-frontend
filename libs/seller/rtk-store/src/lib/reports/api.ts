@@ -38,6 +38,9 @@ import {
   OrderSummaryReportDownloadReq,
   OrderDetailsReportResponse,
   OrderDetailsReportRequest,
+  SalesLeaderboardReportResponse,
+  SalesLeaderboardReportRequest,
+  SalesLeaderboardReportDownloadRequest,
 } from './model';
 import { mapDataToInputItems } from '../filter';
 
@@ -187,10 +190,7 @@ export const reportsApi = Api.injectEndpoints({
       },
     }),
     topProductsByQuantitySold: builder.mutation<
-      {
-        data: ProductsByQuantitySoldResponse[];
-        updatedAt: string;
-      },
+      ProductsByQuantitySoldResponse[],
       ProductsByQuantitySoldRequest
     >({
       query(arg) {
@@ -198,15 +198,6 @@ export const reportsApi = Api.injectEndpoints({
           url: '/hub/reports/api/v2/product-performance-report',
           method: 'POST',
           body: arg,
-        };
-      },
-      transformResponse(response: {
-        data: ProductsByQuantitySoldResponse[];
-        updatedAt: string;
-      }) {
-        return {
-          data: response?.data,
-          updatedAt: response?.updatedAt,
         };
       },
     }),
@@ -400,6 +391,34 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
+
+    salesLeaderboardReport: builder.mutation<
+      SalesLeaderboardReportResponse,
+      SalesLeaderboardReportRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/reports/api/v2/sales-order-report/leader-board`,
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+
+    salesLeaderboardReportDownload: builder.mutation<
+      any,
+      SalesLeaderboardReportDownloadRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/sales-order-report/leader-board/download',
+          method: 'POST',
+          body: arg,
+          responseHandler: (response) => response.blob(),
+        };
+      },
+    }),
+    
   }),
 });
 
@@ -426,4 +445,6 @@ export const {
   useLedgerSummaryReportMutation,
   useOrderSummaryReportDownloadMutation,
   useOrderDetailsReportMutation,
+  useSalesLeaderboardReportMutation,
+  useSalesLeaderboardReportDownloadMutation
 } = reportsApi;

@@ -130,6 +130,12 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
       path: PRINCIPAL_COMMERCE_APP_ROUTES.ORDER_REPORTS,
     },
     {
+      displayText: 'Sales',
+      permissions: [],
+      icon: SVGS.ProductsTabIcon,
+      path: PRINCIPAL_COMMERCE_APP_ROUTES.SALES_LEADERBOARD_REPORTS,
+    },
+    {
       displayText: 'Customer Analysis',
       permissions: [],
       icon: SVGS.CustomersTabIcon,

@@ -14,6 +14,7 @@ export const PRINCIPAL_COMMERCE_APP_ROUTES = {
   CFA_REPORTS: '/admin/cfa-reports',
   CUSTOMER_REPORTS: '/admin/customer-reports',
   ORDER_REPORTS: '/admin/order-reports',
+  SALES_LEADERBOARD_REPORTS: '/admin/sales-leaderboard-reports',
   CUSTOMER_PERFORMACE_REPORTS: '/admin/customer-performance-reports',
   PRODUCT_PERFORMACE_REPORTS: '/admin/product-performance-reports',
   // INVOICES_LIST: '/admin/sales/invoices',
