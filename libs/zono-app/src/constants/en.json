@@ -49,6 +49,7 @@
   "SEARCH_FROM_SKU": "Search from X SKU's",
   "SEARCH_BY_SKU_PRODUCT": "Search by SKU, Product title",
   "SEARCH_BY_DOC_NUMBER": "Search by Document Number",
+  "SEARCH_BY_CUSTOMER_INVOICE_NO": "Search by Customer Name, Invoice Number",
   "STARED_MESSAGES": "Stared Messages",
   "DOC_NUMBER": "Document Number",
   "RECENT_SEARCH": "RECENT SEARCHES",
@@ -862,7 +863,7 @@
   "PREVIEW": "Preview",
   "PAYMENT_REQUEST": "Payment Request",
   "PAYMENT_DETAILS": "PAYMENT DETAILS",
-  "PAYMENT_DATE":"Payment Date",
+  "PAYMENT_DATE": "Payment Date",
   "PAYMENT_DETAILS_SUB_TEXT": "Enter the invoice amount and send the payment request. You can also manage your QR code image from here to receive the payment.",
   "PAYMENT_REQUEST_ON": "RECEIVE PAYMENT ON",
   "PAYMENT_REQUEST_ON_SUB_TEXT": "Manage your UPI QR image. With this QR your will be able to collect payment for the buyer.",
@@ -949,6 +950,6 @@
   "TYPE_OF_X": "Type of X",
   "CREATED": "Created",
   "SENT": "Sent",
-  "SETTLEMENT_INITIATED":"Settlment Initiated",
+  "SETTLEMENT_INITIATED": "Settlment Initiated",
   "FAILED": "Failed"
 }

@@ -14,6 +14,7 @@ import {
   MoreOptionTootlip,
   OrdersScreenSearchModal,
   OrdersView,
+  PaymentSearchModal,
   PaymentView,
   RNSmartFilter,
   Route,
@@ -65,8 +66,7 @@ export const DayBookScreen: React.FC<
   const [datesChanged, setDatesChanged] = React.useState(false);
   const [moreOptionsOpen, setMoreOptionsOpen] = React.useState(false);
   const headerTransparentOnScroll = new RNAnimated.Value(0);
-  const ordersScreenSearchFilterBottomSheetModalRef =
-    React.useRef<BottomSheetModal>(null);
+  const searchModalRef = React.useRef<BottomSheetModal>(null);
   const filterModalRef = React.useRef<BottomSheetModal>(null);
   const subHeaderText = useGetHeaderText().subHeaderText;
   const downloadDirPath = ReactNativeBlobUtil.fs.dirs.DownloadDir;
@@ -162,7 +162,7 @@ export const DayBookScreen: React.FC<
   }, []);
 
   const handlePresentSearchModalPress = () => {
-    ordersScreenSearchFilterBottomSheetModalRef.current?.present();
+    searchModalRef.current?.present();
   };
 
   const onDismiss = React.useCallback(() => {
@@ -352,7 +352,9 @@ export const DayBookScreen: React.FC<
     () =>
       isSales
         ? currentTabIndex === 0
-        : currentTabIndex === 0 || currentTabIndex === 1,
+        : currentTabIndex === 0 ||
+          currentTabIndex === 1 ||
+          currentTabIndex === 2,
     [isSales]
   );
 
@@ -396,10 +398,10 @@ export const DayBookScreen: React.FC<
           headerText: Strings.DAYBOOK,
           showFilter: shouldShow,
           showSearch: shouldShow,
-          showCalender: currentTabIndex !== 2,
+          showCalender: true,
           showMenuDrawer: true,
           subHeaderText: subHeaderText,
-          showMenuOption: true,
+          showMenuOption: currentTabIndex === 0,
         }}
         viewBackgroundColor={colors['lightTheme'].background}
         headerTransparentOnScroll={headerTransparentOnScroll}
@@ -409,7 +411,7 @@ export const DayBookScreen: React.FC<
       {currentTabIndex === 0 && (
         <>
           <OrdersScreenSearchModal
-            ref={ordersScreenSearchFilterBottomSheetModalRef}
+            ref={searchModalRef}
             navigateToOrderDetails={navigateToOrderDetails}
             navigateToPoDetails={navigateToPODetails}
             placeholderText={Strings.SEARCH_BY_ORDER_PO_CO_NUMBER}
@@ -432,18 +434,24 @@ export const DayBookScreen: React.FC<
           />
         </>
       )}
-      {!isSales && currentTabIndex === 1 && (
+      {!isSales && currentTabIndex == 1 && (
         <>
-          <InvoiceSearchModal
-            ref={ordersScreenSearchFilterBottomSheetModalRef}
-            dateRange={dateRange}
-          />
+          <InvoiceSearchModal ref={searchModalRef} dateRange={dateRange} />
           <RNSmartFilter
             ref={filterModalRef}
             listInputItemOptions={[
               ListInputItemOptions.invoiceStatus,
               ListInputItemOptions.cfaPrincipalCustomers,
             ]}
+          />
+        </>
+      )}
+      {!isSales && currentTabIndex === 2 && (
+        <>
+          <PaymentSearchModal ref={searchModalRef} dateRange={dateRange} />
+          <RNSmartFilter
+            ref={filterModalRef}
+            listInputItemOptions={[ListInputItemOptions.paymentStatus]}
           />
         </>
       )}

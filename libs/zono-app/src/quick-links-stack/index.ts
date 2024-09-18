@@ -21,3 +21,6 @@ export * from './schemes-chip-filter';
 export * from './invoice-search-view';
 export * from './invoice-download-modal';
 export * from './payment-view';
+export * from './payment-card';
+export * from './payment-search-view';
+export * from './payment-search-modal';

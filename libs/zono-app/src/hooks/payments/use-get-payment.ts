@@ -2,10 +2,10 @@ import {
   ListInputItemOptions,
   PaymentList,
   getAppliedFilters,
+  getSearchKey,
   getSelectedFilterIds,
   getSelectedPrincipalAccount,
   getWorkspaceId,
-  store,
   useAppSelector,
   useGetCustomerPaymentsMutation,
   useGetLoggedInUserType,
@@ -28,6 +28,7 @@ export const useGetPayment = (params: PaymentsParams) => {
   const isDistributor = useGetLoggedInUserType() == 'distributor';
   const appliedFilters = useAppSelector(getAppliedFilters);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const searchKey = useAppSelector(getSearchKey);
   //    hook
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
 
@@ -40,17 +41,14 @@ export const useGetPayment = (params: PaymentsParams) => {
   const [fetchPayments, paymentsResponse] = useGetCustomerPaymentsMutation();
 
   //   handlers
-  const getPaymentsData = () => {
-    console.log('dateRange => ',moment(dateRange?.startDate).format());
+  const getPaymentsData = (searchKey?: string) => {
     const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
     const inviteId = getSelectedIds(
       ListInputItemOptions.cfaPrincipalCustomers
     )[0];
     const status = getSelectedIds(ListInputItemOptions.paymentStatus)[0];
     const requestObj = {
-      endDate: `${moment(dateRange?.endDate).format(
-        'YYYY-MM-DD'
-      )} 23:59:59`,
+      endDate: `${moment(dateRange?.endDate).format('YYYY-MM-DD')} 23:59:59`,
       startDate: `${moment(dateRange?.startDate).format(
         'YYYY-MM-DD'
       )} 00:00:00`,
@@ -61,6 +59,7 @@ export const useGetPayment = (params: PaymentsParams) => {
         : workspaceId,
       ...(status ? { status } : []),
       ...(inviteId ? { inviteId } : []),
+      ...(searchKey ? { searchKey } : {}),
       includeSettlement: true,
     };
 
@@ -86,10 +85,10 @@ export const useGetPayment = (params: PaymentsParams) => {
   }, [paymentsResponse]);
 
   React.useEffect(() => {
-    if (refreshing) {
+    if (refreshing || (pageNo !== 1 && searchKey?.length > 2)) {
       resetPageNo();
     }
-  }, [refreshing]);
+  }, [refreshing, searchKey]);
 
   React.useEffect(() => {
     if (pageNo !== 1) {
@@ -98,9 +97,19 @@ export const useGetPayment = (params: PaymentsParams) => {
   }, [appliedFilters, datesChanged]);
 
   React.useEffect(() => {
-    getPaymentsData();
+    if (searchKey && searchKey?.length > 2) {
+      getPaymentsData(searchKey);
+    } else {
+      getPaymentsData();
+    }
     setDatesChanged?.(false);
-  }, [appliedFilters, pageNo, dateRange?.startDate, dateRange?.endDate]);
+  }, [
+    searchKey,
+    appliedFilters,
+    pageNo,
+    dateRange?.startDate,
+    dateRange?.endDate,
+  ]);
 
   React.useEffect(() => {
     if (!config.loading && !config.paginatedLoading && paymentsResponse?.data) {
@@ -119,6 +128,7 @@ export const useGetPayment = (params: PaymentsParams) => {
     // data
     data,
     refreshing,
+    isLoading: config.loading,
 
     //   methods
     handleEndReached,
