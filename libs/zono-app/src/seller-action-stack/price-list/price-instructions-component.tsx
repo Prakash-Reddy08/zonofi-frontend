@@ -15,6 +15,7 @@ import {
 import { DatePickerModal } from 'react-native-paper-dates';
 import moment from 'moment';
 import Icon from 'react-native-easy-icon';
+import { getShowLoader, useAppSelector } from '@zonofi/seller-rtk-store';
 
 interface PriceInstructionComponentProps {
   onSelectInstruction: () => void;
@@ -46,7 +47,7 @@ export const PriceInstructionComponent: React.FC<
   onDatePress,
 }) => {
   const inputRef = useRef<AnimatedTextInputRef>(null);
-
+  const showLoader = useAppSelector(getShowLoader);
   return (
     <View style={[globalStyles.p16]}>
       <View
@@ -204,7 +205,7 @@ export const PriceInstructionComponent: React.FC<
         text={Strings.SEND_PRICE_LIST}
         gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
         disabled={false}
-        isLoading={false}
+        isLoading={showLoader}
       />
 
       <DatePickerModal
