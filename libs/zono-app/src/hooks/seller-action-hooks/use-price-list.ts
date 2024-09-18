@@ -21,11 +21,11 @@ import {
   usePriceListSearchMutation,
 } from '@zonofi/seller-rtk-store';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
-import { useNavigation } from '@react-navigation/native';
 import { BackHandler } from 'react-native';
-import { usePublishMessage } from '@zonofi/chats-common';
+import { useNavigation } from '@react-navigation/native';
 import uuid from 'react-native-uuid';
 import moment from 'moment';
+import { usePublishMessage } from '@zonofi/chats-common';
 
 interface usePriceListProps {
   inputValue: string;
@@ -36,10 +36,12 @@ interface usePriceListProps {
 export const usePriceList = (props: usePriceListProps) => {
   const { inputValue = '', onSuccess, onError } = props;
 
+  // Refs
   const navigation = useNavigation();
   const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
   const inputRef = useRef<AnimatedTextInputRef>(null);
 
+  // Selectors
   const channel = useAppSelector(getCurrentChannel);
   const workspaceId = useAppSelector(getWorkspaceId);
   const priceListSearchData = useAppSelector(getPriceListSearchData);
@@ -47,19 +49,21 @@ export const usePriceList = (props: usePriceListProps) => {
   const userInviteId = useAppSelector(getUserData)?.inviteId;
   const expiryDate = useAppSelector(getExpiryDate);
 
+  // States
   const [selectAllProducts, setSelectAllProducts] = useState(false);
   const [priceListData, setPriceListData] = useState<PriceProductListItem[]>(
     []
   );
   const [isEnabled, setIsEnabled] = useState(false);
   const [modalType, setModalType] = useState(MODAL_TYPES.SEND_PRICE);
-
   const [date, setDate] = useState<Date | undefined>(undefined);
   const [open, setOpen] = useState(false);
 
+  // Mutations
   const [searchPriceListAPI] = usePriceListSearchMutation();
   const { publishBotMessage } = usePublishMessage();
 
+  // Effects
   useEffect(() => {
     searchPriceListAPI({
       customerId: channel?.customerId || '',
@@ -73,13 +77,13 @@ export const usePriceList = (props: usePriceListProps) => {
         const { name, productVariantId, PTR, price, cfas, sku, productId } =
           product?.productVariants?.[0] || {};
         return {
-          productId: productId,
-          name: name,
-          productVariantId: productVariantId,
+          productId,
+          name,
+          productVariantId,
           ptr: Number((PTR ?? 0) / 100),
           pts: Number((price ?? 0) / 100),
           cfas: cfas || [],
-          sku: sku,
+          sku,
           oldPtr: Number((PTR ?? 0) / 100),
         };
       });
@@ -94,11 +98,10 @@ export const usePriceList = (props: usePriceListProps) => {
       'hardwareBackPress',
       onBackPress
     );
-    return () => {
-      backHandler.remove();
-    };
+    return () => backHandler.remove();
   }, []);
 
+  // Callbacks
   const onBackPress = () => {
     dispatch(removeNewPriceData());
 
@@ -129,21 +132,15 @@ export const usePriceList = (props: usePriceListProps) => {
         dispatch(removeNewPriceData(product.productVariantId));
       }
     },
-    [priceListData, dispatch]
+    [priceListData]
   );
 
-  const onDismissSingle = useCallback(() => {
+  const onDismissSingle = useCallback(() => setOpen(false), []);
+  const onConfirmSingle = useCallback((params: any) => {
     setOpen(false);
-  }, [setOpen]);
-
-  const onConfirmSingle = useCallback(
-    (params: any) => {
-      setOpen(false);
-      setDate(params?.date);
-      dispatch(updateExpiryDate(moment(params?.date).format('YYYY-MM-DD')));
-    },
-    [setOpen, setDate]
-  );
+    setDate(params?.date);
+    dispatch(updateExpiryDate(moment(params?.date).format('YYYY-MM-DD')));
+  }, []);
 
   const onValueChange = () => {
     if (isEnabled) {
@@ -156,12 +153,9 @@ export const usePriceList = (props: usePriceListProps) => {
 
   const onSendPriceList = () => {
     dispatch(updateShowLoader(true));
-    let cfaIdsData: string[] = [];
 
-    if (
-      priceListSearchData?.priceList?.cfas &&
-      priceListSearchData.priceList.cfas.length > 0
-    ) {
+    let cfaIdsData: string[] = [];
+    if (priceListSearchData?.priceList?.cfas?.length > 0) {
       cfaIdsData = priceListSearchData.priceList.cfas.map(
         (item: any) => item.id
       );
@@ -171,21 +165,15 @@ export const usePriceList = (props: usePriceListProps) => {
         cfaIdsData = cfaIdsData.concat(cfaIds);
       });
     }
+    cfaIdsData = [...new Set(cfaIdsData)];
 
-    cfaIdsData = cfaIdsData.filter(
-      (item, index) => cfaIdsData.indexOf(item) === index
-    );
-
-    const newPriceListItems = newPricesListData.map((item) => {
-      const newItem = {
-        productVariantId: item?.productVariantId,
-        name: item?.name,
-        ptr: item?.ptr,
-        pts: item?.pts,
-        sku: item?.sku,
-      };
-      return newItem;
-    });
+    const newPriceListItems = newPricesListData.map((item) => ({
+      productVariantId: item?.productVariantId,
+      name: item?.name,
+      ptr: item?.ptr,
+      pts: item?.pts,
+      sku: item?.sku,
+    }));
 
     const body = {
       type: 'send_price_list',
@@ -193,12 +181,12 @@ export const usePriceList = (props: usePriceListProps) => {
       conversation: { id: uuid.v4() },
       channelId: channel?.id,
       inviteId: channel?.customerId,
-      workspaceId: workspaceId,
+      workspaceId,
       sellerInviteId: userInviteId,
       text: 'send PriceList Request',
       sendPriceListRequest: {
         startDate: moment().format('YYYY-MM-DD'),
-        endDate: expiryDate ? expiryDate : null,
+        endDate: expiryDate || null,
         instructions: inputValue,
         globalPriceListId: priceListSearchData?.priceList?.globalPriceListId,
         exclusivePriceListId:
@@ -211,7 +199,6 @@ export const usePriceList = (props: usePriceListProps) => {
     };
 
     publishBotMessage(
-      //@ts-ignore
       workspaceId || channel?.sellerWorkspaceId,
       body,
       onSuccess,
@@ -235,7 +222,6 @@ export const usePriceList = (props: usePriceListProps) => {
     const updatedList = priceListData.filter(
       (product) => product.productVariantId !== item.productVariantId
     );
-
     setPriceListData(updatedList);
     dispatch(removeNewPriceData(item.productVariantId));
   };
