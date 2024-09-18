@@ -175,6 +175,7 @@ export const CustomerPerformaceReportScreen: React.FC = () => {
           setViewSchedulersDrawerOpen={setViewSchedulersDrawerOpen}
           setSuccessModal={setSuccessModal}
           setToastMsg={setToastMsg}
+          reportHeadingLabel={'Customer Analysis Report'}
         />
         <ViewScheduler
           setDrawerOpen={setViewSchedulersDrawerOpen}
@@ -184,6 +185,7 @@ export const CustomerPerformaceReportScreen: React.FC = () => {
           setCreateScheduleDrawerOpen={setDrawerOpen}
           setSelectedSchedule={setSelectedSchedule}
           setSuccessModal={setSuccessModal}
+          reportHeadingLabel={'Customer Analysis Report'}
           toastData={() => (
             <Toast
               open={toastMsg.toast}

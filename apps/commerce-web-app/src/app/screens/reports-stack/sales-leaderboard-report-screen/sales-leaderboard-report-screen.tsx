@@ -65,7 +65,7 @@ export const SalesLeaderboardReportScreen: React.FC<
     toastMsg,
     reportColumnConfig,
   } = useReportsDataHook({
-    reportType: ReportType.ORDER_REPORT,
+    reportType: ReportType.SALES_LEADERBOARD_REPORT,
   });
 
   return (
@@ -179,7 +179,8 @@ export const SalesLeaderboardReportScreen: React.FC<
         <SchedulerDrawer
           setDrawerOpen={setDrawerOpen}
           drawerOpen={drawerOpen}
-          reportType={ReportType.ORDER_REPORT}
+          reportType={ReportType.SALES_LEADERBOARD_REPORT}
+          reportHeadingLabel={'Sales Leaderboard Report'}
           reportId={reportId}
           selectedSchedule={selectedSchedule}
           setViewSchedulersDrawerOpen={setViewSchedulersDrawerOpen}
@@ -189,11 +190,12 @@ export const SalesLeaderboardReportScreen: React.FC<
         <ViewScheduler
           setDrawerOpen={setViewSchedulersDrawerOpen}
           drawerOpen={viewSchedulersDrawerOpen}
-          reportType={ReportType.ORDER_REPORT}
+          reportType={ReportType.SALES_LEADERBOARD_REPORT}
           reportId={reportId}
           setCreateScheduleDrawerOpen={setDrawerOpen}
           setSelectedSchedule={setSelectedSchedule}
           setSuccessModal={setSuccessModal}
+          reportHeadingLabel={'Sales Leaderboard Report'}
           toastData={() => (
             <Toast
               open={toastMsg.toast}

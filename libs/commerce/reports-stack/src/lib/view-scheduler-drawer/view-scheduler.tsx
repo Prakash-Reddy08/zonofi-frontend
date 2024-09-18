@@ -46,6 +46,7 @@ interface ViewSchedulerProps {
   setSelectedSchedule: (val: Scheduler | undefined) => void;
   setSuccessModal: React.Dispatch<successModal>;
   toastData: () => JSX.Element;
+  reportHeadingLabel: string;
 }
 
 export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
@@ -57,6 +58,7 @@ export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
   setSelectedSchedule,
   setSuccessModal,
   toastData,
+  reportHeadingLabel
 }) => {
   const { theme } = useContext(ThemeContext);
   const [fetchSchedulers, schedulersReponse] = useLazyGetSchedulersQuery();
@@ -481,6 +483,7 @@ export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
             dispatch(clearAppliedFilter());
             setCreateScheduleDrawerOpen(val);
           }}
+          reportHeadingLabel={reportHeadingLabel}
         />
 
         <div className="scheduler-view-selection-container">
