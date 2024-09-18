@@ -26,7 +26,7 @@ import { useGetChannelDetails } from '@zonofi/chats-common';
 
 interface IThreadsTab {
   tab: ThreadListItem;
-  orderTags: OrderAction[];
+  orderTags?: OrderAction[];
   index?: number;
 }
 

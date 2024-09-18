@@ -1,0 +1,76 @@
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.modal-inputs {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.input-label {
+  color: #676769;
+  margin-bottom: 4px;
+}
+
+.full-width {
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.textarea {
+  width: 100%;
+  padding: 12px 17px 9px 12px;
+  font-size: 14px;
+  background: white;
+  color: black;
+  border: 1px solid rgba(41, 52, 98, 0.5);
+  border-radius: 6px;
+  margin-bottom: 32px;
+}
+
+.switch-container {
+  display: flex;
+  align-items: center;
+  margin-bottom: 16px;
+
+  .switch-label {
+    margin-left: 16px;
+  }
+}
+
+.date-picker-container {
+  display: flex;
+  flex-direction: row;
+
+  select {
+    width: 100%;
+  }
+
+  .date-picker-input {
+    height: 56px;
+    border-radius: 0px 6px 6px 6px;
+    border-top: solid 1px black;
+    border-right: solid 1px black;
+  }
+}
+
+.modal-footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  height: 100%;
+}
+
+.modal-content {
+  display: flex;
+  background: white;
+  flex-direction: column;
+  width: 50%;
+  height: 50%;
+  border-radius: 8px;
+  padding: 24px;
+}

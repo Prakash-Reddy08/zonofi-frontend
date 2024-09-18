@@ -92,7 +92,7 @@ export const TopProducts: React.FC<{
           <ChartSkeleton />
         </div>
       ) : productsByQuantityOrderedResponse?.isError ||
-        productsByQuantityOrderedResponse?.data?.length === 0 ? (
+        productsByQuantityOrderedResponse?.data?.data?.length === 0 ? (
         <span
           className="top-and-bottom-customers-no-data-table"
           style={{ ...theme.fontConfig.regular }}
@@ -103,7 +103,7 @@ export const TopProducts: React.FC<{
         <AllInclusiveTable
           columns={columns}
           data={getRowCellDataMap(
-            productsByQuantityOrderedResponse?.data ?? []
+            productsByQuantityOrderedResponse?.data?.data ?? []
           )}
         />
       )}

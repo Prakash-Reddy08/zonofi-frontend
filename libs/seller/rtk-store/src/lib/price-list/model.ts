@@ -1,7 +1,39 @@
+import { ProductVariant } from '../orders';
 import { ProductVariants } from '../products/model';
 
 export type PriceListResponse = PriceListItem;
-export type PriceListSearchResponse = Record<any, any>;
+export interface PriceListSearchResponse {
+  priceList?: {
+    globalPriceListId: string | null;
+    exclusivePriceListId: string;
+    priceListId: string;
+    code: string;
+    name: string;
+    createdOn: string;
+    type: string;
+    criteria: string;
+    isActive: boolean;
+    isArchived: boolean;
+    startDate: string;
+    endDate: string;
+    noOfProducts: number;
+    cfas: Cfa[];
+    pinCodes: string[];
+  };
+  products: ProductInPriceListSearchResponse[];
+}
+
+interface ProductInPriceListSearchResponse {
+  parentSku: string;
+  productAsset: Record<string, any>;
+  source: string;
+  preview: string;
+  enabled: boolean;
+  id: number;
+  productVariants: ProductVariant[];
+  channelId: number;
+  workspaceId: string;
+}
 
 export interface PriceListItem {
   pricing: Pricing[];
@@ -66,7 +98,6 @@ export interface PriceListSearchRequest {
   customerId: string;
   productVariantIds?: string[];
 }
-
 
 export interface FormRequest {
   name: string;

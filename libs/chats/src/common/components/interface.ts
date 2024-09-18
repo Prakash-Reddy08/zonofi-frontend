@@ -100,6 +100,7 @@ export interface MessageActionInterface {
 // MESSAGE INPUT
 export interface MessageInputProps {
   hidden: boolean;
+  channelId?: string;
 }
 
 export interface MessageTagProps {

@@ -13,7 +13,7 @@ export interface PriceListDataState {
 }
 
 export const initialPriceListState: PriceListDataState = {
-  priceListSearchData: {},
+  priceListSearchData: { products: [] },
   savedProductIds: [],
   newPricesListData: [],
 };

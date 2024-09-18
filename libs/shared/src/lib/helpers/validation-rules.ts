@@ -22,6 +22,30 @@ export const valueRequired: ValidationRule = (
   return { success: false, error };
 };
 
+export const mobileNumberValidateWhileTyping: ValidationRule = (
+  value: string,
+  error = 'Please enter a valid 10 digit number'
+): ValidationResult => {
+  const reg = /^[6-9]\d{0,9}$/;
+  if (reg.test(value) === false) {
+    return { success: false, error };
+  } else {
+    return { success: true };
+  }
+};
+
+export const pincodeValidateWhileTyping: ValidationRule = (
+  value: string,
+  error = 'Please enter a valid 6 digit number'
+): ValidationResult => {
+  const reg = /^[0-9]{0,6}$/;
+  if (reg.test(value) === false) {
+    return { success: false, error };
+  } else {
+    return { success: true };
+  }
+};
+
 export const mobileNumberValidate: ValidationRule = (
   value: string,
   error = 'Please enter a valid 10 digit number'
