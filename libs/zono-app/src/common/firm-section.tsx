@@ -37,6 +37,7 @@ interface FirmSectionProps {
   nonEditableFields?: any;
   loading?: boolean;
   statesList?: State[];
+  requireDropdown?: boolean;
 }
 
 export const FirmSection = ({
@@ -56,6 +57,7 @@ export const FirmSection = ({
   nonEditableFields,
   loading,
   statesList = [],
+  requireDropdown = true,
 }: FirmSectionProps) => {
   const inputRef = useRef<AnimatedTextInputRef>();
 
@@ -129,7 +131,7 @@ export const FirmSection = ({
             return (
               <>
                 <View style={[globalStyles.p20, globalStyles.pB10]} key={index}>
-                  {option.label === Strings.STATE ? (
+                  {requireDropdown && option.label === Strings.STATE ? (
                     <View>
                       <Text
                         style={[

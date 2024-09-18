@@ -81,7 +81,7 @@ const Reference = (props: ReferenceProps) => {
             optionList={invoiceOption}
             isLoading={invoiceResponse.isLoading}
             value={dispatchNoteData.selectedInvoice}
-            placeholder="Select order"
+            placeholder="Select Invoice"
             onOpenDropDown={() => getInvoice()}
             onChange={(e) => onChange('selectedInvoice', e)}
             startAdornment={getImageIcon(SHARED_SVGS.Invoice, '0px', '28px')}

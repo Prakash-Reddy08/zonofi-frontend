@@ -103,7 +103,7 @@ export const useGetChatActions = (
       hide: false,
     },
     createDispatchNotes: {
-      title: 'Create Dispatch Note',
+      title: 'Upload Dispatch Note',
       icon: 'Dispatch',
       onPress: () => actionPress(ChatActionType.CREATE_DISPATCH_NOTES),
       color: colors.lavender,
