@@ -49,6 +49,10 @@ interface ReportApiHookReturnInterface {
   reportId?: string;
   summaryData: SummaryData[];
   reportColumnConfig?: Record<any, ColumnConfig>;
+  summaryFooterData: {
+    title: string;
+    value: any;
+  }[];
 }
 
 interface IReportsAPIHookProps {
@@ -83,11 +87,13 @@ export function useReportsApiHook(
   const [salesLeaderboardEnterReq, salesLeaderboardEnterResponse] =
     useSalesLeaderboardReportMutation();
 
-  function createReportApiWrapper(apiHook: MutationTrigger<any>): (req: reportApiReqObject) => void {
+  function createReportApiWrapper(
+    apiHook: MutationTrigger<any>
+  ): (req: reportApiReqObject) => void {
     return (req: reportApiReqObject) => {
-        // Call the API hook with the appropriate request structure
-        apiHook(req);
-      };
+      // Call the API hook with the appropriate request structure
+      apiHook(req);
+    };
   }
 
   const getApiResponseData = (
@@ -99,7 +105,7 @@ export function useReportsApiHook(
     reportEnterData: enterResponse?.data?.data ?? [],
     reportsData: response?.data?.data ?? [],
   });
-  
+
   const cfaCustomerReports: ReportApiFunctions = {
     reportApi: reportReq,
     reportSearchApi: reportSearchReq,
@@ -131,18 +137,17 @@ export function useReportsApiHook(
     },
   };
 
-const cfaOrderReportColumnConfig = useAppSelector(
-  getConfigByTableKey('cfaOrderReport')
-);
+  const cfaOrderReportColumnConfig = useAppSelector(
+    getConfigByTableKey('cfaOrderReport')
+  );
 
-const orderReportColumnConfig = useAppSelector(
-  getConfigByTableKey('orderDetailsReport')
-);
+  const orderReportColumnConfig = useAppSelector(
+    getConfigByTableKey('orderDetailsReport')
+  );
 
-const salesLeaderboardColumnConfig = useAppSelector(
-  getConfigByTableKey('salesLeaderboardReport')
-);
-
+  const salesLeaderboardColumnConfig = useAppSelector(
+    getConfigByTableKey('salesLeaderboardReport')
+  );
 
   const customerPerformanceReportColumnConfig = useAppSelector(
     getConfigByTableKey('customerPerformanceReport')
@@ -363,8 +368,9 @@ const salesLeaderboardColumnConfig = useAppSelector(
                 <TogglePopUp
                   heading={'Total Orders Amount'}
                   value={
-                    getFormattedAmount(reportResponse?.data?.totalOrderValue) ??
-                    '0'
+                    getFormattedAmount(
+                      Number(reportResponse?.data?.totalOrderValue) / 100
+                    ) ?? '0'
                   }
                 />
               </div>
@@ -421,7 +427,8 @@ const salesLeaderboardColumnConfig = useAppSelector(
               Number(salesLeaderboardResponse?.data?.totalPaymentCollected) ??
               0,
           },
-        ];      case ReportType.CUSTOMER_PERFORMANCE_REPORT:
+        ];
+      case ReportType.CUSTOMER_PERFORMANCE_REPORT:
         return [
           {
             title: 'Total Orders',
@@ -482,6 +489,44 @@ const salesLeaderboardColumnConfig = useAppSelector(
     }
   };
 
+  const getFooterSummaryData = () => {
+    switch (reportType) {
+      case ReportType.SALES_LEADERBOARD_REPORT:
+        return [
+          {
+            title: 'Total Payments Collected by UPI',
+            value:
+              Number(
+                salesLeaderboardResponse?.data?.totalPaymentCollectedByUpi
+              ) ?? 0,
+          },
+          {
+            title: 'Total Payments Collected by Cash',
+            value:
+              Number(
+                salesLeaderboardResponse?.data?.totalPaymentCollectedByCash
+              ) ?? 0,
+          },
+          {
+            title: 'Total Payments Collected by Cheque',
+            value:
+              Number(
+                salesLeaderboardResponse?.data?.totalPaymentCollectedByCheque
+              ) ?? 0,
+          },
+          {
+            title: 'Total Order Value',
+            value:
+              getFormattedAmount(
+                Number(salesLeaderboardResponse?.data?.totalOrderValue) / 100
+              ) ?? 0,
+          },
+        ];
+      default:
+        return [];
+    }
+  };
+
   const reportApiRequest = reportApiRequestObj[reportType];
   const reportData = reportApiResponseObj[reportType];
   const isReportFetching = getReportIsFetching();
@@ -490,7 +535,7 @@ const salesLeaderboardColumnConfig = useAppSelector(
   const lastUpdatedAt = getLastUpdatedAt();
   const reportId = getReportId();
   const summaryData = getSummaryData();
-
+  const summaryFooterData = getFooterSummaryData();
   const reportColumnConfig = getColumnConfig();
 
   return {
@@ -503,5 +548,6 @@ const salesLeaderboardColumnConfig = useAppSelector(
     reportId,
     summaryData,
     reportColumnConfig,
+    summaryFooterData,
   };
 }
