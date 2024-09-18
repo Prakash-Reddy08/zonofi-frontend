@@ -955,5 +955,6 @@
   "SET_EXPIRY_DATE": "set an expiry date",
   "EXCLUSIVE_PRICES": "for the exclusive prices.",
   "DATE": "Date",
-  "MODIFIED": "Modified"
+  "MODIFIED": "Modified",
+  "DATE_MONTH_FORMAT": "DD MMMM YYYY"
 }
