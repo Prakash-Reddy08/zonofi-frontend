@@ -1,3 +1,6 @@
+.support_user_head {
+  padding-left: 16px;
+}
 @media screen and (max-width: 1440px) {
   #custom-header-heading {
     font-size: 18px !important;

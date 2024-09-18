@@ -1,7 +1,7 @@
 .create_support_user_form {
   padding: 16px;
   padding-bottom: 10px;
-  background-color: white;
+  background-color: var(--white-primaryColor);
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -27,4 +27,16 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
+}
+.support_user_list_last_sec {
+  display: flex;
+  justify-content: flex-end;
+  .dot_icon {
+    color: var(--button-secondary);
+    font-size: 24px;
+    cursor: pointer;
+  }
+}
+.manage_access_head {
+  padding-left: 12px;
 }

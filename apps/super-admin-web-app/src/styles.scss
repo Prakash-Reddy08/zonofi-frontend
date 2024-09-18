@@ -14,9 +14,15 @@
 }
 .zono-font-semiBold {
   font-family: Segoe-UI-SemiBold;
+  font-weight: 600;
+}
+.zono-font-semiBoldReg {
+  font-family: Segoe-UI-SemiBold;
+  font-weight: 500;
 }
 .zono-font-bold {
   font-family: Segoe-UI-Bold;
+  font-weight: 900;
 }
 
 :root {
@@ -33,6 +39,8 @@
   --userChatBubbleBg: #dfe0e0;
   --accordionIcon: #4481b4;
   --lightGray-BgColor: #4481b41f;
+  //Button
+  --button-secondary: #9295a5;
 
   //BorderColor
   --light-gray-border-color: #dfe0e080;

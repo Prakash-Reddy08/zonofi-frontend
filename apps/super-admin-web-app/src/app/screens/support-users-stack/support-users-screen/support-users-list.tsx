@@ -42,15 +42,15 @@ export const NewSupportUserList: React.FC<NewSupportUserList> = ({
   const actionMenuList = [
     {
       text: 'Edit User',
-      onClick: () => {},
+      onClick: () => { },
     },
     {
       text: 'Suspend User',
-      onClick: () => {},
+      onClick: () => { },
     },
     {
       text: 'Remove User',
-      onClick: () => {},
+      onClick: () => { },
     },
   ];
 
@@ -79,21 +79,10 @@ export const NewSupportUserList: React.FC<NewSupportUserList> = ({
         navigate: () => onNavigate(user),
       },
       action: (
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'flex-end',
-          }}
-        >
+        <div className='support_user_list_last_sec'>
           <Popup
             trigger={
-              <span
-                style={{
-                  color: '#9295a5',
-                  fontSize: 24,
-                  cursor: 'pointer',
-                }}
-              >
+              <span className='dot_icon'>
                 &#8942;
               </span>
             }

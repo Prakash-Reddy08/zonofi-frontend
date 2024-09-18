@@ -72,22 +72,24 @@ export const SupportUserScreen: React.FC = () => {
         theme.table.linearGradient.secondary,
       ])}
     >
-      <CustomHeader
-        heading={{ text: 'Support User' }}
-        left={['heading']}
-        right={['search', 'break', 'other']}
-        filter={{}}
-        search={{
-          searchData: [],
-          handleKeyEnter: () => {},
-          showSearchCard: false,
-          placeholderText: 'Search by user, mobile number and email Id',
-          searchKeyboardHandler: false,
-        }}
-        extraJSXElements={[<AddUserAction getUserList={getSupportList} />]}
-      />
+      <div className='support_user_head'>
+        <CustomHeader
+          heading={{ text: 'Support User' }}
+          left={['heading']}
+          right={['search', 'break', 'other']}
+          filter={{}}
+          search={{
+            searchData: [],
+            handleKeyEnter: () => { },
+            showSearchCard: false,
+            placeholderText: 'Search by user, mobile number and email Id',
+            searchKeyboardHandler: false,
+          }}
+          extraJSXElements={[<AddUserAction getUserList={getSupportList} />]}
+        />
+      </div>
       {supportListResponse?.isUninitialized ||
-      supportListResponse?.isLoading ? (
+        supportListResponse?.isLoading ? (
         <TableSkeleton columnCount={5} />
       ) : (
         <NewSupportUserList

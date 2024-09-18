@@ -1,14 +1,25 @@
-.roles_access_section {
-  display: flex;
-  flex-direction: row;
-  height: 100%;
-  width: 100%;
-
-  .roles_left_sec {
+.roles_access_body {
+  border-radius: 4px;
+  background: var(--white-primaryColor);
+  margin: 8px;
+  overflow: hidden;
+  .roles_access_top-section {
     flex: 0.3;
     border-right: 1px solid var(--userChatBubbleBg);
-  }
-  .roles_right_sec {
-    flex: 0.7;
+
+    .roles_access_section {
+      display: flex;
+      flex-direction: row;
+      height: 100%;
+      width: 100%;
+
+      .roles_left_sec {
+        flex: 0.3;
+        border-right: 1px solid var(--userChatBubbleBg);
+      }
+      .roles_right_sec {
+        flex: 0.7;
+      }
+    }
   }
 }

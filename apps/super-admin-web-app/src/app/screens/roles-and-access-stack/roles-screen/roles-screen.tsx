@@ -45,23 +45,8 @@ export const RolesScreen: React.FC = () => {
   }, [postRenameRoleResponse]);
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'row',
-        flex: 1,
-        borderRadius: 4,
-        backgroundColor: '#fff',
-        margin: 8,
-        overflow: 'hidden',
-      }}
-    >
-      <div
-        style={{
-          flex: 0.3,
-          borderRight: `1px solid ${theme.communication.userChatBubbleBg}`,
-        }}
-      >
+    <div className='roles_access_body'>
+      <div className='roles_access_top-section'>
         <div className="roles_access_section">
           <div className="roles_left_sec">
             <RolesLeftContent

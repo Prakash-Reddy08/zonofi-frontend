@@ -236,12 +236,12 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           style={
             subHeaderRight
               ? {
-                  gap: 8,
-                  display: 'flex',
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }
+                gap: 8,
+                display: 'flex',
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }
               : {}
           }
         >
@@ -594,10 +594,10 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     >
       <View style={styles.left}>
         {search &&
-        !search.custom &&
-        (activeSearchScreen === search.searchActiveScreen ||
-          activeSearchScreen === '') &&
-        isSearchActive ? (
+          !search.custom &&
+          (activeSearchScreen === search.searchActiveScreen ||
+            activeSearchScreen === '') &&
+          isSearchActive ? (
           <CustomSearchBar
             data={search.searchData}
             handleKeyEnter={search.handleKeyEnter}
