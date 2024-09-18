@@ -1,4 +1,4 @@
-import { ColumnConfig, OrderDetailsReportsColumnKey } from '../model';
+import { ColumnConfig, OrderDetailsReportsColumnKey } from '../../model';
 
 export const orderDetailsReportConfig: Record<
   OrderDetailsReportsColumnKey,
@@ -10,6 +10,7 @@ export const orderDetailsReportConfig: Record<
     },
     createdDate: {
         name: 'Created Date',
+        sortField: 'date',
     },
     cfaName: {
         name: 'CFA Name',

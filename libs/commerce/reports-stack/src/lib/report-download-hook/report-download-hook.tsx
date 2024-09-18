@@ -48,7 +48,8 @@ interface SelectedDate {
 export function useReportDownloadHook(
   props: IReportDownloadHookProps
 ): ReportDownloadHookReturnInterface {
-  const { reportType, dateSelectionRange, sortBy, sortDirection, pageSize } = props;
+  const { reportType, dateSelectionRange, sortBy, sortDirection, pageSize } =
+    props;
   const [openWeekList, setOpenWeekList] = useState(false);
   const loggedInUserType = useGetLoggedInUserType();
   const sellerWorkspaceId = useAppSelector(
@@ -106,7 +107,7 @@ export function useReportDownloadHook(
     link.click();
     document.body.removeChild(link);
   };
-  
+
   React.useEffect(() => {
     if (downloadCfaReportsResponse?.status === 'fulfilled') {
       downlaodCsv(
@@ -121,7 +122,7 @@ export function useReportDownloadHook(
       OrderReportDownloadResponse?.data &&
       OrderReportDownloadResponse?.isSuccess
     ) {
-      downloadPdf(OrderReportDownloadResponse?.data,'order_report');
+      downloadPdf(OrderReportDownloadResponse?.data, 'order_report');
     }
   }, [OrderReportDownloadResponse]);
 

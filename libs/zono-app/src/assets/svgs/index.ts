@@ -257,6 +257,8 @@ import TagBlack from './tag-black.svg';
 import TagBlackSmall from './tag-black-small.svg';
 import ZoAIBlue from './zoai_blue.svg';
 import PaymentCircle from './payment-circle.svg';
+import PaymentConfirm from './payments/payment_confirm.svg';
+import PaymentPaid from './payments/payment_paid.svg';
 
 export const SVGS = {
   CSVfile: CSVfile,
@@ -522,4 +524,6 @@ export const SVGS = {
   ZoAIBlue,
   PaymentCircle,
   TagBlackSmall,
+  PaymentConfirm,
+  PaymentPaid,
 };

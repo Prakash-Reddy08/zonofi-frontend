@@ -200,6 +200,9 @@ export const reportsApi = Api.injectEndpoints({
           body: arg,
         };
       },
+      transformResponse(response: { data: ProductsByQuantitySoldResponse[] }) {
+        return response?.data;
+      },
     }),
     bottomProductsByQuantitySold: builder.mutation<
       ProductsByQuantitySoldResponse[],
@@ -418,7 +421,6 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
-    
   }),
 });
 

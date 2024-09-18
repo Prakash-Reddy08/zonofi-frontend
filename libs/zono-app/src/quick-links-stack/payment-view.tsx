@@ -1,0 +1,51 @@
+import { FlashList } from '@shopify/flash-list/src';
+import { PaymentList } from '@zonofi/seller-rtk-store';
+import { RefreshControl } from 'react-native';
+import { SVGS } from '../assets';
+import { EmptyStateView, ListShimmerLoader } from '../common';
+import { useGetPayment } from '../hooks';
+import { DateRange } from '../types';
+import { PaymentCard } from './payment-card';
+
+interface Props {
+  dateRange: DateRange;
+  setDatesChanged?: (val: boolean) => void;
+  datesChanged?: boolean;
+}
+
+export const PaymentView: React.FC<Props> = ({
+  dateRange,
+  setDatesChanged,
+  datesChanged,
+}) => {
+  const { data, handleEndReached, refreshing, onRefresh, isLoading } =
+    useGetPayment({
+      dateRange,
+      setDatesChanged,
+      datesChanged,
+    });
+
+  const renderItem = ({ item }: { item: PaymentList }) => {
+    return <PaymentCard item={item} onPress={() => {}} />;
+  };
+
+  return isLoading ? (
+    <ListShimmerLoader />
+  ) : (
+    <FlashList
+      data={data}
+      renderItem={renderItem}
+      onEndReached={handleEndReached}
+      onEndReachedThreshold={0.2}
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+      }
+      ListEmptyComponent={() => (
+        <EmptyStateView
+          icon={<SVGS.NoProduct />}
+          headerText={"Sorry! We coundn't find any payment"}
+        />
+      )}
+    />
+  );
+};

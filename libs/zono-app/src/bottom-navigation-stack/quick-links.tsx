@@ -132,7 +132,14 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
     {
       name: Strings.PAYMENTS,
       iconName: 'PaymentIcon',
-      onPress: () => null,
+      onPress: () => {
+        navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP, {
+          screen: ZONOAPPROUTES.DAYBOOK_SCREEN,
+          params: {
+            id: 2,
+          },
+        });
+      },
       alignment: 'col',
       textStyle: [globalStyles.ttHovesMedium14, { marginTop: -6 }],
     },
@@ -169,8 +176,7 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
           })
           .map((val) => {
             const isCatalaog = val.name === Strings.CATALOG;
-            const isComingSoon =
-              val.name === Strings.PAYMENTS || val.name === Strings.CHANNELS;
+            const isComingSoon = val.name === Strings.CHANNELS;
             const SVG = SVGS[val.iconName];
             return isCatalaog ? (
               <CopilotStep

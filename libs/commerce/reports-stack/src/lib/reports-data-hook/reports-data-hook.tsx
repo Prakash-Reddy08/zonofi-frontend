@@ -85,6 +85,11 @@ interface ReportDataHookReturnInterface {
   setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>;
   toastMsg: TostMsg;
   reportColumnConfig: Record<any, ColumnConfig> | undefined;
+  summaryFooterData: {
+    title: string;
+    value: any;
+    color?: string;
+  }[]
 }
 
 export function useReportsDataHook(
@@ -102,7 +107,7 @@ export function useReportsDataHook(
 
   const workSpaceId = useAppSelector(getWorkspaceId);
 
-  const [sortBy, setSortBy] = useState('orderdate');
+  const [sortBy, setSortBy] = useState('date');
   const [sortDirection, setSortDirection] = useState('DESC');
   const [showSearchCard, setShowSearchCard] = useState(true);
 
@@ -151,6 +156,7 @@ export function useReportsDataHook(
     reportId,
     summaryData,
     reportColumnConfig,
+    summaryFooterData,
   } = useReportsApiHook({ reportType });
 
   const additionalPayloadParams = {
@@ -305,5 +311,6 @@ export function useReportsDataHook(
     setToastMsg,
     toastMsg,
     reportColumnConfig,
+    summaryFooterData,
   };
 }
