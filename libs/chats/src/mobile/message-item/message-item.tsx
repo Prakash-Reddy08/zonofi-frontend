@@ -1,26 +1,21 @@
+import { MessageType, theme } from '@zonofi/common';
 import React, { useEffect, useRef, useState } from 'react';
-import { MessageActions } from '../message-actions';
-import {
-  AvatarVariant,
-  chatStyles,
-  MessageItemProps,
-  useGetMessageData,
-  useGetTotalMessageCount,
-} from '../../common';
-import { MessageTemplate } from '../message-template';
-import { Avatar } from '../avatar';
 import {
   Pressable,
-  Vibration,
-  View,
   StyleSheet,
-  TouchableOpacity,
+  Vibration,
+  View
 } from 'react-native';
-import { Text } from '../text';
+import {
+  AvatarVariant,
+  MessageItemProps,
+  useGetMessageData,
+  useGetTotalMessageCount
+} from '../../common';
+import { Avatar } from '../avatar';
+import { MessageActions } from '../message-actions';
+import { MessageTemplate } from '../message-template';
 import { conversationStyles } from '../styles';
-import { displayDateTime, MessageType, theme } from '@zonofi/common';
-import { isUndefined } from 'lodash';
-import Icon from 'react-native-easy-icon';
 import { ChannelUpdateMessage } from './channel-update-message';
 
 interface Position {
@@ -131,37 +126,13 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
           envelope={envelope}
           onLongPress={onLongPress}
           scrollToItem={scrollToItem}
+          connectedThread={connectedThread}
+          messageCount={messageCount}
+          navigateToIssueThread={(id) =>
+            navigateToIssueThread(connectedThread?.threadId || '')
+          }
         />
       </View>
-      {!isUndefined(connectedThread) && (
-        <TouchableOpacity
-          onPress={() => navigateToIssueThread(connectedThread?.threadId || '')}
-          style={[
-            { backgroundColor: msgTheme.background[variant] },
-            styles.issueThread,
-          ]}
-        >
-          <Text style={[chatStyles.fontRegular10Secondary]}>
-            <Text
-              style={[
-                chatStyles.fontSemiBold10Highlight,
-                { letterSpacing: -0.14 },
-              ]}
-            >
-              {`${messageCount} replies `}
-            </Text>
-            {` Last reply ${displayDateTime(
-              connectedThread?.latestMessageTimeToken || '0'
-            )}`}
-          </Text>
-          <Icon
-            type={'octicon'}
-            name={'link-external'}
-            size={12}
-            color={theme.text.highlight}
-          />
-        </TouchableOpacity>
-      )}
       {!isAppChannel && !isIssue && (
         <MessageActions
           show={showActions || actionsLoading}

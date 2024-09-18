@@ -1,5 +1,5 @@
 import React from 'react';
-import { theme } from '@zonofi/common';
+import { colors, displayDateTime, theme } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
 import {
   ChatSVGS,
@@ -19,15 +19,24 @@ import { DocumentView } from './document-view';
 import { ReplyView } from './reply-view';
 import { MessageTag } from './message-tag';
 import { MessageBody } from './message-body';
+import { ThreadInfo } from '../../common/types';
+import { isUndefined } from 'lodash';
+import { Divider } from 'react-native-paper';
 
 interface MessageTemplateNativeProps extends MessageTemplateProps {
   onLongPress: () => void;
+  connectedThread?: ThreadInfo;
+  messageCount?: number;
+  navigateToIssueThread?: (id: string) => void;
 }
 
 const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
   envelope,
   onLongPress,
   scrollToItem = () => {},
+  connectedThread,
+  messageCount = 0,
+  navigateToIssueThread,
 }) => {
   const {
     chat: { message: msgTheme },
@@ -57,119 +66,152 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
     <View
       style={[
         styles.container,
-        styles[variant],
         { backgroundColor: msgTheme.background[variant] },
       ]}
     >
-      {variant === 'receiver' && (
-        <Text style={[chatStyles.fontSemiBold12, { color: userNameColor }]}>
-          {userName}
-        </Text>
-      )}
-      {isForwarded && (
-        <View style={[conversationStyles.flexRowAlCenter]}>
-          <ChatSVGS.Forward
-            // @ts-ignore
-            height={16}
-            width={16}
-            color={theme.text.secondary}
-          />
-          <Text style={chatStyles.fontRegular10SecondaryItalic}>
-            {'FORWARDED'}
+      <View style={styles.subContainer}>
+        {variant === 'receiver' && (
+          <Text style={[chatStyles.fontSemiBold12, { color: userNameColor }]}>
+            {userName}
           </Text>
-        </View>
-      )}
-      {repliedForMessage && (
-        <ReplyView envelope={repliedForMessage} scrollToItem={scrollToItem} />
-      )}
-      <MessageTag text={tag} />
-      {renderedComponents}
-      {actionButton && (
-        <TouchableOpacity
-          onPress={actionButton?.onPress}
-          style={[
-            styles.waAction,
-            actionButton?.color === 'green'
-              ? { borderColor: '#6BBE4E' }
-              : { borderColor: '#4500ff' },
-          ]}
-        >
-          <Text
+        )}
+        {isForwarded && (
+          <View style={[conversationStyles.flexRowAlCenter]}>
+            <ChatSVGS.Forward
+              // @ts-ignore
+              height={16}
+              width={16}
+              color={theme.text.secondary}
+            />
+            <Text style={chatStyles.fontRegular10SecondaryItalic}>
+              {'FORWARDED'}
+            </Text>
+          </View>
+        )}
+        {repliedForMessage && (
+          <ReplyView envelope={repliedForMessage} scrollToItem={scrollToItem} />
+        )}
+        <MessageTag text={tag} />
+        {renderedComponents}
+        {actionButton && (
+          <TouchableOpacity
+            onPress={actionButton?.onPress}
             style={[
+              styles.waAction,
               actionButton?.color === 'green'
-                ? { color: '#6BBE4E' }
-                : { color: '#4500ff' },
-              chatStyles.fontRegular12,
+                ? { borderColor: '#6BBE4E' }
+                : { borderColor: '#4500ff' },
             ]}
           >
-            {actionButton?.text}
-          </Text>
-          <Icon
-            {...(actionButton?.color === 'green'
-              ? {
-                  name: 'checkcircle',
-                  type: 'antdesign',
-                  color: '#6BBE4E',
-                }
-              : {
-                  name: 'paper-airplane',
-                  type: 'octicon',
-                  color: '#4500ff',
-                })}
-            style={{ transform: 'translateY(1px)' }}
-            size={14}
-          />
-        </TouchableOpacity>
-      )}
-      <View style={[conversationStyles.flexRowAlCenter]}>
-        {variant === 'sender' && (
-          <>
-            <ChatSVGS.Eye
-              // @ts-ignore
-              height={6}
-              width={12}
-              color={theme.text.secondary}
-            />
-            <Text style={[chatStyles.fontRegular10Secondary]}>
-              {`${seen}/${delivered}`}
+            <Text
+              style={[
+                actionButton?.color === 'green'
+                  ? { color: '#6BBE4E' }
+                  : { color: '#4500ff' },
+                chatStyles.fontRegular12,
+              ]}
+            >
+              {actionButton?.text}
             </Text>
             <Icon
-              name="dot-single"
-              type="entypo"
-              size={12}
-              color={theme.text.secondary}
+              {...(actionButton?.color === 'green'
+                ? {
+                    name: 'checkcircle',
+                    type: 'antdesign',
+                    color: '#6BBE4E',
+                  }
+                : {
+                    name: 'paper-airplane',
+                    type: 'octicon',
+                    color: '#4500ff',
+                  })}
+              style={{ transform: 'translateY(1px)' }}
+              size={14}
             />
-          </>
+          </TouchableOpacity>
         )}
-        <Text style={[chatStyles.fontRegular10Secondary]}>{msgTime}</Text>
-      </View>
-      {buttons.map(
-        ({
-          text,
-          onPress,
-          color = theme.text.highlight,
-          disabled = false,
-        }) => {
-          return (
-            <TouchableOpacity
-              style={[
-                conversationStyles.flexRowAlCenterJcCenter,
-                styles.actionButton,
-              ]}
-              onPress={onPress}
-              disabled={disabled}
-            >
-              <Text
-                style={[
-                  chatStyles.fontSemiBold14Highlight,
-                  { color: disabled ? theme.text.secondary : color },
-                ]}
-              >
-                {text}
+        <View style={[conversationStyles.flexRowAlCenter]}>
+          {variant === 'sender' && (
+            <>
+              <ChatSVGS.Eye
+                // @ts-ignore
+                height={6}
+                width={12}
+                color={theme.text.secondary}
+              />
+              <Text style={[chatStyles.fontRegular10Secondary]}>
+                {`${seen}/${delivered}`}
               </Text>
-            </TouchableOpacity>
-          );
-        }
+              <Icon
+                name="dot-single"
+                type="entypo"
+                size={12}
+                color={theme.text.secondary}
+              />
+            </>
+          )}
+          <Text style={[chatStyles.fontRegular10Secondary]}>{msgTime}</Text>
+        </View>
+        {buttons.map(
+          ({
+            text,
+            onPress,
+            color = theme.text.highlight,
+            disabled = false,
+          }) => {
+            return (
+              <TouchableOpacity
+                style={[
+                  conversationStyles.flexRowAlCenterJcCenter,
+                  styles.actionButton,
+                ]}
+                onPress={onPress}
+                disabled={disabled}
+              >
+                <Text
+                  style={[
+                    chatStyles.fontSemiBold14Highlight,
+                    { color: disabled ? theme.text.secondary : color },
+                  ]}
+                >
+                  {text}
+                </Text>
+              </TouchableOpacity>
+            );
+          }
+        )}
+      </View>
+      {!isUndefined(connectedThread) && (
+        <Divider style={styles.issueThreadDivider} />
+      )}
+      {!isUndefined(connectedThread) && (
+        <TouchableOpacity
+          onPress={() =>
+            navigateToIssueThread?.(connectedThread?.threadId || '')
+          }
+          style={[
+            styles.issueThread,
+            { backgroundColor: msgTheme.background[variant] },
+          ]}
+        >
+          <Text style={[chatStyles.fontMedium12Secondary]}>
+            <Text
+              style={[chatStyles.fontMedium14Primary, { letterSpacing: -0.14 }]}
+            >
+              {`${messageCount} replies `}
+            </Text>
+            {` Last reply ${displayDateTime(
+              connectedThread?.latestMessageTimeToken || '0'
+            )}`}
+          </Text>
+          <Icon
+            type={'octicon'}
+            name={'link-external'}
+            size={14}
+            color={theme.text.highlight}
+            style={styles.redirectIcon}
+          />
+        </TouchableOpacity>
       )}
     </View>
   );
@@ -243,15 +285,11 @@ const TemplateComponents = (
 export const styles = StyleSheet.create({
   container: {
     borderRadius: 12,
-    padding: 8,
     maxWidth: 250,
     gap: 4,
   },
-  sender: {
-    borderBottomRightRadius: 0,
-  },
-  receiver: {
-    borderBottomLeftRadius: 0,
+  subContainer: {
+    padding: 8,
   },
   body: {
     paddingHorizontal: 4,
@@ -282,6 +320,19 @@ export const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     marginTop: 12,
     marginBottom: 6,
+  },
+  issueThreadDivider: {
+    height: 2,
+    backgroundColor: colors.cloudedPearl,
+  },
+  issueThread: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    padding: 8,
+    borderRadius: 12,
+  },
+  redirectIcon: {
+    marginTop: 2,
   },
 });
 

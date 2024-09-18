@@ -8,6 +8,7 @@ import moment from 'moment';
 import React from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { ThreadsStackNavProps } from '../../navigation';
+import { closeChatActionDrawer, dispatch } from '@zonofi/seller-rtk-store';
 
 export const IssueThreadScreen: React.FC<
   ThreadsStackNavProps<'IssueThreadScreen'>
@@ -27,30 +28,36 @@ export const IssueThreadScreen: React.FC<
     navigation.goBack();
   };
 
+  const onOpenDetails = () => {
+    dispatch(closeChatActionDrawer());
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.THREAD_DETAILS);
+  };
+
   const IssueThreadAction: React.FC<{ isActive: boolean }> = ({ isActive }) => {
     return (
       <TouchableOpacity
         onPress={onUpdateThread}
         style={[
           globalStyles.alCentJcCenter,
-          globalStyles.pH8,
-          globalStyles.pV4,
-          globalStyles.borderRd12,
+          globalStyles.pH12,
+          globalStyles.pV8,
+          globalStyles.borderRd16,
           isActive ? styles.resolveAction : styles.reOpenAction,
         ]}
       >
         <Text
           style={[
             globalStyles.textAlignCenter,
-            globalStyles.ttHovesMedium12,
+            globalStyles.ttHovesDemiBold14,
             isActive ? styles.resolveActionText : styles.reOpenActionText,
           ]}
         >
           {updateThreadAPIResponse?.isLoading
             ? 'Please wait...'
             : isActive
-            ? `Mark as Resolved`
-            : 'Re-Open Issue'}
+            ? 'Close Issue'
+            : 'Reopen'}
         </Text>
       </TouchableOpacity>
     );
@@ -60,6 +67,7 @@ export const IssueThreadScreen: React.FC<
     <View style={[globalStyles.flex1]}>
       <TopHeader
         onGoBack={onGoBack}
+        onClikInfoIcon={onOpenDetails}
         headerText={channelDetails?.channelName}
         subHeaderText={`Created on: ${moment(channelDetails?.createdAt).format(
           'DD/MM/YYYY'
@@ -71,7 +79,7 @@ export const IssueThreadScreen: React.FC<
         navigateToIssueThread={() => {}}
         channelId={route.params?.id}
       />
-      <MessageInput hidden={!isThreadActive} />
+      <MessageInput hidden={!isThreadActive} channelId={route.params?.id} />
     </View>
   );
 };
@@ -84,7 +92,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors['lightTheme'].white,
   },
   resolveAction: {
-    backgroundColor: colors['lightTheme'].middleGreen,
+    backgroundColor: colors['lightTheme'].black,
   },
   resolveActionText: {
     color: colors['lightTheme'].white,
@@ -92,9 +100,9 @@ const styles = StyleSheet.create({
   reOpenAction: {
     backgroundColor: colors['lightTheme'].white,
     borderWidth: 1,
-    borderColor: colors['lightTheme'].lynxBlue,
+    borderColor: colors['lightTheme'].black,
   },
   reOpenActionText: {
-    color: colors['lightTheme'].lynxBlue,
+    color: colors['lightTheme'].black,
   },
 });
