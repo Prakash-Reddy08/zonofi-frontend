@@ -74,7 +74,7 @@ export const OrderByCFAReportScreen: React.FC<
         dateSelectionRange={{ dateSelectionRange, setDateSelectionRange }}
         lastUpdateAt={lastUpdatedAt ?? '-'}
         reportType={ReportType.CFA_ORDER_REPORT}
-        reportHeadingLabel={'CFA Order Report'}
+        reportHeadingLabel={'Replenishment'}
         calendar={{
           dateSelectionRange: dateSelectionRange,
           setDateSelectionRange: setDateSelectionRange,
@@ -176,7 +176,7 @@ export const OrderByCFAReportScreen: React.FC<
           setViewSchedulersDrawerOpen={setViewSchedulersDrawerOpen}
           setSuccessModal={setSuccessModal}
           setToastMsg={setToastMsg}
-          reportHeadingLabel={'CFA Order Report'}
+          reportHeadingLabel={'Replenishment'}
         />
         <ViewScheduler
           setDrawerOpen={setViewSchedulersDrawerOpen}
@@ -186,7 +186,7 @@ export const OrderByCFAReportScreen: React.FC<
           setCreateScheduleDrawerOpen={setDrawerOpen}
           setSelectedSchedule={setSelectedSchedule}
           setSuccessModal={setSuccessModal}
-          reportHeadingLabel={'CFA Order Report'}
+          reportHeadingLabel={'Replenishment'}
           toastData={() => (
             <Toast
               open={toastMsg.toast}
