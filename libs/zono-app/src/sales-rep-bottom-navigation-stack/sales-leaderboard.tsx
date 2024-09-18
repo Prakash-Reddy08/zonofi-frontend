@@ -91,7 +91,7 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
         <View style={[globalStyles.gap16]}>
           <View
             style={[
-              salesLeaderBoardRes.data?.leaderboard?.length < 3
+              salesLeaderBoardRes.data?.data?.length < 3
                 ? globalStyles.flexRowAlCenterJcSpaceAr
                 : globalStyles.flexRowAlCenterJcSpaceBetn,
               globalStyles.gap24,
@@ -106,7 +106,7 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
                 shimmerStyle={{ marginVertical: 10, borderRadius: 12 }}
               />
             ) : (
-              salesLeaderBoardRes.data?.leaderboard
+              salesLeaderBoardRes.data?.data
                 ?.slice(0, 3)
                 .map((data, index) => (
                   <View
