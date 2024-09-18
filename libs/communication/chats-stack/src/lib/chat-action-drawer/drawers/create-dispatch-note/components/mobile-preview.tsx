@@ -14,7 +14,7 @@ const MobilePreview = (props: MobilePreviewProps) => {
   const MobilePreviewObject = {
     dispatchDetails: {
       'AWB, LR, Docket Number': dispatchNoteData.awbLrDocketNumber,
-      '🗓️Dispatch Date:': dispatchNoteData.dispatchDate,
+      '🗓️Dispatch Date:': (dispatchNoteData.dispatchDate).split('-').reverse().join('-'),
       '📦Boxes': dispatchNoteData.totalBox,
       '⏲️Weight': dispatchNoteData.totalWeight,
     },

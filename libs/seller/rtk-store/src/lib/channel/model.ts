@@ -429,7 +429,9 @@ export interface SendCampaignRequest {
 
 export interface SendCampaignResponse {}
 
-export interface PublishToBotRes {
+export type PublishToBotRes = string | OrderIntentResponse | void
+
+export interface OrderIntentResponse {
   isParsed: boolean;
   poNumber: string;
   parsedFileName: any;

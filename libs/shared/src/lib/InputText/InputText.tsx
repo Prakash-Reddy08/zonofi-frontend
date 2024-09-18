@@ -6,10 +6,12 @@ import {
 import React, {
   CSSProperties,
   InputHTMLAttributes,
+  useContext,
   useEffect,
   useRef,
   useState,
 } from 'react';
+import { ThemeContext } from '../contexts/ThemeContext';
 
 export interface InputTextProps {
   /**
@@ -158,6 +160,7 @@ export const InputText: React.FC<InputTextProps> = ({
   }
 
   const [val, setVal] = useState('');
+  const { theme } = useContext(ThemeContext);
 
   useEffect(() => {
     if (focusInput) {
@@ -180,6 +183,15 @@ export const InputText: React.FC<InputTextProps> = ({
     ...(inputFieldProps?.style || {}),
   };
 
+  const helperTextStyle = {
+    ...theme.fontConfig.regular,
+    fontSize: '10px',
+    lineHeight: '10px',
+    margin: '0px',
+    marginTop: '2px',
+    ...helperTextProps,
+  };
+
   return (
     <TextField
       label={label}
@@ -197,7 +209,6 @@ export const InputText: React.FC<InputTextProps> = ({
       onBlur={(e) => onBlur(e?.target?.value)}
       required={required}
       style={{
-        height: '44px',
         backgroundColor: 'white',
         ...textFeildStyleProps,
       }}
@@ -206,7 +217,7 @@ export const InputText: React.FC<InputTextProps> = ({
           '&::placeholder': {
             color: '#BFC0C2',
             opacity: 1,
-            textTransform:'capitalize',
+            textTransform: 'capitalize',
             fontSize: '14px',
             fontFamily: 'Segoe-UI',
             fontWeight: '400',
@@ -225,7 +236,7 @@ export const InputText: React.FC<InputTextProps> = ({
           },
         },
       }}
-      FormHelperTextProps={helperTextProps}
+      FormHelperTextProps={{ style: helperTextStyle }}
       InputLabelProps={{
         shrink: true,
         style: {
@@ -237,7 +248,7 @@ export const InputText: React.FC<InputTextProps> = ({
         },
       }}
       InputProps={{
-        style: { height: '44px', paddingLeft: 0 },
+        style: { paddingLeft: 0 },
         startAdornment: startAdornment && startAdornment,
         endAdornment: endAdornment && endAdornment,
       }}
@@ -246,8 +257,8 @@ export const InputText: React.FC<InputTextProps> = ({
         dir: textDirection,
         ...inputFieldProps,
         style: mergedStyles,
-        }}
-        select={isSelect}
+      }}
+      select={isSelect}
     >
       {children}
     </TextField>
