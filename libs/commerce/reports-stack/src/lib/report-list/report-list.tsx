@@ -105,6 +105,29 @@ export const ReportList: React.FC<ReportListProps> = ({
       salesrepName: item?.salesteammembername ?? '-',
       totalSku: item?.skucount ?? '-',
       totalOrderValue: item?.netordervalue ?? '-',
+
+      sNo: '',
+      // customerName: '',
+      noOfOrders: '',
+      orderValue: '',
+      totalOrders: '',
+      noOfInvoices: '',
+      invoicesValue: '',
+      totalPendingInvoices: '',
+      pendingInvoicesValue: '',
+      creditLimit: '',
+      totalOutstanding: '',
+      state: '',
+      district: '',
+      pincode: '',
+
+      sku: '',
+      productName: '',
+      category: '',
+      division: '',
+      totalQty: '',
+      totalValue: '',
+      avgSellingPrice: '',
     }));
   };
 

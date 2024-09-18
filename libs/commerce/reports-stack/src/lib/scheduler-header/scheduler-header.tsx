@@ -2,10 +2,11 @@ import React, { useContext } from 'react';
 import { SHARED_SVGS, ThemeContext, globalStyles } from '@zonofi/shared';
 
 import './styles.scss';
+import { ReportType } from '../../model';
 
 interface SchedulerHeader {
   onClose: () => void;
-  reportType: string;
+  reportType: ReportType;
   isBackShow?: false;
   setCreateScheduleDrawerOpen?: (val: boolean) => void;
   setViewSchedulersDrawerOpen?: React.Dispatch<React.SetStateAction<boolean>>;

@@ -14,9 +14,9 @@ import {
   getUserData,
   Enquiry,
   getCurrentChannelId,
+  OrderAction,
   ChannelTypeEnum,
 } from '@zonofi/seller-rtk-store';
-import { orderTags } from './threads-side-panel-header';
 import { SHARED_SVGS, ThemeContext, globalStyles } from '@zonofi/shared';
 import { List } from '@mui/material';
 import _ from 'lodash';
@@ -27,11 +27,13 @@ import {
 
 interface ThreadsSidePanelListProps {
   selectedIds: string[];
+  orderTags: OrderAction[];
   isArchivedShow?: boolean;
 }
 
 export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
   selectedIds,
+  orderTags,
   isArchivedShow = false,
 }) => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -68,8 +70,6 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
         .map((thread) => ({
           ...thread,
           unreadCount: unReadMessagesCount?.[thread.id]?.count || 0,
-          hasLatestOrder: thread.hasLatestOrder,
-          hasLatestPayment: thread.hasLatestPayment,
           hasPriceListEnquiry: thread.hasPriceListEnquiry,
           action: thread.action,
         }))
@@ -196,7 +196,12 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
         </div>
       ) : (
         data.map((tab, index) => (
-          <ThreadsTab key={tab.id} tab={tab} index={index} />
+          <ThreadsTab
+            key={tab.id}
+            tab={tab}
+            index={index}
+            orderTags={orderTags}
+          />
         ))
       )}
     </List>

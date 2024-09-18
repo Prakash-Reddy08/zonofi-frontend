@@ -8,7 +8,7 @@ import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 import { ChatMobileLayout } from '../../../../chat-mobile-layout/chat-mobile-layout';
 import { TemplatePreviewBubble } from '../../create-campaigns/template-preview-bubble';
-import { PriceListItemForPayload } from '../chat-action-send-prices-drawer-new';
+import { PriceListItemForPayload } from '../../../../data-hooks';
 
 export interface SendPriceListConfigurationBodyProps {
   onChangeDate: (val: any) => void;
