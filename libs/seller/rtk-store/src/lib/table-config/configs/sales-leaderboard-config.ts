@@ -23,6 +23,7 @@ export const salesLeaderboardReportConfig: Record<
   },
   totalSKU: {
     name: 'Total SKU',
+    alignment: 'flex-end',
   },
   orderValue: {
     name: 'Order Value',
@@ -32,18 +33,21 @@ export const salesLeaderboardReportConfig: Record<
   invoices: {
     name: 'Invoices',
   },
+  paymentsCollectedByUPI: {
+    name: 'Payments Collected by UPI',
+    alignment: 'flex-end',
+  },
+  paymentsCollectedByCash: {
+    name: 'Payments collected by Cash',
+    alignment: 'flex-end',
+  },
+  paymentsCollectedByCheque: {
+    name: 'Payments Collected by Cheque',
+    alignment: 'flex-end',
+  },
   totalPaymentsCollected: {
     name: 'Total Payments Collected',
     sortField: 'paymentCollected',
     alignment: 'flex-end',
-  },
-  paymentsCollectedByUPI: {
-    name: 'Payments Collected by UPI',
-  },
-  paymentsCollectedByCash: {
-    name: 'Payments collected by Cash',
-  },
-  paymentsCollectedByCheque: {
-    name: 'Payments Collected by Cheque',
   },
 };
