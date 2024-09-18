@@ -30,6 +30,7 @@ import { titleTruncate } from '@zonofi/common';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import Popup from 'reactjs-popup';
 import _ from 'lodash';
+import { ReportType } from '../../model';
 
 interface successModal {
   successMsg: string;
@@ -40,7 +41,7 @@ interface ViewSchedulerProps {
   setDrawerOpen: React.Dispatch<React.SetStateAction<boolean>>;
   setCreateScheduleDrawerOpen: (val: boolean) => void;
   drawerOpen: boolean;
-  reportType: string;
+  reportType: ReportType;
   reportId: string;
   setSelectedSchedule: (val: Scheduler | undefined) => void;
   setSuccessModal: React.Dispatch<successModal>;
@@ -79,7 +80,7 @@ export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
     fetchSchedulers({
       sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
       reportId,
-      isSeller: reportType === 'CFA' ? true : false,
+      isSeller: reportType === ReportType.CFA_ORDER_REPORT ? true : false,
     });
   };
 
