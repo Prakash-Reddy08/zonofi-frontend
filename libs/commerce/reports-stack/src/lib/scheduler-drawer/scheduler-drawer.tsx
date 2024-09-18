@@ -59,6 +59,7 @@ interface SchedulerDrawerProps {
   selectedSchedule: Scheduler;
   setSuccessModal?: React.Dispatch<successModal>;
   setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>;
+  reportHeadingLabel: string;
 }
 
 export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
@@ -70,6 +71,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
   selectedSchedule,
   setSuccessModal,
   setToastMsg,
+  reportHeadingLabel
 }) => {
   const { theme } = useContext(ThemeContext);
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -573,6 +575,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
         }}
         resetFilters={resetFilters}
         reportType={reportType}
+        reportHeadingLabel={reportHeadingLabel}
         setViewSchedulersDrawerOpen={setViewSchedulersDrawerOpen}
       />
       <div className="scheduler-selection-container">

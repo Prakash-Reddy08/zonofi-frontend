@@ -6,10 +6,12 @@ import {
   getConfigByTableKey,
   useAppSelector,
   ColumnConfig,
+  useSalesLeaderboardReportMutation,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, TogglePopUp, globalStyles } from '@zonofi/shared';
 import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
 import { ReportType } from '../../model';
+import { MutationTrigger } from '@reduxjs/toolkit/dist/query/react/buildHooks';
 
 interface SummaryData {
   title: string;
@@ -53,6 +55,12 @@ interface IReportsAPIHookProps {
   reportType: ReportType;
 }
 
+interface ReportApiFunctions {
+  reportApi: (req: reportApiReqObject) => void;
+  reportSearchApi: (req: reportApiReqObject) => void;
+  reportEnterApi: (req: reportApiReqObject) => void;
+}
+
 export function useReportsApiHook(
   props: IReportsAPIHookProps
 ): ReportApiHookReturnInterface {
@@ -68,40 +76,73 @@ export function useReportsApiHook(
     useOrderDetailsReportMutation();
   const [orderReportEnterReq, orderReportEnterResponse] =
     useOrderDetailsReportMutation();
+  const [salesLeaderboardReq, salesLeaderboardResponse] =
+    useSalesLeaderboardReportMutation();
+  const [salesLeaderboardSearchReq, salesLeaderboardSearchResponse] =
+    useSalesLeaderboardReportMutation();
+  const [salesLeaderboardEnterReq, salesLeaderboardEnterResponse] =
+    useSalesLeaderboardReportMutation();
 
-  const getReportApiRequest = () => {
-    switch (reportType) {
-      case ReportType.CFA_ORDER_REPORT:
-      case ReportType.CUSTOMER_ORDER_REPORT:
-        return {
-          reportApi: reportReq as (val: reportApiReqObject) => void,
-          reportSearchApi: reportSearchReq as (val: reportApiReqObject) => void,
-          reportEnterApi: reportEnterhReq as (val: reportApiReqObject) => void,
-        };
-      case ReportType.ORDER_REPORT:
-        return {
-          reportApi: orderReportReq as unknown as (
-            val: reportApiReqObject
-          ) => void,
-          reportSearchApi: orderReportSearchReq as unknown as (
-            val: reportApiReqObject
-          ) => void,
-          reportEnterApi: orderReportEnterReq as unknown as (
-            val: reportApiReqObject
-          ) => void,
-        };
-      default:
-        return undefined;
-    }
+  function createReportApiWrapper(apiHook: MutationTrigger<any>): (req: reportApiReqObject) => void {
+    return (req: reportApiReqObject) => {
+        // Call the API hook with the appropriate request structure
+        apiHook(req);
+      };
+  }
+
+  const getApiResponseData = (
+    searchResponse: any,
+    enterResponse: any,
+    response: any
+  ) => ({
+    reportSearchData: searchResponse?.data?.data ?? [],
+    reportEnterData: enterResponse?.data?.data ?? [],
+    reportsData: response?.data?.data ?? [],
+  });
+  
+  const cfaCustomerReports: ReportApiFunctions = {
+    reportApi: reportReq,
+    reportSearchApi: reportSearchReq,
+    reportEnterApi: reportEnterhReq,
   };
 
-  const cfaOrderReportColumnConfig = useAppSelector(
-    getConfigByTableKey('cfaOrderReport')
-  );
+  const reportApiRequestObj: Record<ReportType, ReportApiFunctions> = {
+    [ReportType.CFA_ORDER_REPORT]: {
+      ...cfaCustomerReports,
+    },
+    [ReportType.CUSTOMER_ORDER_REPORT]: {
+      ...cfaCustomerReports,
+    },
+    [ReportType.ORDER_REPORT]: {
+      reportApi: orderReportReq,
+      reportSearchApi: orderReportSearchReq,
+      reportEnterApi: orderReportEnterReq,
+    },
+    [ReportType.SALES_LEADERBOARD_REPORT]: {
+      reportApi: createReportApiWrapper(salesLeaderboardReq),
+      reportSearchApi: createReportApiWrapper(salesLeaderboardSearchReq),
+      reportEnterApi: createReportApiWrapper(salesLeaderboardEnterReq),
+    },
+    [ReportType.CUSTOMER_PERFORMANCE_REPORT]: {
+      ...cfaCustomerReports,
+    },
+    [ReportType.PRODUCT_PERFORMANCE_REPORT]: {
+      ...cfaCustomerReports,
+    },
+  };
 
-  const orderReportColumnConfig = useAppSelector(
-    getConfigByTableKey('orderDetailsReport')
-  );
+const cfaOrderReportColumnConfig = useAppSelector(
+  getConfigByTableKey('cfaOrderReport')
+);
+
+const orderReportColumnConfig = useAppSelector(
+  getConfigByTableKey('orderDetailsReport')
+);
+
+const salesLeaderboardColumnConfig = useAppSelector(
+  getConfigByTableKey('salesLeaderboardReport')
+);
+
 
   const customerPerformanceReportColumnConfig = useAppSelector(
     getConfigByTableKey('customerPerformanceReport')
@@ -116,33 +157,44 @@ export function useReportsApiHook(
         return orderReportColumnConfig;
       case ReportType.CUSTOMER_PERFORMANCE_REPORT:
         return customerPerformanceReportColumnConfig;
+      case ReportType.SALES_LEADERBOARD_REPORT:
+        return salesLeaderboardColumnConfig;
       default:
         return cfaOrderReportColumnConfig;
     }
   };
 
-  const getReportApiResponse = () => {
-    switch (reportType) {
-      case ReportType.CFA_ORDER_REPORT:
-      case ReportType.CUSTOMER_ORDER_REPORT:
-        return {
-          reportSearchData: reportSearchResponse?.data?.data ?? [],
-          reportEnterData: reportEnterResponse?.data?.data ?? [],
-          reportsData: reportResponse?.data?.data ?? [],
-        };
-      case ReportType.ORDER_REPORT:
-        return {
-          reportSearchData: orderReportSearchResponse?.data?.data ?? [],
-          reportEnterData: orderReportEnterResponse?.data?.data ?? [],
-          reportsData: orderReportResponse?.data?.data ?? [],
-        };
-      default:
-        return {
-          reportSearchData: [],
-          reportEnterData: [],
-          reportsData: [],
-        };
-    }
+  const reportApiResponseObj = {
+    [ReportType.CFA_ORDER_REPORT]: getApiResponseData(
+      reportSearchResponse,
+      reportEnterResponse,
+      reportResponse
+    ),
+    [ReportType.CUSTOMER_ORDER_REPORT]: getApiResponseData(
+      reportSearchResponse,
+      reportEnterResponse,
+      reportResponse
+    ),
+    [ReportType.ORDER_REPORT]: getApiResponseData(
+      orderReportSearchResponse,
+      orderReportEnterResponse,
+      orderReportResponse
+    ),
+    [ReportType.SALES_LEADERBOARD_REPORT]: getApiResponseData(
+      salesLeaderboardSearchResponse,
+      salesLeaderboardEnterResponse,
+      salesLeaderboardResponse
+    ),
+    [ReportType.CUSTOMER_PERFORMANCE_REPORT]: getApiResponseData(
+      reportSearchResponse,
+      reportEnterResponse,
+      reportResponse
+    ),
+    [ReportType.PRODUCT_PERFORMANCE_REPORT]: getApiResponseData(
+      reportSearchResponse,
+      reportEnterResponse,
+      reportResponse
+    ),
   };
 
   const getReportIsFetching = () => {
@@ -159,6 +211,12 @@ export function useReportsApiHook(
           isSearchLoading: orderReportSearchResponse?.isLoading,
           isEnterLoading: orderReportEnterResponse?.isLoading,
           isDataLoading: orderReportResponse?.isLoading,
+        };
+      case ReportType.SALES_LEADERBOARD_REPORT:
+        return {
+          isSearchLoading: salesLeaderboardSearchResponse?.isLoading,
+          isEnterLoading: salesLeaderboardEnterResponse?.isLoading,
+          isDataLoading: salesLeaderboardResponse?.isLoading,
         };
       default:
         return {
@@ -184,6 +242,13 @@ export function useReportsApiHook(
           endRecord: orderReportResponse?.data?.endRecord ?? 20,
           totalRecords: orderReportResponse?.data?.totalRecords ?? 0,
         };
+      case ReportType.SALES_LEADERBOARD_REPORT:
+        return {
+          startRecord: salesLeaderboardResponse?.data?.startRecord ?? 0,
+          endRecord: salesLeaderboardResponse?.data?.endRecord ?? 20,
+          totalRecords: salesLeaderboardResponse?.data?.totalRecords ?? 0,
+        };
+
       default:
         return undefined;
     }
@@ -204,6 +269,13 @@ export function useReportsApiHook(
           endRecord: orderReportEnterResponse.data?.endRecord ?? 20,
           totalRecords: orderReportEnterResponse.data?.totalRecords ?? 0,
         };
+      case ReportType.SALES_LEADERBOARD_REPORT:
+        return {
+          startRecord: salesLeaderboardEnterResponse?.data?.startRecord ?? 0,
+          endRecord: salesLeaderboardEnterResponse?.data?.endRecord ?? 20,
+          totalRecords: salesLeaderboardEnterResponse?.data?.totalRecords ?? 0,
+        };
+
       default:
         return undefined;
     }
@@ -216,6 +288,8 @@ export function useReportsApiHook(
         return reportResponse?.data?.lastUpdatedAt ?? '';
       case ReportType.ORDER_REPORT:
         return orderReportResponse?.data?.lastUpdatedAt ?? '';
+      case ReportType.SALES_LEADERBOARD_REPORT:
+        return salesLeaderboardResponse?.data?.updatedAt ?? '';
       default:
         return '';
     }
@@ -322,7 +396,32 @@ export function useReportsApiHook(
             value: orderReportResponse?.data?.totalOrderValue ?? 0,
           },
         ];
-      case ReportType.CUSTOMER_PERFORMANCE_REPORT:
+      case ReportType.SALES_LEADERBOARD_REPORT:
+        return [
+          {
+            title: 'Total Salespersons',
+            value:
+              Number(salesLeaderboardResponse?.data?.totalSalesPersons) ?? 0,
+          },
+          {
+            title: 'Total Customers',
+            value: Number(salesLeaderboardResponse?.data?.totalCustomers) ?? 0,
+          },
+          {
+            title: 'Total Orders',
+            value: Number(salesLeaderboardResponse?.data?.totalOrders) ?? 0,
+          },
+          {
+            title: 'Total Order Value',
+            value: Number(salesLeaderboardResponse?.data?.totalOrderValue) ?? 0,
+          },
+          {
+            title: 'Total Payments Collected',
+            value:
+              Number(salesLeaderboardResponse?.data?.totalPaymentCollected) ??
+              0,
+          },
+        ];      case ReportType.CUSTOMER_PERFORMANCE_REPORT:
         return [
           {
             title: 'Total Orders',
@@ -383,14 +482,15 @@ export function useReportsApiHook(
     }
   };
 
-  const reportApiRequest = getReportApiRequest();
-  const reportData = getReportApiResponse();
+  const reportApiRequest = reportApiRequestObj[reportType];
+  const reportData = reportApiResponseObj[reportType];
   const isReportFetching = getReportIsFetching();
   const pagination = getReportPagination();
   const onEnterPagination = getReportEnterPagination();
   const lastUpdatedAt = getLastUpdatedAt();
   const reportId = getReportId();
   const summaryData = getSummaryData();
+
   const reportColumnConfig = getColumnConfig();
 
   return {

@@ -894,7 +894,7 @@ export type PrincipalReportsColumnKey =
   | 'orders'
   | 'orderAmt';
 
-export type CustomerPerformanceReportColumnKey =
+  export type CustomerPerformanceReportColumnKey =
   | 'sNo'
   | 'customerName'
   | 'noOfOrders'
@@ -921,6 +921,7 @@ export type ProductPerformanceReportColumnKey =
   | 'totalValue'
   | 'avgSellingPrice';
 
+
 export type OrderDetailsReportsColumnKey =
   | 'orderNumber'
   | 'createdDate'
@@ -929,6 +930,19 @@ export type OrderDetailsReportsColumnKey =
   | 'salesrepName'
   | 'totalSku'
   | 'totalOrderValue';
+
+export type SalesLeaderboardReportColumnKey =
+  | 'salespersonName'
+  | 'customers'
+  | 'checkIns'
+  | 'numberOfOrders'
+  | 'totalSKU'
+  | 'orderValue'
+  | 'invoices'
+  | 'totalPaymentsCollected'
+  | 'paymentsCollectedByUPI'
+  | 'paymentsCollectedByCash'
+  | 'paymentsCollectedByCheque';
 
 export type CustomerReportsColumnKey = PrincipalReportsColumnKey;
 
@@ -1160,6 +1174,7 @@ export type TableKey =
   | 'cfaOrderReport'
   | 'scheduler'
   | 'orderDetailsReport'
+  | 'salesLeaderboardReport'
   | 'customerPerformanceReport';
 
 export type BankAccountColumnKey =

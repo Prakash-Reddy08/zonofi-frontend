@@ -176,6 +176,7 @@ export const OrderByCFAReportScreen: React.FC<
           setViewSchedulersDrawerOpen={setViewSchedulersDrawerOpen}
           setSuccessModal={setSuccessModal}
           setToastMsg={setToastMsg}
+          reportHeadingLabel={'CFA Order Report'}
         />
         <ViewScheduler
           setDrawerOpen={setViewSchedulersDrawerOpen}
@@ -185,6 +186,7 @@ export const OrderByCFAReportScreen: React.FC<
           setCreateScheduleDrawerOpen={setDrawerOpen}
           setSelectedSchedule={setSelectedSchedule}
           setSuccessModal={setSuccessModal}
+          reportHeadingLabel={'CFA Order Report'}
           toastData={() => (
             <Toast
               open={toastMsg.toast}

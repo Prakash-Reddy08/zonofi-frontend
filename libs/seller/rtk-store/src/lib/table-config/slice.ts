@@ -105,6 +105,7 @@ import {
   customerOrderReportConfig,
   schedulerConfig,
   orderDetailsReportConfig,
+  salesLeaderboardReportConfig,
   CustomerPerformanceReportConfig,
 } from './configs';
 import { ColumnConfig, ColumnKey, TableKey } from './model';
@@ -237,7 +238,8 @@ export const initialTableConfigState: TableConfig = {
     cfaOrderReport: cfaOrderReportConfig,
     scheduler: schedulerConfig,
     orderDetailsReport: orderDetailsReportConfig,
-    customerPerformanceReport: CustomerPerformanceReportConfig
+    customerPerformanceReport: CustomerPerformanceReportConfig,
+    salesLeaderboardReport: salesLeaderboardReportConfig
   },
 };
 
