@@ -121,7 +121,7 @@ export function useReportDownloadHook(
       OrderReportDownloadResponse?.data &&
       OrderReportDownloadResponse?.isSuccess
     ) {
-      downloadPdf('order_report', OrderReportDownloadResponse?.data);
+      downloadPdf(OrderReportDownloadResponse?.data,'order_report');
     }
   }, [OrderReportDownloadResponse]);
 
@@ -131,8 +131,8 @@ export function useReportDownloadHook(
       SalesLeaderboardReportDownloadResponse?.isSuccess
     ) {
       downloadPdf(
-        'sales_leaderboard_report',
-        SalesLeaderboardReportDownloadResponse?.data
+        SalesLeaderboardReportDownloadResponse?.data,
+        'sales_leaderboard_report'
       );
     }
   }, [SalesLeaderboardReportDownloadResponse]);
