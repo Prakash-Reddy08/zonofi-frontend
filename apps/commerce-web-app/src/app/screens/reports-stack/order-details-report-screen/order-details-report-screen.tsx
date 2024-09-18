@@ -15,6 +15,7 @@ import {
   ReportList,
   SchedulerDrawer,
   ViewScheduler,
+  ReportType,
 } from 'commerce/reports-stack';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { SuccessModal } from '@zonofi/commerce-common';
@@ -64,7 +65,7 @@ export const OrderDetailsReportScreen: React.FC<
     toastMsg,
     reportColumnConfig,
   } = useReportsDataHook({
-    reportType: 'Order',
+    reportType: ReportType.ORDER_REPORT,
   });
 
   return (
@@ -72,7 +73,11 @@ export const OrderDetailsReportScreen: React.FC<
       <ReportHeader
         dateSelectionRange={{ dateSelectionRange, setDateSelectionRange }}
         lastUpdateAt={lastUpdatedAt ?? '-'}
-        reportType={'Order'}
+        reportType={ReportType.ORDER_REPORT}
+        reportHeadingLabel={'Order Report'}
+        sortBy={sortBy}
+        sortDirection={sortDirection}
+        pageSize={pageSize}
         calendar={{
           dateSelectionRange: dateSelectionRange,
           setDateSelectionRange: setDateSelectionRange,
@@ -88,15 +93,10 @@ export const OrderDetailsReportScreen: React.FC<
         ))}
       </div>
       <ReportsTableLayout>
-        <div
-          className='order-report-custom-header'
-        >
+        <div className="order-report-custom-header">
           <CustomHeader
-            left={['heading']}
+            left={[]}
             right={['search', 'filter', 'scheduler', 'break', 'pagination']}
-            heading={{
-              text: 'Products',
-            }}
             pagination={{
               startRecord: isSearchShow
                 ? onEnterPagination?.startRecord
@@ -163,7 +163,7 @@ export const OrderDetailsReportScreen: React.FC<
         <div className="order-report-table-view">
           {isReportFetching?.isDataLoading ||
           isReportFetching?.isEnterLoading ? (
-            <div className='order-report-table-loading-view'>
+            <div className="order-report-table-loading-view">
               <TableSkeleton columnCount={5} />
             </div>
           ) : (
@@ -179,8 +179,9 @@ export const OrderDetailsReportScreen: React.FC<
         <SchedulerDrawer
           setDrawerOpen={setDrawerOpen}
           drawerOpen={drawerOpen}
-          reportType={'Order'}
+          reportType={ReportType.ORDER_REPORT}
           reportId={reportId}
+          reportHeadingLabel={'Order Report'}
           selectedSchedule={selectedSchedule}
           setViewSchedulersDrawerOpen={setViewSchedulersDrawerOpen}
           setSuccessModal={setSuccessModal}
@@ -189,11 +190,12 @@ export const OrderDetailsReportScreen: React.FC<
         <ViewScheduler
           setDrawerOpen={setViewSchedulersDrawerOpen}
           drawerOpen={viewSchedulersDrawerOpen}
-          reportType={'Order'}
+          reportType={ReportType.ORDER_REPORT}
           reportId={reportId}
           setCreateScheduleDrawerOpen={setDrawerOpen}
           setSelectedSchedule={setSelectedSchedule}
           setSuccessModal={setSuccessModal}
+          reportHeadingLabel={'Order Report'}
           toastData={() => (
             <Toast
               open={toastMsg.toast}

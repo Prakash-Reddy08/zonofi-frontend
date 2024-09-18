@@ -1,4 +1,5 @@
-import { PaymentModeCode, PaymentStatusCode } from '../types';
+import { PaymentStatusCode } from '@zonofi/common';
+import { PaymentModeCode } from '../types';
 
 enum PaymentMode {
   OfflineCash = 'Cash',

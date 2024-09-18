@@ -105,6 +105,8 @@ import {
   customerOrderReportConfig,
   schedulerConfig,
   orderDetailsReportConfig,
+  salesLeaderboardReportConfig,
+  CustomerPerformanceReportConfig,
 } from './configs';
 import { ColumnConfig, ColumnKey, TableKey } from './model';
 import { zoeyDraftListConfig } from './configs/zoey-ai/draft-list-config';
@@ -236,6 +238,8 @@ export const initialTableConfigState: TableConfig = {
     cfaOrderReport: cfaOrderReportConfig,
     scheduler: schedulerConfig,
     orderDetailsReport: orderDetailsReportConfig,
+    customerPerformanceReport: CustomerPerformanceReportConfig,
+    salesLeaderboardReport: salesLeaderboardReportConfig
   },
 };
 

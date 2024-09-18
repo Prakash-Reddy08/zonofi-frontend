@@ -20,6 +20,7 @@ import { Text } from '../text';
 import { conversationStyles } from '../styles';
 import { displayDateTime, MessageType, theme } from '@zonofi/common';
 import { isUndefined } from 'lodash';
+import Icon from 'react-native-easy-icon';
 import { ChannelUpdateMessage } from './channel-update-message';
 
 interface Position {
@@ -137,8 +138,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
           onPress={() => navigateToIssueThread(connectedThread?.threadId || '')}
           style={[
             { backgroundColor: msgTheme.background[variant] },
-            styles.viewThread,
-            styles[`${variant}ViewThread`],
+            styles.issueThread,
           ]}
         >
           <Text style={[chatStyles.fontRegular10Secondary]}>
@@ -154,6 +154,12 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
               connectedThread?.latestMessageTimeToken || '0'
             )}`}
           </Text>
+          <Icon
+            type={'octicon'}
+            name={'link-external'}
+            size={12}
+            color={theme.text.highlight}
+          />
         </TouchableOpacity>
       )}
       {!isAppChannel && !isIssue && (
@@ -203,6 +209,15 @@ export const styles = StyleSheet.create({
     paddingRight: 8,
     borderTopRightRadius: 12,
     borderBottomRightRadius: 12,
+  },
+  issueThread: {
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderBottomLeftRadius: 12,
+    borderBottomRightRadius: 12,
+    width: 250,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
   },
 });
 

@@ -3,10 +3,7 @@ import {
   CustomHeader,
   Toast,
 } from '@zonofi/seller-design-system';
-import {
-  dispatch,
-  updateSearchKey,
-} from '@zonofi/seller-rtk-store';
+import { dispatch, updateSearchKey } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, TableSkeleton, globalStyles } from '@zonofi/shared';
 import {
   ReportHeader,
@@ -17,6 +14,7 @@ import {
   ReportList,
   SchedulerDrawer,
   ViewScheduler,
+  ReportType,
 } from 'commerce/reports-stack';
 import { SuccessModal } from '@zonofi/commerce-common';
 import '../order-details-report-screen/styles.scss';
@@ -65,9 +63,9 @@ export const OrderByCFAReportScreen: React.FC<
     successModal,
     setToastMsg,
     toastMsg,
-    reportColumnConfig
+    reportColumnConfig,
   } = useReportsDataHook({
-    reportType: 'CFA',
+    reportType: ReportType.CFA_ORDER_REPORT,
   });
 
   return (
@@ -75,7 +73,8 @@ export const OrderByCFAReportScreen: React.FC<
       <ReportHeader
         dateSelectionRange={{ dateSelectionRange, setDateSelectionRange }}
         lastUpdateAt={lastUpdatedAt ?? '-'}
-        reportType={'CFA'}
+        reportType={ReportType.CFA_ORDER_REPORT}
+        reportHeadingLabel={'CFA Order Report'}
         calendar={{
           dateSelectionRange: dateSelectionRange,
           setDateSelectionRange: setDateSelectionRange,
@@ -91,15 +90,10 @@ export const OrderByCFAReportScreen: React.FC<
         ))}
       </div>
       <ReportsTableLayout>
-        <div
-          className='order-report-custom-header'
-        >
+        <div className="order-report-custom-header">
           <CustomHeader
-            left={['heading']}
+            left={[]}
             right={['search', 'filter', 'scheduler', 'break', 'pagination']}
-            heading={{
-              text: 'Products',
-            }}
             pagination={{
               startRecord: isSearchShow
                 ? onEnterPagination?.startRecord
@@ -157,12 +151,10 @@ export const OrderByCFAReportScreen: React.FC<
             ],
           }}
         />
-        <div
-          className="order-report-table-view"
-        >
+        <div className="order-report-table-view">
           {isReportFetching?.isDataLoading ||
           isReportFetching?.isEnterLoading ? (
-            <div className='order-report-table-loading-view'>
+            <div className="order-report-table-loading-view">
               <TableSkeleton columnCount={5} />
             </div>
           ) : (
@@ -178,21 +170,23 @@ export const OrderByCFAReportScreen: React.FC<
         <SchedulerDrawer
           setDrawerOpen={setDrawerOpen}
           drawerOpen={drawerOpen}
-          reportType={'CFA'}
+          reportType={ReportType.CFA_ORDER_REPORT}
           reportId={reportId}
           selectedSchedule={selectedSchedule}
           setViewSchedulersDrawerOpen={setViewSchedulersDrawerOpen}
           setSuccessModal={setSuccessModal}
           setToastMsg={setToastMsg}
+          reportHeadingLabel={'CFA Order Report'}
         />
         <ViewScheduler
           setDrawerOpen={setViewSchedulersDrawerOpen}
           drawerOpen={viewSchedulersDrawerOpen}
-          reportType={'CFA'}
+          reportType={ReportType.CFA_ORDER_REPORT}
           reportId={reportId}
           setCreateScheduleDrawerOpen={setDrawerOpen}
           setSelectedSchedule={setSelectedSchedule}
           setSuccessModal={setSuccessModal}
+          reportHeadingLabel={'CFA Order Report'}
           toastData={() => (
             <Toast
               open={toastMsg.toast}
@@ -212,14 +206,10 @@ export const OrderByCFAReportScreen: React.FC<
           }}
           successMessage={
             <>
-              <span
-                className="order-report-success-msg-heading"
-              >
+              <span className="order-report-success-msg-heading">
                 {successModal.heading}
               </span>
-              <span
-                className="order-report-success-msg-descreption"
-              >
+              <span className="order-report-success-msg-descreption">
                 {successModal.successMsg}
               </span>
             </>

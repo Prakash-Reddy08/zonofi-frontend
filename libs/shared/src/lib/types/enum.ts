@@ -322,17 +322,6 @@ export enum PaymentModeCode {
   CreditNote = 'CN',
 }
 
-export enum PaymentStatusCode {
-  PAID = 'P',
-  SENT = 'SNT',
-  FAILED = 'F',
-  CREATED = 'C',
-  CONFIRMED = 'CNF',
-  Cancelled = 'N',
-  Settled = 'SS',
-  Settlment_Initiated = 'SSI',
-}
-
 export enum PricingStrategy {
   CFA_PRICE = 'cfa-price',
   CFA_CUSTOMER_PRICE = 'cfa-customer-price',
