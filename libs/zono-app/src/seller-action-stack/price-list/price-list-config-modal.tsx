@@ -5,19 +5,14 @@ import {
   BottomSheetView,
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
-import {
-  BottomSheetModalWrapper,
-  colors,
-  Divider,
-  globalStyles,
-  InstructionListComp,
-  MODAL_TYPES,
-  PriceInstructionComponent,
-  Strings,
-  Text,
-} from '@zonofi/zono-app';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { isEmpty } from 'lodash';
+import { BottomSheetModalWrapper, Divider, Text } from '../../common';
+import { colors, globalStyles } from '../../styles';
+import { MODAL_TYPES } from '../../types';
+import { Strings } from '../../constants';
+import { PriceInstructionComponent } from './price-instructions-component';
+import { InstructionListComp } from './instructions-list-component';
 
 interface InstructionsOptions {
   value: number;

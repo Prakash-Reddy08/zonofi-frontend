@@ -1,6 +1,7 @@
 import React from 'react';
 import { TouchableOpacity, View } from 'react-native';
-import { Divider, Text, colors, globalStyles } from '@zonofi/zono-app';
+import { colors, globalStyles } from '../../styles';
+import { Divider, Text } from '../../common';
 
 interface InstructionsOptions {
   value: number;

@@ -1,10 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  AnimatedTextInputRef,
-  MODAL_TYPES,
-  ZONOAPPROUTES,
-} from '@zonofi/zono-app';
-import {
   PriceProductListItem,
   dispatch,
   getCurrentChannel,
@@ -26,6 +21,8 @@ import { useNavigation } from '@react-navigation/native';
 import uuid from 'react-native-uuid';
 import moment from 'moment';
 import { usePublishMessage } from '@zonofi/chats-common';
+import { AnimatedTextInputRef, MODAL_TYPES } from '../../types';
+import { ZONOAPPROUTES } from '../../constants';
 
 interface usePriceListProps {
   inputValue: string;
