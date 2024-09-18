@@ -51,6 +51,10 @@ export const PaymentView: React.FC<Props> = ({
         return Strings.CREATED;
       case PaymentStatusCode.SENT:
         return Strings.SENT;
+      case PaymentStatusCode.FAILED:
+        return Strings.FAILED;
+      case PaymentStatusCode.Cancelled:
+        return Strings.CANCELLED;
       default:
         return '';
     }
@@ -68,22 +72,17 @@ export const PaymentView: React.FC<Props> = ({
           text: getStatusName(status),
           background: colors['lightTheme'].roseQuartz,
         };
-      case PaymentStatusCode.Cancelled:
-        return {
-          color: colors['lightTheme'].cherryRed,
-          text: Strings.CANCELLED,
-          background: colors['lightTheme'].cherryRedOpacity10,
-        };
       case PaymentStatusCode.Settlment_Initiated:
         return {
           color: colors['lightTheme'].goldenBrown,
           text: Strings.SETTLEMENT_INITIATED,
           background: colors['lightTheme'].buttercream,
         };
+      case PaymentStatusCode.Cancelled:
       case PaymentStatusCode.FAILED:
         return {
           color: colors['lightTheme'].cherryRed,
-          text: Strings.FAILED,
+          text: getStatusName(status),
           background: colors['lightTheme'].cherryRedOpacity10,
         };
       default:
@@ -103,7 +102,7 @@ export const PaymentView: React.FC<Props> = ({
         firstSection={
           <View style={globalStyles.flexRowAlCenterJcSpaceBetn}>
             <View style={[globalStyles.flexRow, globalStyles.gap12]}>
-              {getPaymentSvg((item?.status || 'P') as PaymentCodes)}
+              {getPaymentSvg((item?.status || 'P') as PaymentStatusCode)}
               <View style={[globalStyles.gap4]}>
                 <Text
                   style={[
