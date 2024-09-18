@@ -78,9 +78,7 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
     Object.entries(actions?.['updated'] || {}).pop() || []
   ).shift() as string;
   const msgThreads = Object.values(actions?.['thread'] || {});
-
-  const ownThread =
-    msgThreads.flatMap((x) => x).find((val) => isOwnMessage(val.uuid)) || false;
+  const hasThread = msgThreads.length > 0;
 
   const { onParseFile, fileParseLoading } = useParseFile(
     sellerWorkspaceId || workspaceId
@@ -139,7 +137,7 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
               MessageType.ISSUE,
               MessageType.INVOICE_LIST,
             ].includes(messageType)
-          : channelType !== ChannelTypeEnum.PRINCIPAL,
+          : ([ChannelTypeEnum.PRINCIPAL] as string[]).includes(channelType),
       onPress: () =>
         dispatch(updateSelectedMessage({ action: 'forward', envelope })),
     },
@@ -147,9 +145,10 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
       title: 'Issue',
       icon: 'Issue',
       condition:
-        channelType === ChannelTypeEnum.CUSTOMERTHREAD
-          ? status && !ownThread
-          : !ownThread,
+        channelType !== ChannelTypeEnum.ISSUETHREAD &&
+        channelType === ChannelTypeEnum.CUSTOMERTHREAD &&
+        status &&
+        !hasThread,
       onPress: () =>
         dispatch(updateSelectedMessage({ action: 'issue', envelope })),
     },
