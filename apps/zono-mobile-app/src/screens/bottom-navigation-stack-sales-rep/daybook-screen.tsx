@@ -14,6 +14,7 @@ import {
   MoreOptionTootlip,
   OrdersScreenSearchModal,
   OrdersView,
+  PaymentView,
   RNSmartFilter,
   Route,
   SVGS,
@@ -270,8 +271,14 @@ export const DayBookScreen: React.FC<
   );
 
   const ThirdRoute = React.useCallback(() => {
-    return <ComingSoonPlaceholder featureName={Strings.PAYMENTS} />;
-  }, []);
+    return (
+      <PaymentView
+        dateRange={dateRange}
+        datesChanged={datesChanged}
+        setDatesChanged={setDatesChanged}
+      />
+    );
+  }, [dateRange, datesChanged]);
 
   const FourthRoute = React.useCallback(
     (props: { absoluteHeaderHeight: number }) => {
