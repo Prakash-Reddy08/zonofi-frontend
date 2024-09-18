@@ -39,5 +39,4 @@ export * from './price-product-list-config';
 export * from './bulk-ledger-upload-config';
 export * from './bulk-invoice-upload-config';
 export * from './scheduler.config';
-export * from './sales-leaderboard-config';
 export * from './reports';
