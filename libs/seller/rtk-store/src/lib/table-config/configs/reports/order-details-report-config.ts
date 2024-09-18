@@ -1,4 +1,4 @@
-import { ColumnConfig, OrderDetailsReportsColumnKey } from '../model';
+import { ColumnConfig, OrderDetailsReportsColumnKey } from '../../model';
 
 export const orderDetailsReportConfig: Record<
   OrderDetailsReportsColumnKey,

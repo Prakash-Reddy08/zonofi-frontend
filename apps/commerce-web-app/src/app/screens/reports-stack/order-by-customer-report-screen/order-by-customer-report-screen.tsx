@@ -1,12 +1,9 @@
 import {
   AppliedSmartFilterView,
   CustomHeader,
-  Toast
+  Toast,
 } from '@zonofi/seller-design-system';
-import {
-  dispatch,
-  updateSearchKey,
-} from '@zonofi/seller-rtk-store';
+import { dispatch, updateSearchKey } from '@zonofi/seller-rtk-store';
 import { TableSkeleton, globalStyles } from '@zonofi/shared';
 import {
   ReportHeader,
@@ -17,6 +14,7 @@ import {
   ReportList,
   SchedulerDrawer,
   ViewScheduler,
+  ReportType,
 } from 'commerce/reports-stack';
 import { SHARED_SVGS } from '@zonofi/shared';
 
@@ -68,7 +66,7 @@ export const OrderByCustomerReportScreen: React.FC<
     toastMsg,
     reportColumnConfig,
   } = useReportsDataHook({
-    reportType: 'Customer',
+    reportType: ReportType.CUSTOMER_ORDER_REPORT,
   });
 
   return (
@@ -76,7 +74,8 @@ export const OrderByCustomerReportScreen: React.FC<
       <ReportHeader
         dateSelectionRange={{ dateSelectionRange, setDateSelectionRange }}
         lastUpdateAt={lastUpdatedAt ?? '-'}
-        reportType={'Customer'}
+        reportType={ReportType.CUSTOMER_ORDER_REPORT}
+        reportHeadingLabel={'Customer Order Report'}
         calendar={{
           dateSelectionRange: dateSelectionRange,
           setDateSelectionRange: setDateSelectionRange,
@@ -92,21 +91,10 @@ export const OrderByCustomerReportScreen: React.FC<
         ))}
       </div>
       <ReportsTableLayout>
-        <div
-          className='order-report-custom-header'
-        >
+        <div className="order-report-custom-header">
           <CustomHeader
-            left={['heading']}
-            right={[
-              'search',
-              'filter',
-              'scheduler',
-              'break',
-              'pagination',
-            ]}
-            heading={{
-              text: 'Products',
-            }}
+            left={[]}
+            right={['search', 'filter', 'scheduler', 'break', 'pagination']}
             pagination={{
               startRecord: isSearchShow
                 ? onEnterPagination?.startRecord
@@ -170,12 +158,10 @@ export const OrderByCustomerReportScreen: React.FC<
             ],
           }}
         />
-        <div
-          className="order-report-table-view"
-        >
+        <div className="order-report-table-view">
           {isReportFetching?.isDataLoading ||
           isReportFetching?.isEnterLoading ? (
-            <div className='order-report-table-loading-view'>
+            <div className="order-report-table-loading-view">
               <TableSkeleton columnCount={5} />
             </div>
           ) : (
@@ -191,7 +177,7 @@ export const OrderByCustomerReportScreen: React.FC<
         <SchedulerDrawer
           setDrawerOpen={setDrawerOpen}
           drawerOpen={drawerOpen}
-          reportType={'Customer'}
+          reportType={ReportType.CUSTOMER_ORDER_REPORT}
           reportId={reportId}
           selectedSchedule={selectedSchedule}
           setViewSchedulersDrawerOpen={setViewSchedulersDrawerOpen}
@@ -201,7 +187,7 @@ export const OrderByCustomerReportScreen: React.FC<
         <ViewScheduler
           setDrawerOpen={setViewSchedulersDrawerOpen}
           drawerOpen={viewSchedulersDrawerOpen}
-          reportType={'Customer'}
+          reportType={ReportType.CUSTOMER_ORDER_REPORT}
           reportId={reportId}
           setCreateScheduleDrawerOpen={setDrawerOpen}
           setSelectedSchedule={setSelectedSchedule}
@@ -225,14 +211,10 @@ export const OrderByCustomerReportScreen: React.FC<
           }}
           successMessage={
             <>
-              <span
-                className="order-report-success-msg-heading"
-              >
+              <span className="order-report-success-msg-heading">
                 {successModal.heading}
               </span>
-              <span
-                className="order-report-success-msg-descreption"
-              >
+              <span className="order-report-success-msg-descreption">
                 {successModal.successMsg}
               </span>
             </>
