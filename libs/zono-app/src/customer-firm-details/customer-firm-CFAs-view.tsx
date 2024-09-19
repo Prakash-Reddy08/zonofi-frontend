@@ -217,7 +217,7 @@ export const CustomerFirmCFAsDivisionView: React.FC<
           Strings.DOT_SEPERATOR_M
         } ${totalDivisions} ${Strings.DIVISION.toUpperCase()}`}
       </Text>
-      <View style={[globalStyles.pH16, globalStyles.flex1]}>
+      <View style={[globalStyles.pH12, globalStyles.flex1]}>
         <FlatList
           data={cfaData}
           renderItem={({ item, index }) =>

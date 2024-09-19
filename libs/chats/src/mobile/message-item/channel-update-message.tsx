@@ -11,7 +11,7 @@ export const ChannelUpdateMessage: React.FC<ChannelUpdateMessageProps> = ({
     <View style={[styles.container]}>
       <Text style={[chatStyles.fontRegular12Secondary]}>
         {text}
-        {' ----- '}
+        {' at '}
         {updateTime}
       </Text>
     </View>

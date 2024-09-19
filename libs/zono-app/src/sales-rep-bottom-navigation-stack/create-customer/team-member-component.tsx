@@ -60,7 +60,7 @@ export const TeamMemberComponent: React.FC<TeamMemberComponentProps> = ({
         </Text>
       </View>
 
-      <View style={[globalStyles.pH16]}>
+      <View style={[globalStyles.pH12]}>
         <AssignComponent
           data={selectedTeamMembersData}
           renderItem={({ item, index }) => renderMemberItem({ item, index })}

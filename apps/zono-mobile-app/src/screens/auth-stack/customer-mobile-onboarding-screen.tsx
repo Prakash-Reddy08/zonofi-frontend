@@ -73,7 +73,7 @@ export const CustomerMobileOnboardingScreen: React.FC<
       style={[
         globalStyles.flex1,
         globalStyles.flexColAlCenterJcSpaceArnd,
-        globalStyles.pH16,
+        globalStyles.pH12,
         { backgroundColor: colors['lightTheme'].secondary },
       ]}
     >

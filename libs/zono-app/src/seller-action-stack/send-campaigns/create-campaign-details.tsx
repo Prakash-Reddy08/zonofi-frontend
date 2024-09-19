@@ -83,7 +83,7 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
             activeOpacity={0.7}
             onPress={onUploadImage}
             style={[
-              globalStyles.pH16,
+              globalStyles.pH12,
               globalStyles.pV60,
               globalStyles.borderRd12,
               globalStyles.borderWidth1plus,
