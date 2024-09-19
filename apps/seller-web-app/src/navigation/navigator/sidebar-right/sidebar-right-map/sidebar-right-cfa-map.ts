@@ -103,28 +103,34 @@ export const sidebarRightCFAMap: SidebarRightMap = {
   principals: [],
   reports: [
     {
-      displayText: 'CFA',
-      permissions: [],
-      icon: SVGS.Cfa,
-      path: PRINCIPAL_COMMERCE_APP_ROUTES.CFA_REPORTS,
-    },
-    {
-      displayText: 'Customer',
+      displayText: 'Product Analysis',
       permissions: [],
       icon: SVGS.CustomersTabIcon,
-      path: PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_REPORTS,
+      path: PRINCIPAL_COMMERCE_APP_ROUTES.PRODUCT_PERFORMACE_REPORTS,
     },
     {
-      displayText: 'Order',
+      displayText: 'Customer Analysis',
+      permissions: [],
+      icon: SVGS.CustomersTabIcon,
+      path: PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_PERFORMACE_REPORTS,
+    },
+    {
+      displayText: 'Sales Team Activity',
+      permissions: [],
+      icon: SVGS.ProductsTabIcon,
+      path: PRINCIPAL_COMMERCE_APP_ROUTES.SALES_LEADERBOARD_REPORTS,
+    },
+    {
+      displayText: 'Order  Report',
       permissions: [],
       icon: SVGS.OrdersTabIcon,
       path: PRINCIPAL_COMMERCE_APP_ROUTES.ORDER_REPORTS,
     },
     {
-      displayText: 'Sales',
+      displayText: 'Supply Tracker',
       permissions: [],
-      icon: SVGS.ProductsTabIcon,
-      path: PRINCIPAL_COMMERCE_APP_ROUTES.SALES_LEADERBOARD_REPORTS,
+      icon: SVGS.Cfa,
+      path: PRINCIPAL_COMMERCE_APP_ROUTES.CFA_REPORTS,
     },
     // {
     //   displayText: 'OTIF',

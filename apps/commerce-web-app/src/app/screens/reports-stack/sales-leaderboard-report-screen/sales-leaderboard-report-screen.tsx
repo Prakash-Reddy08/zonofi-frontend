@@ -24,7 +24,7 @@ import {
 import { SHARED_SVGS } from '@zonofi/shared';
 import { SuccessModal } from '@zonofi/commerce-common';
 import '../order-details-report-screen/styles.scss';
-import { TeamMembersDetails } from '@zonofi/seller-components';
+import { TeamMemberDetailsDrawer } from '@zonofi/seller-components';
 
 interface SalesLeaderboardReportScreenProps {}
 
@@ -70,10 +70,17 @@ export const SalesLeaderboardReportScreen: React.FC<
     toastMsg,
     reportColumnConfig,
     summaryFooterData,
-    fetchTeamMember
+    fetchTeamMember,
+    teamMember,
+    setOpenTeamDetailsDrawer,
+    openTeamDetailsDrawer,
+    setSelectedTab,
+    selectedTab,
   } = useReportsDataHook({
     reportType: ReportType.SALES_LEADERBOARD_REPORT,
   });
+
+  // console.log('teamMember', teamMember)
 
   return (
     <ReportsBaseLayout>
@@ -180,6 +187,8 @@ export const SalesLeaderboardReportScreen: React.FC<
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
               columnConfig={reportColumnConfig}
+              fetchTeamMember={fetchTeamMember}
+              setOpenTeamDetailsDrawer={setOpenTeamDetailsDrawer}
             />
           )}
         </div>
@@ -249,15 +258,32 @@ export const SalesLeaderboardReportScreen: React.FC<
             setSuccessModal({ ...successModal, open: false });
           }}
         />
-         {/* <TeamMembersDetails
-          teamMember={teamMember}
-          setToastMessage={setToastMessage}
-          setToast={setToast}
-          actionType={actionType}
-          closeDrawer={() => {
-            closeDrawer();
-          }}
-        /> */}
+        {teamMember && (
+          <TeamMemberDetailsDrawer
+            open={openTeamDetailsDrawer}
+            setToastMessage={(toastObj) => {
+              setToastMsg({
+                toast: true,
+                toastType: toastObj?.title,
+                msg: toastObj?.message ?? '',
+                title: toastObj?.title,
+              });
+            }}
+            setToast={(val) => {
+              setToastMsg({
+                ...toastMsg,
+                toast: val,
+              });
+            }}
+            actionType={''}
+            onClose={() => {
+              setOpenTeamDetailsDrawer(false);
+            }}
+            teamMember={teamMember}
+            selectedTab={selectedTab}
+            setSelectedTab={setSelectedTab}
+          />
+        )}
       </ReportsTableLayout>
     </ReportsBaseLayout>
   );

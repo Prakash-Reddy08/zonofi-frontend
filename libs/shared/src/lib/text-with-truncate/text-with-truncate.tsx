@@ -11,6 +11,8 @@ interface TexWithTruncateProps {
   fontFamily?: string;
   fontSize?: number;
   color?: string;
+  textWithHyperLink?: boolean;
+  onClickAction?: () => void
 }
 
 export const TexWithTruncate: React.FC<TexWithTruncateProps> = ({
@@ -19,6 +21,8 @@ export const TexWithTruncate: React.FC<TexWithTruncateProps> = ({
   fontFamily,
   fontSize = 16,
   color,
+  textWithHyperLink = false,
+  onClickAction
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -34,8 +38,13 @@ export const TexWithTruncate: React.FC<TexWithTruncateProps> = ({
             fontSize,
             padding: 0,
             margin: 0,
-            marginBottom: 3,
+            marginBottom: 3,  
             whiteSpace: 'nowrap',
+            cursor: textWithHyperLink ? 'pointer' : 'default',
+            textDecoration:  textWithHyperLink ? 'underline' : 'none',
+          }}
+          onClick={() => {
+            onClickAction &&  onClickAction()
           }}
         >
           {titleTruncate(title ?? '-', truncateValue)}
@@ -71,6 +80,11 @@ export const TexWithTruncate: React.FC<TexWithTruncateProps> = ({
         margin: 0,
         marginBottom: 3,
         whiteSpace: 'nowrap',
+        cursor: textWithHyperLink ? 'pointer' : 'default',
+        textDecoration:  textWithHyperLink ? 'underline' : 'none',
+      }}
+      onClick={() => {
+        onClickAction &&  onClickAction()
       }}
     >
       {title}

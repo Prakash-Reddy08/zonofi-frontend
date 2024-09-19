@@ -10,6 +10,7 @@ import {
   ThemeContext,
   TexWithTruncate,
   Theme,
+  colors,
 } from '@zonofi/shared';
 import { ColumnConfig, ReportModule } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
@@ -21,6 +22,8 @@ interface ReportListProps {
   sortDirection: string;
   setSortDirection: React.Dispatch<React.SetStateAction<string>>;
   columnConfig: Record<any, ColumnConfig>;
+  fetchTeamMember?: (teamMemberId: string) => void;
+  setOpenTeamDetailsDrawer?: (val: boolean) => void
 }
 
 export const getReportTag = (tag: string, theme: Theme) => {
@@ -56,6 +59,8 @@ export const ReportList: React.FC<ReportListProps> = ({
   sortDirection,
   setSortDirection,
   columnConfig,
+  fetchTeamMember,
+  setOpenTeamDetailsDrawer
 }) => {
   const { theme } = useContext(ThemeContext);
   const columns = useReactTableCell(
@@ -104,11 +109,24 @@ export const ReportList: React.FC<ReportListProps> = ({
         ? moment(item?.created_at).format('Do MMM, YYYY')
         : '-',
       cfaName: item?.cfaname ?? '-',
-      salesrepName: <TexWithTruncate title={item?.salesteammembername} truncateValue={20} /> ,
+      salesrepName: (
+        <TexWithTruncate title={item?.salesteammembername} truncateValue={20} />
+      ),
       totalSku: item?.skucount ?? '-',
       totalOrderValue:
         getFormattedAmount(Number(item?.netordervalue) / 100) ?? '-',
-      salespersonName: item?.salesPersonsName ?? '-',
+      salespersonName: (
+        <TexWithTruncate
+          title={item?.salesPersonsName}
+          truncateValue={20}
+          textWithHyperLink={true}
+          color={colors.vividSkyBlue.color}
+          onClickAction={() => {
+            fetchTeamMember && fetchTeamMember(item?.salesTeamMemberId ?? '');
+            setOpenTeamDetailsDrawer && setOpenTeamDetailsDrawer(true)
+          }}
+        />
+      ),
       customers: item?.customers ?? '-',
       checkIns: item?.checkins ?? '-',
       numberOfOrders: item?.noOfOrders ?? '-',

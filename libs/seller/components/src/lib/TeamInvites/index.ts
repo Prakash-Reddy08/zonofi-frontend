@@ -1,2 +1,2 @@
 export * from './TeamInvites';
-export * from './TeamMemberDetails'
+export * from './TeamMemberDetailsDrawer';

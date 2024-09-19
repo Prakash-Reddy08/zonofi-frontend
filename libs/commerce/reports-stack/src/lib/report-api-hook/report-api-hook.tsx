@@ -165,6 +165,9 @@ export function useReportsApiHook(
     [ReportType.PRODUCT_PERFORMANCE_REPORT]: {
       ...cfaCustomerReports,
     },
+    [ReportType.INVOICE_REPORT]: {
+      ...cfaCustomerReports,
+    }
   };
 
   const cfaOrderReportColumnConfig = useAppSelector(
@@ -226,6 +229,11 @@ export function useReportsApiHook(
       customerPerformanceReportResponse
     ),
     [ReportType.PRODUCT_PERFORMANCE_REPORT]: getApiResponseData(
+      reportSearchResponse,
+      reportEnterResponse,
+      reportResponse
+    ),
+    [ReportType.INVOICE_REPORT]: getApiResponseData(
       reportSearchResponse,
       reportEnterResponse,
       reportResponse
