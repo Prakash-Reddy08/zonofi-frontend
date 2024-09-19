@@ -201,6 +201,7 @@ export interface ChannelDetails {
   customerInfo?: CustomerData;
   customerIsLoading?: boolean;
   totalMessageCount?: number;
+  issueStatus?:string
 }
 
 export interface CustomerTeam {
