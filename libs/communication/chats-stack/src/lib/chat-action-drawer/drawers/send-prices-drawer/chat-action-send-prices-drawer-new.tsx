@@ -35,6 +35,7 @@ import {
   useSendPriceListDataHook,
 } from '../../../data-hooks';
 import Checkbox from '@mui/material/Checkbox';
+import { Drawer } from '@mui/material';
 
 interface ProductsList extends ProductVariants {
   newPrice?: string;
@@ -76,6 +77,7 @@ export const ChatActionSendPriceListDrawer: React.FC<
 > = ({ publishMessage, suggestions }) => {
   const [priceStateData, setPriceState] = useState(initialState);
   const [currentStep, setCurrentStep] = useState(0);
+  const [addProductsDrawerOpen, setAddProductsDrawerOpen] = useState(false);
   const [expiryDate, setExpiryDate] = useState<any>('');
   const [notes, setNotes] = React.useState('');
   const [getCustomerDetails, getCustomerDetailsResponse] =
@@ -108,11 +110,12 @@ export const ChatActionSendPriceListDrawer: React.FC<
   const userInviteId = useAppSelector(getUserInviteId);
 
   const onCloseActionDrawer = () => {
-    setCurrentStep(0);
-    setSelectedPriceItem([]);
-    setIsGlobal(false);
-    setNotes('');
-    dispatch(closeChatActionDrawer());
+    setAddProductsDrawerOpen(true);
+    // setCurrentStep(0);
+    // setSelectedPriceItem([]);
+    // setIsGlobal(false);
+    // setNotes('');
+    // dispatch(closeChatActionDrawer());
   };
 
   const onChange = (key: string, value: any) => {
@@ -327,6 +330,24 @@ export const ChatActionSendPriceListDrawer: React.FC<
           />
         </div>
       </div>
+      <Drawer
+        open={addProductsDrawerOpen}
+        onClose={() => {
+          setAddProductsDrawerOpen(false);
+        }}
+        anchor="right"
+        PaperProps={{
+          sx: {
+            width: '50%',
+            overflowX: 'hidden',
+            zIndex: 99999999,
+          },
+        }}
+        id="chat-drawer-root"
+        disableEscapeKeyDown
+      >
+        this is a test
+      </Drawer>
     </DrawerWrapperNew>
   );
 };
