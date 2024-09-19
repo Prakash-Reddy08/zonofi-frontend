@@ -2,7 +2,6 @@ import { ThemeContext } from '@zonofi/shared';
 import * as React from 'react';
 
 export interface SendPriceListFooterProps {
-  currentStep: number;
   numberOfSelectedProducts: number;
   onContinue: () => void;
 }
@@ -19,7 +18,8 @@ export default function SendPriceListFooter(props: SendPriceListFooterProps) {
           alignSelf: 'center',
         }}
       >
-        4 of 14 modified
+        {props.numberOfSelectedProducts}
+        added
       </span>
       <button
         className="footer-button"

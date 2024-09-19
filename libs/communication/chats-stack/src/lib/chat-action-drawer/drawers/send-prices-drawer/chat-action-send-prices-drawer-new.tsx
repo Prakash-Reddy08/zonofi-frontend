@@ -36,6 +36,7 @@ import {
 } from '../../../data-hooks';
 import Checkbox from '@mui/material/Checkbox';
 import { Drawer } from '@mui/material';
+import { SearchAndAddProductsDrawer } from './search-and-add-products-drawer/search-and-add-products-drawer';
 
 interface ProductsList extends ProductVariants {
   newPrice?: string;
@@ -77,11 +78,10 @@ export const ChatActionSendPriceListDrawer: React.FC<
 > = ({ publishMessage, suggestions }) => {
   const [priceStateData, setPriceState] = useState(initialState);
   const [currentStep, setCurrentStep] = useState(0);
-  const [addProductsDrawerOpen, setAddProductsDrawerOpen] = useState(false);
+  const [searchAndAddProductsDrawerOpen, setSearchAndAddProductsDrawerOpen] =
+    useState(false);
   const [expiryDate, setExpiryDate] = useState<any>('');
   const [notes, setNotes] = React.useState('');
-  const [getCustomerDetails, getCustomerDetailsResponse] =
-    useLazySearchCustomerQuery();
 
   const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
   const [searchPriceListAPI, searchPriceListAPIResponse] =
@@ -89,33 +89,25 @@ export const ChatActionSendPriceListDrawer: React.FC<
   const [isAddditionalSettingsModalOpen, setIsAdditionalSettingsModalOpen] =
     useState(false);
 
-  useSendPriceListDataHook;
-
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const { theme } = useContext(ThemeContext);
   const currentChannel = useAppSelector(getCurrentChannel);
   const { id, channelName, emojiId, customerId } = currentChannel || {};
   const [selectedOption, setSelectedOption] = useState<string[]>([]);
   const [isGlobal, setIsGlobal] = React.useState(false);
-  const [cfaPincodeString, setCfaPincodeString] = useState<{
-    pincode: string;
-    cfa: string;
-  }>({ pincode: '', cfa: '' });
+  const workspaceId = useAppSelector(getWorkspaceId);
 
-  const [selectedPriceListItem, setSelectedPriceItem] = useState<
+  const [addedPriceListItems, setAddedPriceListItems] = useState<
     PriceListItemForPayload[]
   >([]);
 
-  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
-  const userInviteId = useAppSelector(getUserInviteId);
-
   const onCloseActionDrawer = () => {
-    setAddProductsDrawerOpen(true);
-    // setCurrentStep(0);
-    // setSelectedPriceItem([]);
-    // setIsGlobal(false);
-    // setNotes('');
-    // dispatch(closeChatActionDrawer());
+    // setAddProductsDrawerOpen(true);
+    setCurrentStep(0);
+    setAddedPriceListItems([]);
+    setIsGlobal(false);
+    setNotes('');
+    dispatch(closeChatActionDrawer());
   };
 
   const onChange = (key: string, value: any) => {
@@ -127,15 +119,34 @@ export const ChatActionSendPriceListDrawer: React.FC<
     });
   };
 
-  const workspaceId = useAppSelector(getWorkspace)?.id;
   React.useEffect(() => {
-    getCustomerDetails({
-      workspaceId: workspaceId,
-      inviteId: currentChannel.customerId || '',
-      includeInactive: false,
-      includeCFA: false,
+    searchPriceListAPI({
+      customerId: currentChannel?.customerId || '',
+      sellerWorkspaceId: currentChannel?.sellerWorkspaceId || workspaceId,
     });
   }, []);
+
+  React.useEffect(() => {
+    if (
+      searchPriceListAPIResponse?.isSuccess &&
+      (searchPriceListAPIResponse?.data?.priceList?.exclusivePriceListId ||
+        searchPriceListAPIResponse?.data?.priceList?.globalPriceListId)
+    ) {
+      const data = searchPriceListAPIResponse?.data?.products?.map((item) => {
+        return {
+          productVariantId: item.productVariants[0]?.id,
+          name: item.productVariants[0]?.name,
+          ptr: item.productVariants[0]?.PTR / 100,
+          pts: item.productVariants[0]?.price / 100,
+          sku: item.productVariants[0]?.sku,
+          cfas: item.productVariants[0]?.cfas,
+          newPrice: item.productVariants[0]?.price / 100,
+          isModified: false,
+        };
+      });
+      setAddedPriceListItems(data);
+    }
+  }, [searchPriceListAPIResponse]);
 
   React.useEffect(() => {
     if (postBotMessageAPIResponse.isSuccess) {
@@ -154,30 +165,6 @@ export const ChatActionSendPriceListDrawer: React.FC<
       onCloseActionDrawer();
     }
   }, [postBotMessageAPIResponse]);
-  //DONTTT DELETE THIS
-
-  // React.useEffect(() => {
-  //   if (searchPriceListAPIResponse.isSuccess) {
-  //     const cfasData = searchPriceListAPIResponse?.data?.priceList?.cfas?.map(
-  //       (item) => item?.name || []
-  //     );
-  //     const pinCodeData =
-  //       searchPriceListAPIResponse?.data?.priceList?.pinCodes || [];
-
-  //     const pinCodeDisplayString =
-  //       pinCodeData.slice(0, 3).join(', ') +
-  //       (pinCodeData.length - 3 > 0 ? ` +${pinCodeData.length - 3} more` : '');
-
-  //     const cfaDisplayString =
-  //       cfasData.slice(0, 3).join(', ') +
-  //       (cfasData.length - 3 > 0 ? ` +${cfasData.length - 3} more` : '');
-  //     setCfaPincodeString({
-  //       cfa: cfaDisplayString,
-  //       pincode: pinCodeDisplayString,
-  //     });
-  //   }
-  // }, [searchPriceListAPIResponse]);
-
   return (
     <DrawerWrapperNew onClose={onCloseActionDrawer} open={actionDrawer?.open}>
       <div
@@ -190,10 +177,13 @@ export const ChatActionSendPriceListDrawer: React.FC<
           onCloseActionDrawer={onCloseActionDrawer}
           currentStep={currentStep}
           setCurrentStep={setCurrentStep}
+          setSearchAndAddProductsDrawerOpen={setSearchAndAddProductsDrawerOpen}
         />
         {
           <div className="info">
             <Checkbox
+              value={isGlobal}
+              onChange={(e) => setIsGlobal(e.target.checked)}
               style={{ borderColor: '#DBE9FF' }}
               sx={{ borderColor: '#DBE9FF', width: 20, height: 20 }}
             />
@@ -204,13 +194,11 @@ export const ChatActionSendPriceListDrawer: React.FC<
                 fontSize: '12px',
               }}
             >
-              <>
-                Currently Prices are exclusive to
-                <strong style={{ marginLeft: 4, marginRight: 4 }}>
-                  Customer.
-                </strong>
-                Please check the box if you want to update for all customers
-              </>
+              Currently Prices are exclusive to
+              <strong style={{ marginLeft: 4, marginRight: 4 }}>
+                {currentChannel?.customerName}.
+              </strong>
+              Please check the box if you want to update for all customers
             </span>
           </div>
         }
@@ -222,132 +210,100 @@ export const ChatActionSendPriceListDrawer: React.FC<
             background: 'white',
           }}
         >
-          {currentStep !== 2 && (
-            <SendPriceListTable
-              priceStateData={priceStateData}
-              onChange={onChange}
-              selectedOption={selectedOption}
-              setSelectedOption={setSelectedOption}
-              setSelectedPriceListItem={setSelectedPriceItem}
-              selectedPriceListItem={selectedPriceListItem}
-              currentStep={currentStep}
-              searchPriceListAPI={searchPriceListAPI}
-              searchPriceListAPIResponse={searchPriceListAPIResponse}
-            />
-          )}
-          {currentStep === 2 && (
-            <SendPriceListConfigurationBody
-              isGlobal={isGlobal}
-              setIsGlobal={setIsGlobal}
-              notes={notes}
-              currentStep={currentStep}
-              expiryDate={expiryDate}
-              selectedPriceListItem={selectedPriceListItem}
-              setNotes={setNotes}
-              onChangeDate={(date) => {
-                setExpiryDate(date);
-              }}
-            />
-          )}
+          <SendPriceListTable
+            selectedOption={selectedOption}
+            setSelectedOption={setSelectedOption}
+            addedPriceListItems={addedPriceListItems}
+            setAddedPriceListItems={setAddedPriceListItems}
+            searchPriceListAPI={searchPriceListAPI}
+            searchPriceListAPIResponse={searchPriceListAPIResponse}
+          />
           <AdditionalSettingsModal
             isAdditionalSettingsModalOpen={isAddditionalSettingsModalOpen}
             setIsAdditionalSettingsModalOpen={setIsAdditionalSettingsModalOpen}
           />
           <SendPriceListFooter
-            currentStep={currentStep}
-            numberOfSelectedProducts={selectedPriceListItem?.length}
+            numberOfSelectedProducts={addedPriceListItems?.length}
             onContinue={() => {
               setIsAdditionalSettingsModalOpen(true);
               currentStep < 2 && setCurrentStep(currentStep + 1);
 
-              if (currentStep === 2) {
-                let cfaIdsData: string[] = [];
-                if (
-                  searchPriceListAPIResponse?.data?.priceList?.cfas?.length > 0
-                ) {
-                  cfaIdsData =
-                    searchPriceListAPIResponse?.data?.priceList?.cfas.map(
-                      (item) => item.id
-                    );
-                } else {
-                  selectedPriceListItem.forEach((item) => {
-                    const cfaIds = item.cfas.map((cfa) => cfa.cfaId);
-                    cfaIdsData = cfaIdsData.concat(cfaIds);
-                  });
-                }
-                cfaIdsData = cfaIdsData.filter(
-                  (item, index) => cfaIdsData.indexOf(item) === index
-                );
-                const formData = new FormData();
+              // if (currentStep === 2) {
+              //   let cfaIdsData: string[] = [];
+              //   if (
+              //     searchPriceListAPIResponse?.data?.priceList?.cfas?.length > 0
+              //   ) {
+              //     cfaIdsData =
+              //       searchPriceListAPIResponse?.data?.priceList?.cfas.map(
+              //         (item) => item.id
+              //       );
+              //   } else {
+              //     selectedPriceListItem.forEach((item) => {
+              //       const cfaIds = item.cfas.map((cfa) => cfa.cfaId);
+              //       cfaIdsData = cfaIdsData.concat(cfaIds);
+              //     });
+              //   }
+              //   cfaIdsData = cfaIdsData.filter(
+              //     (item, index) => cfaIdsData.indexOf(item) === index
+              //   );
+              //   const formData = new FormData();
 
-                const newPriceListItems = selectedPriceListItem.map((item) => {
-                  const newItem = {
-                    productVariantId: item?.productVariantId,
-                    name: item?.name,
-                    ptr: item?.ptr,
-                    pts: item?.pts,
-                    sku: item?.sku,
-                  };
-                  return newItem;
-                });
-                formData.append(
-                  'activity',
-                  JSON.stringify({
-                    type: 'send_price_list',
-                    intent: 'price_list',
-                    conversation: { id: uuid.v4() },
-                    channelId: currentChannel?.id,
-                    inviteId: currentChannel?.customerId,
-                    workspaceId: sellerWorkspaceId,
-                    sellerInviteId: userInviteId,
-                    text: 'send PriceList Request',
-                    sendPriceListRequest: {
-                      startDate: moment().format('YYYY-MM-DD'),
-                      endDate: expiryDate
-                        ? expiryDate.format('YYYY-MM-DD')
-                        : null,
-                      instructions: notes,
+              //   const newPriceListItems = selectedPriceListItem.map((item) => {
+              //     const newItem = {
+              //       productVariantId: item?.productVariantId,
+              //       name: item?.name,
+              //       ptr: item?.ptr,
+              //       pts: item?.pts,
+              //       sku: item?.sku,
+              //     };
+              //     return newItem;
+              //   });
+              //   formData.append(
+              //     'activity',
+              //     JSON.stringify({
+              //       type: 'send_price_list',
+              //       intent: 'price_list',
+              //       conversation: { id: uuid.v4() },
+              //       channelId: currentChannel?.id,
+              //       inviteId: currentChannel?.customerId,
+              //       workspaceId: sellerWorkspaceId,
+              //       sellerInviteId: userInviteId,
+              //       text: 'send PriceList Request',
+              //       sendPriceListRequest: {
+              //         startDate: moment().format('YYYY-MM-DD'),
+              //         endDate: expiryDate
+              //           ? expiryDate.format('YYYY-MM-DD')
+              //           : null,
+              //         instructions: notes,
 
-                      globalPriceListId:
-                        searchPriceListAPIResponse?.data?.priceList
-                          ?.globalPriceListId,
-                      exclusivePriceListId:
-                        searchPriceListAPIResponse?.data?.priceList
-                          ?.exclusivePriceListId,
-                      inviteId: currentChannel?.customerId,
-                      cfaIds: cfaIdsData,
-                      priceListItems: newPriceListItems,
-                      isGlobal: isGlobal,
-                    },
-                  })
-                );
-                postBotMessage({
-                  sellerInviteId: userInviteId,
-                  body: { formData, sellerWorkspaceId },
-                });
-              }
+              //         globalPriceListId:
+              //           searchPriceListAPIResponse?.data?.priceList
+              //             ?.globalPriceListId,
+              //         exclusivePriceListId:
+              //           searchPriceListAPIResponse?.data?.priceList
+              //             ?.exclusivePriceListId,
+              //         inviteId: currentChannel?.customerId,
+              //         cfaIds: cfaIdsData,
+              //         priceListItems: newPriceListItems,
+              //         isGlobal: isGlobal,
+              //       },
+              //     })
+              //   );
+              //   postBotMessage({
+              //     sellerInviteId: userInviteId,
+              //     body: { formData, sellerWorkspaceId },
+              //   });
+              // }
             }}
           />
         </div>
       </div>
-      <Drawer
-        open={addProductsDrawerOpen}
+      <SearchAndAddProductsDrawer
+        open={searchAndAddProductsDrawerOpen}
         onClose={() => {
-          setAddProductsDrawerOpen(false);
+          setSearchAndAddProductsDrawerOpen(false);
         }}
-        anchor="right"
-        PaperProps={{
-          sx: {
-            width: '50%',
-            overflowX: 'hidden',
-            zIndex: 99999999,
-          },
-        }}
-        id="chat-drawer-root"
-        disableEscapeKeyDown
-      >
-        this is a test
-      </Drawer>
+      />
     </DrawerWrapperNew>
   );
 };
