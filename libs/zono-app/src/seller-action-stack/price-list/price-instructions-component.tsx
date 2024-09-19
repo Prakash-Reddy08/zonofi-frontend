@@ -89,6 +89,7 @@ export const PriceInstructionComponent: React.FC<
         bordercolor={colors['lightTheme'].textSecondary}
         labeltextColor={colors['lightTheme'].ashGray}
         textFontStyle={globalStyles.ttHovesMedium16}
+        autofocus={false}
       />
 
       <View

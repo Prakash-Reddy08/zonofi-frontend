@@ -153,7 +153,15 @@ export const PriceListConfigModal = forwardRef(
               { backgroundColor: colors['lightTheme'].white },
             ]}
           >
-            <TouchableOpacity onPress={onClose} activeOpacity={0.7}>
+            <TouchableOpacity
+              onPress={() => {
+                if (modalType === MODAL_TYPES.SEND_PRICE) {
+                  setSelectedItem(undefined);
+                }
+                onClose?.();
+              }}
+              activeOpacity={0.7}
+            >
               <Text
                 style={[
                   globalStyles.ttHovesDemiBold16,

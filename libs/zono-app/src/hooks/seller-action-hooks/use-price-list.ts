@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BackHandler } from 'react-native';
 import {
+  PriceListState,
   PriceProductListItem,
   clearPriceListSearchData,
   clearProductId,
@@ -29,12 +30,18 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 interface usePriceListProps {
-  inputValue: string;
-  setInputValue: React.Dispatch<React.SetStateAction<string>>;
+  priceListStates?: {
+    inputValue: string;
+    isEnabled: boolean;
+    modalType: string;
+    date?: Date;
+    open: boolean;
+  };
+  setPriceListStates: React.Dispatch<React.SetStateAction<PriceListState>>;
 }
 
 export const usePriceList = (props: usePriceListProps) => {
-  const { inputValue = '', setInputValue } = props;
+  const { priceListStates, setPriceListStates } = props;
 
   // Refs
   const navigation = useNavigation();
@@ -162,7 +169,7 @@ export const usePriceList = (props: usePriceListProps) => {
       sendPriceListRequest: {
         startDate: moment().format('YYYY-MM-DD'),
         endDate: expiryDate || null,
-        instructions: inputValue,
+        instructions: priceListStates.inputValue,
         globalPriceListId: priceListSearchData?.priceList?.globalPriceListId,
         exclusivePriceListId:
           priceListSearchData?.priceList?.exclusivePriceListId,
@@ -213,7 +220,10 @@ export const usePriceList = (props: usePriceListProps) => {
     dispatch(updateExpiryDate(''));
     dispatch(removeNewPriceData());
     dispatch(clearProductId());
-    setInputValue('');
+    setPriceListStates((prevState) => ({
+      ...prevState,
+      inputValue: '',
+    }));
   };
 
   const onSuccess = (res: any) => {
