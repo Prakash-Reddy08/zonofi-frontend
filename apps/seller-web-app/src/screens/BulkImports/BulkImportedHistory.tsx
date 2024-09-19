@@ -7,6 +7,7 @@ import {
   CustomPopUp,
   CustomSvg,
   LinearGradientCard,
+  SHARED_SVGS,
   Strings,
   TableSkeleton,
   ThemeContext,
@@ -17,6 +18,7 @@ import { SVGS } from '@zonofi/commerce-design-system';
 import {
   AppliedSmartFilterView,
   CustomHeader,
+  EmptyView,
 } from '@zonofi/seller-design-system';
 import {
   ListInputItemOptions,
@@ -1021,6 +1023,8 @@ export const BulkImports: React.FC = () => {
         </View>
         {importsResponse?.isFetching ? (
           <TableSkeleton columnCount={5} />
+        ) : editableData?.length === 0 ? (
+          <EmptyView header="No records found" image={SHARED_SVGS.InfoIcon} />
         ) : (
           <AllInclusiveTable
             columns={columns}

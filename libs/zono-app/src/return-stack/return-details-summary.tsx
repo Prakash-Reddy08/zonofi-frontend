@@ -52,7 +52,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
                 : Strings.NOT_AVAILABLE
             }
             subColor={colors['lightTheme'].crayolaBlue}
-            subFontStyle={globalStyles.poppinSemiBold16}
+            subFontStyle={globalStyles.ttHovesDemiBold16}
           />
           <View
             style={[
@@ -63,7 +63,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
           >
             <Text
               style={[
-                globalStyles.poppinMedium10,
+                globalStyles.ttHovesMedium10,
                 { color: colors['lightTheme'].grey },
               ]}
             >
@@ -71,7 +71,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
             </Text>
             <Text
               style={[
-                globalStyles.poppinSemiBold10,
+                globalStyles.ttHovesDemiBold10,
                 { color: colors['lightTheme'].brandiesBlue },
               ]}
             >
@@ -89,7 +89,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
           <HeaderWithSub
             header={Strings.BATCH_CNT}
             sub={summary?.skucount?.toString() || '-'}
-            subFontStyle={globalStyles.poppinMedium16}
+            subFontStyle={globalStyles.ttHovesMedium16}
           />
         </View>
         <View style={[globalStyles.flex1]}>
@@ -97,7 +97,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
             header={Strings.ERP_RET_NUM}
             sub={'-'}
             subColor={colors['lightTheme'].crayolaBlue}
-            subFontStyle={globalStyles.poppinSemiBold16}
+            subFontStyle={globalStyles.ttHovesDemiBold16}
           />
           <View
             style={[
@@ -108,7 +108,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
           >
             <Text
               style={[
-                globalStyles.poppinMedium10,
+                globalStyles.ttHovesMedium10,
                 { color: colors['lightTheme'].grey },
               ]}
             >
@@ -116,7 +116,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
             </Text>
             <Text
               style={[
-                globalStyles.poppinSemiBold10,
+                globalStyles.ttHovesDemiBold10,
                 { color: colors['lightTheme'].brandiesBlue },
               ]}
             >
@@ -133,7 +133,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
           <HeaderWithSub
             header={Strings.RETURN_AMOUNT}
             sub={getFormattedAmount(summary?.grossTotal)}
-            subFontStyle={globalStyles.poppinMedium16}
+            subFontStyle={globalStyles.ttHovesMedium16}
             isAmount={true}
           />
         </View>
@@ -157,7 +157,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
         <View style={[globalStyles.width100, globalStyles.pR12]}>
           <Text
             style={[
-              globalStyles.poppinMedium10,
+              globalStyles.ttHovesMedium10,
               { color: colors['lightTheme'].metallicSunburst },
             ]}
           >
@@ -176,7 +176,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
           backgroundColor={importSource.backgroundColor}
           textColor={importSource.color}
           text={importSource.text}
-          font={globalStyles.sfProMedium14}
+          font={globalStyles.ttHovesMedium14}
           containerStyle={[globalStyles.pV2, globalStyles.borderRd3]}
         />
         <View style={[globalStyles.mL4]} />
@@ -184,7 +184,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
           backgroundColor={getReturnStyle(summary?.status).backgroundColor}
           textColor={getReturnStyle(summary?.status).text}
           text={Strings.STATUS_X.replace('X', getReturnStatus(summary?.status))}
-          font={globalStyles.sfProMedium14}
+          font={globalStyles.ttHovesMedium14}
           containerStyle={[globalStyles.pV2, globalStyles.borderRd3]}
         />
       </View>

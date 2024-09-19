@@ -67,7 +67,7 @@ export const AddProductToOrderSearchView: React.FC<
 
   const { productsResponse } = useGetProductsList({
     pageNo: 1,
-    orderCfaId: cfaId,
+    orderCfaId: [cfaId],
     searchKey,
     customerId,
   });
@@ -93,6 +93,7 @@ export const AddProductToOrderSearchView: React.FC<
         onDelete={onDelete}
         onAddNewProduct={onAddNewProduct}
         onRemapProduct={onRemapProduct}
+        cfaId={cfaId}
       />
     );
   };

@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   BulkImportDataRecord,
+  BulkImportStatus,
   ErrorVariants,
+  ListErpUploadsStatus,
   dispatch,
   getAppliedFilters,
   getSearchKey,
@@ -98,6 +100,12 @@ export const useErpInvoiceView = (onContinue, uploadBatchId, isLastPage) => {
   };
 
   const renderCheckbox = (item: BulkImportDataRecord, disabled: boolean) => {
+    let onCheck = undefined;
+    let opacity = 0.5;
+    if (isBatchEditable) {
+      onCheck = () => toggleSelection(item);
+      opacity = 1;
+    }
     return (
       <img
         alt="checkbox"
@@ -107,10 +115,10 @@ export const useErpInvoiceView = (onContinue, uploadBatchId, isLastPage) => {
             ? SHARED_SVGS.CheckBoxZonoBlue
             : SHARED_SVGS.CheckBoxDefault
         }
-        onClick={() => erpBatchStatus !== 'COMPLETED' && toggleSelection(item)}
+        onClick={onCheck}
         style={{
           padding: '0px 32px',
-          opacity: erpBatchStatus !== 'COMPLETED' ? 1 : 0.5,
+          opacity: opacity,
         }}
       />
     );
@@ -210,6 +218,20 @@ export const useErpInvoiceView = (onContinue, uploadBatchId, isLastPage) => {
     );
   };
 
+  const onClickFirstButton = () => {
+    if (erpBatchStatus === 'COMPLETED' || !isBatchEditable) {
+      onContinue();
+      return;
+    }
+    updateRecordAPI({
+      uploadBatchId,
+      body: [],
+      params: {
+        isConfirmed: false,
+      },
+    });
+  };
+
   const mappedValue = useMemo(() => {
     return getInvoicesPreviewAPIResponse?.data?.records?.filter((i) => {
       let isEdited = editedRecords?.[i?.id];
@@ -226,19 +248,36 @@ export const useErpInvoiceView = (onContinue, uploadBatchId, isLastPage) => {
     return updateRecordAPIResponse?.isLoading;
   }, [updateRecordAPIResponse]);
 
+  const isBatchEditable = useMemo(() => {
+    if (
+      getInvoicesPreviewAPIResponse?.data?.status === BulkImportStatus.ANALYSED
+    ) {
+      return true;
+    }
+    return false;
+  }, [getInvoicesPreviewAPIResponse]);
+
   const firstButtonText = useMemo(() => {
     return erpBatchStatus === 'COMPLETED' ||
-      getInvoicesPreviewAPIResponse?.data?.status === 'SKIPPED'
+      getInvoicesPreviewAPIResponse?.data?.records?.length === 0 ||
+      !isBatchEditable
       ? isLastPage
         ? 'Done'
         : 'Next'
+      : updateRecordAPIResponse?.isLoading
+      ? 'Please Wait...'
       : 'Skip';
-  }, [getInvoicesPreviewAPIResponse, erpBatchStatus, isLastPage]);
+  }, [
+    getInvoicesPreviewAPIResponse,
+    erpBatchStatus,
+    isLastPage,
+    updateRecordAPIResponse,
+  ]);
 
   const secondButtonText = useMemo(() => {
     return erpBatchStatus === 'COMPLETED' ||
       getInvoicesPreviewAPIResponse?.data?.records?.length === 0 ||
-      getInvoicesPreviewAPIResponse?.data?.status === 'SKIPPED'
+      !isBatchEditable
       ? undefined
       : updateRecordAPIResponse?.isLoading
       ? 'Please Wait...'
@@ -336,5 +375,6 @@ export const useErpInvoiceView = (onContinue, uploadBatchId, isLastPage) => {
     firstButtonText,
     secondButtonText,
     progressBar,
+    onClickFirstButton,
   };
 };

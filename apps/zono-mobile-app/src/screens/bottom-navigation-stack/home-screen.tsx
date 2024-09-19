@@ -120,12 +120,7 @@ export const HomeScreen: React.FC<
 
   React.useEffect(() => {
     getData();
-    const listener = () => {
-      // @ts-ignore
-      navigation.navigate(ZONOAPPROUTES.PRINCIPAL_STACK, {
-        screen: ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN,
-      });
-    };
+    const listener = () => {};
 
     emitter.on(EmitterKeys.ONLASTPAGECHANGE, listener);
 

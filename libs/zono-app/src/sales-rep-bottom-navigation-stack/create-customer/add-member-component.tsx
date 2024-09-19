@@ -9,6 +9,7 @@ import {
   AssignComponent,
   GradientButton,
   AnimatedTextInputRef,
+  Toast,
 } from '@zonofi/zono-app';
 import { upperCase } from 'lodash';
 
@@ -28,17 +29,8 @@ interface AddMemberComponentProps {
   onChangeText: (text: string, key: string) => void;
   onValidateError: (isValid: boolean, key: string) => void;
   showCfasDivision: boolean;
-  temMemberData: any[];
-  onSelectTemMemberPress: () => void;
   cfaDivisionData: any[];
   onSelectCfaPress: () => void;
-  renderTeamItem: ({
-    item,
-    index,
-  }: {
-    item: any;
-    index: number;
-  }) => React.ReactElement;
   renderCfaItem: ({
     item,
     index,
@@ -46,7 +38,7 @@ interface AddMemberComponentProps {
     item: any;
     index: number;
   }) => React.ReactElement;
-  onAddCustomerPress: (newCustomerInfo: any, cfaDivisionData: any[]) => void;
+  onAddCustomerPress: () => void;
   isFormValid: boolean;
   isLoading?: boolean;
 }
@@ -60,11 +52,8 @@ export const AddMemberComponent: React.FC<AddMemberComponentProps> = ({
   onChangeText,
   onValidateError,
   showCfasDivision,
-  temMemberData,
-  onSelectTemMemberPress,
   cfaDivisionData,
   onSelectCfaPress,
-  renderTeamItem,
   renderCfaItem,
   onAddCustomerPress,
   isFormValid,
@@ -77,7 +66,7 @@ export const AddMemberComponent: React.FC<AddMemberComponentProps> = ({
         leftButtonPress={() => onLeftPress?.()}
         mainViewStyle={globalStyles.pB20}
       />
-
+      <Toast />
       <ScrollView
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
@@ -145,14 +134,6 @@ export const AddMemberComponent: React.FC<AddMemberComponentProps> = ({
             ))}
           </View>
 
-          <AssignComponent
-            data={temMemberData ?? []}
-            renderItem={({ item, index }) => renderTeamItem({ item, index })}
-            onSelectPress={onSelectTemMemberPress}
-            title={Strings.ASSIGN_TEAM_MEMBER}
-            selectButtonLabel={Strings.SELECT_TEAM_MEMBER}
-          />
-
           {!showCfasDivision && (
             <AssignComponent
               data={cfaDivisionData ?? []}
@@ -160,28 +141,30 @@ export const AddMemberComponent: React.FC<AddMemberComponentProps> = ({
               onSelectPress={onSelectCfaPress}
               title={Strings.ASSIGN_CFA_DIVISION}
               selectButtonLabel={Strings.SEL_CFA}
-              margintop={24}
+              subTitle={Strings.SELECT_CFAS_SUB}
             />
           )}
         </View>
-      </ScrollView>
 
-      <View
-        style={[
-          globalStyles.posAbsolute,
-          globalStyles.posBottom10,
-          globalStyles.posLeft16,
-          globalStyles.posRight16,
-        ]}
-      >
-        <GradientButton
-          onPress={() => onAddCustomerPress?.(newCustomerInfo, cfaDivisionData)}
-          text={Strings.ADD_CUSTOMER}
-          gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
-          disabled={!isFormValid}
-          isLoading={isLoading}
-        />
-      </View>
+        <View
+          style={[
+            globalStyles.posAbsolute,
+            globalStyles.posBottom10,
+            globalStyles.posLeft16,
+            globalStyles.posRight16,
+          ]}
+        >
+          <GradientButton
+            onPress={() => onAddCustomerPress?.()}
+            text={Strings.ADD_CUSTOMER}
+            gradientColor={Object.values(
+              colors['lightTheme'].secondaryGradient
+            )}
+            disabled={isFormValid}
+            isLoading={isLoading}
+          />
+        </View>
+      </ScrollView>
     </>
   );
 };

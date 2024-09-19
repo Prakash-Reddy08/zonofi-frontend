@@ -51,7 +51,7 @@ export interface Channel {
   ownerId: null;
   appId: string;
   type: string;
-  customerId: null;
+  customerId?: string;
   folderId: string;
   emojiId: string;
   channelMembers?: ChannelMembers;
@@ -174,6 +174,9 @@ export interface ChannelDetails {
   channelType: string;
   channelSubType?: string;
   customerId?: string;
+  customerName?: string;
+  companyName?: string;
+  transactionType?: string;
   channelRole?: string;
   workspaceId: string;
   folderId?: string | null;
@@ -429,7 +432,9 @@ export interface SendCampaignRequest {
 
 export interface SendCampaignResponse {}
 
-export interface PublishToBotRes {
+export type PublishToBotRes = string | OrderIntentResponse | void
+
+export interface OrderIntentResponse {
   isParsed: boolean;
   poNumber: string;
   parsedFileName: any;

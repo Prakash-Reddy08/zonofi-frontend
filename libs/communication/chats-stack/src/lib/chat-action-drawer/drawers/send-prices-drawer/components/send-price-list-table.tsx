@@ -34,8 +34,75 @@ import React, {
 import { data } from './dummydata';
 import { getFormattedAmount } from '@zonofi/common';
 import _ from 'lodash';
-import { PriceListItemForPayload } from '../chat-action-send-prices-drawer-new';
 import { COMMS_SVGS } from '../../../../assets';
+import { PriceListItemForPayload } from '../../../../data-hooks';
+
+const dummydata = [
+  {
+    productVariantId: 22,
+    name: 'Basmati Rice',
+    ptr: 98,
+    pts: 98,
+    cfas: [],
+    sku: '1322133',
+  },
+  {
+    productVariantId: 23,
+    name: 'Whole Wheat Flour',
+    ptr: 120,
+    pts: 120,
+    cfas: [],
+    sku: '1322134',
+  },
+  {
+    productVariantId: 24,
+    name: 'Red Lentils',
+    ptr: 75,
+    pts: 75,
+    cfas: [],
+    sku: '1322135',
+  },
+  {
+    productVariantId: 25,
+    name: 'Olive Oil',
+    ptr: 350,
+    pts: 350,
+    cfas: [],
+    sku: '1322136',
+  },
+  {
+    productVariantId: 26,
+    name: 'Green Tea',
+    ptr: 200,
+    pts: 200,
+    cfas: [],
+    sku: '1322137',
+  },
+  {
+    productVariantId: 27,
+    name: 'Almonds',
+    ptr: 450,
+    pts: 450,
+    cfas: [],
+    sku: '1322138',
+  },
+  {
+    productVariantId: 28,
+    name: 'Quinoa',
+    ptr: 320,
+    pts: 320,
+    cfas: [],
+    sku: '1322139',
+  },
+  {
+    productVariantId: 29,
+    name: 'Chia Seeds',
+    ptr: 150,
+    pts: 150,
+    cfas: [],
+    sku: '1322140',
+  },
+];
 
 export interface SendPriceListTableProps {
   priceStateData: any;
@@ -127,88 +194,26 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
   const tableConfig: Record<any, ColumnConfig> = {
     sNo: {
       name: 'S. No',
-      isVisible: false,
+      isVisible: true,
     },
     productTitle: {
       name: 'Product Title',
       field: 'checkboxNavigate',
-      isCheckboxField: true,
-    },
-    price: {
-      name: 'Price',
-      isComponent: true,
-      sortField: 'price',
-      alignment: 'flex-end',
-      isVisible: true,
     },
     newPrice: {
       name: 'Price',
-      alignment: 'flex-end',
+      alignment: 'center',
       field: 'component',
-      isVisible: false,
+      isVisible: true,
     },
     action: {
       name: '',
       field: 'component',
-      isVisible: false,
+      isVisible: true,
     },
   };
 
-  const checkboxData = {
-    checkboxIcon:
-      selectedPriceListItem?.length > 0
-        ? productData?.every((x) =>
-            selectedPriceListItem?.some(
-              (item) => item.productVariantId === x.productVariantId
-            )
-          )
-          ? SHARED_SVGS.CheckBoxBlueSVG
-          : SHARED_SVGS.Neutral
-        : SHARED_SVGS.CheckBoxDefault,
-    handleCheckboxClick: () => {
-      if (productData.length !== selectedPriceListItem.length) {
-        const data = [];
-        setSelectedPriceListItem([]);
-        for (let i = 0; i < productData.length; i++) {
-          data.push({
-            productVariantId: Number(productData[i].productVariantId),
-            name: productData[i].name,
-            ptr: productData[i].ptr,
-            pts: productData[i].pts,
-            cfas: productData[i].cfas,
-            sku: productData[i].sku,
-          });
-        }
-        setSelectedPriceListItem(data);
-      } else {
-        setSelectedPriceListItem([]);
-      }
-      onChange('totalSelectedItem', selectedPriceListItem.length);
-    },
-  };
-
-  if (currentStep === 1) {
-    tableConfig['newPrice'].isVisible = true;
-    tableConfig['action'].isVisible = true;
-    tableConfig['price'].isVisible = false;
-    tableConfig['productTitle'].isCheckboxField = false;
-    tableConfig['sNo'].isVisible = true;
-  } else {
-    tableConfig['newPrice'].isVisible = false;
-    tableConfig['action'].isVisible = false;
-    tableConfig['price'].isVisible = true;
-    tableConfig['productTitle'].isCheckboxField = true;
-    tableConfig['sNo'].isVisible = false;
-  }
-  const columns = useReactTableCell(
-    tableConfig,
-    () => {},
-    sortDirection,
-    setSortDirection,
-    SHARED_SVGS.SortIcon,
-    '',
-    checkboxData
-  );
+  const columns = useReactTableCell(tableConfig);
 
   const getString = (text: string, fontSize?: string) => {
     return (
@@ -314,29 +319,9 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
     setSelectedPriceListItem(data);
   };
 
-  // useEffect(() => {
-  //   const onScroll = (e) => {
-  //     console.log('im scrolling', e.target);
-  //     const bottom =
-  //       e.target.scrollHeight - e.target.scrollTop === e.target.clientHeight;
-  //     if (bottom) {
-  //       console.log('reached');
-  //       setPageNo(pageNo + 1);
-  //     }
-  //   };
-
-  //   window.addEventListener('scroll', onScroll);
-
-  //   // Cleanup event listener on component unmount
-  //   return () => {
-  //     window.removeEventListener('scroll', onScroll);
-  //   };
-  // }, []);
-
   const getData = () => {
     const data = [];
-    const currentItems =
-      currentStep === 0 ? productData : selectedPriceListItem;
+    const currentItems: PriceListItemForPayload[] = dummydata;
     for (let i = 0; i < currentItems.length; i++) {
       const selectedPVIds = selectedPriceListItem.map(
         (item) => item.productVariantId
@@ -347,21 +332,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
         productVariantId: currentItems[i].productVariantId,
         productTitle: {
           title: getString(currentItems[i].name, '12px'),
-          image: tableConfig['productTitle'].isCheckboxField && (
-            <img
-              alt="img"
-              src={
-                selectedPVIds.includes(currentItems[i].productVariantId)
-                  ? SHARED_SVGS.CheckBoxZonoBlue
-                  : SHARED_SVGS.UncheckedBox
-              }
-              style={{ marginRight: '20px', marginLeft: '5px' }}
-              onClick={() =>
-                onSelection(currentItems[i].productVariantId.toString())
-              }
-            />
-          ),
-          isHyperLink: false,
+          image: null,
         },
         price: getString(getFormattedAmount(currentItems[i].pts)),
         newPrice: (
@@ -546,8 +517,6 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
     }
   }, [searchPriceListAPIResponse]);
 
-
-
   const onScroll = (event) => {
     const { scrollTop, clientHeight, scrollHeight } = event.currentTarget;
     console.log(scrollHeight - scrollTop === clientHeight);
@@ -559,35 +528,12 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
 
   return (
     <div className="list-container">
-      <CustomHeader
-        left={['heading']}
-        right={currentStep === 0 ? ['search', 'filter'] : []}
-        filter={{
-          listInputItemOptions: [ListInputItemOptions.categories],
-        }}
-        heading={{ text: tableTtitle, fontSize: 16 }}
-        customHeight={50}
-        subHeading={{
-          text: SubTitle,
-          fontSize: 12,
-          textColor: '#676769',
-        }}
-        search={{
-          handleKeyEnter: () => {},
-          placeholderText: 'Search with Product Title',
-          onCancelSearch: () => productListApiCall(),
-        }}
-      />
-      <AppliedSmartFilterView />
       <div
         style={{
-          // width: '100%',
           height: '100%',
           overflow: 'auto',
-          border: '1px solid rgb(228, 232, 240)',
-          borderBottom: 0,
-          borderRadius: 4,
-
+          border: '1px solid #DFE0E0',
+          borderRadius: '4px',
           display: 'flex',
         }}
       >
@@ -603,140 +549,13 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
               borderTop: 'none',
               borderBottom: '1px solid #DFE0E0',
             }}
-            currentActiveIndex={currentStep === 1 && activeRowInput}
+            currentActiveIndex={activeRowInput}
             wrapperClassName={'fixActionColumn'}
             onScrollList={onScroll}
           />
         )}
       </div>
     </div>
-
-    // <div
-
-    //   style={{ display: currentStep !== 2 ? 'flex' : 'none', height: '84%' }}
-    // >
-    //   {currentStep === 1 && (
-    //     <div className="info">
-    //       <img alt="info" src={SHARED_SVGS.iconInfo} />
-    //       <span
-    //         style={{
-    //           ...theme.fontConfig.regular,
-    //           color: '#002966',
-    //           fontSize: '12px',
-    //         }}
-    //       >
-    //         {cfaPincodeString.cfa === '' && cfaPincodeString.pincode === '' ? (
-    //           `Your CFA: ${getCustomerDetailsResponse.data?.name} does not have any prior price list for the products listed below.`
-    //         ) : (
-    //           <>
-    //             Prices for the products below were fetched from the price list
-    //             combination “
-    //             <strong>
-    //               {cfaPincodeString.pincode !== '' &&
-    //                 `Pin Code ${cfaPincodeString.pincode}`}
-    //               {cfaPincodeString.cfa !== '' &&
-    //                 `, CFA: ${cfaPincodeString.cfa}`}
-    //               , exclusive for {currentChannel.channelName}
-    //             </strong>
-    //             .
-    //           </>
-    //         )}
-    //       </span>
-    //     </div>
-    //   )}
-    //   <div
-    //     style={{
-    //       margin: '0px 16px',
-    //     }}
-    //   >
-    //     <CustomHeader
-    //       left={['heading']}
-    //       right={currentStep === 0 ? ['search', 'filter'] : []}
-    //       filter={{
-    //         listInputItemOptions: [ListInputItemOptions.categories],
-    //       }}
-    //       heading={{ text: tableTtitle, fontSize: 16 }}
-    //       customHeight={50}
-    //       subHeading={{
-    //         text: SubTitle,
-    //         fontSize: 12,
-    //         textColor: '#676769',
-    //       }}
-    //       search={{
-    //         handleKeyEnter: () => {},
-    //         placeholderText: 'Search with Product Title',
-    //         onCancelSearch: () => productListApiCall(),
-    //       }}
-    //     />
-    //     <AppliedSmartFilterView />
-    //   </div>
-    //   <div
-    //     style={{
-    //       margin: '0px 16px',
-    //       height: '100%',
-    //       overflow: 'auto',
-    //       background: 'white',
-    //       marginTop: '14px',
-    //       border: '1px solid #DFE0E0',
-    //       borderRadius: '6px',
-    //     }}
-    //     ref={containerRef}
-    //   >
-    //     {customerProductsAPIResponse.isLoading && pageNo === 1 ? (
-    //       <div style={{ height: '100vh', display: 'flex' }}>
-    //         <TableSkeleton columnCount={5} />
-    //       </div>
-    //     ) : productData.length !== 0 ? (
-    //       <div
-    //         style={{
-    //           display: 'flex',
-    //           flexDirection: 'column',
-    //           alignItems: 'center',
-    //           justifyContent: 'center',
-    //         }}
-    //       >
-    //         <AllInclusiveTable
-    //           columns={columns}
-    //           data={getData()}
-    //           customStyles={{
-    //             borderTop: 'none',
-    //             borderBottom: '1px solid #DFE0E0',
-    //           }}
-    //           currentActiveIndex={currentStep === 1 && activeRowInput}
-    //           wrapperClassName={'fixActionColumn'}
-    //           onScrollList={onScroll}
-    //         />
-    //         {/* {customerProductsAPIResponse.isLoading && pageNo !== 1 && ( */}
-    //         {currentStep === 0 && (
-    //           <div>
-    //             Count : {customerProductsAPIResponse?.data?.total} , Loaded:{' '}
-    //             {productData?.length}{' '}
-    //           </div>
-    //         )}
-    //         {customerProductsAPIResponse?.data?.products.length !== 0 &&
-    //           currentStep === 0 && (
-    //             <LoadingButton
-    //               onClick={() => setPageNo(pageNo + 1)}
-    //               loading={customerProductsAPIResponse.isLoading}
-    //               variant="outlined"
-    //               sx={{ marginTop: '8px', marginBottom: '8px' }}
-    //             >
-    //               {customerProductsAPIResponse?.isLoading
-    //                 ? 'Loading..'
-    //                 : 'Load More'}
-    //             </LoadingButton>
-    //           )}
-    //         {/* )} */}
-    //       </div>
-    //     ) : (
-    //       <EmptyView
-    //         image={SHARED_SVGS.NoProducts}
-    //         minHeight={'75vh'}
-    //         header={'No matching orders for the applied filter.'}
-    //       />
-    //     )}
-    //   </div>
-    // </div>
   );
 }
 

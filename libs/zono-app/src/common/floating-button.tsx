@@ -4,7 +4,7 @@ import {
   StyleProp,
   ViewStyle,
   TextStyle,
-  Animated,
+  View,
 } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Text } from './text';
@@ -24,27 +24,13 @@ export const FloatingButton: React.FC<FloatingButtonProps> = ({
   titleStyle,
   onFloatingButtonPress,
 }) => {
-  const translateY = new Animated.Value(100);
-
-  React.useEffect(() => {
-    Animated.timing(translateY, {
-      toValue: 0,
-      duration: 400,
-      useNativeDriver: true,
-    }).start();
-  }, []);
-
   return (
-    <Animated.View
+    <View
       style={[
         viewStyle,
         globalStyles.posAbsolute,
         globalStyles.posBottom30,
         globalStyles.posRight20,
-        {
-          zIndex: 1000,
-          transform: [{ translateY: translateY }],
-        },
       ]}
     >
       <TouchableOpacity
@@ -65,7 +51,7 @@ export const FloatingButton: React.FC<FloatingButtonProps> = ({
         <Text
           style={[
             titleStyle,
-            globalStyles.poppinMedium18,
+            globalStyles.ttHovesMedium18,
             globalStyles.mL6,
             globalStyles.mT4,
             {
@@ -76,6 +62,6 @@ export const FloatingButton: React.FC<FloatingButtonProps> = ({
           {title}
         </Text>
       </TouchableOpacity>
-    </Animated.View>
+    </View>
   );
 };

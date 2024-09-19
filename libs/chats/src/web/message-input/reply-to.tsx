@@ -1,17 +1,29 @@
 import { theme } from '@zonofi/common';
 import React from 'react';
 import { ChatSVGS, chatStyles, useGetReplyForMessage } from '../../common';
+import { isUndefined } from 'lodash';
 
-export const ReplyTo: React.FC = () => {
+interface ReplyToProps {
+  channelId?: string;
+}
+
+export const ReplyTo: React.FC<ReplyToProps> = ({
+  channelId: subChannelId,
+}) => {
   const {
     closeReplyView,
     markerColor,
     replyForText,
     showReplyView,
     originalSender,
+    channelId,
   } = useGetReplyForMessage();
 
   if (!showReplyView) {
+    return null;
+  }
+
+  if (!isUndefined(subChannelId) && subChannelId !== channelId) {
     return null;
   }
 

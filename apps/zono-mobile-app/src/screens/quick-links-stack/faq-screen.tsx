@@ -17,7 +17,7 @@ export const FAQScreen: React.FC<FAQScreenProps> = () => {
     >
       <Text
         style={[
-          globalStyles.poppinSemiBold16,
+          globalStyles.ttHovesDemiBold16,
           { color: colors['lightTheme'].black },
         ]}
       >

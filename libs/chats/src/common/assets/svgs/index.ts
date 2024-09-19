@@ -61,9 +61,14 @@ import PdfFile from './pdf_file.svg';
 import XlsFile from './xls_file.svg';
 import TextFile from './text_file.svg';
 import UnknownFile from './unknown_file.svg';
+import DispatchIconNative from './dispatch.svg';
+import { ReactComponent as DispatchIconWeb } from './dispatch.svg';
+import Redirect from './redirect.svg';
+import { ReactComponent as RedirectWeb } from './redirect.svg';
 
 export const ChatSVGS = {
   BackIcon,
+  Dispatch: isWeb() ? DispatchIconWeb : DispatchIconNative,
   InfoIcon: isWeb() ? InfoIconWeb : InfoIconNative,
   WhatsappIcon,
   ZoeyIcon,
@@ -94,10 +99,12 @@ export const ChatSVGS = {
   Payment: isWeb() ? PaymentWeb : PaymentNative,
   Campaign: isWeb() ? CampaignWeb : CampaignNative,
   UploadInvoice: isWeb() ? InvoiceWeb : UploadInvoiceNative,
-  CloseCircle: isWeb() ? CloseCircleWeb : CloseCircleNative,Lock,
+  CloseCircle: isWeb() ? CloseCircleWeb : CloseCircleNative,
+  Lock,
   CsvFile,
   PdfFile,
   XlsFile,
   TextFile,
-  UnknownFile
+  UnknownFile,
+  Redirect: isWeb() ? RedirectWeb : Redirect,
 };

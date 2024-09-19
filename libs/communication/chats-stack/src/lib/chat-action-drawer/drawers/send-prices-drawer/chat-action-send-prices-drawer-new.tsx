@@ -25,22 +25,18 @@ import { DrawerWrapperNew } from '@zonofi/ui-components';
 import SendPriceListHeader from './components/send-price-list-header';
 import SendPriceListTable from './components/send-price-list-table';
 import SendPriceListFooter from './components/send-price-list-footer';
+import { AdditionalSettingsModal } from './components/additional-settings-modal';
 import './chat-action-send-price-list-drawer.scss';
 import { SendPriceListConfigurationBody } from './components/send-price-list-configuration-body';
 import moment from 'moment';
 import { MessageType } from '@zonofi/common';
+import {
+  PriceListItemForPayload,
+  useSendPriceListDataHook,
+} from '../../../data-hooks';
 
 interface ProductsList extends ProductVariants {
   newPrice?: string;
-}
-
-export interface PriceListItemForPayload {
-  productVariantId: number;
-  name: string;
-  ptr: number;
-  pts: number;
-  cfas: Cfa[];
-  sku: string;
 }
 
 interface ChatActionNoteOption {
@@ -87,6 +83,10 @@ export const ChatActionSendPriceListDrawer: React.FC<
   const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
   const [searchPriceListAPI, searchPriceListAPIResponse] =
     usePriceListSearchMutation();
+  const [isAddditionalSettingsModalOpen, setIsAdditionalSettingsModalOpen] =
+    useState(false);
+
+  useSendPriceListDataHook;
 
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const { theme } = useContext(ThemeContext);
@@ -150,28 +150,29 @@ export const ChatActionSendPriceListDrawer: React.FC<
       onCloseActionDrawer();
     }
   }, [postBotMessageAPIResponse]);
+  //DONTTT DELETE THIS
 
-  React.useEffect(() => {
-    if (searchPriceListAPIResponse.isSuccess) {
-      const cfasData = searchPriceListAPIResponse?.data?.priceList?.cfas?.map(
-        (item) => item.name || []
-      );
-      const pinCodeData =
-        searchPriceListAPIResponse?.data?.priceList?.pinCodes || [];
+  // React.useEffect(() => {
+  //   if (searchPriceListAPIResponse.isSuccess) {
+  //     const cfasData = searchPriceListAPIResponse?.data?.priceList?.cfas?.map(
+  //       (item) => item?.name || []
+  //     );
+  //     const pinCodeData =
+  //       searchPriceListAPIResponse?.data?.priceList?.pinCodes || [];
 
-      const pinCodeDisplayString =
-        pinCodeData.slice(0, 3).join(', ') +
-        (pinCodeData.length - 3 > 0 ? ` +${pinCodeData.length - 3} more` : '');
+  //     const pinCodeDisplayString =
+  //       pinCodeData.slice(0, 3).join(', ') +
+  //       (pinCodeData.length - 3 > 0 ? ` +${pinCodeData.length - 3} more` : '');
 
-      const cfaDisplayString =
-        cfasData.slice(0, 3).join(', ') +
-        (cfasData.length - 3 > 0 ? ` +${cfasData.length - 3} more` : '');
-      setCfaPincodeString({
-        cfa: cfaDisplayString,
-        pincode: pinCodeDisplayString,
-      });
-    }
-  }, [searchPriceListAPIResponse]);
+  //     const cfaDisplayString =
+  //       cfasData.slice(0, 3).join(', ') +
+  //       (cfasData.length - 3 > 0 ? ` +${cfasData.length - 3} more` : '');
+  //     setCfaPincodeString({
+  //       cfa: cfaDisplayString,
+  //       pincode: pinCodeDisplayString,
+  //     });
+  //   }
+  // }, [searchPriceListAPIResponse]);
 
   return (
     <DrawerWrapperNew onClose={onCloseActionDrawer} open={actionDrawer?.open}>
@@ -186,7 +187,7 @@ export const ChatActionSendPriceListDrawer: React.FC<
           currentStep={currentStep}
           setCurrentStep={setCurrentStep}
         />
-        {currentStep === 1 && (
+        {
           <div className="info">
             <img alt="info" src={SHARED_SVGS.iconInfo} />
             <span
@@ -196,34 +197,21 @@ export const ChatActionSendPriceListDrawer: React.FC<
                 fontSize: '12px',
               }}
             >
-              {cfaPincodeString.cfa === '' &&
-              cfaPincodeString.pincode === '' ? (
-                `Your CFA: ${getCustomerDetailsResponse.data?.name}
-                 does not have any prior price list for the products listed below.`
-              ) : (
-                <>
-                  Prices for the products below were fetched from the price list
-                  combination “
-                  <strong>
-                    {cfaPincodeString.pincode !== '' &&
-                      `Pin Code ${cfaPincodeString.pincode}`}
-                    {cfaPincodeString.cfa !== '' &&
-                      `, CFA: ${cfaPincodeString.cfa}`}
-                    , exclusive for {currentChannel.channelName}
-                  </strong>
-                  .
-                </>
-              )}
+              <>
+                Currently Prices are exclusive to
+                <strong style={{ marginLeft: 4, marginRight: 4 }}>
+                  Customer.
+                </strong>
+                Please check the box if you want to update for all customers
+              </>
             </span>
           </div>
-        )}
+        }
         <div
           className="contents"
           style={{
-            marginLeft: 0,
-            marginRight: 0,
-            paddingLeft: 24,
-            paddingRight: currentStep === 2 ? 0 : 24,
+            padding: '16px 24px 0px 24px',
+            margin: '0px',
             background: 'white',
           }}
         >
@@ -254,10 +242,15 @@ export const ChatActionSendPriceListDrawer: React.FC<
               }}
             />
           )}
+          <AdditionalSettingsModal
+            isAdditionalSettingsModalOpen={isAddditionalSettingsModalOpen}
+            setIsAdditionalSettingsModalOpen={setIsAdditionalSettingsModalOpen}
+          />
           <SendPriceListFooter
             currentStep={currentStep}
             numberOfSelectedProducts={selectedPriceListItem?.length}
             onContinue={() => {
+              setIsAdditionalSettingsModalOpen(true);
               currentStep < 2 && setCurrentStep(currentStep + 1);
 
               if (currentStep === 2) {
@@ -329,113 +322,6 @@ export const ChatActionSendPriceListDrawer: React.FC<
             }}
           />
         </div>
-
-        {/* <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'stretch',
-            flex: 1,
-          }}
-        >
-          <SendPriceListTable
-            priceStateData={priceStateData}
-            onChange={onChange}
-            selectedOption={selectedOption}
-            setSelectedOption={setSelectedOption}
-            setSelectedPriceListItem={setSelectedPriceItem}
-            selectedPriceListItem={selectedPriceListItem}
-            currentStep={currentStep}
-            searchPriceListAPI={searchPriceListAPI}
-            searchPriceListAPIResponse={searchPriceListAPIResponse}
-          />
-          <SendPriceListConfigurationBody
-            isGlobal={isGlobal}
-            setIsGlobal={setIsGlobal}
-            notes={notes}
-            currentStep={currentStep}
-            expiryDate={expiryDate}
-            selectedPriceListItem={selectedPriceListItem}
-            setNotes={setNotes}
-            onChangeDate={(date) => {
-              setExpiryDate(date);
-            }}
-          />
-          <SendPriceListFooter
-            currentStep={currentStep}
-            numberOfSelectedProducts={selectedPriceListItem?.length}
-            onContinue={() => {
-              currentStep < 2 && setCurrentStep(currentStep + 1);
-
-              if (currentStep === 2) {
-                let cfaIdsData: string[] = [];
-                if (
-                  searchPriceListAPIResponse?.data?.priceList?.cfas?.length > 0
-                ) {
-                  cfaIdsData =
-                    searchPriceListAPIResponse?.data?.priceList?.cfas.map(
-                      (item) => item.id
-                    );
-                } else {
-                  selectedPriceListItem.forEach((item) => {
-                    const cfaIds = item.cfas.map((cfa) => cfa.cfaId);
-                    cfaIdsData = cfaIdsData.concat(cfaIds);
-                  });
-                }
-                cfaIdsData = cfaIdsData.filter(
-                  (item, index) => cfaIdsData.indexOf(item) === index
-                );
-                const formData = new FormData();
-
-                const newPriceListItems = selectedPriceListItem.map((item) => {
-                  const newItem = {
-                    productVariantId: item?.productVariantId,
-                    name: item?.name,
-                    ptr: item?.ptr,
-                    pts: item?.pts,
-                    sku: item?.sku,
-                  };
-                  return newItem;
-                });
-                formData.append(
-                  'activity',
-                  JSON.stringify({
-                    type: 'send_price_list',
-                    intent: 'price_list',
-                    conversation: { id: uuid.v4() },
-                    channelId: currentChannel?.id,
-                    inviteId: currentChannel?.customerId,
-                    workspaceId: sellerWorkspaceId,
-                    sellerInviteId: userInviteId,
-                    text: 'send PriceList Request',
-                    sendPriceListRequest: {
-                      startDate: moment().format('YYYY-MM-DD'),
-                      endDate: expiryDate
-                        ? expiryDate.format('YYYY-MM-DD')
-                        : null,
-                      instructions: notes,
-
-                      globalPriceListId:
-                        searchPriceListAPIResponse?.data?.priceList
-                          ?.globalPriceListId,
-                      exclusivePriceListId:
-                        searchPriceListAPIResponse?.data?.priceList
-                          ?.exclusivePriceListId,
-                      inviteId: currentChannel?.customerId,
-                      cfaIds: cfaIdsData,
-                      priceListItems: newPriceListItems,
-                      isGlobal: isGlobal,
-                    },
-                  })
-                );
-                postBotMessage({
-                  sellerInviteId: userInviteId,
-                  body: { formData, sellerWorkspaceId },
-                });
-              }
-            }}
-          />
-        </div> */}
       </div>
     </DrawerWrapperNew>
   );

@@ -1,7 +1,6 @@
 import { useMemo } from 'react';
 import {
   dispatch,
-  getCurrentChannel,
   getSelectedPrincipalAccount,
   getWorkspace,
   OrderImportSourceEnum,
@@ -11,6 +10,7 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
   getSelectedMessage,
+  getAllChannelsAndThreads,
 } from '@zonofi/seller-rtk-store';
 import {
   getFormattedAmount,
@@ -163,6 +163,7 @@ const TemplateComponentsMap: Record<TemplateKeys, TemplateComponents> = {
       type: 'BODY',
     },
   ],
+  media: [],
   unknown: [{ type: 'BODY', text: 'This message cannot be displayed' }],
 };
 
@@ -264,6 +265,7 @@ const TemplateTypeButtonsMap: Record<TemplateKeys, TemplateButtonKeys[]> = {
   payment_received: ['confirm_payment', 'reject_payment'],
   unknown: [],
   campaign: [],
+  media: [],
 };
 
 const getTextTemplate = (text: string): MsgTemplate => {
@@ -802,6 +804,9 @@ const getTemplateKey = (status: string): TemplateKeys => {
       return 'price_list';
     case MessageType.CAMPAIGN.toLowerCase():
       return 'campaign';
+    case MessageType.FORWARD.toLowerCase():
+    case MessageType.ISSUE.toLowerCase():
+      return 'media';
     default:
       return 'unknown';
   }
@@ -863,7 +868,7 @@ const getValidTemplate = (
 export const useGetTemplateFromData = (
   envelope: MessageEnvelope
 ): { template: MsgTemplate; buttons: TemplateButtons[] } => {
-  const { message } = envelope || {};
+  const { message, channel: channelId } = envelope || {};
 
   const {
     template: originalTemplate = {},
@@ -877,8 +882,8 @@ export const useGetTemplateFromData = (
   const workspace = getWorkspace(store.getState());
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const { action, isLoading } = useAppSelector(getSelectedMessage) || {};
-  const channel = useAppSelector(getCurrentChannel);
-  const { channelName, customerId } = channel;
+  const channel = getAllChannelsAndThreads(store.getState())[channelId];
+  const { channelName, customerId } = channel || {};
 
   const text = textSchema.safeParse(msgText).success ? msgText : '';
   const msgData = data as any;
@@ -939,7 +944,11 @@ export const useGetTemplateFromData = (
     return [];
   };
 
-  if (originalTemplate && !isEmpty(originalTemplate)) {
+  // console.log(timetoken, message);
+
+  if (type === MessageType.CHANNEL_UPDATE) {
+    return { template: getTextTemplate(text), buttons: [] };
+  } else if (originalTemplate && !isEmpty(originalTemplate)) {
     if (noIntentTemplateSchema.safeParse(originalTemplate).success) {
       const currentTemplate = Object.entries(
         originalTemplate as NoIntentTemplate
@@ -1016,10 +1025,13 @@ export const useGetTemplateFromData = (
       ...paymentTempate,
       ...listTemplate,
       ...campaignTemplate,
+      media: [],
       unknown: [],
     } as Record<TemplateKeys, TemplateParams>;
 
-    if (templateName === 'unknown' && !isEmpty(text)) {
+    if (templateName === 'media') {
+      return { template: getMediaTemplateFromObject(media, text), buttons: [] };
+    } else if (templateName === 'unknown' && !isEmpty(text)) {
       return { template: getUnknownTemplate(text), buttons: [] };
     }
 

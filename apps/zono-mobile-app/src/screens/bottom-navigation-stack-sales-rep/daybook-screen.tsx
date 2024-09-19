@@ -10,9 +10,12 @@ import {
   InviteUserType,
   InvoiceSearchModal,
   InvoiceView,
+  MoreOptionToolTipItem,
   MoreOptionTootlip,
   OrdersScreenSearchModal,
   OrdersView,
+  PaymentSearchModal,
+  PaymentView,
   RNSmartFilter,
   Route,
   SVGS,
@@ -22,6 +25,7 @@ import {
   TabView,
   ZONOAPPROUTES,
   colors,
+  globalStyles,
   useDownloadFile,
   useGetHeaderText,
 } from '@zonofi/zono-app';
@@ -62,8 +66,7 @@ export const DayBookScreen: React.FC<
   const [datesChanged, setDatesChanged] = React.useState(false);
   const [moreOptionsOpen, setMoreOptionsOpen] = React.useState(false);
   const headerTransparentOnScroll = new RNAnimated.Value(0);
-  const ordersScreenSearchFilterBottomSheetModalRef =
-    React.useRef<BottomSheetModal>(null);
+  const searchModalRef = React.useRef<BottomSheetModal>(null);
   const filterModalRef = React.useRef<BottomSheetModal>(null);
   const subHeaderText = useGetHeaderText().subHeaderText;
   const downloadDirPath = ReactNativeBlobUtil.fs.dirs.DownloadDir;
@@ -87,13 +90,14 @@ export const DayBookScreen: React.FC<
     ListInputItemOptions.orderStatus
   );
 
-  const moreOptionActionItems = React.useMemo(
+  const moreOptionActionItems: MoreOptionToolTipItem[] = React.useMemo(
     () => [
       {
         text: Strings.SHARE_ORDER_SUMMARY,
         extraText: `Date: ${moment(dateRange.startDate).format(
           'Do MMM'
         )} - ${moment(dateRange.endDate).format('Do MMM')}`,
+        extraTextStyle: [globalStyles.mL38],
         onPress: () => {
           const fileName = `order-summary-${moment().toISOString()}`;
           downloadFile({
@@ -105,12 +109,10 @@ export const DayBookScreen: React.FC<
                 loggedInUserType === 'distributor'
                   ? selectedPrincipal.principalWorkspaceId
                   : workspaceId,
-              startDate: moment(dateRange.startDate)
-                .format('YYYY-MM-DD')
-                .toString(),
-              endDate: moment(dateRange.endDate)
-                .format('YYYY-MM-DD')
-                .toString(),
+              startDate: `${moment(dateRange?.startDate).format(
+                'YYYY-MM-DD'
+              )}T00:00:00.000Z`,
+              endDate: moment(dateRange.endDate).format().toString(),
               cfaIds: orderCfaIds,
               status: orderStatus,
             },
@@ -119,15 +121,30 @@ export const DayBookScreen: React.FC<
           });
         },
         icon: isLoading ? (
-          <ActivityIndicator />
+          <ActivityIndicator color={colors['lightTheme'].primaryTextBlack} />
         ) : (
           <Icon
             type="entypo"
             name={'share'}
             size={22}
-            color={colors['lightTheme'].textSecondary}
+            color={colors['lightTheme'].primaryTextBlack}
           />
         ),
+      },
+      {
+        text: Strings.ASSIGN_TAGS,
+        icon: <SVGS.TagBlack />,
+        onPress: () => {
+          setMoreOptionsOpen(false);
+          // @ts-ignore
+          navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
+            screen: ZONOAPPROUTES.ORDER_TAG_ASSIGN_SCREEN,
+            params: {
+              dateRange,
+              appliedFilters,
+            },
+          });
+        },
       },
     ],
     [
@@ -145,7 +162,7 @@ export const DayBookScreen: React.FC<
   }, []);
 
   const handlePresentSearchModalPress = () => {
-    ordersScreenSearchFilterBottomSheetModalRef.current?.present();
+    searchModalRef.current?.present();
   };
 
   const onDismiss = React.useCallback(() => {
@@ -254,8 +271,14 @@ export const DayBookScreen: React.FC<
   );
 
   const ThirdRoute = React.useCallback(() => {
-    return <ComingSoonPlaceholder featureName={Strings.PAYMENTS} />;
-  }, []);
+    return (
+      <PaymentView
+        dateRange={dateRange}
+        datesChanged={datesChanged}
+        setDatesChanged={setDatesChanged}
+      />
+    );
+  }, [dateRange, datesChanged]);
 
   const FourthRoute = React.useCallback(
     (props: { absoluteHeaderHeight: number }) => {
@@ -329,7 +352,9 @@ export const DayBookScreen: React.FC<
     () =>
       isSales
         ? currentTabIndex === 0
-        : currentTabIndex === 0 || currentTabIndex === 1,
+        : currentTabIndex === 0 ||
+          currentTabIndex === 1 ||
+          currentTabIndex === 2,
     [isSales]
   );
 
@@ -373,10 +398,10 @@ export const DayBookScreen: React.FC<
           headerText: Strings.DAYBOOK,
           showFilter: shouldShow,
           showSearch: shouldShow,
-          showCalender: currentTabIndex !== 2,
+          showCalender: true,
           showMenuDrawer: true,
           subHeaderText: subHeaderText,
-          showMenuOption: true,
+          showMenuOption: currentTabIndex === 0,
         }}
         viewBackgroundColor={colors['lightTheme'].background}
         headerTransparentOnScroll={headerTransparentOnScroll}
@@ -386,7 +411,7 @@ export const DayBookScreen: React.FC<
       {currentTabIndex === 0 && (
         <>
           <OrdersScreenSearchModal
-            ref={ordersScreenSearchFilterBottomSheetModalRef}
+            ref={searchModalRef}
             navigateToOrderDetails={navigateToOrderDetails}
             navigateToPoDetails={navigateToPODetails}
             placeholderText={Strings.SEARCH_BY_ORDER_PO_CO_NUMBER}
@@ -409,12 +434,9 @@ export const DayBookScreen: React.FC<
           />
         </>
       )}
-      {!isSales && currentTabIndex === 1 && (
+      {!isSales && currentTabIndex == 1 && (
         <>
-          <InvoiceSearchModal
-            ref={ordersScreenSearchFilterBottomSheetModalRef}
-            dateRange={dateRange}
-          />
+          <InvoiceSearchModal ref={searchModalRef} dateRange={dateRange} />
           <RNSmartFilter
             ref={filterModalRef}
             listInputItemOptions={[
@@ -424,7 +446,15 @@ export const DayBookScreen: React.FC<
           />
         </>
       )}
-
+      {!isSales && currentTabIndex === 2 && (
+        <>
+          <PaymentSearchModal ref={searchModalRef} dateRange={dateRange} />
+          <RNSmartFilter
+            ref={filterModalRef}
+            listInputItemOptions={[ListInputItemOptions.paymentStatus]}
+          />
+        </>
+      )}
       <DatePickerModal
         locale="en"
         mode="range"

@@ -15,6 +15,7 @@ const colorsNative = {
 const colorsCommon = {
   msgBg: '#F7F8F9',
   cerulean: '#DBE9FF',
+  ceruleanSecondary: '#B6D4FF',
   msgInputBg: '#ecf0f4',
   white: '#FFFFFF',
   davysGrey: '#555555',

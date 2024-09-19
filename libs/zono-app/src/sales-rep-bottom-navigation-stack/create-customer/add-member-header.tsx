@@ -16,16 +16,15 @@ import { Divider } from 'react-native-paper';
 
 interface AddCustomerHeaderProps {
   mainTitle: string;
-  leftButtonPress: () => void;
+  leftButtonPress?: () => void;
   leftButtonLabel?: string;
   backgroundColor?: string;
   titleTextColor?: string;
   showSearch?: boolean;
   searchBarPlaceholder?: string;
-  onSearchTextChange?: (text: string) => void;
-  onSearchClearPress?: () => void;
   leftButtonStyle?: TextStyle;
   mainViewStyle?: ViewStyle;
+  marginTop?: number;
 }
 
 export const AddCustomerHeader: React.FC<AddCustomerHeaderProps> = ({
@@ -36,28 +35,28 @@ export const AddCustomerHeader: React.FC<AddCustomerHeaderProps> = ({
   titleTextColor = colors['lightTheme'].secondaryBlack,
   showSearch = false,
   searchBarPlaceholder = Strings.SEARCH,
-  onSearchTextChange,
-  onSearchClearPress,
   leftButtonStyle,
   mainViewStyle,
+  marginTop = 10,
 }) => {
   return (
     <>
       <View style={[globalStyles.pH20, mainViewStyle, { backgroundColor }]}>
-        <View
-          style={[globalStyles.flexRowAlStartJcSpaceBetn, globalStyles.mT10]}
-        >
-          <TouchableOpacity onPress={leftButtonPress} activeOpacity={0.7}>
-            <Text
-              style={[
-                globalStyles.ttHovesDemiBold16,
-                { color: colors['lightTheme'].brandiesBlue },
-                leftButtonStyle,
-              ]}
-            >
-              {leftButtonLabel}
-            </Text>
-          </TouchableOpacity>
+        <View style={[globalStyles.flexRowAlStartJcSpaceBetn, { marginTop }]}>
+          {leftButtonPress && (
+            <TouchableOpacity onPress={leftButtonPress} activeOpacity={0.7}>
+              <Text
+                style={[
+                  globalStyles.ttHovesDemiBold16,
+                  { color: colors['lightTheme'].brandiesBlue },
+                  leftButtonStyle,
+                ]}
+              >
+                {leftButtonLabel}
+              </Text>
+            </TouchableOpacity>
+          )}
+
           <View style={[globalStyles.centerItem]}>
             <Text
               style={[
@@ -74,8 +73,6 @@ export const AddCustomerHeader: React.FC<AddCustomerHeaderProps> = ({
             placeholder={searchBarPlaceholder}
             hideCancel
             showSearchIcon
-            onCrossIconPress={onSearchClearPress}
-            onChangeText={onSearchTextChange}
           />
         )}
       </View>

@@ -13,12 +13,14 @@ export const DocumentView: React.FC<{
   imageWidth?: number;
   imageHeight?: number;
   needViewComponent?: boolean;
+  showViewText?: boolean;
 }> = ({
   item,
   onCrossPress,
   imageWidth,
   imageHeight,
   needViewComponent = true,
+  showViewText = true,
 }) => {
   return (
     <View
@@ -88,6 +90,7 @@ export const DocumentView: React.FC<{
       {needViewComponent && (
         <TouchableOpacity
           style={[
+            globalStyles.flex1,
             globalStyles.p8,
             globalStyles.borderRdBottom12,
             {
@@ -103,14 +106,16 @@ export const DocumentView: React.FC<{
           >
             {`${titleTruncate(item.name, 20)}.${getFileExtension(item.type)}`}
           </Text>
-          <Text
-            style={[
-              globalStyles.ttHovesMedium8,
-              { color: colors['lightTheme'].brandiesBlue },
-            ]}
-          >
-            {Strings.VIEW}
-          </Text>
+          {showViewText && (
+            <Text
+              style={[
+                globalStyles.ttHovesMedium8,
+                { color: colors['lightTheme'].brandiesBlue },
+              ]}
+            >
+              {Strings.VIEW}
+            </Text>
+          )}
         </TouchableOpacity>
       )}
     </View>

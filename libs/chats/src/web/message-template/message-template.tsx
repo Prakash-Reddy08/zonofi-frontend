@@ -40,6 +40,7 @@ const MessageTemplateView = forwardRef(
       tag,
       actionButton,
       isTextMessage,
+      connectedThread,
     } = useGetMessageData(envelope);
 
     const renderedComponents = useRenderComponent(
@@ -50,7 +51,9 @@ const MessageTemplateView = forwardRef(
     return (
       <div
         ref={ref}
-        className={`message-template ${variant}`}
+        className={`message-template ${variant} ${
+          connectedThread && 'have-reply'
+        }`}
         style={{
           ...(customStyles || {}),
           background: msgTheme.background[variant],
@@ -210,7 +213,7 @@ const TemplateComponents = (
           className="message-header comms-font-size-medium"
           style={theme.fontConfig.semiBold}
         >
-          {text}
+          {text} Sonu
         </div>
       )}
       {file?.map(({ link, filename }, index) => (

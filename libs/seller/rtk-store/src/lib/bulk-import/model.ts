@@ -50,7 +50,7 @@ export interface BulkImportDataResponse {
   notProcessedRecords: number;
   failedRecords: number;
   successfulRecords: number;
-  status: string;
+  status: BulkImportStatus;
   entity: string;
   companyCode: string;
   workspaceId: string;
@@ -228,6 +228,12 @@ export interface BulkImportDataRecord {
   invoiceReferenceNumber: any;
   clearingDate: any;
   chequeReferenceNumber: any;
+
+  referenceTransactionNumber: string;
+  instrumentNumber: any;
+  bankReference: any;
+  bankName: any;
+  paymentMode: any;
 }
 
 export interface ERPMappingSuggested {
@@ -248,6 +254,14 @@ export interface ERPMappingSuggested {
 
   docNumber?: string;
   customerName?: string;
+
+  transactionAmount?: string;
+  transactionType?: string;
+  customerFirmName?: string;
+
+  customer_name?: string;
+  transactionReferenceCode?: string;
+  transaction_Amount?: number;
 }
 
 export interface BulkImportDataMdmerror {
@@ -498,6 +512,8 @@ export interface ERPUploadBatchUpdateRequest {
     customerDetails_companyName?: string;
 
     parentSku?: string;
+
+    transactionReferenceCode?: string;
 
     mapping_status?: any;
     mapping_criteria?: any;

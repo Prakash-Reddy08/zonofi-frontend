@@ -70,10 +70,11 @@
 }
 
 .footer {
-  background-color: white;
   display: flex;
+  padding: 12px 24px;
+  margin: 0px -24px;
+  align-items: center;
   justify-content: space-between;
-  padding: 8px 16px;
   box-shadow: 0px 0px 6px #00000029;
   border-radius: 4px 4px 4px 0px;
 
@@ -95,3 +96,51 @@
   align-items: center;
   background-color: #DBE9FF;
 }
+
+
+ .send-price-list-header {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 16px;
+    margin-bottom: 16px;
+    margin-left: 16px;
+    margin-right: 16px;
+
+    .title {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      width: 100%;
+      gap: 6px;
+
+      .heading {
+        font-size: 12px;
+        color: var(--chat--light__color--2);
+      }
+
+      .sub-heading {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        color: var(--chat--light__color--1);
+
+        .sub-heading-order-number {
+          text-wrap: nowrap;
+        }
+
+        .sub-heading-of {
+          font-size: 12px;
+          color: var(--chat--light__color--2);
+        }
+
+        .sub-heading-truncate {
+          display: block;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+      }
+    }
+  }

@@ -57,7 +57,7 @@ export const DownloadItem: React.FC<Props> = ({
       <View>
         <Text
           style={[
-            globalStyles.poppinMedium16,
+            globalStyles.ttHovesMedium16,
             {
               color: colors['lightTheme'].textPrimary,
               maxWidth: ACTUAL_WIDTH * 0.8,
@@ -69,7 +69,7 @@ export const DownloadItem: React.FC<Props> = ({
         {!isEmpty(subText) && (
           <Text
             style={[
-              globalStyles.poppinMedium12,
+              globalStyles.ttHovesMedium12,
               {
                 color: colors['lightTheme'].textSecondary,
                 maxWidth: ACTUAL_WIDTH * 0.8,

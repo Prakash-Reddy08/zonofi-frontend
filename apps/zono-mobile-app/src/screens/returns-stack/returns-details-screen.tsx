@@ -207,7 +207,7 @@ export const ReturnDetailsScreen: React.FC<
           >
             <Text
               style={[
-                globalStyles.poppinBold16,
+                globalStyles.ttHovesBold16,
                 { color: colors['lightTheme'].textPrimary },
               ]}
             >

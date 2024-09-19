@@ -12,10 +12,12 @@ interface AssignComponentProps {
     item: any;
     index: number;
   }) => React.ReactElement;
-  onSelectPress: () => void;
+  onSelectPress?: () => void;
   title: string;
+  subTitle?: string;
   selectButtonLabel: string;
   margintop?: number;
+  onSelectTop?: number;
 }
 
 export const AssignComponent: React.FC<AssignComponentProps> = ({
@@ -23,19 +25,29 @@ export const AssignComponent: React.FC<AssignComponentProps> = ({
   renderItem,
   onSelectPress,
   title,
+  subTitle,
   selectButtonLabel,
   margintop,
+  onSelectTop,
 }) => (
   <>
     <Text
       style={[
         globalStyles.ttHovesDemiBold10,
         globalStyles.letterSpaceOneAndtwoTenth,
-        globalStyles.mB10,
         { color: colors['lightTheme'].secondaryBlack, marginTop: margintop },
       ]}
     >
       {title}
+    </Text>
+    <Text
+      style={[
+        globalStyles.ttHovesRegular14,
+        globalStyles.mV12,
+        { color: colors['lightTheme'].darkGrey },
+      ]}
+    >
+      {subTitle}
     </Text>
     {data?.length > 0 && (
       <FlatList
@@ -52,7 +64,7 @@ export const AssignComponent: React.FC<AssignComponentProps> = ({
         globalStyles.flexRowAlCenterJcSpaceBetn,
         globalStyles.p16,
         globalStyles.borderRd12,
-        { backgroundColor: colors['lightTheme'].white },
+        { backgroundColor: colors['lightTheme'].white, marginTop: onSelectTop },
       ]}
     >
       <View style={[globalStyles.flexRowAlCenter]}>

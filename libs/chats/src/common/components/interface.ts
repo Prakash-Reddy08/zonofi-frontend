@@ -37,6 +37,7 @@ export interface UnreadCountBubbleProps {
 export interface MessageListProps {
   isAppChannel: boolean;
   navigateToIssueThread: (threadId: string) => void;
+  channelId?: string;
 }
 
 // MESSAGE ITEM
@@ -99,6 +100,7 @@ export interface MessageActionInterface {
 // MESSAGE INPUT
 export interface MessageInputProps {
   hidden: boolean;
+  channelId?: string;
 }
 
 export interface MessageTagProps {
@@ -107,4 +109,9 @@ export interface MessageTagProps {
 
 export interface MessageBodyProps {
   text: string;
+}
+
+export interface ChannelUpdateMessageProps {
+  text: string;
+  updateTime: string;
 }

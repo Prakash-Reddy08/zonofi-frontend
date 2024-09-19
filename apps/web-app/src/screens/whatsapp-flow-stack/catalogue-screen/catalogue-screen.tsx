@@ -4,7 +4,7 @@ import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
 import { getCustomerInvite } from '@zonofi/zono-money-store';
 import {
-  CampaignCatalogue,
+  ProductCatalogueWithoutPrice,
   ProductCatalogue,
 } from '@zonofi/zono-money-whatsapp-stack';
 import { useCatalogueScreen } from './useCatalogueScreen';
@@ -42,6 +42,8 @@ export const CatalogueScreen: React.FC = () => {
     listProductsAPIResponse,
     isCatalogueLoading,
     pricelistDetailsAPIResponse,
+    buttonText,
+    showPrice,
   } = useCatalogueScreen();
 
   return (
@@ -117,22 +119,23 @@ export const CatalogueScreen: React.FC = () => {
           <div className="catalogue_main_section_loading">
             <LoadingSpinner />
           </div>
-        ) : campaignId ? (
-          <CampaignCatalogue
-            listData={listData}
-            btnDisabled={btnDisabled}
-            onDecrement={onDecrement}
-            onIncrement={onIncrement}
-            onAddToCart={onAddToCart}
-            campaignType={getCampaignDetailsResponse?.data?.data?.type}
-          />
-        ) : (
+        ) : showPrice ? (
           <ProductCatalogue
             listData={listData}
             btnDisabled={btnDisabled}
             onDecrement={onDecrement}
             onIncrement={onIncrement}
             onAddToCart={onAddToCart}
+            buttonText={buttonText}
+          />
+        ) : (
+          <ProductCatalogueWithoutPrice
+            listData={listData}
+            btnDisabled={btnDisabled}
+            onDecrement={onDecrement}
+            onIncrement={onIncrement}
+            onAddToCart={onAddToCart}
+            buttonText={buttonText}
           />
         )}
         <div ref={lastItemRef} />

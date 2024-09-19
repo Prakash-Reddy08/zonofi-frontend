@@ -25,7 +25,7 @@ export const SuggestedProductsItem: React.FC<SuggestedProductsItemProps> = ({
           <View style={[globalStyles.flexRowAlCenter]}>
             <Text
               style={[
-                globalStyles.poppinMedium10,
+                globalStyles.ttHovesMedium10,
                 { color: colors['lightTheme'].grey },
               ]}
             >
@@ -44,7 +44,7 @@ export const SuggestedProductsItem: React.FC<SuggestedProductsItemProps> = ({
           </View>
           <Text
             style={[
-              globalStyles.poppinSemiBold16,
+              globalStyles.ttHovesDemiBold16,
               globalStyles.mT2,
               { color: colors['lightTheme'].crayolaBlue },
             ]}
@@ -133,7 +133,7 @@ export const SuggestedProductsItem: React.FC<SuggestedProductsItemProps> = ({
         <View style={[globalStyles.flexColumnAlCenter]}>
           <Text
             style={[
-              globalStyles.poppinMedium10,
+              globalStyles.ttHovesMedium10,
               globalStyles.pV2,
               { color: colors['lightTheme'].textSecondary },
             ]}
@@ -152,7 +152,7 @@ export const SuggestedProductsItem: React.FC<SuggestedProductsItemProps> = ({
             <TextInput
               value={item?.recommendedQty?.toString()}
               style={[
-                globalStyles.poppinBold14,
+                globalStyles.ttHovesBold14,
                 globalStyles.padding0,
                 globalStyles.pH12,
                 globalStyles.textAlignCenter,

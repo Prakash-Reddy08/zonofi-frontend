@@ -13,6 +13,7 @@ import {
   useLazyListCartQuery,
   useLazyPriceListDetailsQuery,
 } from '@zonofi/zono-money-store';
+import { isNull } from 'lodash';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 
@@ -176,6 +177,34 @@ export const useCatalogueScreen = () => {
     pageNo,
   ]);
 
+  const buttonText = useMemo(() => {
+    if (
+      campaignId &&
+      getCampaignDetailsResponse?.isSuccess &&
+      getCampaignDetailsResponse?.data?.data?.type !== 'ORDER'
+    ) {
+      return 'Select';
+    }
+    return 'Add';
+  }, [campaignId, getCampaignDetailsResponse]);
+
+  const showPrice = useMemo(() => {
+    if (listData?.length !== 0) {
+      if (isNull(listData?.[0]?.pts)) {
+        return false;
+      }
+    }
+    if (
+      isPriceList ||
+      (campaignId &&
+        getCampaignDetailsResponse?.isSuccess &&
+        getCampaignDetailsResponse?.data?.data?.type === 'ORDER')
+    ) {
+      return true;
+    }
+    return false;
+  }, [listData, isPriceList, campaignId, getCampaignDetailsResponse]);
+
   useEffect(() => {
     if (isPriceList && pricelistId) {
       // if (
@@ -264,6 +293,7 @@ export const useCatalogueScreen = () => {
             productVariantId: item?.productVariantAttribute?.productVariantId,
             sku: item?.sku,
             minOrderQty: item?.productVariantAttribute?.minOrderQty,
+            pts: item?.productVariantPrices?.[0]?.price,
             isAddedToCart: false,
             addedQty: null,
             lineInOrder: undefined,
@@ -286,11 +316,9 @@ export const useCatalogueScreen = () => {
 
   useEffect(() => {
     if (getCartAPIResponse?.isSuccess && !getCartAPIResponse?.isFetching) {
-      console.log('getCartAPIResponse: ', getCartAPIResponse);
       const manualOrder = getCartAPIResponse?.data?.files?.filter(
         (i) => i?.importSource === 'manual'
       )?.[0];
-      console.log('orderSummary: ', orderSummary);
       if (manualOrder && manualOrder?.lines?.length !== 0) {
         setOrderSummary({
           orderId: manualOrder?.lines?.[0]?.orderId,
@@ -446,5 +474,7 @@ export const useCatalogueScreen = () => {
     listProductsAPIResponse,
     isCatalogueLoading,
     pricelistDetailsAPIResponse,
+    buttonText,
+    showPrice,
   };
 };

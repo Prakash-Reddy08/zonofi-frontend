@@ -106,6 +106,7 @@ import SuccessCheckIn from './success-checkin.svg';
 import PlusIcon from './plus_icon.svg';
 import PlusIconBlack from './plus_icon_black.svg';
 import Cross from './cross.svg';
+import CrossBlack from './cross-black.svg';
 import Threads from './threads.svg';
 import Buy from './buy.svg';
 import Sell from './sell.svg';
@@ -252,8 +253,12 @@ import ThreadGray from './thread-gray.svg';
 import AvatarGray from './avatar-gray.svg';
 import Tag from './tag.svg';
 import TagLarge from './tag-large.svg';
+import TagBlack from './tag-black.svg';
+import TagBlackSmall from './tag-black-small.svg';
 import ZoAIBlue from './zoai_blue.svg';
 import PaymentCircle from './payment-circle.svg';
+import PaymentConfirm from './payments/payment_confirm.svg';
+import PaymentPaid from './payments/payment_paid.svg';
 
 export const SVGS = {
   CSVfile: CSVfile,
@@ -414,6 +419,7 @@ export const SVGS = {
   PromotionLight: PromotionLight,
   PlaceOrderLight: PlaceOrderLight,
   Cross: Cross,
+  CrossBlack: CrossBlack,
   PhoneLight: PhoneLight,
   ThreadsWhite: ThreadsWhite,
   Edit: Edit,
@@ -514,6 +520,10 @@ export const SVGS = {
   AvatarGray,
   Tag,
   TagLarge,
+  TagBlack,
   ZoAIBlue,
   PaymentCircle,
+  TagBlackSmall,
+  PaymentConfirm,
+  PaymentPaid,
 };

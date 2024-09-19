@@ -1,6 +1,6 @@
 import { RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { RecentSearchTypes } from '@zonofi/seller-rtk-store';
+import { FilterInputs, RecentSearchTypes } from '@zonofi/seller-rtk-store';
 import { DateRange, RouteDataType } from '@zonofi/zono-app';
 
 /**
@@ -496,6 +496,10 @@ export type OrderStackParamList = {
   };
   TrackPODetailsScreen: { id: string };
   ReorderSuccessScreen: { skuCount: string };
+  OrderTagAssignScreen: {
+    dateRange: DateRange;
+    appliedFilters: FilterInputs;
+  };
 };
 
 /**
@@ -641,6 +645,9 @@ export type SideDrawerStackNavProps<T extends keyof SideDrawerStackParamList> =
  */
 export type ThreadsStackParamList = {
   ConversationScreen: undefined;
+  IssueThreadScreen: {
+    id: string;
+  };
   MediaScreen: undefined;
   ThreadDetails: undefined;
   ThreadSearchScreen: {
@@ -743,6 +750,8 @@ export type SellerActionStackParamList = {
     fileSource: string;
     contentType: string;
   };
+  PriceListScreen: undefined;
+  PriceListSearchScreen: undefined;
   SendLedgerScreen: undefined;
   SendCampaignScreen: undefined;
   CreateNewCampaignScreen: undefined;

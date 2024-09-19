@@ -17,8 +17,15 @@ import { conversationStyles } from '../styles';
 import { ChatActionsButton, ChatActionsMenu } from '../chat-actions-menu';
 import { theme } from '@zonofi/common';
 import { FilePreview } from './file-preview';
+import { useAppSelector, getCurrentChannelId } from '@zonofi/seller-rtk-store';
 
-export const MessageInput: React.FC<MessageInputProps> = ({ hidden }) => {
+export const MessageInput: React.FC<MessageInputProps> = ({
+  hidden,
+  channelId: subChannelId,
+}) => {
+  const channel = useAppSelector(getCurrentChannelId);
+  const channelId = subChannelId || channel;
+
   const {
     disabled,
     handleInputChange,
@@ -28,7 +35,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({ hidden }) => {
     loader,
     handleFileChange,
     file,
-  } = useMessageInputCore();
+  } = useMessageInputCore({ channelId });
 
   const [showActionsMenu, setShowActionsMenu] = useState(false);
 

@@ -20,17 +20,24 @@ import emojiData from '@emoji-mart/data';
 import Picker from '@emoji-mart/react';
 import { CircularProgress } from '@mui/material';
 import { MediaPreview } from './media-preview';
+import { useAppSelector, getCurrentChannelId } from '@zonofi/seller-rtk-store';
 
 interface MessageInputWebProps extends MessageInputProps {
   handleUploadMedia: (onSuccess: (files: FileUploadOutput[]) => void) => void;
   onCustomerLocked: () => void;
+  showChatActionMenu?: boolean;
 }
 
 export const MessageInput: React.FC<MessageInputWebProps> = ({
   hidden,
   handleUploadMedia,
   onCustomerLocked,
+  channelId: subChannelId,
+  showChatActionMenu = true,
 }) => {
+  const channel = useAppSelector(getCurrentChannelId);
+  const channelId = subChannelId || channel;
+
   const {
     disabled,
     handleInputChange: onInputChange,
@@ -42,7 +49,7 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
     file,
     handleFileChange,
     handleRemoveFile,
-  } = useMessageInputCore();
+  } = useMessageInputCore({ channelId });
 
   const autoSize = () => {
     const input = inputRef.current;
@@ -69,12 +76,13 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
       onInputChange(newText);
       const textarea = inputRef.current;
 
-      if (textarea.scrollHeight > textarea.clientHeight) {
-        setIsMultiline(true); // Content has flowed to a second line
-      } else {
-        setIsMultiline(false); // Content fits on a single line
+      if (textarea) {
+        if (textarea.scrollHeight > textarea.clientHeight) {
+          setIsMultiline(true); // Content has flowed to a second line
+        } else {
+          setIsMultiline(false); // Content fits on a single line
+        }
       }
-
       event.target.style.height = 'auto';
       event.target.style.height = event.target.scrollHeight + 'px';
     } catch (e) {
@@ -115,24 +123,24 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
     handleRemoveFile(index);
   };
 
-  console.log('inputRefValues', Object.entries(inputRef?.current || {}));
-
   return (
     <div
       className={`msg-input-root ${hidden ? 'msg-input-root__hidden' : ''}`}
       style={{ background: theme.chat.input.container }}
     >
-      <ReplyTo />
+      <ReplyTo channelId={subChannelId} />
       <div
         className="chat-flexRowAlCenter msg-input"
         style={{
           alignItems: !isMultiline ? 'center' : 'flex-start',
         }}
       >
-        <ChatActionsMenu
-          onUploadMedia={onUploadMedia}
-          onCustomerLocked={onCustomerLocked}
-        />
+        {showChatActionMenu && (
+          <ChatActionsMenu
+            onUploadMedia={onUploadMedia}
+            onCustomerLocked={onCustomerLocked}
+          />
+        )}
         <div className={`wrapper ${disabled ? 'wrapper__disabled' : ''}`}>
           <div
             className="input comms-font-size-regular"

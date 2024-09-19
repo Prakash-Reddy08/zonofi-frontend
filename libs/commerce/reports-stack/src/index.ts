@@ -1,3 +1,4 @@
+export * from './model';
 export * from './lib/custom-report-layout/custom-report-layout';
 export * from './lib/reports-base-layout/reports-base-layout';
 export * from './lib/reports-data-hook/reports-data-hook';
@@ -7,4 +8,4 @@ export * from './lib/reports-table-layout/reports-table-layout';
 export * from './lib/report-search-card/reports-search-card';
 export * from './lib/report-list/report-list';
 export * from './lib/scheduler-drawer/scheduler-drawer';
-export * from './lib/view-scheduler-drawer/view-scheduler'
+export * from './lib/view-scheduler-drawer/view-scheduler';
