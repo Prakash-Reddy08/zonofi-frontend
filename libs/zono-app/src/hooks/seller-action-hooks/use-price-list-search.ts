@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BackHandler } from 'react-native';
 import {
   PriceProductListItem,
-  clearProductId,
   dispatch,
   getAppliedFilters,
   getCategoriesList,
@@ -11,6 +9,7 @@ import {
   getSavedProductIds,
   getSearchKey,
   getWorkspaceId,
+  store,
   updateCategoriesChipList,
   updatePriceListSearchData,
   updateProductId,
@@ -25,7 +24,7 @@ import { usePagination } from '../../helpers';
 
 export const usePriceListSearch = () => {
   const navigation = useNavigation();
-  const channel = useAppSelector(getCurrentChannel);
+  const channel = getCurrentChannel(store.getState());
   const priceListSearchData = useAppSelector(getPriceListSearchData);
   const searchKey = useAppSelector(getSearchKey) ?? '';
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -113,23 +112,6 @@ export const usePriceListSearch = () => {
     }
   }, [productsResponse]);
 
-  // Handle back button press
-  useEffect(() => {
-    const backHandler = BackHandler.addEventListener(
-      'hardwareBackPress',
-      onBackPress
-    );
-    return () => backHandler.remove();
-  }, []);
-
-  const onBackPress = () => {
-    dispatch(clearProductId());
-    if (navigation.canGoBack()) {
-      navigation.goBack();
-      return true;
-    }
-    return false;
-  };
 
   // End reached handler for pagination
   const handleEndReached = () => {
@@ -145,12 +127,6 @@ export const usePriceListSearch = () => {
   // Handle item press
   const onItemPress = (item: PriceProductListItem) =>
     dispatch(updateProductId(item?.productVariantId));
-
-  // Handle back navigation
-  const onBack = () => {
-    dispatch(clearProductId());
-    navigation.canGoBack() && navigation.goBack();
-  };
 
   // Handle button press for adding products to price list
   const onButtonPress = () => {
@@ -188,7 +164,6 @@ export const usePriceListSearch = () => {
     handleEndReached,
     handlePresentModalPress,
     onItemPress,
-    onBack,
     onButtonPress,
     addProductsToPriceListAPIResponse,
   };
