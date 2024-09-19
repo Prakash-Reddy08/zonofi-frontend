@@ -22,6 +22,7 @@ export interface ChannelMetadata {
   customerName?: string;
   companyName?: string;
   transactionType?: string;
+  issueStatus?:string
 }
 
 export interface ThreadListItem extends ChannelMetadata {
