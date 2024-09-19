@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { Theme, ThemeContext, globalStyles } from '@zonofi/shared';
 import { ThreadsSidePanelHeader } from './threads-side-panel-header';
 import { ThreadsSidePanelList } from './threads-side-panel-list';
@@ -62,7 +62,6 @@ export const ThreadsListLeftContainer: React.FC<{
   showOrderDrawer: boolean;
 }> = ({ showOrderDrawer }) => {
   const { theme } = React.useContext(ThemeContext);
-  const styles = getStyles(theme);
   const [selectedIds, setSelectedIds] = React.useState<string[]>(['all']);
 
   const allThreads = Object.values(useAppSelector(getAllThreads));
@@ -75,17 +74,12 @@ export const ThreadsListLeftContainer: React.FC<{
 
   const [isArchivedShow, setIsArchivedShow] = React.useState(false);
 
-  React.useEffect(() => {
-    return () => {
-      dispatch(updateChannelListSearchQuery(''));
-      dispatch(resetUpdateChannelListForUnread());
-    };
-  }, []);
-
   const isTagsApplied = selectedIds?.some((x: any) => orderTags?.includes(x));
   const isTeamMemberApplied = selectedIds?.some((x) => isUUID(x));
   const isTransactionFilterApplied =
-    selectedIds?.length > 0 && !isTagsApplied && !isTeamMemberApplied;
+    selectedIds?.filter((i) => i !== 'all')?.length > 0 &&
+    !isTagsApplied &&
+    !isTeamMemberApplied;
 
   const issueThreadArchivedCount = useMemo(
     () =>
@@ -100,6 +94,17 @@ export const ThreadsListLeftContainer: React.FC<{
     isTeamMemberApplied,
     isTransactionFilterApplied,
   ].filter(Boolean).length;
+
+  useEffect(() => {
+    return () => {
+      dispatch(updateChannelListSearchQuery(''));
+      dispatch(resetUpdateChannelListForUnread());
+    };
+  }, []);
+
+  useEffect(() => {
+    setSelectedIds(['all']);
+  }, [threadTabNavigationValue]);
 
   return (
     <div
