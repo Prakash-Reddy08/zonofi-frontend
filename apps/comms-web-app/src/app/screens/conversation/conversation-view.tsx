@@ -67,7 +67,6 @@ interface ConversationProps {
 
 export const ConversationView: React.FC<ConversationProps> = ({
   setDetailsDrawer,
-  addCustomerModal,
   isBackShow,
 }) => {
   const pubnub = usePubNub();
@@ -77,11 +76,9 @@ export const ConversationView: React.FC<ConversationProps> = ({
   const {
     channelId,
     isActive,
-    isMyIssue,
     sellerWorkspaceId,
     type,
     customerId,
-    isChannel,
     channelName,
   } = useGetCurrentChannelData();
   const [updateThread] = useUpdateThreadStateMutation();

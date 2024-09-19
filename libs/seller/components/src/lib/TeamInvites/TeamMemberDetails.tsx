@@ -104,16 +104,15 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
   const userId = useAppSelector(getUserData)?.id;
 
   const userTypeOptions = ['CFA', 'Sales', 'Member'];
-  // const userTypeOptions = ['CFA', 'Member'];
   const loggedInUserType = useGetLoggedInUserType();
   const userTypesOpt = ['Member'];
   const userRoleOptions = ['Member', 'Admin'];
   if (loggedInUserType !== 'distributor') {
     userRoleOptions.push('Catalogue Manager');
-        userRoleOptions.push('Order Manager');
+    userRoleOptions.push('Order Manager');
 
-        userRoleOptions.push('Order Operator');
-
+    userRoleOptions.push('Order Operator');
+    userRoleOptions.push('CRM User');
   }
   const pickImage = async () => {
     const media = await imagePicker();
