@@ -376,7 +376,7 @@ export function useReportsApiHook(
         </div>
         <TogglePopUp
           heading={heading}
-          value={getFormattedAmount(Number(amount) / 100) ?? '0'}
+          value={getCalculatedAmount(amount?.toString() ?? '0')}
         />
       </div>
     );
