@@ -25,6 +25,7 @@ import {
   CreateInvoiceRequest,
   InvoiceParsedDataRequest,
   InvoiceParsedDataResponse,
+  createDispatchNoteReq,
 } from './model';
 import {
   addAccountDetails,
@@ -265,6 +266,15 @@ export const invoiceApi = Api.injectEndpoints({
         };
       },
     }),
+    createDispatchNote: builder.mutation<{ res: any }, createDispatchNoteReq>({
+      query(args) {
+        return {
+          url: `/invoiceservice/dispatch/${args.workspaceId}`,
+          method: 'POST',
+          body: args,
+        };
+      },
+    }),
   }),
 });
 
@@ -288,4 +298,5 @@ export const {
   useGetInvoiceDailyReportsGraphDataQuery,
   useGetAllInvoiceMutation,
   useLazyGetInvoiceParsedDataQuery,
+  useCreateDispatchNoteMutation,
 } = invoiceApi;

@@ -52,18 +52,90 @@ const DispatchDetails = (props: DispatchDetailsProps) => {
   }, [dispatchNoteData]);
 
   return (
-    <div className="dispatch-note-from">
-      {props.actionStatus ? (
-        <>
-          {getString({
-            text: 'Dispatch details',
-            fontStyle: 'semibold',
-            marginTop: '12px',
-            marginBottom: '12px',
-          })}
-        </>
-      ) : (
-        <div
+    <div className="dispatch-note-from" style={{ marginTop: '16px' }}>
+      {getString({
+        text: 'Upload dispatch note document',
+        fontStyle: 'semibold',
+        marginTop: '0px',
+      })}
+      <FileUpload {...props}/>
+      {getString({
+        text: 'Dispatch details',
+        fontStyle: 'semibold',
+        marginTop: '24px',
+        marginBottom: '12px',
+      })}
+      {getString({
+        text: 'AWB / LR / Docket Number*',
+        fontSize: '12px',
+      })}
+      <InputText
+        name={'awb'}
+        onBlur={() => {}}
+        value={dispatchNoteData.awbLrDocketNumber}
+        placeholder="AWB / LR / Docket Number"
+        inputFieldProps={{
+          style: {
+            ...theme.fontConfig.regular,
+            fontSize: '14px',
+            color: '#091E42',
+            padding: '6px 12px',
+          },
+          onChange: (e) => {
+            onChange('awbLrDocketNumber', e.target.value);
+          },
+        }}
+        textFeildStyleProps={{
+          height: '32px',
+        }}
+      />
+      {getString({ text: 'Select the dispatch date*', fontSize: '12px' })}
+      <DatePickers
+        label={''}
+        disablePast
+        onChange={(val) => {
+          onDateChange(val);
+        }}
+        value={dispatchNoteData.dispatchDate}
+        placeholder="Select date"
+        startAdornment={getImageIcon(SHARED_SVGS.CalendarIcon, '0px')}
+        inputFieldProps={{ padding: '6px 8px' }}
+        dateFeildStyleProps={{ padding: '6px 8px' }}
+      />
+      {getString({
+        text: 'Please enter the number of boxes you are sending or the total weight of the package.*',
+        fontSize: '12px',
+      })}
+      <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+        <InputText
+          name={'box'}
+          onBlur={() => {}}
+          placeholder="Total Box"
+          startAdornment={getImageIcon(SHARED_SVGS.Assets)}
+          inputFieldProps={{
+            style: {
+              ...theme.fontConfig.regular,
+              fontSize: '14px',
+              color: '#091E42',
+              padding: '6px 8px',
+            },
+            value: dispatchNoteData.totalBox,
+            onChange: (e) => {
+              if (
+                onlyDigits(e.target.value || dispatchNoteData.totalBox).success
+              ) {
+                if (dispatchNoteData.totalWeight) {
+                  onChange('totalWeight', '');
+                }
+                onChange('totalBox', e.target.value);
+              }
+            },
+          }}
+          textFeildStyleProps={{
+            height: '32px',
+          }}
+        />
+        <span
           style={{
             display: 'flex',
             gap: '10px',

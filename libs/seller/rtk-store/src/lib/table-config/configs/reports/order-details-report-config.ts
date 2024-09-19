@@ -10,6 +10,7 @@ export const orderDetailsReportConfig: Record<
     },
     createdDate: {
         name: 'Created Date',
+        sortField: 'date',
     },
     cfaName: {
         name: 'CFA Name',

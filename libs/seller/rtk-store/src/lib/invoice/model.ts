@@ -701,26 +701,25 @@ export interface InvoiceParsedDataResponse {
   invoiceAmount?: string;
   dueDate?: string;
   note?: string;
-  SenderPhoneNumber?:string,
-  ShipToPhoneNumber?:string,
-  SenderGstin?:string,
-  buyersOrderNo?:string,
-  deliveryNote?:string,
-  deliveryNoteDate?:string,
-  destination?:string,
-  dispatchDocNo?:string,
-  dispatchedThrough?:string,
-  eWayBillNumber?:string,
-  irn?:string,
-  motorVehicleNo?:string,
-  otherReferences?:string,
-  paymentStatus?:string,
-  termsOfDelivery?:string,
-  totalAmount?:string
+  SenderPhoneNumber?: string;
+  ShipToPhoneNumber?: string;
+  SenderGstin?: string;
+  buyersOrderNo?: string;
+  deliveryNote?: string;
+  deliveryNoteDate?: string;
+  destination?: string;
+  dispatchDocNo?: string;
+  dispatchedThrough?: string;
+  eWayBillNumber?: string;
+  irn?: string;
+  motorVehicleNo?: string;
+  otherReferences?: string;
+  paymentStatus?: string;
+  termsOfDelivery?: string;
+  totalAmount?: string;
 }
 
-
-export interface invoiceDetailsProps{
+export interface invoiceDetailsProps {
   orderNumbers: any[];
   invoiceNumber: string;
   invoiceAmount: string;
@@ -744,4 +743,30 @@ export interface invoiceDetailsProps{
   paymentStatus: string;
   termsOfDelivery: string;
   totalAmount: string;
+
+  lrNo: string;
+
+  transactionDate: string;
+  transactionTime: string;
+  upiTransactionId: string;
+  bankTransactionId: string;
+}
+
+export interface createDispatchNoteReq {
+  workspaceId: string;
+  dispatchDocNumber: string;
+  dispatchDate: string;
+  numOfBoxes?: string;
+  totalWeightINKg?: string;
+  transporterName?: string;
+  vehicleNumber?: string;
+  driverName?: string;
+  driverPhone?: string;
+  destinationCity?: string;
+  destinationZipCode?: string;
+  destinationAddress?: string;
+  termsOfDelivery?: string;
+  orderIds?: number[];
+  invoiceIds?: string[];
+  deliveryDate?: string;
 }

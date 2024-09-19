@@ -6,18 +6,20 @@ import { DispatchNoteState } from '../create-dispatch-note';
 interface FormMobilePreviewSectionProps {
   dispatchNoteData: DispatchNoteState;
   onChange: (key: string, val: any) => any;
+  onCloseActionDrawer: () => void;
 }
 
 const FormMobilePreviewSection = (props: FormMobilePreviewSectionProps) => {
-  const { dispatchNoteData, onChange } = props;
+  const { dispatchNoteData, onChange, onCloseActionDrawer } = props;
   return (
     <div className="dispatch-note-form-mobile-preview">
       <DispatchNoteForm
         dispatchNoteData={dispatchNoteData}
         onChange={onChange}
         actionStatus={true}
+        onCloseActionDrawer={onCloseActionDrawer}
       />
-      <MobilePreview dispatchNoteData={dispatchNoteData}/>
+      <MobilePreview dispatchNoteData={dispatchNoteData} />
     </div>
   );
 };

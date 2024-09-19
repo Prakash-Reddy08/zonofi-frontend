@@ -2,6 +2,7 @@ import React, { useContext, useEffect } from 'react';
 import {
   InputText,
   mobileNumberValidateWhileTyping,
+  vechileValidateWhileTyping,
   SHARED_SVGS,
   ThemeContext,
 } from '@zonofi/shared';
@@ -46,6 +47,11 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
     setTransporterVehicleDetails(isTransporterVehicleDisplay);
   }, [dispatchNoteData]);
 
+  const [transportVehicle, setTranspostVehicle] = useState({
+    status: false,
+    msg: '',
+  });
+  const [vechileNumber, setVechileNumber] = useState('');
   const getString: React.FC<getStringProps> = ({
     text,
     fontSize,
@@ -78,6 +84,17 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
     color: '#091E42',
     padding: '6px 8px',
   };
+
+  React.useEffect(() => {
+    const { success, error } = vechileValidateWhileTyping(vechileNumber || dispatchNoteData.vehicleNumber);
+    setTranspostVehicle({ status: success, msg: error || '' });
+
+    if (success) {
+      onChange('vehicleNumber', vechileNumber || dispatchNoteData.vehicleNumber);
+    } else if (dispatchNoteData.vehicleNumber) {
+      onChange('vehicleNumber', '');
+    }
+  }, [vechileNumber, dispatchNoteData.vehicleNumber]);
 
   const onChangePhoneNumber = (value: string) => {
     const { success } = mobileNumberValidateWhileTyping(
@@ -124,7 +141,7 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
               },
             }}
             textFeildStyleProps={{
-              height: '32px',
+              minHeight: '32px',
             }}
           />
           {getString({ text: 'What is the vehicle number?', fontSize: '12px' })}
@@ -133,16 +150,22 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
             placeholder="Vehicle number"
             value={dispatchNoteData.vehicleNumber}
             startAdornment={getImageIcon(SHARED_SVGS.Steering)}
+            error={vechileNumber !== '' && !transportVehicle.status}
+            helperText={
+              vechileNumber !== '' && !transportVehicle.status
+                ? transportVehicle.msg
+                : ''
+            }
             onBlur={() => {}}
             inputFieldProps={{
               maxLength: 10,
               style: styleInputContainer,
               onChange: (e) => {
-                onChange('vehicleNumber', e.target.value);
+                setVechileNumber(e.target.value.toUpperCase());
               },
             }}
             textFeildStyleProps={{
-              height: '32px',
+              minHeight: '32px',
             }}
           />
           {getString({
@@ -162,13 +185,23 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
               },
             }}
             textFeildStyleProps={{
-              height: '32px',
+              minHeight: '32px',
             }}
           />
           <InputText
             name={'driverPhone'}
             placeholder="Driver phone number"
             onBlur={() => {}}
+            error={
+              dispatchNoteData.driverPhoneNumber !== '' &&
+              dispatchNoteData.driverPhoneNumber.length !== 10
+            }
+            helperText={
+              dispatchNoteData.driverPhoneNumber !== '' &&
+              dispatchNoteData.driverPhoneNumber.length !== 10
+                ? 'Please enter valid phone number'
+                : ''
+            }
             startAdornment={getImageIcon(SHARED_SVGS.PhoneIcon)}
             inputFieldProps={{
               style: styleInputContainer,
@@ -179,7 +212,7 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
               },
             }}
             textFeildStyleProps={{
-              height: '32px',
+              minHeight: '32px',
               marginTop: '8px',
             }}
           />

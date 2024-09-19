@@ -9,7 +9,7 @@ import {
   useSalesLeaderboardReportMutation,
   useTopCustomersByOrderValueMutation,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, TogglePopUp, globalStyles } from '@zonofi/shared';
+import { ThemeContext, TogglePopUp, colors, globalStyles } from '@zonofi/shared';
 import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
 import { ReportType } from '../../model';
 import { MutationTrigger } from '@reduxjs/toolkit/dist/query/react/buildHooks';
@@ -51,6 +51,11 @@ interface ReportApiHookReturnInterface {
   reportId?: string;
   summaryData: SummaryData[];
   reportColumnConfig?: Record<any, ColumnConfig>;
+  summaryFooterData: {
+    title: string;
+    value: any;
+    color?: string;
+  }[];
 }
 
 interface IReportsAPIHookProps {
@@ -510,6 +515,45 @@ export function useReportsApiHook(
     }
   };
 
+  const getFooterSummaryData = () => {
+    switch (reportType) {
+      case ReportType.SALES_LEADERBOARD_REPORT:
+        return [
+          {
+            title: 'Total Payments Collected by UPI',
+            value:
+              Number(
+                salesLeaderboardResponse?.data?.totalPaymentCollectedByUpi
+              ) ?? 0,
+          },
+          {
+            title: 'Total Payments Collected by Cash',
+            value:
+              Number(
+                salesLeaderboardResponse?.data?.totalPaymentCollectedByCash
+              ) ?? 0,
+          },
+          {
+            title: 'Total Payments Collected by Cheque',
+            value:
+              Number(
+                salesLeaderboardResponse?.data?.totalPaymentCollectedByCheque
+              ) ?? 0,
+          },
+          {
+            title: 'Total Order Value',
+            value:
+              getFormattedAmount(
+                Number(salesLeaderboardResponse?.data?.totalOrderValue) / 100
+              ) ?? 0,
+            color: colors.middleGreen.color,
+          },
+        ];
+      default:
+        return [];
+    }
+  };
+
   const reportApiRequest = reportApiRequestObj[reportType];
   const reportData = reportApiResponseObj[reportType];
   const isReportFetching = getReportIsFetching();
@@ -518,7 +562,7 @@ export function useReportsApiHook(
   const lastUpdatedAt = getLastUpdatedAt();
   const reportId = getReportId();
   const summaryData = getSummaryData();
-
+  const summaryFooterData = getFooterSummaryData();
   const reportColumnConfig = getColumnConfig();
 
   return {
@@ -531,5 +575,6 @@ export function useReportsApiHook(
     reportId,
     summaryData,
     reportColumnConfig,
+    summaryFooterData,
   };
 }

@@ -76,6 +76,7 @@ const CreateDispatchNote = () => {
         <FormMobilePreviewSection
           dispatchNoteData={dispatchNoteData}
           onChange={onChange}
+          onCloseActionDrawer = {onCloseActionDrawer}
         />
       </div>
     </DrawerWrapperNew>

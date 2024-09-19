@@ -6,7 +6,7 @@ export const cfaOrderReportConfig: Record<
 > = {
   orderDate: {
     name: 'Date',
-    sortField: 'orderdate',
+    sortField: 'date',
   },
   tags: {
     name: 'Tags',
