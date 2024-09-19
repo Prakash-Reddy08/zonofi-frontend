@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { BackHandler } from 'react-native';
 import {
   PriceProductListItem,
+  clearProductId,
   dispatch,
   getAppliedFilters,
   getCategoriesList,
@@ -21,6 +23,7 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useNavigation } from '@react-navigation/native';
 import { useGetProductsList } from '../get-products-list';
 import { usePagination } from '../../helpers';
+import { ZONOAPPROUTES } from '../../constants';
 
 export const usePriceListSearch = () => {
   const navigation = useNavigation();
@@ -112,7 +115,6 @@ export const usePriceListSearch = () => {
     }
   }, [productsResponse]);
 
-
   // End reached handler for pagination
   const handleEndReached = () => {
     if (!isEmpty(productsResponse.data?.products)) nextPage();
@@ -151,6 +153,38 @@ export const usePriceListSearch = () => {
     }
   }, [addProductsToPriceListAPIResponse]);
 
+  // Handle back button press
+  useEffect(() => {
+    const backHandler = BackHandler.addEventListener(
+      'hardwareBackPress',
+      onBackPress
+    );
+    return () => backHandler.remove();
+  }, []);
+
+  const onBackPress = () => {
+    dispatch(clearProductId());
+    if (isEmpty(priceListSearchData.products)) {
+      //@ts-ignore
+      navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
+      return true;
+    } else {
+      navigation.canGoBack() && navigation.goBack();
+      return true;
+    }
+  };
+
+  // Handle back navigation
+  const onBack = () => {
+    dispatch(clearProductId());
+    if (isEmpty(priceListSearchData.products)) {
+      //@ts-ignore
+      navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
+    } else {
+      navigation.canGoBack() && navigation.goBack();
+    }
+  };
+
   return {
     channel,
     customerProductsList,
@@ -166,5 +200,6 @@ export const usePriceListSearch = () => {
     onItemPress,
     onButtonPress,
     addProductsToPriceListAPIResponse,
+    onBackPress: onBack,
   };
 };
