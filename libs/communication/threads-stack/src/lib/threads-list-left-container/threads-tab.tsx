@@ -14,6 +14,7 @@ import {
   OrderAction,
   Enquiry,
   useGetLoggedInUserType,
+  updateSelectedMessage,
 } from '@zonofi/seller-rtk-store';
 import './styles.scss';
 import { ListItem, ListItemButton } from '@mui/material';
@@ -179,6 +180,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({
     const threadId = tab.id;
     dispatch(closeChatActionDrawer());
     getChannelDetails(threadId);
+    dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
   };
 
   const unreadMessages = useMemo(() => {

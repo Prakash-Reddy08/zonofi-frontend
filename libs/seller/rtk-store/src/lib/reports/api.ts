@@ -421,6 +421,17 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
+
+    customerPerformanceReportDownload: builder.mutation<any, any>({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/customer-performance-report/download',
+          method: 'POST',
+          body: arg,
+          responseHandler: (response) => response.blob(),
+        };
+      },
+    }),
   }),
 });
 
@@ -448,5 +459,6 @@ export const {
   useOrderSummaryReportDownloadMutation,
   useOrderDetailsReportMutation,
   useSalesLeaderboardReportMutation,
-  useSalesLeaderboardReportDownloadMutation
+  useSalesLeaderboardReportDownloadMutation,
+  useCustomerPerformanceReportDownloadMutation,
 } = reportsApi;
