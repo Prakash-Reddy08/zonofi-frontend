@@ -31,7 +31,6 @@ const getImageIcon = (src: string, marginLeft?: string, size?: string) => {
 const DispatchDetails = (props: DispatchDetailsProps) => {
   const { dispatchNoteData, onChange } = props;
   const { theme } = useContext(ThemeContext);
-
   const onDateChange = (val: any) => {
     const date = dayjs(val).format('YYYY-MM-DD');
 
@@ -45,7 +44,7 @@ const DispatchDetails = (props: DispatchDetailsProps) => {
         fontStyle: 'semibold',
         marginTop: '0px',
       })}
-      <FileUpload {...props}/>
+      <FileUpload {...props} />
       {getString({
         text: 'Dispatch details',
         fontStyle: 'semibold',
