@@ -772,7 +772,7 @@ export interface PriceProductListItem {
   oldPtr?: number;
 }
 
-export type PriceListState = {
+export type PriceListMobileState = {
   inputValue: string;
   isEnabled: boolean;
   modalType: string;
