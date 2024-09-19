@@ -923,7 +923,7 @@ export type ProductPerformanceReportColumnKey =
 
 export type OrderDetailsReportsColumnKey =
   | 'orderNumber'
-  | 'createdDate'
+  | 'orderDate'
   | 'cfaName'
   | 'customerName'
   | 'salesrepName'

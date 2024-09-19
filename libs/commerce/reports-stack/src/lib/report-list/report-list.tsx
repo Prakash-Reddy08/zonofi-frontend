@@ -104,7 +104,7 @@ export const ReportList: React.FC<ReportListProps> = ({
         ? moment(item?.created_at).format('Do MMM, YYYY')
         : '-',
       cfaName: item?.cfaname ?? '-',
-      salesrepName: item?.salesteammembername ?? '-',
+      salesrepName: <TexWithTruncate title={item?.salesteammembername} truncateValue={20} /> ,
       totalSku: item?.skucount ?? '-',
       totalOrderValue:
         getFormattedAmount(Number(item?.netordervalue) / 100) ?? '-',
@@ -148,7 +148,7 @@ export const ReportList: React.FC<ReportListProps> = ({
     <AllInclusiveTable
       columns={columns}
       data={getTableData(reportsData ?? [])}
-      wrapperClassName={'fixActionColumn'}
+      // wrapperClassName={'fixActionColumn'}
     />
   );
 };
