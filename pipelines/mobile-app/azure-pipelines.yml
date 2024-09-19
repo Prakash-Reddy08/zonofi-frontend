@@ -3,8 +3,19 @@
 # Add steps that test, sign, and distribute the APK, save build artifacts, and more:
 # https://docs.microsoft.com/azure/devops/pipelines/languages/android
 
+parameters:
+  - name: branchName
+    displayName: 'Branch Name'
+    type: string
+    default: 'dev'
+    values:
+      - 'dev'
+      - 'main'
+
 trigger:
-- dev
+  branches:
+    include:
+      - ${{ parameters.branchName }}
 
 pool:
   vmImage: 'macos-latest'
@@ -38,3 +49,9 @@ steps:
 
   - script: ./gradlew bundleRelease
     displayName: 'Build Android release bundle'
+
+  - task: PublishPipelineArtifact@1
+    inputs:
+      targetPath: 'apps/zono-mobile-app/android/app/build/outputs/bundle/release/'
+      artifact: 'release-bundle'
+    displayName: 'Publish Android release bundle'
