@@ -17,7 +17,7 @@ export const ComingSoonPlaceholder: React.FC<ComingSoonPlaceholderProps> = ({
       style={[
         globalStyles.flexColAlCenterJcCenter,
         globalStyles.flex1,
-        globalStyles.pH16,
+        globalStyles.pH12,
         { backgroundColor: colors['lightTheme'].secondary },
       ]}
     >

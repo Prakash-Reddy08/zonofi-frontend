@@ -103,7 +103,7 @@ export const ThreadSelectionView: React.FC<ThreadSelectionViewProps> = ({
       <Divider style={[globalStyles.dividerGray]} />
       <Text
         style={[
-          globalStyles.pH16,
+          globalStyles.pH12,
           globalStyles.pT16,
           globalStyles.ttHovesRegular14,
           { color: colors['lightTheme'].darkGrey },

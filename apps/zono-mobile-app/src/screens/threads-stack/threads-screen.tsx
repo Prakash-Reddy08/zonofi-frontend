@@ -386,7 +386,7 @@ const TabView: React.FC<TabViewProps> = ({
     <View
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,
-        globalStyles.pH16,
+        globalStyles.pH12,
         globalStyles.borderBWith1,
         {
           backgroundColor: colors['lightTheme'].white,

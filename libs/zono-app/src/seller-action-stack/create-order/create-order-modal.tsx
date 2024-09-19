@@ -284,7 +284,7 @@ export const CreateOrderModal = React.forwardRef(
             { backgroundColor: colors['lightTheme'].background },
           ]}
         >
-          <View style={[globalStyles.pH16, globalStyles.mB16]}>
+          <View style={[globalStyles.pH12, globalStyles.mB16]}>
             <TouchableOpacity onPress={onClose}>
               <Text
                 style={[
