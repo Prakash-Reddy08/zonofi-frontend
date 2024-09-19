@@ -83,7 +83,7 @@ interface PriceListConfigModalProps {
   onDatePress: () => void;
   date: Date | undefined;
   onDismissSingle: () => void;
-  onConfirmSingle: (params:any) => void;
+  onConfirmSingle: (params: any) => void;
   visible: boolean;
 }
 

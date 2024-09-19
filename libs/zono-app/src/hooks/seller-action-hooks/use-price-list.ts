@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { BackHandler } from 'react-native';
 import {
   PriceProductListItem,
+  clearPriceListSearchData,
   clearProductId,
   dispatch,
   getCurrentChannel,
@@ -10,6 +12,7 @@ import {
   getUserData,
   getWorkspaceId,
   removeNewPriceData,
+  showToast,
   store,
   updateExpiryDate,
   updateNewPriceData,
@@ -17,28 +20,27 @@ import {
   useAppSelector,
   usePriceListSearchMutation,
 } from '@zonofi/seller-rtk-store';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
-import { BackHandler } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import uuid from 'react-native-uuid';
 import moment from 'moment';
 import { usePublishMessage } from '@zonofi/chats-common';
-import { AnimatedTextInputRef, MODAL_TYPES } from '../../types';
-import { ZONOAPPROUTES } from '../../constants';
+import { ErrorVariants } from '../../types';
+import { Strings, ZONOAPPROUTES } from '../../constants';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 interface usePriceListProps {
   inputValue: string;
-  onSuccess: (res?: any) => void;
-  onError: (err?: any) => void;
+  setInputValue: React.Dispatch<React.SetStateAction<string>>;
 }
 
 export const usePriceList = (props: usePriceListProps) => {
-  const { inputValue = '', onSuccess, onError } = props;
+  const { inputValue = '', setInputValue } = props;
 
   // Refs
   const navigation = useNavigation();
   const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
-  const inputRef = useRef<AnimatedTextInputRef>(null);
+  const priceListModalRef = useRef<BottomSheetModal>(null);
 
   // Selectors
   const channel = getCurrentChannel(store.getState());
@@ -53,13 +55,10 @@ export const usePriceList = (props: usePriceListProps) => {
   const [priceListData, setPriceListData] = useState<PriceProductListItem[]>(
     []
   );
-  const [isEnabled, setIsEnabled] = useState(false);
-  const [modalType, setModalType] = useState(MODAL_TYPES.SEND_PRICE);
-  const [date, setDate] = useState<Date | undefined>(undefined);
-  const [open, setOpen] = useState(false);
 
   // Mutations
-  const [searchPriceListAPI] = usePriceListSearchMutation();
+  const [searchPriceListAPI, searchPriceListAPIResponse] =
+    usePriceListSearchMutation();
   const { publishBotMessage } = usePublishMessage();
 
   // Effects
@@ -133,22 +132,6 @@ export const usePriceList = (props: usePriceListProps) => {
     },
     [priceListData]
   );
-
-  const onDismissSingle = useCallback(() => setOpen(false), []);
-  const onConfirmSingle = useCallback((params: any) => {
-    setOpen(false);
-    setDate(params?.date);
-    dispatch(updateExpiryDate(moment(params?.date).format('YYYY-MM-DD')));
-  }, []);
-
-  const onValueChange = () => {
-    if (isEnabled) {
-      dispatch(updateExpiryDate(''));
-    }
-    setIsEnabled(!isEnabled);
-  };
-
-  const onDatePress = () => setOpen(true);
 
   const onSendPriceList = () => {
     dispatch(updateShowLoader(true));
@@ -226,6 +209,40 @@ export const usePriceList = (props: usePriceListProps) => {
     dispatch(removeNewPriceData(item.productVariantId));
   };
 
+  const onNextPress = () => {
+    priceListModalRef.current?.present();
+  };
+
+  const handleCommonActions = () => {
+    dispatch(clearPriceListSearchData());
+    dispatch(updateShowLoader(false));
+    dispatch(updateExpiryDate(''));
+    dispatch(removeNewPriceData());
+    dispatch(clearProductId());
+    setInputValue('');
+    priceListModalRef.current?.close();
+  };
+
+  const onSuccess = (res: any) => {
+    handleCommonActions();
+    priceListModalRef.current?.close();
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
+  };
+
+  const onError = (err: any) => {
+    handleCommonActions();
+    priceListModalRef.current?.close();
+    dispatch(
+      showToast({
+        canDisplay: true,
+        message: Strings.SOMETHING_WENT_WRONG,
+        responseStatus: 'Warning',
+        type: ErrorVariants.WARNING,
+      })
+    );
+  };
+
   return {
     channel,
     scrollViewRef,
@@ -235,18 +252,11 @@ export const usePriceList = (props: usePriceListProps) => {
     handleNewPriceChange,
     onSearchClick,
     newPricesListData,
-    onBack,
+    onBackPress: onBack,
     onClosePress,
-    isEnabled,
-    setModalType,
-    modalType,
-    date,
-    open,
-    onDismissSingle,
-    onConfirmSingle,
-    onValueChange,
-    onDatePress,
     onSendPriceList,
-    inputRef,
+    priceListModalRef,
+    onNextPress,
+    loading: searchPriceListAPIResponse.isLoading,
   };
 };
