@@ -1,4 +1,4 @@
-import { MessageEnvelope } from '@zonofi/common';
+import { MessageEnvelope, MessageType } from '@zonofi/common';
 import {
   CreateIssueThread,
   getAllChannelsAndThreads,
@@ -33,6 +33,13 @@ export const useCreateIssueThread = (
     message: text || type,
     messageId: msgId,
     channelId: channel,
+    entityType: [
+      MessageType.ORDER,
+      MessageType.INVOICE,
+      MessageType.PAYMENT,
+    ].includes(type)
+      ? type
+      : undefined,
   };
 
   const issueByDistributor = () => {
