@@ -12,13 +12,26 @@ import {
 import { ACTUAL_WIDTH, conversationStyles } from '../styles';
 import { ChannelTypeEnum } from '@zonofi/seller-rtk-store';
 
-export const ChatHeader: React.FC<ChatHeaderProps> = ({
+interface ChatHeaderMobileProps extends ChatHeaderProps {
+  rightSection?: JSX.Element;
+  isShowRightSection?: boolean;
+  isIssueThread?: boolean;
+  issueThreadData: {
+    channelName: string;
+    companyName: string;
+  };
+}
+export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
   onGoBack,
   onOpenDetails,
+  rightSection,
+  isShowRightSection = false,
+  isIssueThread = false,
+  issueThreadData,
 }) => {
   const { channelName, channelMembersCount, locked, type } =
     useGetCurrentChannelData();
-
+  const title = isIssueThread ? issueThreadData?.channelName : channelName;
   return (
     <View
       style={[conversationStyles.flexRowAlCenterJcSpaceBetn, styles.container]}
@@ -30,24 +43,32 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
         </TouchableOpacity>
         <View>
           <Text style={[chatStyles.fontSemiBold20Primary, styles.title]}>
-            {titleTruncate(startCase(camelCase(channelName)), 30)}
-            {locked && <ChatSVGS.Lock />}
+            {titleTruncate(startCase(camelCase(title)), 30)}
+            {!isIssueThread && locked && <ChatSVGS.Lock />}
           </Text>
-          {channelMembersCount && (
+          {!isIssueThread && channelMembersCount && (
             <Text style={[chatStyles.fontRegular12Secondary]}>
               {channelMembersCount}
             </Text>
           )}
+          {isIssueThread && !!issueThreadData?.companyName && (
+            <Text style={[chatStyles.fontRegular12Secondary]}>
+              {issueThreadData?.companyName}
+            </Text>
+          )}
         </View>
       </View>
-      <View style={[conversationStyles.flexRowAlCenter]}>
-        <TouchableOpacity onPress={onOpenDetails}>
-          {type === ChannelTypeEnum.CUSTOMERTHREAD ? (
-            <ChatSVGS.MarketInfoIcon />
-          ) : (
-            <ChatSVGS.InfoIcon color={theme.text.primary} />
-          )}
-        </TouchableOpacity>
+      <View style={[conversationStyles.flexRowAlCenter, styles.rightSection]}>
+        {isShowRightSection && rightSection}
+        <View style={[conversationStyles.flexRowAlCenter]}>
+          <TouchableOpacity onPress={onOpenDetails}>
+            {type === ChannelTypeEnum.CUSTOMERTHREAD ? (
+              <ChatSVGS.MarketInfoIcon />
+            ) : (
+              <ChatSVGS.InfoIcon color={theme.text.primary} />
+            )}
+          </TouchableOpacity>
+        </View>
       </View>
     </View>
   );
@@ -61,6 +82,10 @@ const styles = StyleSheet.create({
     backgroundColor: theme.chat.header,
   },
   leftSection: {
+    gap: 12,
+  },
+  rightSection: {
+    alignSelf: 'flex-end',
     gap: 12,
   },
   title: { maxWidth: ACTUAL_WIDTH * 0.5 },
