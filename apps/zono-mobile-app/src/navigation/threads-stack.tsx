@@ -9,6 +9,7 @@ import {
   ThreadSearchScreen,
   ConversationScreen,
   IssueThreadScreen,
+  CustomerDetailsScreen,
 } from '../screens';
 
 const Stack = createNativeStackNavigator<ThreadsStackParamList>();
@@ -45,6 +46,11 @@ export const ThreadsStack: React.FC<ThreadsStackProps> = () => {
       <Stack.Screen
         name={ZONOAPPROUTES.ISSUE_THREAD_SCREEN}
         component={IssueThreadScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.CUSTOMER_DETAILS_SCREEN}
+        component={CustomerDetailsScreen}
         options={{ headerShown: false }}
       />
     </Stack.Navigator>

@@ -195,8 +195,9 @@ export const ConversationScreen: React.FC<
       <Conversation
         onOpenDetails={() => {
           dispatch(closeChatActionDrawer());
+          // navigation.navigate(ZONOAPPROUTES.THREAD_DETAILS);
           //@ts-ignore
-          navigation.navigate(ZONOAPPROUTES.THREAD_DETAILS);
+          navigation.navigate(ZONOAPPROUTES.CUSTOMER_DETAILS_SCREEN);
         }}
         onGoBack={onGoBack}
         navigateToIssueThread={(threadId) =>
