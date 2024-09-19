@@ -71,7 +71,9 @@ export const ReportList: React.FC<ReportListProps> = ({
     return data?.map((item) => ({
       customerName: (
         <TexWithTruncate
-          title={item?.customerfirmname || item?.customername}
+          title={
+            item?.customerfirmname || item?.customername || item?.companyName
+          }
           truncateValue={20}
         />
       ),
@@ -102,7 +104,7 @@ export const ReportList: React.FC<ReportListProps> = ({
         ? moment(item?.created_at).format('Do MMM, YYYY')
         : '-',
       cfaName: item?.cfaname ?? '-',
-      salesrepName: item?.salesteammembername ?? '-',
+      salesrepName: <TexWithTruncate title={item?.salesteammembername} truncateValue={20} /> ,
       totalSku: item?.skucount ?? '-',
       totalOrderValue:
         getFormattedAmount(Number(item?.netordervalue) / 100) ?? '-',
@@ -118,18 +120,20 @@ export const ReportList: React.FC<ReportListProps> = ({
       paymentsCollectedByCash: item?.paymentCollectedByCash ?? '-',
       paymentsCollectedByCheque: item?.paymentCollectedByCheque ?? '-',
       // sNo: '',
-      noOfOrders: '',
+      noOfOrders: item?.totalOrders ?? '-',
       // orderValue: '',
-      totalOrders: '',
-      noOfInvoices: '',
-      invoicesValue: '',
-      totalPendingInvoices: '',
-      pendingInvoicesValue: '',
+      noOfInvoices: item?.totalInvoices ?? '-',
+      invoicesValue:
+        getFormattedAmount(Number(item?.totalInvoicesValue)) ?? '-',
+      totalPendingInvoices: item?.totalPendingInvoices ?? '-',
+      pendingInvoicesValue:
+        getFormattedAmount(Number(item?.totalPendingInvoicesValue)) ?? '-',
       creditLimit: '',
-      totalOutstanding: '',
-      state: '',
-      district: '',
-      pincode: '',
+      totalOutstanding:
+        getFormattedAmount(Number(item?.totalOutstandingAmount)) ?? '-',
+      state: item?.state ?? '-',
+      district: item?.district ?? '-',
+      pincode: item?.pincode ?? '-',
       sku: '',
       productName: '',
       category: '',
@@ -144,7 +148,7 @@ export const ReportList: React.FC<ReportListProps> = ({
     <AllInclusiveTable
       columns={columns}
       data={getTableData(reportsData ?? [])}
-      wrapperClassName={'fixActionColumn'}
+      // wrapperClassName={'fixActionColumn'}
     />
   );
 };

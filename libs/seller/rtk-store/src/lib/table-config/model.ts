@@ -895,11 +895,10 @@ export type PrincipalReportsColumnKey =
   | 'orderAmt';
 
   export type CustomerPerformanceReportColumnKey =
-  | 'sNo'
+  // | 'sNo'
   | 'customerName'
   | 'noOfOrders'
   | 'orderValue'
-  | 'totalOrders'
   | 'noOfInvoices'
   | 'invoicesValue'
   | 'totalPendingInvoices'
@@ -924,7 +923,7 @@ export type ProductPerformanceReportColumnKey =
 
 export type OrderDetailsReportsColumnKey =
   | 'orderNumber'
-  | 'createdDate'
+  | 'orderDate'
   | 'cfaName'
   | 'customerName'
   | 'salesrepName'

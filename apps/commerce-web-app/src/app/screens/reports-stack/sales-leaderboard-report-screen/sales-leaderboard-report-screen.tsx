@@ -5,7 +5,11 @@ import {
   Toast,
 } from '@zonofi/seller-design-system';
 import { dispatch, updateSearchKey } from '@zonofi/seller-rtk-store';
-import { TableSkeleton, globalStyles } from '@zonofi/shared';
+import {
+  CustomScrollFooter,
+  TableSkeleton,
+  globalStyles,
+} from '@zonofi/shared';
 import {
   ReportHeader,
   ReportsBaseLayout,
@@ -20,6 +24,7 @@ import {
 import { SHARED_SVGS } from '@zonofi/shared';
 import { SuccessModal } from '@zonofi/commerce-common';
 import '../order-details-report-screen/styles.scss';
+import './styles.scss';
 
 interface SalesLeaderboardReportScreenProps {}
 
@@ -64,6 +69,7 @@ export const SalesLeaderboardReportScreen: React.FC<
     setToastMsg,
     toastMsg,
     reportColumnConfig,
+    summaryFooterData,
   } = useReportsDataHook({
     reportType: ReportType.SALES_LEADERBOARD_REPORT,
   });
@@ -74,7 +80,7 @@ export const SalesLeaderboardReportScreen: React.FC<
         dateSelectionRange={{ dateSelectionRange, setDateSelectionRange }}
         lastUpdateAt={lastUpdatedAt ?? '-'}
         reportType={ReportType.SALES_LEADERBOARD_REPORT}
-        reportHeadingLabel={'Sales Leaderboard Report'}
+        reportHeadingLabel={'Sales Team Analysis'}
         sortBy={sortBy}
         sortDirection={sortDirection}
         pageSize={pageSize}
@@ -163,7 +169,7 @@ export const SalesLeaderboardReportScreen: React.FC<
         <div className="order-report-table-view">
           {isReportFetching?.isDataLoading ||
           isReportFetching?.isEnterLoading ? (
-            <div className="order-report-table-loading-view">
+            <div className="order-report-table-loading-view order-report-table-loading-view-height">
               <TableSkeleton columnCount={5} />
             </div>
           ) : (
@@ -176,11 +182,15 @@ export const SalesLeaderboardReportScreen: React.FC<
             />
           )}
         </div>
+        {listData && listData?.length > 0 && (
+          <CustomScrollFooter content={summaryFooterData} />
+        )}
+
         <SchedulerDrawer
           setDrawerOpen={setDrawerOpen}
           drawerOpen={drawerOpen}
           reportType={ReportType.SALES_LEADERBOARD_REPORT}
-          reportHeadingLabel={'Sales Leaderboard Report'}
+          reportHeadingLabel={'Sales Team Analysis'}
           reportId={reportId}
           selectedSchedule={selectedSchedule}
           setViewSchedulersDrawerOpen={setViewSchedulersDrawerOpen}
@@ -195,7 +205,7 @@ export const SalesLeaderboardReportScreen: React.FC<
           setCreateScheduleDrawerOpen={setDrawerOpen}
           setSelectedSchedule={setSelectedSchedule}
           setSuccessModal={setSuccessModal}
-          reportHeadingLabel={'Sales Leaderboard Report'}
+          reportHeadingLabel={'Sales Team Analysis'}
           toastData={() => (
             <Toast
               open={toastMsg.toast}
