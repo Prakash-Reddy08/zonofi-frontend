@@ -9,11 +9,11 @@ import {
   getWorkspaceId,
   upsertChannel,
   useAppSelector,
-  useFilterCustomerThreadMutation,
   Enquiry,
   getCurrentChannelId,
   OrderAction,
   ChannelDetails,
+  IssueStatus,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, ThemeContext, globalStyles } from '@zonofi/shared';
 import { List } from '@mui/material';
@@ -116,7 +116,7 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
 
   const dataToDisplay = useMemo(() => {
     if (isArchivedShow) {
-      return threadData?.filter((x) => !x?.isActive);
+      return threadData?.filter((x) => x.issueStatus === IssueStatus.CLOSED);
     }
     if (selectedIds?.filter((i) => i !== 'all')?.length > 0) {
       return filteredThreadData;
@@ -181,14 +181,20 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
           </h1>
         </div>
       ) : (
-        dataToDisplay.map((tab, index) => (
-          <ThreadsTab
-            key={tab.id}
-            tab={tab}
-            index={index}
-            orderTags={orderTags}
-          />
-        ))
+        dataToDisplay
+          .sort(
+            (a, b) =>
+              Number(b.latestMessageTimeToken || '0') -
+              Number(a.latestMessageTimeToken || '0')
+          )
+          .map((tab, index) => (
+            <ThreadsTab
+              key={tab.id}
+              tab={tab}
+              index={index}
+              orderTags={orderTags}
+            />
+          ))
       )}
     </List>
   );
