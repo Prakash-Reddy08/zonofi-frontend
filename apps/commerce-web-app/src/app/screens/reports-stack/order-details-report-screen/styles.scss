@@ -3,13 +3,14 @@
 }
 
 .order-report-table-view {
-  height: 100vh;
+  display: flex;
+  flex: 1;
   overflow: auto;
   position: relative;
   z-index: -1;
 }
 .order-report-table-loading-view {
-  height: 100vh;
+  flex: 1;
   display: flex;
 }
 

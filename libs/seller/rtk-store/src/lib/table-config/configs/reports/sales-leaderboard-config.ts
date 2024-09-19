@@ -15,6 +15,7 @@ export const salesLeaderboardReportConfig: Record<
   checkIns: {
     name: 'CheckIns',
     sortField: 'checkins',
+    alignment: 'flex-end',
   },
   numberOfOrders: {
     name: 'Number of Orders',

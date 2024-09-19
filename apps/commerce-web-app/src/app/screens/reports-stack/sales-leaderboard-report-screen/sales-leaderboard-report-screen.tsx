@@ -24,7 +24,7 @@ import {
 import { SHARED_SVGS } from '@zonofi/shared';
 import { SuccessModal } from '@zonofi/commerce-common';
 import '../order-details-report-screen/styles.scss';
-import './styles.scss';
+import { TeamMembersDetails } from '@zonofi/seller-components';
 
 interface SalesLeaderboardReportScreenProps {}
 
@@ -70,6 +70,7 @@ export const SalesLeaderboardReportScreen: React.FC<
     toastMsg,
     reportColumnConfig,
     summaryFooterData,
+    fetchTeamMember
   } = useReportsDataHook({
     reportType: ReportType.SALES_LEADERBOARD_REPORT,
   });
@@ -169,7 +170,7 @@ export const SalesLeaderboardReportScreen: React.FC<
         <div className="order-report-table-view">
           {isReportFetching?.isDataLoading ||
           isReportFetching?.isEnterLoading ? (
-            <div className="order-report-table-loading-view order-report-table-loading-view-height">
+            <div className="order-report-table-loading-view">
               <TableSkeleton columnCount={5} />
             </div>
           ) : (
@@ -248,6 +249,15 @@ export const SalesLeaderboardReportScreen: React.FC<
             setSuccessModal({ ...successModal, open: false });
           }}
         />
+         {/* <TeamMembersDetails
+          teamMember={teamMember}
+          setToastMessage={setToastMessage}
+          setToast={setToast}
+          actionType={actionType}
+          closeDrawer={() => {
+            closeDrawer();
+          }}
+        /> */}
       </ReportsTableLayout>
     </ReportsBaseLayout>
   );
