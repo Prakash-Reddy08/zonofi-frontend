@@ -117,12 +117,14 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
                   );
                 }}
               >
-                <span
-                  className="replyCount comms-font-size-regular"
-                  style={{ ...chatStyles.fontSemiBold14Primary }}
-                >
-                  {`${messageCount} replies`}
-                </span>
+                {messageCount > 0 && (
+                  <span
+                    className="replyCount comms-font-size-regular"
+                    style={{ ...chatStyles.fontSemiBold14Primary }}
+                  >
+                    {`${messageCount} replies`}
+                  </span>
+                )}
                 <span
                   className="lastReply"
                   style={{ ...chatStyles.fontRegular12Secondary }}
