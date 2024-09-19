@@ -61,7 +61,7 @@ export const CFAsDivisionComponent: React.FC<CFAsDivisionComponentProps> = ({
       <View
         style={[
           globalStyles.flex1,
-          globalStyles.pH16,
+          globalStyles.pH12,
           { backgroundColor: colors['lightTheme'].cloudedPearl },
         ]}
       >

@@ -134,7 +134,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
       <View
         style={[
           globalStyles.flexRowAlCenterJcSpaceBetn,
-          globalStyles.pH16,
+          globalStyles.pH12,
           globalStyles.pT16,
           globalStyles.pB12,
           showBorderBottom && globalStyles.borderBWith1,

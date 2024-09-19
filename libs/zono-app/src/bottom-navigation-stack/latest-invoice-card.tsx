@@ -210,7 +210,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
             <View
               style={[
                 globalStyles.bottomBorderR16,
-                globalStyles.pH16,
+                globalStyles.pH12,
                 globalStyles.pV8,
                 globalStyles.flexColumnAlFlexEnd,
                 { backgroundColor: 'white' },

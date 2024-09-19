@@ -45,7 +45,7 @@ export const ThreadDetailItem = (props: ThreadDetailItemProps) => {
       activeOpacity={0.7}
       onPress={() => onPress && onPress()}
       style={[
-        globalStyles.pH16,
+        globalStyles.pH12,
         globalStyles.flexRowAlCenterJcSpaceBetn,
         containerStyle,
       ]}
