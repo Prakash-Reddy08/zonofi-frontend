@@ -17,7 +17,7 @@ import {
   ViewScheduler,
   useReportsDataHook,
 } from 'commerce/reports-stack';
-import React from 'react';
+import React, { useEffect } from 'react';
 
 export const CustomerPerformaceReportScreen: React.FC = () => {
   const {
@@ -61,6 +61,11 @@ export const CustomerPerformaceReportScreen: React.FC = () => {
   } = useReportsDataHook({
     reportType: ReportType.CUSTOMER_PERFORMANCE_REPORT,
   });
+
+  useEffect(() => {
+    setSortBy('totalOrders');
+  }, []);
+
   return (
     <ReportsBaseLayout>
       <ReportHeader
@@ -79,7 +84,7 @@ export const CustomerPerformaceReportScreen: React.FC = () => {
         style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
       >
         {summaryData?.map((data) => (
-          <ReportSummaryCard summaryData={data} />
+          <ReportSummaryCard summaryData={data} isShowPercentage={false} />
         ))}
       </div>
       <ReportsTableLayout>

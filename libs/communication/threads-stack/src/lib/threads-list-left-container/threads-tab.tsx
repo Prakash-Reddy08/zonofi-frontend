@@ -179,6 +179,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({
     const threadId = tab.id;
     dispatch(closeChatActionDrawer());
     getChannelDetails(threadId);
+    dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
   };
 
   const unreadMessages = useMemo(() => {
