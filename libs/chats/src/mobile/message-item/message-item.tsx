@@ -1,16 +1,10 @@
 import { MessageType, theme } from '@zonofi/common';
-import React, { useEffect, useRef, useState } from 'react';
-import {
-  Pressable,
-  StyleSheet,
-  Vibration,
-  View
-} from 'react-native';
+import React, { useRef, useState } from 'react';
+import { Pressable, StyleSheet, Vibration, View } from 'react-native';
 import {
   AvatarVariant,
   MessageItemProps,
   useGetMessageData,
-  useGetTotalMessageCount
 } from '../../common';
 import { Avatar } from '../avatar';
 import { MessageActions } from '../message-actions';
@@ -29,11 +23,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
   navigateToIssueThread,
   scrollToItem,
 }) => {
-  const {
-    chat: { message: msgTheme },
-  } = theme;
   const ref = useRef<View>(null);
-  const { messageCount, getMessageCount } = useGetTotalMessageCount();
   const [itemWidth, setItemWidth] = useState(0);
   const [position, setPosition] = useState<Position>({
     y: 0,
@@ -79,13 +69,6 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
     msgTime,
   } = useGetMessageData(envelope);
 
-  useEffect(() => {
-    if (connectedThread) {
-      const { threadId, timetoken } = connectedThread;
-      getMessageCount(threadId, timetoken);
-    }
-  }, [connectedThread]);
-
   if (deleted) return null;
 
   if (msgType === MessageType.CHANNEL_UPDATE) {
@@ -126,8 +109,6 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
           envelope={envelope}
           onLongPress={onLongPress}
           scrollToItem={scrollToItem}
-          connectedThread={connectedThread}
-          messageCount={messageCount}
           navigateToIssueThread={(id) =>
             navigateToIssueThread(connectedThread?.threadId || '')
           }

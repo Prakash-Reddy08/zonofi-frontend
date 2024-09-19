@@ -9,6 +9,7 @@ import {
   TemplateComponentsProps,
   chatStyles,
   useGetMessageData,
+  useGetTotalMessageCount,
   useRenderComponent,
 } from '../../common';
 import { View, StyleSheet, TouchableOpacity } from 'react-native';
@@ -19,14 +20,11 @@ import { DocumentView } from './document-view';
 import { ReplyView } from './reply-view';
 import { MessageTag } from './message-tag';
 import { MessageBody } from './message-body';
-import { ThreadInfo } from '../../common/types';
 import { isUndefined } from 'lodash';
 import { Divider } from 'react-native-paper';
 
 interface MessageTemplateNativeProps extends MessageTemplateProps {
   onLongPress: () => void;
-  connectedThread?: ThreadInfo;
-  messageCount?: number;
   navigateToIssueThread?: (id: string) => void;
 }
 
@@ -34,8 +32,6 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
   envelope,
   onLongPress,
   scrollToItem = () => {},
-  connectedThread,
-  messageCount = 0,
   navigateToIssueThread,
 }) => {
   const {
@@ -52,10 +48,20 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
     buttons,
     template,
     isForwarded,
+    connectedThread,
     repliedForMessage,
     tag,
     actionButton,
   } = useGetMessageData(envelope);
+
+  const { messageCount, getMessageCount } = useGetTotalMessageCount();
+
+  React.useEffect(() => {
+    if (connectedThread) {
+      const { threadId, timetoken } = connectedThread;
+      getMessageCount(threadId, timetoken);
+    }
+  }, [connectedThread]);
 
   const renderedComponents = useRenderComponent(
     template,
