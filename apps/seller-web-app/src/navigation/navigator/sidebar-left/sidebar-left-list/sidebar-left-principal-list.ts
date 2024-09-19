@@ -55,7 +55,7 @@ export const getSidebarLeftPrincipalList = (isPharmConnect: boolean) => {
         PRINCIPAL_COMMERCE_APP_ROUTES.PRODUCT_PERFORMACE_REPORTS,
       ],
       key: 'reports',
-      path: PRINCIPAL_COMMERCE_APP_ROUTES.CFA_REPORTS,
+      path: PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_PERFORMACE_REPORTS,
     },
     {
       displayText: 'Settings',
