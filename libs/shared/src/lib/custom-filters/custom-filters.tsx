@@ -141,39 +141,36 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
     return (
       <Hoverable>
         {({ hovered }) => (
-          <View
-            style={[
-              styles.listItem,
-              {
-                backgroundColor: hovered ? '#e8f4fb' : 'transparent',
-                borderColor: hovered ? '#78c4ef' : 'transparent',
-              },
-            ]}
+          <div
+            style={{
+              ...styles.listItem,
+              backgroundColor: hovered ? '#e8f4fb' : 'transparent',
+              borderColor: hovered ? '#78c4ef' : 'transparent',
+            }}
+            onClick={updateFilter}
           >
-            <TouchableOpacity onPress={updateFilter}>
-              {isOptionIncludes ? (
-                <Icon
-                  type={!multiSelection ? 'fontisto' : 'material'}
-                  name={!multiSelection ? 'radio-btn-active' : 'check-circle'}
-                  color={theme.status.success}
-                  size={!multiSelection ? 16.5 : 20}
-                  style={{
-                    paddingRight: !multiSelection ? 4 : 2.4,
-                    marginLeft: !multiSelection ? 0 : -2,
-                  }}
-                />
-              ) : (
-                <Icon
-                  type={!multiSelection ? 'fontisto' : 'entypo'}
-                  name={!multiSelection ? 'radio-btn-passive' : 'circle'}
-                  color={'#8590A2'}
-                  size={!multiSelection ? 16.5 : 16.5}
-                  style={{ paddingRight: 4 }}
-                />
-              )}
-            </TouchableOpacity>
+            {isOptionIncludes ? (
+              <Icon
+                type={!multiSelection ? 'fontisto' : 'material'}
+                name={!multiSelection ? 'radio-btn-active' : 'check-circle'}
+                color={theme.status.success}
+                size={!multiSelection ? 16.5 : 20}
+                style={{
+                  paddingRight: !multiSelection ? 4 : 2.4,
+                  marginLeft: !multiSelection ? 0 : -2,
+                }}
+              />
+            ) : (
+              <Icon
+                type={!multiSelection ? 'fontisto' : 'entypo'}
+                name={!multiSelection ? 'radio-btn-passive' : 'circle'}
+                color={'#8590A2'}
+                size={!multiSelection ? 16.5 : 16.5}
+                style={{ paddingRight: 4 }}
+              />
+            )}
             {textWithImage && option.id !== 'all' ? (
-              <TouchableOpacity style={styles.flexRow} onPress={updateFilter}>
+              <div style={styles.flexRow}>
                 <View style={{ marginHorizontal: 4, marginRight: 10 }}>
                   <Avatar
                     title={option.avatarName?.toLocaleUpperCase() ?? ''}
@@ -203,22 +200,20 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
                     {option?.subText ?? ''}
                   </Text>
                 </View>
-              </TouchableOpacity>
+              </div>
             ) : (
-              <TouchableOpacity onPress={updateFilter}>
-                <Text
-                  style={{
-                    fontSize: 14,
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                    color: hovered ? '#33A7E8' : theme.text.primary,
-                    marginLeft: 8,
-                  }}
-                >
-                  {option?.text ?? '-'}
-                </Text>
-              </TouchableOpacity>
+              <Text
+                style={{
+                  fontSize: 14,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  color: hovered ? '#33A7E8' : theme.text.primary,
+                  marginLeft: 8,
+                }}
+              >
+                {option?.text ?? '-'}
+              </Text>
             )}
-          </View>
+          </div>
         )}
       </Hoverable>
     );
@@ -414,6 +409,7 @@ const styles = StyleSheet.create({
     height: 534,
   },
   flexRow: {
+    display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
   },
@@ -470,10 +466,13 @@ const styles = StyleSheet.create({
     minHeight: 24,
     display: 'flex',
     flexDirection: 'row',
-    paddingHorizontal: 15,
     justifyContent: 'flex-start',
     alignItems: 'center',
-    paddingVertical: 8,
+    paddingLeft: 15,
+    paddingRight: 15,
+    paddingTop: 8,
+    paddingBottom: 8,
+    cursor: 'pointer',
   },
   lstItemContainer: {
     display: 'flex',
