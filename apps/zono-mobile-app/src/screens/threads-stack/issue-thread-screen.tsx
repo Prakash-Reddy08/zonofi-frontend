@@ -3,7 +3,13 @@ import {
   MessageList,
   useChatActionViewIssueThread,
 } from '@zonofi/chats-native';
-import { Text, TopHeader, colors, globalStyles } from '@zonofi/zono-app';
+import {
+  Text,
+  TopHeader,
+  ZONOAPPROUTES,
+  colors,
+  globalStyles,
+} from '@zonofi/zono-app';
 import moment from 'moment';
 import React from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
@@ -69,9 +75,7 @@ export const IssueThreadScreen: React.FC<
         onGoBack={onGoBack}
         onClikInfoIcon={onOpenDetails}
         headerText={channelDetails?.channelName}
-        subHeaderText={`Created on: ${moment(channelDetails?.createdAt).format(
-          'DD/MM/YYYY'
-        )}`}
+        subHeaderText={channelDetails?.companyName || ''}
         extraAction={<IssueThreadAction isActive={isThreadActive} />}
       />
       <MessageList
