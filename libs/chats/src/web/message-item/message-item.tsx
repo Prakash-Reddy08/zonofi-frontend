@@ -19,7 +19,7 @@ import {
 import { isUndefined } from 'lodash';
 import { dispatch, updateChatActionDrawer } from '@zonofi/seller-rtk-store';
 import { ChatSVGS } from '../../common/assets/svgs';
-import { ChannelUpdateMessage } from './channel-update-message';
+import { ChannelUpdateMessage } from '../channel-update-message/channel-update-message';
 
 const ACTION_ITEM_HEIGHT = 36;
 
