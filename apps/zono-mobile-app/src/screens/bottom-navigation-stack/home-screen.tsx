@@ -154,6 +154,7 @@ export const HomeScreen: React.FC<
     });
   };
   const navigateToReturns = () => {
+    //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.RETURNS_SCREEN);
   };
   const navigateToInvoice = () => {
@@ -274,7 +275,7 @@ export const HomeScreen: React.FC<
     if (!isDistributor) {
       dispatch(updateIsDistributorFlow(false));
     }
-    navigation?.canGoBack && navigation?.goBack();
+    navigation?.canGoBack() && navigation?.goBack();
   };
 
   return (
