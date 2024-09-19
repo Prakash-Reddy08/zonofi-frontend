@@ -15,6 +15,7 @@ const FormMobilePreviewSection = (props: FormMobilePreviewSectionProps) => {
       <DispatchNoteForm
         dispatchNoteData={dispatchNoteData}
         onChange={onChange}
+        actionStatus={true}
       />
       <MobilePreview dispatchNoteData={dispatchNoteData}/>
     </div>

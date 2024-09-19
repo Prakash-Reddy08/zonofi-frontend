@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect } from 'react';
 import {
   InputText,
   mobileNumberValidateWhileTyping,
@@ -34,9 +34,18 @@ const getImageIcon = (src: string) => {
 
 const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
   const { dispatchNoteData, onChange } = props;
+  const isTransporterVehicleDisplay =
+    dispatchNoteData?.transporterName !== '' ||
+    dispatchNoteData?.vehicleNumber !== '';
   const { theme } = useContext(ThemeContext);
   const [showTransporterVehicleDetails, setTransporterVehicleDetails] =
     React.useState(false);
+  
+
+  useEffect(() => {
+    setTransporterVehicleDetails(isTransporterVehicleDisplay);
+  }, [dispatchNoteData]);
+
   const getString: React.FC<getStringProps> = ({
     text,
     fontSize,

@@ -21,7 +21,12 @@
 .invoice-media-preview:hover .invoice-media-remove {
   display: block;
 }
-
+.sub-uploadImage-text{
+  display: flex;
+  flex-direction: column;
+  
+ 
+}
 .invoice-header-action {
   display: flex;
   align-items: center;

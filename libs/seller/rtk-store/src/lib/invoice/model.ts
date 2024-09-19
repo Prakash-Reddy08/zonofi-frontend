@@ -701,4 +701,47 @@ export interface InvoiceParsedDataResponse {
   invoiceAmount?: string;
   dueDate?: string;
   note?: string;
+  SenderPhoneNumber?:string,
+  ShipToPhoneNumber?:string,
+  SenderGstin?:string,
+  buyersOrderNo?:string,
+  deliveryNote?:string,
+  deliveryNoteDate?:string,
+  destination?:string,
+  dispatchDocNo?:string,
+  dispatchedThrough?:string,
+  eWayBillNumber?:string,
+  irn?:string,
+  motorVehicleNo?:string,
+  otherReferences?:string,
+  paymentStatus?:string,
+  termsOfDelivery?:string,
+  totalAmount?:string
+}
+
+
+export interface invoiceDetailsProps{
+  orderNumbers: any[];
+  invoiceNumber: string;
+  invoiceAmount: string;
+  invoiceDate: string;
+  dueDate: string;
+  disableAmount: boolean;
+  note: string;
+  SenderPhoneNumber: string;
+  ShipToPhoneNumber: string;
+  SenderGstin: string;
+  buyersOrderNo: string;
+  deliveryNote: string;
+  deliveryNoteDate: string;
+  destination: string;
+  dispatchDocNo: string;
+  dispatchedThrough: string;
+  eWayBillNumber: string;
+  irn: string;
+  motorVehicleNo: string;
+  otherReferences: string;
+  paymentStatus: string;
+  termsOfDelivery: string;
+  totalAmount: string;
 }

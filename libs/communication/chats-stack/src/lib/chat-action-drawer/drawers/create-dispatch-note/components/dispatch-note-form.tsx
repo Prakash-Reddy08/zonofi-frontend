@@ -4,14 +4,22 @@ import TransporterVehicleDetails from '../components/form-section/transporter-ve
 import Destination from '../components/form-section/destination';
 import TermsOfDelivery from '../components/form-section/terms-of-delivery';
 import Reference from '../components/form-section/reference';
-import { DispatchNoteState } from '../index';
+import CreateDispatchNote, { DispatchNoteState } from '../index';
+import GetString from './getString';
+import FileUpload from './file-upload';
+
+
+
 
 interface DispatchNoteFormProps {
+  invoiceDetails?:any;
   dispatchNoteData: DispatchNoteState;
   onChange: (key: string, val: any) => any;
+  actionStatus:boolean;
 }
 
 const DispatchNoteForm = (props: DispatchNoteFormProps) => {
+  
   return (
     <div
       style={{
@@ -22,14 +30,23 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
         margin: '-20px 0px',
       }}
     >
+    {props.actionStatus &&
+      <div className="dispatch-note-from" style={{ marginTop: '16px' }}>
+        {GetString({
+          text: 'Upload dispatch note document',
+          fontStyle: 'semibold',
+          marginTop: '0px',
+        })}
+        <FileUpload />
+      </div>}
       <DispatchDetails {...props} />
       <TransporterVehicleDetails {...props} />
       <Destination {...props} />
       <TermsOfDelivery {...props} />
-      <Reference {...props} />
-      <button className="dispatch-note-create-button">
+      {props.actionStatus? <Reference {...props} />:''}
+      {props.actionStatus&&<button className="dispatch-note-create-button">
         Create Dispatch Note
-      </button>
+      </button>}
     </div>
   );
 };
