@@ -18,6 +18,7 @@ export interface PriceListSearchResponse {
     endDate: string;
     noOfProducts: number;
     pinCodes: string[];
+    cfas: Cfa1[];
   };
   products: ProductInPriceListSearchResponse[];
 }

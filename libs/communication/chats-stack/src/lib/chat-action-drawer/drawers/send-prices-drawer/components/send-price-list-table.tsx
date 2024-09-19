@@ -151,8 +151,22 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
         },
         price: getString(getFormattedAmount(currentItems[i].pts)),
         newPrice: (
-          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-            <div>{currentItems[i].pts}</div>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'flex-end',
+              alignItems: 'center',
+            }}
+          >
+            <div
+              className="regular-12"
+              style={{
+                marginRight: 8,
+                textDecoration: 'line-through',
+                color: '#808080',
+                visibility: currentItems[i].isModified ? 'visible' : 'hidden',
+              }}
+            >{`₹ ${currentItems[i].pts}`}</div>
             <InputField
               key={i}
               initialVal={
@@ -174,6 +188,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
                     return {
                       ...item,
                       newPrice: Number(newVal),
+                      isModified: newVal !== item.pts.toString(),
                     };
                   }
                   return item;

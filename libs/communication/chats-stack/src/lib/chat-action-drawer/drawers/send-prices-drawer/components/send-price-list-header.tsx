@@ -7,8 +7,6 @@ import { Button } from '@mui/material';
 import './../chat-action-send-price-list-drawer.scss';
 
 export interface SendPriceListHeaderProps {
-  priceStateData: any;
-  onChange: (key: string, val: any) => void;
   currentStep: number;
   setCurrentStep: (val: number) => void;
   onCloseActionDrawer: () => void;

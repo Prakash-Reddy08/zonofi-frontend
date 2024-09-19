@@ -4,6 +4,7 @@ import * as React from 'react';
 export interface SendPriceListFooterProps {
   numberOfSelectedProducts: number;
   onContinue: () => void;
+  numberOfModifiedProducts: number;
 }
 
 export default function SendPriceListFooter(props: SendPriceListFooterProps) {
@@ -18,8 +19,8 @@ export default function SendPriceListFooter(props: SendPriceListFooterProps) {
           alignSelf: 'center',
         }}
       >
-        {props.numberOfSelectedProducts}
-        added
+        {props.numberOfModifiedProducts} of {props.numberOfSelectedProducts}
+        <span style={{ marginLeft: 4 }}>Modified</span>
       </span>
       <button
         className="footer-button"
