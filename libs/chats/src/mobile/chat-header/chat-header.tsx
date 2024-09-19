@@ -10,13 +10,13 @@ import {
   useGetCurrentChannelData,
 } from '../../common';
 import { ACTUAL_WIDTH, conversationStyles } from '../styles';
+import { ChannelTypeEnum } from '@zonofi/seller-rtk-store';
 
 export const ChatHeader: React.FC<ChatHeaderProps> = ({
   onGoBack,
   onOpenDetails,
-  onCartPress,
 }) => {
-  const { channelName, channelMembersCount, locked } =
+  const { channelName, channelMembersCount, locked, type } =
     useGetCurrentChannelData();
 
   return (
@@ -41,11 +41,12 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
         </View>
       </View>
       <View style={[conversationStyles.flexRowAlCenter]}>
-        <TouchableOpacity onPress={onCartPress}>
-          <ChatSVGS.CartIcon />
-        </TouchableOpacity>
         <TouchableOpacity onPress={onOpenDetails}>
-          <ChatSVGS.InfoIcon />
+          {type === ChannelTypeEnum.CUSTOMERTHREAD ? (
+            <ChatSVGS.MarketInfoIcon />
+          ) : (
+            <ChatSVGS.InfoIcon color={theme.text.primary} />
+          )}
         </TouchableOpacity>
       </View>
     </View>

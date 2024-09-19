@@ -66,13 +66,12 @@ import { ReactComponent as DispatchIconWeb } from './dispatch.svg';
 import Redirect from './redirect.svg';
 import { ReactComponent as RedirectWeb } from './redirect.svg';
 import MarketInfoIcon from './market.svg';
-import CartIcon from './thread_cart.svg';
 
 export const ChatSVGS = {
-  CartIcon,
+  MarketInfoIcon,
   BackIcon,
   Dispatch: isWeb() ? DispatchIconWeb : DispatchIconNative,
-  InfoIcon: isWeb() ? InfoIconWeb : MarketInfoIcon,
+  InfoIcon: isWeb() ? InfoIconWeb : InfoIconNative,
   WhatsappIcon,
   ZoeyIcon,
   ChatBackground,
