@@ -112,10 +112,11 @@ export function useReportsDataHook(
   };
   const [dateSelectionRange, setDateSelectionRange] =
     React.useState(defaultInitialDates);
-    
-  const [fetchTeamMembers] =
+
+  const [fetchTeamMembers, teamMemberResponse] =
     useLazyGetChannelMembersSentInviteQuery();
-  const [openTeamDetailsDrawer, setOpenTeamDetailsDrawer] = useState<boolean>(false)
+  const [openTeamDetailsDrawer, setOpenTeamDetailsDrawer] =
+    useState<boolean>(false);
 
   const workSpaceId = useAppSelector(getWorkspaceId);
   const sortBy_ =
@@ -123,7 +124,6 @@ export function useReportsDataHook(
   const [sortBy, setSortBy] = useState(sortBy_);
   const [sortDirection, setSortDirection] = useState('DESC');
   const [showSearchCard, setShowSearchCard] = useState(true);
-  const [teamMember, setTeamMember] = useState<TeamMember>()
   const appliedFilters = useAppSelector(getAppliedFilters);
   const getSelectedIds = (key: string) =>
     getSelectedFilterIds(appliedFilters, key);
@@ -134,6 +134,7 @@ export function useReportsDataHook(
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [viewSchedulersDrawerOpen, setViewSchedulersDrawerOpen] =
     useState(false);
+  const [inviteId, setInviteId] = useState('');
   const searchText = useAppSelector(getSearchKey);
   const [selectedSchedule, setSelectedSchedule] = useState<Scheduler>();
   const [successModal, setSuccessModal] = useState<successModal>({
@@ -160,19 +161,24 @@ export function useReportsDataHook(
     setPageNo(1);
   };
 
-  const fetchTeamMember = async (inviteId: string) => {
-   const data = await fetchTeamMembers({
+  const fetchTeamMember = (inviteId: string) => {
+    setInviteId(inviteId);
+    fetchTeamMembers({
       workspaceId,
       includeInactive: true,
       includePendingInvites: true,
       includeTeamCustomersMapping: true,
-      
-    }).unwrap().then((x) => {
-      return x?.find((x) => x?.id === inviteId);
-    })
-    .catch((e) => undefined);
-    data && setTeamMember(data)
-  }
+    });
+  };
+
+  const teamMember = React.useMemo(
+    () => teamMemberResponse?.data?.find(
+      (x) => x?.id === inviteId
+    ),
+    [teamMemberResponse]
+  );
+
+   
 
   const {
     reportApiRequest,
@@ -205,7 +211,7 @@ export function useReportsDataHook(
       sellerWorkspaceId: workSpaceId,
       pageSize: pageSize,
       pageNo: pageNo,
-      
+
       dispatchFilters:
         _.isEmpty(getSelectedIds(ListInputItemOptions.tags)) &&
         _.isEmpty(getSelectedIds(ListInputItemOptions.cfaCustomers)),
@@ -346,6 +352,6 @@ export function useReportsDataHook(
     setOpenTeamDetailsDrawer,
     openTeamDetailsDrawer,
     setSelectedTab,
-    selectedTab
+    selectedTab,
   };
 }
