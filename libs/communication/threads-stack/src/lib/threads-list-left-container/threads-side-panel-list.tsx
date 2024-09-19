@@ -175,8 +175,6 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
     }
   }, [selectedIds]);
 
-  console.log('filteredThreadData: ', filteredThreadData);
-
   return (
     <List
       style={{
