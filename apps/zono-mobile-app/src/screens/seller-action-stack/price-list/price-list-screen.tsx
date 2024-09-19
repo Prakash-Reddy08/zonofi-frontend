@@ -13,8 +13,6 @@ import {
   usePriceList,
   PriceListConfigModal,
   MODAL_TYPES,
-  ListShimmerLoader,
-  ACTUAL_HEIGHT,
 } from '@zonofi/zono-app';
 import { dispatch, updateExpiryDate } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
@@ -45,7 +43,6 @@ export const PriceListScreen: React.FC<
     onSendPriceList,
     priceListModalRef,
     onNextPress,
-    loading,
   } = usePriceList({ inputValue, setInputValue });
 
   const onDismissSingle = useCallback(() => setOpen(false), []);
@@ -121,39 +118,31 @@ export const PriceListScreen: React.FC<
         </Text>
       </TouchableOpacity>
 
-      {loading ? (
-        <ListShimmerLoader
-          paddingTop={10}
-          height={ACTUAL_HEIGHT * 0.1}
-          width={ACTUAL_WIDTH * 0.9}
-        />
-      ) : (
-        <KeyboardAwareScrollView
-          ref={scrollViewRef}
-          keyboardShouldPersistTaps={'handled'}
-          enableOnAndroid={true}
+      <KeyboardAwareScrollView
+        ref={scrollViewRef}
+        keyboardShouldPersistTaps={'handled'}
+        enableOnAndroid={true}
+        showsVerticalScrollIndicator={false}
+      >
+        <FlatList
+          data={priceListData}
+          keyExtractor={(item, index) => index.toString()}
+          renderItem={({ item, index }) => (
+            <CustomerProductList
+              item={item}
+              index={index}
+              isDisabled
+              requireCheckBox={false}
+              priceEditable
+              requireClose
+              onChangeText={handleNewPriceChange}
+              onClosePress={() => onClosePress(item)}
+            />
+          )}
           showsVerticalScrollIndicator={false}
-        >
-          <FlatList
-            data={priceListData}
-            keyExtractor={(item, index) => index.toString()}
-            renderItem={({ item, index }) => (
-              <CustomerProductList
-                item={item}
-                index={index}
-                isDisabled
-                requireCheckBox={false}
-                priceEditable
-                requireClose
-                onChangeText={handleNewPriceChange}
-                onClosePress={() => onClosePress(item)}
-              />
-            )}
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={[globalStyles.mT10]}
-          />
-        </KeyboardAwareScrollView>
-      )}
+          contentContainerStyle={[globalStyles.mT10, globalStyles.pB50]}
+        />
+      </KeyboardAwareScrollView>
 
       {newPricesListData.length > 0 && (
         <CustomButton

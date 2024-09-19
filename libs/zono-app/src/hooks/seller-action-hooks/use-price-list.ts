@@ -18,7 +18,6 @@ import {
   updateNewPriceData,
   updateShowLoader,
   useAppSelector,
-  usePriceListSearchMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigation } from '@react-navigation/native';
 import uuid from 'react-native-uuid';
@@ -56,39 +55,33 @@ export const usePriceList = (props: usePriceListProps) => {
     []
   );
 
-  // Mutations
-  const [searchPriceListAPI, searchPriceListAPIResponse] =
-    usePriceListSearchMutation();
   const { publishBotMessage } = usePublishMessage();
 
-  // Effects
   useEffect(() => {
-    searchPriceListAPI({
-      customerId: channel?.customerId || '',
-      sellerWorkspaceId: channel?.sellerWorkspaceId || workspaceId,
-    });
-  }, [channel]);
+    const priceListSearchDataCall = () => {
+      if (priceListSearchData?.products?.length > 0) {
+        const newProducts = priceListSearchData.products.map((product: any) => {
+          const { name, productVariantId, PTR, price, cfas, sku, productId } =
+            product?.productVariants?.[0] || {};
+          return {
+            productId,
+            name,
+            productVariantId,
+            ptr: Number((PTR ?? 0) / 100),
+            pts: Number((price ?? 0) / 100),
+            cfas: cfas || [],
+            sku,
+            oldPtr: Number((PTR ?? 0) / 100),
+          };
+        });
+        setPriceListData(newProducts);
+      } else {
+        onSearchClick();
+      }
+      dispatch(updateShowLoader(false));
+    };
 
-  useEffect(() => {
-    if (priceListSearchData?.products?.length > 0) {
-      const newProducts = priceListSearchData.products.map((product: any) => {
-        const { name, productVariantId, PTR, price, cfas, sku, productId } =
-          product?.productVariants?.[0] || {};
-        return {
-          productId,
-          name,
-          productVariantId,
-          ptr: Number((PTR ?? 0) / 100),
-          pts: Number((price ?? 0) / 100),
-          cfas: cfas || [],
-          sku,
-          oldPtr: Number((PTR ?? 0) / 100),
-        };
-      });
-      setPriceListData(newProducts);
-    } else {
-      onSearchClick();
-    }
+    priceListSearchDataCall();
   }, [priceListSearchData]);
 
   useEffect(() => {
@@ -214,25 +207,24 @@ export const usePriceList = (props: usePriceListProps) => {
   };
 
   const handleCommonActions = () => {
+    priceListModalRef.current?.close();
     dispatch(clearPriceListSearchData());
     dispatch(updateShowLoader(false));
     dispatch(updateExpiryDate(''));
     dispatch(removeNewPriceData());
     dispatch(clearProductId());
     setInputValue('');
-    priceListModalRef.current?.close();
   };
 
   const onSuccess = (res: any) => {
-    handleCommonActions();
     priceListModalRef.current?.close();
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
+    handleCommonActions();
   };
 
   const onError = (err: any) => {
     handleCommonActions();
-    priceListModalRef.current?.close();
     dispatch(
       showToast({
         canDisplay: true,
@@ -257,6 +249,5 @@ export const usePriceList = (props: usePriceListProps) => {
     onSendPriceList,
     priceListModalRef,
     onNextPress,
-    loading: searchPriceListAPIResponse.isLoading,
   };
 };

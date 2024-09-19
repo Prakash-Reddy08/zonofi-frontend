@@ -18,6 +18,10 @@ import {
   useGetLoggedInUserType,
   updateSelectedMessage,
   updateShowLoader,
+  usePriceListSearchMutation,
+  getCurrentChannel,
+  store,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import {
   ConversationModalGroup,
@@ -43,10 +47,12 @@ export const ConversationScreen: React.FC<
   });
 
   // Selectors
+  const channel = getCurrentChannel(store.getState());
   const chatActions = useAppSelector(getChatActionDrawer);
   const { open, type: actionType, entityId, customerId } = chatActions;
   const { action, envelope } = useAppSelector(getSelectedMessage) || {};
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   // Derived State
   const isDistributor = loggedInUser === InviteUserType.DISTRIBUTOR;
@@ -61,6 +67,8 @@ export const ConversationScreen: React.FC<
     envelope as MessageEnvelope,
     (id = '') => getChannelDetails(id)
   );
+
+  const [searchPriceListAPI] = usePriceListSearchMutation();
 
   useEffect(() => {
     if (open) {
@@ -87,10 +95,17 @@ export const ConversationScreen: React.FC<
           });
           break;
         case ChatActionType.SEND_PRICE_LIST:
-          //@ts-ignore
-          navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
-            screen: ZONOAPPROUTES.PRICE_LIST_SCREEN,
-          });
+          searchPriceListAPI({
+            customerId: channel?.customerId || '',
+            sellerWorkspaceId: channel?.sellerWorkspaceId || workspaceId,
+          })
+            .unwrap()
+            .finally(() => {
+              //@ts-ignore
+              navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+                screen: ZONOAPPROUTES.PRICE_LIST_SCREEN,
+              });
+            });
           break;
         case ChatActionType.SEND_INVOICES:
           //@ts-ignore
@@ -185,6 +200,7 @@ export const ConversationScreen: React.FC<
         }}
         onGoBack={onGoBack}
         navigateToIssueThread={(threadId) =>
+          //@ts-ignore
           navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
             screen: ZONOAPPROUTES.ISSUE_THREAD_SCREEN,
             params: {

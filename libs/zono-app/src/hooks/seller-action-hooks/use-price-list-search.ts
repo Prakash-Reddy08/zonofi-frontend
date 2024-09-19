@@ -13,7 +13,6 @@ import {
   getWorkspaceId,
   store,
   updateCategoriesChipList,
-  updatePriceListSearchData,
   updateProductId,
   useAppSelector,
   usePriceListSearchMutation,
@@ -144,11 +143,8 @@ export const usePriceListSearch = () => {
   useEffect(() => {
     if (
       addProductsToPriceListAPIResponse.isSuccess &&
-      !isEmpty(addProductsToPriceListAPIResponse.data?.products)
+      addProductsToPriceListAPIResponse.data?.products
     ) {
-      dispatch(
-        updatePriceListSearchData(addProductsToPriceListAPIResponse.data)
-      );
       navigation.canGoBack() && navigation.goBack();
     }
   }, [addProductsToPriceListAPIResponse]);
