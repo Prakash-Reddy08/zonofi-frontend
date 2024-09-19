@@ -259,6 +259,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                 <SVGS.InfoIcon />
               </TouchableOpacity>
             )}
+            {extraAction && extraAction}
             {onWhatsAppClick && (
               <TouchableOpacity
                 activeOpacity={0.7}
@@ -394,7 +395,6 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                 <SVGS.PlusIconBlack />
               </TouchableOpacity>
             )}
-            {extraAction && extraAction}
           </View>
         )}
       </View>
