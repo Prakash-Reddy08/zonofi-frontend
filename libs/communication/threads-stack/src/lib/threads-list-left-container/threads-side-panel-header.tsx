@@ -39,7 +39,7 @@ import {
 import { getConfigValue } from '@zonofi/common';
 import { MoreVertIcon } from '@zonofi/seller-components';
 import { AssignTeamMembersThreadsDrawer } from '../assign-team-members-threads-drawer/assign-team-members-threads-drawer';
-import { isUndefined } from 'lodash';
+import { isEmpty, isUndefined, uniq, uniqBy } from 'lodash';
 
 interface ThreadsSidePanelHeaderProps {
   setSelectedIds: React.Dispatch<React.SetStateAction<string[]>>;
@@ -60,6 +60,9 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
   const [tagsList, setTagsList] = React.useState<FilterOption[]>([]);
   const [teamsList, setTeamsList] = React.useState<FilterOption[]>([]);
   const [customersList, setCustomersList] = React.useState<FilterOption[]>([]);
+  const [transactionTypesList, setTransactionTypesList] = React.useState<
+    FilterOption[]
+  >([]);
   const userData = useAppSelector(getUserData);
   const [fetchTeamMember, teamMemberResponse] = useLazyTeamsSearchQuery();
   const loggedInUserType = useGetLoggedInUserType();
@@ -99,7 +102,7 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
 
   const CustomFiltersActiveOptions = React.useMemo(() => {
     const customerThreadFilters = [tagsList, teamsList];
-    const issueThreadFilters = [[], tagsList, customersList];
+    const issueThreadFilters = [transactionTypesList, tagsList, customersList];
     const groupThreadFilters = [tagsList, teamsList];
 
     switch (selectedThreadTabValue) {
@@ -125,12 +128,35 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
           };
         });
 
-      const uniqueCustomers = allCustomers.filter(
-        (obj1, i, arr) => arr.findIndex((obj2) => obj2?.id === obj1?.id) === i
-      );
+      const uniqueCustomers = uniqBy(allCustomers, (i) => {
+        return i?.id;
+      });
 
       setCustomersList(() => {
         return uniqueCustomers;
+      });
+    }
+  }, [allIssueThreads?.length]);
+
+  React.useEffect(() => {
+    if (allIssueThreads) {
+      let allTransactionTypes = allIssueThreads
+        ?.filter(
+          (i) => !isUndefined(i?.customerId) && !isEmpty(i?.transactionType)
+        )
+        ?.map((i) => {
+          return {
+            id: i?.transactionType || '',
+            text: i?.transactionType || '',
+          };
+        });
+
+      const uniqueTransactionTypes = uniqBy(allTransactionTypes, (i) => {
+        return i?.id;
+      });
+
+      setTransactionTypesList(() => {
+        return uniqueTransactionTypes;
       });
     }
   }, [allIssueThreads?.length]);

@@ -82,24 +82,22 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
   );
 
   const getFilteredTagsData = (data: any[]) => {
-    const tags = orderTags;
-    const isTagsApplied = selectedIds?.some((x: any) => tags?.includes(x));
-    if (isTagsApplied) {
-      const filteredTagsData = data?.filter((x) =>
-        x?.action
-          ? selectedIds?.includes(x?.action)
-          : true ||
-            (selectedIds?.includes(Enquiry.priceEnquiry) &&
-              x?.hasPriceListEnquiry)
-      );
-      return filteredTagsData;
-    } else {
-      return data;
-    }
+    const filteredTagsData = data?.filter((x) =>
+      x?.action
+        ? selectedIds?.includes(x?.action)
+        : true ||
+          (selectedIds?.includes(Enquiry.priceEnquiry) &&
+            x?.hasPriceListEnquiry)
+    );
+    return filteredTagsData;
   };
 
   const getDataFilteredByCustomer = (data: any[]) => {
     return data.filter((obj) => selectedIds.includes(obj?.customerId));
+  };
+
+  const getDataFilteredByTransactionType = (data: any[]) => {
+    return data.filter((obj) => selectedIds.includes(obj?.transactionType));
   };
 
   React.useEffect(() => {
@@ -146,20 +144,17 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
     [allThreads]
   );
 
-  const data =
-    !_.isUndefined(filteredThreadData) && threadTabNavigationValue === 'THC'
-      ? filteredThreadData
-      : isArchivedShow
-      ? archivedIssueThreads
-      : threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD
-      ? nonArchivedIssueThreads
-      : threadData;
+  const data = !_.isEmpty(filteredThreadData)
+    ? filteredThreadData
+    : isArchivedShow
+    ? archivedIssueThreads
+    : threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD
+    ? nonArchivedIssueThreads
+    : threadData;
 
   useEffect(() => {
     if (selectedIds?.some((x) => isUUID(x))) {
-      console.log('selectedIds: ', selectedIds);
       let filterResults = getDataFilteredByCustomer(threadData);
-      console.log('filterResults: ', filterResults);
       setFilteredThreadData(filterResults);
       // fetchFilteredCustomerThread({
       //   inviteId: userData?.inviteId ?? '',
@@ -167,7 +162,10 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
       //   channelType: 'C',
       //   teamMemberIds: selectedIds,
       // });
-    } else if (selectedIds?.length > 0 && !selectedIds?.includes('all')) {
+    } else if (selectedIds?.length > 0) {
+      let filterResults = getDataFilteredByTransactionType(threadData);
+      setFilteredThreadData(filterResults);
+    } else if (selectedIds?.some((x: any) => orderTags?.includes(x))) {
       let filterResults = getFilteredTagsData(threadData);
       console.log('threadData: ', threadData);
       console.log('filterResults: ', filterResults);
@@ -187,7 +185,7 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
         overflow: 'auto',
       }}
     >
-      {_.isEmpty(data) ? (
+      {_.isEmpty(data) || _.isUndefined(data) ? (
         <div
           style={{
             ...globalStyles.flexColAlCenterJcCenter,
@@ -204,7 +202,7 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
             style={theme.fontConfig.regular}
             className="comms-font-size-regular"
           >
-            No Customer Thread Found.
+            No Threads Found.
           </h1>
         </div>
       ) : (
