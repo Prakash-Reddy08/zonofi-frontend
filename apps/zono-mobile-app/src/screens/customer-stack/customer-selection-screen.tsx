@@ -265,7 +265,7 @@ export const CustomerSelectionScreen: React.FC<
           style={[
             globalStyles.ttHovesMedium14,
             globalStyles.pV8,
-            globalStyles.pH16,
+            globalStyles.pH12,
             {
               color: colors['lightTheme'].primaryTextBlack,
               backgroundColor: colors['lightTheme'].textSecondaryGRey,

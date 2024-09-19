@@ -19,7 +19,7 @@ export const BelowTabHeader: React.FC<BelowTabHeaderProps> = ({
   dateRange,
 }) => {
   return (
-    <View style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pH16]}>
+    <View style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pH12]}>
       {/* left actions */}
 
       <View>
