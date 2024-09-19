@@ -136,7 +136,7 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
       path: PRINCIPAL_COMMERCE_APP_ROUTES.SALES_LEADERBOARD_REPORTS,
     },
     {
-      displayText: 'Rplsmt',
+      displayText: 'Supply Tracker',
       permissions: [],
       icon: SVGS.Cfa,
       path: PRINCIPAL_COMMERCE_APP_ROUTES.CFA_REPORTS,

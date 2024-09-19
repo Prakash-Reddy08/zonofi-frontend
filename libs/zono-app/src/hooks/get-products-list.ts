@@ -147,14 +147,14 @@ export const useGetProductsList = (props: GetProductsRequest) => {
   const outputResponse = useMemo(() => {
     const products = response?.data?.products
       ?.flatMap((x) => x.productVariants)
-      .map((pv) => {
+      .map?.((pv) => {
         const { isActiveForOrderCfaIds, cfas = [] } = pv;
         const cfaId =
           orderCfaId?.[0] ||
           (loggedInUserType === 'cfa' ? cfas?.[0]?.cfaId : '') ||
           undefined;
         const isLocked = cfaId
-          ? !isActiveForOrderCfaIds.includes(cfaId)
+          ? !isActiveForOrderCfaIds?.includes?.(cfaId)
           : false;
         return { ...pv, isLocked: isLocked };
       });

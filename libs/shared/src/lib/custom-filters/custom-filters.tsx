@@ -462,7 +462,6 @@ const styles = StyleSheet.create({
     marginTop: 7,
   },
   listItem: {
-    width: '100%',
     minHeight: 24,
     display: 'flex',
     flexDirection: 'row',

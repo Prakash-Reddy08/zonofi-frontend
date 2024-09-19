@@ -100,17 +100,18 @@ export const msgSlice = createSlice({
       if (!message || !message.channel || !message.message) {
         return;
       }
-      const { channel, message: messagePayload } = message;
+      const { channel, message: messagePayload, timetoken } = message;
 
       if (!(channel.includes('_inbound_v1') && !messagePayload?.isZoey)) {
         const existingChannel = [...(state.messages[channel] || [])];
 
-        if (messagePayload._id) {
+        if (timetoken) {
           // Update existing message
-          const existingMessageIndex = existingChannel.findIndex((msg) => {
-            const curr = { ...msg.message };
-            return curr._id === messagePayload._id;
-          });
+          const existingMessageIndex = existingChannel.findIndex(
+            ({ timetoken: msgTimetoken }) => {
+              return timetoken === msgTimetoken;
+            }
+          );
           if (existingMessageIndex !== -1) {
             const oldMessage = {
               ...existingChannel[existingMessageIndex],
