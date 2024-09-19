@@ -51,39 +51,36 @@ export const PriceListScreen: React.FC<
     onNextPress,
   } = usePriceList({ priceListStates, setPriceListStates });
 
-  const onDismissSingle = useCallback(
-    () =>
-      setPriceListStates((prevState) => ({
-        ...prevState,
-        open: false,
-      })),
+  const updatePriceListState = useCallback(
+    (updates: Partial<PriceListState>) => {
+      setPriceListStates((prevState) => ({ ...prevState, ...updates }));
+    },
     []
   );
 
-  const onConfirmSingle = useCallback((params: any) => {
-    setPriceListStates((prevState) => ({
-      ...prevState,
-      open: false,
-      date: params?.date,
-    })),
+  const onDismissSingle = useCallback(() => {
+    updatePriceListState({ open: false });
+  }, [updatePriceListState]);
+
+  const onConfirmSingle = useCallback(
+    (params: any) => {
+      updatePriceListState({
+        open: false,
+        date: params?.date,
+      });
       dispatch(updateExpiryDate(moment(params?.date).format('YYYY-MM-DD')));
-  }, []);
+    },
+    [updatePriceListState]
+  );
 
   const onValueChange = () => {
     if (priceListStates.isEnabled) {
       dispatch(updateExpiryDate(''));
     }
-    setPriceListStates((prevState) => ({
-      ...prevState,
-      isEnabled: !priceListStates.isEnabled,
-    }));
+    updatePriceListState({ isEnabled: !priceListStates.isEnabled });
   };
 
-  const onDatePress = () =>
-    setPriceListStates((prevState) => ({
-      ...prevState,
-      open: true,
-    }));
+  const onDatePress = () => updatePriceListState({ open: true });
 
   return (
     <View
@@ -189,16 +186,14 @@ export const PriceListScreen: React.FC<
         ref={priceListModalRef}
         onBackdropPress={() => {
           priceListModalRef.current?.close();
-          setPriceListStates((prevState) => ({
-            ...prevState,
+          updatePriceListState({
             modalType: MODAL_TYPES.SEND_PRICE,
-          }));
+            isEnabled: false,
+            inputValue: '',
+          });
         }}
         onChangeText={(text: string) =>
-          setPriceListStates((prevState) => ({
-            ...prevState,
-            inputValue: text,
-          }))
+          updatePriceListState({ inputValue: text })
         }
         onSendPriceList={onSendPriceList}
         inputValue={priceListStates.inputValue}
@@ -207,31 +202,23 @@ export const PriceListScreen: React.FC<
 
           if (priceListStates.modalType === MODAL_TYPES.SEND_PRICE) {
             priceListModalRef.current?.close();
-            setPriceListStates((prevState) => ({
-              ...prevState,
+            updatePriceListState({
               isEnabled: false,
               inputValue: '',
-            }));
+            });
           } else {
-            setPriceListStates((prevState) => ({
-              ...prevState,
-              modalType: MODAL_TYPES.SEND_PRICE,
-            }));
+            updatePriceListState({ modalType: MODAL_TYPES.SEND_PRICE });
           }
         }}
         onSelectInstruction={() =>
-          setPriceListStates((prevState) => ({
-            ...prevState,
-            modalType: MODAL_TYPES.SELECT_INSTRUCTION,
-          }))
+          updatePriceListState({ modalType: MODAL_TYPES.SELECT_INSTRUCTION })
         }
         modalType={priceListStates.modalType}
         onDone={(item) => {
-          setPriceListStates((prevState) => ({
-            ...prevState,
+          updatePriceListState({
             inputValue: item.label,
             modalType: MODAL_TYPES.SEND_PRICE,
-          }));
+          });
         }}
         isEnabled={priceListStates.isEnabled}
         onValueChange={onValueChange}

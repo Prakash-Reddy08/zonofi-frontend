@@ -136,6 +136,7 @@ export const PriceListConfigModal = forwardRef(
           width: 100,
           backgroundColor: colors['lightTheme'].silverSand,
         }}
+        onBackAction={() => {}}
       >
         <BottomSheetView
           onLayout={handleContentLayout}
@@ -218,7 +219,10 @@ export const PriceListConfigModal = forwardRef(
               onChangeText={(text) => {
                 onChangeText(text);
               }}
-              onSendPriceList={onSendPriceList}
+              onSendPriceList={() => {
+                onSendPriceList?.();
+                setSelectedItem(undefined);
+              }}
               isEnabled={isEnabled}
               onValueChange={onValueChange}
               onDatePress={onDatePress}
