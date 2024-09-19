@@ -634,3 +634,69 @@ export interface SalesLeaderboardReportDownloadRequest {
     range: number;
   }[];
 }
+
+export interface InvoiceReport {
+  qty: any;
+  customerName: string;
+  docNumber: string;
+  invoiceId: string;
+  status: string;
+  invoiceDate: string;
+  totalValue: string;
+  inviteId: string;
+  sellerWorkspaceId: string;
+  dueDate: string;
+  orderNumber: string;
+  orderValue: string;
+  numberOfSKUs: number;
+  dispatchDocNumber: string;
+  dispatchDate: string;
+  paymentId: string;
+  amountPaid: string;
+}
+
+export interface InvoiceReportResponse {
+  data: InvoiceReport[];
+  totalInvoicesIssued: number;
+  totalInvoiceValue: number;
+  numberOfPaidInvoices: number;
+  numberOfUnpaidInvoices: number;
+  totalOutstandingAmount: number;
+  totalAmountPaid: number;
+  totalNumberOfSKUsAcrossAllOrders: number;
+  totalOverdueInvoices: number;
+  averageInvoiceValue: number;
+  totalRecords: number;
+  startRecord: number;
+  endRecord: number;
+  updatedAt: string;
+}
+export interface InvoiceReportRequest {
+  startDate: string;
+  endDate: string;
+  pageNo: number;
+  pageSize: number;
+  sellerWorkspaceId: string;
+  cfaId: string;
+  customerId: string;
+  searchKey: string;
+  filters: {
+    customerName: never[];
+    invoiceStatus: never[];
+    orderNumber: never[];
+    dueDate: never[];
+    dispatchDate: never[];
+    paymentStatus: never[];
+  };
+  orderBy: {
+    column: string;
+    order: string;
+    totalInvoicesIssued: number;
+    totalInvoiceValue: number;
+    numberOfPaidInvoices: number;
+    numberOfUnpaidInvoices: number;
+    totalOutstandingAmount: number;
+    totalAmountPaid: number;
+    totalNumberOfSKUsAcrossAllOrders: number;
+  }[];
+}
