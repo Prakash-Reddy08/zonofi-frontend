@@ -46,7 +46,7 @@ import { SmartFilterAccordion } from '../smart-filter-accordian/smart-filter-acc
 import { SmartFilterCheckListItem } from '../smart-filter-check-list-item/smart-filter-check-list-item';
 import { Z_SVGS } from '../assets';
 import { getConfigValue } from '@zonofi/common';
-import { Button } from '@mui/material';
+import { Button, OutlinedInput } from '@mui/material';
 import './smart-filter.scss';
 
 interface SmartFilterProps {
@@ -729,118 +729,53 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
 
   const storeFilterInputs = useAppSelector(getFilters);
 
-  const getBooleanInputItem = () => {
-    return booleanInputItemOptions?.map((key) => {
-      const inputitem = storeFilterInputs?.booleanInputItem?.[key];
-      return (
-        <View
-          style={{
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-          }}
-        >
-          <Text style={styles.paymentIncludeText}>{`${key}`}</Text>
-          <Switch
-            trackColor={{ false: '#767577', true: '#007AB2' }}
-            thumbColor={'#fff'}
-            onValueChange={(value) => {
-              dispatch(
-                updateBooleanInputItem({
-                  key: key,
-                  value: value,
-                })
-              );
-            }}
-            value={inputitem}
-          />
-        </View>
-      );
-    });
-  };
-
   const getListInputItem = () => {
     return (
       listInputItemOptions?.map((key) => {
         const inputitem = storeFilterInputs?.listInputItem?.[key] || [];
-        const searchInputItem = [];
-        // storeFilterInputs?.searchInputItem?.listInputItem?.[key] ||[];
-        const searchTerm = '';
-        // storeFilterInputs?.searchInputItem?.searchTerm;
 
         return {
           title: key?.includes('_') ? key.split('_')[1] : key,
           type: 'listinput',
-          contents:
-            !_.isEmpty(searchInputItem) || !_.isEmpty(inputitem) ? (
-              <>
-                {/* {!optionOnlyKeyList.includes(key) && inputitem?.length > 5 && (
-                  <SmartFilterSearchBar
-                    placeholder={`Search ${key} Name`}
-                    defaultValue={
-                      searchInputItem && searchInputItem?.length > 0
-                        ? searchTerm
-                        : ''
+          contents: (
+            <FlatList
+              data={inputitem}
+              // horizontal={true}
+              extraData={inputitem}
+              numColumns={optionNumOfColumnKeyList?.includes(key) ? 4 : 2}
+              // style={styles.listStyle}
+              renderItem={({ item }) => (
+                <SmartFilterCheckListItem
+                  key={listKey}
+                  eitherOr={item?.eitherOr || false}
+                  setSelectedValue={(id, value, isSelected) => {
+                    const newValue = inputitem?.map((item: any) => {
+                      return item?.eitherOr
+                        ? {
+                            ...item,
+                            selected: item.id === id ? !item.selected : false,
+                          }
+                        : {
+                            ...item,
+                            selected:
+                              item.id === id ? isSelected : item.selected,
+                          };
+                    });
+                    if (item.eitherOr) {
+                      setListKey(Math.random());
                     }
-                    containerStyles={{ width: '100%' }}
-                    setSearchTerm={(value) => {
-                      dispatch(
-                        updateSearchListInputItem({
-                          searchTerm: value,
-                          value: inputitem?.filter((x: { value: string }) =>
-                            x?.value
-                              ?.toLowerCase()
-                              ?.includes(value?.toLowerCase())
-                          ),
-                          key: key,
-                        })
-                      );
-                    }}
-                  />
-                )} */}
-                <FlatList
-                  data={inputitem}
-                  // horizontal={true}
-                  extraData={inputitem}
-                  numColumns={optionNumOfColumnKeyList?.includes(key) ? 4 : 2}
-                  // style={styles.listStyle}
-                  renderItem={({ item }) => (
-                    <SmartFilterCheckListItem
-                      key={listKey}
-                      eitherOr={item?.eitherOr || false}
-                      setSelectedValue={(id, value, isSelected) => {
-                        const newValue = inputitem?.map((item: any) => {
-                          return item?.eitherOr
-                            ? {
-                                ...item,
-                                selected:
-                                  item.id === id ? !item.selected : false,
-                              }
-                            : {
-                                ...item,
-                                selected:
-                                  item.id === id ? isSelected : item.selected,
-                              };
-                        });
-                        if (item.eitherOr) {
-                          setListKey(Math.random());
-                        }
-                        dispatch(
-                          updateListInputItem({
-                            value: newValue,
-                            key: key,
-                          })
-                        );
-                      }}
-                      listItem={item}
-                      containerStyle={{
-                        flex: 1,
-                      }}
-                    />
-                  )}
+                    dispatch(
+                      updateListInputItem({
+                        value: newValue,
+                        key: key,
+                      })
+                    );
+                  }}
+                  listItem={item}
                 />
-              </>
-            ) : null,
+              )}
+            />
+          ),
         };
       }) || []
     );
@@ -853,98 +788,29 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
           title: key,
           type: 'stringinput',
           contents: (
-            <View
-              style={[
-                styles.inputBox,
-                {
-                  borderColor: theme.enableEdit ? '#3e414a' : '#cdd7fa',
-                  width: '100%',
-                },
-              ]}
-            >
-              <TextInput
-                value={storeFilterInputs.stringInputItem?.[key] ?? ''}
-                onChangeText={(text) => {
-                  if (textInputValidate(text).success) {
-                    dispatch(
-                      updateStringInputItems({
-                        key: key,
-                        value: text,
-                      })
-                    );
-                  }
-                }}
-                style={[
-                  styles.lightText,
-                  { color: theme.text.primary, width: '100%' },
-                ]}
-              />
-            </View>
-          ),
-        };
-      }) || []
-    );
-  };
-
-  const getArithmaticInputItem = () => {
-    return (
-      arithmeticInputItemOptions?.map((key) => {
-        const inputitem = storeFilterInputs?.arithmeticOperatorInputItem?.[key];
-        return {
-          title: key,
-          type: 'arithmaticinput',
-          contents: (
-            <>
-              <Picker
-                selectedValue={inputitem?.operator}
-                onValueChange={(itemValue: Operator) => {
+            <OutlinedInput
+              id={`${key}-string-filter`}
+              sx={{
+                ...theme.fontConfig.regular,
+                color: theme.text.primary,
+                fontSize: '12px',
+                padding: '10px',
+                margin: '5px 0',
+                '& .MuiOutlinedInput-input': { padding: 0 },
+              }}
+              fullWidth
+              value={storeFilterInputs.stringInputItem?.[key] ?? ''}
+              onChange={(event) => {
+                const text = event.target.value;
+                if (textInputValidate(text).success) {
                   dispatch(
-                    updateOperationInputItem({
+                    updateStringInputItems({
                       key: key,
-                      value: inputitem?.value || 0,
-                      operator: itemValue,
+                      value: text,
                     })
                   );
-                }}
-                mode="dropdown"
-                style={styles.dropDownStyle}
-              >
-                <Picker.Item label="less than" value={'lt'} />
-                <Picker.Item label="equal to" value={'eq'} />
-                <Picker.Item label="greater than" value={'gt'} />
-              </Picker>
-              <View
-                style={[
-                  styles.inputBox,
-                  { backgroundColor: theme.filter.input },
-                ]}
-              >
-                <Text style={styles.lightText}>{`₹ `}</Text>
-                <TextInput
-                  value={inputitem?.value?.toString()}
-                  onChangeText={(text) => {
-                    if (textInputValidate(text).success) {
-                      const value = parseFloat(text.replace(/[^0-9.]+/g, ''));
-                      dispatch(
-                        updateOperationInputItem({
-                          key: key,
-                          value: value,
-                          operator: inputitem?.operator,
-                        })
-                      );
-                    }
-                  }}
-                  style={styles.lightText}
-                />
-              </View>
-            </>
-          ),
-          icon: (
-            <Icon
-              type="material-community"
-              name={'progress-clock'}
-              size={20}
-              style={{ paddingHorizontal: 5 }}
+                }
+              }}
             />
           ),
         };
@@ -957,9 +823,8 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
     const listArray = getListInputItem()?.filter(
       (item) => !_.isNull(item?.contents)
     );
-    const operationArray = getArithmaticInputItem();
-    return [...stringArray, ...listArray, ...operationArray].length > 0
-      ? [...stringArray, ...listArray, ...operationArray]
+    return [...stringArray, ...listArray].length > 0
+      ? [...stringArray, ...listArray]
       : [];
   };
 
@@ -1052,74 +917,3 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
     </div>
   );
 };
-
-const styles = StyleSheet.create({
-  filterButton: {
-    borderRadius: 6,
-    borderWidth: 1,
-  },
-  lightText: {
-    fontSize: 12,
-    fontFamily: 'Fira Sans',
-  },
-  lightTextGrey: {
-    fontSize: 12,
-    fontFamily: 'Fira Sans',
-    color: colors.manatee.color,
-  },
-  container: {
-    borderRadius: 6,
-    borderWidth: 1,
-    width: 400,
-    borderStyle: 'solid',
-    shadowColor: '#0000000A',
-    shadowOffset: { width: 0, height: 0 },
-    shadowRadius: 20,
-    padding: 10,
-    paddingBottom: 12,
-  },
-  semiBoldText: {
-    fontSize: 12,
-    fontWeight: '600',
-    letterSpacing: 1,
-  },
-  paymentIncludeText: {
-    fontSize: 12,
-    fontFamily: 'Fira Sans',
-    color: colors.manatee.color,
-    fontWeight: '300',
-    paddingTop: 10,
-    paddingBottom: 10,
-  },
-  inputBox: {
-    borderColor: '#ECF2F7',
-    width: '50%',
-    borderRadius: 4,
-    borderWidth: 0.5,
-    padding: 10,
-    marginBottom: 10,
-    flexDirection: 'row',
-  },
-  dropDownStyle: {
-    backgroundColor: '#373941',
-    borderRadius: 4,
-    padding: 10,
-    marginBottom: 10,
-    color: colors.white.color,
-  },
-  listStyle: {
-    maxHeight: 125,
-    flexWrap: 'wrap',
-  },
-  button: {
-    height: 35,
-    borderRadius: 4,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  buttonText: {
-    color: '#fff',
-    fontSize: 14,
-  },
-});
