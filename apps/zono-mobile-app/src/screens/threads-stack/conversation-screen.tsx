@@ -30,8 +30,8 @@ import { ThreadsStackNavProps } from '../../navigation';
 import React, { useEffect } from 'react';
 
 export const ConversationScreen: React.FC<
-  ThreadsStackNavProps<'ConversationScreen'>
-> = ({ navigation }) => {
+  ThreadsStackNavProps<'ConversationScreen' | 'IssueThreadScreen'>
+> = ({ navigation, route }) => {
   const ref = React.useRef<ConversationModalRef>(null);
 
   // Hooks
@@ -51,7 +51,6 @@ export const ConversationScreen: React.FC<
   // Derived State
   const isDistributor = loggedInUser === InviteUserType.DISTRIBUTOR;
   const isCustomerThread = type === ChannelTypeEnum.CUSTOMERTHREAD;
-
   const onCloseModal = () => {
     dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
     dispatch(updateShowLoader(false));
@@ -169,10 +168,14 @@ export const ConversationScreen: React.FC<
         })
       );
     }
-    dispatch(updateCurrentChannel(''));
     dispatch(closeChatActionDrawer());
-    // @ts-ignore
-    navigation.navigate(ZONOAPPROUTES.THREAD_SCREEN);
+    if (route.name === ZONOAPPROUTES.ISSUE_THREAD_SCREEN) {
+      navigation.goBack();
+    } else {
+      dispatch(updateCurrentChannel(''));
+      // @ts-ignore
+      navigation.navigate(ZONOAPPROUTES.THREAD_SCREEN);
+    }
   };
 
   return (
@@ -185,6 +188,7 @@ export const ConversationScreen: React.FC<
         }}
         onGoBack={onGoBack}
         navigateToIssueThread={(threadId) =>
+          // @ts-ignore
           navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
             screen: ZONOAPPROUTES.ISSUE_THREAD_SCREEN,
             params: {
@@ -192,6 +196,7 @@ export const ConversationScreen: React.FC<
             },
           })
         }
+        issueThreadId={route.params?.id}
       />
       <ConversationModalGroup
         ref={ref}

@@ -32,6 +32,7 @@ const colorsCommon = {
   cloudedPearl: '#F1F2F4',
   azureishWhite: '#DEF8ED',
   sereneBlue: '#DCF0FB',
+  black: '#000000',
 };
 
 export const colors = {

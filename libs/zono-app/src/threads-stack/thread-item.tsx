@@ -64,14 +64,14 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
       //@ts-ignore
       navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
         screen: ZONOAPPROUTES.ISSUE_THREAD_SCREEN,
+        params: {
+          id: data?.id,
+        },
       });
     } else {
       //@ts-ignore
       navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
         screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
-        params: {
-          id: data?.id,
-        },
       });
     }
     setIsloading(false);
