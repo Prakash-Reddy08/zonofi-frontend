@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   PriceProductListItem,
+  clearProductId,
   dispatch,
   getCurrentChannel,
   getExpiryDate,
@@ -9,6 +10,7 @@ import {
   getUserData,
   getWorkspaceId,
   removeNewPriceData,
+  store,
   updateExpiryDate,
   updateNewPriceData,
   updateShowLoader,
@@ -39,7 +41,7 @@ export const usePriceList = (props: usePriceListProps) => {
   const inputRef = useRef<AnimatedTextInputRef>(null);
 
   // Selectors
-  const channel = useAppSelector(getCurrentChannel);
+  const channel = getCurrentChannel(store.getState());
   const workspaceId = useAppSelector(getWorkspaceId);
   const priceListSearchData = useAppSelector(getPriceListSearchData);
   const newPricesListData = useAppSelector(getNewPricesListData);
@@ -66,7 +68,7 @@ export const usePriceList = (props: usePriceListProps) => {
       customerId: channel?.customerId || '',
       sellerWorkspaceId: channel?.sellerWorkspaceId || workspaceId,
     });
-  }, [channel, workspaceId, searchPriceListAPI]);
+  }, [channel]);
 
   useEffect(() => {
     if (priceListSearchData?.products?.length > 0) {
@@ -101,7 +103,7 @@ export const usePriceList = (props: usePriceListProps) => {
   // Callbacks
   const onBackPress = () => {
     dispatch(removeNewPriceData());
-
+    dispatch(clearProductId());
     if (navigation.canGoBack()) {
       navigation.goBack();
       return true;
@@ -212,6 +214,7 @@ export const usePriceList = (props: usePriceListProps) => {
 
   const onBack = () => {
     dispatch(removeNewPriceData());
+    dispatch(clearProductId());
     navigation.canGoBack() && navigation.goBack();
   };
 
