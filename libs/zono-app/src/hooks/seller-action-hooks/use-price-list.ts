@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BackHandler } from 'react-native';
 import {
-  PriceListState,
+  PriceListMobileState,
   PriceProductListItem,
   clearPriceListSearchData,
   clearProductId,
@@ -37,7 +37,9 @@ interface usePriceListProps {
     date?: Date;
     open: boolean;
   };
-  setPriceListStates: React.Dispatch<React.SetStateAction<PriceListState>>;
+  setPriceListStates: React.Dispatch<
+    React.SetStateAction<PriceListMobileState>
+  >;
 }
 
 export const usePriceList = (props: usePriceListProps) => {
