@@ -8,9 +8,9 @@ export const orderDetailsReportConfig: Record<
         name: 'Order Number',
         // sortField: 'orderdate',
     },
-    createdDate: {
-        name: 'Created Date',
-        sortField: 'date',
+    orderDate: {
+        name: 'Ordered Date',
+        sortField: 'orderDate',
     },
     cfaName: {
         name: 'CFA Name',
@@ -31,5 +31,6 @@ export const orderDetailsReportConfig: Record<
     totalOrderValue: {
        name: 'Total Order Value',
        sortField: 'netordervalue',
+       alignment: 'flex-end',
     }
 };
