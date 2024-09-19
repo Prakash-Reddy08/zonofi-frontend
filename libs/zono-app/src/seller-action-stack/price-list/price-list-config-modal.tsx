@@ -78,6 +78,13 @@ interface PriceListConfigModalProps {
   onSelectInstruction: () => void;
   modalType: string;
   onDone: (item: InstructionsOptions) => void;
+  isEnabled: boolean;
+  onValueChange: () => void;
+  onDatePress: () => void;
+  date: Date | undefined;
+  onDismissSingle: () => void;
+  onConfirmSingle: (params:any) => void;
+  visible: boolean;
 }
 
 export const PriceListConfigModal = forwardRef(
@@ -91,6 +98,13 @@ export const PriceListConfigModal = forwardRef(
       onSelectInstruction,
       modalType,
       onDone,
+      isEnabled,
+      onValueChange,
+      onDatePress,
+      date,
+      onDismissSingle,
+      onConfirmSingle,
+      visible,
     } = props;
 
     const insets = useSafeAreaInsets();
@@ -197,6 +211,13 @@ export const PriceListConfigModal = forwardRef(
                 onChangeText(text);
               }}
               onSendPriceList={onSendPriceList}
+              isEnabled={isEnabled}
+              onValueChange={onValueChange}
+              onDatePress={onDatePress}
+              date={date}
+              onDismissSingle={onDismissSingle}
+              onConfirmSingle={onConfirmSingle}
+              visible={visible}
             />
           ) : (
             <FlatList

@@ -4,38 +4,44 @@ import { DatePickerModal } from 'react-native-paper-dates';
 import moment from 'moment';
 import Icon from 'react-native-easy-icon';
 import { isUndefined } from 'lodash';
-import { usePriceList } from '../../hooks';
 import { colors, globalStyles } from '../../styles';
 import { AnimatedTextInput, GradientButton, Switch, Text } from '../../common';
 import { ACTUAL_WIDTH, Strings } from '../../constants';
 import { SVGS } from '../../assets';
+import { useRef } from 'react';
+import { AnimatedTextInputRef } from '../../types';
 
 interface PriceInstructionComponentProps {
   onSelectInstruction: () => void;
   inputValue: string;
   onChangeText: (text: string) => void;
   onSendPriceList: () => void;
+  isEnabled: boolean;
+  onValueChange: () => void;
+  onDatePress: () => void;
+  date: Date | undefined;
+  onDismissSingle: () => void;
+  onConfirmSingle: (params: any) => void;
+  visible: boolean;
 }
 
 export const PriceInstructionComponent: React.FC<
   PriceInstructionComponentProps
-> = ({ onSelectInstruction, inputValue, onChangeText, onSendPriceList }) => {
+> = ({
+  onSelectInstruction,
+  inputValue,
+  onChangeText,
+  onSendPriceList,
+  isEnabled,
+  onValueChange,
+  onDatePress,
+  date,
+  onDismissSingle,
+  onConfirmSingle,
+  visible: open,
+}) => {
   const showLoader = useAppSelector(getShowLoader);
-
-  const {
-    date,
-    isEnabled,
-    onValueChange,
-    onDatePress,
-    open,
-    onDismissSingle,
-    onConfirmSingle,
-    inputRef,
-  } = usePriceList({
-    inputValue,
-    onSuccess: () => {},
-    onError: () => {},
-  });
+  const inputRef = useRef<AnimatedTextInputRef>(null);
 
   return (
     <View style={[globalStyles.p16]}>
