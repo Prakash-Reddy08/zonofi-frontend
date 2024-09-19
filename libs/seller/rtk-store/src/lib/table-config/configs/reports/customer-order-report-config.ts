@@ -3,7 +3,7 @@ import { ColumnConfig, CfaReportsColumnKey } from '../../model';
 export const customerOrderReportConfig: Record<CfaReportsColumnKey, ColumnConfig> = {
   orderDate: {
     name: 'Date',
-    sortField: 'date',
+    sortField: 'orderDate',
   },
   tags: {
     name: 'Tags',

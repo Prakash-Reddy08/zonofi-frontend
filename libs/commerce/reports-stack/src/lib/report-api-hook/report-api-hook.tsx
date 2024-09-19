@@ -422,7 +422,9 @@ export function useReportsApiHook(
           {
             title: 'Total Orders Amount',
             value: reportSummaryCurrencyValue(
-              reportResponse?.data?.totalOrderValue,
+              reportResponse?.data?.totalOrderValue
+                ? Number(reportResponse?.data?.totalOrderValue) / 100
+                : 0,
               'Total Orders Amount'
             ),
             percentage:
@@ -469,7 +471,7 @@ export function useReportsApiHook(
           },
           {
             title: 'Total Order Value',
-            value: renderAmountWithInfo(
+            value: reportSummaryCurrencyValue(
               salesLeaderboardResponse?.data?.totalOrderValue
                 ? Number(salesLeaderboardResponse?.data?.totalOrderValue) / 100
                 : 0,
@@ -495,7 +497,11 @@ export function useReportsApiHook(
           {
             title: 'Total Order Value',
             value: reportSummaryCurrencyValue(
-              customerPerformanceReportResponse?.data?.totalOrderValue,
+              customerPerformanceReportResponse?.data?.totalOrderValue
+                ? Number(
+                    customerPerformanceReportResponse?.data?.totalOrderValue
+                  ) / 100
+                : 0,
               'Total Order Amount'
             ),
           },
@@ -509,14 +515,22 @@ export function useReportsApiHook(
           {
             title: 'Total Invoices Value',
             value: reportSummaryCurrencyValue(
-              customerPerformanceReportResponse?.data?.totalInvoiceValue,
+              customerPerformanceReportResponse?.data?.totalInvoiceValue
+                ? Number(
+                    customerPerformanceReportResponse?.data?.totalInvoiceValue
+                  ) / 100
+                : 0,
               'Total Invoices Value'
             ),
           },
           {
             title: 'Total Outstanding',
             value: reportSummaryCurrencyValue(
-              customerPerformanceReportResponse?.data?.totalOutStanding,
+              customerPerformanceReportResponse?.data?.totalOutStanding
+                ? Number(
+                    customerPerformanceReportResponse?.data?.totalOutStanding
+                  ) / 100
+                : 0,
               'Total Outstanding'
             ),
           },
@@ -581,10 +595,11 @@ export function useReportsApiHook(
           },
           {
             title: 'Total Order Value',
-            value:
-              getFormattedAmount(
-                Number(salesLeaderboardResponse?.data?.totalOrderValue) / 100
-              ) ?? 0,
+            value: getFormattedAmount(
+              salesLeaderboardResponse?.data?.totalOrderValue
+                ? Number(salesLeaderboardResponse?.data?.totalOrderValue) / 100
+                : 0
+            ),
             color: colors.middleGreen.color,
           },
         ];
