@@ -14,6 +14,7 @@ import { ACTUAL_WIDTH, conversationStyles } from '../styles';
 export const ChatHeader: React.FC<ChatHeaderProps> = ({
   onGoBack,
   onOpenDetails,
+  onCartPress,
 }) => {
   const { channelName, channelMembersCount, locked } =
     useGetCurrentChannelData();
@@ -40,8 +41,11 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
         </View>
       </View>
       <View style={[conversationStyles.flexRowAlCenter]}>
+        <TouchableOpacity onPress={onCartPress}>
+          <ChatSVGS.CartIcon />
+        </TouchableOpacity>
         <TouchableOpacity onPress={onOpenDetails}>
-          <ChatSVGS.InfoIcon color={theme.text.primary} />
+          <ChatSVGS.InfoIcon />
         </TouchableOpacity>
       </View>
     </View>
