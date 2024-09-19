@@ -7,12 +7,19 @@ import {
   MmemberViewInfoScreen,
   ThreadDetails,
   ThreadSearchScreen,
-  ConversationScreen,
-  IssueThreadScreen,
+  ConversationScreen as Conversation,
 } from '../screens';
 
 const Stack = createNativeStackNavigator<ThreadsStackParamList>();
 type ThreadsStackProps = {};
+
+const ConversationScreen = (props: any) => {
+  return <Conversation key={'conversation'} {...props} />;
+};
+
+const IssueThreadScreen = (props: any) => {
+  return <Conversation key={'issuethread'} {...props} />;
+};
 
 export const ThreadsStack: React.FC<ThreadsStackProps> = () => {
   return (

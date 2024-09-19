@@ -53,7 +53,8 @@ const SelecteOrder = (props: SelecteOrderProps) => {
       target: { value },
     } = event;
     onChange(parseInt(value));
-    const option = optionList.filter((item)=>(item.id === parseInt(value)))[0].name || ''
+    const option =
+      optionList.filter((item) => item.id === parseInt(value))[0].name || '';
     setPersonName(option);
   };
 
@@ -89,7 +90,7 @@ const SelecteOrder = (props: SelecteOrderProps) => {
         value={selectedOption}
         onChange={(e) => handleChange(e)}
         onOpen={() => {
-          onOpenDropDown && onOpenDropDown();
+          optionList.length === 0 && onOpenDropDown && onOpenDropDown();
         }}
         input={
           <OutlinedInput
