@@ -18,7 +18,7 @@ export interface Thread {
   messageId: string;
   workspaceId: string;
   companyName: string;
-  customerId?: string | null;
+  customerId?: string;
   folderId?: string;
   id: string;
   createdAt: string;
