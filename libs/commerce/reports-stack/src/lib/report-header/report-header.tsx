@@ -60,6 +60,7 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
     openWeekList,
     setOpenWeekList,
     selectedDate,
+    isDownloading,
   } = useReportDownloadHook({
     dateSelectionRange,
     reportType,
@@ -67,6 +68,7 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
     sortBy,
     pageSize,
   });
+
   const renderDropDown = (data: ReportDropDownProps) => {
     return (
       <CustomPopUp
@@ -176,7 +178,7 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
               color: '#FFFFFF',
             }}
           >
-            Download
+            {isDownloading ? 'Please Wait...' : 'Download'}
           </span>
         </button>
       </div>

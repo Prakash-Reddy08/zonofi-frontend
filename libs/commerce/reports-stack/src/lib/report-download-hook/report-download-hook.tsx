@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   DateSelectionRange,
   ListInputItemOptions,
@@ -10,6 +10,7 @@ import {
   useOrderSummaryReportDownloadMutation,
   getAppliedFilters,
   useSalesLeaderboardReportDownloadMutation,
+  useCustomerPerformanceReportDownloadMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   CFAReportsDateSelectionOptionsArray,
@@ -35,6 +36,7 @@ interface ReportDownloadHookReturnInterface {
   openWeekList: boolean;
   setOpenWeekList: React.Dispatch<React.SetStateAction<boolean>>;
   selectedDate: SelectedDate;
+  isDownloading: boolean;
 }
 
 interface SelectedDate {
@@ -73,6 +75,10 @@ export function useReportDownloadHook(
     salesLeaderboardReportDownload,
     SalesLeaderboardReportDownloadResponse,
   ] = useSalesLeaderboardReportDownloadMutation();
+  const [
+    customerPerformanceReportDownload,
+    customerPerformanceReportDownloadResponse,
+  ] = useCustomerPerformanceReportDownloadMutation();
 
   const downlaodCsv = (data: string, fileName: string) => {
     const blob = new Blob([data], {
@@ -108,7 +114,7 @@ export function useReportDownloadHook(
     document.body.removeChild(link);
   };
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (downloadCfaReportsResponse?.status === 'fulfilled') {
       downlaodCsv(
         downloadCfaReportsResponse?.data,
@@ -117,7 +123,7 @@ export function useReportDownloadHook(
     }
   }, [downloadCfaReportsResponse]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (
       OrderReportDownloadResponse?.data &&
       OrderReportDownloadResponse?.isSuccess
@@ -137,6 +143,18 @@ export function useReportDownloadHook(
       );
     }
   }, [SalesLeaderboardReportDownloadResponse]);
+
+  useEffect(() => {
+    if (
+      customerPerformanceReportDownloadResponse?.data &&
+      customerPerformanceReportDownloadResponse?.isSuccess
+    ) {
+      downloadPdf(
+        customerPerformanceReportDownloadResponse?.data,
+        'customer_performance_report'
+      );
+    }
+  }, [customerPerformanceReportDownloadResponse]);
 
   const getFetchDownloadApi = () => {
     const commomParams = {
@@ -181,14 +199,18 @@ export function useReportDownloadHook(
           ],
           filters: [{ range: pageSize }],
         });
-
+        break;
+      case ReportType.CUSTOMER_PERFORMANCE_REPORT:
+        customerPerformanceReportDownload({
+          ...commomParams,
+        });
         break;
       default:
         break;
     }
   };
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (!(DateFilter.CUSTOM_DATE === selectedDate.label)) {
       dateSelectionRange.setDateSelectionRange(selectedDate.dateTime);
     }
@@ -209,6 +231,20 @@ export function useReportDownloadHook(
     }
   };
 
+  const isDownloading = useMemo(() => {
+    return (
+      downloadCfaReportsResponse?.isLoading ||
+      OrderReportDownloadResponse?.isLoading ||
+      SalesLeaderboardReportDownloadResponse?.isLoading ||
+      customerPerformanceReportDownloadResponse?.isLoading
+    );
+  }, [
+    downloadCfaReportsResponse,
+    OrderReportDownloadResponse,
+    SalesLeaderboardReportDownloadResponse,
+    customerPerformanceReportDownloadResponse,
+  ]);
+
   return {
     popup,
     setPopup,
@@ -219,5 +255,6 @@ export function useReportDownloadHook(
     openWeekList,
     setOpenWeekList,
     selectedDate,
+    isDownloading,
   };
 }

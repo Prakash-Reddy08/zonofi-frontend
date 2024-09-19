@@ -7,11 +7,13 @@ import {
   useAppSelector,
   ColumnConfig,
   useSalesLeaderboardReportMutation,
+  useTopCustomersByOrderValueMutation,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, TogglePopUp, colors, globalStyles } from '@zonofi/shared';
 import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
 import { ReportType } from '../../model';
 import { MutationTrigger } from '@reduxjs/toolkit/dist/query/react/buildHooks';
+import { reportSummaryCurrencyValue } from '../report-summary-currency-value/report-summary-currency-value';
 
 interface SummaryData {
   title: string;
@@ -88,6 +90,17 @@ export function useReportsApiHook(
   const [salesLeaderboardEnterReq, salesLeaderboardEnterResponse] =
     useSalesLeaderboardReportMutation();
 
+  const [customerPerformanceReportReq, customerPerformanceReportResponse] =
+    useTopCustomersByOrderValueMutation();
+  const [
+    customerPerformanceReportSearchReq,
+    customerPerformanceReportSearchResponse,
+  ] = useTopCustomersByOrderValueMutation();
+  const [
+    customerPerformanceReportEnterReq,
+    customerPerformanceReportEnterResponse,
+  ] = useTopCustomersByOrderValueMutation();
+
   function createReportApiWrapper(
     apiHook: MutationTrigger<any>
   ): (req: reportApiReqObject) => void {
@@ -96,6 +109,13 @@ export function useReportsApiHook(
       apiHook(req);
     };
   }
+
+  const convertToNumber = (val: string | undefined) => {
+    if (Number(val)) {
+      return Number(val);
+    }
+    return 0;
+  };
 
   const getApiResponseData = (
     searchResponse: any,
@@ -131,7 +151,11 @@ export function useReportsApiHook(
       reportEnterApi: createReportApiWrapper(salesLeaderboardEnterReq),
     },
     [ReportType.CUSTOMER_PERFORMANCE_REPORT]: {
-      ...cfaCustomerReports,
+      reportApi: createReportApiWrapper(customerPerformanceReportReq),
+      reportSearchApi: createReportApiWrapper(
+        customerPerformanceReportSearchReq
+      ),
+      reportEnterApi: createReportApiWrapper(customerPerformanceReportEnterReq),
     },
     [ReportType.PRODUCT_PERFORMANCE_REPORT]: {
       ...cfaCustomerReports,
@@ -192,9 +216,9 @@ export function useReportsApiHook(
       salesLeaderboardResponse
     ),
     [ReportType.CUSTOMER_PERFORMANCE_REPORT]: getApiResponseData(
-      reportSearchResponse,
-      reportEnterResponse,
-      reportResponse
+      customerPerformanceReportSearchResponse,
+      customerPerformanceReportEnterResponse,
+      customerPerformanceReportResponse
     ),
     [ReportType.PRODUCT_PERFORMANCE_REPORT]: getApiResponseData(
       reportSearchResponse,
@@ -217,6 +241,12 @@ export function useReportsApiHook(
           isSearchLoading: orderReportSearchResponse?.isLoading,
           isEnterLoading: orderReportEnterResponse?.isLoading,
           isDataLoading: orderReportResponse?.isLoading,
+        };
+      case ReportType.CUSTOMER_PERFORMANCE_REPORT:
+        return {
+          isSearchLoading: customerPerformanceReportSearchResponse?.isLoading,
+          isEnterLoading: customerPerformanceReportEnterResponse?.isLoading,
+          isDataLoading: customerPerformanceReportResponse?.isLoading,
         };
       case ReportType.SALES_LEADERBOARD_REPORT:
         return {
@@ -247,6 +277,14 @@ export function useReportsApiHook(
           startRecord: orderReportResponse?.data?.startRecord ?? 0,
           endRecord: orderReportResponse?.data?.endRecord ?? 20,
           totalRecords: orderReportResponse?.data?.totalRecords ?? 0,
+        };
+      case ReportType.CUSTOMER_PERFORMANCE_REPORT:
+        return {
+          startRecord:
+            customerPerformanceReportResponse?.data?.startRecord ?? 0,
+          endRecord: customerPerformanceReportResponse?.data?.endRecord ?? 20,
+          totalRecords:
+            customerPerformanceReportResponse?.data?.totalRecords ?? 0,
         };
       case ReportType.SALES_LEADERBOARD_REPORT:
         return {
@@ -294,6 +332,8 @@ export function useReportsApiHook(
         return reportResponse?.data?.lastUpdatedAt ?? '';
       case ReportType.ORDER_REPORT:
         return orderReportResponse?.data?.lastUpdatedAt ?? '';
+      case ReportType.CUSTOMER_PERFORMANCE_REPORT:
+        return customerPerformanceReportResponse?.data?.updatedAt ?? '';
       case ReportType.SALES_LEADERBOARD_REPORT:
         return salesLeaderboardResponse?.data?.updatedAt ?? '';
       default:
@@ -347,34 +387,9 @@ export function useReportsApiHook(
           },
           {
             title: 'Total Orders Amount',
-            value: (
-              <div
-                style={{
-                  ...globalStyles.flexRowAlCenter,
-                  ...globalStyles.displayFlex,
-                }}
-              >
-                <div
-                  style={{
-                    ...theme.fontConfig.semiBold,
-                    ...globalStyles.font20,
-                  }}
-                >
-                  {getCalculatedAmount(
-                    reportResponse?.data?.totalOrderValue
-                      ? reportResponse?.data?.totalOrderValue?.toString()
-                      : '0'
-                  )}
-                </div>
-                <TogglePopUp
-                  heading={'Total Orders Amount'}
-                  value={
-                    getFormattedAmount(
-                      Number(reportResponse?.data?.totalOrderValue) / 100
-                    ) ?? '0'
-                  }
-                />
-              </div>
+            value: reportSummaryCurrencyValue(
+              reportResponse?.data?.totalOrderValue,
+              'Total Orders Amount'
             ),
             percentage:
               reportResponse?.data?.percentTotalOrderValueIncrease ?? 0,
@@ -433,28 +448,38 @@ export function useReportsApiHook(
         return [
           {
             title: 'Total Orders',
-            value: 1000,
-            percentage: 0,
+            value:
+              convertToNumber(
+                customerPerformanceReportResponse?.data?.totalNumberOfOrders
+              ) ?? 0,
           },
           {
             title: 'Total Order Value',
-            value: 1000,
-            percentage: 0,
+            value: reportSummaryCurrencyValue(
+              customerPerformanceReportResponse?.data?.totalOrderValue,
+              'Total Order Amount'
+            ),
           },
           {
             title: 'Total Invoices',
-            value: 1000,
-            percentage: 0,
+            value:
+              convertToNumber(
+                customerPerformanceReportResponse?.data?.totalNumberOfInvoices
+              ) ?? 0,
           },
           {
             title: 'Total Invoices Value',
-            value: 1000,
-            percentage: 0,
+            value: reportSummaryCurrencyValue(
+              customerPerformanceReportResponse?.data?.totalInvoiceValue,
+              'Total Invoices Value'
+            ),
           },
           {
             title: 'Total Outstanding',
-            value: 1000,
-            percentage: 0,
+            value: reportSummaryCurrencyValue(
+              customerPerformanceReportResponse?.data?.totalOutStanding,
+              'Total Outstanding'
+            ),
           },
         ];
       case ReportType.PRODUCT_PERFORMANCE_REPORT:
