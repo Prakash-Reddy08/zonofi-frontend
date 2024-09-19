@@ -94,7 +94,7 @@ export interface PriceListRequest {
 export interface PriceListSearchRequest {
   sellerWorkspaceId: string;
   workspaceId?: string;
-
+  
   customerId: string;
   productVariantIds?: string[];
 }

@@ -84,6 +84,8 @@ export const ThreadsListLeftContainer: React.FC<{
 
   const isTagsApplied = selectedIds?.some((x: any) => orderTags?.includes(x));
   const isTeamMemberApplied = selectedIds?.some((x) => isUUID(x));
+  const isTransactionFilterApplied =
+    selectedIds?.length > 0 && !isTagsApplied && !isTeamMemberApplied;
 
   const issueThreadArchivedCount = useMemo(
     () =>
@@ -93,7 +95,12 @@ export const ThreadsListLeftContainer: React.FC<{
     [allThreads]
   );
 
-  const appliedFiltersCount = isTagsApplied && isTeamMemberApplied ? 2 : 1;
+  const appliedFiltersCount = [
+    isTagsApplied,
+    isTeamMemberApplied,
+    isTransactionFilterApplied,
+  ].filter(Boolean).length;
+
   return (
     <div
       style={{
@@ -110,7 +117,7 @@ export const ThreadsListLeftContainer: React.FC<{
         orderTags={orderTags}
       />
       <ThreadsTabNavigator />
-      {selectedIds?.length > 0 && (isTagsApplied || isTeamMemberApplied) && (
+      {selectedIds?.length > 0 && appliedFiltersCount > 0 && (
         <ThreadSidePanelClearFilter
           numOfFilters={appliedFiltersCount}
           clearFilters={() => {
