@@ -42,9 +42,9 @@ export const PriceListSearchScreen: React.FC<
     handleEndReached,
     handlePresentModalPress,
     onItemPress,
-    onBack,
     onButtonPress,
     addProductsToPriceListAPIResponse,
+    onBackPress,
   } = usePriceListSearch();
 
   return (
@@ -57,7 +57,7 @@ export const PriceListSearchScreen: React.FC<
     >
       <TopHeader
         headerText={Strings.PRODUCT_CATALOGUE}
-        onGoBack={onBack}
+        onGoBack={onBackPress}
         subHeaderText={`Send Prices List/… /${channel.channelName}`}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.7}
         truncateText={false}

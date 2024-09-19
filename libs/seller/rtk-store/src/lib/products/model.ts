@@ -771,3 +771,11 @@ export interface PriceProductListItem {
   sku?: string;
   oldPtr?: number;
 }
+
+export type PriceListMobileState = {
+  inputValue: string;
+  isEnabled: boolean;
+  modalType: string;
+  date: Date | undefined;
+  open: boolean;
+};
