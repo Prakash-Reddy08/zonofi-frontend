@@ -725,6 +725,7 @@ export interface InvoiceParsedDataResponse {
 }
 
 export interface createDispatchNoteReq {
+  inviteId: string;
   workspaceId: string;
   dispatchDocNumber: string;
   dispatchDate: string;
@@ -741,4 +742,30 @@ export interface createDispatchNoteReq {
   orderIds?: number[];
   invoiceIds?: string[];
   deliveryDate?: string;
+}
+export interface createDispatchNoteResponse {
+  '0': N0;
+  statusCode: number;
+  responseStatus: string;
+}
+
+export interface N0 {
+  dispatchDocNumber: string;
+  dispatchDate: string;
+  numOfBoxes: string;
+  totalWeightINKg: string;
+  transporterName: string;
+  vehicleNumber: string;
+  driverName: string;
+  driverPhone: string;
+  destinationCity: string;
+  destinationZipCode: string;
+  destinationAddress: string;
+  termsOfDelivery: string;
+  orderId: number;
+  invoiceId: number;
+  deliveryDate: string;
+  id: string;
+  createdDate: string;
+  updatedDate: string;
 }

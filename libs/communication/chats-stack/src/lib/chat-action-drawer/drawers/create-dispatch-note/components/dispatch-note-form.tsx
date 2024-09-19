@@ -8,10 +8,13 @@ import { DispatchNoteState } from '../create-dispatch-note';
 import { Button } from '@mui/material';
 import { ThemeContext } from '@zonofi/shared';
 import {
+  getCurrentChannel,
   getWorkspaceId,
   useAppSelector,
   useCreateDispatchNoteMutation,
+  useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/seller-rtk-store';
+import { DispatchNoteEnum } from '@zonofi/common';
 
 interface DispatchNoteFormProps {
   dispatchNoteData: DispatchNoteState;
@@ -20,22 +23,26 @@ interface DispatchNoteFormProps {
 }
 
 const DispatchNoteForm = (props: DispatchNoteFormProps) => {
-  const { dispatchNoteData, onCloseActionDrawer } = props;
+  const { dispatchNoteData, onCloseActionDrawer, onChange } = props;
   const { theme } = useContext(ThemeContext);
+  const currentChannel = useAppSelector(getCurrentChannel);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [buttonDisabled, setButtonDisabled] = useState(false);
+  const [uploadDocument] = useUploadWorkspaceDocumentsMutation();
 
   useEffect(() => {
     setButtonDisabled(
-      dispatchNoteData.awbLrDocketNumber.trim() === '' ||
+      dispatchNoteData?.awbLrDocketNumber?.trim() === '' ||
         dispatchNoteData.dispatchDate === ''
     );
   }, [dispatchNoteData.awbLrDocketNumber, dispatchNoteData.dispatchDate]);
 
-  const [createDispatchNote] = useCreateDispatchNoteMutation();
+  const [createDispatchNote, createDispatchNoteRes] =
+    useCreateDispatchNoteMutation();
 
   const onCreateDispatchNoteClick = () => {
     createDispatchNote({
+      inviteId: currentChannel.customerId || '',
       workspaceId: workspaceId,
       dispatchDocNumber: dispatchNoteData.awbLrDocketNumber,
       dispatchDate: dispatchNoteData.dispatchDate,
@@ -55,8 +62,37 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
       orderIds: [parseInt(dispatchNoteData.selectedOrder)],
       invoiceIds: dispatchNoteData.selectedInvoice || [],
     });
-    onCloseActionDrawer();
   };
+
+  const getDispatchNoteEnum = () => {
+    switch (dispatchNoteData?.selectedDocType) {
+      case 'DeliveryChallan':
+        return DispatchNoteEnum.DELIVERY_CHALLAN;
+      case 'eWayBill':
+        return DispatchNoteEnum.E_WAY_BILL;
+    }
+
+    return '';
+  };
+
+  useEffect(() => {
+    if (createDispatchNoteRes.isSuccess) {
+      uploadDocument({
+        workspaceId: workspaceId,
+        documentType: 'dispatch',
+        mimeType: dispatchNoteData.selectedFileType,
+        subType: getDispatchNoteEnum(),
+        entityId: createDispatchNoteRes?.data[0]?.id,
+      })
+        .then((res: any) => {
+          return res?.data?.presignedUrl;
+        })
+        .then((url: string) => {
+          //To DO
+          onCloseActionDrawer();
+        });
+    }
+  }, [createDispatchNoteRes]);
 
   return (
     <div
