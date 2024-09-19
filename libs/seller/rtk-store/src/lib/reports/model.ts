@@ -565,7 +565,7 @@ export interface reportApiReqObject {
   pageSize: number;
   pageNo: number;
   dispatchFilters: boolean;
-  sortDirection: string;
+  sortDirection?: string;
   filters?: {
     state?: [];
     district?: [];

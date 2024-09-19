@@ -148,7 +148,7 @@ export const ReportList: React.FC<ReportListProps> = ({
     <AllInclusiveTable
       columns={columns}
       data={getTableData(reportsData ?? [])}
-      wrapperClassName={'fixActionColumn'}
+      // wrapperClassName={'fixActionColumn'}
     />
   );
 };

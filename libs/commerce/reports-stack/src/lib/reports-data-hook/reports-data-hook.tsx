@@ -89,7 +89,7 @@ interface ReportDataHookReturnInterface {
     title: string;
     value: any;
     color?: string;
-  }[]
+  }[];
 }
 
 export function useReportsDataHook(
@@ -106,8 +106,9 @@ export function useReportsDataHook(
     React.useState(defaultInitialDates);
 
   const workSpaceId = useAppSelector(getWorkspaceId);
-
-  const [sortBy, setSortBy] = useState('date');
+  const sortBy_ =
+    reportType === ReportType.SALES_LEADERBOARD_REPORT ? 'date' : 'orderDate';
+  const [sortBy, setSortBy] = useState(sortBy_);
   const [sortDirection, setSortDirection] = useState('DESC');
   const [showSearchCard, setShowSearchCard] = useState(true);
 

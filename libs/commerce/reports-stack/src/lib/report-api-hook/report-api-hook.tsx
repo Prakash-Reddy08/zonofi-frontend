@@ -9,7 +9,12 @@ import {
   useSalesLeaderboardReportMutation,
   useTopCustomersByOrderValueMutation,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, TogglePopUp, colors, globalStyles } from '@zonofi/shared';
+import {
+  ThemeContext,
+  TogglePopUp,
+  colors,
+  globalStyles,
+} from '@zonofi/shared';
 import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
 import { ReportType } from '../../model';
 import { MutationTrigger } from '@reduxjs/toolkit/dist/query/react/buildHooks';
@@ -353,6 +358,35 @@ export function useReportsApiHook(
     }
   };
 
+  const renderAmountWithInfo = (amount: any, heading: string) => {
+    return (
+      <div
+        style={{
+          ...globalStyles.flexRowAlCenter,
+          ...globalStyles.displayFlex,
+        }}
+      >
+        <div
+          style={{
+            ...theme.fontConfig.semiBold,
+            ...globalStyles.font20,
+          }}
+        >
+          {getCalculatedAmount(amount ? amount?.toString() : '0')}
+        </div>
+        <TogglePopUp
+          heading={heading}
+          value={getCalculatedAmount(amount?.toString() ?? '0')}
+        />
+      </div>
+    );
+  };
+  // {getCalculatedAmount(
+  //   reportResponse?.data?.totalOrderValue
+  //     ? reportResponse?.data?.totalOrderValue?.toString()
+  //     : '0'
+  // )}
+
   const getSummaryData = () => {
     switch (reportType) {
       case ReportType.CFA_ORDER_REPORT:
@@ -435,7 +469,12 @@ export function useReportsApiHook(
           },
           {
             title: 'Total Order Value',
-            value: Number(salesLeaderboardResponse?.data?.totalOrderValue) ?? 0,
+            value: renderAmountWithInfo(
+              salesLeaderboardResponse?.data?.totalOrderValue
+                ? Number(salesLeaderboardResponse?.data?.totalOrderValue) / 100
+                : 0,
+              'Total Order Value'
+            ),
           },
           {
             title: 'Total Payments Collected',
