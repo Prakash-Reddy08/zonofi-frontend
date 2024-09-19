@@ -91,6 +91,7 @@ export const useGetAllChannelsMetaData = (workspaceId?: string | string[]) => {
                     customerName: channelCustom['customer_name'] as string,
                     companyName: channelCustom['customer_companyName'] as string,
                     transactionType: channelCustom['transactionType'] as string,
+                    issueStatus: channelCustom['issueStatus'] as string,
                   };
                 }
               });

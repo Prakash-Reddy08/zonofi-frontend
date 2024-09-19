@@ -9,7 +9,12 @@ import {
   useSalesLeaderboardReportMutation,
   useTopCustomersByOrderValueMutation,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, TogglePopUp, globalStyles } from '@zonofi/shared';
+import {
+  ThemeContext,
+  TogglePopUp,
+  colors,
+  globalStyles,
+} from '@zonofi/shared';
 import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
 import { ReportType } from '../../model';
 import { MutationTrigger } from '@reduxjs/toolkit/dist/query/react/buildHooks';
@@ -51,6 +56,11 @@ interface ReportApiHookReturnInterface {
   reportId?: string;
   summaryData: SummaryData[];
   reportColumnConfig?: Record<any, ColumnConfig>;
+  summaryFooterData: {
+    title: string;
+    value: any;
+    color?: string;
+  }[];
 }
 
 interface IReportsAPIHookProps {
@@ -348,6 +358,35 @@ export function useReportsApiHook(
     }
   };
 
+  const renderAmountWithInfo = (amount: any, heading: string) => {
+    return (
+      <div
+        style={{
+          ...globalStyles.flexRowAlCenter,
+          ...globalStyles.displayFlex,
+        }}
+      >
+        <div
+          style={{
+            ...theme.fontConfig.semiBold,
+            ...globalStyles.font20,
+          }}
+        >
+          {getCalculatedAmount(amount ? amount?.toString() : '0')}
+        </div>
+        <TogglePopUp
+          heading={heading}
+          value={getCalculatedAmount(amount?.toString() ?? '0')}
+        />
+      </div>
+    );
+  };
+  // {getCalculatedAmount(
+  //   reportResponse?.data?.totalOrderValue
+  //     ? reportResponse?.data?.totalOrderValue?.toString()
+  //     : '0'
+  // )}
+
   const getSummaryData = () => {
     switch (reportType) {
       case ReportType.CFA_ORDER_REPORT:
@@ -383,7 +422,9 @@ export function useReportsApiHook(
           {
             title: 'Total Orders Amount',
             value: reportSummaryCurrencyValue(
-              reportResponse?.data?.totalOrderValue,
+              reportResponse?.data?.totalOrderValue
+                ? Number(reportResponse?.data?.totalOrderValue) / 100
+                : 0,
               'Total Orders Amount'
             ),
             percentage:
@@ -430,7 +471,12 @@ export function useReportsApiHook(
           },
           {
             title: 'Total Order Value',
-            value: Number(salesLeaderboardResponse?.data?.totalOrderValue) ?? 0,
+            value: reportSummaryCurrencyValue(
+              salesLeaderboardResponse?.data?.totalOrderValue
+                ? Number(salesLeaderboardResponse?.data?.totalOrderValue) / 100
+                : 0,
+              'Total Order Value'
+            ),
           },
           {
             title: 'Total Payments Collected',
@@ -451,7 +497,11 @@ export function useReportsApiHook(
           {
             title: 'Total Order Value',
             value: reportSummaryCurrencyValue(
-              customerPerformanceReportResponse?.data?.totalOrderValue,
+              customerPerformanceReportResponse?.data?.totalOrderValue
+                ? Number(
+                    customerPerformanceReportResponse?.data?.totalOrderValue
+                  ) / 100
+                : 0,
               'Total Order Amount'
             ),
           },
@@ -465,14 +515,22 @@ export function useReportsApiHook(
           {
             title: 'Total Invoices Value',
             value: reportSummaryCurrencyValue(
-              customerPerformanceReportResponse?.data?.totalInvoiceValue,
+              customerPerformanceReportResponse?.data?.totalInvoiceValue
+                ? Number(
+                    customerPerformanceReportResponse?.data?.totalInvoiceValue
+                  ) / 100
+                : 0,
               'Total Invoices Value'
             ),
           },
           {
             title: 'Total Outstanding',
             value: reportSummaryCurrencyValue(
-              customerPerformanceReportResponse?.data?.totalOutStanding,
+              customerPerformanceReportResponse?.data?.totalOutStanding
+                ? Number(
+                    customerPerformanceReportResponse?.data?.totalOutStanding
+                  ) / 100
+                : 0,
               'Total Outstanding'
             ),
           },
@@ -510,6 +568,46 @@ export function useReportsApiHook(
     }
   };
 
+  const getFooterSummaryData = () => {
+    switch (reportType) {
+      case ReportType.SALES_LEADERBOARD_REPORT:
+        return [
+          {
+            title: 'Total Payments Collected by UPI',
+            value:
+              Number(
+                salesLeaderboardResponse?.data?.totalPaymentCollectedByUpi
+              ) ?? 0,
+          },
+          {
+            title: 'Total Payments Collected by Cash',
+            value:
+              Number(
+                salesLeaderboardResponse?.data?.totalPaymentCollectedByCash
+              ) ?? 0,
+          },
+          {
+            title: 'Total Payments Collected by Cheque',
+            value:
+              Number(
+                salesLeaderboardResponse?.data?.totalPaymentCollectedByCheque
+              ) ?? 0,
+          },
+          {
+            title: 'Total Order Value',
+            value: getFormattedAmount(
+              salesLeaderboardResponse?.data?.totalOrderValue
+                ? Number(salesLeaderboardResponse?.data?.totalOrderValue) / 100
+                : 0
+            ),
+            color: colors.middleGreen.color,
+          },
+        ];
+      default:
+        return [];
+    }
+  };
+
   const reportApiRequest = reportApiRequestObj[reportType];
   const reportData = reportApiResponseObj[reportType];
   const isReportFetching = getReportIsFetching();
@@ -518,7 +616,7 @@ export function useReportsApiHook(
   const lastUpdatedAt = getLastUpdatedAt();
   const reportId = getReportId();
   const summaryData = getSummaryData();
-
+  const summaryFooterData = getFooterSummaryData();
   const reportColumnConfig = getColumnConfig();
 
   return {
@@ -531,5 +629,6 @@ export function useReportsApiHook(
     reportId,
     summaryData,
     reportColumnConfig,
+    summaryFooterData,
   };
 }

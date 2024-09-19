@@ -34,6 +34,18 @@ export const mobileNumberValidateWhileTyping: ValidationRule = (
   }
 };
 
+export const vechileValidateWhileTyping: ValidationRule = (
+  value: string,
+  error = 'Please enter a valid vechile number'
+): ValidationResult => {
+  const reg = /^[A-Z]{2}[0-9]{2}[A-Z]{2}[0-9]{4}$/;
+  if (reg.test(value) === false) {
+    return { success: false, error };
+  } else {
+    return { success: true };
+  }
+};
+
 export const pincodeValidateWhileTyping: ValidationRule = (
   value: string,
   error = 'Please enter a valid 6 digit number'
@@ -61,7 +73,7 @@ export const mobileNumberValidate: ValidationRule = (
 export const validateGSTNumber: ValidationRule = (
   value: string,
   error = 'Please enter a valid gst number'
-  ) => {
+) => {
   const regex =
     /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}[Z]{1}[0-9A-Z]{1}$/;
   const trimmedGSTNumber = value.replace(/\s/g, '');
@@ -256,8 +268,7 @@ export const textInputValidate: ValidationRule = (
   return { success: true };
 };
 
-
-export const formatPhoneNumber = (phoneNumber : string)  => {
+export const formatPhoneNumber = (phoneNumber: string) => {
   phoneNumber = phoneNumber.toString();
   phoneNumber = phoneNumber.replace(/^0+/, '');
 
@@ -265,13 +276,11 @@ export const formatPhoneNumber = (phoneNumber : string)  => {
   const restOfNumber = phoneNumber.slice(2);
 
   return `+${countryCode} ${restOfNumber}`;
-}
+};
 
 export const formatDate = (inputDate: string | Date) => {
   const date = new Date(inputDate);
-  return `${date.getDate().toString().padStart(2, '0')}/${(
-    date.getMonth() + 1
-  )
+  return `${date.getDate().toString().padStart(2, '0')}/${(date.getMonth() + 1)
     .toString()
     .padStart(2, '0')}/${date.getFullYear()}`;
 };

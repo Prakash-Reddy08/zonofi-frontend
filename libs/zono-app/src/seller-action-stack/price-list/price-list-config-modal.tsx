@@ -78,6 +78,13 @@ interface PriceListConfigModalProps {
   onSelectInstruction: () => void;
   modalType: string;
   onDone: (item: InstructionsOptions) => void;
+  isEnabled: boolean;
+  onValueChange: () => void;
+  onDatePress: () => void;
+  date: Date | undefined;
+  onDismissSingle: () => void;
+  onConfirmSingle: (params: any) => void;
+  visible: boolean;
 }
 
 export const PriceListConfigModal = forwardRef(
@@ -91,6 +98,13 @@ export const PriceListConfigModal = forwardRef(
       onSelectInstruction,
       modalType,
       onDone,
+      isEnabled,
+      onValueChange,
+      onDatePress,
+      date,
+      onDismissSingle,
+      onConfirmSingle,
+      visible,
     } = props;
 
     const insets = useSafeAreaInsets();
@@ -122,6 +136,7 @@ export const PriceListConfigModal = forwardRef(
           width: 100,
           backgroundColor: colors['lightTheme'].silverSand,
         }}
+        onBackAction={() => {}}
       >
         <BottomSheetView
           onLayout={handleContentLayout}
@@ -139,7 +154,15 @@ export const PriceListConfigModal = forwardRef(
               { backgroundColor: colors['lightTheme'].white },
             ]}
           >
-            <TouchableOpacity onPress={onClose} activeOpacity={0.7}>
+            <TouchableOpacity
+              onPress={() => {
+                if (modalType === MODAL_TYPES.SEND_PRICE) {
+                  setSelectedItem(undefined);
+                }
+                onClose?.();
+              }}
+              activeOpacity={0.7}
+            >
               <Text
                 style={[
                   globalStyles.ttHovesDemiBold16,
@@ -196,7 +219,17 @@ export const PriceListConfigModal = forwardRef(
               onChangeText={(text) => {
                 onChangeText(text);
               }}
-              onSendPriceList={onSendPriceList}
+              onSendPriceList={() => {
+                onSendPriceList?.();
+                setSelectedItem(undefined);
+              }}
+              isEnabled={isEnabled}
+              onValueChange={onValueChange}
+              onDatePress={onDatePress}
+              date={date}
+              onDismissSingle={onDismissSingle}
+              onConfirmSingle={onConfirmSingle}
+              visible={visible}
             />
           ) : (
             <FlatList

@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import DispatchDetails from '../components/form-section/dispatch-details';
 import TransporterVehicleDetails from '../components/form-section/transporter-vehicle-details';
 import Destination from '../components/form-section/destination';
@@ -7,14 +7,57 @@ import Reference from '../components/form-section/reference';
 import { DispatchNoteState } from '../create-dispatch-note';
 import { Button } from '@mui/material';
 import { ThemeContext } from '@zonofi/shared';
+import {
+  getWorkspaceId,
+  useAppSelector,
+  useCreateDispatchNoteMutation,
+} from '@zonofi/seller-rtk-store';
 
 interface DispatchNoteFormProps {
   dispatchNoteData: DispatchNoteState;
   onChange: (key: string, val: any) => any;
+  onCloseActionDrawer: () => void;
 }
 
 const DispatchNoteForm = (props: DispatchNoteFormProps) => {
+  const { dispatchNoteData, onCloseActionDrawer } = props;
   const { theme } = useContext(ThemeContext);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [buttonDisabled, setButtonDisabled] = useState(false);
+
+  useEffect(() => {
+    setButtonDisabled(
+      dispatchNoteData.awbLrDocketNumber.trim() === '' ||
+        dispatchNoteData.dispatchDate === ''
+    );
+  }, [dispatchNoteData.awbLrDocketNumber, dispatchNoteData.dispatchDate]);
+
+  const [createDispatchNote] = useCreateDispatchNoteMutation();
+
+  const onCreateDispatchNoteClick = () => {
+    createDispatchNote({
+      workspaceId: workspaceId,
+      dispatchDocNumber: dispatchNoteData.awbLrDocketNumber,
+      dispatchDate: dispatchNoteData.dispatchDate,
+      numOfBoxes: dispatchNoteData.totalBox,
+      totalWeightINKg: dispatchNoteData.totalWeight,
+      transporterName: dispatchNoteData.transporterName,
+      vehicleNumber: dispatchNoteData.vehicleNumber,
+      driverName: dispatchNoteData.driverName,
+      driverPhone:
+        dispatchNoteData.driverPhoneNumber.length === 10
+          ? dispatchNoteData.driverPhoneNumber
+          : '',
+      destinationCity: dispatchNoteData.city,
+      destinationZipCode: dispatchNoteData.pincode,
+      destinationAddress: dispatchNoteData.fullAddress,
+      termsOfDelivery: dispatchNoteData.deliveryTerms,
+      orderIds: [parseInt(dispatchNoteData.selectedOrder)],
+      invoiceIds: dispatchNoteData.selectedInvoice || [],
+    });
+    onCloseActionDrawer();
+  };
+
   return (
     <div
       style={{
@@ -33,6 +76,8 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
       <Button
         size="medium"
         variant="contained"
+        onClick={onCreateDispatchNoteClick}
+        disabled={buttonDisabled}
         style={{
           ...theme.fontConfig.semiBold,
           height: '36px',
@@ -41,16 +86,13 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
           padding: '8px 12px',
           marginBottom: '16px',
           borderRadius: '8px',
-          backgroundColor: '#32A7E8',
+          backgroundColor: buttonDisabled ? 'grey' : '#32A7E8',
           boxShadow: 'none',
-          textTransform:'capitalize'
+          textTransform: 'capitalize',
         }}
       >
         Create Dispatch Note
       </Button>
-      {/* <button className="dispatch-note-create-button">
-        Create Dispatch Note
-      </button> */}
     </div>
   );
 };

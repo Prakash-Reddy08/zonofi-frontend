@@ -113,7 +113,7 @@ export const ListScreen: FC<SellerActionStackNavProps<'ListScreen'>> = ({
         <Text
           style={[
             globalStyles.ttHovesMedium14,
-            globalStyles.pH16,
+            globalStyles.pH12,
             {
               color: colors['lightTheme'].black,
             },

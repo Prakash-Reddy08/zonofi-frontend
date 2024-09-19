@@ -6,6 +6,7 @@ export interface CreateIssueThread {
   customerInviteIds?: string[];
   teamMemberIds?: string[];
   channelId?: string;
+  entityType?: string;
 }
 
 export interface Thread {
@@ -97,6 +98,7 @@ interface ThreadChannelMember {
 export interface UpdateThreadStateResponse {
   id: string;
   isActive: boolean;
+  issueStatus: IssueStatus;
   customerId: null;
   workspaceId: null;
   folderId: null;
@@ -202,4 +204,10 @@ export interface filterCustomerThreadRequest {
 export interface filterCustomerThreadResponse {
   id: string;
   channelName: string;
+}
+
+export enum IssueStatus {
+  ASSIGNED = 'assigned',
+  OPEN = 'open',
+  CLOSED = 'closed',
 }
