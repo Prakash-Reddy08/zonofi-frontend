@@ -22,11 +22,11 @@
 
 .scroll-content-footer {
   display: flex;
-  padding-left: 22vw;
-  animation: scroll-left 10s linear infinite;
-  &:hover {
-    animation: none;
-  }
+  padding-left: 29vw;
+  // animation: scroll-left 10s linear infinite;
+  // &:hover {
+  //   animation: none;
+  // }
 }
 
 @keyframes scroll-left {
