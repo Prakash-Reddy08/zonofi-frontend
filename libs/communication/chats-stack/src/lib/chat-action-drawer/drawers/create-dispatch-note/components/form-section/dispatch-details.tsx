@@ -7,7 +7,7 @@ import {
   SHARED_SVGS,
   ThemeContext,
 } from '@zonofi/shared';
-import { DispatchNoteState } from '../../index';
+import { DispatchNoteState } from '../../create-dispatch-note';
 import dayjs from 'dayjs';
 import FileUpload from '../file-upload';
 import { SwitchComponent } from '@zonofi/ui-components';

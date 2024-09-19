@@ -70,8 +70,6 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
         .map((thread) => ({
           ...thread,
           unreadCount: unReadMessagesCount?.[thread.id]?.count || 0,
-          hasLatestOrder: thread.hasLatestOrder,
-          hasLatestPayment: thread.hasLatestPayment,
           hasPriceListEnquiry: thread.hasPriceListEnquiry,
           action: thread.action,
         }))
@@ -84,19 +82,22 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
   );
 
   const getFilteredTagsData = (data: any[]) => {
-    const tags = orderTags;
-    const isTagsApplied = selectedIds?.some((x: any) => tags?.includes(x));
-    if (isTagsApplied) {
-      const filteredTagsData = data?.filter(
-        (x) =>
-          selectedIds?.includes(x?.action) ||
+    const filteredTagsData = data?.filter((x) =>
+      x?.action
+        ? selectedIds?.includes(x?.action)
+        : true ||
           (selectedIds?.includes(Enquiry.priceEnquiry) &&
             x?.hasPriceListEnquiry)
-      );
-      return filteredTagsData;
-    } else {
-      return data;
-    }
+    );
+    return filteredTagsData;
+  };
+
+  const getDataFilteredByCustomer = (data: any[]) => {
+    return data.filter((obj) => selectedIds.includes(obj?.customerId));
+  };
+
+  const getDataFilteredByTransactionType = (data: any[]) => {
+    return data.filter((obj) => selectedIds.includes(obj?.transactionType));
   };
 
   React.useEffect(() => {
@@ -143,30 +144,38 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
     [allThreads]
   );
 
-  const data =
-    !_.isUndefined(filteredThreadData) && threadTabNavigationValue === 'THC'
-      ? filteredThreadData
-      : isArchivedShow
-      ? archivedIssueThreads
-      : threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD
-      ? nonArchivedIssueThreads
-      : threadData;
+  const data = !_.isEmpty(filteredThreadData)
+    ? filteredThreadData
+    : isArchivedShow
+    ? archivedIssueThreads
+    : threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD
+    ? nonArchivedIssueThreads
+    : threadData;
 
   useEffect(() => {
     if (selectedIds?.some((x) => isUUID(x))) {
-      fetchFilteredCustomerThread({
-        inviteId: userData?.inviteId ?? '',
-        sellerWorkspaceId: sellerWorkspaceId || workspaceId,
-        channelType: 'C',
-        teamMemberIds: selectedIds,
-      });
-    } else if (selectedIds?.length > 0 && !selectedIds?.includes('all')) {
-      const filterResults = getFilteredTagsData(threadData);
+      let filterResults = getDataFilteredByCustomer(threadData);
+      setFilteredThreadData(filterResults);
+      // fetchFilteredCustomerThread({
+      //   inviteId: userData?.inviteId ?? '',
+      //   sellerWorkspaceId: sellerWorkspaceId || workspaceId,
+      //   channelType: 'C',
+      //   teamMemberIds: selectedIds,
+      // });
+    } else if (selectedIds?.length > 0) {
+      let filterResults = getDataFilteredByTransactionType(threadData);
+      setFilteredThreadData(filterResults);
+    } else if (selectedIds?.some((x: any) => orderTags?.includes(x))) {
+      let filterResults = getFilteredTagsData(threadData);
+      console.log('threadData: ', threadData);
+      console.log('filterResults: ', filterResults);
       setFilteredThreadData(filterResults);
     } else if (_.isEmpty(selectedIds)) {
       setFilteredThreadData(threadData);
     }
   }, [selectedIds]);
+
+  console.log('filteredThreadData: ', filteredThreadData);
 
   return (
     <List
@@ -176,7 +185,7 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
         overflow: 'auto',
       }}
     >
-      {_.isEmpty(data) ? (
+      {_.isEmpty(data) || _.isUndefined(data) ? (
         <div
           style={{
             ...globalStyles.flexColAlCenterJcCenter,
@@ -193,7 +202,7 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
             style={theme.fontConfig.regular}
             className="comms-font-size-regular"
           >
-            No Customer Thread Found.
+            No Threads Found.
           </h1>
         </div>
       ) : (

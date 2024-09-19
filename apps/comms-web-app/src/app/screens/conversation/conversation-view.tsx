@@ -23,6 +23,8 @@ import {
   useDownloadOrderInvoiceMutation,
   closeChatActionDrawer,
   PaymentActionMessage,
+  updateChatActionDrawer,
+  getChatActionDrawer,
 } from '@zonofi/seller-rtk-store';
 import { Conversation } from '@zonofi/chats-web';
 import {
@@ -33,7 +35,10 @@ import {
 } from '@zonofi/chats-common';
 import {
   ALL_ROUTES,
+  CustomSvg,
   getDocumentAsync,
+  globalStyles,
+  SelectedTabEnum,
   SHARED_SVGS,
   ThemeContext,
   ToastType,
@@ -44,11 +49,13 @@ import { usePubNub } from 'pubnub-react';
 import { AddThreadMembers } from '@zonofi/comms-channels-stack';
 import { useNavigate } from 'react-router-dom';
 import {
+  ChatActionType,
   FileUploadOutput,
   InvoiceMessage,
   MessageActionType,
   PaymentMessage,
 } from '@zonofi/common';
+import { Tooltip } from '@mui/material';
 import { Toast } from '@zonofi/seller-design-system';
 import './coonverstion-view.scss';
 
@@ -60,7 +67,6 @@ interface ConversationProps {
 
 export const ConversationView: React.FC<ConversationProps> = ({
   setDetailsDrawer,
-  addCustomerModal,
   isBackShow,
 }) => {
   const pubnub = usePubNub();
@@ -70,16 +76,15 @@ export const ConversationView: React.FC<ConversationProps> = ({
   const {
     channelId,
     isActive,
-    isMyIssue,
     sellerWorkspaceId,
     type,
     customerId,
-    isChannel,
     channelName,
   } = useGetCurrentChannelData();
   const [updateThread] = useUpdateThreadStateMutation();
   const [downloadInvoiceAPI, downloadInvoiceAPIResponse] =
     useDownloadOrderInvoiceMutation();
+  const actionDrawer = useAppSelector(getChatActionDrawer);
 
   const onUpdateThread = () => {
     updateThread({
@@ -287,6 +292,8 @@ export const ConversationView: React.FC<ConversationProps> = ({
     });
   };
 
+  const isActiveActivities =
+    actionDrawer.subType === SelectedTabEnum.ACTIVITIES;
   return (
     <>
       <Conversation
@@ -317,7 +324,57 @@ export const ConversationView: React.FC<ConversationProps> = ({
               </div>
             )
           ) : type === ChannelTypeEnum.CUSTOMERTHREAD ? (
-            <AssignTeamMemberDropDown />
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+              }}
+            >
+              <AssignTeamMemberDropDown />
+              <Tooltip title="Activities">
+                <div
+                  style={{
+                    backgroundColor: isActiveActivities
+                      ? '#E8F4FA'
+                      : 'transparent',
+                    borderColor: isActiveActivities ? '#32A7E8' : 'transparent',
+                  }}
+                  className="conversation-icon-hover-view"
+                  onClick={() => {
+                    if (isActiveActivities) {
+                      dispatch(
+                        updateChatActionDrawer({
+                          open: false,
+                          type: ChatActionType.NONE,
+                          suggestions: [],
+                          entityId: null,
+                          tab: 0,
+                          customerId: '',
+                          timetoken: '',
+                        })
+                      );
+                    } else {
+                      dispatch(
+                        updateChatActionDrawer({
+                          open: true,
+                          type: ChatActionType.DETAILS,
+                          subType: SelectedTabEnum.ACTIVITIES,
+                          entityId: null,
+                          tab: 1,
+                        })
+                      );
+                    }
+                  }}
+                >
+                  <CustomSvg
+                    svg={SHARED_SVGS.Notification}
+                    colors={{
+                      fill: isActiveActivities ? '#33A7E8' : '#808285',
+                    }}
+                  />
+                </div>
+              </Tooltip>
+            </div>
           ) : null
         }
         handleUploadMedia={handleUploadMedia}

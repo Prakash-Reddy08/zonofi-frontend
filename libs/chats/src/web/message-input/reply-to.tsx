@@ -1,9 +1,10 @@
 import { theme } from '@zonofi/common';
 import React from 'react';
 import { ChatSVGS, chatStyles, useGetReplyForMessage } from '../../common';
+import { isUndefined } from 'lodash';
 
 interface ReplyToProps {
-  channelId: string;
+  channelId?: string;
 }
 
 export const ReplyTo: React.FC<ReplyToProps> = ({
@@ -22,7 +23,7 @@ export const ReplyTo: React.FC<ReplyToProps> = ({
     return null;
   }
 
-  if (subChannelId === channelId) {
+  if (!isUndefined(subChannelId) && subChannelId !== channelId) {
     return null;
   }
 

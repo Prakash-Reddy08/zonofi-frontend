@@ -1,7 +1,7 @@
 import React from 'react';
 import DispatchNoteForm from './dispatch-note-form';
 import MobilePreview from './mobile-preview';
-import { DispatchNoteState } from '../index';
+import { DispatchNoteState } from '../create-dispatch-note';
 
 interface FormMobilePreviewSectionProps {
   dispatchNoteData: DispatchNoteState;

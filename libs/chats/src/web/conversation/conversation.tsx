@@ -25,14 +25,13 @@ export const Conversation: React.FC<ConversationWebProps> = ({
   navigateToIssueThread,
   handleUploadMedia,
   onCustomerLocked,
-  isBackShow
+  isBackShow,
 }) => {
   const location = useLocation();
   const entityIsChannels = location.pathname.split('/')[2] === 'communication';
   const entityName = entityIsChannels ? 'Channel' : 'Thread';
 
   const { channelId, hideInput, isApp } = useGetCurrentChannelData();
-
 
   return isEmpty(channelId) ? (
     <div

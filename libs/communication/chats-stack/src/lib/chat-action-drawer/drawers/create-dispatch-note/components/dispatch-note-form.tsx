@@ -1,15 +1,14 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import DispatchDetails from '../components/form-section/dispatch-details';
 import TransporterVehicleDetails from '../components/form-section/transporter-vehicle-details';
 import Destination from '../components/form-section/destination';
 import TermsOfDelivery from '../components/form-section/terms-of-delivery';
 import Reference from '../components/form-section/reference';
-import CreateDispatchNote, { DispatchNoteState } from '../index';
 import GetString from './getString';
 import FileUpload from './file-upload';
-
-
-
+import CreateDispatchNote,{ DispatchNoteState } from '../create-dispatch-note';
+import { Button } from '@mui/material';
+import { ThemeContext } from '@zonofi/shared';
 
 interface DispatchNoteFormProps {
   invoiceDetails?:any;
@@ -20,6 +19,7 @@ interface DispatchNoteFormProps {
 
 const DispatchNoteForm = (props: DispatchNoteFormProps) => {
   
+  const { theme } = useContext(ThemeContext);
   return (
     <div
       style={{
@@ -43,10 +43,28 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
       <TransporterVehicleDetails {...props} />
       <Destination {...props} />
       <TermsOfDelivery {...props} />
-      {props.actionStatus? <Reference {...props} />:''}
-      {props.actionStatus&&<button className="dispatch-note-create-button">
+     {props?.actionStatus && <Reference {...props} />}
+     {props?.actionStatus && <Button
+        size="medium"
+        variant="contained"
+        style={{
+          ...theme.fontConfig.semiBold,
+          height: '36px',
+          fontSize: '14px',
+          color: 'white',
+          padding: '8px 12px',
+          marginBottom: '16px',
+          borderRadius: '8px',
+          backgroundColor: '#32A7E8',
+          boxShadow: 'none',
+          textTransform:'capitalize'
+        }}
+      >
         Create Dispatch Note
-      </button>}
+      </Button>}
+      {/* <button className="dispatch-note-create-button">
+        Create Dispatch Note
+      </button> */}
     </div>
   );
 };

@@ -13,13 +13,15 @@ export interface ChannelMetadata {
   channelName: string;
   type: string;
   isActive: boolean;
-  hasLatestOrder: boolean;
-  hasLatestPayment: boolean;
   hasPriceListEnquiry: boolean;
   latestWaMessageTimeToken?: string;
   sellerWorkspaceId?: string;
   profilePic?: string;
   action?: string;
+  customerId?: string;
+  customerName?: string;
+  companyName?: string;
+  transactionType?: string;
 }
 
 export interface ThreadListItem extends ChannelMetadata {

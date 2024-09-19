@@ -1,14 +1,13 @@
 import React, { useContext } from 'react';
 import './chat-action-view-issue-thread.scss';
 import { dispatch, updateChatActionDrawer } from '@zonofi/seller-rtk-store';
-import { ChatSVGS } from '@zonofi/chats-common';
+import { ChatSVGS, useChatActionViewIssueThread } from '@zonofi/chats-common';
 import { ALL_ROUTES, ThemeContext } from '@zonofi/shared';
 import { COMMS_SVGS } from '../../../assets';
 import moment from 'moment';
 import { MessageInput, MessageList } from '@zonofi/chats-web';
 import { ChatActionType } from '@zonofi/common';
 import { Skeleton } from '@mui/material';
-import { useChatActionViewIssueThread } from './hooks/use-chat-action-view-issue-thread';
 import { useNavigate } from 'react-router-dom';
 
 export const ChatActionViewIssueThreadDrawer: React.FC<any> = () => {

@@ -26,7 +26,7 @@ import { useGetChannelDetails } from '@zonofi/chats-common';
 
 interface IThreadsTab {
   tab: ThreadListItem;
-  orderTags: OrderAction[];
+  orderTags?: OrderAction[];
   index?: number;
 }
 
@@ -179,6 +179,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({
     const threadId = tab.id;
     dispatch(closeChatActionDrawer());
     getChannelDetails(threadId);
+    dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
   };
 
   const unreadMessages = useMemo(() => {

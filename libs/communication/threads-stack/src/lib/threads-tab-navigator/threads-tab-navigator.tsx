@@ -12,6 +12,7 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
   ChannelTypeEnum,
+  updateSelectedMessage,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import './threads-tab-navigator.scss';
@@ -82,6 +83,7 @@ const ThreadsTabNavigator: React.FC = () => {
         dispatch(updateThreadTabNavigationValue(newVal));
         dispatch(closeChatActionDrawer());
         dispatch(updateCurrentChannel(''));
+        dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
       }}
       sx={{
         '& .MuiTabs-flexContainer': {
