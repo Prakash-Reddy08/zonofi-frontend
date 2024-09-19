@@ -15,7 +15,7 @@ import {
   MODAL_TYPES,
 } from '@zonofi/zono-app';
 import {
-  PriceListState,
+  PriceListMobileState,
   dispatch,
   updateExpiryDate,
 } from '@zonofi/seller-rtk-store';
@@ -27,7 +27,7 @@ import moment from 'moment';
 export const PriceListScreen: React.FC<
   SellerActionStackNavProps<'PriceListScreen'>
 > = ({ navigation }) => {
-  const [priceListStates, setPriceListStates] = useState<PriceListState>({
+  const [priceListStates, setPriceListStates] = useState<PriceListMobileState>({
     inputValue: '',
     isEnabled: false,
     modalType: MODAL_TYPES.SEND_PRICE,
@@ -52,7 +52,7 @@ export const PriceListScreen: React.FC<
   } = usePriceList({ priceListStates, setPriceListStates });
 
   const updatePriceListState = useCallback(
-    (updates: Partial<PriceListState>) => {
+    (updates: Partial<PriceListMobileState>) => {
       setPriceListStates((prevState) => ({ ...prevState, ...updates }));
     },
     []
