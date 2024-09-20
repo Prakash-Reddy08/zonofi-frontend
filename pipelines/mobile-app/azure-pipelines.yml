@@ -35,14 +35,11 @@ steps:
   - script: npm install -g nx
     displayName: 'Install nx globally'
 
-  - script: nx ensure-symlink zono-mobile-app
-    displayName: 'Ensure symlink for zono-mobile-app'
-
-  - script: nx sync-deps zono-mobile-app
-    displayName: 'Sync dependencies for zono-mobile-app'
-
-  - script: nx config-zono-qa zono-mobile-app
-    displayName: 'Configure zono-mobile-app for QA environment'
+  - script: |
+      nx ensure-symlink zono-mobile-app
+      nx sync-deps zono-mobile-app
+      nx config-zono-qa zono-mobile-app
+    displayName: 'Ensure symlink, Sync dependencies and configure for zono-mobile-app'
 
   - script: cd apps/zono-mobile-app/android/
     displayName: 'Navigate to Android directory'
