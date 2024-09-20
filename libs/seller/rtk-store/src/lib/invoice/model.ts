@@ -742,3 +742,59 @@ export interface createDispatchNoteReq {
   invoiceIds?: string[];
   deliveryDate?: string;
 }
+
+export interface DispatchListRequest {
+  workspaceId: string;
+  body?: DispatchListBody;
+}
+
+export interface DispatchListBody {
+  invoiceId?: string;
+  orderId?: number;
+  transporterName?: string;
+  vehicleNumber?: string;
+  driverName?: string;
+  driverPhone?: string;
+  destinationCity?: string;
+  destinationZipCode?: string;
+  sortBy?: string;
+  sortDirection?: string;
+  page?: number;
+  pageSize?: number;
+}
+
+export interface DispatchListResponse {
+  dispatchList: DispatchList[];
+  totalRecords: number;
+  startRecord: number;
+  endRecord: number;
+  statusCode: number;
+  responseStatus: string;
+}
+
+export interface DispatchList {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  dispatchDocNumber: string;
+  dispatchDate: string;
+  type: string;
+  status: string;
+  numOfBoxes: number;
+  totalWeightINKg: number;
+  transporterName: string;
+  vehicleNumber: string;
+  workspaceId: string;
+  inviteId: string;
+  isArchived: boolean;
+  driverName: string;
+  driverPhone: string;
+  destinationCity: string;
+  destinationZipCode: string;
+  destinationAddress: string;
+  termsOfDelivery: string;
+  orderIds: string[];
+  docs: string;
+  invoiceId?: string;
+  deliveryDate: string;
+}
