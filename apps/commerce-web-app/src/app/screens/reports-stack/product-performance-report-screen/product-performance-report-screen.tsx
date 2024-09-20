@@ -13,6 +13,7 @@ import {
   globalStyles,
 } from '@zonofi/shared';
 import {
+  EmptyReportScreen,
   ReportHeader,
   ReportList,
   ReportSummaryCard,
@@ -21,7 +22,7 @@ import {
   ReportsTableLayout,
   SchedulerDrawer,
   ViewScheduler,
-} from 'commerce/reports-stack';
+} from '@zonofi/commerce-reports-stack';
 import './product-performance-report-screen.scss';
 import { useProductPerformanceReport } from './hooks/useProductPerformanceReport';
 
@@ -160,12 +161,9 @@ export const ProductPerformanceReportScreen: React.FC = () => {
             <div className="product-performance-report-table-loading-view">
               <TableSkeleton columnCount={5} />
             </div>
+          ) : tableData?.length === 0 ? (
+            <EmptyReportScreen />
           ) : (
-            // : tableData?.length === 0 ? (
-            //   <div>
-            //     <span>No records found</span>
-            //   </div>
-            // )
             <ReportList
               reportsData={tableData ?? []}
               setSortBy={setSortBy}

@@ -11,7 +11,7 @@ import { ThemeContext, TogglePopUp, globalStyles } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { useLocation } from 'react-router-dom';
 
-import { CustomReportLayout, ReportType } from 'commerce/reports-stack';
+import { CustomReportLayout, ReportType } from '@zonofi/commerce-reports-stack';
 
 interface CustomerCfaOrderReportScreenProps {}
 

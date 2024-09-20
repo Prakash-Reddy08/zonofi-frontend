@@ -20,10 +20,11 @@ import {
   SchedulerDrawer,
   ViewScheduler,
   ReportType,
-} from 'commerce/reports-stack';
+  EmptyReportScreen,
+} from '@zonofi/commerce-reports-stack';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { SuccessModal } from '@zonofi/commerce-common';
-import './styles.scss'
+import './styles.scss';
 import { TeamMemberDetailsDrawer } from '@zonofi/seller-components';
 
 interface SalesLeaderboardReportScreenProps {}
@@ -180,6 +181,8 @@ export const SalesLeaderboardReportScreen: React.FC<
             <div className="sales-leaderboard-report-table-loading-view">
               <TableSkeleton columnCount={5} />
             </div>
+          ) : listData?.length === 0 ? (
+            <EmptyReportScreen />
           ) : (
             <ReportList
               reportsData={listData ?? []}

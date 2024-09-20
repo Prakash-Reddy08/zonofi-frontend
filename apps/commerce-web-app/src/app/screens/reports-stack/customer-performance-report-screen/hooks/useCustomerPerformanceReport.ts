@@ -4,12 +4,11 @@ import {
   getWorkspaceId,
   useAppSelector,
   useTopCustomersByOrderValueMutation,
-  useTopProductsByQuantitySoldMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   reportSummaryCurrencyValue,
   useReportCore,
-} from 'commerce/reports-stack';
+} from '@zonofi/commerce-reports-stack';
 import moment from 'moment';
 import { useEffect } from 'react';
 

@@ -15,9 +15,9 @@ import {
   SchedulerDrawer,
   ViewScheduler,
   ReportType,
-} from 'commerce/reports-stack';
+} from '@zonofi/commerce-reports-stack';
 import { SuccessModal } from '@zonofi/commerce-common';
-import './styles.scss'
+import './styles.scss';
 
 import React from 'react';
 
@@ -74,7 +74,7 @@ export const OrderByCFAReportScreen: React.FC<
         dateSelectionRange={{ dateSelectionRange, setDateSelectionRange }}
         lastUpdateAt={lastUpdatedAt ?? '-'}
         reportType={ReportType.CFA_ORDER_REPORT}
-        reportHeadingLabel={'Replenishment'}
+        reportHeadingLabel={'Supply Tracker'}
         calendar={{
           dateSelectionRange: dateSelectionRange,
           setDateSelectionRange: setDateSelectionRange,
@@ -177,7 +177,7 @@ export const OrderByCFAReportScreen: React.FC<
           setViewSchedulersDrawerOpen={setViewSchedulersDrawerOpen}
           setSuccessModal={setSuccessModal}
           setToastMsg={setToastMsg}
-          reportHeadingLabel={'Replenishment'}
+          reportHeadingLabel={'Supply Tracker'}
         />
         <ViewScheduler
           setDrawerOpen={setViewSchedulersDrawerOpen}
@@ -187,7 +187,7 @@ export const OrderByCFAReportScreen: React.FC<
           setCreateScheduleDrawerOpen={setDrawerOpen}
           setSelectedSchedule={setSelectedSchedule}
           setSuccessModal={setSuccessModal}
-          reportHeadingLabel={'Replenishment'}
+          reportHeadingLabel={'Supply Tracker'}
           toastData={() => (
             <Toast
               open={toastMsg.toast}
