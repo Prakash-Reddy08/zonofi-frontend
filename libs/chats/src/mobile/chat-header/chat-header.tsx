@@ -11,8 +11,8 @@ import {
 } from '../../common';
 import { ACTUAL_WIDTH, conversationStyles } from '../styles';
 import { IssueStatus as IssueStatusEnum } from '@zonofi/seller-rtk-store';
-import { IssueStatus } from '../message-list';
 import { ChannelTypeEnum } from '@zonofi/seller-rtk-store';
+import { IssueStatus } from './issue-status';
 
 interface ChatHeaderMobileProps extends ChatHeaderProps {
   rightSection?: JSX.Element;

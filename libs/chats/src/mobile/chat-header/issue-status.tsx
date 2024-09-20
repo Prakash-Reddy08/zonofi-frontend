@@ -83,7 +83,6 @@ const getIssueStatusStyle = (status: IssueStatusEnum) => {
 
 const styles = StyleSheet.create({
   container: {
-
     paddingHorizontal: 16,
     paddingVertical: 4,
     gap: 4,
