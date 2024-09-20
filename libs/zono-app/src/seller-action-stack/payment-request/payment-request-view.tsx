@@ -266,7 +266,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[globalStyles.pT16, globalStyles.pB80]}
       >
-        <View style={[globalStyles.pH16]}>
+        <View style={[globalStyles.pH12]}>
           <PaymentDetailSection
             title={Strings.PAYMENT_DETAILS}
             subtitle={Strings.PAYMENT_DETAILS_SUB_TEXT}

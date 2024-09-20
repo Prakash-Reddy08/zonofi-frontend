@@ -230,6 +230,7 @@ export const ConversationModalGroup = forwardRef(
         <CreateIssueModal
           ref={createIssueModalRef}
           envelope={envelope}
+          navigation={navigation}
           closeModal={() => {
             createIssueModalRef.current?.close();
             onCloseModal();

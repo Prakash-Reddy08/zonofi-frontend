@@ -174,6 +174,9 @@ export interface ChannelDetails {
   channelType: string;
   channelSubType?: string;
   customerId?: string;
+  customerName?: string;
+  companyName?: string;
+  transactionType?: string;
   channelRole?: string;
   workspaceId: string;
   folderId?: string | null;
@@ -198,6 +201,7 @@ export interface ChannelDetails {
   customerInfo?: CustomerData;
   customerIsLoading?: boolean;
   totalMessageCount?: number;
+  issueStatus?:string
 }
 
 export interface CustomerTeam {

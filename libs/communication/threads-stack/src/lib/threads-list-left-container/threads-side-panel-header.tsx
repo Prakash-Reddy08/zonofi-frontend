@@ -1,4 +1,4 @@
-import * as React from 'react';
+import React, { useContext, useState } from 'react';
 import {
   Modal,
   SHARED_SVGS,
@@ -13,18 +13,16 @@ import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import {
   TrackEventType,
   dispatch,
-  getToken,
   openZoeyDrawer,
   useAppSelector,
   useTrackEventMutation,
   useGetLoggedInUserType,
   useLazyTeamsSearchQuery,
-  getWorkspaceId,
   getUserData,
   OrderAction,
-  Enquiry,
   getThreadTabNavigationValue,
   ChannelTypeEnum,
+  getAllThreads,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -36,8 +34,8 @@ import {
   Popper,
 } from '@mui/material';
 import { getConfigValue } from '@zonofi/common';
-import { MoreVertIcon } from '@zonofi/seller-components';
 import { AssignTeamMembersThreadsDrawer } from '../assign-team-members-threads-drawer/assign-team-members-threads-drawer';
+import { isEmpty, isUndefined, uniqBy } from 'lodash';
 
 interface ThreadsSidePanelHeaderProps {
   setSelectedIds: React.Dispatch<React.SetStateAction<string[]>>;
@@ -50,42 +48,114 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
   setSelectedIds,
   orderTags,
 }) => {
-  const { theme } = React.useContext(ThemeContext);
-  const [openModal, setOpenModal] = React.useState(false);
-  const [copied, setCopied] = React.useState(false);
-  const [hovered, setHovered] = React.useState(false);
-  const [selectedTab, setSelectedTab] = React.useState(0);
-  const [tagsList, setTagsList] = React.useState<FilterOption[]>([]);
-  const [teamsList, setTeamsList] = React.useState<FilterOption[]>([]);
+  const { theme } = useContext(ThemeContext);
+  const [openModal, setOpenModal] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [selectedTab, setSelectedTab] = useState(0);
+  const [tagsList, setTagsList] = useState<FilterOption[]>([]);
+  const [teamsList, setTeamsList] = useState<FilterOption[]>([]);
+  const [customersList, setCustomersList] = useState<FilterOption[]>([]);
+  const [transactionTypesList, setTransactionTypesList] = useState<
+    FilterOption[]
+  >([]);
   const userData = useAppSelector(getUserData);
   const [fetchTeamMember, teamMemberResponse] = useLazyTeamsSearchQuery();
   const loggedInUserType = useGetLoggedInUserType();
   const selectedThreadTabValue = useAppSelector(getThreadTabNavigationValue);
+  const allIssueThreads = Object.values(useAppSelector(getAllThreads))?.filter(
+    (i) => i?.type === ChannelTypeEnum.ISSUETHREAD
+  );
 
   const [assignTeamMembersDrawerOpen, setAsssignTeamMembersDrawerOpen] =
     React.useState(false);
 
   const tabItems = React.useMemo(() => {
-    let tabs = [
-      { tabName: 'Tags', tabIcon: '' },
+    const customerThreadsFilterTabs = [
+      { tabName: 'Status', tabIcon: '' },
       { tabName: 'Team Members', tabIcon: '' },
     ];
-    if (selectedThreadTabValue === ChannelTypeEnum.ISSUETHREAD) {
-      tabs.unshift({
-        tabName: 'Transaction',
-        tabIcon: '',
-      });
+    const issueThreadsFilterTabs = [
+      { tabName: 'Transaction Type', tabIcon: '' },
+      { tabName: 'Status', tabIcon: '' },
+      { tabName: 'Customers', tabIcon: '' },
+    ];
+    const groupThreadsFilterTabs = [
+      { tabName: 'Status', tabIcon: '' },
+      { tabName: 'Team Members', tabIcon: '' },
+    ];
+    switch (selectedThreadTabValue) {
+      case ChannelTypeEnum.CUSTOMERTHREAD:
+        return customerThreadsFilterTabs;
+      case ChannelTypeEnum.ISSUETHREAD:
+        return issueThreadsFilterTabs;
+      case ChannelTypeEnum.GROUPTHREAD:
+        return groupThreadsFilterTabs;
+      default:
+        return customerThreadsFilterTabs;
     }
-    return tabs;
   }, [selectedThreadTabValue]);
 
   const CustomFiltersActiveOptions = React.useMemo(() => {
-    let allOptions = [[...tagsList], [...teamsList]];
-    if (selectedThreadTabValue === ChannelTypeEnum.ISSUETHREAD) {
-      allOptions.unshift([]);
+    const customerThreadFilters = [tagsList, teamsList];
+    const issueThreadFilters = [transactionTypesList, tagsList, customersList];
+    const groupThreadFilters = [tagsList, teamsList];
+
+    switch (selectedThreadTabValue) {
+      case ChannelTypeEnum.CUSTOMER:
+        return customerThreadFilters[selectedTab];
+      case ChannelTypeEnum.ISSUETHREAD:
+        return issueThreadFilters[selectedTab];
+      case ChannelTypeEnum.GROUPTHREAD:
+        return groupThreadFilters[selectedTab];
+      default:
+        return customerThreadFilters[selectedTab];
     }
-    return allOptions[selectedTab];
   }, [selectedTab, selectedThreadTabValue, tagsList, teamsList]);
+
+  React.useEffect(() => {
+    if (allIssueThreads) {
+      let allCustomers = allIssueThreads
+        ?.filter((i) => !isUndefined(i?.customerId))
+        ?.map((i) => {
+          return {
+            id: i?.customerId || '',
+            text: `${i?.companyName} (${i?.customerName})` || '',
+          };
+        });
+
+      const uniqueCustomers = uniqBy(allCustomers, (i) => {
+        return i?.id;
+      });
+
+      setCustomersList(() => {
+        return uniqueCustomers;
+      });
+    }
+  }, [allIssueThreads?.length]);
+
+  React.useEffect(() => {
+    if (allIssueThreads) {
+      let allTransactionTypes = allIssueThreads
+        ?.filter(
+          (i) => !isUndefined(i?.customerId) && !isEmpty(i?.transactionType)
+        )
+        ?.map((i) => {
+          return {
+            id: i?.transactionType || '',
+            text: i?.transactionType || '',
+          };
+        });
+
+      const uniqueTransactionTypes = uniqBy(allTransactionTypes, (i) => {
+        return i?.id;
+      });
+
+      setTransactionTypesList(() => {
+        return uniqueTransactionTypes;
+      });
+    }
+  }, [allIssueThreads?.length]);
 
   const [trackEventAPI, trackEventAPIResponse] = useTrackEventMutation();
 
@@ -218,7 +288,8 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
             tabs={{
               tabButtonStyle: {
                 minWidth: 130,
-                marginRight: 10,
+                marginLeft: 5,
+                marginRight: 5,
               },
               tabItems: tabItems,
               selectedTab,

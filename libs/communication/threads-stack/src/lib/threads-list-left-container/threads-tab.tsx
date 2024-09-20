@@ -14,6 +14,8 @@ import {
   OrderAction,
   Enquiry,
   useGetLoggedInUserType,
+  updateSelectedMessage,
+  ChannelDetails,
 } from '@zonofi/seller-rtk-store';
 import './styles.scss';
 import { ListItem, ListItemButton } from '@mui/material';
@@ -25,7 +27,7 @@ import { Avatar } from '@zonofi/chats-web';
 import { useGetChannelDetails } from '@zonofi/chats-common';
 
 interface IThreadsTab {
-  tab: ThreadListItem;
+  tab: ChannelDetails;
   orderTags?: OrderAction[];
   index?: number;
 }
@@ -179,10 +181,14 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({
     const threadId = tab.id;
     dispatch(closeChatActionDrawer());
     getChannelDetails(threadId);
+    dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
   };
 
   const unreadMessages = useMemo(() => {
-    return tab?.unreadCount > 0;
+    if (tab?.unreadCount) {
+      return tab?.unreadCount > 0;
+    }
+    return false;
   }, [tab?.unreadCount]);
 
   const isThirdRowRendered =

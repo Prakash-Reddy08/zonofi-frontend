@@ -87,7 +87,7 @@ export const AddMemberComponent: React.FC<AddMemberComponentProps> = ({
 
           <View
             style={[
-              globalStyles.pH16,
+              globalStyles.pH12,
               globalStyles.pV20,
               globalStyles.borderRd12,
               globalStyles.mB24,
