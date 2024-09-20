@@ -3,7 +3,7 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import dayjs from 'dayjs';
-import DispatchNoteForm from '../create-dispatch-note/components/dispatch-note-form';
+import InvoiceDispatchDetails from '../create-dispatch-note/components/invoice-dipatch-note-form';
 import { dispatchNoteInitialState } from '../create-dispatch-note/create-dispatch-note';
 import { DispatchNoteState } from '../create-dispatch-note/create-dispatch-note';
  
@@ -51,7 +51,7 @@ const fileOptionEnumDetails = (item:string) => {
     case 'eWay Bill':
       return 'e_way_bill';
     case 'Dispatch Note':
-      return 'invoice';
+      return 'dispatch';
     case 'LR':
       return 'lorry_receipt';
     case 'Courier Receipt':
@@ -782,7 +782,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
                 }}
               />
               <div style={{ marginTop: 16 }}>
-                <DispatchNoteForm
+                <InvoiceDispatchDetails
                   invoiceDetails={invoiceDetails}
                   dispatchNoteData={dispatchNoteData}
                   onChange={onChangeEvent}

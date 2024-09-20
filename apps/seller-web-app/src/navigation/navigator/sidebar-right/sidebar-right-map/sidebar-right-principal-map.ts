@@ -112,28 +112,28 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
   principals: [],
   reports: [
     {
-      displayText: 'Customer Analysis',
-      permissions: [],
-      icon: SVGS.CustomersTabIcon,
-      path: PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_PERFORMACE_REPORTS,
-    },
-    {
       displayText: 'Product Analysis',
       permissions: [],
       icon: SVGS.CustomersTabIcon,
       path: PRINCIPAL_COMMERCE_APP_ROUTES.PRODUCT_PERFORMACE_REPORTS,
     },
     {
-      displayText: 'Order Trend',
+      displayText: 'Customer Analysis',
       permissions: [],
-      icon: SVGS.OrdersTabIcon,
-      path: PRINCIPAL_COMMERCE_APP_ROUTES.ORDER_REPORTS,
+      icon: SVGS.CustomersTabIcon,
+      path: PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_PERFORMACE_REPORTS,
     },
     {
-      displayText: 'Sales Team Analysis',
+      displayText: 'Sales Team Activity',
       permissions: [],
       icon: SVGS.ProductsTabIcon,
       path: PRINCIPAL_COMMERCE_APP_ROUTES.SALES_LEADERBOARD_REPORTS,
+    },
+    {
+      displayText: 'Order  Report',
+      permissions: [],
+      icon: SVGS.OrdersTabIcon,
+      path: PRINCIPAL_COMMERCE_APP_ROUTES.ORDER_REPORTS,
     },
     {
       displayText: 'Supply Tracker',

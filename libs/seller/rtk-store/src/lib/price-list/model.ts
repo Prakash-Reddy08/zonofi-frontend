@@ -17,8 +17,8 @@ export interface PriceListSearchResponse {
     startDate: string;
     endDate: string;
     noOfProducts: number;
-    cfas: Cfa[];
     pinCodes: string[];
+    cfas: Cfa1[];
   };
   products: ProductInPriceListSearchResponse[];
 }
@@ -55,17 +55,17 @@ export interface Pricing {
   pinCodes: string[];
   isActive: boolean;
   isModfied?: boolean;
-  cfas: Cfa[];
+  cfas: Cfa1[];
   customers: Customer[];
   startDate: string;
   endDate: string;
 }
 export interface FilterBy {
-  cfa: Cfa[];
+  cfa: Cfa1[];
   customers: Customer[];
 }
 
-interface Cfa {
+interface Cfa1 {
   id: string;
   cfaId: string;
   cfaName: string;

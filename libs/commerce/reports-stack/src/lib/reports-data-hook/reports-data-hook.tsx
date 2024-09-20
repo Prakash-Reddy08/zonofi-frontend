@@ -8,6 +8,8 @@ import {
   useAppSelector,
   Scheduler,
   ColumnConfig,
+  useLazyGetChannelMembersSentInviteQuery,
+  TeamMember,
 } from '@zonofi/seller-rtk-store';
 import { ToastType } from '@zonofi/commerce-design-system';
 import { Theme, ThemeContext } from '@zonofi/shared';
@@ -90,6 +92,12 @@ interface ReportDataHookReturnInterface {
     value: any;
     color?: string;
   }[];
+  fetchTeamMember: (teamMemberId: string) => void;
+  teamMember?: TeamMember;
+  openTeamDetailsDrawer: boolean;
+  setOpenTeamDetailsDrawer: (val: boolean) => void;
+  setSelectedTab: (val: number) => void;
+  selectedTab: number;
 }
 
 export function useReportsDataHook(
@@ -105,13 +113,17 @@ export function useReportsDataHook(
   const [dateSelectionRange, setDateSelectionRange] =
     React.useState(defaultInitialDates);
 
+  const [fetchTeamMembers, teamMemberResponse] =
+    useLazyGetChannelMembersSentInviteQuery();
+  const [openTeamDetailsDrawer, setOpenTeamDetailsDrawer] =
+    useState<boolean>(false);
+
   const workSpaceId = useAppSelector(getWorkspaceId);
   const sortBy_ =
-    reportType === ReportType.SALES_LEADERBOARD_REPORT ? 'date' : 'orderDate';
+    reportType === ReportType.SALES_LEADERBOARD_REPORT ? 'date' : 'orderdate';
   const [sortBy, setSortBy] = useState(sortBy_);
   const [sortDirection, setSortDirection] = useState('DESC');
   const [showSearchCard, setShowSearchCard] = useState(true);
-
   const appliedFilters = useAppSelector(getAppliedFilters);
   const getSelectedIds = (key: string) =>
     getSelectedFilterIds(appliedFilters, key);
@@ -122,6 +134,7 @@ export function useReportsDataHook(
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [viewSchedulersDrawerOpen, setViewSchedulersDrawerOpen] =
     useState(false);
+  const [inviteId, setInviteId] = useState('');
   const searchText = useAppSelector(getSearchKey);
   const [selectedSchedule, setSelectedSchedule] = useState<Scheduler>();
   const [successModal, setSuccessModal] = useState<successModal>({
@@ -129,6 +142,7 @@ export function useReportsDataHook(
     heading: '',
     open: false,
   });
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const [toastMsg, setToastMsg] = useState<TostMsg>({
     toast: false,
@@ -136,7 +150,7 @@ export function useReportsDataHook(
     title: '',
     msg: '',
   });
-
+  const [selectedTab, setSelectedTab] = useState(0);
   const dateSelectionRange_ = {
     dateSelectionRange: dateSelectionRange,
     setDateSelectionRange: setDateSelectionRange,
@@ -146,6 +160,25 @@ export function useReportsDataHook(
     setPageSize(pageSize);
     setPageNo(1);
   };
+
+  const fetchTeamMember = (inviteId: string) => {
+    setInviteId(inviteId);
+    fetchTeamMembers({
+      workspaceId,
+      includeInactive: true,
+      includePendingInvites: true,
+      includeTeamCustomersMapping: true,
+    });
+  };
+
+  const teamMember = React.useMemo(
+    () => teamMemberResponse?.data?.find(
+      (x) => x?.id === inviteId
+    ),
+    [teamMemberResponse]
+  );
+
+   
 
   const {
     reportApiRequest,
@@ -178,6 +211,7 @@ export function useReportsDataHook(
       sellerWorkspaceId: workSpaceId,
       pageSize: pageSize,
       pageNo: pageNo,
+
       dispatchFilters:
         _.isEmpty(getSelectedIds(ListInputItemOptions.tags)) &&
         _.isEmpty(getSelectedIds(ListInputItemOptions.cfaCustomers)),
@@ -204,8 +238,8 @@ export function useReportsDataHook(
         : type === 'keyEnter'
         ? reportApiRequest?.reportEnterApi
         : reportApiRequest?.reportApi;
-    apiRequest && apiRequest(payload);
-  };
+    // apiRequest && apiRequest(payload);
+  };;
 
   const selectedDateFilters = appliedFilters?.calendarInputItem
     ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
@@ -313,5 +347,11 @@ export function useReportsDataHook(
     toastMsg,
     reportColumnConfig,
     summaryFooterData,
+    fetchTeamMember,
+    teamMember,
+    setOpenTeamDetailsDrawer,
+    openTeamDetailsDrawer,
+    setSelectedTab,
+    selectedTab,
   };
 }

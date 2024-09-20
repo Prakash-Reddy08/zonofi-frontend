@@ -17,9 +17,11 @@ export interface PriceListItemForPayload {
   productVariantId: number;
   name: string;
   ptr: number;
+  newPrice: number;
   pts: number;
   cfas: Cfa[];
   sku: string;
+  isModified: boolean;
 }
 
 export const useSendPriceListDataHook = (
