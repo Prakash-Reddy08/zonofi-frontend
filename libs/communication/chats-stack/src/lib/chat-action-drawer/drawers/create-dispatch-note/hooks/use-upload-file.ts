@@ -1,7 +1,6 @@
 import {
   getCurrentChannel,
   getSelectedPrincipalAccount,
-  getWorkspace,
   getWorkspaceId,
   useAppSelector,
   useLazyGetInvoiceParsedDataQuery,
@@ -90,6 +89,7 @@ export const useUploadFileSetup = (props: UploadFileSetupProps) => {
       if (fileSize.size > 5 && fileSize.unit === 'mb') {
         setFileError('File size exceeded. Maximum allowed size is 5 MB.');
       } else {
+        props.onChange('selectedFileType', uploadedFile?.type);
         onFileUpload();
         setFileSize(fileSize);
         setFileError(''); // Clear error if file is valid
@@ -98,21 +98,27 @@ export const useUploadFileSetup = (props: UploadFileSetupProps) => {
   }, [uploadedFile]);
 
   useEffect(() => {
-    if (!invoiceParsedDataResponse.isFetching && invoiceParsedDataResponse.isSuccess) {
+    if (
+      !invoiceParsedDataResponse.isFetching &&
+      invoiceParsedDataResponse.isSuccess
+    ) {
       const parsedData = invoiceParsedDataResponse.data;
-      onChange('awbLrDocketNumber', parsedData.lrNo);
-      onChange('dispatchDate', parsedData.deliveryNoteDate);
+
+      // Object.keys(parsedData).map((key)=>(onChange(key,parsedData[key])))
+
+      onChange('awbLrDocketNumber', parsedData?.lrNo ?? '');
+      onChange('dispatchDate', parsedData?.deliveryNoteDate ?? '');
       // onChange('totalBox','')
       // onChange('totalWeight','')
-      onChange('transporterName', parsedData.dispatchedThrough);
-      onChange('vehicleNumber', parsedData.motorVehicleNo);
+      onChange('transporterName', parsedData?.dispatchedThrough ?? '');
+      onChange('vehicleNumber', parsedData?.motorVehicleNo ?? '');
       // onChange('driverName',parsedData)
       // onChange('driverPhoneNumber',parsedData)
       // onChange('city',parsedData)
       // onChange('pincode',parsedData)
-      onChange('fullAddress', parsedData.destination);
+      onChange('fullAddress', parsedData?.destination ?? '');
       // onChange('customerMaster',parsedData)
-      onChange('deliveryTerms', parsedData.termsOfDelivery);
+      onChange('deliveryTerms', parsedData?.termsOfDelivery ?? '');
       // onChange('selectedOrder',parsedData)
       // onChange('selectedInvoice',parsedData)
     }

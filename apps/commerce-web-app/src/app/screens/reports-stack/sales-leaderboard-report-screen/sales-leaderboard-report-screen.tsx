@@ -23,7 +23,7 @@ import {
 } from 'commerce/reports-stack';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { SuccessModal } from '@zonofi/commerce-common';
-import '../order-details-report-screen/styles.scss';
+import './styles.scss'
 import { TeamMemberDetailsDrawer } from '@zonofi/seller-components';
 
 interface SalesLeaderboardReportScreenProps {}
@@ -107,7 +107,7 @@ export const SalesLeaderboardReportScreen: React.FC<
         ))}
       </div>
       <ReportsTableLayout>
-        <div className="order-report-custom-header">
+        <div className="sales-leaderboard-report-custom-header">
           <CustomHeader
             left={[]}
             right={['search', 'filter', 'scheduler', 'break', 'pagination']}
@@ -174,10 +174,10 @@ export const SalesLeaderboardReportScreen: React.FC<
             ],
           }}
         />
-        <div className="order-report-table-view">
+        <div className="sales-leaderboard-report-table-view">
           {isReportFetching?.isDataLoading ||
           isReportFetching?.isEnterLoading ? (
-            <div className="order-report-table-loading-view">
+            <div className="sales-leaderboard-report-table-loading-view">
               <TableSkeleton columnCount={5} />
             </div>
           ) : (
@@ -189,6 +189,7 @@ export const SalesLeaderboardReportScreen: React.FC<
               columnConfig={reportColumnConfig}
               fetchTeamMember={fetchTeamMember}
               setOpenTeamDetailsDrawer={setOpenTeamDetailsDrawer}
+              startRecord={pagination?.startRecord}
             />
           )}
         </div>
@@ -236,7 +237,7 @@ export const SalesLeaderboardReportScreen: React.FC<
           successMessage={
             <>
               <span
-                className="order-report-success-msg-heading"
+                className="sales-leaderboard-report-success-msg-heading"
                 style={{
                   ...theme.fontConfig.semiBold,
                 }}
@@ -247,7 +248,7 @@ export const SalesLeaderboardReportScreen: React.FC<
                 style={{
                   ...theme.fontConfig.regular,
                 }}
-                className="order-report-success-msg-descreption"
+                className="sales-leaderboard-report-success-msg-descreption"
               >
                 {successModal.successMsg}
               </span>

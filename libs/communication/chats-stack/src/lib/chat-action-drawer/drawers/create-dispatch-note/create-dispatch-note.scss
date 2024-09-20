@@ -113,4 +113,12 @@
     margin-bottom: 4px,
   }
 
+  &-from-button {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: scroll;
+    margin: -20px 0px;
+  }
+
 }

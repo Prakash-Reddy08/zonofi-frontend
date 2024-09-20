@@ -490,4 +490,5 @@ export const {
   useSalesLeaderboardReportDownloadMutation,
   useCustomerPerformanceReportDownloadMutation,
   useProductPerformanceReportDownloadMutation,
+  useInvoiceReportMutation,
 } = reportsApi;

@@ -4,8 +4,27 @@ export interface CreateIssueThread {
   description?: string;
   message?: string;
   customerInviteIds?: string[];
-  teamMemberIds?: string[];
+  teamMembers?: IssueTeamMember[];
   channelId?: string;
+  entityType?: string;
+}
+
+interface IssueTeamMember {
+  inviteId: string;
+  issueRole: IssueRole;
+  role: ThreadMemberRole;
+}
+
+export enum IssueRole {
+  ASSIGNED = 'assigned',
+  WATCHER = 'watcher',
+  CREATOR = 'creator',
+}
+
+export enum ThreadMemberRole {
+  ADMIN = 'admin',
+  MEMBER = 'member',
+  CUSTOMER_ADMIN = 'customerAdmin',
 }
 
 export interface Thread {

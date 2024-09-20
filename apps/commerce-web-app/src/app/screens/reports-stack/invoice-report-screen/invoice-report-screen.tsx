@@ -23,7 +23,7 @@ import {
 } from 'commerce/reports-stack';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { SuccessModal } from '@zonofi/commerce-common';
-import '../order-details-report-screen/styles.scss';
+import './styles.scss'
 
 interface InvoiceReportScreenProps {}
 
@@ -100,7 +100,7 @@ export const InvoiceReportScreen: React.FC<
         ))}
       </div>
       <ReportsTableLayout>
-        <div className="order-report-custom-header">
+        <div className="invoice-report-custom-header">
           <CustomHeader
             left={[]}
             right={['search', 'filter', 'scheduler', 'break', 'pagination']}
@@ -167,10 +167,10 @@ export const InvoiceReportScreen: React.FC<
             ],
           }}
         />
-        <div className="order-report-table-view">
+        <div className="invoice-report-table-view">
           {isReportFetching?.isDataLoading ||
           isReportFetching?.isEnterLoading ? (
-            <div className="order-report-table-loading-view">
+            <div className="invoice-report-table-loading-view">
               <TableSkeleton columnCount={5} />
             </div>
           ) : (
@@ -180,6 +180,7 @@ export const InvoiceReportScreen: React.FC<
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
               columnConfig={reportColumnConfig}
+              startRecord={pagination?.startRecord}
             />
           )}
         </div>
@@ -227,7 +228,7 @@ export const InvoiceReportScreen: React.FC<
           successMessage={
             <>
               <span
-                className="order-report-success-msg-heading"
+                className="invoice-report-success-msg-heading"
                 style={{
                   ...theme.fontConfig.semiBold,
                 }}
@@ -238,7 +239,7 @@ export const InvoiceReportScreen: React.FC<
                 style={{
                   ...theme.fontConfig.regular,
                 }}
-                className="order-report-success-msg-descreption"
+                className="invoice-report-success-msg-descreption"
               >
                 {successModal.successMsg}
               </span>
