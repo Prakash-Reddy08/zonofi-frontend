@@ -11,6 +11,7 @@ import FormMobilePreviewSection from './components/form-mobile-section';
 import './create-dispatch-note.scss';
 
 export interface DispatchNoteState {
+  dispatchId: string;
   awbLrDocketNumber: string;
   dispatchDate: string;
   totalBox: string;
@@ -26,9 +27,12 @@ export interface DispatchNoteState {
   deliveryTerms: string;
   selectedOrder: string;
   selectedInvoice: string[];
+  selectedDocType: string;
+  selectedFileType: string;
 }
 
 const dispatchNoteInitialState: DispatchNoteState = {
+  dispatchId:'',
   awbLrDocketNumber: '',
   dispatchDate: '',
   totalBox: '',
@@ -44,6 +48,8 @@ const dispatchNoteInitialState: DispatchNoteState = {
   deliveryTerms: '',
   selectedOrder: '',
   selectedInvoice: [],
+  selectedDocType:'',
+  selectedFileType:'',
 };
 
 const CreateDispatchNote = () => {
@@ -63,7 +69,7 @@ const CreateDispatchNote = () => {
       };
     });
   };
-  // console.log('dispatchNoteData',dispatchNoteData)
+  console.log('dispatchNoteData',dispatchNoteData)
   return (
     <DrawerWrapperNew
       width="700px"
