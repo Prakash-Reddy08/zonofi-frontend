@@ -161,6 +161,7 @@ const common = {
   darkCyan: '#098B9B',
   greySortOption: '#00000052',
   lightSlateGray: '#778093',
+  seaGreen: '#33C481',
   shadowWhiteGradient: {
     first: '#FCFCFC00',
     second: '#FAFAFA',
@@ -224,6 +225,8 @@ const common = {
   pineGreen: '#186846',
   tropicBlue: '#27B5CA',
   aquaSky: '#27B8CB',
+  richBlack: '#212121',
+  paleIvory: '#F3EADF',
 };
 
 const zonoDigitalColors = {

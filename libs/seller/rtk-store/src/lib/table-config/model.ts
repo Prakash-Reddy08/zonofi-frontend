@@ -922,7 +922,6 @@ export type ProductPerformanceReportColumnKey =
   | 'totalValue'
   | 'avgSellingPrice';
 
-
 export type OrderDetailsReportsColumnKey =
   | 'sNo'
   | 'orderNumber'
@@ -1196,6 +1195,7 @@ export type TableKey =
   | 'orderDetailsReport'
   | 'salesLeaderboardReport'
   | 'customerPerformanceReport'
+  | 'productPerformanceReport'
   | 'invoiceReport';
 
 export type BankAccountColumnKey =

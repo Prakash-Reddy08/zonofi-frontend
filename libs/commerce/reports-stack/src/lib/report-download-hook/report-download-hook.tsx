@@ -11,6 +11,7 @@ import {
   getAppliedFilters,
   useSalesLeaderboardReportDownloadMutation,
   useCustomerPerformanceReportDownloadMutation,
+  useProductPerformanceReportDownloadMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   CFAReportsDateSelectionOptionsArray,
@@ -79,6 +80,10 @@ export function useReportDownloadHook(
     customerPerformanceReportDownload,
     customerPerformanceReportDownloadResponse,
   ] = useCustomerPerformanceReportDownloadMutation();
+  const [
+    productPerformanceReportDownload,
+    productPerformanceReportDownloadResponse,
+  ] = useProductPerformanceReportDownloadMutation();
 
   const downlaodCsv = (data: string, fileName: string) => {
     const blob = new Blob([data], {
@@ -156,6 +161,18 @@ export function useReportDownloadHook(
     }
   }, [customerPerformanceReportDownloadResponse]);
 
+  useEffect(() => {
+    if (
+      productPerformanceReportDownloadResponse?.data &&
+      productPerformanceReportDownloadResponse?.isSuccess
+    ) {
+      downloadPdf(
+        productPerformanceReportDownloadResponse?.data,
+        'product_performance_report'
+      );
+    }
+  }, [productPerformanceReportDownloadResponse]);
+
   const getFetchDownloadApi = () => {
     const commomParams = {
       startDate: moment(dateSelectionRange?.dateSelectionRange?.startDate)
@@ -202,6 +219,11 @@ export function useReportDownloadHook(
         break;
       case ReportType.CUSTOMER_PERFORMANCE_REPORT:
         customerPerformanceReportDownload({
+          ...commomParams,
+        });
+        break;
+      case ReportType.PRODUCT_PERFORMANCE_REPORT:
+        productPerformanceReportDownload({
           ...commomParams,
         });
         break;

@@ -2,7 +2,7 @@ import { Avatar, Strings } from '@zonofi/zono-app';
 import { camelCase, startCase } from 'lodash';
 
 // Utility function to create contact detail objects
-export const createContactDetailObj = (
+export const createCustomerMemberList = (
   data: any[],
   titleProp: string | number,
   descProp: string | number,

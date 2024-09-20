@@ -63,5 +63,3 @@ export const ReportSearchCard: React.FC<ReportSearchCardProps> = ({
     />
   );
 };
-
-export default ReportSearchCard;

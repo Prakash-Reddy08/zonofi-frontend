@@ -88,4 +88,5 @@ export const ZONOAPPROUTES = {
   PRICE_LIST_SCREEN: 'PriceListScreen',
   PRICE_LIST_SEARCH_SCREEN: 'PriceListSearchScreen',
   CLOSED_THREAD_SCREEN: 'ClosedThreadScreen',
+  CUSTOMER_DETAILS_SCREEN: 'CustomerDetailsScreen',
 } as const;
