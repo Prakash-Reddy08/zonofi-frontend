@@ -28,7 +28,7 @@ export const IconTextChip: React.FC<IconTextChipProps> = (props) => {
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,
         globalStyles.p8,
-        chipText === 'All' ? globalStyles.pH18 : globalStyles.pH16,
+        chipText === 'All' ? globalStyles.pH18 : globalStyles.pH12,
         {
           borderColor: colors['lightTheme'].textPrimaryGrey,
           backgroundColor: isSelected

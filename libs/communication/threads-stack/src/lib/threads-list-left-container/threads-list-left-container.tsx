@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo } from 'react';
-import { Theme, ThemeContext, globalStyles } from '@zonofi/shared';
+import React, { useEffect, useMemo, useState } from 'react';
+import { globalStyles } from '@zonofi/shared';
 import { ThreadsSidePanelHeader } from './threads-side-panel-header';
 import { ThreadsSidePanelList } from './threads-side-panel-list';
 import { ThreadSidePanelClearFilter } from './threads-side-panel-clear-filter';
@@ -12,6 +12,7 @@ import {
   useAppSelector,
   getThreadTabNavigationValue,
   ChannelTypeEnum,
+  IssueStatus,
 } from '@zonofi/seller-rtk-store';
 import { ThreadSideArchivedHeader } from './threads-side-archived-header';
 import ThreadsTabNavigator from '../threads-tab-navigator/threads-tab-navigator';
@@ -24,46 +25,10 @@ const orderTags = [
   OrderAction.paymentReceived,
 ];
 
-const transactionsType = [];
-
-const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
-  createButton: {
-    background: '#E0F1FF',
-    borderWidth: 1,
-    borderStyle: 'solid',
-    borderColor: '#4481B4',
-    boxShadow: '0px 3px 12px #0000001F',
-    borderRadius: '74px',
-    opacity: 1,
-    width: 135,
-    height: 36,
-    ...theme.fontConfig.semiBold,
-    fontSize: 14,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  createButtonContainer: {
-    zIndex: 999,
-    position: 'absolute',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    flexDirection: 'row',
-    marginRight: 16,
-    marginBottom: 16,
-    cursor: 'pointer',
-    bottom: '10px',
-    right: '10px',
-  },
-});
-
 export const ThreadsListLeftContainer: React.FC<{
   showOrderDrawer: boolean;
 }> = ({ showOrderDrawer }) => {
-  const { theme } = React.useContext(ThemeContext);
-  const [selectedIds, setSelectedIds] = React.useState<string[]>(['all']);
-
+  const [selectedIds, setSelectedIds] = useState<string[]>(['all']);
   const allThreads = Object.values(useAppSelector(getAllThreads));
   const threadTabNavigationValue = useAppSelector(getThreadTabNavigationValue);
   const isUUID = (str: string) => {
@@ -72,7 +37,7 @@ export const ThreadsListLeftContainer: React.FC<{
     return uuidPattern.test(str);
   };
 
-  const [isArchivedShow, setIsArchivedShow] = React.useState(false);
+  const [isArchivedShow, setIsArchivedShow] = useState(false);
 
   const isTagsApplied = selectedIds?.some((x: any) => orderTags?.includes(x));
   const isTeamMemberApplied = selectedIds?.some((x) => isUUID(x));
@@ -85,7 +50,7 @@ export const ThreadsListLeftContainer: React.FC<{
     () =>
       allThreads
         ?.filter((thread) => thread?.type === ChannelTypeEnum.ISSUETHREAD)
-        ?.filter((x) => !x?.isActive)?.length,
+        ?.filter((x) => x?.issueStatus === IssueStatus.CLOSED)?.length,
     [allThreads]
   );
 
@@ -104,6 +69,7 @@ export const ThreadsListLeftContainer: React.FC<{
 
   useEffect(() => {
     setSelectedIds(['all']);
+    setIsArchivedShow(false);
   }, [threadTabNavigationValue]);
 
   return (
@@ -131,7 +97,6 @@ export const ThreadsListLeftContainer: React.FC<{
         />
       )}
       {threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD &&
-        issueThreadArchivedCount &&
         issueThreadArchivedCount > 0 && (
           <ThreadSideArchivedHeader
             archivedCount={issueThreadArchivedCount}

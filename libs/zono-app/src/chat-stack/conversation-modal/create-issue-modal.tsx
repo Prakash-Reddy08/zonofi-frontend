@@ -14,6 +14,7 @@ import {
   Strings,
   ThreadMemberItem,
   ThreadMemberList,
+  ZONOAPPROUTES,
 } from '@zonofi/zono-app';
 import { isEmpty } from 'lodash';
 import {
@@ -25,11 +26,12 @@ interface CreateIssueModalProps {
   ref: React.ForwardedRef<BottomSheetModalMethods>;
   envelope: MessageEnvelope;
   closeModal: () => void;
+  navigation: any;
 }
 
 export const CreateIssueModal = forwardRef(
   (props: CreateIssueModalProps, ref: Ref<BottomSheetModal>) => {
-    const { envelope, closeModal } = props;
+    const { envelope, closeModal, navigation } = props;
     const { getChannelDetails } = useGetChannelDetails({
       onSuccess: () => onCloseModal(),
       onError: () => onCloseModal(),
@@ -46,7 +48,12 @@ export const CreateIssueModal = forwardRef(
     };
 
     const { issueFromCustomerThread } = useCreateIssueThread(envelope, (id) => {
-      getChannelDetails(id);
+      navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+        screen: ZONOAPPROUTES.ISSUE_THREAD_SCREEN,
+        params: {
+          id,
+        },
+      });
       //@ts-ignore
       ref.current.close();
     });

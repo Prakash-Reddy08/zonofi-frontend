@@ -1,6 +1,6 @@
 import React from 'react';
-import { ChannelUpdateMessageProps } from '../../common';
-import { View } from 'react-native';
+import { ChannelUpdateMessageProps, chatStyles } from '../../common';
+import { StyleSheet, View } from 'react-native';
 import { Text } from '../text';
 
 export const ChannelUpdateMessage: React.FC<ChannelUpdateMessageProps> = ({
@@ -8,12 +8,17 @@ export const ChannelUpdateMessage: React.FC<ChannelUpdateMessageProps> = ({
   updateTime,
 }) => {
   return (
-    <View>
-      <Text>
+    <View style={[styles.container]}>
+      <Text style={[chatStyles.fontRegular12Secondary]}>
         {text}
-        {' ----- '}
+        {' at '}
         {updateTime}
       </Text>
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  container: { paddingHorizontal: 16, paddingVertical: 4 },
+  text: { textAlign: 'center' },
+});

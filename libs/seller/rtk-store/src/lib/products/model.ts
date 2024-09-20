@@ -1,5 +1,5 @@
 import { Location } from '../cfa';
-import { GetPriceListProduct, Pricing } from '../price-list';
+import { existingProductList, Pricing } from '../price-list';
 
 export interface CategoryFilterItem {
   categoryCode: string;
@@ -25,7 +25,8 @@ export interface Products {
   statusCode?: number;
   input?: Input;
   priceList: Pricing[];
-  getPriceListProducts: GetPriceListProduct[];
+  modifiedProducts: Product[];
+  existingProductList: existingProductList[];
 }
 
 interface DropdownInputProps {
@@ -274,6 +275,7 @@ export interface ProductsRequestBody {
   includeDivisions?: boolean;
   includeCfas?: boolean;
   includeCollections?: boolean;
+  includeModifiedProducts?:boolean;
   includeCategoryCodesList?: boolean;
   includeCategoryTreeList?: boolean;
   categoryCodes?: string[];
@@ -771,3 +773,11 @@ export interface PriceProductListItem {
   sku?: string;
   oldPtr?: number;
 }
+
+export type PriceListMobileState = {
+  inputValue: string;
+  isEnabled: boolean;
+  modalType: string;
+  date: Date | undefined;
+  open: boolean;
+};

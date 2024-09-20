@@ -8,6 +8,7 @@ import {
   ColumnConfig,
   useSalesLeaderboardReportMutation,
   useTopCustomersByOrderValueMutation,
+  useInvoiceReportMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   ThemeContext,
@@ -106,6 +107,12 @@ export function useReportsApiHook(
     customerPerformanceReportEnterResponse,
   ] = useTopCustomersByOrderValueMutation();
 
+  const [invoiceReportReq, invoiceReportResponse] = useInvoiceReportMutation();
+  const [invoiceSearchReportReq, invoiceSearchReportResponse] =
+    useInvoiceReportMutation();
+  const [invoiceEnterhReportReq, invoiceEnterReportResponse] =
+    useInvoiceReportMutation();
+
   function createReportApiWrapper(
     apiHook: MutationTrigger<any>
   ): (req: reportApiReqObject) => void {
@@ -165,6 +172,11 @@ export function useReportsApiHook(
     [ReportType.PRODUCT_PERFORMANCE_REPORT]: {
       ...cfaCustomerReports,
     },
+    [ReportType.INVOICE_REPORT]: {
+      reportApi: createReportApiWrapper(invoiceReportReq),
+      reportSearchApi: createReportApiWrapper(invoiceSearchReportReq),
+      reportEnterApi: createReportApiWrapper(invoiceEnterhReportReq),
+    },
   };
 
   const cfaOrderReportColumnConfig = useAppSelector(
@@ -183,6 +195,10 @@ export function useReportsApiHook(
     getConfigByTableKey('customerPerformanceReport')
   );
 
+  const invoiceReportColumnConfig = useAppSelector(
+    getConfigByTableKey('invoiceReport')
+  );
+
   const getColumnConfig = () => {
     switch (reportType) {
       case ReportType.CFA_ORDER_REPORT:
@@ -194,6 +210,8 @@ export function useReportsApiHook(
         return customerPerformanceReportColumnConfig;
       case ReportType.SALES_LEADERBOARD_REPORT:
         return salesLeaderboardColumnConfig;
+      case ReportType.INVOICE_REPORT:
+        return invoiceReportColumnConfig;
       default:
         return cfaOrderReportColumnConfig;
     }
@@ -230,42 +248,49 @@ export function useReportsApiHook(
       reportEnterResponse,
       reportResponse
     ),
+    [ReportType.INVOICE_REPORT]: getApiResponseData(
+      invoiceSearchReportResponse,
+      invoiceEnterReportResponse,
+      invoiceReportResponse
+    ),
   };
 
-  const getReportIsFetching = () => {
-    switch (reportType) {
-      case ReportType.CFA_ORDER_REPORT:
-      case ReportType.CUSTOMER_ORDER_REPORT:
-        return {
-          isSearchLoading: reportSearchResponse?.isLoading,
-          isEnterLoading: reportEnterResponse?.isLoading,
-          isDataLoading: reportResponse?.isLoading,
-        };
-      case ReportType.ORDER_REPORT:
-        return {
-          isSearchLoading: orderReportSearchResponse?.isLoading,
-          isEnterLoading: orderReportEnterResponse?.isLoading,
-          isDataLoading: orderReportResponse?.isLoading,
-        };
-      case ReportType.CUSTOMER_PERFORMANCE_REPORT:
-        return {
-          isSearchLoading: customerPerformanceReportSearchResponse?.isLoading,
-          isEnterLoading: customerPerformanceReportEnterResponse?.isLoading,
-          isDataLoading: customerPerformanceReportResponse?.isLoading,
-        };
-      case ReportType.SALES_LEADERBOARD_REPORT:
-        return {
-          isSearchLoading: salesLeaderboardSearchResponse?.isLoading,
-          isEnterLoading: salesLeaderboardEnterResponse?.isLoading,
-          isDataLoading: salesLeaderboardResponse?.isLoading,
-        };
-      default:
-        return {
-          isSearchLoading: false,
-          isEnterLoading: false,
-          isDataLoading: false,
-        };
-    }
+  const getReportIsFetching = {
+    [ReportType.CFA_ORDER_REPORT]: {
+      isSearchLoading: reportSearchResponse?.isLoading,
+      isEnterLoading: reportEnterResponse?.isLoading,
+      isDataLoading: reportResponse?.isLoading,
+    },
+    [ReportType.CUSTOMER_ORDER_REPORT]: {
+      isSearchLoading: reportSearchResponse?.isLoading,
+      isEnterLoading: reportEnterResponse?.isLoading,
+      isDataLoading: reportResponse?.isLoading,
+    },
+    [ReportType.ORDER_REPORT]: {
+      isSearchLoading: orderReportSearchResponse?.isLoading,
+      isEnterLoading: orderReportEnterResponse?.isLoading,
+      isDataLoading: orderReportResponse?.isLoading,
+    },
+    [ReportType.CUSTOMER_PERFORMANCE_REPORT]: {
+      isSearchLoading: customerPerformanceReportSearchResponse?.isLoading,
+      isEnterLoading: customerPerformanceReportEnterResponse?.isLoading,
+      isDataLoading: customerPerformanceReportResponse?.isLoading,
+    },
+    [ReportType.SALES_LEADERBOARD_REPORT]: {
+      isSearchLoading: salesLeaderboardSearchResponse?.isLoading,
+      isEnterLoading: salesLeaderboardEnterResponse?.isLoading,
+      isDataLoading: salesLeaderboardResponse?.isLoading,
+    },
+    [ReportType.INVOICE_REPORT]: {
+      isSearchLoading: invoiceSearchReportResponse?.isLoading,
+      isEnterLoading: invoiceEnterReportResponse?.isLoading,
+      isDataLoading: invoiceReportResponse?.isLoading,
+    },
+    [ReportType.PRODUCT_PERFORMANCE_REPORT]: {
+      isSearchLoading: false,
+      isEnterLoading: false,
+      isDataLoading: false,
+    },
   };
 
   const getReportPagination = () => {
@@ -297,7 +322,12 @@ export function useReportsApiHook(
           endRecord: salesLeaderboardResponse?.data?.endRecord ?? 20,
           totalRecords: salesLeaderboardResponse?.data?.totalRecords ?? 0,
         };
-
+      case ReportType.INVOICE_REPORT:
+        return {
+          startRecord: invoiceReportResponse.data?.startRecord ?? 0,
+          endRecord: invoiceReportResponse?.data?.endRecord ?? 20,
+          totalRecords: invoiceReportResponse?.data?.totalRecords ?? 0,
+        };
       default:
         return undefined;
     }
@@ -324,7 +354,12 @@ export function useReportsApiHook(
           endRecord: salesLeaderboardEnterResponse?.data?.endRecord ?? 20,
           totalRecords: salesLeaderboardEnterResponse?.data?.totalRecords ?? 0,
         };
-
+      case ReportType.INVOICE_REPORT:
+        return {
+          startRecord: invoiceEnterReportResponse?.data?.startRecord ?? 0,
+          endRecord: invoiceEnterReportResponse?.data?.endRecord ?? 20,
+          totalRecords: invoiceEnterReportResponse?.data?.totalRecords ?? 0,
+        };
       default:
         return undefined;
     }
@@ -357,35 +392,6 @@ export function useReportsApiHook(
         return '';
     }
   };
-
-  const renderAmountWithInfo = (amount: any, heading: string) => {
-    return (
-      <div
-        style={{
-          ...globalStyles.flexRowAlCenter,
-          ...globalStyles.displayFlex,
-        }}
-      >
-        <div
-          style={{
-            ...theme.fontConfig.semiBold,
-            ...globalStyles.font20,
-          }}
-        >
-          {getCalculatedAmount(amount ? amount?.toString() : '0')}
-        </div>
-        <TogglePopUp
-          heading={heading}
-          value={getCalculatedAmount(amount?.toString() ?? '0')}
-        />
-      </div>
-    );
-  };
-  // {getCalculatedAmount(
-  //   reportResponse?.data?.totalOrderValue
-  //     ? reportResponse?.data?.totalOrderValue?.toString()
-  //     : '0'
-  // )}
 
   const getSummaryData = () => {
     switch (reportType) {
@@ -450,8 +456,13 @@ export function useReportsApiHook(
             value: orderReportResponse?.data?.totalOrders ?? 0,
           },
           {
-            title: 'Total Order Quantity',
-            value: orderReportResponse?.data?.totalOrderValue ?? 0,
+            title: 'Total Order Value',
+            value: reportSummaryCurrencyValue(
+              orderReportResponse?.data?.totalOrderValue
+                ? Number(orderReportResponse?.data?.totalOrderValue) / 100
+                : 0,
+              'Total Order Value'
+            ),
           },
         ];
       case ReportType.SALES_LEADERBOARD_REPORT:
@@ -563,6 +574,41 @@ export function useReportsApiHook(
             percentage: 0,
           },
         ];
+
+      case ReportType.INVOICE_REPORT:
+        return [
+          {
+            title: 'Total Invoices Issued',
+            value: invoiceReportResponse?.data?.totalInvoicesIssued ?? 0,
+          },
+          {
+            title: 'Total Invoice Value',
+            value: reportSummaryCurrencyValue(
+              invoiceReportResponse?.data?.totalInvoiceValue
+                ? Number(invoiceReportResponse?.data?.totalInvoiceValue) / 100
+                : 0,
+              'Total Invoice Value'
+            ),
+          },
+          {
+            title: 'Number of Paid Invoices',
+            value: invoiceReportResponse?.data?.numberOfPaidInvoices ?? 0,
+          },
+          {
+            title: 'Number of Unpaid Invoices',
+            value: invoiceReportResponse?.data?.numberOfUnpaidInvoices ?? 0,
+          },
+          {
+            title: 'Total Outstanding Amount',
+            value: reportSummaryCurrencyValue(
+              invoiceReportResponse?.data?.totalOutstandingAmount
+                ? Number(invoiceReportResponse?.data?.totalOutstandingAmount) /
+                    100
+                : 0,
+              'Total Outstanding Amount'
+            ),
+          },
+        ];
       default:
         return [];
     }
@@ -603,6 +649,37 @@ export function useReportsApiHook(
             color: colors.middleGreen.color,
           },
         ];
+      case ReportType.INVOICE_REPORT:
+        return [
+          {
+            title: 'Total Amount Paid',
+            value: getFormattedAmount(
+              invoiceReportResponse?.data?.totalAmountPaid
+                ? Number(invoiceReportResponse?.data?.totalAmountPaid) / 100
+                : 0
+            ),
+            color: colors.middleGreen.color,
+          },
+          {
+            title: 'Total Number of SKUs Across All Orders',
+            value:
+              invoiceReportResponse?.data?.totalNumberOfSKUsAcrossAllOrders ??
+              0,
+          },
+          {
+            title: 'Total Overdue Invoices',
+            value: invoiceReportResponse?.data?.totalOverdueInvoices ?? 0,
+          },
+          {
+            title: 'Average Invoice Value',
+            value: getFormattedAmount(
+              invoiceReportResponse?.data?.averageInvoiceValue
+                ? Number(invoiceReportResponse?.data?.averageInvoiceValue) / 100
+                : 0
+            ),
+            color: theme.status.neutral,
+          },
+        ];
       default:
         return [];
     }
@@ -610,7 +687,7 @@ export function useReportsApiHook(
 
   const reportApiRequest = reportApiRequestObj[reportType];
   const reportData = reportApiResponseObj[reportType];
-  const isReportFetching = getReportIsFetching();
+  const isReportFetching = getReportIsFetching[reportType];
   const pagination = getReportPagination();
   const onEnterPagination = getReportEnterPagination();
   const lastUpdatedAt = getLastUpdatedAt();

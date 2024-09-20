@@ -55,8 +55,10 @@ export const ZoaiReport: React.FC = () => {
                   width={80}
                   style={{ fontSize: 14 }}
                 />
-              ) : (
+              ) : fetchZoAiReportResponse?.data?.totalOrders ? (
                 fetchZoAiReportResponse?.data?.totalOrders
+              ) : (
+                0
               )}
             </span>
           </div>
@@ -73,8 +75,10 @@ export const ZoaiReport: React.FC = () => {
                   width={80}
                   style={{ fontSize: 14 }}
                 />
-              ) : (
+              ) : fetchZoAiReportResponse?.data?.ordersPendingApproval ? (
                 fetchZoAiReportResponse?.data?.ordersPendingApproval
+              ) : (
+                0
               )}
             </span>
           </div>
@@ -92,8 +96,10 @@ export const ZoaiReport: React.FC = () => {
                   width={80}
                   style={{ fontSize: 14 }}
                 />
-              ) : (
+              ) : fetchZoAiReportResponse?.data?.ordersToBeInvoiced ? (
                 fetchZoAiReportResponse?.data?.ordersToBeInvoiced
+              ) : (
+                0
               )}
             </span>
           </div>
@@ -110,8 +116,10 @@ export const ZoaiReport: React.FC = () => {
                   width={80}
                   style={{ fontSize: 14 }}
                 />
-              ) : (
+              ) : fetchZoAiReportResponse?.data?.dueInvoices ? (
                 fetchZoAiReportResponse?.data?.dueInvoices
+              ) : (
+                0
               )}
             </span>
           </div>

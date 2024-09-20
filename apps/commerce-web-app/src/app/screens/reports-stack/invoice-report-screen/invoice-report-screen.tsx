@@ -1,25 +1,35 @@
 import React from 'react';
-import { SuccessModal } from '@zonofi/commerce-common';
 import {
   AppliedSmartFilterView,
   CustomHeader,
   Toast,
 } from '@zonofi/seller-design-system';
 import { dispatch, updateSearchKey } from '@zonofi/seller-rtk-store';
-import { SHARED_SVGS, TableSkeleton, globalStyles } from '@zonofi/shared';
+import {
+  CustomScrollFooter,
+  TableSkeleton,
+  globalStyles,
+} from '@zonofi/shared';
 import {
   ReportHeader,
-  ReportList,
-  ReportSummaryCard,
-  ReportType,
   ReportsBaseLayout,
+  useReportsDataHook,
+  ReportSummaryCard,
   ReportsTableLayout,
+  ReportList,
   SchedulerDrawer,
   ViewScheduler,
-  useReportsDataHook,
+  ReportType,
 } from 'commerce/reports-stack';
+import { SHARED_SVGS } from '@zonofi/shared';
+import { SuccessModal } from '@zonofi/commerce-common';
+import './styles.scss'
 
-export const ProductPerformaceReportScreen: React.FC = () => {
+interface InvoiceReportScreenProps {}
+
+export const InvoiceReportScreen: React.FC<
+   InvoiceReportScreenProps
+> = () => {
   const {
     dateSelectionRange,
     lastUpdatedAt,
@@ -58,16 +68,23 @@ export const ProductPerformaceReportScreen: React.FC = () => {
     setToastMsg,
     toastMsg,
     reportColumnConfig,
+    summaryFooterData,
   } = useReportsDataHook({
-    reportType: ReportType.PRODUCT_PERFORMANCE_REPORT,
+    reportType: ReportType.INVOICE_REPORT,
   });
+
+  // console.log('teamMember', teamMember)
+
   return (
     <ReportsBaseLayout>
       <ReportHeader
         dateSelectionRange={{ dateSelectionRange, setDateSelectionRange }}
         lastUpdateAt={lastUpdatedAt ?? '-'}
-        reportType={ReportType.PRODUCT_PERFORMANCE_REPORT}
-        reportHeadingLabel={'Product Analysis Report'}
+        reportType={ReportType.INVOICE_REPORT}
+        reportHeadingLabel={'Invoice Report'}
+        sortBy={sortBy}
+        sortDirection={sortDirection}
+        pageSize={pageSize}
         calendar={{
           dateSelectionRange: dateSelectionRange,
           setDateSelectionRange: setDateSelectionRange,
@@ -79,11 +96,11 @@ export const ProductPerformaceReportScreen: React.FC = () => {
         style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
       >
         {summaryData?.map((data) => (
-          <ReportSummaryCard summaryData={data} />
+          <ReportSummaryCard summaryData={data} isShowPercentage={false} />
         ))}
       </div>
       <ReportsTableLayout>
-        <div className="order-report-custom-header">
+        <div className="invoice-report-custom-header">
           <CustomHeader
             left={[]}
             right={['search', 'filter', 'scheduler', 'break', 'pagination']}
@@ -119,7 +136,7 @@ export const ProductPerformaceReportScreen: React.FC = () => {
               searchData: reportData?.reportSearchData ?? [],
               isLoading: isReportFetching?.isSearchLoading,
               onCancelSearch: () => dispatch(updateSearchKey('')),
-              placeholderText: 'Search by Product Title, SKU Code',
+              placeholderText: 'Search by Sales Person Name',
             }}
             filter={{ listInputItemOptions: filters }}
             calendar={{
@@ -150,10 +167,10 @@ export const ProductPerformaceReportScreen: React.FC = () => {
             ],
           }}
         />
-        <div className="order-report-table-view">
+        <div className="invoice-report-table-view">
           {isReportFetching?.isDataLoading ||
           isReportFetching?.isEnterLoading ? (
-            <div className="order-report-table-loading-view">
+            <div className="invoice-report-table-loading-view">
               <TableSkeleton columnCount={5} />
             </div>
           ) : (
@@ -163,29 +180,34 @@ export const ProductPerformaceReportScreen: React.FC = () => {
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
               columnConfig={reportColumnConfig}
+              startRecord={pagination?.startRecord}
             />
           )}
         </div>
+        {listData && listData?.length > 0 && (
+          <CustomScrollFooter content={summaryFooterData} />
+        )}
+
         <SchedulerDrawer
           setDrawerOpen={setDrawerOpen}
           drawerOpen={drawerOpen}
-          reportType={ReportType.PRODUCT_PERFORMANCE_REPORT}
+          reportType={ReportType.INVOICE_REPORT}
+          reportHeadingLabel={'Invoice Report'}
           reportId={reportId}
           selectedSchedule={selectedSchedule}
           setViewSchedulersDrawerOpen={setViewSchedulersDrawerOpen}
           setSuccessModal={setSuccessModal}
           setToastMsg={setToastMsg}
-          reportHeadingLabel={'Product Analysis Report'}
         />
         <ViewScheduler
           setDrawerOpen={setViewSchedulersDrawerOpen}
           drawerOpen={viewSchedulersDrawerOpen}
-          reportType={ReportType.PRODUCT_PERFORMANCE_REPORT}
+          reportType={ReportType.INVOICE_REPORT}
           reportId={reportId}
           setCreateScheduleDrawerOpen={setDrawerOpen}
           setSelectedSchedule={setSelectedSchedule}
           setSuccessModal={setSuccessModal}
-          reportHeadingLabel={'Product Analysis Report'}
+          reportHeadingLabel={'Invoice Report'}
           toastData={() => (
             <Toast
               open={toastMsg.toast}
@@ -205,10 +227,20 @@ export const ProductPerformaceReportScreen: React.FC = () => {
           }}
           successMessage={
             <>
-              <span className="order-report-success-msg-heading">
+              <span
+                className="invoice-report-success-msg-heading"
+                style={{
+                  ...theme.fontConfig.semiBold,
+                }}
+              >
                 {successModal.heading}
               </span>
-              <span className="order-report-success-msg-descreption">
+              <span
+                style={{
+                  ...theme.fontConfig.regular,
+                }}
+                className="invoice-report-success-msg-descreption"
+              >
                 {successModal.successMsg}
               </span>
             </>

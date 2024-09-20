@@ -1,18 +1,26 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { ZONOAPPROUTES } from '@zonofi/zono-app';
-import React, { lazy, Suspense } from 'react';
+import React from 'react';
 import { ThreadsStackParamList } from './stack-param-list';
 import {
   MediaScreen,
   MmemberViewInfoScreen,
   ThreadDetails,
   ThreadSearchScreen,
-  ConversationScreen,
-  IssueThreadScreen,
+  CustomerDetailsScreen,
+  ConversationScreen as Conversation,
 } from '../screens';
 
 const Stack = createNativeStackNavigator<ThreadsStackParamList>();
 type ThreadsStackProps = {};
+
+const ConversationScreen = (props: any) => {
+  return <Conversation key={'conversation'} {...props} />;
+};
+
+const IssueThreadScreen = (props: any) => {
+  return <Conversation key={'issuethread'} {...props} />;
+};
 
 export const ThreadsStack: React.FC<ThreadsStackProps> = () => {
   return (
@@ -45,6 +53,11 @@ export const ThreadsStack: React.FC<ThreadsStackProps> = () => {
       <Stack.Screen
         name={ZONOAPPROUTES.ISSUE_THREAD_SCREEN}
         component={IssueThreadScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.CUSTOMER_DETAILS_SCREEN}
+        component={CustomerDetailsScreen}
         options={{ headerShown: false }}
       />
     </Stack.Navigator>
