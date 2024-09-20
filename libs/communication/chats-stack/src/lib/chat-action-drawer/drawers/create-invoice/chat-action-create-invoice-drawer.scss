@@ -19,7 +19,7 @@
 }
 
 .invoice-media-preview:hover .invoice-media-remove {
-  display: block;
+  display: block; 
 }
 
 .invoice-header-action {
@@ -32,6 +32,12 @@
   .arrow {
     rotate: 180deg;
   }
+}
+.sub-uploadImage-text{
+  display: flex;
+  flex-direction: column;
+
+
 }
 
 @media screen and (max-width: 1366px) {
