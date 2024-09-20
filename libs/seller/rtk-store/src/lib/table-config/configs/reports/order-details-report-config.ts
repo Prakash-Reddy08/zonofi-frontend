@@ -4,6 +4,9 @@ export const orderDetailsReportConfig: Record<
   OrderDetailsReportsColumnKey,
   ColumnConfig
 > = {
+    sNo: {
+      name: 'S.No',
+    },
     orderNumber: {
         name: 'Order Number',
         // sortField: 'orderdate',

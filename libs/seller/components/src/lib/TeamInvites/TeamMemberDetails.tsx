@@ -38,7 +38,7 @@ import Icon from 'react-native-easy-icon';
 interface TeamMembersDetails {
   teamMember: TeamMember;
   closeDrawer: () => void;
-  setToastMessage: React.Dispatch<React.SetStateAction<ToastObj>>;
+  setToastMessage: (toastObj: ToastObj) => void;
   setToast: (val: boolean) => void;
   actionType: string;
 }

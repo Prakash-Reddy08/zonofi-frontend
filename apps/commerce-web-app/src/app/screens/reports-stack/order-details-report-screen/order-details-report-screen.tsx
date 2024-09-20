@@ -173,6 +173,7 @@ export const OrderDetailsReportScreen: React.FC<
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
               columnConfig={reportColumnConfig}
+              startRecord={pagination?.startRecord}
             />
           )}
         </div>
