@@ -17,6 +17,7 @@ import {
   Autocomplete,
   InputAdornment,
   Skeleton,
+  Switch,
   TextField,
 } from '@mui/material';
 import { COMMS_SVGS } from '../../../assets';
@@ -44,15 +45,32 @@ interface OrderNumbers {
   orderDate: string;
 }
 
-
-
-const fileOptionEnumDetails = {
-  'eWay Bill': 'e_way_bill',
-  'Dispatch Note': '',
-  'LR': 'lorry_receipt',
-  'Courier Receipt': 'COURIER_RECEIPT',
-  'Invoice': 'invoice'
+const fileOptionEnumDetails = (item:string) => {
+  console.log(item,"return the Item response")
+  switch (item) {
+    case 'eWay Bill':
+      return 'e_way_bill';
+    case 'Dispatch Note':
+      return 'invoice';
+    case 'LR':
+      return 'lorry_receipt';
+    case 'Courier Receipt':
+      return 'COURIER_RECEIPT';
+    case 'Invoice':
+      return 'invoice';
+    default:
+      return 'invoice'; // or some other default value
+  }
 };
+
+
+// const fileOptionEnumDetails = {
+//   'eWay Bill': 'e_way_bill',
+//   'Dispatch Note': '',
+//   'LR': 'lorry_receipt',
+//   'Courier Receipt': 'COURIER_RECEIPT',
+//   'Invoice': 'invoice'
+// };
 
 const fileOption = [
   'Invoice',
@@ -423,7 +441,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
                 key={index}
                 className="dispatch-note-file-option"
                 onClick={() => {
-                  setActiveSelectionOption(fileOptionEnumDetails[item]);
+                  setActiveSelectionOption(fileOptionEnumDetails(item));
                   onUpload();
                   setOpenFileOption(false);
                 }}

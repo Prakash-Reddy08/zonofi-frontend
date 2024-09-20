@@ -72,7 +72,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
   const theme = useContext(ThemeContext).theme;
   const { channelName, id, emojiId } = useAppSelector(getCurrentChannel);
   const [activeSelectOption,setActiveSelectionOption]=useState('invoice')
-  console.log(activeSelectOption,"return the activeSelectionOption")
+ 
  
   const [view, setView] = useState<'default' | 'editLines'>('default');
   const [errorInput, setErrorInput] = useState('');
