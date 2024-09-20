@@ -39,8 +39,8 @@ import {
   OrderByCFAReportScreen,
   OrderByCustomerReportScreen,
   OrderDetailsReportScreen,
-  CustomerPerformaceReportScreen,
-  ProductPerformaceReportScreen,
+  CustomerPerformanceReportScreen,
+  ProductPerformanceReportScreen,
   SalesLeaderboardReportScreen,
   InvoiceReportScreen,
 } from '../../screens';
@@ -167,7 +167,7 @@ export const AppNavigator = () => {
             path,
             element: permissionWrapper(
               CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
-              CustomerPerformaceReportScreen
+              CustomerPerformanceReportScreen
             ),
           })
         )
@@ -179,7 +179,7 @@ export const AppNavigator = () => {
             path,
             element: permissionWrapper(
               CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
-              ProductPerformaceReportScreen
+              ProductPerformanceReportScreen
             ),
           })
         )

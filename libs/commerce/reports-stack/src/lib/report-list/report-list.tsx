@@ -1,8 +1,5 @@
 import React, { useContext } from 'react';
-import {
-  UseTableConfigSelector,
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
   CustomSvg,
@@ -12,9 +9,10 @@ import {
   Theme,
   colors,
 } from '@zonofi/shared';
-import { ColumnConfig, ReportModule } from '@zonofi/seller-rtk-store';
+import { ColumnConfig } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
 import moment from 'moment';
+import { isNaN } from 'lodash';
 import { InvoiceStatusTags } from '@zonofi/commerce-common';
 
 interface ReportListProps {
@@ -160,13 +158,22 @@ export const ReportList: React.FC<ReportListProps> = ({
       state: item?.state ?? '-',
       district: item?.district ?? '-',
       pincode: item?.pincode ?? '-',
-      sku: '',
-      productName: '',
-      category: '',
-      division: '',
-      totalQty: '',
-      totalValue: '',
-      avgSellingPrice: '',
+
+      sku: item?.sku,
+      productName: item?.productname,
+      category: item?.Category,
+      division: item?.Division ?? '-',
+      totalQty: item?.quantity,
+      avgSellingPrice:
+        getFormattedAmount(
+          (!isNaN(Number(item?.asp)) ? Number(item?.asp) : 0) / 100
+        ) ?? '-',
+      totalOrders: item?.totalOrders,
+      totalValue:
+        getFormattedAmount(
+          (!isNaN(Number(item?.totalValue)) ? Number(item?.totalValue) : 0) /
+            100
+        ) ?? '-',
       invoiceNumber: item?.docNumber,
       status: <InvoiceStatusTags invoiceStatus={item?.status} />,
       invoiceDate: item?.invoiceDate
