@@ -1,6 +1,7 @@
 import { useGetChannelDetails } from '@zonofi/chats-common';
 import {
   ChannelTypeEnum,
+  IssueStatus,
   dispatch,
   getChatActionDrawer,
   getWorkspaceId,
@@ -33,7 +34,10 @@ export const useChatActionViewIssueThread = ({
     updateThreadAPI({
       sellerWorkspaceId,
       channelId: subChannelId || '',
-      isActive: !isThreadActive,
+      issueStatus:
+        channelDetails?.issueStatus === IssueStatus.CLOSED
+          ? IssueStatus.OPEN
+          : IssueStatus.CLOSED,
       noChannelUpdate: true,
     });
   };
@@ -46,9 +50,9 @@ export const useChatActionViewIssueThread = ({
 
   const isThreadActive = useMemo(() => {
     if (updateThreadAPIResponse?.isSuccess) {
-      return updateThreadAPIResponse?.data?.isActive;
+      return updateThreadAPIResponse?.data?.issueStatus !== IssueStatus.CLOSED;
     }
-    return channelDetails?.isActive || false;
+    return channelDetails?.issueStatus !== IssueStatus.CLOSED;
   }, [updateThreadAPIResponse, channelDetails]);
 
   useEffect(() => {

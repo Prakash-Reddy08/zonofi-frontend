@@ -151,7 +151,7 @@ export const OrderTagAssignScreen: React.FC<
               {
                 borderTopColor: colors['lightTheme'].white,
               },
-              globalStyles.pH16,
+              globalStyles.pH12,
             ]}
           >
             <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>

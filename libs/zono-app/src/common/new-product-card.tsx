@@ -55,7 +55,7 @@ export const NewProductCard: React.FC<Props> = ({ product }) => {
   return (
     <View
       style={[
-        globalStyles.pH16,
+        globalStyles.pH12,
         globalStyles.pB12,
         globalStyles.borderRd16,
         globalStyles.gap10,
