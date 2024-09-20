@@ -119,9 +119,17 @@ export function useReportsDataHook(
     useState<boolean>(false);
 
   const workSpaceId = useAppSelector(getWorkspaceId);
-  const sortBy_ =
-    reportType === ReportType.SALES_LEADERBOARD_REPORT ? 'date' : 'orderdate';
-  const [sortBy, setSortBy] = useState(sortBy_);
+
+  const sortBy_ = {
+    [ReportType.SALES_LEADERBOARD_REPORT]: 'date',
+    [ReportType.CFA_ORDER_REPORT]: 'orderdate',
+    [ReportType.INVOICE_REPORT]: 'invoiceDate',
+    [ReportType.ORDER_REPORT]: 'orderdate',
+    [ReportType.PRODUCT_PERFORMANCE_REPORT]: 'orderdate',
+    [ReportType.CUSTOMER_PERFORMANCE_REPORT]: 'orderdate',
+    [ReportType.CUSTOMER_ORDER_REPORT]: 'orderdate',
+  }
+  const [sortBy, setSortBy] = useState(sortBy_[reportType]);
   const [sortDirection, setSortDirection] = useState('DESC');
   const [showSearchCard, setShowSearchCard] = useState(true);
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -160,6 +168,8 @@ export function useReportsDataHook(
     setPageSize(pageSize);
     setPageNo(1);
   };
+
+
 
   const fetchTeamMember = (inviteId: string) => {
     setInviteId(inviteId);
@@ -239,7 +249,7 @@ export function useReportsDataHook(
         ? reportApiRequest?.reportEnterApi
         : reportApiRequest?.reportApi;
     apiRequest && apiRequest(payload);
-  };
+  };;
 
   const selectedDateFilters = appliedFilters?.calendarInputItem
     ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
