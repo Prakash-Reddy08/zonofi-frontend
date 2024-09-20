@@ -108,7 +108,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
       element: (
         <Text
           style={[
-            globalStyles.ttHovesMedium16,
+            globalStyles.ttHovesMedium14,
             { color: colors['lightTheme'].primaryTextBlack },
           ]}
         >
@@ -136,6 +136,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
       element: (
         <Text
           style={[
+            globalStyles.mT2,
             globalStyles.ttHovesMedium12,
             {
               color: colors['lightTheme'].textPrimaryGrey,
@@ -160,7 +161,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
         <Text
           numberOfLines={1}
           style={[
-            globalStyles.ttHovesRegular16,
+            globalStyles.ttHovesRegular14,
             globalStyles.lineHeight24,
             {
               color: colors['lightTheme'].darkGrey,
@@ -174,14 +175,15 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
       ),
     },
     actionTag: {
-      isShow: data?.action?.length > 0,
+      isShow: isIssueThread ? !!data?.issueStatus : data.action?.length > 0,
       element: (
         <View
           style={[
             globalStyles.flexRow,
-            globalStyles.gap2,
             globalStyles.pH4,
             globalStyles.borderRd4,
+            globalStyles.mT2,
+            globalStyles.alignSelfFlexStart,
             {
               backgroundColor:
                 colors['lightTheme'].threadTags.background[hashValue],
@@ -194,7 +196,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
               { color: colors['lightTheme'].threadTags.text[hashValue] },
             ]}
           >
-            {data.action}
+            {isIssueThread ? data.issueStatus : data.action}
           </Text>
         </View>
       ),
@@ -226,11 +228,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
           {display.channelDescription.element}
           {display.companyName.isShow && display.companyName.element}
           {display.latestMessage.element}
-          <View
-            style={[globalStyles.flexRow, globalStyles.gap4, globalStyles.mT2]}
-          >
-            {display.actionTag.isShow && display.actionTag.element}
-          </View>
+          {display.actionTag.isShow && display.actionTag.element}
         </View>
         <View style={[globalStyles.gap4]}>
           {display.time.element}

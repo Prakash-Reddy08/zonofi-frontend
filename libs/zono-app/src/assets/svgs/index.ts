@@ -264,6 +264,10 @@ import ChatNavy from './chat_navy.svg';
 import OrderBrown from './order_brown.svg';
 import PaymentGreen from './payment_green.svg';
 import TruckSaffron from './truck_saffron.svg';
+import BrownSpinner from './brown_spinner.svg';
+import Siren from './siren.svg';
+import MeetingTime from './meeting_time.svg';
+import VerifiedAccount from './verified_account.svg';
 
 export const SVGS = {
   CSVfile: CSVfile,
