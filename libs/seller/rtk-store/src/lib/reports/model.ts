@@ -726,3 +726,29 @@ export interface InvoiceReportRequest {
     totalNumberOfSKUsAcrossAllOrders: number;
   }[];
 }
+
+export interface CustomerReportDownloadRequest {
+  endDate?: string;
+  startDate?: string;
+  sellerWorkspaceId?: string;
+  orderBy?: {
+    column?: string;
+    order?: string;
+  }[];
+  filters?: {
+    range: number;
+  }[];
+}
+
+export interface ProductReportDownloadRequest {
+  endDate?: string;
+  startDate?: string;
+  sellerWorkspaceId?: string;
+  orderBy?: {
+    column?: string;
+    order?: string;
+  }[];
+  filters?: {
+    range?: number;
+  }[];
+}

@@ -43,6 +43,8 @@ import {
   SalesLeaderboardReportDownloadRequest,
   InvoiceReportRequest,
   InvoiceReportResponse,
+  CustomerReportDownloadRequest,
+  ProductReportDownloadRequest,
 } from './model';
 import { mapDataToInputItems } from '../filter';
 
@@ -418,10 +420,27 @@ export const reportsApi = Api.injectEndpoints({
       },
     }),
 
-    customerPerformanceReportDownload: builder.mutation<any, any>({
+    customerPerformanceReportDownload: builder.mutation<
+      any,
+      CustomerReportDownloadRequest
+    >({
       query(arg) {
         return {
           url: '/hub/reports/api/v2/customer-performance-report/download',
+          method: 'POST',
+          body: arg,
+          responseHandler: (response) => response.blob(),
+        };
+      },
+    }),
+
+    productPerformanceReportDownload: builder.mutation<
+      any,
+      ProductReportDownloadRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/product-performance-report/download',
           method: 'POST',
           body: arg,
           responseHandler: (response) => response.blob(),
@@ -470,4 +489,5 @@ export const {
   useSalesLeaderboardReportMutation,
   useSalesLeaderboardReportDownloadMutation,
   useCustomerPerformanceReportDownloadMutation,
+  useProductPerformanceReportDownloadMutation,
 } = reportsApi;

@@ -17,7 +17,7 @@ import _ from 'lodash';
 import moment from 'moment';
 import * as React from 'react';
 import { useState, useEffect } from 'react';
-import ReportSearchCard from '../report-search-card/reports-search-card';
+import { ReportSearchCard } from '../report-search-card/reports-search-card';
 import { useReportsApiHook } from '../report-api-hook/report-api-hook';
 import { ReportType } from '../../model';
 
@@ -112,10 +112,10 @@ export function useReportsDataHook(
   };
   const [dateSelectionRange, setDateSelectionRange] =
     React.useState(defaultInitialDates);
-    
-  const [fetchTeamMembers] =
-    useLazyGetChannelMembersSentInviteQuery();
-  const [openTeamDetailsDrawer, setOpenTeamDetailsDrawer] = useState<boolean>(false)
+
+  const [fetchTeamMembers] = useLazyGetChannelMembersSentInviteQuery();
+  const [openTeamDetailsDrawer, setOpenTeamDetailsDrawer] =
+    useState<boolean>(false);
 
   const workSpaceId = useAppSelector(getWorkspaceId);
   const sortBy_ =
@@ -123,7 +123,7 @@ export function useReportsDataHook(
   const [sortBy, setSortBy] = useState(sortBy_);
   const [sortDirection, setSortDirection] = useState('DESC');
   const [showSearchCard, setShowSearchCard] = useState(true);
-  const [teamMember, setTeamMember] = useState<TeamMember>()
+  const [teamMember, setTeamMember] = useState<TeamMember>();
   const appliedFilters = useAppSelector(getAppliedFilters);
   const getSelectedIds = (key: string) =>
     getSelectedFilterIds(appliedFilters, key);
@@ -161,18 +161,19 @@ export function useReportsDataHook(
   };
 
   const fetchTeamMember = async (inviteId: string) => {
-   const data = await fetchTeamMembers({
+    const data = await fetchTeamMembers({
       workspaceId,
       includeInactive: true,
       includePendingInvites: true,
       includeTeamCustomersMapping: true,
-      
-    }).unwrap().then((x) => {
-      return x?.find((x) => x?.id === inviteId);
     })
-    .catch((e) => undefined);
-    data && setTeamMember(data)
-  }
+      .unwrap()
+      .then((x) => {
+        return x?.find((x) => x?.id === inviteId);
+      })
+      .catch((e) => undefined);
+    data && setTeamMember(data);
+  };
 
   const {
     reportApiRequest,
@@ -205,7 +206,7 @@ export function useReportsDataHook(
       sellerWorkspaceId: workSpaceId,
       pageSize: pageSize,
       pageNo: pageNo,
-      
+
       dispatchFilters:
         _.isEmpty(getSelectedIds(ListInputItemOptions.tags)) &&
         _.isEmpty(getSelectedIds(ListInputItemOptions.cfaCustomers)),
@@ -346,6 +347,6 @@ export function useReportsDataHook(
     setOpenTeamDetailsDrawer,
     openTeamDetailsDrawer,
     setSelectedTab,
-    selectedTab
+    selectedTab,
   };
 }

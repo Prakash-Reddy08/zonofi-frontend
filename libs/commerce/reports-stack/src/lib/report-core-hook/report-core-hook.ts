@@ -9,6 +9,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ToastType } from '@zonofi/shared';
 import moment from 'moment';
+import { ReportSearchCard } from '../report-search-card/reports-search-card';
 
 interface SuccessModal {
   successMsg: string;
@@ -39,7 +40,7 @@ export const useReportCore = () => {
 
   const [sortDirection, setSortDirection] = useState('DESC');
   const [showSearchCard, setShowSearchCard] = useState(true);
-  const [isSearchShow, setIsSearchShow] = useState(false);
+  const [showSearchedResults, setShowSearchedResults] = useState(false);
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const [openCalender, setOpenCalender] = useState(false);
@@ -66,22 +67,22 @@ export const useReportCore = () => {
     setPageNo(1);
   };
 
-  const handleKeyEnter = () => {
-    setShowSearchCard(false);
-    // fetchReports('keyEnter');
-    setIsSearchShow(true);
+  const renderSearchCard = (item: any, searchKey: string) => {
+    return null;
   };
 
   return {
     dateSelectionRange,
     setDateSelectionRange,
-    isSearchShow,
+    showSearchedResults,
+    setShowSearchedResults,
+    renderSearchCard,
     pageNo,
     pageSize,
     onSelectPage,
     setPageNo,
-    handleKeyEnter,
     showSearchCard,
+    setShowSearchCard,
     openCalender,
     setOpenCalender,
     sortBy,

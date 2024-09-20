@@ -32,7 +32,7 @@ export const ProductPerformaceReportScreen: React.FC = () => {
     lastUpdatedAt,
     summaryData,
     setDateSelectionRange,
-    isSearchShow,
+    showSearchedResults,
     onEnterPagination,
     pagination,
     pageNo,
@@ -92,20 +92,20 @@ export const ProductPerformaceReportScreen: React.FC = () => {
             left={[]}
             right={['search', 'filter', 'scheduler', 'break', 'pagination']}
             pagination={{
-              startRecord: isSearchShow
+              startRecord: showSearchedResults
                 ? onEnterPagination?.startRecord
                 : pagination?.startRecord ?? 0,
-              endRecord: isSearchShow
+              endRecord: showSearchedResults
                 ? onEnterPagination?.endRecord
                 : pagination?.endRecord ?? 0,
-              totalRecords: isSearchShow
+              totalRecords: showSearchedResults
                 ? onEnterPagination?.totalRecords
                 : pagination?.totalRecords ?? 0,
               setPageNo: setPageNo,
               pageNo: pageNo ?? 1,
               lastPage:
                 Math.ceil(
-                  isSearchShow
+                  showSearchedResults
                     ? onEnterPagination?.totalRecords
                     : pagination?.totalRecords / pageSize
                 ) ?? 20,
@@ -160,13 +160,12 @@ export const ProductPerformaceReportScreen: React.FC = () => {
             <div className="product-performance-report-table-loading-view">
               <TableSkeleton columnCount={5} />
             </div>
-          ) 
-          // : tableData?.length === 0 ? (
-          //   <div>
-          //     <span>No records found</span>
-          //   </div>
-          // ) 
-          : (
+          ) : (
+            // : tableData?.length === 0 ? (
+            //   <div>
+            //     <span>No records found</span>
+            //   </div>
+            // )
             <ReportList
               reportsData={tableData ?? []}
               setSortBy={setSortBy}
