@@ -39,6 +39,7 @@ const colorsCommon = {
   blue10: '#DBE9FF',
   green90: '#1D8459',
   green10: '#DEF8ED',
+  silverBlue: '#DCDFE4',
 };
 
 export const colors = {

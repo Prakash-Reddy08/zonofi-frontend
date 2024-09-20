@@ -14,4 +14,5 @@ export * from './member-bottom-modal';
 export * from './media-list';
 export * from './show-message-counter';
 export * from './useChannelDetails';
-export * from './useThreadApiCalls'
+export * from './useThreadApiCalls';
+export * from './closed-thread-action-header';

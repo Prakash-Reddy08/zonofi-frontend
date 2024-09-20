@@ -1,7 +1,7 @@
 import React from 'react';
 import { StatusBar, TouchableOpacity, View, StyleSheet } from 'react-native';
 import { Text } from '../text';
-import { theme, titleTruncate } from '@zonofi/common';
+import { colors, theme, titleTruncate } from '@zonofi/common';
 import { camelCase, startCase } from 'lodash';
 import {
   ChatHeaderProps,
@@ -87,6 +87,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingBottom: 16,
     backgroundColor: theme.chat.header,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.silverBlue,
   },
   leftSection: {
     gap: 12,

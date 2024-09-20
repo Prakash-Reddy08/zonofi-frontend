@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import { ZonoDistributorBottomNavigationStackNavProps } from '../../navigation';
 import {
+  ClosedThreadActionHeader,
   EmptyStateView,
   InviteUserType,
   MessageCounter,
@@ -73,6 +74,13 @@ export const ThreadsScreen: React.FC<
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
       screen: ZONOAPPROUTES.THREAD_SEARCH_SCREEN,
+    });
+  };
+
+  const onNavigateClosedThreads = () => {
+    // @ts-ignore
+    navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+      screen: ZONOAPPROUTES.CLOSED_THREAD_SCREEN,
     });
   };
 
@@ -206,6 +214,11 @@ export const ThreadsScreen: React.FC<
     [threadData]
   );
 
+  const closedIssueThreadsCount = useMemo(
+    () => issueThreads.filter((th) => !th?.isActive)?.length || 0,
+    [issueThreads]
+  );
+
   const distributorThreadListData = useMemo(
     () => [
       ...(customerThreads.length
@@ -303,7 +316,15 @@ export const ThreadsScreen: React.FC<
           >
             <ThreadsList key={'1'} threads={customerThreads} />
             <ThreadsList key={'2'} threads={otherThreads} />
-            <ThreadsList key={'3'} threads={issueThreads} />
+            <>
+              {selectedTab === 2 && closedIssueThreadsCount > 0 && (
+                <ClosedThreadActionHeader
+                  count={closedIssueThreadsCount}
+                  onPress={onNavigateClosedThreads}
+                />
+              )}
+              <ThreadsList key={'3'} threads={issueThreads} />
+            </>
             <View
               key="4"
               style={[globalStyles.flex1, globalStyles.flexColAlCenterJcCenter]}

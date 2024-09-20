@@ -964,5 +964,7 @@
   "CREATED": "Created",
   "SENT": "Sent",
   "SETTLEMENT_INITIATED": "Settlment Initiated",
-  "FAILED": "Failed"
+  "FAILED": "Failed",
+  "X_THREADS": "X threads",
+  "ISSUE_CLOSED": "Issues Closed"
 }
