@@ -28,6 +28,7 @@ import { MessageVariant } from '../components';
 import { useGetCurrentChannelData } from './get-current-channel-data';
 import { useEffect } from 'react';
 import { useSetMessageStatus } from './set-message-status';
+import { ThreadInfo } from '../types';
 
 const getMessageVariant = (
   uuid: string,
@@ -57,7 +58,7 @@ const getThreadInfo = (
       actionTimetoken?: string | number;
     }[]
   >
-) => {
+): ThreadInfo => {
   const allThreads = getAllThreads(store.getState());
   const threadDetails = Object.entries(threadsActions || {})?.[0];
   const threadId = threadDetails?.[0];

@@ -19,7 +19,7 @@ export const FilterSelectionSortItem: React.FC<
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,
         globalStyles.pV12,
-        globalStyles.pH16,
+        globalStyles.pH12,
         {
           backgroundColor:
             selectedFilter === 0

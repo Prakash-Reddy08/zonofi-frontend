@@ -30,6 +30,11 @@ export const priceListSlice = createSlice({
     ) {
       state.priceListSearchData = action.payload;
     },
+    clearPriceListSearchData(state) {
+      state.priceListSearchData = {
+        products: [],
+      };
+    },
     updateProductId(state, action: PayloadAction<number>) {
       const productId = action.payload;
       const index = state.savedProductIds.indexOf(productId);
@@ -84,6 +89,7 @@ export const {
   updateNewPriceData,
   removeNewPriceData,
   updateExpiryDate,
+  clearPriceListSearchData,
 } = priceListSlice.actions;
 
 export const getPriceListSliceState = (

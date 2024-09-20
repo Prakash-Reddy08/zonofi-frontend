@@ -11,8 +11,8 @@ import {
   getSavedProductIds,
   getSearchKey,
   getWorkspaceId,
+  store,
   updateCategoriesChipList,
-  updatePriceListSearchData,
   updateProductId,
   useAppSelector,
   usePriceListSearchMutation,
@@ -22,10 +22,11 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useNavigation } from '@react-navigation/native';
 import { useGetProductsList } from '../get-products-list';
 import { usePagination } from '../../helpers';
+import { ZONOAPPROUTES } from '../../constants';
 
 export const usePriceListSearch = () => {
   const navigation = useNavigation();
-  const channel = useAppSelector(getCurrentChannel);
+  const channel = getCurrentChannel(store.getState());
   const priceListSearchData = useAppSelector(getPriceListSearchData);
   const searchKey = useAppSelector(getSearchKey) ?? '';
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -113,24 +114,6 @@ export const usePriceListSearch = () => {
     }
   }, [productsResponse]);
 
-  // Handle back button press
-  useEffect(() => {
-    const backHandler = BackHandler.addEventListener(
-      'hardwareBackPress',
-      onBackPress
-    );
-    return () => backHandler.remove();
-  }, []);
-
-  const onBackPress = () => {
-    dispatch(clearProductId());
-    if (navigation.canGoBack()) {
-      navigation.goBack();
-      return true;
-    }
-    return false;
-  };
-
   // End reached handler for pagination
   const handleEndReached = () => {
     if (!isEmpty(productsResponse.data?.products)) nextPage();
@@ -146,12 +129,6 @@ export const usePriceListSearch = () => {
   const onItemPress = (item: PriceProductListItem) =>
     dispatch(updateProductId(item?.productVariantId));
 
-  // Handle back navigation
-  const onBack = () => {
-    dispatch(clearProductId());
-    navigation.canGoBack() && navigation.goBack();
-  };
-
   // Handle button press for adding products to price list
   const onButtonPress = () => {
     const productVariantIds = savedProductIds.map((id) => id.toString());
@@ -166,14 +143,43 @@ export const usePriceListSearch = () => {
   useEffect(() => {
     if (
       addProductsToPriceListAPIResponse.isSuccess &&
-      !isEmpty(addProductsToPriceListAPIResponse.data?.products)
+      addProductsToPriceListAPIResponse.data?.products
     ) {
-      dispatch(
-        updatePriceListSearchData(addProductsToPriceListAPIResponse.data)
-      );
       navigation.canGoBack() && navigation.goBack();
     }
   }, [addProductsToPriceListAPIResponse]);
+
+  // Handle back button press
+  useEffect(() => {
+    const backHandler = BackHandler.addEventListener(
+      'hardwareBackPress',
+      onBackPress
+    );
+    return () => backHandler.remove();
+  }, []);
+
+  const onBackPress = () => {
+    dispatch(clearProductId());
+    if (isEmpty(priceListSearchData.products)) {
+      //@ts-ignore
+      navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
+      return true;
+    } else {
+      navigation.canGoBack() && navigation.goBack();
+      return true;
+    }
+  };
+
+  // Handle back navigation
+  const onBack = () => {
+    dispatch(clearProductId());
+    if (isEmpty(priceListSearchData.products)) {
+      //@ts-ignore
+      navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
+    } else {
+      navigation.canGoBack() && navigation.goBack();
+    }
+  };
 
   return {
     channel,
@@ -188,8 +194,8 @@ export const usePriceListSearch = () => {
     handleEndReached,
     handlePresentModalPress,
     onItemPress,
-    onBack,
     onButtonPress,
     addProductsToPriceListAPIResponse,
+    onBackPress: onBack,
   };
 };
