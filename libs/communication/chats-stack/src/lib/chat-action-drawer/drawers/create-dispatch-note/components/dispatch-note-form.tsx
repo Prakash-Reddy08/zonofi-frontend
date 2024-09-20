@@ -7,6 +7,9 @@ import Reference from '../components/form-section/reference';
 import { DispatchNoteState } from '../create-dispatch-note';
 import { Button } from '@mui/material';
 import { ThemeContext } from '@zonofi/shared';
+import GetString from './getString';
+import FileUpload from './file-upload';
+
 import {
   getCurrentChannel,
   getWorkspaceId,
@@ -14,16 +17,20 @@ import {
   useCreateDispatchNoteMutation,
   useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/seller-rtk-store';
+
 import { DispatchNoteEnum } from '@zonofi/common';
 
 interface DispatchNoteFormProps {
   dispatchNoteData: DispatchNoteState;
   onChange: (key: string, val: any) => any;
-  onCloseActionDrawer: () => void;
+  onCloseActionDrawer?: () => void;
+  actionStatus:boolean;
+  invoiceDetails?:any
+  
 }
 
 const DispatchNoteForm = (props: DispatchNoteFormProps) => {
-  const { dispatchNoteData, onCloseActionDrawer, onChange } = props;
+  const { dispatchNoteData, onCloseActionDrawer, onChange,} = props;
   const { theme } = useContext(ThemeContext);
   const currentChannel = useAppSelector(getCurrentChannel);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -104,12 +111,21 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
         margin: '-20px 0px',
       }}
     >
-      <DispatchDetails {...props} />
+       {props.actionStatus &&
+      <div className="dispatch-note-from" style={{ marginTop: '16px' }}>
+        {GetString({
+          text: 'Upload dispatch note document',
+          fontStyle: 'semibold',
+          marginTop: '0px',
+        })}
+        <FileUpload {...props} />
+      </div>}
+      {/* <DispatchDetails {...props} />
       <TransporterVehicleDetails {...props} />
       <Destination {...props} />
-      <TermsOfDelivery {...props} />
-      <Reference {...props} />
-      <Button
+      <TermsOfDelivery {...props} /> */}
+      {props?.actionStatus && <Reference {...props} />}
+      {props?.actionStatus &&<Button
         size="medium"
         variant="contained"
         onClick={onCreateDispatchNoteClick}
@@ -128,7 +144,7 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
         }}
       >
         Create Dispatch Note
-      </Button>
+      </Button>}
     </div>
   );
 };

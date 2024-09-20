@@ -31,7 +31,7 @@ export interface DispatchNoteState {
   selectedFileType: string;
 }
 
-const dispatchNoteInitialState: DispatchNoteState = {
+export const dispatchNoteInitialState: DispatchNoteState = {
   dispatchId:'',
   awbLrDocketNumber: '',
   dispatchDate: '',
