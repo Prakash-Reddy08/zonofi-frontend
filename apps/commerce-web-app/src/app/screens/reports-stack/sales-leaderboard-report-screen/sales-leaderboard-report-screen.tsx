@@ -189,6 +189,7 @@ export const SalesLeaderboardReportScreen: React.FC<
               columnConfig={reportColumnConfig}
               fetchTeamMember={fetchTeamMember}
               setOpenTeamDetailsDrawer={setOpenTeamDetailsDrawer}
+              startRecord={pagination?.startRecord}
             />
           )}
         </div>
