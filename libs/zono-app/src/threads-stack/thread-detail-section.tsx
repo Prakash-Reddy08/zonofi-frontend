@@ -59,6 +59,7 @@ export const ThreadDetailSection = (props: ThreadSectionProps) => {
           <TouchableOpacity
             onPress={onShowAllToggle}
             style={globalStyles.flexRow}
+            activeOpacity={0.7}
           >
             <Text style={[...textStyle, globalStyles.mL20]}>
               {Strings.SEE_ALL}

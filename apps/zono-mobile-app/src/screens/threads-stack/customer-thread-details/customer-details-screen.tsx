@@ -3,7 +3,6 @@ import { ThreadsStackNavProps } from '../../../navigation';
 import {
   colors,
   globalStyles,
-  Text,
   LedgerInfoScroll,
   CustomerHeaderComponent,
   CustomerFirmDetailComponent,
@@ -12,19 +11,10 @@ import {
   CustomerLockCompoenent,
   CustomerMmeberListComponent,
 } from '@zonofi/zono-app';
-import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 
 export const CustomerDetailsScreen: React.FC<
   ThreadsStackNavProps<'CustomerDetailsScreen'>
 > = ({ navigation }) => {
-  const channel = useAppSelector(getCurrentChannel);
-
-  const {
-    id: channelId,
-    sellerWorkspaceId: sId,
-    customerName,
-  } = channel || {};
-
   return (
     <>
       <StatusBar backgroundColor={colors['lightTheme'].grayishblue} />
@@ -35,7 +25,7 @@ export const CustomerDetailsScreen: React.FC<
         ]}
       >
         {/* HeaderComponent */}
-        <CustomerHeaderComponent customerName={customerName ?? ''} />
+        <CustomerHeaderComponent />
 
         {/* Body Component */}
         <ScrollView

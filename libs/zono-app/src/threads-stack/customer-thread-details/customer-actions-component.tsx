@@ -1,37 +1,81 @@
+import { useNavigation } from '@react-navigation/native';
 import { SVGS } from '../../assets';
-import { Strings } from '../../constants';
+import { Strings, ZONOAPPROUTES } from '../../constants';
 import { ThreadDetailSection } from '../thread-detail-section';
+import { dispatch, updateSelectedPrincipal } from '@zonofi/seller-rtk-store';
+import { useChannelDetails } from '../useChannelDetails';
 
 export const CustomerActionsComponent: React.FC = () => {
+  const navigation = useNavigation();
+  const { channel, selectedPrincipalAccount } = useChannelDetails();
+
+  const { sellerWorkspaceId: sId, customerId, channelName } = channel || {};
+
+  const onUpdateSelectedPrincipal = () => {
+    dispatch(
+      updateSelectedPrincipal({
+        ...selectedPrincipalAccount,
+        inviteId: customerId,
+        principalWorkspaceId: sId,
+        spaceName: channelName,
+      })
+    );
+  };
+
+  const onOrderPress = () => {
+    onUpdateSelectedPrincipal();
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      screen: ZONOAPPROUTES.ORDERS_SCREEN,
+      params: {
+        isThread: true,
+      },
+    });
+  };
+
+  const onInvoicePress = () => {
+    onUpdateSelectedPrincipal();
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      screen: ZONOAPPROUTES.INVOICE_SCREEN,
+    });
+  };
+
+  const onPaymentPress = () => {};
+
+  const onLedgerPress = () => {};
+
+  const onCheckInPress = () => {};
+
   const CustomerActionList = [
     {
       leftIcon: <SVGS.CustomerOrders />,
       descText: Strings.ORDERS,
-      onPress: () => {},
+      onPress: onOrderPress,
       showRightIcon: true,
     },
     {
       leftIcon: <SVGS.CustomerInvoice />,
       descText: Strings.INVOICES,
-      onPress: () => {},
+      onPress: onInvoicePress,
       showRightIcon: true,
     },
     {
       leftIcon: <SVGS.CustomerPayments />,
       descText: Strings.PAYMENTS,
-      onPress: () => {},
+      onPress: onPaymentPress,
       showRightIcon: true,
     },
     {
       leftIcon: <SVGS.CustomerLedger />,
       descText: Strings.LEDGER,
-      onPress: () => {},
+      onPress: onLedgerPress,
       showRightIcon: true,
     },
     {
       leftIcon: <SVGS.CustomerCheckin />,
-      descText: 'Check-in List',
-      onPress: () => {},
+      descText: Strings.CHECKIN_LIST,
+      onPress: onCheckInPress,
       showRightIcon: true,
     },
   ];

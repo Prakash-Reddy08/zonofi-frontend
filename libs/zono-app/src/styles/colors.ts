@@ -226,6 +226,7 @@ const common = {
   tropicBlue: '#27B5CA',
   aquaSky: '#27B8CB',
   richBlack: '#212121',
+  paleIvory: '#F3EADF',
 };
 
 const zonoDigitalColors = {

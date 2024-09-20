@@ -1,27 +1,41 @@
 import React from 'react';
-import { View, TouchableOpacity } from 'react-native';
+import { View, TouchableOpacity, Linking } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { getCartSummary, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  getCartSummary,
+  getCurrentChannel,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { colors, globalStyles } from '../../styles';
 import { SVGS } from '../../assets';
-import { Text } from '../../common';
-import { Strings } from '../../constants';
+import { Divider, Text } from '../../common';
+import { Strings, ZONOAPPROUTES } from '../../constants';
+import { useNavigation } from '@react-navigation/native';
 
-interface CustomerHeaderComponentProps {
-  customerName: string;
-}
-
-export const CustomerHeaderComponent: React.FC<
-  CustomerHeaderComponentProps
-> = ({ customerName }) => {
+export const CustomerHeaderComponent: React.FC = () => {
+  const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const cartCount = useAppSelector(getCartSummary)?.totalSKUCount;
+  const channel = useAppSelector(getCurrentChannel);
+  const {
+    customerName,
+    phoneNumber,
+  } = channel || {};
 
-  const onBackPress = () => {};
+  const onBackPress = () => {
+    navigation.canGoBack() && navigation.goBack();
+  };
 
-  const onCartPress = () => {};
+  const onCartPress = () => {
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.CART_STACK, {
+      screen: ZONOAPPROUTES.CART_SCREEN,
+    });
+  };
 
-  const onCallPress = () => {};
+  const onCallPress = () => {
+    Linking.openURL(`tel:${`+91 ${phoneNumber.slice(3)}` || ''}`);
+  };
 
   return (
     <View>
@@ -106,8 +120,7 @@ export const CustomerHeaderComponent: React.FC<
       {/* Customer Info */}
       <View
         style={[
-          globalStyles.pR16,
-          globalStyles.pL16,
+          globalStyles.pH16,
           globalStyles.pB16,
           globalStyles.borderRdBottom16,
           { backgroundColor: colors['lightTheme'].grayishblue },
@@ -120,14 +133,30 @@ export const CustomerHeaderComponent: React.FC<
             { backgroundColor: colors['lightTheme'].white, elevation: 3 },
           ]}
         >
-          <Text
-            style={[
-              globalStyles.ttHovesDemiBold20,
-              { color: colors['lightTheme'].black },
-            ]}
-          >
-            {customerName}
-          </Text>
+          <View style={[globalStyles.mB16]}>
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold20,
+                { color: colors['lightTheme'].black },
+              ]}
+            >
+              {customerName}
+            </Text>
+            <Text
+              style={[
+                globalStyles.ttHovesRegular14,
+                globalStyles.mT6,
+                { color: colors['lightTheme'].black },
+              ]}
+            >
+              {phoneNumber
+                ? `+91 ${phoneNumber.slice(3)} ${Strings.DOT_SEPERATOR_M}`
+                : ''}
+            </Text>
+          </View>
+          <Divider
+            style={{ backgroundColor: colors['lightTheme'].paleIvory }}
+          />
         </View>
       </View>
     </View>
