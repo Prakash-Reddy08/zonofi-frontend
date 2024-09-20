@@ -95,15 +95,7 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
   }, [createDispatchNoteRes]);
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '12px',
-        overflowY: 'scroll',
-        margin: '-20px 0px',
-      }}
-    >
+    <div className="dispatch-note-from-button">
       <DispatchDetails {...props} />
       <TransporterVehicleDetails {...props} />
       <Destination {...props} />
