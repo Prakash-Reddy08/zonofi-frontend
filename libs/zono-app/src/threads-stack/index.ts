@@ -7,7 +7,7 @@ export * from './add-customer-thread-modal';
 export * from './get-member-customer';
 export * from './get-bottom-thread-actions';
 export * from './get-leave-thread-action';
-export * from './get-all-contact-details';
+export * from './get-all-customer-member-details';
 export * from './get-transaction-details';
 export * from './thread-details-modal-group';
 export * from './member-bottom-modal';
@@ -15,3 +15,4 @@ export * from './media-list';
 export * from './show-message-counter';
 export * from './useChannelDetails';
 export * from './useThreadApiCalls'
+export * from './customer-thread-details'

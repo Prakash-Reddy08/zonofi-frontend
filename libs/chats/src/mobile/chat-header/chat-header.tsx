@@ -10,6 +10,7 @@ import {
   useGetCurrentChannelData,
 } from '../../common';
 import { ACTUAL_WIDTH, conversationStyles } from '../styles';
+import { ChannelTypeEnum } from '@zonofi/seller-rtk-store';
 
 interface ChatHeaderMobileProps extends ChatHeaderProps {
   rightSection?: JSX.Element;
@@ -61,7 +62,11 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
         {isShowRightSection && rightSection}
         <View style={[conversationStyles.flexRowAlCenter]}>
           <TouchableOpacity onPress={onOpenDetails}>
-            <ChatSVGS.InfoIcon color={theme.text.primary} />
+            {type === ChannelTypeEnum.CUSTOMERTHREAD ? (
+              <ChatSVGS.MarketInfoIcon />
+            ) : (
+              <ChatSVGS.InfoIcon color={theme.text.primary} />
+            )}
           </TouchableOpacity>
         </View>
       </View>

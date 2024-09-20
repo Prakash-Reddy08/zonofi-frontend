@@ -141,7 +141,7 @@ export interface CustomersByOrderValueRequest {
   sortDirection?: string;
   cfaId?: string;
 
-  searchKey?: '';
+  searchKey?: string;
   filters?: {
     state?: [];
     district?: [];
@@ -189,16 +189,42 @@ export interface ProductsByQuantitySoldRequest {
   pageSize: number;
   sortDirection: string;
   cfaId?: string;
+  searchKey?: string;
+  filters?: {
+    category: string[];
+    division: any[];
+  };
+  orderBy?: {
+    column: string;
+    order: string;
+  }[];
 }
 
 export interface ProductsByQuantitySoldResponse {
+  data: ProductsByQuantitySoldResponseData[];
+  totalSKUs: number;
+  totalOrders: number;
+  totalQuantitySold: number;
+  totalSalesValue: number;
+  averageSellingPrice: number;
+  totalRecords: number;
+  startRecord: number;
+  endRecord: number;
+  updatedAt: string;
+}
+
+export interface ProductsByQuantitySoldResponseData {
   sku: string;
-  asp: string;
   sellerworkspaceid: string;
   productname: string;
   maximumprice: string;
   minimumprice: string;
+  Category: string;
+  Division: any;
   quantity: string;
+  asp: string;
+  totalOrders: string;
+  totalValue: string;
 }
 
 export interface ReceivedOrdersReportRequest {
@@ -698,5 +724,31 @@ export interface InvoiceReportRequest {
     totalOutstandingAmount: number;
     totalAmountPaid: number;
     totalNumberOfSKUsAcrossAllOrders: number;
+  }[];
+}
+
+export interface CustomerReportDownloadRequest {
+  endDate?: string;
+  startDate?: string;
+  sellerWorkspaceId?: string;
+  orderBy?: {
+    column?: string;
+    order?: string;
+  }[];
+  filters?: {
+    range: number;
+  }[];
+}
+
+export interface ProductReportDownloadRequest {
+  endDate?: string;
+  startDate?: string;
+  sellerWorkspaceId?: string;
+  orderBy?: {
+    column?: string;
+    order?: string;
+  }[];
+  filters?: {
+    range?: number;
   }[];
 }

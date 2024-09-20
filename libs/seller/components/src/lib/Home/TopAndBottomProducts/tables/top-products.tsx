@@ -4,7 +4,7 @@ import { AllInclusiveTable, ChartSkeleton, ThemeContext } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   ColumnConfig,
-  ProductsByQuantitySoldResponse,
+  ProductsByQuantitySoldResponseData,
   SortDirection,
   getUserData,
   getWorkspaceId,
@@ -48,7 +48,7 @@ export const TopProducts: React.FC<{
     // },
   };
 
-  const getRowCellDataMap = (data: ProductsByQuantitySoldResponse[]) => {
+  const getRowCellDataMap = (data: ProductsByQuantitySoldResponseData[]) => {
     return data?.map((item) => {
       return {
         name: item?.productname,
@@ -92,7 +92,7 @@ export const TopProducts: React.FC<{
           <ChartSkeleton />
         </div>
       ) : productsByQuantityOrderedResponse?.isError ||
-        productsByQuantityOrderedResponse?.data?.length === 0 ? (
+        productsByQuantityOrderedResponse?.data?.data?.length === 0 ? (
         <span
           className="top-and-bottom-customers-no-data-table"
           style={{ ...theme.fontConfig.regular }}
@@ -103,7 +103,7 @@ export const TopProducts: React.FC<{
         <AllInclusiveTable
           columns={columns}
           data={getRowCellDataMap(
-            productsByQuantityOrderedResponse?.data ?? []
+            productsByQuantityOrderedResponse?.data?.data ?? []
           )}
         />
       )}
