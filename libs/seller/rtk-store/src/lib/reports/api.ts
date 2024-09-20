@@ -41,6 +41,8 @@ import {
   SalesLeaderboardReportResponse,
   SalesLeaderboardReportRequest,
   SalesLeaderboardReportDownloadRequest,
+  InvoiceReportRequest,
+  InvoiceReportResponse,
 } from './model';
 import { mapDataToInputItems } from '../filter';
 
@@ -432,6 +434,19 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
+
+    invoiceReport: builder.mutation<
+      InvoiceReportResponse,
+      InvoiceReportRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/recent-invoices',
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
   }),
 });
 
@@ -461,4 +476,5 @@ export const {
   useSalesLeaderboardReportMutation,
   useSalesLeaderboardReportDownloadMutation,
   useCustomerPerformanceReportDownloadMutation,
+  useInvoiceReportMutation,
 } = reportsApi;

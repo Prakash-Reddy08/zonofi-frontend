@@ -10,10 +10,12 @@ import {
   ThemeContext,
   TexWithTruncate,
   Theme,
+  colors,
 } from '@zonofi/shared';
 import { ColumnConfig, ReportModule } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
 import moment from 'moment';
+import { InvoiceStatusTags } from '@zonofi/commerce-common';
 
 interface ReportListProps {
   reportsData: any[];
@@ -21,6 +23,9 @@ interface ReportListProps {
   sortDirection: string;
   setSortDirection: React.Dispatch<React.SetStateAction<string>>;
   columnConfig: Record<any, ColumnConfig>;
+  fetchTeamMember?: (teamMemberId: string) => void;
+  setOpenTeamDetailsDrawer?: (val: boolean) => void;
+  startRecord: number;
 }
 
 export const getReportTag = (tag: string, theme: Theme) => {
@@ -56,6 +61,9 @@ export const ReportList: React.FC<ReportListProps> = ({
   sortDirection,
   setSortDirection,
   columnConfig,
+  fetchTeamMember,
+  setOpenTeamDetailsDrawer,
+  startRecord
 }) => {
   const { theme } = useContext(ThemeContext);
   const columns = useReactTableCell(
@@ -68,7 +76,8 @@ export const ReportList: React.FC<ReportListProps> = ({
   );
 
   const getTableData = (data: any[]) => {
-    return data?.map((item) => ({
+    return data?.map((item, index) => ({
+      sNo: startRecord + index,
       customerName: (
         <TexWithTruncate
           title={
@@ -99,21 +108,38 @@ export const ReportList: React.FC<ReportListProps> = ({
       orderQty: item?.totalqty,
       orders: item?.totalorders ?? '0',
       orderAmt: getFormattedAmount(Number(item?.totalvalue) / 100),
-      orderNumber: item?.refordernumber ?? '<Not-Available>',
+      orderNumber:
+        item?.refordernumber ?? item?.orderNumber ?? '<Not-Available>',
       createdDate: item?.created_at
         ? moment(item?.created_at).format('Do MMM, YYYY')
         : '-',
       cfaName: item?.cfaname ?? '-',
-      salesrepName: <TexWithTruncate title={item?.salesteammembername} truncateValue={20} /> ,
+      salesrepName: (
+        <TexWithTruncate title={item?.salesteammembername} truncateValue={20} />
+      ),
       totalSku: item?.skucount ?? '-',
       totalOrderValue:
         getFormattedAmount(Number(item?.netordervalue) / 100) ?? '-',
-      salespersonName: item?.salesPersonsName ?? '-',
+      salespersonName: (
+        <TexWithTruncate
+          title={item?.salesPersonsName}
+          truncateValue={20}
+          textWithHyperLink={true}
+          color={colors.vividSkyBlue.color}
+          onClickAction={() => {
+            fetchTeamMember && fetchTeamMember(item?.salesTeamMemberId ?? '');
+            setOpenTeamDetailsDrawer && setOpenTeamDetailsDrawer(true);
+          }}
+        />
+      ),
       customers: item?.customers ?? '-',
       checkIns: item?.checkins ?? '-',
       numberOfOrders: item?.noOfOrders ?? '-',
       totalSKU: item?.totalSku ?? '-',
-      orderValue: getFormattedAmount(Number(item?.totalValue) / 1000) ?? '-',
+      orderValue:
+        getFormattedAmount(
+          Number(item?.totalValue ?? item?.orderValue) / 1000
+        ) ?? '-',
       invoices: item?.totalInvoices ?? '-',
       totalPaymentsCollected: item?.paymentCollected ?? '-',
       paymentsCollectedByUPI: item?.paymentCollectedByUpi ?? '-',
@@ -141,6 +167,26 @@ export const ReportList: React.FC<ReportListProps> = ({
       totalQty: '',
       totalValue: '',
       avgSellingPrice: '',
+      invoiceNumber: item?.docNumber,
+      status: <InvoiceStatusTags invoiceStatus={item?.status} />,
+      invoiceDate: item?.invoiceDate
+        ? moment(item?.invoiceDate).format('Do MMM, YYYY')
+        : '-',
+      invoiceValue: item?.totalValue
+        ? getFormattedAmount(Number(item?.totalValue) / 100)
+        : '-',
+      dueDate: item?.dueDate
+        ? moment(item?.dueDate).format('Do MMM, YYYY')
+        : '-',
+      numberOfSKUs: item?.numberOfSKUs ?? '-',
+      dispatchDocNumber: item?.dispatchDocNumber ?? '-',
+      dispacthDate: item?.dispatchDate
+        ? moment(item?.dispatchDate).format('Do MMM, YYYY')
+        : '-',
+      paymentID: item?.paymentId ?? '-',
+      amountPaid: item?.amountPaid
+        ? getFormattedAmount(Number(item?.amountPaid) / 100)
+        : '-',
     }));
   };
 
