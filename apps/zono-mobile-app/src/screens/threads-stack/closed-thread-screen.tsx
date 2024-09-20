@@ -10,6 +10,7 @@ import {
 } from '@zonofi/zono-app';
 import {
   ChannelTypeEnum,
+  IssueStatus,
   getAllThreads,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -24,7 +25,7 @@ export const ClosedThreadScreen: React.FC<
       allThreads.filter(
         (th) =>
           ([ChannelTypeEnum.ISSUETHREAD] as string[]).includes(th.type) &&
-          !th?.isActive
+          th?.issueStatus === IssueStatus.CLOSED
       ),
     [allThreads]
   );

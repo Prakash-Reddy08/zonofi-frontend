@@ -38,6 +38,7 @@ import {
   useGetLoggedInUserType,
   addListInputItems,
   updateFiltersActive,
+  IssueStatus,
 } from '@zonofi/seller-rtk-store';
 import PagerView from 'react-native-pager-view';
 import { ThreadItem } from 'libs/zono-app/src/threads-stack/thread-item';
@@ -208,17 +209,25 @@ export const ThreadsScreen: React.FC<
 
   const issueThreads = useMemo(
     () =>
-      threadData?.filter((th) =>
-        ([ChannelTypeEnum.ISSUETHREAD] as string[]).includes(th.type)
+      threadData?.filter(
+        (th) =>
+          ([ChannelTypeEnum.ISSUETHREAD] as string[]).includes(th.type) &&
+          (th?.issueStatus !== IssueStatus.CLOSED || th?.unreadCount > 0)
       ),
     [threadData]
   );
 
   const closedIssueThreadsCount = useMemo(
-    () => issueThreads.filter((th) => !th?.isActive)?.length || 0,
+    () =>
+      threadData?.filter(
+        (th) =>
+          ([ChannelTypeEnum.ISSUETHREAD] as string[]).includes(th.type) &&
+          th?.issueStatus === IssueStatus.CLOSED
+      )?.length || 0,
     [issueThreads]
   );
 
+  console.log('closedIssueThreadsCount => ', closedIssueThreadsCount);
   const distributorThreadListData = useMemo(
     () => [
       ...(customerThreads.length
