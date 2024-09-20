@@ -1,13 +1,4 @@
 import React, { useEffect, useRef, useState, useContext } from 'react';
-import Icon from 'react-native-easy-icon';
-import {
-  FlatList,
-  StyleSheet,
-  Switch,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
 import Popup from 'reactjs-popup';
 import _ from 'lodash';
 import {
@@ -17,15 +8,11 @@ import {
   addBooleanInputItem,
   addStringInputItems,
   getFilters,
-  updateBooleanInputItem,
-  // updateSearchListInputItem,
   updateListInputItem,
   updateStringInputItems,
   addOperationInputItem,
-  updateOperationInputItem,
   addListInputItems,
   getPrincipalWorkspaceDetails,
-  getAppliedFilters,
   useLazyGetAllStatesQuery,
   useLazyCollectionListQuery,
   ListInputItemOptions,
@@ -34,18 +21,10 @@ import {
   Operator,
   ArithmeticOperatorInputOptions,
 } from '@zonofi/seller-rtk-store';
-import { Picker } from '@react-native-picker/picker';
-import {
-  CustomSvg,
-  Environment,
-  ThemeContext,
-  colors,
-  textInputValidate,
-} from '@zonofi/shared';
+import { CustomSvg, ThemeContext, textInputValidate } from '@zonofi/shared';
 import { SmartFilterAccordion } from '../smart-filter-accordian/smart-filter-accordian';
 import { SmartFilterCheckListItem } from '../smart-filter-check-list-item/smart-filter-check-list-item';
 import { Z_SVGS } from '../assets';
-import { getConfigValue } from '@zonofi/common';
 import { Button, OutlinedInput } from '@mui/material';
 import './smart-filter.scss';
 
@@ -85,11 +64,6 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [listKey, setListKey] = useState(1);
-  const optionOnlyKeyList = ['Scheme Status', 'Scheme Type', 'By Alphabets'];
-  const optionNumOfColumnKeyList = ['By Alphabets'];
-  const scrollViewRef = useRef() as any;
-  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
-  const appliedFilters = useAppSelector(getAppliedFilters);
 
   const importSource = [
     {
@@ -104,22 +78,6 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
       selected: false,
       eitherOr: true,
     },
-    ...(isPharmConnect
-      ? [
-          {
-            id: 'e-mail',
-            value: 'Email Order',
-            selected: false,
-            eitherOr: true,
-          },
-          {
-            id: 'dt-erp',
-            value: 'DT-ERP Order',
-            selected: false,
-            eitherOr: true,
-          },
-        ]
-      : []),
   ];
 
   useEffect(() => {
@@ -738,13 +696,8 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
           title: key?.includes('_') ? key.split('_')[1] : key,
           type: 'listinput',
           contents: (
-            <FlatList
-              data={inputitem}
-              // horizontal={true}
-              extraData={inputitem}
-              numColumns={optionNumOfColumnKeyList?.includes(key) ? 4 : 2}
-              // style={styles.listStyle}
-              renderItem={({ item }) => (
+            <div className="list-container">
+              {inputitem.map((item) => (
                 <SmartFilterCheckListItem
                   key={listKey}
                   eitherOr={item?.eitherOr || false}
@@ -773,8 +726,8 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                   }}
                   listItem={item}
                 />
-              )}
-            />
+              ))}
+            </div>
           ),
         };
       }) || []

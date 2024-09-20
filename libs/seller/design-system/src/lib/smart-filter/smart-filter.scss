@@ -43,9 +43,19 @@
 
     .filter-content {
       margin-bottom: 8px;
-      display: flex;
-      flex-direction: row;
-      flex-wrap: wrap;
+
+      .list-container {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+
+        .list-item {
+          justify-content: flex-start;
+          flex-direction: row;
+          padding: 5px;
+          display: flex;
+          cursor: pointer;
+        }
+      }
     }
   }
 }

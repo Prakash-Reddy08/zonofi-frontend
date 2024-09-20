@@ -19,14 +19,7 @@ export const SmartFilterCheckListItem: React.FC<CheckListItemProps> = ({
   const { theme } = currentTheme;
   return (
     <div
-      style={{
-        justifyContent: 'flex-start',
-        flexDirection: 'row',
-        padding: 5,
-        display: 'flex',
-        flex: 1,
-        cursor: 'pointer',
-      }}
+      className="list-item"
       onClick={() => {
         setSelectedValue(listItem?.id?.toString(), listItem?.value, !select);
         setSelect(!select);
