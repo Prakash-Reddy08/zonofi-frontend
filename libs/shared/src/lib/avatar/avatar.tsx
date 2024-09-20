@@ -11,6 +11,7 @@ export interface AvatarProps {
   profileUrl?: string;
   title: string;
   size?: number;
+  fontSize?: number;
   cfa?: boolean;
   emoji?: string;
 }
@@ -18,7 +19,8 @@ export interface AvatarProps {
 export const Avatar: React.FC<AvatarProps> = ({
   profileUrl,
   title,
-  size = 32,
+  size = 34,
+  fontSize = 16,
   cfa,
   emoji,
 }) => {
@@ -69,7 +71,9 @@ export const Avatar: React.FC<AvatarProps> = ({
       labelStyle={{
         ...fontConfig.default.regular,
         fontFamily: theme.fontConfig.regular.fontFamily,
-        color: textColor ?? colors.white.color,
+        // color: textColor ?? colors.white.color,
+        color: '#00000099',
+        fontSize: fontSize,
       }}
       style={{ backgroundColor: bgColor }}
     />

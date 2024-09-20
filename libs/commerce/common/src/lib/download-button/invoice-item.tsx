@@ -52,7 +52,7 @@ export const InVoiceItem = ({
           },
         });
       }}
-      style={{ flexDirection: 'row', marginVertical: 20, alignItems: 'center' }}
+      style={{ flexDirection: 'row', paddingVertical: 10, alignItems: 'center' }}
     >
       {downloadInvoiceRequest.isLoading ? (
         <ActivityIndicator
@@ -72,8 +72,8 @@ export const InVoiceItem = ({
       <Text
         style={{
           color: theme.text.primary,
-          fontSize: 16,
-          fontFamily: theme.fontConfig.semiBold.fontFamily,
+          fontSize: 14,
+          ...theme.fontConfig.regular,
         }}
       >
         {`Invoice #${invoice.invoiceNumber}`}

@@ -6,6 +6,7 @@ import { View, StyleSheet, Text, TouchableOpacity, Image } from 'react-native';
 import { Divider } from 'react-native-paper';
 import { InVoiceItem } from './invoice-item';
 import { isEmpty } from 'lodash';
+import Icon from 'react-native-easy-icon';
 
 /* eslint-disable-next-line */
 export interface DownloadButtonProps {
@@ -45,8 +46,8 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({
                 ? theme.filterButton.selected
                 : theme.filterButton.unselected
               : highlight
-              ? theme.filterButton.selected
-              : theme.filterButton.unselected,
+                ? theme.filterButton.selected
+                : theme.filterButton.unselected,
           ]}
         >
           {fromTable ? (
@@ -55,7 +56,7 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({
               style={{
                 width: 18,
                 height: 18,
-                marginRight: 4,
+                // marginRight: 4,
               }}
             />
           ) : (
@@ -67,8 +68,8 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({
                     ? theme.filter.highlight
                     : theme.filter.highlight
                   : highlight
-                  ? theme.filter.highlight
-                  : theme.filter.highlight,
+                    ? theme.filter.highlight
+                    : theme.filter.highlight,
               }}
             />
           )}
@@ -89,37 +90,47 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({
             style={{
               color: '#808285',
               height: 16,
-              letterSpacing: 2,
-              fontSize: 16,
+              letterSpacing: 1,
+              fontSize: 12,
               ...theme.fontConfig.regular,
+              marginBottom: 4,
             }}
           >
             Download
           </Text>
-          <TouchableOpacity
+          <TouchableOpacity id='downloadTextHv'
             onPress={() => {
               onSubmit && onSubmit();
               // popupRef?.current?.close();
             }}
             style={{
               flexDirection: 'row',
-              marginVertical: 20,
+              // marginVertical: 20,
+              paddingVertical: 10,
               alignItems: 'center',
+
             }}
           >
-            <Image
-              source={{ uri: SVGS.DownloadBlue }}
+            {/* <Image
+              source={{ uri: SVGS.DownloadGrey }}
               style={{
                 width: 16,
                 height: 16,
                 marginRight: 6,
               }}
+            /> */}
+            <Icon
+              type={'antdesign'}
+              name={'download'}
+              color={theme.text.primary}
+              size={16}
+              style={{ marginRight: 5 }}
             />
             <Text
               style={{
                 color: theme.text.primary,
-                fontSize: 16,
-                fontFamily: theme.fontConfig.semiBold.fontFamily,
+                fontSize: 14,
+                ...theme.fontConfig.regular,
               }}
             >
               {summaryText}

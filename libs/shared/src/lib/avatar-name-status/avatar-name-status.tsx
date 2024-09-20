@@ -118,12 +118,12 @@ export const AvatarNameStatus: React.FC<AvatarNameStatusProps> = ({
         rootStyle
           ? rootStyle
           : {
-              display: 'flex',
-              flexDirection: 'row',
-              alignItems: 'center',
-              paddingBottom: 5,
-              paddingTop: 5,
-            }
+            display: 'flex',
+            flexDirection: 'row',
+            alignItems: 'center',
+            paddingBottom: 5,
+            paddingTop: 5,
+          }
       }
     >
       {companyName && _.isString(companyName) ? (
@@ -133,7 +133,7 @@ export const AvatarNameStatus: React.FC<AvatarNameStatusProps> = ({
               title={companyName}
               cfa={true}
               profileUrl={profilePic}
-              size={32}
+              size={34}
             />
           </span>
           <div
@@ -148,13 +148,15 @@ export const AvatarNameStatus: React.FC<AvatarNameStatusProps> = ({
                 style={{
                   fontFamily: theme.fontConfig.regular.fontFamily,
                   whiteSpace: 'nowrap',
-                  textDecoration: isHyperLink === false ? 'none' : 'underline',
-                  cursor: isHyperLink === false ? 'default' : 'pointer',
-                  color:
-                    isHyperLink === false
-                      ? theme.text.primary
-                      : theme.table.underline,
-                  ...(textStyle ? textStyle : {}),
+                  // textDecoration: isHyperLink === false ? 'none' : 'underline',
+                  textDecoration: 'none',
+                  // cursor: isHyperLink === false ? 'default' : 'pointer',
+                  // color:
+                  //   isHyperLink === false
+                  //     ? theme.text.primary
+                  //     : theme.table.underline,
+                  // ...(textStyle ? textStyle : {}),
+                  color: theme.text.primary,
                 }}
                 id="generic-table-cell-text"
               >
@@ -252,7 +254,7 @@ export const AvatarNameStatus: React.FC<AvatarNameStatusProps> = ({
                 title={'NA'}
                 cfa={true}
                 profileUrl={profilePic}
-                size={32}
+                size={34}
               />
             </span>
             <div

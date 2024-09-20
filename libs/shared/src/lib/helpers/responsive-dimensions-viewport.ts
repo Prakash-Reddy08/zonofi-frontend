@@ -1,7 +1,7 @@
 import _ from 'lodash';
 import {
   heightPercentageToDP,
-  widthPercentageToDP
+  widthPercentageToDP,
 } from 'react-native-responsive-screen';
 
 const VIEWPORT_HEIGHT = 828;
