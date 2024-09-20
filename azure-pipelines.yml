@@ -16,7 +16,9 @@ parameters:
 trigger:
   branches:
     include:
-      - ${{ parameters.branchName }}
+      - dev
+      - main
+      - azure-pipeline
 
 pool:
   vmImage: 'macos-latest'
@@ -25,7 +27,8 @@ steps:
   - task: UseNode@1
     inputs:
       version: '18.x'
-  
+    displayName: 'Install Node.js'
+
   - task: JavaToolInstaller@0
     inputs:
       versionSpec: '17'
@@ -42,10 +45,9 @@ steps:
       nx config-zono-qa zono-mobile-app
     displayName: 'Ensure symlink, Sync dependencies and configure for zono-mobile-app'
 
-  - script: cd apps/zono-mobile-app/android/
-    displayName: 'Navigate to Android directory'
-
-  - script: ./gradlew bundleRelease
+  - script: |
+      cd apps/zono-mobile-app/android/
+      ./gradlew bundleRelease
     displayName: 'Build Android release bundle'
 
   - task: PublishPipelineArtifact@1
