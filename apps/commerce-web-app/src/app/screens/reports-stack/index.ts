@@ -5,3 +5,4 @@ export * from './order-details-report-screen/order-details-report-screen';
 export * from './sales-leaderboard-report-screen/sales-leaderboard-report-screen';
 export * from './customer-performace-report-screen/customer-performace-report-screen';
 export * from './product-performace-report-screen/product-performace-report-screen';
+export * from './invoice-report-screen/invoice-report-screen';

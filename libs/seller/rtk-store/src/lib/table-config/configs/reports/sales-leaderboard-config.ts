@@ -4,6 +4,9 @@ export const salesLeaderboardReportConfig: Record<
   SalesLeaderboardReportColumnKey,
   ColumnConfig
 > = {
+  sNo: {
+    name: 'S.No',
+},
   salespersonName: {
     name: 'Salesperson Name',
   },
