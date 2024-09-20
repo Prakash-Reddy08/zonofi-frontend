@@ -2,7 +2,6 @@ import { useState } from 'react';
 import {
   SafeAreaView,
   ScrollView,
-  TouchableOpacity,
   View,
   StatusBar,
 } from 'react-native';
@@ -18,10 +17,9 @@ import {
   ThreadDetailSection,
   createCustomerMemberList,
   generateCustomerMemeberDetails,
+  CustomerHeaderComponent,
 } from '@zonofi/zono-app';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
-  getCartSummary,
   getCurrentChannel,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -30,9 +28,6 @@ import { isEmpty } from 'lodash';
 export const CustomerDetailsScreen: React.FC<
   ThreadsStackNavProps<'CustomerDetailsScreen'>
 > = ({ navigation }) => {
-  const insets = useSafeAreaInsets();
-  const cartCount = useAppSelector(getCartSummary)?.totalSKUCount;
-
   const channel = useAppSelector(getCurrentChannel);
   const [showAll, setShowAll] = useState(false);
   const [isEnabled, setIsEnabled] = useState(false);
@@ -51,12 +46,6 @@ export const CustomerDetailsScreen: React.FC<
     companyTeamMembers = [],
     channelRole,
   } = channel || {};
-
-  const onBackPress = () => {};
-
-  const onCartPress = () => {};
-
-  const onCallPress = () => {};
 
   const FirmDetailsAction = [
     {
@@ -201,110 +190,7 @@ export const CustomerDetailsScreen: React.FC<
         ]}
       >
         {/* HeaderComponent */}
-        <View>
-          <View
-            style={[
-              globalStyles.flexRowAlCenterJcSpaceBetn,
-              globalStyles.pL10,
-              globalStyles.pR16,
-              globalStyles.pV16,
-              {
-                marginTop: insets.top,
-                backgroundColor: colors['lightTheme'].grayishblue,
-              },
-            ]}
-          >
-            <TouchableOpacity activeOpacity={0.7} onPress={onBackPress}>
-              <SVGS.BackIcon />
-            </TouchableOpacity>
-
-            <Text
-              style={[
-                globalStyles.ttHovesDemiBold16,
-                globalStyles.pL24,
-                { color: colors['lightTheme'].richBlack },
-              ]}
-            >
-              {'Customer Profile'}
-            </Text>
-
-            <View style={[globalStyles.flexRowAlCenter]}>
-              <TouchableOpacity
-                activeOpacity={0.7}
-                onPress={onCartPress}
-                style={[globalStyles.mR12]}
-              >
-                <SVGS.DarkBlueCartIcon />
-                {cartCount > 0 && (
-                  <View
-                    style={[
-                      globalStyles.borderRd100,
-                      globalStyles.alCentJcCenter,
-                      globalStyles.posAbsolute,
-                      globalStyles.posLeft15,
-                      {
-                        width: 16,
-                        height: 16,
-                        top: -4,
-                        flexWrap: 'nowrap',
-                      },
-                      { backgroundColor: colors['lightTheme'].cherryRed },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        globalStyles.textAlignCenter,
-                        globalStyles.ttHovesMedium10,
-                        { color: colors['lightTheme'].white },
-                      ]}
-                    >
-                      {cartCount}
-                    </Text>
-                  </View>
-                )}
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                activeOpacity={0.7}
-                onPress={onCallPress}
-                style={[
-                  globalStyles.WH32,
-                  globalStyles.borderRd100,
-                  globalStyles.alCentJcCenter,
-                  { backgroundColor: colors['lightTheme'].grey75Opacity },
-                ]}
-              >
-                <SVGS.PhoneBlack />
-              </TouchableOpacity>
-            </View>
-          </View>
-          <View
-            style={[
-              globalStyles.pR16,
-              globalStyles.pL16,
-              globalStyles.pB16,
-              globalStyles.borderRdBottom16,
-              { backgroundColor: colors['lightTheme'].grayishblue },
-            ]}
-          >
-            <View
-              style={[
-                globalStyles.p16,
-                globalStyles.borderRd20,
-                { backgroundColor: colors['lightTheme'].white, elevation: 3 },
-              ]}
-            >
-              <Text
-                style={[
-                  globalStyles.ttHovesDemiBold20,
-                  { color: colors['lightTheme'].black },
-                ]}
-              >
-                {customerName}
-              </Text>
-            </View>
-          </View>
-        </View>
+        <CustomerHeaderComponent customerName={customerName ?? ''} />
 
         {/* Body Component */}
         <ScrollView

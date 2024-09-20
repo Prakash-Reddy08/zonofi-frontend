@@ -15,3 +15,4 @@ export * from './media-list';
 export * from './show-message-counter';
 export * from './useChannelDetails';
 export * from './useThreadApiCalls'
+export * from './customer-thread-details'

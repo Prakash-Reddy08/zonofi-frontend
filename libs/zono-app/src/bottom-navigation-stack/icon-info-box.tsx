@@ -2,7 +2,6 @@ import React from 'react';
 import {
   View,
   StyleSheet,
-  ,
   StyleProp,
   ViewStyle,
   TextStyle,
