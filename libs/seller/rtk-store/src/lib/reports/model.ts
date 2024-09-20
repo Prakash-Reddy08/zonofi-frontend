@@ -141,7 +141,7 @@ export interface CustomersByOrderValueRequest {
   sortDirection?: string;
   cfaId?: string;
 
-  searchKey?: '';
+  searchKey?: string;
   filters?: {
     state?: [];
     district?: [];
