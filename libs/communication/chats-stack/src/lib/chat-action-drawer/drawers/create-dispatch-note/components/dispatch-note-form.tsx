@@ -111,40 +111,43 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
         margin: '-20px 0px',
       }}
     >
-       {props.actionStatus &&
-      <div className="dispatch-note-from" style={{ marginTop: '16px' }}>
-        {GetString({
-          text: 'Upload dispatch note document',
-          fontStyle: 'semibold',
-          marginTop: '0px',
-        })}
-        <FileUpload {...props} />
-      </div>}
-      {/* <DispatchDetails {...props} />
+      {props.actionStatus && (
+        <div className="dispatch-note-from" style={{ marginTop: '16px' }}>
+          {GetString({
+            text: 'Upload dispatch note document',
+            fontStyle: 'semibold',
+            marginTop: '0px',
+          })}
+          <FileUpload {...props} />
+        </div>
+      )}
+      <DispatchDetails {...props} />
       <TransporterVehicleDetails {...props} />
       <Destination {...props} />
-      <TermsOfDelivery {...props} /> */}
+      <TermsOfDelivery {...props} />
       {props?.actionStatus && <Reference {...props} />}
-      {props?.actionStatus &&<Button
-        size="medium"
-        variant="contained"
-        onClick={onCreateDispatchNoteClick}
-        disabled={buttonDisabled}
-        style={{
-          ...theme.fontConfig.semiBold,
-          height: '36px',
-          fontSize: '14px',
-          color: 'white',
-          padding: '8px 12px',
-          marginBottom: '16px',
-          borderRadius: '8px',
-          backgroundColor: buttonDisabled ? 'grey' : '#32A7E8',
-          boxShadow: 'none',
-          textTransform: 'capitalize',
-        }}
-      >
-        Create Dispatch Note
-      </Button>}
+      {props?.actionStatus && (
+        <Button
+          size="medium"
+          variant="contained"
+          onClick={onCreateDispatchNoteClick}
+          disabled={buttonDisabled}
+          style={{
+            ...theme.fontConfig.semiBold,
+            height: '36px',
+            fontSize: '14px',
+            color: 'white',
+            padding: '8px 12px',
+            marginBottom: '16px',
+            borderRadius: '8px',
+            backgroundColor: buttonDisabled ? 'grey' : '#32A7E8',
+            boxShadow: 'none',
+            textTransform: 'capitalize',
+          }}
+        >
+          Create Dispatch Note
+        </Button>
+      )}
     </div>
   );
 };

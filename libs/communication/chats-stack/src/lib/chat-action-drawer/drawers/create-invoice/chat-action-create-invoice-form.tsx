@@ -272,25 +272,27 @@ export const ChatActionCreateInvoiceForm: React.FC<{
   }, [fetchOrdersResponse]);
 
   useEffect(() => {
-    setDispatchNoteData({
-      ...dispatchNoteData,
-      awbLrDocketNumber: invoiceDetails?.irn,
-      dispatchDate: invoiceDetails?.deliveryNoteDate,
-      totalBox: '',
-      totalWeight: '',
-      transporterName: invoiceDetails?.SenderPhoneNumber,
-      vehicleNumber: invoiceDetails?.motorVehicleNo,
-      driverName: invoiceDetails?.SenderPhoneNumber,
-      driverPhoneNumber: invoiceDetails?.ShipToPhoneNumber,
-      city: '',
-      pincode: '',
-      fullAddress: '',
-      customerMaster: false,
-      deliveryTerms: invoiceDetails?.deliveryNote,
-      selectedOrder: '',
-      selectedInvoice: [],
-    });
-  }, [onUpload]);
+    if (!isInvoiceGettingParsed || !isFileLoading) {
+      setDispatchNoteData({
+        ...dispatchNoteData,
+        awbLrDocketNumber: invoiceDetails?.irn,
+        dispatchDate: invoiceDetails?.deliveryNoteDate,
+        totalBox: '',
+        totalWeight: '',
+        transporterName: invoiceDetails?.SenderPhoneNumber,
+        vehicleNumber: invoiceDetails?.motorVehicleNo,
+        driverName: invoiceDetails?.SenderPhoneNumber,
+        driverPhoneNumber: invoiceDetails?.ShipToPhoneNumber,
+        city: '',
+        pincode: '',
+        fullAddress: '',
+        customerMaster: false,
+        deliveryTerms: invoiceDetails?.deliveryNote,
+        selectedOrder: '',
+        selectedInvoice: [],
+      });
+    }
+  }, [isInvoiceGettingParsed, isFileLoading]);
 
   return (
     <div
@@ -761,13 +763,12 @@ export const ChatActionCreateInvoiceForm: React.FC<{
                 }}
               />
               <div style={{ marginTop: 16 }}>
-                {/* <DispatchNoteForm
-                 
+                <DispatchNoteForm
                   invoiceDetails={invoiceDetails}
                   dispatchNoteData={dispatchNoteData}
                   onChange={onChangeEvent}
                   actionStatus={false}
-                /> */}
+                />
               </div>
             </>
           )}

@@ -885,9 +885,10 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
             )}
             {view === 'default' ? (
               <ChatActionCreateInvoiceForm
-              setDispatchNoteData={setDispatchNoteData}
-              dispatchNoteData={dispatchNoteData}
-              setActiveSelectionOption={setActiveSelectionOption}
+                setDispatchNoteData={setDispatchNoteData}
+                // setDispatchNoteData={() => {}}
+                dispatchNoteData={dispatchNoteData}
+                setActiveSelectionOption={setActiveSelectionOption}
                 errorInput={errorInput}
                 invoiceDetails={invoiceDetails}
                 onChange={onChange}
@@ -934,7 +935,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
                   onClick={() => {
                     if (!currentChannel?.isLockedCustomer) {
                       onCreateInvoiceBtnClick();
-                      console.log("SSSSSSS")
+                      console.log('SSSSSSS');
                     } else {
                       setToastMsg({
                         toast: true,
