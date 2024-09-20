@@ -29,6 +29,7 @@ export interface DispatchNoteState {
   selectedInvoice: string[];
   selectedDocType: string;
   selectedFileType: string;
+  uri:string;
 }
 
 const dispatchNoteInitialState: DispatchNoteState = {
@@ -50,6 +51,7 @@ const dispatchNoteInitialState: DispatchNoteState = {
   selectedInvoice: [],
   selectedDocType:'',
   selectedFileType:'',
+  uri:"",
 };
 
 const CreateDispatchNote = () => {

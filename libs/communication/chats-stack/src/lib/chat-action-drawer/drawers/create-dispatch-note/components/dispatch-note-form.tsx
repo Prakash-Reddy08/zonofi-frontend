@@ -14,7 +14,7 @@ import {
   useCreateDispatchNoteMutation,
   useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/seller-rtk-store';
-import { DispatchNoteEnum } from '@zonofi/common';
+import { DispatchNoteEnum, UploadToS3 } from '@zonofi/common';
 
 interface DispatchNoteFormProps {
   dispatchNoteData: DispatchNoteState;
@@ -77,20 +77,40 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
 
   useEffect(() => {
     if (createDispatchNoteRes.isSuccess) {
-      uploadDocument({
-        workspaceId: workspaceId,
-        documentType: 'dispatch',
-        mimeType: dispatchNoteData.selectedFileType,
-        subType: getDispatchNoteEnum(),
-        entityId: createDispatchNoteRes?.data[0]?.id,
-      })
-        .then((res: any) => {
-          return res?.data?.presignedUrl;
+      if (dispatchNoteData.selectedFileType && dispatchNoteData.uri) {
+        uploadDocument({
+          workspaceId: workspaceId,
+          documentType: 'dispatch',
+          mimeType: dispatchNoteData.selectedFileType,
+          subType: getDispatchNoteEnum(),
+          entityId: createDispatchNoteRes?.data[0]?.id,
         })
-        .then((url: string) => {
-          //To DO
-          onCloseActionDrawer();
-        });
+          .then((res: any) => {
+            console.log('uploadDocument response:', res);
+            // await UploadToS3(res?.data?.presignedUrl, {
+            //   uri: dispatchNoteData.uri,
+            //   type: dispatchNoteData.selectedFileType,
+            // });
+            try {
+              console.log('inside try block')
+              UploadToS3(res?.data?.presignedUrl, {
+                uri: dispatchNoteData.uri?.toString(),
+                type: dispatchNoteData?.selectedFileType,
+              });
+            } catch (e) {
+              console.log('error', e);
+            }
+          })
+          .finally(() => {
+            console.log('Finally Called');
+            onCloseActionDrawer();
+          })
+          .catch((error) => {
+            console.log(error);
+          });
+      } else {
+        onCloseActionDrawer();
+      }
     }
   }, [createDispatchNoteRes]);
 

@@ -20,6 +20,7 @@ export const useUploadFileSetup = (props: UploadFileSetupProps) => {
   const [selectedType, setSelectedType] = useState<string>('');
   const [isFileUploaded, setIsFileUploaded] = useState<boolean>(false);
   const [uploadedFile, setUploadedFile] = useState<File>();
+  const [uploadFileUrim, setUploadedFileUri] = useState('');
   const [fileSize, setFileSize] = useState({ size: 0, unit: 'bytes' });
   const [fileError, setFileError] = useState('');
   const [fetchInvoiceParsedData, invoiceParsedDataResponse] =
@@ -34,6 +35,7 @@ export const useUploadFileSetup = (props: UploadFileSetupProps) => {
     getDocumentAsync({})
       .then((result) => {
         setUploadedFile(result?.output[0]?.file);
+        onChange('uri',result?.output[0]?.uri?.toString());
         setIsFileUploaded(true);
       })
       .catch((err) => {
