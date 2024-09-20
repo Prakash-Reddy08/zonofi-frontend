@@ -18,7 +18,7 @@ export const ThreadDetailSection = (props: ThreadSectionProps) => {
   const { title, items, showAll, onShowAllToggle, showRemainingText } = props;
 
   const allItemsToShow = useMemo(() => {
-    return showAll || showAll === 'always' ? items : items.slice(0, 5);
+    return showAll || showAll === 'always' ? items : items.slice(0, 7);
   }, [showAll, items]);
 
   const ItemFun = () => {

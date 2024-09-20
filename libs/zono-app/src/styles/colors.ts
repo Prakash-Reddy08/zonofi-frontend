@@ -161,6 +161,7 @@ const common = {
   darkCyan: '#098B9B',
   greySortOption: '#00000052',
   lightSlateGray: '#778093',
+  seaGreen: '#33C481',
   shadowWhiteGradient: {
     first: '#FCFCFC00',
     second: '#FAFAFA',

@@ -2,14 +2,16 @@ import React from 'react';
 import {
   View,
   StyleSheet,
-  ActivityIndicator,
+  ,
   StyleProp,
   ViewStyle,
   TextStyle,
 } from 'react-native';
 import { colors, fonts, globalStyles } from '../styles';
-import { ACTUAL_WIDTH } from '../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
 import { Text } from '../common';
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import LinearGradient from 'react-native-linear-gradient';
 
 /* eslint-disable-next-line */
 export interface IconInfoBoxProps {
@@ -41,74 +43,81 @@ export const IconInfoBox: React.FC<IconInfoBoxProps> = ({
   subSubView,
   isShowSubSubView,
 }) => {
+  const ShimmerView = createShimmerPlaceholder(LinearGradient);
+
   return (
-    <View
-      style={[
-        globalStyles.flexColumn,
-        styles.container,
-        globalStyles.shadowLight,
-        containerStyles,
-      ]}
-    >
-      <View
-        style={[
-          globalStyles.flexRowAlCenterJcSpaceBetn,
-          globalStyles.mB18,
-          headerStyle,
-        ]}
-      >
-        <View>
-          <Text
+    <>
+      {isLoading ? (
+        <>
+          <ShimmerView
+            height={ACTUAL_HEIGHT * 0.122}
+            width={ACTUAL_WIDTH * 0.4}
+            visible={false}
+            shimmerStyle={[globalStyles.mH8, globalStyles.borderRd16]}
+          />
+        </>
+      ) : (
+        <View
+          style={[
+            globalStyles.flexColumn,
+            styles.container,
+            globalStyles.shadowLight,
+            containerStyles,
+          ]}
+        >
+          <View
             style={[
-              styles.header,
-              globalStyles.ttHovesMedium14,
-              { color: colors['lightTheme'].grey },
-              headerTextStyle,
+              globalStyles.flexRowAlCenterJcSpaceBetn,
+              globalStyles.mB16,
+              headerStyle,
             ]}
-            ellipsizeMode="tail"
-            numberOfLines={2}
           >
-            {headerText}
-          </Text>
-          {subHeaderText && (
+            <View>
+              <Text
+                style={[
+                  styles.header,
+                  globalStyles.ttHovesMedium14,
+                  { color: colors['lightTheme'].grey },
+                  headerTextStyle,
+                ]}
+                ellipsizeMode="tail"
+                numberOfLines={2}
+              >
+                {headerText}
+              </Text>
+              {subHeaderText && (
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium14,
+                    {
+                      color: colors['lightTheme'].grey87Opacity,
+                    },
+                    subHeaderTextStyle,
+                  ]}
+                >
+                  {subHeaderText}
+                </Text>
+              )}
+            </View>
+            {Icon}
+          </View>
+          <View style={[globalStyles.gap6]}>
             <Text
               style={[
-                globalStyles.ttHovesMedium12,
+                styles.subText,
+                globalStyles.ttHovesDemiBold20,
                 {
-                  color: colors['lightTheme'].grey87Opacity,
+                  color: subTextColor,
                 },
-                subHeaderTextStyle,
               ]}
             >
-              {subHeaderText}
+              {subText}
             </Text>
-          )}
+            {isShowSubSubView && subSubView}
+          </View>
         </View>
-        {Icon}
-      </View>
-      <View style={[globalStyles.gap6]}>
-        {isLoading ? (
-          <ActivityIndicator
-            color={colors?.lightTheme?.grey75Opacity}
-            size={'large'}
-            style={globalStyles.flexColumnAlFlexStart}
-          />
-        ) : (
-          <Text
-            style={[
-              styles.subText,
-              globalStyles.ttHovesDemiBold24,
-              {
-                color: subTextColor,
-              },
-            ]}
-          >
-            {subText}
-          </Text>
-        )}
-        {isShowSubSubView && subSubView}
-      </View>
-    </View>
+      )}
+    </>
   );
 };
 
