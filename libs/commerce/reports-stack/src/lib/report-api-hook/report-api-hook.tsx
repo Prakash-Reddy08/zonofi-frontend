@@ -199,8 +199,6 @@ export function useReportsApiHook(
     getConfigByTableKey('invoiceReport')
   );
 
-  
-
   const getColumnConfig = () => {
     switch (reportType) {
       case ReportType.CFA_ORDER_REPORT:
@@ -213,7 +211,7 @@ export function useReportsApiHook(
       case ReportType.SALES_LEADERBOARD_REPORT:
         return salesLeaderboardColumnConfig;
       case ReportType.INVOICE_REPORT:
-        return invoiceReportColumnConfig;  
+        return invoiceReportColumnConfig;
       default:
         return cfaOrderReportColumnConfig;
     }
@@ -458,8 +456,13 @@ export function useReportsApiHook(
             value: orderReportResponse?.data?.totalOrders ?? 0,
           },
           {
-            title: 'Total Order Quantity',
-            value: orderReportResponse?.data?.totalOrderValue ?? 0,
+            title: 'Total Order Value',
+            value: reportSummaryCurrencyValue(
+              orderReportResponse?.data?.totalOrderValue
+                ? Number(orderReportResponse?.data?.totalOrderValue) / 100
+                : 0,
+              'Total Order Value'
+            ),
           },
         ];
       case ReportType.SALES_LEADERBOARD_REPORT:
