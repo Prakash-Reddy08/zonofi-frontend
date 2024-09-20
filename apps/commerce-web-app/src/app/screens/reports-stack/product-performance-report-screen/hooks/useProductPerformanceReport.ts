@@ -5,7 +5,10 @@ import {
   useAppSelector,
   useTopProductsByQuantitySoldMutation,
 } from '@zonofi/seller-rtk-store';
-import { useReportCore } from 'commerce/reports-stack';
+import {
+  reportSummaryCurrencyValue,
+  useReportCore,
+} from 'commerce/reports-stack';
 import moment from 'moment';
 import { useEffect } from 'react';
 
@@ -57,6 +60,13 @@ export const useProductPerformanceReport = () => {
     productPerformanceReportEnterAPIResponse,
   ] = useTopProductsByQuantitySoldMutation();
 
+  const convertToNumber = (val: string | undefined) => {
+    if (Number(val)) {
+      return Number(val);
+    }
+    return 0;
+  };
+
   const reportData = {
     reportSearchData: productPerformanceReportSearchAPIResponse?.data?.data,
     reportEnterData: productPerformanceReportEnterAPIResponse?.data?.data,
@@ -67,7 +77,47 @@ export const useProductPerformanceReport = () => {
     ? reportData?.reportEnterData
     : reportData?.reportsData;
 
-  const summaryData = [];
+  const summaryData = [
+    {
+      title: 'Total SKUs',
+      value: productPerformanceReportAPIResponse?.data?.totalSKUs ?? 0,
+      percentage: 0,
+    },
+    {
+      title: 'Total Orders',
+      value: productPerformanceReportAPIResponse?.data?.totalOrders ?? 0,
+      percentage: 0,
+    },
+    {
+      title: 'Total Quantity Sold',
+      value: productPerformanceReportAPIResponse?.data?.totalQuantitySold ?? 0,
+      percentage: 0,
+    },
+    {
+      title: 'Total Sales Value',
+      value: reportSummaryCurrencyValue(
+        productPerformanceReportAPIResponse?.data?.totalSalesValue
+          ? Number(productPerformanceReportAPIResponse?.data?.totalSalesValue) /
+              100
+          : 0,
+        'Total Sales Value'
+      ),
+      percentage: 0,
+    },
+    {
+      title: 'Avg Selling Price (ASP)',
+      value: reportSummaryCurrencyValue(
+        productPerformanceReportAPIResponse?.data?.averageSellingPrice
+          ? Number(
+              productPerformanceReportAPIResponse?.data?.averageSellingPrice
+            ) / 100
+          : 0,
+        'Avg Selling Price (ASP)'
+      ),
+      percentage: 0,
+    },
+  ];
+
   const lastUpdatedAt = productPerformanceReportAPIResponse?.data?.updatedAt;
 
   const reportId = '';
