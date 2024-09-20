@@ -1,25 +1,15 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { MessageActions } from '../message-actions';
+import { MessageType, theme } from '@zonofi/common';
+import React, { useRef, useState } from 'react';
+import { Pressable, StyleSheet, Vibration, View } from 'react-native';
 import {
   AvatarVariant,
-  chatStyles,
   MessageItemProps,
   useGetMessageData,
-  useGetTotalMessageCount,
 } from '../../common';
-import { MessageTemplate } from '../message-template';
 import { Avatar } from '../avatar';
-import {
-  Pressable,
-  Vibration,
-  View,
-  StyleSheet,
-  TouchableOpacity,
-} from 'react-native';
-import { Text } from '../text';
+import { MessageActions } from '../message-actions';
+import { MessageTemplate } from '../message-template';
 import { conversationStyles } from '../styles';
-import { displayDateTime, MessageType, theme } from '@zonofi/common';
-import { isUndefined } from 'lodash';
 import { ChannelUpdateMessage } from './channel-update-message';
 
 interface Position {
@@ -33,11 +23,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
   navigateToIssueThread,
   scrollToItem,
 }) => {
-  const {
-    chat: { message: msgTheme },
-  } = theme;
   const ref = useRef<View>(null);
-  const { messageCount, getMessageCount } = useGetTotalMessageCount();
   const [itemWidth, setItemWidth] = useState(0);
   const [position, setPosition] = useState<Position>({
     y: 0,
@@ -83,13 +69,6 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
     msgTime,
   } = useGetMessageData(envelope);
 
-  useEffect(() => {
-    if (connectedThread) {
-      const { threadId, timetoken } = connectedThread;
-      getMessageCount(threadId, timetoken);
-    }
-  }, [connectedThread]);
-
   if (deleted) return null;
 
   if (msgType === MessageType.CHANNEL_UPDATE) {
@@ -130,32 +109,11 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
           envelope={envelope}
           onLongPress={onLongPress}
           scrollToItem={scrollToItem}
+          navigateToIssueThread={(id) =>
+            navigateToIssueThread(connectedThread?.threadId || '')
+          }
         />
       </View>
-      {!isUndefined(connectedThread) && (
-        <TouchableOpacity
-          onPress={() => navigateToIssueThread(connectedThread?.threadId || '')}
-          style={[
-            { backgroundColor: msgTheme.background[variant] },
-            styles.viewThread,
-            styles[`${variant}ViewThread`],
-          ]}
-        >
-          <Text style={[chatStyles.fontRegular10Secondary]}>
-            <Text
-              style={[
-                chatStyles.fontSemiBold10Highlight,
-                { letterSpacing: -0.14 },
-              ]}
-            >
-              {`${messageCount} replies `}
-            </Text>
-            {` Last reply ${displayDateTime(
-              connectedThread?.latestMessageTimeToken || '0'
-            )}`}
-          </Text>
-        </TouchableOpacity>
-      )}
       {!isAppChannel && !isIssue && (
         <MessageActions
           show={showActions || actionsLoading}
@@ -203,6 +161,15 @@ export const styles = StyleSheet.create({
     paddingRight: 8,
     borderTopRightRadius: 12,
     borderBottomRightRadius: 12,
+  },
+  issueThread: {
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderBottomLeftRadius: 12,
+    borderBottomRightRadius: 12,
+    width: 250,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
   },
 });
 

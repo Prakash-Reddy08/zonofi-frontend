@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo } from 'react';
-import { ThemeContext } from '@zonofi/shared';
+import { SelectedTabEnum, ThemeContext } from '@zonofi/shared';
 import { ConversationView } from '../../conversation/conversation-view';
 import { ThreadsListLeftContainer } from '@zonofi/comms-threads-stack';
 import {
@@ -45,24 +45,19 @@ export const ThreadsListScreen: React.FC = () => {
 
   const setDetailsDrawer = (val: boolean) => {
     setDetailsDrawerState(val);
-    // dispatch(
-    //   updateChatActionDrawer({
-    //     open: true,
-    //     type: ChatActionType.VIEW_ISSUE_THREAD,
-    //     channelId: '1ed354c2-2172-44c8-a975-9e0116773206',
-    //   })
-    // );
-    dispatch(
-      updateChatActionDrawer({
-        open: false,
-        type: ChatActionType.DETAILS,
-        suggestions: [],
-        entityId: null,
-        tab: 0,
-        customerId: '',
-        timetoken: '',
-      })
-    );
+
+      dispatch(
+        updateChatActionDrawer({
+          open: false,
+          type: ChatActionType.DETAILS,
+          suggestions: [],
+          entityId: null,
+          tab: 0,
+          customerId: '',
+          timetoken: '',
+        })
+      );
+
   };
 
   useEffect(() => {
@@ -198,24 +193,24 @@ export const ThreadsListScreen: React.FC = () => {
         actionDrawer.type === ChatActionType.DETAILS &&
         channel &&
         currentChannel?.channelType === 'C' && (
-          <ThreadDetailsScreen
-            onClose={(val) => {
-              dispatch(
-                updateChatActionDrawer({
-                  open: false,
-                  type: ChatActionType.NONE,
-                  suggestions: [],
-                  entityId: null,
-                  tab: 0,
-                  customerId: '',
-                  timetoken: '',
-                })
-              );
-              setDetailsDrawerState(val);
-            }}
-            isBackShow={viewportWidth <= 766}
-          />
-        )}
+        <ThreadDetailsScreen
+          onClose={(val) => {
+            dispatch(
+              updateChatActionDrawer({
+                open: false,
+                type: ChatActionType.NONE,
+                suggestions: [],
+                entityId: null,
+                tab: 0,
+                customerId: '',
+                timetoken: '',
+              })
+            );
+            setDetailsDrawerState(val);
+          }}
+          isBackShow={viewportWidth <= 766}
+        />
+      )}
 
       {detailsDrawerState &&
         actionDrawer.type === ChatActionType.DETAILS &&

@@ -97,7 +97,7 @@ export const HomeScreenHeaderSalesRep: React.FC<HomeScreenHeaderProps> = ({
         />
       </View>
       <View
-        style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pH16]}
+        style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pH12]}
       >
         <TouchableOpacity
           onPress={openDrawer}

@@ -144,7 +144,7 @@ export const CustomerCard: React.FC<Props> = ({
       onPress={onCardPress}
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,
-        globalStyles.pH16,
+        globalStyles.pH12,
         containerStyle,
         index === 0 && [globalStyles.pT14, globalStyles.borderRdTop16],
         isLast && [globalStyles.pB14, globalStyles.borderRdBottom16],

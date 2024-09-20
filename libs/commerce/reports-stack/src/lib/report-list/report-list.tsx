@@ -71,7 +71,9 @@ export const ReportList: React.FC<ReportListProps> = ({
     return data?.map((item) => ({
       customerName: (
         <TexWithTruncate
-          title={item?.customerfirmname || item?.customername}
+          title={
+            item?.customerfirmname || item?.customername || item?.companyName
+          }
           truncateValue={20}
         />
       ),
@@ -102,9 +104,43 @@ export const ReportList: React.FC<ReportListProps> = ({
         ? moment(item?.created_at).format('Do MMM, YYYY')
         : '-',
       cfaName: item?.cfaname ?? '-',
-      salesrepName: item?.salesteammembername ?? '-',
+      salesrepName: <TexWithTruncate title={item?.salesteammembername} truncateValue={20} /> ,
       totalSku: item?.skucount ?? '-',
-      totalOrderValue: item?.netordervalue ?? '-',
+      totalOrderValue:
+        getFormattedAmount(Number(item?.netordervalue) / 100) ?? '-',
+      salespersonName: item?.salesPersonsName ?? '-',
+      customers: item?.customers ?? '-',
+      checkIns: item?.checkins ?? '-',
+      numberOfOrders: item?.noOfOrders ?? '-',
+      totalSKU: item?.totalSku ?? '-',
+      orderValue: getFormattedAmount(Number(item?.totalValue) / 1000) ?? '-',
+      invoices: item?.totalInvoices ?? '-',
+      totalPaymentsCollected: item?.paymentCollected ?? '-',
+      paymentsCollectedByUPI: item?.paymentCollectedByUpi ?? '-',
+      paymentsCollectedByCash: item?.paymentCollectedByCash ?? '-',
+      paymentsCollectedByCheque: item?.paymentCollectedByCheque ?? '-',
+      // sNo: '',
+      noOfOrders: item?.totalOrders ?? '-',
+      // orderValue: '',
+      noOfInvoices: item?.totalInvoices ?? '-',
+      invoicesValue:
+        getFormattedAmount(Number(item?.totalInvoicesValue)) ?? '-',
+      totalPendingInvoices: item?.totalPendingInvoices ?? '-',
+      pendingInvoicesValue:
+        getFormattedAmount(Number(item?.totalPendingInvoicesValue)) ?? '-',
+      creditLimit: '',
+      totalOutstanding:
+        getFormattedAmount(Number(item?.totalOutstandingAmount)) ?? '-',
+      state: item?.state ?? '-',
+      district: item?.district ?? '-',
+      pincode: item?.pincode ?? '-',
+      sku: '',
+      productName: '',
+      category: '',
+      division: '',
+      totalQty: '',
+      totalValue: '',
+      avgSellingPrice: '',
     }));
   };
 
@@ -112,7 +148,7 @@ export const ReportList: React.FC<ReportListProps> = ({
     <AllInclusiveTable
       columns={columns}
       data={getTableData(reportsData ?? [])}
-      wrapperClassName={'fixActionColumn'}
+      // wrapperClassName={'fixActionColumn'}
     />
   );
 };

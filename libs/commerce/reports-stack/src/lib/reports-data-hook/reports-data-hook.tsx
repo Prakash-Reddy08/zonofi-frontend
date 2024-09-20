@@ -17,6 +17,7 @@ import * as React from 'react';
 import { useState, useEffect } from 'react';
 import ReportSearchCard from '../report-search-card/reports-search-card';
 import { useReportsApiHook } from '../report-api-hook/report-api-hook';
+import { ReportType } from '../../model';
 
 interface successModal {
   successMsg: string;
@@ -25,7 +26,7 @@ interface successModal {
 }
 
 export interface IReportsDataHookProps {
-  reportType: string;
+  reportType: ReportType;
 }
 
 interface isReportFetching {
@@ -83,7 +84,12 @@ interface ReportDataHookReturnInterface {
   successModal: successModal;
   setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>;
   toastMsg: TostMsg;
-  reportColumnConfig:  Record<any, ColumnConfig> | undefined;
+  reportColumnConfig: Record<any, ColumnConfig> | undefined;
+  summaryFooterData: {
+    title: string;
+    value: any;
+    color?: string;
+  }[];
 }
 
 export function useReportsDataHook(
@@ -100,13 +106,15 @@ export function useReportsDataHook(
     React.useState(defaultInitialDates);
 
   const workSpaceId = useAppSelector(getWorkspaceId);
-
-  const [sortBy, setSortBy] = useState('orderdate');
+  const sortBy_ =
+    reportType === ReportType.SALES_LEADERBOARD_REPORT ? 'date' : 'orderDate';
+  const [sortBy, setSortBy] = useState(sortBy_);
   const [sortDirection, setSortDirection] = useState('DESC');
   const [showSearchCard, setShowSearchCard] = useState(true);
 
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+  const getSelectedIds = (key: string) =>
+    getSelectedFilterIds(appliedFilters, key);
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(20);
@@ -139,7 +147,6 @@ export function useReportsDataHook(
     setPageNo(1);
   };
 
-
   const {
     reportApiRequest,
     reportData,
@@ -150,11 +157,12 @@ export function useReportsDataHook(
     reportId,
     summaryData,
     reportColumnConfig,
+    summaryFooterData,
   } = useReportsApiHook({ reportType });
 
   const additionalPayloadParams = {
-    isSeller: reportType === 'CFA' ? true : false,
-    ...(reportType === 'CFA'
+    isSeller: reportType === ReportType.CFA_ORDER_REPORT ? true : false,
+    ...(reportType === ReportType.CFA_ORDER_REPORT
       ? { cfaIds: getSelectedIds(ListInputItemOptions.cfaReports) }
       : { inviteIds: getSelectedIds(ListInputItemOptions.cfaCustomers) }),
   };
@@ -169,7 +177,7 @@ export function useReportsDataHook(
         .toString(),
       sellerWorkspaceId: workSpaceId,
       pageSize: pageSize,
-      pageNumber: pageNo,
+      pageNo: pageNo,
       dispatchFilters:
         _.isEmpty(getSelectedIds(ListInputItemOptions.tags)) &&
         _.isEmpty(getSelectedIds(ListInputItemOptions.cfaCustomers)),
@@ -247,7 +255,7 @@ export function useReportsDataHook(
 
   const filters = [
     ListInputItemOptions.tags,
-    reportType === 'CFA'
+    reportType === ReportType.CFA_ORDER_REPORT
       ? ListInputItemOptions.cfaReports
       : ListInputItemOptions.cfaCustomers,
   ];
@@ -303,6 +311,7 @@ export function useReportsDataHook(
     successModal,
     setToastMsg,
     toastMsg,
-    reportColumnConfig
+    reportColumnConfig,
+    summaryFooterData,
   };
 }

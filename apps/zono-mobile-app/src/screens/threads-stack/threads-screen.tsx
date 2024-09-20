@@ -188,8 +188,20 @@ export const ThreadsScreen: React.FC<
     () =>
       threadData?.filter((th) =>
         (
-          [ChannelTypeEnum.ISSUETHREAD, ChannelTypeEnum.GROUPTHREAD] as string[]
+          [
+            ...(isNotDistributor
+              ? [ChannelTypeEnum.GROUPTHREAD]
+              : [ChannelTypeEnum.ISSUETHREAD, ChannelTypeEnum.GROUPTHREAD]),
+          ] as string[]
         ).includes(th.type)
+      ),
+    [threadData]
+  );
+
+  const issueThreads = useMemo(
+    () =>
+      threadData?.filter((th) =>
+        ([ChannelTypeEnum.ISSUETHREAD] as string[]).includes(th.type)
       ),
     [threadData]
   );
@@ -225,6 +237,10 @@ export const ThreadsScreen: React.FC<
       {
         headerText: Strings.GROUPS,
         unreadCount: otherThreads?.filter((x) => x.unreadCount > 0).length,
+      },
+      {
+        headerText: Strings.ISSUES,
+        unreadCount: issueThreads?.filter((x) => x.unreadCount > 0).length,
       },
       {
         headerText: Strings.CHANNELS,
@@ -287,8 +303,9 @@ export const ThreadsScreen: React.FC<
           >
             <ThreadsList key={'1'} threads={customerThreads} />
             <ThreadsList key={'2'} threads={otherThreads} />
+            <ThreadsList key={'3'} threads={issueThreads} />
             <View
-              key="3"
+              key="4"
               style={[globalStyles.flex1, globalStyles.flexColAlCenterJcCenter]}
             >
               <Text
@@ -369,7 +386,7 @@ const TabView: React.FC<TabViewProps> = ({
     <View
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,
-        globalStyles.pH16,
+        globalStyles.pH12,
         globalStyles.borderBWith1,
         {
           backgroundColor: colors['lightTheme'].white,

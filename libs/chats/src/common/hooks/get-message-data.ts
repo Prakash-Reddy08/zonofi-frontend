@@ -28,6 +28,7 @@ import { MessageVariant } from '../components';
 import { useGetCurrentChannelData } from './get-current-channel-data';
 import { useEffect } from 'react';
 import { useSetMessageStatus } from './set-message-status';
+import { ThreadInfo } from '../types';
 
 const getMessageVariant = (
   uuid: string,
@@ -49,8 +50,7 @@ const getUserNameColor = (title: string) => {
   return color;
 };
 
-const findThreadByUuid = (
-  uuid: string,
+const getThreadInfo = (
   threadsActions: Record<
     string,
     {
@@ -58,19 +58,15 @@ const findThreadByUuid = (
       actionTimetoken?: string | number;
     }[]
   >
-) => {
+): ThreadInfo => {
   const allThreads = getAllThreads(store.getState());
-  for (const threadId in threadsActions) {
-    const thread = threadsActions[threadId];
-    const found = thread?.find((item) => item.uuid === uuid);
-
-    if (found) {
-      const timetoken = found.actionTimetoken as string;
-      const current = allThreads?.[threadId];
-      const latestMessageTimeToken =
-        current?.latestMessageTimeToken || timetoken;
-      return { threadId, timetoken, latestMessageTimeToken };
-    }
+  const threadDetails = Object.entries(threadsActions || {})?.[0];
+  const threadId = threadDetails?.[0];
+  if (threadId) {
+    const timetoken = threadDetails?.[1]?.[0]?.actionTimetoken as string;
+    const current = allThreads?.[threadId];
+    const latestMessageTimeToken = current?.latestMessageTimeToken || timetoken;
+    return { threadId, timetoken, latestMessageTimeToken };
   }
   return undefined;
 };
@@ -137,7 +133,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const acceptCustomer = !isUndefined(actions?.['acceptCustomer']);
 
   const threadsActions = actions?.['thread'] || {};
-  const connectedThread = findThreadByUuid(loggedInUserId, threadsActions);
+  const connectedThread = getThreadInfo(threadsActions);
 
   const msgTime = displayDateTime(String(timetoken), 'time');
   const shortText = titleTruncate(startCase(text || type), 50);

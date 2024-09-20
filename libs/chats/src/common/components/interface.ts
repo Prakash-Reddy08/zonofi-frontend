@@ -11,6 +11,7 @@ export interface ConversationProps {
 export interface ChatHeaderProps {
   onGoBack?: () => void;
   onOpenDetails: () => void;
+  onCartPress?: () => void;
 }
 
 // AVATAR

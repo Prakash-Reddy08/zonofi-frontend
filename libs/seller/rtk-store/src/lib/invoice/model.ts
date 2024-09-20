@@ -93,6 +93,7 @@ export interface Invoice {
   description?: string;
   refOrderNumbers?: string[];
   orderIds?: number[];
+  orderId: number;
 }
 
 export interface InvoiceDetailsRequest {
@@ -700,4 +701,44 @@ export interface InvoiceParsedDataResponse {
   invoiceAmount?: string;
   dueDate?: string;
   note?: string;
+  totalAmount: string;
+  deliveryNote: string;
+  motorVehicleNo: string;
+  otherReferences: string;
+  buyersOrderNo: string;
+  dispatchDocNo: string;
+  deliveryNoteDate: string;
+  dispatchedThrough: string;
+  destination: string;
+  lrNo: string;
+  termsOfDelivery: string;
+  paymentStatus: string;
+  transactionDate: string;
+  transactionTime: string;
+  upiTransactionId: string;
+  bankTransactionId: string;
+  SenderPhoneNumber: string;
+  ShipToPhoneNumber: string;
+  SenderGstin: string;
+  irn: string;
+  eWayBillNumber: string;
+}
+
+export interface createDispatchNoteReq {
+  workspaceId: string;
+  dispatchDocNumber: string;
+  dispatchDate: string;
+  numOfBoxes?: string;
+  totalWeightINKg?: string;
+  transporterName?: string;
+  vehicleNumber?: string;
+  driverName?: string;
+  driverPhone?: string;
+  destinationCity?: string;
+  destinationZipCode?: string;
+  destinationAddress?: string;
+  termsOfDelivery?: string;
+  orderIds?: number[];
+  invoiceIds?: string[];
+  deliveryDate?: string;
 }

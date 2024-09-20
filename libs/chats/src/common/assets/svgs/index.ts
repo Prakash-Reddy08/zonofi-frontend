@@ -61,11 +61,16 @@ import PdfFile from './pdf_file.svg';
 import XlsFile from './xls_file.svg';
 import TextFile from './text_file.svg';
 import UnknownFile from './unknown_file.svg';
+import DispatchIconNative from './dispatch.svg';
+import { ReactComponent as DispatchIconWeb } from './dispatch.svg';
 import Redirect from './redirect.svg';
 import { ReactComponent as RedirectWeb } from './redirect.svg';
+import MarketInfoIcon from './market.svg';
 
 export const ChatSVGS = {
+  MarketInfoIcon,
   BackIcon,
+  Dispatch: isWeb() ? DispatchIconWeb : DispatchIconNative,
   InfoIcon: isWeb() ? InfoIconWeb : InfoIconNative,
   WhatsappIcon,
   ZoeyIcon,

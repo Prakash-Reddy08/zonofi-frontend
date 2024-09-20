@@ -1,11 +1,5 @@
-import { useEffect, useState } from 'react';
-import { TouchableOpacity, View } from 'react-native';
-import {
-  getCurrentChannel,
-  getWorkspaceId,
-  useAppSelector,
-  usePriceListSearchMutation,
-} from '@zonofi/seller-rtk-store';
+import { useCallback, useState } from 'react';
+import { FlatList, TouchableOpacity, View } from 'react-native';
 import {
   ACTUAL_WIDTH,
   Divider,
@@ -14,42 +8,79 @@ import {
   colors,
   globalStyles,
   Text,
-  ZONOAPPROUTES,
+  CustomerProductList,
+  CustomButton,
+  usePriceList,
+  PriceListConfigModal,
+  MODAL_TYPES,
 } from '@zonofi/zono-app';
+import {
+  PriceListMobileState,
+  dispatch,
+  updateExpiryDate,
+} from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
 import { SellerActionStackNavProps } from '../../../navigation';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import moment from 'moment';
 
 export const PriceListScreen: React.FC<
   SellerActionStackNavProps<'PriceListScreen'>
 > = ({ navigation }) => {
-  const channel = useAppSelector(getCurrentChannel);
-  const workspaceId = useAppSelector(getWorkspaceId);
+  const [priceListStates, setPriceListStates] = useState<PriceListMobileState>({
+    inputValue: '',
+    isEnabled: false,
+    modalType: MODAL_TYPES.SEND_PRICE,
+    date: undefined,
+    open: false,
+  });
 
-  const [selectAllProducts, setSelectAllProducts] = useState(false);
-  const [searchPriceListAPI, searchPriceListAPIResponse] =
-    usePriceListSearchMutation();
+  const {
+    channel,
+    scrollViewRef,
+    selectAllProducts,
+    setSelectAllProducts,
+    priceListData,
+    handleNewPriceChange,
+    onSearchClick,
+    newPricesListData,
+    onBackPress,
+    onClosePress,
+    onSendPriceList,
+    priceListModalRef,
+    onNextPress,
+  } = usePriceList({ priceListStates, setPriceListStates });
 
-  useEffect(() => {
-    searchPriceListAPI({
-      customerId: channel?.customerId || '',
-      sellerWorkspaceId: channel?.sellerWorkspaceId || workspaceId,
-    });
-  }, []);
+  const updatePriceListState = useCallback(
+    (updates: Partial<PriceListMobileState>) => {
+      setPriceListStates((prevState) => ({ ...prevState, ...updates }));
+    },
+    []
+  );
 
-  //   useEffect(() => {
-  //     if (
-  //       searchPriceListAPIResponse.isSuccess &&
-  //       searchPriceListAPIResponse.data
-  //     ) {
-  //     }
-  //   }, [searchPriceListAPIResponse]);
+  const onDismissSingle = useCallback(() => {
+    updatePriceListState({ open: false });
+  }, [updatePriceListState]);
 
-  const onSearchClick = () => {
-    //@ts-ignore
-    navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
-      screen: ZONOAPPROUTES.PRICE_LIST_SEARCH_SCREEN,
-    });
+  const onConfirmSingle = useCallback(
+    (params: any) => {
+      updatePriceListState({
+        open: false,
+        date: params?.date,
+      });
+      dispatch(updateExpiryDate(moment(params?.date).format('YYYY-MM-DD')));
+    },
+    [updatePriceListState]
+  );
+
+  const onValueChange = () => {
+    if (priceListStates.isEnabled) {
+      dispatch(updateExpiryDate(''));
+    }
+    updatePriceListState({ isEnabled: !priceListStates.isEnabled });
   };
+
+  const onDatePress = () => updatePriceListState({ open: true });
 
   return (
     <View
@@ -60,8 +91,8 @@ export const PriceListScreen: React.FC<
       ]}
     >
       <TopHeader
-        headerText={Strings.SEND_PRICE_LIST}
-        onCrossPress={navigation.canGoBack() && navigation.goBack}
+        headerText={Strings.SEND_PRICE_LIST_TO}
+        onCrossPress={onBackPress}
         subHeaderText={`${Strings.THREADS} / ${channel.channelName}`}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.7}
         truncateText={false}
@@ -107,6 +138,96 @@ export const PriceListScreen: React.FC<
           {Strings.PLEASE_CHECK_BOX}
         </Text>
       </TouchableOpacity>
+
+      <KeyboardAwareScrollView
+        ref={scrollViewRef}
+        keyboardShouldPersistTaps={'handled'}
+        enableOnAndroid={true}
+        showsVerticalScrollIndicator={false}
+      >
+        <FlatList
+          data={priceListData}
+          keyExtractor={(item, index) => index.toString()}
+          renderItem={({ item, index }) => (
+            <CustomerProductList
+              item={item}
+              index={index}
+              isDisabled
+              requireCheckBox={false}
+              priceEditable
+              requireClose
+              onChangeText={handleNewPriceChange}
+              onClosePress={() => onClosePress(item)}
+            />
+          )}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={[globalStyles.mT10, globalStyles.pB50]}
+        />
+      </KeyboardAwareScrollView>
+
+      {newPricesListData.length > 0 && (
+        <CustomButton
+          countText={`${
+            newPricesListData.length > 9
+              ? newPricesListData.length
+              : `0${newPricesListData.length}`
+          } of ${
+            priceListData.length > 9
+              ? priceListData.length
+              : `0${priceListData.length}`
+          } ${Strings.MODIFIED}`}
+          titleText={Strings.NEXT}
+          onButtonPress={onNextPress}
+          showLoader={false}
+        />
+      )}
+
+      <PriceListConfigModal
+        ref={priceListModalRef}
+        onBackdropPress={() => {
+          priceListModalRef.current?.close();
+          updatePriceListState({
+            modalType: MODAL_TYPES.SEND_PRICE,
+            isEnabled: false,
+            inputValue: '',
+          });
+        }}
+        onChangeText={(text: string) =>
+          updatePriceListState({ inputValue: text })
+        }
+        onSendPriceList={onSendPriceList}
+        inputValue={priceListStates.inputValue}
+        onClose={() => {
+          dispatch(updateExpiryDate(''));
+
+          if (priceListStates.modalType === MODAL_TYPES.SEND_PRICE) {
+            priceListModalRef.current?.close();
+            updatePriceListState({
+              isEnabled: false,
+              inputValue: '',
+            });
+          } else {
+            updatePriceListState({ modalType: MODAL_TYPES.SEND_PRICE });
+          }
+        }}
+        onSelectInstruction={() =>
+          updatePriceListState({ modalType: MODAL_TYPES.SELECT_INSTRUCTION })
+        }
+        modalType={priceListStates.modalType}
+        onDone={(item) => {
+          updatePriceListState({
+            inputValue: item.label,
+            modalType: MODAL_TYPES.SEND_PRICE,
+          });
+        }}
+        isEnabled={priceListStates.isEnabled}
+        onValueChange={onValueChange}
+        onDatePress={onDatePress}
+        date={priceListStates.date}
+        onDismissSingle={onDismissSingle}
+        onConfirmSingle={onConfirmSingle}
+        visible={priceListStates.open}
+      />
     </View>
   );
 };

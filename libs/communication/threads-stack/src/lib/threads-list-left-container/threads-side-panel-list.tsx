@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ThreadsTab } from './threads-tab';
 import {
-  ThreadListItem,
   dispatch,
   getAllThreads,
   getSelectedPrincipalAccount,
@@ -10,12 +9,11 @@ import {
   getWorkspaceId,
   upsertChannel,
   useAppSelector,
-  useFilterCustomerThreadMutation,
-  getUserData,
   Enquiry,
   getCurrentChannelId,
   OrderAction,
-  ChannelTypeEnum,
+  ChannelDetails,
+  IssueStatus,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, ThemeContext, globalStyles } from '@zonofi/shared';
 import { List } from '@mui/material';
@@ -43,13 +41,13 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
   const { channelMetadata } = useGetAllChannelsMetaData(
     sellerWorkspaceId || workspaceId
   );
-  const userData = useAppSelector(getUserData);
-  const [filteredThreadData, setFilteredThreadData] =
-    useState<ThreadListItem[]>();
+  const [filteredThreadData, setFilteredThreadData] = useState<
+    ChannelDetails[]
+  >([]);
 
   const { theme } = React.useContext(ThemeContext);
-  const [fetchFilteredCustomerThread, filteredCustomerThreadResponse] =
-    useFilterCustomerThreadMutation();
+  // const [fetchFilteredCustomerThread, filteredCustomerThreadResponse] =
+  //   useFilterCustomerThreadMutation();
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
   useEffect(() => {
     dispatch(upsertChannel(channelMetadata));
@@ -57,13 +55,17 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
 
   const allThreads = Object.values(useAppSelector(getAllThreads));
   const threadTabNavigationValue = useAppSelector(getThreadTabNavigationValue);
+  const currentChannelId = useAppSelector(getCurrentChannelId);
+
+  const { getChannelDetails } = useGetChannelDetails({});
 
   const isUUID = (str: string) => {
     const uuidPattern =
       /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     return uuidPattern.test(str);
   };
-  const threadData: any[] = useMemo(
+
+  const threadData: ChannelDetails[] = useMemo(
     () =>
       allThreads
         ?.filter((thread) => thread.type === threadTabNavigationValue)
@@ -81,90 +83,74 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
     [allThreads, unReadMessagesCount]
   );
 
-  const getFilteredTagsData = (data: any[]) => {
-    const tags = orderTags;
-    const isTagsApplied = selectedIds?.some((x: any) => tags?.includes(x));
-    if (isTagsApplied) {
-      const filteredTagsData = data?.filter(
-        (x) =>
-          selectedIds?.includes(x?.action) ||
+  const getFilteredTagsData = (data: ChannelDetails[]) => {
+    const filteredTagsData = data?.filter((x) =>
+      x?.action
+        ? selectedIds?.includes(x?.action)
+        : true ||
           (selectedIds?.includes(Enquiry.priceEnquiry) &&
             x?.hasPriceListEnquiry)
-      );
-      return filteredTagsData;
-    } else {
-      return data;
-    }
+    );
+    return filteredTagsData;
   };
 
-  React.useEffect(() => {
-    if (
-      filteredCustomerThreadResponse?.data &&
-      filteredCustomerThreadResponse?.isSuccess
-    ) {
-      const threadIds = filteredCustomerThreadResponse?.data?.map((x) => x?.id);
-      const filteredData = threadData?.filter((thread) =>
-        threadIds?.includes(thread?.id)
-      );
-      const filterResults = getFilteredTagsData(filteredData);
-      setFilteredThreadData(filterResults);
-    } else if (filteredCustomerThreadResponse?.isError) {
-      const filterResults = getFilteredTagsData(threadData);
-      setFilteredThreadData(filterResults);
-    }
-  }, [filteredCustomerThreadResponse]);
-  const currentChannelId = useAppSelector(getCurrentChannelId);
+  const getDataFilteredByCustomer = (data: ChannelDetails[]) => {
+    return data.filter(
+      (obj) => obj?.customerId && selectedIds.includes(obj?.customerId)
+    );
+  };
 
-  const { getChannelDetails } = useGetChannelDetails({});
+  const getDataFilteredByTransactionType = (
+    data: ChannelDetails[],
+    selectedFilterIds: string[]
+  ) => {
+    return data.filter(
+      (obj) =>
+        obj?.transactionType && selectedFilterIds.includes(obj?.transactionType)
+    );
+  };
 
   const fetchChannelDetails = () => {
     getChannelDetails(currentChannelId);
   };
 
+  const dataToDisplay = useMemo(() => {
+    if (isArchivedShow) {
+      return threadData?.filter((x) => x.issueStatus === IssueStatus.CLOSED);
+    }
+    if (selectedIds?.filter((i) => i !== 'all')?.length > 0) {
+      return filteredThreadData;
+    }
+    return threadData;
+  }, [selectedIds, threadData, isArchivedShow, filteredThreadData]);
+
+  useEffect(() => {
+    console.log('dataToDisplay: ', dataToDisplay);
+    let filterResults = dataToDisplay;
+    if (selectedIds?.some((x) => isUUID(x))) {
+      console.log('customer filter applied');
+      filterResults = getDataFilteredByCustomer(filterResults);
+    }
+    if (selectedIds?.some((x: any) => orderTags?.includes(x))) {
+      console.log('tag filter applied');
+      filterResults = getFilteredTagsData(filterResults);
+    }
+    let onlyTransactionTypeSelectedIds = selectedIds?.filter(
+      (x: any) => !orderTags?.includes(x) && !isUUID(x)
+    );
+
+    if (onlyTransactionTypeSelectedIds?.length !== 0) {
+      filterResults = getDataFilteredByTransactionType(
+        filterResults,
+        onlyTransactionTypeSelectedIds
+      );
+    }
+    setFilteredThreadData(filterResults);
+  }, [selectedIds, JSON.stringify(dataToDisplay), isArchivedShow]);
+
   useEffect(() => {
     fetchChannelDetails();
   }, [currentChannelId]);
-
-  const archivedIssueThreads = useMemo(
-    () =>
-      allThreads
-        ?.filter((thread) => thread?.type === ChannelTypeEnum.ISSUETHREAD)
-        ?.filter((x) => !x?.isActive),
-    [allThreads]
-  );
-
-  const nonArchivedIssueThreads = useMemo(
-    () =>
-      allThreads
-        ?.filter((thread) => thread?.type === ChannelTypeEnum.ISSUETHREAD)
-        ?.filter((x) => x?.isActive),
-    [allThreads]
-  );
-
-  const data =
-    !_.isUndefined(filteredThreadData) && threadTabNavigationValue === 'THC'
-      ? filteredThreadData
-      : isArchivedShow
-      ? archivedIssueThreads
-      : threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD
-      ? nonArchivedIssueThreads
-      : threadData;
-
-  useEffect(() => {
-    if (selectedIds?.some((x) => isUUID(x))) {
-      fetchFilteredCustomerThread({
-        inviteId: userData?.inviteId ?? '',
-        sellerWorkspaceId: sellerWorkspaceId || workspaceId,
-        channelType: 'C',
-        teamMemberIds: selectedIds,
-      });
-    } else if (selectedIds?.length > 0 && !selectedIds?.includes('all')) {
-      const filterResults = getFilteredTagsData(threadData);
-      setFilteredThreadData(filterResults);
-    } else if (_.isEmpty(selectedIds)) {
-      setFilteredThreadData(threadData);
-    }
-  }, [selectedIds]);
 
   return (
     <List
@@ -174,7 +160,7 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
         overflow: 'auto',
       }}
     >
-      {_.isEmpty(data) ? (
+      {_.isEmpty(dataToDisplay) || _.isUndefined(dataToDisplay) ? (
         <div
           style={{
             ...globalStyles.flexColAlCenterJcCenter,
@@ -191,18 +177,24 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
             style={theme.fontConfig.regular}
             className="comms-font-size-regular"
           >
-            No Customer Thread Found.
+            No Threads Found.
           </h1>
         </div>
       ) : (
-        data.map((tab, index) => (
-          <ThreadsTab
-            key={tab.id}
-            tab={tab}
-            index={index}
-            orderTags={orderTags}
-          />
-        ))
+        dataToDisplay
+          .sort(
+            (a, b) =>
+              Number(b.latestMessageTimeToken || '0') -
+              Number(a.latestMessageTimeToken || '0')
+          )
+          .map((tab, index) => (
+            <ThreadsTab
+              key={tab.id}
+              tab={tab}
+              index={index}
+              orderTags={orderTags}
+            />
+          ))
       )}
     </List>
   );

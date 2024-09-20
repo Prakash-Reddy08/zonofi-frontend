@@ -21,7 +21,9 @@ import {
   CustomerProductList,
   Strings,
   usePriceListSearch,
+  CustomButton,
 } from '@zonofi/zono-app';
+import { startCase } from 'lodash';
 import { SellerActionStackNavProps } from '../../../navigation';
 
 export const PriceListSearchScreen: React.FC<
@@ -35,11 +37,14 @@ export const PriceListSearchScreen: React.FC<
     pageNo,
     refreshing,
     searchKey,
+    savedProductIds,
     onRefresh,
     handleEndReached,
     handlePresentModalPress,
     onItemPress,
-    onBack,
+    onButtonPress,
+    addProductsToPriceListAPIResponse,
+    onBackPress,
   } = usePriceListSearch();
 
   return (
@@ -52,7 +57,7 @@ export const PriceListSearchScreen: React.FC<
     >
       <TopHeader
         headerText={Strings.PRODUCT_CATALOGUE}
-        onGoBack={onBack}
+        onGoBack={onBackPress}
         subHeaderText={`Send Prices List/… /${channel.channelName}`}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.7}
         truncateText={false}
@@ -94,7 +99,7 @@ export const PriceListSearchScreen: React.FC<
           <CategoriesComponent />
           <FlatList
             data={customerProductsList}
-            keyExtractor={(item, index) => index.toString()}
+            keyExtractor={(item) => item.productVariantId.toString()}
             renderItem={({ item, index }) => (
               <CustomerProductList
                 item={item}
@@ -126,6 +131,18 @@ export const PriceListSearchScreen: React.FC<
             onEndReached={handleEndReached}
           />
         </>
+      )}
+      {savedProductIds.length > 0 && (
+        <CustomButton
+          countText={`${
+            savedProductIds.length > 9
+              ? savedProductIds.length
+              : `0${savedProductIds.length}`
+          } ${startCase(Strings.SELELCTED)}`}
+          titleText={Strings.ADD_TO_PRICE}
+          onButtonPress={onButtonPress}
+          showLoader={addProductsToPriceListAPIResponse.isLoading}
+        />
       )}
       <ProductsScreenFilterModal ref={productsFilterModalRef} />
     </View>

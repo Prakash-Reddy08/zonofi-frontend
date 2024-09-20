@@ -76,12 +76,13 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
       onInputChange(newText);
       const textarea = inputRef.current;
 
-      if (textarea.scrollHeight > textarea.clientHeight) {
-        setIsMultiline(true); // Content has flowed to a second line
-      } else {
-        setIsMultiline(false); // Content fits on a single line
+      if (textarea) {
+        if (textarea.scrollHeight > textarea.clientHeight) {
+          setIsMultiline(true); // Content has flowed to a second line
+        } else {
+          setIsMultiline(false); // Content fits on a single line
+        }
       }
-
       event.target.style.height = 'auto';
       event.target.style.height = event.target.scrollHeight + 'px';
     } catch (e) {
@@ -122,14 +123,12 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
     handleRemoveFile(index);
   };
 
-  console.log('inputRefValues', Object.entries(inputRef?.current || {}));
-
   return (
     <div
       className={`msg-input-root ${hidden ? 'msg-input-root__hidden' : ''}`}
       style={{ background: theme.chat.input.container }}
     >
-      <ReplyTo channelId={channelId} />
+      <ReplyTo channelId={subChannelId} />
       <div
         className="chat-flexRowAlCenter msg-input"
         style={{
