@@ -38,6 +38,7 @@ export const useGetCurrentChannelData = () => {
     emojiId,
     sellerWorkspaceId,
     isLockedCustomer,
+    issueStatus,
   } = channel || {};
   const customerTeamMembers = customers
     .flatMap((x) => x.team)
@@ -106,5 +107,6 @@ export const useGetCurrentChannelData = () => {
       : isCustomerThread
       ? EMPTY_CUSTOMER_THREAD_MESSAGE
       : EMPTY_THREAD_MESSAGE.replace('X', channelMembersCount.toString()),
+    issueStatus,
   };
 };
