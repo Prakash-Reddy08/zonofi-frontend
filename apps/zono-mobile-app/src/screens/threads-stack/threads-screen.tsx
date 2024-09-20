@@ -51,7 +51,7 @@ export const ThreadsScreen: React.FC<
   const ref = React.useRef<ThreadScreenModalRef>(null);
   const [selectedTab, setSelectedTab] = React.useState(0);
   //@ts-ignore
-  const pagerViewRef = React.useRef<PagerView>();
+  const pagerViewRef = React.useRef<PagerView>(null);
   const showFilter = React.useCallback(() => {
     ref.current?.onShowFilterModal();
   }, []);
@@ -94,7 +94,7 @@ export const ThreadsScreen: React.FC<
         key: ListInputItemOptions.threadActionsTags,
         inputItems: avaiableActions.map((x) => ({
           id: camelCase(x),
-          value: x,
+          value: x as string,
           selected: false,
           eitherOr: true,
         })),
@@ -146,18 +146,18 @@ export const ThreadsScreen: React.FC<
         x?.value?.toLowerCase()
       );
 
-      const unread = unreadFilter ? thread.unreadCount > 0 : true;
+      const unread = unreadFilter ? (thread.unreadCount as number) > 0 : true;
       const tag = threadTagFilters ? threadTagFilters === thread.action : true;
       const principal = isEmpty(principals)
         ? true
-        : principals.includes(thread?.sellerWorkspaceId);
+        : principals.includes(thread?.sellerWorkspaceId || '');
       const customer = isEmpty(customers)
         ? true
-        : customers.includes(thread?.customerId) ||
-          customersNames.includes(thread?.channelName?.toLowerCase()) ||
+        : customers?.includes(thread?.customerId || '') ||
+          customersNames?.includes(thread?.channelName?.toLowerCase()) ||
           thread.customers
             ?.map((x) => x.inviteId)
-            ?.some((id) => customers.some((x) => x === id)) ||
+            ?.some((id) => customers?.some((x) => x === id)) ||
           thread.description
             ?.split(',')
             .map((x) => x.trim().toLowerCase())
