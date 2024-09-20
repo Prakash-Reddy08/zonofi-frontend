@@ -238,7 +238,7 @@ export function useReportsDataHook(
         : type === 'keyEnter'
         ? reportApiRequest?.reportEnterApi
         : reportApiRequest?.reportApi;
-    // apiRequest && apiRequest(payload);
+    apiRequest && apiRequest(payload);
   };;
 
   const selectedDateFilters = appliedFilters?.calendarInputItem
