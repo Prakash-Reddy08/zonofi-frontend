@@ -57,7 +57,7 @@ const fileOptionEnumDetails = (item:string) => {
     case 'Courier Receipt':
       return 'COURIER_RECEIPT';
     case 'Invoice':
-      return 'invoice';
+      return '';
     default:
       return 'invoice'; // or some other default value
   }
