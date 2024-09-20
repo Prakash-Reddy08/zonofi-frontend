@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { SuccessModal } from '@zonofi/commerce-common';
 import {
   AppliedSmartFilterView,
@@ -6,7 +6,12 @@ import {
   Toast,
 } from '@zonofi/seller-design-system';
 import { dispatch, updateSearchKey } from '@zonofi/seller-rtk-store';
-import { SHARED_SVGS, TableSkeleton, globalStyles } from '@zonofi/shared';
+import {
+  SHARED_SVGS,
+  TableSkeleton,
+  ThemeContext,
+  globalStyles,
+} from '@zonofi/shared';
 import {
   ReportHeader,
   ReportList,
@@ -16,10 +21,12 @@ import {
   ReportsTableLayout,
   SchedulerDrawer,
   ViewScheduler,
-  useReportsDataHook,
 } from 'commerce/reports-stack';
+import './product-performance-report-screen.scss';
+import { useProductPerformanceReport } from './hooks/useProductPerformanceReport';
 
 export const ProductPerformaceReportScreen: React.FC = () => {
+  const { theme } = useContext(ThemeContext);
   const {
     dateSelectionRange,
     lastUpdatedAt,
@@ -39,15 +46,13 @@ export const ProductPerformaceReportScreen: React.FC = () => {
     isReportFetching,
     openCalender,
     setOpenCalender,
-    filters,
-    listData,
+    tableData,
     sortBy,
     setSortBy,
     sortDirection,
     setSortDirection,
     setDrawerOpen,
     drawerOpen,
-    theme,
     reportId,
     setViewSchedulersDrawerOpen,
     viewSchedulersDrawerOpen,
@@ -58,14 +63,13 @@ export const ProductPerformaceReportScreen: React.FC = () => {
     setToastMsg,
     toastMsg,
     reportColumnConfig,
-  } = useReportsDataHook({
-    reportType: ReportType.PRODUCT_PERFORMANCE_REPORT,
-  });
+  } = useProductPerformanceReport();
+
   return (
     <ReportsBaseLayout>
       <ReportHeader
         dateSelectionRange={{ dateSelectionRange, setDateSelectionRange }}
-        lastUpdateAt={lastUpdatedAt ?? '-'}
+        lastUpdateAt={lastUpdatedAt}
         reportType={ReportType.PRODUCT_PERFORMANCE_REPORT}
         reportHeadingLabel={'Product Analysis Report'}
         calendar={{
@@ -83,7 +87,7 @@ export const ProductPerformaceReportScreen: React.FC = () => {
         ))}
       </div>
       <ReportsTableLayout>
-        <div className="order-report-custom-header">
+        <div className="product-performance-report-custom-header">
           <CustomHeader
             left={[]}
             right={['search', 'filter', 'scheduler', 'break', 'pagination']}
@@ -121,7 +125,7 @@ export const ProductPerformaceReportScreen: React.FC = () => {
               onCancelSearch: () => dispatch(updateSearchKey('')),
               placeholderText: 'Search by Product Title, SKU Code',
             }}
-            filter={{ listInputItemOptions: filters }}
+            filter={{ listInputItemOptions: [] }}
             calendar={{
               dateSelectionRange: dateSelectionRange,
               setDateSelectionRange: setDateSelectionRange,
@@ -150,15 +154,21 @@ export const ProductPerformaceReportScreen: React.FC = () => {
             ],
           }}
         />
-        <div className="order-report-table-view">
+        <div className="product-performance-report-table-view">
           {isReportFetching?.isDataLoading ||
           isReportFetching?.isEnterLoading ? (
-            <div className="order-report-table-loading-view">
+            <div className="product-performance-report-table-loading-view">
               <TableSkeleton columnCount={5} />
             </div>
-          ) : (
+          ) 
+          // : tableData?.length === 0 ? (
+          //   <div>
+          //     <span>No records found</span>
+          //   </div>
+          // ) 
+          : (
             <ReportList
-              reportsData={listData ?? []}
+              reportsData={tableData ?? []}
               setSortBy={setSortBy}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
@@ -205,10 +215,10 @@ export const ProductPerformaceReportScreen: React.FC = () => {
           }}
           successMessage={
             <>
-              <span className="order-report-success-msg-heading">
+              <span className="product-performance-report-success-msg-heading">
                 {successModal.heading}
               </span>
-              <span className="order-report-success-msg-descreption">
+              <span className="product-performance-report-success-msg-descreption">
                 {successModal.successMsg}
               </span>
             </>

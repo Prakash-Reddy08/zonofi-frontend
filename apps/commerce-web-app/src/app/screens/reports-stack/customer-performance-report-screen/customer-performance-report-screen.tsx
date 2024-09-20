@@ -18,6 +18,7 @@ import {
   useReportsDataHook,
 } from 'commerce/reports-stack';
 import React, { useEffect } from 'react';
+import './customer-performance-report-screen.scss';
 
 export const CustomerPerformaceReportScreen: React.FC = () => {
   const {
@@ -88,7 +89,7 @@ export const CustomerPerformaceReportScreen: React.FC = () => {
         ))}
       </div>
       <ReportsTableLayout>
-        <div className="order-report-custom-header">
+        <div className="customer-performance-report-custom-header">
           <CustomHeader
             left={[]}
             right={['search', 'filter', 'scheduler', 'break', 'pagination']}
@@ -155,10 +156,10 @@ export const CustomerPerformaceReportScreen: React.FC = () => {
             ],
           }}
         />
-        <div className="order-report-table-view">
+        <div className="customer-performance-report-table-view">
           {isReportFetching?.isDataLoading ||
           isReportFetching?.isEnterLoading ? (
-            <div className="order-report-table-loading-view">
+            <div className="customer-performance-report-table-loading-view">
               <TableSkeleton columnCount={5} />
             </div>
           ) : (
@@ -210,10 +211,10 @@ export const CustomerPerformaceReportScreen: React.FC = () => {
           }}
           successMessage={
             <>
-              <span className="order-report-success-msg-heading">
+              <span className="customer-performance-report-success-msg-heading">
                 {successModal.heading}
               </span>
-              <span className="order-report-success-msg-descreption">
+              <span className="customer-performance-report-success-msg-descreption">
                 {successModal.successMsg}
               </span>
             </>

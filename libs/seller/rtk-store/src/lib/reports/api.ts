@@ -192,7 +192,7 @@ export const reportsApi = Api.injectEndpoints({
       },
     }),
     topProductsByQuantitySold: builder.mutation<
-      ProductsByQuantitySoldResponse[],
+      ProductsByQuantitySoldResponse,
       ProductsByQuantitySoldRequest
     >({
       query(arg) {
@@ -201,13 +201,10 @@ export const reportsApi = Api.injectEndpoints({
           method: 'POST',
           body: arg,
         };
-      },
-      transformResponse(response: { data: ProductsByQuantitySoldResponse[] }) {
-        return response?.data;
       },
     }),
     bottomProductsByQuantitySold: builder.mutation<
-      ProductsByQuantitySoldResponse[],
+      ProductsByQuantitySoldResponse,
       ProductsByQuantitySoldRequest
     >({
       query(arg) {
@@ -216,9 +213,6 @@ export const reportsApi = Api.injectEndpoints({
           method: 'POST',
           body: arg,
         };
-      },
-      transformResponse(response: { data: ProductsByQuantitySoldResponse[] }) {
-        return response?.data;
       },
     }),
     zoaiReport: builder.mutation<ZoAiReportResponse, ZoAiReportRequest>({

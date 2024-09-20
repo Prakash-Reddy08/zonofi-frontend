@@ -1,8 +1,5 @@
 import React, { useContext } from 'react';
-import {
-  UseTableConfigSelector,
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
   CustomSvg,
@@ -12,9 +9,10 @@ import {
   Theme,
   colors,
 } from '@zonofi/shared';
-import { ColumnConfig, ReportModule } from '@zonofi/seller-rtk-store';
+import { ColumnConfig } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
 import moment from 'moment';
+import { isNaN } from 'lodash';
 
 interface ReportListProps {
   reportsData: any[];
@@ -23,7 +21,7 @@ interface ReportListProps {
   setSortDirection: React.Dispatch<React.SetStateAction<string>>;
   columnConfig: Record<any, ColumnConfig>;
   fetchTeamMember?: (teamMemberId: string) => void;
-  setOpenTeamDetailsDrawer?: (val: boolean) => void
+  setOpenTeamDetailsDrawer?: (val: boolean) => void;
 }
 
 export const getReportTag = (tag: string, theme: Theme) => {
@@ -60,7 +58,7 @@ export const ReportList: React.FC<ReportListProps> = ({
   setSortDirection,
   columnConfig,
   fetchTeamMember,
-  setOpenTeamDetailsDrawer
+  setOpenTeamDetailsDrawer,
 }) => {
   const { theme } = useContext(ThemeContext);
   const columns = useReactTableCell(
@@ -123,7 +121,7 @@ export const ReportList: React.FC<ReportListProps> = ({
           color={colors.vividSkyBlue.color}
           onClickAction={() => {
             fetchTeamMember && fetchTeamMember(item?.salesTeamMemberId ?? '');
-            setOpenTeamDetailsDrawer && setOpenTeamDetailsDrawer(true)
+            setOpenTeamDetailsDrawer && setOpenTeamDetailsDrawer(true);
           }}
         />
       ),
@@ -152,13 +150,22 @@ export const ReportList: React.FC<ReportListProps> = ({
       state: item?.state ?? '-',
       district: item?.district ?? '-',
       pincode: item?.pincode ?? '-',
-      sku: '',
-      productName: '',
-      category: '',
-      division: '',
-      totalQty: '',
-      totalValue: '',
-      avgSellingPrice: '',
+
+      sku: item?.sku,
+      productName: item?.productname,
+      category: item?.Category,
+      division: item?.Division ?? '-',
+      totalQty: item?.quantity,
+      avgSellingPrice:
+        getFormattedAmount(
+          (!isNaN(Number(item?.asp)) ? Number(item?.asp) : 0) / 100
+        ) ?? '-',
+      totalOrders: item?.totalOrders,
+      totalValue:
+        getFormattedAmount(
+          (!isNaN(Number(item?.totalValue)) ? Number(item?.totalValue) : 0) /
+            100
+        ) ?? '-',
     }));
   };
 
