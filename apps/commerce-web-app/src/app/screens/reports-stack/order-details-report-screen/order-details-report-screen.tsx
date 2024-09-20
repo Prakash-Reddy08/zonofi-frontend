@@ -16,6 +16,7 @@ import {
   SchedulerDrawer,
   ViewScheduler,
   ReportType,
+  EmptyReportScreen,
 } from '@zonofi/commerce-reports-stack';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { SuccessModal } from '@zonofi/commerce-common';
@@ -166,6 +167,8 @@ export const OrderDetailsReportScreen: React.FC<
             <div className="order-report-table-loading-view">
               <TableSkeleton columnCount={5} />
             </div>
+          ) : listData?.length === 0 ? (
+            <EmptyReportScreen />
           ) : (
             <ReportList
               reportsData={listData ?? []}

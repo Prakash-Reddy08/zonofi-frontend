@@ -15,6 +15,7 @@ import {
   SchedulerDrawer,
   ViewScheduler,
   ReportType,
+  EmptyReportScreen,
 } from '@zonofi/commerce-reports-stack';
 import { SuccessModal } from '@zonofi/commerce-common';
 import './styles.scss';
@@ -157,6 +158,8 @@ export const OrderByCFAReportScreen: React.FC<
             <div className="order-by-cfa-report-table-loading-view">
               <TableSkeleton columnCount={5} />
             </div>
+          ) : listData?.length === 0 ? (
+            <EmptyReportScreen />
           ) : (
             <ReportList
               reportsData={listData ?? []}
