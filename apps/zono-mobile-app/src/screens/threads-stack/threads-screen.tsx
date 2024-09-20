@@ -227,7 +227,6 @@ export const ThreadsScreen: React.FC<
     [issueThreads]
   );
 
-  console.log('closedIssueThreadsCount => ', closedIssueThreadsCount);
   const distributorThreadListData = useMemo(
     () => [
       ...(customerThreads.length
