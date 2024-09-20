@@ -1,8 +1,11 @@
 import React from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { SVGS, Text, colors, globalStyles } from '@zonofi/zono-app';
 import { getCartSummary, useAppSelector } from '@zonofi/seller-rtk-store';
+import { colors, globalStyles } from '../../styles';
+import { SVGS } from '../../assets';
+import { Text } from '../../common';
+import { Strings } from '../../constants';
 
 interface CustomerHeaderComponentProps {
   customerName: string;
@@ -46,7 +49,7 @@ export const CustomerHeaderComponent: React.FC<
             { color: colors['lightTheme'].richBlack },
           ]}
         >
-          {'Customer Profile'}
+          {Strings.CUSTOMER_PROFILE}
         </Text>
 
         <View style={[globalStyles.flexRowAlCenter]}>
