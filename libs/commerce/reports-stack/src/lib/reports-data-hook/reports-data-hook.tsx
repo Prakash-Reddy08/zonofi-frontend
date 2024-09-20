@@ -17,7 +17,7 @@ import _ from 'lodash';
 import moment from 'moment';
 import * as React from 'react';
 import { useState, useEffect } from 'react';
-import ReportSearchCard from '../report-search-card/reports-search-card';
+import { ReportSearchCard } from '../report-search-card/reports-search-card';
 import { useReportsApiHook } from '../report-api-hook/report-api-hook';
 import { ReportType } from '../../model';
 
