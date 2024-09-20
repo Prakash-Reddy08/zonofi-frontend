@@ -7,10 +7,11 @@ parameters:
   - name: branchName
     displayName: 'Branch Name'
     type: string
-    default: 'dev'
+    default: 'azure-pipeline'
     values:
       - 'dev'
       - 'main'
+      - 'azure-pipeline'
 
 trigger:
   branches:
