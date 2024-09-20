@@ -1,0 +1,20 @@
+.channel-update-message {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 4px;
+}
+
+.channel-update-message-main {
+  padding: 3px 12px;
+  color: #808285;
+  background-color: #fff;
+  border-radius: 12px;
+  line-height: 1;
+}
+
+.channel-update-message-divider {
+  display: flex;
+  flex: 1;
+  border-top: 1px solid #c9c9c9;
+}

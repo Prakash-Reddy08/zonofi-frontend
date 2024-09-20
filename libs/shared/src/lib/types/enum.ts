@@ -101,6 +101,7 @@ export enum SelectedTabEnum {
   INVOICES = 'INVOICES',
   PAYMENTS = 'PAYMENTS',
   SUMMARY = 'SUMMARY',
+  ACTIVITIES = 'ACTIVITIES',
   MEDIA_LINKS_DOCS = 'MEDIA LINKS DOCS',
   STARED_MESSAGES = 'STARED MESSAGES',
   DETAILS = 'detais',
@@ -319,17 +320,6 @@ export enum PaymentModeCode {
   Card = 'CARD',
   creditCard = 'CREDIT_CARD',
   CreditNote = 'CN',
-}
-
-export enum PaymentStatusCode {
-  PAID = 'P',
-  SENT = 'SNT',
-  FAILED = 'F',
-  CREATED = 'C',
-  CONFIRMED = 'CNF',
-  Cancelled = 'N',
-  Settled = 'SS',
-  Settlment_Initiated = 'SSI',
 }
 
 export enum PricingStrategy {

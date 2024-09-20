@@ -74,6 +74,11 @@ export const mediaSchema = z.object({
 
 export const textSchema = z.string();
 
+export const msgReferenceSchema = z.object({
+  channel: z.string(),
+  messageId: z.string(),
+});
+
 const messagePayloadSchema = (dataSchema: z.ZodTypeAny) =>
   z.object({
     medium: z.string().optional(),
@@ -126,6 +131,12 @@ export const messagePayload = z.union([
   }),
   messagePayloadSchema(campaignSchema).extend({
     type: z.literal(MessageType.CAMPAIGN),
+  }),
+  messagePayloadSchema(msgReferenceSchema).extend({
+    type: z.union([
+      z.literal(MessageType.FORWARD),
+      z.literal(MessageType.ISSUE),
+    ]),
   }),
   messagePayloadSchema(z.undefined()).extend({
     type: messageTypeSchema,

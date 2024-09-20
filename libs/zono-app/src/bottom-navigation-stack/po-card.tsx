@@ -19,7 +19,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = () => {
           <View>
             <Text
               style={[
-                globalStyles.poppinMedium12,
+                globalStyles.ttHovesMedium12,
                 {
                   color: colors['lightTheme'].textSecondary,
                 },
@@ -30,7 +30,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = () => {
             <Text
               style={[
                 globalStyles.mT2,
-                globalStyles.poppinSemiBold16,
+                globalStyles.ttHovesDemiBold16,
                 {
                   color: colors['lightTheme'].crayolaBlue,
                 },
@@ -58,7 +58,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = () => {
           <View style={[globalStyles.flexRow]}>
             <Text
               style={[
-                globalStyles.poppinMedium14,
+                globalStyles.ttHovesMedium14,
                 { color: colors['lightTheme'].metallicSunburst },
               ]}
             >
@@ -66,7 +66,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = () => {
             </Text>
             <Text
               style={[
-                globalStyles.poppinMedium14,
+                globalStyles.ttHovesMedium14,
                 { color: colors['lightTheme'].persianIndigo },
                 globalStyles.mL12,
               ]}

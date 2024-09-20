@@ -21,7 +21,7 @@ export const SearchEmptyView: React.FC<SearchEmptyViewProps> = () => {
       <SVGS.Search />
       <Text
         style={[
-          globalStyles.poppinSemiBold16,
+          globalStyles.ttHovesDemiBold16,
           { color: colors['lightTheme'].black },
         ]}
       >
@@ -29,7 +29,7 @@ export const SearchEmptyView: React.FC<SearchEmptyViewProps> = () => {
       </Text>
       <Text
         style={[
-          globalStyles.poppinMedium12,
+          globalStyles.ttHovesMedium12,
           {
             color: colors['lightTheme'].textSecondary,
           },

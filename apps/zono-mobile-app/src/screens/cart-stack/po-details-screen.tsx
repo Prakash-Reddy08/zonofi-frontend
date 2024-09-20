@@ -107,7 +107,7 @@ export const PoDetailsScreen: React.FC<
               style={[
                 globalStyles.flex1,
                 globalStyles.borderRd8,
-                globalStyles.pH16,
+                globalStyles.pH12,
                 { backgroundColor: colors['lightTheme'].secondary },
               ]}
             >

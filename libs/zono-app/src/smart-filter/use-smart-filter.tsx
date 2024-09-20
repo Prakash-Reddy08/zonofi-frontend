@@ -150,6 +150,26 @@ export const useSmartFilter = () => {
         eitherOr: true,
       },
     ],
+    [ListInputItemOptions.paymentStatus]: [
+      { id: 'P', value: 'Paid', selected: false },
+      { id: 'F', value: 'Failed', selected: false },
+
+      {
+        id: 'C',
+        value: 'Created',
+        selected: false,
+      },
+      {
+        id: 'CNF',
+        value: 'Confirmed',
+        selected: false,
+      },
+      {
+        id: 'N',
+        value: 'Cancelled',
+        selected: false,
+      },
+    ],
     [ListInputItemOptions.customerStatus]: [
       {
         id: 'Unlocked',

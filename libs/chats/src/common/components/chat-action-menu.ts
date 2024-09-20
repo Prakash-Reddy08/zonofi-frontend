@@ -1,12 +1,12 @@
 import { ChatActionType, colors, isWeb } from '@zonofi/common';
 import {
-  getCurrentChannel,
-  useAppSelector,
   useGetLoggedInUserType,
   getUserData,
   store,
   dispatch,
   updateChatActionDrawer,
+  getAllChannelsAndThreads,
+  ChannelTypeEnum,
 } from '@zonofi/seller-rtk-store';
 
 export type ChatActions =
@@ -16,14 +16,13 @@ export type ChatActions =
   | 'media'
   | 'createOrder'
   | 'uploadInvoice'
-  // | 'price'
-  // | 'scheme'
   | 'invoice'
   | 'paymentRequest'
   | 'template'
   | 'ledger'
   | 'campaign'
-  | 'priceList';
+  | 'priceList'
+  | 'createDispatchNotes';
 
 interface ChatActionOptions {
   title: string;
@@ -31,9 +30,11 @@ interface ChatActionOptions {
   onPress: () => void;
   color: string;
   disabled?: boolean;
+  hide: boolean;
 }
 
 interface ChatActionsProps {
+  channelId: string;
   inputDisabled?: boolean;
   actionEvents: Partial<Record<ChatActions, () => void>>;
   onCustomerLocked?: () => void;
@@ -43,6 +44,7 @@ export const useGetChatActions = (
   props: ChatActionsProps
 ): ChatActionOptions[] => {
   const {
+    channelId,
     inputDisabled = false,
     actionEvents,
     onCustomerLocked = () => {},
@@ -50,9 +52,10 @@ export const useGetChatActions = (
   const loggedInUser = useGetLoggedInUserType();
   const user = getUserData(store.getState());
   const isMember = user?.workspaceRoles?.[0] === 'member';
-  const currentChannel = useAppSelector(getCurrentChannel);
+  const currentChannel = getAllChannelsAndThreads(store.getState())[channelId];
   const { type, customerId = '', isLockedCustomer } = currentChannel || {};
   const isChannel = !type?.includes('TH');
+  const isIssue = type === ChannelTypeEnum.ISSUETHREAD;
 
   const actionPress = (type: ChatActionType) => {
     dispatch(
@@ -70,24 +73,28 @@ export const useGetChatActions = (
       icon: 'UploadArrow',
       onPress: actionEvents?.media || (() => {}),
       color: colors.gainsboro,
+      hide: false,
     },
     image: {
       title: 'Photos',
       icon: 'Photos',
       onPress: actionEvents?.image || (() => {}),
       color: colors.aquaMist,
+      hide: false,
     },
     camera: {
       title: 'Camera',
       icon: 'Camera',
       onPress: actionEvents?.camera || (() => {}),
       color: colors.cloudedPearl,
+      hide: false,
     },
     file: {
       title: 'Files',
       icon: 'Files',
       onPress: actionEvents?.file || (() => {}),
       color: colors.cerulean,
+      hide: false,
     },
     createOrder: {
       title: 'Create Order',
@@ -95,6 +102,15 @@ export const useGetChatActions = (
       onPress: () => actionPress(ChatActionType.SEND_ORDERS),
       color: colors.azureishWhite,
       disabled: isMember,
+      hide: false,
+    },
+    createDispatchNotes: {
+      title: 'Upload Dispatch Note',
+      icon: 'Dispatch',
+      onPress: () => actionPress(ChatActionType.CREATE_DISPATCH_NOTES),
+      color: colors.lavender,
+      disabled: isMember,
+      hide: false,
     },
     uploadInvoice: {
       title: 'Upload Invoice',
@@ -102,34 +118,23 @@ export const useGetChatActions = (
       onPress: () => actionPress(ChatActionType.CREATE_INVOICE_ACTION),
       color: colors.sereneBlue,
       disabled: isMember,
+      hide: false,
     },
-    // price: {
-    //   title: 'Send Prices',
-    //   icon: 'Prices',
-    //   onPress: () => actionPress(ChatActionType.SEND_PRICES),
-    //   color: colors.lavender,
-    //   disabled: isMember,
-    // },
     priceList: {
       title: 'Send Price List',
       icon: 'Prices',
       onPress: () => actionPress(ChatActionType.SEND_PRICE_LIST),
       color: colors.lavender,
       disabled: isMember,
+      hide: false,
     },
-    // scheme: {
-    //   title: 'Send Schemes',
-    //   icon: 'Scheme',
-    //   onPress: () => {},
-    //   color: colors.paleLavender,
-    //   disabled: true,
-    // },
     invoice: {
       title: 'Send Invoices',
       icon: 'Invoice',
       onPress: () => actionPress(ChatActionType.SEND_INVOICES),
       color: colors.pinkLace,
       disabled: isMember,
+      hide: false,
     },
     template: {
       title: 'Send Template',
@@ -137,6 +142,7 @@ export const useGetChatActions = (
       onPress: () => actionPress(ChatActionType.SEND_TEMPLATE),
       color: colors.gainsboro,
       disabled: isMember,
+      hide: true,
     },
     ledger: {
       title: 'Send Ledger',
@@ -150,6 +156,7 @@ export const useGetChatActions = (
       },
       color: colors.mistyRose,
       disabled: isMember,
+      hide: false,
     },
     paymentRequest: {
       title: 'Send Payment Request',
@@ -157,6 +164,7 @@ export const useGetChatActions = (
       onPress: () => actionPress(ChatActionType.SEND_PAYMENT_REQUEST),
       color: colors.lemonChiffon,
       disabled: isMember,
+      hide: false,
     },
     campaign: {
       title: 'Send Campaign',
@@ -164,6 +172,7 @@ export const useGetChatActions = (
       onPress: () => actionPress(ChatActionType.SEND_CAMPAIGNS),
       color: colors.azureishWhite,
       disabled: isMember,
+      hide: true,
     },
   };
 
@@ -179,7 +188,7 @@ export const useGetChatActions = (
 
   if (inputDisabled) {
     return [CHAT_ACTION_BUTTONS['template']];
-  } else if (loggedInUser === 'distributor') {
+  } else if (loggedInUser === 'distributor' || isIssue) {
     return Object.values(MEDIA_ACTIONS);
   } else if (isChannel) {
     const reqActions = Object.entries(CHAT_ACTION_BUTTONS)

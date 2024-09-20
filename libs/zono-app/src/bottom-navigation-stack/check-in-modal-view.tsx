@@ -393,7 +393,7 @@ const SuccessfullCheckinView: React.FC<SuccessfullCheckinViewProps> = ({
       style={[
         globalStyles.flexColAlCenterJcCenter,
         globalStyles.flex1,
-        globalStyles.pH16,
+        globalStyles.pH12,
       ]}
     >
       <SVGS.SuccessCheckIn />

@@ -10,6 +10,7 @@ import {
   CreateThread,
   filterCustomerThreadResponse,
   filterCustomerThreadRequest,
+  IssueStatus,
 } from './model';
 import {
   updateCurrentChannel,
@@ -77,8 +78,10 @@ export const threadApi = Api.injectEndpoints({
       UpdateThreadStateResponse,
       {
         sellerWorkspaceId: string;
-        isActive: boolean;
+        isActive?: boolean;
+        issueStatus?: IssueStatus;
         channelId: string;
+        noChannelUpdate?: boolean;
       }
     >({
       query(arg) {
@@ -100,6 +103,9 @@ export const threadApi = Api.injectEndpoints({
                 },
               })
             );
+            if (request?.noChannelUpdate) {
+              return;
+            }
             dispatch(updateCurrentChannel(id));
           })
           .catch((error) => console.log(error));

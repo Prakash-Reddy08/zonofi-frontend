@@ -8,9 +8,9 @@ import {
   getWorkspaceId,
   useAppSelector,
   useBottomCustomersByOrderValueMutation,
-  CustomersByOrderValueResponse,
   useGetLoggedInUserType,
   getUserData,
+  CustomerByOrderValuee,
 } from '@zonofi/seller-rtk-store';
 import { getCalculatedAmount } from '@zonofi/common';
 
@@ -40,7 +40,7 @@ export const BottomCustomers: React.FC<{
     },
   };
 
-  const getRowCellDataMap = (data: CustomersByOrderValueResponse[]) => {
+  const getRowCellDataMap = (data: CustomerByOrderValuee[]) => {
     return data?.map((item) => {
       return {
         customerName: (
@@ -93,7 +93,7 @@ export const BottomCustomers: React.FC<{
           <ChartSkeleton />
         </div>
       ) : customerByOrderValueResponse?.isError ||
-        customerByOrderValueResponse?.data?.length === 0 ? (
+        customerByOrderValueResponse?.data?.data?.length === 0 ? (
         <span
           className="top-and-bottom-customers-no-data-table"
           style={{ ...theme.fontConfig.regular }}
@@ -103,7 +103,9 @@ export const BottomCustomers: React.FC<{
       ) : (
         <AllInclusiveTable
           columns={columns}
-          data={getRowCellDataMap(customerByOrderValueResponse?.data ?? [])}
+          data={getRowCellDataMap(
+            customerByOrderValueResponse?.data?.data ?? []
+          )}
         />
       )}
     </HomeCard>

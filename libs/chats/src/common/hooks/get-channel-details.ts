@@ -35,12 +35,14 @@ export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
   const [isLoading, setIsLoading] = useState(false);
   const [channelId, setChannelId] = useState('');
 
-  const getChannelDetails = (channelId: string) => {
+  const getChannelDetails = (channelId: string, isSubChannel?: boolean) => {
     const currentChannel = allChannels?.[channelId];
     setChannelId(channelId);
     try {
       setIsLoading(true);
-      dispatch(updateCurrentChannel(channelId));
+      if (!isSubChannel) {
+        dispatch(updateCurrentChannel(channelId));
+      }
       dispatch(updateUnreadMessageCount({ [channelId]: { count: 0 } }));
       updateLastVisitTimetoken(pubnub, channelId);
       fetch({

@@ -19,10 +19,16 @@
 
   &.sender {
     border-radius: 12px 12px 0px 12px;
+    &.have-reply {
+      border-radius: 12px 12px 0px 0px;
+    }
   }
 
   &.receiver {
     border-radius: 12px 12px 12px 0px;
+    &.have-reply {
+      border-radius: 12px 12px 0px 0px;
+    }
   }
 
   .user-name {

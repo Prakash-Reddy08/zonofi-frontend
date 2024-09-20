@@ -1,6 +1,9 @@
 import { ColumnConfig, CfaReportsColumnKey } from '../../model';
 
 export const cfaReportsConfig: Record<CfaReportsColumnKey, ColumnConfig> = {
+  sNo: {
+    name: 'S.No',
+  },
   orderDate: {
     name: 'Date',
     sortField: 'orderDate',

@@ -15,6 +15,7 @@ import {
   ThreadSummary,
   ThreadMediaLinkDoc,
   ThreadPayments,
+  ThreadActivities,
 } from '@zonofi/comms-threads-stack';
 import { globalStyles, SelectedTabEnum, SHARED_SVGS } from '@zonofi/shared';
 import _ from 'lodash';
@@ -23,10 +24,12 @@ import { Toast, ToastType } from '@zonofi/seller-design-system';
 
 interface threadDetailsScreenProps {
   onClose: (value: React.SetStateAction<boolean>) => void;
+  isBackShow: boolean;
 }
 
 export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
   onClose,
+  isBackShow,
 }) => {
   const [selectedTab, setSelectedTab] = useState<SelectedTabEnum>(
     SelectedTabEnum.DETAILS
@@ -131,27 +134,31 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
         selectedTab: tab,
       }}
       goBack={() => {
-        if (
-          _.isEmpty(channel?.customers) ||
-          !channel?.customers?.some(
-            (item) => item?.inviteId === channel?.customerId
-          )
-        ) {
-          setSelectedTeamMember({
-            inviteId: channel?.customerId,
-            employeeName: channel?.channelName,
-            isActive: channel?.isActive,
-            role: 'ADMIN',
-          });
+        if (selectedTab === SelectedTabEnum.DETAILS) {
+          onClose(true);
         } else {
-          setSelctedCustomer(
-            channel?.customers?.find(
+          if (
+            _.isEmpty(channel?.customers) ||
+            !channel?.customers?.some(
               (item) => item?.inviteId === channel?.customerId
             )
-          );
+          ) {
+            setSelectedTeamMember({
+              inviteId: channel?.customerId,
+              employeeName: channel?.channelName,
+              isActive: channel?.isActive,
+              role: 'ADMIN',
+            });
+          } else {
+            setSelctedCustomer(
+              channel?.customers?.find(
+                (item) => item?.inviteId === channel?.customerId
+              )
+            );
+          }
         }
       }}
-      isBackShow={backShow()}
+      isBackShow={backShow() || isBackShow}
     />
   );
 
@@ -181,6 +188,8 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
             goBack={() => setSelectedTab(SelectedTabEnum.DETAILS)}
           />
         );
+      case SelectedTabEnum.ACTIVITIES:
+        return <ThreadActivities />;
       default:
         return (
           <>

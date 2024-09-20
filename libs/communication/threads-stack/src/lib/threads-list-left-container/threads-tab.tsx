@@ -8,26 +8,27 @@ import {
 import {
   dispatch,
   getCurrentChannelId,
-  updateIsCreateNewThread,
   useAppSelector,
   closeChatActionDrawer,
   ThreadListItem,
   OrderAction,
   Enquiry,
   useGetLoggedInUserType,
+  updateSelectedMessage,
+  ChannelDetails,
 } from '@zonofi/seller-rtk-store';
 import './styles.scss';
 import { ListItem, ListItemButton } from '@mui/material';
 import PulseDot from 'react-pulse-dot';
 import 'react-pulse-dot/dist/index.css';
 import { Hoverable } from 'react-native-web-hover';
-import { orderTags } from './threads-side-panel-header';
 import { displayDateTime, titleTruncate } from '@zonofi/common';
 import { Avatar } from '@zonofi/chats-web';
 import { useGetChannelDetails } from '@zonofi/chats-common';
 
 interface IThreadsTab {
-  tab: ThreadListItem;
+  tab: ChannelDetails;
+  orderTags?: OrderAction[];
   index?: number;
 }
 
@@ -105,7 +106,11 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
   },
 });
 
-export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
+export const ThreadsTab: React.FC<IThreadsTab> = ({
+  tab,
+  index,
+  orderTags,
+}) => {
   const { theme } = React.useContext(ThemeContext);
   const styles = getStyles(theme);
   const currentThread = useAppSelector(getCurrentChannelId);
@@ -174,13 +179,16 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
 
   const onPress = () => {
     const threadId = tab.id;
-    dispatch(updateIsCreateNewThread(false));
     dispatch(closeChatActionDrawer());
     getChannelDetails(threadId);
+    dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
   };
 
   const unreadMessages = useMemo(() => {
-    return tab?.unreadCount > 0;
+    if (tab?.unreadCount) {
+      return tab?.unreadCount > 0;
+    }
+    return false;
   }, [tab?.unreadCount]);
 
   const isThirdRowRendered =
@@ -249,9 +257,6 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
                         30
                       )}
                     </div>
-                    {tab.isActive === false && (
-                      <CustomerListStatusTag isActive={tab?.isActive} />
-                    )}
                   </div>
 
                   {unreadMessages && (
@@ -332,6 +337,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
                               padding: '2px 6px',
                               ...theme.fontConfig.semiBold,
                             }}
+                            className="comms-font-size-mini"
                           >
                             {tab?.action === OrderAction.orderToBeApproved
                               ? 'Order To Be Accepted'
@@ -347,6 +353,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
                             padding: '2px 6px',
                             ...theme.fontConfig.semiBold,
                           }}
+                          className="comms-font-size-mini"
                         >
                           <PulseDot
                             color="#A38E4E"

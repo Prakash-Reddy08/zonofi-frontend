@@ -15,6 +15,7 @@ const colorsNative = {
 const colorsCommon = {
   msgBg: '#F7F8F9',
   cerulean: '#DBE9FF',
+  ceruleanSecondary: '#B6D4FF',
   msgInputBg: '#ecf0f4',
   white: '#FFFFFF',
   davysGrey: '#555555',
@@ -31,6 +32,7 @@ const colorsCommon = {
   cloudedPearl: '#F1F2F4',
   azureishWhite: '#DEF8ED',
   sereneBlue: '#DCF0FB',
+  black: '#000000',
 };
 
 export const colors = {

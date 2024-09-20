@@ -120,12 +120,7 @@ export const HomeScreen: React.FC<
 
   React.useEffect(() => {
     getData();
-    const listener = () => {
-      // @ts-ignore
-      navigation.navigate(ZONOAPPROUTES.PRINCIPAL_STACK, {
-        screen: ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN,
-      });
-    };
+    const listener = () => {};
 
     emitter.on(EmitterKeys.ONLASTPAGECHANGE, listener);
 
@@ -320,7 +315,7 @@ export const HomeScreen: React.FC<
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
-              style={[globalStyles.mT16, globalStyles.pH16]}
+              style={[globalStyles.mT16, globalStyles.pH12]}
               contentContainerStyle={[
                 globalStyles.pR20,
                 globalStyles.alignItemsCenter,

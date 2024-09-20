@@ -252,7 +252,7 @@ export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
             >
               <Text
                 style={[
-                  globalStyles.poppinSemiBold14,
+                  globalStyles.ttHovesDemiBold14,
                   { color: colors['lightTheme'].textTertiary },
                 ]}
               >

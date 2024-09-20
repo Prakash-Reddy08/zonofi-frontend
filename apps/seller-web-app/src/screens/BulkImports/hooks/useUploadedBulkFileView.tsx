@@ -30,8 +30,8 @@ import { ALL_ROUTES } from '@zonofi/shared';
 export const useUploadedBulkFileView = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const defaultInitialDates = {
-    startDate: new Date(),
-    endDate: new Date(),
+    startDate: null,
+    endDate: null,
   };
   const [getNotifications, notificationsResponse] =
     useLazyGetNotificationsQuery();

@@ -30,6 +30,7 @@ import {
 import './chat-action-drawer.scss';
 import { ChatActionType, MessagePayload, MessageType } from '@zonofi/common';
 import { usePublishMessage } from '@zonofi/chats-common';
+import CreateDispatchNote from './drawers/create-dispatch-note/create-dispatch-note';
 
 export const ChatActionDrawer: React.FC = () => {
   const pubnub = usePubNub();
@@ -158,6 +159,10 @@ export const ChatActionDrawer: React.FC = () => {
           publishMessage={onPublishMessage}
         />
       );
+    case ChatActionType.CREATE_DISPATCH_NOTES:
+      return <CreateDispatchNote />;
+    // case ChatActionType.VIEW_ISSUE_THREAD:
+    //   return <div />;
     default:
       return null;
   }

@@ -13,6 +13,7 @@ import {
   ACTUAL_WIDTH,
   Avatar,
   MessageCounter,
+  SVGS,
   Strings,
   ZONOAPPROUTES,
   colors,
@@ -45,7 +46,9 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
     workspaceId;
   const isCustomerThread = data?.type === ChannelTypeEnum.CUSTOMERTHREAD;
   const sellerWorkSpaceName = data?.channelName || '';
-
+  const isIssueThread = data?.type === ChannelTypeEnum.ISSUETHREAD;
+  const issueThreadStyle = getIssueThreadAvatarStyle(data?.transactionType);
+  
   const handleChannelResponse = (data?: ChannelDetails) => {
     if (isDistributor || isCustomerThread) {
       dispatch(
@@ -57,10 +60,20 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
         })
       );
     }
-    //@ts-ignore
-    navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
-      screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
-    });
+    if (isIssueThread) {
+      //@ts-ignore
+      navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+        screen: ZONOAPPROUTES.ISSUE_THREAD_SCREEN,
+        params: {
+          id: data?.id,
+        },
+      });
+    } else {
+      //@ts-ignore
+      navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+        screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+      });
+    }
     setIsloading(false);
   };
 
@@ -73,6 +86,120 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
     data.action || '',
     colors['lightTheme'].threadTags.background.length
   );
+
+  const display = {
+    avatar: {
+      element: (
+        <Avatar
+          title={data?.channelName || data?.description}
+          profileUrl={data.profilePic}
+          icon={isIssueThread ? issueThreadStyle.icon : false}
+          styles={[
+            globalStyles.mL16,
+            isIssueThread && {
+              backgroundColor: issueThreadStyle.bg,
+            },
+            globalStyles.alignSelfCenter,
+          ]}
+        />
+      ),
+    },
+    channelDescription: {
+      element: (
+        <Text
+          style={[
+            globalStyles.ttHovesMedium16,
+            { color: colors['lightTheme'].primaryTextBlack },
+          ]}
+        >
+          {titleTruncate(
+            startCase(camelCase(data?.channelName || data?.description || '')),
+            20
+          )}
+        </Text>
+      ),
+    },
+    time: {
+      element: (
+        <Text
+          style={[
+            globalStyles.ttHovesRegular12,
+            { color: colors['lightTheme'].textSecondary },
+          ]}
+        >
+          {displayDateTime(data?.latestMessageTimeToken || '0', 'short')}
+        </Text>
+      ),
+    },
+    companyName: {
+      isShow: isIssueThread && !!data?.companyName,
+      element: (
+        <Text
+          style={[
+            globalStyles.ttHovesMedium12,
+            {
+              color: colors['lightTheme'].textPrimaryGrey,
+            },
+          ]}
+        >
+          {data?.companyName}
+        </Text>
+      ),
+    },
+    messageCount: {
+      isShow: data?.unreadCount > 0,
+      element: (
+        <MessageCounter
+          number={data?.unreadCount}
+          containerStyle={globalStyles.alignSelfFlexEnd}
+        />
+      ),
+    },
+    latestMessage: {
+      element: (
+        <Text
+          numberOfLines={1}
+          style={[
+            globalStyles.ttHovesRegular16,
+            globalStyles.lineHeight24,
+            {
+              color: colors['lightTheme'].darkGrey,
+              overflow: 'hidden',
+              maxWidth: ACTUAL_WIDTH * 0.66,
+            },
+          ]}
+        >
+          {data?.latestMessage || Strings.NO_MSG_AVAILABLE || ''}
+        </Text>
+      ),
+    },
+    actionTag: {
+      isShow: data?.action?.length > 0,
+      element: (
+        <View
+          style={[
+            globalStyles.flexRow,
+            globalStyles.gap2,
+            globalStyles.pH4,
+            globalStyles.borderRd4,
+            {
+              backgroundColor:
+                colors['lightTheme'].threadTags.background[hashValue],
+            },
+          ]}
+        >
+          <Text
+            style={[
+              globalStyles.ttHovesMedium10,
+              { color: colors['lightTheme'].threadTags.text[hashValue] },
+            ]}
+          >
+            {data.action}
+          </Text>
+        </View>
+      ),
+    },
+  };
 
   return (
     <Pressable
@@ -93,90 +220,44 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
         </View>
       )}
 
-      <View
-        style={[globalStyles.flexRowAlCenterJcFlexStart, globalStyles.gap4]}
-      >
-        <Avatar
-          title={data?.channelName || data?.description}
-          profileUrl={data.profilePic}
-        />
-        <View style={[globalStyles.flex1]}>
-          <View style={[globalStyles.flexRowJcSpaceBetn]}>
-            <Text
-              style={[
-                globalStyles.ttHovesMedium16,
-                { color: colors['lightTheme'].primaryTextBlack },
-              ]}
-            >
-              {titleTruncate(
-                startCase(
-                  camelCase(data?.channelName || data?.description || '')
-                ),
-                20
-              )}
-            </Text>
-            <Text
-              style={[
-                globalStyles.ttHovesRegular12,
-                { color: colors['lightTheme'].textSecondary },
-              ]}
-            >
-              {displayDateTime(data?.latestMessageTimeToken || '0', 'short')}
-            </Text>
-          </View>
-          <View style={[globalStyles.flexRowJcSpaceBetn]}>
-            <Text
-              numberOfLines={1}
-              style={[
-                globalStyles.ttHovesRegular16,
-                globalStyles.lineHeight24,
-                {
-                  color: colors['lightTheme'].darkGrey,
-                  overflow: 'hidden',
-                  maxWidth: ACTUAL_WIDTH * 0.66,
-                },
-              ]}
-            >
-              {data?.latestMessage || Strings.NO_MSG_AVAILABLE || ''}
-            </Text>
-            {data?.unreadCount > 0 && (
-              <MessageCounter
-                number={data?.unreadCount}
-                containerStyle={globalStyles.alignSelfFlexEnd}
-              />
-            )}
-          </View>
+      <View style={[globalStyles.flexRow, globalStyles.gap16]}>
+        {display.avatar.element}
+        <View style={[globalStyles.flex1, globalStyles.alignSelfCenter]}>
+          {display.channelDescription.element}
+          {display.companyName.isShow && display.companyName.element}
+          {display.latestMessage.element}
           <View
             style={[globalStyles.flexRow, globalStyles.gap4, globalStyles.mT2]}
           >
-            {data?.action?.length > 0 && (
-              <View
-                style={[
-                  globalStyles.flexRow,
-                  globalStyles.gap2,
-                  globalStyles.pH4,
-                  globalStyles.borderRd4,
-                  {
-                    backgroundColor:
-                      colors['lightTheme'].threadTags.background[hashValue],
-                  },
-                ]}
-              >
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium10,
-                    { color: colors['lightTheme'].threadTags.text[hashValue] },
-                  ]}
-                >
-                  {data.action}
-                </Text>
-              </View>
-            )}
+            {display.actionTag.isShow && display.actionTag.element}
           </View>
+        </View>
+        <View style={[globalStyles.gap4]}>
+          {display.time.element}
+          {display.messageCount.isShow && display.messageCount.element}
         </View>
       </View>
     </Pressable>
   );
+};
+
+const getIssueThreadAvatarStyle = (threadType: string) => {
+  switch (threadType) {
+    case 'order':
+      return { bg: colors['lightTheme'].champagne, icon: SVGS['OrderBrown'] };
+    case 'invoice':
+      return { icon: SVGS['InvoiceBlue'], bg: colors['lightTheme'].cerulean };
+
+    case 'dispatch':
+      return {
+        icon: SVGS['TruckSaffron'],
+        bg: colors['lightTheme'].purpleOpacity50,
+      };
+    case 'payment':
+      return { icon: SVGS['PaymentGreen'], bg: colors['lightTheme'].green10 };
+    default:
+      return { icon: SVGS['ChatNavy'], bg: colors['lightTheme'].cloudedPearl };
+  }
 };
 
 export const ThreadItem = React.memo(ThreadItemView);

@@ -3,13 +3,8 @@ import {
   CustomHeader,
   Toast,
 } from '@zonofi/seller-design-system';
-import {
-  dispatch,
-  getConfigByTableKey,
-  updateSearchKey,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
-import { SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
+import { dispatch, updateSearchKey } from '@zonofi/seller-rtk-store';
+import { SHARED_SVGS, TableSkeleton, globalStyles } from '@zonofi/shared';
 import {
   ReportHeader,
   ReportsBaseLayout,
@@ -19,8 +14,10 @@ import {
   ReportList,
   SchedulerDrawer,
   ViewScheduler,
+  ReportType,
 } from 'commerce/reports-stack';
 import { SuccessModal } from '@zonofi/commerce-common';
+import './styles.scss'
 
 import React from 'react';
 
@@ -66,18 +63,18 @@ export const OrderByCFAReportScreen: React.FC<
     successModal,
     setToastMsg,
     toastMsg,
+    reportColumnConfig,
   } = useReportsDataHook({
-    reportType: 'CFA',
+    reportType: ReportType.CFA_ORDER_REPORT,
   });
-
-  const columnConfig = useAppSelector(getConfigByTableKey('cfaOrderReport'));
 
   return (
     <ReportsBaseLayout>
       <ReportHeader
         dateSelectionRange={{ dateSelectionRange, setDateSelectionRange }}
         lastUpdateAt={lastUpdatedAt ?? '-'}
-        reportType={'CFA'}
+        reportType={ReportType.CFA_ORDER_REPORT}
+        reportHeadingLabel={'Replenishment'}
         calendar={{
           dateSelectionRange: dateSelectionRange,
           setDateSelectionRange: setDateSelectionRange,
@@ -86,27 +83,17 @@ export const OrderByCFAReportScreen: React.FC<
         }}
       />
       <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-        }}
+        style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
       >
         {summaryData?.map((data) => (
           <ReportSummaryCard summaryData={data} />
         ))}
       </div>
       <ReportsTableLayout>
-        <div
-          style={{
-            padding: '0px 16px',
-          }}
-        >
+        <div className="order-by-cfa-report-custom-header">
           <CustomHeader
-            left={['heading']}
+            left={[]}
             right={['search', 'filter', 'scheduler', 'break', 'pagination']}
-            heading={{
-              text: 'Products',
-            }}
             pagination={{
               startRecord: isSearchShow
                 ? onEnterPagination?.startRecord
@@ -164,17 +151,10 @@ export const OrderByCFAReportScreen: React.FC<
             ],
           }}
         />
-        <div
-          style={{
-            height: '100vh',
-            overflow: 'auto',
-            position: 'relative',
-            zIndex: -1,
-          }}
-        >
+        <div className="order-by-cfa-report-table-view">
           {isReportFetching?.isDataLoading ||
           isReportFetching?.isEnterLoading ? (
-            <div style={{ height: '100vh', display: 'flex' }}>
+            <div className="order-by-cfa-report-table-loading-view">
               <TableSkeleton columnCount={5} />
             </div>
           ) : (
@@ -183,28 +163,31 @@ export const OrderByCFAReportScreen: React.FC<
               setSortBy={setSortBy}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
-              columnConfig={columnConfig}
+              columnConfig={reportColumnConfig}
+              startRecord={pagination?.startRecord}
             />
           )}
         </div>
         <SchedulerDrawer
           setDrawerOpen={setDrawerOpen}
           drawerOpen={drawerOpen}
-          reportType={'CFA'}
+          reportType={ReportType.CFA_ORDER_REPORT}
           reportId={reportId}
           selectedSchedule={selectedSchedule}
           setViewSchedulersDrawerOpen={setViewSchedulersDrawerOpen}
           setSuccessModal={setSuccessModal}
           setToastMsg={setToastMsg}
+          reportHeadingLabel={'Replenishment'}
         />
         <ViewScheduler
           setDrawerOpen={setViewSchedulersDrawerOpen}
           drawerOpen={viewSchedulersDrawerOpen}
-          reportType={'CFA'}
+          reportType={ReportType.CFA_ORDER_REPORT}
           reportId={reportId}
           setCreateScheduleDrawerOpen={setDrawerOpen}
           setSelectedSchedule={setSelectedSchedule}
           setSuccessModal={setSuccessModal}
+          reportHeadingLabel={'Replenishment'}
           toastData={() => (
             <Toast
               open={toastMsg.toast}
@@ -224,23 +207,10 @@ export const OrderByCFAReportScreen: React.FC<
           }}
           successMessage={
             <>
-              <span
-                style={{
-                  ...theme.fontConfig.semiBold,
-                  fontSize: '20px',
-                  color: '#414854',
-                  marginBottom: '18px',
-                }}
-              >
+              <span className="order-by-cfa-report-success-msg-heading">
                 {successModal.heading}
               </span>
-              <span
-                style={{
-                  ...theme.fontConfig.regular,
-                  fontSize: '16px',
-                  color: '#414854',
-                }}
-              >
+              <span className="order-by-cfa-report-success-msg-descreption">
                 {successModal.successMsg}
               </span>
             </>

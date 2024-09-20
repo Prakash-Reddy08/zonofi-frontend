@@ -98,7 +98,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
         isError: sellercustomerByOrderValueRes?.isError,
         isSuccess: sellercustomerByOrderValueRes?.isSuccess,
         data:
-          sellercustomerByOrderValueRes?.data?.map((item) => ({
+          sellercustomerByOrderValueRes?.data?.data?.map?.((item) => ({
             customerName: item.companyName,
             orderPlacedCount: item?.totalOrders || '0',
             purchasedValue: item.totalValue,
@@ -182,7 +182,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
                 {item.map((data: { purchasedValue: any }, index: number) => (
                   <View
                     style={[
-                      globalStyles.pH16,
+                      globalStyles.pH12,
                       globalStyles.pV2,
                       globalStyles.borderRd4,
                       globalStyles.alignItemsCenter,
@@ -356,7 +356,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
                   <View style={[styles.purchase]}>
                     <View
                       style={[
-                        globalStyles.pH16,
+                        globalStyles.pH12,
                         globalStyles.pV2,
                         globalStyles.borderRd4,
                         globalStyles.alignItemsCenter,

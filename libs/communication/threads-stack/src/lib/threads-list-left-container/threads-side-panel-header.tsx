@@ -1,4 +1,4 @@
-import * as React from 'react';
+import React, { useContext, useState } from 'react';
 import {
   Modal,
   SHARED_SVGS,
@@ -13,16 +13,16 @@ import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import {
   TrackEventType,
   dispatch,
-  getToken,
   openZoeyDrawer,
   useAppSelector,
   useTrackEventMutation,
   useGetLoggedInUserType,
   useLazyTeamsSearchQuery,
-  getWorkspaceId,
   getUserData,
   OrderAction,
-  Enquiry,
+  getThreadTabNavigationValue,
+  ChannelTypeEnum,
+  getAllThreads,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -34,56 +34,157 @@ import {
   Popper,
 } from '@mui/material';
 import { getConfigValue } from '@zonofi/common';
-import { MoreVertIcon } from '@zonofi/seller-components';
 import { AssignTeamMembersThreadsDrawer } from '../assign-team-members-threads-drawer/assign-team-members-threads-drawer';
-
-export const orderTags = [
-  OrderAction.orderToBeApproved,
-  OrderAction.toBeInvoiced,
-  OrderAction.sendPaymentRequest,
-  OrderAction.paymentReceived,
-];
+import { isEmpty, isUndefined, uniqBy } from 'lodash';
 
 interface ThreadsSidePanelHeaderProps {
   setSelectedIds: React.Dispatch<React.SetStateAction<string[]>>;
   selectedIds: string[];
+  orderTags: OrderAction[];
 }
 
 export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
   selectedIds,
   setSelectedIds,
+  orderTags,
 }) => {
-  const { theme } = React.useContext(ThemeContext);
-  const [openModal, setOpenModal] = React.useState(false);
-  const [copied, setCopied] = React.useState(false);
-  const [selectedTab, setSelectedTab] = React.useState(0);
-  const [tagsList, setTagsList] = React.useState<FilterOption[]>([]);
-  const [teamsList, setTeamsList] = React.useState<FilterOption[]>([]);
+  const { theme } = useContext(ThemeContext);
+  const [openModal, setOpenModal] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [selectedTab, setSelectedTab] = useState(0);
+  const [tagsList, setTagsList] = useState<FilterOption[]>([]);
+  const [teamsList, setTeamsList] = useState<FilterOption[]>([]);
+  const [customersList, setCustomersList] = useState<FilterOption[]>([]);
+  const [transactionTypesList, setTransactionTypesList] = useState<
+    FilterOption[]
+  >([]);
   const userData = useAppSelector(getUserData);
   const [fetchTeamMember, teamMemberResponse] = useLazyTeamsSearchQuery();
-  const uuid = useAppSelector(getUserData)?.id;
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const token = useAppSelector(getToken);
   const loggedInUserType = useGetLoggedInUserType();
+  const selectedThreadTabValue = useAppSelector(getThreadTabNavigationValue);
+  const allIssueThreads = Object.values(useAppSelector(getAllThreads))?.filter(
+    (i) => i?.type === ChannelTypeEnum.ISSUETHREAD
+  );
 
   const [assignTeamMembersDrawerOpen, setAsssignTeamMembersDrawerOpen] =
     React.useState(false);
-  const tabItems = [
-    { tabName: 'Tags', tabIcon: '' },
-    { tabName: 'Team Members', tabIcon: '' },
-  ];
+
+  const tabItems = React.useMemo(() => {
+    const customerThreadsFilterTabs = [
+      { tabName: 'Status', tabIcon: '' },
+      { tabName: 'Team Members', tabIcon: '' },
+    ];
+    const issueThreadsFilterTabs = [
+      { tabName: 'Transaction Type', tabIcon: '' },
+      { tabName: 'Status', tabIcon: '' },
+      { tabName: 'Customers', tabIcon: '' },
+    ];
+    const groupThreadsFilterTabs = [
+      { tabName: 'Status', tabIcon: '' },
+      { tabName: 'Team Members', tabIcon: '' },
+    ];
+    switch (selectedThreadTabValue) {
+      case ChannelTypeEnum.CUSTOMERTHREAD:
+        return customerThreadsFilterTabs;
+      case ChannelTypeEnum.ISSUETHREAD:
+        return issueThreadsFilterTabs;
+      case ChannelTypeEnum.GROUPTHREAD:
+        return groupThreadsFilterTabs;
+      default:
+        return customerThreadsFilterTabs;
+    }
+  }, [selectedThreadTabValue]);
+
+  const CustomFiltersActiveOptions = React.useMemo(() => {
+    const customerThreadFilters = [tagsList, teamsList];
+    const issueThreadFilters = [transactionTypesList, tagsList, customersList];
+    const groupThreadFilters = [tagsList, teamsList];
+
+    switch (selectedThreadTabValue) {
+      case ChannelTypeEnum.CUSTOMER:
+        return customerThreadFilters[selectedTab];
+      case ChannelTypeEnum.ISSUETHREAD:
+        return issueThreadFilters[selectedTab];
+      case ChannelTypeEnum.GROUPTHREAD:
+        return groupThreadFilters[selectedTab];
+      default:
+        return customerThreadFilters[selectedTab];
+    }
+  }, [selectedTab, selectedThreadTabValue, tagsList, teamsList]);
+
+  React.useEffect(() => {
+    if (allIssueThreads) {
+      let allCustomers = allIssueThreads
+        ?.filter((i) => !isUndefined(i?.customerId))
+        ?.map((i) => {
+          return {
+            id: i?.customerId || '',
+            text: `${i?.companyName} (${i?.customerName})` || '',
+          };
+        });
+
+      const uniqueCustomers = uniqBy(allCustomers, (i) => {
+        return i?.id;
+      });
+
+      setCustomersList(() => {
+        return uniqueCustomers;
+      });
+    }
+  }, [allIssueThreads?.length]);
+
+  React.useEffect(() => {
+    if (allIssueThreads) {
+      let allTransactionTypes = allIssueThreads
+        ?.filter(
+          (i) => !isUndefined(i?.customerId) && !isEmpty(i?.transactionType)
+        )
+        ?.map((i) => {
+          return {
+            id: i?.transactionType || '',
+            text: i?.transactionType || '',
+          };
+        });
+
+      const uniqueTransactionTypes = uniqBy(allTransactionTypes, (i) => {
+        return i?.id;
+      });
+
+      setTransactionTypesList(() => {
+        return uniqueTransactionTypes;
+      });
+    }
+  }, [allIssueThreads?.length]);
 
   const [trackEventAPI, trackEventAPIResponse] = useTrackEventMutation();
 
-  const client_base_url = getConfigValue('APP_ENDPOINT');
   const wapp_platform_number = getConfigValue('WAPP_PLATFORM_NUMBER');
-  const invite_url = `${client_base_url}/wa-invite?wa=${encodeURIComponent(
+  // const invite_url = `${client_base_url}/wa-invite?wa=${encodeURIComponent(
+  //   wapp_platform_number || ''
+  // )}&token=${token}`;
+  const invite_url = `https://api.whatsapp.com/send/?phone=${encodeURIComponent(
     wapp_platform_number || ''
-  )}&token=${token}`;
+  )}&text=hi`;
 
   const onClick = () => {
     dispatch(openZoeyDrawer());
   };
+
+  const filterShowTextWithImage = React.useMemo(() => {
+    if (
+      selectedThreadTabValue === ChannelTypeEnum.ISSUETHREAD &&
+      selectedTab === 2
+    ) {
+      return true;
+    } else if (
+      selectedThreadTabValue !== ChannelTypeEnum.ISSUETHREAD &&
+      selectedTab === 1
+    ) {
+      return true;
+    }
+    return false;
+  }, [selectedTab, selectedThreadTabValue]);
 
   React.useEffect(() => {
     fetchTeamMember({
@@ -174,18 +275,21 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
         {(loggedInUserType === 'principal' || loggedInUserType === 'cfa') && (
           <CustomFilters
             multiSelection={true}
-            options={selectedTab === 0 ? tagsList : teamsList}
+            options={CustomFiltersActiveOptions}
             setSelectedIds={setSelectedIds}
             selectedIds={selectedIds}
             searchInput={{
-              isSearchIncludes: selectedTab === 1,
-              placeholderText: selectedTab === 1 ? 'Search team member' : '',
+              isSearchIncludes: filterShowTextWithImage,
+              placeholderText: filterShowTextWithImage
+                ? 'Search team member'
+                : '',
             }}
-            textWithImage={selectedTab === 1}
+            textWithImage={filterShowTextWithImage}
             tabs={{
               tabButtonStyle: {
                 minWidth: 130,
-                marginRight: 10,
+                marginLeft: 5,
+                marginRight: 5,
               },
               tabItems: tabItems,
               selectedTab,
@@ -372,7 +476,7 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
                 begin using WhatsApp for placing orders.
               </span>
             </div>
-            <div
+            {/* <div
               className="threads-wapp-invite-modal-section-2"
               onClick={() =>
                 window.open('https://web.whatsapp.com/', '_blank').focus()
@@ -401,10 +505,33 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
                   customers.
                 </span>
               </div>
-            </div>
-            <div className="threads-wapp-invite-modal-section-3">
+            </div> */}
+            <div
+              className="threads-wapp-invite-modal-section-3"
+              onClick={() => {
+                trackEventAPI({
+                  eventType: TrackEventType.WAPP_INVITE_SHARED,
+                });
+                navigator.clipboard.writeText(invite_url || '');
+                setCopied(true);
+              }}
+              onMouseEnter={() => setHovered(true)}
+              onMouseLeave={() => setHovered(false)}
+            >
               <div>
-                <img src={SHARED_SVGS.InviteLinkIcon} width={26} height={26} />
+                <CustomSvg
+                  colors={
+                    hovered
+                      ? {
+                          fill: '#4481b4',
+                          stroke: '4481b4',
+                        }
+                      : {}
+                  }
+                  svg={SHARED_SVGS.InviteLinkIconComponent}
+                  width={26}
+                  height={26}
+                />
               </div>
               <div className="invite-modal-section-3-text">
                 <span
@@ -438,13 +565,6 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
                     width={30}
                     height={30}
                     className="wapp-invite-modal-link-copy"
-                    onClick={() => {
-                      trackEventAPI({
-                        eventType: TrackEventType.WAPP_INVITE_SHARED,
-                      });
-                      navigator.clipboard.writeText(invite_url || '');
-                      setCopied(true);
-                    }}
                   />
                 )}
               </div>

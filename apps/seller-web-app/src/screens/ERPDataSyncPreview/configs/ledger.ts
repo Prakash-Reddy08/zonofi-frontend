@@ -7,26 +7,33 @@ export const ERPDataSyncLedgerConfig: Record<any, ColumnConfig> = {
   updateData: {
     name: 'Update Data',
   },
-  paymentId: {
-    name: 'Payment ID',
+  transactionRefNo: {
+    name: 'Transaction Ref No.',
+    field: 'component',
   },
   paymentDate: {
     name: 'Payment Date',
   },
+  paymentId: {
+    name: 'Payment ID',
+  },
   customerName: {
     name: 'Customer Name',
+    field: 'component',
+  },
+  amountPaid: {
+    name: 'Amount Paid',
+    field: 'component',
   },
   transactionType: {
     name: 'Transaction Type',
   },
-  amountPaid: {
-    name: 'Amount Paid',
+  instrumentNo: {
+    name: 'Instrument Number',
+    field: 'component',
   },
-  transactionRefNo: {
-    name: 'Transaction Ref No.',
-  },
-  noOfInvoices: {
-    name: 'Invoices',
+  bankReferenceNo: {
+    name: 'Bank Reference Number',
   },
   mappingStatus: {
     name: 'Status',

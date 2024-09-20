@@ -1,4 +1,4 @@
-import { FlatList, RefreshControl, View } from 'react-native';
+import { FlatList, View } from 'react-native';
 import {
   GradientButton,
   colors,
@@ -6,12 +6,14 @@ import {
   Text,
   AddCustomerHeader,
   Strings,
+  MODAL_TYPES,
+  ListShimmerLoader,
+  ACTUAL_HEIGHT,
 } from '@zonofi/zono-app';
+import { upperCase } from 'lodash';
 
 interface CFAsDivisionComponentProps {
   onLeftPress: () => void;
-  onSearchClearPress: () => void;
-  onSearchTextChange: (text: string) => void;
   cfasData: any[];
   renderAllItem: ({
     item,
@@ -22,38 +24,44 @@ interface CFAsDivisionComponentProps {
   }) => React.ReactElement;
   onAssignCfaPress: () => void;
   buttonText: string;
-  isDisabled: boolean;
+  isDisabled?: boolean;
   isLoading?: boolean;
-  refreshing: boolean;
-  onRefresh: () => void;
+  modalType: string;
+  loaderShimmer?: boolean;
 }
 
 export const CFAsDivisionComponent: React.FC<CFAsDivisionComponentProps> = ({
   onLeftPress,
-  onSearchClearPress,
-  onSearchTextChange,
   cfasData,
   renderAllItem,
   onAssignCfaPress,
   buttonText,
-  isDisabled,
+  isDisabled = false,
   isLoading,
-  refreshing,
-  onRefresh,
+  modalType,
+  loaderShimmer,
 }) => {
   return (
-    <>
+    <View style={[globalStyles.flex1]}>
       <AddCustomerHeader
-        mainTitle={Strings.ADD_CFAS_DIVISION}
+        mainTitle={
+          modalType === MODAL_TYPES.CFA_DIVISION
+            ? Strings.ADD_CFAS_DIVISION
+            : Strings.SELECT_TEAM_MEMBER
+        }
         leftButtonPress={onLeftPress}
         showSearch
-        onSearchClearPress={onSearchClearPress}
-        onSearchTextChange={onSearchTextChange}
+        searchBarPlaceholder={
+          modalType === MODAL_TYPES.CFA_DIVISION
+            ? Strings.SEARCH_CFS
+            : Strings.SEARCH_MEMBER
+        }
+        leftButtonLabel={Strings.BACK}
       />
       <View
         style={[
           globalStyles.flex1,
-          globalStyles.pH16,
+          globalStyles.pH12,
           { backgroundColor: colors['lightTheme'].cloudedPearl },
         ]}
       >
@@ -65,21 +73,25 @@ export const CFAsDivisionComponent: React.FC<CFAsDivisionComponentProps> = ({
             globalStyles.mT20,
             { color: colors['lightTheme'].secondaryBlack },
           ]}
-        >{`${cfasData?.length} ${Strings.CFAS}`}</Text>
+        >{`${cfasData?.length} ${
+          modalType === MODAL_TYPES.CFA_DIVISION
+            ? Strings.CFAS
+            : upperCase(Strings.TEAM_MEMBERS)
+        }`}</Text>
 
-        <FlatList
-          extraData={cfasData ?? []}
-          data={cfasData}
-          renderItem={({ item, index }) => renderAllItem({ item, index })}
-          keyExtractor={(item, index) => index.toString()}
-          showsVerticalScrollIndicator={false}
-          onEndReachedThreshold={0.5}
-          refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-          }
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={[globalStyles.pB100]}
-        />
+        {loaderShimmer ? (
+          <ListShimmerLoader height={ACTUAL_HEIGHT * 0.07} />
+        ) : (
+          <FlatList
+            extraData={cfasData ?? []}
+            data={cfasData}
+            renderItem={({ item, index }) => renderAllItem({ item, index })}
+            keyExtractor={(item) => item.id.toString()}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={[globalStyles.pB100]}
+          />
+        )}
 
         <View
           style={[
@@ -100,6 +112,6 @@ export const CFAsDivisionComponent: React.FC<CFAsDivisionComponentProps> = ({
           />
         </View>
       </View>
-    </>
+    </View>
   );
 };

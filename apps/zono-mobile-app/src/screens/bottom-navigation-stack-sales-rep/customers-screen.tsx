@@ -9,24 +9,20 @@ import {
 import { DrawerActions, useFocusEffect } from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list/src';
 import {
-  CreateCustomerRequest,
   CustomerAssignedDetail,
   ListInputItemOptions,
   clearAppliedFilter,
   dispatch,
   getAppliedFilters,
-  getCfaDivision,
   getUserData,
   updateIsDistributorFlow,
   updateSelectedPrincipal,
   useAppSelector,
-  useCreateCustomerMutation,
   useGetLoggedInUserType,
   useLazyGetAllAssignedCustomersQuery,
+  useLazyGetAllLocationsQuery,
   useLazyGetCustomerListQuery,
   useLazyGetFilterDivisionsQuery,
-  CfaData,
-  updateSelectedCfaDivisionDetails,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_HEIGHT,
@@ -35,7 +31,6 @@ import {
   AppliedFilters,
   CheckInModal,
   CheckinModalType,
-  CustomerCFAsDivisionSelectionModal,
   CustomerCard,
   CustomerSearchModal,
   EmptyStateView,
@@ -48,6 +43,7 @@ import {
   TopHeader,
   colors,
   globalStyles,
+  useGetIsUserPermitted,
   usePagination,
 } from '@zonofi/zono-app';
 import LinearGradient from 'react-native-linear-gradient';
@@ -69,13 +65,13 @@ export const CustomersScreen: React.FC<
   const [totalCustomers, setTotalCustomers] = useState<number | null>(null);
   const [lastPageNo, setLastPageNo] = useState<number | undefined>();
   const [loading, setLoading] = useState(false);
+  const [showCfasDivision, setShowCfasDivision] = useState(false);
 
   // Refs
   const checkinBottomSheetModalRef = useRef<BottomSheetModal>(null);
   const searchModalRef = useRef<BottomSheetModal>(null);
   const filterModalRef = useRef<BottomSheetModal>(null);
   const addCustomerModalRef = useRef<BottomSheetModal>(null);
-  const customerCFAsModalRef = useRef<BottomSheetModal>(null);
 
   // Selectors and hooks
   const { workspaceId, inviteId } = useAppSelector(getUserData);
@@ -83,7 +79,7 @@ export const CustomersScreen: React.FC<
   const loggedInUserType = useGetLoggedInUserType();
   const isSales = loggedInUserType === InviteUserType.SALES_LOWER;
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const cfasDivisionData = useAppSelector(getCfaDivision);
+  const isUserAllowedToAddCustomer = useGetIsUserPermitted(['customer_write']);
 
   // API queries
   const [fetchAssignedCustomers, fetchAssignedCustomersResponse] =
@@ -91,8 +87,8 @@ export const CustomersScreen: React.FC<
   const [fetchCustomers, fetchCustomersResponse] =
     useLazyGetCustomerListQuery();
   const [divisionFetch] = useLazyGetFilterDivisionsQuery();
-  const [createCustomerAPI, createCustomerAPIResponse] =
-    useCreateCustomerMutation();
+  const [fetchCFAsLoaction, fetchCFAsLoactionResponse] =
+    useLazyGetAllLocationsQuery();
 
   // Constants
   const pageSize = 20;
@@ -104,6 +100,12 @@ export const CustomersScreen: React.FC<
   const showFilter = () => filterModalRef.current?.present();
   const onPlusIconPress = () => addCustomerModalRef.current?.present();
   const updateRefresh = (val: boolean) => setRefreshing(val);
+
+  useEffect(() => {
+    fetchCFAsLoaction({
+      workspaceId: workspaceId as string,
+    });
+  }, [workspaceId]);
 
   const selectedSalesCfa = React.useMemo(
     () =>
@@ -198,7 +200,7 @@ export const CustomersScreen: React.FC<
   const fetchAssignedCustomersData = () => {
     const cfaIds = ((
       appliedFilters?.listInputItem &&
-      appliedFilters?.listInputItem[ListInputItemOptions.cfa]?.filter(
+      appliedFilters?.listInputItem[ListInputItemOptions.salesCfa]?.filter(
         (x) => x.selected
       )
     )?.map((item) => item.id) || []) as string[];
@@ -210,9 +212,9 @@ export const CustomersScreen: React.FC<
             fulfillmentLocationId: cfaIds,
           }
         : {}),
-      dispatchFilter: !Boolean(
-        appliedFilters?.listInputItem?.[ListInputItemOptions.salesCfa]?.length
-      ),
+      dispatchFilter:
+        appliedFilters?.listInputItem?.[ListInputItemOptions.salesCfa]
+          ?.length !== 0,
     });
   };
 
@@ -324,71 +326,22 @@ export const CustomersScreen: React.FC<
     dispatch(updateIsDistributorFlow(false));
   });
 
-  const showCfasDivision = React.useMemo(() => {
-    return cfasDivisionData.some((item) => item.isDefault === true);
-  }, [cfasDivisionData]);
-
-  const onAddCustomerPress = (
-    newCustomerInfo: any,
-    cfaDivisionData?: CfaData[]
-  ) => {
-    const CfaData = cfaDivisionData
-      ?.map((cfa) => ({
-        cfaCode: cfa?.fulfillmentLocationCode,
-        divisionCodes: cfa?.divisionData
-          ?.filter((division) => division?.id && division?.isSelected)
-          .map((division) => ({ code: division?.code })),
-      }))
-      .filter((cfa) => cfa?.divisionCodes?.length);
-
-    const customerDetails = {
-      telephone: newCustomerInfo?.mobile,
-      email: '',
-      CSTNumber: '',
-      gstin: '',
-      distributorCode: newCustomerInfo?.customerCode,
-      name: newCustomerInfo?.contactName,
-      companyName: newCustomerInfo?.firmName,
-      physicalAddress: {
-        address1: '',
-        address2: '',
-      },
-      shippingAddress: {
-        shippingAddress1: '',
-        shippingAddress2: '',
-        city: '',
-        state: '',
-        countryCode: 'IN',
-        pincode: '',
-      },
-      postalCode: '',
-      stateCode: '',
-      countryCode: 'IN',
-      cityName: '',
-      grossCreditLimit: 0,
-      creditLimitPeriod: 0,
-    };
-
-    const newCustomer: CreateCustomerRequest = {
-      senderWorkspaceId: workspaceId as string,
-      phone: newCustomerInfo?.mobile || '',
-      customerDetails,
-      cfa: showCfasDivision ? [] : CfaData || [],
-    };
-
-    createCustomerAPI({
-      workspaceId: workspaceId as string,
-      body: newCustomer,
-    });
-  };
-
   useEffect(() => {
-    if (createCustomerAPIResponse.isSuccess && createCustomerAPIResponse.data) {
-      fetchCustomersData();
-      dispatch(updateSelectedCfaDivisionDetails([]));
-      addCustomerModalRef?.current?.dismiss();
+    if (
+      fetchCFAsLoactionResponse.isSuccess &&
+      fetchCFAsLoactionResponse.data?.cfas
+    ) {
+      const cfasDivisionData = fetchCFAsLoactionResponse.data?.cfas;
+      let showCfasDivision = cfasDivisionData.some(
+        (item) => item.isDefault === true
+      );
+      setShowCfasDivision(showCfasDivision);
     }
-  }, [createCustomerAPIResponse]);
+  }, [fetchCFAsLoactionResponse]);
+
+  const onAddCustomerPress = () => {
+    fetchCustomersData();
+  };
 
   const numbersArray = Array.from({ length: 7 }, (_, index) => index + 1);
   return (
@@ -409,11 +362,7 @@ export const CustomersScreen: React.FC<
         }
         onSearchClick={onSearchModalPress}
         onFilterClick={showFilter}
-        onPlusIconPress={
-          loggedInUserType === InviteUserType.PRINCIPAL
-            ? onPlusIconPress
-            : false
-        }
+        onPlusIconPress={isUserAllowedToAddCustomer ? onPlusIconPress : false}
       />
       <View style={[globalStyles.flex1, globalStyles.mH16, globalStyles.mT16]}>
         {isSales ? (
@@ -524,7 +473,7 @@ export const CustomersScreen: React.FC<
       <RNSmartFilter ref={filterModalRef} listInputItemOptions={filerList} />
       <AddCustomerModal
         ref={addCustomerModalRef}
-        onLeftPress={() => addCustomerModalRef?.current?.dismiss()}
+        onLeftPress={() => addCustomerModalRef.current?.dismiss()}
         showCfasDivision={showCfasDivision}
         onAddCustomerPress={onAddCustomerPress}
       />

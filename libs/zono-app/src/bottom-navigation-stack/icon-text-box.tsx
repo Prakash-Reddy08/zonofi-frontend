@@ -23,7 +23,7 @@ export const IconTextBox: React.FC<IconTextBoxProps> = ({
   copilot,
   comingSoon = false,
   alignment = 'row',
-  textStyle = [globalStyles.poppinSemiBold16, globalStyles.mT4],
+  textStyle = [globalStyles.ttHovesDemiBold16, globalStyles.mT4],
 }) => {
   return (
     <TouchableOpacity

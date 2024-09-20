@@ -492,12 +492,13 @@ export const ChatDrawerForCreateCampaign: React.FC<
     getDocumentAsync({})
       .then((result: any) => {
         const file = result?.output[0].file;
+
         setFileData({
           uri: result?.output[0].uri as string,
           type: result?.output[0].file.type,
           data: result?.output[0].data,
         });
-
+        
         setUploadedFileDetails(file);
       })
       .catch((err) => {

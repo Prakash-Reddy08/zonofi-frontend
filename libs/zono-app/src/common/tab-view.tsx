@@ -16,10 +16,13 @@ import { DateRange, Route } from '../types';
 import { SceneView } from './scene-view';
 import { DrawerActions, useNavigation } from '@react-navigation/native';
 import {
+  clearSelectedCfaWithDivisions,
+  clearShowDivisionIds,
   dispatch,
   getDefaultCategory,
   getUserData,
   store,
+  updateAllSelectedItem,
   updateCategoriesChipList,
   updateSelectedChipCategory,
   updateSelectedFilterChip,
@@ -171,6 +174,9 @@ export const TabView: React.FC<TabViewProps> = ({
     dispatch(updateCategoriesChipList([]));
     dispatch(updateSubCategoriesChipList([]));
     dispatch(updateSelectedChipCategory({ ...defaultAllCategory }));
+    dispatch(clearSelectedCfaWithDivisions());
+    dispatch(clearShowDivisionIds());
+    dispatch(updateAllSelectedItem({}));
     navigation?.canGoBack() && navigation?.goBack();
   };
 

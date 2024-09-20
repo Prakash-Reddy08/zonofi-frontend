@@ -10,7 +10,7 @@ export interface AvatarProps {
   styles?: StyleProp<ViewStyle>;
   labelStyles?: StyleProp<TextStyle>;
   size?: number;
-  icon?: string;
+  icon?: boolean | string;
   iconColor?: string;
 }
 
@@ -35,7 +35,12 @@ export const Avatar: React.FC<AvatarProps> = ({
       style={styles}
     />
   ) : icon ? (
-    <RNPAvatar.Icon size={size} style={styles} color={iconColor} icon={icon} />
+    <RNPAvatar.Icon
+      size={size}
+      style={styles}
+      color={iconColor}
+      icon={icon as string}
+    />
   ) : (
     <RNPAvatar.Text
       label={getNameInitials(title || '') || '#'}

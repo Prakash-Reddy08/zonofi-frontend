@@ -42,6 +42,7 @@ import {
 } from '@mui/material';
 import { TostMsg } from '../reports-data-hook/reports-data-hook';
 import _ from 'lodash';
+import { ReportType } from '../../model';
 
 interface successModal {
   successMsg: string;
@@ -53,11 +54,12 @@ interface SchedulerDrawerProps {
   setDrawerOpen: React.Dispatch<React.SetStateAction<boolean>>;
   setViewSchedulersDrawerOpen: React.Dispatch<React.SetStateAction<boolean>>;
   drawerOpen: boolean;
-  reportType: string;
+  reportType: ReportType;
   reportId: string;
   selectedSchedule: Scheduler;
   setSuccessModal?: React.Dispatch<successModal>;
-  setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>
+  setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>;
+  reportHeadingLabel: string;
 }
 
 export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
@@ -69,12 +71,13 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
   selectedSchedule,
   setSuccessModal,
   setToastMsg,
+  reportHeadingLabel
 }) => {
   const { theme } = useContext(ThemeContext);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
-  const getSelectedName = (key) => getSelectedFilterValues(appliedFilters, key);
+  const getSelectedIds = (key: string) => getSelectedFilterIds(appliedFilters, key);
+  const getSelectedName = (key: string) => getSelectedFilterValues(appliedFilters, key);
   const [isSendCopy, setIsSendCopy] = useState(false);
   const [fetchTeamMembers] = useLazyGetChannelMembersSentInviteQuery();
   const teamMembers = useAppSelector(getTeamMembers);
@@ -503,7 +506,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
         {
           filter: 'isSeller',
           type: 'Include',
-          value: reportType === 'CFA' ? true : false,
+          value: reportType === ReportType.CFA_ORDER_REPORT ? true : false,
           name: [],
         },
         {
@@ -539,21 +542,30 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
         });
       } else {
         setSuccessModal &&
-        setSuccessModal({
-          open: true,
-          heading: _.isUndefined(selectedSchedule?.id)
-            ? 'Report Scheduled Successfully!'
-            : 'Report Schedule Updated Successfully!',
-          successMsg: `The ${reportType} Order Report has been successfully scheduled, and ${renderScheduledString_(
-            frequency
-          )}`,
-        });
+          setSuccessModal({
+            open: true,
+            heading: _.isUndefined(selectedSchedule?.id)
+              ? 'Report Scheduled Successfully!'
+              : 'Report Schedule Updated Successfully!',
+            successMsg: `The ${reportType} Order Report has been successfully scheduled, and ${renderScheduledString_(
+              frequency
+            )}`,
+          });
       }
-
     }
   }, [createScedulersResponse]);
 
-  //   const names = reportType === 'CFA' ? cfaNames : customerNames
+  const selectedCfa = selectedSchedule?.filters?.find(
+    (x) => x?.filter === 'cfaIds'
+  );
+  const selectedTag = selectedSchedule?.filters?.find(
+    (x) => x?.filter === 'slot'
+  );
+
+  const selectedCustomer = selectedSchedule?.filters?.find(
+    (x) => x?.filter === 'customer'
+  );
+
   const renderSchedulerView = () => (
     <main className="chat-drawer-main scheduler-container">
       <SchedulerHeader
@@ -563,12 +575,14 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
         }}
         resetFilters={resetFilters}
         reportType={reportType}
+        reportHeadingLabel={reportHeadingLabel}
         setViewSchedulersDrawerOpen={setViewSchedulersDrawerOpen}
       />
       <div className="scheduler-selection-container">
         {getSelectedIds(ListInputItemOptions.tags)[0] ||
         !_.isEmpty(cfaNames) ||
-        !_.isEmpty(customerNames) ? (
+        !_.isEmpty(customerNames) ||
+        selectedSchedule?.filters?.length > 2 ? (
           <>
             <div
               style={{
@@ -594,7 +608,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
           </>
         ) : null}
 
-        {getSelectedIds(ListInputItemOptions.tags)[0] ? (
+        {getSelectedIds(ListInputItemOptions.tags)[0] || selectedTag ? (
           <div
             style={{
               ...globalStyles.displayFlex,
@@ -618,7 +632,10 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
               >
                 Tags:
               </div>
-              {getSelectedIds(ListInputItemOptions.tags)[0] === '1' ? (
+              {selectedTag?.value ? (
+                //@ts-ignore
+                getReportTag(selectedTag?.value, theme)
+              ) : getSelectedIds(ListInputItemOptions.tags)[0] === '1' ? (
                 getReportTag('12am to 1pm', theme)
               ) : getSelectedIds(ListInputItemOptions.tags)[0] === '2' ? (
                 getReportTag('1pm to 12am', theme)
@@ -634,7 +651,8 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
           </div>
         ) : null}
 
-        {!_.isEmpty(cfaNames) && reportType === 'CFA' ? (
+        {(!_.isEmpty(cfaNames) && reportType === ReportType.CFA_ORDER_REPORT) ||
+        selectedCfa ? (
           <div
             style={{
               ...globalStyles.displayFlex,
@@ -653,7 +671,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
             >
               CFAs:
             </div>
-            {!_.isEmpty(cfaNames) ? (
+            {!_.isEmpty(cfaNames) || selectedCfa?.name ? (
               <div
                 style={{
                   ...globalStyles.displayFlex,
@@ -661,24 +679,43 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
                   flexWrap: 'wrap',
                 }}
               >
-                {cfaNames?.map((cfa) => (
-                  <div
-                    className="scheduler-filter-card"
-                    style={{ ...globalStyles.mR8 }}
-                  >
-                    <Avatar size={24} cfa={true} title={cfa} />
-                    <div
-                      style={{
-                        ...theme.fontConfig.regular,
-                        ...globalStyles.font14,
-                        ...globalStyles.mL6,
-                      }}
-                    >
-                      {' '}
-                      {cfa}
-                    </div>
-                  </div>
-                ))}
+                {selectedCfa?.name
+                  ? selectedCfa?.name?.map((cfa) => (
+                      <div
+                        className="scheduler-filter-card"
+                        style={{ ...globalStyles.mR8 }}
+                      >
+                        <Avatar size={24} cfa={true} title={cfa} />
+                        <div
+                          style={{
+                            ...theme.fontConfig.regular,
+                            ...globalStyles.font14,
+                            ...globalStyles.mL6,
+                          }}
+                        >
+                          {' '}
+                          {cfa}
+                        </div>
+                      </div>
+                    ))
+                  : cfaNames?.map((cfa) => (
+                      <div
+                        className="scheduler-filter-card"
+                        style={{ ...globalStyles.mR8 }}
+                      >
+                        <Avatar size={24} cfa={true} title={cfa} />
+                        <div
+                          style={{
+                            ...theme.fontConfig.regular,
+                            ...globalStyles.font14,
+                            ...globalStyles.mL6,
+                          }}
+                        >
+                          {' '}
+                          {cfa}
+                        </div>
+                      </div>
+                    ))}
               </div>
             ) : (
               <div
@@ -688,7 +725,9 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
           </div>
         ) : null}
 
-        {!_.isEmpty(customerNames) && reportType === 'Customer' ? (
+        {(!_.isEmpty(customerNames) &&
+          reportType === ReportType.CUSTOMER_ORDER_REPORT) ||
+        selectedCustomer ? (
           <div
             style={{
               ...globalStyles.displayFlex,
@@ -707,7 +746,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
             >
               Customers:
             </div>
-            {!_.isEmpty(customerNames) ? (
+            {!_.isEmpty(customerNames) || selectedCustomer ? (
               <div
                 style={{
                   ...globalStyles.displayFlex,
@@ -715,24 +754,43 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
                   flexWrap: 'wrap',
                 }}
               >
-                {customerNames?.map((customer) => (
-                  <div
-                    className="scheduler-filter-card"
-                    style={{ ...globalStyles.mR8 }}
-                  >
-                    <Avatar size={24} cfa={true} title={customer} />
-                    <div
-                      style={{
-                        ...theme.fontConfig.regular,
-                        ...globalStyles.font14,
-                        ...globalStyles.mL6,
-                      }}
-                    >
-                      {' '}
-                      {customer}
-                    </div>
-                  </div>
-                ))}
+                {selectedCustomer?.name
+                  ? selectedCustomer?.name?.map((customer) => (
+                      <div
+                        className="scheduler-filter-card"
+                        style={{ ...globalStyles.mR8 }}
+                      >
+                        <Avatar size={24} cfa={true} title={customer} />
+                        <div
+                          style={{
+                            ...theme.fontConfig.regular,
+                            ...globalStyles.font14,
+                            ...globalStyles.mL6,
+                          }}
+                        >
+                          {' '}
+                          {customer}
+                        </div>
+                      </div>
+                    ))
+                  : customerNames?.map((customer) => (
+                      <div
+                        className="scheduler-filter-card"
+                        style={{ ...globalStyles.mR8 }}
+                      >
+                        <Avatar size={24} cfa={true} title={customer} />
+                        <div
+                          style={{
+                            ...theme.fontConfig.regular,
+                            ...globalStyles.font14,
+                            ...globalStyles.mL6,
+                          }}
+                        >
+                          {' '}
+                          {customer}
+                        </div>
+                      </div>
+                    ))}
               </div>
             ) : (
               <div
@@ -744,7 +802,8 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
 
         {getSelectedIds(ListInputItemOptions.tags)[0] ||
         !_.isEmpty(cfaNames) ||
-        !_.isEmpty(customerNames) ? (
+        !_.isEmpty(customerNames) ||
+        selectedSchedule?.filters?.length > 2 ? (
           <div
             style={{
               color: '#33A7E8',
@@ -764,7 +823,8 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
 
         {_.isEmpty(getSelectedIds(ListInputItemOptions.tags)) &&
           _.isEmpty(cfaNames) &&
-          _.isEmpty(customerNames) && (
+          _.isEmpty(customerNames) &&
+          !(selectedSchedule?.filters?.length > 2) && (
             <div
               style={{
                 ...globalStyles.displayFlex,
@@ -1042,10 +1102,10 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
                       setSelectedTeamMembers(
                         selectedTeamMembers?.filter((z) => z?.id !== x?.id)
                       );
-                      setSearchInput('')
+                      setSearchInput('');
                     } else {
                       setSelectedTeamMembers([...selectedTeamMembers, x]);
-                      setSearchInput('')
+                      setSearchInput('');
                     }
                   }}
                 >

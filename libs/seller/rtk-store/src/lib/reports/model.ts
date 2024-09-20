@@ -138,15 +138,47 @@ export interface CustomersByOrderValueRequest {
   endDate: string;
   pageNo: number;
   pageSize: number;
-  sortDirection: string;
+  sortDirection?: string;
   cfaId?: string;
+
+  searchKey?: '';
+  filters?: {
+    state?: [];
+    district?: [];
+    pinCode?: [];
+  };
+  orderBy?: {
+    column: string;
+    order: string;
+  }[];
 }
 
-export interface CustomersByOrderValueResponse {
+export interface CustomerByOrderValuee {
   customerName: string;
   totalValue: string;
   totalOrders?: string;
   companyName: string;
+
+  totalInvoices?: string;
+  totalInvoicesValue?: string;
+  totalPendingInvoices?: string;
+  totalPendingInvoicesValue?: string;
+  totalOutstandingAmount?: string;
+  state?: string;
+  district?: any;
+  pincode?: string;
+}
+export interface CustomersByOrderValueResponse {
+  data: CustomerByOrderValuee[];
+  updatedAt: string;
+  totalNumberOfOrders: string;
+  totalOrderValue: string;
+  totalNumberOfInvoices: string;
+  totalInvoiceValue: string;
+  totalOutStanding: string;
+  totalRecords: number;
+  startRecord: number;
+  endRecord: number;
 }
 
 export interface ProductsByQuantitySoldRequest {
@@ -454,4 +486,217 @@ export enum Days {
   THURSDAY = 'Thursday',
   FRIDAY = 'Friday',
   SATURDAY = 'Saturday',
+}
+
+export interface OrderDetailsReportRequest {
+  sellerWorkspaceId: string;
+  endDate: string;
+  startDate: string;
+  pageNumber?: number;
+  sortBy?: string;
+  sortDirection?: string;
+  pageSize: number;
+  pageNo: number;
+  orderBy: {
+    column: string;
+    order: string;
+  }[];
+}
+
+export interface OrderDetailsReportData {
+  tags: string;
+  cfaid: string;
+  status: string;
+  cfaname: string;
+  orderid: string;
+  inviteid: any;
+  skucount: string;
+  orderdate: string;
+  created_at: string;
+  customerid: string;
+  updated_at: string;
+  ordersaving: string;
+  customername: any;
+  invoiceamount: any;
+  invoicenumber: any;
+  netordervalue: string;
+  refordernumber: string;
+  invoicedquantity: any;
+  salesteammemberid: any;
+  sellerworkspaceid: string;
+  salesteammembername: any;
+  sellerworkspacename: string;
+  _airbyte_raw_id: string;
+  _airbyte_extracted_at: string;
+  _airbyte_meta: {
+    changes: any[];
+  };
+}
+
+export interface OrderDetailsReportResponse {
+  data: OrderDetailsReportData;
+  totalSkus: number;
+  totalCfas: number;
+  totalCustomers: number;
+  totalOrderValue: number;
+  totalOrders: number;
+  lastUpdatedAt: string;
+  startDate: string;
+  endDate: string;
+  endRecord: number;
+  startRecord: number;
+  totalRecords: number;
+  reportId: string;
+}
+
+export interface reportApiReqObject {
+  slot: string;
+  cfaIds?: string[];
+  inviteIds?: string[];
+  isSeller?: boolean;
+  orderBy: {
+    column: string;
+    order: string;
+  }[];
+  searchKey?: string | undefined;
+  startDate: string;
+  endDate: string;
+  sellerWorkspaceId: string;
+  pageSize: number;
+  pageNo: number;
+  dispatchFilters: boolean;
+  sortDirection?: string;
+  filters?: {
+    state?: [];
+    district?: [];
+    pinCode?: [];
+  };
+}
+
+export interface SalesLeaderboardReport {
+  updatedAt: string;
+  salesTeamMemberId: string;
+  salesPersonsName: string;
+  sellerworkspacename: string;
+  customers: string;
+  checkins: null;
+  noOfOrders: string;
+  totalSku: number;
+  totalValue: string;
+  totalInvoices: string;
+  paymentCollected: string;
+  paymentCollectedByUpi: string;
+  paymentCollectedByCash: string;
+  paymentCollectedByCheque: string;
+  position: number;
+  name: string;
+}
+
+export interface SalesLeaderboardReportRequest {
+  endDate: string;
+  startDate: string;
+  sellerWorkspaceId: string;
+  pageNo: number;
+  pageSize: number;
+  orderBy: {
+    column: string;
+    order: string;
+  }[];
+  searchKeyword: string;
+}
+
+export interface SalesLeaderboardReportResponse {
+  data: SalesLeaderboardReport[];
+  teamMember: any;
+  totalSalesPersons: string;
+  totalCustomers: string;
+  totalOrders: string;
+  totalOrderValue: string;
+  totalPaymentCollected: string;
+  totalPaymentCollectedByUpi: string;
+  totalPaymentCollectedByCash: string;
+  totalPaymentCollectedByCheque: string;
+  updatedAt: string;
+  endRecord: number;
+  startRecord: number;
+  totalRecords: number;
+}
+
+export interface SalesLeaderboardReportDownloadRequest {
+  endDate: string;
+  startDate: string;
+  sellerWorkspaceId: string;
+  orderBy: {
+    column?: string;
+    order?: string;
+  }[];
+  filters: {
+    range: number;
+  }[];
+}
+
+export interface InvoiceReport {
+  qty: any;
+  customerName: string;
+  docNumber: string;
+  invoiceId: string;
+  status: string;
+  invoiceDate: string;
+  totalValue: string;
+  inviteId: string;
+  sellerWorkspaceId: string;
+  dueDate: string;
+  orderNumber: string;
+  orderValue: string;
+  numberOfSKUs: number;
+  dispatchDocNumber: string;
+  dispatchDate: string;
+  paymentId: string;
+  amountPaid: string;
+}
+
+export interface InvoiceReportResponse {
+  data: InvoiceReport[];
+  totalInvoicesIssued: number;
+  totalInvoiceValue: number;
+  numberOfPaidInvoices: number;
+  numberOfUnpaidInvoices: number;
+  totalOutstandingAmount: number;
+  totalAmountPaid: number;
+  totalNumberOfSKUsAcrossAllOrders: number;
+  totalOverdueInvoices: number;
+  averageInvoiceValue: number;
+  totalRecords: number;
+  startRecord: number;
+  endRecord: number;
+  updatedAt: string;
+}
+export interface InvoiceReportRequest {
+  startDate: string;
+  endDate: string;
+  pageNo: number;
+  pageSize: number;
+  sellerWorkspaceId: string;
+  cfaId: string;
+  customerId: string;
+  searchKey: string;
+  filters: {
+    customerName: never[];
+    invoiceStatus: never[];
+    orderNumber: never[];
+    dueDate: never[];
+    dispatchDate: never[];
+    paymentStatus: never[];
+  };
+  orderBy: {
+    column: string;
+    order: string;
+    totalInvoicesIssued: number;
+    totalInvoiceValue: number;
+    numberOfPaidInvoices: number;
+    numberOfUnpaidInvoices: number;
+    totalOutstandingAmount: number;
+    totalAmountPaid: number;
+    totalNumberOfSKUsAcrossAllOrders: number;
+  }[];
 }
