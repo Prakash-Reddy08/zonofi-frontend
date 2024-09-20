@@ -415,6 +415,7 @@ export interface TeamMembersRequest {
   includePendingInvites?: boolean;
   includeInactive?: boolean;
   includeTeamCustomersMapping?: boolean;
+  searchKey?: string;
 }
 
 export interface  teamsSearchResponse {

@@ -1,9 +1,11 @@
 import { MessageEnvelope, MessageType } from '@zonofi/common';
 import {
+  ThreadMemberRole,
   CreateIssueThread,
   getAllChannelsAndThreads,
   getUserData,
   getWorkspaceId,
+  IssueRole,
   store,
   useAppSelector,
   useCreateIssueThreadMutation,
@@ -27,7 +29,11 @@ export const useCreateIssueThread = (
   const workspaceId = getWorkspaceId(store.getState());
   const { sellerWorkspaceId, customerId = '' } = currentChannel || {};
   const { inviteId = '' } = getUserData(store.getState());
-
+  const selfMember = {
+    inviteId,
+    role: ThreadMemberRole.ADMIN,
+    issueRole: IssueRole.WATCHER,
+  };
   const payload: CreateIssueThread = {
     sellerWorkspaceId: sellerWorkspaceId || workspaceId,
     message: text || type,
@@ -47,18 +53,30 @@ export const useCreateIssueThread = (
   };
 
   const issueFromCustomerThread = (teamMembers: string[]) => {
+    const members = teamMembers.map((memberId) => ({
+      inviteId: memberId,
+      role: ThreadMemberRole.MEMBER,
+      issueRole: IssueRole.WATCHER,
+    }));
+
     createIssue({
       ...payload,
       customerInviteIds: [customerId],
-      teamMemberIds: [...teamMembers, inviteId],
+      teamMembers: [...members, selfMember],
     });
   };
 
   const issueByTeam = (customers: string[], teamMembers: string[]) => {
+    const members = teamMembers.map((memberId) => ({
+      inviteId: memberId,
+      role: ThreadMemberRole.MEMBER,
+      issueRole: IssueRole.WATCHER,
+    }));
+
     createIssue({
       ...payload,
       customerInviteIds: customers,
-      teamMemberIds: [...teamMembers, inviteId],
+      teamMembers: [...members, selfMember],
     });
   };
 
