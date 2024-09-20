@@ -42,7 +42,7 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
     status: false,
     msg: '',
   });
-  const [vechileNumber, setVechileNumber] = useState('');
+  const [vechileNumber, setVechileNumber] = React.useState('');
   const getString: React.FC<getStringProps> = ({
     text,
     fontSize,
@@ -77,11 +77,16 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
   };
 
   React.useEffect(() => {
-    const { success, error } = vechileValidateWhileTyping(vechileNumber || dispatchNoteData.vehicleNumber);
+    const { success, error } = vechileValidateWhileTyping(
+      vechileNumber || dispatchNoteData.vehicleNumber
+    );
     setTranspostVehicle({ status: success, msg: error || '' });
 
     if (success) {
-      onChange('vehicleNumber', vechileNumber || dispatchNoteData.vehicleNumber);
+      onChange(
+        'vehicleNumber',
+        vechileNumber || dispatchNoteData.vehicleNumber
+      );
     } else if (dispatchNoteData.vehicleNumber) {
       onChange('vehicleNumber', '');
     }

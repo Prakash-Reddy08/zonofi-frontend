@@ -68,8 +68,10 @@ import { ReactComponent as RedirectWeb } from './redirect.svg';
 import BrownSpinner from './brown_spinner.svg';
 import VerifiedAccount from './verified_account.svg';
 import CheckMark from './check_mark.svg';
+import MarketInfoIcon from './market.svg';
 
 export const ChatSVGS = {
+  MarketInfoIcon,
   BackIcon,
   Dispatch: isWeb() ? DispatchIconWeb : DispatchIconNative,
   InfoIcon: isWeb() ? InfoIconWeb : InfoIconNative,
