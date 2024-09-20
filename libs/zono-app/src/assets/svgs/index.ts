@@ -259,6 +259,7 @@ import ZoAIBlue from './zoai_blue.svg';
 import PaymentCircle from './payment-circle.svg';
 import PaymentConfirm from './payments/payment_confirm.svg';
 import PaymentPaid from './payments/payment_paid.svg';
+import MarketIcon from './market.svg';
 import InvoiceBlue from './invoice_blue.svg';
 import ChatNavy from './chat_navy.svg';
 import OrderBrown from './order_brown.svg';
@@ -266,6 +267,7 @@ import PaymentGreen from './payment_green.svg';
 import TruckSaffron from './truck_saffron.svg';
 
 export const SVGS = {
+  MarketIcon: MarketIcon,
   CSVfile: CSVfile,
   Catalogue: Catalogue,
   TickBlack: TickBlack,

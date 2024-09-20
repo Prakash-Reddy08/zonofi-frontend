@@ -138,7 +138,7 @@ export const ThreadMemberList: React.FC<ThreadMemberProps> = React.memo(
         exiting={SlideOutDown.duration(300)}
         style={[
           globalStyles.flex1,
-          globalStyles.pH16,
+          globalStyles.pH12,
           {
             backgroundColor:
               listBackgroundColor || colors['lightTheme'].cloudedPearl,

@@ -32,10 +32,9 @@ export const usePublishMessage = () => {
   ) => {
     const currentChannel = allChannels[channel];
     const { type: channelType, sellerWorkspaceId } = currentChannel || {};
-    const isThread = channelType?.includes('TH');
 
     try {
-      if (channelType === ChannelTypeEnum.CUSTOMERTHREAD || !isThread) {
+      if (channelType !== ChannelTypeEnum.GROUPTHREAD) {
         const payload: PublishMessagePayload = {
           sellerWorkspaceId: sellerWorkspaceId || workspaceId,
           message: { ...message, source: 'system' },

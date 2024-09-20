@@ -18,7 +18,7 @@ export const CartsScreenHeader: React.FC<CartsScreenHeaderProps> = ({
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,
         globalStyles.pV12,
-        globalStyles.pH16,
+        globalStyles.pH12,
       ]}
     >
       <Text

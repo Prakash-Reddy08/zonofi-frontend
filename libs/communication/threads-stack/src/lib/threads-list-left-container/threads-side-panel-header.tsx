@@ -1,4 +1,4 @@
-import * as React from 'react';
+import React, { useContext, useState } from 'react';
 import {
   Modal,
   SHARED_SVGS,
@@ -13,16 +13,13 @@ import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import {
   TrackEventType,
   dispatch,
-  getToken,
   openZoeyDrawer,
   useAppSelector,
   useTrackEventMutation,
   useGetLoggedInUserType,
   useLazyTeamsSearchQuery,
-  getWorkspaceId,
   getUserData,
   OrderAction,
-  Enquiry,
   getThreadTabNavigationValue,
   ChannelTypeEnum,
   getAllThreads,
@@ -37,9 +34,8 @@ import {
   Popper,
 } from '@mui/material';
 import { getConfigValue } from '@zonofi/common';
-import { MoreVertIcon } from '@zonofi/seller-components';
 import { AssignTeamMembersThreadsDrawer } from '../assign-team-members-threads-drawer/assign-team-members-threads-drawer';
-import { isEmpty, isUndefined, uniq, uniqBy } from 'lodash';
+import { isEmpty, isUndefined, uniqBy } from 'lodash';
 
 interface ThreadsSidePanelHeaderProps {
   setSelectedIds: React.Dispatch<React.SetStateAction<string[]>>;
@@ -52,15 +48,15 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
   setSelectedIds,
   orderTags,
 }) => {
-  const { theme } = React.useContext(ThemeContext);
-  const [openModal, setOpenModal] = React.useState(false);
-  const [copied, setCopied] = React.useState(false);
-  const [hovered, setHovered] = React.useState(false);
-  const [selectedTab, setSelectedTab] = React.useState(0);
-  const [tagsList, setTagsList] = React.useState<FilterOption[]>([]);
-  const [teamsList, setTeamsList] = React.useState<FilterOption[]>([]);
-  const [customersList, setCustomersList] = React.useState<FilterOption[]>([]);
-  const [transactionTypesList, setTransactionTypesList] = React.useState<
+  const { theme } = useContext(ThemeContext);
+  const [openModal, setOpenModal] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [selectedTab, setSelectedTab] = useState(0);
+  const [tagsList, setTagsList] = useState<FilterOption[]>([]);
+  const [teamsList, setTeamsList] = useState<FilterOption[]>([]);
+  const [customersList, setCustomersList] = useState<FilterOption[]>([]);
+  const [transactionTypesList, setTransactionTypesList] = useState<
     FilterOption[]
   >([]);
   const userData = useAppSelector(getUserData);

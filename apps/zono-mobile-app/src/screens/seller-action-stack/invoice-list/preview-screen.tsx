@@ -197,7 +197,7 @@ export const PreviewScreen: FC<SellerActionStackNavProps<'PreviewScreen'>> = ({
         <Text
           style={[
             globalStyles.ttHovesMedium14,
-            globalStyles.pH16,
+            globalStyles.pH12,
             { color: colors['lightTheme'].black },
           ]}
         >
@@ -205,7 +205,7 @@ export const PreviewScreen: FC<SellerActionStackNavProps<'PreviewScreen'>> = ({
         </Text>
       </View>
 
-      <View style={[globalStyles.flex1, globalStyles.pH16]}>
+      <View style={[globalStyles.flex1, globalStyles.pH12]}>
         <FlatList
           data={selectedItems}
           showsVerticalScrollIndicator={false}

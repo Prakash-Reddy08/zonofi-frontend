@@ -10,7 +10,7 @@ import {
   useGetCurrentChannelData,
 } from '../../common';
 import { ACTUAL_WIDTH, conversationStyles } from '../styles';
-import { ChannelDetails } from '@zonofi/seller-rtk-store';
+
 interface ChatHeaderMobileProps extends ChatHeaderProps {
   rightSection?: JSX.Element;
   isShowRightSection?: boolean;
@@ -28,7 +28,7 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
   isIssueThread = false,
   issueThreadData,
 }) => {
-  const { channelName, channelMembersCount, locked } =
+  const { channelName, channelMembersCount, locked, type } =
     useGetCurrentChannelData();
   const title = isIssueThread ? issueThreadData?.channelName : channelName;
   return (
