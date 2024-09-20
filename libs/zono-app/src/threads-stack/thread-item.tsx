@@ -2,6 +2,7 @@ import { useNavigation } from '@react-navigation/native';
 import {
   ChannelDetails,
   ChannelTypeEnum,
+  IssueStatus as IssueStatusEnum,
   dispatch,
   getSelectedPrincipalAccount,
   getWorkspaceId,
@@ -24,7 +25,7 @@ import { ActivityIndicator, Pressable, View } from 'react-native';
 import { camelCase, startCase } from 'lodash';
 import { displayDateTime, hash, titleTruncate } from '@zonofi/common';
 import { Text } from '../common';
-import { useGetChannelDetails } from '@zonofi/chats-native';
+import { IssueStatus, useGetChannelDetails } from '@zonofi/chats-native';
 
 interface ThreadItemProps {
   data: ChannelDetails;
@@ -48,7 +49,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
   const sellerWorkSpaceName = data?.channelName || '';
   const isIssueThread = data?.type === ChannelTypeEnum.ISSUETHREAD;
   const issueThreadStyle = getIssueThreadAvatarStyle(data?.transactionType);
-  
+
   const handleChannelResponse = (data?: ChannelDetails) => {
     if (isDistributor || isCustomerThread) {
       dispatch(
@@ -175,8 +176,20 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
       ),
     },
     actionTag: {
-      isShow: isIssueThread ? !!data?.issueStatus : data.action?.length > 0,
-      element: (
+      isShow: isIssueThread || data.action?.length > 0,
+      element: isIssueThread ? (
+        <IssueStatus
+          status={(data.issueStatus as IssueStatusEnum) || IssueStatusEnum.OPEN}
+          containerStyle={[
+            globalStyles.alignSelfFlexStart,
+            globalStyles.pT1,
+            globalStyles.pB2,
+            globalStyles.pH4,
+            globalStyles.borderRd2,
+          ]}
+          textStyle={[globalStyles.ttHovesMedium10]}
+        />
+      ) : (
         <View
           style={[
             globalStyles.flexRow,

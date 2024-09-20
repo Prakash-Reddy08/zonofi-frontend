@@ -10,7 +10,8 @@ import {
   useGetCurrentChannelData,
 } from '../../common';
 import { ACTUAL_WIDTH, conversationStyles } from '../styles';
-import { ChannelDetails } from '@zonofi/seller-rtk-store';
+import { IssueStatus as IssueStatusEnum } from '@zonofi/seller-rtk-store';
+import { IssueStatus } from '../message-list';
 interface ChatHeaderMobileProps extends ChatHeaderProps {
   rightSection?: JSX.Element;
   isShowRightSection?: boolean;
@@ -18,6 +19,7 @@ interface ChatHeaderMobileProps extends ChatHeaderProps {
   issueThreadData: {
     channelName: string;
     companyName: string;
+    issueStatus: IssueStatusEnum;
   };
 }
 export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
@@ -32,40 +34,50 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
     useGetCurrentChannelData();
   const title = isIssueThread ? issueThreadData?.channelName : channelName;
   return (
-    <View
-      style={[conversationStyles.flexRowAlCenterJcSpaceBetn, styles.container]}
-    >
-      <StatusBar translucent backgroundColor={'transparent'} />
-      <View style={[conversationStyles.flexRowAlCenter, styles.leftSection]}>
-        <TouchableOpacity onPress={onGoBack}>
-          <ChatSVGS.BackIcon />
-        </TouchableOpacity>
-        <View>
-          <Text style={[chatStyles.fontSemiBold20Primary, styles.title]}>
-            {titleTruncate(startCase(camelCase(title)), 30)}
-            {!isIssueThread && locked && <ChatSVGS.Lock />}
-          </Text>
-          {!isIssueThread && channelMembersCount && (
-            <Text style={[chatStyles.fontRegular12Secondary]}>
-              {channelMembersCount}
-            </Text>
-          )}
-          {isIssueThread && !!issueThreadData?.companyName && (
-            <Text style={[chatStyles.fontRegular12Secondary]}>
-              {issueThreadData?.companyName}
-            </Text>
-          )}
-        </View>
-      </View>
-      <View style={[conversationStyles.flexRowAlCenter, styles.rightSection]}>
-        {isShowRightSection && rightSection}
-        <View style={[conversationStyles.flexRowAlCenter]}>
-          <TouchableOpacity onPress={onOpenDetails}>
-            <ChatSVGS.InfoIcon color={theme.text.primary} />
+    <>
+      <View
+        style={[
+          conversationStyles.flexRowAlCenterJcSpaceBetn,
+          styles.container,
+        ]}
+      >
+        <StatusBar translucent backgroundColor={'transparent'} />
+        <View style={[conversationStyles.flexRowAlCenter, styles.leftSection]}>
+          <TouchableOpacity onPress={onGoBack}>
+            <ChatSVGS.BackIcon />
           </TouchableOpacity>
+          <View>
+            <Text style={[chatStyles.fontSemiBold20Primary, styles.title]}>
+              {titleTruncate(startCase(camelCase(title)), 30)}
+              {!isIssueThread && locked && <ChatSVGS.Lock />}
+            </Text>
+            {!isIssueThread && channelMembersCount && (
+              <Text style={[chatStyles.fontRegular12Secondary]}>
+                {channelMembersCount}
+              </Text>
+            )}
+            {isIssueThread && !!issueThreadData?.companyName && (
+              <Text style={[chatStyles.fontRegular12Secondary]}>
+                {issueThreadData?.companyName}
+              </Text>
+            )}
+          </View>
+        </View>
+        <View style={[conversationStyles.flexRowAlCenter, styles.rightSection]}>
+          {isShowRightSection && rightSection}
+          <View style={[conversationStyles.flexRowAlCenter]}>
+            <TouchableOpacity onPress={onOpenDetails}>
+              <ChatSVGS.InfoIcon color={theme.text.primary} />
+            </TouchableOpacity>
+          </View>
         </View>
       </View>
-    </View>
+      {isIssueThread && (
+        <IssueStatus
+          status={issueThreadData?.issueStatus || IssueStatusEnum.OPEN}
+        />
+      )}
+    </>
   );
 };
 

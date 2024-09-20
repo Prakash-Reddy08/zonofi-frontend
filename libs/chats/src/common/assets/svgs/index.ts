@@ -65,6 +65,9 @@ import DispatchIconNative from './dispatch.svg';
 import { ReactComponent as DispatchIconWeb } from './dispatch.svg';
 import Redirect from './redirect.svg';
 import { ReactComponent as RedirectWeb } from './redirect.svg';
+import BrownSpinner from './brown_spinner.svg';
+import VerifiedAccount from './verified_account.svg';
+import CheckMark from './check_mark.svg';
 
 export const ChatSVGS = {
   BackIcon,
@@ -106,5 +109,8 @@ export const ChatSVGS = {
   XlsFile,
   TextFile,
   UnknownFile,
+  BrownSpinner,
+  VerifiedAccount,
+  CheckMark,
   Redirect: isWeb() ? RedirectWeb : Redirect,
 };
