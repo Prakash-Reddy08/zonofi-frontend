@@ -90,7 +90,7 @@ export const InvoicesScreen: React.FC = () => {
   const [startRecord, setStartRecord] = useState(0);
   const [endRecord, setEndRecord] = useState(20);
   const [totalCount, setTotalCount] = useState(0);
-  const [selectedTab, setSelectedTab] = useState(0);
+  const [selectedTab, setSelectedTab] = useState(1);
 
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
@@ -303,7 +303,7 @@ export const InvoicesScreen: React.FC = () => {
     .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
 
   return (
-    <>
+    <div style={{display:'flex', flexDirection:'column',overflow:'hidden', flex:1}}>
       <div className="invoice-header">
         <div
           className="invoice-tab"
@@ -327,6 +327,7 @@ export const InvoicesScreen: React.FC = () => {
           onClick={() => setSelectedTab(1)}
           style={{
             borderBottom: `${selectedTab === 1 ? '2px solid #2C9AD9' : ''}`,
+            marginBottom: `${selectedTab === 1 && '0px'}`,
           }}
         >
           <span
@@ -382,7 +383,8 @@ export const InvoicesScreen: React.FC = () => {
             start={{ y: 0.0, x: 0.0 }}
             end={{ y: 1.0, x: 0.0 }}
             style={{
-              height: '100%',
+              height:'100%',
+              overflow:'hidden',
               marginHorizontal: 8,
               borderRadius: 4,
             }}
@@ -499,7 +501,7 @@ export const InvoicesScreen: React.FC = () => {
       ) : (
         <DispatchNoteScreen />
       )}
-    </>
+    </div>
   );
 };
 
