@@ -46,13 +46,13 @@ interface OrderNumbers {
 
 
 
-const fileOptionEnumDetails={
-  'eWay Bill':'e_way_bill',
-  'Dispatch Note':'',
-  'LR':'lorry_receipt',
-  'Courier Receipt':'COURIER_RECEIPT',
-  'Invoice':'invoice'
-}
+const fileOptionEnumDetails = {
+  'eWay Bill': 'e_way_bill',
+  'Dispatch Note': '',
+  'LR': 'lorry_receipt',
+  'Courier Receipt': 'COURIER_RECEIPT',
+  'Invoice': 'invoice'
+};
 
 const fileOption = [
   'Invoice',
@@ -124,7 +124,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
   const [openFileOption, setOpenFileOption] = useState(false);
   const workspaceId = useAppSelector(getWorkspaceId);
   const actionDrawer = useAppSelector(getChatActionDrawer);
-
+ 
   const [listOptions, setListOptions] = useState<OrderNumbers[]>([]);
 
   const [fetchOrders, fetchOrdersResponse] = useListOrdersMutation();
@@ -137,6 +137,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
 
     });
   };
+  
   const getOrders = () => {
     fetchOrders({
       params: {

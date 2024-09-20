@@ -73,6 +73,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
   const { channelName, id, emojiId } = useAppSelector(getCurrentChannel);
   const [activeSelectOption,setActiveSelectionOption]=useState('invoice')
   console.log(activeSelectOption,"return the activeSelectionOption")
+ 
   const [view, setView] = useState<'default' | 'editLines'>('default');
   const [errorInput, setErrorInput] = useState('');
   const [uploadError, setUploadError] = useState('');
@@ -81,7 +82,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
   const [dispatchNoteData, setDispatchNoteData] =
   React.useState<DispatchNoteState>(dispatchNoteInitialState);
 
-
+  console.log(dispatchNoteData,"return the dispatchNoteData")
 
   
   const [invoiceDetails, setInvoiceDetails] = useState<{
@@ -461,7 +462,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
     const uploadPromises = uploadedFiles.map(async (item, index) => {
       const response = await uploadDocument({
         workspaceId: workspaceId,
-        documentType: activeSelectOption,
+        documentType:activeSelectOption || 'Invoice',
         entityId: invoiceId,
         mimeType: item?.file?.type,
         subType: 'invoice_copy',
@@ -521,20 +522,20 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
           itemList: itemList,
           isVersionTwo: true,
           dispatchDetails: {
-            dispatchDocNumber: invoiceDetails?.dispatchDocNo,
-            dispatchDate: invoiceDetails?.deliveryNoteDate,
+            dispatchDocNumber: dispatchNoteData?.awbLrDocketNumber,
+            dispatchDate: dispatchNoteData?.dispatchDate,
             type: activeSelectOption,
-            numOfBoxes: '',
-            totalWeightINKg: '',
-            transporterName: '',
-            vehicleNumber: invoiceDetails?.motorVehicleNo,
-            driverName: '',
-            driverPhone: invoiceDetails?.ShipToPhoneNumber,
-            destinationCity: invoiceDetails?.destination,
-            destinationZipCode: '',
-            destinationAddress: '',
-            termsOfDelivery: invoiceDetails?.termsOfDelivery,
-            deliveryDate: invoiceDetails?.deliveryNoteDate
+            numOfBoxes: dispatchNoteData?.totalBox,
+            totalWeightINKg: dispatchNoteData?.totalWeight,
+            transporterName: dispatchNoteData?.transporterName,
+            vehicleNumber: dispatchNoteData?.vehicleNumber,
+            driverName: dispatchNoteData?.driverName,
+            driverPhone: dispatchNoteData?.driverPhoneNumber,
+            destinationCity: dispatchNoteData?.city,
+            destinationZipCode: dispatchNoteData?.pincode,
+            destinationAddress: dispatchNoteData?.fullAddress,
+            termsOfDelivery: dispatchNoteData?.deliveryTerms,
+            deliveryDate: ''
         }
         });
       } else {
@@ -555,20 +556,20 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
             }) || []),
           ],
           dispatchDetails: {
-            dispatchDocNumber: invoiceDetails?.dispatchDocNo,
-            dispatchDate: invoiceDetails?.deliveryNoteDate,
+            dispatchDocNumber: dispatchNoteData?.awbLrDocketNumber,
+            dispatchDate: dispatchNoteData?.dispatchDate,
             type: activeSelectOption,
-            numOfBoxes: '',
-            totalWeightINKg: '',
-            transporterName: '',
-            vehicleNumber: invoiceDetails?.motorVehicleNo,
-            driverName: '',
-            driverPhone: invoiceDetails?.ShipToPhoneNumber,
-            destinationCity: invoiceDetails?.destination,
-            destinationZipCode: '',
-            destinationAddress: '',
-            termsOfDelivery: invoiceDetails?.termsOfDelivery,
-            deliveryDate: invoiceDetails?.deliveryNoteDate
+            numOfBoxes: dispatchNoteData?.totalBox,
+            totalWeightINKg: dispatchNoteData?.totalWeight,
+            transporterName: dispatchNoteData?.transporterName,
+            vehicleNumber: dispatchNoteData?.vehicleNumber,
+            driverName: dispatchNoteData?.driverName,
+            driverPhone: dispatchNoteData?.driverPhoneNumber,
+            destinationCity: dispatchNoteData?.city,
+            destinationZipCode: dispatchNoteData?.pincode,
+            destinationAddress: dispatchNoteData?.fullAddress,
+            termsOfDelivery: dispatchNoteData?.deliveryTerms,
+            deliveryDate: ''
         }
         });
       }
