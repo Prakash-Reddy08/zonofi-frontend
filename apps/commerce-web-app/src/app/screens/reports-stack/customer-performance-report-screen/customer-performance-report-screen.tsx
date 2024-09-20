@@ -5,7 +5,12 @@ import {
   Toast,
 } from '@zonofi/seller-design-system';
 import { dispatch, updateSearchKey } from '@zonofi/seller-rtk-store';
-import { SHARED_SVGS, TableSkeleton, globalStyles } from '@zonofi/shared';
+import {
+  SHARED_SVGS,
+  TableSkeleton,
+  ThemeContext,
+  globalStyles,
+} from '@zonofi/shared';
 import {
   ReportHeader,
   ReportList,
@@ -17,16 +22,17 @@ import {
   ViewScheduler,
   useReportsDataHook,
 } from 'commerce/reports-stack';
-import React, { useEffect } from 'react';
+import React, { useContext, useEffect } from 'react';
 import './customer-performance-report-screen.scss';
+import { useCustomerPerformanceReport } from './hooks/useCustomerPerformanceReport';
 
-export const CustomerPerformaceReportScreen: React.FC = () => {
+export const CustomerPerformanceReportScreen: React.FC = () => {
+  const { theme } = useContext(ThemeContext);
   const {
     dateSelectionRange,
     lastUpdatedAt,
-    summaryData,
     setDateSelectionRange,
-    isSearchShow,
+    showSearchedResults,
     onEnterPagination,
     pagination,
     pageNo,
@@ -36,19 +42,15 @@ export const CustomerPerformaceReportScreen: React.FC = () => {
     renderSearchCard,
     handleKeyEnter,
     showSearchCard,
-    reportData,
     isReportFetching,
     openCalender,
     setOpenCalender,
-    filters,
-    listData,
     sortBy,
     setSortBy,
     sortDirection,
     setSortDirection,
     setDrawerOpen,
     drawerOpen,
-    theme,
     reportId,
     setViewSchedulersDrawerOpen,
     viewSchedulersDrawerOpen,
@@ -59,9 +61,10 @@ export const CustomerPerformaceReportScreen: React.FC = () => {
     setToastMsg,
     toastMsg,
     reportColumnConfig,
-  } = useReportsDataHook({
-    reportType: ReportType.CUSTOMER_PERFORMANCE_REPORT,
-  });
+    summaryData,
+    reportData,
+    tableData,
+  } = useCustomerPerformanceReport();
 
   useEffect(() => {
     setSortBy('totalOrders');
@@ -94,20 +97,20 @@ export const CustomerPerformaceReportScreen: React.FC = () => {
             left={[]}
             right={['search', 'filter', 'scheduler', 'break', 'pagination']}
             pagination={{
-              startRecord: isSearchShow
+              startRecord: showSearchedResults
                 ? onEnterPagination?.startRecord
                 : pagination?.startRecord ?? 0,
-              endRecord: isSearchShow
+              endRecord: showSearchedResults
                 ? onEnterPagination?.endRecord
                 : pagination?.endRecord ?? 0,
-              totalRecords: isSearchShow
+              totalRecords: showSearchedResults
                 ? onEnterPagination?.totalRecords
                 : pagination?.totalRecords ?? 0,
               setPageNo: setPageNo,
               pageNo: pageNo ?? 1,
               lastPage:
                 Math.ceil(
-                  isSearchShow
+                  showSearchedResults
                     ? onEnterPagination?.totalRecords
                     : pagination?.totalRecords / pageSize
                 ) ?? 20,
@@ -127,7 +130,7 @@ export const CustomerPerformaceReportScreen: React.FC = () => {
               onCancelSearch: () => dispatch(updateSearchKey('')),
               placeholderText: 'Search by Product Title, SKU Code',
             }}
-            filter={{ listInputItemOptions: filters }}
+            filter={{ listInputItemOptions: [] }}
             calendar={{
               dateSelectionRange: dateSelectionRange,
               setDateSelectionRange: setDateSelectionRange,
@@ -164,7 +167,7 @@ export const CustomerPerformaceReportScreen: React.FC = () => {
             </div>
           ) : (
             <ReportList
-              reportsData={listData ?? []}
+              reportsData={tableData ?? []}
               setSortBy={setSortBy}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}

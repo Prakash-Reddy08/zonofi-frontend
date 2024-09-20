@@ -25,7 +25,7 @@ import {
 import './product-performance-report-screen.scss';
 import { useProductPerformanceReport } from './hooks/useProductPerformanceReport';
 
-export const ProductPerformaceReportScreen: React.FC = () => {
+export const ProductPerformanceReportScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const {
     dateSelectionRange,

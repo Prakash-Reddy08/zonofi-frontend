@@ -60,13 +60,6 @@ export const useProductPerformanceReport = () => {
     productPerformanceReportEnterAPIResponse,
   ] = useTopProductsByQuantitySoldMutation();
 
-  const convertToNumber = (val: string | undefined) => {
-    if (Number(val)) {
-      return Number(val);
-    }
-    return 0;
-  };
-
   const reportData = {
     reportSearchData: productPerformanceReportSearchAPIResponse?.data?.data,
     reportEnterData: productPerformanceReportEnterAPIResponse?.data?.data,
