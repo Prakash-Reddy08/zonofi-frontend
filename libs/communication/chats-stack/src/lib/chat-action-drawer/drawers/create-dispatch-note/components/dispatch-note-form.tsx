@@ -5,7 +5,7 @@ import Destination from '../components/form-section/destination';
 import TermsOfDelivery from '../components/form-section/terms-of-delivery';
 import Reference from '../components/form-section/reference';
 import { DispatchNoteState } from '../create-dispatch-note';
-import { Button } from '@mui/material';
+import { Button, Skeleton } from '@mui/material';
 import { ThemeContext } from '@zonofi/shared';
 import {
   getCurrentChannel,
@@ -92,7 +92,6 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
             //   type: dispatchNoteData.selectedFileType,
             // });
             try {
-              console.log('inside try block')
               UploadToS3(res?.data?.presignedUrl, {
                 uri: dispatchNoteData.uri?.toString(),
                 type: dispatchNoteData?.selectedFileType,
@@ -117,10 +116,26 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
   return (
     <div className="dispatch-note-from-button">
       <DispatchDetails {...props} />
-      <TransporterVehicleDetails {...props} />
-      <Destination {...props} />
-      <TermsOfDelivery {...props} />
-      <Reference {...props} />
+      {dispatchNoteData.isFileUploading ? (
+        <Skeleton animation="wave" height={'44px'} />
+      ) : (
+        <TransporterVehicleDetails {...props} />
+      )}
+      {dispatchNoteData.isFileUploading ? (
+        <Skeleton animation="wave" height={'44px'} />
+      ) : (
+        <Destination {...props} />
+      )}
+      {dispatchNoteData.isFileUploading ? (
+        <Skeleton animation="wave" height={'44px'} />
+      ) : (
+        <TermsOfDelivery {...props} />
+      )}
+      {dispatchNoteData.isFileUploading ? (
+        <Skeleton animation="wave" height={'44px'} />
+      ) : (
+        <Reference {...props} />
+      )}
       <Button
         size="medium"
         variant="contained"

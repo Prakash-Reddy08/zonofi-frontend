@@ -30,6 +30,7 @@ export interface DispatchNoteState {
   selectedDocType: string;
   selectedFileType: string;
   uri:string;
+  isFileUploading: boolean;
 }
 
 const dispatchNoteInitialState: DispatchNoteState = {
@@ -52,6 +53,7 @@ const dispatchNoteInitialState: DispatchNoteState = {
   selectedDocType:'',
   selectedFileType:'',
   uri:"",
+  isFileUploading: false,
 };
 
 const CreateDispatchNote = () => {
@@ -71,7 +73,7 @@ const CreateDispatchNote = () => {
       };
     });
   };
-  console.log('dispatchNoteData',dispatchNoteData)
+  // console.log('dispatchNoteData',dispatchNoteData)
   return (
     <DrawerWrapperNew
       width="700px"
