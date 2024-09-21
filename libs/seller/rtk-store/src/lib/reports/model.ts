@@ -179,6 +179,8 @@ export interface CustomersByOrderValueResponse {
   totalRecords: number;
   startRecord: number;
   endRecord: number;
+  totalPendingInvoices: number;
+  totalPendingInvoicesValue: number;
 }
 
 export interface ProductsByQuantitySoldRequest {
