@@ -1,14 +1,16 @@
 import {
+  FilterScreenEnum,
   getConfigByTableKey,
   getSearchKey,
   getWorkspaceId,
   useAppSelector,
+  useProductPerformanceReportFilterMutation,
   useTopProductsByQuantitySoldMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   reportSummaryCurrencyValue,
   useReportCore,
-} from 'commerce/reports-stack';
+} from '@zonofi/commerce-reports-stack';
 import moment from 'moment';
 import { useEffect } from 'react';
 
@@ -59,13 +61,10 @@ export const useProductPerformanceReport = () => {
     productPerformanceReportEnterAPI,
     productPerformanceReportEnterAPIResponse,
   ] = useTopProductsByQuantitySoldMutation();
-
-  const convertToNumber = (val: string | undefined) => {
-    if (Number(val)) {
-      return Number(val);
-    }
-    return 0;
-  };
+  const [
+    productPerformanceReportFilterAPI,
+    productPerformanceReportFilterAPIResponse,
+  ] = useProductPerformanceReportFilterMutation();
 
   const reportData = {
     reportSearchData: productPerformanceReportSearchAPIResponse?.data?.data,
@@ -197,6 +196,21 @@ export const useProductPerformanceReport = () => {
   useEffect(() => {
     fetchReport();
   }, [pageNo, pageSize, sortDirection, JSON.stringify(dateSelectionRange)]);
+
+  useEffect(() => {
+    productPerformanceReportFilterAPI({
+      body: {
+        startDate: moment(dateSelectionRange?.startDate)
+          .format('YYYY-MM-DD')
+          .toString(),
+        endDate: moment(dateSelectionRange?.endDate)
+          .format('YYYY-MM-DD')
+          .toString(),
+        sellerWorkspaceId: workspaceId,
+      },
+      filterScreen: FilterScreenEnum.PRODUCT_PERFORMANCE_REPORTS,
+    });
+  }, []);
 
   return {
     dateSelectionRange,

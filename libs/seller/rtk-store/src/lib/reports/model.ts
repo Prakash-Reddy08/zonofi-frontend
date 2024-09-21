@@ -1,3 +1,4 @@
+import { FilterScreenEnum } from '../filter';
 import { OrderStatusEnum } from '../helpers';
 
 export interface ReportsLoginResponse {
@@ -141,7 +142,7 @@ export interface CustomersByOrderValueRequest {
   sortDirection?: string;
   cfaId?: string;
 
-  searchKey?: '';
+  searchKey?: string;
   filters?: {
     state?: [];
     district?: [];
@@ -705,10 +706,10 @@ export interface InvoiceReportRequest {
   pageNo: number;
   pageSize: number;
   sellerWorkspaceId: string;
-  cfaId: string;
-  customerId: string;
-  searchKey: string;
-  filters: {
+  cfaId?: string;
+  customerId?: string;
+  searchKey?: string;
+  filters?: {
     customerName: never[];
     invoiceStatus: never[];
     orderNumber: never[];
@@ -716,7 +717,7 @@ export interface InvoiceReportRequest {
     dispatchDate: never[];
     paymentStatus: never[];
   };
-  orderBy: {
+  orderBy?: {
     column: string;
     order: string;
     totalInvoicesIssued: number;
@@ -753,4 +754,14 @@ export interface ProductReportDownloadRequest {
   filters?: {
     range?: number;
   }[];
+}
+
+export interface ProductPerformanceReportFilterRequest {
+  body: {
+    startDate: string;
+    endDate: string;
+    sellerWorkspaceId: string;
+    cfaId?: string;
+  };
+  filterScreen: FilterScreenEnum;
 }

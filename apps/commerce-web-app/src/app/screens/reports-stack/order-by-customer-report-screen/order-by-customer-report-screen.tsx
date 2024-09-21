@@ -15,7 +15,7 @@ import {
   SchedulerDrawer,
   ViewScheduler,
   ReportType,
-} from 'commerce/reports-stack';
+} from '@zonofi/commerce-reports-stack';
 import { SHARED_SVGS } from '@zonofi/shared';
 
 import React from 'react';

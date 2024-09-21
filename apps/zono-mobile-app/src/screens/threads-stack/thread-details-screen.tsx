@@ -8,10 +8,10 @@ import {
   Avatar,
   hasValue,
   ZONOAPPROUTES,
-  createContactDetailObj,
+  createCustomerMemberList,
   createBottomThreadOptions,
   getLeaveThreadActions,
-  generateContactDetails,
+  generateCustomerMemeberDetails,
   generateTransactionDetails,
   ThreadDetailsModalGroup,
   ThreadDetailsModalRef,
@@ -289,7 +289,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
   };
 
   const customerObj = !isEmpty(customers)
-    ? createContactDetailObj(
+    ? createCustomerMemberList(
         customers,
         'name',
         'name',
@@ -307,7 +307,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
               companyName: customer.companyName,
             }))
           : [];
-        return createContactDetailObj(
+        return createCustomerMemberList(
           teamWithCompanyName,
           'employeeName',
           'employeeName',
@@ -320,7 +320,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     : [];
 
   const teamMemberObj = !isEmpty(teamMembers)
-    ? createContactDetailObj(
+    ? createCustomerMemberList(
         teamMembers,
         'employeeName',
         'employeeName',
@@ -331,7 +331,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     : [];
 
   const companyTeamMembersObj = !isEmpty(companyTeamMembers)
-    ? createContactDetailObj(
+    ? createCustomerMemberList(
         companyTeamMembers,
         'employeeName',
         'employeeName',
@@ -382,13 +382,13 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     );
   };
 
-  const ContactDetails = generateContactDetails({
-    channelRole,
+  const ContactDetails = generateCustomerMemeberDetails({
+    channelRole: channelRole ?? '',
     onAddMembers,
-    customerObj,
-    customerTeamObj,
-    teamMemberObj,
-    companyTeamMembersObj,
+    customerList: customerObj,
+    customerTeamList: customerTeamObj,
+    teamMemberList: teamMemberObj,
+    companyTeamMembersList: companyTeamMembersObj,
     onInviteMembers,
   });
 

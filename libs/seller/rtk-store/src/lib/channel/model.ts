@@ -201,7 +201,8 @@ export interface ChannelDetails {
   customerInfo?: CustomerData;
   customerIsLoading?: boolean;
   totalMessageCount?: number;
-  issueStatus?:string
+  issueStatus?: string;
+  phoneNumber?: string;
 }
 
 export interface CustomerTeam {
@@ -433,7 +434,7 @@ export interface SendCampaignRequest {
 
 export interface SendCampaignResponse {}
 
-export type PublishToBotRes = string | OrderIntentResponse | void
+export type PublishToBotRes = string | OrderIntentResponse | void;
 
 export interface OrderIntentResponse {
   isParsed: boolean;
