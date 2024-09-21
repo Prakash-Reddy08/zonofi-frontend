@@ -18,7 +18,7 @@ export const ThreadDetailSection = (props: ThreadSectionProps) => {
   const { title, items, showAll, onShowAllToggle, showRemainingText } = props;
 
   const allItemsToShow = useMemo(() => {
-    return showAll || showAll === 'always' ? items : items.slice(0, 5);
+    return showAll || showAll === 'always' ? items : items.slice(0, 7);
   }, [showAll, items]);
 
   const ItemFun = () => {
@@ -59,6 +59,7 @@ export const ThreadDetailSection = (props: ThreadSectionProps) => {
           <TouchableOpacity
             onPress={onShowAllToggle}
             style={globalStyles.flexRow}
+            activeOpacity={0.7}
           >
             <Text style={[...textStyle, globalStyles.mL20]}>
               {Strings.SEE_ALL}

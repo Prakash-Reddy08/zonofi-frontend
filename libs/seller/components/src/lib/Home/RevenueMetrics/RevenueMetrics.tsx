@@ -38,8 +38,10 @@ export const RevenueMetrics: React.FC<any> = () => {
         >
           {fetchRevenueReportResponse?.isLoading ? (
             <Skeleton animation="wave" variant="text" width={100} />
-          ) : (
+          ) : value ? (
             getCalculatedAmount((value / 100)?.toString())
+          ) : (
+            getCalculatedAmount('0')
           )}
         </span>
         <TogglePopUp

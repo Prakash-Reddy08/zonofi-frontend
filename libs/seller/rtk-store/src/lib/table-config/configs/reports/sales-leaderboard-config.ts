@@ -4,6 +4,9 @@ export const salesLeaderboardReportConfig: Record<
   SalesLeaderboardReportColumnKey,
   ColumnConfig
 > = {
+  sNo: {
+    name: 'S.No',
+},
   salespersonName: {
     name: 'Salesperson Name',
   },
@@ -15,6 +18,7 @@ export const salesLeaderboardReportConfig: Record<
   checkIns: {
     name: 'CheckIns',
     sortField: 'checkins',
+    alignment: 'flex-end',
   },
   numberOfOrders: {
     name: 'Number of Orders',

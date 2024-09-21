@@ -41,6 +41,10 @@ import {
   SalesLeaderboardReportResponse,
   SalesLeaderboardReportRequest,
   SalesLeaderboardReportDownloadRequest,
+  InvoiceReportRequest,
+  InvoiceReportResponse,
+  CustomerReportDownloadRequest,
+  ProductReportDownloadRequest,
 } from './model';
 import { mapDataToInputItems } from '../filter';
 
@@ -190,7 +194,7 @@ export const reportsApi = Api.injectEndpoints({
       },
     }),
     topProductsByQuantitySold: builder.mutation<
-      ProductsByQuantitySoldResponse[],
+      ProductsByQuantitySoldResponse,
       ProductsByQuantitySoldRequest
     >({
       query(arg) {
@@ -199,13 +203,10 @@ export const reportsApi = Api.injectEndpoints({
           method: 'POST',
           body: arg,
         };
-      },
-      transformResponse(response: { data: ProductsByQuantitySoldResponse[] }) {
-        return response?.data;
       },
     }),
     bottomProductsByQuantitySold: builder.mutation<
-      ProductsByQuantitySoldResponse[],
+      ProductsByQuantitySoldResponse,
       ProductsByQuantitySoldRequest
     >({
       query(arg) {
@@ -214,9 +215,6 @@ export const reportsApi = Api.injectEndpoints({
           method: 'POST',
           body: arg,
         };
-      },
-      transformResponse(response: { data: ProductsByQuantitySoldResponse[] }) {
-        return response?.data;
       },
     }),
     zoaiReport: builder.mutation<ZoAiReportResponse, ZoAiReportRequest>({
@@ -422,13 +420,43 @@ export const reportsApi = Api.injectEndpoints({
       },
     }),
 
-    customerPerformanceReportDownload: builder.mutation<any, any>({
+    customerPerformanceReportDownload: builder.mutation<
+      any,
+      CustomerReportDownloadRequest
+    >({
       query(arg) {
         return {
           url: '/hub/reports/api/v2/customer-performance-report/download',
           method: 'POST',
           body: arg,
           responseHandler: (response) => response.blob(),
+        };
+      },
+    }),
+
+    productPerformanceReportDownload: builder.mutation<
+      any,
+      ProductReportDownloadRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/product-performance-report/download',
+          method: 'POST',
+          body: arg,
+          responseHandler: (response) => response.blob(),
+        };
+      },
+    }),
+
+    invoiceReport: builder.mutation<
+      InvoiceReportResponse,
+      InvoiceReportRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/recent-invoices',
+          method: 'POST',
+          body: arg,
         };
       },
     }),
@@ -461,4 +489,6 @@ export const {
   useSalesLeaderboardReportMutation,
   useSalesLeaderboardReportDownloadMutation,
   useCustomerPerformanceReportDownloadMutation,
+  useProductPerformanceReportDownloadMutation,
+  useInvoiceReportMutation,
 } = reportsApi;

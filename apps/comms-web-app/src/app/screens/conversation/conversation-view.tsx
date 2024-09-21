@@ -25,6 +25,7 @@ import {
   PaymentActionMessage,
   updateChatActionDrawer,
   getChatActionDrawer,
+  IssueStatus,
 } from '@zonofi/seller-rtk-store';
 import { Conversation } from '@zonofi/chats-web';
 import {
@@ -75,11 +76,11 @@ export const ConversationView: React.FC<ConversationProps> = ({
   const navigate = useNavigate();
   const {
     channelId,
-    isActive,
     sellerWorkspaceId,
     type,
     customerId,
     channelName,
+    issueStatus,
   } = useGetCurrentChannelData();
   const [updateThread] = useUpdateThreadStateMutation();
   const [downloadInvoiceAPI, downloadInvoiceAPIResponse] =
@@ -89,8 +90,11 @@ export const ConversationView: React.FC<ConversationProps> = ({
   const onUpdateThread = () => {
     updateThread({
       sellerWorkspaceId,
-      channelId: channelId,
-      isActive: !isActive,
+      channelId,
+      issueStatus:
+        issueStatus === IssueStatus.CLOSED
+          ? IssueStatus.OPEN
+          : IssueStatus.CLOSED,
     });
   };
 
@@ -302,7 +306,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
         isBackShow={isBackShow}
         headerRightSection={
           type === ChannelTypeEnum.ISSUETHREAD ? (
-            isActive ? (
+            issueStatus !== IssueStatus.CLOSED ? (
               <div className="conversation-pn-header-right-action-button">
                 <span
                   className="button-text"
