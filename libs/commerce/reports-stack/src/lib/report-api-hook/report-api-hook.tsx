@@ -649,6 +649,31 @@ export function useReportsApiHook(
             color: colors.middleGreen.color,
           },
         ];
+      case ReportType.CUSTOMER_PERFORMANCE_REPORT:
+        return [
+          {
+            title: 'Total Pending Invoices',
+            value:
+              customerPerformanceReportResponse?.data?.totalPendingInvoices ??
+              0,
+          },
+          {
+            title: 'Total Pending Invoices Value',
+            value: getFormattedAmount(
+              customerPerformanceReportResponse?.data?.totalPendingInvoicesValue
+                ? Number(
+                    customerPerformanceReportResponse?.data
+                      ?.totalPendingInvoicesValue
+                  ) / 100
+                : 0
+            ),
+          },
+          {
+            title: 'Total Outstanding',
+            value:
+              customerPerformanceReportResponse?.data?.totalOutStanding ?? 0,
+          },
+        ];
       case ReportType.INVOICE_REPORT:
         return [
           {
