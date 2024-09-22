@@ -61,7 +61,7 @@ export const ReportList: React.FC<ReportListProps> = ({
   columnConfig,
   fetchTeamMember,
   setOpenTeamDetailsDrawer,
-  startRecord
+  startRecord,
 }) => {
   const { theme } = useContext(ThemeContext);
   const columns = useReactTableCell(
@@ -148,13 +148,16 @@ export const ReportList: React.FC<ReportListProps> = ({
       // orderValue: '',
       noOfInvoices: item?.totalInvoices ?? '-',
       invoicesValue:
-        getFormattedAmount(Number(item?.totalInvoicesValue)) ?? '-',
+        getFormattedAmount(Number(item?.totalInvoicesValue ?? 0) / 100) ?? '-',
       totalPendingInvoices: item?.totalPendingInvoices ?? '-',
       pendingInvoicesValue:
-        getFormattedAmount(Number(item?.totalPendingInvoicesValue)) ?? '-',
+        getFormattedAmount(
+          Number(item?.totalPendingInvoicesValue ?? 0) / 100
+        ) ?? '-',
       creditLimit: '',
       totalOutstanding:
-        getFormattedAmount(Number(item?.totalOutstandingAmount)) ?? '-',
+        getFormattedAmount(Number(item?.totalOutstandingAmount ?? 0) / 100) ??
+        '-',
       state: item?.state ?? '-',
       district: item?.district ?? '-',
       pincode: item?.pincode ?? '-',
