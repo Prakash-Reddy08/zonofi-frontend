@@ -22,7 +22,7 @@ import {
   SchedulerDrawer,
   ViewScheduler,
 } from '@zonofi/commerce-reports-stack';
-import React, { useContext, useEffect } from 'react';
+import React, { useContext} from 'react';
 import './customer-performance-report-screen.scss';
 import { useCustomerPerformanceReport } from './hooks/useCustomerPerformanceReport';
 
@@ -65,9 +65,6 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
     tableData,
   } = useCustomerPerformanceReport();
 
-  useEffect(() => {
-    setSortBy('totalOrders');
-  }, []);
 
   return (
     <ReportsBaseLayout>

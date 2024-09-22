@@ -86,7 +86,7 @@ export const useOrderDetailsReport = () => {
     toastMsg,
     isSearchShow,
     handleKeyEnter
-  } = useReportCore({ fetchReport });
+  } = useReportCore({ fetchReport, sortBy_: 'orderdate' });
 
   const reportData = {
     reportSearchData: orderReportSearchResponse?.data?.data,
