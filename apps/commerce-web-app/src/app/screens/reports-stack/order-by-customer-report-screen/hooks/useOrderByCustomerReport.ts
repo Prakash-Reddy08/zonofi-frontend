@@ -33,8 +33,7 @@ export const useOrderByCustomerReport = () => {
   const [reportSearchReq, reportSearchResponse] =
     useCustomerCfaReportMutation();
   const [reportEnterhReq, reportEnterResponse] = useCustomerCfaReportMutation();
-
-
+  
   const fetchReport = (type?: string) => {
     const payload = {
         startDate: moment(dateSelectionRange?.startDate)
@@ -88,8 +87,6 @@ export const useOrderByCustomerReport = () => {
     setPageNo,
     openCalender,
     setOpenCalender,
-    sortBy,
-    setSortBy,
     sortDirection,
     setSortDirection,
     setDrawerOpen,
@@ -100,11 +97,13 @@ export const useOrderByCustomerReport = () => {
     selectedSchedule,
     setSuccessModal,
     successModal,
+    sortBy, 
+    setSortBy,
     setToastMsg,
     toastMsg,
     isSearchShow,
     handleKeyEnter,
-  } = useReportCore({fetchReport});
+  } = useReportCore({fetchReport, sortBy_: 'orderdate'});
 
   const reportData = {
     reportSearchData: reportSearchResponse?.data?.data,

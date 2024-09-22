@@ -71,12 +71,12 @@ export const useInvoiceReport = () => {
     setPageNo,
     openCalender,
     setOpenCalender,
-    sortBy,
-    setSortBy,
     sortDirection,
     setSortDirection,
     setDrawerOpen,
     drawerOpen,
+    sortBy, 
+    setSortBy,
     setViewSchedulersDrawerOpen,
     viewSchedulersDrawerOpen,
     setSelectedSchedule,
@@ -86,7 +86,7 @@ export const useInvoiceReport = () => {
     setToastMsg,
     toastMsg,
     handleKeyEnter,
-  } = useReportCore({ fetchReport });
+  } = useReportCore({ fetchReport, sortBy_: 'invoiceDate' });
 
   const reportData = {
     reportSearchData: invoicePerformanceReportSearchAPIResponse?.data?.data,
