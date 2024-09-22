@@ -19,7 +19,7 @@ export const useOrderByCustomerReport = () => {
   const { theme } = useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
   const reportColumnConfig = useAppSelector(
-    getConfigByTableKey('cfaOrderReport')
+    getConfigByTableKey('salesLeaderboardReport')
   );
 
   const [inviteId, setInviteId] = useState('');
