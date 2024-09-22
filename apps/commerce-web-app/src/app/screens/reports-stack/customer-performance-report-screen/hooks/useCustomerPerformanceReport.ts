@@ -10,16 +10,57 @@ import {
   useReportCore,
 } from '@zonofi/commerce-reports-stack';
 import moment from 'moment';
-import { useEffect } from 'react';
 
 export const useCustomerPerformanceReport = () => {
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const searchText = useAppSelector(getSearchKey);
+  const reportColumnConfig = useAppSelector(
+    getConfigByTableKey('customerPerformanceReport')
+  );
+
+  const [customerPerformanceReportAPI, customerPerformanceReportAPIResponse] =
+    useTopCustomersByOrderValueMutation();
+  const [
+    customerPerformanceReportSearchAPI,
+    customerPerformanceReportSearchAPIResponse,
+  ] = useTopCustomersByOrderValueMutation();
+  const [
+    customerPerformanceReportEnterAPI,
+    customerPerformanceReportEnterAPIResponse,
+  ] = useTopCustomersByOrderValueMutation();
+
+  const fetchReport = (type?: string) => {
+    const fetchApi =
+      type === 'search'
+        ? customerPerformanceReportSearchAPI
+        : type === 'enter'
+        ? customerPerformanceReportEnterAPI
+        : customerPerformanceReportAPI;
+
+    const payload = {
+      sellerWorkspaceId: workspaceId,
+      sortDirection: sortDirection,
+      searchKey: searchText,
+      pageNo: pageNo,
+      pageSize: pageSize,
+      ...(type === 'search' || type === 'enter'
+        ? { searchKey: searchText }
+        : {}),
+      startDate: moment(dateSelectionRange?.startDate)
+        .format('YYYY-MM-DD')
+        .toString(),
+      endDate: moment(dateSelectionRange?.endDate)
+        .format('YYYY-MM-DD')
+        .toString(),
+    };
+    fetchApi(payload);
+  };
+
   const {
     dateSelectionRange,
     setDateSelectionRange,
     showSearchedResults,
-    setShowSearchedResults,
     showSearchCard,
-    setShowSearchCard,
     renderSearchCard,
     pageNo,
     pageSize,
@@ -41,24 +82,9 @@ export const useCustomerPerformanceReport = () => {
     successModal,
     setToastMsg,
     toastMsg,
-  } = useReportCore();
-
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const searchText = useAppSelector(getSearchKey);
-  const reportColumnConfig = useAppSelector(
-    getConfigByTableKey('customerPerformanceReport')
-  );
-
-  const [customerPerformanceReportAPI, customerPerformanceReportAPIResponse] =
-    useTopCustomersByOrderValueMutation();
-  const [
-    customerPerformanceReportSearchAPI,
-    customerPerformanceReportSearchAPIResponse,
-  ] = useTopCustomersByOrderValueMutation();
-  const [
-    customerPerformanceReportEnterAPI,
-    customerPerformanceReportEnterAPIResponse,
-  ] = useTopCustomersByOrderValueMutation();
+    handleKeyEnter,
+    isSearchShow,
+  } = useReportCore({ fetchReport,  sortBy_: 'totalOrders'  });
 
   const reportData = {
     reportSearchData: customerPerformanceReportSearchAPIResponse?.data?.data,
@@ -156,62 +182,6 @@ export const useCustomerPerformanceReport = () => {
     isDataLoading: customerPerformanceReportAPIResponse?.isLoading,
   };
 
-  const fetchReport = (type?: string) => {
-    if (type === 'search') {
-      customerPerformanceReportSearchAPI({
-        sellerWorkspaceId: workspaceId,
-        sortDirection: sortDirection,
-        searchKey: searchText,
-        pageNo: pageNo,
-        pageSize: pageSize,
-        startDate: moment(dateSelectionRange?.startDate)
-          .format('YYYY-MM-DD')
-          .toString(),
-        endDate: moment(dateSelectionRange?.endDate)
-          .format('YYYY-MM-DD')
-          .toString(),
-      });
-    } else {
-      customerPerformanceReportAPI({
-        sellerWorkspaceId: workspaceId,
-        sortDirection: sortDirection,
-        pageNo: pageNo,
-        pageSize: pageSize,
-        startDate: moment(dateSelectionRange?.startDate)
-          .format('YYYY-MM-DD')
-          .toString(),
-        endDate: moment(dateSelectionRange?.endDate)
-          .format('YYYY-MM-DD')
-          .toString(),
-      });
-    }
-  };
-
-  const handleKeyEnter = () => {
-    setShowSearchCard(false);
-    setShowSearchedResults(true);
-  };
-
-  useEffect(() => {
-    if (searchText && searchText?.length > 2) {
-      setShowSearchCard(true);
-      fetchReport('search');
-    }
-    if (searchText?.length === 0) {
-      setShowSearchedResults(false);
-    }
-  }, [searchText]);
-
-  useEffect(() => {
-    if (showSearchedResults) {
-      fetchReport('enter');
-    }
-  }, [searchText]);
-
-  useEffect(() => {
-    fetchReport();
-  }, [pageNo, pageSize, sortDirection, JSON.stringify(dateSelectionRange)]);
-
   return {
     dateSelectionRange,
     lastUpdatedAt,
@@ -248,5 +218,6 @@ export const useCustomerPerformanceReport = () => {
     reportData,
     tableData,
     summaryData,
+    isSearchShow,
   };
 };
