@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Scheduler } from '@zonofi/seller-rtk-store';
+import { useEffect, useState } from 'react';
+import { Scheduler, getSearchKey, useAppSelector } from '@zonofi/seller-rtk-store';
 import { ToastType } from '@zonofi/shared';
 import moment from 'moment';
 
@@ -16,17 +16,25 @@ interface ToastMsg {
   title: string;
 }
 
-export const useReportCore = () => {
+interface ReportCoreHookProps {
+  fetchReport: (val: string) => void;
+  sortBy_: string;
+}
+
+
+export const useReportCore = (props: ReportCoreHookProps) => {
+  const { fetchReport, sortBy_ } = props
   const defaultInitialDates = {
     startDate: new Date(moment().subtract(30, 'days').format()),
     endDate: new Date(moment().format('YYYY-MM-DD')),
   };
+  const [sortBy, setSortBy] = useState(sortBy_);
   const [dateSelectionRange, setDateSelectionRange] =
     useState(defaultInitialDates);
-  const [sortBy, setSortBy] = useState('orderdate');
-
+  const searchText = useAppSelector(getSearchKey);
   const [sortDirection, setSortDirection] = useState('DESC');
   const [showSearchCard, setShowSearchCard] = useState(true);
+  const [isSearchShow, setIsSearchShow] = useState(false);
   const [showSearchedResults, setShowSearchedResults] = useState(false);
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(20);
@@ -57,6 +65,33 @@ export const useReportCore = () => {
     return null;
   };
 
+    
+  useEffect(() => {
+    if (searchText && searchText?.length > 2) {
+      setShowSearchCard(true);
+      fetchReport('search');
+    }
+    if (searchText?.length === 0) {
+      setIsSearchShow(false);
+    }
+  }, [searchText]);  
+
+  useEffect(() => {
+    if (showSearchedResults) {
+      fetchReport('enter');
+    }
+  }, [searchText]);
+
+  const handleKeyEnter = () => {
+    setShowSearchCard(false);
+    setShowSearchedResults(true);
+  };
+
+  useEffect(() => {
+    fetchReport('fetch');
+  }, [pageNo, pageSize, sortDirection, JSON.stringify(dateSelectionRange)]);
+
+
   return {
     dateSelectionRange,
     setDateSelectionRange,
@@ -71,8 +106,6 @@ export const useReportCore = () => {
     setShowSearchCard,
     openCalender,
     setOpenCalender,
-    sortBy,
-    setSortBy,
     sortDirection,
     setSortDirection,
     setDrawerOpen,
@@ -85,5 +118,10 @@ export const useReportCore = () => {
     successModal,
     setToastMsg,
     toastMsg,
+    isSearchShow,
+    handleKeyEnter,
+    searchText,
+    setSortBy,
+    sortBy
   };
 };
