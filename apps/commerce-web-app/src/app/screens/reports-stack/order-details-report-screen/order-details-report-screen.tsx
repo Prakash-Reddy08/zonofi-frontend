@@ -9,7 +9,6 @@ import { TableSkeleton, globalStyles } from '@zonofi/shared';
 import {
   ReportHeader,
   ReportsBaseLayout,
-  useReportsDataHook,
   ReportSummaryCard,
   ReportsTableLayout,
   ReportList,
@@ -20,7 +19,8 @@ import {
 } from '@zonofi/commerce-reports-stack';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { SuccessModal } from '@zonofi/commerce-common';
-import './styles.scss';
+import { useOrderDetailsReport } from './hooks/useOrderDetailsReport';
+import './order-details-report-screen.scss';
 
 interface OrderDetailsReportScreenProps {}
 
@@ -47,7 +47,7 @@ export const OrderDetailsReportScreen: React.FC<
     openCalender,
     setOpenCalender,
     filters,
-    listData,
+    tableData,
     sortBy,
     setSortBy,
     sortDirection,
@@ -65,9 +65,7 @@ export const OrderDetailsReportScreen: React.FC<
     setToastMsg,
     toastMsg,
     reportColumnConfig,
-  } = useReportsDataHook({
-    reportType: ReportType.ORDER_REPORT,
-  });
+  } = useOrderDetailsReport();
 
   return (
     <ReportsBaseLayout>
@@ -167,11 +165,11 @@ export const OrderDetailsReportScreen: React.FC<
             <div className="order-report-table-loading-view">
               <TableSkeleton columnCount={5} />
             </div>
-          ) : listData?.length === 0 ? (
+          ) : tableData?.length === 0 ? (
             <EmptyReportScreen />
           ) : (
             <ReportList
-              reportsData={listData ?? []}
+              reportsData={tableData ?? []}
               setSortBy={setSortBy}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
