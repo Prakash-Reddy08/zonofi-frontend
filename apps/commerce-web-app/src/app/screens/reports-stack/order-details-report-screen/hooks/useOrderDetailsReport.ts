@@ -20,7 +20,7 @@ export const useOrderDetailsReport = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchText = useAppSelector(getSearchKey);
   const reportColumnConfig = useAppSelector(
-    getConfigByTableKey('cfaOrderReport')
+    getConfigByTableKey('orderDetailsReport')
   );
   const [orderReportReq, orderReportResponse] = useOrderDetailsReportMutation();
   const [orderReportSearchReq, orderReportSearchResponse] =
