@@ -3,8 +3,7 @@ import {
   getConfigByTableKey,
   getWorkspaceId,
   useAppSelector,
-  useLazyGetChannelMembersSentInviteQuery,
-  useSalesLeaderboardReportMutation,
+  useSalesTeamCheckinReportMutation,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, colors } from '@zonofi/shared';
 import {
@@ -12,28 +11,24 @@ import {
   useReportCore,
 } from '@zonofi/commerce-reports-stack';
 import moment from 'moment';
-import React, { useContext, useState } from 'react';
+import React, { useContext } from 'react';
 import _ from 'lodash';
 
 export const useSalesTeamCheckinReport = () => {
   const { theme } = useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
   const reportColumnConfig = useAppSelector(
-    getConfigByTableKey('salesLeaderboardReport')
+    getConfigByTableKey('salesTeamCheckInReport')
   );
 
-  const [inviteId, setInviteId] = useState('');
-  const [salesLeaderboardReq, salesLeaderboardResponse] =
-    useSalesLeaderboardReportMutation();
-  const [salesLeaderboardSearchReq, salesLeaderboardSearchResponse] =
-    useSalesLeaderboardReportMutation();
-  const [salesLeaderboardEnterReq, salesLeaderboardEnterResponse] =
-    useSalesLeaderboardReportMutation();
-  const [fetchTeamMembers, teamMemberResponse] =
-    useLazyGetChannelMembersSentInviteQuery();
-  const [openTeamDetailsDrawer, setOpenTeamDetailsDrawer] =
-    useState<boolean>(false);
-  const [selectedTab, setSelectedTab] = useState(0);
+  const [salesTeamCheckinReportReq, salesTeamCheckinReportResponse] =
+    useSalesTeamCheckinReportMutation();
+  const [
+    salesTeamCheckinReportSearchReq,
+    salesTeamCheckinReportSearchResponse,
+  ] = useSalesTeamCheckinReportMutation();
+  const [salesTeamCheckinReportEnterReq, salesTeamCheckinReportEnterResponse] =
+    useSalesTeamCheckinReportMutation();
 
   const fetchReport = (type?: string) => {
     const payload = {
@@ -46,8 +41,9 @@ export const useSalesTeamCheckinReport = () => {
       sellerWorkspaceId: workspaceId,
       pageSize: pageSize,
       pageNo: pageNo,
+      filters: [],
       ...(type === 'search' || type === 'enter'
-        ? { searchKeyword: searchText }
+        ? { searchKey: searchText }
         : {}),
       orderBy: [
         {
@@ -58,16 +54,12 @@ export const useSalesTeamCheckinReport = () => {
     };
     const apiRequest =
       type === 'search'
-        ? salesLeaderboardSearchReq
+        ? salesTeamCheckinReportSearchReq
         : type === 'enter'
-        ? salesLeaderboardEnterReq
-        : salesLeaderboardReq;
+        ? salesTeamCheckinReportEnterReq
+        : salesTeamCheckinReportReq;
     apiRequest && apiRequest(payload);
   };
-
-  React.useEffect(() => {
-    setSortBy('date');
-  }, []);
 
   const {
     dateSelectionRange,
@@ -98,27 +90,12 @@ export const useSalesTeamCheckinReport = () => {
     isSearchShow,
     handleKeyEnter,
     searchText,
-  } = useReportCore({ fetchReport, sortBy_: 'date' });
-
-  const fetchTeamMember = (inviteId: string) => {
-    setInviteId(inviteId);
-    fetchTeamMembers({
-      workspaceId,
-      includeInactive: true,
-      includePendingInvites: true,
-      includeTeamCustomersMapping: true,
-    });
-  };
-
-  const teamMember = React.useMemo(
-    () => teamMemberResponse?.data?.find((x) => x?.id === inviteId),
-    [teamMemberResponse]
-  );
+  } = useReportCore({ fetchReport, sortBy_: 'visiteddate' });
 
   const reportData = {
-    reportSearchData: salesLeaderboardSearchResponse?.data?.data,
-    reportEnterData: salesLeaderboardEnterResponse?.data?.data,
-    reportsData: salesLeaderboardResponse?.data?.data,
+    reportSearchData: salesTeamCheckinReportSearchResponse?.data?.data,
+    reportEnterData: salesTeamCheckinReportEnterResponse?.data?.data,
+    reportsData: salesTeamCheckinReportResponse?.data?.data,
   };
 
   const tableData = showSearchedResults
@@ -127,81 +104,97 @@ export const useSalesTeamCheckinReport = () => {
 
   const summaryData = [
     {
-      title: 'Total Salespersons',
-      value: Number(salesLeaderboardResponse?.data?.totalSalesPersons) ?? 0,
+      title: 'Total Check-ins',
+      value: Number(salesTeamCheckinReportResponse?.data?.totalCheckIns) ?? 0,
     },
     {
-      title: 'Total Customers',
-      value: Number(salesLeaderboardResponse?.data?.totalCustomers) ?? 0,
+      title: 'Total orders',
+      value: Number(salesTeamCheckinReportResponse?.data?.totalOrders) ?? 0,
     },
     {
-      title: 'Total Orders',
-      value: Number(salesLeaderboardResponse?.data?.totalOrders) ?? 0,
+      title: 'Total payments Collected',
+      value:
+        Number(salesTeamCheckinReportResponse?.data?.totalPaymentCollected) ??
+        0,
     },
     {
-      title: 'Total Order Value',
+      title: 'Total Payment collected value',
       value: reportSummaryCurrencyValue(
-        salesLeaderboardResponse?.data?.totalOrderValue
-          ? Number(salesLeaderboardResponse?.data?.totalOrderValue) / 100
+        salesTeamCheckinReportResponse?.data?.totalPaymentCollectedValue
+          ? Number(
+              salesTeamCheckinReportResponse?.data?.totalPaymentCollectedValue
+            ) / 100
           : 0,
-        'Total Order Value'
+        'Total Payment collected value'
       ),
     },
     {
       title: 'Total Payments Collected',
-      value: Number(salesLeaderboardResponse?.data?.totalPaymentCollected) ?? 0,
+      value:
+        Number(salesTeamCheckinReportResponse?.data?.totalPaymentCollected) ??
+        0,
     },
   ];
 
   const summaryFooterData = [
     {
-      title: 'Total Payments Collected by UPI',
-      value:
-        Number(salesLeaderboardResponse?.data?.totalPaymentCollectedByUpi) ?? 0,
+      title: 'Total Number of Orders',
+      value: Number(salesTeamCheckinReportResponse?.data?.totalOrders) ?? 0,
     },
     {
-      title: 'Total Payments Collected by Cash',
+      title: 'Total Number of Payments',
+      value: Number(salesTeamCheckinReportResponse?.data?.totalPayments) ?? 0,
+    },
+    {
+      title: 'Total Payments Collected',
       value:
-        Number(salesLeaderboardResponse?.data?.totalPaymentCollectedByCash) ??
+        Number(salesTeamCheckinReportResponse?.data?.totalPaymentCollected) ??
         0,
     },
     {
-      title: 'Total Payments Collected by Cheque',
+      title: 'By UPI',
       value:
-        Number(salesLeaderboardResponse?.data?.totalPaymentCollectedByCheque) ??
-        0,
-    },
-    {
-      title: 'Total Order Value',
-      value: getFormattedAmount(
-        salesLeaderboardResponse?.data?.totalOrderValue
-          ? Number(salesLeaderboardResponse?.data?.totalOrderValue) / 100
-          : 0
-      ),
+        Number(
+          salesTeamCheckinReportResponse?.data?.totalPaymentCollectedByUpi
+        ) ?? 0,
       color: colors.middleGreen.color,
+    },
+    {
+      title: 'By Cash',
+      value:
+        Number(
+          salesTeamCheckinReportResponse?.data?.totalPaymentCollectedByCash
+        ) ?? 0,
+    },
+    {
+      title: 'By Cheque',
+      value:
+        Number(
+          salesTeamCheckinReportResponse?.data?.totalPaymentCollectedByCheque
+        ) ?? 0,
     },
   ];
 
-  const lastUpdatedAt = salesLeaderboardResponse?.data?.updatedAt;
+  const lastUpdatedAt = salesTeamCheckinReportResponse?.data?.updatedAt;
 
   const reportId = '';
 
   const onEnterPagination = {
-    startRecord: salesLeaderboardEnterResponse?.data?.startRecord ?? 0,
-    endRecord: salesLeaderboardEnterResponse?.data?.endRecord ?? 20,
-    totalRecords: salesLeaderboardEnterResponse?.data?.totalRecords ?? 0,
+    startRecord: salesTeamCheckinReportEnterResponse?.data?.startRecord ?? 0,
+    endRecord: salesTeamCheckinReportEnterResponse?.data?.endRecord ?? 20,
+    totalRecords: salesTeamCheckinReportEnterResponse?.data?.totalRecords ?? 0,
   };
 
   const pagination = {
-    startRecord: salesLeaderboardResponse?.data?.startRecord ?? 0,
-    endRecord: salesLeaderboardResponse?.data?.endRecord ?? 20,
-    totalRecords: salesLeaderboardResponse?.data?.totalRecords ?? 0,
+    startRecord: salesTeamCheckinReportResponse?.data?.startRecord ?? 0,
+    endRecord: salesTeamCheckinReportResponse?.data?.endRecord ?? 20,
+    totalRecords: salesTeamCheckinReportResponse?.data?.totalRecords ?? 0,
   };
 
   const isReportFetching = {
-    isSearchLoading: salesLeaderboardSearchResponse?.isLoading,
-    isEnterLoading: salesLeaderboardEnterResponse?.isLoading,
-    isDataLoading: salesLeaderboardResponse?.isLoading,
+    isSearchLoading: salesTeamCheckinReportSearchResponse?.isLoading,
+    isEnterLoading: salesTeamCheckinReportEnterResponse?.isLoading,
+    isDataLoading: salesTeamCheckinReportResponse?.isLoading,
   };
 
   return {
@@ -241,12 +234,6 @@ export const useSalesTeamCheckinReport = () => {
     toastMsg,
     reportColumnConfig,
     summaryFooterData,
-    fetchTeamMember,
-    teamMember,
-    setOpenTeamDetailsDrawer,
-    openTeamDetailsDrawer,
-    setSelectedTab,
-    selectedTab,
     theme,
     isSearchShow,
   };

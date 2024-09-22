@@ -18,6 +18,7 @@ export const PRINCIPAL_COMMERCE_APP_ROUTES = {
   CUSTOMER_PERFORMACE_REPORTS: '/admin/customer-performance-reports',
   PRODUCT_PERFORMACE_REPORTS: '/admin/product-performance-reports',
   INVOICE_REPORTS: '/admin/invoice-reports',
+  SALES_TEAM_CHECKIN_REPORTS: '/admin/sales-team-checkin-reports',
   // INVOICES_LIST: '/admin/sales/invoices',
   TRACK_PO_LIST: '/admin/sales/track-po',
 

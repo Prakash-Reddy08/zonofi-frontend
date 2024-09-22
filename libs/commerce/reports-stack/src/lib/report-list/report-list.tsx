@@ -144,7 +144,7 @@ export const ReportList: React.FC<ReportListProps> = ({
       paymentsCollectedByCash: item?.paymentCollectedByCash ?? '-',
       paymentsCollectedByCheque: item?.paymentCollectedByCheque ?? '-',
       // sNo: '',
-      noOfOrders: item?.totalOrders ?? '-',
+      noOfOrders: item?.totalOrders ?? item?.noOfOrders ?? '-',
       // orderValue: '',
       noOfInvoices: item?.totalInvoices ?? '-',
       invoicesValue:
@@ -197,6 +197,8 @@ export const ReportList: React.FC<ReportListProps> = ({
       amountPaid: item?.amountPaid
         ? getFormattedAmount(Number(item?.amountPaid) / 100)
         : '-',
+      checkInDate: item?.checkInDate ?? '-',
+      paymentCollectedValue: item?.paymentCollected ?? '-',
     }));
   };
 

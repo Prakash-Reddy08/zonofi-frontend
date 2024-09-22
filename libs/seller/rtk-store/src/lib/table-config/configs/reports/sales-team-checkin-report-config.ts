@@ -1,0 +1,44 @@
+import { ColumnConfig, SalesTeamCheckInReportColumnKey } from '../../model';
+
+export const salesTeamCheckInReportConfig: Record<
+  SalesTeamCheckInReportColumnKey,
+  ColumnConfig
+> = {
+  sNo: {
+    name: 'S.No',
+},
+  checkInDate: {
+    name: 'Check In Date:',
+    sortField: 'visiteddate',
+  },
+   customerName: {
+    name: 'Customer Name',
+  },
+  noOfOrders: {
+    name: 'No Of Orders',
+    sortField: 'noOfOrders',
+    alignment: 'flex-end',
+  },
+  totalPaymentsCollected: {
+    name: 'Total Payments Collected',
+    sortField: 'paymentCollected',
+    alignment: 'flex-end',
+  },
+  paymentCollectedValue: {
+    name: 'Payment Collected Value',
+    alignment: 'flex-end',
+  },
+  paymentsCollectedByUPI: {
+    name: 'Payments Collected By UPI',
+    sortField: 'totalValue',
+    alignment: 'flex-end',
+  },
+  paymentsCollectedByCash: {
+    name: 'Payments collected by Cash',
+    alignment: 'flex-end',
+  },
+  paymentsCollectedByCheque: {
+    name: 'Payments Collected by Cheque',
+    alignment: 'flex-end',
+  },
+};

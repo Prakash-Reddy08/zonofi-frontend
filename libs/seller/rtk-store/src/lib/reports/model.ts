@@ -765,3 +765,49 @@ export interface ProductPerformanceReportFilterRequest {
   };
   filterScreen: FilterScreenEnum;
 }
+
+export interface salesTeamCheckReport {
+  updatedAt: string;
+  checkInDate: string;
+  salesTeamMemberId: string;
+  salesPersonsName: string;
+  customerName: string;
+  checkins: string;
+  noOfOrders: string;
+  paymentCollected: null;
+  paymentCollectedByUpi: null;
+  paymentCollectedByCash: null;
+  paymentCollectedByCheque: null;
+}
+
+export interface salesTeamCheckinReportResponse {
+  data: salesTeamCheckReport[];
+  totalCheckIns: number;
+  totalOrders: number;
+  totalPayments: number;
+  totalPaymentCollected: number;
+  totalPaymentCollectedValue: number;
+  totalPaymentCollectedByUpi: number;
+  totalPaymentCollectedByCash: number;
+  totalPaymentCollectedByCheque: number;
+  totalRecords: number;
+  startRecord: number;
+  endRecord: number;
+  updatedAt: string;
+}
+export interface salesTeamCheckinReportRequest {
+  startDate: string;
+  endDate: string;
+  sellerWorkspaceId: string;
+  pageSize: number;
+  pageNo: number;
+  searchKey?: string;
+  orderBy: {
+      column: string;
+      order: string;
+  }[];
+  filters: {
+      customerIds?: string[];
+      teamMemberIds?: string[];
+  }[];
+}

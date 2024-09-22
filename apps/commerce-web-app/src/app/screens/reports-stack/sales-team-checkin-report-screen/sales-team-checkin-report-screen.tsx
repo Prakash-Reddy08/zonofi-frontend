@@ -24,7 +24,6 @@ import {
 import { SHARED_SVGS } from '@zonofi/shared';
 import { SuccessModal } from '@zonofi/commerce-common';
 import './sales-team-checkin-report-screen.scss';
-import { TeamMemberDetailsDrawer } from '@zonofi/seller-components';
 import { useSalesTeamCheckinReport } from './hooks/useSalesTeamCheckinReport';
 
 interface SalesTeamCheckinReportScreenProps {}
@@ -70,12 +69,6 @@ export const SalesTeamCheckinReportScreen: React.FC<
     toastMsg,
     reportColumnConfig,
     summaryFooterData,
-    fetchTeamMember,
-    teamMember,
-    setOpenTeamDetailsDrawer,
-    openTeamDetailsDrawer,
-    setSelectedTab,
-    selectedTab,
   } =  useSalesTeamCheckinReport();
 
   return (
@@ -84,7 +77,7 @@ export const SalesTeamCheckinReportScreen: React.FC<
         dateSelectionRange={{ dateSelectionRange, setDateSelectionRange }}
         lastUpdateAt={lastUpdatedAt ?? '-'}
         reportType={ReportType.SALES_LEADERBOARD_REPORT}
-        reportHeadingLabel={'Sales Team Analysis'}
+        reportHeadingLabel={'Sales Team checkin'}
         sortBy={sortBy}
         sortDirection={sortDirection}
         pageSize={pageSize}
@@ -184,8 +177,6 @@ export const SalesTeamCheckinReportScreen: React.FC<
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
               columnConfig={reportColumnConfig}
-              fetchTeamMember={fetchTeamMember}
-              setOpenTeamDetailsDrawer={setOpenTeamDetailsDrawer}
               startRecord={pagination?.startRecord}
             />
           )}
@@ -198,7 +189,7 @@ export const SalesTeamCheckinReportScreen: React.FC<
           setDrawerOpen={setDrawerOpen}
           drawerOpen={drawerOpen}
           reportType={ReportType.SALES_LEADERBOARD_REPORT}
-          reportHeadingLabel={'Sales Team Analysis'}
+          reportHeadingLabel={'Sales Team Checkin'}
           reportId={reportId}
           selectedSchedule={selectedSchedule}
           setViewSchedulersDrawerOpen={setViewSchedulersDrawerOpen}
@@ -213,7 +204,7 @@ export const SalesTeamCheckinReportScreen: React.FC<
           setCreateScheduleDrawerOpen={setDrawerOpen}
           setSelectedSchedule={setSelectedSchedule}
           setSuccessModal={setSuccessModal}
-          reportHeadingLabel={'Sales Team Analysis'}
+          reportHeadingLabel={'Sales Team Checkin'}
           toastData={() => (
             <Toast
               open={toastMsg.toast}
@@ -256,32 +247,6 @@ export const SalesTeamCheckinReportScreen: React.FC<
             setSuccessModal({ ...successModal, open: false });
           }}
         />
-        {teamMember && (
-          <TeamMemberDetailsDrawer
-            open={openTeamDetailsDrawer}
-            setToastMessage={(toastObj) => {
-              setToastMsg({
-                toast: true,
-                toastType: toastObj?.title,
-                msg: toastObj?.message ?? '',
-                title: toastObj?.title,
-              });
-            }}
-            setToast={(val) => {
-              setToastMsg({
-                ...toastMsg,
-                toast: val,
-              });
-            }}
-            actionType={''}
-            onClose={() => {
-              setOpenTeamDetailsDrawer(false);
-            }}
-            teamMember={teamMember}
-            selectedTab={selectedTab}
-            setSelectedTab={setSelectedTab}
-          />
-        )}
       </ReportsTableLayout>
     </ReportsBaseLayout>
   );
