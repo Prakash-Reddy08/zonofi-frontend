@@ -946,6 +946,17 @@ export type SalesLeaderboardReportColumnKey =
   | 'paymentsCollectedByCash'
   | 'paymentsCollectedByCheque';
 
+export type SalesTeamCheckInReportColumnKey = 
+  | 'sNo'
+  | 'checkInDate'
+  | 'customerName'
+  | 'noOfOrders'
+  | 'totalPaymentsCollected'
+  | 'paymentCollectedValue'
+  | 'paymentsCollectedByUPI'
+  | 'paymentsCollectedByCash'
+  | 'paymentsCollectedByCheque'
+
 export type CustomerReportsColumnKey = PrincipalReportsColumnKey;
 
 export type InvoiceReportColumnKey = 
@@ -1196,7 +1207,8 @@ export type TableKey =
   | 'salesLeaderboardReport'
   | 'customerPerformanceReport'
   | 'productPerformanceReport'
-  | 'invoiceReport';
+  | 'invoiceReport'
+  | 'salesTeamCheckInReport';
 
 export type BankAccountColumnKey =
   | 'bankName'
