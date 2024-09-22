@@ -106,12 +106,6 @@ const AppNavigator: React.FC = () => {
     return window.matchMedia('(max-width: 767px)').matches;
   };
 
-  if (isMobileDevice()) {
-    console.log('You are on a mobile device.');
-  } else {
-    console.log('You are not on a mobile device.');
-  }
-
   const shouldCommerceAppBeRendered = determineShouldCommerceAppBeRendered(
     loggedInUserType,
     location
@@ -250,8 +244,6 @@ const AppNavigator: React.FC = () => {
       />
     );
   }
-
-  console.log(isMobileDevice(), 'isMobileDevice');
 
   // if (isMobileDevice()) {
   //   return <MobileWarningScreen />;
