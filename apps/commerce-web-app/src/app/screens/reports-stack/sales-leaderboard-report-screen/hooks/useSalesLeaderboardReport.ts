@@ -65,6 +65,10 @@ export const useOrderByCustomerReport = () => {
     apiRequest && apiRequest(payload);
   };
 
+  React.useEffect(() => {
+    setSortBy('date');
+  }, []);
+
   const {
     dateSelectionRange,
     setDateSelectionRange,
@@ -94,7 +98,7 @@ export const useOrderByCustomerReport = () => {
     isSearchShow,
     handleKeyEnter,
     searchText,
-  } = useReportCore({ fetchReport });
+  } = useReportCore({ fetchReport, sortBy_: 'date' });
 
   const fetchTeamMember = (inviteId: string) => {
     setInviteId(inviteId);

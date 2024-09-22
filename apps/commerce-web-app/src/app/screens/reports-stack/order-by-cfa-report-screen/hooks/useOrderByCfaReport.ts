@@ -85,10 +85,10 @@ export const useOrderByCfaReport = () => {
     pageSize,
     onSelectPage,
     setPageNo,
+    sortBy, 
+    setSortBy,
     openCalender,
     setOpenCalender,
-    sortBy,
-    setSortBy,
     sortDirection,
     setSortDirection,
     setDrawerOpen,
@@ -103,7 +103,7 @@ export const useOrderByCfaReport = () => {
     toastMsg,
     isSearchShow,
     handleKeyEnter,
-  } = useReportCore({fetchReport});
+  } = useReportCore({fetchReport, sortBy_: 'orderdate'});
 
   const reportData = {
     reportSearchData: reportSearchResponse?.data?.data,

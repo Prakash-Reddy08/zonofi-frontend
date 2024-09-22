@@ -17,19 +17,20 @@ interface ToastMsg {
 }
 
 interface ReportCoreHookProps {
-  fetchReport: (val: string) => void
+  fetchReport: (val: string) => void;
+  sortBy_: string;
 }
 
 
 export const useReportCore = (props: ReportCoreHookProps) => {
-  const { fetchReport } = props
+  const { fetchReport, sortBy_ } = props
   const defaultInitialDates = {
     startDate: new Date(moment().subtract(30, 'days').format()),
     endDate: new Date(moment().format('YYYY-MM-DD')),
   };
+  const [sortBy, setSortBy] = useState(sortBy_);
   const [dateSelectionRange, setDateSelectionRange] =
     useState(defaultInitialDates);
-  const [sortBy, setSortBy] = useState('orderdate');
   const searchText = useAppSelector(getSearchKey);
   const [sortDirection, setSortDirection] = useState('DESC');
   const [showSearchCard, setShowSearchCard] = useState(true);
@@ -105,8 +106,6 @@ export const useReportCore = (props: ReportCoreHookProps) => {
     setShowSearchCard,
     openCalender,
     setOpenCalender,
-    sortBy,
-    setSortBy,
     sortDirection,
     setSortDirection,
     setDrawerOpen,
@@ -121,6 +120,8 @@ export const useReportCore = (props: ReportCoreHookProps) => {
     toastMsg,
     isSearchShow,
     handleKeyEnter,
-    searchText
+    searchText,
+    setSortBy,
+    sortBy
   };
 };
