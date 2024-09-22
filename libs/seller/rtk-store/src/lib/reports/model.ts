@@ -1,3 +1,4 @@
+import { FilterScreenEnum } from '../filter';
 import { OrderStatusEnum } from '../helpers';
 
 export interface ReportsLoginResponse {
@@ -141,7 +142,7 @@ export interface CustomersByOrderValueRequest {
   sortDirection?: string;
   cfaId?: string;
 
-  searchKey?: '';
+  searchKey?: string;
   filters?: {
     state?: [];
     district?: [];
@@ -189,16 +190,42 @@ export interface ProductsByQuantitySoldRequest {
   pageSize: number;
   sortDirection: string;
   cfaId?: string;
+  searchKey?: string;
+  filters?: {
+    category: string[];
+    division: any[];
+  };
+  orderBy?: {
+    column: string;
+    order: string;
+  }[];
 }
 
 export interface ProductsByQuantitySoldResponse {
+  data: ProductsByQuantitySoldResponseData[];
+  totalSKUs: number;
+  totalOrders: number;
+  totalQuantitySold: number;
+  totalSalesValue: number;
+  averageSellingPrice: number;
+  totalRecords: number;
+  startRecord: number;
+  endRecord: number;
+  updatedAt: string;
+}
+
+export interface ProductsByQuantitySoldResponseData {
   sku: string;
-  asp: string;
   sellerworkspaceid: string;
   productname: string;
   maximumprice: string;
   minimumprice: string;
+  Category: string;
+  Division: any;
   quantity: string;
+  asp: string;
+  totalOrders: string;
+  totalValue: string;
 }
 
 export interface ReceivedOrdersReportRequest {
@@ -633,4 +660,106 @@ export interface SalesLeaderboardReportDownloadRequest {
   filters: {
     range: number;
   }[];
+}
+
+export interface InvoiceReport {
+  qty: any;
+  customerName: string;
+  docNumber: string;
+  invoiceId: string;
+  status: string;
+  invoiceDate: string;
+  totalValue: string;
+  inviteId: string;
+  sellerWorkspaceId: string;
+  dueDate: string;
+  orderNumber: string;
+  orderValue: string;
+  numberOfSKUs: number;
+  dispatchDocNumber: string;
+  dispatchDate: string;
+  paymentId: string;
+  amountPaid: string;
+}
+
+export interface InvoiceReportResponse {
+  data: InvoiceReport[];
+  totalInvoicesIssued: number;
+  totalInvoiceValue: number;
+  numberOfPaidInvoices: number;
+  numberOfUnpaidInvoices: number;
+  totalOutstandingAmount: number;
+  totalAmountPaid: number;
+  totalNumberOfSKUsAcrossAllOrders: number;
+  totalOverdueInvoices: number;
+  averageInvoiceValue: number;
+  totalRecords: number;
+  startRecord: number;
+  endRecord: number;
+  updatedAt: string;
+}
+export interface InvoiceReportRequest {
+  startDate: string;
+  endDate: string;
+  pageNo: number;
+  pageSize: number;
+  sellerWorkspaceId: string;
+  cfaId?: string;
+  customerId?: string;
+  searchKey?: string;
+  filters?: {
+    customerName: never[];
+    invoiceStatus: never[];
+    orderNumber: never[];
+    dueDate: never[];
+    dispatchDate: never[];
+    paymentStatus: never[];
+  };
+  orderBy?: {
+    column: string;
+    order: string;
+    totalInvoicesIssued: number;
+    totalInvoiceValue: number;
+    numberOfPaidInvoices: number;
+    numberOfUnpaidInvoices: number;
+    totalOutstandingAmount: number;
+    totalAmountPaid: number;
+    totalNumberOfSKUsAcrossAllOrders: number;
+  }[];
+}
+
+export interface CustomerReportDownloadRequest {
+  endDate?: string;
+  startDate?: string;
+  sellerWorkspaceId?: string;
+  orderBy?: {
+    column?: string;
+    order?: string;
+  }[];
+  filters?: {
+    range: number;
+  }[];
+}
+
+export interface ProductReportDownloadRequest {
+  endDate?: string;
+  startDate?: string;
+  sellerWorkspaceId?: string;
+  orderBy?: {
+    column?: string;
+    order?: string;
+  }[];
+  filters?: {
+    range?: number;
+  }[];
+}
+
+export interface ProductPerformanceReportFilterRequest {
+  body: {
+    startDate: string;
+    endDate: string;
+    sellerWorkspaceId: string;
+    cfaId?: string;
+  };
+  filterScreen: FilterScreenEnum;
 }

@@ -659,6 +659,7 @@ export type ThreadsStackParamList = {
   MmemberViewInfoScreen: {
     data: RouteDataType;
   };
+  CustomerDetailsScreen: undefined;
 };
 
 /**

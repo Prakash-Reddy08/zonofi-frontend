@@ -1,31 +1,41 @@
-import React from 'react';
-import { SuccessModal } from '@zonofi/commerce-common';
+import React, { useContext } from 'react';
 import {
   AppliedSmartFilterView,
   CustomHeader,
   Toast,
 } from '@zonofi/seller-design-system';
 import { dispatch, updateSearchKey } from '@zonofi/seller-rtk-store';
-import { SHARED_SVGS, TableSkeleton, globalStyles } from '@zonofi/shared';
+import {
+  CustomScrollFooter,
+  TableSkeleton,
+  ThemeContext,
+  globalStyles,
+} from '@zonofi/shared';
 import {
   ReportHeader,
-  ReportList,
-  ReportSummaryCard,
-  ReportType,
   ReportsBaseLayout,
+  useReportsDataHook,
+  ReportSummaryCard,
   ReportsTableLayout,
+  ReportList,
   SchedulerDrawer,
   ViewScheduler,
-  useReportsDataHook,
-} from 'commerce/reports-stack';
+  ReportType,
+  EmptyReportScreen,
+} from '@zonofi/commerce-reports-stack';
+import { SHARED_SVGS } from '@zonofi/shared';
+import { SuccessModal } from '@zonofi/commerce-common';
+import './invoice-report-screen.scss';
+import { useInvoiceReport } from './hooks/useInvoiceReport';
 
-export const ProductPerformaceReportScreen: React.FC = () => {
+export const InvoiceReportScreen: React.FC = () => {
+  const { theme } = useContext(ThemeContext);
   const {
     dateSelectionRange,
     lastUpdatedAt,
     summaryData,
     setDateSelectionRange,
-    isSearchShow,
+    showSearchedResults,
     onEnterPagination,
     pagination,
     pageNo,
@@ -39,15 +49,13 @@ export const ProductPerformaceReportScreen: React.FC = () => {
     isReportFetching,
     openCalender,
     setOpenCalender,
-    filters,
-    listData,
+    tableData,
     sortBy,
     setSortBy,
     sortDirection,
     setSortDirection,
     setDrawerOpen,
     drawerOpen,
-    theme,
     reportId,
     setViewSchedulersDrawerOpen,
     viewSchedulersDrawerOpen,
@@ -58,16 +66,19 @@ export const ProductPerformaceReportScreen: React.FC = () => {
     setToastMsg,
     toastMsg,
     reportColumnConfig,
-  } = useReportsDataHook({
-    reportType: ReportType.PRODUCT_PERFORMANCE_REPORT,
-  });
+    summaryFooterData,
+  } = useInvoiceReport();
+
   return (
     <ReportsBaseLayout>
       <ReportHeader
         dateSelectionRange={{ dateSelectionRange, setDateSelectionRange }}
         lastUpdateAt={lastUpdatedAt ?? '-'}
-        reportType={ReportType.PRODUCT_PERFORMANCE_REPORT}
-        reportHeadingLabel={'Product Analysis Report'}
+        reportType={ReportType.INVOICE_REPORT}
+        reportHeadingLabel={'Invoice Report'}
+        sortBy={sortBy}
+        sortDirection={sortDirection}
+        pageSize={pageSize}
         calendar={{
           dateSelectionRange: dateSelectionRange,
           setDateSelectionRange: setDateSelectionRange,
@@ -79,29 +90,29 @@ export const ProductPerformaceReportScreen: React.FC = () => {
         style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
       >
         {summaryData?.map((data) => (
-          <ReportSummaryCard summaryData={data} />
+          <ReportSummaryCard summaryData={data} isShowPercentage={false} />
         ))}
       </div>
       <ReportsTableLayout>
-        <div className="order-report-custom-header">
+        <div className="invoice-report-custom-header">
           <CustomHeader
             left={[]}
             right={['search', 'filter', 'scheduler', 'break', 'pagination']}
             pagination={{
-              startRecord: isSearchShow
+              startRecord: showSearchedResults
                 ? onEnterPagination?.startRecord
                 : pagination?.startRecord ?? 0,
-              endRecord: isSearchShow
+              endRecord: showSearchedResults
                 ? onEnterPagination?.endRecord
                 : pagination?.endRecord ?? 0,
-              totalRecords: isSearchShow
+              totalRecords: showSearchedResults
                 ? onEnterPagination?.totalRecords
                 : pagination?.totalRecords ?? 0,
               setPageNo: setPageNo,
               pageNo: pageNo ?? 1,
               lastPage:
                 Math.ceil(
-                  isSearchShow
+                  showSearchedResults
                     ? onEnterPagination?.totalRecords
                     : pagination?.totalRecords / pageSize
                 ) ?? 20,
@@ -119,9 +130,9 @@ export const ProductPerformaceReportScreen: React.FC = () => {
               searchData: reportData?.reportSearchData ?? [],
               isLoading: isReportFetching?.isSearchLoading,
               onCancelSearch: () => dispatch(updateSearchKey('')),
-              placeholderText: 'Search by Product Title, SKU Code',
+              placeholderText: 'Search by Sales Person Name',
             }}
-            filter={{ listInputItemOptions: filters }}
+            filter={{ listInputItemOptions: [] }}
             calendar={{
               dateSelectionRange: dateSelectionRange,
               setDateSelectionRange: setDateSelectionRange,
@@ -150,42 +161,49 @@ export const ProductPerformaceReportScreen: React.FC = () => {
             ],
           }}
         />
-        <div className="order-report-table-view">
+        <div className="invoice-report-table-view">
           {isReportFetching?.isDataLoading ||
           isReportFetching?.isEnterLoading ? (
-            <div className="order-report-table-loading-view">
+            <div className="invoice-report-table-loading-view">
               <TableSkeleton columnCount={5} />
             </div>
+          ) : tableData?.length === 0 ? (
+            <EmptyReportScreen />
           ) : (
             <ReportList
-              reportsData={listData ?? []}
+              reportsData={tableData ?? []}
               setSortBy={setSortBy}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
               columnConfig={reportColumnConfig}
+              startRecord={pagination?.startRecord}
             />
           )}
         </div>
+        {tableData && tableData?.length > 0 && (
+          <CustomScrollFooter content={summaryFooterData} />
+        )}
+
         <SchedulerDrawer
           setDrawerOpen={setDrawerOpen}
           drawerOpen={drawerOpen}
-          reportType={ReportType.PRODUCT_PERFORMANCE_REPORT}
+          reportType={ReportType.INVOICE_REPORT}
+          reportHeadingLabel={'Invoice Report'}
           reportId={reportId}
           selectedSchedule={selectedSchedule}
           setViewSchedulersDrawerOpen={setViewSchedulersDrawerOpen}
           setSuccessModal={setSuccessModal}
           setToastMsg={setToastMsg}
-          reportHeadingLabel={'Product Analysis Report'}
         />
         <ViewScheduler
           setDrawerOpen={setViewSchedulersDrawerOpen}
           drawerOpen={viewSchedulersDrawerOpen}
-          reportType={ReportType.PRODUCT_PERFORMANCE_REPORT}
+          reportType={ReportType.INVOICE_REPORT}
           reportId={reportId}
           setCreateScheduleDrawerOpen={setDrawerOpen}
           setSelectedSchedule={setSelectedSchedule}
           setSuccessModal={setSuccessModal}
-          reportHeadingLabel={'Product Analysis Report'}
+          reportHeadingLabel={'Invoice Report'}
           toastData={() => (
             <Toast
               open={toastMsg.toast}
@@ -205,10 +223,20 @@ export const ProductPerformaceReportScreen: React.FC = () => {
           }}
           successMessage={
             <>
-              <span className="order-report-success-msg-heading">
+              <span
+                className="invoice-report-success-msg-heading"
+                style={{
+                  ...theme.fontConfig.semiBold,
+                }}
+              >
                 {successModal.heading}
               </span>
-              <span className="order-report-success-msg-descreption">
+              <span
+                style={{
+                  ...theme.fontConfig.regular,
+                }}
+                className="invoice-report-success-msg-descreption"
+              >
                 {successModal.successMsg}
               </span>
             </>

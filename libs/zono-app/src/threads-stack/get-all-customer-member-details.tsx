@@ -4,7 +4,7 @@ import { Strings } from '../constants';
 import { colors } from '../styles';
 import { AdminType, InviteUserType } from '../types';
 
-interface ContactDetail {
+interface CustomerMemeberDetail {
   leftIcon: React.ReactNode;
   textColor?: string;
   descText: string;
@@ -13,25 +13,25 @@ interface ContactDetail {
   onPress: () => void;
 }
 
-interface GenerateContactDetailsProps {
+interface GenerateCustomerMemeberDetailsProps {
   channelRole: string;
   onAddMembers: () => void;
-  customerObj: ContactDetail[];
-  customerTeamObj: ContactDetail[];
-  teamMemberObj: ContactDetail[];
-  companyTeamMembersObj: ContactDetail[];
+  customerList: CustomerMemeberDetail[];
+  customerTeamList: CustomerMemeberDetail[];
+  teamMemberList: CustomerMemeberDetail[];
+  companyTeamMembersList: CustomerMemeberDetail[];
   onInviteMembers: () => void;
 }
 
-export const generateContactDetails = ({
+export const generateCustomerMemeberDetails = ({
   channelRole,
   onAddMembers,
-  customerObj,
-  customerTeamObj,
-  teamMemberObj,
-  companyTeamMembersObj,
+  customerList,
+  customerTeamList,
+  teamMemberList,
+  companyTeamMembersList,
   onInviteMembers,
-}: GenerateContactDetailsProps) => {
+}: GenerateCustomerMemeberDetailsProps) => {
   let contactDetails = [];
 
   const loggedInUserType = useGetLoggedInUserType();
@@ -77,17 +77,17 @@ export const generateContactDetails = ({
         showRightIcon: false,
         onPress: onInviteMembers,
       },
-      ...customerObj,
-      ...customerTeamObj,
-      ...teamMemberObj,
-      ...companyTeamMembersObj,
+      ...customerList,
+      ...customerTeamList,
+      ...teamMemberList,
+      ...companyTeamMembersList,
     ];
   } else {
     contactDetails = [
-      ...customerObj,
-      ...customerTeamObj,
-      ...teamMemberObj,
-      ...companyTeamMembersObj,
+      ...customerList,
+      ...customerTeamList,
+      ...teamMemberList,
+      ...companyTeamMembersList,
     ];
   }
 

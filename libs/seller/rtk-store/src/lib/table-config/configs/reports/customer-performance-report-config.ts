@@ -4,9 +4,9 @@ export const CustomerPerformanceReportConfig: Record<
   CustomerPerformanceReportColumnKey,
   ColumnConfig
 > = {
-  // sNo: {
-  //   name: 'S.NO',
-  // },
+  sNo: {
+    name: 'S.NO',
+  },
   customerName: {
     name: 'Customer Name',
   },
