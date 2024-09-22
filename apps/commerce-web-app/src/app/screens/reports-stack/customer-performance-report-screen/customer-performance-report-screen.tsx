@@ -21,7 +21,6 @@ import {
   ReportsTableLayout,
   SchedulerDrawer,
   ViewScheduler,
-  useReportsDataHook,
 } from '@zonofi/commerce-reports-stack';
 import React, { useContext, useEffect } from 'react';
 import './customer-performance-report-screen.scss';
@@ -46,7 +45,6 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
     isReportFetching,
     openCalender,
     setOpenCalender,
-    sortBy,
     setSortBy,
     sortDirection,
     setSortDirection,

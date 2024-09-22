@@ -4,7 +4,7 @@ import './styles.scss';
 interface SummaryData {
   title: string;
   value: any;
-  percentage: number;
+  percentage?: number;
 }
 
 interface ReportSummaryCardProps {
@@ -18,7 +18,7 @@ export const ReportSummaryCard: React.FC<ReportSummaryCardProps> = ({
 }) => {
   const { theme } = useContext(ThemeContext);
 
-  const isAbs = summaryData?.percentage < 0;
+  const isAbs = summaryData?.percentage ? summaryData?.percentage < 0 : false;
   return (
     <div className="order-card">
       <span
@@ -54,8 +54,11 @@ export const ReportSummaryCard: React.FC<ReportSummaryCardProps> = ({
             >
               {' '}
               {Math.abs(
-                Math.round((summaryData?.percentage + Number.EPSILON) * 100) /
-                  100
+                Math.round(
+                  (summaryData?.percentage
+                    ? summaryData?.percentage
+                    : 0 + Number.EPSILON) * 100
+                ) / 100
               )}
               {'% '}
             </span>

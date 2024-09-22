@@ -375,9 +375,11 @@ export interface CustomerCfaReportRequest {
   sortBy?: string;
   sortDirection?: string;
   pageSize?: number;
-  cfaIds?: string[];
-  customerIds?: string[];
-  slot?: string;
+  filters?: {
+    cfaIds?: string[];
+    customerIds?: string[];
+    slot?: string;
+  }
   searchKey?: string;
   dispatchFilters?: boolean;
 }
@@ -521,8 +523,6 @@ export interface OrderDetailsReportRequest {
   sellerWorkspaceId: string;
   endDate: string;
   startDate: string;
-  pageNumber?: number;
-  sortBy?: string;
   sortDirection?: string;
   pageSize: number;
   pageNo: number;
@@ -563,7 +563,7 @@ export interface OrderDetailsReportData {
 }
 
 export interface OrderDetailsReportResponse {
-  data: OrderDetailsReportData;
+  data: OrderDetailsReportData[];
   totalSkus: number;
   totalCfas: number;
   totalCustomers: number;
@@ -631,7 +631,7 @@ export interface SalesLeaderboardReportRequest {
     column: string;
     order: string;
   }[];
-  searchKeyword: string;
+  searchKeyword?: string;
 }
 
 export interface SalesLeaderboardReportResponse {
