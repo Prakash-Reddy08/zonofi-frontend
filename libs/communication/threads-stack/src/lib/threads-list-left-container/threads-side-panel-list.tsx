@@ -115,11 +115,11 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
   };
 
   const dataToDisplay = useMemo(() => {
-    if (isArchivedShow) {
-      return threadData?.filter((x) => x.issueStatus === IssueStatus.CLOSED);
-    }
     if (selectedIds?.filter((i) => i !== 'all')?.length > 0) {
       return filteredThreadData;
+    }
+    if (isArchivedShow) {
+      return threadData?.filter((x) => x.issueStatus === IssueStatus.CLOSED);
     }
     return threadData;
   }, [selectedIds, threadData, isArchivedShow, filteredThreadData]);
@@ -148,6 +148,8 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
   useEffect(() => {
     fetchChannelDetails();
   }, [currentChannelId]);
+
+  console.log('dataToDisplay: ', dataToDisplay);
 
   return (
     <List

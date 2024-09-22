@@ -406,7 +406,8 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 0 },
     shadowRadius: 20,
     paddingVertical: 15,
-    height: 534,
+    minHeight: 300,
+    maxHeight: 550,
   },
   flexRow: {
     display: 'flex',
