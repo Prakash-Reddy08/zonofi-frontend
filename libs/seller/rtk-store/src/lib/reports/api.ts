@@ -463,6 +463,19 @@ export const reportsApi = Api.injectEndpoints({
       },
     }),
 
+    salesTeamCheckinReport: builder.mutation<
+    InvoiceReportResponse,
+    InvoiceReportRequest
+  >({
+    query(arg) {
+      return {
+        url: '/hub/reports/api/v2/recent-invoices',
+        method: 'POST',
+        body: arg,
+      };
+    },
+  }),
+
     productPerformanceReportFilter: builder.mutation<
       any,
       ProductPerformanceReportFilterRequest
@@ -475,6 +488,7 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
+
   }),
 });
 
