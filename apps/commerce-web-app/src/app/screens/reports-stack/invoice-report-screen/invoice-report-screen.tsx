@@ -14,7 +14,6 @@ import {
 import {
   ReportHeader,
   ReportsBaseLayout,
-  useReportsDataHook,
   ReportSummaryCard,
   ReportsTableLayout,
   ReportList,

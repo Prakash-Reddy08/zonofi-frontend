@@ -12,16 +12,58 @@ import {
   useReportCore,
 } from '@zonofi/commerce-reports-stack';
 import moment from 'moment';
-import { useContext, useEffect } from 'react';
+import { useContext } from 'react';
 
 export const useInvoiceReport = () => {
+  const { theme } = useContext(ThemeContext);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const searchText = useAppSelector(getSearchKey);
+  const reportColumnConfig = useAppSelector(
+    getConfigByTableKey('invoiceReport')
+  );
+
+  const [invoicePerformanceReportAPI, invoicePerformanceReportAPIResponse] =
+    useInvoiceReportMutation();
+  const [
+    invoicePerformanceReportSearchAPI,
+    invoicePerformanceReportSearchAPIResponse,
+  ] = useInvoiceReportMutation();
+  const [
+    invoicePerformanceReportEnterAPI,
+    invoicePerformanceReportEnterAPIResponse,
+  ] = useInvoiceReportMutation();
+
+  const fetchReport = (type?: string) => {
+    const fetchApi =
+      type === 'search'
+        ? invoicePerformanceReportSearchAPI
+        : type === 'enter'
+        ? invoicePerformanceReportEnterAPI
+        : invoicePerformanceReportAPI;
+    const payload = {
+      sellerWorkspaceId: workspaceId,
+      searchKey: searchText,
+      pageNo: pageNo,
+      pageSize: pageSize,
+      startDate: moment(dateSelectionRange?.startDate)
+        .format('YYYY-MM-DD')
+        .toString(),
+      endDate: moment(dateSelectionRange?.endDate)
+        .format('YYYY-MM-DD')
+        .toString(),
+      ...(type === 'search' || type === 'enter'
+        ? { searchKey: searchText }
+        : {}),
+      orderBy: [],
+    };
+    fetchApi(payload);
+  };
+
   const {
     dateSelectionRange,
     setDateSelectionRange,
     showSearchedResults,
-    setShowSearchedResults,
     showSearchCard,
-    setShowSearchCard,
     renderSearchCard,
     pageNo,
     pageSize,
@@ -43,25 +85,8 @@ export const useInvoiceReport = () => {
     successModal,
     setToastMsg,
     toastMsg,
-  } = useReportCore();
-
-  const { theme } = useContext(ThemeContext);
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const searchText = useAppSelector(getSearchKey);
-  const reportColumnConfig = useAppSelector(
-    getConfigByTableKey('invoiceReport')
-  );
-
-  const [invoicePerformanceReportAPI, invoicePerformanceReportAPIResponse] =
-    useInvoiceReportMutation();
-  const [
-    invoicePerformanceReportSearchAPI,
-    invoicePerformanceReportSearchAPIResponse,
-  ] = useInvoiceReportMutation();
-  const [
-    invoicePerformanceReportEnterAPI,
-    invoicePerformanceReportEnterAPIResponse,
-  ] = useInvoiceReportMutation();
+    handleKeyEnter,
+  } = useReportCore({ fetchReport });
 
   const reportData = {
     reportSearchData: invoicePerformanceReportSearchAPIResponse?.data?.data,
@@ -176,62 +201,6 @@ export const useInvoiceReport = () => {
     isEnterLoading: invoicePerformanceReportEnterAPIResponse?.isLoading,
     isDataLoading: invoicePerformanceReportAPIResponse?.isLoading,
   };
-
-  const fetchReport = (type?: string) => {
-    if (type === 'search') {
-      invoicePerformanceReportSearchAPI({
-        sellerWorkspaceId: workspaceId,
-        searchKey: searchText,
-        pageNo: pageNo,
-        pageSize: pageSize,
-        startDate: moment(dateSelectionRange?.startDate)
-          .format('YYYY-MM-DD')
-          .toString(),
-        endDate: moment(dateSelectionRange?.endDate)
-          .format('YYYY-MM-DD')
-          .toString(),
-        orderBy: [],
-      });
-    } else {
-      invoicePerformanceReportAPI({
-        sellerWorkspaceId: workspaceId,
-        pageNo: pageNo,
-        pageSize: pageSize,
-        startDate: moment(dateSelectionRange?.startDate)
-          .format('YYYY-MM-DD')
-          .toString(),
-        endDate: moment(dateSelectionRange?.endDate)
-          .format('YYYY-MM-DD')
-          .toString(),
-        orderBy: [],
-      });
-    }
-  };
-
-  const handleKeyEnter = () => {
-    setShowSearchCard(false);
-    setShowSearchedResults(true);
-  };
-
-  useEffect(() => {
-    if (searchText && searchText?.length > 2) {
-      setShowSearchCard(true);
-      fetchReport('search');
-    }
-    if (searchText?.length === 0) {
-      setShowSearchedResults(false);
-    }
-  }, [searchText]);
-
-  useEffect(() => {
-    if (showSearchedResults) {
-      fetchReport('enter');
-    }
-  }, [searchText]);
-
-  useEffect(() => {
-    fetchReport();
-  }, [pageNo, pageSize, sortDirection, JSON.stringify(dateSelectionRange)]);
 
   return {
     dateSelectionRange,
