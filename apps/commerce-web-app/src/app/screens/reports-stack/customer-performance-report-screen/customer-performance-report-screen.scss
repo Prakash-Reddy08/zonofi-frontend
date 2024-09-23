@@ -3,15 +3,15 @@
 }
 
 .customer-performance-report-table-view {
-  height: 100vh;
-  overflow: auto;
+  display: flex;
+  flex: 1;
   position: relative;
   z-index: -1;
 }
 
 .customer-performance-report-table-loading-view {
-  height: 100vh;
   display: flex;
+  flex: 1;
 }
 
 .customer-performance-report-success-msg-heading {

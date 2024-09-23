@@ -45,6 +45,7 @@ import {
   InvoiceReportResponse,
   CustomerReportDownloadRequest,
   ProductReportDownloadRequest,
+  ProductPerformanceReportFilterRequest,
 } from './model';
 import { mapDataToInputItems } from '../filter';
 
@@ -460,6 +461,19 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
+
+    productPerformanceReportFilter: builder.mutation<
+      any,
+      ProductPerformanceReportFilterRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/product-performance-report/filter',
+          method: 'POST',
+          body: arg?.body,
+        };
+      },
+    }),
   }),
 });
 
@@ -491,4 +505,5 @@ export const {
   useCustomerPerformanceReportDownloadMutation,
   useProductPerformanceReportDownloadMutation,
   useInvoiceReportMutation,
+  useProductPerformanceReportFilterMutation,
 } = reportsApi;
