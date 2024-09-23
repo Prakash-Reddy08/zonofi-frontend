@@ -42,7 +42,7 @@ export const ReportHeaderDateDropdown: React.FC = () => {
         (item) =>
           item?.dateTime?.startDate === startDate &&
           item?.dateTime?.endDate === endDate
-      )?.[0] || ReportsDateDefaultOptionsArray?.[3]
+      )?.[0] || ReportsDateDefaultOptionsArray?.[5]
     );
   };
 
@@ -58,13 +58,6 @@ export const ReportHeaderDateDropdown: React.FC = () => {
         screen: EpochScreenType.REPORT,
       })
     );
-  };
-
-  const onOpenWeekDropDown = () => {
-    setOpenDateSelectedDropdown(!openDateSelectedDropdown);
-    if (selectedDate.label === DateFilter.CUSTOM_DATE) {
-      setSelectedDate(ReportsDateDefaultOptionsArray[3]);
-    }
   };
 
   const onSelectDateRangeFromDropdown = (data: SelectedDate) => {
@@ -90,7 +83,7 @@ export const ReportHeaderDateDropdown: React.FC = () => {
         <div
           className="report-drop-down"
           style={{ width: 226 }}
-          onClick={onOpenWeekDropDown}
+          onClick={() => setOpenDateSelectedDropdown(!openDateSelectedDropdown)}
         >
           <span
             style={{
