@@ -1,9 +1,7 @@
-import React, { useContext, useMemo, useState } from 'react';
-import { Autocomplete, SelectChangeEvent, TextField } from '@mui/material';
+import React, { useContext, useMemo } from 'react';
+import { Autocomplete, TextField } from '@mui/material';
 import { CustomerFormDetails } from '@zonofi/seller-rtk-store';
 import {
-  AvatarNameStatus,
-  LoadingSpinner,
   ThemeContext,
   colors,
 } from '@zonofi/shared';

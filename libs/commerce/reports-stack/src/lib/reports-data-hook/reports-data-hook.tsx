@@ -17,7 +17,7 @@ import _ from 'lodash';
 import moment from 'moment';
 import * as React from 'react';
 import { useState, useEffect } from 'react';
-import ReportSearchCard from '../report-search-card/reports-search-card';
+import { ReportSearchCard } from '../report-search-card/reports-search-card';
 import { useReportsApiHook } from '../report-api-hook/report-api-hook';
 import { ReportType } from '../../model';
 
@@ -179,7 +179,6 @@ export function useReportsDataHook(
   );
 
    
-
   const {
     reportApiRequest,
     reportData,
@@ -194,7 +193,6 @@ export function useReportsDataHook(
   } = useReportsApiHook({ reportType });
 
   const additionalPayloadParams = {
-    isSeller: reportType === ReportType.CFA_ORDER_REPORT ? true : false,
     ...(reportType === ReportType.CFA_ORDER_REPORT
       ? { cfaIds: getSelectedIds(ListInputItemOptions.cfaReports) }
       : { inviteIds: getSelectedIds(ListInputItemOptions.cfaCustomers) }),
@@ -211,7 +209,7 @@ export function useReportsDataHook(
       sellerWorkspaceId: workSpaceId,
       pageSize: pageSize,
       pageNo: pageNo,
-
+      ...(reportType === ReportType.CFA_ORDER_REPORT ? {  isSeller: true} : {}),
       dispatchFilters:
         _.isEmpty(getSelectedIds(ListInputItemOptions.tags)) &&
         _.isEmpty(getSelectedIds(ListInputItemOptions.cfaCustomers)),
@@ -224,7 +222,9 @@ export function useReportsDataHook(
           order: sortDirection,
         },
       ],
-      ...(additionalPayloadParams ? { ...additionalPayloadParams } : {}),
+      filters: {
+        ...(additionalPayloadParams ? { ...additionalPayloadParams } : {}),
+      },
       slot:
         getSelectedIds(ListInputItemOptions.tags)[0] === '1'
           ? '12am to 1pm'

@@ -9,7 +9,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   AvatarNameStatus,
-  LoadingSpinner,
   ThemeContext,
   colors,
 } from '@zonofi/shared';

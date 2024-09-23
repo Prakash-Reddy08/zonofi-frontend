@@ -15,9 +15,10 @@ import {
   SchedulerDrawer,
   ViewScheduler,
   ReportType,
-} from 'commerce/reports-stack';
+  EmptyReportScreen,
+} from '@zonofi/commerce-reports-stack';
 import { SuccessModal } from '@zonofi/commerce-common';
-import '../order-details-report-screen/styles.scss';
+import './styles.scss';
 
 import React from 'react';
 
@@ -74,7 +75,7 @@ export const OrderByCFAReportScreen: React.FC<
         dateSelectionRange={{ dateSelectionRange, setDateSelectionRange }}
         lastUpdateAt={lastUpdatedAt ?? '-'}
         reportType={ReportType.CFA_ORDER_REPORT}
-        reportHeadingLabel={'Replenishment'}
+        reportHeadingLabel={'Supply Tracker'}
         calendar={{
           dateSelectionRange: dateSelectionRange,
           setDateSelectionRange: setDateSelectionRange,
@@ -90,7 +91,7 @@ export const OrderByCFAReportScreen: React.FC<
         ))}
       </div>
       <ReportsTableLayout>
-        <div className="order-report-custom-header">
+        <div className="order-by-cfa-report-custom-header">
           <CustomHeader
             left={[]}
             right={['search', 'filter', 'scheduler', 'break', 'pagination']}
@@ -151,12 +152,14 @@ export const OrderByCFAReportScreen: React.FC<
             ],
           }}
         />
-        <div className="order-report-table-view">
+        <div className="order-by-cfa-report-table-view">
           {isReportFetching?.isDataLoading ||
           isReportFetching?.isEnterLoading ? (
-            <div className="order-report-table-loading-view">
+            <div className="order-by-cfa-report-table-loading-view">
               <TableSkeleton columnCount={5} />
             </div>
+          ) : listData?.length === 0 ? (
+            <EmptyReportScreen />
           ) : (
             <ReportList
               reportsData={listData ?? []}
@@ -164,6 +167,7 @@ export const OrderByCFAReportScreen: React.FC<
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
               columnConfig={reportColumnConfig}
+              startRecord={pagination?.startRecord}
             />
           )}
         </div>
@@ -176,7 +180,7 @@ export const OrderByCFAReportScreen: React.FC<
           setViewSchedulersDrawerOpen={setViewSchedulersDrawerOpen}
           setSuccessModal={setSuccessModal}
           setToastMsg={setToastMsg}
-          reportHeadingLabel={'Replenishment'}
+          reportHeadingLabel={'Supply Tracker'}
         />
         <ViewScheduler
           setDrawerOpen={setViewSchedulersDrawerOpen}
@@ -186,7 +190,7 @@ export const OrderByCFAReportScreen: React.FC<
           setCreateScheduleDrawerOpen={setDrawerOpen}
           setSelectedSchedule={setSelectedSchedule}
           setSuccessModal={setSuccessModal}
-          reportHeadingLabel={'Replenishment'}
+          reportHeadingLabel={'Supply Tracker'}
           toastData={() => (
             <Toast
               open={toastMsg.toast}
@@ -206,10 +210,10 @@ export const OrderByCFAReportScreen: React.FC<
           }}
           successMessage={
             <>
-              <span className="order-report-success-msg-heading">
+              <span className="order-by-cfa-report-success-msg-heading">
                 {successModal.heading}
               </span>
-              <span className="order-report-success-msg-descreption">
+              <span className="order-by-cfa-report-success-msg-descreption">
                 {successModal.successMsg}
               </span>
             </>

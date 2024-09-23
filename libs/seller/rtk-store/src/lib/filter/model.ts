@@ -164,3 +164,7 @@ export enum RecentSearchTypes {
   TAGS = 'tags',
   PAYMENT = 'payment',
 }
+
+export enum FilterScreenEnum {
+  PRODUCT_PERFORMANCE_REPORTS = 'PRODUCT_PERFORMANCE_REPORTS',
+}

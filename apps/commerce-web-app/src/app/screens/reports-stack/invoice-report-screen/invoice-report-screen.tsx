@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import {
   AppliedSmartFilterView,
   CustomHeader,
@@ -8,6 +8,7 @@ import { dispatch, updateSearchKey } from '@zonofi/seller-rtk-store';
 import {
   CustomScrollFooter,
   TableSkeleton,
+  ThemeContext,
   globalStyles,
 } from '@zonofi/shared';
 import {
@@ -20,22 +21,21 @@ import {
   SchedulerDrawer,
   ViewScheduler,
   ReportType,
-} from 'commerce/reports-stack';
+  EmptyReportScreen,
+} from '@zonofi/commerce-reports-stack';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { SuccessModal } from '@zonofi/commerce-common';
-import '../order-details-report-screen/styles.scss';
+import './invoice-report-screen.scss';
+import { useInvoiceReport } from './hooks/useInvoiceReport';
 
-interface InvoiceReportScreenProps {}
-
-export const InvoiceReportScreen: React.FC<
-   InvoiceReportScreenProps
-> = () => {
+export const InvoiceReportScreen: React.FC = () => {
+  const { theme } = useContext(ThemeContext);
   const {
     dateSelectionRange,
     lastUpdatedAt,
     summaryData,
     setDateSelectionRange,
-    isSearchShow,
+    showSearchedResults,
     onEnterPagination,
     pagination,
     pageNo,
@@ -49,15 +49,13 @@ export const InvoiceReportScreen: React.FC<
     isReportFetching,
     openCalender,
     setOpenCalender,
-    filters,
-    listData,
+    tableData,
     sortBy,
     setSortBy,
     sortDirection,
     setSortDirection,
     setDrawerOpen,
     drawerOpen,
-    theme,
     reportId,
     setViewSchedulersDrawerOpen,
     viewSchedulersDrawerOpen,
@@ -69,11 +67,7 @@ export const InvoiceReportScreen: React.FC<
     toastMsg,
     reportColumnConfig,
     summaryFooterData,
-  } = useReportsDataHook({
-    reportType: ReportType.INVOICE_REPORT,
-  });
-
-  // console.log('teamMember', teamMember)
+  } = useInvoiceReport();
 
   return (
     <ReportsBaseLayout>
@@ -100,25 +94,25 @@ export const InvoiceReportScreen: React.FC<
         ))}
       </div>
       <ReportsTableLayout>
-        <div className="order-report-custom-header">
+        <div className="invoice-report-custom-header">
           <CustomHeader
             left={[]}
             right={['search', 'filter', 'scheduler', 'break', 'pagination']}
             pagination={{
-              startRecord: isSearchShow
+              startRecord: showSearchedResults
                 ? onEnterPagination?.startRecord
                 : pagination?.startRecord ?? 0,
-              endRecord: isSearchShow
+              endRecord: showSearchedResults
                 ? onEnterPagination?.endRecord
                 : pagination?.endRecord ?? 0,
-              totalRecords: isSearchShow
+              totalRecords: showSearchedResults
                 ? onEnterPagination?.totalRecords
                 : pagination?.totalRecords ?? 0,
               setPageNo: setPageNo,
               pageNo: pageNo ?? 1,
               lastPage:
                 Math.ceil(
-                  isSearchShow
+                  showSearchedResults
                     ? onEnterPagination?.totalRecords
                     : pagination?.totalRecords / pageSize
                 ) ?? 20,
@@ -138,7 +132,7 @@ export const InvoiceReportScreen: React.FC<
               onCancelSearch: () => dispatch(updateSearchKey('')),
               placeholderText: 'Search by Sales Person Name',
             }}
-            filter={{ listInputItemOptions: filters }}
+            filter={{ listInputItemOptions: [] }}
             calendar={{
               dateSelectionRange: dateSelectionRange,
               setDateSelectionRange: setDateSelectionRange,
@@ -167,23 +161,26 @@ export const InvoiceReportScreen: React.FC<
             ],
           }}
         />
-        <div className="order-report-table-view">
+        <div className="invoice-report-table-view">
           {isReportFetching?.isDataLoading ||
           isReportFetching?.isEnterLoading ? (
-            <div className="order-report-table-loading-view">
+            <div className="invoice-report-table-loading-view">
               <TableSkeleton columnCount={5} />
             </div>
+          ) : tableData?.length === 0 ? (
+            <EmptyReportScreen />
           ) : (
             <ReportList
-              reportsData={listData ?? []}
+              reportsData={tableData ?? []}
               setSortBy={setSortBy}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
               columnConfig={reportColumnConfig}
+              startRecord={pagination?.startRecord}
             />
           )}
         </div>
-        {listData && listData?.length > 0 && (
+        {tableData && tableData?.length > 0 && (
           <CustomScrollFooter content={summaryFooterData} />
         )}
 
@@ -227,7 +224,7 @@ export const InvoiceReportScreen: React.FC<
           successMessage={
             <>
               <span
-                className="order-report-success-msg-heading"
+                className="invoice-report-success-msg-heading"
                 style={{
                   ...theme.fontConfig.semiBold,
                 }}
@@ -238,7 +235,7 @@ export const InvoiceReportScreen: React.FC<
                 style={{
                   ...theme.fontConfig.regular,
                 }}
-                className="order-report-success-msg-descreption"
+                className="invoice-report-success-msg-descreption"
               >
                 {successModal.successMsg}
               </span>

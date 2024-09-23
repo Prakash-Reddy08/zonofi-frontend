@@ -13,6 +13,7 @@ import moment from 'moment';
 import { useReportDownloadHook } from '../report-download-hook/report-download-hook';
 import './styles.scss';
 import { ReportType } from '../../model';
+import { isEmpty } from 'lodash';
 
 interface ReportHeaderProps {
   dateSelectionRange: DateSelectionRange;
@@ -121,6 +122,8 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
     color: '#091E42',
   };
 
+  console.log('lastUpdateAt: ', lastUpdateAt);
+
   return (
     <div className="header">
       <span
@@ -142,9 +145,11 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
             ...globalStyles.font12,
           }}
         >
-          {`Last updated at ${moment(lastUpdateAt?.split('.')?.[0]).format(
-            'Do MMM, YYYY hh:mm:ss a'
-          )}`}
+          {!isEmpty(lastUpdateAt)
+            ? `Last updated at ${moment(lastUpdateAt?.split('.')?.[0]).format(
+                'Do MMM, YYYY hh:mm:ss a'
+              )}`
+            : ''}
         </div>
         {renderDropDown({
           open: openWeekList,
