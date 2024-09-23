@@ -15,7 +15,7 @@ import moment from 'moment';
 import React, { useContext, useState } from 'react';
 import _ from 'lodash';
 
-export const useOrderByCustomerReport = () => {
+export const useSalesLeaderboardReport = () => {
   const { theme } = useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
   const reportColumnConfig = useAppSelector(
@@ -98,7 +98,7 @@ export const useOrderByCustomerReport = () => {
     isSearchShow,
     handleKeyEnter,
     searchText,
-  } = useReportCore({ fetchReport, sortBy_: 'date' });
+  } = useReportCore({ fetchReport, initialSortValue: 'date' });
 
   const fetchTeamMember = (inviteId: string) => {
     setInviteId(inviteId);

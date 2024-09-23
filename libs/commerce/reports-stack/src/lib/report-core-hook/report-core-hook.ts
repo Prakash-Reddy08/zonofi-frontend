@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Scheduler, getSearchKey, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  Scheduler,
+  getSearchKey,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { ToastType } from '@zonofi/shared';
 import moment from 'moment';
 
@@ -18,17 +22,18 @@ interface ToastMsg {
 
 interface ReportCoreHookProps {
   fetchReport: (val: string) => void;
-  sortBy_: string;
+  initialSortValue: string;
 }
 
-
-export const useReportCore = (props: ReportCoreHookProps) => {
-  const { fetchReport, sortBy_ } = props
+export const useReportCore = ({
+  fetchReport,
+  initialSortValue,
+}: ReportCoreHookProps) => {
   const defaultInitialDates = {
     startDate: new Date(moment().subtract(30, 'days').format()),
     endDate: new Date(moment().format('YYYY-MM-DD')),
   };
-  const [sortBy, setSortBy] = useState(sortBy_);
+  const [sortBy, setSortBy] = useState(initialSortValue);
   const [dateSelectionRange, setDateSelectionRange] =
     useState(defaultInitialDates);
   const searchText = useAppSelector(getSearchKey);
@@ -65,7 +70,6 @@ export const useReportCore = (props: ReportCoreHookProps) => {
     return null;
   };
 
-    
   useEffect(() => {
     if (searchText && searchText?.length > 2) {
       setShowSearchCard(true);
@@ -74,7 +78,7 @@ export const useReportCore = (props: ReportCoreHookProps) => {
     if (searchText?.length === 0) {
       setIsSearchShow(false);
     }
-  }, [searchText]);  
+  }, [searchText]);
 
   useEffect(() => {
     if (showSearchedResults) {
@@ -90,7 +94,6 @@ export const useReportCore = (props: ReportCoreHookProps) => {
   useEffect(() => {
     fetchReport('fetch');
   }, [pageNo, pageSize, sortDirection, JSON.stringify(dateSelectionRange)]);
-
 
   return {
     dateSelectionRange,
@@ -122,6 +125,6 @@ export const useReportCore = (props: ReportCoreHookProps) => {
     handleKeyEnter,
     searchText,
     setSortBy,
-    sortBy
+    sortBy,
   };
 };
