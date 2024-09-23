@@ -8,16 +8,17 @@ import { SHARED_SVGS, TableSkeleton, globalStyles } from '@zonofi/shared';
 import {
   ReportHeader,
   ReportsBaseLayout,
-  useReportsDataHook,
   ReportSummaryCard,
   ReportsTableLayout,
   ReportList,
   SchedulerDrawer,
   ViewScheduler,
   ReportType,
-} from 'commerce/reports-stack';
+  EmptyReportScreen,
+} from '@zonofi/commerce-reports-stack';
 import { SuccessModal } from '@zonofi/commerce-common';
-import './styles.scss'
+import './order-by-cfa-report-screen.scss';
+import { useOrderByCfaReport } from './hooks/useOrderByCfaReport';
 
 import React from 'react';
 
@@ -46,8 +47,7 @@ export const OrderByCFAReportScreen: React.FC<
     openCalender,
     setOpenCalender,
     filters,
-    listData,
-    sortBy,
+    tableData,
     setSortBy,
     sortDirection,
     setSortDirection,
@@ -64,9 +64,7 @@ export const OrderByCFAReportScreen: React.FC<
     setToastMsg,
     toastMsg,
     reportColumnConfig,
-  } = useReportsDataHook({
-    reportType: ReportType.CFA_ORDER_REPORT,
-  });
+  } = useOrderByCfaReport();
 
   return (
     <ReportsBaseLayout>
@@ -74,7 +72,7 @@ export const OrderByCFAReportScreen: React.FC<
         dateSelectionRange={{ dateSelectionRange, setDateSelectionRange }}
         lastUpdateAt={lastUpdatedAt ?? '-'}
         reportType={ReportType.CFA_ORDER_REPORT}
-        reportHeadingLabel={'Replenishment'}
+        reportHeadingLabel={'Supply Tracker'}
         calendar={{
           dateSelectionRange: dateSelectionRange,
           setDateSelectionRange: setDateSelectionRange,
@@ -157,9 +155,11 @@ export const OrderByCFAReportScreen: React.FC<
             <div className="order-by-cfa-report-table-loading-view">
               <TableSkeleton columnCount={5} />
             </div>
+          ) : tableData?.length === 0 ? (
+            <EmptyReportScreen />
           ) : (
             <ReportList
-              reportsData={listData ?? []}
+              reportsData={tableData ?? []}
               setSortBy={setSortBy}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
@@ -177,7 +177,7 @@ export const OrderByCFAReportScreen: React.FC<
           setViewSchedulersDrawerOpen={setViewSchedulersDrawerOpen}
           setSuccessModal={setSuccessModal}
           setToastMsg={setToastMsg}
-          reportHeadingLabel={'Replenishment'}
+          reportHeadingLabel={'Supply Tracker'}
         />
         <ViewScheduler
           setDrawerOpen={setViewSchedulersDrawerOpen}
@@ -187,7 +187,7 @@ export const OrderByCFAReportScreen: React.FC<
           setCreateScheduleDrawerOpen={setDrawerOpen}
           setSelectedSchedule={setSelectedSchedule}
           setSuccessModal={setSuccessModal}
-          reportHeadingLabel={'Replenishment'}
+          reportHeadingLabel={'Supply Tracker'}
           toastData={() => (
             <Toast
               open={toastMsg.toast}

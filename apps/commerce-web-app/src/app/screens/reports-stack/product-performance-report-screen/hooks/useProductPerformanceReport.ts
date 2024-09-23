@@ -1,25 +1,71 @@
 import {
+  FilterScreenEnum,
   getConfigByTableKey,
   getSearchKey,
   getWorkspaceId,
   useAppSelector,
+  useProductPerformanceReportFilterMutation,
   useTopProductsByQuantitySoldMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   reportSummaryCurrencyValue,
   useReportCore,
-} from 'commerce/reports-stack';
+} from '@zonofi/commerce-reports-stack';
 import moment from 'moment';
 import { useEffect } from 'react';
 
 export const useProductPerformanceReport = () => {
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const searchText = useAppSelector(getSearchKey);
+  const reportColumnConfig = useAppSelector(
+    getConfigByTableKey('productPerformanceReport')
+  );
+
+  const [productPerformanceReportAPI, productPerformanceReportAPIResponse] =
+    useTopProductsByQuantitySoldMutation();
+  const [
+    productPerformanceReportSearchAPI,
+    productPerformanceReportSearchAPIResponse,
+  ] = useTopProductsByQuantitySoldMutation();
+  const [
+    productPerformanceReportEnterAPI,
+    productPerformanceReportEnterAPIResponse,
+  ] = useTopProductsByQuantitySoldMutation();
+  const [
+    productPerformanceReportFilterAPI,
+    productPerformanceReportFilterAPIResponse,
+  ] = useProductPerformanceReportFilterMutation();
+
+  const fetchReport = (type?: string) => {
+    const fetchApi =
+      type === 'search'
+        ? productPerformanceReportSearchAPI
+        : type === 'enter'
+        ? productPerformanceReportEnterAPI
+        : productPerformanceReportAPI;
+    const payload = {
+      sellerWorkspaceId: workspaceId,
+      sortDirection: sortDirection,
+      ...(type === 'search' || type === 'enter'
+        ? { searchKey: searchText }
+        : {}),
+      pageNo: pageNo,
+      pageSize: pageSize,
+      startDate: moment(dateSelectionRange?.startDate)
+        .format('YYYY-MM-DD')
+        .toString(),
+      endDate: moment(dateSelectionRange?.endDate)
+        .format('YYYY-MM-DD')
+        .toString(),
+    };
+    fetchApi(payload);
+  };
+
   const {
     dateSelectionRange,
     setDateSelectionRange,
     showSearchedResults,
-    setShowSearchedResults,
     showSearchCard,
-    setShowSearchCard,
     renderSearchCard,
     pageNo,
     pageSize,
@@ -41,24 +87,9 @@ export const useProductPerformanceReport = () => {
     successModal,
     setToastMsg,
     toastMsg,
-  } = useReportCore();
-
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const searchText = useAppSelector(getSearchKey);
-  const reportColumnConfig = useAppSelector(
-    getConfigByTableKey('productPerformanceReport')
-  );
-
-  const [productPerformanceReportAPI, productPerformanceReportAPIResponse] =
-    useTopProductsByQuantitySoldMutation();
-  const [
-    productPerformanceReportSearchAPI,
-    productPerformanceReportSearchAPIResponse,
-  ] = useTopProductsByQuantitySoldMutation();
-  const [
-    productPerformanceReportEnterAPI,
-    productPerformanceReportEnterAPIResponse,
-  ] = useTopProductsByQuantitySoldMutation();
+    isSearchShow,
+    handleKeyEnter,
+  } = useReportCore({ fetchReport, sortBy_: 'orderdate' });
 
   const reportData = {
     reportSearchData: productPerformanceReportSearchAPIResponse?.data?.data,
@@ -135,61 +166,20 @@ export const useProductPerformanceReport = () => {
     isDataLoading: productPerformanceReportAPIResponse?.isLoading,
   };
 
-  const fetchReport = (type?: string) => {
-    if (type === 'search') {
-      productPerformanceReportSearchAPI({
-        sellerWorkspaceId: workspaceId,
-        sortDirection: sortDirection,
-        searchKey: searchText,
-        pageNo: pageNo,
-        pageSize: pageSize,
+  useEffect(() => {
+    productPerformanceReportFilterAPI({
+      body: {
         startDate: moment(dateSelectionRange?.startDate)
           .format('YYYY-MM-DD')
           .toString(),
         endDate: moment(dateSelectionRange?.endDate)
           .format('YYYY-MM-DD')
           .toString(),
-      });
-    } else {
-      productPerformanceReportAPI({
         sellerWorkspaceId: workspaceId,
-        sortDirection: sortDirection,
-        pageNo: pageNo,
-        pageSize: pageSize,
-        startDate: moment(dateSelectionRange?.startDate)
-          .format('YYYY-MM-DD')
-          .toString(),
-        endDate: moment(dateSelectionRange?.endDate)
-          .format('YYYY-MM-DD')
-          .toString(),
-      });
-    }
-  };
-
-  const handleKeyEnter = () => {
-    setShowSearchCard(false);
-    setShowSearchedResults(true);
-  };
-
-  useEffect(() => {
-    if (searchText && searchText?.length > 2) {
-      setShowSearchCard(true);
-      fetchReport('search');
-    }
-    if (searchText?.length === 0) {
-      setShowSearchedResults(false);
-    }
-  }, [searchText]);
-
-  useEffect(() => {
-    if (showSearchedResults) {
-      fetchReport('enter');
-    }
-  }, [searchText]);
-
-  useEffect(() => {
-    fetchReport();
-  }, [pageNo, pageSize, sortDirection, JSON.stringify(dateSelectionRange)]);
+      },
+      filterScreen: FilterScreenEnum.PRODUCT_PERFORMANCE_REPORTS,
+    });
+  }, []);
 
   return {
     dateSelectionRange,
@@ -227,5 +217,6 @@ export const useProductPerformanceReport = () => {
     reportData,
     tableData,
     summaryData,
+    isSearchShow,
   };
 };

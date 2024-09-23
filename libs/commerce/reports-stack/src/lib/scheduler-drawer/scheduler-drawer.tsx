@@ -40,7 +40,6 @@ import {
   Select,
   TextField,
 } from '@mui/material';
-import { TostMsg } from '../reports-data-hook/reports-data-hook';
 import _ from 'lodash';
 import { ReportType } from '../../model';
 
@@ -48,6 +47,13 @@ interface successModal {
   successMsg: string;
   heading: string;
   open: boolean;
+}
+
+export interface TostMsg {
+  toast: boolean;
+  toastType: ToastType;
+  msg: string;
+  title: string;
 }
 
 interface SchedulerDrawerProps {

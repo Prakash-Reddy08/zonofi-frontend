@@ -28,7 +28,7 @@ const orderTags = [
 export const ThreadsListLeftContainer: React.FC<{
   showOrderDrawer: boolean;
 }> = ({ showOrderDrawer }) => {
-  const [selectedIds, setSelectedIds] = useState<string[]>(['all']);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const allThreads = Object.values(useAppSelector(getAllThreads));
   const threadTabNavigationValue = useAppSelector(getThreadTabNavigationValue);
   const isUUID = (str: string) => {
@@ -68,7 +68,7 @@ export const ThreadsListLeftContainer: React.FC<{
   }, []);
 
   useEffect(() => {
-    setSelectedIds(['all']);
+    setSelectedIds([]);
     setIsArchivedShow(false);
   }, [threadTabNavigationValue]);
 

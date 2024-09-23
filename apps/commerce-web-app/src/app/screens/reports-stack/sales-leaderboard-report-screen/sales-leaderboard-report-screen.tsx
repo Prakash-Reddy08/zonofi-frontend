@@ -13,18 +13,19 @@ import {
 import {
   ReportHeader,
   ReportsBaseLayout,
-  useReportsDataHook,
   ReportSummaryCard,
   ReportsTableLayout,
   ReportList,
   SchedulerDrawer,
   ViewScheduler,
   ReportType,
-} from 'commerce/reports-stack';
+  EmptyReportScreen,
+} from '@zonofi/commerce-reports-stack';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { SuccessModal } from '@zonofi/commerce-common';
-import './styles.scss'
+import './sales-leaderboard-report-screen.scss';
 import { TeamMemberDetailsDrawer } from '@zonofi/seller-components';
+import { useOrderByCustomerReport } from './hooks/useSalesLeaderboardReport';
 
 interface SalesLeaderboardReportScreenProps {}
 
@@ -50,8 +51,7 @@ export const SalesLeaderboardReportScreen: React.FC<
     isReportFetching,
     openCalender,
     setOpenCalender,
-    filters,
-    listData,
+    tableData,
     sortBy,
     setSortBy,
     sortDirection,
@@ -76,11 +76,7 @@ export const SalesLeaderboardReportScreen: React.FC<
     openTeamDetailsDrawer,
     setSelectedTab,
     selectedTab,
-  } = useReportsDataHook({
-    reportType: ReportType.SALES_LEADERBOARD_REPORT,
-  });
-
-  // console.log('teamMember', teamMember)
+  } = useOrderByCustomerReport();
 
   return (
     <ReportsBaseLayout>
@@ -145,7 +141,6 @@ export const SalesLeaderboardReportScreen: React.FC<
               onCancelSearch: () => dispatch(updateSearchKey('')),
               placeholderText: 'Search by Sales Person Name',
             }}
-            filter={{ listInputItemOptions: filters }}
             calendar={{
               dateSelectionRange: dateSelectionRange,
               setDateSelectionRange: setDateSelectionRange,
@@ -180,9 +175,11 @@ export const SalesLeaderboardReportScreen: React.FC<
             <div className="sales-leaderboard-report-table-loading-view">
               <TableSkeleton columnCount={5} />
             </div>
+          ) : tableData?.length === 0 ? (
+            <EmptyReportScreen />
           ) : (
             <ReportList
-              reportsData={listData ?? []}
+              reportsData={tableData ?? []}
               setSortBy={setSortBy}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
@@ -193,7 +190,7 @@ export const SalesLeaderboardReportScreen: React.FC<
             />
           )}
         </div>
-        {listData && listData?.length > 0 && (
+        {tableData && tableData?.length > 0 && (
           <CustomScrollFooter content={summaryFooterData} />
         )}
 

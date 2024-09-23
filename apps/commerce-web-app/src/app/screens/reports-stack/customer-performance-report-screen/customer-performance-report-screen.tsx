@@ -12,6 +12,7 @@ import {
   globalStyles,
 } from '@zonofi/shared';
 import {
+  EmptyReportScreen,
   ReportHeader,
   ReportList,
   ReportSummaryCard,
@@ -20,9 +21,8 @@ import {
   ReportsTableLayout,
   SchedulerDrawer,
   ViewScheduler,
-  useReportsDataHook,
-} from 'commerce/reports-stack';
-import React, { useContext, useEffect } from 'react';
+} from '@zonofi/commerce-reports-stack';
+import React, { useContext} from 'react';
 import './customer-performance-report-screen.scss';
 import { useCustomerPerformanceReport } from './hooks/useCustomerPerformanceReport';
 
@@ -45,7 +45,6 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
     isReportFetching,
     openCalender,
     setOpenCalender,
-    sortBy,
     setSortBy,
     sortDirection,
     setSortDirection,
@@ -66,9 +65,6 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
     tableData,
   } = useCustomerPerformanceReport();
 
-  useEffect(() => {
-    setSortBy('totalOrders');
-  }, []);
 
   return (
     <ReportsBaseLayout>
@@ -165,6 +161,8 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
             <div className="customer-performance-report-table-loading-view">
               <TableSkeleton columnCount={5} />
             </div>
+          ) : tableData?.length === 0 ? (
+            <EmptyReportScreen />
           ) : (
             <ReportList
               reportsData={tableData ?? []}
