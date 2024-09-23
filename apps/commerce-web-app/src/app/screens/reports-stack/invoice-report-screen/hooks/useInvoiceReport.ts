@@ -86,7 +86,7 @@ export const useInvoiceReport = () => {
     setToastMsg,
     toastMsg,
     handleKeyEnter,
-  } = useReportCore({ fetchReport, sortBy_: 'invoiceDate' });
+  } = useReportCore({ fetchReport, initialSortValue: 'invoiceDate' });
 
   const reportData = {
     reportSearchData: invoicePerformanceReportSearchAPIResponse?.data?.data,
