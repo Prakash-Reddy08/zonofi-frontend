@@ -29,12 +29,12 @@ export interface DispatchNoteState {
   selectedInvoice: string[];
   selectedDocType: string;
   selectedFileType: string;
-  uri:string;
+  uri: string;
   isFileUploading: boolean;
 }
 
 const dispatchNoteInitialState: DispatchNoteState = {
-  dispatchId:'',
+  dispatchId: '',
   awbLrDocketNumber: '',
   dispatchDate: '',
   totalBox: '',
@@ -50,9 +50,9 @@ const dispatchNoteInitialState: DispatchNoteState = {
   deliveryTerms: '',
   selectedOrder: '',
   selectedInvoice: [],
-  selectedDocType:'',
-  selectedFileType:'',
-  uri:"",
+  selectedDocType: '',
+  selectedFileType: '',
+  uri: '',
   isFileUploading: false,
 };
 
@@ -82,11 +82,15 @@ const CreateDispatchNote = () => {
       variant="default"
     >
       <div className="dispatch-note">
-        <Header onCloseActionDrawer={onCloseActionDrawer} />
+        <Header
+          dispatchNoteData={dispatchNoteData}
+          onChange={onChange}
+          onCloseActionDrawer={onCloseActionDrawer}
+        />
         <FormMobilePreviewSection
           dispatchNoteData={dispatchNoteData}
           onChange={onChange}
-          onCloseActionDrawer = {onCloseActionDrawer}
+          onCloseActionDrawer={onCloseActionDrawer}
         />
       </div>
     </DrawerWrapperNew>

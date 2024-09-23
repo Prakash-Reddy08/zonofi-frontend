@@ -66,6 +66,12 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
 
   const getDispatchNoteEnum = () => {
     switch (dispatchNoteData?.selectedDocType) {
+      case "CourierReceipt":
+        return DispatchNoteEnum.COURIER_RECEIPT;
+      case 'LorryReceipt':
+        return DispatchNoteEnum.LORRY_RECEIPT;
+      case 'Invoice':
+        return DispatchNoteEnum.INVOICE;
       case 'DeliveryChallan':
         return DispatchNoteEnum.DELIVERY_CHALLAN;
       case 'eWayBill':
