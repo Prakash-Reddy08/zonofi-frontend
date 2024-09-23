@@ -103,7 +103,7 @@ export const useOrderByCfaReport = () => {
     toastMsg,
     isSearchShow,
     handleKeyEnter,
-  } = useReportCore({fetchReport, sortBy_: 'orderdate'});
+  } = useReportCore({fetchReport, initialSortValue: 'orderdate'});
 
   const reportData = {
     reportSearchData: reportSearchResponse?.data?.data,
