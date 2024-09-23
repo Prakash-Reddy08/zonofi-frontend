@@ -131,6 +131,9 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
     totalAmount: '',
   });
 
+
+  console.log("return the InvoiceDetails",invoiceDetails)
+
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [fetchInvoiceParsedData, invoiceParsedDataResponse] =
     useLazyGetInvoiceParsedDataQuery();
@@ -220,6 +223,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
       invoiceParsedDataResponse?.isSuccess &&
       invoiceParsedDataResponse?.data
     ) {
+      console.log("invoiceParsedDataResponse return",invoiceParsedDataResponse)
       const parsedInvoiceDate =
         invoiceParsedDataResponse?.data?.invoiceDate ?? new Date()?.toString();
 
@@ -251,85 +255,52 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
         note: !_.isUndefined(invoiceParsedDataResponse?.data?.note)
           ? invoiceParsedDataResponse?.data?.note
           : '',
-        SenderPhoneNumber: !_.isUndefined(
-          invoiceParsedDataResponse?.data?.SenderPhoneNumber
-        )
-          ? invoiceParsedDataResponse?.data?.SenderPhoneNumber
-          : '',
-        ShipToPhoneNumber: !_.isUndefined(
-          invoiceParsedDataResponse?.data?.ShipToPhoneNumber
-        )
-          ? invoiceParsedDataResponse?.data?.ShipToPhoneNumber
-          : '',
-        SenderGstin: !_.isUndefined(
-          invoiceParsedDataResponse?.data?.SenderGstin
-        )
-          ? invoiceParsedDataResponse?.data?.SenderGstin
-          : '',
-        buyersOrderNo: !_.isUndefined(
-          invoiceParsedDataResponse?.data?.buyersOrderNo
-        )
-          ? invoiceParsedDataResponse?.data?.buyersOrderNo
-          : '',
-        deliveryNote: !_.isUndefined(
-          invoiceParsedDataResponse?.data?.deliveryNote
-        )
-          ? invoiceParsedDataResponse?.data?.deliveryNote
-          : '',
-        deliveryNoteDate: !_.isUndefined(
-          invoiceParsedDataResponse?.data?.deliveryNoteDate
-        )
-          ? invoiceParsedDataResponse?.data?.deliveryNoteDate
-          : '',
-        destination: !_.isUndefined(
-          invoiceParsedDataResponse?.data?.destination
-        )
-          ? invoiceParsedDataResponse?.data?.destination
-          : '',
-        dispatchDocNo: !_.isUndefined(
+        
+      });
+      setDispatchNoteData({
+        ...dispatchNoteData,
+        awbLrDocketNumber:!_.isUndefined(
           invoiceParsedDataResponse?.data?.dispatchDocNo
         )
           ? invoiceParsedDataResponse?.data?.dispatchDocNo
           : '',
-        dispatchedThrough: !_.isUndefined(
-          invoiceParsedDataResponse?.data?.dispatchedThrough
+        dispatchDate:!_.isUndefined(
+          invoiceParsedDataResponse?.data?.deliveryNoteDate
         )
-          ? invoiceParsedDataResponse?.data?.dispatchedThrough
+          ? invoiceParsedDataResponse?.data?.deliveryNoteDate
           : '',
-        eWayBillNumber: !_.isUndefined(
-          invoiceParsedDataResponse?.data?.eWayBillNumber
+        totalBox: '',
+        totalWeight: '',
+        transporterName: '',
+        vehicleNumber: !_.isUndefined(
+          invoiceParsedDataResponse?.data?.deliveryNoteDate
         )
-          ? invoiceParsedDataResponse?.data?.eWayBillNumber
+          ? invoiceParsedDataResponse?.data?.deliveryNoteDate
           : '',
-        irn: !_.isUndefined(invoiceParsedDataResponse?.data?.irn)
-          ? invoiceParsedDataResponse?.data?.irn
-          : '',
-        motorVehicleNo: !_.isUndefined(
-          invoiceParsedDataResponse?.data?.motorVehicleNo
+        driverName: '',
+        driverPhoneNumber:!_.isUndefined(
+          invoiceParsedDataResponse?.data?.SenderPhoneNumber
         )
-          ? invoiceParsedDataResponse?.data?.motorVehicleNo
+          ? invoiceParsedDataResponse?.data?.SenderPhoneNumber
           : '',
-        otherReferences: !_.isUndefined(
-          invoiceParsedDataResponse?.data?.otherReferences
+        city: '',
+        pincode: !_.isUndefined(
+          invoiceParsedDataResponse?.data?.Pincode
         )
-          ? invoiceParsedDataResponse?.data?.otherReferences
+          ? invoiceParsedDataResponse?.data?.Pincode
           : '',
-        paymentStatus: !_.isUndefined(
-          invoiceParsedDataResponse?.data?.paymentStatus
+        fullAddress:  !_.isUndefined(
+          invoiceParsedDataResponse?.data?.destination
         )
-          ? invoiceParsedDataResponse?.data?.paymentStatus
+          ? invoiceParsedDataResponse?.data?.destination
           : '',
-        termsOfDelivery: !_.isUndefined(
+        customerMaster: false,
+        deliveryTerms: !_.isUndefined(
           invoiceParsedDataResponse?.data?.termsOfDelivery
         )
           ? invoiceParsedDataResponse?.data?.termsOfDelivery
-          : '',
-        totalAmount: !_.isUndefined(
-          invoiceParsedDataResponse?.data?.totalAmount
-        )
-          ? invoiceParsedDataResponse?.data?.totalAmount
-          : '',
-      });
+          : '', 
+      })
     }
   }, [invoiceParsedDataResponse]);
 
@@ -953,6 +924,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
                 // setDispatchNoteData={() => {}}
                 dispatchNoteData={dispatchNoteData}
                 setActiveSelectionOption={setActiveSelectionOption}
+                activeSelectOption={activeSelectOption}
                 errorInput={errorInput}
                 invoiceDetails={invoiceDetails}
                 onChange={onChange}
@@ -995,7 +967,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
                     </span>
                   )}
                 <button
-                  style={theme.fontConfig.semiBold}
+                  style={{...theme.fontConfig.semiBold,backgroundColor:'#4481B4 '}}
                   onClick={() => {
                     if (!currentChannel?.isLockedCustomer) {
                       onCreateInvoiceBtnClick();
@@ -1014,7 +986,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
                   className="comms-font-size-regular"
                   disabled={isLoading}
                 >
-                  {isLoading ? 'Please wait...' : 'Upload Invoice'}
+                  {isLoading ? 'Please wait...' : 'Send Invoice'}
                 </button>
               </div>
             </div>

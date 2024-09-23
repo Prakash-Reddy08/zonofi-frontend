@@ -6,7 +6,7 @@ import dayjs from 'dayjs';
 import InvoiceDispatchDetails from '../create-dispatch-note/components/invoice-dipatch-note-form';
 import { dispatchNoteInitialState } from '../create-dispatch-note/create-dispatch-note';
 import { DispatchNoteState } from '../create-dispatch-note/create-dispatch-note';
- 
+
 import {
   LoadingSpinner,
   SHARED_SVGS,
@@ -45,8 +45,8 @@ interface OrderNumbers {
   orderDate: string;
 }
 
-const fileOptionEnumDetails = (item:string) => {
-  console.log(item,"return the Item response")
+const fileOptionEnumDetails = (item: string) => {
+  console.log(item, 'return the Item response');
   switch (item) {
     case 'eWay Bill':
       return 'e_way_bill';
@@ -62,7 +62,6 @@ const fileOptionEnumDetails = (item:string) => {
       return 'invoice'; // or some other default value
   }
 };
-
 
 // const fileOptionEnumDetails = {
 //   'eWay Bill': 'e_way_bill',
@@ -82,8 +81,9 @@ const fileOption = [
 ];
 
 export const ChatActionCreateInvoiceForm: React.FC<{
-  setDispatchNoteData:any;
-  dispatchNoteData:any;
+  activeSelectOption:any;
+  setDispatchNoteData: any;
+  dispatchNoteData: any;
   invoiceDetails: {
     orderNumbers: OrderNumbers[];
     invoiceNumber: string;
@@ -110,7 +110,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
     totalAmount: string;
     // uploadType: 'image' | 'file';
   };
- 
+
   onChange: (val: string | any[], name: string) => any;
   errorInput: string;
   onUpload: () => any;
@@ -122,8 +122,10 @@ export const ChatActionCreateInvoiceForm: React.FC<{
   isInvoiceGettingParsed: boolean;
   setActiveSelectionOption: any;
 }> = ({
+  activeSelectOption,
   setDispatchNoteData,
   dispatchNoteData,
+  
   setActiveSelectionOption,
   invoiceDetails,
   onChange,
@@ -137,12 +139,12 @@ export const ChatActionCreateInvoiceForm: React.FC<{
   isInvoiceGettingParsed,
 }) => {
   const theme = useContext(ThemeContext).theme;
- 
+  console.log(dispatchNoteData, 'return the dispatchNoteDataa');
 
   const [openFileOption, setOpenFileOption] = useState(false);
   const workspaceId = useAppSelector(getWorkspaceId);
   const actionDrawer = useAppSelector(getChatActionDrawer);
- 
+
   const [listOptions, setListOptions] = useState<OrderNumbers[]>([]);
 
   const [fetchOrders, fetchOrdersResponse] = useListOrdersMutation();
@@ -152,10 +154,9 @@ export const ChatActionCreateInvoiceForm: React.FC<{
         ...prevState,
         [key]: val,
       };
-
     });
   };
-  
+
   const getOrders = () => {
     fetchOrders({
       params: {
@@ -290,28 +291,29 @@ export const ChatActionCreateInvoiceForm: React.FC<{
     }
   }, [fetchOrdersResponse]);
 
-  useEffect(() => {
-    if (!isInvoiceGettingParsed || !isFileLoading) {
-      setDispatchNoteData({
-        ...dispatchNoteData,
-        awbLrDocketNumber: invoiceDetails?.irn,
-        dispatchDate: invoiceDetails?.deliveryNoteDate,
-        totalBox: '',
-        totalWeight: '',
-        transporterName: invoiceDetails?.SenderPhoneNumber,
-        vehicleNumber: invoiceDetails?.motorVehicleNo,
-        driverName: invoiceDetails?.SenderPhoneNumber,
-        driverPhoneNumber: invoiceDetails?.ShipToPhoneNumber,
-        city: '',
-        pincode: '',
-        fullAddress: '',
-        customerMaster: false,
-        deliveryTerms: invoiceDetails?.deliveryNote,
-        selectedOrder: '',
-        selectedInvoice: [],
-      });
-    }
-  }, [isInvoiceGettingParsed, isFileLoading]);
+  // useEffect(() => {
+  //   console.log("Upload useEffect Res")
+  //   // if (!isInvoiceGettingParsed || !isFileLoading) {
+  //     setDispatchNoteData({
+  //       ...dispatchNoteData,
+  //       awbLrDocketNumber: invoiceDetails?.irn,
+  //       dispatchDate: invoiceDetails?.deliveryNoteDate,
+  //       totalBox: '',
+  //       totalWeight: '',
+  //       transporterName: invoiceDetails?.SenderPhoneNumber,
+  //       vehicleNumber: invoiceDetails?.motorVehicleNo,
+  //       driverName: invoiceDetails?.SenderPhoneNumber,
+  //       driverPhoneNumber: invoiceDetails?.ShipToPhoneNumber,
+  //       city: '',
+  //       pincode: '',
+  //       fullAddress: '',
+  //       customerMaster: false,
+  //       deliveryTerms: invoiceDetails?.deliveryNote,
+  //       selectedOrder: '',
+  //       selectedInvoice: [],
+  //     });
+  //   // }
+  // }, [isInvoiceGettingParsed, isFileLoading]);
 
   return (
     <div
@@ -413,6 +415,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
             theme: theme,
             handleRemoveFile: handleRemoveFile,
             isFileLoading: isFileLoading,
+            activeSelectOption:activeSelectOption
           })}
         </div>
 
@@ -824,11 +827,13 @@ const MediaPreview = ({
   theme,
   handleRemoveFile,
   isFileLoading,
+  activeSelectOption,
 }: {
   files: FileUploadOutput[];
   theme: any;
   handleRemoveFile: (index: number) => any;
   isFileLoading: boolean;
+  activeSelectOption:string;
 }) => {
   return files?.map((file, index) => {
     return (
@@ -911,16 +916,20 @@ const MediaPreview = ({
                 ? file?.name?.substring(0, 13) + '...'
                 : file?.name}
             </span>
-            <span
-              className="comms-font-size-small"
-              style={{
-                ...theme.fontConfig.regular,
-              }}
-            >
-              {file?.file?.type ===
-              'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-                ? 'Excel'
-                : file?.file?.type?.replace(/(.*)\//g, '')?.toUpperCase()}
+            <span style={{display:"flex"}}>
+              
+              <span
+                className="comms-font-size-small"
+                style={{
+                  ...theme.fontConfig.regular,
+                }}
+              >
+                {file?.file?.type ===
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+                  ? 'Excel'
+                  : file?.file?.type?.replace(/(.*)\//g, '')?.toUpperCase()}
+              </span>
+              
             </span>
           </div>
         </div>
