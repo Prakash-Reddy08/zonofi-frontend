@@ -282,12 +282,12 @@ export const ThreadsScreen: React.FC<
         unreadCount: customerThreads?.filter((x) => x.unreadCount > 0).length,
       },
       {
-        headerText: Strings.GROUPS,
-        unreadCount: otherThreads?.filter((x) => x.unreadCount > 0).length,
-      },
-      {
         headerText: Strings.ISSUES,
         unreadCount: issueThreads?.filter((x) => x.unreadCount > 0).length,
+      },
+      {
+        headerText: Strings.GROUPS,
+        unreadCount: otherThreads?.filter((x) => x.unreadCount > 0).length,
       },
       {
         headerText: Strings.CHANNELS,
