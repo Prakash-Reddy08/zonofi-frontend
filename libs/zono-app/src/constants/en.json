@@ -965,6 +965,8 @@
   "SENT": "Sent",
   "SETTLEMENT_INITIATED": "Settlment Initiated",
   "FAILED": "Failed",
+  "X_THREADS": "X threads",
+  "ISSUE_CLOSED": "Issues Closed",
   "CUSTOMER_PROFILE": "Customer Profile",
   "CHECKIN_LIST": "Check-in List"
 }

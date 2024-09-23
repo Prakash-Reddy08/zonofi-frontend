@@ -44,11 +44,6 @@ export default function ChannelMemberDetails(
 ) {
   const { onOpenAddChannelMembers } = props;
   const channelData = useAppSelector(getCurrentChannel);
-  const threadTypes = [
-    ChannelTypeEnum.CUSTOMERTHREAD,
-    ChannelTypeEnum.ISSUETHREAD,
-    ChannelTypeEnum.THREAD,
-  ] as string[];
   const [selectedTab, setSelectedTab] = React.useState<string>('customer');
   const searchTerm = useAppSelector(getSearchKey);
   const [filteredCustomers, setFilteredCustomers] = React.useState<
@@ -109,7 +104,7 @@ export default function ChannelMemberDetails(
       teamMember: {
         title: 'Team Members',
         tabText: `${teamMembers?.length || ''} Team Members`,
-        tableConfig: threadTypes.includes(channelData.type)
+        tableConfig: channelData.type.includes('TH')
           ? restTeamConfig
           : teamConfig,
         addMoreText: 'Add/Modify Team',
@@ -160,8 +155,6 @@ export default function ChannelMemberDetails(
     'share',
     'break',
   ];
-
-  console.log('channelData: ', channelData);
 
   if (
     channelData?.channelRole === 'ADMIN' ||
@@ -228,10 +221,14 @@ export default function ChannelMemberDetails(
                 placeholderText: requiredTabs[selectedTab]?.searchPlaceholder,
               }}
               filter={requiredTabs[selectedTab]?.filter}
-              addMembersContent={{
-                entity: requiredTabs[selectedTab]?.addMoreText,
-                onClick: requiredTabs[selectedTab]?.addMoreFunction,
-              }}
+              addMembersContent={
+                channelData.type.includes('TH') && selectedTab === 'customer'
+                  ? undefined
+                  : {
+                      entity: requiredTabs[selectedTab]?.addMoreText,
+                      onClick: requiredTabs[selectedTab]?.addMoreFunction,
+                    }
+              }
               extraJSXElements={Object.entries(requiredTabs).map(
                 ([key, value]) => (
                   <div
