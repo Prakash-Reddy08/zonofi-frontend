@@ -4,7 +4,13 @@ import {
   CustomHeader,
   Toast,
 } from '@zonofi/seller-design-system';
-import { dispatch, updateSearchKey } from '@zonofi/seller-rtk-store';
+import {
+  EpochScreenType,
+  dispatch,
+  getEpochRangeWithScreen,
+  updateSearchKey,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import {
   SHARED_SVGS,
   TableSkeleton,
@@ -22,16 +28,14 @@ import {
   SchedulerDrawer,
   ViewScheduler,
 } from '@zonofi/commerce-reports-stack';
-import React, { useContext} from 'react';
+import React, { useContext } from 'react';
 import './customer-performance-report-screen.scss';
 import { useCustomerPerformanceReport } from './hooks/useCustomerPerformanceReport';
 
 export const CustomerPerformanceReportScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const {
-    dateSelectionRange,
     lastUpdatedAt,
-    setDateSelectionRange,
     showSearchedResults,
     onEnterPagination,
     pagination,
@@ -43,8 +47,6 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
     handleKeyEnter,
     showSearchCard,
     isReportFetching,
-    openCalender,
-    setOpenCalender,
     setSortBy,
     sortDirection,
     setSortDirection,
@@ -65,20 +67,12 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
     tableData,
   } = useCustomerPerformanceReport();
 
-
   return (
     <ReportsBaseLayout>
       <ReportHeader
-        dateSelectionRange={{ dateSelectionRange, setDateSelectionRange }}
-        lastUpdateAt={lastUpdatedAt ?? '-'}
+        lastUpdateAt={lastUpdatedAt}
         reportType={ReportType.CUSTOMER_PERFORMANCE_REPORT}
         reportHeadingLabel={'Customer Analysis Report'}
-        calendar={{
-          dateSelectionRange: dateSelectionRange,
-          setDateSelectionRange: setDateSelectionRange,
-          open: openCalender,
-          setOpen: setOpenCalender,
-        }}
       />
       <div
         style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
@@ -127,12 +121,6 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
               placeholderText: 'Search by Product Title, SKU Code',
             }}
             filter={{ listInputItemOptions: [] }}
-            calendar={{
-              dateSelectionRange: dateSelectionRange,
-              setDateSelectionRange: setDateSelectionRange,
-              open: openCalender,
-              setOpen: setOpenCalender,
-            }}
           />
         </div>
         <AppliedSmartFilterView

@@ -5,7 +5,13 @@ import {
   CustomHeader,
   Toast,
 } from '@zonofi/seller-design-system';
-import { dispatch, updateSearchKey } from '@zonofi/seller-rtk-store';
+import {
+  EpochScreenType,
+  dispatch,
+  getEpochRangeWithScreen,
+  updateSearchKey,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import {
   SHARED_SVGS,
   TableSkeleton,
@@ -29,10 +35,8 @@ import { useProductPerformanceReport } from './hooks/useProductPerformanceReport
 export const ProductPerformanceReportScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const {
-    dateSelectionRange,
     lastUpdatedAt,
     summaryData,
-    setDateSelectionRange,
     showSearchedResults,
     onEnterPagination,
     pagination,
@@ -45,8 +49,7 @@ export const ProductPerformanceReportScreen: React.FC = () => {
     showSearchCard,
     reportData,
     isReportFetching,
-    openCalender,
-    setOpenCalender,
+
     tableData,
     sortBy,
     setSortBy,
@@ -69,16 +72,10 @@ export const ProductPerformanceReportScreen: React.FC = () => {
   return (
     <ReportsBaseLayout>
       <ReportHeader
-        dateSelectionRange={{ dateSelectionRange, setDateSelectionRange }}
         lastUpdateAt={lastUpdatedAt}
         reportType={ReportType.PRODUCT_PERFORMANCE_REPORT}
         reportHeadingLabel={'Product Analysis Report'}
-        calendar={{
-          dateSelectionRange: dateSelectionRange,
-          setDateSelectionRange: setDateSelectionRange,
-          open: openCalender,
-          setOpen: setOpenCalender,
-        }}
+
       />
       <div
         style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
@@ -127,12 +124,6 @@ export const ProductPerformanceReportScreen: React.FC = () => {
               placeholderText: 'Search by Product Title, SKU Code',
             }}
             filter={{ listInputItemOptions: [] }}
-            calendar={{
-              dateSelectionRange: dateSelectionRange,
-              setDateSelectionRange: setDateSelectionRange,
-              open: openCalender,
-              setOpen: setOpenCalender,
-            }}
           />
         </div>
         <AppliedSmartFilterView
