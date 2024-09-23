@@ -26,8 +26,8 @@ import './styles.scss';
 import { ChatActionType, getFormattedAmount } from '@zonofi/common';
 import { OrderStatusTags } from '@zonofi/commerce-common';
 import { EmptyView } from '@zonofi/seller-design-system';
-import { SVGS } from '@zonofi/commerce-design-system';
 import Icon from 'react-native-easy-icon';
+import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 
 interface ThreadOrdersProps {
   goBack: () => void;
@@ -311,7 +311,7 @@ export const ThreadOrders: React.FC<ThreadOrdersProps> = ({ goBack }) => {
         ) : response?.data?.order?.length === 0 ? (
           <div style={{ height: '95vh', ...globalStyles.displayFlex }}>
             <EmptyView
-              image={SVGS.NoProducts}
+              image={COMMS_SVGS.EmptyTable}
               header={'Sorry, we couldn’t find any Orders'}
               subHeader={''}
             />
