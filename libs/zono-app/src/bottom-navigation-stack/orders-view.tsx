@@ -135,10 +135,6 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     appliedFilters,
     ListInputItemOptions.divisions
   );
-  const headDivisionIds = getSelectedFilterIds(
-    appliedFilters,
-    ListInputItemOptions.headDivision
-  );
   const cfaIds = getSelectedFilterIds(appliedFilters, ListInputItemOptions.cfa);
   const status = getSelectedFilterIds(
     appliedFilters,
@@ -154,6 +150,11 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     ListInputItemOptions.importSource
   )[0];
 
+  const tagIds = getSelectedFilterIds(
+    appliedFilters,
+    ListInputItemOptions.Ztag
+  ).map(Number);
+
   React.useEffect(() => {
     fetchOrderFilters({
       workspaceId: sellerWorkspaceId,
@@ -162,11 +163,11 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
       endDate: moment(dateRange?.endDate?.toString()).format().toString(),
       filterModel: {
         divisionIds,
-        headDivisionIds,
         cfaIds,
         status,
         customerIds,
         importSource,
+        tagIds,
       },
     });
   }, []);
@@ -204,11 +205,11 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
               .format(),
         filterModel: {
           cfaIds,
-          headDivisionIds,
           status,
           divisionIds,
           customerIds,
           importSource,
+          tagIds,
         },
       },
     });
@@ -218,12 +219,12 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   useFocusEffect(
     useCallback(() => {
       return () => {
-          dispatch(
-            clearAppliedFilter({
-              field: 'orderDate',
-              direction: SortDirection.DESCENDING,
-            })
-          );
+        dispatch(
+          clearAppliedFilter({
+            field: 'orderDate',
+            direction: SortDirection.DESCENDING,
+          })
+        );
       };
     }, [])
   );

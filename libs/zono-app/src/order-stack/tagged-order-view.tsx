@@ -105,10 +105,6 @@ export const TaggedOrderView: React.FC<TaggedOrderViewProps> = ({
     appliedFilters,
     ListInputItemOptions.divisions
   );
-  const headDivisionIds = getSelectedFilterIds(
-    appliedFilters,
-    ListInputItemOptions.headDivision
-  );
   const cfaIds = getSelectedFilterIds(appliedFilters, ListInputItemOptions.cfa);
   const status = getSelectedFilterIds(
     appliedFilters,
@@ -124,6 +120,11 @@ export const TaggedOrderView: React.FC<TaggedOrderViewProps> = ({
     ListInputItemOptions.importSource
   )[0];
 
+  const tagIds = getSelectedFilterIds(
+    appliedFilters,
+    ListInputItemOptions.Ztag
+  ).map(Number);
+
   React.useEffect(() => {
     fetchOrderFilters({
       workspaceId: sellerWorkspaceId,
@@ -132,11 +133,11 @@ export const TaggedOrderView: React.FC<TaggedOrderViewProps> = ({
       endDate: moment(dateRange?.endDate?.toString()).format().toString(),
       filterModel: {
         divisionIds,
-        headDivisionIds,
         cfaIds,
         status,
         customerIds,
         importSource,
+        tagIds,
       },
     });
   }, []);
@@ -174,11 +175,11 @@ export const TaggedOrderView: React.FC<TaggedOrderViewProps> = ({
               .format(),
         filterModel: {
           cfaIds,
-          headDivisionIds,
           status,
           divisionIds,
           customerIds,
           importSource,
+          tagIds,
         },
       },
     });

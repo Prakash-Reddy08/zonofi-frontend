@@ -2027,6 +2027,7 @@ export interface OrderFilterRequest {
     status?: string[];
     customerIds?: string[];
     importSource?: string;
+    tagIds?: number[];
   };
   skip?: number;
 }
