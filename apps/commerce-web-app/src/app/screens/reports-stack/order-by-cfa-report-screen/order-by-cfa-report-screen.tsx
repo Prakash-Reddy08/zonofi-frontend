@@ -3,23 +3,22 @@ import {
   CustomHeader,
   Toast,
 } from '@zonofi/seller-design-system';
-import {
-  dispatch,
-  updateSearchKey,
-} from '@zonofi/seller-rtk-store';
+import { dispatch, updateSearchKey } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, TableSkeleton, globalStyles } from '@zonofi/shared';
 import {
   ReportHeader,
   ReportsBaseLayout,
-  useReportsDataHook,
   ReportSummaryCard,
   ReportsTableLayout,
   ReportList,
   SchedulerDrawer,
   ViewScheduler,
-} from 'commerce/reports-stack';
+  ReportType,
+  EmptyReportScreen,
+} from '@zonofi/commerce-reports-stack';
 import { SuccessModal } from '@zonofi/commerce-common';
-import '../order-details-report-screen/styles.scss';
+import './order-by-cfa-report-screen.scss';
+import { useOrderByCfaReport } from './hooks/useOrderByCfaReport';
 
 import React from 'react';
 
@@ -48,8 +47,7 @@ export const OrderByCFAReportScreen: React.FC<
     openCalender,
     setOpenCalender,
     filters,
-    listData,
-    sortBy,
+    tableData,
     setSortBy,
     sortDirection,
     setSortDirection,
@@ -65,17 +63,16 @@ export const OrderByCFAReportScreen: React.FC<
     successModal,
     setToastMsg,
     toastMsg,
-    reportColumnConfig
-  } = useReportsDataHook({
-    reportType: 'CFA',
-  });
+    reportColumnConfig,
+  } = useOrderByCfaReport();
 
   return (
     <ReportsBaseLayout>
       <ReportHeader
         dateSelectionRange={{ dateSelectionRange, setDateSelectionRange }}
         lastUpdateAt={lastUpdatedAt ?? '-'}
-        reportType={'CFA'}
+        reportType={ReportType.CFA_ORDER_REPORT}
+        reportHeadingLabel={'Supply Tracker'}
         calendar={{
           dateSelectionRange: dateSelectionRange,
           setDateSelectionRange: setDateSelectionRange,
@@ -91,15 +88,10 @@ export const OrderByCFAReportScreen: React.FC<
         ))}
       </div>
       <ReportsTableLayout>
-        <div
-          className='order-report-custom-header'
-        >
+        <div className="order-by-cfa-report-custom-header">
           <CustomHeader
-            left={['heading']}
+            left={[]}
             right={['search', 'filter', 'scheduler', 'break', 'pagination']}
-            heading={{
-              text: 'Products',
-            }}
             pagination={{
               startRecord: isSearchShow
                 ? onEnterPagination?.startRecord
@@ -157,42 +149,45 @@ export const OrderByCFAReportScreen: React.FC<
             ],
           }}
         />
-        <div
-          className="order-report-table-view"
-        >
+        <div className="order-by-cfa-report-table-view">
           {isReportFetching?.isDataLoading ||
           isReportFetching?.isEnterLoading ? (
-            <div className='order-report-table-loading-view'>
+            <div className="order-by-cfa-report-table-loading-view">
               <TableSkeleton columnCount={5} />
             </div>
+          ) : tableData?.length === 0 ? (
+            <EmptyReportScreen />
           ) : (
             <ReportList
-              reportsData={listData ?? []}
+              reportsData={tableData ?? []}
               setSortBy={setSortBy}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
               columnConfig={reportColumnConfig}
+              startRecord={pagination?.startRecord}
             />
           )}
         </div>
         <SchedulerDrawer
           setDrawerOpen={setDrawerOpen}
           drawerOpen={drawerOpen}
-          reportType={'CFA'}
+          reportType={ReportType.CFA_ORDER_REPORT}
           reportId={reportId}
           selectedSchedule={selectedSchedule}
           setViewSchedulersDrawerOpen={setViewSchedulersDrawerOpen}
           setSuccessModal={setSuccessModal}
           setToastMsg={setToastMsg}
+          reportHeadingLabel={'Supply Tracker'}
         />
         <ViewScheduler
           setDrawerOpen={setViewSchedulersDrawerOpen}
           drawerOpen={viewSchedulersDrawerOpen}
-          reportType={'CFA'}
+          reportType={ReportType.CFA_ORDER_REPORT}
           reportId={reportId}
           setCreateScheduleDrawerOpen={setDrawerOpen}
           setSelectedSchedule={setSelectedSchedule}
           setSuccessModal={setSuccessModal}
+          reportHeadingLabel={'Supply Tracker'}
           toastData={() => (
             <Toast
               open={toastMsg.toast}
@@ -212,14 +207,10 @@ export const OrderByCFAReportScreen: React.FC<
           }}
           successMessage={
             <>
-              <span
-                className="order-report-success-msg-heading"
-              >
+              <span className="order-by-cfa-report-success-msg-heading">
                 {successModal.heading}
               </span>
-              <span
-                className="order-report-success-msg-descreption"
-              >
+              <span className="order-by-cfa-report-success-msg-descreption">
                 {successModal.successMsg}
               </span>
             </>

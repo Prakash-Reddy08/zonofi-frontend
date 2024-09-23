@@ -42,7 +42,7 @@ export const EmptyStateView: React.FC<EmptyStateProps> = ({
       {subHeaderText && (
         <Text
           style={[
-            globalStyles.poppinMedium12,
+            globalStyles.ttHovesMedium12,
             globalStyles.textAlignCenter,
             globalStyles.pV8,
             { color: colors['lightTheme'].textSecondary },

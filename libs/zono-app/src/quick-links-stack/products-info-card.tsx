@@ -65,7 +65,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   const CategoryList = useAppSelector(getCategoriesList);
   const allSelectedItems = useAppSelector(getAllSelectedItems);
   const isSelected = allSelectedItems.some(
-    (selectedItem) => selectedItem.id === item.id
+    (selectedItem) => selectedItem.id === item.id?.toString()
   );
 
   const isAddToCart = useMemo(
@@ -105,7 +105,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
               ]}
             >
               {item?.collections?.includes(Strings.NEW.toLowerCase()) && (
-                <NewTag/>
+                <NewTag />
               )}
               {item?.promotions?.map((item) => (
                 <PromotionTag

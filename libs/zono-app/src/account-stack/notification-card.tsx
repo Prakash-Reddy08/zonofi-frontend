@@ -144,7 +144,7 @@ export const NotificationCard: React.FC<NotificationCard> = ({
       <View style={[globalStyles.flexRowAlStartJcSpaceBetn, globalStyles.mV16]}>
         <Text
           style={[
-            globalStyles.poppinMedium16,
+            globalStyles.ttHovesMedium16,
             { color: colors['lightTheme'].lightBlack },
           ]}
         >
@@ -165,7 +165,7 @@ export const NotificationCard: React.FC<NotificationCard> = ({
       </View>
       <Text
         style={[
-          globalStyles.poppinRegular12,
+          globalStyles.ttHovesRegular10,
           { color: colors['lightTheme'].spanishGray },
         ]}
       >

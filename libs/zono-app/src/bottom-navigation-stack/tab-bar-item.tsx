@@ -1,10 +1,9 @@
 import { BottomTabNavigationOptions } from '@react-navigation/bottom-tabs';
 import { Pressable, View } from 'react-native';
-import { colors, globalStyles, fonts } from '../styles';
+import { colors, globalStyles } from '../styles';
 import { ZONOAPPROUTES } from '../constants';
 import { SVGS } from '../assets';
-import { AppName, Copilot } from '../types';
-import UltimateConfig from 'react-native-ultimate-config';
+import { Copilot } from '../types';
 import { Text } from '../common';
 
 interface TabBarItemProps {
@@ -16,17 +15,6 @@ interface TabBarItemProps {
   routeName: string;
   copilot?: Copilot;
 }
-
-const Icons = {
-  [ZONOAPPROUTES.HOME_SCREEN]: SVGS['ZotokCircle'],
-  [ZONOAPPROUTES.SALES_REP_HOME_SCREEN]: SVGS['ZotokCircle'],
-  [ZONOAPPROUTES.ROUTES_SCREEN]: SVGS['Billed'],
-  [ZONOAPPROUTES.DAYBOOK_SCREEN]: SVGS['LedgerBook'],
-  [ZONOAPPROUTES.ACCOUNT_SCREEN]: SVGS['Calendar'],
-  [ZONOAPPROUTES.CART_STACK]: SVGS['CartInActive'],
-  [ZONOAPPROUTES.ORDERS_SCREEN]: SVGS['OrderInActive'],
-  [ZONOAPPROUTES.RETURNS_SCREEN]: SVGS['ReturnInActive'],
-};
 
 const getSvg = (routeName, isFocused) => {
   const inactiveIcons = {
@@ -75,14 +63,6 @@ const toShow = {
   [ZONOAPPROUTES.DAYBOOK_SCREEN]: true,
 };
 
-// const toShow = {
-//   [ZONOAPPROUTES.HOME_SCREEN]: true,
-//   [ZONOAPPROUTES.CART_STACK]: true,
-//   [ZONOAPPROUTES.ORDERS_SCREEN]: true,
-//   [ZONOAPPROUTES.RETURNS_SCREEN]: true,
-//   [ZONOAPPROUTES.CART_SCREEN]: false,
-//   [ZONOAPPROUTES.PRODUCTS_SCREEN]: false,
-// };
 export const TabBarItem: React.FC<TabBarItemProps> = ({
   isFocused,
   options,
@@ -92,11 +72,7 @@ export const TabBarItem: React.FC<TabBarItemProps> = ({
   routeName,
   copilot,
 }) => {
-  const isZonoDigital = UltimateConfig.APP === AppName.ZONO_DIGITAL;
-  const SVG =
-    UltimateConfig.APP_NAME === AppName.PHARMCONNECT
-      ? Icons[routeName]
-      : getSvg(routeName, isFocused);
+  const SVG = getSvg(routeName, isFocused);
 
   const isVisible = toShow[routeName];
   return (
@@ -121,21 +97,13 @@ export const TabBarItem: React.FC<TabBarItemProps> = ({
           />
           <Text
             style={[
-              globalStyles.poppinMedium10,
-              isZonoDigital && {
-                ...fonts.ttHovesDemiBold,
-                fontSize: 12,
-              },
+              globalStyles.ttHovesDemiBold12,
               routeName === ZONOAPPROUTES.HOME_SCREEN
                 ? globalStyles.mT6
                 : globalStyles.mT2,
               {
                 color: !isFocused
-                  ? UltimateConfig.APP_NAME === AppName.PHARMCONNECT
-                    ? colors['lightTheme'].davysGrey
-                    : colors['lightTheme'].tabBar.inActive
-                  : UltimateConfig.APP_NAME === AppName.PHARMCONNECT
-                  ? colors['lightTheme'].primary
+                  ? colors['lightTheme'].tabBar.inActive
                   : colors['lightTheme'].tabBar.active,
               },
             ]}

@@ -10,6 +10,7 @@ import {
   CreateThread,
   filterCustomerThreadResponse,
   filterCustomerThreadRequest,
+  IssueStatus,
 } from './model';
 import {
   updateCurrentChannel,
@@ -17,6 +18,7 @@ import {
   upsertChannel,
   ChannelTypeEnum,
 } from '../channel';
+import { isWeb } from '@zonofi/common';
 
 export const threadApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -50,10 +52,12 @@ export const threadApi = Api.injectEndpoints({
                 },
               })
             );
-            dispatch(
-              updateThreadTabNavigationValue(ChannelTypeEnum.ISSUETHREAD)
-            );
-            dispatch(updateCurrentChannel(id));
+            if (isWeb()) {
+              dispatch(
+                updateThreadTabNavigationValue(ChannelTypeEnum.ISSUETHREAD)
+              );
+              dispatch(updateCurrentChannel(id));
+            }
           })
           .catch((error) => console.log(error));
       },
@@ -77,8 +81,10 @@ export const threadApi = Api.injectEndpoints({
       UpdateThreadStateResponse,
       {
         sellerWorkspaceId: string;
-        isActive: boolean;
+        isActive?: boolean;
+        issueStatus?: IssueStatus;
         channelId: string;
+        noChannelUpdate?: boolean;
       }
     >({
       query(arg) {
@@ -100,6 +106,9 @@ export const threadApi = Api.injectEndpoints({
                 },
               })
             );
+            if (request?.noChannelUpdate) {
+              return;
+            }
             dispatch(updateCurrentChannel(id));
           })
           .catch((error) => console.log(error));

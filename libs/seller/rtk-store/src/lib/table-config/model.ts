@@ -875,6 +875,7 @@ export type CfaProductColumnKey =
   | 'packSize';
 
 export type CfaReportsColumnKey =
+  | 'sNo'
   | 'customerName'
   | 'tags'
   | 'skuCode'
@@ -885,6 +886,7 @@ export type CfaReportsColumnKey =
   | 'orderAmt';
 
 export type PrincipalReportsColumnKey =
+  | 'sNo'
   | 'cfa'
   | 'tags'
   | 'skuCode'
@@ -894,17 +896,74 @@ export type PrincipalReportsColumnKey =
   | 'orders'
   | 'orderAmt';
 
-export type OrderDetailsReportsColumnKey = 
- | 'orderNumber'
- | 'createdDate'  
- | 'cfaName'
- | 'customerName'
- | 'salesrepName'
- | 'totalSku'
- | 'totalOrderValue'
+  export type CustomerPerformanceReportColumnKey =
+  | 'sNo'
+  | 'customerName'
+  | 'noOfOrders'
+  | 'orderValue'
+  | 'noOfInvoices'
+  | 'invoicesValue'
+  | 'totalPendingInvoices'
+  | 'pendingInvoicesValue'
+  | 'creditLimit'
+  | 'totalOutstanding'
+  | 'state'
+  | 'district'
+  | 'pincode';
 
+export type ProductPerformanceReportColumnKey =
+  | 'sNo'
+  | 'sku'
+  | 'productName'
+  | 'category'
+  | 'division'
+  | 'totalOrders'
+  | 'totalQty'
+  | 'totalValue'
+  | 'avgSellingPrice';
+
+export type OrderDetailsReportsColumnKey =
+  | 'sNo'
+  | 'orderNumber'
+  | 'orderDate'
+  | 'cfaName'
+  | 'customerName'
+  | 'salesrepName'
+  | 'totalSku'
+  | 'totalOrderValue';
+
+export type SalesLeaderboardReportColumnKey =
+  | 'sNo'
+  | 'salespersonName'
+  | 'customers'
+  | 'checkIns'
+  | 'numberOfOrders'
+  | 'totalSKU'
+  | 'orderValue'
+  | 'invoices'
+  | 'totalPaymentsCollected'
+  | 'paymentsCollectedByUPI'
+  | 'paymentsCollectedByCash'
+  | 'paymentsCollectedByCheque';
 
 export type CustomerReportsColumnKey = PrincipalReportsColumnKey;
+
+export type InvoiceReportColumnKey = 
+| 'sNo'
+| 'customerName'
+| 'invoiceNumber'
+| 'status'
+| 'invoiceDate'
+| 'invoiceValue'
+| 'dueDate'
+| 'orderNumber'
+| 'orderValue'
+| 'numberOfSKUs'
+| 'dispatchDocNumber'
+| 'dispacthDate'
+| 'paymentID'
+| 'amountPaid'
+
 
 export type CfaAddProductToOrderConfig =
   | 'skuCodeSelection'
@@ -1133,7 +1192,11 @@ export type TableKey =
   | 'customerOrderReport'
   | 'cfaOrderReport'
   | 'scheduler'
-  | 'orderDetailsReport';
+  | 'orderDetailsReport'
+  | 'salesLeaderboardReport'
+  | 'customerPerformanceReport'
+  | 'productPerformanceReport'
+  | 'invoiceReport';
 
 export type BankAccountColumnKey =
   | 'bankName'

@@ -44,7 +44,8 @@ export const NewSwitchTabs: React.FC<NewSwitchTabsProps> = ({
       className="switch-tab-button-container"
       style={{
         ...tabButtonContainerStyles,
-        paddingRight: viewportWidth > 600 ? 20 : 0,
+        paddingRight: viewportWidth > 600 ? 15 : 0,
+        paddingLeft: viewportWidth > 600 ? 15 : 0,
       }}
     >
       {tabs.map((tab, index) => (
@@ -74,10 +75,10 @@ export const NewSwitchTabs: React.FC<NewSwitchTabsProps> = ({
               alignSelf: 'center',
               color: selectedTab === index ? '#2C9AD9' : theme.text.primary,
               fontFamily: theme.fontConfig.semiBold.fontFamily,
-              fontSize: 16,
               marginLeft: 4,
               ...tabTextStyle,
             }}
+            className="comms-font-size-medium"
           >
             {tab?.tabName}
           </div>

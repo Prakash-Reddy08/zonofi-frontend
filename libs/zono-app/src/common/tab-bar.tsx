@@ -126,7 +126,7 @@ export const TabBar = forwardRef(
       <View
         style={[
           globalStyles.flexRow,
-          globalStyles.pH16,
+          globalStyles.pH12,
           globalStyles.gap16,
           globalStyles.pT4,
           globalStyles.borderBWith1,

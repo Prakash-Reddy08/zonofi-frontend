@@ -6,6 +6,7 @@ import {
   dispatch,
   updateChatActionDrawer,
   getAllChannelsAndThreads,
+  ChannelTypeEnum,
 } from '@zonofi/seller-rtk-store';
 
 export type ChatActions =
@@ -20,7 +21,8 @@ export type ChatActions =
   | 'template'
   | 'ledger'
   | 'campaign'
-  | 'priceList';
+  | 'priceList'
+  | 'createDispatchNotes';
 
 interface ChatActionOptions {
   title: string;
@@ -53,6 +55,7 @@ export const useGetChatActions = (
   const currentChannel = getAllChannelsAndThreads(store.getState())[channelId];
   const { type, customerId = '', isLockedCustomer } = currentChannel || {};
   const isChannel = !type?.includes('TH');
+  const isIssue = type === ChannelTypeEnum.ISSUETHREAD;
 
   const actionPress = (type: ChatActionType) => {
     dispatch(
@@ -101,6 +104,14 @@ export const useGetChatActions = (
       disabled: isMember,
       hide: false,
     },
+    createDispatchNotes: {
+      title: 'Upload Dispatch Note',
+      icon: 'Dispatch',
+      onPress: () => actionPress(ChatActionType.CREATE_DISPATCH_NOTES),
+      color: colors.lavender,
+      disabled: isMember,
+      hide: false,
+    },
     uploadInvoice: {
       title: 'Upload Invoice',
       icon: 'UploadInvoice',
@@ -115,7 +126,7 @@ export const useGetChatActions = (
       onPress: () => actionPress(ChatActionType.SEND_PRICE_LIST),
       color: colors.lavender,
       disabled: isMember,
-      hide: true,
+      hide: false,
     },
     invoice: {
       title: 'Send Invoices',
@@ -177,7 +188,7 @@ export const useGetChatActions = (
 
   if (inputDisabled) {
     return [CHAT_ACTION_BUTTONS['template']];
-  } else if (loggedInUser === 'distributor') {
+  } else if (loggedInUser === 'distributor' || isIssue) {
     return Object.values(MEDIA_ACTIONS);
   } else if (isChannel) {
     const reqActions = Object.entries(CHAT_ACTION_BUTTONS)

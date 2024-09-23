@@ -200,7 +200,7 @@ const RecentSearchItem: React.FC<RecentSearchProps> = ({
         }}
         style={[
           globalStyles.flexRowAlCenterJcSpaceBetn,
-          globalStyles.pH16,
+          globalStyles.pH12,
           globalStyles.pV12,
           index === 0 && globalStyles.topBorderR16,
           islast && globalStyles.bottomBorderR16,

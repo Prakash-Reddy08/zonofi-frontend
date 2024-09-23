@@ -299,4 +299,6 @@ export const MODAL_TYPES = {
   CFA_DIVISION: 'cfadivision',
   TEAM_MEMBER: 'teammember',
   SELECT_MEMBER: 'selectmember',
+  SEND_PRICE: 'sendPrice',
+  SELECT_INSTRUCTION: 'selectInstruction',
 };

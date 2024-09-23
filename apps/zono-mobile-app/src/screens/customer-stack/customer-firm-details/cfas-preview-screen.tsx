@@ -223,7 +223,7 @@ export const CustomerCFAsPreviewScreen: React.FC<
         style={[
           globalStyles.flexRowAlCenter,
           globalStyles.pV7,
-          globalStyles.pH16,
+          globalStyles.pH12,
           globalStyles.bottomBorderR10,
           {
             backgroundColor: colors['lightTheme'].paleBlue,
@@ -265,7 +265,7 @@ export const CustomerCFAsPreviewScreen: React.FC<
         )}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
-          globalStyles.pH16,
+          globalStyles.pH12,
           globalStyles.pT8,
           globalStyles.pB80,
         ]}

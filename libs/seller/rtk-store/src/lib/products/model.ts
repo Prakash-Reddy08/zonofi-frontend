@@ -760,3 +760,22 @@ export interface GeneratedProductListEventResponse {
     };
   };
 }
+
+export interface PriceProductListItem {
+  productId: number;
+  productVariantId: number;
+  name: string;
+  ptr: number;
+  pts: number;
+  cfas: Cfa[];
+  sku?: string;
+  oldPtr?: number;
+}
+
+export type PriceListMobileState = {
+  inputValue: string;
+  isEnabled: boolean;
+  modalType: string;
+  date: Date | undefined;
+  open: boolean;
+};

@@ -72,19 +72,20 @@ export const getSidebarLeftCustomerList = (
       ),
       tourRef: tourRefs?.dt_sales,
     },
-    {
-      displayText: 'Reports',
-      icon: SHARED_SVGS.SidebarReportsIcon,
-      iconHighlightPaths: [
-        PRINCIPAL_COMMERCE_APP_ROUTES.REPORTS_LIST,
-        PRINCIPAL_COMMERCE_APP_ROUTES.CFA_REPORTS,
-        PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_REPORTS,
-        PRINCIPAL_COMMERCE_APP_ROUTES.ORDER_REPORTS
-      ],
-      key: 'reports',
-      path: PRINCIPAL_COMMERCE_APP_ROUTES.CFA_REPORTS,
-      tourRef: tourRefs?.dt_reports,
-    },
+    // {
+    //   displayText: 'Reports',
+    //   icon: SHARED_SVGS.SidebarReportsIcon,
+    //   iconHighlightPaths: [
+    //     PRINCIPAL_COMMERCE_APP_ROUTES.REPORTS_LIST,
+    //     PRINCIPAL_COMMERCE_APP_ROUTES.CFA_REPORTS,
+    //     PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_REPORTS,
+    //     PRINCIPAL_COMMERCE_APP_ROUTES.ORDER_REPORTS,
+    //     PRINCIPAL_COMMERCE_APP_ROUTES.SALES_LEADERBOARD_REPORTS
+    //   ],
+    //   key: 'reports',
+    //   path: PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_REPORTS,
+    //   tourRef: tourRefs?.dt_reports,
+    // },
     {
       displayText: 'Settings',
       icon: SHARED_SVGS.SidebarSettingsIcon,

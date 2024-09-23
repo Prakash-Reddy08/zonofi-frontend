@@ -162,4 +162,9 @@ export enum RecentSearchTypes {
   THREADS = 'threads',
   FORWARD = 'forward',
   TAGS = 'tags',
+  PAYMENT = 'payment',
+}
+
+export enum FilterScreenEnum {
+  PRODUCT_PERFORMANCE_REPORTS = 'PRODUCT_PERFORMANCE_REPORTS',
 }

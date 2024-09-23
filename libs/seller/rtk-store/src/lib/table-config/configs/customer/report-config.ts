@@ -2,6 +2,9 @@ import { ColumnConfig, CustomerReportsColumnKey } from '../../model';
 
 
 export const customerReportsConfig: Record<CustomerReportsColumnKey, ColumnConfig> = {
+  sNo: {
+    name: 'S.No',
+  },
   orderDate: {
     name:'Date',
     sortField: 'orderDate',

@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import { ZonoDistributorBottomNavigationStackNavProps } from '../../navigation';
 import {
+  ClosedThreadActionHeader,
   EmptyStateView,
   InviteUserType,
   MessageCounter,
@@ -37,6 +38,7 @@ import {
   useGetLoggedInUserType,
   addListInputItems,
   updateFiltersActive,
+  IssueStatus,
 } from '@zonofi/seller-rtk-store';
 import PagerView from 'react-native-pager-view';
 import { ThreadItem } from 'libs/zono-app/src/threads-stack/thread-item';
@@ -49,7 +51,7 @@ export const ThreadsScreen: React.FC<
   const ref = React.useRef<ThreadScreenModalRef>(null);
   const [selectedTab, setSelectedTab] = React.useState(0);
   //@ts-ignore
-  const pagerViewRef = React.useRef<PagerView>();
+  const pagerViewRef = React.useRef<PagerView>(null);
   const showFilter = React.useCallback(() => {
     ref.current?.onShowFilterModal();
   }, []);
@@ -76,6 +78,13 @@ export const ThreadsScreen: React.FC<
     });
   };
 
+  const onNavigateClosedThreads = () => {
+    // @ts-ignore
+    navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+      screen: ZONOAPPROUTES.CLOSED_THREAD_SCREEN,
+    });
+  };
+
   useEffect(() => {
     const avaiableActions = uniq(
       allThreads.filter((x) => !isUndefined(x.action)).map((x) => x.action)
@@ -85,7 +94,7 @@ export const ThreadsScreen: React.FC<
         key: ListInputItemOptions.threadActionsTags,
         inputItems: avaiableActions.map((x) => ({
           id: camelCase(x),
-          value: x,
+          value: x as string,
           selected: false,
           eitherOr: true,
         })),
@@ -137,18 +146,18 @@ export const ThreadsScreen: React.FC<
         x?.value?.toLowerCase()
       );
 
-      const unread = unreadFilter ? thread.unreadCount > 0 : true;
+      const unread = unreadFilter ? (thread.unreadCount as number) > 0 : true;
       const tag = threadTagFilters ? threadTagFilters === thread.action : true;
       const principal = isEmpty(principals)
         ? true
-        : principals.includes(thread?.sellerWorkspaceId);
+        : principals.includes(thread?.sellerWorkspaceId || '');
       const customer = isEmpty(customers)
         ? true
-        : customers.includes(thread?.customerId) ||
-          customersNames.includes(thread?.channelName?.toLowerCase()) ||
+        : customers?.includes(thread?.customerId || '') ||
+          customersNames?.includes(thread?.channelName?.toLowerCase()) ||
           thread.customers
             ?.map((x) => x.inviteId)
-            ?.some((id) => customers.some((x) => x === id)) ||
+            ?.some((id) => customers?.some((x) => x === id)) ||
           thread.description
             ?.split(',')
             .map((x) => x.trim().toLowerCase())
@@ -188,10 +197,34 @@ export const ThreadsScreen: React.FC<
     () =>
       threadData?.filter((th) =>
         (
-          [ChannelTypeEnum.ISSUETHREAD, ChannelTypeEnum.GROUPTHREAD] as string[]
+          [
+            ...(isNotDistributor
+              ? [ChannelTypeEnum.GROUPTHREAD]
+              : [ChannelTypeEnum.ISSUETHREAD, ChannelTypeEnum.GROUPTHREAD]),
+          ] as string[]
         ).includes(th.type)
       ),
     [threadData]
+  );
+
+  const issueThreads = useMemo(
+    () =>
+      threadData?.filter(
+        (th) =>
+          ([ChannelTypeEnum.ISSUETHREAD] as string[]).includes(th.type) &&
+          (th?.issueStatus !== IssueStatus.CLOSED || th?.unreadCount > 0)
+      ),
+    [threadData]
+  );
+
+  const closedIssueThreadsCount = useMemo(
+    () =>
+      threadData?.filter(
+        (th) =>
+          ([ChannelTypeEnum.ISSUETHREAD] as string[]).includes(th.type) &&
+          th?.issueStatus === IssueStatus.CLOSED
+      )?.length || 0,
+    [issueThreads]
   );
 
   const distributorThreadListData = useMemo(
@@ -225,6 +258,10 @@ export const ThreadsScreen: React.FC<
       {
         headerText: Strings.GROUPS,
         unreadCount: otherThreads?.filter((x) => x.unreadCount > 0).length,
+      },
+      {
+        headerText: Strings.ISSUES,
+        unreadCount: issueThreads?.filter((x) => x.unreadCount > 0).length,
       },
       {
         headerText: Strings.CHANNELS,
@@ -287,8 +324,17 @@ export const ThreadsScreen: React.FC<
           >
             <ThreadsList key={'1'} threads={customerThreads} />
             <ThreadsList key={'2'} threads={otherThreads} />
+            <>
+              {selectedTab === 2 && closedIssueThreadsCount > 0 && (
+                <ClosedThreadActionHeader
+                  count={closedIssueThreadsCount}
+                  onPress={onNavigateClosedThreads}
+                />
+              )}
+              <ThreadsList key={'3'} threads={issueThreads} />
+            </>
             <View
-              key="3"
+              key="4"
               style={[globalStyles.flex1, globalStyles.flexColAlCenterJcCenter]}
             >
               <Text
@@ -369,7 +415,7 @@ const TabView: React.FC<TabViewProps> = ({
     <View
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,
-        globalStyles.pH16,
+        globalStyles.pH12,
         globalStyles.borderBWith1,
         {
           backgroundColor: colors['lightTheme'].white,

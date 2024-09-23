@@ -105,7 +105,7 @@ export const SectionSlider: React.FC<SectionSliderProps> = ({
         }}
       >
         <Text
-          style={[{ color: slideTextColor }, globalStyles.poppinSemiBold14]}
+          style={[{ color: slideTextColor }, globalStyles.ttHovesDemiBold14]}
         >
           {firstSectionText}
         </Text>
@@ -118,7 +118,7 @@ export const SectionSlider: React.FC<SectionSliderProps> = ({
         }}
       >
         <Text
-          style={[{ color: slideTextColor }, globalStyles.poppinSemiBold14]}
+          style={[{ color: slideTextColor }, globalStyles.ttHovesDemiBold14]}
         >
           {secondSectionText}
         </Text>
@@ -154,7 +154,7 @@ export const SectionSlider: React.FC<SectionSliderProps> = ({
                 right: BUTTON_WIDTH / 2 - textDimensions.textA.width / 2,
                 top: height / 2 - textDimensions.textA.height / 2 + 1,
               },
-              globalStyles.poppinSemiBold14,
+              globalStyles.ttHovesDemiBold14,
             ]}
           >
             {firstSectionText}
@@ -171,7 +171,7 @@ export const SectionSlider: React.FC<SectionSliderProps> = ({
             }}
             style={[
               animatedStyle.text2,
-              globalStyles.poppinSemiBold14,
+              globalStyles.ttHovesDemiBold14,
               {
                 color: sliderTextColor,
                 position: 'absolute',

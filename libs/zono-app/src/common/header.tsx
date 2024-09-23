@@ -36,7 +36,7 @@ export const Header: React.FC<HeaderProps> = ({
       </TouchableOpacity>
       <Text
         style={[
-          globalStyles.poppinSemiBold18,
+          globalStyles.ttHovesDemiBold18,
           { color: textColor ?? colors['lightTheme'].textFive },
         ]}
       >

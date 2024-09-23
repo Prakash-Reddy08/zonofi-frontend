@@ -34,7 +34,7 @@ const HelpCard: React.FC<HelpCard> = ({ onPress, Icon, text }) => {
       <Text
         style={[
           globalStyles.mT6,
-          globalStyles.poppinMedium16,
+          globalStyles.ttHovesMedium16,
           { color: colors['lightTheme'].lightBlack80Opacity },
         ]}
       >
@@ -82,7 +82,7 @@ export const HelpScreen: React.FC<QuickLinksStackNavProps<'HelpScreen'>> = ({
       >
         <Text
           style={[
-            globalStyles.poppinSemiBold16,
+            globalStyles.ttHovesDemiBold16,
             { color: colors['lightTheme'].black },
           ]}
         >
@@ -90,7 +90,7 @@ export const HelpScreen: React.FC<QuickLinksStackNavProps<'HelpScreen'>> = ({
         </Text>
         <Text
           style={[
-            globalStyles.poppinRegular12,
+            globalStyles.ttHovesRegular10,
             globalStyles.mB4,
             { color: colors['lightTheme'].textSecondary },
           ]}

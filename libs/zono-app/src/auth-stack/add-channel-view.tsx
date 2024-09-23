@@ -79,7 +79,7 @@ export const AddChannelView: React.FC<AddChannelViewProps> = ({
         />
         <Text
           style={[
-            globalStyles.poppinMedium12,
+            globalStyles.ttHovesMedium12,
             globalStyles.pT10,
             { color: colors['lightTheme'].grey },
             globalStyles.textAlignCenter,

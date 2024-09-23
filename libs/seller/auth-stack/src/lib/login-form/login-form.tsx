@@ -24,6 +24,7 @@ import {
 import OtpLockMessage from '../otp-lock-message/otp-lock-message';
 import { useLocation } from 'react-router-dom';
 import { getConfigValue } from '@zonofi/common';
+import { LoginFormInputField } from './login-form-input-field';
 
 /* eslint-disable-next-line */
 export interface LoginFormProps {
@@ -237,7 +238,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
           <Text style={styles.bold20}>{Strings.LETS_GET_STARTED}</Text>
         </View>
         <View style={styles.center}>
-          <InputField
+          <LoginFormInputField
             label={Strings.MOBILE_OR_EMAIL}
             initialValue={value}
             validationRules={[
@@ -254,8 +255,6 @@ export const LoginForm: React.FC<LoginFormProps> = ({
               // setDisableBtn(false);
             }}
             maxLength={isMobile ? 10 : undefined}
-            width={wp(20)}
-            displayError={false}
             onSubmitEditing={isBtnDisabled ? () => {} : onSubmit}
           />
           <Text style={styles.regular12}>{Strings.FOUR_DIGIT_CODE_SENT}</Text>

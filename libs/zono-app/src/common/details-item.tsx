@@ -21,8 +21,8 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
   icon,
   headerColor = colors['lightTheme'].textPrimary,
   valueColor = colors['lightTheme'].textSecondary,
-  headerStyle = globalStyles.poppinMedium10,
-  valueStyle = globalStyles.poppinSemiBold10,
+  headerStyle = globalStyles.ttHovesMedium10,
+  valueStyle = globalStyles.ttHovesDemiBold10,
   bulletedItem = false,
 }) => {
   return (

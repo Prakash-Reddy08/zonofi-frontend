@@ -53,7 +53,7 @@ export const HomeScreenHeader: React.FC<HomeScreenHeaderProps> = ({
             <View style={[globalStyles.flexRowAlCenter]}>
               <Text
                 style={[
-                  globalStyles.poppinMedium16,
+                  globalStyles.ttHovesMedium16,
                   globalStyles.textAlignVerticalBottom,
                   { color: colors['lightTheme'].homeScreenHeaderText },
                 ]}
@@ -72,7 +72,7 @@ export const HomeScreenHeader: React.FC<HomeScreenHeaderProps> = ({
             </View>
             <Text
               style={[
-                globalStyles.poppinMedium12,
+                globalStyles.ttHovesMedium12,
                 { color: colors['lightTheme'].textSecondary },
               ]}
             >
@@ -98,7 +98,7 @@ export const HomeScreenHeader: React.FC<HomeScreenHeaderProps> = ({
               <View style={[globalStyles.flexRowAlCenter]}>
                 <Text
                   style={[
-                    globalStyles.poppinMedium16,
+                    globalStyles.ttHovesMedium16,
                     globalStyles.textAlignVerticalBottom,
                     { color: colors['lightTheme'].homeScreenHeaderText },
                   ]}
@@ -117,7 +117,7 @@ export const HomeScreenHeader: React.FC<HomeScreenHeaderProps> = ({
               </View>
               <Text
                 style={[
-                  globalStyles.poppinMedium12,
+                  globalStyles.ttHovesMedium12,
                   { color: colors['lightTheme'].textSecondary },
                 ]}
               >

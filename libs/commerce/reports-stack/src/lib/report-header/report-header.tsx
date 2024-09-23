@@ -7,18 +7,22 @@ import {
   CustomPopUp,
 } from '@zonofi/shared';
 import WeekList from '../week-list/week-list';
-import {
-  DateSelectionRange,
-} from '@zonofi/seller-rtk-store';
+import { DateSelectionRange } from '@zonofi/seller-rtk-store';
 import { DateRangeCalendar } from '@zonofi/seller-design-system';
 import moment from 'moment';
-import { useReportDownloadHook } from '../report-download-hook/report-download-hook'; 
+import { useReportDownloadHook } from '../report-download-hook/report-download-hook';
 import './styles.scss';
+import { ReportType } from '../../model';
+import { isEmpty } from 'lodash';
 
 interface ReportHeaderProps {
   dateSelectionRange: DateSelectionRange;
   lastUpdateAt: string;
-  reportType: string;
+  reportType: ReportType;
+  reportHeadingLabel: string;
+  sortDirection?: string;
+  sortBy?: string;
+  pageSize?: number;
   calendar: {
     open: boolean;
     setOpen: (state: boolean) => void;
@@ -39,7 +43,11 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
   dateSelectionRange,
   lastUpdateAt,
   reportType,
+  reportHeadingLabel,
   calendar,
+  sortDirection,
+  sortBy,
+  pageSize,
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -52,8 +60,16 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
     popupRef,
     openWeekList,
     setOpenWeekList,
-    selectedDate
-  } = useReportDownloadHook({dateSelectionRange, reportType})
+    selectedDate,
+    isDownloading,
+  } = useReportDownloadHook({
+    dateSelectionRange,
+    reportType,
+    sortDirection,
+    sortBy,
+    pageSize,
+  });
+
   const renderDropDown = (data: ReportDropDownProps) => {
     return (
       <CustomPopUp
@@ -100,12 +116,13 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
     );
   };
 
-
   const style = {
     ...theme.fontConfig.regular,
     fontSize: '12px',
     color: '#091E42',
   };
+
+  console.log('lastUpdateAt: ', lastUpdateAt);
 
   return (
     <div className="header">
@@ -117,7 +134,7 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
           alignSelf: 'center',
         }}
       >
-        {`${reportType} Order Report`}
+        {reportHeadingLabel}
       </span>
       <div className="header-left">
         <div
@@ -128,21 +145,23 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
             ...globalStyles.font12,
           }}
         >
-          {`Last updated at ${moment(lastUpdateAt?.split('.')?.[0]).format(
-            'Do MMM, YYYY hh:mm:ss a'
-          )}`}
+          {!isEmpty(lastUpdateAt)
+            ? `Last updated at ${moment(lastUpdateAt?.split('.')?.[0]).format(
+                'Do MMM, YYYY hh:mm:ss a'
+              )}`
+            : ''}
         </div>
         {renderDropDown({
           open: openWeekList,
           value: <span style={style}>{selectedDate.label}</span>,
           onOpen: () => {
-            onOpenWeekDropDown()
+            onOpenWeekDropDown();
           },
           optionList: (
             <WeekList
               setSelectedDate={(data) => {
                 //@ts-ignore
-                onOpenWeekList(data)
+                onOpenWeekList(data);
               }}
               setOpenWeekList={setOpenWeekList}
               selectedDate={selectedDate}
@@ -164,7 +183,7 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
               color: '#FFFFFF',
             }}
           >
-            Download
+            {isDownloading ? 'Please Wait...' : 'Download'}
           </span>
         </button>
       </div>

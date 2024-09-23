@@ -7,6 +7,7 @@ import {
   store,
   getWorkspaceId,
   getSelectedPrincipalAccount,
+  IssueStatus,
 } from '@zonofi/seller-rtk-store';
 import { titleTruncate } from '@zonofi/common';
 import { isEmpty, isNull } from 'lodash';
@@ -38,6 +39,7 @@ export const useGetCurrentChannelData = () => {
     emojiId,
     sellerWorkspaceId,
     isLockedCustomer,
+    issueStatus,
   } = channel || {};
   const customerTeamMembers = customers
     .flatMap((x) => x.team)
@@ -69,7 +71,8 @@ export const useGetCurrentChannelData = () => {
   const isCustomerThread = type === ChannelTypeEnum.CUSTOMERTHREAD;
   const isApp = type === ChannelTypeEnum.APP;
   const isMyIssue = type === ChannelTypeEnum.ISSUETHREAD && uuid === ownerId;
-  const isClosedThread = type === ChannelTypeEnum.ISSUETHREAD && !isActive;
+  const isClosedThread =
+    type === ChannelTypeEnum.ISSUETHREAD && issueStatus === IssueStatus.CLOSED;
 
   const hideInput = useMemo(
     () =>
@@ -78,7 +81,7 @@ export const useGetCurrentChannelData = () => {
       ([ChannelTypeEnum.PRINCIPAL, ChannelTypeEnum.APP] as string[])?.includes(
         type
       ),
-    [type]
+    [channelId, isClosedThread, type]
   );
 
   return {
@@ -106,5 +109,6 @@ export const useGetCurrentChannelData = () => {
       : isCustomerThread
       ? EMPTY_CUSTOMER_THREAD_MESSAGE
       : EMPTY_THREAD_MESSAGE.replace('X', channelMembersCount.toString()),
+    issueStatus,
   };
 };

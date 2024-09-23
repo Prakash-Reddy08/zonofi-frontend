@@ -16,6 +16,7 @@ export enum MessageType {
   ZOEY_INVOICE_REPORT = 'invoiceReport',
   LEDGER = 'ledger',
   CAMPAIGN = 'campaign',
+  CHANNEL_UPDATE = 'CU',
 }
 
 export const ImageFileExtentions = [
@@ -45,6 +46,7 @@ export enum PnGcmMessageType {
 
 export enum ChatActionType {
   // SEND_PRICES = 'Send Prices',
+  CREATE_DISPATCH_NOTES = 'Create Dispatch Note',
   SEND_PRICE_LIST = 'Send Price List',
   SEND_SCHEMES = 'Send Schemes',
   SEND_ORDERS = 'Send Orders',
@@ -56,6 +58,7 @@ export enum ChatActionType {
   CREATE_INVOICE_ACTION = 'Upload Invoice Action',
   VIEW_ORDER = 'View Order',
   VIEW_PAYMENT = 'View Payment',
+  VIEW_ACTIVITIES = 'View Activities',
   DETAILS = 'Details',
   SUMMARY = 'Summary',
   DOWNLOAD_INVOICE = 'Download Invoice',
@@ -66,6 +69,7 @@ export enum ChatActionType {
   ACCEPT_CUSTOMER = 'Accept and create Customer',
   SEND_TEMPLATE = 'Send Template',
   SEND_CAMPAIGNS = 'Send Campaigns',
+  VIEW_ISSUE_THREAD = 'View Issue Thread',
   NONE = 'None',
 }
 
@@ -78,3 +82,11 @@ export type MessageActionType =
   | 'confirm_payment'
   | 'reject_payment'
   | 'create_customer';
+
+export enum DispatchNoteEnum {
+  E_WAY_BILL = 'e_way_bill',
+  LORRY_RECEIPT = 'lorry_receipt',
+  COURIER_RECEIPT = 'courier_receipt',
+  INVOICE = 'invoice',
+  DELIVERY_CHALLAN = 'delivery_challan',
+}

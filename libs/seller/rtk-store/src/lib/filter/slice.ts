@@ -46,6 +46,7 @@ export interface FiltersState {
     threads: string[];
     customers: string[];
     tags: string[];
+    payment: string[];
   };
 }
 
@@ -64,7 +65,8 @@ const initialState: FiltersState = {
     invoice: [],
     threads: [],
     customers: [],
-    tags: []
+    tags: [],
+    payment: [],
   },
   appliedFilters: {
     sortField: { field: '', direction: SortDirection.ASCENDING },
