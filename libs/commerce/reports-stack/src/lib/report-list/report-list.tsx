@@ -79,7 +79,7 @@ export const ReportList: React.FC<ReportListProps> = ({
       customerName: (
         <TexWithTruncate
           title={
-            item?.customerfirmname || item?.customername || item?.companyName
+            item?.customerfirmname || item?.customername || item?.customerName || item?.companyName
           }
           truncateValue={20}
         />
