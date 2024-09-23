@@ -66,11 +66,6 @@ export const TaggedOrderView: React.FC<TaggedOrderViewProps> = ({
     [isDistributorFlow, selectedPrincipal, workspaceId]
   );
 
-  const customerWorkspaceId = React.useMemo(
-    () => (isDistributorFlow ? selectedPrincipal?.workspaceId : ''),
-    [isDistributorFlow, selectedPrincipal]
-  );
-
   useEffect(() => {
     if (!config.loading && !config.paginatedLoading && ordersResponse?.data) {
       if (pageNo === 1) {
@@ -149,12 +144,11 @@ export const TaggedOrderView: React.FC<TaggedOrderViewProps> = ({
   React.useEffect(() => {
     fetchOrders({
       params: {
-        customerWorkspaceId: customerWorkspaceId,
         workspaceId: sellerWorkspaceId,
       },
       body: {
         workspaceId: sellerWorkspaceId,
-        customerId: '',
+        customerId: customerId,
         pageNo: pageNo,
         pageSize: pageSize,
         skip: pageNo,

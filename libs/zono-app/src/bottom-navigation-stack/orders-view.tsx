@@ -82,8 +82,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
 
   const customerId = React.useMemo(
     () =>
-      routes.name === ZONOAPPROUTES.DAYBOOK_SCREEN ||
-      routes.name === ZONOAPPROUTES.ORDER_TAG_ASSIGN_SCREEN
+      routes.name === ZONOAPPROUTES.DAYBOOK_SCREEN
         ? ''
         : selectedPrincipal?.inviteId || workspaceId,
     [routes, selectedPrincipal, workspaceId]
@@ -95,15 +94,6 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
         ? workspaceId
         : selectedPrincipal?.principalWorkspaceId || workspaceId,
     [routes, selectedPrincipal, workspaceId]
-  );
-
-  const customerWorkspaceId = React.useMemo(
-    () =>
-      routes.name === ZONOAPPROUTES.DAYBOOK_SCREEN ||
-      routes.name === ZONOAPPROUTES.ORDER_TAG_ASSIGN_SCREEN
-        ? ''
-        : selectedPrincipal?.workspaceId,
-    [routes, selectedPrincipal]
   );
 
   useEffect(() => {
@@ -184,7 +174,6 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   React.useEffect(() => {
     fetchOrders({
       params: {
-        customerWorkspaceId: customerWorkspaceId,
         workspaceId: sellerWorkspaceId,
       },
       body: {

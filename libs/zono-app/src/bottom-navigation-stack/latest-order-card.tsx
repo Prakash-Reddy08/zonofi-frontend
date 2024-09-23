@@ -435,7 +435,13 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
           >
             {orderLineText}
           </Text>
-          <View style={[globalStyles.flexRow, globalStyles.gap8]}>
+          <View
+            style={[
+              globalStyles.flexRow,
+              globalStyles.gap6,
+              globalStyles.flexWrap,
+            ]}
+          >
             {orderItem?.tags
               .slice(
                 0,
