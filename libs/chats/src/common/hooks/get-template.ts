@@ -693,7 +693,7 @@ const getListTemplateParams = (
           {
             type: 'text',
             text: data
-              .map(
+              ?.map(
                 (item: InvoiceListItem, index) =>
                   `${index > 8 ? index + 1 : ` ${index + 1}`}. ${
                     item.docNumber
