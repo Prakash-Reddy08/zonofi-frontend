@@ -157,7 +157,7 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
           padding: '8px 12px',
           marginBottom: '16px',
           borderRadius: '8px',
-          backgroundColor: '#32A7E8',
+          backgroundColor: buttonDisabled ? 'grey' : '#32A7E8',
           boxShadow: 'none',
           textTransform: 'capitalize',
         }}
