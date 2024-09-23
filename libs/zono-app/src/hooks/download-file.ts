@@ -39,7 +39,7 @@ const requestPermission = async () => {
 };
 
 interface DownloadFileProps {
-  saveFilePath: string;
+  saveFilePath?: string;
   downloadFormat: string;
   onClose: () => void;
   onSuccess?: () => void;
@@ -55,7 +55,12 @@ export interface DownloadFileUrlData {
 }
 
 export const useDownloadFile = (props: DownloadFileProps) => {
-  const { saveFilePath, downloadFormat, onClose, onSuccess } = props;
+  const {
+    saveFilePath = ReactNativeBlobUtil.fs.dirs.DownloadDir,
+    downloadFormat,
+    onClose,
+    onSuccess,
+  } = props;
   const [isFileExists, setIsFileExists] = useState<boolean | null>(null);
   const [isLoading, setLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -131,7 +136,7 @@ export const useDownloadFile = (props: DownloadFileProps) => {
           setIsError(false);
           onSuccess?.();
           checkFileExists(filename);
-          
+
           if (isShare) {
             const filePath = `${saveFilePath}/${filename}.${fileExtention}`;
             const options = {

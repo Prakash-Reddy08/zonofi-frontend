@@ -1,16 +1,16 @@
-import { useRoute } from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list/src';
 import {
-    FilterInputs,
-    ListInputItemOptions,
-    OrderData,
-    getSelectedFilterIds,
-    getSelectedPrincipalAccount,
-    getWorkspaceId,
-    store,
-    useAppSelector,
-    useListOrdersMutation,
-    useOrdersFiltersMutation
+  FilterInputs,
+  ListInputItemOptions,
+  OrderData,
+  getIsDistributorFlow,
+  getSelectedFilterIds,
+  getSelectedPrincipalAccount,
+  getWorkspaceId,
+  store,
+  useAppSelector,
+  useListOrdersMutation,
+  useOrdersFiltersMutation,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import moment from 'moment';
@@ -47,6 +47,7 @@ export const TaggedOrderView: React.FC<TaggedOrderViewProps> = ({
   const [fetchOrders, ordersResponse] = useListOrdersMutation();
   const [fetchOrderFilters] = useOrdersFiltersMutation();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
+  const isDistributorFlow = useAppSelector(getIsDistributorFlow);
   const workspaceId = useAppSelector(getWorkspaceId);
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
   const sortField = appliedFilters?.sortField;
@@ -54,14 +55,15 @@ export const TaggedOrderView: React.FC<TaggedOrderViewProps> = ({
 
   const [ordersData, setOrdersData] = useState<OrderData[]>();
 
-  const routes = useRoute();
+  const customerId = React.useMemo(
+    () => (isDistributorFlow ? selectedPrincipal?.inviteId : ''),
+    [isDistributorFlow, selectedPrincipal]
+  );
 
   const sellerWorkspaceId = React.useMemo(
     () =>
-      routes.name === ZONOAPPROUTES.DAYBOOK_SCREEN
-        ? workspaceId
-        : selectedPrincipal?.principalWorkspaceId || workspaceId,
-    [routes, selectedPrincipal, workspaceId]
+      isDistributorFlow ? selectedPrincipal?.principalWorkspaceId : workspaceId,
+    [isDistributorFlow, selectedPrincipal, workspaceId]
   );
 
   useEffect(() => {
@@ -125,7 +127,7 @@ export const TaggedOrderView: React.FC<TaggedOrderViewProps> = ({
   React.useEffect(() => {
     fetchOrderFilters({
       workspaceId: sellerWorkspaceId,
-      customerId: '',
+      customerId: customerId,
       startDate: moment(dateRange?.startDate?.toString()).format().toString(),
       endDate: moment(dateRange?.endDate?.toString()).format().toString(),
       filterModel: {
@@ -142,12 +144,11 @@ export const TaggedOrderView: React.FC<TaggedOrderViewProps> = ({
   React.useEffect(() => {
     fetchOrders({
       params: {
-        customerWorkspaceId: '',
         workspaceId: sellerWorkspaceId,
       },
       body: {
         workspaceId: sellerWorkspaceId,
-        customerId: '',
+        customerId: customerId,
         pageNo: pageNo,
         pageSize: pageSize,
         skip: pageNo,
