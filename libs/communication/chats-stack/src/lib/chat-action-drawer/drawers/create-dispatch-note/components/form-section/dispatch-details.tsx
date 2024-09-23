@@ -46,17 +46,16 @@ const DispatchDetails = (props: DispatchDetailsProps) => {
         marginTop: '0px',
       })}
       <FileUpload {...props} />
-
+      {getString({
+        text: 'Dispatch details',
+        fontStyle: 'semibold',
+        marginTop: '16px',
+        marginBottom: '0px',
+      })}
       {dispatchNoteData.isFileUploading ? (
-        <Skeleton animation="wave" height={'240px'} />
+        <Skeleton animation="wave" height={'44px'} />
       ) : (
         <>
-          {getString({
-            text: 'Dispatch details',
-            fontStyle: 'semibold',
-            marginTop: '16px',
-            marginBottom: '0px',
-          })}
           {getString({
             text: 'AWB / LR / Docket Number*',
             fontSize: '12px',
@@ -81,6 +80,13 @@ const DispatchDetails = (props: DispatchDetailsProps) => {
               height: '32px',
             }}
           />
+        </>
+      )}
+
+      {dispatchNoteData.isFileUploading ? (
+        <Skeleton animation="wave" height={'44px'} />
+      ) : (
+        <>
           {getString({ text: 'Select the dispatch date*', fontSize: '12px' })}
           <DatePickers
             label={''}
@@ -94,6 +100,13 @@ const DispatchDetails = (props: DispatchDetailsProps) => {
             inputFieldProps={{ padding: '6px 8px' }}
             dateFeildStyleProps={{ padding: '6px 8px' }}
           />
+        </>
+      )}
+
+      {dispatchNoteData.isFileUploading ? (
+        <Skeleton animation="wave" height={'44px'} />
+      ) : (
+        <>
           {getString({
             text: 'Please enter the number of boxes you are sending or the total weight of the package.*',
             fontSize: '12px',
