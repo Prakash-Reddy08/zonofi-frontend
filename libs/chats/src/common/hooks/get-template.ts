@@ -679,23 +679,20 @@ const getPaymentTemplateParams = (
 };
 
 const getListTemplateParams = (
-  data: any
+  data: any[]
 ): Partial<Record<TemplateKeys, TemplateParams>> => {
-  const listData =
-    (isArray(data) ? data : (data?.productListForSelectedDivision as any[])) ||
-    [];
   return {
     invoice_list: [
       {
         type: 'header',
-        parameters: [{ type: 'text', text: listData?.length?.toString() }],
+        parameters: [{ type: 'text', text: data?.length?.toString() }],
       },
       {
         type: 'body',
         parameters: [
           {
             type: 'text',
-            text: listData
+            text: data
               .map(
                 (item: InvoiceListItem, index) =>
                   `${index > 8 ? index + 1 : ` ${index + 1}`}. ${
@@ -846,7 +843,7 @@ const getInteractiveTemplate = (template: WhatsAppInteractive): MsgTemplate => {
 export const useGetTemplateFromData = (
   envelope: MessageEnvelope
 ): { template: MsgTemplate; buttons: TemplateButtons[] } => {
-  const { message, channel: channelId, timetoken } = envelope || {};
+  const { message, channel: channelId } = envelope || {};
 
   const {
     template: originalTemplate = {},
@@ -922,12 +919,11 @@ export const useGetTemplateFromData = (
     return [];
   };
 
-  console.log(timetoken, message);
+  // console.log(timetoken, message);
 
   if (type === MessageType.CHANNEL_UPDATE) {
     return { template: getTextTemplate(text), buttons: [] };
   } else if (type === MessageType.INTERACTIVE) {
-    console.log(timetoken, interactiveSchema.safeParse(originalTemplate));
     if (interactiveSchema.safeParse(originalTemplate).success) {
       return {
         template: getInteractiveTemplate(originalTemplate),
