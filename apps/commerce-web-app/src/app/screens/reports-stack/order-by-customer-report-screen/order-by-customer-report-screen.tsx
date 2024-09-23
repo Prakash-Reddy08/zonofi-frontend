@@ -8,7 +8,6 @@ import { TableSkeleton, globalStyles } from '@zonofi/shared';
 import {
   ReportHeader,
   ReportsBaseLayout,
-  useReportsDataHook,
   ReportSummaryCard,
   ReportsTableLayout,
   ReportList,
@@ -17,10 +16,11 @@ import {
   ReportType,
 } from '@zonofi/commerce-reports-stack';
 import { SHARED_SVGS } from '@zonofi/shared';
+import { useOrderByCustomerReport } from './hooks/useOrderByCustomerReport';
 
 import React from 'react';
 import { SuccessModal } from '@zonofi/commerce-common';
-import './styles.scss'
+import './order-by-customer-report-screen.scss'
 
 interface OrderByCustomerReportScreenProps {}
 
@@ -47,8 +47,7 @@ export const OrderByCustomerReportScreen: React.FC<
     openCalender,
     setOpenCalender,
     filters,
-    listData,
-    sortBy,
+    tableData,
     setSortBy,
     sortDirection,
     setSortDirection,
@@ -65,9 +64,7 @@ export const OrderByCustomerReportScreen: React.FC<
     setToastMsg,
     toastMsg,
     reportColumnConfig,
-  } = useReportsDataHook({
-    reportType: ReportType.CUSTOMER_ORDER_REPORT,
-  });
+  } = useOrderByCustomerReport();
 
   return (
     <ReportsBaseLayout>
@@ -166,7 +163,7 @@ export const OrderByCustomerReportScreen: React.FC<
             </div>
           ) : (
             <ReportList
-              reportsData={listData ?? []}
+              reportsData={tableData ?? []}
               setSortBy={setSortBy}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}

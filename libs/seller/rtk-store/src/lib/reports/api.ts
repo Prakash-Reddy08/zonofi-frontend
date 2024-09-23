@@ -278,10 +278,11 @@ export const reportsApi = Api.injectEndpoints({
       CustomerCfaReportRequest
     >({
       query: (arg) => {
+        const {dispatchFilters, ...otherFilters} = arg
         return {
           url: '/hub/reports/api/v2/cfa-product-wise-order-grouping-report',
           method: 'POST',
-          body: arg,
+          body: otherFilters,
         };
       },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
