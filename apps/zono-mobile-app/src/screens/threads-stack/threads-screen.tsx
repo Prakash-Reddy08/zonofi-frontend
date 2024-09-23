@@ -1,6 +1,7 @@
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { ZonoDistributorBottomNavigationStackNavProps } from '../../navigation';
 import {
+  ACTUAL_WIDTH,
   ClosedThreadActionHeader,
   EmptyStateView,
   InviteUserType,
@@ -19,7 +20,7 @@ import {
   useGetHeaderText,
 } from '@zonofi/zono-app';
 import { DrawerActions, useFocusEffect } from '@react-navigation/native';
-import React, { useCallback, useEffect, useMemo } from 'react';
+import React, { Ref, useCallback, useEffect, useMemo } from 'react';
 import {
   BooleanInputItemOptions,
   ChannelTypeEnum,
@@ -45,6 +46,8 @@ import { ThreadItem } from 'libs/zono-app/src/threads-stack/thread-item';
 import { camelCase, isEmpty, isUndefined, uniq, upperCase } from 'lodash';
 import { Divider } from 'react-native-paper';
 
+const MAX_THREAD_TAB_WIDTH = 150;
+
 export const ThreadsScreen: React.FC<
   ZonoDistributorBottomNavigationStackNavProps<'ThreadsScreen'>
 > = ({ navigation, route }) => {
@@ -52,6 +55,7 @@ export const ThreadsScreen: React.FC<
   const [selectedTab, setSelectedTab] = React.useState(0);
   //@ts-ignore
   const pagerViewRef = React.useRef<PagerView>(null);
+  const tabViewRef = React.useRef<ScrollView>(null);
   const showFilter = React.useCallback(() => {
     ref.current?.onShowFilterModal();
   }, []);
@@ -69,6 +73,28 @@ export const ThreadsScreen: React.FC<
   const onSelectTab = (tabIndex: number) => {
     pagerViewRef.current?.setPage(tabIndex);
     setSelectedTab(tabIndex);
+    const screenWidth = ACTUAL_WIDTH;
+
+    // Get tab width dynamically (you may adjust this value depending on the tab width)
+    const tabWidth = MAX_THREAD_TAB_WIDTH;
+    // Calculate if the current tab is overflowing on the right or left side
+    const currentOffsetX = tabIndex * tabWidth;
+
+    // If current tab is on the right side, scroll accordingly
+    if (currentOffsetX + tabWidth > screenWidth) {
+      tabViewRef.current?.scrollTo({
+        x: currentOffsetX - screenWidth / 2,
+        animated: true,
+      });
+    }
+
+    // If the current tab is on the left side, scroll accordingly
+    if (currentOffsetX < screenWidth) {
+      tabViewRef.current?.scrollTo({
+        x: currentOffsetX - screenWidth / 2,
+        animated: true,
+      });
+    }
   };
 
   const handleSearchModalPress = () => {
@@ -308,11 +334,14 @@ export const ThreadsScreen: React.FC<
 
       {isNotDistributor && (
         <>
-          <TabView
-            selectedTab={selectedTab}
-            onSelectTab={onSelectTab}
-            tabBarData={tabBarData}
-          />
+          <View>
+            <TabView
+              ref={tabViewRef}
+              selectedTab={selectedTab}
+              onSelectTab={onSelectTab}
+              tabBarData={tabBarData}
+            />
+          </View>
           <PagerView
             initialPage={0}
             ref={pagerViewRef}
@@ -406,54 +435,60 @@ interface TabViewProps {
   onSelectTab: (index: number) => void;
   tabBarData: { headerText: string; unreadCount: number }[];
 }
-const TabView: React.FC<TabViewProps> = ({
-  selectedTab,
-  onSelectTab,
-  tabBarData,
-}) => {
-  return (
-    <View
-      style={[
-        globalStyles.flexRowAlCenterJcSpaceBetn,
-        globalStyles.pH12,
-        globalStyles.borderBWith1,
-        {
-          backgroundColor: colors['lightTheme'].white,
-          borderBottomColor: colors['lightTheme'].background,
-        },
-      ]}
-    >
-      {tabBarData.map(({ headerText, unreadCount }, index) => (
-        <View
-          key={index}
-          style={[
-            globalStyles.flexRowAlCenterJcFlexStart,
-            globalStyles.gap4,
-            selectedTab === index ? styles.selectedTab : styles.tab,
-          ]}
-        >
-          <Text
+const TabView = React.forwardRef(
+  (
+    { selectedTab, onSelectTab, tabBarData }: TabViewProps,
+    ref: Ref<ScrollView>
+  ) => {
+    return (
+      <ScrollView
+        ref={ref}
+        style={[
+          globalStyles.borderBWith1,
+          { borderBottomColor: colors['lightTheme'].background },
+        ]}
+        contentContainerStyle={[
+          globalStyles.flexRowAlCenterJcSpaceBetn,
+          globalStyles.pH12,
+          {
+            backgroundColor: colors['lightTheme'].white,
+          },
+        ]}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+      >
+        {tabBarData.map(({ headerText, unreadCount }, index) => (
+          <View
+            key={index}
             style={[
-              globalStyles.ttHovesMedium16,
-              globalStyles.textAlignCenter,
-              globalStyles.alignSelfCenter,
-              {
-                color:
-                  selectedTab === index
-                    ? colors['lightTheme'].black
-                    : colors['lightTheme'].textPrimaryGrey,
-              },
+              globalStyles.flexRowAlCenterJcFlexStart,
+              globalStyles.gap4,
+              selectedTab === index ? styles.selectedTab : styles.tab,
             ]}
-            onPress={() => onSelectTab(index)}
           >
-            {headerText}
-          </Text>
-          {unreadCount > 0 && <MessageCounter number={unreadCount} />}
-        </View>
-      ))}
-    </View>
-  );
-};
+            <Text
+              style={[
+                globalStyles.ttHovesMedium16,
+                globalStyles.textAlignCenter,
+                globalStyles.alignSelfCenter,
+                {
+                  color:
+                    selectedTab === index
+                      ? colors['lightTheme'].black
+                      : colors['lightTheme'].textPrimaryGrey,
+                },
+              ]}
+              onPress={() => onSelectTab(index)}
+            >
+              {headerText}
+            </Text>
+            {unreadCount > 0 && <MessageCounter number={unreadCount} />}
+          </View>
+        ))}
+      </ScrollView>
+    );
+  }
+);
 
 const styles = StyleSheet.create({
   selectedTab: {
