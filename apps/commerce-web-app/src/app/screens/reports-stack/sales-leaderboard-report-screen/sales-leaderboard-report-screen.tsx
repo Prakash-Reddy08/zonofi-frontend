@@ -25,7 +25,7 @@ import { SHARED_SVGS } from '@zonofi/shared';
 import { SuccessModal } from '@zonofi/commerce-common';
 import './sales-leaderboard-report-screen.scss';
 import { TeamMemberDetailsDrawer } from '@zonofi/seller-components';
-import { useOrderByCustomerReport } from './hooks/useSalesLeaderboardReport';
+import { useSalesLeaderboardReport } from './hooks/useSalesLeaderboardReport';
 
 interface SalesLeaderboardReportScreenProps {}
 
@@ -76,7 +76,7 @@ export const SalesLeaderboardReportScreen: React.FC<
     openTeamDetailsDrawer,
     setSelectedTab,
     selectedTab,
-  } = useOrderByCustomerReport();
+  } = useSalesLeaderboardReport();
 
   return (
     <ReportsBaseLayout>

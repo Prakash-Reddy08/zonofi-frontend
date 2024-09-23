@@ -55,6 +55,13 @@ export const useChatActionViewIssueThread = ({
     return channelDetails?.issueStatus !== IssueStatus.CLOSED;
   }, [updateThreadAPIResponse, channelDetails]);
 
+  const threadStatus = useMemo(() => {
+    if (updateThreadAPIResponse?.isSuccess) {
+      return updateThreadAPIResponse.data?.issueStatus;
+    }
+    return channelDetails?.issueStatus;
+  }, [updateThreadAPIResponse, channelDetails]);
+  
   useEffect(() => {
     if (subChannelId) {
       getChannelDetails(subChannelId, true);
@@ -69,5 +76,6 @@ export const useChatActionViewIssueThread = ({
     navigateToIssueThread,
     updateThreadAPIResponse,
     isThreadActive,
+    threadStatus,
   };
 };

@@ -84,7 +84,7 @@ export const useCustomerPerformanceReport = () => {
     toastMsg,
     handleKeyEnter,
     isSearchShow,
-  } = useReportCore({ fetchReport,  sortBy_: 'totalOrders'  });
+  } = useReportCore({ fetchReport,  initialSortValue: 'totalOrders'  });
 
   const reportData = {
     reportSearchData: customerPerformanceReportSearchAPIResponse?.data?.data,
