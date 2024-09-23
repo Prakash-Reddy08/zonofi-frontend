@@ -40,6 +40,7 @@ export const useGetCurrentChannelData = () => {
     sellerWorkspaceId,
     isLockedCustomer,
     issueStatus,
+    transactionType,
   } = channel || {};
   const customerTeamMembers = customers
     .flatMap((x) => x.team)
@@ -110,5 +111,6 @@ export const useGetCurrentChannelData = () => {
       ? EMPTY_CUSTOMER_THREAD_MESSAGE
       : EMPTY_THREAD_MESSAGE.replace('X', channelMembersCount.toString()),
     issueStatus,
+    transactionType,
   };
 };

@@ -21,7 +21,7 @@ export interface ChannelMetadata {
   customerId?: string;
   customerName?: string;
   companyName?: string;
-  transactionType?: string;
+  transactionType?: any;
   issueStatus?: string;
   phoneNumber?: string;
 }

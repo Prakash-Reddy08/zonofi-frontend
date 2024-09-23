@@ -1,21 +1,19 @@
 import React, { useMemo } from 'react';
-import {
-  CustomerListStatusTag,
-  Theme,
-  ThemeContext,
-  globalStyles,
-} from '@zonofi/shared';
+import { Theme, ThemeContext, globalStyles } from '@zonofi/shared';
 import {
   dispatch,
   getCurrentChannelId,
   useAppSelector,
   closeChatActionDrawer,
-  ThreadListItem,
   OrderAction,
   Enquiry,
   useGetLoggedInUserType,
   updateSelectedMessage,
   ChannelDetails,
+  getThreadTabNavigationValue,
+  ChannelTypeEnum,
+  IssueStatus,
+  IssueTransactionType,
 } from '@zonofi/seller-rtk-store';
 import './styles.scss';
 import { ListItem, ListItemButton } from '@mui/material';
@@ -26,6 +24,7 @@ import { displayDateTime, titleTruncate } from '@zonofi/common';
 import { Avatar } from '@zonofi/chats-web';
 import { useGetChannelDetails } from '@zonofi/chats-common';
 import { camelCase, startCase } from 'lodash';
+import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 
 interface IThreadsTab {
   tab: ChannelDetails;
@@ -115,6 +114,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({
   const { theme } = React.useContext(ThemeContext);
   const styles = getStyles(theme);
   const currentThread = useAppSelector(getCurrentChannelId);
+  const activeTheadTab = useAppSelector(getThreadTabNavigationValue);
   const { getChannelDetails } = useGetChannelDetails({});
   const loggedInUserType = useGetLoggedInUserType();
 
@@ -132,6 +132,12 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({
         return '#dbe9ff';
       case Enquiry.priceEnquiry:
         return '#ffe7b6';
+      case IssueStatus.CLOSED:
+        return '#64e6ba1a';
+      case IssueStatus.OPEN:
+        return '#dbe9ff';
+      case IssueStatus.ASSIGNED:
+        return '#e8d8ff';
       default:
         return '#5F81C4';
     }
@@ -149,6 +155,12 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({
         return '#34568b';
       case Enquiry.priceEnquiry:
         return '#826222';
+      case IssueStatus.CLOSED:
+        return '#00c17f';
+      case IssueStatus.OPEN:
+        return '#34568b';
+      case IssueStatus.ASSIGNED:
+        return '#654594';
       default:
         return '#4500FF';
     }
@@ -178,6 +190,30 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({
     return value;
   };
 
+  const getStatustext = (status: string) => {
+    switch (status) {
+      case IssueStatus.CLOSED:
+        return 'Resolved';
+      default:
+        return '';
+    }
+  };
+
+  const getIssueThreadAvatar = (type: IssueTransactionType | undefined) => {
+    switch (type) {
+      case IssueTransactionType.DISPATCH:
+        return COMMS_SVGS.ChatAvatarDispatch;
+      case IssueTransactionType.INVOICE:
+        return COMMS_SVGS.ChatAvatarInvoice;
+      case IssueTransactionType.ORDER:
+        return COMMS_SVGS.ChatAvatarOrder;
+      case IssueTransactionType.PAYMENT:
+        return COMMS_SVGS.ChatAvatarPayment;
+      default:
+        return COMMS_SVGS.ChatAvatarGeneral;
+    }
+  };
+
   const onPress = () => {
     const threadId = tab.id;
     dispatch(closeChatActionDrawer());
@@ -196,7 +232,10 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({
     (loggedInUserType === 'principal' &&
       tab?.action &&
       orderTags?.includes(tab?.action as OrderAction)) ||
-    tab?.hasPriceListEnquiry;
+    tab?.hasPriceListEnquiry ||
+    tab?.issueStatus;
+
+  console.log('tab: ', tab);
 
   return (
     <Hoverable>
@@ -215,11 +254,20 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({
             }`}
           >
             <ListItemButton disableGutters style={styles.container}>
-              <Avatar
-                title={tab.channelName || tab.description || tab.id}
-                id={tab.id}
-                size={'small'}
-              />
+              {activeTheadTab !== ChannelTypeEnum.ISSUETHREAD && (
+                <Avatar
+                  title={tab.channelName || tab.description || tab.id}
+                  id={tab.id}
+                  size={'small'}
+                />
+              )}
+              {activeTheadTab === ChannelTypeEnum.ISSUETHREAD && (
+                <img
+                  src={getIssueThreadAvatar(tab?.transactionType)}
+                  alt=""
+                  className="threads-tab-issue-thread-avatar"
+                />
+              )}
               <div
                 style={{
                   display: 'flex',
@@ -239,7 +287,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({
                   <div
                     style={{
                       ...globalStyles.displayFlex,
-                      ...globalStyles.flexRowAlCenter,
+                      ...globalStyles.flexColumn,
                     }}
                   >
                     <div
@@ -260,6 +308,19 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({
                         50
                       )}
                     </div>
+                    {activeTheadTab === ChannelTypeEnum.ISSUETHREAD && (
+                      <div>
+                        <span
+                          style={{
+                            ...theme.fontConfig.regular,
+                            ...styles.text,
+                          }}
+                          className="comms-font-size-small "
+                        >
+                          {tab?.companyName ?? '-'}
+                        </span>
+                      </div>
+                    )}
                   </div>
 
                   {unreadMessages && (
@@ -363,6 +424,21 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({
                             style={{ fontSize: '0.5em', color: '#A38E4E' }}
                           />{' '}
                           {'Price Enquiry'}
+                        </div>
+                      )}
+                      {tab?.issueStatus && (
+                        <div
+                          style={{
+                            ...styles.tag,
+                            marginRight: 4,
+                            backgroundColor: renderColor(tab?.issueStatus),
+                            color: renderTextColor(tab?.issueStatus),
+                            padding: '2px 6px',
+                            ...theme.fontConfig.semiBold,
+                          }}
+                          className="comms-font-size-mini"
+                        >
+                          {getStatustext(tab?.issueStatus)}
                         </div>
                       )}
                     </div>
