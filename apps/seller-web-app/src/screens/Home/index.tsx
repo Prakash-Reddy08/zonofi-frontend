@@ -18,22 +18,23 @@ import { Environment } from '@zonofi/shared';
 import { NotificationPermissionPopUp } from '@zonofi/seller-components';
 import { getConfigValue } from '@zonofi/common';
 
-const LazyLoadedDistributorHome = lazy(() =>
-  import('@zonofi/seller-components').then(({ DistributorHome }) => ({
-    default: DistributorHome,
-  }))
-);
+// const LazyLoadedDistributorHome = lazy(() =>
+//   import('@zonofi/seller-components').then(({ DistributorHome }) => ({
+//     default: DistributorHome,
+//   }))
+// );
+
 const LazyLoadedCompanyHome = lazy(() =>
   import('@zonofi/seller-components').then(({ CompanyHome }) => ({
     default: CompanyHome,
   }))
 );
 
-const LazyLoadedHome = lazy(() =>
-  import('@zonofi/seller-components').then(({ Home }) => ({
-    default: Home,
-  }))
-);
+// const LazyLoadedHome = lazy(() =>
+//   import('@zonofi/seller-components').then(({ Home }) => ({
+//     default: Home,
+//   }))
+// );
 
 const LazyLoadedZonoDigitalHome = lazy(() =>
   import('@zonofi/seller-components').then(({ ZonoDigitalHome }) => ({
@@ -108,20 +109,10 @@ export const HomeLayout = () => {
 
   return (
     <Suspense fallback={<div>Loading...</div>}>
-      {podEnv === Environment.PHARM_CONNECT ? (
-        userType === 'distributor' ? (
-          <LazyLoadedDistributorHome />
-        ) : (
-          <LazyLoadedCompanyHome />
-        )
-      ) : podEnv === Environment.ZONO_DIGITAL ? (
-        userType === 'distributor' ? (
-          <LazyLoadedZonoDigitalHome />
-        ) : (
-          <LazyLoadedCompanyHome />
-        )
+      {userType === 'distributor' ? (
+        <LazyLoadedZonoDigitalHome />
       ) : (
-        <LazyLoadedHome />
+        <LazyLoadedCompanyHome />
       )}
       <NotificationPermissionPopUp
         show={showRequestPopUp}

@@ -8,19 +8,19 @@ import { TableSkeleton, globalStyles } from '@zonofi/shared';
 import {
   ReportHeader,
   ReportsBaseLayout,
-  useReportsDataHook,
   ReportSummaryCard,
   ReportsTableLayout,
   ReportList,
   SchedulerDrawer,
   ViewScheduler,
   ReportType,
-} from 'commerce/reports-stack';
+} from '@zonofi/commerce-reports-stack';
 import { SHARED_SVGS } from '@zonofi/shared';
+import { useOrderByCustomerReport } from './hooks/useOrderByCustomerReport';
 
 import React from 'react';
 import { SuccessModal } from '@zonofi/commerce-common';
-import '../order-details-report-screen/styles.scss';
+import './order-by-customer-report-screen.scss'
 
 interface OrderByCustomerReportScreenProps {}
 
@@ -47,8 +47,7 @@ export const OrderByCustomerReportScreen: React.FC<
     openCalender,
     setOpenCalender,
     filters,
-    listData,
-    sortBy,
+    tableData,
     setSortBy,
     sortDirection,
     setSortDirection,
@@ -65,9 +64,7 @@ export const OrderByCustomerReportScreen: React.FC<
     setToastMsg,
     toastMsg,
     reportColumnConfig,
-  } = useReportsDataHook({
-    reportType: ReportType.CUSTOMER_ORDER_REPORT,
-  });
+  } = useOrderByCustomerReport();
 
   return (
     <ReportsBaseLayout>
@@ -91,7 +88,7 @@ export const OrderByCustomerReportScreen: React.FC<
         ))}
       </div>
       <ReportsTableLayout>
-        <div className="order-report-custom-header">
+        <div className="order-by-customer-report-custom-header">
           <CustomHeader
             left={[]}
             right={['search', 'filter', 'scheduler', 'break', 'pagination']}
@@ -158,19 +155,20 @@ export const OrderByCustomerReportScreen: React.FC<
             ],
           }}
         />
-        <div className="order-report-table-view">
+        <div className="order-by-customer-report-table-view">
           {isReportFetching?.isDataLoading ||
           isReportFetching?.isEnterLoading ? (
-            <div className="order-report-table-loading-view">
+            <div className="order-by-customer-report-table-loading-view">
               <TableSkeleton columnCount={5} />
             </div>
           ) : (
             <ReportList
-              reportsData={listData ?? []}
+              reportsData={tableData ?? []}
               setSortBy={setSortBy}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
               columnConfig={reportColumnConfig}
+              startRecord={pagination?.startRecord}
             />
           )}
         </div>
@@ -213,10 +211,10 @@ export const OrderByCustomerReportScreen: React.FC<
           }}
           successMessage={
             <>
-              <span className="order-report-success-msg-heading">
+              <span className="order-by-customer-report-success-msg-heading">
                 {successModal.heading}
               </span>
-              <span className="order-report-success-msg-descreption">
+              <span className="order-by-customer-report-success-msg-descreption">
                 {successModal.successMsg}
               </span>
             </>

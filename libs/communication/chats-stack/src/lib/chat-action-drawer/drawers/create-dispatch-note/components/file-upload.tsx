@@ -45,6 +45,7 @@ const FileUpload = (props: FileUploadProps) => {
     if (target && target.matches('.dispatch-note-file-option')) {
       cancelUpload();
       setOpenFileOption(false);
+      props.onChange('selectedDocType', target.textContent?.split(' ').join(''));
       setSelectedType(target.textContent || '');
       openFileSelector();
     }

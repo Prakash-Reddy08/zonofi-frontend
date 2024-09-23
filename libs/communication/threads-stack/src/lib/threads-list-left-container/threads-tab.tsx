@@ -25,6 +25,7 @@ import { Hoverable } from 'react-native-web-hover';
 import { displayDateTime, titleTruncate } from '@zonofi/common';
 import { Avatar } from '@zonofi/chats-web';
 import { useGetChannelDetails } from '@zonofi/chats-common';
+import { camelCase, startCase } from 'lodash';
 
 interface IThreadsTab {
   tab: ChannelDetails;
@@ -253,13 +254,12 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({
                       className="comms-font-size-regular"
                     >
                       {titleTruncate(
-                        tab?.channelName?.toLowerCase() || tab.description,
-                        30
+                        startCase(
+                          camelCase(tab?.channelName || tab.description)
+                        ),
+                        50
                       )}
                     </div>
-                    {/* {tab.isActive === false && (
-                      <CustomerListStatusTag isActive={tab?.isActive} />
-                    )} */}
                   </div>
 
                   {unreadMessages && (

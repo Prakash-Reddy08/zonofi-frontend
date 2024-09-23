@@ -13,18 +13,19 @@ import {
 import {
   ReportHeader,
   ReportsBaseLayout,
-  useReportsDataHook,
   ReportSummaryCard,
   ReportsTableLayout,
   ReportList,
   SchedulerDrawer,
   ViewScheduler,
   ReportType,
-} from 'commerce/reports-stack';
+  EmptyReportScreen,
+} from '@zonofi/commerce-reports-stack';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { SuccessModal } from '@zonofi/commerce-common';
-import '../order-details-report-screen/styles.scss';
-import './styles.scss';
+import './sales-leaderboard-report-screen.scss';
+import { TeamMemberDetailsDrawer } from '@zonofi/seller-components';
+import { useSalesLeaderboardReport } from './hooks/useSalesLeaderboardReport';
 
 interface SalesLeaderboardReportScreenProps {}
 
@@ -50,8 +51,7 @@ export const SalesLeaderboardReportScreen: React.FC<
     isReportFetching,
     openCalender,
     setOpenCalender,
-    filters,
-    listData,
+    tableData,
     sortBy,
     setSortBy,
     sortDirection,
@@ -70,9 +70,13 @@ export const SalesLeaderboardReportScreen: React.FC<
     toastMsg,
     reportColumnConfig,
     summaryFooterData,
-  } = useReportsDataHook({
-    reportType: ReportType.SALES_LEADERBOARD_REPORT,
-  });
+    fetchTeamMember,
+    teamMember,
+    setOpenTeamDetailsDrawer,
+    openTeamDetailsDrawer,
+    setSelectedTab,
+    selectedTab,
+  } = useSalesLeaderboardReport();
 
   return (
     <ReportsBaseLayout>
@@ -99,7 +103,7 @@ export const SalesLeaderboardReportScreen: React.FC<
         ))}
       </div>
       <ReportsTableLayout>
-        <div className="order-report-custom-header">
+        <div className="sales-leaderboard-report-custom-header">
           <CustomHeader
             left={[]}
             right={['search', 'filter', 'scheduler', 'break', 'pagination']}
@@ -137,7 +141,6 @@ export const SalesLeaderboardReportScreen: React.FC<
               onCancelSearch: () => dispatch(updateSearchKey('')),
               placeholderText: 'Search by Sales Person Name',
             }}
-            filter={{ listInputItemOptions: filters }}
             calendar={{
               dateSelectionRange: dateSelectionRange,
               setDateSelectionRange: setDateSelectionRange,
@@ -166,23 +169,28 @@ export const SalesLeaderboardReportScreen: React.FC<
             ],
           }}
         />
-        <div className="order-report-table-view">
+        <div className="sales-leaderboard-report-table-view">
           {isReportFetching?.isDataLoading ||
           isReportFetching?.isEnterLoading ? (
-            <div className="order-report-table-loading-view order-report-table-loading-view-height">
+            <div className="sales-leaderboard-report-table-loading-view">
               <TableSkeleton columnCount={5} />
             </div>
+          ) : tableData?.length === 0 ? (
+            <EmptyReportScreen />
           ) : (
             <ReportList
-              reportsData={listData ?? []}
+              reportsData={tableData ?? []}
               setSortBy={setSortBy}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
               columnConfig={reportColumnConfig}
+              fetchTeamMember={fetchTeamMember}
+              setOpenTeamDetailsDrawer={setOpenTeamDetailsDrawer}
+              startRecord={pagination?.startRecord}
             />
           )}
         </div>
-        {listData && listData?.length > 0 && (
+        {tableData && tableData?.length > 0 && (
           <CustomScrollFooter content={summaryFooterData} />
         )}
 
@@ -226,7 +234,7 @@ export const SalesLeaderboardReportScreen: React.FC<
           successMessage={
             <>
               <span
-                className="order-report-success-msg-heading"
+                className="sales-leaderboard-report-success-msg-heading"
                 style={{
                   ...theme.fontConfig.semiBold,
                 }}
@@ -237,7 +245,7 @@ export const SalesLeaderboardReportScreen: React.FC<
                 style={{
                   ...theme.fontConfig.regular,
                 }}
-                className="order-report-success-msg-descreption"
+                className="sales-leaderboard-report-success-msg-descreption"
               >
                 {successModal.successMsg}
               </span>
@@ -248,6 +256,32 @@ export const SalesLeaderboardReportScreen: React.FC<
             setSuccessModal({ ...successModal, open: false });
           }}
         />
+        {teamMember && (
+          <TeamMemberDetailsDrawer
+            open={openTeamDetailsDrawer}
+            setToastMessage={(toastObj) => {
+              setToastMsg({
+                toast: true,
+                toastType: toastObj?.title,
+                msg: toastObj?.message ?? '',
+                title: toastObj?.title,
+              });
+            }}
+            setToast={(val) => {
+              setToastMsg({
+                ...toastMsg,
+                toast: val,
+              });
+            }}
+            actionType={''}
+            onClose={() => {
+              setOpenTeamDetailsDrawer(false);
+            }}
+            teamMember={teamMember}
+            selectedTab={selectedTab}
+            setSelectedTab={setSelectedTab}
+          />
+        )}
       </ReportsTableLayout>
     </ReportsBaseLayout>
   );

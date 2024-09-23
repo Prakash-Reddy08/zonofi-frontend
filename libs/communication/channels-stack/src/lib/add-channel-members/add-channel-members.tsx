@@ -31,6 +31,7 @@ export interface AddChannelMembersProps {
   onClose: () => void;
   isNewChannel?: boolean;
   tabSelection?: string;
+  variant: 'channel' | 'thread';
 }
 
 export const AddChannelMembers: React.FC<AddChannelMembersProps> = ({
@@ -38,6 +39,7 @@ export const AddChannelMembers: React.FC<AddChannelMembersProps> = ({
   onClose,
   isNewChannel = false,
   tabSelection,
+  variant,
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -258,7 +260,7 @@ export const AddChannelMembers: React.FC<AddChannelMembersProps> = ({
           openSkipModal={() => setSkipModal(true)}
         />
         <AddMembers
-          variant="channel"
+          variant={variant}
           selectedType={selectedType}
           setSelectedType={setSelectedType}
           selectedIds={selectedIds}
