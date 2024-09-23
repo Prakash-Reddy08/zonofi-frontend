@@ -882,17 +882,17 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
         </div>
         <div className="divider" />
         {fetchOrderDetailsResponse?.isLoading ? (
-          <div style={{ padding: 24 }}>
+          <div style={{ padding: 12 }}>
             <ChatActionCardSkeleton />
           </div>
         ) : fetchOrderDetailsResponse?.isError ? (
-          <div style={{ padding: 24 }}>
+          <div style={{ padding: 12 }}>
             <span style={{ ...theme.fontConfig.regular }}>
               Something went wrong!
             </span>
           </div>
         ) : fetchOrderDetailsResponse?.data?.status === 'Billed' ? (
-          <div style={{ padding: 24, flex: 1 }}>
+          <div style={{ padding: 12, flex: 1 }}>
             <span style={{ ...theme.fontConfig.regular }}>
               Invoice already created
             </span>
@@ -903,8 +903,8 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
             style={{
               backgroundColor: colors.white.color,
               margin: 0,
-              paddingLeft: 24,
-              paddingRight: 24,
+              paddingLeft: 12,
+              paddingRight: 12,
             }}
           >
             {createInvoiceResponse?.isError && (
