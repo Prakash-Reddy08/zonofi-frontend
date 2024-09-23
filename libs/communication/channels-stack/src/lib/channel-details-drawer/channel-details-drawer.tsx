@@ -49,12 +49,6 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
   const currentChannel = useAppSelector(getCurrentChannel);
   const folderList = useAppSelector(getAllFolders);
 
-  const threadTypes = [
-    ChannelTypeEnum.THREAD,
-    ChannelTypeEnum.ISSUETHREAD,
-    ChannelTypeEnum.CUSTOMERTHREAD,
-  ] as string[];
-
   const [selectedTab, setSelectedTab] = React.useState<ChannelDetailsTabs>(
     ChannelDetailsTabs.ABOUT
   );
@@ -62,13 +56,13 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
   const requiredActions = React.useMemo(() => {
     const actions = [];
 
-    if (!threadTypes.includes(currentChannel?.type)) {
+    if (!currentChannel?.type?.includes('TH')) {
       actions.push('leave');
-      if (currentChannel?.role === 'ADMIN') {
+      if (currentChannel?.channelRole === 'ADMIN') {
         actions.push('delete');
       }
     } else {
-      setSelectedTab(ChannelDetailsTabs.MEDIA);
+      setSelectedTab(ChannelDetailsTabs.ABOUT);
     }
     return actions;
   }, [currentChannel]);
@@ -133,34 +127,33 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
           )}
         </div>
         <div style={{ marginTop: 16, marginBottom: 16, width: '100%' }}>
-          {Object.entries(contentMap)
-            .map(([key, { title }]) => (
-              <Hoverable>
-                {({ hovered }) => {
-                  return (
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        ...theme.fontConfig.semiBold,
-                        fontSize: 14,
-                        color: selectedTab === key ? 'black' : '#808285',
-                        backgroundColor:
-                          selectedTab === key || hovered
-                            ? '#E0F2FF'
-                            : 'transparent',
-                        borderRadius: 4,
-                        cursor: 'pointer',
-                        padding: 12,
-                      }}
-                      onClick={() => setSelectedTab(key as ChannelDetailsTabs)}
-                    >
-                      {title}
-                    </div>
-                  );
-                }}
-              </Hoverable>
-            ))}
+          {Object.entries(contentMap).map(([key, { title }]) => (
+            <Hoverable>
+              {({ hovered }) => {
+                return (
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      ...theme.fontConfig.semiBold,
+                      fontSize: 14,
+                      color: selectedTab === key ? 'black' : '#808285',
+                      backgroundColor:
+                        selectedTab === key || hovered
+                          ? '#E0F2FF'
+                          : 'transparent',
+                      borderRadius: 4,
+                      cursor: 'pointer',
+                      padding: 12,
+                    }}
+                    onClick={() => setSelectedTab(key as ChannelDetailsTabs)}
+                  >
+                    {title}
+                  </div>
+                );
+              }}
+            </Hoverable>
+          ))}
         </div>
         {Object.entries(channelActions).length > 0 && (
           <div
