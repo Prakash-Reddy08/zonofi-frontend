@@ -25,20 +25,19 @@ export const useChatActionViewIssueThread = ({
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const subChannelId = channelId || actionDrawer?.channelId || '';
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
-  const channelDetailsInfo = useAppSelector(getAllChannelsAndThreads)[
-    subChannelId
-  ];
+  const channelDetails = useAppSelector(getAllChannelsAndThreads)[subChannelId];
   const [updateThreadAPI, updateThreadAPIResponse] =
     useUpdateThreadStateMutation();
 
-  const { getChannelDetails, channelDetails, channelDetailsIsLoading } =
-    useGetChannelDetails({});
+  const { getChannelDetails, channelDetailsIsLoading } = useGetChannelDetails(
+    {}
+  );
   const onUpdateThread = () => {
     updateThreadAPI({
       sellerWorkspaceId,
       channelId: subChannelId || '',
       issueStatus:
-        channelDetailsInfo?.issueStatus === IssueStatus.CLOSED
+        channelDetails?.issueStatus === IssueStatus.CLOSED
           ? IssueStatus.OPEN
           : IssueStatus.CLOSED,
       noChannelUpdate: true,
