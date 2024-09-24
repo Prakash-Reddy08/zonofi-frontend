@@ -34,6 +34,12 @@ const Destination = (props: DestinationProps) => {
     msg: '',
     status: false,
   });
+  // const isDestinationDisplay =
+  //   dispatchNoteData?.pincode !== ''
+  //   useEffect(() => {
+  //     setDestination(isDestinationDisplay);
+  //   }, [dispatchNoteData]);
+  
   const styleInputContainer: React.CSSProperties = {
     ...theme.fontConfig.regular,
     fontSize: '14px',

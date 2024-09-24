@@ -8,7 +8,8 @@ import {
   useAppSelector,
   useInvoiceReportMutation,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, colors } from '@zonofi/shared';
+
+import { ThemeContext, renderFooterContentItem, colors } from '@zonofi/shared';
 import {
   reportSummaryCurrencyValue,
   useReportCore,
@@ -199,6 +200,88 @@ export const useInvoiceReport = () => {
     isDataLoading: invoicePerformanceReportAPIResponse?.isLoading,
   };
 
+  // totalInvoicesIssued: number;
+  // totalInvoiceValue: number;
+  // numberOfPaidInvoices: number;
+  // numberOfUnpaidInvoices: number;
+  // totalOutstandingAmount: number;
+  // totalAmountPaid: number;
+  // totalNumberOfSKUsAcrossAllOrders: number;
+  // totalOverdueInvoices: number;
+  // averageInvoiceValue: number;
+  // totalRecords: number;
+  // startRecord: number;
+  // endRecord: number;
+  // updatedAt: string;
+
+  const footerData = {
+    isFooter: true,
+  qty: '',
+  customerName: '',
+  docNumber:   renderFooterContentItem(
+    {
+      title: 'Total Invoices',
+      value: invoicePerformanceReportAPIResponse?.data?.totalInvoicesIssued ?? 0,
+    },
+    theme,
+    true,
+    -60
+  ),
+  invoiceId: '',
+  status: '',
+  invoiceDate: '',
+  
+  invoiceValue: renderFooterContentItem(
+    {
+      title: 'Total Invoice Value',
+      value: getFormattedAmount(
+        invoicePerformanceReportAPIResponse?.data?.totalInvoiceValue
+          ? Number(
+              invoicePerformanceReportAPIResponse?.data?.totalInvoiceValue
+            ) / 100
+          : 0
+      ),
+      color: theme.status.neutral,
+    },
+    theme,
+    true,
+    -60
+  ),
+  dueDate: '',
+  orderNumber: '',
+  orderValue: renderFooterContentItem(
+    {
+      title: 'Total Order Value',
+      value: getFormattedAmount(
+        invoicePerformanceReportAPIResponse?.data?.totalOrderValue
+          ? Number(
+              invoicePerformanceReportAPIResponse?.data?.totalOrderValue
+            ) / 100
+          : 0
+      ),
+    },
+    theme,
+    false,
+    -30
+  ),
+  numberOfSKUs:  renderFooterContentItem(
+    {
+      title: 'Total SKUs',
+      value: invoicePerformanceReportAPIResponse?.data
+      ?.totalNumberOfSKUsAcrossAllOrders ?? 0,
+    },
+    theme,
+    true,
+    -60
+  ),
+  dispatchDocNumber: '',
+  dispatchDate: '',
+  paymentId: '',
+  amountPaid: '',
+  }
+
+  const tableData_ = tableData?.length > 0 ? [...tableData, footerData] : []
+
   return {
     lastUpdatedAt,
     summaryData,
@@ -214,8 +297,7 @@ export const useInvoiceReport = () => {
     showSearchCard,
     reportData,
     isReportFetching,
-
-    tableData,
+    tableData: tableData_,
     sortBy,
     setSortBy,
     sortDirection,

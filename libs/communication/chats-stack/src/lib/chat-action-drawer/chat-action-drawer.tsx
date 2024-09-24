@@ -155,8 +155,8 @@ export const ChatActionDrawer: React.FC = () => {
     case ChatActionType.SEND_PRICE_LIST:
       return (
         <ChatActionSendPriceListDrawer
-          suggestions={suggestions ?? ['']}
-          publishMessage={onPublishMessage}
+        // suggestions={suggestions ?? ['']}
+        // publishMessage={onPublishMessage}
         />
       );
     case ChatActionType.CREATE_DISPATCH_NOTES:
