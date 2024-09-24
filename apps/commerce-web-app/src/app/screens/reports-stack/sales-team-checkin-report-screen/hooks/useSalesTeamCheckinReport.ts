@@ -90,7 +90,7 @@ export const useSalesTeamCheckinReport = () => {
     isSearchShow,
     handleKeyEnter,
     searchText,
-  } = useReportCore({ fetchReport, sortBy_: 'visiteddate' });
+  } = useReportCore({ fetchReport, initialSortValue: 'visiteddate' });
 
   const reportData = {
     reportSearchData: salesTeamCheckinReportSearchResponse?.data?.data,
@@ -105,17 +105,15 @@ export const useSalesTeamCheckinReport = () => {
   const summaryData = [
     {
       title: 'Total Check-ins',
-      value: Number(salesTeamCheckinReportResponse?.data?.totalCheckIns) ?? 0,
+      value: salesTeamCheckinReportResponse?.data?.totalCheckIns ?? 0,
     },
     {
       title: 'Total orders',
-      value: Number(salesTeamCheckinReportResponse?.data?.totalOrders) ?? 0,
+      value: salesTeamCheckinReportResponse?.data?.totalOrders ?? 0,
     },
     {
       title: 'Total payments Collected',
-      value:
-        Number(salesTeamCheckinReportResponse?.data?.totalPaymentCollected) ??
-        0,
+      value: salesTeamCheckinReportResponse?.data?.totalPaymentCollected ?? 0,
     },
     {
       title: 'Total Payment collected value',
@@ -130,48 +128,39 @@ export const useSalesTeamCheckinReport = () => {
     },
     {
       title: 'Total Payments Collected',
-      value:
-        Number(salesTeamCheckinReportResponse?.data?.totalPaymentCollected) ??
-        0,
+      value: salesTeamCheckinReportResponse?.data?.totalPaymentCollected ?? 0,
     },
   ];
 
   const summaryFooterData = [
     {
       title: 'Total Number of Orders',
-      value: Number(salesTeamCheckinReportResponse?.data?.totalOrders) ?? 0,
+      value: salesTeamCheckinReportResponse?.data?.totalOrders ?? 0,
     },
     {
       title: 'Total Number of Payments',
-      value: Number(salesTeamCheckinReportResponse?.data?.totalPayments) ?? 0,
+      value: salesTeamCheckinReportResponse?.data?.totalPayments ?? 0,
     },
     {
       title: 'Total Payments Collected',
-      value:
-        Number(salesTeamCheckinReportResponse?.data?.totalPaymentCollected) ??
-        0,
+      value: salesTeamCheckinReportResponse?.data?.totalPaymentCollected ?? 0,
     },
     {
       title: 'By UPI',
       value:
-        Number(
-          salesTeamCheckinReportResponse?.data?.totalPaymentCollectedByUpi
-        ) ?? 0,
+        salesTeamCheckinReportResponse?.data?.totalPaymentCollectedByUpi ?? 0,
       color: colors.middleGreen.color,
     },
     {
       title: 'By Cash',
       value:
-        Number(
-          salesTeamCheckinReportResponse?.data?.totalPaymentCollectedByCash
-        ) ?? 0,
+        salesTeamCheckinReportResponse?.data?.totalPaymentCollectedByCash ?? 0,
     },
     {
       title: 'By Cheque',
       value:
-        Number(
-          salesTeamCheckinReportResponse?.data?.totalPaymentCollectedByCheque
-        ) ?? 0,
+        salesTeamCheckinReportResponse?.data?.totalPaymentCollectedByCheque ??
+        0,
     },
   ];
 
