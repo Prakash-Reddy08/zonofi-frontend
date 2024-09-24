@@ -12,13 +12,14 @@ import { Strings } from '../../constants';
 import {
   RecentSearchTypes,
   dispatch,
+  getGroupThreads,
+  getIssueThreads,
   getSearchKey,
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
 import {
   ChannelTypeEnum,
   CustomerData,
-  getAllThreads,
   getCurrentChannel,
   getWorkspaceId,
   useAppSelector,
@@ -62,7 +63,17 @@ export const ForwardMessageBottomModal = forwardRef(
     const [fetchCustomers, customersResponse] =
       useLazyGetCustomerListSearchQuery();
     const { type: channelType } = currentChannel || {};
-    const threadList = Object.values(useAppSelector(getAllThreads));
+    const issueThreads = useAppSelector(getIssueThreads);
+    const groupThreads = useAppSelector(getGroupThreads);
+    const threadList = Object.values({ ...issueThreads, ...groupThreads })
+      .filter(
+        ({ sellerWorkspaceId }) =>
+          currentChannel?.sellerWorkspaceId === sellerWorkspaceId
+      )
+      .sort(
+        (a, b) =>
+          Number(b.latestMessageTimeToken) - Number(a.latestMessageTimeToken)
+      );
     const debounceTimeoutRef = useRef<NodeJS.Timeout | null>(null);
     const [selectedThreads, setSelectedThreads] = useState('');
 
@@ -106,7 +117,7 @@ export const ForwardMessageBottomModal = forwardRef(
           ]);
         }
       }
-    }, [customersResponse]);
+    }, [customersResponse, searchTerm]);
 
     const list: { title: string; data: ThreadMemberItem[] }[] = useMemo(() => {
       if (channelType === ChannelTypeEnum.CUSTOMERTHREAD) {
@@ -125,18 +136,10 @@ export const ForwardMessageBottomModal = forwardRef(
           },
         ];
       } else if (channelType?.includes('TH')) {
-        const threads = threadList
-          ?.filter(
-            ({ channelType, sellerWorkspaceId, type }) =>
-              !(
-                channelType === ChannelTypeEnum.CUSTOMERTHREAD ||
-                type === ChannelTypeEnum.CUSTOMERTHREAD
-              ) && currentChannel?.sellerWorkspaceId === sellerWorkspaceId
-          )
-          ?.map(({ id, channelName }) => ({
-            id: id,
-            name: channelName || '-',
-          }));
+        const threads = threadList?.map(({ id, channelName }) => ({
+          id: id,
+          name: channelName || '-',
+        }));
 
         const filteredThreads = searchTerm
           ? threads.filter(({ name }) =>
@@ -177,9 +180,9 @@ export const ForwardMessageBottomModal = forwardRef(
       return [];
     }, [
       channelType,
-      currentChannel?.sellerWorkspaceId,
       fullCustomerList,
       searchCustomerList,
+      searchTerm,
       threadList,
     ]);
 
