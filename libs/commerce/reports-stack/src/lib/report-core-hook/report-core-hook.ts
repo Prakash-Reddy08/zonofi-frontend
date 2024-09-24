@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import {
+  EpochScreenType,
   Scheduler,
+  getEpochRangeWithScreen,
   getSearchKey,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { ToastType } from '@zonofi/shared';
-import moment from 'moment';
 
 interface SuccessModal {
   successMsg: string;
@@ -29,21 +30,17 @@ export const useReportCore = ({
   fetchReport,
   initialSortValue,
 }: ReportCoreHookProps) => {
-  const defaultInitialDates = {
-    startDate: new Date(moment().subtract(30, 'days').format()),
-    endDate: new Date(moment().format('YYYY-MM-DD')),
-  };
-  const [sortBy, setSortBy] = useState(initialSortValue);
-  const [dateSelectionRange, setDateSelectionRange] =
-    useState(defaultInitialDates);
+  const { startDate, endDate } = useAppSelector(
+    getEpochRangeWithScreen(EpochScreenType.REPORT)
+  );
   const searchText = useAppSelector(getSearchKey);
+  const [sortBy, setSortBy] = useState(initialSortValue);
   const [sortDirection, setSortDirection] = useState('DESC');
   const [showSearchCard, setShowSearchCard] = useState(true);
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [showSearchedResults, setShowSearchedResults] = useState(false);
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(20);
-  const [openCalender, setOpenCalender] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [viewSchedulersDrawerOpen, setViewSchedulersDrawerOpen] =
     useState(false);
@@ -93,11 +90,9 @@ export const useReportCore = ({
 
   useEffect(() => {
     fetchReport('fetch');
-  }, [pageNo, pageSize, sortDirection, JSON.stringify(dateSelectionRange)]);
+  }, [pageNo, pageSize, sortDirection, startDate, endDate]);
 
   return {
-    dateSelectionRange,
-    setDateSelectionRange,
     showSearchedResults,
     setShowSearchedResults,
     renderSearchCard,
@@ -107,8 +102,6 @@ export const useReportCore = ({
     setPageNo,
     showSearchCard,
     setShowSearchCard,
-    openCalender,
-    setOpenCalender,
     sortDirection,
     setSortDirection,
     setDrawerOpen,

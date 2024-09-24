@@ -230,7 +230,7 @@ export const ReportsLayout = () => {
         <>
           <Header
             dateSelectionRange_={reportsData}
-            lastUpdateAt={reportResponse?.data?.lastUpdatedAt ?? '-'}
+            lastUpdateAt={reportResponse?.data?.lastUpdatedAt}
           />
           <div
             style={{

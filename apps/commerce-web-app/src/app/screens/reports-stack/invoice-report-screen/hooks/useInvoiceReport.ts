@@ -1,6 +1,8 @@
 import { getFormattedAmount } from '@zonofi/common';
 import {
+  EpochScreenType,
   getConfigByTableKey,
+  getEpochRangeWithScreen,
   getSearchKey,
   getWorkspaceId,
   useAppSelector,
@@ -16,6 +18,9 @@ import { useContext } from 'react';
 
 export const useInvoiceReport = () => {
   const { theme } = useContext(ThemeContext);
+  const { startDate, endDate } = useAppSelector(
+    getEpochRangeWithScreen(EpochScreenType.REPORT)
+  );
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchText = useAppSelector(getSearchKey);
   const reportColumnConfig = useAppSelector(
@@ -45,12 +50,8 @@ export const useInvoiceReport = () => {
       searchKey: searchText,
       pageNo: pageNo,
       pageSize: pageSize,
-      startDate: moment(dateSelectionRange?.startDate)
-        .format('YYYY-MM-DD')
-        .toString(),
-      endDate: moment(dateSelectionRange?.endDate)
-        .format('YYYY-MM-DD')
-        .toString(),
+      startDate: moment(startDate).format('YYYY-MM-DD').toString(),
+      endDate: moment(endDate).format('YYYY-MM-DD').toString(),
       ...(type === 'search' || type === 'enter'
         ? { searchKey: searchText }
         : {}),
@@ -60,8 +61,6 @@ export const useInvoiceReport = () => {
   };
 
   const {
-    dateSelectionRange,
-    setDateSelectionRange,
     showSearchedResults,
     showSearchCard,
     renderSearchCard,
@@ -69,13 +68,11 @@ export const useInvoiceReport = () => {
     pageSize,
     onSelectPage,
     setPageNo,
-    openCalender,
-    setOpenCalender,
     sortDirection,
     setSortDirection,
     setDrawerOpen,
     drawerOpen,
-    sortBy, 
+    sortBy,
     setSortBy,
     setViewSchedulersDrawerOpen,
     viewSchedulersDrawerOpen,
@@ -203,10 +200,8 @@ export const useInvoiceReport = () => {
   };
 
   return {
-    dateSelectionRange,
     lastUpdatedAt,
     summaryData,
-    setDateSelectionRange,
     showSearchedResults,
     onEnterPagination,
     pagination,
@@ -219,8 +214,7 @@ export const useInvoiceReport = () => {
     showSearchCard,
     reportData,
     isReportFetching,
-    openCalender,
-    setOpenCalender,
+
     tableData,
     sortBy,
     setSortBy,
