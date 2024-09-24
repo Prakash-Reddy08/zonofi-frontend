@@ -17,11 +17,11 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, ThemeContext, globalStyles } from '@zonofi/shared';
 import { List } from '@mui/material';
-import _ from 'lodash';
 import {
   useGetChannelDetails,
   useGetAllChannelsMetaData,
 } from '@zonofi/chats-common';
+import { isEmpty, isUndefined } from 'lodash';
 
 interface ThreadsSidePanelListProps {
   selectedIds: string[];
@@ -68,7 +68,12 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
   const threadData: ChannelDetails[] = useMemo(
     () =>
       allThreads
-        ?.filter((thread) => thread.type === threadTabNavigationValue)
+        ?.filter(
+          (thread) =>
+            thread.type === threadTabNavigationValue &&
+            (thread?.issueStatus !== IssueStatus.CLOSED ||
+              thread?.unreadCount > 0)
+        )
         .map((thread) => ({
           ...thread,
           unreadCount: unReadMessagesCount?.[thread.id]?.count || 0,
@@ -115,24 +120,21 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
   };
 
   const dataToDisplay = useMemo(() => {
-    if (isArchivedShow) {
-      return threadData?.filter((x) => x.issueStatus === IssueStatus.CLOSED);
-    }
     if (selectedIds?.filter((i) => i !== 'all')?.length > 0) {
       return filteredThreadData;
+    }
+    if (isArchivedShow) {
+      return allThreads?.filter((x) => x.issueStatus === IssueStatus.CLOSED);
     }
     return threadData;
   }, [selectedIds, threadData, isArchivedShow, filteredThreadData]);
 
   useEffect(() => {
-    console.log('dataToDisplay: ', dataToDisplay);
     let filterResults = dataToDisplay;
     if (selectedIds?.some((x) => isUUID(x))) {
-      console.log('customer filter applied');
       filterResults = getDataFilteredByCustomer(filterResults);
     }
     if (selectedIds?.some((x: any) => orderTags?.includes(x))) {
-      console.log('tag filter applied');
       filterResults = getFilteredTagsData(filterResults);
     }
     let onlyTransactionTypeSelectedIds = selectedIds?.filter(
@@ -152,6 +154,8 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
     fetchChannelDetails();
   }, [currentChannelId]);
 
+  console.log('dataToDisplay: ', dataToDisplay);
+
   return (
     <List
       style={{
@@ -160,7 +164,7 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
         overflow: 'auto',
       }}
     >
-      {_.isEmpty(dataToDisplay) || _.isUndefined(dataToDisplay) ? (
+      {isEmpty(dataToDisplay) || isUndefined(dataToDisplay) ? (
         <div
           style={{
             ...globalStyles.flexColAlCenterJcCenter,

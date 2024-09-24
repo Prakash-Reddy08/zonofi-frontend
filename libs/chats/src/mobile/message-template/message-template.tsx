@@ -333,6 +333,7 @@ export const styles = StyleSheet.create({
   },
   issueThread: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     padding: 8,
     borderRadius: 12,

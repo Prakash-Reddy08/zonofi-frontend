@@ -12,6 +12,7 @@ import {
   useAppSelector,
   getThreadTabNavigationValue,
   ChannelTypeEnum,
+  IssueStatus,
 } from '@zonofi/seller-rtk-store';
 import { ThreadSideArchivedHeader } from './threads-side-archived-header';
 import ThreadsTabNavigator from '../threads-tab-navigator/threads-tab-navigator';
@@ -27,7 +28,7 @@ const orderTags = [
 export const ThreadsListLeftContainer: React.FC<{
   showOrderDrawer: boolean;
 }> = ({ showOrderDrawer }) => {
-  const [selectedIds, setSelectedIds] = useState<string[]>(['all']);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const allThreads = Object.values(useAppSelector(getAllThreads));
   const threadTabNavigationValue = useAppSelector(getThreadTabNavigationValue);
   const isUUID = (str: string) => {
@@ -49,7 +50,7 @@ export const ThreadsListLeftContainer: React.FC<{
     () =>
       allThreads
         ?.filter((thread) => thread?.type === ChannelTypeEnum.ISSUETHREAD)
-        ?.filter((x) => !x?.isActive)?.length,
+        ?.filter((x) => x?.issueStatus === IssueStatus.CLOSED)?.length,
     [allThreads]
   );
 
@@ -67,7 +68,7 @@ export const ThreadsListLeftContainer: React.FC<{
   }, []);
 
   useEffect(() => {
-    setSelectedIds(['all']);
+    setSelectedIds([]);
     setIsArchivedShow(false);
   }, [threadTabNavigationValue]);
 
@@ -96,7 +97,6 @@ export const ThreadsListLeftContainer: React.FC<{
         />
       )}
       {threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD &&
-        issueThreadArchivedCount &&
         issueThreadArchivedCount > 0 && (
           <ThreadSideArchivedHeader
             archivedCount={issueThreadArchivedCount}

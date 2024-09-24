@@ -111,7 +111,7 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
           isConditionTrue ? data?.creditAmount : data?.debitAmount
         )
       ),
-      subTextColor: colors['lightTheme'].cashyGreen,
+      subTextColor: colors['lightTheme'].seaGreen,
     },
     {
       Icon: <SVGS.OpeningBalance />,
@@ -130,8 +130,8 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
       <View
         style={[
           globalStyles.pV10,
-          globalStyles.mR12,
-          globalStyles.mL4,
+          globalStyles.mR16,
+          globalStyles.mL8,
           globalStyles.flexRow,
         ]}
       >

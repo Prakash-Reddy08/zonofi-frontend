@@ -17,6 +17,7 @@ export enum MessageType {
   LEDGER = 'ledger',
   CAMPAIGN = 'campaign',
   CHANNEL_UPDATE = 'CU',
+  INTERACTIVE = 'interactive',
 }
 
 export const ImageFileExtentions = [
@@ -82,3 +83,11 @@ export type MessageActionType =
   | 'confirm_payment'
   | 'reject_payment'
   | 'create_customer';
+
+export enum DispatchNoteEnum {
+  E_WAY_BILL = 'e_way_bill',
+  LORRY_RECEIPT = 'lorry_receipt',
+  COURIER_RECEIPT = 'courier_receipt',
+  INVOICE = 'invoice',
+  DELIVERY_CHALLAN = 'delivery_challan',
+}

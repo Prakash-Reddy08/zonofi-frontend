@@ -9,6 +9,7 @@ import { MessageInput, MessageList } from '@zonofi/chats-web';
 import { ChatActionType } from '@zonofi/common';
 import { Skeleton } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
+import { camelCase, startCase } from 'lodash';
 
 export const ChatActionViewIssueThreadDrawer: React.FC<any> = () => {
   const { theme } = useContext(ThemeContext);
@@ -45,7 +46,7 @@ export const ChatActionViewIssueThreadDrawer: React.FC<any> = () => {
                 width={150}
               />
             ) : (
-              channelDetails?.channelName
+              startCase(camelCase(channelDetails?.channelName))
             )}
           </span>
           <span

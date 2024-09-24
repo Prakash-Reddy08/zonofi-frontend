@@ -48,6 +48,7 @@ export const CreateIssueModal = forwardRef(
     };
 
     const { issueFromCustomerThread } = useCreateIssueThread(envelope, (id) => {
+      onCloseModal();
       navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
         screen: ZONOAPPROUTES.ISSUE_THREAD_SCREEN,
         params: {

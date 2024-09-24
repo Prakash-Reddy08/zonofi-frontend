@@ -58,12 +58,9 @@ export const AddMembersTable: React.FC<AddMembersTableProps> = ({
   const channelMemberRoleLoader = useAppSelector(getChannelMemberRoleLoader);
 
   useEffect(() => {
-    if (variant === 'channel') {
-      const customerIds = channel?.customers?.map((x) => x.inviteId) || [];
-      const teamMemberIds = channel?.teamMembers?.map((x) => x.inviteId) || [];
-
-      setMemberList([...customerIds, ...teamMemberIds]);
-    } else setMemberList([]);
+    const customerIds = channel?.customers?.map((x) => x.inviteId) || [];
+    const teamMemberIds = channel?.teamMembers?.map((x) => x.inviteId) || [];
+    setMemberList([...customerIds, ...teamMemberIds]);
   }, []);
 
   const checkboxData = {

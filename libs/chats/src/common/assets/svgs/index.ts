@@ -65,7 +65,16 @@ import DispatchIconNative from './dispatch.svg';
 import { ReactComponent as DispatchIconWeb } from './dispatch.svg';
 import Redirect from './redirect.svg';
 import { ReactComponent as RedirectWeb } from './redirect.svg';
+import BrownSpinner from './brown_spinner.svg';
+import VerifiedAccount from './verified_account.svg';
+import CheckMark from './check_mark.svg';
 import MarketInfoIcon from './market.svg';
+
+import ChatAvatarOrder from './chat-avatar-order.svg';
+import ChatAvatarDispatch from './chat-avatar-dispatch.svg';
+import ChatAvatarGeneral from './chat-avatar-general.svg';
+import ChatAvatarInvoice from './chat-avatar-invoice.svg';
+import ChatAvatarPayment from './chat-avatar-payment.svg';
 
 export const ChatSVGS = {
   MarketInfoIcon,
@@ -108,5 +117,13 @@ export const ChatSVGS = {
   XlsFile,
   TextFile,
   UnknownFile,
+  BrownSpinner,
+  VerifiedAccount,
+  CheckMark,
   Redirect: isWeb() ? RedirectWeb : Redirect,
+  ChatAvatarOrder,
+  ChatAvatarDispatch,
+  ChatAvatarGeneral,
+  ChatAvatarInvoice,
+  ChatAvatarPayment,
 };
