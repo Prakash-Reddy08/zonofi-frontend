@@ -112,6 +112,8 @@ export const ChatActionSendPriceListDrawer = () => {
         onClose={() => {
           setSearchAndAddProductsDrawerOpen(false);
         }}
+        addedPriceListItems={addedPriceListItems}
+        setAddedPriceListItems={setAddedPriceListItems}
       />
     </DrawerWrapperNew>
   );
