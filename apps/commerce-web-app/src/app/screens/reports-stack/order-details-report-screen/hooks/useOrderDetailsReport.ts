@@ -92,7 +92,7 @@ export const useOrderDetailsReport = () => {
     reportsData: orderReportResponse?.data?.data,
   };
 
-  const tableData = showSearchedResults
+  const reportsData = showSearchedResults
     ? reportData?.reportEnterData
     : reportData?.reportsData;
 
@@ -193,7 +193,7 @@ export const useOrderDetailsReport = () => {
     ),
   };
 
-  const tableData_ = tableData?.length > 0 ? [...tableData, foterData] : []
+  const tableData = reportsData?.length > 0 ? [...reportsData, foterData] : []
 
   const lastUpdatedAt = orderReportResponse?.data?.lastUpdatedAt;
 
@@ -234,7 +234,7 @@ export const useOrderDetailsReport = () => {
     showSearchCard,
     reportData,
     isReportFetching,
-    tableData: tableData_,
+    tableData,
     sortBy,
     setSortBy,
     sortDirection,

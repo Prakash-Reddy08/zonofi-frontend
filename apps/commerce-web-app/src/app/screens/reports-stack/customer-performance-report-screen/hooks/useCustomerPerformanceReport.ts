@@ -93,7 +93,7 @@ export const useCustomerPerformanceReport = () => {
     reportsData: customerPerformanceReportAPIResponse?.data?.data,
   };
 
-  const tableData = showSearchedResults
+  const reportsData = showSearchedResults
     ? reportData?.reportEnterData
     : reportData?.reportsData;
 
@@ -285,7 +285,7 @@ export const useCustomerPerformanceReport = () => {
     pincode: '',
   };
 
-  const tableData_ = tableData?.length > 0 ? [...tableData, footerData] : []
+  const tableData = reportsData?.length > 0 ? [...reportsData, footerData] : []
 
   return {
     lastUpdatedAt,
@@ -317,7 +317,7 @@ export const useCustomerPerformanceReport = () => {
     renderSearchCard,
     reportId,
     reportData,
-    tableData: tableData_,
+    tableData,
     summaryData,
     isSearchShow,
   };
