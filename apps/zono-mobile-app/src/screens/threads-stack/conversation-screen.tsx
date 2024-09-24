@@ -23,8 +23,10 @@ import {
   store,
   getWorkspaceId,
   updateSelectedAssignedCustomer,
+  useCartSummaryMutation,
 } from '@zonofi/seller-rtk-store';
 import {
+  CartCountButton,
   ConversationModalGroup,
   ConversationModalRef,
   InviteUserType,
@@ -47,6 +49,10 @@ export const ConversationScreen: React.FC<
     onError: () => onCloseModal(),
   });
 
+  // Apis
+  const [searchPriceListAPI] = usePriceListSearchMutation();
+  const [fetchCartSummary] = useCartSummaryMutation();
+
   // Selectors
   const channel = getCurrentChannel(store.getState());
   const chatActions = useAppSelector(getChatActionDrawer);
@@ -68,9 +74,7 @@ export const ConversationScreen: React.FC<
     envelope as MessageEnvelope,
     (id = '') => getChannelDetails(id)
   );
-
-  const [searchPriceListAPI] = usePriceListSearchMutation();
-
+  
   const onGoBack = () => {
     if (isDistributor || isCustomerThread) {
       dispatch(
@@ -111,6 +115,13 @@ export const ConversationScreen: React.FC<
     //   phone: string;
     //   companyName: string;
     // }))
+  };
+
+  const onCartPress = () => {
+    // @ts-ignore
+    navigation.navigate(ZONOAPPROUTES.CART_STACK, {
+      screen: ZONOAPPROUTES.CART_SCREEN,
+    });
   };
 
   useEffect(() => {
@@ -216,6 +227,14 @@ export const ConversationScreen: React.FC<
     }
   }, [action]);
 
+  useEffect(() => {
+    if (selectedPrincipal?.principalWorkspaceId && selectedPrincipal?.inviteId)
+      fetchCartSummary({
+        sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+        customerId: selectedPrincipal?.inviteId,
+      });
+  }, [selectedPrincipal]);
+
   return (
     <>
       <Conversation
@@ -239,6 +258,11 @@ export const ConversationScreen: React.FC<
           })
         }
         issueThreadId={route.params?.id}
+        headerRightSection={[
+          ...(isCustomerThread
+            ? [<CartCountButton onCartPress={onCartPress} />]
+            : []),
+        ]}
       />
       <ConversationModalGroup
         ref={ref}

@@ -18,6 +18,7 @@ import { IssueStatus } from '@zonofi/seller-rtk-store';
 interface ConversationMobileProps extends ConversationProps {
   issueThreadId?: string;
   onCheckin?: (() => void) | false;
+  headerRightSection?: JSX.Element[];
 }
 
 export const Conversation: React.FC<ConversationMobileProps> = ({
@@ -26,9 +27,10 @@ export const Conversation: React.FC<ConversationMobileProps> = ({
   navigateToIssueThread,
   issueThreadId,
   onCheckin = false,
+  headerRightSection = [],
 }) => {
   // hook
-  const { hideInput, isApp, isCustomerThread } = useGetCurrentChannelData();
+  const { hideInput, isApp } = useGetCurrentChannelData();
   const {
     channelDetails,
     onUpdateThread,
@@ -71,10 +73,13 @@ export const Conversation: React.FC<ConversationMobileProps> = ({
       <ChatHeader
         onOpenDetails={onOpenDetails}
         onGoBack={onGoBack}
-        isShowRightSection={isIssueThread}
-        rightSection={<IssueThreadAction isActive={isThreadActive} />}
+        rightSection={[
+          ...(isIssueThread
+            ? [<IssueThreadAction isActive={isThreadActive} />]
+            : []),
+          ...headerRightSection,
+        ]}
         isIssueThread={isIssueThread}
-        isCustomerThread={isCustomerThread}
         issueThreadData={{
           channelName: channelDetails?.channelName || '',
           companyName: channelDetails?.companyName || '',

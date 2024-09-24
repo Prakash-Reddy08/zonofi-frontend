@@ -7,6 +7,7 @@ import {
   updateSelectedAssignedCustomer,
   updateSelectedPrincipal,
   updateSellerCustomerDetails,
+  useCartSummaryMutation,
   useGetLoggedInUserType,
   useLazySearchCustomerQuery,
 } from '@zonofi/seller-rtk-store';
@@ -51,6 +52,7 @@ export const CustomerCard: React.FC<Props> = ({
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const navigation = useNavigation();
   const [getCustomerDetails] = useLazySearchCustomerQuery();
+  const [fetchCartSummary] = useCartSummaryMutation();
 
   const loggedInUserType = useGetLoggedInUserType();
   const isSales = loggedInUserType === InviteUserType.SALES_LOWER;
@@ -90,6 +92,10 @@ export const CustomerCard: React.FC<Props> = ({
         phone: data?.phone ? `+91 ${data?.phone.slice(3)}` : '',
       })
     );
+    fetchCartSummary({
+      sellerWorkspaceId: workspaceId || '',
+      customerId: data?.id || '',
+    });
 
     if (navigationScreen) {
       // @ts-ignore

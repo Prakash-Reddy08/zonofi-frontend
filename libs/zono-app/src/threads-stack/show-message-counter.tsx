@@ -1,15 +1,17 @@
-import { View, ViewStyle } from 'react-native';
+import { StyleProp, TextStyle, View, ViewStyle } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Text } from '../common';
 
 interface MessageCounterProps {
   number: number;
-  containerStyle?: ViewStyle;
+  containerStyle?: StyleProp<ViewStyle>;
+  textStyle?: StyleProp<TextStyle>;
 }
 
 export const MessageCounter: React.FC<MessageCounterProps> = ({
   number,
   containerStyle,
+  textStyle,
 }) => {
   const isGreaterThan99 = number > 99;
   const displayNumber = isGreaterThan99 ? '99+' : number.toString();
@@ -34,6 +36,7 @@ export const MessageCounter: React.FC<MessageCounterProps> = ({
           {
             color: colors['lightTheme'].white,
           },
+          textStyle,
         ]}
       >
         {displayNumber}
