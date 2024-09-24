@@ -208,12 +208,15 @@ export interface ProductsByQuantitySoldResponse {
   totalSKUs: number;
   totalOrders: number;
   totalQuantitySold: number;
+  totalCategories: number;
+  totalDivisions: number;
   totalSalesValue: number;
   averageSellingPrice: number;
   totalRecords: number;
   startRecord: number;
   endRecord: number;
   updatedAt: string;
+
 }
 
 export interface ProductsByQuantitySoldResponseData {
@@ -648,6 +651,8 @@ export interface SalesLeaderboardReportResponse {
   updatedAt: string;
   endRecord: number;
   startRecord: number;
+  totalCheckins: number;
+  totalSKUs: number;
   totalRecords: number;
 }
 
@@ -688,6 +693,7 @@ export interface InvoiceReportResponse {
   data: InvoiceReport[];
   totalInvoicesIssued: number;
   totalInvoiceValue: number;
+  totalOrderValue: number;
   numberOfPaidInvoices: number;
   numberOfUnpaidInvoices: number;
   totalOutstandingAmount: number;
@@ -774,10 +780,11 @@ export interface salesTeamCheckReport {
   customerName: string;
   checkins: string;
   noOfOrders: string;
-  paymentCollected: null;
-  paymentCollectedByUpi: null;
-  paymentCollectedByCash: null;
-  paymentCollectedByCheque: null;
+  paymentCollected: number;
+  paymentCollectedByUpi: number;
+  paymentCollectedByCash: number;
+  paymentCollectedByCheque: number;
+  paymentCollectedValue: string;
 }
 
 export interface salesTeamCheckinReportResponse {
@@ -790,6 +797,7 @@ export interface salesTeamCheckinReportResponse {
   totalPaymentCollectedByUpi: number;
   totalPaymentCollectedByCash: number;
   totalPaymentCollectedByCheque: number;
+  totalCustomers: number;
   totalRecords: number;
   startRecord: number;
   endRecord: number;

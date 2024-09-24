@@ -29,6 +29,7 @@ import { useOrderByCustomerReport } from './hooks/useSalesLeaderboardReport';
 
 interface SalesLeaderboardReportScreenProps {}
 
+
 export const SalesLeaderboardReportScreen: React.FC<
   SalesLeaderboardReportScreenProps
 > = () => {
@@ -69,7 +70,6 @@ export const SalesLeaderboardReportScreen: React.FC<
     setToastMsg,
     toastMsg,
     reportColumnConfig,
-    summaryFooterData,
     fetchTeamMember,
     teamMember,
     setOpenTeamDetailsDrawer,
@@ -190,9 +190,9 @@ export const SalesLeaderboardReportScreen: React.FC<
             />
           )}
         </div>
-        {tableData && tableData?.length > 0 && (
+        {/* {tableData && tableData?.length > 0 && (
           <CustomScrollFooter content={summaryFooterData} />
-        )}
+        )} */}
 
         <SchedulerDrawer
           setDrawerOpen={setDrawerOpen}

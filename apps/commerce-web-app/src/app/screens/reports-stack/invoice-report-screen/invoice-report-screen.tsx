@@ -179,10 +179,6 @@ export const InvoiceReportScreen: React.FC = () => {
             />
           )}
         </div>
-        {tableData && tableData?.length > 0 && (
-          <CustomScrollFooter content={summaryFooterData} />
-        )}
-
         <SchedulerDrawer
           setDrawerOpen={setDrawerOpen}
           drawerOpen={drawerOpen}
