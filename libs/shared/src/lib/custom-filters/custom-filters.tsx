@@ -301,7 +301,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
               disabled={ids?.length === 0}
               onPress={() => {
                 setIds([]);
-                // setSelectedIds([]);
+                setSelectedIds([]);
                 // ref?.current?.close();
               }}
             >

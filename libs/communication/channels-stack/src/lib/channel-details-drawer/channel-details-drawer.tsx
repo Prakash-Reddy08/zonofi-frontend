@@ -25,6 +25,7 @@ import {
 import { Hoverable } from 'react-native-web-hover';
 import { titleTruncate } from '@zonofi/common';
 import { useGetChannelDetails } from '@zonofi/chats-common';
+import { camelCase, startCase } from 'lodash';
 
 export interface IChannelDetailDrawerProps {
   open: boolean;
@@ -108,7 +109,7 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
           {currentChannel?.emojiId && (
             <Emoji unified={currentChannel?.emojiId} size={18} />
           )}{' '}
-          {titleTruncate(currentChannel?.channelName, 20)}
+          {titleTruncate(startCase(camelCase(currentChannel?.channelName)), 20)}
         </div>
         <div
           style={{
