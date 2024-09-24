@@ -72,8 +72,8 @@ export const InvoicesScreen: React.FC = () => {
     loggedInUserType === 'principal'
       ? 'principal'
       : loggedInUserType === 'cfa'
-      ? 'cfa'
-      : 'customer';
+        ? 'cfa'
+        : 'customer';
 
   useEffect(() => {
     if (invoicesResponse?.isSuccess && invoicesResponse?.data) {
@@ -142,13 +142,13 @@ export const InvoicesScreen: React.FC = () => {
     let requestObject: InvoiceRequest = {
       endDate: !_.isEmpty(selectedDateFilters)
         ? `${moment(dateSelectionRange?.endDate, 'DD/MM/YYYY').format(
-            'YYYY-MM-DD'
-          )} 23:59:59`
+          'YYYY-MM-DD'
+        )} 23:59:59`
         : endDate,
       startDate: !_.isEmpty(selectedDateFilters)
         ? `${moment(dateSelectionRange?.startDate, 'DD/MM/YYYY').format(
-            'YYYY-MM-DD'
-          )} 00:00:00`
+          'YYYY-MM-DD'
+        )} 00:00:00`
         : startDate,
       pageNo: pageNo,
       pageSize,
@@ -284,15 +284,15 @@ export const InvoicesScreen: React.FC = () => {
     const inviteId = listData?.find((x) => x.id === id)?.inviteId ?? '';
     loggedInUserType === 'distributor'
       ? navigate(
-          CUSTOMER_COMMERCE_APP_ROUTES.INVOICES_VIEW_DETAILS.method(
-            id,
-            inviteId,
-            selectedPrincipalName
-          )
+        CUSTOMER_COMMERCE_APP_ROUTES.INVOICES_VIEW_DETAILS.method(
+          id,
+          inviteId,
+          selectedPrincipalName
         )
+      )
       : navigate(
-          CFA_COMMERCE_ROUTES_VARIABLES.INVOICE_VIEW_DETAILS(id, inviteId)
-        );
+        CFA_COMMERCE_ROUTES_VARIABLES.INVOICE_VIEW_DETAILS(id, inviteId)
+      );
   };
 
   const additionalColumns = Object.keys(columnConfig)
@@ -341,6 +341,7 @@ export const InvoicesScreen: React.FC = () => {
           height: '100%',
           marginHorizontal: 8,
           borderRadius: 4,
+          flex: 1,
         }}
       >
         <View style={{ paddingHorizontal: 20, paddingVertical: 4 }}>
@@ -359,9 +360,9 @@ export const InvoicesScreen: React.FC = () => {
                 loggedInUserType === 'distributor'
                   ? [ListInputItemOptions.invoiceStatus]
                   : [
-                      ListInputItemOptions.invoiceStatus,
-                      ListInputItemOptions.cfaPrincipalCustomers,
-                    ],
+                    ListInputItemOptions.invoiceStatus,
+                    ListInputItemOptions.cfaPrincipalCustomers,
+                  ],
               stringInputItemOptions: [],
             }}
             calendar={{
@@ -408,7 +409,8 @@ export const InvoicesScreen: React.FC = () => {
           style={{
             borderRadius: 4,
             zIndex: -2,
-            height: '79%',
+            // height: '79%',
+            flex: 1,
           }}
         >
           {invoicesResponse?.isFetching || searchEnterResponse?.isFetching ? (

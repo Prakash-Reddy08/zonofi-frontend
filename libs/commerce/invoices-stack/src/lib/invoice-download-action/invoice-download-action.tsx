@@ -279,7 +279,7 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
           />
         </View>
       }
-      top={'60%'}
+    // top={'60%'}
     />
   ) : (
     <TouchableOpacity disabled={fromDetails ? false : isDisable}>
