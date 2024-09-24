@@ -932,6 +932,20 @@ export type OrderDetailsReportsColumnKey =
   | 'totalSku'
   | 'totalOrderValue';
 
+  export type PaymentReportsColumnKey =
+  | 'sNo'
+  | 'trasactionDate'
+  | 'referenceNumber'
+  | 'bankTransactionID'
+  | 'paymentMode'
+  | 'transactionType'
+  | 'transactionValue'
+  | 'paymentStatus'
+  | 'collectedBy'
+  | 'customerName'
+  | 'invoiceNumber'
+  | 'orderNumber';
+
 export type SalesLeaderboardReportColumnKey =
   | 'sNo'
   | 'salespersonName'
@@ -1208,7 +1222,8 @@ export type TableKey =
   | 'customerPerformanceReport'
   | 'productPerformanceReport'
   | 'invoiceReport'
-  | 'salesTeamCheckInReport';
+  | 'salesTeamCheckInReport'
+  | 'paymentReport';
 
 export type BankAccountColumnKey =
   | 'bankName'
