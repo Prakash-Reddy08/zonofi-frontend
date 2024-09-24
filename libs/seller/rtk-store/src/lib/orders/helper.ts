@@ -206,7 +206,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): ComOrderData => {
     customerName: customerFirmName || customerName,
     total: Number(total),
     notifyToBuyer: Boolean(notifyToBuyer),
-    cfaId: lines.find(({ cfaId }) => !isUndefined(cfaId))?.cfaId,
+    cfaId: lines?.find(({ cfaId }) => !isUndefined(cfaId))?.cfaId,
     tags,
   };
 };

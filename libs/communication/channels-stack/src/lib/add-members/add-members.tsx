@@ -22,7 +22,6 @@ import {
   useGetLoggedInUserType,
   ListInputItemOptions,
   getSelectedFilterIds,
-  ChannelTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import {
   RadioButton,
@@ -368,24 +367,23 @@ export const AddMembers: React.FC<AddMembersProps> = ({
     () =>
       OPTIONS.filter((item) => {
         if (
-          (loggedInUser === 'distributor' ||
-            channel.type === ChannelTypeEnum.CUSTOMERTHREAD) &&
+          (loggedInUser === 'distributor' || variant === 'thread') &&
           item.value === 'customers'
         ) {
           return false;
         }
         return true;
       }),
-    []
+    [loggedInUser, variant]
   );
 
   React.useEffect(() => {
-    if (channel?.type === ChannelTypeEnum.CUSTOMERTHREAD) {
+    if (variant === 'thread') {
       setSelectedType('teamMembers');
     } else {
       setSelectedType('customers');
     }
-  }, [channel?.id]);
+  }, [variant]);
 
   return (
     <div
@@ -494,7 +492,7 @@ export const AddMembers: React.FC<AddMembersProps> = ({
           columnConfig={
             selectedType === 'customers'
               ? customersConfig
-              : loggedInUser !== 'distributor' && variant === 'channel'
+              : loggedInUser !== 'distributor'
               ? teamConfig
               : newTeamConfig
           }

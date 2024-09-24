@@ -114,7 +114,6 @@ export const usePubnubListener = () => {
           }
 
           if (!isString(message.text)) message.text = '';
-          message.type = camelCase(message.type) as MessageType;
           envelope.message = message;
 
           dispatch(upsertMessage(envelope as MessageEnvelope));

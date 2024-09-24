@@ -14,7 +14,6 @@ export type TemplateKeys =
   | 'payment_request_with_amount'
   | 'payment_confirmation'
   | 'invoice_list'
-  | 'price_list'
   | 'payment_received'
   | 'campaign'
   | 'media'

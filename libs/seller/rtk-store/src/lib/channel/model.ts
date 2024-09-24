@@ -157,6 +157,13 @@ export enum Enquiry {
   paymentEnquiry = 'Payment Enquiry',
 }
 
+export enum IssueTransactionType {
+  DISPATCH = 'dispatch',
+  ORDER = 'order',
+  INVOICE = 'invoice',
+  PAYMENT = 'payment',
+}
+
 export interface ChannelDetails {
   id: string;
   createdAt: string;
@@ -176,7 +183,7 @@ export interface ChannelDetails {
   customerId?: string;
   customerName?: string;
   companyName?: string;
-  transactionType?: string;
+  transactionType?: IssueTransactionType;
   channelRole?: string;
   workspaceId: string;
   folderId?: string | null;
