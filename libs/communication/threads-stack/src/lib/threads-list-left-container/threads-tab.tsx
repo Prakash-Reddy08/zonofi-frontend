@@ -118,6 +118,8 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({
   const { getChannelDetails } = useGetChannelDetails({});
   const loggedInUserType = useGetLoggedInUserType();
 
+  const [selectedRow, setSelectedRow] = React.useState(-1);
+
   const renderColor = (action: string) => {
     switch (action) {
       case OrderAction.orderToBeApproved:
@@ -233,212 +235,209 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({
     tab?.hasPriceListEnquiry ||
     tab?.issueStatus;
 
-  console.log('tab: ', tab);
-
   return (
-    <Hoverable>
-      {({ hovered }) => {
-        return (
-          <ListItem
-            disablePadding
-            onClick={onPress}
-            className={`${
-              tab?.id === currentThread || hovered
-                ? 'threads-tab-list-item-selected'
-                : 'threads-tab-list-item'
-            }`}
+    <ListItem
+      disablePadding
+      onClick={() => {
+        setSelectedRow(index);
+        onPress();
+      }}
+      className={`${
+        tab?.id === currentThread
+          ? 'threads-tab-list-item-selected'
+          : 'threads-tab-list-item'
+      }`}
+    >
+      <ListItemButton disableGutters style={styles.container}>
+        {activeTheadTab !== ChannelTypeEnum.ISSUETHREAD && (
+          <Avatar
+            title={tab.channelName || tab.description || tab.id}
+            id={tab.id}
+            size={'small'}
+          />
+        )}
+        {activeTheadTab === ChannelTypeEnum.ISSUETHREAD && (
+          <img
+            src={getIssueThreadAvatar(tab?.transactionType)}
+            alt=""
+            className="threads-tab-issue-thread-avatar"
+          />
+        )}
+        <div
+          style={{
+            display: 'flex',
+            ...globalStyles.flexColumn,
+            ...globalStyles.flex1,
+            justifyContent: 'center',
+            // alignItems: 'flex-start',
+          }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              ...globalStyles.flexRowAlCenterJcSpaceBetn,
+              textTransform: 'capitalize',
+            }}
           >
-            <ListItemButton disableGutters style={styles.container}>
-              {activeTheadTab !== ChannelTypeEnum.ISSUETHREAD && (
-                <Avatar
-                  title={tab.channelName || tab.description || tab.id}
-                  id={tab.id}
-                  size={'small'}
-                />
-              )}
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexColumn,
+              }}
+            >
+              <div
+                style={
+                  unreadMessages
+                    ? {
+                        ...theme.fontConfig.semiBoldRegFW,
+                        ...styles.textBlack,
+                      }
+                    : { ...theme.fontConfig.regular, ...styles.textBlack }
+                }
+                className="comms-font-size-regular"
+              >
+                {titleTruncate(
+                  startCase(camelCase(tab?.channelName || tab.description)),
+                  50
+                )}
+              </div>
               {activeTheadTab === ChannelTypeEnum.ISSUETHREAD && (
-                <img
-                  src={getIssueThreadAvatar(tab?.transactionType)}
-                  alt=""
-                  className="threads-tab-issue-thread-avatar"
-                />
+                <div>
+                  <span
+                    style={{
+                      ...theme.fontConfig.regular,
+                      ...styles.text,
+                    }}
+                    className="comms-font-size-small "
+                  >
+                    {tab?.companyName ?? '-'}
+                  </span>
+                </div>
               )}
+            </div>
+
+            {unreadMessages && (
+              <div
+                style={{ ...styles.unreadCount, marginRight: 0 }}
+                className="comms-font-size-small"
+              >
+                {tab.unreadCount}
+              </div>
+            )}
+          </div>
+          <div
+            style={{
+              ...globalStyles.flexRowAlCenterJcSpaceBetn,
+              ...globalStyles.displayFlex,
+              marginBottom: 4,
+            }}
+          >
+            <div
+              style={{ ...styles.text, maxWidth: 200 }}
+              className="comms-font-size-small"
+            >
+              {titleTruncate(tab.latestMessage || 'No message avaiable', 40)}
+            </div>
+            {!isThirdRowRendered && (
               <div
                 style={{
-                  display: 'flex',
-                  ...globalStyles.flexColumn,
-                  ...globalStyles.flex1,
-                  justifyContent: 'center',
-                  // alignItems: 'flex-start',
+                  ...styles.dateTimeText,
+                  color: unreadMessages ? theme.secondary : theme.text.tertiary,
                 }}
+                className="comms-font-size-small"
               >
-                <div
-                  style={{
-                    display: 'flex',
-                    ...globalStyles.flexRowAlCenterJcSpaceBetn,
-                    textTransform: 'capitalize',
-                  }}
-                >
-                  <div
-                    style={{
-                      ...globalStyles.displayFlex,
-                      ...globalStyles.flexColumn,
-                    }}
-                  >
-                    <div
-                      style={
-                        unreadMessages
-                          ? {
-                              ...theme.fontConfig.semiBoldRegFW,
-                              ...styles.textBlack,
-                            }
-                          : { ...theme.fontConfig.regular, ...styles.textBlack }
-                      }
-                      className="comms-font-size-regular"
-                    >
-                      {titleTruncate(
-                        startCase(
-                          camelCase(tab?.channelName || tab.description)
-                        ),
-                        50
-                      )}
-                    </div>
-                    {activeTheadTab === ChannelTypeEnum.ISSUETHREAD && (
-                      <div>
-                        <span
-                          style={{
-                            ...theme.fontConfig.regular,
-                            ...styles.text,
-                          }}
-                          className="comms-font-size-small "
-                        >
-                          {tab?.companyName ?? '-'}
-                        </span>
+                {displayDateTime(tab.latestMessageTimeToken || '0', 'short')}
+              </div>
+            )}
+          </div>
+          {isThirdRowRendered && (
+            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <div style={{ display: 'flex', flexDirection: 'row' }}>
+                {/* {tab?.hasLatestOrder && (
+                      <div style={{ ...styles.tag, marginRight: 4 }}>
+                        <PulseDot
+                          color="#4500FF"
+                          style={{ fontSize: '0.5em' }}
+                        />{' '}
+                        {'Order'}
                       </div>
                     )}
-                  </div>
+                    {tab?.hasLatestPayment && (
+                      <div style={{ ...styles.tag, marginRight: 4 }}>
+                        <PulseDot
+                          color="#4500FF"
+                          style={{ fontSize: '0.5em' }}
+                        />{' '}
+                        {'Payment'}
+                      </div>
+                    )} */}
 
-                  {unreadMessages && (
+                {loggedInUserType === 'principal' &&
+                  tab?.action &&
+                  orderTags?.includes(tab?.action as OrderAction) && (
                     <div
-                      style={{ ...styles.unreadCount, marginRight: 0 }}
-                      className="comms-font-size-small"
+                      style={{
+                        ...styles.tag,
+                        marginRight: 4,
+                        backgroundColor: renderColor(tab?.action),
+                        color: renderTextColor(tab?.action),
+                        padding: '2px 6px',
+                        ...theme.fontConfig.semiBold,
+                      }}
+                      className="comms-font-size-mini"
                     >
-                      {tab.unreadCount}
+                      {tab?.action === OrderAction.orderToBeApproved
+                        ? 'Order To Be Accepted'
+                        : convertCamelCaseToRegularCase(tab?.action)}
                     </div>
                   )}
-                </div>
-                <div
-                  style={{
-                    ...globalStyles.flexRowAlCenterJcSpaceBetn,
-                    ...globalStyles.displayFlex,
-                    marginBottom: 4,
-                  }}
-                >
+                {tab?.hasPriceListEnquiry && (
                   <div
-                    style={{ ...styles.text, maxWidth: 200 }}
-                    className="comms-font-size-small"
+                    style={{
+                      ...styles.tag,
+                      background: '#F1EFE6',
+                      color: '#A38E4E',
+                      padding: '2px 6px',
+                      ...theme.fontConfig.semiBold,
+                    }}
+                    className="comms-font-size-mini"
                   >
-                    {titleTruncate(
-                      tab.latestMessage || 'No message avaiable',
-                      40
-                    )}
+                    <PulseDot
+                      color="#A38E4E"
+                      style={{ fontSize: '0.5em', color: '#A38E4E' }}
+                    />{' '}
+                    {'Price Enquiry'}
                   </div>
-                  {!isThirdRowRendered && (
-                    <div
-                      style={{
-                        ...styles.dateTimeText,
-                        color: unreadMessages
-                          ? theme.secondary
-                          : theme.text.tertiary,
-                      }}
-                      className="comms-font-size-small"
-                    >
-                      {displayDateTime(
-                        tab.latestMessageTimeToken || '0',
-                        'short'
-                      )}
-                    </div>
-                  )}
-                </div>
-                {isThirdRowRendered && (
+                )}
+                {tab?.issueStatus && (
                   <div
-                    style={{ display: 'flex', justifyContent: 'space-between' }}
+                    style={{
+                      ...styles.tag,
+                      marginRight: 4,
+                      backgroundColor: renderColor(tab?.issueStatus),
+                      color: renderTextColor(tab?.issueStatus),
+                      padding: '2px 6px',
+                      ...theme.fontConfig.semiBold,
+                    }}
+                    className="comms-font-size-mini"
                   >
-                    <div style={{ display: 'flex', flexDirection: 'row' }}>
-                      {loggedInUserType === 'principal' &&
-                        tab?.action &&
-                        orderTags?.includes(tab?.action as OrderAction) && (
-                          <div
-                            style={{
-                              ...styles.tag,
-                              marginRight: 4,
-                              backgroundColor: renderColor(tab?.action),
-                              color: renderTextColor(tab?.action),
-                              padding: '2px 6px',
-                              ...theme.fontConfig.semiBold,
-                            }}
-                            className="comms-font-size-mini"
-                          >
-                            {tab?.action === OrderAction.orderToBeApproved
-                              ? 'Order To Be Accepted'
-                              : convertCamelCaseToRegularCase(tab?.action)}
-                          </div>
-                        )}
-                      {tab?.hasPriceListEnquiry && (
-                        <div
-                          style={{
-                            ...styles.tag,
-                            background: '#F1EFE6',
-                            color: '#A38E4E',
-                            padding: '2px 6px',
-                            ...theme.fontConfig.semiBold,
-                          }}
-                          className="comms-font-size-mini"
-                        >
-                          <PulseDot
-                            color="#A38E4E"
-                            style={{ fontSize: '0.5em', color: '#A38E4E' }}
-                          />{' '}
-                          {'Price Enquiry'}
-                        </div>
-                      )}
-                      {tab?.issueStatus && (
-                        <div
-                          style={{
-                            ...styles.tag,
-                            marginRight: 4,
-                            backgroundColor: renderColor(tab?.issueStatus),
-                            color: renderTextColor(tab?.issueStatus),
-                            padding: '2px 6px',
-                            ...theme.fontConfig.semiBold,
-                          }}
-                          className="comms-font-size-mini"
-                        >
-                          {getStatustext(tab?.issueStatus)}
-                        </div>
-                      )}
-                    </div>
-                    <div
-                      style={{
-                        ...styles.dateTimeText,
-                        color: unreadMessages
-                          ? theme.secondary
-                          : theme.text.tertiary,
-                      }}
-                      className="comms-font-size-small"
-                    >
-                      {displayDateTime(
-                        tab.latestMessageTimeToken || '0',
-                        'short'
-                      )}
-                    </div>
+                    {getStatustext(tab?.issueStatus)}
                   </div>
                 )}
               </div>
-            </ListItemButton>
-          </ListItem>
-        );
-      }}
-    </Hoverable>
+              <div
+                style={{
+                  ...styles.dateTimeText,
+                  color: unreadMessages ? theme.secondary : theme.text.tertiary,
+                }}
+                className="comms-font-size-small"
+              >
+                {displayDateTime(tab.latestMessageTimeToken || '0', 'short')}
+              </div>
+            </div>
+          )}
+        </div>
+      </ListItemButton>
+    </ListItem>
   );
 };
