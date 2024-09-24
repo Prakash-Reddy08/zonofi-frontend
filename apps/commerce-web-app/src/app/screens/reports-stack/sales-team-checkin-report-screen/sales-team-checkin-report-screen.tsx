@@ -89,7 +89,7 @@ export const SalesTeamCheckinReportScreen: React.FC<
         ))}
       </div>
       <ReportsTableLayout>
-        <div className="sales-leaderboard-report-custom-header">
+        <div className="sales-team-checkin-report-custom-header">
           <CustomHeader
             left={[]}
             right={['search', 'filter', 'scheduler', 'break', 'pagination']}
@@ -149,10 +149,10 @@ export const SalesTeamCheckinReportScreen: React.FC<
             ],
           }}
         />
-        <div className="sales-leaderboard-report-table-view">
+        <div className="sales-team-checkin-report-table-view">
           {isReportFetching?.isDataLoading ||
           isReportFetching?.isEnterLoading ? (
-            <div className="sales-leaderboard-report-table-loading-view">
+            <div className="sales-team-checkin-report-table-loading-view">
               <TableSkeleton columnCount={5} />
             </div>
           ) : tableData?.length === 0 ? (
@@ -208,7 +208,7 @@ export const SalesTeamCheckinReportScreen: React.FC<
           successMessage={
             <>
               <span
-                className="sales-leaderboard-report-success-msg-heading"
+                className="sales-team-checkin-report-success-msg-heading"
                 style={{
                   ...theme.fontConfig.semiBold,
                 }}
@@ -219,7 +219,7 @@ export const SalesTeamCheckinReportScreen: React.FC<
                 style={{
                   ...theme.fontConfig.regular,
                 }}
-                className="sales-leaderboard-report-success-msg-descreption"
+                className="sales-team-checkin-report-success-msg-descreption"
               >
                 {successModal.successMsg}
               </span>
