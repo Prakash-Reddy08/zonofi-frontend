@@ -85,9 +85,9 @@ export type MessageActionType =
   | 'create_customer';
 
 export enum DispatchNoteEnum {
-  E_WAY_BILL = 'e_way_bill',
-  LORRY_RECEIPT = 'lorry_receipt',
-  COURIER_RECEIPT = 'courier_receipt',
-  INVOICE = 'invoice',
-  DELIVERY_CHALLAN = 'delivery_challan',
+  E_WAY_BILL = 'E Way Bill',
+  LORRY_RECEIPT = 'Lorry Receipt',
+  COURIER_RECEIPT = 'Courier Receipt',
+  INVOICE = 'Invoice',
+  DELIVERY_CHALLAN = 'Delivery Challan',
 }
