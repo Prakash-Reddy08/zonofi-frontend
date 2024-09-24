@@ -18,6 +18,7 @@ import {
   upsertChannel,
   ChannelTypeEnum,
 } from '../channel';
+import { isWeb } from '@zonofi/common';
 
 export const threadApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -51,10 +52,12 @@ export const threadApi = Api.injectEndpoints({
                 },
               })
             );
-            dispatch(
-              updateThreadTabNavigationValue(ChannelTypeEnum.ISSUETHREAD)
-            );
-            dispatch(updateCurrentChannel(id));
+            if (isWeb()) {
+              dispatch(
+                updateThreadTabNavigationValue(ChannelTypeEnum.ISSUETHREAD)
+              );
+              dispatch(updateCurrentChannel(id));
+            }
           })
           .catch((error) => console.log(error));
       },
