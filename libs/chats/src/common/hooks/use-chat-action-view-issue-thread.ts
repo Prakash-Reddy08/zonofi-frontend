@@ -1,16 +1,18 @@
-import { useGetChannelDetails } from '@zonofi/chats-common';
 import {
   ChannelTypeEnum,
   IssueStatus,
   dispatch,
+  getAllChannelsAndThreads,
   getChatActionDrawer,
   getWorkspaceId,
+  store,
   updateCurrentChannel,
   updateThreadTabNavigationValue,
   useAppSelector,
   useUpdateThreadStateMutation,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useMemo } from 'react';
+import { useGetChannelDetails } from './get-channel-details';
 
 interface Params {
   onSuccess: () => any;
@@ -23,19 +25,20 @@ export const useChatActionViewIssueThread = ({
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const subChannelId = channelId || actionDrawer?.channelId || '';
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
-
+  const channelDetailsInfo = useAppSelector(getAllChannelsAndThreads)[
+    subChannelId
+  ];
   const [updateThreadAPI, updateThreadAPIResponse] =
     useUpdateThreadStateMutation();
 
   const { getChannelDetails, channelDetails, channelDetailsIsLoading } =
     useGetChannelDetails({});
-
   const onUpdateThread = () => {
     updateThreadAPI({
       sellerWorkspaceId,
       channelId: subChannelId || '',
       issueStatus:
-        channelDetails?.issueStatus === IssueStatus.CLOSED
+        channelDetailsInfo?.issueStatus === IssueStatus.CLOSED
           ? IssueStatus.OPEN
           : IssueStatus.CLOSED,
       noChannelUpdate: true,
@@ -61,7 +64,7 @@ export const useChatActionViewIssueThread = ({
     }
     return channelDetails?.issueStatus;
   }, [updateThreadAPIResponse, channelDetails]);
-  
+
   useEffect(() => {
     if (subChannelId) {
       getChannelDetails(subChannelId, true);
