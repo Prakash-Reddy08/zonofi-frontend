@@ -13,10 +13,12 @@ import {
   getThreadTabNavigationValue,
   ChannelTypeEnum,
   IssueStatus,
+  ChannelDetails,
 } from '@zonofi/seller-rtk-store';
 import { ThreadSideArchivedHeader } from './threads-side-archived-header';
 import ThreadsTabNavigator from '../threads-tab-navigator/threads-tab-navigator';
 import './styles.scss';
+import { ThreadArchivedContainer } from '../thread-archived-container/thread-archived-container';
 
 const orderTags = [
   OrderAction.orderToBeApproved,
@@ -82,32 +84,40 @@ export const ThreadsListLeftContainer: React.FC<{
         showOrderDrawer ? 'comms-threads-list-container-collapse' : ''
       } `}
     >
-      <ThreadsSidePanelHeader
-        setSelectedIds={setSelectedIds}
-        selectedIds={selectedIds}
-        orderTags={orderTags}
-      />
-      <ThreadsTabNavigator />
-      {selectedIds?.length > 0 && appliedFiltersCount > 0 && (
-        <ThreadSidePanelClearFilter
-          numOfFilters={appliedFiltersCount}
-          clearFilters={() => {
-            setSelectedIds([]);
-          }}
-        />
-      )}
-      {threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD &&
-        issueThreadArchivedCount > 0 && (
-          <ThreadSideArchivedHeader
-            archivedCount={issueThreadArchivedCount}
-            setIsArchivedShow={setIsArchivedShow}
+      {isArchivedShow ? (
+        <ThreadArchivedContainer onBack={() => setIsArchivedShow(false)} />
+      ) : (
+        <>
+          <ThreadsSidePanelHeader
+            setSelectedIds={setSelectedIds}
+            selectedIds={selectedIds}
+            orderTags={orderTags}
           />
-        )}
-      <ThreadsSidePanelList
-        selectedIds={selectedIds}
-        isArchivedShow={isArchivedShow}
-        orderTags={orderTags}
-      />
+          <ThreadsTabNavigator />
+          {selectedIds?.length > 0 && appliedFiltersCount > 0 && (
+            <ThreadSidePanelClearFilter
+              numOfFilters={appliedFiltersCount}
+              clearFilters={() => {
+                setSelectedIds([]);
+              }}
+            />
+          )}
+          <ThreadsSidePanelList
+            selectedIds={selectedIds}
+            isArchivedShow={isArchivedShow}
+            orderTags={orderTags}
+          />
+          {threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD &&
+            issueThreadArchivedCount > 0 && (
+              <ThreadSideArchivedHeader
+                onClickView={() => {
+                  setSelectedIds([]);
+                  setIsArchivedShow(true);
+                }}
+              />
+            )}
+        </>
+      )}
       {/* <CreateThreadButton /> */}
     </div>
   );
