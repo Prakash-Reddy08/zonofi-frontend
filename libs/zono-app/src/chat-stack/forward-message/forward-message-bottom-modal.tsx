@@ -34,7 +34,7 @@ import { ActivityIndicator } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import { isEmpty } from 'lodash';
 import { MessageEnvelope } from '@zonofi/common';
-import { useForwardMessage } from '@zonofi/chats-native';
+import { useForwardMessage } from '@zonofi/chats-common';
 
 interface ForwardMessageBottomModalProps {
   ref: React.ForwardedRef<BottomSheetModalMethods>;
