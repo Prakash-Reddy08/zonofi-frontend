@@ -679,8 +679,9 @@ const getPaymentTemplateParams = (
 };
 
 const getListTemplateParams = (
-  data: any[]
+  data: any
 ): Partial<Record<TemplateKeys, TemplateParams>> => {
+  if (!isArray(data)) return { invoice_list: [] };
   return {
     invoice_list: [
       {

@@ -35,7 +35,7 @@ import { ShareModal } from '../share-modal/share-modal';
 import { AddMembersTable } from './add-members-table';
 
 interface AddMembersProps {
-  variant: 'channel' | 'thread';
+  variant: 'channel' | 'thread' | 'create-thread';
   selectedType: string;
   setSelectedType: (val: string) => void;
   selectedIds: string[];
@@ -367,7 +367,7 @@ export const AddMembers: React.FC<AddMembersProps> = ({
     () =>
       OPTIONS.filter((item) => {
         if (
-          (loggedInUser === 'distributor' || variant === 'thread') &&
+          (loggedInUser === 'distributor' || variant !== 'channel') &&
           item.value === 'customers'
         ) {
           return false;
@@ -378,10 +378,10 @@ export const AddMembers: React.FC<AddMembersProps> = ({
   );
 
   React.useEffect(() => {
-    if (variant === 'thread') {
-      setSelectedType('teamMembers');
-    } else {
+    if (variant === 'channel') {
       setSelectedType('customers');
+    } else {
+      setSelectedType('teamMembers');
     }
   }, [variant]);
 
@@ -492,9 +492,9 @@ export const AddMembers: React.FC<AddMembersProps> = ({
           columnConfig={
             selectedType === 'customers'
               ? customersConfig
-              : loggedInUser !== 'distributor'
-              ? teamConfig
-              : newTeamConfig
+              : variant === 'create-thread'
+              ? newTeamConfig
+              : teamConfig
           }
           type={selectedType}
           customersList={filteredCustomersList ?? []}
