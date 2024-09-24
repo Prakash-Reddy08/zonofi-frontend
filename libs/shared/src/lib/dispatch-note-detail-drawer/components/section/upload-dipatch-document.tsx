@@ -8,6 +8,7 @@ interface UploadDispatchDocumentProps {
 }
 
 const UploadDispatchDocument = (props: UploadDispatchDocumentProps) => {
+  const { dispatchNoteDetails } = props;
   return (
     <div className="dispatch-note-detail-box">
       <HeaderWithIcon
@@ -44,18 +45,23 @@ const UploadDispatchDocument = (props: UploadDispatchDocumentProps) => {
           fontStyle: 'semibold',
         }}
       />
-      <div style={{ display: 'flex', flexDirection: 'row', gap: '16px' }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+      <div className="dispatch-note-detail-details-con">
+        <div className="flex-coln">
           <HeaderWithIcon
             heading={{ text: 'AWB / LR / Docket Number' }}
-            subHead={[{ text: '384983DUE9384' }]}
+            subHead={[{ text: dispatchNoteDetails.awbLrDocketNumber }]}
           />
           <HeaderWithIcon
             heading={{ text: 'Delivery Date' }}
-            subHead={[{ text: '05/10/2024', icon: SHARED_SVGS.CalendarIcon }]}
+            subHead={[
+              {
+                text: dispatchNoteDetails.deliveryDate,
+                icon: SHARED_SVGS.CalendarIcon,
+              },
+            ]}
           />
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        <div className="flex-coln">
           <HeaderWithIcon
             heading={{ text: 'Box' }}
             subHead={[{ text: '10', icon: SHARED_SVGS.Assets }]}
@@ -63,7 +69,12 @@ const UploadDispatchDocument = (props: UploadDispatchDocumentProps) => {
 
           <HeaderWithIcon
             heading={{ text: 'Dispatch Date' }}
-            subHead={[{ text: '05/10/2024', icon: SHARED_SVGS.CalendarIcon }]}
+            subHead={[
+              {
+                text: dispatchNoteDetails.dispatchDate || 'N/A',
+                icon: SHARED_SVGS.CalendarIcon,
+              },
+            ]}
           />
         </div>
       </div>

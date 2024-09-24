@@ -31,6 +31,7 @@ export const useDispatchNoteDetails = (props: useDispatchNoteDetailsProps) => {
       onChange('dispatchDate', data.dispatchDate);
       onChange('totalBox', data.numOfBoxes);
       onChange('status', data.status);
+      onChange('deliveryDate', data.deliveryDate);
       onChange('transporterName', data.transporterName || 'N/A');
       onChange('vehicleNumber', data.vehicleNumber || 'N/A');
       onChange('driverName', data.driverName || 'N/A');

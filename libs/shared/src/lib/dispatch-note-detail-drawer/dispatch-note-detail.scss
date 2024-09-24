@@ -40,4 +40,16 @@
     background-color: #DCF0FB;
   }
 
+  &-details-con {
+    display: flex;
+    flex-direction: row;
+    gap: 16px;
+  }
+
+}
+
+.flex-coln {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }

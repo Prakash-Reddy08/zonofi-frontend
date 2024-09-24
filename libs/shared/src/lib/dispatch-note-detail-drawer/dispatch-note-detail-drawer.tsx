@@ -14,6 +14,7 @@ export interface DispatchNoteDetailState {
   status: string;
   awbLrDocketNumber: string;
   dispatchDate: string;
+  deliveryDate: string;
   totalBox: string;
   totalWeight: string;
   transporterName: string;
@@ -34,6 +35,7 @@ const dispatchNoteInitialState: DispatchNoteDetailState = {
   status: '',
   awbLrDocketNumber: '',
   dispatchDate: '',
+  deliveryDate: '',
   totalBox: '',
   totalWeight: '',
   transporterName: '',
