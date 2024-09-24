@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ThreadsTab } from './threads-tab';
 import {
   dispatch,
-  getAllThreads,
   getSelectedPrincipalAccount,
   getThreadTabNavigationValue,
   getUnreadMesssageCount,
@@ -14,6 +13,10 @@ import {
   OrderAction,
   ChannelDetails,
   IssueStatus,
+  ChannelTypeEnum,
+  getCustomerThreads,
+  getIssueThreads,
+  getGroupThreads,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, ThemeContext, globalStyles } from '@zonofi/shared';
 import { List } from '@mui/material';
@@ -53,7 +56,9 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
     dispatch(upsertChannel(channelMetadata));
   }, [channelMetadata]);
 
-  const allThreads = Object.values(useAppSelector(getAllThreads));
+  const customerThreads = Object.values(useAppSelector(getCustomerThreads));
+  const issueThreads = Object.values(useAppSelector(getIssueThreads));
+  const groupThreads = Object.values(useAppSelector(getGroupThreads));
   const threadTabNavigationValue = useAppSelector(getThreadTabNavigationValue);
   const currentChannelId = useAppSelector(getCurrentChannelId);
 
@@ -65,16 +70,24 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
     return uuidPattern.test(str);
   };
 
+  const threadDataMap: Partial<Record<ChannelTypeEnum, ChannelDetails[]>> =
+    useMemo(
+      () => ({
+        [ChannelTypeEnum.CUSTOMERTHREAD]: customerThreads,
+        [ChannelTypeEnum.ISSUETHREAD]: issueThreads.filter(
+          (thread) =>
+            thread?.issueStatus !== IssueStatus.CLOSED ||
+            (thread?.unreadCount || 0) > 0
+        ),
+        [ChannelTypeEnum.GROUPTHREAD]: groupThreads,
+      }),
+      [customerThreads, groupThreads, issueThreads]
+    );
+
   const threadData: ChannelDetails[] = useMemo(
     () =>
-      allThreads
-        ?.filter(
-          (thread) =>
-            thread.type === threadTabNavigationValue &&
-            (thread?.issueStatus !== IssueStatus.CLOSED ||
-              thread?.unreadCount > 0)
-        )
-        .map((thread) => ({
+      (threadDataMap?.[threadTabNavigationValue] || [])
+        ?.map((thread) => ({
           ...thread,
           unreadCount: unReadMessagesCount?.[thread.id]?.count || 0,
           hasPriceListEnquiry: thread.hasPriceListEnquiry,
@@ -85,7 +98,7 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
             Number(b.latestMessageTimeToken || '0') -
             Number(a.latestMessageTimeToken || '0')
         ),
-    [allThreads, unReadMessagesCount]
+    [threadDataMap, threadTabNavigationValue, unReadMessagesCount]
   );
 
   const getFilteredTagsData = (data: ChannelDetails[]) => {
@@ -124,21 +137,27 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
       return filteredThreadData;
     }
     if (isArchivedShow) {
-      return allThreads?.filter((x) => x.issueStatus === IssueStatus.CLOSED);
+      return issueThreads?.filter((x) => x.issueStatus === IssueStatus.CLOSED);
     }
     return threadData;
-  }, [selectedIds, threadData, isArchivedShow, filteredThreadData]);
+  }, [
+    selectedIds,
+    isArchivedShow,
+    threadData,
+    filteredThreadData,
+    issueThreads,
+  ]);
 
   useEffect(() => {
     let filterResults = dataToDisplay;
     if (selectedIds?.some((x) => isUUID(x))) {
       filterResults = getDataFilteredByCustomer(filterResults);
     }
-    if (selectedIds?.some((x: any) => orderTags?.includes(x))) {
+    if (selectedIds?.some((x) => (orderTags as string[])?.includes(x))) {
       filterResults = getFilteredTagsData(filterResults);
     }
-    let onlyTransactionTypeSelectedIds = selectedIds?.filter(
-      (x: any) => !orderTags?.includes(x) && !isUUID(x)
+    const onlyTransactionTypeSelectedIds = selectedIds?.filter(
+      (x) => !(orderTags as string[])?.includes(x) && !isUUID(x)
     );
 
     if (onlyTransactionTypeSelectedIds?.length !== 0) {
@@ -153,8 +172,6 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
   useEffect(() => {
     fetchChannelDetails();
   }, [currentChannelId]);
-
-  console.log('dataToDisplay: ', dataToDisplay);
 
   return (
     <List

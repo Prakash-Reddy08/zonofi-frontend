@@ -7,7 +7,6 @@ import _ from 'lodash';
 import {
   CustomerData,
   ChannelTypeEnum,
-  getAllThreads,
   getCurrentChannel,
   getWorkspaceId,
   useAppSelector,
@@ -42,7 +41,7 @@ export const ForwardSelectionList: React.FC<ForwardSelectionListProps> = ({
   const [fetchCustomers, customersResponse] =
     useLazyGetCustomerListSearchQuery();
   const { type: channelType } = currentChannel;
-  const threadList = Object.values(useAppSelector(getAllThreads));
+  const threadList = [];
 
   useEffect(() => {
     fetchCustomers({ workspaceId, pageNo: 1, pageSize: customerPageSize });

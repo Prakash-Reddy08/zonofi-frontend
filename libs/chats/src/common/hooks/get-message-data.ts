@@ -2,8 +2,7 @@ import {
   dispatch,
   getAllChannelsAndThreads,
   getAllMessages,
-  getAllThreads,
-  getUserData,
+  getIssueThreads,
   store,
   updateChatActionDrawer,
   updateSelectedMessage,
@@ -59,12 +58,12 @@ const getThreadInfo = (
     }[]
   >
 ): ThreadInfo => {
-  const allThreads = getAllThreads(store.getState());
+  const allIssues = getIssueThreads(store.getState());
   const threadDetails = Object.entries(threadsActions || {})?.[0];
   const threadId = threadDetails?.[0];
   if (threadId) {
     const timetoken = threadDetails?.[1]?.[0]?.actionTimetoken as string;
-    const current = allThreads?.[threadId];
+    const current = allIssues?.[threadId];
     const latestMessageTimeToken = current?.latestMessageTimeToken || timetoken;
     return { threadId, timetoken, latestMessageTimeToken };
   }
@@ -98,7 +97,6 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   } = message || {};
 
   const { customerId } = useGetCurrentChannelData();
-  const loggedInUserId = getUserData(store.getState()).id;
   const repliedForMessage = useAppSelector(getAllMessages)?.[
     channel || ''
   ]?.find(

@@ -22,7 +22,7 @@ import {
   OrderAction,
   getThreadTabNavigationValue,
   ChannelTypeEnum,
-  getAllThreads,
+  getIssueThreads,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -63,9 +63,7 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
   const [fetchTeamMember, teamMemberResponse] = useLazyTeamsSearchQuery();
   const loggedInUserType = useGetLoggedInUserType();
   const selectedThreadTabValue = useAppSelector(getThreadTabNavigationValue);
-  const allIssueThreads = Object.values(useAppSelector(getAllThreads))?.filter(
-    (i) => i?.type === ChannelTypeEnum.ISSUETHREAD
-  );
+  const allIssueThreads = Object.values(useAppSelector(getIssueThreads));
 
   const [assignTeamMembersDrawerOpen, setAsssignTeamMembersDrawerOpen] =
     React.useState(false);
