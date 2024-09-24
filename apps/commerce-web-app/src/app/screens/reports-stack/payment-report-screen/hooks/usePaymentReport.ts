@@ -94,7 +94,7 @@ import {
       reportsData: paymentResponse?.data?.data,
     };
   
-    const tableData = showSearchedResults
+    const reportsData = showSearchedResults
       ? reportData?.reportEnterData
       : reportData?.reportsData;
   
@@ -151,7 +151,7 @@ import {
       orderNumber: '',
     };
   
-    const tableData_ = tableData?.length > 0 ? [...tableData, foterData] : []
+    const tableData = reportsData?.length > 0 ? [...reportsData, foterData] : []
   
     const lastUpdatedAt = paymentResponse?.data?.lastUpdatedAt;
   
@@ -192,7 +192,7 @@ import {
       showSearchCard,
       reportData,
       isReportFetching,
-      tableData: tableData_,
+      tableData,
       sortBy,
       setSortBy,
       sortDirection,

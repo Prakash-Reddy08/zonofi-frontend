@@ -25,12 +25,8 @@ import { SuccessModal } from '@zonofi/commerce-common';
 import { usePaymentReport } from './hooks/usePaymentReport';
 import './payment-report-screen.scss';
 
-interface PaymentReportScreenProps {}
 
-export const PaymentReportScreen: React.FC<
-  PaymentReportScreenProps
-> = () => {
-
+export const PaymentReportScreen: React.FC = () => {
   const {
     lastUpdatedAt,
     summaryData,
