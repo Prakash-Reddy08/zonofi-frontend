@@ -1,6 +1,8 @@
 import {
+  EpochScreenType,
   FilterScreenEnum,
   getConfigByTableKey,
+  getEpochRangeWithScreen,
   getSearchKey,
   getWorkspaceId,
   useAppSelector,
@@ -15,6 +17,9 @@ import moment from 'moment';
 import { useEffect } from 'react';
 
 export const useProductPerformanceReport = () => {
+  const { startDate, endDate } = useAppSelector(
+    getEpochRangeWithScreen(EpochScreenType.REPORT)
+  );
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchText = useAppSelector(getSearchKey);
   const reportColumnConfig = useAppSelector(
@@ -51,19 +56,13 @@ export const useProductPerformanceReport = () => {
         : {}),
       pageNo: pageNo,
       pageSize: pageSize,
-      startDate: moment(dateSelectionRange?.startDate)
-        .format('YYYY-MM-DD')
-        .toString(),
-      endDate: moment(dateSelectionRange?.endDate)
-        .format('YYYY-MM-DD')
-        .toString(),
+      startDate: moment(startDate).format('YYYY-MM-DD').toString(),
+      endDate: moment(endDate).format('YYYY-MM-DD').toString(),
     };
     fetchApi(payload);
   };
 
   const {
-    dateSelectionRange,
-    setDateSelectionRange,
     showSearchedResults,
     showSearchCard,
     renderSearchCard,
@@ -71,8 +70,7 @@ export const useProductPerformanceReport = () => {
     pageSize,
     onSelectPage,
     setPageNo,
-    openCalender,
-    setOpenCalender,
+
     sortBy,
     setSortBy,
     sortDirection,
@@ -169,12 +167,8 @@ export const useProductPerformanceReport = () => {
   useEffect(() => {
     productPerformanceReportFilterAPI({
       body: {
-        startDate: moment(dateSelectionRange?.startDate)
-          .format('YYYY-MM-DD')
-          .toString(),
-        endDate: moment(dateSelectionRange?.endDate)
-          .format('YYYY-MM-DD')
-          .toString(),
+        startDate: moment(startDate).format('YYYY-MM-DD').toString(),
+        endDate: moment(endDate).format('YYYY-MM-DD').toString(),
         sellerWorkspaceId: workspaceId,
       },
       filterScreen: FilterScreenEnum.PRODUCT_PERFORMANCE_REPORTS,
@@ -182,9 +176,7 @@ export const useProductPerformanceReport = () => {
   }, []);
 
   return {
-    dateSelectionRange,
     lastUpdatedAt,
-    setDateSelectionRange,
     showSearchedResults,
     onEnterPagination,
     pagination,
@@ -195,8 +187,7 @@ export const useProductPerformanceReport = () => {
     handleKeyEnter,
     showSearchCard,
     isReportFetching,
-    openCalender,
-    setOpenCalender,
+
     sortBy,
     setSortBy,
     sortDirection,
