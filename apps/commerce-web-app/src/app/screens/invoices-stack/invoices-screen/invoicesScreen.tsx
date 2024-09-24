@@ -90,7 +90,7 @@ export const InvoicesScreen: React.FC = () => {
   const [startRecord, setStartRecord] = useState(0);
   const [endRecord, setEndRecord] = useState(20);
   const [totalCount, setTotalCount] = useState(0);
-  const [selectedTab, setSelectedTab] = useState(1);
+  const [selectedTab, setSelectedTab] = useState(0);
 
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),

@@ -288,9 +288,8 @@ export const invoiceApi = Api.injectEndpoints({
     >({
       query(args) {
         return {
-          url: `/invoiceservice/dispatch/${args.workspaceId}`,
+          url: `/invoiceservice/dispatch/${args.workspaceId}?${getQueryParams(args.body)}`,
           method: 'get',
-          body: args.body,
         };
       },
     }),

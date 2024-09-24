@@ -1,12 +1,26 @@
 import React, { useContext } from 'react';
 import { ThemeContext } from '../../contexts/ThemeContext';
 import { SHARED_SVGS } from '../../assets';
+import { DispatchNoteDetailState } from '../dispatch-note-detail-drawer';
+import GetStatus from './getStatus';
 
 interface HeaderProps {
+  dispatchNoteDetails: DispatchNoteDetailState;
   onClose: () => void;
 }
 const Header = (props: HeaderProps) => {
+  const { dispatchNoteDetails } = props;
   const { theme } = useContext(ThemeContext);
+  const getColor = (status: string) => {
+    if (status === 'DELIVERED') {
+      return {
+        bgColor: '#64e6ba1a',
+        fontColor: '#00c17f',
+      };
+    }
+
+    return { bgColor: '#4481b41a', fontColor: '#4481b4' };
+  };
   return (
     <div className="dispatch-note-detail-header">
       <div className="dispatch-note-detail-id-status">
@@ -17,9 +31,17 @@ const Header = (props: HeaderProps) => {
             color: '#1D1D22',
           }}
         >
-          4IXIYFH
+          {dispatchNoteDetails.awbLrDocketNumber}
         </span>
-        <span>Status</span>
+        <GetStatus
+          text={dispatchNoteDetails.status}
+          bgColor={
+            getColor(dispatchNoteDetails.status.toLocaleUpperCase()).bgColor
+          }
+          fontColor={
+            getColor(dispatchNoteDetails.status.toLocaleUpperCase()).fontColor
+          }
+        />
       </div>
       <div>
         <img

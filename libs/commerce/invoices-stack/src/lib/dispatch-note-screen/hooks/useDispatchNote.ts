@@ -1,6 +1,6 @@
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { DispatchNoteConfig } from '../config/dispatch-note-config';
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { SHARED_SVGS } from '@zonofi/shared';
 import {
   DispatchList,
@@ -16,6 +16,7 @@ const useDispatchNote = () => {
   const [isOpenDeatilsDrawer, setIsOpenDeatilsDrawer] = useState(false);
   const [sortDirection, setSortDirection] = useState<string>('DESC');
   const [pageNo, setPageNo] = useState(1);
+  const [sortBy, setSortBy] = useState('');
   const [dispatchNoteData, setDispatchNoteData] = useState<DispatchList[]>([]);
   const [fetchDispatchNoteList, dispatchNoteListRes] =
     useLazyGetDispatchNoteListQuery();
@@ -26,7 +27,7 @@ const useDispatchNote = () => {
 
   const columns = useReactTableCell(
     DispatchNoteConfig,
-    () => {},
+    setSortBy,
     sortDirection,
     setSortDirection,
     SHARED_SVGS.SortIcon,
@@ -36,30 +37,29 @@ const useDispatchNote = () => {
     setIsOpenDeatilsDrawer(true);
     setSelectedId(id);
   };
-  const getColumnData = () => {
-    return dispatchNoteData.map((item) => ({
-      awbLrDocketNo: {
-        title: item.dispatchDocNumber,
-        isHyperLink: true,
-        navigate: () => {
-          onOpenDrawer(item.id);
-        },
-      },
-      date: item.dispatchDate,
-      transporter: item.transporterName,
-      status: item.status,
-      phone: item.driverPhone,
-      customer: 'N/A',
-      deliveryDate: item.deliveryDate,
-      boxsWeight: `${item.numOfBoxes} ${item.totalWeightINKg}`,
-    }));
+
+  const getColor = (status: string) => {
+    if (status === 'DELIVERED') {
+      return {
+        bgColor: '#64e6ba1a',
+        fontColor: '#00c17f',
+      };
+    }
+
+    return { bgColor: '#4481b41a', fontColor: '#4481b4' };
   };
 
   useEffect(() => {
     fetchDispatchNoteList({
       workspaceId: workspace.id,
+      body: {
+        page: pageNo,
+        pageSize: pageSize,
+        sortBy: sortBy,
+        sortDirection: sortDirection,
+      },
     });
-  }, []);
+  }, [pageNo, pageSize, sortBy, sortDirection]);
 
   useEffect(() => {
     if (dispatchNoteListRes.isSuccess) {
@@ -73,9 +73,12 @@ const useDispatchNote = () => {
     columns,
     pageNo,
     pageSize,
+    dispatchNoteListRes,
+    dispatchNoteData,
+    getColor,
     setPageNo,
     setPageSize,
-    getColumnData,
+    onOpenDrawer,
     setIsOpenDeatilsDrawer,
   };
 };

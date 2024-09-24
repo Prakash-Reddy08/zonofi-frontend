@@ -30,6 +30,7 @@ export const useDispatchNoteDetails = (props: useDispatchNoteDetailsProps) => {
       onChange('awbLrDocketNumber', data.dispatchDocNumber);
       onChange('dispatchDate', data.dispatchDate);
       onChange('totalBox', data.numOfBoxes);
+      onChange('status', data.status);
       onChange('transporterName', data.transporterName || 'N/A');
       onChange('vehicleNumber', data.vehicleNumber || 'N/A');
       onChange('driverName', data.driverName || 'N/A');
@@ -37,9 +38,9 @@ export const useDispatchNoteDetails = (props: useDispatchNoteDetailsProps) => {
       onChange('city', data.destinationCity || 'N/A');
       onChange('pincode', data.destinationZipCode || 'N/A');
       onChange('fullAddress', data.destinationAddress || 'N/A');
-      onChange('deliveryTerms', data.termsOfDelivery);
-      onChange('selectedOrder', data);
-      onChange('selectedInvoice', data);
+      onChange('deliveryTerms', data.termsOfDelivery || 'No Terms of delivery');
+      // onChange('selectedOrder', data);
+      // onChange('selectedInvoice', data);
       // onChange('selectedDocType',data.docs)
       // onChange('selectedFileType',data)
     }

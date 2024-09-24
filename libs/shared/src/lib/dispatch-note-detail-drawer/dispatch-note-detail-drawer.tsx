@@ -11,6 +11,7 @@ import { useDispatchNoteDetails } from './hooks/useDispatchDetails';
 
 export interface DispatchNoteDetailState {
   dispatchId: string;
+  status: string;
   awbLrDocketNumber: string;
   dispatchDate: string;
   totalBox: string;
@@ -26,12 +27,11 @@ export interface DispatchNoteDetailState {
   deliveryTerms: string;
   selectedOrder: string;
   selectedInvoice: string[];
-  selectedDocType: string;
-  selectedFileType: string;
 }
 
 const dispatchNoteInitialState: DispatchNoteDetailState = {
   dispatchId: '',
+  status: '',
   awbLrDocketNumber: '',
   dispatchDate: '',
   totalBox: '',
@@ -47,8 +47,6 @@ const dispatchNoteInitialState: DispatchNoteDetailState = {
   deliveryTerms: '',
   selectedOrder: '',
   selectedInvoice: [],
-  selectedDocType: '',
-  selectedFileType: '',
 };
 
 interface DispatchNoteDetailDrawerProps {
@@ -89,7 +87,7 @@ export const DispatchNoteDetailDrawer = (
       disableEscapeKeyDown
     >
       <div className="dispatch-note-detail">
-        <Header onClose={onClose} />
+        <Header dispatchNoteDetails={dispatchNoteDetails} onClose={onClose} />
         <UploadDispatchDocument dispatchNoteDetails={dispatchNoteDetails} />
         <TransporterVehicleDetails dispatchNoteDetails={dispatchNoteDetails} />
         <DestinationDetails dispatchNoteDetails={dispatchNoteDetails} />

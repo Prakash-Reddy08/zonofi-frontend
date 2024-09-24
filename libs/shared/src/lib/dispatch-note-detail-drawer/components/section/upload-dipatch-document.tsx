@@ -18,7 +18,7 @@ const UploadDispatchDocument = (props: UploadDispatchDocumentProps) => {
           fontStyle: 'semibold',
         }}
       />
-      <div className="dispatch-note-detail-file">
+      {/* <div className="dispatch-note-detail-file">
         <HeaderWithIcon
           heading={{
             text: '384983DUE9384.pdf',
@@ -35,7 +35,7 @@ const UploadDispatchDocument = (props: UploadDispatchDocumentProps) => {
           ]}
         />
         <img alt="download" src={SHARED_SVGS.DownloadIcon} />
-      </div>
+      </div> */}
       <HeaderWithIcon
         heading={{
           text: 'Dispatch details',

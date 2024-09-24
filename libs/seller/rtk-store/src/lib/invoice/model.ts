@@ -745,12 +745,6 @@ export interface createDispatchNoteReq {
   deliveryDate?: string;
 }
 export interface createDispatchNoteResponse {
-  '0': N0;
-  statusCode: number;
-  responseStatus: string;
-}
-
-export interface N0 {
   dispatchDocNumber: string;
   dispatchDate: string;
   numOfBoxes: string;
@@ -769,8 +763,9 @@ export interface N0 {
   id: string;
   createdDate: string;
   updatedDate: string;
+  statusCode: number;
+  responseStatus: string;
 }
-
 export interface createDispatchNoteReq {
   workspaceId: string;
   dispatchDocNumber: string;
