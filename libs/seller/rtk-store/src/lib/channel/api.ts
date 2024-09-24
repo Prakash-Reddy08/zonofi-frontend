@@ -33,6 +33,7 @@ import {
 } from './model';
 import { commsSlice, updateChannelMemberRoleLoader } from './slice';
 import { ErrorVariants, showToast } from '../toast';
+import { isWeb } from '@zonofi/common';
 
 export const communicationApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -116,7 +117,7 @@ export const communicationApi = Api.injectEndpoints({
               sellerWorkspaceId: request.sellerWorkspaceId,
             })
           );
-          if (request?.showToast) {
+          if (!isWeb()) {
             dispatch(
               showToast({
                 message: `${
