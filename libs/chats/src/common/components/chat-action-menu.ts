@@ -192,7 +192,7 @@ export const useGetChatActions = (
     return Object.values(MEDIA_ACTIONS);
   } else if (isChannel) {
     const reqActions = Object.entries(CHAT_ACTION_BUTTONS)
-      .filter(([k]) => ['price', 'scheme', 'template', 'campaign'].includes(k))
+      .filter(([k]) => ['scheme', 'template', 'campaign'].includes(k))
       .map(([, v]) => v);
     return isWeb()
       ? [...reqActions, ...MEDIA_ACTIONS]
