@@ -234,8 +234,6 @@ export const useOrderDetailsReport = () => {
     showSearchCard,
     reportData,
     isReportFetching,
-    openCalender,
-    setOpenCalender,
     tableData: tableData_,
     sortBy,
     setSortBy,

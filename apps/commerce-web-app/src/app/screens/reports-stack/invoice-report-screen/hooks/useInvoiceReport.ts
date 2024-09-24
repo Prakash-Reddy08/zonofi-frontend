@@ -297,8 +297,6 @@ export const useInvoiceReport = () => {
     showSearchCard,
     reportData,
     isReportFetching,
-    openCalender,
-    setOpenCalender,
     tableData: tableData_,
     sortBy,
     setSortBy,

@@ -32,10 +32,8 @@ export const SalesTeamCheckinReportScreen: React.FC<
   SalesTeamCheckinReportScreenProps
 > = () => {
   const {
-    dateSelectionRange,
     lastUpdatedAt,
     summaryData,
-    setDateSelectionRange,
     isSearchShow,
     onEnterPagination,
     pagination,
@@ -48,8 +46,6 @@ export const SalesTeamCheckinReportScreen: React.FC<
     showSearchCard,
     reportData,
     isReportFetching,
-    openCalender,
-    setOpenCalender,
     tableData,
     sortBy,
     setSortBy,
@@ -68,24 +64,17 @@ export const SalesTeamCheckinReportScreen: React.FC<
     setToastMsg,
     toastMsg,
     reportColumnConfig,
-  } =  useSalesTeamCheckinReport();
+  } = useSalesTeamCheckinReport();
 
   return (
     <ReportsBaseLayout>
       <ReportHeader
-        dateSelectionRange={{ dateSelectionRange, setDateSelectionRange }}
         lastUpdateAt={lastUpdatedAt ?? '-'}
         reportType={ReportType.SALES_LEADERBOARD_REPORT}
         reportHeadingLabel={'Sales Team checkin'}
         sortBy={sortBy}
         sortDirection={sortDirection}
         pageSize={pageSize}
-        calendar={{
-          dateSelectionRange: dateSelectionRange,
-          setDateSelectionRange: setDateSelectionRange,
-          open: openCalender,
-          setOpen: setOpenCalender,
-        }}
       />
       <div
         style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
@@ -132,12 +121,6 @@ export const SalesTeamCheckinReportScreen: React.FC<
               isLoading: isReportFetching?.isSearchLoading,
               onCancelSearch: () => dispatch(updateSearchKey('')),
               placeholderText: 'Search by Sales Person Name',
-            }}
-            calendar={{
-              dateSelectionRange: dateSelectionRange,
-              setDateSelectionRange: setDateSelectionRange,
-              open: openCalender,
-              setOpen: setOpenCalender,
             }}
           />
         </div>

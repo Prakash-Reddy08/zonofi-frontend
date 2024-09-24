@@ -1,6 +1,8 @@
 import { getFormattedAmount } from '@zonofi/common';
 import {
+  EpochScreenType,
   getConfigByTableKey,
+  getEpochRangeWithScreen,
   getWorkspaceId,
   useAppSelector,
   useSalesTeamCheckinReportMutation,
@@ -16,6 +18,9 @@ import _ from 'lodash';
 
 export const useSalesTeamCheckinReport = () => {
   const { theme } = useContext(ThemeContext);
+  const { startDate, endDate } = useAppSelector(
+    getEpochRangeWithScreen(EpochScreenType.REPORT)
+  );
   const workspaceId = useAppSelector(getWorkspaceId);
   const reportColumnConfig = useAppSelector(
     getConfigByTableKey('salesTeamCheckInReport')
@@ -32,12 +37,8 @@ export const useSalesTeamCheckinReport = () => {
 
   const fetchReport = (type?: string) => {
     const payload = {
-      startDate: moment(dateSelectionRange?.startDate)
-        .format('YYYY-MM-DD')
-        .toString(),
-      endDate: moment(dateSelectionRange?.endDate)
-        .format('YYYY-MM-DD')
-        .toString(),
+      startDate: moment(startDate).format('YYYY-MM-DD').toString(),
+      endDate: moment(endDate).format('YYYY-MM-DD').toString(),
       sellerWorkspaceId: workspaceId,
       pageSize: pageSize,
       pageNo: pageNo,
@@ -62,8 +63,6 @@ export const useSalesTeamCheckinReport = () => {
   };
 
   const {
-    dateSelectionRange,
-    setDateSelectionRange,
     showSearchedResults,
     showSearchCard,
     renderSearchCard,
@@ -71,8 +70,6 @@ export const useSalesTeamCheckinReport = () => {
     pageSize,
     onSelectPage,
     setPageNo,
-    openCalender,
-    setOpenCalender,
     sortBy,
     setSortBy,
     sortDirection,
@@ -274,10 +271,8 @@ export const useSalesTeamCheckinReport = () => {
   const tableData_ = tableData?.length > 0 ? [...tableData, footerData] : [];
 
   return {
-    dateSelectionRange,
     lastUpdatedAt,
     summaryData,
-    setDateSelectionRange,
     showSearchedResults,
     onEnterPagination,
     pagination,
@@ -290,8 +285,6 @@ export const useSalesTeamCheckinReport = () => {
     showSearchCard,
     reportData,
     isReportFetching,
-    openCalender,
-    setOpenCalender,
     tableData: tableData_,
     sortBy,
     setSortBy,

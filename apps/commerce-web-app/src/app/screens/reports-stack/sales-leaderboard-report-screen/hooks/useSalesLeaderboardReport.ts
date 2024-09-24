@@ -284,8 +284,6 @@ export const useSalesLeaderboardReport = () => {
     showSearchCard,
     reportData,
     isReportFetching,
-    openCalender,
-    setOpenCalender,
     tableData: tableData_,
     sortBy,
     setSortBy,
