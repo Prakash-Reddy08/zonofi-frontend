@@ -178,3 +178,24 @@
 //   width: 18% !important;
 //   overflow: hidden !important;
 // }
+
+@media screen and (max-width: 1366px) {
+  .threads-tab-issue-thread-avatar {
+    width: 36px;
+    margin-right: 8px;
+  }
+}
+
+@media screen and (min-width: 1367px) and (max-width: 1440px) {
+  .threads-tab-issue-thread-avatar {
+    width: 38px;
+    margin-right: 8px;
+  }
+}
+
+@media screen and (min-width: 1441px) {
+  .threads-tab-issue-thread-avatar {
+    width: 44px;
+    margin-right: 8px;
+  }
+}

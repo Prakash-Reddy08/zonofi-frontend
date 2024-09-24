@@ -17,6 +17,7 @@ export enum MessageType {
   LEDGER = 'ledger',
   CAMPAIGN = 'campaign',
   CHANNEL_UPDATE = 'CU',
+  INTERACTIVE = 'interactive',
 }
 
 export const ImageFileExtentions = [

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <g id="Group_384365" data-name="Group 384365" transform="translate(-144 -176)">
+    <g id="CFA" transform="translate(-264 76)">
+      <rect id="Rectangle_113240" data-name="Rectangle 113240" width="32" height="32" rx="16" transform="translate(408 100)" fill="#f1f2f4"/>
+      <path id="icons8-chat" d="M10.949,5a7.174,7.174,0,0,0-.843.055A6.923,6.923,0,0,0,4.774,15.1l-.755,3.064a.677.677,0,0,0,.819.82l3.067-.754a6.924,6.924,0,0,0,10.039-5.333A7.008,7.008,0,0,0,10.949,5Z" transform="translate(413.001 103.998)" fill="#172b4d"/>
+    </g>
+    <g id="Rectangle_115791" data-name="Rectangle 115791" transform="translate(144 198)" fill="#6bbe4e" stroke="#ecf0f4" stroke-width="1" opacity="0">
+      <rect width="10" height="10" rx="5" stroke="none"/>
+      <rect x="0.5" y="0.5" width="9" height="9" rx="4.5" fill="none"/>
+    </g>
+  </g>
+</svg>

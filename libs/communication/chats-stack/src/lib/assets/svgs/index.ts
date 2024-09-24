@@ -90,6 +90,11 @@ import DownloadBlue from './downloadBlue.svg';
 import DownloadGrey from './downloadGrey.svg';
 import DownloadBlack from './download-black.svg';
 import { ReactComponent as DownloadBlackComponent } from './download-black.svg';
+import ChatAvatarOrder from './chat-avatar-order.svg';
+import ChatAvatarDispatch from './chat-avatar-dispatch.svg';
+import ChatAvatarGeneral from './chat-avatar-general.svg';
+import ChatAvatarInvoice from './chat-avatar-invoice.svg';
+import ChatAvatarPayment from './chat-avatar-payment.svg';
 
 const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
@@ -185,5 +190,10 @@ export const COMMS_SVGS = {
   DownloadBlackComponent,
   DownloadBlue,
   DownloadGrey,
-  EmptyTable
+  EmptyTable,
+  ChatAvatarOrder,
+  ChatAvatarDispatch,
+  ChatAvatarGeneral,
+  ChatAvatarInvoice,
+  ChatAvatarPayment,
 };
