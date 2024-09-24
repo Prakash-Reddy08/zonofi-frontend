@@ -90,7 +90,7 @@ export const useSalesTeamCheckinReport = () => {
     isSearchShow,
     handleKeyEnter,
     searchText,
-  } = useReportCore({ fetchReport, sortBy_: 'visiteddate' });
+  } = useReportCore({ fetchReport, initialSortValue: 'visiteddate' });
 
   const reportData = {
     reportSearchData: salesTeamCheckinReportSearchResponse?.data?.data,

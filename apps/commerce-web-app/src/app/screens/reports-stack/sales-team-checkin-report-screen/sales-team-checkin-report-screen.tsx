@@ -68,7 +68,6 @@ export const SalesTeamCheckinReportScreen: React.FC<
     setToastMsg,
     toastMsg,
     reportColumnConfig,
-    summaryFooterData,
   } =  useSalesTeamCheckinReport();
 
   return (
