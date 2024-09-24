@@ -421,8 +421,9 @@ export const DayBookScreen: React.FC<
             ref={filterModalRef}
             listInputItemOptions={[
               ListInputItemOptions.cfa,
-              ListInputItemOptions.headDivision,
               ListInputItemOptions.orderStatus,
+              ListInputItemOptions.importSource,
+              ListInputItemOptions.Ztag,
             ]}
             sortFilters={[
               SortFilters.orderDateFilter,

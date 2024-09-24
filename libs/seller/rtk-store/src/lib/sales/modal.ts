@@ -128,7 +128,7 @@ export type SalesOrdersReportReq = SalesReportRequest;
 export type SalesInvoicesReportReq = SalesReportRequest;
 export type SalesPaymentsReportReq = SalesReportRequest;
 export interface OrdersPlacedBySalesManForCustomerReq {
-  teamMemberId: string;
+  teamMemberId?: string;
   startDate: string;
   endDate: string;
   sellerWorkspaceId: string;

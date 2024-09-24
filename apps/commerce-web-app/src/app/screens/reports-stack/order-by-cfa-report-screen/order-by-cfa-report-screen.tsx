@@ -3,7 +3,13 @@ import {
   CustomHeader,
   Toast,
 } from '@zonofi/seller-design-system';
-import { dispatch, updateSearchKey } from '@zonofi/seller-rtk-store';
+import {
+  EpochScreenType,
+  dispatch,
+  getEpochRangeWithScreen,
+  updateSearchKey,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, TableSkeleton, globalStyles } from '@zonofi/shared';
 import {
   ReportHeader,
@@ -28,10 +34,8 @@ export const OrderByCFAReportScreen: React.FC<
   OrderByCFAReportScreenProps
 > = () => {
   const {
-    dateSelectionRange,
     lastUpdatedAt,
     summaryData,
-    setDateSelectionRange,
     isSearchShow,
     onEnterPagination,
     pagination,
@@ -44,8 +48,7 @@ export const OrderByCFAReportScreen: React.FC<
     showSearchCard,
     reportData,
     isReportFetching,
-    openCalender,
-    setOpenCalender,
+
     filters,
     tableData,
     setSortBy,
@@ -69,16 +72,9 @@ export const OrderByCFAReportScreen: React.FC<
   return (
     <ReportsBaseLayout>
       <ReportHeader
-        dateSelectionRange={{ dateSelectionRange, setDateSelectionRange }}
-        lastUpdateAt={lastUpdatedAt ?? '-'}
+        lastUpdateAt={lastUpdatedAt}
         reportType={ReportType.CFA_ORDER_REPORT}
         reportHeadingLabel={'Supply Tracker'}
-        calendar={{
-          dateSelectionRange: dateSelectionRange,
-          setDateSelectionRange: setDateSelectionRange,
-          open: openCalender,
-          setOpen: setOpenCalender,
-        }}
       />
       <div
         style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}

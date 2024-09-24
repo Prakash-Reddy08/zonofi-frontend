@@ -4,9 +4,9 @@ import { currencyFormat, roundedCurrencyFormat } from './currency-formatter';
 export const getFormattedAmount = (amt?: number | null) => {
   if (!isUndefined(amt) && !isNull(amt) && isFinite(amt)) {
     if (!Number.isInteger(amt)) {
-      return currencyFormat.format(amt).replace(/^(\D+)/, '$1 ');
+      return currencyFormat.format(amt).replace(/^(\D+)/, '$1');
     } else {
-      return roundedCurrencyFormat.format(amt).replace(/^(\D+)/, '$1 ');
+      return roundedCurrencyFormat.format(amt).replace(/^(\D+)/, '$1');
     }
   }
   return '₹0';

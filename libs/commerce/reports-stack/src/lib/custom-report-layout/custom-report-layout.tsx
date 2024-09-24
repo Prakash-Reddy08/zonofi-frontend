@@ -226,7 +226,7 @@ export const CustomReportLayout: React.FC<CustomReportLayoutProps> = ({
         <>
           {/* <ReportHeader
             dateSelectionRange={dateSelectionRange_}
-            lastUpdateAt={lastUpdatedAt ?? '-'}
+            lastUpdateAt={lastUpdatedAt}
             reportType={reportType}
           /> */}
           <div
