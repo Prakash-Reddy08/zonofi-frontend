@@ -1,6 +1,8 @@
 import {
+  EpochScreenType,
   FilterScreenEnum,
   getConfigByTableKey,
+  getEpochRangeWithScreen,
   getSearchKey,
   getWorkspaceId,
   useAppSelector,
@@ -12,9 +14,15 @@ import {
   useReportCore,
 } from '@zonofi/commerce-reports-stack';
 import moment from 'moment';
-import { useEffect } from 'react';
+import React, { useContext, useEffect } from 'react';
+import { getFormattedAmount } from '@zonofi/common';
+import { ThemeContext, renderFooterContentItem } from '@zonofi/shared';
 
 export const useProductPerformanceReport = () => {
+  const { theme } = useContext(ThemeContext);
+  const { startDate, endDate } = useAppSelector(
+    getEpochRangeWithScreen(EpochScreenType.REPORT)
+  );
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchText = useAppSelector(getSearchKey);
   const reportColumnConfig = useAppSelector(
@@ -51,19 +59,13 @@ export const useProductPerformanceReport = () => {
         : {}),
       pageNo: pageNo,
       pageSize: pageSize,
-      startDate: moment(dateSelectionRange?.startDate)
-        .format('YYYY-MM-DD')
-        .toString(),
-      endDate: moment(dateSelectionRange?.endDate)
-        .format('YYYY-MM-DD')
-        .toString(),
+      startDate: moment(startDate).format('YYYY-MM-DD').toString(),
+      endDate: moment(endDate).format('YYYY-MM-DD').toString(),
     };
     fetchApi(payload);
   };
 
   const {
-    dateSelectionRange,
-    setDateSelectionRange,
     showSearchedResults,
     showSearchCard,
     renderSearchCard,
@@ -71,8 +73,7 @@ export const useProductPerformanceReport = () => {
     pageSize,
     onSelectPage,
     setPageNo,
-    openCalender,
-    setOpenCalender,
+
     sortBy,
     setSortBy,
     sortDirection,
@@ -169,22 +170,92 @@ export const useProductPerformanceReport = () => {
   useEffect(() => {
     productPerformanceReportFilterAPI({
       body: {
-        startDate: moment(dateSelectionRange?.startDate)
-          .format('YYYY-MM-DD')
-          .toString(),
-        endDate: moment(dateSelectionRange?.endDate)
-          .format('YYYY-MM-DD')
-          .toString(),
+        startDate: moment(startDate).format('YYYY-MM-DD').toString(),
+        endDate: moment(endDate).format('YYYY-MM-DD').toString(),
         sellerWorkspaceId: workspaceId,
       },
       filterScreen: FilterScreenEnum.PRODUCT_PERFORMANCE_REPORTS,
     });
   }, []);
 
+  const footerData = {
+    isFooter: true,
+    sku: renderFooterContentItem(
+      {
+        title: 'Total SKUs',
+        value: productPerformanceReportAPIResponse?.data?.totalSKUs ?? 0,
+      },
+      theme,
+      true,
+      -30
+    ),
+    productname: '',
+    maximumprice: '',
+    minimumprice: '',
+    Category: renderFooterContentItem(
+      {
+        title: 'Total Categories',
+        value: productPerformanceReportAPIResponse?.data?.totalCategories ?? 0,
+      },
+      theme,
+      false,
+      -30
+    ),
+    Division: renderFooterContentItem(
+      {
+        title: 'Total Divisions',
+        value: productPerformanceReportAPIResponse?.data?.totalDivisions ?? 0,
+      },
+      theme,
+      false,
+      -30
+    ),
+    quantity: '',
+    asp: renderFooterContentItem(
+      {
+        title: 'Total Value',
+        value: getFormattedAmount(
+          productPerformanceReportAPIResponse?.data?.averageSellingPrice
+            ? Number(
+                productPerformanceReportAPIResponse?.data?.averageSellingPrice
+              ) / 100
+            : 0
+        ),
+      },
+      theme,
+      false,
+      -30
+    ),
+    totalOrders:  renderFooterContentItem(
+      {
+        title: 'Total Orders',
+        value: productPerformanceReportAPIResponse?.data?.totalOrders ?? 0,
+      },
+      theme,
+      true,
+      -60
+    ),
+    totalValue: renderFooterContentItem(
+      {
+        title: 'Total Value',
+        value: getFormattedAmount(
+          productPerformanceReportAPIResponse?.data?.totalSalesValue
+            ? Number(
+                productPerformanceReportAPIResponse?.data?.totalSalesValue
+              ) / 100
+            : 0
+        ),
+      },
+      theme,
+      false,
+      -35
+    ),
+  }
+
+  const tableData_ = tableData?.length > 0 ? [...tableData, footerData] : []
+
   return {
-    dateSelectionRange,
     lastUpdatedAt,
-    setDateSelectionRange,
     showSearchedResults,
     onEnterPagination,
     pagination,
@@ -195,8 +266,7 @@ export const useProductPerformanceReport = () => {
     handleKeyEnter,
     showSearchCard,
     isReportFetching,
-    openCalender,
-    setOpenCalender,
+
     sortBy,
     setSortBy,
     sortDirection,
@@ -215,7 +285,7 @@ export const useProductPerformanceReport = () => {
     renderSearchCard,
     reportId,
     reportData,
-    tableData,
+    tableData: tableData_,
     summaryData,
     isSearchShow,
   };

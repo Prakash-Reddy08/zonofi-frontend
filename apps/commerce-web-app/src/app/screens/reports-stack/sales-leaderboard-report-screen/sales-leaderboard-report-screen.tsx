@@ -4,9 +4,14 @@ import {
   CustomHeader,
   Toast,
 } from '@zonofi/seller-design-system';
-import { dispatch, updateSearchKey } from '@zonofi/seller-rtk-store';
 import {
-  CustomScrollFooter,
+  EpochScreenType,
+  dispatch,
+  getEpochRangeWithScreen,
+  updateSearchKey,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import {
   TableSkeleton,
   globalStyles,
 } from '@zonofi/shared';
@@ -29,14 +34,13 @@ import { useSalesLeaderboardReport } from './hooks/useSalesLeaderboardReport';
 
 interface SalesLeaderboardReportScreenProps {}
 
+
 export const SalesLeaderboardReportScreen: React.FC<
   SalesLeaderboardReportScreenProps
 > = () => {
   const {
-    dateSelectionRange,
     lastUpdatedAt,
     summaryData,
-    setDateSelectionRange,
     isSearchShow,
     onEnterPagination,
     pagination,
@@ -49,8 +53,7 @@ export const SalesLeaderboardReportScreen: React.FC<
     showSearchCard,
     reportData,
     isReportFetching,
-    openCalender,
-    setOpenCalender,
+
     tableData,
     sortBy,
     setSortBy,
@@ -69,7 +72,6 @@ export const SalesLeaderboardReportScreen: React.FC<
     setToastMsg,
     toastMsg,
     reportColumnConfig,
-    summaryFooterData,
     fetchTeamMember,
     teamMember,
     setOpenTeamDetailsDrawer,
@@ -81,19 +83,13 @@ export const SalesLeaderboardReportScreen: React.FC<
   return (
     <ReportsBaseLayout>
       <ReportHeader
-        dateSelectionRange={{ dateSelectionRange, setDateSelectionRange }}
-        lastUpdateAt={lastUpdatedAt ?? '-'}
+        lastUpdateAt={lastUpdatedAt}
         reportType={ReportType.SALES_LEADERBOARD_REPORT}
-        reportHeadingLabel={'Sales Team Analysis'}
+        reportHeadingLabel={'Sales Team Activity'}
         sortBy={sortBy}
         sortDirection={sortDirection}
         pageSize={pageSize}
-        calendar={{
-          dateSelectionRange: dateSelectionRange,
-          setDateSelectionRange: setDateSelectionRange,
-          open: openCalender,
-          setOpen: setOpenCalender,
-        }}
+
       />
       <div
         style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
@@ -141,12 +137,6 @@ export const SalesLeaderboardReportScreen: React.FC<
               onCancelSearch: () => dispatch(updateSearchKey('')),
               placeholderText: 'Search by Sales Person Name',
             }}
-            calendar={{
-              dateSelectionRange: dateSelectionRange,
-              setDateSelectionRange: setDateSelectionRange,
-              open: openCalender,
-              setOpen: setOpenCalender,
-            }}
           />
         </div>
         <AppliedSmartFilterView
@@ -190,15 +180,15 @@ export const SalesLeaderboardReportScreen: React.FC<
             />
           )}
         </div>
-        {tableData && tableData?.length > 0 && (
+        {/* {tableData && tableData?.length > 0 && (
           <CustomScrollFooter content={summaryFooterData} />
-        )}
+        )} */}
 
         <SchedulerDrawer
           setDrawerOpen={setDrawerOpen}
           drawerOpen={drawerOpen}
           reportType={ReportType.SALES_LEADERBOARD_REPORT}
-          reportHeadingLabel={'Sales Team Analysis'}
+          reportHeadingLabel={'Sales Team Activity'}
           reportId={reportId}
           selectedSchedule={selectedSchedule}
           setViewSchedulersDrawerOpen={setViewSchedulersDrawerOpen}
@@ -213,7 +203,7 @@ export const SalesLeaderboardReportScreen: React.FC<
           setCreateScheduleDrawerOpen={setDrawerOpen}
           setSelectedSchedule={setSelectedSchedule}
           setSuccessModal={setSuccessModal}
-          reportHeadingLabel={'Sales Team Analysis'}
+          reportHeadingLabel={'Sales Team Activity'}
           toastData={() => (
             <Toast
               open={toastMsg.toast}

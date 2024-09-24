@@ -679,21 +679,24 @@ const getPaymentTemplateParams = (
 };
 
 const getListTemplateParams = (
-  data: any[]
+  data: any
 ): Partial<Record<TemplateKeys, TemplateParams>> => {
+  const listData =
+    (isArray(data) ? data : (data?.productListForSelectedDivision as any[])) ||
+    [];
   return {
     invoice_list: [
       {
         type: 'header',
-        parameters: [{ type: 'text', text: data?.length?.toString() }],
+        parameters: [{ type: 'text', text: listData?.length?.toString() }],
       },
       {
         type: 'body',
         parameters: [
           {
             type: 'text',
-            text: data
-              ?.map(
+            text: listData
+              .map(
                 (item: InvoiceListItem, index) =>
                   `${index > 8 ? index + 1 : ` ${index + 1}`}. ${
                     item.docNumber

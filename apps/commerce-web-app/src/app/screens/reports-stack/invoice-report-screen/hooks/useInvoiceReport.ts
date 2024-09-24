@@ -1,12 +1,15 @@
 import { getFormattedAmount } from '@zonofi/common';
 import {
+  EpochScreenType,
   getConfigByTableKey,
+  getEpochRangeWithScreen,
   getSearchKey,
   getWorkspaceId,
   useAppSelector,
   useInvoiceReportMutation,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, colors } from '@zonofi/shared';
+
+import { ThemeContext, renderFooterContentItem, colors } from '@zonofi/shared';
 import {
   reportSummaryCurrencyValue,
   useReportCore,
@@ -16,6 +19,9 @@ import { useContext } from 'react';
 
 export const useInvoiceReport = () => {
   const { theme } = useContext(ThemeContext);
+  const { startDate, endDate } = useAppSelector(
+    getEpochRangeWithScreen(EpochScreenType.REPORT)
+  );
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchText = useAppSelector(getSearchKey);
   const reportColumnConfig = useAppSelector(
@@ -45,12 +51,8 @@ export const useInvoiceReport = () => {
       searchKey: searchText,
       pageNo: pageNo,
       pageSize: pageSize,
-      startDate: moment(dateSelectionRange?.startDate)
-        .format('YYYY-MM-DD')
-        .toString(),
-      endDate: moment(dateSelectionRange?.endDate)
-        .format('YYYY-MM-DD')
-        .toString(),
+      startDate: moment(startDate).format('YYYY-MM-DD').toString(),
+      endDate: moment(endDate).format('YYYY-MM-DD').toString(),
       ...(type === 'search' || type === 'enter'
         ? { searchKey: searchText }
         : {}),
@@ -60,8 +62,6 @@ export const useInvoiceReport = () => {
   };
 
   const {
-    dateSelectionRange,
-    setDateSelectionRange,
     showSearchedResults,
     showSearchCard,
     renderSearchCard,
@@ -69,13 +69,11 @@ export const useInvoiceReport = () => {
     pageSize,
     onSelectPage,
     setPageNo,
-    openCalender,
-    setOpenCalender,
     sortDirection,
     setSortDirection,
     setDrawerOpen,
     drawerOpen,
-    sortBy, 
+    sortBy,
     setSortBy,
     setViewSchedulersDrawerOpen,
     viewSchedulersDrawerOpen,
@@ -202,11 +200,91 @@ export const useInvoiceReport = () => {
     isDataLoading: invoicePerformanceReportAPIResponse?.isLoading,
   };
 
+  // totalInvoicesIssued: number;
+  // totalInvoiceValue: number;
+  // numberOfPaidInvoices: number;
+  // numberOfUnpaidInvoices: number;
+  // totalOutstandingAmount: number;
+  // totalAmountPaid: number;
+  // totalNumberOfSKUsAcrossAllOrders: number;
+  // totalOverdueInvoices: number;
+  // averageInvoiceValue: number;
+  // totalRecords: number;
+  // startRecord: number;
+  // endRecord: number;
+  // updatedAt: string;
+
+  const footerData = {
+    isFooter: true,
+  qty: '',
+  customerName: '',
+  docNumber:   renderFooterContentItem(
+    {
+      title: 'Total Invoices',
+      value: invoicePerformanceReportAPIResponse?.data?.totalInvoicesIssued ?? 0,
+    },
+    theme,
+    true,
+    -60
+  ),
+  invoiceId: '',
+  status: '',
+  invoiceDate: '',
+  
+  invoiceValue: renderFooterContentItem(
+    {
+      title: 'Total Invoice Value',
+      value: getFormattedAmount(
+        invoicePerformanceReportAPIResponse?.data?.totalInvoiceValue
+          ? Number(
+              invoicePerformanceReportAPIResponse?.data?.totalInvoiceValue
+            ) / 100
+          : 0
+      ),
+      color: theme.status.neutral,
+    },
+    theme,
+    true,
+    -60
+  ),
+  dueDate: '',
+  orderNumber: '',
+  orderValue: renderFooterContentItem(
+    {
+      title: 'Total Order Value',
+      value: getFormattedAmount(
+        invoicePerformanceReportAPIResponse?.data?.totalOrderValue
+          ? Number(
+              invoicePerformanceReportAPIResponse?.data?.totalOrderValue
+            ) / 100
+          : 0
+      ),
+    },
+    theme,
+    false,
+    -30
+  ),
+  numberOfSKUs:  renderFooterContentItem(
+    {
+      title: 'Total SKUs',
+      value: invoicePerformanceReportAPIResponse?.data
+      ?.totalNumberOfSKUsAcrossAllOrders ?? 0,
+    },
+    theme,
+    true,
+    -60
+  ),
+  dispatchDocNumber: '',
+  dispatchDate: '',
+  paymentId: '',
+  amountPaid: '',
+  }
+
+  const tableData_ = tableData?.length > 0 ? [...tableData, footerData] : []
+
   return {
-    dateSelectionRange,
     lastUpdatedAt,
     summaryData,
-    setDateSelectionRange,
     showSearchedResults,
     onEnterPagination,
     pagination,
@@ -221,7 +299,7 @@ export const useInvoiceReport = () => {
     isReportFetching,
     openCalender,
     setOpenCalender,
-    tableData,
+    tableData: tableData_,
     sortBy,
     setSortBy,
     sortDirection,

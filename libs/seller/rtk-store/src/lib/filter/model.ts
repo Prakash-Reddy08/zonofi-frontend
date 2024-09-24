@@ -165,6 +165,19 @@ export enum RecentSearchTypes {
   PAYMENT = 'payment',
 }
 
+export enum EpochScreenType {
+  REPORT = 'REPORT',
+  ORDERLIST = 'ORDER LIST',
+  INVOICELIST = 'INVOICE LIST',
+}
+
+export interface Epoch {
+  [key: string]: {
+    startDate: Date;
+    endDate: Date;
+  };
+}
+
 export enum FilterScreenEnum {
   PRODUCT_PERFORMANCE_REPORTS = 'PRODUCT_PERFORMANCE_REPORTS',
 }
