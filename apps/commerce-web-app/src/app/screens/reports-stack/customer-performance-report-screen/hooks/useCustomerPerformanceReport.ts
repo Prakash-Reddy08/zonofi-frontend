@@ -21,7 +21,6 @@ export const useCustomerPerformanceReport = () => {
   const { startDate, endDate } = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.REPORT)
   );
-  const { theme } = useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchText = useAppSelector(getSearchKey);
   const reportColumnConfig = useAppSelector(

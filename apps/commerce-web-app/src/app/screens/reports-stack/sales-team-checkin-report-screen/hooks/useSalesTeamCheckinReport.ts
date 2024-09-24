@@ -25,9 +25,6 @@ export const useSalesTeamCheckinReport = () => {
   const reportColumnConfig = useAppSelector(
     getConfigByTableKey('salesTeamCheckInReport')
   );
-  const { startDate, endDate } = useAppSelector(
-    getEpochRangeWithScreen(EpochScreenType.REPORT)
-  );
 
   const [salesTeamCheckinReportReq, salesTeamCheckinReportResponse] =
     useSalesTeamCheckinReportMutation();
