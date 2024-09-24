@@ -77,6 +77,7 @@ export const ChannelsListScreen: React.FC = () => {
         }}
         isNewChannel={isNewChannel}
         tabSelection={tabSelection}
+        variant="channel"
       />
       <ChannelDetailsDrawer
         open={detailsDrawerState && !openModal}

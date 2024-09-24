@@ -13,6 +13,7 @@ import { MessageInput } from '../message-input';
 import { Text } from '../text';
 import { colors } from '@zonofi/common';
 import { isUndefined } from 'lodash';
+import { IssueStatus } from '@zonofi/seller-rtk-store';
 
 interface ConversationMobileProps extends ConversationProps {
   issueThreadId?: string;
@@ -31,6 +32,7 @@ export const Conversation: React.FC<ConversationMobileProps> = ({
     onUpdateThread,
     updateThreadAPIResponse,
     isThreadActive,
+    threadStatus: issueThreadStatus,
   } = useChatActionViewIssueThread({
     onSuccess: () => {},
     channelId: issueThreadId,
@@ -73,6 +75,7 @@ export const Conversation: React.FC<ConversationMobileProps> = ({
         issueThreadData={{
           channelName: channelDetails?.channelName || '',
           companyName: channelDetails?.companyName || '',
+          issueStatus: issueThreadStatus as IssueStatus,
         }}
       />
       <View style={[conversationStyles.flex1]}>

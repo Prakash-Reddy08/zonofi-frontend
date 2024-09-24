@@ -17,11 +17,11 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, ThemeContext, globalStyles } from '@zonofi/shared';
 import { List } from '@mui/material';
-import _ from 'lodash';
 import {
   useGetChannelDetails,
   useGetAllChannelsMetaData,
 } from '@zonofi/chats-common';
+import { isEmpty, isUndefined } from 'lodash';
 
 interface ThreadsSidePanelListProps {
   selectedIds: string[];
@@ -68,7 +68,12 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
   const threadData: ChannelDetails[] = useMemo(
     () =>
       allThreads
-        ?.filter((thread) => thread.type === threadTabNavigationValue)
+        ?.filter(
+          (thread) =>
+            thread.type === threadTabNavigationValue &&
+            (thread?.issueStatus !== IssueStatus.CLOSED ||
+              thread?.unreadCount > 0)
+        )
         .map((thread) => ({
           ...thread,
           unreadCount: unReadMessagesCount?.[thread.id]?.count || 0,
@@ -119,7 +124,7 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
       return filteredThreadData;
     }
     if (isArchivedShow) {
-      return threadData?.filter((x) => x.issueStatus === IssueStatus.CLOSED);
+      return allThreads?.filter((x) => x.issueStatus === IssueStatus.CLOSED);
     }
     return threadData;
   }, [selectedIds, threadData, isArchivedShow, filteredThreadData]);
@@ -159,7 +164,7 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
         overflow: 'auto',
       }}
     >
-      {_.isEmpty(dataToDisplay) || _.isUndefined(dataToDisplay) ? (
+      {isEmpty(dataToDisplay) || isUndefined(dataToDisplay) ? (
         <div
           style={{
             ...globalStyles.flexColAlCenterJcCenter,

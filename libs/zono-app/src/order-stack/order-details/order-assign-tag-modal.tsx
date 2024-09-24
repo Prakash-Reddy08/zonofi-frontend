@@ -80,7 +80,7 @@ export const OrderAssignTagModal = React.forwardRef(
     const [searchedAllTags, setSearchedAllTags] =
       React.useState<Tags[]>(allTags);
     const sellerWorkspaceId = isDistributor
-      ? selectedPrincipal.workspaceId
+      ? selectedPrincipal.principalWorkspaceId
       : workspaceId;
 
     const [isLoading, setIsLoading] = React.useState<boolean>(false);
