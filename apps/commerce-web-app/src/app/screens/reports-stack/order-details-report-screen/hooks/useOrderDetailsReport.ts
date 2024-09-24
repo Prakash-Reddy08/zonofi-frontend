@@ -11,6 +11,7 @@ import {
   reportSummaryCurrencyValue,
   useReportCore,
 } from '@zonofi/commerce-reports-stack';
+import { getFormattedAmount } from '@zonofi/common';
 import moment from 'moment';
 import { useContext } from 'react';
 import { ThemeContext, renderFooterContentItem } from '@zonofi/shared';
