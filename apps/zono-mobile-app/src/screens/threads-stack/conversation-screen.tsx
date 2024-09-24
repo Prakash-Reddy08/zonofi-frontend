@@ -22,6 +22,7 @@ import {
   getCurrentChannel,
   store,
   getWorkspaceId,
+  updateSelectedAssignedCustomer,
 } from '@zonofi/seller-rtk-store';
 import {
   ConversationModalGroup,
@@ -56,6 +57,7 @@ export const ConversationScreen: React.FC<
 
   // Derived State
   const isDistributor = loggedInUser === InviteUserType.DISTRIBUTOR;
+  const isSales = loggedInUser === 'sales';
   const isCustomerThread = type === ChannelTypeEnum.CUSTOMERTHREAD;
   const onCloseModal = () => {
     dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
@@ -68,6 +70,48 @@ export const ConversationScreen: React.FC<
   );
 
   const [searchPriceListAPI] = usePriceListSearchMutation();
+
+  const onGoBack = () => {
+    if (isDistributor || isCustomerThread) {
+      dispatch(
+        updateSelectedPrincipal({
+          ...selectedPrincipal,
+          inviteId: '',
+          principalWorkspaceId: '',
+          spaceName: '',
+        })
+      );
+    }
+    dispatch(closeChatActionDrawer());
+    if (route.name === ZONOAPPROUTES.ISSUE_THREAD_SCREEN) {
+      navigation.goBack();
+    } else {
+      dispatch(updateCurrentChannel(''));
+      // @ts-ignore
+      navigation.navigate(ZONOAPPROUTES.THREAD_SCREEN);
+    }
+  };
+
+  const onCheckin = () => {
+    ref.current?.onCheckin();
+    // dispatch(updateSelectedAssignedCustomer({
+    //   id: channel.customerId,
+    //   name: channel.channelName,
+    //   DueAmount: number;
+    //   DueDate: string | null;
+    //   profile: string | null;
+    //   physicalAddress: {
+    //     address1: string;
+    //     address2: string;
+    //   };
+    //   cityName: string;
+    //   isActive: boolean;
+    //   latestOrderDate: string | null;
+    //   status: string;
+    //   phone: string;
+    //   companyName: string;
+    // }))
+  };
 
   useEffect(() => {
     if (open) {
@@ -172,30 +216,10 @@ export const ConversationScreen: React.FC<
     }
   }, [action]);
 
-  const onGoBack = () => {
-    if (isDistributor || isCustomerThread) {
-      dispatch(
-        updateSelectedPrincipal({
-          ...selectedPrincipal,
-          inviteId: '',
-          principalWorkspaceId: '',
-          spaceName: '',
-        })
-      );
-    }
-    dispatch(closeChatActionDrawer());
-    if (route.name === ZONOAPPROUTES.ISSUE_THREAD_SCREEN) {
-      navigation.goBack();
-    } else {
-      dispatch(updateCurrentChannel(''));
-      // @ts-ignore
-      navigation.navigate(ZONOAPPROUTES.THREAD_SCREEN);
-    }
-  };
-
   return (
     <>
       <Conversation
+        onGoBack={onGoBack}
         onOpenDetails={() => {
           dispatch(closeChatActionDrawer());
           if (type === ChannelTypeEnum.CUSTOMERTHREAD) {
@@ -204,7 +228,7 @@ export const ConversationScreen: React.FC<
             navigation.navigate(ZONOAPPROUTES.THREAD_DETAILS);
           }
         }}
-        onGoBack={onGoBack}
+        onCheckin={isSales && onCheckin}
         navigateToIssueThread={(threadId) =>
           // @ts-ignore
           navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {

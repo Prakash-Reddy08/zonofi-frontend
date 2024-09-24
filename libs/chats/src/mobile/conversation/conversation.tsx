@@ -17,6 +17,7 @@ import { IssueStatus } from '@zonofi/seller-rtk-store';
 
 interface ConversationMobileProps extends ConversationProps {
   issueThreadId?: string;
+  onCheckin?: (() => void) | false;
 }
 
 export const Conversation: React.FC<ConversationMobileProps> = ({
@@ -24,6 +25,7 @@ export const Conversation: React.FC<ConversationMobileProps> = ({
   onGoBack,
   navigateToIssueThread,
   issueThreadId,
+  onCheckin = false,
 }) => {
   // hook
   const { hideInput, isApp } = useGetCurrentChannelData();
@@ -77,6 +79,7 @@ export const Conversation: React.FC<ConversationMobileProps> = ({
           companyName: channelDetails?.companyName || '',
           issueStatus: issueThreadStatus as IssueStatus,
         }}
+        onCheckin={onCheckin}
       />
       <View style={[conversationStyles.flex1]}>
         <MessageList

@@ -15,6 +15,9 @@ import { ChannelTypeEnum } from '@zonofi/seller-rtk-store';
 import { IssueStatus } from './issue-status';
 
 interface ChatHeaderMobileProps extends ChatHeaderProps {
+  // actions
+  onCheckin?: (() => void) | false;
+
   rightSection?: JSX.Element;
   isShowRightSection?: boolean;
   isIssueThread?: boolean;
@@ -27,6 +30,8 @@ interface ChatHeaderMobileProps extends ChatHeaderProps {
 export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
   onGoBack,
   onOpenDetails,
+  onCheckin = false,
+
   rightSection,
   isShowRightSection = false,
   isIssueThread = false,
@@ -67,13 +72,18 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
         </View>
         <View style={[conversationStyles.flexRowAlCenter, styles.rightSection]}>
           {isShowRightSection && rightSection}
+          {onCheckin && (
+            <TouchableOpacity onPress={onCheckin}>
+              <ChatSVGS.CheckIn />
+            </TouchableOpacity>
+          )}
           <View style={[conversationStyles.flexRowAlCenter]}>
             <TouchableOpacity onPress={onOpenDetails}>
-            {type === ChannelTypeEnum.CUSTOMERTHREAD ? (
-              <ChatSVGS.MarketInfoIcon />
-            ) : (
-              <ChatSVGS.InfoIcon color={theme.text.primary} />
-            )}
+              {type === ChannelTypeEnum.CUSTOMERTHREAD ? (
+                <ChatSVGS.MarketInfoIcon />
+              ) : (
+                <ChatSVGS.InfoIcon color={theme.text.primary} />
+              )}
             </TouchableOpacity>
           </View>
         </View>
