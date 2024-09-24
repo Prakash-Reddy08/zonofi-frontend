@@ -99,3 +99,4 @@ export * from './lib/new-switch-tabs/new-switch-tabs';
 export * from './lib/status-tag/status-tag';
 export * from './lib/screen-stepper/screen-stepper';
 export * from './lib/custom-scroll-footer/custom-scroll-footer';
+export * from './lib/dispatch-note-detail-drawer/dispatch-note-detail-drawer';

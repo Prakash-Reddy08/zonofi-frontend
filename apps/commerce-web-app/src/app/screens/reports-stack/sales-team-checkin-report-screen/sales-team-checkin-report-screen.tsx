@@ -4,11 +4,14 @@ import {
   CustomHeader,
   Toast,
 } from '@zonofi/seller-design-system';
-import { dispatch, updateSearchKey } from '@zonofi/seller-rtk-store';
 import {
-  TableSkeleton,
-  globalStyles,
-} from '@zonofi/shared';
+  EpochScreenType,
+  dispatch,
+  getEpochRangeWithScreen,
+  updateSearchKey,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import { TableSkeleton, globalStyles } from '@zonofi/shared';
 import {
   ReportHeader,
   ReportsBaseLayout,
@@ -30,6 +33,9 @@ interface SalesTeamCheckinReportScreenProps {}
 export const SalesTeamCheckinReportScreen: React.FC<
   SalesTeamCheckinReportScreenProps
 > = () => {
+  const { startDate, endDate } = useAppSelector(
+    getEpochRangeWithScreen(EpochScreenType.REPORT)
+  );
   const {
     lastUpdatedAt,
     summaryData,

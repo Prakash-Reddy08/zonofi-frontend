@@ -19,7 +19,7 @@ import { DispatchNoteEnum, UploadToS3 } from '@zonofi/common';
 interface DispatchNoteFormProps {
   dispatchNoteData: DispatchNoteState;
   onChange: (key: string, val: any) => any;
-  onCloseActionDrawer: () => void;
+  onCloseActionDrawer?: any;
 }
 
 const DispatchNoteForm = (props: DispatchNoteFormProps) => {
@@ -93,7 +93,7 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
           documentType: 'dispatch',
           mimeType: dispatchNoteData.selectedFileType,
           subType: getDispatchNoteEnum(),
-          entityId: createDispatchNoteRes?.data[0]?.id,
+          entityId: createDispatchNoteRes?.data?.id,
         })
           .then((res: any) => {
             try {
@@ -116,10 +116,18 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
         onCloseActionDrawer();
       }
     }
-  }, [createDispatchNoteRes]);
+  }, [createDispatchNoteRes.isSuccess]);
 
   return (
-    <div className="dispatch-note-from-button">
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '12px',
+        overflowY: 'scroll',
+        margin: '-20px 0px',
+      }}
+    >
       <DispatchDetails {...props} />
       {dispatchNoteData.isFileUploading ? (
         getSkeleton()

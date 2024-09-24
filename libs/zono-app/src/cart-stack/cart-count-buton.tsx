@@ -1,8 +1,8 @@
-import { TouchableOpacity, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '../assets';
 import { getCartSummary, useAppSelector } from '@zonofi/seller-rtk-store';
 import { colors, globalStyles } from '../styles';
-import { Text } from '../common';
+import { MessageCounter } from '../threads-stack';
 
 interface Props {
   onCartPress: () => void;
@@ -15,48 +15,34 @@ export const CartCountButton: React.FC<Props> = ({ onCartPress }) => {
       onPress={() => {
         onCartPress();
       }}
-      style={[
-        globalStyles.p7,
-        globalStyles.borderRd20,
-        globalStyles.shadowGrey90Effect,
-        {
-          backgroundColor: colors['lightTheme'].secondary,
-          borderWidth: 0.5,
-          borderColor: colors['lightTheme'].davysGrey50Opacity,
-        },
-      ]}
     >
       <View style={[globalStyles.alignSelfCenter, globalStyles.mR2]}>
-        <SVGS.DarkBlueCartIcon />
+        <SVGS.CartIconBlack />
       </View>
       {cartCount > 0 && (
-        <View
-          style={[
-            {
-              minWidth: 20,
-              paddingHorizontal: 1,
-              borderRadius: 10,
-              position: 'absolute',
-              left: 25,
-              top: -5,
-              flexWrap: 'nowrap',
-            },
-            { backgroundColor: colors['lightTheme'].darkRed },
-          ]}
-        >
-          <Text
-            style={[
-              globalStyles.textAlignCenter,
-              globalStyles.ttHovesDemiBold10,
-              {
-                color: colors['lightTheme'].white,
-              },
+        <View style={style.countContainer}>
+          <MessageCounter
+            number={cartCount}
+            containerStyle={[
+              cartCount > 99 ? globalStyles.WH20 : globalStyles.WH16,
             ]}
-          >
-            {cartCount}
-          </Text>
+            textStyle={[globalStyles.ttHovesDemiBold10]}
+          />
         </View>
       )}
     </TouchableOpacity>
   );
 };
+
+const style = StyleSheet.create({
+  countContainer: {
+    minWidth: 20,
+    paddingHorizontal: 1,
+    borderRadius: 10,
+    position: 'absolute',
+    right: 0,
+    top: -4,
+    flexWrap: 'nowrap',
+    backgroundColor: colors['lightTheme'].cherryRed,
+  },
+});

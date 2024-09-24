@@ -7,6 +7,11 @@ export const chatStyles = StyleSheet.create({
     fontSize: 20,
     color: theme.text.primary,
   },
+  fontSemiBold16Primary: {
+    ...theme.fontConfig.semiBold,
+    fontSize: 16,
+    color: theme.text.primary,
+  },
   fontSemiBold14Primary: {
     ...theme.fontConfig.semiBold,
     fontSize: 14,
