@@ -15,6 +15,7 @@ import moment from 'moment';
 import { useContext } from 'react';
 import { ThemeContext, renderFooterContentItem } from '@zonofi/shared';
 import _ from 'lodash';
+import { getFormattedAmount } from '@zonofi/common';
 
 export const useOrderDetailsReport = () => {
   const { theme } = useContext(ThemeContext);
@@ -233,8 +234,6 @@ export const useOrderDetailsReport = () => {
     showSearchCard,
     reportData,
     isReportFetching,
-    openCalender,
-    setOpenCalender,
     tableData: tableData_,
     sortBy,
     setSortBy,

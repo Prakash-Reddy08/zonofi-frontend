@@ -79,7 +79,6 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
   const [dispatchNoteData, setDispatchNoteData] =
     React.useState<DispatchNoteState>(dispatchNoteInitialState);
 
-  console.log(dispatchNoteData, 'return the dispatchNoteData');
 
   const [invoiceDetails, setInvoiceDetails] = useState<{
     orderNumbers: OrderNumbers[];
@@ -131,14 +130,10 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
     totalAmount: '',
   });
 
-
-  console.log("return the InvoiceDetails",invoiceDetails)
-
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [fetchInvoiceParsedData, invoiceParsedDataResponse] =
     useLazyGetInvoiceParsedDataQuery();
-  console.log(invoiceParsedDataResponse, 'return the invoiceParseDataResponse');
-
+  
   const [createInvoice, createInvoiceResponse] = useCreateInvoiceMutation();
   const [fetchOrderDetails, fetchOrderDetailsResponse] =
     useGetOrderDetailsMutation();
@@ -223,7 +218,6 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
       invoiceParsedDataResponse?.isSuccess &&
       invoiceParsedDataResponse?.data
     ) {
-      console.log("invoiceParsedDataResponse return",invoiceParsedDataResponse)
       const parsedInvoiceDate =
         invoiceParsedDataResponse?.data?.invoiceDate ?? new Date()?.toString();
 
@@ -392,59 +386,22 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
     let isValid = true;
     for (let i = 0; i < Object.keys(invoiceDetails)?.length; i++) {
       const key = Object.keys(invoiceDetails)[i];
+      // ['invoiceNumber','invoiceAmount','invoiceDate', 'orderNumbers']
       const ignoreKeys =
         actionDrawer?.type === ChatActionType.CREATE_INVOICE
-          ? [
-              'note',
-              'presignedUrls',
-              'dueDate',
-              'SenderPhoneNumber',
-              'ShipToPhoneNumber',
-              'SenderGstin',
-              'buyersOrderNo',
-              'deliveryNote',
-              'deliveryNoteDate',
-              'destination',
-              'dispatchDocNo',
-              'dispatchedThrough',
-              'eWayBillNumber',
-              'irn',
-              'motorVehicleNo',
-              'otherReferences',
-              'paymentStatus',
-              'termsOfDelivery',
-              'totalAmount',
-            ]
-          : [
-              'note',
-              'presignedUrls',
-              'dueDate',
-              'orderNumbers',
-              'SenderPhoneNumber',
-              'ShipToPhoneNumber',
-              'SenderGstin',
-              'buyersOrderNo',
-              'deliveryNote',
-              'deliveryNoteDate',
-              'destination',
-              'dispatchDocNo',
-              'dispatchedThrough',
-              'eWayBillNumber',
-              'irn',
-              'motorVehicleNo',
-              'otherReferences',
-              'paymentStatus',
-              'termsOfDelivery',
-              'totalAmount',
-            ];
+          ?  ['invoiceNumber','invoiceAmount','invoiceDate', 'orderNumbers']
+          :  ['invoiceNumber','invoiceAmount','invoiceDate']
+    
+      
       if (
-        !ignoreKeys?.includes(key) &&
+        ignoreKeys?.includes(key) &&
         (invoiceDetails[key]?.length === 0 ||
           invoiceDetails[key] === null ||
           invoiceDetails[key] === '0')
       ) {
         isValid = false;
         setErrorInput(key);
+        console.log(key,"returnr the IgonreLeyws")
         break;
       }
     }
@@ -882,17 +839,17 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
         </div>
         <div className="divider" />
         {fetchOrderDetailsResponse?.isLoading ? (
-          <div style={{ padding: 24 }}>
+          <div style={{ padding: 12 }}>
             <ChatActionCardSkeleton />
           </div>
         ) : fetchOrderDetailsResponse?.isError ? (
-          <div style={{ padding: 24 }}>
+          <div style={{ padding: 12 }}>
             <span style={{ ...theme.fontConfig.regular }}>
               Something went wrong!
             </span>
           </div>
         ) : fetchOrderDetailsResponse?.data?.status === 'Billed' ? (
-          <div style={{ padding: 24, flex: 1 }}>
+          <div style={{ padding: 12, flex: 1 }}>
             <span style={{ ...theme.fontConfig.regular }}>
               Invoice already created
             </span>
@@ -903,8 +860,8 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
             style={{
               backgroundColor: colors.white.color,
               margin: 0,
-              paddingLeft: 24,
-              paddingRight: 24,
+              paddingLeft: 12,
+              paddingRight: 12,
             }}
           >
             {createInvoiceResponse?.isError && (

@@ -20,7 +20,6 @@ export const useUploadFileSetup = (props: UploadFileSetupProps) => {
   const [selectedType, setSelectedType] = useState<string>('');
   const [isFileUploaded, setIsFileUploaded] = useState<boolean>(false);
   const [uploadedFile, setUploadedFile] = useState<File>();
-  const [uploadFileUrim, setUploadedFileUri] = useState('');
   const [fileSize, setFileSize] = useState({ size: 0, unit: 'bytes' });
   const [fileError, setFileError] = useState('');
   const [fetchInvoiceParsedData, invoiceParsedDataResponse] =
@@ -29,7 +28,13 @@ export const useUploadFileSetup = (props: UploadFileSetupProps) => {
   const currentChannel = useAppSelector(getCurrentChannel);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
-  const fileOption = ['Dispatch Note', 'Delivery Challan', 'eWay Bill'];
+  const fileOption = [
+    'Courier Receipt',
+    'Delivery Challan',
+    'eWay Bill',
+    'Lorry Receipt',
+    'Invoice',
+  ];
 
   const openFileSelector = () => {
     getDocumentAsync({})
@@ -62,7 +67,7 @@ export const useUploadFileSetup = (props: UploadFileSetupProps) => {
           selectedPrincipal?.principalWorkspaceId || workspaceId,
         body: formData,
       });
-      onChange('isFileUploading',true);
+      onChange('isFileUploading', true);
     }
   };
 

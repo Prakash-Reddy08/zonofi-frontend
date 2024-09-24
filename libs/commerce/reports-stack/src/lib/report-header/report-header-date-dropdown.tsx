@@ -68,8 +68,8 @@ export const ReportHeaderDateDropdown: React.FC = () => {
   };
 
   useEffect(() => {
-    if (selectedDate.label !== DateFilter.CUSTOM_DATE) {
-      setDateSelectionRange(selectedDate.dateTime);
+    if (selectedDate?.label !== DateFilter.CUSTOM_DATE) {
+      setDateSelectionRange(selectedDate?.dateTime);
     }
   }, [selectedDate]);
 
@@ -92,7 +92,7 @@ export const ReportHeaderDateDropdown: React.FC = () => {
               color: '#091E42',
             }}
           >
-            {selectedDate.label}
+            {selectedDate?.label}
           </span>
           <img
             alt=""
@@ -112,7 +112,7 @@ export const ReportHeaderDateDropdown: React.FC = () => {
       arrow={false}
       position={['bottom center', 'bottom center']}
       content={
-        selectedDate.label === DateFilter.CUSTOM_DATE ? (
+        selectedDate?.label === DateFilter.CUSTOM_DATE ? (
           <DateRangeCalendar
             closeDialog={() => {
               popupRef.current?.close();

@@ -126,7 +126,7 @@ export const Header: React.FC<HeaderProps> = ({
   // };
 
   React.useEffect(() => {
-    dateSelectionRange_.setDateSelectionRange(selectedDate.dateTime);
+    dateSelectionRange_.setDateSelectionRange(selectedDate?.dateTime);
   }, [selectedDate]);
 
   const style = {
@@ -189,7 +189,7 @@ export const Header: React.FC<HeaderProps> = ({
 
         <ReportDropDown
           open={openWeekList}
-          value={<span style={style}>{selectedDate.label}</span>}
+          value={<span style={style}>{selectedDate?.label}</span>}
           onOpen={() => {
             setOpenWeekList(!openWeekList);
           }}
