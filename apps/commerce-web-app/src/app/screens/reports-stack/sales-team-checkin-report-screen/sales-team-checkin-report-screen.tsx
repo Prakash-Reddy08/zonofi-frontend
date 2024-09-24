@@ -6,7 +6,6 @@ import {
 } from '@zonofi/seller-design-system';
 import { dispatch, updateSearchKey } from '@zonofi/seller-rtk-store';
 import {
-  CustomScrollFooter,
   TableSkeleton,
   globalStyles,
 } from '@zonofi/shared';
