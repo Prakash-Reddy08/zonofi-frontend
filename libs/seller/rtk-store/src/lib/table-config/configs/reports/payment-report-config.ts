@@ -26,6 +26,7 @@ export const paymentReportConfig: Record<
   },
   transactionValue: {
     name: 'Transaction Value',
+    alignment: 'flex-end',
   },
   paymentStatus: {
     name: 'Payment Status',

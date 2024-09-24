@@ -276,7 +276,7 @@ export const reportsApi = Api.injectEndpoints({
         return {
           url: `/hub/reports/api/v2/recent-payments`,
           method: 'POST',
-          params: arg,
+          body: arg,
         };
       },
     }),

@@ -125,7 +125,7 @@ import {
           value: paymentResponse?.data?.totalPayments ?? 0,
         },
         theme,
-        false,
+        true,
         -30
       ) ,
       bankTransactionId: '',
@@ -141,8 +141,8 @@ import {
           ),
         },
         theme,
-        false,
-        -30
+        true,
+        -60
       ),
       status: '',
       collectedBy: '',

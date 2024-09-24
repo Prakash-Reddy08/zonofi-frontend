@@ -269,7 +269,15 @@ export const ReportList: React.FC<ReportListProps> = ({
         item?.transactionDate && !_.isEmpty(item?.transactionDate)
           ? moment(item?.transactionDate).format('Do MMM, YYYY')
           : '',
-      referenceNumber: item?.referenceNumber ?? '-',
+      referenceNumber:
+        typeof item?.referenceNumber === 'string' ? (
+          <TexWithTruncate
+            title={item?.referenceNumber}
+            truncateValue={20}
+          />
+        ) : (
+          item?.referenceNumber ?? '-'
+        ),
       bankTransactionID: item?.bankTransactionId ?? '-',
       paymentMode: item?.paymentMode ?? '-',
       transactionType: item?.transactionType ?? '-',
@@ -277,8 +285,10 @@ export const ReportList: React.FC<ReportListProps> = ({
       paymentStatus:
         typeof item?.status === 'string' ? (
           <PaymentStatusTags paymentStatus={item?.status} />
+        ) : _.isEmpty(item?.status) ? (
+          item?.status
         ) : (
-          _.isEmpty(item?.status) ? item?.status : '' 
+          ''
         ),
       collectedBy: item?.collectedBy ?? '-',
       style: {
