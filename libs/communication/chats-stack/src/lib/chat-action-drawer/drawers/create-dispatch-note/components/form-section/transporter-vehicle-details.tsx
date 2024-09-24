@@ -38,10 +38,19 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
   const { theme } = useContext(ThemeContext);
   const [showTransporterVehicleDetails, setTransporterVehicleDetails] =
     React.useState(false);
+    const isTransporterVehicleDetails =
+    dispatchNoteData?.vehicleNumber !== '' ||
+    dispatchNoteData?.driverName !== '' ||
+    dispatchNoteData?.driverPhoneNumber !== '' ||
+    dispatchNoteData?.transporterName !== '';
   const [transportVehicle, setTranspostVehicle] = useState({
     status: false,
     msg: '',
   });
+
+  useEffect(() => {
+    setTransporterVehicleDetails(isTransporterVehicleDetails);
+  }, [dispatchNoteData]);
   const [vechileNumber, setVechileNumber] = React.useState('');
   const getString: React.FC<getStringProps> = ({
     text,

@@ -77,13 +77,15 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
   selectedSchedule,
   setSuccessModal,
   setToastMsg,
-  reportHeadingLabel
+  reportHeadingLabel,
 }) => {
   const { theme } = useContext(ThemeContext);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const getSelectedIds = (key: string) => getSelectedFilterIds(appliedFilters, key);
-  const getSelectedName = (key: string) => getSelectedFilterValues(appliedFilters, key);
+  const getSelectedIds = (key: string) =>
+    getSelectedFilterIds(appliedFilters, key);
+  const getSelectedName = (key: string) =>
+    getSelectedFilterValues(appliedFilters, key);
   const [isSendCopy, setIsSendCopy] = useState(false);
   const [fetchTeamMembers] = useLazyGetChannelMembersSentInviteQuery();
   const teamMembers = useAppSelector(getTeamMembers);

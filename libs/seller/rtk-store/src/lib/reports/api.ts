@@ -46,6 +46,8 @@ import {
   CustomerReportDownloadRequest,
   ProductReportDownloadRequest,
   ProductPerformanceReportFilterRequest,
+  salesTeamCheckinReportResponse,
+  salesTeamCheckinReportRequest,
 } from './model';
 import { mapDataToInputItems } from '../filter';
 
@@ -278,7 +280,7 @@ export const reportsApi = Api.injectEndpoints({
       CustomerCfaReportRequest
     >({
       query: (arg) => {
-        const {dispatchFilters, ...otherFilters} = arg
+        const { dispatchFilters, ...otherFilters } = arg;
         return {
           url: '/hub/reports/api/v2/cfa-product-wise-order-grouping-report',
           method: 'POST',
@@ -463,6 +465,19 @@ export const reportsApi = Api.injectEndpoints({
       },
     }),
 
+    salesTeamCheckinReport: builder.mutation<
+      salesTeamCheckinReportResponse,
+      salesTeamCheckinReportRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/salesmen-checkins-report',
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+
     productPerformanceReportFilter: builder.mutation<
       any,
       ProductPerformanceReportFilterRequest
@@ -507,4 +522,5 @@ export const {
   useProductPerformanceReportDownloadMutation,
   useInvoiceReportMutation,
   useProductPerformanceReportFilterMutation,
+  useSalesTeamCheckinReportMutation
 } = reportsApi;

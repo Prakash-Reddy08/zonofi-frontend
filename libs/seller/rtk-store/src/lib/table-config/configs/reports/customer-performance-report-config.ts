@@ -12,27 +12,34 @@ export const CustomerPerformanceReportConfig: Record<
   },
   noOfOrders: {
     name: 'Number of Orders',
+    alignment: 'flex-end',
   },
   orderValue: {
     name: 'Order value',
+    alignment: 'flex-end',
   },
   noOfInvoices: {
     name: 'Number of Invoices',
+    alignment: 'flex-end',
   },
   invoicesValue: {
     name: 'Invoices Value',
+    alignment: 'flex-end',
   },
   totalPendingInvoices: {
     name: 'Total Pending Invoices',
+    alignment: 'flex-end',
   },
   pendingInvoicesValue: {
     name: 'Pending invoices Value',
+    alignment: 'flex-end',
   },
   creditLimit: {
     name: 'Credit Limit',
   },
-  totalOutstanding: {
+  totalOutstandingAmount: {
     name: 'Total Outstanding',
+    alignment: 'flex-end',
   },
   state: {
     name: 'State',

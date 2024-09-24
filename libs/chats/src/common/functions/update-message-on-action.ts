@@ -9,7 +9,7 @@ export const updateMessageOnAction = (
   const userDetails = getUserData(store.getState());
   const { message, actions, channel } = envelope || {};
 
-  const { text, type, media = [], user, _id: msgId } = message || {};
+  const { text, type, media = [], user, _id: msgId, data } = message || {};
   const editedText = (
     Object.entries(actions?.['updated'] || {}).pop() || []
   ).shift() as string;
@@ -36,10 +36,7 @@ export const updateMessageOnAction = (
             id: userDetails?.id,
           }
         : user,
-    data: {
-      channel,
-      messageId: msgId,
-    },
+    data: { ...data, channel, messageId: msgId },
   };
 
   return updatedMessage;

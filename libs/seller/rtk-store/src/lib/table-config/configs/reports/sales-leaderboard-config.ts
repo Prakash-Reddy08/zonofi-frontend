@@ -29,29 +29,34 @@ export const salesLeaderboardReportConfig: Record<
     name: 'Total SKU',
     alignment: 'flex-end',
   },
+  invoices: {
+    name: 'Invoices',
+    alignment: 'flex-end',
+  },
   orderValue: {
     name: 'Order Value',
     sortField: 'totalValue',
     alignment: 'flex-end',
   },
-  invoices: {
-    name: 'Invoices',
-  },
   paymentsCollectedByUPI: {
     name: 'Payments Collected by UPI',
     alignment: 'flex-end',
+    isComponent: true
   },
   paymentsCollectedByCash: {
     name: 'Payments collected by Cash',
     alignment: 'flex-end',
+    isComponent: true
   },
   paymentsCollectedByCheque: {
     name: 'Payments Collected by Cheque',
     alignment: 'flex-end',
+    isComponent: true
   },
   totalPaymentsCollected: {
     name: 'Total Payments Collected',
     sortField: 'paymentCollected',
     alignment: 'flex-end',
+    isComponent: true
   },
 };
