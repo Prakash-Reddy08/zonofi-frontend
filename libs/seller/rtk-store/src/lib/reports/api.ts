@@ -48,6 +48,8 @@ import {
   ProductPerformanceReportFilterRequest,
   salesTeamCheckinReportResponse,
   salesTeamCheckinReportRequest,
+  PaymentsReportResponse,
+  PaymentsReportRequest,
 } from './model';
 import { mapDataToInputItems } from '../filter';
 
@@ -265,6 +267,20 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
+
+    getPaymentReportApi: builder.mutation<
+      PaymentsReportResponse,
+      PaymentsReportRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/reports/api/v2/recent-payments`,
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+
     downloadCfaReports: builder.mutation<string, ReportDownloadRequest>({
       query(arg) {
         return {
@@ -522,5 +538,6 @@ export const {
   useProductPerformanceReportDownloadMutation,
   useInvoiceReportMutation,
   useProductPerformanceReportFilterMutation,
-  useSalesTeamCheckinReportMutation
+  useSalesTeamCheckinReportMutation,
+  useGetPaymentReportApiMutation,
 } = reportsApi;
