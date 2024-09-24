@@ -24,6 +24,7 @@ import {
   getWorkspaceId,
   updateSelectedAssignedCustomer,
   useCartSummaryMutation,
+  CustomerAssignedDetail,
 } from '@zonofi/seller-rtk-store';
 import {
   CartCountButton,
@@ -74,7 +75,7 @@ export const ConversationScreen: React.FC<
     envelope as MessageEnvelope,
     (id = '') => getChannelDetails(id)
   );
-  
+
   const onGoBack = () => {
     if (isDistributor || isCustomerThread) {
       dispatch(
@@ -98,23 +99,16 @@ export const ConversationScreen: React.FC<
 
   const onCheckin = () => {
     ref.current?.onCheckin();
-    // dispatch(updateSelectedAssignedCustomer({
-    //   id: channel.customerId,
-    //   name: channel.channelName,
-    //   DueAmount: number;
-    //   DueDate: string | null;
-    //   profile: string | null;
-    //   physicalAddress: {
-    //     address1: string;
-    //     address2: string;
-    //   };
-    //   cityName: string;
-    //   isActive: boolean;
-    //   latestOrderDate: string | null;
-    //   status: string;
-    //   phone: string;
-    //   companyName: string;
-    // }))
+    dispatch(
+      updateSelectedAssignedCustomer({
+        id: channel?.customerId || '',
+        name: channel?.channelName,
+        physicalAddress: {
+          address1: '',
+          address2: '',
+        },
+      } as CustomerAssignedDetail)
+    );
   };
 
   const onCartPress = () => {
