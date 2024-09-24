@@ -1,0 +1,43 @@
+.dispatch-note-detail {
+  flex: 1;
+  padding: 16px;
+  background-color: #EEEFF2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  &-box {
+    padding: 16px;
+    background-color: white;
+    border: 1px solid #DCDFE4;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  &-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #CFD3D8;
+  }
+
+  &-id-status {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+  }
+
+  &-file {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px;
+    border: 1px dashed #56B6EC;
+    border-radius: 4px;
+    background-color: #DCF0FB;
+  }
+
+}

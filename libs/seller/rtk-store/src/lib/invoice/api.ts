@@ -29,6 +29,7 @@ import {
   DispatchListResponse,
   DispatchListRequest,
   createDispatchNoteResponse,
+  DispatchListDetailsRes,
 } from './model';
 import {
   addAccountDetails,
@@ -293,6 +294,17 @@ export const invoiceApi = Api.injectEndpoints({
         };
       },
     }),
+    getDispatchNoteDetails: builder.query<
+      DispatchListDetailsRes,
+      { dispatchId: string; workspaceId: string }
+    >({
+      query(args) {
+        return {
+          url: `/invoiceservice/dispatch/details/${args.dispatchId}/${args.workspaceId}`,
+          method: 'get',
+        };
+      },
+    }),
   }),
 });
 
@@ -318,4 +330,5 @@ export const {
   useLazyGetInvoiceParsedDataQuery,
   useCreateDispatchNoteMutation,
   useLazyGetDispatchNoteListQuery,
+  useLazyGetDispatchNoteDetailsQuery,
 } = invoiceApi;

@@ -3,7 +3,7 @@ import { ColumnConfig } from '@zonofi/seller-rtk-store';
 export const DispatchNoteConfig: Record<any, ColumnConfig> = {
   awbLrDocketNo: {
     name: 'AWB/LR/Docket No.',
-    isCheckboxField: true,
+    field: 'NavigateLink',
   },
   date: {
     name: 'Date',

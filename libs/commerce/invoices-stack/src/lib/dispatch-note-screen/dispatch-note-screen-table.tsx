@@ -1,21 +1,26 @@
 import React, { useContext } from 'react';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import { ListInputItemOptions } from '@zonofi/seller-rtk-store';
-import { AllInclusiveTable, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import {
+  AllInclusiveTable,
+  DispatchNoteDetailDrawer,
+  ThemeContext,
+} from '@zonofi/shared';
 import './dispatch-note-screen.scss';
 import useDispatchNote from './hooks/useDispatchNote';
-import { ChatActionType } from '@zonofi/common';
 
 export const DispatchNoteTableScreen = () => {
   const { theme } = useContext(ThemeContext);
   const {
+    selectedId,
+    isOpenDeatilsDrawer,
     columns,
     pageNo,
     pageSize,
     setPageNo,
     setPageSize,
-    actionPress,
     getColumnData,
+    setIsOpenDeatilsDrawer,
   } = useDispatchNote();
 
   // const CreatePriceList = () => {
@@ -102,6 +107,11 @@ export const DispatchNoteTableScreen = () => {
           wrapperClassName={'fixActionColumn'}
         />
       </div>
+      <DispatchNoteDetailDrawer
+        dispatchId={selectedId}
+        open={isOpenDeatilsDrawer}
+        onClose={() => setIsOpenDeatilsDrawer(!isOpenDeatilsDrawer)}
+      />
     </div>
   );
 };
