@@ -906,7 +906,7 @@ export type PrincipalReportsColumnKey =
   | 'totalPendingInvoices'
   | 'pendingInvoicesValue'
   | 'creditLimit'
-  | 'totalOutstanding'
+  | 'totalOutstandingAmount'
   | 'state'
   | 'district'
   | 'pincode';
@@ -945,6 +945,17 @@ export type SalesLeaderboardReportColumnKey =
   | 'paymentsCollectedByUPI'
   | 'paymentsCollectedByCash'
   | 'paymentsCollectedByCheque';
+
+export type SalesTeamCheckInReportColumnKey = 
+  | 'sNo'
+  | 'checkInDate'
+  | 'customerName'
+  | 'noOfOrders'
+  | 'totalPaymentsCollected'
+  | 'paymentCollectedValue'
+  | 'paymentsCollectedByUPI'
+  | 'paymentsCollectedByCash'
+  | 'paymentsCollectedByCheque'
 
 export type CustomerReportsColumnKey = PrincipalReportsColumnKey;
 
@@ -1196,7 +1207,8 @@ export type TableKey =
   | 'salesLeaderboardReport'
   | 'customerPerformanceReport'
   | 'productPerformanceReport'
-  | 'invoiceReport';
+  | 'invoiceReport'
+  | 'salesTeamCheckInReport';
 
 export type BankAccountColumnKey =
   | 'bankName'

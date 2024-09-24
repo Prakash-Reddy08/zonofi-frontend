@@ -208,12 +208,15 @@ export interface ProductsByQuantitySoldResponse {
   totalSKUs: number;
   totalOrders: number;
   totalQuantitySold: number;
+  totalCategories: number;
+  totalDivisions: number;
   totalSalesValue: number;
   averageSellingPrice: number;
   totalRecords: number;
   startRecord: number;
   endRecord: number;
   updatedAt: string;
+
 }
 
 export interface ProductsByQuantitySoldResponseData {
@@ -648,6 +651,8 @@ export interface SalesLeaderboardReportResponse {
   updatedAt: string;
   endRecord: number;
   startRecord: number;
+  totalCheckins: number;
+  totalSKUs: number;
   totalRecords: number;
 }
 
@@ -688,6 +693,7 @@ export interface InvoiceReportResponse {
   data: InvoiceReport[];
   totalInvoicesIssued: number;
   totalInvoiceValue: number;
+  totalOrderValue: number;
   numberOfPaidInvoices: number;
   numberOfUnpaidInvoices: number;
   totalOutstandingAmount: number;
@@ -764,4 +770,52 @@ export interface ProductPerformanceReportFilterRequest {
     cfaId?: string;
   };
   filterScreen: FilterScreenEnum;
+}
+
+export interface salesTeamCheckReport {
+  updatedAt: string;
+  checkInDate: string;
+  salesTeamMemberId: string;
+  salesPersonsName: string;
+  customerName: string;
+  checkins: string;
+  noOfOrders: string;
+  paymentCollected: number;
+  paymentCollectedByUpi: number;
+  paymentCollectedByCash: number;
+  paymentCollectedByCheque: number;
+  paymentCollectedValue: string;
+}
+
+export interface salesTeamCheckinReportResponse {
+  data: salesTeamCheckReport[];
+  totalCheckIns: number;
+  totalOrders: number;
+  totalPayments: number;
+  totalPaymentCollected: number;
+  totalPaymentCollectedValue: number;
+  totalPaymentCollectedByUpi: number;
+  totalPaymentCollectedByCash: number;
+  totalPaymentCollectedByCheque: number;
+  totalCustomers: number;
+  totalRecords: number;
+  startRecord: number;
+  endRecord: number;
+  updatedAt: string;
+}
+export interface salesTeamCheckinReportRequest {
+  startDate: string;
+  endDate: string;
+  sellerWorkspaceId: string;
+  pageSize: number;
+  pageNo: number;
+  searchKey?: string;
+  orderBy: {
+      column: string;
+      order: string;
+  }[];
+  filters: {
+      customerIds?: string[];
+      teamMemberIds?: string[];
+  }[];
 }

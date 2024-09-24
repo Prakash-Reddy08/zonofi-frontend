@@ -1,0 +1,27 @@
+.sales-team-checkin-report-custom-header {
+  padding: 0px 16px;
+}
+
+.sales-team-checkin-report-table-view {
+  display: flex;
+  flex: 1;
+  overflow: auto;
+  position: relative;
+  z-index: -1;
+}
+
+.sales-team-checkin-report-table-loading-view {
+  flex: 1;
+  display: flex;
+}
+
+.sales-team-checkin-report-success-msg-heading {
+  font-size: 20px;
+  color: #414854;
+  margin-bottom: 18px;
+}
+
+.sales-team-checkin-report-success-msg-descreption {
+  font-size: 16px;
+  color: #414854;
+}

@@ -79,7 +79,6 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
   const [dispatchNoteData, setDispatchNoteData] =
     React.useState<DispatchNoteState>(dispatchNoteInitialState);
 
-  console.log(dispatchNoteData, 'return the dispatchNoteData');
 
   const [invoiceDetails, setInvoiceDetails] = useState<{
     orderNumbers: OrderNumbers[];
@@ -134,8 +133,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [fetchInvoiceParsedData, invoiceParsedDataResponse] =
     useLazyGetInvoiceParsedDataQuery();
-  console.log(invoiceParsedDataResponse, 'return the invoiceParseDataResponse');
-
+  
   const [createInvoice, createInvoiceResponse] = useCreateInvoiceMutation();
   const [fetchOrderDetails, fetchOrderDetailsResponse] =
     useGetOrderDetailsMutation();
@@ -251,85 +249,52 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
         note: !_.isUndefined(invoiceParsedDataResponse?.data?.note)
           ? invoiceParsedDataResponse?.data?.note
           : '',
-        SenderPhoneNumber: !_.isUndefined(
-          invoiceParsedDataResponse?.data?.SenderPhoneNumber
-        )
-          ? invoiceParsedDataResponse?.data?.SenderPhoneNumber
-          : '',
-        ShipToPhoneNumber: !_.isUndefined(
-          invoiceParsedDataResponse?.data?.ShipToPhoneNumber
-        )
-          ? invoiceParsedDataResponse?.data?.ShipToPhoneNumber
-          : '',
-        SenderGstin: !_.isUndefined(
-          invoiceParsedDataResponse?.data?.SenderGstin
-        )
-          ? invoiceParsedDataResponse?.data?.SenderGstin
-          : '',
-        buyersOrderNo: !_.isUndefined(
-          invoiceParsedDataResponse?.data?.buyersOrderNo
-        )
-          ? invoiceParsedDataResponse?.data?.buyersOrderNo
-          : '',
-        deliveryNote: !_.isUndefined(
-          invoiceParsedDataResponse?.data?.deliveryNote
-        )
-          ? invoiceParsedDataResponse?.data?.deliveryNote
-          : '',
-        deliveryNoteDate: !_.isUndefined(
-          invoiceParsedDataResponse?.data?.deliveryNoteDate
-        )
-          ? invoiceParsedDataResponse?.data?.deliveryNoteDate
-          : '',
-        destination: !_.isUndefined(
-          invoiceParsedDataResponse?.data?.destination
-        )
-          ? invoiceParsedDataResponse?.data?.destination
-          : '',
-        dispatchDocNo: !_.isUndefined(
+        
+      });
+      setDispatchNoteData({
+        ...dispatchNoteData,
+        awbLrDocketNumber:!_.isUndefined(
           invoiceParsedDataResponse?.data?.dispatchDocNo
         )
           ? invoiceParsedDataResponse?.data?.dispatchDocNo
           : '',
-        dispatchedThrough: !_.isUndefined(
-          invoiceParsedDataResponse?.data?.dispatchedThrough
+        dispatchDate:!_.isUndefined(
+          invoiceParsedDataResponse?.data?.deliveryNoteDate
         )
-          ? invoiceParsedDataResponse?.data?.dispatchedThrough
+          ? invoiceParsedDataResponse?.data?.deliveryNoteDate
           : '',
-        eWayBillNumber: !_.isUndefined(
-          invoiceParsedDataResponse?.data?.eWayBillNumber
+        totalBox: '',
+        totalWeight: '',
+        transporterName: '',
+        vehicleNumber: !_.isUndefined(
+          invoiceParsedDataResponse?.data?.deliveryNoteDate
         )
-          ? invoiceParsedDataResponse?.data?.eWayBillNumber
+          ? invoiceParsedDataResponse?.data?.deliveryNoteDate
           : '',
-        irn: !_.isUndefined(invoiceParsedDataResponse?.data?.irn)
-          ? invoiceParsedDataResponse?.data?.irn
-          : '',
-        motorVehicleNo: !_.isUndefined(
-          invoiceParsedDataResponse?.data?.motorVehicleNo
+        driverName: '',
+        driverPhoneNumber:!_.isUndefined(
+          invoiceParsedDataResponse?.data?.SenderPhoneNumber
         )
-          ? invoiceParsedDataResponse?.data?.motorVehicleNo
+          ? invoiceParsedDataResponse?.data?.SenderPhoneNumber
           : '',
-        otherReferences: !_.isUndefined(
-          invoiceParsedDataResponse?.data?.otherReferences
+        city: '',
+        pincode: !_.isUndefined(
+          invoiceParsedDataResponse?.data?.Pincode
         )
-          ? invoiceParsedDataResponse?.data?.otherReferences
+          ? invoiceParsedDataResponse?.data?.Pincode
           : '',
-        paymentStatus: !_.isUndefined(
-          invoiceParsedDataResponse?.data?.paymentStatus
+        fullAddress:  !_.isUndefined(
+          invoiceParsedDataResponse?.data?.destination
         )
-          ? invoiceParsedDataResponse?.data?.paymentStatus
+          ? invoiceParsedDataResponse?.data?.destination
           : '',
-        termsOfDelivery: !_.isUndefined(
+        customerMaster: false,
+        deliveryTerms: !_.isUndefined(
           invoiceParsedDataResponse?.data?.termsOfDelivery
         )
           ? invoiceParsedDataResponse?.data?.termsOfDelivery
-          : '',
-        totalAmount: !_.isUndefined(
-          invoiceParsedDataResponse?.data?.totalAmount
-        )
-          ? invoiceParsedDataResponse?.data?.totalAmount
-          : '',
-      });
+          : '', 
+      })
     }
   }, [invoiceParsedDataResponse]);
 
@@ -421,59 +386,22 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
     let isValid = true;
     for (let i = 0; i < Object.keys(invoiceDetails)?.length; i++) {
       const key = Object.keys(invoiceDetails)[i];
+      // ['invoiceNumber','invoiceAmount','invoiceDate', 'orderNumbers']
       const ignoreKeys =
         actionDrawer?.type === ChatActionType.CREATE_INVOICE
-          ? [
-              'note',
-              'presignedUrls',
-              'dueDate',
-              'SenderPhoneNumber',
-              'ShipToPhoneNumber',
-              'SenderGstin',
-              'buyersOrderNo',
-              'deliveryNote',
-              'deliveryNoteDate',
-              'destination',
-              'dispatchDocNo',
-              'dispatchedThrough',
-              'eWayBillNumber',
-              'irn',
-              'motorVehicleNo',
-              'otherReferences',
-              'paymentStatus',
-              'termsOfDelivery',
-              'totalAmount',
-            ]
-          : [
-              'note',
-              'presignedUrls',
-              'dueDate',
-              'orderNumbers',
-              'SenderPhoneNumber',
-              'ShipToPhoneNumber',
-              'SenderGstin',
-              'buyersOrderNo',
-              'deliveryNote',
-              'deliveryNoteDate',
-              'destination',
-              'dispatchDocNo',
-              'dispatchedThrough',
-              'eWayBillNumber',
-              'irn',
-              'motorVehicleNo',
-              'otherReferences',
-              'paymentStatus',
-              'termsOfDelivery',
-              'totalAmount',
-            ];
+          ?  ['invoiceNumber','invoiceAmount','invoiceDate', 'orderNumbers']
+          :  ['invoiceNumber','invoiceAmount','invoiceDate']
+    
+      
       if (
-        !ignoreKeys?.includes(key) &&
+        ignoreKeys?.includes(key) &&
         (invoiceDetails[key]?.length === 0 ||
           invoiceDetails[key] === null ||
           invoiceDetails[key] === '0')
       ) {
         isValid = false;
         setErrorInput(key);
+        console.log(key,"returnr the IgonreLeyws")
         break;
       }
     }
@@ -911,17 +839,17 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
         </div>
         <div className="divider" />
         {fetchOrderDetailsResponse?.isLoading ? (
-          <div style={{ padding: 24 }}>
+          <div style={{ padding: 12 }}>
             <ChatActionCardSkeleton />
           </div>
         ) : fetchOrderDetailsResponse?.isError ? (
-          <div style={{ padding: 24 }}>
+          <div style={{ padding: 12 }}>
             <span style={{ ...theme.fontConfig.regular }}>
               Something went wrong!
             </span>
           </div>
         ) : fetchOrderDetailsResponse?.data?.status === 'Billed' ? (
-          <div style={{ padding: 24, flex: 1 }}>
+          <div style={{ padding: 12, flex: 1 }}>
             <span style={{ ...theme.fontConfig.regular }}>
               Invoice already created
             </span>
@@ -932,8 +860,8 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
             style={{
               backgroundColor: colors.white.color,
               margin: 0,
-              paddingLeft: 24,
-              paddingRight: 24,
+              paddingLeft: 12,
+              paddingRight: 12,
             }}
           >
             {createInvoiceResponse?.isError && (
@@ -953,6 +881,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
                 // setDispatchNoteData={() => {}}
                 dispatchNoteData={dispatchNoteData}
                 setActiveSelectionOption={setActiveSelectionOption}
+                activeSelectOption={activeSelectOption}
                 errorInput={errorInput}
                 invoiceDetails={invoiceDetails}
                 onChange={onChange}
@@ -995,7 +924,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
                     </span>
                   )}
                 <button
-                  style={theme.fontConfig.semiBold}
+                  style={{...theme.fontConfig.semiBold,backgroundColor:'#4481B4 '}}
                   onClick={() => {
                     if (!currentChannel?.isLockedCustomer) {
                       onCreateInvoiceBtnClick();
@@ -1014,7 +943,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
                   className="comms-font-size-regular"
                   disabled={isLoading}
                 >
-                  {isLoading ? 'Please wait...' : 'Upload Invoice'}
+                  {isLoading ? 'Please wait...' : 'Send Invoice'}
                 </button>
               </div>
             </div>

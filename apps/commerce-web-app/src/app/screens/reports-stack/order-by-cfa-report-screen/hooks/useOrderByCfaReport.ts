@@ -1,13 +1,15 @@
 import { getFormattedAmount } from '@zonofi/common';
 import {
-    ListInputItemOptions,
+  ListInputItemOptions,
   getConfigByTableKey,
   getSearchKey,
   getSelectedFilterIds,
   getWorkspaceId,
   useAppSelector,
   useCustomerCfaReportMutation,
-  getAppliedFilters
+  getAppliedFilters,
+  getEpochRangeWithScreen,
+  EpochScreenType,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import {
@@ -19,8 +21,10 @@ import { useContext } from 'react';
 import _ from 'lodash';
 
 export const useOrderByCfaReport = () => {
-
   const { theme } = useContext(ThemeContext);
+  const { startDate, endDate } = useAppSelector(
+    getEpochRangeWithScreen(EpochScreenType.REPORT)
+  );
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchText = useAppSelector(getSearchKey);
   const reportColumnConfig = useAppSelector(
@@ -34,50 +38,43 @@ export const useOrderByCfaReport = () => {
     useCustomerCfaReportMutation();
   const [reportEnterhReq, reportEnterResponse] = useCustomerCfaReportMutation();
 
-
   const fetchReport = (type?: string) => {
     const payload = {
-        startDate: moment(dateSelectionRange?.startDate)
-          .format('YYYY-MM-DD')
-          .toString(),
-        endDate: moment(dateSelectionRange?.endDate)
-          .format('YYYY-MM-DD')
-          .toString(),
-        sellerWorkspaceId: workspaceId,
-        pageSize: pageSize,
-        pageNo: pageNo,
-        isSeller: true,
-        orderBy: [
-          {
-            column: sortBy,
-            order: sortDirection,
-          },
-        ],
-        ...(type === 'search' || type === 'enter'
+      startDate: moment(startDate).format('YYYY-MM-DD').toString(),
+      endDate: moment(endDate).format('YYYY-MM-DD').toString(),
+      sellerWorkspaceId: workspaceId,
+      pageSize: pageSize,
+      pageNo: pageNo,
+      isSeller: true,
+      orderBy: [
+        {
+          column: sortBy,
+          order: sortDirection,
+        },
+      ],
+      ...(type === 'search' || type === 'enter'
         ? { searchKey: searchText }
         : {}),
-        filters: {
-          cfaIds: getSelectedIds(ListInputItemOptions.cfaReports),
-          slot:
+      filters: {
+        cfaIds: getSelectedIds(ListInputItemOptions.cfaReports),
+        slot:
           getSelectedIds(ListInputItemOptions.tags)[0] === '1'
             ? '12am to 1pm'
             : getSelectedIds(ListInputItemOptions.tags)[0] === '2'
             ? '1pm to 12am'
             : '',
-        },
-      };
-      const apiRequest =
-        type === 'search'
-          ? reportSearchReq
-          : type === 'enter'
-          ? reportEnterhReq
-          : reportReq;
-      apiRequest && apiRequest(payload);
+      },
+    };
+    const apiRequest =
+      type === 'search'
+        ? reportSearchReq
+        : type === 'enter'
+        ? reportEnterhReq
+        : reportReq;
+    apiRequest && apiRequest(payload);
   };
 
   const {
-    dateSelectionRange,
-    setDateSelectionRange,
     showSearchedResults,
     showSearchCard,
     renderSearchCard,
@@ -85,10 +82,9 @@ export const useOrderByCfaReport = () => {
     pageSize,
     onSelectPage,
     setPageNo,
-    sortBy, 
+    sortBy,
     setSortBy,
-    openCalender,
-    setOpenCalender,
+
     sortDirection,
     setSortDirection,
     setDrawerOpen,
@@ -103,7 +99,7 @@ export const useOrderByCfaReport = () => {
     toastMsg,
     isSearchShow,
     handleKeyEnter,
-  } = useReportCore({fetchReport, initialSortValue: 'orderdate'});
+  } = useReportCore({ fetchReport, initialSortValue: 'orderdate' });
 
   const reportData = {
     reportSearchData: reportSearchResponse?.data?.data,
@@ -172,14 +168,11 @@ export const useOrderByCfaReport = () => {
     isDataLoading: reportResponse?.isLoading,
   };
 
-
-  const filters = [ListInputItemOptions.tags, ListInputItemOptions.cfaReports]
+  const filters = [ListInputItemOptions.tags, ListInputItemOptions.cfaReports];
 
   return {
-    dateSelectionRange,
     lastUpdatedAt,
     summaryData,
-    setDateSelectionRange,
     showSearchedResults,
     onEnterPagination,
     pagination,
@@ -192,8 +185,7 @@ export const useOrderByCfaReport = () => {
     showSearchCard,
     reportData,
     isReportFetching,
-    openCalender,
-    setOpenCalender,
+
     tableData,
     sortBy,
     setSortBy,
@@ -217,4 +209,3 @@ export const useOrderByCfaReport = () => {
     isSearchShow,
   };
 };
-
