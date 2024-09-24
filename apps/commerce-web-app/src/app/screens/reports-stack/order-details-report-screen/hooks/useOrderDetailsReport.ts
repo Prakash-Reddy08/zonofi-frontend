@@ -1,6 +1,7 @@
-import { getFormattedAmount } from '@zonofi/common';
 import {
+  EpochScreenType,
   getConfigByTableKey,
+  getEpochRangeWithScreen,
   getSearchKey,
   getWorkspaceId,
   useAppSelector,
@@ -17,6 +18,9 @@ import _ from 'lodash';
 
 export const useOrderDetailsReport = () => {
   const { theme } = useContext(ThemeContext);
+  const { startDate, endDate } = useAppSelector(
+    getEpochRangeWithScreen(EpochScreenType.REPORT)
+  );
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchText = useAppSelector(getSearchKey);
   const reportColumnConfig = useAppSelector(
@@ -30,12 +34,8 @@ export const useOrderDetailsReport = () => {
 
   const fetchReport = (type?: string) => {
     const payload = {
-      startDate: moment(dateSelectionRange?.startDate)
-        .format('YYYY-MM-DD')
-        .toString(),
-      endDate: moment(dateSelectionRange?.endDate)
-        .format('YYYY-MM-DD')
-        .toString(),
+      startDate: moment(startDate).format('YYYY-MM-DD').toString(),
+      endDate: moment(endDate).format('YYYY-MM-DD').toString(),
       ...(type === 'search' || type === 'enter'
         ? { searchKey: searchText }
         : {}),
@@ -59,8 +59,6 @@ export const useOrderDetailsReport = () => {
   };
 
   const {
-    dateSelectionRange,
-    setDateSelectionRange,
     showSearchedResults,
     showSearchCard,
     renderSearchCard,
@@ -68,8 +66,7 @@ export const useOrderDetailsReport = () => {
     pageSize,
     onSelectPage,
     setPageNo,
-    openCalender,
-    setOpenCalender,
+
     sortBy,
     setSortBy,
     sortDirection,
@@ -85,7 +82,7 @@ export const useOrderDetailsReport = () => {
     setToastMsg,
     toastMsg,
     isSearchShow,
-    handleKeyEnter
+    handleKeyEnter,
   } = useReportCore({ fetchReport, initialSortValue: 'orderdate' });
 
   const reportData = {
@@ -222,10 +219,8 @@ export const useOrderDetailsReport = () => {
   const filters = [];
 
   return {
-    dateSelectionRange,
     lastUpdatedAt,
     summaryData,
-    setDateSelectionRange,
     showSearchedResults,
     onEnterPagination,
     pagination,

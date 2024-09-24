@@ -4,8 +4,11 @@ interface getStringProps {
   text: string;
   fontSize?: string;
   fontStyle?: 'semibold' | 'regular';
+  fontColor?: string;
   marginTop?: string;
   marginBottom?: string;
+  onClick?: () => void;
+  style?: React.CSSProperties;
 }
 const GetString: React.FC<getStringProps> = ({
   text,
@@ -13,6 +16,9 @@ const GetString: React.FC<getStringProps> = ({
   fontStyle,
   marginTop,
   marginBottom,
+  fontColor,
+  onClick,
+  style,
 }) => {
   const { theme } = useContext(ThemeContext);
   const fontConfig =
@@ -21,13 +27,15 @@ const GetString: React.FC<getStringProps> = ({
       : { ...theme.fontConfig.regular };
   return (
     <span
+      onClick={() => onClick && onClick()}
       style={{
         ...fontConfig,
         fontSize: fontSize || '14px',
-        color: '#1D1D22',
+        color: fontColor || '#1D1D22',
         marginBottom: marginBottom || '6px',
         marginTop: marginTop || '12px',
-        overflowWrap:'anywhere'
+        overflowWrap: 'anywhere',
+        ...style,
       }}
     >
       {text}

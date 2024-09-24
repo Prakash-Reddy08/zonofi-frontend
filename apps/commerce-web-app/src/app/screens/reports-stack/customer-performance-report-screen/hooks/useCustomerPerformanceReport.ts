@@ -1,5 +1,7 @@
 import {
+  EpochScreenType,
   getConfigByTableKey,
+  getEpochRangeWithScreen,
   getSearchKey,
   getWorkspaceId,
   useAppSelector,
@@ -16,6 +18,9 @@ import React, { useContext } from 'react';
 
 export const useCustomerPerformanceReport = () => {
   const { theme } = useContext(ThemeContext);
+  const { startDate, endDate } = useAppSelector(
+    getEpochRangeWithScreen(EpochScreenType.REPORT)
+  );
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchText = useAppSelector(getSearchKey);
   const reportColumnConfig = useAppSelector(
@@ -50,19 +55,13 @@ export const useCustomerPerformanceReport = () => {
       ...(type === 'search' || type === 'enter'
         ? { searchKey: searchText }
         : {}),
-      startDate: moment(dateSelectionRange?.startDate)
-        .format('YYYY-MM-DD')
-        .toString(),
-      endDate: moment(dateSelectionRange?.endDate)
-        .format('YYYY-MM-DD')
-        .toString(),
+      startDate: moment(startDate).format('YYYY-MM-DD').toString(),
+      endDate: moment(endDate).format('YYYY-MM-DD').toString(),
     };
     fetchApi(payload);
   };
 
   const {
-    dateSelectionRange,
-    setDateSelectionRange,
     showSearchedResults,
     showSearchCard,
     renderSearchCard,
@@ -70,8 +69,6 @@ export const useCustomerPerformanceReport = () => {
     pageSize,
     onSelectPage,
     setPageNo,
-    openCalender,
-    setOpenCalender,
     sortBy,
     setSortBy,
     sortDirection,
@@ -88,7 +85,7 @@ export const useCustomerPerformanceReport = () => {
     toastMsg,
     handleKeyEnter,
     isSearchShow,
-  } = useReportCore({ fetchReport,  initialSortValue: 'totalOrders'  });
+  } = useReportCore({ fetchReport, initialSortValue: 'totalOrders' });
 
   const reportData = {
     reportSearchData: customerPerformanceReportSearchAPIResponse?.data?.data,
@@ -291,9 +288,7 @@ export const useCustomerPerformanceReport = () => {
   const tableData_ = tableData?.length > 0 ? [...tableData, footerData] : []
 
   return {
-    dateSelectionRange,
     lastUpdatedAt,
-    setDateSelectionRange,
     showSearchedResults,
     onEnterPagination,
     pagination,
@@ -304,8 +299,6 @@ export const useCustomerPerformanceReport = () => {
     handleKeyEnter,
     showSearchCard,
     isReportFetching,
-    openCalender,
-    setOpenCalender,
     sortBy,
     setSortBy,
     sortDirection,

@@ -3,7 +3,13 @@ import {
   CustomHeader,
   Toast,
 } from '@zonofi/seller-design-system';
-import { dispatch, updateSearchKey } from '@zonofi/seller-rtk-store';
+import {
+  EpochScreenType,
+  dispatch,
+  getEpochRangeWithScreen,
+  updateSearchKey,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { TableSkeleton, globalStyles } from '@zonofi/shared';
 import {
   ReportHeader,
@@ -20,7 +26,7 @@ import { useOrderByCustomerReport } from './hooks/useOrderByCustomerReport';
 
 import React from 'react';
 import { SuccessModal } from '@zonofi/commerce-common';
-import './order-by-customer-report-screen.scss'
+import './order-by-customer-report-screen.scss';
 
 interface OrderByCustomerReportScreenProps {}
 
@@ -28,10 +34,8 @@ export const OrderByCustomerReportScreen: React.FC<
   OrderByCustomerReportScreenProps
 > = () => {
   const {
-    dateSelectionRange,
     lastUpdatedAt,
     summaryData,
-    setDateSelectionRange,
     isSearchShow,
     onEnterPagination,
     pagination,
@@ -44,8 +48,7 @@ export const OrderByCustomerReportScreen: React.FC<
     showSearchCard,
     reportData,
     isReportFetching,
-    openCalender,
-    setOpenCalender,
+
     filters,
     tableData,
     setSortBy,
@@ -69,16 +72,10 @@ export const OrderByCustomerReportScreen: React.FC<
   return (
     <ReportsBaseLayout>
       <ReportHeader
-        dateSelectionRange={{ dateSelectionRange, setDateSelectionRange }}
-        lastUpdateAt={lastUpdatedAt ?? '-'}
+        lastUpdateAt={lastUpdatedAt}
         reportType={ReportType.CUSTOMER_ORDER_REPORT}
         reportHeadingLabel={'Customer Order Report'}
-        calendar={{
-          dateSelectionRange: dateSelectionRange,
-          setDateSelectionRange: setDateSelectionRange,
-          open: openCalender,
-          setOpen: setOpenCalender,
-        }}
+
       />
       <div
         style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
@@ -127,12 +124,6 @@ export const OrderByCustomerReportScreen: React.FC<
               placeholderText: 'Search by Product Title, SKU Code',
             }}
             filter={{ listInputItemOptions: filters }}
-            calendar={{
-              dateSelectionRange: dateSelectionRange,
-              setDateSelectionRange: setDateSelectionRange,
-              open: openCalender,
-              setOpen: setOpenCalender,
-            }}
           />
         </div>
         <AppliedSmartFilterView
