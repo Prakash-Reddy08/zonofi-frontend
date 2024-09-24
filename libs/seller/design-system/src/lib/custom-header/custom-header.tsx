@@ -26,7 +26,8 @@ import {
   ColumnKey,
 } from '@zonofi/seller-rtk-store';
 import SwitchTabs from '../switch-tabs/switch-tabs';
-import { SmartFilter } from '../smart-filter/smart-filter';
+// import { SmartFilter } from '../smart-filter/smart-filter';
+import { OrderSmartFilter } from '../smart-filter/order-smart-filter';
 import _ from 'lodash';
 import { Z_SVGS } from '../assets';
 import { CalendarComponent } from '../date-range-calender-view/date-range-calender-view';
@@ -236,12 +237,12 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           style={
             subHeaderRight
               ? {
-                  gap: 8,
-                  display: 'flex',
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }
+                gap: 8,
+                display: 'flex',
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }
               : {}
           }
         >
@@ -350,7 +351,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             paddingHorizontal: 5,
           }}
         >
-          <SmartFilter
+          <OrderSmartFilter
             listInputItemOptions={filter.listInputItemOptions}
             stringInputItemOptions={filter.stringInputItemOptions}
             highlight={highlight}
@@ -594,10 +595,10 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     >
       <View style={styles.left}>
         {search &&
-        !search.custom &&
-        (activeSearchScreen === search.searchActiveScreen ||
-          activeSearchScreen === '') &&
-        isSearchActive ? (
+          !search.custom &&
+          (activeSearchScreen === search.searchActiveScreen ||
+            activeSearchScreen === '') &&
+          isSearchActive ? (
           <CustomSearchBar
             data={search.searchData}
             handleKeyEnter={search.handleKeyEnter}

@@ -1,0 +1,45 @@
+.zono-font-light {
+  font-family: Segoe-UI;
+  font-weight: 300;
+}
+.zono-font-regular {
+  font-family: Segoe-UI;
+  font-weight: 500;
+}
+.zono-font-medium {
+  font-family: Segoe-UI-Bold;
+  font-weight: 400;
+}
+.zono-font-semiBold {
+  font-family: Segoe-UI-SemiBold;
+  font-weight: 600;
+}
+.zono-font-semiBoldReg {
+  font-family: Segoe-UI-SemiBold;
+  font-weight: 500;
+}
+.zono-font-bold {
+  font-family: Segoe-UI-Bold;
+  font-weight: 900;
+}
+
+:root {
+  //fontColor
+  --black-color: #000000;
+  --black-color-opacity80: #000000d9;
+  --primary-eerieBlack-teritiary: #242b35;
+  --primary-gray-color: #808285;
+  --raisinBlack-secondary: #1d1d22;
+  --lightGrey-secondColor: #c9ccd680;
+
+  //BackgroundColor
+  --white-primaryColor: #ffffff;
+  --userChatBubbleBg: #dfe0e0;
+  --accordionIcon: #4481b4;
+  --lightGray-BgColor: #4481b41f;
+  //Button
+  --button-secondary: #9295a5;
+
+  //BorderColor
+  --light-gray-border-color: #dfe0e080;
+}
