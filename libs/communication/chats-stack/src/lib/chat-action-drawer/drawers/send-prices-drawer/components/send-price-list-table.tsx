@@ -1,42 +1,21 @@
 import {
-  AppliedSmartFilterView,
-  CustomHeader,
-  EmptyView,
-} from '@zonofi/seller-design-system';
-import {
   ColumnConfig,
-  getAppliedFilters,
   getCurrentChannel,
-  getSearchKey,
-  getSelectedFilterIds,
   getWorkspaceId,
-  ListInputItemOptions,
   useAppSelector,
-  useGetCfaProductsListMutation,
-  useLazySearchCustomerQuery,
 } from '@zonofi/seller-rtk-store';
-import LoadingButton from '@mui/lab/LoadingButton';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
   colors,
-  SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
 } from '@zonofi/shared';
-import React, {
-  KeyboardEvent,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
-import { data } from './dummydata';
+import React, { KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { getFormattedAmount } from '@zonofi/common';
 import _ from 'lodash';
 import { COMMS_SVGS } from '../../../../assets';
 import { PriceListItemForPayload } from '../../../../data-hooks';
-import { OutlinedInput } from '@mui/material';
 
 export interface SendPriceListTableProps {
   selectedOption: Array<string>;
@@ -92,6 +71,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
   };
 
   const columns = useReactTableCell(tableConfig);
+  console.log(addedPriceListItems.toString(), 'addedPriceListItems');
 
   const getString = (text: string, fontSize?: string) => {
     return (
