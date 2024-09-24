@@ -167,7 +167,7 @@ export const useChatActionSendPriceList =
         productVariantId: item?.productVariantId,
         name: item?.name,
         ptr: item?.ptr,
-        pts: item?.pts,
+        pts: item?.newPrice,
         sku: item?.sku,
       }));
 
