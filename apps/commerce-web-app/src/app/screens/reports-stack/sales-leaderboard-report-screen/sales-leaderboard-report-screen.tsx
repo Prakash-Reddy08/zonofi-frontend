@@ -86,7 +86,7 @@ export const SalesLeaderboardReportScreen: React.FC<
       <ReportHeader
         lastUpdateAt={lastUpdatedAt}
         reportType={ReportType.SALES_LEADERBOARD_REPORT}
-        reportHeadingLabel={'Sales Team Analysis'}
+        reportHeadingLabel={'Sales Team Activity'}
         sortBy={sortBy}
         sortDirection={sortDirection}
         pageSize={pageSize}
@@ -189,7 +189,7 @@ export const SalesLeaderboardReportScreen: React.FC<
           setDrawerOpen={setDrawerOpen}
           drawerOpen={drawerOpen}
           reportType={ReportType.SALES_LEADERBOARD_REPORT}
-          reportHeadingLabel={'Sales Team Analysis'}
+          reportHeadingLabel={'Sales Team Activity'}
           reportId={reportId}
           selectedSchedule={selectedSchedule}
           setViewSchedulersDrawerOpen={setViewSchedulersDrawerOpen}
@@ -204,7 +204,7 @@ export const SalesLeaderboardReportScreen: React.FC<
           setCreateScheduleDrawerOpen={setDrawerOpen}
           setSelectedSchedule={setSelectedSchedule}
           setSuccessModal={setSuccessModal}
-          reportHeadingLabel={'Sales Team Analysis'}
+          reportHeadingLabel={'Sales Team Activity'}
           toastData={() => (
             <Toast
               open={toastMsg.toast}
