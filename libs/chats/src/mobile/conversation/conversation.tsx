@@ -17,6 +17,8 @@ import { IssueStatus } from '@zonofi/seller-rtk-store';
 
 interface ConversationMobileProps extends ConversationProps {
   issueThreadId?: string;
+  onCheckin?: (() => void) | false;
+  headerRightSection?: JSX.Element[];
 }
 
 export const Conversation: React.FC<ConversationMobileProps> = ({
@@ -24,6 +26,8 @@ export const Conversation: React.FC<ConversationMobileProps> = ({
   onGoBack,
   navigateToIssueThread,
   issueThreadId,
+  onCheckin = false,
+  headerRightSection = [],
 }) => {
   // hook
   const { hideInput, isApp } = useGetCurrentChannelData();
@@ -69,14 +73,19 @@ export const Conversation: React.FC<ConversationMobileProps> = ({
       <ChatHeader
         onOpenDetails={onOpenDetails}
         onGoBack={onGoBack}
-        isShowRightSection={isIssueThread}
-        rightSection={<IssueThreadAction isActive={isThreadActive} />}
+        rightSection={[
+          ...(isIssueThread
+            ? [<IssueThreadAction isActive={isThreadActive} />]
+            : []),
+          ...headerRightSection,
+        ]}
         isIssueThread={isIssueThread}
         issueThreadData={{
           channelName: channelDetails?.channelName || '',
           companyName: channelDetails?.companyName || '',
           issueStatus: issueThreadStatus as IssueStatus,
         }}
+        onCheckin={onCheckin}
       />
       <View style={[conversationStyles.flex1]}>
         <MessageList
@@ -97,7 +106,7 @@ const styles = StyleSheet.create({
   issueContainer: {
     justifyContent: 'center',
     alignItems: 'center',
-    paddingVertical: 8,
+    paddingVertical: 6,
     paddingHorizontal: 12,
     borderRadius: 16,
   },
@@ -107,6 +116,7 @@ const styles = StyleSheet.create({
   resolveActionText: {
     color: colors.white,
     textAlign: 'center',
+    paddingBottom: 2,
   },
   reOpenAction: {
     backgroundColor: colors.white,
@@ -116,5 +126,6 @@ const styles = StyleSheet.create({
   reOpenActionText: {
     color: colors.black,
     textAlign: 'center',
+    paddingBottom: 2,
   },
 });

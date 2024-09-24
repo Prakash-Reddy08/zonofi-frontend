@@ -352,7 +352,6 @@ export const ThreadsScreen: React.FC<
             useNext={false}
           >
             <ThreadsList key={'1'} threads={customerThreads} />
-            <ThreadsList key={'2'} threads={otherThreads} />
             <>
               {selectedTab === 2 && closedIssueThreadsCount > 0 && (
                 <ClosedThreadActionHeader
@@ -360,8 +359,9 @@ export const ThreadsScreen: React.FC<
                   onPress={onNavigateClosedThreads}
                 />
               )}
-              <ThreadsList key={'3'} threads={issueThreads} />
+              <ThreadsList key={'2'} threads={issueThreads} />
             </>
+            <ThreadsList key={'3'} threads={otherThreads} />
             <View
               key="4"
               style={[globalStyles.flex1, globalStyles.flexColAlCenterJcCenter]}

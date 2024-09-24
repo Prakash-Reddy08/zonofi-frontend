@@ -11,11 +11,11 @@ import {
   reportSummaryCurrencyValue,
   useReportCore,
 } from '@zonofi/commerce-reports-stack';
+import { getFormattedAmount } from '@zonofi/common';
 import moment from 'moment';
 import { useContext } from 'react';
 import { ThemeContext, renderFooterContentItem } from '@zonofi/shared';
 import _ from 'lodash';
-import { getFormattedAmount } from '@zonofi/common';
 
 export const useOrderDetailsReport = () => {
   const { theme } = useContext(ThemeContext);

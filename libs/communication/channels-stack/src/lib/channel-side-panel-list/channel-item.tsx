@@ -817,7 +817,7 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
                   {...props}
                   listItem={lci}
                   key={lci.id}
-                  isWhatsapp={lci.id.toLowerCase().includes('whatsapp')}
+                  isWhatsapp={lci?.id?.toLowerCase()?.includes('whatsapp')}
                 />
               );
             })}

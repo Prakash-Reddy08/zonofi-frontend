@@ -18,12 +18,12 @@ import _ from 'lodash';
 
 export const useSalesTeamCheckinReport = () => {
   const { theme } = useContext(ThemeContext);
+  const { startDate, endDate } = useAppSelector(
+    getEpochRangeWithScreen(EpochScreenType.REPORT)
+  );
   const workspaceId = useAppSelector(getWorkspaceId);
   const reportColumnConfig = useAppSelector(
     getConfigByTableKey('salesTeamCheckInReport')
-  );
-  const { startDate, endDate } = useAppSelector(
-    getEpochRangeWithScreen(EpochScreenType.REPORT)
   );
 
   const [salesTeamCheckinReportReq, salesTeamCheckinReportResponse] =
@@ -102,17 +102,15 @@ export const useSalesTeamCheckinReport = () => {
   const summaryData = [
     {
       title: 'Total Check-ins',
-      value: Number(salesTeamCheckinReportResponse?.data?.totalCheckIns) ?? 0,
+      value: salesTeamCheckinReportResponse?.data?.totalCheckIns ?? 0,
     },
     {
       title: 'Total orders',
-      value: Number(salesTeamCheckinReportResponse?.data?.totalOrders) ?? 0,
+      value: salesTeamCheckinReportResponse?.data?.totalOrders ?? 0,
     },
     {
       title: 'Total payments Collected',
-      value:
-        Number(salesTeamCheckinReportResponse?.data?.totalPaymentCollected) ??
-        0,
+      value: salesTeamCheckinReportResponse?.data?.totalPaymentCollected ?? 0,
     },
     {
       title: 'Total Payment collected value',
@@ -127,9 +125,7 @@ export const useSalesTeamCheckinReport = () => {
     },
     {
       title: 'Total Payments Collected',
-      value:
-        Number(salesTeamCheckinReportResponse?.data?.totalPaymentCollected) ??
-        0,
+      value: salesTeamCheckinReportResponse?.data?.totalPaymentCollected ?? 0,
     },
   ];
 

@@ -144,6 +144,7 @@ export const useChatActionSendPriceList =
     }, [postBotMessageAPIResponse]);
 
     const onSendPriceList = () => {
+      const isChannel = !currentChannel?.type?.includes('TH');
       let cfaIdsData: string[] = [];
       if (
         searchPriceListAPIResponse?.data?.priceList?.cfas?.length &&
@@ -194,6 +195,7 @@ export const useChatActionSendPriceList =
             cfaIds: cfaIdsData,
             priceListItems: newPriceListItems,
             isGlobal: isGlobal,
+            updateAvailablePriceList: isGlobal,
           },
         })
       );

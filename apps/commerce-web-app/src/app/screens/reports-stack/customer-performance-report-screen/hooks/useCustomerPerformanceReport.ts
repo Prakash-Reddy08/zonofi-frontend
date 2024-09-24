@@ -17,10 +17,10 @@ import { getFormattedAmount } from '@zonofi/common';
 import React, { useContext } from 'react';
 
 export const useCustomerPerformanceReport = () => {
+  const { theme } = useContext(ThemeContext);
   const { startDate, endDate } = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.REPORT)
   );
-  const { theme } = useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchText = useAppSelector(getSearchKey);
   const reportColumnConfig = useAppSelector(

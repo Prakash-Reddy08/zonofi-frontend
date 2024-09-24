@@ -215,6 +215,7 @@ export interface ConversationModalRef {
   onCreateIssue: () => void;
   onUploadInvoice: () => void;
   onDownloadInvoice: () => void;
+  onCheckin: () => void;
 }
 
 export interface ThreadScreenModalRef {
