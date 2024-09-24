@@ -19,6 +19,9 @@ export const ClosedThreadActionHeader: React.FC<Props> = ({
         globalStyles.flexRowAlCenterJcSpaceBetn,
         globalStyles.pH16,
         globalStyles.pV12,
+        {
+          backgroundColor: colors['lightTheme'].cloudedPearl
+        }
       ]}
       onPress={onPress}
     >
