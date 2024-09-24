@@ -75,7 +75,7 @@ export const OrderDetailsReportScreen: React.FC<
       <ReportHeader
         lastUpdateAt={lastUpdatedAt}
         reportType={ReportType.ORDER_REPORT}
-        reportHeadingLabel={'Order Trend'}
+        reportHeadingLabel={'Order Report'}
         sortBy={sortBy}
         sortDirection={sortDirection}
         pageSize={pageSize}
@@ -174,7 +174,7 @@ export const OrderDetailsReportScreen: React.FC<
           drawerOpen={drawerOpen}
           reportType={ReportType.ORDER_REPORT}
           reportId={reportId}
-          reportHeadingLabel={'Order Trend'}
+          reportHeadingLabel={'Order Report'}
           selectedSchedule={selectedSchedule}
           setViewSchedulersDrawerOpen={setViewSchedulersDrawerOpen}
           setSuccessModal={setSuccessModal}
@@ -188,7 +188,7 @@ export const OrderDetailsReportScreen: React.FC<
           setCreateScheduleDrawerOpen={setDrawerOpen}
           setSelectedSchedule={setSelectedSchedule}
           setSuccessModal={setSuccessModal}
-          reportHeadingLabel={'Order Trend'}
+          reportHeadingLabel={'Order Report'}
           toastData={() => (
             <Toast
               open={toastMsg.toast}
