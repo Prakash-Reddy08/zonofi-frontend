@@ -906,7 +906,7 @@ export type PrincipalReportsColumnKey =
   | 'totalPendingInvoices'
   | 'pendingInvoicesValue'
   | 'creditLimit'
-  | 'totalOutstanding'
+  | 'totalOutstandingAmount'
   | 'state'
   | 'district'
   | 'pincode';

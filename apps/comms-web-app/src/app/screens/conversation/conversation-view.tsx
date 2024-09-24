@@ -82,7 +82,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
     channelName,
     issueStatus,
   } = useGetCurrentChannelData();
-  const [updateThread] = useUpdateThreadStateMutation();
+  const [updateThread, updateThreadResponse] = useUpdateThreadStateMutation();
   const [downloadInvoiceAPI, downloadInvoiceAPIResponse] =
     useDownloadOrderInvoiceMutation();
   const actionDrawer = useAppSelector(getChatActionDrawer);
@@ -313,7 +313,9 @@ export const ConversationView: React.FC<ConversationProps> = ({
                   onClick={onUpdateThread}
                   style={theme.fontConfig.regular}
                 >
-                  Mark as Resolved
+                  {updateThreadResponse?.isLoading
+                    ? 'Please wait...'
+                    : 'Mark as Resolved'}
                 </span>
               </div>
             ) : (
@@ -323,7 +325,9 @@ export const ConversationView: React.FC<ConversationProps> = ({
                   onClick={onUpdateThread}
                   style={theme.fontConfig.regular}
                 >
-                  Reopen Issue
+                  {updateThreadResponse?.isLoading
+                    ? 'Please wait...'
+                    : 'Reopen Issue'}
                 </span>
               </div>
             )

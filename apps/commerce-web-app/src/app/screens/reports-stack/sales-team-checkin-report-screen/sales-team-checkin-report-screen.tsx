@@ -4,12 +4,14 @@ import {
   CustomHeader,
   Toast,
 } from '@zonofi/seller-design-system';
-import { dispatch, updateSearchKey } from '@zonofi/seller-rtk-store';
 import {
-  CustomScrollFooter,
-  TableSkeleton,
-  globalStyles,
-} from '@zonofi/shared';
+  EpochScreenType,
+  dispatch,
+  getEpochRangeWithScreen,
+  updateSearchKey,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import { TableSkeleton, globalStyles } from '@zonofi/shared';
 import {
   ReportHeader,
   ReportsBaseLayout,
@@ -31,11 +33,12 @@ interface SalesTeamCheckinReportScreenProps {}
 export const SalesTeamCheckinReportScreen: React.FC<
   SalesTeamCheckinReportScreenProps
 > = () => {
+  const { startDate, endDate } = useAppSelector(
+    getEpochRangeWithScreen(EpochScreenType.REPORT)
+  );
   const {
-    dateSelectionRange,
     lastUpdatedAt,
     summaryData,
-    setDateSelectionRange,
     isSearchShow,
     onEnterPagination,
     pagination,
@@ -48,8 +51,6 @@ export const SalesTeamCheckinReportScreen: React.FC<
     showSearchCard,
     reportData,
     isReportFetching,
-    openCalender,
-    setOpenCalender,
     tableData,
     sortBy,
     setSortBy,
@@ -68,25 +69,17 @@ export const SalesTeamCheckinReportScreen: React.FC<
     setToastMsg,
     toastMsg,
     reportColumnConfig,
-    summaryFooterData,
-  } =  useSalesTeamCheckinReport();
+  } = useSalesTeamCheckinReport();
 
   return (
     <ReportsBaseLayout>
       <ReportHeader
-        dateSelectionRange={{ dateSelectionRange, setDateSelectionRange }}
         lastUpdateAt={lastUpdatedAt ?? '-'}
         reportType={ReportType.SALES_LEADERBOARD_REPORT}
         reportHeadingLabel={'Sales Team checkin'}
         sortBy={sortBy}
         sortDirection={sortDirection}
         pageSize={pageSize}
-        calendar={{
-          dateSelectionRange: dateSelectionRange,
-          setDateSelectionRange: setDateSelectionRange,
-          open: openCalender,
-          setOpen: setOpenCalender,
-        }}
       />
       <div
         style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
@@ -134,12 +127,6 @@ export const SalesTeamCheckinReportScreen: React.FC<
               onCancelSearch: () => dispatch(updateSearchKey('')),
               placeholderText: 'Search by Sales Person Name',
             }}
-            calendar={{
-              dateSelectionRange: dateSelectionRange,
-              setDateSelectionRange: setDateSelectionRange,
-              open: openCalender,
-              setOpen: setOpenCalender,
-            }}
           />
         </div>
         <AppliedSmartFilterView
@@ -181,10 +168,6 @@ export const SalesTeamCheckinReportScreen: React.FC<
             />
           )}
         </div>
-        {tableData && tableData?.length > 0 && (
-          <CustomScrollFooter content={summaryFooterData} />
-        )}
-
         <SchedulerDrawer
           setDrawerOpen={setDrawerOpen}
           drawerOpen={drawerOpen}

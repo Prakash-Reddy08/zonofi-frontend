@@ -31,7 +31,11 @@ import {
   SendCampaignResponse,
   PublishToBotRes,
 } from './model';
-import { commsSlice, updateChannelMemberRoleLoader } from './slice';
+import {
+  commsSlice,
+  updateChannelMemberRoleLoader,
+  upsertChannel,
+} from './slice';
 import { ErrorVariants, showToast } from '../toast';
 
 export const communicationApi = Api.injectEndpoints({
@@ -225,7 +229,14 @@ export const communicationApi = Api.injectEndpoints({
         body: arg,
       }),
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
-        queryFulfilled.then(() => {
+        queryFulfilled.then((res) => {
+          if (request?.id) {
+            dispatch(
+              upsertChannel({
+                [request?.id]: { ...res?.data },
+              })
+            );
+          }
           dispatch(
             communicationApi.endpoints.getChannels.initiate({
               ...request,

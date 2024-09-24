@@ -33,8 +33,8 @@ export interface DispatchNoteState {
   isFileUploading: boolean;
 }
 
-const dispatchNoteInitialState: DispatchNoteState = {
-  dispatchId: '',
+export const dispatchNoteInitialState: DispatchNoteState = {
+  dispatchId:'',
   awbLrDocketNumber: '',
   dispatchDate: '',
   totalBox: '',

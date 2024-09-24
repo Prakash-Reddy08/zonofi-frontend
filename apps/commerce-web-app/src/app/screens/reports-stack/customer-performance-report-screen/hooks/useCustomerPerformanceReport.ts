@@ -12,8 +12,12 @@ import {
   useReportCore,
 } from '@zonofi/commerce-reports-stack';
 import moment from 'moment';
+import { ThemeContext, renderFooterContentItem } from '@zonofi/shared';
+import { getFormattedAmount } from '@zonofi/common';
+import React, { useContext } from 'react';
 
 export const useCustomerPerformanceReport = () => {
+  const { theme } = useContext(ThemeContext);
   const { startDate, endDate } = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.REPORT)
   );
@@ -179,6 +183,110 @@ export const useCustomerPerformanceReport = () => {
     isDataLoading: customerPerformanceReportAPIResponse?.isLoading,
   };
 
+  const footerData = {
+    isFooter: true,
+    customerName: '',
+    totalValue: renderFooterContentItem(
+      {
+        title: 'Total Order Value',
+        value: getFormattedAmount(
+          customerPerformanceReportAPIResponse?.data?.totalOrderValue
+            ? Number(
+                customerPerformanceReportAPIResponse?.data?.totalOrderValue
+              ) / 100
+            : 0
+        ),
+      },
+      theme,
+      false,
+      -30
+    ),
+    totalOrders: renderFooterContentItem(
+      {
+        title: 'Total Orders',
+        value:
+          customerPerformanceReportAPIResponse?.data?.totalNumberOfOrders ?? 0,
+      },
+      theme,
+      false,
+      -30
+    ),
+    companyName: '',
+    totalInvoices: renderFooterContentItem(
+      {
+        title: 'Total Invoices',
+        value:
+          customerPerformanceReportAPIResponse?.data?.totalNumberOfInvoices ??
+          0,
+      },
+      theme,
+      false,
+      -30
+    ),
+    totalInvoicesValue: renderFooterContentItem(
+      {
+        title: 'Total Invoices Value',
+        value: getFormattedAmount(
+          customerPerformanceReportAPIResponse?.data?.totalInvoiceValue
+            ? Number(
+                customerPerformanceReportAPIResponse?.data?.totalInvoiceValue
+              ) / 100
+            : 0
+        ),
+      },
+      theme,
+      false,
+      -30
+    ),
+    totalPendingInvoices: renderFooterContentItem(
+      {
+        title: 'Total Pending Invoices',
+        value:
+          customerPerformanceReportAPIResponse?.data?.totalPendingInvoices ?? 0,
+      },
+      theme,
+      false,
+      -30
+    ),
+
+    totalPendingInvoicesValue: renderFooterContentItem(
+      {
+        title: 'Total Pending Invoices Value',
+        value: getFormattedAmount(
+          customerPerformanceReportAPIResponse?.data?.totalPendingInvoicesValue
+            ? Number(
+                customerPerformanceReportAPIResponse?.data
+                  ?.totalPendingInvoicesValue
+              ) / 100
+            : 0
+        ),
+      },
+      theme,
+      true,
+      -60
+    ),
+    outstandingAmount: renderFooterContentItem(
+      {
+        title: 'Total Outstanding',
+        value: getFormattedAmount(
+          customerPerformanceReportAPIResponse?.data?.totalOutStanding
+            ? Number(
+                customerPerformanceReportAPIResponse?.data?.totalOutStanding
+              ) / 100
+            : 0
+        ),
+      },
+      theme,
+      true,
+      -60
+    ),
+    state: '',
+    district: '',
+    pincode: '',
+  };
+
+  const tableData_ = tableData?.length > 0 ? [...tableData, footerData] : []
+
   return {
     lastUpdatedAt,
     showSearchedResults,
@@ -209,7 +317,7 @@ export const useCustomerPerformanceReport = () => {
     renderSearchCard,
     reportId,
     reportData,
-    tableData,
+    tableData: tableData_,
     summaryData,
     isSearchShow,
   };

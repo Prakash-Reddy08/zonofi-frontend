@@ -14,6 +14,7 @@ export const InvoiceReportConfig: Record<
   invoiceNumber: {
     name: 'Invoice Number',
     sortField: 'docNumber',
+    alignment: 'flex-end',
   },
   status: {
     name: 'Status',
@@ -25,6 +26,7 @@ export const InvoiceReportConfig: Record<
   invoiceValue: {
     name: 'Invoice Value',
     sortField: 'totalValue',
+    alignment: 'flex-end',
   },
   dueDate: {
     name: 'Due Date',
@@ -36,9 +38,11 @@ export const InvoiceReportConfig: Record<
   orderValue: {
     name: 'Order value',
     sortField: 'orderValue',
+    alignment: 'flex-end',
   },
   numberOfSKUs: {
     name: 'Number of SKUs',
+    alignment: 'flex-end',
   },
   dispatchDocNumber: {
     name: 'Dispatch Doc Number',
@@ -52,5 +56,6 @@ export const InvoiceReportConfig: Record<
   amountPaid: {
     name: 'Amount Paid',
     sortField: 'amountPaid',
+    alignment: 'flex-end',
   },
 };
