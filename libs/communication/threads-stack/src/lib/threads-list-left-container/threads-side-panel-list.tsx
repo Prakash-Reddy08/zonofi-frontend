@@ -135,7 +135,9 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
       return filteredThreadData;
     }
     if (isArchivedShow) {
-      return issueThreads?.filter((x) => x.issueStatus === IssueStatus.CLOSED);
+      return allIssueThreads?.filter(
+        (x) => x.issueStatus === IssueStatus.CLOSED
+      );
     }
     return threadData;
   }, [
@@ -143,7 +145,7 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
     isArchivedShow,
     threadData,
     filteredThreadData,
-    issueThreads,
+    allIssueThreads,
   ]);
 
   useEffect(() => {
