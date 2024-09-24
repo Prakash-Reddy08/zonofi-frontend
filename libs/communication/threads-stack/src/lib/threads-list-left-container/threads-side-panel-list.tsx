@@ -89,7 +89,6 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
   );
 
   const getFilteredTagsData = (data: ChannelDetails[]) => {
-    console.log('filterting data: ', data);
     const filteredTagsData = data?.filter((x) =>
       x?.action
         ? selectedIds?.includes(x?.action)
@@ -129,7 +128,7 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
   }, [selectedIds, threadData, isArchivedShow, filteredThreadData]);
 
   useEffect(() => {
-    let filterResults = dataToDisplay;
+    let filterResults = threadData;
     if (selectedIds?.some((x) => isUUID(x))) {
       filterResults = getDataFilteredByCustomer(filterResults);
     }
@@ -147,7 +146,7 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
       );
     }
     setFilteredThreadData(filterResults);
-  }, [selectedIds, JSON.stringify(dataToDisplay), isArchivedShow]);
+  }, [selectedIds, threadData, JSON.stringify(dataToDisplay), isArchivedShow]);
 
   useEffect(() => {
     fetchChannelDetails();

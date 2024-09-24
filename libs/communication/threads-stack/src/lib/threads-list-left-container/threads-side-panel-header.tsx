@@ -240,7 +240,6 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
   }, [activeTabThreads?.length, selectedThreadTabValue]);
 
   useEffect(() => {
-    console.log('activeTabThreads: ', activeTabThreads);
     if (selectedThreadTabValue === ChannelTypeEnum.CUSTOMERTHREAD) {
       let allTagTypes = activeTabThreads
         ?.filter((i) => !isUndefined(i?.customerId) && !isEmpty(i?.action))
@@ -250,11 +249,9 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
             text: i?.action || '',
           };
         });
-      console.log('customer thread allTagTypes: ', allTagTypes);
       const uniqueTagTypes = uniqBy(allTagTypes, (i) => {
         return i?.id;
       });
-      console.log('customer thread uniqueTagTypes: ', uniqueTagTypes);
       setTagsList(uniqueTagTypes);
     } else if (selectedThreadTabValue === ChannelTypeEnum.ISSUETHREAD) {
       setTagsList([]);
