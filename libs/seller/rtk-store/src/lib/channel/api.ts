@@ -37,6 +37,7 @@ import {
   upsertChannel,
 } from './slice';
 import { ErrorVariants, showToast } from '../toast';
+import { isWeb } from '@zonofi/common';
 
 export const communicationApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -55,10 +56,10 @@ export const communicationApi = Api.injectEndpoints({
               sellerWorkspaceId: request.sellerWorkspaceId,
             })
           );
-          if (request?.showToast) {
+          if (request?.showToast && !isWeb()) {
             dispatch(
               showToast({
-                message: `${request.numOfMember} members added to thread`,
+                message: `${request?.numOfMember} members added to thread`,
                 type: ErrorVariants.SUCCESS,
                 canDisplay: true,
                 responseStatus: 'Success',

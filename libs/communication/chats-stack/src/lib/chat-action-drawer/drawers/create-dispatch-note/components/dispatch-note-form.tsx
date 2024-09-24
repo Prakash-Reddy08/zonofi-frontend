@@ -93,7 +93,7 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
           documentType: 'dispatch',
           mimeType: dispatchNoteData.selectedFileType,
           subType: getDispatchNoteEnum(),
-          entityId: createDispatchNoteRes?.data[0]?.id,
+          entityId: createDispatchNoteRes?.data?.id,
         })
           .then((res: any) => {
             try {
@@ -116,7 +116,7 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
         onCloseActionDrawer();
       }
     }
-  }, [createDispatchNoteRes]);
+  }, [createDispatchNoteRes.isSuccess]);
 
   return (
     <div
