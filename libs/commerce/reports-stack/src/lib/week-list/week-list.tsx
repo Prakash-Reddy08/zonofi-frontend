@@ -33,7 +33,7 @@ export const WeekList: React.FC<WeekListProps> = ({
           className="option-item"
           style={{
             backgroundColor:
-              selectedDate.label === item.label ? '#E8F4FA' : '#fff',
+              selectedDate?.label === item?.label ? '#E8F4FA' : '#fff',
           }}
           onClick={() => {
             setSelectedDate(item);
