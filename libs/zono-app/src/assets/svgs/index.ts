@@ -271,6 +271,7 @@ import CustomerLedger from './customer_ledger.svg';
 import CustomerOrders from './customer_orders.svg';
 import CustomerPayments from './customer_payment.svg';
 import CustomerLock from './customer_lock.svg';
+import CartIconBlack from './cart-icon-black.svg';
 
 export const SVGS = {
   CustomerLock: CustomerLock,
@@ -550,4 +551,5 @@ export const SVGS = {
   OrderBrown,
   PaymentGreen,
   TruckSaffron,
+  CartIconBlack,
 };
