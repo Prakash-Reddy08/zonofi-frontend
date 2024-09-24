@@ -20,6 +20,7 @@ export interface IChannelNameInputProps {
   showSaveBtn?: boolean;
   onRename?: () => any;
   btnDisabled?: boolean;
+  isUpdating?: boolean;
 }
 
 export const ChannelNameInput = (props: IChannelNameInputProps) => {
@@ -32,6 +33,7 @@ export const ChannelNameInput = (props: IChannelNameInputProps) => {
     btnDisabled,
     onRename,
     showSaveBtn = false,
+    isUpdating,
   } = props;
 
   const { theme } = React.useContext(ThemeContext);
@@ -129,10 +131,11 @@ export const ChannelNameInput = (props: IChannelNameInputProps) => {
               display: 'flex',
               alignItems: 'center',
               cursor: 'pointer',
+              whiteSpace: 'nowrap',
             }}
             onClick={onRename}
           >
-            Save
+            {isUpdating ? 'Please Wait...' : 'Save'}
           </div>
         )}
       </div>

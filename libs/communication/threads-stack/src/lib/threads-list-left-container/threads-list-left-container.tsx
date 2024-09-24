@@ -13,6 +13,7 @@ import {
   ChannelTypeEnum,
   IssueStatus,
   getIssueThreads,
+  updateCurrentChannel,
 } from '@zonofi/seller-rtk-store';
 import { ThreadSideArchivedHeader } from './threads-side-archived-header';
 import ThreadsTabNavigator from '../threads-tab-navigator/threads-tab-navigator';
@@ -86,7 +87,12 @@ export const ThreadsListLeftContainer: React.FC<{
       } `}
     >
       {isArchivedShow ? (
-        <ThreadArchivedContainer onBack={() => setIsArchivedShow(false)} />
+        <ThreadArchivedContainer
+          onBack={() => {
+            setIsArchivedShow(false);
+            dispatch(updateCurrentChannel(''));
+          }}
+        />
       ) : (
         <>
           <ThreadsSidePanelHeader
