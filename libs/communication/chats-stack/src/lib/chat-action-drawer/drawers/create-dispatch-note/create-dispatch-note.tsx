@@ -29,9 +29,11 @@ export interface DispatchNoteState {
   selectedInvoice: string[];
   selectedDocType: string;
   selectedFileType: string;
+  uri:string;
+  isFileUploading: boolean;
 }
 
-const dispatchNoteInitialState: DispatchNoteState = {
+export const dispatchNoteInitialState: DispatchNoteState = {
   dispatchId:'',
   awbLrDocketNumber: '',
   dispatchDate: '',
@@ -50,6 +52,8 @@ const dispatchNoteInitialState: DispatchNoteState = {
   selectedInvoice: [],
   selectedDocType:'',
   selectedFileType:'',
+  uri:"",
+  isFileUploading: false,
 };
 
 const CreateDispatchNote = () => {
@@ -69,7 +73,7 @@ const CreateDispatchNote = () => {
       };
     });
   };
-  console.log('dispatchNoteData',dispatchNoteData)
+  // console.log('dispatchNoteData',dispatchNoteData)
   return (
     <DrawerWrapperNew
       width="700px"

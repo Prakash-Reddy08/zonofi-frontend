@@ -86,3 +86,8 @@
 *:focus-visible {
   outline: none;
 }
+
+.fixLastRow .generic-table tbody tr:last-child {
+  position: sticky;
+  bottom: 0;
+}

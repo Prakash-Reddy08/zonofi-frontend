@@ -5,7 +5,7 @@ import Destination from '../components/form-section/destination';
 import TermsOfDelivery from '../components/form-section/terms-of-delivery';
 import Reference from '../components/form-section/reference';
 import { DispatchNoteState } from '../create-dispatch-note';
-import { Button } from '@mui/material';
+import { Button, Skeleton } from '@mui/material';
 import { ThemeContext } from '@zonofi/shared';
 import {
   getCurrentChannel,
@@ -14,12 +14,12 @@ import {
   useCreateDispatchNoteMutation,
   useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/seller-rtk-store';
-import { DispatchNoteEnum } from '@zonofi/common';
+import { DispatchNoteEnum, UploadToS3 } from '@zonofi/common';
 
 interface DispatchNoteFormProps {
   dispatchNoteData: DispatchNoteState;
   onChange: (key: string, val: any) => any;
-  onCloseActionDrawer: () => void;
+  onCloseActionDrawer?: any;
 }
 
 const DispatchNoteForm = (props: DispatchNoteFormProps) => {
@@ -77,30 +77,73 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
 
   useEffect(() => {
     if (createDispatchNoteRes.isSuccess) {
-      uploadDocument({
-        workspaceId: workspaceId,
-        documentType: 'dispatch',
-        mimeType: dispatchNoteData.selectedFileType,
-        subType: getDispatchNoteEnum(),
-        entityId: createDispatchNoteRes?.data[0]?.id,
-      })
-        .then((res: any) => {
-          return res?.data?.presignedUrl;
+      if (dispatchNoteData.selectedFileType && dispatchNoteData.uri) {
+        uploadDocument({
+          workspaceId: workspaceId,
+          documentType: 'dispatch',
+          mimeType: dispatchNoteData.selectedFileType,
+          subType: getDispatchNoteEnum(),
+          entityId: createDispatchNoteRes?.data[0]?.id,
         })
-        .then((url: string) => {
-          //To DO
-          onCloseActionDrawer();
-        });
+          .then((res: any) => {
+            console.log('uploadDocument response:', res);
+            // await UploadToS3(res?.data?.presignedUrl, {
+            //   uri: dispatchNoteData.uri,
+            //   type: dispatchNoteData.selectedFileType,
+            // });
+            try {
+              UploadToS3(res?.data?.presignedUrl, {
+                uri: dispatchNoteData.uri?.toString(),
+                type: dispatchNoteData?.selectedFileType,
+              });
+            } catch (e) {
+              console.log('error', e);
+            }
+          })
+          .finally(() => {
+            console.log('Finally Called');
+            onCloseActionDrawer();
+          })
+          .catch((error) => {
+            console.log(error);
+          });
+      } else {
+        onCloseActionDrawer();
+      }
     }
   }, [createDispatchNoteRes]);
 
   return (
-    <div className="dispatch-note-from-button">
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '12px',
+        overflowY: 'scroll',
+        margin: '-20px 0px',
+      }}
+    >
       <DispatchDetails {...props} />
-      <TransporterVehicleDetails {...props} />
-      <Destination {...props} />
-      <TermsOfDelivery {...props} />
-      <Reference {...props} />
+      {dispatchNoteData.isFileUploading ? (
+        <Skeleton animation="wave" height={'44px'} />
+      ) : (
+        <TransporterVehicleDetails {...props} />
+      )}
+      {dispatchNoteData.isFileUploading ? (
+        <Skeleton animation="wave" height={'44px'} />
+      ) : (
+        <Destination {...props} />
+      )}
+      {dispatchNoteData.isFileUploading ? (
+        <Skeleton animation="wave" height={'44px'} />
+      ) : (
+        <TermsOfDelivery {...props} />
+      )}
+      {dispatchNoteData.isFileUploading ? (
+        <Skeleton animation="wave" height={'44px'} />
+      ) : (
+        <Reference {...props} />
+      )}
       <Button
         size="medium"
         variant="contained"

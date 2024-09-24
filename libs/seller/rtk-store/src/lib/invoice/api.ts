@@ -174,7 +174,7 @@ export const invoiceApi = Api.injectEndpoints({
         };
       },
     }),
-    createInvoice: builder.mutation<Invoice, CreateInvoiceRequest>({
+    createInvoice: builder.mutation<any, any>({
       query(arg) {
         const { workspaceId, ...body } = arg;
         return {
