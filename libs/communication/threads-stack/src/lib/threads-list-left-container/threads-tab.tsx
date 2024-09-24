@@ -118,8 +118,6 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({
   const { getChannelDetails } = useGetChannelDetails({});
   const loggedInUserType = useGetLoggedInUserType();
 
-  const [selectedRow, setSelectedRow] = React.useState(-1);
-
   const renderColor = (action: string) => {
     switch (action) {
       case OrderAction.orderToBeApproved:
@@ -243,10 +241,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({
         return (
           <ListItem
             disablePadding
-            onClick={() => {
-              setSelectedRow(index);
-              onPress();
-            }}
+            onClick={onPress}
             className={`${
               tab?.id === currentThread || hovered
                 ? 'threads-tab-list-item-selected'
@@ -370,25 +365,6 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({
                     style={{ display: 'flex', justifyContent: 'space-between' }}
                   >
                     <div style={{ display: 'flex', flexDirection: 'row' }}>
-                      {/* {tab?.hasLatestOrder && (
-                      <div style={{ ...styles.tag, marginRight: 4 }}>
-                        <PulseDot
-                          color="#4500FF"
-                          style={{ fontSize: '0.5em' }}
-                        />{' '}
-                        {'Order'}
-                      </div>
-                    )}
-                    {tab?.hasLatestPayment && (
-                      <div style={{ ...styles.tag, marginRight: 4 }}>
-                        <PulseDot
-                          color="#4500FF"
-                          style={{ fontSize: '0.5em' }}
-                        />{' '}
-                        {'Payment'}
-                      </div>
-                    )} */}
-
                       {loggedInUserType === 'principal' &&
                         tab?.action &&
                         orderTags?.includes(tab?.action as OrderAction) && (
