@@ -84,6 +84,7 @@ export default function ChannelNameAndDetails(
         btnDisabled={btnDisabled}
         onRename={onRename}
         showSaveBtn={true}
+        isUpdating={updateChannelAPIResponse?.isLoading}
       />
     </div>
   );

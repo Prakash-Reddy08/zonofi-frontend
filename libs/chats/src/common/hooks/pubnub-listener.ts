@@ -26,7 +26,11 @@ import {
 } from 'pubnub';
 import { usePubNub } from 'pubnub-react';
 import { useCallback, useEffect, useMemo } from 'react';
-import { getPresignedUrl, updateLastVisitTimetoken } from '../functions';
+import {
+  getPresignedUrl,
+  getTypeFromCustomMetadata,
+  updateLastVisitTimetoken,
+} from '../functions';
 import { useSetMessageStatus } from './set-message-status';
 
 export const usePubnubListener = () => {
@@ -210,6 +214,7 @@ export const usePubnubListener = () => {
         const channelObj: Partial<ChannelDetails> = {
           id: channel,
           ...channelMetadata,
+          type: getTypeFromCustomMetadata(channelMetadata?.type),
         };
 
         dispatch(
