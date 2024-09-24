@@ -55,19 +55,35 @@
 // Fonts
 
 .semi-bold-12 {
-  font-family: 'Segoe-UI-SemiBold';
-  font-size: 12px;
+  font-family: 'Segoe-UI-SemiBold' !important;
+  font-size: 12px !important;
 }
 
 .semi-bold-16 {
-  font-family: 'Segoe-UI-SemiBold';
-  font-size: 16px;
+  font-family: 'Segoe-UI-SemiBold' !important;
+  font-size: 16px !important;
+}
+
+.semi-bold-14 {
+  font-family: 'Segoe-UI-SemiBold' !important;
+  font-size: 14px !important;
 }
 
 .regular-12 {
-  font-family: 'Segoe-UI-SemiBold';
-  font-size: 12px;
+  font-family: 'Segoe-UI-SemiBold' !important;
+  font-size: 12px !important;
 }
+
+.regular-14 {
+  font-family: 'Segoe-UI'  !important;
+  font-size: 14px !important;
+}
+
+.bold-16 {
+  font-family: 'Segoe-UI-Bold' !important;
+  font-size: 16px !important;
+}
+
 
 .footer {
   display: flex;

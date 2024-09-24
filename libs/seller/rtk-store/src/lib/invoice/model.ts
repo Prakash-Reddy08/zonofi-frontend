@@ -711,6 +711,7 @@ export interface InvoiceParsedDataResponse {
   dispatchedThrough: string;
   destination: string;
   lrNo: string;
+  Pincode?:string;
   termsOfDelivery: string;
   paymentStatus: string;
   transactionDate: string;

@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Modal,
   SHARED_SVGS,
@@ -23,6 +23,10 @@ import {
   getThreadTabNavigationValue,
   ChannelTypeEnum,
   getIssueThreads,
+  IssueStatus,
+  ChannelDetails,
+  getCustomerThreads,
+  getGroupThreads,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -63,163 +67,15 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
   const [fetchTeamMember, teamMemberResponse] = useLazyTeamsSearchQuery();
   const loggedInUserType = useGetLoggedInUserType();
   const selectedThreadTabValue = useAppSelector(getThreadTabNavigationValue);
+  const customerThreads = Object.values(useAppSelector(getCustomerThreads));
   const allIssueThreads = Object.values(useAppSelector(getIssueThreads));
-
-  const [assignTeamMembersDrawerOpen, setAsssignTeamMembersDrawerOpen] =
-    React.useState(false);
-
-  const tabItems = React.useMemo(() => {
-    const customerThreadsFilterTabs = [
-      { tabName: 'Status', tabIcon: '' },
-      { tabName: 'Team Members', tabIcon: '' },
-    ];
-    const issueThreadsFilterTabs = [
-      { tabName: 'Transaction Type', tabIcon: '' },
-      { tabName: 'Status', tabIcon: '' },
-      { tabName: 'Customers', tabIcon: '' },
-    ];
-    const groupThreadsFilterTabs = [
-      { tabName: 'Status', tabIcon: '' },
-      { tabName: 'Team Members', tabIcon: '' },
-    ];
-    switch (selectedThreadTabValue) {
-      case ChannelTypeEnum.CUSTOMERTHREAD:
-        return customerThreadsFilterTabs;
-      case ChannelTypeEnum.ISSUETHREAD:
-        return issueThreadsFilterTabs;
-      case ChannelTypeEnum.GROUPTHREAD:
-        return groupThreadsFilterTabs;
-      default:
-        return customerThreadsFilterTabs;
-    }
-  }, [selectedThreadTabValue]);
-
-  const CustomFiltersActiveOptions = React.useMemo(() => {
-    const customerThreadFilters = [tagsList, teamsList];
-    const issueThreadFilters = [transactionTypesList, tagsList, customersList];
-    const groupThreadFilters = [tagsList, teamsList];
-
-    switch (selectedThreadTabValue) {
-      case ChannelTypeEnum.CUSTOMER:
-        return customerThreadFilters[selectedTab];
-      case ChannelTypeEnum.ISSUETHREAD:
-        return issueThreadFilters[selectedTab];
-      case ChannelTypeEnum.GROUPTHREAD:
-        return groupThreadFilters[selectedTab];
-      default:
-        return customerThreadFilters[selectedTab];
-    }
-  }, [selectedTab, selectedThreadTabValue, tagsList, teamsList]);
-
-  React.useEffect(() => {
-    if (allIssueThreads) {
-      let allCustomers = allIssueThreads
-        ?.filter((i) => !isUndefined(i?.customerId))
-        ?.map((i) => {
-          return {
-            id: i?.customerId || '',
-            text: `${i?.companyName} (${i?.customerName})` || '',
-          };
-        });
-
-      const uniqueCustomers = uniqBy(allCustomers, (i) => {
-        return i?.id;
-      });
-
-      setCustomersList(() => {
-        return uniqueCustomers;
-      });
-    }
-  }, [allIssueThreads?.length]);
-
-  React.useEffect(() => {
-    if (allIssueThreads) {
-      let allTransactionTypes = allIssueThreads
-        ?.filter(
-          (i) => !isUndefined(i?.customerId) && !isEmpty(i?.transactionType)
-        )
-        ?.map((i) => {
-          return {
-            id: i?.transactionType || '',
-            text: i?.transactionType || '',
-          };
-        });
-
-      const uniqueTransactionTypes = uniqBy(allTransactionTypes, (i) => {
-        return i?.id;
-      });
-
-      setTransactionTypesList(() => {
-        return uniqueTransactionTypes;
-      });
-    }
-  }, [allIssueThreads?.length]);
-
-  const [trackEventAPI, trackEventAPIResponse] = useTrackEventMutation();
-
-  const wapp_platform_number = getConfigValue('WAPP_PLATFORM_NUMBER');
-  // const invite_url = `${client_base_url}/wa-invite?wa=${encodeURIComponent(
-  //   wapp_platform_number || ''
-  // )}&token=${token}`;
-  const invite_url = `https://api.whatsapp.com/send/?phone=${encodeURIComponent(
-    wapp_platform_number || ''
-  )}&text=hi`;
-
-  const onClick = () => {
-    dispatch(openZoeyDrawer());
-  };
-
-  const filterShowTextWithImage = React.useMemo(() => {
-    if (
-      selectedThreadTabValue === ChannelTypeEnum.ISSUETHREAD &&
-      selectedTab === 2
-    ) {
-      return true;
-    } else if (
-      selectedThreadTabValue !== ChannelTypeEnum.ISSUETHREAD &&
-      selectedTab === 1
-    ) {
-      return true;
-    }
-    return false;
-  }, [selectedTab, selectedThreadTabValue]);
-
-  React.useEffect(() => {
-    fetchTeamMember({
-      key: '',
-      channel: '',
-      invite: userData?.inviteId ?? '',
-    });
-    const tagsData = orderTags.map((x) => ({
-      id: x,
-      text: x === OrderAction.orderToBeApproved ? 'Order To Be Accepted' : x,
-    }));
-    setTagsList(tagsData);
-  }, []);
-
-  React.useEffect(() => {
-    if (teamMemberResponse?.isSuccess) {
-      const data = teamMemberResponse?.data?.map((x) => ({
-        id: x?.id,
-        text: x?.name,
-        avatarName: x?.name?.slice(0, 2),
-        avatarUrl: '',
-        subText: x?.userType ?? '',
-      }));
-      setTeamsList(data);
-    }
-  }, [teamMemberResponse]);
-
-  React.useEffect(() => {
-    if (copied) {
-      setTimeout(() => {
-        setCopied(false);
-      }, 1500);
-    }
-  }, [copied]);
-
-  const [open, setOpen] = React.useState(false);
-  const anchorRef = React.useRef<HTMLButtonElement>(null);
+  const issueThreads = allIssueThreads.filter(
+    (thread) =>
+      thread.issueStatus !== IssueStatus.CLOSED || (thread.unreadCount || 0) > 0
+  );
+  const groupThreads = Object.values(useAppSelector(getGroupThreads));
+  const [open, setOpen] = useState(false);
+  const anchorRef = useRef<HTMLButtonElement>(null);
 
   const handleToggle = () => {
     setOpen((prevOpen) => !prevOpen);
@@ -246,8 +102,208 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
   }
 
   // return focus to the button when we transitioned from !open -> open
-  const prevOpen = React.useRef(open);
-  React.useEffect(() => {
+  const prevOpen = useRef(open);
+
+  const [assignTeamMembersDrawerOpen, setAsssignTeamMembersDrawerOpen] =
+    useState(false);
+
+  const tabItems = useMemo(() => {
+    const customerThreadsFilterTabs = [
+      { tabName: 'Status', tabIcon: '' },
+      { tabName: 'Team Members', tabIcon: '' },
+    ];
+    const issueThreadsFilterTabs = [
+      { tabName: 'Transaction Type', tabIcon: '' },
+      { tabName: 'Status', tabIcon: '' },
+      { tabName: 'Customers', tabIcon: '' },
+    ];
+    const groupThreadsFilterTabs = [
+      { tabName: 'Status', tabIcon: '' },
+      { tabName: 'Team Members', tabIcon: '' },
+    ];
+    switch (selectedThreadTabValue) {
+      case ChannelTypeEnum.CUSTOMERTHREAD:
+        return customerThreadsFilterTabs;
+      case ChannelTypeEnum.ISSUETHREAD:
+        return issueThreadsFilterTabs;
+      case ChannelTypeEnum.GROUPTHREAD:
+        return groupThreadsFilterTabs;
+      default:
+        return customerThreadsFilterTabs;
+    }
+  }, [selectedThreadTabValue]);
+
+  const CustomFiltersActiveOptions = useMemo(() => {
+    const customerThreadFilters = [tagsList, teamsList];
+    const issueThreadFilters = [transactionTypesList, tagsList, customersList];
+    const groupThreadFilters = [tagsList, teamsList];
+
+    switch (selectedThreadTabValue) {
+      case ChannelTypeEnum.CUSTOMER:
+        return customerThreadFilters[selectedTab];
+      case ChannelTypeEnum.ISSUETHREAD:
+        return issueThreadFilters[selectedTab];
+      case ChannelTypeEnum.GROUPTHREAD:
+        return groupThreadFilters[selectedTab];
+      default:
+        return customerThreadFilters[selectedTab];
+    }
+  }, [selectedTab, selectedThreadTabValue, tagsList, teamsList]);
+
+  const [trackEventAPI] = useTrackEventMutation();
+
+  const wapp_platform_number = getConfigValue('WAPP_PLATFORM_NUMBER');
+  // const invite_url = `${client_base_url}/wa-invite?wa=${encodeURIComponent(
+  //   wapp_platform_number || ''
+  // )}&token=${token}`;
+  const invite_url = `https://api.whatsapp.com/send/?phone=${encodeURIComponent(
+    wapp_platform_number || ''
+  )}&text=hi`;
+
+  const onClick = () => {
+    dispatch(openZoeyDrawer());
+  };
+
+  const filterShowTextWithImage = useMemo(() => {
+    if (
+      selectedThreadTabValue === ChannelTypeEnum.ISSUETHREAD &&
+      selectedTab === 2
+    ) {
+      return true;
+    } else if (
+      selectedThreadTabValue !== ChannelTypeEnum.ISSUETHREAD &&
+      selectedTab === 1
+    ) {
+      return true;
+    }
+    return false;
+  }, [selectedTab, selectedThreadTabValue]);
+
+  const threadsData: Partial<Record<ChannelTypeEnum, ChannelDetails[]>> =
+    useMemo(
+      () => ({
+        [ChannelTypeEnum.CUSTOMERTHREAD]: customerThreads,
+        [ChannelTypeEnum.ISSUETHREAD]: issueThreads,
+        [ChannelTypeEnum.GROUPTHREAD]: groupThreads,
+      }),
+      [customerThreads, groupThreads, issueThreads]
+    );
+
+  const activeTabThreads: ChannelDetails[] = useMemo(
+    () =>
+      threadsData?.[selectedThreadTabValue]
+        ?.map((thread) => ({
+          ...thread,
+          hasPriceListEnquiry: thread.hasPriceListEnquiry,
+          action: thread.action,
+        }))
+        ?.sort(
+          (a, b) =>
+            Number(b.latestMessageTimeToken || '0') -
+            Number(a.latestMessageTimeToken || '0')
+        ) || [],
+    [selectedThreadTabValue, threadsData]
+  );
+
+  useEffect(() => {
+    if (activeTabThreads) {
+      const allCustomers = activeTabThreads
+        ?.filter((i) => !isUndefined(i?.customerId))
+        ?.map((i) => {
+          return {
+            id: i?.customerId || '',
+            text: `${i?.companyName} (${i?.customerName})` || '',
+          };
+        });
+
+      const uniqueCustomers = uniqBy(allCustomers, (i) => {
+        return i?.id;
+      });
+
+      setCustomersList(() => {
+        return uniqueCustomers;
+      });
+    }
+  }, [activeTabThreads?.length, selectedThreadTabValue]);
+
+  useEffect(() => {
+    if (activeTabThreads) {
+      const allTransactionTypes = activeTabThreads
+        ?.filter(
+          (i) => !isUndefined(i?.customerId) && !isEmpty(i?.transactionType)
+        )
+        ?.map((i) => {
+          return {
+            id: i?.transactionType || '',
+            text: i?.transactionType || '',
+          };
+        });
+
+      const uniqueTransactionTypes = uniqBy(allTransactionTypes, (i) => {
+        return i?.id;
+      });
+
+      setTransactionTypesList(() => {
+        return uniqueTransactionTypes;
+      });
+    }
+  }, [activeTabThreads?.length, selectedThreadTabValue]);
+
+  useEffect(() => {
+    if (selectedThreadTabValue === ChannelTypeEnum.CUSTOMERTHREAD) {
+      const allTagTypes = activeTabThreads
+        ?.filter((i) => !isUndefined(i?.customerId) && !isEmpty(i?.action))
+        ?.map((i) => {
+          return {
+            id: i?.action || '',
+            text: i?.action || '',
+          };
+        });
+      const uniqueTagTypes = uniqBy(allTagTypes, (i) => {
+        return i?.id;
+      });
+      setTagsList(uniqueTagTypes);
+    } else if (selectedThreadTabValue === ChannelTypeEnum.ISSUETHREAD) {
+      setTagsList([]);
+    } else {
+      const tagsData = orderTags.map((x) => ({
+        id: x,
+        text: x === OrderAction.orderToBeApproved ? 'Order To Be Accepted' : x,
+      }));
+      setTagsList(tagsData);
+    }
+  }, [activeTabThreads?.length, selectedThreadTabValue]);
+
+  useEffect(() => {
+    fetchTeamMember({
+      key: '',
+      channel: '',
+      invite: userData?.inviteId ?? '',
+    });
+  }, []);
+
+  useEffect(() => {
+    if (teamMemberResponse?.isSuccess) {
+      const data = teamMemberResponse?.data?.map((x) => ({
+        id: x?.id,
+        text: x?.name,
+        avatarName: x?.name?.slice(0, 2),
+        avatarUrl: '',
+        subText: x?.userType ?? '',
+      }));
+      setTeamsList(data);
+    }
+  }, [teamMemberResponse]);
+
+  useEffect(() => {
+    if (copied) {
+      setTimeout(() => {
+        setCopied(false);
+      }, 1500);
+    }
+  }, [copied]);
+
+  useEffect(() => {
     if (prevOpen.current === true && open === false) {
       anchorRef.current!.focus();
     }

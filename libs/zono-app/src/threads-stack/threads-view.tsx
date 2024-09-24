@@ -10,6 +10,7 @@ import {
   IssueStatus,
   useAppSelector,
   useGetLoggedInUserType,
+  getUnreadMesssageCount,
 } from '@zonofi/seller-rtk-store';
 import { InviteUserType } from '../types';
 import { colors, globalStyles } from '../styles';
@@ -43,13 +44,29 @@ export const ThreadsView: React.FC<ThreadsViewProps> = ({
 
   const loggedInUser = useGetLoggedInUserType();
   const isDistributor = loggedInUser === InviteUserType.DISTRIBUTOR;
-  const customerThreads = Object.values(useAppSelector(getCustomerThreads));
-  const allIssueThreads = Object.values(useAppSelector(getIssueThreads));
+  const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
+  const customerThreads = Object.values(
+    useAppSelector(getCustomerThreads)
+  )?.map((thread) => ({
+    ...thread,
+    unreadCount: unReadMessagesCount?.[thread.id]?.count || 0,
+  }));
+  const allIssueThreads = Object.values(useAppSelector(getIssueThreads))?.map(
+    (thread) => ({
+      ...thread,
+      unreadCount: unReadMessagesCount?.[thread.id]?.count || 0,
+    })
+  );
   const issueThreads = allIssueThreads.filter(
     (thread) =>
       thread.issueStatus !== IssueStatus.CLOSED || thread.unreadCount > 0
   );
-  const groupThreads = Object.values(useAppSelector(getGroupThreads));
+  const groupThreads = Object.values(useAppSelector(getGroupThreads))?.map(
+    (thread) => ({
+      ...thread,
+      unreadCount: unReadMessagesCount?.[thread.id]?.count || 0,
+    })
+  );
   const threads = useMemo(
     () => [...issueThreads, ...groupThreads],
     [groupThreads, issueThreads]

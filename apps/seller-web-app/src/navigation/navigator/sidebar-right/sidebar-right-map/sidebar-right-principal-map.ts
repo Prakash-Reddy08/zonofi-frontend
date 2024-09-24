@@ -147,6 +147,12 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
       icon: SVGS.Cfa,
       path: PRINCIPAL_COMMERCE_APP_ROUTES.CFA_REPORTS,
     },
+    {
+      displayText: 'Checkins',
+      permissions: [],
+      icon: SVGS.DivisionsTabIcon,
+      path: PRINCIPAL_COMMERCE_APP_ROUTES.SALES_TEAM_CHECKIN_REPORTS,
+    },
     // {
     //   displayText: 'Customer',
     //   permissions: [],
