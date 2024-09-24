@@ -21,6 +21,7 @@ interface ChatHeaderMobileProps extends ChatHeaderProps {
   rightSection?: JSX.Element;
   isShowRightSection?: boolean;
   isIssueThread?: boolean;
+  isCustomerThread?: boolean;
   issueThreadData: {
     channelName: string;
     companyName: string;
@@ -36,6 +37,7 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
   isShowRightSection = false,
   isIssueThread = false,
   issueThreadData,
+  isCustomerThread = false,
 }) => {
   const { channelName, channelMembersCount, locked, type } =
     useGetCurrentChannelData();
@@ -54,7 +56,7 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
             <ChatSVGS.BackIcon />
           </TouchableOpacity>
           <View>
-            <Text style={[chatStyles.fontSemiBold20Primary, styles.title]}>
+            <Text style={[chatStyles.fontSemiBold16Primary, styles.title]}>
               {titleTruncate(startCase(camelCase(title)), 30)}
               {!isIssueThread && locked && <ChatSVGS.Lock />}
             </Text>
@@ -72,7 +74,7 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
         </View>
         <View style={[conversationStyles.flexRowAlCenter, styles.rightSection]}>
           {isShowRightSection && rightSection}
-          {onCheckin && (
+          {isCustomerThread && !isIssueThread && onCheckin && (
             <TouchableOpacity onPress={onCheckin}>
               <ChatSVGS.CheckIn />
             </TouchableOpacity>

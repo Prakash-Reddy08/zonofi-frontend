@@ -28,7 +28,7 @@ export const Conversation: React.FC<ConversationMobileProps> = ({
   onCheckin = false,
 }) => {
   // hook
-  const { hideInput, isApp } = useGetCurrentChannelData();
+  const { hideInput, isApp, isCustomerThread } = useGetCurrentChannelData();
   const {
     channelDetails,
     onUpdateThread,
@@ -74,6 +74,7 @@ export const Conversation: React.FC<ConversationMobileProps> = ({
         isShowRightSection={isIssueThread}
         rightSection={<IssueThreadAction isActive={isThreadActive} />}
         isIssueThread={isIssueThread}
+        isCustomerThread={isCustomerThread}
         issueThreadData={{
           channelName: channelDetails?.channelName || '',
           companyName: channelDetails?.companyName || '',
