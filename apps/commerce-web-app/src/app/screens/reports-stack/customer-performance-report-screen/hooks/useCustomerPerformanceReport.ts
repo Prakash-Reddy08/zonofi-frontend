@@ -1,10 +1,12 @@
 import {
   EpochScreenType,
+  SiftScreenEnum,
   getConfigByTableKey,
   getEpochRangeWithScreen,
   getSearchKey,
   getWorkspaceId,
   useAppSelector,
+  useCustomerPerformanceReportFilterMutation,
   useTopCustomersByOrderValueMutation,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -14,7 +16,7 @@ import {
 import moment from 'moment';
 import { ThemeContext, renderFooterContentItem } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
-import React, { useContext } from 'react';
+import React, { useContext, useEffect } from 'react';
 
 export const useCustomerPerformanceReport = () => {
   const { theme } = useContext(ThemeContext);
@@ -37,6 +39,11 @@ export const useCustomerPerformanceReport = () => {
     customerPerformanceReportEnterAPI,
     customerPerformanceReportEnterAPIResponse,
   ] = useTopCustomersByOrderValueMutation();
+
+  const [
+    customerPerformanceReportFilterAPI,
+    customerPerformanceReportFilterAPIResponse,
+  ] = useCustomerPerformanceReportFilterMutation();
 
   const fetchReport = (type?: string) => {
     const fetchApi =
@@ -285,7 +292,18 @@ export const useCustomerPerformanceReport = () => {
     pincode: '',
   };
 
-  const tableData = reportsData?.length > 0 ? [...reportsData, footerData] : []
+  const tableData = reportsData?.length > 0 ? [...reportsData, footerData] : [];
+
+  useEffect(() => {
+    customerPerformanceReportFilterAPI({
+      body: {
+        startDate: moment(startDate).format('YYYY-MM-DD').toString(),
+        endDate: moment(endDate).format('YYYY-MM-DD').toString(),
+        sellerWorkspaceId: workspaceId,
+      },
+      filterScreen: SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS,
+    });
+  }, []);
 
   return {
     lastUpdatedAt,
