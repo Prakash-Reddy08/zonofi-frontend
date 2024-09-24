@@ -44,6 +44,7 @@ import {
   SalesLeaderboardReportScreen,
   InvoiceReportScreen,
   SalesTeamCheckinReportScreen,
+  PaymentReportScreen,
 } from '../../screens';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -163,13 +164,25 @@ export const AppNavigator = () => {
       )}
 
       {useRoutes(
-        [PRINCIPAL_COMMERCE_APP_ROUTES.SALES_TEAM_CHECKIN_REPORTS].map((path) => ({
+        [PRINCIPAL_COMMERCE_APP_ROUTES.PAYMENT_REPORTS].map((path) => ({
           path,
           element: permissionWrapper(
             CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
-            SalesTeamCheckinReportScreen
+            PaymentReportScreen
           ),
         }))
+      )}
+
+      {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.SALES_TEAM_CHECKIN_REPORTS].map(
+          (path) => ({
+            path,
+            element: permissionWrapper(
+              CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
+              SalesTeamCheckinReportScreen
+            ),
+          })
+        )
       )}
 
       {useRoutes(

@@ -133,6 +133,12 @@ export const sidebarRightCFAMap: SidebarRightMap = {
       path: PRINCIPAL_COMMERCE_APP_ROUTES.INVOICE_REPORTS,
     },
     {
+      displayText: 'Payment Report',
+      permissions: [],
+      icon: SVGS.PaymentsNavIcon,
+      path: PRINCIPAL_COMMERCE_APP_ROUTES.PAYMENT_REPORTS,
+    },
+    {
       displayText: 'Supply Tracker',
       permissions: [],
       icon: SVGS.Cfa,

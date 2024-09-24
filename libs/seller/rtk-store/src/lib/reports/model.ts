@@ -216,7 +216,6 @@ export interface ProductsByQuantitySoldResponse {
   startRecord: number;
   endRecord: number;
   updatedAt: string;
-
 }
 
 export interface ProductsByQuantitySoldResponseData {
@@ -382,7 +381,7 @@ export interface CustomerCfaReportRequest {
     cfaIds?: string[];
     customerIds?: string[];
     slot?: string;
-  }
+  };
   searchKey?: string;
   dispatchFilters?: boolean;
 }
@@ -811,11 +810,53 @@ export interface salesTeamCheckinReportRequest {
   pageNo: number;
   searchKey?: string;
   orderBy: {
-      column: string;
-      order: string;
+    column: string;
+    order: string;
   }[];
   filters: {
-      customerIds?: string[];
-      teamMemberIds?: string[];
+    customerIds?: string[];
+    teamMemberIds?: string[];
   }[];
+}
+
+export interface PaymentsReportRequest {
+  startDate: string;
+  endDate: string;
+  pageNo: number;
+  pageSize: number;
+  sellerWorkspaceId: string;
+  searchKey?: string;
+  orderBy: {
+    column: string;
+    order: string;
+  }[];
+  filters?: {
+    customerName?: string[];
+    paymentStatus?: string[];
+    orderNumber?: string[];
+  };
+}
+
+export interface PaymentsReport {
+  sNo: number;
+  transactionDate: string;
+  referenceNumber: string;
+  bankTransactionId: string;
+  paymentMode: string;
+  transactionType: string;
+  transactionValue: string;
+  status: string;
+  collectedBy: null;
+  customerName: string;
+  invoiceNumber: string;
+  orderNumber: string;
+}
+export interface PaymentsReportResponse {
+  data: PaymentsReport[];
+  totalPayments: string;
+  totalTransactionsValue: string;
+  startRecord: number;
+  endRecord: number;
+  totalRecords: number;
+  lastUpdatedAt: string;
 }

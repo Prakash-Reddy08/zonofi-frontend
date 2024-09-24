@@ -48,7 +48,6 @@ export const OrderDetailsReportScreen: React.FC<
     showSearchCard,
     reportData,
     isReportFetching,
-
     filters,
     tableData,
     sortBy,

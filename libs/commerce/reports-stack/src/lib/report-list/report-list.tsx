@@ -13,7 +13,7 @@ import { ColumnConfig } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
 import moment from 'moment';
 import { isNaN } from 'lodash';
-import { InvoiceStatusTags } from '@zonofi/commerce-common';
+import { InvoiceStatusTags, PaymentStatusTags } from '@zonofi/commerce-common';
 import _ from 'lodash';
 
 interface ReportListProps {
@@ -228,7 +228,7 @@ export const ReportList: React.FC<ReportListProps> = ({
             )
           : item?.totalValue
         : '-',
-      invoiceNumber: item?.docNumber,
+      invoiceNumber: item?.docNumber ?? item?.nvoiceNumber ?? '-',
       status:
         item?.status && !_.isEmpty(item?.status) ? (
           <InvoiceStatusTags invoiceStatus={item?.status} />
@@ -260,9 +260,27 @@ export const ReportList: React.FC<ReportListProps> = ({
       amountPaid: item?.amountPaid
         ? getFormattedAmount(Number(item?.amountPaid) / 100)
         : '-',
-      checkInDate: item?.checkInDate ?? '-',
+      checkInDate:
+        item?.checkInDate && !_.isEmpty(item?.transactionDate)
+          ? moment(item?.transactionDate)
+          : '',
       paymentCollectedValue: item?.paymentCollectedValue ?? '-',
-      
+      trasactionDate:
+        item?.transactionDate && !_.isEmpty(item?.transactionDate)
+          ? moment(item?.transactionDate).format('Do MMM, YYYY')
+          : '',
+      referenceNumber: item?.referenceNumber ?? '-',
+      bankTransactionID: item?.bankTransactionId ?? '-',
+      paymentMode: item?.paymentMode ?? '-',
+      transactionType: item?.transactionType ?? '-',
+      transactionValue: item?.transactionValue ?? '-',
+      paymentStatus:
+        typeof item?.status === 'string' ? (
+          <PaymentStatusTags paymentStatus={item?.status} />
+        ) : (
+          _.isEmpty(item?.status) ? item?.status : '' 
+        ),
+      collectedBy: item?.collectedBy ?? '-',
       style: {
         ...(item?.isFooter ? { backgroundColor: '#e5f5fc' } : {}),
       },
