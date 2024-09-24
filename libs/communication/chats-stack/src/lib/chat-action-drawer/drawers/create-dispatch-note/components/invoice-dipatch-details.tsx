@@ -55,6 +55,13 @@ const InvoiceDispatchDetails = (props: DispatchDetailsProps) => {
   //   setshowDispathDetails(isDispatchDetailsDisplay);
   // }, [dispatchNoteData]);
 
+  useEffect(() => {
+    const { totalBox, dispatchDate, awbLrDocketNumber,totalWeight } = dispatchNoteData;
+    if (totalBox || dispatchDate || awbLrDocketNumber || totalWeight) {
+      setshowDispathDetails(true);
+    }
+  }, [dispatchNoteData]);
+
   return (
     <div className="dispatch-note-from" style={{ marginTop: '16px' }}>
       {props.actionStatus ? (

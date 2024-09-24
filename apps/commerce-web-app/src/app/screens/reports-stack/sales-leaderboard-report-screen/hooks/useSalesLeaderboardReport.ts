@@ -1,6 +1,8 @@
 import { getFormattedAmount } from '@zonofi/common';
 import {
+  EpochScreenType,
   getConfigByTableKey,
+  getEpochRangeWithScreen,
   getWorkspaceId,
   useAppSelector,
   useLazyGetChannelMembersSentInviteQuery,
@@ -17,6 +19,9 @@ import _ from 'lodash';
 
 export const useSalesLeaderboardReport = () => {
   const { theme } = useContext(ThemeContext);
+  const { startDate, endDate } = useAppSelector(
+    getEpochRangeWithScreen(EpochScreenType.REPORT)
+  );
   const workspaceId = useAppSelector(getWorkspaceId);
   const reportColumnConfig = useAppSelector(
     getConfigByTableKey('salesLeaderboardReport')
@@ -37,12 +42,8 @@ export const useSalesLeaderboardReport = () => {
 
   const fetchReport = (type?: string) => {
     const payload = {
-      startDate: moment(dateSelectionRange?.startDate)
-        .format('YYYY-MM-DD')
-        .toString(),
-      endDate: moment(dateSelectionRange?.endDate)
-        .format('YYYY-MM-DD')
-        .toString(),
+      startDate: moment(startDate).format('YYYY-MM-DD').toString(),
+      endDate: moment(endDate).format('YYYY-MM-DD').toString(),
       sellerWorkspaceId: workspaceId,
       pageSize: pageSize,
       pageNo: pageNo,
@@ -66,8 +67,6 @@ export const useSalesLeaderboardReport = () => {
   };
 
   const {
-    dateSelectionRange,
-    setDateSelectionRange,
     showSearchedResults,
     showSearchCard,
     renderSearchCard,
@@ -75,8 +74,7 @@ export const useSalesLeaderboardReport = () => {
     pageSize,
     onSelectPage,
     setPageNo,
-    openCalender,
-    setOpenCalender,
+
     sortBy,
     setSortBy,
     sortDirection,
@@ -272,10 +270,8 @@ export const useSalesLeaderboardReport = () => {
   };
 
   return {
-    dateSelectionRange,
     lastUpdatedAt,
     summaryData,
-    setDateSelectionRange,
     showSearchedResults,
     onEnterPagination,
     pagination,

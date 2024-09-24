@@ -1,5 +1,5 @@
 import {
-  CFAReportsDateSelectionOptionsArray,
+  ReportsDateDefaultOptionsArray,
   DateFilter,
   ThemeContext,
 } from '@zonofi/shared';
@@ -25,7 +25,7 @@ export const WeekList: React.FC<WeekListProps> = ({
   setOpenWeekList,
 }) => {
   const { theme } = useContext(ThemeContext);
-  const weekObj = CFAReportsDateSelectionOptionsArray;
+  const weekObj = ReportsDateDefaultOptionsArray;
   return (
     <div className="option">
       {weekObj.map((item) => (

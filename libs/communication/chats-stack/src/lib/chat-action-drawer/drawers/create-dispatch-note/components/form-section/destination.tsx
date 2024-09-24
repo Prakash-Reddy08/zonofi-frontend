@@ -54,6 +54,13 @@ const Destination = (props: DestinationProps) => {
       onChange('pincode', pincode);
     }
   }, [pincode]);
+
+  useEffect(() => {
+    const { city, pincode, fullAddress } = dispatchNoteData;
+    if (city || pincode || fullAddress) {
+      setDestination(true);
+    }
+  }, [dispatchNoteData]);
   return (
     <div className="dispatch-note-from">
       <div className="dispatch-note-switch-title">
