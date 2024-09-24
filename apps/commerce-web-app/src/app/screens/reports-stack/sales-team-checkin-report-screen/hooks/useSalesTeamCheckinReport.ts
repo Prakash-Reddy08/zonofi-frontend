@@ -5,7 +5,7 @@ import {
   useAppSelector,
   useSalesTeamCheckinReportMutation,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, colors } from '@zonofi/shared';
+import { ThemeContext, colors, renderFooterContentItem } from '@zonofi/shared';
 import {
   reportSummaryCurrencyValue,
   useReportCore,
@@ -90,7 +90,7 @@ export const useSalesTeamCheckinReport = () => {
     isSearchShow,
     handleKeyEnter,
     searchText,
-  } = useReportCore({ fetchReport, sortBy_: 'visiteddate' });
+  } = useReportCore({ fetchReport, initialSortValue: 'visiteddate' });
 
   const reportData = {
     reportSearchData: salesTeamCheckinReportSearchResponse?.data?.data,
@@ -139,39 +139,32 @@ export const useSalesTeamCheckinReport = () => {
   const summaryFooterData = [
     {
       title: 'Total Number of Orders',
-      value: Number(salesTeamCheckinReportResponse?.data?.totalOrders) ?? 0,
+      value: salesTeamCheckinReportResponse?.data?.totalOrders ?? 0,
     },
     {
       title: 'Total Number of Payments',
-      value: Number(salesTeamCheckinReportResponse?.data?.totalPayments) ?? 0,
+      value: salesTeamCheckinReportResponse?.data?.totalPayments ?? 0,
     },
     {
       title: 'Total Payments Collected',
-      value:
-        Number(salesTeamCheckinReportResponse?.data?.totalPaymentCollected) ??
-        0,
+      value: salesTeamCheckinReportResponse?.data?.totalPaymentCollected ?? 0,
     },
     {
       title: 'By UPI',
       value:
-        Number(
-          salesTeamCheckinReportResponse?.data?.totalPaymentCollectedByUpi
-        ) ?? 0,
+        salesTeamCheckinReportResponse?.data?.totalPaymentCollectedByUpi ?? 0,
       color: colors.middleGreen.color,
     },
     {
       title: 'By Cash',
       value:
-        Number(
-          salesTeamCheckinReportResponse?.data?.totalPaymentCollectedByCash
-        ) ?? 0,
+        salesTeamCheckinReportResponse?.data?.totalPaymentCollectedByCash ?? 0,
     },
     {
       title: 'By Cheque',
       value:
-        Number(
-          salesTeamCheckinReportResponse?.data?.totalPaymentCollectedByCheque
-        ) ?? 0,
+        salesTeamCheckinReportResponse?.data?.totalPaymentCollectedByCheque ??
+        0,
     },
   ];
 
@@ -197,6 +190,93 @@ export const useSalesTeamCheckinReport = () => {
     isDataLoading: salesTeamCheckinReportResponse?.isLoading,
   };
 
+  const footerData = {
+    isFooter: true,
+    updatedAt: '',
+    checkInDate: '',
+    salesTeamMemberId: '',
+    salesPersonsName: '',
+    customerName: renderFooterContentItem(
+      {
+        title: 'Total Customers',
+        value: salesTeamCheckinReportResponse?.data?.totalCustomers ?? 0,
+      },
+      theme,
+      false,
+      -30
+    ),
+    checkins: '',
+    noOfOrders: renderFooterContentItem(
+      {
+        title: 'Total Orders',
+        value: salesTeamCheckinReportResponse?.data?.totalOrders ?? 0,
+      },
+      theme,
+      false,
+      -30
+    ),
+    paymentCollectedValue: renderFooterContentItem(
+      {
+        title: 'Total Payments Collected Value',
+        value:
+          getFormattedAmount(
+            salesTeamCheckinReportResponse?.data?.totalPaymentCollectedValue
+              ? Number(
+                  salesTeamCheckinReportResponse?.data
+                    ?.totalPaymentCollectedValue
+                ) / 100
+              : 0
+          ) ?? 0,
+      },
+      theme,
+      false,
+      -30
+    ),
+    paymentCollected: renderFooterContentItem(
+      {
+        title: 'Total Payments Collected',
+        value: salesTeamCheckinReportResponse?.data?.totalPaymentCollected ?? 0,
+      },
+      theme,
+      false,
+      -30
+    ),
+    paymentCollectedByUpi: renderFooterContentItem(
+      {
+        title: 'Total Payment collected by UPI',
+        value:
+          salesTeamCheckinReportResponse?.data?.totalPaymentCollectedByUpi ?? 0,
+      },
+      theme,
+      false,
+      -30
+    ),
+    paymentCollectedByCash: renderFooterContentItem(
+      {
+        title: 'Total Payment collected by Cash',
+        value:
+          salesTeamCheckinReportResponse?.data?.totalPaymentCollectedByCash ??
+          0,
+      },
+      theme,
+      false,
+      -30
+    ),
+    paymentCollectedByCheque: renderFooterContentItem(
+      {
+        title: 'Total Payment collected by Cheque',
+        value:
+          salesTeamCheckinReportResponse?.data?.totalPaymentCollectedByCheque ??
+          0,
+      },
+      theme,
+      false,
+      -30
+    ),
+  };
+
+  const tableData_ = tableData?.length > 0 ? [...tableData, footerData] : [];
+
   return {
     dateSelectionRange,
     lastUpdatedAt,
@@ -216,7 +296,7 @@ export const useSalesTeamCheckinReport = () => {
     isReportFetching,
     openCalender,
     setOpenCalender,
-    tableData,
+    tableData: tableData_,
     sortBy,
     setSortBy,
     sortDirection,

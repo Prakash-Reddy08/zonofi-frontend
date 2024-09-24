@@ -68,7 +68,6 @@ export const SalesTeamCheckinReportScreen: React.FC<
     setToastMsg,
     toastMsg,
     reportColumnConfig,
-    summaryFooterData,
   } =  useSalesTeamCheckinReport();
 
   return (
@@ -181,10 +180,6 @@ export const SalesTeamCheckinReportScreen: React.FC<
             />
           )}
         </div>
-        {tableData && tableData?.length > 0 && (
-          <CustomScrollFooter content={summaryFooterData} />
-        )}
-
         <SchedulerDrawer
           setDrawerOpen={setDrawerOpen}
           drawerOpen={drawerOpen}
