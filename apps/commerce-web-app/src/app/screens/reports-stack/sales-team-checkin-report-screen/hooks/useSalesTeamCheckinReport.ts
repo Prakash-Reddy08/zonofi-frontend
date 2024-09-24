@@ -18,6 +18,9 @@ import _ from 'lodash';
 
 export const useSalesTeamCheckinReport = () => {
   const { theme } = useContext(ThemeContext);
+  const { startDate, endDate } = useAppSelector(
+    getEpochRangeWithScreen(EpochScreenType.REPORT)
+  );
   const workspaceId = useAppSelector(getWorkspaceId);
   const reportColumnConfig = useAppSelector(
     getConfigByTableKey('salesTeamCheckInReport')
