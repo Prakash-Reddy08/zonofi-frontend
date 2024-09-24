@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
   InputText,
   mobileNumberValidateWhileTyping,
@@ -100,6 +100,14 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
       onChange('driverPhoneNumber', value);
     }
   };
+
+  useEffect(() => {
+    const { transporterName, vehicleNumber, driverName, driverPhoneNumber } =
+      dispatchNoteData;
+    if (transporterName || vehicleNumber || driverName || driverPhoneNumber) {
+      setTransporterVehicleDetails(true);
+    }
+  }, [dispatchNoteData]);
 
   return (
     <div className="dispatch-note-from">
