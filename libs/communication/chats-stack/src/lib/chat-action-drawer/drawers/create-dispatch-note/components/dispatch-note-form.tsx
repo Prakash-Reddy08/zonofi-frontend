@@ -30,6 +30,10 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
   const [buttonDisabled, setButtonDisabled] = useState(false);
   const [uploadDocument] = useUploadWorkspaceDocumentsMutation();
 
+  const getSkeleton = () => {
+    return <Skeleton animation="wave" height={'44px'} />;
+  };
+
   useEffect(() => {
     setButtonDisabled(
       dispatchNoteData?.awbLrDocketNumber?.trim() === '' ||
@@ -66,7 +70,7 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
 
   const getDispatchNoteEnum = () => {
     switch (dispatchNoteData?.selectedDocType) {
-      case "CourierReceipt":
+      case 'CourierReceipt':
         return DispatchNoteEnum.COURIER_RECEIPT;
       case 'LorryReceipt':
         return DispatchNoteEnum.LORRY_RECEIPT;
@@ -92,11 +96,6 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
           entityId: createDispatchNoteRes?.data[0]?.id,
         })
           .then((res: any) => {
-            console.log('uploadDocument response:', res);
-            // await UploadToS3(res?.data?.presignedUrl, {
-            //   uri: dispatchNoteData.uri,
-            //   type: dispatchNoteData.selectedFileType,
-            // });
             try {
               UploadToS3(res?.data?.presignedUrl, {
                 uri: dispatchNoteData.uri?.toString(),
@@ -123,22 +122,22 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
     <div className="dispatch-note-from-button">
       <DispatchDetails {...props} />
       {dispatchNoteData.isFileUploading ? (
-        <Skeleton animation="wave" height={'44px'} />
+        getSkeleton()
       ) : (
         <TransporterVehicleDetails {...props} />
       )}
       {dispatchNoteData.isFileUploading ? (
-        <Skeleton animation="wave" height={'44px'} />
+        getSkeleton()
       ) : (
         <Destination {...props} />
       )}
       {dispatchNoteData.isFileUploading ? (
-        <Skeleton animation="wave" height={'44px'} />
+        getSkeleton()
       ) : (
         <TermsOfDelivery {...props} />
       )}
       {dispatchNoteData.isFileUploading ? (
-        <Skeleton animation="wave" height={'44px'} />
+        getSkeleton()
       ) : (
         <Reference {...props} />
       )}
