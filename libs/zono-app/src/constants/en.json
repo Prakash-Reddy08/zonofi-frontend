@@ -968,5 +968,6 @@
   "X_THREADS": "X threads",
   "ISSUE_CLOSED": "Issues Closed",
   "CUSTOMER_PROFILE": "Customer Profile",
-  "CHECKIN_LIST": "Check-in List"
+  "CHECKIN_LIST": "Check-in List",
+  "NO_THREADS_FOUND": "No Thread Found!"
 }

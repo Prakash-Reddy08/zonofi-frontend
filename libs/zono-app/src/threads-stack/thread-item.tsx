@@ -25,7 +25,8 @@ import { ActivityIndicator, Pressable, View } from 'react-native';
 import { camelCase, startCase } from 'lodash';
 import { displayDateTime, hash, titleTruncate } from '@zonofi/common';
 import { Text } from '../common';
-import { IssueStatus, useGetChannelDetails } from '@zonofi/chats-native';
+import { IssueStatus } from '@zonofi/chats-native';
+import { useGetChannelDetails } from '@zonofi/chats-common';
 
 interface ThreadItemProps {
   data: ChannelDetails;
