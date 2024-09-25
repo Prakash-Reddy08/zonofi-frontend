@@ -1,0 +1,37 @@
+.accordion-container {
+  display: flex;
+  flex-direction: column;
+  height: auto;
+  .accordion-list {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: wrap;
+  }
+}
+
+.accordion-group {
+  width: 100%;
+}
+
+.accordion-item {
+  width: 100%;
+}
+
+.accordion-title {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.accordion-title-content {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.accordion-content {
+  padding: 10px;
+  transition: height 0.3s ease;
+}

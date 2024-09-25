@@ -46,7 +46,7 @@ import {
     colors,
     textInputValidate,
 } from '@zonofi/shared';
-import { SmartFilterAccordion } from '../smart-filter-accordian/smart-filter-accordian';
+import { OrderSmartFilterAccordion } from '../smart-filter-accordian/order-smart-filter-accordian';
 import { Button } from '../button/button';
 import { SmartFilterSearchBar } from '../smart-filter-search-bar/smart-filter-search-bar';
 import { SmartFilterCheckListItem } from '../smart-filter-check-list-item/smart-filter-check-list-item';
@@ -979,19 +979,13 @@ export const OrderSmartFilter: React.FC<SmartFilterProps> = ({
     const ref = useRef() as any;
 
     return (
-        <TouchableOpacity activeOpacity={1}>
+        <button className='order_filtericon' onMouseDown={(e) => e.preventDefault()} >
             <Popup
                 ref={ref}
                 trigger={
-                    <View
-                        style={[
-                            styles.filterButton,
-                            highlight
-                                ? theme.filterButton.selected
-                                : baseColor
-                                    ? { backgroundColor: baseColor, borderColor: baseColor }
-                                    : theme.filterButton.unselected,
-                        ]}
+                    <div
+                        className={`filter-button ${highlight ? 'filter-button-selected' : 'filter-button-unselected'
+                            }`}
                     >
                         {icon ?? (
                             <CustomSvg
@@ -1003,7 +997,7 @@ export const OrderSmartFilter: React.FC<SmartFilterProps> = ({
                                 }}
                             />
                         )}
-                    </View>
+                    </div>
                 }
                 on={['click']}
                 position={['bottom left', 'bottom right']}
@@ -1025,52 +1019,13 @@ export const OrderSmartFilter: React.FC<SmartFilterProps> = ({
                     boxShadow: '0px 2px 4px #00000014',
                 }}
             >
-                <View
-                    style={[
-                        styles.container,
-                        {
-                            backgroundColor: theme.enableEdit
-                                ? 'rgb(52, 53, 62)'
-                                : theme.primary,
-                            borderColor: theme.enableEdit ? 'transparent' : '#C9CCD680',
-                        },
-                    ]}
-                >
+                <div className={`container_sec ${theme.enableEdit ? 'container-edit' : 'container-primary'}`} >
                     {!_.isEmpty(storeFilterInputs?.booleanInputItem) &&
                         getBooleanInputItem()}
                     <div className='filter_heading'>
-                        <h3 className='zono-font-bold'
-                        // style={[
-                        //     styles.semiBoldText,
-                        //     {
-                        //         fontSize: 14,
-                        //         color: theme.text.primary,
-                        //         fontFamily: theme.fontConfig.bold.fontFamily,
-                        //     },
-                        // ]}
-                        >
+                        <h3 className='zono-font-bold'>
                             FILTERS
                         </h3>
-                        {/* <TouchableOpacity
-                            disabled={Object.keys(appliedFilters)?.length === 0}
-                            onPress={() => {
-                                dispatch(clearAppliedFilter());
-                                ref?.current?.close();
-                            }}
-                        >
-                            <Text
-                                style={{
-                                    fontSize: 14,
-                                    fontFamily: theme.fontConfig.bold.fontFamily,
-                                    color:
-                                        Object.keys(appliedFilters)?.length > 0
-                                            ? theme.filter.tick
-                                            : theme.addToCart.backGround,
-                                }}
-                            >
-                                Clear Filter
-                            </Text>
-                        </TouchableOpacity> */}
                         <button className='zono-font-bold'
                             disabled={Object.keys(appliedFilters)?.length === 0}
                             onClick={() => {
@@ -1078,59 +1033,32 @@ export const OrderSmartFilter: React.FC<SmartFilterProps> = ({
                                 ref?.current?.close();
                             }}
                             style={{
-                                // fontSize: 14,
-                                // fontFamily: theme.fontConfig.bold.fontFamily,
                                 color:
                                     Object.keys(appliedFilters)?.length > 0
                                         ? theme.filter.tick
                                         : theme.addToCart.backGround,
-                                // backgroundColor: 'transparent',
-                                // border: 'none',
-                                // cursor: Object.keys(appliedFilters)?.length > 0 ? 'pointer' : 'not-allowed',
                             }}
                         >
                             Clear Filter
                         </button>
                     </div>
-                    <ScrollView
-                        ref={scrollViewRef}
-                        showsVerticalScrollIndicator={true}
-                        style={{
-                            height: 'auto',
-                            maxHeight: 450,
-                            paddingTop: 10,
-                            flexDirection: 'column',
-                        }}
-                    >
-                        <SmartFilterAccordion list={accordionList()} />
-                    </ScrollView>
-                    <View
-                        style={{
-                            paddingHorizontal: 8,
-                            paddingTop: 15,
-                            justifyContent: 'center',
-                        }}
-                    >
-                        <Button
-                            variant="gradient"
-                            gradientColors={Object.values(theme.gradientButton)}
-                            text={'Apply Filter'}
-                            style={styles.button}
-                            textStyle={[
-                                styles.buttonText,
-                                {
-                                    fontFamily: theme.fontConfig.semiBold.fontFamily,
-                                },
-                            ]}
-                            onPress={() => {
+                    <div className='filter_body_sec' ref={scrollViewRef}>
+                        {/* <SmartFilterAccordion list={accordionList()} /> */}
+                        <OrderSmartFilterAccordion list={accordionList()} />
+                    </div>
+                    <div className='filter_btn_sec'>
+                        <button className='zono-font-semiBold'
+                            onClick={() => {
                                 dispatch(updateAppliedFilters());
                                 ref?.current?.close();
                             }}
-                        />
-                    </View>
-                </View>
+                        >
+                            Apply Filter
+                        </button>
+                    </div>
+                </div>
             </Popup>
-        </TouchableOpacity>
+        </button>
     );
 };
 

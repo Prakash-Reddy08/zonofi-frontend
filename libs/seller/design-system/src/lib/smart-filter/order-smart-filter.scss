@@ -1,23 +1,111 @@
+.container_sec {
+  border-radius: 6px;
+  border-width: 1px;
+  width: 380px;
+  border-style: solid;
+  border-color: #0000000a;
+  box-shadow: rgba(0, 0, 0, 0.04) 0px 0px 20px;
+  padding: 10px;
+  padding-bottom: 12px;
+}
+.container-edit {
+  background-color: rgb(52, 53, 62);
+  border-color: transparent;
+}
+/* Styles when editing is disabled */
+.container-primary {
+  background-color: var(--white-primaryColor);
+  border-color: #c9ccd680;
+}
+
 .filter_heading {
   flex-direction: row;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  padding-left: 8px;
+  padding-right: 8px;
+
   h3 {
     font-size: 14px;
     color: var(--primary-eerieBlack-teritiary);
     padding: 0;
     margin: 0;
+    letter-spacing: 1px;
   }
   button {
     background-color: transparent;
     border: none;
     font-size: 14px;
     cursor: pointer;
+    padding: 0;
   }
 
   button:disabled {
     cursor: not-allowed;
     opacity: 0.5;
+  }
+}
+.filter_body_sec {
+  height: auto;
+  max-height: 450px;
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+.filter_btn_sec {
+  padding: 15px 8px 0 8px;
+  display: flex;
+  justify-content: center;
+  button {
+    height: 35px;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    background-image: linear-gradient(
+      1.5708rad,
+      rgb(52, 167, 232),
+      rgb(119, 196, 240)
+    );
+    width: 100%;
+    color: #fff;
+    font-size: 14px;
+  }
+}
+
+.order_filtericon {
+  background-color: transparent;
+  border: none;
+  cursor: pointer;
+  outline: none;
+  padding: 0;
+  margin: 0;
+  transition-duration: 0.25s;
+
+  .filter-button {
+    padding: 0px;
+    border-width: 1px;
+    border-style: solid;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .filter-button-selected {
+    background-color: var(
+      --selected-bg-primary,
+      #fff
+    ); /* Fallback if --selected-bg isn't provided */
+    border-color: var(--selected-border-color, #fff); /* Same as background */
+  }
+  .filter-button-unselected {
+    background-color: var(
+      --unselected-bg,
+      #fff
+    ); /* Default background for unselected */
+    border-color: var(--unselected-bg, #fff); /* Default border */
   }
 }
