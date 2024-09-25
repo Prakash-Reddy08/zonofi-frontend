@@ -189,7 +189,7 @@ const SelectInvoice = (props: SelecteOrderProps) => {
                       color: '#808285',
                     }}
                   >
-                    Order Value: {item.orderValue}
+                    Invoice Value: {item.orderValue}
                   </span>
                 </div>
               </div>
