@@ -1,6 +1,5 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import {
-  DateSelectionRange,
   ListInputItemOptions,
   getPrincipalWorkspaceDetails,
   getSelectedFilterIds,
@@ -11,48 +10,35 @@ import {
   getAppliedFilters,
   useSalesLeaderboardReportDownloadMutation,
   useCustomerPerformanceReportDownloadMutation,
+  useProductPerformanceReportDownloadMutation,
+  getEpochRangeWithScreen,
+  EpochScreenType,
 } from '@zonofi/seller-rtk-store';
-import {
-  CFAReportsDateSelectionOptionsArray,
-  DateFilter,
-} from '@zonofi/shared';
 import moment from 'moment';
 import { ReportType } from '../../model';
 
 interface IReportDownloadHookProps {
   reportType: ReportType;
-  dateSelectionRange: DateSelectionRange;
   sortBy?: string;
   sortDirection?: string;
   pageSize?: number;
 }
+
 interface ReportDownloadHookReturnInterface {
-  popup: boolean;
-  setPopup: React.Dispatch<React.SetStateAction<boolean>>;
-  onOpenWeekDropDown: () => void;
-  onOpenWeekList: (data: SelectedDate) => void;
   getFetchDownloadApi: () => void;
-  popupRef: any;
-  openWeekList: boolean;
-  setOpenWeekList: React.Dispatch<React.SetStateAction<boolean>>;
-  selectedDate: SelectedDate;
   isDownloading: boolean;
 }
 
-interface SelectedDate {
-  label: DateFilter;
-  dateTime: {
-    startDate: Date;
-    endDate: Date;
-  };
-}
+export function useReportDownloadHook({
+  reportType,
+  sortBy,
+  sortDirection,
+  pageSize,
+}: IReportDownloadHookProps): ReportDownloadHookReturnInterface {
+  const { startDate, endDate } = useAppSelector(
+    getEpochRangeWithScreen(EpochScreenType.REPORT)
+  );
 
-export function useReportDownloadHook(
-  props: IReportDownloadHookProps
-): ReportDownloadHookReturnInterface {
-  const { reportType, dateSelectionRange, sortBy, sortDirection, pageSize } =
-    props;
-  const [openWeekList, setOpenWeekList] = useState(false);
   const loggedInUserType = useGetLoggedInUserType();
   const sellerWorkspaceId = useAppSelector(
     getPrincipalWorkspaceDetails
@@ -60,12 +46,6 @@ export function useReportDownloadHook(
   const appliedFilters = useAppSelector(getAppliedFilters);
   const getSelectedIds = (key: string) =>
     getSelectedFilterIds(appliedFilters, key);
-  const popupRef = useRef() as any;
-  const [popup, setPopup] = useState(false);
-
-  const [selectedDate, setSelectedDate] = useState<SelectedDate>(
-    CFAReportsDateSelectionOptionsArray?.[3]
-  );
 
   const [downloadCfaReports, downloadCfaReportsResponse] =
     useDownloadCfaReportsMutation();
@@ -79,16 +59,18 @@ export function useReportDownloadHook(
     customerPerformanceReportDownload,
     customerPerformanceReportDownloadResponse,
   ] = useCustomerPerformanceReportDownloadMutation();
+  const [
+    productPerformanceReportDownload,
+    productPerformanceReportDownloadResponse,
+  ] = useProductPerformanceReportDownloadMutation();
 
   const downlaodCsv = (data: string, fileName: string) => {
     const blob = new Blob([data], {
       type: 'text/csv',
     });
-    const filename = `${fileName}_report_from_${moment(
-      dateSelectionRange.dateSelectionRange.startDate
-    ).format('DD-MM-YYYY')}_to_${moment(
-      dateSelectionRange.dateSelectionRange.endDate
-    ).format('DD-MM-YYYY')}.csv`;
+    const filename = `${fileName}_report_from_${moment(startDate).format(
+      'DD-MM-YYYY'
+    )}_to_${moment(endDate).format('DD-MM-YYYY')}.csv`;
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
@@ -103,10 +85,8 @@ export function useReportDownloadHook(
     link.href = url;
     link.setAttribute(
       'download',
-      `${name}_from_${moment(
-        dateSelectionRange.dateSelectionRange.startDate
-      ).format('DD-MM-YYYY')}_to_${moment(
-        dateSelectionRange.dateSelectionRange.endDate
+      `${name}_from_${moment(startDate).format('DD-MM-YYYY')}_to_${moment(
+        endDate
       ).format('DD-MM-YYYY')}.pdf`
     );
     document.body.appendChild(link);
@@ -156,14 +136,22 @@ export function useReportDownloadHook(
     }
   }, [customerPerformanceReportDownloadResponse]);
 
+  useEffect(() => {
+    if (
+      productPerformanceReportDownloadResponse?.data &&
+      productPerformanceReportDownloadResponse?.isSuccess
+    ) {
+      downloadPdf(
+        productPerformanceReportDownloadResponse?.data,
+        'product_performance_report'
+      );
+    }
+  }, [productPerformanceReportDownloadResponse]);
+
   const getFetchDownloadApi = () => {
     const commomParams = {
-      startDate: moment(dateSelectionRange?.dateSelectionRange?.startDate)
-        .format('YYYY-MM-DD')
-        .toString(),
-      endDate: moment(dateSelectionRange?.dateSelectionRange?.endDate)
-        .format('YYYY-MM-DD')
-        .toString(),
+      startDate: moment(startDate).format('YYYY-MM-DD').toString(),
+      endDate: moment(endDate).format('YYYY-MM-DD').toString(),
       sellerWorkspaceId,
     };
     switch (reportType) {
@@ -197,7 +185,7 @@ export function useReportDownloadHook(
               order: sortDirection,
             },
           ],
-          filters: [{ range: pageSize }],
+          filters: [{ range: pageSize ?? 20 }],
         });
         break;
       case ReportType.CUSTOMER_PERFORMANCE_REPORT:
@@ -205,29 +193,13 @@ export function useReportDownloadHook(
           ...commomParams,
         });
         break;
+      case ReportType.PRODUCT_PERFORMANCE_REPORT:
+        productPerformanceReportDownload({
+          ...commomParams,
+        });
+        break;
       default:
         break;
-    }
-  };
-
-  useEffect(() => {
-    if (!(DateFilter.CUSTOM_DATE === selectedDate.label)) {
-      dateSelectionRange.setDateSelectionRange(selectedDate.dateTime);
-    }
-  }, [selectedDate]);
-
-  const onOpenWeekDropDown = () => {
-    setOpenWeekList(!openWeekList);
-    if (selectedDate.label === DateFilter.CUSTOM_DATE) {
-      setSelectedDate(CFAReportsDateSelectionOptionsArray[3]);
-    }
-  };
-
-  const onOpenWeekList = (data: SelectedDate) => {
-    setSelectedDate(data);
-    //@ts-ignore
-    if (data?.label !== DateFilter.CUSTOM_DATE) {
-      popupRef.current?.close();
     }
   };
 
@@ -246,15 +218,7 @@ export function useReportDownloadHook(
   ]);
 
   return {
-    popup,
-    setPopup,
-    popupRef,
-    onOpenWeekDropDown,
-    onOpenWeekList,
     getFetchDownloadApi,
-    openWeekList,
-    setOpenWeekList,
-    selectedDate,
     isDownloading,
   };
 }

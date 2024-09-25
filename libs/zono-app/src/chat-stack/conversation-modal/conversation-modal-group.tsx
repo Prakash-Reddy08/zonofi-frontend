@@ -22,7 +22,7 @@ import {
   usePublishMessage,
 } from '@zonofi/chats-common';
 import { useGetMediaActions } from '@zonofi/chats-native';
-import { ConversationModalRef } from '../../types';
+import { CheckinModalType, ConversationModalRef } from '../../types';
 import { ZONOAPPROUTES } from '../../constants';
 import { UploadMediaModal, WarningModal } from '../../common';
 import { ForwardMessageBottomModal } from '../forward-message';
@@ -30,6 +30,7 @@ import { CreateIssueModal } from './create-issue-modal';
 import { ImageZoomModal } from './image-zoom-modal';
 import { CreateOrderModal } from '../../seller-action-stack';
 import { InvoiceDownloadModal } from '../../quick-links-stack';
+import { CheckInModal } from '../../bottom-navigation-stack';
 
 interface ConversationModalGroupProps {
   envelope: MessageEnvelope;
@@ -50,6 +51,7 @@ export const ConversationModalGroup = forwardRef(
     const createIssueModalRef = React.useRef<BottomSheetModal>(null);
     const uploadInvoiceModalRef = React.useRef<BottomSheetModal>(null);
     const invoiceDownloadModalRef = React.useRef<BottomSheetModal>(null);
+    const checkinModalRef = React.useRef<BottomSheetModal>(null);
     const [isOpenImageModal, setIsOpenImageModal] = React.useState(false);
     const [selectedImage, setSelectedImage] = React.useState('');
     const onCloseModal = () => {
@@ -169,6 +171,7 @@ export const ConversationModalGroup = forwardRef(
         setSelectedImage(url);
         setIsOpenImageModal(true);
       },
+      onCheckin: () => checkinModalRef.current?.present(),
     }));
 
     const MODAL_CONTENT: Partial<
@@ -230,6 +233,7 @@ export const ConversationModalGroup = forwardRef(
         <CreateIssueModal
           ref={createIssueModalRef}
           envelope={envelope}
+          navigation={navigation}
           closeModal={() => {
             createIssueModalRef.current?.close();
             onCloseModal();
@@ -266,6 +270,7 @@ export const ConversationModalGroup = forwardRef(
             },
           ]}
         />
+        <CheckInModal ref={checkinModalRef} type={CheckinModalType.HOME_SCREEN} />
       </React.Fragment>
     );
   }

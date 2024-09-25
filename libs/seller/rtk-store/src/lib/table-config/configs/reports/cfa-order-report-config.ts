@@ -4,9 +4,12 @@ export const cfaOrderReportConfig: Record<
   PrincipalReportsColumnKey,
   ColumnConfig
 > = {
+  sNo: {
+    name: 'S.No',
+  },
   orderDate: {
     name: 'Date',
-    sortField: 'orderdate',
+    sortField: 'orderDate',
   },
   tags: {
     name: 'Tags',

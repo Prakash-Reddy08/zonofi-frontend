@@ -14,10 +14,10 @@ export type TemplateKeys =
   | 'payment_request_with_amount'
   | 'payment_confirmation'
   | 'invoice_list'
-  | 'price_list'
   | 'payment_received'
   | 'campaign'
   | 'media'
+  | 'seller_send_dispatch_note_zono_digital_qa'
   | 'unknown';
 
 export type TemplateButtonKeys =
@@ -27,7 +27,8 @@ export type TemplateButtonKeys =
   | 'download_invoice'
   | 'confirm_payment'
   | 'reject_payment'
-  | 'review_invoice';
+  | 'review_invoice'
+  | 'view_dispatch';
 
 type TemplateComponentsType = 'image' | 'header' | 'body' | 'document';
 

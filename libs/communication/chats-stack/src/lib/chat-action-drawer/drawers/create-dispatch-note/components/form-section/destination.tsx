@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import getString from '../getString';
 import { SwitchComponent } from '@zonofi/ui-components';
 import {
@@ -29,20 +29,40 @@ const Destination = (props: DestinationProps) => {
   const { dispatchNoteData, onChange } = props;
   const { theme } = useContext(ThemeContext);
   const [showDestination, setDestination] = React.useState(false);
+  const [pincode, setPincode] = useState('');
+  const [pincodeData, setPincodeData] = useState({
+    msg: '',
+    status: false,
+  });
+  // const isDestinationDisplay =
+  //   dispatchNoteData?.pincode !== ''
+  //   useEffect(() => {
+  //     setDestination(isDestinationDisplay);
+  //   }, [dispatchNoteData]);
+  
   const styleInputContainer: React.CSSProperties = {
     ...theme.fontConfig.regular,
     fontSize: '14px',
     color: '#091E42',
     padding: '6px 8px',
   };
-  const onChangePincode = (value: string) => {
-    const { success } = pincodeValidateWhileTyping(
-      value || dispatchNoteData.pincode
-    );
+
+  useEffect(() => {
+    const { success, error } = pincodeValidateWhileTyping(pincode);
+    setPincodeData({ status: success, msg: error || '' });
     if (success) {
-      onChange('pincode', value);
+      onChange('pincode', pincode);
     }
-  };
+  }, [pincode]);
+
+  useEffect(() => {
+    const { city, pincode, fullAddress } = dispatchNoteData;
+    if (city || pincode || fullAddress) {
+      setDestination(true);
+    }else{
+      setDestination(false)
+    }
+  }, [dispatchNoteData]);
   return (
     <div className="dispatch-note-from">
       <div className="dispatch-note-switch-title">
@@ -79,7 +99,7 @@ const Destination = (props: DestinationProps) => {
               },
             }}
             textFeildStyleProps={{
-              height: '32px',
+              minHeight: '32px',
             }}
           />
           <InputText
@@ -88,15 +108,19 @@ const Destination = (props: DestinationProps) => {
             value={dispatchNoteData.pincode}
             onBlur={() => {}}
             startAdornment={getImageIcon(SHARED_SVGS.Pincode)}
+            error={pincode !== '' && !pincodeData.status}
+            helperText={
+              pincode !== '' && !pincodeData.status ? pincodeData.msg : ''
+            }
             inputFieldProps={{
               style: styleInputContainer,
               value: dispatchNoteData.pincode,
               onChange: (e) => {
-                onChangePincode(e.target.value);
+                setPincode(e.target.value);
               },
             }}
             textFeildStyleProps={{
-              height: '32px',
+              minHeight: '32px',
               marginTop: '8px',
             }}
           />

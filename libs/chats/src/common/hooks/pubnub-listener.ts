@@ -26,7 +26,11 @@ import {
 } from 'pubnub';
 import { usePubNub } from 'pubnub-react';
 import { useCallback, useEffect, useMemo } from 'react';
-import { getPresignedUrl, updateLastVisitTimetoken } from '../functions';
+import {
+  getPresignedUrl,
+  getTypeFromCustomMetadata,
+  updateLastVisitTimetoken,
+} from '../functions';
 import { useSetMessageStatus } from './set-message-status';
 
 export const usePubnubListener = () => {
@@ -114,7 +118,6 @@ export const usePubnubListener = () => {
           }
 
           if (!isString(message.text)) message.text = '';
-          message.type = camelCase(message.type) as MessageType;
           envelope.message = message;
 
           dispatch(upsertMessage(envelope as MessageEnvelope));
@@ -207,18 +210,11 @@ export const usePubnubListener = () => {
       const { channel, message } = event;
       const { data, type } = message;
       if (type === 'channel') {
-        const {
-          latestMessage,
-          latestMessageTimeToken,
-          isActive = true,
-          action,
-        } = (data as any)?.['custom'] || {};
+        const channelMetadata = (data as any)?.['custom'] || {};
         const channelObj: Partial<ChannelDetails> = {
           id: channel,
-          latestMessage,
-          latestMessageTimeToken,
-          action,
-          isActive,
+          ...channelMetadata,
+          type: getTypeFromCustomMetadata(channelMetadata?.type),
         };
 
         dispatch(

@@ -18,8 +18,16 @@ import {
   useGetLoggedInUserType,
   updateSelectedMessage,
   updateShowLoader,
+  usePriceListSearchMutation,
+  getCurrentChannel,
+  store,
+  getWorkspaceId,
+  updateSelectedAssignedCustomer,
+  useCartSummaryMutation,
+  CustomerAssignedDetail,
 } from '@zonofi/seller-rtk-store';
 import {
+  CartCountButton,
   ConversationModalGroup,
   ConversationModalRef,
   InviteUserType,
@@ -30,8 +38,8 @@ import { ThreadsStackNavProps } from '../../navigation';
 import React, { useEffect } from 'react';
 
 export const ConversationScreen: React.FC<
-  ThreadsStackNavProps<'ConversationScreen'>
-> = ({ navigation }) => {
+  ThreadsStackNavProps<'ConversationScreen' | 'IssueThreadScreen'>
+> = ({ navigation, route }) => {
   const ref = React.useRef<ConversationModalRef>(null);
 
   // Hooks
@@ -42,16 +50,22 @@ export const ConversationScreen: React.FC<
     onError: () => onCloseModal(),
   });
 
+  // Apis
+  const [searchPriceListAPI] = usePriceListSearchMutation();
+  const [fetchCartSummary] = useCartSummaryMutation();
+
   // Selectors
+  const channel = getCurrentChannel(store.getState());
   const chatActions = useAppSelector(getChatActionDrawer);
   const { open, type: actionType, entityId, customerId } = chatActions;
   const { action, envelope } = useAppSelector(getSelectedMessage) || {};
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   // Derived State
   const isDistributor = loggedInUser === InviteUserType.DISTRIBUTOR;
+  const isSales = loggedInUser === 'sales';
   const isCustomerThread = type === ChannelTypeEnum.CUSTOMERTHREAD;
-
   const onCloseModal = () => {
     dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
     dispatch(updateShowLoader(false));
@@ -61,6 +75,48 @@ export const ConversationScreen: React.FC<
     envelope as MessageEnvelope,
     (id = '') => getChannelDetails(id)
   );
+
+  const onGoBack = () => {
+    if (isDistributor || isCustomerThread) {
+      dispatch(
+        updateSelectedPrincipal({
+          ...selectedPrincipal,
+          inviteId: '',
+          principalWorkspaceId: '',
+          spaceName: '',
+        })
+      );
+    }
+    dispatch(closeChatActionDrawer());
+    if (route.name === ZONOAPPROUTES.ISSUE_THREAD_SCREEN) {
+      navigation.goBack();
+    } else {
+      dispatch(updateCurrentChannel(''));
+      // @ts-ignore
+      navigation.navigate(ZONOAPPROUTES.THREAD_SCREEN);
+    }
+  };
+
+  const onCheckin = () => {
+    ref.current?.onCheckin();
+    dispatch(
+      updateSelectedAssignedCustomer({
+        id: channel?.customerId || '',
+        name: channel?.channelName,
+        physicalAddress: {
+          address1: '',
+          address2: '',
+        },
+      } as CustomerAssignedDetail)
+    );
+  };
+
+  const onCartPress = () => {
+    // @ts-ignore
+    navigation.navigate(ZONOAPPROUTES.CART_STACK, {
+      screen: ZONOAPPROUTES.CART_SCREEN,
+    });
+  };
 
   useEffect(() => {
     if (open) {
@@ -87,10 +143,17 @@ export const ConversationScreen: React.FC<
           });
           break;
         case ChatActionType.SEND_PRICE_LIST:
-          //@ts-ignore
-          navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
-            screen: ZONOAPPROUTES.PRICE_LIST_SCREEN,
-          });
+          searchPriceListAPI({
+            customerId: channel?.customerId || '',
+            sellerWorkspaceId: channel?.sellerWorkspaceId || workspaceId,
+          })
+            .unwrap()
+            .finally(() => {
+              //@ts-ignore
+              navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+                screen: ZONOAPPROUTES.PRICE_LIST_SCREEN,
+              });
+            });
           break;
         case ChatActionType.SEND_INVOICES:
           //@ts-ignore
@@ -158,33 +221,29 @@ export const ConversationScreen: React.FC<
     }
   }, [action]);
 
-  const onGoBack = () => {
-    if (isDistributor || isCustomerThread) {
-      dispatch(
-        updateSelectedPrincipal({
-          ...selectedPrincipal,
-          inviteId: '',
-          principalWorkspaceId: '',
-          spaceName: '',
-        })
-      );
-    }
-    dispatch(updateCurrentChannel(''));
-    dispatch(closeChatActionDrawer());
-    // @ts-ignore
-    navigation.navigate(ZONOAPPROUTES.THREAD_SCREEN);
-  };
+  useEffect(() => {
+    if (selectedPrincipal?.principalWorkspaceId && selectedPrincipal?.inviteId)
+      fetchCartSummary({
+        sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+        customerId: selectedPrincipal?.inviteId,
+      });
+  }, [selectedPrincipal]);
 
   return (
     <>
       <Conversation
+        onGoBack={onGoBack}
         onOpenDetails={() => {
           dispatch(closeChatActionDrawer());
-          //@ts-ignore
-          navigation.navigate(ZONOAPPROUTES.THREAD_DETAILS);
+          if (type === ChannelTypeEnum.CUSTOMERTHREAD) {
+            navigation.navigate(ZONOAPPROUTES.CUSTOMER_DETAILS_SCREEN);
+          } else {
+            navigation.navigate(ZONOAPPROUTES.THREAD_DETAILS);
+          }
         }}
-        onGoBack={onGoBack}
+        onCheckin={isSales && onCheckin}
         navigateToIssueThread={(threadId) =>
+          // @ts-ignore
           navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
             screen: ZONOAPPROUTES.ISSUE_THREAD_SCREEN,
             params: {
@@ -192,6 +251,12 @@ export const ConversationScreen: React.FC<
             },
           })
         }
+        issueThreadId={route.params?.id}
+        headerRightSection={[
+          ...(isCustomerThread
+            ? [<CartCountButton onCartPress={onCartPress} />]
+            : []),
+        ]}
       />
       <ConversationModalGroup
         ref={ref}

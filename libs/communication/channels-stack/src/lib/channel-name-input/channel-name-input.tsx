@@ -20,6 +20,8 @@ export interface IChannelNameInputProps {
   showSaveBtn?: boolean;
   onRename?: () => any;
   btnDisabled?: boolean;
+  isUpdating?: boolean;
+  isThread?: boolean;
 }
 
 export const ChannelNameInput = (props: IChannelNameInputProps) => {
@@ -32,6 +34,8 @@ export const ChannelNameInput = (props: IChannelNameInputProps) => {
     btnDisabled,
     onRename,
     showSaveBtn = false,
+    isUpdating,
+    isThread = false,
   } = props;
 
   const { theme } = React.useContext(ThemeContext);
@@ -65,7 +69,7 @@ export const ChannelNameInput = (props: IChannelNameInputProps) => {
             }}
             htmlFor="outlined-adornment-password"
           >
-            Channel Name
+            {isThread ? 'Thread' : 'Channel'} Name
           </InputLabel>
           <OutlinedInput
             id="channel-name"
@@ -89,7 +93,7 @@ export const ChannelNameInput = (props: IChannelNameInputProps) => {
             }}
             disabled={props.disableInput || false}
             value={channelName}
-            label="Channel Name"
+            label={isThread ? 'Thread Name' : 'Channel Name'}
             style={{
               flex: 1,
               fontFamily: theme.fontConfig.regular.fontFamily,
@@ -102,7 +106,6 @@ export const ChannelNameInput = (props: IChannelNameInputProps) => {
                 setCreateClicked(false);
               }
             }}
-            autoFocus={true}
           />
           {validationError && (
             <FormHelperText
@@ -130,10 +133,11 @@ export const ChannelNameInput = (props: IChannelNameInputProps) => {
               display: 'flex',
               alignItems: 'center',
               cursor: 'pointer',
+              whiteSpace: 'nowrap',
             }}
             onClick={onRename}
           >
-            Save
+            {isUpdating ? 'Please Wait...' : 'Save'}
           </div>
         )}
       </div>

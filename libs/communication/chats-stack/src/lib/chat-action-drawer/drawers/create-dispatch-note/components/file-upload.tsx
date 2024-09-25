@@ -4,6 +4,12 @@ import { colors, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { useUploadFileSetup } from '../hooks/use-upload-file';
 import { isEmpty } from 'lodash';
 import { COMMS_SVGS } from '../../../../assets';
+import { DispatchNoteState } from '../create-dispatch-note';
+
+interface FileUploadProps {
+  dispatchNoteData: DispatchNoteState;
+  onChange: (key: string, val: any) => any;
+}
 
 const getImageIcon = (src: string, marginLeft?: string, size?: string) => {
   return (
@@ -17,7 +23,7 @@ const getImageIcon = (src: string, marginLeft?: string, size?: string) => {
   );
 };
 
-const FileUpload = () => {
+const FileUpload = (props: FileUploadProps) => {
   const { theme } = useContext(ThemeContext);
   const [openFileOption, setOpenFileOption] = useState(false);
   const {
@@ -26,12 +32,11 @@ const FileUpload = () => {
     isFileUploaded,
     fileSize,
     fileError,
-    onFileUpload,
     fileOption,
     cancelUpload,
     uploadedFile,
     openFileSelector,
-  } = useUploadFileSetup();
+  } = useUploadFileSetup(props);
 
   const onChooseOption = (
     event: React.MouseEvent<HTMLDivElement, MouseEvent>
@@ -40,6 +45,7 @@ const FileUpload = () => {
     if (target && target.matches('.dispatch-note-file-option')) {
       cancelUpload();
       setOpenFileOption(false);
+      props.onChange('selectedDocType', target.textContent?.split(' ').join(''));
       setSelectedType(target.textContent || '');
       openFileSelector();
     }
@@ -76,7 +82,6 @@ const FileUpload = () => {
               </span>
             ) : (
               <div>
-                {getImageIcon(SHARED_SVGS.UploadIcon)}
                 <div style={{ display: 'flex', flexDirection: 'column' }}>
                   {getString({
                     text: uploadedFile?.name || '',

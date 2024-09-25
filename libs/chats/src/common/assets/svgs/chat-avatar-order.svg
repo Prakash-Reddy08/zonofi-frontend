@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <g id="Group_384364" data-name="Group 384364" transform="translate(-144 -176)">
+    <g id="CFA" transform="translate(-264 76)">
+      <rect id="Rectangle_113240" data-name="Rectangle 113240" width="32" height="32" rx="16" transform="translate(408 100)" fill="#fff3dc"/>
+      <path id="icons8-purchase_order" d="M7.763,5A1.666,1.666,0,0,0,6.105,6.658v8.658H5.553A.553.553,0,0,0,5,15.868v.737A2.4,2.4,0,0,0,7.395,19H15.5a2.4,2.4,0,0,0,2.395-2.395V6.658A1.666,1.666,0,0,0,16.237,5ZM9.237,7.947a.553.553,0,1,1-.553.553A.553.553,0,0,1,9.237,7.947Zm1.842,0h3.684a.553.553,0,1,1,0,1.105H11.079a.553.553,0,1,1,0-1.105ZM9.237,10.158a.553.553,0,1,1-.553.553A.553.553,0,0,1,9.237,10.158Zm1.842,0h3.684a.553.553,0,1,1,0,1.105H11.079a.553.553,0,1,1,0-1.105ZM9.237,12.368a.553.553,0,1,1-.553.553A.553.553,0,0,1,9.237,12.368Zm1.842,0h3.684a.553.553,0,1,1,0,1.105H11.079a.553.553,0,1,1,0-1.105ZM6.105,16.421h7v.184a2.324,2.324,0,0,0,.432,1.289H7.395a1.282,1.282,0,0,1-1.289-1.289Z" transform="translate(412.553 104)" fill="#8c5e00"/>
+    </g>
+    <g id="Rectangle_115791" data-name="Rectangle 115791" transform="translate(144 198)" fill="#6bbe4e" stroke="#ecf0f4" stroke-width="1" opacity="0">
+      <rect width="10" height="10" rx="5" stroke="none"/>
+      <rect x="0.5" y="0.5" width="9" height="9" rx="4.5" fill="none"/>
+    </g>
+  </g>
+</svg>

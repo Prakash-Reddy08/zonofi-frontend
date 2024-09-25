@@ -19,7 +19,7 @@ import {
 import { isUndefined } from 'lodash';
 import { dispatch, updateChatActionDrawer } from '@zonofi/seller-rtk-store';
 import { ChatSVGS } from '../../common/assets/svgs';
-import { ChannelUpdateMessage } from './channel-update-message';
+import { ChannelUpdateMessage } from '../channel-update-message/channel-update-message';
 
 const ACTION_ITEM_HEIGHT = 36;
 
@@ -117,12 +117,14 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
                   );
                 }}
               >
-                <span
-                  className="replyCount comms-font-size-regular"
-                  style={{ ...chatStyles.fontSemiBold14Primary }}
-                >
-                  {`${messageCount} replies`}
-                </span>
+                {messageCount > 0 && (
+                  <span
+                    className="replyCount comms-font-size-regular"
+                    style={{ ...chatStyles.fontSemiBold14Primary }}
+                  >
+                    {`${messageCount} replies`}
+                  </span>
+                )}
                 <span
                   className="lastReply"
                   style={{ ...chatStyles.fontRegular12Secondary }}

@@ -59,7 +59,7 @@ export const OrderTagModal = React.forwardRef(
     const [searchedUnSelectedTags, setSearchedUnSelectedTags] =
       React.useState(unSelectedTags);
     const sellerWorkspaceId = isDistributor
-      ? selectedPrincipal.workspaceId
+      ? selectedPrincipal?.principalWorkspaceId
       : workspaceId;
 
     // permissions and conditions

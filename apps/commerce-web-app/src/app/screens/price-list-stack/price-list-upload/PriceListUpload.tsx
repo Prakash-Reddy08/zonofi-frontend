@@ -336,7 +336,7 @@ export const PriceListUpload: React.FC = () => {
         codeErr: false,
         dateSelected: 'activateEndStart',
         pincode: responseData?.pinCodes,
-        modifiedList: priceListDetailsResponse?.data?.getPriceListProducts
+        modifiedList: priceListDetailsResponse?.data?.existingProductList
           ?.flatMap((x) => x?.productVariants)
           ?.map((pvItems, index) => {
             return {

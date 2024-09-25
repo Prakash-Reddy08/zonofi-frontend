@@ -1,15 +1,18 @@
-import { useGetChannelDetails } from '@zonofi/chats-common';
 import {
   ChannelTypeEnum,
+  IssueStatus,
   dispatch,
+  getAllChannelsAndThreads,
   getChatActionDrawer,
   getWorkspaceId,
+  store,
   updateCurrentChannel,
   updateThreadTabNavigationValue,
   useAppSelector,
   useUpdateThreadStateMutation,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useMemo } from 'react';
+import { useGetChannelDetails } from './get-channel-details';
 
 interface Params {
   onSuccess: () => any;
@@ -22,18 +25,21 @@ export const useChatActionViewIssueThread = ({
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const subChannelId = channelId || actionDrawer?.channelId || '';
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
-
+  const channelDetails = useAppSelector(getAllChannelsAndThreads)[subChannelId];
   const [updateThreadAPI, updateThreadAPIResponse] =
     useUpdateThreadStateMutation();
 
-  const { getChannelDetails, channelDetails, channelDetailsIsLoading } =
-    useGetChannelDetails({});
-
+  const { getChannelDetails, channelDetailsIsLoading } = useGetChannelDetails(
+    {}
+  );
   const onUpdateThread = () => {
     updateThreadAPI({
       sellerWorkspaceId,
       channelId: subChannelId || '',
-      isActive: !isThreadActive,
+      issueStatus:
+        channelDetails?.issueStatus === IssueStatus.CLOSED
+          ? IssueStatus.OPEN
+          : IssueStatus.CLOSED,
       noChannelUpdate: true,
     });
   };
@@ -46,9 +52,16 @@ export const useChatActionViewIssueThread = ({
 
   const isThreadActive = useMemo(() => {
     if (updateThreadAPIResponse?.isSuccess) {
-      return updateThreadAPIResponse?.data?.isActive;
+      return updateThreadAPIResponse?.data?.issueStatus !== IssueStatus.CLOSED;
     }
-    return channelDetails?.isActive || false;
+    return channelDetails?.issueStatus !== IssueStatus.CLOSED;
+  }, [updateThreadAPIResponse, channelDetails]);
+
+  const threadStatus = useMemo(() => {
+    if (updateThreadAPIResponse?.isSuccess) {
+      return updateThreadAPIResponse.data?.issueStatus;
+    }
+    return channelDetails?.issueStatus;
   }, [updateThreadAPIResponse, channelDetails]);
 
   useEffect(() => {
@@ -65,5 +78,6 @@ export const useChatActionViewIssueThread = ({
     navigateToIssueThread,
     updateThreadAPIResponse,
     isThreadActive,
+    threadStatus,
   };
 };

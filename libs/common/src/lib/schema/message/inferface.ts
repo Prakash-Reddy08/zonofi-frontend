@@ -23,6 +23,7 @@ import {
 } from './list-message-schema';
 import { invoiceArraySchema } from './payment-schema';
 import { campaignSchema } from './campaign-schema';
+import { interactiveSchema } from './interactive-template-schema';
 
 export type MessageEnvelope = z.infer<typeof messageEnvelopeSchema>;
 
@@ -59,3 +60,5 @@ export type PaymentInvoiceData = z.infer<typeof invoiceArraySchema>;
 export type NoIntentTemplate = z.infer<typeof noIntentTemplateSchema>;
 
 export type CampaignMessage = z.infer<typeof campaignSchema>;
+
+export type WhatsAppInteractive = z.infer<typeof interactiveSchema>;

@@ -644,9 +644,15 @@ export type SideDrawerStackNavProps<T extends keyof SideDrawerStackParamList> =
  * @docsCategory StackParamList
  */
 export type ThreadsStackParamList = {
-  ConversationScreen: undefined;
+  ConversationScreen: {
+   // to identify issue thread
+    id?: string;
+  };
   IssueThreadScreen: {
     id: string;
+  };
+  ClosedThreadScreen: {
+    isClosedThread: boolean;
   };
   MediaScreen: undefined;
   ThreadDetails: undefined;
@@ -656,6 +662,7 @@ export type ThreadsStackParamList = {
   MmemberViewInfoScreen: {
     data: RouteDataType;
   };
+  CustomerDetailsScreen: undefined;
 };
 
 /**

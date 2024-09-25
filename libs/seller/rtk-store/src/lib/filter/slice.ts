@@ -4,18 +4,24 @@ import {
   ArithmeticOperatorInputOptions,
   BooleanInputItem,
   BooleanInputItemOptions,
+  Epoch,
+  EpochScreenType,
   FilterInputs,
   InputItem,
   ListInputItem,
   ListInputItemOptions,
   Operator,
   RecentSearchTypes,
+  Sift,
+  SiftScreenEnum,
   SortDirection,
   SortField,
   StringInputItem,
   StringInputItemOptions,
 } from './model';
 import _, { isEmpty, isUndefined } from 'lodash';
+import moment from 'moment';
+import { siftUrlWriter } from './helpers/siftUrlWriter';
 
 export const FILTER_FEATURE_KEY = 'filtersData';
 
@@ -26,6 +32,8 @@ interface ClearFilter {
 
 export interface FiltersState {
   filters: FilterInputs;
+  epoch: Epoch;
+  sift: Sift;
   appliedFilters: FilterInputs;
   error: string | null;
   searchKey?: string;
@@ -54,6 +62,21 @@ const initialState: FiltersState = {
   filters: {
     sortField: { field: '', direction: SortDirection.ASCENDING },
   },
+  epoch: {
+    [EpochScreenType.REPORT]: {
+      startDate: new Date(moment().subtract(30, 'days').format()),
+      endDate: new Date(moment().format('YYYY-MM-DD')),
+    },
+    [EpochScreenType.ORDERLIST]: {
+      startDate: new Date(moment().subtract(7, 'days').format()),
+      endDate: new Date(moment().format()),
+    },
+    [EpochScreenType.INVOICELIST]: {
+      startDate: new Date(moment().subtract(7, 'days').format()),
+      endDate: new Date(moment().format()),
+    },
+  },
+  sift: {},
   recentSearches: {
     products: [],
     schemes: [],
@@ -212,6 +235,14 @@ export const filtersSlice = createSlice({
     updateAppliedFilters(state) {
       state.appliedFilters = state.filters;
     },
+    updateAppliedFiltersByScreen(
+      state,
+      action: PayloadAction<{ screen: SiftScreenEnum }>
+    ) {
+      console.log('action: ', action);
+      console.log('state.sift: ', state.sift?.[action?.payload?.screen]);
+      siftUrlWriter(state.sift, action?.payload?.screen);
+    },
     clearAppliedFilter(state, action: PayloadAction<undefined | SortField>) {
       state.appliedFilters = {
         sortField: action.payload || {
@@ -351,6 +382,26 @@ export const filtersSlice = createSlice({
       state.appliedFilters = s;
       state.filters.sortField = action.payload;
     },
+
+    updateEpochTimeWithScreen(
+      state,
+      action: PayloadAction<{
+        screen: EpochScreenType;
+        startDate: Date;
+        endDate: Date;
+      }>
+    ) {
+      state.epoch[action.payload.screen] = {
+        startDate: action?.payload?.startDate,
+        endDate: action?.payload?.endDate,
+      };
+    },
+
+    updateSiftByScreen(state, action: PayloadAction<any>) {
+      state.sift = {
+        [action.payload.screen]: action.payload.filters,
+      };
+    },
   },
 });
 
@@ -380,6 +431,9 @@ export const {
   updateSortField,
   updateInitialSortField,
   clearRecentSearches,
+  updateEpochTimeWithScreen,
+  updateSiftByScreen,
+  updateAppliedFiltersByScreen,
 } = filtersSlice.actions;
 
 export const getFiltersSliceState = (rootState: RootState): FiltersState =>
@@ -433,3 +487,14 @@ export const getSortField = createSelector(
   getFiltersSliceState,
   (state) => state?.filters?.sortField
 );
+
+export const getEpochRangeWithScreen = (screen: EpochScreenType) => {
+  return createSelector(
+    getFiltersSliceState,
+    (state) => state?.epoch?.[screen]
+  );
+};
+
+export const getSiftByScreen = (screen: SiftScreenEnum) => {
+  return createSelector(getFiltersSliceState, (state) => state?.sift?.[screen]);
+};

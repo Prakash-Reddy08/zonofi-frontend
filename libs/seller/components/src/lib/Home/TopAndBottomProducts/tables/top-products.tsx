@@ -2,9 +2,10 @@ import React, { useContext, useEffect } from 'react';
 import { HomeCard } from '../../HomeCard/HomeCard';
 import { AllInclusiveTable, ChartSkeleton, ThemeContext } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
+import { useNavigate } from 'react-router-dom';
 import {
   ColumnConfig,
-  ProductsByQuantitySoldResponse,
+  ProductsByQuantitySoldResponseData,
   SortDirection,
   getUserData,
   getWorkspaceId,
@@ -23,6 +24,7 @@ export const TopProducts: React.FC<{
 
   const cfaId = useAppSelector(getUserData).cfaIDs?.[0];
   const workspaceId = useAppSelector(getWorkspaceId);
+  const navigate = useNavigate();
 
   const [productsByQuantityOrdered, productsByQuantityOrderedResponse] =
     useTopProductsByQuantitySoldMutation();
@@ -48,7 +50,7 @@ export const TopProducts: React.FC<{
     // },
   };
 
-  const getRowCellDataMap = (data: ProductsByQuantitySoldResponse[]) => {
+  const getRowCellDataMap = (data: ProductsByQuantitySoldResponseData[]) => {
     return data?.map((item) => {
       return {
         name: item?.productname,
@@ -86,13 +88,16 @@ export const TopProducts: React.FC<{
   }, [startDate, endDate]);
 
   return (
-    <HomeCard title="Top Moving Products">
+    <HomeCard title="Top Moving Products" headerBtnText="Top Value Products"
+    onClickTitleBtn={() => {
+      navigate('/admin/product-performance-reports');
+    }}>
       {productsByQuantityOrderedResponse?.isLoading ? (
         <div className="top-customer-chart-skeleton">
           <ChartSkeleton />
         </div>
       ) : productsByQuantityOrderedResponse?.isError ||
-        productsByQuantityOrderedResponse?.data?.length === 0 ? (
+        productsByQuantityOrderedResponse?.data?.data?.length === 0 ? (
         <span
           className="top-and-bottom-customers-no-data-table"
           style={{ ...theme.fontConfig.regular }}
@@ -103,7 +108,7 @@ export const TopProducts: React.FC<{
         <AllInclusiveTable
           columns={columns}
           data={getRowCellDataMap(
-            productsByQuantityOrderedResponse?.data ?? []
+            productsByQuantityOrderedResponse?.data?.data ?? []
           )}
         />
       )}

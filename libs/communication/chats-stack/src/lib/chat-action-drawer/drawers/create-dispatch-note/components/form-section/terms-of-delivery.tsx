@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import getString from '../getString';
 import { SwitchComponent } from '@zonofi/ui-components';
 import { InputTextArea } from '@zonofi/ui-components';
@@ -11,6 +11,13 @@ interface TermsOfDeliveryProps {
 const TermsOfDelivery = (props: TermsOfDeliveryProps) => {
   const { dispatchNoteData, onChange } = props;
   const [showTermsOfDelivery, setTermsOfDelivery] = React.useState(false);
+  useEffect(() => {
+    if (dispatchNoteData.deliveryTerms) {
+      setTermsOfDelivery(true);
+    }else{
+      setTermsOfDelivery(false)
+    }
+  }, [dispatchNoteData.deliveryTerms]);
   return (
     <div className="dispatch-note-from">
       <div className="dispatch-note-switch-title">

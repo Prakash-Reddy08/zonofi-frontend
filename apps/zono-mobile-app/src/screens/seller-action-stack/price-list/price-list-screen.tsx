@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { FlatList, TouchableOpacity, View } from 'react-native';
 import {
   ACTUAL_WIDTH,
@@ -13,55 +13,27 @@ import {
   usePriceList,
   PriceListConfigModal,
   MODAL_TYPES,
-  ZONOAPPROUTES,
-  ErrorVariants,
 } from '@zonofi/zono-app';
 import {
-  clearProductId,
+  PriceListMobileState,
   dispatch,
-  removeNewPriceData,
-  showToast,
   updateExpiryDate,
-  updateShowLoader,
 } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
 import { SellerActionStackNavProps } from '../../../navigation';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import moment from 'moment';
 
 export const PriceListScreen: React.FC<
   SellerActionStackNavProps<'PriceListScreen'>
 > = ({ navigation }) => {
-  const [inputValue, setInputValue] = useState('');
-
-  const handleCommonActions = () => {
-    dispatch(updateShowLoader(false));
-    dispatch(updateExpiryDate(''));
-    dispatch(removeNewPriceData());
-    dispatch(clearProductId());
-    setInputValue('');
-    priceListModalRef.current?.close();
-  };
-
-  const onSuccess = (res: any) => {
-    handleCommonActions();
-    priceListModalRef.current?.close();
-    //@ts-ignore
-    navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
-  };
-
-  const onError = (err: any) => {
-    handleCommonActions();
-    priceListModalRef.current?.close();
-    dispatch(
-      showToast({
-        canDisplay: true,
-        message: Strings.SOMETHING_WENT_WRONG,
-        responseStatus: 'Warning',
-        type: ErrorVariants.WARNING,
-      })
-    );
-  };
+  const [priceListStates, setPriceListStates] = useState<PriceListMobileState>({
+    inputValue: '',
+    isEnabled: false,
+    modalType: MODAL_TYPES.SEND_PRICE,
+    date: undefined,
+    open: false,
+  });
 
   const {
     channel,
@@ -72,18 +44,43 @@ export const PriceListScreen: React.FC<
     handleNewPriceChange,
     onSearchClick,
     newPricesListData,
-    onBack,
+    onBackPress,
     onClosePress,
-    setModalType,
-    modalType,
     onSendPriceList,
-  } = usePriceList({ inputValue, onSuccess, onError });
+    priceListModalRef,
+    onNextPress,
+  } = usePriceList({ priceListStates, setPriceListStates });
 
-  const priceListModalRef = useRef<BottomSheetModal>(null);
+  const updatePriceListState = useCallback(
+    (updates: Partial<PriceListMobileState>) => {
+      setPriceListStates((prevState) => ({ ...prevState, ...updates }));
+    },
+    []
+  );
 
-  const onNextPress = () => {
-    priceListModalRef.current?.present();
+  const onDismissSingle = useCallback(() => {
+    updatePriceListState({ open: false });
+  }, [updatePriceListState]);
+
+  const onConfirmSingle = useCallback(
+    (params: any) => {
+      updatePriceListState({
+        open: false,
+        date: params?.date,
+      });
+      dispatch(updateExpiryDate(moment(params?.date).format('YYYY-MM-DD')));
+    },
+    [updatePriceListState]
+  );
+
+  const onValueChange = () => {
+    if (priceListStates.isEnabled) {
+      dispatch(updateExpiryDate(''));
+    }
+    updatePriceListState({ isEnabled: !priceListStates.isEnabled });
   };
+
+  const onDatePress = () => updatePriceListState({ open: true });
 
   return (
     <View
@@ -95,7 +92,7 @@ export const PriceListScreen: React.FC<
     >
       <TopHeader
         headerText={Strings.SEND_PRICE_LIST_TO}
-        onCrossPress={onBack}
+        onCrossPress={onBackPress}
         subHeaderText={`${Strings.THREADS} / ${channel.channelName}`}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.7}
         truncateText={false}
@@ -164,48 +161,70 @@ export const PriceListScreen: React.FC<
             />
           )}
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={[globalStyles.mT10]}
+          contentContainerStyle={[globalStyles.mT10, globalStyles.pB50]}
         />
       </KeyboardAwareScrollView>
 
-      {newPricesListData.length > 0 && (
-        <CustomButton
-          countText={`${
-            newPricesListData.length > 9
-              ? newPricesListData.length
-              : `0${newPricesListData.length}`
-          } of ${
-            priceListData.length > 9
-              ? priceListData.length
-              : `0${priceListData.length}`
-          } ${Strings.MODIFIED}`}
-          titleText={Strings.NEXT}
-          onButtonPress={onNextPress}
-          showLoader={false}
-        />
-      )}
+      <CustomButton
+        countText={`${
+          newPricesListData.length > 9
+            ? newPricesListData.length
+            : `0${newPricesListData.length}`
+        } of ${
+          priceListData.length > 9
+            ? priceListData.length
+            : `0${priceListData.length}`
+        } ${Strings.MODIFIED}`}
+        titleText={Strings.NEXT}
+        onButtonPress={onNextPress}
+        showLoader={false}
+      />
 
       <PriceListConfigModal
         ref={priceListModalRef}
         onBackdropPress={() => {
           priceListModalRef.current?.close();
-          setModalType(MODAL_TYPES.SEND_PRICE);
+          updatePriceListState({
+            modalType: MODAL_TYPES.SEND_PRICE,
+            isEnabled: false,
+            inputValue: '',
+          });
         }}
-        onChangeText={(text: string) => setInputValue(text)}
+        onChangeText={(text: string) =>
+          updatePriceListState({ inputValue: text })
+        }
         onSendPriceList={onSendPriceList}
-        inputValue={inputValue}
+        inputValue={priceListStates.inputValue}
         onClose={() => {
           dispatch(updateExpiryDate(''));
-          modalType === MODAL_TYPES.SEND_PRICE
-            ? priceListModalRef.current?.close()
-            : setModalType(MODAL_TYPES.SEND_PRICE);
+
+          if (priceListStates.modalType === MODAL_TYPES.SEND_PRICE) {
+            priceListModalRef.current?.close();
+            updatePriceListState({
+              isEnabled: false,
+              inputValue: '',
+            });
+          } else {
+            updatePriceListState({ modalType: MODAL_TYPES.SEND_PRICE });
+          }
         }}
-        onSelectInstruction={() => setModalType(MODAL_TYPES.SELECT_INSTRUCTION)}
-        modalType={modalType}
+        onSelectInstruction={() =>
+          updatePriceListState({ modalType: MODAL_TYPES.SELECT_INSTRUCTION })
+        }
+        modalType={priceListStates.modalType}
         onDone={(item) => {
-          setInputValue(item.label);
-          setModalType(MODAL_TYPES.SEND_PRICE);
+          updatePriceListState({
+            inputValue: item.label,
+            modalType: MODAL_TYPES.SEND_PRICE,
+          });
         }}
+        isEnabled={priceListStates.isEnabled}
+        onValueChange={onValueChange}
+        onDatePress={onDatePress}
+        date={priceListStates.date}
+        onDismissSingle={onDismissSingle}
+        onConfirmSingle={onConfirmSingle}
+        visible={priceListStates.open}
       />
     </View>
   );

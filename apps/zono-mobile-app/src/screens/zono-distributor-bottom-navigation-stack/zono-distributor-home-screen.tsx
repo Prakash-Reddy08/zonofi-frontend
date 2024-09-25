@@ -244,7 +244,7 @@ export const ZonoDistributorHomeScreen: React.FC<
             </Text>
             <ScrollView
               horizontal
-              style={[globalStyles.pH16]}
+              style={[globalStyles.pH12]}
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={{ gap: 12, paddingRight: 25 }}
             >

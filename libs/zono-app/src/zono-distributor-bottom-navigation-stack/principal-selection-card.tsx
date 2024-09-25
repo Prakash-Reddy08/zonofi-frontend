@@ -120,7 +120,7 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
       onPress={() => onSelectPrincipal(item)}
       style={[
         globalStyles.borderRd16,
-        globalStyles.pH16,
+        globalStyles.pH12,
         globalStyles.pB16,
         globalStyles.mH16,
         globalStyles.mB10,

@@ -659,7 +659,7 @@ export const globalStyles = StyleSheet.create({
     paddingHorizontal: 14,
   },
   pH16: {
-    paddingHorizontal: 12,
+    paddingHorizontal: 16,
   },
   pH18: {
     paddingHorizontal: 18,
@@ -1336,6 +1336,14 @@ export const globalStyles = StyleSheet.create({
   WH16: {
     width: 16,
     height: 16,
+  },
+  WH20: {
+    width: 20,
+    height: 20,
+  },
+  WH32: {
+    width: 32,
+    height: 32,
   },
   WH36: {
     width: 36,

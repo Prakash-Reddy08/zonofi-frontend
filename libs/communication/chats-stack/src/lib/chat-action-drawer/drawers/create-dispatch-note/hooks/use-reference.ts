@@ -84,7 +84,7 @@ const useReference = () => {
     if (fetchOrdersResponse.isSuccess) {
       const option = fetchOrdersResponse.data.order.map((item) => ({
         id: item.id,
-        name: item.orderMetaData.refOrderNumber,
+        name: item.orderMetaData.refOrderNumber || 'N/A',
         date: moment(item.documentDate).format('DD/MM/YYYY').toString(),
         orderValue: getFormattedAmount(parseInt(item.subTotalWithTaxAmount)),
       }));
@@ -97,12 +97,11 @@ const useReference = () => {
     if (invoiceResponse.isSuccess) {
       const option = invoiceResponse.data.invoices.map((invoice) => ({
         id: invoice.id,
-        name: invoice.refOrderNumber[0],
+        name: invoice.docNumber || 'N/A',
         date: moment(invoice.invoiceDate).format('DD/MM/YYYY'),
         orderValue: getFormattedAmount(invoice.invoiceAmount),
       }));
 
-      console.log("🚀 ~ useEffect ~ option:", option)
       setInvoiceOption(option);
     }
   }, [invoiceResponse]);
@@ -113,7 +112,7 @@ const useReference = () => {
     invoiceResponse,
     fetchOrdersResponse,
     orderOption,
-    invoiceOption
+    invoiceOption,
   };
 };
 

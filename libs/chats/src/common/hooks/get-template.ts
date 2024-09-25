@@ -25,7 +25,6 @@ import {
   MessageType,
   InvoiceListItem,
   Media,
-  PriceListItem,
   ChatActionType,
   MessageEnvelope,
   MessageActionType,
@@ -39,6 +38,8 @@ import {
   NoIntentTemplate,
   textSchema,
   CampaignMessage,
+  interactiveSchema,
+  WhatsAppInteractive,
 } from '@zonofi/common';
 import moment from 'moment';
 import { isArray, isEmpty, isUndefined } from 'lodash';
@@ -146,13 +147,6 @@ const TemplateComponentsMap: Record<TemplateKeys, TemplateComponents> = {
     { type: 'HEADER', text: `Sent {{1}} Invoices` },
     { type: 'BODY', text: '🧾Invoices: \n\n {{1}}' },
   ],
-  price_list: [
-    { type: 'HEADER', text: `Sent {{1}} Products Price List` },
-    {
-      type: 'BODY',
-      text: '*₹ Price List for:* \n\n {{1}} \n\n---------------------------------------------\n*Note: Copy this message and paste in the chat box and add text “Qty:ex:10” for each product to create order.*',
-    },
-  ],
   campaign: [
     {
       type: 'HEADER',
@@ -161,6 +155,12 @@ const TemplateComponentsMap: Record<TemplateKeys, TemplateComponents> = {
     {
       text: '🏠 *{{1}}*\n--------------------------------------------\n*{{2}}*\n\nAmazing Offer on *{{3}}*\n\n🔥 *Hurry up !!! Get your exclusive quote today.*\n\nTeam\n*{{1}}*',
       type: 'BODY',
+    },
+  ],
+  seller_send_dispatch_note_zono_digital_qa:[
+    {
+      "text": "🏠 *{{1}}*\n------------------------------\n📄 *Dispatch*\n\nPlease find the dispatch information below. If you have any questions, feel free to reach out to us.\n\n📅 Dispatch Date: *{{2}}*\n📄 Dispatch Document: *{{3}}*\n🚚 Transporter: *{{4}}*\n🚗 Vehicle Number: *{{5}}*\n📜 Delivery Terms: *{{6}}*\n\nTeam, \n*{{1}}*",
+      "type": "BODY",
     },
   ],
   media: [],
@@ -249,6 +249,11 @@ const TemplateButtonsMap = (
     onPress: () => onButtonPress(ChatActionType.REVIEW_PAYMENT_INVOICE, props),
     condition: true,
   },
+  view_dispatch:{
+    text: 'View Dispatch',
+    onPress: ()=> onButtonPress(ChatActionType.VIEW_DISPATCH_NOTE,props),
+    condition: true
+  }
 });
 
 const TemplateTypeButtonsMap: Record<TemplateKeys, TemplateButtonKeys[]> = {
@@ -261,11 +266,11 @@ const TemplateTypeButtonsMap: Record<TemplateKeys, TemplateButtonKeys[]> = {
   payment_request_with_amount: [],
   payment_confirmation: [],
   invoice_list: [],
-  price_list: [],
   payment_received: ['confirm_payment', 'reject_payment'],
   unknown: [],
   campaign: [],
   media: [],
+  seller_send_dispatch_note_zono_digital_qa: isWeb() ? ['view_dispatch'] : []
 };
 
 const getTextTemplate = (text: string): MsgTemplate => {
@@ -688,22 +693,20 @@ const getPaymentTemplateParams = (
 const getListTemplateParams = (
   data: any
 ): Partial<Record<TemplateKeys, TemplateParams>> => {
-  const listData =
-    (isArray(data) ? data : (data?.productListForSelectedDivision as any[])) ||
-    [];
+  if (!isArray(data)) return { invoice_list: [] };
   return {
     invoice_list: [
       {
         type: 'header',
-        parameters: [{ type: 'text', text: listData?.length?.toString() }],
+        parameters: [{ type: 'text', text: data?.length?.toString() }],
       },
       {
         type: 'body',
         parameters: [
           {
             type: 'text',
-            text: listData
-              .map(
+            text: data
+              ?.map(
                 (item: InvoiceListItem, index) =>
                   `${index > 8 ? index + 1 : ` ${index + 1}`}. ${
                     item.docNumber
@@ -712,30 +715,6 @@ const getListTemplateParams = (
                   )} | Amount: ${getFormattedAmount(
                     Number(item.invoiceAmount)
                   )}`
-              )
-              .join('\n'),
-          },
-        ],
-      },
-    ],
-    price_list: [
-      {
-        type: 'header',
-        parameters: [{ type: 'text', text: listData?.length?.toString() }],
-      },
-      {
-        type: 'body',
-        parameters: [
-          {
-            type: 'text',
-            text: listData
-              .map(
-                (item: PriceListItem, index) =>
-                  `${index > 8 ? index + 1 : ` ${index + 1}`}. ${
-                    item.name
-                  } | Price: ${getFormattedAmount(Number(item.price))}${
-                    !isEmpty(item.promotion) ? ` | ${item.promotion}` : ''
-                  }`
               )
               .join('\n'),
           },
@@ -800,8 +779,6 @@ const getTemplateKey = (status: string): TemplateKeys => {
       return 'payment_request_with_amount';
     case MessageType.INVOICE_LIST.toLowerCase():
       return 'invoice_list';
-    case MessageType.PRICE_LIST.toLowerCase():
-      return 'price_list';
     case MessageType.CAMPAIGN.toLowerCase():
       return 'campaign';
     case MessageType.FORWARD.toLowerCase():
@@ -865,6 +842,17 @@ const getValidTemplate = (
   return result;
 };
 
+const getInteractiveTemplate = (template: WhatsAppInteractive): MsgTemplate => {
+  const { body } = template || {};
+  const { text = '' } = body || {};
+  return {
+    interative: {
+      params: [],
+      components: [{ type: 'BODY', text: text }],
+    },
+  };
+};
+
 export const useGetTemplateFromData = (
   envelope: MessageEnvelope
 ): { template: MsgTemplate; buttons: TemplateButtons[] } => {
@@ -921,6 +909,10 @@ export const useGetTemplateFromData = (
           )
         : [],
     },
+    view_dispatch: {
+      customerId: msgCustomerId,
+      entityId: msgData?.dispatchId,
+    }
   };
 
   const sellerName = useMemo(() => {
@@ -948,6 +940,15 @@ export const useGetTemplateFromData = (
 
   if (type === MessageType.CHANNEL_UPDATE) {
     return { template: getTextTemplate(text), buttons: [] };
+  } else if (type === MessageType.INTERACTIVE) {
+    if (interactiveSchema.safeParse(originalTemplate).success) {
+      return {
+        template: getInteractiveTemplate(originalTemplate),
+        buttons: [],
+      };
+    } else {
+      return { template: getUnknownTemplate(''), buttons: [] };
+    }
   } else if (originalTemplate && !isEmpty(originalTemplate)) {
     if (noIntentTemplateSchema.safeParse(originalTemplate).success) {
       const currentTemplate = Object.entries(

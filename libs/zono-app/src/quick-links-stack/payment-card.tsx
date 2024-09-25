@@ -8,7 +8,7 @@ import { StyleProp, View, ViewStyle } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { PaymentStatusCode, getCalculatedAmount } from '@zonofi/common';
 import { Divider, Text } from '../common';
-import { Strings } from '../constants';
+import { ACTUAL_WIDTH, Strings } from '../constants';
 import moment from 'moment';
 
 interface Props {
@@ -36,7 +36,10 @@ export const PaymentCard: React.FC<Props> = ({
               <Text
                 style={[
                   globalStyles.ttHovesMedium16,
-                  { color: colors['lightTheme'].primaryTextBlack },
+                  {
+                    color: colors['lightTheme'].primaryTextBlack,
+                    maxWidth: ACTUAL_WIDTH * 0.4,
+                  },
                 ]}
               >
                 {item.paymentRefCode}

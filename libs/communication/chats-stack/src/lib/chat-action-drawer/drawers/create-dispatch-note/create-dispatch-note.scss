@@ -113,4 +113,19 @@
     margin-bottom: 4px,
   }
 
+  &-from-button {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: scroll;
+    margin: -20px 0px;
+  }
+
+  &-reset-btn {
+    gap: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
 }

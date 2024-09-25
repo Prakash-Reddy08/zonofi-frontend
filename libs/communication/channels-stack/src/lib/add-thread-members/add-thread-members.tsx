@@ -127,7 +127,7 @@ export const AddThreadMembers: React.FC<AddThreadMembersProps> = ({
             <MessageTemplate envelope={envelope} />
           </div>
           <AddMembers
-            variant="thread"
+            variant="create-thread"
             selectedType={selectedType}
             setSelectedType={setSelectedType}
             selectedIds={selectedIds}
@@ -195,45 +195,37 @@ export const AddThreadMembers: React.FC<AddThreadMembersProps> = ({
       )}
       {selectedIds?.length === 0 && (
         <CustomFooter
-          left={
-            <>
-              <div />
-            </>
-          }
+          left={<div />}
           right={
-            <>
-              <div
-                style={{
-                  cursor:
-                    [...threadCustomerList, ...threadTeamMemberList].length ===
-                    0
-                      ? 'not-allowed'
-                      : 'pointer',
-                }}
-                onClick={onStartThread}
-              >
-                {[...threadCustomerList, ...threadTeamMemberList].length ===
-                0 ? (
-                  <PlainButton
-                    textColor={theme.disabledButton.text}
-                    color={theme.disabledButton.background}
-                    text={'Start Thread'}
-                  />
-                ) : (
-                  <GradientButton
-                    text={
-                      isIssueLoading ? (
-                        <>
-                          <LoadingSpinner color="white" size={6} /> Starting{' '}
-                        </>
-                      ) : (
-                        'Start Thread'
-                      )
-                    }
-                  />
-                )}
-              </div>
-            </>
+            <div
+              style={{
+                cursor:
+                  [...threadCustomerList, ...threadTeamMemberList].length === 0
+                    ? 'not-allowed'
+                    : 'pointer',
+              }}
+              onClick={onStartThread}
+            >
+              {[...threadCustomerList, ...threadTeamMemberList].length === 0 ? (
+                <PlainButton
+                  textColor={theme.disabledButton.text}
+                  color={theme.disabledButton.background}
+                  text={'Start Thread'}
+                />
+              ) : (
+                <GradientButton
+                  text={
+                    isIssueLoading ? (
+                      <>
+                        <LoadingSpinner color="white" size={6} /> Starting{' '}
+                      </>
+                    ) : (
+                      'Start Thread'
+                    )
+                  }
+                />
+              )}
+            </div>
           }
         />
       )}

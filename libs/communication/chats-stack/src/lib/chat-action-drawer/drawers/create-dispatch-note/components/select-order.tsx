@@ -13,7 +13,7 @@ import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 interface SelecteOrderProps {
   placeholder: string;
   value: string;
-  onChange: (val: number) => void;
+  onChange: (val: number | string) => void;
   onOpenDropDown?: () => void;
   startAdornment?: React.JSX.Element;
   isLoading?: boolean;
@@ -52,9 +52,19 @@ const SelecteOrder = (props: SelecteOrderProps) => {
     const {
       target: { value },
     } = event;
-    onChange(parseInt(value));
-    const option = optionList.filter((item)=>(item.id === parseInt(value)))[0].name || ''
-    setPersonName(option);
+
+    const option =
+        optionList.filter((item) => item.id === parseInt(value))[0].name || '';
+
+    if (option === selectedOption) {
+      setPersonName('');
+      onChange('');
+    } else {
+      onChange(parseInt(value));
+      // const option =
+      //   optionList.filter((item) => item.id === parseInt(value))[0].name || '';
+      setPersonName(option);
+    }
   };
 
   const ITEM_HEIGHT = 80;
@@ -89,7 +99,7 @@ const SelecteOrder = (props: SelecteOrderProps) => {
         value={selectedOption}
         onChange={(e) => handleChange(e)}
         onOpen={() => {
-          onOpenDropDown && onOpenDropDown();
+          optionList.length === 0 && onOpenDropDown && onOpenDropDown();
         }}
         input={
           <OutlinedInput

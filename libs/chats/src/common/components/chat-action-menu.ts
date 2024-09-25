@@ -6,6 +6,7 @@ import {
   dispatch,
   updateChatActionDrawer,
   getAllChannelsAndThreads,
+  ChannelTypeEnum,
 } from '@zonofi/seller-rtk-store';
 
 export type ChatActions =
@@ -54,6 +55,7 @@ export const useGetChatActions = (
   const currentChannel = getAllChannelsAndThreads(store.getState())[channelId];
   const { type, customerId = '', isLockedCustomer } = currentChannel || {};
   const isChannel = !type?.includes('TH');
+  const isIssue = type === ChannelTypeEnum.ISSUETHREAD;
 
   const actionPress = (type: ChatActionType) => {
     dispatch(
@@ -103,7 +105,7 @@ export const useGetChatActions = (
       hide: false,
     },
     createDispatchNotes: {
-      title: 'Create Dispatch Note',
+      title: 'Upload Dispatch Note',
       icon: 'Dispatch',
       onPress: () => actionPress(ChatActionType.CREATE_DISPATCH_NOTES),
       color: colors.lavender,
@@ -186,11 +188,13 @@ export const useGetChatActions = (
 
   if (inputDisabled) {
     return [CHAT_ACTION_BUTTONS['template']];
-  } else if (loggedInUser === 'distributor') {
+  } else if (loggedInUser === 'distributor' || isIssue) {
     return Object.values(MEDIA_ACTIONS);
   } else if (isChannel) {
     const reqActions = Object.entries(CHAT_ACTION_BUTTONS)
-      .filter(([k]) => ['price', 'scheme', 'template', 'campaign'].includes(k))
+      .filter(([k]) =>
+        ['scheme', 'template', 'campaign', 'priceList'].includes(k)
+      )
       .map(([, v]) => v);
     return isWeb()
       ? [...reqActions, ...MEDIA_ACTIONS]

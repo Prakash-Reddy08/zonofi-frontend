@@ -875,6 +875,7 @@ export type CfaProductColumnKey =
   | 'packSize';
 
 export type CfaReportsColumnKey =
+  | 'sNo'
   | 'customerName'
   | 'tags'
   | 'skuCode'
@@ -885,6 +886,7 @@ export type CfaReportsColumnKey =
   | 'orderAmt';
 
 export type PrincipalReportsColumnKey =
+  | 'sNo'
   | 'cfa'
   | 'tags'
   | 'skuCode'
@@ -895,7 +897,7 @@ export type PrincipalReportsColumnKey =
   | 'orderAmt';
 
   export type CustomerPerformanceReportColumnKey =
-  // | 'sNo'
+  | 'sNo'
   | 'customerName'
   | 'noOfOrders'
   | 'orderValue'
@@ -904,7 +906,7 @@ export type PrincipalReportsColumnKey =
   | 'totalPendingInvoices'
   | 'pendingInvoicesValue'
   | 'creditLimit'
-  | 'totalOutstanding'
+  | 'totalOutstandingAmount'
   | 'state'
   | 'district'
   | 'pincode';
@@ -920,17 +922,32 @@ export type ProductPerformanceReportColumnKey =
   | 'totalValue'
   | 'avgSellingPrice';
 
-
 export type OrderDetailsReportsColumnKey =
+  | 'sNo'
   | 'orderNumber'
-  | 'createdDate'
+  | 'orderDate'
   | 'cfaName'
   | 'customerName'
   | 'salesrepName'
   | 'totalSku'
   | 'totalOrderValue';
 
+  export type PaymentReportsColumnKey =
+  | 'sNo'
+  | 'trasactionDate'
+  | 'referenceNumber'
+  | 'bankTransactionID'
+  | 'paymentMode'
+  | 'transactionType'
+  | 'transactionValue'
+  | 'paymentStatus'
+  | 'collectedBy'
+  | 'customerName'
+  | 'invoiceNumber'
+  | 'orderNumber';
+
 export type SalesLeaderboardReportColumnKey =
+  | 'sNo'
   | 'salespersonName'
   | 'customers'
   | 'checkIns'
@@ -943,7 +960,36 @@ export type SalesLeaderboardReportColumnKey =
   | 'paymentsCollectedByCash'
   | 'paymentsCollectedByCheque';
 
+export type SalesTeamCheckInReportColumnKey = 
+  | 'sNo'
+  | 'checkInDate'
+  | 'customerName'
+  | 'salesPersonName'
+  | 'noOfOrders'
+  | 'totalPaymentsCollected'
+  | 'paymentCollectedValue'
+  | 'paymentsCollectedByUPI'
+  | 'paymentsCollectedByCash'
+  | 'paymentsCollectedByCheque'
+
 export type CustomerReportsColumnKey = PrincipalReportsColumnKey;
+
+export type InvoiceReportColumnKey = 
+| 'sNo'
+| 'customerName'
+| 'invoiceNumber'
+| 'status'
+| 'invoiceDate'
+| 'invoiceValue'
+| 'dueDate'
+| 'orderNumber'
+| 'orderValue'
+| 'numberOfSKUs'
+| 'dispatchDocNumber'
+| 'dispacthDate'
+| 'paymentID'
+| 'amountPaid'
+
 
 export type CfaAddProductToOrderConfig =
   | 'skuCodeSelection'
@@ -1174,7 +1220,11 @@ export type TableKey =
   | 'scheduler'
   | 'orderDetailsReport'
   | 'salesLeaderboardReport'
-  | 'customerPerformanceReport';
+  | 'customerPerformanceReport'
+  | 'productPerformanceReport'
+  | 'invoiceReport'
+  | 'salesTeamCheckInReport'
+  | 'paymentReport';
 
 export type BankAccountColumnKey =
   | 'bankName'

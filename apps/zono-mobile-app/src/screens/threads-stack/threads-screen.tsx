@@ -1,6 +1,8 @@
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { ZonoDistributorBottomNavigationStackNavProps } from '../../navigation';
 import {
+  ACTUAL_WIDTH,
+  ClosedThreadActionHeader,
   EmptyStateView,
   InviteUserType,
   MessageCounter,
@@ -18,7 +20,7 @@ import {
   useGetHeaderText,
 } from '@zonofi/zono-app';
 import { DrawerActions, useFocusEffect } from '@react-navigation/native';
-import React, { useCallback, useEffect, useMemo } from 'react';
+import React, { Ref, useCallback, useEffect, useMemo } from 'react';
 import {
   BooleanInputItemOptions,
   ChannelTypeEnum,
@@ -37,11 +39,14 @@ import {
   useGetLoggedInUserType,
   addListInputItems,
   updateFiltersActive,
+  IssueStatus,
 } from '@zonofi/seller-rtk-store';
 import PagerView from 'react-native-pager-view';
 import { ThreadItem } from 'libs/zono-app/src/threads-stack/thread-item';
 import { camelCase, isEmpty, isUndefined, uniq, upperCase } from 'lodash';
 import { Divider } from 'react-native-paper';
+
+const MAX_THREAD_TAB_WIDTH = 150;
 
 export const ThreadsScreen: React.FC<
   ZonoDistributorBottomNavigationStackNavProps<'ThreadsScreen'>
@@ -49,7 +54,8 @@ export const ThreadsScreen: React.FC<
   const ref = React.useRef<ThreadScreenModalRef>(null);
   const [selectedTab, setSelectedTab] = React.useState(0);
   //@ts-ignore
-  const pagerViewRef = React.useRef<PagerView>();
+  const pagerViewRef = React.useRef<PagerView>(null);
+  const tabViewRef = React.useRef<ScrollView>(null);
   const showFilter = React.useCallback(() => {
     ref.current?.onShowFilterModal();
   }, []);
@@ -67,12 +73,41 @@ export const ThreadsScreen: React.FC<
   const onSelectTab = (tabIndex: number) => {
     pagerViewRef.current?.setPage(tabIndex);
     setSelectedTab(tabIndex);
+    const screenWidth = ACTUAL_WIDTH;
+
+    // Get tab width dynamically (you may adjust this value depending on the tab width)
+    const tabWidth = MAX_THREAD_TAB_WIDTH;
+    // Calculate if the current tab is overflowing on the right or left side
+    const currentOffsetX = tabIndex * tabWidth;
+
+    // If current tab is on the right side, scroll accordingly
+    if (currentOffsetX + tabWidth > screenWidth) {
+      tabViewRef.current?.scrollTo({
+        x: currentOffsetX - screenWidth / 2,
+        animated: true,
+      });
+    }
+
+    // If the current tab is on the left side, scroll accordingly
+    if (currentOffsetX < screenWidth) {
+      tabViewRef.current?.scrollTo({
+        x: currentOffsetX - screenWidth / 2,
+        animated: true,
+      });
+    }
   };
 
   const handleSearchModalPress = () => {
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
       screen: ZONOAPPROUTES.THREAD_SEARCH_SCREEN,
+    });
+  };
+
+  const onNavigateClosedThreads = () => {
+    // @ts-ignore
+    navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+      screen: ZONOAPPROUTES.CLOSED_THREAD_SCREEN,
     });
   };
 
@@ -85,7 +120,7 @@ export const ThreadsScreen: React.FC<
         key: ListInputItemOptions.threadActionsTags,
         inputItems: avaiableActions.map((x) => ({
           id: camelCase(x),
-          value: x,
+          value: x as string,
           selected: false,
           eitherOr: true,
         })),
@@ -137,18 +172,18 @@ export const ThreadsScreen: React.FC<
         x?.value?.toLowerCase()
       );
 
-      const unread = unreadFilter ? thread.unreadCount > 0 : true;
+      const unread = unreadFilter ? (thread.unreadCount as number) > 0 : true;
       const tag = threadTagFilters ? threadTagFilters === thread.action : true;
       const principal = isEmpty(principals)
         ? true
-        : principals.includes(thread?.sellerWorkspaceId);
+        : principals.includes(thread?.sellerWorkspaceId || '');
       const customer = isEmpty(customers)
         ? true
-        : customers.includes(thread?.customerId) ||
-          customersNames.includes(thread?.channelName?.toLowerCase()) ||
+        : customers?.includes(thread?.customerId || '') ||
+          customersNames?.includes(thread?.channelName?.toLowerCase()) ||
           thread.customers
             ?.map((x) => x.inviteId)
-            ?.some((id) => customers.some((x) => x === id)) ||
+            ?.some((id) => customers?.some((x) => x === id)) ||
           thread.description
             ?.split(',')
             .map((x) => x.trim().toLowerCase())
@@ -188,10 +223,34 @@ export const ThreadsScreen: React.FC<
     () =>
       threadData?.filter((th) =>
         (
-          [ChannelTypeEnum.ISSUETHREAD, ChannelTypeEnum.GROUPTHREAD] as string[]
+          [
+            ...(isNotDistributor
+              ? [ChannelTypeEnum.GROUPTHREAD]
+              : [ChannelTypeEnum.ISSUETHREAD, ChannelTypeEnum.GROUPTHREAD]),
+          ] as string[]
         ).includes(th.type)
       ),
     [threadData]
+  );
+
+  const issueThreads = useMemo(
+    () =>
+      threadData?.filter(
+        (th) =>
+          ([ChannelTypeEnum.ISSUETHREAD] as string[]).includes(th.type) &&
+          (th?.issueStatus !== IssueStatus.CLOSED || th?.unreadCount > 0)
+      ),
+    [threadData]
+  );
+
+  const closedIssueThreadsCount = useMemo(
+    () =>
+      threadData?.filter(
+        (th) =>
+          ([ChannelTypeEnum.ISSUETHREAD] as string[]).includes(th.type) &&
+          th?.issueStatus === IssueStatus.CLOSED
+      )?.length || 0,
+    [issueThreads]
   );
 
   const distributorThreadListData = useMemo(
@@ -221,6 +280,10 @@ export const ThreadsScreen: React.FC<
       {
         headerText: Strings.CUSTOMERS,
         unreadCount: customerThreads?.filter((x) => x.unreadCount > 0).length,
+      },
+      {
+        headerText: Strings.ISSUES,
+        unreadCount: issueThreads?.filter((x) => x.unreadCount > 0).length,
       },
       {
         headerText: Strings.GROUPS,
@@ -271,11 +334,14 @@ export const ThreadsScreen: React.FC<
 
       {isNotDistributor && (
         <>
-          <TabView
-            selectedTab={selectedTab}
-            onSelectTab={onSelectTab}
-            tabBarData={tabBarData}
-          />
+          <View>
+            <TabView
+              ref={tabViewRef}
+              selectedTab={selectedTab}
+              onSelectTab={onSelectTab}
+              tabBarData={tabBarData}
+            />
+          </View>
           <PagerView
             initialPage={0}
             ref={pagerViewRef}
@@ -286,9 +352,18 @@ export const ThreadsScreen: React.FC<
             useNext={false}
           >
             <ThreadsList key={'1'} threads={customerThreads} />
-            <ThreadsList key={'2'} threads={otherThreads} />
+            <>
+              {selectedTab === 2 && closedIssueThreadsCount > 0 && (
+                <ClosedThreadActionHeader
+                  count={closedIssueThreadsCount}
+                  onPress={onNavigateClosedThreads}
+                />
+              )}
+              <ThreadsList key={'2'} threads={issueThreads} />
+            </>
+            <ThreadsList key={'3'} threads={otherThreads} />
             <View
-              key="3"
+              key="4"
               style={[globalStyles.flex1, globalStyles.flexColAlCenterJcCenter]}
             >
               <Text
@@ -360,54 +435,60 @@ interface TabViewProps {
   onSelectTab: (index: number) => void;
   tabBarData: { headerText: string; unreadCount: number }[];
 }
-const TabView: React.FC<TabViewProps> = ({
-  selectedTab,
-  onSelectTab,
-  tabBarData,
-}) => {
-  return (
-    <View
-      style={[
-        globalStyles.flexRowAlCenterJcSpaceBetn,
-        globalStyles.pH16,
-        globalStyles.borderBWith1,
-        {
-          backgroundColor: colors['lightTheme'].white,
-          borderBottomColor: colors['lightTheme'].background,
-        },
-      ]}
-    >
-      {tabBarData.map(({ headerText, unreadCount }, index) => (
-        <View
-          key={index}
-          style={[
-            globalStyles.flexRowAlCenterJcFlexStart,
-            globalStyles.gap4,
-            selectedTab === index ? styles.selectedTab : styles.tab,
-          ]}
-        >
-          <Text
+const TabView = React.forwardRef(
+  (
+    { selectedTab, onSelectTab, tabBarData }: TabViewProps,
+    ref: Ref<ScrollView>
+  ) => {
+    return (
+      <ScrollView
+        ref={ref}
+        style={[
+          globalStyles.borderBWith1,
+          { borderBottomColor: colors['lightTheme'].background },
+        ]}
+        contentContainerStyle={[
+          globalStyles.flexRowAlCenterJcSpaceBetn,
+          globalStyles.pH12,
+          {
+            backgroundColor: colors['lightTheme'].white,
+          },
+        ]}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+      >
+        {tabBarData.map(({ headerText, unreadCount }, index) => (
+          <View
+            key={index}
             style={[
-              globalStyles.ttHovesMedium16,
-              globalStyles.textAlignCenter,
-              globalStyles.alignSelfCenter,
-              {
-                color:
-                  selectedTab === index
-                    ? colors['lightTheme'].black
-                    : colors['lightTheme'].textPrimaryGrey,
-              },
+              globalStyles.flexRowAlCenterJcFlexStart,
+              globalStyles.gap4,
+              selectedTab === index ? styles.selectedTab : styles.tab,
             ]}
-            onPress={() => onSelectTab(index)}
           >
-            {headerText}
-          </Text>
-          {unreadCount > 0 && <MessageCounter number={unreadCount} />}
-        </View>
-      ))}
-    </View>
-  );
-};
+            <Text
+              style={[
+                globalStyles.ttHovesMedium16,
+                globalStyles.textAlignCenter,
+                globalStyles.alignSelfCenter,
+                {
+                  color:
+                    selectedTab === index
+                      ? colors['lightTheme'].black
+                      : colors['lightTheme'].textPrimaryGrey,
+                },
+              ]}
+              onPress={() => onSelectTab(index)}
+            >
+              {headerText}
+            </Text>
+            {unreadCount > 0 && <MessageCounter number={unreadCount} />}
+          </View>
+        ))}
+      </ScrollView>
+    );
+  }
+);
 
 const styles = StyleSheet.create({
   selectedTab: {

@@ -1,4 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { HomeCard } from '../../HomeCard/HomeCard';
 import { AllInclusiveTable, ChartSkeleton, ThemeContext } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -27,6 +28,7 @@ export const TopCustomers: React.FC<{
 
   const [customerByOrderValue, customerByOrderValueResponse] =
     useTopCustomersByOrderValueMutation();
+  const navigate = useNavigate();
 
   const columnConfig: Record<any, ColumnConfig> = {
     customerName: {
@@ -88,7 +90,13 @@ export const TopCustomers: React.FC<{
   }, [startDate, endDate]);
 
   return (
-    <HomeCard title="Top Order Value Customers">
+    <HomeCard
+      title="Top Order Value Customers"
+      headerBtnText="Top Value Customers"
+      onClickTitleBtn={() => {
+        navigate('/admin/customer-performance-reports');
+      }}
+    >
       {customerByOrderValueResponse?.isLoading ? (
         <div className="top-customer-chart-skeleton">
           <ChartSkeleton />

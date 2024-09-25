@@ -316,7 +316,7 @@ export const HomeScreen: React.FC<
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
-              style={[globalStyles.mT16, globalStyles.pH16]}
+              style={[globalStyles.mT16, globalStyles.pH12]}
               contentContainerStyle={[
                 globalStyles.pR20,
                 globalStyles.alignItemsCenter,
