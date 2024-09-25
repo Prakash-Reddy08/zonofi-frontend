@@ -183,12 +183,22 @@ export const useSalesTeamCheckinReport = () => {
     isDataLoading: salesTeamCheckinReportResponse?.isLoading,
   };
 
+  const renderEmptyFooterItem = () => renderFooterContentItem(
+    {
+      title: '',
+      value: '',
+    },
+    theme,
+    false,
+    -30
+  )
+
   const footerData = {
     isFooter: true,
     updatedAt: '',
-    checkInDate: '',
+    checkInDate: renderEmptyFooterItem(),
     salesTeamMemberId: '',
-    salesPersonsName: '',
+    salesPersonsName: renderEmptyFooterItem(),
     customerName: renderFooterContentItem(
       {
         title: 'Total Customers',

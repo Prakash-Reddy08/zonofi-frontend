@@ -1,6 +1,6 @@
 import {
   EpochScreenType,
-  FilterScreenEnum,
+  SiftScreenEnum,
   getConfigByTableKey,
   getEpochRangeWithScreen,
   getSearchKey,
@@ -174,7 +174,7 @@ export const useProductPerformanceReport = () => {
         endDate: moment(endDate).format('YYYY-MM-DD').toString(),
         sellerWorkspaceId: workspaceId,
       },
-      filterScreen: FilterScreenEnum.PRODUCT_PERFORMANCE_REPORTS,
+      filterScreen: SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS,
     });
   }, []);
 

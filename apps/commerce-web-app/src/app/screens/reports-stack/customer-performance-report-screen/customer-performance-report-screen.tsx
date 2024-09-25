@@ -6,6 +6,7 @@ import {
 } from '@zonofi/seller-design-system';
 import {
   EpochScreenType,
+  SiftScreenEnum,
   dispatch,
   getEpochRangeWithScreen,
   updateSearchKey,
@@ -118,9 +119,10 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
               searchData: reportData?.reportSearchData ?? [],
               isLoading: isReportFetching?.isSearchLoading,
               onCancelSearch: () => dispatch(updateSearchKey('')),
-              placeholderText: 'Search by Product Title, SKU Code',
+              placeholderText: 'Search by Customer Name',
             }}
-            filter={{ listInputItemOptions: [] }}
+            filter={{}}
+            SiftScreenType={SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS}
           />
         </div>
         <AppliedSmartFilterView

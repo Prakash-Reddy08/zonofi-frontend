@@ -1,9 +1,9 @@
+import { Conversation } from '@zonofi/chats-native';
 import {
-  Conversation,
   useCreateIssueThread,
   useGetChannelDetails,
   useGetCurrentChannelData,
-} from '@zonofi/chats-native';
+} from '@zonofi/chats-common';
 import { ChatActionType, MessageEnvelope } from '@zonofi/common';
 import {
   ChannelTypeEnum,

@@ -23,6 +23,9 @@
 
 .home-card-btn {
   color: #222b45;
-  text-decoration: underline;
   font-size: 13px;
+}
+
+.home-card-btn:hover {
+  text-decoration: underline;
 }

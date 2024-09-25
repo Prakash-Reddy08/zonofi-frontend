@@ -972,5 +972,6 @@
   "CHECKIN_LIST": "Check-in List",
   "ASSIGN_TO_ISSUE": "Assign to Issue",
   "REMOVE_FROM_ISSUE": "Remove from Issue",
-  "ASSIGNEE": "Assignee"
+  "ASSIGNEE": "Assignee",
+  "NO_THREADS_FOUND": "No Thread Found!"
 }
