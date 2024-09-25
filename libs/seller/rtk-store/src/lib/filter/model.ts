@@ -178,6 +178,13 @@ export interface Epoch {
   };
 }
 
-export enum FilterScreenEnum {
+export interface Sift {
+  [key: string]: {
+    [key: string]: any;
+  };
+}
+
+export enum SiftScreenEnum {
   PRODUCT_PERFORMANCE_REPORTS = 'PRODUCT_PERFORMANCE_REPORTS',
+  CUSTOMER_PERFORMANCE_REPORTS = 'CUSTOMER_PERFORMANCE_REPORTS',
 }

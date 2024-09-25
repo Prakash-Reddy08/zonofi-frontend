@@ -1,0 +1,28 @@
+.create-dispatch {
+  position: relative;
+  border: 1px solid transparent;
+
+  &:hover {
+    border-radius: 4px;
+    background-color: #e8f4fb;
+    border: 1px solid #2c9ad9;
+  }
+
+  &-height {
+    height: 32px;
+  }
+
+  &-button {
+    display: flex;
+    gap: 4px;
+    justify-content: center;
+    align-items: center;
+    padding: 7px 6px 6px 7px;
+  }
+
+  &-staus {
+    padding: 2px 8px;
+    background-color: #4481B4;
+    border-radius: 4px;
+  }
+}

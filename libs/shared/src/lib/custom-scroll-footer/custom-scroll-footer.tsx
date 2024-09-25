@@ -28,18 +28,18 @@ export const renderFooterContentItem = (
       <div className="scroll-footer-item-vr-line" />
       <div className="scroll-footer-item-container">
         <div
-          className="scroll-footer-item-heading"
-          style={theme.fontConfig.semiBold}
-        >
-          {item?.title}
-        </div>
-        <div
           style={{
             fontFamily: theme.fontConfig.regular.fontFamily,
             color: item?.color,
           }}
         >
           {item?.value}
+        </div>
+        <div
+          className="scroll-footer-item-heading"
+          style={theme.fontConfig.semiBold}
+        >
+          {item?.title}
         </div>
       </div>
       {vrLineShow && <div className="scroll-footer-item-vr-line" />}

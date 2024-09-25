@@ -1,6 +1,6 @@
 import {
   EpochScreenType,
-  FilterScreenEnum,
+  SiftScreenEnum,
   getConfigByTableKey,
   getEpochRangeWithScreen,
   getSearchKey,
@@ -98,7 +98,7 @@ export const useProductPerformanceReport = () => {
     reportsData: productPerformanceReportAPIResponse?.data?.data,
   };
 
-  const tableData = showSearchedResults
+  const reportsData = showSearchedResults
     ? reportData?.reportEnterData
     : reportData?.reportsData;
 
@@ -174,7 +174,7 @@ export const useProductPerformanceReport = () => {
         endDate: moment(endDate).format('YYYY-MM-DD').toString(),
         sellerWorkspaceId: workspaceId,
       },
-      filterScreen: FilterScreenEnum.PRODUCT_PERFORMANCE_REPORTS,
+      filterScreen: SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS,
     });
   }, []);
 
@@ -226,7 +226,7 @@ export const useProductPerformanceReport = () => {
       false,
       -30
     ),
-    totalOrders:  renderFooterContentItem(
+    totalOrders: renderFooterContentItem(
       {
         title: 'Total Orders',
         value: productPerformanceReportAPIResponse?.data?.totalOrders ?? 0,
@@ -250,9 +250,9 @@ export const useProductPerformanceReport = () => {
       false,
       -35
     ),
-  }
+  };
 
-  const tableData_ = tableData?.length > 0 ? [...tableData, footerData] : []
+  const tableData = reportsData?.length > 0 ? [...reportsData, footerData] : [];
 
   return {
     lastUpdatedAt,
@@ -285,7 +285,7 @@ export const useProductPerformanceReport = () => {
     renderSearchCard,
     reportId,
     reportData,
-    tableData: tableData_,
+    tableData,
     summaryData,
     isSearchShow,
   };

@@ -1,4 +1,5 @@
-import React, { useContext, useEffect } from 'react';
+import React, { useContext, useEffect, } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { HomeCard } from '../../HomeCard/HomeCard';
 import {
   getUserData,
@@ -16,6 +17,7 @@ export const SalesLeaderboard: React.FC<{
   endDate: string;
 }> = ({ startDate, endDate }) => {
   const { theme } = useContext(ThemeContext);
+  const navigate = useNavigate();
   const loggedInUserType = useGetLoggedInUserType();
 
   const cfaId = useAppSelector(getUserData).cfaIDs?.[0];
@@ -61,7 +63,11 @@ export const SalesLeaderboard: React.FC<{
   };
 
   return (
-    <HomeCard title="Sales Leaderboard">
+    <HomeCard title="Sales Leaderboard" headerBtnText="Sales Leader board"
+    onClickTitleBtn={() => {
+      navigate('/admin/sales-leaderboard-reports');
+    }}
+    >
       {fetchSalesLeaderboardResponse?.isLoading ? (
         <div className="daily-sales-skeleton-loader">
           <ChartSkeleton />

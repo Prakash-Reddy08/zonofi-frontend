@@ -24,6 +24,7 @@ import {
   ListInputItemOptions,
   StringInputItemOptions,
   ColumnKey,
+  SiftScreenEnum,
 } from '@zonofi/seller-rtk-store';
 import SwitchTabs from '../switch-tabs/switch-tabs';
 import { SmartFilter } from '../smart-filter/smart-filter';
@@ -141,6 +142,7 @@ export interface CustomHeaderProps {
     onClick: () => any;
   };
   onScheduleOpen?: () => void;
+  SiftScreenType?: SiftScreenEnum;
 }
 
 export const CustomHeader: React.FC<CustomHeaderProps> = ({
@@ -171,6 +173,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   subHeaderRight,
   customHeight,
   onScheduleOpen,
+  SiftScreenType,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -358,6 +361,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             salesPage={filter.sales}
             baseColor={iconViewColor}
             iconSize={iconSize}
+            SiftScreenType={SiftScreenType}
           />
         </View>
       ) : null,

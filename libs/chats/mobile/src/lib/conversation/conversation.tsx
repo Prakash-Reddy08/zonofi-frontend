@@ -106,7 +106,7 @@ const styles = StyleSheet.create({
   issueContainer: {
     justifyContent: 'center',
     alignItems: 'center',
-    paddingVertical: 8,
+    paddingVertical: 6,
     paddingHorizontal: 12,
     borderRadius: 16,
   },
@@ -116,6 +116,7 @@ const styles = StyleSheet.create({
   resolveActionText: {
     color: colors.white,
     textAlign: 'center',
+    paddingBottom: 2,
   },
   reOpenAction: {
     backgroundColor: colors.white,
@@ -125,5 +126,6 @@ const styles = StyleSheet.create({
   reOpenActionText: {
     color: colors.black,
     textAlign: 'center',
+    paddingBottom: 2,
   },
 });

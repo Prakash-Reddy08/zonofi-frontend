@@ -167,7 +167,7 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
       );
     }
     setFilteredThreadData(filterResults);
-  }, [selectedIds, threadData, JSON.stringify(dataToDisplay), isArchivedShow]);
+  }, [selectedIds, JSON.stringify(dataToDisplay), isArchivedShow]);
 
   useEffect(() => {
     fetchChannelDetails();

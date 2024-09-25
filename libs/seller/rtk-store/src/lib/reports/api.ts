@@ -1,5 +1,5 @@
-import { ListInputItemOptions } from '../filter/model';
-import { addListInputItems } from '../filter/slice';
+import { ListInputItemOptions, SiftScreenEnum } from '../filter/model';
+import { addListInputItems, updateSiftByScreen } from '../filter/slice';
 import { Api } from '../api/root-api';
 import {
   OtifAbsoluteOrdersDetailResponse,
@@ -48,8 +48,16 @@ import {
   ProductPerformanceReportFilterRequest,
   salesTeamCheckinReportResponse,
   salesTeamCheckinReportRequest,
+  PaymentsReportResponse,
+  PaymentsReportRequest,
+  ProductPerformanceReportFilterResponse,
+  CustomerPerformanceReportFilterRequest,
+  CustomerPerformanceReportFilterResponse,
 } from './model';
-import { mapDataToInputItems } from '../filter';
+import {
+  mapDataToInputItems,
+  mapDataToInputItemsFromAppliedFilter,
+} from '../filter';
 
 export const reportsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -265,6 +273,20 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
+
+    getPaymentReportApi: builder.mutation<
+      PaymentsReportResponse,
+      PaymentsReportRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/reports/api/v2/recent-payments`,
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+
     downloadCfaReports: builder.mutation<string, ReportDownloadRequest>({
       query(arg) {
         return {
@@ -479,7 +501,7 @@ export const reportsApi = Api.injectEndpoints({
     }),
 
     productPerformanceReportFilter: builder.mutation<
-      any,
+      ProductPerformanceReportFilterResponse,
       ProductPerformanceReportFilterRequest
     >({
       query(arg) {
@@ -488,6 +510,89 @@ export const reportsApi = Api.injectEndpoints({
           method: 'POST',
           body: arg?.body,
         };
+      },
+      onQueryStarted(request, { dispatch, queryFulfilled }) {
+        if (request?.filterScreen as SiftScreenEnum) {
+          queryFulfilled?.then((response) => {
+            console.log('request?.filterScreen response: ', response?.data);
+
+            const categoriesInputItems = mapDataToInputItemsFromAppliedFilter(
+              response?.data?.category,
+              'categoryId',
+              'category',
+              ListInputItemOptions.categories
+            )?.filter((x: any) => x.value);
+
+            const divisionInputItems = mapDataToInputItemsFromAppliedFilter(
+              response?.data?.division,
+              'divisionId',
+              'division',
+              ListInputItemOptions.divisions
+            )?.filter((x: any) => x.value);
+
+            dispatch(
+              updateSiftByScreen({
+                screen: request?.filterScreen,
+                filters: {
+                  category: categoriesInputItems,
+                  division: divisionInputItems,
+                },
+              })
+            );
+          });
+        }
+      },
+    }),
+
+    customerPerformanceReportFilter: builder.mutation<
+      CustomerPerformanceReportFilterResponse,
+      CustomerPerformanceReportFilterRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/customer-performance-report/filter',
+          method: 'POST',
+          body: arg?.body,
+        };
+      },
+      onQueryStarted(request, { dispatch, queryFulfilled }) {
+        if (request?.filterScreen as SiftScreenEnum) {
+          queryFulfilled?.then((response) => {
+            console.log('request?.filterScreen response: ', response?.data);
+
+            const districtInputItems = mapDataToInputItemsFromAppliedFilter(
+              response?.data?.district,
+              'district',
+              'district',
+              ''
+            )?.filter((x: any) => x.value);
+
+            const stateInputItems = mapDataToInputItemsFromAppliedFilter(
+              response?.data?.state,
+              'stateId',
+              'state',
+              ''
+            )?.filter((x: any) => x.value);
+
+            const pincodeInputItems = mapDataToInputItemsFromAppliedFilter(
+              response?.data?.pinCode,
+              'inviteId',
+              'inviteId',
+              ''
+            )?.filter((x: any) => x.value);
+
+            dispatch(
+              updateSiftByScreen({
+                screen: request?.filterScreen,
+                filters: {
+                  district: districtInputItems,
+                  state: stateInputItems,
+                  pincode: pincodeInputItems,
+                },
+              })
+            );
+          });
+        }
       },
     }),
   }),
@@ -522,5 +627,7 @@ export const {
   useProductPerformanceReportDownloadMutation,
   useInvoiceReportMutation,
   useProductPerformanceReportFilterMutation,
-  useSalesTeamCheckinReportMutation
+  useSalesTeamCheckinReportMutation,
+  useGetPaymentReportApiMutation,
+  useCustomerPerformanceReportFilterMutation,
 } = reportsApi;

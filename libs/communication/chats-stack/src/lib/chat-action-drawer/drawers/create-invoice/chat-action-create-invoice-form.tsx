@@ -37,6 +37,8 @@ import {
 } from '@zonofi/common';
 import GetString from '../create-dispatch-note/components/getString';
 import { center } from '@shopify/react-native-skia';
+import { borderColor, borderRadius, fontFamily } from '@mui/system';
+import { dispatchNoteInitialState } from '../create-dispatch-note/create-dispatch-note';
 
 interface OrderNumbers {
   refOrderNumber: string;
@@ -325,14 +327,23 @@ export const ChatActionCreateInvoiceForm: React.FC<{
         flexDirection: 'column',
         alignItems: 'stretch',
         overflow: 'auto',
+        
       }}
     >
       <div
         style={{
-          borderRadius: 10,
-          border: '1px solid #ddd',
-          boxShadow: '0 0 10px rgba(0, 0, 0, 0.1)',
-          padding: 14,
+          borderRadius: 8,
+          border: '1px solid #DCDFE4',
+          boxShadow: '0px 0px 4px #0000001A',
+          padding: 12,
+          backgroundColor:'white',
+        
+
+          //   boxShadow: '0px 0px 4px #0000001A';
+          //   border: '1px solid #DCDFE4';
+          //   borderRadius: 8;
+          // getBackgroundColor: white;
+          // padding:12;
         }}
       >
         <div
@@ -354,7 +365,6 @@ export const ChatActionCreateInvoiceForm: React.FC<{
           {GetString({
             text: 'Upload your dispatch here. Accepted file formats PNG, JPEG & PDF. Maximum file size: 5MB.',
             fontSize: '12px',
-            marginTop: '8px',
           })}
           {errorInput === 'uploadInvoice' && (
             <span
@@ -434,6 +444,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
               handleRemoveFile: handleRemoveFile,
               isFileLoading: isFileLoading,
               activeSelectOption: activeSelectOption,
+              setDispatchNoteData:setDispatchNoteData
             })}
           </div>
 
@@ -495,42 +506,47 @@ export const ChatActionCreateInvoiceForm: React.FC<{
                 <Skeleton
                   variant="rectangular"
                   sx={{ marginTop: '16px' }}
-                  width={520}
+                  width={490}
                   height={50}
                 />
                 <Skeleton
                   variant="rectangular"
                   sx={{ marginTop: '16px' }}
-                  width={520}
+                  width={490}
                   height={50}
                 />
                 <Skeleton
                   variant="rectangular"
                   sx={{ marginTop: '16px' }}
-                  width={520}
+                  width={490}
                   height={50}
                 />
                 <Skeleton
                   variant="rectangular"
                   sx={{ marginTop: '16px' }}
-                  width={520}
+                  width={490}
                   height={50}
                 />
                 <Skeleton
                   variant="rectangular"
                   sx={{ marginTop: '16px' }}
-                  width={520}
+                  width={490}
                   height={50}
                 />
                 <Skeleton
                   variant="rectangular"
                   sx={{ marginTop: '16px' }}
-                  width={520}
+                  width={490}
                   height={120}
                 />{' '}
               </>
             ) : (
               <>
+                {getString({
+                  text: 'Order Numbers',
+                  fontSize: '12px',
+                  marginTop: '0px',
+                })}
                 <Autocomplete
                   limitTags={4}
                   multiple
@@ -548,7 +564,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
                   }
                   style={{
                     flex: 1,
-                    marginBottom: 15,
+
                     fontFamily: theme.fontConfig.regular.fontFamily,
                   }}
                   getOptionLabel={(option: OrderNumbers) =>
@@ -557,11 +573,20 @@ export const ChatActionCreateInvoiceForm: React.FC<{
                   renderInput={(params) => (
                     <TextField
                       {...params}
-                      label="Order Numbers"
+                      // label="Order Numbers"
+
                       placeholder="Select Orders"
                       inputProps={{
                         ...params.inputProps,
-                        style: { fontSize: 13 },
+                        style: {
+                          height: 10,
+                          padding: '6px',
+                          fontSize: 14,
+                          fontFamily: 'Segoe-UI',
+                          fontWeight: 500,
+                          color: `rgb(${9}, ${30}, ${66})`,
+                          borderRadius: 8,
+                        },
                       }}
                       InputLabelProps={{
                         ...params.InputLabelProps,
@@ -571,7 +596,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
                       }}
                       InputProps={{
                         ...params.InputProps,
-                        sx: { borderRadius: '10px' },
+                        sx: { borderRadius: '8px' },
                       }}
                       onChange={(e) => onSearch(e?.target?.value)}
                       required={
@@ -613,7 +638,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
                             <COMMS_SVGS.CheckboxChecked
                               style={{
                                 marginRight: 10,
-                                color: '#0089FF',
+                                color: 'rgb(51, 167, 232)',
                               }}
                             />
                           ) : (
@@ -654,39 +679,74 @@ export const ChatActionCreateInvoiceForm: React.FC<{
                     );
                   }}
                 />
-                {/* {getString({
-            text: 'AWB / LR / Docket Number*',
-            fontSize: '12px',
-          })} */}
+                {getString({
+                  text: 'Invoice Number*',
+                  fontSize: '12px',
+                })}
                 <TextField
                   className="chat-action-invoice-number-input"
-                  label={'Invoice Number'}
+                  // label={'Invoice Number'}
                   variant="outlined"
                   required={true}
                   placeholder="Enter number"
                   name={'invoiceNumber'}
                   value={invoiceDetails?.invoiceNumber}
                   inputProps={{
-                    style: { fontSize: 13 },
+                    sx: {
+                      input: {
+                        '&::placeholder': {
+                          color: '#BFC0C2',
+                          opacity: 1,
+                          textTransform: 'capitalize',
+                          fontSize: '14px',
+                          fontFamily: 'Segoe-UI',
+                          fontWeight: '400',
+                        },
+                      },
+                      '& .MuiOutlinedInput-root': {
+                        '& fieldset': {
+                          borderColor: borderColor || '#626F86', // Default border color
+                          borderWidth: '1px',
+                          borderRadius: '6px',
+                        },
+                        '&.Mui-focused fieldset': {
+                          borderColor: '#33A7E8', // Border color when focused
+                          borderWidth: '1px',
+                          borderRadius: '6px',
+                        },
+                      },
+                    },
+                    style: {
+                      height: 28,
+                      padding: '6px 12px',
+                      fontSize: 14,
+                      fontFamily: 'Segoe-UI',
+                      fontWeight: 500,
+                      color: `rgb(${9}, ${30}, ${66})`,
+                      borderRadius: 8,
+                    },
                   }}
-                  InputLabelProps={{ style: { fontSize: 13 } }}
+                  InputLabelProps={{
+                    style: { fontSize: 13, fontFamily: 'Segoe-UI' },
+                  }}
                   InputProps={{
-                    sx: { borderRadius: '10px' },
+                    sx: { borderRadius: '8px' },
                   }}
                   onChange={(e) => onChange(e?.target?.value, 'invoiceNumber')}
                   style={{
                     flex: 1,
-                    marginBottom: 15,
-                    marginTop: 16,
-                    fontFamily: theme.fontConfig.regular.fontFamily,
                   }}
                   error={errorInput === 'invoiceNumber' || false}
                   helperText={
                     errorInput === 'invoiceNumber' ? 'Required field' : null
                   }
                 />
+                {getString({
+                  text: 'Invoice Amount*',
+                  fontSize: '12px',
+                })}
                 <TextField
-                  label={'Invoice Amount'}
+                  // label={'Invoice Amount'}
                   variant="outlined"
                   type="number"
                   required={true}
@@ -694,11 +754,21 @@ export const ChatActionCreateInvoiceForm: React.FC<{
                   name={'invoiceAmount'}
                   value={invoiceDetails?.invoiceAmount}
                   inputProps={{
-                    style: { fontSize: 13 },
+                    style: {
+                      height: 28,
+                      padding: '6px',
+                      fontSize: 14,
+                      fontFamily: 'Segoe-UI',
+                      fontWeight: 500,
+                      color: `rgb(${9}, ${30}, ${66})`,
+                      borderRadius: 8,
+                    },
                   }}
-                  InputLabelProps={{ style: { fontSize: 13 } }}
+                  InputLabelProps={{
+                    style: { fontSize: 13, fontFamily: 'Segoe-UI' },
+                  }}
                   InputProps={{
-                    sx: { borderRadius: '10px' },
+                    sx: { borderRadius: '8px' },
                     startAdornment: (
                       <InputAdornment position="start">
                         <span style={{ fontSize: '13px' }}>&#8377;</span>
@@ -708,7 +778,6 @@ export const ChatActionCreateInvoiceForm: React.FC<{
                   onChange={(e) => onChange(e?.target?.value, 'invoiceAmount')}
                   style={{
                     flex: 1,
-                    marginBottom: 15,
                     fontFamily: theme.fontConfig.regular.fontFamily,
                   }}
                   error={errorInput === 'invoiceAmount' || false}
@@ -718,8 +787,13 @@ export const ChatActionCreateInvoiceForm: React.FC<{
                   disabled={invoiceDetails?.disableAmount}
                 />
                 <LocalizationProvider dateAdapter={AdapterDayjs}>
+                  {getString({
+                    text: 'Invoice Date*',
+                    fontSize: '12px',
+                  })}
                   <DatePicker
-                    label={'Invoice Date'}
+                    // label={'Invoice Date'}
+                    
                     value={
                       invoiceDetails?.invoiceDate
                         ? dayjs(invoiceDetails?.invoiceDate)
@@ -739,57 +813,85 @@ export const ChatActionCreateInvoiceForm: React.FC<{
                             : null,
                       },
                     }}
+                    // style={{
+                    //   height:40,
+                    //   borderRadius:4
+                    // }}
                     sx={{
                       marginBottom: '15px',
                       fontSize: '13px',
+
+                      borderRadius: 8,
                       flex: 1,
                       fontFamily: theme.fontConfig.regular.fontFamily,
                       '& .MuiFormLabel-root': {
                         fontSize: 13,
                       },
                       '& .MuiOutlinedInput-root': {
-                        fontSize: 13,
-                        borderRadius: '10px', // Set your desired border radius here
+                        height: 42,
+                        padding: '6px',
+                        fontSize: 14,
+                        fontFamily: 'Segoe-UI',
+                        fontWeight: 500,
+                        color: `rgb(${9}, ${30}, ${66})`,
+                        borderRadius: '8px',
                       },
                     }}
                   />
                 </LocalizationProvider>
                 <LocalizationProvider dateAdapter={AdapterDayjs}>
-                  <DatePicker
-                    label={'Due Date'}
-                    value={
-                      invoiceDetails?.dueDate
-                        ? dayjs(invoiceDetails?.dueDate)
-                        : null
-                    }
-                    format="DD/MM/YYYY"
-                    onChange={(e: any) => {
-                      onChange(e, 'dueDate');
-                    }}
-                    slotProps={{
-                      textField: {
-                        required: false,
-                      },
-                    }}
-                    sx={{
-                      marginBottom: '20px',
-                      fontSize: '13px',
-                      flex: 1,
-                      fontFamily: theme.fontConfig.regular.fontFamily,
-                      '& .MuiFormLabel-root': {
-                        fontSize: 13,
-                      },
-                      '& .MuiOutlinedInput-root': {
-                        fontSize: 13,
-                        borderRadius: '10px', // Set your desired border radius here
-                      },
-                    }}
-                  />
+                  <>
+                    {getString({
+                      text: 'Due Date*',
+                      fontSize: '12px',
+                      marginBottom: '6px',
+                      marginTop: '0px',
+                    })}
+                    <DatePicker
+                      // label={'Due Date'}
+                      value={
+                        invoiceDetails?.dueDate
+                          ? dayjs(invoiceDetails?.dueDate)
+                          : null
+                      }
+                      format="DD/MM/YYYY"
+                      onChange={(e: any) => {
+                        onChange(e, 'dueDate');
+                      }}
+                      slotProps={{
+                        textField: {
+                          required: false,
+                        },
+                      }}
+                      sx={{
+                        fontSize: '13px',
+                        flex: 1,
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                        '& .MuiFormLabel-root': {
+                          fontSize: 13,
+                        },
+                        '& .MuiOutlinedInput-root': {
+                        
+                          height: 42,
+                          padding: '6px',
+                          fontSize: 14,
+                          fontFamily: 'Segoe-UI',
+                          fontWeight: 500,
+                          color: `rgb(${9}, ${30}, ${66})`,
+                          borderRadius: '8px',
+                        },
+                      }}
+                    />
+                  </>
                 </LocalizationProvider>
+                {getString({
+                  text: 'Note',
+                  fontSize: '12px',
+                })}
                 <TextField
                   id="outlined-multiline-static"
                   variant="outlined"
-                  label="Note"
+                  // label="Note"
                   multiline
                   rows={3}
                   placeholder="Enter message"
@@ -801,12 +903,12 @@ export const ChatActionCreateInvoiceForm: React.FC<{
                   }}
                   InputLabelProps={{ style: { fontSize: 13 } }}
                   InputProps={{
-                    sx: { borderRadius: '10px' },
+                    sx: { borderRadius: '8px' },
                   }}
                   onChange={(e) => onChange(e?.target?.value, 'note')}
                   style={{
                     flex: 1,
-                    marginBottom: 15,
+
                     fontFamily: theme.fontConfig.regular.fontFamily,
                   }}
                 />
@@ -855,12 +957,14 @@ const MediaPreview = ({
   handleRemoveFile,
   isFileLoading,
   activeSelectOption,
+  setDispatchNoteData
 }: {
   files: FileUploadOutput[];
   theme: any;
   handleRemoveFile: (index: number) => any;
   isFileLoading: boolean;
   activeSelectOption: string;
+  setDispatchNoteData:any
 }) => {
   return files?.map((file, index) => {
     return (
@@ -877,7 +981,10 @@ const MediaPreview = ({
       >
         <COMMS_SVGS.XCircleIcon
           className="invoice-media-remove"
-          onClick={() => handleRemoveFile(index)}
+          onClick={() => {
+            handleRemoveFile(index)
+            setDispatchNoteData(dispatchNoteInitialState)
+          }}
         />
         {file?.file?.type.startsWith('image') ? (
           <div
@@ -957,7 +1064,7 @@ const MediaPreview = ({
                   color: '#808285',
                 }}
               >
-                 {activeSelectOption ? activeSelectOption : 'Invoice'}  •{' '}
+                {activeSelectOption ? activeSelectOption : 'Invoice'} •{' '}
                 {file?.file?.type ===
                 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
                   ? 'Excel'
