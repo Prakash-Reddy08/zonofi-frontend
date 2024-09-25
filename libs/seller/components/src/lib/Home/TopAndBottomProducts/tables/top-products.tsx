@@ -88,7 +88,7 @@ export const TopProducts: React.FC<{
   }, [startDate, endDate]);
 
   return (
-    <HomeCard title="Top Moving Products" headerBtnText="Top Value Products"
+    <HomeCard title="Top Moving Products" headerBtnText="View Full Report"
     onClickTitleBtn={() => {
       navigate('/admin/product-performance-reports');
     }}>

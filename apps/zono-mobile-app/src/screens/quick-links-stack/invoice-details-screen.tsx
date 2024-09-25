@@ -35,7 +35,7 @@ import { Divider } from 'react-native-paper';
 import { padStart } from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { titleTruncate } from '@zonofi/common';
-import { getDocTypeIcon } from '@zonofi/chats-native';
+import { getDocTypeIcon } from '@zonofi/chats-common';
 
 export const InvoiceDetailsScreen: React.FC<
   QuickLinksStackNavProps<'InvoiceDetailsScreen'>

@@ -18,10 +18,9 @@
     "noImplicitReturns": false,
     "baseUrl": ".",
     "paths": {
-      "@zonofi/chats-native": ["libs/chats/src/mobile/index.ts"],
-      "@zonofi/chats-web": ["libs/chats/src/web/index.ts"],
-      "@zonofi/chats-common": ["libs/chats/src/common/index.ts"],
-      "@zonofi/chats-common/*": ["libs/chats/src/*"],
+      "@zonofi/chats-common": ["libs/chats/common/src/index.ts"],
+      "@zonofi/chats-native": ["libs/chats/mobile/src/index.ts"],
+      "@zonofi/chats-web": ["libs/chats/web/src/index.ts"],
       "@zonofi/commerce-bulk-upload-stack": [
         "libs/commerce/bulk-upload-stack/src/index.ts"
       ],
@@ -177,7 +176,6 @@
       "@zonofi/zono-money-whatsapp-stack": [
         "libs/zono-money/whatsapp-stack/src/index.ts"
       ],
-
       "data-hooks": ["libs/data-hooks/src/index.ts"]
     }
   },

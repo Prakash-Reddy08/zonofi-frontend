@@ -1,7 +1,10 @@
 import { SVGS } from '../assets';
 import { Strings } from '../constants';
 import {
+  ChannelTeamMember,
   ChannelTypeEnum,
+  IssueRole,
+  LoggedInUserType,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { hasValue } from '../helpers';
@@ -19,34 +22,38 @@ interface BottomThreadOption {
 }
 
 interface CreateBottomThreadOptionsParams {
+  loggedInUserType: LoggedInUserType;
   type: string;
   channelRole: string;
   memberSelected: any;
   customerSelected: any;
   isLoading: boolean;
   infoLoader: boolean;
+  issueRoleLoading: boolean;
   setModalNum: (modalNum: number) => void;
   ChangeMemberRole: (role: string) => void;
   handleViewInfo: () => void;
+  handleIssueThreadRole: (rype: IssueRole, id: string, role: string) => void;
 }
 
 export const createBottomThreadOptions = ({
+  loggedInUserType,
   type,
   channelRole,
   memberSelected,
   customerSelected,
   isLoading,
   infoLoader,
+  issueRoleLoading,
   setModalNum,
   ChangeMemberRole,
   handleViewInfo,
+  handleIssueThreadRole,
 }: CreateBottomThreadOptionsParams): BottomThreadOption[] => {
   const bottomOptions: BottomThreadOption[] = [];
-  const loggedInUserType = useGetLoggedInUserType();
   const isPrincipalOrIsCfa =
     loggedInUserType === InviteUserType.PRINCIPAL ||
     loggedInUserType === InviteUserType.CFA_LOWER;
-
   const addAction = (
     leftIcon: JSX.Element,
     descText: string,
@@ -127,6 +134,34 @@ export const createBottomThreadOptions = ({
     }
   }
 
+  if (isRoleAdmin && type === ChannelTypeEnum.ISSUETHREAD) {
+    const isIssueRoleAssigned =
+      memberSelected?.issueRole === IssueRole.ASSIGNED;
+    addAction(
+      isIssueRoleAssigned ? (
+        <SVGS.RemoveThread />
+      ) : (
+        <SVGS.MakeAsAdmin />
+      ),
+      isIssueRoleAssigned ? Strings.REMOVE_FROM_ISSUE : Strings.ASSIGN_TO_ISSUE,
+      () => {
+        handleIssueThreadRole(
+          memberSelected?.issueRole,
+          memberSelected?.inviteId,
+          memberSelected?.role
+        );
+      },
+      isIssueRoleAssigned
+        ? colors['lightTheme'].red70Opacity
+        : colors['lightTheme'].secondaryBlack,
+      false,
+      issueRoleLoading,
+      isIssueRoleAssigned
+        ? colors['lightTheme'].red70Opacity
+        : colors['lightTheme'].secondaryBlack
+    );
+  }
+
   if (
     (type === ChannelTypeEnum.ISSUETHREAD ||
       type === ChannelTypeEnum.GROUPTHREAD) &&
@@ -136,6 +171,5 @@ export const createBottomThreadOptions = ({
       addAdminOptions();
     }
   }
-
   return bottomOptions;
 };

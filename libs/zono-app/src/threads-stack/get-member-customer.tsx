@@ -1,5 +1,7 @@
-import { Avatar, Strings } from '@zonofi/zono-app';
-import { camelCase, startCase } from 'lodash';
+import { IssueRole } from '@zonofi/seller-rtk-store';
+import { camelCase, isUndefined, startCase } from 'lodash';
+import { Avatar } from '../common';
+import { Strings } from '../constants';
 
 // Utility function to create contact detail objects
 export const createCustomerMemberList = (
@@ -17,10 +19,15 @@ export const createCustomerMemberList = (
       : type === 'teamMember'
       ? 'Member'
       : 'Customer';
-    if (extraRole) {
-      subDescText = `${subDescText} ${Strings.DOT_SEPERATOR_M} ${startCase(
-        camelCase(item[extraRole])
-      )}`;
+    let subSubDescText: boolean | string = false;
+    if (extraRole && !isUndefined(item[extraRole])) {
+      if (item[extraRole] === IssueRole.ASSIGNED) {
+        subSubDescText = Strings.ASSIGNEE;
+      } else {
+        subDescText = `${subDescText} ${Strings.DOT_SEPERATOR_M} ${startCase(
+          camelCase(item[extraRole])
+        )}`;
+      }
     }
 
     return {
@@ -35,6 +42,7 @@ export const createCustomerMemberList = (
       subDescText: subDescText,
       onPress: () => onPressHandler(item, type),
       showRightIcon: true,
+      subSubDescText,
     };
   });
 };

@@ -77,7 +77,7 @@ export const InvoicesChart: React.FC<{
   }, [startDate, endDate]);
 
   return (
-    <HomeCard title="Invoices" headerBtnText="Invoices Report"
+    <HomeCard title="Invoices" headerBtnText="View Full Report"
     onClickTitleBtn={() => {
       navigate('/admin/invoice-reports');
     }}>
