@@ -968,5 +968,8 @@
   "X_THREADS": "X threads",
   "ISSUE_CLOSED": "Issues Closed",
   "CUSTOMER_PROFILE": "Customer Profile",
-  "CHECKIN_LIST": "Check-in List"
+  "CHECKIN_LIST": "Check-in List",
+  "ASSIGN_TO_ISSUE": "Assign to Issue",
+  "REMOVE_FROM_ISSUE": "Remove from Issue",
+  "ASSIGNEE": "Assignee"
 }

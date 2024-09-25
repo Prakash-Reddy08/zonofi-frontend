@@ -3,6 +3,7 @@ import {
   ChannelDetails,
   ChannelTypeEnum,
   IssueStatus as IssueStatusEnum,
+  IssueTransactionType,
   dispatch,
   getSelectedPrincipalAccount,
   getWorkspaceId,
@@ -252,19 +253,19 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
   );
 };
 
-const getIssueThreadAvatarStyle = (threadType: string) => {
+const getIssueThreadAvatarStyle = (threadType: IssueTransactionType) => {
   switch (threadType) {
-    case 'order':
+    case IssueTransactionType.ORDER:
       return { bg: colors['lightTheme'].champagne, icon: SVGS['OrderBrown'] };
-    case 'invoice':
+    case IssueTransactionType.INVOICE:
       return { icon: SVGS['InvoiceBlue'], bg: colors['lightTheme'].cerulean };
 
-    case 'dispatch':
+    case IssueTransactionType.DISPATCH:
       return {
         icon: SVGS['TruckSaffron'],
         bg: colors['lightTheme'].purpleOpacity50,
       };
-    case 'payment':
+    case IssueTransactionType.PAYMENT:
       return { icon: SVGS['PaymentGreen'], bg: colors['lightTheme'].green10 };
     default:
       return { icon: SVGS['ChatNavy'], bg: colors['lightTheme'].cloudedPearl };
