@@ -232,7 +232,6 @@ export const FirmSection = ({
                         globalStyles.ttHovesMedium16,
                         { color: colors['lightTheme'].textPrimary },
                       ]}
-                      autofocus={false}
                     />
                   )}
                 </View>
