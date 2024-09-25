@@ -243,13 +243,27 @@ export const filtersSlice = createSlice({
       state,
       action: PayloadAction<{ screen: SiftScreenEnum }>
     ) {
-      console.log('action: ', action);
-      console.log('state.sift: ', state.sift?.[action?.payload?.screen]);
-      siftUrlWriter(state.sift, action?.payload?.screen);
+      
+     const screenFilters = state.sift?.[action?.payload?.screen];
+     if (screenFilters) {
+       const appliedFilters = Object.entries(screenFilters).reduce(
+         (acc, [key, value]) => {
+           if (Array.isArray(value)) {
+             const selectedItems = value
+               .filter((item) => item.selected)
+               .map((item) => item.id);
+             if (selectedItems.length > 0) {
+               acc[key] = selectedItems;
+             }
+           }
+           return acc;
+         },
+         {} as Record<string, string[]>
+       );
 
-      state.sift[SiftScreenEnum.APPLIED_FILTERS][action?.payload?.screen] = {
-        ...state.sift?.[action?.payload?.screen],
-      };
+       state.sift[SiftScreenEnum.APPLIED_FILTERS][action?.payload?.screen] =
+         appliedFilters;
+     }
     },
     clearAppliedFilter(state, action: PayloadAction<undefined | SortField>) {
       state.appliedFilters = {
