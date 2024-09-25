@@ -14,6 +14,7 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
   useLazyGetDocumentsQuery,
+  useLogoutMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_HEIGHT,
