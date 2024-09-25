@@ -72,7 +72,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
   const {
     principalWorkspaceId: sellerWorkSpaceId,
     inviteId: principalInviteId,
-  } = selectedPrincipalAccount;
+  } = selectedPrincipalAccount || {};
   const { inviteId, id: userId } = userData;
 
   const [customerSelected, setCustomerSelected] = useState<
@@ -186,11 +186,11 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     fetchOrders({
       params: {
         workspaceId:
-          selectedPrincipalAccount.principalWorkspaceId || sId || workSpaceId,
+          selectedPrincipalAccount?.principalWorkspaceId || sId || workSpaceId,
       },
       body: {
         workspaceId:
-          selectedPrincipalAccount.principalWorkspaceId || sId || workSpaceId,
+          selectedPrincipalAccount?.principalWorkspaceId || sId || workSpaceId,
         customerId: customerId,
         pageNo: 1,
         pageSize: 20,
