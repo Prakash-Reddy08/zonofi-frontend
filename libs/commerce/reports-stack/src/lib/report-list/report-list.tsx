@@ -77,17 +77,26 @@ export const ReportList: React.FC<ReportListProps> = ({
   const getTableData = (data: any[]) => {
     return data?.map((item, index) => ({
       sNo: item?.isFooter ? '' : startRecord + index,
-      customerName: (
-        <TexWithTruncate
-          title={
-            item?.customerfirmname ||
-            item?.customername ||
-            item?.customerName ||
-            item?.companyName
-          }
-          truncateValue={20}
-        />
-      ),
+      customerName:
+        typeof item?.customerfirmname === 'string' ||
+        typeof item?.companyName === 'string' ||
+        typeof item?.customername === 'string' ||
+        typeof item?.customerName === 'string' ? (
+          <TexWithTruncate
+            title={
+              item?.customerfirmname ||
+              item?.companyName ||
+              item?.customername ||
+              item?.customerName
+            }
+            truncateValue={20}
+          />
+        ) : (
+          item?.customerfirmname ||
+          item?.companyName ||
+          item?.customername ||
+          item?.customerName
+        ),
       cfa: <TexWithTruncate title={item?.cfaname} truncateValue={20} />,
       tags: getReportTag(item?.slot, theme),
       skuCode: (
@@ -116,7 +125,12 @@ export const ReportList: React.FC<ReportListProps> = ({
       createdDate: item?.created_at
         ? moment(item?.created_at).format('Do MMM, YYYY')
         : '-',
-      cfaName: item?.cfaname ?? '-',
+      cfaName:
+        typeof item?.cfaname === 'string' ? (
+          <TexWithTruncate title={item?.cfaname} truncateValue={20} />
+        ) : (
+          item?.cfaname
+        ),
       salesrepName:
         typeof item?.salesteammembername === 'string' ? (
           <TexWithTruncate
@@ -191,7 +205,7 @@ export const ReportList: React.FC<ReportListProps> = ({
               Number(item?.totalPendingInvoicesValue ?? 0) / 100
             )
           : item?.totalPendingInvoicesValue,
-      creditLimit: '',
+      creditLimit: item?.creditLimit ?? '',
       totalOutstanding: item?.totalOutstandingAmount
         ? typeof item?.totalOutstandingAmount === 'string'
           ? getFormattedAmount(Number(item?.totalOutstandingAmount ?? 0) / 100)
@@ -206,8 +220,18 @@ export const ReportList: React.FC<ReportListProps> = ({
       district: item?.district ?? '-',
       pincode: item?.pincode ?? '-',
 
-      sku: item?.sku,
-      productName: item?.productname,
+      sku:
+        typeof item?.sku === 'string' ? (
+          <TexWithTruncate title={item?.sku} truncateValue={20} />
+        ) : (
+          item?.sku
+        ),
+      productName:
+        typeof item?.productname === 'string' ? (
+          <TexWithTruncate title={item?.productname} truncateValue={20} />
+        ) : (
+          item?.productname
+        ),
       category: item?.Category,
       division: item?.Division ?? '-',
       totalQty: item?.quantity,
@@ -271,10 +295,7 @@ export const ReportList: React.FC<ReportListProps> = ({
           : '',
       referenceNumber:
         typeof item?.referenceNumber === 'string' ? (
-          <TexWithTruncate
-            title={item?.referenceNumber}
-            truncateValue={20}
-          />
+          <TexWithTruncate title={item?.referenceNumber} truncateValue={20} />
         ) : (
           item?.referenceNumber ?? '-'
         ),
@@ -291,8 +312,11 @@ export const ReportList: React.FC<ReportListProps> = ({
           ''
         ),
       collectedBy: item?.collectedBy ?? '-',
+      noOfCheckins: item?.checkins ?? '-',
       style: {
-        ...(item?.isFooter ? { backgroundColor: '#e5f5fc' } : {}),
+        ...(item?.isFooter
+          ? { backgroundColor: '#e5f5fc', maxHeight: 42, height: 42 }
+          : {}),
       },
     }));
   };
