@@ -5,14 +5,10 @@ import {
   Toast,
 } from '@zonofi/seller-design-system';
 import {
-  EpochScreenType,
   dispatch,
-  getEpochRangeWithScreen,
   updateSearchKey,
-  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
-  CustomScrollFooter,
   TableSkeleton,
   ThemeContext,
   globalStyles,

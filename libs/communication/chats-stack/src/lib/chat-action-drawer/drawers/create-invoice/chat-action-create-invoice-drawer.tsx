@@ -916,7 +916,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
                 {view === 'default' &&
                   invoiceDetails?.orderNumbers?.length === 1 && (
                     <span
-                      style={theme.fontConfig.semiBold}
+                      style={{...theme.fontConfig.semiBold,color:'#808285',borderColor:'#808285'}}
                       onClick={onEditLines}
                       className="action-button-custom comms-font-size-regular"
                     >

@@ -65,7 +65,7 @@ export const BottomView: React.FC<BottomViewProps> = ({
   }, [modifiedList, page]);
 
   return (
-    <div className="footer">
+    <div className="price-list-upload-footer">
       {page > 1 && (
         <div style={{ display: 'flex', gap: '1rem' }}>
           <span

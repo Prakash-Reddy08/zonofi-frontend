@@ -354,7 +354,6 @@ export const ChatActionCreateInvoiceForm: React.FC<{
           {GetString({
             text: 'Upload your dispatch here. Accepted file formats PNG, JPEG & PDF. Maximum file size: 5MB.',
             fontSize: '12px',
-            marginTop: '8px',
           })}
           {errorInput === 'uploadInvoice' && (
             <span
@@ -531,6 +530,11 @@ export const ChatActionCreateInvoiceForm: React.FC<{
               </>
             ) : (
               <>
+                {getString({
+                  text: 'Order Numbers',
+                  fontSize: '12px',
+                  marginTop:'0px'
+                })}
                 <Autocomplete
                   limitTags={4}
                   multiple
@@ -548,7 +552,6 @@ export const ChatActionCreateInvoiceForm: React.FC<{
                   }
                   style={{
                     flex: 1,
-                    marginBottom: 15,
                     fontFamily: theme.fontConfig.regular.fontFamily,
                   }}
                   getOptionLabel={(option: OrderNumbers) =>
@@ -557,7 +560,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
                   renderInput={(params) => (
                     <TextField
                       {...params}
-                      label="Order Numbers"
+                      // label="Order Numbers"
                       placeholder="Select Orders"
                       inputProps={{
                         ...params.inputProps,
@@ -654,13 +657,13 @@ export const ChatActionCreateInvoiceForm: React.FC<{
                     );
                   }}
                 />
-                {/* {getString({
-            text: 'AWB / LR / Docket Number*',
-            fontSize: '12px',
-          })} */}
+                {getString({
+                  text: 'Invoice Number*',
+                  fontSize: '12px',
+                })}
                 <TextField
                   className="chat-action-invoice-number-input"
-                  label={'Invoice Number'}
+                  // label={'Invoice Number'}
                   variant="outlined"
                   required={true}
                   placeholder="Enter number"
@@ -676,8 +679,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
                   onChange={(e) => onChange(e?.target?.value, 'invoiceNumber')}
                   style={{
                     flex: 1,
-                    marginBottom: 15,
-                    marginTop: 16,
+
                     fontFamily: theme.fontConfig.regular.fontFamily,
                   }}
                   error={errorInput === 'invoiceNumber' || false}
@@ -685,8 +687,12 @@ export const ChatActionCreateInvoiceForm: React.FC<{
                     errorInput === 'invoiceNumber' ? 'Required field' : null
                   }
                 />
+                {getString({
+                  text: 'Invoice Amount*',
+                  fontSize: '12px',
+                })}
                 <TextField
-                  label={'Invoice Amount'}
+                  // label={'Invoice Amount'}
                   variant="outlined"
                   type="number"
                   required={true}
@@ -708,7 +714,6 @@ export const ChatActionCreateInvoiceForm: React.FC<{
                   onChange={(e) => onChange(e?.target?.value, 'invoiceAmount')}
                   style={{
                     flex: 1,
-                    marginBottom: 15,
                     fontFamily: theme.fontConfig.regular.fontFamily,
                   }}
                   error={errorInput === 'invoiceAmount' || false}
@@ -718,8 +723,12 @@ export const ChatActionCreateInvoiceForm: React.FC<{
                   disabled={invoiceDetails?.disableAmount}
                 />
                 <LocalizationProvider dateAdapter={AdapterDayjs}>
+                  {getString({
+                    text: 'Invoice Date*',
+                    fontSize: '12px',
+                  })}
                   <DatePicker
-                    label={'Invoice Date'}
+                    // label={'Invoice Date'}
                     value={
                       invoiceDetails?.invoiceDate
                         ? dayjs(invoiceDetails?.invoiceDate)
@@ -755,41 +764,52 @@ export const ChatActionCreateInvoiceForm: React.FC<{
                   />
                 </LocalizationProvider>
                 <LocalizationProvider dateAdapter={AdapterDayjs}>
-                  <DatePicker
-                    label={'Due Date'}
-                    value={
-                      invoiceDetails?.dueDate
-                        ? dayjs(invoiceDetails?.dueDate)
-                        : null
-                    }
-                    format="DD/MM/YYYY"
-                    onChange={(e: any) => {
-                      onChange(e, 'dueDate');
-                    }}
-                    slotProps={{
-                      textField: {
-                        required: false,
-                      },
-                    }}
-                    sx={{
-                      marginBottom: '20px',
-                      fontSize: '13px',
-                      flex: 1,
-                      fontFamily: theme.fontConfig.regular.fontFamily,
-                      '& .MuiFormLabel-root': {
-                        fontSize: 13,
-                      },
-                      '& .MuiOutlinedInput-root': {
-                        fontSize: 13,
-                        borderRadius: '10px', // Set your desired border radius here
-                      },
-                    }}
-                  />
+                  <>
+                    {getString({
+                      text: 'Due Date*',
+                      fontSize: '12px',
+                     marginBottom:'6px',
+                     marginTop:'0px'
+                    })}
+                    <DatePicker
+                      // label={'Due Date'}
+                      value={
+                        invoiceDetails?.dueDate
+                          ? dayjs(invoiceDetails?.dueDate)
+                          : null
+                      }
+                      format="DD/MM/YYYY"
+                      onChange={(e: any) => {
+                        onChange(e, 'dueDate');
+                      }}
+                      slotProps={{
+                        textField: {
+                          required: false,
+                        },
+                      }}
+                      sx={{
+                        fontSize: '13px',
+                        flex: 1,
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                        '& .MuiFormLabel-root': {
+                          fontSize: 13,
+                        },
+                        '& .MuiOutlinedInput-root': {
+                          fontSize: 13,
+                          borderRadius: '10px', // Set your desired border radius here
+                        },
+                      }}
+                    />
+                  </>
                 </LocalizationProvider>
+                {getString({
+                  text: 'Note',
+                  fontSize: '12px',
+                })}
                 <TextField
                   id="outlined-multiline-static"
                   variant="outlined"
-                  label="Note"
+                  // label="Note"
                   multiline
                   rows={3}
                   placeholder="Enter message"
@@ -806,7 +826,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
                   onChange={(e) => onChange(e?.target?.value, 'note')}
                   style={{
                     flex: 1,
-                    marginBottom: 15,
+
                     fontFamily: theme.fontConfig.regular.fontFamily,
                   }}
                 />
@@ -957,7 +977,7 @@ const MediaPreview = ({
                   color: '#808285',
                 }}
               >
-                 {activeSelectOption ? activeSelectOption : 'Invoice'}  •{' '}
+                {activeSelectOption ? activeSelectOption : 'Invoice'} •{' '}
                 {file?.file?.type ===
                 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
                   ? 'Excel'
