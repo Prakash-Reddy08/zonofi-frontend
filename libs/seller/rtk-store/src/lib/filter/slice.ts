@@ -239,31 +239,45 @@ export const filtersSlice = createSlice({
     updateAppliedFilters(state) {
       state.appliedFilters = state.filters;
     },
+
+    updateAppliedFiltersByScreenAndValue(
+      state,
+      action: PayloadAction<{ screen: SiftScreenEnum; value: any }>
+    ) {
+      state.sift[SiftScreenEnum.APPLIED_FILTERS][action?.payload?.screen] =
+        action?.payload?.value;
+    },
+    clearAppliedFiltersByScreen(
+      state,
+      action: PayloadAction<{ screen: SiftScreenEnum }>
+    ) {
+      state.sift[SiftScreenEnum.APPLIED_FILTERS][action?.payload?.screen] =
+        undefined;
+    },
     updateAppliedFiltersByScreen(
       state,
       action: PayloadAction<{ screen: SiftScreenEnum }>
     ) {
-      
-     const screenFilters = state.sift?.[action?.payload?.screen];
-     if (screenFilters) {
-       const appliedFilters = Object.entries(screenFilters).reduce(
-         (acc, [key, value]) => {
-           if (Array.isArray(value)) {
-             const selectedItems = value
-               .filter((item) => item.selected)
-               .map((item) => item.id);
-             if (selectedItems.length > 0) {
-               acc[key] = selectedItems;
-             }
-           }
-           return acc;
-         },
-         {} as Record<string, string[]>
-       );
+      const screenFilters = state.sift?.[action?.payload?.screen];
+      if (screenFilters) {
+        const appliedFilters = Object.entries(screenFilters).reduce(
+          (acc, [key, value]) => {
+            if (Array.isArray(value)) {
+              const selectedItems = value
+                .filter((item) => item.selected)
+                .map((item) => item.id);
+              if (selectedItems.length > 0) {
+                acc[key] = selectedItems;
+              }
+            }
+            return acc;
+          },
+          {} as Record<string, string[]>
+        );
 
-       state.sift[SiftScreenEnum.APPLIED_FILTERS][action?.payload?.screen] =
-         appliedFilters;
-     }
+        state.sift[SiftScreenEnum.APPLIED_FILTERS][action?.payload?.screen] =
+          appliedFilters;
+      }
     },
     clearAppliedFilter(state, action: PayloadAction<undefined | SortField>) {
       state.appliedFilters = {
@@ -478,6 +492,8 @@ export const {
   updateSiftByScreen,
   updateAppliedFiltersByScreen,
   updateIndividualSiftByKeyAndScreen,
+  updateAppliedFiltersByScreenAndValue,
+  clearAppliedFiltersByScreen,
 } = filtersSlice.actions;
 
 export const getFiltersSliceState = (rootState: RootState): FiltersState =>

@@ -1,8 +1,12 @@
 import React, { useEffect } from 'react';
-import { useAppSelector } from '../root';
+import { dispatch, useAppSelector } from '../root';
 import { Location, NavigateFunction } from 'react-router-dom';
-import { ALL_ROUTES, PRINCIPAL_COMMERCE_APP_ROUTES } from '@zonofi/shared';
-import { getAppliedFiltersByScreen, SiftScreenEnum } from '../filter';
+import { PRINCIPAL_COMMERCE_APP_ROUTES } from '@zonofi/shared';
+import {
+  getAppliedFiltersByScreen,
+  SiftScreenEnum,
+  updateAppliedFiltersByScreenAndValue,
+} from '../filter';
 
 export const routeSiftMap = {
   [PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_PERFORMACE_REPORTS]:
@@ -18,11 +22,9 @@ export const useApplySiftFromReduxStore = (
   const siftParams = useAppSelector(
     getAppliedFiltersByScreen(currentScreenShiftKey)
   );
-
+  const searchParams = new URLSearchParams(location.search);
   useEffect(() => {
     if (siftParams && typeof siftParams === 'object') {
-      const searchParams = new URLSearchParams(location.search);
-
       Object.entries(siftParams).forEach(([key, value]) => {
         if (value !== null && value !== undefined) {
           if (Array.isArray(value)) {
@@ -47,6 +49,25 @@ export const useApplySiftFromReduxStore = (
       if (newSearch !== location.search.slice(1)) {
         navigate(`${location.pathname}?${newSearch}`, { replace: true });
       }
+    }
+
+    if (!siftParams) {
+      const urlParamsObject: Record<string, string[]> = {};
+
+      for (const [key, value] of searchParams.entries()) {
+        if (urlParamsObject[key]) {
+          urlParamsObject[key].push(value);
+        } else {
+          urlParamsObject[key] = [value];
+        }
+      }
+
+      dispatch(
+        updateAppliedFiltersByScreenAndValue({
+          screen: currentScreenShiftKey,
+          value: urlParamsObject,
+        })
+      );
     }
   }, [siftParams, location.pathname, navigate]);
 };
