@@ -61,7 +61,15 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
             <ChatSVGS.BackIcon />
           </TouchableOpacity>
           <View>
-            <Text style={[chatStyles.fontSemiBold16Primary, styles.title]}>
+            <Text
+              style={[
+                chatStyles.fontSemiBold16Primary,
+                styles.title,
+                !!rightSection?.length && {
+                  maxWidth: ACTUAL_WIDTH * 0.4,
+                },
+              ]}
+            >
               {titleTruncate(startCase(camelCase(title)), 30)}
               {!isIssueThread && locked && <ChatSVGS.Lock />}
             </Text>
