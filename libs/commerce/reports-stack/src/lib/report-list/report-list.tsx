@@ -1,8 +1,5 @@
 import React, { useContext } from 'react';
-import {
-  UseTableConfigSelector,
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
   CustomSvg,
@@ -10,10 +7,14 @@ import {
   ThemeContext,
   TexWithTruncate,
   Theme,
+  colors,
 } from '@zonofi/shared';
-import { ColumnConfig, ReportModule } from '@zonofi/seller-rtk-store';
+import { ColumnConfig } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
 import moment from 'moment';
+import { isNaN } from 'lodash';
+import { InvoiceStatusTags, PaymentStatusTags } from '@zonofi/commerce-common';
+import _ from 'lodash';
 
 interface ReportListProps {
   reportsData: any[];
@@ -21,6 +22,9 @@ interface ReportListProps {
   sortDirection: string;
   setSortDirection: React.Dispatch<React.SetStateAction<string>>;
   columnConfig: Record<any, ColumnConfig>;
+  fetchTeamMember?: (teamMemberId: string) => void;
+  setOpenTeamDetailsDrawer?: (val: boolean) => void;
+  startRecord: number;
 }
 
 export const getReportTag = (tag: string, theme: Theme) => {
@@ -56,6 +60,9 @@ export const ReportList: React.FC<ReportListProps> = ({
   sortDirection,
   setSortDirection,
   columnConfig,
+  fetchTeamMember,
+  setOpenTeamDetailsDrawer,
+  startRecord,
 }) => {
   const { theme } = useContext(ThemeContext);
   const columns = useReactTableCell(
@@ -68,15 +75,28 @@ export const ReportList: React.FC<ReportListProps> = ({
   );
 
   const getTableData = (data: any[]) => {
-    return data?.map((item) => ({
-      customerName: (
-        <TexWithTruncate
-          title={
-            item?.customerfirmname || item?.customername || item?.companyName
-          }
-          truncateValue={20}
-        />
-      ),
+    return data?.map((item, index) => ({
+      sNo: item?.isFooter ? '' : startRecord + index,
+      customerName:
+        typeof item?.customerfirmname === 'string' ||
+        typeof item?.companyName === 'string' ||
+        typeof item?.customername === 'string' ||
+        typeof item?.customerName === 'string' ? (
+          <TexWithTruncate
+            title={
+              item?.customerfirmname ||
+              item?.companyName ||
+              item?.customername ||
+              item?.customerName
+            }
+            truncateValue={20}
+          />
+        ) : (
+          item?.customerfirmname ||
+          item?.companyName ||
+          item?.customername ||
+          item?.customerName
+        ),
       cfa: <TexWithTruncate title={item?.cfaname} truncateValue={20} />,
       tags: getReportTag(item?.slot, theme),
       skuCode: (
@@ -93,54 +113,222 @@ export const ReportList: React.FC<ReportListProps> = ({
       productTitle: (
         <TexWithTruncate title={item?.productname} truncateValue={20} />
       ),
-      orderDate: item?.orderdate
-        ? moment(item?.orderdate).format('Do MMM, YYYY')
-        : '-',
+      orderDate:
+        item?.orderdate && !_.isEmpty(item?.orderdate)
+          ? moment(item?.orderdate).format('Do MMM, YYYY')
+          : item?.orderdate,
       orderQty: item?.totalqty,
       orders: item?.totalorders ?? '0',
       orderAmt: getFormattedAmount(Number(item?.totalvalue) / 100),
-      orderNumber: item?.refordernumber ?? '<Not-Available>',
+      orderNumber:
+        item?.refordernumber ?? item?.orderNumber ?? '<Not-Available>',
       createdDate: item?.created_at
         ? moment(item?.created_at).format('Do MMM, YYYY')
         : '-',
-      cfaName: item?.cfaname ?? '-',
-      salesrepName: <TexWithTruncate title={item?.salesteammembername} truncateValue={20} /> ,
+      cfaName:
+        typeof item?.cfaname === 'string' ? (
+          <TexWithTruncate title={item?.cfaname} truncateValue={20} />
+        ) : (
+          item?.cfaname
+        ),
+      salesrepName:
+        typeof item?.salesteammembername === 'string' ? (
+          <TexWithTruncate
+            title={item?.salesteammembername}
+            truncateValue={20}
+          />
+        ) : (
+          item?.salesteammembername
+        ),
       totalSku: item?.skucount ?? '-',
       totalOrderValue:
-        getFormattedAmount(Number(item?.netordervalue) / 100) ?? '-',
-      salespersonName: item?.salesPersonsName ?? '-',
+        typeof item?.netordervalue === 'string'
+          ? getFormattedAmount(Number(item?.netordervalue) / 100)
+          : item?.netordervalue ?? '-',
+      salespersonName:
+        typeof item?.salesPersonsName === 'string' ? (
+          <TexWithTruncate
+            title={item?.salesPersonsName}
+            truncateValue={20}
+            textWithHyperLink={true}
+            color={colors.vividSkyBlue.color}
+            onClickAction={() => {
+              fetchTeamMember && fetchTeamMember(item?.salesTeamMemberId ?? '');
+              setOpenTeamDetailsDrawer && setOpenTeamDetailsDrawer(true);
+            }}
+          />
+        ) : (
+          item?.salesPersonsName ?? '-'
+        ),
       customers: item?.customers ?? '-',
       checkIns: item?.checkins ?? '-',
       numberOfOrders: item?.noOfOrders ?? '-',
       totalSKU: item?.totalSku ?? '-',
-      orderValue: getFormattedAmount(Number(item?.totalValue) / 1000) ?? '-',
+      orderValue:
+        typeof item?.totalValue === 'string' || item?.orderValue === 'string'
+          ? getFormattedAmount(
+              Number(item?.orderValue ?? item?.totalValue) / 1000
+            )
+          : (item?.orderValue || item?.totalValue) ?? '-',
       invoices: item?.totalInvoices ?? '-',
-      totalPaymentsCollected: item?.paymentCollected ?? '-',
-      paymentsCollectedByUPI: item?.paymentCollectedByUpi ?? '-',
-      paymentsCollectedByCash: item?.paymentCollectedByCash ?? '-',
-      paymentsCollectedByCheque: item?.paymentCollectedByCheque ?? '-',
-      // sNo: '',
-      noOfOrders: item?.totalOrders ?? '-',
-      // orderValue: '',
+      totalPaymentsCollected: item?.paymentCollected
+        ? typeof item?.paymentCollected === 'string'
+          ? Number(item?.paymentCollected)?.toFixed(2)
+          : item?.paymentCollected
+        : '-',
+      paymentsCollectedByUPI: item?.paymentCollectedByUpi
+        ? typeof item?.paymentCollectedByUpi === 'string'
+          ? Number(item?.paymentCollectedByUpi)?.toFixed(2)
+          : item?.paymentCollectedByUpi
+        : '-',
+      paymentsCollectedByCash: item?.paymentCollectedByCash
+        ? typeof item?.paymentCollectedByUpi === 'string'
+          ? Number(item?.paymentCollectedByCash)?.toFixed(2)
+          : item?.paymentCollectedByCash
+        : '-',
+      paymentsCollectedByCheque: item?.paymentCollectedByCheque
+        ? typeof item?.paymentCollectedByCheque === 'string'
+          ? Number(item?.paymentCollectedByCheque)?.toFixed(2)
+          : item?.paymentCollectedByCheque
+        : '-',
+      noOfOrders: item?.totalOrders ?? item?.noOfOrders ?? '-',
       noOfInvoices: item?.totalInvoices ?? '-',
-      invoicesValue:
-        getFormattedAmount(Number(item?.totalInvoicesValue)) ?? '-',
+      invoicesValue: item?.totalInvoicesValue
+        ? typeof item?.totalInvoicesValue === 'string'
+          ? getFormattedAmount(Number(item?.totalInvoicesValue ?? 0) / 100)
+          : item?.totalInvoicesValue
+        : '-',
       totalPendingInvoices: item?.totalPendingInvoices ?? '-',
       pendingInvoicesValue:
-        getFormattedAmount(Number(item?.totalPendingInvoicesValue)) ?? '-',
-      creditLimit: '',
-      totalOutstanding:
-        getFormattedAmount(Number(item?.totalOutstandingAmount)) ?? '-',
+        typeof item?.totalPendingInvoicesValue === 'string'
+          ? getFormattedAmount(
+              Number(item?.totalPendingInvoicesValue ?? 0) / 100
+            )
+          : item?.totalPendingInvoicesValue,
+      creditLimit: item?.creditLimit ?? '',
+      totalOutstanding: item?.totalOutstandingAmount
+        ? typeof item?.totalOutstandingAmount === 'string'
+          ? getFormattedAmount(Number(item?.totalOutstandingAmount ?? 0) / 100)
+          : item?.totalOutstandingAmount
+        : '-',
+      totalOutstandingAmount: item?.outstandingAmount
+        ? typeof item?.outstandingAmount === 'string'
+          ? getFormattedAmount(Number(item?.outstandingAmount ?? 0) / 100)
+          : item?.outstandingAmount
+        : '-',
       state: item?.state ?? '-',
       district: item?.district ?? '-',
       pincode: item?.pincode ?? '-',
-      sku: '',
-      productName: '',
-      category: '',
-      division: '',
-      totalQty: '',
-      totalValue: '',
-      avgSellingPrice: '',
+
+      sku:
+        typeof item?.sku === 'string' ? (
+          <TexWithTruncate title={item?.sku} truncateValue={20} />
+        ) : (
+          item?.sku
+        ),
+      productName:
+        typeof item?.productname === 'string' ? (
+          <TexWithTruncate title={item?.productname} truncateValue={20} />
+        ) : (
+          item?.productname
+        ),
+      category: item?.Category,
+      division: item?.Division ?? '-',
+      totalQty: item?.quantity,
+      avgSellingPrice: item?.asp
+        ? typeof item?.asp === 'string'
+          ? getFormattedAmount(
+              (!isNaN(Number(item?.asp)) ? Number(item?.asp) : 0) / 100
+            )
+          : item?.asp
+        : '-',
+      totalOrders: item?.totalOrders,
+      totalValue: item?.totalValue
+        ? typeof item?.totalValue === 'string'
+          ? getFormattedAmount(
+              (!isNaN(Number(item?.totalValue))
+                ? Number(item?.totalValue)
+                : 0) / 100
+            )
+          : item?.totalValue
+        : '-',
+      invoiceNumber: item?.docNumber ?? item?.invoiceNumber ?? '-',
+      status:
+        item?.status && !_.isEmpty(item?.status) ? (
+          <InvoiceStatusTags invoiceStatus={item?.status} />
+        ) : _.isEmpty(item?.status) ? (
+          ''
+        ) : (
+          '-'
+        ),
+      invoiceDate:
+        item?.invoiceDate && !_.isEmpty(item?.invoiceDate)
+          ? moment(item?.invoiceDate).format('Do MMM, YYYY')
+          : '',
+      invoiceValue:
+        typeof item?.invoiceValue === 'string' ||
+        typeof item?.totalValue === 'string'
+          ? getFormattedAmount(
+              Number(item?.invoiceValue || item?.totalValue) / 100
+            )
+          : item?.invoiceValue ?? item?.totalValue ?? '-',
+      dueDate: item?.dueDate
+        ? moment(item?.dueDate).format('Do MMM, YYYY')
+        : '-',
+      numberOfSKUs: item?.numberOfSKUs ?? '-',
+      dispatchDocNumber: item?.dispatchDocNumber ?? '-',
+      dispacthDate: item?.dispatchDate
+        ? moment(item?.dispatchDate).format('Do MMM, YYYY')
+        : '-',
+      paymentID: item?.paymentId ?? '-',
+      amountPaid: item?.amountPaid
+        ? getFormattedAmount(Number(item?.amountPaid) / 100)
+        : '-',
+      checkInDate:
+        item?.checkInDate && typeof item?.checkInDate === 'string'
+          ? moment(item?.checkInDate).format('Do MMM, YYYY')
+          : item?.checkInDate ?? '-',
+      paymentCollectedValue: item?.paymentCollectedValue ?? '-',
+      trasactionDate:
+        item?.transactionDate && !_.isEmpty(item?.transactionDate)
+          ? moment(item?.transactionDate).format('Do MMM, YYYY')
+          : '',
+      referenceNumber:
+        typeof item?.referenceNumber === 'string' ? (
+          <TexWithTruncate title={item?.referenceNumber} truncateValue={20} />
+        ) : (
+          item?.referenceNumber ?? '-'
+        ),
+      bankTransactionID: item?.bankTransactionId ?? '-',
+      paymentMode: item?.paymentMode ?? '-',
+      transactionType: item?.transactionType ?? '-',
+      transactionValue:
+        typeof item?.transactionValue === 'string'
+          ? getFormattedAmount(
+              (!isNaN(Number(item?.transactionValue))
+                ? Number(item?.transactionValue)
+                : 0) / 100
+            )
+          : item?.transactionValue ?? '-',
+      paymentStatus:
+        typeof item?.status === 'string' ? (
+          <PaymentStatusTags paymentStatus={item?.status} />
+        ) : _.isEmpty(item?.status) ? (
+          item?.status
+        ) : (
+          ''
+        ),
+      collectedBy: item?.collectedBy ?? '-',
+      noOfCheckins: item?.checkins ?? '-',
+      salesPersonName: item?.salesPersonsName ?? '-',
+      style: {
+        ...(item?.isFooter
+          ? {
+              backgroundColor: '#fff',
+              boxShadow: 'rgba(0, 0, 0, 0.16) 0px 0px 3px 0.5px',
+            }
+          : {}),
+      },
     }));
   };
 
@@ -148,7 +336,8 @@ export const ReportList: React.FC<ReportListProps> = ({
     <AllInclusiveTable
       columns={columns}
       data={getTableData(reportsData ?? [])}
-      // wrapperClassName={'fixActionColumn'}
+      isLastColumnFixed={true}
+      wrapperClassName={'fixLastRow'}
     />
   );
 };

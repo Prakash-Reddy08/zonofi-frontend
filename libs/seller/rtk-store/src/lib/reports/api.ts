@@ -1,5 +1,5 @@
-import { ListInputItemOptions } from '../filter/model';
-import { addListInputItems } from '../filter/slice';
+import { ListInputItemOptions, SiftScreenEnum } from '../filter/model';
+import { addListInputItems, updateSiftByScreen } from '../filter/slice';
 import { Api } from '../api/root-api';
 import {
   OtifAbsoluteOrdersDetailResponse,
@@ -41,8 +41,23 @@ import {
   SalesLeaderboardReportResponse,
   SalesLeaderboardReportRequest,
   SalesLeaderboardReportDownloadRequest,
+  InvoiceReportRequest,
+  InvoiceReportResponse,
+  CustomerReportDownloadRequest,
+  ProductReportDownloadRequest,
+  ProductPerformanceReportFilterRequest,
+  salesTeamCheckinReportResponse,
+  salesTeamCheckinReportRequest,
+  PaymentsReportResponse,
+  PaymentsReportRequest,
+  ProductPerformanceReportFilterResponse,
+  CustomerPerformanceReportFilterRequest,
+  CustomerPerformanceReportFilterResponse,
 } from './model';
-import { mapDataToInputItems } from '../filter';
+import {
+  mapDataToInputItems,
+  mapDataToInputItemsFromAppliedFilter,
+} from '../filter';
 
 export const reportsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -190,7 +205,7 @@ export const reportsApi = Api.injectEndpoints({
       },
     }),
     topProductsByQuantitySold: builder.mutation<
-      ProductsByQuantitySoldResponse[],
+      ProductsByQuantitySoldResponse,
       ProductsByQuantitySoldRequest
     >({
       query(arg) {
@@ -199,13 +214,10 @@ export const reportsApi = Api.injectEndpoints({
           method: 'POST',
           body: arg,
         };
-      },
-      transformResponse(response: { data: ProductsByQuantitySoldResponse[] }) {
-        return response?.data;
       },
     }),
     bottomProductsByQuantitySold: builder.mutation<
-      ProductsByQuantitySoldResponse[],
+      ProductsByQuantitySoldResponse,
       ProductsByQuantitySoldRequest
     >({
       query(arg) {
@@ -214,9 +226,6 @@ export const reportsApi = Api.injectEndpoints({
           method: 'POST',
           body: arg,
         };
-      },
-      transformResponse(response: { data: ProductsByQuantitySoldResponse[] }) {
-        return response?.data;
       },
     }),
     zoaiReport: builder.mutation<ZoAiReportResponse, ZoAiReportRequest>({
@@ -264,6 +273,20 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
+
+    getPaymentReportApi: builder.mutation<
+      PaymentsReportResponse,
+      PaymentsReportRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/reports/api/v2/recent-payments`,
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+
     downloadCfaReports: builder.mutation<string, ReportDownloadRequest>({
       query(arg) {
         return {
@@ -279,10 +302,11 @@ export const reportsApi = Api.injectEndpoints({
       CustomerCfaReportRequest
     >({
       query: (arg) => {
+        const { dispatchFilters, ...otherFilters } = arg;
         return {
           url: '/hub/reports/api/v2/cfa-product-wise-order-grouping-report',
           method: 'POST',
-          body: arg,
+          body: otherFilters,
         };
       },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
@@ -422,7 +446,10 @@ export const reportsApi = Api.injectEndpoints({
       },
     }),
 
-    customerPerformanceReportDownload: builder.mutation<any, any>({
+    customerPerformanceReportDownload: builder.mutation<
+      any,
+      CustomerReportDownloadRequest
+    >({
       query(arg) {
         return {
           url: '/hub/reports/api/v2/customer-performance-report/download',
@@ -430,6 +457,142 @@ export const reportsApi = Api.injectEndpoints({
           body: arg,
           responseHandler: (response) => response.blob(),
         };
+      },
+    }),
+
+    productPerformanceReportDownload: builder.mutation<
+      any,
+      ProductReportDownloadRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/product-performance-report/download',
+          method: 'POST',
+          body: arg,
+          responseHandler: (response) => response.blob(),
+        };
+      },
+    }),
+
+    invoiceReport: builder.mutation<
+      InvoiceReportResponse,
+      InvoiceReportRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/recent-invoices',
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+
+    salesTeamCheckinReport: builder.mutation<
+      salesTeamCheckinReportResponse,
+      salesTeamCheckinReportRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/salesmen-checkins-report',
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+
+    productPerformanceReportFilter: builder.mutation<
+      ProductPerformanceReportFilterResponse,
+      ProductPerformanceReportFilterRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/product-performance-report/filter',
+          method: 'POST',
+          body: arg?.body,
+        };
+      },
+      onQueryStarted(request, { dispatch, queryFulfilled }) {
+        if (request?.filterScreen as SiftScreenEnum) {
+          queryFulfilled?.then((response) => {
+            console.log('request?.filterScreen response: ', response?.data);
+
+            const categoriesInputItems = mapDataToInputItemsFromAppliedFilter(
+              response?.data?.category,
+              'categoryId',
+              'category',
+              ListInputItemOptions.categories
+            )?.filter((x: any) => x.value);
+
+            const divisionInputItems = mapDataToInputItemsFromAppliedFilter(
+              response?.data?.division,
+              'divisionId',
+              'division',
+              ListInputItemOptions.divisions
+            )?.filter((x: any) => x.value);
+
+            dispatch(
+              updateSiftByScreen({
+                screen: request?.filterScreen,
+                filters: {
+                  category: categoriesInputItems,
+                  division: divisionInputItems,
+                },
+              })
+            );
+          });
+        }
+      },
+    }),
+
+    customerPerformanceReportFilter: builder.mutation<
+      CustomerPerformanceReportFilterResponse,
+      CustomerPerformanceReportFilterRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/customer-performance-report/filter',
+          method: 'POST',
+          body: arg?.body,
+        };
+      },
+      onQueryStarted(request, { dispatch, queryFulfilled }) {
+        if (request?.filterScreen as SiftScreenEnum) {
+          queryFulfilled?.then((response) => {
+            console.log('request?.filterScreen response: ', response?.data);
+
+            const districtInputItems = mapDataToInputItemsFromAppliedFilter(
+              response?.data?.district,
+              'district',
+              'district',
+              ''
+            )?.filter((x: any) => x.value);
+
+            const stateInputItems = mapDataToInputItemsFromAppliedFilter(
+              response?.data?.state,
+              'stateId',
+              'state',
+              ''
+            )?.filter((x: any) => x.value);
+
+            const pincodeInputItems = mapDataToInputItemsFromAppliedFilter(
+              response?.data?.pinCode,
+              'inviteId',
+              'inviteId',
+              ''
+            )?.filter((x: any) => x.value);
+
+            dispatch(
+              updateSiftByScreen({
+                screen: request?.filterScreen,
+                filters: {
+                  district: districtInputItems,
+                  state: stateInputItems,
+                  pincode: pincodeInputItems,
+                },
+              })
+            );
+          });
+        }
       },
     }),
   }),
@@ -461,4 +624,10 @@ export const {
   useSalesLeaderboardReportMutation,
   useSalesLeaderboardReportDownloadMutation,
   useCustomerPerformanceReportDownloadMutation,
+  useProductPerformanceReportDownloadMutation,
+  useInvoiceReportMutation,
+  useProductPerformanceReportFilterMutation,
+  useSalesTeamCheckinReportMutation,
+  useGetPaymentReportApiMutation,
+  useCustomerPerformanceReportFilterMutation,
 } = reportsApi;

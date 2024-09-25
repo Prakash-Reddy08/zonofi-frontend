@@ -20,6 +20,8 @@ import {
   BooleanInputItemOptions,
   Operator,
   ArithmeticOperatorInputOptions,
+  SiftScreenEnum,
+  getSiftByScreen,
 } from '@zonofi/seller-rtk-store';
 import { CustomSvg, ThemeContext, textInputValidate } from '@zonofi/shared';
 import { SmartFilterAccordion } from '../smart-filter-accordian/smart-filter-accordian';
@@ -41,6 +43,7 @@ interface SmartFilterProps {
   open?: boolean;
   setOpen?: (state: boolean) => void;
   iconSize?: number;
+  SiftScreenType?: SiftScreenEnum;
 }
 
 export const SmartFilter: React.FC<SmartFilterProps> = ({
@@ -56,6 +59,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   open,
   setOpen,
   iconSize = 30,
+  SiftScreenType,
 }) => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -64,6 +68,9 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [listKey, setListKey] = useState(1);
+  const filtersToRenderFromSift = useAppSelector(
+    getSiftByScreen(SiftScreenType)
+  );
 
   const importSource = [
     {
@@ -688,10 +695,15 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   const storeFilterInputs = useAppSelector(getFilters);
 
   const getListInputItem = () => {
+    let filterInputs: [string, any][];
+    if (SiftScreenType && filtersToRenderFromSift) {
+      filterInputs = Object.entries(filtersToRenderFromSift);
+    } else {
+      filterInputs = Object.entries(storeFilterInputs?.listInputItem || {});
+    }
     return (
-      listInputItemOptions?.map((key) => {
-        const inputitem = storeFilterInputs?.listInputItem?.[key] || [];
-
+      filterInputs?.map(([key, input]) => {
+        const inputitem = input as any[];
         return {
           title: key?.includes('_') ? key.split('_')[1] : key,
           type: 'listinput',

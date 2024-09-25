@@ -8,9 +8,12 @@ import {
 } from '@zonofi/seller-rtk-store';
 import Header from './components/header';
 import FormMobilePreviewSection from './components/form-mobile-section';
+import { ToastType, TostMsg } from '@zonofi/shared';
+import { Toast } from '@zonofi/seller-design-system';
 import './create-dispatch-note.scss';
 
 export interface DispatchNoteState {
+  dispatchId: string;
   awbLrDocketNumber: string;
   dispatchDate: string;
   totalBox: string;
@@ -26,9 +29,14 @@ export interface DispatchNoteState {
   deliveryTerms: string;
   selectedOrder: string;
   selectedInvoice: string[];
+  selectedDocType: string;
+  selectedFileType: string;
+  uri: string;
+  isFileUploading: boolean;
 }
 
-const dispatchNoteInitialState: DispatchNoteState = {
+export const dispatchNoteInitialState: DispatchNoteState = {
+  dispatchId: '',
   awbLrDocketNumber: '',
   dispatchDate: '',
   totalBox: '',
@@ -44,11 +52,21 @@ const dispatchNoteInitialState: DispatchNoteState = {
   deliveryTerms: '',
   selectedOrder: '',
   selectedInvoice: [],
+  selectedDocType: '',
+  selectedFileType: '',
+  uri: '',
+  isFileUploading: false,
 };
 
 const CreateDispatchNote = () => {
   const [dispatchNoteData, setDispatchNoteData] =
     React.useState<DispatchNoteState>(dispatchNoteInitialState);
+  const [toastMsg, setToastMsg] = React.useState<TostMsg>({
+    toast: false,
+    toastType: ToastType.WARNING,
+    title: '',
+    msg: '',
+  });
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const onCloseActionDrawer = () => {
     setDispatchNoteData(dispatchNoteInitialState);
@@ -72,13 +90,27 @@ const CreateDispatchNote = () => {
       variant="default"
     >
       <div className="dispatch-note">
-        <Header onCloseActionDrawer={onCloseActionDrawer} />
-        <FormMobilePreviewSection
+        <Header
           dispatchNoteData={dispatchNoteData}
           onChange={onChange}
-          onCloseActionDrawer = {onCloseActionDrawer}
+          onCloseActionDrawer={onCloseActionDrawer}
+        />
+        <FormMobilePreviewSection
+          dispatchNoteData={dispatchNoteData}
+          setToastMsg={setToastMsg}
+          onChange={onChange}
+          onCloseActionDrawer={onCloseActionDrawer}
         />
       </div>
+      <Toast
+        open={toastMsg.toast}
+        setToast={() =>
+          setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
+        }
+        title={toastMsg.title}
+        description={toastMsg.msg}
+        toastType={toastMsg.toastType}
+      />
     </DrawerWrapperNew>
   );
 };

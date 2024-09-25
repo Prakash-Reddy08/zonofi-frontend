@@ -2,6 +2,7 @@ import { useNavigation } from '@react-navigation/native';
 import {
   ChannelDetails,
   ChannelTypeEnum,
+  IssueStatus as IssueStatusEnum,
   dispatch,
   getSelectedPrincipalAccount,
   getWorkspaceId,
@@ -13,18 +14,19 @@ import {
   ACTUAL_WIDTH,
   Avatar,
   MessageCounter,
-  SVGS,
   Strings,
   ZONOAPPROUTES,
   colors,
+  getIssueThreadAvatarStyle,
   globalStyles,
 } from '@zonofi/zono-app';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import { camelCase, startCase } from 'lodash';
 import { displayDateTime, hash, titleTruncate } from '@zonofi/common';
 import { Text } from '../common';
-import { useGetChannelDetails } from '@zonofi/chats-native';
+import { IssueStatus } from '@zonofi/chats-native';
+import { useGetChannelDetails } from '@zonofi/chats-common';
 
 interface ThreadItemProps {
   data: ChannelDetails;
@@ -48,7 +50,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
   const sellerWorkSpaceName = data?.channelName || '';
   const isIssueThread = data?.type === ChannelTypeEnum.ISSUETHREAD;
   const issueThreadStyle = getIssueThreadAvatarStyle(data?.transactionType);
-  
+
   const handleChannelResponse = (data?: ChannelDetails) => {
     if (isDistributor || isCustomerThread) {
       dispatch(
@@ -108,7 +110,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
       element: (
         <Text
           style={[
-            globalStyles.ttHovesMedium16,
+            globalStyles.ttHovesMedium14,
             { color: colors['lightTheme'].primaryTextBlack },
           ]}
         >
@@ -136,6 +138,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
       element: (
         <Text
           style={[
+            globalStyles.mT2,
             globalStyles.ttHovesMedium12,
             {
               color: colors['lightTheme'].textPrimaryGrey,
@@ -160,7 +163,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
         <Text
           numberOfLines={1}
           style={[
-            globalStyles.ttHovesRegular16,
+            globalStyles.ttHovesRegular14,
             globalStyles.lineHeight24,
             {
               color: colors['lightTheme'].darkGrey,
@@ -174,14 +177,27 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
       ),
     },
     actionTag: {
-      isShow: data?.action?.length > 0,
-      element: (
+      isShow: isIssueThread || data.action?.length > 0,
+      element: isIssueThread ? (
+        <IssueStatus
+          status={(data.issueStatus as IssueStatusEnum) || IssueStatusEnum.OPEN}
+          containerStyle={[
+            globalStyles.alignSelfFlexStart,
+            globalStyles.pT1,
+            globalStyles.pB2,
+            globalStyles.pH4,
+            globalStyles.borderRd2,
+          ]}
+          textStyle={[globalStyles.ttHovesMedium10]}
+        />
+      ) : (
         <View
           style={[
             globalStyles.flexRow,
-            globalStyles.gap2,
             globalStyles.pH4,
             globalStyles.borderRd4,
+            globalStyles.mT2,
+            globalStyles.alignSelfFlexStart,
             {
               backgroundColor:
                 colors['lightTheme'].threadTags.background[hashValue],
@@ -194,7 +210,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
               { color: colors['lightTheme'].threadTags.text[hashValue] },
             ]}
           >
-            {data.action}
+            {isIssueThread ? data.issueStatus : data.action}
           </Text>
         </View>
       ),
@@ -226,11 +242,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
           {display.channelDescription.element}
           {display.companyName.isShow && display.companyName.element}
           {display.latestMessage.element}
-          <View
-            style={[globalStyles.flexRow, globalStyles.gap4, globalStyles.mT2]}
-          >
-            {display.actionTag.isShow && display.actionTag.element}
-          </View>
+          {display.actionTag.isShow && display.actionTag.element}
         </View>
         <View style={[globalStyles.gap4]}>
           {display.time.element}
@@ -239,25 +251,6 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
       </View>
     </Pressable>
   );
-};
-
-const getIssueThreadAvatarStyle = (threadType: string) => {
-  switch (threadType) {
-    case 'order':
-      return { bg: colors['lightTheme'].champagne, icon: SVGS['OrderBrown'] };
-    case 'invoice':
-      return { icon: SVGS['InvoiceBlue'], bg: colors['lightTheme'].cerulean };
-
-    case 'dispatch':
-      return {
-        icon: SVGS['TruckSaffron'],
-        bg: colors['lightTheme'].purpleOpacity50,
-      };
-    case 'payment':
-      return { icon: SVGS['PaymentGreen'], bg: colors['lightTheme'].green10 };
-    default:
-      return { icon: SVGS['ChatNavy'], bg: colors['lightTheme'].cloudedPearl };
-  }
 };
 
 export const ThreadItem = React.memo(ThreadItemView);

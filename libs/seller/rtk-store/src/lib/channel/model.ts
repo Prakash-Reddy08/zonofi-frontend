@@ -1,6 +1,7 @@
 import { MessagePayload } from '@zonofi/common';
 import { CustomerData } from '../customers';
 import { OrderImportSourceEnum } from '../helpers';
+import { IssueRole } from '../thread';
 
 export interface AddChannelMemberRequest {
   userId: string;
@@ -13,6 +14,7 @@ export interface AddChannelMemberRequest {
   employeeName?: string;
   numOfMember?: number;
   showToast?: boolean;
+  isIssueRoleChange?: boolean;
 }
 
 export interface RemoveChannelMemberRequest {
@@ -157,6 +159,13 @@ export enum Enquiry {
   paymentEnquiry = 'Payment Enquiry',
 }
 
+export enum IssueTransactionType {
+  DISPATCH = 'dispatch',
+  ORDER = 'order',
+  INVOICE = 'invoice',
+  PAYMENT = 'payment',
+}
+
 export interface ChannelDetails {
   id: string;
   createdAt: string;
@@ -176,7 +185,7 @@ export interface ChannelDetails {
   customerId?: string;
   customerName?: string;
   companyName?: string;
-  transactionType?: string;
+  transactionType?: IssueTransactionType;
   channelRole?: string;
   workspaceId: string;
   folderId?: string | null;
@@ -201,7 +210,8 @@ export interface ChannelDetails {
   customerInfo?: CustomerData;
   customerIsLoading?: boolean;
   totalMessageCount?: number;
-  issueStatus?:string
+  issueStatus?: string;
+  phoneNumber?: string;
 }
 
 export interface CustomerTeam {
@@ -247,6 +257,7 @@ export interface ChannelTeamMember {
   role?: 'MEMBER' | 'ADMIN' | 'CUSTOMERADMIN' | any;
   userId?: string;
   phone?: string;
+  issueRole?: IssueRole;
   companyName?: string;
 }
 
@@ -433,7 +444,7 @@ export interface SendCampaignRequest {
 
 export interface SendCampaignResponse {}
 
-export type PublishToBotRes = string | OrderIntentResponse | void
+export type PublishToBotRes = string | OrderIntentResponse | void;
 
 export interface OrderIntentResponse {
   isParsed: boolean;

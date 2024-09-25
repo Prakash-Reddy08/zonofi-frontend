@@ -82,8 +82,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
 
   const customerId = React.useMemo(
     () =>
-      routes.name === ZONOAPPROUTES.DAYBOOK_SCREEN ||
-      routes.name === ZONOAPPROUTES.ORDER_TAG_ASSIGN_SCREEN
+      routes.name === ZONOAPPROUTES.DAYBOOK_SCREEN
         ? ''
         : selectedPrincipal?.inviteId || workspaceId,
     [routes, selectedPrincipal, workspaceId]
@@ -95,15 +94,6 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
         ? workspaceId
         : selectedPrincipal?.principalWorkspaceId || workspaceId,
     [routes, selectedPrincipal, workspaceId]
-  );
-
-  const customerWorkspaceId = React.useMemo(
-    () =>
-      routes.name === ZONOAPPROUTES.DAYBOOK_SCREEN ||
-      routes.name === ZONOAPPROUTES.ORDER_TAG_ASSIGN_SCREEN
-        ? ''
-        : selectedPrincipal?.workspaceId,
-    [routes, selectedPrincipal]
   );
 
   useEffect(() => {
@@ -145,10 +135,6 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     appliedFilters,
     ListInputItemOptions.divisions
   );
-  const headDivisionIds = getSelectedFilterIds(
-    appliedFilters,
-    ListInputItemOptions.headDivision
-  );
   const cfaIds = getSelectedFilterIds(appliedFilters, ListInputItemOptions.cfa);
   const status = getSelectedFilterIds(
     appliedFilters,
@@ -164,6 +150,11 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     ListInputItemOptions.importSource
   )[0];
 
+  const tagIds = getSelectedFilterIds(
+    appliedFilters,
+    ListInputItemOptions.Ztag
+  ).map(Number);
+
   React.useEffect(() => {
     fetchOrderFilters({
       workspaceId: sellerWorkspaceId,
@@ -172,11 +163,11 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
       endDate: moment(dateRange?.endDate?.toString()).format().toString(),
       filterModel: {
         divisionIds,
-        headDivisionIds,
         cfaIds,
         status,
         customerIds,
         importSource,
+        tagIds,
       },
     });
   }, []);
@@ -184,7 +175,6 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   React.useEffect(() => {
     fetchOrders({
       params: {
-        customerWorkspaceId: customerWorkspaceId,
         workspaceId: sellerWorkspaceId,
       },
       body: {
@@ -215,11 +205,11 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
               .format(),
         filterModel: {
           cfaIds,
-          headDivisionIds,
           status,
           divisionIds,
           customerIds,
           importSource,
+          tagIds,
         },
       },
     });
@@ -229,12 +219,12 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   useFocusEffect(
     useCallback(() => {
       return () => {
-          dispatch(
-            clearAppliedFilter({
-              field: 'orderDate',
-              direction: SortDirection.DESCENDING,
-            })
-          );
+        dispatch(
+          clearAppliedFilter({
+            field: 'orderDate',
+            direction: SortDirection.DESCENDING,
+          })
+        );
       };
     }, [])
   );

@@ -1,7 +1,6 @@
 import {
   getCurrentChannel,
   getSelectedPrincipalAccount,
-  getWorkspace,
   getWorkspaceId,
   useAppSelector,
   useLazyGetInvoiceParsedDataQuery,
@@ -29,12 +28,19 @@ export const useUploadFileSetup = (props: UploadFileSetupProps) => {
   const currentChannel = useAppSelector(getCurrentChannel);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
-  const fileOption = ['Dispatch Note', 'Delivery Challan', 'eWay Bill'];
+  const fileOption = [
+    'Courier Receipt',
+    'Delivery Challan',
+    'eWay Bill',
+    'Lorry Receipt',
+    'Invoice',
+  ];
 
   const openFileSelector = () => {
     getDocumentAsync({})
       .then((result) => {
         setUploadedFile(result?.output[0]?.file);
+        onChange('uri', result?.output[0]?.uri?.toString());
         setIsFileUploaded(true);
       })
       .catch((err) => {
@@ -61,6 +67,7 @@ export const useUploadFileSetup = (props: UploadFileSetupProps) => {
           selectedPrincipal?.principalWorkspaceId || workspaceId,
         body: formData,
       });
+      onChange('isFileUploading', true);
     }
   };
 
@@ -68,6 +75,14 @@ export const useUploadFileSetup = (props: UploadFileSetupProps) => {
     setUploadedFile(undefined);
     setIsFileUploaded(false);
     setFileError('');
+
+    for (const key in props.dispatchNoteData) {
+      if (key === 'selectedInvoice') {
+        onChange(key, []);
+        continue;
+      }
+      onChange(key, '');
+    }
   };
 
   useEffect(() => {
@@ -90,6 +105,7 @@ export const useUploadFileSetup = (props: UploadFileSetupProps) => {
       if (fileSize.size > 5 && fileSize.unit === 'mb') {
         setFileError('File size exceeded. Maximum allowed size is 5 MB.');
       } else {
+        props.onChange('selectedFileType', uploadedFile?.type);
         onFileUpload();
         setFileSize(fileSize);
         setFileError(''); // Clear error if file is valid
@@ -98,21 +114,28 @@ export const useUploadFileSetup = (props: UploadFileSetupProps) => {
   }, [uploadedFile]);
 
   useEffect(() => {
-    if (!invoiceParsedDataResponse.isFetching && invoiceParsedDataResponse.isSuccess) {
+    if (
+      !invoiceParsedDataResponse.isFetching &&
+      invoiceParsedDataResponse.isSuccess
+    ) {
+      onChange('isFileUploading', false);
       const parsedData = invoiceParsedDataResponse.data;
-      onChange('awbLrDocketNumber', parsedData.lrNo);
-      onChange('dispatchDate', parsedData.deliveryNoteDate);
+
+      // Object.keys(parsedData).map((key)=>(onChange(key,parsedData[key])))
+
+      onChange('awbLrDocketNumber', parsedData?.lrNo ?? '');
+      onChange('dispatchDate', parsedData?.deliveryNoteDate ?? '');
       // onChange('totalBox','')
       // onChange('totalWeight','')
-      onChange('transporterName', parsedData.dispatchedThrough);
-      onChange('vehicleNumber', parsedData.motorVehicleNo);
+      onChange('transporterName', parsedData?.dispatchedThrough ?? '');
+      onChange('vehicleNumber', parsedData?.motorVehicleNo ?? '');
       // onChange('driverName',parsedData)
       // onChange('driverPhoneNumber',parsedData)
       // onChange('city',parsedData)
       // onChange('pincode',parsedData)
-      onChange('fullAddress', parsedData.destination);
+      onChange('fullAddress', parsedData?.destination ?? '');
       // onChange('customerMaster',parsedData)
-      onChange('deliveryTerms', parsedData.termsOfDelivery);
+      onChange('deliveryTerms', parsedData?.termsOfDelivery ?? '');
       // onChange('selectedOrder',parsedData)
       // onChange('selectedInvoice',parsedData)
     }

@@ -99,7 +99,7 @@ export const CustomerProductList: React.FC<CustomerProductListProps> = ({
               { color: colors['lightTheme'].textSecondary },
             ]}
           >
-            {`${Strings.PRICE}: ${Strings.RUPEE_SIGN}${item?.ptr}`}
+            {`${Strings.PRICE}: ${Strings.RUPEE_SIGN}${item?.pts}`}
           </Text>
         ) : (
           <View style={[globalStyles.flexRowAlCenter, globalStyles.mT8]}>
@@ -142,12 +142,12 @@ export const CustomerProductList: React.FC<CustomerProductListProps> = ({
                     onChangeText(item, text);
                   }
                 }}
-                value={String(item?.ptr)}
+                value={String(item?.pts)}
                 placeholder="000"
                 keyboardType={InputKeyboardType.PHONE}
               />
             </View>
-            {item?.ptr !== item?.oldPtr && (
+            {item?.pts !== item?.oldPts && (
               <View style={[globalStyles.mL8]}>
                 <Text
                   style={[
@@ -158,7 +158,7 @@ export const CustomerProductList: React.FC<CustomerProductListProps> = ({
                     },
                   ]}
                 >
-                  {`${Strings.RUPEE_SIGN}${item?.oldPtr}`}
+                  {`${Strings.RUPEE_SIGN}${item?.oldPts}`}
                 </Text>
               </View>
             )}

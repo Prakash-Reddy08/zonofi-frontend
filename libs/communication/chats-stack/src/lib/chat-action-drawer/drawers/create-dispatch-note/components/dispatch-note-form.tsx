@@ -5,37 +5,49 @@ import Destination from '../components/form-section/destination';
 import TermsOfDelivery from '../components/form-section/terms-of-delivery';
 import Reference from '../components/form-section/reference';
 import { DispatchNoteState } from '../create-dispatch-note';
-import { Button } from '@mui/material';
-import { ThemeContext } from '@zonofi/shared';
+import { Button, Skeleton } from '@mui/material';
+import { ThemeContext, ToastType, TostMsg } from '@zonofi/shared';
 import {
+  getCurrentChannel,
   getWorkspaceId,
   useAppSelector,
   useCreateDispatchNoteMutation,
+  useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/seller-rtk-store';
+import { DispatchNoteEnum, UploadToS3 } from '@zonofi/common';
 
 interface DispatchNoteFormProps {
   dispatchNoteData: DispatchNoteState;
+  setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>;
   onChange: (key: string, val: any) => any;
-  onCloseActionDrawer: () => void;
+  onCloseActionDrawer?: any;
 }
 
 const DispatchNoteForm = (props: DispatchNoteFormProps) => {
-  const { dispatchNoteData, onCloseActionDrawer } = props;
+  const { dispatchNoteData, onCloseActionDrawer, setToastMsg } = props;
   const { theme } = useContext(ThemeContext);
+  const currentChannel = useAppSelector(getCurrentChannel);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [buttonDisabled, setButtonDisabled] = useState(false);
+  const [uploadDocument] = useUploadWorkspaceDocumentsMutation();
+
+  const getSkeleton = () => {
+    return <Skeleton animation="wave" height={'44px'} />;
+  };
 
   useEffect(() => {
     setButtonDisabled(
-      dispatchNoteData.awbLrDocketNumber.trim() === '' ||
+      dispatchNoteData?.awbLrDocketNumber?.trim() === '' ||
         dispatchNoteData.dispatchDate === ''
     );
   }, [dispatchNoteData.awbLrDocketNumber, dispatchNoteData.dispatchDate]);
 
-  const [createDispatchNote] = useCreateDispatchNoteMutation();
+  const [createDispatchNote, createDispatchNoteRes] =
+    useCreateDispatchNoteMutation();
 
   const onCreateDispatchNoteClick = () => {
     createDispatchNote({
+      inviteId: currentChannel.customerId || '',
       workspaceId: workspaceId,
       dispatchDocNumber: dispatchNoteData.awbLrDocketNumber,
       dispatchDate: dispatchNoteData.dispatchDate,
@@ -55,8 +67,69 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
       orderIds: [parseInt(dispatchNoteData.selectedOrder)],
       invoiceIds: dispatchNoteData.selectedInvoice || [],
     });
-    onCloseActionDrawer();
   };
+
+  const getDispatchNoteEnum = () => {
+    switch (dispatchNoteData?.selectedDocType) {
+      case 'CourierReceipt':
+        return DispatchNoteEnum.COURIER_RECEIPT;
+      case 'LorryReceipt':
+        return DispatchNoteEnum.LORRY_RECEIPT;
+      case 'Invoice':
+        return DispatchNoteEnum.INVOICE;
+      case 'DeliveryChallan':
+        return DispatchNoteEnum.DELIVERY_CHALLAN;
+      case 'eWayBill':
+        return DispatchNoteEnum.E_WAY_BILL;
+    }
+
+    return '';
+  };
+
+  useEffect(() => {
+    if (createDispatchNoteRes.isSuccess) {
+      if (dispatchNoteData.selectedFileType && dispatchNoteData.uri) {
+        uploadDocument({
+          workspaceId: workspaceId,
+          documentType: 'dispatch',
+          mimeType: dispatchNoteData.selectedFileType,
+          subType: getDispatchNoteEnum(),
+          entityId: createDispatchNoteRes?.data?.id,
+        })
+          .then((res: any) => {
+            try {
+              UploadToS3(res?.data?.presignedUrl, {
+                uri: dispatchNoteData.uri?.toString(),
+                type: dispatchNoteData?.selectedFileType,
+              });
+            } catch (e) {
+              console.log('error', e);
+            }
+          })
+          .finally(() => {
+            console.log('Finally Called');
+            onCloseActionDrawer();
+            setToastMsg({
+              toast: true,
+              toastType: ToastType.SUCCESS,
+              msg: 'Dispatch Note Created Sucessfully',
+              title: 'Success',
+            });
+          })
+          .catch((error) => {
+            console.log(error);
+          });
+      } else {
+        onCloseActionDrawer();
+        setToastMsg({
+          toast: true,
+          toastType: ToastType.SUCCESS,
+          msg: 'Dispatch Note Created Sucessfully',
+          title: 'Success',
+        });
+      }
+    }
+  }, [createDispatchNoteRes.isSuccess]);
 
   return (
     <div
@@ -69,10 +142,26 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
       }}
     >
       <DispatchDetails {...props} />
-      <TransporterVehicleDetails {...props} />
-      <Destination {...props} />
-      <TermsOfDelivery {...props} />
-      <Reference {...props} />
+      {dispatchNoteData.isFileUploading ? (
+        getSkeleton()
+      ) : (
+        <TransporterVehicleDetails {...props} />
+      )}
+      {dispatchNoteData.isFileUploading ? (
+        getSkeleton()
+      ) : (
+        <Destination {...props} />
+      )}
+      {dispatchNoteData.isFileUploading ? (
+        getSkeleton()
+      ) : (
+        <TermsOfDelivery {...props} />
+      )}
+      {dispatchNoteData.isFileUploading ? (
+        getSkeleton()
+      ) : (
+        <Reference {...props} />
+      )}
       <Button
         size="medium"
         variant="contained"

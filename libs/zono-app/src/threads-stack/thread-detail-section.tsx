@@ -5,6 +5,7 @@ import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
 import { useMemo } from 'react';
 import { Text } from '../common';
+import Icon from 'react-native-easy-icon';
 
 export interface ThreadSectionProps {
   title?: string;
@@ -58,18 +59,27 @@ export const ThreadDetailSection = (props: ThreadSectionProps) => {
           <Divider style={[globalStyles.divider, globalStyles.mV16]} />
           <TouchableOpacity
             onPress={onShowAllToggle}
-            style={globalStyles.flexRow}
+            style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pL20,globalStyles.pR12]}
+            activeOpacity={0.7}
           >
-            <Text style={[...textStyle, globalStyles.mL20]}>
-              {Strings.SEE_ALL}
-            </Text>
-            {!!showRemainingText && (
-              <Text style={textStyle}>
-                {` ${
-                  Number(items?.length) - Number(allItemsToShow?.length)
-                } ${showRemainingText}`}
-              </Text>
-            )}
+            <View style={[globalStyles.flexRowAlCenter]}>
+              <Text style={[...textStyle]}>{Strings.SEE_ALL}</Text>
+              {!!showRemainingText && (
+                <Text style={textStyle}>
+                  {` ${
+                    Number(items?.length) - Number(allItemsToShow?.length)
+                  } ${showRemainingText}`}
+                </Text>
+              )}
+            </View>
+
+            <Icon
+              type={'entypo'}
+              name={'chevron-thin-right'}
+              color={colors['lightTheme'].textSecondaryGRey}
+              size={18}
+              style={[globalStyles.mT2]}
+            />
           </TouchableOpacity>
         </>
       )}

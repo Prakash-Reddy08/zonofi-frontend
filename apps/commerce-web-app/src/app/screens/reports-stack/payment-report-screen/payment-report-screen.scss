@@ -1,0 +1,27 @@
+.payment-report-custom-header {
+    padding: 0px 16px;
+  }
+  
+  .payment-report-table-view {
+    display: flex;
+    flex: 1;
+    overflow: auto;
+    position: relative;
+    z-index: -1;
+  }
+  .payment-report-table-loading-view {
+    flex: 1;
+    display: flex;
+  }
+  
+  .payment-report-success-msg-heading {
+    font-size: 20px;
+    color: #414854;
+    margin-bottom: 18px;
+  }
+  
+  .payment-report-success-msg-descreption {
+    font-size: 16px;
+    color: #414854;
+  }
+  

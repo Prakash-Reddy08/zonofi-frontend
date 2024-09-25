@@ -4,22 +4,26 @@ import {
   CustomHeader,
   Toast,
 } from '@zonofi/seller-design-system';
-import { dispatch, updateSearchKey } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  updateSearchKey,
+} from '@zonofi/seller-rtk-store';
 import { TableSkeleton, globalStyles } from '@zonofi/shared';
 import {
   ReportHeader,
   ReportsBaseLayout,
-  useReportsDataHook,
   ReportSummaryCard,
   ReportsTableLayout,
   ReportList,
   SchedulerDrawer,
   ViewScheduler,
   ReportType,
-} from 'commerce/reports-stack';
+  EmptyReportScreen,
+} from '@zonofi/commerce-reports-stack';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { SuccessModal } from '@zonofi/commerce-common';
-import './styles.scss';
+import { useOrderDetailsReport } from './hooks/useOrderDetailsReport';
+import './order-details-report-screen.scss';
 
 interface OrderDetailsReportScreenProps {}
 
@@ -27,10 +31,8 @@ export const OrderDetailsReportScreen: React.FC<
   OrderDetailsReportScreenProps
 > = () => {
   const {
-    dateSelectionRange,
     lastUpdatedAt,
     summaryData,
-    setDateSelectionRange,
     isSearchShow,
     onEnterPagination,
     pagination,
@@ -43,10 +45,8 @@ export const OrderDetailsReportScreen: React.FC<
     showSearchCard,
     reportData,
     isReportFetching,
-    openCalender,
-    setOpenCalender,
     filters,
-    listData,
+    tableData,
     sortBy,
     setSortBy,
     sortDirection,
@@ -64,26 +64,18 @@ export const OrderDetailsReportScreen: React.FC<
     setToastMsg,
     toastMsg,
     reportColumnConfig,
-  } = useReportsDataHook({
-    reportType: ReportType.ORDER_REPORT,
-  });
+  } = useOrderDetailsReport();
 
   return (
     <ReportsBaseLayout>
       <ReportHeader
-        dateSelectionRange={{ dateSelectionRange, setDateSelectionRange }}
-        lastUpdateAt={lastUpdatedAt ?? '-'}
+        lastUpdateAt={lastUpdatedAt}
         reportType={ReportType.ORDER_REPORT}
-        reportHeadingLabel={'Order Trend'}
+        reportHeadingLabel={'Order Report'}
         sortBy={sortBy}
         sortDirection={sortDirection}
         pageSize={pageSize}
-        calendar={{
-          dateSelectionRange: dateSelectionRange,
-          setDateSelectionRange: setDateSelectionRange,
-          open: openCalender,
-          setOpen: setOpenCalender,
-        }}
+
       />
       <div
         style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
@@ -132,12 +124,6 @@ export const OrderDetailsReportScreen: React.FC<
               placeholderText: 'Search by RefOrder Number',
             }}
             filter={{ listInputItemOptions: filters }}
-            calendar={{
-              dateSelectionRange: dateSelectionRange,
-              setDateSelectionRange: setDateSelectionRange,
-              open: openCalender,
-              setOpen: setOpenCalender,
-            }}
           />
         </div>
         <AppliedSmartFilterView
@@ -166,13 +152,16 @@ export const OrderDetailsReportScreen: React.FC<
             <div className="order-report-table-loading-view">
               <TableSkeleton columnCount={5} />
             </div>
+          ) : tableData?.length === 0 ? (
+            <EmptyReportScreen />
           ) : (
             <ReportList
-              reportsData={listData ?? []}
+              reportsData={tableData ?? []}
               setSortBy={setSortBy}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
               columnConfig={reportColumnConfig}
+              startRecord={pagination?.startRecord}
             />
           )}
         </div>
@@ -181,7 +170,7 @@ export const OrderDetailsReportScreen: React.FC<
           drawerOpen={drawerOpen}
           reportType={ReportType.ORDER_REPORT}
           reportId={reportId}
-          reportHeadingLabel={'Order Trend'}
+          reportHeadingLabel={'Order Report'}
           selectedSchedule={selectedSchedule}
           setViewSchedulersDrawerOpen={setViewSchedulersDrawerOpen}
           setSuccessModal={setSuccessModal}
@@ -195,7 +184,7 @@ export const OrderDetailsReportScreen: React.FC<
           setCreateScheduleDrawerOpen={setDrawerOpen}
           setSelectedSchedule={setSelectedSchedule}
           setSuccessModal={setSuccessModal}
-          reportHeadingLabel={'Order Trend'}
+          reportHeadingLabel={'Order Report'}
           toastData={() => (
             <Toast
               open={toastMsg.toast}

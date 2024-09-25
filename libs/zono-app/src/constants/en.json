@@ -766,6 +766,7 @@
   "ADD_USER_SUCCESS_TEXT": "User added successfully!",
   "CLOSED_THREAD": "You have closed this thread. If you have any query on this topic, please feel free to reopen again.",
   "THREAD_DETAILS": "Thread Details",
+  "ISSUE_DETAILS":"Issue details",
   "TEAM_MEMBERS": "Team Members",
   "SEE_ALL": "See All",
   "NO_IMAGE_FOUND": "No Image Found",
@@ -964,5 +965,13 @@
   "CREATED": "Created",
   "SENT": "Sent",
   "SETTLEMENT_INITIATED": "Settlment Initiated",
-  "FAILED": "Failed"
+  "FAILED": "Failed",
+  "X_THREADS": "X threads",
+  "ISSUE_CLOSED": "Issues Closed",
+  "CUSTOMER_PROFILE": "Customer Profile",
+  "CHECKIN_LIST": "Check-in List",
+  "ASSIGN_TO_ISSUE": "Assign to Issue",
+  "REMOVE_FROM_ISSUE": "Remove from Issue",
+  "ASSIGNEE": "Assignee",
+  "NO_THREADS_FOUND": "No Thread Found!"
 }

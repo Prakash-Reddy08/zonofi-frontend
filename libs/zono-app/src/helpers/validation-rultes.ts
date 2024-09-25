@@ -95,3 +95,11 @@ export const amountValidate: ValidationRule = (
     return { success: true };
   }
 };
+
+export const nameLenValidation: ValidationRule = (
+  value: string,
+  error = 'Name must have at least 3 letters'
+): ValidationResult => {
+  if (value && value.length >= 3) return { success: true };
+  return { success: false, error };
+};

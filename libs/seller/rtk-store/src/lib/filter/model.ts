@@ -164,3 +164,27 @@ export enum RecentSearchTypes {
   TAGS = 'tags',
   PAYMENT = 'payment',
 }
+
+export enum EpochScreenType {
+  REPORT = 'REPORT',
+  ORDERLIST = 'ORDER LIST',
+  INVOICELIST = 'INVOICE LIST',
+}
+
+export interface Epoch {
+  [key: string]: {
+    startDate: Date;
+    endDate: Date;
+  };
+}
+
+export interface Sift {
+  [key: string]: {
+    [key: string]: any;
+  };
+}
+
+export enum SiftScreenEnum {
+  PRODUCT_PERFORMANCE_REPORTS = 'PRODUCT_PERFORMANCE_REPORTS',
+  CUSTOMER_PERFORMANCE_REPORTS = 'CUSTOMER_PERFORMANCE_REPORTS',
+}

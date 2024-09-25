@@ -479,35 +479,37 @@ export const ChatDrawerForSendTemplate: React.FC<
         />
         <div style={headerStyle}>Select a template from below</div>
         <div className="contents">
-          {getTemplatesResponse?.isSuccess &&
-          getTemplatesResponse?.data?.length !== 0 ? (
-            getTemplatesResponse?.data
-              ?.filter((i) => i?.name?.includes('custom'))
-              ?.map((item) => {
-                if (selectedTemplate === item?.name) {
-                  return (
-                    <AccordionExpandDefault
-                      item={item}
-                      setSelectedTemplate={setSelectedTemplate}
-                      selectedTemplate={selectedTemplate}
-                      createPayload={createPayload}
-                      setInputValue={setInputValue}
-                      inputValues={inputValues}
-                    />
-                  );
-                } else {
-                  return (
-                    <AccordionNonExpandDefault
-                      item={item}
-                      setSelectedTemplate={setSelectedTemplate}
-                      selectedTemplate={selectedTemplate}
-                    />
-                  );
-                }
-              })
-          ) : (
-            <LoadingSpinner size={'small'} />
-          )}
+          <div className="chat-action-send-template-drawer-list">
+            {getTemplatesResponse?.isSuccess &&
+            getTemplatesResponse?.data?.length !== 0 ? (
+              getTemplatesResponse?.data
+                ?.filter((i) => i?.name?.includes('custom'))
+                ?.map((item) => {
+                  if (selectedTemplate === item?.name) {
+                    return (
+                      <AccordionExpandDefault
+                        item={item}
+                        setSelectedTemplate={setSelectedTemplate}
+                        selectedTemplate={selectedTemplate}
+                        createPayload={createPayload}
+                        setInputValue={setInputValue}
+                        inputValues={inputValues}
+                      />
+                    );
+                  } else {
+                    return (
+                      <AccordionNonExpandDefault
+                        item={item}
+                        setSelectedTemplate={setSelectedTemplate}
+                        selectedTemplate={selectedTemplate}
+                      />
+                    );
+                  }
+                })
+            ) : (
+              <LoadingSpinner size={'small'} />
+            )}
+          </div>
         </div>
       </div>
     </DrawerWrapper>

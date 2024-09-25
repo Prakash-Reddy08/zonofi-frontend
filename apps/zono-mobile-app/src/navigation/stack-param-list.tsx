@@ -651,6 +651,9 @@ export type ThreadsStackParamList = {
   IssueThreadScreen: {
     id: string;
   };
+  ClosedThreadScreen: {
+    isClosedThread: boolean;
+  };
   MediaScreen: undefined;
   ThreadDetails: undefined;
   ThreadSearchScreen: {
@@ -659,6 +662,7 @@ export type ThreadsStackParamList = {
   MmemberViewInfoScreen: {
     data: RouteDataType;
   };
+  CustomerDetailsScreen: undefined;
 };
 
 /**

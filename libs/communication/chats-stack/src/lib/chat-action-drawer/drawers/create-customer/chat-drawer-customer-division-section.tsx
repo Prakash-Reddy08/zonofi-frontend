@@ -7,8 +7,8 @@ import {
   ThemeContext,
   colors,
 } from '@zonofi/shared';
-import { SVGS } from '@zonofi/commerce-design-system';
 import Icon from 'react-native-easy-icon';
+import { COMMS_SVGS } from '../../../assets';
 
 export const CustomerChatDrawerDivisionSection: React.FC<{
   setFormEdited: (val: boolean) => any;
@@ -142,7 +142,7 @@ export const CustomerChatDrawerDivisionSection: React.FC<{
                 }}
               >
                 <img
-                  src={SVGS.Approval}
+                  src={COMMS_SVGS.Approval}
                   style={{
                     marginRight: 6,
                   }}
@@ -307,7 +307,7 @@ export const CustomerChatDrawerDivisionSection: React.FC<{
                     }}
                   >
                     <img
-                      src={SVGS.Approval}
+                      src={COMMS_SVGS.Approval}
                       style={{
                         marginRight: 6,
                       }}

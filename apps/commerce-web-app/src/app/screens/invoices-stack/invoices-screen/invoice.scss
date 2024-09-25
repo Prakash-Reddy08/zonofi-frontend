@@ -1,0 +1,16 @@
+.invoice {
+  &-header {
+    padding: 0px 24px;
+    background-color: white;
+    margin: 8px;
+    margin-bottom: 0px;
+    display: flex;
+    gap: 26px;
+    border-radius: 4px 4px 0px 0px;
+  }
+
+  &-tab {
+    cursor: pointer;
+    padding: 10px 20px;
+  }
+}

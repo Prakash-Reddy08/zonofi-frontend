@@ -31,8 +31,13 @@ import {
   SendCampaignResponse,
   PublishToBotRes,
 } from './model';
-import { commsSlice, updateChannelMemberRoleLoader } from './slice';
+import {
+  commsSlice,
+  updateChannelMemberRoleLoader,
+  upsertChannel,
+} from './slice';
 import { ErrorVariants, showToast } from '../toast';
+import { isWeb } from '@zonofi/common';
 
 export const communicationApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -51,15 +56,26 @@ export const communicationApi = Api.injectEndpoints({
               sellerWorkspaceId: request.sellerWorkspaceId,
             })
           );
-          if (request?.showToast) {
-            dispatch(
-              showToast({
-                message: `${request.numOfMember} members added to thread`,
-                type: ErrorVariants.SUCCESS,
-                canDisplay: true,
-                responseStatus: 'Success',
-              })
-            );
+          if (request?.showToast && !isWeb()) {
+            if (request?.isIssueRoleChange) {
+              dispatch(
+                showToast({
+                  message: 'Issue Role update successfuly!',
+                  type: ErrorVariants.SUCCESS,
+                  canDisplay: true,
+                  responseStatus: 'Success',
+                })
+              );
+            } else {
+              dispatch(
+                showToast({
+                  message: `${request?.numOfMember} members added to thread`,
+                  type: ErrorVariants.SUCCESS,
+                  canDisplay: true,
+                  responseStatus: 'Success',
+                })
+              );
+            }
           }
         });
       },
@@ -225,7 +241,14 @@ export const communicationApi = Api.injectEndpoints({
         body: arg,
       }),
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
-        queryFulfilled.then(() => {
+        queryFulfilled.then((res) => {
+          if (request?.id) {
+            dispatch(
+              upsertChannel({
+                [request?.id]: { ...res?.data },
+              })
+            );
+          }
           dispatch(
             communicationApi.endpoints.getChannels.initiate({
               ...request,

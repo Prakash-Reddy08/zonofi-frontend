@@ -184,6 +184,26 @@ export const useSmartFilter = () => {
         eitherOr: true,
       },
     ],
+    [ListInputItemOptions.importSource]: [
+      {
+        id: 'manual',
+        value: 'Manual Order',
+        selected: false,
+        eitherOr: true,
+      },
+      {
+        id: 'upload',
+        value: 'Upload Order',
+        selected: false,
+        eitherOr: true,
+      },
+      {
+        id: 'whatsapp',
+        value: 'WhatsApp Order',
+        selected: false,
+        eitherOr: true,
+      },
+    ],
   };
 
   const initializeListInputItemOptions = (

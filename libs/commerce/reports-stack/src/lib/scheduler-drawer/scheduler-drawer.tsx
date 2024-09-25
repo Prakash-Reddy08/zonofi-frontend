@@ -40,7 +40,6 @@ import {
   Select,
   TextField,
 } from '@mui/material';
-import { TostMsg } from '../reports-data-hook/reports-data-hook';
 import _ from 'lodash';
 import { ReportType } from '../../model';
 
@@ -48,6 +47,13 @@ interface successModal {
   successMsg: string;
   heading: string;
   open: boolean;
+}
+
+export interface TostMsg {
+  toast: boolean;
+  toastType: ToastType;
+  msg: string;
+  title: string;
 }
 
 interface SchedulerDrawerProps {
@@ -71,13 +77,15 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
   selectedSchedule,
   setSuccessModal,
   setToastMsg,
-  reportHeadingLabel
+  reportHeadingLabel,
 }) => {
   const { theme } = useContext(ThemeContext);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const getSelectedIds = (key: string) => getSelectedFilterIds(appliedFilters, key);
-  const getSelectedName = (key: string) => getSelectedFilterValues(appliedFilters, key);
+  const getSelectedIds = (key: string) =>
+    getSelectedFilterIds(appliedFilters, key);
+  const getSelectedName = (key: string) =>
+    getSelectedFilterValues(appliedFilters, key);
   const [isSendCopy, setIsSendCopy] = useState(false);
   const [fetchTeamMembers] = useLazyGetChannelMembersSentInviteQuery();
   const teamMembers = useAppSelector(getTeamMembers);

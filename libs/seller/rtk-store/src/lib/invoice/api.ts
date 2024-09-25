@@ -26,6 +26,10 @@ import {
   InvoiceParsedDataRequest,
   InvoiceParsedDataResponse,
   createDispatchNoteReq,
+  DispatchListResponse,
+  DispatchListRequest,
+  createDispatchNoteResponse,
+  DispatchListDetailsRes,
 } from './model';
 import {
   addAccountDetails,
@@ -173,7 +177,7 @@ export const invoiceApi = Api.injectEndpoints({
         };
       },
     }),
-    createInvoice: builder.mutation<Invoice, CreateInvoiceRequest>({
+    createInvoice: builder.mutation<Invoice, any>({
       query(arg) {
         const { workspaceId, ...body } = arg;
         return {
@@ -266,12 +270,37 @@ export const invoiceApi = Api.injectEndpoints({
         };
       },
     }),
-    createDispatchNote: builder.mutation<{ res: any }, createDispatchNoteReq>({
+    createDispatchNote: builder.mutation<
+      createDispatchNoteResponse,
+      createDispatchNoteReq
+    >({
       query(args) {
         return {
           url: `/invoiceservice/dispatch/${args.workspaceId}`,
           method: 'POST',
           body: args,
+        };
+      },
+    }),
+    getDispatchNoteList: builder.query<
+      DispatchListResponse,
+      DispatchListRequest
+    >({
+      query(args) {
+        return {
+          url: `/invoiceservice/dispatch/${args.workspaceId}?${getQueryParams(args.body)}`,
+          method: 'get',
+        };
+      },
+    }),
+    getDispatchNoteDetails: builder.query<
+      DispatchListDetailsRes,
+      { dispatchId: string; workspaceId: string }
+    >({
+      query(args) {
+        return {
+          url: `/invoiceservice/dispatch/details/${args.dispatchId}/${args.workspaceId}`,
+          method: 'get',
         };
       },
     }),
@@ -299,4 +328,6 @@ export const {
   useGetAllInvoiceMutation,
   useLazyGetInvoiceParsedDataQuery,
   useCreateDispatchNoteMutation,
+  useLazyGetDispatchNoteListQuery,
+  useLazyGetDispatchNoteDetailsQuery,
 } = invoiceApi;

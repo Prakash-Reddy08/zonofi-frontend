@@ -226,7 +226,7 @@ export const CustomReportLayout: React.FC<CustomReportLayoutProps> = ({
         <>
           {/* <ReportHeader
             dateSelectionRange={dateSelectionRange_}
-            lastUpdateAt={lastUpdatedAt ?? '-'}
+            lastUpdateAt={lastUpdatedAt}
             reportType={reportType}
           /> */}
           <div
@@ -327,7 +327,7 @@ export const CustomReportLayout: React.FC<CustomReportLayoutProps> = ({
                 zIndex: -1,
               }}
             >
-              {isReportFetching?.isDataLoading ||
+              {/* {isReportFetching?.isDataLoading ||
               isReportFetching?.isEnterLoading ? (
                 <div style={{ height: '100vh', display: 'flex' }}>
                   <TableSkeleton columnCount={5} />
@@ -339,8 +339,9 @@ export const CustomReportLayout: React.FC<CustomReportLayoutProps> = ({
                   sortDirection={sortDirection}
                   setSortDirection={setSortDirection}
                   columnConfig={columnConfig}
+                  
                 />
-              )}
+              )} */}
             </div>
           </LinearGradientCard>
         </>

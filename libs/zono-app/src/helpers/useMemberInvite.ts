@@ -7,7 +7,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ZONOAPPROUTES } from '../constants';
 import { isEmpty } from 'lodash';
-import { useGetChannelDetails } from '@zonofi/chats-native';
+import { useGetChannelDetails } from '@zonofi/chats-common';
 
 export const useMemberInvite = (
   ref: any,

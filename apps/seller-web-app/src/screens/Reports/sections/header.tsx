@@ -3,7 +3,7 @@ import ReportDropDown from '../components/report-drop-down';
 import {
   SHARED_SVGS,
   ThemeContext,
-  CFAReportsDateSelectionOptionsArray,
+  ReportsDateDefaultOptionsArray,
   DateFilter,
   globalStyles,
 } from '@zonofi/shared';
@@ -52,7 +52,7 @@ export const Header: React.FC<HeaderProps> = ({
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
   const [selectedDate, setSelectedDate] = useState<SelectedDate>(
-    CFAReportsDateSelectionOptionsArray?.[3]
+    ReportsDateDefaultOptionsArray?.[3]
   );
 
   const [downloadCfaReports, downloadCfaReportsResponse] =
@@ -126,7 +126,7 @@ export const Header: React.FC<HeaderProps> = ({
   // };
 
   React.useEffect(() => {
-    dateSelectionRange_.setDateSelectionRange(selectedDate.dateTime);
+    dateSelectionRange_.setDateSelectionRange(selectedDate?.dateTime);
   }, [selectedDate]);
 
   const style = {
@@ -189,7 +189,7 @@ export const Header: React.FC<HeaderProps> = ({
 
         <ReportDropDown
           open={openWeekList}
-          value={<span style={style}>{selectedDate.label}</span>}
+          value={<span style={style}>{selectedDate?.label}</span>}
           onOpen={() => {
             setOpenWeekList(!openWeekList);
           }}

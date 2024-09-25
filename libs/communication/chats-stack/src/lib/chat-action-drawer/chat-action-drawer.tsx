@@ -2,6 +2,8 @@ import React from 'react';
 import { usePubNub } from 'pubnub-react';
 import {
   TrackEventType,
+  closeChatActionDrawer,
+  dispatch,
   getChatActionDrawer,
   getCurrentChannel,
   getSelectedPrincipalAccount,
@@ -31,6 +33,7 @@ import './chat-action-drawer.scss';
 import { ChatActionType, MessagePayload, MessageType } from '@zonofi/common';
 import { usePublishMessage } from '@zonofi/chats-common';
 import CreateDispatchNote from './drawers/create-dispatch-note/create-dispatch-note';
+import { DispatchNoteDetailDrawer } from '@zonofi/shared';
 
 export const ChatActionDrawer: React.FC = () => {
   const pubnub = usePubNub();
@@ -155,14 +158,22 @@ export const ChatActionDrawer: React.FC = () => {
     case ChatActionType.SEND_PRICE_LIST:
       return (
         <ChatActionSendPriceListDrawer
-          suggestions={suggestions ?? ['']}
-          publishMessage={onPublishMessage}
+        // suggestions={suggestions ?? ['']}
+        // publishMessage={onPublishMessage}
         />
       );
     case ChatActionType.CREATE_DISPATCH_NOTES:
       return <CreateDispatchNote />;
     // case ChatActionType.VIEW_ISSUE_THREAD:
     //   return <div />;
+    case ChatActionType.VIEW_DISPATCH_NOTE:
+      return (
+        <DispatchNoteDetailDrawer
+          dispatchId={actionDrawer?.entityId || ''}
+          open={actionDrawer.open}
+          onClose={() => dispatch(closeChatActionDrawer())}
+        />
+      );
     default:
       return null;
   }

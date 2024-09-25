@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
   InputText,
   mobileNumberValidateWhileTyping,
@@ -38,11 +38,20 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
   const { theme } = useContext(ThemeContext);
   const [showTransporterVehicleDetails, setTransporterVehicleDetails] =
     React.useState(false);
+    const isTransporterVehicleDetails =
+    dispatchNoteData?.vehicleNumber !== '' ||
+    dispatchNoteData?.driverName !== '' ||
+    dispatchNoteData?.driverPhoneNumber !== '' ||
+    dispatchNoteData?.transporterName !== '';
   const [transportVehicle, setTranspostVehicle] = useState({
     status: false,
     msg: '',
   });
-  const [vechileNumber, setVechileNumber] = useState('');
+
+  useEffect(() => {
+    setTransporterVehicleDetails(isTransporterVehicleDetails);
+  }, [dispatchNoteData]);
+  const [vechileNumber, setVechileNumber] = React.useState('');
   const getString: React.FC<getStringProps> = ({
     text,
     fontSize,
@@ -77,11 +86,16 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
   };
 
   React.useEffect(() => {
-    const { success, error } = vechileValidateWhileTyping(vechileNumber || dispatchNoteData.vehicleNumber);
+    const { success, error } = vechileValidateWhileTyping(
+      vechileNumber || dispatchNoteData.vehicleNumber
+    );
     setTranspostVehicle({ status: success, msg: error || '' });
 
     if (success) {
-      onChange('vehicleNumber', vechileNumber || dispatchNoteData.vehicleNumber);
+      onChange(
+        'vehicleNumber',
+        vechileNumber || dispatchNoteData.vehicleNumber
+      );
     } else if (dispatchNoteData.vehicleNumber) {
       onChange('vehicleNumber', '');
     }
@@ -95,6 +109,14 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
       onChange('driverPhoneNumber', value);
     }
   };
+
+  useEffect(() => {
+    const { transporterName, vehicleNumber, driverName, driverPhoneNumber } =
+      dispatchNoteData;
+    if (transporterName || vehicleNumber || driverName || driverPhoneNumber) {
+      setTransporterVehicleDetails(true);
+    }
+  }, [dispatchNoteData]);
 
   return (
     <div className="dispatch-note-from">
