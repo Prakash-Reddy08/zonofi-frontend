@@ -80,7 +80,7 @@ export const usePriceList = (props: usePriceListProps) => {
             pts: Number((price ?? 0) / 100),
             cfas: cfas || [],
             sku,
-            oldPtr: Number((PTR ?? 0) / 100),
+            oldPts: Number((price ?? 0) / 100),
           };
         });
         setPriceListData(newProducts);
@@ -116,16 +116,16 @@ export const usePriceList = (props: usePriceListProps) => {
     (product: PriceProductListItem, newPtr: string) => {
       const updatedList = priceListData.map((item) =>
         item.productVariantId === product.productVariantId
-          ? { ...item, ptr: Number(newPtr) }
+          ? { ...item, pts: Number(newPtr) }
           : item
       );
       setPriceListData(updatedList);
 
-      if (Number(newPtr) !== product.oldPtr) {
+      if (Number(newPtr) !== product.oldPts) {
         dispatch(
           updateNewPriceData({
             ...product,
-            ptr: Number(newPtr),
+            pts: Number(newPtr),
           })
         );
       } else {
@@ -139,6 +139,7 @@ export const usePriceList = (props: usePriceListProps) => {
     dispatch(updateShowLoader(true));
 
     let cfaIdsData: string[] = [];
+    let newPriceListItems: PriceProductListItem[] = [];
     if (priceListSearchData?.priceList?.cfas?.length > 0) {
       cfaIdsData = priceListSearchData.priceList.cfas.map(
         (item: any) => item.id
@@ -151,13 +152,31 @@ export const usePriceList = (props: usePriceListProps) => {
     }
     cfaIdsData = [...new Set(cfaIdsData)];
 
-    const newPriceListItems = newPricesListData.map((item) => ({
-      productVariantId: item?.productVariantId,
-      name: item?.name,
-      ptr: item?.ptr,
-      pts: item?.pts,
-      sku: item?.sku,
-    }));
+    priceListSearchData.products.forEach((product) => {
+      product.productVariants.forEach((variant) => {
+        const newPriceItem = newPricesListData.find(
+          (newItem) => newItem?.productVariantId === variant?.id
+        );
+
+        if (newPriceItem) {
+          newPriceListItems.push({
+            productVariantId: newPriceItem.productVariantId,
+            name: newPriceItem.name,
+            ptr: newPriceItem.ptr,
+            pts: newPriceItem.pts,
+            sku: newPriceItem.sku,
+          });
+        } else {
+          newPriceListItems.push({
+            productVariantId: variant.id,
+            name: variant.name,
+            ptr: Number((variant.PTR ?? 0) / 100),
+            pts: Number((variant.price ?? 0) / 100),
+            sku: variant.sku,
+          });
+        }
+      });
+    });
 
     const body = {
       type: 'send_price_list',
@@ -179,6 +198,7 @@ export const usePriceList = (props: usePriceListProps) => {
         cfaIds: cfaIdsData,
         priceListItems: newPriceListItems,
         isGlobal: selectAllProducts,
+        updateAvailablePriceList: selectAllProducts,
       },
     };
 

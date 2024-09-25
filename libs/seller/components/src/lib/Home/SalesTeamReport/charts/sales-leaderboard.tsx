@@ -63,7 +63,7 @@ export const SalesLeaderboard: React.FC<{
   };
 
   return (
-    <HomeCard title="Sales Leaderboard" headerBtnText="Sales Leader board"
+    <HomeCard title="Sales Leaderboard" headerBtnText="View Full Report"
     onClickTitleBtn={() => {
       navigate('/admin/sales-leaderboard-reports');
     }}

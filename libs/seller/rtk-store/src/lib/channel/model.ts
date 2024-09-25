@@ -14,6 +14,7 @@ export interface AddChannelMemberRequest {
   employeeName?: string;
   numOfMember?: number;
   showToast?: boolean;
+  isIssueRoleChange?: boolean;
 }
 
 export interface RemoveChannelMemberRequest {
@@ -257,6 +258,7 @@ export interface ChannelTeamMember {
   issueRole?: IssueRole;
   userId?: string;
   phone?: string;
+  issueRole?: IssueRole;
   companyName?: string;
 }
 

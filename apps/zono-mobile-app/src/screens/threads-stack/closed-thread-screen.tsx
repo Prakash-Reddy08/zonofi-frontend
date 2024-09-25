@@ -9,9 +9,8 @@ import {
   globalStyles,
 } from '@zonofi/zono-app';
 import {
-  ChannelTypeEnum,
   IssueStatus,
-  getAllThreads,
+  getIssueThreads,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { Divider } from 'react-native-paper';
@@ -19,15 +18,10 @@ import { Divider } from 'react-native-paper';
 export const ClosedThreadScreen: React.FC<
   ThreadsStackNavProps<'ClosedThreadScreen'>
 > = ({ navigation }) => {
-  const allThreads = Object.values(useAppSelector(getAllThreads));
+  const issueThreads = Object.values(useAppSelector(getIssueThreads));
   const closedIssueThreads = React.useMemo(
-    () =>
-      allThreads.filter(
-        (th) =>
-          ([ChannelTypeEnum.ISSUETHREAD] as string[]).includes(th.type) &&
-          th?.issueStatus === IssueStatus.CLOSED
-      ),
-    [allThreads]
+    () => issueThreads.filter((th) => th?.issueStatus === IssueStatus.CLOSED),
+    [issueThreads]
   );
   const onGoBack = () => {
     navigation.goBack();

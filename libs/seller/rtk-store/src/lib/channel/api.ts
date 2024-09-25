@@ -57,14 +57,25 @@ export const communicationApi = Api.injectEndpoints({
             })
           );
           if (request?.showToast && !isWeb()) {
-            dispatch(
-              showToast({
-                message: `${request?.numOfMember} members added to thread`,
-                type: ErrorVariants.SUCCESS,
-                canDisplay: true,
-                responseStatus: 'Success',
-              })
-            );
+            if (request?.isIssueRoleChange) {
+              dispatch(
+                showToast({
+                  message: 'Issue Role update successfuly!',
+                  type: ErrorVariants.SUCCESS,
+                  canDisplay: true,
+                  responseStatus: 'Success',
+                })
+              );
+            } else {
+              dispatch(
+                showToast({
+                  message: `${request?.numOfMember} members added to thread`,
+                  type: ErrorVariants.SUCCESS,
+                  canDisplay: true,
+                  responseStatus: 'Success',
+                })
+              );
+            }
           }
         });
       },

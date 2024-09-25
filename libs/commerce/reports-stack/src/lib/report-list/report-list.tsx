@@ -252,7 +252,7 @@ export const ReportList: React.FC<ReportListProps> = ({
             )
           : item?.totalValue
         : '-',
-      invoiceNumber: item?.docNumber ?? item?.nvoiceNumber ?? '-',
+      invoiceNumber: item?.docNumber ?? item?.invoiceNumber ?? '-',
       status:
         item?.status && !_.isEmpty(item?.status) ? (
           <InvoiceStatusTags invoiceStatus={item?.status} />
@@ -285,9 +285,9 @@ export const ReportList: React.FC<ReportListProps> = ({
         ? getFormattedAmount(Number(item?.amountPaid) / 100)
         : '-',
       checkInDate:
-        item?.checkInDate && !_.isEmpty(item?.transactionDate)
-          ? moment(item?.transactionDate)
-          : '',
+        item?.checkInDate && typeof item?.checkInDate === 'string'
+          ? moment(item?.checkInDate).format('Do MMM, YYYY')
+          : item?.checkInDate ?? '-',
       paymentCollectedValue: item?.paymentCollectedValue ?? '-',
       trasactionDate:
         item?.transactionDate && !_.isEmpty(item?.transactionDate)
@@ -302,7 +302,14 @@ export const ReportList: React.FC<ReportListProps> = ({
       bankTransactionID: item?.bankTransactionId ?? '-',
       paymentMode: item?.paymentMode ?? '-',
       transactionType: item?.transactionType ?? '-',
-      transactionValue: item?.transactionValue ?? '-',
+      transactionValue:
+        typeof item?.transactionValue === 'string'
+          ? getFormattedAmount(
+              (!isNaN(Number(item?.transactionValue))
+                ? Number(item?.transactionValue)
+                : 0) / 100
+            )
+          : item?.transactionValue ?? '-',
       paymentStatus:
         typeof item?.status === 'string' ? (
           <PaymentStatusTags paymentStatus={item?.status} />
@@ -313,9 +320,13 @@ export const ReportList: React.FC<ReportListProps> = ({
         ),
       collectedBy: item?.collectedBy ?? '-',
       noOfCheckins: item?.checkins ?? '-',
+      salesPersonName: item?.salesPersonsName ?? '-',
       style: {
         ...(item?.isFooter
-          ? { backgroundColor: '#e5f5fc', maxHeight: 42, height: 42 }
+          ? {
+              backgroundColor: '#fff',
+              boxShadow: 'rgba(0, 0, 0, 0.16) 0px 0px 3px 0.5px',
+            }
           : {}),
       },
     }));

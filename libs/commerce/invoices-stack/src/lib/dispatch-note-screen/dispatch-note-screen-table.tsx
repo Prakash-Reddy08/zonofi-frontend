@@ -45,7 +45,7 @@ export const DispatchNoteTableScreen = () => {
           fontColor="#414854"
         />
       ),
-      transporter: <GetString text={item.transporterName} />,
+      transporter: <GetString text={item.transporterName || 'N/A'} />,
       status: (
         <GetStatus
           text={item.status}
@@ -53,7 +53,7 @@ export const DispatchNoteTableScreen = () => {
           fontColor={getColor(item.status.toLocaleUpperCase()).fontColor}
         />
       ),
-      phone: <GetString text={item.driverPhone} />,
+      phone: <GetString text={item.driverPhone || 'N/A'} />,
       customer: <GetString text={'N/A'} />,
       deliveryDate: (
         <GetString
@@ -65,7 +65,7 @@ export const DispatchNoteTableScreen = () => {
         />
       ),
       boxsWeight: (
-        <GetString text={`${item.numOfBoxes} ${item.totalWeightINKg}`} />
+        <GetString text={`${item.numOfBoxes} & ${item.totalWeightINKg}Kg`} />
       ),
     }));
   };
@@ -156,6 +156,10 @@ export const DispatchNoteTableScreen = () => {
           </div>
         ) : (
           <AllInclusiveTable
+            customStyles={{
+              borderTop: '1px solid #EEEFF2',
+              borderBottom: '1px solid #EEEFF2',
+            }}
             columns={columns}
             data={getColumnData() || []}
             wrapperClassName={'fixActionColumn'}
