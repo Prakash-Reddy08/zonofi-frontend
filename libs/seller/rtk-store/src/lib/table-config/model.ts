@@ -896,7 +896,7 @@ export type PrincipalReportsColumnKey =
   | 'orders'
   | 'orderAmt';
 
-  export type CustomerPerformanceReportColumnKey =
+export type CustomerPerformanceReportColumnKey =
   | 'sNo'
   | 'customerName'
   | 'noOfOrders'
@@ -932,7 +932,7 @@ export type OrderDetailsReportsColumnKey =
   | 'totalSku'
   | 'totalOrderValue';
 
-  export type PaymentReportsColumnKey =
+export type PaymentReportsColumnKey =
   | 'sNo'
   | 'trasactionDate'
   | 'referenceNumber'
@@ -960,7 +960,7 @@ export type SalesLeaderboardReportColumnKey =
   | 'paymentsCollectedByCash'
   | 'paymentsCollectedByCheque';
 
-export type SalesTeamCheckInReportColumnKey = 
+export type SalesTeamCheckInReportColumnKey =
   | 'sNo'
   | 'checkInDate'
   | 'customerName'
@@ -970,26 +970,25 @@ export type SalesTeamCheckInReportColumnKey =
   | 'paymentCollectedValue'
   | 'paymentsCollectedByUPI'
   | 'paymentsCollectedByCash'
-  | 'paymentsCollectedByCheque'
+  | 'paymentsCollectedByCheque';
 
 export type CustomerReportsColumnKey = PrincipalReportsColumnKey;
 
-export type InvoiceReportColumnKey = 
-| 'sNo'
-| 'customerName'
-| 'invoiceNumber'
-| 'status'
-| 'invoiceDate'
-| 'invoiceValue'
-| 'dueDate'
-| 'orderNumber'
-| 'orderValue'
-| 'numberOfSKUs'
-| 'dispatchDocNumber'
-| 'dispacthDate'
-| 'paymentID'
-| 'amountPaid'
-
+export type InvoiceReportColumnKey =
+  | 'sNo'
+  | 'customerName'
+  | 'invoiceNumber'
+  | 'status'
+  | 'invoiceDate'
+  | 'invoiceValue'
+  | 'dueDate'
+  | 'orderNumber'
+  | 'orderValue'
+  | 'numberOfSKUs'
+  | 'dispatchDocNumber'
+  | 'dispacthDate'
+  | 'paymentID'
+  | 'amountPaid';
 
 export type CfaAddProductToOrderConfig =
   | 'skuCodeSelection'
@@ -1279,6 +1278,7 @@ export type CommsDetailsTeamMembersColumnKey =
   | 'city'
   | 'state'
   | 'role'
+  | 'roleInThread'
   // | 'mobile'
   // | 'status'
   | 'action';

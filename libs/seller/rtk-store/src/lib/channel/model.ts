@@ -8,7 +8,7 @@ export interface AddChannelMemberRequest {
   workspaceId: string;
   channelId: string;
   customerIds?: string[];
-  members?: { id: string; role: string }[];
+  members?: { id: string; role?: string; issueRole?: IssueRole }[];
   inviteId: string | undefined;
   sellerWorkspaceId: string;
   employeeName?: string;
@@ -255,6 +255,7 @@ export interface ChannelTeamMember {
   isActive?: boolean;
   mobile?: string;
   role?: 'MEMBER' | 'ADMIN' | 'CUSTOMERADMIN' | any;
+  issueRole?: IssueRole;
   userId?: string;
   phone?: string;
   issueRole?: IssueRole;

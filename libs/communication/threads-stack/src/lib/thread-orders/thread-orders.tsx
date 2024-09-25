@@ -151,7 +151,7 @@ export const getThreadOrderItem = (
                 ...theme.fontConfig.semiBold,
                 color: '#676769',
               }}
-            >{`Order ID: ${
+            >{`Order No: ${
               order?.orderMetaData?.refOrderNumber ?? '<Not Available>'
             }`}</div>
             <div
