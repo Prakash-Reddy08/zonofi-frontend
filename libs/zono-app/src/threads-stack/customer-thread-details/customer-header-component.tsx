@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   getCartSummary,
   getCurrentChannel,
+  store,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { colors, globalStyles } from '../../styles';
@@ -17,7 +18,7 @@ export const CustomerHeaderComponent: React.FC = () => {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const cartCount = useAppSelector(getCartSummary)?.totalSKUCount;
-  const channel = useAppSelector(getCurrentChannel);
+  const channel = getCurrentChannel(store.getState());
   const { customerName, phoneNumber, customerInfo } = channel || {};
   const address = JSON.parse(customerInfo?.physicalAddress);
 

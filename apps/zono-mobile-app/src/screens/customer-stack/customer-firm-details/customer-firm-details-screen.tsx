@@ -31,6 +31,8 @@ import {
   updateSelectedCfaWithDivisions,
   updateShowDivisionIdsData,
   updateShowLoaderState,
+  getCurrentChannel,
+  store,
 } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
 import { isEmpty, isNull, isUndefined } from 'lodash';
@@ -48,8 +50,29 @@ export const CustomerFirmDetailsScreen: React.FC<
   const headerTransparentOnScroll = new RNAnimated.Value(0);
   const customerCFAsSelectionModalRef = React.useRef<BottomSheetModal>(null);
 
+  const firmList = [
+    { key: 'first', title: Strings.DETAILS },
+    { key: 'second', title: Strings.ADDRESS },
+    { key: 'third', title: Strings.CFA_DIVISION },
+  ];
+
+  const isValidCode = (str: string) => {
+    return /^[A-Z0-9]+$/.test(str);
+  };
+  const isValidPhone = (str: string) => {
+    return /^\d{13}$/.test(str);
+  };
+
+  const setErrorMessage = (key: string, msg: string) => {
+    dispatch(updateErrorMessage({ key, msg }));
+    return false;
+  };
+
+  const channel = getCurrentChannel(store.getState());
   const workspaceId = useAppSelector(getWorkspaceId);
   const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
+  const { customerId, customerInfo } = channel || {};
+
   const [createCustomerAPI, createCustomerAPIResponse] =
     useCreateCustomerMutation();
   const [getCustomerDetails] = useLazySearchCustomerQuery();
@@ -77,25 +100,23 @@ export const CustomerFirmDetailsScreen: React.FC<
         })
       );
     }
-  }, [cfa]);
+  }, [cfa, getSellerCustomer]);
 
-  const firmList = [
-    { key: 'first', title: Strings.DETAILS },
-    { key: 'second', title: Strings.ADDRESS },
-    { key: 'third', title: Strings.CFA_DIVISION },
-  ];
+  const getCustomerDetailsApi = () => {
+    getCustomerDetails({
+      workspaceId: workspaceId,
+      inviteId: String(customerId),
+      includeInactive: true,
+      includeCFA: true,
+    })
+      .unwrap()
+      .then((data) => {
+        dispatch(updateShowLoaderState({ resetAll: true }));
+        dispatch(updateSellerCustomerDetails(data));
+      });
+  };
 
-  const isValidCode = (str: string) => {
-    return /^[A-Z0-9]+$/.test(str);
-  };
-  const isValidPhone = (str: string) => {
-    return /^\d{13}$/.test(str);
-  };
-
-  const setErrorMessage = (key: string, msg: string) => {
-    dispatch(updateErrorMessage({ key, msg }));
-    return false;
-  };
+  useEffect(() => getCustomerDetailsApi(), []);
 
   useEffect(() => {
     if (createCustomerAPIResponse.isSuccess && createCustomerAPIResponse.data) {
@@ -107,17 +128,7 @@ export const CustomerFirmDetailsScreen: React.FC<
           type: ErrorVariants.SUCCESS,
         })
       );
-      getCustomerDetails({
-        workspaceId: workspaceId,
-        inviteId: String(getSellerCustomer?.inviteId),
-        includeInactive: true,
-        includeCFA: true,
-      })
-        .unwrap()
-        .then((data) => {
-          dispatch(updateShowLoaderState({ resetAll: true }));
-          dispatch(updateSellerCustomerDetails(data));
-        });
+      getCustomerDetailsApi();
     } else if (createCustomerAPIResponse.isError) {
       dispatch(updateShowLoaderState({ resetAll: true }));
       dispatch(

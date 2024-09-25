@@ -14,6 +14,7 @@ import {
   SVGS,
 } from '@zonofi/zono-app';
 import moment from 'moment';
+import { isEmpty } from 'lodash';
 
 interface FirmDetails {
   companyName: string | null;
@@ -58,12 +59,16 @@ export const CustomerFirmDetailsView: React.FC<
       spaceName: getSellerCustomer?.name || 'N.A.',
       companyEmail: getSellerCustomer?.email || 'N.A.',
       customerCode: getSellerCustomer?.distributorCode || 'N.A.',
-      companyPhone1: getSellerCustomer?.invite?.phone
-        ? `${getSellerCustomer.invite.phone.slice(3)}`
-        : 'N.A.',
-      companyPhone2: getSellerCustomer?.invite?.phone2
-        ? `${getSellerCustomer.invite.phone2.slice(3)}`
-        : 'N.A.',
+      companyPhone1:
+        !isEmpty(getSellerCustomer?.invite?.phone) &&
+        getSellerCustomer?.invite?.phone.length === 13
+          ? `${getSellerCustomer.invite.phone.slice(3)}`
+          : 'N.A.',
+      companyPhone2:
+        !isEmpty(getSellerCustomer?.invite?.phone2) &&
+        getSellerCustomer?.invite?.phone2.length === 13
+          ? `${getSellerCustomer.invite.phone2.slice(3)}`
+          : 'N.A.',
     };
     setFirmdetails(firmData);
   }, [getSellerCustomer, setFirmdetails]);
@@ -83,19 +88,23 @@ export const CustomerFirmDetailsView: React.FC<
   const firmDetails = [
     {
       icon: <SVGS.FirmName />,
-      label: `${Strings.FIRM_NAME} *`,
+      label: editfirmDetails ? `${Strings.FIRM_NAME} *` : Strings.FIRM_NAME,
       value: firmDetailsState?.companyName,
       field: Strings.COMPANY_NAME,
     },
     {
       icon: <SVGS.FormCode />,
-      label: `${Strings.CUSTOMER_NAME} *`,
+      label: editfirmDetails
+        ? `${Strings.CUSTOMER_NAME} *`
+        : Strings.CUSTOMER_NAME,
       value: firmDetailsState?.spaceName,
       field: Strings.CUSTOMER_NAME_LABEL,
     },
     {
       icon: <SVGS.FormCode />,
-      label: `${Strings.CUSTOMER_CODE} *`,
+      label: editfirmDetails
+        ? `${Strings.CUSTOMER_CODE} *`
+        : Strings.CUSTOMER_CODE,
       value: firmDetailsState?.customerCode,
       field: Strings.CUSTOMER_DETAILCODE,
     },
@@ -108,7 +117,9 @@ export const CustomerFirmDetailsView: React.FC<
     },
     {
       icon: <SVGS.FirmCall />,
-      label: `${Strings.PHONE_NUMBER} *`,
+      label: editfirmDetails
+        ? `${Strings.PHONE_NUMBER} *`
+        : Strings.PHONE_NUMBER,
       value: firmDetailsState?.companyPhone1,
       field: Strings.COMPANY_PHONE1,
       maxLength: 10,

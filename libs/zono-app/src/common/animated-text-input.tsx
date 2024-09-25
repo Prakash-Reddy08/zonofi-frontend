@@ -21,7 +21,7 @@ import { colors, globalStyles } from '../styles';
 import { ValidationRule, useInput } from '../helpers';
 import { AnimatedTextInputRef, InputKeyboardType } from '../types';
 import { TextInputMaskOptionProp } from 'react-native-masked-text';
-import _, { values } from 'lodash';
+import { isUndefined } from 'lodash';
 import { Text } from './text';
 
 interface AnimatedTextInputProps {
@@ -98,6 +98,38 @@ export const AnimatedTextInput = forwardRef(
       containerHeight: 0,
       labelHeight: 0,
     });
+    const [text, setText] = React.useState(value);
+    const { checkValue } = useInput();
+    const [errors, setErrors] = React.useState('');
+    const validate = (isValid: boolean, text: string) => {
+      if (!isUndefined(onValidate)) {
+        onValidate(isValid, text);
+      }
+    };
+
+    const textRef = React.useRef<TextInput>(null);
+
+    React.useEffect(() => {
+      if (autofocus) {
+        onFocus();
+      }
+    }, [autofocus]);
+
+    React.useEffect(() => {
+      if (value) {
+        setText(value);
+        onFocus();
+        checkTheValue(value);
+        onChangeText(value);
+      }
+    }, [value]);
+
+    React.useImperativeHandle(ref, () => ({
+      getTextValue,
+      onBlur,
+      onFocus,
+      onClear,
+    }));
 
     const onFocus = () => {
       animatedShared.value = withTiming(1, {
@@ -131,23 +163,6 @@ export const AnimatedTextInput = forwardRef(
       }),
     };
 
-    const [text, setText] = React.useState(value);
-    const { checkValue } = useInput();
-    const [errors, setErrors] = React.useState('');
-    const validate = (isValid: boolean, text: string) => {
-      if (!_.isUndefined(onValidate)) {
-        onValidate(isValid, text);
-      }
-    };
-
-    const textRef = React.useRef<TextInput>(null);
-
-    React.useEffect(() => {
-      if (autofocus) {
-        onFocus();
-      }
-    }, [autofocus]);
-
     const getTextValue = () => {
       return text;
     };
@@ -155,13 +170,6 @@ export const AnimatedTextInput = forwardRef(
     const onClear = () => {
       textRef.current.clear();
     };
-
-    React.useImperativeHandle(ref, () => ({
-      getTextValue,
-      onBlur,
-      onFocus,
-      onClear,
-    }));
 
     const checkTheValue = (text: string) => {
       checkValue(
@@ -176,15 +184,6 @@ export const AnimatedTextInput = forwardRef(
         validate
       );
     };
-
-    React.useEffect(() => {
-      if (value) {
-        setText(value);
-        onFocus();
-        checkTheValue(value);
-        onChangeText(value);
-      }
-    }, [value]);
 
     return (
       <View
@@ -229,7 +228,7 @@ export const AnimatedTextInput = forwardRef(
             onSubmitEditing={onSubmitEditing}
             value={text}
             onChangeText={(text) => {
-              if (!_.isUndefined(onChangeText)) {
+              if (!isUndefined(onChangeText)) {
                 onChangeText(text);
               }
               setInputText && setInputText?.(text);
@@ -252,6 +251,7 @@ export const AnimatedTextInput = forwardRef(
             editable={editable}
             cursorColor={colors['lightTheme'].textPrimary}
             multiline={multiline}
+            autoFocus={autofocus}
           />
           {requireCount && (
             <Text

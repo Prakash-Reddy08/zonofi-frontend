@@ -5,13 +5,13 @@ import { ThreadDetailSection } from '../thread-detail-section';
 import {
   dispatch,
   getCurrentChannel,
+  store,
   upsertChannel,
-  useAppSelector,
   useInActiveCustomerMutation,
 } from '@zonofi/seller-rtk-store';
 
 export const CustomerLockCompoenent: React.FC = () => {
-  const channel = useAppSelector(getCurrentChannel);
+  const channel = getCurrentChannel(store.getState());
   const [fetchCustomerStatus, fetchCustomerStatusRes] =
     useInActiveCustomerMutation();
 
