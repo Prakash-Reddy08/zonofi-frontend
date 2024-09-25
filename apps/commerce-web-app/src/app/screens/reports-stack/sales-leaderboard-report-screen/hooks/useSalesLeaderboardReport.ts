@@ -115,7 +115,7 @@ export const useSalesLeaderboardReport = () => {
     reportsData: salesLeaderboardResponse?.data?.data,
   };
 
-  const tableData = showSearchedResults
+  const reportsData = showSearchedResults
     ? reportData?.reportEnterData
     : reportData?.reportsData;
 
@@ -245,7 +245,7 @@ export const useSalesLeaderboardReport = () => {
     name: '',
   };
 
-  const tableData_ = tableData?.length > 0 ? [...tableData, footerData] : [];
+  const tableData = reportsData?.length > 0 ? [...reportsData, footerData] : [];
 
   const lastUpdatedAt = salesLeaderboardResponse?.data?.updatedAt;
 
@@ -284,7 +284,7 @@ export const useSalesLeaderboardReport = () => {
     showSearchCard,
     reportData,
     isReportFetching,
-    tableData: tableData_,
+    tableData,
     sortBy,
     setSortBy,
     sortDirection,

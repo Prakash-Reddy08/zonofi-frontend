@@ -5,14 +5,10 @@ import {
   Toast,
 } from '@zonofi/seller-design-system';
 import {
-  EpochScreenType,
   dispatch,
-  getEpochRangeWithScreen,
   updateSearchKey,
-  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
-  CustomScrollFooter,
   TableSkeleton,
   ThemeContext,
   globalStyles,
@@ -126,7 +122,7 @@ export const InvoiceReportScreen: React.FC = () => {
               searchData: reportData?.reportSearchData ?? [],
               isLoading: isReportFetching?.isSearchLoading,
               onCancelSearch: () => dispatch(updateSearchKey('')),
-              placeholderText: 'Search by Sales Person Name',
+              placeholderText: 'Search by Customer Name',
             }}
             filter={{ listInputItemOptions: [] }}
           />

@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { DispatchNoteState } from '../create-dispatch-note/create-dispatch-note';
 import { dispatchNoteInitialState } from '../create-dispatch-note/create-dispatch-note';
+import getString from '../create-dispatch-note/components/getString';
 import {
   Strings,
   ThemeContext,
@@ -78,8 +79,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
   const [uploadedFileDetails, setUploadedFileDetails] = useState<File>();
   const [dispatchNoteData, setDispatchNoteData] =
     React.useState<DispatchNoteState>(dispatchNoteInitialState);
-
-
+  
   const [invoiceDetails, setInvoiceDetails] = useState<{
     orderNumbers: OrderNumbers[];
     invoiceNumber: string;
@@ -133,7 +133,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [fetchInvoiceParsedData, invoiceParsedDataResponse] =
     useLazyGetInvoiceParsedDataQuery();
-  
+
   const [createInvoice, createInvoiceResponse] = useCreateInvoiceMutation();
   const [fetchOrderDetails, fetchOrderDetailsResponse] =
     useGetOrderDetailsMutation();
@@ -148,7 +148,8 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
     title: '',
     msg: '',
   });
-
+  
+  
   const [uploadedFiles, setUploadedFiles] = useState<FileUploadOutput[]>([]);
 
   const goToZoeyChat = () => {
@@ -159,6 +160,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
   useEffect(() => {
     setUploadedFiles([]);
     setErrorInput('');
+    
     setInvoiceDetails({
       ...invoiceDetails,
       orderNumbers: [],
@@ -249,16 +251,15 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
         note: !_.isUndefined(invoiceParsedDataResponse?.data?.note)
           ? invoiceParsedDataResponse?.data?.note
           : '',
-        
       });
       setDispatchNoteData({
         ...dispatchNoteData,
-        awbLrDocketNumber:!_.isUndefined(
+        awbLrDocketNumber: !_.isUndefined(
           invoiceParsedDataResponse?.data?.dispatchDocNo
         )
           ? invoiceParsedDataResponse?.data?.dispatchDocNo
           : '',
-        dispatchDate:!_.isUndefined(
+        dispatchDate: !_.isUndefined(
           invoiceParsedDataResponse?.data?.deliveryNoteDate
         )
           ? invoiceParsedDataResponse?.data?.deliveryNoteDate
@@ -272,18 +273,16 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
           ? invoiceParsedDataResponse?.data?.deliveryNoteDate
           : '',
         driverName: '',
-        driverPhoneNumber:!_.isUndefined(
+        driverPhoneNumber: !_.isUndefined(
           invoiceParsedDataResponse?.data?.SenderPhoneNumber
         )
           ? invoiceParsedDataResponse?.data?.SenderPhoneNumber
           : '',
         city: '',
-        pincode: !_.isUndefined(
-          invoiceParsedDataResponse?.data?.Pincode
-        )
+        pincode: !_.isUndefined(invoiceParsedDataResponse?.data?.Pincode)
           ? invoiceParsedDataResponse?.data?.Pincode
           : '',
-        fullAddress:  !_.isUndefined(
+        fullAddress: !_.isUndefined(
           invoiceParsedDataResponse?.data?.destination
         )
           ? invoiceParsedDataResponse?.data?.destination
@@ -293,12 +292,31 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
           invoiceParsedDataResponse?.data?.termsOfDelivery
         )
           ? invoiceParsedDataResponse?.data?.termsOfDelivery
-          : '', 
-      })
+          : '',
+      });
     }
   }, [invoiceParsedDataResponse]);
 
+  const cancelUpload = () => {
+    setUploadedFiles([]);
+    setDispatchNoteData(dispatchNoteInitialState)
+   setErrorInput('')
+   setInvoiceDetails({
+    ...invoiceDetails,
+    orderNumbers: [],
+    invoiceNumber: '',
+    invoiceAmount: '',
+    invoiceDate: new Date()?.toISOString(),
+    dueDate: '',
+    disableAmount: false,
+    note: '',
+  });
+  
+    
+  };
+
   const onUpload = async () => {
+    setDispatchNoteData(dispatchNoteInitialState)
     setErrorInput('');
     const result = await getDocumentAsync({
       type: '*',
@@ -373,6 +391,9 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
       disableAmount: false,
       note: '',
     });
+    setDispatchNoteData(dispatchNoteData)
+    setErrorInput('')
+    setUploadedFiles([]);
   };
 
   const onChange = (val: string | any[], name: string) => {
@@ -389,10 +410,9 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
       // ['invoiceNumber','invoiceAmount','invoiceDate', 'orderNumbers']
       const ignoreKeys =
         actionDrawer?.type === ChatActionType.CREATE_INVOICE
-          ?  ['invoiceNumber','invoiceAmount','invoiceDate', 'orderNumbers']
-          :  ['invoiceNumber','invoiceAmount','invoiceDate']
-    
-      
+          ? ['invoiceNumber', 'invoiceAmount', 'invoiceDate', 'orderNumbers']
+          : ['invoiceNumber', 'invoiceAmount', 'invoiceDate'];
+
       if (
         ignoreKeys?.includes(key) &&
         (invoiceDetails[key]?.length === 0 ||
@@ -401,7 +421,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
       ) {
         isValid = false;
         setErrorInput(key);
-        console.log(key,"returnr the IgonreLeyws")
+        console.log(key, 'returnr the IgonreLeyws');
         break;
       }
     }
@@ -463,7 +483,10 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
             });
           }
         });
-        if (dispatchNoteData?.awbLrDocketNumber && dispatchNoteData?.dispatchDate) {
+        if (
+          dispatchNoteData?.awbLrDocketNumber &&
+          dispatchNoteData?.dispatchDate
+        ) {
           createInvoice({
             workspaceId: workspaceId,
             docs: presignedUrls?.join(','),
@@ -513,7 +536,10 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
           });
         }
       } else {
-        if (dispatchNoteData?.awbLrDocketNumber && dispatchNoteData?.dispatchDate) {
+        if (
+          dispatchNoteData?.awbLrDocketNumber &&
+          dispatchNoteData?.dispatchDate
+        ) {
           createInvoice({
             workspaceId: workspaceId,
             docs: presignedUrls?.join(','),
@@ -831,11 +857,33 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
               )}
             </div>
           </div>
-          <COMMS_SVGS.CloseCross
+          <div className="dispatch-note-reset-btn">
+            <div style={{width:40}}>
+            {getString({
+              text: 'Reset',
+              fontSize: '14px',
+              fontColor: '#32A7E8',
+              fontStyle: 'semibold',
+              style: { cursor: 'pointer' },
+              onClick: () => {
+                cancelUpload();
+              },
+              marginTop: '0px',
+              marginBottom: '0px',
+            })}
+            </div>
+            <COMMS_SVGS.CloseCross
+              color={colors.gray.primary}
+              onClick={onClosePriceDrawer}
+              style={{ width: '16px', height: '16px', cursor: 'pointer' }}
+            />
+          </div>
+
+          {/* <COMMS_SVGS.CloseCross
             color={colors.gray.primary}
             onClick={onClosePriceDrawer}
             style={{ cursor: 'pointer' }}
-          />
+          /> */}
         </div>
         <div className="divider" />
         {fetchOrderDetailsResponse?.isLoading ? (
@@ -858,7 +906,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
           <div
             className="contents"
             style={{
-              backgroundColor: colors.white.color,
+              backgroundColor: '#F1F2F4',
               margin: 0,
               paddingLeft: 12,
               paddingRight: 12,
@@ -916,7 +964,11 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
                 {view === 'default' &&
                   invoiceDetails?.orderNumbers?.length === 1 && (
                     <span
-                      style={theme.fontConfig.semiBold}
+                      style={{
+                        ...theme.fontConfig.semiBold,
+                        color: '#808285',
+                        borderColor: '#808285',
+                      }}
                       onClick={onEditLines}
                       className="action-button-custom comms-font-size-regular"
                     >
@@ -924,7 +976,10 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
                     </span>
                   )}
                 <button
-                  style={{...theme.fontConfig.semiBold,backgroundColor:'#4481B4 '}}
+                  style={{
+                    ...theme.fontConfig.semiBold,
+                    backgroundColor: 'rgb(51, 167, 232)',
+                  }}
                   onClick={() => {
                     if (!currentChannel?.isLockedCustomer) {
                       onCreateInvoiceBtnClick();
