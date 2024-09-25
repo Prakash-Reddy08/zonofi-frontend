@@ -12,12 +12,15 @@ export const salesTeamCheckInReportConfig: Record<
     sortField: 'visiteddate',
   },
    customerName: {
-    name: 'Sales person name',
+    name: 'Customer',
   },
-  noOfCheckins: {
-    name: 'Number of checkins',
-    alignment: 'flex-end',
+  salesPersonName: {
+    name: 'Sales Person',
   },
+  // noOfCheckins: {
+  //   name: 'Number of checkins',
+  //   alignment: 'flex-end',
+  // },
   noOfOrders: {
     name: 'No Of Orders',
     sortField: 'noOfOrders',
