@@ -118,7 +118,7 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
               searchData: reportData?.reportSearchData ?? [],
               isLoading: isReportFetching?.isSearchLoading,
               onCancelSearch: () => dispatch(updateSearchKey('')),
-              placeholderText: 'Search by Product Title, SKU Code',
+              placeholderText: 'Search by Customer Name',
             }}
             filter={{ listInputItemOptions: [] }}
           />

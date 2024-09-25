@@ -963,6 +963,7 @@ export type SalesLeaderboardReportColumnKey =
 export type SalesTeamCheckInReportColumnKey = 
   | 'sNo'
   | 'checkInDate'
+  | 'noOfCheckins'
   | 'customerName'
   | 'noOfOrders'
   | 'totalPaymentsCollected'
