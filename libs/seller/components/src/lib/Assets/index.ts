@@ -174,7 +174,7 @@ import RKeyIcon from './pngs/R.png';
 import IKeyIcon from './pngs/I.png';
 import LKeyIcon from './pngs/L.png';
 import { ReactComponent as PriceListIcon } from './svgs/price_list_icon.svg';
-import { ReactComponent as CheckinTabIcon } from './svgs/checkIn.svg';
+import { ReactComponent as CheckinTabIcon } from './svgs/Checkins.svg';
 import { ReactComponent as SupplyTrackerTabIcon } from './svgs/SupplyTracker.svg';
 import { ReactComponent as SalesTeamActivityTabIcon } from './svgs/SalesTeamActivity.svg';
 
