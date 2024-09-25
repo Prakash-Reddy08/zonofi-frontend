@@ -20,6 +20,7 @@ import {
   ChannelMmeberInfo,
   useChannelDetails,
   useThreadApiCalls,
+  IssueThreadInfo,
 } from '@zonofi/zono-app';
 import React, { useEffect, useState } from 'react';
 import { View, ScrollView } from 'react-native';
@@ -35,6 +36,8 @@ import {
   allCommonTheads,
   useLazyTeamsSearchQuery,
   IssueRole,
+  IssueTransactionType,
+  IssueStatus as IssueStatusEnum,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { ThreadsStackNavProps } from '../../navigation';
@@ -522,6 +525,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     changeMemberCustomerRole(updatedPayload);
   };
 
+  // ----- Change  Member Issue Role roles functionality -----
   const handleIssueThreadRole = (type: IssueRole, id: string, role: string) => {
     const payload = {
       channelId: channelId,
@@ -697,7 +701,11 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
       ]}
     >
       <TopHeader
-        headerText={Strings.THREAD_DETAILS}
+        headerText={
+          type === ChannelTypeEnum.ISSUETHREAD
+            ? Strings.ISSUE_DETAILS
+            : Strings.THREAD_DETAILS
+        }
         onGoBack={onGoBack}
         headerTextStyle={[globalStyles.centerHeaderText]}
       />
@@ -705,12 +713,24 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
         style={[globalStyles.mH12]}
         showsVerticalScrollIndicator={false}
       >
-        <ChannelMmeberInfo
-          channelName={channel?.channelName}
-          profilePic={channel?.profilePic}
-          membersCount={subHeaderText}
-          distributorCode={selectedCustomer?.distributorCode}
-        />
+        {type === ChannelTypeEnum.ISSUETHREAD ? (
+          <IssueThreadInfo
+            companyName={channel?.companyName || ''}
+            channelName={channel?.channelName}
+            issueStatus={
+              (channel?.issueStatus as IssueStatusEnum) || IssueStatusEnum.OPEN
+            }
+            transactionType={channel?.transactionType as IssueTransactionType}
+            profilePic={channel?.profilePic || ''}
+          />
+        ) : (
+          <ChannelMmeberInfo
+            channelName={channel?.channelName}
+            profilePic={channel?.profilePic || ''}
+            membersCount={subHeaderText}
+            distributorCode={selectedCustomer?.distributorCode}
+          />
+        )}
         {type === ChannelTypeEnum.CUSTOMERTHREAD && (
           <ThreadDetailSection items={TransactionDetailsObj} />
         )}

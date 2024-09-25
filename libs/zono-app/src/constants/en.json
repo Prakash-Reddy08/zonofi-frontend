@@ -766,6 +766,7 @@
   "ADD_USER_SUCCESS_TEXT": "User added successfully!",
   "CLOSED_THREAD": "You have closed this thread. If you have any query on this topic, please feel free to reopen again.",
   "THREAD_DETAILS": "Thread Details",
+  "ISSUE_DETAILS":"Issue details",
   "TEAM_MEMBERS": "Team Members",
   "SEE_ALL": "See All",
   "NO_IMAGE_FOUND": "No Image Found",

@@ -3,7 +3,6 @@ import {
   ChannelDetails,
   ChannelTypeEnum,
   IssueStatus as IssueStatusEnum,
-  IssueTransactionType,
   dispatch,
   getSelectedPrincipalAccount,
   getWorkspaceId,
@@ -15,13 +14,13 @@ import {
   ACTUAL_WIDTH,
   Avatar,
   MessageCounter,
-  SVGS,
   Strings,
   ZONOAPPROUTES,
   colors,
+  getIssueThreadAvatarStyle,
   globalStyles,
 } from '@zonofi/zono-app';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import { camelCase, startCase } from 'lodash';
 import { displayDateTime, hash, titleTruncate } from '@zonofi/common';
@@ -251,25 +250,6 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
       </View>
     </Pressable>
   );
-};
-
-const getIssueThreadAvatarStyle = (threadType: IssueTransactionType) => {
-  switch (threadType) {
-    case IssueTransactionType.ORDER:
-      return { bg: colors['lightTheme'].champagne, icon: SVGS['OrderBrown'] };
-    case IssueTransactionType.INVOICE:
-      return { icon: SVGS['InvoiceBlue'], bg: colors['lightTheme'].cerulean };
-
-    case IssueTransactionType.DISPATCH:
-      return {
-        icon: SVGS['TruckSaffron'],
-        bg: colors['lightTheme'].purpleOpacity50,
-      };
-    case IssueTransactionType.PAYMENT:
-      return { icon: SVGS['PaymentGreen'], bg: colors['lightTheme'].green10 };
-    default:
-      return { icon: SVGS['ChatNavy'], bg: colors['lightTheme'].cloudedPearl };
-  }
 };
 
 export const ThreadItem = React.memo(ThreadItemView);
