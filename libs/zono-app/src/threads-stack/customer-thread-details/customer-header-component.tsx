@@ -11,13 +11,15 @@ import { SVGS } from '../../assets';
 import { Divider, Text } from '../../common';
 import { Strings, ZONOAPPROUTES } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
+import { formatAddress } from '../../helpers';
 
 export const CustomerHeaderComponent: React.FC = () => {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const cartCount = useAppSelector(getCartSummary)?.totalSKUCount;
   const channel = useAppSelector(getCurrentChannel);
-  const { customerName, phoneNumber } = channel || {};
+  const { customerName, phoneNumber, customerInfo } = channel || {};
+  const address = JSON.parse(customerInfo?.physicalAddress);
 
   const onBackPress = () => {
     navigation.canGoBack() && navigation.goBack();
@@ -146,8 +148,9 @@ export const CustomerHeaderComponent: React.FC = () => {
                 { color: colors['lightTheme'].black },
               ]}
             >
-              {phoneNumber
-                ? `+91 ${phoneNumber.slice(3)} ${Strings.DOT_SEPERATOR_M}`
+              {`+91 ${phoneNumber.slice(3)}`}{' '}
+              {address?.address1 || address?.address2
+                ? `${Strings.DOT_SEPERATOR_M} ${formatAddress(address)}`
                 : ''}
             </Text>
           </View>
