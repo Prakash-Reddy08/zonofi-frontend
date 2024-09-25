@@ -92,7 +92,7 @@ export const TopCustomers: React.FC<{
   return (
     <HomeCard
       title="Top Order Value Customers"
-      headerBtnText="Top Value Customers"
+      headerBtnText="View Full Report"
       onClickTitleBtn={() => {
         navigate('/admin/customer-performance-reports');
       }}

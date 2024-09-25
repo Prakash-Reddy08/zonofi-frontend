@@ -77,7 +77,7 @@ export const OrdersChart: React.FC<{
   }, [startDate, endDate]);
 
   return (
-    <HomeCard title="Orders" headerBtnText="Orders"
+    <HomeCard title="Orders" headerBtnText="View Full Report"
     onClickTitleBtn={() => {
       navigate('/admin/order-reports');
     }}>
