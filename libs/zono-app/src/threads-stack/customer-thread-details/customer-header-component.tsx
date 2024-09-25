@@ -17,10 +17,7 @@ export const CustomerHeaderComponent: React.FC = () => {
   const insets = useSafeAreaInsets();
   const cartCount = useAppSelector(getCartSummary)?.totalSKUCount;
   const channel = useAppSelector(getCurrentChannel);
-  const {
-    customerName,
-    phoneNumber,
-  } = channel || {};
+  const { customerName, phoneNumber } = channel || {};
 
   const onBackPress = () => {
     navigation.canGoBack() && navigation.goBack();
@@ -109,7 +106,7 @@ export const CustomerHeaderComponent: React.FC = () => {
               globalStyles.WH32,
               globalStyles.borderRd100,
               globalStyles.alCentJcCenter,
-              { backgroundColor: colors['lightTheme'].grey75Opacity },
+              { backgroundColor: '#ccced2' },
             ]}
           >
             <SVGS.PhoneBlack />
