@@ -100,7 +100,7 @@ export const CustomerMmeberListComponent: React.FC = () => {
           items={AllCustomerMemberList}
           showAll={showAll}
           onShowAllToggle={() => setShowAll((prevShowAll) => !prevShowAll)}
-          showRemainingText={Strings.MEMBERS}
+          showRemainingText={Strings.MEMBERS2}
         />
       )}
     </>
