@@ -2,6 +2,7 @@ import React, { useContext, useEffect } from 'react';
 import { HomeCard } from '../../HomeCard/HomeCard';
 import { AllInclusiveTable, ChartSkeleton, ThemeContext } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
+import { useNavigate } from 'react-router-dom';
 import {
   ColumnConfig,
   ProductsByQuantitySoldResponseData,
@@ -23,6 +24,7 @@ export const TopProducts: React.FC<{
 
   const cfaId = useAppSelector(getUserData).cfaIDs?.[0];
   const workspaceId = useAppSelector(getWorkspaceId);
+  const navigate = useNavigate();
 
   const [productsByQuantityOrdered, productsByQuantityOrderedResponse] =
     useTopProductsByQuantitySoldMutation();
@@ -86,7 +88,10 @@ export const TopProducts: React.FC<{
   }, [startDate, endDate]);
 
   return (
-    <HomeCard title="Top Moving Products">
+    <HomeCard title="Top Moving Products" headerBtnText="Top Value Products"
+    onClickTitleBtn={() => {
+      navigate('/admin/product-performance-reports');
+    }}>
       {productsByQuantityOrderedResponse?.isLoading ? (
         <div className="top-customer-chart-skeleton">
           <ChartSkeleton />
