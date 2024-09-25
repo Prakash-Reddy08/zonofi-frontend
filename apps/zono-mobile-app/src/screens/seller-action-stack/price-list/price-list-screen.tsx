@@ -165,22 +165,20 @@ export const PriceListScreen: React.FC<
         />
       </KeyboardAwareScrollView>
 
-      {newPricesListData.length > 0 && (
-        <CustomButton
-          countText={`${
-            newPricesListData.length > 9
-              ? newPricesListData.length
-              : `0${newPricesListData.length}`
-          } of ${
-            priceListData.length > 9
-              ? priceListData.length
-              : `0${priceListData.length}`
-          } ${Strings.MODIFIED}`}
-          titleText={Strings.NEXT}
-          onButtonPress={onNextPress}
-          showLoader={false}
-        />
-      )}
+      <CustomButton
+        countText={`${
+          newPricesListData.length > 9
+            ? newPricesListData.length
+            : `0${newPricesListData.length}`
+        } of ${
+          priceListData.length > 9
+            ? priceListData.length
+            : `0${priceListData.length}`
+        } ${Strings.MODIFIED}`}
+        titleText={Strings.NEXT}
+        onButtonPress={onNextPress}
+        showLoader={false}
+      />
 
       <PriceListConfigModal
         ref={priceListModalRef}
