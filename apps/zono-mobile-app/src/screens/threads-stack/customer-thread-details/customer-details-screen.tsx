@@ -34,7 +34,7 @@ export const CustomerDetailsScreen: React.FC<
         >
           <View style={[globalStyles.mT6]}>
             <LedgerInfoScroll />
-            <View style={[globalStyles.pH16]}>
+            <View style={[globalStyles.pH16, { marginTop: -5 }]}>
               <CustomerFirmDetailComponent />
               <CustomerActionsComponent />
               <CustomerMediaComponent />

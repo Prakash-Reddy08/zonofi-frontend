@@ -1,18 +1,20 @@
 import { MessagePayload } from '@zonofi/common';
 import { CustomerData } from '../customers';
 import { OrderImportSourceEnum } from '../helpers';
+import { IssueRole } from '../thread';
 
 export interface AddChannelMemberRequest {
   userId: string;
   workspaceId: string;
   channelId: string;
   customerIds?: string[];
-  members?: { id: string; role: string }[];
+  members?: { id: string; role?: string; issueRole?: IssueRole }[];
   inviteId: string | undefined;
   sellerWorkspaceId: string;
   employeeName?: string;
   numOfMember?: number;
   showToast?: boolean;
+  isIssueRoleChange?: boolean;
 }
 
 export interface RemoveChannelMemberRequest {
@@ -253,8 +255,10 @@ export interface ChannelTeamMember {
   isActive?: boolean;
   mobile?: string;
   role?: 'MEMBER' | 'ADMIN' | 'CUSTOMERADMIN' | any;
+  issueRole?: IssueRole;
   userId?: string;
   phone?: string;
+  issueRole?: IssueRole;
   companyName?: string;
 }
 

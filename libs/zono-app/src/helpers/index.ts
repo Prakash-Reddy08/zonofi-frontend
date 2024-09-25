@@ -38,3 +38,4 @@ export * from './upload-file-to-bot';
 export * from './format-to-indian-currency';
 export * from './get-parsed-file-text';
 export * from './payments';
+export * from './issue-thread';
