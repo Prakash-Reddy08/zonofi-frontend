@@ -8,6 +8,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import Header from './components/header';
 import FormMobilePreviewSection from './components/form-mobile-section';
+import { ToastType, TostMsg } from '@zonofi/shared';
+import { Toast } from '@zonofi/seller-design-system';
 import './create-dispatch-note.scss';
 
 export interface DispatchNoteState {
@@ -34,7 +36,7 @@ export interface DispatchNoteState {
 }
 
 export const dispatchNoteInitialState: DispatchNoteState = {
-  dispatchId:'',
+  dispatchId: '',
   awbLrDocketNumber: '',
   dispatchDate: '',
   totalBox: '',
@@ -59,6 +61,12 @@ export const dispatchNoteInitialState: DispatchNoteState = {
 const CreateDispatchNote = () => {
   const [dispatchNoteData, setDispatchNoteData] =
     React.useState<DispatchNoteState>(dispatchNoteInitialState);
+  const [toastMsg, setToastMsg] = React.useState<TostMsg>({
+    toast: false,
+    toastType: ToastType.WARNING,
+    title: '',
+    msg: '',
+  });
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const onCloseActionDrawer = () => {
     setDispatchNoteData(dispatchNoteInitialState);
@@ -89,10 +97,20 @@ const CreateDispatchNote = () => {
         />
         <FormMobilePreviewSection
           dispatchNoteData={dispatchNoteData}
+          setToastMsg={setToastMsg}
           onChange={onChange}
           onCloseActionDrawer={onCloseActionDrawer}
         />
       </div>
+      <Toast
+        open={toastMsg.toast}
+        setToast={() =>
+          setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
+        }
+        title={toastMsg.title}
+        description={toastMsg.msg}
+        toastType={toastMsg.toastType}
+      />
     </DrawerWrapperNew>
   );
 };

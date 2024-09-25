@@ -133,7 +133,7 @@ import {
       transactionType: '',
       transactionValue: renderFooterContentItem(
         {
-          title: 'Total Order Value',
+          title: 'Total Transaction Value',
           value: getFormattedAmount(
             paymentResponse?.data?.totalTransactionsValue
               ? Number(paymentResponse?.data?.totalTransactionsValue) / 100

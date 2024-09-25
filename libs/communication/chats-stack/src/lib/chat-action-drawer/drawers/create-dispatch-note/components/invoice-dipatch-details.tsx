@@ -59,6 +59,8 @@ const InvoiceDispatchDetails = (props: DispatchDetailsProps) => {
     const { totalBox, dispatchDate, awbLrDocketNumber,totalWeight } = dispatchNoteData;
     if (totalBox || dispatchDate || awbLrDocketNumber || totalWeight) {
       setshowDispathDetails(true);
+    }else{
+      setshowDispathDetails(false);
     }
   }, [dispatchNoteData]);
 
@@ -134,7 +136,7 @@ const InvoiceDispatchDetails = (props: DispatchDetailsProps) => {
             text: 'Please enter the number of boxes you are sending or the total weight of the package.*',
             fontSize: '12px',
           })}
-          <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+          <div style={{ display: 'flex', gap: '10px', alignItems: 'center' ,justifyContent:'space-between'}}>
             <InputText
               name={'box'}
               onBlur={() => {}}
@@ -162,6 +164,7 @@ const InvoiceDispatchDetails = (props: DispatchDetailsProps) => {
               }}
               textFeildStyleProps={{
                 height: '32px',
+                width:'46%'
               }}
             />
             <span
@@ -200,6 +203,7 @@ const InvoiceDispatchDetails = (props: DispatchDetailsProps) => {
               }}
               textFeildStyleProps={{
                 height: '32px',
+                width:'46%'
               }}
             />
           </div>

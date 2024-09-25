@@ -157,6 +157,12 @@ const TemplateComponentsMap: Record<TemplateKeys, TemplateComponents> = {
       type: 'BODY',
     },
   ],
+  seller_send_dispatch_note_zono_digital_qa:[
+    {
+      "text": "🏠 *{{1}}*\n------------------------------\n📄 *Dispatch*\n\nPlease find the dispatch information below. If you have any questions, feel free to reach out to us.\n\n📅 Dispatch Date: *{{2}}*\n📄 Dispatch Document: *{{3}}*\n🚚 Transporter: *{{4}}*\n🚗 Vehicle Number: *{{5}}*\n📜 Delivery Terms: *{{6}}*\n\nTeam, \n*{{1}}*",
+      "type": "BODY",
+    },
+  ],
   media: [],
   unknown: [{ type: 'BODY', text: 'This message cannot be displayed' }],
 };
@@ -243,6 +249,11 @@ const TemplateButtonsMap = (
     onPress: () => onButtonPress(ChatActionType.REVIEW_PAYMENT_INVOICE, props),
     condition: true,
   },
+  view_dispatch:{
+    text: 'View Dispatch',
+    onPress: ()=> onButtonPress(ChatActionType.VIEW_DISPATCH_NOTE,props),
+    condition: true
+  }
 });
 
 const TemplateTypeButtonsMap: Record<TemplateKeys, TemplateButtonKeys[]> = {
@@ -259,6 +270,7 @@ const TemplateTypeButtonsMap: Record<TemplateKeys, TemplateButtonKeys[]> = {
   unknown: [],
   campaign: [],
   media: [],
+  seller_send_dispatch_note_zono_digital_qa: isWeb() ? ['view_dispatch'] : []
 };
 
 const getTextTemplate = (text: string): MsgTemplate => {
@@ -897,6 +909,10 @@ export const useGetTemplateFromData = (
           )
         : [],
     },
+    view_dispatch: {
+      customerId: msgCustomerId,
+      entityId: msgData?.dispatchId,
+    }
   };
 
   const sellerName = useMemo(() => {

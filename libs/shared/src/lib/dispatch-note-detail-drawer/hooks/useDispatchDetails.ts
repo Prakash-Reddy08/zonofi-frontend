@@ -3,6 +3,7 @@ import {
   useAppSelector,
   useLazyGetDispatchNoteDetailsQuery,
 } from '@zonofi/seller-rtk-store';
+import moment from 'moment';
 import { useEffect } from 'react';
 
 interface useDispatchNoteDetailsProps {
@@ -28,10 +29,16 @@ export const useDispatchNoteDetails = (props: useDispatchNoteDetailsProps) => {
       console.log(getDispatchNoteDetailsRes.data);
       const data = getDispatchNoteDetailsRes.data;
       onChange('awbLrDocketNumber', data.dispatchDocNumber);
-      onChange('dispatchDate', data.dispatchDate);
+      onChange('dispatchDate', moment(data.dispatchDate).format('DD/MM/YYYY'));
       onChange('totalBox', data.numOfBoxes);
+      onChange('totalWeight', `${data.totalWeightINKg}Kg`);
       onChange('status', data.status);
-      onChange('deliveryDate', data.deliveryDate);
+      onChange(
+        'deliveryDate',
+        data.deliveryDate
+          ? moment(data.deliveryDate).format('DD/MM/YYYY')
+          : 'N/A'
+      );
       onChange('transporterName', data.transporterName || 'N/A');
       onChange('vehicleNumber', data.vehicleNumber || 'N/A');
       onChange('driverName', data.driverName || 'N/A');

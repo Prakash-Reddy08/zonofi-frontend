@@ -1,10 +1,12 @@
 import {
   EpochScreenType,
+  SiftScreenEnum,
   getConfigByTableKey,
   getEpochRangeWithScreen,
   getSearchKey,
   getWorkspaceId,
   useAppSelector,
+  useCustomerPerformanceReportFilterMutation,
   useTopCustomersByOrderValueMutation,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -14,7 +16,7 @@ import {
 import moment from 'moment';
 import { ThemeContext, renderFooterContentItem } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
-import React, { useContext } from 'react';
+import React, { useContext, useEffect } from 'react';
 
 export const useCustomerPerformanceReport = () => {
   const { theme } = useContext(ThemeContext);
@@ -37,6 +39,11 @@ export const useCustomerPerformanceReport = () => {
     customerPerformanceReportEnterAPI,
     customerPerformanceReportEnterAPIResponse,
   ] = useTopCustomersByOrderValueMutation();
+
+  const [
+    customerPerformanceReportFilterAPI,
+    customerPerformanceReportFilterAPIResponse,
+  ] = useCustomerPerformanceReportFilterMutation();
 
   const fetchReport = (type?: string) => {
     const fetchApi =
@@ -103,6 +110,17 @@ export const useCustomerPerformanceReport = () => {
     }
     return 0;
   };
+  
+
+  const renderEmptyFooterItem = () => renderFooterContentItem(
+    {
+      title: '',
+      value: '',
+    },
+    theme,
+    false,
+    -30
+  )
 
   const summaryData = [
     {
@@ -185,7 +203,7 @@ export const useCustomerPerformanceReport = () => {
 
   const footerData = {
     isFooter: true,
-    customerName: '',
+    customerName: renderEmptyFooterItem(),
     totalValue: renderFooterContentItem(
       {
         title: 'Total Order Value',
@@ -211,7 +229,7 @@ export const useCustomerPerformanceReport = () => {
       false,
       -30
     ),
-    companyName: '',
+    companyName: renderEmptyFooterItem(),
     totalInvoices: renderFooterContentItem(
       {
         title: 'Total Invoices',
@@ -277,15 +295,26 @@ export const useCustomerPerformanceReport = () => {
         ),
       },
       theme,
-      true,
-      -60
+      false,
+      -30
     ),
-    state: '',
-    district: '',
-    pincode: '',
+    state: renderEmptyFooterItem(),
+    district: renderEmptyFooterItem(),
+    pincode: renderEmptyFooterItem(),
   };
 
-  const tableData = reportsData?.length > 0 ? [...reportsData, footerData] : []
+  const tableData = reportsData?.length > 0 ? [...reportsData, footerData] : [];
+
+  useEffect(() => {
+    customerPerformanceReportFilterAPI({
+      body: {
+        startDate: moment(startDate).format('YYYY-MM-DD').toString(),
+        endDate: moment(endDate).format('YYYY-MM-DD').toString(),
+        sellerWorkspaceId: workspaceId,
+      },
+      filterScreen: SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS,
+    });
+  }, []);
 
   return {
     lastUpdatedAt,

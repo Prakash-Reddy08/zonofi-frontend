@@ -964,6 +964,7 @@ export type SalesTeamCheckInReportColumnKey =
   | 'sNo'
   | 'checkInDate'
   | 'customerName'
+  | 'salesPersonName'
   | 'noOfOrders'
   | 'totalPaymentsCollected'
   | 'paymentCollectedValue'
