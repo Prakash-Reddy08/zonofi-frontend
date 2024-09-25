@@ -305,7 +305,7 @@ export const AddOrderDiscountModal = React.forwardRef(
         <View
           style={[
             globalStyles.flex1,
-            globalStyles.pH16,
+            globalStyles.pH12,
             globalStyles.gap16,
             globalStyles.mB16,
           ]}

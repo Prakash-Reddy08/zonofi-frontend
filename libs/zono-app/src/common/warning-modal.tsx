@@ -79,7 +79,7 @@ export const WarningModal = forwardRef(
             >
               <Text
                 style={[
-                  globalStyles.poppinBold20,
+                  globalStyles.ttHovesBold20,
                   { color: colors['lightTheme'].textPrimary },
                 ]}
               >
@@ -87,7 +87,7 @@ export const WarningModal = forwardRef(
               </Text>
               <Text
                 style={[
-                  globalStyles.poppinMedium14,
+                  globalStyles.ttHovesMedium14,
                   globalStyles.textAlignCenter,
                   { color: colors['lightTheme'].black },
                 ]}
@@ -105,7 +105,7 @@ export const WarningModal = forwardRef(
             >
               <Text
                 style={[
-                  globalStyles.poppinBold16,
+                  globalStyles.ttHovesBold16,
                   globalStyles.textAlignCenter,
                   { color: colors['lightTheme'].textSecondary },
                 ]}
@@ -127,7 +127,7 @@ export const WarningModal = forwardRef(
               ) : (
                 <Text
                   style={[
-                    globalStyles.poppinBold16,
+                    globalStyles.ttHovesBold16,
                     globalStyles.textAlignCenter,
                     {
                       color: colors['lightTheme'].red,

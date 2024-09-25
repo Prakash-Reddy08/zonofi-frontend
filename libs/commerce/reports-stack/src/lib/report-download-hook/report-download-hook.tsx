@@ -1,0 +1,224 @@
+import { useEffect, useMemo } from 'react';
+import {
+  ListInputItemOptions,
+  getPrincipalWorkspaceDetails,
+  getSelectedFilterIds,
+  useAppSelector,
+  useDownloadCfaReportsMutation,
+  useGetLoggedInUserType,
+  useOrderSummaryReportDownloadMutation,
+  getAppliedFilters,
+  useSalesLeaderboardReportDownloadMutation,
+  useCustomerPerformanceReportDownloadMutation,
+  useProductPerformanceReportDownloadMutation,
+  getEpochRangeWithScreen,
+  EpochScreenType,
+} from '@zonofi/seller-rtk-store';
+import moment from 'moment';
+import { ReportType } from '../../model';
+
+interface IReportDownloadHookProps {
+  reportType: ReportType;
+  sortBy?: string;
+  sortDirection?: string;
+  pageSize?: number;
+}
+
+interface ReportDownloadHookReturnInterface {
+  getFetchDownloadApi: () => void;
+  isDownloading: boolean;
+}
+
+export function useReportDownloadHook({
+  reportType,
+  sortBy,
+  sortDirection,
+  pageSize,
+}: IReportDownloadHookProps): ReportDownloadHookReturnInterface {
+  const { startDate, endDate } = useAppSelector(
+    getEpochRangeWithScreen(EpochScreenType.REPORT)
+  );
+
+  const loggedInUserType = useGetLoggedInUserType();
+  const sellerWorkspaceId = useAppSelector(
+    getPrincipalWorkspaceDetails
+  ).sellerId;
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const getSelectedIds = (key: string) =>
+    getSelectedFilterIds(appliedFilters, key);
+
+  const [downloadCfaReports, downloadCfaReportsResponse] =
+    useDownloadCfaReportsMutation();
+  const [orderReportDownload, OrderReportDownloadResponse] =
+    useOrderSummaryReportDownloadMutation();
+  const [
+    salesLeaderboardReportDownload,
+    SalesLeaderboardReportDownloadResponse,
+  ] = useSalesLeaderboardReportDownloadMutation();
+  const [
+    customerPerformanceReportDownload,
+    customerPerformanceReportDownloadResponse,
+  ] = useCustomerPerformanceReportDownloadMutation();
+  const [
+    productPerformanceReportDownload,
+    productPerformanceReportDownloadResponse,
+  ] = useProductPerformanceReportDownloadMutation();
+
+  const downlaodCsv = (data: string, fileName: string) => {
+    const blob = new Blob([data], {
+      type: 'text/csv',
+    });
+    const filename = `${fileName}_report_from_${moment(startDate).format(
+      'DD-MM-YYYY'
+    )}_to_${moment(endDate).format('DD-MM-YYYY')}.csv`;
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const downloadPdf = (data: any, name: string) => {
+    const url = window.URL.createObjectURL(new Blob([data]));
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute(
+      'download',
+      `${name}_from_${moment(startDate).format('DD-MM-YYYY')}_to_${moment(
+        endDate
+      ).format('DD-MM-YYYY')}.pdf`
+    );
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  useEffect(() => {
+    if (downloadCfaReportsResponse?.status === 'fulfilled') {
+      downlaodCsv(
+        downloadCfaReportsResponse?.data,
+        `${loggedInUserType === 'principal' ? 'cfa' : 'customer'}_sales_order`
+      );
+    }
+  }, [downloadCfaReportsResponse]);
+
+  useEffect(() => {
+    if (
+      OrderReportDownloadResponse?.data &&
+      OrderReportDownloadResponse?.isSuccess
+    ) {
+      downloadPdf(OrderReportDownloadResponse?.data, 'order_report');
+    }
+  }, [OrderReportDownloadResponse]);
+
+  useEffect(() => {
+    if (
+      SalesLeaderboardReportDownloadResponse?.data &&
+      SalesLeaderboardReportDownloadResponse?.isSuccess
+    ) {
+      downloadPdf(
+        SalesLeaderboardReportDownloadResponse?.data,
+        'sales_leaderboard_report'
+      );
+    }
+  }, [SalesLeaderboardReportDownloadResponse]);
+
+  useEffect(() => {
+    if (
+      customerPerformanceReportDownloadResponse?.data &&
+      customerPerformanceReportDownloadResponse?.isSuccess
+    ) {
+      downloadPdf(
+        customerPerformanceReportDownloadResponse?.data,
+        'customer_performance_report'
+      );
+    }
+  }, [customerPerformanceReportDownloadResponse]);
+
+  useEffect(() => {
+    if (
+      productPerformanceReportDownloadResponse?.data &&
+      productPerformanceReportDownloadResponse?.isSuccess
+    ) {
+      downloadPdf(
+        productPerformanceReportDownloadResponse?.data,
+        'product_performance_report'
+      );
+    }
+  }, [productPerformanceReportDownloadResponse]);
+
+  const getFetchDownloadApi = () => {
+    const commomParams = {
+      startDate: moment(startDate).format('YYYY-MM-DD').toString(),
+      endDate: moment(endDate).format('YYYY-MM-DD').toString(),
+      sellerWorkspaceId,
+    };
+    switch (reportType) {
+      case ReportType.CFA_ORDER_REPORT:
+      case ReportType.CUSTOMER_ORDER_REPORT:
+        downloadCfaReports({
+          ...commomParams,
+          ...(loggedInUserType === 'principal'
+            ? {
+                cfaIds: getSelectedIds(ListInputItemOptions.cfaReports) ?? [],
+              }
+            : {
+                inviteIds:
+                  getSelectedIds(ListInputItemOptions.cfaCustomers) ?? [],
+              }),
+        });
+        break;
+      case ReportType.ORDER_REPORT:
+        orderReportDownload({
+          body: {
+            ...commomParams,
+          },
+        });
+        break;
+      case ReportType.SALES_LEADERBOARD_REPORT:
+        salesLeaderboardReportDownload({
+          ...commomParams,
+          orderBy: [
+            {
+              column: sortBy,
+              order: sortDirection,
+            },
+          ],
+          filters: [{ range: pageSize ?? 20 }],
+        });
+        break;
+      case ReportType.CUSTOMER_PERFORMANCE_REPORT:
+        customerPerformanceReportDownload({
+          ...commomParams,
+        });
+        break;
+      case ReportType.PRODUCT_PERFORMANCE_REPORT:
+        productPerformanceReportDownload({
+          ...commomParams,
+        });
+        break;
+      default:
+        break;
+    }
+  };
+
+  const isDownloading = useMemo(() => {
+    return (
+      downloadCfaReportsResponse?.isLoading ||
+      OrderReportDownloadResponse?.isLoading ||
+      SalesLeaderboardReportDownloadResponse?.isLoading ||
+      customerPerformanceReportDownloadResponse?.isLoading
+    );
+  }, [
+    downloadCfaReportsResponse,
+    OrderReportDownloadResponse,
+    SalesLeaderboardReportDownloadResponse,
+    customerPerformanceReportDownloadResponse,
+  ]);
+
+  return {
+    getFetchDownloadApi,
+    isDownloading,
+  };
+}

@@ -15,9 +15,8 @@ import {
   updateChannelListForUnreadHelper,
   getChannelsAndFolders,
 } from './helpers';
-import _, { isNull, isUndefined } from 'lodash';
+import { isEmpty, isNull, isUndefined } from 'lodash';
 import { MultiToastType, UnreadMessageCount } from '../helpers';
-import { MessageAction, MessagePayload, MessageType } from '@zonofi/common';
 
 export const COMMUNICATION_FEATURE_KEY = 'commsData';
 
@@ -37,19 +36,6 @@ export interface InviteChannelData {
   principalWorkspaceId: string;
   channelId: string;
   modalOpen: boolean;
-}
-
-interface OrderDrawerState {
-  state: boolean;
-  orderId: number;
-  customerId: string;
-}
-
-interface SelectedMessageData {
-  channel: string;
-  message: MessagePayload;
-  actions: MessageAction;
-  timetoken: string;
 }
 
 export interface RecentThreadSearcList {
@@ -72,20 +58,14 @@ export interface CommsState {
   isUnreadSwitchEnabled: boolean;
   channelMemberRoleLoader: boolean;
   threads: Record<string, ChannelDetails>;
-  tempThreadsData: Record<string, ChannelDetails>;
-  threadListSearchQuery: string;
-  isCreateNewThread: boolean;
-  isThreadOpenSwitch: boolean;
-  viewOrderDrawer: OrderDrawerState;
   threadTabNavigationValue: ChannelTypeEnum;
-  replyingToMessage: MessagePayload | undefined;
-  selectedMessageData: SelectedMessageData;
   whatsappTemplateData: WhatsappTemplateData[];
   logInTracked: boolean;
   isSessionStarted: boolean;
   zoai: Record<string, ChannelDetails>;
   commonThreads: ChannelThread[];
   recentThreadSearchList: RecentThreadSearcList[];
+  customersIssueThreadsMap: Record<string, string[]>;
 }
 
 export const initialCommsState: CommsState = {
@@ -110,37 +90,14 @@ export const initialCommsState: CommsState = {
     type: MultiToastType.SUCCESS,
   },
   threads: {},
-  tempThreadsData: {},
-  threadListSearchQuery: '',
-  isCreateNewThread: false,
-  isThreadOpenSwitch: false,
-  viewOrderDrawer: {
-    state: false,
-    orderId: 0,
-    customerId: '',
-  },
   threadTabNavigationValue: ChannelTypeEnum.CUSTOMERTHREAD,
-  replyingToMessage: undefined,
-  selectedMessageData: {
-    channel: '',
-    message: {
-      cId: '',
-      sId: '',
-      type: MessageType.CUSTOMER_NOT_FOUND,
-      _id: '',
-      cAt: 0,
-      chnType: '',
-      _v: 0,
-    },
-    actions: {},
-    timetoken: '',
-  },
   whatsappTemplateData: [],
   logInTracked: false,
   isSessionStarted: false,
   zoai: {},
   commonThreads: [],
   recentThreadSearchList: [],
+  customersIssueThreadsMap: {},
 };
 
 export const commsSlice = createSlice({
@@ -155,12 +112,6 @@ export const commsSlice = createSlice({
     },
     updateCurrentChannel(state, action: PayloadAction<string>) {
       state.currentChannelId = action.payload;
-      state.viewOrderDrawer = {
-        state: false,
-        orderId: 0,
-        customerId: '',
-      };
-      state.replyingToMessage = undefined;
     },
     updateChannelListForUnread(
       state,
@@ -274,7 +225,13 @@ export const commsSlice = createSlice({
         const updatedData = { ...(oldData || {}), ...newData };
         if (updatedData.channelType === 'C')
           updatedData.type = ChannelTypeEnum.CUSTOMERTHREAD;
-        const { type, channelType, channelName, channelSubType } = updatedData;
+        const {
+          type,
+          channelType,
+          channelName,
+          channelSubType,
+          customerId = '',
+        } = updatedData;
 
         const targetState =
           channelName === 'zo.ai'
@@ -288,41 +245,19 @@ export const commsSlice = createSlice({
             : state.channels;
 
         targetState[cId] = updatedData as ChannelDetails;
-      }
-      state.tempThreadsData = state.threads;
-    },
-    updateThreadListSearchQuery(state, action: PayloadAction<string>) {
-      const keywordToFilter = action.payload;
-      const tempThreadsData = state.tempThreadsData;
 
-      if (_.isEmpty(keywordToFilter)) {
-        state.threads = { ...tempThreadsData };
-      } else {
-        // Filter the threads based on the description
-        const filteredThreads = Object.keys(tempThreadsData).reduce(
-          (result: Record<string, ChannelDetails>, threadId) => {
-            const description = tempThreadsData[threadId]?.description;
-            const channelName = tempThreadsData[threadId]?.channelName;
-            if (
-              description
-                ?.toLowerCase()
-                ?.includes(keywordToFilter.toLowerCase()) ||
-              channelName
-                ?.toLowerCase()
-                ?.includes(keywordToFilter.toLowerCase())
-            ) {
-              result[threadId] = tempThreadsData[threadId];
-            }
-            return result;
-          },
-          {}
-        );
-        state.threads = filteredThreads;
+        if (type === ChannelTypeEnum.ISSUETHREAD && !isEmpty(customerId)) {
+          // Ensure the map is initialized for the customerId
+          if (!(customerId in state.customersIssueThreadsMap)) {
+            state.customersIssueThreadsMap[customerId] = [];
+          }
+
+          // Add cId if it doesn't already exist
+          if (!state.customersIssueThreadsMap[customerId].includes(cId)) {
+            state.customersIssueThreadsMap[customerId].push(cId);
+          }
+        }
       }
-      state.threadListSearchQuery = action.payload;
-    },
-    toggleViewOpenThreads(state) {
-      state.isThreadOpenSwitch = !state.isThreadOpenSwitch;
     },
     removeChannel(state, action: PayloadAction<string>) {
       const channelId = action.payload;
@@ -344,12 +279,6 @@ export const commsSlice = createSlice({
       const newChannelId = Object.keys(state.threads)[0];
       state.currentChannelId = newChannelId;
     },
-    updateIsCreateNewThread(state, action: PayloadAction<boolean>) {
-      state.isCreateNewThread = action.payload;
-    },
-    updateViewOrderDrawerState(state, action: PayloadAction<OrderDrawerState>) {
-      state.viewOrderDrawer = action.payload;
-    },
     clearAllChannelData(state) {
       state.channels = {};
       state.appChannels = {};
@@ -370,26 +299,6 @@ export const commsSlice = createSlice({
         type: MultiToastType.SUCCESS,
       };
       state.threads = {};
-      state.tempThreadsData = {};
-      state.threadListSearchQuery = '';
-      state.isCreateNewThread = false;
-      state.viewOrderDrawer = {
-        state: false,
-        orderId: 0,
-        customerId: '',
-      };
-    },
-    updateReplyingToMessage(
-      state,
-      action: PayloadAction<MessagePayload | undefined>
-    ) {
-      state.replyingToMessage = action.payload;
-    },
-    updateSelectedMessageData(
-      state,
-      action: PayloadAction<SelectedMessageData>
-    ) {
-      state.selectedMessageData = action.payload;
     },
     updateLogInTracked(state, action: PayloadAction<boolean>) {
       state.logInTracked = action.payload;
@@ -478,16 +387,9 @@ export const {
   resetUpdateChannelListForUnread,
   updateChannelMemberRoleLoader,
   removeChannel,
-  updateThreadListSearchQuery,
-  updateIsCreateNewThread,
-  toggleViewOpenThreads,
-  updateViewOrderDrawerState,
   updateThreadTabNavigationValue,
-  updateReplyingToMessage,
-  updateSelectedMessageData,
   updateLogInTracked,
   updateIsSessionStarted,
-  removeThread,
   allCommonTheads,
 } = commsSlice.actions;
 
@@ -565,11 +467,6 @@ export const getAllThreads = createSelector(
   (state) => state.threads
 );
 
-export const getThreadListSearchQuery = createSelector(
-  getCommsSliceState,
-  (state) => state?.threadListSearchQuery
-);
-
 export const getAllChannelsAndThreads = createSelector(
   getCommsSliceState,
   (state) => ({
@@ -580,34 +477,9 @@ export const getAllChannelsAndThreads = createSelector(
   })
 );
 
-export const getIsCreateNewThread = createSelector(
-  getCommsSliceState,
-  (state) => state.isCreateNewThread
-);
-
-export const getViewOpenThreadsState = createSelector(
-  getCommsSliceState,
-  (state) => state.isThreadOpenSwitch
-);
-
-export const getViewOrderDrawerState = createSelector(
-  getCommsSliceState,
-  (state) => state.viewOrderDrawer
-);
-
 export const getThreadTabNavigationValue = createSelector(
   getCommsSliceState,
   (state) => state.threadTabNavigationValue
-);
-
-export const getReplyingToMessage = createSelector(
-  getCommsSliceState,
-  (state) => state.replyingToMessage
-);
-
-export const getSelectedMessageData = createSelector(
-  getCommsSliceState,
-  (state) => state.selectedMessageData
 );
 
 export const getWhatsappTemplateData = createSelector(
@@ -633,4 +505,9 @@ export const getZoeyChannel = createSelector(
 export const getCommonThreads = createSelector(
   getCommsSliceState,
   (state) => state.commonThreads
+);
+
+export const getCustomerIssueThreadsMap = createSelector(
+  getCommsSliceState,
+  (state) => state.customersIssueThreadsMap
 );

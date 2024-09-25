@@ -67,7 +67,6 @@ export const CfaItemView: React.FC<CfaItemViewProps> = ({
         isLast && globalStyles.borderRdBottom12,
         {
           backgroundColor: colors['lightTheme'].white,
-          opacity: checDefaultCfa && defaultCfaSelected ? 0.7 : 1,
         },
       ]}
       onPress={() => onItemPress(item)}
@@ -158,7 +157,7 @@ export const CfaItemView: React.FC<CfaItemViewProps> = ({
             size={20}
             color={
               checDefaultCfa && defaultCfaSelected
-                ? colors['lightTheme'].brandiesBlue
+                ? colors['lightTheme'].textSecondaryGRey
                 : isItemSelected
                 ? colors['lightTheme'].brandiesBlue
                 : colors['lightTheme'].textSecondaryGRey

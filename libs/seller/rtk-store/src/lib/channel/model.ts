@@ -51,7 +51,7 @@ export interface Channel {
   ownerId: null;
   appId: string;
   type: string;
-  customerId: null;
+  customerId?: string;
   folderId: string;
   emojiId: string;
   channelMembers?: ChannelMembers;
@@ -157,6 +157,13 @@ export enum Enquiry {
   paymentEnquiry = 'Payment Enquiry',
 }
 
+export enum IssueTransactionType {
+  DISPATCH = 'dispatch',
+  ORDER = 'order',
+  INVOICE = 'invoice',
+  PAYMENT = 'payment',
+}
+
 export interface ChannelDetails {
   id: string;
   createdAt: string;
@@ -174,6 +181,9 @@ export interface ChannelDetails {
   channelType: string;
   channelSubType?: string;
   customerId?: string;
+  customerName?: string;
+  companyName?: string;
+  transactionType?: IssueTransactionType;
   channelRole?: string;
   workspaceId: string;
   folderId?: string | null;
@@ -198,6 +208,8 @@ export interface ChannelDetails {
   customerInfo?: CustomerData;
   customerIsLoading?: boolean;
   totalMessageCount?: number;
+  issueStatus?: string;
+  phoneNumber?: string;
 }
 
 export interface CustomerTeam {
@@ -429,7 +441,9 @@ export interface SendCampaignRequest {
 
 export interface SendCampaignResponse {}
 
-export interface PublishToBotRes {
+export type PublishToBotRes = string | OrderIntentResponse | void;
+
+export interface OrderIntentResponse {
   isParsed: boolean;
   poNumber: string;
   parsedFileName: any;

@@ -41,7 +41,7 @@ const SearchListItem = ({
       />
       <Text
         style={[
-          globalStyles.poppinMedium16,
+          globalStyles.ttHovesMedium16,
           globalStyles.mL8,
           { color: colors['lightTheme'].grey },
         ]}

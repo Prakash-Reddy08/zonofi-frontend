@@ -47,6 +47,7 @@ export const Invoices: React.FC<InvoicesProps> = ({
     firstButtonText,
     secondButtonText,
     progressBar,
+    onClickFirstButton
   } = useErpInvoiceView(onContinue, uploadBatchId, isLastPage);
 
   return (
@@ -61,7 +62,7 @@ export const Invoices: React.FC<InvoicesProps> = ({
             fontSize: 16,
           }}
           left={['heading']}
-          right={['search', 'filter', 'break', 'pagination']}
+          right={['search', 'break', 'pagination']}
           pagination={{
             startRecord: getInvoicesPreviewAPIResponse?.data?.startRecord ?? 0,
             endRecord: getInvoicesPreviewAPIResponse?.data?.endRecord ?? 0,
@@ -110,7 +111,7 @@ export const Invoices: React.FC<InvoicesProps> = ({
             <Footer
               progressBar={progressBar}
               firstButtonText={firstButtonText}
-              onClickFirstButton={onContinue}
+              onClickFirstButton={onClickFirstButton}
               secondButtonText={secondButtonText}
               onClickSecondButton={onConfirm}
             />

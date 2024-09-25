@@ -61,9 +61,27 @@ import PdfFile from './pdf_file.svg';
 import XlsFile from './xls_file.svg';
 import TextFile from './text_file.svg';
 import UnknownFile from './unknown_file.svg';
+import DispatchIconNative from './dispatch.svg';
+import { ReactComponent as DispatchIconWeb } from './dispatch.svg';
+import Redirect from './redirect.svg';
+import { ReactComponent as RedirectWeb } from './redirect.svg';
+import BrownSpinner from './brown_spinner.svg';
+import VerifiedAccount from './verified_account.svg';
+import CheckMark from './check_mark.svg';
+import MarketInfoIcon from './market.svg';
+import CheckIn from './check-in.svg';
+import GreenTickCheckIn from './green-tick-check-in.svg';
+
+import ChatAvatarOrder from './chat-avatar-order.svg';
+import ChatAvatarDispatch from './chat-avatar-dispatch.svg';
+import ChatAvatarGeneral from './chat-avatar-general.svg';
+import ChatAvatarInvoice from './chat-avatar-invoice.svg';
+import ChatAvatarPayment from './chat-avatar-payment.svg';
 
 export const ChatSVGS = {
+  MarketInfoIcon,
   BackIcon,
+  Dispatch: isWeb() ? DispatchIconWeb : DispatchIconNative,
   InfoIcon: isWeb() ? InfoIconWeb : InfoIconNative,
   WhatsappIcon,
   ZoeyIcon,
@@ -94,10 +112,22 @@ export const ChatSVGS = {
   Payment: isWeb() ? PaymentWeb : PaymentNative,
   Campaign: isWeb() ? CampaignWeb : CampaignNative,
   UploadInvoice: isWeb() ? InvoiceWeb : UploadInvoiceNative,
-  CloseCircle: isWeb() ? CloseCircleWeb : CloseCircleNative,Lock,
+  CloseCircle: isWeb() ? CloseCircleWeb : CloseCircleNative,
+  Lock,
   CsvFile,
   PdfFile,
   XlsFile,
   TextFile,
-  UnknownFile
+  UnknownFile,
+  BrownSpinner,
+  VerifiedAccount,
+  CheckMark,
+  CheckIn,
+  GreenTickCheckIn,
+  Redirect: isWeb() ? RedirectWeb : Redirect,
+  ChatAvatarOrder,
+  ChatAvatarDispatch,
+  ChatAvatarGeneral,
+  ChatAvatarInvoice,
+  ChatAvatarPayment,
 };

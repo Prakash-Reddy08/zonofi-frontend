@@ -1,7 +1,39 @@
+import { ProductVariant } from '../orders';
 import { ProductVariants } from '../products/model';
 
 export type PriceListResponse = PriceListItem;
-export type PriceListSearchResponse = Record<any,any>;
+export interface PriceListSearchResponse {
+  priceList?: {
+    globalPriceListId: string | null;
+    exclusivePriceListId: string;
+    priceListId: string;
+    code: string;
+    name: string;
+    createdOn: string;
+    type: string;
+    criteria: string;
+    isActive: boolean;
+    isArchived: boolean;
+    startDate: string;
+    endDate: string;
+    noOfProducts: number;
+    pinCodes: string[];
+    cfas: Cfa1[];
+  };
+  products: ProductInPriceListSearchResponse[];
+}
+
+interface ProductInPriceListSearchResponse {
+  parentSku: string;
+  productAsset: Record<string, any>;
+  source: string;
+  preview: string;
+  enabled: boolean;
+  id: number;
+  productVariants: ProductVariant[];
+  channelId: number;
+  workspaceId: string;
+}
 
 export interface PriceListItem {
   pricing: Pricing[];
@@ -23,17 +55,17 @@ export interface Pricing {
   pinCodes: string[];
   isActive: boolean;
   isModfied?: boolean;
-  cfas: Cfa[];
+  cfas: Cfa1[];
   customers: Customer[];
   startDate: string;
   endDate: string;
 }
 export interface FilterBy {
-  cfa: Cfa[];
+  cfa: Cfa1[];
   customers: Customer[];
 }
 
-interface Cfa {
+interface Cfa1 {
   id: string;
   cfaId: string;
   cfaName: string;
@@ -62,11 +94,10 @@ export interface PriceListRequest {
 export interface PriceListSearchRequest {
   sellerWorkspaceId: string;
   workspaceId?: string;
-  
-  customerId: string;
-  productVariantIds?: string[]
-}
 
+  customerId: string;
+  productVariantIds?: string[];
+}
 
 export interface FormRequest {
   name: string;
@@ -169,10 +200,10 @@ export interface GetPriceListItemsRequest {
 }
 export interface GetPriceListItemsRsponse {
   priceList: Pricing[];
-  getPriceListProducts: GetPriceListProduct[];
+  getPriceListProducts: existingProductList[];
 }
 
-export interface GetPriceListProduct {
+export interface existingProductList {
   parentSku: string;
   productAsset: ProductAsset;
   source: string;

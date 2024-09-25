@@ -174,7 +174,8 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
         y === 'Admin' ||
         y === 'Catalogue Manager' ||
         y === 'Order Manager' ||
-        y === 'Order Operator'
+        y === 'Order Operator' ||
+        y === 'CRM User'
     );
 
   useEffect(() => {

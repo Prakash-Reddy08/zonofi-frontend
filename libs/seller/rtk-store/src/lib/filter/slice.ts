@@ -4,6 +4,8 @@ import {
   ArithmeticOperatorInputOptions,
   BooleanInputItem,
   BooleanInputItemOptions,
+  Epoch,
+  EpochScreenType,
   FilterInputs,
   InputItem,
   ListInputItem,
@@ -16,6 +18,7 @@ import {
   StringInputItemOptions,
 } from './model';
 import _, { isEmpty, isUndefined } from 'lodash';
+import moment from 'moment';
 
 export const FILTER_FEATURE_KEY = 'filtersData';
 
@@ -26,6 +29,7 @@ interface ClearFilter {
 
 export interface FiltersState {
   filters: FilterInputs;
+  epoch: Epoch;
   appliedFilters: FilterInputs;
   error: string | null;
   searchKey?: string;
@@ -46,12 +50,27 @@ export interface FiltersState {
     threads: string[];
     customers: string[];
     tags: string[];
+    payment: string[];
   };
 }
 
 const initialState: FiltersState = {
   filters: {
     sortField: { field: '', direction: SortDirection.ASCENDING },
+  },
+  epoch: {
+    [EpochScreenType.REPORT]: {
+      startDate: new Date(moment().subtract(30, 'days').format()),
+      endDate: new Date(moment().format('YYYY-MM-DD')),
+    },
+    [EpochScreenType.ORDERLIST]: {
+      startDate: new Date(moment().subtract(7, 'days').format()),
+      endDate: new Date(moment().format()),
+    },
+    [EpochScreenType.INVOICELIST]: {
+      startDate: new Date(moment().subtract(7, 'days').format()),
+      endDate: new Date(moment().format()),
+    },
   },
   recentSearches: {
     products: [],
@@ -64,7 +83,8 @@ const initialState: FiltersState = {
     invoice: [],
     threads: [],
     customers: [],
-    tags: []
+    tags: [],
+    payment: [],
   },
   appliedFilters: {
     sortField: { field: '', direction: SortDirection.ASCENDING },
@@ -349,6 +369,20 @@ export const filtersSlice = createSlice({
       state.appliedFilters = s;
       state.filters.sortField = action.payload;
     },
+
+    updateEpochTimeWithScreen(
+      state,
+      action: PayloadAction<{
+        screen: EpochScreenType;
+        startDate: Date;
+        endDate: Date;
+      }>
+    ) {
+      state.epoch[action.payload.screen] = {
+        startDate: action?.payload?.startDate,
+        endDate: action?.payload?.endDate,
+      };
+    },
   },
 });
 
@@ -378,6 +412,7 @@ export const {
   updateSortField,
   updateInitialSortField,
   clearRecentSearches,
+  updateEpochTimeWithScreen,
 } = filtersSlice.actions;
 
 export const getFiltersSliceState = (rootState: RootState): FiltersState =>
@@ -431,3 +466,10 @@ export const getSortField = createSelector(
   getFiltersSliceState,
   (state) => state?.filters?.sortField
 );
+
+export const getEpochRangeWithScreen = (screen: EpochScreenType) => {
+  return createSelector(
+    getFiltersSliceState,
+    (state) => state?.epoch?.[screen]
+  );
+};

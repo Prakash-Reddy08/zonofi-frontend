@@ -1,4 +1,4 @@
-import * as React from 'react';
+import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Modal,
   SHARED_SVGS,
@@ -13,16 +13,18 @@ import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import {
   TrackEventType,
   dispatch,
-  getToken,
   openZoeyDrawer,
   useAppSelector,
   useTrackEventMutation,
   useGetLoggedInUserType,
   useLazyTeamsSearchQuery,
-  getWorkspaceId,
   getUserData,
   OrderAction,
-  Enquiry,
+  getThreadTabNavigationValue,
+  ChannelTypeEnum,
+  getAllThreads,
+  IssueStatus,
+  ChannelDetails,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -34,97 +36,41 @@ import {
   Popper,
 } from '@mui/material';
 import { getConfigValue } from '@zonofi/common';
-import { MoreVertIcon } from '@zonofi/seller-components';
 import { AssignTeamMembersThreadsDrawer } from '../assign-team-members-threads-drawer/assign-team-members-threads-drawer';
-
-export const orderTags = [
-  OrderAction.orderToBeApproved,
-  OrderAction.toBeInvoiced,
-  OrderAction.sendPaymentRequest,
-  OrderAction.paymentReceived,
-];
+import { isEmpty, isUndefined, uniqBy } from 'lodash';
 
 interface ThreadsSidePanelHeaderProps {
   setSelectedIds: React.Dispatch<React.SetStateAction<string[]>>;
   selectedIds: string[];
+  orderTags: OrderAction[];
 }
 
 export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
   selectedIds,
   setSelectedIds,
+  orderTags,
 }) => {
-  const { theme } = React.useContext(ThemeContext);
-  const [openModal, setOpenModal] = React.useState(false);
-  const [copied, setCopied] = React.useState(false);
-  const [hovered, setHovered] = React.useState(false);
-  const [selectedTab, setSelectedTab] = React.useState(0);
-  const [tagsList, setTagsList] = React.useState<FilterOption[]>([]);
-  const [teamsList, setTeamsList] = React.useState<FilterOption[]>([]);
+  const { theme } = useContext(ThemeContext);
+  const [openModal, setOpenModal] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [selectedTab, setSelectedTab] = useState(0);
+  const [tagsList, setTagsList] = useState<FilterOption[]>([]);
+  const [teamsList, setTeamsList] = useState<FilterOption[]>([]);
+  const [customersList, setCustomersList] = useState<FilterOption[]>([]);
+  const [transactionTypesList, setTransactionTypesList] = useState<
+    FilterOption[]
+  >([]);
   const userData = useAppSelector(getUserData);
   const [fetchTeamMember, teamMemberResponse] = useLazyTeamsSearchQuery();
-  const uuid = useAppSelector(getUserData)?.id;
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const token = useAppSelector(getToken);
   const loggedInUserType = useGetLoggedInUserType();
-
-  const [assignTeamMembersDrawerOpen, setAsssignTeamMembersDrawerOpen] =
-    React.useState(false);
-  const tabItems = [
-    { tabName: 'Tags', tabIcon: '' },
-    { tabName: 'Team Members', tabIcon: '' },
-  ];
-
-  const [trackEventAPI, trackEventAPIResponse] = useTrackEventMutation();
-
-  const client_base_url = getConfigValue('APP_ENDPOINT');
-  const wapp_platform_number = getConfigValue('WAPP_PLATFORM_NUMBER');
-  // const invite_url = `${client_base_url}/wa-invite?wa=${encodeURIComponent(
-  //   wapp_platform_number || ''
-  // )}&token=${token}`;
-  const invite_url = `https://api.whatsapp.com/send/?phone=${encodeURIComponent(
-    wapp_platform_number || ''
-  )}&text=hi`;
-
-  const onClick = () => {
-    dispatch(openZoeyDrawer());
-  };
-
-  React.useEffect(() => {
-    fetchTeamMember({
-      key: '',
-      channel: '',
-      invite: userData?.inviteId ?? '',
-    });
-    const tagsData = orderTags.map((x) => ({
-      id: x,
-      text: x === OrderAction.orderToBeApproved ? 'Order To Be Accepted' : x,
-    }));
-    setTagsList(tagsData);
-  }, []);
-
-  React.useEffect(() => {
-    if (teamMemberResponse?.isSuccess) {
-      const data = teamMemberResponse?.data?.map((x) => ({
-        id: x?.id,
-        text: x?.name,
-        avatarName: x?.name?.slice(0, 2),
-        avatarUrl: '',
-        subText: x?.userType ?? '',
-      }));
-      setTeamsList(data);
-    }
-  }, [teamMemberResponse]);
-
-  React.useEffect(() => {
-    if (copied) {
-      setTimeout(() => {
-        setCopied(false);
-      }, 1500);
-    }
-  }, [copied]);
-
-  const [open, setOpen] = React.useState(false);
-  const anchorRef = React.useRef<HTMLButtonElement>(null);
+  const selectedThreadTabValue = useAppSelector(getThreadTabNavigationValue);
+  const allThreads = Object.values(useAppSelector(getAllThreads));
+  const allIssueThreads = Object.values(useAppSelector(getAllThreads))?.filter(
+    (i) => i?.type === ChannelTypeEnum.ISSUETHREAD
+  );
+  const [open, setOpen] = useState(false);
+  const anchorRef = useRef<HTMLButtonElement>(null);
 
   const handleToggle = () => {
     setOpen((prevOpen) => !prevOpen);
@@ -151,8 +97,203 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
   }
 
   // return focus to the button when we transitioned from !open -> open
-  const prevOpen = React.useRef(open);
-  React.useEffect(() => {
+  const prevOpen = useRef(open);
+
+  const [assignTeamMembersDrawerOpen, setAsssignTeamMembersDrawerOpen] =
+    useState(false);
+
+  const tabItems = useMemo(() => {
+    const customerThreadsFilterTabs = [
+      { tabName: 'Status', tabIcon: '' },
+      { tabName: 'Team Members', tabIcon: '' },
+    ];
+    const issueThreadsFilterTabs = [
+      { tabName: 'Transaction Type', tabIcon: '' },
+      { tabName: 'Status', tabIcon: '' },
+      { tabName: 'Customers', tabIcon: '' },
+    ];
+    const groupThreadsFilterTabs = [
+      { tabName: 'Status', tabIcon: '' },
+      { tabName: 'Team Members', tabIcon: '' },
+    ];
+    switch (selectedThreadTabValue) {
+      case ChannelTypeEnum.CUSTOMERTHREAD:
+        return customerThreadsFilterTabs;
+      case ChannelTypeEnum.ISSUETHREAD:
+        return issueThreadsFilterTabs;
+      case ChannelTypeEnum.GROUPTHREAD:
+        return groupThreadsFilterTabs;
+      default:
+        return customerThreadsFilterTabs;
+    }
+  }, [selectedThreadTabValue]);
+
+  const CustomFiltersActiveOptions = useMemo(() => {
+    const customerThreadFilters = [tagsList, teamsList];
+    const issueThreadFilters = [transactionTypesList, tagsList, customersList];
+    const groupThreadFilters = [tagsList, teamsList];
+
+    switch (selectedThreadTabValue) {
+      case ChannelTypeEnum.CUSTOMER:
+        return customerThreadFilters[selectedTab];
+      case ChannelTypeEnum.ISSUETHREAD:
+        return issueThreadFilters[selectedTab];
+      case ChannelTypeEnum.GROUPTHREAD:
+        return groupThreadFilters[selectedTab];
+      default:
+        return customerThreadFilters[selectedTab];
+    }
+  }, [selectedTab, selectedThreadTabValue, tagsList, teamsList]);
+
+  const [trackEventAPI, trackEventAPIResponse] = useTrackEventMutation();
+
+  const wapp_platform_number = getConfigValue('WAPP_PLATFORM_NUMBER');
+  // const invite_url = `${client_base_url}/wa-invite?wa=${encodeURIComponent(
+  //   wapp_platform_number || ''
+  // )}&token=${token}`;
+  const invite_url = `https://api.whatsapp.com/send/?phone=${encodeURIComponent(
+    wapp_platform_number || ''
+  )}&text=hi`;
+
+  const onClick = () => {
+    dispatch(openZoeyDrawer());
+  };
+
+  const filterShowTextWithImage = useMemo(() => {
+    if (
+      selectedThreadTabValue === ChannelTypeEnum.ISSUETHREAD &&
+      selectedTab === 2
+    ) {
+      return true;
+    } else if (
+      selectedThreadTabValue !== ChannelTypeEnum.ISSUETHREAD &&
+      selectedTab === 1
+    ) {
+      return true;
+    }
+    return false;
+  }, [selectedTab, selectedThreadTabValue]);
+
+  const activeTabThreads: ChannelDetails[] = useMemo(
+    () =>
+      allThreads
+        ?.filter(
+          (thread) =>
+            thread.type === selectedThreadTabValue &&
+            thread?.issueStatus !== IssueStatus.CLOSED
+        )
+        .map((thread) => ({
+          ...thread,
+          hasPriceListEnquiry: thread.hasPriceListEnquiry,
+          action: thread.action,
+        }))
+        .sort(
+          (a, b) =>
+            Number(b.latestMessageTimeToken || '0') -
+            Number(a.latestMessageTimeToken || '0')
+        ),
+    [allThreads]
+  );
+
+  useEffect(() => {
+    if (activeTabThreads) {
+      let allCustomers = activeTabThreads
+        ?.filter((i) => !isUndefined(i?.customerId))
+        ?.map((i) => {
+          return {
+            id: i?.customerId || '',
+            text: `${i?.companyName} (${i?.customerName})` || '',
+          };
+        });
+
+      const uniqueCustomers = uniqBy(allCustomers, (i) => {
+        return i?.id;
+      });
+
+      setCustomersList(() => {
+        return uniqueCustomers;
+      });
+    }
+  }, [activeTabThreads?.length, selectedThreadTabValue]);
+
+  useEffect(() => {
+    if (activeTabThreads) {
+      let allTransactionTypes = activeTabThreads
+        ?.filter(
+          (i) => !isUndefined(i?.customerId) && !isEmpty(i?.transactionType)
+        )
+        ?.map((i) => {
+          return {
+            id: i?.transactionType || '',
+            text: i?.transactionType || '',
+          };
+        });
+
+      const uniqueTransactionTypes = uniqBy(allTransactionTypes, (i) => {
+        return i?.id;
+      });
+
+      setTransactionTypesList(() => {
+        return uniqueTransactionTypes;
+      });
+    }
+  }, [activeTabThreads?.length, selectedThreadTabValue]);
+
+  useEffect(() => {
+    if (selectedThreadTabValue === ChannelTypeEnum.CUSTOMERTHREAD) {
+      let allTagTypes = activeTabThreads
+        ?.filter((i) => !isUndefined(i?.customerId) && !isEmpty(i?.action))
+        ?.map((i) => {
+          return {
+            id: i?.action || '',
+            text: i?.action || '',
+          };
+        });
+      const uniqueTagTypes = uniqBy(allTagTypes, (i) => {
+        return i?.id;
+      });
+      setTagsList(uniqueTagTypes);
+    } else if (selectedThreadTabValue === ChannelTypeEnum.ISSUETHREAD) {
+      setTagsList([]);
+    } else {
+      const tagsData = orderTags.map((x) => ({
+        id: x,
+        text: x === OrderAction.orderToBeApproved ? 'Order To Be Accepted' : x,
+      }));
+      setTagsList(tagsData);
+    }
+  }, [activeTabThreads?.length, selectedThreadTabValue]);
+
+  useEffect(() => {
+    fetchTeamMember({
+      key: '',
+      channel: '',
+      invite: userData?.inviteId ?? '',
+    });
+  }, []);
+
+  useEffect(() => {
+    if (teamMemberResponse?.isSuccess) {
+      const data = teamMemberResponse?.data?.map((x) => ({
+        id: x?.id,
+        text: x?.name,
+        avatarName: x?.name?.slice(0, 2),
+        avatarUrl: '',
+        subText: x?.userType ?? '',
+      }));
+      setTeamsList(data);
+    }
+  }, [teamMemberResponse]);
+
+  useEffect(() => {
+    if (copied) {
+      setTimeout(() => {
+        setCopied(false);
+      }, 1500);
+    }
+  }, [copied]);
+
+  useEffect(() => {
     if (prevOpen.current === true && open === false) {
       anchorRef.current!.focus();
     }
@@ -178,18 +319,21 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
         {(loggedInUserType === 'principal' || loggedInUserType === 'cfa') && (
           <CustomFilters
             multiSelection={true}
-            options={selectedTab === 0 ? tagsList : teamsList}
+            options={CustomFiltersActiveOptions}
             setSelectedIds={setSelectedIds}
             selectedIds={selectedIds}
             searchInput={{
-              isSearchIncludes: selectedTab === 1,
-              placeholderText: selectedTab === 1 ? 'Search team member' : '',
+              isSearchIncludes: filterShowTextWithImage,
+              placeholderText: filterShowTextWithImage
+                ? 'Search team member'
+                : '',
             }}
-            textWithImage={selectedTab === 1}
+            textWithImage={filterShowTextWithImage}
             tabs={{
               tabButtonStyle: {
                 minWidth: 130,
-                marginRight: 10,
+                marginLeft: 5,
+                marginRight: 5,
               },
               tabItems: tabItems,
               selectedTab,

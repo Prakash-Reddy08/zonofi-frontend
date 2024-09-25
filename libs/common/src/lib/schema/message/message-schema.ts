@@ -9,11 +9,10 @@ import {
 import { invoiceSchema } from './invoice-message';
 import { paymentSchema } from './payment-schema';
 import { pngcmSchema } from './pngcm-schema';
-import {
-  invoiceListItemSchema,
-  pricelistItemSchema,
-} from './list-message-schema';
+import { invoiceListItemSchema } from './list-message-schema';
 import { campaignSchema } from './campaign-schema';
+import { interactiveSchema } from './interactive-template-schema';
+import { priceListMessageSchema } from './price-list-message-schema';
 
 const actionSchema = z.object({
   uuid: z.string(),
@@ -60,8 +59,6 @@ export const paymentMessageSchema = paymentSchema.extend({
 
 export const invoiceListMessageSchema = z.array(invoiceListItemSchema);
 
-export const priceListMessageSchema = z.array(pricelistItemSchema);
-
 export const mediaSchema = z.object({
   _id: z.string(),
   name: z.string(),
@@ -74,7 +71,19 @@ export const mediaSchema = z.object({
 
 export const textSchema = z.string();
 
-const messagePayloadSchema = (dataSchema: z.ZodTypeAny) =>
+export const msgReferenceSchema = z.object({
+  channel: z.string(),
+  messageId: z.string(),
+});
+
+const msgTemplateSchema = z
+  .union([messageTemplateSchema, noIntentTemplateSchema])
+  .optional();
+
+const messagePayloadSchema = (
+  dataSchema: z.ZodTypeAny,
+  template: z.ZodTypeAny = msgTemplateSchema
+) =>
   z.object({
     medium: z.string().optional(),
     _v: z.number().optional(),
@@ -94,9 +103,7 @@ const messagePayloadSchema = (dataSchema: z.ZodTypeAny) =>
     status: z.string().optional(),
     productNotFound: z.boolean().optional(),
     token: z.string().optional(),
-    template: z
-      .union([messageTemplateSchema, noIntentTemplateSchema])
-      .optional(),
+    template: template,
     data: dataSchema.optional(),
     media: z.array(mediaSchema).optional(),
     fileUrl: z.string().optional(),
@@ -126,6 +133,15 @@ export const messagePayload = z.union([
   }),
   messagePayloadSchema(campaignSchema).extend({
     type: z.literal(MessageType.CAMPAIGN),
+  }),
+  messagePayloadSchema(msgReferenceSchema).extend({
+    type: z.union([
+      z.literal(MessageType.FORWARD),
+      z.literal(MessageType.ISSUE),
+    ]),
+  }),
+  messagePayloadSchema(z.undefined(), interactiveSchema).extend({
+    type: z.literal(MessageType.INTERACTIVE),
   }),
   messagePayloadSchema(z.undefined()).extend({
     type: messageTypeSchema,

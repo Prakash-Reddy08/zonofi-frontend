@@ -1,7 +1,6 @@
 import { useMemo } from 'react';
 import {
   dispatch,
-  getCurrentChannel,
   getSelectedPrincipalAccount,
   getWorkspace,
   OrderImportSourceEnum,
@@ -11,6 +10,7 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
   getSelectedMessage,
+  getAllChannelsAndThreads,
 } from '@zonofi/seller-rtk-store';
 import {
   getFormattedAmount,
@@ -25,7 +25,6 @@ import {
   MessageType,
   InvoiceListItem,
   Media,
-  PriceListItem,
   ChatActionType,
   MessageEnvelope,
   MessageActionType,
@@ -39,6 +38,8 @@ import {
   NoIntentTemplate,
   textSchema,
   CampaignMessage,
+  interactiveSchema,
+  WhatsAppInteractive,
 } from '@zonofi/common';
 import moment from 'moment';
 import { isArray, isEmpty, isUndefined } from 'lodash';
@@ -146,13 +147,6 @@ const TemplateComponentsMap: Record<TemplateKeys, TemplateComponents> = {
     { type: 'HEADER', text: `Sent {{1}} Invoices` },
     { type: 'BODY', text: '🧾Invoices: \n\n {{1}}' },
   ],
-  price_list: [
-    { type: 'HEADER', text: `Sent {{1}} Products Price List` },
-    {
-      type: 'BODY',
-      text: '*₹ Price List for:* \n\n {{1}} \n\n---------------------------------------------\n*Note: Copy this message and paste in the chat box and add text “Qty:ex:10” for each product to create order.*',
-    },
-  ],
   campaign: [
     {
       type: 'HEADER',
@@ -163,6 +157,7 @@ const TemplateComponentsMap: Record<TemplateKeys, TemplateComponents> = {
       type: 'BODY',
     },
   ],
+  media: [],
   unknown: [{ type: 'BODY', text: 'This message cannot be displayed' }],
 };
 
@@ -260,10 +255,10 @@ const TemplateTypeButtonsMap: Record<TemplateKeys, TemplateButtonKeys[]> = {
   payment_request_with_amount: [],
   payment_confirmation: [],
   invoice_list: [],
-  price_list: [],
   payment_received: ['confirm_payment', 'reject_payment'],
   unknown: [],
   campaign: [],
+  media: [],
 };
 
 const getTextTemplate = (text: string): MsgTemplate => {
@@ -686,22 +681,20 @@ const getPaymentTemplateParams = (
 const getListTemplateParams = (
   data: any
 ): Partial<Record<TemplateKeys, TemplateParams>> => {
-  const listData =
-    (isArray(data) ? data : (data?.productListForSelectedDivision as any[])) ||
-    [];
+  if (!isArray(data)) return { invoice_list: [] };
   return {
     invoice_list: [
       {
         type: 'header',
-        parameters: [{ type: 'text', text: listData?.length?.toString() }],
+        parameters: [{ type: 'text', text: data?.length?.toString() }],
       },
       {
         type: 'body',
         parameters: [
           {
             type: 'text',
-            text: listData
-              .map(
+            text: data
+              ?.map(
                 (item: InvoiceListItem, index) =>
                   `${index > 8 ? index + 1 : ` ${index + 1}`}. ${
                     item.docNumber
@@ -710,30 +703,6 @@ const getListTemplateParams = (
                   )} | Amount: ${getFormattedAmount(
                     Number(item.invoiceAmount)
                   )}`
-              )
-              .join('\n'),
-          },
-        ],
-      },
-    ],
-    price_list: [
-      {
-        type: 'header',
-        parameters: [{ type: 'text', text: listData?.length?.toString() }],
-      },
-      {
-        type: 'body',
-        parameters: [
-          {
-            type: 'text',
-            text: listData
-              .map(
-                (item: PriceListItem, index) =>
-                  `${index > 8 ? index + 1 : ` ${index + 1}`}. ${
-                    item.name
-                  } | Price: ${getFormattedAmount(Number(item.price))}${
-                    !isEmpty(item.promotion) ? ` | ${item.promotion}` : ''
-                  }`
               )
               .join('\n'),
           },
@@ -798,10 +767,11 @@ const getTemplateKey = (status: string): TemplateKeys => {
       return 'payment_request_with_amount';
     case MessageType.INVOICE_LIST.toLowerCase():
       return 'invoice_list';
-    case MessageType.PRICE_LIST.toLowerCase():
-      return 'price_list';
     case MessageType.CAMPAIGN.toLowerCase():
       return 'campaign';
+    case MessageType.FORWARD.toLowerCase():
+    case MessageType.ISSUE.toLowerCase():
+      return 'media';
     default:
       return 'unknown';
   }
@@ -860,10 +830,21 @@ const getValidTemplate = (
   return result;
 };
 
+const getInteractiveTemplate = (template: WhatsAppInteractive): MsgTemplate => {
+  const { body } = template || {};
+  const { text = '' } = body || {};
+  return {
+    interative: {
+      params: [],
+      components: [{ type: 'BODY', text: text }],
+    },
+  };
+};
+
 export const useGetTemplateFromData = (
   envelope: MessageEnvelope
 ): { template: MsgTemplate; buttons: TemplateButtons[] } => {
-  const { message } = envelope || {};
+  const { message, channel: channelId } = envelope || {};
 
   const {
     template: originalTemplate = {},
@@ -877,8 +858,8 @@ export const useGetTemplateFromData = (
   const workspace = getWorkspace(store.getState());
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const { action, isLoading } = useAppSelector(getSelectedMessage) || {};
-  const channel = useAppSelector(getCurrentChannel);
-  const { channelName, customerId } = channel;
+  const channel = getAllChannelsAndThreads(store.getState())[channelId];
+  const { channelName, customerId } = channel || {};
 
   const text = textSchema.safeParse(msgText).success ? msgText : '';
   const msgData = data as any;
@@ -939,7 +920,20 @@ export const useGetTemplateFromData = (
     return [];
   };
 
-  if (originalTemplate && !isEmpty(originalTemplate)) {
+  // console.log(timetoken, message);
+
+  if (type === MessageType.CHANNEL_UPDATE) {
+    return { template: getTextTemplate(text), buttons: [] };
+  } else if (type === MessageType.INTERACTIVE) {
+    if (interactiveSchema.safeParse(originalTemplate).success) {
+      return {
+        template: getInteractiveTemplate(originalTemplate),
+        buttons: [],
+      };
+    } else {
+      return { template: getUnknownTemplate(''), buttons: [] };
+    }
+  } else if (originalTemplate && !isEmpty(originalTemplate)) {
     if (noIntentTemplateSchema.safeParse(originalTemplate).success) {
       const currentTemplate = Object.entries(
         originalTemplate as NoIntentTemplate
@@ -1016,10 +1010,13 @@ export const useGetTemplateFromData = (
       ...paymentTempate,
       ...listTemplate,
       ...campaignTemplate,
+      media: [],
       unknown: [],
     } as Record<TemplateKeys, TemplateParams>;
 
-    if (templateName === 'unknown' && !isEmpty(text)) {
+    if (templateName === 'media') {
+      return { template: getMediaTemplateFromObject(media, text), buttons: [] };
+    } else if (templateName === 'unknown' && !isEmpty(text)) {
       return { template: getUnknownTemplate(text), buttons: [] };
     }
 

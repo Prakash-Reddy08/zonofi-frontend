@@ -1,0 +1,151 @@
+import { DrawerWrapperNew } from '@zonofi/ui-components';
+import React, { useContext, useState } from 'react';
+import {
+  PriceListItemForPayload,
+  useChatActionSendPriceList,
+} from '../../../../data-hooks';
+import { Checkbox } from '@mui/material';
+import SendPriceListTable from '../components/send-price-list-table';
+import './search-and-add-products-drawer.scss';
+import { AdditionalSettingsModal } from '../components/additional-settings-modal';
+import SearchAndAddProductsDrawerFooter from './search-and-add-products-drawer-footer';
+import SearchAndAddProductsDrawerHeader from './search-and-add-products-drawer-header';
+import SearchAndProductsDrawerTableHeader from './search-and-add-products-drawer-table-header';
+import SearchAndAddProductsDrawerTable from './search-and-add-products-drawer-table';
+import {
+  getWorkspaceId,
+  useAppSelector,
+  useGetCfaProductsListMutation,
+} from '@zonofi/seller-rtk-store';
+
+interface SearchAndAddProductsDrawerProps {
+  open: boolean;
+  onClose: () => void;
+  addedPriceListItems: PriceListItemForPayload[];
+  setAddedPriceListItems: React.Dispatch<
+    React.SetStateAction<PriceListItemForPayload[]>
+  >;
+}
+
+export const SearchAndAddProductsDrawer: React.FC<
+  SearchAndAddProductsDrawerProps
+> = ({ onClose, open, addedPriceListItems, setAddedPriceListItems }) => {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedProducts, setSelectedProducts] = useState<string[]>([]);
+  const {
+    currentStep,
+    setCurrentStep,
+    searchAndAddProductsDrawerOpen,
+    setSearchAndAddProductsDrawerOpen,
+    expiryDate,
+    setExpiryDate,
+    notes,
+    setNotes,
+    isAdditionalSettingsModalOpen,
+    setIsAdditionalSettingsModalOpen,
+    selectedOption,
+    setSelectedOption,
+    isGlobal,
+    setIsGlobal,
+    theme,
+    actionDrawer,
+    currentChannel,
+    searchPriceListAPI,
+    searchPriceListAPIResponse,
+    onCloseActionDrawer,
+    onSendPriceList,
+  } = useChatActionSendPriceList();
+
+  const [getProductsListAPI, getProductsListResponse] =
+    useGetCfaProductsListMutation();
+
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const { customerId } = currentChannel || {};
+
+  const handleSearch = () => {
+    getProductsListAPI({
+      workspaceId: workspaceId,
+      params: {
+        pageNo: 1,
+        pageSize: 40,
+      },
+      body: {
+        searchKey: searchQuery,
+        customerId: customerId || '',
+        sortDirection: 'ASC',
+
+        includeCfas: true,
+        includeDivisions: true,
+      },
+    });
+  };
+
+  React.useEffect(() => {
+    handleSearch();
+  }, [searchQuery]);
+
+  return (
+    <DrawerWrapperNew width="45%" onClose={onClose} open={open}>
+      <div
+        className="chat-drawer-main"
+        style={{ overflow: 'hidden', backgroundColor: '#ecf0f4' }}
+      >
+        <SearchAndAddProductsDrawerHeader
+          onCloseActionDrawer={onCloseActionDrawer}
+          setSearchAndAddProductsDrawerOpen={setSearchAndAddProductsDrawerOpen}
+        />
+        <div
+          className="contents"
+          style={{
+            padding: '16px 24px 0px 24px',
+            margin: '0px',
+            background: 'white',
+          }}
+        >
+          <SearchAndProductsDrawerTableHeader
+            searchQuery={searchQuery}
+            setSearchQuery={setSearchQuery}
+          />
+
+          <SearchAndAddProductsDrawerTable
+            selectedProducts={selectedProducts}
+            setSelectedProducts={setSelectedProducts}
+            addedPriceListItems={addedPriceListItems}
+            setAddedPriceListItems={setAddedPriceListItems}
+            getProductsListAPIResponseIsLoading={
+              getProductsListResponse.isLoading
+            }
+            getProductsListAPIResponseData={getProductsListResponse.data}
+          />
+
+          <SearchAndAddProductsDrawerFooter
+            numberOfSelectedProducts={selectedProducts?.length}
+            onContinue={() => {
+              const itemsToAdd: PriceListItemForPayload[] =
+                selectedProducts.map((productId) => {
+                  const product = getProductsListResponse.data?.products.find(
+                    (item) =>
+                      item.productVariants[0].id.toString() === productId
+                  );
+                  return {
+                    name: product?.productVariants[0]?.name || '',
+                    productVariantId:
+                      Number(product?.productVariants[0]?.id) || 0,
+                    ptr: product?.productVariants[0]?.price || 0,
+                    newPrice: product?.productVariants[0]?.price || 0,
+                    pts: product?.productVariants[0]?.price || 0,
+                    cfas: [],
+                    sku: product?.productVariants[0]?.sku || '',
+                    isModified: false,
+                  };
+                });
+              setAddedPriceListItems((prev) => [...itemsToAdd, ...prev]);
+              setSelectedProducts([]);
+              onClose();
+            }}
+          />
+        </div>
+      </div>
+    </DrawerWrapperNew>
+  );
+};

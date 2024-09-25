@@ -33,7 +33,7 @@ export const AboutScreen: React.FC<AccountStackNavProps<'AboutScreen'>> = ({
     (text) => (
       <Text
         style={[
-          globalStyles.poppinRegular12,
+          globalStyles.ttHovesRegular12,
           { color: colors['lightTheme'].spanishGray },
         ]}
       >
@@ -67,7 +67,7 @@ export const AboutScreen: React.FC<AccountStackNavProps<'AboutScreen'>> = ({
             style={[
               globalStyles.mT20,
               globalStyles.justifyContentCenter,
-              globalStyles.poppinRegular12,
+              globalStyles.ttHovesRegular12,
               { color: colors['lightTheme'].textPrimary },
             ]}
           >
@@ -86,7 +86,7 @@ export const AboutScreen: React.FC<AccountStackNavProps<'AboutScreen'>> = ({
         >
           <Text
             style={[
-              globalStyles.poppinMedium12,
+              globalStyles.ttHovesMedium12,
               globalStyles.m16,
               { color: colors['lightTheme'].lightBlack },
             ]}
@@ -105,7 +105,7 @@ export const AboutScreen: React.FC<AccountStackNavProps<'AboutScreen'>> = ({
             >
               <Text
                 style={[
-                  globalStyles.poppinMedium16,
+                  globalStyles.ttHovesMedium16,
                   { color: colors['lightTheme'].lightBlack },
                 ]}
               >
@@ -116,24 +116,18 @@ export const AboutScreen: React.FC<AccountStackNavProps<'AboutScreen'>> = ({
           ))}
         </View>
       </View>
-      {UltimateConfig.APP === AppName.PHARMCONNECT ? (
-        <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.mB16]}>
+      <View
+        style={[
+          globalStyles.flexColAlCenterJcCenter,
+          globalStyles.mB16,
+          globalStyles.pH20,
+        ]}
+      >
+        <View style={[globalStyles.flexColAlCenterJcCenter]}>
           {allRightsReserved}
         </View>
-      ) : (
-        <View
-          style={[
-            globalStyles.flexColAlCenterJcCenter,
-            globalStyles.mB16,
-            globalStyles.pH20,
-          ]}
-        >
-          <View style={[globalStyles.flexColAlCenterJcCenter]}>
-            {allRightsReserved}
-          </View>
-          <PoweredBy containerStyle={[globalStyles.flexColumnAlCenter]} />
-        </View>
-      )}
+        <PoweredBy containerStyle={[globalStyles.flexColumnAlCenter]} />
+      </View>
     </SafeAreaView>
   );
 };

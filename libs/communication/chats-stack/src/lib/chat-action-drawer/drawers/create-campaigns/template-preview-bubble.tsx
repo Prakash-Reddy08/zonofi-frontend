@@ -1,13 +1,13 @@
 import { MessageTemplate } from '@zonofi/chats-web';
 import { MessageEnvelope, MessageType } from '@zonofi/common';
 import * as React from 'react';
-import { PriceListItemForPayload } from '../send-prices-drawer/chat-action-send-prices-drawer-new';
 import {
   getCurrentChannel,
   getWorkspace,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
+import { PriceListItemForPayload } from '../../../data-hooks';
 
 export interface ITemplatePreviewBubbleProps {
   notes: string;

@@ -103,16 +103,52 @@ export const sidebarRightCFAMap: SidebarRightMap = {
   principals: [],
   reports: [
     {
-      displayText: 'CFA',
+      displayText: 'Customer Analysis',
       permissions: [],
-      icon: SVGS.Cfa,
+      icon: SVGS.CustomersTabIcon,
+      path: PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_PERFORMACE_REPORTS,
+    },
+    {
+      displayText: 'Product Analysis',
+      permissions: [],
+      icon: SVGS.CustomersTabIcon,
+      path: PRINCIPAL_COMMERCE_APP_ROUTES.PRODUCT_PERFORMACE_REPORTS,
+    },
+    {
+      displayText: 'Sales Team Activity',
+      permissions: [],
+      icon: SVGS.SalesTeamActivityTabIcon,
+      path: PRINCIPAL_COMMERCE_APP_ROUTES.SALES_LEADERBOARD_REPORTS,
+    },
+    {
+      displayText: 'Order Report',
+      permissions: [],
+      icon: SVGS.OrdersTabIcon,
+      path: PRINCIPAL_COMMERCE_APP_ROUTES.ORDER_REPORTS,
+    },
+    {
+      displayText: 'Invoice Report',
+      permissions: [],
+      icon: SVGS.InvoiceTabIcon,
+      path: PRINCIPAL_COMMERCE_APP_ROUTES.INVOICE_REPORTS,
+    },
+    {
+      displayText: 'Payment Report',
+      permissions: [],
+      icon: SVGS.PaymentsNavIcon,
+      path: PRINCIPAL_COMMERCE_APP_ROUTES.PAYMENT_REPORTS,
+    },
+    {
+      displayText: 'Supply Tracker',
+      permissions: [],
+      icon: SVGS.SupplyTrackerTabIcon,
       path: PRINCIPAL_COMMERCE_APP_ROUTES.CFA_REPORTS,
     },
     {
-      displayText: 'Customer',
+      displayText: 'Checkins',
       permissions: [],
-      icon: SVGS.CustomersTabIcon,
-      path: PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_REPORTS,
+      icon: SVGS.CheckinTabIcon,
+      path: PRINCIPAL_COMMERCE_APP_ROUTES.SALES_TEAM_CHECKIN_REPORTS,
     },
     // {
     //   displayText: 'OTIF',

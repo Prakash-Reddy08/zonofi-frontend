@@ -545,7 +545,9 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     },
     {
       id: 'add-members',
-      content: <AddMembersButton addMembersContent={addMembersContent} />,
+      content: addMembersContent ? (
+        <AddMembersButton addMembersContent={addMembersContent} />
+      ) : null,
     },
     {
       id: 'customComponent',

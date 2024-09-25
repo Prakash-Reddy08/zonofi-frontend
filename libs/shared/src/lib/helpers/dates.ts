@@ -13,7 +13,7 @@ export enum DateFilter {
   CUSTOM_DATE = 'Custom Date',
 }
 
-export const CFAReportsDateSelectionOptionsArray = [
+export const ReportsDateDefaultOptionsArray = [
   {
     label: DateFilter.TODAY,
     dateTime: {

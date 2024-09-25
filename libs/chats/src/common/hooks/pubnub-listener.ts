@@ -26,7 +26,11 @@ import {
 } from 'pubnub';
 import { usePubNub } from 'pubnub-react';
 import { useCallback, useEffect, useMemo } from 'react';
-import { getPresignedUrl, updateLastVisitTimetoken } from '../functions';
+import {
+  getPresignedUrl,
+  getTypeFromCustomMetadata,
+  updateLastVisitTimetoken,
+} from '../functions';
 import { useSetMessageStatus } from './set-message-status';
 
 export const usePubnubListener = () => {
@@ -54,6 +58,7 @@ export const usePubnubListener = () => {
           text = '',
           type,
           cId = '',
+          data,
         } = message || {};
 
         if (pn_gcm) {
@@ -87,11 +92,22 @@ export const usePubnubListener = () => {
           }
         } else {
           if (media.length > 0) {
+            const channelId = [MessageType.FORWARD, MessageType.ISSUE].includes(
+              type
+            )
+              ? data?.channel
+              : channel;
+            const messageId = [MessageType.FORWARD, MessageType.ISSUE].includes(
+              type
+            )
+              ? data?.messageId
+              : msgId;
+
             const filePromises = media?.map(async (file) => {
               const f = { name: file.name, cntType: file.cntType };
               const presignedUrl = await getPresignedUrl(
-                channel,
-                msgId,
+                channelId,
+                messageId,
                 f,
                 'get'
               );
@@ -102,7 +118,6 @@ export const usePubnubListener = () => {
           }
 
           if (!isString(message.text)) message.text = '';
-          message.type = camelCase(message.type) as MessageType;
           envelope.message = message;
 
           dispatch(upsertMessage(envelope as MessageEnvelope));
@@ -195,18 +210,11 @@ export const usePubnubListener = () => {
       const { channel, message } = event;
       const { data, type } = message;
       if (type === 'channel') {
-        const {
-          latestMessage,
-          latestMessageTimeToken,
-          isActive = true,
-          action,
-        } = (data as any)?.['custom'] || {};
+        const channelMetadata = (data as any)?.['custom'] || {};
         const channelObj: Partial<ChannelDetails> = {
           id: channel,
-          latestMessage,
-          latestMessageTimeToken,
-          action,
-          isActive,
+          ...channelMetadata,
+          type: getTypeFromCustomMetadata(channelMetadata?.type),
         };
 
         dispatch(

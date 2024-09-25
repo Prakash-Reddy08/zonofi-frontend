@@ -9,7 +9,6 @@ import {
   getChatActionDrawer,
   getConfigByDrawerKey,
   getPrincipalWorkspaceDetails,
-  getSelectedMessageData,
   getUserData,
   getWorkspaceId,
   closeChatActionDrawer,
@@ -17,15 +16,13 @@ import {
   useLazyGetAllStatesQuery,
   useLazyGetDivisionsQuery,
   useUpdateCustomersMutation,
+  getSelectedMessage,
 } from '@zonofi/seller-rtk-store';
 import { MessageType } from '@zonofi/common';
 import { useDrawer } from '@zonofi/seller-utilities';
 import { usePubNub } from 'pubnub-react';
-import {
-  CustomerDrawerDivisionSection,
-  CustomerDrawerCfaSection,
-} from '@zonofi/commerce-customers-stack';
 import { DrawerHeader } from '../drawer-header';
+import { CustomerDrawerCfaSection, CustomerDrawerDivisionSection } from '@zonofi/commerce-common';
 
 interface ChatDrawerForCreateCustomerProps {
   publishMessage: (
@@ -135,11 +132,12 @@ export const ChatDrawerForCreateCustomer: React.FC<
   }, []);
 
   const pubnub = usePubNub();
-  const selectedMessageData = useAppSelector(getSelectedMessageData);
+  const { envelope: selectedMessageData } =
+    useAppSelector(getSelectedMessage) || {};
 
   React.useEffect(() => {
     if (updateCustomerResponse?.isError || updateCustomerResponse?.isSuccess) {
-      const { timetoken, channel } = selectedMessageData;
+      const { timetoken, channel } = selectedMessageData || {};
 
       pubnub.addMessageAction({
         channel: channel || '',

@@ -36,6 +36,20 @@ import {
   LedgerSummaryReportsRequest,
   LedgerSummaryReportsResponse,
   OrderSummaryReportDownloadReq,
+  OrderDetailsReportResponse,
+  OrderDetailsReportRequest,
+  SalesLeaderboardReportResponse,
+  SalesLeaderboardReportRequest,
+  SalesLeaderboardReportDownloadRequest,
+  InvoiceReportRequest,
+  InvoiceReportResponse,
+  CustomerReportDownloadRequest,
+  ProductReportDownloadRequest,
+  ProductPerformanceReportFilterRequest,
+  salesTeamCheckinReportResponse,
+  salesTeamCheckinReportRequest,
+  PaymentsReportResponse,
+  PaymentsReportRequest,
 } from './model';
 import { mapDataToInputItems } from '../filter';
 
@@ -104,7 +118,7 @@ export const reportsApi = Api.injectEndpoints({
       }),
     }),
     receivedOrdersReport: builder.mutation<
-      ReceivedOrdersReportResponse[],
+      { data: ReceivedOrdersReportResponse[]; updatedAt: string },
       ReceivedOrdersReportRequest
     >({
       query(arg) {
@@ -112,6 +126,15 @@ export const reportsApi = Api.injectEndpoints({
           url: '/hub/reports/api/v2/received-orders',
           method: 'POST',
           body: arg,
+        };
+      },
+      transformResponse: (response: {
+        data: ReceivedOrdersReportResponse[];
+        updatedAt: string;
+      }) => {
+        return {
+          data: response?.data,
+          updatedAt: response?.updatedAt,
         };
       },
     }),
@@ -152,7 +175,7 @@ export const reportsApi = Api.injectEndpoints({
       },
     }),
     topCustomersByOrderValue: builder.mutation<
-      CustomersByOrderValueResponse[],
+      CustomersByOrderValueResponse,
       CustomersByOrderValueRequest
     >({
       query(arg) {
@@ -164,7 +187,7 @@ export const reportsApi = Api.injectEndpoints({
       },
     }),
     bottomCustomersByOrderValue: builder.mutation<
-      CustomersByOrderValueResponse[],
+      CustomersByOrderValueResponse,
       CustomersByOrderValueRequest
     >({
       query(arg) {
@@ -176,7 +199,7 @@ export const reportsApi = Api.injectEndpoints({
       },
     }),
     topProductsByQuantitySold: builder.mutation<
-      ProductsByQuantitySoldResponse[],
+      ProductsByQuantitySoldResponse,
       ProductsByQuantitySoldRequest
     >({
       query(arg) {
@@ -188,7 +211,7 @@ export const reportsApi = Api.injectEndpoints({
       },
     }),
     bottomProductsByQuantitySold: builder.mutation<
-      ProductsByQuantitySoldResponse[],
+      ProductsByQuantitySoldResponse,
       ProductsByQuantitySoldRequest
     >({
       query(arg) {
@@ -244,6 +267,20 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
+
+    getPaymentReportApi: builder.mutation<
+      PaymentsReportResponse,
+      PaymentsReportRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/reports/api/v2/recent-payments`,
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+
     downloadCfaReports: builder.mutation<string, ReportDownloadRequest>({
       query(arg) {
         return {
@@ -259,10 +296,11 @@ export const reportsApi = Api.injectEndpoints({
       CustomerCfaReportRequest
     >({
       query: (arg) => {
+        const { dispatchFilters, ...otherFilters } = arg;
         return {
           url: '/hub/reports/api/v2/cfa-product-wise-order-grouping-report',
           method: 'POST',
-          body: arg,
+          body: otherFilters,
         };
       },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
@@ -347,6 +385,20 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
+
+    orderDetailsReport: builder.mutation<
+      OrderDetailsReportResponse,
+      OrderDetailsReportRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/reports/api/v2/order-details-report`,
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+
     orderSummaryReportDownload: builder.mutation<
       any,
       OrderSummaryReportDownloadReq
@@ -356,6 +408,101 @@ export const reportsApi = Api.injectEndpoints({
           url: '/hub/reports/api/v2/order-details-report/download',
           method: 'POST',
           body: arg.body,
+          responseHandler: (response) => response.blob(),
+        };
+      },
+    }),
+
+    salesLeaderboardReport: builder.mutation<
+      SalesLeaderboardReportResponse,
+      SalesLeaderboardReportRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/reports/api/v2/sales-order-report/leader-board`,
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+
+    salesLeaderboardReportDownload: builder.mutation<
+      any,
+      SalesLeaderboardReportDownloadRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/sales-order-report/leader-board/download',
+          method: 'POST',
+          body: arg,
+          responseHandler: (response) => response.blob(),
+        };
+      },
+    }),
+
+    customerPerformanceReportDownload: builder.mutation<
+      any,
+      CustomerReportDownloadRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/customer-performance-report/download',
+          method: 'POST',
+          body: arg,
+          responseHandler: (response) => response.blob(),
+        };
+      },
+    }),
+
+    productPerformanceReportDownload: builder.mutation<
+      any,
+      ProductReportDownloadRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/product-performance-report/download',
+          method: 'POST',
+          body: arg,
+          responseHandler: (response) => response.blob(),
+        };
+      },
+    }),
+
+    invoiceReport: builder.mutation<
+      InvoiceReportResponse,
+      InvoiceReportRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/recent-invoices',
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+
+    salesTeamCheckinReport: builder.mutation<
+      salesTeamCheckinReportResponse,
+      salesTeamCheckinReportRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/salesmen-checkins-report',
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+
+    productPerformanceReportFilter: builder.mutation<
+      any,
+      ProductPerformanceReportFilterRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/product-performance-report/filter',
+          method: 'POST',
+          body: arg?.body,
         };
       },
     }),
@@ -384,4 +531,13 @@ export const {
   useDownloadCfaReportsMutation,
   useLedgerSummaryReportMutation,
   useOrderSummaryReportDownloadMutation,
+  useOrderDetailsReportMutation,
+  useSalesLeaderboardReportMutation,
+  useSalesLeaderboardReportDownloadMutation,
+  useCustomerPerformanceReportDownloadMutation,
+  useProductPerformanceReportDownloadMutation,
+  useInvoiceReportMutation,
+  useProductPerformanceReportFilterMutation,
+  useSalesTeamCheckinReportMutation,
+  useGetPaymentReportApiMutation,
 } = reportsApi;

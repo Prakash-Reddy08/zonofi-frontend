@@ -2,7 +2,6 @@ import React from 'react';
 import { AuthStackNavProps } from '../../navigation';
 import { StatusBar, View } from 'react-native';
 import {
-  AppName,
   AsyncStorageKeys,
   GradientButton,
   OnboardingSlide,
@@ -15,22 +14,6 @@ import {
   storeDataInAsyncStorage,
 } from '@zonofi/zono-app';
 import Swiper from 'react-native-swiper';
-import UltimateConfig from 'react-native-ultimate-config';
-
-const PHARM_SLIDER_DATA = [
-  {
-    image: <SVGS.SliderImage1 />,
-    heading: Strings.SEC_ODR_RTN_MNGMT,
-  },
-  {
-    image: <SVGS.SliderImage3 />,
-    heading: Strings.EXC_SCHMES,
-  },
-  {
-    image: <SVGS.SliderImage2 />,
-    heading: Strings.TOP_WTH_INV,
-  },
-];
 
 const ZONODIGITAL_SLIDER_DATA = [
   {
@@ -51,11 +34,7 @@ const ZONODIGITAL_SLIDER_DATA = [
   },
 ];
 
-const SliderArray = (
-  UltimateConfig.APP === AppName.PHARMCONNECT
-    ? PHARM_SLIDER_DATA
-    : ZONODIGITAL_SLIDER_DATA
-).map(({ image, heading }, index) => (
+const SliderArray = ZONODIGITAL_SLIDER_DATA.map(({ image, heading }, index) => (
   <OnboardingSlide image={image} heading={heading} key={index} />
 ));
 
@@ -64,6 +43,7 @@ export const OnboardingScreen: React.FC<
 > = ({ navigation }) => {
   const onPress = async () => {
     await storeDataInAsyncStorage('true', AsyncStorageKeys.HIDEINTROSCREENS);
+    // @ts-ignore
     navigation.navigate(ZONOAPPROUTES.LOGIN_SCREEN);
   };
   return (

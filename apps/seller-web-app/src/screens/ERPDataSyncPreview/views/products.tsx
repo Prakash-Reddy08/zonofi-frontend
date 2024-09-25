@@ -55,6 +55,7 @@ export const Products: React.FC<ProductsProps> = ({
     firstButtonText,
     secondButtonText,
     progressBar,
+    onClickFirstButton,
   } = useErpProductView(onContinue, uploadBatchId, erpBatchStatus, isLastPage);
 
   return (
@@ -63,7 +64,7 @@ export const Products: React.FC<ProductsProps> = ({
         <CustomHeader
           customHeight={50}
           left={['heading']}
-          right={['search', 'filter', 'break', 'pagination']}
+          right={['search', 'break', 'pagination']}
           pagination={{
             startRecord: getProductsPreviewAPIResponse?.data?.startRecord ?? 0,
             endRecord: getProductsPreviewAPIResponse?.data?.endRecord ?? 0,
@@ -114,7 +115,7 @@ export const Products: React.FC<ProductsProps> = ({
             <Footer
               progressBar={progressBar}
               firstButtonText={firstButtonText}
-              onClickFirstButton={onContinue}
+              onClickFirstButton={onClickFirstButton}
               secondButtonText={secondButtonText}
               onClickSecondButton={() => setOpenConfirmationModal(true)}
             />

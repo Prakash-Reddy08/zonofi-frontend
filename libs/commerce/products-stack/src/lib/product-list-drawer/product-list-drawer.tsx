@@ -37,7 +37,7 @@ export const ProductListDrawer: React.FC<ProductListDrawerProps> = ({
   open,
   onClose,
   headingText,
-  onSelect
+  onSelect,
 }) => {
   const { theme } = useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -81,16 +81,18 @@ export const ProductListDrawer: React.FC<ProductListDrawerProps> = ({
   };
 
   useEffect(() => {
-    productsListAPI({
-      workspaceId,
-      params: {
-        pageNo: 1,
-        pageSize: 20,
-      },
-      body: {
-        searchKey: searchKey,
-      },
-    });
+    if (open) {
+      productsListAPI({
+        workspaceId,
+        params: {
+          pageNo: 1,
+          pageSize: 20,
+        },
+        body: {
+          searchKey: searchKey,
+        },
+      });
+    }
   }, [searchKey]);
 
   useEffect(() => {

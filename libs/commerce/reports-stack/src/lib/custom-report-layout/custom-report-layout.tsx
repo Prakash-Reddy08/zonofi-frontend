@@ -31,6 +31,7 @@ import { getFormattedAmount } from '@zonofi/common';
 import { ReportSearchCard } from '../report-search-card/reports-search-card';
 import _ from 'lodash';
 import './styles.scss';
+import { ReportType } from '../../model';
 
 interface reportData {
   reportSearchData: any[];
@@ -71,7 +72,7 @@ interface CustomReportLayoutProps {
   pagination: Pagination;
   onEnterPagination: Pagination;
   heading: string;
-  reportType: string;
+  reportType: ReportType;
   columnConfig: Record<any, ColumnConfig>;
   additionalPayloadParams?: any;
   filters: ListInputItemOptions[];
@@ -225,7 +226,7 @@ export const CustomReportLayout: React.FC<CustomReportLayoutProps> = ({
         <>
           {/* <ReportHeader
             dateSelectionRange={dateSelectionRange_}
-            lastUpdateAt={lastUpdatedAt ?? '-'}
+            lastUpdateAt={lastUpdatedAt}
             reportType={reportType}
           /> */}
           <div
@@ -326,7 +327,7 @@ export const CustomReportLayout: React.FC<CustomReportLayoutProps> = ({
                 zIndex: -1,
               }}
             >
-              {isReportFetching?.isDataLoading ||
+              {/* {isReportFetching?.isDataLoading ||
               isReportFetching?.isEnterLoading ? (
                 <div style={{ height: '100vh', display: 'flex' }}>
                   <TableSkeleton columnCount={5} />
@@ -338,8 +339,9 @@ export const CustomReportLayout: React.FC<CustomReportLayoutProps> = ({
                   sortDirection={sortDirection}
                   setSortDirection={setSortDirection}
                   columnConfig={columnConfig}
+                  
                 />
-              )}
+              )} */}
             </div>
           </LinearGradientCard>
         </>

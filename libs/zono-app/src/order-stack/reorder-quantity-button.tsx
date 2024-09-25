@@ -119,7 +119,7 @@ export const QuantityHandler: React.FC<QuantityHandlerProps> = ({
         ]}
         gradientColor={[colors['lightTheme'].white, colors['lightTheme'].white]}
         textStyle={[
-          globalStyles.poppinSemiBold14,
+          globalStyles.ttHovesDemiBold14,
           globalStyles.textAlignCenter,
           globalStyles.mT2,
           { color: colors['lightTheme'].black },
@@ -242,7 +242,7 @@ const QuantityButton: React.FC<QuantityButtonProps> = ({
 const styles = (variant: AddToCartVariant) =>
   StyleSheet.create({
     addToCartButton: { ...globalStyles.pV4, ...globalStyles.borderRd16 },
-    addToCartText: globalStyles.poppinSemiBold14,
+    addToCartText: globalStyles.ttHovesDemiBold14,
     alignment: globalStyles.flexRowAlCenter,
   });
 

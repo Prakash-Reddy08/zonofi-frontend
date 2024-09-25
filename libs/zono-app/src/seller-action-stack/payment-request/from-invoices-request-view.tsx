@@ -61,7 +61,7 @@ export const FromInvoicesRequestView: React.FC<
         />
       </View>
 
-      <View style={[globalStyles.pH16, globalStyles.pT24, globalStyles.mB8]}>
+      <View style={[globalStyles.pH12, globalStyles.pT24, globalStyles.mB8]}>
         <Text
           style={[
             globalStyles.ttHovesRegular12,
