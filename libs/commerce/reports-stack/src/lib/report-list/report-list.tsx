@@ -323,7 +323,10 @@ export const ReportList: React.FC<ReportListProps> = ({
       salesPersonName: item?.salesPersonsName ?? '-',
       style: {
         ...(item?.isFooter
-          ? { backgroundColor: '#e5f5fc', maxHeight: 42, height: 42 }
+          ? {
+              backgroundColor: '#fff',
+              boxShadow: 'rgba(0, 0, 0, 0.16) 0px 0px 3px 0.5px',
+            }
           : {}),
       },
     }));
