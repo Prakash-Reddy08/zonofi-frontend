@@ -36,7 +36,6 @@ export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
   const [channelId, setChannelId] = useState('');
 
   const getChannelDetails = (channelId: string, isSubChannel?: boolean) => {
-    const currentChannel = allChannels?.[channelId];
     setChannelId(channelId);
     try {
       setIsLoading(true);
@@ -52,7 +51,7 @@ export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
       })
         .unwrap()
         .then((data) => {
-          if (data?.customerId && isUndefined(currentChannel?.customerInfo)) {
+          if (data?.customerId) {
             fetchCustomer({
               workspaceId,
               inviteIds: [data?.customerId],
@@ -74,6 +73,10 @@ export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
     if (customerResponse?.isSuccess && customerResponse?.data) {
       const customer = customerResponse?.data?.customers?.[0];
       const isLockedCustomer = customer?.isActive === 0;
+      const currentChannel = allChannels?.[channelId];
+
+      if (currentChannel?.customerId === customer?.id)
+{
       dispatch(
         upsertChannel({
           [channelId]: {
@@ -82,7 +85,7 @@ export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
           },
         })
       );
-    }
+}    }
     dispatch(
       upsertChannel({
         [channelId]: {
