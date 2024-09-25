@@ -41,6 +41,7 @@ import { UploadToS3, FileUploadOutput, ChatActionType } from '@zonofi/common';
 import uuid from 'react-native-uuid';
 import { Toast } from '@zonofi/seller-design-system';
 import { Avatar } from '@zonofi/chats-web';
+import DispatchDetails from '../create-dispatch-note/components/form-section/dispatch-details';
 
 interface OrderNumbers {
   refOrderNumber: string;
@@ -52,6 +53,32 @@ interface OrderNumbers {
 interface InvoiceLine extends LineData {
   editedQty?: number;
   editedAmt?: number;
+}
+
+export const threadUploadInvoiceintitalProps={
+  orderNumbers: [],
+  invoiceNumber: '',
+  invoiceAmount: '',
+  invoiceDate: new Date()?.toISOString(),
+  dueDate: '',
+  disableAmount: false,
+  note: '',
+  SenderPhoneNumber: '',
+  ShipToPhoneNumber: '',
+  SenderGstin: '',
+  buyersOrderNo: '',
+  deliveryNote: '',
+  deliveryNoteDate: '',
+  destination: '',
+  dispatchDocNo: '',
+  dispatchedThrough: '',
+  eWayBillNumber: '',
+  irn: '',
+  motorVehicleNo: '',
+  otherReferences: '',
+  paymentStatus: '',
+  termsOfDelivery: '',
+  totalAmount: '',
 }
 
 const ALLOWED_FILE_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
@@ -79,7 +106,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
   const [uploadedFileDetails, setUploadedFileDetails] = useState<File>();
   const [dispatchNoteData, setDispatchNoteData] =
     React.useState<DispatchNoteState>(dispatchNoteInitialState);
-  
+
   const [invoiceDetails, setInvoiceDetails] = useState<{
     orderNumbers: OrderNumbers[];
     invoiceNumber: string;
@@ -104,35 +131,12 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
     paymentStatus: string;
     termsOfDelivery: string;
     totalAmount: string;
-  }>({
-    orderNumbers: [],
-    invoiceNumber: '',
-    invoiceAmount: '',
-    invoiceDate: new Date()?.toISOString(),
-    dueDate: '',
-    disableAmount: false,
-    note: '',
-    SenderPhoneNumber: '',
-    ShipToPhoneNumber: '',
-    SenderGstin: '',
-    buyersOrderNo: '',
-    deliveryNote: '',
-    deliveryNoteDate: '',
-    destination: '',
-    dispatchDocNo: '',
-    dispatchedThrough: '',
-    eWayBillNumber: '',
-    irn: '',
-    motorVehicleNo: '',
-    otherReferences: '',
-    paymentStatus: '',
-    termsOfDelivery: '',
-    totalAmount: '',
-  });
+  }>(threadUploadInvoiceintitalProps);
 
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [fetchInvoiceParsedData, invoiceParsedDataResponse] =
     useLazyGetInvoiceParsedDataQuery();
+  
 
   const [createInvoice, createInvoiceResponse] = useCreateInvoiceMutation();
   const [fetchOrderDetails, fetchOrderDetailsResponse] =
@@ -148,8 +152,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
     title: '',
     msg: '',
   });
-  
-  
+
   const [uploadedFiles, setUploadedFiles] = useState<FileUploadOutput[]>([]);
 
   const goToZoeyChat = () => {
@@ -160,7 +163,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
   useEffect(() => {
     setUploadedFiles([]);
     setErrorInput('');
-    
+
     setInvoiceDetails({
       ...invoiceDetails,
       orderNumbers: [],
@@ -268,9 +271,9 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
         totalWeight: '',
         transporterName: '',
         vehicleNumber: !_.isUndefined(
-          invoiceParsedDataResponse?.data?.deliveryNoteDate
+          invoiceParsedDataResponse?.data?.motorVehicleNo
         )
-          ? invoiceParsedDataResponse?.data?.deliveryNoteDate
+          ? invoiceParsedDataResponse?.data?.motorVehicleNo
           : '',
         driverName: '',
         driverPhoneNumber: !_.isUndefined(
@@ -295,28 +298,48 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
           : '',
       });
     }
+    if (invoiceParsedDataResponse?.data?.deliveryNoteDate||invoiceParsedDataResponse?.data?.dispatchDocNo ) {
+      
+      setDispatchNoteData((prevDispatchNoteData) => ({
+        ...prevDispatchNoteData,
+        isDispatchSelected: true,
+      }));
+    }else{
+      setDispatchNoteData((prevDispatchNoteData) => ({
+        ...prevDispatchNoteData,
+        isDispatchSelected: false,
+      }));
+    }
   }, [invoiceParsedDataResponse]);
 
   const cancelUpload = () => {
     setUploadedFiles([]);
-    setDispatchNoteData(dispatchNoteInitialState)
-   setErrorInput('')
-   setInvoiceDetails({
-    ...invoiceDetails,
-    orderNumbers: [],
-    invoiceNumber: '',
-    invoiceAmount: '',
-    invoiceDate: new Date()?.toISOString(),
-    dueDate: '',
-    disableAmount: false,
-    note: '',
-  });
-  
-    
+    setDispatchNoteData(dispatchNoteInitialState);
+    setErrorInput('');
+    setInvoiceDetails({
+      ...invoiceDetails,
+      orderNumbers: [],
+      invoiceNumber: '',
+      invoiceAmount: '',
+      invoiceDate: new Date()?.toISOString(),
+      dueDate: '',
+      disableAmount: false,
+      note: '',
+    });
   };
 
   const onUpload = async () => {
-    setDispatchNoteData(dispatchNoteInitialState)
+    setDispatchNoteData(dispatchNoteInitialState);
+    setInvoiceDetails({
+      ...invoiceDetails,
+      orderNumbers: [],
+      invoiceNumber: '',
+      invoiceAmount: '',
+      invoiceDate: new Date()?.toISOString(),
+      dueDate: '',
+      disableAmount: false,
+      note: '',
+    });
     setErrorInput('');
     const result = await getDocumentAsync({
       type: '*',
@@ -391,8 +414,8 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
       disableAmount: false,
       note: '',
     });
-    setDispatchNoteData(dispatchNoteData)
-    setErrorInput('')
+    setDispatchNoteData(dispatchNoteData);
+    setErrorInput('');
     setUploadedFiles([]);
   };
 
@@ -425,6 +448,22 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
         break;
       }
     }
+    if (dispatchNoteData?.isDispatchSelected) {
+      const invoiceDispatchDetails = ['awbLrDocketNumber', 'dispatchDate'];
+
+      for (let eachKey of invoiceDispatchDetails) {
+        if (
+          dispatchNoteData[eachKey]?.length === 0 ||
+          dispatchNoteData[eachKey] === null ||
+          dispatchNoteData[eachKey] === '0'
+        ) {
+          isValid = false;
+          setErrorInput(eachKey);
+          break;
+        }
+      }
+    }
+
     if (isValid && uploadedFiles?.length === 0) {
       isValid = false;
       setErrorInput('uploadInvoice');
@@ -485,7 +524,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
         });
         if (
           dispatchNoteData?.awbLrDocketNumber &&
-          dispatchNoteData?.dispatchDate
+          dispatchNoteData?.dispatchDate && dispatchNoteData?.isDispatchSelected
         ) {
           createInvoice({
             workspaceId: workspaceId,
@@ -538,7 +577,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
       } else {
         if (
           dispatchNoteData?.awbLrDocketNumber &&
-          dispatchNoteData?.dispatchDate
+          dispatchNoteData?.dispatchDate && dispatchNoteData?.isDispatchSelected
         ) {
           createInvoice({
             workspaceId: workspaceId,
@@ -858,19 +897,19 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
             </div>
           </div>
           <div className="dispatch-note-reset-btn">
-            <div style={{width:40}}>
-            {getString({
-              text: 'Reset',
-              fontSize: '14px',
-              fontColor: '#32A7E8',
-              fontStyle: 'semibold',
-              style: { cursor: 'pointer' },
-              onClick: () => {
-                cancelUpload();
-              },
-              marginTop: '0px',
-              marginBottom: '0px',
-            })}
+            <div style={{ width: 40 }}>
+              {getString({
+                text: 'Reset',
+                fontSize: '14px',
+                fontColor: '#32A7E8',
+                fontStyle: 'semibold',
+                style: { cursor: 'pointer' },
+                onClick: () => {
+                  cancelUpload();
+                },
+                marginTop: '0px',
+                marginBottom: '0px',
+              })}
             </div>
             <COMMS_SVGS.CloseCross
               color={colors.gray.primary}
@@ -927,6 +966,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
               <ChatActionCreateInvoiceForm
                 setDispatchNoteData={setDispatchNoteData}
                 // setDispatchNoteData={() => {}}
+                setInvoiceDetails={setInvoiceDetails}
                 dispatchNoteData={dispatchNoteData}
                 setActiveSelectionOption={setActiveSelectionOption}
                 activeSelectOption={activeSelectOption}
