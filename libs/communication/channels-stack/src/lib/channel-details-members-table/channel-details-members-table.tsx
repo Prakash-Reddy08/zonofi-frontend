@@ -16,7 +16,9 @@ import {
   RemoveChannelMemberRequest,
   ChannelCustomer,
   ChannelTeamMember,
+  IssueRole,
 } from '@zonofi/seller-rtk-store';
+import { MenuItem, Select } from '@mui/material';
 
 /* eslint-disable-next-line */
 export interface ChannelDetailsMembersTableProps {
@@ -88,6 +90,14 @@ export const ChannelDetailsMembersTable: React.FC<
     }
   };
 
+  const getDropdownOptions = (isAssigned: boolean) => {
+    if (isAssigned) {
+      return [{ name: 'Unassign', value: 'unassign' }];
+    } else {
+      return [{ name: 'Assign', value: 'assign' }];
+    }
+  };
+
   const data = () => {
     if (type === 'customer') {
       if (customers) {
@@ -102,7 +112,7 @@ export const ChannelDetailsMembersTable: React.FC<
             city: item.cityName || '-',
             state: item.stateName,
             action:
-              channel?.role === 'ADMIN' ? (
+              channel?.channelRole === 'ADMIN' ? (
                 <img
                   src={SHARED_SVGS.DeleteIcon}
                   alt=""
@@ -128,6 +138,7 @@ export const ChannelDetailsMembersTable: React.FC<
             teamMemberName: {
               companyName: item?.employeeName,
               textOverflowLimit: 18,
+              onClick: () => {},
             },
             type: item?.teamMemberRole
               ?.map((x: { title: string }) => x?.title)
@@ -135,8 +146,36 @@ export const ChannelDetailsMembersTable: React.FC<
             city: item?.cityName || '-',
             state: item?.stateName,
             role: item.role === 'ADMIN' ? 'Admin' : 'Member',
+            roleInThread: (
+              <Select
+                displayEmpty
+                disabled={false}
+                value={''}
+                onChange={(e) => {
+                  // handleChangeMemberRole(e.target.value, item.id);
+                }}
+                SelectDisplayProps={{
+                  style: {
+                    width: '150px',
+                    backgroundColor: '#F7F7F7',
+                    padding: '6px 8px 6px 8px',
+                  },
+                }}
+                placeholder="Role"
+                inputProps={{ 'aria-label': 'Without label' }}
+              >
+                {getDropdownOptions(
+                  item?.issueRole === IssueRole.ASSIGNED
+                )?.map((roleOption) => (
+                  <MenuItem key={roleOption?.name} value={roleOption?.value}>
+                    <>{roleOption.name}</>
+                  </MenuItem>
+                ))}
+              </Select>
+            ),
             action:
-              channel?.role === 'ADMIN' || channel?.role === 'CUSTOMERADMIN' ? (
+              channel?.channelRole === 'ADMIN' ||
+              channel?.channelRole === 'CUSTOMERADMIN' ? (
                 <img
                   src={SHARED_SVGS.DeleteIcon}
                   alt=""

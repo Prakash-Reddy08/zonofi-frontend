@@ -1,6 +1,7 @@
 import { MessagePayload } from '@zonofi/common';
 import { CustomerData } from '../customers';
 import { OrderImportSourceEnum } from '../helpers';
+import { IssueRole } from '../thread';
 
 export interface AddChannelMemberRequest {
   userId: string;
@@ -253,6 +254,7 @@ export interface ChannelTeamMember {
   isActive?: boolean;
   mobile?: string;
   role?: 'MEMBER' | 'ADMIN' | 'CUSTOMERADMIN' | any;
+  issueRole?: IssueRole;
   userId?: string;
   phone?: string;
   companyName?: string;
