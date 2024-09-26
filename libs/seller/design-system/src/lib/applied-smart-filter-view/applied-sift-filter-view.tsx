@@ -15,6 +15,9 @@ import {
   InputItem,
   ListInputItemOptions,
   getAppliedFiltersByScreen,
+  clearAppliedFiltersByScreen,
+  getSiftByScreen,
+  SiftScreenEnum,
 } from '@zonofi/seller-rtk-store';
 import { getSiftKey, routeSiftMap } from '@zonofi/seller-utilities';
 import { ThemeContext, colors } from '@zonofi/shared';
@@ -148,8 +151,8 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
               >
                 {key}
               </Text>
-              <div>
-                <TouchableOpacity
+              {/* <div> */}
+              {/* <TouchableOpacity
                   style={[
                     styles.circle,
                     {
@@ -167,7 +170,7 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                     color={colors.white.color}
                   />
                 </TouchableOpacity>
-              </div>
+              </div> */}
             </View>
           ) : (
             <View />
@@ -196,7 +199,7 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
             >
               {value}
             </Text>
-            <div>
+            {/* <div>
               <TouchableOpacity
                 style={[
                   styles.circle,
@@ -215,7 +218,7 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                   color={colors.white.color}
                 />
               </TouchableOpacity>
-            </div>
+            </div> */}
           </View>
         )}
       </Popup>
@@ -292,7 +295,7 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                             size={18}
                           />
                         </View>
-                        <div>
+                        {/* <div>
                           <TouchableOpacity
                             style={[
                               styles.circle,
@@ -311,7 +314,7 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                               color={colors.white.color}
                             />
                           </TouchableOpacity>
-                        </div>
+                        </div> */}
                       </View>
                     )
                   }
@@ -348,7 +351,7 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                           >
                             {item.value}
                           </Text>
-                          <div>
+                          {/* <div>
                             <TouchableOpacity
                               style={[
                                 styles.circle,
@@ -356,8 +359,8 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                                   backgroundColor: '#9295A5',
                                 },
                               ]}
-                            >
-                              <Icon
+                            > */}
+                          {/* <Icon
                                 type="entypo"
                                 name="cross"
                                 onPress={() => {
@@ -365,9 +368,9 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                                 }}
                                 size={15}
                                 color={colors.white.color}
-                              />
-                            </TouchableOpacity>
-                          </div>
+                              /> */}
+                          {/* </TouchableOpacity>
+                          </div> */}
                         </View>
                       ))}
                 </Popup>
@@ -454,6 +457,42 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
     return null;
   };
 
+  const currentScreenShiftKey =
+    location && location.pathname in routeSiftMap
+      ? getSiftKey(location.pathname)
+      : undefined;
+
+  const appliedFilterValuesForCurrentScreen = useAppSelector(
+    currentScreenShiftKey
+      ? getAppliedFiltersByScreen(currentScreenShiftKey)
+      : () => false
+  );
+  const isFilterAppliedForCurrentScreen = React.useMemo(() => {
+    if (!appliedFilterValuesForCurrentScreen) return false;
+
+    return Object.values(appliedFilterValuesForCurrentScreen).some((value) => {
+      if (Array.isArray(value)) {
+        return value.length > 0;
+      }
+      if (typeof value === 'string') {
+        return value.trim() !== '';
+      }
+      return value != null && value !== undefined;
+    });
+  }, [appliedFilterValuesForCurrentScreen]);
+  console.log(
+    isFilterAppliedForCurrentScreen,
+    currentScreenShiftKey,
+    'isFilterAppliedForCurrentScreen'
+  );
+
+  const siftValue = useAppSelector(
+    getSiftByScreen(currentScreenShiftKey as SiftScreenEnum)
+  );
+  const getValueFromId = (id: string, filterKey: string) => {
+    return siftValue?.[filterKey]?.find((item: any) => item.id === id)?.value;
+  };
+
   const FilterOptions3 = (appliedFilterData: any) => {
     return (
       <>
@@ -507,7 +546,7 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                     size={18}
                   />
                 </View>
-                <div>
+                {/* <div>
                   <TouchableOpacity
                     style={[
                       styles.circle,
@@ -515,8 +554,8 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                         backgroundColor: '#9295A5',
                       },
                     ]}
-                  >
-                    <Icon
+                  > */}
+                {/* <Icon
                       type="entypo"
                       name="cross"
                       onPress={() => {
@@ -524,9 +563,9 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                       }}
                       size={15}
                       color={colors.white.color}
-                    />
-                  </TouchableOpacity>
-                </div>
+                    /> */}
+                {/* </TouchableOpacity>
+                </div> */}
               </View>
             }
             on={'click'}
@@ -558,9 +597,9 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                       },
                     ]}
                   >
-                    {id}
+                    {getValueFromId(id, key)}
                   </Text>
-                  <div>
+                  {/* <div>
                     <TouchableOpacity
                       style={[
                         styles.circle,
@@ -568,8 +607,8 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                           backgroundColor: '#9295A5',
                         },
                       ]}
-                    >
-                      <Icon
+                    > */}
+                  {/* <Icon
                         type="entypo"
                         name="cross"
                         onPress={() => {
@@ -577,9 +616,9 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                         }}
                         size={15}
                         color={colors.white.color}
-                      />
-                    </TouchableOpacity>
-                  </div>
+                      /> */}
+                  {/* </TouchableOpacity>
+                  </div> */}
                 </View>
               ))
             ) : (
@@ -602,35 +641,6 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
       </>
     );
   };
-
-  const currentScreenShiftKey =
-    location && location.pathname in routeSiftMap
-      ? getSiftKey(location.pathname)
-      : undefined;
-
-  const appliedFilterValuesForCurrentScreen = useAppSelector(
-    currentScreenShiftKey
-      ? getAppliedFiltersByScreen(currentScreenShiftKey)
-      : () => false
-  );
-  const isFilterAppliedForCurrentScreen = React.useMemo(() => {
-    if (!appliedFilterValuesForCurrentScreen) return false;
-
-    return Object.values(appliedFilterValuesForCurrentScreen).some((value) => {
-      if (Array.isArray(value)) {
-        return value.length > 0;
-      }
-      if (typeof value === 'string') {
-        return value.trim() !== '';
-      }
-      return value != null && value !== undefined;
-    });
-  }, [appliedFilterValuesForCurrentScreen]);
-  console.log(
-    isFilterAppliedForCurrentScreen,
-    currentScreenShiftKey,
-    'isFilterAppliedForCurrentScreen'
-  );
 
   return isFilterAppliedForCurrentScreen ? (
     <>
@@ -675,7 +685,13 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
           {FilterOptions3(appliedFilterValuesForCurrentScreen)}
 
           <TouchableOpacity
-            onPress={() => dispatch(clearAppliedFilter())}
+            onPress={() => {
+              if (currentScreenShiftKey) {
+                dispatch(
+                  clearAppliedFiltersByScreen({ screen: currentScreenShiftKey })
+                );
+              }
+            }}
             style={{}}
           >
             <Text
