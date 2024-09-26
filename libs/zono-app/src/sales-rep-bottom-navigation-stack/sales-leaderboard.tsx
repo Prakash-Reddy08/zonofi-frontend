@@ -39,6 +39,14 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
   const [fetchSalesLeaderBoard, salesLeaderBoardRes] =
     useGetSalesLeaderBoardMutation();
 
+  const filteredData = React.useMemo(() => {
+    return (
+      salesLeaderBoardRes.data?.data?.filter(
+        (salesPerson) => Number(salesPerson?.totalValue) > 0
+      ) || []
+    );
+  }, [salesLeaderBoardRes.isSuccess]);
+
   React.useEffect(() => {
     fetchSalesLeaderBoard({
       startDate: moment(dateRange.startDate).format('YYYY-MM-DD').toString(),
@@ -89,7 +97,7 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
         <View style={[globalStyles.gap16]}>
           <View
             style={[
-              salesLeaderBoardRes.data?.data?.length < 3
+              filteredData?.length < 3
                 ? globalStyles.flexRowAlCenterJcSpaceAr
                 : globalStyles.flexRowAlCenterJcSpaceBetn,
               globalStyles.gap24,
@@ -104,7 +112,7 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
                 shimmerStyle={{ marginVertical: 10, borderRadius: 12 }}
               />
             ) : (
-              salesLeaderBoardRes.data?.data?.slice(0, 3).map((data, index) => (
+              filteredData?.slice(0, 3).map((data, index) => (
                 <View
                   key={index}
                   style={[globalStyles.gap24, globalStyles.alCentJcCenter]}
