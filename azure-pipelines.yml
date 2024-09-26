@@ -36,6 +36,9 @@ steps:
       jdkSourceOption: 'PreInstalled'
     displayName: 'Install Java 17'
 
+  - script: npm install
+    displayName: 'Install dependencies'
+    
   - script: npm install -g nx
     displayName: 'Install nx globally'
 
