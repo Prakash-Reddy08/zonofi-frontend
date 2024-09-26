@@ -18,6 +18,7 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider/L
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { ThemeContext, colors } from '@zonofi/shared';
 import { COMMS_SVGS } from '../../../../assets';
+import moment from 'moment';
 
 const instructionsOptions = [
   {
@@ -106,7 +107,9 @@ interface AdditionalSettingsModalProps {
   onSendPriceList: () => void;
 }
 
-export const AdditionalSettingsModal: React.FC<AdditionalSettingsModalProps> = ({
+export const AdditionalSettingsModal: React.FC<
+  AdditionalSettingsModalProps
+> = ({
   isAdditionalSettingsModalOpen,
   setIsAdditionalSettingsModalOpen,
   notes,
@@ -296,11 +299,7 @@ export const AdditionalSettingsModal: React.FC<AdditionalSettingsModalProps> = (
               {isExpiryDateInputDaysOrDate === 'Date' && (
                 <LocalizationProvider dateAdapter={AdapterDayjs}>
                   <DatePicker
-                    // value={
-                    //   formDetails[drawerInput?.name]
-                    //     ? dayjs(formDetails[drawerInput?.name], 'DD/MM/YYYY')
-                    //     : null
-                    // }
+                    value={expiryDate ? moment(expiryDate, 'DD/MM/YYYY') : null}
                     format="DD/MM/YYYY"
                     sx={{
                       marginLeft: '0px',
@@ -317,6 +316,14 @@ export const AdditionalSettingsModal: React.FC<AdditionalSettingsModalProps> = (
                         borderLeftWidth: 0,
                         borderRadius: '0px 6px 6px 0px', // Set your desired border radius here
                       },
+                    }}
+                    onChange={(newValue) => {
+                      if (newValue && newValue.isValid()) {
+                        const formattedDate = newValue.format('DD/MM/YYYY');
+                        setExpiryDate(formattedDate);
+                      } else {
+                        setExpiryDate(null);
+                      }
                     }}
                     slotProps={{
                       textField: {

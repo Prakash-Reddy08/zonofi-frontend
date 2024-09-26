@@ -1,5 +1,6 @@
 import { getChannelPath, getChannelPathMetaData } from '@zonofi/comms-helpers';
 import {
+  ChannelTypeEnum,
   getAllFolders,
   getCurrentChannel,
   useAppSelector,
@@ -114,7 +115,9 @@ export const AddChannelMembersHeader: React.FC<
             marginBottom: 5,
           }}
         >
-          Add Customers to Channel
+          {channel?.channelSubType === ChannelTypeEnum.ISSUETHREAD
+            ? 'Add team members to Thread'
+            : 'Add Customers to Channel'}
         </div>
         <div style={{ display: 'flex', alignItems: 'center' }}>
           {renderPath()}
