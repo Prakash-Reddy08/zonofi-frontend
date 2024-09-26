@@ -189,7 +189,7 @@ export const useOrderByCfaReport = () => {
       },
       filterScreen: SiftScreenEnum.SUPPLY_TRACKER,
     });
-  }, []);
+  }, [startDate, endDate]);
 
   return {
     lastUpdatedAt,

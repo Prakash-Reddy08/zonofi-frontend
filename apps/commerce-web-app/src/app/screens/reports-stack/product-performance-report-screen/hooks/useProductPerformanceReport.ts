@@ -179,17 +179,6 @@ export const useProductPerformanceReport = () => {
     isDataLoading: productPerformanceReportAPIResponse?.isLoading,
   };
 
-  useEffect(() => {
-    productPerformanceReportFilterAPI({
-      body: {
-        startDate: moment(startDate).format('YYYY-MM-DD').toString(),
-        endDate: moment(endDate).format('YYYY-MM-DD').toString(),
-        sellerWorkspaceId: workspaceId,
-      },
-      filterScreen: SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS,
-    });
-  }, []);
-
   const footerData = {
     isFooter: true,
     sku: renderFooterContentItem(
@@ -265,6 +254,17 @@ export const useProductPerformanceReport = () => {
   };
 
   const tableData = reportsData?.length > 0 ? [...reportsData, footerData] : [];
+
+  useEffect(() => {
+    productPerformanceReportFilterAPI({
+      body: {
+        startDate: moment(startDate).format('YYYY-MM-DD').toString(),
+        endDate: moment(endDate).format('YYYY-MM-DD').toString(),
+        sellerWorkspaceId: workspaceId,
+      },
+      filterScreen: SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS,
+    });
+  }, [startDate, endDate]);
 
   return {
     lastUpdatedAt,

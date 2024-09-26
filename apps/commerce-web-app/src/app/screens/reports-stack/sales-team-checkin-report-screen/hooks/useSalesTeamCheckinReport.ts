@@ -41,8 +41,8 @@ export const useSalesTeamCheckinReport = () => {
     useSalesTeamCheckinReportFilterMutation();
 
   const appliedSiftFilters = useAppSelector(
-      getAppliedFiltersByScreen(SiftScreenEnum.SALES_TEAM_CHECKINS_REPORT)
-    );  
+    getAppliedFiltersByScreen(SiftScreenEnum.SALES_TEAM_CHECKINS_REPORT)
+  );
 
   const fetchReport = (type?: string) => {
     const customer = appliedSiftFilters?.customer;
@@ -54,8 +54,8 @@ export const useSalesTeamCheckinReport = () => {
       pageNo: pageNo,
       filters: [
         {
-          "customerIds": customer,
-      }
+          customerIds: customer,
+        },
       ],
       ...(type === 'search' || type === 'enter'
         ? { searchKey: searchText }
@@ -86,7 +86,7 @@ export const useSalesTeamCheckinReport = () => {
       },
       filterScreen: SiftScreenEnum.SALES_TEAM_CHECKINS_REPORT,
     });
-  }, []);
+  }, [startDate, endDate]);
 
   const {
     showSearchedResults,

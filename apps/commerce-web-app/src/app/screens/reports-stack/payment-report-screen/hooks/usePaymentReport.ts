@@ -87,7 +87,7 @@ export const usePaymentReport = () => {
       },
       filterScreen: SiftScreenEnum.PAYMENTS_REPORT,
     });
-  }, []);
+  }, [startDate, endDate]);
 
   const {
     showSearchedResults,
