@@ -60,11 +60,13 @@ export const CustomerFirmDetailsScreen: React.FC<
     { key: 'third', title: Strings.CFA_DIVISION },
   ];
 
-  const isValidCode = (str: string) => {
-    return /^[A-Z0-9]+$/.test(str);
-  };
   const isValidPhone = (str: string) => {
     return /^\d{13}$/.test(str);
+  };
+
+  const isValidData = (str: string) => {
+    const datePattern = /^(0[1-9]|[12][0-9]|3[01])\/(0[1-9]|1[0-2])\/\d{4}$/;
+    return datePattern.test(str);
   };
 
   const setErrorMessage = (key: string, msg: string) => {
@@ -264,6 +266,8 @@ export const CustomerFirmDetailsScreen: React.FC<
           workspaceId: workspaceId,
           body: newCustomer,
         });
+      } else {
+        dispatch(updateShowLoaderState({ resetAll: true }));
       }
     },
     [createCustomerAPI, getSellerCustomer, workspaceId]
@@ -285,11 +289,6 @@ export const CustomerFirmDetailsScreen: React.FC<
         Strings.CUSTOMER_DETAILCODE,
         FirmDetailsFieldErrors.CUSTOMER_CODE
       );
-    } else if (!isValidCode(newCustomer.customerDetails.distributorCode)) {
-      return setErrorMessage(
-        Strings.CUSTOMER_DETAILCODE,
-        FirmDetailsFieldErrors.CUSTOMER_INVALID_CODE
-      );
     } else if (isEmpty(newCustomer.phone)) {
       return setErrorMessage(
         Strings.COMPANY_PHONE1,
@@ -301,12 +300,12 @@ export const CustomerFirmDetailsScreen: React.FC<
         FirmDetailsFieldErrors.PHONE_INVALID
       );
     } else if (
-      !isEmpty(newCustomer.customerDetails.postalCode) &&
-      newCustomer.customerDetails.postalCode.length < 6
+      !isEmpty(newCustomer.customerDetails.dlExpiry) &&
+      !isValidData(newCustomer?.customerDetails?.dlExpiry as string)
     ) {
       return setErrorMessage(
-        Strings.POST_CODE,
-        FirmDetailsFieldErrors.POST_INVALID
+        Strings.DLEXPIRY,
+        FirmDetailsFieldErrors.DATE_INVALID
       );
     } else {
       return true;

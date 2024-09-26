@@ -268,7 +268,6 @@ export const AnimatedTextInput = forwardRef(
           <Text
             style={[
               globalStyles.ttHovesRegular12,
-              globalStyles.alignSelfCenter,
               displayErrorTop ? displayErrorTop : globalStyles.mT8,
               globalStyles.textAlignCenter,
               { color: colors['lightTheme'].red },

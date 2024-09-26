@@ -8,10 +8,15 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
+  dateValidation,
+  emailValidate,
   FirmSection,
   InputKeyboardType,
+  mobileNumberValidate,
+  nameLenValidation,
   Strings,
   SVGS,
+  valueRequired,
 } from '@zonofi/zono-app';
 import moment from 'moment';
 import { isEmpty } from 'lodash';
@@ -53,6 +58,17 @@ export const CustomerFirmDetailsView: React.FC<
   const [editfirmLicense, setEditfirmLicense] = useState(false);
   const showLoaderState = useAppSelector(getCustomerLoaderState);
 
+  const [errors, setErrors] = useState({
+    companyName: true,
+    spaceName: true,
+    customerCode: true,
+    companyEmail: true,
+    companyPhone1: true,
+    companyPhone2: true,
+    gstin: true,
+    dlExpiry: true,
+  });
+
   useEffect(() => {
     const firmData = {
       companyName: getSellerCustomer?.companyName || 'N.A.',
@@ -91,6 +107,7 @@ export const CustomerFirmDetailsView: React.FC<
       label: editfirmDetails ? `${Strings.FIRM_NAME} *` : Strings.FIRM_NAME,
       value: firmDetailsState?.companyName,
       field: Strings.COMPANY_NAME,
+      validationRules: [valueRequired, nameLenValidation],
     },
     {
       icon: <SVGS.FormCode />,
@@ -99,6 +116,7 @@ export const CustomerFirmDetailsView: React.FC<
         : Strings.CUSTOMER_NAME,
       value: firmDetailsState?.spaceName,
       field: Strings.CUSTOMER_NAME_LABEL,
+      validationRules: [valueRequired, nameLenValidation],
     },
     {
       icon: <SVGS.FormCode />,
@@ -107,6 +125,7 @@ export const CustomerFirmDetailsView: React.FC<
         : Strings.CUSTOMER_CODE,
       value: firmDetailsState?.customerCode,
       field: Strings.CUSTOMER_DETAILCODE,
+      validationRules: [valueRequired],
     },
     {
       icon: <SVGS.FirmMail />,
@@ -114,6 +133,7 @@ export const CustomerFirmDetailsView: React.FC<
       value: firmDetailsState?.companyEmail,
       field: Strings.COMPANY_EMAIL,
       keyboardType: InputKeyboardType.EMAIL,
+      validationRules: [emailValidate],
     },
     {
       icon: <SVGS.FirmCall />,
@@ -125,6 +145,7 @@ export const CustomerFirmDetailsView: React.FC<
       maxLength: 10,
       prefix: '+91',
       keyboardType: InputKeyboardType.PHONE,
+      validationRules: [valueRequired, mobileNumberValidate],
     },
     {
       label: `${Strings.PHONE_NUMBER} 2`,
@@ -133,6 +154,7 @@ export const CustomerFirmDetailsView: React.FC<
       maxLength: 10,
       prefix: '+91',
       keyboardType: InputKeyboardType.PHONE,
+      validationRules: [mobileNumberValidate],
     },
   ];
 
@@ -143,6 +165,7 @@ export const CustomerFirmDetailsView: React.FC<
       value: firmLicenseState?.gstin,
       field: Strings.GST_IN,
       maxLength: 16,
+      validationRules: [valueRequired],
     },
     {
       icon: <SVGS.FirmCST />,
@@ -160,6 +183,7 @@ export const CustomerFirmDetailsView: React.FC<
       label: Strings.LICENSE_DATE,
       value: firmLicenseState?.dlExpiry,
       field: Strings.DLEXPIRY,
+      validationRules: [dateValidation],
     },
   ];
 
@@ -221,6 +245,13 @@ export const CustomerFirmDetailsView: React.FC<
     onFirmSaveDetails?.({ ...firmDetailsState, ...firmLicenseState });
   };
 
+  const onValidateError = (isValid: boolean, key: string) => {
+    setErrors((prev) => ({
+      ...prev,
+      [key]: !isValid,
+    }));
+  };
+
   return (
     <View>
       <ScrollView
@@ -240,6 +271,8 @@ export const CustomerFirmDetailsView: React.FC<
             buttonTitle={section.buttonTitle}
             state={section.state}
             loading={section.loading}
+            onValidateError={onValidateError}
+            errors={errors}
           />
         ))}
       </ScrollView>

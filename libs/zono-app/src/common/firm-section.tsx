@@ -38,6 +38,8 @@ interface FirmSectionProps {
   loading?: boolean;
   statesList?: State[];
   requireDropdown?: boolean;
+  errors?: Record<string, any>;
+  onValidateError?: (isValid: boolean, key: string) => void;
 }
 
 export const FirmSection = ({
@@ -58,6 +60,8 @@ export const FirmSection = ({
   loading,
   statesList = [],
   requireDropdown = true,
+  errors,
+  onValidateError,
 }: FirmSectionProps) => {
   const inputRef = useRef<AnimatedTextInputRef>();
 
@@ -68,6 +72,8 @@ export const FirmSection = ({
   const fieldErrors = useAppSelector(getFieldError);
   const isUserAllowedToEditCustomer = useGetIsUserPermitted(['customer_write']);
 
+  // console.log('fieldErrors------------>21', fieldErrors);
+  console.log('errors------------>22', errors);
   return (
     <View>
       <Text
@@ -219,6 +225,11 @@ export const FirmSection = ({
                           dispatch(clearErrorMessage(option?.field));
                         }
                       }}
+                      onValidate={(isValid) => {
+                        if (isValid === errors[option.field]) {
+                          onValidateError(isValid, option.field);
+                        }
+                      }}
                       maxLength={option.maxLength || undefined}
                       containerStyle={[globalStyles.width100]}
                       keyboardType={
@@ -231,6 +242,16 @@ export const FirmSection = ({
                       prefixTextStyle={[
                         globalStyles.ttHovesMedium16,
                         { color: colors['lightTheme'].textPrimary },
+                      ]}
+                      validationRules={option.validationRules}
+                      displayError={true}
+                      errorTextStyle={[
+                        globalStyles.ttHovesMedium14,
+                        globalStyles.textAlignLeft,
+                        {
+                          color: colors['lightTheme'].danger,
+                          marginBottom: -5,
+                        },
                       ]}
                     />
                   )}
