@@ -76,11 +76,7 @@ const initialState: FiltersState = {
       endDate: new Date(moment().format()),
     },
   },
-  sift: {
-    [SiftScreenEnum.APPLIED_FILTERS]: {},
-    [SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS]: undefined,
-    [SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS]: undefined,
-  },
+  sift: {},
   recentSearches: {
     products: [],
     schemes: [],
@@ -239,45 +235,13 @@ export const filtersSlice = createSlice({
     updateAppliedFilters(state) {
       state.appliedFilters = state.filters;
     },
-
-    updateAppliedFiltersByScreenAndValue(
-      state,
-      action: PayloadAction<{ screen: SiftScreenEnum; value: any }>
-    ) {
-      state.sift[SiftScreenEnum.APPLIED_FILTERS][action?.payload?.screen] =
-        action?.payload?.value;
-    },
-    clearAppliedFiltersByScreen(
-      state,
-      action: PayloadAction<{ screen: SiftScreenEnum }>
-    ) {
-      state.sift[SiftScreenEnum.APPLIED_FILTERS][action?.payload?.screen] =
-        undefined;
-    },
     updateAppliedFiltersByScreen(
       state,
       action: PayloadAction<{ screen: SiftScreenEnum }>
     ) {
-      const screenFilters = state.sift?.[action?.payload?.screen];
-      if (screenFilters) {
-        const appliedFilters = Object.entries(screenFilters).reduce(
-          (acc, [key, value]) => {
-            if (Array.isArray(value)) {
-              const selectedItems = value
-                .filter((item) => item.selected)
-                .map((item) => item.id);
-              if (selectedItems.length > 0) {
-                acc[key] = selectedItems;
-              }
-            }
-            return acc;
-          },
-          {} as Record<string, string[]>
-        );
-
-        state.sift[SiftScreenEnum.APPLIED_FILTERS][action?.payload?.screen] =
-          appliedFilters;
-      }
+      console.log('action: ', action);
+      console.log('state.sift: ', state.sift?.[action?.payload?.screen]);
+      siftUrlWriter(state.sift, action?.payload?.screen);
     },
     clearAppliedFilter(state, action: PayloadAction<undefined | SortField>) {
       state.appliedFilters = {
@@ -433,30 +397,9 @@ export const filtersSlice = createSlice({
       };
     },
 
-    updateSiftByScreen(
-      state,
-      action: PayloadAction<{ screen: keyof Sift; filters: any }>
-    ) {
+    updateSiftByScreen(state, action: PayloadAction<any>) {
       state.sift = {
-        ...state.sift,
         [action.payload.screen]: action.payload.filters,
-      };
-    },
-    updateIndividualSiftByKeyAndScreen(
-      state,
-      action: PayloadAction<{
-        value: InputItem[];
-        key: string;
-        screen: SiftScreenEnum;
-      }>
-    ) {
-      const currentSiftValue = state.sift[action.payload.screen];
-      if (currentSiftValue) {
-        currentSiftValue[action.payload.key] = action.payload.value;
-      }
-      state.sift = {
-        ...state.sift,
-        [action.payload.screen]: currentSiftValue,
       };
     },
   },
@@ -491,9 +434,6 @@ export const {
   updateEpochTimeWithScreen,
   updateSiftByScreen,
   updateAppliedFiltersByScreen,
-  updateIndividualSiftByKeyAndScreen,
-  updateAppliedFiltersByScreenAndValue,
-  clearAppliedFiltersByScreen,
 } = filtersSlice.actions;
 
 export const getFiltersSliceState = (rootState: RootState): FiltersState =>
@@ -555,16 +495,8 @@ export const getEpochRangeWithScreen = (screen: EpochScreenType) => {
   );
 };
 
-export const getSiftByScreen = (screen?: SiftScreenEnum | undefined) => {
+export const getSiftByScreen = (screen?: SiftScreenEnum) => {
   return createSelector(getFiltersSliceState, (state) =>
     screen ? state?.sift?.[screen] : undefined
-  );
-};
-
-
-export const getAppliedFiltersByScreen = (screen: SiftScreenEnum) => {
-  return createSelector(
-    getFiltersSliceState,
-    (state) => state?.sift[SiftScreenEnum.APPLIED_FILTERS][screen]
   );
 };

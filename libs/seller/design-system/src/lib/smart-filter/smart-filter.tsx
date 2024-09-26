@@ -22,8 +22,6 @@ import {
   ArithmeticOperatorInputOptions,
   SiftScreenEnum,
   getSiftByScreen,
-  updateAppliedFiltersByScreen,
-  updateIndividualSiftByKeyAndScreen,
 } from '@zonofi/seller-rtk-store';
 import { CustomSvg, ThemeContext, textInputValidate } from '@zonofi/shared';
 import { SmartFilterAccordion } from '../smart-filter-accordian/smart-filter-accordian';
@@ -732,10 +730,9 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                       setListKey(Math.random());
                     }
                     dispatch(
-                      updateIndividualSiftByKeyAndScreen({
+                      updateListInputItem({
                         value: newValue,
                         key: key,
-                        screen: SiftScreenType,
                       })
                     );
                   }}
