@@ -1,12 +1,13 @@
 import React, { useEffect } from 'react';
-import { dispatch, useAppSelector } from '../root';
 import { Location, NavigateFunction } from 'react-router-dom';
 import { PRINCIPAL_COMMERCE_APP_ROUTES } from '@zonofi/shared';
 import {
+  dispatch,
   getAppliedFiltersByScreen,
   SiftScreenEnum,
   updateAppliedFiltersByScreenAndValue,
-} from '../filter';
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 export const routeSiftMap = {
   [PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_PERFORMACE_REPORTS]:
