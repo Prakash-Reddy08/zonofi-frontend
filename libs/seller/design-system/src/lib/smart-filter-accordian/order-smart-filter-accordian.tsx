@@ -4,6 +4,8 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { List } from 'react-native-paper';
 import { ThemeContext, colors } from '@zonofi/shared';
 import './order-smart-filter-accordian.scss'
+import { Accordion, AccordionSummary, AccordionDetails } from '@mui/material';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
 interface AccordionProps {
     list: {
@@ -74,7 +76,7 @@ export const OrderSmartFilterAccordion: React.FC<AccordionProps> = ({ list }) =>
                                 </div>
                             </div>
                         )}
-                        {item.type === 'listinput' && (
+                        {/* {item.type === 'listinput' && (
                             <List.AccordionGroup
                                 expandedId={expandedId}
                                 onAccordionPress={(id) =>
@@ -147,7 +149,101 @@ export const OrderSmartFilterAccordion: React.FC<AccordionProps> = ({ list }) =>
                                     </List.Accordion>
                                 </ScrollView>
                             </List.AccordionGroup>
-                        )}
+                        )} */}
+
+                        {item.type === 'listinput' && (
+                            <Accordion
+                                expanded={expandedId === index.toString()}
+                                onChange={() =>
+                                    setExpandedId(
+                                        expandedId === index.toString() ? '' : index.toString()
+                                    )
+                                }
+                                sx={{
+                                    margin: '0 8px', // Remove margin
+                                    boxShadow: 'none',
+                                    '&.Mui-expanded': {
+                                        margin: '0 8px', // Remove margin when expanded
+                                        boxShadow: 'none',
+                                    },
+                                }}
+                                style={{
+                                    backgroundColor:
+                                        expandedId === index.toString()
+                                            ? theme.enableEdit
+                                                ? 'rgb(52, 53, 62)'
+                                                : theme.primary
+                                            : theme.filter.header,
+                                }}
+                            >
+                                <AccordionSummary
+                                    sx={{
+                                        margin: 0,
+                                        padding: 0,
+                                        minHeight: 'unset', // Prevent default minimum height
+                                        '&.Mui-expanded': {
+                                            minHeight: 'unset', // Remove height when expanded
+                                        },
+                                        '.MuiAccordionSummary-content': {
+                                            marginTop: '8px',
+                                            marginBottom: '8px',
+                                            padding: 0,
+                                            '&.Mui-expanded': {
+                                                marginTop: '8px',
+                                                marginBottom: '8px',
+                                                padding: 0, // Remove padding when expanded
+                                            },
+                                        },
+                                    }}
+                                // expandIcon={
+                                //     expandedId === index.toString() ? (
+                                //         <FaCaretUp color="gray" size={18} />
+                                //     ) : (
+                                //         <FaCaretDown color="gray" size={18} />
+                                //     )
+                                // }
+                                >
+                                    <div
+                                        style={{
+                                            display: 'flex',
+                                            flexDirection: 'row',
+                                            width: '100%',
+                                            alignItems: 'center',
+                                        }}
+                                    >
+                                        {item.icon}
+                                        <span
+                                            style={{
+                                                fontFamily: theme.fontConfig.bold.fontFamily,
+                                                color: expandedId === index.toString()
+                                                    ? theme.filter.highlight
+                                                    : theme.text.primary,
+                                                width: '100%',
+                                                fontSize: 14,
+                                            }}
+                                        >
+                                            {item.title === 'status ' ? 'Status' : item.title}
+                                        </span>
+                                    </div>
+                                </AccordionSummary>
+
+                                <AccordionDetails
+                                    sx={{
+                                        padding: 0, // Remove padding
+                                        margin: 0, // Remove margin
+                                        backgroundColor:
+                                            expandedId === index.toString() && theme.enableEdit
+                                                ? 'rgb(52, 53, 62)'
+                                                : theme.primary,
+                                    }}
+                                >
+                                    <div style={{ padding: '0 8px 8px' }}>
+                                        {item.contents}
+                                    </div>
+                                </AccordionDetails>
+                            </Accordion>
+                        )
+                        }
                     </React.Fragment>
                 ))}
             </div>

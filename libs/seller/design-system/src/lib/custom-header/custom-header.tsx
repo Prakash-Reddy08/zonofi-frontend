@@ -362,7 +362,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             salesPage={filter.sales}
             baseColor={iconViewColor}
             iconSize={iconSize}
-            SiftScreenType={SiftScreenType}
+          // SiftScreenType={SiftScreenType}
           />
         </View>
       ) : null,
