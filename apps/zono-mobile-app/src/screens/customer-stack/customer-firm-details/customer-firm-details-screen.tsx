@@ -50,6 +50,10 @@ export const CustomerFirmDetailsScreen: React.FC<
   const headerTransparentOnScroll = new RNAnimated.Value(0);
   const customerCFAsSelectionModalRef = React.useRef<BottomSheetModal>(null);
 
+  const isUserAllowedToEditCustomer = useGetIsUserPermitted(['customer_write']);
+  //@ts-ignore
+  const initialPage = route?.params?.initialPage || 0;
+
   const firmList = [
     { key: 'first', title: Strings.DETAILS },
     { key: 'second', title: Strings.ADDRESS },
@@ -71,19 +75,17 @@ export const CustomerFirmDetailsScreen: React.FC<
   const channel = getCurrentChannel(store.getState());
   const workspaceId = useAppSelector(getWorkspaceId);
   const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
-  const { customerId, customerInfo } = channel || {};
+  const { customerId } = channel || {};
 
   const [createCustomerAPI, createCustomerAPIResponse] =
     useCreateCustomerMutation();
   const [getCustomerDetails] = useLazySearchCustomerQuery();
   const [divisionsAPI] = useLazyGetDivisionsQuery();
 
-  const isUserAllowedToEditCustomer = useGetIsUserPermitted(['customer_write']);
-  //@ts-ignore
-  const initialPage = route?.params?.initialPage || 0;
   const { cfa = [] } = getSellerCustomer ?? {};
 
   useEffect(() => {
+    getCustomerDetailsApi();
     divisionsAPI({
       workspaceId,
     });
@@ -100,7 +102,7 @@ export const CustomerFirmDetailsScreen: React.FC<
         })
       );
     }
-  }, [cfa, getSellerCustomer]);
+  }, [cfa]);
 
   const getCustomerDetailsApi = () => {
     getCustomerDetails({
@@ -115,8 +117,6 @@ export const CustomerFirmDetailsScreen: React.FC<
         dispatch(updateSellerCustomerDetails(data));
       });
   };
-
-  useEffect(() => getCustomerDetailsApi(), []);
 
   useEffect(() => {
     if (createCustomerAPIResponse.isSuccess && createCustomerAPIResponse.data) {

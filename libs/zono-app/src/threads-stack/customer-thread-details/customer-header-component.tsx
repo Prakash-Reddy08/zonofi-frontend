@@ -63,7 +63,6 @@ export const CustomerHeaderComponent: React.FC = () => {
 
         <View style={[globalStyles.flexRowAlCenter]}>
           <CartCountButton onCartPress={onCartPress} />
-
           <TouchableOpacity
             activeOpacity={0.7}
             onPress={onCallPress}
