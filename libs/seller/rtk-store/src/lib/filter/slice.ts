@@ -566,3 +566,4 @@ export const getAppliedFiltersByScreen = (screen: SiftScreenEnum) => {
     (state) => state?.sift[SiftScreenEnum.APPLIED_FILTERS][screen]
   );
 };
+

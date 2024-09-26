@@ -1,5 +1,6 @@
 import { SuccessModal } from '@zonofi/commerce-common';
 import {
+  AppliedSiftFilterView,
   AppliedSmartFilterView,
   CustomHeader,
   Toast,
@@ -32,6 +33,7 @@ import {
 import React, { useContext } from 'react';
 import './customer-performance-report-screen.scss';
 import { useCustomerPerformanceReport } from './hooks/useCustomerPerformanceReport';
+import { useLocation } from 'react-router-dom';
 
 export const CustomerPerformanceReportScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -67,7 +69,7 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
     reportData,
     tableData,
   } = useCustomerPerformanceReport();
-
+  const location = useLocation();
   return (
     <ReportsBaseLayout>
       <ReportHeader
@@ -125,7 +127,9 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
             SiftScreenType={SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS}
           />
         </div>
-        <AppliedSmartFilterView
+        <AppliedSiftFilterView
+          location={location}
+          isSift={true}
           extraJSXElements={{
             left: [
               <div

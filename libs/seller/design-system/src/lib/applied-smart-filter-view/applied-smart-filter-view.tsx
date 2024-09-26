@@ -28,6 +28,7 @@ interface DropDown {
 }
 
 interface AppliedSmartFilterViewProps {
+  isSift?: boolean;
   extraJSXElements?: {
     left?: React.JSX.Element[];
     right?: React.JSX.Element[];
@@ -35,6 +36,7 @@ interface AppliedSmartFilterViewProps {
 }
 
 export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
+  isSift,
   extraJSXElements,
 }) => {
   const filterInputs = useAppSelector(getAppliedFilters);
