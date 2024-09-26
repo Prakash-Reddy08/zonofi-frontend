@@ -103,7 +103,7 @@ export const ConversationScreen: React.FC<
         id: channel?.customerId || '',
         name: channel?.channelName,
         physicalAddress: JSON.parse(
-          channel?.customerInfo?.physicalAddress || ''
+          channel?.customerInfo?.physicalAddress || '{}'
         ),
       })
     );

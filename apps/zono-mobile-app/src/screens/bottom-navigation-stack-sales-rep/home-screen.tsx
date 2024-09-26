@@ -31,6 +31,7 @@ import {
   storeDataInAsyncStorage,
   useGetHeaderText,
   useMemberInvite,
+  usePackPressExitApp,
 } from '@zonofi/zono-app';
 import { isEmpty } from 'lodash';
 import moment from 'moment';
@@ -78,6 +79,9 @@ export const SalesRepHomeScreen: React.FC<
     startDate: moment().subtract(7, 'days').toString(),
     endDate: moment().endOf('day').toString(),
   });
+
+  // backpress to exit app
+  usePackPressExitApp();
 
   const onDismiss = React.useCallback(() => {
     setOpenDateRange(false);

@@ -58,6 +58,14 @@ export const SalesLeaderboardScreen: React.FC<
     endDate: moment().endOf('day').toString(),
   });
 
+  const filteredData = React.useMemo(() => {
+    return (
+      salesLeaderBoardRes.data?.data?.filter(
+        (salesPerson) => Number(salesPerson?.totalValue) > 0
+      ) || []
+    );
+  }, [salesLeaderBoardRes.isSuccess]);
+
   const subHeaderText = React.useMemo(
     () =>
       loggedInUser === InviteUserType.SALES_LOWER
@@ -156,7 +164,7 @@ export const SalesLeaderboardScreen: React.FC<
           />
         </View>
       )}
-      {!!salesLeaderBoardRes.data?.data?.length && (
+      {!!filteredData.length && (
         <View
           style={[
             globalStyles.p16,
@@ -177,7 +185,7 @@ export const SalesLeaderboardScreen: React.FC<
           ).format('MMM DD, YYYY')}`}</Text>
           <View
             style={[
-              salesLeaderBoardRes.data?.data?.length < 3
+              filteredData?.length < 3
                 ? globalStyles.flexRowAlCenterJcCenter
                 : globalStyles.flexRowAlCenterJcSpaceBetn,
               globalStyles.gap24,
@@ -185,7 +193,7 @@ export const SalesLeaderboardScreen: React.FC<
               globalStyles.pV12,
             ]}
           >
-            {salesLeaderBoardRes.data?.data?.slice(0, 3).map((data, index) => (
+            {filteredData?.slice(0, 3).map((data, index) => (
               <View
                 key={index}
                 style={[globalStyles.gap24, globalStyles.alCentJcCenter]}
@@ -275,7 +283,7 @@ export const SalesLeaderboardScreen: React.FC<
 interface Theader {
   headers: string[];
 }
-const getFlexStyle = (index) => {
+const getFlexStyle = (index: number) => {
   if (index === 0) return globalStyles.flex30Percent;
   return globalStyles.flex50Percent;
 };
@@ -306,7 +314,7 @@ interface TView {
 }
 
 const TView: React.FC<TView> = ({ values, isShowDivider }) => {
-  const getCell = (index, value) => {
+  const getCell = (index: number, value: string) => {
     if (index === 0) return <StarView value={Number(value)} />;
     if (index === 1)
       return (
