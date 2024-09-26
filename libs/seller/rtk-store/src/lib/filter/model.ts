@@ -178,19 +178,13 @@ export interface Epoch {
   };
 }
 
+export interface Sift {
+  [key: string]: {
+    [key: string]: any;
+  };
+}
+
 export enum SiftScreenEnum {
-  APPLIED_FILTERS = 'APPLIED_FILTERS',
   PRODUCT_PERFORMANCE_REPORTS = 'PRODUCT_PERFORMANCE_REPORTS',
   CUSTOMER_PERFORMANCE_REPORTS = 'CUSTOMER_PERFORMANCE_REPORTS',
 }
-
-type SiftScreenValueType = {
-  [key: string]: any;
-};
-
-export type Sift = {
-  [K in SiftScreenEnum]: SiftScreenValueType | undefined;
-} & {
-  [SiftScreenEnum.APPLIED_FILTERS]: SiftScreenValueType;
-};
-

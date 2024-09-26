@@ -1,11 +1,10 @@
 import { Button, MenuItem, Popover, Select } from '@mui/material';
+import { DiscountType } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import * as React from 'react';
 
 import { PopupActions } from 'reactjs-popup/dist/types';
 import { ThemeContext } from '../contexts/ThemeContext';
-
-type DiscountType = 'percent' | 'direct';
 
 interface HandleDiscountPayload {
   discount: number;
