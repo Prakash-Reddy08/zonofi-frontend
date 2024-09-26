@@ -132,7 +132,7 @@ export const communicationApi = Api.injectEndpoints({
               sellerWorkspaceId: request.sellerWorkspaceId,
             })
           );
-          if (request?.showToast) {
+          if (request?.showToast && !isWeb()) {
             dispatch(
               showToast({
                 message: `${
