@@ -11,6 +11,7 @@ import {
   CustomerLockCompoenent,
   CustomerMmeberListComponent,
   InviteUserType,
+  Toast,
 } from '@zonofi/zono-app';
 import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 
@@ -31,7 +32,8 @@ export const CustomerDetailsScreen: React.FC<
       >
         {/* HeaderComponent */}
         <CustomerHeaderComponent />
-
+        <Toast position="bottom" />
+        
         {/* Body Component */}
         <ScrollView
           contentContainerStyle={[globalStyles.pB50]}

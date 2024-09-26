@@ -1,13 +1,21 @@
 import React, { useState } from 'react';
-import { getCurrentChannel, store } from '@zonofi/seller-rtk-store';
+import {
+  ErrorVariants,
+  dispatch,
+  showToast,
+} from '@zonofi/seller-rtk-store';
+import Clipboard from '@react-native-clipboard/clipboard';
 import { createCustomerMemberList } from '../get-member-customer';
 import { generateCustomerMemeberDetails } from '../get-all-customer-member-details';
 import { ThreadDetailSection } from '../thread-detail-section';
 import { Strings } from '../../constants';
 import { isEmpty } from 'lodash';
+import { getConfigValue } from '@zonofi/common';
+import { useChannelDetails } from '../useChannelDetails';
 
 export const CustomerMmeberListComponent: React.FC = () => {
-  const channel = getCurrentChannel(store.getState());
+  const { channel, workSpaceId } = useChannelDetails();
+
   const [showAll, setShowAll] = useState(false);
 
   const {
@@ -81,7 +89,21 @@ export const CustomerMmeberListComponent: React.FC = () => {
     : [];
 
   const onAddMembers = () => {};
-  const onInviteMembers = () => {};
+  const onInviteMembers = () => {
+    Clipboard.setString(
+      `${getConfigValue(
+        'API_ENDPOINT'
+      )}channels/invite?channelId=${channelId}&principalWorkspaceId=${workSpaceId}`
+    );
+    dispatch(
+      showToast({
+        message: 'Copied',
+        type: ErrorVariants.SUCCESS,
+        canDisplay: true,
+        responseStatus: 'Success',
+      })
+    );
+  };
 
   const AllCustomerMemberList = generateCustomerMemeberDetails({
     channelRole: channelRole ?? '',
