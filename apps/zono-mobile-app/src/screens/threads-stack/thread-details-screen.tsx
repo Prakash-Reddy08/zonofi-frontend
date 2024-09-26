@@ -525,7 +525,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     changeMemberCustomerRole(updatedPayload);
   };
 
-  // ----- Change  Member Issue Role roles functionality -----
+  // ----- Change  Member Issue role functionality -----
   const handleIssueThreadRole = (type: IssueRole, id: string, role: string) => {
     const payload = {
       channelId: channelId,
