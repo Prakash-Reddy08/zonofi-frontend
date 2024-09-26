@@ -183,10 +183,6 @@ export const ChannelDetailsMembersTable: React.FC<
     }
   };
 
-  const memberAssigned = useMemo(() => {
-    return teamMembers?.find((i) => i?.issueRole === IssueRole.ASSIGNED);
-  }, [teamMembers]);
-
   const data = () => {
     if (type === 'customer') {
       if (customers) {
@@ -235,50 +231,57 @@ export const ChannelDetailsMembersTable: React.FC<
             city: item?.cityName || '-',
             state: item?.stateName,
             role: item.role === 'ADMIN' ? 'Admin' : 'Member',
-            roleInThread: 
-            // (
-            //   <AntSwitch
-            //     value={item?.issueRole === IssueRole.ASSIGNED}
-            //     onChange={(e) => {
-            //       if (e.target.checked) {
-            //         assignMemberToChannel(item?.inviteId);
-            //       } else {
-            //         unassignMemberToChannel(item?.inviteId);
-            //       }
-            //     }}
-            //     inputProps={{ 'aria-label': 'ant design' }}
-            //     disabled={updateChannelMemberRoleResponse?.isLoading}
-            //   />
-            // ),
-            item?.issueRole === IssueRole.ASSIGNED ? (
-              <span
-                className="comms-font-size-regular"
-                style={{
-                  ...theme.fontConfig.semiBold,
-                  cursor: 'pointer',
-                  textDecorationLine: 'underline',
-                  color: '#ff8e8e',
-                }}
-                onClick={() => unassignMemberToChannel(item?.inviteId)}
-              >
-                Unassign
-              </span>
-            ) : (
-              <span
-                className="comms-font-size-regular"
-                style={{
-                  ...theme.fontConfig.semiBold,
-                  cursor: 'pointer',
-                  textDecorationLine: 'underline',
-                  color: memberAssigned ? '#828282' : '#6bbe4d',
-                }}
-                onClick={() =>
-                  !memberAssigned && assignMemberToChannel(item?.inviteId)
-                }
-              >
-                Assign
-              </span>
-            ),
+            roleInThread:
+              updateChannelMemberRoleResponse?.isLoading &&
+              updateChannelMemberRoleResponse?.originalArgs?.members?.[0]
+                ?.id === item?.inviteId ? (
+                <span
+                  style={{ ...theme.fontConfig.regular }}
+                  className="comms-font-size-regular"
+                >
+                  Please wait...
+                </span>
+              ) : // (
+              //   <AntSwitch
+              //     value={item?.issueRole === IssueRole.ASSIGNED}
+              //     onChange={(e) => {
+              //       if (e.target.checked) {
+              //         assignMemberToChannel(item?.inviteId);
+              //       } else {
+              //         unassignMemberToChannel(item?.inviteId);
+              //       }
+              //     }}
+              //     inputProps={{ 'aria-label': 'ant design' }}
+              //     disabled={updateChannelMemberRoleResponse?.isLoading}
+              //   />
+              // ),
+              item?.issueRole === IssueRole.ASSIGNED ? (
+                <span
+                  className="comms-font-size-regular"
+                  style={{
+                    ...theme.fontConfig.semiBold,
+                    cursor: 'pointer',
+                    textDecorationLine: 'underline',
+                    color: '#ff8e8e',
+                  }}
+                  onClick={() => unassignMemberToChannel(item?.inviteId)}
+                >
+                  Unassign
+                </span>
+              ) : (
+                <span
+                  className="comms-font-size-regular"
+                  style={{
+                    ...theme.fontConfig.semiBold,
+                    cursor: 'pointer',
+                    textDecorationLine: 'underline',
+                    color: '#6bbe4d',
+                  }}
+                  onClick={() => assignMemberToChannel(item?.inviteId)}
+                >
+                  Assign
+                </span>
+              ),
             action:
               channel?.channelRole === 'ADMIN' ||
               channel?.channelRole === 'CUSTOMERADMIN' ? (
