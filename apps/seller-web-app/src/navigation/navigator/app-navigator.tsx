@@ -58,6 +58,7 @@ import settingsRoutes from './routes-split/settingsRoutes';
 import miscSellerAppRoutes from './routes-split/miscSellerAppRoutes';
 import { PushNotificationPopUp } from '@zonofi/seller-design-system';
 import { usePubNub } from 'pubnub-react';
+import { useApplySiftFromReduxStore } from '../../helpers/apply-sift-from-redux-store';
 import { usePubnubListener } from '@zonofi/chats-common';
 import { useGetUnreadMessageCount } from '@zonofi/chats-common';
 
@@ -84,6 +85,8 @@ const AppNavigator: React.FC = () => {
   const { unreadMessages } = useGetUnreadMessageCount(
     selectedPrincipalAccount?.principalWorkspaceId || workspaceId || ''
   );
+
+  useApplySiftFromReduxStore(location, navigate);
 
   const permissions = (permissions: string[], element: React.FC) => {
     const hasPermission =
@@ -410,19 +413,6 @@ const AppNavigator: React.FC = () => {
               />
             </>
           )}
-
-          {/* {zonoMoneyRoutes.map((route) => (
-            <Route
-              key={route.value[0]}
-              path={getZonoMoneyRoute(route.value[0], route.value[1])}
-              element={
-                <BaseLayout
-                  header={true}
-                  component={permissions(route.permissions, route.element)}
-                />
-              }
-            />
-          ))} */}
           <Route path="*" element={<PageNotFoundLayout />} />
         </Routes>
       )}
