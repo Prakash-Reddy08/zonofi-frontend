@@ -157,7 +157,10 @@ export const SalesMetricsCard: React.FC<Props> = ({ dateRange, isRefetch }) => {
               {data.icon}
               <Text
                 numberOfLines={2}
-                style={[globalStyles.ttHovesMedium14, { color: '#8590A2' }]}
+                style={[
+                  globalStyles.ttHovesMedium12,
+                  { color: colors['lightTheme'].textPrimaryGrey },
+                ]}
               >
                 {data.label}
               </Text>
