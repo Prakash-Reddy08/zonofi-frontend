@@ -1,10 +1,12 @@
 import {
   EpochScreenType,
+  SiftScreenEnum,
   getConfigByTableKey,
   getEpochRangeWithScreen,
   getSearchKey,
   getWorkspaceId,
   useAppSelector,
+  useCustomerPerformanceReportFilterMutation,
   useTopCustomersByOrderValueMutation,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -12,8 +14,12 @@ import {
   useReportCore,
 } from '@zonofi/commerce-reports-stack';
 import moment from 'moment';
+import { ThemeContext, renderFooterContentItem } from '@zonofi/shared';
+import { getFormattedAmount } from '@zonofi/common';
+import React, { useContext, useEffect } from 'react';
 
 export const useCustomerPerformanceReport = () => {
+  const { theme } = useContext(ThemeContext);
   const { startDate, endDate } = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.REPORT)
   );
@@ -33,6 +39,11 @@ export const useCustomerPerformanceReport = () => {
     customerPerformanceReportEnterAPI,
     customerPerformanceReportEnterAPIResponse,
   ] = useTopCustomersByOrderValueMutation();
+
+  const [
+    customerPerformanceReportFilterAPI,
+    customerPerformanceReportFilterAPIResponse,
+  ] = useCustomerPerformanceReportFilterMutation();
 
   const fetchReport = (type?: string) => {
     const fetchApi =
@@ -89,7 +100,7 @@ export const useCustomerPerformanceReport = () => {
     reportsData: customerPerformanceReportAPIResponse?.data?.data,
   };
 
-  const tableData = showSearchedResults
+  const reportsData = showSearchedResults
     ? reportData?.reportEnterData
     : reportData?.reportsData;
 
@@ -99,6 +110,17 @@ export const useCustomerPerformanceReport = () => {
     }
     return 0;
   };
+  
+
+  const renderEmptyFooterItem = () => renderFooterContentItem(
+    {
+      title: '',
+      value: '',
+    },
+    theme,
+    false,
+    -30
+  )
 
   const summaryData = [
     {
@@ -178,6 +200,121 @@ export const useCustomerPerformanceReport = () => {
     isEnterLoading: customerPerformanceReportEnterAPIResponse?.isLoading,
     isDataLoading: customerPerformanceReportAPIResponse?.isLoading,
   };
+
+  const footerData = {
+    isFooter: true,
+    customerName: renderEmptyFooterItem(),
+    totalValue: renderFooterContentItem(
+      {
+        title: 'Total Order Value',
+        value: getFormattedAmount(
+          customerPerformanceReportAPIResponse?.data?.totalOrderValue
+            ? Number(
+                customerPerformanceReportAPIResponse?.data?.totalOrderValue
+              ) / 100
+            : 0
+        ),
+      },
+      theme,
+      false,
+      -30
+    ),
+    totalOrders: renderFooterContentItem(
+      {
+        title: 'Total Orders',
+        value:
+          customerPerformanceReportAPIResponse?.data?.totalNumberOfOrders ?? 0,
+      },
+      theme,
+      false,
+      -30
+    ),
+    companyName: renderEmptyFooterItem(),
+    totalInvoices: renderFooterContentItem(
+      {
+        title: 'Total Invoices',
+        value:
+          customerPerformanceReportAPIResponse?.data?.totalNumberOfInvoices ??
+          0,
+      },
+      theme,
+      false,
+      -30
+    ),
+    totalInvoicesValue: renderFooterContentItem(
+      {
+        title: 'Total Invoices Value',
+        value: getFormattedAmount(
+          customerPerformanceReportAPIResponse?.data?.totalInvoiceValue
+            ? Number(
+                customerPerformanceReportAPIResponse?.data?.totalInvoiceValue
+              ) / 100
+            : 0
+        ),
+      },
+      theme,
+      false,
+      -30
+    ),
+    totalPendingInvoices: renderFooterContentItem(
+      {
+        title: 'Total Pending Invoices',
+        value:
+          customerPerformanceReportAPIResponse?.data?.totalPendingInvoices ?? 0,
+      },
+      theme,
+      false,
+      -30
+    ),
+
+    totalPendingInvoicesValue: renderFooterContentItem(
+      {
+        title: 'Total Pending Invoices Value',
+        value: getFormattedAmount(
+          customerPerformanceReportAPIResponse?.data?.totalPendingInvoicesValue
+            ? Number(
+                customerPerformanceReportAPIResponse?.data
+                  ?.totalPendingInvoicesValue
+              ) / 100
+            : 0
+        ),
+      },
+      theme,
+      true,
+      -60
+    ),
+    outstandingAmount: renderFooterContentItem(
+      {
+        title: 'Total Outstanding',
+        value: getFormattedAmount(
+          customerPerformanceReportAPIResponse?.data?.totalOutStanding
+            ? Number(
+                customerPerformanceReportAPIResponse?.data?.totalOutStanding
+              ) / 100
+            : 0
+        ),
+      },
+      theme,
+      false,
+      -30
+    ),
+    state: renderEmptyFooterItem(),
+    district: renderEmptyFooterItem(),
+    pincode: renderEmptyFooterItem(),
+  };
+
+  const tableData = reportsData?.length > 0 ? [...reportsData, footerData] : [];
+
+  useEffect(() => {
+    customerPerformanceReportFilterAPI({
+      body: {
+        startDate: moment(startDate).format('YYYY-MM-DD').toString(),
+        endDate: moment(endDate).format('YYYY-MM-DD').toString(),
+        sellerWorkspaceId: workspaceId,
+      },
+      filterScreen: SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS,
+    });
+  }, []);
 
   return {
     lastUpdatedAt,

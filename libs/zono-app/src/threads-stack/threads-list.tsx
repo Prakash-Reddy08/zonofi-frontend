@@ -1,22 +1,49 @@
 import React from 'react';
 import { FlashList } from '@shopify/flash-list/src';
-import { ChannelDetails } from '@zonofi/seller-rtk-store';
-import { RefreshControl } from 'react-native';
+import { ChannelDetails, ChannelTypeEnum } from '@zonofi/seller-rtk-store';
+import { RefreshControl, View } from 'react-native';
 import { Divider } from 'react-native-paper';
 import { colors, globalStyles } from '../styles';
 import { ThreadItem } from './thread-item';
-import { EmptyStateView } from '../common';
+import { EmptyStateView, Text } from '../common';
 import { SVGS } from '../assets';
+import { Strings } from '../constants';
+import { ClosedThreadActionHeader } from './closed-thread-action-header';
 
 interface ThreadsListProps {
   threads: ChannelDetails[];
+  type: ChannelTypeEnum;
+  closedIssueThreadsCount: number;
+  onNavigateClosedThreads: () => void;
 }
 
-export const ThreadsList: React.FC<ThreadsListProps> = ({ threads }) => {
+export const ThreadsList: React.FC<ThreadsListProps> = ({
+  threads,
+  type,
+  closedIssueThreadsCount,
+  onNavigateClosedThreads,
+}) => {
   const [refreshing, setRefreshing] = React.useState(false);
   const updateRefresh = (val: boolean) => {
     setRefreshing(val);
   };
+
+  if (threads.length === 0 || type === ChannelTypeEnum.PRINCIPAL) {
+    return (
+      <View style={[globalStyles.flex1, globalStyles.flexColAlCenterJcCenter]}>
+        <Text
+          style={[
+            globalStyles.ttHovesMedium18,
+            { color: colors['lightTheme'].textPrimaryGrey },
+          ]}
+        >
+          {type === ChannelTypeEnum.PRINCIPAL
+            ? Strings.EMPTY_CHANNELS_TEXT
+            : Strings.NO_THREADS_FOUND}
+        </Text>
+      </View>
+    );
+  }
 
   return (
     <FlashList
@@ -26,8 +53,8 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({ threads }) => {
         backgroundColor: colors['lightTheme'].white,
       }}
       showsVerticalScrollIndicator={false}
-      renderItem={({ item, index }) => <ThreadItem key={index} data={item} />}
-      keyExtractor={(_, index) => `${index}`}
+      renderItem={({ item }) => <ThreadItem key={item.id} data={item} />}
+      keyExtractor={({ id }) => id}
       ItemSeparatorComponent={() => <Divider style={[globalStyles.divider]} />}
       refreshControl={
         <RefreshControl
@@ -37,6 +64,14 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({ threads }) => {
       }
       ListEmptyComponent={
         <EmptyStateView icon={<SVGS.Threads />} headerText="No Thread Found!" />
+      }
+      ListHeaderComponent={
+        type === ChannelTypeEnum.ISSUETHREAD ? (
+          <ClosedThreadActionHeader
+            count={closedIssueThreadsCount}
+            onPress={onNavigateClosedThreads}
+          />
+        ) : null
       }
     />
   );

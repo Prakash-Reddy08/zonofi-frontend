@@ -35,12 +35,7 @@ import {
 import { isEmpty } from 'lodash';
 import moment from 'moment';
 import React, { useEffect } from 'react';
-import {
-  RefreshControl,
-  ScrollView,
-  StatusBar,
-  View,
-} from 'react-native';
+import { RefreshControl, ScrollView, StatusBar, View } from 'react-native';
 import {
   DatePickerModal,
   en,
@@ -70,9 +65,9 @@ export const SalesRepHomeScreen: React.FC<
     useMemberInvite(
       memberInviteWecomeRef,
       !isEmpty(channelMemberInviteUrl?.channelId)
-        ? channelMemberInviteUrl?.channelId
+        ? channelMemberInviteUrl?.channelId || ''
         : '',
-      userData?.inviteId,
+      userData?.inviteId || '',
       workspaceId,
       sellerWorkspaceId,
       true,
@@ -253,7 +248,7 @@ export const SalesRepHomeScreen: React.FC<
       />
       <ChannelMemberInviteModal
         ref={memberInviteWecomeRef}
-        channelName={getChannelNameResponse?.data?.channelName}
+        channelName={getChannelNameResponse?.data?.channelName || ''}
         isLoading={acceptInviteResponse.isLoading}
         onClose={() => memberInviteWecomeRef.current?.close()}
         handleInviteAccept={handleInviteAccept}

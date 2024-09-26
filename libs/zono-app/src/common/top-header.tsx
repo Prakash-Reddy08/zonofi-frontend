@@ -376,10 +376,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               </TouchableOpacity>
             )}
             {onNavigateToFeeds && (
-              <NofiticationBell
-                onPress={() => onNavigateToFeeds?.()}
-                selectedPrincipalAccount={selectedPrincipalAccount}
-              />
+              <NofiticationBell onPress={() => onNavigateToFeeds?.()} />
             )}
             {onShowLoader && (
               <ActivityIndicator

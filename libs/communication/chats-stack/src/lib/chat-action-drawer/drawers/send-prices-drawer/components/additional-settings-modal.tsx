@@ -18,15 +18,18 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider/L
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { ThemeContext, colors } from '@zonofi/shared';
 import { COMMS_SVGS } from '../../../../assets';
+import moment from 'moment';
 
 const instructionsOptions = [
   {
     value: 0,
-    label: 'Logistic charges may apply',
+    label:
+      'Additional logistics charges may apply depending on your location, oversized or delicate items and if any expedited shipping.',
   },
   {
     value: 1,
-    label: 'The Payment has to be made after 3 days of the delivery',
+    label:
+      'Payment is due within 3 days after delivery is completed. 3) Notice: A processing fee may apply depending on your chosen payment method.” 4) Heads up: Partial payments are not accepted; full payment is due as per the invoice.”',
   },
   {
     value: 2,
@@ -97,12 +100,35 @@ const AntSwitch = styled(Switch)(({ theme }) => ({
 interface AdditionalSettingsModalProps {
   isAdditionalSettingsModalOpen: boolean;
   setIsAdditionalSettingsModalOpen: (val: boolean) => void;
+  notes: string;
+  setNotes: (val: string) => void;
+  expiryDate: any;
+  setExpiryDate: (val: any) => void;
+  onSendPriceList: () => void;
 }
 
 export const AdditionalSettingsModal: React.FC<
   AdditionalSettingsModalProps
-> = ({ isAdditionalSettingsModalOpen, setIsAdditionalSettingsModalOpen }) => {
+> = ({
+  isAdditionalSettingsModalOpen,
+  setIsAdditionalSettingsModalOpen,
+  notes,
+  setNotes,
+  expiryDate,
+  setExpiryDate,
+  onSendPriceList,
+}) => {
   const { theme } = React.useContext(ThemeContext);
+  const [instructionsValue, setInstructionsValue] = React.useState<number>(0);
+  const [isExpiryDateEnabled, setIsExpiryDateEnabled] =
+    React.useState<boolean>(false);
+  const [isExpiryDateInputDaysOrDate, setIsExpiryDateInputDaysOrDate] =
+    React.useState<'Date' | 'Days'>('Date');
+
+  React.useEffect(() => {
+    setNotes(instructionsOptions?.[0]?.label || '');
+  }, []);
+
   const renderHeader = () => {
     return (
       <div
@@ -154,7 +180,17 @@ export const AdditionalSettingsModal: React.FC<
             id="demo-simple-select-helper"
             defaultValue={1}
             label=""
-            onChange={() => {}}
+            onChange={(e) => {
+              const value = Number(e.target.value);
+              setNotes(
+                value === 5
+                  ? ''
+                  : instructionsOptions.find((item) => item.value === value)
+                      ?.label || ''
+              );
+              setInstructionsValue(value);
+            }}
+            value={instructionsValue}
             style={{
               ...theme.fontConfig.regular,
               fontSize: '14px',
@@ -181,9 +217,10 @@ export const AdditionalSettingsModal: React.FC<
         <div style={{ display: 'flex', width: '100%', marginBottom: 32 }}>
           <TextareaAutosize
             minRows={2}
-            defaultValue={
-              'Products are frazzle, seasonal products, store in clod storage immediately after delivery, Priceable'
-            }
+            value={notes}
+            onChange={(e) => {
+              setNotes(e.target.value);
+            }}
             style={{
               width: '100%',
               padding: '12px 17px 9px 12px',
@@ -201,7 +238,8 @@ export const AdditionalSettingsModal: React.FC<
         >
           {' '}
           <AntSwitch
-            defaultChecked
+            value={isExpiryDateEnabled}
+            onChange={(e) => setIsExpiryDateEnabled(e.target.checked)}
             inputProps={{ 'aria-label': 'ant design' }}
           />
           <div
@@ -215,87 +253,100 @@ export const AdditionalSettingsModal: React.FC<
             Select this if you want to set an expiry date for the exlusive
           </div>
         </div>
-        <div style={{ display: 'flex', flexDirection: 'row' }}>
-          <div>
-            <Select
-              value={10}
-              label=""
-              onChange={() => {}}
-              style={{ width: '100%' }}
-              sx={{ borderRadius: '6px 0px 0px 6px' }}
-              inputProps={{
-                style: {
-                  borderColor: '#626f86',
-                },
-              }}
-            >
-              <MenuItem
-                style={{
-                  ...theme.fontConfig.regular,
-                  fontSize: '14px',
-                  color: '#091E42',
-                }}
-                value={10}
-              >
-                Date
-              </MenuItem>
-              <MenuItem
-                style={{
-                  ...theme.fontConfig.regular,
-                  fontSize: '14px',
-                  color: '#091E42',
-                }}
-                value={20}
-              >
-                Days
-              </MenuItem>
-              ={' '}
-            </Select>
-          </div>
-          <div>
-            {/* <LocalizationProvider dateAdapter={AdapterDayjs}>
-              <DatePicker
-                // value={
-                //   formDetails[drawerInput?.name]
-                //     ? dayjs(formDetails[drawerInput?.name], 'DD/MM/YYYY')
-                //     : null
-                // }
-                format="DD/MM/YYYY"
-                
-                sx={{
-                  marginLeft: "0px",
-                  marginRight: "5px",
-                  fontSize: "13px",
-                  flex: 1,
-                  fontFamily: "Seogue-UI",
-                  "& .MuiFormLabel-root": {
-                    fontSize: 13,
+        {isExpiryDateEnabled && (
+          <div style={{ display: 'flex', flexDirection: 'row' }}>
+            <div>
+              <Select
+                value={isExpiryDateInputDaysOrDate}
+                label=""
+                style={{ width: '100%' }}
+                sx={{ borderRadius: '6px 0px 0px 6px' }}
+                inputProps={{
+                  style: {
+                    borderColor: '#626f86',
                   },
-                  "& .MuiOutlinedInput-root": {
-                    fontSize: 13,
+                }}
+                //@ts-ignore
+                onChange={(e: React.ChangeEvent<{ value: unknown }>) => {
+                  setIsExpiryDateInputDaysOrDate(
+                    e.target.value as 'Date' | 'Days'
+                  );
+                }}
+              >
+                <MenuItem
+                  style={{
+                    ...theme.fontConfig.regular,
+                    fontSize: '14px',
+                    color: '#091E42',
+                  }}
+                  value={'Date'}
+                >
+                  Date
+                </MenuItem>
+                <MenuItem
+                  style={{
+                    ...theme.fontConfig.regular,
+                    fontSize: '14px',
+                    color: '#091E42',
+                  }}
+                  value={'Days'}
+                >
+                  Days
+                </MenuItem>
+              </Select>
+            </div>
+            <div>
+              {isExpiryDateInputDaysOrDate === 'Date' && (
+                <LocalizationProvider dateAdapter={AdapterDayjs}>
+                  <DatePicker
+                    value={expiryDate ? moment(expiryDate, 'DD/MM/YYYY') : null}
+                    format="DD/MM/YYYY"
+                    sx={{
+                      marginLeft: '0px',
+                      marginRight: '5px',
+                      fontSize: '13px',
+                      flex: 1,
+                      fontFamily: 'Seogue-UI',
+                      '& .MuiFormLabel-root': {
+                        fontSize: 13,
+                      },
+                      '& .MuiOutlinedInput-root': {
+                        fontSize: 13,
+                        height: 56,
+                        borderLeftWidth: 0,
+                        borderRadius: '0px 6px 6px 0px', // Set your desired border radius here
+                      },
+                    }}
+                    onChange={(newValue) => {
+                      if (newValue && newValue.isValid()) {
+                        const formattedDate = newValue.format('DD/MM/YYYY');
+                        setExpiryDate(formattedDate);
+                      } else {
+                        setExpiryDate(null);
+                      }
+                    }}
+                    slotProps={{
+                      textField: {
+                        required: false,
+                      },
+                    }}
+                  />
+                </LocalizationProvider>
+              )}
+              {isExpiryDateInputDaysOrDate === 'Days' && (
+                <OutlinedInput
+                  sx={{
+                    borderColor: '#626F86',
                     height: 56,
-                    borderLeftWidth: 0,
-                    borderRadius: "0px 6px 6px 0px", // Set your desired border radius here
-                  },
-                }}
-                slotProps={{
-                  textField: {
-                    required: false,
-                  },
-                }}
-              />
-            </LocalizationProvider> */}
-            <OutlinedInput
-              sx={{
-                borderColor: '#626F86',
-                height: 56,
-                borderRadius: '0px 6px 6px 0px',
-                // borderTop: "solid 1px #626F86",
-                // borderRight: "solid 1px #626F86",
-              }}
-            />
+                    borderRadius: '0px 6px 6px 0px',
+                    // borderTop: "solid 1px #626F86",
+                    // borderRight: "solid 1px #626F86",
+                  }}
+                />
+              )}
+            </div>
           </div>
-        </div>
+        )}
       </div>
     );
   };
@@ -310,7 +361,7 @@ export const AdditionalSettingsModal: React.FC<
           justifyContent: 'flex-end',
         }}
       >
-        <button className="footer-button" onClick={() => {}}>
+        <button className="footer-button" onClick={onSendPriceList}>
           Send Price List
         </button>
       </div>

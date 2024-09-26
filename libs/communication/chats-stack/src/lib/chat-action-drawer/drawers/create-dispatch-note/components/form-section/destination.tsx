@@ -34,6 +34,12 @@ const Destination = (props: DestinationProps) => {
     msg: '',
     status: false,
   });
+  // const isDestinationDisplay =
+  //   dispatchNoteData?.pincode !== ''
+  //   useEffect(() => {
+  //     setDestination(isDestinationDisplay);
+  //   }, [dispatchNoteData]);
+  
   const styleInputContainer: React.CSSProperties = {
     ...theme.fontConfig.regular,
     fontSize: '14px',
@@ -53,6 +59,8 @@ const Destination = (props: DestinationProps) => {
     const { city, pincode, fullAddress } = dispatchNoteData;
     if (city || pincode || fullAddress) {
       setDestination(true);
+    }else{
+      setDestination(false)
     }
   }, [dispatchNoteData]);
   return (

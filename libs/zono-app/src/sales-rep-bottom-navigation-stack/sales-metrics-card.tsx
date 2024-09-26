@@ -102,7 +102,7 @@ export const SalesMetricsCard: React.FC<Props> = ({ dateRange, isRefetch }) => {
 
   const onPressItem = (index: number) => {
     if (index === 0 || index === 1) {
-      let id = index === 0 ? 1 : 0;
+      const id = index === 0 ? 1 : 0;
       // @ts-ignore
       navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP, {
         screen: ZONOAPPROUTES.DAYBOOK_SCREEN,
@@ -157,7 +157,10 @@ export const SalesMetricsCard: React.FC<Props> = ({ dateRange, isRefetch }) => {
               {data.icon}
               <Text
                 numberOfLines={2}
-                style={[globalStyles.ttHovesMedium14, { color: '#8590A2' }]}
+                style={[
+                  globalStyles.ttHovesMedium12,
+                  { color: colors['lightTheme'].textPrimaryGrey },
+                ]}
               >
                 {data.label}
               </Text>

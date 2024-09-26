@@ -711,6 +711,7 @@ export interface InvoiceParsedDataResponse {
   dispatchedThrough: string;
   destination: string;
   lrNo: string;
+  Pincode?:string;
   termsOfDelivery: string;
   paymentStatus: string;
   transactionDate: string;
@@ -744,12 +745,6 @@ export interface createDispatchNoteReq {
   deliveryDate?: string;
 }
 export interface createDispatchNoteResponse {
-  '0': N0;
-  statusCode: number;
-  responseStatus: string;
-}
-
-export interface N0 {
   dispatchDocNumber: string;
   dispatchDate: string;
   numOfBoxes: string;
@@ -768,4 +763,117 @@ export interface N0 {
   id: string;
   createdDate: string;
   updatedDate: string;
+  statusCode: number;
+  responseStatus: string;
+}
+export interface createDispatchNoteReq {
+  workspaceId: string;
+  dispatchDocNumber: string;
+  dispatchDate: string;
+  numOfBoxes?: string;
+  totalWeightINKg?: string;
+  transporterName?: string;
+  vehicleNumber?: string;
+  driverName?: string;
+  driverPhone?: string;
+  destinationCity?: string;
+  destinationZipCode?: string;
+  destinationAddress?: string;
+  termsOfDelivery?: string;
+  orderIds?: number[];
+  invoiceIds?: string[];
+  deliveryDate?: string;
+}
+
+export interface DispatchListRequest {
+  workspaceId: string;
+  body?: DispatchListBody;
+}
+
+export interface DispatchListBody {
+  invoiceId?: string;
+  orderId?: number;
+  transporterName?: string;
+  vehicleNumber?: string;
+  driverName?: string;
+  driverPhone?: string;
+  destinationCity?: string;
+  destinationZipCode?: string;
+  sortBy?: string;
+  sortDirection?: string;
+  searchKey?: string;
+  startDate?: string,
+  endDate?: string;
+  page?: number;
+  pageSize?: number;
+}
+
+export interface DispatchListResponse {
+  dispatchList: DispatchList[];
+  totalRecords: number;
+  startRecord: number;
+  endRecord: number;
+  statusCode: number;
+  responseStatus: string;
+}
+
+export interface DispatchList {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  dispatchDocNumber: string;
+  dispatchDate: string;
+  type: string;
+  status: string;
+  customerName: string;
+  numOfBoxes: number;
+  totalWeightINKg: number;
+  transporterName: string;
+  vehicleNumber: string;
+  workspaceId: string;
+  inviteId: string;
+  isArchived: boolean;
+  driverName: string;
+  driverPhone: string;
+  destinationCity: string;
+  destinationZipCode: string;
+  destinationAddress: string;
+  termsOfDelivery: string;
+  orderIds: string[];
+  docs: string;
+  invoiceId?: string;
+  deliveryDate: string;
+}
+
+export interface DispatchListDetailsRes {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  dispatchDocNumber: string;
+  dispatchDate: string;
+  type: string;
+  status: string;
+  numOfBoxes: number;
+  totalWeightINKg: number;
+  transporterName: string;
+  vehicleNumber: string;
+  workspaceId: string;
+  inviteId: string;
+  isArchived: boolean;
+  driverName: string;
+  driverPhone: string;
+  destinationCity: string;
+  destinationZipCode: string;
+  destinationAddress: string;
+  termsOfDelivery: string;
+  orderIds: string[];
+  docs: Docs;
+  invoiceId: string;
+  deliveryDate: string;
+  statusCode: number;
+  responseStatus: string;
+}
+
+export interface Docs {
+  delivery_challan: string;
 }

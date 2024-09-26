@@ -21,14 +21,18 @@ export const ProductPerformanceReportConfig: Record<
   },
   totalOrders: {
     name: 'Total Orders',
+    alignment: 'flex-end',
   },
   totalQty: {
     name: 'Total Qty',
+    alignment: 'flex-end',
   },
   totalValue: {
     name: 'Total Value',
+    alignment: 'flex-end',
   },
   avgSellingPrice: {
     name: 'Avg Selling Price',
+    alignment: 'flex-end',
   },
 };

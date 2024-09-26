@@ -69,10 +69,14 @@ export const ThreadActivities: React.FC<ThreadActivitiesProps> = () => {
             <div className="thread-activities-items-ul">
               <div
                 onClick={() => {
-                  dispatch(
-                    updateThreadTabNavigationValue(ChannelTypeEnum.ISSUETHREAD)
-                  );
                   dispatch(closeChatActionDrawer());
+                  setTimeout(() => {
+                    dispatch(
+                      updateThreadTabNavigationValue(
+                        ChannelTypeEnum.ISSUETHREAD
+                      )
+                    );
+                  }, 500);
                 }}
               >
                 <ThreadsTab key={tab.id} tab={tab as any} index={index} />

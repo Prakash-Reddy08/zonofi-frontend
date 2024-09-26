@@ -69,7 +69,7 @@ export const ChatActionViewIssueThreadDrawer: React.FC<any> = () => {
         </div>
         <div className="chat-action-view-issue-channel-action">
           <div
-            className={`comms-font-size-regular ${
+            className={`comms-font-size-small ${
               isThreadActive
                 ? 'chat-action-view-issue-mark-as-resolved'
                 : 'chat-action-view-issue-mark-as-resolved-inactive'

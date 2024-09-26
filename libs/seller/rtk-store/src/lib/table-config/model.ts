@@ -896,7 +896,7 @@ export type PrincipalReportsColumnKey =
   | 'orders'
   | 'orderAmt';
 
-  export type CustomerPerformanceReportColumnKey =
+export type CustomerPerformanceReportColumnKey =
   | 'sNo'
   | 'customerName'
   | 'noOfOrders'
@@ -906,7 +906,7 @@ export type PrincipalReportsColumnKey =
   | 'totalPendingInvoices'
   | 'pendingInvoicesValue'
   | 'creditLimit'
-  | 'totalOutstanding'
+  | 'totalOutstandingAmount'
   | 'state'
   | 'district'
   | 'pincode';
@@ -932,6 +932,20 @@ export type OrderDetailsReportsColumnKey =
   | 'totalSku'
   | 'totalOrderValue';
 
+export type PaymentReportsColumnKey =
+  | 'sNo'
+  | 'trasactionDate'
+  | 'referenceNumber'
+  | 'bankTransactionID'
+  | 'paymentMode'
+  | 'transactionType'
+  | 'transactionValue'
+  | 'paymentStatus'
+  | 'collectedBy'
+  | 'customerName'
+  | 'invoiceNumber'
+  | 'orderNumber';
+
 export type SalesLeaderboardReportColumnKey =
   | 'sNo'
   | 'salespersonName'
@@ -946,24 +960,35 @@ export type SalesLeaderboardReportColumnKey =
   | 'paymentsCollectedByCash'
   | 'paymentsCollectedByCheque';
 
+export type SalesTeamCheckInReportColumnKey =
+  | 'sNo'
+  | 'checkInDate'
+  | 'customerName'
+  | 'salesPersonName'
+  | 'noOfOrders'
+  | 'totalPaymentsCollected'
+  | 'paymentCollectedValue'
+  | 'paymentsCollectedByUPI'
+  | 'paymentsCollectedByCash'
+  | 'paymentsCollectedByCheque';
+
 export type CustomerReportsColumnKey = PrincipalReportsColumnKey;
 
-export type InvoiceReportColumnKey = 
-| 'sNo'
-| 'customerName'
-| 'invoiceNumber'
-| 'status'
-| 'invoiceDate'
-| 'invoiceValue'
-| 'dueDate'
-| 'orderNumber'
-| 'orderValue'
-| 'numberOfSKUs'
-| 'dispatchDocNumber'
-| 'dispacthDate'
-| 'paymentID'
-| 'amountPaid'
-
+export type InvoiceReportColumnKey =
+  | 'sNo'
+  | 'customerName'
+  | 'invoiceNumber'
+  | 'status'
+  | 'invoiceDate'
+  | 'invoiceValue'
+  | 'dueDate'
+  | 'orderNumber'
+  | 'orderValue'
+  | 'numberOfSKUs'
+  | 'dispatchDocNumber'
+  | 'dispacthDate'
+  | 'paymentID'
+  | 'amountPaid';
 
 export type CfaAddProductToOrderConfig =
   | 'skuCodeSelection'
@@ -1196,7 +1221,9 @@ export type TableKey =
   | 'salesLeaderboardReport'
   | 'customerPerformanceReport'
   | 'productPerformanceReport'
-  | 'invoiceReport';
+  | 'invoiceReport'
+  | 'salesTeamCheckInReport'
+  | 'paymentReport';
 
 export type BankAccountColumnKey =
   | 'bankName'
@@ -1251,6 +1278,7 @@ export type CommsDetailsTeamMembersColumnKey =
   | 'city'
   | 'state'
   | 'role'
+  | 'roleInThread'
   // | 'mobile'
   // | 'status'
   | 'action';

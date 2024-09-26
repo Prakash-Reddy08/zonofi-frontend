@@ -7,13 +7,14 @@ import {
   useAppSelector,
   useOrderDetailsReportMutation,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext } from '@zonofi/shared';
 import {
   reportSummaryCurrencyValue,
   useReportCore,
 } from '@zonofi/commerce-reports-stack';
+import { getFormattedAmount } from '@zonofi/common';
 import moment from 'moment';
 import { useContext } from 'react';
+import { ThemeContext, renderFooterContentItem } from '@zonofi/shared';
 import _ from 'lodash';
 
 export const useOrderDetailsReport = () => {
@@ -91,7 +92,7 @@ export const useOrderDetailsReport = () => {
     reportsData: orderReportResponse?.data?.data,
   };
 
-  const tableData = showSearchedResults
+  const reportsData = showSearchedResults
     ? reportData?.reportEnterData
     : reportData?.reportsData;
 
@@ -123,7 +124,76 @@ export const useOrderDetailsReport = () => {
     },
   ];
 
-  const summaryFooterData = [];
+  const foterData = {
+    isFooter: true,
+    cfaname: renderFooterContentItem(
+      {
+        title: 'Total CFAs',
+        value: orderReportResponse?.data?.totalCfas ?? 0,
+      },
+      theme,
+      false,
+      -30
+    ),
+    skucount: renderFooterContentItem(
+      {
+        title: 'Total SKUs',
+        value: orderReportResponse?.data?.totalSkus ?? 0,
+      },
+      theme,
+      false,
+      -30
+    ),
+    orderdate: '',
+    created_at: '',
+    updated_at: '',
+    ordersaving: '',
+    customername: renderFooterContentItem(
+      {
+        title: 'Total Customers',
+        value: orderReportResponse?.data?.totalCustomers ?? 0,
+      },
+      theme,
+      false,
+      -30
+    ),
+    invoiceamount: '',
+    invoicenumber: '',
+    netordervalue: renderFooterContentItem(
+      {
+        title: 'Total Order Value',
+        value: getFormattedAmount(
+          orderReportResponse?.data?.totalOrderValue
+            ? Number(orderReportResponse?.data?.totalOrderValue) / 100
+            : 0
+        ),
+      },
+      theme,
+      false,
+      -30
+    ),
+    refordernumber:  renderFooterContentItem(
+      {
+        title: 'Total Orders',
+        value: orderReportResponse?.data?.totalOrders ?? 0,
+      },
+      theme,
+      true,
+      -30
+    ),
+    invoicedquantity: '',
+    salesteammembername:  renderFooterContentItem(
+      {
+        title: 'Total Sales Team Members',
+        value: orderReportResponse?.data?.totalOrders ?? 0,
+      },
+      theme,
+       false,
+      -30
+    ),
+  };
+
+  const tableData = reportsData?.length > 0 ? [...reportsData, foterData] : []
 
   const lastUpdatedAt = orderReportResponse?.data?.lastUpdatedAt;
 
@@ -164,7 +234,6 @@ export const useOrderDetailsReport = () => {
     showSearchCard,
     reportData,
     isReportFetching,
-
     tableData,
     sortBy,
     setSortBy,
@@ -182,7 +251,6 @@ export const useOrderDetailsReport = () => {
     setToastMsg,
     toastMsg,
     reportColumnConfig,
-    summaryFooterData,
     theme,
     isSearchShow,
     filters,

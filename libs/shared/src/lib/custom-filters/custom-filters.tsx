@@ -125,19 +125,20 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
   ];
 
   const renderListItem = (option: FilterOption) => {
-    const isOptionIncludes = ids?.some((x) => x === option.id);
+    const isOptionIncludes = ids?.some((x) => x === option?.id);
     const updateFilter = () => {
-      if (multiSelection && option.id !== 'all') {
+      if (multiSelection && option?.id !== 'all') {
         if (isOptionIncludes) {
-          const newList = ids?.filter((y) => y !== option.id && y !== 'all');
+          const newList = ids?.filter((y) => y !== option?.id && y !== 'all');
           setIds(newList);
         } else {
-          setIds([...ids, option.id]?.filter((z) => z !== 'all'));
+          setIds([...ids, option?.id]?.filter((z) => z !== 'all'));
         }
       } else {
-        setIds([option.id]);
+        setIds([option?.id]);
       }
     };
+    
     return (
       <Hoverable>
         {({ hovered }) => (
@@ -300,7 +301,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
               disabled={ids?.length === 0}
               onPress={() => {
                 setIds([]);
-                // setSelectedIds([]);
+                setSelectedIds([]);
                 // ref?.current?.close();
               }}
             >

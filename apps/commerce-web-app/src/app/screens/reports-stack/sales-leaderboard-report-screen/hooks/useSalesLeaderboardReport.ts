@@ -8,7 +8,7 @@ import {
   useLazyGetChannelMembersSentInviteQuery,
   useSalesLeaderboardReportMutation,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, colors } from '@zonofi/shared';
+import { ThemeContext, colors, renderFooterContentItem } from '@zonofi/shared';
 import {
   reportSummaryCurrencyValue,
   useReportCore,
@@ -66,10 +66,6 @@ export const useSalesLeaderboardReport = () => {
     apiRequest && apiRequest(payload);
   };
 
-  React.useEffect(() => {
-    setSortBy('date');
-  }, []);
-
   const {
     showSearchedResults,
     showSearchCard,
@@ -119,22 +115,22 @@ export const useSalesLeaderboardReport = () => {
     reportsData: salesLeaderboardResponse?.data?.data,
   };
 
-  const tableData = showSearchedResults
+  const reportsData = showSearchedResults
     ? reportData?.reportEnterData
     : reportData?.reportsData;
 
   const summaryData = [
     {
       title: 'Total Salespersons',
-      value: Number(salesLeaderboardResponse?.data?.totalSalesPersons) ?? 0,
+      value: salesLeaderboardResponse?.data?.totalSalesPersons ?? 0,
     },
     {
       title: 'Total Customers',
-      value: Number(salesLeaderboardResponse?.data?.totalCustomers) ?? 0,
+      value: salesLeaderboardResponse?.data?.totalCustomers ?? 0,
     },
     {
       title: 'Total Orders',
-      value: Number(salesLeaderboardResponse?.data?.totalOrders) ?? 0,
+      value: salesLeaderboardResponse?.data?.totalOrders ?? 0,
     },
     {
       title: 'Total Order Value',
@@ -147,38 +143,109 @@ export const useSalesLeaderboardReport = () => {
     },
     {
       title: 'Total Payments Collected',
-      value: Number(salesLeaderboardResponse?.data?.totalPaymentCollected) ?? 0,
+      value: salesLeaderboardResponse?.data?.totalPaymentCollected ?? 0,
     },
   ];
 
-  const summaryFooterData = [
-    {
-      title: 'Total Payments Collected by UPI',
-      value:
-        Number(salesLeaderboardResponse?.data?.totalPaymentCollectedByUpi) ?? 0,
-    },
-    {
-      title: 'Total Payments Collected by Cash',
-      value:
-        Number(salesLeaderboardResponse?.data?.totalPaymentCollectedByCash) ??
-        0,
-    },
-    {
-      title: 'Total Payments Collected by Cheque',
-      value:
-        Number(salesLeaderboardResponse?.data?.totalPaymentCollectedByCheque) ??
-        0,
-    },
-    {
-      title: 'Total Order Value',
-      value: getFormattedAmount(
-        salesLeaderboardResponse?.data?.totalOrderValue
-          ? Number(salesLeaderboardResponse?.data?.totalOrderValue) / 100
-          : 0
-      ),
-      color: colors.middleGreen.color,
-    },
-  ];
+  const footerData = {
+    isFooter: true,
+    updatedAt: '',
+    salesTeamMemberId: '',
+    salesPersonsName: renderFooterContentItem(
+      {
+        title: 'Total Salespersons',
+        value: salesLeaderboardResponse?.data?.totalSalesPersons ?? 0,
+      },
+      theme,
+      false,
+      -30
+    ),
+    sellerworkspacename: '',
+    customers: renderFooterContentItem(
+      {
+        title: 'Total Customers',
+        value: salesLeaderboardResponse?.data?.totalCustomers ?? 0,
+      },
+      theme,
+      false,
+      -30
+    ),
+    checkins: renderFooterContentItem(
+      {
+        title: 'Total Checkins',
+        value: salesLeaderboardResponse?.data?.totalCheckins ?? 0,
+      },
+      theme,
+      false,
+      -30
+    ),
+    noOfOrders: renderFooterContentItem(
+      {
+        title: 'Total Orders',
+        value: salesLeaderboardResponse?.data?.totalOrders ?? 0,
+      },
+      theme,
+      false,
+      -30
+    ),
+    totalSku: renderFooterContentItem(
+      {
+        title: 'Total SKUs',
+        value: salesLeaderboardResponse?.data?.totalSKUs ?? 0,
+      },
+      theme,
+      true,
+      -60
+    ),
+    totalValue: renderFooterContentItem(
+      {
+        title: 'Total Order Value',
+        value: getFormattedAmount(
+          salesLeaderboardResponse?.data?.totalOrderValue
+            ? Number(salesLeaderboardResponse?.data?.totalOrderValue) / 100
+            : 0
+        ),
+        color: colors.middleGreen.color,
+      },
+      theme,
+      false,
+      -30
+    ),
+    totalInvoices: '',
+    paymentCollected: '',
+    paymentCollectedByUpi: renderFooterContentItem(
+      {
+        title: 'Total Payments Collected by UPI',
+        value: salesLeaderboardResponse?.data?.totalPaymentCollectedByUpi ?? 0,
+      },
+      theme,
+      false,
+      -30
+    ),
+    paymentCollectedByCash: renderFooterContentItem(
+      {
+        title: 'Total Payments Collected by Cash',
+        value: salesLeaderboardResponse?.data?.totalPaymentCollectedByCash ?? 0,
+      },
+      theme,
+      false,
+      -30
+    ),
+    paymentCollectedByCheque: renderFooterContentItem(
+      {
+        title: 'Total Payments Collected by Cheque',
+        value:
+          salesLeaderboardResponse?.data?.totalPaymentCollectedByCheque ?? 0,
+      },
+      theme,
+      true,
+      -60
+    ),
+    position: 0,
+    name: '',
+  };
+
+  const tableData = reportsData?.length > 0 ? [...reportsData, footerData] : [];
 
   const lastUpdatedAt = salesLeaderboardResponse?.data?.updatedAt;
 
@@ -217,7 +284,6 @@ export const useSalesLeaderboardReport = () => {
     showSearchCard,
     reportData,
     isReportFetching,
-
     tableData,
     sortBy,
     setSortBy,
@@ -235,7 +301,6 @@ export const useSalesLeaderboardReport = () => {
     setToastMsg,
     toastMsg,
     reportColumnConfig,
-    summaryFooterData,
     fetchTeamMember,
     teamMember,
     setOpenTeamDetailsDrawer,
