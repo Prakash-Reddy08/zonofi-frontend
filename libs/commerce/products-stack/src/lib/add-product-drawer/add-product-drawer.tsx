@@ -201,6 +201,7 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
             skuCode: skuCode,
             sortDirection: sortDirection,
             sortBy: sortBy,
+            customerId: customerId || poCustomerId,
           },
         });
       } else {
