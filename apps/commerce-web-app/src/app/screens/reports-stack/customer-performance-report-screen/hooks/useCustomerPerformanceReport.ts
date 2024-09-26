@@ -1,4 +1,5 @@
 import {
+  CustomerByOrderValuee,
   EpochScreenType,
   getConfigByTableKey,
   getEpochRangeWithScreen,
@@ -61,10 +62,36 @@ export const useCustomerPerformanceReport = () => {
     fetchApi(payload);
   };
 
+  const getReportSearchResults = (data: CustomerByOrderValuee) => {
+    const searchCardHeaderText = `${data?.companyName}`
+    const searchCardContentText = `Total Orders: ${
+      data?.totalOrders
+    } | Order Value: ${getFormattedAmount(
+      data?.totalValue ? Number(data?.totalValue) / 100 : 0
+    )} | No of Invoices: ${
+      data?.totalInvoices
+    } | Invoices Value : ${getFormattedAmount(
+      data?.totalInvoicesValue ? Number(data?.totalInvoicesValue) / 100 : 0
+    )} | Total Pending Invoices: ${
+      data?.totalPendingInvoices
+    } | Total Pending Invoices Value: ${getFormattedAmount(
+      data?.totalPendingInvoicesValue
+        ? Number(data?.totalPendingInvoicesValue) / 100
+        : 0
+    )} | Total Outstanding: ${getFormattedAmount(
+      data?.totalOutstandingAmount
+        ? Number(data?.totalOutstandingAmount) / 100
+        : 0
+    )}`
+    return {
+      searchCardHeaderText,
+      searchCardContentText
+    }
+  }
+
   const {
     showSearchedResults,
     showSearchCard,
-    renderSearchCard,
     pageNo,
     pageSize,
     onSelectPage,
@@ -104,16 +131,6 @@ export const useCustomerPerformanceReport = () => {
     return 0;
   };
   
-
-  const renderEmptyFooterItem = () => renderFooterContentItem(
-    {
-      title: '',
-      value: '',
-    },
-    theme,
-    false,
-    -30
-  )
 
   const summaryData = [
     {
@@ -194,9 +211,10 @@ export const useCustomerPerformanceReport = () => {
     isDataLoading: customerPerformanceReportAPIResponse?.isLoading,
   };
 
+
   const footerData = {
     isFooter: true,
-    customerName: renderEmptyFooterItem(),
+    customerName: '',
     totalValue: renderFooterContentItem(
       {
         title: 'Total Order Value',
@@ -222,7 +240,7 @@ export const useCustomerPerformanceReport = () => {
       false,
       -30
     ),
-    companyName: renderEmptyFooterItem(),
+    companyName: '',
     totalInvoices: renderFooterContentItem(
       {
         title: 'Total Invoices',
@@ -291,9 +309,9 @@ export const useCustomerPerformanceReport = () => {
       false,
       -30
     ),
-    state: renderEmptyFooterItem(),
-    district: renderEmptyFooterItem(),
-    pincode: renderEmptyFooterItem(),
+    state: '',
+    district: '',
+    pincode: '',
   };
 
   const tableData = reportsData?.length > 0 ? [...reportsData, footerData] : []
@@ -325,11 +343,11 @@ export const useCustomerPerformanceReport = () => {
     setToastMsg,
     toastMsg,
     reportColumnConfig,
-    renderSearchCard,
     reportId,
     reportData,
     tableData,
     summaryData,
     isSearchShow,
+    getReportSearchResults
   };
 };

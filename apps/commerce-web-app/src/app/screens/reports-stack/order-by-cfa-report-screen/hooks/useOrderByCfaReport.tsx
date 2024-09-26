@@ -10,11 +10,13 @@ import {
   getAppliedFilters,
   getEpochRangeWithScreen,
   EpochScreenType,
+  CustomerCfaReport,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import {
   reportSummaryCurrencyValue,
   useReportCore,
+  ReportSearchCard
 } from '@zonofi/commerce-reports-stack';
 import moment from 'moment';
 import { useContext } from 'react';
@@ -74,17 +76,16 @@ export const useOrderByCfaReport = () => {
     apiRequest && apiRequest(payload);
   };
 
+
   const {
     showSearchedResults,
     showSearchCard,
-    renderSearchCard,
     pageNo,
     pageSize,
     onSelectPage,
     setPageNo,
     sortBy,
     setSortBy,
-
     sortDirection,
     setSortDirection,
     setDrawerOpen,
@@ -99,7 +100,7 @@ export const useOrderByCfaReport = () => {
     toastMsg,
     isSearchShow,
     handleKeyEnter,
-  } = useReportCore({ fetchReport, initialSortValue: 'orderdate' });
+  } = useReportCore({ fetchReport, initialSortValue: 'orderdate',  });
 
   const reportData = {
     reportSearchData: reportSearchResponse?.data?.data,
@@ -180,7 +181,6 @@ export const useOrderByCfaReport = () => {
     pageSize,
     onSelectPage,
     setPageNo,
-    renderSearchCard,
     handleKeyEnter,
     showSearchCard,
     reportData,

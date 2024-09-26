@@ -5,6 +5,7 @@ import {
   Toast,
 } from '@zonofi/seller-design-system';
 import {
+  InvoiceReport,
   dispatch,
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
@@ -23,6 +24,7 @@ import {
   ViewScheduler,
   ReportType,
   EmptyReportScreen,
+  ReportSearchCard,
 } from '@zonofi/commerce-reports-stack';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { SuccessModal } from '@zonofi/commerce-common';
@@ -41,7 +43,6 @@ export const InvoiceReportScreen: React.FC = () => {
     pageSize,
     onSelectPage,
     setPageNo,
-    renderSearchCard,
     handleKeyEnter,
     showSearchCard,
     reportData,
@@ -63,8 +64,7 @@ export const InvoiceReportScreen: React.FC = () => {
     successModal,
     setToastMsg,
     toastMsg,
-    reportColumnConfig,
-    summaryFooterData,
+    reportColumnConfig,    
   } = useInvoiceReport();
 
   return (
@@ -89,7 +89,7 @@ export const InvoiceReportScreen: React.FC = () => {
         <div className="invoice-report-custom-header">
           <CustomHeader
             left={[]}
-            right={['search', 'filter', 'scheduler', 'break', 'pagination']}
+            right={['filter', 'scheduler', 'break', 'pagination']}
             pagination={{
               startRecord: showSearchedResults
                 ? onEnterPagination?.startRecord
@@ -116,7 +116,7 @@ export const InvoiceReportScreen: React.FC = () => {
               setViewSchedulersDrawerOpen(true);
             }}
             search={{
-              renderSearchCard: renderSearchCard,
+              renderSearchCard: () => null,
               handleKeyEnter: handleKeyEnter,
               showSearchCard: showSearchCard,
               searchData: reportData?.reportSearchData ?? [],
