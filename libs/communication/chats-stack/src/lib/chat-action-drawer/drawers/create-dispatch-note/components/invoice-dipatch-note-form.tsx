@@ -7,8 +7,6 @@ import Reference from '../components/form-section/reference';
 import { DispatchNoteState } from '../create-dispatch-note';
 import { Button } from '@mui/material';
 import { ThemeContext } from '@zonofi/shared';
-import GetString from './getString';
-
 
 import {
   getCurrentChannel,
@@ -24,19 +22,18 @@ interface DispatchNoteFormProps {
   dispatchNoteData: DispatchNoteState;
   onChange: (key: string, val: any) => any;
   onCloseActionDrawer?: () => void;
-  actionStatus:boolean;
-  invoiceDetails?:any
-  
+  actionStatus: boolean;
+  invoiceDetails?: any;
 }
 
 const InvoiceDipatchNoteForm = (props: DispatchNoteFormProps) => {
-  const { dispatchNoteData, onCloseActionDrawer, onChange,} = props;
+  const { dispatchNoteData, onCloseActionDrawer, onChange } = props;
   const { theme } = useContext(ThemeContext);
   const currentChannel = useAppSelector(getCurrentChannel);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [buttonDisabled, setButtonDisabled] = useState(false);
   const [uploadDocument] = useUploadWorkspaceDocumentsMutation();
-  
+
   useEffect(() => {
     setButtonDisabled(
       dispatchNoteData?.awbLrDocketNumber?.trim() === '' ||
@@ -66,8 +63,6 @@ const InvoiceDipatchNoteForm = (props: DispatchNoteFormProps) => {
       destinationZipCode: dispatchNoteData.pincode,
       destinationAddress: dispatchNoteData.fullAddress,
       termsOfDelivery: dispatchNoteData.deliveryTerms,
-      orderIds: [parseInt(dispatchNoteData.selectedOrder)],
-      invoiceIds: dispatchNoteData.selectedInvoice || [],
     });
   };
 
@@ -103,7 +98,6 @@ const InvoiceDipatchNoteForm = (props: DispatchNoteFormProps) => {
 
   return (
     <div className="dispatch-note-from-button">
-      
       <InvoiceDispatchDetails {...props} />
       <TransporterVehicleDetails {...props} />
       <Destination {...props} />
