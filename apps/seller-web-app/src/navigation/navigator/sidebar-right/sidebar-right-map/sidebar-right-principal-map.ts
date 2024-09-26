@@ -130,6 +130,12 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
       path: PRINCIPAL_COMMERCE_APP_ROUTES.SALES_LEADERBOARD_REPORTS,
     },
     {
+      displayText: 'Checkins',
+      permissions: [],
+      icon: SVGS.CheckinTabIcon,
+      path: PRINCIPAL_COMMERCE_APP_ROUTES.SALES_TEAM_CHECKIN_REPORTS,
+    },
+    {
       displayText: 'Order Report',
       permissions: [],
       icon: SVGS.OrdersTabIcon,
@@ -153,12 +159,7 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
       icon: SVGS.SupplyTrackerTabIcon,
       path: PRINCIPAL_COMMERCE_APP_ROUTES.CFA_REPORTS,
     },
-    {
-      displayText: 'Checkins',
-      permissions: [],
-      icon: SVGS.CheckinTabIcon,
-      path: PRINCIPAL_COMMERCE_APP_ROUTES.SALES_TEAM_CHECKIN_REPORTS,
-    },
+
     // {
     //   displayText: 'Customer',
     //   permissions: [],
