@@ -1,11 +1,9 @@
 import { SVGS } from '../assets';
 import { Strings } from '../constants';
 import {
-  ChannelTeamMember,
   ChannelTypeEnum,
   IssueRole,
   LoggedInUserType,
-  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { hasValue } from '../helpers';
 import { colors } from '../styles';
@@ -33,7 +31,7 @@ interface CreateBottomThreadOptionsParams {
   setModalNum: (modalNum: number) => void;
   ChangeMemberRole: (role: string) => void;
   handleViewInfo: () => void;
-  handleIssueThreadRole: (rype: IssueRole, id: string, role: string) => void;
+  handleIssueThreadRole: (rype: IssueRole, id: string) => void;
 }
 
 export const createBottomThreadOptions = ({
@@ -148,7 +146,6 @@ export const createBottomThreadOptions = ({
         handleIssueThreadRole(
           memberSelected?.issueRole,
           memberSelected?.inviteId,
-          memberSelected?.role
         );
       },
       isIssueRoleAssigned

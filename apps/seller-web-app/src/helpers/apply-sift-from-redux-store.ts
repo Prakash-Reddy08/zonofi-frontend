@@ -8,7 +8,18 @@ import {
   updateAppliedFiltersByScreenAndValue,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { routeSiftMap } from '@zonofi/seller-utilities';
+// import { routeSiftMap } from '@zonofi/seller-utilities';
+
+interface RouteSiftMap {
+  [
+    key: typeof PRINCIPAL_COMMERCE_APP_ROUTES[keyof typeof PRINCIPAL_COMMERCE_APP_ROUTES]
+  ]: SiftScreenEnum;
+}
+
+const routeSiftMap: RouteSiftMap = {
+  [PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_PERFORMACE_REPORTS]:
+    SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS,
+};
 
 
 export const useApplySiftFromReduxStore = (
@@ -17,12 +28,38 @@ export const useApplySiftFromReduxStore = (
 ) => {
   const currentScreenShiftKey = routeSiftMap[location.pathname];
 
-  const siftParams = useAppSelector(
-    getAppliedFiltersByScreen(currentScreenShiftKey)
-  );
+  const siftParams = {};
+
+  //   useAppSelector(
+  //   getAppliedFiltersByScreen(currentScreenShiftKey)
+  // );
   const searchParams = new URLSearchParams(location.search);
   useEffect(() => {
-    if (siftParams && typeof siftParams === 'object') {
+    const isCurrentPathInSiftMap = routeSiftMap[location.pathname];
+    if (!siftParams && isCurrentPathInSiftMap) {
+      const urlParamsObject: Record<string, string[]> = {};
+
+      for (const [key, value] of searchParams.entries()) {
+        if (urlParamsObject[key]) {
+          urlParamsObject[key].push(value);
+        } else {
+          urlParamsObject[key] = [value];
+        }
+      }
+
+      dispatch(
+        updateAppliedFiltersByScreenAndValue({
+          screen: currentScreenShiftKey,
+          value: urlParamsObject,
+        })
+      );
+    }
+
+    if (
+      siftParams &&
+      typeof siftParams === 'object' &&
+      isCurrentPathInSiftMap
+    ) {
       Object.entries(siftParams).forEach(([key, value]) => {
         if (value !== null && value !== undefined) {
           if (Array.isArray(value)) {
@@ -48,24 +85,5 @@ export const useApplySiftFromReduxStore = (
         navigate(`${location.pathname}?${newSearch}`, { replace: true });
       }
     }
-
-    if (!siftParams) {
-      const urlParamsObject: Record<string, string[]> = {};
-
-      for (const [key, value] of searchParams.entries()) {
-        if (urlParamsObject[key]) {
-          urlParamsObject[key].push(value);
-        } else {
-          urlParamsObject[key] = [value];
-        }
-      }
-
-      dispatch(
-        updateAppliedFiltersByScreenAndValue({
-          screen: currentScreenShiftKey,
-          value: urlParamsObject,
-        })
-      );
-    }
-  }, [siftParams, location.pathname, navigate]);
-};
+  }, [siftParams, location.pathname]);
+};;
