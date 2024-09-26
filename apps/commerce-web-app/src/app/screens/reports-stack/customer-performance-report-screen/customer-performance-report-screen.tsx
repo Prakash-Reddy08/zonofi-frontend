@@ -126,6 +126,7 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
           />
         </div>
         <AppliedSmartFilterView
+          SiftScreenType={SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS}
           extraJSXElements={{
             left: [
               <div
