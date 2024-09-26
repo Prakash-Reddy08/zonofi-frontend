@@ -1,23 +1,18 @@
 import React from 'react';
 import { View, TouchableOpacity, Linking } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import {
-  getCartSummary,
-  getCurrentChannel,
-  store,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
+import { getCurrentChannel, store } from '@zonofi/seller-rtk-store';
 import { colors, globalStyles } from '../../styles';
 import { SVGS } from '../../assets';
 import { Divider, Text } from '../../common';
 import { Strings, ZONOAPPROUTES } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
 import { formatAddress } from '../../helpers';
+import { CartCountButton } from '../../cart-stack';
 
 export const CustomerHeaderComponent: React.FC = () => {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
-  const cartCount = useAppSelector(getCartSummary)?.totalSKUCount;
   const channel = getCurrentChannel(store.getState());
   const { customerName, phoneNumber, customerInfo } = channel || {};
   const address = JSON.parse(customerInfo?.physicalAddress);
@@ -67,40 +62,7 @@ export const CustomerHeaderComponent: React.FC = () => {
         </Text>
 
         <View style={[globalStyles.flexRowAlCenter]}>
-          <TouchableOpacity
-            activeOpacity={0.7}
-            onPress={onCartPress}
-            style={[globalStyles.mR12]}
-          >
-            <SVGS.DarkBlueCartIcon />
-            {cartCount > 0 && (
-              <View
-                style={[
-                  globalStyles.borderRd100,
-                  globalStyles.alCentJcCenter,
-                  globalStyles.posAbsolute,
-                  globalStyles.posLeft15,
-                  {
-                    width: 16,
-                    height: 16,
-                    top: -4,
-                    flexWrap: 'nowrap',
-                  },
-                  { backgroundColor: colors['lightTheme'].cherryRed },
-                ]}
-              >
-                <Text
-                  style={[
-                    globalStyles.textAlignCenter,
-                    globalStyles.ttHovesMedium10,
-                    { color: colors['lightTheme'].white },
-                  ]}
-                >
-                  {cartCount}
-                </Text>
-              </View>
-            )}
-          </TouchableOpacity>
+          <CartCountButton onCartPress={onCartPress} />
 
           <TouchableOpacity
             activeOpacity={0.7}
@@ -109,6 +71,7 @@ export const CustomerHeaderComponent: React.FC = () => {
               globalStyles.WH32,
               globalStyles.borderRd100,
               globalStyles.alCentJcCenter,
+              globalStyles.mL10,
               { backgroundColor: '#ccced2' },
             ]}
           >
