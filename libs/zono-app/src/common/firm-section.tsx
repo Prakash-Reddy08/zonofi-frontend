@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
@@ -74,6 +74,12 @@ export const FirmSection = ({
   const fieldErrors = useAppSelector(getFieldError);
   const isUserAllowedToEditCustomer = useGetIsUserPermitted(['customer_write']);
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
+
+  useEffect(() => {
+    if (inputRef.current) {
+      inputRef.current.onFocus();
+    }
+  }, [inputRef]);
 
   return (
     <View>
@@ -283,7 +289,7 @@ export const FirmSection = ({
                     globalStyles.borderRd16,
                     globalStyles.mL16,
                     globalStyles.mV5,
-                    globalStyles.mT10
+                    globalStyles.mT10,
                   ]}
                 />
               );
@@ -314,7 +320,7 @@ export const FirmSection = ({
         {isUserAllowedToEditCustomer && !!buttonTitle && (
           <CustomEditButton
             text={
-              editMode
+              editMode && !loading
                 ? `${Strings.SAVE} ${buttonTitle}`
                 : `${Strings.EDIT} ${buttonTitle}`
             }
