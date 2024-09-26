@@ -373,6 +373,7 @@ export interface CustomerCfaReportRequest {
   endDate: string;
   startDate: string;
   sellerWorkspaceId: string;
+  isSeller: boolean;
   pageNumber?: number;
   sortBy?: string;
   sortDirection?: string;
@@ -384,6 +385,10 @@ export interface CustomerCfaReportRequest {
   };
   searchKey?: string;
   dispatchFilters?: boolean;
+  orderBy?: {
+    column?: string;
+    order?: string;
+  }[];
 }
 
 export interface DateSelectionRange {

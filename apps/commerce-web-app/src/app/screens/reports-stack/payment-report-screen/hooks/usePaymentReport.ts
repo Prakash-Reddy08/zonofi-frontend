@@ -1,6 +1,7 @@
 import {
   EpochScreenType,
   SiftScreenEnum,
+  getAppliedFiltersByScreen,
   getConfigByTableKey,
   getEpochRangeWithScreen,
   getSearchKey,
@@ -24,6 +25,9 @@ export const usePaymentReport = () => {
   const { startDate, endDate } = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.REPORT)
   );
+  const appliedSiftFilters = useAppSelector(
+    getAppliedFiltersByScreen(SiftScreenEnum.PAYMENTS_REPORT)
+  );
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchText = useAppSelector(getSearchKey);
   const reportColumnConfig = useAppSelector(
@@ -38,30 +42,38 @@ export const usePaymentReport = () => {
   const [paymentFilterAPI] = useRecentPaymentsReportFilterMutation();
 
   const fetchReport = (type?: string) => {
-    const payload = {
-      startDate: moment(startDate).format('YYYY-MM-DD').toString(),
-      endDate: moment(endDate).format('YYYY-MM-DD').toString(),
-      ...(type === 'search' || type === 'enter'
-        ? { searchKey: searchText }
-        : {}),
-      sellerWorkspaceId: workspaceId,
-      pageSize: pageSize,
-      pageNo: pageNo,
-      orderBy: [
-        {
-          column: sortBy,
-          order: sortDirection,
-        },
-      ],
-      filters: {},
-    };
+    const customer = appliedSiftFilters?.customer;
+    const paymentStatus = appliedSiftFilters?.paymentStatus;
+    const orderNumber = appliedSiftFilters?.orderNumber;
+
     const apiRequest =
       type === 'search'
         ? paymentSearchReq
         : type === 'enter'
         ? paymentEnterReq
         : paymentReq;
-    apiRequest && apiRequest(payload);
+    apiRequest &&
+      apiRequest({
+        startDate: moment(startDate).format('YYYY-MM-DD').toString(),
+        endDate: moment(endDate).format('YYYY-MM-DD').toString(),
+        ...(type === 'search' || type === 'enter'
+          ? { searchKey: searchText }
+          : {}),
+        sellerWorkspaceId: workspaceId,
+        pageSize: pageSize,
+        pageNo: pageNo,
+        orderBy: [
+          {
+            column: sortBy,
+            order: sortDirection,
+          },
+        ],
+        filters: {
+          customerName: customer,
+          paymentStatus,
+          orderNumber,
+        },
+      });
   };
 
   useEffect(() => {
