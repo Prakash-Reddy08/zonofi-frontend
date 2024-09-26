@@ -500,11 +500,11 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
           <TouchableOpacity
             onPress={() => {
               dispatch(clearAppliedFilter());
-              if (SiftScreenType) {
-                dispatch(
-                  clearAppliedFiltersByScreen({ screen: SiftScreenType })
-                );
-              }
+              // if (SiftScreenType) {
+              //   dispatch(
+              //     clearAppliedFiltersByScreen({ screen: SiftScreenType })
+              //   );
+              // }
             }}
             style={{}}
           >

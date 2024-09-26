@@ -534,8 +534,8 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
             onOpen={() => setDropdown({ isOpen: true, id: key })}
             onClose={() => setDropdown({ isOpen: false, id: key })}
           >
-            {selectedIds.length > 0 ? (
-              selectedIds.map((id) => (
+            {selectedIds?.length > 0 ? (
+              selectedIds?.map((id) => (
                 <View
                   key={id}
                   style={[
