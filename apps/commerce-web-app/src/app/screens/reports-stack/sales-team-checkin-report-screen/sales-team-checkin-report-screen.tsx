@@ -1,11 +1,12 @@
 import React from 'react';
 import {
-  AppliedSmartFilterView,
+  AppliedSiftFilterView,
   CustomHeader,
   Toast,
 } from '@zonofi/seller-design-system';
 import {
   EpochScreenType,
+  SiftScreenEnum,
   dispatch,
   getEpochRangeWithScreen,
   updateSearchKey,
@@ -27,12 +28,14 @@ import { SHARED_SVGS } from '@zonofi/shared';
 import { SuccessModal } from '@zonofi/commerce-common';
 import './sales-team-checkin-report-screen.scss';
 import { useSalesTeamCheckinReport } from './hooks/useSalesTeamCheckinReport';
+import { useLocation } from 'react-router-dom';
 
 interface SalesTeamCheckinReportScreenProps {}
 
 export const SalesTeamCheckinReportScreen: React.FC<
   SalesTeamCheckinReportScreenProps
 > = () => {
+  const location = useLocation();
   const { startDate, endDate } = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.REPORT)
   );
@@ -116,7 +119,7 @@ export const SalesTeamCheckinReportScreen: React.FC<
             }}
             onScheduleOpen={() => {
               setSelectedSchedule(undefined);
-              setViewSchedulersDrawerOpen(true);
+              setViewSchedulersDrawerOpen(true);  
             }}
             search={{
               renderSearchCard: renderSearchCard,
@@ -127,9 +130,12 @@ export const SalesTeamCheckinReportScreen: React.FC<
               onCancelSearch: () => dispatch(updateSearchKey('')),
               placeholderText: 'Search by Sales Person Name',
             }}
+            SiftScreenType={SiftScreenEnum.SALES_TEAM_CHECKINS_REPORT}
           />
         </div>
-        <AppliedSmartFilterView
+        <AppliedSiftFilterView
+          location={location}
+          isSift={true}
           extraJSXElements={{
             left: [
               <div

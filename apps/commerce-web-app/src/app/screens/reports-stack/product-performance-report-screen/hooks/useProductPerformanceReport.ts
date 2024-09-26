@@ -41,7 +41,6 @@ export const useProductPerformanceReport = () => {
   ] = useTopProductsByQuantitySoldMutation();
   const [
     productPerformanceReportFilterAPI,
-    productPerformanceReportFilterAPIResponse,
   ] = useProductPerformanceReportFilterMutation();
 
   const fetchReport = (type?: string) => {

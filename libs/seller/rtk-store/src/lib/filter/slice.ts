@@ -80,6 +80,8 @@ const initialState: FiltersState = {
     [SiftScreenEnum.APPLIED_FILTERS]: {},
     [SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS]: undefined,
     [SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS]: undefined,
+    [SiftScreenEnum.INVOICE_REPORTS]: undefined,
+    [SiftScreenEnum.SALES_TEAM_CHECKINS_REPORT]: undefined,
   },
   recentSearches: {
     products: [],

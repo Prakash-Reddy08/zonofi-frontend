@@ -715,12 +715,12 @@ export interface InvoiceReportRequest {
   customerId?: string;
   searchKey?: string;
   filters?: {
-    customerName: never[];
-    invoiceStatus: never[];
-    orderNumber: never[];
-    dueDate: never[];
-    dispatchDate: never[];
-    paymentStatus: never[];
+    customerName: string[];
+    invoiceStatus: string[];
+    orderNumber: string[];
+    dueDate: string[];
+    dispatchDate: string[];
+    paymentStatus: string[];
   };
   orderBy?: {
     column: string;
@@ -781,7 +781,42 @@ export interface ProductPerformanceReportFilterResponse {
     categoryId?: string;
   }[];
 }
+export interface InviceReportFilterRequest {
+  body: {
+    startDate: string;
+    endDate: string;
+    pageNo?: number;
+    pageSize?: number;
+    sellerWorkspaceId: string;
+    searchKey?: string;
+  };
+  filterScreen: SiftScreenEnum;
+}
 
+
+export interface InviceReportFilterResponse {
+  customerName: string[];
+  invoiceStatus: string[];
+  orderNumber: string[];
+  dueDate: string[];
+  dispatchDate: string[];
+}
+
+export interface SalesTeamCheckinsReportFilterRequest {
+  body: {
+    startDate: string;
+    endDate: string;
+    sellerWorkspaceId: string;
+  };
+  filterScreen: SiftScreenEnum;
+}
+
+export interface SalesTeamCheckinsReportFilterResponse {
+  customers: {
+    customerId: string;
+    customerName: string;
+  }[];
+}
 export interface CustomerPerformanceReportFilterRequest {
   body: {
     startDate: string;
