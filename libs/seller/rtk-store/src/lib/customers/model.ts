@@ -1023,7 +1023,7 @@ export interface CfaData {
   divisionData?: DivisionItem[];
 }
 
-export interface PhysicalAddress {
+interface PhysicalAddress {
   address1: string;
   address2: string;
 }
