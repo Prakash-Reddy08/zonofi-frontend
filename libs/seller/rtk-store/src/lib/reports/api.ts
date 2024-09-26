@@ -526,7 +526,7 @@ export const reportsApi = Api.injectEndpoints({
       return {
         url: '/hub/reports/api/v2/salesmen-checkins-report/filter',
         method: 'POST',
-        body: arg,
+        body: arg.body,
       };
     },
     onQueryStarted(request, { dispatch, queryFulfilled }) {
@@ -544,7 +544,7 @@ export const reportsApi = Api.injectEndpoints({
             updateSiftByScreen({
               screen: request?.filterScreen,
               filters: {
-                customer: customerInputItems
+                customer: customerInputItems ?? []
               },
             })
           );

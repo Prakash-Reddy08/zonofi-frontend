@@ -2,6 +2,7 @@ import { getFormattedAmount } from '@zonofi/common';
 import {
   EpochScreenType,
   SiftScreenEnum,
+  getAppliedFiltersByScreen,
   getConfigByTableKey,
   getEpochRangeWithScreen,
   getWorkspaceId,
@@ -39,14 +40,23 @@ export const useSalesTeamCheckinReport = () => {
   const [salesTeamCheckinReportFilterApi] =
     useSalesTeamCheckinReportFilterMutation();
 
+  const appliedSiftFilters = useAppSelector(
+      getAppliedFiltersByScreen(SiftScreenEnum.SALES_TEAM_CHECKINS_REPORT)
+    );  
+
   const fetchReport = (type?: string) => {
+    const customer = appliedSiftFilters?.customer;
     const payload = {
       startDate: moment(startDate).format('YYYY-MM-DD').toString(),
       endDate: moment(endDate).format('YYYY-MM-DD').toString(),
       sellerWorkspaceId: workspaceId,
       pageSize: pageSize,
       pageNo: pageNo,
-      filters: [],
+      filters: [
+        {
+          "customerIds": customer,
+      }
+      ],
       ...(type === 'search' || type === 'enter'
         ? { searchKey: searchText }
         : {}),
@@ -72,6 +82,7 @@ export const useSalesTeamCheckinReport = () => {
         startDate: moment(startDate).format('YYYY-MM-DD').toString(),
         endDate: moment(endDate).format('YYYY-MM-DD').toString(),
         sellerWorkspaceId: workspaceId,
+        filters: [],
       },
       filterScreen: SiftScreenEnum.SALES_TEAM_CHECKINS_REPORT,
     });

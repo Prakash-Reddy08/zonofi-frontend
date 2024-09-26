@@ -1,8 +1,8 @@
 import React, { useContext } from 'react';
 import { SuccessModal } from '@zonofi/commerce-common';
 import {
-  AppliedSmartFilterView,
   CustomHeader,
+  AppliedSiftFilterView,
   Toast,
 } from '@zonofi/seller-design-system';
 import {
@@ -29,8 +29,10 @@ import {
 } from '@zonofi/commerce-reports-stack';
 import './product-performance-report-screen.scss';
 import { useProductPerformanceReport } from './hooks/useProductPerformanceReport';
+import { useLocation } from 'react-router-dom';
 
 export const ProductPerformanceReportScreen: React.FC = () => {
+  const location = useLocation();
   const { theme } = useContext(ThemeContext);
   const {
     lastUpdatedAt,
@@ -46,7 +48,6 @@ export const ProductPerformanceReportScreen: React.FC = () => {
     showSearchCard,
     reportData,
     isReportFetching,
-
     tableData,
     sortBy,
     setSortBy,
@@ -123,7 +124,9 @@ export const ProductPerformanceReportScreen: React.FC = () => {
             SiftScreenType={SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS}
           />
         </div>
-        <AppliedSmartFilterView
+        <AppliedSiftFilterView
+          location={location}
+          isSift={true}
           extraJSXElements={{
             left: [
               <div

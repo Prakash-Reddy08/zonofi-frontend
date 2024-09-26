@@ -120,6 +120,7 @@ export const SalesTeamCheckinReportScreen: React.FC<
               setSelectedSchedule(undefined);
               setViewSchedulersDrawerOpen(true);  
             }}
+            filter={{}}
             search={{
               renderSearchCard: () => null,
               handleKeyEnter: handleKeyEnter,

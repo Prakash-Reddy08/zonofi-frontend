@@ -807,6 +807,7 @@ export interface SalesTeamCheckinsReportFilterRequest {
     startDate: string;
     endDate: string;
     sellerWorkspaceId: string;
+    filters: any[];
   };
   filterScreen: SiftScreenEnum;
 }
