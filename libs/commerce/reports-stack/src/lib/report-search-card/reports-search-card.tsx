@@ -3,28 +3,16 @@ import React from 'react';
 import { SearchCard } from '@zonofi/seller-design-system';
 import { ThemeContext } from '@zonofi/shared';
 import { useContext } from 'react';
-import { View, Text } from 'react-native';
-import moment from 'moment';
 
 export interface ReportSearchCardProps {
-  productTitle: string;
-  orderDate: string;
-  skuCode: string;
-  cfaName?: string;
-  customerName?: string;
-  orderQty: string;
-  orderAmount: string;
+  cardHeaderText: string; 
+  cardContentText: string;
   enableDivider?: boolean;
 }
 
 export const ReportSearchCard: React.FC<ReportSearchCardProps> = ({
-  productTitle,
-  orderDate,
-  skuCode,
-  cfaName,
-  customerName,
-  orderQty,
-  orderAmount,
+  cardHeaderText,
+  cardContentText,
   enableDivider,
 }) => {
   const currentTheme = useContext(ThemeContext);
@@ -33,31 +21,31 @@ export const ReportSearchCard: React.FC<ReportSearchCardProps> = ({
   return (
     <SearchCard
       left={
-        <View style={{ height: 35 }}>
-          <Text
+        <div style={{ height: 35 }}>
+          <p
             style={{
-              fontSize: 16,
-              paddingBottom: 8,
               color: theme.text.primary,
-              fontWeight: '600',
-              height: 20,
-              marginTop: -4,
+              ...theme.fontConfig.semiBold
+            }}
+            className='report-search-card-header-text-styles'
+          >
+            {cardHeaderText}
+            {/* {cfaName || customerName} */}
+          </p>
+          <p
+            style={{
+              ...theme.fontConfig.regular,
+              color: theme.text.primary,
             }}
           >
-            {cfaName || customerName}
-          </Text>
-          <Text
-            style={{
-              fontSize: 12,
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              color: theme.text.primary,
-            }}
-          >{`Product Name: ${productTitle} | Sku Code: ${skuCode} | Order Date: ${moment(
+            {cardContentText}
+            {/* {`Product Name: ${productTitle} | Sku Code: ${skuCode} | Order Date: ${moment(
             orderDate
           ).format(
             'Do MMM, YYYY'
-          )} | Order Quantity: ${orderQty} | Order Amount: ${orderAmount}`}</Text>
-        </View>
+          )} | Order Quantity: ${orderQty} | Order Amount: ${orderAmount}`} */}
+          </p>
+        </div>
       }
       enableDivider={enableDivider}
     />
