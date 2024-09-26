@@ -33,6 +33,7 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
   const loggedInUserType = useGetLoggedInUserType();
 
+
   const selectedPrincipalWorkspaceId = linkedWorkSpaces?.find(
     (x) => x.id === selectedLinkedWorkSpace?.id
   )?.principalWorkspaceId;
@@ -86,24 +87,32 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
   );
 
   const getModifiedLogs = (data: Audit) => {
+    console.log(data,"return the Order Logs")
     return (
       <View style={[Styles.flexRow, { marginVertical: 8 }]}>
         <View style={Styles.bullet} />
         <View style={Styles.flexColumn}>
           <Text style={[Styles.text14, fontStyles, Styles.content]}>
-            {`Order Quantity modified from ${
-              data?.updatedFields?.oldQuantity ?? '-'
-            } to ${data?.updatedFields?.quantity ?? '-'} `}
+            {data?.changes?.quantity ? (
+              <>
+                {' '}
+                {`Order Quantity modified from ${
+                  data?.changes?.quantity?.oldValue ?? '-'
+                } to ${data?.changes?.quantity?.newValue ?? '-'} `}
+              </>
+            ) : (
+              <>
+              {' '}
+              {`Order Price modified from ${
+                data?.changes?.unitPrice?.oldValue ?? '-'
+              } to ${data?.changes?.unitPrice?.newValue ?? '-'} `}
+            </>
+            )}
+
             {getContent('for product | ')}
             {getContent(`${data?.sku ?? '-'} | ${data?.productName ?? '-'} `)}
-            {!_.isUndefined(data?.sequence) && !_.isNull(data?.sequence) && (
-              <Text style={[Styles.text14, fontStyles, Styles.content]}>
-                {getContent('in sequence number')}
-                {` ${data?.sequence + 1}.`}
-              </Text>
-            )}
           </Text>
-          {getTime(data?.time, data?.updatedBy)}
+          {getTime(data?.time, data?.userName)}
         </View>
       </View>
     );
@@ -115,17 +124,11 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
         <View style={Styles.bullet} />
         <View style={Styles.flexColumn}>
           <Text style={[Styles.text14, fontStyles, Styles.content]}>
-            {`Item deleted ${data?.sku ?? '-'} | ${
-              data?.productName ?? '-'
-            } | ${data?.updatedFields?.oldQuantity ?? '-'} Qty deleted `}
-            {!_.isUndefined(data?.sequence) && !_.isNull(data?.sequence) && (
-              <Text style={[Styles.text14, fontStyles, Styles.content]}>
-                {getContent('in sequence number')}
-                {` ${data?.sequence + 1}.`}
-              </Text>
-            )}
+            {`Item deleted | ${data?.productName ?? '-'} | ${
+              data?.changes?.quantity?.newValue ?? '-'
+            } Qty deleted `}
           </Text>
-          {getTime(data?.time, data?.updatedBy)}
+          {getTime(data?.time, data?.userName)}
         </View>
       </View>
     );
@@ -137,18 +140,19 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
         <View style={Styles.bullet} />
         <View style={Styles.flexColumn}>
           <Text style={[Styles.text14, fontStyles, Styles.content]}>
-            {getContent('New product added,')}{' '}
-            {`${data?.sku ?? '-'} | ${data?.productName ?? '-'} | ${
-              data?.updatedFields.quantity ?? '-'
-            }`}
+            {getContent('New product added | ')}{' '}
+            {`${data?.productName ?? '-'} | ${
+              data?.changes?.quantity?.newValue ?? '-'
+            }`}{' '}
+            Qty
           </Text>
-          {getTime(data?.time, data?.updatedBy)}
+          {getTime(data?.time, data?.userName)}
         </View>
       </View>
     );
   };
 
-  const getRemappedLogs = (data: Audit) => {
+  const getRemappedLogs = (data: any) => {
     return (
       <View style={[Styles.flexRow, { marginVertical: 8 }]}>
         <View style={Styles.bullet} />
@@ -168,7 +172,7 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
               </Text>
             )}
           </Text>
-          {getTime(data?.time, data?.updatedBy)}
+          {getTime(data?.time, data?.userName)}
         </View>
       </View>
     );
