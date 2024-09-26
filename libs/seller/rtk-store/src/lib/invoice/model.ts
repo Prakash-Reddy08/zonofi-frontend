@@ -1,3 +1,5 @@
+import { DispatchNoteEnum } from '@zonofi/common';
+
 export interface InvoiceBysellerRequest {
   sellerWorkspaceId?: string;
   buyerWorkspaceId?: string;
@@ -711,7 +713,7 @@ export interface InvoiceParsedDataResponse {
   dispatchedThrough: string;
   destination: string;
   lrNo: string;
-  Pincode?:string;
+  Pincode?: string;
   termsOfDelivery: string;
   paymentStatus: string;
   transactionDate: string;
@@ -726,6 +728,9 @@ export interface InvoiceParsedDataResponse {
 }
 
 export interface createDispatchNoteReq {
+  id?: string;
+  type?: string;
+  docs?: Docs;
   inviteId: string;
   workspaceId: string;
   dispatchDocNumber: string;
@@ -800,7 +805,7 @@ export interface DispatchListBody {
   sortBy?: string;
   sortDirection?: string;
   searchKey?: string;
-  startDate?: string,
+  startDate?: string;
   endDate?: string;
   page?: number;
   pageSize?: number;
@@ -872,6 +877,4 @@ export interface DispatchListDetailsRes {
   responseStatus: string;
 }
 
-export interface Docs {
-  delivery_challan: string;
-}
+export type Docs = Partial<Record<DispatchNoteEnum, string>>;
