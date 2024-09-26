@@ -61,10 +61,12 @@ export const CustomerMmeberListComponent: React.FC = () => {
   const selectedMmeberIds = useAppSelector(getAllSelectedMemberItems);
 
   const [showAllStatus, setShowAllStatus] = useState(false);
-  const [addMemberLoading, setAddMemberLoading] = useState(false);
   const [addMembersList, setAddMembersList] = useState([]);
   const [modalNum, setModalNum] = useState<number>(0);
-  const [viewInfoLoading, setViewInfoLoading] = useState(false);
+  const [loadingState, setLoadingState] = useState({
+    addMember: false,
+    viewInfo: false,
+  });
 
   const [customerSelected, setCustomerSelected] = useState<
     ChannelCustomer | undefined
@@ -191,20 +193,20 @@ export const CustomerMmeberListComponent: React.FC = () => {
       )
     : [];
 
-  const AddMembersApiCall = () => {
-    setAddMemberLoading(true);
-    fetchAddTeamMember({
-      key: '',
-      channel: channelId,
-      invite: inviteId ?? '',
-    })
-      .unwrap()
-      .then((data) => {
-        if (!isEmpty(data)) {
-          setAddMembersList(data);
-        }
-      })
-      .finally(() => setAddMemberLoading(false));
+  const AddMembersApiCall = async () => {
+    setLoadingState((prev) => ({ ...prev, addMember: true }));
+    try {
+      const data = await fetchAddTeamMember({
+        key: '',
+        channel: channelId,
+        invite: inviteId ?? '',
+      }).unwrap();
+      if (!isEmpty(data)) {
+        setAddMembersList(data);
+      }
+    } finally {
+      setLoadingState((prev) => ({ ...prev, addMember: false }));
+    }
   };
 
   const OnAddMembersPress = () => {
@@ -323,41 +325,37 @@ export const CustomerMmeberListComponent: React.FC = () => {
     changeMemberCustomerRole(updatedPayload);
   };
 
-  const HandleViewInfoPress = () => {
-    setViewInfoLoading(true);
-
-    getCommonThreadsApi({
-      customerInviteId: hasValue(customerSelected)
-        ? null
-        : customerSelected?.inviteId,
-      sellerWorkspaceId: sellerWorkSpaceId || sId || workSpaceId,
-      userInviteId: inviteId,
-      teamMemberInviteId: hasValue(memberSelected)
-        ? memberSelected?.inviteId
-        : null,
-    })
-      .unwrap()
-      .then(({ channels }) => {
-        ref.current?.customerMemberModalClose();
-        ref.current?.addmemberModalModalClose();
-        dispatch(allCommonTheads(channels));
-        //@ts-ignore
-        navigation.navigate(ZONOAPPROUTES.MEMBER_INFO_SCREEN, {
-          data: {
-            channelId,
-            sellerWorkspaceId: sId,
-            userId: userId,
-            workSpaceId: workSpaceId,
-            channelRole: channelRole,
-            customerSelected: customerSelected,
-            memberSelected: memberSelected,
-          },
-        });
-      })
-      .finally(() => {
-        resetSelectedData();
-        setViewInfoLoading(false);
+  const HandleViewInfoPress = async () => {
+    setLoadingState((prev) => ({ ...prev, viewInfo: true }));
+    try {
+      const { channels } = await getCommonThreadsApi({
+        customerInviteId: hasValue(customerSelected)
+          ? null
+          : customerSelected?.inviteId,
+        sellerWorkspaceId: sellerWorkSpaceId || workSpaceId,
+        userInviteId: inviteId,
+        teamMemberInviteId: hasValue(memberSelected)
+          ? memberSelected?.inviteId
+          : null,
+      }).unwrap();
+      ref.current?.customerMemberModalClose();
+      ref.current?.addmemberModalModalClose();
+      dispatch(allCommonTheads(channels));
+      //@ts-ignore
+      navigation.navigate(ZONOAPPROUTES.MEMBER_INFO_SCREEN, {
+        data: {
+          channelId,
+          sellerWorkspaceId: sellerWorkSpaceId,
+          userId,
+          workSpaceId,
+          userInviteId: inviteId,
+          channelType,
+        },
       });
+    } finally {
+      resetSelectedData();
+      setLoadingState((prev) => ({ ...prev, viewInfo: false }));
+    }
   };
 
   const handleIssueThreadRole = (type: IssueRole, id: string, role: string) => {
@@ -392,7 +390,7 @@ export const CustomerMmeberListComponent: React.FC = () => {
     memberSelected,
     customerSelected,
     isLoading: changeMemberCustomerRoleResponse.isLoading,
-    infoLoader: viewInfoLoading,
+    infoLoader: loadingState.viewInfo,
     setModalNum,
     ChangeMemberRole,
     handleViewInfo: HandleViewInfoPress,
@@ -464,7 +462,7 @@ export const CustomerMmeberListComponent: React.FC = () => {
         ref={ref}
         channel={channel}
         //add member
-        dataloading={addMemberLoading}
+        dataloading={loadingState.addMember}
         membersList={addMembersList}
         onItemPress={OnMemberItemPress}
         onRightPress={OnAddMemberFromListPress}
