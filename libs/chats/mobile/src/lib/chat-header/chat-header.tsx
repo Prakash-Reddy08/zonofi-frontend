@@ -100,6 +100,7 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
                 )}
               </TouchableOpacity>
             )}
+          {!!rightSection.length && rightSection?.map((section) => section)}
           {!isIssueThread && type === ChannelTypeEnum.CUSTOMERTHREAD && (
             <View style={[conversationStyles.flexRowAlCenter]}>
               <TouchableOpacity onPress={onOpenDetails}>
@@ -107,7 +108,6 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
               </TouchableOpacity>
             </View>
           )}
-          {!!rightSection.length && rightSection?.map((section) => section)}
           {(isIssueThread || type !== ChannelTypeEnum.CUSTOMERTHREAD) && (
             <View style={[conversationStyles.flexRowAlCenter]}>
               <TouchableOpacity onPress={onOpenDetails}>
