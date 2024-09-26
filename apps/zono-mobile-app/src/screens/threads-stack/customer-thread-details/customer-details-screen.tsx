@@ -32,8 +32,8 @@ export const CustomerDetailsScreen: React.FC<
       >
         {/* HeaderComponent */}
         <CustomerHeaderComponent />
-        <Toast position="bottom" />
-        
+        <Toast />
+
         {/* Body Component */}
         <ScrollView
           contentContainerStyle={[globalStyles.pB50]}

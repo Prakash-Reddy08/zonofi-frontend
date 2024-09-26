@@ -8,16 +8,21 @@ import {
   ChannelDetails,
   ChannelTeamMember,
   RemoveThreadAction,
+  dispatch,
+  getAllSelectedMemberItems,
+  updateAllSelectedMemberItem,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { hasValue } from '../helpers';
 import {
   EmptyStateView,
+  ListShimmerLoader,
   ModalWrapper,
   Text,
   ThreadMemberItem,
   ThreadMemberList,
 } from '../common';
-import { Strings } from '../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
 import { ActivityIndicator, View, TouchableOpacity } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { RemoveThreadBottomSheet } from './remove-thread-modal';
@@ -28,20 +33,18 @@ interface ThreadDetailsModalGroupProps {
   memberSelected: ChannelTeamMember | undefined;
   customerSelected: ChannelCustomer | undefined;
   onRightPress: () => void;
-  selectedIds: Array<string>;
-  setSelectedIds: (ids: Array<string>) => void;
   dataloading: boolean;
-  list: Array<any>;
+  membersList: Array<any>;
   onItemPress: (id: string) => void;
-  resetSelectedData: () => void;
+  resetSelectedData?: () => void;
   modalNum: number;
   channel: ChannelDetails;
-  leaveType: string;
+  leaveType?: string;
   removeFromThreadPress: () => void;
-  mainOption: Array<any>;
-  bottomOptions: Array<any>;
-  removeLoading: boolean;
-  rightLoader: boolean;
+  customerMemberDetails: Array<any>;
+  customerMemberActions: Array<any>;
+  removeLoading?: boolean;
+  rightLoader?: boolean;
 }
 
 export const ThreadDetailsModalGroup = forwardRef(
@@ -50,18 +53,16 @@ export const ThreadDetailsModalGroup = forwardRef(
       memberSelected,
       customerSelected,
       onRightPress,
-      selectedIds,
-      setSelectedIds,
       dataloading,
-      list,
+      membersList,
       onItemPress,
       resetSelectedData,
       modalNum,
       channel,
       leaveType,
       removeFromThreadPress,
-      mainOption,
-      bottomOptions,
+      customerMemberDetails,
+      customerMemberActions,
       removeLoading,
       rightLoader,
     } = props;
@@ -76,6 +77,8 @@ export const ThreadDetailsModalGroup = forwardRef(
     }));
 
     const [searchText, setSearchText] = React.useState('');
+
+    const selectedMmeberIds = useAppSelector(getAllSelectedMemberItems);
 
     const onBackdropPress = React.useCallback(() => {
       resetSelectedData();
@@ -110,8 +113,8 @@ export const ThreadDetailsModalGroup = forwardRef(
               </Text>
             </View>
           </View>
-          <ThreadDetailSection items={mainOption} />
-          <ThreadDetailSection items={bottomOptions} />
+          <ThreadDetailSection items={customerMemberDetails} />
+          <ThreadDetailSection items={customerMemberActions} />
           <View style={[globalStyles.pB20]} />
         </View>
       );
@@ -191,10 +194,10 @@ export const ThreadDetailsModalGroup = forwardRef(
     const filteredList: { title: string; data: ThreadMemberItem[] }[] =
       React.useMemo(() => {
         const filteredMembers = !!searchText
-          ? list.filter((member) =>
+          ? membersList.filter((member) =>
               member?.name?.toLowerCase()?.includes(searchText?.toLowerCase())
             )
-          : list;
+          : membersList;
 
         return [
           {
@@ -207,7 +210,7 @@ export const ThreadDetailsModalGroup = forwardRef(
             })),
           },
         ];
-      }, [list, searchText]);
+      }, [membersList, searchText]);
 
     return (
       <>
@@ -230,7 +233,8 @@ export const ThreadDetailsModalGroup = forwardRef(
           rightText={Strings.ADD}
           onLeftPress={() => {
             setSearchText('');
-            setSelectedIds([]);
+            dispatch(updateAllSelectedMemberItem());
+            // setSelectedIds([]);
             addmemberModalRef.current?.close();
           }}
           loading={rightLoader}
@@ -243,16 +247,16 @@ export const ThreadDetailsModalGroup = forwardRef(
           onCrossIconPress={() => setSearchText('')}
           content={
             dataloading ? (
-              <ActivityIndicator
-                size={'large'}
-                color={colors['lightTheme'].secondaryTextBlack}
-                style={[globalStyles.mT20]}
+              <ListShimmerLoader
+                paddingTop={10}
+                height={ACTUAL_HEIGHT * 0.09}
+                width={ACTUAL_WIDTH * 0.9}
               />
             ) : (
               <>
-                {filteredList[0].data.length > 0 ? (
+                {filteredList?.[0]?.data?.length > 0 ? (
                   <ThreadMemberList
-                    selectedIds={[...selectedIds]}
+                    selectedIds={[...selectedMmeberIds]}
                     onItemPress={onItemPress}
                     showSpace={filteredList.length - 1}
                     list={filteredList}

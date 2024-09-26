@@ -38,6 +38,7 @@ import {
   IssueRole,
   IssueTransactionType,
   IssueStatus as IssueStatusEnum,
+  updateAllSelectedMemberItem,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { ThreadsStackNavProps } from '../../navigation';
@@ -400,6 +401,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     teamMemberList: teamMemberObj,
     companyTeamMembersList: companyTeamMembersObj,
     onInviteMembers,
+    loggedInUserType
   });
 
   // ----- Order and invoice fucntionality -----
@@ -464,7 +466,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
   );
 
   // ----- Customer/member/admin details -----
-  const mainOption = [
+  const customerMemberDetails = [
     {
       leftIcon: (
         <Avatar
@@ -588,7 +590,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
   const isLoading = changeMemberCustomerRoleResponse.isLoading;
   const infoLoader = loading;
   const issueRoleLoading = updateIssueRoleToMemberResponse.isLoading;
-  const bottomOptions = createBottomThreadOptions({
+  const customerMemberActions = createBottomThreadOptions({
     loggedInUserType,
     type,
     channelRole,
@@ -653,13 +655,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
 
   // ----- add members modal selected members functionality -----
   const onItemPress = (id: string) => {
-    if (selectedIds.includes(id)) {
-      const temp = selectedIds.filter((x) => x !== id);
-      setSelectedIds(temp);
-    } else {
-      const temp = [...selectedIds, id];
-      setSelectedIds(temp);
-    }
+    dispatch(updateAllSelectedMemberItem(id));
   };
 
   // ----- add members modal add api -----
@@ -758,18 +754,16 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
           customerSelected={customerSelected}
           resetSelectedData={resetSelectedData}
           onRightPress={onRightPress}
-          selectedIds={selectedIds}
-          setSelectedIds={setSelectedIds}
           dataloading={loading}
-          list={memberList}
+          membersList={memberList}
           rightLoader={addChannelMembersResponse.isLoading}
           onItemPress={onItemPress}
           modalNum={modalNum}
           channel={channel}
           leaveType={leaveType}
           removeFromThreadPress={removeFromThreadPress}
-          mainOption={mainOption}
-          bottomOptions={bottomOptions}
+          customerMemberDetails={customerMemberDetails}
+          customerMemberActions={customerMemberActions}
           removeLoading={
             leaveChannelResponse?.isLoading ||
             removeChannelMemberResponse?.isLoading

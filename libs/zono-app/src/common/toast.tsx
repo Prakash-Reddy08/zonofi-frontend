@@ -15,7 +15,6 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 import { Text } from './text';
-import { ACTUAL_WIDTH } from '../constants';
 
 const ToastVariantConfig = {
   [ErrorVariants.SUCCESS]: {
@@ -36,16 +35,19 @@ const ToastVariantConfig = {
 };
 
 interface ToastProps {
-  position?: 'top' | 'bottom'; // Position prop to determine Toast or Snackbar
+  position?: {
+    top?: number;
+  };
 }
 
-export const Toast: React.FC<ToastProps> = ({ position = 'top' }) => {
+export const Toast: React.FC<ToastProps> = ({
+  position = {
+    top: 90,
+  },
+}) => {
   const toast = useAppSelector(getToast);
   const { canDisplay, message } = toast;
   const { backgroundColor, icon } = ToastVariantConfig[toast.type];
-  const isToast = position === 'top';
-  const timout = isToast ? 3000 : 2000;
-
   const viewStyle = useAnimatedStyle(() => {
     return {
       opacity: withSpring(canDisplay ? 1 : 0),
@@ -56,7 +58,7 @@ export const Toast: React.FC<ToastProps> = ({ position = 'top' }) => {
   useEffect(() => {
     const timer = setTimeout(() => {
       dispatch(hideToast());
-    }, timout);
+    }, 3000);
 
     return () => {
       clearTimeout(timer);
@@ -73,36 +75,28 @@ export const Toast: React.FC<ToastProps> = ({ position = 'top' }) => {
   const onCrossPress = () => {
     dispatch(hideToast());
   };
-
-  const positionStyle = isToast
-    ? { top: 90 } // Position for Toast
-    : { bottom: 90, left: ACTUAL_WIDTH / 2.5 }; // Position for Snackbar
-
   return (
     <Animated.View
       style={[
         viewStyle,
         globalStyles.shadowGreylightEffect,
-        isToast ? globalStyles.width100 : { width: '22%' },
-        isToast ? globalStyles.p14 : globalStyles.pV10,
-        !isToast && globalStyles.pL10,
+        globalStyles.width100,
+        globalStyles.p14,
         globalStyles.flexRowAlCenterJcSpaceBetn,
-        isToast ? globalStyles.bottomBorderR10 : globalStyles.borderRd16,
+        globalStyles.bottomBorderR10,
         globalStyles.posAbsolute,
-        positionStyle,
+        position,
         {
           backgroundColor: backgroundColor,
         },
       ]}
     >
       <View style={[globalStyles.flexRowAlCenter]}>
-        {isToast && icon}
+        {icon}
         <View style={[globalStyles.width86]}>
           <Text
             style={[
-              isToast
-                ? globalStyles.ttHovesMedium14
-                : globalStyles.ttHovesDemiBold14,
+              globalStyles.ttHovesMedium14,
               globalStyles.mL10,
               {
                 color: colors['lightTheme'].secondaryBlack,
@@ -113,14 +107,12 @@ export const Toast: React.FC<ToastProps> = ({ position = 'top' }) => {
           </Text>
         </View>
       </View>
-      {isToast && (
-        <TouchableOpacity
-          onPress={onCrossPress}
-          style={[globalStyles.alignItemsCenter]}
-        >
-          <Icon name="close" type="antdesign" color="black" size={22} />
-        </TouchableOpacity>
-      )}
+      <TouchableOpacity
+        onPress={onCrossPress}
+        style={[globalStyles.alignItemsCenter]}
+      >
+        <Icon name="close" type="antdesign" color="black" size={22} />
+      </TouchableOpacity>
     </Animated.View>
   );
 };

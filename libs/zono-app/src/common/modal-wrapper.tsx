@@ -185,6 +185,7 @@ export const ModalWrapper = forwardRef(
                 hideCancel
                 onCrossIconPress={onCrossIconPress}
                 recentSearchType={recentSearchTypes}
+                autoFocus={false}
               />
             )}
           </View>
