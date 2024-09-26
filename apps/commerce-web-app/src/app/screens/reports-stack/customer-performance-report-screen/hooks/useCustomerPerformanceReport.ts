@@ -1,6 +1,7 @@
 import {
   EpochScreenType,
   SiftScreenEnum,
+  getAppliedFiltersByScreen,
   getConfigByTableKey,
   getEpochRangeWithScreen,
   getSearchKey,
@@ -22,6 +23,9 @@ export const useCustomerPerformanceReport = () => {
   const { theme } = useContext(ThemeContext);
   const { startDate, endDate } = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.REPORT)
+  );
+  const appliedSiftFilters = useAppSelector(
+    getAppliedFiltersByScreen(SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS)
   );
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchText = useAppSelector(getSearchKey);
@@ -65,7 +69,18 @@ export const useCustomerPerformanceReport = () => {
       startDate: moment(startDate).format('YYYY-MM-DD').toString(),
       endDate: moment(endDate).format('YYYY-MM-DD').toString(),
     };
-    fetchApi(payload);
+    const pincodes = appliedSiftFilters?.pincode;
+    const districts = appliedSiftFilters?.district;
+    const states = appliedSiftFilters?.state;
+
+    fetchApi({
+      ...payload,
+      filters: {
+        district: pincodes,
+        pinCode: districts,
+        state: states,
+      },
+    });
   };
 
   const {
@@ -92,7 +107,11 @@ export const useCustomerPerformanceReport = () => {
     toastMsg,
     handleKeyEnter,
     isSearchShow,
-  } = useReportCore({ fetchReport, initialSortValue: 'totalOrders' });
+  } = useReportCore({
+    fetchReport,
+    initialSortValue: 'totalOrders',
+    SiftScreenType: SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS,
+  });
 
   const reportData = {
     reportSearchData: customerPerformanceReportSearchAPIResponse?.data?.data,

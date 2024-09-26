@@ -14,6 +14,8 @@ import {
   CalendarInputItem,
   InputItem,
   ListInputItemOptions,
+  clearAppliedFiltersByScreen,
+  SiftScreenEnum,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, colors } from '@zonofi/shared';
 import _ from 'lodash';
@@ -496,7 +498,14 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                 return FilterOptions(filterInputs[filter as never]);
               })}
           <TouchableOpacity
-            onPress={() => dispatch(clearAppliedFilter())}
+            onPress={() => {
+              dispatch(clearAppliedFilter());
+              if (SiftScreenType) {
+                dispatch(
+                  clearAppliedFiltersByScreen({ screen: SiftScreenType })
+                );
+              }
+            }}
             style={{}}
           >
             <Text
