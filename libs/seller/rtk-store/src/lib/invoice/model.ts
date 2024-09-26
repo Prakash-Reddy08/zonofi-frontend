@@ -801,6 +801,9 @@ export interface DispatchListBody {
   destinationZipCode?: string;
   sortBy?: string;
   sortDirection?: string;
+  searchKey?: string;
+  startDate?: string,
+  endDate?: string;
   page?: number;
   pageSize?: number;
 }
@@ -822,6 +825,7 @@ export interface DispatchList {
   dispatchDate: string;
   type: string;
   status: string;
+  customerName: string;
   numOfBoxes: number;
   totalWeightINKg: number;
   transporterName: string;

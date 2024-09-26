@@ -7,7 +7,7 @@ export const DispatchNoteConfig: Record<any, ColumnConfig> = {
   },
   date: {
     name: 'Date',
-    sortField: 'date',
+    sortField: 'dispatchDate',
   },
   transporter: {
     name: 'Transporter',
