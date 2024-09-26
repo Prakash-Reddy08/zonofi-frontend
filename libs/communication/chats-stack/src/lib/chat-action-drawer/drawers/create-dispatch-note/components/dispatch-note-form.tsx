@@ -117,6 +117,12 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
             });
           })
           .catch((error) => {
+            setToastMsg({
+              toast: true,
+              toastType: ToastType.ERROR,
+              msg: 'Something went wrong. Please try again.',
+              title: 'Error',
+            });
             console.log(error);
           });
       } else {

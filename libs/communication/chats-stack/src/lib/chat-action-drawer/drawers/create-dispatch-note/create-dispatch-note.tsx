@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { DrawerWrapperNew } from '@zonofi/ui-components';
 import {
   closeChatActionDrawer,
@@ -84,26 +84,36 @@ const CreateDispatchNote = () => {
     });
   };
   // console.log('dispatchNoteData',dispatchNoteData)
+  useEffect(() => {
+    if (toastMsg.toast) {
+      setTimeout(
+        () => setToastMsg({ ...toastMsg, title: '', msg: '', toast: false }),
+        3000
+      );
+    }
+  }, [toastMsg.toast]);
   return (
-    <DrawerWrapperNew
-      width="700px"
-      open={actionDrawer?.open}
-      onClose={() => onCloseActionDrawer()}
-      variant="default"
-    >
-      <div className="dispatch-note">
-        <Header
-          dispatchNoteData={dispatchNoteData}
-          onChange={onChange}
-          onCloseActionDrawer={onCloseActionDrawer}
-        />
-        <FormMobilePreviewSection
-          dispatchNoteData={dispatchNoteData}
-          setToastMsg={setToastMsg}
-          onChange={onChange}
-          onCloseActionDrawer={onCloseActionDrawer}
-        />
-      </div>
+    <>
+      <DrawerWrapperNew
+        width="700px"
+        open={actionDrawer?.open}
+        onClose={() => onCloseActionDrawer()}
+        variant="default"
+      >
+        <div className="dispatch-note">
+          <Header
+            dispatchNoteData={dispatchNoteData}
+            onChange={onChange}
+            onCloseActionDrawer={onCloseActionDrawer}
+          />
+          <FormMobilePreviewSection
+            dispatchNoteData={dispatchNoteData}
+            setToastMsg={setToastMsg}
+            onChange={onChange}
+            onCloseActionDrawer={onCloseActionDrawer}
+          />
+        </div>
+      </DrawerWrapperNew>
       <Toast
         open={toastMsg.toast}
         setToast={() =>
@@ -113,7 +123,7 @@ const CreateDispatchNote = () => {
         description={toastMsg.msg}
         toastType={toastMsg.toastType}
       />
-    </DrawerWrapperNew>
+    </>
   );
 };
 
