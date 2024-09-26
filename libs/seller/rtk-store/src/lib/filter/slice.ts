@@ -495,8 +495,6 @@ export const getEpochRangeWithScreen = (screen: EpochScreenType) => {
   );
 };
 
-export const getSiftByScreen = (screen?: SiftScreenEnum) => {
-  return createSelector(getFiltersSliceState, (state) =>
-    screen ? state?.sift?.[screen] : undefined
-  );
+export const getSiftByScreen = (screen: SiftScreenEnum) => {
+  return createSelector(getFiltersSliceState, (state) => state?.sift?.[screen]);
 };
