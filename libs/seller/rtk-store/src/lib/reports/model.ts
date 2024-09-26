@@ -159,7 +159,7 @@ export interface CustomerByOrderValuee {
   totalValue: string;
   totalOrders?: string;
   companyName: string;
-
+  creditLimit?: string;
   totalInvoices?: string;
   totalInvoicesValue?: string;
   totalPendingInvoices?: string;
@@ -673,7 +673,7 @@ export interface InvoiceReport {
   customerName: string;
   docNumber: string;
   invoiceId: string;
-  status: string;
+  invoicestatus: string;
   invoiceDate: string;
   totalValue: string;
   inviteId: string;
@@ -912,6 +912,7 @@ export interface PaymentsReport {
   referenceNumber: string;
   bankTransactionId: string;
   paymentMode: string;
+  paymentDate: string;
   transactionType: string;
   transactionValue: string;
   status: string;

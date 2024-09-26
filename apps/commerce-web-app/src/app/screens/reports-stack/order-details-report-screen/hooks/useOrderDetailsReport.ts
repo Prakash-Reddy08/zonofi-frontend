@@ -62,7 +62,6 @@ export const useOrderDetailsReport = () => {
   const {
     showSearchedResults,
     showSearchCard,
-    renderSearchCard,
     pageNo,
     pageSize,
     onSelectPage,
@@ -229,7 +228,6 @@ export const useOrderDetailsReport = () => {
     pageSize,
     onSelectPage,
     setPageNo,
-    renderSearchCard,
     handleKeyEnter,
     showSearchCard,
     reportData,

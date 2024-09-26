@@ -65,7 +65,6 @@ import {
     const {
       showSearchedResults,
       showSearchCard,
-      renderSearchCard,
       pageNo,
       pageSize,
       onSelectPage,
@@ -133,7 +132,7 @@ import {
       transactionType: '',
       transactionValue: renderFooterContentItem(
         {
-          title: 'Total Order Value',
+          title: 'Total Transaction Value',
           value: getFormattedAmount(
             paymentResponse?.data?.totalTransactionsValue
               ? Number(paymentResponse?.data?.totalTransactionsValue) / 100
@@ -187,7 +186,6 @@ import {
       pageSize,
       onSelectPage,
       setPageNo,
-      renderSearchCard,
       handleKeyEnter,
       showSearchCard,
       reportData,

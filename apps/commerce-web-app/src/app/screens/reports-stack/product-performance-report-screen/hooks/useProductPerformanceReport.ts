@@ -67,7 +67,6 @@ export const useProductPerformanceReport = () => {
   const {
     showSearchedResults,
     showSearchCard,
-    renderSearchCard,
     pageNo,
     pageSize,
     onSelectPage,
@@ -281,7 +280,6 @@ export const useProductPerformanceReport = () => {
     setToastMsg,
     toastMsg,
     reportColumnConfig,
-    renderSearchCard,
     reportId,
     reportData,
     tableData,

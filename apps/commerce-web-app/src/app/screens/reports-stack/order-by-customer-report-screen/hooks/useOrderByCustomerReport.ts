@@ -76,7 +76,6 @@ export const useOrderByCustomerReport = () => {
   const {
     showSearchedResults,
     showSearchCard,
-    renderSearchCard,
     pageNo,
     pageSize,
     onSelectPage,
@@ -182,7 +181,6 @@ export const useOrderByCustomerReport = () => {
     pageSize,
     onSelectPage,
     setPageNo,
-    renderSearchCard,
     handleKeyEnter,
     showSearchCard,
     reportData,

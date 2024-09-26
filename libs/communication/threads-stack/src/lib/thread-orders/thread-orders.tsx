@@ -135,7 +135,7 @@ export const getThreadOrderItem = (
           }}
         >
           <img
-            src={SHARED_SVGS.OrderIcon}
+            src={COMMS_SVGS.ChatAvatarOrder}
             alt=""
             style={{ height: 24, width: 24, ...globalStyles.mR8 }}
           />
@@ -151,7 +151,7 @@ export const getThreadOrderItem = (
                 ...theme.fontConfig.semiBold,
                 color: '#676769',
               }}
-            >{`Order ID: ${
+            >{`Order No: ${
               order?.orderMetaData?.refOrderNumber ?? '<Not Available>'
             }`}</div>
             <div

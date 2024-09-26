@@ -1,4 +1,5 @@
 import {
+  CustomerByOrderValuee,
   EpochScreenType,
   SiftScreenEnum,
   getAppliedFiltersByScreen,
@@ -81,10 +82,36 @@ export const useCustomerPerformanceReport = () => {
     });
   };
 
+  const getReportSearchResults = (data: CustomerByOrderValuee) => {
+    const searchCardHeaderText = `${data?.companyName}`
+    const searchCardContentText = `Total Orders: ${
+      data?.totalOrders
+    } | Order Value: ${getFormattedAmount(
+      data?.totalValue ? Number(data?.totalValue) / 100 : 0
+    )} | No of Invoices: ${
+      data?.totalInvoices
+    } | Invoices Value : ${getFormattedAmount(
+      data?.totalInvoicesValue ? Number(data?.totalInvoicesValue) / 100 : 0
+    )} | Total Pending Invoices: ${
+      data?.totalPendingInvoices
+    } | Total Pending Invoices Value: ${getFormattedAmount(
+      data?.totalPendingInvoicesValue
+        ? Number(data?.totalPendingInvoicesValue) / 100
+        : 0
+    )} | Total Outstanding: ${getFormattedAmount(
+      data?.totalOutstandingAmount
+        ? Number(data?.totalOutstandingAmount) / 100
+        : 0
+    )}`
+    return {
+      searchCardHeaderText,
+      searchCardContentText
+    }
+  }
+
   const {
     showSearchedResults,
     showSearchCard,
-    renderSearchCard,
     pageNo,
     pageSize,
     onSelectPage,
@@ -127,6 +154,7 @@ export const useCustomerPerformanceReport = () => {
     }
     return 0;
   };
+  
 
   const summaryData = [
     {
@@ -206,6 +234,7 @@ export const useCustomerPerformanceReport = () => {
     isEnterLoading: customerPerformanceReportEnterAPIResponse?.isLoading,
     isDataLoading: customerPerformanceReportAPIResponse?.isLoading,
   };
+
 
   const footerData = {
     isFooter: true,
@@ -301,8 +330,8 @@ export const useCustomerPerformanceReport = () => {
         ),
       },
       theme,
-      true,
-      -60
+      false,
+      -30
     ),
     state: '',
     district: '',
@@ -349,11 +378,11 @@ export const useCustomerPerformanceReport = () => {
     setToastMsg,
     toastMsg,
     reportColumnConfig,
-    renderSearchCard,
     reportId,
     reportData,
     tableData,
     summaryData,
     isSearchShow,
+    getReportSearchResults
   };
 };

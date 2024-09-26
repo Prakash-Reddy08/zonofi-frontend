@@ -37,7 +37,6 @@ export const PaymentReportScreen: React.FC = () => {
     pageSize,
     onSelectPage,
     setPageNo,
-    renderSearchCard,
     handleKeyEnter,
     showSearchCard,
     reportData,
@@ -85,7 +84,7 @@ export const PaymentReportScreen: React.FC = () => {
         <div className="payment-report-custom-header">
           <CustomHeader
             left={[]}
-            right={['search', 'filter', 'scheduler', 'break', 'pagination']}
+            right={['filter', 'scheduler', 'break', 'pagination']}
             pagination={{
               startRecord: isSearchShow
                 ? onEnterPagination?.startRecord
@@ -112,7 +111,7 @@ export const PaymentReportScreen: React.FC = () => {
               setViewSchedulersDrawerOpen(true);
             }}
             search={{
-              renderSearchCard: renderSearchCard,
+              renderSearchCard: () => null,
               handleKeyEnter: handleKeyEnter,
               showSearchCard: showSearchCard,
               searchData: reportData?.reportSearchData ?? [],

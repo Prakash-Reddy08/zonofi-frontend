@@ -1,6 +1,13 @@
 import React, { useContext } from 'react';
-import { CustomHeader } from '@zonofi/seller-design-system';
-import { ListInputItemOptions } from '@zonofi/seller-rtk-store';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
+import {
+  dispatch,
+  ListInputItemOptions,
+  updateSearchKey,
+} from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
   DispatchNoteDetailDrawer,
@@ -23,11 +30,17 @@ export const DispatchNoteTableScreen = () => {
     columns,
     dispatchNoteListRes,
     dispatchNoteData,
+    workspace,
+    dateSelectionRange,
+    openCalender,
+    setOpenCalender,
+    setDateSelectionRange,
     getColor,
     onOpenDrawer,
     setPageNo,
     setPageSize,
     setIsOpenDeatilsDrawer,
+    fetchDispatchNoteList,
   } = useDispatchNote();
 
   const getColumnData = () => {
@@ -45,7 +58,7 @@ export const DispatchNoteTableScreen = () => {
           fontColor="#414854"
         />
       ),
-      transporter: <GetString text={item.transporterName} />,
+      transporter: <GetString text={item.transporterName || '-'} />,
       status: (
         <GetStatus
           text={item.status}
@@ -53,19 +66,19 @@ export const DispatchNoteTableScreen = () => {
           fontColor={getColor(item.status.toLocaleUpperCase()).fontColor}
         />
       ),
-      phone: <GetString text={item.driverPhone} />,
-      customer: <GetString text={'N/A'} />,
+      phone: <GetString text={item.driverPhone || '-'} />,
+      customer: <GetString text={item.customerName || '-'} showAvatar={true} />,
       deliveryDate: (
         <GetString
           text={
             item.deliveryDate
               ? moment(item.deliveryDate).format('DD/MM/YYYY')
-              : 'N/A'
+              : '-'
           }
         />
       ),
       boxsWeight: (
-        <GetString text={`${item.numOfBoxes} ${item.totalWeightINKg}`} />
+        <GetString text={`${item.numOfBoxes} & ${item.totalWeightINKg}Kg`} />
       ),
     }));
   };
@@ -112,14 +125,7 @@ export const DispatchNoteTableScreen = () => {
       <div style={{ padding: '0px 16px' }}>
         <CustomHeader
           left={['heading']}
-          right={[
-            'search',
-            'columns',
-            // 'filter',
-            'other',
-            'break',
-            'pagination',
-          ]}
+          right={['search', 'columns', 'calendar', 'break', 'pagination']}
           heading={{ text: 'Dispatch Note', fontSize: 16 }}
           pagination={{
             pageNo: pageNo,
@@ -141,21 +147,36 @@ export const DispatchNoteTableScreen = () => {
           //     ListInputItemOptions.priceListStatus,
           //   ],
           // }}
+          calendar={{
+            dateSelectionRange: dateSelectionRange,
+            setDateSelectionRange: setDateSelectionRange,
+            open: openCalender,
+            setOpen: setOpenCalender,
+          }}
           search={{
             handleKeyEnter: () => {},
             searchData: [],
-            placeholderText: 'Search by Name, Code',
+            placeholderText: 'Search by AWB/LR/Docket No',
+            onCancelSearch: () => {
+              dispatch(updateSearchKey(''));
+              fetchDispatchNoteList({ workspaceId: workspace.id });
+            },
           }}
           // extraJSXElements={[<CreatePriceList />]}
         />
+        <AppliedSmartFilterView />
       </div>
       <div style={{ flex: 1, overflow: 'hidden' }}>
-        {dispatchNoteListRes.isLoading ? (
+        {dispatchNoteListRes.isFetching ? (
           <div style={{ height: '100vh', display: 'flex' }}>
             <TableSkeleton columnCount={5} />
           </div>
         ) : (
           <AllInclusiveTable
+            customStyles={{
+              borderTop: '1px solid #EEEFF2',
+              borderBottom: '1px solid #EEEFF2',
+            }}
             columns={columns}
             data={getColumnData() || []}
             wrapperClassName={'fixActionColumn'}

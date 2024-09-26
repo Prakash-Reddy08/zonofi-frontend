@@ -6,7 +6,7 @@ import TermsOfDelivery from '../components/form-section/terms-of-delivery';
 import Reference from '../components/form-section/reference';
 import { DispatchNoteState } from '../create-dispatch-note';
 import { Button, Skeleton } from '@mui/material';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, ToastType, TostMsg } from '@zonofi/shared';
 import {
   getCurrentChannel,
   getWorkspaceId,
@@ -18,12 +18,13 @@ import { DispatchNoteEnum, UploadToS3 } from '@zonofi/common';
 
 interface DispatchNoteFormProps {
   dispatchNoteData: DispatchNoteState;
+  setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>;
   onChange: (key: string, val: any) => any;
   onCloseActionDrawer?: any;
 }
 
 const DispatchNoteForm = (props: DispatchNoteFormProps) => {
-  const { dispatchNoteData, onCloseActionDrawer, onChange } = props;
+  const { dispatchNoteData, onCloseActionDrawer, setToastMsg } = props;
   const { theme } = useContext(ThemeContext);
   const currentChannel = useAppSelector(getCurrentChannel);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -63,7 +64,7 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
       destinationZipCode: dispatchNoteData.pincode,
       destinationAddress: dispatchNoteData.fullAddress,
       termsOfDelivery: dispatchNoteData.deliveryTerms,
-      orderIds: [parseInt(dispatchNoteData.selectedOrder)],
+      orderIds: dispatchNoteData.selectedOrder,
       invoiceIds: dispatchNoteData.selectedInvoice || [],
     });
   };
@@ -101,19 +102,50 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
                 uri: dispatchNoteData.uri?.toString(),
                 type: dispatchNoteData?.selectedFileType,
               });
+              return res?.data?.presignedUrl;
             } catch (e) {
               console.log('error', e);
             }
           })
+          .then((presignedUrl) => {
+            createDispatchNote({
+              id: createDispatchNoteRes?.data?.id,
+              inviteId: currentChannel.customerId || '',
+              workspaceId: workspaceId,
+              dispatchDocNumber: createDispatchNoteRes?.data.dispatchDocNumber,
+              dispatchDate: dispatchNoteData.dispatchDate,
+              docs: {
+                [getDispatchNoteEnum()]: presignedUrl,
+              },
+            });
+          })
           .finally(() => {
             console.log('Finally Called');
             onCloseActionDrawer();
+            setToastMsg({
+              toast: true,
+              toastType: ToastType.SUCCESS,
+              msg: 'Dispatch Note Created Sucessfully',
+              title: 'Success',
+            });
           })
           .catch((error) => {
+            setToastMsg({
+              toast: true,
+              toastType: ToastType.ERROR,
+              msg: 'Something went wrong. Please try again.',
+              title: 'Error',
+            });
             console.log(error);
           });
       } else {
         onCloseActionDrawer();
+        setToastMsg({
+          toast: true,
+          toastType: ToastType.SUCCESS,
+          msg: 'Dispatch Note Created Sucessfully',
+          title: 'Success',
+        });
       }
     }
   }, [createDispatchNoteRes.isSuccess]);

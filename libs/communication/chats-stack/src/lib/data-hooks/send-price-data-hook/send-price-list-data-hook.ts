@@ -185,7 +185,7 @@ export const useChatActionSendPriceList =
           text: 'send PriceList Request',
           sendPriceListRequest: {
             startDate: moment().format('YYYY-MM-DD'),
-            endDate: expiryDate ? expiryDate.format('YYYY-MM-DD') : null,
+            endDate: expiryDate ? expiryDate : null,
             instructions: notes,
             globalPriceListId:
               searchPriceListAPIResponse?.data?.priceList?.globalPriceListId,
@@ -199,6 +199,7 @@ export const useChatActionSendPriceList =
           },
         })
       );
+      setIsAdditionalSettingsModalOpen(false);
 
       postBotMessage({
         sellerInviteId: userInviteId,

@@ -310,7 +310,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({
                     }}
                     className="comms-font-size-small "
                   >
-                    {tab?.customerInfo?.companyName ?? '-'}
+                    {tab?.companyName ?? '-'}
                   </span>
                 </div>
               )}

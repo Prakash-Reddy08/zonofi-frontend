@@ -6,6 +6,7 @@ import {
   Toast,
 } from '@zonofi/seller-design-system';
 import {
+  CustomerByOrderValuee,
   EpochScreenType,
   SiftScreenEnum,
   dispatch,
@@ -23,6 +24,7 @@ import {
   EmptyReportScreen,
   ReportHeader,
   ReportList,
+  ReportSearchCard,
   ReportSummaryCard,
   ReportType,
   ReportsBaseLayout,
@@ -46,7 +48,6 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
     pageSize,
     onSelectPage,
     setPageNo,
-    renderSearchCard,
     handleKeyEnter,
     showSearchCard,
     isReportFetching,
@@ -68,6 +69,7 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
     summaryData,
     reportData,
     tableData,
+    getReportSearchResults
   } = useCustomerPerformanceReport();
   const location = useLocation();
   return (
@@ -88,7 +90,7 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
         <div className="customer-performance-report-custom-header">
           <CustomHeader
             left={[]}
-            right={['search', 'filter', 'scheduler', 'break', 'pagination']}
+            right={['filter', 'scheduler', 'break', 'pagination']}
             pagination={{
               startRecord: showSearchedResults
                 ? onEnterPagination?.startRecord
@@ -114,15 +116,15 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
               setSelectedSchedule(undefined);
               setViewSchedulersDrawerOpen(true);
             }}
-            search={{
-              renderSearchCard: renderSearchCard,
-              handleKeyEnter: handleKeyEnter,
-              showSearchCard: showSearchCard,
-              searchData: reportData?.reportSearchData ?? [],
-              isLoading: isReportFetching?.isSearchLoading,
-              onCancelSearch: () => dispatch(updateSearchKey('')),
-              placeholderText: 'Search by Product Title, SKU Code',
-            }}
+            // search={{
+            //   renderSearchCard: renderSearchCard,
+            //   handleKeyEnter: handleKeyEnter,
+            //   showSearchCard: showSearchCard,
+            //   searchData: reportData?.reportSearchData ?? [],
+            //   isLoading: isReportFetching?.isSearchLoading,
+            //   onCancelSearch: () => dispatch(updateSearchKey('')),
+            //   placeholderText: 'Search by Customer Name',
+            // }}
             filter={{}}
             SiftScreenType={SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS}
           />

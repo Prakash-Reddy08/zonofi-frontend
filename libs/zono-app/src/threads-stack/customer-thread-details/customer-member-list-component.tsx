@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
+import { getCurrentChannel, store } from '@zonofi/seller-rtk-store';
 import { createCustomerMemberList } from '../get-member-customer';
 import { generateCustomerMemeberDetails } from '../get-all-customer-member-details';
 import { ThreadDetailSection } from '../thread-detail-section';
@@ -7,7 +7,7 @@ import { Strings } from '../../constants';
 import { isEmpty } from 'lodash';
 
 export const CustomerMmeberListComponent: React.FC = () => {
-  const channel = useAppSelector(getCurrentChannel);
+  const channel = getCurrentChannel(store.getState());
   const [showAll, setShowAll] = useState(false);
 
   const {
@@ -100,7 +100,7 @@ export const CustomerMmeberListComponent: React.FC = () => {
           items={AllCustomerMemberList}
           showAll={showAll}
           onShowAllToggle={() => setShowAll((prevShowAll) => !prevShowAll)}
-          showRemainingText={Strings.MEMBERS}
+          showRemainingText={Strings.MEMBERS2}
         />
       )}
     </>

@@ -77,17 +77,26 @@ export const ReportList: React.FC<ReportListProps> = ({
   const getTableData = (data: any[]) => {
     return data?.map((item, index) => ({
       sNo: item?.isFooter ? '' : startRecord + index,
-      customerName: (
-        <TexWithTruncate
-          title={
-            item?.customerfirmname ||
-            item?.customername ||
-            item?.customerName ||
-            item?.companyName
-          }
-          truncateValue={20}
-        />
-      ),
+      customerName:
+        typeof item?.customerfirmname === 'string' ||
+        typeof item?.companyName === 'string' ||
+        typeof item?.customername === 'string' ||
+        typeof item?.customerName === 'string' ? (
+          <TexWithTruncate
+            title={
+              item?.customerfirmname ||
+              item?.companyName ||
+              item?.customername ||
+              item?.customerName
+            }
+            truncateValue={20}
+          />
+        ) : (
+          item?.customerfirmname ||
+          item?.companyName ||
+          item?.customername ||
+          item?.customerName
+        ),
       cfa: <TexWithTruncate title={item?.cfaname} truncateValue={20} />,
       tags: getReportTag(item?.slot, theme),
       skuCode: (
@@ -116,7 +125,12 @@ export const ReportList: React.FC<ReportListProps> = ({
       createdDate: item?.created_at
         ? moment(item?.created_at).format('Do MMM, YYYY')
         : '-',
-      cfaName: item?.cfaname ?? '-',
+      cfaName:
+        typeof item?.cfaname === 'string' ? (
+          <TexWithTruncate title={item?.cfaname} truncateValue={20} />
+        ) : (
+          item?.cfaname
+        ),
       salesrepName:
         typeof item?.salesteammembername === 'string' ? (
           <TexWithTruncate
@@ -153,7 +167,7 @@ export const ReportList: React.FC<ReportListProps> = ({
       orderValue:
         typeof item?.totalValue === 'string' || item?.orderValue === 'string'
           ? getFormattedAmount(
-              Number(item?.orderValue ?? item?.totalValue) / 1000
+              Number(item?.orderValue ?? item?.totalValue) / 100
             )
           : (item?.orderValue || item?.totalValue) ?? '-',
       invoices: item?.totalInvoices ?? '-',
@@ -191,7 +205,7 @@ export const ReportList: React.FC<ReportListProps> = ({
               Number(item?.totalPendingInvoicesValue ?? 0) / 100
             )
           : item?.totalPendingInvoicesValue,
-      creditLimit: '',
+      creditLimit: item?.creditLimit ?? '',
       totalOutstanding: item?.totalOutstandingAmount
         ? typeof item?.totalOutstandingAmount === 'string'
           ? getFormattedAmount(Number(item?.totalOutstandingAmount ?? 0) / 100)
@@ -206,8 +220,18 @@ export const ReportList: React.FC<ReportListProps> = ({
       district: item?.district ?? '-',
       pincode: item?.pincode ?? '-',
 
-      sku: item?.sku,
-      productName: item?.productname,
+      sku:
+        typeof item?.sku === 'string' ? (
+          <TexWithTruncate title={item?.sku} truncateValue={20} />
+        ) : (
+          item?.sku
+        ),
+      productName:
+        typeof item?.productname === 'string' ? (
+          <TexWithTruncate title={item?.productname} truncateValue={20} />
+        ) : (
+          item?.productname
+        ),
       category: item?.Category,
       division: item?.Division ?? '-',
       totalQty: item?.quantity,
@@ -228,11 +252,11 @@ export const ReportList: React.FC<ReportListProps> = ({
             )
           : item?.totalValue
         : '-',
-      invoiceNumber: item?.docNumber ?? item?.nvoiceNumber ?? '-',
+      invoiceNumber: item?.docNumber ?? item?.invoiceNumber ?? '-',
       status:
-        item?.status && !_.isEmpty(item?.status) ? (
-          <InvoiceStatusTags invoiceStatus={item?.status} />
-        ) : _.isEmpty(item?.status) ? (
+        item?.invoicestatus && !_.isEmpty(item?.invoicestatus) ? (
+          <InvoiceStatusTags invoiceStatus={item?.invoicestatus} />
+        ) : _.isEmpty(item?.invoicestatus) ? (
           ''
         ) : (
           '-'
@@ -261,27 +285,34 @@ export const ReportList: React.FC<ReportListProps> = ({
         ? getFormattedAmount(Number(item?.amountPaid) / 100)
         : '-',
       checkInDate:
-        item?.checkInDate && !_.isEmpty(item?.transactionDate)
-          ? moment(item?.transactionDate)
-          : '',
+        item?.checkInDate && typeof item?.checkInDate === 'string'
+          ? moment(item?.checkInDate).format('Do MMM, YYYY')
+          : item?.checkInDate ?? '-',
       paymentCollectedValue: item?.paymentCollectedValue ?? '-',
       trasactionDate:
-        item?.transactionDate && !_.isEmpty(item?.transactionDate)
-          ? moment(item?.transactionDate).format('Do MMM, YYYY')
+        (item?.transactionDate || item?.paymentDate) &&
+        (!_.isEmpty(item?.transactionDate) || !_.isEmpty(item?.paymentDate))
+          ? moment(item?.transactionDate ?? item?.paymentDate).format(
+              'Do MMM, YYYY'
+            )
           : '',
       referenceNumber:
         typeof item?.referenceNumber === 'string' ? (
-          <TexWithTruncate
-            title={item?.referenceNumber}
-            truncateValue={20}
-          />
+          <TexWithTruncate title={item?.referenceNumber} truncateValue={20} />
         ) : (
           item?.referenceNumber ?? '-'
         ),
       bankTransactionID: item?.bankTransactionId ?? '-',
       paymentMode: item?.paymentMode ?? '-',
       transactionType: item?.transactionType ?? '-',
-      transactionValue: item?.transactionValue ?? '-',
+      transactionValue:
+        typeof item?.transactionValue === 'string'
+          ? getFormattedAmount(
+              (!isNaN(Number(item?.transactionValue))
+                ? Number(item?.transactionValue)
+                : 0) / 100
+            )
+          : item?.transactionValue ?? '-',
       paymentStatus:
         typeof item?.status === 'string' ? (
           <PaymentStatusTags paymentStatus={item?.status} />
@@ -291,8 +322,15 @@ export const ReportList: React.FC<ReportListProps> = ({
           ''
         ),
       collectedBy: item?.collectedBy ?? '-',
+      noOfCheckins: item?.checkins ?? '-',
+      salesPersonName: item?.salesPersonsName ?? '-',
       style: {
-        ...(item?.isFooter ? { backgroundColor: '#e5f5fc' } : {}),
+        ...(item?.isFooter
+          ? {
+              backgroundColor: '#fff',
+              boxShadow: 'rgba(0, 0, 0, 0.16) 0px 0px 3px 0.5px',
+            }
+          : {}),
       },
     }));
   };

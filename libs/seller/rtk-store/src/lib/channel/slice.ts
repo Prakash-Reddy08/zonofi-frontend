@@ -57,7 +57,9 @@ export interface CommsState {
   tempFolderData: Record<string, StoredFolder>;
   isUnreadSwitchEnabled: boolean;
   channelMemberRoleLoader: boolean;
-  threads: Record<string, ChannelDetails>;
+  customerThreads: Record<string, ChannelDetails>;
+  issueThreads: Record<string, ChannelDetails>;
+  groupThreads: Record<string, ChannelDetails>;
   threadTabNavigationValue: ChannelTypeEnum;
   whatsappTemplateData: WhatsappTemplateData[];
   logInTracked: boolean;
@@ -89,7 +91,9 @@ export const initialCommsState: CommsState = {
     description: '',
     type: MultiToastType.SUCCESS,
   },
-  threads: {},
+  customerThreads: {},
+  issueThreads: {},
+  groupThreads: {},
   threadTabNavigationValue: ChannelTypeEnum.CUSTOMERTHREAD,
   whatsappTemplateData: [],
   logInTracked: false,
@@ -183,7 +187,6 @@ export const commsSlice = createSlice({
         state.folders[folder?.id] = updatedFldr as StoredFolder;
       });
     },
-
     updateActionToastData(state, action: PayloadAction<ActionToastDataType>) {
       state.actionToastData = action.payload;
     },
@@ -206,7 +209,6 @@ export const commsSlice = createSlice({
     updateIsSessionStarted(state, action: PayloadAction<boolean>) {
       state.isSessionStarted = action.payload;
     },
-
     upsertChannel(
       state,
       action: PayloadAction<Record<string, Partial<ChannelDetails>>>
@@ -218,7 +220,9 @@ export const commsSlice = createSlice({
           ...state.channels,
           ...state.appChannels,
           ...state.waChannels,
-          ...state.threads,
+          ...state.customerThreads,
+          ...state.issueThreads,
+          ...state.groupThreads,
           ...state.zoai,
         }[cId];
         const newData = data[cId];
@@ -227,7 +231,6 @@ export const commsSlice = createSlice({
           updatedData.type = ChannelTypeEnum.CUSTOMERTHREAD;
         const {
           type,
-          channelType,
           channelName,
           channelSubType,
           customerId = '',
@@ -240,8 +243,12 @@ export const commsSlice = createSlice({
             ? state.appChannels
             : channelSubType === 'WA'
             ? state.waChannels
-            : type?.includes('TH') || channelType?.includes('TH')
-            ? state.threads
+            : type === ChannelTypeEnum.CUSTOMERTHREAD
+            ? state.customerThreads
+            : type === ChannelTypeEnum.ISSUETHREAD
+            ? state.issueThreads
+            : type === ChannelTypeEnum.GROUPTHREAD
+            ? state.groupThreads
             : state.channels;
 
         targetState[cId] = updatedData as ChannelDetails;
@@ -271,13 +278,40 @@ export const commsSlice = createSlice({
     },
     removeThread(state, action: PayloadAction<string>) {
       const channelId = action.payload;
-      const allChannels = Object.entries({ ...state.threads });
-      const filteredChannels = allChannels.filter(
-        ([key, _v]) => key !== channelId
-      );
-      state.threads = Object.fromEntries(filteredChannels);
-      const newChannelId = Object.keys(state.threads)[0];
-      state.currentChannelId = newChannelId;
+      const allThreads = Object.entries({
+        ...state.customerThreads,
+        ...state.issueThreads,
+        ...state.groupThreads,
+      });
+      const curr = allThreads?.[channelId];
+      if (curr) {
+        const { type } = curr;
+        if (type === ChannelTypeEnum.CUSTOMERTHREAD) {
+          state.customerThreads = Object.fromEntries(
+            Object.entries({ ...state.customerThreads }).filter(
+              ([key]) => key !== channelId
+            )
+          );
+          const newChannelId = Object.keys(state.customerThreads)[0];
+          state.currentChannelId = newChannelId;
+        } else if (type === ChannelTypeEnum.ISSUETHREAD) {
+          state.issueThreads = Object.fromEntries(
+            Object.entries({ ...state.issueThreads }).filter(
+              ([key]) => key !== channelId
+            )
+          );
+          const newChannelId = Object.keys(state.issueThreads)[0];
+          state.currentChannelId = newChannelId;
+        } else if (type === ChannelTypeEnum.GROUPTHREAD) {
+          state.groupThreads = Object.fromEntries(
+            Object.entries({ ...state.groupThreads }).filter(
+              ([key]) => key !== channelId
+            )
+          );
+          const newChannelId = Object.keys(state.groupThreads)[0];
+          state.currentChannelId = newChannelId;
+        }
+      }
     },
     clearAllChannelData(state) {
       state.channels = {};
@@ -298,7 +332,9 @@ export const commsSlice = createSlice({
         description: '',
         type: MultiToastType.SUCCESS,
       };
-      state.threads = {};
+      state.customerThreads = {};
+      state.issueThreads = {};
+      state.groupThreads = {};
     },
     updateLogInTracked(state, action: PayloadAction<boolean>) {
       state.logInTracked = action.payload;
@@ -327,7 +363,9 @@ export const commsSlice = createSlice({
           ...state.channels,
           ...state.waChannels,
           ...state.appChannels,
-          ...state.threads,
+          ...state.customerThreads,
+          ...state.issueThreads,
+          ...state.groupThreads,
         }?.[id]?.channelName;
         const payload = {
           ...action,
@@ -423,7 +461,9 @@ export const getCurrentChannel = createSelector(
       ...state.channels,
       ...state.waChannels,
       ...state.appChannels,
-      ...state.threads,
+      ...state.customerThreads,
+      ...state.issueThreads,
+      ...state.groupThreads,
     }[state.currentChannelId])
 );
 
@@ -462,9 +502,17 @@ export const getAllAppChannels = createSelector(
   (state) => state?.appChannels
 );
 
-export const getAllThreads = createSelector(
+export const getCustomerThreads = createSelector(
   getCommsSliceState,
-  (state) => state.threads
+  (state) => state.customerThreads
+);
+export const getIssueThreads = createSelector(
+  getCommsSliceState,
+  (state) => state.issueThreads
+);
+export const getGroupThreads = createSelector(
+  getCommsSliceState,
+  (state) => state.groupThreads
 );
 
 export const getAllChannelsAndThreads = createSelector(
@@ -473,7 +521,9 @@ export const getAllChannelsAndThreads = createSelector(
     ...state.channels,
     ...state.waChannels,
     ...state.appChannels,
-    ...state.threads,
+    ...state.customerThreads,
+    ...state.issueThreads,
+    ...state.groupThreads,
   })
 );
 

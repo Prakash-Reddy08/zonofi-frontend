@@ -1,13 +1,17 @@
 import React, { useContext, useEffect, useMemo } from 'react';
 import { HomeCard } from '../../HomeCard/HomeCard';
 import { ThemeContext } from '@zonofi/shared';
+import { useNavigate } from 'react-router-dom';
 import { SVGS } from '../../../Assets';
+
 import {
   getUserData,
   getWorkspaceId,
   useAppSelector,
   useGetLoggedInUserType,
   useZoaiReportMutation,
+  dispatch,
+  openZoeyDrawer,
 } from '@zonofi/seller-rtk-store';
 import { Skeleton } from '@mui/material';
 
@@ -25,6 +29,8 @@ export const ZoaiReport: React.FC = () => {
     [fetchZoAiReportResponse]
   );
 
+  const navigate = useNavigate();
+
   useEffect(() => {
     if (loggedInUserType === 'cfa') {
       fetchZoAiReport({
@@ -41,7 +47,14 @@ export const ZoaiReport: React.FC = () => {
   }, []);
 
   return (
-    <HomeCard title="ZoAI Insights">
+    <HomeCard
+      title="ZoAI Insights"
+      isZoAi={true}
+      onClickTitleBtn={() => {
+        navigate('/admin/thread');
+        dispatch(openZoeyDrawer());
+      }}
+    >
       <div className="zoai-report-root" style={{ ...theme.fontConfig.regular }}>
         <div className="zoai-report-box">
           <img src={SVGS.ZoAiReportIcon1} />

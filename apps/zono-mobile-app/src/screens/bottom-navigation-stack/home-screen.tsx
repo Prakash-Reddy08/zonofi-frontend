@@ -38,7 +38,7 @@ import {
   dispatch,
   getCampaigns,
   getDefaultCategory,
-  getSelectedAssignedCustomer,
+  getCheckinCustomer,
   getSelectedPrincipalAccount,
   getVisitedCustomers,
   store,
@@ -79,15 +79,14 @@ export const HomeScreen: React.FC<
   }, []);
 
   const isPharmConnect = UltimateConfig.APP == AppName.PHARMCONNECT;
-  const selectedAssignedCustomer = useAppSelector(getSelectedAssignedCustomer);
+  const checkinCustomer = useAppSelector(getCheckinCustomer);
   const visitedCustomersList = useAppSelector(getVisitedCustomers);
   const foundCurrentCustomerInVisitedList = React.useMemo(
     () =>
       visitedCustomersList.find(
-        (visitedCustomer) =>
-          visitedCustomer?.customerId === selectedAssignedCustomer?.id
+        (visitedCustomer) => visitedCustomer?.customerId === checkinCustomer?.id
       ),
-    [visitedCustomersList, selectedAssignedCustomer]
+    [visitedCustomersList, checkinCustomer]
   );
 
   const { goToNth } = useCopilot();
@@ -154,6 +153,7 @@ export const HomeScreen: React.FC<
     });
   };
   const navigateToReturns = () => {
+    //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.RETURNS_SCREEN);
   };
   const navigateToInvoice = () => {
@@ -233,7 +233,7 @@ export const HomeScreen: React.FC<
 
   const subHeaderText = () => {
     if (isSales) {
-      return selectedAssignedCustomer?.physicalAddress?.address1;
+      return checkinCustomer?.physicalAddress?.address1;
     } else if (isDistributor) {
       return SubHeader;
     } else {
@@ -274,7 +274,7 @@ export const HomeScreen: React.FC<
     if (!isDistributor) {
       dispatch(updateIsDistributorFlow(false));
     }
-    navigation?.canGoBack && navigation?.goBack();
+    navigation?.canGoBack() && navigation?.goBack();
   };
 
   return (

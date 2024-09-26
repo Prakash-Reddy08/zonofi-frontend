@@ -10,11 +10,16 @@ import {
   CustomerMediaComponent,
   CustomerLockCompoenent,
   CustomerMmeberListComponent,
+  InviteUserType,
 } from '@zonofi/zono-app';
+import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 
 export const CustomerDetailsScreen: React.FC<
   ThreadsStackNavProps<'CustomerDetailsScreen'>
 > = ({ navigation }) => {
+  const loggedInUserType = useGetLoggedInUserType();
+  const isPrincipal = loggedInUserType === InviteUserType.PRINCIPAL;
+
   return (
     <>
       <StatusBar backgroundColor={colors['lightTheme'].grayishblue} />
@@ -32,14 +37,14 @@ export const CustomerDetailsScreen: React.FC<
           contentContainerStyle={[globalStyles.pB50]}
           showsVerticalScrollIndicator={false}
         >
-          <View style={[globalStyles.mT6]}>
+          <View style={[globalStyles.mT4]}>
             <LedgerInfoScroll />
-            <View style={[globalStyles.pH16]}>
+            <View style={[globalStyles.pH16, globalStyles.mTMinus10]}>
               <CustomerFirmDetailComponent />
               <CustomerActionsComponent />
               <CustomerMediaComponent />
               <CustomerMmeberListComponent />
-              <CustomerLockCompoenent />
+              {isPrincipal && <CustomerLockCompoenent />}
             </View>
           </View>
         </ScrollView>

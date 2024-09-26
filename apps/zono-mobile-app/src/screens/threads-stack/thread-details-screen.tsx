@@ -20,6 +20,7 @@ import {
   ChannelMmeberInfo,
   useChannelDetails,
   useThreadApiCalls,
+  IssueThreadInfo,
 } from '@zonofi/zono-app';
 import React, { useEffect, useState } from 'react';
 import { View, ScrollView } from 'react-native';
@@ -34,6 +35,9 @@ import {
   showToast,
   allCommonTheads,
   useLazyTeamsSearchQuery,
+  IssueRole,
+  IssueTransactionType,
+  IssueStatus as IssueStatusEnum,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { ThreadsStackNavProps } from '../../navigation';
@@ -51,6 +55,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     userData,
     isSalesOrPricipal,
     appliedFilters,
+    loggedInUserType,
   } = useChannelDetails();
 
   const {
@@ -70,7 +75,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
   const {
     principalWorkspaceId: sellerWorkSpaceId,
     inviteId: principalInviteId,
-  } = selectedPrincipalAccount;
+  } = selectedPrincipalAccount || {};
   const { inviteId, id: userId } = userData;
 
   const [customerSelected, setCustomerSelected] = useState<
@@ -122,6 +127,8 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     fetchInvoiceResponse,
     fetchOrders,
     fetchOrdersResponse,
+    updateIssueRoleToMember,
+    updateIssueRoleToMemberResponse,
   } = useThreadApiCalls();
 
   const isThread = threadTypes.includes(type);
@@ -182,11 +189,11 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     fetchOrders({
       params: {
         workspaceId:
-          selectedPrincipalAccount.principalWorkspaceId || sId || workSpaceId,
+          selectedPrincipalAccount?.principalWorkspaceId || sId || workSpaceId,
       },
       body: {
         workspaceId:
-          selectedPrincipalAccount.principalWorkspaceId || sId || workSpaceId,
+          selectedPrincipalAccount?.principalWorkspaceId || sId || workSpaceId,
         customerId: customerId,
         pageNo: 1,
         pageSize: 20,
@@ -219,6 +226,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     changeMemberCustomerRoleResponse,
     archiveChannelThreadResponse,
     addChannelMembersResponse,
+    updateIssueRoleToMemberResponse,
   ]);
 
   const handleApiResponses = () => {
@@ -227,7 +235,8 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     }
     if (
       removeChannelMemberResponse.isSuccess ||
-      changeMemberCustomerRoleResponse.isSuccess
+      changeMemberCustomerRoleResponse.isSuccess ||
+      updateIssueRoleToMemberResponse.isSuccess
     ) {
       ref.current?.customerMemberModalClose();
       resetSelectedData();
@@ -326,7 +335,8 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
         'employeeName',
         'role',
         handlePress,
-        'teamMember'
+        'teamMember',
+        'issueRole'
       )
     : [];
 
@@ -515,6 +525,32 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     changeMemberCustomerRole(updatedPayload);
   };
 
+  // ----- Change  Member Issue role functionality -----
+  const handleIssueThreadRole = (type: IssueRole, id: string, role: string) => {
+    const payload = {
+      channelId: channelId,
+      workspaceId: workSpaceId,
+      userId: userId,
+      customerIds: [],
+      members: [
+        {
+          id,
+          role,
+          issueRole:
+            type === IssueRole.ASSIGNED
+              ? IssueRole.WATCHER
+              : IssueRole.ASSIGNED,
+        },
+      ],
+      inviteId,
+      sellerWorkspaceId: sellerWorkSpaceId || sId || workSpaceId,
+      numOfMember: 1,
+      showToast: true,
+      isIssueRoleChange: true,
+    };
+    updateIssueRoleToMember(payload);
+  };
+
   const handleViewInfo = () => {
     setloading(true);
 
@@ -551,7 +587,9 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
 
   const isLoading = changeMemberCustomerRoleResponse.isLoading;
   const infoLoader = loading;
+  const issueRoleLoading = updateIssueRoleToMemberResponse.isLoading;
   const bottomOptions = createBottomThreadOptions({
+    loggedInUserType,
     type,
     channelRole,
     memberSelected,
@@ -561,6 +599,8 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     setModalNum,
     ChangeMemberRole,
     handleViewInfo,
+    handleIssueThreadRole,
+    issueRoleLoading,
   });
 
   // ----- Remove member/admin/customer(options in modal) from thread apis functionality -----
@@ -661,7 +701,11 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
       ]}
     >
       <TopHeader
-        headerText={Strings.THREAD_DETAILS}
+        headerText={
+          type === ChannelTypeEnum.ISSUETHREAD
+            ? Strings.ISSUE_DETAILS
+            : Strings.THREAD_DETAILS
+        }
         onGoBack={onGoBack}
         headerTextStyle={[globalStyles.centerHeaderText]}
       />
@@ -669,12 +713,24 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
         style={[globalStyles.mH12]}
         showsVerticalScrollIndicator={false}
       >
-        <ChannelMmeberInfo
-          channelName={channel?.channelName}
-          profilePic={channel?.profilePic}
-          membersCount={subHeaderText}
-          distributorCode={selectedCustomer?.distributorCode}
-        />
+        {type === ChannelTypeEnum.ISSUETHREAD ? (
+          <IssueThreadInfo
+            companyName={channel?.companyName || ''}
+            channelName={channel?.channelName}
+            issueStatus={
+              (channel?.issueStatus as IssueStatusEnum) || IssueStatusEnum.OPEN
+            }
+            transactionType={channel?.transactionType as IssueTransactionType}
+            profilePic={channel?.profilePic || ''}
+          />
+        ) : (
+          <ChannelMmeberInfo
+            channelName={channel?.channelName}
+            profilePic={channel?.profilePic || ''}
+            membersCount={subHeaderText}
+            distributorCode={selectedCustomer?.distributorCode}
+          />
+        )}
         {type === ChannelTypeEnum.CUSTOMERTHREAD && (
           <ThreadDetailSection items={TransactionDetailsObj} />
         )}
