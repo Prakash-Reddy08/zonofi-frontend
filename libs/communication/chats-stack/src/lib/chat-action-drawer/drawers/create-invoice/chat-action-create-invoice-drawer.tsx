@@ -276,11 +276,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
           ? invoiceParsedDataResponse?.data?.motorVehicleNo
           : '',
         driverName: '',
-        driverPhoneNumber: !_.isUndefined(
-          invoiceParsedDataResponse?.data?.SenderPhoneNumber
-        )
-          ? invoiceParsedDataResponse?.data?.SenderPhoneNumber
-          : '',
+        driverPhoneNumber: '',
         city: '',
         pincode: !_.isUndefined(invoiceParsedDataResponse?.data?.Pincode)
           ? invoiceParsedDataResponse?.data?.Pincode
