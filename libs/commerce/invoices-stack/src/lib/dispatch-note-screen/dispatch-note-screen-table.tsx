@@ -64,7 +64,9 @@ export const DispatchNoteTableScreen = () => {
         />
       ),
       phone: <GetString text={item.driverPhone || 'N/A'} />,
-      customer: <GetString text={item.customerName || 'N/A'} showAvatar={true}/>,
+      customer: (
+        <GetString text={item.customerName || 'N/A'} showAvatar={true} />
+      ),
       deliveryDate: (
         <GetString
           text={
@@ -122,13 +124,7 @@ export const DispatchNoteTableScreen = () => {
       <div style={{ padding: '0px 16px' }}>
         <CustomHeader
           left={['heading']}
-          right={[
-            'search',
-            'columns',
-            'calendar',
-            'break',
-            'pagination',
-          ]}
+          right={['search', 'columns', 'calendar', 'break', 'pagination']}
           heading={{ text: 'Dispatch Note', fontSize: 16 }}
           pagination={{
             pageNo: pageNo,
@@ -159,7 +155,7 @@ export const DispatchNoteTableScreen = () => {
           search={{
             handleKeyEnter: () => {},
             searchData: [],
-            placeholderText: 'Search by Name, Code',
+            placeholderText: 'Search by AWB/LR/Docket No',
             onCancelSearch: () => {
               dispatch(updateSearchKey(''));
               fetchDispatchNoteList({ workspaceId: workspace.id });
@@ -169,7 +165,7 @@ export const DispatchNoteTableScreen = () => {
         />
       </div>
       <div style={{ flex: 1, overflow: 'hidden' }}>
-        {dispatchNoteListRes.isLoading ? (
+        {dispatchNoteListRes.isFetching ? (
           <div style={{ height: '100vh', display: 'flex' }}>
             <TableSkeleton columnCount={5} />
           </div>
