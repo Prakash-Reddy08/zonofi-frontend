@@ -1,5 +1,8 @@
 import React, { useContext } from 'react';
-import { CustomHeader } from '@zonofi/seller-design-system';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
 import {
   dispatch,
   ListInputItemOptions,
@@ -55,7 +58,7 @@ export const DispatchNoteTableScreen = () => {
           fontColor="#414854"
         />
       ),
-      transporter: <GetString text={item.transporterName || 'N/A'} />,
+      transporter: <GetString text={item.transporterName || '-'} />,
       status: (
         <GetStatus
           text={item.status}
@@ -63,16 +66,14 @@ export const DispatchNoteTableScreen = () => {
           fontColor={getColor(item.status.toLocaleUpperCase()).fontColor}
         />
       ),
-      phone: <GetString text={item.driverPhone || 'N/A'} />,
-      customer: (
-        <GetString text={item.customerName || 'N/A'} showAvatar={true} />
-      ),
+      phone: <GetString text={item.driverPhone || '-'} />,
+      customer: <GetString text={item.customerName || '-'} showAvatar={true} />,
       deliveryDate: (
         <GetString
           text={
             item.deliveryDate
               ? moment(item.deliveryDate).format('DD/MM/YYYY')
-              : 'N/A'
+              : '-'
           }
         />
       ),
@@ -163,6 +164,7 @@ export const DispatchNoteTableScreen = () => {
           }}
           // extraJSXElements={[<CreatePriceList />]}
         />
+        <AppliedSmartFilterView />
       </div>
       <div style={{ flex: 1, overflow: 'hidden' }}>
         {dispatchNoteListRes.isFetching ? (
