@@ -344,23 +344,25 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
       setTemp(data);
       setAllInputData(inputData);
 
-      const previousModifiedData = productPriceListRes.data.modifiedProducts
-        .flatMap((product) => product.productVariants)
-        .map((items, index) => ({
-          sNo: index + 1,
-          skuCode: items.sku,
-          productTitle: items.name || '-',
-          status: items.enabled ? 'ACTIVE' : 'EXPIRED',
-          categories:
-            items.categories?.map((category) => category.categoryName)[0] ||
-            '-',
-          id: items.productVariantId,
-          sellingPrice: ((items.price || 0) / 100).toString() || '',
-          marginPrice: ((items.PTR || 0) / 100)?.toString() || '',
-          isPreviouslyModified: true,
-        }));
+      if (getUpdatePriceListValue()) {
+        const previousModifiedData = productPriceListRes.data.modifiedProducts
+          .flatMap((product) => product.productVariants)
+          .map((items, index) => ({
+            sNo: index + 1,
+            skuCode: items.sku,
+            productTitle: items.name || '-',
+            status: items.enabled ? 'ACTIVE' : 'EXPIRED',
+            categories:
+              items.categories?.map((category) => category.categoryName)[0] ||
+              '-',
+            id: items.productVariantId,
+            sellingPrice: ((items.price || 0) / 100).toString() || '',
+            marginPrice: ((items.PTR || 0) / 100)?.toString() || '',
+            isPreviouslyModified: true,
+          }));
 
-      setModifiedData(previousModifiedData);
+        setModifiedData(previousModifiedData);
+      }
 
       const modifiedIndices = productPriceListRes.data.products.flatMap(
         (item, index) => (item.isModified ? [index] : [])
@@ -432,7 +434,6 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
     return { bgColor: '#4F9E521A', fontColor: '#4F9E52' };
   };
 
-
   const handleInputChange = useCallback(
     (
       id: string,
@@ -477,7 +478,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
         if (tempArr) {
           modifiedArr[exists] = { ...modifiedArr[exists], ...tempArr };
         } else if (modifiedArr[exists]?.isPreviouslyModified) {
-          modifiedArr[exists][field] = ''
+          modifiedArr[exists][field] = '';
         } else {
           modifiedArr.splice(exists, 1);
         }

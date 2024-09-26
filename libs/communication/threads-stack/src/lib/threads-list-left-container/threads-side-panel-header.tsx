@@ -22,9 +22,11 @@ import {
   OrderAction,
   getThreadTabNavigationValue,
   ChannelTypeEnum,
-  getAllThreads,
+  getIssueThreads,
   IssueStatus,
   ChannelDetails,
+  getCustomerThreads,
+  getGroupThreads,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -65,10 +67,13 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
   const [fetchTeamMember, teamMemberResponse] = useLazyTeamsSearchQuery();
   const loggedInUserType = useGetLoggedInUserType();
   const selectedThreadTabValue = useAppSelector(getThreadTabNavigationValue);
-  const allThreads = Object.values(useAppSelector(getAllThreads));
-  const allIssueThreads = Object.values(useAppSelector(getAllThreads))?.filter(
-    (i) => i?.type === ChannelTypeEnum.ISSUETHREAD
+  const customerThreads = Object.values(useAppSelector(getCustomerThreads));
+  const allIssueThreads = Object.values(useAppSelector(getIssueThreads));
+  const issueThreads = allIssueThreads.filter(
+    (thread) =>
+      thread.issueStatus !== IssueStatus.CLOSED || (thread.unreadCount || 0) > 0
   );
+  const groupThreads = Object.values(useAppSelector(getGroupThreads));
   const [open, setOpen] = useState(false);
   const anchorRef = useRef<HTMLButtonElement>(null);
 
@@ -145,7 +150,7 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
     }
   }, [selectedTab, selectedThreadTabValue, tagsList, teamsList]);
 
-  const [trackEventAPI, trackEventAPIResponse] = useTrackEventMutation();
+  const [trackEventAPI] = useTrackEventMutation();
 
   const wapp_platform_number = getConfigValue('WAPP_PLATFORM_NUMBER');
   // const invite_url = `${client_base_url}/wa-invite?wa=${encodeURIComponent(
@@ -174,30 +179,35 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
     return false;
   }, [selectedTab, selectedThreadTabValue]);
 
+  const threadsData: Partial<Record<ChannelTypeEnum, ChannelDetails[]>> =
+    useMemo(
+      () => ({
+        [ChannelTypeEnum.CUSTOMERTHREAD]: customerThreads,
+        [ChannelTypeEnum.ISSUETHREAD]: issueThreads,
+        [ChannelTypeEnum.GROUPTHREAD]: groupThreads,
+      }),
+      [customerThreads, groupThreads, issueThreads]
+    );
+
   const activeTabThreads: ChannelDetails[] = useMemo(
     () =>
-      allThreads
-        ?.filter(
-          (thread) =>
-            thread.type === selectedThreadTabValue &&
-            thread?.issueStatus !== IssueStatus.CLOSED
-        )
-        .map((thread) => ({
+      threadsData?.[selectedThreadTabValue]
+        ?.map((thread) => ({
           ...thread,
           hasPriceListEnquiry: thread.hasPriceListEnquiry,
           action: thread.action,
         }))
-        .sort(
+        ?.sort(
           (a, b) =>
             Number(b.latestMessageTimeToken || '0') -
             Number(a.latestMessageTimeToken || '0')
-        ),
-    [allThreads]
+        ) || [],
+    [selectedThreadTabValue, threadsData]
   );
 
   useEffect(() => {
     if (activeTabThreads) {
-      let allCustomers = activeTabThreads
+      const allCustomers = activeTabThreads
         ?.filter((i) => !isUndefined(i?.customerId))
         ?.map((i) => {
           return {
@@ -218,7 +228,7 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
 
   useEffect(() => {
     if (activeTabThreads) {
-      let allTransactionTypes = activeTabThreads
+      const allTransactionTypes = activeTabThreads
         ?.filter(
           (i) => !isUndefined(i?.customerId) && !isEmpty(i?.transactionType)
         )
@@ -241,7 +251,7 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
 
   useEffect(() => {
     if (selectedThreadTabValue === ChannelTypeEnum.CUSTOMERTHREAD) {
-      let allTagTypes = activeTabThreads
+      const allTagTypes = activeTabThreads
         ?.filter((i) => !isUndefined(i?.customerId) && !isEmpty(i?.action))
         ?.map((i) => {
           return {

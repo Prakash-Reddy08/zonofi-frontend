@@ -52,6 +52,10 @@ const UploadDispatchDocument = (props: UploadDispatchDocumentProps) => {
             subHead={[{ text: dispatchNoteDetails.awbLrDocketNumber }]}
           />
           <HeaderWithIcon
+            heading={{ text: 'Total Weight' }}
+            subHead={[{ text: dispatchNoteDetails.totalWeight, icon: SHARED_SVGS.Weight }]}
+          />
+          <HeaderWithIcon
             heading={{ text: 'Delivery Date' }}
             subHead={[
               {
@@ -64,7 +68,7 @@ const UploadDispatchDocument = (props: UploadDispatchDocumentProps) => {
         <div className="flex-coln">
           <HeaderWithIcon
             heading={{ text: 'Box' }}
-            subHead={[{ text: '10', icon: SHARED_SVGS.Assets }]}
+            subHead={[{ text: dispatchNoteDetails.totalBox, icon: SHARED_SVGS.Assets }]}
           />
 
           <HeaderWithIcon

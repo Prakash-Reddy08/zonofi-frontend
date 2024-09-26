@@ -6,7 +6,7 @@ import TermsOfDelivery from '../components/form-section/terms-of-delivery';
 import Reference from '../components/form-section/reference';
 import { DispatchNoteState } from '../create-dispatch-note';
 import { Button, Skeleton } from '@mui/material';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, ToastType, TostMsg } from '@zonofi/shared';
 import {
   getCurrentChannel,
   getWorkspaceId,
@@ -18,12 +18,13 @@ import { DispatchNoteEnum, UploadToS3 } from '@zonofi/common';
 
 interface DispatchNoteFormProps {
   dispatchNoteData: DispatchNoteState;
+  setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>;
   onChange: (key: string, val: any) => any;
   onCloseActionDrawer?: any;
 }
 
 const DispatchNoteForm = (props: DispatchNoteFormProps) => {
-  const { dispatchNoteData, onCloseActionDrawer, onChange } = props;
+  const { dispatchNoteData, onCloseActionDrawer, setToastMsg } = props;
   const { theme } = useContext(ThemeContext);
   const currentChannel = useAppSelector(getCurrentChannel);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -108,12 +109,24 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
           .finally(() => {
             console.log('Finally Called');
             onCloseActionDrawer();
+            setToastMsg({
+              toast: true,
+              toastType: ToastType.SUCCESS,
+              msg: 'Dispatch Note Created Sucessfully',
+              title: 'Success',
+            });
           })
           .catch((error) => {
             console.log(error);
           });
       } else {
         onCloseActionDrawer();
+        setToastMsg({
+          toast: true,
+          toastType: ToastType.SUCCESS,
+          msg: 'Dispatch Note Created Sucessfully',
+          title: 'Success',
+        });
       }
     }
   }, [createDispatchNoteRes.isSuccess]);

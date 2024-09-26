@@ -6,6 +6,7 @@ import {
   Toast,
 } from '@zonofi/seller-design-system';
 import {
+  SiftScreenEnum,
   dispatch,
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
@@ -72,7 +73,6 @@ export const ProductPerformanceReportScreen: React.FC = () => {
         lastUpdateAt={lastUpdatedAt}
         reportType={ReportType.PRODUCT_PERFORMANCE_REPORT}
         reportHeadingLabel={'Product Analysis Report'}
-
       />
       <div
         style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
@@ -120,7 +120,8 @@ export const ProductPerformanceReportScreen: React.FC = () => {
               onCancelSearch: () => dispatch(updateSearchKey('')),
               placeholderText: 'Search by Product Title, SKU Code',
             }}
-            filter={{ listInputItemOptions: [] }}
+            filter={{}}
+            SiftScreenType={SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS}
           />
         </div>
         <AppliedSmartFilterView

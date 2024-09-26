@@ -1,6 +1,7 @@
 import React, { ReactElement, ReactNode, useContext } from 'react';
 import './HomeCard.scss';
 import { ThemeContext } from '@zonofi/shared';
+import { ChatSVGS } from '@zonofi/chats-common';
 
 export const HomeCard: React.FC<{
   children: ReactNode | ReactElement;
@@ -24,9 +25,17 @@ export const HomeCard: React.FC<{
           {title}
         </span>
         {headerBtnText && (
-          <button className="home-card-btn" onClick={onClickTitleBtn}>
+          <button className="home-card-btn" onClick={onClickTitleBtn} style={{alignItems:'center',
+            display: 'flex',
+            gap: 6,
+            fontSize: 13,
+            
+            }}>
             {headerBtnText}
+            <ChatSVGS.Redirect />
+           
           </button>
+
         )}
       </div>
       {children}

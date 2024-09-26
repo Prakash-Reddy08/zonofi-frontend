@@ -29,6 +29,6 @@ export const DispatchNoteConfig: Record<any, ColumnConfig> = {
     sortField: 'deliveryDate',
   },
   boxsWeight: {
-    name: 'Boxs/Weight',
+    name: 'Boxes/Weight',
   },
 };

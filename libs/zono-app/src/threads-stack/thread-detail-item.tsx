@@ -9,12 +9,14 @@ import Icon from 'react-native-easy-icon';
 import { StyleProp } from 'react-native';
 import { ViewStyle } from 'react-native';
 import { Switch, Text } from '../common';
+import { Strings } from '../constants';
 
 export interface ThreadDetailItemProps {
   leftIcon: JSX.Element;
   rightIcon?: JSX.Element;
   descText: string;
   subDescText?: string;
+  subSubDescText?: string;
   count?: number;
   isloading?: boolean;
   showRightIcon?: boolean;
@@ -89,6 +91,14 @@ export const ThreadDetailItem = (props: ThreadDetailItemProps) => {
                 ]}
               >
                 {props.subDescText}
+                {!!props.subSubDescText && (
+                  <>
+                    {` ${Strings.DOT_SEPERATOR_M} `}
+                    <Text style={{ color: colors['lightTheme'].limeGreen }}>
+                      {props.subSubDescText}
+                    </Text>
+                  </>
+                )}
               </Text>
             )}
           </View>

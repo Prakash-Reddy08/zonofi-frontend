@@ -122,7 +122,7 @@ export const InvoiceReportScreen: React.FC = () => {
               searchData: reportData?.reportSearchData ?? [],
               isLoading: isReportFetching?.isSearchLoading,
               onCancelSearch: () => dispatch(updateSearchKey('')),
-              placeholderText: 'Search by Sales Person Name',
+              placeholderText: 'Search by Customer Name',
             }}
             filter={{ listInputItemOptions: [] }}
           />
