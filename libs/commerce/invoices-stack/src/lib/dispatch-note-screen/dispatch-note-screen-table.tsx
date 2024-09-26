@@ -1,6 +1,10 @@
 import React, { useContext } from 'react';
 import { CustomHeader } from '@zonofi/seller-design-system';
-import { ListInputItemOptions } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  ListInputItemOptions,
+  updateSearchKey,
+} from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
   DispatchNoteDetailDrawer,
@@ -23,11 +27,17 @@ export const DispatchNoteTableScreen = () => {
     columns,
     dispatchNoteListRes,
     dispatchNoteData,
+    workspace,
+    dateSelectionRange,
+    openCalender,
+    setOpenCalender,
+    setDateSelectionRange,
     getColor,
     onOpenDrawer,
     setPageNo,
     setPageSize,
     setIsOpenDeatilsDrawer,
+    fetchDispatchNoteList,
   } = useDispatchNote();
 
   const getColumnData = () => {
@@ -54,7 +64,7 @@ export const DispatchNoteTableScreen = () => {
         />
       ),
       phone: <GetString text={item.driverPhone || 'N/A'} />,
-      customer: <GetString text={'N/A'} />,
+      customer: <GetString text={item.customerName || 'N/A'} showAvatar={true}/>,
       deliveryDate: (
         <GetString
           text={
@@ -115,8 +125,7 @@ export const DispatchNoteTableScreen = () => {
           right={[
             'search',
             'columns',
-            // 'filter',
-            'other',
+            'calendar',
             'break',
             'pagination',
           ]}
@@ -141,10 +150,20 @@ export const DispatchNoteTableScreen = () => {
           //     ListInputItemOptions.priceListStatus,
           //   ],
           // }}
+          calendar={{
+            dateSelectionRange: dateSelectionRange,
+            setDateSelectionRange: setDateSelectionRange,
+            open: openCalender,
+            setOpen: setOpenCalender,
+          }}
           search={{
             handleKeyEnter: () => {},
             searchData: [],
             placeholderText: 'Search by Name, Code',
+            onCancelSearch: () => {
+              dispatch(updateSearchKey(''));
+              fetchDispatchNoteList({ workspaceId: workspace.id });
+            },
           }}
           // extraJSXElements={[<CreatePriceList />]}
         />
