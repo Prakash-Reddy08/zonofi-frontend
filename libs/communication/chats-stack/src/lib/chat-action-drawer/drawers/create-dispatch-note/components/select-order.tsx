@@ -12,8 +12,8 @@ import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 
 interface SelecteOrderProps {
   placeholder: string;
-  value: string;
-  onChange: (val: number | string) => void;
+  value: string[];
+  onChange: (val: string[]) => void;
   onOpenDropDown?: () => void;
   startAdornment?: React.JSX.Element;
   isLoading?: boolean;
@@ -46,26 +46,24 @@ const SelecteOrder = (props: SelecteOrderProps) => {
     optionList,
   } = props;
   const { theme } = React.useContext(ThemeContext);
-  const [selectedOption, setPersonName] = React.useState<string>(value);
+  const [selectedOption, setSelectedOption] = React.useState<string[]>(value);
+  const [selectedOrderIds, setSelectedOrderIds] = React.useState<string[]>(value);
 
-  const handleChange = (event: SelectChangeEvent<typeof selectedOption>) => {
+  const handleChange = (event: SelectChangeEvent<string[]>) => {
     const {
       target: { value },
     } = event;
-
-    const option =
-        optionList.filter((item) => item.id === parseInt(value))[0].name || '';
-
-    if (option === selectedOption) {
-      setPersonName('');
-      onChange('');
-    } else {
-      onChange(parseInt(value));
-      // const option =
-      //   optionList.filter((item) => item.id === parseInt(value))[0].name || '';
-      setPersonName(option);
-    }
+    onChange(typeof value === 'string' ? value.split(',') : value);
+    setSelectedOrderIds(typeof value === 'string' ? value.split(',') : value);
   };
+
+  React.useEffect(() => {
+    // Map selected IDs to option names
+    const option = optionList
+      .filter((item) => selectedOrderIds.includes(item.id.toString()))
+      .map((key) => key.name || 'NA');
+    setSelectedOption(option);
+  }, [selectedOrderIds, optionList]);
 
   const ITEM_HEIGHT = 80;
   const ITEM_PADDING_TOP = 8;
@@ -81,9 +79,13 @@ const SelecteOrder = (props: SelecteOrderProps) => {
   return (
     <FormControl size="small" hiddenLabel>
       <Select
-        multiple={false}
+        multiple
         displayEmpty
         size="small"
+        value={selectedOrderIds}
+        onOpen={() =>
+          optionList.length === 0 && onOpenDropDown && onOpenDropDown()
+        }
         style={{ paddingLeft: '4px' }}
         sx={{
           '.MuiOutlinedInput-notchedOutline': {
@@ -96,11 +98,7 @@ const SelecteOrder = (props: SelecteOrderProps) => {
             border: '1px solid #33A7E8',
           },
         }}
-        value={selectedOption}
-        onChange={(e) => handleChange(e)}
-        onOpen={() => {
-          optionList.length === 0 && onOpenDropDown && onOpenDropDown();
-        }}
+        onChange={handleChange}
         input={
           <OutlinedInput
             startAdornment={
@@ -112,8 +110,8 @@ const SelecteOrder = (props: SelecteOrderProps) => {
             }
           />
         }
-        renderValue={(selected) => {
-          if (selected.length === 0) {
+        renderValue={() => {
+          if (selectedOption.length === 0) {
             return (
               <span
                 style={{
@@ -135,8 +133,7 @@ const SelecteOrder = (props: SelecteOrderProps) => {
                 color: '#091E42',
               }}
             >
-              {' '}
-              {selectedOption}
+              {selectedOption.join(', ')}
             </span>
           );
         }}
@@ -149,9 +146,9 @@ const SelecteOrder = (props: SelecteOrderProps) => {
           </MenuItem>
         ) : (
           optionList.map((item) => (
-            <MenuItem key={item.id.toString()} value={item.id.toString()}>
+            <MenuItem key={item.id} value={item.id.toString()}>
               {getImageIcon(
-                selectedOption === item.name
+                selectedOrderIds.includes(item.id.toString())
                   ? SHARED_SVGS.CheckBoxZonoBlue
                   : SHARED_SVGS.UncheckedBox,
                 '0px',

@@ -77,7 +77,7 @@ export const useUploadFileSetup = (props: UploadFileSetupProps) => {
     setFileError('');
 
     for (const key in props.dispatchNoteData) {
-      if (key === 'selectedInvoice') {
+      if (key === 'selectedInvoice' || key === 'selectedOrder') {
         onChange(key, []);
         continue;
       }

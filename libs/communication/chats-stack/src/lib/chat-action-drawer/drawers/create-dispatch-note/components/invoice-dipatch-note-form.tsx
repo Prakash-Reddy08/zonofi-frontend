@@ -7,7 +7,6 @@ import Reference from '../components/form-section/reference';
 import { DispatchNoteState } from '../create-dispatch-note';
 import { Button,Skeleton } from '@mui/material';
 import { ThemeContext } from '@zonofi/shared';
-import GetString from './getString';
 
 import {
   getCurrentChannel,
@@ -69,8 +68,6 @@ const InvoiceDipatchNoteForm = (props: DispatchNoteFormProps) => {
       destinationZipCode: dispatchNoteData.pincode,
       destinationAddress: dispatchNoteData.fullAddress,
       termsOfDelivery: dispatchNoteData.deliveryTerms,
-      orderIds: [parseInt(dispatchNoteData.selectedOrder)],
-      invoiceIds: dispatchNoteData.selectedInvoice || [],
     });
   };
 
