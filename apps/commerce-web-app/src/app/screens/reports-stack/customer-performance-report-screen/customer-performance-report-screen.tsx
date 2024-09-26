@@ -116,15 +116,15 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
               setSelectedSchedule(undefined);
               setViewSchedulersDrawerOpen(true);
             }}
-            search={{
-              renderSearchCard: renderSearchCard,
-              handleKeyEnter: handleKeyEnter,
-              showSearchCard: showSearchCard,
-              searchData: reportData?.reportSearchData ?? [],
-              isLoading: isReportFetching?.isSearchLoading,
-              onCancelSearch: () => dispatch(updateSearchKey('')),
-              placeholderText: 'Search by Customer Name',
-            }}
+            // search={{
+            //   renderSearchCard: renderSearchCard,
+            //   handleKeyEnter: handleKeyEnter,
+            //   showSearchCard: showSearchCard,
+            //   searchData: reportData?.reportSearchData ?? [],
+            //   isLoading: isReportFetching?.isSearchLoading,
+            //   onCancelSearch: () => dispatch(updateSearchKey('')),
+            //   placeholderText: 'Search by Customer Name',
+            // }}
             filter={{}}
             SiftScreenType={SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS}
           />
