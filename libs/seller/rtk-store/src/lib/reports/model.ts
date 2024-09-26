@@ -793,7 +793,6 @@ export interface InviceReportFilterRequest {
   filterScreen: SiftScreenEnum;
 }
 
-
 export interface InviceReportFilterResponse {
   customerName: string[];
   invoiceStatus: string[];
@@ -930,4 +929,41 @@ export interface PaymentsReportResponse {
   endRecord: number;
   totalRecords: number;
   lastUpdatedAt: string;
+}
+
+export interface PaymentReportFilterRequest {
+  body: {
+    startDate: string;
+    endDate: string;
+    pageNo: number;
+    pageSize: number;
+    sellerWorkspaceId: string;
+    searchKey?: string;
+  };
+  filterScreen: SiftScreenEnum;
+}
+
+export interface PaymentReportFilterResponse {
+  customer: string[];
+  paymentStatus: string[];
+  orderNumber: string[];
+}
+
+export interface SupplyTrackerReportFilterRequest {
+  body: {
+    startDate: string;
+    endDate: string;
+    sellerWorkspaceId: string;
+    isSeller: boolean;
+    cfaIds?: any[];
+    slot?: string[];
+  };
+  filterScreen: SiftScreenEnum;
+}
+
+export interface SupplyTrackerReportFilterResponse {
+  fulfillments: {
+    cfaId: string;
+    cfaName: string;
+  }[];
 }

@@ -82,6 +82,8 @@ const initialState: FiltersState = {
     [SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS]: undefined,
     [SiftScreenEnum.INVOICE_REPORTS]: undefined,
     [SiftScreenEnum.SALES_TEAM_CHECKINS_REPORT]: undefined,
+    [SiftScreenEnum.PAYMENTS_REPORT]: undefined,
+    [SiftScreenEnum.SUPPLY_TRACKER]: undefined,
   },
   recentSearches: {
     products: [],
@@ -255,6 +257,22 @@ export const filtersSlice = createSlice({
     ) {
       state.sift[SiftScreenEnum.APPLIED_FILTERS][action?.payload?.screen] =
         undefined;
+
+      const setSelectedToFalse = (obj: any) => {
+        for (let key in obj) {
+          if (typeof obj[key] === 'object' && obj[key] !== null) {
+            setSelectedToFalse(obj[key]);
+          } else if (key === 'selected' && obj[key] === true) {
+            obj[key] = false;
+          }
+        }
+        return obj;
+      };
+
+      // Call the function on the data object
+      state.sift[action?.payload?.screen] = setSelectedToFalse(
+        state.sift[action?.payload?.screen]
+      );
     },
     updateAppliedFiltersByScreen(
       state,
@@ -568,4 +586,3 @@ export const getAppliedFiltersByScreen = (
     screen ? state?.sift[SiftScreenEnum.APPLIED_FILTERS][screen] : {}
   );
 };
-

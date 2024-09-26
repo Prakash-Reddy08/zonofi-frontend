@@ -32,7 +32,7 @@ export const useProductPerformanceReport = () => {
   );
 
   const appliedSiftFilters = useAppSelector(
-    getAppliedFiltersByScreen(SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS)
+    getAppliedFiltersByScreen(SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS)
   );
 
   const [productPerformanceReportAPI, productPerformanceReportAPIResponse] =
@@ -101,7 +101,7 @@ export const useProductPerformanceReport = () => {
   } = useReportCore({
     fetchReport,
     initialSortValue: 'orderdate',
-    SiftScreenType: SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS,
+    SiftScreenType: SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS,
   });
 
   const reportData = {

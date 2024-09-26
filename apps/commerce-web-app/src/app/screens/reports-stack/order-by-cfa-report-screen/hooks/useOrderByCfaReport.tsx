@@ -11,15 +11,17 @@ import {
   getEpochRangeWithScreen,
   EpochScreenType,
   CustomerCfaReport,
+  SiftScreenEnum,
+  useSupplyTrackerReportFilterMutation,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import {
   reportSummaryCurrencyValue,
   useReportCore,
-  ReportSearchCard
+  ReportSearchCard,
 } from '@zonofi/commerce-reports-stack';
 import moment from 'moment';
-import { useContext } from 'react';
+import { useContext, useEffect } from 'react';
 import _ from 'lodash';
 
 export const useOrderByCfaReport = () => {
@@ -39,6 +41,8 @@ export const useOrderByCfaReport = () => {
   const [reportSearchReq, reportSearchResponse] =
     useCustomerCfaReportMutation();
   const [reportEnterhReq, reportEnterResponse] = useCustomerCfaReportMutation();
+
+  const [supplyTrackerFilterAPI] = useSupplyTrackerReportFilterMutation();
 
   const fetchReport = (type?: string) => {
     const payload = {
@@ -76,7 +80,6 @@ export const useOrderByCfaReport = () => {
     apiRequest && apiRequest(payload);
   };
 
-
   const {
     showSearchedResults,
     showSearchCard,
@@ -100,7 +103,11 @@ export const useOrderByCfaReport = () => {
     toastMsg,
     isSearchShow,
     handleKeyEnter,
-  } = useReportCore({ fetchReport, initialSortValue: 'orderdate',  });
+  } = useReportCore({
+    fetchReport,
+    initialSortValue: 'orderdate',
+    SiftScreenType: SiftScreenEnum.SUPPLY_TRACKER,
+  });
 
   const reportData = {
     reportSearchData: reportSearchResponse?.data?.data,
@@ -170,6 +177,18 @@ export const useOrderByCfaReport = () => {
   };
 
   const filters = [ListInputItemOptions.tags, ListInputItemOptions.cfaReports];
+
+  useEffect(() => {
+    supplyTrackerFilterAPI({
+      body: {
+        startDate: moment(startDate).format('YYYY-MM-DD').toString(),
+        endDate: moment(endDate).format('YYYY-MM-DD').toString(),
+        sellerWorkspaceId: workspaceId,
+        isSeller: true,
+      },
+      filterScreen: SiftScreenEnum.SUPPLY_TRACKER,
+    });
+  }, []);
 
   return {
     lastUpdatedAt,

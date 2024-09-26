@@ -71,7 +71,7 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
     tableData,
     getReportSearchResults
   } = useCustomerPerformanceReport();
-  const location = useLocation();
+
   return (
     <ReportsBaseLayout>
       <ReportHeader
@@ -130,8 +130,6 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
           />
         </div>
         <AppliedSiftFilterView
-          location={location}
-          isSift={true}
           extraJSXElements={{
             left: [
               <div
