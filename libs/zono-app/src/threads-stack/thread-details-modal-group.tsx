@@ -1,5 +1,4 @@
-import { Ref, forwardRef } from 'react';
-import React from 'react';
+import React, { Ref, forwardRef } from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { ThreadDetailsModalRef } from '../types';
 import { MemberBottomSheetModal } from './member-bottom-modal';
@@ -23,7 +22,7 @@ import {
   ThreadMemberList,
 } from '../common';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
-import { ActivityIndicator, View, TouchableOpacity } from 'react-native';
+import { View, TouchableOpacity } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { RemoveThreadBottomSheet } from './remove-thread-modal';
 import { ThreadDetailSection } from './thread-detail-section';
@@ -234,7 +233,6 @@ export const ThreadDetailsModalGroup = forwardRef(
           onLeftPress={() => {
             setSearchText('');
             dispatch(updateAllSelectedMemberItem());
-            // setSelectedIds([]);
             addmemberModalRef.current?.close();
           }}
           loading={rightLoader}

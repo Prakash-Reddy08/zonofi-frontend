@@ -52,6 +52,7 @@ export const CustomerMmeberListComponent: React.FC = () => {
     leaveChannelResponse,
     removeChannelMember,
     removeChannelMemberResponse,
+    fetchAddTeamMember,
   } = useThreadApiCalls();
 
   const navigation = useNavigation();
@@ -71,8 +72,6 @@ export const CustomerMmeberListComponent: React.FC = () => {
   const [memberSelected, setMemberSelected] = useState<
     ChannelTeamMember | undefined
   >();
-
-  const [fetchAddTeamMember] = useLazyTeamsSearchQuery();
 
   const {
     id: channelId,
@@ -276,10 +275,10 @@ export const CustomerMmeberListComponent: React.FC = () => {
         />
       ),
       descText: hasValue(customerSelected)
-        ? customerSelected?.name || customerSelected?.employeeName || 'NA'
-        : memberSelected?.employeeName || 'NA',
+        ? customerSelected?.name || customerSelected?.employeeName || 'N.A.'
+        : memberSelected?.employeeName || 'N.A.',
       subDescText: hasValue(customerSelected)
-        ? customerSelected?.companyName || 'NA'
+        ? customerSelected?.companyName || 'N.A.'
         : startCase(camelCase(memberSelected?.role)) ||
           memberSelected?.companyName ||
           Strings.MEMBER,
