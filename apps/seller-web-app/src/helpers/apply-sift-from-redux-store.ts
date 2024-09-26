@@ -8,18 +8,8 @@ import {
   updateAppliedFiltersByScreenAndValue,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { routeSiftMap } from '@zonofi/seller-utilities';
 
-
-interface RouteSiftMap {
-  [
-    key: typeof PRINCIPAL_COMMERCE_APP_ROUTES[keyof typeof PRINCIPAL_COMMERCE_APP_ROUTES]
-  ]: SiftScreenEnum;
-}
-
-export const routeSiftMap: RouteSiftMap = {
-  [PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_PERFORMACE_REPORTS]:
-    SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS,
-};
 
 export const useApplySiftFromReduxStore = (
   location: Location,
