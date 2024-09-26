@@ -992,9 +992,9 @@ export type FieldErrorStateKeys =
   | 'companyPhone1'
   | 'gstin'
   | 'address'
-  | 'postcode'
   | 'city'
-  | 'state';
+  | 'state'
+  | 'dlExpiry';
 
 export type FieldErrorStates = Partial<
   Record<
@@ -1023,7 +1023,7 @@ export interface CfaData {
   divisionData?: DivisionItem[];
 }
 
-export interface PhysicalAddress {
+interface PhysicalAddress {
   address1: string;
   address2: string;
 }

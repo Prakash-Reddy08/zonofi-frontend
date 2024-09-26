@@ -63,9 +63,7 @@ export const useReportCore = ({
     setPageNo(1);
   };
 
-  const renderSearchCard = (item: any, searchKey: string) => {
-    return null;
-  };
+
 
   useEffect(() => {
     if (searchText && searchText?.length > 2) {
@@ -95,7 +93,6 @@ export const useReportCore = ({
   return {
     showSearchedResults,
     setShowSearchedResults,
-    renderSearchCard,
     pageNo,
     pageSize,
     onSelectPage,

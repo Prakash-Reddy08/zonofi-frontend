@@ -77,14 +77,6 @@ export const FeedsListItem: React.FC<FeedsListItem> = ({
         globalStyles.borderRd10,
         {
           backgroundColor: colors['lightTheme'].white,
-
-          // iOS shadow properties
-          shadowColor: '#000000',
-          shadowOffset: { width: 0, height: 5 },
-          shadowOpacity: 0.1,
-          shadowRadius: 3,
-          // Android shadow properties
-          elevation: 5,
         },
       ]}
     >

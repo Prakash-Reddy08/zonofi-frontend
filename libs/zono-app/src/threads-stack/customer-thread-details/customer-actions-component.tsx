@@ -43,7 +43,13 @@ export const CustomerActionsComponent: React.FC = () => {
 
   const onPaymentPress = () => {};
 
-  const onLedgerPress = () => {};
+  const onLedgerPress = () => {
+    onUpdateSelectedPrincipal();
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      screen: ZONOAPPROUTES.LEDGER_SCREEN,
+    });
+  };
 
   const onCheckInPress = () => {};
 

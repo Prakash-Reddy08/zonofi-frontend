@@ -64,7 +64,7 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
       destinationZipCode: dispatchNoteData.pincode,
       destinationAddress: dispatchNoteData.fullAddress,
       termsOfDelivery: dispatchNoteData.deliveryTerms,
-      orderIds: [parseInt(dispatchNoteData.selectedOrder)],
+      orderIds: dispatchNoteData.selectedOrder,
       invoiceIds: dispatchNoteData.selectedInvoice || [],
     });
   };
@@ -117,6 +117,12 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
             });
           })
           .catch((error) => {
+            setToastMsg({
+              toast: true,
+              toastType: ToastType.ERROR,
+              msg: 'Something went wrong. Please try again.',
+              title: 'Error',
+            });
             console.log(error);
           });
       } else {

@@ -65,7 +65,6 @@ export const useSalesTeamCheckinReport = () => {
   const {
     showSearchedResults,
     showSearchCard,
-    renderSearchCard,
     pageNo,
     pageSize,
     onSelectPage,
@@ -183,22 +182,12 @@ export const useSalesTeamCheckinReport = () => {
     isDataLoading: salesTeamCheckinReportResponse?.isLoading,
   };
 
-  const renderEmptyFooterItem = () => renderFooterContentItem(
-    {
-      title: '',
-      value: '',
-    },
-    theme,
-    false,
-    -30
-  )
-
   const footerData = {
     isFooter: true,
     updatedAt: '',
-    checkInDate: renderEmptyFooterItem(),
+    checkInDate: '',
     salesTeamMemberId: '',
-    salesPersonsName: renderEmptyFooterItem(),
+    salesPersonsName: '',
     customerName: renderFooterContentItem(
       {
         title: 'Total Customers',
@@ -290,7 +279,6 @@ export const useSalesTeamCheckinReport = () => {
     pageSize,
     onSelectPage,
     setPageNo,
-    renderSearchCard,
     handleKeyEnter,
     showSearchCard,
     reportData,

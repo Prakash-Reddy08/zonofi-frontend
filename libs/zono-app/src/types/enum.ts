@@ -236,10 +236,10 @@ export enum FirmDetailsFieldErrors {
   CUSTOMER_CODE = "Customer Code can't be empty.",
   CUSTOMER_INVALID_CODE = 'Please enter a valid Customer Code.',
   PHONE_EMPTY = "Phone Number can't be empty.",
-  PHONE_INVALID = 'Phone Number must contain 10 digits.',
+  PHONE_INVALID = 'Phone Number must contain 10 number.',
   GST_EMPTY = "GST Number can't be empty.",
   GST_INVALID = 'Please enter a valid GST Number.',
-  POST_INVALID = 'Post code must contain 6 digits.',
+  DATE_INVALID = 'Please enter a valid date',
 }
 
 export enum FirmDetailsStatus {

@@ -5,6 +5,7 @@ import {
   Toast,
 } from '@zonofi/seller-design-system';
 import {
+  CustomerByOrderValuee,
   EpochScreenType,
   SiftScreenEnum,
   dispatch,
@@ -22,6 +23,7 @@ import {
   EmptyReportScreen,
   ReportHeader,
   ReportList,
+  ReportSearchCard,
   ReportSummaryCard,
   ReportType,
   ReportsBaseLayout,
@@ -44,7 +46,6 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
     pageSize,
     onSelectPage,
     setPageNo,
-    renderSearchCard,
     handleKeyEnter,
     showSearchCard,
     isReportFetching,
@@ -66,7 +67,19 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
     summaryData,
     reportData,
     tableData,
+    getReportSearchResults
   } = useCustomerPerformanceReport();
+
+  const renderSearchCard = (data: CustomerByOrderValuee) => {
+    const searchResults = getReportSearchResults(data)
+    return (
+      <ReportSearchCard
+        cardHeaderText={searchResults?.searchCardHeaderText}
+        cardContentText={searchResults?.searchCardContentText}
+        enableDivider={true}
+      />
+    );
+  };
 
   return (
     <ReportsBaseLayout>
@@ -86,7 +99,7 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
         <div className="customer-performance-report-custom-header">
           <CustomHeader
             left={[]}
-            right={['search', 'filter', 'scheduler', 'break', 'pagination']}
+            right={['filter', 'scheduler', 'break', 'pagination']}
             pagination={{
               startRecord: showSearchedResults
                 ? onEnterPagination?.startRecord
