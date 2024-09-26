@@ -70,9 +70,64 @@ export const ThreadSummary: React.FC = () => {
         inviteIds: [channel.customerId],
       };
       fetchSummary(ledgerSummaryData);
-      fetchLatestOrders(getOrderListPyload(selectedPrincipal, channel));
-      fetchLatestInvoices(getInvoicePayload(selectedPrincipal, channel));
-      fetchPayments(getPaymentListPyload(selectedPrincipal, channel));
+      fetchLatestOrders({
+        params: {
+          customerWorkspaceId: selectedPrincipal?.customerId,
+          workspaceId: selectedPrincipal?.sellerId,
+        },
+        body: {
+          workspaceId: selectedPrincipal?.sellerId,
+          customerId: selectedPrincipal?.inviteId,
+          pageNo: 1,
+          skip: 0,
+          pageSize: 2,
+          sortBy: 'orderDate',
+          sortDirection: 'DESC',
+          includeCustomer: true,
+          includeSummary: true,
+          includeInvoice: true,
+          includeStatus: true,
+          startDate: moment(new Date(moment().subtract(1, 'month').format()))
+            .format()
+            .toString(),
+          endDate: moment(new Date(moment().format())).format().toString(),
+          searchKeyword: '',
+          filterModel: {
+            customerIds: [channel.customerId ?? ''],
+          },
+          includeProductInfo: true,
+          includeCFA: true,
+          includeDivision: true,
+        },
+        dispatchFilters: false,
+      });
+      fetchLatestInvoices({
+        startDate: `${moment(
+          new Date(moment().subtract(1, 'month').format('YYYY-MM-DD')),
+          'DD/MM/YYYY'
+        ).format('YYYY-MM-DD')} 00:00:00`,
+        endDate: `${moment(
+          new Date(moment().format('YYYY-MM-DD')),
+          'DD/MM/YYYY'
+        ).format('YYYY-MM-DD')} 23:59:59`,
+        pageNo: 1,
+        pageSize: 2,
+        sortBy: 'orderDate',
+        sortDirection: 'DESC',
+
+        workspaceId: selectedPrincipal?.sellerId,
+        inviteId: channel?.customerId,
+      });
+      fetchPayments({
+        startDate: moment(new Date(moment().subtract(1, 'month').format()))
+          .format()
+          .toString(),
+        endDate: moment(new Date(moment().format())).format().toString(),
+        pageNo: 1,
+        pageSize: 2,
+        sellerWorkspaceId: selectedPrincipal.sellerId,
+        includeSettlement: false,
+      });
     }
   }, [channel?.id, channel?.customerId]);
 
@@ -273,7 +328,7 @@ export const ThreadSummary: React.FC = () => {
               <img
                 src={SHARED_SVGS.Location}
                 alt={''}
-                style={{ height: 16, width: 14, ...globalStyles.mR4 }}
+                style={{ height: 16, width: 14, ...globalStyles.mR3 }}
               />
               <div
                 style={{
@@ -281,11 +336,11 @@ export const ThreadSummary: React.FC = () => {
                   ...globalStyles.font12,
                   color: '#808285',
                 }}
-                className="comms-font-size-regular"
+                className="comms-font-size-small"
               >
                 {!isEmpty(customer) && !isEmpty(customer?.cityName)
-                  ? `${customer?.cityName ?? '<Not Available>'}`
-                  : '<Not Available>'}
+                  ? `${customer?.cityName ?? 'NA'}`
+                  : 'NA'}
               </div>
             </div>
           </div>
@@ -386,7 +441,9 @@ export const ThreadSummary: React.FC = () => {
               ...globalStyles.font12,
               ...globalStyles.mL14,
             }}
-          >{`0${latestOrders?.length} Active Orders`}</div>
+          >
+            Recent Orders
+          </div>
           {latestOrders.map((order: OrderData, index) => {
             const isShowhr = latestOrders?.length - 1 === index ? false : true;
             return getThreadOrderItem(
@@ -412,7 +469,9 @@ export const ThreadSummary: React.FC = () => {
               ...globalStyles.font12,
               ...globalStyles.mL14,
             }}
-          >{`0${latestPayments?.length} Active Payments`}</div>
+          >
+            Recent Payments
+          </div>
           {latestPayments.map((payment: PaymentList, index) => {
             const isShowhr = latestOrders?.length - 1 === index ? false : true;
             return getThreadPaymentItem(
