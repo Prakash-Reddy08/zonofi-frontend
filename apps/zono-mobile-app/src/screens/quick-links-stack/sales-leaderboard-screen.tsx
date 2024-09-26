@@ -156,7 +156,7 @@ export const SalesLeaderboardScreen: React.FC<
           />
         </View>
       )}
-      {salesLeaderBoardRes.data?.data?.length && (
+      {!!salesLeaderBoardRes.data?.data?.length && (
         <View
           style={[
             globalStyles.p16,
