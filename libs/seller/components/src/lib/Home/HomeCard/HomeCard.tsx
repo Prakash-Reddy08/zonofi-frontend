@@ -51,14 +51,14 @@ export const HomeCard: React.FC<{
           </button>
         )}
         {isZoAi && (
-          <div>
+          <div style={{marginTop:-9}}>
             <Button
               className="thread-left-panel-zoey-btn comms-font-size-regular"
               variant="contained"
               onClick={onClickTitleBtn}
-              style={{ ...theme.fontConfig.medium, ...globalStyles.mL16 }}
+              style={{ ...theme.fontConfig.medium, ...globalStyles.mL16, }}
             >
-              <COMMS_SVGS.ZoeyIcon className="thread-left-panel-zoey-icon" />
+              <COMMS_SVGS.ZoeyIcon className="thread-left-panel-zoey-icon"  />
               ZöAI
             </Button>
           </div>
