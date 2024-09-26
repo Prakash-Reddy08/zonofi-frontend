@@ -1,7 +1,7 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { Strings } from '../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
 import { AnimatedTextInputRef, InputKeyboardType } from '../types';
 import { CustomEditButton } from '../auth-stack';
 import Icon from 'react-native-easy-icon';
@@ -19,6 +19,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useGetIsUserPermitted } from '../hooks';
 import { Picker } from '@react-native-picker/picker';
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import LinearGradient from 'react-native-linear-gradient';
 
 interface FirmSectionProps {
   data: any[];
@@ -38,6 +40,8 @@ interface FirmSectionProps {
   loading?: boolean;
   statesList?: State[];
   requireDropdown?: boolean;
+  errors?: Record<string, any>;
+  onValidateError?: (isValid: boolean, key: string) => void;
 }
 
 export const FirmSection = ({
@@ -58,6 +62,8 @@ export const FirmSection = ({
   loading,
   statesList = [],
   requireDropdown = true,
+  errors,
+  onValidateError,
 }: FirmSectionProps) => {
   const inputRef = useRef<AnimatedTextInputRef>();
 
@@ -67,6 +73,13 @@ export const FirmSection = ({
 
   const fieldErrors = useAppSelector(getFieldError);
   const isUserAllowedToEditCustomer = useGetIsUserPermitted(['customer_write']);
+  const ShimmerView = createShimmerPlaceholder(LinearGradient);
+
+  useEffect(() => {
+    if (inputRef.current) {
+      inputRef.current.onFocus();
+    }
+  }, [inputRef]);
 
   return (
     <View>
@@ -219,6 +232,11 @@ export const FirmSection = ({
                           dispatch(clearErrorMessage(option?.field));
                         }
                       }}
+                      onValidate={(isValid) => {
+                        if (isValid === errors[option.field]) {
+                          onValidateError(isValid, option.field);
+                        }
+                      }}
                       maxLength={option.maxLength || undefined}
                       containerStyle={[globalStyles.width100]}
                       keyboardType={
@@ -231,6 +249,16 @@ export const FirmSection = ({
                       prefixTextStyle={[
                         globalStyles.ttHovesMedium16,
                         { color: colors['lightTheme'].textPrimary },
+                      ]}
+                      validationRules={option.validationRules}
+                      displayError={true}
+                      errorTextStyle={[
+                        globalStyles.ttHovesMedium14,
+                        globalStyles.textAlignLeft,
+                        {
+                          color: colors['lightTheme'].danger,
+                          marginBottom: -5,
+                        },
                       ]}
                     />
                   )}
@@ -251,32 +279,48 @@ export const FirmSection = ({
               </>
             );
           } else {
-            if (condition?.includes(option?.label)) {
-              return index === 1 ? (
-                <RowInputFields
-                  key={index}
-                  fields={[data[index], data[index + 1]]}
-                />
-              ) : null;
-            } else {
+            if (loading) {
               return (
-                <InputField
-                  key={index}
-                  icon={option.icon}
-                  label={option.label}
-                  value={option.value}
-                  nextHasIcon={data[index + 1]?.icon != null}
-                  isLastItem={index === data.length - 1}
-                  isCustomer={isCustomer}
+                <ShimmerView
+                  height={ACTUAL_HEIGHT * 0.07}
+                  width={ACTUAL_WIDTH * 0.84}
+                  visible={false}
+                  shimmerStyle={[
+                    globalStyles.borderRd16,
+                    globalStyles.mL16,
+                    globalStyles.mV5,
+                    globalStyles.mT10,
+                  ]}
                 />
               );
+            } else {
+              if (condition?.includes(option?.label)) {
+                return index === 1 ? (
+                  <RowInputFields
+                    key={index}
+                    fields={[data[index], data[index + 1]]}
+                  />
+                ) : null;
+              } else {
+                return (
+                  <InputField
+                    key={index}
+                    icon={option.icon}
+                    label={option.label}
+                    value={option.value}
+                    nextHasIcon={data[index + 1]?.icon != null}
+                    isLastItem={index === data.length - 1}
+                    isCustomer={isCustomer}
+                  />
+                );
+              }
             }
           }
         })}
         {isUserAllowedToEditCustomer && !!buttonTitle && (
           <CustomEditButton
             text={
-              editMode
+              editMode && !loading
                 ? `${Strings.SAVE} ${buttonTitle}`
                 : `${Strings.EDIT} ${buttonTitle}`
             }

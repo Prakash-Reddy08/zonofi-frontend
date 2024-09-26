@@ -5,7 +5,7 @@ import Destination from '../components/form-section/destination';
 import TermsOfDelivery from '../components/form-section/terms-of-delivery';
 import Reference from '../components/form-section/reference';
 import { DispatchNoteState } from '../create-dispatch-note';
-import { Button } from '@mui/material';
+import { Button,Skeleton } from '@mui/material';
 import { ThemeContext } from '@zonofi/shared';
 
 import {
@@ -24,15 +24,20 @@ interface DispatchNoteFormProps {
   onCloseActionDrawer?: () => void;
   actionStatus: boolean;
   invoiceDetails?: any;
+  errorInput: string;
 }
 
 const InvoiceDipatchNoteForm = (props: DispatchNoteFormProps) => {
-  const { dispatchNoteData, onCloseActionDrawer, onChange } = props;
+  const { dispatchNoteData, onCloseActionDrawer, onChange, errorInput } = props;
   const { theme } = useContext(ThemeContext);
   const currentChannel = useAppSelector(getCurrentChannel);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [buttonDisabled, setButtonDisabled] = useState(false);
   const [uploadDocument] = useUploadWorkspaceDocumentsMutation();
+
+  const getSkeleton = () => {
+    return <Skeleton animation="wave" height={'44px'} />;
+  };
 
   useEffect(() => {
     setButtonDisabled(
@@ -99,9 +104,21 @@ const InvoiceDipatchNoteForm = (props: DispatchNoteFormProps) => {
   return (
     <div className="dispatch-note-from-button">
       <InvoiceDispatchDetails {...props} />
-      <TransporterVehicleDetails {...props} />
-      <Destination {...props} />
-      <TermsOfDelivery {...props} />
+      {dispatchNoteData.isFileUploading ? (
+        getSkeleton()
+      ) : (
+        <TransporterVehicleDetails {...props} />
+      )}
+      {dispatchNoteData.isFileUploading ? (
+        getSkeleton()
+      ) : (
+        <Destination {...props} />
+      )}
+      {dispatchNoteData.isFileUploading ? (
+        getSkeleton()
+      ) : (
+        <TermsOfDelivery {...props} />
+      )}
       {props?.actionStatus && <Reference {...props} />}
       {props?.actionStatus && (
         <Button

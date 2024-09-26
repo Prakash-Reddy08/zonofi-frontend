@@ -8,7 +8,7 @@ export const paymentReportConfig: Record<
     name: 'S.No',
   },
   trasactionDate: {
-    name: 'Date',
+    name: 'Trasaction Date',
     sortField: 'paymentdate',
   },
   referenceNumber: {
@@ -32,13 +32,13 @@ export const paymentReportConfig: Record<
     name: 'Payment Status',
   },
   collectedBy: {
-    name: 'collected By',
+    name: 'Collected By',
   },
   customerName: {
-    name: 'customer Name',
+    name: 'Customer Name',
   },
   invoiceNumber: {
-    name: 'invoice Number',
+    name: 'Invoice Number',
   },
   orderNumber: {
     name: 'Order Number',

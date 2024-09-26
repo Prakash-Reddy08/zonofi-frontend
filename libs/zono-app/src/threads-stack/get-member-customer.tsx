@@ -23,7 +23,7 @@ export const createCustomerMemberList = (
     if (extraRole && !isUndefined(item[extraRole])) {
       if (item[extraRole] === IssueRole.ASSIGNED) {
         subSubDescText = Strings.ASSIGNEE;
-      } else {
+      } else if (extraRole !== 'issueRole') {
         subDescText = `${subDescText} ${Strings.DOT_SEPERATOR_M} ${startCase(
           camelCase(item[extraRole])
         )}`;

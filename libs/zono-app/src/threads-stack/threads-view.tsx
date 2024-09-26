@@ -260,7 +260,7 @@ export const ThreadsView: React.FC<ThreadsViewProps> = ({
         ref={pagerViewRef}
         style={globalStyles.flex1}
         onPageSelected={(e) => {
-          setSelectedTab(e.nativeEvent.position);
+          onSelectTab(e.nativeEvent.position);
         }}
         useNext={false}
       >

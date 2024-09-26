@@ -4,7 +4,7 @@ import {
   getSelectedPrincipalAccount,
   getUserData,
   store,
-  updateSelectedAssignedCustomer,
+  updateCheckinCustomer,
   updateSelectedPrincipal,
   updateSellerCustomerDetails,
   useCartSummaryMutation,
@@ -69,7 +69,13 @@ export const CustomerCard: React.FC<Props> = ({
   };
 
   const handleUpdateAndNavigate = () => {
-    dispatch(updateSelectedAssignedCustomer(data));
+    dispatch(
+      updateCheckinCustomer({
+        id: data?.id,
+        name: data?.name,
+        physicalAddress: data?.physicalAddress,
+      })
+    );
     dispatch(
       updateSelectedPrincipal({
         ...selectedPrincipal,
