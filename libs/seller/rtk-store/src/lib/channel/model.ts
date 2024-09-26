@@ -255,7 +255,6 @@ export interface ChannelTeamMember {
   isActive?: boolean;
   mobile?: string;
   role?: 'MEMBER' | 'ADMIN' | 'CUSTOMERADMIN' | any;
-  issueRole?: IssueRole;
   userId?: string;
   phone?: string;
   issueRole?: IssueRole;
