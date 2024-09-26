@@ -159,7 +159,7 @@ export interface CustomerByOrderValuee {
   totalValue: string;
   totalOrders?: string;
   companyName: string;
-
+  creditLimit?: string;
   totalInvoices?: string;
   totalInvoicesValue?: string;
   totalPendingInvoices?: string;

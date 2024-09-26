@@ -97,7 +97,7 @@ const useReference = () => {
     if (invoiceResponse.isSuccess) {
       const option = invoiceResponse.data.invoices.map((invoice) => ({
         id: invoice.id,
-        name: invoice.docNumber[0] || 'N/A',
+        name: invoice.docNumber || 'N/A',
         date: moment(invoice.invoiceDate).format('DD/MM/YYYY'),
         orderValue: getFormattedAmount(invoice.invoiceAmount),
       }));

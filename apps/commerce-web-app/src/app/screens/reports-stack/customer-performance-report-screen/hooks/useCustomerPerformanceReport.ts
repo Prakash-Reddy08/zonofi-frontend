@@ -110,6 +110,17 @@ export const useCustomerPerformanceReport = () => {
     }
     return 0;
   };
+  
+
+  const renderEmptyFooterItem = () => renderFooterContentItem(
+    {
+      title: '',
+      value: '',
+    },
+    theme,
+    false,
+    -30
+  )
 
   const summaryData = [
     {
@@ -192,7 +203,7 @@ export const useCustomerPerformanceReport = () => {
 
   const footerData = {
     isFooter: true,
-    customerName: '',
+    customerName: renderEmptyFooterItem(),
     totalValue: renderFooterContentItem(
       {
         title: 'Total Order Value',
@@ -218,7 +229,7 @@ export const useCustomerPerformanceReport = () => {
       false,
       -30
     ),
-    companyName: '',
+    companyName: renderEmptyFooterItem(),
     totalInvoices: renderFooterContentItem(
       {
         title: 'Total Invoices',
@@ -284,12 +295,12 @@ export const useCustomerPerformanceReport = () => {
         ),
       },
       theme,
-      true,
-      -60
+      false,
+      -30
     ),
-    state: '',
-    district: '',
-    pincode: '',
+    state: renderEmptyFooterItem(),
+    district: renderEmptyFooterItem(),
+    pincode: renderEmptyFooterItem(),
   };
 
   const tableData = reportsData?.length > 0 ? [...reportsData, footerData] : [];

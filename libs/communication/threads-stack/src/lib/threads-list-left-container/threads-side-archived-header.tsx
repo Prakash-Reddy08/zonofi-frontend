@@ -3,7 +3,7 @@ import { ThemeContext, colors } from '@zonofi/shared';
 import './styles.scss';
 
 interface ThreadSideArchivedHeaderProps {
-  onClickView: () => any;
+  onClickView: () => void;
 }
 
 export const ThreadSideArchivedHeader: React.FC<

@@ -1,6 +1,11 @@
-import { AllInclusiveTable, SHARED_SVGS, WarningModal } from '@zonofi/shared';
+import {
+  AllInclusiveTable,
+  SHARED_SVGS,
+  ThemeContext,
+  WarningModal,
+} from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import {
   ColumnConfig,
   ColumnKey,
@@ -16,7 +21,10 @@ import {
   RemoveChannelMemberRequest,
   ChannelCustomer,
   ChannelTeamMember,
+  IssueRole,
+  useAddChannelMemberMutation,
 } from '@zonofi/seller-rtk-store';
+import { MenuItem, Select } from '@mui/material';
 
 /* eslint-disable-next-line */
 export interface ChannelDetailsMembersTableProps {
@@ -33,6 +41,7 @@ interface SelectedMember {
 export const ChannelDetailsMembersTable: React.FC<
   ChannelDetailsMembersTableProps
 > = ({ columnConfig, customers, teamMembers, type }) => {
+  const { theme } = useContext(ThemeContext);
   const columns = useReactTableCell(columnConfig);
   const [removeChannelMember, removeResponse] =
     useRemoveChannelMemberMutation();
@@ -47,6 +56,45 @@ export const ChannelDetailsMembersTable: React.FC<
     type: '',
     id: '',
   });
+
+  const [updateChannelMemberRole, updateChannelMemberRoleResponse] =
+    useAddChannelMemberMutation();
+
+  const unassignMemberToChannel = (teamMemberInvite: string) => {
+    updateChannelMemberRole({
+      channelId: channel.id,
+      workspaceId: workspaceId,
+      userId: userId,
+      customerIds: [],
+      showToast: true,
+      members: [
+        {
+          id: teamMemberInvite,
+          issueRole: IssueRole.WATCHER,
+        },
+      ],
+      inviteId,
+      sellerWorkspaceId: workspaceId,
+    });
+  };
+
+  const assignMemberToChannel = (teamMemberInvite: string) => {
+    updateChannelMemberRole({
+      channelId: channel.id,
+      workspaceId: workspaceId,
+      userId: userId,
+      customerIds: [],
+      showToast: true,
+      members: [
+        {
+          id: teamMemberInvite,
+          issueRole: IssueRole.ASSIGNED,
+        },
+      ],
+      inviteId,
+      sellerWorkspaceId: workspaceId,
+    });
+  };
 
   useEffect(() => {
     if (removeResponse?.isSuccess) {
@@ -88,6 +136,10 @@ export const ChannelDetailsMembersTable: React.FC<
     }
   };
 
+  const memberAssigned = useMemo(() => {
+    return teamMembers?.find((i) => i?.issueRole === IssueRole.ASSIGNED);
+  }, [teamMembers]);
+
   const data = () => {
     if (type === 'customer') {
       if (customers) {
@@ -102,7 +154,7 @@ export const ChannelDetailsMembersTable: React.FC<
             city: item.cityName || '-',
             state: item.stateName,
             action:
-              channel?.role === 'ADMIN' ? (
+              channel?.channelRole === 'ADMIN' ? (
                 <img
                   src={SHARED_SVGS.DeleteIcon}
                   alt=""
@@ -128,6 +180,7 @@ export const ChannelDetailsMembersTable: React.FC<
             teamMemberName: {
               companyName: item?.employeeName,
               textOverflowLimit: 18,
+              onClick: () => {},
             },
             type: item?.teamMemberRole
               ?.map((x: { title: string }) => x?.title)
@@ -135,8 +188,39 @@ export const ChannelDetailsMembersTable: React.FC<
             city: item?.cityName || '-',
             state: item?.stateName,
             role: item.role === 'ADMIN' ? 'Admin' : 'Member',
+            roleInThread:
+              item?.issueRole === IssueRole.ASSIGNED ? (
+                <span
+                  className="comms-font-size-regular"
+                  style={{
+                    ...theme.fontConfig.semiBold,
+                    cursor: 'pointer',
+                    textDecorationLine: 'underline',
+                    color: '#ff8e8e',
+                  }}
+                  onClick={() => unassignMemberToChannel(item?.inviteId)}
+                >
+                  Unassigned
+                </span>
+              ) : (
+                <span
+                  className="comms-font-size-regular"
+                  style={{
+                    ...theme.fontConfig.semiBold,
+                    cursor: 'pointer',
+                    textDecorationLine: 'underline',
+                    color: memberAssigned ? '#828282' : '#6bbe4d',
+                  }}
+                  onClick={() =>
+                    !memberAssigned && assignMemberToChannel(item?.inviteId)
+                  }
+                >
+                  Assign
+                </span>
+              ),
             action:
-              channel?.role === 'ADMIN' || channel?.role === 'CUSTOMERADMIN' ? (
+              channel?.channelRole === 'ADMIN' ||
+              channel?.channelRole === 'CUSTOMERADMIN' ? (
                 <img
                   src={SHARED_SVGS.DeleteIcon}
                   alt=""

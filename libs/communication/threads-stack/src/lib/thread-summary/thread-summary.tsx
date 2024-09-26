@@ -10,6 +10,7 @@ import {
   useListOrdersMutation,
   useGetCustomerPaymentsMutation,
   PaymentList,
+  getCurrentChannelId,
 } from '@zonofi/seller-rtk-store';
 import {
   SHARED_SVGS,
@@ -21,7 +22,7 @@ import {
   formatPhoneNumber,
 } from '@zonofi/shared';
 import moment from 'moment';
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import {
   getOrderListPyload,
   getThreadOrderItem,
@@ -40,19 +41,11 @@ import {
   getFormattedAmount,
   titleTruncate,
 } from '@zonofi/common';
-import _ from 'lodash';
+import _, { isEmpty } from 'lodash';
 import { TailSpin } from 'react-loader-spinner';
 import { Avatar } from '@zonofi/chats-web';
 
-interface ThreadPaymentProps {
-  customer: CustomerData;
-  isCustomerLoading: boolean;
-}
-
-export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
-  customer,
-  isCustomerLoading,
-}) => {
+export const ThreadSummary: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [fetchSummary, summaryResponse] = useLedgerSummaryReportMutation();
@@ -63,6 +56,8 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
     useGetCustomerPaymentsMutation();
 
   const channel = useAppSelector(getCurrentChannel);
+  const channelId = useAppSelector(getCurrentChannelId);
+  const customer = channel?.customerInfo;
 
   const title = titleTruncate(channel?.channelName ?? '', 50);
 
@@ -193,15 +188,18 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
     );
   };
 
-  const customerDetails = {
-    name: isCustomerLoading
-      ? '-----'
-      : customer?.name ?? '<Not Available>',
-    mobile: isCustomerLoading ? '-----' : customer?.mobile,
-    email: isCustomerLoading
-      ? '-----'
-      : customer?.email ?? '<Not Available>',
-  };
+  const customerDetails = useMemo(() => {
+    return {
+      name: channel?.customerIsLoading
+        ? '-----'
+        : customer?.name ?? '<Not Available>',
+      mobile: channel?.customerIsLoading ? '-----' : customer?.mobile,
+      email: channel?.customerIsLoading
+        ? '-----'
+        : customer?.email ?? '<Not Available>',
+    };
+  }, [channelId, JSON.stringify(channel), JSON.stringify(customer)]);
+
   const orders_ = latestOrdersResponse?.data?.order?.slice();
   const invoices_ = latestInvoicesResponse?.data?.invoices?.slice();
   const payments_ = latestPaymentsResponse?.data?.payments?.slice();
@@ -236,16 +234,20 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
             parseInt(a?.paymentDate?.slice(-3))
       )
       ?.slice(0, 2) ?? [];
+
   return (
     <div
       style={{
         overflowY: 'scroll',
-        height: '90.5vh',
         marginRight: -3,
+        ...globalStyles.displayFlex,
+        ...globalStyles.flex1,
         ...globalStyles.flexColumn,
       }}
     >
-      <div className="pn-header" style={{ borderBottom: 'none', padding: 16 }}>
+      <div
+        style={{ borderBottom: 'none', padding: 16, backgroundColor: '#fff' }}
+      >
         <div className="pn-header__left">
           <Avatar
             size="small"
@@ -281,9 +283,9 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
                 }}
                 className="comms-font-size-regular"
               >
-                {customer
+                {!isEmpty(customer) && !isEmpty(customer?.cityName)
                   ? `${customer?.cityName ?? '<Not Available>'}`
-                  : ''}
+                  : '<Not Available>'}
               </div>
             </div>
           </div>
@@ -293,7 +295,7 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
       <div className="thread-summary-customer-details-container">
         {renderDetailItem(customerDetails?.name, SHARED_SVGS.UserIcon, 0, 5, 8)}
         {renderDetailItem(
-          isCustomerLoading
+          channel?.customerIsLoading
             ? '-----'
             : customerDetails?.mobile
             ? formatPhoneNumber(customerDetails?.mobile)

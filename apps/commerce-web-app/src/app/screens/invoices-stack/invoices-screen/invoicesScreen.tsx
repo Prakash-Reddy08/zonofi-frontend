@@ -303,7 +303,14 @@ export const InvoicesScreen: React.FC = () => {
     .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
 
   return (
-    <div style={{display:'flex', flexDirection:'column',overflow:'hidden', flex:1}}>
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        overflow: 'hidden',
+        flex: 1,
+      }}
+    >
       <div className="invoice-header">
         <div
           className="invoice-tab"
@@ -316,7 +323,7 @@ export const InvoicesScreen: React.FC = () => {
             style={{
               ...theme.fontConfig.semiBold,
               fontSize: '16px',
-              color: '#626F86',
+              color: selectedTab === 0 ? '#2C9AD9' : '#626F86',
             }}
           >
             Invoices
@@ -334,7 +341,7 @@ export const InvoicesScreen: React.FC = () => {
             style={{
               ...theme.fontConfig.semiBold,
               fontSize: '16px',
-              color: '#626F86',
+              color: selectedTab === 1 ? '#2C9AD9' : '#626F86',
             }}
           >
             Dispatch Note
@@ -383,8 +390,8 @@ export const InvoicesScreen: React.FC = () => {
             start={{ y: 0.0, x: 0.0 }}
             end={{ y: 1.0, x: 0.0 }}
             style={{
-              height:'100%',
-              overflow:'hidden',
+              height: '100%',
+              overflow: 'hidden',
               marginHorizontal: 8,
               borderRadius: 4,
             }}
