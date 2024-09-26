@@ -21,11 +21,11 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { getSiftKey, routeSiftMap } from '@zonofi/seller-utilities';
 import { ThemeContext, colors } from '@zonofi/shared';
-import _ from 'lodash';
+import _, { startCase, toLower } from 'lodash';
 import React, { useContext, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { Location } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import Popup from 'reactjs-popup';
 
 interface DropDown {
@@ -35,7 +35,6 @@ interface DropDown {
 
 interface AppliedSmartFilterViewProps {
   isSift?: boolean;
-  location?: Location;
   extraJSXElements?: {
     left?: React.JSX.Element[];
     right?: React.JSX.Element[];
@@ -43,10 +42,9 @@ interface AppliedSmartFilterViewProps {
 }
 
 export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
-  isSift,
   extraJSXElements,
-  location,
 }) => {
+  const location = useLocation();
   const filterInputs = useAppSelector(getAppliedFilters);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -532,7 +530,7 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                     },
                   ]}
                 >
-                  {key}
+                  {startCase(toLower(key))}
                 </Text>
                 <View style={{ paddingTop: 1, marginHorizontal: 3 }}>
                   <Icon

@@ -29,10 +29,8 @@ import {
 } from '@zonofi/commerce-reports-stack';
 import './product-performance-report-screen.scss';
 import { useProductPerformanceReport } from './hooks/useProductPerformanceReport';
-import { useLocation } from 'react-router-dom';
 
 export const ProductPerformanceReportScreen: React.FC = () => {
-  const location = useLocation();
   const { theme } = useContext(ThemeContext);
   const {
     lastUpdatedAt,
@@ -125,8 +123,6 @@ export const ProductPerformanceReportScreen: React.FC = () => {
           />
         </div>
         <AppliedSiftFilterView
-          location={location}
-          isSift={true}
           extraJSXElements={{
             left: [
               <div

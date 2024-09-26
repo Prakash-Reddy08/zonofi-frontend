@@ -28,14 +28,12 @@ import { SHARED_SVGS } from '@zonofi/shared';
 import { SuccessModal } from '@zonofi/commerce-common';
 import './sales-team-checkin-report-screen.scss';
 import { useSalesTeamCheckinReport } from './hooks/useSalesTeamCheckinReport';
-import { useLocation } from 'react-router-dom';
 
 interface SalesTeamCheckinReportScreenProps {}
 
 export const SalesTeamCheckinReportScreen: React.FC<
   SalesTeamCheckinReportScreenProps
 > = () => {
-  const location = useLocation();
   const { startDate, endDate } = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.REPORT)
   );
@@ -134,8 +132,6 @@ export const SalesTeamCheckinReportScreen: React.FC<
           />
         </div>
         <AppliedSiftFilterView
-          location={location}
-          isSift={true}
           extraJSXElements={{
             left: [
               <div

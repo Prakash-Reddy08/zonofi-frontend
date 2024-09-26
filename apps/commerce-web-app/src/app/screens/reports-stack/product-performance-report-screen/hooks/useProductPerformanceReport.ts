@@ -32,7 +32,7 @@ export const useProductPerformanceReport = () => {
   );
 
   const appliedSiftFilters = useAppSelector(
-    getAppliedFiltersByScreen(SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS)
+    getAppliedFiltersByScreen(SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS)
   );
 
   const [productPerformanceReportAPI, productPerformanceReportAPIResponse] =
@@ -101,7 +101,7 @@ export const useProductPerformanceReport = () => {
   } = useReportCore({
     fetchReport,
     initialSortValue: 'orderdate',
-    SiftScreenType: SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS,
+    SiftScreenType: SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS,
   });
 
   const reportData = {
@@ -179,17 +179,6 @@ export const useProductPerformanceReport = () => {
     isDataLoading: productPerformanceReportAPIResponse?.isLoading,
   };
 
-  useEffect(() => {
-    productPerformanceReportFilterAPI({
-      body: {
-        startDate: moment(startDate).format('YYYY-MM-DD').toString(),
-        endDate: moment(endDate).format('YYYY-MM-DD').toString(),
-        sellerWorkspaceId: workspaceId,
-      },
-      filterScreen: SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS,
-    });
-  }, []);
-
   const footerData = {
     isFooter: true,
     sku: renderFooterContentItem(
@@ -265,6 +254,17 @@ export const useProductPerformanceReport = () => {
   };
 
   const tableData = reportsData?.length > 0 ? [...reportsData, footerData] : [];
+
+  useEffect(() => {
+    productPerformanceReportFilterAPI({
+      body: {
+        startDate: moment(startDate).format('YYYY-MM-DD').toString(),
+        endDate: moment(endDate).format('YYYY-MM-DD').toString(),
+        sellerWorkspaceId: workspaceId,
+      },
+      filterScreen: SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS,
+    });
+  }, [startDate, endDate]);
 
   return {
     lastUpdatedAt,
