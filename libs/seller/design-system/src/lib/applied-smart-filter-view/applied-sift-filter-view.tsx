@@ -1,0 +1,791 @@
+import {
+  clearAppliedFilter,
+  dispatch,
+  getAppliedFilters,
+  updateAppliedFilters,
+  updateListInputItem,
+  updateCalendarInputItem,
+  updateStringInputItems,
+  useAppSelector,
+  ArithmeticOperatorInputItem,
+  BooleanInputItem,
+  ListInputItem,
+  StringInputItem,
+  CalendarInputItem,
+  InputItem,
+  ListInputItemOptions,
+  getAppliedFiltersByScreen,
+} from '@zonofi/seller-rtk-store';
+import { getSiftKey, routeSiftMap } from '@zonofi/seller-utilities';
+import { ThemeContext, colors } from '@zonofi/shared';
+import _ from 'lodash';
+import React, { useContext, useState } from 'react';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import Icon from 'react-native-easy-icon';
+import { Location } from 'react-router-dom';
+import Popup from 'reactjs-popup';
+
+interface DropDown {
+  id: string;
+  isOpen: boolean;
+}
+
+interface AppliedSmartFilterViewProps {
+  isSift?: boolean;
+  location?: Location;
+  extraJSXElements?: {
+    left?: React.JSX.Element[];
+    right?: React.JSX.Element[];
+  };
+}
+
+export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
+  isSift,
+  extraJSXElements,
+  location,
+}) => {
+  const filterInputs = useAppSelector(getAppliedFilters);
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  const [dropDown, setDropdown] = useState<DropDown>({ id: '', isOpen: false });
+  const getSelectedListItemFilters = () => {
+    const selectedValues = Object.keys(
+      filterInputs.listInputItem as ListInputItem
+    )
+      ?.map((y) => {
+        const inputs = filterInputs.listInputItem
+          ? filterInputs.listInputItem[y as never]
+          : [];
+        return inputs?.filter((z: InputItem) => z.selected);
+      })
+      ?.filter((x) => x?.length > 0);
+    return selectedValues;
+  };
+
+  const handleItemsCancellation = (key: string, value: string) => {
+    if (value === 'Applied Date') {
+      dispatch(
+        updateCalendarInputItem({
+          value: '',
+          key: '',
+        })
+      );
+    } else {
+      dispatch(
+        updateStringInputItems({
+          value: '',
+          key: key,
+        })
+      );
+    }
+    dispatch(updateAppliedFilters());
+  };
+
+  const handleItemCancellation = (key: string, id?: string | number) => {
+    const inputItem = filterInputs.listInputItem
+      ? (filterInputs.listInputItem[key as ListInputItemOptions] as InputItem[])
+      : [];
+    const newValue = inputItem?.map((item) => {
+      return {
+        ...item,
+        selected: !_.isUndefined(id)
+          ? item.id === id
+            ? false
+            : item.selected
+          : false,
+      };
+    });
+    dispatch(
+      updateListInputItem({
+        value: newValue,
+        key: key,
+      })
+    );
+    dispatch(updateAppliedFilters());
+  };
+
+  const RenderStringFilter = (key: string, value: string) => {
+    return (
+      <Popup
+        trigger={
+          key ? (
+            <View style={styles.filterContainer}>
+              {value === 'Applied Date' ? (
+                <View style={{ paddingHorizontal: 4 }}>
+                  <Icon
+                    name="calendar"
+                    type="antdesign"
+                    size={16}
+                    color={theme.enableEdit ? '#cfcdcc' : '#9295A5'}
+                  />
+                </View>
+              ) : (
+                <View
+                  style={[
+                    styles.circle,
+                    {
+                      backgroundColor: theme.enableEdit
+                        ? colors.white.color
+                        : '#6BBE4D',
+                    },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.regularText,
+                      { color: theme.primary, ...theme.fontConfig.regular },
+                    ]}
+                  >
+                    {1}
+                  </Text>
+                </View>
+              )}
+              <Text
+                style={[
+                  styles.regularText,
+                  { color: theme.text.primary, ...theme.fontConfig.regular },
+                ]}
+              >
+                {key}
+              </Text>
+              <div>
+                <TouchableOpacity
+                  style={[
+                    styles.circle,
+                    {
+                      backgroundColor: '#9295A5',
+                    },
+                  ]}
+                >
+                  <Icon
+                    type="entypo"
+                    name="cross"
+                    onPress={() => {
+                      handleItemsCancellation(key, value);
+                    }}
+                    size={15}
+                    color={colors.white.color}
+                  />
+                </TouchableOpacity>
+              </div>
+            </View>
+          ) : (
+            <View />
+          )
+        }
+        on={'click'}
+        position={'bottom center'}
+      >
+        {!_.isEmpty(value) && value !== 'Applied Date' && (
+          <View
+            style={[
+              styles.filterContainer,
+              {
+                backgroundColor: theme.enableEdit
+                  ? theme.secondary
+                  : theme.primary,
+              },
+              { width: 'auto' },
+            ]}
+          >
+            <Text
+              style={[
+                styles.regularText,
+                { color: theme.text.primary, ...theme.fontConfig.regular },
+              ]}
+            >
+              {value}
+            </Text>
+            <div>
+              <TouchableOpacity
+                style={[
+                  styles.circle,
+                  {
+                    backgroundColor: '#9295A5',
+                  },
+                ]}
+              >
+                <Icon
+                  type="entypo"
+                  name="cross"
+                  onPress={() => {
+                    handleItemsCancellation(key, value);
+                  }}
+                  size={15}
+                  color={colors.white.color}
+                />
+              </TouchableOpacity>
+            </div>
+          </View>
+        )}
+      </Popup>
+    );
+  };
+
+  const getPopFilter = (
+    filterInputs:
+      | ArithmeticOperatorInputItem
+      | ListInputItem
+      | StringInputItem
+      | BooleanInputItem
+      | CalendarInputItem
+  ) => {
+    return (
+      <>
+        {Object.keys(filterInputs).map((key) => {
+          const inputItem = filterInputs[key as never] as InputItem[];
+          if (
+            !Array.isArray(filterInputs[key as never]) &&
+            inputItem?.length > 0
+          ) {
+            return RenderStringFilter(key, filterInputs[key as never]);
+          }
+          try {
+            return (
+              inputItem?.filter((x) => x?.selected)?.length > 0 && (
+                <Popup
+                  trigger={
+                    filterInputs[key as never] && (
+                      <View style={styles.filterContainer}>
+                        <View
+                          style={[
+                            styles.circle,
+                            {
+                              backgroundColor: theme.enableEdit
+                                ? colors.white.color
+                                : '#6BBE4D',
+                            },
+                          ]}
+                        >
+                          <Text
+                            style={[
+                              styles.regularText,
+                              {
+                                color: theme.primary,
+                                ...theme.fontConfig.regular,
+                              },
+                            ]}
+                          >
+                            {_.size(inputItem.filter((x) => x.selected))}
+                          </Text>
+                        </View>
+                        <Text
+                          style={[
+                            styles.regularText,
+                            {
+                              color: theme.text.primary,
+                              ...theme.fontConfig.regular,
+                            },
+                          ]}
+                        >
+                          {key}
+                        </Text>
+                        <View style={{ paddingTop: 1, marginHorizontal: 3 }}>
+                          <Icon
+                            type="font-awesome"
+                            name={
+                              dropDown?.id === key && dropDown.isOpen
+                                ? 'caret-up'
+                                : 'caret-down'
+                            }
+                            color={theme.enableEdit ? '#cfcdcc' : '#9295A5'}
+                            size={18}
+                          />
+                        </View>
+                        <div>
+                          <TouchableOpacity
+                            style={[
+                              styles.circle,
+                              {
+                                backgroundColor: '#9295A5',
+                              },
+                            ]}
+                          >
+                            <Icon
+                              type="entypo"
+                              name="cross"
+                              onPress={() => {
+                                handleItemCancellation(key);
+                              }}
+                              size={15}
+                              color={colors.white.color}
+                            />
+                          </TouchableOpacity>
+                        </div>
+                      </View>
+                    )
+                  }
+                  on={'click'}
+                  position={'bottom center'}
+                  onOpen={() => setDropdown({ isOpen: true, id: key })}
+                  onClose={() => setDropdown({ isOpen: false, id: key })}
+                >
+                  {!_.isEmpty(filterInputs[key as never]) &&
+                    inputItem
+                      .filter((x) => x.selected)
+                      .map((item, index) => (
+                        <View
+                          style={[
+                            styles.filterContainer,
+                            {
+                              backgroundColor: theme.enableEdit
+                                ? theme.secondary
+                                : theme.primary,
+                              paddingHorizontal: 5,
+                              width: '100%',
+                            },
+                          ]}
+                          key={index}
+                        >
+                          <Text
+                            style={[
+                              styles.regularText,
+                              {
+                                color: theme.text.primary,
+                                ...theme.fontConfig.regular,
+                              },
+                            ]}
+                          >
+                            {item.value}
+                          </Text>
+                          <div>
+                            <TouchableOpacity
+                              style={[
+                                styles.circle,
+                                {
+                                  backgroundColor: '#9295A5',
+                                },
+                              ]}
+                            >
+                              <Icon
+                                type="entypo"
+                                name="cross"
+                                onPress={() => {
+                                  handleItemCancellation(key, item.id);
+                                }}
+                                size={15}
+                                color={colors.white.color}
+                              />
+                            </TouchableOpacity>
+                          </div>
+                        </View>
+                      ))}
+                </Popup>
+              )
+            );
+          } catch (ex) {
+            return null;
+          }
+        })}
+      </>
+    );
+  };
+
+  const getSelectedStringInputFilters = () => {
+    const selectedValues = Object.keys(
+      (filterInputs.stringInputItem as StringInputItem) || {}
+    )
+      ?.map((y) => {
+        const inputs = filterInputs.stringInputItem
+          ? filterInputs.stringInputItem[y as never]
+          : '';
+        return inputs.length > 0;
+      })
+      ?.filter((x) => x !== false);
+    return selectedValues;
+  };
+
+  const getSelectedCalendarInputFilters = () => {
+    const selectedValues = Object.keys(
+      (filterInputs.calendarInputItem as CalendarInputItem) || {}
+    )
+      ?.map((y) => {
+        const inputs = filterInputs.calendarInputItem
+          ? filterInputs.calendarInputItem[y as never]
+          : '';
+        return inputs.length > 0;
+      })
+      ?.filter((x) => x !== false);
+    return selectedValues;
+  };
+
+  const canDisplayView = () => {
+    let appliedListInputItems = [];
+    let appliedStringInputItems = [];
+    let appliedCalendarInputItems = [];
+    Object.keys(filterInputs).forEach((input) => {
+      if (
+        filterInputs.listInputItem &&
+        isListInputItem(filterInputs[input as never])
+      ) {
+        appliedListInputItems = getSelectedListItemFilters();
+      }
+      if (
+        filterInputs.listInputItem &&
+        isStringInputItem(filterInputs[input as never])
+      ) {
+        appliedStringInputItems = getSelectedStringInputFilters();
+      }
+      if (
+        filterInputs.calendarInputItem &&
+        isCalendarInputItem(filterInputs[input as never])
+      ) {
+        appliedCalendarInputItems = getSelectedCalendarInputFilters();
+      }
+    });
+    const showFilters =
+      appliedListInputItems?.length > 0 ||
+      appliedStringInputItems.length > 0 ||
+      appliedCalendarInputItems.length > 0;
+    return showFilters;
+  };
+
+  const FilterOptions = (
+    filterInputs:
+      | ArithmeticOperatorInputItem
+      | ListInputItem
+      | StringInputItem
+      | BooleanInputItem
+      | CalendarInputItem
+  ) => {
+    if (filterInputs && isListInputItem(filterInputs)) {
+      return getPopFilter(filterInputs);
+    }
+    return null;
+  };
+
+  const FilterOptions3 = (appliedFilterData: any) => {
+    return (
+      <>
+        {Object.entries(appliedFilterData).map(([key, selectedIds]) => (
+          <Popup
+            key={key}
+            trigger={
+              <View style={styles.filterContainer}>
+                <View
+                  style={[
+                    styles.circle,
+                    {
+                      backgroundColor: theme.enableEdit
+                        ? colors.white.color
+                        : '#6BBE4D',
+                    },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.regularText,
+                      {
+                        color: theme.primary,
+                        ...theme.fontConfig.regular,
+                      },
+                    ]}
+                  >
+                    {selectedIds.length}
+                  </Text>
+                </View>
+                <Text
+                  style={[
+                    styles.regularText,
+                    {
+                      color: theme.text.primary,
+                      ...theme.fontConfig.regular,
+                    },
+                  ]}
+                >
+                  {key}
+                </Text>
+                <View style={{ paddingTop: 1, marginHorizontal: 3 }}>
+                  <Icon
+                    type="font-awesome"
+                    name={
+                      dropDown?.id === key && dropDown.isOpen
+                        ? 'caret-up'
+                        : 'caret-down'
+                    }
+                    color={theme.enableEdit ? '#cfcdcc' : '#9295A5'}
+                    size={18}
+                  />
+                </View>
+                <div>
+                  <TouchableOpacity
+                    style={[
+                      styles.circle,
+                      {
+                        backgroundColor: '#9295A5',
+                      },
+                    ]}
+                  >
+                    <Icon
+                      type="entypo"
+                      name="cross"
+                      onPress={() => {
+                        handleItemCancellation(key);
+                      }}
+                      size={15}
+                      color={colors.white.color}
+                    />
+                  </TouchableOpacity>
+                </div>
+              </View>
+            }
+            on={'click'}
+            position={'bottom center'}
+            onOpen={() => setDropdown({ isOpen: true, id: key })}
+            onClose={() => setDropdown({ isOpen: false, id: key })}
+          >
+            {selectedIds?.length > 0 ? (
+              selectedIds?.map((id) => (
+                <View
+                  key={id}
+                  style={[
+                    styles.filterContainer,
+                    {
+                      backgroundColor: theme.enableEdit
+                        ? theme.secondary
+                        : theme.primary,
+                      paddingHorizontal: 5,
+                      width: '100%',
+                    },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.regularText,
+                      {
+                        color: theme.text.primary,
+                        ...theme.fontConfig.regular,
+                      },
+                    ]}
+                  >
+                    {id}
+                  </Text>
+                  <div>
+                    <TouchableOpacity
+                      style={[
+                        styles.circle,
+                        {
+                          backgroundColor: '#9295A5',
+                        },
+                      ]}
+                    >
+                      <Icon
+                        type="entypo"
+                        name="cross"
+                        onPress={() => {
+                          handleItemCancellation(key, id);
+                        }}
+                        size={15}
+                        color={colors.white.color}
+                      />
+                    </TouchableOpacity>
+                  </div>
+                </View>
+              ))
+            ) : (
+              <View style={styles.filterContainer}>
+                <Text
+                  style={[
+                    styles.regularText,
+                    {
+                      color: theme.text.primary,
+                      ...theme.fontConfig.regular,
+                    },
+                  ]}
+                >
+                  No items selected
+                </Text>
+              </View>
+            )}
+          </Popup>
+        ))}
+      </>
+    );
+  };
+
+  const currentScreenShiftKey =
+    location && location.pathname in routeSiftMap
+      ? getSiftKey(location.pathname)
+      : undefined;
+
+  const appliedFilterValuesForCurrentScreen = useAppSelector(
+    currentScreenShiftKey
+      ? getAppliedFiltersByScreen(currentScreenShiftKey)
+      : () => false
+  );
+  const isFilterAppliedForCurrentScreen = React.useMemo(() => {
+    if (!appliedFilterValuesForCurrentScreen) return false;
+
+    return Object.values(appliedFilterValuesForCurrentScreen).some((value) => {
+      if (Array.isArray(value)) {
+        return value.length > 0;
+      }
+      if (typeof value === 'string') {
+        return value.trim() !== '';
+      }
+      return value != null && value !== undefined;
+    });
+  }, [appliedFilterValuesForCurrentScreen]);
+  console.log(
+    isFilterAppliedForCurrentScreen,
+    currentScreenShiftKey,
+    'isFilterAppliedForCurrentScreen'
+  );
+
+  return isFilterAppliedForCurrentScreen ? (
+    <>
+      <View
+        style={{
+          height: 1,
+          backgroundColor: theme.enableEdit
+            ? 'transparent'
+            : theme.filter.divider,
+        }}
+      />
+      <View
+        style={[
+          styles.container,
+          {
+            zIndex: 0,
+            marginHorizontal: 16,
+            backgroundColor: theme.enableEdit
+              ? theme.header.primary
+              : theme.primary,
+          },
+        ]}
+      >
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '8px',
+          }}
+        >
+          <span
+            style={{
+              ...theme.fontConfig.bold,
+              fontSize: 12,
+              whiteSpace: 'nowrap',
+            }}
+          >
+            Applied Filters
+          </span>
+
+          {FilterOptions3(appliedFilterValuesForCurrentScreen)}
+
+          <TouchableOpacity
+            onPress={() => dispatch(clearAppliedFilter())}
+            style={{}}
+          >
+            <Text
+              style={{
+                color: theme.enableEdit ? colors.white.color : '#6BBE4D',
+                fontSize: 12,
+                fontFamily: theme.fontConfig.semiBold.fontFamily,
+              }}
+            >
+              Clear All Filters
+            </Text>
+          </TouchableOpacity>
+        </div>
+        {extraJSXElements?.left && extraJSXElements.left.map((item) => item)}
+      </View>
+    </>
+  ) : null;
+};
+
+const styles = StyleSheet.create({
+  container: {
+    justifyContent: 'space-between',
+    flexDirection: 'row',
+    alignItems: 'center',
+    height: 44,
+    zIndex: -1,
+  },
+  regularText: {
+    fontSize: 12,
+    fontFamily: 'Fira Sans',
+    lineHeight: 20,
+  },
+  filterContainer: {
+    borderColor: '#DFE0E0',
+    height: 30,
+    marginHorizontal: 5,
+    paddingTop: 4,
+    flexDirection: 'row',
+    alignContent: 'center',
+    justifyContent: 'space-between',
+    borderWidth: 1,
+    borderRadius: 5,
+    marginLeft: '1.3%',
+  },
+  circle: {
+    marginHorizontal: 5,
+    height: 20,
+    width: 20,
+    borderRadius: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+});
+
+function isListInputItem(
+  value:
+    | ArithmeticOperatorInputItem
+    | ListInputItem
+    | StringInputItem
+    | BooleanInputItem
+    | CalendarInputItem
+): value is ListInputItem {
+  return (
+    !_.isEmpty(value) &&
+    (value as ListInputItem) !== undefined &&
+    !Object.keys(value).includes('searchTerm')
+  );
+}
+function isBooleanInputItem(
+  value:
+    | ArithmeticOperatorInputItem
+    | ListInputItem
+    | StringInputItem
+    | BooleanInputItem
+    | CalendarInputItem
+): value is BooleanInputItem {
+  return !_.isEmpty(value) && (value as BooleanInputItem) !== undefined;
+}
+
+function isArithmeticOperatorInputItem(
+  value:
+    | ArithmeticOperatorInputItem
+    | ListInputItem
+    | StringInputItem
+    | BooleanInputItem
+    | CalendarInputItem
+): value is ArithmeticOperatorInputItem {
+  return (
+    !_.isEmpty(value) && (value as ArithmeticOperatorInputItem) !== undefined
+  );
+}
+
+function isStringInputItem(
+  value:
+    | ArithmeticOperatorInputItem
+    | ListInputItem
+    | StringInputItem
+    | BooleanInputItem
+    | CalendarInputItem
+): value is StringInputItem {
+  return !_.isEmpty(value) && (value as StringInputItem) !== undefined;
+}
+
+function isCalendarInputItem(
+  value:
+    | ArithmeticOperatorInputItem
+    | ListInputItem
+    | StringInputItem
+    | BooleanInputItem
+    | CalendarInputItem
+): value is CalendarInputItem {
+  return !_.isEmpty(value) && (value as CalendarInputItem) !== undefined;
+}
