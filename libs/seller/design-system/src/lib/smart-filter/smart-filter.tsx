@@ -1,6 +1,17 @@
 import React, { useEffect, useRef, useState, useContext } from 'react';
+import Icon from 'react-native-easy-icon';
+import {
+  FlatList,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import Popup from 'reactjs-popup';
-import _ from 'lodash';
+import _, { isEmpty } from 'lodash';
 import {
   getWorkspaceId,
   useAppSelector,
@@ -8,11 +19,17 @@ import {
   addBooleanInputItem,
   addStringInputItems,
   getFilters,
+  updateBooleanInputItem,
+  // updateSearchListInputItem,
   updateListInputItem,
   updateStringInputItems,
+  updateAppliedFilters,
   addOperationInputItem,
+  updateOperationInputItem,
   addListInputItems,
   getPrincipalWorkspaceDetails,
+  clearAppliedFilter,
+  getAppliedFilters,
   useLazyGetAllStatesQuery,
   useLazyCollectionListQuery,
   ListInputItemOptions,
@@ -22,13 +39,22 @@ import {
   ArithmeticOperatorInputOptions,
   SiftScreenEnum,
   getSiftByScreen,
+  updateAppliedFiltersByScreen,
 } from '@zonofi/seller-rtk-store';
-import { CustomSvg, ThemeContext, textInputValidate } from '@zonofi/shared';
+import { Picker } from '@react-native-picker/picker';
+import {
+  CustomSvg,
+  Environment,
+  ThemeContext,
+  colors,
+  textInputValidate,
+} from '@zonofi/shared';
 import { SmartFilterAccordion } from '../smart-filter-accordian/smart-filter-accordian';
+import { Button } from '../button/button';
+import { SmartFilterSearchBar } from '../smart-filter-search-bar/smart-filter-search-bar';
 import { SmartFilterCheckListItem } from '../smart-filter-check-list-item/smart-filter-check-list-item';
 import { Z_SVGS } from '../assets';
-import { Button, OutlinedInput } from '@mui/material';
-import './smart-filter.scss';
+import { getConfigValue } from '@zonofi/common';
 
 interface SmartFilterProps {
   listInputItemOptions?: ListInputItemOptions[];
@@ -68,9 +94,16 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [listKey, setListKey] = useState(1);
-  const filtersToRenderFromSift = useAppSelector(
-    getSiftByScreen(SiftScreenType)
-  );
+  const optionOnlyKeyList = ['Scheme Status', 'Scheme Type', 'By Alphabets'];
+  const optionNumOfColumnKeyList = ['By Alphabets'];
+  const scrollViewRef = useRef() as any;
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
+  const appliedFilters = useAppSelector(getAppliedFilters);
+
+  let filtersToRenderFromSift: any;
+  if (SiftScreenType) {
+    filtersToRenderFromSift = useAppSelector(getSiftByScreen(SiftScreenType));
+  }
 
   const importSource = [
     {
@@ -85,6 +118,22 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
       selected: false,
       eitherOr: true,
     },
+    ...(isPharmConnect
+      ? [
+          {
+            id: 'e-mail',
+            value: 'Email Order',
+            selected: false,
+            eitherOr: true,
+          },
+          {
+            id: 'dt-erp',
+            value: 'DT-ERP Order',
+            selected: false,
+            eitherOr: true,
+          },
+        ]
+      : []),
   ];
 
   useEffect(() => {
@@ -694,27 +743,55 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
 
   const storeFilterInputs = useAppSelector(getFilters);
 
+  const getBooleanInputItem = () => {
+    return booleanInputItemOptions?.map((key) => {
+      const inputitem = storeFilterInputs?.booleanInputItem?.[key];
+      return (
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+          }}
+        >
+          <Text style={styles.paymentIncludeText}>{`${key}`}</Text>
+          <Switch
+            trackColor={{ false: '#767577', true: '#007AB2' }}
+            thumbColor={'#fff'}
+            onValueChange={(value) => {
+              dispatch(
+                updateBooleanInputItem({
+                  key: key,
+                  value: value,
+                })
+              );
+            }}
+            value={inputitem}
+          />
+        </View>
+      );
+    });
+  };
+
   const getListInputItem = () => {
-    let filterInputs: [string, any][];
     if (SiftScreenType && filtersToRenderFromSift) {
-      filterInputs = Object.entries(filtersToRenderFromSift);
-    } else {
-      filterInputs = Object.entries(storeFilterInputs?.listInputItem || {});
-    }
-    return (
-      filterInputs?.map(([key, input]) => {
-        const inputitem = input as any[];
+      return Object?.keys(filtersToRenderFromSift)?.map((key) => {
+        const filterArr = filtersToRenderFromSift?.[key];
+
         return {
-          title: key?.includes('_') ? key.split('_')[1] : key,
+          title: key,
           type: 'listinput',
-          contents: (
-            <div className="list-container">
-              {inputitem.map((item) => (
+          contents: !isEmpty(filterArr) ? (
+            <FlatList
+              data={filterArr}
+              extraData={filterArr}
+              numColumns={optionNumOfColumnKeyList?.includes(key) ? 4 : 2}
+              renderItem={({ item }) => (
                 <SmartFilterCheckListItem
                   key={listKey}
                   eitherOr={item?.eitherOr || false}
                   setSelectedValue={(id, value, isSelected) => {
-                    const newValue = inputitem?.map((item: any) => {
+                    const newValue = filterArr?.map((item: any) => {
                       return item?.eitherOr
                         ? {
                             ...item,
@@ -737,10 +814,97 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                     );
                   }}
                   listItem={item}
+                  containerStyle={{
+                    flex: 1,
+                  }}
                 />
-              ))}
-            </div>
-          ),
+              )}
+            />
+          ) : null,
+        };
+      });
+    }
+    return (
+      listInputItemOptions?.map((key) => {
+        const inputitem = storeFilterInputs?.listInputItem?.[key] || [];
+        const searchInputItem = [];
+        // storeFilterInputs?.searchInputItem?.listInputItem?.[key] ||[];
+        const searchTerm = '';
+        // storeFilterInputs?.searchInputItem?.searchTerm;
+
+        return {
+          title: key?.includes('_') ? key.split('_')[1] : key,
+          type: 'listinput',
+          contents:
+            !_.isEmpty(searchInputItem) || !_.isEmpty(inputitem) ? (
+              <>
+                {/* {!optionOnlyKeyList.includes(key) && inputitem?.length > 5 && (
+                  <SmartFilterSearchBar
+                    placeholder={`Search ${key} Name`}
+                    defaultValue={
+                      searchInputItem && searchInputItem?.length > 0
+                        ? searchTerm
+                        : ''
+                    }
+                    containerStyles={{ width: '100%' }}
+                    setSearchTerm={(value) => {
+                      dispatch(
+                        updateSearchListInputItem({
+                          searchTerm: value,
+                          value: inputitem?.filter((x: { value: string }) =>
+                            x?.value
+                              ?.toLowerCase()
+                              ?.includes(value?.toLowerCase())
+                          ),
+                          key: key,
+                        })
+                      );
+                    }}
+                  />
+                )} */}
+                <FlatList
+                  data={inputitem}
+                  // horizontal={true}
+                  extraData={inputitem}
+                  numColumns={optionNumOfColumnKeyList?.includes(key) ? 4 : 2}
+                  // style={styles.listStyle}
+                  renderItem={({ item }) => (
+                    <SmartFilterCheckListItem
+                      key={listKey}
+                      eitherOr={item?.eitherOr || false}
+                      setSelectedValue={(id, value, isSelected) => {
+                        const newValue = inputitem?.map((item: any) => {
+                          return item?.eitherOr
+                            ? {
+                                ...item,
+                                selected:
+                                  item.id === id ? !item.selected : false,
+                              }
+                            : {
+                                ...item,
+                                selected:
+                                  item.id === id ? isSelected : item.selected,
+                              };
+                        });
+                        if (item.eitherOr) {
+                          setListKey(Math.random());
+                        }
+                        dispatch(
+                          updateListInputItem({
+                            value: newValue,
+                            key: key,
+                          })
+                        );
+                      }}
+                      listItem={item}
+                      containerStyle={{
+                        flex: 1,
+                      }}
+                    />
+                  )}
+                />
+              </>
+            ) : null,
         };
       }) || []
     );
@@ -753,29 +917,98 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
           title: key,
           type: 'stringinput',
           contents: (
-            <OutlinedInput
-              id={`${key}-string-filter`}
-              sx={{
-                ...theme.fontConfig.regular,
-                color: theme.text.primary,
-                fontSize: '12px',
-                padding: '10px',
-                margin: '5px 0',
-                '& .MuiOutlinedInput-input': { padding: 0 },
-              }}
-              fullWidth
-              value={storeFilterInputs.stringInputItem?.[key] ?? ''}
-              onChange={(event) => {
-                const text = event.target.value;
-                if (textInputValidate(text).success) {
+            <View
+              style={[
+                styles.inputBox,
+                {
+                  borderColor: theme.enableEdit ? '#3e414a' : '#cdd7fa',
+                  width: '100%',
+                },
+              ]}
+            >
+              <TextInput
+                value={storeFilterInputs.stringInputItem?.[key] ?? ''}
+                onChangeText={(text) => {
+                  if (textInputValidate(text).success) {
+                    dispatch(
+                      updateStringInputItems({
+                        key: key,
+                        value: text,
+                      })
+                    );
+                  }
+                }}
+                style={[
+                  styles.lightText,
+                  { color: theme.text.primary, width: '100%' },
+                ]}
+              />
+            </View>
+          ),
+        };
+      }) || []
+    );
+  };
+
+  const getArithmaticInputItem = () => {
+    return (
+      arithmeticInputItemOptions?.map((key) => {
+        const inputitem = storeFilterInputs?.arithmeticOperatorInputItem?.[key];
+        return {
+          title: key,
+          type: 'arithmaticinput',
+          contents: (
+            <>
+              <Picker
+                selectedValue={inputitem?.operator}
+                onValueChange={(itemValue: Operator) => {
                   dispatch(
-                    updateStringInputItems({
+                    updateOperationInputItem({
                       key: key,
-                      value: text,
+                      value: inputitem?.value || 0,
+                      operator: itemValue,
                     })
                   );
-                }
-              }}
+                }}
+                mode="dropdown"
+                style={styles.dropDownStyle}
+              >
+                <Picker.Item label="less than" value={'lt'} />
+                <Picker.Item label="equal to" value={'eq'} />
+                <Picker.Item label="greater than" value={'gt'} />
+              </Picker>
+              <View
+                style={[
+                  styles.inputBox,
+                  { backgroundColor: theme.filter.input },
+                ]}
+              >
+                <Text style={styles.lightText}>{`₹ `}</Text>
+                <TextInput
+                  value={inputitem?.value?.toString()}
+                  onChangeText={(text) => {
+                    if (textInputValidate(text).success) {
+                      const value = parseFloat(text.replace(/[^0-9.]+/g, ''));
+                      dispatch(
+                        updateOperationInputItem({
+                          key: key,
+                          value: value,
+                          operator: inputitem?.operator,
+                        })
+                      );
+                    }
+                  }}
+                  style={styles.lightText}
+                />
+              </View>
+            </>
+          ),
+          icon: (
+            <Icon
+              type="material-community"
+              name={'progress-clock'}
+              size={20}
+              style={{ paddingHorizontal: 5 }}
             />
           ),
         };
@@ -788,37 +1021,40 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
     const listArray = getListInputItem()?.filter(
       (item) => !_.isNull(item?.contents)
     );
-    return [...stringArray, ...listArray].length > 0
-      ? [...stringArray, ...listArray]
+    const operationArray = getArithmaticInputItem();
+    return [...stringArray, ...listArray, ...operationArray].length > 0
+      ? [...stringArray, ...listArray, ...operationArray]
       : [];
   };
 
   const ref = useRef() as any;
 
   return (
-    <div>
+    <TouchableOpacity activeOpacity={1}>
       <Popup
         ref={ref}
         trigger={
-          <div
-            className="filter-button"
-            style={
+          <View
+            style={[
+              styles.filterButton,
               highlight
                 ? theme.filterButton.selected
                 : baseColor
                 ? { backgroundColor: baseColor, borderColor: baseColor }
-                : theme.filterButton.unselected
-            }
+                : theme.filterButton.unselected,
+            ]}
           >
-            <CustomSvg
-              svg={Z_SVGS.FilterNew}
-              height={iconSize}
-              width={iconSize}
-              colors={{
-                fill: highlight ? theme.filter.highlight : theme.filter.text,
-              }}
-            />
-          </div>
+            {icon ?? (
+              <CustomSvg
+                svg={Z_SVGS.FilterNew}
+                height={iconSize}
+                width={iconSize}
+                colors={{
+                  fill: highlight ? theme.filter.highlight : theme.filter.text,
+                }}
+              />
+            )}
+          </View>
         }
         on={['click']}
         position={['bottom left', 'bottom right']}
@@ -840,45 +1076,174 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
           boxShadow: '0px 2px 4px #00000014',
         }}
       >
-        <div className="filter-container">
-          <div className="header-row">
-            <span
-              className="title"
-              style={{ ...theme.fontConfig.bold, color: theme.text.primary }}
+        <View
+          style={[
+            styles.container,
+            {
+              backgroundColor: theme.enableEdit
+                ? 'rgb(52, 53, 62)'
+                : theme.primary,
+              borderColor: theme.enableEdit ? 'transparent' : '#C9CCD680',
+            },
+          ]}
+        >
+          {!_.isEmpty(storeFilterInputs?.booleanInputItem) &&
+            getBooleanInputItem()}
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              paddingHorizontal: 8,
+            }}
+          >
+            <Text
+              style={[
+                styles.semiBoldText,
+                {
+                  fontSize: 14,
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.bold.fontFamily,
+                },
+              ]}
             >
               FILTERS
-            </span>
-            <span
-              style={{ ...theme.fontConfig.bold, color: theme.filter.tick }}
-            >
-              Clear Filter
-            </span>
-          </div>
-          <div className="scrollable-container">
-            <SmartFilterAccordion list={accordionList()} />
-          </div>
-          <div className="apply-filter-container">
-            <Button
-              variant="contained"
-              sx={{
-                background:
-                  'linear-gradient(45deg, rgb(52, 167, 232), rgb(119, 196, 240))',
-                color: 'white',
-                borderRadius: '4px',
-                '&:hover': {
-                  background:
-                    'linear-gradient(45deg, rgb(52, 167, 232), rgb(119, 196, 240))',
-                  opacity: 0.9,
-                },
-                textTransform: 'capitalize',
-                ...theme.fontConfig.semiBold,
+            </Text>
+            <TouchableOpacity
+              disabled={Object.keys(appliedFilters)?.length === 0}
+              onPress={() => {
+                dispatch(clearAppliedFilter());
+                ref?.current?.close();
               }}
             >
-              Apply Filter
-            </Button>
-          </div>
-        </div>
+              <Text
+                style={{
+                  fontSize: 14,
+                  fontFamily: theme.fontConfig.bold.fontFamily,
+                  color:
+                    Object.keys(appliedFilters)?.length > 0
+                      ? theme.filter.tick
+                      : theme.addToCart.backGround,
+                }}
+              >
+                Clear Filter
+              </Text>
+            </TouchableOpacity>
+          </View>
+          <ScrollView
+            ref={scrollViewRef}
+            showsVerticalScrollIndicator={true}
+            style={{
+              height: 'auto',
+              maxHeight: 450,
+              paddingTop: 10,
+              flexDirection: 'column',
+            }}
+          >
+            <SmartFilterAccordion list={accordionList()} />
+          </ScrollView>
+          <View
+            style={{
+              paddingHorizontal: 8,
+              paddingTop: 15,
+              justifyContent: 'center',
+            }}
+          >
+            <Button
+              variant="gradient"
+              gradientColors={Object.values(theme.gradientButton)}
+              text={'Apply Filter'}
+              style={styles.button}
+              textStyle={[
+                styles.buttonText,
+                {
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                },
+              ]}
+              onPress={() => {
+                dispatch(updateAppliedFilters());
+                if (SiftScreenType) {
+                  dispatch(
+                    updateAppliedFiltersByScreen({ screen: SiftScreenType })
+                  );
+                }
+                ref?.current?.close();
+              }}
+            />
+          </View>
+        </View>
       </Popup>
-    </div>
+    </TouchableOpacity>
   );
 };
+
+const styles = StyleSheet.create({
+  filterButton: {
+    borderRadius: 6,
+    borderWidth: 1,
+  },
+  lightText: {
+    fontSize: 12,
+    fontFamily: 'Fira Sans',
+  },
+  lightTextGrey: {
+    fontSize: 12,
+    fontFamily: 'Fira Sans',
+    color: colors.manatee.color,
+  },
+  container: {
+    borderRadius: 6,
+    borderWidth: 1,
+    width: 400,
+    borderStyle: 'solid',
+    shadowColor: '#0000000A',
+    shadowOffset: { width: 0, height: 0 },
+    shadowRadius: 20,
+    padding: 10,
+    paddingBottom: 12,
+  },
+  semiBoldText: {
+    fontSize: 12,
+    fontWeight: '600',
+    letterSpacing: 1,
+  },
+  paymentIncludeText: {
+    fontSize: 12,
+    fontFamily: 'Fira Sans',
+    color: colors.manatee.color,
+    fontWeight: '300',
+    paddingTop: 10,
+    paddingBottom: 10,
+  },
+  inputBox: {
+    borderColor: '#ECF2F7',
+    width: '50%',
+    borderRadius: 4,
+    borderWidth: 0.5,
+    padding: 10,
+    marginBottom: 10,
+    flexDirection: 'row',
+  },
+  dropDownStyle: {
+    backgroundColor: '#373941',
+    borderRadius: 4,
+    padding: 10,
+    marginBottom: 10,
+    color: colors.white.color,
+  },
+  listStyle: {
+    maxHeight: 125,
+    flexWrap: 'wrap',
+  },
+  button: {
+    height: 35,
+    borderRadius: 4,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  buttonText: {
+    color: '#fff',
+    fontSize: 14,
+  },
+});
