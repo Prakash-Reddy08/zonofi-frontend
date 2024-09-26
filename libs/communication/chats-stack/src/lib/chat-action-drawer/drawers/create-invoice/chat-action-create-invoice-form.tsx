@@ -3,8 +3,10 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import dayjs from 'dayjs';
-import InvoiceDispatchDetails from '../create-dispatch-note/components/invoice-dipatch-note-form';
+
+import InvoiceDipatchNoteForm from '../create-dispatch-note/components/invoice-dipatch-note-form';
 import getString from '../create-dispatch-note/components/getString';
+import { threadUploadInvoiceintitalProps } from './chat-action-create-invoice-drawer';
 
 import {
   LoadingSpinner,
@@ -83,6 +85,7 @@ const fileOption = [
 ];
 
 export const ChatActionCreateInvoiceForm: React.FC<{
+  setInvoiceDetails: any;
   activeSelectOption: any;
   setDispatchNoteData: any;
   dispatchNoteData: any;
@@ -124,10 +127,10 @@ export const ChatActionCreateInvoiceForm: React.FC<{
   isInvoiceGettingParsed: boolean;
   setActiveSelectionOption: any;
 }> = ({
+  setInvoiceDetails,
   activeSelectOption,
   setDispatchNoteData,
   dispatchNoteData,
-
   setActiveSelectionOption,
   invoiceDetails,
   onChange,
@@ -327,7 +330,6 @@ export const ChatActionCreateInvoiceForm: React.FC<{
         flexDirection: 'column',
         alignItems: 'stretch',
         overflow: 'auto',
-        
       }}
     >
       <div
@@ -336,8 +338,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
           border: '1px solid #DCDFE4',
           boxShadow: '0px 0px 4px #0000001A',
           padding: 12,
-          backgroundColor:'white',
-        
+          backgroundColor: 'white',
 
           //   boxShadow: '0px 0px 4px #0000001A';
           //   border: '1px solid #DCDFE4';
@@ -444,7 +445,8 @@ export const ChatActionCreateInvoiceForm: React.FC<{
               handleRemoveFile: handleRemoveFile,
               isFileLoading: isFileLoading,
               activeSelectOption: activeSelectOption,
-              setDispatchNoteData:setDispatchNoteData
+              setDispatchNoteData: setDispatchNoteData,
+              setInvoiceDetails: setInvoiceDetails,
             })}
           </div>
 
@@ -793,7 +795,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
                   })}
                   <DatePicker
                     // label={'Invoice Date'}
-                    
+
                     value={
                       invoiceDetails?.invoiceDate
                         ? dayjs(invoiceDetails?.invoiceDate)
@@ -871,7 +873,6 @@ export const ChatActionCreateInvoiceForm: React.FC<{
                           fontSize: 13,
                         },
                         '& .MuiOutlinedInput-root': {
-                        
                           height: 42,
                           padding: '6px',
                           fontSize: 14,
@@ -940,11 +941,12 @@ export const ChatActionCreateInvoiceForm: React.FC<{
         />
       </div> */}
       <div style={{ marginTop: 16 }}>
-        <InvoiceDispatchDetails
+        <InvoiceDipatchNoteForm
           invoiceDetails={invoiceDetails}
           dispatchNoteData={dispatchNoteData}
           onChange={onChangeEvent}
           actionStatus={false}
+          errorInput={errorInput}
         />
       </div>
     </div>
@@ -957,14 +959,16 @@ const MediaPreview = ({
   handleRemoveFile,
   isFileLoading,
   activeSelectOption,
-  setDispatchNoteData
+  setDispatchNoteData,
+  setInvoiceDetails,
 }: {
   files: FileUploadOutput[];
   theme: any;
   handleRemoveFile: (index: number) => any;
   isFileLoading: boolean;
   activeSelectOption: string;
-  setDispatchNoteData:any
+  setDispatchNoteData: any;
+  setInvoiceDetails: any;
 }) => {
   return files?.map((file, index) => {
     return (
@@ -982,8 +986,9 @@ const MediaPreview = ({
         <COMMS_SVGS.XCircleIcon
           className="invoice-media-remove"
           onClick={() => {
-            handleRemoveFile(index)
-            setDispatchNoteData(dispatchNoteInitialState)
+            handleRemoveFile(index);
+            setDispatchNoteData(dispatchNoteInitialState);
+            setInvoiceDetails(threadUploadInvoiceintitalProps)
           }}
         />
         {file?.file?.type.startsWith('image') ? (

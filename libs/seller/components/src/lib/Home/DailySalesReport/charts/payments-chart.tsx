@@ -77,7 +77,13 @@ export const PaymentsChart: React.FC<{
   }, [startDate, endDate]);
 
   return (
-    <HomeCard title="Payments"  >
+    <HomeCard
+      title="Payments"
+      headerBtnText="View Full Report"
+      onClickTitleBtn={() => {
+        navigate('/admin/payment-reports');
+      }}
+    >
       {fetchDailyPaymentsResponse?.isLoading ? (
         <div className="daily-sales-skeleton-loader">
           <ChartSkeleton />

@@ -911,10 +911,7 @@ export interface CustomerAssignedDetail {
   DueAmount: number;
   DueDate: string | null;
   profile: string | null;
-  physicalAddress: {
-    address1: string;
-    address2: string;
-  };
+  physicalAddress: PhysicalAddress;
   cityName: string;
   isActive: boolean;
   latestOrderDate: string | null;
@@ -922,6 +919,13 @@ export interface CustomerAssignedDetail {
   phone: string;
   companyName: string;
 }
+
+export interface CheckinCustomer {
+  id: string;
+  name: string;
+  physicalAddress: PhysicalAddress;
+}
+
 export interface AllCustomersAssignedParams {
   workspaceId: string;
   teamMemberId: string;
@@ -1017,4 +1021,9 @@ export interface CfaData {
   id: number;
   supplierName?: string;
   divisionData?: DivisionItem[];
+}
+
+interface PhysicalAddress {
+  address1: string;
+  address2: string;
 }

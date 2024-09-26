@@ -167,7 +167,7 @@ export const ReportList: React.FC<ReportListProps> = ({
       orderValue:
         typeof item?.totalValue === 'string' || item?.orderValue === 'string'
           ? getFormattedAmount(
-              Number(item?.orderValue ?? item?.totalValue) / 1000
+              Number(item?.orderValue ?? item?.totalValue) / 100
             )
           : (item?.orderValue || item?.totalValue) ?? '-',
       invoices: item?.totalInvoices ?? '-',
@@ -254,9 +254,9 @@ export const ReportList: React.FC<ReportListProps> = ({
         : '-',
       invoiceNumber: item?.docNumber ?? item?.invoiceNumber ?? '-',
       status:
-        item?.status && !_.isEmpty(item?.status) ? (
-          <InvoiceStatusTags invoiceStatus={item?.status} />
-        ) : _.isEmpty(item?.status) ? (
+        item?.invoicestatus && !_.isEmpty(item?.invoicestatus) ? (
+          <InvoiceStatusTags invoiceStatus={item?.invoicestatus} />
+        ) : _.isEmpty(item?.invoicestatus) ? (
           ''
         ) : (
           '-'
@@ -290,8 +290,11 @@ export const ReportList: React.FC<ReportListProps> = ({
           : item?.checkInDate ?? '-',
       paymentCollectedValue: item?.paymentCollectedValue ?? '-',
       trasactionDate:
-        item?.transactionDate && !_.isEmpty(item?.transactionDate)
-          ? moment(item?.transactionDate).format('Do MMM, YYYY')
+        (item?.transactionDate || item?.paymentDate) &&
+        (!_.isEmpty(item?.transactionDate) || !_.isEmpty(item?.paymentDate))
+          ? moment(item?.transactionDate ?? item?.paymentDate).format(
+              'Do MMM, YYYY'
+            )
           : '',
       referenceNumber:
         typeof item?.referenceNumber === 'string' ? (
