@@ -46,22 +46,28 @@ const SelectInvoice = (props: SelecteOrderProps) => {
     onOpenDropDown,
   } = props;
   const { theme } = React.useContext(ThemeContext);
-  const [selectedOption, setSelectedOption] = useState<string[]>([]);
+  const [selectedOption, setSelectedOption] = useState<string[]>(value);
   const [selectedIds, setSelectedIds] = React.useState<string[]>(value);
 
   const handleChange = (event: SelectChangeEvent<typeof selectedIds>) => {
     const {
       target: { value },
     } = event;
-    onChange(typeof value === 'string' ? value.split(',') : value);
-    setSelectedIds(typeof value === 'string' ? value.split(',') : value);
+
+    //@ts-ignore
+    if (selectedIds.includes(value)) {
+      setSelectedOption([]);
+      onChange([]);
+    } else {
+      onChange(typeof value === 'string' ? value.split(',') : value);
+      setSelectedIds(typeof value === 'string' ? value.split(',') : value);
+    }
   };
 
   useEffect(() => {
     const option = optionList
       .filter((item) => selectedIds.includes(item.id))
       .map((key) => key.name || 'NA');
-    console.log('🚀 ~ handleChange ~ option:', option);
     setSelectedOption(option);
   }, [selectedIds]);
 
@@ -79,7 +85,7 @@ const SelectInvoice = (props: SelecteOrderProps) => {
   return (
     <FormControl size="small" hiddenLabel>
       <Select
-        multiple
+        multiple={false}
         displayEmpty
         size="small"
         value={selectedIds}
@@ -149,7 +155,7 @@ const SelectInvoice = (props: SelecteOrderProps) => {
           optionList.map((item) => (
             <MenuItem key={item.id} value={item.id}>
               {getImageIcon(
-                selectedIds.includes(item.id)
+                selectedOption.includes(item.name)
                   ? SHARED_SVGS.CheckBoxZonoBlue
                   : SHARED_SVGS.UncheckedBox,
                 '0px',

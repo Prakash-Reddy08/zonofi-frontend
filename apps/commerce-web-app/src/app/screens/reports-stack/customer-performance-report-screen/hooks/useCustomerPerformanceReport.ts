@@ -1,6 +1,8 @@
 import {
+  CustomerByOrderValuee,
   EpochScreenType,
   SiftScreenEnum,
+  getAppliedFiltersByScreen,
   getConfigByTableKey,
   getEpochRangeWithScreen,
   getSearchKey,
@@ -22,6 +24,9 @@ export const useCustomerPerformanceReport = () => {
   const { theme } = useContext(ThemeContext);
   const { startDate, endDate } = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.REPORT)
+  );
+  const appliedSiftFilters = useAppSelector(
+    getAppliedFiltersByScreen(SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS)
   );
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchText = useAppSelector(getSearchKey);
@@ -65,13 +70,50 @@ export const useCustomerPerformanceReport = () => {
       startDate: moment(startDate).format('YYYY-MM-DD').toString(),
       endDate: moment(endDate).format('YYYY-MM-DD').toString(),
     };
-    fetchApi(payload);
+    const pincodes = appliedSiftFilters?.pincode;
+    const districts = appliedSiftFilters?.district;
+    const states = appliedSiftFilters?.state;
+
+    fetchApi({
+      ...payload,
+      filters: {
+        district: pincodes,
+        pinCode: districts,
+        state: states,
+      },
+    });
   };
+
+  const getReportSearchResults = (data: CustomerByOrderValuee) => {
+    const searchCardHeaderText = `${data?.companyName}`
+    const searchCardContentText = `Total Orders: ${
+      data?.totalOrders
+    } | Order Value: ${getFormattedAmount(
+      data?.totalValue ? Number(data?.totalValue) / 100 : 0
+    )} | No of Invoices: ${
+      data?.totalInvoices
+    } | Invoices Value : ${getFormattedAmount(
+      data?.totalInvoicesValue ? Number(data?.totalInvoicesValue) / 100 : 0
+    )} | Total Pending Invoices: ${
+      data?.totalPendingInvoices
+    } | Total Pending Invoices Value: ${getFormattedAmount(
+      data?.totalPendingInvoicesValue
+        ? Number(data?.totalPendingInvoicesValue) / 100
+        : 0
+    )} | Total Outstanding: ${getFormattedAmount(
+      data?.totalOutstandingAmount
+        ? Number(data?.totalOutstandingAmount) / 100
+        : 0
+    )}`
+    return {
+      searchCardHeaderText,
+      searchCardContentText
+    }
+  }
 
   const {
     showSearchedResults,
     showSearchCard,
-    renderSearchCard,
     pageNo,
     pageSize,
     onSelectPage,
@@ -92,7 +134,11 @@ export const useCustomerPerformanceReport = () => {
     toastMsg,
     handleKeyEnter,
     isSearchShow,
-  } = useReportCore({ fetchReport, initialSortValue: 'totalOrders' });
+  } = useReportCore({
+    fetchReport,
+    initialSortValue: 'totalOrders',
+    SiftScreenType: SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS,
+  });
 
   const reportData = {
     reportSearchData: customerPerformanceReportSearchAPIResponse?.data?.data,
@@ -111,16 +157,6 @@ export const useCustomerPerformanceReport = () => {
     return 0;
   };
   
-
-  const renderEmptyFooterItem = () => renderFooterContentItem(
-    {
-      title: '',
-      value: '',
-    },
-    theme,
-    false,
-    -30
-  )
 
   const summaryData = [
     {
@@ -201,9 +237,10 @@ export const useCustomerPerformanceReport = () => {
     isDataLoading: customerPerformanceReportAPIResponse?.isLoading,
   };
 
+
   const footerData = {
     isFooter: true,
-    customerName: renderEmptyFooterItem(),
+    customerName: '',
     totalValue: renderFooterContentItem(
       {
         title: 'Total Order Value',
@@ -229,7 +266,7 @@ export const useCustomerPerformanceReport = () => {
       false,
       -30
     ),
-    companyName: renderEmptyFooterItem(),
+    companyName: '',
     totalInvoices: renderFooterContentItem(
       {
         title: 'Total Invoices',
@@ -298,9 +335,9 @@ export const useCustomerPerformanceReport = () => {
       false,
       -30
     ),
-    state: renderEmptyFooterItem(),
-    district: renderEmptyFooterItem(),
-    pincode: renderEmptyFooterItem(),
+    state: '',
+    district: '',
+    pincode: '',
   };
 
   const tableData = reportsData?.length > 0 ? [...reportsData, footerData] : [];
@@ -343,11 +380,11 @@ export const useCustomerPerformanceReport = () => {
     setToastMsg,
     toastMsg,
     reportColumnConfig,
-    renderSearchCard,
     reportId,
     reportData,
     tableData,
     summaryData,
     isSearchShow,
+    getReportSearchResults
   };
 };

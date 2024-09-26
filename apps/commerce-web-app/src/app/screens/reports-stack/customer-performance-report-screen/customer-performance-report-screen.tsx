@@ -1,10 +1,12 @@
 import { SuccessModal } from '@zonofi/commerce-common';
 import {
+  AppliedSiftFilterView,
   AppliedSmartFilterView,
   CustomHeader,
   Toast,
 } from '@zonofi/seller-design-system';
 import {
+  CustomerByOrderValuee,
   EpochScreenType,
   SiftScreenEnum,
   dispatch,
@@ -22,6 +24,7 @@ import {
   EmptyReportScreen,
   ReportHeader,
   ReportList,
+  ReportSearchCard,
   ReportSummaryCard,
   ReportType,
   ReportsBaseLayout,
@@ -32,6 +35,7 @@ import {
 import React, { useContext } from 'react';
 import './customer-performance-report-screen.scss';
 import { useCustomerPerformanceReport } from './hooks/useCustomerPerformanceReport';
+import { useLocation } from 'react-router-dom';
 
 export const CustomerPerformanceReportScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -44,7 +48,6 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
     pageSize,
     onSelectPage,
     setPageNo,
-    renderSearchCard,
     handleKeyEnter,
     showSearchCard,
     isReportFetching,
@@ -66,8 +69,9 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
     summaryData,
     reportData,
     tableData,
+    getReportSearchResults
   } = useCustomerPerformanceReport();
-
+  const location = useLocation();
   return (
     <ReportsBaseLayout>
       <ReportHeader
@@ -86,7 +90,7 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
         <div className="customer-performance-report-custom-header">
           <CustomHeader
             left={[]}
-            right={['search', 'filter', 'scheduler', 'break', 'pagination']}
+            right={['filter', 'scheduler', 'break', 'pagination']}
             pagination={{
               startRecord: showSearchedResults
                 ? onEnterPagination?.startRecord
@@ -112,20 +116,22 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
               setSelectedSchedule(undefined);
               setViewSchedulersDrawerOpen(true);
             }}
-            search={{
-              renderSearchCard: renderSearchCard,
-              handleKeyEnter: handleKeyEnter,
-              showSearchCard: showSearchCard,
-              searchData: reportData?.reportSearchData ?? [],
-              isLoading: isReportFetching?.isSearchLoading,
-              onCancelSearch: () => dispatch(updateSearchKey('')),
-              placeholderText: 'Search by Customer Name',
-            }}
+            // search={{
+            //   renderSearchCard: renderSearchCard,
+            //   handleKeyEnter: handleKeyEnter,
+            //   showSearchCard: showSearchCard,
+            //   searchData: reportData?.reportSearchData ?? [],
+            //   isLoading: isReportFetching?.isSearchLoading,
+            //   onCancelSearch: () => dispatch(updateSearchKey('')),
+            //   placeholderText: 'Search by Customer Name',
+            // }}
             filter={{}}
             SiftScreenType={SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS}
           />
         </div>
-        <AppliedSmartFilterView
+        <AppliedSiftFilterView
+          location={location}
+          isSift={true}
           extraJSXElements={{
             left: [
               <div

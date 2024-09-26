@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import {
   EpochScreenType,
   Scheduler,
+  SiftScreenEnum,
+  getAppliedFiltersByScreen,
   getEpochRangeWithScreen,
   getSearchKey,
   useAppSelector,
@@ -24,14 +26,19 @@ interface ToastMsg {
 interface ReportCoreHookProps {
   fetchReport: (val: string) => void;
   initialSortValue: string;
+  SiftScreenType?: SiftScreenEnum;
 }
 
 export const useReportCore = ({
   fetchReport,
   initialSortValue,
+  SiftScreenType,
 }: ReportCoreHookProps) => {
   const { startDate, endDate } = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.REPORT)
+  );
+  const appliedSiftFilters = useAppSelector(
+    getAppliedFiltersByScreen(SiftScreenType)
   );
   const searchText = useAppSelector(getSearchKey);
   const [sortBy, setSortBy] = useState(initialSortValue);
@@ -63,9 +70,7 @@ export const useReportCore = ({
     setPageNo(1);
   };
 
-  const renderSearchCard = (item: any, searchKey: string) => {
-    return null;
-  };
+
 
   useEffect(() => {
     if (searchText && searchText?.length > 2) {
@@ -90,12 +95,20 @@ export const useReportCore = ({
 
   useEffect(() => {
     fetchReport('fetch');
-  }, [pageNo, pageSize, sortDirection, startDate, endDate]);
+  }, [
+    pageNo,
+    pageSize,
+    sortDirection,
+    startDate,
+    endDate,
+    JSON.stringify(appliedSiftFilters),
+  ]);
+
+  console.log('appliedSiftFilters: ', appliedSiftFilters);
 
   return {
     showSearchedResults,
     setShowSearchedResults,
-    renderSearchCard,
     pageNo,
     pageSize,
     onSelectPage,

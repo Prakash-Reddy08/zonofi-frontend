@@ -96,7 +96,7 @@ export const getThreadPaymentItem = (
           }}
         >
           <img
-            src={SHARED_SVGS.OrderIcon}
+            src={COMMS_SVGS.ChatAvatarPayment}
             alt=""
             style={{ height: 24, width: 24, ...globalStyles.mR8 }}
           />

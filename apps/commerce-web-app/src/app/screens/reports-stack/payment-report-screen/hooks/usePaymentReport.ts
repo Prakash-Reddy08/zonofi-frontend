@@ -65,7 +65,6 @@ import {
     const {
       showSearchedResults,
       showSearchCard,
-      renderSearchCard,
       pageNo,
       pageSize,
       onSelectPage,
@@ -187,7 +186,6 @@ import {
       pageSize,
       onSelectPage,
       setPageNo,
-      renderSearchCard,
       handleKeyEnter,
       showSearchCard,
       reportData,
