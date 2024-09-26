@@ -1,10 +1,13 @@
 import { getFormattedAmount } from '@zonofi/common';
 import {
   EpochScreenType,
+  SiftScreenEnum,
+  getAppliedFiltersByScreen,
   getConfigByTableKey,
   getEpochRangeWithScreen,
   getWorkspaceId,
   useAppSelector,
+  useSalesTeamCheckinReportFilterMutation,
   useSalesTeamCheckinReportMutation,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, colors, renderFooterContentItem } from '@zonofi/shared';
@@ -13,7 +16,7 @@ import {
   useReportCore,
 } from '@zonofi/commerce-reports-stack';
 import moment from 'moment';
-import React, { useContext } from 'react';
+import React, { useContext, useEffect } from 'react';
 import _ from 'lodash';
 
 export const useSalesTeamCheckinReport = () => {
@@ -34,15 +37,26 @@ export const useSalesTeamCheckinReport = () => {
   ] = useSalesTeamCheckinReportMutation();
   const [salesTeamCheckinReportEnterReq, salesTeamCheckinReportEnterResponse] =
     useSalesTeamCheckinReportMutation();
+  const [salesTeamCheckinReportFilterApi] =
+    useSalesTeamCheckinReportFilterMutation();
+
+  const appliedSiftFilters = useAppSelector(
+      getAppliedFiltersByScreen(SiftScreenEnum.SALES_TEAM_CHECKINS_REPORT)
+    );  
 
   const fetchReport = (type?: string) => {
+    const customer = appliedSiftFilters?.customer;
     const payload = {
       startDate: moment(startDate).format('YYYY-MM-DD').toString(),
       endDate: moment(endDate).format('YYYY-MM-DD').toString(),
       sellerWorkspaceId: workspaceId,
       pageSize: pageSize,
       pageNo: pageNo,
-      filters: [],
+      filters: [
+        {
+          "customerIds": customer,
+      }
+      ],
       ...(type === 'search' || type === 'enter'
         ? { searchKey: searchText }
         : {}),
@@ -61,6 +75,18 @@ export const useSalesTeamCheckinReport = () => {
         : salesTeamCheckinReportReq;
     apiRequest && apiRequest(payload);
   };
+
+  useEffect(() => {
+    salesTeamCheckinReportFilterApi({
+      body: {
+        startDate: moment(startDate).format('YYYY-MM-DD').toString(),
+        endDate: moment(endDate).format('YYYY-MM-DD').toString(),
+        sellerWorkspaceId: workspaceId,
+        filters: [],
+      },
+      filterScreen: SiftScreenEnum.SALES_TEAM_CHECKINS_REPORT,
+    });
+  }, []);
 
   const {
     showSearchedResults,
@@ -86,7 +112,11 @@ export const useSalesTeamCheckinReport = () => {
     isSearchShow,
     handleKeyEnter,
     searchText,
-  } = useReportCore({ fetchReport, initialSortValue: 'visiteddate' });
+  } = useReportCore({
+    fetchReport,
+    initialSortValue: 'visiteddate',
+    SiftScreenType: SiftScreenEnum.SALES_TEAM_CHECKINS_REPORT,
+  });
 
   const reportData = {
     reportSearchData: salesTeamCheckinReportSearchResponse?.data?.data,

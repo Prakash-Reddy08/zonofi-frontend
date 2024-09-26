@@ -53,6 +53,10 @@ import {
   ProductPerformanceReportFilterResponse,
   CustomerPerformanceReportFilterRequest,
   CustomerPerformanceReportFilterResponse,
+  InviceReportFilterResponse,
+  InviceReportFilterRequest,
+  SalesTeamCheckinsReportFilterResponse,
+  SalesTeamCheckinsReportFilterRequest
 } from './model';
 import {
   mapDataToInputItems,
@@ -487,6 +491,19 @@ export const reportsApi = Api.injectEndpoints({
       },
     }),
 
+    invoiceReportFilter: builder.mutation<
+    InviceReportFilterResponse,
+    InviceReportFilterRequest
+  >({
+    query(arg) {
+      return {
+        url: '/hub/reports/api/v2/recent-invoices/filter',
+        method: 'POST',
+        body: arg,
+      };
+    },
+    
+  }),
     salesTeamCheckinReport: builder.mutation<
       salesTeamCheckinReportResponse,
       salesTeamCheckinReportRequest
@@ -498,7 +515,44 @@ export const reportsApi = Api.injectEndpoints({
           body: arg,
         };
       },
+
+
     }),
+    salesTeamCheckinReportFilter:  builder.mutation<
+    SalesTeamCheckinsReportFilterResponse,
+    SalesTeamCheckinsReportFilterRequest
+  >({
+    query(arg) {
+      return {
+        url: '/hub/reports/api/v2/salesmen-checkins-report/filter',
+        method: 'POST',
+        body: arg.body,
+      };
+    },
+    onQueryStarted(request, { dispatch, queryFulfilled }) {
+      if (request?.filterScreen as SiftScreenEnum) {
+        queryFulfilled?.then((response) => {
+
+          const customerInputItems = mapDataToInputItemsFromAppliedFilter(
+            response?.data?.customers,
+            'customerId',
+            'customerName',
+            ListInputItemOptions.customers
+          )?.filter((x: any) => x.value);
+
+          dispatch(
+            updateSiftByScreen({
+              screen: request?.filterScreen,
+              filters: {
+                customer: customerInputItems ?? []
+              },
+            })
+          );
+        });
+      }
+    },
+  }),
+
 
     productPerformanceReportFilter: builder.mutation<
       ProductPerformanceReportFilterResponse,
@@ -630,4 +684,6 @@ export const {
   useSalesTeamCheckinReportMutation,
   useGetPaymentReportApiMutation,
   useCustomerPerformanceReportFilterMutation,
+  useSalesTeamCheckinReportFilterMutation,
+  useInvoiceReportFilterMutation,
 } = reportsApi;

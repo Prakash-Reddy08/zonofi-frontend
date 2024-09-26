@@ -45,10 +45,8 @@ export const useCustomerPerformanceReport = () => {
     customerPerformanceReportEnterAPIResponse,
   ] = useTopCustomersByOrderValueMutation();
 
-  const [
-    customerPerformanceReportFilterAPI,
-    customerPerformanceReportFilterAPIResponse,
-  ] = useCustomerPerformanceReportFilterMutation();
+  const [customerPerformanceReportFilterAPI] =
+    useCustomerPerformanceReportFilterMutation();
 
   const fetchReport = (type?: string) => {
     const fetchApi =
