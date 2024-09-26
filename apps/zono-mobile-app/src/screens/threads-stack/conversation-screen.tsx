@@ -22,9 +22,8 @@ import {
   getCurrentChannel,
   store,
   getWorkspaceId,
-  updateSelectedAssignedCustomer,
+  updateCheckinCustomer,
   useCartSummaryMutation,
-  CustomerAssignedDetail,
 } from '@zonofi/seller-rtk-store';
 import {
   CartCountButton,
@@ -100,14 +99,11 @@ export const ConversationScreen: React.FC<
   const onCheckin = () => {
     ref.current?.onCheckin();
     dispatch(
-      updateSelectedAssignedCustomer({
+      updateCheckinCustomer({
         id: channel?.customerId || '',
         name: channel?.channelName,
-        physicalAddress: {
-          address1: '',
-          address2: '',
-        },
-      } as CustomerAssignedDetail)
+        physicalAddress: channel?.customerInfo?.physicalAddress  as any;
+      })
     );
   };
 
