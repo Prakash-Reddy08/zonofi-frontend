@@ -51,7 +51,7 @@ export const HomeCard: React.FC<{
           </button>
         )}
         {isZoAi && (
-          <div style={{margin:-9}}>
+          <div style={{marginTop:-9}}>
             <Button
               className="thread-left-panel-zoey-btn comms-font-size-regular"
               variant="contained"
