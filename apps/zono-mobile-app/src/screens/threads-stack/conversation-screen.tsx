@@ -102,7 +102,9 @@ export const ConversationScreen: React.FC<
       updateCheckinCustomer({
         id: channel?.customerId || '',
         name: channel?.channelName,
-        physicalAddress: channel?.customerInfo?.physicalAddress  as any;
+        physicalAddress: JSON.parse(
+          channel?.customerInfo?.physicalAddress || ''
+        ),
       })
     );
   };
