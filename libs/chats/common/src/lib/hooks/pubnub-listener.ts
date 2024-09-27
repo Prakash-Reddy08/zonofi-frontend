@@ -27,11 +27,12 @@ import {
 import { usePubNub } from 'pubnub-react';
 import { useCallback, useEffect, useMemo } from 'react';
 import {
+  formatChannelMetaData,
   getPresignedUrl,
-  getTypeFromCustomMetadata,
   updateLastVisitTimetoken,
 } from '../functions';
 import { useSetMessageStatus } from './set-message-status';
+import { ChannelMetaData } from '../types';
 
 export const usePubnubListener = () => {
   const pubnub = usePubNub();
@@ -211,16 +212,15 @@ export const usePubnubListener = () => {
       const { channel, message } = event;
       const { data, type } = message;
       if (type === 'channel') {
-        const channelMetadata = (data as any)?.['custom'] || {};
-        const channelObj: Partial<ChannelDetails> = {
-          id: channel,
-          ...channelMetadata,
-          type: getTypeFromCustomMetadata(channelMetadata?.type),
-        };
+        const channelMetadata = (data as any)?.['custom'] as ChannelMetaData;
+        const channelObj: Partial<ChannelDetails> = formatChannelMetaData(
+          channelMetadata,
+          loggedInUserType === 'distributor'
+        );
 
         dispatch(
           upsertChannel({
-            [channel]: channelObj,
+            [channel]: { ...channelObj, id: channel },
           })
         );
       }

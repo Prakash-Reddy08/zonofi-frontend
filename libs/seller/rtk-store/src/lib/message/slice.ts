@@ -142,13 +142,10 @@ export const msgSlice = createSlice({
       });
 
       const channelUnread = Object.values(unreadMessageCount).filter(
-        (x) =>
-          x.type !== 'zo.ai' &&
-          (_.isUndefined(x.type) || !x.type?.includes('TH')) &&
-          x.count > 0
+        (x) => x.type === 'channel' && x.count > 0
       ).length;
       const threadUnread = Object.values(unreadMessageCount).filter(
-        (x) => x.type?.includes('TH') && x.count > 0
+        (x) => x.type === 'thread' && x.count > 0
       ).length;
 
       state.unreadMessageCount = unreadMessageCount;
