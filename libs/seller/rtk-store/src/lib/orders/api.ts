@@ -1032,15 +1032,31 @@ export const ordersApi = Api.injectEndpoints({
         //   })
         const audits = res
           ?.map((obj) => {
-            const data = {
-              productName: obj?.productVariantName ?? '-',
-              quantity:'',
-              unitPrice: obj?.changes?.unitPrice?.newValue ?? '-', 
-              action: obj?.action ?? '-', 
-              createdDate: obj?.createdDate ?? '-',
-              userName: obj?.userName ?? '-',
-              timestamp: obj?.createdDate ?? '-',
-            };
+            let data
+            if (obj?.action === OrderLogsTypes.REMAPPED){
+              data={
+                productName: obj?.productVariantName ?? '-',
+                oldProductName:obj.changes?.productVariantId?.oldValue,
+                quantity:'',
+                unitPrice: obj?.changes?.unitPrice?.newValue ?? '-', 
+                action: obj?.action ?? '-', 
+                createdDate: obj?.createdDate ?? '-',
+                userName: obj?.userName ?? '-',
+                timestamp: obj?.createdDate ?? '-',
+              }
+            }else{
+              data = {
+                productName: obj?.productVariantName ?? '-',
+                quantity:'',
+                unitPrice: obj?.changes?.unitPrice?.newValue ?? '-', 
+                action: obj?.action ?? '-', 
+                createdDate: obj?.createdDate ?? '-',
+                userName: obj?.userName ?? '-',
+                timestamp: obj?.createdDate ?? '-',
+              };
+            }
+           
+           
 
             return {...obj,...data}
           })
