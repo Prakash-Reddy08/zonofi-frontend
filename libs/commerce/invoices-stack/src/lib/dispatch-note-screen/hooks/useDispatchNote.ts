@@ -7,7 +7,10 @@ import {
   getAppliedFilters,
   getPaginationKey,
   getSearchKey,
+  getSelectedFilterIds,
+  getSelectedFilterValues,
   getWorkspace,
+  ListInputItemOptions,
   useAppSelector,
   useLazyGetDispatchNoteListQuery,
 } from '@zonofi/seller-rtk-store';
@@ -33,7 +36,9 @@ const useDispatchNote = () => {
   const [pageSize, setPageSize] = useState(pagination);
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
-
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+  const getSelectedFilterValue = (key) =>
+    getSelectedFilterValues(appliedFilters, key);
   const selectedDateFilters = appliedFilters?.calendarInputItem
     ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
     : [];
@@ -69,6 +74,9 @@ const useDispatchNote = () => {
         page: pageNo,
         pageSize: pageSize,
         sortBy: sortBy,
+        customerId: getSelectedIds(ListInputItemOptions.customers),
+        status:
+          getSelectedFilterValue(ListInputItemOptions.dispatchStatus)[0] ?? '',
         sortDirection: sortDirection,
         startDate: !isEmpty(selectedDateFilters)
           ? moment(dateSelectionRange.startDate).format('YYYY-MM-DD')
