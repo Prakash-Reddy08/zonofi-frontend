@@ -316,6 +316,13 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                   position={'bottom center'}
                   onOpen={() => setDropdown({ isOpen: true, id: key })}
                   onClose={() => setDropdown({ isOpen: false, id: key })}
+                  contentStyle={{
+                    padding: '4px 8px 4px 4px', // Add padding inside the popup
+                    boxShadow: '1px 2px 8px #ccc', // Add shadow to the popup
+                    backgroundColor: 'white', // Adjust based on your theme
+                    borderRadius: '4px', // Optional: Round the corners
+                    border: '1px solid #ddd'
+                  }}
                 >
                   {!_.isEmpty(filterInputs[key as never]) &&
                     inputItem
@@ -330,6 +337,9 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                                 : theme.primary,
                               paddingHorizontal: 5,
                               width: '100%',
+                              borderWidth: 0,
+                              borderBottomWidth: 1,
+                              borderRadius: 0,
                             },
                           ]}
                           key={index}
@@ -484,7 +494,7 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
           <span
             style={{
               ...theme.fontConfig.bold,
-              fontSize: 12,
+              fontSize: 14,
               whiteSpace: 'nowrap',
             }}
           >
@@ -511,7 +521,7 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
             <Text
               style={{
                 color: theme.enableEdit ? colors.white.color : '#6BBE4D',
-                fontSize: 12,
+                fontSize: 14,
                 fontFamily: theme.fontConfig.semiBold.fontFamily,
               }}
             >
