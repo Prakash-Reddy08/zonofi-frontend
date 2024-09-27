@@ -50,7 +50,6 @@ export const useInvoiceReport = () => {
 
   const fetchReport = (type?: string) => {
     const invoiceStatus = appliedSiftFilters?.invoiceStatus;
-    console.log('invoiceStatus', invoiceStatus, appliedSiftFilters)
     const fetchApi =
       type === 'search'
         ? invoicePerformanceReportSearchAPI
