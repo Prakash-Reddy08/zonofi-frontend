@@ -1,4 +1,4 @@
-import { getFormattedAmount } from '@zonofi/common';
+import { convertUTCToIST, getFormattedAmount } from '@zonofi/common';
 import {
   EpochScreenType,
   getConfigByTableKey,
@@ -203,7 +203,9 @@ export const useInvoiceReport = () => {
     },
   ];
 
-  const lastUpdatedAt = invoicePerformanceReportAPIResponse?.data?.updatedAt;
+  const lastUpdatedAt = invoicePerformanceReportAPIResponse?.data?.updatedAt
+    ? convertUTCToIST(invoicePerformanceReportAPIResponse?.data?.updatedAt)
+    : ''
 
   const reportId = '';
 
