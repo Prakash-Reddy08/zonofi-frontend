@@ -224,8 +224,8 @@ export const useOrderDetailsReport = () => {
 
   const tableData = reportsData?.length > 0 ? [...reportsData, foterData] : [];
 
-  const lastUpdatedAt = orderReportResponse?.data?.lastUpdatedAt
-    ? convertUTCToIST(orderReportResponse?.data?.lastUpdatedAt)
+  const lastUpdatedAt = orderReportResponse?.data?.updatedAt
+    ? convertUTCToIST(orderReportResponse?.data?.updatedAt)
     : '';
 
   const reportId = '';

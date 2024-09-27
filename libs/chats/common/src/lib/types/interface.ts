@@ -14,6 +14,7 @@ export interface ChannelMetaData {
   latestMessage?: string;
   latestWaMessageTimeToken?: string;
   phone?: string;
+  action?: string;
   issueStatus?: IssueStatus;
   hasLatestOrder?: boolean;
   orderAction?: string;
