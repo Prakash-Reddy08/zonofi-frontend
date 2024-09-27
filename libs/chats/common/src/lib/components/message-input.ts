@@ -2,7 +2,7 @@ import {
   ChannelTypeEnum,
   dispatch,
   getAllChannelsAndThreads,
-  getAllMessages,
+  getChannelMessages,
   getSelectedMessage,
   getUserData,
   store,
@@ -39,7 +39,8 @@ export const useMessageInputCore = ({ channelId }: MessageInputCoreProps) => {
   const userId = user?.id;
   const channel = getAllChannelsAndThreads(store.getState())[channelId];
   const { latestWaMessageTimeToken, channelType, status } = channel || {};
-  const channelMessages = useAppSelector(getAllMessages)?.[channelId];
+  const channelMessagesSelector = getChannelMessages(channelId);
+  const channelMessages = channelMessagesSelector(store.getState());
   const { action: msgAction, envelope: actionEnvelope } =
     useAppSelector(getSelectedMessage) || {};
 

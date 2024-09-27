@@ -14,7 +14,7 @@ import {
   reportSummaryCurrencyValue,
   useReportCore,
 } from '@zonofi/commerce-reports-stack';
-import { getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount, convertUTCToIST } from '@zonofi/common';
 import moment from 'moment';
 import { useContext, useEffect } from 'react';
 import { ThemeContext, renderFooterContentItem } from '@zonofi/shared';
@@ -181,7 +181,9 @@ export const usePaymentReport = () => {
 
   const tableData = reportsData?.length > 0 ? [...reportsData, foterData] : [];
 
-  const lastUpdatedAt = paymentResponse?.data?.lastUpdatedAt;
+  const lastUpdatedAt = paymentResponse?.data?.updatedAt
+    ? convertUTCToIST(paymentResponse?.data?.updatedAt)
+    : '';
 
   const reportId = '';
 

@@ -41,20 +41,25 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
   const sellerWorkspaceId = useAppSelector(
     getSelectedPrincipalAccount
   )?.principalWorkspaceId;
-  const { channelMetadata } = useGetAllChannelsMetaData(
-    sellerWorkspaceId || workspaceId
-  );
   const [filteredThreadData, setFilteredThreadData] = useState<
     ChannelDetails[]
   >([]);
 
   const { theme } = React.useContext(ThemeContext);
-  // const [fetchFilteredCustomerThread, filteredCustomerThreadResponse] =
-  //   useFilterCustomerThreadMutation();
+  const { channelMetadata } = useGetAllChannelsMetaData(
+    sellerWorkspaceId || workspaceId
+  );
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
   useEffect(() => {
+    for (const chId in unReadMessagesCount) {
+      const channel = {
+        ...channelMetadata[chId],
+        unreadCount: unReadMessagesCount[chId].count,
+      };
+      channelMetadata[chId] = channel;
+    }
     dispatch(upsertChannel(channelMetadata));
-  }, [channelMetadata]);
+  }, [channelMetadata, unReadMessagesCount]);
 
   const customerThreads = Object.values(useAppSelector(getCustomerThreads));
   const allIssueThreads = Object.values(useAppSelector(getIssueThreads));

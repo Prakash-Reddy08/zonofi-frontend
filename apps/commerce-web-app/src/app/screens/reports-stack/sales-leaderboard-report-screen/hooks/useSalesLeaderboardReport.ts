@@ -1,4 +1,4 @@
-import { getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount, convertUTCToIST } from '@zonofi/common';
 import {
   EpochScreenType,
   getConfigByTableKey,
@@ -246,7 +246,9 @@ export const useSalesLeaderboardReport = () => {
 
   const tableData = reportsData?.length > 0 ? [...reportsData, footerData] : [];
 
-  const lastUpdatedAt = salesLeaderboardResponse?.data?.updatedAt;
+  const lastUpdatedAt = salesLeaderboardResponse?.data?.updatedAt
+    ? convertUTCToIST(salesLeaderboardResponse?.data?.updatedAt)
+    : '';
 
   const reportId = '';
 

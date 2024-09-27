@@ -38,19 +38,12 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
   const { theme } = useContext(ThemeContext);
   const [showTransporterVehicleDetails, setTransporterVehicleDetails] =
     React.useState(false);
-    const isTransporterVehicleDetails =
-    dispatchNoteData?.vehicleNumber !== '' ||
-    dispatchNoteData?.driverName !== '' ||
-    dispatchNoteData?.driverPhoneNumber !== '' ||
-    dispatchNoteData?.transporterName !== '';
+
   const [transportVehicle, setTranspostVehicle] = useState({
     status: false,
     msg: '',
   });
 
-  useEffect(() => {
-    setTransporterVehicleDetails(isTransporterVehicleDetails);
-  }, [dispatchNoteData]);
   const [vechileNumber, setVechileNumber] = React.useState('');
   const getString: React.FC<getStringProps> = ({
     text,
@@ -99,7 +92,7 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
     } else if (dispatchNoteData.vehicleNumber) {
       onChange('vehicleNumber', '');
     }
-  }, [vechileNumber, dispatchNoteData.vehicleNumber]);
+  }, [vechileNumber]);
 
   const onChangePhoneNumber = (value: string) => {
     const { success } = mobileNumberValidateWhileTyping(
@@ -115,8 +108,17 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
       dispatchNoteData;
     if (transporterName || vehicleNumber || driverName || driverPhoneNumber) {
       setTransporterVehicleDetails(true);
+    } else {
+      setTransporterVehicleDetails(false);
     }
   }, [dispatchNoteData]);
+
+  const resetData = () => {
+    onChange('transporterName', '');
+    onChange('vehicleNumber', '');
+    onChange('driverName', '');
+    onChange('driverPhoneNumber', '');
+  };
 
   return (
     <div className="dispatch-note-from">
@@ -125,6 +127,7 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
           checked={showTransporterVehicleDetails}
           onClick={() => {
             setTransporterVehicleDetails(!showTransporterVehicleDetails);
+            showTransporterVehicleDetails && resetData();
           }}
         />
         {getString({

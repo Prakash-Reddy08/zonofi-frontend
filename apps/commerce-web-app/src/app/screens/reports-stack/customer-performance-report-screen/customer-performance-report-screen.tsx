@@ -69,8 +69,9 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
     summaryData,
     reportData,
     tableData,
-    getReportSearchResults
+    getReportSearchResults,
   } = useCustomerPerformanceReport();
+
 
   return (
     <ReportsBaseLayout>
