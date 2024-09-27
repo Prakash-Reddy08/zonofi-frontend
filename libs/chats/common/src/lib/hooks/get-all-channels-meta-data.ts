@@ -1,19 +1,26 @@
 import { useCallback, useRef, useState, useEffect } from 'react';
-import { ChannelMetadata, getUserData, store } from '@zonofi/seller-rtk-store';
-import { isArray, isUndefined } from 'lodash';
+import {
+  ChannelDetails,
+  getUserData,
+  store,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-rtk-store';
+import { isArray } from 'lodash';
 import { usePubNub } from 'pubnub-react';
-import { getTypeFromCustomMetadata } from '../functions';
+import { formatChannelMetaData } from '../functions';
+import { ChannelMetaData } from '../types';
 
 export const useGetAllChannelsMetaData = (workspaceId?: string | string[]) => {
   const pubnub = usePubNub();
 
   const [channelMetadata, setChannelMetadata] = useState<
-    Record<string, ChannelMetadata>
+    Record<string, Partial<ChannelDetails>>
   >({});
   const user = getUserData(store.getState());
   const uuid = user.id;
-  const userName = user?.firstName;
   const nextPageTokenRef = useRef<string | undefined>(undefined);
+  const loggedInUserType = useGetLoggedInUserType();
+  const isDistributor = loggedInUserType === 'distributor';
 
   const fetchMetaData = useCallback(
     async (workspaceId?: string | string[]) => {
@@ -47,53 +54,18 @@ export const useGetAllChannelsMetaData = (workspaceId?: string | string[]) => {
               response.data.forEach((item) => {
                 const channel = item.channel as any;
                 if (channel?.id && channel?.['custom']) {
-                  const channelCustom = channel?.['custom'];
-                  if (!channelCustom['latestMessageTimeToken']) {
-                    channelCustom['latestMessageTimeToken'] =
-                      new Date(channel?.updated).getTime().toString() + '0000';
-                  }
-                  if (isUndefined(channelCustom['isActive'])) {
-                    channelCustom['isActive'] = true;
-                  }
-                  const type = getTypeFromCustomMetadata(
-                    channelCustom['title'] === 'zo.ai'
-                      ? channelCustom['title']
-                      : channelCustom['type']
-                  );
-                  const channelNameData = (channelCustom['title'] ||
-                    channelCustom['description']) as string;
-                  const channelName =
-                    channelCustom['type'] === 'groupthread'
-                      ? channelNameData
-                          ?.split(',')
-                          .filter((x) => x !== userName)
-                          .join(',')
-                      : channelNameData;
-                  newMetadata[item.channel.id] = {
-                    id: item.channel.id,
-                    channelName: channelName,
-                    description: channelCustom['description'] as string,
-                    type,
-                    latestMessage: channelCustom['latestMessage'] as string,
-                    action: channelCustom['action'] as string,
-                    hasPriceListEnquiry: channelCustom[
-                      'hasPriceListEnquiry'
-                    ] as boolean,
-                    latestMessageTimeToken: channelCustom[
-                      'latestMessageTimeToken'
-                    ] as string,
-                    isActive: channelCustom['isActive'] as boolean,
-                    latestWaMessageTimeToken: channelCustom[
-                      'latestWaMessageTimeToken'
-                    ] as string,
+                  const channelCustom = {
+                    ...channel?.['custom'],
+                    id: channel.id,
                     sellerWorkspaceId: (item?.custom?.['sid'] as string) || '',
-                    customerId: channelCustom['customer_id'] as string,
-                    customerName: channelCustom['customer_name'] as string,
-                    companyName: channelCustom['customer_companyName'] as string,
-                    transactionType: channelCustom['transactionType'] as string,
-                    issueStatus: channelCustom['issueStatus'] as string,
-                    phoneNumber: channelCustom['phone'] as string,
-                  };
+                    latestMessageTimeToken:
+                      channel?.['custom']?.latestMessageTimeToken ||
+                      new Date(channel?.updated).getTime().toString() + '0000',
+                  } as ChannelMetaData;
+                  newMetadata[channel?.id] = formatChannelMetaData(
+                    channelCustom,
+                    isDistributor
+                  );
                 }
               });
               return newMetadata;
