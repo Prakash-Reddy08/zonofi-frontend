@@ -8,14 +8,22 @@ import {
 import { colors, globalStyles } from '../../styles';
 import { SVGS } from '../../assets';
 import { Divider, Text } from '../../common';
-import { Strings, ZONOAPPROUTES } from '../../constants';
+import {
+  ACTUAL_HEIGHT,
+  ACTUAL_WIDTH,
+  Strings,
+  ZONOAPPROUTES,
+} from '../../constants';
 import { useNavigation } from '@react-navigation/native';
 import { formatAddress, formatToIndianCurrency } from '../../helpers';
 import { CartCountButton } from '../../cart-stack';
 import { useChannelDetails } from '../useChannelDetails';
 import moment from 'moment';
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import LinearGradient from 'react-native-linear-gradient';
 
 export const CustomerHeaderComponent: React.FC = () => {
+  const ShimmerView = createShimmerPlaceholder(LinearGradient);
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const { channel, workSpaceId, selectedPrincipalAccount, loggedInUserType } =
@@ -23,7 +31,6 @@ export const CustomerHeaderComponent: React.FC = () => {
 
   const {
     sellerWorkspaceId: sId,
-    type,
     customerId,
     customerName,
     phoneNumber,
@@ -37,6 +44,7 @@ export const CustomerHeaderComponent: React.FC = () => {
   const [fetchPaymentsVlaue, fetchPaymentsVlaueResponse] =
     useGetCustomerPaymentsMutation();
 
+  const [loading, setLoading] = useState(true);
   const [dateRange, setDateRange] = useState<{
     startDate: string;
     endDate: string;
@@ -52,8 +60,8 @@ export const CustomerHeaderComponent: React.FC = () => {
 
   const address = JSON.parse(customerInfo?.physicalAddress);
 
-  const FetchLastOrdersValueApi = () => {
-    fetchLastOrdersValue({
+  const FetchLastOrdersValueApi = async () => {
+    await fetchLastOrdersValue({
       params: {
         workspaceId:
           selectedPrincipalAccount?.principalWorkspaceId || sId || workSpaceId,
@@ -81,8 +89,8 @@ export const CustomerHeaderComponent: React.FC = () => {
     });
   };
 
-  const FetchSubmittedOrdersApi = () => {
-    fetchSubmittedOrders({
+  const FetchSubmittedOrdersApi = async () => {
+    await fetchSubmittedOrders({
       params: {
         workspaceId:
           selectedPrincipalAccount?.principalWorkspaceId || sId || workSpaceId,
@@ -113,8 +121,8 @@ export const CustomerHeaderComponent: React.FC = () => {
     });
   };
 
-  const FetchPaymentsValueApi = () => {
-    fetchPaymentsVlaue({
+  const FetchPaymentsValueApi = async () => {
+    await fetchPaymentsVlaue({
       startDate: `${moment(defaultDateRange?.startDate, 'DD/MM/YYYY').format(
         'YYYY-MM-DD'
       )} 00:00:00`,
@@ -131,9 +139,17 @@ export const CustomerHeaderComponent: React.FC = () => {
   };
 
   useEffect(() => {
-    FetchLastOrdersValueApi();
-    FetchSubmittedOrdersApi();
-    FetchPaymentsValueApi();
+    const fetchAllData = async () => {
+      setLoading(true);
+      await Promise.all([
+        FetchLastOrdersValueApi(),
+        FetchSubmittedOrdersApi(),
+        FetchPaymentsValueApi(),
+      ]);
+      setLoading(false);
+    };
+
+    fetchAllData();
   }, []);
 
   const lastOrderValue = String(
@@ -216,7 +232,7 @@ export const CustomerHeaderComponent: React.FC = () => {
               globalStyles.borderRd100,
               globalStyles.alCentJcCenter,
               globalStyles.mL10,
-              { backgroundColor: '#ccced2' },
+              { backgroundColor: '#B3B9C4' },
             ]}
           >
             <SVGS.PhoneBlack />
@@ -275,25 +291,38 @@ export const CustomerHeaderComponent: React.FC = () => {
               globalStyles.mT12,
             ]}
           >
-            {customerInfoArray.map((info, index) => (
-              <React.Fragment key={index}>
-                {info.icon}
-                <Text
-                  style={[
-                    globalStyles.ttHovesRegular12,
-                    globalStyles.mL4,
-                    { color: colors['lightTheme'].black },
-                  ]}
-                >
-                  {info.text}
-                </Text>
-                {index < customerInfoArray.length - 1 && (
-                  <Text style={[globalStyles.mH6]}>
-                    {Strings.DOT_SEPERATOR_M}
-                  </Text>
-                )}
-              </React.Fragment>
-            ))}
+            {customerInfoArray.map((info, index) => {
+              if (loading) {
+                return (
+                  <ShimmerView
+                    height={ACTUAL_HEIGHT * 0.03}
+                    width={ACTUAL_WIDTH * 0.3}
+                    visible={false}
+                    shimmerStyle={[globalStyles.mR6, globalStyles.borderRd12]}
+                  />
+                );
+              } else {
+                return (
+                  <React.Fragment key={index}>
+                    {info.icon}
+                    <Text
+                      style={[
+                        globalStyles.ttHovesRegular12,
+                        globalStyles.mL4,
+                        { color: colors['lightTheme'].black },
+                      ]}
+                    >
+                      {info.text}
+                    </Text>
+                    {index < customerInfoArray.length - 1 && (
+                      <Text style={[globalStyles.mH6]}>
+                        {Strings.DOT_SEPERATOR_M}
+                      </Text>
+                    )}
+                  </React.Fragment>
+                );
+              }
+            })}
           </ScrollView>
         </View>
       </View>

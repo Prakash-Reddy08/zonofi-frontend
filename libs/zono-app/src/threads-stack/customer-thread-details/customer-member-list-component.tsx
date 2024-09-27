@@ -4,7 +4,6 @@ import {
   ChannelCustomer,
   ChannelTeamMember,
   ErrorVariants,
-  IssueRole,
   RemoveThreadAction,
   allCommonTheads,
   dispatch,
@@ -12,7 +11,6 @@ import {
   showToast,
   updateAllSelectedMemberItem,
   useAppSelector,
-  useLazyTeamsSearchQuery,
 } from '@zonofi/seller-rtk-store';
 import Clipboard from '@react-native-clipboard/clipboard';
 import { createCustomerMemberList } from '../get-member-customer';
@@ -46,8 +44,6 @@ export const CustomerMmeberListComponent: React.FC = () => {
     changeMemberCustomerRole,
     changeMemberCustomerRoleResponse,
     getCommonThreadsApi,
-    updateIssueRoleToMember,
-    updateIssueRoleToMemberResponse,
     leaveChannel,
     leaveChannelResponse,
     removeChannelMember,
@@ -110,17 +106,12 @@ export const CustomerMmeberListComponent: React.FC = () => {
   useEffect(() => {
     if (
       removeChannelMemberResponse.isSuccess ||
-      changeMemberCustomerRoleResponse.isSuccess ||
-      updateIssueRoleToMemberResponse.isSuccess
+      changeMemberCustomerRoleResponse.isSuccess
     ) {
       ref.current?.customerMemberModalClose();
       resetSelectedData();
     }
-  }, [
-    removeChannelMemberResponse,
-    changeMemberCustomerRoleResponse,
-    updateIssueRoleToMemberResponse,
-  ]);
+  }, [removeChannelMemberResponse, changeMemberCustomerRoleResponse]);
 
   const handlePress = (
     item: React.SetStateAction<ChannelCustomer | ChannelTeamMember>,
@@ -358,31 +349,6 @@ export const CustomerMmeberListComponent: React.FC = () => {
     }
   };
 
-  const handleIssueThreadRole = (type: IssueRole, id: string, role: string) => {
-    const payload = {
-      channelId: channelId,
-      workspaceId: workSpaceId,
-      userId: userId,
-      customerIds: [],
-      members: [
-        {
-          id,
-          role,
-          issueRole:
-            type === IssueRole.ASSIGNED
-              ? IssueRole.WATCHER
-              : IssueRole.ASSIGNED,
-        },
-      ],
-      inviteId,
-      sellerWorkspaceId: sellerWorkSpaceId || sId || workSpaceId,
-      numOfMember: 1,
-      showToast: true,
-      isIssueRoleChange: true,
-    };
-    updateIssueRoleToMember(payload);
-  };
-
   const customerMemberActions = createBottomThreadOptions({
     loggedInUserType,
     type: channelType,
@@ -394,8 +360,6 @@ export const CustomerMmeberListComponent: React.FC = () => {
     setModalNum,
     ChangeMemberRole,
     handleViewInfo: HandleViewInfoPress,
-    handleIssueThreadRole,
-    issueRoleLoading: updateIssueRoleToMemberResponse.isLoading,
   });
 
   const removeFromThreadPress = () => {
