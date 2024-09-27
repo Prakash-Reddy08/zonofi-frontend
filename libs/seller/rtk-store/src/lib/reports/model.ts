@@ -1,5 +1,5 @@
 import { SiftScreenEnum } from '../filter';
-import { OrderStatusEnum } from '../helpers';
+import { InvoiceStatusEnum, OrderStatusEnum } from '../helpers';
 
 export interface ReportsLoginResponse {
   status: boolean;
@@ -582,6 +582,7 @@ export interface OrderDetailsReportResponse {
   endRecord: number;
   startRecord: number;
   totalRecords: number;
+  totalSalesMember: number;
   reportId: string;
 }
 
@@ -720,12 +721,12 @@ export interface InvoiceReportRequest {
   customerId?: string;
   searchKey?: string;
   filters?: {
-    customerName: string[];
-    invoiceStatus: string[];
-    orderNumber: string[];
-    dueDate: string[];
-    dispatchDate: string[];
-    paymentStatus: string[];
+    customerName?: string[];
+    invoiceStatus?: string[];
+    orderNumber?: string[];
+    dueDate?: string[];
+    dispatchDate?: string[];
+    paymentStatus?: string[];
   };
   orderBy?: {
     column: string;
@@ -800,7 +801,7 @@ export interface InviceReportFilterRequest {
 
 export interface InviceReportFilterResponse {
   customerName: string[];
-  invoiceStatus: string[];
+  invoiceStatus: InvoiceStatusEnum[];
   orderNumber: string[];
   dueDate: string[];
   dispatchDate: string[];
@@ -971,4 +972,24 @@ export interface SupplyTrackerReportFilterResponse {
     cfaId: string;
     cfaName: string;
   }[];
+}
+
+export interface OrderDetailsReportFilterResponse {
+  fulfillments: {
+    cfaId: string;
+    cfaName: string;
+  }[];
+  customers: {
+    inviteId: string;
+    customerName: string;
+  }[];
+}
+
+export interface OrderDetailsReportFilterRequest {
+  body: {
+    startDate: string;
+    endDate: string;
+    sellerWorkspaceId: string;
+  };
+  filterScreen: SiftScreenEnum;
 }

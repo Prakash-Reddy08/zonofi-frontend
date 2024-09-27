@@ -75,8 +75,8 @@ export const useCustomerPerformanceReport = () => {
     fetchApi({
       ...payload,
       filters: {
-        district: pincodes,
-        pinCode: districts,
+        district: districts,
+        pinCode: pincodes,
         state: states,
       },
     });
