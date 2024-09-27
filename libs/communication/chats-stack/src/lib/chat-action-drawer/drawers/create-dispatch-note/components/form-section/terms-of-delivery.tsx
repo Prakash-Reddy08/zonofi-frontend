@@ -14,10 +14,15 @@ const TermsOfDelivery = (props: TermsOfDeliveryProps) => {
   useEffect(() => {
     if (dispatchNoteData.deliveryTerms) {
       setTermsOfDelivery(true);
-    }else{
-      setTermsOfDelivery(false)
+    } else {
+      setTermsOfDelivery(false);
     }
-  }, [dispatchNoteData.deliveryTerms]);
+  }, [dispatchNoteData]);
+
+  const resetData = () => {
+    onChange('deliveryTerms', '');
+  };
+
   return (
     <div className="dispatch-note-from">
       <div className="dispatch-note-switch-title">
@@ -25,6 +30,7 @@ const TermsOfDelivery = (props: TermsOfDeliveryProps) => {
           checked={showTermsOfDelivery}
           onClick={() => {
             setTermsOfDelivery(!showTermsOfDelivery);
+            showTermsOfDelivery && resetData();
           }}
         />
         {getString({
