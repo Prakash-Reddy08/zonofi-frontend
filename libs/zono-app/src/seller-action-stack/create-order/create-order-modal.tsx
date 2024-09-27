@@ -154,14 +154,14 @@ export const CreateOrderModal = React.forwardRef(
       try {
         dispatch(
           updateSelectedPrincipal({
-            customerName: '',
+            customerName: channel?.customerName,
             id: channel.id,
             inviteId: channel.customerId,
             principalWorkspaceId: channel.sellerWorkspaceId,
-            spaceName: '',
+            spaceName: channel?.companyName,
             workspaceId: channel.workspaceId,
-            profilePic: '',
-            customerCode: '',
+            profilePic: channel?.customerInfo?.profilePic,
+            customerCode: channel?.customerInfo?.customerCode,
           })
         );
         onModalClose();

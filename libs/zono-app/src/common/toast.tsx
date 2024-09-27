@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
@@ -9,7 +10,6 @@ import {
   hideToast,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { useEffect } from 'react';
 import Animated, {
   useAnimatedStyle,
   withSpring,
