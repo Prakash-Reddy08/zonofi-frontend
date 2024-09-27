@@ -25,7 +25,7 @@ import _, { startCase, toLower } from 'lodash';
 import React, { useContext, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import Popup from 'reactjs-popup';
 
 interface DropDown {
@@ -45,6 +45,7 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
   extraJSXElements,
 }) => {
   const location = useLocation();
+  const navigate = useNavigate();
   const filterInputs = useAppSelector(getAppliedFilters);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -685,6 +686,12 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
           <TouchableOpacity
             onPress={() => {
               if (currentScreenShiftKey) {
+                const currentPath = location.pathname;
+
+                navigate({
+                  pathname: currentPath,
+                  search: '',
+                });
                 dispatch(
                   clearAppliedFiltersByScreen({ screen: currentScreenShiftKey })
                 );
