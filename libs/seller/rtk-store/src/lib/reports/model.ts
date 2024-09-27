@@ -289,7 +289,7 @@ export interface SalesLeaderboardRequest {
 }
 
 export interface SalesLeaderBoardResponse {
-  leaderboard: SalesLeaderboard[];
+  data: SalesLeaderboardReport[];
   teamMember: TeamMember;
 }
 
@@ -456,7 +456,7 @@ export interface CustomerCfaReportResponse {
   startRecord: number;
   totalOrderCount: number;
   totalOrderValue: number;
-  lastUpdatedAt: string;
+  updatedAt: string;
   totalQuantity: number;
   totalRecords: number;
   totalSku: number;
@@ -934,7 +934,7 @@ export interface PaymentsReportResponse {
   startRecord: number;
   endRecord: number;
   totalRecords: number;
-  lastUpdatedAt: string;
+  latestUpdatedAt: string;
 }
 
 export interface PaymentReportFilterRequest {

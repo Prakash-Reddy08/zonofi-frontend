@@ -16,7 +16,6 @@ export interface Workspace {
   isoCountryCode: string;
   businessDetails?: WorkSpaceBusinessDetails;
   workspaceMembers: WorkspaceMember[];
-  channels: any[];
   client: Client[];
   principal: Principal[];
   role: string;
@@ -122,7 +121,6 @@ export interface Principal {
   address: string;
   createdDate: string;
   updatedDate: string;
-  channels: any[];
   inviteId: string;
   dlNumber: string;
   dlExpiry: string;

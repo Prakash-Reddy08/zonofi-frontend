@@ -83,13 +83,26 @@ export const ThreadsView: React.FC<ThreadsViewProps> = ({
       ? [
           {
             title: `${customerThreads.length} ${Strings.PRINCIPALS}`,
-            data: customerThreads,
+            data: customerThreads.sort(
+              (a, b) =>
+                Number(b.latestMessageTimeToken || '0') -
+                Number(a.latestMessageTimeToken || '0')
+            ),
           },
         ]
       : [];
 
     const threadData = threads.length
-      ? [{ title: `${threads.length} ${Strings.THREADS}`, data: threads }]
+      ? [
+          {
+            title: `${threads.length} ${Strings.THREADS}`,
+            data: threads.sort(
+              (a, b) =>
+                Number(b.latestMessageTimeToken || '0') -
+                Number(a.latestMessageTimeToken || '0')
+            ),
+          },
+        ]
       : [];
 
     return [...customerData, ...threadData];

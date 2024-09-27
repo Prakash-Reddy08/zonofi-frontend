@@ -1,3 +1,4 @@
+import { convertUTCToIST } from '@zonofi/common';
 import {
   ListInputItemOptions,
   getConfigByTableKey,
@@ -144,7 +145,9 @@ export const useOrderByCustomerReport = () => {
 
   const summaryFooterData = [];
 
-  const lastUpdatedAt = reportResponse?.data?.lastUpdatedAt;
+  const lastUpdatedAt = reportResponse?.data?.updatedAt
+    ? convertUTCToIST(reportResponse?.data?.updatedAt)
+    : '';
 
   const reportId = '';
 

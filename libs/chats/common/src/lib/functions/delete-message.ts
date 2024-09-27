@@ -1,7 +1,7 @@
 import { MessageEnvelope } from '@zonofi/common';
 import Pubnub from 'pubnub';
 import { updateChannelMetaData } from './update-channel-meta-data';
-import { getAllMessages, store } from '@zonofi/seller-rtk-store';
+import { getChannelMessages, store } from '@zonofi/seller-rtk-store';
 
 export const deleteMessage = (
   pubnub: Pubnub,
@@ -10,7 +10,8 @@ export const deleteMessage = (
   onError: () => void
 ) => {
   const { channel, timetoken } = envelope;
-  const message = getAllMessages(store.getState())?.[channel];
+  const channelMessagesSelector = getChannelMessages(channel);
+  const messages = channelMessagesSelector(store.getState());
   try {
     pubnub.addMessageAction({
       channel: channel,
@@ -26,7 +27,7 @@ export const deleteMessage = (
       (status) => {
         if (!status.error) {
           onSuccess();
-          if (message?.slice(-1)?.[0]?.timetoken === timetoken)
+          if (messages?.slice(-1)?.[0]?.timetoken === timetoken)
             updateChannelMetaData(pubnub, channel, '');
         } else {
           onError();
