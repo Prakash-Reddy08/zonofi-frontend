@@ -20,7 +20,7 @@ interface GetProductsRequest {
   pageNo?: number;
   pageSize?: number;
   searchKey?: string;
-  orderCfaId?: string;
+  orderCfaId?: string[];
   resetPageNo?: () => void;
   productVariantId?: number;
   customerId?: string;
@@ -118,13 +118,10 @@ export const useGetProductsList = (props: GetProductsRequest) => {
         sortDirection: selectedSortField.direction,
         sortBy: selectedSortField.field,
         ...(isByCustomer ? { customerId } : {}),
-        searchKey: searchKey?.length > 2 ? searchKey : '',
         ...(productVariantId
           ? { productVariantId }
-          : orderCfaId
-          ? { cfaIds: [orderCfaId] }
           : {
-              cfaIds: cfaFilter,
+              cfaIds: orderCfaId ? orderCfaId : cfaFilter,
               divisionIds: divisionFilter,
               schemeType: schemeTypeFilter,
               statusFilter,
@@ -137,17 +134,27 @@ export const useGetProductsList = (props: GetProductsRequest) => {
     });
   };
 
+  const getProductsSearch = () => {
+    fetch({
+      workspaceId: sellerWorkspaceId || workspaceId,
+      body: { searchKey },
+      params: {
+        pageNo: 1,
+      },
+    });
+  };
+
   const outputResponse = useMemo(() => {
     const products = response?.data?.products
       ?.flatMap((x) => x.productVariants)
-      .map((pv) => {
+      .map?.((pv) => {
         const { isActiveForOrderCfaIds, cfas = [] } = pv;
         const cfaId =
-          orderCfaId ||
+          orderCfaId?.[0] ||
           (loggedInUserType === 'cfa' ? cfas?.[0]?.cfaId : '') ||
           undefined;
         const isLocked = cfaId
-          ? !isActiveForOrderCfaIds.includes(cfaId)
+          ? !isActiveForOrderCfaIds?.includes?.(cfaId)
           : false;
         return { ...pv, isLocked: isLocked };
       });
@@ -161,17 +168,12 @@ export const useGetProductsList = (props: GetProductsRequest) => {
   }, [appliedFilters, selectedCategory]);
 
   useEffect(() => {
-    if (searchKey && searchKey.length > 2) {
+    if (searchKey && searchKey?.length > 2) {
+      getProductsSearch();
+    } else {
       getProducts();
     }
-  }, [searchKey]);
-
-  useEffect(() => {
-    if (searchKey?.length <= 2) {
-      return;
-    }
-    getProducts();
-  }, [pageNo, appliedFilters, selectedCategory, searchKey]);
+  }, [searchKey, pageNo, appliedFilters, selectedCategory]);
 
   return {
     getProducts,

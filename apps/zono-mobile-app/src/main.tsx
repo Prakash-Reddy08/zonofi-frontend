@@ -5,13 +5,14 @@ import App from './app/App';
 import NewRelic from 'newrelic-react-native-agent';
 import * as appVersion from '../package.json';
 import { Platform } from 'react-native';
+import { getConfigValue } from '@zonofi/common';
 
 let appToken;
 
 if (Platform.OS === 'ios') {
   appToken = '<YOUR_IOS_TOKEN>';
 } else {
-  appToken = 'AA6636c83444a139af9dd1c6d485ece15728fdf72f-NRMA';
+  appToken = getConfigValue('NEW_RELIC_ANDROID_TOKEN');
 }
 
 const agentConfiguration = {

@@ -2,6 +2,7 @@ import * as React from 'react';
 import { ChannelNameInput } from '../channel-name-input/channel-name-input';
 import { ThemeContext } from '@zonofi/shared';
 import {
+  ChannelTypeEnum,
   getCurrentChannel,
   getSelectedPrincipalAccount,
   getUserData,
@@ -10,14 +11,15 @@ import {
   useAppSelector,
   useCreateChannelMutation,
 } from '@zonofi/seller-rtk-store';
+import { camelCase, startCase } from 'lodash';
 
 export interface IChannelNameAndDetailsProps {
   disableInput?: boolean;
 }
 
-export default function ChannelNameAndDetails(
-  props: IChannelNameAndDetailsProps
-) {
+export const ChannelNameAndDetails: React.FC<IChannelNameAndDetailsProps> = ({
+  disableInput,
+}) => {
   const inviteId = useAppSelector(getUserData).inviteId;
   const workspaceId = useAppSelector(getWorkspace).id;
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -46,9 +48,13 @@ export default function ChannelNameAndDetails(
     });
   };
 
+  const isThread = React.useMemo(() => {
+    return currentChannel?.channelSubType === ChannelTypeEnum.ISSUETHREAD;
+  }, [currentChannel]);
+
   React.useEffect(() => {
     if (currentChannelName) {
-      setChannelName(currentChannelName);
+      setChannelName(startCase(camelCase(currentChannelName)));
     }
   }, [currentChannelName]);
 
@@ -69,7 +75,7 @@ export default function ChannelNameAndDetails(
           marginBottom: 32,
         }}
       >
-        About Channel
+        {isThread ? 'About Thread' : 'About Channel'}
       </div>
       <ChannelNameInput
         channelName={channelName}
@@ -79,12 +85,16 @@ export default function ChannelNameAndDetails(
           setBtnDisabled(false);
         }}
         validationError={validationError}
-        disableInput={props.disableInput || false}
+        disableInput={disableInput || false}
         selectedEmojiId=""
         btnDisabled={btnDisabled}
         onRename={onRename}
         showSaveBtn={true}
+        isUpdating={updateChannelAPIResponse?.isLoading}
+        isThread={isThread}
       />
     </div>
   );
-}
+};
+
+export default ChannelNameAndDetails;

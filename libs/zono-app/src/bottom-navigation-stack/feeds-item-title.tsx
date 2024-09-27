@@ -1,11 +1,4 @@
-import {
-  ClaimAddInfo,
-  EntityType,
-  OrderAddInfo,
-} from '@zonofi/seller-rtk-store';
 import React from 'react';
-import { SVGS } from '../assets';
-import { getTypedArg } from '../helpers';
 import { Strings } from '../constants';
 import { ClaimStatus, OrderStatus } from '../types';
 import _ from 'lodash';

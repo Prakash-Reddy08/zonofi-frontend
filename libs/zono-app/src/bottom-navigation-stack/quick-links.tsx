@@ -92,6 +92,9 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
         } else {
           navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP, {
             screen: ZONOAPPROUTES.DAYBOOK_SCREEN,
+            params: {
+              id: 0,
+            },
           });
         }
       },
@@ -132,7 +135,20 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
     {
       name: Strings.PAYMENTS,
       iconName: 'PaymentIcon',
-      onPress: () => null,
+      onPress: () => {
+        if (isDistributorFlow) {
+          navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+            screen: ZONOAPPROUTES.PAYMENT_SCREEN,
+          });
+        } else {
+          navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP, {
+            screen: ZONOAPPROUTES.DAYBOOK_SCREEN,
+            params: {
+              id: 2,
+            },
+          });
+        }
+      },
       alignment: 'col',
       textStyle: [globalStyles.ttHovesMedium14, { marginTop: -6 }],
     },
@@ -141,7 +157,7 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
     <View style={[globalStyles.mT12, containerStyle]}>
       <Text
         style={[
-          globalStyles.poppinSemiBold10,
+          globalStyles.ttHovesDemiBold10,
           { color: colors['lightTheme'].homeScreenHeaderText },
           styles.scrollHeader,
         ]}
@@ -163,14 +179,13 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
         {quickLinks
           ?.filter((i) => {
             if (isCustomerFlow) {
-              return ![Strings.SCHEMES, Strings.PAYMENTS]?.includes(i.name);
+              return ![Strings.SCHEMES]?.includes(i.name);
             }
             return i;
           })
           .map((val) => {
             const isCatalaog = val.name === Strings.CATALOG;
-            const isComingSoon =
-              val.name === Strings.PAYMENTS || val.name === Strings.CHANNELS;
+            const isComingSoon = val.name === Strings.CHANNELS;
             const SVG = SVGS[val.iconName];
             return isCatalaog ? (
               <CopilotStep

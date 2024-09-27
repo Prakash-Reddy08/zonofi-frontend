@@ -10,6 +10,7 @@ import {
   useListOrdersMutation,
   useGetCustomerPaymentsMutation,
   PaymentList,
+  getCurrentChannelId,
 } from '@zonofi/seller-rtk-store';
 import {
   SHARED_SVGS,
@@ -21,7 +22,7 @@ import {
   formatPhoneNumber,
 } from '@zonofi/shared';
 import moment from 'moment';
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import {
   getOrderListPyload,
   getThreadOrderItem,
@@ -40,19 +41,11 @@ import {
   getFormattedAmount,
   titleTruncate,
 } from '@zonofi/common';
-import _ from 'lodash';
+import _, { isEmpty } from 'lodash';
 import { TailSpin } from 'react-loader-spinner';
 import { Avatar } from '@zonofi/chats-web';
 
-interface ThreadPaymentProps {
-  customer: CustomerData;
-  isCustomerLoading: boolean;
-}
-
-export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
-  customer,
-  isCustomerLoading,
-}) => {
+export const ThreadSummary: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [fetchSummary, summaryResponse] = useLedgerSummaryReportMutation();
@@ -63,6 +56,8 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
     useGetCustomerPaymentsMutation();
 
   const channel = useAppSelector(getCurrentChannel);
+  const channelId = useAppSelector(getCurrentChannelId);
+  const customer = channel?.customerInfo;
 
   const title = titleTruncate(channel?.channelName ?? '', 50);
 
@@ -75,9 +70,64 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
         inviteIds: [channel.customerId],
       };
       fetchSummary(ledgerSummaryData);
-      fetchLatestOrders(getOrderListPyload(selectedPrincipal, channel));
-      fetchLatestInvoices(getInvoicePayload(selectedPrincipal, channel));
-      fetchPayments(getPaymentListPyload(selectedPrincipal, channel));
+      fetchLatestOrders({
+        params: {
+          customerWorkspaceId: selectedPrincipal?.customerId,
+          workspaceId: selectedPrincipal?.sellerId,
+        },
+        body: {
+          workspaceId: selectedPrincipal?.sellerId,
+          customerId: selectedPrincipal?.inviteId,
+          pageNo: 1,
+          skip: 0,
+          pageSize: 2,
+          sortBy: 'orderDate',
+          sortDirection: 'DESC',
+          includeCustomer: true,
+          includeSummary: true,
+          includeInvoice: true,
+          includeStatus: true,
+          startDate: moment(new Date(moment().subtract(1, 'month').format()))
+            .format()
+            .toString(),
+          endDate: moment(new Date(moment().format())).format().toString(),
+          searchKeyword: '',
+          filterModel: {
+            customerIds: [channel.customerId ?? ''],
+          },
+          includeProductInfo: true,
+          includeCFA: true,
+          includeDivision: true,
+        },
+        dispatchFilters: false,
+      });
+      fetchLatestInvoices({
+        startDate: `${moment(
+          new Date(moment().subtract(1, 'month').format('YYYY-MM-DD')),
+          'DD/MM/YYYY'
+        ).format('YYYY-MM-DD')} 00:00:00`,
+        endDate: `${moment(
+          new Date(moment().format('YYYY-MM-DD')),
+          'DD/MM/YYYY'
+        ).format('YYYY-MM-DD')} 23:59:59`,
+        pageNo: 1,
+        pageSize: 2,
+        sortBy: 'orderDate',
+        sortDirection: 'DESC',
+
+        workspaceId: selectedPrincipal?.sellerId,
+        inviteId: channel?.customerId,
+      });
+      fetchPayments({
+        startDate: moment(new Date(moment().subtract(1, 'month').format()))
+          .format()
+          .toString(),
+        endDate: moment(new Date(moment().format())).format().toString(),
+        pageNo: 1,
+        pageSize: 2,
+        sellerWorkspaceId: selectedPrincipal.sellerId,
+        includeSettlement: false,
+      });
     }
   }, [channel?.id, channel?.customerId]);
 
@@ -193,15 +243,18 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
     );
   };
 
-  const customerDetails = {
-    name: isCustomerLoading
-      ? '-----'
-      : customer?.name ?? '<Not Available>',
-    mobile: isCustomerLoading ? '-----' : customer?.mobile,
-    email: isCustomerLoading
-      ? '-----'
-      : customer?.email ?? '<Not Available>',
-  };
+  const customerDetails = useMemo(() => {
+    return {
+      name: channel?.customerIsLoading
+        ? '-----'
+        : customer?.name ?? '<Not Available>',
+      mobile: channel?.customerIsLoading ? '-----' : customer?.mobile,
+      email: channel?.customerIsLoading
+        ? '-----'
+        : customer?.email ?? '<Not Available>',
+    };
+  }, [channelId, JSON.stringify(channel), JSON.stringify(customer)]);
+
   const orders_ = latestOrdersResponse?.data?.order?.slice();
   const invoices_ = latestInvoicesResponse?.data?.invoices?.slice();
   const payments_ = latestPaymentsResponse?.data?.payments?.slice();
@@ -236,16 +289,20 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
             parseInt(a?.paymentDate?.slice(-3))
       )
       ?.slice(0, 2) ?? [];
+
   return (
     <div
       style={{
         overflowY: 'scroll',
-        height: '90.5vh',
         marginRight: -3,
+        ...globalStyles.displayFlex,
+        ...globalStyles.flex1,
         ...globalStyles.flexColumn,
       }}
     >
-      <div className="pn-header" style={{ borderBottom: 'none', padding: 16 }}>
+      <div
+        style={{ borderBottom: 'none', padding: 16, backgroundColor: '#fff' }}
+      >
         <div className="pn-header__left">
           <Avatar
             size="small"
@@ -271,7 +328,7 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
               <img
                 src={SHARED_SVGS.Location}
                 alt={''}
-                style={{ height: 16, width: 14, ...globalStyles.mR4 }}
+                style={{ height: 16, width: 14, ...globalStyles.mR3 }}
               />
               <div
                 style={{
@@ -279,11 +336,11 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
                   ...globalStyles.font12,
                   color: '#808285',
                 }}
-                className="comms-font-size-regular"
+                className="comms-font-size-small"
               >
-                {customer
-                  ? `${customer?.cityName ?? '<Not Available>'}`
-                  : ''}
+                {!isEmpty(customer) && !isEmpty(customer?.cityName)
+                  ? `${customer?.cityName ?? 'NA'}`
+                  : 'NA'}
               </div>
             </div>
           </div>
@@ -293,7 +350,7 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
       <div className="thread-summary-customer-details-container">
         {renderDetailItem(customerDetails?.name, SHARED_SVGS.UserIcon, 0, 5, 8)}
         {renderDetailItem(
-          isCustomerLoading
+          channel?.customerIsLoading
             ? '-----'
             : customerDetails?.mobile
             ? formatPhoneNumber(customerDetails?.mobile)
@@ -384,7 +441,9 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
               ...globalStyles.font12,
               ...globalStyles.mL14,
             }}
-          >{`0${latestOrders?.length} Active Orders`}</div>
+          >
+            Recent Orders
+          </div>
           {latestOrders.map((order: OrderData, index) => {
             const isShowhr = latestOrders?.length - 1 === index ? false : true;
             return getThreadOrderItem(
@@ -410,7 +469,9 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
               ...globalStyles.font12,
               ...globalStyles.mL14,
             }}
-          >{`0${latestPayments?.length} Active Payments`}</div>
+          >
+            Recent Payments
+          </div>
           {latestPayments.map((payment: PaymentList, index) => {
             const isShowhr = latestOrders?.length - 1 === index ? false : true;
             return getThreadPaymentItem(

@@ -1,4 +1,5 @@
 import { OrderStatusEnum } from '../helpers';
+import { Cfa } from '../products';
 
 export enum OrderLogsTypes {
   UPDATE = 'update',
@@ -254,6 +255,8 @@ export interface ProductVariant {
   price: number;
   priceWithTax: number;
   packSize: number;
+  PTR: number;
+  cfas: Cfa[];
 }
 
 export interface ProductDetails {
@@ -1957,16 +1960,20 @@ export interface OrderLogsResponse {
 
 export interface Audit {
   date: string;
+  orderId:string;
+  orderLineId:string;
   time: string;
-  updatedFields: UpdatedFields;
+  changes: any;
   timestamp: string;
   action: OrderLogsTypes;
   productName: string;
-  oldProductName?: string;
-  oldSku: string;
-  sequence: number;
+  oldProductName:string;
+  productVariantName:string;
+  quantity:string;
   sku: string;
-  updatedBy: string;
+  unitPrice:string;
+  userName:string
+  createdDate:string
 }
 
 interface UpdatePoFileLine {
@@ -2027,6 +2034,7 @@ export interface OrderFilterRequest {
     status?: string[];
     customerIds?: string[];
     importSource?: string;
+    tagIds?: number[];
   };
   skip?: number;
 }

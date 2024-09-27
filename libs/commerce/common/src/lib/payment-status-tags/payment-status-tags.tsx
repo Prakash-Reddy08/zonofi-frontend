@@ -1,7 +1,8 @@
 import React, { useContext } from 'react';
 import { View, Text } from 'react-native';
-import { PaymentStatusCode, ThemeContext, fontConfig } from '@zonofi/shared';
+import { ThemeContext, fontConfig } from '@zonofi/shared';
 import EStyleSheet from 'react-native-extended-stylesheet';
+import { PaymentStatusCode } from '@zonofi/common';
 
 interface PaymentStatusTagsProps {
   paymentStatus: string;

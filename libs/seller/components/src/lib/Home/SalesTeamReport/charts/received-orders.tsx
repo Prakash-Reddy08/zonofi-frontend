@@ -1,5 +1,6 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { HomeCard } from '../../HomeCard/HomeCard';
+import { useNavigate } from 'react-router-dom';
 import {
   VictoryAxis,
   VictoryBar,
@@ -25,10 +26,9 @@ export const ReceivedOrdersChart: React.FC<{
 }> = ({ startDate, endDate }) => {
   const { theme } = useContext(ThemeContext);
   const loggedInUserType = useGetLoggedInUserType();
-
   const cfaId = useAppSelector(getUserData).cfaIDs?.[0];
   const workspaceId = useAppSelector(getWorkspaceId);
-
+  const navigate=useNavigate()
   const [fetchReceivedOrders, fetchReceivedOrdersResponse] =
     useReceivedOrdersReportMutation();
 
@@ -51,7 +51,7 @@ export const ReceivedOrdersChart: React.FC<{
 
   const chartData = useMemo(
     () =>
-      fetchReceivedOrdersResponse?.data?.map((item) => {
+      fetchReceivedOrdersResponse?.data?.data?.map((item) => {
         const dateRange = item?.order_date_range.split(' - ');
         return {
           ...item,
@@ -86,13 +86,19 @@ export const ReceivedOrdersChart: React.FC<{
   }, [startDate, endDate]);
 
   return (
-    <HomeCard title="Received Orders">
+    <HomeCard
+      title="Received Orders"
+      headerBtnText="View Full Report"
+      onClickTitleBtn={() => {
+        navigate('/admin/order-reports');
+      }}
+    >
       {fetchReceivedOrdersResponse?.isLoading ? (
         <div className="daily-sales-skeleton-loader">
           <ChartSkeleton />
         </div>
       ) : fetchReceivedOrdersResponse?.isError ||
-        fetchReceivedOrdersResponse?.data?.length === 0 ? (
+        fetchReceivedOrdersResponse?.data?.data?.length === 0 ? (
         <span
           className="daily-sales-no-data"
           style={{ ...theme.fontConfig.regular }}

@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import {
   BulkImportDataRecord,
+  BulkImportStatus,
   BulkRecordMappingStatus,
   ERPMappingSuggested,
   ErrorVariants,
@@ -108,7 +109,6 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
   };
 
   const onSelectLedger = (selectedLedger: PaymentList) => {
-
     let temp = { ...openPaymentListDrawer?.editingRecord };
 
     const newSuggestedLedger = {
@@ -187,6 +187,8 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
               return 'Customer Name';
             case 'REFERENCE_TRANSACTION_NUMBER':
               return 'Transaction Reference No.';
+            case 'BANK_TRANSACTION_ID':
+              return 'Bank Transaction ID';
             default:
               return '';
           }
@@ -228,6 +230,12 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
   };
 
   const renderCheckbox = (item: any) => {
+    let onCheck = undefined;
+    let opacity = 0.5;
+    if (isBatchEditable) {
+      onCheck = () => toggleSelection(item);
+      opacity = 1;
+    }
     return (
       <img
         alt="checkbox"
@@ -237,10 +245,10 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
             ? SHARED_SVGS.CheckBoxZonoBlue
             : SHARED_SVGS.CheckBoxDefault
         }
-        onClick={() => erpBatchStatus !== 'COMPLETED' && toggleSelection(item)}
+        onClick={onCheck}
         style={{
           padding: '0px 32px',
-          opacity: erpBatchStatus !== 'COMPLETED' ? 1 : 0.5,
+          opacity: opacity,
         }}
       />
     );
@@ -258,10 +266,7 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
         </span>
         <DropDown
           master="Ledgers"
-          disabled={
-            erpBatchStatus === 'COMPLETED' ||
-            item?.mapping_status === 'EXISTING'
-          }
+          disabled={!isBatchEditable || item?.mapping_status === 'EXISTING'}
           selectedValue={
             isMapped
               ? mappedTo?.transactionReferenceCode
@@ -364,7 +369,15 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
             }
           />
         ),
-        noOfInvoices: '-',
+        instrumentNo: (
+          <TextPair
+            firstText={item?.instrumentNumber ?? '-'}
+            secondText={'N/A'}
+          />
+        ),
+        bankReferenceNo: (
+          <TextPair firstText={item?.bankReference ?? '-'} secondText={'N/A'} />
+        ),
         mappingStatus: (
           <MappingStatusTag
             status={
@@ -379,6 +392,15 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
       };
     });
   };
+
+  const isBatchEditable = useMemo(() => {
+    if (
+      getLedgerPreviewAPIResponse?.data?.status === BulkImportStatus.ANALYSED
+    ) {
+      return true;
+    }
+    return false;
+  }, [getLedgerPreviewAPIResponse]);
 
   const mappedValue = useMemo(() => {
     return getLedgerPreviewAPIResponse?.data?.records?.filter((i) => {

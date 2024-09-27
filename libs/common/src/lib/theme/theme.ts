@@ -40,6 +40,12 @@ const themeConfig: ThemeConfig = {
           receiver: colors.white,
         },
       },
+      reply: {
+        background: {
+          sender: colors.ceruleanSecondary,
+          receiver: colors.white,
+        },
+      },
       dateSeparator: colors.lavenderGray,
       header: colors.white,
       input: { container: colors.white, background: colors.msgInputBg },

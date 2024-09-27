@@ -264,12 +264,12 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
     //           headerFontStyle={
     //             isZonoDigital
     //               ? globalStyles.ttHovesMedium12
-    //               : globalStyles.poppinMedium12
+    //               : globalStyles.ttHovesMedium12
     //           }
     //           subFontStyle={
     //             isZonoDigital
     //               ? globalStyles.ttHovesMedium14
-    //               : globalStyles.poppinMedium16
+    //               : globalStyles.ttHovesMedium16
     //           }
     //           header={Strings.ORDERED_DATE}
     //           sub={
@@ -281,12 +281,12 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
     //           headerFontStyle={
     //             isZonoDigital
     //               ? globalStyles.ttHovesMedium12
-    //               : globalStyles.poppinMedium12
+    //               : globalStyles.ttHovesMedium12
     //           }
     //           subFontStyle={
     //             isZonoDigital
     //               ? globalStyles.ttHovesMedium14
-    //               : globalStyles.poppinMedium16
+    //               : globalStyles.ttHovesMedium16
     //           }
     //           header={Strings.SKU_COUNT}
     //           sub={orderItem?.skucount?.toString()}
@@ -296,12 +296,12 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
     //           headerFontStyle={
     //             isZonoDigital
     //               ? globalStyles.ttHovesMedium12
-    //               : globalStyles.poppinMedium12
+    //               : globalStyles.ttHovesMedium12
     //           }
     //           subFontStyle={
     //             isZonoDigital
     //               ? globalStyles.ttHovesMedium14
-    //               : globalStyles.poppinMedium16
+    //               : globalStyles.ttHovesMedium16
     //           }
     //           header={Strings.ORDER_AMOUNT}
     //           sub={getCalculatedAmount(orderItem?.totalWithTax || '0')}
@@ -350,7 +350,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
               style={[
                 isZonoDigital
                   ? globalStyles.ttHovesDemiBold14
-                  : globalStyles.poppinSemiBold12,
+                  : globalStyles.ttHovesDemiBold12,
                 {
                   color: colors['lightTheme'].textFour,
                 },
@@ -427,6 +427,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
           <Text
             style={[
               globalStyles.ttHovesMedium12,
+              globalStyles.lineHeight18,
               {
                 color: colors['lightTheme'].textSecondary,
               },
@@ -434,7 +435,13 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
           >
             {orderLineText}
           </Text>
-          <View style={[globalStyles.flexRow, globalStyles.gap8]}>
+          <View
+            style={[
+              globalStyles.flexRow,
+              globalStyles.gap6,
+              globalStyles.flexWrap,
+            ]}
+          >
             {orderItem?.tags
               .slice(
                 0,

@@ -7,8 +7,6 @@ import { Strings } from '../constants';
 import { DownloadButton, Text } from '../common';
 import { Invoice } from '@zonofi/seller-rtk-store';
 import { getInvoiceStatus, getInvoiceStyle } from '../helpers';
-import UltimateConfig from 'react-native-ultimate-config';
-import { AppName } from '../types';
 import { SVGS } from '../assets';
 import moment from 'moment';
 import { Divider } from 'react-native-paper';
@@ -21,15 +19,12 @@ interface LatestInvoiceCardProps {
   onDownloadPress: () => void;
 }
 
-const ICON_SIZE = 15;
-
 export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
   invoiceItem,
   isLoading,
   onLatestPress,
   onDownloadPress,
 }) => {
-  const isZonoDigital = UltimateConfig.APP === AppName.ZONO_DIGITAL;
   const invoiceStyle = getInvoiceStyle(invoiceItem?.status);
 
   return isLoading ? (
@@ -68,11 +63,9 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
           >
             <Text
               style={[
-                isZonoDigital
-                  ? globalStyles.ttHovesDemiBold12
-                  : globalStyles.poppinBlack16,
-                isZonoDigital && globalStyles.lineHeight18,
-                isZonoDigital && globalStyles.letterSpaceOneAndtwoTenth,
+                globalStyles.ttHovesDemiBold12,
+                globalStyles.lineHeight18,
+                globalStyles.letterSpaceOneAndtwoTenth,
                 {
                   color: colors['lightTheme'].black,
                 },
@@ -86,9 +79,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
             >
               <Text
                 style={[
-                  isZonoDigital
-                    ? globalStyles.ttHovesDemiBold14
-                    : globalStyles.poppinSemiBold12,
+                  globalStyles.ttHovesDemiBold14,
                   {
                     color: colors['lightTheme'].textFour,
                   },
@@ -175,16 +166,8 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
             ]}
           >
             <HeaderWithSub
-              headerFontStyle={
-                isZonoDigital
-                  ? globalStyles.ttHovesMedium12
-                  : globalStyles.poppinMedium12
-              }
-              subFontStyle={
-                isZonoDigital
-                  ? globalStyles.ttHovesMedium14
-                  : globalStyles.poppinMedium16
-              }
+              headerFontStyle={globalStyles.ttHovesMedium12}
+              subFontStyle={globalStyles.ttHovesMedium14}
               header={Strings.DUE_DATE}
               sub={
                 invoiceItem?.dueDate
@@ -194,31 +177,13 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
               alignContents="flex-start"
             />
             <HeaderWithSub
-              headerFontStyle={
-                isZonoDigital
-                  ? globalStyles.ttHovesMedium12
-                  : globalStyles.poppinMedium12
-              }
-              subFontStyle={
-                isZonoDigital
-                  ? globalStyles.ttHovesMedium14
-                  : globalStyles.poppinMedium16
-              }
+              headerFontStyle={globalStyles.ttHovesMedium12}
               header={Strings.INVOICE_AMOUNT}
               sub={getFormattedAmount(invoiceItem?.invoiceAmount)}
               alignContents="center"
             />
             <HeaderWithSub
-              headerFontStyle={
-                isZonoDigital
-                  ? globalStyles.ttHovesMedium12
-                  : globalStyles.poppinMedium12
-              }
-              subFontStyle={
-                isZonoDigital
-                  ? globalStyles.ttHovesMedium14
-                  : globalStyles.poppinMedium16
-              }
+              subFontStyle={globalStyles.ttHovesMedium14}
               header={Strings.ORDER_NUMBER}
               subContainerStyle={[globalStyles.flexWrap, { maxWidth: 90 }]}
               sub={
@@ -245,7 +210,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
             <View
               style={[
                 globalStyles.bottomBorderR16,
-                globalStyles.pH16,
+                globalStyles.pH12,
                 globalStyles.pV8,
                 globalStyles.flexColumnAlFlexEnd,
                 { backgroundColor: 'white' },

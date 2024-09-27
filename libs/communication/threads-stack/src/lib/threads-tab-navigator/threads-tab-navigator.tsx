@@ -12,6 +12,7 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
   ChannelTypeEnum,
+  updateSelectedMessage,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import './threads-tab-navigator.scss';
@@ -56,13 +57,7 @@ const ThreadsTabNavigator: React.FC = () => {
         value={value}
         disabled={!value}
         label={
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-            }}
-          >
+          <>
             <Icon
               color={
                 selectedTabValue === value ? '#32A7E8' : theme.text.tertiary
@@ -70,7 +65,7 @@ const ThreadsTabNavigator: React.FC = () => {
               className="comms-threads-list-tab-icon"
             />
             <span className="comms-font-size-small"> {label} </span>
-          </div>
+          </>
         }
       />
     );
@@ -82,6 +77,7 @@ const ThreadsTabNavigator: React.FC = () => {
         dispatch(updateThreadTabNavigationValue(newVal));
         dispatch(closeChatActionDrawer());
         dispatch(updateCurrentChannel(''));
+        dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
       }}
       sx={{
         '& .MuiTabs-flexContainer': {

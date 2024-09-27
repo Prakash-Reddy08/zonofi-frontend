@@ -42,6 +42,7 @@ interface FirmAddress {
   state: string | null;
   formatted?: string;
   physicalAddress?: PhysicalAddress;
+  stateCode?: string;
 }
 
 interface FirmOther {
@@ -369,6 +370,7 @@ export const FirmDetailsScreen: React.FC<
             condition={[Strings.PIN_CODE, Strings.CITY]}
             nonEditableFields={nonEditableFields}
             isCustomer={false}
+            requireDropdown={false}
           />
         ))}
       </ScrollView>

@@ -1,91 +1,83 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { ZonoDistributorBottomNavigationStackNavProps } from '../../navigation';
 import {
-  EmptyStateView,
   InviteUserType,
-  MessageCounter,
-  SVGS,
-  SectionList,
   Strings,
-  Text,
   ThreadScreenModalRef,
-  ThreadsList,
   ThreadsModalGroup,
+  ThreadsView,
   TopHeader,
   ZONOAPPROUTES,
   colors,
   globalStyles,
   useGetHeaderText,
 } from '@zonofi/zono-app';
-import { DrawerActions, useFocusEffect } from '@react-navigation/native';
-import React, { useCallback, useEffect, useMemo } from 'react';
+import { DrawerActions } from '@react-navigation/native';
+import React, { useEffect } from 'react';
 import {
-  BooleanInputItemOptions,
-  ChannelTypeEnum,
-  ListInputItemOptions,
-  clearAppliedFilter,
-  dispatch,
-  getAllThreads,
-  getAppliedFilters,
-  getSelectedFilterIds,
-  getUnreadMesssageCount,
-  getWorkspace,
-  store,
-  upsertChannel,
-  useAppSelector,
-  ChannelDetails,
-  useGetLoggedInUserType,
   addListInputItems,
-  updateFiltersActive,
+  dispatch,
+  getCustomerThreads,
+  getIssueThreads,
+  ListInputItemOptions,
+  useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import PagerView from 'react-native-pager-view';
-import { ThreadItem } from 'libs/zono-app/src/threads-stack/thread-item';
-import { camelCase, isEmpty, isUndefined, uniq, upperCase } from 'lodash';
-import { Divider } from 'react-native-paper';
+import { camelCase, isUndefined, uniq } from 'lodash';
 
 export const ThreadsScreen: React.FC<
   ZonoDistributorBottomNavigationStackNavProps<'ThreadsScreen'>
 > = ({ navigation, route }) => {
   const ref = React.useRef<ThreadScreenModalRef>(null);
+  const { subHeaderText } = useGetHeaderText();
+  const loggedInUser = useGetLoggedInUserType();
+  const isDistributor = loggedInUser === InviteUserType.DISTRIBUTOR;
   const [selectedTab, setSelectedTab] = React.useState(0);
-  //@ts-ignore
-  const pagerViewRef = React.useRef<PagerView>();
+  const customerThreads = Object.values(useAppSelector(getCustomerThreads));
+  const issueThreads = Object.values(useAppSelector(getIssueThreads));
+
   const showFilter = React.useCallback(() => {
     ref.current?.onShowFilterModal();
   }, []);
-  const workspace = getWorkspace(store.getState());
-  const appliedFilters = useAppSelector(getAppliedFilters);
-
-  const loggedInUserType = useGetLoggedInUserType();
-  const isNotDistributor = loggedInUserType !== InviteUserType.DISTRIBUTOR;
-
-  const { subHeaderText } = useGetHeaderText();
-
-  const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
-  const allThreads = Object.values(useAppSelector(getAllThreads));
-
-  const onSelectTab = (tabIndex: number) => {
-    pagerViewRef.current?.setPage(tabIndex);
-    setSelectedTab(tabIndex);
-  };
-
   const handleSearchModalPress = () => {
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
       screen: ZONOAPPROUTES.THREAD_SEARCH_SCREEN,
     });
   };
+  const onNavigateClosedThreads = () => {
+    // @ts-ignore
+    navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+      screen: ZONOAPPROUTES.CLOSED_THREAD_SCREEN,
+    });
+  };
 
   useEffect(() => {
     const avaiableActions = uniq(
-      allThreads.filter((x) => !isUndefined(x.action)).map((x) => x.action)
+      customerThreads.filter((x) => !isUndefined(x.action)).map((x) => x.action)
     );
     dispatch(
       addListInputItems({
         key: ListInputItemOptions.threadActionsTags,
         inputItems: avaiableActions.map((x) => ({
           id: camelCase(x),
-          value: x,
+          value: x as string,
+          selected: false,
+          eitherOr: true,
+        })),
+      })
+    );
+    const avaiableTransactions = uniq(
+      issueThreads
+        .filter((x) => !isUndefined(x.transactionType))
+        .map((x) => x.transactionType)
+    );
+    dispatch(
+      addListInputItems({
+        key: ListInputItemOptions.issueTransactionType,
+        inputItems: avaiableTransactions.map((x) => ({
+          id: camelCase(x),
+          value: x as string,
           selected: false,
           eitherOr: true,
         })),
@@ -93,336 +85,44 @@ export const ThreadsScreen: React.FC<
     );
   }, []);
 
-  useEffect(() => {
-    if (!isNotDistributor) {
-      const principals = workspace.principal;
-      allThreads
-        .filter((th) => th.type === ChannelTypeEnum.CUSTOMERTHREAD)
-        .forEach((th) => {
-          const principal = principals?.find(
-            (x) => x.principalWorkspaceId === th.sellerWorkspaceId
-          );
-          dispatch(
-            upsertChannel({
-              [th.id]: {
-                channelName: principal?.spaceName || th.channelName,
-                profilePic: principal?.profilePic,
-              },
-            })
-          );
-        });
-    }
-  }, [workspace, allThreads.length]);
-
-  const filterThreads = useCallback(
-    (thread: ChannelDetails): boolean => {
-      const unreadFilter =
-        appliedFilters?.booleanInputItem?.[
-          BooleanInputItemOptions.UnreadMessages
-        ];
-      const threadTagFilters = appliedFilters?.listInputItem?.[
-        ListInputItemOptions.threadActionsTags
-      ].find((f) => f?.selected)?.value;
-
-      const principals =
-        getSelectedFilterIds(appliedFilters, ListInputItemOptions.principal) ||
-        [];
-
-      const selectedCustomers = appliedFilters?.searchListInputItem?.[
-        ListInputItemOptions.customers
-      ]?.listInputItem?.filter((x) => x?.selected);
-
-      const customers = selectedCustomers?.map((x) => x.id);
-      const customersNames = selectedCustomers?.map((x) =>
-        x?.value?.toLowerCase()
-      );
-
-      const unread = unreadFilter ? thread.unreadCount > 0 : true;
-      const tag = threadTagFilters ? threadTagFilters === thread.action : true;
-      const principal = isEmpty(principals)
-        ? true
-        : principals.includes(thread?.sellerWorkspaceId);
-      const customer = isEmpty(customers)
-        ? true
-        : customers.includes(thread?.customerId) ||
-          customersNames.includes(thread?.channelName?.toLowerCase()) ||
-          thread.customers
-            ?.map((x) => x.inviteId)
-            ?.some((id) => customers.some((x) => x === id)) ||
-          thread.description
-            ?.split(',')
-            .map((x) => x.trim().toLowerCase())
-            .some((name) => customersNames?.some((x) => name === x));
-      return tag && unread && principal && customer;
-    },
-    [appliedFilters]
-  );
-
-  const threadData = useMemo(
-    () =>
-      allThreads
-        .map((thread) => ({
-          ...thread,
-          unreadCount: unReadMessagesCount?.[thread.id]?.count || 0,
-          hasLatestOrder: thread.hasLatestOrder,
-          hasLatestPayment: thread.hasLatestPayment,
-          hasPriceListEnquiry: thread.hasPriceListEnquiry,
-          action: thread.action,
-        }))
-        .filter(filterThreads)
-        .sort(
-          (a, b) =>
-            Number(b.latestMessageTimeToken || '0') -
-            Number(a.latestMessageTimeToken || '0')
-        ),
-    [allThreads, unReadMessagesCount]
-  );
-
-  const customerThreads = useMemo(
-    () =>
-      threadData?.filter((th) => th.type === ChannelTypeEnum.CUSTOMERTHREAD),
-    [threadData]
-  );
-
-  const otherThreads = useMemo(
-    () =>
-      threadData?.filter((th) =>
-        (
-          [ChannelTypeEnum.ISSUETHREAD, ChannelTypeEnum.GROUPTHREAD] as string[]
-        ).includes(th.type)
-      ),
-    [threadData]
-  );
-
-  const distributorThreadListData = useMemo(
-    () => [
-      ...(customerThreads.length
-        ? [
-            {
-              title: `${customerThreads.length} ${Strings.PRINCIPALS}`,
-              data: customerThreads,
-            },
-          ]
-        : []),
-      ...(otherThreads.length
-        ? [
-            {
-              title: `${otherThreads.length} ${Strings.THREADS}`,
-              data: otherThreads,
-            },
-          ]
-        : []),
-    ],
-    [customerThreads, otherThreads, appliedFilters]
-  );
-
-  const tabBarData = useMemo(
-    () => [
-      {
-        headerText: Strings.CUSTOMERS,
-        unreadCount: customerThreads?.filter((x) => x.unreadCount > 0).length,
-      },
-      {
-        headerText: Strings.GROUPS,
-        unreadCount: otherThreads?.filter((x) => x.unreadCount > 0).length,
-      },
-      {
-        headerText: Strings.CHANNELS,
-        unreadCount: 0,
-      },
-    ],
-    [customerThreads, otherThreads]
-  );
-
-  useFocusEffect(
-    useCallback(() => {
-      return () => {
-        dispatch(clearAppliedFilter());
-        dispatch(updateFiltersActive(false));
-      };
-    }, [])
-  );
-
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].homeScreen.backgroundColor },
-        {
-          marginBottom: route?.params?.bottomInsets,
-        },
-      ]}
-    >
-      <TopHeader
-        onOpenMenuDrawer={() => {
-          navigation?.dispatch(DrawerActions?.toggleDrawer());
-        }}
-        headerText={Strings.THREADS}
-        subHeaderText={subHeaderText}
-        onNavigateToFeeds={() => {
-          //@ts-ignore
-          navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-            screen: ZONOAPPROUTES.FEEDS_SCREEN,
-          });
-        }}
-        onSearchClick={handleSearchModalPress}
-        onFilterClick={showFilter}
-      />
-
-      {isNotDistributor && (
-        <>
-          <TabView
-            selectedTab={selectedTab}
-            onSelectTab={onSelectTab}
-            tabBarData={tabBarData}
-          />
-          <PagerView
-            initialPage={0}
-            ref={pagerViewRef}
-            style={globalStyles.flex1}
-            onPageSelected={(e) => {
-              setSelectedTab(e.nativeEvent.position);
-            }}
-            useNext={false}
-          >
-            <ThreadsList key={'1'} threads={customerThreads} />
-            <ThreadsList key={'2'} threads={otherThreads} />
-            <View
-              key="3"
-              style={[globalStyles.flex1, globalStyles.flexColAlCenterJcCenter]}
-            >
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium18,
-                  { color: colors['lightTheme'].textPrimaryGrey },
-                ]}
-              >
-                {Strings.EMPTY_CHANNELS_TEXT}
-              </Text>
-            </View>
-          </PagerView>
-        </>
-      )}
-      {!isNotDistributor && (
-        <>
-          <SectionList
-            estimatedItemSize={90}
-            contentContainerStyle={{
-              backgroundColor: colors['lightTheme'].white,
-            }}
-            sections={distributorThreadListData}
-            renderListItem={(item) => {
-              return <ThreadItem data={item} />;
-            }}
-            renderTitle={(title) => {
-              return (
-                <Text
-                  style={[
-                    globalStyles.pV8,
-                    globalStyles.pH20,
-                    globalStyles.ttHovesDemiBold10,
-                    globalStyles.lineHeight18,
-                    globalStyles.letterSpaceOneAndtwoTenth,
-                    {
-                      color: colors['lightTheme'].primaryTextBlack,
-                      backgroundColor: colors['lightTheme'].background,
-                    },
-                  ]}
-                >
-                  {upperCase(title)}
-                </Text>
-              );
-            }}
-            keyExtractor={(_, index) => `${index}`}
-            ItemSeparatorComponent={() => (
-              <Divider style={[globalStyles.divider]} />
-            )}
-            ListEmptyComponent={
-              <EmptyStateView
-                icon={<SVGS.Threads />}
-                headerText="No Thread Found!"
-              />
-            }
-          />
-        </>
-      )}
+    <>
+      <View
+        style={[
+          globalStyles.flex1,
+          { backgroundColor: colors['lightTheme'].homeScreen.backgroundColor },
+          {
+            marginBottom: route?.params?.bottomInsets,
+          },
+        ]}
+      >
+        <TopHeader
+          onOpenMenuDrawer={() => {
+            navigation?.dispatch(DrawerActions?.toggleDrawer());
+          }}
+          headerText={Strings.THREADS}
+          subHeaderText={subHeaderText}
+          onNavigateToFeeds={() => {
+            //@ts-ignore
+            navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+              screen: ZONOAPPROUTES.FEEDS_SCREEN,
+            });
+          }}
+          onSearchClick={handleSearchModalPress}
+          onFilterClick={showFilter}
+        />
+        <ThreadsView
+          onNavigateClosedThreads={onNavigateClosedThreads}
+          selectedTab={selectedTab}
+          setSelectedTab={setSelectedTab}
+        />
+      </View>
       <ThreadsModalGroup
         ref={ref}
-        isSales={isNotDistributor}
+        isSales={!isDistributor}
         navigation={navigation}
+        selectedTab={selectedTab}
       />
-    </View>
+    </>
   );
 };
-
-interface TabViewProps {
-  selectedTab: number;
-  onSelectTab: (index: number) => void;
-  tabBarData: { headerText: string; unreadCount: number }[];
-}
-const TabView: React.FC<TabViewProps> = ({
-  selectedTab,
-  onSelectTab,
-  tabBarData,
-}) => {
-  return (
-    <View
-      style={[
-        globalStyles.flexRowAlCenterJcSpaceBetn,
-        globalStyles.pH16,
-        globalStyles.borderBWith1,
-        {
-          backgroundColor: colors['lightTheme'].white,
-          borderBottomColor: colors['lightTheme'].background,
-        },
-      ]}
-    >
-      {tabBarData.map(({ headerText, unreadCount }, index) => (
-        <View
-          key={index}
-          style={[
-            globalStyles.flexRowAlCenterJcFlexStart,
-            globalStyles.gap4,
-            selectedTab === index ? styles.selectedTab : styles.tab,
-          ]}
-        >
-          <Text
-            style={[
-              globalStyles.ttHovesMedium16,
-              globalStyles.textAlignCenter,
-              globalStyles.alignSelfCenter,
-              {
-                color:
-                  selectedTab === index
-                    ? colors['lightTheme'].black
-                    : colors['lightTheme'].textPrimaryGrey,
-              },
-            ]}
-            onPress={() => onSelectTab(index)}
-          >
-            {headerText}
-          </Text>
-          {unreadCount > 0 && <MessageCounter number={unreadCount} />}
-        </View>
-      ))}
-    </View>
-  );
-};
-
-const styles = StyleSheet.create({
-  selectedTab: {
-    paddingBottom: 16,
-    borderBottomWidth: 2,
-    borderBottomColor: '#000000',
-    paddingHorizontal: 16,
-  },
-  tab: {
-    paddingHorizontal: 16,
-    paddingBottom: 16,
-    borderBottomWidth: 2,
-    borderBottomColor: 'transparent',
-  },
-  bubbleContainer: {
-    backgroundColor: colors['lightTheme'].cherryRed,
-  },
-});

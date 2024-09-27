@@ -1,4 +1,5 @@
 export enum ListInputItemOptions {
+  dispatchStatus = 'Dispatch Status',
   tags = 'Tags',
   customers = 'Customers',
   status = 'status',
@@ -53,6 +54,7 @@ export enum ListInputItemOptions {
   invoiceStatus = 'Invoice Status',
   categories = 'Categories',
   threadActionsTags = 'Tags ',
+  issueTransactionType = 'Issue Transaction',
   principal = 'Principal',
   ledgerAmount = 'Amount',
   adminImportSource = 'Import Source',
@@ -162,4 +164,39 @@ export enum RecentSearchTypes {
   THREADS = 'threads',
   FORWARD = 'forward',
   TAGS = 'tags',
+  PAYMENT = 'payment',
 }
+
+export enum EpochScreenType {
+  REPORT = 'REPORT',
+  ORDERLIST = 'ORDER LIST',
+  INVOICELIST = 'INVOICE LIST',
+}
+
+export interface Epoch {
+  [key: string]: {
+    startDate: Date;
+    endDate: Date;
+  };
+}
+
+export enum SiftScreenEnum {
+  APPLIED_FILTERS = 'APPLIED_FILTERS',
+  PRODUCT_PERFORMANCE_REPORTS = 'PRODUCT_PERFORMANCE_REPORTS',
+  CUSTOMER_PERFORMANCE_REPORTS = 'CUSTOMER_PERFORMANCE_REPORTS',
+  INVOICE_REPORTS = 'INVOICE_REPORTS',
+  ORDER_DETAILS_REPORT = 'ORDER_DETAILS_REPORT',
+  SALES_TEAM_CHECKINS_REPORT = 'SALES_TEAM_CHECKINS_REPORT',
+  PAYMENTS_REPORT = 'PAYMENTS_REPORT',
+  SUPPLY_TRACKER = 'SUPPLY_TRACKER',
+}
+
+type SiftScreenValueType = {
+  [key: string]: any;
+};
+
+export type Sift = {
+  [K in SiftScreenEnum]: SiftScreenValueType | undefined;
+} & {
+  [SiftScreenEnum.APPLIED_FILTERS]: SiftScreenValueType;
+};

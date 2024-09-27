@@ -4,6 +4,10 @@ export const principalReportsConfig: Record<
   PrincipalReportsColumnKey,
   ColumnConfig
 > = {
+  sNo: {
+    name: 'S.No',
+    alignment: 'flex-end',
+  },
   orderDate: {
     name: 'Date',
     sortField: 'orderDate',

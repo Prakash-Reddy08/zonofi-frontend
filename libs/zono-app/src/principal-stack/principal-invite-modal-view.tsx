@@ -95,7 +95,7 @@ export const PrincipalInviteModalView: React.FC<
           <View>
             <Text
               style={[
-                globalStyles.poppinRegular18,
+                globalStyles.ttHovesRegular18,
                 globalStyles.alignSelfCenter,
               ]}
             >
@@ -103,7 +103,7 @@ export const PrincipalInviteModalView: React.FC<
             </Text>
             <Text
               style={[
-                globalStyles.poppinMedium12,
+                globalStyles.ttHovesMedium12,
                 globalStyles.mB16,
                 globalStyles.mT8,
               ]}

@@ -44,11 +44,6 @@ export default function ChannelMemberDetails(
 ) {
   const { onOpenAddChannelMembers } = props;
   const channelData = useAppSelector(getCurrentChannel);
-  const threadTypes = [
-    ChannelTypeEnum.CUSTOMERTHREAD,
-    ChannelTypeEnum.ISSUETHREAD,
-    ChannelTypeEnum.THREAD,
-  ] as string[];
   const [selectedTab, setSelectedTab] = React.useState<string>('customer');
   const searchTerm = useAppSelector(getSearchKey);
   const [filteredCustomers, setFilteredCustomers] = React.useState<
@@ -59,12 +54,29 @@ export default function ChannelMemberDetails(
   >([]);
   const { theme } = React.useContext(ThemeContext);
 
-  const customersConfig = useAppSelector(
+  const customersListConfig = useAppSelector(
     getConfigByTableKey('commsDetailsCustomers')
   );
-  const teamConfig = useAppSelector(
+  const { action, ...restCustomerColumns } = customersListConfig || {};
+  const customersConfig = React.useMemo(() => {
+    if (channelData?.channelSubType === ChannelTypeEnum.ISSUETHREAD) {
+      return restCustomerColumns;
+    }
+    return customersListConfig;
+  }, [channelData]);
+
+  const teamsTableConfig = useAppSelector(
     getConfigByTableKey('commsDetailsTeamMembers')
   );
+
+  const { roleInThread, ...restTeamColumns } = teamsTableConfig || {};
+
+  const teamConfig = React.useMemo(() => {
+    if (channelData?.channelSubType === ChannelTypeEnum.ISSUETHREAD) {
+      return teamsTableConfig;
+    }
+    return restTeamColumns;
+  }, []);
 
   const { customers, teamMembers } = channelData || {};
 
@@ -88,8 +100,6 @@ export default function ChannelMemberDetails(
       ?.includes(searchTerm?.toLowerCase()?.replace(/\s/g, '') || '') ??
       false);
 
-  const { role, ...restTeamConfig } = teamConfig || {};
-
   const allTabs: Tabs = React.useMemo(
     () => ({
       customer: {
@@ -109,9 +119,7 @@ export default function ChannelMemberDetails(
       teamMember: {
         title: 'Team Members',
         tabText: `${teamMembers?.length || ''} Team Members`,
-        tableConfig: threadTypes.includes(channelData.type)
-          ? restTeamConfig
-          : teamConfig,
+        tableConfig: teamConfig,
         addMoreText: 'Add/Modify Team',
         addMoreFunction: () => onOpenAddChannelMembers('teamMembers'),
         searchPlaceholder: 'Search by Name, and Mobile Number',
@@ -129,7 +137,7 @@ export default function ChannelMemberDetails(
     return Object.fromEntries(
       Object.entries(allTabs).filter(([key]) => tabs.includes(key))
     );
-  }, [allTabs, channelData?.type]);
+  }, []);
 
   React.useEffect(() => {
     return () => {
@@ -161,7 +169,10 @@ export default function ChannelMemberDetails(
     'break',
   ];
 
-  if (channelData?.role === 'ADMIN' || channelData?.role === 'CUSTOMERADMIN') {
+  if (
+    channelData?.channelRole === 'ADMIN' ||
+    channelData?.channelRole === 'CUSTOMERADMIN'
+  ) {
     customHeaderRightList.push('add-members');
   }
 
@@ -223,10 +234,14 @@ export default function ChannelMemberDetails(
                 placeholderText: requiredTabs[selectedTab]?.searchPlaceholder,
               }}
               filter={requiredTabs[selectedTab]?.filter}
-              addMembersContent={{
-                entity: requiredTabs[selectedTab]?.addMoreText,
-                onClick: requiredTabs[selectedTab]?.addMoreFunction,
-              }}
+              addMembersContent={
+                channelData.type.includes('TH') && selectedTab === 'customer'
+                  ? undefined
+                  : {
+                      entity: requiredTabs[selectedTab]?.addMoreText,
+                      onClick: requiredTabs[selectedTab]?.addMoreFunction,
+                    }
+              }
               extraJSXElements={Object.entries(requiredTabs).map(
                 ([key, value]) => (
                   <div

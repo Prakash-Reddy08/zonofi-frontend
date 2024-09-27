@@ -13,6 +13,7 @@ import {
   FirmSection,
   formatAddress,
   InputKeyboardType,
+  pinCodeValidation,
   Strings,
   SVGS,
 } from '@zonofi/zono-app';
@@ -67,6 +68,11 @@ export const CustomerFirmAddressView: React.FC<
 
   const [isAddressSame, setIsAddressSame] = useState(false);
   const [statesList, setStatesList] = useState<State[]>([]);
+  const [errors, setErrors] = useState({
+    postcode: false,
+    shippingPostcode: false,
+  });
+
   const [getStates] = useLazyGetAllStatesQuery();
 
   useEffect(() => {
@@ -138,6 +144,7 @@ export const CustomerFirmAddressView: React.FC<
       field: Strings.POST_CODE,
       maxLength: 6,
       keyboardType: InputKeyboardType.PHONE,
+      validationRules: [pinCodeValidation],
     },
     {
       label: Strings.CITY,
@@ -183,6 +190,7 @@ export const CustomerFirmAddressView: React.FC<
       field: 'shippingPostcode',
       maxLength: 6,
       keyboardType: InputKeyboardType.PHONE,
+      validationRules: [pinCodeValidation],
     },
     {
       label: Strings.CITY,
@@ -316,6 +324,13 @@ export const CustomerFirmAddressView: React.FC<
     });
   };
 
+  const onValidateError = (isValid: boolean, key: string) => {
+    setErrors((prev) => ({
+      ...prev,
+      [key]: !isValid,
+    }));
+  };
+
   return (
     <View>
       <ScrollView
@@ -340,6 +355,8 @@ export const CustomerFirmAddressView: React.FC<
             onCheckPress={handleIsAddressSameChange}
             statesList={statesList}
             loading={section.loading}
+            onValidateError={onValidateError}
+            errors={errors}
           />
         ))}
       </ScrollView>

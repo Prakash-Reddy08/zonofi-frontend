@@ -995,7 +995,7 @@ export const ordersApi = Api.injectEndpoints({
         method: 'POST',
         body: args,
       }),
-      transformResponse: (res: OrderLogsResponse[]) => {
+      transformResponse: (res: any[]) => {
         const formatTime = (inputDateString: string) => {
           const inputDate = new Date(inputDateString);
           const formattedTime = inputDate.toLocaleTimeString('en-US', {
@@ -1006,32 +1006,60 @@ export const ordersApi = Api.injectEndpoints({
           return formattedTime;
         };
 
+        // const audits = res
+        //   ?.map((obj) => {
+        //     const data = obj.data?.map((x) => {
+        //       if (x?.action === OrderLogsTypes.REMAPPED) {
+        //         return {
+        //           ...x,
+        //           sequence: obj.sequence,
+        //           productName: x.updatedFields?.productDetails?.name,
+        //           sku: x.updatedFields?.productDetails?.sku,
+        //           oldProductName: x.updatedFields?.oldProductDetails?.name,
+        //           oldSku: x.updatedFields?.oldProductDetails?.sku,
+        //         };
+        //       } else {
+        //         return {
+        //           ...x,
+        //           sequence: obj.sequence,
+        //           productName:
+        //             obj.productDetails?.name ?? obj?.productDetails ?? '-',
+        //           sku: obj?.productDetails?.sku ?? '-',
+        //         };
+        //       }
+        //     });
+        //     return { ...obj, data: data };
+        //   })
         const audits = res
           ?.map((obj) => {
-            const data = obj.data?.map((x) => {
-              if (x?.action === OrderLogsTypes.REMAPPED) {
-                return {
-                  ...x,
-                  sequence: obj.sequence,
-                  productName: x.updatedFields?.productDetails?.name,
-                  sku: x.updatedFields?.productDetails?.sku,
-                  oldProductName: x.updatedFields?.oldProductDetails?.name,
-                  oldSku: x.updatedFields?.oldProductDetails?.sku,
-                };
-              } else {
-                return {
-                  ...x,
-                  sequence: obj.sequence,
-                  productName:
-                    obj.productDetails?.name ?? obj?.productDetails ?? '-',
-                  sku: obj?.productDetails?.sku ?? '-',
-                };
+            let data
+            if (obj?.action === OrderLogsTypes.REMAPPED){
+              data={
+                productName: obj?.productVariantName ?? '-',
+                oldProductName:obj.changes?.productVariantId?.oldValue,
+                quantity:'',
+                unitPrice: obj?.changes?.unitPrice?.newValue ?? '-', 
+                action: obj?.action ?? '-', 
+                createdDate: obj?.createdDate ?? '-',
+                userName: obj?.userName ?? '-',
+                timestamp: obj?.createdDate ?? '-',
               }
-            });
-            return { ...obj, data: data };
+            }else{
+              data = {
+                productName: obj?.productVariantName ?? '-',
+                quantity:'',
+                unitPrice: obj?.changes?.unitPrice?.newValue ?? '-', 
+                action: obj?.action ?? '-', 
+                createdDate: obj?.createdDate ?? '-',
+                userName: obj?.userName ?? '-',
+                timestamp: obj?.createdDate ?? '-',
+              };
+            }
+           
+           
+
+            return {...obj,...data}
           })
-          ?.map((data) => data?.data)
-          ?.flat()
           ?.sort(
             (a, b) =>
               new Date(b.timestamp).getTime() -

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="13" height="12.002" viewBox="0 0 13 12.002">
+  <defs>
+    <linearGradient id="linear-gradient" x1="0.279" y1="-0.16" x2="0.698" y2="1.04" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#eba84b"/>
+      <stop offset="1" stop-color="#d97218"/>
+    </linearGradient>
+  </defs>
+  <g id="icons8-product" transform="translate(-5 -6)">
+    <path id="Path_360398" data-name="Path 360398" d="M17.648,22H6.685A.678.678,0,0,1,6,21.335V12H18.333v9.335A.678.678,0,0,1,17.648,22Z" transform="translate(-0.667 -4)" fill="url(#linear-gradient)"/>
+    <rect id="Rectangle_121092" data-name="Rectangle 121092" width="3.43" height="0.858" transform="translate(13.05 16.291)" fill="#633412"/>
+    <path id="Path_360399" data-name="Path 360399" d="M35.334,30.667,34.667,30,34,30.667h.333v1H35v-1Z" transform="translate(-19 -15.999)" fill="#633412"/>
+    <path id="Path_360400" data-name="Path 360400" d="M29.334,30.667,28.667,30,28,30.667h.333v1H29v-1Z" transform="translate(-15.108 -15.999)" fill="#633412"/>
+    <path id="Path_360401" data-name="Path 360401" d="M18,8H5V6.667A.678.678,0,0,1,5.684,6H17.316A.678.678,0,0,1,18,6.667Z" fill="#fabb62"/>
+  </g>
+</svg>

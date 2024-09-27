@@ -29,8 +29,8 @@ export const OrderInfoCard: React.FC<OrderInfoCardProps> = ({ data, onPressTags 
         data?.orderNumber || Strings.NOT_AVAILABLE
       } • ${Strings.X_SKUS.replace(
         'X',
-        data?.skuCount
-      )} • ${getCalculatedAmount(data?.totalWithTax?.toString())}`,
+        data?.skuCount || '0'
+      )} • ${getCalculatedAmount(data?.totalWithTax?.toString() || '0')}`,
     },
     ...(data?.orderedBy
       ? [

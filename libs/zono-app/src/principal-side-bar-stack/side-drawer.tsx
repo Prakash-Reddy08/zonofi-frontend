@@ -63,7 +63,7 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({ props }) => {
         >
           <Text
             style={[
-              globalStyles.poppinSemiBold18,
+              globalStyles.ttHovesDemiBold18,
               { color: colors['lightTheme'].textPrimary },
             ]}
           >
@@ -108,7 +108,7 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({ props }) => {
             <View style={[globalStyles.flexColumn]}>
               <Text
                 style={[
-                  globalStyles.poppinMedium16,
+                  globalStyles.ttHovesMedium16,
                   { color: colors['lightTheme'].textPrimary },
                 ]}
               >
@@ -117,7 +117,7 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({ props }) => {
               {customerSummaryResponse.isSuccess && (
                 <Text
                   style={[
-                    globalStyles.poppinMedium12,
+                    globalStyles.ttHovesMedium12,
                     { color: colors['lightTheme'].grey87Opacity },
                   ]}
                 >
@@ -137,17 +137,10 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({ props }) => {
           globalStyles.mB8,
         ]}
       >
-        <PoweredBy
-          textStyle={[
-            UltimateConfig.APP === AppName.PHARMCONNECT
-              ? globalStyles.poppinMedium16
-              : globalStyles.poppinRegular10,
-            { color: colors['lightTheme'].textPrimary },
-          ]}
-        />
+        <PoweredBy />
         <Text
           style={[
-            globalStyles.poppinRegular14,
+            globalStyles.ttHovesRegular14,
             { color: colors['lightTheme'].textPrimary },
           ]}
         >

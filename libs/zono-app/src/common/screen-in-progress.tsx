@@ -20,7 +20,7 @@ export const ScreenProgressView: React.FC<Props> = () => {
       <SVGS.Search />
       <Text
         style={[
-          globalStyles.poppinSemiBold16,
+          globalStyles.ttHovesDemiBold16,
           { color: colors['lightTheme'].black },
         ]}
       >
@@ -28,7 +28,7 @@ export const ScreenProgressView: React.FC<Props> = () => {
       </Text>
       <Text
         style={[
-          globalStyles.poppinMedium12,
+          globalStyles.ttHovesMedium12,
           {
             color: colors['lightTheme'].textSecondary,
           },

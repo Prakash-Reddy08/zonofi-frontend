@@ -150,6 +150,26 @@ export const useSmartFilter = () => {
         eitherOr: true,
       },
     ],
+    [ListInputItemOptions.paymentStatus]: [
+      { id: 'P', value: 'Paid', selected: false },
+      { id: 'F', value: 'Failed', selected: false },
+
+      {
+        id: 'C',
+        value: 'Created',
+        selected: false,
+      },
+      {
+        id: 'CNF',
+        value: 'Confirmed',
+        selected: false,
+      },
+      {
+        id: 'N',
+        value: 'Cancelled',
+        selected: false,
+      },
+    ],
     [ListInputItemOptions.customerStatus]: [
       {
         id: 'Unlocked',
@@ -160,6 +180,26 @@ export const useSmartFilter = () => {
       {
         id: 'Locked',
         value: 'Locked',
+        selected: false,
+        eitherOr: true,
+      },
+    ],
+    [ListInputItemOptions.importSource]: [
+      {
+        id: 'manual',
+        value: 'Manual Order',
+        selected: false,
+        eitherOr: true,
+      },
+      {
+        id: 'upload',
+        value: 'Upload Order',
+        selected: false,
+        eitherOr: true,
+      },
+      {
+        id: 'whatsapp',
+        value: 'WhatsApp Order',
         selected: false,
         eitherOr: true,
       },

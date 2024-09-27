@@ -9,7 +9,6 @@ import {
   Media,
   MessageActionType,
   MessageEnvelope,
-  MsgUsrData,
 } from '@zonofi/common';
 
 export const MESSAGE_FEATURE_KEY = 'msgData';
@@ -19,18 +18,14 @@ interface SelectedMessageAction {
   envelope: MessageEnvelope | undefined;
   isLoading?: boolean;
 }
+
 export interface MsgState {
   messages: { [channel: string]: MessageEnvelope[] };
   msgPagination: { [channel: string]: boolean };
-  typingIndicator: { [chnlId: string]: { [userId: string]: string | null } };
-  typingIndicatorTimeout: number;
-  usersMetaData: { [userId: string]: MsgUsrData };
   unreadMessageCount: Record<string, UnreadMessageCount>;
   hasUnreadMessage: { channel: boolean; thread: boolean };
   chatActionDrawer: ActionDrawer;
   scrollToBottom: boolean;
-  deleteMessage?: MessageEnvelope;
-  forwardMessage?: MessageEnvelope;
   selectedMessage?: SelectedMessageAction;
   showLoader: boolean;
 }
@@ -38,9 +33,6 @@ export interface MsgState {
 export const initialMsgState: MsgState = {
   messages: {},
   msgPagination: {},
-  typingIndicator: {},
-  typingIndicatorTimeout: 10,
-  usersMetaData: {},
   unreadMessageCount: {},
   hasUnreadMessage: { channel: false, thread: false },
   chatActionDrawer: {
@@ -52,7 +44,6 @@ export const initialMsgState: MsgState = {
     isRedirectFromZoAI: false,
   },
   scrollToBottom: false,
-  forwardMessage: undefined,
   showLoader: false,
 };
 
@@ -60,14 +51,6 @@ export const msgSlice = createSlice({
   name: MESSAGE_FEATURE_KEY,
   initialState: initialMsgState,
   reducers: {
-    updateMessages(
-      state,
-      action: PayloadAction<{ [channel: string]: MessageEnvelope[] }>
-    ) {
-      const messages = { ...state.messages };
-      const updatedMessages = { ...messages, ...action.payload };
-      state.messages = updatedMessages;
-    },
     updateMessagesByChannelId(
       state,
       action: PayloadAction<{ channelId: string; messages: MessageEnvelope[] }>
@@ -82,35 +65,23 @@ export const msgSlice = createSlice({
       const { channelId, pagination } = action.payload;
       state.msgPagination[channelId] = pagination;
     },
-    updateTypingIndicator(
-      state,
-      action: PayloadAction<{
-        [chnlId: string]: { [userId: string]: string | null };
-      }>
-    ) {
-      const typingIndicator = { ...state.typingIndicator };
-      const updated = { ...typingIndicator, ...action.payload };
-      state.typingIndicator = updated;
-    },
-    addUserMetaData(state, action: PayloadAction<MsgUsrData>) {
-      state.usersMetaData[action.payload.id] = action.payload;
-    },
     upsertMessage(state, action: PayloadAction<Partial<MessageEnvelope>>) {
       const message = action.payload;
       if (!message || !message.channel || !message.message) {
         return;
       }
-      const { channel, message: messagePayload } = message;
+      const { channel, message: messagePayload, timetoken } = message;
 
       if (!(channel.includes('_inbound_v1') && !messagePayload?.isZoey)) {
         const existingChannel = [...(state.messages[channel] || [])];
 
-        if (messagePayload._id) {
+        if (timetoken) {
           // Update existing message
-          const existingMessageIndex = existingChannel.findIndex((msg) => {
-            const curr = { ...msg.message };
-            return curr._id === messagePayload._id;
-          });
+          const existingMessageIndex = existingChannel.findIndex(
+            ({ timetoken: msgTimetoken }) => {
+              return timetoken === msgTimetoken;
+            }
+          );
           if (existingMessageIndex !== -1) {
             const oldMessage = {
               ...existingChannel[existingMessageIndex],
@@ -163,7 +134,7 @@ export const msgSlice = createSlice({
 
       Object.entries(payload).forEach(([chId, data]) => {
         if (!chId.includes('inbound_v1')) {
-          const oldData = unreadMessageCount?.[chId];
+          const oldData = unreadMessageCount?.[chId] || { count: 0, type: '' };
           unreadMessageCount[chId] = oldData
             ? { ...oldData, ...data }
             : ({ ...data } as UnreadMessageCount);
@@ -171,13 +142,10 @@ export const msgSlice = createSlice({
       });
 
       const channelUnread = Object.values(unreadMessageCount).filter(
-        (x) =>
-          x.type !== 'zo.ai' &&
-          (_.isUndefined(x.type) || !x.type?.includes('TH')) &&
-          x.count > 0
+        (x) => x.type === 'channel' && x.count > 0
       ).length;
       const threadUnread = Object.values(unreadMessageCount).filter(
-        (x) => x.type?.includes('TH') && x.count > 0
+        (x) => x.type === 'thread' && x.count > 0
       ).length;
 
       state.unreadMessageCount = unreadMessageCount;
@@ -204,18 +172,6 @@ export const msgSlice = createSlice({
     updateScrollToBottom(state, action: PayloadAction<boolean>) {
       state.scrollToBottom = action.payload;
     },
-    updateDeleteMessage(
-      state,
-      action: PayloadAction<MessageEnvelope | undefined>
-    ) {
-      state.deleteMessage = action.payload;
-    },
-    updateForwardMessage(
-      state,
-      action: PayloadAction<MessageEnvelope | undefined>
-    ) {
-      state.forwardMessage = action.payload;
-    },
     updateSelectedMessage(state, action: PayloadAction<SelectedMessageAction>) {
       state.selectedMessage = action.payload;
     },
@@ -226,11 +182,8 @@ export const msgSlice = createSlice({
 });
 
 export const {
-  updateMessages,
   updateMessagesByChannelId,
   updateChannelPagination,
-  updateTypingIndicator,
-  addUserMetaData,
   upsertMessage,
   clearAllMessageData,
   updateUnreadMessageCount,
@@ -238,8 +191,6 @@ export const {
   updateChatActionDrawer,
   updateScrollToBottom,
   closeChatActionDrawer,
-  updateDeleteMessage,
-  updateForwardMessage,
   updateSelectedMessage,
   updateShowLoader,
 } = msgSlice.actions;
@@ -247,12 +198,7 @@ export const {
 export const getMsgSliceState = (rootState: RootState): MsgState =>
   rootState[MESSAGE_FEATURE_KEY];
 
-export const getAllMessages = createSelector(
-  getMsgSliceState,
-  (state) => state.messages
-);
-
-export const getCurrentChannelMessages = (channelId: string) =>
+export const getChannelMessages = (channelId: string) =>
   createSelector(
     getMsgSliceState,
     (state) => state.messages?.[channelId] || []
@@ -264,27 +210,6 @@ export const getCurrentChannelPagination = (channelId: string) =>
     (state) => state.msgPagination?.[channelId] || false
   );
 
-export const getTypingIndicators = createSelector(
-  getMsgSliceState,
-  (state) => state.typingIndicator
-);
-
-export const getCurrentChannelTypingIndicator = (channelId: string) =>
-  createSelector(
-    getMsgSliceState,
-    (state) => state.typingIndicator?.[channelId] || {}
-  );
-
-export const getTypingIndicatorTimeout = createSelector(
-  getMsgSliceState,
-  (state) => state.typingIndicatorTimeout
-);
-
-export const getAllUsersMetaData = createSelector(
-  getMsgSliceState,
-  (state) => state.usersMetaData
-);
-
 export const getHasUnreadMessageData = createSelector(
   getMsgSliceState,
   (state) => state.hasUnreadMessage
@@ -295,6 +220,12 @@ export const getUnreadMesssageCount = createSelector(
   (state) => state.unreadMessageCount
 );
 
+export const getChannelUnreadMesssageCount = (channelId: string) =>
+  createSelector(
+    getMsgSliceState,
+    (state) => state.unreadMessageCount[channelId]?.count || 0
+  );
+
 export const getChatActionDrawer = createSelector(
   getMsgSliceState,
   (state) => state.chatActionDrawer
@@ -303,16 +234,6 @@ export const getChatActionDrawer = createSelector(
 export const getIsScrollToBottom = createSelector(
   getMsgSliceState,
   (state) => state.scrollToBottom
-);
-
-export const getDeleteMessage = createSelector(
-  getMsgSliceState,
-  (state) => state.deleteMessage
-);
-
-export const getForwardMessage = createSelector(
-  getMsgSliceState,
-  (state) => state.forwardMessage
 );
 
 export const getSelectedMessage = createSelector(
