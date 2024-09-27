@@ -133,12 +133,18 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
       name: Strings.PAYMENTS,
       iconName: 'PaymentIcon',
       onPress: () => {
-        navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP, {
-          screen: ZONOAPPROUTES.DAYBOOK_SCREEN,
-          params: {
-            id: 2,
-          },
-        });
+        if (isDistributorFlow) {
+          navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+            screen: ZONOAPPROUTES.PAYMENT_SCREEN,
+          });
+        } else {
+          navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP, {
+            screen: ZONOAPPROUTES.DAYBOOK_SCREEN,
+            params: {
+              id: 2,
+            },
+          });
+        }
       },
       alignment: 'col',
       textStyle: [globalStyles.ttHovesMedium14, { marginTop: -6 }],
@@ -170,7 +176,7 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
         {quickLinks
           ?.filter((i) => {
             if (isCustomerFlow) {
-              return ![Strings.SCHEMES, Strings.PAYMENTS]?.includes(i.name);
+              return ![Strings.SCHEMES]?.includes(i.name);
             }
             return i;
           })
