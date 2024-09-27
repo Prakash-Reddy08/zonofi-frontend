@@ -11,6 +11,7 @@ import {
 import {
   AllInclusiveTable,
   DispatchNoteDetailDrawer,
+  SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
 } from '@zonofi/shared';
@@ -19,6 +20,8 @@ import useDispatchNote from './hooks/useDispatchNote';
 import GetString from './components/getString';
 import moment from 'moment';
 import GetStatus from './components/getStatus';
+import { DownloadButton } from '@zonofi/commerce-common';
+import { SVGS } from '@zonofi/commerce-design-system';
 
 export const DispatchNoteTableScreen = () => {
   const { theme } = useContext(ThemeContext);
@@ -41,6 +44,7 @@ export const DispatchNoteTableScreen = () => {
     setPageSize,
     setIsOpenDeatilsDrawer,
     fetchDispatchNoteList,
+    getDispatchDocuments,
   } = useDispatchNote();
 
   const getColumnData = () => {
@@ -79,6 +83,24 @@ export const DispatchNoteTableScreen = () => {
       ),
       boxsWeight: (
         <GetString text={`${item.numOfBoxes} & ${item.totalWeightINKg}Kg`} />
+      ),
+      download: item.docs !== null && (
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'flex-end',
+            marginRight: '16px',
+          }}
+        >
+          <img
+            alt="download-icon"
+            src={SHARED_SVGS.DownloadBlue}
+            style={{cursor:'pointer'}}
+            onClick={() => {
+              getDispatchDocuments('dispatch', item.id);
+            }}
+          />
+        </div>
       ),
     }));
   };
