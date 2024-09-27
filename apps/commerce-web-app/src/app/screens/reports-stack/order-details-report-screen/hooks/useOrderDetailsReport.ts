@@ -213,7 +213,7 @@ export const useOrderDetailsReport = () => {
     salesteammembername: renderFooterContentItem(
       {
         title: 'Total Sales Team Members',
-        value: orderReportResponse?.data?.totalOrders ?? 0,
+        value: orderReportResponse?.data?.totalSalesMember ?? 0,
       },
       theme,
       false,

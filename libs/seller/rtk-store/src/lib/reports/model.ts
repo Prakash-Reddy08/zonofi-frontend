@@ -582,6 +582,7 @@ export interface OrderDetailsReportResponse {
   endRecord: number;
   startRecord: number;
   totalRecords: number;
+  totalSalesMember: number;
   reportId: string;
 }
 
