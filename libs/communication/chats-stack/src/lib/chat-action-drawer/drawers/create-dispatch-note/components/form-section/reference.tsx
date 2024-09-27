@@ -37,6 +37,11 @@ const Reference = (props: ReferenceProps) => {
     fetchOrdersResponse,
   } = useReference();
 
+  const resetReferenceData = () => {
+    onChange('selectedOrder', []);
+    onChange('selectedInvoice', []);
+  };
+
   return (
     <div className="dispatch-note-from">
       <div
@@ -51,6 +56,7 @@ const Reference = (props: ReferenceProps) => {
           checked={showReference}
           onClick={() => {
             setReference(!showReference);
+            showReference && resetReferenceData();
           }}
         />
         {getString({
