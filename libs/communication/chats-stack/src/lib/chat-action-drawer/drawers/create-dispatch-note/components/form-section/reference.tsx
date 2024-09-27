@@ -42,6 +42,15 @@ const Reference = (props: ReferenceProps) => {
     onChange('selectedInvoice', []);
   };
 
+  React.useEffect(() => {
+    const { selectedInvoice, selectedOrder } = dispatchNoteData;
+    if (selectedInvoice.length !== 0 || selectedOrder.length !== 0) {
+      setReference(true);
+    } else {
+      setReference(false);
+    }
+  }, [dispatchNoteData]);
+
   return (
     <div className="dispatch-note-from">
       <div
