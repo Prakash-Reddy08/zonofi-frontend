@@ -200,7 +200,7 @@ export const SchemeDetailsScreen: React.FC<
           </View>
           <Text
             style={[
-              globalStyles.poppinSemiBold16,
+              globalStyles.ttHovesDemiBold16,
               globalStyles.mV4,
               { color: colors['lightTheme'].primaryTextBlack },
             ]}

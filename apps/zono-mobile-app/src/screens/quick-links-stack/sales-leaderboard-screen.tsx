@@ -58,6 +58,14 @@ export const SalesLeaderboardScreen: React.FC<
     endDate: moment().endOf('day').toString(),
   });
 
+  const filteredData = React.useMemo(() => {
+    return (
+      salesLeaderBoardRes.data?.data?.filter(
+        (salesPerson) => Number(salesPerson?.totalValue) > 0
+      ) || []
+    );
+  }, [salesLeaderBoardRes.isSuccess]);
+
   const subHeaderText = React.useMemo(
     () =>
       loggedInUser === InviteUserType.SALES_LOWER
@@ -117,7 +125,7 @@ export const SalesLeaderboardScreen: React.FC<
     () =>
       salesLeaderBoardRes.isError ||
       (salesLeaderBoardRes.isSuccess &&
-        !salesLeaderBoardRes.data?.leaderboard?.length),
+        !salesLeaderBoardRes.data?.data?.length),
     [salesLeaderBoardRes]
   );
   return (
@@ -156,7 +164,7 @@ export const SalesLeaderboardScreen: React.FC<
           />
         </View>
       )}
-      {salesLeaderBoardRes.data?.leaderboard?.length && (
+      {!!filteredData.length && (
         <View
           style={[
             globalStyles.p16,
@@ -177,7 +185,7 @@ export const SalesLeaderboardScreen: React.FC<
           ).format('MMM DD, YYYY')}`}</Text>
           <View
             style={[
-              salesLeaderBoardRes.data?.leaderboard?.length < 3
+              filteredData?.length < 3
                 ? globalStyles.flexRowAlCenterJcCenter
                 : globalStyles.flexRowAlCenterJcSpaceBetn,
               globalStyles.gap24,
@@ -185,57 +193,55 @@ export const SalesLeaderboardScreen: React.FC<
               globalStyles.pV12,
             ]}
           >
-            {salesLeaderBoardRes.data?.leaderboard
-              ?.slice(0, 3)
-              .map((data, index) => (
-                <View
-                  key={index}
-                  style={[globalStyles.gap24, globalStyles.alCentJcCenter]}
-                >
-                  <View>
-                    <Avatar
-                      title={data.name}
-                      size={60}
-                      styles={[
-                        globalStyles.borderWidth2,
-                        { borderColor: colors['lightTheme'].dandelion },
-                      ]}
-                      labelStyles={[
-                        globalStyles.ttHovesDemiBold18,
-                        { color: colors['lightTheme'].cocoaBrown },
-                      ]}
-                    />
-                    <StarView
-                      style={[globalStyles.posAbsolute, { top: 44, left: 20 }]}
-                      value={data.position}
-                    />
-                  </View>
-                  <View style={[globalStyles.alignItemsCenter]}>
-                    <Text
-                      style={[
-                        globalStyles.ttHovesMedium14,
-                        { color: colors['lightTheme'].primaryTextBlack },
-                      ]}
-                    >
-                      {startCase(camelCase(data.name || ''))}
-                    </Text>
-                    <Text
-                      style={[
-                        globalStyles.ttHovesDemiBold12,
-                        { color: colors['lightTheme'].tertiaryTextBlack },
-                      ]}
-                    >
-                      {getCalculatedAmount(
-                        String(Number(data.totalValue || '0') / 100)
-                      )}
-                    </Text>
-                  </View>
+            {filteredData?.slice(0, 3).map((data, index) => (
+              <View
+                key={index}
+                style={[globalStyles.gap24, globalStyles.alCentJcCenter]}
+              >
+                <View>
+                  <Avatar
+                    title={data.name}
+                    size={60}
+                    styles={[
+                      globalStyles.borderWidth2,
+                      { borderColor: colors['lightTheme'].dandelion },
+                    ]}
+                    labelStyles={[
+                      globalStyles.ttHovesDemiBold18,
+                      { color: colors['lightTheme'].cocoaBrown },
+                    ]}
+                  />
+                  <StarView
+                    style={[globalStyles.posAbsolute, { top: 44, left: 20 }]}
+                    value={data.position}
+                  />
                 </View>
-              ))}
+                <View style={[globalStyles.alignItemsCenter]}>
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium14,
+                      { color: colors['lightTheme'].primaryTextBlack },
+                    ]}
+                  >
+                    {startCase(camelCase(data.name || ''))}
+                  </Text>
+                  <Text
+                    style={[
+                      globalStyles.ttHovesDemiBold12,
+                      { color: colors['lightTheme'].tertiaryTextBlack },
+                    ]}
+                  >
+                    {getCalculatedAmount(
+                      String(Number(data.totalValue || '0') / 100)
+                    )}
+                  </Text>
+                </View>
+              </View>
+            ))}
           </View>
         </View>
       )}
-      {salesLeaderBoardRes.data?.leaderboard?.length > 3 && (
+      {(salesLeaderBoardRes.data?.data?.length as number) > 3 && (
         <ScrollView
           contentContainerStyle={[
             globalStyles.p16,
@@ -249,16 +255,14 @@ export const SalesLeaderboardScreen: React.FC<
           }
         >
           <Theader headers={['Position', 'Name', 'Amount Collected']} />
-          {salesLeaderBoardRes.data?.leaderboard
-            ?.slice(3)
-            .map((item, index) => (
-              <TView
-                values={[item.position.toString(), item.name, item.totalValue]}
-                isShowDivider={
-                  index + 4 !== salesLeaderBoardRes.data?.leaderboard?.length
-                }
-              />
-            ))}
+          {salesLeaderBoardRes.data?.data?.slice(3).map((item, index) => (
+            <TView
+              values={[item.position.toString(), item.name, item.totalValue]}
+              isShowDivider={
+                index + 4 !== salesLeaderBoardRes.data?.data?.length
+              }
+            />
+          ))}
         </ScrollView>
       )}
       <DatePickerModal
@@ -279,7 +283,7 @@ export const SalesLeaderboardScreen: React.FC<
 interface Theader {
   headers: string[];
 }
-const getFlexStyle = (index) => {
+const getFlexStyle = (index: number) => {
   if (index === 0) return globalStyles.flex30Percent;
   return globalStyles.flex50Percent;
 };
@@ -310,7 +314,7 @@ interface TView {
 }
 
 const TView: React.FC<TView> = ({ values, isShowDivider }) => {
-  const getCell = (index, value) => {
+  const getCell = (index: number, value: string) => {
     if (index === 0) return <StarView value={Number(value)} />;
     if (index === 1)
       return (

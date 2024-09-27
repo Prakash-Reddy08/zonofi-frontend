@@ -5,11 +5,11 @@ import { ZoeyActionButton } from '../../zoey-components';
 import './zoey-reminder-card.scss';
 import {
   dispatch,
-  MessageType,
   updateActiveZoAIMessageData,
   updateZoeyOrderStatus,
   updateZoeyScreen,
 } from '@zonofi/seller-rtk-store';
+import { MessageType } from '@zonofi/common';
 
 interface ZoeyReminderCardProps {
   type: MessageType;

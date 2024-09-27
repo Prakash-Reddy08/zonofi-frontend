@@ -18,6 +18,7 @@ import {
   useMemberInvite,
   ChannelMemberInviteModal,
   Text,
+  usePackPressExitApp,
 } from '@zonofi/zono-app';
 import {
   dispatch,
@@ -61,6 +62,9 @@ export const ZonoDistributorHomeScreen: React.FC<
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const sellerWorkspaceId =
     selectedPrincipal?.principalWorkspaceId || workspaceId;
+
+  // backpress to exit app
+  usePackPressExitApp();
 
   const isShowCampaign = React.useMemo(
     () =>
@@ -244,7 +248,7 @@ export const ZonoDistributorHomeScreen: React.FC<
             </Text>
             <ScrollView
               horizontal
-              style={[globalStyles.pH16]}
+              style={[globalStyles.pH12]}
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={{ gap: 12, paddingRight: 25 }}
             >

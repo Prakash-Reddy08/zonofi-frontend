@@ -25,7 +25,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { mobileNumberValidate, valueRequired } from '../helpers';
 import { ActivityIndicator } from 'react-native';
-import { useGetChannelDetails } from '@zonofi/chats-native';
+import { useGetChannelDetails } from '@zonofi/chats-common';
 
 interface Props {
   navigation: any;
@@ -274,6 +274,7 @@ export const AddCustomerThreadModal = React.forwardRef(
                 globalStyles.flexRow,
                 globalStyles.gap16,
                 globalStyles.width86,
+                globalStyles.pB16,
               ]}
             >
               {actions.map((item, index) => (

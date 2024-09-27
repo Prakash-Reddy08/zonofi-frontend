@@ -26,8 +26,8 @@ import './styles.scss';
 import { ChatActionType, getFormattedAmount } from '@zonofi/common';
 import { OrderStatusTags } from '@zonofi/commerce-common';
 import { EmptyView } from '@zonofi/seller-design-system';
-import { SVGS } from '@zonofi/commerce-design-system';
 import Icon from 'react-native-easy-icon';
+import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 
 interface ThreadOrdersProps {
   goBack: () => void;
@@ -135,7 +135,7 @@ export const getThreadOrderItem = (
           }}
         >
           <img
-            src={SHARED_SVGS.OrderIcon}
+            src={COMMS_SVGS.ChatAvatarOrder}
             alt=""
             style={{ height: 24, width: 24, ...globalStyles.mR8 }}
           />
@@ -151,7 +151,7 @@ export const getThreadOrderItem = (
                 ...theme.fontConfig.semiBold,
                 color: '#676769',
               }}
-            >{`Order ID: ${
+            >{`Order No: ${
               order?.orderMetaData?.refOrderNumber ?? '<Not Available>'
             }`}</div>
             <div
@@ -311,7 +311,7 @@ export const ThreadOrders: React.FC<ThreadOrdersProps> = ({ goBack }) => {
         ) : response?.data?.order?.length === 0 ? (
           <div style={{ height: '95vh', ...globalStyles.displayFlex }}>
             <EmptyView
-              image={SVGS.NoProducts}
+              image={COMMS_SVGS.EmptyTable}
               header={'Sorry, we couldn’t find any Orders'}
               subHeader={''}
             />

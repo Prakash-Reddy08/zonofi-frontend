@@ -10,7 +10,6 @@ import {
 } from '@zonofi/shared';
 import { Toast } from '@zonofi/seller-design-system';
 import {
-  MessageType,
   ChatActionViewVariant,
   Invoice,
   closeChatActionDrawer,
@@ -30,7 +29,7 @@ import { CustomHeader } from '@zonofi/seller-design-system';
 import { isEmpty, isNull } from 'lodash';
 import moment from 'moment';
 import { DrawerWrapper } from '../drawer-wrapper';
-import { getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount, MessageType } from '@zonofi/common';
 import { DrawerHeader } from './drawer-header';
 import { COMMS_SVGS } from '../../assets';
 

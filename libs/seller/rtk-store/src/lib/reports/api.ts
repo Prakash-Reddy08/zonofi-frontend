@@ -1,6 +1,7 @@
-import { ListInputItemOptions } from '../filter/model';
-import { addListInputItems } from '../filter/slice';
+import { ListInputItemOptions, SiftScreenEnum } from '../filter/model';
+import { addListInputItems, updateSiftByScreen } from '../filter/slice';
 import { Api } from '../api/root-api';
+import { InvoiceStatusNames } from '../helpers';
 import {
   OtifAbsoluteOrdersDetailResponse,
   OtifDetailsRequest,
@@ -35,8 +36,39 @@ import {
   ReportDownloadRequest,
   LedgerSummaryReportsRequest,
   LedgerSummaryReportsResponse,
+  OrderSummaryReportDownloadReq,
+  OrderDetailsReportResponse,
+  OrderDetailsReportRequest,
+  SalesLeaderboardReportResponse,
+  SalesLeaderboardReportRequest,
+  SalesLeaderboardReportDownloadRequest,
+  InvoiceReportRequest,
+  InvoiceReportResponse,
+  CustomerReportDownloadRequest,
+  ProductReportDownloadRequest,
+  ProductPerformanceReportFilterRequest,
+  salesTeamCheckinReportResponse,
+  salesTeamCheckinReportRequest,
+  PaymentsReportResponse,
+  PaymentsReportRequest,
+  ProductPerformanceReportFilterResponse,
+  CustomerPerformanceReportFilterRequest,
+  CustomerPerformanceReportFilterResponse,
+  InviceReportFilterResponse,
+  InviceReportFilterRequest,
+  SalesTeamCheckinsReportFilterResponse,
+  SalesTeamCheckinsReportFilterRequest,
+  PaymentReportFilterResponse,
+  PaymentReportFilterRequest,
+  SupplyTrackerReportFilterResponse,
+  SupplyTrackerReportFilterRequest,
+  OrderDetailsReportFilterResponse,
+  OrderDetailsReportFilterRequest
 } from './model';
-import { mapDataToInputItems } from '../filter';
+import {
+  mapDataToInputItems,
+  mapDataToInputItemsFromAppliedFilter,
+} from '../filter';
 
 export const reportsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -103,7 +135,7 @@ export const reportsApi = Api.injectEndpoints({
       }),
     }),
     receivedOrdersReport: builder.mutation<
-      ReceivedOrdersReportResponse[],
+      { data: ReceivedOrdersReportResponse[]; updatedAt: string },
       ReceivedOrdersReportRequest
     >({
       query(arg) {
@@ -111,6 +143,15 @@ export const reportsApi = Api.injectEndpoints({
           url: '/hub/reports/api/v2/received-orders',
           method: 'POST',
           body: arg,
+        };
+      },
+      transformResponse: (response: {
+        data: ReceivedOrdersReportResponse[];
+        updatedAt: string;
+      }) => {
+        return {
+          data: response?.data,
+          updatedAt: response?.updatedAt,
         };
       },
     }),
@@ -151,7 +192,7 @@ export const reportsApi = Api.injectEndpoints({
       },
     }),
     topCustomersByOrderValue: builder.mutation<
-      CustomersByOrderValueResponse[],
+      CustomersByOrderValueResponse,
       CustomersByOrderValueRequest
     >({
       query(arg) {
@@ -163,7 +204,7 @@ export const reportsApi = Api.injectEndpoints({
       },
     }),
     bottomCustomersByOrderValue: builder.mutation<
-      CustomersByOrderValueResponse[],
+      CustomersByOrderValueResponse,
       CustomersByOrderValueRequest
     >({
       query(arg) {
@@ -175,7 +216,7 @@ export const reportsApi = Api.injectEndpoints({
       },
     }),
     topProductsByQuantitySold: builder.mutation<
-      ProductsByQuantitySoldResponse[],
+      ProductsByQuantitySoldResponse,
       ProductsByQuantitySoldRequest
     >({
       query(arg) {
@@ -187,7 +228,7 @@ export const reportsApi = Api.injectEndpoints({
       },
     }),
     bottomProductsByQuantitySold: builder.mutation<
-      ProductsByQuantitySoldResponse[],
+      ProductsByQuantitySoldResponse,
       ProductsByQuantitySoldRequest
     >({
       query(arg) {
@@ -243,6 +284,20 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
+
+    getPaymentReportApi: builder.mutation<
+      PaymentsReportResponse,
+      PaymentsReportRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/reports/api/v2/recent-payments`,
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+
     downloadCfaReports: builder.mutation<string, ReportDownloadRequest>({
       query(arg) {
         return {
@@ -258,10 +313,11 @@ export const reportsApi = Api.injectEndpoints({
       CustomerCfaReportRequest
     >({
       query: (arg) => {
+        const { dispatchFilters, ...otherFilters } = arg;
         return {
           url: '/hub/reports/api/v2/cfa-product-wise-order-grouping-report',
           method: 'POST',
-          body: arg,
+          body: otherFilters,
         };
       },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
@@ -269,69 +325,68 @@ export const reportsApi = Api.injectEndpoints({
           if (request.dispatchFilters) {
             const tags = [
               {
-                id: '1',
+                id: '12am to 1pm',
                 name: 'Morning',
               },
               {
-                id: '2',
+                id: '1pm to 12am',
                 name: 'Evening',
               },
             ];
+            const tagsItems = mapDataToInputItems(tags, 'id', 'name')?.filter(
+              (x: any) => x.value
+            );
 
             const cfas = response?.data?.fulfillments
-            ?.map((x) => ({
-              id: x?.cfaIds,
-              name: x?.cfaName,
-            }))
-            ?.filter(
-              (obj, index, self) =>
-                index === self.findIndex((o) => o.id === obj.id)
+              ?.map((x) => ({
+                id: x?.cfaIds,
+                name: x?.cfaName,
+              }))
+              ?.filter(
+                (obj, index, self) =>
+                  index === self.findIndex((o) => o.id === obj.id)
+              );
+
+            const customers = response?.data?.customers
+              ?.map((x) => ({
+                id: x?.customerId,
+                name: x?.customerFirmName,
+              }))
+              ?.filter(
+                (obj, index, self) =>
+                  index === self.findIndex((o) => o.id === obj.id)
+              );
+
+            const cfaItems = mapDataToInputItems(cfas, 'id', 'name')?.filter(
+              (x: any) => x.value
             );
 
-          const customers = response?.data?.customers
-            ?.map((x) => ({
-              id: x?.customerId,
-              name: x?.customerFirmName,
-            }))
-            ?.filter(
-              (obj, index, self) =>
-                index === self.findIndex((o) => o.id === obj.id)
+            const customerItems = mapDataToInputItems(
+              customers,
+              'id',
+              'name'
+            )?.filter((x: any) => x.value);
+
+            dispatch(
+              addListInputItems({
+                inputItems: cfaItems,
+                key: ListInputItemOptions.cfaReports,
+              })
+            );
+            dispatch(
+              addListInputItems({
+                inputItems: customerItems,
+                key: ListInputItemOptions.cfaCustomers,
+              })
             );
 
-          const cfaItems = mapDataToInputItems(cfas, 'id', 'name')?.filter(
-            (x: any) => x.value
-          );
 
-          const customerItems = mapDataToInputItems(
-            customers,
-            'id',
-            'name'
-          )?.filter((x: any) => x.value);
-
-
-          dispatch(
-            addListInputItems({
-              inputItems: cfaItems,
-              key: ListInputItemOptions.cfaReports,
-            })
-          );
-          dispatch(
-            addListInputItems({
-              inputItems: customerItems,
-              key: ListInputItemOptions.cfaCustomers,
-            })
-          );
-          
-          const tagsItems = mapDataToInputItems(tags, 'id', 'name')?.filter(
-            (x: any) => x.value
-          );
-          dispatch(
-            addListInputItems({
-              inputItems: tagsItems,
-              key: ListInputItemOptions.tags,
-            })
-          );
-
+            dispatch(
+              addListInputItems({
+                inputItems: tagsItems,
+                key: ListInputItemOptions.tags,
+              })
+            );
           }
         });
       },
@@ -346,6 +401,433 @@ export const reportsApi = Api.injectEndpoints({
           method: 'POST',
           body: arg,
         };
+      },
+    }),
+
+    orderDetailsReport: builder.mutation<
+      OrderDetailsReportResponse,
+      OrderDetailsReportRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/reports/api/v2/order-details-report`,
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+    orderDetailsReportFilter: builder.mutation<
+      OrderDetailsReportFilterResponse,
+      OrderDetailsReportFilterRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/reports/api/v2/order-details-report/filter`,
+          method: 'POST',
+          body: arg.body,
+        };
+      },
+
+      onQueryStarted(request, { dispatch, queryFulfilled }) {
+        if (request?.filterScreen as SiftScreenEnum) {
+          queryFulfilled?.then((response) => {
+
+            const customerInputItems = mapDataToInputItemsFromAppliedFilter(
+              response?.data?.customers,
+              'inviteId',
+              'customerName',
+              ''
+            )?.filter((x: any) => x.value);
+
+            const fulfillmentsInputItems = mapDataToInputItemsFromAppliedFilter(
+              response?.data?.fulfillments,
+              'cfaId',
+              'cfaName',
+              ''
+            )?.filter((x: any) => x.value);
+
+            // const tags = [
+            //   {
+            //     id: '12am to 1pm',
+            //     name: 'Morning',
+            //   },
+            //   {
+            //     id: '1pm to 12am',
+            //     name: 'Evening',
+            //   },
+            // ];
+            // const tagsItems = mapDataToInputItems(tags, 'id', 'name')?.filter(
+            //   (x: any) => x.value
+            // );
+
+            dispatch(
+              updateSiftByScreen({
+                screen: request?.filterScreen,
+                filters: {
+                  customer: customerInputItems,
+                  cfa: fulfillmentsInputItems,
+                  // tags: tagsItems,
+                },
+              })
+            );
+          });
+        }
+      },
+
+    }),
+
+    orderSummaryReportDownload: builder.mutation<
+      any,
+      OrderSummaryReportDownloadReq
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/order-details-report/download',
+          method: 'POST',
+          body: arg.body,
+          responseHandler: (response) => response.blob(),
+        };
+      },
+    }),
+
+    salesLeaderboardReport: builder.mutation<
+      SalesLeaderboardReportResponse,
+      SalesLeaderboardReportRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/reports/api/v2/sales-order-report/leader-board`,
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+
+    salesLeaderboardReportDownload: builder.mutation<
+      any,
+      SalesLeaderboardReportDownloadRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/sales-order-report/leader-board/download',
+          method: 'POST',
+          body: arg,
+          responseHandler: (response) => response.blob(),
+        };
+      },
+    }),
+
+    customerPerformanceReportDownload: builder.mutation<
+      any,
+      CustomerReportDownloadRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/customer-performance-report/download',
+          method: 'POST',
+          body: arg,
+          responseHandler: (response) => response.blob(),
+        };
+      },
+    }),
+
+    productPerformanceReportDownload: builder.mutation<
+      any,
+      ProductReportDownloadRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/product-performance-report/download',
+          method: 'POST',
+          body: arg,
+          responseHandler: (response) => response.blob(),
+        };
+      },
+    }),
+
+    invoiceReport: builder.mutation<
+      InvoiceReportResponse,
+      InvoiceReportRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/recent-invoices',
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+
+    invoiceReportFilter: builder.mutation<
+      InviceReportFilterResponse,
+      InviceReportFilterRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/recent-invoices/filter',
+          method: 'POST',
+          body: arg.body,
+        };
+      },
+      onQueryStarted(request, { dispatch, queryFulfilled }) {
+
+        if (request?.filterScreen as SiftScreenEnum) {
+          queryFulfilled?.then((response) => {
+            const invoiceStatusData =  response?.data?.invoiceStatus?.map((x) => (
+              {
+                statusId: x,
+                statusName: InvoiceStatusNames[x]
+              }
+            ))
+            const invoioceStatusInputItems = mapDataToInputItemsFromAppliedFilter(
+              invoiceStatusData,
+              'statusId',
+              'statusName',
+              ListInputItemOptions.invoiceStatus
+            )?.filter((x: any) => x.value);
+
+            dispatch(
+              updateSiftByScreen({
+                screen: request?.filterScreen,
+                filters: {
+                  invoiceStatus: invoioceStatusInputItems,
+                },
+              })
+            );
+          });
+        }
+      },
+    }),
+    salesTeamCheckinReport: builder.mutation<
+      salesTeamCheckinReportResponse,
+      salesTeamCheckinReportRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/salesmen-checkins-report',
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+    salesTeamCheckinReportFilter: builder.mutation<
+      SalesTeamCheckinsReportFilterResponse,
+      SalesTeamCheckinsReportFilterRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/salesmen-checkins-report/filter',
+          method: 'POST',
+          body: arg.body,
+        };
+      },
+      onQueryStarted(request, { dispatch, queryFulfilled }) {
+        if (request?.filterScreen as SiftScreenEnum) {
+          queryFulfilled?.then((response) => {
+            const customerInputItems = mapDataToInputItemsFromAppliedFilter(
+              response?.data?.customers,
+              'customerId',
+              'customerName',
+              ListInputItemOptions.customers
+            )?.filter((x: any) => x.value);
+
+            dispatch(
+              updateSiftByScreen({
+                screen: request?.filterScreen,
+                filters: {
+                  customer: customerInputItems ?? [],
+                },
+              })
+            );
+          });
+        }
+      },
+    }),
+
+    productPerformanceReportFilter: builder.mutation<
+      ProductPerformanceReportFilterResponse,
+      ProductPerformanceReportFilterRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/product-performance-report/filter',
+          method: 'POST',
+          body: arg?.body,
+        };
+      },
+      onQueryStarted(request, { dispatch, queryFulfilled }) {
+        if (request?.filterScreen as SiftScreenEnum) {
+          queryFulfilled?.then((response) => {
+            console.log('request?.filterScreen response: ', response?.data);
+
+            const categoriesInputItems = mapDataToInputItemsFromAppliedFilter(
+              response?.data?.category,
+              'categoryId',
+              'category',
+              ListInputItemOptions.categories
+            )?.filter((x: any) => x.value);
+
+            const divisionInputItems = mapDataToInputItemsFromAppliedFilter(
+              response?.data?.division,
+              'divisionId',
+              'division',
+              ListInputItemOptions.divisions
+            )?.filter((x: any) => x.value);
+
+            dispatch(
+              updateSiftByScreen({
+                screen: request?.filterScreen,
+                filters: {
+                  category: categoriesInputItems,
+                  division: divisionInputItems,
+                },
+              })
+            );
+          });
+        }
+      },
+    }),
+
+    customerPerformanceReportFilter: builder.mutation<
+      CustomerPerformanceReportFilterResponse,
+      CustomerPerformanceReportFilterRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/customer-performance-report/filter',
+          method: 'POST',
+          body: arg?.body,
+        };
+      },
+      onQueryStarted(request, { dispatch, queryFulfilled }) {
+        if (request?.filterScreen as SiftScreenEnum) {
+          queryFulfilled?.then((response) => {
+            console.log('request?.filterScreen response: ', response?.data);
+
+            const districtInputItems = mapDataToInputItemsFromAppliedFilter(
+              response?.data?.district,
+              'district',
+              'district',
+              ''
+            )?.filter((x: any) => x.value);
+
+            const stateInputItems = mapDataToInputItemsFromAppliedFilter(
+              response?.data?.state,
+              'stateId',
+              'state',
+              ''
+            )?.filter((x: any) => x.value);
+
+            const pincodeInputItems = mapDataToInputItemsFromAppliedFilter(
+              response?.data?.pinCode,
+              'inviteId',
+              'inviteId',
+              ''
+            )?.filter((x: any) => x.value);
+
+            dispatch(
+              updateSiftByScreen({
+                screen: request?.filterScreen,
+                filters: {
+                  district: districtInputItems,
+                  state: stateInputItems,
+                  pincode: pincodeInputItems,
+                },
+              })
+            );
+          });
+        }
+      },
+    }),
+
+    recentPaymentsReportFilter: builder.mutation<
+      PaymentReportFilterResponse,
+      PaymentReportFilterRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/recent-payments/filter',
+          method: 'POST',
+          body: arg?.body,
+        };
+      },
+      onQueryStarted(request, { dispatch, queryFulfilled }) {
+        if (request?.filterScreen as SiftScreenEnum) {
+          queryFulfilled?.then((response) => {
+            const customerInputItems = response?.data?.customer?.map((val) => {
+              return {
+                id: val,
+                value: val,
+                selected: false,
+              };
+            });
+
+            const paymentStatusInputItems = response?.data?.paymentStatus?.map(
+              (val) => {
+                return {
+                  id: val,
+                  value: val,
+                  selected: false,
+                };
+              }
+            );
+
+            const orderNumberInputItems = response?.data?.orderNumber?.map(
+              (val) => {
+                return {
+                  id: val,
+                  value: val,
+                  selected: false,
+                };
+              }
+            );
+
+            dispatch(
+              updateSiftByScreen({
+                screen: request?.filterScreen,
+                filters: {
+                  customer: customerInputItems,
+                  paymentStatus: paymentStatusInputItems,
+                  orderNumber: orderNumberInputItems,
+                },
+              })
+            );
+          });
+        }
+      },
+    }),
+
+    supplyTrackerReportFilter: builder.mutation<
+      SupplyTrackerReportFilterResponse,
+      SupplyTrackerReportFilterRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/cfa-product-wise-order-grouping-report/filter',
+          method: 'POST',
+          body: arg?.body,
+        };
+      },
+      onQueryStarted(request, { dispatch, queryFulfilled }) {
+        if (request?.filterScreen as SiftScreenEnum) {
+          queryFulfilled?.then((response) => {
+            const fulfillmentsInputItems = mapDataToInputItemsFromAppliedFilter(
+              response?.data?.fulfillments,
+              'cfaId',
+              'cfaName',
+              ''
+            )?.filter((x: any) => x.value);
+
+            dispatch(
+              updateSiftByScreen({
+                screen: request?.filterScreen,
+                filters: {
+                  fulfillments: fulfillmentsInputItems,
+                },
+              })
+            );
+          });
+        }
       },
     }),
   }),
@@ -372,4 +854,20 @@ export const {
   useCustomerCfaReportMutation,
   useDownloadCfaReportsMutation,
   useLedgerSummaryReportMutation,
+  useOrderSummaryReportDownloadMutation,
+  useOrderDetailsReportMutation,
+  useSalesLeaderboardReportMutation,
+  useSalesLeaderboardReportDownloadMutation,
+  useCustomerPerformanceReportDownloadMutation,
+  useProductPerformanceReportDownloadMutation,
+  useInvoiceReportMutation,
+  useProductPerformanceReportFilterMutation,
+  useSalesTeamCheckinReportMutation,
+  useGetPaymentReportApiMutation,
+  useCustomerPerformanceReportFilterMutation,
+  useSalesTeamCheckinReportFilterMutation,
+  useInvoiceReportFilterMutation,
+  useRecentPaymentsReportFilterMutation,
+  useSupplyTrackerReportFilterMutation,
+  useOrderDetailsReportFilterMutation
 } = reportsApi;

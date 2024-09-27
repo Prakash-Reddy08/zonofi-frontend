@@ -1,11 +1,16 @@
 import {
   BulkImportDataRecord,
+  BulkImportStatus,
   BulkRecordMappingStatus,
   CustomerData,
   ERPMappingSuggested,
   ErrorVariants,
+  ListErpUploadsStatus,
   dispatch,
+  getAppliedFilters,
+  getSearchKey,
   showToast,
+  useAppSelector,
   useErpUploadBatchUpdateMutation,
   useLazyGetBulkImportDataQuery,
 } from '@zonofi/seller-rtk-store';
@@ -33,6 +38,9 @@ export const useErpCustomerView = (
   isLastPage
 ) => {
   const { theme } = useContext(ThemeContext);
+
+  const searchKey = useAppSelector(getSearchKey);
+  const appliedFilters = useAppSelector(getAppliedFilters);
 
   const [pageSize, setPageSize] = useState(20);
   const [pageNo, setPageNo] = useState(1);
@@ -136,10 +144,7 @@ export const useErpCustomerView = (
         </span>
         <DropDown
           master="Customers"
-          disabled={
-            erpBatchStatus === 'COMPLETED' ||
-            item?.mapping_status === 'EXISTING'
-          }
+          disabled={!isBatchEditable || item?.mapping_status === 'EXISTING'}
           selectedValue={
             isMapped
               ? mappedTo?.firmName
@@ -190,10 +195,7 @@ export const useErpCustomerView = (
   const renderCheckbox = (item: BulkImportDataRecord) => {
     let onCheck = undefined;
     let opacity = 0.5;
-    if (
-      erpBatchStatus !== 'COMPLETED'
-      // && item?.mapping_status !== 'EXISTING'
-    ) {
+    if (isBatchEditable) {
       onCheck = () => toggleSelection(item);
       opacity = 1;
     }
@@ -486,6 +488,20 @@ export const useErpCustomerView = (
     );
   };
 
+  const onClickFirstButton = () => {
+    if (erpBatchStatus === 'COMPLETED' || !isBatchEditable) {
+      onContinue();
+      return;
+    }
+    updateRecordAPI({
+      uploadBatchId,
+      body: [],
+      params: {
+        isConfirmed: false,
+      },
+    });
+  };
+
   const isModalBtnDisable = useMemo(() => {
     return updateRecordAPIResponse?.isLoading;
   }, [updateRecordAPIResponse]);
@@ -502,17 +518,29 @@ export const useErpCustomerView = (
     })?.length;
   }, [getCustomersPreviewAPIResponse, editedRecords]);
 
+  const isBatchEditable = useMemo(() => {
+    if (
+      getCustomersPreviewAPIResponse?.data?.status === BulkImportStatus.ANALYSED
+    ) {
+      return true;
+    }
+    return false;
+  }, [getCustomersPreviewAPIResponse]);
+
   const firstButtonText = useMemo(() => {
     return erpBatchStatus === 'COMPLETED' ||
-      getCustomersPreviewAPIResponse?.data?.status === 'SKIPPED'
+      getCustomersPreviewAPIResponse?.data?.records?.length === 0 ||
+      !isBatchEditable
       ? 'Next'
+      : updateRecordAPIResponse?.isLoading
+      ? 'Please Wait...'
       : 'Skip';
-  }, [erpBatchStatus, getCustomersPreviewAPIResponse]);
+  }, [erpBatchStatus, getCustomersPreviewAPIResponse, updateRecordAPIResponse]);
 
   const secondButtonText = useMemo(() => {
     return erpBatchStatus === 'COMPLETED' ||
       getCustomersPreviewAPIResponse?.data?.records?.length === 0 ||
-      getCustomersPreviewAPIResponse?.data?.status === 'SKIPPED'
+      !isBatchEditable
       ? undefined
       : isLastPage
       ? 'Done'
@@ -531,16 +559,34 @@ export const useErpCustomerView = (
 
   useEffect(() => {
     if (uploadBatchId) {
+      const mapping_status = appliedFilters?.listInputItem?.['Sync Status']
+        ?.filter((item) => {
+          return item?.selected;
+        })
+        ?.map((item) => item?.id?.toString());
+
       getCustomersPreviewAPI({
         uploadBatchId: uploadBatchId,
         params: {
           entity: 'CUSTOMER_MASTER',
-          pageNo: pageNo,
-          pageSize: pageSize,
+          pageNo,
+          pageSize,
+          searchKey,
+        },
+        body: {
+          in: {
+            mapping_status: mapping_status,
+          },
         },
       });
     }
-  }, [uploadBatchId, pageNo, pageSize]);
+  }, [
+    uploadBatchId,
+    pageNo,
+    pageSize,
+    searchKey,
+    appliedFilters?.listInputItem,
+  ]);
 
   useEffect(() => {
     if (updateRecordAPIResponse?.isSuccess) {
@@ -600,5 +646,6 @@ export const useErpCustomerView = (
     firstButtonText,
     secondButtonText,
     progressBar,
+    onClickFirstButton,
   };
 };

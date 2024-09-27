@@ -39,6 +39,12 @@ interface ChatTheme {
       receiver: string;
     };
   };
+  reply: {
+    background: {
+      sender: string;
+      receiver: string;
+    };
+  };
   dateSeparator: string;
   header: string;
   input: {

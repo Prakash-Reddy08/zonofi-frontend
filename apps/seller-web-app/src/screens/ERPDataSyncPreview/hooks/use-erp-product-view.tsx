@@ -7,12 +7,17 @@ import React, {
 } from 'react';
 import {
   BulkImportDataRecord,
+  BulkImportStatus,
   BulkRecordMappingStatus,
   ERPMappingSuggested,
   ErrorVariants,
+  ListErpUploadsStatus,
   ProductVariants,
   dispatch,
+  getAppliedFilters,
+  getSearchKey,
   showToast,
+  useAppSelector,
   useErpUploadBatchUpdateMutation,
   useLazyGetBulkImportDataQuery,
 } from '@zonofi/seller-rtk-store';
@@ -34,6 +39,8 @@ export const useErpProductView = (
   isLastPage
 ) => {
   const { theme } = useContext(ThemeContext);
+  const searchKey = useAppSelector(getSearchKey);
+  const appliedFilters = useAppSelector(getAppliedFilters);
 
   const [pageSize, setPageSize] = useState(20);
   const [pageNo, setPageNo] = useState(1);
@@ -134,10 +141,7 @@ export const useErpProductView = (
         </span>
         <DropDown
           master="Products"
-          disabled={
-            erpBatchStatus === 'COMPLETED' ||
-            item?.mapping_status === 'EXISTING'
-          }
+          disabled={!isBatchEditable || item?.mapping_status === 'EXISTING'}
           selectedValue={
             isMapped
               ? mappedTo?.name
@@ -191,10 +195,7 @@ export const useErpProductView = (
   const renderCheckbox = (item: BulkImportDataRecord, disabled: boolean) => {
     let onCheck = undefined;
     let opacity = 0.5;
-    if (
-      erpBatchStatus !== 'COMPLETED'
-      //  && item?.mapping_status !== 'EXISTING'
-    ) {
+    if (isBatchEditable) {
       onCheck = () => toggleSelection(item);
       opacity = 1;
     }
@@ -494,6 +495,20 @@ export const useErpProductView = (
     );
   };
 
+  const onClickFirstButton = () => {
+    if (erpBatchStatus === 'COMPLETED' || !isBatchEditable) {
+      onContinue();
+      return;
+    }
+    updateRecordAPI({
+      uploadBatchId,
+      body: [],
+      params: {
+        isConfirmed: false,
+      },
+    });
+  };
+
   const isModalBtnDisable = useMemo(() => {
     return updateRecordAPIResponse?.isLoading;
   }, [updateRecordAPIResponse]);
@@ -525,16 +540,29 @@ export const useErpProductView = (
     return false;
   }, [editedRecords, getProductsPreviewAPIResponse]);
 
+  const isBatchEditable = useMemo(() => {
+    if (
+      getProductsPreviewAPIResponse?.data?.status === BulkImportStatus.ANALYSED
+    ) {
+      return true;
+    }
+    return false;
+  }, [getProductsPreviewAPIResponse]);
+
   const firstButtonText = useMemo(() => {
     return erpBatchStatus === 'COMPLETED' ||
-      getProductsPreviewAPIResponse?.data?.status === 'SKIPPED'
+      getProductsPreviewAPIResponse?.data?.records?.length === 0 ||
+      !isBatchEditable
       ? 'Next'
+      : updateRecordAPIResponse?.isLoading
+      ? 'Please Wait...'
       : 'Skip';
-  }, [erpBatchStatus, getProductsPreviewAPIResponse]);
+  }, [erpBatchStatus, getProductsPreviewAPIResponse, updateRecordAPIResponse]);
 
   const secondButtonText = useMemo(() => {
     return erpBatchStatus === 'COMPLETED' ||
-      getProductsPreviewAPIResponse?.data?.status === 'SKIPPED'
+      getProductsPreviewAPIResponse?.data?.records?.length === 0 ||
+      !isBatchEditable
       ? undefined
       : isLastPage
       ? 'Done'
@@ -553,16 +581,34 @@ export const useErpProductView = (
 
   useEffect(() => {
     if (uploadBatchId) {
+      const mapping_status = appliedFilters?.listInputItem?.['Sync Status']
+        ?.filter((item) => {
+          return item?.selected;
+        })
+        ?.map((item) => item?.id?.toString());
+
       getProductsPreviewAPI({
         uploadBatchId: uploadBatchId,
         params: {
           entity: 'PRODUCT_MASTER',
           pageNo: pageNo,
           pageSize: pageSize,
+          searchKey,
+        },
+        body: {
+          in: {
+            mapping_status: mapping_status,
+          },
         },
       });
     }
-  }, [uploadBatchId, pageNo, pageSize]);
+  }, [
+    uploadBatchId,
+    pageNo,
+    pageSize,
+    searchKey,
+    appliedFilters?.listInputItem,
+  ]);
 
   useEffect(() => {
     if (getProductsPreviewAPIResponse?.isSuccess) {
@@ -623,5 +669,6 @@ export const useErpProductView = (
     firstButtonText,
     secondButtonText,
     progressBar,
+    onClickFirstButton,
   };
 };

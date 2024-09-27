@@ -1,5 +1,5 @@
 import {
-  CFAReportsDateSelectionOptionsArray,
+  ReportsDateDefaultOptionsArray,
   DateFilter,
   ThemeContext,
 } from '@zonofi/shared';
@@ -14,18 +14,18 @@ interface SelectedDate {
   };
 }
 interface WeekListProps {
-  setSelectedDate: React.Dispatch<React.SetStateAction<SelectedDate>>;
   selectedDate: SelectedDate;
+  setSelectedDate: (val: SelectedDate) => any;
   setOpenWeekList: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export const WeekList: React.FC<WeekListProps> = ({
-  setSelectedDate,
   selectedDate,
+  setSelectedDate,
   setOpenWeekList,
 }) => {
   const { theme } = useContext(ThemeContext);
-  const weekObj = CFAReportsDateSelectionOptionsArray;
+  const weekObj = ReportsDateDefaultOptionsArray;
   return (
     <div className="week-list-option">
       {weekObj.map((item) => (
@@ -33,7 +33,7 @@ export const WeekList: React.FC<WeekListProps> = ({
           className="option-item"
           style={{
             backgroundColor:
-              selectedDate.label === item.label ? '#E8F4FA' : '#fff',
+              selectedDate?.label === item?.label ? '#E8F4FA' : '#fff',
           }}
           onClick={() => {
             setSelectedDate(item);

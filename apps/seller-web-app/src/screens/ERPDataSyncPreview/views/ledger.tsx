@@ -7,6 +7,8 @@ import React, { useContext } from 'react';
 import Footer from './footer';
 import { useSearchParams } from 'react-router-dom';
 import { useErpLedgerView } from '../hooks/use-erp-ledger-view';
+import { ListInputItemOptions } from '@zonofi/seller-rtk-store';
+import { LedgerListDrawer } from '@zonofi/commerce-ledger-stack';
 
 interface LedgerProps {
   onContinue: () => any;
@@ -35,6 +37,11 @@ export const Ledger: React.FC<LedgerProps> = ({
     isModalBtnDisable,
     onConfirm,
     updateRecordAPIResponse,
+    openConfirmationModal,
+    openPaymentListDrawer,
+    setOpenConfirmationModal,
+    setOpenPaymentListDrawer,
+    onSelectLedger,
   } = useErpLedgerView(onContinue, uploadBatchId);
 
   return (
@@ -49,7 +56,7 @@ export const Ledger: React.FC<LedgerProps> = ({
             fontSize: 16,
           }}
           left={['heading']}
-          right={['pagination']}
+          right={['search', 'break', 'pagination']}
           pagination={{
             startRecord: getLedgerPreviewAPIResponse?.data?.startRecord ?? 0,
             endRecord: getLedgerPreviewAPIResponse?.data?.endRecord ?? 0,
@@ -62,6 +69,14 @@ export const Ledger: React.FC<LedgerProps> = ({
             setPageSize: onSelectPage,
             pageSize: pageSize,
           }}
+          filter={{
+            listInputItemOptions: [
+              ListInputItemOptions.erpCustomerName,
+              ListInputItemOptions.erpMappingStatus,
+              ListInputItemOptions.erpTransactionType,
+            ],
+          }}
+          search={{}}
         />
       </div>
       <div style={{ zIndex: 1, position: 'relative' }}>
@@ -123,6 +138,18 @@ export const Ledger: React.FC<LedgerProps> = ({
           </div>
         ) : null}
       </div>
+
+      <LedgerListDrawer
+        open={openPaymentListDrawer?.open}
+        onClose={() =>
+          setOpenPaymentListDrawer({
+            open: false,
+            editingRecord: null,
+          })
+        }
+        headingText="View All Ledgers"
+        onSelect={(selectedLedger) => onSelectLedger(selectedLedger)}
+      />
     </>
   );
 };

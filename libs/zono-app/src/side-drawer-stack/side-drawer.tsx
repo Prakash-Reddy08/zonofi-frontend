@@ -14,6 +14,7 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
   useLazyGetDocumentsQuery,
+  useLogoutMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_HEIGHT,
@@ -30,7 +31,7 @@ import { Divider } from 'react-native-paper';
 import { TouchableOpacity } from 'react-native';
 import { useGetHeaderText } from '../hooks';
 import { titleTruncate } from '@zonofi/common';
-import { InviteUserType } from '../types';
+import Icon from 'react-native-easy-icon';
 
 export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
   props
@@ -42,6 +43,7 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
   const [height, setHeight] = React.useState(50);
   const loggedInUserType = useGetLoggedInUserType();
   const { subHeaderText } = useGetHeaderText();
+  const [logout] = useLogoutMutation();
 
   const onLayoutChange = (event: LayoutChangeEvent) => {
     setHeight(event.nativeEvent.layout.height);
@@ -68,6 +70,11 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
 
     return tag;
   }, [user, loggedInUserType]);
+
+  const onLogout = () => {
+    logout();
+    dispatch(logOut());
+  };
 
   const topItem = [
     {
@@ -121,9 +128,7 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
     {
       name: Strings.LOGOUT,
       icon: <SVGS.LogoutRed />,
-      onPress: () => {
-        dispatch(logOut());
-      },
+      onPress: onLogout,
       color: colors['lightTheme'].danger,
     },
   ];
@@ -144,6 +149,7 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
       {...props}
       style={[globalStyles.flexColumn, globalStyles.pV16]}
     >
+      <BackButton />
       <View style={[globalStyles.gap8]} onLayout={onLayoutChange}>
         <Avatar
           title={user?.firstName || ''}
@@ -305,5 +311,37 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
         </View>
       </ScrollView>
     </DrawerContentScrollView>
+  );
+};
+
+const BackButton = () => {
+  return (
+    <View
+      style={[
+        globalStyles.posAbsolute,
+        globalStyles.alignItemsCenter,
+        globalStyles.justifyContentCenter,
+        {
+          right: -60,
+          top: ACTUAL_HEIGHT / 2.3,
+          width: 80,
+          height: 80,
+          borderRadius: 100,
+          backgroundColor: colors['lightTheme'].teal,
+        },
+      ]}
+    >
+      <Icon
+        name={'chevron-left'}
+        type={'entypo'}
+        color={colors['lightTheme'].white}
+        size={18}
+        style={[
+          {
+            right: 30,
+          },
+        ]}
+      />
+    </View>
   );
 };

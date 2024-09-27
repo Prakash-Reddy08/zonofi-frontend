@@ -1,13 +1,13 @@
 import { MessageTemplate } from '@zonofi/chats-web';
 import { MessageEnvelope, MessageType } from '@zonofi/common';
 import * as React from 'react';
-import { PriceListItemForPayload } from '../send-prices-drawer/chat-action-send-prices-drawer-new';
 import {
   getCurrentChannel,
   getWorkspace,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
+import { PriceListItemForPayload } from '../../../data-hooks';
 
 export interface ITemplatePreviewBubbleProps {
   notes: string;
@@ -107,7 +107,7 @@ export function TemplatePreviewBubble(props: ITemplatePreviewBubbleProps) {
                 toTitleCase(selectedPriceListItem?.[2]?.name) || ''
               }\n\n⏳ Hurry, these prices are only valid until *${
                 expiryDate ? expiryDate?.format('DD-MM-YYYY') : 'it last'
-              }*. \n------------------------------\n📌 *Instructions*📌\n${notes}`,
+              }*. \n------------------------------\n📌 *Instructions*📌\n<span style="overflowWrap: anywhere">${notes}</span>`,
               type: 'BODY',
               example: {
                 body_text: [
@@ -195,9 +195,6 @@ export function TemplatePreviewBubble(props: ITemplatePreviewBubbleProps) {
           flexDirection: 'column',
           background: 'rgb(219, 233, 255)',
           alignItems: 'flex-end',
-          marginLeft: '4px',
-          marginBottom: '8px',
-          marginTop: '100%',
         }}
         ref={null}
         envelope={envelope}

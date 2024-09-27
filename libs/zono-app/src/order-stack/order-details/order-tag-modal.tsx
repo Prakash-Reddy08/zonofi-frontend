@@ -1,8 +1,4 @@
-import React, { Ref } from 'react';
-import { AnimatedSearchBar, BottomSheetModalWrapper, Text } from '../../common';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { View } from 'react-native';
-import { Strings } from '../../constants';
 import {
   RecentSearchTypes,
   dispatch,
@@ -16,25 +12,21 @@ import {
   useCreateTagMutation,
   useGetLoggedInUserType,
   useLazyTagListQuery,
-  useListOrdersMutation,
-  workspaceApi,
 } from '@zonofi/seller-rtk-store';
-import { ScrollView } from 'react-native';
-import { Divider } from 'react-native-paper';
-import { TouchableOpacity } from 'react-native';
-import { SVGS } from '../../assets';
-import { colors, globalStyles } from '../../styles';
+import React, { Ref } from 'react';
+import { ScrollView, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import { Divider } from 'react-native-paper';
+import { SVGS } from '../../assets';
+import { AnimatedSearchBar, BottomSheetModalWrapper, Text } from '../../common';
+import { Strings } from '../../constants';
+import { colors, globalStyles } from '../../styles';
+import { Tags } from '../../types';
 
 interface Props {
   tags?: { id: number; name: string }[];
   orderIds: number[];
   getOrder: () => void;
-}
-
-interface Tags {
-  id: number;
-  name: string;
 }
 
 export const OrderTagModal = React.forwardRef(
@@ -67,7 +59,7 @@ export const OrderTagModal = React.forwardRef(
     const [searchedUnSelectedTags, setSearchedUnSelectedTags] =
       React.useState(unSelectedTags);
     const sellerWorkspaceId = isDistributor
-      ? selectedPrincipal.workspaceId
+      ? selectedPrincipal?.principalWorkspaceId
       : workspaceId;
 
     // permissions and conditions
@@ -76,7 +68,7 @@ export const OrderTagModal = React.forwardRef(
 
     const isTagsEmpty = !tags.length;
     const isSearchNotFound =
-      !searchedSelectedTags.length && !searchedUnSelectedTags.length
+      !searchedSelectedTags.length && !searchedUnSelectedTags.length;
     // methods
     const onClearSearch = () => {
       dispatch(updateSearchKey(''));
@@ -131,8 +123,7 @@ export const OrderTagModal = React.forwardRef(
 
     // side effects
     React.useEffect(() => {
-      console.log('orderTags => ', orderTags);
-      if (orderTags.length) {
+      if (orderTags?.length) {
         setSelectedTags(orderTags);
       }
     }, [orderTags]);
@@ -238,16 +229,14 @@ export const OrderTagModal = React.forwardRef(
               {tag.name}
             </Text>
           </View>
-          {canTagsEdit && (
-            <TouchableOpacity onPress={() => onDeleteTag(tag.id)}>
-              <Icon
-                type="antdesign"
-                name="closecircle"
-                color={colors['lightTheme'].textPrimaryGrey}
-                size={14}
-                //   style={[globalStyles.mL4, globalStyles.mR8]}
-              />
-            </TouchableOpacity>
+          {isSelected && (
+            <Icon
+              type="antdesign"
+              name="closecircle"
+              color={colors['lightTheme'].textPrimaryGrey}
+              size={14}
+              //   style={[globalStyles.mL4, globalStyles.mR8]}
+            />
           )}
         </TouchableOpacity>
       );
@@ -314,7 +303,7 @@ export const OrderTagModal = React.forwardRef(
               </TouchableOpacity>
             </View>
             <AnimatedSearchBar
-              placeholder={Strings.SEARCH}
+              placeholder={Strings.TAG_SEARCH}
               showSearchIcon={false}
               hideCancel={true}
               onCrossIconPress={onClearSearch}
@@ -341,7 +330,10 @@ export const OrderTagModal = React.forwardRef(
               {searchedSelectedTags.map((tag) => {
                 return getTagItem(tag, true, onUnSelectTag);
               })}
-              <Divider />
+              {!!searchedSelectedTags.length &&
+                !!searchedUnSelectedTags.length && (
+                  <Divider style={[globalStyles.divider, globalStyles.mV16]} />
+                )}
               {searchedUnSelectedTags.map((tag) => {
                 return getTagItem(tag, false, onSelectTag);
               })}
@@ -367,8 +359,10 @@ const EmptyTagView: React.FC<EmptyTagViewProps> = ({
   return (
     <View
       style={[
-        globalStyles.flex1,
+        globalStyles.m16,
         globalStyles.alCentJcCenter,
+        globalStyles.borderRd12,
+        globalStyles.gap8,
         globalStyles.pV30,
         { backgroundColor: colors['lightTheme'].white },
       ]}

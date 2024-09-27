@@ -1,7 +1,6 @@
 import {
   AllInclusiveTable,
   ChartSkeleton,
-  PaymentStatusCode,
   PaymentStatusTag,
   ThemeContext,
 } from '@zonofi/shared';
@@ -21,7 +20,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { getFormattedAmount } from '@zonofi/common';
+import { PaymentStatusCode, getFormattedAmount } from '@zonofi/common';
 
 export const RecentPaymentsReport: React.FC = () => {
   const navigate = useNavigate();

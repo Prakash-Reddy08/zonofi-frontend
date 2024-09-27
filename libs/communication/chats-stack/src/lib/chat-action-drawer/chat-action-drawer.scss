@@ -393,4 +393,12 @@
 
   // .ledger-drawer-search-bar {
   // }
+
+  .chat-action-send-template-drawer-list {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    overflow: auto;
+    margin-bottom: 24px;
+  }
 }

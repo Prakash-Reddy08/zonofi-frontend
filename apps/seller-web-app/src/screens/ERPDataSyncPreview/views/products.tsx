@@ -1,5 +1,9 @@
 import React, { useContext } from 'react';
-import { CustomHeader, Z_SVGS } from '@zonofi/seller-design-system';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+  Z_SVGS,
+} from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
   Modal,
@@ -12,6 +16,7 @@ import { ProductListDrawer } from '@zonofi/commerce-products-stack';
 import Footer from './footer';
 import { useSearchParams } from 'react-router-dom';
 import { useErpProductView } from '../hooks/use-erp-product-view';
+import { ListInputItemOptions } from '@zonofi/seller-rtk-store';
 
 interface ProductsProps {
   onContinue: () => any;
@@ -50,6 +55,7 @@ export const Products: React.FC<ProductsProps> = ({
     firstButtonText,
     secondButtonText,
     progressBar,
+    onClickFirstButton,
   } = useErpProductView(onContinue, uploadBatchId, erpBatchStatus, isLastPage);
 
   return (
@@ -58,7 +64,7 @@ export const Products: React.FC<ProductsProps> = ({
         <CustomHeader
           customHeight={50}
           left={['heading']}
-          right={['pagination']}
+          right={['search', 'break', 'pagination']}
           pagination={{
             startRecord: getProductsPreviewAPIResponse?.data?.startRecord ?? 0,
             endRecord: getProductsPreviewAPIResponse?.data?.endRecord ?? 0,
@@ -72,12 +78,19 @@ export const Products: React.FC<ProductsProps> = ({
             setPageSize: onSelectPage,
             pageSize: pageSize,
           }}
+          filter={{
+            listInputItemOptions: [ListInputItemOptions.erpMappingStatus],
+          }}
+          search={{}}
           heading={{ text: 'Products' }}
           subHeading={{
             text: 'Please map these below products with the Zotok products for synchronization and better experience.',
             textColor: '#44546F',
           }}
         />
+      </div>
+      <div style={{ zIndex: 1, position: 'relative' }}>
+        <AppliedSmartFilterView />
       </div>
       <div className="invoice-table">
         {getProductsPreviewAPIResponse?.isFetching ||
@@ -102,7 +115,7 @@ export const Products: React.FC<ProductsProps> = ({
             <Footer
               progressBar={progressBar}
               firstButtonText={firstButtonText}
-              onClickFirstButton={onContinue}
+              onClickFirstButton={onClickFirstButton}
               secondButtonText={secondButtonText}
               onClickSecondButton={() => setOpenConfirmationModal(true)}
             />

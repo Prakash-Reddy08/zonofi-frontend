@@ -1,5 +1,5 @@
 import { NavigationProp, RouteProp } from '@react-navigation/native';
-import { useGetChannelDetails } from '@zonofi/chats-native';
+import { useGetChannelDetails } from '@zonofi/chats-common';
 import {
   getCommonThreads,
   useAppSelector,

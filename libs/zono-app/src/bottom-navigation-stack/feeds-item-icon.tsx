@@ -1,12 +1,5 @@
-import {
-  ClaimAddInfo,
-  EntityType,
-  OrderAddInfo,
-  OrderStatus,
-} from '@zonofi/seller-rtk-store';
 import React from 'react';
 import { SVGS } from '../assets';
-import { getTypedArg } from '../helpers';
 import _ from 'lodash';
 
 interface FeedsItemIconProps {

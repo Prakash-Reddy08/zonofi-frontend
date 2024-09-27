@@ -1,6 +1,6 @@
 import Animated, { SlideInRight, SlideOutLeft } from 'react-native-reanimated';
 import { colors, globalStyles } from '../styles';
-import { Platform } from 'react-native';
+import { ColorValue, Platform } from 'react-native';
 import { SearchBar } from './search-bar';
 import _ from 'lodash';
 import {
@@ -28,8 +28,11 @@ interface AnimatedSearchBarProps {
   onCrossIconPress?: () => void;
   placeholderTextColor?: string;
   placeHolderStyle?: Object[];
+  iconColor?: ColorValue;
+  ICON_SIZE?: number;
+  autoFocus?: boolean;
 }
-const ICON_SIZE = 25;
+
 export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
   onPress,
   placeholder,
@@ -44,6 +47,9 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
   onCrossIconPress,
   placeholderTextColor,
   placeHolderStyle,
+  iconColor,
+  ICON_SIZE,
+  autoFocus,
 }) => {
   const { search, updateSearchQuery } = useSearchDebounce(1000);
 
@@ -76,6 +82,8 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
           dispatch(updateSearchKey(''));
           onCrossIconPress?.();
         }}
+        ICON_SIZE={ICON_SIZE}
+        iconColor={iconColor}
         showTag={showTag}
         tagText={tagText}
         containerStyle={
@@ -104,6 +112,7 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
           }
         }}
         placeholderTextColor={placeholderTextColor}
+        autoFocus={autoFocus}
       />
     </Animated.View>
   );

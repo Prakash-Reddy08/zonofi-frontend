@@ -1,54 +1,26 @@
 import {
   EntityType,
-  SelectedPrincipal,
   getHomePageLastRefreshedDateTime,
   useAppSelector,
-  useLazyListCartQuery,
 } from '@zonofi/seller-rtk-store';
-import { AppName, Copilot } from '../types';
 import React from 'react';
 import { StyleSheet, TouchableOpacity } from 'react-native';
-import { colors, globalStyles } from '../styles';
-import { SVGS } from '../assets';
-import moment from 'moment';
 import Icon from 'react-native-easy-icon';
-import _ from 'lodash';
-import { useEventsPagination } from '../helpers';
 import UltimateConfig from 'react-native-ultimate-config';
+import { SVGS } from '../assets';
+import { useEventsPagination } from '../helpers';
+import { colors, globalStyles } from '../styles';
+import { AppName, Copilot } from '../types';
 
 interface NofiticationBell {
   onPress: () => void;
-  selectedPrincipalAccount: SelectedPrincipal;
   copilot?: Copilot;
 }
 
 export const NofiticationBell: React.FC<NofiticationBell> = ({
   onPress,
-  selectedPrincipalAccount,
   copilot,
 }) => {
-  const [fetch] = useLazyListCartQuery();
-
-  const getCartList = () => {
-    if (
-      !_.isNull(selectedPrincipalAccount?.inviteId) &&
-      !_.isEmpty(selectedPrincipalAccount?.inviteId)
-    ) {
-      fetch({
-        workspaceId: selectedPrincipalAccount?.principalWorkspaceId,
-        body: {
-          customerId: selectedPrincipalAccount?.inviteId,
-          includeActiveOrders: true,
-          includeSummary: true,
-        },
-      });
-    }
-  };
-
-  React.useEffect(() => {
-    getCartList();
-  }, [selectedPrincipalAccount]);
-
   return (
     <TouchableOpacity
       {...copilot}

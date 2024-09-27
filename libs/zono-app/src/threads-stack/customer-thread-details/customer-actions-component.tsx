@@ -1,0 +1,90 @@
+import { useNavigation } from '@react-navigation/native';
+import { SVGS } from '../../assets';
+import { Strings, ZONOAPPROUTES } from '../../constants';
+import { ThreadDetailSection } from '../thread-detail-section';
+import { dispatch, updateSelectedPrincipal } from '@zonofi/seller-rtk-store';
+import { useChannelDetails } from '../useChannelDetails';
+
+export const CustomerActionsComponent: React.FC = () => {
+  const navigation = useNavigation();
+  const { channel, selectedPrincipalAccount } = useChannelDetails();
+
+  const { sellerWorkspaceId: sId, customerId, channelName } = channel || {};
+
+  const onUpdateSelectedPrincipal = () => {
+    dispatch(
+      updateSelectedPrincipal({
+        ...selectedPrincipalAccount,
+        inviteId: customerId,
+        principalWorkspaceId: sId,
+        spaceName: channelName,
+      })
+    );
+  };
+
+  const onOrderPress = () => {
+    onUpdateSelectedPrincipal();
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      screen: ZONOAPPROUTES.ORDERS_SCREEN,
+      params: {
+        isThread: true,
+      },
+    });
+  };
+
+  const onInvoicePress = () => {
+    onUpdateSelectedPrincipal();
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      screen: ZONOAPPROUTES.INVOICE_SCREEN,
+    });
+  };
+
+  const onPaymentPress = () => {};
+
+  const onLedgerPress = () => {
+    onUpdateSelectedPrincipal();
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      screen: ZONOAPPROUTES.LEDGER_SCREEN,
+    });
+  };
+
+  const onCheckInPress = () => {};
+
+  const CustomerActionList = [
+    {
+      leftIcon: <SVGS.CustomerOrders />,
+      descText: Strings.ORDERS,
+      onPress: onOrderPress,
+      showRightIcon: true,
+    },
+    {
+      leftIcon: <SVGS.CustomerInvoice />,
+      descText: Strings.INVOICES,
+      onPress: onInvoicePress,
+      showRightIcon: true,
+    },
+    {
+      leftIcon: <SVGS.CustomerPayments />,
+      descText: Strings.PAYMENTS,
+      onPress: onPaymentPress,
+      showRightIcon: true,
+    },
+    {
+      leftIcon: <SVGS.CustomerLedger />,
+      descText: Strings.LEDGER,
+      onPress: onLedgerPress,
+      showRightIcon: true,
+    },
+    {
+      leftIcon: <SVGS.CustomerCheckin />,
+      descText: Strings.CHECKIN_LIST,
+      onPress: onCheckInPress,
+      showRightIcon: true,
+    },
+  ];
+
+  return <ThreadDetailSection items={CustomerActionList} />;
+};

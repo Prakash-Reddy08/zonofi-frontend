@@ -1,5 +1,9 @@
 import React, { useContext } from 'react';
-import { CustomHeader, Z_SVGS } from '@zonofi/seller-design-system';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+  Z_SVGS,
+} from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
   Modal,
@@ -12,6 +16,7 @@ import { CustomerListDrawer } from '@zonofi/commerce-customers-stack';
 import Footer from './footer';
 import { useSearchParams } from 'react-router-dom';
 import { useErpCustomerView } from '../hooks/use-erp-customer-view';
+import { ListInputItemOptions } from '@zonofi/seller-rtk-store';
 
 interface CustomersProps {
   onContinue: () => any;
@@ -49,6 +54,7 @@ export const Customers: React.FC<CustomersProps> = ({
     firstButtonText,
     secondButtonText,
     progressBar,
+    onClickFirstButton,
   } = useErpCustomerView(onContinue, uploadBatchId, erpBatchStatus, isLastPage);
 
   return (
@@ -57,7 +63,7 @@ export const Customers: React.FC<CustomersProps> = ({
         <CustomHeader
           customHeight={50}
           left={['heading']}
-          right={['pagination']}
+          right={['search', 'break', 'pagination']}
           pagination={{
             startRecord: getCustomersPreviewAPIResponse?.data?.startRecord ?? 0,
             endRecord: getCustomersPreviewAPIResponse?.data?.endRecord ?? 0,
@@ -71,6 +77,10 @@ export const Customers: React.FC<CustomersProps> = ({
             setPageSize: onSelectPage,
             pageSize: pageSize,
           }}
+          filter={{
+            listInputItemOptions: [ListInputItemOptions.erpMappingStatus],
+          }}
+          search={{}}
           heading={{
             text: 'Customers',
           }}
@@ -79,6 +89,9 @@ export const Customers: React.FC<CustomersProps> = ({
             textColor: '#44546F',
           }}
         />
+      </div>
+      <div style={{ zIndex: 1, position: 'relative' }}>
+        <AppliedSmartFilterView />
       </div>
       {getCustomersPreviewAPIResponse?.isFetching ||
       getCustomersPreviewAPIResponse?.isLoading ? (
@@ -103,7 +116,7 @@ export const Customers: React.FC<CustomersProps> = ({
           <Footer
             progressBar={progressBar}
             firstButtonText={firstButtonText}
-            onClickFirstButton={onContinue}
+            onClickFirstButton={onClickFirstButton}
             secondButtonText={secondButtonText}
             onClickSecondButton={() => setOpenConfirmationModal(true)}
           />

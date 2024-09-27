@@ -18,12 +18,12 @@ export const CartsScreenHeader: React.FC<CartsScreenHeaderProps> = ({
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,
         globalStyles.pV12,
-        globalStyles.pH16,
+        globalStyles.pH12,
       ]}
     >
       <Text
         style={[
-          globalStyles.poppinSemiBold18,
+          globalStyles.ttHovesDemiBold18,
           { color: colors['lightTheme'].textTertiary },
         ]}
       >

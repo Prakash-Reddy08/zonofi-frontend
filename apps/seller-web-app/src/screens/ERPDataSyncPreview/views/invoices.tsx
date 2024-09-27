@@ -14,6 +14,7 @@ import {
 import './views.scss';
 import Footer from './footer';
 import { useErpInvoiceView } from '../hooks/use-erp-invoice-view';
+import { ListInputItemOptions } from '@zonofi/seller-rtk-store';
 
 interface InvoicesProps {
   onContinue: () => any;
@@ -46,6 +47,7 @@ export const Invoices: React.FC<InvoicesProps> = ({
     firstButtonText,
     secondButtonText,
     progressBar,
+    onClickFirstButton
   } = useErpInvoiceView(onContinue, uploadBatchId, isLastPage);
 
   return (
@@ -60,7 +62,7 @@ export const Invoices: React.FC<InvoicesProps> = ({
             fontSize: 16,
           }}
           left={['heading']}
-          right={['pagination']}
+          right={['search', 'break', 'pagination']}
           pagination={{
             startRecord: getInvoicesPreviewAPIResponse?.data?.startRecord ?? 0,
             endRecord: getInvoicesPreviewAPIResponse?.data?.endRecord ?? 0,
@@ -74,6 +76,13 @@ export const Invoices: React.FC<InvoicesProps> = ({
             setPageSize: onSelectPage,
             pageSize: pageSize,
           }}
+          filter={{
+            listInputItemOptions: [
+              ListInputItemOptions.erpCustomerName,
+              ListInputItemOptions.erpMappingStatus,
+            ],
+          }}
+          search={{}}
         />
       </div>
       <div style={{ zIndex: 1, position: 'relative' }}>
@@ -102,7 +111,7 @@ export const Invoices: React.FC<InvoicesProps> = ({
             <Footer
               progressBar={progressBar}
               firstButtonText={firstButtonText}
-              onClickFirstButton={onContinue}
+              onClickFirstButton={onClickFirstButton}
               secondButtonText={secondButtonText}
               onClickSecondButton={onConfirm}
             />

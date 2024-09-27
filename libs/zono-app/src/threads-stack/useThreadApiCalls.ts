@@ -24,6 +24,8 @@ export const useThreadApiCalls = () => {
   const [fetchChannelMembers] = useLazyGetChannelMembersSentInviteQuery();
   const [addChannelMembers, addChannelMembersResponse] =
     useAddChannelMemberMutation();
+  const [updateIssueRoleToMember, updateIssueRoleToMemberResponse] =
+    useAddChannelMemberMutation();
   const [getCommonThreadsApi] = useLazyGetCommonThreadsQuery();
   const [fetchInvoice, fetchInvoiceResponse] = useLazyGetInvoiceListQuery();
   const [fetchOrders, fetchOrdersResponse] = useListOrdersMutation();
@@ -47,5 +49,7 @@ export const useThreadApiCalls = () => {
     fetchInvoiceResponse,
     fetchOrders,
     fetchOrdersResponse,
+    updateIssueRoleToMember,
+    updateIssueRoleToMemberResponse,
   };
 };

@@ -39,7 +39,7 @@ export const DetailsAccordian: React.FC<DetailsAccordianProps> = ({
         >
           <Text
             style={[
-              globalStyles.poppinSemiBold16,
+              globalStyles.ttHovesDemiBold16,
               { color: colors['lightTheme'].textPrimary },
             ]}
           >
@@ -73,7 +73,7 @@ export const DetailsAccordian: React.FC<DetailsAccordianProps> = ({
               numberOfLines={1}
               ellipsizeMode="tail"
               style={[
-                globalStyles.poppinMedium10,
+                globalStyles.ttHovesMedium10,
                 { color: colors['lightTheme'].textPrimary },
                 globalStyles.pV2,
               ]}
@@ -108,8 +108,8 @@ export const DetailsAccordian: React.FC<DetailsAccordianProps> = ({
               <HeaderWithSub
                 header={item.header}
                 sub={item.value}
-                headerFontStyle={globalStyles.poppinMedium10}
-                subFontStyle={globalStyles.poppinRegular14}
+                headerFontStyle={globalStyles.ttHovesMedium10}
+                subFontStyle={globalStyles.ttHovesRegular14}
               />
             </View>
           ))}

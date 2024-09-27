@@ -40,14 +40,14 @@
   justify-content: space-between;
   padding-left: 20px;
   padding-right: 20px;
-  background-color: #132C45;
+  background-color: #132c45;
 }
 
 .thread-left-panel-clear-filter-btn-container {
   height: 24px;
   width: 78px;
   border-radius: 3px;
-  background-color: #32A7E8;
+  background-color: #32a7e8;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -135,6 +135,7 @@
   cursor: pointer;
 
   gap: 10px;
+  border-radius: 8px;
 }
 
 .threads-wapp-invite-modal-section-3:hover {
@@ -158,7 +159,7 @@
 
 .threads-tab-list-item-selected {
   border-right: 5px solid #34a7e8 !important;
-  background-color: #DCF0FB;
+  background-color: #dcf0fb;
 }
 
 .wapp-invite-modal-copy-container {
@@ -177,3 +178,51 @@
 //   width: 18% !important;
 //   overflow: hidden !important;
 // }
+
+.thread-archived-header {
+  display: flex;
+  padding: 16px 20px;
+  justify-content: space-between;
+  box-shadow: 0px -4px 13px 0px rgba(0, 0, 0, 0.25);
+
+  span {
+    color: #808080;
+    cursor: pointer;
+  }
+}
+
+.threads-side-panel-list {
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  flex: 1;
+}
+
+.threads-side-panel-list-empty-screen {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+}
+
+@media screen and (max-width: 1366px) {
+  .threads-tab-issue-thread-avatar {
+    width: 36px;
+    margin-right: 8px;
+  }
+}
+
+@media screen and (min-width: 1367px) and (max-width: 1440px) {
+  .threads-tab-issue-thread-avatar {
+    width: 38px;
+    margin-right: 8px;
+  }
+}
+
+@media screen and (min-width: 1441px) {
+  .threads-tab-issue-thread-avatar {
+    width: 44px;
+    margin-right: 8px;
+  }
+}

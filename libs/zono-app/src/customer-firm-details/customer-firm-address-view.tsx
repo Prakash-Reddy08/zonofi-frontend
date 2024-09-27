@@ -1,13 +1,19 @@
 import React, { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import {
+  State,
+  dispatch,
+  getCustomerLoaderState,
   getSellerCustomerDetail,
+  updateShowLoaderState,
   useAppSelector,
+  useLazyGetAllStatesQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   FirmSection,
   formatAddress,
   InputKeyboardType,
+  pinCodeValidation,
   Strings,
   SVGS,
 } from '@zonofi/zono-app';
@@ -18,10 +24,9 @@ interface PhysicalAddress {
   postcode: string | null;
   city: string | null;
   state: string | null;
-  physicalAddress: {
-    address1: string;
-    address2: string;
-  };
+  address1: string;
+  address2: string;
+  stateCode: string;
 }
 
 interface ShippingAddress {
@@ -29,20 +34,26 @@ interface ShippingAddress {
   shippingPostcode: string | null;
   shippingCity: string | null;
   shippingState: string | null;
-  physicalShippingAddress: {
-    address1: string;
-    address2: string;
-  };
+  address1: string;
+  address2: string;
+  stateCode: string;
+  state?: string;
 }
 
 interface CustomerFirmAddressViewProps {
   onAddressSaveDetails: (item: any) => void;
+  loading?: {
+    saveFirmDetails: boolean;
+    remove: boolean;
+    save: boolean;
+  };
 }
 
 export const CustomerFirmAddressView: React.FC<
   CustomerFirmAddressViewProps
-> = ({ onAddressSaveDetails }) => {
+> = ({ onAddressSaveDetails, loading }) => {
   const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
+  const showLoaderState = useAppSelector(getCustomerLoaderState);
 
   const [editPhysicalAddress, setEditPhysicalAddress] = useState(false);
   const [physicalAddressState, setPhysicalAddressState] =
@@ -56,21 +67,34 @@ export const CustomerFirmAddressView: React.FC<
     useState<ShippingAddress>();
 
   const [isAddressSame, setIsAddressSame] = useState(false);
+  const [statesList, setStatesList] = useState<State[]>([]);
+  const [errors, setErrors] = useState({
+    postcode: false,
+    shippingPostcode: false,
+  });
+
+  const [getStates] = useLazyGetAllStatesQuery();
+
+  useEffect(() => {
+    (async () => {
+      const response = await getStates();
+      setStatesList(response.data);
+    })();
+  }, []);
 
   useEffect(() => {
     const physicalAddress = {
-      physicalAddress: {
-        address1: getSellerCustomer?.physicalAddress?.address1 || 'N.A.',
-        address2: getSellerCustomer?.physicalAddress?.address2 || 'N.A.',
-      },
+      address1: getSellerCustomer?.physicalAddress?.address1 || 'N.A.',
+      address2: getSellerCustomer?.physicalAddress?.address2 || 'N.A.',
       address: formatAddress(getSellerCustomer?.physicalAddress) || 'N.A.',
       postcode: getSellerCustomer?.postalCode || 'N.A.',
       city: getSellerCustomer?.cityName || 'N.A.',
       state: getSellerCustomer?.stateDetails.name || 'N.A.',
       country: 'India',
+      stateCode: getSellerCustomer?.stateDetails?.stateCode,
     };
     setPhysicalAddressState(physicalAddress);
-  }, [getSellerCustomer, setPhysicalAddressState]);
+  }, [getSellerCustomer]);
 
   useEffect(() => {
     const mainShippingAddress = {
@@ -78,15 +102,15 @@ export const CustomerFirmAddressView: React.FC<
       address2: getSellerCustomer?.shippingAddress?.shippingAddress2,
     };
     const shippingAddress = {
-      physicalShippingAddress: {
-        address1: mainShippingAddress?.address1 || 'N.A.',
-        address2: mainShippingAddress?.address2 || 'N.A.',
-      },
+      address1: mainShippingAddress?.address1 || 'N.A.',
+      address2: mainShippingAddress?.address2 || 'N.A.',
       shippingAddress: formatAddress(mainShippingAddress) || 'N.A.',
       shippingPostcode: getSellerCustomer?.shippingAddress?.pincode || 'N.A.',
       shippingCity: getSellerCustomer?.shippingAddress?.city || 'N.A.',
       shippingState: getSellerCustomer?.shippingAddress?.state || 'N.A.',
+      state: getSellerCustomer?.shippingAddress?.state || 'N.A.',
       country: 'India',
+      stateCode: getSellerCustomer?.stateDetails?.stateCode,
     };
     setShippingAddressState(shippingAddress);
     setOriginalShippingAddress(shippingAddress);
@@ -103,10 +127,10 @@ export const CustomerFirmAddressView: React.FC<
         shippingPostcode: physicalAddressState.postcode,
         shippingCity: physicalAddressState.city,
         shippingState: physicalAddressState.state,
-        physicalShippingAddress: {
-          address1: physicalAddressState?.physicalAddress?.address1,
-          address2: physicalAddressState?.physicalAddress?.address2,
-        },
+        address1: physicalAddressState?.address1,
+        address2: physicalAddressState?.address2,
+        state: physicalAddressState.state,
+        stateCode: physicalAddressState?.stateCode,
       });
     } else if (!isAddressSame) {
       setShippingAddressState(originalShippingAddress);
@@ -120,6 +144,7 @@ export const CustomerFirmAddressView: React.FC<
       field: Strings.POST_CODE,
       maxLength: 6,
       keyboardType: InputKeyboardType.PHONE,
+      validationRules: [pinCodeValidation],
     },
     {
       label: Strings.CITY,
@@ -138,12 +163,12 @@ export const CustomerFirmAddressView: React.FC<
     ? [
         {
           label: startCase(camelCase(Strings.ADDRESS1)),
-          value: physicalAddressState?.physicalAddress.address1,
+          value: physicalAddressState?.address1,
           field: Strings.ADDRESS1,
         },
         {
           label: startCase(camelCase(Strings.ADDRESS2)),
-          value: physicalAddressState?.physicalAddress.address2,
+          value: physicalAddressState?.address2,
           field: Strings.ADDRESS2,
         },
         ...commonPhysicalAddressDetails,
@@ -162,14 +187,15 @@ export const CustomerFirmAddressView: React.FC<
     {
       label: Strings.PIN_CODE,
       value: shippingAddressState?.shippingPostcode,
-      field: Strings.POST_CODE,
+      field: 'shippingPostcode',
       maxLength: 6,
       keyboardType: InputKeyboardType.PHONE,
+      validationRules: [pinCodeValidation],
     },
     {
       label: Strings.CITY,
       value: shippingAddressState?.shippingCity,
-      field: Strings.CITY.toLowerCase(),
+      field: 'shippingCity',
     },
     {
       label: Strings.STATE,
@@ -183,12 +209,12 @@ export const CustomerFirmAddressView: React.FC<
     ? [
         {
           label: startCase(camelCase(Strings.ADDRESS1)),
-          value: shippingAddressState?.physicalShippingAddress.address1,
+          value: shippingAddressState?.address1,
           field: Strings.ADDRESS1,
         },
         {
           label: startCase(camelCase(Strings.ADDRESS2)),
-          value: shippingAddressState?.physicalShippingAddress.address2,
+          value: shippingAddressState?.address2,
           field: Strings.ADDRESS2,
         },
         ...commonShippingAddressDetails,
@@ -213,6 +239,7 @@ export const CustomerFirmAddressView: React.FC<
       buttonTitle: Strings.PHYSICAL_ADDRESS,
       state: physicalAddressState,
       requireCheck: false,
+      loading: showLoaderState?.physicalLoader,
     },
     {
       data: shippingAddressDetails,
@@ -224,42 +251,84 @@ export const CustomerFirmAddressView: React.FC<
       state: shippingAddressState,
       requireCheck: true,
       isAddressSame: isAddressSame,
+      loading: showLoaderState?.shippingLoader,
     },
   ];
 
   const onSaveDetails = (updatedData: any, title: string) => {
+    let addressData;
     if (title === Strings.PHYSICAL_ADDRESS) {
-      setPhysicalAddressState((prevState) => ({
-        ...prevState,
+      dispatch(
+        updateShowLoaderState({
+          key: 'physicalLoader',
+          value: true,
+        })
+      );
+      const selectedState = statesList.find(
+        (state) => state.name === updatedData.state
+      );
+      const mainShippingAddress = {
+        address1: getSellerCustomer?.shippingAddress?.shippingAddress1,
+        address2: getSellerCustomer?.shippingAddress?.shippingAddress2,
+      };
+      addressData = {
         address: updatedData.address,
         postcode: updatedData.postcode,
         city: updatedData.city,
         state: updatedData.state,
         country: 'India',
         physicalAddress: {
-          address1: updatedData.physicalAddress.address1,
-          address2: updatedData.physicalAddress.address2,
+          address1: updatedData.address1,
+          address2: updatedData.address2,
         },
-      }));
+        stateCode: selectedState?.stateCode,
+        physicalShippingAddress: {
+          address1: mainShippingAddress?.address1 || '',
+          address2: mainShippingAddress?.address2 || '',
+        },
+        shippingAddress: formatAddress(mainShippingAddress) || '',
+        shippingPostcode: getSellerCustomer?.shippingAddress?.pincode || '',
+        shippingCity: getSellerCustomer?.shippingAddress?.city || '',
+        shippingState: getSellerCustomer?.shippingAddress?.state || '',
+      };
     } else if (title === Strings.SHIPPING_ADDRESS) {
-      setShippingAddressState((prevState) => ({
-        ...prevState,
+      dispatch(
+        updateShowLoaderState({
+          key: 'shippingLoader',
+          value: true,
+        })
+      );
+      addressData = {
+        physicalAddress: {
+          address1: getSellerCustomer?.physicalAddress?.address1 || '',
+          address2: getSellerCustomer?.physicalAddress?.address2 || '',
+        },
+        address: formatAddress(getSellerCustomer?.physicalAddress) || '',
+        postcode: getSellerCustomer?.postalCode || '',
+        city: getSellerCustomer?.cityName || '',
+        state: getSellerCustomer?.stateDetails.name || '',
+        country: 'India',
         shippingAddress: updatedData.shippingAddress,
         shippingPostcode: updatedData.shippingPostcode,
         shippingCity: updatedData.shippingCity,
-        shippingState: updatedData.shippingState,
-        country: 'India',
+        shippingState: updatedData.state,
         physicalShippingAddress: {
-          address1: updatedData.physicalShippingAddress.address1,
-          address2: updatedData.physicalShippingAddress.address2,
+          address1: updatedData.address1,
+          address2: updatedData.address2,
         },
-      }));
+        stateCode: getSellerCustomer?.stateDetails.stateCode,
+      };
     }
-
     onAddressSaveDetails?.({
-      ...physicalAddressState,
-      ...shippingAddressState,
+      ...addressData,
     });
+  };
+
+  const onValidateError = (isValid: boolean, key: string) => {
+    setErrors((prev) => ({
+      ...prev,
+      [key]: !isValid,
+    }));
   };
 
   return (
@@ -284,6 +353,10 @@ export const CustomerFirmAddressView: React.FC<
             requireCheck={section.requireCheck}
             isAddressSame={section.isAddressSame}
             onCheckPress={handleIsAddressSameChange}
+            statesList={statesList}
+            loading={section.loading}
+            onValidateError={onValidateError}
+            errors={errors}
           />
         ))}
       </ScrollView>

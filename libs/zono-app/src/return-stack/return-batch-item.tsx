@@ -31,11 +31,11 @@ export const ReturnBatchItem: React.FC<ReturnBatchItemProps> = ({
             <>
               <DetailsItem
                 value={item?.sku}
-                valueStyle={globalStyles.poppinMedium10}
+                valueStyle={globalStyles.ttHovesMedium10}
               />
               <Text
                 style={[
-                  globalStyles.poppinMedium10,
+                  globalStyles.ttHovesMedium10,
                   globalStyles.pH7,
                   {
                     color: colors['lightTheme'].textSecondary,
@@ -56,7 +56,7 @@ export const ReturnBatchItem: React.FC<ReturnBatchItemProps> = ({
               <>
                 <Text
                   style={[
-                    globalStyles.poppinMedium10,
+                    globalStyles.ttHovesMedium10,
                     globalStyles.pH7,
                     {
                       color: colors['lightTheme'].textSecondary,
@@ -94,7 +94,7 @@ export const ReturnBatchItem: React.FC<ReturnBatchItemProps> = ({
         {item?.productVariant?.name && (
           <Text
             style={[
-              globalStyles.poppinMedium16,
+              globalStyles.ttHovesMedium16,
               globalStyles.mV5,
               { color: colors['lightTheme'].textPrimary },
             ]}
@@ -118,7 +118,7 @@ export const ReturnBatchItem: React.FC<ReturnBatchItemProps> = ({
             <SVGS.Comment />
             <Text
               style={[
-                globalStyles.poppinSemiBold10,
+                globalStyles.ttHovesDemiBold10,
                 globalStyles.mL4,
                 { color: colors['lightTheme'].burntUmber },
               ]}
@@ -127,7 +127,7 @@ export const ReturnBatchItem: React.FC<ReturnBatchItemProps> = ({
             </Text>
             <Text
               style={[
-                globalStyles.poppinMedium10,
+                globalStyles.ttHovesMedium10,
                 { color: colors['lightTheme'].burntUmber },
               ]}
             >

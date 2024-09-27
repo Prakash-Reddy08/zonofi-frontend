@@ -106,6 +106,7 @@ import SuccessCheckIn from './success-checkin.svg';
 import PlusIcon from './plus_icon.svg';
 import PlusIconBlack from './plus_icon_black.svg';
 import Cross from './cross.svg';
+import CrossBlack from './cross-black.svg';
 import Threads from './threads.svg';
 import Buy from './buy.svg';
 import Sell from './sell.svg';
@@ -234,9 +235,8 @@ import CameraBlack from './camera-black.svg';
 import PhotoBlack from './photo-black.svg';
 import UploadBlack from './upload-black.svg';
 import InfoIconBlue from './infoIcon_blue.svg';
-import OrdersIcon from './OrdersIcon.svg';
-import PaymentsIcon from './PaymentsIcon.svg';
-import SchemesIcon from './schemesIcon.svg';
+import OrdersIcon from './orders-icon.svg';
+import SchemesIcon from './schemes-icon.svg';
 import FileBlue from './file-blue.svg';
 import GalleryBlue from './gallery-blue.svg';
 import PlusGreen from './plus-green.svg';
@@ -253,8 +253,34 @@ import ThreadGray from './thread-gray.svg';
 import AvatarGray from './avatar-gray.svg';
 import Tag from './tag.svg';
 import TagLarge from './tag-large.svg';
+import TagBlack from './tag-black.svg';
+import TagBlackSmall from './tag-black-small.svg';
+import ZoAIBlue from './zoai_blue.svg';
+import PaymentCircle from './payment-circle.svg';
+import PaymentConfirm from './payments/payment_confirm.svg';
+import PaymentPaid from './payments/payment_paid.svg';
+import MarketIcon from './market.svg';
+import InvoiceBlue from './invoice_blue.svg';
+import ChatNavy from './chat_navy.svg';
+import OrderBrown from './order_brown.svg';
+import PaymentGreen from './payment_green.svg';
+import TruckSaffron from './truck_saffron.svg';
+import CustomerCheckin from './customer_checkin.svg';
+import CustomerInvoice from './customer_invoice.svg';
+import CustomerLedger from './customer_ledger.svg';
+import CustomerOrders from './customer_orders.svg';
+import CustomerPayments from './customer_payment.svg';
+import CustomerLock from './customer_lock.svg';
+import CartIconBlack from './cart-icon-black.svg';
 
 export const SVGS = {
+  CustomerLock: CustomerLock,
+  CustomerCheckin: CustomerCheckin,
+  CustomerInvoice: CustomerInvoice,
+  CustomerLedger: CustomerLedger,
+  CustomerOrders: CustomerOrders,
+  CustomerPayments: CustomerPayments,
+  MarketIcon: MarketIcon,
   CSVfile: CSVfile,
   Catalogue: Catalogue,
   TickBlack: TickBlack,
@@ -413,6 +439,7 @@ export const SVGS = {
   PromotionLight: PromotionLight,
   PlaceOrderLight: PlaceOrderLight,
   Cross: Cross,
+  CrossBlack: CrossBlack,
   PhoneLight: PhoneLight,
   ThreadsWhite: ThreadsWhite,
   Edit: Edit,
@@ -500,7 +527,6 @@ export const SVGS = {
   UploadBlack,
   InfoIconBlue,
   OrdersIcon,
-  PaymentsIcon,
   SchemesIcon,
   FileBlue,
   GalleryBlue,
@@ -514,4 +540,16 @@ export const SVGS = {
   AvatarGray,
   Tag,
   TagLarge,
+  TagBlack,
+  ZoAIBlue,
+  PaymentCircle,
+  TagBlackSmall,
+  PaymentConfirm,
+  PaymentPaid,
+  InvoiceBlue,
+  ChatNavy,
+  OrderBrown,
+  PaymentGreen,
+  TruckSaffron,
+  CartIconBlack,
 };

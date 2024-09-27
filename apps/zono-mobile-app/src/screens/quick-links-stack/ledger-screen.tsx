@@ -132,7 +132,7 @@ export const LedgerScreen: React.FC<
       <View style={[globalStyles.mV2]}>
         <LedgerSummary dateRange={dateRange} />
       </View>
-      <View style={[globalStyles.mV16, globalStyles.mB10, globalStyles.pH16]}>
+      <View style={[globalStyles.mV16, globalStyles.mB10, globalStyles.pH12]}>
         <Text
           style={[
             globalStyles.ttHovesDemiBold10,

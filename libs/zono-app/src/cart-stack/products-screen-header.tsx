@@ -77,7 +77,7 @@ export const ProductsScreenHeader: React.FC<ProductsScreenHeaderProps> = ({
           </View>
           <Text
             style={[
-              globalStyles.poppinMedium14,
+              globalStyles.ttHovesMedium14,
               globalStyles.textAlignVerticalBottom,
               {
                 color: colors['lightTheme'].grey,

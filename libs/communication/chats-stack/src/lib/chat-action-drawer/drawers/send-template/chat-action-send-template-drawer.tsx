@@ -3,7 +3,6 @@ import { Button } from '@mui/material';
 import { LoadingSpinner, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import uuid from 'react-native-uuid';
 import {
-  MessageType,
   TemplateFormat,
   WhatsappTemplateData,
   closeChatActionDrawer,
@@ -25,7 +24,7 @@ import { CustomEllipsis } from '@zonofi/seller-design-system';
 import moment from 'moment';
 import { usePubNub } from 'pubnub-react';
 import { usePublishMessage } from '@zonofi/chats-common';
-import { MessagePayload } from '@zonofi/common';
+import { MessagePayload, MessageType } from '@zonofi/common';
 import { DrawerHeader } from '../drawer-header';
 
 interface ChatDrawerForSendTemplateProps {
@@ -480,35 +479,37 @@ export const ChatDrawerForSendTemplate: React.FC<
         />
         <div style={headerStyle}>Select a template from below</div>
         <div className="contents">
-          {getTemplatesResponse?.isSuccess &&
-          getTemplatesResponse?.data?.length !== 0 ? (
-            getTemplatesResponse?.data
-              ?.filter((i) => i?.name?.includes('custom'))
-              ?.map((item) => {
-                if (selectedTemplate === item?.name) {
-                  return (
-                    <AccordionExpandDefault
-                      item={item}
-                      setSelectedTemplate={setSelectedTemplate}
-                      selectedTemplate={selectedTemplate}
-                      createPayload={createPayload}
-                      setInputValue={setInputValue}
-                      inputValues={inputValues}
-                    />
-                  );
-                } else {
-                  return (
-                    <AccordionNonExpandDefault
-                      item={item}
-                      setSelectedTemplate={setSelectedTemplate}
-                      selectedTemplate={selectedTemplate}
-                    />
-                  );
-                }
-              })
-          ) : (
-            <LoadingSpinner size={'small'} />
-          )}
+          <div className="chat-action-send-template-drawer-list">
+            {getTemplatesResponse?.isSuccess &&
+            getTemplatesResponse?.data?.length !== 0 ? (
+              getTemplatesResponse?.data
+                ?.filter((i) => i?.name?.includes('custom'))
+                ?.map((item) => {
+                  if (selectedTemplate === item?.name) {
+                    return (
+                      <AccordionExpandDefault
+                        item={item}
+                        setSelectedTemplate={setSelectedTemplate}
+                        selectedTemplate={selectedTemplate}
+                        createPayload={createPayload}
+                        setInputValue={setInputValue}
+                        inputValues={inputValues}
+                      />
+                    );
+                  } else {
+                    return (
+                      <AccordionNonExpandDefault
+                        item={item}
+                        setSelectedTemplate={setSelectedTemplate}
+                        selectedTemplate={selectedTemplate}
+                      />
+                    );
+                  }
+                })
+            ) : (
+              <LoadingSpinner size={'small'} />
+            )}
+          </div>
         </div>
       </div>
     </DrawerWrapper>

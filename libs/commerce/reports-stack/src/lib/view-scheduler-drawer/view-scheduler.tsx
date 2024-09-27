@@ -30,6 +30,7 @@ import { titleTruncate } from '@zonofi/common';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import Popup from 'reactjs-popup';
 import _ from 'lodash';
+import { ReportType } from '../../model';
 
 interface successModal {
   successMsg: string;
@@ -40,11 +41,12 @@ interface ViewSchedulerProps {
   setDrawerOpen: React.Dispatch<React.SetStateAction<boolean>>;
   setCreateScheduleDrawerOpen: (val: boolean) => void;
   drawerOpen: boolean;
-  reportType: string;
+  reportType: ReportType;
   reportId: string;
   setSelectedSchedule: (val: Scheduler | undefined) => void;
   setSuccessModal: React.Dispatch<successModal>;
   toastData: () => JSX.Element;
+  reportHeadingLabel: string;
 }
 
 export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
@@ -56,6 +58,7 @@ export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
   setSelectedSchedule,
   setSuccessModal,
   toastData,
+  reportHeadingLabel,
 }) => {
   const { theme } = useContext(ThemeContext);
   const [fetchSchedulers, schedulersReponse] = useLazyGetSchedulersQuery();
@@ -79,7 +82,7 @@ export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
     fetchSchedulers({
       sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
       reportId,
-      isSeller: reportType === 'CFA' ? true : false,
+      isSeller: reportType === ReportType.CFA_ORDER_REPORT ? true : false,
     });
   };
 
@@ -297,11 +300,12 @@ export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
     return data.map((item: Scheduler) => {
       let filtersString = '';
       item?.filters?.forEach((x) => {
-        filtersString = filtersString + `${x?.filter?.toUpperCase()}s: `;
-        const nameOfStrings = x?.name?.join(', ');
-        filtersString = _.isEmpty(x?.name)
-          ? ''
-          : filtersString + `${nameOfStrings}; `;
+        if (x?.filter !== 'isSeller' && x?.filter !== 'sellerWorkspaceId') {
+          filtersString =
+            filtersString + `${x?.filter === 'cfaIds' ? 'CFAS' : x?.filter}: `;
+          const nameOfStrings = x?.name?.join(', ');
+          filtersString = filtersString + `${nameOfStrings}; `;
+        }
       });
 
       return {
@@ -479,6 +483,7 @@ export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
             dispatch(clearAppliedFilter());
             setCreateScheduleDrawerOpen(val);
           }}
+          reportHeadingLabel={reportHeadingLabel}
         />
 
         <div className="scheduler-view-selection-container">

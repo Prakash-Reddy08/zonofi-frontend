@@ -63,3 +63,11 @@ export const timeDiffIs24Hrs = (timestamp: string) => {
   const is24HoursDifference = timeDifference === millisecondsIn24Hours;
   return is24HoursDifference;
 };
+
+export const convertUTCToIST = (dateStr: string) =>  {
+  const date = new Date(dateStr);
+  const istOffset = 5.5 * 60 * 60 * 1000;
+  const istTime = new Date(date.getTime() + istOffset);
+  const istDateStr = istTime.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' });
+  return istDateStr;
+}

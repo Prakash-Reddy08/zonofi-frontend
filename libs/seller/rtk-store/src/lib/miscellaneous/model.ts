@@ -50,6 +50,7 @@ export interface Miscellaneous {
   isDistributorFlow: boolean;
   sharedIntent: SharedIntent | null;
   fromSellerAction: boolean;
+  isAssignTags: boolean;
 }
 
 export interface AppParams {

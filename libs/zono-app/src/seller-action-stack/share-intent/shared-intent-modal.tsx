@@ -5,7 +5,7 @@ import {
   ErrorVariants,
   RecentSearchTypes,
   dispatch,
-  getAllThreads,
+  getCustomerThreads,
   getSearchKey,
   getSelectedPrincipalAccount,
   getSharedIntent,
@@ -86,7 +86,7 @@ export const SharedIntentModal = forwardRef(
     );
 
     const pagerViewRef = React.useRef<PagerView>();
-    const allThreads = Object.values(useAppSelector(getAllThreads));
+    const customerThreads = Object.values(useAppSelector(getCustomerThreads));
     const [selectedIds, setSelectedIds] = React.useState<string[]>([]);
     const searchTerm = useAppSelector(getSearchKey);
     const [isRightPressLoading, setIsRightPressLoading] = React.useState(false);
@@ -108,14 +108,12 @@ export const SharedIntentModal = forwardRef(
 
     const customerThread = React.useMemo(
       () =>
-        allThreads
-          .filter((th) => th.type === ChannelTypeEnum.CUSTOMERTHREAD)
-          .sort(
-            (a, b) =>
-              Number(b.latestMessageTimeToken || '0') -
-              Number(a.latestMessageTimeToken || '0')
-          ),
-      [allThreads]
+        customerThreads.sort(
+          (a, b) =>
+            Number(b.latestMessageTimeToken || '0') -
+            Number(a.latestMessageTimeToken || '0')
+        ),
+      [customerThreads]
     );
 
     const onUploadInvoice = async () => {
@@ -176,7 +174,7 @@ export const SharedIntentModal = forwardRef(
       try {
         const fileStats = await ReactNativeBlobUtil.fs.stat(sharedIntent?.uri);
         const fileUri = sharedIntent?.uri;
-        const fileName = fileStats.filename || 'unknown';
+        const fileName = fileStats.filename || uuidv4();
         const fileType = await getSharedFileType();
         const channel = customerThread?.find(
           (thread) => thread.id === selectedIds?.[0]

@@ -44,7 +44,7 @@ export const BottomNavigationSalesRepStack: React.FC<TabProps> = () => {
             backgroundColor: colors['lightTheme'].primary,
           },
         ],
-        tabBarLabelStyle: [globalStyles.poppinBold10, globalStyles.mB5],
+        tabBarLabelStyle: [globalStyles.ttHovesBold10, globalStyles.mB5],
       }}
     >
       <Tab.Screen

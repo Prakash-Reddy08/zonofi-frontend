@@ -22,8 +22,6 @@ import {
 import { useDrawer } from '@zonofi/seller-utilities';
 import dayjs from 'dayjs';
 import { SVGS } from '@zonofi/commerce-design-system';
-import { CustomerDrawerCfaSection } from './customer-drawer-cfa-section';
-import { CustomerDrawerDivisionSection } from './customer-drawer-division-section';
 import { isObject } from 'lodash';
 import _ from 'lodash';
 import { CustomerDrawerCfaAccordionSection } from './customer-drawer-cfa-accordion-section';

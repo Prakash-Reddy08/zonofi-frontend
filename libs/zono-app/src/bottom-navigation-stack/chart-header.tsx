@@ -31,7 +31,7 @@ export const ChartHeader: React.FC<ChartHeaderProps> = ({
         <View>
           <Text
             style={[
-              globalStyles.poppinSemiBold16,
+              globalStyles.ttHovesDemiBold16,
               { color: colors['lightTheme'].black },
             ]}
           >
@@ -45,7 +45,9 @@ export const ChartHeader: React.FC<ChartHeaderProps> = ({
               size={15}
             />
             <View style={[globalStyles.flexColumn, globalStyles.mL8]}>
-              <Text style={[globalStyles.poppinMedium10, { color: '#626F86' }]}>
+              <Text
+                style={[globalStyles.ttHovesMedium10, { color: '#626F86' }]}
+              >
                 {dateRange}
               </Text>
             </View>
@@ -55,7 +57,7 @@ export const ChartHeader: React.FC<ChartHeaderProps> = ({
         <View style={[globalStyles.flexRowAlCenter]}>
           <Text
             style={[
-              globalStyles.poppinMedium14,
+              globalStyles.ttHovesMedium14,
               globalStyles.mR8,
               { color: colors['lightTheme'].grey75Opacity },
             ]}
@@ -92,7 +94,7 @@ export const ChartHeader: React.FC<ChartHeaderProps> = ({
         >
           <Text
             style={[
-              globalStyles.poppinRegular12,
+              globalStyles.ttHovesRegular10,
               { color: colors['lightTheme'].vividCerulean },
             ]}
           >
@@ -100,7 +102,7 @@ export const ChartHeader: React.FC<ChartHeaderProps> = ({
           </Text>
           <Text
             style={[
-              globalStyles.poppinRegular12,
+              globalStyles.ttHovesRegular10,
               { color: colors['lightTheme'].grey75Opacity },
             ]}
           >

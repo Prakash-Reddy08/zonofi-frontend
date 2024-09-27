@@ -254,7 +254,10 @@ export const SectionSliderAll = forwardRef(
             }}
           >
             <Text
-              style={[{ color: slideTextColor }, globalStyles.poppinSemiBold14]}
+              style={[
+                { color: slideTextColor },
+                globalStyles.ttHovesDemiBold14,
+              ]}
             >
               {val}
             </Text>
@@ -286,7 +289,7 @@ export const SectionSliderAll = forwardRef(
                 },
                 globalStyles.pT5,
                 globalStyles.alignSelfCenter,
-                globalStyles.poppinSemiBold14,
+                globalStyles.ttHovesDemiBold14,
               ]}
             >
               {texts[currIndex]}

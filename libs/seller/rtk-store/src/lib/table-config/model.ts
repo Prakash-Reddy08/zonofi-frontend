@@ -33,8 +33,7 @@ export type ColumnKey =
   | ChatActionViewCampaignColumnKey
   | PrincipalReportsColumnKey
   | CustomerReportsColumnKey
-  | CfaReportsColumnKey
-  ;
+  | CfaReportsColumnKey;
 
 export type PriceListColumnKey =
   | 'name'
@@ -757,7 +756,7 @@ export type CustomerPaymentsColumnKey =
   | 'amount'
   | 'status';
 
-export type SchedulerColumnKey = 
+export type SchedulerColumnKey =
   | 'scheduleName'
   | 'frequency'
   | 'sentToTeamMembers'
@@ -766,7 +765,7 @@ export type SchedulerColumnKey =
 
 export type CfaPaymentsColumnKey = CustomerPaymentsColumnKey | 'customerName';
 
-export type PrincipalPaymentsColumnKey = CfaPaymentsColumnKey;
+export type PrincipalPaymentsColumnKey = CfaPaymentsColumnKey | 'modeOfPayment';
 
 export type CustomerTrackPODetailsColumnKey =
   | 'sequence'
@@ -863,8 +862,6 @@ export type ProductsCfaColumnKey = 'cfa' | 'currentStock' | 'divisions' | 'moq';
 
 export type SchemesCfaColumnKey = 'cfa' | 'code';
 
-
-
 export type CfaProductColumnKey =
   | 'skuCode'
   | 'status'
@@ -877,29 +874,121 @@ export type CfaProductColumnKey =
   | 'taxCategory'
   | 'packSize';
 
+export type CfaReportsColumnKey =
+  | 'sNo'
+  | 'customerName'
+  | 'tags'
+  | 'skuCode'
+  | 'productTitle'
+  | 'orderDate'
+  | 'orderQty'
+  | 'orders'
+  | 'orderAmt';
 
-export type CfaReportsColumnKey = 
-| 'customerName'
-| 'tags'  
-| 'skuCode'
-| 'productTitle'
-| 'orderDate'
-| 'orderQty'
-| 'orders'
-| 'orderAmt'
+export type PrincipalReportsColumnKey =
+  | 'sNo'
+  | 'cfa'
+  | 'tags'
+  | 'skuCode'
+  | 'productTitle'
+  | 'orderDate'
+  | 'orderQty'
+  | 'orders'
+  | 'orderAmt';
 
+export type CustomerPerformanceReportColumnKey =
+  | 'sNo'
+  | 'customerName'
+  | 'noOfOrders'
+  | 'orderValue'
+  | 'noOfInvoices'
+  | 'invoicesValue'
+  | 'totalPendingInvoices'
+  | 'pendingInvoicesValue'
+  | 'creditLimit'
+  | 'totalOutstandingAmount'
+  | 'state'
+  | 'district'
+  | 'pincode';
 
-export type PrincipalReportsColumnKey = 
-| 'cfa'
-| 'tags'  
-| 'skuCode'
-| 'productTitle'
-| 'orderDate'
-| 'orderQty'
-| 'orders'
-| 'orderAmt'
+export type ProductPerformanceReportColumnKey =
+  | 'sNo'
+  | 'sku'
+  | 'productName'
+  | 'category'
+  | 'division'
+  | 'totalOrders'
+  | 'totalQty'
+  | 'totalValue'
+  | 'avgSellingPrice';
+
+export type OrderDetailsReportsColumnKey =
+  | 'sNo'
+  | 'orderNumber'
+  | 'orderDate'
+  | 'cfaName'
+  | 'customerName'
+  | 'salesrepName'
+  | 'totalSku'
+  | 'totalOrderValue';
+
+export type PaymentReportsColumnKey =
+  | 'sNo'
+  | 'trasactionDate'
+  | 'referenceNumber'
+  | 'bankTransactionID'
+  | 'paymentMode'
+  | 'transactionType'
+  | 'transactionValue'
+  | 'paymentStatus'
+  | 'collectedBy'
+  | 'customerName'
+  | 'invoiceNumber'
+  | 'orderNumber';
+
+export type SalesLeaderboardReportColumnKey =
+  | 'sNo'
+  | 'salespersonName'
+  | 'customers'
+  | 'checkIns'
+  | 'numberOfOrders'
+  | 'totalSKU'
+  | 'orderValue'
+  | 'invoices'
+  | 'totalPaymentsCollected'
+  | 'paymentsCollectedByUPI'
+  | 'paymentsCollectedByCash'
+  | 'paymentsCollectedByCheque';
+
+export type SalesTeamCheckInReportColumnKey =
+  | 'sNo'
+  | 'checkInDate'
+  | 'customerName'
+  | 'salesPersonName'
+  | 'noOfOrders'
+  | 'totalPaymentsCollected'
+  | 'paymentCollectedValue'
+  | 'paymentsCollectedByUPI'
+  | 'paymentsCollectedByCash'
+  | 'paymentsCollectedByCheque';
 
 export type CustomerReportsColumnKey = PrincipalReportsColumnKey;
+
+export type InvoiceReportColumnKey =
+  | 'sNo'
+  | 'customerName'
+  | 'invoiceNumber'
+  | 'status'
+  | 'invoiceDate'
+  | 'invoiceValue'
+  | 'dueDate'
+  | 'orderNumber'
+  | 'orderValue'
+  | 'numberOfSKUs'
+  | 'dispatchDocNumber'
+  | 'dispacthDate'
+  | 'paymentID'
+  | 'amountPaid';
 
 export type CfaAddProductToOrderConfig =
   | 'skuCodeSelection'
@@ -1124,10 +1213,17 @@ export type TableKey =
   | 'bulkInvoiceUpload'
   | 'cfaReports'
   | 'customerReports'
-  | 'principalReports' 
+  | 'principalReports'
   | 'customerOrderReport'
   | 'cfaOrderReport'
-  | 'scheduler';
+  | 'scheduler'
+  | 'orderDetailsReport'
+  | 'salesLeaderboardReport'
+  | 'customerPerformanceReport'
+  | 'productPerformanceReport'
+  | 'invoiceReport'
+  | 'salesTeamCheckInReport'
+  | 'paymentReport';
 
 export type BankAccountColumnKey =
   | 'bankName'
@@ -1182,6 +1278,7 @@ export type CommsDetailsTeamMembersColumnKey =
   | 'city'
   | 'state'
   | 'role'
+  | 'roleInThread'
   // | 'mobile'
   // | 'status'
   | 'action';

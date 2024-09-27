@@ -287,7 +287,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
             : [colors['lightTheme'].white, colors['lightTheme'].white]
         }
         textStyle={[
-          globalStyles.poppinSemiBold14,
+          globalStyles.ttHovesDemiBold14,
           globalStyles.textAlignCenter,
           globalStyles.mT2,
           {
@@ -471,8 +471,8 @@ const styles = (variant: AddToCartVariant) =>
           },
     addToCartText:
       variant === AddToCartVariant.DETAILS
-        ? globalStyles.poppinBold16
-        : globalStyles.poppinSemiBold14,
+        ? globalStyles.ttHovesBold16
+        : globalStyles.ttHovesDemiBold14,
     alignment:
       variant === AddToCartVariant.DETAILS
         ? globalStyles.flexRowAlCenterJcSpaceBetn

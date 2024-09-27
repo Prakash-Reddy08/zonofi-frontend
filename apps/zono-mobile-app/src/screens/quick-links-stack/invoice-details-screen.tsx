@@ -35,7 +35,7 @@ import { Divider } from 'react-native-paper';
 import { padStart } from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { titleTruncate } from '@zonofi/common';
-import { getDocTypeIcon } from '@zonofi/chats-native';
+import { getDocTypeIcon } from '@zonofi/chats-common';
 
 export const InvoiceDetailsScreen: React.FC<
   QuickLinksStackNavProps<'InvoiceDetailsScreen'>
@@ -128,7 +128,7 @@ export const InvoiceDetailsScreen: React.FC<
           </View>
         )}
         {Boolean(getUploadedMediaResponse?.data?.length) && (
-          <View style={globalStyles.pH16}>
+          <View style={globalStyles.pH12}>
             <Text
               style={[
                 globalStyles.letterSpaceOneAndtwoTenth,
@@ -244,7 +244,7 @@ export const InvoiceDetailsScreen: React.FC<
             </View>
           </View>
         )}
-        <View style={[globalStyles.pH16]}>
+        <View style={[globalStyles.pH12]}>
           {invoicedProducts.length > 0 && (
             <Text
               style={[
@@ -303,19 +303,11 @@ export const InvoiceDetailsScreen: React.FC<
       <InvoiceDownloadModal
         ref={invoiceDownloadModalRef}
         invoices={[
-          //@ts-ignore
           {
-            invoiceId: invoiceDetailsRes.data?.id,
-            invoiceNumber: invoiceDetailsRes.data?.docNumber,
+            invoiceId: invoiceDetailsRes.data?.id || '',
+            docNumber: invoiceDetailsRes.data?.docNumber || '',
           },
         ]}
-        orderNo={invoiceDetailsRes.data?.docNumber}
-        summaryFileName={`invoice_${invoiceDetailsRes.data?.id}`}
-        variant={'invoice'}
-        selectedId={invoiceDetailsRes.data?.id}
-        sellerWorkspaceId={
-          selectedPrincipal?.principalWorkspaceId || workspaceId
-        }
       />
     </View>
   );
@@ -325,12 +317,13 @@ interface InvoiceDocumentCardProps {
   data: DocumentResponse[];
   onZoomImage: (url: string) => void;
 }
+
 const InvoiceDocumentCard: React.FC<InvoiceDocumentCardProps> = ({
   data,
   onZoomImage,
 }) => {
   return (
-    <View style={globalStyles.pH16}>
+    <View style={globalStyles.pH12}>
       <Text
         style={[
           globalStyles.letterSpaceOneAndtwoTenth,

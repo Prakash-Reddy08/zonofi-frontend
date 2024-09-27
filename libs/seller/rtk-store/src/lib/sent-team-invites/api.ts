@@ -38,6 +38,7 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
             ? args.includePendingInvites
             : true
         }`,
+        params: { ...(args.searchKey ? { searchKey: args.searchKey } : {}) },
         method: 'GET',
       }),
       providesTags: ['TeamInvites', 'teamMemberList'],

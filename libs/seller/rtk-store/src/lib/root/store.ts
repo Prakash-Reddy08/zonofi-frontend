@@ -14,6 +14,7 @@ import { userPreferenceSlice } from '../user-preference';
 import { resetTableConfig, tableConfigSlice } from '../table-config';
 import { miscellaneousSlice } from '../miscellaneous';
 import { customersSlice } from '../customers';
+import { divisionSlice } from '../division/slice';
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const createDebugger = require('redux-flipper').default;
 
@@ -30,6 +31,7 @@ const persistConfig = {
     tableConfigSlice.name,
     miscellaneousSlice.name,
     customersSlice.name,
+    divisionSlice.name,
   ],
   blacklist: ['messagesData', miscellaneousSlice.name, Api.reducerPath],
   timeout: 10000, // for example, 10 seconds

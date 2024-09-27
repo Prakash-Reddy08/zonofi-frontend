@@ -1,4 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { HomeCard } from '../../HomeCard/HomeCard';
 import { AllInclusiveTable, ChartSkeleton, ThemeContext } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -8,7 +9,7 @@ import {
   getWorkspaceId,
   useAppSelector,
   useTopCustomersByOrderValueMutation,
-  CustomersByOrderValueResponse,
+  CustomerByOrderValuee,
   useGetLoggedInUserType,
   getUserData,
 } from '@zonofi/seller-rtk-store';
@@ -27,6 +28,7 @@ export const TopCustomers: React.FC<{
 
   const [customerByOrderValue, customerByOrderValueResponse] =
     useTopCustomersByOrderValueMutation();
+  const navigate = useNavigate();
 
   const columnConfig: Record<any, ColumnConfig> = {
     customerName: {
@@ -41,7 +43,7 @@ export const TopCustomers: React.FC<{
     },
   };
 
-  const getRowCellDataMap = (data: CustomersByOrderValueResponse[]) => {
+  const getRowCellDataMap = (data: CustomerByOrderValuee[]) => {
     return data?.map((item) => {
       return {
         customerName: (
@@ -88,13 +90,19 @@ export const TopCustomers: React.FC<{
   }, [startDate, endDate]);
 
   return (
-    <HomeCard title="Top Order Value Customers">
+    <HomeCard
+      title="Top Order Value Customers"
+      headerBtnText="View Full Report"
+      onClickTitleBtn={() => {
+        navigate('/admin/customer-performance-reports');
+      }}
+    >
       {customerByOrderValueResponse?.isLoading ? (
         <div className="top-customer-chart-skeleton">
           <ChartSkeleton />
         </div>
       ) : customerByOrderValueResponse?.isError ||
-        customerByOrderValueResponse?.data?.length === 0 ? (
+        customerByOrderValueResponse?.data?.data?.length === 0 ? (
         <span
           className="top-and-bottom-customers-no-data-table"
           style={{ ...theme.fontConfig.regular }}
@@ -104,7 +112,9 @@ export const TopCustomers: React.FC<{
       ) : (
         <AllInclusiveTable
           columns={columns}
-          data={getRowCellDataMap(customerByOrderValueResponse?.data ?? [])}
+          data={getRowCellDataMap(
+            customerByOrderValueResponse?.data?.data ?? []
+          )}
         />
       )}
     </HomeCard>

@@ -59,7 +59,7 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({ onPress }) => {
       >
         <Text
           style={[
-            globalStyles.poppinBold16,
+            globalStyles.ttHovesBold16,
             {
               color: disableCheckout
                 ? colors['lightTheme'].grey

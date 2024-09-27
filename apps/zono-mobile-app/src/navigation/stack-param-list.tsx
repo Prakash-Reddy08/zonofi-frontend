@@ -1,6 +1,6 @@
 import { RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { RecentSearchTypes } from '@zonofi/seller-rtk-store';
+import { FilterInputs, RecentSearchTypes } from '@zonofi/seller-rtk-store';
 import { DateRange, RouteDataType } from '@zonofi/zono-app';
 
 /**
@@ -411,6 +411,7 @@ export type QuickLinksStackParamList = {
     headerText: string;
     navigationScreen: string;
   };
+  HomeScreen: undefined;
   FeedsScreen: undefined;
   SalesLeaderboardScreen: undefined;
 };
@@ -495,6 +496,10 @@ export type OrderStackParamList = {
   };
   TrackPODetailsScreen: { id: string };
   ReorderSuccessScreen: { skuCount: string };
+  OrderTagAssignScreen: {
+    dateRange: DateRange;
+    appliedFilters: FilterInputs;
+  };
 };
 
 /**
@@ -639,7 +644,16 @@ export type SideDrawerStackNavProps<T extends keyof SideDrawerStackParamList> =
  * @docsCategory StackParamList
  */
 export type ThreadsStackParamList = {
-  ConversationScreen: undefined;
+  ConversationScreen: {
+   // to identify issue thread
+    id?: string;
+  };
+  IssueThreadScreen: {
+    id: string;
+  };
+  ClosedThreadScreen: {
+    isClosedThread: boolean;
+  };
   MediaScreen: undefined;
   ThreadDetails: undefined;
   ThreadSearchScreen: {
@@ -648,6 +662,7 @@ export type ThreadsStackParamList = {
   MmemberViewInfoScreen: {
     data: RouteDataType;
   };
+  CustomerDetailsScreen: undefined;
 };
 
 /**
@@ -742,6 +757,8 @@ export type SellerActionStackParamList = {
     fileSource: string;
     contentType: string;
   };
+  PriceListScreen: undefined;
+  PriceListSearchScreen: undefined;
   SendLedgerScreen: undefined;
   SendCampaignScreen: undefined;
   CreateNewCampaignScreen: undefined;

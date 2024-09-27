@@ -1,16 +1,25 @@
 import React, { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import {
+  dispatch,
+  getCustomerLoaderState,
   getSellerCustomerDetail,
+  updateShowLoaderState,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
+  dateValidation,
+  emailValidate,
   FirmSection,
   InputKeyboardType,
+  mobileNumberValidate,
+  nameLenValidation,
   Strings,
   SVGS,
+  valueRequired,
 } from '@zonofi/zono-app';
 import moment from 'moment';
+import { isEmpty } from 'lodash';
 
 interface FirmDetails {
   companyName: string | null;
@@ -30,6 +39,11 @@ interface FirmLicense {
 
 interface CustomerFirmDetailsViewProps {
   onFirmSaveDetails: (item: any) => void;
+  loading?: {
+    saveFirmDetails: boolean;
+    remove: boolean;
+    save: boolean;
+  };
 }
 
 export const CustomerFirmDetailsView: React.FC<
@@ -42,6 +56,18 @@ export const CustomerFirmDetailsView: React.FC<
 
   const [editfirmDetails, setEditfirmDetails] = useState(false);
   const [editfirmLicense, setEditfirmLicense] = useState(false);
+  const showLoaderState = useAppSelector(getCustomerLoaderState);
+
+  const [errors, setErrors] = useState({
+    companyName: true,
+    spaceName: true,
+    customerCode: true,
+    companyEmail: true,
+    companyPhone1: true,
+    companyPhone2: true,
+    gstin: true,
+    dlExpiry: true,
+  });
 
   useEffect(() => {
     const firmData = {
@@ -49,12 +75,16 @@ export const CustomerFirmDetailsView: React.FC<
       spaceName: getSellerCustomer?.name || 'N.A.',
       companyEmail: getSellerCustomer?.email || 'N.A.',
       customerCode: getSellerCustomer?.distributorCode || 'N.A.',
-      companyPhone1: getSellerCustomer?.invite?.phone
-        ? `${getSellerCustomer.invite.phone.slice(3)}`
-        : 'N.A.',
-      companyPhone2: getSellerCustomer?.invite?.phone2
-        ? `${getSellerCustomer.invite.phone2.slice(3)}`
-        : 'N.A.',
+      companyPhone1:
+        !isEmpty(getSellerCustomer?.invite?.phone) &&
+        getSellerCustomer?.invite?.phone.length === 13
+          ? `${getSellerCustomer.invite.phone.slice(3)}`
+          : 'N.A.',
+      companyPhone2:
+        !isEmpty(getSellerCustomer?.invite?.phone2) &&
+        getSellerCustomer?.invite?.phone2.length === 13
+          ? `${getSellerCustomer.invite.phone2.slice(3)}`
+          : 'N.A.',
     };
     setFirmdetails(firmData);
   }, [getSellerCustomer, setFirmdetails]);
@@ -74,21 +104,28 @@ export const CustomerFirmDetailsView: React.FC<
   const firmDetails = [
     {
       icon: <SVGS.FirmName />,
-      label: `${Strings.FIRM_NAME} *`,
+      label: editfirmDetails ? `${Strings.FIRM_NAME} *` : Strings.FIRM_NAME,
       value: firmDetailsState?.companyName,
       field: Strings.COMPANY_NAME,
+      validationRules: [valueRequired, nameLenValidation],
     },
     {
       icon: <SVGS.FormCode />,
-      label: `${Strings.CUSTOMER_NAME} *`,
+      label: editfirmDetails
+        ? `${Strings.CUSTOMER_NAME} *`
+        : Strings.CUSTOMER_NAME,
       value: firmDetailsState?.spaceName,
       field: Strings.CUSTOMER_NAME_LABEL,
+      validationRules: [valueRequired, nameLenValidation],
     },
     {
       icon: <SVGS.FormCode />,
-      label: `${Strings.CUSTOMER_CODE} *`,
+      label: editfirmDetails
+        ? `${Strings.CUSTOMER_CODE} *`
+        : Strings.CUSTOMER_CODE,
       value: firmDetailsState?.customerCode,
       field: Strings.CUSTOMER_DETAILCODE,
+      validationRules: [valueRequired],
     },
     {
       icon: <SVGS.FirmMail />,
@@ -96,15 +133,19 @@ export const CustomerFirmDetailsView: React.FC<
       value: firmDetailsState?.companyEmail,
       field: Strings.COMPANY_EMAIL,
       keyboardType: InputKeyboardType.EMAIL,
+      validationRules: [emailValidate],
     },
     {
       icon: <SVGS.FirmCall />,
-      label: `${Strings.PHONE_NUMBER} *`,
+      label: editfirmDetails
+        ? `${Strings.PHONE_NUMBER} *`
+        : Strings.PHONE_NUMBER,
       value: firmDetailsState?.companyPhone1,
       field: Strings.COMPANY_PHONE1,
       maxLength: 10,
       prefix: '+91',
       keyboardType: InputKeyboardType.PHONE,
+      validationRules: [valueRequired, mobileNumberValidate],
     },
     {
       label: `${Strings.PHONE_NUMBER} 2`,
@@ -113,16 +154,18 @@ export const CustomerFirmDetailsView: React.FC<
       maxLength: 10,
       prefix: '+91',
       keyboardType: InputKeyboardType.PHONE,
+      validationRules: [mobileNumberValidate],
     },
   ];
 
   const firmLicenseDetails = [
     {
       icon: <SVGS.FirmGST />,
-      label: `${Strings.GST_NO} *`,
+      label: Strings.GST_NO,
       value: firmLicenseState?.gstin,
       field: Strings.GST_IN,
       maxLength: 16,
+      validationRules: [valueRequired],
     },
     {
       icon: <SVGS.FirmCST />,
@@ -140,6 +183,7 @@ export const CustomerFirmDetailsView: React.FC<
       label: Strings.LICENSE_DATE,
       value: firmLicenseState?.dlExpiry,
       field: Strings.DLEXPIRY,
+      validationRules: [dateValidation],
     },
   ];
 
@@ -152,6 +196,7 @@ export const CustomerFirmDetailsView: React.FC<
       title: Strings.FIRM_DETAILS,
       buttonTitle: Strings.EDIT_FDETAILS,
       state: firmDetailsState,
+      loading: showLoaderState?.firmLoader,
     },
     {
       data: firmLicenseDetails,
@@ -161,11 +206,18 @@ export const CustomerFirmDetailsView: React.FC<
       title: Strings.LICENCSE_DETAILS,
       buttonTitle: Strings.EDIT_FLICENSE,
       state: firmLicenseState,
+      loading: showLoaderState?.licenseLoader,
     },
   ];
 
   const onSaveDetails = (updatedData: any, title: string) => {
     if (title === Strings.FIRM_DETAILS) {
+      dispatch(
+        updateShowLoaderState({
+          key: 'firmLoader',
+          value: true,
+        })
+      );
       setFirmdetails((prevState) => ({
         ...prevState,
         companyName: updatedData.companyName,
@@ -176,6 +228,12 @@ export const CustomerFirmDetailsView: React.FC<
         companyPhone2: updatedData.companyPhone2,
       }));
     } else if (title === Strings.LICENCSE_DETAILS) {
+      dispatch(
+        updateShowLoaderState({
+          key: 'licenseLoader',
+          value: true,
+        })
+      );
       setFirmLicense((prevState) => ({
         ...prevState,
         gstin: updatedData.gstin,
@@ -185,6 +243,13 @@ export const CustomerFirmDetailsView: React.FC<
       }));
     }
     onFirmSaveDetails?.({ ...firmDetailsState, ...firmLicenseState });
+  };
+
+  const onValidateError = (isValid: boolean, key: string) => {
+    setErrors((prev) => ({
+      ...prev,
+      [key]: !isValid,
+    }));
   };
 
   return (
@@ -205,6 +270,9 @@ export const CustomerFirmDetailsView: React.FC<
             title={section.title}
             buttonTitle={section.buttonTitle}
             state={section.state}
+            loading={section.loading}
+            onValidateError={onValidateError}
+            errors={errors}
           />
         ))}
       </ScrollView>
