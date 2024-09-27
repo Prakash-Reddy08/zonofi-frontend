@@ -72,6 +72,19 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
     getReportSearchResults,
   } = useCustomerPerformanceReport();
 
+  const renderCreateScheduler = () => (
+    <div
+      className="schedule-report-button"
+      onClick={() => {
+        setDrawerOpen(true);
+      }}
+    >
+      <img src={SHARED_SVGS.ScheduleIcon} alt="" />
+      <div style={theme.fontConfig.semiBold} className="schedule-report-text">
+        Schedule Report
+      </div>
+    </div>
+  );
 
   return (
     <ReportsBaseLayout>
@@ -91,7 +104,7 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
         <div className="customer-performance-report-custom-header">
           <CustomHeader
             left={[]}
-            right={['filter', 'scheduler', 'break', 'pagination']}
+            right={['filter', 'break', 'pagination']}
             pagination={{
               startRecord: showSearchedResults
                 ? onEnterPagination?.startRecord
@@ -133,20 +146,14 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
         <AppliedSiftFilterView
           extraJSXElements={{
             left: [
-              <div
-                className="schedule-report-button"
-                onClick={() => {
-                  setDrawerOpen(true);
-                }}
-              >
-                <img src={SHARED_SVGS.ScheduleIcon} alt="" />
-                <div
-                  style={theme.fontConfig.semiBold}
-                  className="schedule-report-text"
-                >
-                  Schedule Report
-                </div>
-              </div>,
+              // renderCreateScheduler(),
+            ],
+          }}
+        />
+        <AppliedSmartFilterView
+          extraJSXElements={{
+            left: [
+             // renderCreateScheduler(),
             ],
           }}
         />

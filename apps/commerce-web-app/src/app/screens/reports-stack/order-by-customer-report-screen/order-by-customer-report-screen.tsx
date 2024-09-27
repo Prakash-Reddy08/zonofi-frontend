@@ -1,4 +1,5 @@
 import {
+  AppliedSiftFilterView,
   AppliedSmartFilterView,
   CustomHeader,
   Toast,
@@ -87,7 +88,7 @@ export const OrderByCustomerReportScreen: React.FC<
         <div className="order-by-customer-report-custom-header">
           <CustomHeader
             left={[]}
-            right={['filter', 'scheduler', 'break', 'pagination']}
+            right={['filter', 'break', 'pagination']}
             pagination={{
               startRecord: isSearchShow
                 ? onEnterPagination?.startRecord
@@ -125,23 +126,17 @@ export const OrderByCustomerReportScreen: React.FC<
             filter={{ listInputItemOptions: filters }}
           />
         </div>
+        <AppliedSiftFilterView
+          extraJSXElements={{
+            left: [
+              // renderCreateScheduler(),
+            ],
+          }}
+        />
         <AppliedSmartFilterView
           extraJSXElements={{
             left: [
-              <div
-                className="schedule-report-button"
-                onClick={() => {
-                  setDrawerOpen(true);
-                }}
-              >
-                <img src={SHARED_SVGS.ScheduleIcon} alt="" />
-                <div
-                  style={theme.fontConfig.semiBold}
-                  className="schedule-report-text"
-                >
-                  Schedule Report
-                </div>
-              </div>,
+             // renderCreateScheduler(),
             ],
           }}
         />

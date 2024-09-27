@@ -1,6 +1,7 @@
 import React, { useContext } from 'react';
 import {
   AppliedSiftFilterView,
+  AppliedSmartFilterView,
   CustomHeader,
   Toast,
 } from '@zonofi/seller-design-system';
@@ -66,6 +67,21 @@ export const InvoiceReportScreen: React.FC = () => {
     reportColumnConfig,    
   } = useInvoiceReport();
 
+
+  const renderCreateScheduler = () => (
+    <div
+      className="schedule-report-button"
+      onClick={() => {
+        setDrawerOpen(true);
+      }}
+    >
+      <img src={SHARED_SVGS.ScheduleIcon} alt="" />
+      <div style={theme.fontConfig.semiBold} className="schedule-report-text">
+        Schedule Report
+      </div>
+    </div>
+  );
+
   return (
     <ReportsBaseLayout>
       <ReportHeader
@@ -88,7 +104,7 @@ export const InvoiceReportScreen: React.FC = () => {
         <div className="invoice-report-custom-header">
           <CustomHeader
             left={[]}
-            right={['filter', 'scheduler', 'break', 'pagination']}
+            right={['filter', 'break', 'pagination']}
             pagination={{
               startRecord: showSearchedResults
                 ? onEnterPagination?.startRecord
@@ -130,20 +146,14 @@ export const InvoiceReportScreen: React.FC = () => {
         <AppliedSiftFilterView
           extraJSXElements={{
             left: [
-              <div
-                className="schedule-report-button"
-                onClick={() => {
-                  setDrawerOpen(true);
-                }}
-              >
-                <img src={SHARED_SVGS.ScheduleIcon} alt="" />
-                <div
-                  style={theme.fontConfig.semiBold}
-                  className="schedule-report-text"
-                >
-                  Schedule Report
-                </div>
-              </div>,
+              // renderCreateScheduler(),
+            ],
+          }}
+        />
+        <AppliedSmartFilterView
+          extraJSXElements={{
+            left: [
+             // renderCreateScheduler(),
             ],
           }}
         />
