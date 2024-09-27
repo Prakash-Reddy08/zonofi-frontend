@@ -181,8 +181,8 @@ export const usePaymentReport = () => {
 
   const tableData = reportsData?.length > 0 ? [...reportsData, foterData] : [];
 
-  const lastUpdatedAt = paymentResponse?.data?.latestUpdatedAt
-    ? convertUTCToIST(paymentResponse?.data?.latestUpdatedAt)
+  const lastUpdatedAt = paymentResponse?.data?.updatedAt
+    ? convertUTCToIST(paymentResponse?.data?.updatedAt)
     : '';
 
   const reportId = '';
