@@ -2,6 +2,7 @@ import {
   CustomerByOrderValuee,
   EpochScreenType,
   SiftScreenEnum,
+  getAppliedFiltersByScreen,
   getConfigByTableKey,
   getEpochRangeWithScreen,
   getSearchKey,
@@ -24,6 +25,9 @@ export const useCustomerPerformanceReport = () => {
   const { startDate, endDate } = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.REPORT)
   );
+  const appliedSiftFilters = useAppSelector(
+    getAppliedFiltersByScreen(SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS)
+  );
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchText = useAppSelector(getSearchKey);
   const reportColumnConfig = useAppSelector(
@@ -41,10 +45,8 @@ export const useCustomerPerformanceReport = () => {
     customerPerformanceReportEnterAPIResponse,
   ] = useTopCustomersByOrderValueMutation();
 
-  const [
-    customerPerformanceReportFilterAPI,
-    customerPerformanceReportFilterAPIResponse,
-  ] = useCustomerPerformanceReportFilterMutation();
+  const [customerPerformanceReportFilterAPI] =
+    useCustomerPerformanceReportFilterMutation();
 
   const fetchReport = (type?: string) => {
     const fetchApi =
@@ -66,11 +68,22 @@ export const useCustomerPerformanceReport = () => {
       startDate: moment(startDate).format('YYYY-MM-DD').toString(),
       endDate: moment(endDate).format('YYYY-MM-DD').toString(),
     };
-    fetchApi(payload);
+    const pincodes = appliedSiftFilters?.pincode;
+    const districts = appliedSiftFilters?.district;
+    const states = appliedSiftFilters?.state;
+
+    fetchApi({
+      ...payload,
+      filters: {
+        district: pincodes,
+        pinCode: districts,
+        state: states,
+      },
+    });
   };
 
   const getReportSearchResults = (data: CustomerByOrderValuee) => {
-    const searchCardHeaderText = `${data?.companyName}`
+    const searchCardHeaderText = `${data?.companyName}`;
     const searchCardContentText = `Total Orders: ${
       data?.totalOrders
     } | Order Value: ${getFormattedAmount(
@@ -89,12 +102,12 @@ export const useCustomerPerformanceReport = () => {
       data?.totalOutstandingAmount
         ? Number(data?.totalOutstandingAmount) / 100
         : 0
-    )}`
+    )}`;
     return {
       searchCardHeaderText,
-      searchCardContentText
-    }
-  }
+      searchCardContentText,
+    };
+  };
 
   const {
     showSearchedResults,
@@ -119,7 +132,11 @@ export const useCustomerPerformanceReport = () => {
     toastMsg,
     handleKeyEnter,
     isSearchShow,
-  } = useReportCore({ fetchReport, initialSortValue: 'totalOrders' });
+  } = useReportCore({
+    fetchReport,
+    initialSortValue: 'totalOrders',
+    SiftScreenType: SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS,
+  });
 
   const reportData = {
     reportSearchData: customerPerformanceReportSearchAPIResponse?.data?.data,
@@ -137,7 +154,6 @@ export const useCustomerPerformanceReport = () => {
     }
     return 0;
   };
-  
 
   const summaryData = [
     {
@@ -217,7 +233,6 @@ export const useCustomerPerformanceReport = () => {
     isEnterLoading: customerPerformanceReportEnterAPIResponse?.isLoading,
     isDataLoading: customerPerformanceReportAPIResponse?.isLoading,
   };
-
 
   const footerData = {
     isFooter: true,
@@ -332,7 +347,7 @@ export const useCustomerPerformanceReport = () => {
       },
       filterScreen: SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS,
     });
-  }, []);
+  }, [startDate, endDate]);
 
   return {
     lastUpdatedAt,
@@ -366,6 +381,6 @@ export const useCustomerPerformanceReport = () => {
     tableData,
     summaryData,
     isSearchShow,
-    getReportSearchResults
+    getReportSearchResults,
   };
 };

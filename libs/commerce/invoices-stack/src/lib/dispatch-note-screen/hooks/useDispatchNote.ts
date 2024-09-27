@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { SHARED_SVGS } from '@zonofi/shared';
 import {
   DispatchList,
+  getAppliedFilters,
   getPaginationKey,
   getSearchKey,
   getWorkspace,
@@ -31,6 +32,11 @@ const useDispatchNote = () => {
   const pagination = useAppSelector(getPaginationKey);
   const [pageSize, setPageSize] = useState(pagination);
   const searchKey = useAppSelector(getSearchKey);
+  const appliedFilters = useAppSelector(getAppliedFilters);
+
+  const selectedDateFilters = appliedFilters?.calendarInputItem
+    ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
+    : [];
 
   const columns = useReactTableCell(
     DispatchNoteConfig,
@@ -64,15 +70,19 @@ const useDispatchNote = () => {
         pageSize: pageSize,
         sortBy: sortBy,
         sortDirection: sortDirection,
-        startDate: moment(dateSelectionRange.startDate).format('YYYY-MM-DD'),
-        endDate: moment(dateSelectionRange.endDate).format('YYYY-MM-DD'),
+        startDate: !isEmpty(selectedDateFilters)
+          ? moment(dateSelectionRange.startDate).format('YYYY-MM-DD')
+          : '',
+        endDate: !isEmpty(selectedDateFilters)
+          ? moment(dateSelectionRange.endDate).format('YYYY-MM-DD')
+          : '',
       },
     });
   };
 
   useEffect(() => {
     getDispatchList();
-  }, [pageNo, pageSize, sortBy, sortDirection, dateSelectionRange]);
+  }, [pageNo, pageSize, sortBy, sortDirection, appliedFilters]);
 
   useEffect(() => {
     if (dispatchNoteListRes.isSuccess) {

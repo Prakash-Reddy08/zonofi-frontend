@@ -53,6 +53,14 @@ import {
   ProductPerformanceReportFilterResponse,
   CustomerPerformanceReportFilterRequest,
   CustomerPerformanceReportFilterResponse,
+  InviceReportFilterResponse,
+  InviceReportFilterRequest,
+  SalesTeamCheckinsReportFilterResponse,
+  SalesTeamCheckinsReportFilterRequest,
+  PaymentReportFilterResponse,
+  PaymentReportFilterRequest,
+  SupplyTrackerReportFilterResponse,
+  SupplyTrackerReportFilterRequest,
 } from './model';
 import {
   mapDataToInputItems,
@@ -487,6 +495,18 @@ export const reportsApi = Api.injectEndpoints({
       },
     }),
 
+    invoiceReportFilter: builder.mutation<
+      InviceReportFilterResponse,
+      InviceReportFilterRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/recent-invoices/filter',
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
     salesTeamCheckinReport: builder.mutation<
       salesTeamCheckinReportResponse,
       salesTeamCheckinReportRequest
@@ -497,6 +517,39 @@ export const reportsApi = Api.injectEndpoints({
           method: 'POST',
           body: arg,
         };
+      },
+    }),
+    salesTeamCheckinReportFilter: builder.mutation<
+      SalesTeamCheckinsReportFilterResponse,
+      SalesTeamCheckinsReportFilterRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/salesmen-checkins-report/filter',
+          method: 'POST',
+          body: arg.body,
+        };
+      },
+      onQueryStarted(request, { dispatch, queryFulfilled }) {
+        if (request?.filterScreen as SiftScreenEnum) {
+          queryFulfilled?.then((response) => {
+            const customerInputItems = mapDataToInputItemsFromAppliedFilter(
+              response?.data?.customers,
+              'customerId',
+              'customerName',
+              ListInputItemOptions.customers
+            )?.filter((x: any) => x.value);
+
+            dispatch(
+              updateSiftByScreen({
+                screen: request?.filterScreen,
+                filters: {
+                  customer: customerInputItems ?? [],
+                },
+              })
+            );
+          });
+        }
       },
     }),
 
@@ -595,6 +648,97 @@ export const reportsApi = Api.injectEndpoints({
         }
       },
     }),
+
+    recentPaymentsReportFilter: builder.mutation<
+      PaymentReportFilterResponse,
+      PaymentReportFilterRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/recent-payments/filter',
+          method: 'POST',
+          body: arg?.body,
+        };
+      },
+      onQueryStarted(request, { dispatch, queryFulfilled }) {
+        if (request?.filterScreen as SiftScreenEnum) {
+          queryFulfilled?.then((response) => {
+            const customerInputItems = response?.data?.customer?.map((val) => {
+              return {
+                id: val,
+                value: val,
+                selected: false,
+              };
+            });
+
+            const paymentStatusInputItems = response?.data?.paymentStatus?.map(
+              (val) => {
+                return {
+                  id: val,
+                  value: val,
+                  selected: false,
+                };
+              }
+            );
+
+            const orderNumberInputItems = response?.data?.orderNumber?.map(
+              (val) => {
+                return {
+                  id: val,
+                  value: val,
+                  selected: false,
+                };
+              }
+            );
+
+            dispatch(
+              updateSiftByScreen({
+                screen: request?.filterScreen,
+                filters: {
+                  customer: customerInputItems,
+                  paymentStatus: paymentStatusInputItems,
+                  orderNumber: orderNumberInputItems,
+                },
+              })
+            );
+          });
+        }
+      },
+    }),
+
+    supplyTrackerReportFilter: builder.mutation<
+      SupplyTrackerReportFilterResponse,
+      SupplyTrackerReportFilterRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/cfa-product-wise-order-grouping-report/filter',
+          method: 'POST',
+          body: arg?.body,
+        };
+      },
+      onQueryStarted(request, { dispatch, queryFulfilled }) {
+        if (request?.filterScreen as SiftScreenEnum) {
+          queryFulfilled?.then((response) => {
+            const fulfillmentsInputItems = mapDataToInputItemsFromAppliedFilter(
+              response?.data?.fulfillments,
+              'cfaId',
+              'cfaName',
+              ''
+            )?.filter((x: any) => x.value);
+
+            dispatch(
+              updateSiftByScreen({
+                screen: request?.filterScreen,
+                filters: {
+                  fulfillments: fulfillmentsInputItems,
+                },
+              })
+            );
+          });
+        }
+      },
+    }),
   }),
 });
 
@@ -630,4 +774,8 @@ export const {
   useSalesTeamCheckinReportMutation,
   useGetPaymentReportApiMutation,
   useCustomerPerformanceReportFilterMutation,
+  useSalesTeamCheckinReportFilterMutation,
+  useInvoiceReportFilterMutation,
+  useRecentPaymentsReportFilterMutation,
+  useSupplyTrackerReportFilterMutation,
 } = reportsApi;

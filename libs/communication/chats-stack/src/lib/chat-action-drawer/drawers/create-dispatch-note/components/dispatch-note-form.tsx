@@ -102,9 +102,22 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
                 uri: dispatchNoteData.uri?.toString(),
                 type: dispatchNoteData?.selectedFileType,
               });
+              return res?.data?.presignedUrl;
             } catch (e) {
               console.log('error', e);
             }
+          })
+          .then((presignedUrl) => {
+            createDispatchNote({
+              id: createDispatchNoteRes?.data?.id,
+              inviteId: currentChannel.customerId || '',
+              workspaceId: workspaceId,
+              dispatchDocNumber: createDispatchNoteRes?.data.dispatchDocNumber,
+              dispatchDate: dispatchNoteData.dispatchDate,
+              docs: {
+                [getDispatchNoteEnum()]: presignedUrl,
+              },
+            });
           })
           .finally(() => {
             console.log('Finally Called');

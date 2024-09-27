@@ -1960,16 +1960,19 @@ export interface OrderLogsResponse {
 
 export interface Audit {
   date: string;
+  orderId:string;
+  orderLineId:string;
   time: string;
-  updatedFields: UpdatedFields;
+  changes: any;
   timestamp: string;
   action: OrderLogsTypes;
   productName: string;
-  oldProductName?: string;
-  oldSku: string;
-  sequence: number;
+  productVariantName:string;
+  quantity:string;
   sku: string;
-  updatedBy: string;
+  unitPrice:string;
+  userName:string
+  createdDate:string
 }
 
 interface UpdatePoFileLine {

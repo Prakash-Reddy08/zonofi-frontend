@@ -1,5 +1,6 @@
 import { SuccessModal } from '@zonofi/commerce-common';
 import {
+  AppliedSiftFilterView,
   AppliedSmartFilterView,
   CustomHeader,
   Toast,
@@ -34,6 +35,7 @@ import {
 import React, { useContext } from 'react';
 import './customer-performance-report-screen.scss';
 import { useCustomerPerformanceReport } from './hooks/useCustomerPerformanceReport';
+import { useLocation } from 'react-router-dom';
 
 export const CustomerPerformanceReportScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -69,17 +71,6 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
     tableData,
     getReportSearchResults
   } = useCustomerPerformanceReport();
-
-  const renderSearchCard = (data: CustomerByOrderValuee) => {
-    const searchResults = getReportSearchResults(data)
-    return (
-      <ReportSearchCard
-        cardHeaderText={searchResults?.searchCardHeaderText}
-        cardContentText={searchResults?.searchCardContentText}
-        enableDivider={true}
-      />
-    );
-  };
 
   return (
     <ReportsBaseLayout>
@@ -125,20 +116,20 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
               setSelectedSchedule(undefined);
               setViewSchedulersDrawerOpen(true);
             }}
-            search={{
-              renderSearchCard: renderSearchCard,
-              handleKeyEnter: handleKeyEnter,
-              showSearchCard: showSearchCard,
-              searchData: reportData?.reportSearchData ?? [],
-              isLoading: isReportFetching?.isSearchLoading,
-              onCancelSearch: () => dispatch(updateSearchKey('')),
-              placeholderText: 'Search by Customer Name',
-            }}
+            // search={{
+            //   renderSearchCard: renderSearchCard,
+            //   handleKeyEnter: handleKeyEnter,
+            //   showSearchCard: showSearchCard,
+            //   searchData: reportData?.reportSearchData ?? [],
+            //   isLoading: isReportFetching?.isSearchLoading,
+            //   onCancelSearch: () => dispatch(updateSearchKey('')),
+            //   placeholderText: 'Search by Customer Name',
+            // }}
             filter={{}}
             SiftScreenType={SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS}
           />
         </div>
-        <AppliedSmartFilterView
+        <AppliedSiftFilterView
           extraJSXElements={{
             left: [
               <div
