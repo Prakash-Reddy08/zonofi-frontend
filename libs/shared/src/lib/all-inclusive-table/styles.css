@@ -68,7 +68,7 @@
   border-left: 1px;
   border-left-style: solid;
   border-left-color: #dfe0e0;
-  box-shadow: -2px 2px 6px #0000001F;
+  box-shadow: -2px 2px 6px #0000001f;
 }
 
 .fixActionColumn2 .generic-table thead th:nth-last-child(1),
@@ -95,3 +95,45 @@
 .fixLastRow .generic-table tbody tr:last-child td div {
   height: 55px;
 }
+
+/* table.generic-table.top_sec.table {
+  table-layout: fixed;
+  border-collapse: collapse;
+  width: 100%;
+}
+table.generic-table.top_sec.table thead {
+  display: table;
+  width: 100%;
+}
+table.generic-table.top_sec.table tbody {
+  max-height: 65vh;
+  display: block;
+  overflow-y: auto;
+  overflow-x: hidden;
+  width: 100%;
+}
+table.generic-table.top_sec.table tbody tr {
+  display: table !important;
+  width: 100%;
+  table-layout: fixed;
+}
+table.generic-table.top_sec.table tbody tr:last-child {
+  display: none !important;
+}
+table.generic-table.top_sec.table tbody tr td:first-child {
+  min-width: 100px;
+  position: sticky;
+  left: 0;
+  z-index: 2;
+}
+table.generic-table.ft_sec.table tr:last-child td:first-child {
+  min-width: 100px;
+  position: sticky;
+  left: 0;
+  z-index: 2;
+}
+table.generic-table.ft_sec.table tr:last-child {
+  display: table !important;
+  width: 100%;
+  table-layout: fixed;
+} */
