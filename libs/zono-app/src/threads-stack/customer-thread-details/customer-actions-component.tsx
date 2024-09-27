@@ -78,12 +78,12 @@ export const CustomerActionsComponent: React.FC = () => {
       onPress: onLedgerPress,
       showRightIcon: true,
     },
-    {
-      leftIcon: <SVGS.CustomerCheckin />,
-      descText: Strings.CHECKIN_LIST,
-      onPress: onCheckInPress,
-      showRightIcon: true,
-    },
+    // {
+    //   leftIcon: <SVGS.CustomerCheckin />,
+    //   descText: Strings.CHECKIN_LIST,
+    //   onPress: onCheckInPress,
+    //   showRightIcon: true,
+    // },
   ];
 
   return <ThreadDetailSection items={CustomerActionList} />;
