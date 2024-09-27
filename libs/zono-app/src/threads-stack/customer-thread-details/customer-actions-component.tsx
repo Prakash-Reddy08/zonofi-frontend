@@ -9,7 +9,7 @@ export const CustomerActionsComponent: React.FC = () => {
   const navigation = useNavigation();
   const { channel, selectedPrincipalAccount } = useChannelDetails();
 
-  const { sellerWorkspaceId: sId, customerId, channelName } = channel || {};
+  const { sellerWorkspaceId: sId, customerId, companyName } = channel || {};
 
   const onUpdateSelectedPrincipal = () => {
     dispatch(
@@ -17,7 +17,7 @@ export const CustomerActionsComponent: React.FC = () => {
         ...selectedPrincipalAccount,
         inviteId: customerId,
         principalWorkspaceId: sId,
-        spaceName: channelName,
+        spaceName: companyName,
       })
     );
   };
