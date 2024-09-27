@@ -13,7 +13,7 @@ export const commsDetailsTeamMembersConfig: Record<
   state: { name: 'State' },
   role: { name: 'Role In Channel', isComponent: true },
   roleInThread: {
-    name: '',
+    name: 'Assign',
     isComponent: true,
   },
   // mobile: { name: 'Mobile' },

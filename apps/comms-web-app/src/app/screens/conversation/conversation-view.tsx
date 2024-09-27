@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ChatActionDrawer,
   ForwardMessage,
@@ -33,6 +33,7 @@ import {
   deleteMessage,
   useCreateIssueThread,
   useGetCurrentChannelData,
+  useGetIssueThreadsByCustomer,
 } from '@zonofi/chats-common';
 import {
   ALL_ROUTES,
@@ -105,6 +106,11 @@ export const ConversationView: React.FC<ConversationProps> = ({
     getChannelUnreadMesssageCount(channel)
   );
   const loggedInUser = useGetLoggedInUserType();
+
+  const selectedCustomerIssueThread = useGetIssueThreadsByCustomer({
+    customerId: customerId ?? '',
+  })?.issueThreads;
+
   const onCloseModal = () => {
     dispatch(
       updateSelectedMessage({
@@ -297,6 +303,15 @@ export const ConversationView: React.FC<ConversationProps> = ({
     });
   };
 
+  const unreadIssueThreadPresent = useMemo(() => {
+    return (
+      selectedCustomerIssueThread?.reduce((acc, item) => {
+        acc += item?.unreadCount ?? 0;
+        return acc;
+      }, 0) > 0
+    );
+  }, []);
+
   const isActiveActivities =
     actionDrawer.subType === SelectedTabEnum.ACTIVITIES;
   return (
@@ -381,6 +396,9 @@ export const ConversationView: React.FC<ConversationProps> = ({
                       fill: isActiveActivities ? '#33A7E8' : '#808285',
                     }}
                   />
+                  {unreadIssueThreadPresent && (
+                    <div className="conversation-view-unread-dot" />
+                  )}
                 </div>
               </Tooltip>
             </div>

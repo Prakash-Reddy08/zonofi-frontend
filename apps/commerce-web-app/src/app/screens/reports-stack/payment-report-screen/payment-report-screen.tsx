@@ -1,10 +1,12 @@
 import React from 'react';
 import {
+  AppliedSiftFilterView,
   AppliedSmartFilterView,
   CustomHeader,
   Toast,
 } from '@zonofi/seller-design-system';
 import {
+  SiftScreenEnum,
   dispatch,
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
@@ -25,7 +27,6 @@ import { SuccessModal } from '@zonofi/commerce-common';
 import { usePaymentReport } from './hooks/usePaymentReport';
 import './payment-report-screen.scss';
 
-
 export const PaymentReportScreen: React.FC = () => {
   const {
     lastUpdatedAt,
@@ -37,12 +38,10 @@ export const PaymentReportScreen: React.FC = () => {
     pageSize,
     onSelectPage,
     setPageNo,
-    renderSearchCard,
     handleKeyEnter,
     showSearchCard,
     reportData,
     isReportFetching,
-    filters,
     tableData,
     sortBy,
     setSortBy,
@@ -72,7 +71,6 @@ export const PaymentReportScreen: React.FC = () => {
         sortBy={sortBy}
         sortDirection={sortDirection}
         pageSize={pageSize}
-
       />
       <div
         style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
@@ -85,7 +83,7 @@ export const PaymentReportScreen: React.FC = () => {
         <div className="payment-report-custom-header">
           <CustomHeader
             left={[]}
-            right={['search', 'filter', 'scheduler', 'break', 'pagination']}
+            right={['filter', 'scheduler', 'break', 'pagination']}
             pagination={{
               startRecord: isSearchShow
                 ? onEnterPagination?.startRecord
@@ -112,7 +110,7 @@ export const PaymentReportScreen: React.FC = () => {
               setViewSchedulersDrawerOpen(true);
             }}
             search={{
-              renderSearchCard: renderSearchCard,
+              renderSearchCard: () => null,
               handleKeyEnter: handleKeyEnter,
               showSearchCard: showSearchCard,
               searchData: reportData?.reportSearchData ?? [],
@@ -120,10 +118,11 @@ export const PaymentReportScreen: React.FC = () => {
               onCancelSearch: () => dispatch(updateSearchKey('')),
               placeholderText: 'Search by RefOrder Number',
             }}
-            filter={{ listInputItemOptions: filters }}
+            filter={{}}
+            SiftScreenType={SiftScreenEnum.PAYMENTS_REPORT}
           />
         </div>
-        <AppliedSmartFilterView
+        <AppliedSiftFilterView
           extraJSXElements={{
             left: [
               <div

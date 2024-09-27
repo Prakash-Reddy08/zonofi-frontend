@@ -72,7 +72,7 @@ export default function SearchAndProductsDrawerTableHeader(
             borderRadius: 4,
             borderColor: '#D5DAE3',
             width: '100%',
-            color: '#BFC0C2',
+            color: 'rgb(9 56 66)',
           }}
           placeholder="Search and add product Title"
           value={props.searchQuery}

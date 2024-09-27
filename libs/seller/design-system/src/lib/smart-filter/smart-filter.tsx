@@ -40,6 +40,8 @@ import {
   SiftScreenEnum,
   getSiftByScreen,
   updateAppliedFiltersByScreen,
+  updateIndividualSiftByKeyAndScreen,
+  clearAppliedFiltersByScreen,
 } from '@zonofi/seller-rtk-store';
 import { Picker } from '@react-native-picker/picker';
 import {
@@ -807,9 +809,10 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                       setListKey(Math.random());
                     }
                     dispatch(
-                      updateListInputItem({
+                      updateIndividualSiftByKeyAndScreen({
                         value: newValue,
                         key: key,
+                        screen: SiftScreenType,
                       })
                     );
                   }}
@@ -1113,6 +1116,11 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               disabled={Object.keys(appliedFilters)?.length === 0}
               onPress={() => {
                 dispatch(clearAppliedFilter());
+                if (SiftScreenType) {
+                  dispatch(
+                    clearAppliedFiltersByScreen({ screen: SiftScreenType })
+                  );
+                }
                 ref?.current?.close();
               }}
             >

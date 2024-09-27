@@ -137,7 +137,7 @@ export default function ChannelMemberDetails(
     return Object.fromEntries(
       Object.entries(allTabs).filter(([key]) => tabs.includes(key))
     );
-  }, [allTabs, channelData?.type]);
+  }, []);
 
   React.useEffect(() => {
     return () => {

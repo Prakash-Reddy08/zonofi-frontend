@@ -1,11 +1,12 @@
 import React from 'react';
 import {
-  AppliedSmartFilterView,
+  AppliedSiftFilterView,
   CustomHeader,
   Toast,
 } from '@zonofi/seller-design-system';
 import {
   EpochScreenType,
+  SiftScreenEnum,
   dispatch,
   getEpochRangeWithScreen,
   updateSearchKey,
@@ -46,7 +47,6 @@ export const SalesTeamCheckinReportScreen: React.FC<
     pageSize,
     onSelectPage,
     setPageNo,
-    renderSearchCard,
     handleKeyEnter,
     showSearchCard,
     reportData,
@@ -92,7 +92,7 @@ export const SalesTeamCheckinReportScreen: React.FC<
         <div className="sales-team-checkin-report-custom-header">
           <CustomHeader
             left={[]}
-            right={['search', 'filter', 'scheduler', 'break', 'pagination']}
+            right={['filter', 'scheduler', 'break', 'pagination']}
             pagination={{
               startRecord: isSearchShow
                 ? onEnterPagination?.startRecord
@@ -116,10 +116,11 @@ export const SalesTeamCheckinReportScreen: React.FC<
             }}
             onScheduleOpen={() => {
               setSelectedSchedule(undefined);
-              setViewSchedulersDrawerOpen(true);
+              setViewSchedulersDrawerOpen(true);  
             }}
+            filter={{}}
             search={{
-              renderSearchCard: renderSearchCard,
+              renderSearchCard: () => null,
               handleKeyEnter: handleKeyEnter,
               showSearchCard: showSearchCard,
               searchData: reportData?.reportSearchData ?? [],
@@ -127,9 +128,10 @@ export const SalesTeamCheckinReportScreen: React.FC<
               onCancelSearch: () => dispatch(updateSearchKey('')),
               placeholderText: 'Search by Sales Person Name',
             }}
+            SiftScreenType={SiftScreenEnum.SALES_TEAM_CHECKINS_REPORT}
           />
         </div>
-        <AppliedSmartFilterView
+        <AppliedSiftFilterView
           extraJSXElements={{
             left: [
               <div

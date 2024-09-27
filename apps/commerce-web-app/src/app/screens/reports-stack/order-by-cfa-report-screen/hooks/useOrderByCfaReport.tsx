@@ -10,20 +10,28 @@ import {
   getAppliedFilters,
   getEpochRangeWithScreen,
   EpochScreenType,
+  CustomerCfaReport,
+  SiftScreenEnum,
+  useSupplyTrackerReportFilterMutation,
+  getAppliedFiltersByScreen,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import {
   reportSummaryCurrencyValue,
   useReportCore,
+  ReportSearchCard,
 } from '@zonofi/commerce-reports-stack';
 import moment from 'moment';
-import { useContext } from 'react';
+import { useContext, useEffect } from 'react';
 import _ from 'lodash';
 
 export const useOrderByCfaReport = () => {
   const { theme } = useContext(ThemeContext);
   const { startDate, endDate } = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.REPORT)
+  );
+  const appliedSiftFilters = useAppSelector(
+    getAppliedFiltersByScreen(SiftScreenEnum.SUPPLY_TRACKER)
   );
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchText = useAppSelector(getSearchKey);
@@ -38,53 +46,50 @@ export const useOrderByCfaReport = () => {
     useCustomerCfaReportMutation();
   const [reportEnterhReq, reportEnterResponse] = useCustomerCfaReportMutation();
 
+  const [supplyTrackerFilterAPI] = useSupplyTrackerReportFilterMutation();
+
   const fetchReport = (type?: string) => {
-    const payload = {
-      startDate: moment(startDate).format('YYYY-MM-DD').toString(),
-      endDate: moment(endDate).format('YYYY-MM-DD').toString(),
-      sellerWorkspaceId: workspaceId,
-      pageSize: pageSize,
-      pageNo: pageNo,
-      isSeller: true,
-      orderBy: [
-        {
-          column: sortBy,
-          order: sortDirection,
-        },
-      ],
-      ...(type === 'search' || type === 'enter'
-        ? { searchKey: searchText }
-        : {}),
-      filters: {
-        cfaIds: getSelectedIds(ListInputItemOptions.cfaReports),
-        slot:
-          getSelectedIds(ListInputItemOptions.tags)[0] === '1'
-            ? '12am to 1pm'
-            : getSelectedIds(ListInputItemOptions.tags)[0] === '2'
-            ? '1pm to 12am'
-            : '',
-      },
-    };
+    const cfaIds = appliedSiftFilters?.fulfillments;
+
     const apiRequest =
       type === 'search'
         ? reportSearchReq
         : type === 'enter'
         ? reportEnterhReq
         : reportReq;
-    apiRequest && apiRequest(payload);
+    apiRequest &&
+      apiRequest({
+        startDate: moment(startDate).format('YYYY-MM-DD').toString(),
+        endDate: moment(endDate).format('YYYY-MM-DD').toString(),
+        sellerWorkspaceId: workspaceId,
+        isSeller: true,
+        pageSize: pageSize,
+        pageNumber: pageNo,
+        orderBy: [
+          {
+            column: sortBy,
+            order: sortDirection,
+          },
+        ],
+        ...(type === 'search' || type === 'enter'
+          ? { searchKey: searchText }
+          : {}),
+        filters: {
+          cfaIds: cfaIds,
+          slot: '',
+        },
+      });
   };
 
   const {
     showSearchedResults,
     showSearchCard,
-    renderSearchCard,
     pageNo,
     pageSize,
     onSelectPage,
     setPageNo,
     sortBy,
     setSortBy,
-
     sortDirection,
     setSortDirection,
     setDrawerOpen,
@@ -99,7 +104,11 @@ export const useOrderByCfaReport = () => {
     toastMsg,
     isSearchShow,
     handleKeyEnter,
-  } = useReportCore({ fetchReport, initialSortValue: 'orderdate' });
+  } = useReportCore({
+    fetchReport,
+    initialSortValue: 'orderdate',
+    SiftScreenType: SiftScreenEnum.SUPPLY_TRACKER,
+  });
 
   const reportData = {
     reportSearchData: reportSearchResponse?.data?.data,
@@ -170,6 +179,18 @@ export const useOrderByCfaReport = () => {
 
   const filters = [ListInputItemOptions.tags, ListInputItemOptions.cfaReports];
 
+  useEffect(() => {
+    supplyTrackerFilterAPI({
+      body: {
+        startDate: moment(startDate).format('YYYY-MM-DD').toString(),
+        endDate: moment(endDate).format('YYYY-MM-DD').toString(),
+        sellerWorkspaceId: workspaceId,
+        isSeller: true,
+      },
+      filterScreen: SiftScreenEnum.SUPPLY_TRACKER,
+    });
+  }, [startDate, endDate]);
+
   return {
     lastUpdatedAt,
     summaryData,
@@ -180,7 +201,6 @@ export const useOrderByCfaReport = () => {
     pageSize,
     onSelectPage,
     setPageNo,
-    renderSearchCard,
     handleKeyEnter,
     showSearchCard,
     reportData,

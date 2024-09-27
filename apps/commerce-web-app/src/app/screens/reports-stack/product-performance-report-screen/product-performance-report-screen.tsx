@@ -1,8 +1,8 @@
 import React, { useContext } from 'react';
 import { SuccessModal } from '@zonofi/commerce-common';
 import {
-  AppliedSmartFilterView,
   CustomHeader,
+  AppliedSiftFilterView,
   Toast,
 } from '@zonofi/seller-design-system';
 import {
@@ -42,12 +42,10 @@ export const ProductPerformanceReportScreen: React.FC = () => {
     pageSize,
     onSelectPage,
     setPageNo,
-    renderSearchCard,
     handleKeyEnter,
     showSearchCard,
     reportData,
     isReportFetching,
-
     tableData,
     sortBy,
     setSortBy,
@@ -85,7 +83,7 @@ export const ProductPerformanceReportScreen: React.FC = () => {
         <div className="product-performance-report-custom-header">
           <CustomHeader
             left={[]}
-            right={['search', 'filter', 'scheduler', 'break', 'pagination']}
+            right={['filter', 'scheduler', 'break', 'pagination']}
             pagination={{
               startRecord: showSearchedResults
                 ? onEnterPagination?.startRecord
@@ -112,7 +110,7 @@ export const ProductPerformanceReportScreen: React.FC = () => {
               setViewSchedulersDrawerOpen(true);
             }}
             search={{
-              renderSearchCard: renderSearchCard,
+              renderSearchCard: () => null,
               handleKeyEnter: handleKeyEnter,
               showSearchCard: showSearchCard,
               searchData: reportData?.reportSearchData ?? [],
@@ -124,7 +122,7 @@ export const ProductPerformanceReportScreen: React.FC = () => {
             SiftScreenType={SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS}
           />
         </div>
-        <AppliedSmartFilterView
+        <AppliedSiftFilterView
           extraJSXElements={{
             left: [
               <div

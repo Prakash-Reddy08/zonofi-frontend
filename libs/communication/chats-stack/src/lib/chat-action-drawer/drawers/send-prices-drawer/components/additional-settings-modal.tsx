@@ -216,12 +216,15 @@ export const AdditionalSettingsModal: React.FC<
         </div>
         <div style={{ display: 'flex', width: '100%', marginBottom: 32 }}>
           <TextareaAutosize
+           
             minRows={2}
             value={notes}
             onChange={(e) => {
               setNotes(e.target.value);
             }}
             style={{
+              minWidth:'893px',
+              maxHeight:'200px',
               width: '100%',
               padding: '12px 17px 9px 12px',
               background: 'white',

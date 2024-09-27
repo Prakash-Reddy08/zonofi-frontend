@@ -1,6 +1,7 @@
 import {
   EpochScreenType,
   SiftScreenEnum,
+  getAppliedFiltersByScreen,
   getConfigByTableKey,
   getEpochRangeWithScreen,
   getSearchKey,
@@ -16,6 +17,7 @@ import {
 import moment from 'moment';
 import React, { useContext, useEffect } from 'react';
 import { getFormattedAmount } from '@zonofi/common';
+
 import { ThemeContext, renderFooterContentItem } from '@zonofi/shared';
 
 export const useProductPerformanceReport = () => {
@@ -29,6 +31,10 @@ export const useProductPerformanceReport = () => {
     getConfigByTableKey('productPerformanceReport')
   );
 
+  const appliedSiftFilters = useAppSelector(
+    getAppliedFiltersByScreen(SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS)
+  );
+
   const [productPerformanceReportAPI, productPerformanceReportAPIResponse] =
     useTopProductsByQuantitySoldMutation();
   const [
@@ -39,12 +45,12 @@ export const useProductPerformanceReport = () => {
     productPerformanceReportEnterAPI,
     productPerformanceReportEnterAPIResponse,
   ] = useTopProductsByQuantitySoldMutation();
-  const [
-    productPerformanceReportFilterAPI,
-    productPerformanceReportFilterAPIResponse,
-  ] = useProductPerformanceReportFilterMutation();
+  const [productPerformanceReportFilterAPI] =
+    useProductPerformanceReportFilterMutation();
 
   const fetchReport = (type?: string) => {
+    const category = appliedSiftFilters?.category;
+    const division = appliedSiftFilters?.division;
     const fetchApi =
       type === 'search'
         ? productPerformanceReportSearchAPI
@@ -59,6 +65,10 @@ export const useProductPerformanceReport = () => {
         : {}),
       pageNo: pageNo,
       pageSize: pageSize,
+      filters: {
+        category,
+        division,
+      },
       startDate: moment(startDate).format('YYYY-MM-DD').toString(),
       endDate: moment(endDate).format('YYYY-MM-DD').toString(),
     };
@@ -68,12 +78,10 @@ export const useProductPerformanceReport = () => {
   const {
     showSearchedResults,
     showSearchCard,
-    renderSearchCard,
     pageNo,
     pageSize,
     onSelectPage,
     setPageNo,
-
     sortBy,
     setSortBy,
     sortDirection,
@@ -90,7 +98,11 @@ export const useProductPerformanceReport = () => {
     toastMsg,
     isSearchShow,
     handleKeyEnter,
-  } = useReportCore({ fetchReport, initialSortValue: 'orderdate' });
+  } = useReportCore({
+    fetchReport,
+    initialSortValue: 'orderdate',
+    SiftScreenType: SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS,
+  });
 
   const reportData = {
     reportSearchData: productPerformanceReportSearchAPIResponse?.data?.data,
@@ -166,17 +178,6 @@ export const useProductPerformanceReport = () => {
     isEnterLoading: productPerformanceReportEnterAPIResponse?.isLoading,
     isDataLoading: productPerformanceReportAPIResponse?.isLoading,
   };
-
-  useEffect(() => {
-    productPerformanceReportFilterAPI({
-      body: {
-        startDate: moment(startDate).format('YYYY-MM-DD').toString(),
-        endDate: moment(endDate).format('YYYY-MM-DD').toString(),
-        sellerWorkspaceId: workspaceId,
-      },
-      filterScreen: SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS,
-    });
-  }, []);
 
   const footerData = {
     isFooter: true,
@@ -254,6 +255,17 @@ export const useProductPerformanceReport = () => {
 
   const tableData = reportsData?.length > 0 ? [...reportsData, footerData] : [];
 
+  useEffect(() => {
+    productPerformanceReportFilterAPI({
+      body: {
+        startDate: moment(startDate).format('YYYY-MM-DD').toString(),
+        endDate: moment(endDate).format('YYYY-MM-DD').toString(),
+        sellerWorkspaceId: workspaceId,
+      },
+      filterScreen: SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS,
+    });
+  }, [startDate, endDate]);
+
   return {
     lastUpdatedAt,
     showSearchedResults,
@@ -282,7 +294,6 @@ export const useProductPerformanceReport = () => {
     setToastMsg,
     toastMsg,
     reportColumnConfig,
-    renderSearchCard,
     reportId,
     reportData,
     tableData,

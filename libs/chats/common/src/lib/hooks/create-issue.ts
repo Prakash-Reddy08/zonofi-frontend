@@ -61,7 +61,7 @@ export const useCreateIssueThread = (
 
     createIssue({
       ...payload,
-      customerInviteIds: [customerId],
+      customerId: customerId,
       teamMembers: [...members, selfMember],
     });
   };

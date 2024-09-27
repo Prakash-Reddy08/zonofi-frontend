@@ -24,7 +24,7 @@ import {
   IssueRole,
   useAddChannelMemberMutation,
 } from '@zonofi/seller-rtk-store';
-import { MenuItem, Select } from '@mui/material';
+import { MenuItem, Select, Switch, styled } from '@mui/material';
 
 /* eslint-disable-next-line */
 export interface ChannelDetailsMembersTableProps {
@@ -96,6 +96,53 @@ export const ChannelDetailsMembersTable: React.FC<
     });
   };
 
+  const AntSwitch = styled(Switch)(({ theme }) => ({
+    width: 28,
+    height: 16,
+    padding: 0,
+    display: 'flex',
+    '&:active': {
+      '& .MuiSwitch-thumb': {
+        width: 15,
+      },
+      '& .MuiSwitch-switchBase.Mui-checked': {
+        transform: 'translateX(9px)',
+      },
+    },
+    '& .MuiSwitch-switchBase': {
+      padding: 2,
+      '&.Mui-checked': {
+        transform: 'translateX(12px)',
+        color: '#fff',
+        '& + .MuiSwitch-track': {
+          opacity: 1,
+          backgroundColor: '#1890ff',
+          ...theme.applyStyles('dark', {
+            backgroundColor: '#177ddc',
+          }),
+        },
+      },
+    },
+    '& .MuiSwitch-thumb': {
+      boxShadow: '0 2px 4px 0 rgb(0 35 11 / 20%)',
+      width: 12,
+      height: 12,
+      borderRadius: 6,
+      transition: theme.transitions.create(['width'], {
+        duration: 200,
+      }),
+    },
+    '& .MuiSwitch-track': {
+      borderRadius: 16 / 2,
+      opacity: 1,
+      backgroundColor: 'rgba(0,0,0,.25)',
+      boxSizing: 'border-box',
+      ...theme.applyStyles('dark', {
+        backgroundColor: 'rgba(255,255,255,.35)',
+      }),
+    },
+  }));
+
   useEffect(() => {
     if (removeResponse?.isSuccess) {
       const { customers, teamMembers } = channel;
@@ -135,10 +182,6 @@ export const ChannelDetailsMembersTable: React.FC<
       removeChannelMember({ ...payload, memberIds: [id] });
     }
   };
-
-  const memberAssigned = useMemo(() => {
-    return teamMembers?.find((i) => i?.issueRole === IssueRole.ASSIGNED);
-  }, [teamMembers]);
 
   const data = () => {
     if (type === 'customer') {
@@ -189,6 +232,29 @@ export const ChannelDetailsMembersTable: React.FC<
             state: item?.stateName,
             role: item.role === 'ADMIN' ? 'Admin' : 'Member',
             roleInThread:
+              updateChannelMemberRoleResponse?.isLoading &&
+              updateChannelMemberRoleResponse?.originalArgs?.members?.[0]
+                ?.id === item?.inviteId ? (
+                <span
+                  style={{ ...theme.fontConfig.regular }}
+                  className="comms-font-size-regular"
+                >
+                  Please wait...
+                </span>
+              ) : // (
+              //   <AntSwitch
+              //     value={item?.issueRole === IssueRole.ASSIGNED}
+              //     onChange={(e) => {
+              //       if (e.target.checked) {
+              //         assignMemberToChannel(item?.inviteId);
+              //       } else {
+              //         unassignMemberToChannel(item?.inviteId);
+              //       }
+              //     }}
+              //     inputProps={{ 'aria-label': 'ant design' }}
+              //     disabled={updateChannelMemberRoleResponse?.isLoading}
+              //   />
+              // ),
               item?.issueRole === IssueRole.ASSIGNED ? (
                 <span
                   className="comms-font-size-regular"
@@ -200,7 +266,7 @@ export const ChannelDetailsMembersTable: React.FC<
                   }}
                   onClick={() => unassignMemberToChannel(item?.inviteId)}
                 >
-                  Unassigned
+                  Unassign
                 </span>
               ) : (
                 <span
@@ -209,11 +275,9 @@ export const ChannelDetailsMembersTable: React.FC<
                     ...theme.fontConfig.semiBold,
                     cursor: 'pointer',
                     textDecorationLine: 'underline',
-                    color: memberAssigned ? '#828282' : '#6bbe4d',
+                    color: '#6bbe4d',
                   }}
-                  onClick={() =>
-                    !memberAssigned && assignMemberToChannel(item?.inviteId)
-                  }
+                  onClick={() => assignMemberToChannel(item?.inviteId)}
                 >
                   Assign
                 </span>
