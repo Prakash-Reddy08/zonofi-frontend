@@ -195,7 +195,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
       body: {
         workspaceId:
           selectedPrincipalAccount?.principalWorkspaceId || sId || workSpaceId,
-        customerId: customerId,
+        customerId: customerId as string,
         pageNo: 1,
         pageSize: 20,
         skip: 1,
@@ -401,7 +401,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     teamMemberList: teamMemberObj,
     companyTeamMembersList: companyTeamMembersObj,
     onInviteMembers,
-    loggedInUserType
+    loggedInUserType,
   });
 
   // ----- Order and invoice fucntionality -----

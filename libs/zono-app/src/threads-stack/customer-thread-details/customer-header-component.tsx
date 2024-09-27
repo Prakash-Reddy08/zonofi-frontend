@@ -1,21 +1,149 @@
-import React from 'react';
-import { View, TouchableOpacity, Linking } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, TouchableOpacity, Linking, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { getCurrentChannel, store } from '@zonofi/seller-rtk-store';
+import {
+  useGetCustomerPaymentsMutation,
+  useListOrdersMutation,
+} from '@zonofi/seller-rtk-store';
 import { colors, globalStyles } from '../../styles';
 import { SVGS } from '../../assets';
 import { Divider, Text } from '../../common';
 import { Strings, ZONOAPPROUTES } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
-import { formatAddress } from '../../helpers';
+import { formatAddress, formatToIndianCurrency } from '../../helpers';
 import { CartCountButton } from '../../cart-stack';
+import { useChannelDetails } from '../useChannelDetails';
+import moment from 'moment';
 
 export const CustomerHeaderComponent: React.FC = () => {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
-  const channel = getCurrentChannel(store.getState());
-  const { customerName, phoneNumber, customerInfo } = channel || {};
+  const { channel, workSpaceId, selectedPrincipalAccount, loggedInUserType } =
+    useChannelDetails();
+
+  const {
+    sellerWorkspaceId: sId,
+    type,
+    customerId,
+    customerName,
+    phoneNumber,
+    customerInfo,
+  } = channel || {};
+
+  const [fetchLastOrdersValue, fetchLastOrdersValueResponse] =
+    useListOrdersMutation();
+  const [fetchSubmittedOrders, fetchSubmittedOrdersResponse] =
+    useListOrdersMutation();
+  const [fetchPaymentsVlaue, fetchPaymentsVlaueResponse] =
+    useGetCustomerPaymentsMutation();
+
+  const [dateRange, setDateRange] = useState<{
+    startDate: string;
+    endDate: string;
+  }>({
+    startDate: moment().subtract(30, 'days').toString(),
+    endDate: moment().endOf('day').add(1, 'days').toString(),
+  });
+
+  const defaultDateRange = {
+    startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+    endDate: new Date(moment().format('YYYY-MM-DD')),
+  };
+
   const address = JSON.parse(customerInfo?.physicalAddress);
+
+  const FetchLastOrdersValueApi = () => {
+    fetchLastOrdersValue({
+      params: {
+        workspaceId:
+          selectedPrincipalAccount?.principalWorkspaceId || sId || workSpaceId,
+      },
+      body: {
+        workspaceId:
+          selectedPrincipalAccount?.principalWorkspaceId || sId || workSpaceId,
+        customerId: customerId,
+        pageNo: 1,
+        pageSize: 1,
+        skip: 1,
+        sortBy: 'orderDate',
+        sortDirection: 'DESC',
+        includeSummary: true,
+        includeInvoice: true,
+        includeProductInfo: true,
+        includeCFA: true,
+        includeDivision: true,
+        includeStatus: true,
+        startDate: moment(dateRange?.startDate?.toString())
+          .startOf('day')
+          .format(),
+        endDate: moment(dateRange?.endDate?.toString()).endOf('day').format(),
+      },
+    });
+  };
+
+  const FetchSubmittedOrdersApi = () => {
+    fetchSubmittedOrders({
+      params: {
+        workspaceId:
+          selectedPrincipalAccount?.principalWorkspaceId || sId || workSpaceId,
+      },
+      body: {
+        workspaceId:
+          selectedPrincipalAccount?.principalWorkspaceId || sId || workSpaceId,
+        customerId: customerId,
+        pageNo: 1,
+        pageSize: 20,
+        skip: 1,
+        sortBy: 'orderDate',
+        sortDirection: 'DESC',
+        includeSummary: true,
+        includeInvoice: true,
+        includeProductInfo: true,
+        includeCFA: true,
+        includeDivision: true,
+        includeStatus: true,
+        startDate: moment(dateRange?.startDate?.toString())
+          .startOf('day')
+          .format(),
+        endDate: moment(dateRange?.endDate?.toString()).endOf('day').format(),
+        filterModel: {
+          status: ['SubmittedByCustomer'],
+        },
+      },
+    });
+  };
+
+  const FetchPaymentsValueApi = () => {
+    fetchPaymentsVlaue({
+      startDate: `${moment(defaultDateRange?.startDate, 'DD/MM/YYYY').format(
+        'YYYY-MM-DD'
+      )} 00:00:00`,
+      endDate: `${moment(defaultDateRange?.endDate, 'DD/MM/YYYY').format(
+        'YYYY-MM-DD'
+      )} 23:59:59`,
+      pageNo: 1,
+      pageSize: 1,
+      sellerWorkspaceId:
+        selectedPrincipalAccount?.principalWorkspaceId || sId || workSpaceId,
+      status: 'CNF',
+      includeSettlement: true,
+    });
+  };
+
+  useEffect(() => {
+    FetchLastOrdersValueApi();
+    FetchSubmittedOrdersApi();
+    FetchPaymentsValueApi();
+  }, []);
+
+  const lastOrderValue = String(
+    parseInt(fetchLastOrdersValueResponse?.data?.order[0]?.total ?? '0', 10)
+  );
+
+  const submittedOrders = fetchSubmittedOrdersResponse?.data?.totalRecords ?? 0;
+
+  const paymentDone =
+    fetchPaymentsVlaueResponse?.data?.payments[0]?.amountPaid ?? 0;
 
   const onBackPress = () => {
     navigation.canGoBack() && navigation.goBack();
@@ -31,6 +159,23 @@ export const CustomerHeaderComponent: React.FC = () => {
   const onCallPress = () => {
     Linking.openURL(`tel:${`+91 ${phoneNumber.slice(3)}` || ''}`);
   };
+
+  const customerInfoArray = [
+    {
+      icon: <SVGS.IconRupee />,
+      text: `Last order value ${Strings.RUPEE_SIGN}${formatToIndianCurrency(
+        lastOrderValue
+      )}`,
+    },
+    {
+      icon: <SVGS.IconProduct />,
+      text: `${submittedOrders} Submitted orders`,
+    },
+    {
+      icon: <SVGS.IconCash />,
+      text: `Payment received ${Strings.RUPEE_SIGN}${paymentDone}`,
+    },
+  ];
 
   return (
     <View>
@@ -120,6 +265,36 @@ export const CustomerHeaderComponent: React.FC = () => {
           <Divider
             style={{ backgroundColor: colors['lightTheme'].paleIvory }}
           />
+
+          {/* Bottom info */}
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={[
+              globalStyles.flexRowAlCenter,
+              globalStyles.mT12,
+            ]}
+          >
+            {customerInfoArray.map((info, index) => (
+              <React.Fragment key={index}>
+                {info.icon}
+                <Text
+                  style={[
+                    globalStyles.ttHovesRegular12,
+                    globalStyles.mL4,
+                    { color: colors['lightTheme'].black },
+                  ]}
+                >
+                  {info.text}
+                </Text>
+                {index < customerInfoArray.length - 1 && (
+                  <Text style={[globalStyles.mH6]}>
+                    {Strings.DOT_SEPERATOR_M}
+                  </Text>
+                )}
+              </React.Fragment>
+            ))}
+          </ScrollView>
         </View>
       </View>
     </View>

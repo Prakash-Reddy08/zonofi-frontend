@@ -206,7 +206,7 @@ export const OrdersScreen: React.FC<
           headerText={Strings.ORDERS}
           subHeaderText={
             isNavigationFromThread
-              ? `in ${selectedPrincipalAccount.spaceName} Thread`
+              ? `${selectedPrincipalAccount.spaceName}`
               : `${selectedPrincipalAccount.spaceName}`
           }
           onGoBack={() => {
