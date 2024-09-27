@@ -11,7 +11,7 @@ import {
   View,
 } from 'react-native';
 import Popup from 'reactjs-popup';
-import _ from 'lodash';
+import _, { isEmpty } from 'lodash';
 import {
   getWorkspaceId,
   useAppSelector,
@@ -37,6 +37,11 @@ import {
   BooleanInputItemOptions,
   Operator,
   ArithmeticOperatorInputOptions,
+  SiftScreenEnum,
+  getSiftByScreen,
+  updateAppliedFiltersByScreen,
+  updateIndividualSiftByKeyAndScreen,
+  clearAppliedFiltersByScreen,
 } from '@zonofi/seller-rtk-store';
 import { Picker } from '@react-native-picker/picker';
 import {
@@ -66,6 +71,7 @@ interface SmartFilterProps {
   open?: boolean;
   setOpen?: (state: boolean) => void;
   iconSize?: number;
+  SiftScreenType?: SiftScreenEnum;
 }
 
 export const SmartFilter: React.FC<SmartFilterProps> = ({
@@ -81,6 +87,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   open,
   setOpen,
   iconSize = 30,
+  SiftScreenType,
 }) => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -94,6 +101,11 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   const scrollViewRef = useRef() as any;
   const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
   const appliedFilters = useAppSelector(getAppliedFilters);
+
+  let filtersToRenderFromSift: any;
+  if (SiftScreenType) {
+    filtersToRenderFromSift = useAppSelector(getSiftByScreen(SiftScreenType));
+  }
 
   const importSource = [
     {
@@ -499,37 +511,31 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                     id: 'MAPPED',
                     value: 'Mapped',
                     selected: false,
-                 
                   },
                   {
                     id: 'UNMAPPED',
                     value: 'Unmapped',
                     selected: false,
-                  
                   },
                   {
                     id: 'ORDER_CREATED',
                     value: 'Order created',
                     selected: false,
-                  
                   },
                   {
                     id: 'ORDER_SUBMITTED',
                     value: 'Order submitted',
                     selected: false,
-                  
                   },
                   {
                     id: 'LOCKED',
                     value: 'Locked ',
                     selected: false,
-                  
                   },
                   {
                     id: 'PRODUCT_NOT_FOUND',
                     value: 'product not found',
                     selected: false,
-                  
                   },
                 ],
               })
@@ -770,6 +776,57 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   };
 
   const getListInputItem = () => {
+    if (SiftScreenType && filtersToRenderFromSift) {
+      return Object?.keys(filtersToRenderFromSift)?.map((key) => {
+        const filterArr = filtersToRenderFromSift?.[key];
+
+        return {
+          title: key,
+          type: 'listinput',
+          contents: !isEmpty(filterArr) ? (
+            <FlatList
+              data={filterArr}
+              extraData={filterArr}
+              numColumns={optionNumOfColumnKeyList?.includes(key) ? 4 : 2}
+              renderItem={({ item }) => (
+                <SmartFilterCheckListItem
+                  key={listKey}
+                  eitherOr={item?.eitherOr || false}
+                  setSelectedValue={(id, value, isSelected) => {
+                    const newValue = filterArr?.map((item: any) => {
+                      return item?.eitherOr
+                        ? {
+                            ...item,
+                            selected: item.id === id ? !item.selected : false,
+                          }
+                        : {
+                            ...item,
+                            selected:
+                              item.id === id ? isSelected : item.selected,
+                          };
+                    });
+                    if (item.eitherOr) {
+                      setListKey(Math.random());
+                    }
+                    dispatch(
+                      updateIndividualSiftByKeyAndScreen({
+                        value: newValue,
+                        key: key,
+                        screen: SiftScreenType,
+                      })
+                    );
+                  }}
+                  listItem={item}
+                  containerStyle={{
+                    flex: 1,
+                  }}
+                />
+              )}
+            />
+          ) : null,
+        };
+      });
+    }
     return (
       listInputItemOptions?.map((key) => {
         const inputitem = storeFilterInputs?.listInputItem?.[key] || [];
@@ -1059,6 +1116,11 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               disabled={Object.keys(appliedFilters)?.length === 0}
               onPress={() => {
                 dispatch(clearAppliedFilter());
+                if (SiftScreenType) {
+                  dispatch(
+                    clearAppliedFiltersByScreen({ screen: SiftScreenType })
+                  );
+                }
                 ref?.current?.close();
               }}
             >
@@ -1108,6 +1170,11 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               ]}
               onPress={() => {
                 dispatch(updateAppliedFilters());
+                if (SiftScreenType) {
+                  dispatch(
+                    updateAppliedFiltersByScreen({ screen: SiftScreenType })
+                  );
+                }
                 ref?.current?.close();
               }}
             />

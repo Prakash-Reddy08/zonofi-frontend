@@ -87,7 +87,7 @@ export const AddMemberComponent: React.FC<AddMemberComponentProps> = ({
 
           <View
             style={[
-              globalStyles.pH16,
+              globalStyles.pH12,
               globalStyles.pV20,
               globalStyles.borderRd12,
               globalStyles.mB24,
@@ -129,7 +129,14 @@ export const AddMemberComponent: React.FC<AddMemberComponentProps> = ({
                 bordercolor={colors['lightTheme'].textSecondary}
                 labeltextColor={colors['lightTheme'].textSecondary}
                 textFontStyle={globalStyles.ttHovesMedium16}
-                displayErrorTop={globalStyles.mT3}
+                displayErrorTop={globalStyles.mT2}
+                errorTextStyle={[
+                  globalStyles.ttHovesMedium12,
+                  globalStyles.textAlignLeft,
+                  {
+                    color: colors['lightTheme'].danger,
+                  },
+                ]}
               />
             ))}
           </View>

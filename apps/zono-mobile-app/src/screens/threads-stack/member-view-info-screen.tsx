@@ -1,5 +1,5 @@
 import { NavigationProp, RouteProp } from '@react-navigation/native';
-import { useGetChannelDetails } from '@zonofi/chats-native';
+import { useGetChannelDetails } from '@zonofi/chats-common';
 import {
   getCommonThreads,
   useAppSelector,
@@ -242,6 +242,7 @@ export const MmemberViewInfoScreen: React.FC<MmemberViewInfoScreenProps> = ({
               style={[
                 globalStyles.ttHovesDemiBold10,
                 globalStyles.mT22,
+                globalStyles.letterSpaceOneAndtwoTenth,
                 {
                   color: colors['lightTheme'].secondaryBlack,
                 },

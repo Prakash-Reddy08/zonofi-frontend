@@ -22,7 +22,7 @@ import {
   ThreadSectionProps,
 } from './thread-detail-section';
 import { InviteUserType } from '../types';
-import { useGetChannelDetails } from '@zonofi/chats-native';
+import { useGetChannelDetails } from '@zonofi/chats-common';
 
 interface ThreadSearchViewProps {
   navigation: any;

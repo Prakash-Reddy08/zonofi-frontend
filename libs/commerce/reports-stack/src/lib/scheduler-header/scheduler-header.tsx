@@ -2,14 +2,17 @@ import React, { useContext } from 'react';
 import { SHARED_SVGS, ThemeContext, globalStyles } from '@zonofi/shared';
 
 import './styles.scss';
+import { ReportType } from '../../model';
 
 interface SchedulerHeader {
   onClose: () => void;
-  reportType: string;
+  reportType: ReportType;
   isBackShow?: false;
   setCreateScheduleDrawerOpen?: (val: boolean) => void;
   setViewSchedulersDrawerOpen?: React.Dispatch<React.SetStateAction<boolean>>;
-  resetFilters?: () => void
+  resetFilters?: () => void;
+  reportHeadingLabel: string;
+
 }
 
 export const SchedulerHeader: React.FC<SchedulerHeader> = ({
@@ -18,7 +21,8 @@ export const SchedulerHeader: React.FC<SchedulerHeader> = ({
   isBackShow = true,
   setCreateScheduleDrawerOpen,
   setViewSchedulersDrawerOpen,
-  resetFilters
+  resetFilters,
+  reportHeadingLabel
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -45,7 +49,7 @@ export const SchedulerHeader: React.FC<SchedulerHeader> = ({
             ...globalStyles.font20,
           }}
         >
-          {`Scheduled ${reportType} Order Report`}
+          {reportHeadingLabel}
         </div>
       </div>
       <div className="schedule-header-right">

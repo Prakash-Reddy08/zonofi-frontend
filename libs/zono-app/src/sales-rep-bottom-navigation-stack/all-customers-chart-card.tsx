@@ -85,7 +85,7 @@ export const AllCustomersChartCard: React.FC<Props> = ({
     return {
       isLoading: receivedOrdersRes.isLoading,
       isError: receivedOrdersRes.isError,
-      data: receivedOrdersRes?.data,
+      data: receivedOrdersRes?.data?.data,
     };
   }, [salesOrdersReportRes, receivedOrdersRes]);
 

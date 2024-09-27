@@ -18,13 +18,14 @@ import {
   FieldErrorStates,
   FieldErrorStateKeys,
   CfaData,
+  CheckinCustomer,
 } from './model';
 import { CustomerInvoicesResponse } from '../invoice/model';
 import { RootState } from '../root';
 import moment from 'moment-timezone';
 import _ from 'lodash';
 import { customersApi } from './api';
-import { LoaderStateKeys, LoaderStates } from '@zonofi/seller-rtk-store';
+import { LoaderStateKeys, LoaderStates } from '../division';
 
 export const CUSTOMER_FEATURE_KEY = 'customerData';
 
@@ -63,7 +64,7 @@ export interface CustomersState {
   filterSearchedCustomer: Customers;
   divsionSortDirection: string;
   allAssignedCustomers: CustomerAssignedDetail[];
-  selectedAssignedCustomer: CustomerAssignedDetail | null;
+  checkinCustomer: CheckinCustomer | null;
   sellerCustomerDetail: CustomerSearchResponse | null;
   fieldError: FieldErrorStates;
   selectedCfasDivision: CfaData[];
@@ -103,7 +104,7 @@ export const initialCustomerState: CustomersState = {
   paymentFilterInputs: defaultFilterInfo,
   divsionSortDirection: 'DESC',
   allAssignedCustomers: [],
-  selectedAssignedCustomer: null,
+  checkinCustomer: null,
   sellerCustomerDetail: null,
   fieldError: {},
   selectedCfasDivision: [],
@@ -371,11 +372,11 @@ export const customersSlice = createSlice({
     ) {
       state.allAssignedCustomers = action.payload;
     },
-    updateSelectedAssignedCustomer(
+    updateCheckinCustomer(
       state,
-      action: PayloadAction<CustomerAssignedDetail>
+      action: PayloadAction<CheckinCustomer>
     ) {
-      state.selectedAssignedCustomer = action.payload;
+      state.checkinCustomer = action.payload;
     },
     updateSellerCustomerDetails(
       state,
@@ -460,7 +461,7 @@ export const {
   clearSession,
   setDivisionSortDirection,
   updateAllAssignedCustomers,
-  updateSelectedAssignedCustomer,
+  updateCheckinCustomer,
   updateSellerCustomerDetails,
   updateErrorMessage,
   clearErrorMessage,
@@ -506,9 +507,9 @@ export const getAllAssignedCustomers = createSelector(
   (state) => state.allAssignedCustomers
 );
 
-export const getSelectedAssignedCustomer = createSelector(
+export const getCheckinCustomer = createSelector(
   getCustomersSliceState,
-  (state) => state.selectedAssignedCustomer
+  (state) => state.checkinCustomer
 );
 
 export const getSellerCustomerDetail = createSelector(

@@ -58,10 +58,10 @@ import settingsRoutes from './routes-split/settingsRoutes';
 import miscSellerAppRoutes from './routes-split/miscSellerAppRoutes';
 import { PushNotificationPopUp } from '@zonofi/seller-design-system';
 import { usePubNub } from 'pubnub-react';
-import {
-  usePubnubListener,
-  useGetUnreadMessageCount,
-} from '@zonofi/chats-common';
+import { usePubnubListener } from '@zonofi/chats-common';
+import { useGetUnreadMessageCount } from '@zonofi/chats-common';
+import { useApplySiftFromReduxStore } from '../../helpers/apply-sift-from-redux-store';
+
 
 const AppNavigator: React.FC = () => {
   const pubnub = usePubNub();
@@ -87,6 +87,8 @@ const AppNavigator: React.FC = () => {
     selectedPrincipalAccount?.principalWorkspaceId || workspaceId || ''
   );
 
+  useApplySiftFromReduxStore(location, navigate);
+
   const permissions = (permissions: string[], element: React.FC) => {
     const hasPermission =
       (userPermissions &&
@@ -105,12 +107,6 @@ const AppNavigator: React.FC = () => {
   const isMobileDevice = () => {
     return window.matchMedia('(max-width: 767px)').matches;
   };
-
-  if (isMobileDevice()) {
-    console.log('You are on a mobile device.');
-  } else {
-    console.log('You are not on a mobile device.');
-  }
 
   const shouldCommerceAppBeRendered = determineShouldCommerceAppBeRendered(
     loggedInUserType,
@@ -250,8 +246,6 @@ const AppNavigator: React.FC = () => {
       />
     );
   }
-
-  console.log(isMobileDevice(), 'isMobileDevice');
 
   // if (isMobileDevice()) {
   //   return <MobileWarningScreen />;
@@ -420,19 +414,6 @@ const AppNavigator: React.FC = () => {
               />
             </>
           )}
-
-          {/* {zonoMoneyRoutes.map((route) => (
-            <Route
-              key={route.value[0]}
-              path={getZonoMoneyRoute(route.value[0], route.value[1])}
-              element={
-                <BaseLayout
-                  header={true}
-                  component={permissions(route.permissions, route.element)}
-                />
-              }
-            />
-          ))} */}
           <Route path="*" element={<PageNotFoundLayout />} />
         </Routes>
       )}

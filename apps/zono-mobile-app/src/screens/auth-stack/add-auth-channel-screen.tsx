@@ -40,7 +40,7 @@ export const AddAuthChannelScreen: React.FC<
       style={{ flex: 1 }}
     >
       <KeyboardAwareScrollView
-        style={[globalStyles.pH16]}
+        style={[globalStyles.pH12]}
         contentContainerStyle={[
           globalStyles.flexColAlCenterJcSpaceArnd,
           globalStyles.gap24,

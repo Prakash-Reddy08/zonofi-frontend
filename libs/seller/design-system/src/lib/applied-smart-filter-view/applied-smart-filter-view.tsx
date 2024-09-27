@@ -14,6 +14,8 @@ import {
   CalendarInputItem,
   InputItem,
   ListInputItemOptions,
+  clearAppliedFiltersByScreen,
+  SiftScreenEnum,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, colors } from '@zonofi/shared';
 import _ from 'lodash';
@@ -28,6 +30,7 @@ interface DropDown {
 }
 
 interface AppliedSmartFilterViewProps {
+  isSift?: boolean;
   extraJSXElements?: {
     left?: React.JSX.Element[];
     right?: React.JSX.Element[];
@@ -35,6 +38,7 @@ interface AppliedSmartFilterViewProps {
 }
 
 export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
+  isSift,
   extraJSXElements,
 }) => {
   const filterInputs = useAppSelector(getAppliedFilters);
@@ -494,7 +498,14 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                 return FilterOptions(filterInputs[filter as never]);
               })}
           <TouchableOpacity
-            onPress={() => dispatch(clearAppliedFilter())}
+            onPress={() => {
+              dispatch(clearAppliedFilter());
+              // if (SiftScreenType) {
+              //   dispatch(
+              //     clearAppliedFiltersByScreen({ screen: SiftScreenType })
+              //   );
+              // }
+            }}
             style={{}}
           >
             <Text

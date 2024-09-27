@@ -38,7 +38,13 @@ import {
   EditPriceList,
   OrderByCFAReportScreen,
   OrderByCustomerReportScreen,
-  OrderDetailsReportScreen
+  OrderDetailsReportScreen,
+  CustomerPerformanceReportScreen,
+  ProductPerformanceReportScreen,
+  SalesLeaderboardReportScreen,
+  InvoiceReportScreen,
+  SalesTeamCheckinReportScreen,
+  PaymentReportScreen,
 } from '../../screens';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -133,6 +139,74 @@ export const AppNavigator = () => {
             OrderDetailsReportScreen
           ),
         }))
+      )}
+
+      {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.SALES_LEADERBOARD_REPORTS].map(
+          (path) => ({
+            path,
+            element: permissionWrapper(
+              CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
+              SalesLeaderboardReportScreen
+            ),
+          })
+        )
+      )}
+
+      {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.INVOICE_REPORTS].map((path) => ({
+          path,
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
+            InvoiceReportScreen
+          ),
+        }))
+      )}
+
+      {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.PAYMENT_REPORTS].map((path) => ({
+          path,
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
+            PaymentReportScreen
+          ),
+        }))
+      )}
+
+      {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.SALES_TEAM_CHECKIN_REPORTS].map(
+          (path) => ({
+            path,
+            element: permissionWrapper(
+              CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
+              SalesTeamCheckinReportScreen
+            ),
+          })
+        )
+      )}
+
+      {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_PERFORMACE_REPORTS].map(
+          (path) => ({
+            path,
+            element: permissionWrapper(
+              CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
+              CustomerPerformanceReportScreen
+            ),
+          })
+        )
+      )}
+
+      {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.PRODUCT_PERFORMACE_REPORTS].map(
+          (path) => ({
+            path,
+            element: permissionWrapper(
+              CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
+              ProductPerformanceReportScreen
+            ),
+          })
+        )
       )}
 
       {useRoutes(

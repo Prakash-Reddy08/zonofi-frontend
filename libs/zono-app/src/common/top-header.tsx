@@ -57,6 +57,7 @@ export interface TopHeaderProps {
   onMarkAsReadClick?: (() => void) | false;
   onShowLoader?: boolean;
   onPlusIconPress?: (() => void) | false;
+  onCrossPress?: (() => void) | false;
 
   // Additional styles
   containerStyles?: StyleProp<ViewStyle>;
@@ -65,6 +66,7 @@ export interface TopHeaderProps {
   headerTextWidth?: number;
   subHeaderTextWidth?: number;
   truncateText?: boolean;
+  extraAction?: boolean | JSX.Element;
 }
 
 export const TopHeader: React.FC<TopHeaderProps> = ({
@@ -91,6 +93,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   onMarkAsReadClick,
   onShowLoader,
   onPlusIconPress,
+  onCrossPress,
 
   containerStyles,
   blurryBackground = true,
@@ -98,6 +101,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   headerTextWidth,
   subHeaderTextWidth,
   truncateText = true,
+  extraAction = false,
 }) => {
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const showAppliedFilter = useAppSelector(getFiltersActive);
@@ -130,7 +134,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
       <View
         style={[
           globalStyles.flexRowAlCenterJcSpaceBetn,
-          globalStyles.pH16,
+          globalStyles.pH12,
           globalStyles.pT16,
           globalStyles.pB12,
           showBorderBottom && globalStyles.borderBWith1,
@@ -169,6 +173,18 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               <SVGS.BackIcon />
             </TouchableOpacity>
           )}
+          {onCrossPress && (
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={() => {
+                dispatch(updateFiltersActive(false));
+                onCrossPress?.();
+              }}
+            >
+              <SVGS.CrossBlack />
+            </TouchableOpacity>
+          )}
+
           <View style={[headerTextStyle]}>
             <Text
               style={[
@@ -243,6 +259,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                 <SVGS.InfoIcon />
               </TouchableOpacity>
             )}
+            {extraAction && extraAction}
             {onWhatsAppClick && (
               <TouchableOpacity
                 activeOpacity={0.7}
@@ -359,10 +376,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               </TouchableOpacity>
             )}
             {onNavigateToFeeds && (
-              <NofiticationBell
-                onPress={() => onNavigateToFeeds?.()}
-                selectedPrincipalAccount={selectedPrincipalAccount}
-              />
+              <NofiticationBell onPress={() => onNavigateToFeeds?.()} />
             )}
             {onShowLoader && (
               <ActivityIndicator

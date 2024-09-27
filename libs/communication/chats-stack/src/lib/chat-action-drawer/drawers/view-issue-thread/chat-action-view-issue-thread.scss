@@ -2,7 +2,11 @@
   display: flex;
   flex-direction: column;
   flex: 1;
+  min-width: 26vw;
+  max-width: 26vw;
+}
 
+.chat-action-view-issue {
   &-header {
     display: flex;
     align-items: center;
@@ -23,7 +27,8 @@
     display: inline-block;
     overflow: hidden;
     text-overflow: ellipsis;
-    width: 450px;
+    min-width: 160px;
+    max-width: 160px;
   }
 
   &-channel-created {
@@ -32,12 +37,46 @@
   }
 
   &-header-close {
+    width: 20px;
+    height: 15px;
     cursor: pointer;
   }
 
   &-conversation {
-    background-repeat: repeat;
-    background-color: #fcf9f3;
+    background-color: #ecf0f4;
     overflow: hidden;
+  }
+
+  &-channel-action {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  &-mark-as-resolved {
+    padding: 7px 12px;
+    background-color: #2abb7f;
+    color: #fff;
+    border-radius: 20px;
+    font-size: 13px;
+    cursor: pointer;
+    text-wrap: nowrap;
+  }
+
+  &-mark-as-resolved-inactive {
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    background-color: #fff;
+    color: #34a7e8;
+    border: 1px solid #34a7e8;
+    cursor: pointer;
+    text-wrap: nowrap;
+  }
+
+  &-redirect {
+    cursor: pointer;
+    width: 22px;
+    height: 22px;
   }
 }

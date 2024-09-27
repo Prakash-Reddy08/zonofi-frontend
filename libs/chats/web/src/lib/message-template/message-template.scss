@@ -1,0 +1,162 @@
+.message-template {
+  box-shadow: 0px 1px 0.5px #0b141a21;
+  padding: 4px;
+  max-width: 250px;
+  box-sizing: border-box;
+  position: relative;
+
+  @media screen and (max-width: 1440px) {
+    .message-template {
+      max-width: 250px;
+    }
+  }
+
+  @media screen and (min-width: 1441px) {
+    .message-template {
+      max-width: 300px;
+    }
+  }
+
+  &.sender {
+    border-radius: 12px 12px 0px 12px;
+    &.have-reply {
+      border-radius: 12px 12px 0px 0px;
+    }
+  }
+
+  &.receiver {
+    border-radius: 12px 12px 12px 0px;
+    &.have-reply {
+      border-radius: 12px 12px 0px 0px;
+    }
+  }
+
+  .user-name {
+    padding: 4px 12px;
+  }
+
+  .message-tag {
+    position: absolute;
+    z-index: 10;
+
+    .tag-text {
+      border-radius: 4px;
+      padding: 2px 4px;
+      background: rgb(250, 196, 183);
+      color: rgb(123, 56, 38);
+    }
+  }
+
+  .image-wrapper {
+    position: relative;
+    display: inline-block;
+    object-fit: contain;
+
+    img.template-image {
+      width: 100%;
+      border-radius: 12px;
+    }
+
+    button.download-button {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      background: white;
+      border-radius: 5px;
+      padding: 1px;
+      cursor: pointer;
+    }
+  }
+
+  .document-view {
+    margin: 8px 0;
+    padding: 4px;
+    border-radius: 4px;
+    border-width: 1px;
+    border-style: solid;
+
+    .file-container {
+      gap: 4px;
+      word-wrap: break-word;
+    }
+  }
+
+  .reply-view {
+    border-radius: 4px;
+    background: #0000001a;
+    border-left: 3px solid;
+    padding: 4px 8px;
+    max-height: 75px;
+    overflow: hidden;
+    cursor: pointer;
+
+    .message-container {
+      display: flex;
+      align-items: center;
+    }
+  }
+
+  .message-header {
+    background: #0000001a;
+    margin: -4px;
+    padding: 8px;
+
+    &-receiver {
+      border-radius: 0px;
+    }
+
+    &-sender {
+      border-radius: 12px 12px 0px 0px;
+    }
+  }
+
+  .message-body {
+    padding: 8px 12px;
+    white-space: pre-line;
+    line-height: 18px;
+    word-wrap: break-word;
+  }
+
+  .message-footer {
+    padding: 0px 12px;
+  }
+
+  .wa-action {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    border: 1px solid;
+    background: #ffffff;
+    border-radius: 74px;
+    padding: 6px 12px;
+    gap: 8px;
+    width: fit-content;
+    margin: 12px 0 6px 0;
+    cursor: pointer;
+  }
+
+  .button-container {
+    display: flex;
+    flex-direction: column;
+
+    button {
+      border: none;
+      border-top: 1px solid #00000029;
+      text-transform: none;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    @media screen and (max-width: 1440px) {
+      button {
+        padding: 12px;
+      }
+    }
+
+    @media screen and (min-width: 1441px) {
+      button {
+        padding: 16px;
+      }
+    }
+  }
+}

@@ -16,6 +16,8 @@ export enum MessageType {
   ZOEY_INVOICE_REPORT = 'invoiceReport',
   LEDGER = 'ledger',
   CAMPAIGN = 'campaign',
+  CHANNEL_UPDATE = 'CU',
+  INTERACTIVE = 'interactive',
 }
 
 export const ImageFileExtentions = [
@@ -45,6 +47,7 @@ export enum PnGcmMessageType {
 
 export enum ChatActionType {
   // SEND_PRICES = 'Send Prices',
+  CREATE_DISPATCH_NOTES = 'Create Dispatch Note',
   SEND_PRICE_LIST = 'Send Price List',
   SEND_SCHEMES = 'Send Schemes',
   SEND_ORDERS = 'Send Orders',
@@ -56,6 +59,7 @@ export enum ChatActionType {
   CREATE_INVOICE_ACTION = 'Upload Invoice Action',
   VIEW_ORDER = 'View Order',
   VIEW_PAYMENT = 'View Payment',
+  VIEW_ACTIVITIES = 'View Activities',
   DETAILS = 'Details',
   SUMMARY = 'Summary',
   DOWNLOAD_INVOICE = 'Download Invoice',
@@ -67,6 +71,7 @@ export enum ChatActionType {
   SEND_TEMPLATE = 'Send Template',
   SEND_CAMPAIGNS = 'Send Campaigns',
   VIEW_ISSUE_THREAD = 'View Issue Thread',
+  VIEW_DISPATCH_NOTE = 'View Dispatch Note',
   NONE = 'None',
 }
 

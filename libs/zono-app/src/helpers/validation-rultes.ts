@@ -95,3 +95,29 @@ export const amountValidate: ValidationRule = (
     return { success: true };
   }
 };
+
+export const nameLenValidation: ValidationRule = (
+  value: string,
+  error = 'Name must have at least 3 letters'
+): ValidationResult => {
+  if (value && value.length >= 3) return { success: true };
+  return { success: false, error };
+};
+
+export const dateValidation: ValidationRule = (
+  value: string,
+  error = 'Date must be in the format DD/MM/YYYY'
+): ValidationResult => {
+  const datePattern = /^(0[1-9]|[12][0-9]|3[01])\/(0[1-9]|1[0-2])\/\d{4}$/;
+
+  if (datePattern.test(value)) return { success: true };
+  return { success: false, error };
+};
+
+export const pinCodeValidation: ValidationRule = (
+  value: string,
+  error = 'Pin code must have 6 number'
+): ValidationResult => {
+  if (value && value.length >= 6) return { success: true };
+  return { success: false, error };
+};

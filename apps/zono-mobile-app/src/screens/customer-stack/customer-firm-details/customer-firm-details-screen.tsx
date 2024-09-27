@@ -31,6 +31,8 @@ import {
   updateSelectedCfaWithDivisions,
   updateShowDivisionIdsData,
   updateShowLoaderState,
+  getCurrentChannel,
+  store,
 } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
 import { isEmpty, isNull, isUndefined } from 'lodash';
@@ -48,19 +50,44 @@ export const CustomerFirmDetailsScreen: React.FC<
   const headerTransparentOnScroll = new RNAnimated.Value(0);
   const customerCFAsSelectionModalRef = React.useRef<BottomSheetModal>(null);
 
+  const isUserAllowedToEditCustomer = useGetIsUserPermitted(['customer_write']);
+  //@ts-ignore
+  const initialPage = route?.params?.initialPage || 0;
+
+  const firmList = [
+    { key: 'first', title: Strings.DETAILS },
+    { key: 'second', title: Strings.ADDRESS },
+    { key: 'third', title: Strings.CFA_DIVISION },
+  ];
+
+  const isValidPhone = (str: string) => {
+    return /^\d{13}$/.test(str);
+  };
+
+  const isValidData = (str: string) => {
+    const datePattern = /^(0[1-9]|[12][0-9]|3[01])\/(0[1-9]|1[0-2])\/\d{4}$/;
+    return datePattern.test(str);
+  };
+
+  const setErrorMessage = (key: string, msg: string) => {
+    dispatch(updateErrorMessage({ key, msg }));
+    return false;
+  };
+
+  const channel = getCurrentChannel(store.getState());
   const workspaceId = useAppSelector(getWorkspaceId);
   const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
+  const { customerId } = channel || {};
+
   const [createCustomerAPI, createCustomerAPIResponse] =
     useCreateCustomerMutation();
   const [getCustomerDetails] = useLazySearchCustomerQuery();
   const [divisionsAPI] = useLazyGetDivisionsQuery();
 
-  const isUserAllowedToEditCustomer = useGetIsUserPermitted(['customer_write']);
-  //@ts-ignore
-  const initialPage = route?.params?.initialPage || 0;
   const { cfa = [] } = getSellerCustomer ?? {};
 
   useEffect(() => {
+    getCustomerDetailsApi();
     divisionsAPI({
       workspaceId,
     });
@@ -79,22 +106,18 @@ export const CustomerFirmDetailsScreen: React.FC<
     }
   }, [cfa]);
 
-  const firmList = [
-    { key: 'first', title: Strings.DETAILS },
-    { key: 'second', title: Strings.ADDRESS },
-    { key: 'third', title: Strings.CFA_DIVISION },
-  ];
-
-  const isValidCode = (str: string) => {
-    return /^[A-Z0-9]+$/.test(str);
-  };
-  const isValidPhone = (str: string) => {
-    return /^\d{13}$/.test(str);
-  };
-
-  const setErrorMessage = (key: string, msg: string) => {
-    dispatch(updateErrorMessage({ key, msg }));
-    return false;
+  const getCustomerDetailsApi = () => {
+    getCustomerDetails({
+      workspaceId: workspaceId,
+      inviteId: String(customerId),
+      includeInactive: true,
+      includeCFA: true,
+    })
+      .unwrap()
+      .then((data) => {
+        dispatch(updateShowLoaderState({ resetAll: true }));
+        dispatch(updateSellerCustomerDetails(data));
+      });
   };
 
   useEffect(() => {
@@ -107,17 +130,7 @@ export const CustomerFirmDetailsScreen: React.FC<
           type: ErrorVariants.SUCCESS,
         })
       );
-      getCustomerDetails({
-        workspaceId: workspaceId,
-        inviteId: String(getSellerCustomer?.inviteId),
-        includeInactive: true,
-        includeCFA: true,
-      })
-        .unwrap()
-        .then((data) => {
-          dispatch(updateShowLoaderState({ resetAll: true }));
-          dispatch(updateSellerCustomerDetails(data));
-        });
+      getCustomerDetailsApi();
     } else if (createCustomerAPIResponse.isError) {
       dispatch(updateShowLoaderState({ resetAll: true }));
       dispatch(
@@ -136,7 +149,7 @@ export const CustomerFirmDetailsScreen: React.FC<
     (section: 'details' | 'address' | 'savecfa' | 'removecfa', data: any) => {
       const handleValue = (value: string) => (value === 'N.A.' ? '' : value);
       const AvailableCfaData =
-        getSellerCustomer?.cfa?.map((cfaData) => ({
+        getSellerCustomer?.cfa?.map((cfaData: { cfaCode: any; divisions: any[]; }) => ({
           cfaCode: cfaData?.cfaCode,
           divisionCodes: cfaData?.divisions?.map((division) => ({
             code: division?.code,
@@ -253,6 +266,8 @@ export const CustomerFirmDetailsScreen: React.FC<
           workspaceId: workspaceId,
           body: newCustomer,
         });
+      } else {
+        dispatch(updateShowLoaderState({ resetAll: true }));
       }
     },
     [createCustomerAPI, getSellerCustomer, workspaceId]
@@ -274,11 +289,6 @@ export const CustomerFirmDetailsScreen: React.FC<
         Strings.CUSTOMER_DETAILCODE,
         FirmDetailsFieldErrors.CUSTOMER_CODE
       );
-    } else if (!isValidCode(newCustomer.customerDetails.distributorCode)) {
-      return setErrorMessage(
-        Strings.CUSTOMER_DETAILCODE,
-        FirmDetailsFieldErrors.CUSTOMER_INVALID_CODE
-      );
     } else if (isEmpty(newCustomer.phone)) {
       return setErrorMessage(
         Strings.COMPANY_PHONE1,
@@ -290,12 +300,12 @@ export const CustomerFirmDetailsScreen: React.FC<
         FirmDetailsFieldErrors.PHONE_INVALID
       );
     } else if (
-      !isEmpty(newCustomer.customerDetails.postalCode) &&
-      newCustomer.customerDetails.postalCode.length < 6
+      !isEmpty(newCustomer.customerDetails.dlExpiry) &&
+      !isValidData(newCustomer?.customerDetails?.dlExpiry as string)
     ) {
       return setErrorMessage(
-        Strings.POST_CODE,
-        FirmDetailsFieldErrors.POST_INVALID
+        Strings.DLEXPIRY,
+        FirmDetailsFieldErrors.DATE_INVALID
       );
     } else {
       return true;

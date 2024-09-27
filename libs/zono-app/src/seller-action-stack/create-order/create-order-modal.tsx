@@ -154,14 +154,14 @@ export const CreateOrderModal = React.forwardRef(
       try {
         dispatch(
           updateSelectedPrincipal({
-            customerName: '',
+            customerName: channel?.customerName,
             id: channel.id,
             inviteId: channel.customerId,
             principalWorkspaceId: channel.sellerWorkspaceId,
-            spaceName: '',
+            spaceName: channel?.companyName,
             workspaceId: channel.workspaceId,
-            profilePic: '',
-            customerCode: '',
+            profilePic: channel?.customerInfo?.profilePic,
+            customerCode: channel?.customerInfo?.customerCode,
           })
         );
         onModalClose();
@@ -284,7 +284,7 @@ export const CreateOrderModal = React.forwardRef(
             { backgroundColor: colors['lightTheme'].background },
           ]}
         >
-          <View style={[globalStyles.pH16, globalStyles.mB16]}>
+          <View style={[globalStyles.pH12, globalStyles.mB16]}>
             <TouchableOpacity onPress={onClose}>
               <Text
                 style={[

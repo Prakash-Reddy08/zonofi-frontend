@@ -12,6 +12,10 @@ export const commsDetailsTeamMembersConfig: Record<
   city: { name: 'City' },
   state: { name: 'State' },
   role: { name: 'Role In Channel', isComponent: true },
+  roleInThread: {
+    name: 'Assign',
+    isComponent: true,
+  },
   // mobile: { name: 'Mobile' },
   // status: { name: 'Status' },
   action: { name: '' },

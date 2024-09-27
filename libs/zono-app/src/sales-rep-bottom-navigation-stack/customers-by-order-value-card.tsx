@@ -143,19 +143,31 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
   }, [isRefetch]);
 
   const getTreeChart = () => {
+    const MAX_CUSTOMERS = 10;
+    const MAX_COLUMNS = 5;
     const customerDataa = customerData.data ?? [];
     const treeData = [];
-    let i = 0;
-    let j = 1;
+    let customerIndex = 0;
 
-    while (i < customerDataa.length || j < 5) {
-      const tempArray = [];
-      const tempIndex = j + i;
-      for (; i < Math.min(tempIndex, customerDataa.length); i++) {
-        tempArray.push(customerDataa[i]);
+    for (let column = 1; column < MAX_COLUMNS; column++) {
+      const cardData = [];
+      const tempIndex = column + customerIndex;
+      for (
+        ;
+        customerIndex < Math.min(tempIndex, MAX_CUSTOMERS);
+        customerIndex++
+      ) {
+        if (customerIndex < customerDataa.length) {
+          cardData.push(customerDataa[customerIndex]);
+        } else {
+          cardData.push({
+            customerName: '',
+            orderPlacedCount: '',
+            purchasedValue: '-1',
+          });
+        }
       }
-      treeData.push(tempArray);
-      j++;
+      treeData.push(cardData);
     }
 
     const parentHeight = ACTUAL_HEIGHT * 0.12;
@@ -179,10 +191,10 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
           >
             {treeData.map((item, treeIndex) => (
               <View style={[globalStyles.flex1, globalStyles.gap2]}>
-                {item.map((data: { purchasedValue: any }, index: number) => (
+                {item.map((data: { purchasedValue: string }, index: number) => (
                   <View
                     style={[
-                      globalStyles.pH16,
+                      globalStyles.pH12,
                       globalStyles.pV2,
                       globalStyles.borderRd4,
                       globalStyles.alignItemsCenter,
@@ -190,10 +202,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
                       globalStyles.flex1,
                       {
                         backgroundColor:
-                          chartType === 'top'
-                            ? tableChips[treeIndex + index].backGroundColor
-                            : tableBottomChips[treeIndex + index]
-                                .backGroundColor,
+                          tableChips[treeIndex + index].backGroundColor,
                         maxHeight: parentHeight / (treeIndex + 1),
                       },
                     ]}
@@ -209,9 +218,10 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
                         },
                       ]}
                     >
-                      {getCalculatedAmount(
-                        String(Number(data?.purchasedValue) / 100)
-                      )}
+                      {Number(data?.purchasedValue) > 0 &&
+                        getCalculatedAmount(
+                          String(Number(data?.purchasedValue) / 100)
+                        )}
                     </Text>
                   </View>
                 ))}
@@ -249,11 +259,9 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
         />
       </View>
       {chartType === 'top' &&
-        (customerData.isLoading ||
-          customerData.isError ||
-          (customerData.isSuccess &&
-            customerData.data?.length > 0 &&
-            getTreeChart()))}
+        customerData.isSuccess &&
+        customerData.data?.length > 0 &&
+        getTreeChart()}
       <View>
         <View
           style={[chartType === 'top' ? globalStyles.mT30 : globalStyles.mT10]}
@@ -356,7 +364,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
                   <View style={[styles.purchase]}>
                     <View
                       style={[
-                        globalStyles.pH16,
+                        globalStyles.pH12,
                         globalStyles.pV2,
                         globalStyles.borderRd4,
                         globalStyles.alignItemsCenter,

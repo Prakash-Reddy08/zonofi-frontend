@@ -40,6 +40,7 @@ import {
   valueRequired,
   TeamMemberComponent,
   ErrorVariants,
+  nameLenValidation,
 } from '@zonofi/zono-app';
 import { isEmpty } from 'lodash';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
@@ -113,13 +114,13 @@ export const AddCustomerModal = forwardRef(
           key: 'firmName',
           label: `${Strings.FIRM_NAME} *`,
           keyboardType: InputKeyboardType.TEXT,
-          validationRules: [valueRequired],
+          validationRules: [valueRequired, nameLenValidation],
         },
         {
           key: 'contactName',
           label: `${Strings.CUSTOMER_NAME} *`,
           keyboardType: InputKeyboardType.TEXT,
-          validationRules: [valueRequired],
+          validationRules: [valueRequired, nameLenValidation],
         },
         {
           key: 'mobile',

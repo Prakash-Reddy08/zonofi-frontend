@@ -58,7 +58,12 @@ export const FeedsScreen: React.FC<QuickLinksStackNavProps<'FeedsScreen'>> = ({
   };
 
   return (
-    <View style={[globalStyles.flex1]}>
+    <View
+      style={[
+        globalStyles.flex1,
+        { backgroundColor: colors['lightTheme'].cloudedPearl },
+      ]}
+    >
       <TopHeader
         headerText={Strings.FEEDS}
         onMarkAsReadClick={onMarkAsReadClick}
@@ -78,18 +83,19 @@ export const FeedsScreen: React.FC<QuickLinksStackNavProps<'FeedsScreen'>> = ({
             return (
               <Text
                 style={[
-                  globalStyles.ttHovesMedium14,
-                  globalStyles.mH16,
-                  globalStyles.alignSelfFlexStart,
-                  globalStyles.pH10,
-                  globalStyles.borderRd12,
+                  globalStyles.ttHovesDemiBold10,
+                  globalStyles.pH16,
+                  globalStyles.letterSpaceOneAndtwoTenth,
                   {
-                    color: colors['lightTheme'].grey,
-                    backgroundColor: colors['lightTheme'].white,
+                    color: colors['lightTheme'].secondaryBlack,
                   },
                 ]}
               >
-                {item}
+                {moment(item, 'D MMMM YYYY').isSame(moment(), 'day')
+                  ? `TODAY - ${moment(item, 'D MMMM YYYY')
+                      .format('Do MMM')
+                      .toUpperCase()}`
+                  : moment(item, 'D MMMM YYYY').format('Do MMM').toUpperCase()}
               </Text>
             );
           }
@@ -111,6 +117,7 @@ export const FeedsScreen: React.FC<QuickLinksStackNavProps<'FeedsScreen'>> = ({
         extraData={notifications}
         stickyHeaderIndices={dateIndices}
         ListEmptyComponent={<ActivityIndicator size={'large'} />}
+        showsVerticalScrollIndicator={false}
       />
     </View>
   );

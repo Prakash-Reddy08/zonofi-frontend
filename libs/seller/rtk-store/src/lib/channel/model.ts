@@ -1,18 +1,20 @@
 import { MessagePayload } from '@zonofi/common';
 import { CustomerData } from '../customers';
 import { OrderImportSourceEnum } from '../helpers';
+import { IssueRole } from '../thread';
 
 export interface AddChannelMemberRequest {
   userId: string;
   workspaceId: string;
   channelId: string;
   customerIds?: string[];
-  members?: { id: string; role: string }[];
+  members?: { id: string; role?: string; issueRole?: IssueRole }[];
   inviteId: string | undefined;
   sellerWorkspaceId: string;
   employeeName?: string;
   numOfMember?: number;
   showToast?: boolean;
+  isIssueRoleChange?: boolean;
 }
 
 export interface RemoveChannelMemberRequest {
@@ -51,7 +53,7 @@ export interface Channel {
   ownerId: null;
   appId: string;
   type: string;
-  customerId: null;
+  customerId?: string;
   folderId: string;
   emojiId: string;
   channelMembers?: ChannelMembers;
@@ -157,6 +159,13 @@ export enum Enquiry {
   paymentEnquiry = 'Payment Enquiry',
 }
 
+export enum IssueTransactionType {
+  DISPATCH = 'dispatch',
+  ORDER = 'order',
+  INVOICE = 'invoice',
+  PAYMENT = 'payment',
+}
+
 export interface ChannelDetails {
   id: string;
   createdAt: string;
@@ -174,9 +183,12 @@ export interface ChannelDetails {
   channelType: string;
   channelSubType?: string;
   customerId?: string;
+  customerName?: string;
+  companyName?: string;
+  transactionType?: IssueTransactionType;
   channelRole?: string;
   workspaceId: string;
-  folderId?: string | null;
+  folderId?: string;
   role?: ChannelMemberRole;
   customers?: ChannelCustomer[];
   teamMembers?: ChannelTeamMember[];
@@ -186,18 +198,36 @@ export interface ChannelDetails {
   latestTransactionMessage?: string;
   type: string;
   isActive: boolean;
-  hasLatestOrder?: boolean;
-  action?: string;
-  hasLatestPayment?: boolean;
-  hasPriceListEnquiry?: boolean;
   latestWaMessageTimeToken?: string;
   status?: boolean;
   sellerWorkspaceId?: string;
-  unreadCount?: number;
+  action?: string;
+  unreadCount: number;
   isLockedCustomer?: boolean;
   customerInfo?: CustomerData;
   customerIsLoading?: boolean;
   totalMessageCount?: number;
+  issueStatus?: string;
+  phoneNumber?: string;
+  hasLatestOrder?: boolean;
+  orderAction?: string;
+  invoiceAction?: string;
+  hasLatestInvoice?: boolean;
+  hasPriceListEnquiry?: boolean;
+  priceListAction?: string;
+  hasLatestPayment?: boolean;
+  paymentAction?: string;
+  hasLatestCampaign?: boolean;
+  campaignAction?: string;
+  hasLatestDispatch?: boolean;
+  dispatchAction?: string;
+  threadTags?: ThreadTagListItem[];
+}
+
+export interface ThreadTagListItem {
+  text: string;
+  color: string;
+  backgroundColor: string;
 }
 
 export interface CustomerTeam {
@@ -243,6 +273,7 @@ export interface ChannelTeamMember {
   role?: 'MEMBER' | 'ADMIN' | 'CUSTOMERADMIN' | any;
   userId?: string;
   phone?: string;
+  issueRole?: IssueRole;
   companyName?: string;
 }
 
@@ -429,7 +460,9 @@ export interface SendCampaignRequest {
 
 export interface SendCampaignResponse {}
 
-export interface PublishToBotRes {
+export type PublishToBotRes = string | OrderIntentResponse | void;
+
+export interface OrderIntentResponse {
   isParsed: boolean;
   poNumber: string;
   parsedFileName: any;
