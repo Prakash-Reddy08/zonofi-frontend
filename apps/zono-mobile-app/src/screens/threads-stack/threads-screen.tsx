@@ -13,8 +13,17 @@ import {
   useGetHeaderText,
 } from '@zonofi/zono-app';
 import { DrawerActions } from '@react-navigation/native';
-import React from 'react';
-import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
+import React, { useEffect } from 'react';
+import {
+  addListInputItems,
+  dispatch,
+  getCustomerThreads,
+  getIssueThreads,
+  ListInputItemOptions,
+  useAppSelector,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-rtk-store';
+import { camelCase, isUndefined, uniq } from 'lodash';
 
 export const ThreadsScreen: React.FC<
   ZonoDistributorBottomNavigationStackNavProps<'ThreadsScreen'>
@@ -23,6 +32,9 @@ export const ThreadsScreen: React.FC<
   const { subHeaderText } = useGetHeaderText();
   const loggedInUser = useGetLoggedInUserType();
   const isDistributor = loggedInUser === InviteUserType.DISTRIBUTOR;
+  const [selectedTab, setSelectedTab] = React.useState(0);
+  const customerThreads = Object.values(useAppSelector(getCustomerThreads));
+  const issueThreads = Object.values(useAppSelector(getIssueThreads));
 
   const showFilter = React.useCallback(() => {
     ref.current?.onShowFilterModal();
@@ -39,6 +51,39 @@ export const ThreadsScreen: React.FC<
       screen: ZONOAPPROUTES.CLOSED_THREAD_SCREEN,
     });
   };
+
+  useEffect(() => {
+    const avaiableActions = uniq(
+      customerThreads.filter((x) => !isUndefined(x.action)).map((x) => x.action)
+    );
+    dispatch(
+      addListInputItems({
+        key: ListInputItemOptions.threadActionsTags,
+        inputItems: avaiableActions.map((x) => ({
+          id: camelCase(x),
+          value: x as string,
+          selected: false,
+          eitherOr: true,
+        })),
+      })
+    );
+    const avaiableTransactions = uniq(
+      issueThreads
+        .filter((x) => !isUndefined(x.transactionType))
+        .map((x) => x.transactionType)
+    );
+    dispatch(
+      addListInputItems({
+        key: ListInputItemOptions.issueTransactionType,
+        inputItems: avaiableTransactions.map((x) => ({
+          id: camelCase(x),
+          value: x as string,
+          selected: false,
+          eitherOr: true,
+        })),
+      })
+    );
+  }, []);
 
   return (
     <>
@@ -66,12 +111,17 @@ export const ThreadsScreen: React.FC<
           onSearchClick={handleSearchModalPress}
           onFilterClick={showFilter}
         />
-        <ThreadsView onNavigateClosedThreads={onNavigateClosedThreads} />
+        <ThreadsView
+          onNavigateClosedThreads={onNavigateClosedThreads}
+          selectedTab={selectedTab}
+          setSelectedTab={setSelectedTab}
+        />
       </View>
       <ThreadsModalGroup
         ref={ref}
         isSales={!isDistributor}
         navigation={navigation}
+        selectedTab={selectedTab}
       />
     </>
   );
