@@ -289,7 +289,7 @@ export interface SalesLeaderboardRequest {
 }
 
 export interface SalesLeaderBoardResponse {
-  leaderboard: SalesLeaderboard[];
+  data: SalesLeaderboardReport[];
   teamMember: TeamMember;
 }
 
