@@ -414,6 +414,7 @@ export type QuickLinksStackParamList = {
   HomeScreen: undefined;
   FeedsScreen: undefined;
   SalesLeaderboardScreen: undefined;
+  PaymentScreen: undefined;
 };
 
 /**

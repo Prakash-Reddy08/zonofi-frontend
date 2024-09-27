@@ -766,7 +766,7 @@
   "ADD_USER_SUCCESS_TEXT": "User added successfully!",
   "CLOSED_THREAD": "You have closed this thread. If you have any query on this topic, please feel free to reopen again.",
   "THREAD_DETAILS": "Thread Details",
-  "ISSUE_DETAILS":"Issue details",
+  "ISSUE_DETAILS": "Issue details",
   "TEAM_MEMBERS": "Team Members",
   "SEE_ALL": "See All",
   "NO_IMAGE_FOUND": "No Image Found",
@@ -974,5 +974,8 @@
   "REMOVE_FROM_ISSUE": "Remove from Issue",
   "ASSIGNEE": "Assignee",
   "NO_THREADS_FOUND": "No Thread Found!",
-  "BACK_PRESS_EXIT_TEXT": "Press back again to exit ZöTok"
+  "BACK_PRESS_EXIT_TEXT": "Press back again to exit ZöTok",
+  "TOTAL_SUCCESS_PAYMENTS": "Total Succesfull Payments",
+  "TOTAL_PENDING_PAYMENTS": "Total Pending Payments",
+  "TOTAL_FAILED_PAYMENTS": "Total Failed Payments"
 }

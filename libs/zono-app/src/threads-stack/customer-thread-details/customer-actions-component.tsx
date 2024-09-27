@@ -41,7 +41,13 @@ export const CustomerActionsComponent: React.FC = () => {
     });
   };
 
-  const onPaymentPress = () => {};
+  const onPaymentPress = () => {
+    onUpdateSelectedPrincipal();
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      screen: ZONOAPPROUTES.PAYMENT_SCREEN,
+    });
+  };
 
   const onLedgerPress = () => {
     onUpdateSelectedPrincipal();
