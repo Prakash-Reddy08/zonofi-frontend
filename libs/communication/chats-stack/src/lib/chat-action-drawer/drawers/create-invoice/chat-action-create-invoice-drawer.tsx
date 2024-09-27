@@ -314,7 +314,6 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
     setErrorInput('');
     setInvoiceDetails({
       ...invoiceDetails,
-      orderNumbers: [],
       invoiceNumber: '',
       invoiceAmount: '',
       invoiceDate: new Date()?.toISOString(),
@@ -328,7 +327,6 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
     setDispatchNoteData(dispatchNoteInitialState);
     setInvoiceDetails({
       ...invoiceDetails,
-      orderNumbers: [],
       invoiceNumber: '',
       invoiceAmount: '',
       invoiceDate: new Date()?.toISOString(),
