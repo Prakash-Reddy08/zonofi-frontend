@@ -972,3 +972,23 @@ export interface SupplyTrackerReportFilterResponse {
     cfaName: string;
   }[];
 }
+
+export interface OrderDetailsReportFilterResponse {
+  fulfillments: {
+    cfaId: string;
+    cfaName: string;
+  }[];
+  customers: {
+    inviteId: string;
+    customerName: string;
+  }[];
+}
+
+export interface OrderDetailsReportFilterRequest {
+  body: {
+    startDate: string;
+    endDate: string;
+    sellerWorkspaceId: string;
+  };
+  filterScreen: SiftScreenEnum;
+}
