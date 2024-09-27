@@ -20,11 +20,12 @@ import { isEmpty, isNull } from 'lodash';
 interface ThreadsModalGroupProps {
   isSales: boolean;
   navigation: any;
+  selectedTab: number;
 }
 
 export const ThreadsModalGroup = forwardRef(
   (props: ThreadsModalGroupProps, ref: Ref<ThreadScreenModalRef>) => {
-    const { isSales, navigation } = props;
+    const { isSales, navigation, selectedTab } = props;
 
     const feedsModalRef = React.useRef<BottomSheetModal>(null);
     const filterRef = React.useRef<BottomSheetModal>(null);
@@ -88,12 +89,12 @@ export const ThreadsModalGroup = forwardRef(
       onShowFilterModal: () => filterRef?.current?.present(),
     }));
 
-    const listInputItemOptions = isSales
-      ? [ListInputItemOptions.threadActionsTags]
-      : [
-          ListInputItemOptions.threadActionsTags,
-          ListInputItemOptions.principal,
-        ];
+    const listInputItemOptions =
+      selectedTab === 0
+        ? [ListInputItemOptions.threadActionsTags]
+        : selectedTab === 1
+        ? [ListInputItemOptions.issueTransactionType]
+        : [];
 
     return (
       <>
@@ -106,10 +107,6 @@ export const ThreadsModalGroup = forwardRef(
           ref={filterRef}
           booleanInputItemOptions={[BooleanInputItemOptions.UnreadMessages]}
           listInputItemOptions={listInputItemOptions}
-          // searchListInputItemOptions={
-          //   isSales ? [ListInputItemOptions.customers] : []
-          // }
-          // onSearch={onSearchFilter}
         />
       </>
     );

@@ -223,7 +223,7 @@ export const AdditionalSettingsModal: React.FC<
               setNotes(e.target.value);
             }}
             style={{
-              minWidth:'893px',
+              minWidth:'97%',
               maxHeight:'200px',
               width: '100%',
               padding: '12px 17px 9px 12px',
