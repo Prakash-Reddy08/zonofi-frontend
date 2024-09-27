@@ -1,4 +1,6 @@
-import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
+import {
+  LoggedInUserType,
+} from '@zonofi/seller-rtk-store';
 import { Avatar } from '../common';
 import { Strings } from '../constants';
 import { colors } from '../styles';
@@ -21,6 +23,7 @@ interface GenerateCustomerMemeberDetailsProps {
   teamMemberList: CustomerMemeberDetail[];
   companyTeamMembersList: CustomerMemeberDetail[];
   onInviteMembers: () => void;
+  loggedInUserType: LoggedInUserType;
 }
 
 export const generateCustomerMemeberDetails = ({
@@ -31,10 +34,10 @@ export const generateCustomerMemeberDetails = ({
   teamMemberList,
   companyTeamMembersList,
   onInviteMembers,
+  loggedInUserType,
 }: GenerateCustomerMemeberDetailsProps) => {
   let contactDetails = [];
 
-  const loggedInUserType = useGetLoggedInUserType();
   const isPrincipalOrIsCfa =
     loggedInUserType === InviteUserType.PRINCIPAL ||
     loggedInUserType === InviteUserType.CFA_LOWER;
@@ -53,10 +56,10 @@ export const generateCustomerMemeberDetails = ({
               backgroundColor: colors['lightTheme'].cerulean,
             }}
             icon="plus"
-            iconColor={colors['lightTheme'].textFour}
+            iconColor={colors['lightTheme'].brandiesBlue}
           />
         ),
-        textColor: colors['lightTheme'].textFour,
+        textColor: colors['lightTheme'].brandiesBlue,
         descText: Strings.ADD_MEMBERS,
         showRightIcon: false,
         onPress: onAddMembers,
