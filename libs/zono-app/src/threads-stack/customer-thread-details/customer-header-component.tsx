@@ -26,14 +26,13 @@ export const CustomerHeaderComponent: React.FC = () => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
-  const { channel, workSpaceId, selectedPrincipalAccount, loggedInUserType } =
+  const { channel, workSpaceId, selectedPrincipalAccount } =
     useChannelDetails();
 
   const {
     sellerWorkspaceId: sId,
     customerId,
     customerName,
-    phoneNumber,
     customerInfo,
   } = channel || {};
 
@@ -58,7 +57,7 @@ export const CustomerHeaderComponent: React.FC = () => {
     endDate: new Date(moment().format('YYYY-MM-DD')),
   };
 
-  const address = JSON.parse(customerInfo?.physicalAddress);
+  const address = JSON.parse(customerInfo?.physicalAddress || '{}');
 
   const FetchLastOrdersValueApi = async () => {
     await fetchLastOrdersValue({
@@ -173,7 +172,7 @@ export const CustomerHeaderComponent: React.FC = () => {
   };
 
   const onCallPress = () => {
-    Linking.openURL(`tel:${`+91 ${phoneNumber.slice(3)}` || ''}`);
+    Linking.openURL(`tel:${`+91 ${customerInfo?.phone?.slice(3)}` || ''}`);
   };
 
   const customerInfoArray = [
@@ -272,7 +271,7 @@ export const CustomerHeaderComponent: React.FC = () => {
                 { color: colors['lightTheme'].black },
               ]}
             >
-              {`+91 ${phoneNumber.slice(3)}`}{' '}
+              {`+91 ${customerInfo?.phone?.slice(3) ?? ''}`}{' '}
               {address?.address1 || address?.address2
                 ? `${Strings.DOT_SEPERATOR_M} ${formatAddress(address)}`
                 : ''}
