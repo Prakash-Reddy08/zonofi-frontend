@@ -198,9 +198,9 @@ export default function SearchAndAddProductsDrawerTable(
           ),
           isHyperLink: false,
         },
-        newPrice: getString(
-          getFormattedAmount(item?.productVariants[0]?.price)
-        ),
+        newPrice: item?.productVariants[0]?.price != null
+        ? getString(getFormattedAmount(Math.floor(item?.productVariants[0].price / 100)))
+        : '' 
       })) || []
     );
 
