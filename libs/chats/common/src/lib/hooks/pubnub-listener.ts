@@ -5,7 +5,7 @@ import {
   ChannelTypeEnum,
   dispatch,
   getAllChannelsAndThreads,
-  getAllMessages,
+  getChannelMessages,
   getCurrentChannelId,
   getUnreadMesssageCount,
   removeChannel,
@@ -16,7 +16,7 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { camelCase, cloneDeep, isString, set as setDeep } from 'lodash';
+import { cloneDeep, isString, set as setDeep } from 'lodash';
 import {
   BaseObjectsEvent,
   MessageActionEvent,
@@ -36,7 +36,6 @@ import { useSetMessageStatus } from './set-message-status';
 export const usePubnubListener = () => {
   const pubnub = usePubNub();
   const allChannnels = getAllChannelsAndThreads(store.getState());
-  const messages = useAppSelector(getAllMessages);
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
   const loggedInUserType = useGetLoggedInUserType();
   const currentChannel = useAppSelector(getCurrentChannelId);
@@ -165,8 +164,10 @@ export const usePubnubListener = () => {
         const { channel, event } = action;
         const { type, value, actionTimetoken, messageTimetoken, uuid } =
           action.data;
-        const messagesClone = cloneDeep(messages);
-        const message = messagesClone[channel]?.find(
+        const channelMessagesSelector = getChannelMessages(channel);
+        const channelMessages = channelMessagesSelector(store.getState());
+        const messagesClone = cloneDeep(channelMessages);
+        const message = messagesClone?.find(
           (m) => m.timetoken === messageTimetoken
         );
         const actions = message?.actions?.[type]?.[value] || [];
@@ -198,7 +199,7 @@ export const usePubnubListener = () => {
         console.error(e);
       }
     },
-    [messages, unReadMessagesCount]
+    [unReadMessagesCount]
   );
 
   const handleSignalEvent = useCallback((signal: SignalEvent) => {}, []);

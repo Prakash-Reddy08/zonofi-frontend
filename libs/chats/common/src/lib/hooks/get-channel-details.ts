@@ -75,17 +75,17 @@ export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
       const isLockedCustomer = customer?.isActive === 0;
       const currentChannel = allChannels?.[channelId];
 
-      if (currentChannel?.customerId === customer?.id)
-{
-      dispatch(
-        upsertChannel({
-          [channelId]: {
-            isLockedCustomer,
-            customerInfo: customer,
-          },
-        })
-      );
-}    }
+      if (currentChannel?.customerId === customer?.id) {
+        dispatch(
+          upsertChannel({
+            [channelId]: {
+              isLockedCustomer,
+              customerInfo: customer,
+            },
+          })
+        );
+      }
+    }
     dispatch(
       upsertChannel({
         [channelId]: {

@@ -188,7 +188,7 @@ export interface ChannelDetails {
   transactionType?: IssueTransactionType;
   channelRole?: string;
   workspaceId: string;
-  folderId?: string | null;
+  folderId?: string;
   role?: ChannelMemberRole;
   customers?: ChannelCustomer[];
   teamMembers?: ChannelTeamMember[];

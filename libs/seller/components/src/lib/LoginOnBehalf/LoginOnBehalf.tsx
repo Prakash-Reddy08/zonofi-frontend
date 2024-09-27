@@ -24,9 +24,7 @@ const isWebPlatform = isWeb();
 const MOBILE_DIGITS = 10;
 
 const LoginOnBehalf = () => {
-  const channelId = useAppSelector(getWorkspace).channels.find(
-    (x) => x.isDefault
-  )?.id;
+  const channelId = '';
   const [onLoginOnBehalf, response] = useLoginOnBehalfMutation();
   const [phone, setPhone] = useState('');
   const [phoneCountryCode, setPhoneCountryCode] = useState('91');

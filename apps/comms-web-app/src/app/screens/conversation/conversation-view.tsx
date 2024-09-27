@@ -12,7 +12,6 @@ import {
   MultiToastType,
   updateActionToastData,
   dispatch,
-  getUnreadMesssageCount,
   updateUnreadMessageCount,
   updateSelectedMessage,
   useGetLoggedInUserType,
@@ -26,6 +25,7 @@ import {
   updateChatActionDrawer,
   getChatActionDrawer,
   IssueStatus,
+  getChannelUnreadMesssageCount,
 } from '@zonofi/seller-rtk-store';
 import { Conversation } from '@zonofi/chats-web';
 import {
@@ -101,8 +101,9 @@ export const ConversationView: React.FC<ConversationProps> = ({
   const { action, envelope } = useAppSelector(getSelectedMessage) || {};
   const { channel, timetoken, message } = envelope || {};
   const { _id: messageId, data } = message || {};
-  const unReadMessagesCount =
-    useAppSelector(getUnreadMesssageCount)?.[channel || '']?.count || 0;
+  const unReadMessagesCount = useAppSelector(
+    getChannelUnreadMesssageCount(channel)
+  );
   const loggedInUser = useGetLoggedInUserType();
   const onCloseModal = () => {
     dispatch(

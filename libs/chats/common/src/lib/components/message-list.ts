@@ -1,6 +1,6 @@
 import { MessageEnvelope, MessagePayload, MessageType } from '@zonofi/common';
 import {
-  getCurrentChannelMessages,
+  getChannelMessages,
   useAppSelector,
   getCurrentChannelPagination,
   updateMessagesByChannelId,
@@ -41,7 +41,7 @@ export const useMessageListCore = ({
   const goToBottom = useAppSelector(getIsScrollToBottom);
   const prevChannelId = usePrevious(channelId);
   const messages = useAppSelector(
-    getCurrentChannelMessages(channelId)
+    getChannelMessages(channelId)
   ) as MessageEnvelope[];
   const prevMessages = usePrevious(messages);
   const setMessages = useCallback(
