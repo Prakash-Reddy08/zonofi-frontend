@@ -1,5 +1,6 @@
 import {
   AppliedSiftFilterView,
+  AppliedSmartFilterView,
   CustomHeader,
   Toast,
 } from '@zonofi/seller-design-system';
@@ -83,7 +84,7 @@ export const OrderByCFAReportScreen: React.FC<
         <div className="order-by-cfa-report-custom-header">
           <CustomHeader
             left={[]}
-            right={['filter', 'scheduler', 'break', 'pagination']}
+            right={['filter', 'break', 'pagination']}
             pagination={{
               startRecord: isSearchShow
                 ? onEnterPagination?.startRecord
@@ -124,21 +125,14 @@ export const OrderByCFAReportScreen: React.FC<
         <AppliedSiftFilterView
           extraJSXElements={{
             left: [
-              <div
-                className="schedule-report-button"
-                onClick={() => {
-                  setSelectedSchedule(undefined);
-                  setDrawerOpen(true);
-                }}
-              >
-                <img src={SHARED_SVGS.ScheduleIcon} alt="" />
-                <div
-                  style={theme.fontConfig.semiBold}
-                  className="schedule-report-text"
-                >
-                  Schedule Report
-                </div>
-              </div>,
+              // renderCreateScheduler(),
+            ],
+          }}
+        />
+        <AppliedSmartFilterView
+          extraJSXElements={{
+            left: [
+             // renderCreateScheduler(),
             ],
           }}
         />

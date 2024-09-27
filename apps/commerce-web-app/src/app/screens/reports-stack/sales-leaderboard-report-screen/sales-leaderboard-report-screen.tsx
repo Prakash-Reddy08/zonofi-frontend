@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   AppliedSmartFilterView,
+  AppliedSiftFilterView,
   CustomHeader,
   Toast,
 } from '@zonofi/seller-design-system';
@@ -98,7 +99,7 @@ export const SalesLeaderboardReportScreen: React.FC<
         <div className="sales-leaderboard-report-custom-header">
           <CustomHeader
             left={[]}
-            right={['filter', 'scheduler', 'break', 'pagination']}
+            right={['pagination']}
             pagination={{
               startRecord: isSearchShow
                 ? onEnterPagination?.startRecord
@@ -135,23 +136,17 @@ export const SalesLeaderboardReportScreen: React.FC<
             }}
           />
         </div>
+        <AppliedSiftFilterView
+          extraJSXElements={{
+            left: [
+              // renderCreateScheduler(),
+            ],
+          }}
+        />
         <AppliedSmartFilterView
           extraJSXElements={{
             left: [
-              <div
-                className="schedule-report-button"
-                onClick={() => {
-                  setDrawerOpen(true);
-                }}
-              >
-                <img src={SHARED_SVGS.ScheduleIcon} alt="" />
-                <div
-                  style={theme.fontConfig.semiBold}
-                  className="schedule-report-text"
-                >
-                  Schedule Report
-                </div>
-              </div>,
+             // renderCreateScheduler(),
             ],
           }}
         />
