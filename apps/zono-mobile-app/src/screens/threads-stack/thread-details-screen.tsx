@@ -560,7 +560,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
         ? null
         : customerSelected?.inviteId,
       sellerWorkspaceId: sellerWorkSpaceId || sId || workSpaceId,
-      userInviteId: inviteId,
+      userInviteId: inviteId ?? '',
       teamMemberInviteId: hasValue(memberSelected)
         ? memberSelected?.inviteId
         : null,
@@ -573,10 +573,10 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
         navigation.navigate(ZONOAPPROUTES.MEMBER_INFO_SCREEN, {
           data: {
             channelId,
-            sellerWorkspaceId: sId,
+            sellerWorkspaceId: sId || workSpaceId,
             userId: userId,
             workSpaceId: workSpaceId,
-            channelRole: channelRole,
+            channelRole: channelRole ?? '',
             customerSelected: customerSelected,
             memberSelected: memberSelected,
           },
@@ -586,22 +586,19 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
       });
   };
 
-  const isLoading = changeMemberCustomerRoleResponse.isLoading;
-  const infoLoader = loading;
-  const issueRoleLoading = updateIssueRoleToMemberResponse.isLoading;
   const customerMemberActions = createBottomThreadOptions({
     loggedInUserType,
     type,
-    channelRole,
+    channelRole: channelRole ?? '',
     memberSelected,
     customerSelected,
-    isLoading,
-    infoLoader,
+    isLoading: changeMemberCustomerRoleResponse.isLoading,
+    infoLoader: loading,
     setModalNum,
     ChangeMemberRole,
     handleViewInfo,
     handleIssueThreadRole,
-    issueRoleLoading,
+    issueRoleLoading: updateIssueRoleToMemberResponse.isLoading,
   });
 
   // ----- Remove member/admin/customer(options in modal) from thread apis functionality -----
@@ -739,14 +736,14 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
           />
         )}
 
-        {isSalesOrPricipal ? (
+        {/* {isSalesOrPricipal ? (
           <ThreadDetailSection items={LeaveThreadItemObj} />
         ) : (
           (type === ChannelTypeEnum.GROUPTHREAD ||
             type === ChannelTypeEnum.ISSUETHREAD) && (
             <ThreadDetailSection items={LeaveThreadItemObj} />
           )
-        )}
+        )} */}
         <ThreadDetailsModalGroup
           ref={ref}
           memberSelected={memberSelected}
