@@ -89,8 +89,6 @@ export default function SearchAndAddProductsDrawerTable(
     newPrice: {
       name: 'Price',
       alignment: 'flex-end',
-      field: 'component',
-      isVisible: true,
     },
   };
 
