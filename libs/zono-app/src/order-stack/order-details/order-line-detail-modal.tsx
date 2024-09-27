@@ -17,6 +17,7 @@ import { getFormattedAmount } from '@zonofi/common';
 import { LineDiscountDetails } from './product-edit-card';
 import { SVGS } from '../../assets';
 import { isEmpty, uniq } from 'lodash';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface Props {
   orderLine: ComOrderDataLine;
@@ -24,7 +25,7 @@ interface Props {
 
 export const OrderLineDetailModal = React.forwardRef(
   (props: Props, ref: Ref<BottomSheetModal>) => {
-    const { orderLine } = props;
+    const { orderLine, isFromCart = false } = props;
     const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
     const {
       animatedHandleHeight,
@@ -36,6 +37,7 @@ export const OrderLineDetailModal = React.forwardRef(
       ref?.current.close();
     };
 
+    const bottomInset = useSafeAreaInsets().bottom;
     const isDiscountApplied = Boolean(orderLine?.lineDiscount?.discount);
     const isPercentDiscount =
       orderLine?.lineDiscount?.discountType === 'percent';
@@ -54,6 +56,7 @@ export const OrderLineDetailModal = React.forwardRef(
         snapPoints={animatedSnapPoints}
         handleHeight={animatedHandleHeight}
         contentHeight={animatedContentHeight}
+        bottomInset={bottomInset}
         onBackdropPress={onClose}
       >
         <BottomSheetView
