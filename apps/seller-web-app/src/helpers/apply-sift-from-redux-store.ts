@@ -8,19 +8,7 @@ import {
   updateAppliedFiltersByScreenAndValue,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-// import { routeSiftMap } from '@zonofi/seller-utilities';
-
-interface RouteSiftMap {
-  [
-    key: typeof PRINCIPAL_COMMERCE_APP_ROUTES[keyof typeof PRINCIPAL_COMMERCE_APP_ROUTES]
-  ]: SiftScreenEnum;
-}
-
-const routeSiftMap: RouteSiftMap = {
-  [PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_PERFORMACE_REPORTS]:
-    SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS,
-};
-
+import { routeSiftMap } from '@zonofi/seller-utilities';
 
 export const useApplySiftFromReduxStore = (
   location: Location,
@@ -28,11 +16,13 @@ export const useApplySiftFromReduxStore = (
 ) => {
   const currentScreenShiftKey = routeSiftMap[location.pathname];
 
-  const siftParams = {};
+  const allSiftParams = useAppSelector((state) =>
+    currentScreenShiftKey
+      ? getAppliedFiltersByScreen(currentScreenShiftKey)(state)
+      : null
+  );
 
-  //   useAppSelector(
-  //   getAppliedFiltersByScreen(currentScreenShiftKey)
-  // );
+  const siftParams = currentScreenShiftKey ? allSiftParams : null;
   const searchParams = new URLSearchParams(location.search);
   useEffect(() => {
     const isCurrentPathInSiftMap = routeSiftMap[location.pathname];
