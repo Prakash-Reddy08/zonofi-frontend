@@ -576,7 +576,7 @@ export interface OrderDetailsReportResponse {
   totalCustomers: number;
   totalOrderValue: number;
   totalOrders: number;
-  lastUpdatedAt: string;
+  updatedAt: string;
   startDate: string;
   endDate: string;
   endRecord: number;
@@ -934,7 +934,7 @@ export interface PaymentsReportResponse {
   startRecord: number;
   endRecord: number;
   totalRecords: number;
-  latestUpdatedAt: string;
+  updatedAt: string;
 }
 
 export interface PaymentReportFilterRequest {
