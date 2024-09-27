@@ -1,5 +1,5 @@
 import { SiftScreenEnum } from '../filter';
-import { OrderStatusEnum } from '../helpers';
+import { InvoiceStatusEnum, OrderStatusEnum } from '../helpers';
 
 export interface ReportsLoginResponse {
   status: boolean;
@@ -720,12 +720,12 @@ export interface InvoiceReportRequest {
   customerId?: string;
   searchKey?: string;
   filters?: {
-    customerName: string[];
-    invoiceStatus: string[];
-    orderNumber: string[];
-    dueDate: string[];
-    dispatchDate: string[];
-    paymentStatus: string[];
+    customerName?: string[];
+    invoiceStatus?: string[];
+    orderNumber?: string[];
+    dueDate?: string[];
+    dispatchDate?: string[];
+    paymentStatus?: string[];
   };
   orderBy?: {
     column: string;
@@ -800,7 +800,7 @@ export interface InviceReportFilterRequest {
 
 export interface InviceReportFilterResponse {
   customerName: string[];
-  invoiceStatus: string[];
+  invoiceStatus: InvoiceStatusEnum[];
   orderNumber: string[];
   dueDate: string[];
   dispatchDate: string[];

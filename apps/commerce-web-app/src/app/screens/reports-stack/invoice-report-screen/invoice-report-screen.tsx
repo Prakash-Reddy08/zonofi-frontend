@@ -1,11 +1,11 @@
 import React, { useContext } from 'react';
 import {
-  AppliedSmartFilterView,
+  AppliedSiftFilterView,
   CustomHeader,
   Toast,
 } from '@zonofi/seller-design-system';
 import {
-  InvoiceReport,
+  SiftScreenEnum,
   dispatch,
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
@@ -24,7 +24,6 @@ import {
   ViewScheduler,
   ReportType,
   EmptyReportScreen,
-  ReportSearchCard,
 } from '@zonofi/commerce-reports-stack';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { SuccessModal } from '@zonofi/commerce-common';
@@ -124,10 +123,11 @@ export const InvoiceReportScreen: React.FC = () => {
               onCancelSearch: () => dispatch(updateSearchKey('')),
               placeholderText: 'Search by Customer Name',
             }}
-            filter={{ listInputItemOptions: [] }}
+            filter={{}}
+            SiftScreenType={SiftScreenEnum.INVOICE_REPORTS}
           />
         </div>
-        <AppliedSmartFilterView
+        <AppliedSiftFilterView
           extraJSXElements={{
             left: [
               <div

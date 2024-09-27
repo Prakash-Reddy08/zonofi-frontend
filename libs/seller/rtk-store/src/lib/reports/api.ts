@@ -1,6 +1,7 @@
 import { ListInputItemOptions, SiftScreenEnum } from '../filter/model';
 import { addListInputItems, updateSiftByScreen } from '../filter/slice';
 import { Api } from '../api/root-api';
+import { InvoiceStatusNames } from '../helpers';
 import {
   OtifAbsoluteOrdersDetailResponse,
   OtifDetailsRequest,
@@ -565,8 +566,36 @@ export const reportsApi = Api.injectEndpoints({
         return {
           url: '/hub/reports/api/v2/recent-invoices/filter',
           method: 'POST',
-          body: arg,
+          body: arg.body,
         };
+      },
+      onQueryStarted(request, { dispatch, queryFulfilled }) {
+
+        if (request?.filterScreen as SiftScreenEnum) {
+          queryFulfilled?.then((response) => {
+            const invoiceStatusData =  response?.data?.invoiceStatus?.map((x) => (
+              {
+                statusId: x,
+                statusName: InvoiceStatusNames[x]
+              }
+            ))
+            const invoioceStatusInputItems = mapDataToInputItemsFromAppliedFilter(
+              invoiceStatusData,
+              'statusId',
+              'statusName',
+              ListInputItemOptions.invoiceStatus
+            )?.filter((x: any) => x.value);
+
+            dispatch(
+              updateSiftByScreen({
+                screen: request?.filterScreen,
+                filters: {
+                  invoiceStatus: invoioceStatusInputItems,
+                },
+              })
+            );
+          });
+        }
       },
     }),
     salesTeamCheckinReport: builder.mutation<
