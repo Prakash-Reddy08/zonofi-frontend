@@ -528,7 +528,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
   };
 
   // ----- Change  Member Issue role functionality -----
-  const handleIssueThreadRole = (type: IssueRole, id: string, role: string) => {
+  const handleIssueThreadRole = (type: IssueRole, id: string) => {
     const payload = {
       channelId: channelId,
       workspaceId: workSpaceId,
@@ -537,7 +537,6 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
       members: [
         {
           id,
-          role,
           issueRole:
             type === IssueRole.ASSIGNED
               ? IssueRole.WATCHER

@@ -1,11 +1,12 @@
 import React from 'react';
 import {
-  AppliedSmartFilterView,
+  AppliedSiftFilterView,
   CustomHeader,
   Toast,
 } from '@zonofi/seller-design-system';
 import {
   EpochScreenType,
+  SiftScreenEnum,
   dispatch,
   getEpochRangeWithScreen,
   updateSearchKey,
@@ -115,8 +116,9 @@ export const SalesTeamCheckinReportScreen: React.FC<
             }}
             onScheduleOpen={() => {
               setSelectedSchedule(undefined);
-              setViewSchedulersDrawerOpen(true);
+              setViewSchedulersDrawerOpen(true);  
             }}
+            filter={{}}
             search={{
               renderSearchCard: () => null,
               handleKeyEnter: handleKeyEnter,
@@ -126,9 +128,10 @@ export const SalesTeamCheckinReportScreen: React.FC<
               onCancelSearch: () => dispatch(updateSearchKey('')),
               placeholderText: 'Search by Sales Person Name',
             }}
+            SiftScreenType={SiftScreenEnum.SALES_TEAM_CHECKINS_REPORT}
           />
         </div>
-        <AppliedSmartFilterView
+        <AppliedSiftFilterView
           extraJSXElements={{
             left: [
               <div

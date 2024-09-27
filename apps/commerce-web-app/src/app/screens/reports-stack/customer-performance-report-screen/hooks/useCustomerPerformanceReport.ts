@@ -45,10 +45,8 @@ export const useCustomerPerformanceReport = () => {
     customerPerformanceReportEnterAPIResponse,
   ] = useTopCustomersByOrderValueMutation();
 
-  const [
-    customerPerformanceReportFilterAPI,
-    customerPerformanceReportFilterAPIResponse,
-  ] = useCustomerPerformanceReportFilterMutation();
+  const [customerPerformanceReportFilterAPI] =
+    useCustomerPerformanceReportFilterMutation();
 
   const fetchReport = (type?: string) => {
     const fetchApi =
@@ -85,7 +83,7 @@ export const useCustomerPerformanceReport = () => {
   };
 
   const getReportSearchResults = (data: CustomerByOrderValuee) => {
-    const searchCardHeaderText = `${data?.companyName}`
+    const searchCardHeaderText = `${data?.companyName}`;
     const searchCardContentText = `Total Orders: ${
       data?.totalOrders
     } | Order Value: ${getFormattedAmount(
@@ -104,12 +102,12 @@ export const useCustomerPerformanceReport = () => {
       data?.totalOutstandingAmount
         ? Number(data?.totalOutstandingAmount) / 100
         : 0
-    )}`
+    )}`;
     return {
       searchCardHeaderText,
-      searchCardContentText
-    }
-  }
+      searchCardContentText,
+    };
+  };
 
   const {
     showSearchedResults,
@@ -156,7 +154,6 @@ export const useCustomerPerformanceReport = () => {
     }
     return 0;
   };
-  
 
   const summaryData = [
     {
@@ -236,7 +233,6 @@ export const useCustomerPerformanceReport = () => {
     isEnterLoading: customerPerformanceReportEnterAPIResponse?.isLoading,
     isDataLoading: customerPerformanceReportAPIResponse?.isLoading,
   };
-
 
   const footerData = {
     isFooter: true,
@@ -351,7 +347,7 @@ export const useCustomerPerformanceReport = () => {
       },
       filterScreen: SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS,
     });
-  }, []);
+  }, [startDate, endDate]);
 
   return {
     lastUpdatedAt,
@@ -385,6 +381,6 @@ export const useCustomerPerformanceReport = () => {
     tableData,
     summaryData,
     isSearchShow,
-    getReportSearchResults
+    getReportSearchResults,
   };
 };

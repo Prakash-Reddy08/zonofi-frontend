@@ -10,19 +10,46 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { routeSiftMap } from '@zonofi/seller-utilities';
 
-
 export const useApplySiftFromReduxStore = (
   location: Location,
   navigate: NavigateFunction
 ) => {
   const currentScreenShiftKey = routeSiftMap[location.pathname];
 
-  const siftParams = useAppSelector(
-    getAppliedFiltersByScreen(currentScreenShiftKey)
+  const allSiftParams = useAppSelector((state) =>
+    currentScreenShiftKey
+      ? getAppliedFiltersByScreen(currentScreenShiftKey)(state)
+      : null
   );
+
+  const siftParams = currentScreenShiftKey ? allSiftParams : null;
   const searchParams = new URLSearchParams(location.search);
   useEffect(() => {
-    if (siftParams && typeof siftParams === 'object') {
+    const isCurrentPathInSiftMap = routeSiftMap[location.pathname];
+    if (!siftParams && isCurrentPathInSiftMap) {
+      const urlParamsObject: Record<string, string[]> = {};
+
+      for (const [key, value] of searchParams.entries()) {
+        if (urlParamsObject[key]) {
+          urlParamsObject[key].push(value);
+        } else {
+          urlParamsObject[key] = [value];
+        }
+      }
+
+      dispatch(
+        updateAppliedFiltersByScreenAndValue({
+          screen: currentScreenShiftKey,
+          value: urlParamsObject,
+        })
+      );
+    }
+
+    if (
+      siftParams &&
+      typeof siftParams === 'object' &&
+      isCurrentPathInSiftMap
+    ) {
       Object.entries(siftParams).forEach(([key, value]) => {
         if (value !== null && value !== undefined) {
           if (Array.isArray(value)) {
@@ -48,24 +75,5 @@ export const useApplySiftFromReduxStore = (
         navigate(`${location.pathname}?${newSearch}`, { replace: true });
       }
     }
-
-    if (!siftParams) {
-      const urlParamsObject: Record<string, string[]> = {};
-
-      for (const [key, value] of searchParams.entries()) {
-        if (urlParamsObject[key]) {
-          urlParamsObject[key].push(value);
-        } else {
-          urlParamsObject[key] = [value];
-        }
-      }
-
-      dispatch(
-        updateAppliedFiltersByScreenAndValue({
-          screen: currentScreenShiftKey,
-          value: urlParamsObject,
-        })
-      );
-    }
-  }, [siftParams, location.pathname, navigate]);
-};
+  }, [siftParams, location.pathname]);
+};;
