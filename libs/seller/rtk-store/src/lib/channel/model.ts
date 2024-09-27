@@ -198,10 +198,6 @@ export interface ChannelDetails {
   latestTransactionMessage?: string;
   type: string;
   isActive: boolean;
-  hasLatestOrder?: boolean;
-  action?: string;
-  hasLatestPayment?: boolean;
-  hasPriceListEnquiry?: boolean;
   latestWaMessageTimeToken?: string;
   status?: boolean;
   sellerWorkspaceId?: string;
@@ -212,6 +208,25 @@ export interface ChannelDetails {
   totalMessageCount?: number;
   issueStatus?: string;
   phoneNumber?: string;
+  hasLatestOrder?: boolean;
+  orderAction?: string;
+  invoiceAction?: string;
+  hasLatestInvoice?: boolean;
+  hasPriceListEnquiry?: boolean;
+  priceListAction?: string;
+  hasLatestPayment?: boolean;
+  paymentAction?: string;
+  hasLatestCampaign?: boolean;
+  campaignAction?: string;
+  hasLatestDispatch?: boolean;
+  dispatchAction?: string;
+  threadTags?: ThreadTagListItem[];
+}
+
+export interface ThreadTagListItem {
+  text: string;
+  color: string;
+  backgroundColor: string;
 }
 
 export interface CustomerTeam {
