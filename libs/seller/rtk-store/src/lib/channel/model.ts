@@ -201,6 +201,7 @@ export interface ChannelDetails {
   latestWaMessageTimeToken?: string;
   status?: boolean;
   sellerWorkspaceId?: string;
+  action?: string;
   unreadCount: number;
   isLockedCustomer?: boolean;
   customerInfo?: CustomerData;
