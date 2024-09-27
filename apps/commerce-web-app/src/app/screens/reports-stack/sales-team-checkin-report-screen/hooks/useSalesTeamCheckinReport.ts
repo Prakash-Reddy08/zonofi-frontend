@@ -1,4 +1,4 @@
-import { getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount, convertUTCToIST } from '@zonofi/common';
 import {
   EpochScreenType,
   SiftScreenEnum,
@@ -190,7 +190,9 @@ export const useSalesTeamCheckinReport = () => {
     },
   ];
 
-  const lastUpdatedAt = salesTeamCheckinReportResponse?.data?.updatedAt;
+  const lastUpdatedAt = salesTeamCheckinReportResponse?.data?.updatedAt
+    ? convertUTCToIST(salesTeamCheckinReportResponse?.data?.updatedAt)
+    : '';
 
   const reportId = '';
 

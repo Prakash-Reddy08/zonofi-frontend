@@ -19,6 +19,7 @@ import moment from 'moment';
 import { useContext, useEffect } from 'react';
 import { ThemeContext, renderFooterContentItem } from '@zonofi/shared';
 import _ from 'lodash';
+import { convertUTCToIST } from '@zonofi/common';
 
 export const useOrderDetailsReport = () => {
   const { theme } = useContext(ThemeContext);
@@ -223,7 +224,9 @@ export const useOrderDetailsReport = () => {
 
   const tableData = reportsData?.length > 0 ? [...reportsData, foterData] : [];
 
-  const lastUpdatedAt = orderReportResponse?.data?.lastUpdatedAt;
+  const lastUpdatedAt = orderReportResponse?.data?.lastUpdatedAt
+    ? convertUTCToIST(orderReportResponse?.data?.lastUpdatedAt)
+    : '';
 
   const reportId = '';
 

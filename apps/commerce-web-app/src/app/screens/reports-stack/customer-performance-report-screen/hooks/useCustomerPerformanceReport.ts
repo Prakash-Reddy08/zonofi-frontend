@@ -17,7 +17,7 @@ import {
 } from '@zonofi/commerce-reports-stack';
 import moment from 'moment';
 import { ThemeContext, renderFooterContentItem } from '@zonofi/shared';
-import { getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount, convertUTCToIST } from '@zonofi/common';
 import React, { useContext, useEffect } from 'react';
 
 export const useCustomerPerformanceReport = () => {
@@ -210,7 +210,9 @@ export const useCustomerPerformanceReport = () => {
     },
   ];
 
-  const lastUpdatedAt = customerPerformanceReportAPIResponse?.data?.updatedAt;
+  const lastUpdatedAt = customerPerformanceReportAPIResponse?.data?.updatedAt
+    ? convertUTCToIST(customerPerformanceReportAPIResponse?.data?.updatedAt)
+    : '';
 
   const reportId = '';
 
