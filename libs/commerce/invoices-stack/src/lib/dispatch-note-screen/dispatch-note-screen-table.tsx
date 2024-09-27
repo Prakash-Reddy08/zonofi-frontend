@@ -125,7 +125,14 @@ export const DispatchNoteTableScreen = () => {
       <div style={{ padding: '0px 16px' }}>
         <CustomHeader
           left={['heading']}
-          right={['search', 'columns', 'calendar', 'break', 'pagination']}
+          right={[
+            'search',
+            'columns',
+            'calendar',
+            'filter',
+            'break',
+            'pagination',
+          ]}
           heading={{ text: 'Dispatch Note', fontSize: 16 }}
           pagination={{
             pageNo: pageNo,
@@ -139,14 +146,12 @@ export const DispatchNoteTableScreen = () => {
             setPageSize: setPageSize,
             pageSize: pageSize,
           }}
-          // filter={{
-          //   listInputItemOptions: [
-          //     ListInputItemOptions.cfa,
-          //     ListInputItemOptions.customers,
-          //     ListInputItemOptions.criteria,
-          //     ListInputItemOptions.priceListStatus,
-          //   ],
-          // }}
+          filter={{
+            listInputItemOptions: [
+              ListInputItemOptions.customers,
+              ListInputItemOptions.dispatchStatus,
+            ],
+          }}
           calendar={{
             dateSelectionRange: dateSelectionRange,
             setDateSelectionRange: setDateSelectionRange,
