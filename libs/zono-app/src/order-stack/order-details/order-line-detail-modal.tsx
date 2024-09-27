@@ -25,8 +25,9 @@ interface Props {
 
 export const OrderLineDetailModal = React.forwardRef(
   (props: Props, ref: Ref<BottomSheetModal>) => {
-    const { orderLine, isFromCart = false } = props;
-    const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
+    const { orderLine } = props;
+    const bottomInset = useSafeAreaInsets().bottom;
+    const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], [bottomInset]);
     const {
       animatedHandleHeight,
       animatedSnapPoints,
@@ -37,7 +38,6 @@ export const OrderLineDetailModal = React.forwardRef(
       ref?.current.close();
     };
 
-    const bottomInset = useSafeAreaInsets().bottom;
     const isDiscountApplied = Boolean(orderLine?.lineDiscount?.discount);
     const isPercentDiscount =
       orderLine?.lineDiscount?.discountType === 'percent';
