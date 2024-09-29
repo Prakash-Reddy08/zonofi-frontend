@@ -64,13 +64,16 @@ const itemTypeConfigs: Record<string, ItemTypeConfig> = {
     messageType: MessageType.INVOICE_LIST,
     trackEventType: TrackEventType.SEND_INVOICES,
     transformData: (items) =>
-      items.map(({ id, docNumber, dueDate, invoiceAmount, docs }) => ({
-        id,
-        docNumber,
-        dueDate,
-        invoiceAmount,
-        docs,
-      })),
+      items.map(
+        ({ id, docNumber, dueDate, invoiceAmount, docs, invoiceDate }) => ({
+          id,
+          docNumber,
+          dueDate,
+          invoiceAmount,
+          docs,
+          invoiceDate,
+        })
+      ),
     singularLabel: Strings.INVOICE,
     pluralLabel: Strings.INVOICES,
     headerLabel: Strings.SEND_INVOICE,
