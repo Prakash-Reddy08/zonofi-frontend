@@ -91,7 +91,7 @@ export const SearchAndAddProductsDrawer: React.FC<
         style={{ overflow: 'hidden', backgroundColor: '#ecf0f4' }}
       >
         <SearchAndAddProductsDrawerHeader
-          onCloseActionDrawer={onCloseActionDrawer}
+          onCloseActionDrawer={onClose}
           setSearchAndAddProductsDrawerOpen={setSearchAndAddProductsDrawerOpen}
         />
         <div
