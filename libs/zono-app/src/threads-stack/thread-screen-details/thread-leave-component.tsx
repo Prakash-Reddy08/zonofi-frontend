@@ -3,12 +3,14 @@ import { SVGS } from '../../assets';
 import { Strings } from '../../constants';
 import { ThreadDetailSection } from '../thread-detail-section';
 import { colors } from '../../styles';
+import { ThreadDetailsModalRef } from '../../types';
 
 export const ThreadLeaveComponent: React.FC = () => {
+  const ref = React.useRef<ThreadDetailsModalRef>(null);
   const onLeavePress = () => {
     // setModalNum(2);
     // setleaveType('main');
-    // ref.current?.customerMemberModal();
+    ref.current?.customerMemberModal();
   };
 
   const LeaveThreadAction = [
