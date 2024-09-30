@@ -18,6 +18,7 @@ export enum MessageType {
   CAMPAIGN = 'campaign',
   CHANNEL_UPDATE = 'CU',
   INTERACTIVE = 'interactive',
+  DISPATCH = 'dispatch',
 }
 
 export const ImageFileExtentions = [
