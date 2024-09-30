@@ -423,6 +423,7 @@ export const DayBookScreen: React.FC<
             listInputItemOptions={[
               ListInputItemOptions.cfa,
               ListInputItemOptions.orderStatus,
+              ListInputItemOptions.customers,
               ListInputItemOptions.importSource,
               ListInputItemOptions.Ztag,
             ]}
