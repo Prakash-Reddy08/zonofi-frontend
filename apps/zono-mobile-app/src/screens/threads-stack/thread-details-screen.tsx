@@ -29,25 +29,22 @@ export const ThreadDetails: React.FC<
   //   },
   // ];
 
-  const renderThreadComponent = () => {
-    if (type === ChannelTypeEnum.CUSTOMERTHREAD) {
-      return <CustomerDetailsComponent />;
-    } else if (type === ChannelTypeEnum.ISSUETHREAD) {
-      return <IssueDetailsComponent />;
-    } else if (type === ChannelTypeEnum.GROUPTHREAD) {
-      return <GroupDetailsComponent />;
-    }
-  };
+  if (type === ChannelTypeEnum.CUSTOMERTHREAD) {
+    return <CustomerDetailsComponent />;
+  }
+  if (type === ChannelTypeEnum.ISSUETHREAD) {
+    return <IssueDetailsComponent />;
+  }
+  return <GroupDetailsComponent />;
 
-  return (
-    //     {/* {isSalesOrPricipal ? (
-    //       <ThreadDetailSection items={LeaveThreadItemObj} />
-    //     ) : (
-    //       (type === ChannelTypeEnum.GROUPTHREAD ||
-    //         type === ChannelTypeEnum.ISSUETHREAD) && (
-    //         <ThreadDetailSection items={LeaveThreadItemObj} />
-    //       )
-    //     )} */}
-    <>{renderThreadComponent()}</>
-  );
+  // return (
+  //   //     {/* {isSalesOrPricipal ? (
+  //   //       <ThreadDetailSection items={LeaveThreadItemObj} />
+  //   //     ) : (
+  //   //       (type === ChannelTypeEnum.GROUPTHREAD ||
+  //   //         type === ChannelTypeEnum.ISSUETHREAD) && (
+  //   //         <ThreadDetailSection items={LeaveThreadItemObj} />
+  //   //       )
+  //   //     )} */}
+  // );
 };
