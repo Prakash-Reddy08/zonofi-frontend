@@ -4,10 +4,14 @@ import { isEmpty } from 'lodash';
 
 export interface threadState {
   allSelectedMemberItem: string[];
+  leaveType: string;
+  modalNumber: number;
 }
 
 export const initialThreadState: threadState = {
   allSelectedMemberItem: [],
+  leaveType: '',
+  modalNumber: 0,
 };
 
 const SELLER_ACTION_FEATURE_KEY = 'threadSlice';
@@ -29,12 +33,30 @@ export const threadSlice = createSlice({
         state.allSelectedMemberItem = [];
       }
     },
+    updateLeaveType(state, action: PayloadAction<string>) {
+      if (!isEmpty(action.payload)) {
+        state.leaveType = action.payload;
+      } else {
+        state.leaveType = '';
+      }
+    },
+    updateModalNumber(state, action: PayloadAction<number>) {
+      if (!isEmpty(action.payload)) {
+        state.modalNumber = action.payload;
+      } else {
+        state.modalNumber = 0;
+      }
+    },
   },
 });
 
 export const threadReducer = threadSlice.reducer;
 
-export const { updateAllSelectedMemberItem } = threadSlice.actions;
+export const {
+  updateAllSelectedMemberItem,
+  updateLeaveType,
+  updateModalNumber,
+} = threadSlice.actions;
 
 const getsellerActionState = (rootState: RootState): threadState =>
   rootState[SELLER_ACTION_FEATURE_KEY];
@@ -42,4 +64,14 @@ const getsellerActionState = (rootState: RootState): threadState =>
 export const getAllSelectedMemberItems = createSelector(
   getsellerActionState,
   (state) => state?.allSelectedMemberItem
+);
+
+export const getModalNumber = createSelector(
+  getsellerActionState,
+  (state) => state.modalNumber
+);
+
+export const getLeaveType = createSelector(
+  getsellerActionState,
+  (state) => state.leaveType
 );

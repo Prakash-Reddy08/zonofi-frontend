@@ -10,6 +10,7 @@ import {
   getAllSelectedMemberItems,
   showToast,
   updateAllSelectedMemberItem,
+  updateModalNumber,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import Clipboard from '@react-native-clipboard/clipboard';
@@ -58,7 +59,6 @@ export const ThreadCustomerMemberList: React.FC = () => {
 
   const [showAllStatus, setShowAllStatus] = useState(false);
   const [addMembersList, setAddMembersList] = useState([]);
-  const [modalNum, setModalNum] = useState<number>(0);
   const [loadingState, setLoadingState] = useState({
     addMember: false,
     viewInfo: false,
@@ -117,7 +117,7 @@ export const ThreadCustomerMemberList: React.FC = () => {
     item: React.SetStateAction<ChannelCustomer | ChannelTeamMember>,
     typeOf: string
   ) => {
-    setModalNum(1);
+    dispatch(updateModalNumber(1));
     if (typeOf === RemoveThreadAction.CUSTOMER) {
       setCustomerSelected(item as ChannelCustomer);
     } else if (typeOf === RemoveThreadAction.TeamMEMBER) {
@@ -357,7 +357,6 @@ export const ThreadCustomerMemberList: React.FC = () => {
     customerSelected,
     isLoading: changeMemberCustomerRoleResponse.isLoading,
     infoLoader: loadingState.viewInfo,
-    setModalNum,
     ChangeMemberRole,
     handleViewInfo: HandleViewInfoPress,
   });
@@ -434,7 +433,6 @@ export const ThreadCustomerMemberList: React.FC = () => {
         //customer member actions
         memberSelected={memberSelected}
         customerSelected={customerSelected}
-        modalNum={modalNum}
         resetSelectedData={resetSelectedData}
         customerMemberDetails={CustomerMmeberMainDetails}
         customerMemberActions={customerMemberActions}
@@ -443,7 +441,6 @@ export const ThreadCustomerMemberList: React.FC = () => {
           leaveChannelResponse?.isLoading ||
           removeChannelMemberResponse?.isLoading
         }
-        leaveType={''}
       />
     </>
   );

@@ -9,6 +9,8 @@ import {
   RemoveThreadAction,
   dispatch,
   getAllSelectedMemberItems,
+  getLeaveType,
+  getModalNumber,
   updateAllSelectedMemberItem,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -36,9 +38,7 @@ interface ThreadDetailsModalGroupProps {
   membersList: Array<any>;
   onItemPress: (id: string) => void;
   resetSelectedData?: () => void;
-  modalNum: number;
   channel: ChannelDetails;
-  leaveType?: string;
   removeFromThreadPress: () => void;
   customerMemberDetails: Array<any>;
   customerMemberActions: Array<any>;
@@ -56,9 +56,7 @@ export const ThreadDetailsModalGroup = forwardRef(
       membersList,
       onItemPress,
       resetSelectedData,
-      modalNum,
       channel,
-      leaveType,
       removeFromThreadPress,
       customerMemberDetails,
       customerMemberActions,
@@ -78,6 +76,8 @@ export const ThreadDetailsModalGroup = forwardRef(
     const [searchText, setSearchText] = React.useState('');
 
     const selectedMmeberIds = useAppSelector(getAllSelectedMemberItems);
+    const leaveType = useAppSelector(getLeaveType);
+    const modalNum = useAppSelector(getModalNumber);
 
     const onBackdropPress = React.useCallback(() => {
       resetSelectedData();

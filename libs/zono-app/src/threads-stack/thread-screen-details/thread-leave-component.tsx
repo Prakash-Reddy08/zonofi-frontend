@@ -4,12 +4,17 @@ import { Strings } from '../../constants';
 import { ThreadDetailSection } from '../thread-detail-section';
 import { colors } from '../../styles';
 import { ThreadDetailsModalRef } from '../../types';
+import {
+  dispatch,
+  updateLeaveType,
+  updateModalNumber,
+} from '@zonofi/seller-rtk-store';
 
 export const ThreadLeaveComponent: React.FC = () => {
   const ref = React.useRef<ThreadDetailsModalRef>(null);
   const onLeavePress = () => {
-    // setModalNum(2);
-    // setleaveType('main');
+    dispatch(updateModalNumber(2));
+    dispatch(updateLeaveType('main'));
     ref.current?.customerMemberModal();
   };
 
