@@ -109,7 +109,7 @@ export const ThreadsScreen: React.FC<
             });
           }}
           onSearchClick={handleSearchModalPress}
-          onFilterClick={showFilter}
+          // onFilterClick={showFilter}
         />
         <ThreadsView
           onNavigateClosedThreads={onNavigateClosedThreads}
