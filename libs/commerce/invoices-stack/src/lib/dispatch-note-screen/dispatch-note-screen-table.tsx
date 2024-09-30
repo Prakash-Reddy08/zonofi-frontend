@@ -85,13 +85,7 @@ export const DispatchNoteTableScreen = () => {
         <GetString text={`${item.numOfBoxes} & ${item.totalWeightINKg}Kg`} />
       ),
       download: item.docs !== null && (
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'flex-end',
-            marginRight: '16px',
-          }}
-        >
+        <div className='create-dispatch-download-icon'>
           <img
             alt="download-icon"
             src={SHARED_SVGS.DownloadBlue}

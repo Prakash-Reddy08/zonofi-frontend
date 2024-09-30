@@ -30,4 +30,10 @@
     display: flex;
     gap: 8px;
   }
+
+  &-download-icon {
+    display: flex;
+    justify-content: flex-end;
+    margin-right: 16px;
+  }
 }
