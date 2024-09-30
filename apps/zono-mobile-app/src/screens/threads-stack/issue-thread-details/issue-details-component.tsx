@@ -1,9 +1,9 @@
 import { ScrollView, View } from 'react-native';
 import {
-  CustomerMediaComponent,
-  CustomerMmeberListComponent,
   IssueHeaderComponent,
   Strings,
+  ThreadCustomerMemberList,
+  ThreadMediaComponent,
   TopHeader,
   colors,
   globalStyles,
@@ -15,7 +15,7 @@ export const IssueDetailsComponent: React.FC = () => {
   const onGoBack = () => {
     navigation.canGoBack() && navigation.goBack();
   };
-  
+
   return (
     <View
       style={[
@@ -34,8 +34,8 @@ export const IssueDetailsComponent: React.FC = () => {
         showsVerticalScrollIndicator={false}
       >
         <IssueHeaderComponent />
-        <CustomerMediaComponent />
-        <CustomerMmeberListComponent />
+        <ThreadMediaComponent />
+        <ThreadCustomerMemberList />
       </ScrollView>
     </View>
   );

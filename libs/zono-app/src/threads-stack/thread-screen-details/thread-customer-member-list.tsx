@@ -28,7 +28,7 @@ import { hasValue } from '../../helpers';
 import { createBottomThreadOptions } from '../get-bottom-thread-actions';
 import { useNavigation } from '@react-navigation/native';
 
-export const CustomerMmeberListComponent: React.FC = () => {
+export const ThreadCustomerMemberList: React.FC = () => {
   const {
     channel,
     workSpaceId,

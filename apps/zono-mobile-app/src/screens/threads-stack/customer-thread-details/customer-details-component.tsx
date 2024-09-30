@@ -6,11 +6,11 @@ import {
   CustomerHeaderComponent,
   CustomerFirmDetailComponent,
   CustomerActionsComponent,
-  CustomerMediaComponent,
-  CustomerLockCompoenent,
-  CustomerMmeberListComponent,
+  CustomerLockComponent,
   InviteUserType,
   Toast,
+  ThreadMediaComponent,
+  ThreadCustomerMemberList,
 } from '@zonofi/zono-app';
 import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 
@@ -41,9 +41,9 @@ export const CustomerDetailsComponent: React.FC = () => {
             <View style={[globalStyles.pH16, globalStyles.mTMinus10]}>
               <CustomerFirmDetailComponent />
               <CustomerActionsComponent />
-              <CustomerMediaComponent />
-              <CustomerMmeberListComponent />
-              {isPrincipal && <CustomerLockCompoenent />}
+              <ThreadMediaComponent />
+              <ThreadCustomerMemberList />
+              {isPrincipal && <CustomerLockComponent />}
             </View>
           </View>
         </ScrollView>

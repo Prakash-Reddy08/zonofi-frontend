@@ -1,9 +1,9 @@
 import { ScrollView, View } from 'react-native';
 import {
-  CustomerMediaComponent,
-  CustomerMmeberListComponent,
+  ThreadCustomerMemberList,
   GroupHeaderComponent,
   Strings,
+  ThreadMediaComponent,
   TopHeader,
   colors,
   globalStyles,
@@ -34,8 +34,8 @@ export const GroupDetailsComponent: React.FC = () => {
         showsVerticalScrollIndicator={false}
       >
         <GroupHeaderComponent />
-        <CustomerMediaComponent />
-        <CustomerMmeberListComponent />
+        <ThreadMediaComponent />
+        <ThreadCustomerMemberList />
       </ScrollView>
     </View>
   );
