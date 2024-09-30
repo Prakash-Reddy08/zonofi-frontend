@@ -7,6 +7,7 @@ import {
   TopHeader,
   colors,
   globalStyles,
+  ThreadLeaveComponent,
 } from '@zonofi/zono-app';
 import { useNavigation } from '@react-navigation/native';
 
@@ -36,6 +37,7 @@ export const GroupDetailsComponent: React.FC = () => {
         <GroupHeaderComponent />
         <ThreadMediaComponent />
         <ThreadCustomerMemberList />
+        {/* <ThreadLeaveComponent /> */}
       </ScrollView>
     </View>
   );

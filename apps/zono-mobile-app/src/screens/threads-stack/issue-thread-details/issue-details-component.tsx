@@ -3,6 +3,7 @@ import {
   IssueHeaderComponent,
   Strings,
   ThreadCustomerMemberList,
+  ThreadLeaveComponent,
   ThreadMediaComponent,
   TopHeader,
   colors,
@@ -36,6 +37,7 @@ export const IssueDetailsComponent: React.FC = () => {
         <IssueHeaderComponent />
         <ThreadMediaComponent />
         <ThreadCustomerMemberList />
+        {/* <ThreadLeaveComponent /> */}
       </ScrollView>
     </View>
   );

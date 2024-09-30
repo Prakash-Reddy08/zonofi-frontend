@@ -11,11 +11,12 @@ import {
   Toast,
   ThreadMediaComponent,
   ThreadCustomerMemberList,
+  useChannelDetails,
+  ThreadLeaveComponent,
 } from '@zonofi/zono-app';
-import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 
 export const CustomerDetailsComponent: React.FC = () => {
-  const loggedInUserType = useGetLoggedInUserType();
+  const { loggedInUserType, isSalesOrPricipal } = useChannelDetails();
   const isPrincipal = loggedInUserType === InviteUserType.PRINCIPAL;
 
   return (
@@ -43,6 +44,7 @@ export const CustomerDetailsComponent: React.FC = () => {
               <CustomerActionsComponent />
               <ThreadMediaComponent />
               <ThreadCustomerMemberList />
+              {/* {isSalesOrPricipal && <ThreadLeaveComponent />} */}
               {isPrincipal && <CustomerLockComponent />}
             </View>
           </View>
