@@ -47,6 +47,7 @@ export const ThreadsStack: React.FC<ThreadsStackProps> = () => {
       />
       <Stack.Screen
         name={ZONOAPPROUTES.MEMBER_INFO_SCREEN}
+        //@ts-ignore
         component={MmemberViewInfoScreen}
         options={{ headerShown: false }}
       />
