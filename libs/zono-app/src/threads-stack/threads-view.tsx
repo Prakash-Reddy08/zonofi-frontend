@@ -11,6 +11,9 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
   getUnreadMesssageCount,
+  getAppliedFilters,
+  BooleanInputItemOptions,
+  ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import { InviteUserType } from '../types';
 import { colors, globalStyles } from '../styles';
@@ -27,6 +30,8 @@ const MAX_THREAD_TAB_WIDTH = 150;
 
 interface ThreadsViewProps {
   onNavigateClosedThreads: () => void;
+  selectedTab: number;
+  setSelectedTab: (val: number) => void;
 }
 
 interface ThreadsTabData {
@@ -37,10 +42,11 @@ interface ThreadsTabData {
 
 export const ThreadsView: React.FC<ThreadsViewProps> = ({
   onNavigateClosedThreads,
+  selectedTab,
+  setSelectedTab,
 }) => {
   const pagerViewRef = React.useRef<PagerView>(null);
   const tabViewRef = React.useRef<ScrollView>(null);
-  const [selectedTab, setSelectedTab] = React.useState(0);
 
   const loggedInUser = useGetLoggedInUserType();
   const isDistributor = loggedInUser === InviteUserType.DISTRIBUTOR;
@@ -67,6 +73,9 @@ export const ThreadsView: React.FC<ThreadsViewProps> = ({
       unreadCount: unReadMessagesCount?.[thread.id]?.count || 0,
     })
   );
+
+  const appliedFilters = useAppSelector(getAppliedFilters);
+
   const threads = useMemo(
     () => [...issueThreads, ...groupThreads],
     [groupThreads, issueThreads]
@@ -83,13 +92,26 @@ export const ThreadsView: React.FC<ThreadsViewProps> = ({
       ? [
           {
             title: `${customerThreads.length} ${Strings.PRINCIPALS}`,
-            data: customerThreads,
+            data: customerThreads.sort(
+              (a, b) =>
+                Number(b.latestMessageTimeToken || '0') -
+                Number(a.latestMessageTimeToken || '0')
+            ),
           },
         ]
       : [];
 
     const threadData = threads.length
-      ? [{ title: `${threads.length} ${Strings.THREADS}`, data: threads }]
+      ? [
+          {
+            title: `${threads.length} ${Strings.THREADS}`,
+            data: threads.sort(
+              (a, b) =>
+                Number(b.latestMessageTimeToken || '0') -
+                Number(a.latestMessageTimeToken || '0')
+            ),
+          },
+        ]
       : [];
 
     return [...customerData, ...threadData];
@@ -155,6 +177,31 @@ export const ThreadsView: React.FC<ThreadsViewProps> = ({
         animated: true,
       });
     }
+  };
+
+  const filterThreads = (threads: ChannelDetails[]) => {
+    const unreadFilter =
+      appliedFilters?.booleanInputItem?.[
+        BooleanInputItemOptions.UnreadMessages
+      ];
+    const threadTagFilters = appliedFilters?.listInputItem?.[
+      ListInputItemOptions.threadActionsTags
+    ].find((f) => f?.selected)?.value;
+    const issueTransactionFilters = appliedFilters?.listInputItem?.[
+      ListInputItemOptions.issueTransactionType
+    ].find((f) => f?.selected)?.value;
+
+    return threads.filter((thread) => {
+      const unread = unreadFilter ? (thread.unreadCount as number) > 0 : true;
+      const tag = threadTagFilters ? threadTagFilters === thread.action : true;
+      const issueType = issueTransactionFilters
+        ? issueTransactionFilters === thread.transactionType
+        : true;
+      return (
+        unread &&
+        (selectedTab === 0 ? tag : selectedTab === 1 ? issueType : true)
+      );
+    });
   };
 
   if (isDistributor)
@@ -267,7 +314,7 @@ export const ThreadsView: React.FC<ThreadsViewProps> = ({
         {Object.entries(threadsData).map(([type, { data }], index) => (
           <ThreadsList
             key={index}
-            threads={data}
+            threads={filterThreads(data)}
             type={type as ChannelTypeEnum}
             closedIssueThreadsCount={closedIssueThreadsCount}
             onNavigateClosedThreads={onNavigateClosedThreads}

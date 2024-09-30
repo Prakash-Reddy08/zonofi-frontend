@@ -272,8 +272,14 @@ import CustomerOrders from './customer_orders.svg';
 import CustomerPayments from './customer_payment.svg';
 import CustomerLock from './customer_lock.svg';
 import CartIconBlack from './cart-icon-black.svg';
+import IconProduct from './icons-product.svg';
+import IconRupee from './icons-rupee.svg';
+import IconCash from './icons-cash.svg';
 
 export const SVGS = {
+  IconCash: IconCash,
+  IconProduct: IconProduct,
+  IconRupee: IconRupee,
   CustomerLock: CustomerLock,
   CustomerCheckin: CustomerCheckin,
   CustomerInvoice: CustomerInvoice,

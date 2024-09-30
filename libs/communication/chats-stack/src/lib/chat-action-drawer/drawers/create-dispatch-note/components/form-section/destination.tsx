@@ -65,7 +65,7 @@ const Destination = (props: DestinationProps) => {
   }, [dispatchNoteData]);
 
   const resetData = () => {
-    onChange('ciry', '');
+    onChange('city', '');
     onChange('pincode', '');
     onChange('fullAddress', '');
     onChange('customerMaster', false);

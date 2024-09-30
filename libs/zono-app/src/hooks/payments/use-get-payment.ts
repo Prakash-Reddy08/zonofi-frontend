@@ -25,7 +25,7 @@ export const useGetPayment = (params: PaymentsParams) => {
   const { dateRange, setDatesChanged, datesChanged } = params;
   // redux state
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const isDistributor = useGetLoggedInUserType() == 'distributor';
+  const isDistributor = useGetLoggedInUserType() === 'distributor';
   const appliedFilters = useAppSelector(getAppliedFilters);
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
@@ -57,8 +57,10 @@ export const useGetPayment = (params: PaymentsParams) => {
       sellerWorkspaceId: isDistributor
         ? selectedPrincipal?.principalWorkspaceId
         : workspaceId,
-      ...(status ? { status } : []),
-      ...(inviteId ? { inviteId } : []),
+      ...(status ? { status } : {}),
+      ...(selectedPrincipal?.inviteId
+        ? { inviteId: selectedPrincipal.inviteId }
+        : {}),
       ...(searchKey ? { searchKey } : {}),
       includeSettlement: true,
     };

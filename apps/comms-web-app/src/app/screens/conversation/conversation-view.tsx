@@ -12,7 +12,6 @@ import {
   MultiToastType,
   updateActionToastData,
   dispatch,
-  getUnreadMesssageCount,
   updateUnreadMessageCount,
   updateSelectedMessage,
   useGetLoggedInUserType,
@@ -26,6 +25,7 @@ import {
   updateChatActionDrawer,
   getChatActionDrawer,
   IssueStatus,
+  getChannelUnreadMesssageCount,
 } from '@zonofi/seller-rtk-store';
 import { Conversation } from '@zonofi/chats-web';
 import {
@@ -102,14 +102,15 @@ export const ConversationView: React.FC<ConversationProps> = ({
   const { action, envelope } = useAppSelector(getSelectedMessage) || {};
   const { channel, timetoken, message } = envelope || {};
   const { _id: messageId, data } = message || {};
-
-  const unReadMessagesCount =
-    useAppSelector(getUnreadMesssageCount)?.[channel || '']?.count || 0;
+  const unReadMessagesCount = useAppSelector(
+    getChannelUnreadMesssageCount(channel)
+  );
   const loggedInUser = useGetLoggedInUserType();
 
-  const selectedCustomerIssueThread = useGetIssueThreadsByCustomer({
-    customerId: customerId ?? '',
-  })?.issueThreads;
+  const { issueThreads: selectedCustomerIssueThread } =
+    useGetIssueThreadsByCustomer({
+      customerId: customerId ?? '',
+    });
 
   const onCloseModal = () => {
     dispatch(
@@ -303,14 +304,12 @@ export const ConversationView: React.FC<ConversationProps> = ({
     });
   };
 
-  const unreadIssueThreadPresent = useMemo(() => {
-    return (
-      selectedCustomerIssueThread?.reduce((acc, item) => {
-        acc += item?.unreadCount ?? 0;
-        return acc;
-      }, 0) > 0
-    );
-  }, []);
+  const unreadIssuesCount = useMemo(() => {
+    return selectedCustomerIssueThread?.reduce((acc, item) => {
+      acc += item?.unreadCount ?? 0;
+      return acc;
+    }, 0);
+  }, [selectedCustomerIssueThread]);
 
   const isActiveActivities =
     actionDrawer.subType === SelectedTabEnum.ACTIVITIES;
@@ -396,8 +395,13 @@ export const ConversationView: React.FC<ConversationProps> = ({
                       fill: isActiveActivities ? '#33A7E8' : '#808285',
                     }}
                   />
-                  {unreadIssueThreadPresent && (
-                    <div className="conversation-view-unread-dot" />
+                  {unreadIssuesCount > 0 && (
+                    <div
+                      className="conversation-view-unread-dot comms-font-size-mini"
+                      style={theme.fontConfig.regular}
+                    >
+                      {unreadIssuesCount}
+                    </div>
                   )}
                 </div>
               </Tooltip>

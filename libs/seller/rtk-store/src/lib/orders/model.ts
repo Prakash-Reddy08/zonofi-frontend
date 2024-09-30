@@ -1967,6 +1967,7 @@ export interface Audit {
   timestamp: string;
   action: OrderLogsTypes;
   productName: string;
+  oldProductName:string;
   productVariantName:string;
   quantity:string;
   sku: string;

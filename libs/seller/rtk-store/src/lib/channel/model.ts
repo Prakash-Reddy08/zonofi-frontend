@@ -188,7 +188,7 @@ export interface ChannelDetails {
   transactionType?: IssueTransactionType;
   channelRole?: string;
   workspaceId: string;
-  folderId?: string | null;
+  folderId?: string;
   role?: ChannelMemberRole;
   customers?: ChannelCustomer[];
   teamMembers?: ChannelTeamMember[];
@@ -198,20 +198,36 @@ export interface ChannelDetails {
   latestTransactionMessage?: string;
   type: string;
   isActive: boolean;
-  hasLatestOrder?: boolean;
-  action?: string;
-  hasLatestPayment?: boolean;
-  hasPriceListEnquiry?: boolean;
   latestWaMessageTimeToken?: string;
   status?: boolean;
   sellerWorkspaceId?: string;
-  unreadCount?: number;
+  action?: string;
+  unreadCount: number;
   isLockedCustomer?: boolean;
   customerInfo?: CustomerData;
   customerIsLoading?: boolean;
   totalMessageCount?: number;
   issueStatus?: string;
   phoneNumber?: string;
+  hasLatestOrder?: boolean;
+  orderAction?: string;
+  invoiceAction?: string;
+  hasLatestInvoice?: boolean;
+  hasPriceListEnquiry?: boolean;
+  priceListAction?: string;
+  hasLatestPayment?: boolean;
+  paymentAction?: string;
+  hasLatestCampaign?: boolean;
+  campaignAction?: string;
+  hasLatestDispatch?: boolean;
+  dispatchAction?: string;
+  threadTags?: ThreadTagListItem[];
+}
+
+export interface ThreadTagListItem {
+  text: string;
+  color: string;
+  backgroundColor: string;
 }
 
 export interface CustomerTeam {

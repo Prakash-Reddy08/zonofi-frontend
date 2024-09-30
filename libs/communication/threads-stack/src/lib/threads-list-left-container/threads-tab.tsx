@@ -30,6 +30,7 @@ interface IThreadsTab {
   tab: ChannelDetails;
   orderTags?: OrderAction[];
   index?: number;
+  fromActivites?: boolean;
 }
 
 const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
@@ -110,11 +111,13 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({
   tab,
   index,
   orderTags,
+  fromActivites = false,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const styles = getStyles(theme);
   const currentThread = useAppSelector(getCurrentChannelId);
-  const activeTheadTab = useAppSelector(getThreadTabNavigationValue);
+  const theadTab = useAppSelector(getThreadTabNavigationValue);
+  const activeTheadTab = fromActivites ? ChannelTypeEnum.ISSUETHREAD : theadTab;
   const { getChannelDetails } = useGetChannelDetails({});
   const loggedInUserType = useGetLoggedInUserType();
 

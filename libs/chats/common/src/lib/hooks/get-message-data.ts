@@ -1,12 +1,11 @@
 import {
   dispatch,
   getAllChannelsAndThreads,
-  getAllMessages,
+  getChannelMessages,
   getIssueThreads,
   store,
   updateChatActionDrawer,
   updateSelectedMessage,
-  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
   ChatActionType,
@@ -97,9 +96,9 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   } = message || {};
 
   const { customerId } = useGetCurrentChannelData();
-  const repliedForMessage = useAppSelector(getAllMessages)?.[
-    channel || ''
-  ]?.find(
+  const channelMessagesSelector = getChannelMessages(channel);
+  const messages = channelMessagesSelector(store.getState());
+  const repliedForMessage = messages?.find(
     (x) => !isUndefined(rFor) && x.message._id === rFor
   ) as MessageEnvelope;
   const { msgActions, actionsLoading } = useGetMessageActionsMap(envelope);
