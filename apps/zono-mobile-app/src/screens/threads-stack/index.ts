@@ -5,4 +5,6 @@ export * from './thread-search-screen';
 export * from './media-screen';
 export * from './member-view-info-screen';
 export * from './closed-thread-screen';
-export * from './customer-thread-details'
+export * from './customer-thread-details';
+export * from './issue-thread-details';
+export * from './group-thread-details'

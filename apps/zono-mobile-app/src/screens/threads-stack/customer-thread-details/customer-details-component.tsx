@@ -1,5 +1,4 @@
 import { SafeAreaView, ScrollView, View, StatusBar } from 'react-native';
-import { ThreadsStackNavProps } from '../../../navigation';
 import {
   colors,
   globalStyles,
@@ -15,9 +14,7 @@ import {
 } from '@zonofi/zono-app';
 import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 
-export const CustomerDetailsScreen: React.FC<
-  ThreadsStackNavProps<'CustomerDetailsScreen'>
-> = ({ navigation }) => {
+export const CustomerDetailsComponent: React.FC = () => {
   const loggedInUserType = useGetLoggedInUserType();
   const isPrincipal = loggedInUserType === InviteUserType.PRINCIPAL;
 

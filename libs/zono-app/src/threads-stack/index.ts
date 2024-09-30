@@ -19,3 +19,5 @@ export * from './closed-thread-action-header';
 export * from './customer-thread-details';
 export * from './issue-thread-info';
 export * from './threads-view';
+export * from './issue-thread-details';
+export * from './group-thread-details';
