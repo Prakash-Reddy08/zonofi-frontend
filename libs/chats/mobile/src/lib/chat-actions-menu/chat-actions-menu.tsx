@@ -86,9 +86,11 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
     camera: onCameraOpen,
     file: onDocumentOpen,
   };
-  const chatActions = useGetChatActions({ channelId, actionEvents });
+  const chatActions = useGetChatActions({ channelId, actionEvents }).filter(
+    ({ hide }) => !hide
+  );
+
   const sendActions = chatActions
-    .filter(({ hide }) => !hide)
     .filter(({ title }) => title.includes('Send'))
     .map((x) => ({ ...x, title: x.title.slice(5) }));
 
