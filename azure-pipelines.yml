@@ -53,11 +53,3 @@ steps:
       targetPath: 'apps/zono-mobile-app/android/app/build/outputs/bundle/release/'
       artifact: 'release-bundle'
     displayName: 'Publish Android release bundle'
-
-  # Copy the APK to the drop folder
-  - task: PublishBuildArtifacts@1
-    inputs:
-      PathtoPublish: 'apps/zono-mobile-app/android/app/build/outputs/bundle/release/'
-      ArtifactName: 'drop'
-      publishLocation: 'Container'
-    displayName: 'Publish APK to drop folder'
