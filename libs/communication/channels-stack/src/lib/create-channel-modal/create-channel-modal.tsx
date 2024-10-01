@@ -169,50 +169,48 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
 
   const renderPath = () => {
     return (
-      <>
-        <span
-          style={{
-            ...theme.fontConfig.semiBold,
-            fontSize: 12,
-            letterSpacing: '0.4px',
-            display: 'flex',
-            alignItems: 'center',
-            color: colors.gray.primary,
-          }}
-        >
-          {channelPathMetaData?.map((item) => {
-            if (item?.parentId) {
-              return (
-                <>
-                  /&nbsp;
-                  <Icon
-                    name="folder"
-                    size={18}
-                    color={
-                      colorShadeConfig[channelPathMetaData?.[0]?.colorCode]?.[
-                        Number(item?.shadeVariation)
-                      ]
-                    }
-                    type="ionicon"
-                  />
-                  &nbsp;{item?.name}
-                </>
-              );
-            }
+      <span
+        style={{
+          ...theme.fontConfig.semiBold,
+          fontSize: 12,
+          letterSpacing: '0.4px',
+          display: 'flex',
+          alignItems: 'center',
+          color: colors.gray.primary,
+        }}
+      >
+        {channelPathMetaData?.map((item) => {
+          if (item?.parentId) {
             return (
               <>
+                /&nbsp;
                 <Icon
-                  name="megaphone"
+                  name="folder"
                   size={18}
-                  color={item.colorCode ? item.colorCode : '#5995C7'}
-                  type="foundation"
+                  color={
+                    colorShadeConfig[channelPathMetaData?.[0]?.colorCode]?.[
+                      Number(item?.shadeVariation)
+                    ]
+                  }
+                  type="ionicon"
                 />
-                &nbsp;{item?.name}&nbsp;
+                &nbsp;{item?.name}
               </>
             );
-          })}
-        </span>
-      </>
+          }
+          return (
+            <>
+              <Icon
+                name="megaphone"
+                size={18}
+                color={item.colorCode ? item.colorCode : '#5995C7'}
+                type="foundation"
+              />
+              &nbsp;{item?.name}&nbsp;
+            </>
+          );
+        })}
+      </span>
     );
   };
 
