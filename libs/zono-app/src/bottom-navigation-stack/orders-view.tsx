@@ -16,7 +16,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import React, { useCallback, useEffect, useState } from 'react';
-import { FileTypeEnum, getImportSource, usePagination } from '../helpers';
+import { usePagination } from '../helpers';
 import { RefreshControl, Animated as RNAnimated } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { LatestOrderCard } from './latest-order-card';
@@ -26,7 +26,12 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 // import { InvoiceDownloadModal } from '../order-stack';
 import { SVGS } from '../assets';
 import { FlashList } from '@shopify/flash-list/src';
-import { Strings, ZONOAPPROUTES } from '../constants';
+import {
+  ACTUAL_HEIGHT,
+  ACTUAL_WIDTH,
+  Strings,
+  ZONOAPPROUTES,
+} from '../constants';
 import { useFocusEffect, useRoute } from '@react-navigation/native';
 import { DateRange } from '../types';
 interface OrdersViewProps {
@@ -255,7 +260,11 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   );
 
   return pageNo === 1 && config?.loading ? (
-    <ListShimmerLoader paddingTop={paddingTop} />
+    <ListShimmerLoader
+      paddingTop={paddingTop}
+      height={ACTUAL_HEIGHT * 0.1}
+      width={ACTUAL_WIDTH * 0.9}
+    />
   ) : (
     <React.Fragment>
       {headerTransparentOnScroll ? (
@@ -265,7 +274,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
           contentContainerStyle={{
             paddingHorizontal: 12,
             paddingBottom: globalStyles.pB20.paddingBottom,
-            paddingTop: paddingTop,
+            paddingTop: paddingTop || 10,
             backgroundColor: colors['lightTheme'].background,
           }}
           onScroll={RNAnimated.event(
@@ -306,7 +315,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
           estimatedItemSize={200}
           contentContainerStyle={{
             paddingHorizontal: 12,
-            paddingTop: paddingTop,
+            paddingTop: paddingTop || 10,
             paddingBottom: globalStyles.pB20.paddingBottom,
             backgroundColor: colors['lightTheme'].background,
           }}

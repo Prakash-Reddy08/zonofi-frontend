@@ -242,6 +242,7 @@ export const MmemberViewInfoScreen: React.FC<MmemberViewInfoScreenProps> = ({
               style={[
                 globalStyles.ttHovesDemiBold10,
                 globalStyles.mT22,
+                globalStyles.letterSpaceOneAndtwoTenth,
                 {
                   color: colors['lightTheme'].secondaryBlack,
                 },

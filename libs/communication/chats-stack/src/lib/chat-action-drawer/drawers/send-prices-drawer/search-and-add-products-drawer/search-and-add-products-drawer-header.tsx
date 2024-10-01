@@ -10,7 +10,7 @@ export interface SearchAndAddProductsDrawerHeaderProps {
 export default function SearchAndAddProductsDrawerHeader(
   props: SearchAndAddProductsDrawerHeaderProps
 ) {
-  const { onCloseActionDrawer } = props;
+  const { onCloseActionDrawer, setSearchAndAddProductsDrawerOpen } = props;
 
   return (
     <div className="search-and-add-products-drawer-header">
@@ -27,6 +27,7 @@ export default function SearchAndAddProductsDrawerHeader(
             alignItems: 'center',
             marginRight: 12,
           }}
+          className="add-search-add-product"
         >
           <COMMS_SVGS.RightArrow
             style={{ rotate: '180deg', height: '16px' }}

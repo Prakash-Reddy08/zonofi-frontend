@@ -23,7 +23,12 @@ export const DocumentView: React.FC<FileParams> = ({
       <div className="chat-flexRowAlCenter file-container">
         <Icon name="file" type="feather" size={20} color={theme.text.primary} />
         <div>
-          <div style={chatStyles.fontSemiBold14Primary}>{filename}</div>
+          <div
+            className="document-title"
+            style={chatStyles.fontSemiBold14Primary}
+          >
+            {filename}
+          </div>
           <div style={chatStyles.fontRegular10Secondary}>{ext}</div>
         </div>
       </div>

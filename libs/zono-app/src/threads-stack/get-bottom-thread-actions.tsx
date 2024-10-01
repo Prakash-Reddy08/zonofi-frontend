@@ -27,11 +27,11 @@ interface CreateBottomThreadOptionsParams {
   customerSelected: any;
   isLoading: boolean;
   infoLoader: boolean;
-  issueRoleLoading: boolean;
+  issueRoleLoading?: boolean;
   setModalNum: (modalNum: number) => void;
   ChangeMemberRole: (role: string) => void;
   handleViewInfo: () => void;
-  handleIssueThreadRole: (rype: IssueRole, id: string) => void;
+  handleIssueThreadRole?: (type: IssueRole, id: string) => void;
 }
 
 export const createBottomThreadOptions = ({

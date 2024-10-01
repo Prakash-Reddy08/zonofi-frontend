@@ -92,6 +92,9 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
         } else {
           navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP, {
             screen: ZONOAPPROUTES.DAYBOOK_SCREEN,
+            params: {
+              id: 0,
+            },
           });
         }
       },

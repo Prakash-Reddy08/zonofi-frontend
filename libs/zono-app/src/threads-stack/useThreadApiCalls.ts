@@ -5,6 +5,7 @@ import {
   useLazyGetChannelMembersSentInviteQuery,
   useLazyGetCommonThreadsQuery,
   useLazyGetInvoiceListQuery,
+  useLazyTeamsSearchQuery,
   useLeaveChannelMutation,
   useListOrdersMutation,
   useRemoveChannelMemberMutation,
@@ -29,7 +30,8 @@ export const useThreadApiCalls = () => {
   const [getCommonThreadsApi] = useLazyGetCommonThreadsQuery();
   const [fetchInvoice, fetchInvoiceResponse] = useLazyGetInvoiceListQuery();
   const [fetchOrders, fetchOrdersResponse] = useListOrdersMutation();
-
+  const [fetchAddTeamMember] = useLazyTeamsSearchQuery();
+  
   return {
     getChannelDetails,
     getChannelDetailsResponse,
@@ -51,5 +53,6 @@ export const useThreadApiCalls = () => {
     fetchOrdersResponse,
     updateIssueRoleToMember,
     updateIssueRoleToMemberResponse,
+    fetchAddTeamMember
   };
 };

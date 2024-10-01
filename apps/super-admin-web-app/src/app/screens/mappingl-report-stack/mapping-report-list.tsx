@@ -4,6 +4,7 @@ import {
   ColumnKey,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
+import moment from 'moment';
 import React from 'react';
 import {
   AllInclusiveTable,
@@ -37,12 +38,12 @@ export const MappingReportList: React.FC<MappingReportList> = ({
       packing:item?.packing || "-",
       mappingstatus: item?.mappingstatus || "-",
       errormessage: item?.errormessage || "-",
-      orderstatus: item?.orderstatus || "-",
+      orderstatus: item?.orderstatus?.replace(/_/g, ' ') || "-",
       orderid:item?.orderid || "-",
       ordernumber: item?.ordernumber || "-",
       uuid:item?.uuid || "-",
-      mappingendtime: item?.mappingendtime || "-",
-      mappingstarttime:item?.mappingstarttime || "-"
+      mappingendtime: item?.mappingendtime ? moment(item.mappingendtime).format('DD-MM-YYYY HH:mm:ss') : "-",
+      mappingstarttime: item?.mappingstarttime ? moment(item.mappingstarttime).format('DD-MM-YYYY HH:mm:ss') : "-"
     }));
   };
 

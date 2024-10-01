@@ -54,6 +54,7 @@ export enum ListInputItemOptions {
   invoiceStatus = 'Invoice Status',
   categories = 'Categories',
   threadActionsTags = 'Tags ',
+  issueTransactionType = 'Issue Transaction',
   principal = 'Principal',
   ledgerAmount = 'Amount',
   adminImportSource = 'Import Source',

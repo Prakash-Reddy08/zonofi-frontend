@@ -110,7 +110,7 @@ export const useGetChatActions = (
       onPress: () => actionPress(ChatActionType.CREATE_DISPATCH_NOTES),
       color: colors.lavender,
       disabled: isMember,
-      hide: false,
+      hide: true,
     },
     uploadInvoice: {
       title: 'Upload Invoice',
@@ -126,7 +126,7 @@ export const useGetChatActions = (
       onPress: () => actionPress(ChatActionType.SEND_PRICE_LIST),
       color: colors.lavender,
       disabled: isMember,
-      hide: false,
+      hide: true,
     },
     invoice: {
       title: 'Send Invoices',
