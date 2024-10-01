@@ -95,7 +95,7 @@ export const UploadInvoiceScreen: React.FC<
     onUpdateUploadedFiles({
       type: media?.mime,
       path: media?.path,
-      name: media?.filename,
+      name: media?.filename || uuidv4(),
       size: media?.size,
       file: fileData,
     });
@@ -112,7 +112,7 @@ export const UploadInvoiceScreen: React.FC<
         type: response?.[0]?.type,
         path: response?.[0]?.uri,
         size: response?.[0]?.size,
-        name: response?.[0]?.name,
+        name: response?.[0]?.name || uuidv4(),
         file: fileData,
       });
     } catch (err) {
@@ -468,7 +468,7 @@ export const UploadInvoiceScreen: React.FC<
           onUpdateUploadedFiles({
             type: file?.type,
             path: file?.uri,
-            name: file?.name,
+            name: file?.name || uuidv4(),
             size: file?.size,
             file: fileData,
           });

@@ -157,10 +157,10 @@ const TemplateComponentsMap: Record<TemplateKeys, TemplateComponents> = {
       type: 'BODY',
     },
   ],
-  seller_send_dispatch_note_zono_digital_qa:[
+  dispatch: [
     {
-      "text": "🏠 *{{1}}*\n------------------------------\n📄 *Dispatch*\n\nPlease find the dispatch information below. If you have any questions, feel free to reach out to us.\n\n📅 Dispatch Date: *{{2}}*\n📄 Dispatch Document: *{{3}}*\n🚚 Transporter: *{{4}}*\n🚗 Vehicle Number: *{{5}}*\n📜 Delivery Terms: *{{6}}*\n\nTeam, \n*{{1}}*",
-      "type": "BODY",
+      text: '🏠 *{{1}}*\n------------------------------\n📄 *Dispatch*\n\nPlease find the dispatch information below. If you have any questions, feel free to reach out to us.\n\n📅 Dispatch Date: *{{2}}*\n📄 Dispatch Document: *{{3}}*\n🚚 Transporter: *{{4}}*\n🚗 Vehicle Number: *{{5}}*\n📜 Delivery Terms: *{{6}}*\n\nTeam, \n*{{1}}*',
+      type: 'BODY',
     },
   ],
   media: [],
@@ -247,13 +247,13 @@ const TemplateButtonsMap = (
   review_invoice: {
     text: 'Review Invoices',
     onPress: () => onButtonPress(ChatActionType.REVIEW_PAYMENT_INVOICE, props),
-    condition: true,
+    condition: isWeb(),
   },
-  view_dispatch:{
+  view_dispatch: {
     text: 'View Dispatch',
-    onPress: ()=> onButtonPress(ChatActionType.VIEW_DISPATCH_NOTE,props),
-    condition: true
-  }
+    onPress: () => onButtonPress(ChatActionType.VIEW_DISPATCH_NOTE, props),
+    condition: isWeb(),
+  },
 });
 
 const TemplateTypeButtonsMap: Record<TemplateKeys, TemplateButtonKeys[]> = {
@@ -262,7 +262,7 @@ const TemplateTypeButtonsMap: Record<TemplateKeys, TemplateButtonKeys[]> = {
   order_submitted: ['view_order'],
   order_modified: ['view_order'],
   new_order_created: ['view_order'],
-  payment_request_with_invoices: isWeb() ? ['review_invoice'] : [],
+  payment_request_with_invoices: ['review_invoice'],
   payment_request_with_amount: [],
   payment_confirmation: [],
   invoice_list: [],
@@ -270,7 +270,7 @@ const TemplateTypeButtonsMap: Record<TemplateKeys, TemplateButtonKeys[]> = {
   unknown: [],
   campaign: [],
   media: [],
-  seller_send_dispatch_note_zono_digital_qa: isWeb() ? ['view_dispatch'] : []
+  dispatch: ['view_dispatch'],
 };
 
 const getTextTemplate = (text: string): MsgTemplate => {
@@ -781,6 +781,8 @@ const getTemplateKey = (status: string): TemplateKeys => {
       return 'invoice_list';
     case MessageType.CAMPAIGN.toLowerCase():
       return 'campaign';
+    case MessageType.DISPATCH.toLowerCase():
+      return 'dispatch';
     case MessageType.FORWARD.toLowerCase():
     case MessageType.ISSUE.toLowerCase():
       return 'media';
@@ -912,7 +914,7 @@ export const useGetTemplateFromData = (
     view_dispatch: {
       customerId: msgCustomerId,
       entityId: msgData?.dispatchId,
-    }
+    },
   };
 
   const sellerName = useMemo(() => {
@@ -936,7 +938,20 @@ export const useGetTemplateFromData = (
     return [];
   };
 
-  // console.log(timetoken, message);
+  const msgType = !isUndefined(msgData)
+    ? msgData?.isModified
+      ? 'Modified'
+      : msgData?.status === 'sendPaymentRequest'
+      ? isArray(msgData?.invoice)
+        ? 'requestWithInvoice'
+        : 'requestWithoutInvoice'
+      : [MessageType.PAYMENT, MessageType.ORDER].includes(type)
+      ? msgData?.status
+      : type
+    : undefined;
+  const templateName = msgType ? getTemplateKey(msgType) : undefined;
+
+  // console.log(timetoken, templateName, msgType);
 
   if (type === MessageType.CHANNEL_UPDATE) {
     return { template: getTextTemplate(text), buttons: [] };
@@ -965,7 +980,7 @@ export const useGetTemplateFromData = (
       mediaLink
     );
     if (messageTemplateSchema.safeParse(template).success) {
-      const curr = Object.keys(template)?.[0];
+      const curr = templateName ?? Object.keys(template)?.[0];
       const buttons = getButtons(curr);
       return { template, buttons };
     }
@@ -973,7 +988,7 @@ export const useGetTemplateFromData = (
       templateParams.safeParse(Object.values(template)?.[0]?.params).success
     ) {
       const currentTemplate = Object.entries(template)?.[0] || {};
-      const name = currentTemplate[0] as TemplateKeys;
+      const name = templateName ?? (currentTemplate[0] as TemplateKeys);
       const templateParams = currentTemplate[1]?.params || [];
       const templateComponents = TemplateComponentsMap?.[name] || [];
       const buttons = getButtons(name);
@@ -990,16 +1005,6 @@ export const useGetTemplateFromData = (
     }
   }
   if (!isUndefined(msgData)) {
-    const status =
-      (msgData?.isModified
-        ? 'Modified'
-        : msgData?.status === 'sendPaymentRequest'
-        ? isArray(msgData?.invoice)
-          ? 'requestWithInvoice'
-          : 'requestWithoutInvoice'
-        : msgData?.status) || type;
-    const templateName = getTemplateKey(status);
-
     const orderTemplates = getOrderTemplateParams(
       data as OrderMessage,
       sellerName
@@ -1036,17 +1041,18 @@ export const useGetTemplateFromData = (
       return { template: getUnknownTemplate(text), buttons: [] };
     }
 
-    const params = TemplateParamsMap[templateName];
-    const components = TemplateComponentsMap[templateName];
+    if (templateName) {
+      const params = TemplateParamsMap[templateName];
+      const components = TemplateComponentsMap[templateName];
+      const buttons = getButtons(templateName);
 
-    const buttons = getButtons(templateName);
-
-    return {
-      template: {
-        [templateName]: { params, components },
-      },
-      buttons,
-    };
+      return {
+        template: {
+          [templateName]: { params, components },
+        },
+        buttons,
+      };
+    }
   }
   if (media.length > 0) {
     return { template: getMediaTemplateFromObject(media, text), buttons: [] };
