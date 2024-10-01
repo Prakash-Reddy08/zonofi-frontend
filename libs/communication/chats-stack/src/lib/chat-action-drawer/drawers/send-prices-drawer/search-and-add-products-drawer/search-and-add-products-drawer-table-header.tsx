@@ -82,7 +82,7 @@ export default function SearchAndProductsDrawerTableHeader(
           }
         />
 
-        <Button
+        {/* <Button
           style={{
             border: '1px solid #D5DAE3',
             borderRadius: 4,
@@ -105,7 +105,7 @@ export default function SearchAndProductsDrawerTableHeader(
           >
             Filter
           </div>
-        </Button>
+        </Button> */}
         <Popper
           open={open}
           anchorEl={anchorRef.current}

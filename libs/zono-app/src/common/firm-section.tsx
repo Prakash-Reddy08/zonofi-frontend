@@ -233,7 +233,7 @@ export const FirmSection = ({
                         }
                       }}
                       onValidate={(isValid) => {
-                        if (isValid === errors[option.field]) {
+                        if (isValid === errors?.[option.field]) {
                           onValidateError(isValid, option.field);
                         }
                       }}
