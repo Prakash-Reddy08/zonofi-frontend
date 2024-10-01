@@ -28,7 +28,10 @@ import { UploadMediaModal, WarningModal } from '../../common';
 import { ForwardMessageBottomModal } from '../forward-message';
 import { CreateIssueModal } from './create-issue-modal';
 import { ImageZoomModal } from './image-zoom-modal';
-import { CreateOrderModal } from '../../seller-action-stack';
+import {
+  CollectPaymentModal,
+  CreateOrderModal,
+} from '../../seller-action-stack';
 import { InvoiceDownloadModal } from '../../quick-links-stack';
 import { CheckInModal } from '../../bottom-navigation-stack';
 
@@ -277,6 +280,10 @@ export const ConversationModalGroup = forwardRef(
         <CheckInModal
           ref={checkinModalRef}
           type={CheckinModalType.HOME_SCREEN}
+        />
+        <CollectPaymentModal
+          ref={collectPaymentModalRef}
+          onClose={() => collectPaymentModalRef.current?.close()}
         />
       </React.Fragment>
     );

@@ -977,5 +977,6 @@
   "BACK_PRESS_EXIT_TEXT": "Press back again to exit ZöTok",
   "TOTAL_SUCCESS_PAYMENTS": "Total Succesfull Payments",
   "TOTAL_PENDING_PAYMENTS": "Total Pending Payments",
-  "TOTAL_FAILED_PAYMENTS": "Total Failed Payments"
+  "TOTAL_FAILED_PAYMENTS": "Total Failed Payments",
+  "UPLOAD_PAYMENT": "Upload Payment"
 }
