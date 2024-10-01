@@ -20,9 +20,14 @@ import {
 import { ThemeContext, colors } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View, Image } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
+import "./applied-smart-filter-view.scss"
+import { transparent } from 'react-native-paper/lib/typescript/styles/colors';
+import Checkbox from '@mui/material/Checkbox';
+import Button from '@mui/material/Button';
+import { minWidth, padding, width } from '@mui/system';
 
 interface DropDown {
   id: string;
@@ -241,9 +246,16 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
             return (
               inputItem?.filter((x) => x?.selected)?.length > 0 && (
                 <Popup
+                  arrow={false}
                   trigger={
                     filterInputs[key as never] && (
-                      <View style={styles.filterContainer}>
+                      <View
+                        style={[
+                          styles.filterContainer,
+                          {
+                            padding: 4,
+                          },
+                        ]}>
                         <View
                           style={[
                             styles.circle,
@@ -272,6 +284,9 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                             {
                               color: theme.text.primary,
                               ...theme.fontConfig.regular,
+                              minWidth: 78,
+                              marginLeft: 4,
+                              marginRight: 0,
                             },
                           ]}
                         >
@@ -294,7 +309,8 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                             style={[
                               styles.circle,
                               {
-                                backgroundColor: '#9295A5',
+                                // backgroundColor: '#9295A5',
+                                backgroundColor: 'transparent',
                               },
                             ]}
                           >
@@ -304,8 +320,9 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                               onPress={() => {
                                 handleItemCancellation(key);
                               }}
-                              size={15}
-                              color={colors.white.color}
+                              size={18}
+                              // color={colors.white.color}
+                              color={colors.grey.secondary}
                             />
                           </TouchableOpacity>
                         </div>
@@ -317,66 +334,129 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                   onOpen={() => setDropdown({ isOpen: true, id: key })}
                   onClose={() => setDropdown({ isOpen: false, id: key })}
                   contentStyle={{
-                    padding: '4px 8px 4px 4px', // Add padding inside the popup
-                    boxShadow: '1px 2px 8px #ccc', // Add shadow to the popup
+                    padding: '8px 0px', // Add padding inside the popup
+                    boxShadow: '1px 2px 8px #ddd', // Add shadow to the popup
                     backgroundColor: 'white', // Adjust based on your theme
                     borderRadius: '4px', // Optional: Round the corners
-                    border: '1px solid #ddd'
+                    border: '1px solid #eee',
+                    minWidth: '160px',
+                    marginTop: 7,
                   }}
                 >
                   {!_.isEmpty(filterInputs[key as never]) &&
                     inputItem
                       .filter((x) => x.selected)
                       .map((item, index) => (
-                        <View
-                          style={[
-                            styles.filterContainer,
-                            {
-                              backgroundColor: theme.enableEdit
-                                ? theme.secondary
-                                : theme.primary,
-                              paddingHorizontal: 5,
-                              width: '100%',
-                              borderWidth: 0,
-                              borderBottomWidth: 1,
-                              borderRadius: 0,
-                            },
-                          ]}
-                          key={index}
-                        >
-                          <Text
+                        <div className='applyfilter_hover'>
+                          <View
                             style={[
-                              styles.regularText,
+                              styles.filterContainer,
                               {
-                                color: theme.text.primary,
-                                ...theme.fontConfig.regular,
+                                // backgroundColor: theme.enableEdit
+                                //   ? theme.secondary
+                                //   : theme.primary,
+                                paddingHorizontal: 0,
+                                width: '100%',
+                                borderWidth: 0,
+                                borderBottomWidth: 0,
+                                borderRadius: 0,
+                                margin: 0,
+                                padding: 0,
+                                justifyContent: 'flex-start',
+                                alignItems: 'center',
                               },
                             ]}
+                            key={index}
                           >
-                            {item.value}
-                          </Text>
-                          <div>
-                            <TouchableOpacity
+                            <Checkbox
+                              sx={{
+                                color: '#ccc', // Unchecked state color
+                                padding: '2px',
+                                borderRadius: 0,
+                                margin: '0 4px',
+                                '&.Mui-checked': {
+                                  color: 'rgb(52, 167, 232)', // Checked state color
+                                },
+                                '& .MuiSvgIcon-root': {
+                                  width: 20, // Custom width
+                                  height: 20, // Custom height
+                                  boxShadow: 'none', // Remove inner shadow
+                                  borderRadius: '2px',
+                                  padding: '2px',
+                                },
+                                '&:hover': {
+                                  backgroundColor: 'rgba(107, 190, 77, 0.1)', // Hover effect for checkbox
+                                },
+                              }}
+                            />
+                            <Text
                               style={[
-                                styles.circle,
+                                styles.regularText,
                                 {
-                                  backgroundColor: '#9295A5',
+                                  color: theme.text.primary,
+                                  ...theme.fontConfig.regular,
+                                  fontSize: 14,
                                 },
                               ]}
                             >
-                              <Icon
-                                type="entypo"
-                                name="cross"
-                                onPress={() => {
-                                  handleItemCancellation(key, item.id);
-                                }}
-                                size={15}
-                                color={colors.white.color}
-                              />
-                            </TouchableOpacity>
-                          </div>
-                        </View>
+                              {item.value}
+                            </Text>
+                            <div style={{ display: 'none' }}>
+                              <TouchableOpacity
+                                style={[
+                                  styles.circle,
+                                  {
+                                    // backgroundColor: '#9295A5',
+                                    backgroundColor: 'transparent',
+                                  },
+                                ]}
+                              >
+                                <Icon style={{ color: '#666' }}
+                                  type="entypo"
+                                  name="cross"
+                                  onPress={() => {
+                                    handleItemCancellation(key, item.id);
+                                  }}
+                                  size={17}
+                                // color={colors.white.color}
+                                />
+                              </TouchableOpacity>
+                            </div>
+                          </View>
+                        </div>
                       ))}
+                  <div style={{ textAlign: 'center', margin: '4px 8px 0' }}>
+                    <Button
+                      variant="contained"
+                      color="primary"
+                      sx={{
+                        width: '100%', // Full width button
+                        padding: '4px 0px',
+                        borderRadius: '4px',
+                        backgroundColor: 'rgb(52, 167, 232)', // Use theme primary color
+                        minWidth: 'inherit',
+                        textTransform: 'inherit',
+                        fontSize: '14px',
+                        fontFamily: 'Segoe-UI-SemiBold',
+                        boxShadow: 'none',
+                        margin: 'auto',
+                        '&:hover': {
+                          backgroundColor: 'rgb(52, 167, 232)' || 'rgb(52, 167, 232)', // Hover color
+                          boxShadow: 'none',
+                        },
+                      }}
+                      onClick={() => {
+                        // Your apply filters logic here
+                        console.log('Apply Filters clicked');
+                        // Example: Close the popup and apply filters
+                        setDropdown({ id: key, isOpen: false });
+                        // You might also want to dispatch an action to apply the filters
+                        // dispatch(applyFiltersAction());
+                      }}
+                    >
+                      Apply Filter
+                    </Button>
+                  </div>
                 </Popup>
               )
             );
@@ -466,6 +546,8 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
       <View
         style={{
           height: 1,
+          marginLeft: -20,
+          marginRight: -20,
           backgroundColor: theme.enableEdit
             ? 'transparent'
             : theme.filter.divider,
@@ -476,7 +558,7 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
           styles.container,
           {
             zIndex: 0,
-            marginHorizontal: 16,
+            // marginHorizontal: 16,
             backgroundColor: theme.enableEdit
               ? theme.header.primary
               : theme.primary,
@@ -544,7 +626,7 @@ const styles = StyleSheet.create({
     zIndex: -1,
   },
   regularText: {
-    fontSize: 12,
+    fontSize: 14,
     fontFamily: 'Fira Sans',
     lineHeight: 20,
   },
@@ -557,11 +639,11 @@ const styles = StyleSheet.create({
     alignContent: 'center',
     justifyContent: 'space-between',
     borderWidth: 1,
-    borderRadius: 5,
-    marginLeft: '1.3%',
+    borderRadius: 4,
+    // marginLeft: '1.3%',
   },
   circle: {
-    marginHorizontal: 5,
+    marginHorizontal: 4,
     height: 20,
     width: 20,
     borderRadius: 10,
