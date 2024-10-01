@@ -1,10 +1,12 @@
 import React from 'react';
-import { useChannelDetails } from '@zonofi/zono-app';
+import {
+  CustomerDetailsComponent,
+  GroupDetailsComponent,
+  IssueDetailsComponent,
+  useChannelDetails,
+} from '@zonofi/zono-app';
 import { ChannelTypeEnum } from '@zonofi/seller-rtk-store';
 import { ThreadsStackNavProps } from '../../navigation';
-import { CustomerDetailsComponent } from './customer-thread-details';
-import { IssueDetailsComponent } from './issue-thread-details';
-import { GroupDetailsComponent } from './group-thread-details';
 
 export const ThreadDetails: React.FC<
   ThreadsStackNavProps<'ThreadDetails'>

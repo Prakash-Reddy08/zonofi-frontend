@@ -1,17 +1,15 @@
 import { ScrollView, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { colors, globalStyles } from '../../styles';
+import { TopHeader } from '../../common';
+import { Strings } from '../../constants';
+import { IssueHeaderComponent } from './issue-header-component';
 import {
   ThreadCustomerMemberList,
-  GroupHeaderComponent,
-  Strings,
   ThreadMediaComponent,
-  TopHeader,
-  colors,
-  globalStyles,
-  ThreadLeaveComponent,
-} from '@zonofi/zono-app';
-import { useNavigation } from '@react-navigation/native';
+} from '../thread-screen-details';
 
-export const GroupDetailsComponent: React.FC = () => {
+export const IssueDetailsComponent: React.FC = () => {
   const navigation = useNavigation();
   const onGoBack = () => {
     navigation.canGoBack() && navigation.goBack();
@@ -34,7 +32,7 @@ export const GroupDetailsComponent: React.FC = () => {
         style={[globalStyles.mH12]}
         showsVerticalScrollIndicator={false}
       >
-        <GroupHeaderComponent />
+        <IssueHeaderComponent />
         <ThreadMediaComponent />
         <ThreadCustomerMemberList />
         {/* <ThreadLeaveComponent /> */}
