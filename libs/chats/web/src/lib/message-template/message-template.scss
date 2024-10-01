@@ -78,6 +78,10 @@
     .file-container {
       gap: 4px;
       word-wrap: break-word;
+
+      .document-title {
+        line-break: anywhere;
+      }
     }
   }
 

@@ -7,7 +7,6 @@ import {
   MmemberViewInfoScreen,
   ThreadDetails,
   ThreadSearchScreen,
-  CustomerDetailsScreen,
   ConversationScreen as Conversation,
   ClosedThreadScreen,
 } from '../screens';
@@ -48,6 +47,7 @@ export const ThreadsStack: React.FC<ThreadsStackProps> = () => {
       />
       <Stack.Screen
         name={ZONOAPPROUTES.MEMBER_INFO_SCREEN}
+        //@ts-ignore
         component={MmemberViewInfoScreen}
         options={{ headerShown: false }}
       />
@@ -59,11 +59,6 @@ export const ThreadsStack: React.FC<ThreadsStackProps> = () => {
       <Stack.Screen
         name={ZONOAPPROUTES.CLOSED_THREAD_SCREEN}
         component={ClosedThreadScreen}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name={ZONOAPPROUTES.CUSTOMER_DETAILS_SCREEN}
-        component={CustomerDetailsScreen}
         options={{ headerShown: false }}
       />
     </Stack.Navigator>

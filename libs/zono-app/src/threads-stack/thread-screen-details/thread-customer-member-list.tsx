@@ -4,12 +4,14 @@ import {
   ChannelCustomer,
   ChannelTeamMember,
   ErrorVariants,
+  IssueRole,
   RemoveThreadAction,
   allCommonTheads,
   dispatch,
   getAllSelectedMemberItems,
   showToast,
   updateAllSelectedMemberItem,
+  updateModalNumber,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import Clipboard from '@react-native-clipboard/clipboard';
@@ -28,7 +30,7 @@ import { hasValue } from '../../helpers';
 import { createBottomThreadOptions } from '../get-bottom-thread-actions';
 import { useNavigation } from '@react-navigation/native';
 
-export const CustomerMmeberListComponent: React.FC = () => {
+export const ThreadCustomerMemberList: React.FC = () => {
   const {
     channel,
     workSpaceId,
@@ -49,6 +51,8 @@ export const CustomerMmeberListComponent: React.FC = () => {
     removeChannelMember,
     removeChannelMemberResponse,
     fetchAddTeamMember,
+    updateIssueRoleToMember,
+    updateIssueRoleToMemberResponse,
   } = useThreadApiCalls();
 
   const navigation = useNavigation();
@@ -58,7 +62,6 @@ export const CustomerMmeberListComponent: React.FC = () => {
 
   const [showAllStatus, setShowAllStatus] = useState(false);
   const [addMembersList, setAddMembersList] = useState([]);
-  const [modalNum, setModalNum] = useState<number>(0);
   const [loadingState, setLoadingState] = useState({
     addMember: false,
     viewInfo: false,
@@ -106,23 +109,28 @@ export const CustomerMmeberListComponent: React.FC = () => {
   useEffect(() => {
     if (
       removeChannelMemberResponse.isSuccess ||
-      changeMemberCustomerRoleResponse.isSuccess
+      changeMemberCustomerRoleResponse.isSuccess ||
+      updateIssueRoleToMemberResponse.isSuccess
     ) {
       ref.current?.customerMemberModalClose();
       resetSelectedData();
     }
-  }, [removeChannelMemberResponse, changeMemberCustomerRoleResponse]);
+  }, [
+    removeChannelMemberResponse,
+    changeMemberCustomerRoleResponse,
+    updateIssueRoleToMemberResponse,
+  ]);
 
   const handlePress = (
     item: React.SetStateAction<ChannelCustomer | ChannelTeamMember>,
     typeOf: string
   ) => {
-    setModalNum(1);
     if (typeOf === RemoveThreadAction.CUSTOMER) {
       setCustomerSelected(item as ChannelCustomer);
     } else if (typeOf === RemoveThreadAction.TeamMEMBER) {
       setMemberSelected(item as ChannelTeamMember);
     }
+    dispatch(updateModalNumber(1));
     ref.current?.customerMemberModal();
   };
 
@@ -349,6 +357,30 @@ export const CustomerMmeberListComponent: React.FC = () => {
     }
   };
 
+  const HandleIssueThreadRole = (type: IssueRole, id: string) => {
+    const payload = {
+      channelId: channelId,
+      workspaceId: workSpaceId,
+      userId: userId,
+      customerIds: [],
+      members: [
+        {
+          id,
+          issueRole:
+            type === IssueRole.ASSIGNED
+              ? IssueRole.WATCHER
+              : IssueRole.ASSIGNED,
+        },
+      ],
+      inviteId,
+      sellerWorkspaceId: sellerWorkSpaceId || sId || workSpaceId,
+      numOfMember: 1,
+      showToast: true,
+      isIssueRoleChange: true,
+    };
+    updateIssueRoleToMember(payload);
+  };
+
   const customerMemberActions = createBottomThreadOptions({
     loggedInUserType,
     type: channelType,
@@ -357,9 +389,10 @@ export const CustomerMmeberListComponent: React.FC = () => {
     customerSelected,
     isLoading: changeMemberCustomerRoleResponse.isLoading,
     infoLoader: loadingState.viewInfo,
-    setModalNum,
     ChangeMemberRole,
     handleViewInfo: HandleViewInfoPress,
+    handleIssueThreadRole: HandleIssueThreadRole,
+    issueRoleLoading: updateIssueRoleToMemberResponse.isLoading,
   });
 
   const removeFromThreadPress = () => {
@@ -434,7 +467,6 @@ export const CustomerMmeberListComponent: React.FC = () => {
         //customer member actions
         memberSelected={memberSelected}
         customerSelected={customerSelected}
-        modalNum={modalNum}
         resetSelectedData={resetSelectedData}
         customerMemberDetails={CustomerMmeberMainDetails}
         customerMemberActions={customerMemberActions}
@@ -443,7 +475,6 @@ export const CustomerMmeberListComponent: React.FC = () => {
           leaveChannelResponse?.isLoading ||
           removeChannelMemberResponse?.isLoading
         }
-        leaveType={''}
       />
     </>
   );
