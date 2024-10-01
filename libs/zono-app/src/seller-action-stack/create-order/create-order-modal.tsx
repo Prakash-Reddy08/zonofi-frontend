@@ -51,6 +51,19 @@ export const CreateOrderModal = React.forwardRef(
       ref.current?.close();
     };
 
+    const dispatchError = () => {
+      setloading(false),
+        dispatch(
+          showToast({
+            type: ErrorVariants.DANGER,
+            message: Strings.SOMETHING_WENT_WRONG,
+            canDisplay: true,
+            responseStatus: 'error',
+          })
+        );
+      return;
+    };
+
     const onCSVFilePRess = async () => {
       setloading(true);
       try {
@@ -73,14 +86,7 @@ export const CreateOrderModal = React.forwardRef(
         };
         onUploadDoc(file, activity);
       } catch (error) {
-        dispatch(
-          showToast({
-            type: ErrorVariants.DANGER,
-            message: 'Something went wrong!',
-            canDisplay: true,
-            responseStatus: '',
-          })
-        );
+        dispatchError();
       }
     };
 
@@ -96,15 +102,9 @@ export const CreateOrderModal = React.forwardRef(
           uploadSuccess,
           onUploadError
         );
+        setloading(false);
       } catch (err) {
-        dispatch(
-          showToast({
-            type: ErrorVariants.DANGER,
-            message: 'Something went wrong!',
-            canDisplay: true,
-            responseStatus: '',
-          })
-        );
+        dispatchError();
       }
     };
 
@@ -122,14 +122,7 @@ export const CreateOrderModal = React.forwardRef(
     };
 
     const onUploadError = (error: any) => {
-      dispatch(
-        showToast({
-          type: ErrorVariants.DANGER,
-          message: 'Something went wrong!',
-          canDisplay: true,
-          responseStatus: '',
-        })
-      );
+      dispatchError();
       onModalClose();
     };
 
@@ -155,14 +148,7 @@ export const CreateOrderModal = React.forwardRef(
           });
         }, 500);
       } catch (error) {
-        dispatch(
-          showToast({
-            type: ErrorVariants.DANGER,
-            message: 'Something went wrong!',
-            canDisplay: true,
-            responseStatus: '',
-          })
-        );
+        dispatchError();
       }
     };
 
@@ -170,14 +156,7 @@ export const CreateOrderModal = React.forwardRef(
       try {
         ImagePicker.openPicker(imagePickerConfig as Options).then(onUploadPic);
       } catch (error) {
-        dispatch(
-          showToast({
-            type: ErrorVariants.DANGER,
-            message: 'Something went wrong!',
-            canDisplay: true,
-            responseStatus: '',
-          })
-        );
+        dispatchError();
       }
     };
 
@@ -185,14 +164,7 @@ export const CreateOrderModal = React.forwardRef(
       try {
         ImagePicker.openCamera(imagePickerConfig as Options).then(onUploadPic);
       } catch (error) {
-        dispatch(
-          showToast({
-            type: ErrorVariants.DANGER,
-            message: 'Something went wrong!',
-            canDisplay: true,
-            responseStatus: '',
-          })
-        );
+        dispatchError();
       }
     };
 
@@ -245,7 +217,9 @@ export const CreateOrderModal = React.forwardRef(
         onBackdropPress={() => {
           setloading(false), onClose?.();
         }}
-        onLeftTextPress={onClose}
+        onLeftTextPress={() => {
+          setloading(false), onClose?.();
+        }}
         tittleText={Strings.CREATE_ORDER}
         threadActionData={createOrderActions}
       />

@@ -3,17 +3,51 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { ThreadActionModal } from '../../threads-stack';
 import { Strings } from '../../constants';
 import { SVGS } from '../../assets';
+import ImagePicker, { Options } from 'react-native-image-crop-picker';
+import { ErrorVariants, dispatch, showToast } from '@zonofi/seller-rtk-store';
 
 interface CollectPaymentModalProps {
   onClose: () => void;
 }
 
+const imagePickerConfig = {
+  cropping: true,
+  freeStyleCropEnabled: true,
+  mediaType: 'photo',
+  compressImageQuality: 0.5,
+};
+
 export const CollectPaymentModal = React.forwardRef(
   (props: CollectPaymentModalProps, ref: Ref<BottomSheetModal>) => {
     const { onClose } = props;
-    const onChooseFromPhotos = () => {};
 
-    const onTakePhoto = () => {};
+    const dispatchError = () => {
+      dispatch(
+        showToast({
+          type: ErrorVariants.DANGER,
+          message: Strings.SOMETHING_WENT_WRONG,
+          canDisplay: true,
+          responseStatus: 'error',
+        })
+      );
+      return;
+    };
+
+    const onChooseFromPhotos = () => {
+      try {
+        ImagePicker.openPicker(imagePickerConfig as Options).then();
+      } catch (error) {
+        dispatchError();
+      }
+    };
+
+    const onTakePhoto = () => {
+      try {
+        ImagePicker.openCamera(imagePickerConfig as Options).then();
+      } catch (error) {
+        dispatchError();
+      }
+    };
 
     const collectPaymentActions = [
       {
