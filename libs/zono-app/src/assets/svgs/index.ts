@@ -275,6 +275,8 @@ import CartIconBlack from './cart-icon-black.svg';
 import IconProduct from './icons-product.svg';
 import IconRupee from './icons-rupee.svg';
 import IconCash from './icons-cash.svg';
+import ArrowRightXS from './arrow-right_xs.svg';
+import ClockIn from './clock_in.svg';
 
 export const SVGS = {
   IconCash: IconCash,
@@ -558,4 +560,6 @@ export const SVGS = {
   PaymentGreen,
   TruckSaffron,
   CartIconBlack,
+  ArrowRightXS,
+  ClockIn,
 };
