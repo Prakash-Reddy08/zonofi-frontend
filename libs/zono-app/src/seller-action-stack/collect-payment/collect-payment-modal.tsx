@@ -1,10 +1,11 @@
 import React, { Ref } from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { ThreadActionModal } from '../../threads-stack';
-import { Strings } from '../../constants';
+import { Strings, ZONOAPPROUTES } from '../../constants';
 import { SVGS } from '../../assets';
 import ImagePicker, { Options } from 'react-native-image-crop-picker';
 import { ErrorVariants, dispatch, showToast } from '@zonofi/seller-rtk-store';
+import { useNavigation } from '@react-navigation/native';
 
 interface CollectPaymentModalProps {
   onClose: () => void;
@@ -20,6 +21,7 @@ const imagePickerConfig = {
 export const CollectPaymentModal = React.forwardRef(
   (props: CollectPaymentModalProps, ref: Ref<BottomSheetModal>) => {
     const { onClose } = props;
+    const navigation = useNavigation();
 
     const dispatchError = () => {
       dispatch(
@@ -35,7 +37,7 @@ export const CollectPaymentModal = React.forwardRef(
 
     const onChooseFromPhotos = () => {
       try {
-        ImagePicker.openPicker(imagePickerConfig as Options).then();
+        ImagePicker.openPicker(imagePickerConfig as Options).then(onUploadPic);
       } catch (error) {
         dispatchError();
       }
@@ -43,10 +45,22 @@ export const CollectPaymentModal = React.forwardRef(
 
     const onTakePhoto = () => {
       try {
-        ImagePicker.openCamera(imagePickerConfig as Options).then();
+        ImagePicker.openCamera(imagePickerConfig as Options).then(onUploadPic);
       } catch (error) {
         dispatchError();
       }
+    };
+
+    const onUploadPic = async (media: { path: string; mime: string }) => {
+      //@ts-ignore
+      navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+        screen: ZONOAPPROUTES.COLLECT_PAYMENT_SCREEN,
+        params: {
+          fileSource: media?.path,
+          contentType: media?.mime,
+        },
+      });
+      onClose();
     };
 
     const collectPaymentActions = [

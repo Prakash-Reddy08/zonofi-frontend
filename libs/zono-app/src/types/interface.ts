@@ -272,8 +272,8 @@ export interface UploadFile {
   type: string;
   path: string;
   size?: number;
-  name: string;
-  file: Blob;
+  name?: string;
+  file?: Blob;
 }
 
 export interface Tags {
