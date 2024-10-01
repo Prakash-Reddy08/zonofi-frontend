@@ -71,6 +71,7 @@ import CheckMark from './check_mark.svg';
 import MarketInfoIcon from './market.svg';
 import CheckIn from './check-in.svg';
 import GreenTickCheckIn from './green-tick-check-in.svg';
+import CollectPayment from './collect-payment.svg';
 
 import ChatAvatarOrder from './chat-avatar-order.svg';
 import ChatAvatarDispatch from './chat-avatar-dispatch.svg';
@@ -79,6 +80,7 @@ import ChatAvatarInvoice from './chat-avatar-invoice.svg';
 import ChatAvatarPayment from './chat-avatar-payment.svg';
 
 export const ChatSVGS = {
+  CollectPayment,
   MarketInfoIcon,
   BackIcon,
   Dispatch: isWeb() ? DispatchIconWeb : DispatchIconNative,

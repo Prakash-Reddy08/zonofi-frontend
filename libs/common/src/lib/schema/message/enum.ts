@@ -73,6 +73,7 @@ export enum ChatActionType {
   SEND_CAMPAIGNS = 'Send Campaigns',
   VIEW_ISSUE_THREAD = 'View Issue Thread',
   VIEW_DISPATCH_NOTE = 'View Dispatch Note',
+  COLLECT_PAYMENT_ACTION = 'Collect Payment Action',
   NONE = 'None',
 }
 

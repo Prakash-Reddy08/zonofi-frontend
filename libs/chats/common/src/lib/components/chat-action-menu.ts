@@ -22,7 +22,8 @@ export type ChatActions =
   | 'ledger'
   | 'campaign'
   | 'priceList'
-  | 'createDispatchNotes';
+  | 'createDispatchNotes'
+  | 'collectPayment';
 
 interface ChatActionOptions {
   title: string;
@@ -116,6 +117,14 @@ export const useGetChatActions = (
       title: 'Upload Invoice',
       icon: 'UploadInvoice',
       onPress: () => actionPress(ChatActionType.CREATE_INVOICE_ACTION),
+      color: colors.sereneBlue,
+      disabled: isMember,
+      hide: false,
+    },
+    collectPayment: {
+      title: 'Collect Payment',
+      icon: 'CollectPayment',
+      onPress: () => actionPress(ChatActionType.COLLECT_PAYMENT_ACTION),
       color: colors.sereneBlue,
       disabled: isMember,
       hide: false,
