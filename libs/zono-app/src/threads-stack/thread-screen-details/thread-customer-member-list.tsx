@@ -117,12 +117,12 @@ export const ThreadCustomerMemberList: React.FC = () => {
     item: React.SetStateAction<ChannelCustomer | ChannelTeamMember>,
     typeOf: string
   ) => {
-    dispatch(updateModalNumber(1));
     if (typeOf === RemoveThreadAction.CUSTOMER) {
       setCustomerSelected(item as ChannelCustomer);
     } else if (typeOf === RemoveThreadAction.TeamMEMBER) {
       setMemberSelected(item as ChannelTeamMember);
     }
+    dispatch(updateModalNumber(1));
     ref.current?.customerMemberModal();
   };
 

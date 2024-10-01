@@ -1,6 +1,6 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import { isEmpty } from 'lodash';
+import { isEmpty, isNull, isUndefined } from 'lodash';
 
 export interface threadState {
   allSelectedMemberItem: string[];
@@ -41,7 +41,7 @@ export const threadSlice = createSlice({
       }
     },
     updateModalNumber(state, action: PayloadAction<number>) {
-      if (!isEmpty(action.payload)) {
+      if (!isNull(action.payload) && !isUndefined(action.payload)) {
         state.modalNumber = action.payload;
       } else {
         state.modalNumber = 0;
