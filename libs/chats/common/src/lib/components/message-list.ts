@@ -109,8 +109,8 @@ export const useMessageListCore = ({
     return envelope;
   }, []);
 
-  const fetchHistory = async () => {
-    if (paginationEnd) return;
+  const fetchHistory = () => {
+    if (paginationEnd) return Promise.resolve();
     setFetchingMessages(true);
     try {
       const options = {
@@ -119,25 +119,50 @@ export const useMessageListCore = ({
         start: (messages?.[0]?.timetoken as number) || undefined,
         includeMessageActions: true,
       };
-      const response = (await pubnub.fetchMessages(
-        options
-      )) as ProperFetchMessagesResponse;
-      const newMessages = await Promise.all(
-        (response?.channels[channelId] || []).map((m) => {
-          setMessageDelivered(m);
-          return updateMediaUrl(m);
-        }) as unknown as MessageEnvelope[]
-      );
-      const allMessages = [
-        ...messages,
-        ...newMessages.filter((m) => (isZoey ? m.message?.isZoey : true)),
-      ].sort((a, b) => (a.timetoken as number) - (b.timetoken as number));
-      setMessages(allMessages);
-      setPaginationEnd(
-        !response.more && (!allMessages.length || newMessages.length !== 25)
-      );
+
+      return pubnub
+        .fetchMessages(options)
+        .then((response: ProperFetchMessagesResponse) => {
+          console.log('response => ', response);
+          setFetchingMessages(true);
+          return Promise.all(
+            (response?.channels[channelId] || []).map((m) => {
+              setMessageDelivered(m);
+              return updateMediaUrl(m);
+            }) as unknown as MessageEnvelope[]
+          ).then((newMessages: MessageEnvelope[]) => {
+            const allMessages = [
+              ...messages,
+              ...newMessages.filter((m) => (isZoey ? m.message?.isZoey : true)),
+            ].sort((a, b) => (a.timetoken as number) - (b.timetoken as number));
+            setMessages(allMessages);
+            setPaginationEnd(
+              !response.more &&
+                (!allMessages.length || newMessages.length !== 25)
+            );
+          });
+        });
+
+      // const response = (await pubnub.fetchMessages(
+      //   options
+      // )) as ProperFetchMessagesResponse;
+      // const newMessages = await Promise.all(
+      //   (response?.channels[channelId] || []).map((m) => {
+      //     setMessageDelivered(m);
+      //     return updateMediaUrl(m);
+      //   }) as unknown as MessageEnvelope[]
+      // );
+      // const allMessages = [
+      //   ...messages,
+      //   ...newMessages.filter((m) => (isZoey ? m.message?.isZoey : true)),
+      // ].sort((a, b) => (a.timetoken as number) - (b.timetoken as number));
+      // setMessages(allMessages);
+      // setPaginationEnd(
+      //   !response.more && (!allMessages.length || newMessages.length !== 25)
+      // );
     } catch (error) {
       console.error(error);
+      Promise.reject(error);
     } finally {
       setFetchingMessages(false);
     }
@@ -148,7 +173,7 @@ export const useMessageListCore = ({
     if (channelId === prevChannelId) return;
     if (!initMessagesLoaded[channelId]) {
       fetchHistory()
-        .then(() => {
+        ?.then(() => {
           setInitMessagesLoaded((curr) => ({ ...curr, [channelId]: true }));
         })
         .catch((e) => console.error(e));

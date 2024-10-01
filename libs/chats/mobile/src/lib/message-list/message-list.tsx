@@ -55,9 +55,12 @@ export const MessageList: React.FC<MessageListProps> = ({
   const showLoader = useAppSelector(getShowLoader);
 
   useEffect(() => {
-    async function fetchMoreHistory() {
-      await fetchHistory();
-      setLoadMore(false);
+    function fetchMoreHistory() {
+      fetchHistory()
+        ?.then(() => {
+          setLoadMore(false);
+        })
+        .finally(() => setLoadMore(false));
     }
 
     if (!loadMore || !initMessagesLoaded[channelId]) return;

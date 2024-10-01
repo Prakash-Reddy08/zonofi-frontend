@@ -5,9 +5,9 @@ import { RefreshControl, View } from 'react-native';
 import { Divider } from 'react-native-paper';
 import { colors, globalStyles } from '../styles';
 import { ThreadItem } from './thread-item';
-import { EmptyStateView, Text } from '../common';
+import { EmptyStateView, ListShimmerLoader, Text } from '../common';
 import { SVGS } from '../assets';
-import { Strings } from '../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
 import { ClosedThreadActionHeader } from './closed-thread-action-header';
 
 interface ThreadsListProps {
@@ -24,6 +24,7 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
   onNavigateClosedThreads,
 }) => {
   const [refreshing, setRefreshing] = React.useState(false);
+  const [isLoading, setIsLoading] = React.useState(true);
   const updateRefresh = (val: boolean) => {
     setRefreshing(val);
   };
@@ -51,7 +52,7 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
       Number(a.latestMessageTimeToken || '0')
   );
 
-  return (
+  return(
     <FlashList
       data={threadsData}
       estimatedItemSize={180}
@@ -68,6 +69,10 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
           onRefresh={() => updateRefresh(false)}
         />
       }
+      onLoad={(info) => {
+        console.log('info -> ', info);
+        setIsLoading(false);
+      }}
       ListEmptyComponent={
         <EmptyStateView icon={<SVGS.Threads />} headerText="No Thread Found!" />
       }
