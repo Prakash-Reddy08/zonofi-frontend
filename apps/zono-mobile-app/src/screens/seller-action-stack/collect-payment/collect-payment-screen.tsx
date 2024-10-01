@@ -1,4 +1,4 @@
-import { FC, useEffect, useState } from 'react';
+import React, { FC, useEffect, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { getCurrentChannel, store } from '@zonofi/seller-rtk-store';
 import {
@@ -13,9 +13,11 @@ import {
   GradientButton,
   PaymentDocumentView,
   ParsedDataView,
+  EditPaymentDataModal,
 } from '@zonofi/zono-app';
 import { isNull } from 'lodash';
 import { SellerActionStackNavProps } from '../../../navigation';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 type PaymentMode = 'Cash' | 'Cheque' | 'UPI';
 
@@ -24,9 +26,11 @@ export const CollectPaymentScreen: FC<
 > = ({ navigation, route }) => {
   const { fileSource, contentType } = route?.params;
 
-  const paymentMode: PaymentMode = 'Cheque';
-
+  const paymentMode: PaymentMode = 'UPI';
   const channel = getCurrentChannel(store.getState());
+
+  const editPaymentDataModalRef = useRef<BottomSheetModal>(null);
+
   const onBackPress = () => {
     navigation.canGoBack() && navigation.goBack();
   };
@@ -76,14 +80,13 @@ export const CollectPaymentScreen: FC<
       ...(modeSpecificDetails[paymentMode] || upiPaymentDetails),
     ];
   };
-
   const parsedData = getParsedPaymentDetails(paymentMode);
 
   const documentActions = [
     {
       icon: <SVGS.FirmEdit />,
       label: 'Edit',
-      onPress: () => {},
+      onPress: () => editPaymentDataModalRef.current?.present(),
       style: [globalStyles.mT4, globalStyles.mB20],
     },
     {
@@ -136,6 +139,12 @@ export const CollectPaymentScreen: FC<
           disabled={isNull(uploadedFiles)}
         />
       </View>
+      <EditPaymentDataModal
+        ref={editPaymentDataModalRef}
+        onBackdropPress={() => editPaymentDataModalRef.current?.close()}
+        onLeftTextPress={() => editPaymentDataModalRef.current?.close()}
+        editableData={parsedData}
+      />
     </View>
   );
 };
