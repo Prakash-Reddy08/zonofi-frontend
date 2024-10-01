@@ -1,24 +1,20 @@
 import { SafeAreaView, ScrollView, View, StatusBar } from 'react-native';
-import { ThreadsStackNavProps } from '../../../navigation';
+import { useChannelDetails } from '../useChannelDetails';
+import { InviteUserType } from '../../types';
+import { colors, globalStyles } from '../../styles';
+import { CustomerHeaderComponent } from './customer-header-component';
+import { Toast } from '../../common';
+import { LedgerInfoScroll } from '../../bottom-navigation-stack';
+import { CustomerFirmDetailComponent } from './customer-firm-detail-component';
+import { CustomerActionsComponent } from './customer-actions-component';
 import {
-  colors,
-  globalStyles,
-  LedgerInfoScroll,
-  CustomerHeaderComponent,
-  CustomerFirmDetailComponent,
-  CustomerActionsComponent,
-  CustomerMediaComponent,
-  CustomerLockCompoenent,
-  CustomerMmeberListComponent,
-  InviteUserType,
-  Toast,
-} from '@zonofi/zono-app';
-import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
+  ThreadCustomerMemberList,
+  ThreadMediaComponent,
+} from '../thread-screen-details';
+import { CustomerLockComponent } from './customer-lock-component';
 
-export const CustomerDetailsScreen: React.FC<
-  ThreadsStackNavProps<'CustomerDetailsScreen'>
-> = ({ navigation }) => {
-  const loggedInUserType = useGetLoggedInUserType();
+export const CustomerDetailsComponent: React.FC = () => {
+  const { loggedInUserType, isSalesOrPricipal } = useChannelDetails();
   const isPrincipal = loggedInUserType === InviteUserType.PRINCIPAL;
 
   return (
@@ -44,9 +40,10 @@ export const CustomerDetailsScreen: React.FC<
             <View style={[globalStyles.pH16, globalStyles.mTMinus10]}>
               <CustomerFirmDetailComponent />
               <CustomerActionsComponent />
-              <CustomerMediaComponent />
-              <CustomerMmeberListComponent />
-              {isPrincipal && <CustomerLockCompoenent />}
+              <ThreadMediaComponent />
+              <ThreadCustomerMemberList />
+              {/* {isSalesOrPricipal && <ThreadLeaveComponent />} */}
+              {isPrincipal && <CustomerLockComponent />}
             </View>
           </View>
         </ScrollView>

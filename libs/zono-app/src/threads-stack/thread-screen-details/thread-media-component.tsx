@@ -4,7 +4,7 @@ import { Strings, ZONOAPPROUTES } from '../../constants';
 import { ThreadDetailSection } from '../thread-detail-section';
 import { useNavigation } from '@react-navigation/native';
 
-export const CustomerMediaComponent: React.FC = () => {
+export const ThreadMediaComponent: React.FC = () => {
   const navigation = useNavigation();
   const onMediaPress = () => {
     //@ts-ignore
