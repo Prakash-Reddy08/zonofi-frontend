@@ -8,7 +8,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import React from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '../assets';
 import { Strings, ZONOAPPROUTES } from '../constants';
 import { getCalculatedAmount } from '@zonofi/common';
@@ -18,6 +18,7 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { padStart } from 'lodash';
 import { DateRange, InviteUserType } from '../types';
 import { Text } from '../common';
+import { Divider } from 'react-native-paper';
 
 interface Props {
   dateRange: DateRange;
@@ -114,7 +115,7 @@ export const SalesMetricsCard: React.FC<Props> = ({ dateRange, isRefetch }) => {
   return (
     <View
       style={[
-        globalStyles.p16,
+        globalStyles.pV16,
         globalStyles.gap24,
         globalStyles.borderRd16,
         globalStyles.pB20,
@@ -128,10 +129,16 @@ export const SalesMetricsCard: React.FC<Props> = ({ dateRange, isRefetch }) => {
     >
       <SalesChartHeader
         headerText={Strings.YOUR_METRICS}
-        containerStyles={[globalStyles.pH6, globalStyles.pT3]}
+        containerStyles={[
+          globalStyles.pH6,
+          globalStyles.pT3,
+          globalStyles.pH16,
+        ]}
         dateRange={dateRange}
       />
-      <View style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pH6]}>
+      <View
+        style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pH16]}
+      >
         {salesMatrics.map((data, index) => (
           <Pressable
             key={index}
@@ -168,6 +175,89 @@ export const SalesMetricsCard: React.FC<Props> = ({ dateRange, isRefetch }) => {
           </Pressable>
         ))}
       </View>
+      <ClockInCard />
+    </View>
+  );
+};
+
+const ClockInCard = () => {
+  const onCardPress = () => {
+    console.log('onCardPress');
+  };
+  const onClockInNOut = () => {
+    console.log('onClockIn');
+  };
+  return (
+    <View>
+      <Divider style={[globalStyles.divider, globalStyles.mB12]} />
+      <Pressable
+        style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pH16]}
+        onPress={onCardPress}
+      >
+        <View style={[globalStyles.flexRowAlCenter, globalStyles.gap12]}>
+          <SVGS.ClockIn />
+          <View style={[globalStyles.flexRow]}>
+            <View>
+              <Text
+                style={[
+                  globalStyles.ttHovesDemiBold12,
+                  {
+                    color: colors['lightTheme'].tertiaryTextBlack,
+                  },
+                ]}
+              >
+                18 Sep
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium12,
+                    {
+                      color: colors['lightTheme'].textPrimaryGrey,
+                    },
+                  ]}
+                >
+                  {' '}
+                  Wednesday
+                </Text>
+              </Text>
+              <Text
+                style={[
+                  globalStyles.ttHovesDemiBold12,
+                  {
+                    color: colors['lightTheme'].tertiaryTextBlack,
+                  },
+                ]}
+              >
+                0.05h / 8h
+              </Text>
+            </View>
+            <SVGS.ArrowRightXS style={[globalStyles.mT2]} />
+          </View>
+        </View>
+        <TouchableOpacity
+          onPress={onClockInNOut}
+          style={[
+            globalStyles.alCentJcCenter,
+            globalStyles.borderRd24,
+            globalStyles.pV12,
+            globalStyles.pH18,
+            {
+              backgroundColor: colors['lightTheme'].black,
+            },
+          ]}
+        >
+          <Text
+            style={[
+              globalStyles.textAlignCenter,
+              globalStyles.ttHovesDemiBold14,
+              {
+                color: colors['lightTheme'].white,
+              },
+            ]}
+          >
+            Clock In
+          </Text>
+        </TouchableOpacity>
+      </Pressable>
     </View>
   );
 };
