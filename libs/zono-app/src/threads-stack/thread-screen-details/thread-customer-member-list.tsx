@@ -4,6 +4,7 @@ import {
   ChannelCustomer,
   ChannelTeamMember,
   ErrorVariants,
+  IssueRole,
   RemoveThreadAction,
   allCommonTheads,
   dispatch,
@@ -50,6 +51,8 @@ export const ThreadCustomerMemberList: React.FC = () => {
     removeChannelMember,
     removeChannelMemberResponse,
     fetchAddTeamMember,
+    updateIssueRoleToMember,
+    updateIssueRoleToMemberResponse,
   } = useThreadApiCalls();
 
   const navigation = useNavigation();
@@ -106,12 +109,17 @@ export const ThreadCustomerMemberList: React.FC = () => {
   useEffect(() => {
     if (
       removeChannelMemberResponse.isSuccess ||
-      changeMemberCustomerRoleResponse.isSuccess
+      changeMemberCustomerRoleResponse.isSuccess ||
+      updateIssueRoleToMemberResponse.isSuccess
     ) {
       ref.current?.customerMemberModalClose();
       resetSelectedData();
     }
-  }, [removeChannelMemberResponse, changeMemberCustomerRoleResponse]);
+  }, [
+    removeChannelMemberResponse,
+    changeMemberCustomerRoleResponse,
+    updateIssueRoleToMemberResponse,
+  ]);
 
   const handlePress = (
     item: React.SetStateAction<ChannelCustomer | ChannelTeamMember>,
@@ -349,6 +357,30 @@ export const ThreadCustomerMemberList: React.FC = () => {
     }
   };
 
+  const HandleIssueThreadRole = (type: IssueRole, id: string) => {
+    const payload = {
+      channelId: channelId,
+      workspaceId: workSpaceId,
+      userId: userId,
+      customerIds: [],
+      members: [
+        {
+          id,
+          issueRole:
+            type === IssueRole.ASSIGNED
+              ? IssueRole.WATCHER
+              : IssueRole.ASSIGNED,
+        },
+      ],
+      inviteId,
+      sellerWorkspaceId: sellerWorkSpaceId || sId || workSpaceId,
+      numOfMember: 1,
+      showToast: true,
+      isIssueRoleChange: true,
+    };
+    updateIssueRoleToMember(payload);
+  };
+
   const customerMemberActions = createBottomThreadOptions({
     loggedInUserType,
     type: channelType,
@@ -359,6 +391,8 @@ export const ThreadCustomerMemberList: React.FC = () => {
     infoLoader: loadingState.viewInfo,
     ChangeMemberRole,
     handleViewInfo: HandleViewInfoPress,
+    handleIssueThreadRole: HandleIssueThreadRole,
+    issueRoleLoading: updateIssueRoleToMemberResponse.isLoading,
   });
 
   const removeFromThreadPress = () => {
