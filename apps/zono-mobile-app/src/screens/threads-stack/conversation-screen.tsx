@@ -185,6 +185,7 @@ export const ConversationScreen: React.FC<
           });
           break;
         case ChatActionType.COLLECT_PAYMENT_ACTION:
+          ref?.current?.onCollectPayment();
           break;
         default:
           break;

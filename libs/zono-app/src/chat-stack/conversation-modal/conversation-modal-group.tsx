@@ -52,6 +52,7 @@ export const ConversationModalGroup = forwardRef(
     const uploadInvoiceModalRef = React.useRef<BottomSheetModal>(null);
     const invoiceDownloadModalRef = React.useRef<BottomSheetModal>(null);
     const checkinModalRef = React.useRef<BottomSheetModal>(null);
+    const collectPaymentModalRef = React.useRef<BottomSheetModal>(null);
     const [isOpenImageModal, setIsOpenImageModal] = React.useState(false);
     const [selectedImage, setSelectedImage] = React.useState('');
     const onCloseModal = () => {
@@ -174,6 +175,7 @@ export const ConversationModalGroup = forwardRef(
         setIsOpenImageModal(true);
       },
       onCheckin: () => checkinModalRef.current?.present(),
+      onCollectPayment: () => collectPaymentModalRef.current?.present(),
     }));
 
     const MODAL_CONTENT: Partial<
@@ -272,7 +274,10 @@ export const ConversationModalGroup = forwardRef(
             },
           ]}
         />
-        <CheckInModal ref={checkinModalRef} type={CheckinModalType.HOME_SCREEN} />
+        <CheckInModal
+          ref={checkinModalRef}
+          type={CheckinModalType.HOME_SCREEN}
+        />
       </React.Fragment>
     );
   }

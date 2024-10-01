@@ -19,3 +19,4 @@ export * from './closed-thread-action-header';
 export * from './customer-thread-details';
 export * from './issue-thread-info';
 export * from './threads-view';
+export * from './thread-action-modal'
