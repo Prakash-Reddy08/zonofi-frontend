@@ -22,7 +22,7 @@ export type ChatActions =
   | 'ledger'
   | 'campaign'
   | 'priceList'
-  | 'createDispatchNotes'
+  | 'dispatch'
   | 'collectPayment';
 
 interface ChatActionOptions {
@@ -105,11 +105,11 @@ export const useGetChatActions = (
       disabled: isMember,
       hide: false,
     },
-    createDispatchNotes: {
+    dispatch: {
       title: 'Upload Dispatch Note',
       icon: 'Dispatch',
       onPress: () => actionPress(ChatActionType.CREATE_DISPATCH_NOTES),
-      color: colors.lavender,
+      color: colors.veryPaleOrange,
       disabled: isMember,
       hide: true,
     },
@@ -117,14 +117,6 @@ export const useGetChatActions = (
       title: 'Upload Invoice',
       icon: 'UploadInvoice',
       onPress: () => actionPress(ChatActionType.CREATE_INVOICE_ACTION),
-      color: colors.sereneBlue,
-      disabled: isMember,
-      hide: false,
-    },
-    collectPayment: {
-      title: 'Collect Payment',
-      icon: 'CollectPayment',
-      onPress: () => actionPress(ChatActionType.COLLECT_PAYMENT_ACTION),
       color: colors.sereneBlue,
       disabled: isMember,
       hide: false,
@@ -149,7 +141,7 @@ export const useGetChatActions = (
       title: 'Send Template',
       icon: 'Template',
       onPress: () => actionPress(ChatActionType.SEND_TEMPLATE),
-      color: colors.gainsboro,
+      color: colors.paleSpringBud,
       disabled: isMember,
       hide: true,
     },
@@ -182,6 +174,14 @@ export const useGetChatActions = (
       color: colors.azureishWhite,
       disabled: isMember,
       hide: true,
+    },
+    collectPayment: {
+      title: 'Collect Payment',
+      icon: 'CollectPayment',
+      onPress: () => actionPress(ChatActionType.COLLECT_PAYMENT),
+      color: colors.sereneBlue,
+      disabled: false,
+      hide: false,
     },
   };
 
