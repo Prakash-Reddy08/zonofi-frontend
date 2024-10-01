@@ -1,5 +1,5 @@
 import { FC, useEffect, useState } from 'react';
-import { ScrollView, TouchableOpacity, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { getCurrentChannel, store } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_WIDTH,
@@ -7,16 +7,15 @@ import {
   TopHeader,
   colors,
   globalStyles,
-  Text,
-  DocumentView,
-  ACTUAL_HEIGHT,
   UploadFile,
   formatToIndianCurrency,
   SVGS,
   GradientButton,
+  PaymentDocumentView,
+  ParsedDataView,
 } from '@zonofi/zono-app';
-import { SellerActionStackNavProps } from '../../../navigation';
 import { isNull } from 'lodash';
+import { SellerActionStackNavProps } from '../../../navigation';
 
 type PaymentMode = 'Cash' | 'Cheque' | 'UPI';
 
@@ -25,7 +24,7 @@ export const CollectPaymentScreen: FC<
 > = ({ navigation, route }) => {
   const { fileSource, contentType } = route?.params;
 
-  const paymentMode: PaymentMode = 'UPI';
+  const paymentMode: PaymentMode = 'Cheque';
 
   const channel = getCurrentChannel(store.getState());
   const onBackPress = () => {
@@ -80,7 +79,7 @@ export const CollectPaymentScreen: FC<
 
   const parsedData = getParsedPaymentDetails(paymentMode);
 
-  const docActions = [
+  const documentActions = [
     {
       icon: <SVGS.FirmEdit />,
       label: 'Edit',
@@ -115,110 +114,12 @@ export const CollectPaymentScreen: FC<
         contentContainerStyle={[globalStyles.m16]}
         showsVerticalScrollIndicator={false}
       >
-        {/* View 1 */}
-        <Text
-          style={[
-            globalStyles.ttHovesDemiBold10,
-            globalStyles.letterSpaceOneAndtwoTenth,
-            globalStyles.mT8,
-            globalStyles.mB12,
-            { color: colors['lightTheme'].secondaryBlack },
-          ]}
-        >
-          {'PAYMENT DOCUMENT'}
-        </Text>
-        {uploadedFiles && (
-          <View
-            style={[
-              globalStyles.p16,
-              globalStyles.borderRd12,
-              { backgroundColor: colors['lightTheme'].white },
-            ]}
-          >
-            <View style={[globalStyles.alignSelfFlexStart]}>
-              <DocumentView
-                item={uploadedFiles}
-                onCrossPress={() => setUploadedFiles(null)}
-                needViewComponent={false}
-                imageWidth={ACTUAL_WIDTH * 0.4}
-                imageHeight={ACTUAL_HEIGHT * 0.165}
-                resizeMode="cover"
-              />
-            </View>
-          </View>
-        )}
+        <PaymentDocumentView
+          uploadedFiles={uploadedFiles}
+          onRemoveFile={() => setUploadedFiles(null)}
+        />
 
-        {/* View 2 */}
-        <Text
-          style={[
-            globalStyles.ttHovesDemiBold10,
-            globalStyles.letterSpaceOneAndtwoTenth,
-            globalStyles.mT24,
-            globalStyles.mB12,
-            { color: colors['lightTheme'].secondaryBlack },
-          ]}
-        >
-          {'PARSED DATA FROM IMAGE'}
-        </Text>
-
-        <View
-          style={[
-            globalStyles.p16,
-            globalStyles.borderRd12,
-            { backgroundColor: colors['lightTheme'].white },
-          ]}
-        >
-          {parsedData?.map((item, index) => {
-            return (
-              <View key={index}>
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium12,
-                    { color: colors['lightTheme'].textSecondary },
-                  ]}
-                >
-                  {item.label}
-                </Text>
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium16,
-                    globalStyles.mB16,
-                    { color: colors['lightTheme'].secondaryBlack },
-                  ]}
-                >
-                  {item.value}
-                </Text>
-              </View>
-            );
-          })}
-
-          {/* View 3 */}
-          {parsedData?.length > 0 && (
-            <View>
-              {docActions?.map((item, index) => {
-                return (
-                  <View key={index}>
-                    <TouchableOpacity
-                      activeOpacity={0.7}
-                      style={[globalStyles.flexRowAlCenter, ...item.style]}
-                      onPress={item.onPress}
-                    >
-                      {item?.icon}
-                      <Text
-                        style={[
-                          globalStyles.ttHovesMedium16,
-                          { color: colors['lightTheme'].brandiesBlue },
-                        ]}
-                      >
-                        {item?.label}
-                      </Text>
-                    </TouchableOpacity>
-                  </View>
-                );
-              })}
-            </View>
-          )}
-        </View>
+        <ParsedDataView parsedData={parsedData} docActions={documentActions} />
       </ScrollView>
       <View
         style={[

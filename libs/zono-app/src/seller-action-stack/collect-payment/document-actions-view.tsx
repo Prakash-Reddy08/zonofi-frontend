@@ -1,0 +1,42 @@
+import { FC } from 'react';
+import { TouchableOpacity, View, ViewStyle } from 'react-native';
+import { colors, globalStyles } from '../../styles';
+import { Text } from '../../common';
+
+export interface DocumentAction {
+  icon: JSX.Element;
+  label: string;
+  onPress: () => void;
+  style: ViewStyle[];
+}
+
+interface DocumentActionsViewProps {
+  docActions: DocumentAction[];
+}
+
+export const DocumentActionsView: FC<DocumentActionsViewProps> = ({
+  docActions,
+}) => {
+  return (
+    <View>
+      {docActions.map((item, index) => (
+        <TouchableOpacity
+          key={index}
+          activeOpacity={0.7}
+          style={[globalStyles.flexRowAlCenter, ...item.style]}
+          onPress={item.onPress}
+        >
+          {item.icon}
+          <Text
+            style={[
+              globalStyles.ttHovesMedium16,
+              { color: colors['lightTheme'].brandiesBlue },
+            ]}
+          >
+            {item.label}
+          </Text>
+        </TouchableOpacity>
+      ))}
+    </View>
+  );
+};
