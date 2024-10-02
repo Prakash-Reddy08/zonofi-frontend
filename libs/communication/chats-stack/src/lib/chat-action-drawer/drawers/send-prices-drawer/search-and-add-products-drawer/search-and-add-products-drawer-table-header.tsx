@@ -5,8 +5,6 @@ import {
   Popper,
   Paper,
   ClickAwayListener,
-  MenuItem,
-  MenuList,
   Checkbox,
 } from '@mui/material';
 import { Products } from '@zonofi/seller-rtk-store';
@@ -15,52 +13,57 @@ import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import * as React from 'react';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { useEffect } from 'react';
-import Icon from 'react-native-easy-icon';
-import Popup from 'reactjs-popup';
+interface Category {
+  categoryName: string;
+  categoryCode: string;
+  categoryId: string;
+}
 export interface SearchAndAddProductsDrawerTableHeaderProps {
   searchQuery: string;
   setSearchQuery: (query: string) => void;
   getProductsListAPIResponseData: Products | undefined;
-  setSelectedCategoryCodes: any;
-  handleSearch: any;
-  selectedCategoryCodes: any[];
-  // handleSearch: any;
+  setSelectedCategoryCodes: React.Dispatch<React.SetStateAction<Category[]>>;
+  handleSearch: () => void;
+  selectedCategoryCodes: Category[];
 }
 
-export default function SearchAndProductsDrawerTableHeader(
-  props: SearchAndAddProductsDrawerTableHeaderProps
-) {
-  const { selectedCategoryCodes, setSelectedCategoryCodes, handleSearch } =
-    props;
+const SearchAndProductsDrawerTableHeader = ({
+  searchQuery,
+  setSearchQuery,
+  getProductsListAPIResponseData,
+  setSelectedCategoryCodes,
+  handleSearch,
+  selectedCategoryCodes,
+}: SearchAndAddProductsDrawerTableHeaderProps) => {
   const [open, setOpen] = React.useState(false);
   const anchorRef = React.useRef<HTMLButtonElement>(null);
   const [filterpopUp, setFilterpopUp] = React.useState(false);
+  const [applyFilterArray, setApplyFilterArray] = React.useState<Category[]>(
+    []
+  );
 
-  function handleListKeyDown(event: React.KeyboardEvent) {
-    if (event.key === 'Tab') {
-      event.preventDefault();
-      setOpen(false);
-    } else if (event.key === 'Escape') {
-      setOpen(false);
-    }
-  }
-
-  const handleCheckboxChange = (key: any, isChecked: boolean) => {
-    props.setSelectedCategoryCodes((prevSelectedCodes) => {
-      if (isChecked) {
-        return [...prevSelectedCodes, key];
-      } else {
-        return prevSelectedCodes.filter(
-          (code) => code?.categoryCode !== key?.categoryCode
-        );
-      }
-    });
+  const commonButtonStyle = {
+    border: '1px solid #D5DAE3',
+    borderRadius: 4,
+    padding: '6px 8px',
+    height: 35,
   };
 
-  const handlApply = () => {
-    props.handleSearch();
+  const handleCheckboxChange = (key: any, isChecked: boolean) => {
+    setSelectedCategoryCodes((prevSelectedCodes) =>
+      isChecked
+        ? [...prevSelectedCodes, key]
+        : prevSelectedCodes.filter(
+            (code) => code?.categoryCode !== key?.categoryCode
+          )
+    );
+  };
+
+  const handleApply = () => {
+    handleSearch();
     setOpen(false);
-    setFilterpopUp(false)
+    setFilterpopUp(false);
+    setApplyFilterArray(selectedCategoryCodes);
   };
 
   const handleClose = (event: Event | React.SyntheticEvent) => {
@@ -70,19 +73,19 @@ export default function SearchAndProductsDrawerTableHeader(
     ) {
       return;
     }
-
     setOpen(false);
   };
 
-  const handleToggle = () => {
-    setOpen((prevOpen) => !prevOpen);
-  };
-
   useEffect(() => {
-    if (props.selectedCategoryCodes.length === 0) {
-      props.handleSearch();
+    if (selectedCategoryCodes.length === 0) {
+      handleSearch();
     }
-  }, [props.selectedCategoryCodes]);
+    if (applyFilterArray.length > selectedCategoryCodes.length) {
+      setApplyFilterArray(selectedCategoryCodes);
+    }
+  }, [selectedCategoryCodes]);
+
+ 
 
   return (
     <div
@@ -111,25 +114,19 @@ export default function SearchAndProductsDrawerTableHeader(
             color: 'rgb(9 56 66)',
           }}
           placeholder="Search and add product Title"
-          value={props.searchQuery}
-          onChange={(e) => props.setSearchQuery(e.target.value)}
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
           startAdornment={
             <COMMS_SVGS.Search color="#BFC0C2" style={{ marginRight: 8 }} />
           }
         />
 
         <Button
-          style={{
-            border: '1px solid #D5DAE3',
-            borderRadius: 4,
-            padding: '6px 8px',
-            marginLeft: 8,
-            height: 35,
-          }}
+          
+          style={{ ...commonButtonStyle, marginLeft: 8 }}
           ref={anchorRef}
-          onClick={handleToggle}
+          onClick={() => setOpen((prevOpen) => !prevOpen)}
         >
-          {' '}
           <CustomSvg
             className="margin-right-8"
             colors={{ fill: '#707D92' }}
@@ -161,7 +158,7 @@ export default function SearchAndProductsDrawerTableHeader(
             >
               <Paper style={{ padding: 24 }}>
                 <ClickAwayListener onClickAway={handleClose}>
-                  <>
+                  <div>
                     <div
                       style={{
                         display: 'flex',
@@ -179,54 +176,49 @@ export default function SearchAndProductsDrawerTableHeader(
                           paddingBottom: 0,
                         }}
                         onClick={() => {
-                          props.setSelectedCategoryCodes([]);
+                          setSelectedCategoryCodes([]);
                           setOpen(false);
                         }}
                       >
                         Clear Filter
                       </Button>
                     </div>
-                    {props.getProductsListAPIResponseData?.categoryCodes.map(
-                      (key, item) => {
-                        return (
-                          <div
-                            style={{
-                              display: 'flex',
-                              flexDirection: 'row',
-                              alignItems: 'center',
-                              justifyContent: 'flex-start',
-                              marginBottom: 20,
-                              borderWidth: '1px',
+                    {getProductsListAPIResponseData?.categoryCodes.map(
+                      (key) => (
+                        <div
+                          key={key.categoryCode}
+                          style={{
+                            display: 'flex',
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            marginBottom: 20,
+                          }}
+                        >
+                          <Checkbox
+                            value={key?.categoryName}
+                            checked={selectedCategoryCodes.some(
+                              (selected) =>
+                                selected.categoryCode === key.categoryCode
+                            )}
+                            onChange={(e) =>
+                              handleCheckboxChange(key, e.target.checked)
+                            }
+                            sx={{
+                              borderColor: '#BFC0C2',
+                              width: 16,
+                              height: 16,
+                              marginRight: '8px',
+                              color: '#BFC0C2',
                             }}
+                          />
+                          <div
+                            style={{ color: '#1D1D22' }}
+                            className="regular-14"
                           >
-                            <Checkbox
-                              value={key?.categoryName}
-                              checked={selectedCategoryCodes.some(
-                                (selected) =>
-                                  selected.categoryCode === key.categoryCode
-                              )}
-                              onChange={(e) =>
-                                handleCheckboxChange(key, e.target.checked)
-                              }
-                              style={{ borderColor: '#BFC0C2' }}
-                              sx={{
-                                borderColor: '#BFC0C2',
-                                width: 16,
-                                height: 16,
-                                marginRight: '8px',
-                                color: '#BFC0C2',
-                                borderWidth: '1px',
-                              }}
-                            />
-                            <div
-                              style={{ color: '#1D1D22' }}
-                              className="regular-14"
-                            >
-                              {key?.categoryName}
-                            </div>
+                            {key?.categoryName}
                           </div>
-                        );
-                      }
+                        </div>
+                      )
                     )}
                     <Button
                       sx={{
@@ -237,130 +229,125 @@ export default function SearchAndProductsDrawerTableHeader(
                         background: '#33A7E8',
                         padding: '11px',
                         '&:hover': {
-                          background: '#33A7E8', // Keep the same background color
+                          background: '#33A7E8',
                         },
                       }}
-                      onClick={() => {
-                        handlApply();
-                      }}
+                      onClick={handleApply}
                     >
                       Apply
                     </Button>
-                  </>
+                  </div>
                 </ClickAwayListener>
               </Paper>
             </Grow>
           )}
         </Popper>
       </div>
-      <div>
-        {props.selectedCategoryCodes.length > 0 && !open && (
-          <div
+      {applyFilterArray.length > 0 && (
+        <div
+          style={{
+            display: 'flex',
+            gap: 8,
+            alignItems: 'center',
+            fontFamily: 'Segoe UI, sans-serif',
+            fontSize: 14,
+            marginTop: 16,
+          }}
+        >
+          <p
             style={{
-              position: 'relative',
-              display: 'flex',
-              gap: 8,
-              alignItems: 'center',
-              fontFamily: 'Segoe UI, sans-serif',
+              fontSize: 14,
+              color: '#626F86',
+              fontFamily: 'Segoe-UI-SemiBold',
+              margin: 0,
             }}
           >
-            <p
+            Category Filter
+          </p>
+          <div style={{ position: 'relative' }}>
+            <div
               style={{
-                fontSize: 14,
+                display: 'flex',
+                alignItems: 'center',
+                cursor: 'pointer',
+                border: '1px solid #2C9AD9',
+                padding: '8px',
+                borderRadius: '4px',
+                backgroundColor: '#E8F4FA',
+                fontWeight: '600',
                 color: '#626F86',
-                fontFamily: 'Segoe-UI-SemiBold',
+                gap: 8,
               }}
+              onClick={() => setFilterpopUp(!filterpopUp)}
             >
-              Category Filter
-            </p>
-            <div>
+              <p style={{ margin: 0 }}>
+                {selectedCategoryCodes[0]?.categoryName}
+              </p>
+              <img
+                src={SHARED_SVGS.CloseIconOutline}
+                alt="price list"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelectedCategoryCodes([]);
+                  setFilterpopUp(true);
+                }}
+                style={{ cursor: 'pointer', width: 16, height: 16 }}
+              />
+            </div>
+            {filterpopUp && (
               <div
                 style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  cursor: 'pointer',
-                  border: '1px solid #2C9AD9',
-                  padding: '8px',
-                  borderRadius: '4px',
-                  backgroundColor: '#E8F4FA',
-                  fontFamily: 'Segoe UI, sans-serif',
-                  fontWeight: '600',
-                  color: '#626F86',
-                  fontSize: 14,
+                  position: 'absolute',
+                  top: '100%',
+                  left: 0,
+                  marginTop: 8,
+                  backgroundColor: 'white',
+                  borderRadius: 4,
+                  zIndex: 130,
+                  width: 'max-content',
+                  boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.1)',
+                  padding: 8,
+                  border: '1px solid #ccc',
                 }}
-                onClick={() => setFilterpopUp(!filterpopUp)}
               >
-                <p style={{ margin: '0', marginRight: '8px' }}>
-                  {selectedCategoryCodes[0]?.categoryName}
-                </p>
-                <img
-                  src={SHARED_SVGS.CloseIconOutline}
-                  alt="price list"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setSelectedCategoryCodes([]);
-                  }}
-                  style={{ cursor: 'pointer', width: '16px', height: '16px' }}
-                />
-              </div>
-              {filterpopUp && (
-                <div
-                  style={{
-                    position: 'absolute',
-                    left: '0',
-                    backgroundColor: 'white',
-                    borderRadius: '4px',
-                    zIndex: 130,
-                    marginLeft:13,
-                    width: 'max-content',
-                  }}
-                >
-                  {selectedCategoryCodes?.map((eachCategoryCode) => (
-                    <div
-                      key={eachCategoryCode.categoryCode}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent:'space-between',
-                        boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.1)',
-                        border: '2px solid #ccc',
-                        borderRadius:5,
-                        paddingRight:5,
-                        paddingLeft:5
-    
+                {applyFilterArray?.map((eachCategoryCode) => (
+                  <div
+                    key={eachCategoryCode?.categoryCode}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      padding: 5,
+                      borderBottom: '1px solid #eee',
+                    }}
+                  >
+                    <p style={{ margin: 0, marginRight: 8 }}>
+                      {eachCategoryCode?.categoryName}
+                    </p>
+                    <img
+                      src={SHARED_SVGS.CloseIconOutline}
+                      alt="remove category"
+                      onClick={() => {
+                        setSelectedCategoryCodes((prevSelectedCategoryCodes) =>
+                          prevSelectedCategoryCodes.filter(
+                            (category) =>
+                              category.categoryCode !==
+                              eachCategoryCode?.categoryCode
+                          )
+                        );
+                        handleSearch();
                       }}
-                    >
-                      <p style={{ margin: '0', marginRight: '8px' }}>
-                        {eachCategoryCode?.categoryName}
-                      </p>
-                      <img
-                        src={SHARED_SVGS.CloseIconOutline}
-                        alt="remove category"
-                        onClick={() => {
-                          setSelectedCategoryCodes(
-                            (prevSelectedCategoryCodes) =>
-                              prevSelectedCategoryCodes.filter(
-                                (category) =>
-                                  category.categoryName !==
-                                  eachCategoryCode?.categoryName
-                              )
-                          );
-                          handleSearch();
-                        }}
-                        style={{
-                          cursor: 'pointer',
-                          width: '16px',
-                          height: '16px',
-                        }}
-                      />
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
+                      style={{ cursor: 'pointer', width: 16, height: 16 }}
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
-}
+};
+
+export default SearchAndProductsDrawerTableHeader;

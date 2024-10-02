@@ -27,6 +27,12 @@ interface SearchAndAddProductsDrawerProps {
   >;
 }
 
+interface Category {
+  categoryName: string;
+  categoryCode: string;
+  categoryId: string;
+}
+
 export const SearchAndAddProductsDrawer: React.FC<
   SearchAndAddProductsDrawerProps
 > = ({ onClose, open, addedPriceListItems, setAddedPriceListItems }) => {
@@ -60,7 +66,7 @@ export const SearchAndAddProductsDrawer: React.FC<
     useGetCfaProductsListMutation();
 
   const [selectedCategoryCodes, setSelectedCategoryCodes] = React.useState<
-    any[]
+    Category[]
   >([]);
 
   const workspaceId = useAppSelector(getWorkspaceId);
