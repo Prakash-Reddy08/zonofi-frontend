@@ -62,7 +62,7 @@ import { ReactComponent as SearchProperty } from './svgs/search_property.svg';
 import Bot from './svgs/bot.svg';
 import ViewDetailsIcon from './svgs/view-details-icon.svg';
 import InviteLinkIcon from './svgs/invite-link-icon.svg';
-import {ReactComponent as InviteLinkIconComponent} from './svgs/invite-link-icon.svg';
+import { ReactComponent as InviteLinkIconComponent } from './svgs/invite-link-icon.svg';
 import MoveChannelIcon from './svgs/move-channel-icon.svg';
 import CheckBoxDefault from './svgs/DefaultCheck.svg';
 import Neutral from './svgs/Neutral.svg';
@@ -213,12 +213,14 @@ import DriverIcon from './svgs/driver.svg';
 import City from './svgs/city.svg';
 import Pincode from './svgs/pincode.svg';
 import UploadIconBlue from './svgs/upload-icon-blue.svg';
+import DownloadBlue from './svgs/download-blue.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
 };
 
 export const SHARED_SVGS = {
+  DownloadBlue: DownloadBlue,
   UploadIconBlue: UploadIconBlue,
   Pincode: Pincode,
   CityIcon: City,
