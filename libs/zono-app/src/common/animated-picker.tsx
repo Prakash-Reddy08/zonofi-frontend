@@ -12,12 +12,13 @@ import { colors, globalStyles } from '../styles';
 import { Picker } from '@react-native-picker/picker';
 
 interface AnimatedPickerProps {
-  dataList: { id: string; name: string }[];
+  dataList: any[];
   selectedValue: string;
   onValueChange: (value: string) => void;
   editable?: boolean;
   label?: string;
   containerStyle?: StyleProp<ViewStyle>;
+  labelTextStyle?: string;
 }
 
 export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
@@ -27,6 +28,7 @@ export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
   editable = false,
   label = Strings.STATE,
   containerStyle,
+  labelTextStyle,
 }) => {
   const animatedShared = useSharedValue(0);
   const [pickerHeight, setPickerHeight] = useState(0);
@@ -46,16 +48,16 @@ export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
     }
   }, [selectedValue]);
 
-  // Animated style for the label
+  // Animated label style
   const animatedLabelStyle = useAnimatedStyle(() => {
     const topValue = pickerHeight / 2 - labelHeight / 2 + 8;
     return {
-      top: interpolate(animatedShared.value, [0, 1], [topValue, -10]),
+      top: interpolate(animatedShared.value, [0, 1], [topValue, -7]),
       fontSize: interpolate(animatedShared.value, [0, 1], [16, 10]),
       color:
         animatedShared.value === 0
-          ? colors['lightTheme'].textSecondary
-          : colors['lightTheme'].primaryTextBlack,
+          ? globalStyles.ttHovesRegular16.fontFamily
+          : labelTextStyle || globalStyles.ttHovesBold10.fontFamily,
     };
   });
 
@@ -66,6 +68,7 @@ export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
         setPickerHeight(event.nativeEvent.layout.height);
       }}
     >
+      {/* Picker container */}
       <View
         style={[
           globalStyles.borderWidth1,
@@ -114,12 +117,13 @@ export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
         </Picker>
       </View>
 
+      {/* Animated label */}
       <Animated.Text
         style={[
           globalStyles.posAbsolute,
           animatedLabelStyle,
           {
-            left: 12,
+            left: 14,
             backgroundColor: 'white',
           },
         ]}

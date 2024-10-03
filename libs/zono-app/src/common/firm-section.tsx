@@ -18,9 +18,9 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { useGetIsUserPermitted } from '../hooks';
-import { Picker } from '@react-native-picker/picker';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
+import { AnimatedPicker } from './animated-picker';
 
 interface FirmSectionProps {
   data: any[];
@@ -145,71 +145,20 @@ export const FirmSection = ({
               <>
                 <View style={[globalStyles.p20, globalStyles.pB10]} key={index}>
                   {requireDropdown && option.label === Strings.STATE ? (
-                    <View>
-                      <Text
-                        style={[
-                          globalStyles.ttHovesMedium10,
-                          globalStyles.mL12,
-                          globalStyles.mB3,
-                          globalStyles.mTMinus10,
-                          { color: colors['lightTheme'].textSecondary },
-                        ]}
-                      >
-                        {Strings.STATE}
-                      </Text>
-                      <View
-                        style={[
-                          globalStyles.borderWidth1,
-                          globalStyles.borderRd12,
-                          {
-                            borderColor: colors['lightTheme'].textSecondary,
-                          },
-                        ]}
-                      >
-                        <Picker
-                          enabled={!isAddressSame}
-                          selectedValue={state[option.field]}
-                          onValueChange={(itemValue) => {
-                            setFieldState((prev: any) => ({
-                              ...prev,
-                              [option.field]: itemValue,
-                            }));
-                          }}
-                          style={[
-                            globalStyles.ttHovesMedium16,
-                            globalStyles.height50,
-                            {
-                              opacity: isAddressSame ? 0.5 : 1,
-                              color: colors['lightTheme'].secondaryTextBlack,
-                            },
-                          ]}
-                          itemStyle={[
-                            globalStyles.ttHovesMedium16,
-                            {
-                              color: colors['lightTheme'].secondaryTextBlack,
-                              backgroundColor: colors['lightTheme'].white,
-                            },
-                          ]}
-                          placeholder={Strings.STATE}
-                        >
-                          {statesList.map((stateItem) => (
-                            <Picker.Item
-                              key={stateItem.id}
-                              label={stateItem.name}
-                              value={stateItem.name}
-                              style={[
-                                globalStyles.ttHovesMedium16,
-                                {
-                                  color:
-                                    colors['lightTheme'].secondaryTextBlack,
-                                  backgroundColor: colors['lightTheme'].white,
-                                },
-                              ]}
-                            />
-                          ))}
-                        </Picker>
-                      </View>
-                    </View>
+                    <AnimatedPicker
+                      dataList={statesList}
+                      selectedValue={state[option.field]}
+                      onValueChange={(itemValue) => {
+                        setFieldState((prev: any) => ({
+                          ...prev,
+                          [option.field]: itemValue,
+                        }));
+                      }}
+                      editable={isAddressSame}
+                      label={` ${Strings.STATE} `}
+                      containerStyle={globalStyles.width100}
+                      labelTextStyle={globalStyles.ttHovesMedium15.fontFamily}
+                    />
                   ) : (
                     <AnimatedTextInput
                       ref={inputRef}
