@@ -141,3 +141,28 @@ export interface OrdersPlacedBySalesManForCustomer {
   teamMemberId: string;
   customerId: string;
 }
+
+export interface SalesClockInNOutRes {
+  status: number;
+  data: {
+    teamMemberId: string;
+    workspaceId: string;
+    clockIn: string;
+    dateActive: string;
+    id: string;
+    createdDate: string;
+    updatedDate: string;
+  };
+}
+
+export interface SalesClockInNOutReq {
+  parms: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    teamMemberId: string;
+    date: string;
+    clockInTime?: string;
+    clockOutTime?: string;
+  };
+}

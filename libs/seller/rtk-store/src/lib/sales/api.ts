@@ -14,6 +14,8 @@ import {
   SalesPaymentsReportRes,
   OrdersPlacedBySalesManForCustomerRes,
   OrdersPlacedBySalesManForCustomerReq,
+  SalesClockInNOutRes,
+  SalesClockInNOutReq,
 } from '.';
 
 export const salesApi = Api.injectEndpoints({
@@ -98,6 +100,17 @@ export const salesApi = Api.injectEndpoints({
         body: arg,
       }),
     }),
+    salesClockInNOut: builder.mutation<
+      SalesClockInNOutRes,
+      SalesClockInNOutReq
+    >({
+      query: (arg) => ({
+        url: `hub/orgs/api/team-track/${arg.parms?.sellerWorkspaceId}`,
+        method: 'POST',
+        body: arg.body,
+        params: arg.parms,
+      }),
+    }),
   }),
   overrideExisting: true,
 });
@@ -110,4 +123,5 @@ export const {
   useGetSalesInvoicesReportMutation,
   useGetSalesPaymentsReportMutation,
   useGetOrdersPlacedBySalesManForCustomerMutation,
+  useSalesClockInNOutMutation,
 } = salesApi;
