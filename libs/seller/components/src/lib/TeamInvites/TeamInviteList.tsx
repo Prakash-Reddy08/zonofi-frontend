@@ -9,6 +9,7 @@ import {
   CustomPopUp,
   AddActionModal,
   TostMsg,
+  ALL_ROUTES,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { Toast, ToastType, Z_SVGS } from '@zonofi/seller-design-system';
@@ -34,6 +35,7 @@ import { isEmpty } from 'lodash';
 import WarningModal from '../Settings/warningModal';
 import { getTag } from '../MyAccount/selectDropDown';
 import { titleTruncate } from '@zonofi/common';
+import { useNavigate } from 'react-router-dom';
 
 interface TeamInvitesListProps {
   teamInvitesList: TeamMember[];
@@ -66,6 +68,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
   setToastMsg,
   toastMsg
 }) => {
+  const navigate = useNavigate();
   const [selectedTab, setSelectedTab] = useState(0);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -621,6 +624,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                   onPress={() => {
                     setSelectedMember(item);
                     setModal(true);
+                    navigate(`${ALL_ROUTES.SALES_TEAM_SCREEN.path}?id:${item.id}`)
                   }}
                 >
                   <Text
