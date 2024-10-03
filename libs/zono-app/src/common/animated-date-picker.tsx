@@ -32,6 +32,7 @@ interface AnimatedDatePickerProps {
   containerStyle?: StyleProp<ViewStyle>;
   labeltextColor?: ColorValue;
   labelTextStyle?: string;
+  borderColor?: ColorValue;
 }
 
 export const AnimatedDatePicker: React.FC<AnimatedDatePickerProps> = ({
@@ -43,8 +44,9 @@ export const AnimatedDatePicker: React.FC<AnimatedDatePickerProps> = ({
   onConfirmSingle,
   visible,
   containerStyle,
-  labeltextColor,
-  labelTextStyle,
+  labeltextColor = colors['lightTheme'].textPrimary,
+  borderColor = colors['lightTheme'].textSecondary,
+  labelTextStyle = globalStyles.ttHovesBold10.fontFamily,
 }) => {
   const animatedShared = useSharedValue(0);
 
@@ -70,10 +72,10 @@ export const AnimatedDatePicker: React.FC<AnimatedDatePickerProps> = ({
     return {
       top: interpolate(animatedShared.value, [0, 1], [topVal, -6]),
       fontSize: interpolate(animatedShared.value, [0, 1], [16, 10]),
-      color:
+      fontFamily:
         animatedShared.value === 0
           ? globalStyles.ttHovesRegular16.fontFamily
-          : labelTextStyle || globalStyles.ttHovesBold10.fontFamily,
+          : labelTextStyle,
     };
   });
 
@@ -94,7 +96,7 @@ export const AnimatedDatePicker: React.FC<AnimatedDatePickerProps> = ({
             globalStyles.borderRd8,
             globalStyles.borderWidth1,
             {
-              borderColor: colors['lightTheme'].textSecondary,
+              borderColor: borderColor,
             },
           ]}
           onPress={onDatePress}
@@ -121,8 +123,8 @@ export const AnimatedDatePicker: React.FC<AnimatedDatePickerProps> = ({
             animatedStyle,
             {
               left: 14,
-              backgroundColor: 'white',
-              color: labeltextColor || colors['lightTheme'].textPrimary,
+              backgroundColor: colors['lightTheme'].white,
+              color: labeltextColor,
             },
           ]}
           onLayout={(event) => {

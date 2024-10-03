@@ -182,6 +182,8 @@ export const EditPaymentDataModal = React.forwardRef(
                         (globalStyles.width100, globalStyles.mB24)
                       }
                       labeltextColor={colors['lightTheme'].textSecondary}
+                      labelTextStyle={globalStyles.ttHovesMedium15.fontFamily}
+                      borderColor={colors['lightTheme'].grayishblue}
                     />
                   );
                 } else if (item.label === Strings.DATE) {
@@ -199,6 +201,8 @@ export const EditPaymentDataModal = React.forwardRef(
                         (globalStyles.width100, globalStyles.mB24)
                       }
                       labeltextColor={colors['lightTheme'].textSecondary}
+                      labelTextStyle={globalStyles.ttHovesMedium15.fontFamily}
+                      borderColor={colors['lightTheme'].grayishblue}
                     />
                   );
                 } else {
@@ -259,7 +263,9 @@ export const EditPaymentDataModal = React.forwardRef(
               })}
             </View>
 
-            <View style={[globalStyles.pH16, globalStyles.pB14]}>
+            <View
+              style={[globalStyles.pH16, globalStyles.pB14, globalStyles.mT20]}
+            >
               <GradientButton
                 onPress={handleSave}
                 text={Strings.SAVE}

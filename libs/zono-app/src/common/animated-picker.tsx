@@ -20,6 +20,7 @@ interface AnimatedPickerProps {
   containerStyle?: StyleProp<ViewStyle>;
   labelTextStyle?: string;
   labeltextColor?: ColorValue;
+  borderColor?: ColorValue;
 }
 
 export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
@@ -29,8 +30,9 @@ export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
   editable = false,
   label = Strings.STATE,
   containerStyle,
-  labelTextStyle,
-  labeltextColor,
+  labeltextColor = colors['lightTheme'].textPrimary,
+  borderColor = colors['lightTheme'].textSecondary,
+  labelTextStyle = globalStyles.ttHovesBold10.fontFamily,
 }) => {
   const animatedShared = useSharedValue(0);
   const [pickerHeight, setPickerHeight] = useState(0);
@@ -56,10 +58,10 @@ export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
     return {
       top: interpolate(animatedShared.value, [0, 1], [topValue, -7]),
       fontSize: interpolate(animatedShared.value, [0, 1], [16, 10]),
-      color:
+      fontFamily:
         animatedShared.value === 0
           ? globalStyles.ttHovesRegular16.fontFamily
-          : labelTextStyle || globalStyles.ttHovesBold10.fontFamily,
+          : labelTextStyle,
     };
   });
 
@@ -74,9 +76,9 @@ export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
       <View
         style={[
           globalStyles.borderWidth1,
-          globalStyles.borderRd12,
+          globalStyles.borderRd8,
           {
-            borderColor: colors['lightTheme'].textSecondary,
+            borderColor: borderColor,
           },
         ]}
       >
@@ -126,8 +128,8 @@ export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
           animatedLabelStyle,
           {
             left: 14,
-            backgroundColor: 'white',
-            color: labeltextColor || colors['lightTheme'].textPrimary,
+            backgroundColor: colors['lightTheme'].white,
+            color: labeltextColor,
           },
         ]}
         onLayout={(event) => {
