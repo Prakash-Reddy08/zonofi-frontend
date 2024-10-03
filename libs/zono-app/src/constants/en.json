@@ -981,5 +981,11 @@
   "CONFIRM_CLOCK_IN": "Confirm Clock In",
   "CLOCK_IN": "Clock In",
   "CLOCK_IN_2": "Clock in",
-  "CLOCK_OUT": "Clock Out"
+  "CLOCK_OUT": "Clock Out",
+  "WORK_HOURS": "Work Hours",
+  "ATTENDANCE": "Attendance",
+  "HISTORY": "History",
+  "MISSED_CLOCK_X": "Missed Clock X",
+  "WEEK_OFF": "Week Off",
+  "WORKED": "Worked"
 }

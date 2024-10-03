@@ -14,3 +14,4 @@ export * from './sales-cfa-applied-filter';
 export * from './create-customer';
 export * from './sales-home-modal-group';
 export * from './sales-clockin-modal';
+export * from './attendance-clockin-card';

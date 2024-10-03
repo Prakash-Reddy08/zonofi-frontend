@@ -1,11 +1,12 @@
-import { TouchableOpacity, View } from "react-native";
-import { Divider } from "react-native-paper";
-import { colors, globalStyles } from "../styles";
-import { Pressable } from "react-native";
-import { SVGS } from "../assets";
-import { Text } from "../common";
-import moment from "moment";
-import { Strings } from "../constants";
+import { TouchableOpacity, View } from 'react-native';
+import { Divider } from 'react-native-paper';
+import { colors, globalStyles } from '../styles';
+import { Pressable } from 'react-native';
+import { SVGS } from '../assets';
+import { Text } from '../common';
+import moment from 'moment';
+import { Strings, ZONOAPPROUTES } from '../constants';
+import { useNavigation } from '@react-navigation/native';
 
 interface SalesClockInCardProps {
   showClockinModal: () => void;
@@ -14,9 +15,13 @@ interface SalesClockInCardProps {
 export const SalesClockInCard: React.FC<SalesClockInCardProps> = ({
   showClockinModal,
 }) => {
+  const navigation = useNavigation();
   const isClockedin = false;
   const onCardPress = () => {
-    console.log('onCardPress');
+    // @ts-ignore
+    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      screen: ZONOAPPROUTES.ATTENDANCE_SCREEN,
+    });
   };
   const onClockInNOut = () => {
     if (isClockedin) {
@@ -25,7 +30,7 @@ export const SalesClockInCard: React.FC<SalesClockInCardProps> = ({
       showClockinModal();
     }
   };
-  
+
   return (
     <View>
       <Divider style={[globalStyles.divider, globalStyles.mB12]} />
@@ -93,7 +98,7 @@ export const SalesClockInCard: React.FC<SalesClockInCardProps> = ({
               },
             ]}
           >
-            {Strings.CLOCK_IN}
+            {isClockedin ? Strings.CLOCK_OUT : Strings.CLOCK_IN}
           </Text>
         </TouchableOpacity>
       </Pressable>
