@@ -1,4 +1,4 @@
-import React, { Ref, useRef } from 'react';
+import React, { Ref, useRef, useState, useCallback, useEffect } from 'react';
 import {
   BottomSheetModal,
   BottomSheetView,
@@ -16,20 +16,36 @@ import { colors, globalStyles } from '../../styles';
 import { TouchableOpacity, View } from 'react-native';
 import { Text } from '../../common';
 import { ACTUAL_WIDTH, Strings } from '../../constants';
-import { AnimatedTextInputRef, InputKeyboardType } from '../../types';
+import {
+  AnimatedTextInputRef,
+  InputKeyboardType,
+  PaymentMode,
+} from '../../types';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { isEmpty } from 'lodash';
+import moment from 'moment';
 
 interface EditPaymentDataModalProps {
   onBackdropPress: () => void;
   onLeftTextPress: () => void;
   editableData: { label: string; value: string }[];
   paymentModeList: { id: number; name: string }[];
+  onSave: (updatedData: { label: string; value: string }[]) => void;
+  selectedPaymentMode: string;
+  onSelectedPaymentMode: (value: PaymentMode | string) => void;
 }
 
 export const EditPaymentDataModal = React.forwardRef(
   (props: EditPaymentDataModalProps, ref: Ref<BottomSheetModal>) => {
-    const { onBackdropPress, onLeftTextPress, editableData, paymentModeList } =
-      props;
+    const {
+      onBackdropPress,
+      onLeftTextPress,
+      editableData,
+      paymentModeList,
+      onSave,
+      selectedPaymentMode,
+      onSelectedPaymentMode,
+    } = props;
 
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
@@ -44,20 +60,40 @@ export const EditPaymentDataModal = React.forwardRef(
       handleContentLayout,
     } = useBottomSheetDynamicSnapPoints(snapPoints);
 
-    const [dateValue, setDateValue] = React.useState(undefined);
-    const [visible, setVisible] = React.useState(false);
+    const [localData, setLocalData] = useState([]);
+    useEffect(() => {
+      if (!isEmpty(editableData)) {
+        setLocalData(editableData);
+      }
+    }, [editableData, selectedPaymentMode]);
 
-    const onDismissSingle = React.useCallback(() => {
+    const [date, setDate] = useState(undefined);
+    const [visible, setVisible] = useState(false);
+
+    const onDismissSingle = useCallback(() => {
       setVisible(false);
     }, [setVisible]);
 
-    const onConfirmSingle = React.useCallback(
+    const onConfirmSingle = useCallback(
       (params) => {
         setVisible(false);
-        setDateValue(params.dateValue);
+        setDate(params.date);
       },
-      [setVisible, setDateValue]
+      [setVisible, setDate]
     );
+
+    const handleSave = () => {
+      const updatedData = localData.map((item) => {
+        if (item.label === 'Payment Mode') {
+          return { ...item, value: selectedPaymentMode };
+        }
+        if (item.label === 'Date') {
+          return { ...item, value: moment(date).format('DD/MM/YYYY') };
+        }
+        return item;
+      });
+      onSave(updatedData);
+    };
 
     return (
       <BottomSheetModalWrapper
@@ -120,13 +156,16 @@ export const EditPaymentDataModal = React.forwardRef(
               style={{ backgroundColor: colors['lightTheme'].grey25Opacity }}
             />
             <View style={[globalStyles.mT24, globalStyles.pH32]}>
-              {editableData.map((item, index) => {
+              {localData.map((item, index) => {
                 if (item.label === 'Payment Mode') {
                   return (
                     <AnimatedPicker
+                      key={index}
                       dataList={paymentModeList}
-                      selectedValue={item.value}
-                      onValueChange={(itemValue) => {}}
+                      selectedValue={selectedPaymentMode}
+                      onValueChange={(itemValue) =>
+                        onSelectedPaymentMode(itemValue)
+                      }
                       label={` Payment Mode `}
                       containerStyle={
                         (globalStyles.width100, globalStyles.mB24)
@@ -137,11 +176,12 @@ export const EditPaymentDataModal = React.forwardRef(
                 } else if (item.label === 'Date') {
                   return (
                     <AnimatedDatePicker
+                      key={index}
                       title={' Payment Date '}
                       dateValue={item.value}
                       onDatePress={() => setVisible(true)}
                       visible={visible}
-                      date={dateValue}
+                      date={date}
                       onDismissSingle={onDismissSingle}
                       onConfirmSingle={onConfirmSingle}
                       containerStyle={
@@ -153,15 +193,20 @@ export const EditPaymentDataModal = React.forwardRef(
                 } else {
                   return (
                     <AnimatedTextInput
+                      key={index}
                       ref={inputRef}
                       editable={true}
-                      prefix={''}
                       value={item?.value}
-                      label={` ${item?.label} `}
-                      onChangeText={(text) => {}}
+                      label={` ${item?.label}* `}
+                      onChangeText={(text) =>
+                        setLocalData((prevData) =>
+                          prevData.map((d, i) =>
+                            i === index ? { ...d, value: text } : d
+                          )
+                        )
+                      }
                       textInputheight={50}
                       onValidate={(isValid) => {}}
-                      //   maxLength={option.maxLength || undefined}
                       containerStyle={[
                         globalStyles.width100,
                         globalStyles.mB24,
@@ -181,7 +226,7 @@ export const EditPaymentDataModal = React.forwardRef(
 
             <View style={[globalStyles.pH16, globalStyles.pB14]}>
               <GradientButton
-                onPress={() => {}}
+                onPress={handleSave}
                 text={Strings.SAVE}
                 gradientColor={Object.values(
                   colors['lightTheme'].secondaryGradient

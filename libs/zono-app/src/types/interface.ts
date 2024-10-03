@@ -280,3 +280,5 @@ export interface Tags {
   id: number;
   name: string;
 }
+
+export type PaymentMode = 'Cash' | 'Cheque' | 'UPI';

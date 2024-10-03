@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { Text } from '../../common';
 import { colors, globalStyles } from '../../styles';
 import { DocumentAction, DocumentActionsView } from './document-actions-view';
+import { Strings } from '../../constants';
 
 interface ParsedDataViewProps {
   parsedData: { label: string; value: string }[];
@@ -51,6 +52,8 @@ export const ParsedDataView: FC<ParsedDataViewProps> = ({
                 { color: colors['lightTheme'].secondaryBlack },
               ]}
             >
+              {item.label === 'Amount Received' && Strings.RUPEE_SIGN}
+              {''}
               {item.value}
             </Text>
           </View>

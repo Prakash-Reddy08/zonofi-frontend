@@ -14,12 +14,11 @@ import {
   PaymentDocumentView,
   ParsedDataView,
   EditPaymentDataModal,
+  PaymentMode,
 } from '@zonofi/zono-app';
 import { isNull } from 'lodash';
 import { SellerActionStackNavProps } from '../../../navigation';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-
-type PaymentMode = 'Cash' | 'Cheque' | 'UPI';
 
 export const CollectPaymentScreen: FC<
   SellerActionStackNavProps<'CollectPaymentScreen'>
@@ -27,30 +26,27 @@ export const CollectPaymentScreen: FC<
   const { fileSource, contentType } = route?.params;
 
   const paymentModeList = [
-    {
-      id: 1,
-      name: 'Cash',
-    },
-    {
-      id: 2,
-      name: 'Cheque',
-    },
-    {
-      id: 3,
-      name: 'UPI',
-    },
+    { id: 1, name: 'Cash' },
+    { id: 2, name: 'Cheque' },
+    { id: 3, name: 'UPI' },
   ];
 
-  const paymentMode: PaymentMode = 'Cash';
   const channel = getCurrentChannel(store.getState());
 
   const editPaymentDataModalRef = useRef<BottomSheetModal>(null);
 
+  const [selectedPaymentMode, setSelectedPaymentMode] =
+    useState<PaymentMode>('UPI');
+  const [uploadedFiles, setUploadedFiles] = useState<UploadFile | null>(null);
+  const [parsedData, setParsedData] = useState<any[]>([]);
+
+  const onBackdropPress = () => {
+    editPaymentDataModalRef.current?.close();
+  };
+
   const onBackPress = () => {
     navigation.canGoBack() && navigation.goBack();
   };
-
-  const [uploadedFiles, setUploadedFiles] = useState<UploadFile | null>(null);
 
   useEffect(() => {
     if (fileSource && contentType) {
@@ -62,11 +58,11 @@ export const CollectPaymentScreen: FC<
   }, [fileSource, contentType]);
 
   const commonPaymentDetails = [
-    { label: 'Payment Mode', value: paymentMode },
+    { label: 'Payment Mode', value: selectedPaymentMode },
     { label: 'Date', value: '12/08/2024' },
     {
       label: 'Amount Received',
-      value: `${Strings.RUPEE_SIGN}${formatToIndianCurrency('8895')}`,
+      value: formatToIndianCurrency('8895'),
     },
   ];
 
@@ -95,7 +91,15 @@ export const CollectPaymentScreen: FC<
       ...(modeSpecificDetails[paymentMode] || upiPaymentDetails),
     ];
   };
-  const parsedData = getParsedPaymentDetails(paymentMode);
+
+  useEffect(() => {
+    const parsedData = getParsedPaymentDetails(selectedPaymentMode);
+    setParsedData(parsedData);
+  }, [selectedPaymentMode]);
+
+  const onSelectedPaymentMode = (item: PaymentMode) => {
+    setSelectedPaymentMode(item);
+  };
 
   const documentActions = [
     {
@@ -156,10 +160,14 @@ export const CollectPaymentScreen: FC<
       </View>
       <EditPaymentDataModal
         ref={editPaymentDataModalRef}
-        onBackdropPress={() => editPaymentDataModalRef.current?.close()}
-        onLeftTextPress={() => editPaymentDataModalRef.current?.close()}
+        onBackdropPress={onBackdropPress}
+        onLeftTextPress={onBackdropPress}
         editableData={parsedData}
         paymentModeList={paymentModeList}
+        onSave={() => {}}
+        selectedPaymentMode={selectedPaymentMode}
+        //@ts-ignore
+        onSelectedPaymentMode={onSelectedPaymentMode}
       />
     </View>
   );

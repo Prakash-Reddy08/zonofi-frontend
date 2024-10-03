@@ -17,6 +17,9 @@ import Animated, {
   Easing,
   interpolate,
 } from 'react-native-reanimated';
+import { Strings } from '../constants';
+import moment from 'moment';
+import { isUndefined } from 'lodash';
 
 interface AnimatedDatePickerProps {
   title: string;
@@ -48,7 +51,6 @@ export const AnimatedDatePicker: React.FC<AnimatedDatePickerProps> = ({
   const [containerHeight, setContainerHeight] = React.useState(0);
   const [labelHeight, setLabelHeight] = React.useState(0);
 
-  // Trigger animation when focused or when there is a value
   React.useEffect(() => {
     if (visible || dateValue) {
       animatedShared.value = withTiming(1, {
@@ -103,7 +105,12 @@ export const AnimatedDatePicker: React.FC<AnimatedDatePickerProps> = ({
               { color: colors['lightTheme'].secondaryBlack },
             ]}
           >
-            {dateValue || title}
+            {!isUndefined(date)
+              ? `${Strings.X.replace(
+                  'X',
+                  `${moment(date).format('DD/MM/YYYY')}`
+                )}`
+              : dateValue}
           </Text>
           <SVGS.CalendarIcon />
         </TouchableOpacity>
