@@ -7,8 +7,8 @@ export const SalesManagementTabs = () => {
   const { tabs, selectedTab, setSelectedTab, getSelectedTabView } =
     useSaleManagementTabs();
   return (
-    <div className="sales-detal-screen-management-tabs">
-      <div className="sales-detal-screen-tabs">
+    <div className="sales-detail-screen-management-tabs">
+      <div className="sales-detail-screen-tabs">
         {tabs.map((tab) => (
           <span
             style={{

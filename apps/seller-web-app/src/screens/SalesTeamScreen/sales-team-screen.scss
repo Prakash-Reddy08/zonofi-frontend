@@ -1,4 +1,4 @@
-.sales-detal-screen {
+.sales-detail-screen {
   margin: 8px 12px;
   flex: 1;
   display: flex;
@@ -28,5 +28,48 @@
     display: flex;
     padding-top: 12px;
     border-bottom: 1px solid #EEEFF2;
+  }
+
+  &-activity-tab {
+    flex: 1;
+    display: flex;
+  }
+
+  &-map-view {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    // margin: 8px 0px 8px 8px;
+    flex: 0.6;
+  }
+
+  &-activity-view {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 0.4;
+    box-shadow: 0px 0px 5px #00000029;
+    border-radius: 4px;
+    background-color: #F1F2F4;
+  }
+
+  &-activity-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 16px;
+    background-color: white;
+    border-radius: 4px;
+  }
+  &-date-activity {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+  &-download-activity {
+    display: flex;
+    gap: 8px;
+    align-items: center;
   }
 }

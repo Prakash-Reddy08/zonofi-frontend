@@ -7,7 +7,7 @@ export const Header = () => {
   const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
   return (
-    <div className="sales-detal-screen-header">
+    <div className="sales-detail-screen-header">
       <img
         alt="back-btn"
         src={SVGS.BackArrowLT}

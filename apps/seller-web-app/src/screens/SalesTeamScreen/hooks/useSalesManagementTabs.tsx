@@ -4,7 +4,7 @@ import { Details } from '../tabs/details';
 
 const tabs = ['Details', 'Activity'];
 export const useSaleManagementTabs = () => {
-  const [selectedTab, setSelectedTab] = useState<string>('Details');
+  const [selectedTab, setSelectedTab] = useState<string>('Activity');
   const getSelectedTabView = () => {
     switch (selectedTab) {
       case 'Activity':

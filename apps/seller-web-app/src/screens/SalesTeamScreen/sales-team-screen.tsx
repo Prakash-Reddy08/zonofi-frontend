@@ -5,7 +5,7 @@ import { SalesManagementTabs } from './section/sales-management-tabs';
 
 export const SalesTeamScreen = () => {
   return (
-    <div className="sales-detal-screen">
+    <div className="sales-detail-screen">
       <Header />
       <SalesManagementTabs />
     </div>
