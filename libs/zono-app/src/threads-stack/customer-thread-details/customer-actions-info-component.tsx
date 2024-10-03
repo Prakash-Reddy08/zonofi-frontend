@@ -1,9 +1,9 @@
 import React, { useRef, useEffect, useState } from 'react';
-import { ScrollView, Animated, Text, Easing } from 'react-native';
 import { SVGS } from '../../assets';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { formatToIndianCurrency } from '../../helpers';
 import { colors, globalStyles } from '../../styles';
+import { Text } from '../../common';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 import {
@@ -12,10 +12,22 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useChannelDetails } from '../useChannelDetails';
 import moment from 'moment';
+import Animated, {
+  useSharedValue,
+  useAnimatedScrollHandler,
+  useAnimatedRef,
+} from 'react-native-reanimated';
 
 export const CustomerActionsInfoScroll: React.FC = () => {
-  const scrollViewRef = useRef<ScrollView>(null);
-  const scrollX = useRef(new Animated.Value(0)).current;
+  const scrollViewRef = useAnimatedRef<Animated.ScrollView>();
+  const interval = useRef<NodeJS.Timeout | null>(null);
+  const [isAutoPlay, setIsAutoPlay] = useState(true);
+
+  const SIZE = ACTUAL_WIDTH * 0.7;
+  const SPACER = (ACTUAL_WIDTH - SIZE) / 2;
+  const x = useSharedValue(0);
+  const offSet = useSharedValue(0);
+
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
   const { channel, workSpaceId, selectedPrincipalAccount } =
@@ -160,38 +172,65 @@ export const CustomerActionsInfoScroll: React.FC = () => {
     },
   ];
 
-  useEffect(() => {
-    const scrollWidth = ACTUAL_WIDTH * customerInfoArray.length * 0.4;
-    const animateScroll = () => {
-      Animated.loop(
-        Animated.timing(scrollX, {
-          toValue: scrollWidth,
-          duration: 1000,
-          easing: Easing.linear,
-          useNativeDriver: true,
-        })
-      ).start();
-    };
+  const onScroll = useAnimatedScrollHandler({
+    onScroll: (event) => {
+      x.value = event.contentOffset.x;
+    },
+    onMomentumEnd: (e) => {
+      offSet.value = e.contentOffset.x;
+    },
+  });
 
-    animateScroll();
-  }, [scrollX, customerInfoArray]);
+  useEffect(() => {
+    if (isAutoPlay === true) {
+      let _offSet = offSet.value;
+      interval.current = setInterval(() => {
+        if (_offSet >= Math.floor(SIZE * (customerInfoArray.length - 1) - 10)) {
+          _offSet = 0;
+        } else {
+          _offSet = Math.floor(_offSet + SIZE);
+        }
+        scrollViewRef.current?.scrollTo({ x: _offSet, y: 0 });
+      }, 3000);
+    } else if (interval.current) {
+      clearInterval(interval.current);
+    }
+    return () => {
+      if (interval.current) clearInterval(interval.current);
+    };
+  }, [
+    SIZE,
+    SPACER,
+    isAutoPlay,
+    customerInfoArray.length,
+    offSet.value,
+    scrollViewRef,
+  ]);
 
   return (
     <Animated.ScrollView
+      //@ts-ignore
       ref={scrollViewRef}
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      contentContainerStyle={[globalStyles.flexRowAlCenter, globalStyles.mT12]}
+      onScroll={onScroll}
+      onScrollBeginDrag={(e) => {
+        setIsAutoPlay(false);
+      }}
+      onMomentumScrollEnd={() => {
+        setIsAutoPlay(true);
+      }}
       scrollEventThrottle={16}
-      onScroll={Animated.event(
-        [{ nativeEvent: { contentOffset: { x: scrollX } } }],
-        { useNativeDriver: true }
-      )}
+      decelerationRate="normal"
+      snapToInterval={SIZE}
+      horizontal
+      bounces={false}
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={[globalStyles.mT12, globalStyles.alignItemsCenter]}
     >
       {customerInfoArray.map((info, index) => {
         if (loading) {
           return (
             <ShimmerView
+              key={index}
               height={ACTUAL_HEIGHT * 0.03}
               width={ACTUAL_WIDTH * 0.3}
               visible={false}
