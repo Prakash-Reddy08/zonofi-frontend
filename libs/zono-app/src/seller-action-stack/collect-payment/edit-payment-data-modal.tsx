@@ -28,7 +28,7 @@ import moment from 'moment';
 interface EditPaymentDataModalProps {
   onBackdropPress: () => void;
   onLeftTextPress: () => void;
-  editableData: { label: string; value: string }[];
+  paymentEditableData: { label: string; value: string }[];
   paymentModeList: { id: number; name: string }[];
   onSave: (updatedData: { label: string; value: string }[]) => void;
   selectedPaymentMode: string;
@@ -40,7 +40,7 @@ export const EditPaymentDataModal = React.forwardRef(
     const {
       onBackdropPress,
       onLeftTextPress,
-      editableData,
+      paymentEditableData,
       paymentModeList,
       onSave,
       selectedPaymentMode,
@@ -60,12 +60,12 @@ export const EditPaymentDataModal = React.forwardRef(
       handleContentLayout,
     } = useBottomSheetDynamicSnapPoints(snapPoints);
 
-    const [localData, setLocalData] = useState([]);
+    const [editedData, setEditedData] = useState([]);
     useEffect(() => {
-      if (!isEmpty(editableData)) {
-        setLocalData(editableData);
+      if (!isEmpty(paymentEditableData)) {
+        setEditedData(paymentEditableData);
       }
-    }, [editableData, selectedPaymentMode]);
+    }, [paymentEditableData, selectedPaymentMode]);
 
     const [date, setDate] = useState(undefined);
     const [visible, setVisible] = useState(false);
@@ -83,7 +83,7 @@ export const EditPaymentDataModal = React.forwardRef(
     );
 
     const handleSave = () => {
-      const updatedData = localData.map((item) => {
+      const updatedData = editedData.map((item) => {
         if (item.label === Strings.PAYMENT_MODE) {
           return { ...item, value: selectedPaymentMode };
         }
@@ -156,7 +156,7 @@ export const EditPaymentDataModal = React.forwardRef(
               style={{ backgroundColor: colors['lightTheme'].grey25Opacity }}
             />
             <View style={[globalStyles.mT24, globalStyles.pH32]}>
-              {localData.map((item, index) => {
+              {editedData.map((item, index) => {
                 if (item.label === Strings.PAYMENT_MODE) {
                   return (
                     <AnimatedPicker
@@ -199,7 +199,7 @@ export const EditPaymentDataModal = React.forwardRef(
                       value={item?.value}
                       label={` ${item?.label}* `}
                       onChangeText={(text) =>
-                        setLocalData((prevData) =>
+                        setEditedData((prevData) =>
                           prevData.map((data, i) =>
                             i === index ? { ...data, value: text } : data
                           )

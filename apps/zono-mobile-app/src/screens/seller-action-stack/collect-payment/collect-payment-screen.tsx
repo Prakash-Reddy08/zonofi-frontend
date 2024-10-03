@@ -17,8 +17,8 @@ import {
   PaymentMode,
 } from '@zonofi/zono-app';
 import { isNull } from 'lodash';
-import { SellerActionStackNavProps } from '../../../navigation';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { SellerActionStackNavProps } from '../../../navigation';
 
 export const CollectPaymentScreen: FC<
   SellerActionStackNavProps<'CollectPaymentScreen'>
@@ -32,7 +32,6 @@ export const CollectPaymentScreen: FC<
   ];
 
   const channel = getCurrentChannel(store.getState());
-
   const editPaymentDataModalRef = useRef<BottomSheetModal>(null);
 
   const [selectedPaymentMode, setSelectedPaymentMode] =
@@ -57,6 +56,7 @@ export const CollectPaymentScreen: FC<
     }
   }, [fileSource, contentType]);
 
+  //common payment details
   const commonPaymentDetails = [
     { label: Strings.PAYMENT_MODE, value: selectedPaymentMode },
     { label: Strings.DATE, value: '12/08/2024' },
@@ -66,14 +66,17 @@ export const CollectPaymentScreen: FC<
     },
   ];
 
+  //upi details
   const upiPaymentDetails = [
     { label: Strings.BANK_TRANS_ID, value: '43985374985738944' },
     { label: Strings.UPI_ID, value: '3287498243' },
     { label: Strings.UPI_TRANS_ID, value: 'wjhfiy78349394824398uriewr' },
   ];
 
+  //cash details
   const cashPaymentDetails = [{ label: Strings.BILL_NUMBER, value: '441' }];
 
+  //cheque details
   const chequePaymentDetails = [
     { label: Strings.CHEQUE_NUMBER, value: '1001' },
     { label: Strings.BANK_NAME, value: 'Kotak Mahindra Bank' },
@@ -162,7 +165,7 @@ export const CollectPaymentScreen: FC<
         ref={editPaymentDataModalRef}
         onBackdropPress={onBackdropPress}
         onLeftTextPress={onBackdropPress}
-        editableData={parsedData}
+        paymentEditableData={parsedData}
         paymentModeList={paymentModeList}
         onSave={() => {}}
         selectedPaymentMode={selectedPaymentMode}
