@@ -18,6 +18,7 @@ export enum MessageType {
   CAMPAIGN = 'campaign',
   CHANNEL_UPDATE = 'CU',
   INTERACTIVE = 'interactive',
+  DISPATCH = 'dispatch',
 }
 
 export const ImageFileExtentions = [
@@ -72,6 +73,7 @@ export enum ChatActionType {
   SEND_CAMPAIGNS = 'Send Campaigns',
   VIEW_ISSUE_THREAD = 'View Issue Thread',
   VIEW_DISPATCH_NOTE = 'View Dispatch Note',
+  COLLECT_PAYMENT = 'Collect Payment',
   NONE = 'None',
 }
 

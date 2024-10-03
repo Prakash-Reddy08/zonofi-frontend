@@ -9,7 +9,7 @@ export const CustomerActionsComponent: React.FC = () => {
   const navigation = useNavigation();
   const { channel, selectedPrincipalAccount } = useChannelDetails();
 
-  const { sellerWorkspaceId: sId, customerId, channelName } = channel || {};
+  const { sellerWorkspaceId: sId, customerId, companyName } = channel || {};
 
   const onUpdateSelectedPrincipal = () => {
     dispatch(
@@ -17,7 +17,7 @@ export const CustomerActionsComponent: React.FC = () => {
         ...selectedPrincipalAccount,
         inviteId: customerId,
         principalWorkspaceId: sId,
-        spaceName: channelName,
+        spaceName: companyName,
       })
     );
   };
@@ -41,7 +41,13 @@ export const CustomerActionsComponent: React.FC = () => {
     });
   };
 
-  const onPaymentPress = () => {};
+  const onPaymentPress = () => {
+    onUpdateSelectedPrincipal();
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      screen: ZONOAPPROUTES.PAYMENT_SCREEN,
+    });
+  };
 
   const onLedgerPress = () => {
     onUpdateSelectedPrincipal();
@@ -78,12 +84,12 @@ export const CustomerActionsComponent: React.FC = () => {
       onPress: onLedgerPress,
       showRightIcon: true,
     },
-    {
-      leftIcon: <SVGS.CustomerCheckin />,
-      descText: Strings.CHECKIN_LIST,
-      onPress: onCheckInPress,
-      showRightIcon: true,
-    },
+    // {
+    //   leftIcon: <SVGS.CustomerCheckin />,
+    //   descText: Strings.CHECKIN_LIST,
+    //   onPress: onCheckInPress,
+    //   showRightIcon: true,
+    // },
   ];
 
   return <ThreadDetailSection items={CustomerActionList} />;

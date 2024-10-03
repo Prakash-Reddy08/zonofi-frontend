@@ -33,7 +33,6 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
   const loggedInUserType = useGetLoggedInUserType();
 
-
   const selectedPrincipalWorkspaceId = linkedWorkSpaces?.find(
     (x) => x.id === selectedLinkedWorkSpace?.id
   )?.principalWorkspaceId;
@@ -87,7 +86,6 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
   );
 
   const getModifiedLogs = (data: Audit) => {
-    console.log(data,"return the Order Logs")
     return (
       <View style={[Styles.flexRow, { marginVertical: 8 }]}>
         <View style={Styles.bullet} />
@@ -102,15 +100,21 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
               </>
             ) : (
               <>
-              {' '}
-              {`Order Price modified from ${
-                data?.changes?.unitPrice?.oldValue ?? '-'
-              } to ${data?.changes?.unitPrice?.newValue ?? '-'} `}
-            </>
+                {' '}
+                {`Order Price modified from ${
+                  data?.changes?.unitPrice?.oldValue != null
+                    ? Math.trunc(data.changes.unitPrice.oldValue / 100)
+                    : '-'
+                } to ${
+                  data?.changes?.unitPrice?.newValue != null
+                    ? Math.trunc(data.changes.unitPrice.newValue / 100)
+                    : '-'
+                } `}
+              </>
             )}
 
             {getContent('for product | ')}
-            {getContent(`${data?.sku ?? '-'} | ${data?.productName ?? '-'} `)}
+            {getContent(`${data?.productName ?? '-'} `)}
           </Text>
           {getTime(data?.time, data?.userName)}
         </View>
@@ -158,19 +162,13 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
         <View style={Styles.bullet} />
         <View style={Styles.flexColumn}>
           <Text style={[Styles.text14, fontStyles, Styles.content]}>
-            {`${data?.oldSku ?? '-'} |  ${data?.oldProductName ?? '-'} | ${
-              data?.updatedFields?.oldQuantity ?? '-'
+            {`${data?.oldProductName ?? '-'} | ${
+              data?.changes?.quantity?.oldValue ?? '-'
             } `}
             {getContent('remapped to')}
-            {` ${data?.sku ?? '-'} | ${data?.productName ?? '-'} | ${
-              data?.updatedFields?.quantity ?? '-'
+            {`${data?.productName ?? '-'} | ${
+              data?.changes?.quantity?.newValue ?? '-'
             } `}
-            {!_.isUndefined(data?.sequence) && !_.isNull(data?.sequence) && (
-              <Text style={[Styles.text14, fontStyles, Styles.content]}>
-                {getContent('in sequence number')}
-                {` ${data?.sequence + 1}.`}
-              </Text>
-            )}
           </Text>
           {getTime(data?.time, data?.userName)}
         </View>
@@ -183,7 +181,7 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
       case OrderLogsTypes.INSERT:
         return getCreatedLogs(data);
       case OrderLogsTypes.UPDATE:
-        return getModifiedLogs(data);
+        return data?.changes ? getModifiedLogs(data) : null;
       case OrderLogsTypes.REMAPPED:
         return getRemappedLogs(data);
       case OrderLogsTypes.DELETE:

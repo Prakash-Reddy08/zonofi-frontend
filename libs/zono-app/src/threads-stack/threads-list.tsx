@@ -45,9 +45,15 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
     );
   }
 
+  const threadsData = threads.sort(
+    (a, b) =>
+      Number(b.latestMessageTimeToken || '0') -
+      Number(a.latestMessageTimeToken || '0')
+  );
+
   return (
     <FlashList
-      data={threads}
+      data={threadsData}
       estimatedItemSize={180}
       contentContainerStyle={{
         backgroundColor: colors['lightTheme'].white,

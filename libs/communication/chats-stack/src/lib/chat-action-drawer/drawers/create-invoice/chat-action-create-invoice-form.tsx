@@ -50,7 +50,7 @@ interface OrderNumbers {
 }
 
 const fileOptionEnumDetails = (item: string) => {
-  console.log(item, 'return the Item response');
+  
   switch (item) {
     case 'eWay Bill':
       return 'e_way_bill';
@@ -144,7 +144,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
   isInvoiceGettingParsed,
 }) => {
   const theme = useContext(ThemeContext).theme;
-  console.log(dispatchNoteData, 'return the dispatchNoteDataa');
+  console.log(invoiceDetails, 'return the InvoiceDetails ');
 
   const [openFileOption, setOpenFileOption] = useState(false);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -274,17 +274,15 @@ export const ChatActionCreateInvoiceForm: React.FC<{
     return fetchOrdersResponse?.isLoading;
   }, [fetchOrdersResponse]);
 
-  // const disableChecks = useMemo(() => {
-  //   return invoiceDetails?.orderNumbers?.length > 3;
-  // }, [invoiceDetails]);
+ 
 
   useEffect(() => {
     if (fetchOrdersResponse?.isSuccess) {
-      const orders = fetchOrdersResponse?.data?.order?.filter(
-        (order) => order?.id !== currentOrder?.id
-      );
+      // const orders = fetchOrdersResponse?.data?.order?.filter(
+      //   (order) => order?.id !== currentOrder?.id
+      // );
       setListOptions(
-        orders?.map((item) => {
+        fetchOrdersResponse?.data?.order?.map((item) => {
           return {
             refOrderNumber: item?.orderMetaData?.refOrderNumber,
             orderId: item?.id,
@@ -296,29 +294,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
     }
   }, [fetchOrdersResponse]);
 
-  // useEffect(() => {
-  //   console.log("Upload useEffect Res")
-  //   // if (!isInvoiceGettingParsed || !isFileLoading) {
-  //     setDispatchNoteData({
-  //       ...dispatchNoteData,
-  //       awbLrDocketNumber: invoiceDetails?.irn,
-  //       dispatchDate: invoiceDetails?.deliveryNoteDate,
-  //       totalBox: '',
-  //       totalWeight: '',
-  //       transporterName: invoiceDetails?.SenderPhoneNumber,
-  //       vehicleNumber: invoiceDetails?.motorVehicleNo,
-  //       driverName: invoiceDetails?.SenderPhoneNumber,
-  //       driverPhoneNumber: invoiceDetails?.ShipToPhoneNumber,
-  //       city: '',
-  //       pincode: '',
-  //       fullAddress: '',
-  //       customerMaster: false,
-  //       deliveryTerms: invoiceDetails?.deliveryNote,
-  //       selectedOrder: '',
-  //       selectedInvoice: [],
-  //     });
-  //   // }
-  // }, [isInvoiceGettingParsed, isFileLoading]);
+ 
 
   return (
     <div
@@ -988,7 +964,7 @@ const MediaPreview = ({
           onClick={() => {
             handleRemoveFile(index);
             setDispatchNoteData(dispatchNoteInitialState);
-            setInvoiceDetails(threadUploadInvoiceintitalProps)
+            setInvoiceDetails(threadUploadInvoiceintitalProps);
           }}
         />
         {file?.file?.type.startsWith('image') ? (

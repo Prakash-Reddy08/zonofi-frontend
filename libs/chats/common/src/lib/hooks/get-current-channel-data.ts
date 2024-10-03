@@ -64,7 +64,7 @@ export const useGetCurrentChannelData = () => {
 
   const channelMembersCount = `${
     customer
-      ? `${titleTruncate(customer?.distributorCode as string, 30)} · `
+      ? `${titleTruncate(customer?.distributorCode as string, 15)} · `
       : ''
   }${channelMembers.length} Members`;
 

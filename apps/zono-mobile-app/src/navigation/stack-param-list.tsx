@@ -414,6 +414,7 @@ export type QuickLinksStackParamList = {
   HomeScreen: undefined;
   FeedsScreen: undefined;
   SalesLeaderboardScreen: undefined;
+  PaymentScreen: undefined;
 };
 
 /**
@@ -645,7 +646,7 @@ export type SideDrawerStackNavProps<T extends keyof SideDrawerStackParamList> =
  */
 export type ThreadsStackParamList = {
   ConversationScreen: {
-   // to identify issue thread
+    // to identify issue thread
     id?: string;
   };
   IssueThreadScreen: {
@@ -662,7 +663,6 @@ export type ThreadsStackParamList = {
   MmemberViewInfoScreen: {
     data: RouteDataType;
   };
-  CustomerDetailsScreen: undefined;
 };
 
 /**

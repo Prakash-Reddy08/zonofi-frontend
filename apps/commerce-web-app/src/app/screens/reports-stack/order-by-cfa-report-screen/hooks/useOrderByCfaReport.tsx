@@ -1,4 +1,4 @@
-import { getFormattedAmount } from '@zonofi/common';
+import { convertUTCToIST } from '@zonofi/common';
 import {
   ListInputItemOptions,
   getConfigByTableKey,
@@ -155,7 +155,9 @@ export const useOrderByCfaReport = () => {
 
   const summaryFooterData = [];
 
-  const lastUpdatedAt = reportResponse?.data?.lastUpdatedAt;
+  const lastUpdatedAt = reportResponse?.data?.updatedAt
+    ? convertUTCToIST(reportResponse?.data?.updatedAt)
+    : ''
 
   const reportId = '';
 

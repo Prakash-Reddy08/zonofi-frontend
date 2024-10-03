@@ -19,7 +19,7 @@ import {
   getIsfromSellerAction,
 } from '@zonofi/seller-rtk-store';
 import React, { Ref, forwardRef } from 'react';
-import { CartScreenModalGroupRefObject, ErrorVariants } from '../types';
+import { CartScreenModalGroupRefObject, DiscountType, ErrorVariants } from '../types';
 import BottomSheet, { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { ZONOAPPROUTES } from '../constants';
 import {
@@ -103,15 +103,17 @@ export const CartScreenModalGroup = forwardRef(
 
     const showOrderLineDetailModal = (data: POLines) => {
       if (currentTabIndex === 0) {
+        const discount =
+          Number(data?.linePrice || 0) - Number(data?.discountedLinePrice || 0);
         const temp: ComOrderDataLine = {
           sequence: '',
           skuCode: data.product?.sku,
           title: data.product?.name,
           moq: data.product?.MOQ,
           quantity: data.quantity,
-          price: Number(data.unitPriceWithTax),
-          newPrice: Number(data.unitPriceWithTax),
-          total: Number(data.linePriceWithTax),
+          price: Number(data?.unitPriceWithTax || data?.unitPrice),
+          newPrice: Number(data?.unitPriceWithTax || data?.unitPrice),
+          total: Number(data?.linePriceWithTax),
           newQty: data.quantity,
           productVariantId: data.productVariantId,
           deleted: false,
@@ -119,10 +121,19 @@ export const CartScreenModalGroup = forwardRef(
           promotionNames: [],
           discountedPrice: Number(data?.discountedUnitPriceWithTax),
           discountedTotal: Number(data?.discountedLinePriceWithTax),
-          promotionIds: [data.promotionId.toString()],
+          promotionIds: [data.promotionId?.toString()],
+          discount,
           lineTax: (
             Number(data?.linePriceWithTax) - Number(data?.linePrice)
           ).toString(),
+          ...(discount > 0
+            ? {
+                lineDiscount: {
+                  discount: discount * 100,
+                  discountType: DiscountType.DIRECT,
+                },
+              }
+            : {}),
         };
         setselectedLine(temp);
       } else {

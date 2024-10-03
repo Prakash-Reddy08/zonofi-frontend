@@ -27,6 +27,12 @@ interface SearchAndAddProductsDrawerProps {
   >;
 }
 
+interface Category {
+  categoryName: string;
+  categoryCode: string;
+  categoryId: string;
+}
+
 export const SearchAndAddProductsDrawer: React.FC<
   SearchAndAddProductsDrawerProps
 > = ({ onClose, open, addedPriceListItems, setAddedPriceListItems }) => {
@@ -59,23 +65,30 @@ export const SearchAndAddProductsDrawer: React.FC<
   const [getProductsListAPI, getProductsListResponse] =
     useGetCfaProductsListMutation();
 
+  const [selectedCategoryCodes, setSelectedCategoryCodes] = React.useState<
+    Category[]
+  >([]);
+
   const workspaceId = useAppSelector(getWorkspaceId);
   const { customerId } = currentChannel || {};
 
   const handleSearch = () => {
+    const categoryList = selectedCategoryCodes.map(
+      (each) => each?.categoryCode
+    );
     getProductsListAPI({
       workspaceId: workspaceId,
       params: {
         pageNo: 1,
-        pageSize: 40,
       },
       body: {
         searchKey: searchQuery,
         customerId: customerId || '',
         sortDirection: 'ASC',
-
+        includeCategoryCodesList: true,
         includeCfas: true,
         includeDivisions: true,
+        categoryCodes: categoryList,
       },
     });
   };
@@ -91,7 +104,7 @@ export const SearchAndAddProductsDrawer: React.FC<
         style={{ overflow: 'hidden', backgroundColor: '#ecf0f4' }}
       >
         <SearchAndAddProductsDrawerHeader
-          onCloseActionDrawer={onCloseActionDrawer}
+          onCloseActionDrawer={onClose}
           setSearchAndAddProductsDrawerOpen={setSearchAndAddProductsDrawerOpen}
         />
         <div
@@ -105,6 +118,10 @@ export const SearchAndAddProductsDrawer: React.FC<
           <SearchAndProductsDrawerTableHeader
             searchQuery={searchQuery}
             setSearchQuery={setSearchQuery}
+            getProductsListAPIResponseData={getProductsListResponse.data}
+            setSelectedCategoryCodes={setSelectedCategoryCodes}
+            handleSearch={handleSearch}
+            selectedCategoryCodes={selectedCategoryCodes}
           />
 
           <SearchAndAddProductsDrawerTable
@@ -127,13 +144,14 @@ export const SearchAndAddProductsDrawer: React.FC<
                     (item) =>
                       item.productVariants[0].id.toString() === productId
                   );
+                  const price = (product?.productVariants[0]?.price || 0) / 100;
                   return {
                     name: product?.productVariants[0]?.name || '',
                     productVariantId:
                       Number(product?.productVariants[0]?.id) || 0,
-                    ptr: product?.productVariants[0]?.price || 0,
-                    newPrice: product?.productVariants[0]?.price || 0,
-                    pts: product?.productVariants[0]?.price || 0,
+                    ptr: price,
+                    newPrice: price,
+                    pts: price,
                     cfas: [],
                     sku: product?.productVariants[0]?.sku || '',
                     isModified: false,

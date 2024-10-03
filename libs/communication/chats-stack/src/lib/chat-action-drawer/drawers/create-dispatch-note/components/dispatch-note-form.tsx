@@ -64,7 +64,7 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
       destinationZipCode: dispatchNoteData.pincode,
       destinationAddress: dispatchNoteData.fullAddress,
       termsOfDelivery: dispatchNoteData.deliveryTerms,
-      orderIds: dispatchNoteData.selectedOrder,
+      orderIds: dispatchNoteData.selectedOrder.map((item) => Number(item)),
       invoiceIds: dispatchNoteData.selectedInvoice || [],
     });
   };

@@ -74,6 +74,8 @@ export const ConversationModalGroup = forwardRef(
           file: {
             uri: file?.uri,
             type: file?.type,
+            name: file?.name,
+            size: file?.size,
           },
         },
       });

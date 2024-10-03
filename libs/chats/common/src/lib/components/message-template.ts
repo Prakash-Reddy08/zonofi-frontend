@@ -17,7 +17,7 @@ export type TemplateKeys =
   | 'payment_received'
   | 'campaign'
   | 'media'
-  | 'seller_send_dispatch_note_zono_digital_qa'
+  | 'dispatch'
   | 'unknown';
 
 export type TemplateButtonKeys =

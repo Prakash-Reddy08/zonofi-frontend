@@ -73,7 +73,7 @@ export const SalesLeaderboard: React.FC<{
           <ChartSkeleton />
         </div>
       ) : fetchSalesLeaderboardResponse?.isError ||
-        fetchSalesLeaderboardResponse?.data?.leaderboard?.length === 0 ? (
+        fetchSalesLeaderboardResponse?.data?.data?.length === 0 ? (
         <span
           className="daily-sales-no-data"
           style={{ ...theme.fontConfig.regular }}
@@ -82,7 +82,7 @@ export const SalesLeaderboard: React.FC<{
         </span>
       ) : (
         <div className="sales-leaderboard">
-          {fetchSalesLeaderboardResponse.data?.leaderboard
+          {fetchSalesLeaderboardResponse?.data?.data
             ?.slice(0, 3)
             ?.map((item, index) => {
               return (

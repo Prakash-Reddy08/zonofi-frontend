@@ -84,6 +84,7 @@ const initialState: FiltersState = {
     [SiftScreenEnum.SALES_TEAM_CHECKINS_REPORT]: undefined,
     [SiftScreenEnum.PAYMENTS_REPORT]: undefined,
     [SiftScreenEnum.SUPPLY_TRACKER]: undefined,
+    [SiftScreenEnum.ORDER_DETAILS_REPORT]: undefined,
   },
   recentSearches: {
     products: [],

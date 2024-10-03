@@ -368,7 +368,8 @@ export const DayBookScreen: React.FC<
         currScreenName={ZONOAPPROUTES.ORDERS_SCREEN}
         SceneList={salesSceneList}
         renderScene={renderScene}
-        initialPagePosition={route?.params?.id || 0}
+        initialPagePosition={0}
+        routedPagePositon={route?.params?.id}
         tabBarConfig={{
           height: SLIDER_HEIGHT,
           safeMargins: SAFE_MARGINS,
@@ -422,6 +423,7 @@ export const DayBookScreen: React.FC<
             listInputItemOptions={[
               ListInputItemOptions.cfa,
               ListInputItemOptions.orderStatus,
+              ListInputItemOptions.customers,
               ListInputItemOptions.importSource,
               ListInputItemOptions.Ztag,
             ]}

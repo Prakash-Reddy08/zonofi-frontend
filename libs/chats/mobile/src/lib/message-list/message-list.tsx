@@ -186,6 +186,7 @@ export const MessageList: React.FC<MessageListProps> = ({
             onEndReached={() => {
               setLoadMore(true);
             }}
+            onEndReachedThreshold={0.6}
             keyboardShouldPersistTaps={'handled'}
             onScroll={handleScroll}
             ListFooterComponent={
