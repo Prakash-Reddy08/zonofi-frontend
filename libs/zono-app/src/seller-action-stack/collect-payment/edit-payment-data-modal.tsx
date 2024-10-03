@@ -28,11 +28,20 @@ import moment from 'moment';
 interface EditPaymentDataModalProps {
   onBackdropPress: () => void;
   onLeftTextPress: () => void;
-  paymentEditableData: { label: string; value: string }[];
+  paymentEditableData: {
+    label: string;
+    value: string;
+    field?: string;
+    keyboardType?: string;
+    validationRules?: any[];
+    prefix?: string;
+  }[];
   paymentModeList: { id: number; name: string }[];
   onSave: (updatedData: { label: string; value: string }[]) => void;
   selectedPaymentMode: string;
   onSelectedPaymentMode: (value: PaymentMode | string) => void;
+  errors?: Record<string, any>;
+  onValidateError?: (isValid: boolean, key: string) => void;
 }
 
 export const EditPaymentDataModal = React.forwardRef(
@@ -45,6 +54,8 @@ export const EditPaymentDataModal = React.forwardRef(
       onSave,
       selectedPaymentMode,
       onSelectedPaymentMode,
+      errors,
+      onValidateError,
     } = props;
 
     const insets = useSafeAreaInsets();
@@ -65,7 +76,7 @@ export const EditPaymentDataModal = React.forwardRef(
       if (!isEmpty(paymentEditableData)) {
         setEditedData(paymentEditableData);
       }
-    }, [paymentEditableData, selectedPaymentMode]);
+    }, [paymentEditableData]);
 
     const [date, setDate] = useState(undefined);
     const [visible, setVisible] = useState(false);
@@ -198,6 +209,7 @@ export const EditPaymentDataModal = React.forwardRef(
                       editable={true}
                       value={item?.value}
                       label={` ${item?.label}* `}
+                      prefix={item?.prefix || undefined}
                       onChangeText={(text) =>
                         setEditedData((prevData) =>
                           prevData.map((data, i) =>
@@ -206,17 +218,40 @@ export const EditPaymentDataModal = React.forwardRef(
                         )
                       }
                       textInputheight={50}
-                      onValidate={(isValid) => {}}
+                      onValidate={(isValid) => {
+                        if (isValid === errors?.[item?.field]) {
+                          onValidateError(isValid, item?.field);
+                        }
+                      }}
                       containerStyle={[
                         globalStyles.width100,
                         globalStyles.mB24,
                         globalStyles.height50,
                       ]}
-                      keyboardType={InputKeyboardType.TEXT}
+                      keyboardType={
+                        item?.keyboardType || InputKeyboardType.TEXT
+                      }
+                      prefixTextStyle={[
+                        globalStyles.ttHovesMedium15,
+                        {
+                          color: colors['lightTheme'].textPrimary,
+                          marginTop: -2,
+                        },
+                      ]}
                       labelText={globalStyles.ttHovesMedium15.fontFamily}
                       bordercolor={colors['lightTheme'].textSecondary}
                       labeltextColor={colors['lightTheme'].textSecondary}
                       textFontStyle={globalStyles.ttHovesMedium16}
+                      validationRules={item?.validationRules}
+                      displayError={true}
+                      errorTextStyle={[
+                        globalStyles.ttHovesMedium12,
+                        globalStyles.textAlignLeft,
+                        {
+                          color: colors['lightTheme'].danger,
+                          marginTop: 1,
+                        },
+                      ]}
                       autofocus={false}
                     />
                   );

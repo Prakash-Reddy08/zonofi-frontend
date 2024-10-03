@@ -988,9 +988,16 @@
   "BILL_NUMBER": "Bill Number",
   "CHEQUE_NUMBER": "Cheque Number",
   "BANK_NAME": "Bank Name",
-  "REPHRASE_IMAGE": "Rephrase the image'",
+  "REPHRASE_IMAGE": "Rephrase the image",
   "SEND_FOR_CONFIRM": "Send for Confirmation",
   "PAYMENT_DOCUMENT": "PAYMENT DOCUMENT",
   "PARSED_DATA_FROM_IMAGE": "PARSED DATA FROM IMAGE",
-  "EDIT_PARSED_DATA": "Edit Parsed Data"
+  "EDIT_PARSED_DATA": "Edit Parsed Data",
+  "AMOUNT_RECEIVE_FEILD": "amountReceived",
+  "BANK_TRANS_FEILD": "bankTransId",
+  "UPI_ID_FEILD": "upiId",
+  "UPI_TRANS_FEILD": "upiTransId",
+  "BILL_NUM_FEILD": "billNumber",
+  "CHEQUE_NUM_FEILD": "chequeNumber",
+  "BANK_NAME_FEILD": "bankName"
 }

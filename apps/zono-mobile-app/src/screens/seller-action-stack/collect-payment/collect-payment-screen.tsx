@@ -15,6 +15,9 @@ import {
   ParsedDataView,
   EditPaymentDataModal,
   PaymentMode,
+  InputKeyboardType,
+  valueRequired,
+  onlyDigits,
 } from '@zonofi/zono-app';
 import { isNull } from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -38,6 +41,15 @@ export const CollectPaymentScreen: FC<
     useState<PaymentMode>('UPI');
   const [uploadedFiles, setUploadedFiles] = useState<UploadFile | null>(null);
   const [parsedData, setParsedData] = useState<any[]>([]);
+  const [errors, setErrors] = useState({
+    amountReceived: false,
+    bankTransId: false,
+    upiId: false,
+    upiTransId: false,
+    billNumber: false,
+    chequeNumber: false,
+    bankName: false,
+  });
 
   const onBackdropPress = () => {
     editPaymentDataModalRef.current?.close();
@@ -63,23 +75,65 @@ export const CollectPaymentScreen: FC<
     {
       label: Strings.AMOUNT_RECEIVED,
       value: formatToIndianCurrency('8895'),
+      field: Strings.AMOUNT_RECEIVE_FEILD,
+      keyboardType: InputKeyboardType.PHONE,
+      validationRules: [valueRequired],
+      prefix: Strings.RUPEE_SIGN,
     },
   ];
 
   //upi details
   const upiPaymentDetails = [
-    { label: Strings.BANK_TRANS_ID, value: '43985374985738944' },
-    { label: Strings.UPI_ID, value: '3287498243' },
-    { label: Strings.UPI_TRANS_ID, value: 'wjhfiy78349394824398uriewr' },
+    {
+      label: Strings.BANK_TRANS_ID,
+      value: '43985374985738944',
+      field: Strings.BANK_TRANS_FEILD,
+      keyboardType: InputKeyboardType.TEXT,
+      validationRules: [valueRequired],
+    },
+    {
+      label: Strings.UPI_ID,
+      value: '3287498243',
+      field: Strings.UPI_ID_FEILD,
+      keyboardType: InputKeyboardType.TEXT,
+      validationRules: [valueRequired],
+    },
+    {
+      label: Strings.UPI_TRANS_ID,
+      value: 'wjhfiy78349394824398uriewr',
+      field: Strings.UPI_TRANS_FEILD,
+      keyboardType: InputKeyboardType.TEXT,
+      validationRules: [valueRequired],
+    },
   ];
 
   //cash details
-  const cashPaymentDetails = [{ label: Strings.BILL_NUMBER, value: '441' }];
+  const cashPaymentDetails = [
+    {
+      label: Strings.BILL_NUMBER,
+      value: '441',
+      field: Strings.BILL_NUM_FEILD,
+      keyboardType: InputKeyboardType.TEXT,
+      validationRules: [valueRequired],
+    },
+  ];
 
   //cheque details
   const chequePaymentDetails = [
-    { label: Strings.CHEQUE_NUMBER, value: '1001' },
-    { label: Strings.BANK_NAME, value: 'Kotak Mahindra Bank' },
+    {
+      label: Strings.CHEQUE_NUMBER,
+      value: '1001',
+      field: Strings.CHEQUE_NUM_FEILD,
+      keyboardType: InputKeyboardType.PHONE,
+      validationRules: [valueRequired, onlyDigits],
+    },
+    {
+      label: Strings.BANK_NAME,
+      value: 'Kotak Mahindra Bank',
+      field: Strings.BANK_NAME_FEILD,
+      keyboardType: InputKeyboardType.TEXT,
+      validationRules: [valueRequired],
+    },
   ];
 
   const getParsedPaymentDetails = (paymentMode: PaymentMode) => {
@@ -118,6 +172,13 @@ export const CollectPaymentScreen: FC<
       style: [],
     },
   ];
+
+  const onValidateError = (isValid: boolean, key: string) => {
+    setErrors((prev) => ({
+      ...prev,
+      [key]: !isValid,
+    }));
+  };
 
   return (
     <View
@@ -171,6 +232,8 @@ export const CollectPaymentScreen: FC<
         selectedPaymentMode={selectedPaymentMode}
         //@ts-ignore
         onSelectedPaymentMode={onSelectedPaymentMode}
+        errors={errors}
+        onValidateError={onValidateError}
       />
     </View>
   );

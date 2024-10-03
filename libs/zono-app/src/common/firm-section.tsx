@@ -198,7 +198,10 @@ export const FirmSection: React.FC<FirmSectionProps> = ({
                       textFontStyle={globalStyles.ttHovesMedium16}
                       prefixTextStyle={[
                         globalStyles.ttHovesMedium16,
-                        { color: colors['lightTheme'].textPrimary },
+                        {
+                          color: colors['lightTheme'].textPrimary,
+                          marginTop: -2,
+                        },
                       ]}
                       validationRules={option.validationRules}
                       displayError={true}
