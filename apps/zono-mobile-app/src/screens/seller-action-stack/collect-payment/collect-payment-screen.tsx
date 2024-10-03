@@ -26,7 +26,22 @@ export const CollectPaymentScreen: FC<
 > = ({ navigation, route }) => {
   const { fileSource, contentType } = route?.params;
 
-  const paymentMode: PaymentMode = 'UPI';
+  const paymentModeList = [
+    {
+      id: 1,
+      name: 'Cash',
+    },
+    {
+      id: 2,
+      name: 'Cheque',
+    },
+    {
+      id: 3,
+      name: 'UPI',
+    },
+  ];
+
+  const paymentMode: PaymentMode = 'Cash';
   const channel = getCurrentChannel(store.getState());
 
   const editPaymentDataModalRef = useRef<BottomSheetModal>(null);
@@ -144,6 +159,7 @@ export const CollectPaymentScreen: FC<
         onBackdropPress={() => editPaymentDataModalRef.current?.close()}
         onLeftTextPress={() => editPaymentDataModalRef.current?.close()}
         editableData={parsedData}
+        paymentModeList={paymentModeList}
       />
     </View>
   );

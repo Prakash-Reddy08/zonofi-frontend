@@ -66,3 +66,4 @@ export * from './divider';
 export * from './below-tab-header';
 export * from './download-view';
 export * from './animated-picker';
+export * from './animated-date-picker';
