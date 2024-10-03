@@ -15,6 +15,65 @@ import moment from 'moment';
 import { isNaN } from 'lodash';
 import { InvoiceStatusTags, PaymentStatusTags } from '@zonofi/commerce-common';
 import _ from 'lodash';
+import Box from '@mui/material/Box';
+import { DataGrid, GridColDef } from '@mui/x-data-grid';
+import './report-list.scss';
+
+const columns: GridColDef[] = [
+  {
+    field: 'id', headerName: 'S.No', width: 100, headerClassName: 'headerBold'
+  },
+  {
+    field: 'SalespersonName', headerName: 'Salesperson Name', width: 180, headerClassName: 'headerBold'
+  },
+  {
+    field: 'Customers', headerName: 'Customers', width: 130, headerClassName: 'headerBold'
+  },
+  {
+    field: 'CheckIns', headerName: 'CheckIns', width: 130, headerClassName: 'headerBold'
+  },
+  {
+    field: 'NumberofOrders', headerName: 'Number of Orders', width: 180, headerClassName: 'headerBold'
+  },
+  {
+    field: 'TotalSKU', headerName: 'Total SKU', width: 130, headerClassName: 'headerBold'
+  },
+  {
+    field: 'Invoices', headerName: 'Invoices', width: 130, headerClassName: 'headerBold'
+  },
+  {
+    field: 'OrderValue', headerName: 'Order Value', width: 150, headerClassName: 'headerBold'
+  },
+  {
+    field: 'PaymentsCollectedbyUPI', headerName: 'Payments Collected by UPI', width: 250, headerClassName: 'headerBold'
+  },
+  {
+    field: 'PaymentscollectedbyCash', headerName: 'Payments collected by Cash', width: 250, headerClassName: 'headerBold'
+  },
+  {
+    field: 'PaymentsCollectedbyCheque', headerName: 'Payments Collected by Cheque', width: 270, headerClassName: 'headerBold'
+  },
+  {
+    field: 'TotalPaymentsCollected', headerName: 'Total Payments Collected', width: 210, headerClassName: 'headerBold'
+  },
+];
+
+const rows = [
+  { id: 1, SalespersonName: 'Latif Khan', Customers: 2, CheckIns: 4, NumberofOrders: 4, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  { id: 2, SalespersonName: 'Sales Operator-1', Customers: 2, CheckIns: 0, NumberofOrders: 3, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  { id: 3, SalespersonName: 'Thor', Customers: 2, CheckIns: 1, NumberofOrders: 2, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  { id: 4, SalespersonName: 'S-Sales', Customers: 1, CheckIns: 2, NumberofOrders: 1, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  { id: 5, SalespersonName: 'Sales Manager-1', Customers: 1, CheckIns: 2, NumberofOrders: 6, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  { id: 6, SalespersonName: 'Sales Demo', Customers: 2, CheckIns: 4, NumberofOrders: 8, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  { id: 7, SalespersonName: 'Latif Khan', Customers: 2, CheckIns: 4, NumberofOrders: 4, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  { id: 8, SalespersonName: 'Sales Operator-1', Customers: 2, CheckIns: 0, NumberofOrders: 3, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  // { id: 9, SalespersonName: 'Thor', Customers: 2, CheckIns: 1, NumberofOrders: 2, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  // { id: 10, SalespersonName: 'S-Sales', Customers: 1, CheckIns: 2, NumberofOrders: 1, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  // { id: 11, SalespersonName: 'Sales Manager-1', Customers: 1, CheckIns: 2, NumberofOrders: 6, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  // { id: 12, SalespersonName: 'Sales Demo', Customers: 2, CheckIns: 4, NumberofOrders: 8, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  // { id: 13, SalespersonName: 'Latif Khan', Customers: 2, CheckIns: 4, NumberofOrders: 4, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  { id: 14, SalespersonName: '6 Total Salespersons', Customers: '6 Total Customers', CheckIns: '8 Total Checkins', NumberofOrders: '12 Total Orders', TotalSKU: '0 Total SKUs', Invoices: null, OrderValue: '₹11,05,005.24 Total Order Value', PaymentsCollectedbyUPI: '0 Total Payments Collected by UPI', PaymentscollectedbyCash: '0 Total Payments Collected by Cash', PaymentsCollectedbyCheque: '0 Total Payments Collected by Cheque', TotalPaymentsCollected: '-' },
+];
 
 interface ReportListProps {
   reportsData: any[];
@@ -65,23 +124,23 @@ export const ReportList: React.FC<ReportListProps> = ({
   startRecord,
 }) => {
   const { theme } = useContext(ThemeContext);
-  const columns = useReactTableCell(
-    columnConfig,
-    setSortBy,
-    sortDirection,
-    setSortDirection,
-    SHARED_SVGS.SortIcon,
-    ''
-  );
+  // const columns = useReactTableCell(
+  //   columnConfig,
+  //   setSortBy,
+  //   sortDirection,
+  //   setSortDirection,
+  //   SHARED_SVGS.SortIcon,
+  //   ''
+  // );
 
   const getTableData = (data: any[]) => {
     return data?.map((item, index) => ({
       sNo: item?.isFooter ? '' : startRecord + index,
       customerName:
         typeof item?.customerfirmname === 'string' ||
-        typeof item?.companyName === 'string' ||
-        typeof item?.customername === 'string' ||
-        typeof item?.customerName === 'string' ? (
+          typeof item?.companyName === 'string' ||
+          typeof item?.customername === 'string' ||
+          typeof item?.customerName === 'string' ? (
           <TexWithTruncate
             title={
               item?.customerfirmname ||
@@ -167,8 +226,8 @@ export const ReportList: React.FC<ReportListProps> = ({
       orderValue:
         typeof item?.totalValue === 'string' || item?.orderValue === 'string'
           ? getFormattedAmount(
-              Number(item?.orderValue ?? item?.totalValue) / 100
-            )
+            Number(item?.orderValue ?? item?.totalValue) / 100
+          )
           : (item?.orderValue || item?.totalValue) ?? '-',
       invoices: item?.totalInvoices ?? '-',
       totalPaymentsCollected: item?.paymentCollected
@@ -202,8 +261,8 @@ export const ReportList: React.FC<ReportListProps> = ({
       pendingInvoicesValue:
         typeof item?.totalPendingInvoicesValue === 'string'
           ? getFormattedAmount(
-              Number(item?.totalPendingInvoicesValue ?? 0) / 100
-            )
+            Number(item?.totalPendingInvoicesValue ?? 0) / 100
+          )
           : item?.totalPendingInvoicesValue,
       creditLimit: item?.creditLimit ?? '',
       totalOutstanding: item?.totalOutstandingAmount
@@ -238,18 +297,18 @@ export const ReportList: React.FC<ReportListProps> = ({
       avgSellingPrice: item?.asp
         ? typeof item?.asp === 'string'
           ? getFormattedAmount(
-              (!isNaN(Number(item?.asp)) ? Number(item?.asp) : 0) / 100
-            )
+            (!isNaN(Number(item?.asp)) ? Number(item?.asp) : 0) / 100
+          )
           : item?.asp
         : '-',
       totalOrders: item?.totalOrders,
       totalValue: item?.totalValue
         ? typeof item?.totalValue === 'string'
           ? getFormattedAmount(
-              (!isNaN(Number(item?.totalValue))
-                ? Number(item?.totalValue)
-                : 0) / 100
-            )
+            (!isNaN(Number(item?.totalValue))
+              ? Number(item?.totalValue)
+              : 0) / 100
+          )
           : item?.totalValue
         : '-',
       invoiceNumber: item?.docNumber ?? item?.invoiceNumber ?? '-',
@@ -267,10 +326,10 @@ export const ReportList: React.FC<ReportListProps> = ({
           : '',
       invoiceValue:
         typeof item?.invoiceValue === 'string' ||
-        typeof item?.totalValue === 'string'
+          typeof item?.totalValue === 'string'
           ? getFormattedAmount(
-              Number(item?.invoiceValue || item?.totalValue) / 100
-            )
+            Number(item?.invoiceValue || item?.totalValue) / 100
+          )
           : item?.invoiceValue ?? item?.totalValue ?? '-',
       dueDate: item?.dueDate
         ? moment(item?.dueDate).format('Do MMM, YYYY')
@@ -291,10 +350,10 @@ export const ReportList: React.FC<ReportListProps> = ({
       paymentCollectedValue: item?.paymentCollectedValue ?? '-',
       trasactionDate:
         (item?.transactionDate || item?.paymentDate) &&
-        (!_.isEmpty(item?.transactionDate) || !_.isEmpty(item?.paymentDate))
+          (!_.isEmpty(item?.transactionDate) || !_.isEmpty(item?.paymentDate))
           ? moment(item?.transactionDate ?? item?.paymentDate).format(
-              'Do MMM, YYYY'
-            )
+            'Do MMM, YYYY'
+          )
           : '',
       referenceNumber:
         typeof item?.referenceNumber === 'string' ? (
@@ -308,10 +367,10 @@ export const ReportList: React.FC<ReportListProps> = ({
       transactionValue:
         typeof item?.transactionValue === 'string'
           ? getFormattedAmount(
-              (!isNaN(Number(item?.transactionValue))
-                ? Number(item?.transactionValue)
-                : 0) / 100
-            )
+            (!isNaN(Number(item?.transactionValue))
+              ? Number(item?.transactionValue)
+              : 0) / 100
+          )
           : item?.transactionValue ?? '-',
       paymentStatus:
         typeof item?.status === 'string' ? (
@@ -327,21 +386,51 @@ export const ReportList: React.FC<ReportListProps> = ({
       style: {
         ...(item?.isFooter
           ? {
-              backgroundColor: '#fff',
-              boxShadow: 'rgba(0, 0, 0, 0.16) 0px 0px 3px 0.5px',
-            }
+            backgroundColor: '#fff',
+            boxShadow: 'rgba(0, 0, 0, 0.16) 0px 0px 3px 0.5px',
+          }
           : {}),
       },
     }));
   };
 
   return (
-    <AllInclusiveTable
-      columns={columns}
-      data={getTableData(reportsData ?? [])}
-      isLastColumnFixed={true}
-      wrapperClassName={'fixLastRow'}
-    />
+    // <AllInclusiveTable
+    //   columns={columns}
+    //   data={getTableData(reportsData ?? [])}
+    //   isLastColumnFixed={true}
+    //   wrapperClassName={'fixLastRow'}
+    // />
+    <Box sx={{ height: '78vh', width: '100%' }}>
+      <DataGrid
+        rows={rows}
+        columns={columns}
+        getRowClassName={(params) => {
+          // Apply sticky class to the last row
+          if (params.id === rows[rows.length - 1].id) {
+            return 'sticky-last-row';
+          }
+          return params.indexRelativeToCurrentPage % 2 === 0
+            ? 'alternate-row-white' // Even rows
+            : 'alternate-row-gray'; // Odd rows
+        }}
+        sx={{
+          '& .MuiDataGrid-columnHeaders': {
+            fontWeight: 'bold', // Makes the column header text bold
+          },
+        }}
+      // initialState={{
+      //   pagination: {
+      //     paginationModel: {
+      //       pageSize: 5,
+      //     },
+      //   },
+      // }}
+      // pageSizeOptions={[5]}
+      // checkboxSelection
+      // disableRowSelectionOnClick
+      />
+    </Box>
   );
 };
 
