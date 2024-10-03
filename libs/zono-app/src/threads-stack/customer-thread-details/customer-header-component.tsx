@@ -7,7 +7,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { colors, globalStyles } from '../../styles';
 import { SVGS } from '../../assets';
-import { Divider, Text } from '../../common';
+import { Avatar, Divider, Text } from '../../common';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
@@ -255,27 +255,37 @@ export const CustomerHeaderComponent: React.FC = () => {
             { backgroundColor: colors['lightTheme'].white, elevation: 3 },
           ]}
         >
-          <View style={[globalStyles.mB16]}>
-            <Text
-              style={[
-                globalStyles.ttHovesDemiBold20,
-                { color: colors['lightTheme'].black },
-              ]}
-            >
-              {customerName}
-            </Text>
-            <Text
-              style={[
-                globalStyles.ttHovesRegular14,
-                globalStyles.mT6,
-                { color: colors['lightTheme'].black },
-              ]}
-            >
-              {`+91 ${customerInfo?.phone?.slice(3) ?? ''}`}{' '}
-              {address?.address1 || address?.address2
-                ? `${Strings.DOT_SEPERATOR_M} ${formatAddress(address)}`
-                : ''}
-            </Text>
+          <View
+            style={[globalStyles.mB16, globalStyles.flexRowAlCenterJcSpaceBetn]}
+          >
+            <View style={{ maxWidth: ACTUAL_WIDTH * 0.7 }}>
+              <Text
+                style={[
+                  globalStyles.ttHovesDemiBold20,
+                  { color: colors['lightTheme'].black },
+                ]}
+              >
+                {customerName}
+              </Text>
+              <Text
+                style={[
+                  globalStyles.ttHovesRegular14,
+                  globalStyles.mT6,
+                  { color: colors['lightTheme'].black },
+                ]}
+              >
+                {`+91 ${customerInfo?.phone?.slice(3) ?? ''}`}{' '}
+                {address?.address1 || address?.address2
+                  ? `${Strings.DOT_SEPERATOR_M} ${formatAddress(address)}`
+                  : ''}
+              </Text>
+            </View>
+
+            <Avatar
+              size={40}
+              title={customerName}
+              styles={{ marginHorizontal: 0 }}
+            />
           </View>
           <Divider
             style={{ backgroundColor: colors['lightTheme'].paleIvory }}
