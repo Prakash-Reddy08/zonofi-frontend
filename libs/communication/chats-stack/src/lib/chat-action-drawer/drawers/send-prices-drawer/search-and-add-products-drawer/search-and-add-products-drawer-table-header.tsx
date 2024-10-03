@@ -183,7 +183,7 @@ const SearchAndProductsDrawerTableHeader = ({
                         Clear Filter
                       </Button>
                     </div>
-                    {getProductsListAPIResponseData?.categoryCodes.map(
+                    {getProductsListAPIResponseData?.categoryCodes?.map(
                       (key) => (
                         <div
                           key={key.categoryCode}
