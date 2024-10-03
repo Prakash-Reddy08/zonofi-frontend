@@ -137,13 +137,17 @@ export const EditPaymentDataModal = React.forwardRef(
                 } else if (item.label === 'Date') {
                   return (
                     <AnimatedDatePicker
-                      title={'Payment Date'}
+                      title={' Payment Date '}
                       dateValue={item.value}
                       onDatePress={() => setVisible(true)}
                       visible={visible}
                       date={dateValue}
                       onDismissSingle={onDismissSingle}
                       onConfirmSingle={onConfirmSingle}
+                      containerStyle={
+                        (globalStyles.width100, globalStyles.mB24)
+                      }
+                      labeltextColor={colors['lightTheme'].textSecondary}
                     />
                   );
                 } else {
