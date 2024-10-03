@@ -1,5 +1,5 @@
 import { DrawerWrapperNew } from '@zonofi/ui-components';
-import React, { useContext, useState } from 'react';
+import React, { useContext, useState,useMemo } from 'react';
 import {
   PriceListItemForPayload,
   useChatActionSendPriceList,
@@ -38,6 +38,8 @@ export const SearchAndAddProductsDrawer: React.FC<
 > = ({ onClose, open, addedPriceListItems, setAddedPriceListItems }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedProducts, setSelectedProducts] = useState<string[]>([]);
+  const [filterDropDown, setFilterDropDown] = useState<any[]>([]);
+  console.log(filterDropDown, 'return the filterDropDown');
   const {
     currentStep,
     setCurrentStep,
@@ -72,30 +74,45 @@ export const SearchAndAddProductsDrawer: React.FC<
   const workspaceId = useAppSelector(getWorkspaceId);
   const { customerId } = currentChannel || {};
 
-  const handleSearch = () => {
-    const categoryList = selectedCategoryCodes.map(
-      (each) => each?.categoryCode
-    );
-    getProductsListAPI({
-      workspaceId: workspaceId,
-      params: {
-        pageNo: 1,
-      },
-      body: {
-        searchKey: searchQuery,
-        customerId: customerId || '',
-        sortDirection: 'ASC',
-        includeCategoryCodesList: true,
-        includeCfas: true,
-        includeDivisions: true,
-        categoryCodes: categoryList,
-      },
-    });
+  const categoryList = useMemo(() => {
+    return selectedCategoryCodes.map((each) => each?.categoryCode);
+  }, [selectedCategoryCodes]);
+
+  const commonPayload = {
+    workspaceId: workspaceId,
+    params: {
+      pageNo: 1,
+    },
+    body: {
+      searchKey: searchQuery,
+      customerId: customerId || '',
+      sortDirection: 'ASC',
+      includeCategoryCodesList: true,
+      includeCfas: true,
+      includeDivisions: true,
+      categoryCodes: categoryList,
+    },
   };
+
+  const handleSearch = () => {
+    getProductsListAPI(commonPayload);
+  };
+
+  React.useEffect(() => {
+    if (categoryList.length === 0 && getProductsListResponse.isSuccess) {
+      const filterDrownRes = getProductsListResponse?.data?.categoryCodes
+      setFilterDropDown(filterDrownRes);
+    }
+  }, [getProductsListResponse]);
 
   React.useEffect(() => {
     handleSearch();
   }, [searchQuery]);
+
+  React.useEffect(() => {
+    handleSearch();
+    console.log('return the handleSearch');
+  }, []);
 
   return (
     <DrawerWrapperNew width="45%" onClose={onClose} open={open}>
@@ -122,6 +139,7 @@ export const SearchAndAddProductsDrawer: React.FC<
             setSelectedCategoryCodes={setSelectedCategoryCodes}
             handleSearch={handleSearch}
             selectedCategoryCodes={selectedCategoryCodes}
+            filterDropDown={filterDropDown}
           />
 
           <SearchAndAddProductsDrawerTable
