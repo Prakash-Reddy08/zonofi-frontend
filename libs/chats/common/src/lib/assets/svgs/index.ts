@@ -61,8 +61,8 @@ import PdfFile from './pdf_file.svg';
 import XlsFile from './xls_file.svg';
 import TextFile from './text_file.svg';
 import UnknownFile from './unknown_file.svg';
-import DispatchIconNative from './dispatch.svg';
-import { ReactComponent as DispatchIconWeb } from './dispatch.svg';
+import DispatchIconNative from './dispatch-native.svg';
+import { ReactComponent as DispatchIconWeb } from './dispatch-web.svg';
 import Redirect from './redirect.svg';
 import { ReactComponent as RedirectWeb } from './redirect.svg';
 import BrownSpinner from './brown_spinner.svg';
@@ -71,6 +71,7 @@ import CheckMark from './check_mark.svg';
 import MarketInfoIcon from './market.svg';
 import CheckIn from './check-in.svg';
 import GreenTickCheckIn from './green-tick-check-in.svg';
+import CollectPaymentNative from './collect-payment.svg';
 
 import ChatAvatarOrder from './chat-avatar-order.svg';
 import ChatAvatarDispatch from './chat-avatar-dispatch.svg';
@@ -113,6 +114,7 @@ export const ChatSVGS = {
   Campaign: isWeb() ? CampaignWeb : CampaignNative,
   UploadInvoice: isWeb() ? InvoiceWeb : UploadInvoiceNative,
   CloseCircle: isWeb() ? CloseCircleWeb : CloseCircleNative,
+  CollectPayment: isWeb() ? PaymentWeb : CollectPaymentNative,
   Lock,
   CsvFile,
   PdfFile,

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import {
   dispatch,
@@ -68,6 +68,18 @@ export const CustomerFirmDetailsView: React.FC<
     gstin: true,
     dlExpiry: true,
   });
+  const [isScrolling, setIsScrolling] = useState(false);
+  const scrollViewRef = useRef<ScrollView>(null);
+  const firmDetailsRef = useRef<View>(null);
+  const licenseDetailsRef = useRef<View>(null);
+
+  useLayoutEffect(() => {
+    if (showLoaderState?.firmLoader) {
+      scrollToSection(firmDetailsRef);
+    } else if (showLoaderState?.licenseLoader) {
+      scrollToSection(licenseDetailsRef);
+    }
+  }, [showLoaderState]);
 
   useEffect(() => {
     const firmData = {
@@ -87,7 +99,7 @@ export const CustomerFirmDetailsView: React.FC<
           : 'N.A.',
     };
     setFirmdetails(firmData);
-  }, [getSellerCustomer, setFirmdetails]);
+  }, [getSellerCustomer]);
 
   useEffect(() => {
     const firmOtherDetails = {
@@ -99,7 +111,25 @@ export const CustomerFirmDetailsView: React.FC<
         : 'N.A.',
     };
     setFirmLicense(firmOtherDetails);
-  }, [getSellerCustomer, setFirmLicense]);
+  }, [getSellerCustomer]);
+
+  const scrollToSection = (ref: React.RefObject<View>) => {
+    if (isScrolling) return;
+
+    setIsScrolling(true);
+    setTimeout(() => {
+      ref.current?.measureLayout(
+        scrollViewRef.current?.getInnerViewNode(),
+        (x, y) => {
+          scrollViewRef.current?.scrollTo({ y, animated: true });
+          setIsScrolling(false);
+        },
+        () => {
+          setIsScrolling(false);
+        }
+      );
+    }, 0);
+  };
 
   const firmDetails = [
     {
@@ -164,7 +194,6 @@ export const CustomerFirmDetailsView: React.FC<
       label: Strings.GST_NO,
       value: firmLicenseState?.gstin,
       field: Strings.GST_IN,
-      maxLength: 16,
       validationRules: [valueRequired],
     },
     {
@@ -189,6 +218,7 @@ export const CustomerFirmDetailsView: React.FC<
 
   const firmSections = [
     {
+      ref: firmDetailsRef,
       data: firmDetails,
       editMode: editfirmDetails,
       setEditMode: setEditfirmDetails,
@@ -199,6 +229,7 @@ export const CustomerFirmDetailsView: React.FC<
       loading: showLoaderState?.firmLoader,
     },
     {
+      ref: licenseDetailsRef,
       data: firmLicenseDetails,
       editMode: editfirmLicense,
       setEditMode: setEditfirmLicense,
@@ -255,25 +286,28 @@ export const CustomerFirmDetailsView: React.FC<
   return (
     <View>
       <ScrollView
+        ref={scrollViewRef}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingBottom: 30 }}
         showsVerticalScrollIndicator={false}
       >
         {firmSections.map((section, index) => (
-          <FirmSection
-            key={index}
-            data={section.data}
-            editMode={section.editMode}
-            setEditMode={section.setEditMode}
-            onSave={onSaveDetails}
-            setFieldState={section.setFieldState}
-            title={section.title}
-            buttonTitle={section.buttonTitle}
-            state={section.state}
-            loading={section.loading}
-            onValidateError={onValidateError}
-            errors={errors}
-          />
+          <View ref={section.ref} key={index}>
+            <FirmSection
+              key={index}
+              data={section.data}
+              editMode={section.editMode}
+              setEditMode={section.setEditMode}
+              onSave={onSaveDetails}
+              setFieldState={section.setFieldState}
+              title={section.title}
+              buttonTitle={section.buttonTitle}
+              state={section.state}
+              loading={section.loading}
+              onValidateError={onValidateError}
+              errors={errors}
+            />
+          </View>
         ))}
       </ScrollView>
     </View>
