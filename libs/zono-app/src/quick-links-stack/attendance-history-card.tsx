@@ -28,6 +28,7 @@ export const AttendanceHistoryCard: React.FC<AttendanceHistoryCardProps> = ({
     <View
       style={[
         globalStyles.pH16,
+        globalStyles.gap2,
         index === 0 && [globalStyles.pT16, globalStyles.borderRdTop12],
         index === totalItemsCount - 1 && [
           globalStyles.pB16,
