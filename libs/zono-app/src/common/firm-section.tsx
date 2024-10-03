@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
@@ -44,7 +44,7 @@ interface FirmSectionProps {
   onValidateError?: (isValid: boolean, key: string) => void;
 }
 
-export const FirmSection = ({
+export const FirmSection: React.FC<FirmSectionProps> = ({
   data,
   editMode,
   setEditMode,
@@ -64,7 +64,7 @@ export const FirmSection = ({
   requireDropdown = true,
   errors,
   onValidateError,
-}: FirmSectionProps) => {
+}) => {
   const inputRef = useRef<AnimatedTextInputRef>();
 
   const handleSave = () => {
@@ -158,6 +158,7 @@ export const FirmSection = ({
                       label={` ${Strings.STATE} `}
                       containerStyle={globalStyles.width100}
                       labelTextStyle={globalStyles.ttHovesMedium15.fontFamily}
+                      labeltextColor={colors['lightTheme'].textSecondary}
                     />
                   ) : (
                     <AnimatedTextInput

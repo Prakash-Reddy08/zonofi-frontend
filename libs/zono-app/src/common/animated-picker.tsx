@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, StyleProp, ViewStyle } from 'react-native';
+import { View, StyleProp, ViewStyle, ColorValue } from 'react-native';
 import Animated, {
   Easing,
   interpolate,
@@ -19,6 +19,7 @@ interface AnimatedPickerProps {
   label?: string;
   containerStyle?: StyleProp<ViewStyle>;
   labelTextStyle?: string;
+  labeltextColor?: ColorValue;
 }
 
 export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
@@ -29,6 +30,7 @@ export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
   label = Strings.STATE,
   containerStyle,
   labelTextStyle,
+  labeltextColor,
 }) => {
   const animatedShared = useSharedValue(0);
   const [pickerHeight, setPickerHeight] = useState(0);
@@ -125,6 +127,7 @@ export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
           {
             left: 14,
             backgroundColor: 'white',
+            color: labeltextColor || colors['lightTheme'].textPrimary,
           },
         ]}
         onLayout={(event) => {
