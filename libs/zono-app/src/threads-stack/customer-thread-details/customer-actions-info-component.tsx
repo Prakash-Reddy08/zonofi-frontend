@@ -16,6 +16,7 @@ import Animated, {
   useSharedValue,
   useAnimatedScrollHandler,
   useAnimatedRef,
+  runOnJS,
 } from 'react-native-reanimated';
 
 export const CustomerActionsInfoScroll: React.FC = () => {
@@ -172,12 +173,18 @@ export const CustomerActionsInfoScroll: React.FC = () => {
     },
   ];
 
+  const infiniteArray = [...customerInfoArray, ...customerInfoArray];
+
   const onScroll = useAnimatedScrollHandler({
     onScroll: (event) => {
       x.value = event.contentOffset.x;
     },
     onMomentumEnd: (e) => {
       offSet.value = e.contentOffset.x;
+      if (offSet.value >= SIZE * customerInfoArray.length) {
+        runOnJS(scrollViewRef.current?.scrollTo)({ x: 0, animated: false });
+        offSet.value = 0;
+      }
     },
   });
 
@@ -185,12 +192,17 @@ export const CustomerActionsInfoScroll: React.FC = () => {
     if (isAutoPlay === true) {
       let _offSet = offSet.value;
       interval.current = setInterval(() => {
-        if (_offSet >= Math.floor(SIZE * (customerInfoArray.length - 1) - 10)) {
+        if (_offSet >= Math.floor(SIZE * customerInfoArray.length)) {
           _offSet = 0;
+          scrollViewRef.current?.scrollTo({
+            x: _offSet,
+            y: 0,
+            animated: false,
+          });
         } else {
           _offSet = Math.floor(_offSet + SIZE);
+          scrollViewRef.current?.scrollTo({ x: _offSet, y: 0 });
         }
-        scrollViewRef.current?.scrollTo({ x: _offSet, y: 0 });
       }, 3000);
     } else if (interval.current) {
       clearInterval(interval.current);
@@ -226,7 +238,7 @@ export const CustomerActionsInfoScroll: React.FC = () => {
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={[globalStyles.mT12, globalStyles.alignItemsCenter]}
     >
-      {customerInfoArray.map((info, index) => {
+      {infiniteArray.map((info, index) => {
         if (loading) {
           return (
             <ShimmerView
@@ -250,7 +262,7 @@ export const CustomerActionsInfoScroll: React.FC = () => {
               >
                 {info.text}
               </Text>
-              {index < customerInfoArray.length - 1 && (
+              {index < infiniteArray.length - 1 && (
                 <Text style={[globalStyles.mH6]}>
                   {Strings.DOT_SEPERATOR_M}
                 </Text>
