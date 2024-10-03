@@ -260,6 +260,7 @@ export const FirmSection = ({
                           marginBottom: -5,
                         },
                       ]}
+                      autofocus={true}
                     />
                   )}
                 </View>
