@@ -26,9 +26,9 @@ export const CollectPaymentScreen: FC<
   const { fileSource, contentType } = route?.params;
 
   const paymentModeList = [
-    { id: 1, name: 'Cash' },
-    { id: 2, name: 'Cheque' },
-    { id: 3, name: 'UPI' },
+    { id: 1, name: Strings.CASH },
+    { id: 2, name: Strings.CHEQUE },
+    { id: 3, name: Strings.UPI },
   ];
 
   const channel = getCurrentChannel(store.getState());
@@ -58,25 +58,25 @@ export const CollectPaymentScreen: FC<
   }, [fileSource, contentType]);
 
   const commonPaymentDetails = [
-    { label: 'Payment Mode', value: selectedPaymentMode },
-    { label: 'Date', value: '12/08/2024' },
+    { label: Strings.PAYMENT_MODE, value: selectedPaymentMode },
+    { label: Strings.DATE, value: '12/08/2024' },
     {
-      label: 'Amount Received',
+      label: Strings.AMOUNT_RECEIVED,
       value: formatToIndianCurrency('8895'),
     },
   ];
 
   const upiPaymentDetails = [
-    { label: 'Bank Transaction ID', value: '43985374985738944' },
-    { label: 'UPI ID', value: '3287498243' },
-    { label: 'UPI Transaction ID', value: 'wjhfiy78349394824398uriewr' },
+    { label: Strings.BANK_TRANS_ID, value: '43985374985738944' },
+    { label: Strings.UPI_ID, value: '3287498243' },
+    { label: Strings.UPI_TRANS_ID, value: 'wjhfiy78349394824398uriewr' },
   ];
 
-  const cashPaymentDetails = [{ label: 'Bill Number', value: '441' }];
+  const cashPaymentDetails = [{ label: Strings.BILL_NUMBER, value: '441' }];
 
   const chequePaymentDetails = [
-    { label: 'Cheque Number', value: '1001' },
-    { label: 'Bank Name', value: 'Kotak Mahindra Bank' },
+    { label: Strings.CHEQUE_NUMBER, value: '1001' },
+    { label: Strings.BANK_NAME, value: 'Kotak Mahindra Bank' },
   ];
 
   const getParsedPaymentDetails = (paymentMode: PaymentMode) => {
@@ -104,13 +104,13 @@ export const CollectPaymentScreen: FC<
   const documentActions = [
     {
       icon: <SVGS.FirmEdit />,
-      label: 'Edit',
+      label: Strings.EDIT,
       onPress: () => editPaymentDataModalRef.current?.present(),
       style: [globalStyles.mT4, globalStyles.mB20],
     },
     {
       icon: <SVGS.FirmEdit />,
-      label: 'Rephrase the image',
+      label: Strings.REPHRASE_IMAGE,
       onPress: () => {},
       style: [],
     },
@@ -153,7 +153,7 @@ export const CollectPaymentScreen: FC<
       >
         <GradientButton
           onPress={() => {}}
-          text={'Send for Confirmation'}
+          text={Strings.SEND_FOR_CONFIRM}
           gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
           disabled={isNull(uploadedFiles)}
         />

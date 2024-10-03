@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { UploadFile } from '../../types';
 import { Text } from '../../common';
 import { colors, globalStyles } from '../../styles';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { DocumentView } from '../upload-invoice';
 
 interface PaymentDocumentViewProps {
@@ -28,7 +28,7 @@ export const PaymentDocumentView: FC<PaymentDocumentViewProps> = ({
           { color: colors['lightTheme'].secondaryBlack },
         ]}
       >
-        {'PAYMENT DOCUMENT'}
+        {Strings.PAYMENT_DOCUMENT}
       </Text>
       <View
         style={[

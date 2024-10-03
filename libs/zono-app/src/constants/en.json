@@ -979,5 +979,18 @@
   "TOTAL_PENDING_PAYMENTS": "Total Pending Payments",
   "TOTAL_FAILED_PAYMENTS": "Total Failed Payments",
   "UPLOAD_PAYMENT": "Upload Payment",
-  "COLLECT_PAYMENT": "Collect Payment"
+  "COLLECT_PAYMENT": "Collect Payment",
+  "PAYMENT_MODE": "Payment Mode",
+  "AMOUNT_RECEIVED": "Amount Received",
+  "BANK_TRANS_ID": "Bank Transaction ID",
+  "UPI_ID": "UPI ID",
+  "UPI_TRANS_ID": "UPI Transaction ID",
+  "BILL_NUMBER": "Bill Number",
+  "CHEQUE_NUMBER": "Cheque Number",
+  "BANK_NAME": "Bank Name",
+  "REPHRASE_IMAGE": "Rephrase the image'",
+  "SEND_FOR_CONFIRM": "Send for Confirmation",
+  "PAYMENT_DOCUMENT": "PAYMENT DOCUMENT",
+  "PARSED_DATA_FROM_IMAGE": "PARSED DATA FROM IMAGE",
+  "EDIT_PARSED_DATA": "Edit Parsed Data"
 }

@@ -11,10 +11,10 @@ import {
   BottomSheetModalWrapper,
   Divider,
   GradientButton,
+  Text,
 } from '../../common';
 import { colors, globalStyles } from '../../styles';
 import { TouchableOpacity, View } from 'react-native';
-import { Text } from '../../common';
 import { ACTUAL_WIDTH, Strings } from '../../constants';
 import {
   AnimatedTextInputRef,
@@ -84,10 +84,10 @@ export const EditPaymentDataModal = React.forwardRef(
 
     const handleSave = () => {
       const updatedData = localData.map((item) => {
-        if (item.label === 'Payment Mode') {
+        if (item.label === Strings.PAYMENT_MODE) {
           return { ...item, value: selectedPaymentMode };
         }
-        if (item.label === 'Date') {
+        if (item.label === Strings.DATE) {
           return { ...item, value: moment(date).format('DD/MM/YYYY') };
         }
         return item;
@@ -148,7 +148,7 @@ export const EditPaymentDataModal = React.forwardRef(
                     { color: colors['lightTheme'].primaryTextBlack },
                   ]}
                 >
-                  {'Edit Parsed Data'}
+                  {Strings.EDIT_PARSED_DATA}
                 </Text>
               </View>
             </View>
@@ -157,7 +157,7 @@ export const EditPaymentDataModal = React.forwardRef(
             />
             <View style={[globalStyles.mT24, globalStyles.pH32]}>
               {localData.map((item, index) => {
-                if (item.label === 'Payment Mode') {
+                if (item.label === Strings.PAYMENT_MODE) {
                   return (
                     <AnimatedPicker
                       key={index}
@@ -166,18 +166,18 @@ export const EditPaymentDataModal = React.forwardRef(
                       onValueChange={(itemValue) =>
                         onSelectedPaymentMode(itemValue)
                       }
-                      label={` Payment Mode `}
+                      label={` ${item.label} `}
                       containerStyle={
                         (globalStyles.width100, globalStyles.mB24)
                       }
                       labeltextColor={colors['lightTheme'].textSecondary}
                     />
                   );
-                } else if (item.label === 'Date') {
+                } else if (item.label === Strings.DATE) {
                   return (
                     <AnimatedDatePicker
                       key={index}
-                      title={' Payment Date '}
+                      title={` ${Strings.PAYMENT_DATE} `}
                       dateValue={item.value}
                       onDatePress={() => setVisible(true)}
                       visible={visible}
@@ -200,8 +200,8 @@ export const EditPaymentDataModal = React.forwardRef(
                       label={` ${item?.label}* `}
                       onChangeText={(text) =>
                         setLocalData((prevData) =>
-                          prevData.map((d, i) =>
-                            i === index ? { ...d, value: text } : d
+                          prevData.map((data, i) =>
+                            i === index ? { ...data, value: text } : data
                           )
                         )
                       }

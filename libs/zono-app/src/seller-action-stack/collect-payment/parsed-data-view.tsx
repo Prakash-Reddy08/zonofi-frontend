@@ -25,7 +25,7 @@ export const ParsedDataView: FC<ParsedDataViewProps> = ({
           { color: colors['lightTheme'].secondaryBlack },
         ]}
       >
-        {'PARSED DATA FROM IMAGE'}
+        {Strings.PARSED_DATA_FROM_IMAGE}
       </Text>
 
       <View
@@ -52,7 +52,7 @@ export const ParsedDataView: FC<ParsedDataViewProps> = ({
                 { color: colors['lightTheme'].secondaryBlack },
               ]}
             >
-              {item.label === 'Amount Received' && Strings.RUPEE_SIGN}
+              {item.label === Strings.AMOUNT_RECEIVED && Strings.RUPEE_SIGN}
               {''}
               {item.value}
             </Text>
