@@ -9,3 +9,4 @@ export * from './use-add-customer-modal';
 export * from './seller-action-hooks';
 export * from './payments';
 export * from './use-back-press-exit-app';
+export * from './customer-firm-details'
