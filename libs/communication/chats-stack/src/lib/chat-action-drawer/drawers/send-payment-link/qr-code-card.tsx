@@ -26,7 +26,29 @@ export const QrCodeCard: React.FC<QrCodeCardProps> = ({
   return (
     <div className={`qr-card ${selected ? 'selected' : ''}`} onClick={onSelect}>
       {selected && <COMMS_SVGS.TickCircle className="selected-tick" />}
-      <img src={url} alt={fileName} className="card-image" />
+      <div style={{ position: 'absolute', zIndex: 10 }}>
+        <span
+          className="comms-font-size-small"
+          style={{
+            fontFamily: ' Segoe-UI-SemiBold',
+            fontWeight: '600',
+            borderRadius: 4,
+            padding: '2px 4px',
+            backgroundColor: ' rgb(250, 196, 183)',
+            color:'rgb(123, 56, 38)'
+          }}
+          
+        >
+          Uploaded By userName 
+        </span>
+      </div>
+      <img
+        src={url}
+        alt={fileName}
+        className="card-image"
+        style={{ marginTop: 3 }}
+      />
+
       <div className="image-details">
         <span
           style={{
