@@ -5,13 +5,14 @@ import {
   useZoaiReportMutation,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
-import { Strings } from '../constants';
+import { ACTUAL_WIDTH, Strings } from '../constants';
 import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import { HeaderWithSub } from '../bottom-navigation-stack';
 import { Text } from '../common';
 import LinearGradient from 'react-native-linear-gradient';
+import ContentLoader, { Rect } from 'react-content-loader/native';
 
 interface ZoAiInsightsCardProps {
   isRefetch: boolean;
@@ -66,7 +67,11 @@ export const ZoAiInsightsCard: React.FC<ZoAiInsightsCardProps> = ({
     ],
     [zoAiReportResponse]
   );
-  <View></View>;
+
+  if (zoAiReportResponse.isLoading) {
+    return <ZoAiInsightsSkeletonCard />;
+  }
+
   return (
     <LinearGradient
       colors={[
@@ -141,5 +146,45 @@ export const ZoAiInsightsCard: React.FC<ZoAiInsightsCardProps> = ({
         ))}
       </View>
     </LinearGradient>
+  );
+};
+
+const ZoAiInsightsSkeletonCard = () => {
+  return (
+    <View
+      style={[
+        globalStyles.mH16,
+        globalStyles.borderRd12,
+        {
+          backgroundColor: colors['lightTheme'].brightGray,
+          overflow: 'hidden',
+        },
+      ]}
+    >
+      <ContentLoader
+        speed={1}
+        width="100%"
+        height={150}
+        viewBox={`0 0 ${ACTUAL_WIDTH} 200`}
+        backgroundColor={colors['lightTheme'].lightGray}
+        foregroundColor={colors['lightTheme'].white}
+      >
+        <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+          <>
+            <Rect x="0" y="30" rx="5" ry="5" width="150" height="15" />
+            <Rect x="0" y="55" rx="5" ry="5" width="150" height="25" />
+            <Rect x="0" y="120" rx="5" ry="5" width="150" height="15" />
+            <Rect x="0" y="145" rx="5" ry="5" width="150" height="25" />
+          </>
+
+          <>
+            <Rect x="240" y="30" rx="5" ry="5" width="150" height="15" />
+            <Rect x="240" y="55" rx="5" ry="5" width="150" height="25" />
+            <Rect x="240" y="120" rx="5" ry="5" width="150" height="15" />
+            <Rect x="240" y="145" rx="5" ry="5" width="150" height="25" />
+          </>
+        </View>
+      </ContentLoader>
+    </View>
   );
 };
