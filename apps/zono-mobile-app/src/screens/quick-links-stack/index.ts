@@ -7,3 +7,4 @@ export * from './ledger-details-screen';
 export * from './feeds-screen';
 export * from './sales-leaderboard-screen';
 export * from './payment-screen';
+export * from './attendance-screen';
