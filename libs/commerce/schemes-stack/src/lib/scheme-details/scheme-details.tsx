@@ -9,6 +9,7 @@ import {
   useUpdateActiveOrderItemMutation,
   getPrincipalWorkspaceDetails,
   GetScheme,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { Button, Environment, ThemeContext, colors } from '@zonofi/shared';
@@ -41,6 +42,7 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [addToCart, addToCartResponse] = useUpdateActiveOrderItemMutation();
   const orderLines = useAppSelector(getActivePOOrderLines);
+  const loggedInUserType = useGetLoggedInUserType();
 
   const onSubmit = () => {
     addToCart({
@@ -349,7 +351,7 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
         ))}
       </ScrollView>
       {!isPrincipal &&
-        !isCfa &&
+        !isCfa && loggedInUserType === 'distributor' &&
         (productInACart === 0 ? (
           <View style={styles.button}>
             <Button
