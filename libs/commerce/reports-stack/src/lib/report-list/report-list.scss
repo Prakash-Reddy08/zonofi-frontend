@@ -17,12 +17,45 @@
 .sticky-last-row {
   position: sticky;
   bottom: 4px;
-  z-index: 99;
+  z-index: 999;
   background-color: white; /* Ensure the sticky row's background is visible */
   box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.1); /* Optional: Add shadow to emphasize sticky row */
   font-weight: 600;
+  height: 55px;
 }
-
+.sticky-footer {
+  background-color: white;
+  box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.1);
+  padding: 4px;
+  display: flex;
+  justify-content: space-between;
+  position: sticky;
+  bottom: 0;
+  z-index: 999;
+}
+.sticky-last-row:hover {
+  z-index: 999;
+  background-color: #fff !important;
+}
 .MuiDataGrid-footerContainer.MuiDataGrid-withBorderColor.css-wop1k0-MuiDataGrid-footerContainer {
   display: none;
+}
+.css-s1v7zr-MuiDataGrid-virtualScrollerRenderZone {
+  height: 70vh !important;
+  // justify-content: space-between;
+}
+.css-1cpo7ck-MuiDataGrid-root .MuiDataGrid-cell {
+  border-top: 0 !important;
+}
+.css-1cpo7ck-MuiDataGrid-root .MuiDataGrid-filler {
+  border: 0 !important;
+  display: none;
+}
+.MuiBox-root.css-eiw9l1 {
+  font-family: 'Segoe-UI';
+  font-size: 14px;
+  color: #333;
+}
+.sales-leaderboard-report-table-view {
+  scrollbar-width: none;
 }
