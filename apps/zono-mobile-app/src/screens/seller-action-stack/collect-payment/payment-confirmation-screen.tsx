@@ -23,7 +23,7 @@ export const PaymentConfirmationScreen: FC<
 
   const onGoToThread = () => {
     //@ts-ignore
-    navigation.navigate(ZONOAPPROUTES.THREAD_SCREEN, {
+    navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
       screen: ZONOAPPROUTES.THREAD_SCREEN,
     });
   };
