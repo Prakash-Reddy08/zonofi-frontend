@@ -133,7 +133,9 @@ export const AttendanceScreen: React.FC<
           )}
           keyExtractor={(_, index) => `${index}`}
           ListEmptyComponent={
-            response.isLoading || response.isFetching ? (
+            response.isUninitialized ||
+            response.isLoading ||
+            response.isFetching ? (
               <ActivityIndicator size={'large'} />
             ) : (
               <EmptyStateView

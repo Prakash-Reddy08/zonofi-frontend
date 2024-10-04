@@ -38,15 +38,11 @@ export const AttendanceClockInCard: React.FC<AttendanceClockInCardProps> = ({
     } else {
       showClockinModal();
     }
-  }
+  };
 
   const totalWorkedHours = React.useMemo(() => {
-    const { hours, mins, secs } = getWorkedHours(
-      clockinTime,
-      clockoutTime,
-      timer
-    );
-    return `${hours}h, ${mins}m, ${secs}s`;
+    const { hours, mins } = getWorkedHours(clockinTime, clockoutTime, timer);
+    return `${hours}h, ${mins}m`;
   }, [timer, clockinTime, clockoutTime]);
 
   const section = [
