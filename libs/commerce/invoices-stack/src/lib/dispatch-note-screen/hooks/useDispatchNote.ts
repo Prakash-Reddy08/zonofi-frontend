@@ -13,6 +13,7 @@ import {
   ListInputItemOptions,
   useAppSelector,
   useLazyGetDispatchNoteListQuery,
+  useLazyGetDocumentsQuery,
 } from '@zonofi/seller-rtk-store';
 import { debounce, isEmpty } from 'lodash';
 import moment from 'moment';
@@ -42,6 +43,7 @@ const useDispatchNote = () => {
   const selectedDateFilters = appliedFilters?.calendarInputItem
     ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
     : [];
+  const [getDocuments, getDocumentsRes] = useLazyGetDocumentsQuery();
 
   const columns = useReactTableCell(
     DispatchNoteConfig,
@@ -88,6 +90,39 @@ const useDispatchNote = () => {
     });
   };
 
+  const startFileDownload = async (fileUrl: string, fileName: string) => {
+    try {
+      const response = await fetch(fileUrl);
+
+      const blob = await response.blob();
+
+      const downloadUrl = URL.createObjectURL(blob);
+
+      const link = document.createElement('a');
+      link.href = downloadUrl;
+
+      link.download = fileName;
+
+      document.body.appendChild(link);
+
+      link.click();
+
+      document.body.removeChild(link);
+
+      URL.revokeObjectURL(downloadUrl);
+    } catch (error) {
+      console.error('Error downloading file:', error);
+    }
+  };
+
+  const getDispatchDocuments = (docType: string, id: string) => {
+    getDocuments({
+      workspaceId: workspace.id,
+      documentType: docType,
+      entityId: id,
+    });
+  };
+
   useEffect(() => {
     getDispatchList();
   }, [pageNo, pageSize, sortBy, sortDirection, appliedFilters]);
@@ -124,6 +159,13 @@ const useDispatchNote = () => {
     };
   }, [searchKey]);
 
+  useEffect(() => {
+    if (!getDocumentsRes.isFetching && getDocumentsRes.isSuccess) {
+      const { url, subType } = getDocumentsRes.data[0];
+      startFileDownload(url, decodeURIComponent(subType).split(' ').join('-'));
+    }
+  }, [getDocumentsRes]);
+
   return {
     selectedId,
     isOpenDeatilsDrawer,
@@ -143,6 +185,7 @@ const useDispatchNote = () => {
     onOpenDrawer,
     setIsOpenDeatilsDrawer,
     fetchDispatchNoteList,
+    getDispatchDocuments,
   };
 };
 

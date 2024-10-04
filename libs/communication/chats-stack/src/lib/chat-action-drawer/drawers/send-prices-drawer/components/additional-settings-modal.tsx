@@ -235,7 +235,7 @@ export const AdditionalSettingsModal: React.FC<
             }}
             style={{
               minWidth: '97%',
-              maxHeight: '200px',
+              maxHeight: '140px',
               width: '100%',
               padding: '12px 17px 9px 12px',
               background: 'white',

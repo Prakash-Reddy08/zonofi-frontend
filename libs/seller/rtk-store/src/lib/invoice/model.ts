@@ -846,7 +846,7 @@ export interface DispatchList {
   destinationAddress: string;
   termsOfDelivery: string;
   orderIds: string[];
-  docs: string;
+  docs: Docs;
   invoiceId?: string;
   deliveryDate: string;
 }
