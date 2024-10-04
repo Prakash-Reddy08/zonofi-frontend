@@ -350,8 +350,7 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
           />
         ))}
       </ScrollView>
-      {!isPrincipal &&
-        !isCfa && loggedInUserType === 'distributor' &&
+      {loggedInUserType === 'distributor' &&
         (productInACart === 0 ? (
           <View style={styles.button}>
             <Button
