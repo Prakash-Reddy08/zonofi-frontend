@@ -4,6 +4,7 @@ import { useActivityTab } from '../hooks/useActivityTab';
 import { SalesTeamDatePicker } from '../components/sales-team-date-picker';
 import { SVGS } from '@zonofi/seller-components';
 import moment from 'moment';
+import { VisitedCard } from '../components/visitedCard';
 
 export const ActivityView = () => {
   const { theme } = useContext(ThemeContext);
@@ -62,6 +63,7 @@ export const ActivityView = () => {
           </span>
         </div>
       </div>
+      <VisitedCard />
     </div>
   );
 };

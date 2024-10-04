@@ -22,6 +22,7 @@
     background-color: white;
     display: flex;
     flex-direction: column;
+    overflow: hidden;
   }
 
   &-tabs {
@@ -62,14 +63,62 @@
     background-color: white;
     border-radius: 4px;
   }
+
   &-date-activity {
     display: flex;
     gap: 4px;
     align-items: center;
   }
+
   &-download-activity {
     display: flex;
     gap: 8px;
     align-items: center;
+  }
+}
+
+.detail-tab {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  gap: 14px;
+  flex: 1;
+  overflow: scroll;
+
+  &-personal-details {
+    display: flex;
+    gap: 12px;
+  }
+}
+
+.visited-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #F1F2F4;
+  border-radius: 8px;
+  background-color: white;
+
+  &-user-avatar {
+    display: flex;
+    gap: 12px;
+  }
+
+  &-user-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &-loaction {
+    display: flex;
+    gap: 12px;
+  }
+
+  &-location-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
   }
 }

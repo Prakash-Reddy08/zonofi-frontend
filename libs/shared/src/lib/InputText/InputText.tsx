@@ -1,5 +1,6 @@
 import {
   FormHelperTextProps,
+  InputLabelProps,
   TextField,
   TextFieldVariants,
 } from '@mui/material';
@@ -94,6 +95,10 @@ export interface InputTextProps {
    */
   inputFieldProps?: InputHTMLAttributes<HTMLInputElement>;
   /**
+   * Props to customizw the appearance of the label of the text field.
+   */
+  inputLabelProps?: InputLabelProps;
+  /**
    * Any additional elements or components to be rendered within this component.
    * Example: Custom buttons or additional inputs.
    */
@@ -154,6 +159,7 @@ export const InputText: React.FC<InputTextProps> = ({
   focusInput = false,
   onFocus,
   borderColor,
+  inputLabelProps,
 }) => {
   if (!ref) {
     ref = useRef<HTMLInputElement>(null);
@@ -240,11 +246,11 @@ export const InputText: React.FC<InputTextProps> = ({
       InputLabelProps={{
         shrink: true,
         style: {
-          top: '2px',
-          fontSize: '12px',
+          fontSize: '16px',
           fontFamily: 'Segoe-UI',
           fontWeight: '600',
           color: '#2C3E5D',
+          ...inputLabelProps,
         },
       }}
       InputProps={{
