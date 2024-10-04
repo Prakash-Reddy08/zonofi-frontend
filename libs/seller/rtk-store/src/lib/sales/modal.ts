@@ -146,6 +146,7 @@ export interface SalesClockInInfo {
   teamMemberId: string;
   workspaceId: string;
   clockIn: string;
+  clockOut?: string;
   dateActive: string;
   id: string;
   createdDate: string;
@@ -166,4 +167,21 @@ export interface SalesClockInNOutReq {
     clockInTime?: string;
     clockOutTime?: string;
   };
+}
+
+export interface ClockInHistory {
+  date: string;
+  clockIn: string;
+  clockOut: string;
+}
+
+export interface ClockInHistoryRes {
+  totalRecords: number;
+  records: ClockInHistory[];
+}
+export interface ClockInHistoryReq {
+  sellerWorkspaceId: string;
+  teamMemberId: string;
+  startDate: string;
+  endDate: string;
 }

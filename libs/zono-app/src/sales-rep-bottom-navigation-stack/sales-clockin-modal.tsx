@@ -9,15 +9,9 @@ import { Image, ImageSourcePropType, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PNGS } from '../assets';
 import { BottomSheetModalWrapper, GradientButton, Text } from '../common';
-import { useGetCurrentTime } from '../hooks';
+import { useGetCurrentTime, useGetSalesClockIn } from '../hooks';
 import { colors, globalStyles } from '../styles';
-import { Strings } from '../constants';
-import {
-  getUserData,
-  getWorkspaceId,
-  useAppSelector,
-  useSalesClockInNOutMutation,
-} from '@zonofi/seller-rtk-store';
+import { Strings } from '../constants';;
 
 interface Props {}
 
@@ -31,32 +25,12 @@ export const SalesClockinModal = React.forwardRef<BottomSheetModal, Props>(
       animatedContentHeight,
       handleContentLayout,
     } = useBottomSheetDynamicSnapPoints(snapPoints);
-
-    const { currentTime } = useGetCurrentTime();
-    const sellerWorkspaceId = useAppSelector(getWorkspaceId);
-    const userData = useAppSelector(getUserData);
-    const [salesClockIn, salesClockInRes] = useSalesClockInNOutMutation();
     const onClose = () => ref.current?.close();
-    const onClockInNOut = (isClockin?: boolean) => {
-      salesClockIn({
-        parms: {
-          sellerWorkspaceId,
-        },
-        body: {
-          teamMemberId: userData.inviteId,
-          date: moment(currentTime).format('YYYY-MM-DD'),
-          ...(isClockin
-            ? { clockInTime: moment(currentTime).format('HH:mm:ss') }
-            : { clockOutTime: moment(currentTime).format('HH:mm:ss') }),
-        },
-      });
-    };
-
-    React.useEffect(() => {
-      if (salesClockInRes.isSuccess) {
-        onClose();
-      }
-    }, [salesClockInRes]);
+    const { currentTime } = useGetCurrentTime();
+    const { onSalesClockinNout, isLoading } = useGetSalesClockIn({
+      onSuccess: onClose,
+      onError: onClose,
+    });
 
     return (
       <BottomSheetModalWrapper
@@ -109,10 +83,10 @@ export const SalesClockinModal = React.forwardRef<BottomSheetModal, Props>(
             </Text>
           </View>
           <GradientButton
-            onPress={() => onClockInNOut(true)}
-            isLoading={salesClockInRes.isLoading}
-            text={'Clock in'}
-            disabled={salesClockInRes.isLoading}
+            onPress={() => onSalesClockinNout(currentTime)}
+            isLoading={isLoading}
+            text={Strings.CLOCK_IN_2}
+            disabled={isLoading}
             gradientColor={Array(2).fill(colors['lightTheme'].black)}
             containerStyle={[
               globalStyles.mB16,

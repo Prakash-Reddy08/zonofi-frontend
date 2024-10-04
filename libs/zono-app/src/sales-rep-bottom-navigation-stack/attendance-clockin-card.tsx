@@ -1,15 +1,18 @@
 import moment from 'moment';
-import { TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
 import { SVGS } from '../assets';
 import {
-    HeaderWithSub,
-    ThreeVerticalSectionsCard,
+  HeaderWithSub,
+  ThreeVerticalSectionsCard,
 } from '../bottom-navigation-stack';
 import { Text } from '../common';
 import { Strings } from '../constants';
 import { colors, globalStyles } from '../styles';
+import { useGetCurrentTime, useGetSalesClockIn } from '../hooks';
+import React from 'react';
+import { getWorkedHours } from '../helpers';
 
 interface AttendanceClockInCardProps {
   showClockinModal: () => void;
@@ -18,19 +21,38 @@ interface AttendanceClockInCardProps {
 export const AttendanceClockInCard: React.FC<AttendanceClockInCardProps> = ({
   showClockinModal,
 }) => {
-  const isClockedin = false;
+  const { timer, startTimer } = useGetCurrentTime();
+  const {
+    isClockin,
+    clockinTime,
+    clockoutTime,
+    isLoading,
+    onSalesClockinNout,
+  } = useGetSalesClockIn({
+    onSuccess: startTimer,
+  });
+
   const onClockInNOut = () => {
-    if (isClockedin) {
-      // do nothing
+    if (isClockin) {
+      onSalesClockinNout(new Date());
     } else {
       showClockinModal();
     }
-  };
+  }
+
+  const totalWorkedHours = React.useMemo(() => {
+    const { hours, mins, secs } = getWorkedHours(
+      clockinTime,
+      clockoutTime,
+      timer
+    );
+    return `${hours}h, ${mins}m, ${secs}s`;
+  }, [timer, clockinTime, clockoutTime]);
 
   const section = [
     {
       header: Strings.CLOCK_IN,
-      sub: '10: 24 AM',
+      sub: clockinTime ? clockinTime : '-',
       icon: (
         <Icon
           type="feather"
@@ -44,12 +66,12 @@ export const AttendanceClockInCard: React.FC<AttendanceClockInCardProps> = ({
     },
     {
       header: Strings.WORK_HOURS,
-      sub: '8h, 19m',
+      sub: totalWorkedHours,
       icon: <SVGS.ClockBlack style={[globalStyles.mR2, globalStyles.mT2]} />,
     },
     {
       header: Strings.CLOCK_OUT,
-      sub: '-',
+      sub: clockoutTime ? clockoutTime : '-',
       icon: (
         <Icon
           type="feather"
@@ -101,27 +123,32 @@ export const AttendanceClockInCard: React.FC<AttendanceClockInCardProps> = ({
           </View>
           <TouchableOpacity
             onPress={onClockInNOut}
+            disabled={isLoading}
             style={[
               globalStyles.alCentJcCenter,
               globalStyles.borderRd24,
-              globalStyles.pV6,
-              globalStyles.pH12,
+              globalStyles.pV12,
+              globalStyles.pH18,
               {
                 backgroundColor: colors['lightTheme'].black,
               },
             ]}
           >
-            <Text
-              style={[
-                globalStyles.textAlignCenter,
-                globalStyles.ttHovesDemiBold14,
-                {
-                  color: colors['lightTheme'].white,
-                },
-              ]}
-            >
-              {isClockedin ? Strings.CLOCK_OUT : Strings.CLOCK_IN}
-            </Text>
+            {isLoading ? (
+              <ActivityIndicator color={colors['lightTheme'].white} />
+            ) : (
+              <Text
+                style={[
+                  globalStyles.textAlignCenter,
+                  globalStyles.ttHovesDemiBold14,
+                  {
+                    color: colors['lightTheme'].white,
+                  },
+                ]}
+              >
+                {isClockin ? Strings.CLOCK_OUT : Strings.CLOCK_IN}
+              </Text>
+            )}
           </TouchableOpacity>
         </View>
       }

@@ -2,8 +2,11 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { DrawerActions } from '@react-navigation/native';
 import {
   getUserData,
+  getWorkspaceId,
   store,
+  useAppSelector,
   useGetLoggedInUserType,
+  useLazyClockInHistoryQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   AllCustomersChartCard,
@@ -40,12 +43,13 @@ export const SalesRepHomeScreen: React.FC<
 > = ({ navigation, route }) => {
   registerTranslation('en', en);
   const userData = getUserData(store.getState());
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const loggedInUser = useGetLoggedInUserType();
   const [refreshing, setRefreshing] = React.useState(false);
   const { headerText, subHeaderText } = useGetHeaderText();
   const teamInviteWecomeRef = React.useRef<BottomSheetModal>(null);
   const salesHomeModalGroupRef = React.useRef<SalesHomeModalGroupRef>(null);
-
+  const [fetchTodayClockinHistory] = useLazyClockInHistoryQuery();
   const [openDateRange, setOpenDateRange] = React.useState(false);
   const [dateRange, setDateRange] = React.useState<DateRange>({
     startDate: moment().subtract(7, 'days').toString(),
@@ -91,6 +95,12 @@ export const SalesRepHomeScreen: React.FC<
   useEffect(() => {
     // hide intro screen
     storeDataInAsyncStorage('true', AsyncStorageKeys.HIDEINTROSCREENS);
+    fetchTodayClockinHistory({
+      teamMemberId: userData?.inviteId || '',
+      sellerWorkspaceId,
+      startDate: moment().format('YYYY-MM-DD'),
+      endDate: moment().format('YYYY-MM-DD'),
+    });
   }, []);
 
   const cards = [

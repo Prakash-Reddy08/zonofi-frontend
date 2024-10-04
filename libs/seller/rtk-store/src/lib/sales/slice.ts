@@ -1,34 +1,44 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { SalesClockInInfo } from './modal';
+import { ClockInHistory } from './modal';
 import { salesApi } from './api';
 import { RootState } from '../root';
+import moment from 'moment';
 
 export const SALES_SLICE_KEY = 'Sales';
 export interface SalesState {
-  salesClockInInfo: SalesClockInInfo | null;
+  todayClockInHistory: ClockInHistory | null;
 }
 
 export const initialSalesState: SalesState = {
-  salesClockInInfo: null,
+  todayClockInHistory: null,
 };
 
 export const salesSlice = createSlice({
   name: SALES_SLICE_KEY,
   initialState: initialSalesState,
   reducers: {
-    updatSalesClockInInfo(state, action: PayloadAction<SalesClockInInfo>) {
-      state.salesClockInInfo = action.payload;
+    updateTodayClockInHistory(state, action: PayloadAction<ClockInHistory>) {
+      state.todayClockInHistory = action.payload;
     },
   },
   extraReducers(builder) {
     builder.addMatcher(
-      salesApi.endpoints.salesClockInNOut.matchFulfilled,
+      salesApi.endpoints.clockInHistory.matchFulfilled,
       (state, action) => {
-        const updatedAction = {
-          ...action,
-          payload: action.payload.data,
-        };
-        salesSlice.caseReducers.updatSalesClockInInfo(state, updatedAction);
+        const foundTodayHistory = action.payload.records.find(
+          (history) => history?.date === moment().format('YYYY-MM-DD')
+        );
+
+        if (foundTodayHistory) {
+          const updatedAction = {
+            ...action,
+            payload: foundTodayHistory,
+          };
+          salesSlice.caseReducers.updateTodayClockInHistory(
+            state,
+            updatedAction
+          );
+        }
       }
     );
   },
@@ -36,12 +46,12 @@ export const salesSlice = createSlice({
 
 export const salesReducer = salesSlice.reducer;
 
-export const { updatSalesClockInInfo } = salesSlice.actions;
+export const { updateTodayClockInHistory } = salesSlice.actions;
 
 export const getSalesSliceState = (rootState: RootState): SalesState =>
   rootState[SALES_SLICE_KEY];
 
-export const getSalesClockInInfo = createSelector(
+export const getTodayClockInHistory = createSelector(
   getSalesSliceState,
-  (state) => state.salesClockInInfo
+  (state) => state.todayClockInHistory
 );

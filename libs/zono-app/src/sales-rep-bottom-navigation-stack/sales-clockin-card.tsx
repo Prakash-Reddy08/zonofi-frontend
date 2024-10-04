@@ -1,12 +1,15 @@
-import { TouchableOpacity, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { padStart } from 'lodash';
+import moment from 'moment';
+import React from 'react';
+import { ActivityIndicator, Pressable, TouchableOpacity, View } from 'react-native';
 import { Divider } from 'react-native-paper';
-import { colors, globalStyles } from '../styles';
-import { Pressable } from 'react-native';
 import { SVGS } from '../assets';
 import { Text } from '../common';
-import moment from 'moment';
 import { Strings, ZONOAPPROUTES } from '../constants';
-import { useNavigation } from '@react-navigation/native';
+import { getWorkedHours } from '../helpers';
+import { useGetCurrentTime, useGetSalesClockIn } from '../hooks';
+import { colors, globalStyles } from '../styles';
 
 interface SalesClockInCardProps {
   showClockinModal: () => void;
@@ -16,21 +19,37 @@ export const SalesClockInCard: React.FC<SalesClockInCardProps> = ({
   showClockinModal,
 }) => {
   const navigation = useNavigation();
-  const isClockedin = false;
+  const { timer, startTimer } = useGetCurrentTime();
+  const {
+    isClockin,
+    isLoading,
+    clockinTime,
+    clockoutTime,
+    onSalesClockinNout,
+  } = useGetSalesClockIn({
+    onSuccess: startTimer,
+  });
   const onCardPress = () => {
     // @ts-ignore
     navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
       screen: ZONOAPPROUTES.ATTENDANCE_SCREEN,
     });
   };
+
   const onClockInNOut = () => {
-    if (isClockedin) {
-      // do nothing
+    if (isClockin) {
+      onSalesClockinNout(new Date());
     } else {
       showClockinModal();
     }
   };
 
+  const totalWorkedHours = React.useMemo(() => {
+    const { hours, mins } = getWorkedHours(clockinTime, clockoutTime, timer);
+    const formattedHours = padStart(hours.toString(), hours === 0 ? 1 : 2, '0');
+    const formattedMins = padStart(mins.toString(), mins === 0 ? 1 : 2, '0');
+    return `${formattedHours}:${formattedMins}h`;
+  }, [clockinTime, clockoutTime, timer]);
   return (
     <View>
       <Divider style={[globalStyles.divider, globalStyles.mB12]} />
@@ -71,7 +90,7 @@ export const SalesClockInCard: React.FC<SalesClockInCardProps> = ({
                   },
                 ]}
               >
-                0.05h / 8h
+                {`${totalWorkedHours} / 8h`}
               </Text>
             </View>
             <SVGS.ArrowRightXS style={[globalStyles.mT2]} />
@@ -79,6 +98,7 @@ export const SalesClockInCard: React.FC<SalesClockInCardProps> = ({
         </View>
         <TouchableOpacity
           onPress={onClockInNOut}
+          disabled={isLoading}
           style={[
             globalStyles.alCentJcCenter,
             globalStyles.borderRd24,
@@ -89,17 +109,21 @@ export const SalesClockInCard: React.FC<SalesClockInCardProps> = ({
             },
           ]}
         >
-          <Text
-            style={[
-              globalStyles.textAlignCenter,
-              globalStyles.ttHovesDemiBold14,
-              {
-                color: colors['lightTheme'].white,
-              },
-            ]}
-          >
-            {isClockedin ? Strings.CLOCK_OUT : Strings.CLOCK_IN}
-          </Text>
+          {isLoading ? (
+            <ActivityIndicator color={colors['lightTheme'].white} />
+          ) : (
+            <Text
+              style={[
+                globalStyles.textAlignCenter,
+                globalStyles.ttHovesDemiBold14,
+                {
+                  color: colors['lightTheme'].white,
+                },
+              ]}
+            >
+              {isClockin ? Strings.CLOCK_OUT : Strings.CLOCK_IN}
+            </Text>
+          )}
         </TouchableOpacity>
       </Pressable>
     </View>
