@@ -21,34 +21,6 @@ import moment from 'moment';
 import { DatePickerModal } from 'react-native-paper-dates';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
-const attendanceMockData = [
-  {
-    date: '2024-10-03T12:34:56+05:30',
-    clockin: '10:24 AM',
-    clockout: '06: 48 PM',
-    workedHours: '07:38h',
-  },
-  { date: '2024-10-04T12:34:56+05:30' },
-  {
-    date: '2024-10-05T12:34:56+05:30',
-    isWeekOff: true,
-  },
-  {
-    date: '2024-10-06T12:34:56+05:30',
-    isWeekOff: true,
-  },
-  {
-    date: '2024-10-07T12:34:56+05:30',
-    clockin: '10:24 AM',
-    clockout: '06:48 PM',
-    workedHours: '07:38h',
-  },
-  {
-    date: '2024-10-08T12:34:56+05:30',
-    clockin: '10:24 AM',
-    workedHours: '07:38h',
-  },
-];
 export const AttendanceScreen: React.FC<
   QuickLinksStackNavProps<'AttendanceScreen'>
 > = ({ navigation }) => {
@@ -117,7 +89,7 @@ export const AttendanceScreen: React.FC<
               <AttendanceHistoryCard
                 {...item}
                 index={index}
-                totalItemsCount={attendanceMockData?.length || 0}
+                totalItemsCount={response.data?.records?.length || 0}
               />
             );
           }}
