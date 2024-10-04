@@ -151,7 +151,8 @@ export const CustomerFirmCFAsDivisionView: React.FC<
                   const cfa = {
                     id: item.id,
                     supplierName: item.supplierName,
-                    fulfillmentLocationCode: item.fulfillmentLocationCode,
+                    fulfillmentLocationCode:
+                      item.fulfillmentLocationCode ?? item.cfaCode,
                   };
 
                   const selectedDivision = {

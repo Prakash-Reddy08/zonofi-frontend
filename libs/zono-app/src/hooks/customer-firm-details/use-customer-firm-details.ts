@@ -120,15 +120,14 @@ export const useCustomerFirmDetails = () => {
     (section: 'details' | 'address' | 'savecfa' | 'removecfa', data: any) => {
       const handleValue = (value: string) => (value === 'N.A.' ? '' : value);
       const AvailableCfaData =
-        getSellerCustomer?.cfa?.map(
-          (cfaData: { cfaCode: any; divisions: any[] }) => ({
-            cfaCode: cfaData?.cfaCode,
-            divisionCodes: cfaData?.divisions?.map((division) => ({
-              code: division?.code,
-            })),
-          })
-        ) ?? [];
+        getSellerCustomer?.cfa?.map((cfaData) => ({
+          cfaCode: cfaData?.cfaCode,
+          divisionCodes: cfaData?.divisions?.map((division) => ({
+            code: division?.code,
+          })),
+        })) ?? [];
 
+      console.log('data------------>', data);
       const newCustomer: CreateCustomerRequest = {
         senderWorkspaceId: workspaceId,
         phone:
