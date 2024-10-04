@@ -18,10 +18,12 @@ import {
   InputKeyboardType,
   valueRequired,
   onlyDigits,
+  ZONOAPPROUTES,
 } from '@zonofi/zono-app';
 import { isNull } from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { SellerActionStackNavProps } from '../../../navigation';
+import Icon from 'react-native-easy-icon';
 
 export const CollectPaymentScreen: FC<
   SellerActionStackNavProps<'CollectPaymentScreen'>
@@ -164,12 +166,21 @@ export const CollectPaymentScreen: FC<
       label: Strings.EDIT,
       onPress: () => editPaymentDataModalRef.current?.present(),
       style: [globalStyles.mT4, globalStyles.mB20],
+      textStyle: [globalStyles.mL2],
     },
     {
-      icon: <SVGS.FirmEdit />,
+      icon: (
+        <Icon
+          type={'ionicon'}
+          name={'reload'}
+          size={17}
+          color={colors['lightTheme'].brandiesBlue}
+        />
+      ),
       label: Strings.REPHRASE_IMAGE,
       onPress: () => {},
-      style: [],
+      style: [globalStyles.mL4],
+      textStyle: [globalStyles.mL6],
     },
   ];
 
@@ -178,6 +189,13 @@ export const CollectPaymentScreen: FC<
       ...prev,
       [key]: !isValid,
     }));
+  };
+
+  const onSendConfirmation = () => {
+    navigation.navigate(ZONOAPPROUTES.PAYMENT_CONFIRMATION_SCREEN, {
+      amount: formatToIndianCurrency('8895'),
+      type: selectedPaymentMode,
+    });
   };
 
   return (
@@ -216,7 +234,7 @@ export const CollectPaymentScreen: FC<
         ]}
       >
         <GradientButton
-          onPress={() => {}}
+          onPress={onSendConfirmation}
           text={Strings.SEND_FOR_CONFIRM}
           gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
           disabled={isNull(uploadedFiles)}

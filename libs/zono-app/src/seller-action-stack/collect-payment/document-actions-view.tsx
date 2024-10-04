@@ -1,5 +1,5 @@
 import { FC } from 'react';
-import { TouchableOpacity, View, ViewStyle } from 'react-native';
+import { TextStyle, TouchableOpacity, View, ViewStyle } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import { Text } from '../../common';
 
@@ -7,7 +7,8 @@ export interface DocumentAction {
   icon: JSX.Element;
   label: string;
   onPress: () => void;
-  style: ViewStyle[];
+  style?: ViewStyle[];
+  textStyle?: TextStyle[];
 }
 
 interface DocumentActionsViewProps {
@@ -30,6 +31,7 @@ export const DocumentActionsView: FC<DocumentActionsViewProps> = ({
           <Text
             style={[
               globalStyles.ttHovesMedium16,
+              ...item.textStyle,
               { color: colors['lightTheme'].brandiesBlue },
             ]}
           >

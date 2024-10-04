@@ -766,6 +766,10 @@ export type SellerActionStackParamList = {
     fileSource: string;
     contentType: string;
   };
+  PaymentConfirmationScreen: {
+    amount: string;
+    type: string;
+  };
 };
 
 /**

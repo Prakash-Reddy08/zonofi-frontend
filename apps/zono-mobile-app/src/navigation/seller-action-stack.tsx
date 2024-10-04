@@ -15,6 +15,7 @@ import {
   PriceListScreen,
   PriceListSearchScreen,
   CollectPaymentScreen,
+  PaymentConfirmationScreen,
 } from '../screens';
 import { ZONOAPPROUTES } from '@zonofi/zono-app';
 import { SellerActionStackParamList } from './stack-param-list';
@@ -89,9 +90,14 @@ export const SellerActionStack: React.FC<SellerActionStackParamList> = () => {
         component={CreateNewCampaignScreen}
         options={{ headerShown: false }}
       />
-       <Stack.Screen
+      <Stack.Screen
         name={ZONOAPPROUTES.COLLECT_PAYMENT_SCREEN}
         component={CollectPaymentScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.PAYMENT_CONFIRMATION_SCREEN}
+        component={PaymentConfirmationScreen}
         options={{ headerShown: false }}
       />
     </Stack.Navigator>
