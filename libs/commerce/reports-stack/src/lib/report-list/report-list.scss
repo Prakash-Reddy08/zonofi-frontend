@@ -14,48 +14,132 @@
 .MuiDataGrid-topContainer.MuiDataGrid-container--top.css-2sp4oa {
   position: sticky;
 }
-.sticky-last-row {
-  position: sticky;
-  bottom: 4px;
-  z-index: 999;
-  background-color: white; /* Ensure the sticky row's background is visible */
-  box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.1); /* Optional: Add shadow to emphasize sticky row */
-  font-weight: 600;
-  height: 55px;
+// .sticky-last-row {
+//   position: sticky;
+//   bottom: 4px;
+//   z-index: 999;
+//   background-color: white; /* Ensure the sticky row's background is visible */
+//   box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.1); /* Optional: Add shadow to emphasize sticky row */
+//   font-weight: 600;
+//   height: 55px;
+// }
+// .sticky-last-row:hover {
+//   z-index: 999;
+//   background-color: #fff !important;
+// }
+// .MuiDataGrid-footerContainer.MuiDataGrid-withBorderColor.css-wop1k0-MuiDataGrid-footerContainer {
+//   display: none;
+// }
+// .css-s1v7zr-MuiDataGrid-virtualScrollerRenderZone {
+//   height: 70vh !important;
+//   // justify-content: space-between;
+// }
+// .css-1cpo7ck-MuiDataGrid-root .MuiDataGrid-cell {
+//   border-top: 0 !important;
+// }
+// .css-1cpo7ck-MuiDataGrid-root .MuiDataGrid-filler {
+//   border: 0 !important;
+//   display: none;
+// }
+// .MuiBox-root.css-eiw9l1 {
+//   font-family: 'Segoe-UI';
+//   font-size: 14px;
+//   color: #333;
+// }
+// .sales-leaderboard-report-table-view {
+//   scrollbar-width: none;
+// }
+.report_main_table.MuiBox-root.css-0 {
+  display: flex;
+  justify-content: space-between;
+  flex-direction: column;
+  height: 77vh;
+  overflow-x: auto;
+  width: 100%;
+  padding-bottom: 6px;
+  // scrollbar-width: thin;
+  // scrollbar-color: #ccc #f1f1f1;
 }
 .sticky-footer {
   background-color: white;
   box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.1);
-  padding: 4px;
+  padding: 0;
   display: flex;
   justify-content: space-between;
-  position: sticky;
-  bottom: 0;
   z-index: 999;
-}
-.sticky-last-row:hover {
-  z-index: 999;
-  background-color: #fff !important;
-}
-.MuiDataGrid-footerContainer.MuiDataGrid-withBorderColor.css-wop1k0-MuiDataGrid-footerContainer {
-  display: none;
-}
-.css-s1v7zr-MuiDataGrid-virtualScrollerRenderZone {
-  height: 70vh !important;
-  // justify-content: space-between;
-}
-.css-1cpo7ck-MuiDataGrid-root .MuiDataGrid-cell {
-  border-top: 0 !important;
-}
-.css-1cpo7ck-MuiDataGrid-root .MuiDataGrid-filler {
-  border: 0 !important;
-  display: none;
-}
-.MuiBox-root.css-eiw9l1 {
   font-family: 'Segoe-UI';
   font-size: 14px;
   color: #333;
+  width: 2110px;
+  height: 52px;
+  align-items: center;
 }
-.sales-leaderboard-report-table-view {
-  scrollbar-width: none;
+.sticky-footer div:first-child {
+  min-width: 80px;
+  font-size: 0;
+}
+// .sticky-footer div {
+//   min-width: 150px;
+// }
+.footer_last_row {
+  font-weight: 600;
+  padding: 0;
+  margin: 0;
+  border-right: 1px solid #ddd;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  padding: 0 10px 0 0;
+  min-width: 100px;
+}
+.footer_last_row:last-child {
+  min-width: 160px;
+}
+// .css-1793420-MuiDataGrid-virtualScroller {
+//   overflow: inherit !important;
+//   scrollbar-width: none;
+// }
+// .css-3eek4p-MuiDataGrid-main {
+//   overflow: inherit !important;
+// }
+// .MuiDataGrid-root.MuiDataGrid-root--densityStandard.MuiDataGrid-root--noToolbar.MuiDataGrid-withBorderColor.css-1cpo7ck-MuiDataGrid-root {
+//   width: 2110px !important;
+//   overflow-x: inherit;
+// }
+.top_sec.MuiBox-root.css-1rr4qq7 {
+  width: 2110px;
+  height: 60vh;
+}
+// .top_sec .css-1kwdphh-MuiDataGrid-virtualScrollerContent {
+//   height: 58vh !important;
+//   /* overflow: auto; */
+// }
+.MuiDataGrid-scrollbar.MuiDataGrid-scrollbar--horizontal.css-1rtad1 {
+  overflow-x: inherit;
+}
+.MuiDataGrid-root.MuiDataGrid-root--densityStandard.MuiDataGrid-root--noToolbar.MuiDataGrid-withBorderColor.css-1xaifsq-MuiDataGrid-root {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: center;
+}
+.MuiDataGrid-root.MuiDataGrid-root--densityStandard.MuiDataGrid-root--noToolbar.MuiDataGrid-withBorderColor.css-1cpo7ck-MuiDataGrid-root {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: center;
+}
+.css-1xaifsq-MuiDataGrid-root .MuiDataGrid-withBorderColor {
+  display: flex;
+  justify-content: start;
+  border-top: 0px;
+  border-bottom: 1px solid;
+}
+.css-1cpo7ck-MuiDataGrid-root .MuiDataGrid-withBorderColor {
+  border-top: 0px;
+  border-bottom: 1px solid;
+  display: flex;
+  justify-content: start;
+}
+.css-1cpo7ck-MuiDataGrid-root .MuiDataGrid-columnHeader,
+.css-1cpo7ck-MuiDataGrid-root .MuiDataGrid-cell {
+  padding: 0 20px !important;
 }

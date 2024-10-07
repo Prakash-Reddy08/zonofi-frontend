@@ -66,12 +66,12 @@ const rows = [
   { id: 5, SalespersonName: 'Sales Manager-1', Customers: 1, CheckIns: 2, NumberofOrders: 6, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
   { id: 6, SalespersonName: 'Sales Demo', Customers: 2, CheckIns: 4, NumberofOrders: 8, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
   { id: 7, SalespersonName: 'Latif Khan', Customers: 2, CheckIns: 4, NumberofOrders: 4, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
-  { id: 8, SalespersonName: 'Sales Operator-1', Customers: 2, CheckIns: 0, NumberofOrders: 3, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
-  { id: 9, SalespersonName: 'Thor', Customers: 2, CheckIns: 1, NumberofOrders: 2, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
-  { id: 10, SalespersonName: 'S-Sales', Customers: 1, CheckIns: 2, NumberofOrders: 1, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
-  { id: 11, SalespersonName: 'Sales Manager-1', Customers: 1, CheckIns: 2, NumberofOrders: 6, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
-  { id: 12, SalespersonName: 'Sales Demo', Customers: 2, CheckIns: 4, NumberofOrders: 8, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
-  { id: 13, SalespersonName: 'Latif Khan', Customers: 2, CheckIns: 4, NumberofOrders: 4, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  // { id: 8, SalespersonName: 'Sales Operator-1', Customers: 2, CheckIns: 0, NumberofOrders: 3, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  // { id: 9, SalespersonName: 'Thor', Customers: 2, CheckIns: 1, NumberofOrders: 2, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  // { id: 10, SalespersonName: 'S-Sales', Customers: 1, CheckIns: 2, NumberofOrders: 1, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  // { id: 11, SalespersonName: 'Sales Manager-1', Customers: 1, CheckIns: 2, NumberofOrders: 6, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  // { id: 12, SalespersonName: 'Sales Demo', Customers: 2, CheckIns: 4, NumberofOrders: 8, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  // { id: 13, SalespersonName: 'Latif Khan', Customers: 2, CheckIns: 4, NumberofOrders: 4, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
   { id: 14, SalespersonName: '6 Total Salespersons', Customers: '6 Total Customers', CheckIns: '8 Total Checkins', NumberofOrders: '12 Total Orders', TotalSKU: '0 Total SKUs', Invoices: null, OrderValue: '₹11,05,005.24 Total Order Value', PaymentsCollectedbyUPI: '0 Total Payments Collected by UPI', PaymentscollectedbyCash: '0 Total Payments Collected by Cash', PaymentsCollectedbyCheque: '0 Total Payments Collected by Cheque', TotalPaymentsCollected: '-' },
 ];
 
@@ -416,64 +416,76 @@ export const ReportList: React.FC<ReportListProps> = ({
     //   wrapperClassName={'fixLastRow'}
     // />
 
-    // <Box sx={{ height: '78vh', width: '100%', display: 'flex', flexDirection: 'column' }}>
-    //   <Box sx={{ flex: 1 }}>
-    //     <DataGrid
-    //       rows={mainRows}
-    //       columns={columns}
-    //       getRowClassName={getRowClass}
-    //       sx={{
-    //         '& .MuiDataGrid-columnHeaders': {
-    //           fontWeight: 'bold',
-    //         },
-    //       }}
-    //     // Additional props like pagination, sorting, etc.
-    //     />
-    //   </Box>
-    //   {/* Sticky Footer */}
-    //   <Box className="sticky-footer">
-    //     {columns.map((column) => (
-    //       <div key={column.field} style={{ flex: 1, padding: '4px', fontWeight: 'bold', minWidth: '100px', }}>
-    //         {lastRow[column.field]}
-    //       </div>
-    //     ))}
-    //   </Box>
-    // </Box>
-
-    <Box sx={{ height: '78vh', width: '100%' }}>
-      <DataGrid
-        rows={rows}
-        columns={columns}
-        getRowClassName={(params) => {
-          // Apply sticky class to the last row
-          if (params.id === rows[rows.length - 1].id) {
-            return 'sticky-last-row';
-          }
-          return params.indexRelativeToCurrentPage % 2 === 0
-            ? 'alternate-row-white' // Even rows
-            : 'alternate-row-gray'; // Odd rows
-        }}
-        sx={{
-          '& .MuiDataGrid-columnHeaders': {
-            fontWeight: 'bold', // Makes the column header text bold
-          },
-          // '.MuiDataGrid-virtualScroller': {
-          //   overflow: 'auto',
-          //   paddingBottom: '50px', // Leave space for the sticky row
-          // },
-          // '.MuiDataGrid-row:last-of-type': {
-          //   position: 'sticky',
-          //   bottom: 0,
-          //   zIndex: 1,
-          //   backgroundColor: 'white', // Adjust based on your theme
-          //   boxShadow: '0 -2px 5px rgba(0, 0, 0, 0.1)',
-          // },
-        }}
-
-      // checkboxSelection
-      // disableRowSelectionOnClick
-      />
+    <Box className="report_main_table">
+      <Box className='top_sec' sx={{ flex: 1 }}>
+        <DataGrid
+          rows={mainRows}
+          columns={columns}
+          getRowClassName={getRowClass}
+          rowHeight={60}
+          // initialState={{
+          //   pagination: {
+          //     paginationModel: {
+          //       pageSize: 10,
+          //     },
+          //   },
+          // }}
+          // pageSizeOptions={[20]}
+          sx={{
+            '& .MuiDataGrid-columnHeaders': {
+              fontWeight: 'bold',
+            },
+            // '& .MuiDataGrid-footerContainer': {
+            //   display: 'none', // Hide default footer pagination
+            // },
+          }}
+        // Additional props like pagination, sorting, etc.
+        />
+      </Box>
+      {/* Sticky Footer */}
+      <Box className="sticky-footer">
+        {columns.map((column) => (
+          <div key={column.field} className='footer_last_row'>
+            {lastRow[column.field]}
+          </div>
+        ))}
+      </Box>
     </Box>
+
+    // <Box sx={{ height: '78vh', width: '100%' }}>
+    //   <DataGrid
+    //     rows={rows}
+    //     columns={columns}
+    //     getRowClassName={(params) => {
+    //       // Apply sticky class to the last row
+    //       if (params.id === rows[rows.length - 1].id) {
+    //         return 'sticky-last-row';
+    //       }
+    //       return params.indexRelativeToCurrentPage % 2 === 0
+    //         ? 'alternate-row-white' // Even rows
+    //         : 'alternate-row-gray'; // Odd rows
+    //     }}
+    //     sx={{
+    //       '& .MuiDataGrid-columnHeaders': {
+    //         fontWeight: 'bold', // Makes the column header text bold
+    //       },
+    //       // '.MuiDataGrid-virtualScroller': {
+    //       //   overflow: 'auto',
+    //       //   paddingBottom: '50px', // Leave space for the sticky row
+    //       // },
+    //       // '.MuiDataGrid-row:last-of-type': {
+    //       //   position: 'sticky',
+    //       //   bottom: 0,
+    //       //   zIndex: 1,
+    //       //   backgroundColor: 'white', // Adjust based on your theme
+    //       //   boxShadow: '0 -2px 5px rgba(0, 0, 0, 0.1)',
+    //       // },
+    //     }}
+
+    //   // checkboxSelection
+    //   // disableRowSelectionOnClick
+    //   />
+    // </Box>
 
   );
 };
