@@ -153,8 +153,10 @@ export interface SalesClockInInfo {
   updatedDate: string;
 }
 export interface SalesClockInNOutRes {
-  status: number;
   data: SalesClockInInfo;
+  status: number;
+  message?: string;
+  response?: string;
 }
 
 export interface SalesClockInNOutReq {

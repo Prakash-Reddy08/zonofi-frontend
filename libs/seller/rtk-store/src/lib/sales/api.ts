@@ -118,6 +118,9 @@ export const salesApi = Api.injectEndpoints({
         url: `hub/orgs/api/team-track/${arg?.sellerWorkspaceId}`,
         method: 'GET',
         params: arg,
+        headers: {
+          'Cache-control': 'no-cache',
+        },
       }),
     }),
   }),

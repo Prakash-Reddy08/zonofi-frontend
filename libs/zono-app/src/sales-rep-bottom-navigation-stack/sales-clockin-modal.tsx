@@ -11,8 +11,9 @@ import { PNGS } from '../assets';
 import { BottomSheetModalWrapper, GradientButton, Text } from '../common';
 import { useGetCurrentTime, useGetSalesClockIn } from '../hooks';
 import { colors, globalStyles } from '../styles';
-import { Strings } from '../constants';;
+import { Strings } from '../constants';
 
+const IMG_SIZE = 165;
 interface Props {}
 
 export const SalesClockinModal = React.forwardRef<BottomSheetModal, Props>(
@@ -59,7 +60,7 @@ export const SalesClockinModal = React.forwardRef<BottomSheetModal, Props>(
             </Text>
             <Image
               source={PNGS.ClockTimer as ImageSourcePropType}
-              style={{ height: 165, width: 165 }}
+              style={{ height: IMG_SIZE, width: IMG_SIZE }}
             />
             <Text
               style={[
