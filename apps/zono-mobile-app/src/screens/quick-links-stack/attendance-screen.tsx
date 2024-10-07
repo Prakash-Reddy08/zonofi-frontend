@@ -94,11 +94,8 @@ export const AttendanceScreen: React.FC<
         {Strings.HISTORY.toUpperCase()}
       </Text>
       <View style={[globalStyles.flex1, globalStyles.mH16]}>
-        {response.isUninitialized ||
-        response.isLoading ||
-        response.isFetching ? (
+        {response.isUninitialized || response.isLoading ? (
           <ListShimmerLoader
-            // paddingTop={paddingTop}
             height={ACTUAL_HEIGHT * 0.08}
             width={ACTUAL_WIDTH * 0.9}
           />
