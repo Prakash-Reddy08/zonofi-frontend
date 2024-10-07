@@ -1,6 +1,12 @@
-import React, { FC, useEffect, useRef, useState } from 'react';
+import React, { FC, useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { getCurrentChannel, store } from '@zonofi/seller-rtk-store';
+import {
+  ParsedPaymentDetails,
+  getCurrentChannel,
+  getUserData,
+  getWorkspaceId,
+  store,
+} from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_WIDTH,
   Strings,
@@ -14,44 +20,66 @@ import {
   PaymentDocumentView,
   ParsedDataView,
   EditPaymentDataModal,
-  PaymentMode,
   InputKeyboardType,
   valueRequired,
-  onlyDigits,
-  ZONOAPPROUTES,
 } from '@zonofi/zono-app';
 import { isNull } from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { SellerActionStackNavProps } from '../../../navigation';
 import Icon from 'react-native-easy-icon';
+import { useParseFile, usePublishMessage } from '@zonofi/chats-common';
+import { v4 as uuidv4 } from 'uuid';
+import moment from 'moment';
+
+const paymentModeList = [
+  { id: 1, name: Strings.CASH },
+  { id: 2, name: Strings.CHEQUE },
+  { id: 3, name: Strings.UPI },
+  { id: 4, name: 'Demand Draft' },
+  { id: 5, name: 'Bank Transfer' },
+  { id: 6, name: 'Net Banking' },
+  { id: 7, name: 'Credit Card' },
+  { id: 8, name: 'Credit Note' },
+  { id: 9, name: 'Wallet' },
+  { id: 10, name: 'Online' },
+];
+
+const normalizePaymentMode = (item: string) => {
+  const modeMapping: Record<string, string> = {
+    'Demand Draft': 'DemandDraft',
+    'Bank Transfer': 'BankTransfer',
+    'Net Banking': 'NetBanking',
+    'Credit Card': 'CreditCard',
+    'Credit Note': 'CreditNote',
+  };
+  return modeMapping[item] || item;
+};
+
+const getValueOrNA = (value: string) => (value ? value : 'N.A.');
+const getValueOrEmptyDate = (dateValue: string | null | undefined) =>
+  dateValue ? moment(dateValue).format('DD/MM/YYYY') : '';
 
 export const CollectPaymentScreen: FC<
   SellerActionStackNavProps<'CollectPaymentScreen'>
 > = ({ navigation, route }) => {
   const { fileSource, contentType } = route?.params;
 
-  const paymentModeList = [
-    { id: 1, name: Strings.CASH },
-    { id: 2, name: Strings.CHEQUE },
-    { id: 3, name: Strings.UPI },
-  ];
-
   const channel = getCurrentChannel(store.getState());
+  const { id: channelId, customerId } = channel;
+  const user = getUserData(store.getState());
+  const { inviteId } = user || {};
   const editPaymentDataModalRef = useRef<BottomSheetModal>(null);
 
-  const [selectedPaymentMode, setSelectedPaymentMode] =
-    useState<PaymentMode>('UPI');
+  const [selectedPaymentMode, setSelectedPaymentMode] = useState<string>('');
   const [uploadedFiles, setUploadedFiles] = useState<UploadFile | null>(null);
   const [parsedData, setParsedData] = useState<any[]>([]);
-  const [errors, setErrors] = useState({
-    amountReceived: false,
-    bankTransId: false,
-    upiId: false,
-    upiTransId: false,
-    billNumber: false,
-    chequeNumber: false,
-    bankName: false,
-  });
+  const [isLoading, setIsLoading] = useState(false);
+  const [parsedPaymentDetails, setParsedPaymentDetails] =
+    useState<ParsedPaymentDetails | null>(null);
+
+  const workspaceId = getWorkspaceId(store.getState());
+  const { onParseFile } = useParseFile(workspaceId);
+  const { publishBotMessage } = usePublishMessage();
 
   const onBackdropPress = () => {
     editPaymentDataModalRef.current?.close();
@@ -62,102 +90,334 @@ export const CollectPaymentScreen: FC<
   };
 
   useEffect(() => {
+    parseImage();
+  }, [fileSource, contentType]);
+
+  const parseImage = () => {
     if (fileSource && contentType) {
+      setIsLoading(true);
+      onParseFile(fileSource, contentType, onParseFileSuccess, onError);
       setUploadedFiles({
         path: fileSource,
         type: contentType,
       });
     }
-  }, [fileSource, contentType]);
+  };
+
+  const onSuccess = (res: any) => {
+    setIsLoading(false);
+    setParsedPaymentDetails(res);
+    const normalizedPaymentMode = normalizePaymentMode(res?.paymentMode);
+    setSelectedPaymentMode(normalizedPaymentMode);
+    console.log('res----------->',res)
+  };
+  const onError = () => {
+    setIsLoading(false);
+  };
+
+  const onParseFileSuccess = useCallback(
+    (parsedText: string) => {
+      const activity = {
+        type: 'upload',
+        intent: 'payment',
+        conversation: { id: uuidv4() },
+        channelId: channelId,
+        inviteId: customerId,
+        workspaceId: workspaceId,
+        text: parsedText,
+        sellerInviteId: inviteId,
+        isParse: true,
+      };
+      publishBotMessage(workspaceId, activity, onSuccess, onError);
+    },
+    [
+      channelId,
+      customerId,
+      onError,
+      onSuccess,
+      publishBotMessage,
+      inviteId,
+      workspaceId,
+    ]
+  );
 
   //common payment details
   const commonPaymentDetails = [
-    { label: Strings.PAYMENT_MODE, value: selectedPaymentMode },
-    { label: Strings.DATE, value: '12/08/2024' },
     {
-      label: Strings.AMOUNT_RECEIVED,
-      value: formatToIndianCurrency('8895'),
-      field: Strings.AMOUNT_RECEIVE_FEILD,
+      label: Strings.PAYMENT_MODE,
+      value: getValueOrNA(String(parsedPaymentDetails?.paymentMode)),
+      validationRules: [valueRequired],
+    },
+    {
+      label: 'Payment Date',
+      value: getValueOrEmptyDate(parsedPaymentDetails?.paymentDate),
+      validationRules: [valueRequired],
+    },
+    {
+      label: 'Amount Paid',
+      value: getValueOrNA(
+        formatToIndianCurrency(String(parsedPaymentDetails?.amountPaid))
+      ),
+      field: 'amountPaid',
       keyboardType: InputKeyboardType.PHONE,
       validationRules: [valueRequired],
       prefix: Strings.RUPEE_SIGN,
     },
-  ];
-
-  //upi details
-  const upiPaymentDetails = [
     {
-      label: Strings.BANK_TRANS_ID,
-      value: '43985374985738944',
-      field: Strings.BANK_TRANS_FEILD,
-      keyboardType: InputKeyboardType.TEXT,
-      validationRules: [valueRequired],
-    },
-    {
-      label: Strings.UPI_ID,
-      value: '3287498243',
-      field: Strings.UPI_ID_FEILD,
-      keyboardType: InputKeyboardType.TEXT,
-      validationRules: [valueRequired],
-    },
-    {
-      label: Strings.UPI_TRANS_ID,
-      value: 'wjhfiy78349394824398uriewr',
-      field: Strings.UPI_TRANS_FEILD,
+      label: 'Currency Code',
+      value: getValueOrNA(String(parsedPaymentDetails?.currencyCode)),
+      field: 'currencyCode',
       keyboardType: InputKeyboardType.TEXT,
       validationRules: [valueRequired],
     },
   ];
 
-  //cash details
-  const cashPaymentDetails = [
-    {
-      label: Strings.BILL_NUMBER,
-      value: '441',
-      field: Strings.BILL_NUM_FEILD,
-      keyboardType: InputKeyboardType.TEXT,
-      validationRules: [valueRequired],
-    },
-  ];
-
-  //cheque details
-  const chequePaymentDetails = [
-    {
-      label: Strings.CHEQUE_NUMBER,
-      value: '1001',
-      field: Strings.CHEQUE_NUM_FEILD,
-      keyboardType: InputKeyboardType.PHONE,
-      validationRules: [valueRequired, onlyDigits],
-    },
-    {
-      label: Strings.BANK_NAME,
-      value: 'Kotak Mahindra Bank',
-      field: Strings.BANK_NAME_FEILD,
-      keyboardType: InputKeyboardType.TEXT,
-      validationRules: [valueRequired],
-    },
-  ];
-
-  const getParsedPaymentDetails = (paymentMode: PaymentMode) => {
-    const modeSpecificDetails = {
-      Cash: cashPaymentDetails,
-      Cheque: chequePaymentDetails,
-      UPI: upiPaymentDetails,
+  const getModeSpecificDetails = (paymentMode: string) => {
+    const modeSpecificDetails: { [key: string]: any[] } = {
+      UPI: [
+        {
+          label: Strings.UPI_ID,
+          value: getValueOrNA(String(parsedPaymentDetails?.upiId)),
+          keyboardType: InputKeyboardType.TEXT,
+        },
+        {
+          label: 'Bank Reference',
+          value: getValueOrNA(String(parsedPaymentDetails?.bankReference)),
+          keyboardType: InputKeyboardType.TEXT,
+        },
+        {
+          label: 'Reference Transaction Number',
+          value: getValueOrNA(String(parsedPaymentDetails?.paymentRefCode)),
+          keyboardType: InputKeyboardType.TEXT,
+        },
+        {
+          label: 'Narration',
+          value: getValueOrNA(String(parsedPaymentDetails?.narration)),
+          keyboardType: InputKeyboardType.TEXT,
+        },
+      ],
+      Cash: [
+        {
+          label: 'Narration',
+          value: getValueOrNA(String(parsedPaymentDetails?.narration)),
+          keyboardType: InputKeyboardType.TEXT,
+        },
+      ],
+      Cheque: [
+        {
+          label: 'Instrument Number',
+          value: getValueOrNA(String(parsedPaymentDetails?.bankAccountNumber)),
+          keyboardType: InputKeyboardType.TEXT,
+        },
+        {
+          label: 'Instrument Date',
+          value: getValueOrEmptyDate(parsedPaymentDetails?.instrumentDate),
+        },
+        {
+          label: Strings.BANK_NAME,
+          value: getValueOrNA(String(parsedPaymentDetails?.bankName)),
+          keyboardType: InputKeyboardType.TEXT,
+        },
+        {
+          label: 'Bank Account Number',
+          value: getValueOrNA(String(parsedPaymentDetails?.bankAccountNumber)),
+          keyboardType: InputKeyboardType.TEXT,
+        },
+        {
+          label: 'Narration',
+          value: getValueOrNA(String(parsedPaymentDetails?.narration)),
+          keyboardType: InputKeyboardType.TEXT,
+        },
+        {
+          label: 'Clearing Date',
+          value: getValueOrEmptyDate(parsedPaymentDetails?.clearingDate),
+        },
+      ],
+      DemandDraft: [
+        {
+          label: 'Instrument Number',
+          value: getValueOrNA(String(parsedPaymentDetails?.bankAccountNumber)),
+          keyboardType: InputKeyboardType.TEXT,
+        },
+        {
+          label: 'Instrument Date',
+          value: getValueOrEmptyDate(parsedPaymentDetails?.instrumentDate),
+        },
+        {
+          label: Strings.BANK_NAME,
+          value: getValueOrNA(String(parsedPaymentDetails?.bankName)),
+          keyboardType: InputKeyboardType.TEXT,
+        },
+        {
+          label: 'Narration',
+          value: getValueOrNA(String(parsedPaymentDetails?.narration)),
+          keyboardType: InputKeyboardType.TEXT,
+        },
+        {
+          label: 'Clearing Date',
+          value: getValueOrEmptyDate(parsedPaymentDetails?.clearingDate),
+        },
+      ],
+      BankTransfer: [
+        {
+          label: 'Bank Reference',
+          value: getValueOrNA(String(parsedPaymentDetails?.bankReference)),
+          keyboardType: InputKeyboardType.TEXT,
+        },
+        {
+          label: Strings.BANK_NAME,
+          value: getValueOrNA(String(parsedPaymentDetails?.bankName)),
+          keyboardType: InputKeyboardType.TEXT,
+        },
+        {
+          label: 'Bank Account Number',
+          value: getValueOrNA(String(parsedPaymentDetails?.bankAccountNumber)),
+          keyboardType: InputKeyboardType.TEXT,
+        },
+        {
+          label: 'Narration',
+          value: getValueOrNA(String(parsedPaymentDetails?.narration)),
+          keyboardType: InputKeyboardType.TEXT,
+        },
+        {
+          label: 'Reference Transaction Number',
+          value: getValueOrNA(String(parsedPaymentDetails?.paymentRefCode)),
+          keyboardType: InputKeyboardType.TEXT,
+        },
+      ],
+      Online: [
+        {
+          label: 'Payment Provider',
+          value: getValueOrNA(String(parsedPaymentDetails?.bankReference)),
+          keyboardType: InputKeyboardType.TEXT,
+        },
+        {
+          label: 'Payment Reference Code',
+          value: getValueOrNA(String(parsedPaymentDetails?.bankReference)),
+          keyboardType: InputKeyboardType.TEXT,
+        },
+        {
+          label: 'Narration',
+          value: getValueOrNA(String(parsedPaymentDetails?.narration)),
+          keyboardType: InputKeyboardType.TEXT,
+        },
+        {
+          label: 'Reference Transaction Number',
+          value: getValueOrNA(String(parsedPaymentDetails?.paymentRefCode)),
+          keyboardType: InputKeyboardType.TEXT,
+        },
+      ],
+      Wallet: [
+        {
+          label: 'Payment Provider',
+          value: getValueOrNA(String(parsedPaymentDetails?.bankReference)),
+          keyboardType: InputKeyboardType.TEXT,
+        },
+        {
+          label: 'Payment Reference Code',
+          value: getValueOrNA(String(parsedPaymentDetails?.bankReference)),
+          keyboardType: InputKeyboardType.TEXT,
+        },
+        {
+          label: 'Narration',
+          value: getValueOrNA(String(parsedPaymentDetails?.narration)),
+          keyboardType: InputKeyboardType.TEXT,
+        },
+        {
+          label: 'Reference Transaction Number',
+          value: getValueOrNA(String(parsedPaymentDetails?.paymentRefCode)),
+          keyboardType: InputKeyboardType.TEXT,
+        },
+      ],
+      CreditNote: [
+        {
+          label: 'Payment Reference Code',
+          value: getValueOrNA(String(parsedPaymentDetails?.bankReference)),
+          keyboardType: InputKeyboardType.TEXT,
+        },
+        {
+          label: 'Narration',
+          value: getValueOrNA(String(parsedPaymentDetails?.narration)),
+          keyboardType: InputKeyboardType.TEXT,
+        },
+      ],
+      NetBanking: [
+        {
+          label: 'Bank Reference',
+          value: getValueOrNA(String(parsedPaymentDetails?.bankReference)),
+          keyboardType: InputKeyboardType.TEXT,
+        },
+        {
+          label: Strings.BANK_NAME,
+          value: getValueOrNA(String(parsedPaymentDetails?.bankName)),
+          keyboardType: InputKeyboardType.TEXT,
+        },
+        {
+          label: 'Bank Account Number',
+          value: getValueOrNA(String(parsedPaymentDetails?.bankAccountNumber)),
+          keyboardType: InputKeyboardType.TEXT,
+        },
+        {
+          label: 'Narration',
+          value: getValueOrNA(String(parsedPaymentDetails?.narration)),
+          keyboardType: InputKeyboardType.TEXT,
+        },
+        {
+          label: 'Reference Transaction Number',
+          value: getValueOrNA(String(parsedPaymentDetails?.paymentRefCode)),
+          keyboardType: InputKeyboardType.TEXT,
+        },
+      ],
+      CreditCard: [
+        {
+          label: 'Card Number',
+          value: getValueOrNA(String(parsedPaymentDetails?.cardNumber)),
+          keyboardType: InputKeyboardType.TEXT,
+        },
+        {
+          label: 'Card Type',
+          value: getValueOrNA(String(parsedPaymentDetails?.cardType)),
+          keyboardType: InputKeyboardType.TEXT,
+        },
+        {
+          label: 'Card Network',
+          value: getValueOrNA(String(parsedPaymentDetails?.cardNetwork)),
+          keyboardType: InputKeyboardType.TEXT,
+        },
+        {
+          label: 'Payment Provider',
+          value: getValueOrNA(String(parsedPaymentDetails?.bankReference)),
+          keyboardType: InputKeyboardType.TEXT,
+        },
+        {
+          label: 'Payment Reference Code',
+          value: getValueOrNA(String(parsedPaymentDetails?.bankReference)),
+          keyboardType: InputKeyboardType.TEXT,
+        },
+        {
+          label: 'Narration',
+          value: getValueOrNA(String(parsedPaymentDetails?.narration)),
+          keyboardType: InputKeyboardType.TEXT,
+        },
+        {
+          label: 'Reference Transaction Number',
+          value: getValueOrNA(String(parsedPaymentDetails?.paymentRefCode)),
+          keyboardType: InputKeyboardType.TEXT,
+        },
+      ],
     };
 
-    return [
-      ...commonPaymentDetails,
-      ...(modeSpecificDetails[paymentMode] || upiPaymentDetails),
-    ];
+    return modeSpecificDetails[paymentMode] || [];
   };
 
   useEffect(() => {
-    const parsedData = getParsedPaymentDetails(selectedPaymentMode);
-    setParsedData(parsedData);
-  }, [selectedPaymentMode]);
+    const modeSpecificDetails = getModeSpecificDetails(selectedPaymentMode);
+    setParsedData([...commonPaymentDetails, ...modeSpecificDetails]);
+  }, [selectedPaymentMode, parsedPaymentDetails]);
 
-  const onSelectedPaymentMode = (item: PaymentMode) => {
-    setSelectedPaymentMode(item);
+  const onSelectedPaymentMode = (item: string) => {
+    const normalizedPaymentMode = normalizePaymentMode(item);
+    setSelectedPaymentMode(normalizedPaymentMode);
   };
 
   const documentActions = [
@@ -167,6 +427,7 @@ export const CollectPaymentScreen: FC<
       onPress: () => editPaymentDataModalRef.current?.present(),
       style: [globalStyles.mT4, globalStyles.mB20],
       textStyle: [globalStyles.mL2],
+      disable: isLoading,
     },
     {
       icon: (
@@ -178,24 +439,18 @@ export const CollectPaymentScreen: FC<
         />
       ),
       label: Strings.REPHRASE_IMAGE,
-      onPress: () => {},
+      onPress: parseImage,
       style: [globalStyles.mL4],
       textStyle: [globalStyles.mL6],
+      disable: isLoading,
     },
   ];
 
-  const onValidateError = (isValid: boolean, key: string) => {
-    setErrors((prev) => ({
-      ...prev,
-      [key]: !isValid,
-    }));
-  };
-
   const onSendConfirmation = () => {
-    navigation.navigate(ZONOAPPROUTES.PAYMENT_CONFIRMATION_SCREEN, {
-      amount: formatToIndianCurrency('8895'),
-      type: selectedPaymentMode,
-    });
+    // navigation.navigate(ZONOAPPROUTES.PAYMENT_CONFIRMATION_SCREEN, {
+    //   amount: formatToIndianCurrency('8895'),
+    //   type: selectedPaymentMode,
+    // });
   };
 
   return (
@@ -214,17 +469,25 @@ export const CollectPaymentScreen: FC<
         truncateText={false}
       />
 
-      <ScrollView
-        contentContainerStyle={[globalStyles.m16]}
-        showsVerticalScrollIndicator={false}
-      >
-        <PaymentDocumentView
-          uploadedFiles={uploadedFiles}
-          onRemoveFile={() => setUploadedFiles(null)}
-        />
+      <View style={[globalStyles.flex1, globalStyles.m16]}>
+        <ScrollView
+          // style={[globalStyles.flex1]}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={[globalStyles.pB80]}
+        >
+          <PaymentDocumentView
+            uploadedFiles={uploadedFiles}
+            onRemoveFile={() => setUploadedFiles(null)}
+          />
 
-        <ParsedDataView parsedData={parsedData} docActions={documentActions} />
-      </ScrollView>
+          <ParsedDataView
+            parsedData={parsedData}
+            docActions={documentActions}
+            loading={isLoading}
+          />
+        </ScrollView>
+      </View>
       <View
         style={[
           globalStyles.posAbsolute,
@@ -237,7 +500,7 @@ export const CollectPaymentScreen: FC<
           onPress={onSendConfirmation}
           text={Strings.SEND_FOR_CONFIRM}
           gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
-          disabled={isNull(uploadedFiles)}
+          disabled={isLoading || isNull(uploadedFiles)}
         />
       </View>
       <EditPaymentDataModal
@@ -250,8 +513,6 @@ export const CollectPaymentScreen: FC<
         selectedPaymentMode={selectedPaymentMode}
         //@ts-ignore
         onSelectedPaymentMode={onSelectedPaymentMode}
-        errors={errors}
-        onValidateError={onValidateError}
       />
     </View>
   );
