@@ -80,7 +80,7 @@ export const useCustomerFirmDetails = () => {
   const getCustomerDetailsApi = () => {
     getCustomerDetails({
       workspaceId: workspaceId,
-      inviteId: String(customerId),
+      inviteId: String(customerId) ?? String(getSellerCustomer?.inviteId),
       includeInactive: true,
       includeCFA: true,
     })
@@ -127,7 +127,6 @@ export const useCustomerFirmDetails = () => {
           })),
         })) ?? [];
 
-      console.log('data------------>', data);
       const newCustomer: CreateCustomerRequest = {
         senderWorkspaceId: workspaceId,
         phone:
