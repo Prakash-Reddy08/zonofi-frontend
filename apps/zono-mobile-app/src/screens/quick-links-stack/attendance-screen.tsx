@@ -14,7 +14,7 @@ import {
   useGetAttendanceHistory,
 } from '@zonofi/zono-app';
 import React from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, View } from 'react-native';
 import { Divider } from 'react-native-paper';
 import { QuickLinksStackNavProps } from '../../navigation';
 import moment from 'moment';
@@ -29,16 +29,18 @@ export const AttendanceScreen: React.FC<
     endDate: moment().endOf('day').add(1, 'days').toString(),
   });
   const [openDateRange, setOpenDateRange] = React.useState(false);
+  const [refreshing, setRefreshing] = React.useState(false);
   const clockinRef = React.useRef<BottomSheetModal>(null);
-  const showClockinModal = () => clockinRef.current?.present();
+
   const { response } = useGetAttendanceHistory({
     dateRange,
+    isRefetch: refreshing,
   });
 
+  const showClockinModal = () => clockinRef.current?.present();
   const onDismiss = React.useCallback(() => {
     setOpenDateRange(false);
   }, [setOpenDateRange]);
-
   const onConfirm = React.useCallback(
     ({ startDate, endDate }) => {
       setOpenDateRange(false);
@@ -49,6 +51,10 @@ export const AttendanceScreen: React.FC<
     },
     [setOpenDateRange, setDateRange]
   );
+  const onRefresh = () => {
+    setRefreshing(true);
+    setTimeout(() => setRefreshing(false), 1000);
+  };
 
   return (
     <View
@@ -118,6 +124,9 @@ export const AttendanceScreen: React.FC<
           }
           showsVerticalScrollIndicator={false}
           estimatedItemSize={20}
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          }
         />
       </View>
       <DatePickerModal

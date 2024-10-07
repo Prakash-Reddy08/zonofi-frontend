@@ -2,7 +2,12 @@ import { useNavigation } from '@react-navigation/native';
 import { padStart } from 'lodash';
 import moment from 'moment';
 import React from 'react';
-import { ActivityIndicator, Pressable, TouchableOpacity, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Pressable,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { Divider } from 'react-native-paper';
 import { SVGS } from '../assets';
 import { Text } from '../common';
@@ -20,8 +25,9 @@ export const SalesClockInCard: React.FC<SalesClockInCardProps> = ({
 }) => {
   const navigation = useNavigation();
   const { timer, startTimer } = useGetCurrentTime();
+
   const {
-    isClockin,
+    isClockOut,
     isLoading,
     clockinTime,
     clockoutTime,
@@ -29,6 +35,7 @@ export const SalesClockInCard: React.FC<SalesClockInCardProps> = ({
   } = useGetSalesClockIn({
     onSuccess: startTimer,
   });
+
   const onCardPress = () => {
     // @ts-ignore
     navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
@@ -37,10 +44,10 @@ export const SalesClockInCard: React.FC<SalesClockInCardProps> = ({
   };
 
   const onClockInNOut = () => {
-    if (isClockin) {
-      onSalesClockinNout(new Date());
-    } else {
+    if (isClockOut) {
       showClockinModal();
+    } else {
+      onSalesClockinNout(new Date());
     }
   };
 
@@ -121,7 +128,7 @@ export const SalesClockInCard: React.FC<SalesClockInCardProps> = ({
                 },
               ]}
             >
-              {isClockin ? Strings.CLOCK_OUT : Strings.CLOCK_IN}
+              {isClockOut ? Strings.CLOCK_IN : Strings.CLOCK_OUT}
             </Text>
           )}
         </TouchableOpacity>

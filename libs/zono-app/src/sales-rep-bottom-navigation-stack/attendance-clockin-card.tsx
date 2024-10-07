@@ -23,7 +23,7 @@ export const AttendanceClockInCard: React.FC<AttendanceClockInCardProps> = ({
 }) => {
   const { timer, startTimer } = useGetCurrentTime();
   const {
-    isClockin,
+    isClockOut,
     clockinTime,
     clockoutTime,
     isLoading,
@@ -33,10 +33,10 @@ export const AttendanceClockInCard: React.FC<AttendanceClockInCardProps> = ({
   });
 
   const onClockInNOut = () => {
-    if (isClockin) {
-      onSalesClockinNout(new Date());
-    } else {
+    if (isClockOut) {
       showClockinModal();
+    } else {
+      onSalesClockinNout(new Date());
     }
   };
 
@@ -142,7 +142,7 @@ export const AttendanceClockInCard: React.FC<AttendanceClockInCardProps> = ({
                   },
                 ]}
               >
-                {isClockin ? Strings.CLOCK_OUT : Strings.CLOCK_IN}
+                {isClockOut ? Strings.CLOCK_IN : Strings.CLOCK_OUT}
               </Text>
             )}
           </TouchableOpacity>

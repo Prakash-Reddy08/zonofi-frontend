@@ -4,7 +4,7 @@ export const getWorkedHours = (
   clockinTime: string,
   clockoutTime: string,
   //   just to re-render
-  timer: number
+  timer?: number
 ) => {
   if (!clockinTime) {
     return {
@@ -13,20 +13,15 @@ export const getWorkedHours = (
     };
   }
 
-  if (clockoutTime) {
-    return {
-      hours: moment(clockoutTime, 'HH:mm:ss').diff(
-        moment(clockinTime, 'HH:mm:ss'),
-        'hours'
-      ),
-      mins: moment(clockoutTime, 'HH:mm:ss').diff(
-        moment(clockinTime, 'HH:mm:ss'),
-        'minutes'
-      ),
-    };
-  }
+  const startTime = moment(clockinTime, 'HH:mm:ss');
+  const endTime = moment(
+    clockoutTime ? clockoutTime : moment().format('HH:mm:ss'),
+    'HH:mm:ss'
+  );
+  const duration = moment.duration(endTime.diff(startTime));
+
   return {
-    hours: moment().diff(moment(clockinTime, 'HH:mm:ss'), 'hours'),
-    mins: moment().diff(moment(clockinTime, 'HH:mm:ss'), 'minutes'),
+    hours: duration.hours() || '0',
+    mins: duration.minutes() || '0',
   };
 };

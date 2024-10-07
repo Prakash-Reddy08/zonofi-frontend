@@ -178,6 +178,9 @@ export interface ClockInHistory {
 export interface ClockInHistoryRes {
   totalRecords: number;
   records: ClockInHistory[];
+  message?: string;
+  response?: string;
+  status?: string;
 }
 export interface ClockInHistoryReq {
   sellerWorkspaceId: string;
