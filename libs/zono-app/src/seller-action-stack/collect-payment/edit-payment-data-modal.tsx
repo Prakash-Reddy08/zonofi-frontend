@@ -174,7 +174,9 @@ export const EditPaymentDataModal = React.forwardRef(
                       <AnimatedDatePicker
                         key={index}
                         title={` ${item.label} `}
-                        dateValue={item.value}
+                        dateValue={
+                          isEmpty(item.value) ? 'Select Date' : item.value
+                        }
                         onDatePress={() => setVisible(true)}
                         visible={visible}
                         date={date}
