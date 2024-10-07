@@ -8,6 +8,7 @@ import DestinationDetails from './components/section/destination';
 import TermsAndDelivery from './components/section/terms-of-delivery';
 import ReferenceDetails from './components/section/reference';
 import { useDispatchNoteDetails } from './hooks/useDispatchDetails';
+import { Docs } from '@zonofi/seller-rtk-store';
 
 export interface DispatchNoteDetailState {
   dispatchId: string;
@@ -26,11 +27,12 @@ export interface DispatchNoteDetailState {
   fullAddress: string;
   customerMaster: boolean;
   deliveryTerms: string;
-  selectedOrder: string;
+  selectedOrder: string[];
   selectedInvoice: string[];
+  docs: Docs | null;
 }
 
-const dispatchNoteInitialState: DispatchNoteDetailState = {
+export const dispatchNoteInitialState: DispatchNoteDetailState = {
   dispatchId: '',
   status: '',
   awbLrDocketNumber: '',
@@ -47,8 +49,9 @@ const dispatchNoteInitialState: DispatchNoteDetailState = {
   fullAddress: '',
   customerMaster: false,
   deliveryTerms: '',
-  selectedOrder: '',
+  selectedOrder: [],
   selectedInvoice: [],
+  docs: null,
 };
 
 interface DispatchNoteDetailDrawerProps {
@@ -72,11 +75,18 @@ export const DispatchNoteDetailDrawer = (
       };
     });
   };
-  useDispatchNoteDetails({ dispatchId, onChange });
+  const { getDispatchDocuments } = useDispatchNoteDetails({
+    open,
+    dispatchId,
+    onChange,
+  });
   return (
     <Drawer
       open={open}
-      onClose={onClose}
+      onClose={() => {
+        onClose();
+        setDispatchNoteDetails(dispatchNoteInitialState);
+      }}
       anchor="right"
       PaperProps={{
         sx: {
@@ -90,7 +100,10 @@ export const DispatchNoteDetailDrawer = (
     >
       <div className="dispatch-note-detail">
         <Header dispatchNoteDetails={dispatchNoteDetails} onClose={onClose} />
-        <UploadDispatchDocument dispatchNoteDetails={dispatchNoteDetails} />
+        <UploadDispatchDocument
+          getDispatchDocuments={getDispatchDocuments}
+          dispatchNoteDetails={dispatchNoteDetails}
+        />
         <TransporterVehicleDetails dispatchNoteDetails={dispatchNoteDetails} />
         <DestinationDetails dispatchNoteDetails={dispatchNoteDetails} />
         <TermsAndDelivery dispatchNoteDetails={dispatchNoteDetails} />

@@ -31,4 +31,8 @@ export const DispatchNoteConfig: Record<any, ColumnConfig> = {
   boxsWeight: {
     name: 'Boxes/Weight',
   },
+  download: {
+    name: '',
+    field: 'component',
+  },
 };
