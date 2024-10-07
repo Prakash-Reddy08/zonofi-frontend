@@ -55,7 +55,7 @@ export const EditPaymentDataModal = React.forwardRef(
     const activeOffsetY = [-300, 300];
     const inputRef = useRef<AnimatedTextInputRef>();
 
-    const snapPointsA = React.useMemo(() => ['75%'], []);
+    const snapPointsA = React.useMemo(() => ['78%'], []);
     const snapPointsB = React.useMemo(() => ['95%'], []);
 
     const [editedData, setEditedData] = useState([]);
@@ -167,6 +167,7 @@ export const EditPaymentDataModal = React.forwardRef(
                         }
                         labeltextColor={colors['lightTheme'].textSecondary}
                         labelTextStyle={globalStyles.ttHovesMedium15.fontFamily}
+                        valueType="type"
                       />
                     );
                   } else if (item.label.includes('Date')) {

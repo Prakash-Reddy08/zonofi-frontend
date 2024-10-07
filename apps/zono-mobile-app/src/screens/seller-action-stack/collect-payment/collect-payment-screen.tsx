@@ -32,28 +32,17 @@ import { v4 as uuidv4 } from 'uuid';
 import moment from 'moment';
 
 const paymentModeList = [
-  { id: 1, name: Strings.CASH },
-  { id: 2, name: Strings.CHEQUE },
-  { id: 3, name: Strings.UPI },
-  { id: 4, name: 'Demand Draft' },
-  { id: 5, name: 'Bank Transfer' },
-  { id: 6, name: 'Net Banking' },
-  { id: 7, name: 'Credit Card' },
-  { id: 8, name: 'Credit Note' },
-  { id: 9, name: 'Wallet' },
-  { id: 10, name: 'Online' },
+  { id: 1, name: Strings.CASH, type: 'CASH' },
+  { id: 2, name: Strings.CHEQUE, type: 'CHQ' },
+  { id: 3, name: Strings.UPI, type: 'UPI' },
+  { id: 4, name: 'Demand Draft', type: 'DD' },
+  { id: 5, name: 'Bank Transfer', type: 'BNTR' },
+  { id: 6, name: 'Net Banking', type: 'NET_BANKING' },
+  { id: 7, name: 'Credit Card', type: 'CREDIT_CARD' },
+  { id: 8, name: 'Credit Note', type: 'CN' },
+  { id: 9, name: 'Wallet', type: 'WALLET' },
+  { id: 10, name: 'Online', type: 'ONLINE' },
 ];
-
-const normalizePaymentMode = (item: string) => {
-  const modeMapping: Record<string, string> = {
-    'Demand Draft': 'DemandDraft',
-    'Bank Transfer': 'BankTransfer',
-    'Net Banking': 'NetBanking',
-    'Credit Card': 'CreditCard',
-    'Credit Note': 'CreditNote',
-  };
-  return modeMapping[item] || item;
-};
 
 const getValueOrNA = (value: string) => (value ? value : 'N.A.');
 const getValueOrEmptyDate = (dateValue: string | null | undefined) =>
@@ -70,6 +59,7 @@ export const CollectPaymentScreen: FC<
   const { inviteId } = user || {};
   const editPaymentDataModalRef = useRef<BottomSheetModal>(null);
 
+  const [originalMode, setOriginalMode] = useState<string>('');
   const [selectedPaymentMode, setSelectedPaymentMode] = useState<string>('');
   const [uploadedFiles, setUploadedFiles] = useState<UploadFile | null>(null);
   const [parsedData, setParsedData] = useState<any[]>([]);
@@ -82,6 +72,7 @@ export const CollectPaymentScreen: FC<
   const { publishBotMessage } = usePublishMessage();
 
   const onBackdropPress = () => {
+    setSelectedPaymentMode(originalMode);
     editPaymentDataModalRef.current?.close();
   };
 
@@ -107,9 +98,8 @@ export const CollectPaymentScreen: FC<
   const onSuccess = (res: any) => {
     setIsLoading(false);
     setParsedPaymentDetails(res);
-    const normalizedPaymentMode = normalizePaymentMode(res?.paymentMode);
-    setSelectedPaymentMode(normalizedPaymentMode);
-    console.log('res----------->',res)
+    setSelectedPaymentMode(res?.paymentMode);
+    setOriginalMode(res?.paymentMode);
   };
   const onError = () => {
     setIsLoading(false);
@@ -196,14 +186,14 @@ export const CollectPaymentScreen: FC<
           keyboardType: InputKeyboardType.TEXT,
         },
       ],
-      Cash: [
+      CASH: [
         {
           label: 'Narration',
           value: getValueOrNA(String(parsedPaymentDetails?.narration)),
           keyboardType: InputKeyboardType.TEXT,
         },
       ],
-      Cheque: [
+      CHQ: [
         {
           label: 'Instrument Number',
           value: getValueOrNA(String(parsedPaymentDetails?.bankAccountNumber)),
@@ -233,7 +223,7 @@ export const CollectPaymentScreen: FC<
           value: getValueOrEmptyDate(parsedPaymentDetails?.clearingDate),
         },
       ],
-      DemandDraft: [
+      DD: [
         {
           label: 'Instrument Number',
           value: getValueOrNA(String(parsedPaymentDetails?.bankAccountNumber)),
@@ -258,7 +248,7 @@ export const CollectPaymentScreen: FC<
           value: getValueOrEmptyDate(parsedPaymentDetails?.clearingDate),
         },
       ],
-      BankTransfer: [
+      BNTR: [
         {
           label: 'Bank Reference',
           value: getValueOrNA(String(parsedPaymentDetails?.bankReference)),
@@ -285,7 +275,7 @@ export const CollectPaymentScreen: FC<
           keyboardType: InputKeyboardType.TEXT,
         },
       ],
-      Online: [
+      ONLINE: [
         {
           label: 'Payment Provider',
           value: getValueOrNA(String(parsedPaymentDetails?.bankReference)),
@@ -307,7 +297,7 @@ export const CollectPaymentScreen: FC<
           keyboardType: InputKeyboardType.TEXT,
         },
       ],
-      Wallet: [
+      WALLET: [
         {
           label: 'Payment Provider',
           value: getValueOrNA(String(parsedPaymentDetails?.bankReference)),
@@ -329,7 +319,7 @@ export const CollectPaymentScreen: FC<
           keyboardType: InputKeyboardType.TEXT,
         },
       ],
-      CreditNote: [
+      CN: [
         {
           label: 'Payment Reference Code',
           value: getValueOrNA(String(parsedPaymentDetails?.bankReference)),
@@ -341,7 +331,7 @@ export const CollectPaymentScreen: FC<
           keyboardType: InputKeyboardType.TEXT,
         },
       ],
-      NetBanking: [
+      NET_BANKING: [
         {
           label: 'Bank Reference',
           value: getValueOrNA(String(parsedPaymentDetails?.bankReference)),
@@ -368,7 +358,7 @@ export const CollectPaymentScreen: FC<
           keyboardType: InputKeyboardType.TEXT,
         },
       ],
-      CreditCard: [
+      CREDIT_CARD: [
         {
           label: 'Card Number',
           value: getValueOrNA(String(parsedPaymentDetails?.cardNumber)),
@@ -416,8 +406,7 @@ export const CollectPaymentScreen: FC<
   }, [selectedPaymentMode, parsedPaymentDetails]);
 
   const onSelectedPaymentMode = (item: string) => {
-    const normalizedPaymentMode = normalizePaymentMode(item);
-    setSelectedPaymentMode(normalizedPaymentMode);
+    setSelectedPaymentMode(item);
   };
 
   const documentActions = [
@@ -446,12 +435,7 @@ export const CollectPaymentScreen: FC<
     },
   ];
 
-  const onSendConfirmation = () => {
-    // navigation.navigate(ZONOAPPROUTES.PAYMENT_CONFIRMATION_SCREEN, {
-    //   amount: formatToIndianCurrency('8895'),
-    //   type: selectedPaymentMode,
-    // });
-  };
+  const onSendConfirmation = () => {};
 
   return (
     <View
@@ -471,7 +455,6 @@ export const CollectPaymentScreen: FC<
 
       <View style={[globalStyles.flex1, globalStyles.m16]}>
         <ScrollView
-          // style={[globalStyles.flex1]}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={[globalStyles.pB80]}

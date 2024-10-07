@@ -21,6 +21,7 @@ interface AnimatedPickerProps {
   labelTextStyle?: string;
   labeltextColor?: ColorValue;
   borderColor?: ColorValue;
+  valueType?: string;
 }
 
 export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
@@ -33,6 +34,7 @@ export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
   labeltextColor = colors['lightTheme'].textPrimary,
   borderColor = colors['lightTheme'].textSecondary,
   labelTextStyle = globalStyles.ttHovesBold10.fontFamily,
+  valueType = 'name',
 }) => {
   const animatedShared = useSharedValue(0);
   const [pickerHeight, setPickerHeight] = useState(0);
@@ -108,7 +110,7 @@ export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
             <Picker.Item
               key={stateItem.id}
               label={stateItem.name}
-              value={stateItem.name}
+              value={stateItem[valueType]}
               style={[
                 globalStyles.ttHovesMedium16,
                 {
