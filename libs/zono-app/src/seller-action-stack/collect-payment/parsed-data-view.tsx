@@ -21,7 +21,7 @@ export const ParsedDataView: FC<ParsedDataViewProps> = ({
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
   return (
-    <View>
+    <View style={[globalStyles.flex1]}>
       <Text
         style={[
           globalStyles.ttHovesDemiBold10,
@@ -41,18 +41,19 @@ export const ParsedDataView: FC<ParsedDataViewProps> = ({
           { backgroundColor: colors['lightTheme'].white },
         ]}
       >
-        {parsedData.map((item, index) => {
-          if (loading) {
-            return (
-              <ShimmerView
-                height={ACTUAL_HEIGHT * 0.025}
-                width={ACTUAL_WIDTH * 0.6}
-                visible={false}
-                shimmerStyle={[globalStyles.mB20, globalStyles.borderRd8]}
-              />
-            );
-          } else {
-            return (
+        {loading
+          ? Array(6)
+              .fill(0)
+              .map((_, index) => (
+                <ShimmerView
+                  key={index}
+                  height={ACTUAL_HEIGHT * 0.03}
+                  width={ACTUAL_WIDTH * 0.6}
+                  visible={false}
+                  shimmerStyle={[globalStyles.mB20, globalStyles.borderRd8]}
+                />
+              ))
+          : parsedData.map((item, index) => (
               <View key={index}>
                 <Text
                   style={[
@@ -69,14 +70,12 @@ export const ParsedDataView: FC<ParsedDataViewProps> = ({
                     { color: colors['lightTheme'].secondaryBlack },
                   ]}
                 >
-                  {item.label === Strings.AMOUNT_RECEIVED && Strings.RUPEE_SIGN}
+                  {item.label === 'Amount Paid' && Strings.RUPEE_SIGN}
                   {''}
                   {item.value}
                 </Text>
               </View>
-            );
-          }
-        })}
+            ))}
 
         {parsedData?.length > 0 && (
           <DocumentActionsView docActions={docActions} />

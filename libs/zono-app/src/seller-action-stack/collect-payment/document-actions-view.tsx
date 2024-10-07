@@ -9,6 +9,7 @@ export interface DocumentAction {
   onPress: () => void;
   style?: ViewStyle[];
   textStyle?: TextStyle[];
+  disable?: boolean;
 }
 
 interface DocumentActionsViewProps {
@@ -24,8 +25,13 @@ export const DocumentActionsView: FC<DocumentActionsViewProps> = ({
         <TouchableOpacity
           key={index}
           activeOpacity={0.7}
-          style={[globalStyles.flexRowAlCenter, ...item.style]}
+          style={[
+            globalStyles.flexRowAlCenter,
+            ...item.style,
+            { opacity: item.disable ? 0.6 : 1 },
+          ]}
           onPress={item.onPress}
+          disabled={item?.disable}
         >
           {item.icon}
           <Text

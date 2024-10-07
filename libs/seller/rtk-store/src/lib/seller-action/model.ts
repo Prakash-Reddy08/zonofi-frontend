@@ -1,0 +1,20 @@
+export interface ParsedPaymentDetails {
+  paymentDate: string;
+  amountPaid: string;
+  currencyCode: string;
+  paymentMode: string;
+  paymentType: string;
+  instrumentNumber?: string;
+  bankReference?: string;
+  paymentProvider?: string;
+  narration?: string;
+  upiId?: string;
+  paymentRefCode?: string;
+  instrumentDate?: string;
+  bankName?: string;
+  bankAccountNumber?: string;
+  cardNumber?: string;
+  cardType?: string;
+  cardNetwork?: string;
+  clearingDate?: string;
+}

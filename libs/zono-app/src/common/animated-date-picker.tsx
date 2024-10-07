@@ -19,7 +19,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { Strings } from '../constants';
 import moment from 'moment';
-import { isUndefined } from 'lodash';
+import { isEmpty, isUndefined } from 'lodash';
 
 interface AnimatedDatePickerProps {
   title: string;
@@ -112,6 +112,8 @@ export const AnimatedDatePicker: React.FC<AnimatedDatePickerProps> = ({
                   'X',
                   `${moment(date).format('DD/MM/YYYY')}`
                 )}`
+              : isUndefined(dateValue) || isEmpty(dateValue)
+              ? 'Select Date'
               : dateValue}
           </Text>
           <SVGS.CalendarIcon />
