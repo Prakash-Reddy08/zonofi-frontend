@@ -59,14 +59,14 @@ export const EditPaymentDataModal = React.forwardRef(
     const snapPointsB = React.useMemo(() => ['95%'], []);
 
     const [editedData, setEditedData] = useState([]);
+    const [date, setDate] = useState(undefined);
+    const [visible, setVisible] = useState(false);
+
     useEffect(() => {
       if (!isEmpty(paymentEditableData)) {
         setEditedData(paymentEditableData);
       }
     }, [paymentEditableData]);
-
-    const [date, setDate] = useState(undefined);
-    const [visible, setVisible] = useState(false);
 
     const onDismissSingle = useCallback(() => {
       setVisible(false);
