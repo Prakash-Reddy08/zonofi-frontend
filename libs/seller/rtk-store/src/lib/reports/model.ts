@@ -205,7 +205,7 @@ export interface ProductsByQuantitySoldRequest {
 
 export interface ProductsByQuantitySoldResponse {
   data: ProductsByQuantitySoldResponseData[];
-  totalSKUs: number;
+  totalSkus: number;
   totalOrders: number;
   totalQuantitySold: number;
   totalCategories: number;
