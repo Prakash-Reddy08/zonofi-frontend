@@ -1,8 +1,17 @@
 .extra-chat-info {
   display: flex;
-  background-color: red;
-  color: white;
+
   align-items: center;
   gap: 10px;
-  padding: 10px 8px;
+  padding: 6px 12px;
+}
+
+.extra-chat-info-1 {
+  background-color: #dd360c;
+  color: #ffffff;
+}
+
+.extra-chat-info-2 {
+  background-color: #fde0d9;
+  color: #9b2408;
 }

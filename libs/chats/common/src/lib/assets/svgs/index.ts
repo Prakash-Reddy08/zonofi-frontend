@@ -79,6 +79,9 @@ import ChatAvatarGeneral from './chat-avatar-general.svg';
 import ChatAvatarInvoice from './chat-avatar-invoice.svg';
 import ChatAvatarPayment from './chat-avatar-payment.svg';
 
+import MsgFailed from './msg-failed.svg';
+import Unsubscribe from './unsubscribe-msg.svg';
+
 export const ChatSVGS = {
   MarketInfoIcon,
   BackIcon,
@@ -132,4 +135,6 @@ export const ChatSVGS = {
   ChatAvatarGeneral,
   ChatAvatarInvoice,
   ChatAvatarPayment,
+  MsgFailed,
+  Unsubscribe,
 };
