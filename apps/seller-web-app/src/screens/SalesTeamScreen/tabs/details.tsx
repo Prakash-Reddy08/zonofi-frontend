@@ -18,22 +18,24 @@ export const Details = () => {
       </span>
       <div className="detail-tab-personal-details">
         <InputText
-          label="Full Name"
+          title="Full Name"
           name={'fullName'}
           placeholder="Provide Full Name"
           onBlur={() => {}}
           textFeildStyleProps={{ width: '400px' }}
         />
         <InputText
-          label="Phone Number"
+          title="Phone Number"
           name={'mobileNumber'}
+          placeholder="Phone Number"
           onBlur={() => {}}
           textFeildStyleProps={{ width: '400px' }}
         />
       </div>
       <InputText
-        label="Email"
+        title="Email"
         name={'email'}
+        placeholder="Email"
         onBlur={() => {}}
         textFeildStyleProps={{ width: '400px' }}
       />

@@ -16,6 +16,10 @@ import { ThemeContext } from '../contexts/ThemeContext';
 
 export interface InputTextProps {
   /**
+   * Provide the title for the input text. The text should be displayed top of the input feild
+   */
+  title?: string;
+  /**
    * The label text displayed above the input field.
    */
   label?: string;
@@ -160,6 +164,7 @@ export const InputText: React.FC<InputTextProps> = ({
   onFocus,
   borderColor,
   inputLabelProps,
+  title,
 }) => {
   if (!ref) {
     ref = useRef<HTMLInputElement>(null);
@@ -199,75 +204,94 @@ export const InputText: React.FC<InputTextProps> = ({
   };
 
   return (
-    <TextField
-      label={label}
-      value={val}
-      key={key}
-      inputRef={ref}
-      defaultValue={defaultValue}
-      name={name}
-      error={error}
-      helperText={helperText}
-      placeholder={placeholder}
-      variant={varient}
-      onChange={(e) => setVal(e.target.value)}
-      onFocus={(e) => onFocus && onFocus(e)}
-      onBlur={(e) => onBlur(e?.target?.value)}
-      required={required}
+    <div
       style={{
-        backgroundColor: 'white',
-        ...textFeildStyleProps,
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '6px',
       }}
-      sx={{
-        input: {
-          '&::placeholder': {
-            color: '#BFC0C2',
-            opacity: 1,
-            textTransform: 'capitalize',
-            fontSize: '14px',
-            fontFamily: 'Segoe-UI',
-            fontWeight: '400',
-          },
-        },
-        '& .MuiOutlinedInput-root': {
-          '& fieldset': {
-            borderColor: borderColor || '#626F86', // Default border color
-            borderWidth: '1px',
-            borderRadius: '6px',
-          },
-          '&.Mui-focused fieldset': {
-            borderColor: '#33A7E8', // Border color when focused
-            borderWidth: '1px',
-            borderRadius: '6px',
-          },
-        },
-      }}
-      FormHelperTextProps={{ style: helperTextStyle }}
-      InputLabelProps={{
-        shrink: true,
-        style: {
-          fontSize: '16px',
-          fontFamily: 'Segoe-UI',
-          fontWeight: '600',
-          color: '#2C3E5D',
-          ...inputLabelProps,
-        },
-      }}
-      InputProps={{
-        style: { paddingLeft: 0 },
-        startAdornment: startAdornment && startAdornment,
-        endAdornment: endAdornment && endAdornment,
-      }}
-      inputProps={{
-        onKeyDown: (e) => onKeyDown && onKeyDown(e, ref?.current?.value),
-        dir: textDirection,
-        ...inputFieldProps,
-        style: mergedStyles,
-      }}
-      select={isSelect}
     >
-      {children}
-    </TextField>
+      {title && (
+        <span
+          style={{
+            ...theme.fontConfig.regular,
+            fontSize: '14px',
+            color: '#091E42',
+          }}
+        >
+          {title}
+        </span>
+      )}
+      <TextField
+        label={label}
+        value={val}
+        key={key}
+        inputRef={ref}
+        defaultValue={defaultValue}
+        name={name}
+        error={error}
+        helperText={helperText}
+        placeholder={placeholder}
+        variant={varient}
+        onChange={(e) => setVal(e.target.value)}
+        onFocus={(e) => onFocus && onFocus(e)}
+        onBlur={(e) => onBlur(e?.target?.value)}
+        required={required}
+        style={{
+          backgroundColor: 'white',
+          ...textFeildStyleProps,
+        }}
+        sx={{
+          input: {
+            '&::placeholder': {
+              color: '#BFC0C2',
+              opacity: 1,
+              textTransform: 'capitalize',
+              fontSize: '14px',
+              fontFamily: 'Segoe-UI',
+              fontWeight: '400',
+            },
+          },
+          '& .MuiOutlinedInput-root': {
+            '& fieldset': {
+              borderColor: borderColor || '#626F86', // Default border color
+              borderWidth: '1px',
+              borderRadius: '6px',
+            },
+            '&.Mui-focused fieldset': {
+              borderColor: '#33A7E8', // Border color when focused
+              borderWidth: '1px',
+              borderRadius: '6px',
+            },
+          },
+        }}
+        FormHelperTextProps={{ style: helperTextStyle }}
+        InputLabelProps={{
+          shrink: true,
+          style: {
+            fontSize: '16px',
+            fontFamily: 'Segoe-UI',
+            fontWeight: '600',
+            color: '#2C3E5D',
+            ...inputLabelProps,
+          },
+        }}
+        InputProps={{
+          style: { paddingLeft: 0 },
+          startAdornment: startAdornment && startAdornment,
+          endAdornment: endAdornment && endAdornment,
+        }}
+        inputProps={{
+          onKeyDown: (e) => onKeyDown && onKeyDown(e, ref?.current?.value),
+          dir: textDirection,
+          ...inputFieldProps,
+          style: mergedStyles,
+        }}
+        select={isSelect}
+      >
+        {children}
+      </TextField>
+    </div>
   );
 };
 

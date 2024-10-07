@@ -1,5 +1,5 @@
 import React from 'react';
-import { MapView } from '../views/map-view';
+import MapView from '../views/map-view';
 import { ActivityView } from '../views/activity-view';
 
 export const Activity = () => {
