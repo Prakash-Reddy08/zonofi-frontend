@@ -63,7 +63,9 @@ import {
   SupplyTrackerReportFilterResponse,
   SupplyTrackerReportFilterRequest,
   OrderDetailsReportFilterResponse,
-  OrderDetailsReportFilterRequest
+  OrderDetailsReportFilterRequest,
+  invoicesReportDownloadRequest,
+  PaymentsReportDownloadRequest,
 } from './model';
 import {
   mapDataToInputItems,
@@ -380,7 +382,6 @@ export const reportsApi = Api.injectEndpoints({
               })
             );
 
-
             dispatch(
               addListInputItems({
                 inputItems: tagsItems,
@@ -431,7 +432,6 @@ export const reportsApi = Api.injectEndpoints({
       onQueryStarted(request, { dispatch, queryFulfilled }) {
         if (request?.filterScreen as SiftScreenEnum) {
           queryFulfilled?.then((response) => {
-
             const customerInputItems = mapDataToInputItemsFromAppliedFilter(
               response?.data?.customers,
               'inviteId',
@@ -473,7 +473,6 @@ export const reportsApi = Api.injectEndpoints({
           });
         }
       },
-
     }),
 
     orderSummaryReportDownload: builder.mutation<
@@ -531,6 +530,33 @@ export const reportsApi = Api.injectEndpoints({
       },
     }),
 
+    paymentsReportDownload: builder.mutation<
+      any,
+      PaymentsReportDownloadRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/recent-payments/download',
+          method: 'POST',
+          body: arg,
+          responseHandler: (response) => response.blob(),
+        };
+      },
+    }),
+    invoicesReportDownload: builder.mutation<
+      any,
+      invoicesReportDownloadRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/recent-invoices/download',
+          method: 'POST',
+          body: arg,
+          responseHandler: (response) => response.blob(),
+        };
+      },
+    }),
+
     productPerformanceReportDownload: builder.mutation<
       any,
       ProductReportDownloadRequest
@@ -570,21 +596,21 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
       onQueryStarted(request, { dispatch, queryFulfilled }) {
-
         if (request?.filterScreen as SiftScreenEnum) {
           queryFulfilled?.then((response) => {
-            const invoiceStatusData =  response?.data?.invoiceStatus?.map((x) => (
-              {
+            const invoiceStatusData = response?.data?.invoiceStatus?.map(
+              (x) => ({
                 statusId: x,
-                statusName: InvoiceStatusNames[x]
-              }
-            ))
-            const invoioceStatusInputItems = mapDataToInputItemsFromAppliedFilter(
-              invoiceStatusData,
-              'statusId',
-              'statusName',
-              ListInputItemOptions.invoiceStatus
-            )?.filter((x: any) => x.value);
+                statusName: InvoiceStatusNames[x],
+              })
+            );
+            const invoioceStatusInputItems =
+              mapDataToInputItemsFromAppliedFilter(
+                invoiceStatusData,
+                'statusId',
+                'statusName',
+                ListInputItemOptions.invoiceStatus
+              )?.filter((x: any) => x.value);
 
             dispatch(
               updateSiftByScreen({
@@ -869,5 +895,7 @@ export const {
   useInvoiceReportFilterMutation,
   useRecentPaymentsReportFilterMutation,
   useSupplyTrackerReportFilterMutation,
-  useOrderDetailsReportFilterMutation
+  useOrderDetailsReportFilterMutation,
+  usePaymentsReportDownloadMutation,
+  useInvoicesReportDownloadMutation,
 } = reportsApi;
