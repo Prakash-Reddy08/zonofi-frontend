@@ -153,8 +153,10 @@ export interface SalesClockInInfo {
   updatedDate: string;
 }
 export interface SalesClockInNOutRes {
-  status: number;
   data: SalesClockInInfo;
+  status: number;
+  message?: string;
+  response?: string;
 }
 
 export interface SalesClockInNOutReq {
@@ -178,9 +180,6 @@ export interface ClockInHistory {
 export interface ClockInHistoryRes {
   totalRecords: number;
   records: ClockInHistory[];
-  message?: string;
-  response?: string;
-  status?: string;
 }
 export interface ClockInHistoryReq {
   sellerWorkspaceId: string;

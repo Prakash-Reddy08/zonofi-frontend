@@ -4,7 +4,7 @@ import { Text } from '../common';
 import moment from 'moment';
 import { Strings } from '../constants';
 import Icon from 'react-native-easy-icon';
-import { getWorkedHours } from '../helpers';
+import { useGetWorkedHours } from '../hooks';
 
 interface AttendanceHistoryCardProps {
   date: string;
@@ -23,7 +23,7 @@ export const AttendanceHistoryCard: React.FC<AttendanceHistoryCardProps> = ({
   index,
   totalItemsCount,
 }) => {
-  const { hours, mins } = getWorkedHours(clockIn, clockOut);
+  const { hours, mins } = useGetWorkedHours(clockIn, clockOut);
 
   return (
     <View

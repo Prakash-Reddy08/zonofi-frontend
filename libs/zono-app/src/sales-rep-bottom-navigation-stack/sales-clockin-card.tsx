@@ -12,8 +12,10 @@ import { Divider } from 'react-native-paper';
 import { SVGS } from '../assets';
 import { Text } from '../common';
 import { Strings, ZONOAPPROUTES } from '../constants';
-import { getWorkedHours } from '../helpers';
-import { useGetCurrentTime, useGetSalesClockIn } from '../hooks';
+import {
+  useGetSalesClockIn,
+  useGetWorkedHours,
+} from '../hooks';
 import { colors, globalStyles } from '../styles';
 
 interface SalesClockInCardProps {
@@ -24,7 +26,6 @@ export const SalesClockInCard: React.FC<SalesClockInCardProps> = ({
   showClockinModal,
 }) => {
   const navigation = useNavigation();
-  const { timer, startTimer } = useGetCurrentTime();
 
   const {
     isClockOut,
@@ -32,10 +33,9 @@ export const SalesClockInCard: React.FC<SalesClockInCardProps> = ({
     clockinTime,
     clockoutTime,
     onSalesClockinNout,
-  } = useGetSalesClockIn({
-    onSuccess: startTimer,
-  });
-
+  } = useGetSalesClockIn({});
+  const { hours, mins } = useGetWorkedHours(clockinTime, clockoutTime);
+  
   const onCardPress = () => {
     // @ts-ignore
     navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
@@ -52,11 +52,11 @@ export const SalesClockInCard: React.FC<SalesClockInCardProps> = ({
   };
 
   const totalWorkedHours = React.useMemo(() => {
-    const { hours, mins } = getWorkedHours(clockinTime, clockoutTime, timer);
     const formattedHours = padStart(hours.toString(), hours === 0 ? 1 : 2, '0');
     const formattedMins = padStart(mins.toString(), mins === 0 ? 1 : 2, '0');
     return `${formattedHours}:${formattedMins}h`;
-  }, [clockinTime, clockoutTime, timer]);
+  }, [hours, mins]);
+
   return (
     <View>
       <Divider style={[globalStyles.divider, globalStyles.mB12]} />

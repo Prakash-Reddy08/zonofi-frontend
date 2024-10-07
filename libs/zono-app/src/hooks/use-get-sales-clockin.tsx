@@ -9,6 +9,7 @@ import {
   useLazyClockInHistoryQuery,
   useSalesClockInNOutMutation,
 } from '@zonofi/seller-rtk-store';
+import { isUndefined } from 'lodash';
 import moment from 'moment';
 import React from 'react';
 interface Params {
@@ -27,7 +28,10 @@ export const useGetSalesClockIn = ({ onSuccess, onError }: Params) => {
     [todayClockinHistory?.clockIn]
   );
   const isClockOut = React.useMemo(
-    () => !!todayClockinHistory?.clockOut,
+    () =>
+      isUndefined(todayClockinHistory?.clockOut)
+        ? true
+        : !!todayClockinHistory?.clockOut,
     [todayClockinHistory?.clockOut]
   );
 
@@ -63,7 +67,7 @@ export const useGetSalesClockIn = ({ onSuccess, onError }: Params) => {
         showToast({
           canDisplay: true,
           responseStatus: 'Success',
-          message: !!salesClockinRes.data?.message
+          message: salesClockinRes.data?.message
             ? salesClockinRes.data?.message
             : `Clocked ${isClockedin ? 'In' : 'Out'} Successfully`,
           type: ErrorVariants.SUCCESS,
