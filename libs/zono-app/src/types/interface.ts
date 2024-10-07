@@ -230,6 +230,12 @@ export interface ThreadDetailsModalRef {
   addmemberModalModalClose: () => void;
 }
 
+export interface SalesHomeModalGroupRef {
+  showTeamInviteModal: () => void;
+  showChannelInviteModal: () => void;
+  showClockinModal: () => void;
+}
+
 export interface RouteDataType {
   channelId: string;
   sellerWorkspaceId: string;

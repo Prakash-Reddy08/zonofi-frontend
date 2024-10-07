@@ -1,39 +1,33 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { DrawerActions } from '@react-navigation/native';
 import {
-  dispatch,
-  getChannelMemberInvite,
-  getSelectedPrincipalAccount,
   getUserData,
-  getWorkspace,
+  getWorkspaceId,
   store,
-  updateUser,
   useAppSelector,
   useGetLoggedInUserType,
+  useLazyClockInHistoryQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   AllCustomersChartCard,
   AsyncStorageKeys,
-  ChannelMemberInviteModal,
   CustomersByOrderValueCard,
   DateRange,
   QuickLinksGroup,
   RevenueMetricsCard,
+  SalesHomeModalGroup,
+  SalesHomeModalGroupRef,
   SalesLeaderBoard,
   SalesMetricsCard,
-  TeamInviteWelcomeModal,
   TopHeader,
   ZONOAPPROUTES,
   ZoAiInsightsCard,
   colors,
-  getFormattedName,
   globalStyles,
   storeDataInAsyncStorage,
   useGetHeaderText,
-  useMemberInvite,
   usePackPressExitApp,
 } from '@zonofi/zono-app';
-import { isEmpty } from 'lodash';
 import moment from 'moment';
 import React, { useEffect } from 'react';
 import { RefreshControl, ScrollView, StatusBar, View } from 'react-native';
@@ -49,31 +43,13 @@ export const SalesRepHomeScreen: React.FC<
 > = ({ navigation, route }) => {
   registerTranslation('en', en);
   const userData = getUserData(store.getState());
-  const userName = getFormattedName(userData?.firstName || '');
-  const workspace = getWorkspace(store.getState());
-  const channelMemberInviteUrl = useAppSelector(getChannelMemberInvite);
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const loggedInUser = useGetLoggedInUserType();
   const [refreshing, setRefreshing] = React.useState(false);
   const { headerText, subHeaderText } = useGetHeaderText();
-
-  const workspaceId = useAppSelector(getWorkspace).id;
-  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const teamInviteWecomeRef = React.useRef<BottomSheetModal>(null);
-  const memberInviteWecomeRef = React.useRef<BottomSheetModal>(null);
-  const sellerWorkspaceId =
-    selectedPrincipal?.principalWorkspaceId || workspaceId;
-  const { acceptInviteResponse, getChannelNameResponse, handleInviteAccept } =
-    useMemberInvite(
-      memberInviteWecomeRef,
-      !isEmpty(channelMemberInviteUrl?.channelId)
-        ? channelMemberInviteUrl?.channelId || ''
-        : '',
-      userData?.inviteId || '',
-      workspaceId,
-      sellerWorkspaceId,
-      true,
-      ''
-    );
+  const salesHomeModalGroupRef = React.useRef<SalesHomeModalGroupRef>(null);
+  const [fetchTodayClockinHistory] = useLazyClockInHistoryQuery();
   const [openDateRange, setOpenDateRange] = React.useState(false);
   const [dateRange, setDateRange] = React.useState<DateRange>({
     startDate: moment().subtract(7, 'days').toString(),
@@ -106,14 +82,8 @@ export const SalesRepHomeScreen: React.FC<
     }, 2000);
   }, []);
 
-  const onOkayPress = () => {
-    dispatch(
-      updateUser({
-        ...userData,
-        newUser: false,
-      })
-    );
-    teamInviteWecomeRef.current?.close();
+  const showClockinModal = () => {
+    salesHomeModalGroupRef.current?.showClockinModal();
   };
 
   useEffect(() => {
@@ -125,6 +95,12 @@ export const SalesRepHomeScreen: React.FC<
   useEffect(() => {
     // hide intro screen
     storeDataInAsyncStorage('true', AsyncStorageKeys.HIDEINTROSCREENS);
+    fetchTodayClockinHistory({
+      teamMemberId: userData?.inviteId || '',
+      sellerWorkspaceId,
+      startDate: moment().format('YYYY-MM-DD'),
+      endDate: moment().format('YYYY-MM-DD'),
+    });
   }, []);
 
   const cards = [
@@ -154,7 +130,11 @@ export const SalesRepHomeScreen: React.FC<
     },
     {
       element: (
-        <SalesMetricsCard dateRange={dateRange} isRefetch={refreshing} />
+        <SalesMetricsCard
+          dateRange={dateRange}
+          isRefetch={refreshing}
+          showClockinModal={showClockinModal}
+        />
       ),
       isVisible: ['sales'],
     },
@@ -244,20 +224,7 @@ export const SalesRepHomeScreen: React.FC<
           }}
         />
       </ScrollView>
-      <TeamInviteWelcomeModal
-        ref={teamInviteWecomeRef}
-        userName={userName}
-        workspaceName={getFormattedName(workspace?.spaceName || '')}
-        onOkayPress={onOkayPress}
-      />
-      <ChannelMemberInviteModal
-        ref={memberInviteWecomeRef}
-        channelName={getChannelNameResponse?.data?.channelName || ''}
-        isLoading={acceptInviteResponse.isLoading}
-        onClose={() => memberInviteWecomeRef.current?.close()}
-        handleInviteAccept={handleInviteAccept}
-      />
-
+      <SalesHomeModalGroup ref={salesHomeModalGroupRef} />
       <DatePickerModal
         locale="en"
         mode="range"

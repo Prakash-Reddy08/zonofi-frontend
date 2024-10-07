@@ -1003,5 +1003,15 @@
   "GO_TO_THREAD": "Go to Thread",
   "PAYMENT_CONFIRM_REQUEST": "Payment Confirmation request sent!",
   "CONFIRM_PAYMENT": "Confirmation of payment",
-  "SENT_SUCCESSFULLY": "has been sent successfully to"
+  "SENT_SUCCESSFULLY": "has been sent successfully to",
+  "CONFIRM_CLOCK_IN": "Confirm Clock In",
+  "CLOCK_IN": "Clock In",
+  "CLOCK_IN_2": "Clock in",
+  "CLOCK_OUT": "Clock Out",
+  "WORK_HOURS": "Work Hours",
+  "ATTENDANCE": "Attendance",
+  "HISTORY": "History",
+  "MISSED_CLOCK_X": "Missed Clock X",
+  "WEEK_OFF": "Week Off",
+  "WORKED": "Worked"
 }
