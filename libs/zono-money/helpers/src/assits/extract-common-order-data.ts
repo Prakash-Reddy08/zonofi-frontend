@@ -1,6 +1,7 @@
 import {
   OrderDetailsResponse,
   OrderLine,
+  POFileDetailsByIdResponse,
   PoOrderDetailsResponse,
 } from '@zonofi/zono-money-store';
 import { isUndefined } from 'lodash';
@@ -214,5 +215,89 @@ export const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
     poNumber,
     userType,
     totalQuantity,
+  };
+};
+
+export const extractDataFromPOForManual = (
+  data: POFileDetailsByIdResponse
+): OrderData => {
+  if (isUndefined(data)) return undefined;
+  const {
+    skuCount,
+    totalWithTax,
+    uploadedDate,
+    lines,
+    importSource,
+    id,
+    status,
+    totalItemsCount,
+  } = data || {};
+  const polines: OrderDataLine[] = lines?.map((line) => {
+    const {
+      product,
+      unitPrice,
+      quantity = 0,
+      linePriceWithTax,
+      orderId,
+      orderLineId,
+      discountedUnitPrice,
+      discountedLinePriceWithTax,
+      taxCategory,
+      linePrice,
+    } = line || {};
+    return {
+      sequence: '',
+      skuCode: product?.sku || '-',
+      title: product?.description || product?.name || '',
+      moq: product?.MOQ || 1,
+      price: Number(unitPrice),
+      newPrice: Number(discountedUnitPrice),
+      quantity,
+      total: Number(linePriceWithTax),
+      orderId,
+      orderLineId,
+      promotionNames: [],
+      newQty: quantity,
+      productVariantId: product?.productVariantId,
+      deleted: false,
+      isEdited: false,
+      uploadedProductName: product?.description,
+      uploadedQty: 0,
+      discountedPrice: Number(discountedUnitPrice),
+      discountedTotal: Number(discountedLinePriceWithTax),
+      promotionIds: [],
+      packSize: product?.packSize,
+      uploadedQuantity: 0,
+      taxCategory,
+      tax: 0,
+      lineDiscount: 0,
+      lineTax: 0,
+      linePrice,
+      adjustedPrice: 0,
+    };
+  });
+
+  return {
+    skuCount: skuCount?.toString(),
+    discount: 0,
+    totalWithTax: Number(totalWithTax),
+    invoiceNumber: '-',
+    invoiceValue: 0,
+    createdDate: uploadedDate,
+    lines: polines,
+    importSource,
+    poFileId: id,
+    status:
+      status === OrderStatusEnum.SUBMITTED_BY_CUSTOMER ? 'Submitted' : status,
+    orderNumber: '',
+    tax: 0,
+    customerId: '',
+    customerName: '',
+    total: 0,
+    notifyToBuyer: false,
+    showPrice: false,
+    poNumber: id,
+    userType: '',
+    totalQuantity: totalItemsCount,
   };
 };

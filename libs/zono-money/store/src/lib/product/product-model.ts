@@ -180,6 +180,7 @@ export interface CatalogListData {
 }
 
 export interface CatalogueOrderSummary {
+  poFileId: string;
   orderId: number;
   skuCount: number;
   totalQuantity: number;
