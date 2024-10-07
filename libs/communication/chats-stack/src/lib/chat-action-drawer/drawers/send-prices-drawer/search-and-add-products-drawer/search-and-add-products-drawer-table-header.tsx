@@ -9,10 +9,13 @@ import {
 } from '@mui/material';
 import { Products } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '../../../../assets';
-import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
+import { CustomSvg, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import * as React from 'react';
 import { Z_SVGS } from '@zonofi/seller-design-system';
-import { useEffect } from 'react';
+import { useEffect,useContext } from 'react';
+import { set } from 'lodash';
+import Icon from 'react-native-easy-icon';
+
 interface Category {
   categoryName: string;
   categoryCode: string;
@@ -43,6 +46,8 @@ const SearchAndProductsDrawerTableHeader = ({
   const [applyFilterArray, setApplyFilterArray] = React.useState<Category[]>(
     []
   );
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
 
   const commonButtonStyle = {
     border: '1px solid #D5DAE3',
@@ -237,7 +242,7 @@ const SearchAndProductsDrawerTableHeader = ({
           )}
         </Popper>
       </div>
-      {applyFilterArray.length > 0 && (
+      {applyFilterArray?.length > 0 && (
         <div
           style={{
             display: 'flex',
@@ -292,15 +297,22 @@ const SearchAndProductsDrawerTableHeader = ({
                 {applyFilterArray.length}
               </div>
               <p style={{ margin: 0 }}>{applyFilterArray[0]?.categoryName}</p>
+              <Icon
+                type="font-awesome"
+                name={filterpopUp ? 'caret-up' : 'caret-down'}
+                color={theme.enableEdit ? '#cfcdcc' : '#9295A5'}
+                size={18}
+              />
               <img
                 src={SHARED_SVGS.CloseIconOutline}
                 alt="price list"
                 onClick={(e) => {
                   e.stopPropagation();
                   setSelectedCategoryCodes([]);
+                  setApplyFilterArray([]);
                   setFilterpopUp(true);
                 }}
-                style={{ cursor: 'pointer', width: 14, height: 14 }}
+                style={{ cursor: 'pointer', width: 13, height: 13 }}
               />
             </div>
 
@@ -318,7 +330,7 @@ const SearchAndProductsDrawerTableHeader = ({
                   boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.1)',
                   padding: 8,
                   border: '1px solid #ccc',
-                  minWidth:'92%'
+                  minWidth: '92%',
                 }}
               >
                 {applyFilterArray?.map((eachCategoryCode) => (
@@ -355,7 +367,7 @@ const SearchAndProductsDrawerTableHeader = ({
                         );
                         handleSearch();
                       }}
-                      style={{ cursor: 'pointer', width: 14, height: 14 }}
+                      style={{ cursor: 'pointer', width: 13, height: 13 }}
                     />
                   </div>
                 ))}

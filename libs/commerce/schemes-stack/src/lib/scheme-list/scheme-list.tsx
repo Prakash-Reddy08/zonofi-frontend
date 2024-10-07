@@ -257,7 +257,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           : '-',
         addToCart: {
           keyboardItemMetaData: { ...keyboardItemMetaData, itemIndex: index },
-          enabled: !moment(item.endsAt).isBefore(moment()),
+          enabled: !moment(item.endsAt).isBefore(moment()) && loggedInUserType === 'distributor',
           id: Number(
             JSON.parse(
               isBuyXGetY
