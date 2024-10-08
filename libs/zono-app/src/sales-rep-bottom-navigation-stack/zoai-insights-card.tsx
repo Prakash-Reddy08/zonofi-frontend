@@ -162,7 +162,7 @@ const ZoAiInsightsSkeletonCard = () => {
       ]}
     >
       <ContentLoader
-        speed={1}
+        speed={0.6}
         width="100%"
         height={150}
         viewBox={`0 0 ${ACTUAL_WIDTH} 200`}

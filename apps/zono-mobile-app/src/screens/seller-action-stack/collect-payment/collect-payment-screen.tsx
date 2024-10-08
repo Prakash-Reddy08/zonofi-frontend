@@ -1,12 +1,18 @@
 import React, { FC, useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import {
+  ErrorVariants,
   ParsedPaymentDetails,
   PaymentEditableData,
+  dispatch,
   getCurrentChannel,
+  getOriginalMode,
   getUserData,
   getWorkspaceId,
+  showToast,
   store,
+  updateOriginalMode,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_WIDTH,
@@ -36,13 +42,13 @@ const paymentModeList = [
   { id: 1, name: Strings.CASH, type: 'CASH' },
   { id: 2, name: Strings.CHEQUE, type: 'CHQ' },
   { id: 3, name: Strings.UPI, type: 'UPI' },
-  { id: 4, name: 'Demand Draft', type: 'DD' },
-  { id: 5, name: 'Bank Transfer', type: 'BNTR' },
-  { id: 6, name: 'Net Banking', type: 'NET_BANKING' },
-  { id: 7, name: 'Credit Card', type: 'CREDIT_CARD' },
-  { id: 8, name: 'Credit Note', type: 'CN' },
-  { id: 9, name: 'Wallet', type: 'WALLET' },
-  { id: 10, name: 'Online', type: 'ONLINE' },
+  { id: 4, name: Strings.DEMAND_DRAFT, type: 'DD' },
+  { id: 5, name: Strings.BANK_TRANSFER, type: 'BNTR' },
+  { id: 6, name: Strings.NET_BANKING, type: 'NET_BANKING' },
+  { id: 7, name: Strings.CREDIT_CARD, type: 'CREDIT_CARD' },
+  { id: 8, name: Strings.CREDIT_NOTE, type: 'CN' },
+  { id: 9, name: Strings.WALLET, type: 'WALLET' },
+  { id: 10, name: Strings.ONLINE, type: 'ONLINE' },
 ];
 
 const getValueOrNA = (value: string) => (value ? value : 'N.A.');
@@ -60,7 +66,6 @@ export const CollectPaymentScreen: FC<
   const { inviteId } = user || {};
   const editPaymentDataModalRef = useRef<BottomSheetModal>(null);
 
-  const [originalMode, setOriginalMode] = useState<string>('');
   const [selectedPaymentMode, setSelectedPaymentMode] = useState<string>('');
   const [uploadedFiles, setUploadedFiles] = useState<UploadFile | null>(null);
   const [parsedData, setParsedData] = useState<PaymentEditableData[]>([]);
@@ -72,12 +77,15 @@ export const CollectPaymentScreen: FC<
   const { onParseFile } = useParseFile(workspaceId);
   const { publishBotMessage } = usePublishMessage();
 
-  const onBackdropPress = () => {
+  const originalMode = useAppSelector(getOriginalMode);
+
+  const backdropPress = () => {
     setSelectedPaymentMode(originalMode);
     editPaymentDataModalRef.current?.close();
   };
 
   const onBackPress = () => {
+    dispatch(updateOriginalMode(''));
     navigation.canGoBack() && navigation.goBack();
   };
 
@@ -97,13 +105,22 @@ export const CollectPaymentScreen: FC<
   };
 
   const onSuccess = (res: any) => {
-    setIsLoading(false);
+    setIsLoading(true);
     setParsedPaymentDetails(res);
     setSelectedPaymentMode(res?.paymentMode);
-    setOriginalMode(res?.paymentMode);
+    dispatch(updateOriginalMode(res?.paymentMode));
   };
+
   const onError = () => {
-    setIsLoading(false);
+    setIsLoading(true);
+    dispatch(
+      showToast({
+        type: ErrorVariants.DANGER,
+        message: Strings.SOMETHING_WENT_WRONG,
+        canDisplay: true,
+        responseStatus: '',
+      })
+    );
   };
 
   const onParseFileSuccess = useCallback(
@@ -149,25 +166,22 @@ export const CollectPaymentScreen: FC<
       validationRules: [valueRequired],
     },
     {
-      label: 'Payment Date',
-      field: 'paymentDate',
+      label: Strings.PAYMENT_DATE,
       value: getValueOrEmptyDate(parsedPaymentDetails?.paymentDate),
       validationRules: [valueRequired],
     },
     {
-      label: 'Amount Paid',
+      label: Strings.AMOUNT_PAID,
       value: getValueOrNA(
         formatToIndianCurrency(String(parsedPaymentDetails?.amountPaid))
       ),
-      field: 'amountPaid',
       keyboardType: InputKeyboardType.PHONE,
       validationRules: [valueRequired],
       prefix: Strings.RUPEE_SIGN,
     },
     {
-      label: 'Currency Code',
+      label: Strings.CURRENCY_CODE,
       value: getValueOrNA(String(parsedPaymentDetails?.currencyCode)),
-      field: 'currencyCode',
       keyboardType: InputKeyboardType.TEXT,
       validationRules: [valueRequired],
     },
@@ -182,36 +196,36 @@ export const CollectPaymentScreen: FC<
           keyboardType: InputKeyboardType.TEXT,
         },
         {
-          label: 'Bank Reference',
+          label: Strings.BANK_REFERNCE,
           value: getValueOrNA(String(parsedPaymentDetails?.bankReference)),
           keyboardType: InputKeyboardType.TEXT,
         },
         {
-          label: 'Reference Transaction Number',
+          label: Strings.REFERENCE_TRANSACTION_NUMBER,
           value: getValueOrNA(String(parsedPaymentDetails?.paymentRefCode)),
           keyboardType: InputKeyboardType.TEXT,
         },
         {
-          label: 'Narration',
+          label: Strings.NARRATION,
           value: getValueOrNA(String(parsedPaymentDetails?.narration)),
           keyboardType: InputKeyboardType.TEXT,
         },
       ],
       CASH: [
         {
-          label: 'Narration',
+          label: Strings.NARRATION,
           value: getValueOrNA(String(parsedPaymentDetails?.narration)),
           keyboardType: InputKeyboardType.TEXT,
         },
       ],
       CHQ: [
         {
-          label: 'Instrument Number',
+          label: Strings.INSTRUMENT_NUMBER,
           value: getValueOrNA(String(parsedPaymentDetails?.bankAccountNumber)),
           keyboardType: InputKeyboardType.TEXT,
         },
         {
-          label: 'Instrument Date',
+          label: Strings.INSTRUMENT_DATE,
           value: getValueOrEmptyDate(parsedPaymentDetails?.instrumentDate),
         },
         {
@@ -220,28 +234,28 @@ export const CollectPaymentScreen: FC<
           keyboardType: InputKeyboardType.TEXT,
         },
         {
-          label: 'Bank Account Number',
+          label: Strings.BANK_ACCOUNT_NUMBER,
           value: getValueOrNA(String(parsedPaymentDetails?.bankAccountNumber)),
           keyboardType: InputKeyboardType.TEXT,
         },
         {
-          label: 'Narration',
+          label: Strings.NARRATION,
           value: getValueOrNA(String(parsedPaymentDetails?.narration)),
           keyboardType: InputKeyboardType.TEXT,
         },
         {
-          label: 'Clearing Date',
+          label: Strings.CLEARING_DATE,
           value: getValueOrEmptyDate(parsedPaymentDetails?.clearingDate),
         },
       ],
       DD: [
         {
-          label: 'Instrument Number',
+          label: Strings.INSTRUMENT_NUMBER,
           value: getValueOrNA(String(parsedPaymentDetails?.bankAccountNumber)),
           keyboardType: InputKeyboardType.TEXT,
         },
         {
-          label: 'Instrument Date',
+          label: Strings.INSTRUMENT_DATE,
           value: getValueOrEmptyDate(parsedPaymentDetails?.instrumentDate),
         },
         {
@@ -250,18 +264,18 @@ export const CollectPaymentScreen: FC<
           keyboardType: InputKeyboardType.TEXT,
         },
         {
-          label: 'Narration',
+          label: Strings.NARRATION,
           value: getValueOrNA(String(parsedPaymentDetails?.narration)),
           keyboardType: InputKeyboardType.TEXT,
         },
         {
-          label: 'Clearing Date',
+          label: Strings.CLEARING_DATE,
           value: getValueOrEmptyDate(parsedPaymentDetails?.clearingDate),
         },
       ],
       BNTR: [
         {
-          label: 'Bank Reference',
+          label: Strings.BANK_REFERNCE,
           value: getValueOrNA(String(parsedPaymentDetails?.bankReference)),
           keyboardType: InputKeyboardType.TEXT,
         },
@@ -271,80 +285,80 @@ export const CollectPaymentScreen: FC<
           keyboardType: InputKeyboardType.TEXT,
         },
         {
-          label: 'Bank Account Number',
+          label: Strings.BANK_ACCOUNT_NUMBER,
           value: getValueOrNA(String(parsedPaymentDetails?.bankAccountNumber)),
           keyboardType: InputKeyboardType.TEXT,
         },
         {
-          label: 'Narration',
+          label: Strings.NARRATION,
           value: getValueOrNA(String(parsedPaymentDetails?.narration)),
           keyboardType: InputKeyboardType.TEXT,
         },
         {
-          label: 'Reference Transaction Number',
+          label: Strings.REFERENCE_TRANSACTION_NUMBER,
           value: getValueOrNA(String(parsedPaymentDetails?.paymentRefCode)),
           keyboardType: InputKeyboardType.TEXT,
         },
       ],
       ONLINE: [
         {
-          label: 'Payment Provider',
+          label: Strings.PAYMENT_PROVIDER,
           value: getValueOrNA(String(parsedPaymentDetails?.bankReference)),
           keyboardType: InputKeyboardType.TEXT,
         },
         {
-          label: 'Payment Reference Code',
+          label: Strings.PAYMENT_REFERENCE_CODE,
           value: getValueOrNA(String(parsedPaymentDetails?.bankReference)),
           keyboardType: InputKeyboardType.TEXT,
         },
         {
-          label: 'Narration',
+          label: Strings.NARRATION,
           value: getValueOrNA(String(parsedPaymentDetails?.narration)),
           keyboardType: InputKeyboardType.TEXT,
         },
         {
-          label: 'Reference Transaction Number',
+          label: Strings.REFERENCE_TRANSACTION_NUMBER,
           value: getValueOrNA(String(parsedPaymentDetails?.paymentRefCode)),
           keyboardType: InputKeyboardType.TEXT,
         },
       ],
       WALLET: [
         {
-          label: 'Payment Provider',
+          label: Strings.PAYMENT_PROVIDER,
           value: getValueOrNA(String(parsedPaymentDetails?.bankReference)),
           keyboardType: InputKeyboardType.TEXT,
         },
         {
-          label: 'Payment Reference Code',
+          label: Strings.PAYMENT_REFERENCE_CODE,
           value: getValueOrNA(String(parsedPaymentDetails?.bankReference)),
           keyboardType: InputKeyboardType.TEXT,
         },
         {
-          label: 'Narration',
+          label: Strings.NARRATION,
           value: getValueOrNA(String(parsedPaymentDetails?.narration)),
           keyboardType: InputKeyboardType.TEXT,
         },
         {
-          label: 'Reference Transaction Number',
+          label: Strings.REFERENCE_TRANSACTION_NUMBER,
           value: getValueOrNA(String(parsedPaymentDetails?.paymentRefCode)),
           keyboardType: InputKeyboardType.TEXT,
         },
       ],
       CN: [
         {
-          label: 'Payment Reference Code',
+          label: Strings.PAYMENT_REFERENCE_CODE,
           value: getValueOrNA(String(parsedPaymentDetails?.bankReference)),
           keyboardType: InputKeyboardType.TEXT,
         },
         {
-          label: 'Narration',
+          label: Strings.NARRATION,
           value: getValueOrNA(String(parsedPaymentDetails?.narration)),
           keyboardType: InputKeyboardType.TEXT,
         },
       ],
       NET_BANKING: [
         {
-          label: 'Bank Reference',
+          label: Strings.BANK_REFERNCE,
           value: getValueOrNA(String(parsedPaymentDetails?.bankReference)),
           keyboardType: InputKeyboardType.TEXT,
         },
@@ -354,54 +368,54 @@ export const CollectPaymentScreen: FC<
           keyboardType: InputKeyboardType.TEXT,
         },
         {
-          label: 'Bank Account Number',
+          label: Strings.BANK_ACCOUNT_NUMBER,
           value: getValueOrNA(String(parsedPaymentDetails?.bankAccountNumber)),
           keyboardType: InputKeyboardType.TEXT,
         },
         {
-          label: 'Narration',
+          label: Strings.NARRATION,
           value: getValueOrNA(String(parsedPaymentDetails?.narration)),
           keyboardType: InputKeyboardType.TEXT,
         },
         {
-          label: 'Reference Transaction Number',
+          label: Strings.REFERENCE_TRANSACTION_NUMBER,
           value: getValueOrNA(String(parsedPaymentDetails?.paymentRefCode)),
           keyboardType: InputKeyboardType.TEXT,
         },
       ],
       CREDIT_CARD: [
         {
-          label: 'Card Number',
+          label: Strings.CARD_NUMBER,
           value: getValueOrNA(String(parsedPaymentDetails?.cardNumber)),
           keyboardType: InputKeyboardType.TEXT,
         },
         {
-          label: 'Card Type',
+          label: Strings.CARD_TYPE,
           value: getValueOrNA(String(parsedPaymentDetails?.cardType)),
           keyboardType: InputKeyboardType.TEXT,
         },
         {
-          label: 'Card Network',
+          label: Strings.CARD_NETWORK,
           value: getValueOrNA(String(parsedPaymentDetails?.cardNetwork)),
           keyboardType: InputKeyboardType.TEXT,
         },
         {
-          label: 'Payment Provider',
+          label: Strings.PAYMENT_PROVIDER,
           value: getValueOrNA(String(parsedPaymentDetails?.bankReference)),
           keyboardType: InputKeyboardType.TEXT,
         },
         {
-          label: 'Payment Reference Code',
+          label: Strings.PAYMENT_REFERENCE_CODE,
           value: getValueOrNA(String(parsedPaymentDetails?.bankReference)),
           keyboardType: InputKeyboardType.TEXT,
         },
         {
-          label: 'Narration',
+          label: Strings.NARRATION,
           value: getValueOrNA(String(parsedPaymentDetails?.narration)),
           keyboardType: InputKeyboardType.TEXT,
         },
         {
-          label: 'Reference Transaction Number',
+          label: Strings.REFERENCE_TRANSACTION_NUMBER,
           value: getValueOrNA(String(parsedPaymentDetails?.paymentRefCode)),
           keyboardType: InputKeyboardType.TEXT,
         },
@@ -495,8 +509,8 @@ export const CollectPaymentScreen: FC<
       </View>
       <EditPaymentDataModal
         ref={editPaymentDataModalRef}
-        onLeftTextPress={onBackdropPress}
-        onBackdropPress={() => {}}
+        onLeftTextPress={backdropPress}
+        onBackdropPress={backdropPress}
         paymentEditableData={parsedData}
         paymentModeList={paymentModeList}
         onSave={handleSave}
