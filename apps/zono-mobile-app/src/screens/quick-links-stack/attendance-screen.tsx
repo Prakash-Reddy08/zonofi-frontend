@@ -35,7 +35,7 @@ export const AttendanceScreen: React.FC<
   const [refreshing, setRefreshing] = React.useState(false);
   const clockinRef = React.useRef<BottomSheetModal>(null);
 
-  const { response } = useGetAttendanceHistory({
+  const { data, isLoading, totalRecords } = useGetAttendanceHistory({
     dateRange,
     isRefetch: refreshing,
   });
@@ -94,20 +94,20 @@ export const AttendanceScreen: React.FC<
         {Strings.HISTORY.toUpperCase()}
       </Text>
       <View style={[globalStyles.flex1, globalStyles.mH16]}>
-        {response.isUninitialized || response.isLoading ? (
+        {isLoading ? (
           <ListShimmerLoader
             height={ACTUAL_HEIGHT * 0.08}
             width={ACTUAL_WIDTH * 0.9}
           />
         ) : (
           <FlashList
-            data={response.data?.records || []}
+            data={data}
             renderItem={({ item, index }) => {
               return (
                 <AttendanceHistoryCard
                   {...item}
                   index={index}
-                  totalItemsCount={response.data?.records?.length || 0}
+                  totalItemsCount={totalRecords}
                 />
               );
             }}

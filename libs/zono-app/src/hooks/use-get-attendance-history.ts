@@ -1,4 +1,5 @@
 import {
+  ClockInHistory,
   getUserData,
   getWorkspaceId,
   useAppSelector,
@@ -15,6 +16,7 @@ interface Params {
 
 export const useGetAttendanceHistory = ({ dateRange, isRefetch }: Params) => {
   const userData = useAppSelector(getUserData);
+  const [data, setData] = React.useState<ClockInHistory[]>([]);
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const [fetchHistory, historyRes] = useLazyClockInHistoryQuery();
 
@@ -27,10 +29,20 @@ export const useGetAttendanceHistory = ({ dateRange, isRefetch }: Params) => {
     });
   };
 
+  React.useEffect(() => {
+    if (historyRes.isSuccess) {
+      const tempData = [...(historyRes.data?.records || [])];
+      tempData.sort((a, b) => moment(b.date).diff(moment(a.date)));
+      setData(tempData);
+    }
+  }, [historyRes]);
+
   React.useEffect(() => getData(), [dateRange]);
   React.useEffect(() => getData(), [isRefetch]);
 
   return {
-    response: historyRes,
+    isLoading: historyRes.isLoading,
+    totalRecords: historyRes.data?.totalRecords || 0,
+    data,
   };
 };
