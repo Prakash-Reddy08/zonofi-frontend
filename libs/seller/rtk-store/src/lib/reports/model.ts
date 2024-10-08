@@ -750,8 +750,36 @@ export interface CustomerReportDownloadRequest {
     order?: string;
   }[];
   filters?: {
-    range: number;
+    range?: number;
   }[];
+}
+
+export interface PaymentsReportDownloadRequest {
+  endDate?: string;
+  startDate?: string;
+  sellerWorkspaceId?: string;
+  orderBy?: {
+    column?: string;
+    order?: string;
+  }[];
+  searchKey?: string;
+  pageNo: number;
+  filters?: any;
+  pageSize?: number;
+}
+
+export interface invoicesReportDownloadRequest {
+  endDate?: string;
+  startDate?: string;
+  sellerWorkspaceId?: string;
+  orderBy?: {
+    column?: string;
+    order?: string;
+  }[];
+  searchKey?: string;
+  pageNo: number;
+  filters?: any;
+  pageSize?: number;
 }
 
 export interface ProductReportDownloadRequest {

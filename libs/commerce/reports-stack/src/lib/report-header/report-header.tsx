@@ -61,7 +61,7 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
             : ''}
         </div>
         <ReportHeaderDateDropdown />
-        {/* <button
+        <button
           className="download-button"
           onClick={() => {
             getFetchDownloadApi();
@@ -77,7 +77,7 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
           >
             {isDownloading ? 'Please Wait...' : 'Download'}
           </span>
-        </button> */}
+        </button>
       </div>
     </div>
   );
