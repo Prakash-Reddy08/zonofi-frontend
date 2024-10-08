@@ -57,6 +57,7 @@ export const RequestPayment: React.FC<RequestPaymentProps> = ({
       id: 'payment',
       destination: 'workspaces',
       path: `workspaces/${workspaceId}`,
+      customerId:customerId 
       
     });
   };

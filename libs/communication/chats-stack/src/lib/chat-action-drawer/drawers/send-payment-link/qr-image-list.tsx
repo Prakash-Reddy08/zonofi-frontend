@@ -190,12 +190,13 @@ export const QrImageList: React.FC<QrImageListProps> = ({
       entityId: deleteFileName.substring(0, deleteFileName.lastIndexOf('.')),
       mimeType: typeRes,
       subType: 'qr_code',
-      isDefault: true,
+      defaultQr: 'true',
       userName: userName,
       ...(loggerType === 'cfa' ? { cfaId: cfaId } : {}),
     };
 
     updateUpload(uploadData);
+    fetchUploadedFiles()
   };
 
   const onUploadFile = async (presignedUrl: string) => {
@@ -265,12 +266,14 @@ export const QrImageList: React.FC<QrImageListProps> = ({
 
   const renderCards = () => {
     let cards = qrCodes.map((item, index) => {
-      const { file, filename, id, type } = item;
+      const { file, filename, id, type, defaultQr, userName } = item;
       return (
         <QrCodeCard
           key={index}
           fileName={filename}
           url={file}
+          defaultQr={defaultQr}
+          userName={userName}
           selected={id === selected?.id}
           onSelect={() => setSelected(item)}
           onDelete={() => {

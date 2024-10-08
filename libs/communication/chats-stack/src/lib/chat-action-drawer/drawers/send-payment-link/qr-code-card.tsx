@@ -12,6 +12,8 @@ interface QrCodeCardProps {
   onSelect: () => void;
   onDelete: () => void;
   onDefault: () => void;
+  userName: string;
+  defaultQr: string;
 }
 
 export const QrCodeCard: React.FC<QrCodeCardProps> = ({
@@ -20,11 +22,13 @@ export const QrCodeCard: React.FC<QrCodeCardProps> = ({
   selected,
   onSelect,
   onDelete,
+  userName,
+  defaultQr,
   onDefault,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const [hover, setHover] = useState(false);
-
+  console.log(defaultQr, 'return  the defaultQr', fileName);
   return (
     <div
       className={`qr-card ${selected ? 'selected' : ''}`}
@@ -32,30 +36,33 @@ export const QrCodeCard: React.FC<QrCodeCardProps> = ({
       style={{ minWidth: 165, minHeight: 250 }}
     >
       {selected && <COMMS_SVGS.TickCircle className="selected-tick" />}
-      <div
-        style={{
-          position: 'absolute',
-          zIndex: 10,
-          marginLeft: 8,
-          marginTop: 8,
-        }}
-      >
-        <span
-          className="comms-font-size-small"
+      
+      {defaultQr!=="false" && (
+        <div
           style={{
-            fontFamily: ' Segoe-UI-SemiBold',
-            fontWeight: '600',
-            borderRadius: 4,
-            padding: '2px 4px',
-            textTransform: 'uppercase',
-            // text-transform: 'uppercase',
-            backgroundColor: ' rgb(250, 196, 183)',
-            color: 'rgb(123, 56, 38)',
+            position: 'absolute',
+            zIndex: 10,
+            marginLeft: 8,
+            marginTop: 8,
           }}
         >
-          Default
-        </span>
-      </div>
+          <span
+            className="comms-font-size-small"
+            style={{
+              fontFamily: ' Segoe-UI-SemiBold',
+              fontWeight: '600',
+              borderRadius: 4,
+              padding: '2px 4px',
+              textTransform: 'uppercase',
+              // text-transform: 'uppercase',
+              backgroundColor: ' rgb(250, 196, 183)',
+              color: 'rgb(123, 56, 38)',
+            }}
+          >
+            Default
+          </span>
+        </div>
+      )}
       <img
         src={url}
         alt={fileName}
@@ -93,7 +100,7 @@ export const QrCodeCard: React.FC<QrCodeCardProps> = ({
                 color: 'rgb(128, 130, 133)',
               }}
             >
-              Uploaded By {}
+              Uploaded By {userName}
             </span>
           </div>
         </div>
