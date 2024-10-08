@@ -18,3 +18,12 @@ export interface ParsedPaymentDetails {
   cardNetwork?: string;
   clearingDate?: string;
 }
+
+export interface PaymentEditableData {
+  label: string;
+  value: string;
+  field?: string;
+  keyboardType?: string;
+  validationRules?: any[];
+  prefix?: string;
+}

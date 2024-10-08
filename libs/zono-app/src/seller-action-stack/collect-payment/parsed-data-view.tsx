@@ -50,7 +50,10 @@ export const ParsedDataView: FC<ParsedDataViewProps> = ({
                   height={ACTUAL_HEIGHT * 0.03}
                   width={ACTUAL_WIDTH * 0.6}
                   visible={false}
-                  shimmerStyle={[globalStyles.mB20, globalStyles.borderRd8]}
+                  shimmerStyle={[
+                    index !== 5 && globalStyles.mB20,
+                    globalStyles.borderRd8,
+                  ]}
                 />
               ))
           : parsedData.map((item, index) => (
@@ -66,7 +69,7 @@ export const ParsedDataView: FC<ParsedDataViewProps> = ({
                 <Text
                   style={[
                     globalStyles.ttHovesMedium16,
-                    globalStyles.mB16,
+                    !loading && globalStyles.mB16,
                     { color: colors['lightTheme'].secondaryBlack },
                   ]}
                 >
@@ -77,7 +80,7 @@ export const ParsedDataView: FC<ParsedDataViewProps> = ({
               </View>
             ))}
 
-        {parsedData?.length > 0 && (
+        {!loading && parsedData?.length > 0 && (
           <DocumentActionsView docActions={docActions} />
         )}
       </View>

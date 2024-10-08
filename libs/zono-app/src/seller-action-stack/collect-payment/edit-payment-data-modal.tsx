@@ -14,22 +14,16 @@ import { ScrollView, TouchableOpacity, View } from 'react-native';
 import { ACTUAL_WIDTH, Strings } from '../../constants';
 import { AnimatedTextInputRef, InputKeyboardType } from '../../types';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { isEmpty } from 'lodash';
+import { PaymentEditableData } from '@zonofi/seller-rtk-store';
+import { isEmpty, isUndefined } from 'lodash';
 import moment from 'moment';
 
 interface EditPaymentDataModalProps {
-  onBackdropPress: () => void;
   onLeftTextPress: () => void;
-  paymentEditableData: {
-    label: string;
-    value: string;
-    field?: string;
-    keyboardType?: string;
-    validationRules?: any[];
-    prefix?: string;
-  }[];
+  paymentEditableData: PaymentEditableData[];
+  onBackdropPress: () => void;
   paymentModeList: { id: number; name: string }[];
-  onSave: (updatedData: { label: string; value: string }[]) => void;
+  onSave: (updatedData: PaymentEditableData[]) => void;
   selectedPaymentMode: string;
   onSelectedPaymentMode: (value: string) => void;
   errors?: Record<string, any>;
@@ -39,10 +33,10 @@ interface EditPaymentDataModalProps {
 export const EditPaymentDataModal = React.forwardRef(
   (props: EditPaymentDataModalProps, ref: Ref<BottomSheetModal>) => {
     const {
-      onBackdropPress,
       onLeftTextPress,
       paymentEditableData,
       paymentModeList,
+      onBackdropPress,
       onSave,
       selectedPaymentMode,
       onSelectedPaymentMode,
@@ -85,12 +79,12 @@ export const EditPaymentDataModal = React.forwardRef(
         if (item.label === Strings.PAYMENT_MODE) {
           return { ...item, value: selectedPaymentMode };
         }
-        if (item.label === Strings.DATE) {
+        if (item.label.includes(Strings.DATE)) {
           return { ...item, value: moment(date).format('DD/MM/YYYY') };
         }
         return item;
       });
-      onSave(updatedData);
+      onSave?.(updatedData);
     };
 
     return (
@@ -108,9 +102,10 @@ export const EditPaymentDataModal = React.forwardRef(
             width: ACTUAL_WIDTH * 0.28,
           },
         ]}
-        onBackdropPress={onBackdropPress}
         topInset={statusBarHeight}
         activeOffsetY={activeOffsetY}
+        onBackdropPress={onBackdropPress}
+        onBackAction={() => {}}
       >
         <BottomSheetView
           style={[
@@ -170,13 +165,15 @@ export const EditPaymentDataModal = React.forwardRef(
                         valueType="type"
                       />
                     );
-                  } else if (item.label.includes('Date')) {
+                  } else if (item.label.includes(Strings.DATE)) {
                     return (
                       <AnimatedDatePicker
                         key={index}
                         title={` ${item.label} `}
                         dateValue={
-                          isEmpty(item.value) ? 'Select Date' : item.value
+                          isUndefined(item?.value) || item?.value === 'N.A.'
+                            ? 'Select Date'
+                            : item.value
                         }
                         onDatePress={() => setVisible(true)}
                         visible={visible}

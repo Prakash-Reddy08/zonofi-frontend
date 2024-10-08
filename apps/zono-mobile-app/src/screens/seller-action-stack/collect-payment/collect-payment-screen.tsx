@@ -2,6 +2,7 @@ import React, { FC, useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import {
   ParsedPaymentDetails,
+  PaymentEditableData,
   getCurrentChannel,
   getUserData,
   getWorkspaceId,
@@ -46,7 +47,7 @@ const paymentModeList = [
 
 const getValueOrNA = (value: string) => (value ? value : 'N.A.');
 const getValueOrEmptyDate = (dateValue: string | null | undefined) =>
-  dateValue ? moment(dateValue).format('DD/MM/YYYY') : '';
+  dateValue ? moment(dateValue).format('DD/MM/YYYY') : 'N.A.';
 
 export const CollectPaymentScreen: FC<
   SellerActionStackNavProps<'CollectPaymentScreen'>
@@ -62,7 +63,7 @@ export const CollectPaymentScreen: FC<
   const [originalMode, setOriginalMode] = useState<string>('');
   const [selectedPaymentMode, setSelectedPaymentMode] = useState<string>('');
   const [uploadedFiles, setUploadedFiles] = useState<UploadFile | null>(null);
-  const [parsedData, setParsedData] = useState<any[]>([]);
+  const [parsedData, setParsedData] = useState<PaymentEditableData[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [parsedPaymentDetails, setParsedPaymentDetails] =
     useState<ParsedPaymentDetails | null>(null);
@@ -131,6 +132,15 @@ export const CollectPaymentScreen: FC<
     ]
   );
 
+  useEffect(() => {
+    const modeSpecificDetails = getModeSpecificDetails(selectedPaymentMode);
+    setParsedData([...commonPaymentDetails, ...modeSpecificDetails]);
+  }, [selectedPaymentMode, parsedPaymentDetails]);
+
+  const onSelectedPaymentMode = (item: string) => {
+    setSelectedPaymentMode(item);
+  };
+
   //common payment details
   const commonPaymentDetails = [
     {
@@ -140,6 +150,7 @@ export const CollectPaymentScreen: FC<
     },
     {
       label: 'Payment Date',
+      field: 'paymentDate',
       value: getValueOrEmptyDate(parsedPaymentDetails?.paymentDate),
       validationRules: [valueRequired],
     },
@@ -400,15 +411,6 @@ export const CollectPaymentScreen: FC<
     return modeSpecificDetails[paymentMode] || [];
   };
 
-  useEffect(() => {
-    const modeSpecificDetails = getModeSpecificDetails(selectedPaymentMode);
-    setParsedData([...commonPaymentDetails, ...modeSpecificDetails]);
-  }, [selectedPaymentMode, parsedPaymentDetails]);
-
-  const onSelectedPaymentMode = (item: string) => {
-    setSelectedPaymentMode(item);
-  };
-
   const documentActions = [
     {
       icon: <SVGS.FirmEdit />,
@@ -436,6 +438,11 @@ export const CollectPaymentScreen: FC<
   ];
 
   const onSendConfirmation = () => {};
+
+  const handleSave = (data: PaymentEditableData[]) => {
+    setParsedData(data);
+    editPaymentDataModalRef.current?.close();
+  };
 
   return (
     <View
@@ -488,11 +495,11 @@ export const CollectPaymentScreen: FC<
       </View>
       <EditPaymentDataModal
         ref={editPaymentDataModalRef}
-        onBackdropPress={onBackdropPress}
         onLeftTextPress={onBackdropPress}
+        onBackdropPress={() => {}}
         paymentEditableData={parsedData}
         paymentModeList={paymentModeList}
-        onSave={() => {}}
+        onSave={handleSave}
         selectedPaymentMode={selectedPaymentMode}
         //@ts-ignore
         onSelectedPaymentMode={onSelectedPaymentMode}
