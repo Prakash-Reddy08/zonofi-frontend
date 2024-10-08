@@ -747,6 +747,7 @@ export interface POFileDetailsByIdResponse {
   freshdeskTicketId: any;
   totalWithTax: number;
   status: string;
+  showPrice: boolean;
   lines: {
     id: number;
     divisionName: string;
