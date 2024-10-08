@@ -7,12 +7,14 @@ import {
   dispatch,
   getCurrentChannel,
   getOriginalMode,
+  getPaymentType,
   getUserData,
   getWorkspaceId,
   showToast,
   store,
-  updateOriginalMode,
+  updateExtraData,
   useAppSelector,
+  useCreatePaymentTransactionMutation,
 } from '@zonofi/seller-rtk-store';
 import { useParseFile, usePublishMessage } from '@zonofi/chats-common';
 import { v4 as uuidv4 } from 'uuid';
@@ -20,6 +22,7 @@ import moment from 'moment';
 import {
   InputKeyboardType,
   Strings,
+  ZONOAPPROUTES,
   formatToIndianCurrency,
   valueRequired,
 } from '@zonofi/zono-app';
@@ -47,11 +50,20 @@ export const useCollectPaymentDetails = (
   contentType: string | null
 ) => {
   const channel = getCurrentChannel(store.getState());
-  const { id: channelId, customerId, channelName } = channel;
+  const {
+    id: channelId,
+    customerId,
+    channelName,
+    sellerWorkspaceId,
+    customerInfo,
+  } = channel;
   const user = getUserData(store.getState());
-  const { inviteId } = user || {};
+  const { id: userId, inviteId } = user || {};
+
+  // References
   const editPaymentDataModalRef = useRef<BottomSheetModal>(null);
 
+  // States
   const [selectedPaymentMode, setSelectedPaymentMode] = useState<string>('');
   const [uploadedFiles, setUploadedFiles] = useState<any | null>(null);
   const [parsedData, setParsedData] = useState<PaymentEditableData[]>([]);
@@ -59,12 +71,20 @@ export const useCollectPaymentDetails = (
   const [parsedPaymentDetails, setParsedPaymentDetails] =
     useState<ParsedPaymentDetails | null>(null);
 
+  // Workspace and hooks
   const workspaceId = getWorkspaceId(store.getState());
   const { onParseFile } = useParseFile(workspaceId);
   const { publishBotMessage } = usePublishMessage();
 
+  // Original mode from the store
   const originalMode = useAppSelector(getOriginalMode);
+  const paymentType = useAppSelector(getPaymentType);
+
+  // Navigation
   const navigation = useNavigation();
+
+  const [createPaymentTransaction, createPaymentTransactionResponse] =
+    useCreatePaymentTransactionMutation();
 
   const backdropPress = () => {
     setSelectedPaymentMode(originalMode);
@@ -72,13 +92,28 @@ export const useCollectPaymentDetails = (
   };
 
   const onBackPress = () => {
-    dispatch(updateOriginalMode(''));
+    dispatch(updateExtraData());
     navigation.canGoBack() && navigation.goBack();
   };
 
   useEffect(() => {
     parseImage();
   }, [fileSource, contentType]);
+
+  useEffect(() => {
+    if (
+      createPaymentTransactionResponse.isSuccess &&
+      createPaymentTransactionResponse.data
+    ) {
+      //@ts-ignore
+      navigation.navigate(ZONOAPPROUTES.PAYMENT_CONFIRMATION_SCREEN, {
+        amount: formatToIndianCurrency(
+          createPaymentTransactionResponse.data.amountPaid
+        ),
+        type: selectedPaymentMode,
+      });
+    }
+  }, [createPaymentTransactionResponse]);
 
   const parseImage = () => {
     if (fileSource && contentType) {
@@ -95,7 +130,12 @@ export const useCollectPaymentDetails = (
     setIsLoading(false);
     setParsedPaymentDetails(res);
     setSelectedPaymentMode(res?.paymentMode);
-    dispatch(updateOriginalMode(res?.paymentMode));
+    dispatch(
+      updateExtraData({
+        originalMode: res?.paymentMode,
+        paymentType: res?.paymentType,
+      })
+    );
   };
 
   const onError = () => {
@@ -412,7 +452,63 @@ export const useCollectPaymentDetails = (
     return modeSpecificDetails[paymentMode] || [];
   };
 
-  const onSendConfirmation = () => {};
+  const onSendConfirmation = () => {
+    const payload = {
+      sellerWorkspaceId: sellerWorkspaceId || workspaceId,
+      buyerWorkspaceId: customerInfo.invitedWorkspaceId,
+      inviteId: customerId,
+      createdBy: userId,
+
+      paymentDate: '',
+      amountPaid: 0,
+      allocatedAmount: 0,
+      currencyCode: '',
+      paymentMode: '',
+      bankReference: '',
+      paymentRefCode: '',
+      bankName: '',
+      bankAccountNumber: '',
+      upiId: '',
+      paymentType: paymentType === 'ONLINE' ? 'ONLN' : 'OFLN',
+    };
+
+    parsedData.forEach((item) => {
+      switch (item.label) {
+        case Strings.PAYMENT_MODE:
+          payload.paymentMode = item.value?.toLowerCase();
+          break;
+        case Strings.PAYMENT_DATE:
+          payload.paymentDate = moment(item.value, 'DD/MM/YYYY').toISOString();
+          break;
+        case Strings.AMOUNT_PAID:
+          payload.amountPaid = parseFloat(item.value);
+          payload.allocatedAmount = parseFloat(item.value);
+          break;
+        case Strings.CURRENCY_CODE:
+          payload.currencyCode = item.value;
+          break;
+        case Strings.UPI_ID:
+          payload.upiId = item.value;
+          break;
+        case Strings.BANK_REFERNCE:
+          payload.bankReference = item.value;
+          break;
+        case Strings.REFERENCE_TRANSACTION_NUMBER:
+          payload.paymentRefCode = item.value;
+          break;
+        case Strings.BANK_NAME:
+          payload.bankName = item.value;
+          break;
+        case Strings.BANK_ACCOUNT_NUMBER:
+          payload.bankAccountNumber = item.value;
+          break;
+        default:
+          break;
+      }
+    });
+
+    createPaymentTransaction(payload);
+  };
 
   const handleSave = (data: PaymentEditableData[]) => {
     setParsedData(data);
@@ -434,5 +530,6 @@ export const useCollectPaymentDetails = (
     parseImage,
     paymentModeList,
     setUploadedFiles,
+    createPaymentTransactionResponse,
   };
 };
