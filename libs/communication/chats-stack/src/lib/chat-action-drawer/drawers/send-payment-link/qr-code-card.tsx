@@ -11,6 +11,7 @@ interface QrCodeCardProps {
   selected: boolean;
   onSelect: () => void;
   onDelete: () => void;
+  onDefault: () => void;
 }
 
 export const QrCodeCard: React.FC<QrCodeCardProps> = ({
@@ -19,6 +20,7 @@ export const QrCodeCard: React.FC<QrCodeCardProps> = ({
   selected,
   onSelect,
   onDelete,
+  onDefault,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const [hover, setHover] = useState(false);
@@ -26,17 +28,56 @@ export const QrCodeCard: React.FC<QrCodeCardProps> = ({
   return (
     <div className={`qr-card ${selected ? 'selected' : ''}`} onClick={onSelect}>
       {selected && <COMMS_SVGS.TickCircle className="selected-tick" />}
-      <img src={url} alt={fileName} className="card-image" />
-      <div className="image-details">
+      {/* <div style={{ position: 'absolute', zIndex: 10 }}>
         <span
+          className="comms-font-size-small"
           style={{
-            ...theme.fontConfig.semiBold,
-            fontSize: 12,
-            color: theme.text.primary,
+            fontFamily: ' Segoe-UI-SemiBold',
+            fontWeight: '600',
+            borderRadius: 4,
+            padding: '2px 4px',
+            backgroundColor: ' rgb(250, 196, 183)',
+            color: 'rgb(123, 56, 38)',
           }}
         >
-          {titleTruncate(fileName, 20)}
+          Uploaded By userName
         </span>
+      </div> */}
+      <img
+        src={url}
+        alt={fileName}
+        className="card-image"
+        style={{ marginTop: 3 }}
+      />
+
+      <div className="image-details">
+        <div style={{display:'column'}}>
+          <span
+            style={{
+              ...theme.fontConfig.semiBold,
+              fontSize: 12,
+              color: theme.text.primary,
+            }}
+          >
+            {titleTruncate(fileName, 20)}
+          </span>
+          <div >
+            <span
+              className="comms-font-size-small"
+              style={{
+                fontFamily: ' Segoe-UI-SemiBold',
+                fontWeight: '600',
+                borderRadius: 4,
+                padding: '2px 4px',
+                backgroundColor: ' rgb(250, 196, 183)',
+                color: 'rgb(123, 56, 38)',
+              }}
+            >
+              Uploaded By userName
+            </span>
+          </div>
+        </div>
+
         <Popup
           trigger={
             <div
@@ -77,6 +118,18 @@ export const QrCodeCard: React.FC<QrCodeCardProps> = ({
                 style={theme.fontConfig.regular}
               >
                 View
+              </span>
+            </div>
+            <div
+              className="menu-item"
+              style={{ textAlign: 'center' }}
+              onClick={onDefault}
+            >
+              <span
+                className="comms-font-size-regular"
+                style={{ ...theme.fontConfig.regular }}
+              >
+                Make default
               </span>
             </div>
             <div className="menu-item" onClick={onDelete}>
