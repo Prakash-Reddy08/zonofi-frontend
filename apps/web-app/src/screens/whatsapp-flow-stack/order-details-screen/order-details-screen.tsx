@@ -60,6 +60,11 @@ export const OrderDetailsScreen: React.FC = () => {
   const [searchKey, setSearchKey] = useState('');
   const [selectedOrderLineId, setSelectedOrderLineId] = useState('');
 
+  const [moqError, setMoqError] = useState({
+    show: false,
+    productVariantId: null,
+  });
+
   const isPoFile = isNaN(Number(orderId));
 
   const getProducts = () => {
@@ -311,6 +316,23 @@ export const OrderDetailsScreen: React.FC = () => {
       if (addMoreProducts) {
         getProducts();
       }
+    } else if (editOrderResponse?.isError) {
+      if (
+        (editOrderResponse?.error as any)?.data?.message?.message ===
+        'Quantity cannot be below the Minimum Order Quantity (MOQ)'
+      ) {
+        setMoqError({
+          show: true,
+          productVariantId: (editOrderResponse?.error as any)?.data?.message
+            ?.body?.lines?.[0]?.productVariantId,
+        });
+        setTimeout(() => {
+          setMoqError({
+            show: false,
+            productVariantId: null,
+          });
+        }, 2000);
+      }
     }
   }, [editOrderResponse, addToCartAPIResponse]);
 
@@ -476,6 +498,7 @@ export const OrderDetailsScreen: React.FC = () => {
         setSelectedOrderLineId={setSelectedOrderLineId}
         onChangeQuantity={onChangeQuantity}
         isEditing={editOrderResponse?.isLoading}
+        moqError={moqError}
       />
       {/* <ToastComponent onDismiss={onDismiss} /> */}
     </>
