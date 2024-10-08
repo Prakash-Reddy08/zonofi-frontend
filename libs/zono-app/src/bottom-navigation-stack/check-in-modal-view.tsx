@@ -43,13 +43,13 @@ interface CheckInModalViewProps {
     };
   }) => void;
   close?: () => void;
-  type: CheckinModalType;
+  type?: CheckinModalType;
 }
 
 export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
   handleContentLayout,
   close,
-  type,
+  type = CheckinModalType.HOME_SCREEN,
 }) => {
   const navigation = useNavigation();
 
