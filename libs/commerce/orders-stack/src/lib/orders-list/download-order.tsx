@@ -16,11 +16,11 @@ export const downloadOrder = async ({
   const baseUrl = getConfigValue('API_ENDPOINT');
 
   fetch(
-    `${baseUrl}order/download/${workspaceId}?orderId=${orderId}&downloadContentType=CSV&customerId=${customerId}`,
+    `${baseUrl}order/download/${workspaceId}?orderId=${orderId}&downloadContentType=PDF&customerId=${customerId}&type=bill`,
     {
       method: 'GET',
       headers: {
-        'Content-Type': 'text/csv',
+        'Content-Type': 'application/pdf',
         Authorization: `Bearer ${accessToken}`,
       },
     }
@@ -35,7 +35,7 @@ export const downloadOrder = async ({
       const blob = new Blob([response], {
         type: '',
       });
-      const filename = `${fileName}.csv`;
+      const filename = `${fileName}.pdf`;
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
