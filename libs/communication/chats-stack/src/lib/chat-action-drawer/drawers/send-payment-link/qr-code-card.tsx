@@ -26,9 +26,20 @@ export const QrCodeCard: React.FC<QrCodeCardProps> = ({
   const [hover, setHover] = useState(false);
 
   return (
-    <div className={`qr-card ${selected ? 'selected' : ''}`} onClick={onSelect}>
+    <div
+      className={`qr-card ${selected ? 'selected' : ''}`}
+      onClick={onSelect}
+      style={{ minWidth: 165, minHeight: 250 }}
+    >
       {selected && <COMMS_SVGS.TickCircle className="selected-tick" />}
-      {/* <div style={{ position: 'absolute', zIndex: 10 }}>
+      <div
+        style={{
+          position: 'absolute',
+          zIndex: 10,
+          marginLeft: 8,
+          marginTop: 8,
+        }}
+      >
         <span
           className="comms-font-size-small"
           style={{
@@ -36,22 +47,24 @@ export const QrCodeCard: React.FC<QrCodeCardProps> = ({
             fontWeight: '600',
             borderRadius: 4,
             padding: '2px 4px',
+            textTransform: 'uppercase',
+            // text-transform: 'uppercase',
             backgroundColor: ' rgb(250, 196, 183)',
             color: 'rgb(123, 56, 38)',
           }}
         >
-          Uploaded By userName
+          Default
         </span>
-      </div> */}
+      </div>
       <img
         src={url}
         alt={fileName}
         className="card-image"
-        style={{ marginTop: 3 }}
+        style={{ marginTop: 3, minHeight: 165, alignItems: 'center' }}
       />
 
       <div className="image-details">
-        <div style={{display:'column'}}>
+        <div style={{ display: 'column' }}>
           <span
             style={{
               ...theme.fontConfig.semiBold,
@@ -61,19 +74,26 @@ export const QrCodeCard: React.FC<QrCodeCardProps> = ({
           >
             {titleTruncate(fileName, 20)}
           </span>
-          <div >
+          <div
+            title="User Name"
+            style={{
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'initial',
+            }}
+          >
             <span
               className="comms-font-size-small"
               style={{
-                fontFamily: ' Segoe-UI-SemiBold',
-                fontWeight: '600',
-                borderRadius: 4,
-                padding: '2px 4px',
-                backgroundColor: ' rgb(250, 196, 183)',
-                color: 'rgb(123, 56, 38)',
+                fontFamily: ' Segoe-UI',
+                fontWeight: '500',
+                // borderRadius: 4,
+                // padding: '2px 4px',
+                // backgroundColor: ' rgb(250, 196, 183)',
+                color: 'rgb(128, 130, 133)',
               }}
             >
-              Uploaded By userName
+              Uploaded By {}
             </span>
           </div>
         </div>
@@ -107,7 +127,7 @@ export const QrCodeCard: React.FC<QrCodeCardProps> = ({
           onOpen={() => setHover(true)}
           onClose={() => setHover(false)}
         >
-          <div className="img-options-menu">
+          <div className="img-options-menu" style={{ width: 130 }}>
             <div
               className="menu-item"
               onClick={() => openFileInNewTab(url, fileName)}
@@ -129,7 +149,7 @@ export const QrCodeCard: React.FC<QrCodeCardProps> = ({
                 className="comms-font-size-regular"
                 style={{ ...theme.fontConfig.regular }}
               >
-                Make default
+                Make as Default
               </span>
             </div>
             <div className="menu-item" onClick={onDelete}>
