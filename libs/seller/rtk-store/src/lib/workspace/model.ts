@@ -175,6 +175,9 @@ export interface UploadWorkspaceDocumentRequest {
   mimeType?: string;
   subType?: string;
   sequenceNo?: string;
+  isDefault?: boolean;
+  cfaId?: string;
+  userName?: string;
 }
 
 export interface DocumentResponse {
@@ -208,6 +211,7 @@ export interface SignedUrlRequest {
   id: string;
   destination: string;
   path: string;
+  customerId?: string;
 }
 
 export interface CreatePrincipalWorkspaceResponse {
