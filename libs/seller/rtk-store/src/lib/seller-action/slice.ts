@@ -6,11 +6,13 @@ import { Location } from '../cfa';
 export interface sellerActionState {
   allSelectedItem: Location[];
   loader: boolean;
+  originalMode: string;
 }
 
 export const initialSellerActionState: sellerActionState = {
   allSelectedItem: [],
   loader: false,
+  originalMode: '',
 };
 
 const SELLER_ACTION_FEATURE_KEY = 'sellerAction';
@@ -40,12 +42,19 @@ export const sellerActionSlice = createSlice({
     updateLoaderState(state, action: PayloadAction<boolean>) {
       state.loader = action.payload;
     },
+    updateOriginalMode(state, action: PayloadAction<string>) {
+      if (!isEmpty(action.payload)) {
+        state.originalMode = action.payload;
+      } else {
+        state.originalMode = '';
+      }
+    },
   },
 });
 
 export const sellerActionReducer = sellerActionSlice.reducer;
 
-export const { updateAllSelectedItem, updateLoaderState } =
+export const { updateAllSelectedItem, updateLoaderState, updateOriginalMode } =
   sellerActionSlice.actions;
 
 const getsellerActionState = (rootState: RootState): sellerActionState =>
@@ -59,4 +68,9 @@ export const getAllSelectedItems = createSelector(
 export const getLoaderState = createSelector(
   getsellerActionState,
   (state) => state.loader
+);
+
+export const getOriginalMode = createSelector(
+  getsellerActionState,
+  (state) => state.originalMode
 );

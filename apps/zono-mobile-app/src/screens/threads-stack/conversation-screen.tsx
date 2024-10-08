@@ -184,6 +184,9 @@ export const ConversationScreen: React.FC<
             screen: ZONOAPPROUTES.SEND_CAMPAIGN_LIST_SCREEN,
           });
           break;
+        case ChatActionType.COLLECT_PAYMENT:
+          ref?.current?.onCollectPayment();
+          break;
         default:
           break;
       }

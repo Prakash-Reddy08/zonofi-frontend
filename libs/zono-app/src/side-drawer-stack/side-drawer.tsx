@@ -32,6 +32,7 @@ import { TouchableOpacity } from 'react-native';
 import { useGetHeaderText } from '../hooks';
 import { titleTruncate } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
+import { InviteUserType } from '../types';
 
 export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
   props
