@@ -77,6 +77,23 @@
   }
 }
 
+.user-activity {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow: scroll;
+}
+
+.clockin-clockout {
+  padding: 12px 16px;
+  background-color: white;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  border-radius: 8px;
+  border: 1px solid #F1F2F4;
+}
+
 .detail-tab {
   display: flex;
   flex-direction: column;

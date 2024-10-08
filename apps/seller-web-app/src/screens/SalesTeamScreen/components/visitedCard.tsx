@@ -1,7 +1,11 @@
-import { border } from '@mui/system';
-import { Z_SVGS } from '@zonofi/seller-design-system';
-import { Avatar, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
+import { Avatar, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { Button } from '@mui/material';
+
+interface VisitedCarsProps {
+  name: string;
+}
+
 export const VisitedCard = () => {
   const { theme } = useContext(ThemeContext);
   return (
@@ -33,7 +37,7 @@ export const VisitedCard = () => {
       </div>
       <div style={{ border: '1px solid #EEEFF2', margin: '0 -16px' }} />
       <div className="visited-card-user-avatar">
-        <img alt="order-add" src={SHARED_SVGS.Order} />
+        <img alt="order-add" src={SHARED_SVGS.OrderPlaced} />
         <div className="visited-card-user-info">
           <span
             style={{
@@ -77,7 +81,7 @@ export const VisitedCard = () => {
       <div className="visited-card-loaction">
         <img
           alt="location"
-          src={SHARED_SVGS.Location}
+          src={SHARED_SVGS.LocationCheckIn}
           height={'24px'}
           width={'24px'}
         />
@@ -101,6 +105,21 @@ export const VisitedCard = () => {
             Civil Hospital, 4-150, near Kondapur, Sri Ram Nagar, Kondapur,
             Telangana 500084. Lat & Lon: 17.4624561, 78.3503435
           </span>
+          <Button
+            style={{
+              ...theme.fontConfig.regular,
+              fontSize: '14px',
+              color: 'white',
+              padding: '4px 12px',
+              maxWidth: 'fit-content',
+              borderRadius: '8px',
+              backgroundColor: '#32A7E8',
+              boxShadow: 'none',
+              textTransform: 'capitalize',
+            }}
+          >
+            Save Location
+          </Button>
         </div>
       </div>
     </div>

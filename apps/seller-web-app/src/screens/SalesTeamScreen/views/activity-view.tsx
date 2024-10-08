@@ -4,12 +4,12 @@ import { useActivityTab } from '../hooks/useActivityTab';
 import { SalesTeamDatePicker } from '../components/sales-team-date-picker';
 import { SVGS } from '@zonofi/seller-components';
 import moment from 'moment';
-import { VisitedCard } from '../components/visitedCard';
+import { TimeLine } from './timeline';
 
 export const ActivityView = () => {
   const { theme } = useContext(ThemeContext);
 
-  const { isSameDate, startDate, endDate, incrementDate, decrementDate } =
+  const { isSameDate, startDate, endDate, activitiydata,incrementDate, decrementDate } =
     useActivityTab();
   return (
     <div className="sales-detail-screen-activity-view">
@@ -63,7 +63,7 @@ export const ActivityView = () => {
           </span>
         </div>
       </div>
-      <VisitedCard />
+      <TimeLine visits={activitiydata.data[0].visits}/>
     </div>
   );
 };

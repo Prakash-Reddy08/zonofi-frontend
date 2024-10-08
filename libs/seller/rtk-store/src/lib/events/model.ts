@@ -76,11 +76,24 @@ export interface MemberInfo {
 }
 
 export interface SenderWorkspace {
-  companyName: any;
+  companyName: string;
   id: string;
   spaceName: string;
-  profilePic: any;
-  userName: any;
+  profilePic: string;
+  userName: string;
+  location: string;
+  address: string;
+  userId: string;
+  createdDate: string;
+  updatedDate: string;
+  updatedBy: string;
+  timeZone: string;
+  defaultCurrencyCode: string;
+  isoLanguageCode: string;
+  isoCountryCode: string;
+  code: string;
+  isSeller: number;
+  isBuyer: number;
 }
 export interface OrderAddInfo {
   inviteId: string;

@@ -7,6 +7,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { useState } from 'react';
+import { activitiydata } from '../dummy-data';
 
 export const useActivityTab = () => {
   const [popup, setPopup] = useState(false);
@@ -45,6 +46,7 @@ export const useActivityTab = () => {
   };
 
   return {
+    activitiydata,
     isSameDate,
     popup,
     startDate,

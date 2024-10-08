@@ -1,4 +1,14 @@
+import {
+  getWorkspace,
+  useAppSelector,
+  useLazyGetTeamMemberDetailQuery,
+} from '@zonofi/seller-rtk-store';
+import { useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
+
 export const useDetails = () => {
+  const workspace = useAppSelector(getWorkspace);
+  const [params] = useSearchParams();
   const roleOption = [
     { name: 'Member', id: '1' },
     { name: 'Admin', id: '2' },
@@ -13,6 +23,16 @@ export const useDetails = () => {
     { name: 'Sales', id: '2' },
     { name: 'Member', id: '3' },
   ];
+
+  const [getTeamMemberDetail, teamMemberDetailsResponse] =
+    useLazyGetTeamMemberDetailQuery();
+
+  useEffect(() => {
+    getTeamMemberDetail({
+      teamMemberId: params?.get('id'),
+      sellerWorkspaceId: workspace.id,
+    });
+  },[]);
 
   return { roleOption, typeOption };
 };

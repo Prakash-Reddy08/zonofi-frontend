@@ -624,7 +624,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                   onPress={() => {
                     setSelectedMember(item);
                     setModal(true);
-                    navigate(`${ALL_ROUTES.SALES_TEAM_SCREEN.path}?id:${item.id}`)
+                    navigate(`${ALL_ROUTES.SALES_TEAM_SCREEN.path}?id=${item.id}`)
                   }}
                 >
                   <Text

@@ -214,12 +214,26 @@ import City from './svgs/city.svg';
 import Pincode from './svgs/pincode.svg';
 import UploadIconBlue from './svgs/upload-icon-blue.svg';
 import DownloadBlue from './svgs/download-blue.svg';
+import ClockIn from './svgs/clock-in.svg';
+import ClockOut from './svgs/clock-out.svg';
+import CheckIn from './svgs/check-in.svg';
+import TimelineLocation from './svgs/timeline-location.svg';
+import TimelineClockInOut from './svgs/timeline-clock-in-out.svg';
+import LocationCheckIn from './svgs/location-checkin.svg';
+import OrderPlaced from './svgs/order-placed.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
 };
 
 export const SHARED_SVGS = {
+  LocationCheckIn: LocationCheckIn,
+  OrderPlaced: OrderPlaced,
+  TimelineClockInOut: TimelineClockInOut,
+  TimelineLocation: TimelineLocation,
+  ClockIn: ClockIn,
+  ClockOut: ClockOut,
+  CheckIn: CheckIn,
   DownloadBlue: DownloadBlue,
   UploadIconBlue: UploadIconBlue,
   Pincode: Pincode,

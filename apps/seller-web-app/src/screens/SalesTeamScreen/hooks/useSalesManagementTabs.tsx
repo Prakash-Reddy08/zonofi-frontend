@@ -5,7 +5,7 @@ import { RolesAndAccess } from '../tabs/roles-and-access';
 
 const tabs = ['Details', 'Activity', 'Roles and Access'];
 export const useSaleManagementTabs = () => {
-  const [selectedTab, setSelectedTab] = useState<string>('Details');
+  const [selectedTab, setSelectedTab] = useState<string>('Activity');
   const getSelectedTabView = () => {
     switch (selectedTab) {
       case 'Roles and Access':
