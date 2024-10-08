@@ -79,6 +79,7 @@ export const WEBROUTES = {
   UPI_PAYMENT_OPTIONS_SCREEN: '/payment-options',
   UPI_QR_CODE_SCREEN: '/scan-qr',
   ORDER: '/order',
+  MANUAL_ORDER: '/manual-order',
   REVIEW_INVOICES: '/review-invoices',
   ORDER_SUCCESSFULL:'/order-successful',
   OPPS:'/Opps',
