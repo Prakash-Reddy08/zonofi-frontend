@@ -27,7 +27,7 @@ type Props = {
   onDecrement: (id: any) => void;
   onConfirm: () => void;
   onDelete: (id: any) => void;
-  handleAddProductFromSearch: (id) => void;
+  handleAddProductFromSearch: (id, moq) => void;
   handleReplaceProductFromSearch: (id) => void;
   setSelectedOrderLineId: (id) => void;
   onChangeQuantity: (id: any, qty: any) => void;
@@ -783,7 +783,8 @@ const OrderEditScreenLayout: React.FC<Props> = ({
                               if (!isProductAlreadyAdded) {
                                 isSearchDrawer &&
                                   handleAddProductFromSearch(
-                                    product?.productVariantId
+                                    product?.productVariantId,
+                                    product?.minOrderQty
                                   );
                                 !isSearchDrawer &&
                                   handleReplaceProductFromSearch(
