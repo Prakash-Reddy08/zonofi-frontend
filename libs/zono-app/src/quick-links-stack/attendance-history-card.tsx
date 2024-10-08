@@ -4,26 +4,27 @@ import { Text } from '../common';
 import moment from 'moment';
 import { Strings } from '../constants';
 import Icon from 'react-native-easy-icon';
+import { useGetWorkedHours } from '../hooks';
 
 interface AttendanceHistoryCardProps {
   date: string;
   index: number;
-  clockin?: string;
-  clockout?: string;
-  workedHours?: string;
+  clockIn?: string;
+  clockOut?: string;
   isWeekOff?: boolean;
   totalItemsCount: number;
 }
 
 export const AttendanceHistoryCard: React.FC<AttendanceHistoryCardProps> = ({
   date,
-  clockin,
-  clockout,
-  workedHours = '0h',
+  clockIn,
+  clockOut,
   isWeekOff = false,
   index,
   totalItemsCount,
 }) => {
+  const { hours, mins } = useGetWorkedHours(clockIn, clockOut);
+
   return (
     <View
       style={[
@@ -59,7 +60,7 @@ export const AttendanceHistoryCard: React.FC<AttendanceHistoryCardProps> = ({
             { color: colors['lightTheme'].primaryTextBlack },
           ]}
         >
-          {workedHours}
+          {`${hours}${Number(mins) > 0 ? `:${mins}h` : 'h'}`}
         </Text>
       </View>
       <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
@@ -76,14 +77,14 @@ export const AttendanceHistoryCard: React.FC<AttendanceHistoryCardProps> = ({
           </Text>
           {isWeekOff && <SubText isWeekOff />}
           {!isWeekOff &&
-            (clockin ? (
-              <SubText isClockin time={clockin} />
+            (clockIn ? (
+              <SubText isclockIn time={clockIn} />
             ) : (
-              <SubText isClockin />
+              <SubText isclockIn />
             ))}
           {!isWeekOff &&
-            !!clockin &&
-            (clockout ? <SubText time={clockout} /> : <SubText />)}
+            !!clockIn &&
+            (clockOut ? <SubText time={clockOut} /> : <SubText />)}
         </View>
         <Text
           style={[
@@ -103,22 +104,22 @@ export const AttendanceHistoryCard: React.FC<AttendanceHistoryCardProps> = ({
 interface SubTextProps {
   time?: string;
   isWeekOff?: boolean;
-  isClockin?: boolean;
+  isclockIn?: boolean;
 }
 
 const SubText: React.FC<SubTextProps> = ({
   time,
   isWeekOff = false,
-  isClockin = false,
+  isclockIn = false,
 }) => {
   return time ? (
     <View style={globalStyles.flexRowAlCenter}>
       <Icon
         type={'feather'}
-        name={isClockin ? 'arrow-up-right' : 'arrow-down-left'}
+        name={isclockIn ? 'arrow-up-right' : 'arrow-down-left'}
         size={16}
         style={{
-          color: isClockin
+          color: isclockIn
             ? colors['lightTheme'].checkGreen
             : colors['lightTheme'].danger,
         }}
@@ -132,7 +133,7 @@ const SubText: React.FC<SubTextProps> = ({
           },
         ]}
       >
-        {time} {` ${isClockin ? Strings.DOT_SEPERATOR_M : ''} `}
+        {time} {` ${isclockIn ? Strings.DOT_SEPERATOR_M : ''} `}
       </Text>
     </View>
   ) : (
@@ -157,7 +158,7 @@ const SubText: React.FC<SubTextProps> = ({
       >
         {isWeekOff
           ? Strings.WEEK_OFF
-          : Strings.MISSED_CLOCK_X.replace('X', isClockin ? 'In' : 'Out')}
+          : Strings.MISSED_CLOCK_X.replace('X', isclockIn ? 'In' : 'Out')}
       </Text>
     </View>
   );
