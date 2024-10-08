@@ -151,7 +151,7 @@ export const AttendanceScreen: React.FC<
         saveLabel="apply"
         label="Select Range"
       />
-      <SalesClockinModal ref={clockinRef} />
+      <SalesClockinModal ref={clockinRef} onSuccess={onRefresh} />
     </View>
   );
 };

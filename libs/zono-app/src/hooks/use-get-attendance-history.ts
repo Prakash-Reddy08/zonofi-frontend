@@ -38,10 +38,17 @@ export const useGetAttendanceHistory = ({ dateRange, isRefetch }: Params) => {
   }, [historyRes]);
 
   React.useEffect(() => getData(), [dateRange]);
-  React.useEffect(() => getData(), [isRefetch]);
+  React.useEffect(() => {
+    if (isRefetch) {
+      getData();
+    }
+  }, [isRefetch]);
 
   return {
-    isLoading: historyRes.isLoading,
+    isLoading:
+      historyRes.isUninitialized ||
+      historyRes.isLoading ||
+      historyRes.isFetching,
     totalRecords: historyRes.data?.totalRecords || 0,
     data,
   };
