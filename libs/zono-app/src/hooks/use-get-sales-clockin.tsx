@@ -9,6 +9,7 @@ import {
   useLazyClockInHistoryQuery,
   useSalesClockInNOutMutation,
 } from '@zonofi/seller-rtk-store';
+import { isUndefined } from 'lodash';
 import moment from 'moment';
 import React from 'react';
 interface Params {
@@ -26,6 +27,14 @@ export const useGetSalesClockIn = ({ onSuccess, onError }: Params) => {
     () => !!todayClockinHistory?.clockIn,
     [todayClockinHistory?.clockIn]
   );
+  const isClockOut = React.useMemo(
+    () =>
+      isUndefined(todayClockinHistory?.clockOut)
+        ? true
+        : !!todayClockinHistory?.clockOut,
+    [todayClockinHistory?.clockOut]
+  );
+
   const onSalesClockinNout = React.useCallback(
     (currentTime: Date) => {
       salesClockin({
@@ -35,13 +44,13 @@ export const useGetSalesClockIn = ({ onSuccess, onError }: Params) => {
         body: {
           teamMemberId: userData?.inviteId,
           date: moment(currentTime).format('YYYY-MM-DD'),
-          ...(isClockin
+          ...(isClockOut
             ? { clockInTime: moment(currentTime).format('HH:mm:ss') }
             : { clockOutTime: moment(currentTime).format('HH:mm:ss') }),
         },
       });
     },
-    [isClockin, sellerWorkspaceId, userData?.inviteId, salesClockin]
+    [isClockOut, sellerWorkspaceId, userData?.inviteId, salesClockin]
   );
 
   React.useEffect(() => {
@@ -58,7 +67,9 @@ export const useGetSalesClockIn = ({ onSuccess, onError }: Params) => {
         showToast({
           canDisplay: true,
           responseStatus: 'Success',
-          message: `Clocked ${isClockedin ? 'In' : 'Out'} Successfully`,
+          message: salesClockinRes.data?.message
+            ? salesClockinRes.data?.message
+            : `Clocked ${isClockedin ? 'In' : 'Out'} Successfully`,
           type: ErrorVariants.SUCCESS,
         })
       );
@@ -81,6 +92,7 @@ export const useGetSalesClockIn = ({ onSuccess, onError }: Params) => {
 
   return {
     isClockin,
+    isClockOut,
     clockinTime: todayClockinHistory?.clockIn,
     clockoutTime: todayClockinHistory?.clockOut,
     salesClockinRes,

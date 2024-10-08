@@ -13,6 +13,8 @@ import {
   useProductPerformanceReportDownloadMutation,
   getEpochRangeWithScreen,
   EpochScreenType,
+  usePaymentsReportDownloadMutation,
+  useInvoicesReportDownloadMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { ReportType } from '../../model';
@@ -64,6 +66,12 @@ export function useReportDownloadHook({
     productPerformanceReportDownloadResponse,
   ] = useProductPerformanceReportDownloadMutation();
 
+  const [paymentsReportDownload, paymentsReportDownloadResponse] =
+    usePaymentsReportDownloadMutation();
+
+  const [invoicesReportDownload, invoicesReportDownloadResponse] =
+    useInvoicesReportDownloadMutation();
+
   const downlaodCsv = (data: string, fileName: string) => {
     const blob = new Blob([data], {
       type: 'text/csv',
@@ -94,30 +102,45 @@ export function useReportDownloadHook({
     document.body.removeChild(link);
   };
 
-  useEffect(() => {
-    if (downloadCfaReportsResponse?.status === 'fulfilled') {
-      downlaodCsv(
-        downloadCfaReportsResponse?.data,
-        `${loggedInUserType === 'principal' ? 'cfa' : 'customer'}_sales_order`
-      );
-    }
-  }, [downloadCfaReportsResponse]);
+  const downloadXLSX = (data: any, name: string) => {
+    const url = window.URL.createObjectURL(new Blob([data]));
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute(
+      'download',
+      `${name}_from_${moment(startDate).format('DD-MM-YYYY')}_to_${moment(
+        endDate
+      ).format('DD-MM-YYYY')}.xlsx`
+    );
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
 
-  useEffect(() => {
-    if (
-      OrderReportDownloadResponse?.data &&
-      OrderReportDownloadResponse?.isSuccess
-    ) {
-      downloadPdf(OrderReportDownloadResponse?.data, 'order_report');
-    }
-  }, [OrderReportDownloadResponse]);
+   useEffect(() => {
+     if (downloadCfaReportsResponse?.status === 'fulfilled') {
+       downlaodCsv(
+         downloadCfaReportsResponse?.data,
+         `${loggedInUserType === 'principal' ? 'cfa' : 'customer'}_sales_order`
+       );
+     }
+   }, [downloadCfaReportsResponse]);
+
+   useEffect(() => {
+     if (
+       OrderReportDownloadResponse?.data &&
+       OrderReportDownloadResponse?.isSuccess
+     ) {
+       downloadXLSX(OrderReportDownloadResponse?.data, 'order_report');
+     }
+   }, [OrderReportDownloadResponse]);
 
   useEffect(() => {
     if (
       SalesLeaderboardReportDownloadResponse?.data &&
       SalesLeaderboardReportDownloadResponse?.isSuccess
     ) {
-      downloadPdf(
+      downloadXLSX(
         SalesLeaderboardReportDownloadResponse?.data,
         'sales_leaderboard_report'
       );
@@ -129,7 +152,7 @@ export function useReportDownloadHook({
       customerPerformanceReportDownloadResponse?.data &&
       customerPerformanceReportDownloadResponse?.isSuccess
     ) {
-      downloadPdf(
+      downloadXLSX(
         customerPerformanceReportDownloadResponse?.data,
         'customer_performance_report'
       );
@@ -141,12 +164,36 @@ export function useReportDownloadHook({
       productPerformanceReportDownloadResponse?.data &&
       productPerformanceReportDownloadResponse?.isSuccess
     ) {
-      downloadPdf(
+      downloadXLSX(
         productPerformanceReportDownloadResponse?.data,
         'product_performance_report'
       );
     }
   }, [productPerformanceReportDownloadResponse]);
+
+  useEffect(() => {
+    if (
+      paymentsReportDownloadResponse?.data &&
+      paymentsReportDownloadResponse?.isSuccess
+    ) {
+      downloadXLSX(
+        paymentsReportDownloadResponse?.data,
+        'recent_payments_report'
+      );
+    }
+  }, [paymentsReportDownloadResponse]);
+
+  useEffect(() => {
+    if (
+      invoicesReportDownloadResponse?.data &&
+      invoicesReportDownloadResponse?.isSuccess
+    ) {
+      downloadXLSX(
+        invoicesReportDownloadResponse?.data,
+        'recent_invoices_report'
+      );
+    }
+  }, [invoicesReportDownloadResponse]);
 
   const getFetchDownloadApi = () => {
     const commomParams = {
@@ -186,6 +233,9 @@ export function useReportDownloadHook({
             },
           ],
           filters: [{ range: pageSize ?? 20 }],
+          pageSize: 20,
+          pageNo: 1,
+          format: 'xlsx',
         });
         break;
       case ReportType.CUSTOMER_PERFORMANCE_REPORT:
@@ -196,8 +246,34 @@ export function useReportDownloadHook({
       case ReportType.PRODUCT_PERFORMANCE_REPORT:
         productPerformanceReportDownload({
           ...commomParams,
+          sortDirection: sortDirection ?? 'DESC',
+          pageNo: 1,
+          pageSize: 20,
+          filters: {},
+          format: 'xlsx',
         });
         break;
+      case ReportType.PAYMENT_REPORT:
+        paymentsReportDownload({
+          ...commomParams,
+          searchKey: '',
+          pageNo: 1,
+          pageSize: pageSize ?? 20,
+          filters: {},
+          orderBy: [],
+        });
+        break;
+      case ReportType.INVOICE_REPORT:
+        invoicesReportDownload({
+          ...commomParams,
+          searchKey: '',
+          pageNo: 1,
+          pageSize: pageSize ?? 20,
+          filters: {},
+          orderBy: [],
+        });
+        break;
+
       default:
         break;
     }
