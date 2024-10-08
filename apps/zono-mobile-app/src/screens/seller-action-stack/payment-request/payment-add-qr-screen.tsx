@@ -362,7 +362,7 @@ export const PaymentAddQRScreen: React.FC<
               </Text>
             )}
 
-            {/* <TouchableOpacity
+            <TouchableOpacity
               activeOpacity={0.7}
               onPress={onDefaultPress}
               style={[globalStyles.flexRowAlCenter, globalStyles.mB20]}
@@ -386,7 +386,7 @@ export const PaymentAddQRScreen: React.FC<
               >
                 {Strings.MARK_AS_DEFAULT_QR}
               </Text>
-            </TouchableOpacity> */}
+            </TouchableOpacity>
             <GradientButton
               onPress={onAddQrPress}
               text={Strings.ADD}

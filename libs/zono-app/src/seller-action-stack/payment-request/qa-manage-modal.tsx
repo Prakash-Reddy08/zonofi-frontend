@@ -42,13 +42,13 @@ export const QRManageSelectionModal = React.forwardRef(
       //   titleColor: colors['lightTheme'].primaryTextBlack,
       //   loading: false,
       // },
-      // {
-      //   leftIcon: <SVGS.TickBlack />,
-      //   title: Strings.MARK_AS_DEFAULT,
-      //   onPress: onDefaultPress,
-      //   titleColor: colors['lightTheme'].primaryTextBlack,
-      //   loading: false,
-      // },
+      {
+        leftIcon: <SVGS.TickBlack />,
+        title: Strings.MARK_AS_DEFAULT,
+        onPress: onDefaultPress,
+        titleColor: colors['lightTheme'].primaryTextBlack,
+        loading: false,
+      },
       {
         leftIcon: <SVGS.RemoveThread />,
         title: Strings.REMOVE_QR,

@@ -126,6 +126,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
       id: 'payment',
       destination: 'workspaces',
       path: `workspaces/${workspaceId}`,
+      // customerId: channel?.customerId,
     });
   };
 
