@@ -19,6 +19,7 @@ import {
   OrderStatusEnum,
   useUpdateQtyOrRemapOrderMutation,
   useUpdateDiscountAndPriceOrderMutation,
+  UpdatedLine,
 } from '@zonofi/seller-rtk-store';
 import { TableSkeleton, ThemeContext, WarningModal } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
@@ -90,7 +91,7 @@ export const ChatActionViewOrderDrawer: React.FC<{
         {
           productVariantId: product?.id,
           poFileLineId: selectedLine?.poFileLineId,
-          quantity: product?.minOrderQty?.toString(),
+          quantity: product?.minOrderQty,
           orderLineId: selectedLine?.orderLineId,
         },
       ],
@@ -117,7 +118,7 @@ export const ChatActionViewOrderDrawer: React.FC<{
         customerId: customerId,
         lines: [
           {
-            quantity: selectedLine?.newQty?.toString(),
+            quantity: selectedLine?.newQty,
             productVariantId: selectedLine?.productVariantId,
           },
         ],
@@ -156,25 +157,49 @@ export const ChatActionViewOrderDrawer: React.FC<{
     isPriceUpdated?: boolean,
     type?: 'price' | 'quantity' | 'discount' | 'remap'
   ) => {
+    let lines: UpdatedLine = {
+      quantity: updatedLine?.newQty,
+      productVariantId: updatedLine?.productVariantId,
+    };
+    if (isPriceUpdated) {
+      lines = {
+        ...lines,
+        unitPrice: updatedLine?.newPrice,
+      };
+    } else {
+      lines = {
+        ...lines,
+        discount: updatedLine?.discount,
+        discountType: updatedLine?.discountType,
+      };
+    }
+    let oldLineData = undefined;
+    if (isPoFile) {
+      oldLineData = fetchPoFileResponse?.data?.lines?.find(
+        (line) => line?.productVariantId === updatedLine?.productVariantId
+      );
+    } else {
+      oldLineData = fetchOrderResponse?.data?.lines?.find(
+        (line) => line?.productVariant?.id === updatedLine?.productVariantId
+      );
+    }
+    if (oldLineData) {
+      let oldVal = oldLineData?.quantity;
+      if (oldVal && oldVal !== updatedLine?.newQty) {
+        lines = {
+          ...lines,
+          ...(oldVal < updatedLine?.newQty
+            ? { operator: 'add' }
+            : { operator: 'minus' }),
+        };
+      }
+    }
     if (type === 'price' || type === 'discount' || type === 'quantity') {
       editOrder({
         workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
         body: {
-          customerId: customerId,
-          lines: [
-            isPriceUpdated
-              ? {
-                  quantity: updatedLine?.newQty?.toString(),
-                  productVariantId: updatedLine?.productVariantId,
-                  unitPrice: updatedLine?.newPrice,
-                }
-              : {
-                  quantity: updatedLine?.newQty?.toString(),
-                  productVariantId: updatedLine?.productVariantId,
-                  discount: updatedLine?.discount,
-                  discountType: updatedLine?.discountType,
-                },
-          ],
+          customerId: customerId || '',
+          lines: [lines],
           orderId: updatedLine?.orderId?.toString(),
         },
       });
@@ -182,21 +207,8 @@ export const ChatActionViewOrderDrawer: React.FC<{
       replaceOrderLine({
         workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
         body: {
-          customerId: customerId,
-          lines: [
-            isPriceUpdated
-              ? {
-                  quantity: updatedLine?.newQty?.toString(),
-                  productVariantId: updatedLine?.productVariantId,
-                  unitPrice: updatedLine?.newPrice,
-                }
-              : {
-                  quantity: updatedLine?.newQty?.toString(),
-                  productVariantId: updatedLine?.productVariantId,
-                  discount: updatedLine?.discount,
-                  discountType: updatedLine?.discountType,
-                },
-          ],
+          customerId: customerId || '',
+          lines: [lines],
           orderId: updatedLine?.orderId?.toString(),
         },
       });
@@ -223,10 +235,10 @@ export const ChatActionViewOrderDrawer: React.FC<{
     editOrder({
       workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
       body: {
-        customerId: customerId,
+        customerId: customerId || '',
         lines: [
           {
-            quantity: '0',
+            quantity: 0,
             productVariantId: selectedLine?.productVariantId,
             poFileLineId: selectedLine?.poFileLineId,
           },
@@ -438,30 +450,30 @@ export const ChatActionViewOrderDrawer: React.FC<{
     'sales_order_write',
   ]);
 
-   const isUserAllowedToUpdatePrice = useGetIsUserPermitted([
-     'sales_order_price_edit',
-   ]);
+  const isUserAllowedToUpdatePrice = useGetIsUserPermitted([
+    'sales_order_price_edit',
+  ]);
 
-   const allowEdit = useMemo(() => {
-     if (
-       ['distributor', 'sales'].includes(loggedInUser) &&
-       data?.status === OrderStatusEnum.ADDING_ITEMS
-     ) {
-       return isUserAllowedToUpdatePrice;
-     }
-     if (
-       !['distributor', 'sales'].includes(loggedInUser) &&
-       [OrderStatusEnum.ADDING_ITEMS, 'Submitted'].includes(data?.status)
-     ) {
-       return isUserAllowedToUpdatePrice;
-     }
-     return false;
-   }, [
-     loggedInUser,
-     data?.status,
-     isCustomerPermittedToCreateOrder,
-     isCFAPermittedToCreateOrder,
-   ]);
+  const allowEdit = useMemo(() => {
+    if (
+      ['distributor', 'sales'].includes(loggedInUser) &&
+      data?.status === OrderStatusEnum.ADDING_ITEMS
+    ) {
+      return isUserAllowedToUpdatePrice;
+    }
+    if (
+      !['distributor', 'sales'].includes(loggedInUser) &&
+      [OrderStatusEnum.ADDING_ITEMS, 'Submitted'].includes(data?.status)
+    ) {
+      return isUserAllowedToUpdatePrice;
+    }
+    return false;
+  }, [
+    loggedInUser,
+    data?.status,
+    isCustomerPermittedToCreateOrder,
+    isCFAPermittedToCreateOrder,
+  ]);
 
   const isLoading = useMemo(() => {
     return fetchOrderResponse?.isLoading || fetchPoFileResponse?.isLoading;
