@@ -108,12 +108,32 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
       !fetchPaymentQRListResponse.isFetching &&
       fetchPaymentQRListResponse.isSuccess
     ) {
-      const dataWithSelected = fetchPaymentQRListResponse.data.map(
-        (item, index) => ({
-          ...item,
-          selected: item.defaultQr === 'true' ? true : index === 0,
-        })
-      );
+      let isDefaultSelected = false;
+      const sortedData = [...fetchPaymentQRListResponse.data].sort((a, b) => {
+        return b.defaultQr === 'true' ? 1 : -1;
+      });
+
+      const dataWithSelected = sortedData.map((item) => {
+        if (item.defaultQr === 'true') {
+          isDefaultSelected = true;
+          return {
+            ...item, 
+            selected: true,
+          };
+        }
+        return {
+          ...item, 
+          selected: false,
+        };
+      });
+
+      if (!isDefaultSelected && dataWithSelected.length > 0) {
+        dataWithSelected[0] = {
+          ...dataWithSelected[0], 
+          selected: true,
+        };
+      }
+
       setQRcodeData(dataWithSelected);
     }
   }, [
