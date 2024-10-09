@@ -205,7 +205,7 @@ export interface ProductsByQuantitySoldRequest {
 
 export interface ProductsByQuantitySoldResponse {
   data: ProductsByQuantitySoldResponseData[];
-  totalSKUs: number;
+  totalSkus: number;
   totalOrders: number;
   totalQuantitySold: number;
   totalCategories: number;
@@ -669,6 +669,9 @@ export interface SalesLeaderboardReportDownloadRequest {
     column?: string;
     order?: string;
   }[];
+  pageNo: number;
+  pageSize: number;
+  format: string;
   filters: {
     range: number;
   }[];
@@ -750,8 +753,36 @@ export interface CustomerReportDownloadRequest {
     order?: string;
   }[];
   filters?: {
-    range: number;
+    range?: number;
   }[];
+}
+
+export interface PaymentsReportDownloadRequest {
+  endDate?: string;
+  startDate?: string;
+  sellerWorkspaceId?: string;
+  orderBy?: {
+    column?: string;
+    order?: string;
+  }[];
+  searchKey?: string;
+  pageNo: number;
+  filters?: any;
+  pageSize?: number;
+}
+
+export interface invoicesReportDownloadRequest {
+  endDate?: string;
+  startDate?: string;
+  sellerWorkspaceId?: string;
+  orderBy?: {
+    column?: string;
+    order?: string;
+  }[];
+  searchKey?: string;
+  pageNo: number;
+  filters?: any;
+  pageSize?: number;
 }
 
 export interface ProductReportDownloadRequest {
@@ -762,9 +793,11 @@ export interface ProductReportDownloadRequest {
     column?: string;
     order?: string;
   }[];
-  filters?: {
-    range?: number;
-  }[];
+  filters?: any;
+  format: string;
+  sortDirection: string;
+  pageNo: number;
+  pageSize: number;
 }
 
 export interface ProductPerformanceReportFilterRequest {

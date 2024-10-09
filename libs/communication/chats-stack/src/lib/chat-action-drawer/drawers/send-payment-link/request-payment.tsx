@@ -8,6 +8,7 @@ import {
   useAppSelector,
   useLazyGetSignedUrlListQuery,
   getCurrentChannel,
+  getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 
@@ -36,6 +37,8 @@ export const RequestPayment: React.FC<RequestPaymentProps> = ({
   const [fetch, response] = useLazyGetSignedUrlListQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
 
+  const { customerId } = channel || {};
+
   const onBlur = (val: string) => {
     if (!isNaN(Number(val))) {
       setValue(val);
@@ -54,6 +57,8 @@ export const RequestPayment: React.FC<RequestPaymentProps> = ({
       id: 'payment',
       destination: 'workspaces',
       path: `workspaces/${workspaceId}`,
+      customerId:customerId 
+      
     });
   };
 

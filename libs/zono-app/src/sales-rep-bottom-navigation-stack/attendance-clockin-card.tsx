@@ -10,40 +10,39 @@ import {
 import { Text } from '../common';
 import { Strings } from '../constants';
 import { colors, globalStyles } from '../styles';
-import { useGetCurrentTime, useGetSalesClockIn } from '../hooks';
+import { useGetSalesClockIn, useGetWorkedHours } from '../hooks';
 import React from 'react';
-import { getWorkedHours } from '../helpers';
 
 interface AttendanceClockInCardProps {
   showClockinModal: () => void;
+  onSuccess?: () => void;
 }
 
 export const AttendanceClockInCard: React.FC<AttendanceClockInCardProps> = ({
   showClockinModal,
+  onSuccess,
 }) => {
-  const { timer, startTimer } = useGetCurrentTime();
   const {
-    isClockin,
+    isClockOut,
     clockinTime,
     clockoutTime,
     isLoading,
     onSalesClockinNout,
   } = useGetSalesClockIn({
-    onSuccess: startTimer,
+    onSuccess: () => onSuccess?.(),
   });
-
+  const { hours, mins } = useGetWorkedHours(clockinTime, clockoutTime);
   const onClockInNOut = () => {
-    if (isClockin) {
-      onSalesClockinNout(new Date());
-    } else {
+    if (isClockOut) {
       showClockinModal();
+    } else {
+      onSalesClockinNout(new Date());
     }
   };
 
   const totalWorkedHours = React.useMemo(() => {
-    const { hours, mins } = getWorkedHours(clockinTime, clockoutTime, timer);
     return `${hours}h, ${mins}m`;
-  }, [timer, clockinTime, clockoutTime]);
+  }, [hours, mins]);
 
   const section = [
     {
@@ -142,7 +141,7 @@ export const AttendanceClockInCard: React.FC<AttendanceClockInCardProps> = ({
                   },
                 ]}
               >
-                {isClockin ? Strings.CLOCK_OUT : Strings.CLOCK_IN}
+                {isClockOut ? Strings.CLOCK_IN : Strings.CLOCK_OUT}
               </Text>
             )}
           </TouchableOpacity>

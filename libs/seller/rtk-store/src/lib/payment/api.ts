@@ -29,6 +29,8 @@ import {
   PaymentPreferencesResponse,
   AmountCollectedBySalesManRes,
   AmountCollectedBySalesManReq,
+  CreatePaymentTransactionResponse,
+  CreatePaymentTransactionRequest,
 } from './model';
 import { Api } from '../api/root-api';
 import _ from 'lodash';
@@ -320,6 +322,18 @@ export const paymentApi = Api.injectEndpoints({
         };
       },
     }),
+    createPaymentTransaction: builder.mutation<
+      CreatePaymentTransactionResponse,
+      CreatePaymentTransactionRequest
+    >({
+      query(arg) {
+        return {
+          url: `invoiceservice/payment-transactions`,
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
   }),
 });
 
@@ -351,4 +365,5 @@ export const {
   useLazyGetPaymentPreferencesQuery,
   useUpdatePaymentPreferencesMutation,
   useLazyGetAmountCollectedBySalesManQuery,
+  useCreatePaymentTransactionMutation,
 } = paymentApi;

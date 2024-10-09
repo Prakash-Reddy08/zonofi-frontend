@@ -38,6 +38,7 @@ export const useCatalogueScreen = () => {
   });
   const [listData, setListData] = useState<CatalogListData[]>([]);
   const [orderSummary, setOrderSummary] = useState<CatalogueOrderSummary>({
+    poFileId: undefined,
     orderId: undefined,
     skuCount: undefined,
     totalQuantity: undefined,
@@ -48,6 +49,10 @@ export const useCatalogueScreen = () => {
   const [selectedCategories, setSelectedCategories] = useState<
     CategoryFilterItem[]
   >([]);
+  const [moqError, setMoqError] = useState({
+    show: false,
+    productVariantId: null,
+  });
 
   const [getCampaignDetails, getCampaignDetailsResponse] =
     useLazyGetCampaignDetailsQuery();
@@ -120,12 +125,30 @@ export const useCatalogueScreen = () => {
     addToCartAPI({
       sellerWorkspaceId: workspaceId,
       customerId,
+      source: 'manual',
       lines: [
         {
           productVariantId: item?.productVariantId,
           quantity: item?.minOrderQty,
+          operator: 'add',
         },
       ],
+    });
+  };
+
+  const onDelete = (lineInOrder: LineInOrder) => {
+    editOrder({
+      workspaceId: workspaceId,
+      body: {
+        customerId,
+        lines: [
+          {
+            quantity: '0',
+            productVariantId: lineInOrder?.productVariantId,
+          },
+        ],
+        orderId: lineInOrder?.orderId?.toString(),
+      },
     });
   };
 
@@ -150,7 +173,7 @@ export const useCatalogueScreen = () => {
     if (campaignId) from = 'campaign';
     if (pricelistId) from = 'price-list';
     navigate(
-      `${WEBROUTES.ORDER}/${orderSummary?.orderId?.toString()}?from=${from}`
+      `${WEBROUTES.ORDER}/${orderSummary?.poFileId?.toString()}?from=${from}`
     );
   };
 
@@ -194,16 +217,11 @@ export const useCatalogueScreen = () => {
         return false;
       }
     }
-    if (
-      isPriceList ||
-      (campaignId &&
-        getCampaignDetailsResponse?.isSuccess &&
-        getCampaignDetailsResponse?.data?.data?.type === 'ORDER')
-    ) {
+    if (isPriceList) {
       return true;
     }
     return false;
-  }, [listData, isPriceList, campaignId, getCampaignDetailsResponse]);
+  }, [listData, isPriceList]);
 
   useEffect(() => {
     if (isPriceList && pricelistId) {
@@ -273,8 +291,31 @@ export const useCatalogueScreen = () => {
           includeSummary: false,
         },
       });
+    } else if (editOrderResponse?.isError) {
+      if (
+        (editOrderResponse?.error as any)?.data?.message?.message ===
+        'Quantity cannot be below the Minimum Order Quantity (MOQ)'
+      ) {
+        setMoqError({
+          show: true,
+          productVariantId: (editOrderResponse?.error as any)?.data?.message
+            ?.body?.lines?.[0]?.productVariantId,
+        });
+        setTimeout(() => {
+          setMoqError({
+            show: false,
+            productVariantId: null,
+          });
+        }, 2000);
+      }
     }
-  }, [addToCartAPIResponse, editOrderResponse]);
+  }, [
+    addToCartAPIResponse,
+    editOrderResponse,
+    editOrderResponse?.isLoading,
+    editOrderResponse?.isSuccess,
+    editOrderResponse?.isError,
+  ]);
 
   useEffect(() => {
     if (getCampaignDetailsResponse?.isSuccess) {
@@ -321,6 +362,7 @@ export const useCatalogueScreen = () => {
       )?.[0];
       if (manualOrder && manualOrder?.lines?.length !== 0) {
         setOrderSummary({
+          poFileId: manualOrder?.id,
           orderId: manualOrder?.lines?.[0]?.orderId,
           skuCount: manualOrder?.skuCount,
           totalQuantity: manualOrder?.totalItemsCount,
@@ -450,6 +492,8 @@ export const useCatalogueScreen = () => {
     }
   }, [pricelistDetailsAPIResponse]);
 
+  console.log('moqError: ', moqError);
+
   return {
     pageNo,
     btnDisabled,
@@ -466,6 +510,7 @@ export const useCatalogueScreen = () => {
     onIncrement,
     onDecrement,
     onAddToCart,
+    onDelete,
     onClickCategory,
     getCampaignDetailsResponse,
     addToCartAPIResponse,
@@ -476,5 +521,6 @@ export const useCatalogueScreen = () => {
     pricelistDetailsAPIResponse,
     buttonText,
     showPrice,
+    moqError,
   };
 };
