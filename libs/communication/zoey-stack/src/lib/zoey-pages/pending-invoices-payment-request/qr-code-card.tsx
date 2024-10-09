@@ -1,5 +1,5 @@
 import { titleTruncate } from '@zonofi/common';
-import { COMMS_SVGS } from '../../../assets';
+import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import { ThemeContext, colors, openFileInNewTab } from '@zonofi/shared';
 import React, { useState } from 'react';
 import Icon from 'react-native-easy-icon';
@@ -36,8 +36,8 @@ export const QrCodeCard: React.FC<QrCodeCardProps> = ({
       style={{ minWidth: 165, minHeight: 250 }}
     >
       {selected && <COMMS_SVGS.TickCircle className="selected-tick" />}
-      
-      {defaultQr!=="false" && (
+
+      {defaultQr !== 'false' && (
         <div
           style={{
             position: 'absolute',
