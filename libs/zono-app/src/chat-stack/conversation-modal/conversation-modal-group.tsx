@@ -31,6 +31,7 @@ import { ImageZoomModal } from './image-zoom-modal';
 import { CreateOrderModal } from '../../seller-action-stack';
 import { InvoiceDownloadModal } from '../../quick-links-stack';
 import { CheckInModal } from '../../bottom-navigation-stack';
+import { useCheckLocation } from '../../hooks';
 
 interface ConversationModalGroupProps {
   envelope: MessageEnvelope;
@@ -59,6 +60,9 @@ export const ConversationModalGroup = forwardRef(
     };
     const { channelId, sellerWorkspaceId, customerId } =
       useGetCurrentChannelData();
+    const { checkLocationPermission } = useCheckLocation({
+      onSuccess: () => checkinModalRef.current?.present(),
+    });
 
     const onUploadInvoiceNavigate = (file: {
       uri: string;
@@ -173,7 +177,7 @@ export const ConversationModalGroup = forwardRef(
         setSelectedImage(url);
         setIsOpenImageModal(true);
       },
-      onCheckin: () => checkinModalRef.current?.present(),
+      onCheckin: checkLocationPermission,
     }));
 
     const MODAL_CONTENT: Partial<
@@ -272,7 +276,10 @@ export const ConversationModalGroup = forwardRef(
             },
           ]}
         />
-        <CheckInModal ref={checkinModalRef} type={CheckinModalType.HOME_SCREEN} />
+        <CheckInModal
+          ref={checkinModalRef}
+          type={CheckinModalType.HOME_SCREEN}
+        />
       </React.Fragment>
     );
   }

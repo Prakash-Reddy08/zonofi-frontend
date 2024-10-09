@@ -29,9 +29,9 @@ export const CheckInModal = forwardRef(
         snapPoints={animatedSnapPoints}
         handleHeight={animatedHandleHeight}
         contentHeight={animatedContentHeight}
-        onBackdropPress={() => {
-          ref.current.close();
-        }}
+        enablePanDownToClose={false}
+        enableContentPanningGesture={false}
+        enableOverDrag={false}
       >
         <CheckInModalView
           type={props.type}

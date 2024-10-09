@@ -1,35 +1,34 @@
 import { BottomSheetView } from '@gorhom/bottom-sheet';
-import React from 'react';
-import { colors, globalStyles } from '../styles';
-import { Alert, Linking, Platform, TouchableOpacity, View } from 'react-native';
-import PagerView from 'react-native-pager-view';
-import { SVGS } from '../assets';
-import { ACTUAL_HEIGHT, Strings, ZONOAPPROUTES } from '../constants';
-import { GradientButton, Text } from '../common';
+import { useNavigation } from '@react-navigation/native';
 import {
   CheckinCustomer,
+  CheckinLocation,
   dispatch,
   getCheckinCustomer,
+  getCheckinLocation,
   getUserData,
   getWorkspaceId,
   updateVisitedCustomers,
   useAppSelector,
   useRecordVisitMutation,
 } from '@zonofi/seller-rtk-store';
-import {
-  check,
-  openSettings,
-  PERMISSIONS,
-  request,
-  RESULTS,
-} from 'react-native-permissions';
-import Geolocation from '@react-native-community/geolocation';
-import moment from 'moment';
-import Icon from 'react-native-easy-icon';
 import { camelCase, startCase } from 'lodash';
-import { useNavigation } from '@react-navigation/native';
+import moment from 'moment';
+import React from 'react';
+import { Linking, StyleSheet, TouchableOpacity, View } from 'react-native';
+import Icon from 'react-native-easy-icon';
+import MapView, { MapPressEvent, Marker } from 'react-native-maps';
+import PagerView from 'react-native-pager-view';
+import { SVGS } from '../assets';
+import { GradientButton, Text } from '../common';
+import {
+  ACTUAL_HEIGHT,
+  ACTUAL_WIDTH,
+  Strings,
+  ZONOAPPROUTES,
+} from '../constants';
+import { colors, globalStyles } from '../styles';
 import { CheckinModalType } from '../types';
-
 interface CheckInModalViewProps {
   handleContentLayout: ({
     nativeEvent: {
@@ -58,131 +57,18 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
   const pagerViewRef = React.useRef<PagerView>();
   const userDetails = useAppSelector(getUserData);
   const checkinCustomer = useAppSelector(getCheckinCustomer);
+  const checkinLocation = useAppSelector(getCheckinLocation);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [isLoading, setIsLoading] = React.useState(false);
 
-  const showAlert = () => {
-    Alert.alert(
-      Strings.X_PERMISSION.replace('X', 'Location'),
-      Strings.LOCATION_OPEN_SETTINGS,
-      [
-        {
-          text: Strings.OPEN_SETTINGS,
-          style: 'cancel',
-          onPress: () => {
-            openSettings().catch(() => {});
-          },
-        },
-
-        {
-          text: Strings.OK,
-          onPress: () => {
-            close?.();
-          },
-        },
-      ],
-      { cancelable: false }
-    );
-  };
-
-  const requestLocationPermission = () => {
-    request(
-      Platform.OS === 'android'
-        ? PERMISSIONS['ANDROID'].ACCESS_FINE_LOCATION
-        : PERMISSIONS['IOS'].LOCATION_WHEN_IN_USE
-    ).then((result) => {
-      switch (result) {
-        case RESULTS.GRANTED:
-          onGrantedLocationPermissionPostCheckin();
-          break;
-        case RESULTS.LIMITED:
-          onGrantedLocationPermissionPostCheckin();
-          break;
-        case RESULTS.BLOCKED:
-          showAlert();
-          break;
-        default:
-          close?.();
-          break;
-      }
+  const onCheckin = (lat: number, lng: number) => {
+    post({
+      teamMemberId: userDetails.inviteId,
+      customerId: checkinCustomer.id,
+      lat: lat?.toString(),
+      lng: lng?.toString(),
+      visitedDateTime: moment().toISOString(),
+      workspaceId,
     });
-  };
-  const getLatLngAndRecordCheckIn = async () => {
-    setIsLoading(true);
-    const result = await check(
-      Platform.OS === 'android'
-        ? PERMISSIONS['ANDROID'].ACCESS_FINE_LOCATION
-        : PERMISSIONS['IOS'].LOCATION_WHEN_IN_USE
-    );
-    switch (result) {
-      case RESULTS.UNAVAILABLE:
-        Alert.alert('Feature is unavailable');
-        close?.();
-        break;
-      case RESULTS.DENIED:
-        requestLocationPermission();
-        break;
-      case RESULTS.LIMITED:
-        onGrantedLocationPermissionPostCheckin();
-
-        break;
-      case RESULTS.GRANTED:
-        onGrantedLocationPermissionPostCheckin();
-
-        break;
-      case RESULTS.BLOCKED:
-        showAlert();
-        break;
-    }
-  };
-
-  const onGrantedLocationPermissionPostCheckin = () => {
-    Geolocation.getCurrentPosition(
-      (position) => {
-        post({
-          teamMemberId: userDetails.inviteId,
-          customerId: checkinCustomer.id,
-          lat: position.coords.latitude.toString(),
-          lng: position.coords.longitude.toString(),
-          visitedDateTime: moment().toISOString(),
-          workspaceId,
-        });
-      },
-      (error) => {
-        if (error.code === 3) {
-          // Timeout error, handle accordingly
-          Alert.alert(Strings.LOCATION_REQUEST_TIMOUT_MESSAGE);
-        } else {
-          // Handle other errors
-          // For example, inform the user that there was an issue retrieving the location
-          Alert.alert(
-            Strings.ERROR,
-            Strings.LOCATION_ERROR_MESSAGE,
-            [
-              {
-                text: Strings.OPEN_SETTINGS,
-                onPress: () => {
-                  openSettings();
-                },
-              },
-              {},
-              {
-                text: Strings.CANCEL,
-                onPress: () => {},
-              },
-            ],
-            { cancelable: false }
-          );
-        }
-        setIsLoading(false); // Update loading state
-      },
-      {
-        enableHighAccuracy: false,
-        timeout: 15000,
-        // maximumAge: 10000,
-        showLocationDialog: true,
-      }
-    );
   };
 
   React.useEffect(() => {
@@ -218,12 +104,14 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
         initialPage={0}
         scrollEnabled={false}
         style={[{ width: '100%', height: ACTUAL_HEIGHT * 0.6 }]}
+        useNext
       >
         <RequestCheckInView
           key={1}
-          getLatLngAndRecordCheckIn={getLatLngAndRecordCheckIn}
+          onCheckin={onCheckin}
           checkinCustomer={checkinCustomer}
-          isLoading={response?.isLoading || isLoading}
+          isLoading={response?.isLoading}
+          checkinLocation={checkinLocation}
           close={close}
         />
         <SuccessfullCheckinView
@@ -236,6 +124,7 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
             close?.();
             type === CheckinModalType.CUTOMER_SCREEN &&
               navigation.navigate(
+                // @ts-ignore
                 ZONOAPPROUTES.SALES_REP_PRINCIPAL_DETAILS_SCREEN
               );
           }}
@@ -247,6 +136,7 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
             close?.();
             type === CheckinModalType.CUTOMER_SCREEN &&
               navigation.navigate(
+                // @ts-ignore
                 ZONOAPPROUTES.SALES_REP_PRINCIPAL_DETAILS_SCREEN
               );
           }}
@@ -270,21 +160,49 @@ function formatDateTime(visitedDateTime) {
 }
 
 interface RequestCheckInViewProps {
-  getLatLngAndRecordCheckIn: () => Promise<void>;
+  onCheckin: (lat: number, lng: number) => void;
   checkinCustomer: CheckinCustomer;
+  checkinLocation: CheckinLocation;
   isLoading?: boolean;
   close?: () => void;
 }
 
 const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
-  getLatLngAndRecordCheckIn,
+  onCheckin,
   checkinCustomer,
+  checkinLocation,
   isLoading,
   close,
 }) => {
+  // Initial state with a default location
+  const [location, setLocation] = React.useState({
+    latitude: checkinLocation?.lat,
+    longitude: checkinLocation?.lng,
+    latitudeDelta: 0.0922,
+    longitudeDelta: 0.0421,
+  });
+
+  // Function to handle map clicks
+  const handleMapPress = (event: MapPressEvent) => {
+    const { latitude, longitude } = event.nativeEvent.coordinate;
+    setLocation({
+      ...location,
+      latitude,
+      longitude,
+    });
+  };
   const isAddressPresent =
     !!checkinCustomer?.physicalAddress?.address1 ||
     !!checkinCustomer?.physicalAddress?.address2;
+
+  React.useEffect(() => {
+    setLocation((prev) => ({
+      ...prev,
+      latitude: checkinLocation?.lat,
+      longitude: checkinLocation?.lng,
+    }));
+  }, [checkinLocation]);
+
   return (
     <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.flex1]}>
       <View
@@ -301,7 +219,27 @@ const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
           {Strings.CHECKIN}
         </Text>
       </View>
-      <SVGS.CheckIn />
+      <View style={styles.container}>
+        <MapView
+          style={styles.map}
+          // onPress={handleMapPress} // Capture map click
+          initialRegion={location}
+          showsUserLocation={true}
+          // onRegionChangeComplete={(region) => setLocation(region)}
+        >
+          <Marker
+            coordinate={{
+              latitude: location.latitude,
+              longitude: location.longitude,
+            }}
+            // draggable={true} // Enable dragging for the marker
+            // onDragEnd={handleMapPress} // Capture new location on drag end
+            // title="My Marker"
+            // description="This is a description"
+          />
+        </MapView>
+      </View>
+
       <Text
         style={[
           globalStyles.ttHovesRegular16,
@@ -344,7 +282,9 @@ const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
         </View>
       )}
       <GradientButton
-        onPress={getLatLngAndRecordCheckIn}
+        onPress={() => {
+          onCheckin(location.latitude, location.longitude);
+        }}
         containerStyle={[
           globalStyles.alignItemsCenter,
           globalStyles.borderRd6,
@@ -370,6 +310,18 @@ const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  container: {
+    height: ACTUAL_HEIGHT * 0.28,
+    width: ACTUAL_WIDTH * 0.9,
+    ...globalStyles.borderRd16,
+  },
+  map: {
+    ...StyleSheet.absoluteFillObject,
+    ...globalStyles.borderRd16,
+  },
+});
 
 interface SuccessfullCheckinViewProps {
   visitedDateTime: string;
