@@ -8,6 +8,7 @@ import {
   styled,
 } from '@mui/material';
 import { grey } from '@mui/material/colors';
+import { getFormattedAmount } from '@zonofi/common';
 import { ThemeContext } from '@zonofi/shared';
 import { SVGS } from '@zonofi/zono-money-design-system';
 import { OrderData } from '@zonofi/zono-money-helpers';
@@ -290,6 +291,31 @@ const OrderEditScreenLayout: React.FC<Props> = ({
                   >
                     {lineItem?.title || '-'}
                   </h4>
+                  {orderData?.showPrice && (
+                    <div
+                      style={{ display: 'flex', gap: 5, alignItems: 'center' }}
+                    >
+                      <span
+                        className=""
+                        style={{
+                          color: '#8590a2',
+                          ...theme.fontConfig.condensedSemiBold,
+                          fontSize: 13,
+                        }}
+                      >
+                        Price:
+                      </span>
+                      <span
+                        style={{
+                          color: '#091E42',
+                          ...theme.fontConfig.condensedSemiBold,
+                          fontSize: 14,
+                        }}
+                      >
+                        {getFormattedAmount(lineItem?.price)}
+                      </span>
+                    </div>
+                  )}
                   {lineItem?.promotionIds?.length !== 0 && (
                     <div style={{ display: 'flex' }}>
                       <div
