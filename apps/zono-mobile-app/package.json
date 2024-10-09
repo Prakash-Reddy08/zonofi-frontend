@@ -98,6 +98,7 @@
     "dompurify": "*",
     "html-react-parser": "*",
     "react-native-share": "*",
-    "react-native-background-timer": "*"
+    "react-native-background-timer": "*",
+    "react-native-maps": "*"
   }
 }
