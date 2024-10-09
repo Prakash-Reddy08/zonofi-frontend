@@ -38,7 +38,7 @@ const firmList = [
   { key: 'third', title: Strings.CFA_DIVISION },
 ];
 
-export const useCustomerFirmDetails = () => {
+export const useCustomerFirmDetails = (inviteId?: string) => {
   const isUserAllowedToEditCustomer = useGetIsUserPermitted(['customer_write']);
   const channel = getCurrentChannel(store.getState());
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -80,7 +80,7 @@ export const useCustomerFirmDetails = () => {
   const getCustomerDetailsApi = () => {
     getCustomerDetails({
       workspaceId: workspaceId,
-      inviteId: String(customerId) ?? String(getSellerCustomer?.inviteId),
+      inviteId: isEmpty(inviteId) ? String(customerId) : inviteId,
       includeInactive: true,
       includeCFA: true,
     })
