@@ -207,7 +207,7 @@ export const OrderDetailsScreen: React.FC = () => {
 
   const onSave = (updatedLineData: {
     orderId: string;
-    qty: string;
+    qty: number;
     productVariantId: number;
     price?: number;
     orderLineId?: number;
@@ -215,6 +215,9 @@ export const OrderDetailsScreen: React.FC = () => {
     discount?: number;
     discountType?: DiscountType;
   }) => {
+    const oldLineData = response?.data?.lines?.find(
+      (line) => line?.productVariant?.id === updatedLineData?.productVariantId
+    );
     setEditingLineId(updatedLineData?.productVariantId);
     let lines: UpdatedLine = {
       quantity: updatedLineData?.qty,
@@ -225,9 +228,17 @@ export const OrderDetailsScreen: React.FC = () => {
     };
     if (updatedLineData?.price) {
       lines = {
-        quantity: updatedLineData?.qty,
-        productVariantId: updatedLineData?.productVariantId,
+        ...lines,
         ...{ unitPrice: updatedLineData?.price },
+      };
+    }
+    if (oldLineData) {
+      let oldVal = oldLineData?.quantity;
+      lines = {
+        ...lines,
+        ...(oldVal < updatedLineData?.qty
+          ? { operator: 'add' }
+          : { operator: 'minus' }),
       };
     }
     let body = {
@@ -255,7 +266,7 @@ export const OrderDetailsScreen: React.FC = () => {
         customerId: response?.data?.customerId,
         lines: [
           {
-            quantity: '0',
+            quantity: 0,
             productVariantId:
               deletingLine?.productVariantId ||
               deletingLine?.productVariant?.id,
@@ -397,7 +408,7 @@ export const OrderDetailsScreen: React.FC = () => {
     BeforeConfirmedOrderStatuses.includes(
       orderDetailsSummary?.status as OrderStatusEnum
     );
-  
+
   const isUserPermittedToEditPrice = useGetIsUserPermitted([
     'sales_order_price_edit',
   ]);
@@ -1370,7 +1381,7 @@ export const OrderDetailsScreen: React.FC = () => {
               lines: [
                 {
                   productVariantId: filteredData[0]?.productVariant?.id,
-                  quantity: filteredData[0]?.quantity?.toString(),
+                  quantity: filteredData[0]?.quantity,
                 },
               ],
               discount: payload.discount,
@@ -1529,7 +1540,7 @@ export const OrderDetailsScreen: React.FC = () => {
           if (actionType === 'updateLine') {
             onSave({
               orderId: '',
-              qty: updatedLineData?.newQty?.toString(),
+              qty: updatedLineData?.newQty,
               productVariantId: updatedLineData?.productVariantId,
               orderLineId: updatedLineData?.orderLineId,
             });

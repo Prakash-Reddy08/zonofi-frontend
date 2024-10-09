@@ -43,7 +43,7 @@ export interface PoOrderDetailsListProps {
   modeOfOrder?: string;
   onSave: (updatedLine: {
     orderId?: string;
-    qty: string;
+    qty: number;
     productVariantId: number;
     price?: number;
     orderLineId?: number;
@@ -269,8 +269,6 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
 
       const isLineDiscountApplied = Number(item?.lineDiscount?.discount) > 0;
 
-      console.log(item?.status, 'PO ORDER DETAILS LIST STATUS');
-
       return {
         sequence:
           loggedInUserType === 'distributor' ||
@@ -332,7 +330,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
               setReplacingLine(item);
 
               onSave({
-                qty: item?.quantity?.toString() || '0',
+                qty: item?.quantity || 0,
                 productVariantId: item?.productVariantId || 0,
                 orderId: item?.orderId?.toString() || '',
                 // orderLineId: item?.orderLineId,
@@ -367,7 +365,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
               initialVal={Number(item?.quantity) || 0}
               onChange={(index, val) => {
                 onSave({
-                  qty: val?.toString(),
+                  qty: val,
                   productVariantId: item?.productVariantId || 0,
                   orderId: item?.orderId?.toString() || '',
                   orderLineId: item?.orderLineId,
@@ -418,7 +416,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
                 initialVal={Number(item?.discountedUnitPrice) || 0}
                 onChange={(index, val) => {
                   onSave({
-                    qty: item?.quantity?.toString() || '0',
+                    qty: item?.quantity || 0,
                     productVariantId: item?.productVariantId || 0,
                     price: val,
                     orderId: item?.orderId?.toString() || '',
@@ -502,7 +500,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
                   ) => {
                     setReplacingLine(item);
                     onSave({
-                      qty: updatedLineData?.minOrderQty?.toString() || '0',
+                      qty: updatedLineData?.minOrderQty || 0,
                       productVariantId: updatedLineData?.productVariantId || 0,
                       orderId: item?.orderId?.toString() || '',
                       orderLineId: item?.orderLineId,
