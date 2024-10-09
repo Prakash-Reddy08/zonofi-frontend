@@ -27,6 +27,7 @@ import {
   valueRequired,
 } from '@zonofi/zono-app';
 import { useNavigation } from '@react-navigation/native';
+import { isEmpty, isUndefined } from 'lodash';
 
 const paymentModeList = [
   { id: 1, name: Strings.CASH, type: 'CASH' },
@@ -41,9 +42,15 @@ const paymentModeList = [
   { id: 10, name: Strings.ONLINE, type: 'ONLINE' },
 ];
 
-const getValueOrNA = (value: string) => (value ? value : 'N.A.');
-const getValueOrEmptyDate = (dateValue: string | null | undefined) =>
-  dateValue ? moment(dateValue).format('DD/MM/YYYY') : 'N.A.';
+const includedPaymentModes = ['CASH', 'CHQ', 'DD', 'cash', 'chq', 'dd'];
+
+const getValueOrNA = (value: string) =>
+  !isEmpty(value) || !isUndefined(value) ? value : 'N.A.';
+
+const getValueOrEmptyDate = (dateValue: string | undefined) =>
+  !isEmpty(dateValue) || !isUndefined(dateValue)
+    ? moment(dateValue).format('DD/MM/YYYY')
+    : 'N.A.';
 
 export const useCollectPaymentDetails = (
   fileSource: string | null,
@@ -128,14 +135,16 @@ export const useCollectPaymentDetails = (
 
   const onSuccess = (res: any) => {
     setIsLoading(false);
-    setParsedPaymentDetails(res);
-    setSelectedPaymentMode(res?.paymentMode);
-    dispatch(
-      updateExtraData({
-        originalMode: res?.paymentMode,
-        paymentType: res?.paymentType,
-      })
-    );
+    if (!isEmpty(res) && !isUndefined(res)) {
+      setParsedPaymentDetails(res);
+      setSelectedPaymentMode(res?.paymentMode);
+      dispatch(
+        updateExtraData({
+          originalMode: res?.paymentMode ?? '',
+          paymentType: res?.paymentType ?? '',
+        })
+      );
+    }
   };
 
   const onError = () => {
@@ -343,11 +352,10 @@ export const useCollectPaymentDetails = (
 
     return modeSpecificDetails[paymentMode] || [];
   };
-
   const onSendConfirmation = () => {
     const payload = {
       sellerWorkspaceId: sellerWorkspaceId || workspaceId,
-      buyerWorkspaceId: customerInfo.invitedWorkspaceId,
+      buyerWorkspaceId: customerInfo?.invitedWorkspaceId,
       inviteId: customerId,
       createdBy: userId,
 
@@ -411,7 +419,10 @@ export const useCollectPaymentDetails = (
     if (!payload.amountPaid) {
       errors.push(Strings.AMOUNT_PAID + ' is required');
     }
-    if (!payload.paymentRefCode) {
+    if (
+      includedPaymentModes.includes(payload.paymentMode) &&
+      (isEmpty(payload.paymentRefCode) || payload.paymentRefCode === 'N.A.')
+    ) {
       errors.push(Strings.REFERENCE_TRANSACTION_NUMBER + ' is required');
     }
 

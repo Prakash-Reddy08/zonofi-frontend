@@ -278,8 +278,10 @@ import IconCash from './icons-cash.svg';
 import ArrowRightXS from './arrow-right_xs.svg';
 import ClockIn from './clock_in.svg';
 import ClockBlack from './clock_black.svg';
+import MoneyBag from './money-bag.svg';
 
 export const SVGS = {
+  MoneyBag: MoneyBag,
   IconCash: IconCash,
   IconProduct: IconProduct,
   IconRupee: IconRupee,
