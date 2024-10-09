@@ -5,15 +5,7 @@ parameters:
     default: 'azure-pipeline'
     values:
       - 'dev'
-      - 'main'
       - 'azure-pipeline'
-
-trigger:
-  branches:
-    include:
-      - dev
-      - main
-      - azure-pipeline
 
 pool:
   vmImage: 'macos-latest'
