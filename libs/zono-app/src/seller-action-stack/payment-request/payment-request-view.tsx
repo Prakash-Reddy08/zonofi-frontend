@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import {
   Invoice,
+  SignedUrlResponse,
   TrackEventType,
   dispatch,
   getCurrentChannel,
@@ -110,8 +111,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
       const dataWithSelected = fetchPaymentQRListResponse.data.map(
         (item, index) => ({
           ...item,
-          selected: index === 0,
-          id: index + 1,
+          selected: item.defaultQr === 'true' ? true : index === 0,
         })
       );
       setQRcodeData(dataWithSelected);
@@ -126,7 +126,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
       id: 'payment',
       destination: 'workspaces',
       path: `workspaces/${workspaceId}`,
-      // customerId: channel?.customerId,
+      customerId: channel?.customerId,
     });
   };
 
@@ -245,7 +245,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
     }
   }, [deleteQrFileResponse]);
 
-  const handleSelect = (selectedItem: any) => {
+  const handleSelect = (selectedItem: SignedUrlResponse) => {
     const updatedQRcodeData = QRcodeData.map((item, idx) => ({
       ...item,
       selected: item.id === selectedItem.id,

@@ -12,10 +12,11 @@ import { QRImageViewSkeleton } from './qr-image-view-skeleton';
 import { Text } from '../../common';
 import { colors, globalStyles } from '../../styles';
 import { Strings } from '../../constants';
+import { SignedUrlResponse } from '@zonofi/seller-rtk-store';
 
 interface QRCodeListProps {
   QRcodeData: any[];
-  handleSelect: (index: number) => void;
+  handleSelect: (item: SignedUrlResponse) => void;
   onAddNewQRPress?: () => void;
   onManagePress?: (item: any) => void;
   screen?: string;
