@@ -77,8 +77,8 @@ export const useCollectPaymentDetails = (
   const { publishBotMessage } = usePublishMessage();
 
   // Original mode from the store
-  const originalMode = useAppSelector(getOriginalMode);
-  const paymentType = useAppSelector(getPaymentType);
+  const originalMode = useAppSelector(getOriginalMode) ?? '';
+  const paymentType = useAppSelector(getPaymentType) ?? '';
 
   // Navigation
   const navigation = useNavigation();
@@ -473,39 +473,67 @@ export const useCollectPaymentDetails = (
     };
 
     parsedData.forEach((item) => {
+      const value = item.value === 'N.A.' ? '' : item.value;
+
       switch (item.label) {
         case Strings.PAYMENT_MODE:
-          payload.paymentMode = item.value?.toLowerCase();
+          payload.paymentMode = value?.toLowerCase();
           break;
         case Strings.PAYMENT_DATE:
-          payload.paymentDate = moment(item.value, 'DD/MM/YYYY').toISOString();
+          payload.paymentDate = value
+            ? moment(value, 'DD/MM/YYYY').toISOString()
+            : '';
           break;
         case Strings.AMOUNT_PAID:
-          payload.amountPaid = parseFloat(item.value);
-          payload.allocatedAmount = parseFloat(item.value);
+          payload.amountPaid = parseFloat(value) || 0;
+          payload.allocatedAmount = parseFloat(value) || 0;
           break;
         case Strings.CURRENCY_CODE:
-          payload.currencyCode = item.value;
+          payload.currencyCode = value;
           break;
         case Strings.UPI_ID:
-          payload.upiId = item.value;
+          payload.upiId = value;
           break;
         case Strings.BANK_REFERNCE:
-          payload.bankReference = item.value;
+          payload.bankReference = value;
           break;
         case Strings.REFERENCE_TRANSACTION_NUMBER:
-          payload.paymentRefCode = item.value;
+          payload.paymentRefCode = value;
           break;
         case Strings.BANK_NAME:
-          payload.bankName = item.value;
+          payload.bankName = value;
           break;
         case Strings.BANK_ACCOUNT_NUMBER:
-          payload.bankAccountNumber = item.value;
+          payload.bankAccountNumber = value;
           break;
         default:
           break;
       }
     });
+
+    // Validation before API call
+    const errors = [];
+    if (!payload.paymentDate) {
+      errors.push(Strings.PAYMENT_DATE + ' is required');
+    }
+    if (!payload.amountPaid) {
+      errors.push(Strings.AMOUNT_PAID + ' is required');
+    }
+    if (!payload.paymentRefCode) {
+      errors.push(Strings.REFERENCE_TRANSACTION_NUMBER + ' is required');
+    }
+
+    if (errors.length > 0) {
+      dispatch(
+        showToast({
+          type: ErrorVariants.DANGER,
+          message: errors.join('\n'),
+          canDisplay: true,
+          responseStatus: 'error',
+        })
+      );
+      return;
+    }
 
     createPaymentTransaction(payload);
   };
