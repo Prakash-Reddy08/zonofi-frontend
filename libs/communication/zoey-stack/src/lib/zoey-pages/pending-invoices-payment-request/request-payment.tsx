@@ -19,7 +19,7 @@ interface RequestPaymentProps {
   amount?: number;
   selected: ImageSelection;
   setSelected: (vl: ImageSelection) => void;
-  setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>;
+  setToastMsg?: React.Dispatch<React.SetStateAction<TostMsg>>;
 }
 
 export const RequestPayment: React.FC<RequestPaymentProps> = ({
