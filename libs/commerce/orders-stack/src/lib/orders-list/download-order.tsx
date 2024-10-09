@@ -6,17 +6,19 @@ export const downloadOrder = async ({
   orderId,
   fileName,
   customerId,
+  type,
 }: {
   workspaceId: string;
   orderId: string;
   fileName: string;
   customerId: string;
+  type?:string;
 }) => {
   const accessToken = getToken(store.getState());
   const baseUrl = getConfigValue('API_ENDPOINT');
 
   fetch(
-    `${baseUrl}order/download/${workspaceId}?orderId=${orderId}&downloadContentType=PDF&customerId=${customerId}&type=bill`,
+    `${baseUrl}order/download/${workspaceId}?orderId=${orderId}&downloadContentType=PDF&customerId=${customerId}&type=${type}`,
     {
       method: 'GET',
       headers: {
