@@ -82,6 +82,9 @@ import ChatAvatarPayment from './chat-avatar-payment.svg';
 import MsgFailed from './msg-failed.svg';
 import Unsubscribe from './unsubscribe-msg.svg';
 
+import { ReactComponent as InfoGreyWeb } from './info-grey.svg';
+import InfoGrey from './info-grey.svg';
+
 export const ChatSVGS = {
   MarketInfoIcon,
   BackIcon,
@@ -137,4 +140,5 @@ export const ChatSVGS = {
   ChatAvatarPayment,
   MsgFailed,
   Unsubscribe,
+  MessageInfo: isWeb() ? InfoGreyWeb : InfoGrey,
 };
