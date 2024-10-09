@@ -215,6 +215,67 @@ export const useCollectPaymentDetails = (
   ];
 
   const getModeSpecificDetails = (paymentMode: string) => {
+    const commonModesFields = {
+      bankReference: {
+        label: Strings.BANK_REFERNCE,
+        value: getValueOrNA(String(parsedPaymentDetails?.bankReference)),
+        keyboardType: InputKeyboardType.TEXT,
+      },
+      paymentRefCode: {
+        label: Strings.REFERENCE_TRANSACTION_NUMBER,
+        value: getValueOrNA(String(parsedPaymentDetails?.paymentRefCode)),
+        keyboardType: InputKeyboardType.TEXT,
+      },
+      narration: {
+        label: Strings.NARRATION,
+        value: getValueOrNA(String(parsedPaymentDetails?.narration)),
+        keyboardType: InputKeyboardType.TEXT,
+      },
+      bankName: {
+        label: Strings.BANK_NAME,
+        value: getValueOrNA(String(parsedPaymentDetails?.bankName)),
+        keyboardType: InputKeyboardType.TEXT,
+      },
+      instrumentNumber: {
+        label: Strings.INSTRUMENT_NUMBER,
+        value: getValueOrNA(String(parsedPaymentDetails?.bankAccountNumber)),
+        keyboardType: InputKeyboardType.TEXT,
+      },
+      instrumentDate: {
+        label: Strings.INSTRUMENT_DATE,
+        value: getValueOrEmptyDate(parsedPaymentDetails?.instrumentDate),
+      },
+      clearingDate: {
+        label: Strings.CLEARING_DATE,
+        value: getValueOrEmptyDate(parsedPaymentDetails?.clearingDate),
+      },
+      bankAccountNumber: {
+        label: Strings.BANK_ACCOUNT_NUMBER,
+        value: getValueOrNA(String(parsedPaymentDetails?.bankAccountNumber)),
+        keyboardType: InputKeyboardType.TEXT,
+      },
+      paymentProvider: {
+        label: Strings.PAYMENT_PROVIDER,
+        value: getValueOrNA(String(parsedPaymentDetails?.bankReference)),
+        keyboardType: InputKeyboardType.TEXT,
+      },
+      cardNumber: {
+        label: Strings.CARD_NUMBER,
+        value: getValueOrNA(String(parsedPaymentDetails?.cardNumber)),
+        keyboardType: InputKeyboardType.TEXT,
+      },
+      cardType: {
+        label: Strings.CARD_TYPE,
+        value: getValueOrNA(String(parsedPaymentDetails?.cardType)),
+        keyboardType: InputKeyboardType.TEXT,
+      },
+      cardNetwork: {
+        label: Strings.CARD_NETWORK,
+        value: getValueOrNA(String(parsedPaymentDetails?.cardNetwork)),
+        keyboardType: InputKeyboardType.TEXT,
+      },
+    };
+
     const modeSpecificDetails: { [key: string]: any[] } = {
       UPI: [
         {
@@ -222,230 +283,61 @@ export const useCollectPaymentDetails = (
           value: getValueOrNA(String(parsedPaymentDetails?.upiId)),
           keyboardType: InputKeyboardType.TEXT,
         },
-        {
-          label: Strings.BANK_REFERNCE,
-          value: getValueOrNA(String(parsedPaymentDetails?.bankReference)),
-          keyboardType: InputKeyboardType.TEXT,
-        },
-        {
-          label: Strings.REFERENCE_TRANSACTION_NUMBER,
-          value: getValueOrNA(String(parsedPaymentDetails?.paymentRefCode)),
-          keyboardType: InputKeyboardType.TEXT,
-        },
-        {
-          label: Strings.NARRATION,
-          value: getValueOrNA(String(parsedPaymentDetails?.narration)),
-          keyboardType: InputKeyboardType.TEXT,
-        },
+        commonModesFields.bankReference,
+        commonModesFields.paymentRefCode,
+        commonModesFields.narration,
       ],
-      CASH: [
-        {
-          label: Strings.NARRATION,
-          value: getValueOrNA(String(parsedPaymentDetails?.narration)),
-          keyboardType: InputKeyboardType.TEXT,
-        },
-      ],
+      CASH: [commonModesFields.narration],
       CHQ: [
-        {
-          label: Strings.INSTRUMENT_NUMBER,
-          value: getValueOrNA(String(parsedPaymentDetails?.bankAccountNumber)),
-          keyboardType: InputKeyboardType.TEXT,
-        },
-        {
-          label: Strings.INSTRUMENT_DATE,
-          value: getValueOrEmptyDate(parsedPaymentDetails?.instrumentDate),
-        },
-        {
-          label: Strings.BANK_NAME,
-          value: getValueOrNA(String(parsedPaymentDetails?.bankName)),
-          keyboardType: InputKeyboardType.TEXT,
-        },
-        {
-          label: Strings.BANK_ACCOUNT_NUMBER,
-          value: getValueOrNA(String(parsedPaymentDetails?.bankAccountNumber)),
-          keyboardType: InputKeyboardType.TEXT,
-        },
-        {
-          label: Strings.NARRATION,
-          value: getValueOrNA(String(parsedPaymentDetails?.narration)),
-          keyboardType: InputKeyboardType.TEXT,
-        },
-        {
-          label: Strings.CLEARING_DATE,
-          value: getValueOrEmptyDate(parsedPaymentDetails?.clearingDate),
-        },
+        commonModesFields.instrumentNumber,
+        commonModesFields.instrumentDate,
+        commonModesFields.bankName,
+        commonModesFields.bankAccountNumber,
+        commonModesFields.narration,
+        commonModesFields.clearingDate,
       ],
       DD: [
-        {
-          label: Strings.INSTRUMENT_NUMBER,
-          value: getValueOrNA(String(parsedPaymentDetails?.bankAccountNumber)),
-          keyboardType: InputKeyboardType.TEXT,
-        },
-        {
-          label: Strings.INSTRUMENT_DATE,
-          value: getValueOrEmptyDate(parsedPaymentDetails?.instrumentDate),
-        },
-        {
-          label: Strings.BANK_NAME,
-          value: getValueOrNA(String(parsedPaymentDetails?.bankName)),
-          keyboardType: InputKeyboardType.TEXT,
-        },
-        {
-          label: Strings.NARRATION,
-          value: getValueOrNA(String(parsedPaymentDetails?.narration)),
-          keyboardType: InputKeyboardType.TEXT,
-        },
-        {
-          label: Strings.CLEARING_DATE,
-          value: getValueOrEmptyDate(parsedPaymentDetails?.clearingDate),
-        },
+        commonModesFields.instrumentNumber,
+        commonModesFields.instrumentDate,
+        commonModesFields.bankName,
+        commonModesFields.narration,
+        commonModesFields.clearingDate,
       ],
       BNTR: [
-        {
-          label: Strings.BANK_REFERNCE,
-          value: getValueOrNA(String(parsedPaymentDetails?.bankReference)),
-          keyboardType: InputKeyboardType.TEXT,
-        },
-        {
-          label: Strings.BANK_NAME,
-          value: getValueOrNA(String(parsedPaymentDetails?.bankName)),
-          keyboardType: InputKeyboardType.TEXT,
-        },
-        {
-          label: Strings.BANK_ACCOUNT_NUMBER,
-          value: getValueOrNA(String(parsedPaymentDetails?.bankAccountNumber)),
-          keyboardType: InputKeyboardType.TEXT,
-        },
-        {
-          label: Strings.NARRATION,
-          value: getValueOrNA(String(parsedPaymentDetails?.narration)),
-          keyboardType: InputKeyboardType.TEXT,
-        },
-        {
-          label: Strings.REFERENCE_TRANSACTION_NUMBER,
-          value: getValueOrNA(String(parsedPaymentDetails?.paymentRefCode)),
-          keyboardType: InputKeyboardType.TEXT,
-        },
+        commonModesFields.bankReference,
+        commonModesFields.bankName,
+        commonModesFields.bankAccountNumber,
+        commonModesFields.narration,
+        commonModesFields.paymentRefCode,
       ],
       ONLINE: [
-        {
-          label: Strings.PAYMENT_PROVIDER,
-          value: getValueOrNA(String(parsedPaymentDetails?.bankReference)),
-          keyboardType: InputKeyboardType.TEXT,
-        },
-        {
-          label: Strings.PAYMENT_REFERENCE_CODE,
-          value: getValueOrNA(String(parsedPaymentDetails?.bankReference)),
-          keyboardType: InputKeyboardType.TEXT,
-        },
-        {
-          label: Strings.NARRATION,
-          value: getValueOrNA(String(parsedPaymentDetails?.narration)),
-          keyboardType: InputKeyboardType.TEXT,
-        },
-        {
-          label: Strings.REFERENCE_TRANSACTION_NUMBER,
-          value: getValueOrNA(String(parsedPaymentDetails?.paymentRefCode)),
-          keyboardType: InputKeyboardType.TEXT,
-        },
+        commonModesFields.paymentProvider,
+        commonModesFields.bankReference,
+        commonModesFields.narration,
+        commonModesFields.paymentRefCode,
       ],
       WALLET: [
-        {
-          label: Strings.PAYMENT_PROVIDER,
-          value: getValueOrNA(String(parsedPaymentDetails?.bankReference)),
-          keyboardType: InputKeyboardType.TEXT,
-        },
-        {
-          label: Strings.PAYMENT_REFERENCE_CODE,
-          value: getValueOrNA(String(parsedPaymentDetails?.bankReference)),
-          keyboardType: InputKeyboardType.TEXT,
-        },
-        {
-          label: Strings.NARRATION,
-          value: getValueOrNA(String(parsedPaymentDetails?.narration)),
-          keyboardType: InputKeyboardType.TEXT,
-        },
-        {
-          label: Strings.REFERENCE_TRANSACTION_NUMBER,
-          value: getValueOrNA(String(parsedPaymentDetails?.paymentRefCode)),
-          keyboardType: InputKeyboardType.TEXT,
-        },
+        commonModesFields.paymentProvider,
+        commonModesFields.bankReference,
+        commonModesFields.narration,
+        commonModesFields.paymentRefCode,
       ],
-      CN: [
-        {
-          label: Strings.PAYMENT_REFERENCE_CODE,
-          value: getValueOrNA(String(parsedPaymentDetails?.bankReference)),
-          keyboardType: InputKeyboardType.TEXT,
-        },
-        {
-          label: Strings.NARRATION,
-          value: getValueOrNA(String(parsedPaymentDetails?.narration)),
-          keyboardType: InputKeyboardType.TEXT,
-        },
-      ],
+      CN: [commonModesFields.bankReference, commonModesFields.narration],
       NET_BANKING: [
-        {
-          label: Strings.BANK_REFERNCE,
-          value: getValueOrNA(String(parsedPaymentDetails?.bankReference)),
-          keyboardType: InputKeyboardType.TEXT,
-        },
-        {
-          label: Strings.BANK_NAME,
-          value: getValueOrNA(String(parsedPaymentDetails?.bankName)),
-          keyboardType: InputKeyboardType.TEXT,
-        },
-        {
-          label: Strings.BANK_ACCOUNT_NUMBER,
-          value: getValueOrNA(String(parsedPaymentDetails?.bankAccountNumber)),
-          keyboardType: InputKeyboardType.TEXT,
-        },
-        {
-          label: Strings.NARRATION,
-          value: getValueOrNA(String(parsedPaymentDetails?.narration)),
-          keyboardType: InputKeyboardType.TEXT,
-        },
-        {
-          label: Strings.REFERENCE_TRANSACTION_NUMBER,
-          value: getValueOrNA(String(parsedPaymentDetails?.paymentRefCode)),
-          keyboardType: InputKeyboardType.TEXT,
-        },
+        commonModesFields.bankReference,
+        commonModesFields.bankName,
+        commonModesFields.bankAccountNumber,
+        commonModesFields.narration,
+        commonModesFields.paymentRefCode,
       ],
       CREDIT_CARD: [
-        {
-          label: Strings.CARD_NUMBER,
-          value: getValueOrNA(String(parsedPaymentDetails?.cardNumber)),
-          keyboardType: InputKeyboardType.TEXT,
-        },
-        {
-          label: Strings.CARD_TYPE,
-          value: getValueOrNA(String(parsedPaymentDetails?.cardType)),
-          keyboardType: InputKeyboardType.TEXT,
-        },
-        {
-          label: Strings.CARD_NETWORK,
-          value: getValueOrNA(String(parsedPaymentDetails?.cardNetwork)),
-          keyboardType: InputKeyboardType.TEXT,
-        },
-        {
-          label: Strings.PAYMENT_PROVIDER,
-          value: getValueOrNA(String(parsedPaymentDetails?.bankReference)),
-          keyboardType: InputKeyboardType.TEXT,
-        },
-        {
-          label: Strings.PAYMENT_REFERENCE_CODE,
-          value: getValueOrNA(String(parsedPaymentDetails?.bankReference)),
-          keyboardType: InputKeyboardType.TEXT,
-        },
-        {
-          label: Strings.NARRATION,
-          value: getValueOrNA(String(parsedPaymentDetails?.narration)),
-          keyboardType: InputKeyboardType.TEXT,
-        },
-        {
-          label: Strings.REFERENCE_TRANSACTION_NUMBER,
-          value: getValueOrNA(String(parsedPaymentDetails?.paymentRefCode)),
-          keyboardType: InputKeyboardType.TEXT,
-        },
+        commonModesFields.cardNumber,
+        commonModesFields.cardType,
+        commonModesFields.cardNetwork,
+        commonModesFields.paymentProvider,
+        commonModesFields.bankReference,
+        commonModesFields.narration,
+        commonModesFields.paymentRefCode,
       ],
     };
 
