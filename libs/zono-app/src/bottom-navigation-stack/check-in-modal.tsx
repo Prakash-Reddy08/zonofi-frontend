@@ -29,6 +29,9 @@ export const CheckInModal = forwardRef(
         snapPoints={animatedSnapPoints}
         handleHeight={animatedHandleHeight}
         contentHeight={animatedContentHeight}
+        onBackdropPress={() => {
+          ref.current.close();
+        }}
         enableContentPanningGesture={false}
         enableOverDrag={false}
       >

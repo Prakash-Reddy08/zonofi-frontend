@@ -104,7 +104,7 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
         ref={pagerViewRef}
         initialPage={0}
         scrollEnabled={false}
-        style={[{ width: '100%', height: ACTUAL_HEIGHT * 0.8 }]}
+        style={[{ width: '100%', height: ACTUAL_HEIGHT * 0.76 }]}
         useNext
       >
         <RequestCheckInView
@@ -278,41 +278,10 @@ const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
           />
         </MapView>
       </View>
-      <Text
-        style={[
-          globalStyles.ttHovesDemiBold18,
-          globalStyles.flexWrap,
-          { color: colors['lightTheme'].textPrimary },
-        ]}
-      >
-        {startCase(camelCase(checkinCustomer?.name || ''))}
-      </Text>
-      {isAddressPresent && (
-        <View style={[globalStyles.flexRowAlCenterJcFlexStart]}>
-          <Icon
-            name="map-pin"
-            type="feather"
-            style={[globalStyles.pV10]}
-            color={colors['lightTheme'].textPrimaryGrey}
-          />
-          <Text
-            style={[
-              globalStyles.ttHovesRegular14,
-              globalStyles.pL4,
-              { color: colors['lightTheme'].textPrimaryGrey },
-            ]}
-          >
-            {startCase(
-              camelCase(
-                Object.values(checkinCustomer?.physicalAddress || '').join(' ')
-              )
-            )}
-          </Text>
-        </View>
-      )}
       <View
         style={[
           globalStyles.alignSelfFlexStart,
+          globalStyles.mT20,
           globalStyles.mH16,
           globalStyles.gap20,
         ]}
@@ -325,6 +294,7 @@ const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
                 style={[
                   globalStyles.ttHovesMedium12,
                   {
+                    maxWidth: ACTUAL_WIDTH * 0.8,
                     color: colors['lightTheme'].textSecondary,
                   },
                 ]}
@@ -336,6 +306,7 @@ const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
                   style={[
                     globalStyles.ttHovesMedium16,
                     {
+                      maxWidth: ACTUAL_WIDTH * 0.8,
                       color: colors['lightTheme'].primaryTextBlack,
                     },
                   ]}
@@ -348,6 +319,7 @@ const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
                   style={[
                     globalStyles.ttHovesRegular14,
                     {
+                      maxWidth: ACTUAL_WIDTH * 0.8,
                       color: colors['lightTheme'].primaryTextBlack,
                     },
                   ]}

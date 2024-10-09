@@ -278,6 +278,8 @@ import IconCash from './icons-cash.svg';
 import ArrowRightXS from './arrow-right_xs.svg';
 import ClockIn from './clock_in.svg';
 import ClockBlack from './clock_black.svg';
+import ArrowBackBlack from './arrow-back-black.svg';
+import ArrowForwardBlack from './arrow-forward-black.svg';
 
 export const SVGS = {
   IconCash: IconCash,
@@ -564,4 +566,6 @@ export const SVGS = {
   ArrowRightXS,
   ClockIn,
   ClockBlack,
+  ArrowBackBlack,
+  ArrowForwardBlack,
 };
