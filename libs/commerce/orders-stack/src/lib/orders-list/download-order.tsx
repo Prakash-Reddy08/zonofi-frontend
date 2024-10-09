@@ -29,12 +29,10 @@ export const downloadOrder = async ({
       if (!response.ok) {
         throw new Error('Api failed');
       }
-      return response.text();
+      return response.arrayBuffer();
     })
-    .then((response) => {
-      const blob = new Blob([response], {
-        type: '',
-      });
+    .then((arrayBuffer) => {
+      const blob = new Blob([arrayBuffer], { type: 'application/pdf' });
       const filename = `${fileName}.pdf`;
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
