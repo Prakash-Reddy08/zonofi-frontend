@@ -203,7 +203,7 @@ const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
     val2?: string;
   }[] = [
     {
-      icon: <ChatSVGS.MarketInfoIcon />,
+      icon: <SVGS.MarketGrey style={globalStyles.mT24}/>,
       title: Strings.CUSTOMER,
       val1: checkinCustomer?.name || '',
       ...(isAddressPresent
@@ -217,12 +217,12 @@ const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
         : {}),
     },
     {
-      icon: <ChatSVGS.MarketInfoIcon />,
+      icon: <SVGS.ZotokLocation style={globalStyles.mT8}/>,
       title: 'Location',
       val2: `Lat & Lon: ${location.latitude}, ${location.longitude}`,
     },
     {
-      icon: <ChatSVGS.MarketInfoIcon />,
+      icon: <SVGS.TimeWithCalender style={globalStyles.mT16}/>,
       title: 'Date & Time',
       val2: `${moment().format('dddd, DD MMM YYYY - hh:mm:ss A')}`,
     },

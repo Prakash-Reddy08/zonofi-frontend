@@ -2,6 +2,7 @@ import { View } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import { Text } from '../../common';
 import moment from 'moment';
+import { SVGS } from '../../assets';
 
 const DUMMY_ADDRESS =
   'Civil Hospital, 4-150, near kondapur, Sri Ram Nagar, Kondapur, Telangana 500084.\n Lat & Lon: 17.4624561, 78.3503435';
@@ -18,6 +19,7 @@ export const CheckinInfo: React.FC<CheckinInfoProp> = ({
   locationStatus,
 }) => {
   const isCorrectLocation = locationStatus === 'correct';
+  const Icon = SVGS[isCorrectLocation ? 'GreenTickXS' : 'DangerXS'];
   return (
     <View style={[globalStyles.gap4, { maxWidth: '90%' }]}>
       <Text
@@ -46,23 +48,26 @@ export const CheckinInfo: React.FC<CheckinInfoProp> = ({
         {address}
       </Text>
       {!!locationStatus && (
-        <Text
-          style={[
-            isCorrectLocation
-              ? globalStyles.ttHovesMedium12
-              : globalStyles.ttHovesRegular12,
-            {
-              color:
-                colors['lightTheme'][
-                  isCorrectLocation ? 'limeGreen' : 'danger'
-                ],
-            },
-          ]}
-        >
-          {isCorrectLocation
-            ? 'Correct Location'
-            : 'Check-in detected as incorrect location.'}
-        </Text>
+        <View style={[globalStyles.flexRow, globalStyles.gap4]}>
+          {<Icon style={globalStyles.mT2}/>}
+          <Text
+            style={[
+              isCorrectLocation
+                ? globalStyles.ttHovesMedium12
+                : globalStyles.ttHovesRegular12,
+              {
+                color:
+                  colors['lightTheme'][
+                    isCorrectLocation ? 'limeGreen' : 'danger'
+                  ],
+              },
+            ]}
+          >
+            {isCorrectLocation
+              ? 'Correct Location'
+              : 'Check-in detected as incorrect location.'}
+          </Text>
+        </View>
       )}
     </View>
   );

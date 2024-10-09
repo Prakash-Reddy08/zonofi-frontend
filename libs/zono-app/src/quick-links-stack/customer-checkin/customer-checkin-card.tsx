@@ -1,12 +1,12 @@
-import { ChatSVGS } from '@zonofi/chats-common';
 import { VisitResponse } from '@zonofi/seller-rtk-store';
 import React from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Divider } from '../../common';
 import { colors, globalStyles } from '../../styles';
 import { ActivityItem } from './activity';
 import { CheckinInfo } from './checkin-info';
 import { MemberInfo } from './member-info';
+import { SVGS } from '../../assets';
 
 interface CustomerCheckinCardProps {
   item: VisitResponse;
@@ -16,15 +16,8 @@ export const CustomerCheckinCard: React.FC<CustomerCheckinCardProps> = ({
   item,
 }) => {
   return (
-    <View
-      style={[
-        globalStyles.flexRow,
-        globalStyles.pH16,
-        globalStyles.gap8,
-        globalStyles.mT16,
-      ]}
-    >
-      <ChatSVGS.MarketInfoIcon />
+    <View style={styles.container}>
+      <SVGS.MarketCircularGrey style={[globalStyles.mT24]} />
       <RightSection item={item} />
     </View>
   );
@@ -32,22 +25,13 @@ export const CustomerCheckinCard: React.FC<CustomerCheckinCardProps> = ({
 
 const RightSection: React.FC<CustomerCheckinCardProps> = ({ item }) => {
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        globalStyles.pV16,
-        globalStyles.borderRd12,
-        {
-          backgroundColor: colors['lightTheme'].white,
-        },
-      ]}
-    >
+    <View style={styles.rightcontainer}>
       <MemberInfo
         name={item?.teamMemberDetails?.employeeName || item?.employeeName || ''}
       />
-      <Divider style={[globalStyles.divider, globalStyles.mV16]} />
-      <View style={[globalStyles.flexRow, globalStyles.gap2]}>
-        <ChatSVGS.CheckIn />
+      <Divider style={styles.divider} />
+      <View style={styles.section}>
+        <SVGS.CheckinGrey />
         <CheckinInfo
           visitedDateTime={item?.visitedDateTime}
           locationStatus={item?.locationStatus}
@@ -55,9 +39,9 @@ const RightSection: React.FC<CustomerCheckinCardProps> = ({ item }) => {
       </View>
       {!!item?.activities?.length && (
         <>
-          <Divider style={[globalStyles.divider, globalStyles.mV16]} />
-          <View style={[globalStyles.flexRow, globalStyles.gap2]}>
-            <ChatSVGS.CheckIn />
+          <Divider style={styles.divider} />
+          <View style={styles.section}>
+            <SVGS.Activity />
             <View style={[globalStyles.gap4]}>
               {item?.activities?.map((activity, index) => (
                 <ActivityItem activity={activity} key={index} />
@@ -69,3 +53,27 @@ const RightSection: React.FC<CustomerCheckinCardProps> = ({ item }) => {
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  container: {
+    ...globalStyles.flexRow,
+    ...globalStyles.pH16,
+    ...globalStyles.gap8,
+    ...globalStyles.mT16,
+  },
+  rightcontainer: {
+    ...globalStyles.flex1,
+    ...globalStyles.pV16,
+    ...globalStyles.borderRd12,
+    backgroundColor: colors['lightTheme'].white,
+  },
+  section: {
+    ...globalStyles.mL12,
+    ...globalStyles.flexRow,
+    ...globalStyles.gap2,
+  },
+  divider: {
+    ...globalStyles.divider,
+    ...globalStyles.mV16,
+  },
+});
