@@ -29,6 +29,7 @@ import {
 } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { CheckinModalType } from '../types';
+import { ChatSVGS } from '@zonofi/chats-common';
 interface CheckInModalViewProps {
   handleContentLayout: ({
     nativeEvent: {
@@ -103,7 +104,7 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
         ref={pagerViewRef}
         initialPage={0}
         scrollEnabled={false}
-        style={[{ width: '100%', height: ACTUAL_HEIGHT * 0.6 }]}
+        style={[{ width: '100%', height: ACTUAL_HEIGHT * 0.8 }]}
         useNext
       >
         <RequestCheckInView
@@ -195,6 +196,37 @@ const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
     !!checkinCustomer?.physicalAddress?.address1 ||
     !!checkinCustomer?.physicalAddress?.address2;
 
+  const customerInfo: {
+    icon: JSX.Element;
+    title: string;
+    val1?: string;
+    val2?: string;
+  }[] = [
+    {
+      icon: <ChatSVGS.MarketInfoIcon />,
+      title: Strings.CUSTOMER,
+      val1: checkinCustomer?.name || '',
+      ...(isAddressPresent
+        ? {
+            val2: startCase(
+              camelCase(
+                Object.values(checkinCustomer?.physicalAddress || '').join(' ')
+              )
+            ),
+          }
+        : {}),
+    },
+    {
+      icon: <ChatSVGS.MarketInfoIcon />,
+      title: 'Location',
+      val2: `Lat & Lon: ${location.latitude}, ${location.longitude}`,
+    },
+    {
+      icon: <ChatSVGS.MarketInfoIcon />,
+      title: 'Date & Time',
+      val2: `${moment().format('dddd, DD MMM YYYY - hh:mm:ss A')}`,
+    },
+  ];
   React.useEffect(() => {
     setLocation((prev) => ({
       ...prev,
@@ -219,7 +251,14 @@ const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
           {Strings.CHECKIN}
         </Text>
       </View>
-      <View style={styles.container}>
+      <View
+        style={[
+          styles.container,
+          {
+            overflow: 'hidden',
+          },
+        ]}
+      >
         <MapView
           style={styles.map}
           // onPress={handleMapPress} // Capture map click
@@ -239,16 +278,6 @@ const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
           />
         </MapView>
       </View>
-
-      <Text
-        style={[
-          globalStyles.ttHovesRegular16,
-          globalStyles.flexWrap,
-          { color: colors['lightTheme'].textPrimary },
-        ]}
-      >
-        {Strings.YOU_SURE_CHECK_IN_X.replace('X', '')}
-      </Text>
       <Text
         style={[
           globalStyles.ttHovesDemiBold18,
@@ -281,6 +310,55 @@ const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
           </Text>
         </View>
       )}
+      <View
+        style={[
+          globalStyles.alignSelfFlexStart,
+          globalStyles.mH16,
+          globalStyles.gap20,
+        ]}
+      >
+        {customerInfo.map((item, key) => (
+          <View key={key} style={[globalStyles.flexRow, globalStyles.gap12]}>
+            {item.icon}
+            <View style={globalStyles.gap4}>
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium12,
+                  {
+                    color: colors['lightTheme'].textSecondary,
+                  },
+                ]}
+              >
+                {item.title}
+              </Text>
+              {!!item.val1 && (
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium16,
+                    {
+                      color: colors['lightTheme'].primaryTextBlack,
+                    },
+                  ]}
+                >
+                  {item.val1}
+                </Text>
+              )}
+              {!!item.val2 && (
+                <Text
+                  style={[
+                    globalStyles.ttHovesRegular14,
+                    {
+                      color: colors['lightTheme'].primaryTextBlack,
+                    },
+                  ]}
+                >
+                  {item.val2}
+                </Text>
+              )}
+            </View>
+          </View>
+        ))}
+      </View>
       <GradientButton
         onPress={() => {
           onCheckin(location.latitude, location.longitude);
@@ -301,7 +379,7 @@ const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
         <Text
           style={[
             globalStyles.ttHovesDemiBold16,
-            { color: colors['lightTheme'].lynxBlue },
+            { color: colors['lightTheme'].brandiesBlue },
           ]}
         >
           {Strings.CANCEL}
@@ -319,7 +397,6 @@ const styles = StyleSheet.create({
   },
   map: {
     ...StyleSheet.absoluteFillObject,
-    ...globalStyles.borderRd16,
   },
 });
 

@@ -29,7 +29,6 @@ export const CheckInModal = forwardRef(
         snapPoints={animatedSnapPoints}
         handleHeight={animatedHandleHeight}
         contentHeight={animatedContentHeight}
-        enablePanDownToClose={false}
         enableContentPanningGesture={false}
         enableOverDrag={false}
       >
