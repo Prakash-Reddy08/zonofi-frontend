@@ -30,9 +30,10 @@ export const CustomerFirmDetailsScreen: React.FC<
 
   //@ts-ignore
   const initialPage = route?.params?.initialPage || 0;
+  const inviteId = route?.params?.inviteId || '';
 
   const { firmList, isUserAllowedToEditCustomer, handleSavePress } =
-    useCustomerFirmDetails();
+    useCustomerFirmDetails(inviteId);
 
   const FirstRoute = () => {
     return (
