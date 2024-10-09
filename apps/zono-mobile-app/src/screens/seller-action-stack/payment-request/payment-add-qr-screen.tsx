@@ -51,7 +51,7 @@ const imagePickerConfig = {
   height: ACTUAL_WIDTH * 0.5,
   cropping: false,
   freeStyleCropEnabled: false,
-  compressImageQuality: 0.8,
+  compressImageQuality: 0.6,
   mime: 'image/*',
   mediaType: 'photo',
 };

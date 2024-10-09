@@ -217,16 +217,11 @@ export const useCatalogueScreen = () => {
         return false;
       }
     }
-    if (
-      isPriceList ||
-      (campaignId &&
-        getCampaignDetailsResponse?.isSuccess &&
-        getCampaignDetailsResponse?.data?.data?.type === 'ORDER')
-    ) {
+    if (isPriceList) {
       return true;
     }
     return false;
-  }, [listData, isPriceList, campaignId, getCampaignDetailsResponse]);
+  }, [listData, isPriceList]);
 
   useEffect(() => {
     if (isPriceList && pricelistId) {
