@@ -256,22 +256,6 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
     setLoader(false);
   };
 
-  const onManagePress = async (item: any) => {
-    setQrSelectedItem(item);
-    QRManageModalRef.current.present();
-  };
-
-  const onQrRemovePress = () => {
-    deleteQrFile({
-      workspaceId,
-      documentType: 'payment/qr_code',
-      entityId: qrSelectedItem?.filename.substring(
-        0,
-        qrSelectedItem?.filename.lastIndexOf('.')
-      ),
-    });
-  };
-
   useEffect(() => {
     if (
       deleteQrFileResponse.isSuccess &&
@@ -297,6 +281,21 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
     setQRcodeData(updatedQRcodeData);
   };
 
+  const onManagePress = async (item: any) => {
+    setQrSelectedItem(item);
+    QRManageModalRef.current.present();
+  };
+
+  const onQrRemovePress = () => {
+    deleteQrFile({
+      workspaceId,
+      documentType: 'payment/qr_code',
+      entityId: qrSelectedItem?.filename.substring(
+        0,
+        qrSelectedItem?.filename.lastIndexOf('.')
+      ),
+    });
+  };
   const onEditQrPress = () => {
     QRManageModalRef.current.close();
     navigation.navigate(ZONOAPPROUTES.PAYMENT_ADD_QR_SCREEN, {
@@ -308,9 +307,9 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
     uploadDocument({
       workspaceId: workspaceId,
       documentType: 'payment',
-      entityId: qrSelectedItem?.filename?.substring(
+      entityId: qrSelectedItem?.filename.substring(
         0,
-        qrSelectedItem?.filename?.lastIndexOf('.')
+        qrSelectedItem?.filename.lastIndexOf('.')
       ),
       mimeType: `image/${qrSelectedItem?.type}`,
       subType: 'qr_code',
