@@ -4,6 +4,7 @@ import TextField from '@mui/material/TextField';
 import Autocomplete, { createFilterOptions } from '@mui/material/Autocomplete';
 import Icon from 'react-native-easy-icon';
 import { Chip } from '@mui/material';
+import './multi-select.scss';
 import { Avatar, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 
 interface option {
@@ -52,6 +53,15 @@ interface MultiSelectProps {
    * Property to be allowed for single select. By default false value is given (By default Multiselect is applied)
    */
   singleSelect?: boolean;
+  /**
+   * An element to display at the start of the input field.
+   */
+  startAdornment?: React.JSX.Element;
+  /**
+   * An element to display at the end of the input field.
+   * Example: An icon or text.
+   */
+  endAdornment?: React.JSX.Element;
 }
 
 const uncheckedIcon = (
@@ -89,6 +99,8 @@ export function MultiSelect(props: MultiSelectProps) {
     setAvatar,
     hideAvatar = false,
     singleSelect = false,
+    startAdornment = null,
+    endAdornment = null,
   } = props;
   const { theme } = useContext(ThemeContext);
   const [borderColor, setBorderColor] = useState('#626F86');
@@ -101,21 +113,24 @@ export function MultiSelect(props: MultiSelectProps) {
         gap: '6px',
       }}
     >
-      <span
-        style={{
-          ...theme.fontConfig.regular,
-          fontSize: '14px',
-          color: '#091E42',
-        }}
-      >
-        {title}
-      </span>
+      {title && (
+        <span
+          style={{
+            ...theme.fontConfig.regular,
+            fontSize: '14px',
+            color: '#091E42',
+          }}
+        >
+          {title}
+        </span>
+      )}
       <Autocomplete
         multiple={!singleSelect}
         value={value}
         disableCloseOnSelect={!singleSelect}
         limitTags={4}
         options={options}
+        className='autocomplete-search-location'
         sx={{
           '& fieldset': {
             border: 'none',
@@ -208,7 +223,8 @@ export function MultiSelect(props: MultiSelectProps) {
             placeholder={placeholder}
             InputProps={{
               ...params.InputProps,
-              endAdornment: null,
+              startAdornment: startAdornment,
+              endAdornment: endAdornment,
               onFocus: () => setBorderColor('#33A7E8'),
               onBlur: () => setBorderColor('#626F86'),
               sx: {
@@ -232,7 +248,7 @@ export function MultiSelect(props: MultiSelectProps) {
                   fontFamily: 'Segoe-UI',
                 },
               },
-              style: { padding: 0, fontFamily: 'Segoe-UI' },
+              style: { padding: '0px', fontFamily: 'Segoe-UI' },
             }}
           />
         )}
