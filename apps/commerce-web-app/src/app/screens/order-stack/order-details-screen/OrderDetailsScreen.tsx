@@ -57,6 +57,8 @@ import {
   DiscountType,
   getSelectedPrincipalAccount,
   useUpdateQtyOrRemapOrderMutation,
+  getUserData,
+  store,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
@@ -179,6 +181,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const [fetchSummary, summaryResponse] = useGetCustomerInvoicesMutation();
   const [editOrder, editOrderResponse] = useUpdateQtyOrRemapOrderMutation();
   const isUserPermittedToCreateOrder = useGetIsUserPermitted(['order_write']);
+  const userData = getUserData(store.getState());
 
   const [deletingLine, setDeletingLine] = useState<
     LineData | EditLineData | any
@@ -391,6 +394,10 @@ export const OrderDetailsScreen: React.FC = () => {
     'sales_order_accept',
   ]);
 
+  const isUserPermittedToEditOrder = useGetIsUserPermitted([
+    'order_write',
+  ]);
+
   const showAcknowledgeBtn =
     loggedInUserType !== 'distributor' &&
     isUserPermittedToAcceptOrder &&
@@ -398,13 +405,10 @@ export const OrderDetailsScreen: React.FC = () => {
       orderDetailsSummary?.status as OrderStatusEnum
     );
   
-  const isUserPermittedToEditPrice = useGetIsUserPermitted([
-    'sales_order_price_edit',
-  ]);
-
+    
   const isEditable =
     loggedInUserType !== 'distributor' &&
-    isUserPermittedToEditPrice &&
+    isUserPermittedToEditOrder &&
     BeforeConfirmedOrderStatuses.includes(
       orderDetailsSummary?.status as OrderStatusEnum
     );
