@@ -42,7 +42,7 @@ import {
   WhatsAppInteractive,
 } from '@zonofi/common';
 import moment from 'moment';
-import { isArray, isEmpty, isUndefined } from 'lodash';
+import { isArray, isEmpty, isUndefined, template } from 'lodash';
 import { TemplateButtonKeys, TemplateKeys } from '../components';
 
 interface TemplateButtons {
@@ -786,6 +786,8 @@ const getTemplateKey = (status: string): TemplateKeys => {
     case MessageType.FORWARD.toLowerCase():
     case MessageType.ISSUE.toLowerCase():
       return 'media';
+    case 'paymentreceived':
+      return 'payment_received';
     default:
       return 'unknown';
   }
@@ -938,7 +940,7 @@ export const useGetTemplateFromData = (
     return [];
   };
 
-  const msgType = !isUndefined(msgData)
+  let msgType = !isUndefined(msgData)
     ? msgData?.isModified
       ? 'Modified'
       : msgData?.status === 'sendPaymentRequest'
@@ -949,10 +951,15 @@ export const useGetTemplateFromData = (
       ? msgData?.status
       : type
     : undefined;
+  if (type === MessageType.PAYMENT && msgData?.status === 'SNT') {
+    console.log(msgData, type, msgType, message, 'debugging payment message');
+    msgType = 'paymentReceived';
+  }
   const templateName = msgType ? getTemplateKey(msgType) : undefined;
 
-  // console.log(timetoken, templateName, msgType);
-
+  if (type === MessageType.PAYMENT && msgData?.status === 'SNT') {
+    console.log(templateName, 'debugging payment message 2');
+  }
   if (type === MessageType.CHANNEL_UPDATE) {
     return { template: getTextTemplate(text), buttons: [] };
   } else if (type === MessageType.INTERACTIVE) {
