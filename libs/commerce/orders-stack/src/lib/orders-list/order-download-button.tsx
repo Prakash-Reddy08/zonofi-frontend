@@ -13,7 +13,7 @@ import { isEmpty } from 'lodash';
 export interface orderDownloadButton {
   id: number;
   fromTable?: boolean;
-  onSubmit?: (type:string) => void;
+  onSubmit?: (type: string) => void;
   invoices?: { id: string; invoiceNumber: string }[];
   summaryText?: string;
 }
@@ -100,12 +100,13 @@ export const OrderDownloadButton: React.FC<orderDownloadButton> = ({
           </Text>
           <TouchableOpacity
             onPress={() => {
-              onSubmit && onSubmit("bill");
+              onSubmit && onSubmit('bill');
               // popupRef?.current?.close();
             }}
             style={{
               flexDirection: 'row',
               marginVertical: 10,
+              marginTop: 13,
               alignItems: 'center',
             }}
           >
@@ -129,7 +130,7 @@ export const OrderDownloadButton: React.FC<orderDownloadButton> = ({
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => {
-              onSubmit && onSubmit("receipt");
+              onSubmit && onSubmit('receipt');
               // popupRef?.current?.close();
             }}
             style={{

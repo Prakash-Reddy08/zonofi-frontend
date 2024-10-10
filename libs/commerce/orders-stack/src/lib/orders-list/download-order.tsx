@@ -4,15 +4,15 @@ import { getToken, store } from '@zonofi/seller-rtk-store';
 export const downloadOrder = async ({
   workspaceId,
   orderId,
-  fileName,
+  fileName = 'orderDownload',
   customerId,
   type,
 }: {
   workspaceId: string;
   orderId: string;
-  fileName: string;
+  fileName?: string;
   customerId: string;
-  type?:string;
+  type?: string;
 }) => {
   const accessToken = getToken(store.getState());
   const baseUrl = getConfigValue('API_ENDPOINT');
