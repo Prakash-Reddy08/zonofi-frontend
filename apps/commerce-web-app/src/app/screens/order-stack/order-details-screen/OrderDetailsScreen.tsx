@@ -58,6 +58,7 @@ import {
   getSelectedPrincipalAccount,
   useUpdateQtyOrRemapOrderMutation,
 } from '@zonofi/seller-rtk-store';
+import { downloadOrder } from 'libs/commerce/orders-stack/src/lib/orders-list/download-order';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
@@ -791,34 +792,28 @@ export const OrderDetailsScreen: React.FC = () => {
     }
   }, [searchTerm]);
 
-  const [downloadOrderDetails, downloadOrderDetailsResponse] =
-    useLazyDownloadOrderDetailsQuery();
-  useEffect(() => {
-    if (downloadOrderDetailsResponse?.status === 'fulfilled') {
-      const blob = new Blob([downloadOrderDetailsResponse?.data], {
-        type: 'text/csv',
-      });
-      const filename = `${response.data?.refOrderNumber ?? orderId}.csv`;
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = filename;
-      link.click();
-      URL.revokeObjectURL(url);
-    }
-  }, [downloadOrderDetailsResponse]);
-
   const additionalColumns = Object.keys(columnConfig)
     .filter((key) => columnConfig[key].isAdditional)
     .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
 
-  const onDownloadOrder = () => {
-    downloadOrderDetails({
+  const onDownloadOrder = (type: string) => {
+    console.log(response?.data, 'return the responsedatass');
+    downloadOrder({
       workspaceId: workspaceId,
       orderId: response?.data?.id?.toString(),
+      fileName: response?.data?.refOrderNumber,
       customerId:
         selectedCustomer?.id || selectedPrincipal?.inviteId || customerId,
+      type: type,
     });
+
+    // downloadOrderDetails({
+    //   workspaceId: workspaceId,
+    //   orderId: response?.data?.id?.toString(),
+    //   customerId:
+    //     selectedCustomer?.id || selectedPrincipal?.inviteId || customerId,
+    //   type: type,
+    // });
   };
 
   const onReorder = () => {
