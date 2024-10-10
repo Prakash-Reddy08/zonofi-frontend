@@ -161,13 +161,16 @@ const mockData = [
 export const CustomerCheckinListScreen: React.FC<
   QuickLinksStackNavProps<'CustomerCheckinListScreen'>
 > = ({ navigation }) => {
+  // state variable
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const checkinSearchModalRef = React.useRef<BottomSheetModal>(null);
   const [dateRange, setDateRange] = React.useState<DateRange>({
     startDate: moment().subtract(7, 'days').toString(),
     endDate: moment().endOf('day').add(1, 'days').toString(),
   });
   const [openDateRange, setOpenDateRange] = React.useState(false);
+  // ref
+  const checkinSearchModalRef = React.useRef<BottomSheetModal>(null);
+  // action handlers
   const onActionClick = (isBack = true) => {
     const action = isBack ? 'subtract' : 'add';
 
@@ -180,7 +183,6 @@ export const CustomerCheckinListScreen: React.FC<
       };
     });
   };
-
   const onDismiss = React.useCallback(() => {
     setOpenDateRange(false);
   }, [setOpenDateRange]);
@@ -194,6 +196,18 @@ export const CustomerCheckinListScreen: React.FC<
     },
     [setOpenDateRange, setDateRange]
   );
+
+  const dateActions = [
+    {
+      icon: <SVGS.ArrowBackBlack />,
+      isBack: true,
+      hitSlop: 'left',
+    },
+    {
+      icon: <SVGS.ArrowForwardBlack />,
+      hitSlop: 'right',
+    },
+  ];
 
   return (
     <View
@@ -219,7 +233,7 @@ export const CustomerCheckinListScreen: React.FC<
           globalStyles.borderTop1,
           globalStyles.flexRowJcSpaceBetn,
           {
-            borderTopColor: '#DCDFE4',
+            borderTopColor: colors['lightTheme'].grayishblue,
             backgroundColor: colors['lightTheme'].white,
           },
         ]}
@@ -253,26 +267,19 @@ export const CustomerCheckinListScreen: React.FC<
           </Text>
         </TouchableOpacity>
         <View style={globalStyles.flexRow}>
-          <TouchableOpacity
-            hitSlop={{
-              top: 10,
-              bottom: 10,
-              left: 20,
-            }}
-            onPress={() => onActionClick(true)}
-          >
-            <SVGS.ArrowBackBlack />
-          </TouchableOpacity>
-          <TouchableOpacity
-            hitSlop={{
-              top: 10,
-              bottom: 10,
-              right: 20,
-            }}
-            onPress={() => onActionClick(false)}
-          >
-            <SVGS.ArrowForwardBlack />
-          </TouchableOpacity>
+          {dateActions.map((item, index) => (
+            <TouchableOpacity
+              key={index}
+              hitSlop={{
+                top: 10,
+                bottom: 10,
+                [item.hitSlop]: 20,
+              }}
+              onPress={() => onActionClick(item?.isBack)}
+            >
+              {item.icon}
+            </TouchableOpacity>
+          ))}
         </View>
       </View>
       <FlashList
