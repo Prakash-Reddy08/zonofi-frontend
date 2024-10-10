@@ -10,10 +10,12 @@ import { styled } from '@mui/material';
 import { Visit } from '@zonofi/seller-rtk-store';
 
 interface TimeLineProps {
+  clockinTime: string;
+  clockOutTime: string;
   visits: Visit[];
 }
-
-export const TimeLine = (props: TimeLineProps) => {
+const TimeLine = (props: TimeLineProps) => {
+  const { clockinTime, clockOutTime, visits } = props;
   const { theme } = React.useContext(ThemeContext);
 
   const Content = styled(TimelineContent)(
@@ -62,7 +64,7 @@ export const TimeLine = (props: TimeLineProps) => {
                 color: '#151515',
               }}
             >
-              07:03 PM • Clock Out
+              {clockOutTime} • Clock Out
             </span>
           </div>
         </Content>
@@ -88,7 +90,7 @@ export const TimeLine = (props: TimeLineProps) => {
                 color: '#151515',
               }}
             >
-              09:03 AM • Clock In
+              {clockinTime} • Clock In
             </span>
           </div>
         </Content>
@@ -96,3 +98,5 @@ export const TimeLine = (props: TimeLineProps) => {
     </Timeline>
   );
 };
+
+export default React.memo(TimeLine);

@@ -1,38 +1,187 @@
 import {
   getWorkspace,
   useAppSelector,
-  useLazyGetTeamMemberDetailQuery,
+  useAssignTeamMemberToDivisionMutation,
+  useLazyGetDivisionsQuery,
+  useLazyGetRolesAndPermissionsQuery,
+  useUpdateTeamEmailMutation,
+  useUpdateTeamMemberInviteMutation,
+  useUpdateTeamMobileMutation,
 } from '@zonofi/seller-rtk-store';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { SalesManData } from './useSalesManagementTabs';
 import { useSearchParams } from 'react-router-dom';
 
-export const useDetails = () => {
-  const workspace = useAppSelector(getWorkspace);
+interface UseDetailsProps {
+  salesManData?: SalesManData;
+}
+
+const typeOption = [
+  { name: 'CFA', id: '1' },
+  { name: 'Sales', id: '2' },
+  { name: 'Member', id: '3' },
+];
+export const useDetails = (props: UseDetailsProps) => {
+  const { salesManData } = props;
   const [params] = useSearchParams();
-  const roleOption = [
-    { name: 'Member', id: '1' },
-    { name: 'Admin', id: '2' },
-    { name: 'Catalouge Manager', id: '3' },
-    { name: 'Order Manager', id: '4' },
-    { name: 'Order Operator', id: '5' },
-    { name: 'CRM User', id: '6' },
-  ];
+  const workspace = useAppSelector(getWorkspace);
+  const [userRole, setUserRole] = useState<{ id: string; name: string }[]>([]);
+  const [userName, setUserName] = useState(salesManData.name);
+  const [userEmail, setUserEmail] = useState(salesManData.email);
+  const [userMobile, setUserMobile] = useState(salesManData.mobile);
+  const [editDetails, setEditDetails] = useState(false);
+  const [editPhnEmail, setEditPhnEmail] = useState(false);
+  const [userType, setUserType] = useState<{ id: string; name: string }>({
+    id: '',
+    name: '',
+  });
+  const [userRoleOption, setUserRoleOption] = useState<
+    { id: string; name: string }[]
+  >([]);
+  const [selectedDivision, setSelectedDivision] = useState<
+    { id: string; name: string }[]
+  >([]);
+  const [divisionOption, setDivisionOption] = useState<
+    { id: string; name: string }[]
+  >([]);
+  const [editDivision, setEditDivision] = useState(false);
+  const [getRoles, rolesResponse] = useLazyGetRolesAndPermissionsQuery();
+  const [updateEmail] = useUpdateTeamEmailMutation();
+  const [updateMobile] = useUpdateTeamMobileMutation();
+  const [updateTeamMember] = useUpdateTeamMemberInviteMutation();
+  const [fetchDivisions, divisionsResponse] = useLazyGetDivisionsQuery();
+  const [assignTeamMember] = useAssignTeamMemberToDivisionMutation();
 
-  const typeOption = [
-    { name: 'CFA', id: '1' },
-    { name: 'Sales', id: '2' },
-    { name: 'Member', id: '3' },
-  ];
+  const updateUserPhnEmail = () => {
+    if (salesManData.email !== userEmail) {
+      updateEmail({
+        newEmail: userEmail,
+        inviteId: params?.get('id'),
+        workspaceId: workspace.id,
+      });
+    }
+    if (salesManData.mobile !== userMobile) {
+      updateMobile({
+        newMobile: userMobile,
+        inviteId: params?.get('id'),
+        workspaceId: workspace.id,
+      });
+    }
+    setEditPhnEmail(false);
+  };
 
-  const [getTeamMemberDetail, teamMemberDetailsResponse] =
-    useLazyGetTeamMemberDetailQuery();
+  const updateUserTypeRoleAndName = () => {
+    updateTeamMember({
+      workspaceId: workspace.id,
+      inviteId: params?.get('id'),
+      roleIds: userRole.map((role) => role.id),
+      teamMemberDetails: {
+        employeeName: userName,
+      },
+      userType: userType.name,
+    });
+
+    setEditDetails(false);
+  };
+
+  const updateDivision = () => {
+    assignTeamMember({
+      workspaceId: workspace.id,
+      teamMemberId: params?.get('id'),
+      divisionIds: selectedDivision.map((division) => division.id),
+    });
+
+    setEditDivision(false);
+  };
 
   useEffect(() => {
-    getTeamMemberDetail({
-      teamMemberId: params?.get('id'),
-      sellerWorkspaceId: workspace.id,
-    });
-  },[]);
+    if (salesManData.userType) {
+      setUserType(
+        typeOption.find((option) => salesManData.userType === option.name)
+      );
+    }
 
-  return { roleOption, typeOption };
+    if (salesManData.name) {
+      setUserName(salesManData.name);
+    }
+
+    if (salesManData.userRole) {
+      // const data = salesManData.userRole.
+    }
+
+    if (salesManData.email) {
+      setUserEmail(salesManData.email);
+    }
+
+    if (salesManData.mobile) {
+      setUserMobile(salesManData.mobile);
+    }
+
+    if (salesManData.divisions) {
+      setSelectedDivision(
+        salesManData.divisions.map((division) => ({
+          id: division.id,
+          name: division.name,
+        }))
+      );
+    }
+  }, [salesManData]);
+
+  useEffect(() => {
+    if (userRoleOption.length === 0) {
+      getRoles({});
+    }
+    if (divisionOption.length === 0) {
+      fetchDivisions({ workspaceId: workspace.id });
+    }
+  }, []);
+
+  useEffect(() => {
+    if (rolesResponse.isSuccess) {
+      const data = rolesResponse.data.roles.map((role) => ({
+        id: role.id,
+        name: role.title,
+      }));
+
+      setUserRoleOption(data);
+    }
+  }, [rolesResponse]);
+
+  useEffect(() => {
+    if (divisionsResponse.isSuccess) {
+      const data = divisionsResponse.data.divisions.map((divison) => ({
+        id: divison.id,
+        name: divison.name,
+      }));
+
+      setDivisionOption(data);
+    }
+  }, [divisionsResponse]);
+
+  return {
+    selectedDivision,
+    divisionOption,
+    userRole,
+    typeOption,
+    userRoleOption,
+    editDetails,
+    editPhnEmail,
+    userType,
+    userName,
+    userEmail,
+    editDivision,
+    userMobile,
+    setUserMobile,
+    setUserEmail,
+    setEditDivision,
+    setSelectedDivision,
+    setUserRole,
+    setUserName,
+    setUserType,
+    setEditPhnEmail,
+    setEditDetails,
+    updateUserPhnEmail,
+    updateUserTypeRoleAndName,
+    updateDivision,
+  };
 };

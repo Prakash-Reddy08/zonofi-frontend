@@ -124,6 +124,7 @@ import ArrowRight from './svgs/arrow-right.svg';
 import ArrowLeft from './svgs/arrow-left.svg';
 import ArrowDown from './svgs/arrow-up.svg';
 import ArrowUp from './svgs/arrow-down.svg';
+import {ReactComponent as WarningIconComponent} from './svgs/warning-icon.svg'
 import Warning from './svgs/warning-icon.svg';
 import AddCircle from './svgs/add-circle.svg';
 import UncheckedBox from './svgs/unchecked_checkbox.svg';
@@ -227,6 +228,7 @@ export const SHARED_PNGS = {
 };
 
 export const SHARED_SVGS = {
+  WarningIconComponent: WarningIconComponent,
   LocationCheckIn: LocationCheckIn,
   OrderPlaced: OrderPlaced,
   TimelineClockInOut: TimelineClockInOut,

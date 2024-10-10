@@ -1,6 +1,10 @@
 import React, { useContext } from 'react';
 import { Avatar, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
-import { Button } from '@mui/material';
+import { Button, Radio } from '@mui/material';
+import { VisitLocationStatus } from '@zonofi/common';
+import { GetString, MultiSelect } from '@zonofi/ui-components';
+import { useActivityTab } from '../hooks/useActivityTab';
+import { SVGS } from '@zonofi/seller-components';
 
 interface VisitedCarsProps {
   name: string;
@@ -8,6 +12,58 @@ interface VisitedCarsProps {
 
 export const VisitedCard = () => {
   const { theme } = useContext(ThemeContext);
+  const { modifyLocation, setModifyLocation } = useActivityTab();
+  const getString = ({ text, color }) => {
+    return (
+      <span
+        style={{
+          ...theme.fontConfig.regular,
+          fontSize: '12px',
+          color: color || '#2ABB7F',
+        }}
+      >
+        {text}
+      </span>
+    );
+  };
+
+  const locStatus = 'incorrect';
+
+  const getLocationStatus = (status: string) => {
+    switch (status) {
+      case VisitLocationStatus.UNAVAILABLE:
+        return {
+          icon: <SHARED_SVGS.WarningIconComponent color="#8C3CFF" />,
+          btnText: 'Save Location',
+          onButtonClick: () => {},
+          message: getString({
+            text: 'New location detected.',
+            color: '#8C3CFF',
+          }),
+        };
+      case VisitLocationStatus.INCORRECT:
+        return {
+          icon: <SHARED_SVGS.WarningIconComponent color="#DD360C" />,
+          btnText: 'Modify Location',
+          onButtonClick: () => {
+            setModifyLocation(true);
+          },
+          message: getString({
+            text: 'Check-in detected at an incorrect location.',
+            color: '#DD360C',
+          }),
+        };
+      default:
+        return {
+          icon: <SHARED_SVGS.WarningIconComponent color="#2ABB7F" />,
+          message: getString({
+            text: 'Correct Location.',
+            color: '#2ABB7F',
+          }),
+        };
+    }
+  };
+
   return (
     <div className="visited-card">
       <div className="visited-card-user-avatar">
@@ -74,7 +130,6 @@ export const VisitedCard = () => {
       <div
         style={{
           border: '1px solid #EEEFF2',
-          margin: '0 -16px',
           marginLeft: '40px',
         }}
       />
@@ -105,22 +160,139 @@ export const VisitedCard = () => {
             Civil Hospital, 4-150, near Kondapur, Sri Ram Nagar, Kondapur,
             Telangana 500084. Lat & Lon: 17.4624561, 78.3503435
           </span>
-          <Button
-            style={{
-              ...theme.fontConfig.regular,
-              fontSize: '14px',
-              color: 'white',
-              padding: '4px 12px',
-              maxWidth: 'fit-content',
-              borderRadius: '8px',
-              backgroundColor: '#32A7E8',
-              boxShadow: 'none',
-              textTransform: 'capitalize',
-            }}
-          >
-            Save Location
-          </Button>
+          <div className="visited-card-status">
+            {getLocationStatus(locStatus).icon}
+            {getLocationStatus(locStatus).message}
+          </div>
+          {getLocationStatus(locStatus).btnText && !modifyLocation && (
+            <Button
+              onClick={() => getLocationStatus(locStatus).onButtonClick()}
+              style={{
+                ...theme.fontConfig.regular,
+                fontSize: '14px',
+                color: 'white',
+                padding: '4px 12px',
+                maxWidth: 'fit-content',
+                borderRadius: '8px',
+                backgroundColor: '#32A7E8',
+                boxShadow: 'none',
+                textTransform: 'capitalize',
+              }}
+            >
+              {getLocationStatus(locStatus).btnText}
+            </Button>
+          )}
+          {/* here */}
+          {modifyLocation && (
+            <>
+              <div
+                style={{
+                  border: '1px solid #EEEFF2',
+                  margin: '12px 0px',
+                }}
+              />
+              {getString({
+                text: 'Choose the location or search and find the location from below',
+                color: '#44546F',
+              })}
+              <div className="visited-card-address-suggestion">
+                <Radio
+                  size="small"
+                  checked={false}
+                  onChange={() => {}}
+                  style={{
+                    padding: '0px',
+                    color: `${true ? '#758195' : '#32A7E8'}`,
+                  }}
+                />
+                <div className="visited-card-location-detail">
+                  <GetString
+                    text={'Arigato Universe Ltd'}
+                    fontColor="#44546F"
+                    fontSize="12px"
+                    fontStyle="semibold"
+                  />
+                  <GetString
+                    text={
+                      'Civil Hospital, 4-150, near Kondapur, Sri Ram Nagar, Kondapur, Telangana 500084. Lat & Lon: 17.4624561, 78.3503435'
+                    }
+                    fontColor="#44546F"
+                    fontSize="12px"
+                  />
+                </div>
+              </div>
+              <div
+                style={{
+                  border: '1px solid #EEEFF2',
+                  margin: '12px 0px',
+                }}
+              />
+              <MultiSelect
+                endAdornment={
+                  <img alt="search-glass" src={SHARED_SVGS.searchIcon} />
+                }
+                singleSelect={true}
+                setAvatar={
+                  <img
+                    alt="location"
+                    src={SVGS.Location}
+                    width={'24px'}
+                    height={'24px'}
+                  />
+                }
+                options={[]}
+                value={undefined}
+                onSelectValue={() => {}}
+                placeholder={'Search Location'}
+                customInputStyle={{ minHeight: '36px', padding: '0px' }}
+              />
+              <div className="visited-card-update-user">
+                <img alt="check-box" src={SHARED_SVGS.UncheckedBox} />
+                <GetString
+                  text="Update address in customer profile"
+                  fontSize="12px"
+                  fontColor="#44546F"
+                />
+              </div>
+              <div className="save-cancel-btn">
+                <Button
+                  style={{
+                    ...theme.fontConfig.regular,
+                    fontSize: '14px',
+                    color: 'white',
+                    padding: '4px 12px',
+                    maxWidth: 'fit-content',
+                    borderRadius: '8px',
+                    backgroundColor: '#32A7E8',
+                    boxShadow: 'none',
+                    textTransform: 'capitalize',
+                  }}
+                >
+                  Save Location
+                </Button>
+                <Button
+                  onClick={() => {
+                    setModifyLocation(false);
+                  }}
+                  style={{
+                    ...theme.fontConfig.regular,
+                    fontSize: '14px',
+                    color: '#44546F',
+                    padding: '4px 12px',
+                    minWidth: '110px',
+                    borderRadius: '8px',
+                    backgroundColor: '#DCDFE4',
+                    boxShadow: 'none',
+                    textTransform: 'capitalize',
+                  }}
+                >
+                  Cancel
+                </Button>
+              </div>
+            </>
+          )}
         </div>
+        {/* here */}
       </div>
     </div>
   );

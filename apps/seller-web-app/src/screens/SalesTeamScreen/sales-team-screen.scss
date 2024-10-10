@@ -34,6 +34,7 @@
   &-activity-tab {
     flex: 1;
     display: flex;
+    overflow: scroll;
   }
 
   &-map-view {
@@ -74,6 +75,19 @@
     display: flex;
     gap: 8px;
     align-items: center;
+  }
+
+  &-timeline-wrapper {
+    flex: 1;
+    overflow: scroll;
+    display: flex;
+    flex-direction: column;
+  }
+
+  &-timeline {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
   }
 }
 
@@ -136,6 +150,13 @@
   &-loaction {
     display: flex;
     gap: 12px;
+    margin: -8px;
+    padding: 8px;
+
+    &:hover {
+      border-radius: 4px;
+      background-color: #F7F8F9;
+    }
   }
 
   &-location-detail {
@@ -143,4 +164,46 @@
     flex-direction: column;
     gap: 2px;
   }
+
+  &-update-user {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    margin-bottom: 16px;
+  }
+
+  &-status {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+
+  &-address-suggestion {
+    padding: 10px 8px;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    border: 1px solid #DCDFE4;
+    border-radius: 4px;
+    background-color: white;
+  }
+
+  &-date {
+    padding: 4px 16px;
+    display: flex;
+    align-items: center;
+  }
+
+  &-empty-view {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+  }
+}
+
+.save-cancel-btn {
+  display: flex;
+  gap: 12px;
 }

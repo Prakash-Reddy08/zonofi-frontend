@@ -1,10 +1,37 @@
 import { InputText, ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { useDetails } from '../hooks/useDetails';
-import { MultiSelect } from '@zonofi/ui-components';
+import { DualButton, MultiSelect } from '@zonofi/ui-components';
+import { useSaleManagementTabs } from '../hooks/useSalesManagementTabs';
 export const Details = () => {
   const { theme } = useContext(ThemeContext);
-  const { roleOption, typeOption } = useDetails();
+  const { salesManData } = useSaleManagementTabs();
+  const {
+    divisionOption,
+    userRole,
+    typeOption,
+    userType,
+    userRoleOption,
+    editDetails,
+    editPhnEmail,
+    userName,
+    selectedDivision,
+    userEmail,
+    editDivision,
+    userMobile,
+    setUserMobile,
+    setEditDivision,
+    setUserEmail,
+    setSelectedDivision,
+    setUserRole,
+    setUserName,
+    setUserType,
+    setEditPhnEmail,
+    setEditDetails,
+    updateUserPhnEmail,
+    updateUserTypeRoleAndName,
+    updateDivision,
+  } = useDetails({ salesManData });
   return (
     <div className="detail-tab">
       <span
@@ -18,26 +45,41 @@ export const Details = () => {
       </span>
       <div className="detail-tab-personal-details">
         <InputText
-          title="Full Name"
-          name={'fullName'}
-          placeholder="Provide Full Name"
+          title="Phone Number"
+          name={'mobileNumber'}
+          placeholder="Phone Number"
+          value={userMobile}
+          inputFieldProps={{
+            disabled: !editPhnEmail,
+            onChange: (e) => setUserMobile(e.target.value),
+          }}
           onBlur={() => {}}
           textFeildStyleProps={{ width: '400px' }}
         />
         <InputText
-          title="Phone Number"
-          name={'mobileNumber'}
-          placeholder="Phone Number"
+          title="Email"
+          name={'email'}
+          value={userEmail}
+          inputFieldProps={{
+            disabled: !editPhnEmail,
+            onChange: (e) => setUserEmail(e.target.value),
+          }}
+          placeholder="Email"
           onBlur={() => {}}
           textFeildStyleProps={{ width: '400px' }}
         />
       </div>
-      <InputText
-        title="Email"
-        name={'email'}
-        placeholder="Email"
-        onBlur={() => {}}
-        textFeildStyleProps={{ width: '400px' }}
+      <DualButton
+        primary={{
+          text: editPhnEmail ? 'Save' : 'Change',
+          onClick: () =>{ editPhnEmail ? updateUserPhnEmail() : setEditPhnEmail(true)},
+        }}
+        secondary={
+          editPhnEmail && {
+            text: 'Cancel',
+            onClick: () => setEditPhnEmail(false),
+          }
+        }
       />
       <div style={{ border: '1px solid #EEEFF2' }} />
       <span
@@ -47,39 +89,80 @@ export const Details = () => {
           color: '#1D1D22',
         }}
       >
-        Roles And Types
+        Details
       </span>
       <div className="detail-tab-role-and-types">
+        <InputText
+          title="Full Name"
+          name={'fullName'}
+          value={userName}
+          placeholder="Provide Full Name"
+          inputFieldProps={{
+            onChange: (e) => {
+              setUserName(e.target.value);
+            },
+            disabled: !editDetails,
+          }}
+          onBlur={() => {}}
+          textFeildStyleProps={{ width: '400px' }}
+        />
         <MultiSelect
           title="Roles"
           hideAvatar={true}
-          options={roleOption}
-          value={undefined}
-          onSelectValue={(val) => {
-            console.log(val);
-          }}
+          options={userRoleOption}
+          value={userRole}
+          disabled={!editDetails}
+          onSelectValue={(val) => setUserRole(val)}
           placeholder={'User Role'}
-          customStyle={{ minHeight: '44px', width: '400px' }}
+          customInputStyle={{ minHeight: '44px' }}
         />
         <MultiSelect
           title="Type"
           hideAvatar={true}
           singleSelect={true}
           options={typeOption}
-          value={undefined}
-          onSelectValue={() => {}}
-          placeholder={'User Role'}
-          customStyle={{ minHeight: '44px', width: '400px' }}
+          value={userType}
+          disabled={!editDetails}
+          onSelectValue={(val) => {
+            setUserType({ id: val?.id, name: val?.name });
+          }}
+          placeholder={'Select User Type'}
+          customInputStyle={{ minHeight: '44px' }}
         />
       </div>
+      <DualButton
+        primary={{
+          text: editDetails ? 'Save' : 'Change',
+          onClick: () => editDetails ? updateUserTypeRoleAndName() : setEditDetails(true),
+        }}
+        secondary={
+          editDetails && {
+            text: 'Cancel',
+            onClick: () => setEditDetails(false),
+          }
+        }
+      />
       <MultiSelect
         title="Select Division"
+        disabled={!editDivision}
         hideAvatar={true}
-        options={typeOption}
-        value={undefined}
-        onSelectValue={() => {}}
-        placeholder={'User Role'}
-        customStyle={{ minHeight: '44px', width: '400px' }}
+        options={divisionOption}
+        value={selectedDivision}
+        onSelectValue={(val) => setSelectedDivision(val)}
+        placeholder={'Select Division'}
+        customInputStyle={{ minHeight: '44px' }}
+      />
+      <DualButton
+        primary={{
+          text: editDivision ? 'Save' : 'Change',
+          onClick: () => editDivision ? updateDivision() : setEditDivision(true),
+        }}
+        secondary={
+          editDivision && {
+            text: 'Cancel',
+            onClick: () => setEditDivision(false),
+          }
+        }
       />
     </div>
   );

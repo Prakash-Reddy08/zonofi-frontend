@@ -34,9 +34,13 @@ interface MultiSelectProps {
    */
   placeholder: string;
   /**
-   * Custom styple populated on the input feild
+   * Custom style populated over the multi-select.
    */
-  customStyle?: React.CSSProperties;
+  customMultiSelectStyle?: React.CSSProperties;
+  /**
+   * Custom style populated on the input feild
+   */
+  customInputStyle?: React.CSSProperties;
   /**
    * Provide this value for the required drop down (default: false)
    */
@@ -54,14 +58,14 @@ interface MultiSelectProps {
    */
   singleSelect?: boolean;
   /**
-   * An element to display at the start of the input field.
-   */
-  startAdornment?: React.JSX.Element;
-  /**
    * An element to display at the end of the input field.
    * Example: An icon or text.
    */
   endAdornment?: React.JSX.Element;
+  /**
+   * Disabled multi-select or select. By defaut false is given
+   */
+  disabled?: boolean;
 }
 
 const uncheckedIcon = (
@@ -95,12 +99,13 @@ export function MultiSelect(props: MultiSelectProps) {
     required,
     value,
     onSelectValue,
-    customStyle,
+    customInputStyle,
+    customMultiSelectStyle,
     setAvatar,
     hideAvatar = false,
     singleSelect = false,
-    startAdornment = null,
     endAdornment = null,
+    disabled = false,
   } = props;
   const { theme } = useContext(ThemeContext);
   const [borderColor, setBorderColor] = useState('#626F86');
@@ -130,7 +135,8 @@ export function MultiSelect(props: MultiSelectProps) {
         disableCloseOnSelect={!singleSelect}
         limitTags={4}
         options={options}
-        className='autocomplete-search-location'
+        disabled = {disabled}
+        className="autocomplete-search-location"
         sx={{
           '& fieldset': {
             border: 'none',
@@ -148,7 +154,7 @@ export function MultiSelect(props: MultiSelectProps) {
             },
           },
         }}
-        style={{ width: '100%' }}
+        style={{ width: '400px', ...customMultiSelectStyle }}
         clearIcon={null}
         onChange={(event, newValue) => {
           if (!singleSelect) {
@@ -223,19 +229,18 @@ export function MultiSelect(props: MultiSelectProps) {
             placeholder={placeholder}
             InputProps={{
               ...params.InputProps,
-              startAdornment: startAdornment,
               endAdornment: endAdornment,
               onFocus: () => setBorderColor('#33A7E8'),
               onBlur: () => setBorderColor('#626F86'),
               sx: {
                 minHeight: '88px',
                 maxHeight: '88px',
-                width: '300px',
+                width: '100%',
                 alignItems: 'flex-start',
                 border: `1px solid ${borderColor}`,
                 overflow: 'auto',
                 borderRadius: '6px',
-                ...customStyle,
+                ...customInputStyle,
               },
             }}
             inputProps={{

@@ -4,13 +4,22 @@ import { useActivityTab } from '../hooks/useActivityTab';
 import { SalesTeamDatePicker } from '../components/sales-team-date-picker';
 import { SVGS } from '@zonofi/seller-components';
 import moment from 'moment';
-import { TimeLine } from './timeline';
+import TimeLine from './timeline';
+import { isEmpty } from 'lodash';
+import { GetString } from '@zonofi/ui-components';
 
 export const ActivityView = () => {
   const { theme } = useContext(ThemeContext);
 
-  const { isSameDate, startDate, endDate, activitiydata,incrementDate, decrementDate } =
-    useActivityTab();
+  const {
+    isSameDate,
+    startDate,
+    endDate,
+    userActivityData,
+    activitiydata,
+    incrementDate,
+    decrementDate,
+  } = useActivityTab();
   return (
     <div className="sales-detail-screen-activity-view">
       <div className="sales-detail-screen-activity-header">
@@ -19,7 +28,7 @@ export const ActivityView = () => {
           <span
             style={{
               ...theme.fontConfig.semiBold,
-              fontSize: '16px',
+              fontSize: '14px',
               color: '#414854',
             }}
           >
@@ -35,7 +44,7 @@ export const ActivityView = () => {
                 style={{ cursor: 'pointer' }}
                 width={'14px'}
                 height={'14px'}
-                onClick={decrementDate}
+                onClick={() => decrementDate()}
               />
               <img
                 alt="right"
@@ -43,7 +52,7 @@ export const ActivityView = () => {
                 style={{ cursor: 'pointer', transform: 'rotate(180deg)' }}
                 width={'14px'}
                 height={'14px'}
-                onClick={incrementDate}
+                onClick={() => incrementDate()}
               />
             </>
           )}
@@ -63,7 +72,49 @@ export const ActivityView = () => {
           </span>
         </div>
       </div>
-      <TimeLine visits={activitiydata.data[0].visits}/>
+      <div className="sales-detail-screen-timeline-wrapper">
+        {!isEmpty(userActivityData) ? (
+          userActivityData.map((data) => (
+            <>
+              <div className="visited-card-date">
+                <div style={{ width: '100%', border: '1px solid #DFE0E0' }} />
+                <span
+                  style={{
+                    ...theme.fontConfig.semiBold,
+                    fontSize: '12px',
+                    color: '#808285',
+                    whiteSpace: 'nowrap',
+                    padding: '4px 12px',
+                    backgroundColor: '#FFFFFF',
+                    borderRadius: '24px',
+                  }}
+                >
+                  {moment(data.date).format('DD MMM YYYY')}
+                </span>
+                <div style={{ width: '100%', border: '1px solid #DFE0E0' }} />
+              </div>
+              <div className="sales-detail-screen-timeline">
+                <TimeLine
+                  clockinTime={moment(data.clockIn, 'HH:mm:ss').format(
+                    'hh:mm A'
+                  )}
+                  clockOutTime={moment(data.clockOut, 'HH:mm:ss').format(
+                    'hh:mm A'
+                  )}
+                  visits={activitiydata.data[0].visits}
+                />{' '}
+              </div>
+            </>
+          ))
+        ) : (
+          <div className="visited-card-empty-view">
+            <GetString
+              text="No clock in or checking to show"
+              fontColor="#414854"
+            />
+          </div>
+        )}
+      </div>
     </div>
   );
 };
