@@ -17,7 +17,9 @@ export const useActivityTab = () => {
   const [params] = useSearchParams();
   const [popup, setPopup] = useState(false);
   const [modifyLocation, setModifyLocation] = useState(false);
-  const [userActivityData, setUserActivityData] = useState<ClockInHistory[]>([]);
+  const [userActivityData, setUserActivityData] = useState<ClockInHistory[]>(
+    []
+  );
   const { startDate, endDate } = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.SALES_TEAM_ACTIVITY)
   );
@@ -63,7 +65,7 @@ export const useActivityTab = () => {
       startDate: moment(startDate).format('YYYY-MM-DD').toString(),
       endDate: moment(endDate).format('YYYY-MM-DD').toString(),
     });
-  }, []);
+  }, [startDate, endDate]);
 
   useEffect(() => {
     if (userActivityRes.isSuccess) {
