@@ -24,10 +24,14 @@ export const CheckinSearchView: React.FC<Props> = ({ data, onClose }) => {
 
   React.useEffect(() => {
     if (searchTerm.length > 2) {
-      const filteredData = data.filter((item) =>
-        item?.employeeName
-          ?.toLocaleLowerCase()
-          .includes(searchTerm?.toLocaleLowerCase())
+      const filteredData = data.filter(
+        (item) =>
+          item?.employeeName
+            ?.toLowerCase()
+            .includes(searchTerm?.toLowerCase()) ||
+          item?.teamMemberDetails?.employeeName
+            ?.toLowerCase()
+            .includes(searchTerm?.toLowerCase())
       );
       setSearchData(filteredData);
     } else {

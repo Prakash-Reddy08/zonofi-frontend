@@ -17,10 +17,11 @@ export interface VisitResponse {
       postcode: string;
     };
   };
-  activities?: Activity[];
+  activities?: Activities;
   workspaceId?: string;
   locationStatus?: string;
   teamMemberDetails?: TeamMemberDetails;
+  customerDetails?: CustomerDetails;
 }
 
 export interface VisitRequestParams {
@@ -75,10 +76,30 @@ export interface TeamMemberDetails {
   email: string;
 }
 
-export interface Activity {
+export interface Activities {
+  orders: OrderActivity[];
+  payments: PaymentActivity[];
+}
+export interface PaymentActivity {
+  paymentCollected: number;
+}
+export interface OrderActivity {
   id: number;
   orderPlacedAt: string;
   totalQuantity: number;
+  totalLineItems: number;
   refOrderNumber: string;
   totalWithTax: string;
+}
+
+interface CustomerDetails {
+  phone: string;
+  name: string;
+  companyName: string;
+  physicalAddress: {
+    address1: string;
+    address2: string;
+  };
+  cityName: string;
+  location: string | null;
 }

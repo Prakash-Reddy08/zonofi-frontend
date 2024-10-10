@@ -12,7 +12,7 @@ import {
   useAppSelector,
   useRecordVisitMutation,
 } from '@zonofi/seller-rtk-store';
-import { camelCase, startCase } from 'lodash';
+import { camelCase, isUndefined, startCase } from 'lodash';
 import moment from 'moment';
 import React from 'react';
 import { Linking, StyleSheet, TouchableOpacity, View } from 'react-native';
@@ -31,9 +31,12 @@ import { colors, globalStyles } from '../styles';
 import { CheckinModalType } from '../types';
 import Geocoder from 'react-native-geocoding';
 import { getConfigValue } from '@zonofi/common';
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import LinearGradient from 'react-native-linear-gradient';
 
 // Initialize with map key API
 Geocoder.init(getConfigValue('GOOGLE_MAP_API_KEY'));
+const ShimmerView = createShimmerPlaceholder(LinearGradient);
 interface CheckInModalViewProps {
   handleContentLayout: ({
     nativeEvent: {
@@ -108,7 +111,7 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
         ref={pagerViewRef}
         initialPage={0}
         scrollEnabled={false}
-        style={[{ width: '100%', height: ACTUAL_HEIGHT * 0.76 }]}
+        style={[{ width: '100%', height: ACTUAL_HEIGHT * 0.79 }]}
         useNext
       >
         <RequestCheckInView
@@ -187,7 +190,8 @@ const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
     longitudeDelta: 0.0421,
   });
   const [address, setAddress] = React.useState<string>('');
-
+  const [isAddressLoading, setIsAddressLoading] =
+    React.useState<boolean>(false);
   // Function to handle map clicks
   const handleMapPress = (event: MapPressEvent) => {
     const { latitude, longitude } = event.nativeEvent.coordinate;
@@ -206,6 +210,7 @@ const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
     title: string;
     val1?: string;
     val2?: string;
+    isVal2Loading?: boolean;
   }[] = [
     {
       icon: <SVGS.MarketGrey style={globalStyles.mT24} />,
@@ -224,6 +229,7 @@ const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
     {
       icon: <SVGS.ZotokLocation style={globalStyles.mT8} />,
       title: 'Location',
+      isVal2Loading: isAddressLoading,
       val2: `${address}\nLat & Lon: ${location.latitude}, ${location.longitude}`,
     },
     {
@@ -241,13 +247,15 @@ const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
   }, [checkinLocation]);
 
   React.useEffect(() => {
+    setIsAddressLoading(true);
     // Reverse geocode to get the address
     Geocoder.from(location.latitude, location.longitude)
       .then((json) => {
         const address = json.results[0].formatted_address;
         setAddress(address);
       })
-      .catch((error) => console.warn('Error getting address: ', error));
+      .catch((error) => console.warn('Error getting address: ', error))
+      .finally(() => setIsAddressLoading(false));
   }, [location]);
 
   return (
@@ -276,7 +284,7 @@ const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
       >
         <MapView
           style={styles.map}
-          // onPress={handleMapPress} // Capture map click
+          onPress={handleMapPress} // Capture map click
           initialRegion={location}
           showsUserLocation={true}
           // onRegionChangeComplete={(region) => setLocation(region)}
@@ -288,8 +296,6 @@ const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
             }}
             // draggable={true} // Enable dragging for the marker
             // onDragEnd={handleMapPress} // Capture new location on drag end
-            // title="My Marker"
-            // description="This is a description"
           />
         </MapView>
       </View>
@@ -329,19 +335,29 @@ const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
                   {item.val1}
                 </Text>
               )}
-              {!!item.val2 && (
-                <Text
-                  style={[
-                    globalStyles.ttHovesRegular14,
-                    {
-                      maxWidth: ACTUAL_WIDTH * 0.8,
-                      color: colors['lightTheme'].primaryTextBlack,
-                    },
-                  ]}
-                >
-                  {item.val2}
-                </Text>
-              )}
+              {!!item.val2 &&
+                (!isUndefined(item?.isVal2Loading) && item?.isVal2Loading ? (
+                  <ShimmerView
+                    height={ACTUAL_HEIGHT * 0.05}
+                    width={ACTUAL_WIDTH * 0.8}
+                    visible={false}
+                    shimmerStyle={[globalStyles.borderRd6]}
+                  />
+                ) : (
+                  <Text
+                    numberOfLines={3}
+                    ellipsizeMode="tail"
+                    style={[
+                      globalStyles.ttHovesRegular14,
+                      {
+                        maxWidth: ACTUAL_WIDTH * 0.8,
+                        color: colors['lightTheme'].primaryTextBlack,
+                      },
+                    ]}
+                  >
+                    {item.val2}
+                  </Text>
+                ))}
             </View>
           </View>
         ))}
@@ -481,7 +497,9 @@ const SuccessfullCheckinView: React.FC<SuccessfullCheckinViewProps> = ({
                   { color: colors['lightTheme'].brandiesBlue },
                 ]}
               >
-                {lat && lng ? `${lat}, ${lng}` : ''}
+                {lat && lng
+                  ? `${Number(lat).toFixed(4)}, ${Number(lat).toFixed(4)}`
+                  : ''}
               </Text>
             </TouchableOpacity>
           </View>

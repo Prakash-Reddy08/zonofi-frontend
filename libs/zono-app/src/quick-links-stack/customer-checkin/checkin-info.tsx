@@ -3,21 +3,50 @@ import { colors, globalStyles } from '../../styles';
 import { Text } from '../../common';
 import moment from 'moment';
 import { SVGS } from '../../assets';
+import Geocoder from 'react-native-geocoding';
+import { getConfigValue } from '@zonofi/common';
+import React from 'react';
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import LinearGradient from 'react-native-linear-gradient';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
+import { ActivityProps } from './types';
 
-const DUMMY_ADDRESS =
-  'Civil Hospital, 4-150, near kondapur, Sri Ram Nagar, Kondapur, Telangana 500084.\n Lat & Lon: 17.4624561, 78.3503435';
+// Initialize with map key API
+Geocoder.init(getConfigValue('GOOGLE_MAP_API_KEY'));
+const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
-interface CheckinInfoProp {
+export interface CheckinInfoProps extends ActivityProps {
   visitedDateTime: string;
   address?: string;
   locationStatus: string;
+  location: {
+    lat: string;
+    lng: string;
+  };
 }
 
-export const CheckinInfo: React.FC<CheckinInfoProp> = ({
+export const CheckinInfo: React.FC<CheckinInfoProps> = ({
   visitedDateTime,
-  address = DUMMY_ADDRESS,
+  // address = DUMMY_ADDRESS,
   locationStatus,
+  location,
 }) => {
+  const [address, setAddress] = React.useState<string>('');
+  const [isLoading, setIsLoading] = React.useState(false);
+  React.useEffect(() => {
+    setIsLoading(true);
+    // Reverse geocode to get the address
+    Geocoder.from(location.lat, location.lng)
+      .then((json) => {
+        const address = json.results[0].formatted_address;
+        setAddress(address);
+      })
+      .catch((error) => {
+        console.warn('Error getting address: ', error);
+      })
+      .finally(() => setIsLoading(false));
+  }, [location]);
+
   const isCorrectLocation = locationStatus === 'correct';
   const Icon = SVGS[isCorrectLocation ? 'GreenTickXS' : 'DangerXS'];
   return (
@@ -32,24 +61,32 @@ export const CheckinInfo: React.FC<CheckinInfoProp> = ({
       >
         {`${moment(visitedDateTime).format('Do MMM, hh:mm A')} • Check In`}
       </Text>
-      <Text
-        style={[
-          globalStyles.ttHovesRegular12,
-          {
-            color: colors['lightTheme'].textSecondary,
-          },
-        ]}
-      >
-        {/* {startCase(
-        camelCase(
-          Object.values(address || {}).join('')
-        )
-      )} */}
-        {address}
-      </Text>
+      {isLoading ? (
+        <ShimmerView
+          height={ACTUAL_HEIGHT * 0.05}
+          width={ACTUAL_WIDTH * 0.7}
+          visible={false}
+          shimmerStyle={[globalStyles.borderRd6]}
+        />
+      ) : (
+        <Text
+          numberOfLines={3}
+          ellipsizeMode="tail"
+          style={[
+            globalStyles.ttHovesRegular12,
+            {
+              color: colors['lightTheme'].textSecondary,
+            },
+          ]}
+        >
+          {`${address}\nLat & Lon: ${Number(location?.lat)?.toFixed?.(
+            4
+          )}, ${Number(location?.lng)?.toFixed?.(4)}`}
+        </Text>
+      )}
       {!!locationStatus && (
         <View style={[globalStyles.flexRow, globalStyles.gap4]}>
-          {<Icon style={globalStyles.mT2}/>}
+          {<Icon style={globalStyles.mT2} />}
           <Text
             style={[
               isCorrectLocation
