@@ -105,9 +105,13 @@ export const useDetails = (props: UseDetailsProps) => {
       setUserName(salesManData.name);
     }
 
-    // if (salesManData.userRole) {
-    //   const data = salesManData.userRole.map((role)=>({id:, name:''}))
-    // }
+    if (salesManData.userRole) {
+      const data = salesManData.userRole.map((role) => ({
+        id: role.roleId,
+        name: role.title,
+      }));
+      setUserRole(data);
+    }
 
     if (salesManData.email) {
       setUserEmail(salesManData.email);

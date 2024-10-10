@@ -2,15 +2,13 @@ import React from 'react';
 import { useRolesAndAccess } from '../hooks/useRolesAndAccessTab';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import { AllInclusiveTable, TableSkeleton } from '@zonofi/shared';
-import {
-  SalesManData,
-} from '../hooks/useSalesManagementTabs';
+import { SalesManData } from '../hooks/useSalesManagementTabs';
 interface RolesAndAccessProps {
   salesManData?: SalesManData;
 }
 export const RolesAndAccess = (props: RolesAndAccessProps) => {
   const { salesManData } = props;
-  const { columns } = useRolesAndAccess({ salesManData });
+  const { columns, getColumnData } = useRolesAndAccess({ salesManData });
   return (
     <div
       style={{
@@ -44,7 +42,7 @@ export const RolesAndAccess = (props: RolesAndAccessProps) => {
               borderBottom: '1px solid #EEEFF2',
             }}
             columns={columns}
-            data={[]}
+            data={getColumnData() || []}
             wrapperClassName={'fixActionColumn'}
           />
         )}
