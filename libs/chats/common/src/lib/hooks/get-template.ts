@@ -952,14 +952,10 @@ export const useGetTemplateFromData = (
       : type
     : undefined;
   if (type === MessageType.PAYMENT && msgData?.status === 'SNT') {
-    console.log(msgData, type, msgType, message, 'debugging payment message');
     msgType = 'paymentReceived';
   }
   const templateName = msgType ? getTemplateKey(msgType) : undefined;
 
-  if (type === MessageType.PAYMENT && msgData?.status === 'SNT') {
-    console.log(templateName, 'debugging payment message 2');
-  }
   if (type === MessageType.CHANNEL_UPDATE) {
     return { template: getTextTemplate(text), buttons: [] };
   } else if (type === MessageType.INTERACTIVE) {
