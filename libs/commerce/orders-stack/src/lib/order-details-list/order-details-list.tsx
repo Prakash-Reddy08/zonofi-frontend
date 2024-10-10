@@ -18,7 +18,7 @@ import {
   ColumnKey,
   OrderStatusEnum,
 } from '@zonofi/seller-rtk-store';
-import { useReactTableCell } from '@zonofi/seller-utilities';
+import { useGetIsUserPermitted, useReactTableCell } from '@zonofi/seller-utilities';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import _ from 'lodash';
 import Popup from 'reactjs-popup';
@@ -129,7 +129,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const loggedInUserType = useGetLoggedInUserType();
-
+  const isUserPermittedToEditPrice = useGetIsUserPermitted(['sales_order_price_edit'])
   const [openReplaceDropdown, setOpenReplaceDropdown] = useState(false);
   const [activeRow, setActiveRow] = useState<number>(0);
   const [activeInputType, setActiveInputType] = useState<'price' | 'quantity'>(
@@ -429,7 +429,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         pts:
           item?.productVariant?.id === null ? (
             <span>-</span>
-          ) : isEditable ? (
+          ) : isUserPermittedToEditPrice ? (
             <div
               style={{
                 display: 'flex',

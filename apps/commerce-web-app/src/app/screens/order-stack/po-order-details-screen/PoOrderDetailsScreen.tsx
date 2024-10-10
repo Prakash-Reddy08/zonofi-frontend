@@ -199,13 +199,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
 
   const isEditable = useMemo(() => {
     if (BeforeConfirmedOrderStatuses.includes(response?.data?.orderState)) {
-      if (['distributor'].includes(loggedInUserType)) {
-        return isUserPermittedToWrite;
-      } else if (['sales'].includes(loggedInUserType)) {
-        return isCFAPermittedToCreateOrder;
-      } else {
-        return isUserPermittedToWrite;
-      }
+      return isUserPermittedToWrite;
     }
     return false;
   }, [
