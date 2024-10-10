@@ -183,29 +183,31 @@ const OrderEditScreenLayout: React.FC<Props> = ({
         </div>
         <img src={SVGS.ZotokLogoGreen} />
       </div>
-      <div
-        style={{
-          display: 'flex',
-          padding: 15,
-          background: '#DBE9FF',
-          color: '#00398C',
-          gap: 5,
-          alignItems: 'flex-start',
-        }}
-      >
-        <img src={SVGS.InfoIcon} />
-        <span
+      {!orderData?.showPrice && (
+        <div
           style={{
-            fontSize: 12,
-            letterSpacing: 0.3,
-            lineHeight: '1.3',
-            ...theme.fontConfig.condensedSemiBold,
+            display: 'flex',
+            padding: 15,
+            background: '#DBE9FF',
+            color: '#00398C',
+            gap: 5,
+            alignItems: 'flex-start',
           }}
         >
-          Estimate for your requirement will be available after the
-          confirmation!
-        </span>
-      </div>
+          <img src={SVGS.InfoIcon} />
+          <span
+            style={{
+              fontSize: 12,
+              letterSpacing: 0.3,
+              lineHeight: '1.3',
+              ...theme.fontConfig.condensedSemiBold,
+            }}
+          >
+            Estimate for your requirement will be available after the
+            confirmation!
+          </span>
+        </div>
+      )}
       <div
         id="ordersummary_main_section"
         style={{
@@ -428,9 +430,7 @@ const OrderEditScreenLayout: React.FC<Props> = ({
                       </Button>
                       <input
                         style={{
-                          margin: '0px',
                           minWidth: '22px',
-                          padding: 0,
                           fontSize: '14px',
                           textAlign: 'center',
                           border: 0,
@@ -659,7 +659,6 @@ const OrderEditScreenLayout: React.FC<Props> = ({
                       style={{
                         border: 0,
                         fontSize: '16px',
-                        color: '#B3B9C4',
                         fontFamily: `${theme.fontConfig.regular} !important`,
                       }}
                       type="text"
@@ -742,10 +741,8 @@ const OrderEditScreenLayout: React.FC<Props> = ({
                         >
                           {product?.name}
                         </h4>
-                        <p
+                        <div
                           style={{
-                            padding: '0 0 0px',
-                            margin: 0,
                             fontSize: '14px',
                             color: '#091E42',
                             display: 'flex',
@@ -757,15 +754,32 @@ const OrderEditScreenLayout: React.FC<Props> = ({
                         >
                           <span
                             style={{
-                              fontSize: '12px',
-                              color: '#758195',
-                              display: 'block',
+                              fontSize: 12,
+                              color: '#8590a2',
                             }}
                           >
                             Pack Size
                           </span>
                           <span>{product?.packSize}</span>
-                        </p>
+                        </div>
+                        {orderData?.showPrice && (
+                          <div
+                            className=""
+                            style={theme.fontConfig.condensedSemiBold}
+                          >
+                            <span
+                              style={{
+                                fontSize: 12,
+                                color: '#8590a2',
+                              }}
+                            >
+                              {`Price: `}
+                            </span>
+                            <span style={{ fontSize: 14, color: '#091E42' }}>
+                              {getFormattedAmount(product?.price / 100)}
+                            </span>
+                          </div>
+                        )}
                         {(product?.promotions?.length !== 0 ||
                           product?.collections?.length !== 0) && (
                           <div style={{ display: 'flex' }}>
