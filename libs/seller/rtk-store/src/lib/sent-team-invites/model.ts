@@ -464,6 +464,7 @@ export interface GetTeamMemberDetailResponse {
 export interface UserRole {
   inviteId: string;
   slug: string;
+  roleId: string;
   invitedUserId: string;
   title: string;
 }
@@ -484,7 +485,7 @@ export interface Visit {
   visitTime: string;
   location: VisitLocation;
   status?: string;
-  activities: Activity[];
+  activities: ActivityData[];
   locationStatus?: string;
 }
 
@@ -500,7 +501,7 @@ export interface VisitLocation {
   longitude: number;
 }
 
-export interface Activity {
+export interface ActivityData {
   type: string;
   time: string;
   orderId?: string;

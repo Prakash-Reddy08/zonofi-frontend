@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Activity } from '../tabs/activity';
+import { ActivityTab } from '../tabs/activity';
 import { Details } from '../tabs/details';
 import { RolesAndAccess } from '../tabs/roles-and-access';
 import {
@@ -47,6 +47,7 @@ const salesManInitialState: SalesManData = {
   userRole: [{
     inviteId: '',
     slug: '',
+    roleId:'',
     invitedUserId: '',
     title: '',
   }],
@@ -75,7 +76,7 @@ export const useSaleManagementTabs = () => {
       case 'Roles and Access':
         return <RolesAndAccess salesManData={salesManData} />;
       case 'Activity':
-        return <Activity />;
+        return <ActivityTab />;
       case 'Details': // intentional fall back for default case
       default:
         return <Details salesManData={salesManData} />;
@@ -124,7 +125,7 @@ export const useSaleManagementTabs = () => {
         }
       }
 
-      console.log('salesManData', salesManData);
+      // console.log('salesManData', salesManData);
     }
   }, [teamMemberDetailsResponse]);
   return {
