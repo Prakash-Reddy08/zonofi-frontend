@@ -1,6 +1,11 @@
 import React, { useState } from 'react';
 import { Tab, Tabs } from '@mui/material';
-import { ThemeContext, ToastType, TostMsg } from '@zonofi/shared';
+import {
+  NewSwitchTabs,
+  ThemeContext,
+  ToastType,
+  TostMsg,
+} from '@zonofi/shared';
 import {
   closeChatActionDrawer,
   dispatch,
@@ -9,12 +14,12 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ChatDrawerCreateOrderUploadFileTab } from './chat-drawer-create-order-upload-file';
 import { ChatDrawerForCreateOrderInputText } from './chat-drawer-create-order-input-text';
+import { ChatDrawerCreateOrderProductListTab } from './chat-drawer-create-order-product-list';
 import { DrawerWrapper } from '../../drawer-wrapper';
 import { Toast } from '@zonofi/seller-design-system';
 import { DrawerHeader } from '../drawer-header';
 import { MessageType } from '@zonofi/common';
-
-type TabType = 'UploadFile' | 'InputText';
+import './chat-drawer-create-order.scss';
 
 interface ChatDrawerForCreateOrderProps {
   publishMessage: (
@@ -28,13 +33,14 @@ export const ChatDrawerForCreateOrder: React.FC<
   ChatDrawerForCreateOrderProps
 > = ({ publishMessage }) => {
   const { theme } = React.useContext(ThemeContext);
-  const [currentTab, setCurrentTab] = useState<TabType>('UploadFile');
   const [toastMsg, setToastMsg] = useState<TostMsg>({
     toast: false,
     toastType: ToastType.WARNING,
     title: '',
     msg: '',
   });
+  const [tab, setTab] = React.useState(0);
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
 
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const isOpen = actionDrawer?.open;
@@ -43,93 +49,56 @@ export const ChatDrawerForCreateOrder: React.FC<
     dispatch(closeChatActionDrawer());
   };
 
-  const renderTabs = () => {
-    return (
-      <Tabs
-        value={currentTab}
-        onChange={(e, newVal: TabType) => {
-          setCurrentTab(newVal);
-        }}
-        style={{
-          width: '100%',
-          display: 'flex',
-          justifyContent: 'space-around',
-        }}
-      >
-        <Tab
-          style={{
-            ...theme.fontConfig.semiBold,
-            fontSize: 12,
-            color: currentTab !== 'UploadFile' ? '#808285' : '#285376',
-            textTransform: 'none',
-            flex: 1,
-            width: '40%',
-          }}
-          value={'UploadFile'}
-          label={
-            <span
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                color: currentTab !== 'UploadFile' ? '#808285' : '#285376',
-              }}
-            >
-              Upload File
-            </span>
-          }
-        />
-        <Tab
-          style={{
-            ...theme.fontConfig.semiBold,
-            fontSize: 12,
-            color: currentTab !== 'InputText' ? '#808285' : '#285376',
-            textTransform: 'none',
-            flex: 1,
-            width: '40%',
-          }}
-          value={'InputText'}
-          label={
-            <span
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                color: currentTab !== 'InputText' ? '#808285' : '#285376',
-              }}
-            >
-              Input Text
-            </span>
-          }
-        />
-      </Tabs>
-    );
-  };
+  const tabs = [
+    { tabName: 'Products' },
+    { tabName: 'Upload CSV' },
+    { tabName: 'Input Product List' },
+  ];
 
   return (
-    <DrawerWrapper open={isOpen} onClose={onCloseDrawer} variant="small">
+    <DrawerWrapper open={isOpen} onClose={onCloseDrawer} width={'62%'}>
       <div className="chat-drawer-main" style={{ background: 'white' }}>
         <DrawerHeader
           onCloseActionDrawer={onCloseDrawer}
           action={actionDrawer?.type || ''}
         />
         <div className="divider" />
-        <div className="contents">
-          {renderTabs()}
-          {currentTab === 'UploadFile' ? (
+        <NewSwitchTabs
+          tabs={tabs}
+          selectedTab={tab}
+          setSelectedTab={setTab}
+          tabButtonStyle={{
+            minWidth: 130,
+            marginRight: 15,
+            height: 48,
+          }}
+        />
+        <div className="divider" />
+        {tab === 0 ? (
+          <ChatDrawerCreateOrderProductListTab
+            onCloseDrawer={onCloseDrawer}
+            publishMessage={publishMessage}
+            setToastMsg={setToastMsg}
+            setSelectedIds={setSelectedIds}
+            selectedIds={selectedIds}
+          />
+        ) : tab === 1 ? (
+          <div className="contents">
             <ChatDrawerCreateOrderUploadFileTab
               onCloseDrawer={onCloseDrawer}
               publishMessage={publishMessage}
               setToastMsg={setToastMsg}
             />
-          ) : (
+          </div>
+        ) : (
+          <div className="contents">
             <ChatDrawerForCreateOrderInputText
               onCloseDrawer={onCloseDrawer}
               publishMessage={publishMessage}
               setToastMsg={setToastMsg}
             />
-          )}
-        </div>
+          </div>
+        )}
       </div>
       <Toast
         open={toastMsg.toast}

@@ -384,7 +384,6 @@ export const useReactTableCell = (
             textOverflowLimit={value?.textOverflowLimit}
             isHyperLink={value?.isHyperLink}
             swapIcon={value?.swapIcon}
-            
           />
         );
       case 'avatarName':
@@ -440,6 +439,9 @@ export const useReactTableCell = (
               selectedOrder={value}
               keyboardItemMetaData={value?.keyboardItemMetaData}
               defaultMOQ={value?.defaultMOQ}
+              customerId={value?.customerId}
+              onSuccessDeletedToCart={value?.onSuccessDeletedToCart}
+              onSuccessAddedToCart={value?.onSuccessAddedToCart}
             />
           </View>
         ) : null;
