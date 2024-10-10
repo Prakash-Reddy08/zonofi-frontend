@@ -1,4 +1,4 @@
-import React, { useContext, useState, useRef, useEffect } from 'react';
+import React, { useContext, useState, useRef, useEffect, useMemo } from 'react';
 import {
   ThemeContext,
   SHARED_SVGS,
@@ -40,8 +40,9 @@ import {
   OrderImportSourceEnum,
   useLazyListCartQuery,
   getActivePoOrderFiles,
+  updateChatActionDrawer,
 } from '@zonofi/seller-rtk-store';
-import { MessageType } from '@zonofi/common';
+import { ChatActionType, MessageType } from '@zonofi/common';
 
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { getFormattedAmount, titleTruncate } from '@zonofi/common';
@@ -99,13 +100,30 @@ export const ChatDrawerCreateOrderProductListTab: React.FC<
     useState<KeyboardItemMetaData>({
       keyboardAction: KeyboardAction.null,
       keyboardCallback: () => {},
-      keyboardActiveIndex: -1,
-      itemIndex: -1,
+      keyboardActiveIndex: 0,
+      itemIndex: 0,
     });
 
   const columnConfig = useAppSelector(
     getConfigByTableKey('chatActionCreateOrder')
   );
+
+
+  useEffect(() => {
+    if (response?.isSuccess) {
+      dispatch(
+        updateChatActionDrawer({
+          open: false,
+          type: ChatActionType.DETAILS,
+          suggestions: [],
+          // entityId: null,
+          tab: 0,
+          customerId: '',
+          timetoken: '',
+        })
+      );
+    }
+  },[response])
 
   const postAddToCartItems = () => {
     postCart({
@@ -314,9 +332,7 @@ export const ChatDrawerCreateOrderProductListTab: React.FC<
     [];
 
   const checkboxData = {
-    checkboxIcon: isViewSummary
-      ? null
-      : selectedIds?.length > 0
+    checkboxIcon: selectedIds?.length > 0
       ? selectedData?.every((x) => selectedIds?.includes(x))
         ? SHARED_SVGS.CheckBoxBlueSVG
         : SHARED_SVGS.Neutral
@@ -354,7 +370,7 @@ export const ChatDrawerCreateOrderProductListTab: React.FC<
           fontSize: 16,
         }}
         subHeading={{
-          text: '',
+          text: 'Search and Add Products',
           fontSize: 12,
           textColor: '#676769',
         }}
@@ -723,6 +739,18 @@ export const ChatDrawerCreateOrderProductListTab: React.FC<
     () => {},
     checkboxData
   );
+
+
+  const tableParams = useMemo(() => {
+    return {
+      containerRef: containerRef,
+      currentActiveIndex: keyboardItemMetaData.keyboardActiveIndex,
+      listItemRefs: listItemRefs,
+    };
+  }, [containerRef, keyboardItemMetaData, listItemRefs]);
+
+
+
   return (
     <div className="create-order-product-list-section">
       {renderProductListHeader()}
@@ -745,6 +773,9 @@ export const ChatDrawerCreateOrderProductListTab: React.FC<
             columns={columns}
             data={getRowCellDataMap(filteredDataList ?? [])}
             headerPaddingLeft={isViewSummary ? 20 : 0}
+            containerRef={tableParams.containerRef}
+            currentActiveIndex={tableParams.currentActiveIndex}
+            listItemRefs={tableParams.listItemRefs}
           />
         )}
       </div>
