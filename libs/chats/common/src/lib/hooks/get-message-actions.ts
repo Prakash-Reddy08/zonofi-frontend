@@ -189,6 +189,7 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
           updateChatActionDrawer({
             open: true,
             type: ChatActionType.MESSAGE_INFO,
+            msgEnvolope: envelope,
           })
         ),
     },

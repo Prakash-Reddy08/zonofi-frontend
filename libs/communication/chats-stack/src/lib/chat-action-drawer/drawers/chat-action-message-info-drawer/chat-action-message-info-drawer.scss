@@ -98,3 +98,27 @@
 .chat-action-divider {
   border: 1px solid #f2f2f2;
 }
+
+.chat-action-message-info-insight-details-item {
+  display: flex;
+  flex-direction: column;
+  padding: 15px 20px;
+  min-width: 300px;
+  gap: 10px;
+
+  .insight-details-row-1 {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+
+    &-col-2 {
+      display: flex;
+      flex-direction: column;
+    }
+  }
+  .insight-details-row-2 {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+}

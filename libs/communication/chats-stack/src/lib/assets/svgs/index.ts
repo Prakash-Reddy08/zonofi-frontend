@@ -100,6 +100,7 @@ import MessageInfoNotSent from './message-info-not-sent.svg';
 import MessageInfoDelivered from './message-info-delivered.svg';
 import MessageInfoNotDelivered from './message-info-not-delivered.svg';
 import MessageInfoSeen from './message-info-seen.svg';
+import {ReactComponent as LeftArrow} from './left-arrow.svg';
 
 const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
@@ -206,4 +207,5 @@ export const COMMS_SVGS = {
   MessageInfoDelivered,
   MessageInfoNotDelivered,
   MessageInfoSeen,
+  LeftArrow,
 };

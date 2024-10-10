@@ -2,34 +2,40 @@ import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 
-export const MessageInsight: React.FC = () => {
+interface MessageInsightProps {
+  onSelectMsgState: (selectedMsgState: string) => any;
+}
+
+export const MessageInsight: React.FC<MessageInsightProps> = ({
+  onSelectMsgState,
+}) => {
   const { theme } = useContext(ThemeContext);
 
   const states = [
     {
       icon: COMMS_SVGS.MessageInfoSent,
       title: 'Sent',
-      count: 100,
+      count: '',
     },
-    {
-      icon: COMMS_SVGS.MessageInfoNotSent,
-      title: 'Not Sent',
-      count: 200,
-    },
+    // {
+    //   icon: COMMS_SVGS.MessageInfoNotSent,
+    //   title: 'Not Sent',
+    //   count: 200,
+    // },
     {
       icon: COMMS_SVGS.MessageInfoDelivered,
       title: 'Delivered',
-      count: 300,
+      count: '',
     },
-    {
-      icon: COMMS_SVGS.MessageInfoNotDelivered,
-      title: 'Not Delivered',
-      count: 400,
-    },
+    // {
+    //   icon: COMMS_SVGS.MessageInfoNotDelivered,
+    //   title: 'Not Delivered',
+    //   count: 400,
+    // },
     {
       icon: COMMS_SVGS.MessageInfoSeen,
       title: 'Seen',
-      count: 500,
+      count: '',
     },
   ];
 
@@ -50,7 +56,10 @@ export const MessageInsight: React.FC = () => {
         {states?.map((state, index) => {
           return (
             <>
-              <div className="chat-action-message-info-insight-item">
+              <div
+                className="chat-action-message-info-insight-item"
+                onClick={() => onSelectMsgState(state?.title)}
+              >
                 <div className="chat-action-message-info-insight-1">
                   <img
                     src={state?.icon}
