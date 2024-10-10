@@ -1,26 +1,42 @@
 import React, { useContext } from 'react';
 import './chat-action-message-info-drawer.scss';
 import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
-import { ThemeContext, colors } from '@zonofi/shared';
+import { SHARED_SVGS, ThemeContext, colors } from '@zonofi/shared';
 import { ChatSVGS } from '@zonofi/chats-common';
 import { MessageInsight } from './components/message-insight';
 import { useChatActionMessageInfoDrawer } from './hooks/useChatActionMessageInfoDrawer';
 import { MessageInsightDetails } from './components/message-insight-details';
+import { MessageTemplate } from '@zonofi/chats-web';
+import { getChatActionDrawer, useAppSelector } from '@zonofi/seller-rtk-store';
 
 export const ChatActionMessageInfoDrawer: React.FC = () => {
   const { theme } = useContext(ThemeContext);
+  const actionDrawer = useAppSelector(getChatActionDrawer);
   const { selectedMsgState, setSelectedMsgState, onCloseActionDrawer } =
     useChatActionMessageInfoDrawer();
 
   return (
     <div className="chat-action-message-info-drawer">
       <div className="chat-action-message-info-header">
-        {selectedMsgState !== '' ? (
-          <COMMS_SVGS.LeftArrow
-            color={colors.gray.primary}
-            onClick={() => setSelectedMsgState('')}
-            style={{ width: 16, height: 16, cursor: 'pointer' }}
-          />
+        {selectedMsgState?.id !== '' ? (
+          <>
+            {/* <COMMS_SVGS.LeftArrow
+              color={colors.gray.primary}
+              onClick={() => setSelectedMsgState({ id: '', title: '' })}
+              style={{ width: 16, height: 16, cursor: 'pointer' }}
+            /> */}
+            <img
+              src={SHARED_SVGS.ArrowUp}
+              color={colors.gray.primary}
+              onClick={() => setSelectedMsgState({ id: '', title: '' })}
+              style={{
+                width: 16,
+                height: 16,
+                cursor: 'pointer',
+                rotate: '90deg',
+              }}
+            />
+          </>
         ) : (
           <COMMS_SVGS.CloseCross
             color={colors.gray.primary}
@@ -32,7 +48,9 @@ export const ChatActionMessageInfoDrawer: React.FC = () => {
           className="comms-font-size-regular"
           style={theme.fontConfig.semiBold}
         >
-          {selectedMsgState !== '' ? selectedMsgState : 'Message Info'}
+          {selectedMsgState?.id !== ''
+            ? selectedMsgState?.title
+            : 'Message Info'}
         </span>
       </div>
       <div
@@ -42,14 +60,32 @@ export const ChatActionMessageInfoDrawer: React.FC = () => {
           backgroundRepeat: 'repeat',
           backgroundColor: '#FCF9F3',
         }}
-      ></div>
+      >
+        <MessageTemplate
+          envelope={actionDrawer?.msgEnvolope}
+          customStyles={{
+            boxShadow: 'rgba(11, 20, 26, 0.13) 0px 1px 0.5px',
+            padding: '4px',
+            maxWidth: '250px',
+            boxSizing: 'border-box',
+            display: 'flex',
+            flexDirection: 'column',
+            background: 'rgb(219, 233, 255)',
+          }}
+        />
+      </div>
       <div className="chat-action-message-info-options">
         {/* <FailedToSend /> */}
-        {selectedMsgState !== '' ? (
+        {selectedMsgState?.id !== '' ? (
           <MessageInsightDetails selectedMsgState={selectedMsgState} />
         ) : (
           <MessageInsight
-            onSelectMsgState={(val) => setSelectedMsgState(val)}
+            onSelectMsgState={(val) =>
+              setSelectedMsgState({
+                id: val?.id,
+                title: val?.title,
+              })
+            }
           />
         )}
       </div>
