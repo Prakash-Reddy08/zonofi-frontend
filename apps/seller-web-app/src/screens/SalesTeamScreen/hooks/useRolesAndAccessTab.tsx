@@ -1,11 +1,9 @@
 import {
-  ColumnConfig,
   getWorkspace,
   Permission,
   useAppSelector,
   useGetRoleByIDsMutation,
 } from '@zonofi/seller-rtk-store';
-import { useReactTableCell } from '@zonofi/seller-utilities';
 import { SalesManData } from './useSalesManagementTabs';
 import { useEffect, useState } from 'react';
 interface UseRolesAccessProps {
@@ -17,47 +15,45 @@ export const useRolesAndAccess = (props: UseRolesAccessProps) => {
   const [userPermissions, setUserPermissions] = useState<Permission[]>([]);
   const [getPermissions, permissionsResponse] = useGetRoleByIDsMutation();
 
-  const config: Record<any, ColumnConfig> = {
-    role: {
-      name: '',
-    },
-    access: {
-      name: '',
-    },
-    secondTimeRole: {
-      name: '',
-    },
-    secondTimeAccess: {
-      name: '',
-    },
+  const getSecondColumnData = () => {
+    const data = [];
+    let readAccess = 0;
+    let writeAccess = 0;
+    for (let i = 1; i < userPermissions.length; i = i + 2) {
+      data.push({
+        role: userPermissions[i].code,
+      });
+      if (userPermissions[i].slugs?.some((x) => x.slug.includes('read'))) {
+        readAccess++;
+      }
+
+      if (userPermissions[i].slugs?.some((x) => x.slug.includes('write'))) {
+        writeAccess++;
+      }
+    }
+
+    return { data, readAccess, writeAccess };
   };
 
-  const columns = useReactTableCell(
-    config,
-    () => {},
-    '',
-    () => {},
-    ''
-  );
-
-  const getColumnData = () => {
+  const getFirstColumnData = () => {
     const data = [];
+    let readAccess = 0; //item?.slugs?.some((x) => x.slug.includes('read'));
+    let writeAccess = 0; //item?.slugs?.some((x) => x.slug.includes('write'));
     for (let i = 0; i < userPermissions.length; i = i + 2) {
       data.push({
         role: userPermissions[i].code,
-        secondTimeRole: userPermissions[i + 1].code,
       });
+
+      if (userPermissions[i].slugs?.some((x) => x.slug.includes('read'))) {
+        readAccess++;
+      }
+
+      if (userPermissions[i].slugs?.some((x) => x.slug.includes('write'))) {
+        writeAccess++;
+      }
     }
 
-    if (userPermissions.length % 2 !== 0) {
-      const len = userPermissions.length - 1;
-      data.push({
-        role: userPermissions[len].code,
-        secondTimeRole: userPermissions[len].code,
-      });
-    }
-
-    return data;
+    return { data, readAccess, writeAccess };
   };
 
   useEffect(() => {
@@ -74,7 +70,7 @@ export const useRolesAndAccess = (props: UseRolesAccessProps) => {
   }, [permissionsResponse]);
 
   return {
-    columns,
-    getColumnData,
+    getSecondColumnData,
+    getFirstColumnData,
   };
 };
