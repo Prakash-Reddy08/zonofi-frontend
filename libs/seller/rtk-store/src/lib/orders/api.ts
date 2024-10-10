@@ -552,7 +552,20 @@ export const ordersApi = Api.injectEndpoints({
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then((response) => {
           if (response?.data) {
-            //  for orders other than manual
+
+
+              // dispatch(
+              //   ordersApi.endpoints.listCart.initiate({
+              //     body: {
+              //       customerId: request?.body?.customerId,
+              //       includeActiveOrders: true,
+              //       includeSummary: true,
+              //     },
+              //     workspaceId: request.sellerWorkspaceId,
+              //   })
+              // )
+
+             //  for orders other than manual
             if (request.body.source && request.body.source !== 'manual') {
               dispatch(
                 ordersApi.endpoints.getTrackPODetails.initiate({
@@ -623,9 +636,20 @@ export const ordersApi = Api.injectEndpoints({
           body: arg,
         };
       },
+      invalidatesTags: ['ActiveOrder'],
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then((response) => {
           if (response.data) {
+            dispatch(
+              ordersApi.endpoints.listCart.initiate({
+                body: {
+                  customerId: request.customerId,
+                  includeActiveOrders: true,
+                  includeSummary: true,
+                },
+                workspaceId: request.sellerWorkspaceId,
+              })
+            )
             if (request.importSource && request.importSource !== 'manual') {
               dispatch(
                 ordersApi.endpoints.getTrackPODetails.initiate({
@@ -649,9 +673,8 @@ export const ordersApi = Api.injectEndpoints({
                 });
             }
           }
-        });
+        })
       },
-      invalidatesTags: ['ActiveOrder'],
     }),
     getLatestOrdersDetails: builder.query<
       LatestOrderDetailsResponse,
