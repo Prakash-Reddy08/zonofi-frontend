@@ -33,8 +33,7 @@ import {
   OrderStatusEnum,
   updateSearchKey,
   useGetLoggedInUserType,
-  getUserData,
-  store,
+
 } from '@zonofi/seller-rtk-store';
 import { Hoverable } from 'react-native-web-hover';
 import { ConfirmOrderButton } from '../confirm-order-button/confirm-order-button';
@@ -136,8 +135,6 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
   const [activeModalType, setActiveModalType] = useState('');
 
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
-
-  const userData = getUserData(store.getState());
 
   const renderReorderButton = (icon: any, id: number, content?: string) => {
     if (selectedIds && selectedIds.length > 0) {
@@ -570,7 +567,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
                 onClick={() => openAuditLogs && openAuditLogs(true)}
               />
             )}
-            {showAcknowledgeBtn && !userData.workspaceRoles?.includes('order_operator') && (
+            {showAcknowledgeBtn && (
               <TouchableOpacity
                 style={{
                   flexDirection: 'row',
