@@ -143,7 +143,6 @@ export const QRImageView: React.FC<QRImageViewProps> = ({
         <Divider style={[globalStyles.divider]} />
         <View
           style={[
-            globalStyles.flexRowAlCenterJcSpaceBetn,
             globalStyles.p20,
             globalStyles.borderRdBottom16,
             {
@@ -151,34 +150,49 @@ export const QRImageView: React.FC<QRImageViewProps> = ({
             },
           ]}
         >
+          <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+            <Text
+              numberOfLines={1}
+              style={[
+                globalStyles.ttHovesMedium16,
+                {
+                  color: colors['lightTheme'].secondaryBlack,
+                  maxWidth: '76%',
+                },
+              ]}
+            >
+              {item.filename}
+            </Text>
+
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={() => onManagePress(item)}
+            >
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium16,
+                  {
+                    color: colors['lightTheme'].brandiesBlue,
+                  },
+                ]}
+              >
+                {Strings.MANAGE}
+              </Text>
+            </TouchableOpacity>
+          </View>
+
           <Text
             numberOfLines={1}
             style={[
               globalStyles.ttHovesMedium16,
+              globalStyles.mT6,
               {
                 color: colors['lightTheme'].secondaryBlack,
-                maxWidth: '75%',
               },
             ]}
           >
-            {item.filename}
+            {`Uploaded By : ${item.userName || 'N.A.'}`}
           </Text>
-
-          <TouchableOpacity
-            activeOpacity={0.7}
-            onPress={() => onManagePress(item)}
-          >
-            <Text
-              style={[
-                globalStyles.ttHovesMedium16,
-                {
-                  color: colors['lightTheme'].brandiesBlue,
-                },
-              ]}
-            >
-              {Strings.MANAGE}
-            </Text>
-          </TouchableOpacity>
         </View>
       </Animated.View>
     </View>
