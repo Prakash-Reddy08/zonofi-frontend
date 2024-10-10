@@ -21,6 +21,7 @@ export interface VisitResponse {
   workspaceId?: string;
   locationStatus?: string;
   teamMemberDetails?: TeamMemberDetails;
+  customerDetails?: CustomerDetails;
 }
 
 export interface VisitRequestParams {
@@ -89,4 +90,16 @@ export interface OrderActivity {
   totalLineItems: number;
   refOrderNumber: string;
   totalWithTax: string;
+}
+
+interface CustomerDetails {
+  phone: string;
+  name: string;
+  companyName: string;
+  physicalAddress: {
+    address1: string;
+    address2: string;
+  };
+  cityName: string;
+  location: string | null;
 }
