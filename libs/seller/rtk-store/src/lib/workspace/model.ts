@@ -205,9 +205,11 @@ export interface SignedUrlResponse {
   filename: string;
   file: string;
   type: string;
-  defaultQr:string;
-  userName:string;
-  userType:string;
+  defaultQr: string;
+  userName: string;
+  userType: string;
+  id?: string;
+  selected?: string;
 }
 
 export interface SignedUrlRequest {

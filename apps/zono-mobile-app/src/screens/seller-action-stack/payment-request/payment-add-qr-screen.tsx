@@ -20,6 +20,7 @@ import {
   globalStyles,
   valueRequired,
   Text,
+  InviteUserType,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -32,10 +33,12 @@ import {
   DocumentMimeTypes,
   dispatch,
   getCurrentChannel,
+  getUserData,
   getWorkspaceId,
   showToast,
   store,
   useAppSelector,
+  useGetLoggedInUserType,
   useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
@@ -66,6 +69,9 @@ export const PaymentAddQRScreen: React.FC<
   const channel = getCurrentChannel(store.getState());
   const { channelName } = channel || {};
 
+  const user = getUserData(store.getState());
+  const { firstName: userName, cfaIDs } = user || {};
+
   const [uploadedFiles, setUploadedFiles] = useState<UploadFile | null>(null);
   const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
 
@@ -77,6 +83,7 @@ export const PaymentAddQRScreen: React.FC<
   const workspaceId = useAppSelector(getWorkspaceId);
   const [loader, setLoader] = useState(false);
   const [defaultState, setDefaultState] = useState(false);
+  const loggedInUserType = useGetLoggedInUserType();
 
   const handleGoBack = () => {
     navigation.navigate(ZONOAPPROUTES.PAYMENT_REQUEST_SCREEN, {
@@ -212,6 +219,11 @@ export const PaymentAddQRScreen: React.FC<
       entityId: qrNameState,
       mimeType: uploadedFiles?.type,
       subType: 'qr_code',
+      userName: userName,
+      defaultQr: defaultState ? 'true' : 'false',
+      ...(loggedInUserType === InviteUserType.CFA_LOWER
+        ? { cfaId: cfaIDs?.[0] }
+        : {}),
     });
   };
 
@@ -223,9 +235,9 @@ export const PaymentAddQRScreen: React.FC<
       dispatch(
         showToast({
           canDisplay: true,
-          message: 'Something went wrong',
-          responseStatus: 'Warning',
-          type: ErrorVariants.WARNING,
+          message: Strings.SOMETHING_WENT_WRONG,
+          responseStatus: 'Error',
+          type: ErrorVariants.DANGER,
         })
       );
       setLoader(false);
@@ -305,6 +317,7 @@ export const PaymentAddQRScreen: React.FC<
                   needViewComponent={false}
                   imageWidth={ACTUAL_WIDTH * 0.55}
                   imageHeight={ACTUAL_HEIGHT * 0.25}
+                  resizeMode='cover'
                 />
               ) : (
                 <>
@@ -362,7 +375,7 @@ export const PaymentAddQRScreen: React.FC<
               </Text>
             )}
 
-            {/* <TouchableOpacity
+            <TouchableOpacity
               activeOpacity={0.7}
               onPress={onDefaultPress}
               style={[globalStyles.flexRowAlCenter, globalStyles.mB20]}
@@ -386,7 +399,7 @@ export const PaymentAddQRScreen: React.FC<
               >
                 {Strings.MARK_AS_DEFAULT_QR}
               </Text>
-            </TouchableOpacity> */}
+            </TouchableOpacity>
             <GradientButton
               onPress={onAddQrPress}
               text={Strings.ADD}
