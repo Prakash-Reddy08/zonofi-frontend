@@ -1,18 +1,18 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { FlashList } from '@shopify/flash-list/src';
 import {
-    getSelectedPrincipalAccount,
-    useAppSelector
+  getSelectedPrincipalAccount,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
-    CheckinSearchModal,
-    colors,
-    CustomerCheckinCard,
-    DateRange,
-    globalStyles,
-    Strings,
-    SVGS,
-    TopHeader
+  CheckinSearchModal,
+  colors,
+  CustomerCheckinCard,
+  DateRange,
+  globalStyles,
+  Strings,
+  SVGS,
+  TopHeader,
 } from '@zonofi/zono-app';
 import moment from 'moment';
 import React from 'react';
@@ -170,19 +170,15 @@ export const CustomerCheckinListScreen: React.FC<
   const [openDateRange, setOpenDateRange] = React.useState(false);
   const onActionClick = (isBack = true) => {
     const action = isBack ? 'subtract' : 'add';
-    const noOfDays = moment(dateRange.endDate).diff(
-      moment(dateRange.startDate),
-      'days'
-    );
 
-    setDateRange((prev) => ({
-      startDate: moment(dateRange.startDate)
-        [action](noOfDays > 0 ? noOfDays : 1, 'days')
-        .toString(),
-      endDate: moment(dateRange.endDate)
-        [action](noOfDays > 0 ? noOfDays : 1, 'days')
-        .toString(),
-    }));
+    setDateRange((prev) => {
+      const noOfDays =
+        moment(prev.endDate).diff(moment(prev.startDate), 'days') || 1;
+      return {
+        startDate: moment(prev.startDate)[action](noOfDays, 'days').toString(),
+        endDate: moment(prev.endDate)[action](noOfDays, 'days').toString(),
+      };
+    });
   };
 
   const onDismiss = React.useCallback(() => {
