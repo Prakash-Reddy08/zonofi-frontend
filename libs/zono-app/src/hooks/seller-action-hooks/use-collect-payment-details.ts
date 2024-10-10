@@ -15,6 +15,7 @@ import {
   updateExtraData,
   useAppSelector,
   useCreatePaymentTransactionMutation,
+  useGetSignUrlMutation,
 } from '@zonofi/seller-rtk-store';
 import { useParseFile, usePublishMessage } from '@zonofi/chats-common';
 import { v4 as uuidv4 } from 'uuid';
@@ -28,6 +29,7 @@ import {
 } from '@zonofi/zono-app';
 import { useNavigation } from '@react-navigation/native';
 import { isEmpty, isUndefined } from 'lodash';
+import { UploadToS3 } from '@zonofi/common';
 
 const paymentModeList = [
   { id: 1, name: Strings.CASH, type: 'CASH' },
@@ -42,7 +44,7 @@ const paymentModeList = [
   { id: 10, name: Strings.ONLINE, type: 'ONLINE' },
 ];
 
-const includedPaymentModes = ['CASH', 'CHQ', 'DD', 'cash', 'chq', 'dd'];
+const excludedPaymentModes = ['CASH', 'CHQ', 'DD', 'cash', 'chq', 'dd'];
 
 const getValueOrNA = (value: string) =>
   !isEmpty(value) || !isUndefined(value) ? value : 'N.A.';
@@ -64,6 +66,7 @@ export const useCollectPaymentDetails = (
     sellerWorkspaceId,
     customerInfo,
   } = channel;
+  console.log('channel----------------->', channel);
   const user = getUserData(store.getState());
   const { id: userId, inviteId } = user || {};
 
@@ -77,6 +80,7 @@ export const useCollectPaymentDetails = (
   const [isLoading, setIsLoading] = useState(false);
   const [parsedPaymentDetails, setParsedPaymentDetails] =
     useState<ParsedPaymentDetails | null>(null);
+  const [loader, setLoader] = useState(false);
 
   // Workspace and hooks
   const workspaceId = getWorkspaceId(store.getState());
@@ -92,6 +96,7 @@ export const useCollectPaymentDetails = (
 
   const [createPaymentTransaction, createPaymentTransactionResponse] =
     useCreatePaymentTransactionMutation();
+  const [getSignUrl, getSignUrlResponse] = useGetSignUrlMutation();
 
   const backdropPress = () => {
     setSelectedPaymentMode(originalMode);
@@ -112,15 +117,63 @@ export const useCollectPaymentDetails = (
       createPaymentTransactionResponse.isSuccess &&
       createPaymentTransactionResponse.data
     ) {
+      const payload = {
+        channelId: channelId,
+        contentType: `image/${contentType}`,
+        destination: 'channels',
+        fileName: fileSource,
+        messageId: uuidv4(),
+        method: 'put',
+        type: `image/${contentType}`,
+        userId: userId,
+      };
+
+      console.log('payload----------------->', payload);
+      // getSignUrl(payload);
       //@ts-ignore
-      navigation.navigate(ZONOAPPROUTES.PAYMENT_CONFIRMATION_SCREEN, {
-        amount: formatToIndianCurrency(
-          createPaymentTransactionResponse.data.amountPaid
-        ),
-        type: selectedPaymentMode,
-      });
+      // navigation.navigate(ZONOAPPROUTES.PAYMENT_CONFIRMATION_SCREEN, {
+      //   amount: formatToIndianCurrency(
+      //     createPaymentTransactionResponse.data.amountPaid
+      //   ),
+      //   type: selectedPaymentMode,
+      // });
+    }
+    if (createPaymentTransactionResponse.isError) {
+      dispatch(
+        showToast({
+          type: ErrorVariants.DANGER,
+          message: 'createPaymentTransactionResponse.error',
+          canDisplay: true,
+          responseStatus: 'error',
+        })
+      );
+      return;
     }
   }, [createPaymentTransactionResponse]);
+
+  useEffect(() => {
+    if (getSignUrlResponse.isSuccess) {
+      const { presignedUrl } = getSignUrlResponse.data;
+      onUploadFile(presignedUrl);
+    }
+  }, [getSignUrlResponse]);
+
+  const onUploadFile = async (presignedUrl: string) => {
+    const uploadFile = {
+      type: uploadedFiles?.type as string,
+      uri: uploadedFiles?.file as unknown as string,
+    };
+
+    await UploadToS3(presignedUrl, uploadFile);
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.PAYMENT_CONFIRMATION_SCREEN, {
+      amount: formatToIndianCurrency(
+        createPaymentTransactionResponse.data.amountPaid
+      ),
+      type: selectedPaymentMode,
+    });
+    setLoader(false);
+  };
 
   const parseImage = () => {
     if (fileSource && contentType) {
@@ -353,6 +406,7 @@ export const useCollectPaymentDetails = (
     return modeSpecificDetails[paymentMode] || [];
   };
   const onSendConfirmation = () => {
+    setLoader(true);
     const payload = {
       sellerWorkspaceId: sellerWorkspaceId || workspaceId,
       buyerWorkspaceId: customerInfo?.invitedWorkspaceId,
@@ -413,17 +467,21 @@ export const useCollectPaymentDetails = (
 
     // Validation before API call
     const errors = [];
+
     if (!payload.paymentDate) {
       errors.push(Strings.PAYMENT_DATE + ' is required');
     }
     if (!payload.amountPaid) {
       errors.push(Strings.AMOUNT_PAID + ' is required');
     }
-    if (
-      includedPaymentModes.includes(payload.paymentMode) &&
-      (isEmpty(payload.paymentRefCode) || payload.paymentRefCode === 'N.A.')
-    ) {
-      errors.push(Strings.REFERENCE_TRANSACTION_NUMBER + ' is required');
+
+    if (!excludedPaymentModes.includes(payload.paymentMode)) {
+      if (
+        isEmpty(payload.paymentRefCode) ||
+        payload.paymentRefCode === 'N.A.'
+      ) {
+        errors.push(Strings.REFERENCE_TRANSACTION_NUMBER + ' is required');
+      }
     }
 
     if (errors.length > 0) {
