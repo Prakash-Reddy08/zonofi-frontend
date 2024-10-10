@@ -37,7 +37,7 @@ export const CollectPaymentScreen: FC<
     paymentModeList,
     setUploadedFiles,
     channelName,
-    createPaymentTransactionResponse,
+    createPaymentTransactionLoading,
   } = useCollectPaymentDetails(fileSource, contentType);
 
   const documentActions = [
@@ -113,7 +113,7 @@ export const CollectPaymentScreen: FC<
           text={Strings.SEND_FOR_CONFIRM}
           gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
           disabled={isLoading || isNull(uploadedFiles)}
-          isLoading={createPaymentTransactionResponse.isLoading}
+          isLoading={createPaymentTransactionLoading}
         />
       </View>
       <EditPaymentDataModal

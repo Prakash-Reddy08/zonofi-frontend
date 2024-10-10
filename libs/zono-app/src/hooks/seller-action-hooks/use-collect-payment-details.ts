@@ -15,11 +15,13 @@ import {
   updateExtraData,
   useAppSelector,
   useCreatePaymentTransactionMutation,
+  useGetSignUrlMutation,
 } from '@zonofi/seller-rtk-store';
 import { useParseFile, usePublishMessage } from '@zonofi/chats-common';
 import { v4 as uuidv4 } from 'uuid';
 import moment from 'moment';
 import {
+  Encoding,
   InputKeyboardType,
   Strings,
   ZONOAPPROUTES,
@@ -27,6 +29,9 @@ import {
   valueRequired,
 } from '@zonofi/zono-app';
 import { useNavigation } from '@react-navigation/native';
+import { isEmpty, isUndefined } from 'lodash';
+import { UploadToS3 } from '@zonofi/common';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 
 const paymentModeList = [
   { id: 1, name: Strings.CASH, type: 'CASH' },
@@ -41,9 +46,15 @@ const paymentModeList = [
   { id: 10, name: Strings.ONLINE, type: 'ONLINE' },
 ];
 
-const getValueOrNA = (value: string) => (value ? value : 'N.A.');
-const getValueOrEmptyDate = (dateValue: string | null | undefined) =>
-  dateValue ? moment(dateValue).format('DD/MM/YYYY') : 'N.A.';
+const excludedPaymentModes = ['CASH', 'CHQ', 'DD', 'cash', 'chq', 'dd'];
+
+const getValueOrNA = (value: string) =>
+  !isEmpty(value) || !isUndefined(value) ? value : 'N.A.';
+
+const getValueOrEmptyDate = (dateValue: string | undefined) =>
+  !isEmpty(dateValue) || !isUndefined(dateValue)
+    ? moment(dateValue).format('DD/MM/YYYY')
+    : 'N.A.';
 
 export const useCollectPaymentDetails = (
   fileSource: string | null,
@@ -57,6 +68,7 @@ export const useCollectPaymentDetails = (
     sellerWorkspaceId,
     customerInfo,
   } = channel;
+
   const user = getUserData(store.getState());
   const { id: userId, inviteId } = user || {};
 
@@ -70,6 +82,7 @@ export const useCollectPaymentDetails = (
   const [isLoading, setIsLoading] = useState(false);
   const [parsedPaymentDetails, setParsedPaymentDetails] =
     useState<ParsedPaymentDetails | null>(null);
+  const [loader, setLoader] = useState(false);
 
   // Workspace and hooks
   const workspaceId = getWorkspaceId(store.getState());
@@ -85,6 +98,7 @@ export const useCollectPaymentDetails = (
 
   const [createPaymentTransaction, createPaymentTransactionResponse] =
     useCreatePaymentTransactionMutation();
+  const [getSignUrl, getSignUrlResponse] = useGetSignUrlMutation();
 
   const backdropPress = () => {
     setSelectedPaymentMode(originalMode);
@@ -105,15 +119,59 @@ export const useCollectPaymentDetails = (
       createPaymentTransactionResponse.isSuccess &&
       createPaymentTransactionResponse.data
     ) {
-      //@ts-ignore
-      navigation.navigate(ZONOAPPROUTES.PAYMENT_CONFIRMATION_SCREEN, {
-        amount: formatToIndianCurrency(
-          createPaymentTransactionResponse.data.amountPaid
-        ),
-        type: selectedPaymentMode,
-      });
+      const payload = {
+        channelId: channelId,
+        contentType: contentType,
+        destination: 'channels',
+        fileName: `${uuidv4()}.${contentType.split('/')[1]}`,
+        messageId: uuidv4(),
+        method: 'put',
+        type: contentType,
+        userId: userId,
+      };
+      getSignUrl(payload);
+    }
+    if (createPaymentTransactionResponse.isError) {
+      dispatch(
+        showToast({
+          type: ErrorVariants.DANGER,
+          message: Strings.SOMETHING_WENT_WRONG,
+          canDisplay: true,
+          responseStatus: 'error',
+        })
+      );
+      return;
     }
   }, [createPaymentTransactionResponse]);
+
+  useEffect(() => {
+    if (getSignUrlResponse.isSuccess) {
+      const { presignedUrl } = getSignUrlResponse.data;
+      onUploadFile(presignedUrl);
+    }
+  }, [getSignUrlResponse]);
+
+  const onUploadFile = async (presignedUrl: string) => {
+    const fileData = await ReactNativeBlobUtil.fs.readFile(
+      uploadedFiles?.path,
+      Encoding.BASE_64
+    );
+
+    const uploadFile = {
+      type: uploadedFiles?.type as string,
+      uri: fileData as unknown as string,
+    };
+
+    await UploadToS3(presignedUrl, uploadFile);
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.PAYMENT_CONFIRMATION_SCREEN, {
+      amount: formatToIndianCurrency(
+        createPaymentTransactionResponse.data.amountPaid
+      ),
+      type: selectedPaymentMode,
+    });
+    setLoader(false);
+  };
 
   const parseImage = () => {
     if (fileSource && contentType) {
@@ -128,14 +186,16 @@ export const useCollectPaymentDetails = (
 
   const onSuccess = (res: any) => {
     setIsLoading(false);
-    setParsedPaymentDetails(res);
-    setSelectedPaymentMode(res?.paymentMode);
-    dispatch(
-      updateExtraData({
-        originalMode: res?.paymentMode,
-        paymentType: res?.paymentType,
-      })
-    );
+    if (!isEmpty(res) && !isUndefined(res)) {
+      setParsedPaymentDetails(res);
+      setSelectedPaymentMode(res?.paymentMode);
+      dispatch(
+        updateExtraData({
+          originalMode: res?.paymentMode ?? '',
+          paymentType: res?.paymentType ?? '',
+        })
+      );
+    }
   };
 
   const onError = () => {
@@ -343,11 +403,11 @@ export const useCollectPaymentDetails = (
 
     return modeSpecificDetails[paymentMode] || [];
   };
-
   const onSendConfirmation = () => {
+    setLoader(true);
     const payload = {
       sellerWorkspaceId: sellerWorkspaceId || workspaceId,
-      buyerWorkspaceId: customerInfo.invitedWorkspaceId,
+      buyerWorkspaceId: customerInfo?.invitedWorkspaceId,
       inviteId: customerId,
       createdBy: userId,
 
@@ -405,17 +465,25 @@ export const useCollectPaymentDetails = (
 
     // Validation before API call
     const errors = [];
+
     if (!payload.paymentDate) {
       errors.push(Strings.PAYMENT_DATE + ' is required');
     }
     if (!payload.amountPaid) {
       errors.push(Strings.AMOUNT_PAID + ' is required');
     }
-    if (!payload.paymentRefCode) {
-      errors.push(Strings.REFERENCE_TRANSACTION_NUMBER + ' is required');
+
+    if (!excludedPaymentModes.includes(payload.paymentMode)) {
+      if (
+        isEmpty(payload.paymentRefCode) ||
+        payload.paymentRefCode === 'N.A.'
+      ) {
+        errors.push(Strings.REFERENCE_TRANSACTION_NUMBER + ' is required');
+      }
     }
 
     if (errors.length > 0) {
+      setLoader(false);
       dispatch(
         showToast({
           type: ErrorVariants.DANGER,
@@ -450,6 +518,6 @@ export const useCollectPaymentDetails = (
     parseImage,
     paymentModeList,
     setUploadedFiles,
-    createPaymentTransactionResponse,
+    createPaymentTransactionLoading: loader,
   };
 };

@@ -278,6 +278,7 @@ import IconCash from './icons-cash.svg';
 import ArrowRightXS from './arrow-right_xs.svg';
 import ClockIn from './clock_in.svg';
 import ClockBlack from './clock_black.svg';
+import MoneyBag from './money-bag.svg';
 import ArrowBackBlack from './arrow-back-black.svg';
 import ArrowForwardBlack from './arrow-forward-black.svg';
 import TimeWithCalender from './time_with_calender.svg';
@@ -291,6 +292,7 @@ import ExternalLinkXS from './external_link_xs.svg';
 import DangerXS from './danger_xs.svg';
 
 export const SVGS = {
+  MoneyBag: MoneyBag,
   IconCash: IconCash,
   IconProduct: IconProduct,
   IconRupee: IconRupee,
