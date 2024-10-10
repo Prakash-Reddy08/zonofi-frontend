@@ -180,6 +180,13 @@ export type ChatActionViewProductsColumnKey =
   | 'tax'
   | 'price';
 
+export type ChatActionCreateOrderKey = 
+| 'skuCode'
+| 'productTitle'
+| 'price'
+| 'addToCart';  
+
+
 export type ChatActionViewCampaignColumnKey =
   | 'campaignName'
   | 'createdDate'
@@ -1130,6 +1137,7 @@ export type TableKey =
   | 'customerOrderDetailsView'
   | 'cfaCustomers'
   | 'cfaSelectCustomer'
+  | 'chatActionCreateOrder'
   | 'cfaOrders'
   | 'cfaTrackPODetailsEdit'
   | 'cfaTrackPODetailsView'

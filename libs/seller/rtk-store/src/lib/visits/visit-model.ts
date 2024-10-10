@@ -17,6 +17,10 @@ export interface VisitResponse {
       postcode: string;
     };
   };
+  activities?: Activity[];
+  workspaceId?: string;
+  locationStatus?: string;
+  teamMemberDetails?: TeamMemberDetails;
 }
 
 export interface VisitRequestParams {
@@ -45,4 +49,36 @@ export interface RecordCheckInRequest {
   visitedDateTime: string;
   workspaceId: string;
   teamMemberId?: string;
+}
+export interface VisitCustomerRes {
+  visits: VisitResponse[];
+  totalCount: number;
+  status: string;
+  statusCode: number;
+}
+
+export interface VisitCustomerReq {
+  customerId?: string;
+  teamMemberId?: string;
+  sellerWorkspaceId: string;
+  isSeller: boolean;
+  startDate: string;
+  endDate: string;
+}
+
+export interface TeamMemberDetails {
+  id: string;
+  inviteId: string;
+  workspaceId: string;
+  employeeCode: string;
+  employeeName: string;
+  email: string;
+}
+
+export interface Activity {
+  id: number;
+  orderPlacedAt: string;
+  totalQuantity: number;
+  refOrderNumber: string;
+  totalWithTax: string;
 }

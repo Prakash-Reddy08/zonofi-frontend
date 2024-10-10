@@ -32,6 +32,8 @@ export const CheckInModal = forwardRef(
         onBackdropPress={() => {
           ref.current.close();
         }}
+        enableContentPanningGesture={false}
+        enableOverDrag={false}
       >
         <CheckInModalView
           type={props.type}

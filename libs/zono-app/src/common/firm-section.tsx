@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
@@ -18,9 +18,9 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { useGetIsUserPermitted } from '../hooks';
-import { Picker } from '@react-native-picker/picker';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
+import { AnimatedPicker } from './animated-picker';
 
 interface FirmSectionProps {
   data: any[];
@@ -44,7 +44,7 @@ interface FirmSectionProps {
   onValidateError?: (isValid: boolean, key: string) => void;
 }
 
-export const FirmSection = ({
+export const FirmSection: React.FC<FirmSectionProps> = ({
   data,
   editMode,
   setEditMode,
@@ -64,7 +64,7 @@ export const FirmSection = ({
   requireDropdown = true,
   errors,
   onValidateError,
-}: FirmSectionProps) => {
+}) => {
   const inputRef = useRef<AnimatedTextInputRef>();
 
   const handleSave = () => {
@@ -145,71 +145,21 @@ export const FirmSection = ({
               <>
                 <View style={[globalStyles.p20, globalStyles.pB10]} key={index}>
                   {requireDropdown && option.label === Strings.STATE ? (
-                    <View>
-                      <Text
-                        style={[
-                          globalStyles.ttHovesMedium10,
-                          globalStyles.mL12,
-                          globalStyles.mB3,
-                          globalStyles.mTMinus10,
-                          { color: colors['lightTheme'].textSecondary },
-                        ]}
-                      >
-                        {Strings.STATE}
-                      </Text>
-                      <View
-                        style={[
-                          globalStyles.borderWidth1,
-                          globalStyles.borderRd12,
-                          {
-                            borderColor: colors['lightTheme'].textSecondary,
-                          },
-                        ]}
-                      >
-                        <Picker
-                          enabled={!isAddressSame}
-                          selectedValue={state[option.field]}
-                          onValueChange={(itemValue) => {
-                            setFieldState((prev: any) => ({
-                              ...prev,
-                              [option.field]: itemValue,
-                            }));
-                          }}
-                          style={[
-                            globalStyles.ttHovesMedium16,
-                            globalStyles.height50,
-                            {
-                              opacity: isAddressSame ? 0.5 : 1,
-                              color: colors['lightTheme'].secondaryTextBlack,
-                            },
-                          ]}
-                          itemStyle={[
-                            globalStyles.ttHovesMedium16,
-                            {
-                              color: colors['lightTheme'].secondaryTextBlack,
-                              backgroundColor: colors['lightTheme'].white,
-                            },
-                          ]}
-                          placeholder={Strings.STATE}
-                        >
-                          {statesList.map((stateItem) => (
-                            <Picker.Item
-                              key={stateItem.id}
-                              label={stateItem.name}
-                              value={stateItem.name}
-                              style={[
-                                globalStyles.ttHovesMedium16,
-                                {
-                                  color:
-                                    colors['lightTheme'].secondaryTextBlack,
-                                  backgroundColor: colors['lightTheme'].white,
-                                },
-                              ]}
-                            />
-                          ))}
-                        </Picker>
-                      </View>
-                    </View>
+                    <AnimatedPicker
+                      dataList={statesList}
+                      selectedValue={state[option.field]}
+                      onValueChange={(itemValue) => {
+                        setFieldState((prev: any) => ({
+                          ...prev,
+                          [option.field]: itemValue,
+                        }));
+                      }}
+                      editable={isAddressSame}
+                      label={` ${Strings.STATE} `}
+                      containerStyle={globalStyles.width100}
+                      labelTextStyle={globalStyles.ttHovesMedium15.fontFamily}
+                      labeltextColor={colors['lightTheme'].textSecondary}
+                    />
                   ) : (
                     <AnimatedTextInput
                       ref={inputRef}
@@ -248,7 +198,10 @@ export const FirmSection = ({
                       textFontStyle={globalStyles.ttHovesMedium16}
                       prefixTextStyle={[
                         globalStyles.ttHovesMedium16,
-                        { color: colors['lightTheme'].textPrimary },
+                        {
+                          color: colors['lightTheme'].textPrimary,
+                          marginTop: -2,
+                        },
                       ]}
                       validationRules={option.validationRules}
                       displayError={true}
