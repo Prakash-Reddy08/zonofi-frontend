@@ -157,9 +157,6 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-
-  console.log('product', product, selectedOrder)
-
   const getDefaultValueIfNotExists = (
     value: number | undefined,
     defaultValue: number
