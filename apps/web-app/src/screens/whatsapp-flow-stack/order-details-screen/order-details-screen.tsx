@@ -127,6 +127,16 @@ export const OrderDetailsScreen: React.FC = () => {
       (item) => item?.productVariantId === productVariantId
     );
 
+    if (qty === selectedLine?.quantity) {
+      return;
+    }
+
+    let operator = 'add';
+
+    if (qty < selectedLine?.quantity) {
+      operator = 'minus';
+    }
+
     editOrder({
       workspaceId: seller?.workspaceId,
       body: {
@@ -135,6 +145,7 @@ export const OrderDetailsScreen: React.FC = () => {
           {
             quantity: qty.toString(),
             productVariantId: productVariantId,
+            operator: operator,
           },
         ],
         orderId: selectedLine?.orderId?.toString(),
