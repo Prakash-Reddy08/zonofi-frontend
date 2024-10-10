@@ -152,7 +152,13 @@ export const EditPaymentDataModal = React.forwardRef(
                       <AnimatedPicker
                         key={index}
                         dataList={paymentModeList}
-                        selectedValue={selectedPaymentMode}
+                        selectedValue={
+                          isUndefined(selectedPaymentMode) ||
+                          isEmpty(selectedPaymentMode) ||
+                          selectedPaymentMode === 'N.A.'
+                            ? 'Select Mode'
+                            : selectedPaymentMode
+                        }
                         onValueChange={(itemValue) =>
                           onSelectedPaymentMode(itemValue)
                         }
@@ -171,7 +177,9 @@ export const EditPaymentDataModal = React.forwardRef(
                         key={index}
                         title={` ${item.label} `}
                         dateValue={
-                          isUndefined(item?.value) || item?.value === 'N.A.'
+                          isUndefined(item?.value) ||
+                          isEmpty(item?.value) ||
+                          item?.value === 'N.A.'
                             ? 'Select Date'
                             : item.value
                         }

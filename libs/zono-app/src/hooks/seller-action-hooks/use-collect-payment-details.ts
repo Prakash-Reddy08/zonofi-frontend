@@ -32,7 +32,7 @@ import {
   valueRequired,
 } from '@zonofi/zono-app';
 import { useNavigation } from '@react-navigation/native';
-import { isEmpty, isUndefined } from 'lodash';
+import { isEmpty, isNull, isUndefined } from 'lodash';
 import { MessagePayload, MessageType, UploadToS3 } from '@zonofi/common';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 
@@ -51,13 +51,35 @@ const paymentModeList = [
 
 const excludedPaymentModes = ['CASH', 'CHQ', 'DD', 'cash', 'chq', 'dd'];
 
-const getValueOrNA = (value: string) =>
-  !isEmpty(value) || !isUndefined(value) ? value : 'N.A.';
+const getValueOrNA = (value: string | undefined) =>
+  value && value.trim() !== '' ? value : 'N.A.';
 
-const getValueOrEmptyDate = (dateValue: string | undefined) =>
-  !isEmpty(dateValue) || !isUndefined(dateValue)
+const getValueOrEmptyDate = (dateValue: string | undefined) => {
+  return dateValue && dateValue.trim() !== ''
     ? moment(dateValue).format('DD/MM/YYYY')
     : 'N.A.';
+};
+
+const defaultParsedPaymentDetails: ParsedPaymentDetails = {
+  paymentDate: 'N.A.',
+  amountPaid: 'N.A.',
+  currencyCode: 'N.A.',
+  paymentMode: 'N.A.',
+  paymentType: 'N.A.',
+  instrumentNumber: 'N.A.',
+  bankReference: 'N.A.',
+  paymentProvider: 'N.A.',
+  narration: 'N.A.',
+  upiId: 'N.A.',
+  paymentRefCode: 'N.A.',
+  instrumentDate: 'N.A.',
+  bankName: 'N.A.',
+  bankAccountNumber: 'N.A.',
+  cardNumber: 'N.A.',
+  cardType: 'N.A.',
+  cardNetwork: 'N.A.',
+  clearingDate: 'N.A.',
+};
 
 export const useCollectPaymentDetails = (
   fileSource: string | null,
@@ -155,7 +177,9 @@ export const useCollectPaymentDetails = (
 
   const onSuccess = (res: any) => {
     setIsLoading(false);
-    if (!isEmpty(res) && !isUndefined(res)) {
+    if (isEmpty(res) || isUndefined(res) || isNull(res)) {
+      setParsedPaymentDetails(defaultParsedPaymentDetails);
+    } else {
       setParsedPaymentDetails(res);
       setSelectedPaymentMode(res?.paymentMode);
       dispatch(
