@@ -105,9 +105,9 @@ export const useDetails = (props: UseDetailsProps) => {
       setUserName(salesManData.name);
     }
 
-    if (salesManData.userRole) {
-      // const data = salesManData.userRole.
-    }
+    // if (salesManData.userRole) {
+    //   const data = salesManData.userRole.map((role)=>({id:, name:''}))
+    // }
 
     if (salesManData.email) {
       setUserEmail(salesManData.email);
@@ -120,8 +120,8 @@ export const useDetails = (props: UseDetailsProps) => {
     if (salesManData.divisions) {
       setSelectedDivision(
         salesManData.divisions.map((division) => ({
-          id: division.id,
-          name: division.name,
+          id: division.division.id,
+          name: division.division.name,
         }))
       );
     }

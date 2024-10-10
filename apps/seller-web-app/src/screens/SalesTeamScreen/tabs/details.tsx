@@ -2,10 +2,13 @@ import { InputText, ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { useDetails } from '../hooks/useDetails';
 import { DualButton, MultiSelect } from '@zonofi/ui-components';
-import { useSaleManagementTabs } from '../hooks/useSalesManagementTabs';
-export const Details = () => {
+import { SalesManData } from '../hooks/useSalesManagementTabs';
+interface DetailsProps {
+  salesManData?: SalesManData;
+}
+export const Details = (props: DetailsProps) => {
+  const { salesManData } = props;
   const { theme } = useContext(ThemeContext);
-  const { salesManData } = useSaleManagementTabs();
   const {
     divisionOption,
     userRole,
@@ -72,7 +75,9 @@ export const Details = () => {
       <DualButton
         primary={{
           text: editPhnEmail ? 'Save' : 'Change',
-          onClick: () =>{ editPhnEmail ? updateUserPhnEmail() : setEditPhnEmail(true)},
+          onClick: () => {
+            editPhnEmail ? updateUserPhnEmail() : setEditPhnEmail(true);
+          },
         }}
         secondary={
           editPhnEmail && {
@@ -133,7 +138,8 @@ export const Details = () => {
       <DualButton
         primary={{
           text: editDetails ? 'Save' : 'Change',
-          onClick: () => editDetails ? updateUserTypeRoleAndName() : setEditDetails(true),
+          onClick: () =>
+            editDetails ? updateUserTypeRoleAndName() : setEditDetails(true),
         }}
         secondary={
           editDetails && {
@@ -155,7 +161,8 @@ export const Details = () => {
       <DualButton
         primary={{
           text: editDivision ? 'Save' : 'Change',
-          onClick: () => editDivision ? updateDivision() : setEditDivision(true),
+          onClick: () =>
+            editDivision ? updateDivision() : setEditDivision(true),
         }}
         secondary={
           editDivision && {

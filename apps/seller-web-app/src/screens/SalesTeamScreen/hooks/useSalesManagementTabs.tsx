@@ -26,7 +26,7 @@ export interface SalesManData {
   isActive: boolean;
   isArchive: boolean;
   userType: string;
-  userRole: UserRole;
+  userRole: UserRole[];
   divisions: Division[];
 }
 
@@ -44,17 +44,19 @@ const salesManInitialState: SalesManData = {
   isActive: false,
   isArchive: false,
   userType: '',
-  userRole: {
+  userRole: [{
     inviteId: '',
     slug: '',
     invitedUserId: '',
     title: '',
-  },
-  divisions: [{
-    id: '',
-    name: '',
-    code: ''
   }],
+  divisions: [
+    {
+      id: '',
+      name: '',
+      code: '',
+    },
+  ],
 };
 
 const tabs = ['Details', 'Activity', 'Roles and Access'];
@@ -71,12 +73,12 @@ export const useSaleManagementTabs = () => {
   const getSelectedTabView = () => {
     switch (selectedTab) {
       case 'Roles and Access':
-        return <RolesAndAccess />;
+        return <RolesAndAccess salesManData={salesManData} />;
       case 'Activity':
         return <Activity />;
       case 'Details': // intentional fall back for default case
       default:
-        return <Details />;
+        return <Details salesManData={salesManData} />;
     }
   };
 
@@ -122,7 +124,7 @@ export const useSaleManagementTabs = () => {
         }
       }
 
-      // console.log('salesManData', salesManData);
+      console.log('salesManData', salesManData);
     }
   }, [teamMemberDetailsResponse]);
   return {
