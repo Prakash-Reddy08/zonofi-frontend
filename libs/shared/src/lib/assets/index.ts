@@ -221,7 +221,7 @@ import ClockOut from './svgs/clock-out.svg';
 import CheckIn from './svgs/check-in.svg';
 import TimelineLocation from './svgs/timeline-location.svg';
 import TimelineClockInOut from './svgs/timeline-clock-in-out.svg';
-import LocationCheckIn from './svgs/location-checkin.svg';
+import LocationCheckIn from './svgs/location-check-in.svg';
 import OrderPlaced from './svgs/order-placed.svg';
 
 export const SHARED_PNGS = {
