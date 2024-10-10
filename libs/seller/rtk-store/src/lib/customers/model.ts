@@ -356,6 +356,7 @@ export enum CustomerActions {
 }
 
 export interface CustomerData {
+  invitedWorkspaceId?: string;
   teamMemberId?: string;
   id: string;
   phone?: string;

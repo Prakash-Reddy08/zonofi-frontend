@@ -54,6 +54,7 @@ export const QrImageList: React.FC<QrImageListProps> = ({
   const cardWidth = 165;
 
   const [upload, uploadResponse] = useUploadWorkspaceDocumentsMutation();
+  const [updateUpload, updateResponse] = useUploadWorkspaceDocumentsMutation();
   const [deleteFile, deleteResponse] = useLazyDeleteDocumentQuery();
   const user = getUserData(store.getState());
   console.log(user, 'return the user');
@@ -180,7 +181,7 @@ export const QrImageList: React.FC<QrImageListProps> = ({
 
   console.log(deleteFileName, 'return the deleteFileDetails');
 
-  const handleDefault = () => {
+  const handleDefault = async() => {
     setDefaultWarningModel(false);
     const typeRes = getMimeType(fileType);
     const uploadData = {
@@ -189,16 +190,17 @@ export const QrImageList: React.FC<QrImageListProps> = ({
       entityId: deleteFileName.substring(0, deleteFileName.lastIndexOf('.')),
       mimeType: typeRes,
       subType: 'qr_code',
-      isDefault: true,
+      defaultQr: 'true',
       userName: userName,
       ...(loggerType === 'cfa' ? { cfaId: cfaId } : {}),
     };
 
-    upload(uploadData);
+    await updateUpload(uploadData);
+    fetchUploadedFiles()
   };
 
   const onUploadFile = async (presignedUrl: string) => {
-    const uploadFile = { type: file.file.type, uri: file.uri as string };
+    const uploadFile = { type: file?.file.type, uri: file?.uri as string };
     await UploadToS3(presignedUrl, uploadFile);
     fetchUploadedFiles();
     setIsUploading(false);
@@ -207,6 +209,7 @@ export const QrImageList: React.FC<QrImageListProps> = ({
   useEffect(() => {
     if (uploadResponse.isSuccess && uploadResponse.data) {
       const { presignedUrl } = uploadResponse.data;
+
       onUploadFile(presignedUrl);
     }
   }, [uploadResponse]);
@@ -235,6 +238,8 @@ export const QrImageList: React.FC<QrImageListProps> = ({
         style={{
           border: `2px dashed ${theme.secondary}`,
           background: `${theme.secondary}1A`,
+          maxWidth: 165,
+          minHeight: 250,
         }}
         onClick={handleUpload}
       >
@@ -260,13 +265,19 @@ export const QrImageList: React.FC<QrImageListProps> = ({
   };
 
   const renderCards = () => {
-    let cards = qrCodes.map((item, index) => {
-      const { file, filename, id, type } = item;
+    const cards = qrCodes.sort((a, b) => {
+      if (a.defaultQr === 'true' && b.defaultQr !== 'true') return -1;
+      if (a.defaultQr !== 'true' && b.defaultQr === 'true') return 1;
+      return 0;
+    }).map((item, index) => {
+      const { file, filename, id, type, defaultQr, userName } = item;
       return (
         <QrCodeCard
           key={index}
           fileName={filename}
           url={file}
+          defaultQr={defaultQr}
+          userName={userName}
           selected={id === selected?.id}
           onSelect={() => setSelected(item)}
           onDelete={() => {
@@ -281,8 +292,7 @@ export const QrImageList: React.FC<QrImageListProps> = ({
         />
       );
     });
-    cards = [...cards, uploadCard()];
-    return cards;
+    return [...cards, uploadCard()];
   };
 
   const onLeft = () => {

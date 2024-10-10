@@ -1,18 +1,24 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
-import { isEmpty } from 'lodash';
+import { isEmpty, isUndefined } from 'lodash';
 import { RootState } from '../root';
 import { Location } from '../cfa';
 
 export interface sellerActionState {
   allSelectedItem: Location[];
   loader: boolean;
-  originalMode: string;
+  extraData: {
+    originalMode: string;
+    paymentType: string;
+  };
 }
 
 export const initialSellerActionState: sellerActionState = {
   allSelectedItem: [],
   loader: false,
-  originalMode: '',
+  extraData: {
+    originalMode: '',
+    paymentType: '',
+  },
 };
 
 const SELLER_ACTION_FEATURE_KEY = 'sellerAction';
@@ -42,11 +48,18 @@ export const sellerActionSlice = createSlice({
     updateLoaderState(state, action: PayloadAction<boolean>) {
       state.loader = action.payload;
     },
-    updateOriginalMode(state, action: PayloadAction<string>) {
-      if (!isEmpty(action.payload)) {
-        state.originalMode = action.payload;
+    updateExtraData(
+      state,
+      action: PayloadAction<{ originalMode: string; paymentType: string }>
+    ) {
+      if (!isEmpty(action.payload) || !isUndefined(action.payload)) {
+        const { originalMode, paymentType } = action.payload;
+
+        state.extraData.originalMode = originalMode;
+        state.extraData.paymentType = paymentType;
       } else {
-        state.originalMode = '';
+        state.extraData.originalMode = '';
+        state.extraData.paymentType = '';
       }
     },
   },
@@ -54,7 +67,7 @@ export const sellerActionSlice = createSlice({
 
 export const sellerActionReducer = sellerActionSlice.reducer;
 
-export const { updateAllSelectedItem, updateLoaderState, updateOriginalMode } =
+export const { updateAllSelectedItem, updateLoaderState, updateExtraData } =
   sellerActionSlice.actions;
 
 const getsellerActionState = (rootState: RootState): sellerActionState =>
@@ -72,5 +85,10 @@ export const getLoaderState = createSelector(
 
 export const getOriginalMode = createSelector(
   getsellerActionState,
-  (state) => state.originalMode
+  (state) => state.extraData.originalMode
+);
+
+export const getPaymentType = createSelector(
+  getsellerActionState,
+  (state) => state.extraData.paymentType
 );

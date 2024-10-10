@@ -14,10 +14,13 @@ import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
 
 const IMG_SIZE = 165;
-interface Props {}
+interface Props {
+  onSuccess?: () => void;
+}
 
 export const SalesClockinModal = React.forwardRef<BottomSheetModal, Props>(
   (props, ref) => {
+    const { onSuccess } = props;
     const bottomInsets = useSafeAreaInsets().bottom;
     const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], [bottomInsets]);
     const {
@@ -28,8 +31,12 @@ export const SalesClockinModal = React.forwardRef<BottomSheetModal, Props>(
     } = useBottomSheetDynamicSnapPoints(snapPoints);
     const onClose = () => ref.current?.close();
     const { currentTime } = useGetCurrentTime();
+    const onSuccessHandler = () => {
+      onSuccess?.();
+      onClose();
+    };
     const { onSalesClockinNout, isLoading } = useGetSalesClockIn({
-      onSuccess: onClose,
+      onSuccess: onSuccessHandler,
       onError: onClose,
     });
 

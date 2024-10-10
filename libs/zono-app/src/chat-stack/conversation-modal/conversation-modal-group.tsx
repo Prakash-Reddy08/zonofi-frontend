@@ -34,6 +34,7 @@ import {
 } from '../../seller-action-stack';
 import { InvoiceDownloadModal } from '../../quick-links-stack';
 import { CheckInModal } from '../../bottom-navigation-stack';
+import { useCheckLocation } from '../../hooks';
 
 interface ConversationModalGroupProps {
   envelope: MessageEnvelope;
@@ -63,6 +64,9 @@ export const ConversationModalGroup = forwardRef(
     };
     const { channelId, sellerWorkspaceId, customerId } =
       useGetCurrentChannelData();
+    const { checkLocationPermission } = useCheckLocation({
+      onSuccess: () => checkinModalRef.current?.present(),
+    });
 
     const onUploadInvoiceNavigate = (file: {
       uri: string;
@@ -177,7 +181,7 @@ export const ConversationModalGroup = forwardRef(
         setSelectedImage(url);
         setIsOpenImageModal(true);
       },
-      onCheckin: () => checkinModalRef.current?.present(),
+      onCheckin: checkLocationPermission,
       onCollectPayment: () => collectPaymentModalRef.current?.present(),
     }));
 

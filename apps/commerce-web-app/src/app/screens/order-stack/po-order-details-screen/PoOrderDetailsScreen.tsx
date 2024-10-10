@@ -524,7 +524,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    console.log(workspaceId, poFileId, 'why tf u dont work');
     if (workspaceId && poFileId) {
       dispatch(updateSearchActive(false));
       dispatch(updateSearchKey(''));
@@ -694,7 +693,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
 
   const onSave = (updatedLineData: {
     orderId: string;
-    qty: string;
+    qty: number;
     productVariantId: number;
     price?: number;
     orderLineId?: number;
@@ -702,6 +701,9 @@ export const PoOrderDetailsScreen: React.FC = () => {
     discount?: number;
     discountType: DiscountType;
   }) => {
+    const oldLineData = filteredData?.find(
+      (line) => line?.productVariantId === updatedLineData?.productVariantId
+    );
     setEditingLineId(updatedLineData?.poFileLineId);
     let lines: UpdatedLine = {
       quantity: updatedLineData?.qty,
@@ -713,10 +715,20 @@ export const PoOrderDetailsScreen: React.FC = () => {
     };
     if (updatedLineData?.price) {
       lines = {
-        quantity: updatedLineData?.qty,
-        productVariantId: updatedLineData?.productVariantId,
+        ...lines,
         ...{ unitPrice: updatedLineData?.price },
       };
+    }
+    if (oldLineData) {
+      let oldVal = oldLineData?.quantity;
+      if (oldVal !== updatedLineData?.qty) {
+        lines = {
+          ...lines,
+          ...(oldVal < updatedLineData?.qty
+            ? { operator: 'add' }
+            : { operator: 'minus' }),
+        };
+      }
     }
     let body = {
       customerId: response?.data?.customerId,
@@ -743,7 +755,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
         customerId: response?.data?.customerId,
         lines: [
           {
-            quantity: '0',
+            quantity: 0,
             productVariantId: deletingLine?.productVariantId,
             poFileLineId: deletingLine?.poFileLineId,
           },
@@ -1007,6 +1019,20 @@ export const PoOrderDetailsScreen: React.FC = () => {
             responseStatus: 'Error',
           })
         );
+      } else if (
+        (editOrderResponse?.error as any)?.data?.message?.message ===
+        'Quantity cannot be below the Minimum Order Quantity (MOQ)'
+      ) {
+        dispatch(
+          showToast({
+            message: (editOrderResponse?.error as any)?.data?.message?.message
+              ? (editOrderResponse?.error as any)?.data?.message?.message
+              : 'Something went wrong!',
+            type: ErrorVariants.DANGER,
+            canDisplay: true,
+            responseStatus: 'Error',
+          })
+        );
       } else {
         dispatch(
           showToast({
@@ -1087,7 +1113,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const accessToken = useAppSelector(getToken);
 
   useEffect(() => {
-    console.log('useEffect running');
     let ctrl = new AbortController();
     const fetchData = async () => {
       try {
@@ -1285,7 +1310,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
               lines: [
                 {
                   productVariantId: filteredData[0]?.productVariantId,
-                  quantity: filteredData[0]?.quantity?.toString(),
+                  quantity: filteredData[0]?.quantity,
                 },
               ],
               discount: payload.discount,
@@ -1438,7 +1463,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
           if (actionType === 'updateLine') {
             onSave({
               orderId: '',
-              qty: updatedLineData?.newQty?.toString(),
+              qty: updatedLineData?.newQty,
               productVariantId: updatedLineData?.productVariantId,
               orderLineId: updatedLineData?.orderLineId,
               poFileLineId: updatedLineData?.poFileLineId,
