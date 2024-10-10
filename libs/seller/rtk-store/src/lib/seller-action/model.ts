@@ -23,7 +23,7 @@ export interface PaymentEditableData {
   label: string;
   value: string;
   field?: string;
-  keyboardType?: string;
+  keyboardType?: any;
   validationRules?: any[];
   prefix?: string;
 }

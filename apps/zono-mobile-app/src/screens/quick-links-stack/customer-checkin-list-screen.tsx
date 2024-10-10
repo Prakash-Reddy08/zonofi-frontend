@@ -21,6 +21,58 @@ import { DatePickerModal } from 'react-native-paper-dates';
 import { QuickLinksStackNavProps } from '../../navigation';
 const mockData = [
   {
+    id: 'd48e3d30-d79b-4232-9d0f-5f76c9c7ef82',
+    createdDate: '2024-07-10T04:00:05.127Z',
+    updatedDate: '2024-08-08T01:22:47.775Z',
+    teamMemberId: '6a12994d-b8f1-4aa0-b820-a7b81365d4ea',
+    customerId: '7c81a838-1a2b-4037-be0a-f0e195b2ad4e',
+    lat: '17.4524762',
+    lng: '78.3645647',
+    visitedDateTime: '2024-07-10T04:00:03.070Z',
+    workspaceId: '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf',
+    locationStatus: 'correct',
+    customerDetails: {
+      phone: '0916330233020',
+      name: 'Ably_Enterprise',
+      companyName: 'Ably Enterprises Pvt. Ltd.',
+      physicalAddress: {
+        address1: 'Gachibowli',
+        address2: '216/8, Anjaiah nagar',
+      },
+      cityName: 'Kothuguda',
+      location: null,
+    },
+    teamMemberDetails: {
+      employeeCode: '778999',
+      employeeName: 'Thor',
+    },
+    activities: {
+      orders: [
+        {
+          id: 28609,
+          orderPlacedAt: '2024-07-10T11:15:29.173Z',
+          totalWithTax: 1200,
+          totalQuantity: 1,
+          totalLineItems: 10,
+          refOrderNumber: 'VSRINC-211',
+        },
+        {
+          id: 28610,
+          orderPlacedAt: '2024-07-10T11:17:46.777Z',
+          totalWithTax: 784,
+          totalQuantity: 1,
+          totalLineItems: 2,
+          refOrderNumber: 'VSRINC-212',
+        },
+      ],
+      payments: [
+        {
+          paymentCollected: '0',
+        },
+      ],
+    },
+  },
+  {
     id: '24b2782d-4472-420f-b370-7876b754ee0a',
     createdDate: '2024-09-19T01:36:52.098Z',
     updatedDate: '2024-09-19T01:36:52.098Z',
@@ -31,22 +83,26 @@ const mockData = [
     visitedDateTime: '2024-09-19 07:06:52.135',
     workspaceId: '09650635-c7d6-4a3c-af9b-4187449fb16e',
     locationStatus: 'correct',
-    activities: [
-      {
-        id: '2024-09-19 07:06:52.135',
-        orderPlacedAt: '2024-09-19 07:06:52.135',
-        totalQuantity: 20,
-        refOrderNumber: 'waghmareFoods-2926',
-        totalWithTax: 2000,
-      },
-      {
-        id: '2024-09-19 07:06:52.135',
-        orderPlacedAt: '2024-09-19 07:06:52.135',
-        totalQuantity: 20,
-        refOrderNumber: 'waghmareFoods-2926',
-        totalWithTax: 2000,
-      },
-    ],
+    activities: {
+      orders: [
+        {
+          id: '2024-09-19 07:06:52.135',
+          orderPlacedAt: '2024-09-19 07:06:52.135',
+          totalQuantity: 20,
+          refOrderNumber: 'waghmareFoods-2926',
+          totalLineItems: 10,
+          totalWithTax: 2000,
+        },
+        {
+          id: '2024-09-19 07:06:52.135',
+          orderPlacedAt: '2024-09-19 07:06:52.135',
+          totalQuantity: 20,
+          refOrderNumber: 'waghmareFoods-2926',
+          totalLineItems: 10,
+          totalWithTax: 2000,
+        },
+      ],
+    },
     teamMemberDetails: {
       id: '1fb50b00-19c9-486e-b844-cce86b707d69',
       inviteId: 'a6516570-6d72-4009-ae60-94a2c83a4dd8',
@@ -161,13 +217,16 @@ const mockData = [
 export const CustomerCheckinListScreen: React.FC<
   QuickLinksStackNavProps<'CustomerCheckinListScreen'>
 > = ({ navigation }) => {
+  // state variable
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const checkinSearchModalRef = React.useRef<BottomSheetModal>(null);
   const [dateRange, setDateRange] = React.useState<DateRange>({
     startDate: moment().subtract(7, 'days').toString(),
     endDate: moment().endOf('day').add(1, 'days').toString(),
   });
   const [openDateRange, setOpenDateRange] = React.useState(false);
+  // ref
+  const checkinSearchModalRef = React.useRef<BottomSheetModal>(null);
+  // action handlers
   const onActionClick = (isBack = true) => {
     const action = isBack ? 'subtract' : 'add';
 
@@ -180,7 +239,6 @@ export const CustomerCheckinListScreen: React.FC<
       };
     });
   };
-
   const onDismiss = React.useCallback(() => {
     setOpenDateRange(false);
   }, [setOpenDateRange]);
@@ -194,6 +252,18 @@ export const CustomerCheckinListScreen: React.FC<
     },
     [setOpenDateRange, setDateRange]
   );
+
+  const dateActions = [
+    {
+      icon: <SVGS.ArrowBackBlack />,
+      isBack: true,
+      hitSlop: 'left',
+    },
+    {
+      icon: <SVGS.ArrowForwardBlack />,
+      hitSlop: 'right',
+    },
+  ];
 
   return (
     <View
@@ -219,7 +289,7 @@ export const CustomerCheckinListScreen: React.FC<
           globalStyles.borderTop1,
           globalStyles.flexRowJcSpaceBetn,
           {
-            borderTopColor: '#DCDFE4',
+            borderTopColor: colors['lightTheme'].grayishblue,
             backgroundColor: colors['lightTheme'].white,
           },
         ]}
@@ -253,31 +323,26 @@ export const CustomerCheckinListScreen: React.FC<
           </Text>
         </TouchableOpacity>
         <View style={globalStyles.flexRow}>
-          <TouchableOpacity
-            hitSlop={{
-              top: 10,
-              bottom: 10,
-              left: 20,
-            }}
-            onPress={() => onActionClick(true)}
-          >
-            <SVGS.ArrowBackBlack />
-          </TouchableOpacity>
-          <TouchableOpacity
-            hitSlop={{
-              top: 10,
-              bottom: 10,
-              right: 20,
-            }}
-            onPress={() => onActionClick(false)}
-          >
-            <SVGS.ArrowForwardBlack />
-          </TouchableOpacity>
+          {dateActions.map((item, index) => (
+            <TouchableOpacity
+              key={index}
+              hitSlop={{
+                top: 10,
+                bottom: 10,
+                [item.hitSlop]: 20,
+              }}
+              onPress={() => onActionClick(item?.isBack)}
+            >
+              {item.icon}
+            </TouchableOpacity>
+          ))}
         </View>
       </View>
       <FlashList
         data={mockData}
-        renderItem={({ item }) => <CustomerCheckinCard item={item} />}
+        renderItem={({ item }) => (
+          <CustomerCheckinCard item={item} isLoading={false} />
+        )}
         contentContainerStyle={{
           paddingBottom: 16,
         }}
