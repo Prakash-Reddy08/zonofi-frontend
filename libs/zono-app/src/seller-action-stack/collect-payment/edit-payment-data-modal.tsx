@@ -52,9 +52,12 @@ export const EditPaymentDataModal = React.forwardRef(
     const snapPointsA = React.useMemo(() => ['78%'], []);
     const snapPointsB = React.useMemo(() => ['95%'], []);
 
-    const [editedData, setEditedData] = useState([]);
-    const [date, setDate] = useState(undefined);
-    const [visible, setVisible] = useState(false);
+    const [editedData, setEditedData] = useState<PaymentEditableData[]>([]);
+    const [visibleDatePicker, setVisibleDatePicker] = useState(false);
+    const [selectedDateItemIndex, setSelectedDateItemIndex] = useState<
+      number | null
+    >(null);
+    const [dates, setDates] = useState<Record<number, string>>({});
 
     useEffect(() => {
       if (!isEmpty(paymentEditableData)) {
@@ -63,24 +66,31 @@ export const EditPaymentDataModal = React.forwardRef(
     }, [paymentEditableData]);
 
     const onDismissSingle = useCallback(() => {
-      setVisible(false);
-    }, [setVisible]);
+      setVisibleDatePicker(false);
+      setSelectedDateItemIndex(null);
+    }, []);
 
     const onConfirmSingle = useCallback(
       (params) => {
-        setVisible(false);
-        setDate(params.date);
+        if (selectedDateItemIndex !== null) {
+          setDates((prevDates) => ({
+            ...prevDates,
+            [selectedDateItemIndex]: params.date,
+          }));
+        }
+        setVisibleDatePicker(false);
+        setSelectedDateItemIndex(null);
       },
-      [setVisible, setDate]
+      [selectedDateItemIndex]
     );
 
     const handleSave = () => {
-      const updatedData = editedData.map((item) => {
+      const updatedData = editedData.map((item, index) => {
         if (item.label === Strings.PAYMENT_MODE) {
           return { ...item, value: selectedPaymentMode };
         }
         if (item.label.includes(Strings.DATE)) {
-          return { ...item, value: moment(date).format('DD/MM/YYYY') };
+          return { ...item, value: moment(dates[index]).format('DD/MM/YYYY') };
         }
         return item;
       });
@@ -177,15 +187,21 @@ export const EditPaymentDataModal = React.forwardRef(
                         key={index}
                         title={` ${item.label} `}
                         dateValue={
-                          isUndefined(item?.value) ||
+                          dates[index] ||
+                          (isUndefined(item?.value) ||
                           isEmpty(item?.value) ||
                           item?.value === 'N.A.'
                             ? 'Select Date'
-                            : item.value
+                            : item.value)
                         }
-                        onDatePress={() => setVisible(true)}
-                        visible={visible}
-                        date={date}
+                        onDatePress={() => {
+                          setVisibleDatePicker(true);
+                          setSelectedDateItemIndex(index);
+                        }}
+                        visible={
+                          visibleDatePicker && selectedDateItemIndex === index
+                        }
+                        date={dates[index] ? new Date(dates[index]) : undefined}
                         onDismissSingle={onDismissSingle}
                         onConfirmSingle={onConfirmSingle}
                         containerStyle={
