@@ -17,7 +17,7 @@ export interface VisitResponse {
       postcode: string;
     };
   };
-  activities?: Activity[];
+  activities?: Activities;
   workspaceId?: string;
   locationStatus?: string;
   teamMemberDetails?: TeamMemberDetails;
@@ -75,10 +75,18 @@ export interface TeamMemberDetails {
   email: string;
 }
 
-export interface Activity {
+export interface Activities {
+  orders: OrderActivity[];
+  payments: PaymentActivity[];
+}
+export interface PaymentActivity {
+  paymentCollected: number;
+}
+export interface OrderActivity {
   id: number;
   orderPlacedAt: string;
   totalQuantity: number;
+  totalLineItems: number;
   refOrderNumber: string;
   totalWithTax: string;
 }
