@@ -286,10 +286,11 @@ import ZotokLocation from './zotok_location.svg';
 import MarketGrey from './market_grey.svg';
 import MarketCircularGrey from './markey_grey_circular.svg';
 import CheckinGrey from './location_grey.svg';
-import Activity from './activity.svg';
+import OrderActivity from './activity.svg';
 import GreenTickXS from './green_tick_sx.svg';
 import ExternalLinkXS from './external_link_xs.svg';
 import DangerXS from './danger_xs.svg';
+import PaymentActivity from './payment_activity.svg';
 
 export const SVGS = {
   MoneyBag: MoneyBag,
@@ -584,7 +585,8 @@ export const SVGS = {
   MarketGrey,
   MarketCircularGrey,
   CheckinGrey,
-  Activity,
+  OrderActivity,
+  PaymentActivity,
   GreenTickXS,
   ExternalLinkXS,
   DangerXS,
