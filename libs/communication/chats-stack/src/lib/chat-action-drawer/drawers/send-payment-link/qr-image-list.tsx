@@ -181,7 +181,7 @@ export const QrImageList: React.FC<QrImageListProps> = ({
 
   console.log(deleteFileName, 'return the deleteFileDetails');
 
-  const handleDefault = () => {
+  const handleDefault = async() => {
     setDefaultWarningModel(false);
     const typeRes = getMimeType(fileType);
     const uploadData = {
@@ -195,7 +195,7 @@ export const QrImageList: React.FC<QrImageListProps> = ({
       ...(loggerType === 'cfa' ? { cfaId: cfaId } : {}),
     };
 
-    updateUpload(uploadData);
+    await updateUpload(uploadData);
     fetchUploadedFiles()
   };
 
@@ -265,7 +265,11 @@ export const QrImageList: React.FC<QrImageListProps> = ({
   };
 
   const renderCards = () => {
-    let cards = qrCodes.map((item, index) => {
+    const cards = qrCodes.sort((a, b) => {
+      if (a.defaultQr === 'true' && b.defaultQr !== 'true') return -1;
+      if (a.defaultQr !== 'true' && b.defaultQr === 'true') return 1;
+      return 0;
+    }).map((item, index) => {
       const { file, filename, id, type, defaultQr, userName } = item;
       return (
         <QrCodeCard
@@ -288,8 +292,7 @@ export const QrImageList: React.FC<QrImageListProps> = ({
         />
       );
     });
-    cards = [...cards, uploadCard()];
-    return cards;
+    return [...cards, uploadCard()];
   };
 
   const onLeft = () => {
