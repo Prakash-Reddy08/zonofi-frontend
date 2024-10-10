@@ -29,7 +29,11 @@ import {
 } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { CheckinModalType } from '../types';
-import { ChatSVGS } from '@zonofi/chats-common';
+import Geocoder from 'react-native-geocoding';
+import { getConfigValue } from '@zonofi/common';
+
+// Initialize with map key API
+Geocoder.init(getConfigValue('GOOGLE_MAP_API_KEY'));
 interface CheckInModalViewProps {
   handleContentLayout: ({
     nativeEvent: {
@@ -182,6 +186,7 @@ const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
     latitudeDelta: 0.0922,
     longitudeDelta: 0.0421,
   });
+  const [address, setAddress] = React.useState<string>('');
 
   // Function to handle map clicks
   const handleMapPress = (event: MapPressEvent) => {
@@ -203,7 +208,7 @@ const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
     val2?: string;
   }[] = [
     {
-      icon: <SVGS.MarketGrey style={globalStyles.mT24}/>,
+      icon: <SVGS.MarketGrey style={globalStyles.mT24} />,
       title: Strings.CUSTOMER,
       val1: checkinCustomer?.name || '',
       ...(isAddressPresent
@@ -217,12 +222,12 @@ const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
         : {}),
     },
     {
-      icon: <SVGS.ZotokLocation style={globalStyles.mT8}/>,
+      icon: <SVGS.ZotokLocation style={globalStyles.mT8} />,
       title: 'Location',
-      val2: `Lat & Lon: ${location.latitude}, ${location.longitude}`,
+      val2: `${address}\nLat & Lon: ${location.latitude}, ${location.longitude}`,
     },
     {
-      icon: <SVGS.TimeWithCalender style={globalStyles.mT16}/>,
+      icon: <SVGS.TimeWithCalender style={globalStyles.mT16} />,
       title: 'Date & Time',
       val2: `${moment().format('dddd, DD MMM YYYY - hh:mm:ss A')}`,
     },
@@ -234,6 +239,16 @@ const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
       longitude: checkinLocation?.lng,
     }));
   }, [checkinLocation]);
+
+  React.useEffect(() => {
+    // Reverse geocode to get the address
+    Geocoder.from(location.latitude, location.longitude)
+      .then((json) => {
+        const address = json.results[0].formatted_address;
+        setAddress(address);
+      })
+      .catch((error) => console.warn('Error getting address: ', error));
+  }, [location]);
 
   return (
     <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.flex1]}>
