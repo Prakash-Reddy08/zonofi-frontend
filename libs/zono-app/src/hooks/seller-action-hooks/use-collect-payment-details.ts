@@ -21,6 +21,7 @@ import { useParseFile, usePublishMessage } from '@zonofi/chats-common';
 import { v4 as uuidv4 } from 'uuid';
 import moment from 'moment';
 import {
+  Encoding,
   InputKeyboardType,
   Strings,
   ZONOAPPROUTES,
@@ -30,6 +31,7 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { isEmpty, isUndefined } from 'lodash';
 import { UploadToS3 } from '@zonofi/common';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 
 const paymentModeList = [
   { id: 1, name: Strings.CASH, type: 'CASH' },
@@ -66,7 +68,7 @@ export const useCollectPaymentDetails = (
     sellerWorkspaceId,
     customerInfo,
   } = channel;
-  console.log('channel----------------->', channel);
+
   const user = getUserData(store.getState());
   const { id: userId, inviteId } = user || {};
 
@@ -119,30 +121,21 @@ export const useCollectPaymentDetails = (
     ) {
       const payload = {
         channelId: channelId,
-        contentType: `image/${contentType}`,
+        contentType: contentType,
         destination: 'channels',
-        fileName: fileSource,
+        fileName: `${uuidv4()}.${contentType.split('/')[1]}`,
         messageId: uuidv4(),
         method: 'put',
-        type: `image/${contentType}`,
+        type: contentType,
         userId: userId,
       };
-
-      console.log('payload----------------->', payload);
-      // getSignUrl(payload);
-      //@ts-ignore
-      // navigation.navigate(ZONOAPPROUTES.PAYMENT_CONFIRMATION_SCREEN, {
-      //   amount: formatToIndianCurrency(
-      //     createPaymentTransactionResponse.data.amountPaid
-      //   ),
-      //   type: selectedPaymentMode,
-      // });
+      getSignUrl(payload);
     }
     if (createPaymentTransactionResponse.isError) {
       dispatch(
         showToast({
           type: ErrorVariants.DANGER,
-          message: 'createPaymentTransactionResponse.error',
+          message: Strings.SOMETHING_WENT_WRONG,
           canDisplay: true,
           responseStatus: 'error',
         })
@@ -159,9 +152,14 @@ export const useCollectPaymentDetails = (
   }, [getSignUrlResponse]);
 
   const onUploadFile = async (presignedUrl: string) => {
+    const fileData = await ReactNativeBlobUtil.fs.readFile(
+      uploadedFiles?.path,
+      Encoding.BASE_64
+    );
+
     const uploadFile = {
       type: uploadedFiles?.type as string,
-      uri: uploadedFiles?.file as unknown as string,
+      uri: fileData as unknown as string,
     };
 
     await UploadToS3(presignedUrl, uploadFile);
@@ -485,6 +483,7 @@ export const useCollectPaymentDetails = (
     }
 
     if (errors.length > 0) {
+      setLoader(false);
       dispatch(
         showToast({
           type: ErrorVariants.DANGER,
@@ -519,6 +518,6 @@ export const useCollectPaymentDetails = (
     parseImage,
     paymentModeList,
     setUploadedFiles,
-    createPaymentTransactionResponse,
+    createPaymentTransactionLoading: loader,
   };
 };
