@@ -134,7 +134,7 @@ export const workspaceApi = Api.injectEndpoints({
         const { workspaceId, ...params } = arg;
         return {
           url: `workspaces/documents/delete/${workspaceId}`,
-          method: 'GET',
+          method: 'POST',
           params: params,
         };
       },

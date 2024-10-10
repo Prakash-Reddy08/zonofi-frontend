@@ -138,14 +138,14 @@ export const QrImageList: React.FC<QrImageListProps> = ({
     }
   };
 
-  const handleDelete = () => {
+  const handleDelete =async () => {
     setWarningModal(false);
-    deleteFile({
+    await deleteFile({
       workspaceId,
-      documentType: 'payment',
+      documentType: 'payment/qr_code',
       entityId: deleteFileName.substring(0, deleteFileName.lastIndexOf('.')),
-      subType: 'qr_code',
     });
+    fetchUploadedFiles()
   };
 
   const onUploadFile = async (presignedUrl: string) => {
