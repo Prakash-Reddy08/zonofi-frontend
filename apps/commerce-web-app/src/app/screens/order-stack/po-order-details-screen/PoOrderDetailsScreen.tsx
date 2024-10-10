@@ -707,7 +707,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
     discount?: number;
     discountType: DiscountType;
   }) => {
-    const oldLineData = response?.data?.lines?.find(
+    const oldLineData = filteredData?.find(
       (line) => line?.productVariantId === updatedLineData?.productVariantId
     );
     setEditingLineId(updatedLineData?.poFileLineId);

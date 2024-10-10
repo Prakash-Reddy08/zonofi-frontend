@@ -215,7 +215,7 @@ export const OrderDetailsScreen: React.FC = () => {
     discount?: number;
     discountType?: DiscountType;
   }) => {
-    const oldLineData = response?.data?.lines?.find(
+    const oldLineData = filteredData?.find(
       (line) => line?.productVariant?.id === updatedLineData?.productVariantId
     );
     setEditingLineId(updatedLineData?.productVariantId);
