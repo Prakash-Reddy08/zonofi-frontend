@@ -1,4 +1,4 @@
-import { Image, TouchableOpacity, View } from 'react-native';
+import { Image, ImageResizeMode, TouchableOpacity, View } from 'react-native';
 import { UploadFile } from '../../types';
 import { colors, globalStyles } from '../../styles';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
@@ -14,6 +14,7 @@ export const DocumentView: React.FC<{
   imageHeight?: number;
   needViewComponent?: boolean;
   showViewText?: boolean;
+  resizeMode?: ImageResizeMode;
 }> = ({
   item,
   onCrossPress,
@@ -21,6 +22,7 @@ export const DocumentView: React.FC<{
   imageHeight,
   needViewComponent = true,
   showViewText = true,
+  resizeMode = 'stretch',
 }) => {
   return (
     <View
@@ -45,7 +47,7 @@ export const DocumentView: React.FC<{
       >
         <View
           style={[
-            globalStyles.p6,
+            globalStyles.p4,
             globalStyles.alCentJcCenter,
             globalStyles.borderRd50,
             {
@@ -56,7 +58,7 @@ export const DocumentView: React.FC<{
           <Icon
             type={'antdesign'}
             name={'close'}
-            size={10}
+            size={15}
             color={colors['lightTheme'].black}
           />
         </View>
@@ -72,7 +74,7 @@ export const DocumentView: React.FC<{
               height: imageHeight || ACTUAL_HEIGHT * 0.14,
             },
           ]}
-          resizeMode="stretch"
+          resizeMode={resizeMode}
         />
       )}
       {!item?.type?.includes('image') && (

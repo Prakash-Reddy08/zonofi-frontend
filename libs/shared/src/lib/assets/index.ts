@@ -16,6 +16,7 @@ import SidebarReportsIcon from './svgs/sidebar-reports-icon.svg';
 import SidebarSalesIcon from './svgs/sidebar-sales-icon.svg';
 import SidebarSettingsIcon from './svgs/sidebar-settings-icon.svg';
 import SidebarHomeIcon from './svgs/sidebar-home-icon.svg';
+import { ReactComponent as RejectCross } from './svgs/reject.svg';
 import { ReactComponent as SidebarHomeIconComponent } from './svgs/sidebar-home-icon.svg';
 import { ReactComponent as sidebarGstPortalIcon } from './svgs/sidebar-gst-portal-icon.svg';
 import { ReactComponent as sidebarImportIcon } from './svgs/sidebar-import-icon.svg';
@@ -227,6 +228,7 @@ export const SHARED_SVGS = {
   Truck: Truck,
   Steering: Steering,
   DriverIcon: DriverIcon,
+  RejectCross: RejectCross,
   Weight: Weight,
   Assets: Assets,
   orderTagIcon: orderTagIcon,
