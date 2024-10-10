@@ -246,6 +246,14 @@ export interface PoOrderDetailsResponse {
   invoiceSummary: OrderInvoiceSummary;
   showPrice: boolean;
   notifyToBuyer: boolean;
+  orderDiscount: {
+    orderId: any;
+    discount: number;
+    discountType: any;
+  };
+  customerName: string;
+  customerFirmName: string;
+  tags: any[];
 }
 
 export interface AllStatus {
@@ -739,6 +747,7 @@ export interface POFileDetailsByIdResponse {
   freshdeskTicketId: any;
   totalWithTax: number;
   status: string;
+  showPrice: boolean;
   lines: {
     id: number;
     divisionName: string;

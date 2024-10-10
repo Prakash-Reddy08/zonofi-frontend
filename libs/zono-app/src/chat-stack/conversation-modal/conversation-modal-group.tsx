@@ -28,7 +28,10 @@ import { UploadMediaModal, WarningModal } from '../../common';
 import { ForwardMessageBottomModal } from '../forward-message';
 import { CreateIssueModal } from './create-issue-modal';
 import { ImageZoomModal } from './image-zoom-modal';
-import { CreateOrderModal } from '../../seller-action-stack';
+import {
+  CollectPaymentModal,
+  CreateOrderModal,
+} from '../../seller-action-stack';
 import { InvoiceDownloadModal } from '../../quick-links-stack';
 import { CheckInModal } from '../../bottom-navigation-stack';
 import { useCheckLocation } from '../../hooks';
@@ -53,6 +56,7 @@ export const ConversationModalGroup = forwardRef(
     const uploadInvoiceModalRef = React.useRef<BottomSheetModal>(null);
     const invoiceDownloadModalRef = React.useRef<BottomSheetModal>(null);
     const checkinModalRef = React.useRef<BottomSheetModal>(null);
+    const collectPaymentModalRef = React.useRef<BottomSheetModal>(null);
     const [isOpenImageModal, setIsOpenImageModal] = React.useState(false);
     const [selectedImage, setSelectedImage] = React.useState('');
     const onCloseModal = () => {
@@ -178,6 +182,7 @@ export const ConversationModalGroup = forwardRef(
         setIsOpenImageModal(true);
       },
       onCheckin: checkLocationPermission,
+      onCollectPayment: () => collectPaymentModalRef.current?.present(),
     }));
 
     const MODAL_CONTENT: Partial<
@@ -279,6 +284,10 @@ export const ConversationModalGroup = forwardRef(
         <CheckInModal
           ref={checkinModalRef}
           type={CheckinModalType.HOME_SCREEN}
+        />
+        <CollectPaymentModal
+          ref={collectPaymentModalRef}
+          onClose={() => collectPaymentModalRef.current?.close()}
         />
       </React.Fragment>
     );

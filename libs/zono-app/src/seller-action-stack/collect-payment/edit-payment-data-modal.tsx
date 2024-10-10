@@ -1,0 +1,264 @@
+import React, { Ref, useRef, useState, useCallback, useEffect } from 'react';
+import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
+import {
+  AnimatedDatePicker,
+  AnimatedPicker,
+  AnimatedTextInput,
+  BottomSheetModalWrapper,
+  Divider,
+  GradientButton,
+  Text,
+} from '../../common';
+import { colors, globalStyles } from '../../styles';
+import { ScrollView, TouchableOpacity, View } from 'react-native';
+import { ACTUAL_WIDTH, Strings } from '../../constants';
+import { AnimatedTextInputRef, InputKeyboardType } from '../../types';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { PaymentEditableData } from '@zonofi/seller-rtk-store';
+import { isEmpty, isUndefined } from 'lodash';
+import moment from 'moment';
+
+interface EditPaymentDataModalProps {
+  onLeftTextPress: () => void;
+  paymentEditableData: PaymentEditableData[];
+  onBackdropPress: () => void;
+  paymentModeList: { id: number; name: string }[];
+  onSave: (updatedData: PaymentEditableData[]) => void;
+  selectedPaymentMode: string;
+  onSelectedPaymentMode: (value: string) => void;
+  errors?: Record<string, any>;
+  onValidateError?: (isValid: boolean, key: string) => void;
+}
+
+export const EditPaymentDataModal = React.forwardRef(
+  (props: EditPaymentDataModalProps, ref: Ref<BottomSheetModal>) => {
+    const {
+      onLeftTextPress,
+      paymentEditableData,
+      paymentModeList,
+      onBackdropPress,
+      onSave,
+      selectedPaymentMode,
+      onSelectedPaymentMode,
+      errors,
+      onValidateError,
+    } = props;
+
+    const insets = useSafeAreaInsets();
+    const statusBarHeight = insets.top;
+    const activeOffsetY = [-300, 300];
+    const inputRef = useRef<AnimatedTextInputRef>();
+
+    const snapPointsA = React.useMemo(() => ['78%'], []);
+    const snapPointsB = React.useMemo(() => ['95%'], []);
+
+    const [editedData, setEditedData] = useState([]);
+    const [date, setDate] = useState(undefined);
+    const [visible, setVisible] = useState(false);
+
+    useEffect(() => {
+      if (!isEmpty(paymentEditableData)) {
+        setEditedData(paymentEditableData);
+      }
+    }, [paymentEditableData]);
+
+    const onDismissSingle = useCallback(() => {
+      setVisible(false);
+    }, [setVisible]);
+
+    const onConfirmSingle = useCallback(
+      (params) => {
+        setVisible(false);
+        setDate(params.date);
+      },
+      [setVisible, setDate]
+    );
+
+    const handleSave = () => {
+      const updatedData = editedData.map((item) => {
+        if (item.label === Strings.PAYMENT_MODE) {
+          return { ...item, value: selectedPaymentMode };
+        }
+        if (item.label.includes(Strings.DATE)) {
+          return { ...item, value: moment(date).format('DD/MM/YYYY') };
+        }
+        return item;
+      });
+      onSave?.(updatedData);
+    };
+
+    return (
+      <BottomSheetModalWrapper
+        ref={ref}
+        //@ts-ignore
+        snapPoints={editedData.length > 6 ? snapPointsB : snapPointsA}
+        backgroundStyle={[
+          { backgroundColor: colors['lightTheme'].white, borderRadius: 24 },
+        ]}
+        handleIndicatorStyle={[
+          globalStyles.mB12,
+          {
+            backgroundColor: colors['lightTheme'].silverSand,
+            width: ACTUAL_WIDTH * 0.28,
+          },
+        ]}
+        topInset={statusBarHeight}
+        activeOffsetY={activeOffsetY}
+        onBackdropPress={onBackdropPress}
+        onBackAction={() => {}}
+      >
+        <BottomSheetView
+          style={[
+            globalStyles.flex1,
+            { backgroundColor: colors['lightTheme'].white },
+          ]}
+        >
+          <View style={[globalStyles.flex1]}>
+            <View style={[globalStyles.pH12, globalStyles.mB16]}>
+              <TouchableOpacity activeOpacity={0.7} onPress={onLeftTextPress}>
+                <Text
+                  style={[
+                    globalStyles.ttHovesDemiBold16,
+                    globalStyles.alignSelfFlexStart,
+                    globalStyles.pH10,
+                    {
+                      color: colors['lightTheme'].brandiesBlue,
+                    },
+                  ]}
+                >
+                  {Strings.CLOSE}
+                </Text>
+              </TouchableOpacity>
+              <View style={[globalStyles.centerItem]}>
+                <Text
+                  style={[
+                    globalStyles.ttHovesDemiBold18,
+                    globalStyles.textAlignCenter,
+                    { color: colors['lightTheme'].primaryTextBlack },
+                  ]}
+                >
+                  {Strings.EDIT_PARSED_DATA}
+                </Text>
+              </View>
+            </View>
+            <Divider
+              style={{ backgroundColor: colors['lightTheme'].grey25Opacity }}
+            />
+            <ScrollView showsVerticalScrollIndicator={false}>
+              <View style={[globalStyles.mT24, globalStyles.pH32]}>
+                {editedData.map((item, index) => {
+                  if (item.label === Strings.PAYMENT_MODE) {
+                    return (
+                      <AnimatedPicker
+                        key={index}
+                        dataList={paymentModeList}
+                        selectedValue={selectedPaymentMode}
+                        onValueChange={(itemValue) =>
+                          onSelectedPaymentMode(itemValue)
+                        }
+                        label={` ${item.label} `}
+                        containerStyle={
+                          (globalStyles.width100, globalStyles.mB24)
+                        }
+                        labeltextColor={colors['lightTheme'].textSecondary}
+                        labelTextStyle={globalStyles.ttHovesMedium15.fontFamily}
+                        valueType="type"
+                      />
+                    );
+                  } else if (item.label.includes(Strings.DATE)) {
+                    return (
+                      <AnimatedDatePicker
+                        key={index}
+                        title={` ${item.label} `}
+                        dateValue={
+                          isUndefined(item?.value) || item?.value === 'N.A.'
+                            ? 'Select Date'
+                            : item.value
+                        }
+                        onDatePress={() => setVisible(true)}
+                        visible={visible}
+                        date={date}
+                        onDismissSingle={onDismissSingle}
+                        onConfirmSingle={onConfirmSingle}
+                        containerStyle={
+                          (globalStyles.width100, globalStyles.mB24)
+                        }
+                        labeltextColor={colors['lightTheme'].textSecondary}
+                        labelTextStyle={globalStyles.ttHovesMedium15.fontFamily}
+                      />
+                    );
+                  } else {
+                    return (
+                      <AnimatedTextInput
+                        key={index}
+                        ref={inputRef}
+                        editable={true}
+                        value={item?.value === 'N.A.' ? '' : item?.value}
+                        label={` ${item?.label} `}
+                        prefix={item?.prefix || undefined}
+                        onChangeText={(text) =>
+                          setEditedData((prevData) =>
+                            prevData.map((data, i) =>
+                              i === index ? { ...data, value: text } : data
+                            )
+                          )
+                        }
+                        textInputheight={50}
+                        onValidate={(isValid) => {
+                          if (isValid === errors?.[item?.field]) {
+                            onValidateError(isValid, item?.field);
+                          }
+                        }}
+                        containerStyle={[
+                          globalStyles.width100,
+                          globalStyles.mB24,
+                          globalStyles.height50,
+                        ]}
+                        keyboardType={
+                          item?.keyboardType || InputKeyboardType.TEXT
+                        }
+                        prefixTextStyle={[
+                          globalStyles.ttHovesMedium15,
+                          {
+                            color: colors['lightTheme'].textPrimary,
+                            marginTop: -2,
+                          },
+                        ]}
+                        labelText={globalStyles.ttHovesMedium15.fontFamily}
+                        bordercolor={colors['lightTheme'].textSecondary}
+                        labeltextColor={colors['lightTheme'].textSecondary}
+                        textFontStyle={globalStyles.ttHovesMedium16}
+                        validationRules={item?.validationRules}
+                        displayError={true}
+                        errorTextStyle={[
+                          globalStyles.ttHovesMedium12,
+                          globalStyles.textAlignLeft,
+                          {
+                            color: colors['lightTheme'].danger,
+                            marginTop: 1,
+                          },
+                        ]}
+                        autofocus={false}
+                      />
+                    );
+                  }
+                })}
+              </View>
+            </ScrollView>
+            <View
+              style={[globalStyles.pH16, globalStyles.pB14, globalStyles.mT20]}
+            >
+              <GradientButton
+                onPress={handleSave}
+                text={Strings.SAVE}
+                gradientColor={Object.values(
+                  colors['lightTheme'].secondaryGradient
+                )}
+              />
+            </View>
+          </View>
+        </BottomSheetView>
+      </BottomSheetModalWrapper>
+    );
+  }
+);
