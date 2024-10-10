@@ -1,5 +1,5 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
-import { isEmpty } from 'lodash';
+import { isEmpty, isUndefined } from 'lodash';
 import { RootState } from '../root';
 import { Location } from '../cfa';
 
@@ -52,9 +52,9 @@ export const sellerActionSlice = createSlice({
       state,
       action: PayloadAction<{ originalMode: string; paymentType: string }>
     ) {
-      const { originalMode, paymentType } = action.payload;
+      if (!isEmpty(action.payload) || !isUndefined(action.payload)) {
+        const { originalMode, paymentType } = action.payload;
 
-      if (!isEmpty(originalMode) || !isEmpty(paymentType)) {
         state.extraData.originalMode = originalMode;
         state.extraData.paymentType = paymentType;
       } else {

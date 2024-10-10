@@ -34,7 +34,7 @@ const imagePickerConfig = {
   cropping: true,
   freeStyleCropEnabled: true,
   mediaType: 'photo',
-  compressImageQuality: 0.4,
+  compressImageQuality: 0.6,
 };
 
 export const CreateOrderModal = React.forwardRef(

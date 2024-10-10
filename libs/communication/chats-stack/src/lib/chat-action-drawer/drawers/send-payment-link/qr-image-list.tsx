@@ -5,7 +5,7 @@ import {
   getWorkspaceId,
   useAppSelector,
   useLazyDeleteDocumentQuery,
-  useUploadWorkspaceDocumentsMutation,
+  useQrCodeWorkspaceDocumentsMutation,
   useGetLoggedInUserType,
   getUserData,
   store,
@@ -53,8 +53,8 @@ export const QrImageList: React.FC<QrImageListProps> = ({
 
   const cardWidth = 165;
 
-  const [upload, uploadResponse] = useUploadWorkspaceDocumentsMutation();
-  const [updateUpload, updateResponse] = useUploadWorkspaceDocumentsMutation();
+  const [upload, uploadResponse] = useQrCodeWorkspaceDocumentsMutation();
+  const [updateUpload, updateResponse] = useQrCodeWorkspaceDocumentsMutation();
   const [deleteFile, deleteResponse] = useLazyDeleteDocumentQuery();
   const user = getUserData(store.getState());
   console.log(user, 'return the user');
