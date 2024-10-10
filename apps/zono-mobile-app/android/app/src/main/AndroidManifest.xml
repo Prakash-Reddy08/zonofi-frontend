@@ -30,7 +30,8 @@
     <!-- Firebase Notification Icon -->
     <meta-data android:name="com.google.firebase.messaging.default_notification_icon"
       android:resource="@mipmap/ic_notification" />
-    
+     <!-- Google Maps API Key -->
+        <meta-data android:name="com.google.android.geo.API_KEY" android:value="AIzaSyDOWj9hk771hopkgxU5nf0M4hYbpFgGrYw" />
     <activity
       android:name=".MainActivity"
       android:label="${APP_NAME}"

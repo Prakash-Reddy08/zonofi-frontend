@@ -176,6 +176,10 @@ export interface ClockInHistory {
   clockIn: string;
   clockOut: string;
 }
+export interface CheckinLocation {
+  lat: number;
+  lng: number;
+}
 
 export interface ClockInHistoryRes {
   totalRecords: number;
