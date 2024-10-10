@@ -110,6 +110,19 @@ export const workspaceApi = Api.injectEndpoints({
         };
       },
     }),
+    qrCodeWorkspaceDocuments:builder.mutation<
+    { presignedUrl: string },
+    UploadWorkspaceDocumentRequest
+  >({
+    query(arg) {
+      const { workspaceId, ...body } = arg;
+      return {
+        url: `workspaces/documents/v3/${workspaceId}`,
+        method: 'POST',
+        body: body,
+      };
+    },
+  }),
     getDocuments: builder.query<DocumentResponse[], DocumentRequest>({
       query(arg) {
         const { workspaceId, ...params } = arg;
@@ -169,6 +182,7 @@ export const {
   useUpdateWorkspaceCredentialsMutation,
   useUpdateWorkspaceDetailsMutation,
   useUploadWorkspaceDocumentsMutation,
+  useQrCodeWorkspaceDocumentsMutation,
   useLazyGetDocumentsQuery,
   useGetDocumentsQuery,
   useLazyDeleteDocumentQuery,
