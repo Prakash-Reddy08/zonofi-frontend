@@ -912,11 +912,11 @@ export const ordersApi = Api.injectEndpoints({
     }),
     downloadOrderDetails: builder.query<
       string,
-      { orderId: string; workspaceId: string; customerId: string }
+      { orderId: string; workspaceId: string; customerId: string; type: string }
     >({
       query(args) {
         return {
-          url: `order/download/${args.workspaceId}?orderId=${args.orderId}&downloadContentType=CSV&customerId=${args.customerId}&sellerWorkspaceId=${args.workspaceId}`,
+          url: `order/download/${args.workspaceId}?orderId=${args.orderId}&downloadContentType=PDF&customerId=${args.customerId}&sellerWorkspaceId=${args.workspaceId}&type=${args.type}`,
           method: 'GET',
           responseHandler: (response) => response.text(),
         };
@@ -1055,33 +1055,31 @@ export const ordersApi = Api.injectEndpoints({
         //   })
         const audits = res
           ?.map((obj) => {
-            let data
-            if (obj?.action === OrderLogsTypes.REMAPPED){
-              data={
+            let data;
+            if (obj?.action === OrderLogsTypes.REMAPPED) {
+              data = {
                 productName: obj?.productVariantName ?? '-',
-                oldProductName:obj.changes?.productVariantId?.oldValue,
-                quantity:'',
-                unitPrice: obj?.changes?.unitPrice?.newValue ?? '-', 
-                action: obj?.action ?? '-', 
+                oldProductName: obj.changes?.productVariantId?.oldValue,
+                quantity: '',
+                unitPrice: obj?.changes?.unitPrice?.newValue ?? '-',
+                action: obj?.action ?? '-',
                 createdDate: obj?.createdDate ?? '-',
                 userName: obj?.userName ?? '-',
                 timestamp: obj?.createdDate ?? '-',
-              }
-            }else{
+              };
+            } else {
               data = {
                 productName: obj?.productVariantName ?? '-',
-                quantity:'',
-                unitPrice: obj?.changes?.unitPrice?.newValue ?? '-', 
-                action: obj?.action ?? '-', 
+                quantity: '',
+                unitPrice: obj?.changes?.unitPrice?.newValue ?? '-',
+                action: obj?.action ?? '-',
                 createdDate: obj?.createdDate ?? '-',
                 userName: obj?.userName ?? '-',
                 timestamp: obj?.createdDate ?? '-',
               };
             }
-           
-           
 
-            return {...obj,...data}
+            return { ...obj, ...data };
           })
           ?.sort(
             (a, b) =>

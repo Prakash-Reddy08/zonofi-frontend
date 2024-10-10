@@ -60,7 +60,7 @@ export interface ProductFormDetails {
   sortOrder: string;
   minOrderQty: string;
   maxOrderQty: string;
-  qtyMultiplier: DropdownInputProps;
+  qtyMultiplier: string;
   conditions: string;
   zins: boolean;
   shelfLife: string;

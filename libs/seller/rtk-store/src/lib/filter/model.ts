@@ -165,6 +165,7 @@ export enum RecentSearchTypes {
   FORWARD = 'forward',
   TAGS = 'tags',
   PAYMENT = 'payment',
+  MEMBERS = 'members',
 }
 
 export enum EpochScreenType {

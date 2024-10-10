@@ -1,5 +1,9 @@
-import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { ClockInHistory } from './modal';
+import {
+  createSelector,
+  createSlice,
+  PayloadAction,
+} from '@reduxjs/toolkit';
+import { ClockInHistory, CheckinLocation } from './modal';
 import { salesApi } from './api';
 import { RootState } from '../root';
 import moment from 'moment';
@@ -7,10 +11,12 @@ import moment from 'moment';
 export const SALES_SLICE_KEY = 'Sales';
 export interface SalesState {
   todayClockInHistory: ClockInHistory | null;
+  checkinLocation: CheckinLocation | null;
 }
 
 export const initialSalesState: SalesState = {
   todayClockInHistory: null,
+  checkinLocation: null,
 };
 
 export const salesSlice = createSlice({
@@ -19,6 +25,9 @@ export const salesSlice = createSlice({
   reducers: {
     updateTodayClockInHistory(state, action: PayloadAction<ClockInHistory>) {
       state.todayClockInHistory = action.payload;
+    },
+    updateCheckinLocation(state, action: PayloadAction<CheckinLocation>) {
+      state.checkinLocation = action.payload;
     },
   },
   extraReducers(builder) {
@@ -46,7 +55,8 @@ export const salesSlice = createSlice({
 
 export const salesReducer = salesSlice.reducer;
 
-export const { updateTodayClockInHistory } = salesSlice.actions;
+export const { updateTodayClockInHistory, updateCheckinLocation } =
+  salesSlice.actions;
 
 export const getSalesSliceState = (rootState: RootState): SalesState =>
   rootState[SALES_SLICE_KEY];
@@ -54,4 +64,9 @@ export const getSalesSliceState = (rootState: RootState): SalesState =>
 export const getTodayClockInHistory = createSelector(
   getSalesSliceState,
   (state) => state.todayClockInHistory
+);
+
+export const getCheckinLocation = createSelector(
+  getSalesSliceState,
+  (state) => state.checkinLocation
 );

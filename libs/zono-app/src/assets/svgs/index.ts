@@ -279,6 +279,17 @@ import ArrowRightXS from './arrow-right_xs.svg';
 import ClockIn from './clock_in.svg';
 import ClockBlack from './clock_black.svg';
 import MoneyBag from './money-bag.svg';
+import ArrowBackBlack from './arrow-back-black.svg';
+import ArrowForwardBlack from './arrow-forward-black.svg';
+import TimeWithCalender from './time_with_calender.svg';
+import ZotokLocation from './zotok_location.svg';
+import MarketGrey from './market_grey.svg';
+import MarketCircularGrey from './markey_grey_circular.svg';
+import CheckinGrey from './location_grey.svg';
+import Activity from './activity.svg';
+import GreenTickXS from './green_tick_sx.svg';
+import ExternalLinkXS from './external_link_xs.svg';
+import DangerXS from './danger_xs.svg';
 
 export const SVGS = {
   MoneyBag: MoneyBag,
@@ -566,4 +577,15 @@ export const SVGS = {
   ArrowRightXS,
   ClockIn,
   ClockBlack,
+  ArrowBackBlack,
+  ArrowForwardBlack,
+  TimeWithCalender,
+  ZotokLocation,
+  MarketGrey,
+  MarketCircularGrey,
+  CheckinGrey,
+  Activity,
+  GreenTickXS,
+  ExternalLinkXS,
+  DangerXS,
 };

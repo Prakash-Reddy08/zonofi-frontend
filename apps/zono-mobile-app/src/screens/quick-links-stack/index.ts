@@ -8,3 +8,4 @@ export * from './feeds-screen';
 export * from './sales-leaderboard-screen';
 export * from './payment-screen';
 export * from './attendance-screen';
+export * from './customer-checkin-list-screen';

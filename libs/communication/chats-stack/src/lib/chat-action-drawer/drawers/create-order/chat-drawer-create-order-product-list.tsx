@@ -350,11 +350,11 @@ export const ChatDrawerCreateOrderProductListTab: React.FC<
         left={['heading']}
         right={['search', 'filter', 'break', 'pagination']}
         heading={{
-          text: 'Products list',
+          text: 'Products',
           fontSize: 16,
         }}
         subHeading={{
-          text: 'Search products and add to the campaign',
+          text: '',
           fontSize: 12,
           textColor: '#676769',
         }}
@@ -486,7 +486,9 @@ export const ChatDrawerCreateOrderProductListTab: React.FC<
         id: product?.id,
         skuCode: {
           title: product.sku,
-          image: isViewSummary ? <div style={{paddingLeft: 9}} /> : (
+          image: isViewSummary ? (
+            <div style={{ paddingLeft: 9 }} />
+          ) : (
             <div
               onClick={() => {
                 if (productInACart === 0) {
@@ -695,6 +697,12 @@ export const ChatDrawerCreateOrderProductListTab: React.FC<
     });
   };
 
+  useEffect(() => {
+    if (_.isEmpty(selectedCartIds)) {
+      setIsViewSummary(false);
+    }
+  }, [selectedCartIds]);
+
   const updatedColumnConfig = isViewSummary
     ? {
         ...columnConfig,
@@ -796,23 +804,47 @@ export const ChatDrawerCreateOrderProductListTab: React.FC<
             </div>
           </div>
         ) : (
-          <div
-            className="continue-button"
-            style={{
-              ...theme.fontConfig.semiBold,
-              backgroundColor: selectedCartIds?.length > 0 ? '#32A7E8' : '#999',
-              cursor: selectedCartIds?.length > 0 ? 'pointer' : 'default',
-            }}
-            onClick={() => {
-              if (isViewSummary) {
-                checkout();
-                setIsViewSummary(false);
-              } else {
-                selectedCartIds?.length > 0 && setIsViewSummary(true);
-              }
-            }}
-          >
-            {isViewSummary ? 'Create Order' : 'View Summary'}
+          <div className="proceed-to-order-container">
+            {isViewSummary && (
+              <div
+                className="cancel-button"
+                onClick={() => {
+                  setIsViewSummary(false);
+                }}
+              >
+                <CustomSvg
+                  svg={SHARED_SVGS.RejectCross}
+                  colors={{
+                    fill: '#44546F',
+                  }}
+                  height={16}
+                  width={16}
+                />
+                <p className="cancel-text" style={theme.fontConfig.semiBold}>
+                  Cancel
+                </p>
+              </div>
+            )}
+
+            <div
+              className="proceed-to-order-button"
+              style={{
+                ...theme.fontConfig.semiBold,
+                backgroundColor:
+                  selectedCartIds?.length > 0 ? '#32A7E8' : '#999',
+                cursor: selectedCartIds?.length > 0 ? 'pointer' : 'default',
+              }}
+              onClick={() => {
+                if (isViewSummary) {
+                  checkout();
+                  setIsViewSummary(false);
+                } else {
+                  selectedCartIds?.length > 0 && setIsViewSummary(true);
+                }
+              }}
+            >
+              {isViewSummary ? 'Create Order' : 'View Summary'}
+            </div>
           </div>
         )}
       </div>

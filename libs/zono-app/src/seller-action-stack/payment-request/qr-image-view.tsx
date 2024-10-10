@@ -15,11 +15,12 @@ import {
   globalStyles,
 } from '@zonofi/zono-app';
 import { Text } from '../../common';
+import { SignedUrlResponse } from '@zonofi/seller-rtk-store';
 
 interface QRImageViewProps {
-  handleSelect?: (index: number) => void;
+  handleSelect?: (item: SignedUrlResponse) => void;
   onManagePress?: (item: any) => void;
-  item: any;
+  item: SignedUrlResponse;
   x: SharedValue<number>;
   index: number;
   size: number;
@@ -80,25 +81,28 @@ export const QRImageView: React.FC<QRImageViewProps> = ({
         >
           <View
             style={[
+              globalStyles.flex1,
               globalStyles.posAbsolute,
               globalStyles.flexRowAlCenter,
               globalStyles.width100,
-              index === 1 ? globalStyles.p16 : globalStyles.p18,
-              index === 1
-                ? globalStyles.justifyContentSpcbtwn
-                : globalStyles.justifyContentFlexEnd,
+              item.defaultQr === 'true' || item.selected
+                ? globalStyles.p16
+                : globalStyles.p18,
               {
                 zIndex: 999,
+                justifyContent:
+                  item.defaultQr === 'true' ? 'space-between' : 'flex-end',
               },
             ]}
           >
-            {index === 1 && (
+            {item.defaultQr === 'true' && (
               <View
                 style={[
                   globalStyles.pH6,
                   globalStyles.pV4,
                   globalStyles.borderRd4,
                   globalStyles.borderWidth1,
+                  globalStyles.alignSelfFlexStart,
                   {
                     backgroundColor: colors['lightTheme'].cloudedPearl,
                     borderColor: colors['lightTheme'].grayishblue,
@@ -131,7 +135,7 @@ export const QRImageView: React.FC<QRImageViewProps> = ({
           </View>
 
           <Image
-            source={{ uri: item.file }}
+            source={{ uri: item?.file }}
             style={[styles.image, { aspectRatio: aspectRatio }]}
             resizeMode="cover"
           />
