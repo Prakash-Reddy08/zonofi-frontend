@@ -19,6 +19,7 @@ import {
   SHARED_SVGS,
   Button,
   CustomPopUp,
+  CustomSvg,
 } from '@zonofi/shared';
 import React, { Dispatch, SetStateAction } from 'react';
 import './styles.css';
@@ -153,7 +154,17 @@ export const OrdersList: React.FC<OrdersListProps> = ({
                 paddingLeft: 5,
               }}
             >
-              <Image
+              <CustomSvg
+                svg={
+                  selectedIds && selectedIds.some((obj) => obj.id === item.id)
+                    ? SVGS.CheckedComponent
+                    : SVGS.DefaultCheckComponent
+                }
+                colors={{}}
+                height={15}
+                width={15}
+              />
+              {/* <Image
                 source={{
                   uri: selectedIds.some((obj) => obj.id === item.id)
                     ? SVGS.Checked
@@ -163,7 +174,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
                   height: 15,
                   width: 15,
                 }}
-              ></Image>
+              ></Image> */}
             </TouchableOpacity>
           ) : item.isSpecial ? (
             <img alt="special" src={SVGS.Special} />
