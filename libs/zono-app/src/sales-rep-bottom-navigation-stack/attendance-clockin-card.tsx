@@ -26,12 +26,20 @@ export const AttendanceClockInCard: React.FC<AttendanceClockInCardProps> = ({
     isClockOut,
     clockinTime,
     clockoutTime,
+    lastClockin,
     isLoading,
+    totalWorkingHours,
     onSalesClockinNout,
   } = useGetSalesClockIn({
     onSuccess: () => onSuccess?.(),
   });
-  const { hours, mins } = useGetWorkedHours(clockinTime, clockoutTime);
+
+  const { hours, mins } = useGetWorkedHours(
+    clockinTime,
+    clockoutTime,
+    totalWorkingHours
+  );
+
   const onClockInNOut = () => {
     if (isClockOut) {
       showClockinModal();
@@ -47,7 +55,7 @@ export const AttendanceClockInCard: React.FC<AttendanceClockInCardProps> = ({
   const section = [
     {
       header: Strings.CLOCK_IN,
-      sub: clockinTime ? clockinTime : '-',
+      sub: lastClockin ? lastClockin : '-',
       icon: (
         <Icon
           type="feather"
