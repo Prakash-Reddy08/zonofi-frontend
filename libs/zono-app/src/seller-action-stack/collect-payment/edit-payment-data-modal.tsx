@@ -28,6 +28,10 @@ interface EditPaymentDataModalProps {
   onSelectedPaymentMode: (value: string) => void;
 }
 
+interface ErrorMessageProps {
+  message: string;
+}
+
 export const EditPaymentDataModal = React.forwardRef(
   (props: EditPaymentDataModalProps, ref: Ref<BottomSheetModal>) => {
     const {
@@ -54,6 +58,7 @@ export const EditPaymentDataModal = React.forwardRef(
       number | null
     >(null);
     const [dates, setDates] = useState<Record<number, string>>({});
+    const [errors, setErrors] = useState<Record<number, string | null>>({});
 
     useEffect(() => {
       if (!isEmpty(paymentEditableData)) {
@@ -94,8 +99,44 @@ export const EditPaymentDataModal = React.forwardRef(
         return item;
       });
 
-      console.log('updatedData-------------->', updatedData);
-      // onSave?.(updatedData);
+      // Validation Check
+      const requiredFields = [
+        { key: Strings.PAYMENT_MODE, value: updatedData[0]?.value },
+        { key: Strings.PAYMENT_DATE, value: updatedData[1]?.value },
+        { key: Strings.AMOUNT_PAID, value: updatedData[2]?.value },
+        { key: Strings.CURRENCY_CODE, value: updatedData[3]?.value },
+        { key: Strings.PAYMENT_REFERENCE_CODE, value: updatedData[4]?.value },
+      ];
+
+      const newErrors: Record<number, string | null> = {};
+      requiredFields.forEach((field, index) => {
+        if (!field.value || field.value === 'N.A.') {
+          newErrors[index] = `${field.key} is required.`;
+        }
+      });
+
+      if (Object.keys(newErrors).length > 0) {
+        setErrors(newErrors);
+        return;
+      }
+
+      setErrors({});
+      onSave?.(updatedData);
+    };
+
+    const ErrorMessage: React.FC<ErrorMessageProps> = ({ message }) => {
+      return (
+        <Text
+          style={[
+            globalStyles.ttHovesMedium12,
+            globalStyles.textAlignLeft,
+            globalStyles.mB8,
+            { color: colors['lightTheme'].danger },
+          ]}
+        >
+          {message}
+        </Text>
+      );
     };
 
     return (
@@ -158,6 +199,9 @@ export const EditPaymentDataModal = React.forwardRef(
             <ScrollView showsVerticalScrollIndicator={false}>
               <View style={[globalStyles.mT24, globalStyles.pH32]}>
                 {editedData.map((item, index) => {
+                  const isError = errors[index] !== undefined;
+                  const errorMessage = isError ? errors[index] : null;
+
                   if (item.label === Strings.PAYMENT_MODE) {
                     return (
                       <View key={index}>
@@ -172,11 +216,13 @@ export const EditPaymentDataModal = React.forwardRef(
                               : selectedPaymentMode
                           }
                           onValueChange={(itemValue) => {
+                            setErrors({});
                             onSelectedPaymentMode(itemValue);
                           }}
                           label={` ${item.label} `}
                           containerStyle={
-                            (globalStyles.width100, globalStyles.mB24)
+                            (globalStyles.width100,
+                            errorMessage ? globalStyles.mB4 : globalStyles.mB24)
                           }
                           labeltextColor={colors['lightTheme'].textSecondary}
                           labelTextStyle={
@@ -184,6 +230,9 @@ export const EditPaymentDataModal = React.forwardRef(
                           }
                           valueType="type"
                         />
+                        {errorMessage && (
+                          <ErrorMessage message={errorMessage} />
+                        )}
                       </View>
                     );
                   } else if (item.label.includes(Strings.DATE)) {
@@ -201,6 +250,7 @@ export const EditPaymentDataModal = React.forwardRef(
                               : item.value)
                           }
                           onDatePress={() => {
+                            setErrors({});
                             setVisibleDatePicker(true);
                             setSelectedDateItemIndex(index);
                           }}
@@ -213,13 +263,17 @@ export const EditPaymentDataModal = React.forwardRef(
                           onDismissSingle={onDismissSingle}
                           onConfirmSingle={onConfirmSingle}
                           containerStyle={
-                            (globalStyles.width100, globalStyles.mB24)
+                            (globalStyles.width100,
+                            errorMessage ? globalStyles.mB4 : globalStyles.mB24)
                           }
                           labeltextColor={colors['lightTheme'].textSecondary}
                           labelTextStyle={
                             globalStyles.ttHovesMedium15.fontFamily
                           }
                         />
+                        {errorMessage && (
+                          <ErrorMessage message={errorMessage} />
+                        )}
                       </View>
                     );
                   } else {
@@ -238,6 +292,7 @@ export const EditPaymentDataModal = React.forwardRef(
                           label={` ${item?.label} `}
                           prefix={item?.prefix || undefined}
                           onChangeText={(text) => {
+                            setErrors({});
                             setEditedData((prevData) =>
                               prevData.map((data, i) =>
                                 i === index ? { ...data, value: text } : data
@@ -247,7 +302,7 @@ export const EditPaymentDataModal = React.forwardRef(
                           textInputheight={50}
                           containerStyle={[
                             globalStyles.width100,
-                            globalStyles.mB24,
+                            errorMessage ? globalStyles.mB4 : globalStyles.mB24,
                             globalStyles.height50,
                           ]}
                           keyboardType={
@@ -264,18 +319,11 @@ export const EditPaymentDataModal = React.forwardRef(
                           bordercolor={colors['lightTheme'].textSecondary}
                           labeltextColor={colors['lightTheme'].textSecondary}
                           textFontStyle={globalStyles.ttHovesMedium16}
-                          validationRules={item?.validationRules}
-                          displayError={true}
-                          errorTextStyle={[
-                            globalStyles.ttHovesMedium12,
-                            globalStyles.textAlignLeft,
-                            {
-                              color: colors['lightTheme'].danger,
-                              marginTop: 1,
-                            },
-                          ]}
                           autofocus={false}
                         />
+                        {errorMessage && (
+                          <ErrorMessage message={errorMessage} />
+                        )}
                       </View>
                     );
                   }
