@@ -1,0 +1,19 @@
+.threads-filter-accordian {
+  display: flex;
+  flex-direction: column;
+}
+
+.threads-filter-accordian-header {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 15px;
+  cursor: pointer;
+}
+
+.threads-filter-accordian-list {
+  padding: 15px;
+  padding-top: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
