@@ -290,6 +290,7 @@ export const OrderDetailsScreen: React.FC = () => {
           quantity: selectedProduct?.minOrderQty,
           productVariantId: selectedProduct?.productVariantId,
           unitPrice: Number((selectedProduct?.unitPrice * 100)?.toFixed(2)),
+          operator: 'add',
         },
       ],
       orderId: orderId,
@@ -306,6 +307,7 @@ export const OrderDetailsScreen: React.FC = () => {
         quantity: line?.minOrderQty,
         productVariantId: line?.productVariantId,
         unitPrice: line?.unitPrice * 100,
+        operator: 'add',
       };
     });
 
@@ -406,9 +408,7 @@ export const OrderDetailsScreen: React.FC = () => {
     'sales_order_accept',
   ]);
 
-  const isUserPermittedToEditOrder = useGetIsUserPermitted([
-    'order_write',
-  ]);
+  const isUserPermittedToEditOrder = useGetIsUserPermitted(['order_write']);
 
   const showAcknowledgeBtn =
     loggedInUserType !== 'distributor' &&
@@ -416,8 +416,7 @@ export const OrderDetailsScreen: React.FC = () => {
     BeforeConfirmedOrderStatuses.includes(
       orderDetailsSummary?.status as OrderStatusEnum
     );
-  
-  
+
   const isEditable =
     loggedInUserType !== 'distributor' &&
     isUserPermittedToEditOrder &&
