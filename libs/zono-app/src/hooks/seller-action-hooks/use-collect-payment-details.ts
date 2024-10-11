@@ -247,13 +247,11 @@ export const useCollectPaymentDetails = (
     {
       label: Strings.PAYMENT_MODE,
       value: getValueOrNA(String(parsedPaymentDetails?.paymentMode)),
-      validationRules: [valueRequired],
       field: 'paymentMode',
     },
     {
       label: Strings.PAYMENT_DATE,
       value: getValueOrEmptyDate(parsedPaymentDetails?.paymentDate),
-      validationRules: [valueRequired],
       field: 'paymentDate',
     },
     {
@@ -262,7 +260,6 @@ export const useCollectPaymentDetails = (
         formatToIndianCurrency(String(parsedPaymentDetails?.amountPaid))
       ),
       keyboardType: InputKeyboardType.PHONE,
-      validationRules: [valueRequired],
       prefix: Strings.RUPEE_SIGN,
       field: 'amountPaid',
     },
@@ -270,13 +267,12 @@ export const useCollectPaymentDetails = (
       label: Strings.CURRENCY_CODE,
       value: getValueOrNA(String(parsedPaymentDetails?.currencyCode)),
       keyboardType: InputKeyboardType.TEXT,
-      // validationRules: [valueRequired],
+      field: 'currencyCode',
     },
     {
       label: Strings.PAYMENT_REFERENCE_CODE,
       value: getValueOrNA(String(parsedPaymentDetails?.paymentRefCode)),
       keyboardType: InputKeyboardType.TEXT,
-      validationRules: [valueRequired],
       field: 'paymentReferenceCode',
     },
   ];
