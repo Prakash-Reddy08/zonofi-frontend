@@ -224,11 +224,20 @@ export const EditPaymentDataModal = React.forwardRef(
                             (globalStyles.width100,
                             errorMessage ? globalStyles.mB4 : globalStyles.mB24)
                           }
-                          labeltextColor={colors['lightTheme'].textSecondary}
+                          labeltextColor={
+                            errorMessage
+                              ? colors['lightTheme'].danger
+                              : colors['lightTheme'].textSecondary
+                          }
                           labelTextStyle={
                             globalStyles.ttHovesMedium15.fontFamily
                           }
                           valueType="type"
+                          borderColor={
+                            errorMessage
+                              ? colors['lightTheme'].danger
+                              : colors['lightTheme'].textSecondary
+                          }
                         />
                         {errorMessage && (
                           <ErrorMessage message={errorMessage} />
@@ -266,9 +275,18 @@ export const EditPaymentDataModal = React.forwardRef(
                             (globalStyles.width100,
                             errorMessage ? globalStyles.mB4 : globalStyles.mB24)
                           }
-                          labeltextColor={colors['lightTheme'].textSecondary}
+                          labeltextColor={
+                            errorMessage
+                              ? colors['lightTheme'].danger
+                              : colors['lightTheme'].textSecondary
+                          }
                           labelTextStyle={
                             globalStyles.ttHovesMedium15.fontFamily
+                          }
+                          borderColor={
+                            errorMessage
+                              ? colors['lightTheme'].danger
+                              : colors['lightTheme'].textSecondary
                           }
                         />
                         {errorMessage && (
@@ -316,8 +334,16 @@ export const EditPaymentDataModal = React.forwardRef(
                             },
                           ]}
                           labelText={globalStyles.ttHovesMedium15.fontFamily}
-                          bordercolor={colors['lightTheme'].textSecondary}
-                          labeltextColor={colors['lightTheme'].textSecondary}
+                          bordercolor={
+                            errorMessage
+                              ? colors['lightTheme'].danger
+                              : colors['lightTheme'].textSecondary
+                          }
+                          labeltextColor={
+                            errorMessage
+                              ? colors['lightTheme'].danger
+                              : colors['lightTheme'].textSecondary
+                          }
                           textFontStyle={globalStyles.ttHovesMedium16}
                           autofocus={false}
                         />
