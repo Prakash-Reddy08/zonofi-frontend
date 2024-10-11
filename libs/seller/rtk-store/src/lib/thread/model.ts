@@ -230,3 +230,37 @@ export enum IssueStatus {
   OPEN = 'open',
   CLOSED = 'closed',
 }
+
+export interface GetThreadFiltersRequest {
+  workspaceId: string;
+  body: {
+    channelType: string;
+  };
+  params: {
+    sellerWorkspaceId: string;
+  };
+}
+
+export interface GetThreadFiltersResponse {
+  cfas: {
+    id: string;
+    cfaCode: string;
+  }[];
+  divisions: {
+    id: string;
+    code: string;
+  }[];
+  members: {
+    inviteId: string;
+    employeeName?: string;
+    employeeCode: string;
+  }[];
+  status: {
+    invoice: string[];
+    payment: string[];
+    dispatch: string[];
+    campaign: string[];
+    priceList: string[];
+    orderStatus: string[];
+  };
+}
