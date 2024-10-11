@@ -49,8 +49,6 @@ const paymentModeList = [
   { id: 10, name: Strings.ONLINE, type: 'ONLINE' },
 ];
 
-const excludedPaymentModes = ['CASH', 'CHQ', 'DD', 'cash', 'chq', 'dd'];
-
 const getValueOrNA = (value: string | undefined) =>
   value && value.trim() !== '' ? value : 'N.A.';
 
@@ -108,6 +106,12 @@ export const useCollectPaymentDetails = (
   const [parsedPaymentDetails, setParsedPaymentDetails] =
     useState<ParsedPaymentDetails | null>(null);
   const [creatPaymentLoader, setCreatPaymentLoader] = useState(false);
+  const [errors, setErrors] = useState({
+    paymentMode: true,
+    paymentDate: true,
+    paymentReferenceCode: true,
+    amountPaid: true,
+  });
 
   // Workspace and hooks
   const workspaceId = getWorkspaceId(store.getState());
@@ -244,11 +248,13 @@ export const useCollectPaymentDetails = (
       label: Strings.PAYMENT_MODE,
       value: getValueOrNA(String(parsedPaymentDetails?.paymentMode)),
       validationRules: [valueRequired],
+      field: 'paymentMode',
     },
     {
       label: Strings.PAYMENT_DATE,
       value: getValueOrEmptyDate(parsedPaymentDetails?.paymentDate),
       validationRules: [valueRequired],
+      field: 'paymentDate',
     },
     {
       label: Strings.AMOUNT_PAID,
@@ -258,12 +264,20 @@ export const useCollectPaymentDetails = (
       keyboardType: InputKeyboardType.PHONE,
       validationRules: [valueRequired],
       prefix: Strings.RUPEE_SIGN,
+      field: 'amountPaid',
     },
     {
       label: Strings.CURRENCY_CODE,
       value: getValueOrNA(String(parsedPaymentDetails?.currencyCode)),
       keyboardType: InputKeyboardType.TEXT,
+      // validationRules: [valueRequired],
+    },
+    {
+      label: Strings.PAYMENT_REFERENCE_CODE,
+      value: getValueOrNA(String(parsedPaymentDetails?.paymentRefCode)),
+      keyboardType: InputKeyboardType.TEXT,
       validationRules: [valueRequired],
+      field: 'paymentReferenceCode',
     },
   ];
 
@@ -272,11 +286,6 @@ export const useCollectPaymentDetails = (
       bankReference: {
         label: Strings.BANK_REFERNCE,
         value: getValueOrNA(String(parsedPaymentDetails?.bankReference)),
-        keyboardType: InputKeyboardType.TEXT,
-      },
-      paymentRefCode: {
-        label: Strings.REFERENCE_TRANSACTION_NUMBER,
-        value: getValueOrNA(String(parsedPaymentDetails?.paymentRefCode)),
         keyboardType: InputKeyboardType.TEXT,
       },
       narration: {
@@ -337,7 +346,6 @@ export const useCollectPaymentDetails = (
           keyboardType: InputKeyboardType.TEXT,
         },
         commonModesFields.bankReference,
-        commonModesFields.paymentRefCode,
         commonModesFields.narration,
       ],
       CASH: [commonModesFields.narration],
@@ -361,19 +369,16 @@ export const useCollectPaymentDetails = (
         commonModesFields.bankName,
         commonModesFields.bankAccountNumber,
         commonModesFields.narration,
-        commonModesFields.paymentRefCode,
       ],
       ONLINE: [
         commonModesFields.paymentProvider,
         commonModesFields.bankReference,
         commonModesFields.narration,
-        commonModesFields.paymentRefCode,
       ],
       WALLET: [
         commonModesFields.paymentProvider,
         commonModesFields.bankReference,
         commonModesFields.narration,
-        commonModesFields.paymentRefCode,
       ],
       CN: [commonModesFields.bankReference, commonModesFields.narration],
       NET_BANKING: [
@@ -381,7 +386,6 @@ export const useCollectPaymentDetails = (
         commonModesFields.bankName,
         commonModesFields.bankAccountNumber,
         commonModesFields.narration,
-        commonModesFields.paymentRefCode,
       ],
       CREDIT_CARD: [
         commonModesFields.cardNumber,
@@ -390,7 +394,6 @@ export const useCollectPaymentDetails = (
         commonModesFields.paymentProvider,
         commonModesFields.bankReference,
         commonModesFields.narration,
-        commonModesFields.paymentRefCode,
       ],
     };
 
@@ -415,6 +418,7 @@ export const useCollectPaymentDetails = (
       bankAccountNumber: '',
       upiId: '',
       paymentType: paymentType === 'ONLINE' ? 'ONLN' : 'OFLN',
+      instrumentNumber: '',
     };
 
     parsedData.forEach((item) => {
@@ -442,7 +446,7 @@ export const useCollectPaymentDetails = (
         case Strings.BANK_REFERNCE:
           payload.bankReference = value;
           break;
-        case Strings.REFERENCE_TRANSACTION_NUMBER:
+        case Strings.PAYMENT_REFERENCE_CODE:
           payload.paymentRefCode = value;
           break;
         case Strings.BANK_NAME:
@@ -450,6 +454,11 @@ export const useCollectPaymentDetails = (
           break;
         case Strings.BANK_ACCOUNT_NUMBER:
           payload.bankAccountNumber = value;
+          break;
+        case Strings.INSTRUMENT_NUMBER:
+          if (value) {
+            payload.instrumentNumber = value;
+          }
           break;
         default:
           break;
@@ -462,16 +471,14 @@ export const useCollectPaymentDetails = (
   // Function to validate the payment payload
   const validatePaymentPayload = (payload) => {
     const errors = [];
-    if (!payload.paymentDate) {
+    if (!payload.paymentDate || payload.paymentDate === 'N.A.') {
       errors.push(`${Strings.PAYMENT_DATE} is required`);
     }
-    if (!payload.amountPaid) {
+    if (!payload.amountPaid || payload.amountPaid === 'N.A.') {
       errors.push(`${Strings.AMOUNT_PAID} is required`);
     }
-    if (!excludedPaymentModes.includes(payload.paymentMode)) {
-      if (!payload.paymentRefCode || payload.paymentRefCode === 'N.A.') {
-        errors.push(`${Strings.REFERENCE_TRANSACTION_NUMBER} is required`);
-      }
+    if (!payload.paymentRefCode || payload.paymentRefCode === 'N.A.') {
+      errors.push(`${Strings.PAYMENT_REFERENCE_CODE} is required`);
     }
     return errors;
   };
@@ -576,6 +583,13 @@ export const useCollectPaymentDetails = (
     editPaymentDataModalRef.current?.close();
   };
 
+  const onValidateError = (isValid: boolean, key: string) => {
+    setErrors((prev: any) => ({
+      ...prev,
+      [key]: !isValid,
+    }));
+  };
+
   return {
     channelName,
     editPaymentDataModalRef,
@@ -592,5 +606,7 @@ export const useCollectPaymentDetails = (
     paymentModeList,
     setUploadedFiles,
     createPaymentTransactionLoading: creatPaymentLoader,
+    onValidateError,
+    errors,
   };
 };

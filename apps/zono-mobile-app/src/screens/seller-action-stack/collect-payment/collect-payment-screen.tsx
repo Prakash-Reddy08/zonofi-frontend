@@ -1,4 +1,4 @@
-import React, { FC } from 'react';
+import React, { FC, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import {
   ACTUAL_WIDTH,
@@ -38,6 +38,8 @@ export const CollectPaymentScreen: FC<
     setUploadedFiles,
     channelName,
     createPaymentTransactionLoading,
+    onValidateError,
+    errors,
   } = useCollectPaymentDetails(fileSource, contentType);
 
   const documentActions = [
@@ -126,6 +128,8 @@ export const CollectPaymentScreen: FC<
         selectedPaymentMode={selectedPaymentMode}
         //@ts-ignore
         onSelectedPaymentMode={onSelectedPaymentMode}
+        onValidateError={onValidateError}
+        errors={errors}
       />
     </View>
   );
