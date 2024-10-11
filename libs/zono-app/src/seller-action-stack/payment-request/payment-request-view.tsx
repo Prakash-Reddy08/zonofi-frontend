@@ -1,45 +1,21 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
 import { ScrollView, View } from 'react-native';
-import {
-  Invoice,
-  SignedUrlResponse,
-  TrackEventType,
-  dispatch,
-  getCurrentChannel,
-  getUserData,
-  getWorkspaceId,
-  showToast,
-  store,
-  useAppSelector,
-  useGetLoggedInUserType,
-  useLazyDeleteDocumentQuery,
-  useLazyGetSignedUrlListQuery,
-  useTrackEventMutation,
-  useUploadWorkspaceDocumentsMutation,
-} from '@zonofi/seller-rtk-store';
+import { Invoice } from '@zonofi/seller-rtk-store';
 import { PaymentDetailSection } from './payment-detail-section';
-import { isEmpty, isUndefined } from 'lodash';
+import { isEmpty } from 'lodash';
 import { QRCodeList } from './qr-code-list';
 import {
   AnimatedTextInput,
-  AnimatedTextInputRef,
-  ErrorVariants,
   GradientButton,
   InputKeyboardType,
-  InviteUserType,
   QRManageSelectionModal,
   Strings,
-  ZONOAPPROUTES,
-  cleanCurrencyString,
   colors,
   formatToIndianCurrency,
   globalStyles,
-  valueRequired,
+  usePaymentRequest,
 } from '@zonofi/zono-app';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import moment from 'moment';
 import { Text } from '../../common';
-import { usePublishMessage } from '@zonofi/chats-common';
 
 interface PaymentRequestViewProps {
   navigation: any;
@@ -48,278 +24,36 @@ interface PaymentRequestViewProps {
   screen?: string;
 }
 
-interface SentPaymentRequestPayload {
-  amount: number;
-  inviteId: string;
-  invoiceId: string;
-  docNumber: string;
-  invoiceDate: string;
-}
-
-interface SortedPaymentRequestPayload {
-  amount?: number;
-  inviteId?: string;
-  invoice?: {
-    id: string;
-    docNumber: string;
-    invoiceAmount: number;
-    invoiceDate: string;
-    inviteId: string;
-  }[];
-}
-
 export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
   navigation,
   onAddNewQRPress,
   allItems,
   screen,
 }) => {
-  // Selectors
-  const channel = getCurrentChannel(store.getState());
-  const { id: channelId, customerId, sellerWorkspaceId } = channel ?? {};
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const user = getUserData(store.getState());
-  const { firstName: userName, cfaIDs } = user || {};
-
-  // Refs
-  const invoiceAmountRef = React.useRef<AnimatedTextInputRef>(null);
-  const noteRef = React.useRef<AnimatedTextInputRef>(null);
-  const QRManageModalRef = useRef<BottomSheetModal>(null);
-
-  // State
-  const [QRcodeData, setQRcodeData] = useState([]);
-  const [invoiceErrorMessage, setInvoiceErrorMessage] = React.useState('');
-  const [invoiceState, setInvoiceState] = useState<string>('');
-  const [noteState, setNoteState] = useState<string>('');
-  const [loader, setLoader] = useState(false);
-  const [qrSelectedItem, setQrSelectedItem] = useState(null);
-
-  // Validation rules
-  const validationRules = [valueRequired];
-
-  // API Hooks
-  const [fetchPaymentQRList, fetchPaymentQRListResponse] =
-    useLazyGetSignedUrlListQuery();
-  const [deleteQrFile, deleteQrFileResponse] = useLazyDeleteDocumentQuery();
-  const [uploadDocument, uploadDocumentResponse] =
-    useUploadWorkspaceDocumentsMutation();
-  const [trackEventAPI] = useTrackEventMutation();
-  const { publishBotMessage } = usePublishMessage();
-  const loggedInUserType = useGetLoggedInUserType();
-
-  useEffect(() => {
-    if (!isEmpty(allItems)) {
-      const totalInvoiceAmount = allItems.reduce((total, item) => {
-        return total + item.invoiceAmount;
-      }, 0);
-      setInvoiceState(totalInvoiceAmount.toString());
-    }
-  }, [allItems]);
-
-  useEffect(() => {
-    fetchPaymentQRListApi();
-  }, []);
-
-  useEffect(() => {
-    if (
-      !fetchPaymentQRListResponse.isFetching &&
-      fetchPaymentQRListResponse.isSuccess
-    ) {
-      let isDefaultSelected = false;
-      const sortedData = [...fetchPaymentQRListResponse.data].sort((a, b) => {
-        return b.defaultQr === 'true' ? 1 : -1;
-      });
-
-      const dataWithSelected = sortedData.map((item) => {
-        if (item.defaultQr === 'true') {
-          isDefaultSelected = true;
-          return {
-            ...item,
-            selected: true,
-          };
-        }
-        return {
-          ...item,
-          selected: false,
-        };
-      });
-
-      if (!isDefaultSelected && dataWithSelected.length > 0) {
-        dataWithSelected[0] = {
-          ...dataWithSelected[0],
-          selected: true,
-        };
-      }
-
-      setQRcodeData(dataWithSelected);
-    }
-  }, [
-    fetchPaymentQRListResponse.isSuccess,
-    fetchPaymentQRListResponse.isFetching,
-  ]);
-
-  const fetchPaymentQRListApi = () => {
-    fetchPaymentQRList({
-      id: 'payment',
-      destination: 'workspaces',
-      path: `workspaces/${workspaceId}`,
-      customerId: customerId,
-    });
-  };
-
-  const onSendPaymentRequest = () => {
-    setLoader(true);
-    const qrCode = QRcodeData.filter((item) => item.selected);
-
-    let sentPaymentRequestPayload: SentPaymentRequestPayload[];
-    let sortedPaymentRequestPayload: SortedPaymentRequestPayload[];
-
-    if (screen === 'invoiceview') {
-      sentPaymentRequestPayload = allItems?.map((item) => ({
-        amount: item.invoiceAmount,
-        inviteId: item.inviteId,
-        invoiceId: item.id,
-        docNumber: item.docNumber,
-        invoiceDate: item.invoiceDate,
-      }));
-
-      sortedPaymentRequestPayload = sentPaymentRequestPayload
-        .sort((a, b) => {
-          const dateA = moment(a.invoiceDate);
-          const dateB = moment(b.invoiceDate);
-          //@ts-ignore
-          return dateB - dateA;
-        })
-        .map((item) => ({
-          ...item,
-          invoiceDate: moment(item.invoiceDate).format('Do MMM YYYY'),
-        }));
-    }
-
-    if (screen === 'paymentview') {
-      sortedPaymentRequestPayload = {
-        //@ts-ignore
-        amount: cleanCurrencyString(invoiceState),
-        inviteId: customerId,
-      };
-    }
-
-    if (screen === 'invoiceview' && allItems.length !== 0) {
-      //@ts-ignore
-      sortedPaymentRequestPayload.invoice = allItems.map(
-        ({ id, docNumber, invoiceAmount, invoiceDate, inviteId }) => ({
-          id,
-          docNumber,
-          invoiceAmount,
-          invoiceDate,
-          inviteId,
-        })
-      );
-    }
-
-    const body = {
-      type: 'PaymentRequest',
-      intent: 'PaymentRequest',
-      conversation: { id: customerId },
-      channelId: channelId,
-      inviteId: customerId,
-      workspaceId: workspaceId,
-      text: 'Payment Request',
-      sendPaymentRequest: sortedPaymentRequestPayload,
-      fileUrl: qrCode[0]?.file,
-      amount: cleanCurrencyString(invoiceState),
-      note: noteState,
-    };
-
-    publishBotMessage(
-      workspaceId || sellerWorkspaceId,
-      body,
-      onSuccess,
-      onError
-    );
-  };
-
-  const onSuccess = () => {
-    trackEventAPI({ eventType: TrackEventType.SEND_PAYMENT_REQUEST });
-    navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
-  };
-
-  const onError = () => {
-    dispatch(
-      showToast({
-        canDisplay: true,
-        message: Strings.SOMETHING_WENT_WRONG,
-        responseStatus: 'Warning',
-        type: ErrorVariants.WARNING,
-      })
-    );
-    setLoader(false);
-  };
-
-  useEffect(() => {
-    if (
-      deleteQrFileResponse.isSuccess &&
-      !isUndefined(deleteQrFileResponse.data)
-    ) {
-      fetchPaymentQRListApi();
-      QRManageModalRef.current.close();
-    }
-    if (
-      uploadDocumentResponse.isSuccess &&
-      !isUndefined(uploadDocumentResponse.data)
-    ) {
-      fetchPaymentQRListApi();
-      QRManageModalRef.current.close();
-    }
-  }, [deleteQrFileResponse, uploadDocumentResponse]);
-
-  const handleSelect = (selectedItem: SignedUrlResponse) => {
-    const updatedQRcodeData = QRcodeData.map((item, idx) => ({
-      ...item,
-      selected: item.id === selectedItem.id,
-    }));
-    setQRcodeData(updatedQRcodeData);
-  };
-
-  const onManagePress = async (item: any) => {
-    setQrSelectedItem(item);
-    QRManageModalRef.current.present();
-  };
-
-  const onQrRemovePress = () => {
-    deleteQrFile({
-      workspaceId,
-      documentType: 'payment/qr_code',
-      entityId: qrSelectedItem?.filename.substring(
-        0,
-        qrSelectedItem?.filename.lastIndexOf('.')
-      ),
-    });
-  };
-  const onEditQrPress = () => {
-    QRManageModalRef.current.close();
-    navigation.navigate(ZONOAPPROUTES.PAYMENT_ADD_QR_SCREEN, {
-      data: qrSelectedItem,
-    });
-  };
-
-  const onDefaultPress = () => {
-    uploadDocument({
-      workspaceId: workspaceId,
-      documentType: 'payment',
-      entityId: qrSelectedItem?.filename.substring(
-        0,
-        qrSelectedItem?.filename.lastIndexOf('.')
-      ),
-      mimeType: `image/${qrSelectedItem?.type}`,
-      subType: 'qr_code',
-      userName: userName,
-      defaultQr: 'true',
-      ...(loggedInUserType === InviteUserType.CFA_LOWER
-        ? { cfaId: cfaIDs?.[0] }
-        : {}),
-    });
-  };
+  
+  const {
+    QRcodeData,
+    invoiceState,
+    noteState,
+    setNoteState,
+    loader,
+    handleSelect,
+    onQrRemovePress,
+    onDefaultPress,
+    invoiceAmountRef,
+    onChangeText,
+    validationRules,
+    invoiceErrorMessage,
+    noteRef,
+    scrollViewRef,
+    onManagePress,
+    fetchPaymentQRListResponse,
+    onSendPaymentRequest,
+    QRManageModalRef,
+    onEditQrPress,
+    deleteQrFileResponse,
+    uploadDocumentResponse,
+  } = usePaymentRequest(allItems, screen);
 
   return (
     <View style={[globalStyles.flex1]}>
@@ -348,10 +82,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
               ref={invoiceAmountRef}
               value={formatToIndianCurrency(invoiceState)}
               label={` ${Strings.INVOICE_PAYMENT_AMOUNT} `}
-              onChangeText={(text) => {
-                setInvoiceState(text);
-                text && setInvoiceErrorMessage('');
-              }}
+              onChangeText={onChangeText}
               prefix={Strings.RUPEE_SIGN}
               maxLength={16}
               containerStyle={[
@@ -413,6 +144,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
         </View>
 
         <QRCodeList
+          scrollViewRef={scrollViewRef}
           QRcodeData={QRcodeData}
           handleSelect={handleSelect}
           onAddNewQRPress={onAddNewQRPress}
