@@ -26,8 +26,10 @@ interface EditPaymentDataModalProps {
   onSave: (updatedData: PaymentEditableData[]) => void;
   selectedPaymentMode: string;
   onSelectedPaymentMode: (value: string) => void;
-  errors?: Record<string, any>;
-  onValidateError?: (isValid: boolean, key: string) => void;
+}
+
+interface ErrorMessageProps {
+  message: string;
 }
 
 export const EditPaymentDataModal = React.forwardRef(
@@ -40,8 +42,6 @@ export const EditPaymentDataModal = React.forwardRef(
       onSave,
       selectedPaymentMode,
       onSelectedPaymentMode,
-      errors,
-      onValidateError,
     } = props;
 
     const insets = useSafeAreaInsets();
@@ -58,6 +58,7 @@ export const EditPaymentDataModal = React.forwardRef(
       number | null
     >(null);
     const [dates, setDates] = useState<Record<number, string>>({});
+    const [errors, setErrors] = useState<Record<number, string | null>>({});
 
     useEffect(() => {
       if (!isEmpty(paymentEditableData)) {
@@ -90,11 +91,52 @@ export const EditPaymentDataModal = React.forwardRef(
           return { ...item, value: selectedPaymentMode };
         }
         if (item.label.includes(Strings.DATE)) {
-          return { ...item, value: moment(dates[index]).format('DD/MM/YYYY') };
+          return {
+            ...item,
+            value: moment(dates[index]).format('DD/MM/YYYY'),
+          };
         }
         return item;
       });
+
+      // Validation Check
+      const requiredFields = [
+        { key: Strings.PAYMENT_MODE, value: updatedData[0]?.value },
+        { key: Strings.PAYMENT_DATE, value: updatedData[1]?.value },
+        { key: Strings.AMOUNT_PAID, value: updatedData[2]?.value },
+        { key: Strings.CURRENCY_CODE, value: updatedData[3]?.value },
+        { key: Strings.PAYMENT_REFERENCE_CODE, value: updatedData[4]?.value },
+      ];
+
+      const newErrors: Record<number, string | null> = {};
+      requiredFields.forEach((field, index) => {
+        if (!field.value || field.value === 'N.A.') {
+          newErrors[index] = `${field.key} is required.`;
+        }
+      });
+
+      if (Object.keys(newErrors).length > 0) {
+        setErrors(newErrors);
+        return;
+      }
+
+      setErrors({});
       onSave?.(updatedData);
+    };
+
+    const ErrorMessage: React.FC<ErrorMessageProps> = ({ message }) => {
+      return (
+        <Text
+          style={[
+            globalStyles.ttHovesMedium12,
+            globalStyles.textAlignLeft,
+            globalStyles.mB8,
+            { color: colors['lightTheme'].danger },
+          ]}
+        >
+          {message}
+        </Text>
+      );
     };
 
     return (
@@ -114,8 +156,8 @@ export const EditPaymentDataModal = React.forwardRef(
         ]}
         topInset={statusBarHeight}
         activeOffsetY={activeOffsetY}
-        onBackdropPress={onBackdropPress}
-        onBackAction={() => {}}
+        onBackdropPress={() => {}}
+        onBackAction={onBackdropPress}
       >
         <BottomSheetView
           style={[
@@ -157,113 +199,158 @@ export const EditPaymentDataModal = React.forwardRef(
             <ScrollView showsVerticalScrollIndicator={false}>
               <View style={[globalStyles.mT24, globalStyles.pH32]}>
                 {editedData.map((item, index) => {
+                  const isError = errors[index] !== undefined;
+                  const errorMessage = isError ? errors[index] : null;
+
                   if (item.label === Strings.PAYMENT_MODE) {
                     return (
-                      <AnimatedPicker
-                        key={index}
-                        dataList={paymentModeList}
-                        selectedValue={
-                          isUndefined(selectedPaymentMode) ||
-                          isEmpty(selectedPaymentMode) ||
-                          selectedPaymentMode === 'N.A.'
-                            ? 'Select Mode'
-                            : selectedPaymentMode
-                        }
-                        onValueChange={(itemValue) =>
-                          onSelectedPaymentMode(itemValue)
-                        }
-                        label={` ${item.label} `}
-                        containerStyle={
-                          (globalStyles.width100, globalStyles.mB24)
-                        }
-                        labeltextColor={colors['lightTheme'].textSecondary}
-                        labelTextStyle={globalStyles.ttHovesMedium15.fontFamily}
-                        valueType="type"
-                      />
+                      <View key={index}>
+                        <AnimatedPicker
+                          key={index}
+                          dataList={paymentModeList}
+                          selectedValue={
+                            isUndefined(selectedPaymentMode) ||
+                            isEmpty(selectedPaymentMode) ||
+                            selectedPaymentMode === 'N.A.'
+                              ? 'Select Mode'
+                              : selectedPaymentMode
+                          }
+                          onValueChange={(itemValue) => {
+                            setErrors({});
+                            onSelectedPaymentMode(itemValue);
+                          }}
+                          label={` ${item.label} `}
+                          containerStyle={
+                            (globalStyles.width100,
+                            errorMessage ? globalStyles.mB4 : globalStyles.mB24)
+                          }
+                          labeltextColor={
+                            errorMessage
+                              ? colors['lightTheme'].danger
+                              : colors['lightTheme'].textSecondary
+                          }
+                          labelTextStyle={
+                            globalStyles.ttHovesMedium15.fontFamily
+                          }
+                          valueType="type"
+                          borderColor={
+                            errorMessage
+                              ? colors['lightTheme'].danger
+                              : colors['lightTheme'].textSecondary
+                          }
+                        />
+                        {errorMessage && (
+                          <ErrorMessage message={errorMessage} />
+                        )}
+                      </View>
                     );
                   } else if (item.label.includes(Strings.DATE)) {
                     return (
-                      <AnimatedDatePicker
-                        key={index}
-                        title={` ${item.label} `}
-                        dateValue={
-                          dates[index] ||
-                          (isUndefined(item?.value) ||
-                          isEmpty(item?.value) ||
-                          item?.value === 'N.A.'
-                            ? 'Select Date'
-                            : item.value)
-                        }
-                        onDatePress={() => {
-                          setVisibleDatePicker(true);
-                          setSelectedDateItemIndex(index);
-                        }}
-                        visible={
-                          visibleDatePicker && selectedDateItemIndex === index
-                        }
-                        date={dates[index] ? new Date(dates[index]) : undefined}
-                        onDismissSingle={onDismissSingle}
-                        onConfirmSingle={onConfirmSingle}
-                        containerStyle={
-                          (globalStyles.width100, globalStyles.mB24)
-                        }
-                        labeltextColor={colors['lightTheme'].textSecondary}
-                        labelTextStyle={globalStyles.ttHovesMedium15.fontFamily}
-                      />
+                      <View key={index}>
+                        <AnimatedDatePicker
+                          key={index}
+                          title={` ${item.label} `}
+                          dateValue={
+                            dates[index] ||
+                            (isUndefined(item?.value) ||
+                            isEmpty(item?.value) ||
+                            item?.value === 'N.A.'
+                              ? 'Select Date'
+                              : item.value)
+                          }
+                          onDatePress={() => {
+                            setErrors({});
+                            setVisibleDatePicker(true);
+                            setSelectedDateItemIndex(index);
+                          }}
+                          visible={
+                            visibleDatePicker && selectedDateItemIndex === index
+                          }
+                          date={
+                            dates[index] ? new Date(dates[index]) : undefined
+                          }
+                          onDismissSingle={onDismissSingle}
+                          onConfirmSingle={onConfirmSingle}
+                          containerStyle={
+                            (globalStyles.width100,
+                            errorMessage ? globalStyles.mB4 : globalStyles.mB24)
+                          }
+                          labeltextColor={
+                            errorMessage
+                              ? colors['lightTheme'].danger
+                              : colors['lightTheme'].textSecondary
+                          }
+                          labelTextStyle={
+                            globalStyles.ttHovesMedium15.fontFamily
+                          }
+                          borderColor={
+                            errorMessage
+                              ? colors['lightTheme'].danger
+                              : colors['lightTheme'].textSecondary
+                          }
+                        />
+                        {errorMessage && (
+                          <ErrorMessage message={errorMessage} />
+                        )}
+                      </View>
                     );
                   } else {
                     return (
-                      <AnimatedTextInput
-                        key={index}
-                        ref={inputRef}
-                        editable={true}
-                        value={item?.value === 'N.A.' ? '' : item?.value}
-                        label={` ${item?.label} `}
-                        prefix={item?.prefix || undefined}
-                        onChangeText={(text) =>
-                          setEditedData((prevData) =>
-                            prevData.map((data, i) =>
-                              i === index ? { ...data, value: text } : data
-                            )
-                          )
-                        }
-                        textInputheight={50}
-                        onValidate={(isValid) => {
-                          if (isValid === errors?.[item?.field]) {
-                            onValidateError(isValid, item?.field);
+                      <View key={index}>
+                        <AnimatedTextInput
+                          key={index}
+                          ref={inputRef}
+                          editable={true}
+                          value={
+                            item?.value === 'N.A.' ||
+                            item?.value === 'undefined'
+                              ? ''
+                              : item?.value
                           }
-                        }}
-                        containerStyle={[
-                          globalStyles.width100,
-                          globalStyles.mB24,
-                          globalStyles.height50,
-                        ]}
-                        keyboardType={
-                          item?.keyboardType || InputKeyboardType.TEXT
-                        }
-                        prefixTextStyle={[
-                          globalStyles.ttHovesMedium15,
-                          {
-                            color: colors['lightTheme'].textPrimary,
-                            marginTop: -2,
-                          },
-                        ]}
-                        labelText={globalStyles.ttHovesMedium15.fontFamily}
-                        bordercolor={colors['lightTheme'].textSecondary}
-                        labeltextColor={colors['lightTheme'].textSecondary}
-                        textFontStyle={globalStyles.ttHovesMedium16}
-                        validationRules={item?.validationRules}
-                        displayError={true}
-                        errorTextStyle={[
-                          globalStyles.ttHovesMedium12,
-                          globalStyles.textAlignLeft,
-                          {
-                            color: colors['lightTheme'].danger,
-                            marginTop: 1,
-                          },
-                        ]}
-                        autofocus={false}
-                      />
+                          label={` ${item?.label} `}
+                          prefix={item?.prefix || undefined}
+                          onChangeText={(text) => {
+                            setErrors({});
+                            setEditedData((prevData) =>
+                              prevData.map((data, i) =>
+                                i === index ? { ...data, value: text } : data
+                              )
+                            );
+                          }}
+                          textInputheight={50}
+                          containerStyle={[
+                            globalStyles.width100,
+                            errorMessage ? globalStyles.mB4 : globalStyles.mB24,
+                            globalStyles.height50,
+                          ]}
+                          keyboardType={
+                            item?.keyboardType || InputKeyboardType.TEXT
+                          }
+                          prefixTextStyle={[
+                            globalStyles.ttHovesMedium15,
+                            {
+                              color: colors['lightTheme'].textPrimary,
+                              marginTop: -2,
+                            },
+                          ]}
+                          labelText={globalStyles.ttHovesMedium15.fontFamily}
+                          bordercolor={
+                            errorMessage
+                              ? colors['lightTheme'].danger
+                              : colors['lightTheme'].textSecondary
+                          }
+                          labeltextColor={
+                            errorMessage
+                              ? colors['lightTheme'].danger
+                              : colors['lightTheme'].textSecondary
+                          }
+                          textFontStyle={globalStyles.ttHovesMedium16}
+                          autofocus={false}
+                        />
+                        {errorMessage && (
+                          <ErrorMessage message={errorMessage} />
+                        )}
+                      </View>
                     );
                   }
                 })}
