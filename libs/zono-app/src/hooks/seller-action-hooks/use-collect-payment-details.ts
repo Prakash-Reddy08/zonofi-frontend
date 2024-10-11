@@ -152,7 +152,8 @@ export const useCollectPaymentDetails = (
       dispatch(
         showToast({
           type: ErrorVariants.DANGER,
-          message: Strings.SOMETHING_WENT_WRONG,
+          //@ts-ignore
+          message: createPaymentTransactionResponse.data?.message,
           canDisplay: true,
           responseStatus: 'error',
         })
