@@ -156,8 +156,8 @@ export const EditPaymentDataModal = React.forwardRef(
         ]}
         topInset={statusBarHeight}
         activeOffsetY={activeOffsetY}
-        onBackdropPress={onBackdropPress}
-        onBackAction={() => {}}
+        onBackdropPress={() => {}}
+        onBackAction={onBackdropPress}
       >
         <BottomSheetView
           style={[
