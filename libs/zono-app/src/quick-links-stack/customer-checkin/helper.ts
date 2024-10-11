@@ -29,7 +29,7 @@ export const getSortedActivities = (item: VisitResponse) => {
       },
     },
     ...orderActivities,
-    ...paymentActivities,
+    // ...paymentActivities,
   ];
 
   return modifiedActivities.sort((a, b) => moment(a.date).diff(moment(b.date)));
