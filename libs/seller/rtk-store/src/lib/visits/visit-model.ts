@@ -1,3 +1,5 @@
+import { OrderImportSourceEnum } from '../helpers';
+
 export interface VisitResponse {
   id: string;
   createdDate: string;
@@ -53,9 +55,6 @@ export interface RecordCheckInRequest {
 }
 export interface VisitCustomerRes {
   visits: VisitResponse[];
-  totalCount: number;
-  status: string;
-  statusCode: number;
 }
 
 export interface VisitCustomerReq {
@@ -90,6 +89,8 @@ export interface OrderActivity {
   totalLineItems: number;
   refOrderNumber: string;
   totalWithTax: string;
+  importSource: OrderImportSourceEnum;
+  poFileId: string;
 }
 
 interface CustomerDetails {
