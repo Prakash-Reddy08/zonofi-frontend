@@ -130,17 +130,19 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
         return b.defaultQr === 'true' ? 1 : -1;
       });
 
-      const dataWithSelected = sortedData.map((item) => {
+      const dataWithSelected = sortedData.map((item, index) => {
         if (item.defaultQr === 'true') {
           isDefaultSelected = true;
           return {
             ...item,
             selected: true,
+            id: index + 1,
           };
         }
         return {
           ...item,
           selected: false,
+          id: index + 1,
         };
       });
 
