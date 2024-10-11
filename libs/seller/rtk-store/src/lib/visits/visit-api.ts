@@ -30,10 +30,11 @@ export const visitApi = Api.injectEndpoints({
     }),
     customerVisit: builder.query<VisitCustomerRes, VisitCustomerReq>({
       query: (args) => {
+        const newArgs = { ...args, random: Math.random() };
         return {
-          url: 'orgs/api/visit',
+          url: 'hub/orgs/api/visit',
           method: 'GET',
-          params: args,
+          params: newArgs,
         };
       },
     }),

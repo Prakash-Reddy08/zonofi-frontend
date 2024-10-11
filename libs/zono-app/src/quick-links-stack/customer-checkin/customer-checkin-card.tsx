@@ -7,6 +7,7 @@ import { colors, globalStyles } from '../../styles';
 import { VisitActivity } from '../../types';
 import { CheckinInfo } from './checkin-info';
 import { CheckinLoaderCard } from './checkin-loader-card';
+import { getSortedActivities } from './helper';
 import { MemberInfo } from './member-info';
 import { OrderActivityItem } from './order-activity';
 import { PaymentActivityItem } from './payment-activity';
@@ -28,58 +29,13 @@ export const CustomerCheckinCard: React.FC<CustomerCheckinCardProps> = ({
 };
 
 const RightSection: React.FC<CustomerCheckinCardProps> = ({ item }) => {
-  const orderActivities =
-    item.activities?.orders?.map((item) => ({
-      ...item,
-      type: VisitActivity.ORDER,
-      date: item.orderPlacedAt,
-    })) || [];
-  const paymentActivities =
-    item.activities?.payments?.map((item) => ({
-      ...item,
-      type: VisitActivity.PAYMENT,
-      date: new Date().toISOString(),
-    })) || [];
-
-  const modifiedActivities = [
-    {
-      type: VisitActivity.CHECK_IN,
-      data: item.visitedDateTime,
-      visitedDateTime: item.visitedDateTime,
-      location: {
-        lat: item?.lat,
-        lng: item?.lng,
-      },
-    },
-    ...orderActivities,
-    ...paymentActivities,
-  ];
-  const getActivityInfo = (type: VisitActivity) => {
-    switch (type) {
-      case VisitActivity.CHECK_IN:
-        return {
-          icon: <SVGS.CheckinGrey />,
-          Component: CheckinInfo,
-        };
-      case VisitActivity.ORDER:
-        return {
-          icon: <SVGS.OrderActivity />,
-          Component: OrderActivityItem,
-        };
-      case VisitActivity.PAYMENT:
-        return {
-          icon: <SVGS.PaymentActivity />,
-          Component: PaymentActivityItem,
-        };
-      default:
-    }
-  };
+  const sortedActivites = getSortedActivities(item);
   return (
     <View style={styles.rightcontainer}>
       <MemberInfo
         name={item?.teamMemberDetails?.employeeName || item?.employeeName || ''}
       />
-      {modifiedActivities?.map((activity, index) => {
+      {sortedActivites?.map((activity, index) => {
         const activityInfo = getActivityInfo(activity.type);
         return (
           !!activityInfo && (
@@ -97,6 +53,27 @@ const RightSection: React.FC<CustomerCheckinCardProps> = ({ item }) => {
       })}
     </View>
   );
+};
+
+const getActivityInfo = (type: VisitActivity) => {
+  switch (type) {
+    case VisitActivity.CHECK_IN:
+      return {
+        icon: <SVGS.CheckinGrey />,
+        Component: CheckinInfo,
+      };
+    case VisitActivity.ORDER:
+      return {
+        icon: <SVGS.OrderActivity />,
+        Component: OrderActivityItem,
+      };
+    case VisitActivity.PAYMENT:
+      return {
+        icon: <SVGS.PaymentActivity />,
+        Component: PaymentActivityItem,
+      };
+    default:
+  }
 };
 
 const styles = StyleSheet.create({
