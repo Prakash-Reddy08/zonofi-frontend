@@ -29,7 +29,6 @@ import {
   Strings,
   ZONOAPPROUTES,
   formatToIndianCurrency,
-  valueRequired,
 } from '@zonofi/zono-app';
 import { useNavigation } from '@react-navigation/native';
 import { isEmpty, isNull, isUndefined } from 'lodash';
@@ -106,12 +105,6 @@ export const useCollectPaymentDetails = (
   const [parsedPaymentDetails, setParsedPaymentDetails] =
     useState<ParsedPaymentDetails | null>(null);
   const [creatPaymentLoader, setCreatPaymentLoader] = useState(false);
-  const [errors, setErrors] = useState({
-    paymentMode: true,
-    paymentDate: true,
-    paymentReferenceCode: true,
-    amountPaid: true,
-  });
 
   // Workspace and hooks
   const workspaceId = getWorkspaceId(store.getState());
@@ -247,12 +240,10 @@ export const useCollectPaymentDetails = (
     {
       label: Strings.PAYMENT_MODE,
       value: getValueOrNA(String(parsedPaymentDetails?.paymentMode)),
-      field: 'paymentMode',
     },
     {
       label: Strings.PAYMENT_DATE,
       value: getValueOrEmptyDate(parsedPaymentDetails?.paymentDate),
-      field: 'paymentDate',
     },
     {
       label: Strings.AMOUNT_PAID,
@@ -261,19 +252,16 @@ export const useCollectPaymentDetails = (
       ),
       keyboardType: InputKeyboardType.PHONE,
       prefix: Strings.RUPEE_SIGN,
-      field: 'amountPaid',
     },
     {
       label: Strings.CURRENCY_CODE,
       value: getValueOrNA(String(parsedPaymentDetails?.currencyCode)),
       keyboardType: InputKeyboardType.TEXT,
-      field: 'currencyCode',
     },
     {
       label: Strings.PAYMENT_REFERENCE_CODE,
       value: getValueOrNA(String(parsedPaymentDetails?.paymentRefCode)),
       keyboardType: InputKeyboardType.TEXT,
-      field: 'paymentReferenceCode',
     },
   ];
 
@@ -579,13 +567,6 @@ export const useCollectPaymentDetails = (
     editPaymentDataModalRef.current?.close();
   };
 
-  const onValidateError = (isValid: boolean, key: string) => {
-    setErrors((prev: any) => ({
-      ...prev,
-      [key]: !isValid,
-    }));
-  };
-
   return {
     channelName,
     editPaymentDataModalRef,
@@ -602,7 +583,5 @@ export const useCollectPaymentDetails = (
     paymentModeList,
     setUploadedFiles,
     createPaymentTransactionLoading: creatPaymentLoader,
-    onValidateError,
-    errors,
   };
 };

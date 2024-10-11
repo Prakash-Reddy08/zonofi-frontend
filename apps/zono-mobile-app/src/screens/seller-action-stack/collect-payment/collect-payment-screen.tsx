@@ -38,8 +38,6 @@ export const CollectPaymentScreen: FC<
     setUploadedFiles,
     channelName,
     createPaymentTransactionLoading,
-    onValidateError,
-    errors,
   } = useCollectPaymentDetails(fileSource, contentType);
 
   const documentActions = [
@@ -128,8 +126,6 @@ export const CollectPaymentScreen: FC<
         selectedPaymentMode={selectedPaymentMode}
         //@ts-ignore
         onSelectedPaymentMode={onSelectedPaymentMode}
-        onValidateError={onValidateError}
-        errors={errors}
       />
     </View>
   );
