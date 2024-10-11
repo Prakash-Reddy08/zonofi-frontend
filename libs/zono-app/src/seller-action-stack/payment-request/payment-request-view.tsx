@@ -40,6 +40,7 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import moment from 'moment';
 import { Text } from '../../common';
 import { usePublishMessage } from '@zonofi/chats-common';
+import Animated, { useAnimatedRef } from 'react-native-reanimated';
 
 interface PaymentRequestViewProps {
   navigation: any;
@@ -85,6 +86,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
   const invoiceAmountRef = React.useRef<AnimatedTextInputRef>(null);
   const noteRef = React.useRef<AnimatedTextInputRef>(null);
   const QRManageModalRef = useRef<BottomSheetModal>(null);
+  const scrollViewRef = useAnimatedRef<Animated.ScrollView>();
 
   // State
   const [QRcodeData, setQRcodeData] = useState([]);
@@ -160,6 +162,23 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
     fetchPaymentQRListResponse.isFetching,
   ]);
 
+  useEffect(() => {
+    if (
+      deleteQrFileResponse.isSuccess &&
+      !isUndefined(deleteQrFileResponse.data)
+    ) {
+      fetchPaymentQRListApi();
+      QRManageModalRef.current.close();
+    }
+    if (
+      uploadDocumentResponse.isSuccess &&
+      !isUndefined(uploadDocumentResponse.data)
+    ) {
+      fetchPaymentQRListApi();
+      QRManageModalRef.current.close();
+    }
+  }, [deleteQrFileResponse, uploadDocumentResponse]);
+
   const fetchPaymentQRListApi = () => {
     fetchPaymentQRList({
       id: 'payment',
@@ -168,6 +187,14 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
       customerId: customerId,
     });
   };
+
+  useEffect(() => {
+    if (fetchPaymentQRListResponse.isSuccess) {
+      if (scrollViewRef.current) {
+        scrollViewRef.current.scrollTo({ x: 0, animated: true });
+      }
+    }
+  }, [fetchPaymentQRListResponse]);
 
   const onSendPaymentRequest = () => {
     setLoader(true);
@@ -241,48 +268,6 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
     );
   };
 
-  const onSuccess = () => {
-    trackEventAPI({ eventType: TrackEventType.SEND_PAYMENT_REQUEST });
-    navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
-  };
-
-  const onError = () => {
-    dispatch(
-      showToast({
-        canDisplay: true,
-        message: Strings.SOMETHING_WENT_WRONG,
-        responseStatus: 'Warning',
-        type: ErrorVariants.WARNING,
-      })
-    );
-    setLoader(false);
-  };
-
-  useEffect(() => {
-    if (
-      deleteQrFileResponse.isSuccess &&
-      !isUndefined(deleteQrFileResponse.data)
-    ) {
-      fetchPaymentQRListApi();
-      QRManageModalRef.current.close();
-    }
-    if (
-      uploadDocumentResponse.isSuccess &&
-      !isUndefined(uploadDocumentResponse.data)
-    ) {
-      fetchPaymentQRListApi();
-      QRManageModalRef.current.close();
-    }
-  }, [deleteQrFileResponse, uploadDocumentResponse]);
-
-  const handleSelect = (selectedItem: SignedUrlResponse) => {
-    const updatedQRcodeData = QRcodeData.map((item, idx) => ({
-      ...item,
-      selected: item.id === selectedItem.id,
-    }));
-    setQRcodeData(updatedQRcodeData);
-  };
-
   const onManagePress = async (item: any) => {
     setQrSelectedItem(item);
     QRManageModalRef.current.present();
@@ -321,6 +306,31 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
         ? { cfaId: cfaIDs?.[0] }
         : {}),
     });
+  };
+  
+  const onSuccess = () => {
+    trackEventAPI({ eventType: TrackEventType.SEND_PAYMENT_REQUEST });
+    navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
+  };
+
+  const onError = () => {
+    dispatch(
+      showToast({
+        canDisplay: true,
+        message: Strings.SOMETHING_WENT_WRONG,
+        responseStatus: 'Warning',
+        type: ErrorVariants.WARNING,
+      })
+    );
+    setLoader(false);
+  };
+
+  const handleSelect = (selectedItem: SignedUrlResponse) => {
+    const updatedQRcodeData = QRcodeData.map((item, idx) => ({
+      ...item,
+      selected: item.id === selectedItem.id,
+    }));
+    setQRcodeData(updatedQRcodeData);
   };
 
   return (
@@ -415,6 +425,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
         </View>
 
         <QRCodeList
+          scrollViewRef={scrollViewRef}
           QRcodeData={QRcodeData}
           handleSelect={handleSelect}
           onAddNewQRPress={onAddNewQRPress}
