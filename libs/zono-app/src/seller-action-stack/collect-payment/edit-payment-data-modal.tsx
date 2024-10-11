@@ -217,7 +217,11 @@ export const EditPaymentDataModal = React.forwardRef(
                         key={index}
                         ref={inputRef}
                         editable={true}
-                        value={item?.value === 'N.A.' ? '' : item?.value}
+                        value={
+                          item?.value === 'N.A.' || item?.value === 'undefined'
+                            ? ''
+                            : item?.value
+                        }
                         label={` ${item?.label} `}
                         prefix={item?.prefix || undefined}
                         onChangeText={(text) =>
