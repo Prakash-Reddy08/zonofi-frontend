@@ -7,15 +7,17 @@ import TimelineContent from '@mui/lab/TimelineContent';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { VisitedCard } from '../components/visitedCard';
 import { styled } from '@mui/material';
-import { Visit } from '@zonofi/seller-rtk-store';
+import { VisitResponse } from '@zonofi/seller-rtk-store';
+import { isEmpty } from 'lodash';
 
 interface TimeLineProps {
   clockinTime: string;
   clockOutTime: string;
-  visits: Visit[];
+  visits: VisitResponse;
 }
 const TimeLine = (props: TimeLineProps) => {
   const { clockinTime, clockOutTime, visits } = props;
+  console.log('🚀 ~ TimeLine ~ visits:', visits);
   const { theme } = React.useContext(ThemeContext);
 
   const Content = styled(TimelineContent)(
@@ -69,12 +71,14 @@ const TimeLine = (props: TimeLineProps) => {
           </div>
         </Content>
       </Item>
-      <Item>
-        <SeperatorWithIcon icon={SHARED_SVGS.TimelineLocation} />
-        <Content>
-          <VisitedCard />
-        </Content>
-      </Item>
+      {!isEmpty(visits) && (
+        <Item>
+          <SeperatorWithIcon icon={SHARED_SVGS.TimelineLocation} />
+          <Content>
+            <VisitedCard visits={visits} />
+          </Content>
+        </Item>
+      )}
       <Item>
         <SeperatorWithIcon
           isLast={true}

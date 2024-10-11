@@ -1,4 +1,5 @@
 import {
+  getSearchKey,
   getWorkspace,
   Permission,
   useAppSelector,
@@ -12,36 +13,18 @@ interface UseRolesAccessProps {
 export const useRolesAndAccess = (props: UseRolesAccessProps) => {
   const { salesManData } = props;
   const workSpace = useAppSelector(getWorkspace);
+  const searchKey = useAppSelector(getSearchKey);
   const [userPermissions, setUserPermissions] = useState<Permission[]>([]);
   const [getPermissions, permissionsResponse] = useGetRoleByIDsMutation();
 
-  const getSecondColumnData = () => {
+  const columnData = () => {
     const data = [];
     let readAccess = 0;
     let writeAccess = 0;
-    for (let i = 1; i < userPermissions.length; i = i + 2) {
+    for (let i = 0; i < userPermissions?.length; i++) {
       data.push({
         role: userPermissions[i].code,
-      });
-      if (userPermissions[i].slugs?.some((x) => x.slug.includes('read'))) {
-        readAccess++;
-      }
-
-      if (userPermissions[i].slugs?.some((x) => x.slug.includes('write'))) {
-        writeAccess++;
-      }
-    }
-
-    return { data, readAccess, writeAccess };
-  };
-
-  const getFirstColumnData = () => {
-    const data = [];
-    let readAccess = 0; //item?.slugs?.some((x) => x.slug.includes('read'));
-    let writeAccess = 0; //item?.slugs?.some((x) => x.slug.includes('write'));
-    for (let i = 0; i < userPermissions.length; i = i + 2) {
-      data.push({
-        role: userPermissions[i].code,
+        slugs: userPermissions[i].slugs,
       });
 
       if (userPermissions[i].slugs?.some((x) => x.slug.includes('read'))) {
@@ -66,11 +49,21 @@ export const useRolesAndAccess = (props: UseRolesAccessProps) => {
 
   useEffect(() => {
     if (permissionsResponse.isSuccess)
-      setUserPermissions(permissionsResponse.data.permissions);
+      setUserPermissions(permissionsResponse?.data?.permissions);
   }, [permissionsResponse]);
 
+  useEffect(() => {
+    if (searchKey) {
+      const data = permissionsResponse?.data?.permissions?.filter((permission) =>
+        permission.code.includes(searchKey)
+      );
+      setUserPermissions(data);
+    } else {
+      setUserPermissions(permissionsResponse?.data?.permissions);
+    }
+  }, [searchKey]);
+
   return {
-    getSecondColumnData,
-    getFirstColumnData,
+    columnData,
   };
 };

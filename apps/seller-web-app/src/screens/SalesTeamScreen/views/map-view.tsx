@@ -2,6 +2,8 @@ import React, { useContext } from 'react';
 import { GoogleMap, MarkerF } from '@react-google-maps/api';
 import { useGoogleMap } from '../hooks/useGoogleMap';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { useActivityTab } from '../hooks/useActivityTab';
+import { getLocationName } from '../helper';
 const containerStyle = {
   width: '98%',
   height: '80vh',
@@ -9,6 +11,7 @@ const containerStyle = {
 
 const MapView = () => {
   const { theme } = useContext(ThemeContext);
+  const { latLngData } = useActivityTab();
   const { locations, ZotokLoacation, isLoaded, mapOptions, onLoad, onUnmount } =
     useGoogleMap();
 
@@ -23,13 +26,9 @@ const MapView = () => {
           onUnmount={onUnmount}
           options={mapOptions}
         >
-          {locations.map((location) => (
+          {latLngData.map((location) => (
             <MarkerF
-              position={location.latAndLong}
-              label={{
-                text: location.locationName,
-                ...theme.fontConfig.semiBold,
-              }}
+              position={location.latAndLng}
             />
           ))}
         </GoogleMap>

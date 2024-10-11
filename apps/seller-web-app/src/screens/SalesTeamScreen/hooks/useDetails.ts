@@ -124,8 +124,8 @@ export const useDetails = (props: UseDetailsProps) => {
     if (salesManData.divisions) {
       setSelectedDivision(
         salesManData.divisions.map((division) => ({
-          id: division.division.id,
-          name: division.division.name,
+          id: division?.division?.id,
+          name: division?.division?.name,
         }))
       );
     }
@@ -142,7 +142,7 @@ export const useDetails = (props: UseDetailsProps) => {
 
   useEffect(() => {
     if (rolesResponse.isSuccess) {
-      const data = rolesResponse.data.roles.map((role) => ({
+      const data = rolesResponse?.data?.roles.map((role) => ({
         id: role.id,
         name: role.title,
       }));
@@ -153,9 +153,9 @@ export const useDetails = (props: UseDetailsProps) => {
 
   useEffect(() => {
     if (divisionsResponse.isSuccess) {
-      const data = divisionsResponse.data.divisions.map((divison) => ({
-        id: divison.id,
-        name: divison.name,
+      const data = divisionsResponse?.data?.divisions?.map((divison) => ({
+        id: divison?.id,
+        name: divison?.name,
       }));
 
       setDivisionOption(data);

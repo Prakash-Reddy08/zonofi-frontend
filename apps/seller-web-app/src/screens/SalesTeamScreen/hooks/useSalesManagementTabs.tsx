@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { ActivityTab } from '../tabs/activity';
 import { Details } from '../tabs/details';
 import { RolesAndAccess } from '../tabs/roles-and-access';
@@ -44,13 +44,15 @@ const salesManInitialState: SalesManData = {
   isActive: false,
   isArchive: false,
   userType: '',
-  userRole: [{
-    inviteId: '',
-    slug: '',
-    roleId:'',
-    invitedUserId: '',
-    title: '',
-  }],
+  userRole: [
+    {
+      inviteId: '',
+      slug: '',
+      roleId: '',
+      invitedUserId: '',
+      title: '',
+    },
+  ],
   divisions: [
     {
       id: '',
@@ -60,17 +62,25 @@ const salesManInitialState: SalesManData = {
   ],
 };
 
-const tabs = ['Details', 'Activity', 'Roles and Access'];
 export const useSaleManagementTabs = () => {
   const [salesManData, setSalesManData] =
     useState<SalesManData>(salesManInitialState);
   const workspace = useAppSelector(getWorkspace);
   const [params] = useSearchParams();
-  const [selectedTab, setSelectedTab] = useState<string>('Activity');
+  const [selectedTab, setSelectedTab] = useState<string>('Details');
   const [teamMemberData, setTeamMemberData] =
     useState<GetTeamMemberDetailResponse>();
   const [getTeamMemberDetail, teamMemberDetailsResponse] =
     useLazyGetTeamMemberDetailQuery();
+
+  const tabs = useMemo(() => {
+    const temp = ['Details', 'Activity', 'Roles and Access'];
+
+    return teamMemberDetailsResponse?.data?.userType === 'Sales'
+      ? temp
+      : temp.filter((tab) => tab !== 'Activity');
+  }, [teamMemberDetailsResponse]);
+
   const getSelectedTabView = () => {
     switch (selectedTab) {
       case 'Roles and Access':
@@ -116,15 +126,17 @@ export const useSaleManagementTabs = () => {
     });
   }, []);
   useEffect(() => {
-    if (teamMemberDetailsResponse.isSuccess) {
-      setTeamMemberData(teamMemberDetailsResponse.data);
+    if (
+      !teamMemberDetailsResponse.isFetching &&
+      teamMemberDetailsResponse.isSuccess
+    ) {
+      setTeamMemberData(teamMemberDetailsResponse?.data);
       const data = teamMemberDetailsResponse.data;
       for (const key in data) {
         if (Object.keys(salesManData).includes(key)) {
           onChange(key, data[key]);
         }
       }
-
       // console.log('salesManData', salesManData);
     }
   }, [teamMemberDetailsResponse]);

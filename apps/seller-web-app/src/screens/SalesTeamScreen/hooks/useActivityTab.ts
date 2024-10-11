@@ -3,10 +3,12 @@ import {
   dispatch,
   EpochScreenType,
   getEpochRangeWithScreen,
-  getWorkspaceId,
+  getWorkspace,
   updateEpochTimeWithScreen,
   useAppSelector,
   useLazyClockInHistoryQuery,
+  useLazyCustomerVisitQuery,
+  VisitResponse,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { useEffect, useState } from 'react';
@@ -16,15 +18,26 @@ import { useSearchParams } from 'react-router-dom';
 export const useActivityTab = () => {
   const [params] = useSearchParams();
   const [popup, setPopup] = useState(false);
+  const [isCustomerDetailsDrawerOpen, setIsCustomerDetailsDrawerOpen] =
+    useState(false);
+  const [selectedId, setSelectedId] = useState('');
   const [modifyLocation, setModifyLocation] = useState(false);
-  const [userActivityData, setUserActivityData] = useState<ClockInHistory[]>(
+  const [userClockInData, setUserColckinData] = useState<ClockInHistory[]>([]);
+  const [userVisitActivity, setUserVisitActivity] = useState<VisitResponse[]>(
     []
   );
+  const [latLngData, setLatLngData] = useState<
+    {
+      id: string;
+      latAndLng: { lat: number; lng: number };
+    }[]
+  >([]);
   const { startDate, endDate } = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.SALES_TEAM_ACTIVITY)
   );
-  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
-  const [getUserActivity, userActivityRes] = useLazyClockInHistoryQuery();
+  const workSpace = useAppSelector(getWorkspace);
+  const [getUserColckIn, userColckInRes] = useLazyClockInHistoryQuery();
+  const [getUserActivity, useActivityRes] = useLazyCustomerVisitQuery();
   const isSameDate = startDate.getDay() === endDate.getDay();
   const setDateSelectionRange = (val: { startDate: Date; endDate: Date }) => {
     dispatch(
@@ -58,9 +71,21 @@ export const useActivityTab = () => {
 
   const userId = params?.get('id');
 
+  const getVisitData = (userDate: string): VisitResponse => {
+    for (const record of userVisitActivity) {
+      const visitedDate = moment(record.visitedDateTime);
+      const formattedDate = visitedDate.format('YYYY-MM-DD');
+
+      if (formattedDate === userDate) {
+        return record;
+      }
+    }
+    return null;
+  };
+
   useEffect(() => {
-    getUserActivity({
-      sellerWorkspaceId: sellerWorkspaceId,
+    getUserColckIn({
+      sellerWorkspaceId: workSpace.id,
       teamMemberId: userId,
       startDate: moment(startDate).format('YYYY-MM-DD').toString(),
       endDate: moment(endDate).format('YYYY-MM-DD').toString(),
@@ -68,19 +93,47 @@ export const useActivityTab = () => {
   }, [startDate, endDate]);
 
   useEffect(() => {
-    if (userActivityRes.isSuccess) {
-      setUserActivityData(userActivityRes.data.records);
+    if (userColckInRes.isSuccess) {
+      setUserColckinData(userColckInRes?.data?.records);
     }
-  }, [userActivityRes]);
+  }, [userColckInRes]);
+
+  useEffect(() => {
+    getUserActivity({
+      sellerWorkspaceId: workSpace.id,
+      isSeller: workSpace.isSeller,
+      startDate: moment(startDate).format('YYYY-MM-DD').toString(),
+      endDate: moment(endDate).format('YYYY-MM-DD').toString(),
+      teamMemberId: params?.get('id'),
+    });
+  }, [startDate, endDate]);
+
+  useEffect(() => {
+    if (!useActivityRes.isFetching && useActivityRes.isSuccess) {
+      setUserVisitActivity(useActivityRes?.data?.visits);
+      const latlong = useActivityRes?.data?.visits?.map((visit) => ({
+        id: visit.id,
+        latAndLng: { lat: Number(visit.lat), lng: Number(visit.lng) },
+      }));
+      setLatLngData(latlong);
+    }
+  }, [useActivityRes]);
 
   return {
+    latLngData,
     modifyLocation,
     activitiydata,
     isSameDate,
     popup,
     startDate,
     endDate,
-    userActivityData,
+    userClockInData,
+    userVisitActivity,
+    isCustomerDetailsDrawerOpen,
+    selectedId,
+    setSelectedId,
+    setIsCustomerDetailsDrawerOpen,
+    getVisitData,
     setModifyLocation,
     setPopup,
     incrementDate,

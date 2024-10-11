@@ -31,7 +31,7 @@ export const visitApi = Api.injectEndpoints({
     customerVisit: builder.query<VisitCustomerRes, VisitCustomerReq>({
       query: (args) => {
         return {
-          url: 'orgs/api/visit',
+          url: 'hub/orgs/api/visit',
           method: 'GET',
           params: args,
         };

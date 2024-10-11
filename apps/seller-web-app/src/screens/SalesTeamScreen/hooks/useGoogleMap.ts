@@ -1,4 +1,5 @@
 import { useJsApiLoader } from '@react-google-maps/api';
+import { getConfigValue } from '@zonofi/common';
 import React from 'react';
 export const useGoogleMap = () => {
   const locations = [

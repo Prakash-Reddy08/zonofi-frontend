@@ -15,9 +15,11 @@ export const ActivityView = () => {
     isSameDate,
     startDate,
     endDate,
-    userActivityData,
+    userClockInData,
+    userVisitActivity,
     activitiydata,
     incrementDate,
+    getVisitData,
     decrementDate,
   } = useActivityTab();
   return (
@@ -73,8 +75,8 @@ export const ActivityView = () => {
         </div>
       </div>
       <div className="sales-detail-screen-timeline-wrapper">
-        {!isEmpty(userActivityData) ? (
-          userActivityData.map((data) => (
+        {!isEmpty(userClockInData) ? (
+          userClockInData.map((data) => (
             <>
               <div className="visited-card-date">
                 <div style={{ width: '100%', border: '1px solid #DFE0E0' }} />
@@ -101,7 +103,7 @@ export const ActivityView = () => {
                   clockOutTime={moment(data.clockOut, 'HH:mm:ss').format(
                     'hh:mm A'
                   )}
-                  visits={activitiydata.data[0].visits}
+                  visits={getVisitData(data.date)}
                 />{' '}
               </div>
             </>

@@ -53,9 +53,6 @@ export interface RecordCheckInRequest {
 }
 export interface VisitCustomerRes {
   visits: VisitResponse[];
-  totalCount: number;
-  status: string;
-  statusCode: number;
 }
 
 export interface VisitCustomerReq {
