@@ -122,7 +122,7 @@ export function MultiSelect(props: MultiSelectProps) {
         <span
           style={{
             ...theme.fontConfig.regular,
-            fontSize: '14px',
+            fontSize: '12px',
             color: '#091E42',
           }}
         >
@@ -135,7 +135,7 @@ export function MultiSelect(props: MultiSelectProps) {
         disableCloseOnSelect={!singleSelect}
         limitTags={4}
         options={options}
-        disabled = {disabled}
+        readOnly = {disabled}
         className="autocomplete-search-location"
         sx={{
           '& fieldset': {

@@ -2,6 +2,7 @@ import {
   getWorkspace,
   useAppSelector,
   useAssignTeamMemberToDivisionMutation,
+  useLazyGetAllLocationsQuery,
   useLazyGetDivisionsQuery,
   useLazyGetRolesAndPermissionsQuery,
   useUpdateTeamEmailMutation,
@@ -11,6 +12,7 @@ import {
 import { useEffect, useState } from 'react';
 import { SalesManData } from './useSalesManagementTabs';
 import { useSearchParams } from 'react-router-dom';
+import { ToastType, TostMsg } from '@zonofi/shared';
 
 interface UseDetailsProps {
   salesManData?: SalesManData;
@@ -28,7 +30,7 @@ export const useDetails = (props: UseDetailsProps) => {
   const [userRole, setUserRole] = useState<{ id: string; name: string }[]>([]);
   const [userName, setUserName] = useState(salesManData.name);
   const [userEmail, setUserEmail] = useState(salesManData.email);
-  const [userMobile, setUserMobile] = useState(salesManData.mobile);
+  const [userMobile, setUserMobile] = useState(salesManData.mobile.slice(2));
   const [editDetails, setEditDetails] = useState(false);
   const [editPhnEmail, setEditPhnEmail] = useState(false);
   const [userType, setUserType] = useState<{ id: string; name: string }>({
@@ -41,16 +43,32 @@ export const useDetails = (props: UseDetailsProps) => {
   const [selectedDivision, setSelectedDivision] = useState<
     { id: string; name: string }[]
   >([]);
+  const [selectedCfa, setSelectedCfa] = useState<{ id: string; name: string }>({
+    id: '',
+    name: '',
+  });
   const [divisionOption, setDivisionOption] = useState<
     { id: string; name: string }[]
   >([]);
+  const [cfaOption, setCfaOption] = useState<{ id: string; name: string }[]>(
+    []
+  );
   const [editDivision, setEditDivision] = useState(false);
+  const [toastMsg, setToastMsg] = useState<TostMsg>({
+    toast: false,
+    toastType: ToastType.WARNING,
+    title: '',
+    msg: '',
+  });
   const [getRoles, rolesResponse] = useLazyGetRolesAndPermissionsQuery();
-  const [updateEmail] = useUpdateTeamEmailMutation();
-  const [updateMobile] = useUpdateTeamMobileMutation();
-  const [updateTeamMember] = useUpdateTeamMemberInviteMutation();
+  const [updateEmail, updateEmailRes] = useUpdateTeamEmailMutation();
+  const [updateMobile, updateMobileRes] = useUpdateTeamMobileMutation();
+  const [updateTeamMember, updateTeamMemberRes] =
+    useUpdateTeamMemberInviteMutation();
   const [fetchDivisions, divisionsResponse] = useLazyGetDivisionsQuery();
-  const [assignTeamMember] = useAssignTeamMemberToDivisionMutation();
+  const [assignTeamMember, assignTeamMemberRes] =
+    useAssignTeamMemberToDivisionMutation();
+  const [cfaRequest, cfaResponse] = useLazyGetAllLocationsQuery();
 
   const updateUserPhnEmail = () => {
     if (salesManData.email !== userEmail) {
@@ -84,13 +102,23 @@ export const useDetails = (props: UseDetailsProps) => {
     setEditDetails(false);
   };
 
-  const updateDivision = () => {
-    assignTeamMember({
-      workspaceId: workspace.id,
-      teamMemberId: params?.get('id'),
-      divisionIds: selectedDivision.map((division) => division.id),
-    });
+  const updateCfaOrDivision = () => {
+    if (salesManData.userType === 'CFA') {
+      updateTeamMember({
+        workspaceId: workspace.id,
+        inviteId: params?.get('id'),
+        teamMemberDetails: {},
+        CFAIds: [selectedCfa.id],
+      });
+    }
 
+    if (salesManData.userType === 'Sales') {
+      assignTeamMember({
+        workspaceId: workspace.id,
+        teamMemberId: params?.get('id'),
+        divisionIds: selectedDivision.map((division) => division.id),
+      });
+    }
     setEditDivision(false);
   };
 
@@ -118,7 +146,13 @@ export const useDetails = (props: UseDetailsProps) => {
     }
 
     if (salesManData.mobile) {
-      setUserMobile(salesManData.mobile);
+      setUserMobile(salesManData.mobile.slice(3));
+    }
+
+    if (salesManData.cfas) {
+      const cfaId = salesManData?.cfas[0]?.id;
+      const cfaName = cfaOption.find((option) => option.id === cfaId)?.name;
+      setSelectedCfa({ id: salesManData?.cfas[0]?.id, name: cfaName });
     }
 
     if (salesManData.divisions) {
@@ -135,10 +169,16 @@ export const useDetails = (props: UseDetailsProps) => {
     if (userRoleOption.length === 0) {
       getRoles({});
     }
-    if (divisionOption.length === 0) {
+    if (salesManData.userType === 'Sales' && divisionOption.length === 0) {
       fetchDivisions({ workspaceId: workspace.id });
     }
-  }, []);
+
+    if (salesManData.userType === 'CFA' && cfaOption.length === 0) {
+      cfaRequest({
+        workspaceId: workspace.id,
+      });
+    }
+  }, [salesManData]);
 
   useEffect(() => {
     if (rolesResponse.isSuccess) {
@@ -162,6 +202,47 @@ export const useDetails = (props: UseDetailsProps) => {
     }
   }, [divisionsResponse]);
 
+  useEffect(() => {
+    if (cfaResponse.isSuccess) {
+      const data = cfaResponse?.data?.cfas?.map((cfa) => ({
+        id: cfa?.id,
+        name: cfa?.supplierName,
+      }));
+      console.log('data', data);
+      setCfaOption(data);
+    }
+  }, [cfaResponse]);
+
+  useEffect(() => {
+    if (
+      updateTeamMemberRes.isSuccess ||
+      assignTeamMemberRes.isSuccess ||
+      updateEmailRes.isSuccess ||
+      updateMobileRes.isSuccess
+    ) {
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.SUCCESS,
+        msg: 'Details Updated Sucessfully',
+        title: 'Success',
+      });
+    }
+  }, [
+    updateTeamMemberRes,
+    assignTeamMemberRes,
+    updateEmailRes,
+    updateMobileRes,
+  ]);
+
+  useEffect(() => {
+    if (toastMsg.toast) {
+      setTimeout(
+        () => setToastMsg({ ...toastMsg, title: '', msg: '', toast: false }),
+        3000
+      );
+    }
+  }, [toastMsg.toast]);
+
   return {
     selectedDivision,
     divisionOption,
@@ -175,6 +256,11 @@ export const useDetails = (props: UseDetailsProps) => {
     userEmail,
     editDivision,
     userMobile,
+    cfaOption,
+    selectedCfa,
+    toastMsg,
+    setToastMsg,
+    setSelectedCfa,
     setUserMobile,
     setUserEmail,
     setEditDivision,
@@ -186,6 +272,6 @@ export const useDetails = (props: UseDetailsProps) => {
     setEditDetails,
     updateUserPhnEmail,
     updateUserTypeRoleAndName,
-    updateDivision,
+    updateCfaOrDivision,
   };
 };

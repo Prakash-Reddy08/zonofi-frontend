@@ -3,6 +3,7 @@ import { ActivityTab } from '../tabs/activity';
 import { Details } from '../tabs/details';
 import { RolesAndAccess } from '../tabs/roles-and-access';
 import {
+  Cfa,
   Division,
   GetTeamMemberDetailResponse,
   getWorkspace,
@@ -28,6 +29,7 @@ export interface SalesManData {
   userType: string;
   userRole: UserRole[];
   divisions: Division[];
+  cfas: Cfa[];
 }
 
 const salesManInitialState: SalesManData = {
@@ -60,6 +62,7 @@ const salesManInitialState: SalesManData = {
       code: '',
     },
   ],
+  cfas: [],
 };
 
 export const useSaleManagementTabs = () => {

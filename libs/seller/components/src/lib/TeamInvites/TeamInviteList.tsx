@@ -622,8 +622,8 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
               <View style={styles.flexRow}>
                 <TouchableOpacity
                   onPress={() => {
-                    setSelectedMember(item);
-                    setModal(true);
+                    // setSelectedMember(item);
+                    // setModal(true);
                     navigate(`${ALL_ROUTES.SALES_TEAM_SCREEN.path}?id=${item.id}`)
                   }}
                 >
@@ -768,6 +768,11 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
         columns={columns}
         data={getRowCellDataMap(teamInvitesList ?? []) ?? []}
         isFixed={true}
+        customStyles={{
+          borderTop: '1px solid #EEEFF2',
+          borderBottom: '1px solid #EEEFF2',
+        }}
+        wrapperClassName={'fixActionColumn'}
       />
       <TeamMemberDetailsDrawer
         open={modal}

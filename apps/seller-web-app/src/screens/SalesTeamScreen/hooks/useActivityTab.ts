@@ -1,5 +1,5 @@
 import {
-  ClockInHistory,
+  ClockInRecord,
   dispatch,
   EpochScreenType,
   getEpochRangeWithScreen,
@@ -22,7 +22,7 @@ export const useActivityTab = () => {
     useState(false);
   const [selectedId, setSelectedId] = useState('');
   const [modifyLocation, setModifyLocation] = useState(false);
-  const [userClockInData, setUserColckinData] = useState<ClockInHistory[]>([]);
+  const [userClockInData, setUserColckinData] = useState<ClockInRecord[]>([]);
   const [userVisitActivity, setUserVisitActivity] = useState<VisitResponse[]>(
     []
   );
@@ -94,7 +94,7 @@ export const useActivityTab = () => {
 
   useEffect(() => {
     if (userColckInRes.isSuccess) {
-      setUserColckinData(userColckInRes?.data?.records);
+      setUserColckinData(userColckInRes?.data.records);
     }
   }, [userColckInRes]);
 

@@ -119,11 +119,13 @@
   &-personal-details {
     display: flex;
     gap: 12px;
+    flex-wrap: wrap;
   }
 
   &-role-and-types {
     display: flex;
     gap: 12px;
+    flex-wrap: wrap;
   }
 }
 

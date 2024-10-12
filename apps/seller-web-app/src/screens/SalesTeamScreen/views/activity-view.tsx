@@ -97,12 +97,20 @@ export const ActivityView = () => {
               </div>
               <div className="sales-detail-screen-timeline">
                 <TimeLine
-                  clockinTime={moment(data.clockIn, 'HH:mm:ss').format(
-                    'hh:mm A'
-                  )}
-                  clockOutTime={moment(data.clockOut, 'HH:mm:ss').format(
-                    'hh:mm A'
-                  )}
+                  clockinTime={
+                    isEmpty(data.dayActivity[0].clockIn)
+                      ? '-'
+                      : moment(data.dayActivity[0].clockIn, 'HH:mm:ss').format(
+                          'hh:mm A'
+                        )
+                  }
+                  clockOutTime={
+                    isEmpty(data.dayActivity[0].clockOut)
+                      ? '-'
+                      : moment(data.dayActivity[0].clockOut, 'HH:mm:ss').format(
+                          'hh:mm A'
+                        )
+                  }
                   visits={getVisitData(data.date)}
                 />{' '}
               </div>

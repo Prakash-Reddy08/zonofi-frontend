@@ -215,7 +215,7 @@ export const InputText: React.FC<InputTextProps> = ({
         <span
           style={{
             ...theme.fontConfig.regular,
-            fontSize: '14px',
+            fontSize: '12px',
             color: '#091E42',
           }}
         >
