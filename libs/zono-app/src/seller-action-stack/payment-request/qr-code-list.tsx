@@ -1,10 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { View, TouchableOpacity, useWindowDimensions } from 'react-native';
+import {
+  View,
+  TouchableOpacity,
+  useWindowDimensions,
+} from 'react-native';
 import Icon from 'react-native-easy-icon';
 import Animated, {
   useSharedValue,
   useAnimatedScrollHandler,
-  useAnimatedRef,
+  AnimatedRef,
 } from 'react-native-reanimated';
 import { Pagination } from './pagination';
 import { QRImageView } from './qr-image-view';
@@ -21,6 +25,7 @@ interface QRCodeListProps {
   onManagePress?: (item: any) => void;
   screen?: string;
   isloading?: boolean;
+  scrollViewRef?: AnimatedRef<Animated.ScrollView>;
 }
 
 export const QRCodeList: React.FC<QRCodeListProps> = ({
@@ -30,9 +35,9 @@ export const QRCodeList: React.FC<QRCodeListProps> = ({
   onManagePress,
   screen = '',
   isloading = false,
+  scrollViewRef,
 }) => {
   //@ts-ignore
-  const scrollViewRef = useAnimatedRef(null);
   const [newData, setNewData] = useState([
     { key: 'spacer-left' },
     ...QRcodeData,
@@ -92,6 +97,7 @@ export const QRCodeList: React.FC<QRCodeListProps> = ({
   return (
     <View>
       <Animated.ScrollView
+        //@ts-ignore
         ref={scrollViewRef}
         onScroll={onScroll}
         scrollEventThrottle={16}

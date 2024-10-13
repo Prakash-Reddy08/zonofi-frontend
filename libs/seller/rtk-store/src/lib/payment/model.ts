@@ -1423,8 +1423,11 @@ export interface CreatePaymentTransactionRequest {
   bankName?: string;
   bankAccountNumber?: string;
   bankReference?: string;
+  bankCode?: string;
   upiId?: string;
+  paymentTransactionId?: string;
   isConfirmed?: boolean;
+  instrumentNumber?: string;
 }
 
 export interface CreatePaymentTransactionResponse {
