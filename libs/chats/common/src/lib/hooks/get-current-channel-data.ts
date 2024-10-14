@@ -41,6 +41,8 @@ export const useGetCurrentChannelData = () => {
     isLockedCustomer,
     issueStatus,
     transactionType,
+    optedOut,
+    marketingMessageLimitExhausted,
   } = channel || {};
   const customerTeamMembers = customers
     .flatMap((x) => x.team)
@@ -112,5 +114,7 @@ export const useGetCurrentChannelData = () => {
       : EMPTY_THREAD_MESSAGE.replace('X', channelMembersCount.toString()),
     issueStatus,
     transactionType,
+    optedOut,
+    marketingMessageLimitExhausted,
   };
 };
