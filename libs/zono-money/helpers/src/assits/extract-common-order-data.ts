@@ -232,7 +232,6 @@ export const extractDataFromPOForManual = (
     id,
     status,
     totalItemsCount,
-    showPrice = false,
   } = data || {};
   const polines: OrderDataLine[] = lines?.map((line) => {
     const {
@@ -279,6 +278,8 @@ export const extractDataFromPOForManual = (
     };
   });
 
+  let showPrice = polines?.every((item) => item?.price !== 0);
+
   return {
     skuCount: skuCount?.toString(),
     discount: 0,
@@ -297,7 +298,7 @@ export const extractDataFromPOForManual = (
     customerName: '',
     total: 0,
     notifyToBuyer: false,
-    showPrice,
+    showPrice: showPrice,
     poNumber: id,
     userType: '',
     totalQuantity: totalItemsCount,

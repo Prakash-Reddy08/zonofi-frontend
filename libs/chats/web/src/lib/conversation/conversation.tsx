@@ -11,6 +11,7 @@ import {
 import { ChatHeader } from '../chat-header';
 import { MessageList } from '../message-list';
 import { MessageInput } from '../message-input';
+import { CustomerOptedOut, MessageNotSent } from '../extra-chat-info';
 
 interface ConversationWebProps extends ConversationProps {
   headerRightSection: JSX.Element;
@@ -31,7 +32,13 @@ export const Conversation: React.FC<ConversationWebProps> = ({
   const entityIsChannels = location.pathname.split('/')[2] === 'communication';
   const entityName = entityIsChannels ? 'Channel' : 'Thread';
 
-  const { channelId, hideInput, isApp } = useGetCurrentChannelData();
+  const {
+    channelId,
+    hideInput,
+    isApp,
+    optedOut,
+    marketingMessageLimitExhausted,
+  } = useGetCurrentChannelData();
 
   return isEmpty(channelId) ? (
     <div
@@ -62,6 +69,8 @@ export const Conversation: React.FC<ConversationWebProps> = ({
         isAppChannel={isApp}
         navigateToIssueThread={navigateToIssueThread}
       />
+      {marketingMessageLimitExhausted && <MessageNotSent />}
+      {optedOut && <CustomerOptedOut />}
       <MessageInput
         hidden={hideInput}
         handleUploadMedia={handleUploadMedia}
