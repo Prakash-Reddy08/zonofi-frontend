@@ -211,7 +211,7 @@ export const useCollectPaymentDetails = (
     dispatch(
       showToast({
         type: ErrorVariants.DANGER,
-        message: Strings.SOMETHING_WENT_WRONG,
+        message: 'Not Able To Parse, Please Provide Better Media',
         canDisplay: true,
         responseStatus: '',
       })
