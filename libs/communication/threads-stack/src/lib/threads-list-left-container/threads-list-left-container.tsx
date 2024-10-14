@@ -14,6 +14,9 @@ import {
   IssueStatus,
   getIssueThreads,
   updateCurrentChannel,
+  useApplyThreadsFilterMutation,
+  getWorkspaceId,
+  ThreadsAppliedFitlers,
 } from '@zonofi/seller-rtk-store';
 import { ThreadSideArchivedHeader } from './threads-side-archived-header';
 import ThreadsTabNavigator from '../threads-tab-navigator/threads-tab-navigator';
@@ -30,6 +33,7 @@ const orderTags = [
 export const ThreadsListLeftContainer: React.FC<{
   showOrderDrawer: boolean;
 }> = ({ showOrderDrawer }) => {
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   const issueThreads = Object.values(useAppSelector(getIssueThreads));
@@ -41,6 +45,9 @@ export const ThreadsListLeftContainer: React.FC<{
   };
 
   const [isArchivedShow, setIsArchivedShow] = useState(false);
+
+  const [applyThreadFilter, applyThreadFilterResponse] =
+    useApplyThreadsFilterMutation();
 
   const isTagsApplied = selectedIds?.some((x) =>
     (orderTags as string[])?.includes(x)
@@ -63,6 +70,45 @@ export const ThreadsListLeftContainer: React.FC<{
     isTeamMemberApplied,
     isTransactionFilterApplied,
   ].filter(Boolean).length;
+
+  const onApplyFilter = (appliedFilters: ThreadsAppliedFitlers) => {
+    let channelType =
+      threadTabNavigationValue === ChannelTypeEnum.CUSTOMERTHREAD
+        ? 'C'
+        : threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD
+        ? 'THT'
+        : 'THG';
+    const statusList =
+      threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD
+        ? appliedFilters?.issueThreadTransaction
+        : appliedFilters?.transactionStatus;
+    applyThreadFilter({
+      workspaceId,
+      body: {
+        channelType,
+        teamMemberIds: appliedFilters?.teamMember,
+        divisionIds: [],
+        cfaIds: [],
+        status: statusList,
+        customers: appliedFilters?.customer,
+      },
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+    });
+  };
+
+  const filteredThreadsList = useMemo(() => {
+    if (applyThreadFilterResponse?.isSuccess) {
+      if ((applyThreadFilterResponse?.data as any)?.error) {
+        return;
+      }
+      if (applyThreadFilterResponse?.data) {
+        return applyThreadFilterResponse?.data?.map((i) => i?.id);
+      }
+    }
+    return [];
+  }, [applyThreadFilterResponse]);
 
   useEffect(() => {
     return () => {
@@ -99,6 +145,8 @@ export const ThreadsListLeftContainer: React.FC<{
             setSelectedIds={setSelectedIds}
             selectedIds={selectedIds}
             orderTags={orderTags}
+            onApplyFilter={onApplyFilter}
+            applyingFilter={applyThreadFilterResponse?.isLoading}
           />
           <ThreadsTabNavigator />
           {selectedIds?.length > 0 && appliedFiltersCount > 0 && (
@@ -113,6 +161,7 @@ export const ThreadsListLeftContainer: React.FC<{
             selectedIds={selectedIds}
             isArchivedShow={isArchivedShow}
             orderTags={orderTags}
+            filteredThreadsList={filteredThreadsList}
           />
           {threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD &&
             issueThreadArchivedCount > 0 && (
