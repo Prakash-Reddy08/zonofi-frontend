@@ -28,6 +28,7 @@ import {
   ChatDrawerForSendTemplate,
   ChatDrawerForCreateCampaign,
   ChatActionSendPriceListDrawer,
+  ChatActionMessageInfoDrawer,
 } from './drawers';
 import './chat-action-drawer.scss';
 import { ChatActionType, MessagePayload, MessageType } from '@zonofi/common';
@@ -174,6 +175,8 @@ export const ChatActionDrawer: React.FC = () => {
           onClose={() => dispatch(closeChatActionDrawer())}
         />
       );
+    case ChatActionType.MESSAGE_INFO:
+      return <ChatActionMessageInfoDrawer />;
     default:
       return null;
   }

@@ -55,6 +55,8 @@ interface AddToCartProps {
   isMapped?: boolean;
   remappedContent?: JSX.Element | null;
   customerId?: string;
+  onSuccessAddedToCart?: () => void;
+  onSuccessDeletedToCart?: () => void;
   updateEditableData?: (
     actionType: string,
     productVariantId: number,
@@ -81,6 +83,8 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   remappedContent,
   customerId = '',
   updateEditableData,
+  onSuccessAddedToCart,
+  onSuccessDeletedToCart,
 }) => {
   const [post, response] = useUpdateActiveOrderItemMutation();
   const [deleteLine, deleteResponse] = useDeleteFromActiveOrderMutation();
@@ -231,7 +235,8 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     !isLoading &&
       deleteLine({
         sellerWorkspaceId: selectedPrincipal?.sellerId,
-        customerId: selectedPrincipal?.inviteId || selectedCustomer?.id,
+        customerId:
+          selectedPrincipal?.inviteId || selectedCustomer?.id || customerId,
         importSource: product.importSource,
         poFileId: selectedOrder.poFileId,
         lines: [
@@ -396,6 +401,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     if (response?.isSuccess) {
       updateEditableData &&
         updateEditableData('addToCartLine', selectedOrder?.productVariantId);
+      onSuccessAddedToCart && onSuccessAddedToCart();
     }
     if (response?.isSuccess && response?.data?.errors) {
       if (!_.isEmpty(response?.data?.errors)) {
@@ -433,6 +439,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           ErrorVariants.WARNING
         );
       } else {
+        onSuccessDeletedToCart && onSuccessDeletedToCart();
         dispatchToast(
           'Product removed from the cart successfully!',
           'SUCCESS',

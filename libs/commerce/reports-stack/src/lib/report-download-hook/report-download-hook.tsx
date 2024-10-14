@@ -233,6 +233,9 @@ export function useReportDownloadHook({
             },
           ],
           filters: [{ range: pageSize ?? 20 }],
+          pageSize: 20,
+          pageNo: 1,
+          format: 'xlsx',
         });
         break;
       case ReportType.CUSTOMER_PERFORMANCE_REPORT:
@@ -243,6 +246,11 @@ export function useReportDownloadHook({
       case ReportType.PRODUCT_PERFORMANCE_REPORT:
         productPerformanceReportDownload({
           ...commomParams,
+          sortDirection: sortDirection ?? 'DESC',
+          pageNo: 1,
+          pageSize: 20,
+          filters: {},
+          format: 'xlsx',
         });
         break;
       case ReportType.PAYMENT_REPORT:

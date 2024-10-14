@@ -1,35 +1,42 @@
 import { BottomSheetView } from '@gorhom/bottom-sheet';
-import React from 'react';
-import { colors, globalStyles } from '../styles';
-import { Alert, Linking, Platform, TouchableOpacity, View } from 'react-native';
-import PagerView from 'react-native-pager-view';
-import { SVGS } from '../assets';
-import { ACTUAL_HEIGHT, Strings, ZONOAPPROUTES } from '../constants';
-import { GradientButton, Text } from '../common';
+import { useNavigation } from '@react-navigation/native';
 import {
   CheckinCustomer,
+  CheckinLocation,
   dispatch,
   getCheckinCustomer,
+  getCheckinLocation,
   getUserData,
   getWorkspaceId,
   updateVisitedCustomers,
   useAppSelector,
   useRecordVisitMutation,
 } from '@zonofi/seller-rtk-store';
-import {
-  check,
-  openSettings,
-  PERMISSIONS,
-  request,
-  RESULTS,
-} from 'react-native-permissions';
-import Geolocation from '@react-native-community/geolocation';
+import { camelCase, isUndefined, startCase } from 'lodash';
 import moment from 'moment';
+import React from 'react';
+import { Linking, StyleSheet, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { camelCase, startCase } from 'lodash';
-import { useNavigation } from '@react-navigation/native';
+import MapView, { MapPressEvent, Marker } from 'react-native-maps';
+import PagerView from 'react-native-pager-view';
+import { SVGS } from '../assets';
+import { GradientButton, Text } from '../common';
+import {
+  ACTUAL_HEIGHT,
+  ACTUAL_WIDTH,
+  Strings,
+  ZONOAPPROUTES,
+} from '../constants';
+import { colors, globalStyles } from '../styles';
 import { CheckinModalType } from '../types';
+import Geocoder from 'react-native-geocoding';
+import { getConfigValue } from '@zonofi/common';
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import LinearGradient from 'react-native-linear-gradient';
 
+// Initialize with map key API
+Geocoder.init(getConfigValue('GOOGLE_MAP_API_KEY'));
+const ShimmerView = createShimmerPlaceholder(LinearGradient);
 interface CheckInModalViewProps {
   handleContentLayout: ({
     nativeEvent: {
@@ -43,13 +50,13 @@ interface CheckInModalViewProps {
     };
   }) => void;
   close?: () => void;
-  type: CheckinModalType;
+  type?: CheckinModalType;
 }
 
 export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
   handleContentLayout,
   close,
-  type,
+  type = CheckinModalType.HOME_SCREEN,
 }) => {
   const navigation = useNavigation();
 
@@ -58,131 +65,18 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
   const pagerViewRef = React.useRef<PagerView>();
   const userDetails = useAppSelector(getUserData);
   const checkinCustomer = useAppSelector(getCheckinCustomer);
+  const checkinLocation = useAppSelector(getCheckinLocation);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [isLoading, setIsLoading] = React.useState(false);
 
-  const showAlert = () => {
-    Alert.alert(
-      Strings.X_PERMISSION.replace('X', 'Location'),
-      Strings.LOCATION_OPEN_SETTINGS,
-      [
-        {
-          text: Strings.OPEN_SETTINGS,
-          style: 'cancel',
-          onPress: () => {
-            openSettings().catch(() => {});
-          },
-        },
-
-        {
-          text: Strings.OK,
-          onPress: () => {
-            close?.();
-          },
-        },
-      ],
-      { cancelable: false }
-    );
-  };
-
-  const requestLocationPermission = () => {
-    request(
-      Platform.OS === 'android'
-        ? PERMISSIONS['ANDROID'].ACCESS_FINE_LOCATION
-        : PERMISSIONS['IOS'].LOCATION_WHEN_IN_USE
-    ).then((result) => {
-      switch (result) {
-        case RESULTS.GRANTED:
-          onGrantedLocationPermissionPostCheckin();
-          break;
-        case RESULTS.LIMITED:
-          onGrantedLocationPermissionPostCheckin();
-          break;
-        case RESULTS.BLOCKED:
-          showAlert();
-          break;
-        default:
-          close?.();
-          break;
-      }
+  const onCheckin = (lat: number, lng: number) => {
+    post({
+      teamMemberId: userDetails.inviteId,
+      customerId: checkinCustomer.id,
+      lat: lat?.toString(),
+      lng: lng?.toString(),
+      visitedDateTime: moment().toISOString(),
+      workspaceId,
     });
-  };
-  const getLatLngAndRecordCheckIn = async () => {
-    setIsLoading(true);
-    const result = await check(
-      Platform.OS === 'android'
-        ? PERMISSIONS['ANDROID'].ACCESS_FINE_LOCATION
-        : PERMISSIONS['IOS'].LOCATION_WHEN_IN_USE
-    );
-    switch (result) {
-      case RESULTS.UNAVAILABLE:
-        Alert.alert('Feature is unavailable');
-        close?.();
-        break;
-      case RESULTS.DENIED:
-        requestLocationPermission();
-        break;
-      case RESULTS.LIMITED:
-        onGrantedLocationPermissionPostCheckin();
-
-        break;
-      case RESULTS.GRANTED:
-        onGrantedLocationPermissionPostCheckin();
-
-        break;
-      case RESULTS.BLOCKED:
-        showAlert();
-        break;
-    }
-  };
-
-  const onGrantedLocationPermissionPostCheckin = () => {
-    Geolocation.getCurrentPosition(
-      (position) => {
-        post({
-          teamMemberId: userDetails.inviteId,
-          customerId: checkinCustomer.id,
-          lat: position.coords.latitude.toString(),
-          lng: position.coords.longitude.toString(),
-          visitedDateTime: moment().toISOString(),
-          workspaceId,
-        });
-      },
-      (error) => {
-        if (error.code === 3) {
-          // Timeout error, handle accordingly
-          Alert.alert(Strings.LOCATION_REQUEST_TIMOUT_MESSAGE);
-        } else {
-          // Handle other errors
-          // For example, inform the user that there was an issue retrieving the location
-          Alert.alert(
-            Strings.ERROR,
-            Strings.LOCATION_ERROR_MESSAGE,
-            [
-              {
-                text: Strings.OPEN_SETTINGS,
-                onPress: () => {
-                  openSettings();
-                },
-              },
-              {},
-              {
-                text: Strings.CANCEL,
-                onPress: () => {},
-              },
-            ],
-            { cancelable: false }
-          );
-        }
-        setIsLoading(false); // Update loading state
-      },
-      {
-        enableHighAccuracy: false,
-        timeout: 15000,
-        // maximumAge: 10000,
-        showLocationDialog: true,
-      }
-    );
   };
 
   React.useEffect(() => {
@@ -217,13 +111,15 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
         ref={pagerViewRef}
         initialPage={0}
         scrollEnabled={false}
-        style={[{ width: '100%', height: ACTUAL_HEIGHT * 0.6 }]}
+        style={[{ width: '100%', height: ACTUAL_HEIGHT * 0.79 }]}
+        useNext
       >
         <RequestCheckInView
           key={1}
-          getLatLngAndRecordCheckIn={getLatLngAndRecordCheckIn}
+          onCheckin={onCheckin}
           checkinCustomer={checkinCustomer}
-          isLoading={response?.isLoading || isLoading}
+          isLoading={response?.isLoading}
+          checkinLocation={checkinLocation}
           close={close}
         />
         <SuccessfullCheckinView
@@ -236,6 +132,7 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
             close?.();
             type === CheckinModalType.CUTOMER_SCREEN &&
               navigation.navigate(
+                // @ts-ignore
                 ZONOAPPROUTES.SALES_REP_PRINCIPAL_DETAILS_SCREEN
               );
           }}
@@ -247,6 +144,7 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
             close?.();
             type === CheckinModalType.CUTOMER_SCREEN &&
               navigation.navigate(
+                // @ts-ignore
                 ZONOAPPROUTES.SALES_REP_PRINCIPAL_DETAILS_SCREEN
               );
           }}
@@ -270,21 +168,96 @@ function formatDateTime(visitedDateTime) {
 }
 
 interface RequestCheckInViewProps {
-  getLatLngAndRecordCheckIn: () => Promise<void>;
+  onCheckin: (lat: number, lng: number) => void;
   checkinCustomer: CheckinCustomer;
+  checkinLocation: CheckinLocation;
   isLoading?: boolean;
   close?: () => void;
 }
 
 const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
-  getLatLngAndRecordCheckIn,
+  onCheckin,
   checkinCustomer,
+  checkinLocation,
   isLoading,
   close,
 }) => {
+  // Initial state with a default location
+  const [location, setLocation] = React.useState({
+    latitude: checkinLocation?.lat,
+    longitude: checkinLocation?.lng,
+    latitudeDelta: 0.0922,
+    longitudeDelta: 0.0421,
+  });
+  const [address, setAddress] = React.useState<string>('');
+  const [isAddressLoading, setIsAddressLoading] =
+    React.useState<boolean>(false);
+  // Function to handle map clicks
+  const handleMapPress = (event: MapPressEvent) => {
+    const { latitude, longitude } = event.nativeEvent.coordinate;
+    setLocation({
+      ...location,
+      latitude,
+      longitude,
+    });
+  };
   const isAddressPresent =
     !!checkinCustomer?.physicalAddress?.address1 ||
     !!checkinCustomer?.physicalAddress?.address2;
+
+  const customerInfo: {
+    icon: JSX.Element;
+    title: string;
+    val1?: string;
+    val2?: string;
+    isVal2Loading?: boolean;
+  }[] = [
+    {
+      icon: <SVGS.MarketGrey style={globalStyles.mT24} />,
+      title: Strings.CUSTOMER,
+      val1: checkinCustomer?.name || '',
+      ...(isAddressPresent
+        ? {
+            val2: startCase(
+              camelCase(
+                Object.values(checkinCustomer?.physicalAddress || '').join(' ')
+              )
+            ),
+          }
+        : {}),
+    },
+    {
+      icon: <SVGS.ZotokLocation style={globalStyles.mT8} />,
+      title: 'Location',
+      isVal2Loading: isAddressLoading,
+      val2: `${address}\nLat & Lon: ${location.latitude}, ${location.longitude}`,
+    },
+    {
+      icon: <SVGS.TimeWithCalender style={globalStyles.mT16} />,
+      title: 'Date & Time',
+      val2: `${moment().format('dddd, DD MMM YYYY - hh:mm:ss A')}`,
+    },
+  ];
+  React.useEffect(() => {
+    setLocation((prev) => ({
+      ...prev,
+      latitude: checkinLocation?.lat,
+      longitude: checkinLocation?.lng,
+    }));
+  }, [checkinLocation]);
+
+  React.useEffect(() => {
+    setIsAddressLoading(true);
+    // Reverse geocode to get the address
+    Geocoder.from(location.latitude, location.longitude)
+      .then((json) => {
+        const address = json.results[0].formatted_address;
+        setAddress(address);
+      })
+      .catch((error) => console.warn('Error getting address: ', error))
+      .finally(() => setIsAddressLoading(false));
+  }, [location]);
+
   return (
     <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.flex1]}>
       <View
@@ -301,50 +274,98 @@ const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
           {Strings.CHECKIN}
         </Text>
       </View>
-      <SVGS.CheckIn />
-      <Text
+      <View
         style={[
-          globalStyles.ttHovesRegular16,
-          globalStyles.flexWrap,
-          { color: colors['lightTheme'].textPrimary },
+          styles.container,
+          {
+            overflow: 'hidden',
+          },
         ]}
       >
-        {Strings.YOU_SURE_CHECK_IN_X.replace('X', '')}
-      </Text>
-      <Text
-        style={[
-          globalStyles.ttHovesDemiBold18,
-          globalStyles.flexWrap,
-          { color: colors['lightTheme'].textPrimary },
-        ]}
-      >
-        {startCase(camelCase(checkinCustomer?.name || ''))}
-      </Text>
-      {isAddressPresent && (
-        <View style={[globalStyles.flexRowAlCenterJcFlexStart]}>
-          <Icon
-            name="map-pin"
-            type="feather"
-            style={[globalStyles.pV10]}
-            color={colors['lightTheme'].textPrimaryGrey}
+        <MapView
+          style={styles.map}
+          onPress={handleMapPress} // Capture map click
+          initialRegion={location}
+          showsUserLocation={true}
+          // onRegionChangeComplete={(region) => setLocation(region)}
+        >
+          <Marker
+            coordinate={{
+              latitude: location.latitude,
+              longitude: location.longitude,
+            }}
+            // draggable={true} // Enable dragging for the marker
+            // onDragEnd={handleMapPress} // Capture new location on drag end
           />
-          <Text
-            style={[
-              globalStyles.ttHovesRegular14,
-              globalStyles.pL4,
-              { color: colors['lightTheme'].textPrimaryGrey },
-            ]}
-          >
-            {startCase(
-              camelCase(
-                Object.values(checkinCustomer?.physicalAddress || '').join(' ')
-              )
-            )}
-          </Text>
-        </View>
-      )}
+        </MapView>
+      </View>
+      <View
+        style={[
+          globalStyles.alignSelfFlexStart,
+          globalStyles.mT20,
+          globalStyles.mH16,
+          globalStyles.gap20,
+        ]}
+      >
+        {customerInfo.map((item, key) => (
+          <View key={key} style={[globalStyles.flexRow, globalStyles.gap12]}>
+            {item.icon}
+            <View style={globalStyles.gap4}>
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium12,
+                  {
+                    maxWidth: ACTUAL_WIDTH * 0.8,
+                    color: colors['lightTheme'].textSecondary,
+                  },
+                ]}
+              >
+                {item.title}
+              </Text>
+              {!!item.val1 && (
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium16,
+                    {
+                      maxWidth: ACTUAL_WIDTH * 0.8,
+                      color: colors['lightTheme'].primaryTextBlack,
+                    },
+                  ]}
+                >
+                  {item.val1}
+                </Text>
+              )}
+              {!!item.val2 &&
+                (!isUndefined(item?.isVal2Loading) && item?.isVal2Loading ? (
+                  <ShimmerView
+                    height={ACTUAL_HEIGHT * 0.05}
+                    width={ACTUAL_WIDTH * 0.8}
+                    visible={false}
+                    shimmerStyle={[globalStyles.borderRd6]}
+                  />
+                ) : (
+                  <Text
+                    numberOfLines={3}
+                    ellipsizeMode="tail"
+                    style={[
+                      globalStyles.ttHovesRegular14,
+                      {
+                        maxWidth: ACTUAL_WIDTH * 0.8,
+                        color: colors['lightTheme'].primaryTextBlack,
+                      },
+                    ]}
+                  >
+                    {item.val2}
+                  </Text>
+                ))}
+            </View>
+          </View>
+        ))}
+      </View>
       <GradientButton
-        onPress={getLatLngAndRecordCheckIn}
+        onPress={() => {
+          onCheckin(location.latitude, location.longitude);
+        }}
         containerStyle={[
           globalStyles.alignItemsCenter,
           globalStyles.borderRd6,
@@ -361,7 +382,7 @@ const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
         <Text
           style={[
             globalStyles.ttHovesDemiBold16,
-            { color: colors['lightTheme'].lynxBlue },
+            { color: colors['lightTheme'].brandiesBlue },
           ]}
         >
           {Strings.CANCEL}
@@ -370,6 +391,17 @@ const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  container: {
+    height: ACTUAL_HEIGHT * 0.28,
+    width: ACTUAL_WIDTH * 0.9,
+    ...globalStyles.borderRd16,
+  },
+  map: {
+    ...StyleSheet.absoluteFillObject,
+  },
+});
 
 interface SuccessfullCheckinViewProps {
   visitedDateTime: string;
@@ -465,7 +497,9 @@ const SuccessfullCheckinView: React.FC<SuccessfullCheckinViewProps> = ({
                   { color: colors['lightTheme'].brandiesBlue },
                 ]}
               >
-                {lat && lng ? `${lat}, ${lng}` : ''}
+                {lat && lng
+                  ? `${Number(lat).toFixed(4)}, ${Number(lat).toFixed(4)}`
+                  : ''}
               </Text>
             </TouchableOpacity>
           </View>

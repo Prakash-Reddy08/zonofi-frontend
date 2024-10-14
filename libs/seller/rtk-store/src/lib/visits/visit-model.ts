@@ -1,3 +1,5 @@
+import { OrderImportSourceEnum } from '../helpers';
+
 export interface VisitResponse {
   id: string;
   createdDate: string;
@@ -17,6 +19,11 @@ export interface VisitResponse {
       postcode: string;
     };
   };
+  activities?: Activities;
+  workspaceId?: string;
+  locationStatus?: string;
+  teamMemberDetails?: TeamMemberDetails;
+  customerDetails?: CustomerDetails;
 }
 
 export interface VisitRequestParams {
@@ -45,4 +52,55 @@ export interface RecordCheckInRequest {
   visitedDateTime: string;
   workspaceId: string;
   teamMemberId?: string;
+}
+export interface VisitCustomerRes {
+  visits: VisitResponse[];
+}
+
+export interface VisitCustomerReq {
+  customerId?: string;
+  teamMemberId?: string;
+  sellerWorkspaceId: string;
+  isSeller: boolean;
+  startDate: string;
+  endDate: string;
+}
+
+export interface TeamMemberDetails {
+  id: string;
+  inviteId: string;
+  workspaceId: string;
+  employeeCode: string;
+  employeeName: string;
+  email: string;
+}
+
+export interface Activities {
+  orders: OrderActivity[];
+  payments: PaymentActivity[];
+}
+export interface PaymentActivity {
+  paymentCollected: number;
+}
+export interface OrderActivity {
+  id: number;
+  orderPlacedAt: string;
+  totalQuantity: number;
+  totalLineItems: number;
+  refOrderNumber: string;
+  totalWithTax: string;
+  importSource: OrderImportSourceEnum;
+  poFileId: string;
+}
+
+interface CustomerDetails {
+  phone: string;
+  name: string;
+  companyName: string;
+  physicalAddress: {
+    address1: string;
+    address2: string;
+  };
+  cityName: string;
+  location: string | null;
 }

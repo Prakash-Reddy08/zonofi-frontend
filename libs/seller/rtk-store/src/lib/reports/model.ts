@@ -669,6 +669,9 @@ export interface SalesLeaderboardReportDownloadRequest {
     column?: string;
     order?: string;
   }[];
+  pageNo: number;
+  pageSize: number;
+  format: string;
   filters: {
     range: number;
   }[];
@@ -790,9 +793,11 @@ export interface ProductReportDownloadRequest {
     column?: string;
     order?: string;
   }[];
-  filters?: {
-    range?: number;
-  }[];
+  filters?: any;
+  format: string;
+  sortDirection: string;
+  pageNo: number;
+  pageSize: number;
 }
 
 export interface ProductPerformanceReportFilterRequest {

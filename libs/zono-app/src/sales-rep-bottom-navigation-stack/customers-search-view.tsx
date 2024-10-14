@@ -18,13 +18,11 @@ import { InviteUserType } from '../types';
 
 interface OrdersSearchViewProps {
   onClose: () => void;
-  onCheckInModalPress: () => void;
   navigationScreen?: string;
 }
 
 export const CustomersSearchView: React.FC<OrdersSearchViewProps> = ({
   onClose,
-  onCheckInModalPress,
   navigationScreen,
 }) => {
   const searchTerm = useAppSelector(getSearchKey);

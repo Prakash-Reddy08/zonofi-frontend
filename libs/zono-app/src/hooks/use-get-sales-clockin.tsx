@@ -93,8 +93,10 @@ export const useGetSalesClockIn = ({ onSuccess, onError }: Params) => {
   return {
     isClockin,
     isClockOut,
+    lastClockin: todayClockinHistory?.lastClockIn,
     clockinTime: todayClockinHistory?.clockIn,
     clockoutTime: todayClockinHistory?.clockOut,
+    totalWorkingHours: todayClockinHistory?.totalWorkingHours,
     salesClockinRes,
     onSalesClockinNout,
     isLoading: salesClockinRes.isLoading,

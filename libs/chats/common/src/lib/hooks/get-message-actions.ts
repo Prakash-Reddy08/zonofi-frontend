@@ -1,4 +1,5 @@
 import {
+  ChatActionType,
   ImageFileExtentions,
   isWeb,
   MessageEnvelope,
@@ -14,6 +15,7 @@ import {
   showToast,
   store,
   updateActionToastData,
+  updateChatActionDrawer,
   updateSelectedMessage,
 } from '@zonofi/seller-rtk-store';
 import { isOwnMessage } from '../functions';
@@ -177,6 +179,19 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
           ImageFileExtentions.includes(x.cntType)
       ),
       onPress: () => onParseFile(fileSource, contentType, onParseFileSuccess),
+    },
+    info: {
+      title: 'Message Info',
+      icon: 'InfoIcon',
+      condition: isOwn,
+      onPress: () =>
+        dispatch(
+          updateChatActionDrawer({
+            open: true,
+            type: ChatActionType.MESSAGE_INFO,
+            msgEnvolope: envelope,
+          })
+        ),
     },
     // edit: {
     //   title: 'Edit',

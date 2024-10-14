@@ -562,7 +562,9 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
       <AppliedSmartFilterView />
       <div className="products-list">
         {productsResponse?.isLoading ? (
-          <TableSkeleton columnCount={5} />
+          <div style={{ flex: 1 }}>
+            <TableSkeleton columnCount={5} />
+          </div>
         ) : _.isEmpty(productsResponse?.data?.products) ||
           _.isUndefined(productsResponse?.data?.products) ? (
           <EmptyView

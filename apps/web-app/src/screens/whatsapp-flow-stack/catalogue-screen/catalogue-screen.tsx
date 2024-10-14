@@ -35,6 +35,7 @@ export const CatalogueScreen: React.FC = () => {
     onClickCategory,
     onDecrement,
     onIncrement,
+    onDelete,
     addToCartAPIResponse,
     editOrderResponse,
     getCampaignDetailsResponse,
@@ -44,6 +45,7 @@ export const CatalogueScreen: React.FC = () => {
     pricelistDetailsAPIResponse,
     buttonText,
     showPrice,
+    moqError
   } = useCatalogueScreen();
 
   return (
@@ -114,7 +116,7 @@ export const CatalogueScreen: React.FC = () => {
           <span style={{ ...theme.fontConfig.semiBold }}>{error?.message}</span>
         </div>
       )}
-      {listData?.length === 0 && (
+      {listData?.length === 0 && !isCatalogueLoading && (
         <div className="catalogue_error_section">
           <span
             style={{
@@ -143,7 +145,9 @@ export const CatalogueScreen: React.FC = () => {
             onDecrement={onDecrement}
             onIncrement={onIncrement}
             onAddToCart={onAddToCart}
+            onDelete={onDelete}
             buttonText={buttonText}
+            moqError={moqError}
           />
         ) : (
           <ProductCatalogueWithoutPrice
@@ -152,7 +156,9 @@ export const CatalogueScreen: React.FC = () => {
             onDecrement={onDecrement}
             onIncrement={onIncrement}
             onAddToCart={onAddToCart}
+            onDelete={onDelete}
             buttonText={buttonText}
+            moqError={moqError}
           />
         )}
         <div ref={lastItemRef} />
