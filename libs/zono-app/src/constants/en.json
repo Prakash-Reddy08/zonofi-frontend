@@ -1017,6 +1017,7 @@
   "CURRENCY_CODE": "Currency Code",
   "BANK_REFERNCE": "Bank Reference",
   "REFERENCE_TRANSACTION_NUMBER": "Reference Transaction Number",
+  "REF_NUMBER":"Ref Number",
   "NARRATION": "Narration",
   "INSTRUMENT_NUMBER": "Instrument Number",
   "INSTRUMENT_DATE": "Instrument Date",
