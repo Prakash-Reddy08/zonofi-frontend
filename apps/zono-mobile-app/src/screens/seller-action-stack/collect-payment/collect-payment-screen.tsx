@@ -12,6 +12,7 @@ import {
   ParsedDataView,
   EditPaymentDataModal,
   useCollectPaymentDetails,
+  CollectPaymentModal,
 } from '@zonofi/zono-app';
 import { isNull } from 'lodash';
 import { SellerActionStackNavProps } from '../../../navigation';
@@ -38,6 +39,8 @@ export const CollectPaymentScreen: FC<
     setUploadedFiles,
     channelName,
     createPaymentTransactionLoading,
+    collectPaymentModalRef,
+    handleUploadPic,
   } = useCollectPaymentDetails(fileSource, contentType);
 
   const documentActions = [
@@ -60,8 +63,16 @@ export const CollectPaymentScreen: FC<
       ),
       label: Strings.REPHRASE_IMAGE,
       onPress: parseImage,
-      style: [globalStyles.mL4],
+      style: [globalStyles.mL4, globalStyles.mB20],
       textStyle: [globalStyles.mL6],
+      disable: isLoading,
+    },
+    {
+      icon: <SVGS.FirmEdit />,
+      label: Strings.UPLOAD_IMAGE,
+      onPress: () => collectPaymentModalRef?.current?.present(),
+      style: [],
+      textStyle: [globalStyles.mL2],
       disable: isLoading,
     },
   ];
@@ -116,6 +127,11 @@ export const CollectPaymentScreen: FC<
           isLoading={createPaymentTransactionLoading}
         />
       </View>
+      <CollectPaymentModal
+        ref={collectPaymentModalRef}
+        onClose={() => collectPaymentModalRef.current?.close()}
+        onUploadPic={handleUploadPic}
+      />
       <EditPaymentDataModal
         ref={editPaymentDataModalRef}
         onLeftTextPress={backdropPress}

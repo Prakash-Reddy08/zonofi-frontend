@@ -19,18 +19,13 @@ import {
 import { getPresignedUrl, usePublishMessage } from '@zonofi/chats-common';
 import { v4 as uuidv4 } from 'uuid';
 import moment from 'moment';
-import {
-  Encoding,
-  InputKeyboardType,
-  Strings,
-  UploadFileToBotApi,
-  ZONOAPPROUTES,
-  formatToIndianCurrency,
-} from '@zonofi/zono-app';
 import { useNavigation } from '@react-navigation/native';
 import { isEmpty, isNull } from 'lodash';
 import { MessagePayload, MessageType, UploadToS3 } from '@zonofi/common';
 import ReactNativeBlobUtil from 'react-native-blob-util';
+import { Encoding, Strings } from '../../constants';
+import { UploadFileToBotApi, formatToIndianCurrency } from '../../helpers';
+import { InputKeyboardType } from '../../types';
 
 const paymentModeList = [
   { id: 1, name: Strings.CASH, type: 'CASH' },
@@ -98,8 +93,10 @@ export const useCollectPaymentDetails = (
 
   // References
   const editPaymentDataModalRef = useRef<BottomSheetModal>(null);
+  const collectPaymentModalRef = useRef<BottomSheetModal>(null);
 
   // States
+  const [mediafile, setMediafile] = useState({ fileSource, contentType });
   const [selectedPaymentMode, setSelectedPaymentMode] = useState<string>('');
   const [uploadedFiles, setUploadedFiles] = useState<any | null>(null);
   const [parsedData, setParsedData] = useState<PaymentEditableData[]>([]);
@@ -134,7 +131,7 @@ export const useCollectPaymentDetails = (
 
   useEffect(() => {
     parseImage();
-  }, [fileSource, contentType]);
+  }, [mediafile]);
 
   useEffect(() => {
     if (
@@ -164,15 +161,15 @@ export const useCollectPaymentDetails = (
   }, [createPaymentTransactionResponse]);
 
   const parseImage = async () => {
-    if (fileSource && contentType) {
+    if (mediafile) {
       setIsLoading(true);
       setUploadedFiles({
-        path: fileSource,
-        type: contentType,
+        path: mediafile.fileSource,
+        type: mediafile.contentType,
       });
       const file = {
-        fileSource,
-        contentType,
+        fileSource: mediafile.fileSource,
+        contentType: mediafile.contentType,
       };
       const activity = {
         type: 'upload',
@@ -185,6 +182,7 @@ export const useCollectPaymentDetails = (
         isParse: true,
       };
 
+      console.log('activity------------>', activity);
       await UploadFileToBotApi(
         sellerWorkspaceId || workspaceId,
         file,
@@ -576,6 +574,11 @@ export const useCollectPaymentDetails = (
     editPaymentDataModalRef.current?.close();
   };
 
+  const handleUploadPic = (media: { path: string; mime: string }) => {
+    setMediafile({ fileSource: media.path, contentType: media.mime });
+    collectPaymentModalRef.current?.close();
+  };
+
   return {
     channelName,
     editPaymentDataModalRef,
@@ -592,5 +595,7 @@ export const useCollectPaymentDetails = (
     paymentModeList,
     setUploadedFiles,
     createPaymentTransactionLoading: creatPaymentLoader,
+    collectPaymentModalRef,
+    handleUploadPic,
   };
 };

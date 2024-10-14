@@ -218,6 +218,18 @@ export const ConversationModalGroup = forwardRef(
       },
     };
 
+    const handleUploadPic = (media: { path: string; mime: string }) => {
+      //   //@ts-ignore
+      navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+        screen: ZONOAPPROUTES.COLLECT_PAYMENT_SCREEN,
+        params: {
+          fileSource: media?.path,
+          contentType: media?.mime,
+        },
+      });
+      collectPaymentModalRef.current?.close();
+    };
+
     return (
       <React.Fragment>
         <WarningModal
@@ -288,6 +300,7 @@ export const ConversationModalGroup = forwardRef(
         <CollectPaymentModal
           ref={collectPaymentModalRef}
           onClose={() => collectPaymentModalRef.current?.close()}
+          onUploadPic={handleUploadPic}
         />
       </React.Fragment>
     );
