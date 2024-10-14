@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   ErrorVariants,
@@ -16,17 +16,14 @@ import {
   useAppSelector,
   useCreatePaymentTransactionMutation,
 } from '@zonofi/seller-rtk-store';
-import {
-  getPresignedUrl,
-  useParseFile,
-  usePublishMessage,
-} from '@zonofi/chats-common';
+import { getPresignedUrl, usePublishMessage } from '@zonofi/chats-common';
 import { v4 as uuidv4 } from 'uuid';
 import moment from 'moment';
 import {
   Encoding,
   InputKeyboardType,
   Strings,
+  UploadFileToBotApi,
   ZONOAPPROUTES,
   formatToIndianCurrency,
 } from '@zonofi/zono-app';
@@ -108,8 +105,7 @@ export const useCollectPaymentDetails = (
 
   // Workspace and hooks
   const workspaceId = getWorkspaceId(store.getState());
-  const { onParseFile } = useParseFile(workspaceId);
-  const { publishBotMessage, publishMessage } = usePublishMessage();
+  const { publishMessage } = usePublishMessage();
 
   // Original mode from the store
   const originalMode = useAppSelector(getOriginalMode) ?? '';
@@ -162,14 +158,35 @@ export const useCollectPaymentDetails = (
     }
   }, [createPaymentTransactionResponse]);
 
-  const parseImage = () => {
+  const parseImage = async () => {
     if (fileSource && contentType) {
       setIsLoading(true);
-      onParseFile(fileSource, contentType, onParseFileSuccess, onError);
       setUploadedFiles({
         path: fileSource,
         type: contentType,
       });
+      const file = {
+        fileSource,
+        contentType,
+      };
+      const activity = {
+        type: 'upload',
+        intent: 'payment',
+        conversation: { id: uuidv4() },
+        channelId: channelId,
+        inviteId: customerId,
+        workspaceId: workspaceId,
+        sellerInviteId: inviteId,
+        isParse: true,
+      };
+
+      await UploadFileToBotApi(
+        sellerWorkspaceId || workspaceId,
+        file,
+        activity,
+        onSuccess,
+        onError
+      );
     }
   };
 
@@ -200,32 +217,6 @@ export const useCollectPaymentDetails = (
       })
     );
   };
-
-  const onParseFileSuccess = useCallback(
-    (parsedText: string) => {
-      const activity = {
-        type: 'upload',
-        intent: 'payment',
-        conversation: { id: uuidv4() },
-        channelId: channelId,
-        inviteId: customerId,
-        workspaceId: workspaceId,
-        text: parsedText,
-        sellerInviteId: inviteId,
-        isParse: true,
-      };
-      publishBotMessage(workspaceId, activity, onSuccess, onError);
-    },
-    [
-      channelId,
-      customerId,
-      onError,
-      onSuccess,
-      publishBotMessage,
-      inviteId,
-      workspaceId,
-    ]
-  );
 
   useEffect(() => {
     const modeSpecificDetails = getModeSpecificDetails(selectedPaymentMode);
