@@ -8,6 +8,7 @@ import {
   TexWithTruncate,
   Theme,
   colors,
+  PRINCIPAL_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import { ColumnConfig } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
@@ -15,6 +16,8 @@ import moment from 'moment';
 import { isNaN } from 'lodash';
 import { InvoiceStatusTags, PaymentStatusTags } from '@zonofi/commerce-common';
 import _ from 'lodash';
+import { useNavigate } from 'react-router-dom';
+import { ReportType } from '../../model';
 
 interface ReportListProps {
   reportsData: any[];
@@ -25,6 +28,7 @@ interface ReportListProps {
   fetchTeamMember?: (teamMemberId: string) => void;
   setOpenTeamDetailsDrawer?: (val: boolean) => void;
   startRecord: number;
+  reportType?: ReportType;
 }
 
 export const getReportTag = (tag: string, theme: Theme) => {
@@ -63,8 +67,10 @@ export const ReportList: React.FC<ReportListProps> = ({
   fetchTeamMember,
   setOpenTeamDetailsDrawer,
   startRecord,
+  reportType,
 }) => {
   const { theme } = useContext(ThemeContext);
+  const navigate = useNavigate();
   const columns = useReactTableCell(
     columnConfig,
     setSortBy,
@@ -78,11 +84,18 @@ export const ReportList: React.FC<ReportListProps> = ({
     return data?.map((item, index) => ({
       sNo: item?.isFooter ? '' : startRecord + index,
       customerName:
-        typeof item?.customerfirmname === 'string' ||
-        typeof item?.companyName === 'string' ||
-        typeof item?.customername === 'string' ||
-        typeof item?.customerName === 'string' ? (
+        (typeof item?.customerfirmname === 'string' ||
+          typeof item?.companyName === 'string' ||
+          typeof item?.customername === 'string' ||
+          typeof item?.customerName === 'string') &&
+        reportType === ReportType.CUSTOMER_PERFORMANCE_REPORT ? (
           <TexWithTruncate
+            textWithHyperLink={true}
+            onClickAction={() => {
+              navigate(
+                `${PRINCIPAL_COMMERCE_APP_ROUTES?.ORDER_REPORTS}?customer=${item?.customerId}`
+              );
+            }}
             title={
               item?.customerfirmname ||
               item?.companyName ||
