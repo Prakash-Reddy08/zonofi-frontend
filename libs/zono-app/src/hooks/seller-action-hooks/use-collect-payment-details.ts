@@ -28,7 +28,7 @@ import {
   formatToIndianCurrency,
 } from '@zonofi/zono-app';
 import { useNavigation } from '@react-navigation/native';
-import { isEmpty, isNull, isUndefined } from 'lodash';
+import { isEmpty, isNull } from 'lodash';
 import { MessagePayload, MessageType, UploadToS3 } from '@zonofi/common';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 
@@ -52,6 +52,11 @@ const getValueOrEmptyDate = (dateValue: string | undefined) => {
   return dateValue && dateValue.trim() !== ''
     ? moment(dateValue).format('DD/MM/YYYY')
     : 'N.A.';
+};
+
+const getPaymentModeName = (type: string | undefined): string => {
+  const mode = paymentModeList.find((item) => item.type === type);
+  return mode ? mode.name : 'N.A.';
 };
 
 const defaultParsedPaymentDetails: ParsedPaymentDetails = {
@@ -192,15 +197,19 @@ export const useCollectPaymentDetails = (
 
   const onSuccess = (res: any) => {
     setIsLoading(false);
-    if (isEmpty(res) || isUndefined(res) || isNull(res)) {
-      setParsedPaymentDetails(defaultParsedPaymentDetails);
-    } else {
-      setParsedPaymentDetails(res);
-      setSelectedPaymentMode(res?.paymentMode);
+    const isInvalidResponse = !res || isEmpty(res) || isNull(res);
+    setParsedPaymentDetails(
+      isInvalidResponse ? defaultParsedPaymentDetails : res
+    );
+
+    if (!isInvalidResponse) {
+      const { paymentMode = '', paymentType = '' } = res;
+
+      setSelectedPaymentMode(paymentMode);
       dispatch(
         updateExtraData({
-          originalMode: res?.paymentMode ?? '',
-          paymentType: res?.paymentType ?? '',
+          originalMode: paymentMode,
+          paymentType,
         })
       );
     }
@@ -231,7 +240,7 @@ export const useCollectPaymentDetails = (
   const commonPaymentDetails = [
     {
       label: Strings.PAYMENT_MODE,
-      value: getValueOrNA(String(parsedPaymentDetails?.paymentMode)),
+      value: getPaymentModeName(parsedPaymentDetails?.paymentMode),
     },
     {
       label: Strings.PAYMENT_DATE,
@@ -555,7 +564,15 @@ export const useCollectPaymentDetails = (
   };
 
   const handleSave = (data: PaymentEditableData[]) => {
-    setParsedData(data);
+    const updatedData = data.map((item) => {
+      if (item.label === Strings.PAYMENT_MODE) {
+        const paymentModeName = getPaymentModeName(item.value);
+        return { ...item, value: paymentModeName };
+      }
+      return item;
+    });
+
+    setParsedData(updatedData);
     editPaymentDataModalRef.current?.close();
   };
 
