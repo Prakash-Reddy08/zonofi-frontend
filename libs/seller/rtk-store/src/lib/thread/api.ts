@@ -13,6 +13,8 @@ import {
   IssueStatus,
   GetThreadFiltersRequest,
   GetThreadFiltersResponse,
+  ApplyThreadsFilterRequest,
+  ApplyThreadsFilterResponse,
 } from './model';
 import {
   updateCurrentChannel,
@@ -190,6 +192,20 @@ export const threadApi = Api.injectEndpoints({
         };
       },
     }),
+
+    applyThreadsFilter: builder.mutation<
+      ApplyThreadsFilterResponse[],
+      ApplyThreadsFilterRequest
+    >({
+      query(arg) {
+        return {
+          url: `hub/communication-v2/api/threads/list/${arg?.workspaceId}`,
+          method: 'POST',
+          body: arg?.body,
+          params: arg?.params,
+        };
+      },
+    }),
   }),
 });
 
@@ -201,4 +217,5 @@ export const {
   useCreateThreadMutation,
   useFilterCustomerThreadMutation,
   useGetThreadFiltersMutation,
+  useApplyThreadsFilterMutation,
 } = threadApi;
