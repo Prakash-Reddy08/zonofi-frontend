@@ -174,6 +174,7 @@ export interface PaymentsRequest {
   includeSettlement?: boolean;
   inviteIds?: string;
   searchKey?: string;
+  isCsv?: boolean;
 }
 export interface PaymentsResponse {
   payments: PaymentList[];

@@ -88,6 +88,9 @@ export const paymentApi = Api.injectEndpoints({
         return {
           url: `invoiceservice/payments?${queryParams}`,
           method: 'GET',
+          ...(params?.isCsv
+            ? { responseHandler: (response) => response.text() }
+            : {}),
         };
       },
     }),

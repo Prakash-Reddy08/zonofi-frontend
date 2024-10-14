@@ -446,19 +446,26 @@ export const reportsApi = Api.injectEndpoints({
               ''
             )?.filter((x: any) => x.value);
 
-            // const tags = [
-            //   {
-            //     id: '12am to 1pm',
-            //     name: 'Morning',
-            //   },
-            //   {
-            //     id: '1pm to 12am',
-            //     name: 'Evening',
-            //   },
-            // ];
-            // const tagsItems = mapDataToInputItems(tags, 'id', 'name')?.filter(
-            //   (x: any) => x.value
-            // );
+            const salesManInputItems = mapDataToInputItemsFromAppliedFilter(
+              response?.data?.salesmen,
+              'salesmenId',
+              'salesTeamMemberName',
+              ''
+            )?.filter((x: any) => x.value);
+
+            const tags = [
+              {
+                id: '12am to 1pm',
+                name: 'Morning',
+              },
+              {
+                id: '1pm to 12am',
+                name: 'Evening',
+              },
+            ];
+            const tagsItems = mapDataToInputItems(tags, 'id', 'name')?.filter(
+              (x: any) => x.value
+            );
 
             dispatch(
               updateSiftByScreen({
@@ -466,7 +473,8 @@ export const reportsApi = Api.injectEndpoints({
                 filters: {
                   customer: customerInputItems,
                   cfa: fulfillmentsInputItems,
-                  // tags: tagsItems,
+                  salesmen: salesManInputItems,
+                  tags: tagsItems,
                 },
               })
             );
@@ -780,10 +788,10 @@ export const reportsApi = Api.injectEndpoints({
       onQueryStarted(request, { dispatch, queryFulfilled }) {
         if (request?.filterScreen as SiftScreenEnum) {
           queryFulfilled?.then((response) => {
-            const customerInputItems = response?.data?.customer?.map((val) => {
+            const customerInputItems = response?.data?.customer?.map((item) => {
               return {
-                id: val,
-                value: val,
+                id: item?.customerId,
+                value: item?.customerName,
                 selected: false,
               };
             });
