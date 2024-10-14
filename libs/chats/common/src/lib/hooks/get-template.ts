@@ -777,6 +777,8 @@ const getTemplateKey = (status: string): TemplateKeys => {
       return 'payment_request_with_invoices';
     case 'requestwithoutinvoice':
       return 'payment_request_with_amount';
+    case 'snt':
+      return 'payment_received';
     case MessageType.INVOICE_LIST.toLowerCase():
       return 'invoice_list';
     case MessageType.CAMPAIGN.toLowerCase():
@@ -786,8 +788,6 @@ const getTemplateKey = (status: string): TemplateKeys => {
     case MessageType.FORWARD.toLowerCase():
     case MessageType.ISSUE.toLowerCase():
       return 'media';
-    case 'paymentreceived':
-      return 'payment_received';
     default:
       return 'unknown';
   }
@@ -940,20 +940,18 @@ export const useGetTemplateFromData = (
     return [];
   };
 
-  let msgType = !isUndefined(msgData)
-    ? msgData?.isModified
+  const msgType = !isUndefined(msgData)
+    ? msgData.isModified && msgData.status?.toLowerCase()?.includes('submitted')
       ? 'Modified'
-      : msgData?.status === 'sendPaymentRequest'
-      ? isArray(msgData?.invoice)
+      : msgData.status === 'sendPaymentRequest'
+      ? isArray(msgData.invoice)
         ? 'requestWithInvoice'
         : 'requestWithoutInvoice'
       : [MessageType.PAYMENT, MessageType.ORDER].includes(type)
-      ? msgData?.status
-      : type
+      ? msgData.status?.toLowerCase()
+      : type?.toLowerCase()
     : undefined;
-  if (type === MessageType.PAYMENT && msgData?.status === 'SNT') {
-    msgType = 'paymentReceived';
-  }
+
   const templateName = msgType ? getTemplateKey(msgType) : undefined;
 
   if (type === MessageType.CHANNEL_UPDATE) {

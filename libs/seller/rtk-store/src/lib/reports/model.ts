@@ -983,7 +983,7 @@ export interface PaymentReportFilterRequest {
 }
 
 export interface PaymentReportFilterResponse {
-  customer: string[];
+  customer: { customerId: string; customerName: string }[];
   paymentStatus: string[];
   orderNumber: string[];
 }
@@ -1015,6 +1015,10 @@ export interface OrderDetailsReportFilterResponse {
   customers: {
     inviteId: string;
     customerName: string;
+  }[];
+  salesmen: {
+    salesmenId: string;
+    salesTeamMemberName: string;
   }[];
 }
 
