@@ -208,12 +208,7 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
             Number(a.latestMessageTimeToken || '0')
         )
         .map((tab, index) => (
-          <ThreadsTab
-            key={tab.id}
-            tab={tab}
-            index={index}
-            orderTags={orderTags}
-          />
+          <ThreadsTab key={tab.id} tab={tab} />
         ))}
     </List>
   );

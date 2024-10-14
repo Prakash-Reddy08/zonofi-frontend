@@ -39,4 +39,5 @@ export const paymentSchema = z.object({
   paymentTransactionId: z.string().optional(),
   whatsappToken: z.string().optional(),
   fileUrl: z.string().optional(),
+  userType: z.string().optional(),
 });
