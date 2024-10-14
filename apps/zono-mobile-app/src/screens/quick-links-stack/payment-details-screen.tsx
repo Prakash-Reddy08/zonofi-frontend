@@ -14,6 +14,7 @@ import {
 import { camelCase, startCase } from 'lodash';
 import {
   getSelectedPrincipalAccount,
+  getUserData,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 
@@ -21,6 +22,7 @@ export const PaymentDetailsScreen: React.FC<
   QuickLinksStackNavProps<'PaymentDetailsScreen'>
 > = ({ navigation, route }) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const userData = useAppSelector(getUserData);
   const { response } = useGetPaymentDetails({
     paymentId: route.params?.id,
   });
@@ -33,16 +35,21 @@ export const PaymentDetailsScreen: React.FC<
     >
       <TopHeader
         headerText={startCase(camelCase(Strings.PAYMENT_DETAILS))}
-        subHeaderText={selectedPrincipal?.spaceName ?? '-'}
+        subHeaderText={
+          selectedPrincipal?.spaceName || userData?.firstName || '-'
+        }
         onGoBack={() => {
           navigation?.canGoBack() && navigation?.goBack();
         }}
       />
       <View style={[globalStyles.p16]}>
-        {response.isFetching || response.isLoading ? (
+        {response.isUninitialized ||
+        response.isFetching ||
+        response.isLoading ? (
           <ListShimmerLoader
-            height={ACTUAL_HEIGHT * 0.08}
-            width={ACTUAL_WIDTH * 0.9}
+            height={ACTUAL_HEIGHT * 0.26}
+            width={ACTUAL_WIDTH * 0.84}
+            listItemCount={1}
           />
         ) : (
           <PaymentCard

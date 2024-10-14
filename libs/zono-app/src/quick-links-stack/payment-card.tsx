@@ -24,12 +24,12 @@ export const PaymentCard: React.FC<Props> = ({
   isDetail = false,
   containerStyle,
 }) => {
-  const paymentStatusObj = getPaymentStatus(item.status);
+  const paymentStatusObj = getPaymentStatus(item?.status);
 
   return (
     <ThreeVerticalSectionsCard
       containerStyles={[globalStyles.gap20, globalStyles.mH16, containerStyle]}
-      onPress={() => onPress(item.paymentRefCode)}
+      onPress={() => onPress(item?.id)}
       firstSection={
         <View style={globalStyles.flexRowAlCenterJcSpaceBetn}>
           <View style={[globalStyles.flexRow, globalStyles.gap12]}>
@@ -44,7 +44,7 @@ export const PaymentCard: React.FC<Props> = ({
                   },
                 ]}
               >
-                {item.paymentRefCode}
+                {item?.paymentRefCode}
               </Text>
               {!!item?.customerName && (
                 <Text
@@ -90,34 +90,35 @@ export const PaymentCard: React.FC<Props> = ({
               backgroundColor: colors['lightTheme'].background,
             }}
           />
-          <View
-            style={[
-              globalStyles.flexRowAlCenterJcSpaceBetn,
-              globalStyles.flexWrap,
-            ]}
-          >
-            <HeaderWithSub
-              header={Strings.PAYMENT_DATE}
-              sub={
-                item?.paymentDate
-                  ? moment(item.paymentDate).format('MMMM DD, YYYY')
-                  : 'N/A'
-              }
-            />
-            <HeaderWithSub
-              header={Strings.TYPE_OF_X.replace('X', 'Payment')}
-              sub={item?.paymentType || 'N/A'}
-            />
-            <HeaderWithSub
-              header={Strings.AMOUNT_PAID}
-              sub={
-                item?.amountPaid
-                  ? getCalculatedAmount(item?.amountPaid?.toString())
-                  : 'N/A'
-              }
-            />
+            <View
+              style={[
+                globalStyles.flexRowAlCenterJcSpaceBetn,
+                globalStyles.flexWrap,
+              ]}
+            >
+              <HeaderWithSub
+                header={Strings.PAYMENT_DATE}
+                sub={
+                  item?.paymentDate
+                    ? moment(item.paymentDate).format('MMMM DD, YYYY')
+                    : 'N/A'
+                }
+              />
+              <HeaderWithSub
+                header={Strings.TYPE_OF_X.replace('X', 'Payment')}
+                sub={item?.paymentType || 'N/A'}
+              />
+              <HeaderWithSub
+                header={Strings.AMOUNT_PAID}
+                sub={
+                  item?.amountPaid
+                    ? getCalculatedAmount(item?.amountPaid?.toString())
+                    : 'N/A'
+                }
+              />
+            </View>
             {isDetail && (
-              <>
+              <View style={globalStyles.flexRowAlCenterJcSpaceBetn}>
                 <HeaderWithSub
                   header={Strings.REF_NUMBER}
                   sub={item?.paymentRefCode || 'N/A'}
@@ -130,9 +131,8 @@ export const PaymentCard: React.FC<Props> = ({
                       : 'N/A'
                   }
                 />
-              </>
+              </View>
             )}
-          </View>
         </>
       }
     />

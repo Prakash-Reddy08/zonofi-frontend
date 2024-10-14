@@ -18,6 +18,7 @@ import {
   PaymentScreen,
   AttendanceScreen,
   CustomerCheckinListScreen,
+  PaymentDetailsScreen,
 } from '../screens';
 import { Header, Strings, TopHeader, ZONOAPPROUTES } from '@zonofi/zono-app';
 
@@ -134,9 +135,14 @@ export const QuickLinksStack: React.FC<QuickLinkStackProps> = () => {
         component={AttendanceScreen}
         options={{ headerShown: false }}
       />
-       <Stack.Screen
+      <Stack.Screen
         name={ZONOAPPROUTES.CUSTOMER_CHECKIN_LIST_SCREEN}
         component={CustomerCheckinListScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.PAYMNET_DETAILS_SCREEN}
+        component={PaymentDetailsScreen}
         options={{ headerShown: false }}
       />
     </Stack.Navigator>
