@@ -281,7 +281,14 @@ export const ReportList: React.FC<ReportListProps> = ({
       bankTransactionID: item?.bankTransactionId ?? '-',
       paymentMode: item?.paymentMode ?? '-',
       transactionType: item?.transactionType ?? '-',
-      transactionValue: item?.transactionValue ?? '-',
+      transactionValue:
+      typeof item?.transactionValue === 'string' || typeof item?.transactionValue === 'number'
+        ? getFormattedAmount(
+            (!isNaN(Number(item?.transactionValue))
+              ? Number(item?.transactionValue)
+              : 0) / 100
+          )
+        : item?.transactionValue ?? '-',    
       paymentStatus:
         typeof item?.status === 'string' ? (
           <PaymentStatusTags paymentStatus={item?.status} />
