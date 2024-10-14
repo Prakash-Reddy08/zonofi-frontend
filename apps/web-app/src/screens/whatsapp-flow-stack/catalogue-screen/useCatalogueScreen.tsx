@@ -213,14 +213,14 @@ export const useCatalogueScreen = () => {
 
   const showPrice = useMemo(() => {
     if (listData?.length !== 0) {
-      if (isNull(listData?.[0]?.pts)) {
+      if (isNull(listData?.[0]?.pts) || listData?.[0]?.pts === 0) {
         return false;
       }
     }
     if (isPriceList) {
       return true;
     }
-    return false;
+    return true;
   }, [listData, isPriceList]);
 
   useEffect(() => {

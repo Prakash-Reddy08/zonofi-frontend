@@ -15,6 +15,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
+  PRINCIPAL_COMMERCE_APP_ROUTES,
   SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
@@ -35,9 +36,10 @@ import {
 import React, { useContext } from 'react';
 import './customer-performance-report-screen.scss';
 import { useCustomerPerformanceReport } from './hooks/useCustomerPerformanceReport';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 export const CustomerPerformanceReportScreen: React.FC = () => {
+  const navigate = useNavigate();
   const { theme } = useContext(ThemeContext);
   const {
     lastUpdatedAt,
@@ -70,8 +72,35 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
     reportData,
     tableData,
     getReportSearchResults,
+    footerData,
   } = useCustomerPerformanceReport();
 
+  console.log(reportData, 'debugging report data');
+  const newReportsData = reportData?.reportsData?.map((item) => {
+    return {
+      ...item,
+      customerName: (
+        <a
+          onClick={() => {
+            navigate(PRINCIPAL_COMMERCE_APP_ROUTES.ORDER_REPORTS);
+          }}
+        >
+          {' '}
+          {item?.customerName}
+        </a>
+      ),
+    };
+  });
+
+  const updatedReportData = {
+    reportsData: newReportsData,
+    searchData: reportData?.reportSearchData,
+    reportEnterData: reportData?.reportEnterData,
+  };
+
+  const newTableData =
+    tableData?.length > 0 ? [...newReportsData, footerData] : [];
+  console.log(newTableData, 'debugging new table data');
 
   return (
     <ReportsBaseLayout>
@@ -160,12 +189,13 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
             <EmptyReportScreen />
           ) : (
             <ReportList
-              reportsData={tableData ?? []}
+              reportsData={newTableData ?? []}
               setSortBy={setSortBy}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
               columnConfig={reportColumnConfig}
               startRecord={pagination?.startRecord}
+              reportType={ReportType.CUSTOMER_PERFORMANCE_REPORT}
             />
           )}
         </div>

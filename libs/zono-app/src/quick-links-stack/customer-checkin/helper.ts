@@ -21,8 +21,9 @@ export const getSortedActivities = (item: VisitResponse) => {
   const modifiedActivities = [
     {
       type: VisitActivity.CHECK_IN,
-      date: item.visitedDateTime,
-      visitedDateTime: item.visitedDateTime,
+      date: item?.visitedDateTime,
+      visitedDateTime: item?.visitedDateTime,
+      locationStatus: item?.locationStatus,
       location: {
         lat: item?.lat,
         lng: item?.lng,

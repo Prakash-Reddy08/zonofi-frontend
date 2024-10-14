@@ -222,6 +222,8 @@ export interface ChannelDetails {
   hasLatestDispatch?: boolean;
   dispatchAction?: string;
   threadTags?: ThreadTagListItem[];
+  marketingMessageLimitExhausted?: boolean;
+  optedOut?: boolean;
 }
 
 export interface ThreadTagListItem {

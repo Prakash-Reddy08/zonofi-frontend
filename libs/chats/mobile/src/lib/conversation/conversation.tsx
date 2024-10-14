@@ -14,6 +14,7 @@ import { Text } from '../text';
 import { colors } from '@zonofi/common';
 import { isUndefined } from 'lodash';
 import { IssueStatus } from '@zonofi/seller-rtk-store';
+import { MessageNotSent, CustomerOptedOut } from '../extra-chat-info';
 
 interface ConversationMobileProps extends ConversationProps {
   issueThreadId?: string;
@@ -30,7 +31,8 @@ export const Conversation: React.FC<ConversationMobileProps> = ({
   headerRightSection = [],
 }) => {
   // hook
-  const { hideInput, isApp } = useGetCurrentChannelData();
+  const { hideInput, isApp, marketingMessageLimitExhausted, optedOut } =
+    useGetCurrentChannelData();
   const {
     channelDetails,
     onUpdateThread,
@@ -93,6 +95,8 @@ export const Conversation: React.FC<ConversationMobileProps> = ({
           navigateToIssueThread={navigateToIssueThread}
           channelId={issueThreadId}
         />
+        {marketingMessageLimitExhausted && <MessageNotSent />}
+        {optedOut && <CustomerOptedOut />}
         <MessageInput
           hidden={isIssueThread ? !isThreadActive : hideInput}
           channelId={issueThreadId}
