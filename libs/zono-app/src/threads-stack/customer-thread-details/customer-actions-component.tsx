@@ -11,7 +11,9 @@ import { useChannelDetails } from '../useChannelDetails';
 
 export const CustomerActionsComponent: React.FC = () => {
   const navigation = useNavigation();
-  const isDistributor = useGetLoggedInUserType() === 'distributor';
+  const loggedInUser = useGetLoggedInUserType();
+  const isSellerOrSales =
+    loggedInUser === 'sales' || loggedInUser === 'principal';
   const { channel, selectedPrincipalAccount } = useChannelDetails();
 
   const { sellerWorkspaceId: sId, customerId, companyName } = channel || {};
@@ -95,7 +97,7 @@ export const CustomerActionsComponent: React.FC = () => {
       onPress: onLedgerPress,
       showRightIcon: true,
     },
-    ...(!isDistributor
+    ...(isSellerOrSales
       ? [
           {
             leftIcon: <SVGS.CustomerCheckin />,

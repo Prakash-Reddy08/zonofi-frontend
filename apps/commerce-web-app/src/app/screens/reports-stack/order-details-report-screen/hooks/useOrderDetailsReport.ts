@@ -46,6 +46,8 @@ export const useOrderDetailsReport = () => {
     const customer = appliedSiftFilters?.customer;
     const cfa = appliedSiftFilters?.cfa;
     const tags = appliedSiftFilters?.tags;
+    const salesmen = appliedSiftFilters?.salesmen;
+
     const payload = {
       startDate: moment(startDate).format('YYYY-MM-DD').toString(),
       endDate: moment(endDate).format('YYYY-MM-DD').toString(),
@@ -56,6 +58,7 @@ export const useOrderDetailsReport = () => {
       pageSize: pageSize,
       pageNo: pageNo,
       inviteIds: customer,
+      salesmenIds: salesmen,
       cfaIds: cfa,
       tags: tags,
       orderBy: [
@@ -81,7 +84,6 @@ export const useOrderDetailsReport = () => {
     pageSize,
     onSelectPage,
     setPageNo,
-
     sortBy,
     setSortBy,
     sortDirection,

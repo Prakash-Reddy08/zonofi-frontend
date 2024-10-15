@@ -1,6 +1,7 @@
 import React, { useContext, useState } from 'react';
 import './accordian.scss';
 import { ThemeContext } from '@zonofi/shared';
+import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 
 interface ThreadFilterAccordianProps {
   title: string;
@@ -25,7 +26,11 @@ export const ThreadFilterAccordian: React.FC<ThreadFilterAccordianProps> = ({
         >
           {title}
         </span>
-        <img />
+        <COMMS_SVGS.GreyArrowRight
+          className={`threads-filter-accordian-arrow ${
+            showAccordian ? ' threads-filter-accordian-arrow-show' : ''
+          }`}
+        />
       </div>
       {showAccordian && (
         <div className="threads-filter-accordian-list">{body}</div>

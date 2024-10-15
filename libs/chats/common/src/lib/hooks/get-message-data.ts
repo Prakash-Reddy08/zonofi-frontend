@@ -13,6 +13,7 @@ import {
   MessageEnvelope,
   MessageType,
   OrderMessage,
+  PaymentMessage,
   displayDateTime,
   hash,
   theme,
@@ -143,8 +144,16 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
 
   let tag = '';
 
-  if ((data as OrderMessage)?.userType === 'Sales') {
+  if (
+    type === MessageType.ORDER &&
+    (data as OrderMessage)?.userType === 'Sales'
+  ) {
     tag = `Order Created By ${userName} - Sales Rep`;
+  } else if (
+    type === MessageType.PAYMENT &&
+    (data as PaymentMessage)?.userType === 'Sales'
+  ) {
+    tag = `Payment Collected By ${userName} - Sales Rep`;
   }
 
   const onButtonPress = (type: string) => {

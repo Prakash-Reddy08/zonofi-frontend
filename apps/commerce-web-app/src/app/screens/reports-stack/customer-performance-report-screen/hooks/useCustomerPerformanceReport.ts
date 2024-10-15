@@ -384,5 +384,6 @@ export const useCustomerPerformanceReport = () => {
     summaryData,
     isSearchShow,
     getReportSearchResults,
+    footerData,
   };
 };

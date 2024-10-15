@@ -27,6 +27,7 @@ import {
   ChannelDetails,
   getCustomerThreads,
   getGroupThreads,
+  ThreadsAppliedFitlers,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -46,12 +47,16 @@ interface ThreadsSidePanelHeaderProps {
   setSelectedIds: React.Dispatch<React.SetStateAction<string[]>>;
   selectedIds: string[];
   orderTags: OrderAction[];
+  onApplyFilter: (appliedFilters: ThreadsAppliedFitlers) => any;
+  applyingFilter: boolean;
 }
 
 export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
   selectedIds,
   setSelectedIds,
   orderTags,
+  onApplyFilter,
+  applyingFilter,
 }) => {
   const { theme } = useContext(ThemeContext);
   const [openModal, setOpenModal] = useState(false);
@@ -352,7 +357,10 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
           //     setSelectedTab,
           //   }}
           // />
-          <ThreadsFilter />
+          <ThreadsFilter
+            onApplyFilter={onApplyFilter}
+            applyingFilter={applyingFilter}
+          />
         )}
 
         {loggedInUserType !== 'distributor' ? (

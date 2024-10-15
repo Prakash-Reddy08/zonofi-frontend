@@ -8,6 +8,7 @@ import {
   TexWithTruncate,
   Theme,
   colors,
+  PRINCIPAL_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import { ColumnConfig } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
@@ -15,6 +16,8 @@ import moment from 'moment';
 import { isNaN } from 'lodash';
 import { InvoiceStatusTags, PaymentStatusTags } from '@zonofi/commerce-common';
 import _ from 'lodash';
+import { useNavigate } from 'react-router-dom';
+import { ReportType } from '../../model';
 
 interface ReportListProps {
   reportsData: any[];
@@ -25,6 +28,7 @@ interface ReportListProps {
   fetchTeamMember?: (teamMemberId: string) => void;
   setOpenTeamDetailsDrawer?: (val: boolean) => void;
   startRecord: number;
+  reportType?: ReportType;
 }
 
 export const getReportTag = (tag: string, theme: Theme) => {
@@ -63,8 +67,10 @@ export const ReportList: React.FC<ReportListProps> = ({
   fetchTeamMember,
   setOpenTeamDetailsDrawer,
   startRecord,
+  reportType,
 }) => {
   const { theme } = useContext(ThemeContext);
+  const navigate = useNavigate();
   const columns = useReactTableCell(
     columnConfig,
     setSortBy,
@@ -118,7 +124,21 @@ export const ReportList: React.FC<ReportListProps> = ({
           ? moment(item?.orderdate).format('Do MMM, YYYY')
           : item?.orderdate,
       orderQty: item?.totalqty,
-      orders: item?.totalorders ?? '0',
+      orders:
+        reportType === ReportType.CUSTOMER_PERFORMANCE_REPORT ? (
+          <TexWithTruncate
+            textWithHyperLink={true}
+            onClickAction={() => {
+              navigate(
+                `${PRINCIPAL_COMMERCE_APP_ROUTES?.ORDER_REPORTS}?customer=${item?.customerId}`
+              );
+            }}
+            title={item?.totalOrders ?? '0'}
+            truncateValue={20}
+          />
+        ) : (
+          item?.totalOrders ?? '0'
+        ),
       orderAmt: getFormattedAmount(Number(item?.totalvalue) / 100),
       orderNumber:
         item?.refordernumber ?? item?.orderNumber ?? '<Not-Available>',
@@ -191,7 +211,21 @@ export const ReportList: React.FC<ReportListProps> = ({
           ? Number(item?.paymentCollectedByCheque)?.toFixed(2)
           : item?.paymentCollectedByCheque
         : '-',
-      noOfOrders: item?.totalOrders ?? item?.noOfOrders ?? '-',
+      noOfOrders:
+        reportType === ReportType.CUSTOMER_PERFORMANCE_REPORT ? (
+          <TexWithTruncate
+            textWithHyperLink={true}
+            onClickAction={() => {
+              navigate(
+                `${PRINCIPAL_COMMERCE_APP_ROUTES?.ORDER_REPORTS}?customer=${item?.customerId}`
+              );
+            }}
+            title={item?.totalOrders ?? item?.noOfOrders ?? '-'}
+            truncateValue={20}
+          />
+        ) : (
+          item?.totalOrders ?? item?.noOfOrders ?? '-'
+        ),
       noOfInvoices: item?.totalInvoices ?? '-',
       invoicesValue: item?.totalInvoicesValue
         ? typeof item?.totalInvoicesValue === 'string'
