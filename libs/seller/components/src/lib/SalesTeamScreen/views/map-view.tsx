@@ -1,14 +1,18 @@
 import React from 'react';
 import { GoogleMap, MarkerF } from '@react-google-maps/api';
-import { useGoogleMap } from '../hooks/useGoogleMap';
 import { SHARED_SVGS } from '@zonofi/shared';
-import { useActivityTab } from '../hooks/useActivityTab';
 const containerStyle = {
   width: '98%',
 };
 
-const MapView = () => {
-  const { latLngData, modifyLocation } = useActivityTab();
+interface MapViewProps {
+  activityData: any;
+  mapData: any;
+}
+
+const MapView = (props: MapViewProps) => {
+  const { activityData, mapData } = props;
+  const { latLngData, modifyLocation } = activityData;
   const {
     markerPosition,
     isLoaded,
@@ -16,8 +20,9 @@ const MapView = () => {
     ZotokLoacation,
     handleMarkerDragEnd,
     onLoad,
+    onDragEnd,
     onUnmount,
-  } = useGoogleMap();
+  } = mapData;
 
   return (
     <div className="sales-detail-screen-map-view">
@@ -26,9 +31,11 @@ const MapView = () => {
           mapContainerStyle={containerStyle}
           zoom={5}
           center={ZotokLoacation}
-          onLoad={onLoad}
+          onLoad={onLoad as (mapInstance: google.maps.Map) => void}
           onUnmount={onUnmount}
           options={mapOptions}
+          onDragEnd={onDragEnd}
+          onCenterChanged={handleMarkerDragEnd}
         >
           {!modifyLocation ? (
             latLngData.map((location) => (
@@ -37,8 +44,6 @@ const MapView = () => {
           ) : (
             <MarkerF
               position={markerPosition}
-              draggable={true}
-              onDragEnd={handleMarkerDragEnd}
               icon={SHARED_SVGS.ZotokPinPurple}
             />
           )}

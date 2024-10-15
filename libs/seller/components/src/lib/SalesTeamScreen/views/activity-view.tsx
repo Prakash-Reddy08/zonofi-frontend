@@ -1,6 +1,5 @@
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
-import { useActivityTab } from '../hooks/useActivityTab';
 import { SalesTeamDatePicker } from '../components/sales-team-date-picker';
 import { SVGS } from '@zonofi/seller-components';
 import moment from 'moment';
@@ -8,9 +7,13 @@ import TimeLine from './timeline';
 import { isEmpty } from 'lodash';
 import { GetString } from '@zonofi/ui-components';
 
-export const ActivityView = () => {
+interface ActivityViewProps {
+  activityData: any;
+  mapData: any;
+}
+export const ActivityView = (props: ActivityViewProps) => {
   const { theme } = useContext(ThemeContext);
-
+  const { activityData, mapData } = props;
   const {
     isSameDate,
     startDate,
@@ -19,7 +22,7 @@ export const ActivityView = () => {
     incrementDate,
     getVisitData,
     decrementDate,
-  } = useActivityTab();
+  } = activityData;
   return (
     <div className="sales-detail-screen-activity-view">
       <div className="sales-detail-screen-activity-header">
@@ -36,7 +39,7 @@ export const ActivityView = () => {
               !isSameDate ? '- ' + moment(endDate).format('DD MMM YYYY') : ''
             }`}
           </span>
-          {isSameDate && (
+          {
             <>
               <img
                 alt="left"
@@ -55,7 +58,7 @@ export const ActivityView = () => {
                 onClick={() => incrementDate()}
               />
             </>
-          )}
+          }
         </div>
 
         <div className="sales-detail-screen-download-activity">
@@ -94,6 +97,8 @@ export const ActivityView = () => {
               </div>
               <div className="sales-detail-screen-timeline">
                 <TimeLine
+                  mapData={mapData}
+                  activityData={activityData}
                   clockinTime={
                     isEmpty(data.dayActivity[0].clockIn)
                       ? '-'

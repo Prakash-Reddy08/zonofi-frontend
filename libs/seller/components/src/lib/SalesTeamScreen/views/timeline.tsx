@@ -14,9 +14,11 @@ interface TimeLineProps {
   clockinTime: string;
   clockOutTime: string;
   visits: VisitResponse;
+  activityData: any;
+  mapData: any;
 }
 const TimeLine = (props: TimeLineProps) => {
-  const { clockinTime, clockOutTime, visits } = props;
+  const { clockinTime, clockOutTime, visits, activityData,mapData } = props;
   const { theme } = React.useContext(ThemeContext);
 
   const Content = styled(TimelineContent)(
@@ -74,7 +76,7 @@ const TimeLine = (props: TimeLineProps) => {
         <Item>
           <SeperatorWithIcon icon={SHARED_SVGS.TimelineLocation} />
           <Content>
-            <VisitedCard visits={visits} />
+            <VisitedCard activityData={activityData} visits={visits} mapData={mapData}/>
           </Content>
         </Item>
       )}

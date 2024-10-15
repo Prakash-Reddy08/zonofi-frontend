@@ -1,6 +1,5 @@
 import { useJsApiLoader } from '@react-google-maps/api';
-import { getConfigValue } from '@zonofi/common';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 
 const GOOGLE_MAP_API_KEY = 'AIzaSyDOWj9hk771hopkgxU5nf0M4hYbpFgGrYw';
 const ZotokLoacation = {
@@ -25,7 +24,7 @@ export const useGoogleMap = () => {
     id: 'google-map-script',
     googleMapsApiKey: GOOGLE_MAP_API_KEY,
   });
-  const [map, setMap] = React.useState(null);
+  const [map, setMap] = React.useState<google.maps.Map | null>(null);
 
   const onLoad = React.useCallback(function callback(map) {
     map.setZoom(15);
@@ -53,7 +52,7 @@ export const useGoogleMap = () => {
     ],
   };
 
-  const getGeoLocation = (lat?: number, lng?: number) => {
+  const getGeoLocation = (lat: number, lng: number) => {
     const url = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}
     &location_type=ROOFTOP&result_type=route|premise|street_address&key=${GOOGLE_MAP_API_KEY}`;
     try {
@@ -73,20 +72,18 @@ export const useGoogleMap = () => {
     }
   };
 
-  const handleMarkerDragEnd = (e: google.maps.MapMouseEvent) => {
-    const newLat = e.latLng?.lat();
-    const newLng = e.latLng?.lng();
-    console.log('🚀 ~ handleMarkerDragEnd ~ newLat:', newLat, newLng);
+  const handleMarkerDragEnd = useCallback(() => {
+    const newCenter = map?.getCenter();
+    if (newCenter) {
+      const newLat = newCenter.lat();
+      const newLng = newCenter.lng();
 
-    if (newLat !== undefined && newLng !== undefined) {
-      const newPosition = { lat: newLat, lng: newLng };
-      setMarkerPosition(newPosition);
-
-      // // Optionally, get the location name after dragging
-      // getLocationName(newLat, newLng).then((locationName) => {
-      //   console.log('New Location:', locationName);
-      // });
+      setMarkerPosition({ lat: newLat, lng: newLng });
     }
+  }, [map]);
+
+  const onDragEnd = () => {
+    getGeoLocation(markerPosition.lat, markerPosition.lng);
   };
 
   return {
@@ -100,5 +97,6 @@ export const useGoogleMap = () => {
     getGeoLocation,
     onLoad,
     onUnmount,
+    onDragEnd,
   };
 };

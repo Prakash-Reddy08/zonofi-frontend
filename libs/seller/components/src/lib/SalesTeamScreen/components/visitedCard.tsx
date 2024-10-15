@@ -3,19 +3,18 @@ import { Avatar, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { Button, Radio } from '@mui/material';
 import { VisitLocationStatus } from '@zonofi/common';
 import { DualButton, GetString, MultiSelect } from '@zonofi/ui-components';
-import { useActivityTab } from '../hooks/useActivityTab';
 import { SVGS } from '@zonofi/seller-components';
 import { VisitResponse } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { CustomerDetailsDrawer } from '@zonofi/commerce-customers-stack';
-import { useGoogleMap } from '../hooks/useGoogleMap';
-
 interface VisitedCarsProps {
   visits: VisitResponse;
+  activityData: any;
+  mapData: any;
 }
 
 export const VisitedCard = (props: VisitedCarsProps) => {
-  const { visits } = props;
+  const { visits, activityData, mapData } = props;
   const { theme } = useContext(ThemeContext);
   const {
     modifyLocation,
@@ -26,8 +25,8 @@ export const VisitedCard = (props: VisitedCarsProps) => {
     setSelectedId,
     setIsCustomerDetailsDrawerOpen,
     setModifyLocation,
-  } = useActivityTab();
-  const { geoAddressOption, getGeoLocation } = useGoogleMap();
+  } = activityData;
+  const { geoAddressOption, getGeoLocation } = mapData;
   const getString = ({ text, color }) => {
     return (
       <span

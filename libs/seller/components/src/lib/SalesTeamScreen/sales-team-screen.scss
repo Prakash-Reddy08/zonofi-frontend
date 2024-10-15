@@ -217,6 +217,9 @@
     justify-content: space-between;
     flex-wrap: wrap;
     overflow: scroll;
+    margin: 0 -16px;
+    border-top: 1px solid #EEEFF2;
+    padding: 0px 16px;
   }
 
   &-divider {
