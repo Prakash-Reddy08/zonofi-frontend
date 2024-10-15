@@ -15,7 +15,7 @@ export const getSortedActivities = (item: VisitResponse) => {
     item?.activities?.payments?.map((item) => ({
       ...item,
       type: VisitActivity.PAYMENT,
-      date: new Date().toISOString(),
+      date: item?.paymentDate,
     })) || [];
 
   const modifiedActivities = [
@@ -30,7 +30,14 @@ export const getSortedActivities = (item: VisitResponse) => {
       },
     },
     ...orderActivities,
-    // ...paymentActivities,
+    ...paymentActivities,
+    // {
+    //   type: VisitActivity.PAYMENT,
+    //   date: new Date(),
+    //   paymentMode: 'UPI',
+    //   amountPaid: 1000,
+    //   paymentRefCode: '102220220aaff',
+    // },
   ];
 
   return modifiedActivities.sort((a, b) => moment(a.date).diff(moment(b.date)));

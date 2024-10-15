@@ -11,7 +11,7 @@ export const MemberInfo: React.FC<MemberInfoProps> = ({
   name,
   roleType = 'Member',
 }) => (
-  <View style={[globalStyles.flexRow]}>
+  <View style={[globalStyles.flexRowAlCenter]}>
     <Avatar title={name} />
     <View>
       <Text
@@ -24,7 +24,7 @@ export const MemberInfo: React.FC<MemberInfoProps> = ({
       >
         {name}
       </Text>
-      <Text
+      {/* <Text
         style={[
           globalStyles.ttHovesMedium12,
           {
@@ -33,7 +33,7 @@ export const MemberInfo: React.FC<MemberInfoProps> = ({
         ]}
       >
         {`${roleType} (Sales)`}
-      </Text>
+      </Text> */}
     </View>
   </View>
 );

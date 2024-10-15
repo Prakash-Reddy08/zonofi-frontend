@@ -9,3 +9,4 @@ export * from './sales-leaderboard-screen';
 export * from './payment-screen';
 export * from './attendance-screen';
 export * from './customer-checkin-list-screen';
+export * from './payment-details-screen';

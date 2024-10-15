@@ -80,7 +80,17 @@ export interface Activities {
   payments: PaymentActivity[];
 }
 export interface PaymentActivity {
-  paymentCollected: number;
+  id: string;
+  sellerWorkspaceId: string;
+  paymentDate: string;
+  amountPaid: number;
+  allocatedAmount: number;
+  currencyCode: string;
+  status: string;
+  paymentType: string;
+  paymentMode: string;
+  paymentRefCode: string;
+  teamMemberId: null | string;
 }
 export interface OrderActivity {
   id: number;
