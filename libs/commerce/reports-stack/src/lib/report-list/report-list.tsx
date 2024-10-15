@@ -208,7 +208,27 @@ export const ReportList: React.FC<ReportListProps> = ({
         ) : (
           item?.totalInvoices ?? '-'
         ),
-      checkIns: item?.checkins ?? '-',
+      checkIns:
+        reportType === ReportType.SALES_LEADERBOARD_REPORT ? (
+          <TexWithTruncate
+            textWithHyperLink={true}
+            onClickAction={() => {
+              navigate(
+                `${PRINCIPAL_COMMERCE_APP_ROUTES?.SALES_TEAM_CHECKIN_REPORTS}?teamMemberIds=${item?.salesTeamMemberId}`
+              );
+              dispatch(
+                updateAppliedFiltersByScreenAndValue({
+                  screen: SiftScreenEnum?.SALES_TEAM_CHECKINS_REPORT,
+                  value: { teamMemberIds: [item?.salesTeamMemberId] },
+                })
+              );
+            }}
+            title={item?.checkins ?? '0'}
+            truncateValue={20}
+          />
+        ) : (
+          item?.checkins ?? '-'
+        ),
       numberOfOrders: item?.noOfOrders ?? '-',
       totalSKU: item?.totalSku ?? '-',
       orderValue:
