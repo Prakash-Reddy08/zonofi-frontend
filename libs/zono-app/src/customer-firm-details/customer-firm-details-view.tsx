@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import {
   dispatch,
@@ -8,12 +8,18 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
+  dateValidation,
+  emailValidate,
   FirmSection,
   InputKeyboardType,
+  mobileNumberValidate,
+  nameLenValidation,
   Strings,
   SVGS,
+  valueRequired,
 } from '@zonofi/zono-app';
 import moment from 'moment';
+import { isEmpty } from 'lodash';
 
 interface FirmDetails {
   companyName: string | null;
@@ -52,21 +58,48 @@ export const CustomerFirmDetailsView: React.FC<
   const [editfirmLicense, setEditfirmLicense] = useState(false);
   const showLoaderState = useAppSelector(getCustomerLoaderState);
 
+  const [errors, setErrors] = useState({
+    companyName: true,
+    spaceName: true,
+    customerCode: true,
+    companyEmail: true,
+    companyPhone1: true,
+    companyPhone2: true,
+    gstin: true,
+    dlExpiry: true,
+  });
+  const [isScrolling, setIsScrolling] = useState(false);
+  const scrollViewRef = useRef<ScrollView>(null);
+  const firmDetailsRef = useRef<View>(null);
+  const licenseDetailsRef = useRef<View>(null);
+
+  useLayoutEffect(() => {
+    if (showLoaderState?.firmLoader) {
+      scrollToSection(firmDetailsRef);
+    } else if (showLoaderState?.licenseLoader) {
+      scrollToSection(licenseDetailsRef);
+    }
+  }, [showLoaderState]);
+
   useEffect(() => {
     const firmData = {
       companyName: getSellerCustomer?.companyName || 'N.A.',
       spaceName: getSellerCustomer?.name || 'N.A.',
       companyEmail: getSellerCustomer?.email || 'N.A.',
       customerCode: getSellerCustomer?.distributorCode || 'N.A.',
-      companyPhone1: getSellerCustomer?.invite?.phone
-        ? `${getSellerCustomer.invite.phone.slice(3)}`
-        : 'N.A.',
-      companyPhone2: getSellerCustomer?.invite?.phone2
-        ? `${getSellerCustomer.invite.phone2.slice(3)}`
-        : 'N.A.',
+      companyPhone1:
+        !isEmpty(getSellerCustomer?.invite?.phone) &&
+        getSellerCustomer?.invite?.phone.length === 13
+          ? `${getSellerCustomer.invite.phone.slice(3)}`
+          : 'N.A.',
+      companyPhone2:
+        !isEmpty(getSellerCustomer?.invite?.phone2) &&
+        getSellerCustomer?.invite?.phone2.length === 13
+          ? `${getSellerCustomer.invite.phone2.slice(3)}`
+          : 'N.A.',
     };
     setFirmdetails(firmData);
-  }, [getSellerCustomer, setFirmdetails]);
+  }, [getSellerCustomer]);
 
   useEffect(() => {
     const firmOtherDetails = {
@@ -78,26 +111,51 @@ export const CustomerFirmDetailsView: React.FC<
         : 'N.A.',
     };
     setFirmLicense(firmOtherDetails);
-  }, [getSellerCustomer, setFirmLicense]);
+  }, [getSellerCustomer]);
+
+  const scrollToSection = (ref: React.RefObject<View>) => {
+    if (isScrolling) return;
+
+    setIsScrolling(true);
+    setTimeout(() => {
+      ref.current?.measureLayout(
+        scrollViewRef.current?.getInnerViewNode(),
+        (x, y) => {
+          scrollViewRef.current?.scrollTo({ y, animated: true });
+          setIsScrolling(false);
+        },
+        () => {
+          setIsScrolling(false);
+        }
+      );
+    }, 0);
+  };
 
   const firmDetails = [
     {
       icon: <SVGS.FirmName />,
-      label: `${Strings.FIRM_NAME} *`,
+      label: editfirmDetails ? `${Strings.FIRM_NAME} *` : Strings.FIRM_NAME,
       value: firmDetailsState?.companyName,
       field: Strings.COMPANY_NAME,
+      validationRules: [valueRequired, nameLenValidation],
     },
     {
       icon: <SVGS.FormCode />,
-      label: `${Strings.CUSTOMER_NAME} *`,
+      label: editfirmDetails
+        ? `${Strings.CUSTOMER_NAME} *`
+        : Strings.CUSTOMER_NAME,
       value: firmDetailsState?.spaceName,
       field: Strings.CUSTOMER_NAME_LABEL,
+      validationRules: [valueRequired, nameLenValidation],
     },
     {
       icon: <SVGS.FormCode />,
-      label: `${Strings.CUSTOMER_CODE} *`,
+      label: editfirmDetails
+        ? `${Strings.CUSTOMER_CODE} *`
+        : Strings.CUSTOMER_CODE,
       value: firmDetailsState?.customerCode,
       field: Strings.CUSTOMER_DETAILCODE,
+      validationRules: [valueRequired],
     },
     {
       icon: <SVGS.FirmMail />,
@@ -105,15 +163,19 @@ export const CustomerFirmDetailsView: React.FC<
       value: firmDetailsState?.companyEmail,
       field: Strings.COMPANY_EMAIL,
       keyboardType: InputKeyboardType.EMAIL,
+      validationRules: [emailValidate],
     },
     {
       icon: <SVGS.FirmCall />,
-      label: `${Strings.PHONE_NUMBER} *`,
+      label: editfirmDetails
+        ? `${Strings.PHONE_NUMBER} *`
+        : Strings.PHONE_NUMBER,
       value: firmDetailsState?.companyPhone1,
       field: Strings.COMPANY_PHONE1,
       maxLength: 10,
       prefix: '+91',
       keyboardType: InputKeyboardType.PHONE,
+      validationRules: [valueRequired, mobileNumberValidate],
     },
     {
       label: `${Strings.PHONE_NUMBER} 2`,
@@ -122,6 +184,7 @@ export const CustomerFirmDetailsView: React.FC<
       maxLength: 10,
       prefix: '+91',
       keyboardType: InputKeyboardType.PHONE,
+      validationRules: [mobileNumberValidate],
     },
   ];
 
@@ -131,7 +194,7 @@ export const CustomerFirmDetailsView: React.FC<
       label: Strings.GST_NO,
       value: firmLicenseState?.gstin,
       field: Strings.GST_IN,
-      maxLength: 16,
+      validationRules: [valueRequired],
     },
     {
       icon: <SVGS.FirmCST />,
@@ -149,11 +212,13 @@ export const CustomerFirmDetailsView: React.FC<
       label: Strings.LICENSE_DATE,
       value: firmLicenseState?.dlExpiry,
       field: Strings.DLEXPIRY,
+      validationRules: [dateValidation],
     },
   ];
 
   const firmSections = [
     {
+      ref: firmDetailsRef,
       data: firmDetails,
       editMode: editfirmDetails,
       setEditMode: setEditfirmDetails,
@@ -164,6 +229,7 @@ export const CustomerFirmDetailsView: React.FC<
       loading: showLoaderState?.firmLoader,
     },
     {
+      ref: licenseDetailsRef,
       data: firmLicenseDetails,
       editMode: editfirmLicense,
       setEditMode: setEditfirmLicense,
@@ -210,26 +276,38 @@ export const CustomerFirmDetailsView: React.FC<
     onFirmSaveDetails?.({ ...firmDetailsState, ...firmLicenseState });
   };
 
+  const onValidateError = (isValid: boolean, key: string) => {
+    setErrors((prev) => ({
+      ...prev,
+      [key]: !isValid,
+    }));
+  };
+
   return (
     <View>
       <ScrollView
+        ref={scrollViewRef}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingBottom: 30 }}
         showsVerticalScrollIndicator={false}
       >
         {firmSections.map((section, index) => (
-          <FirmSection
-            key={index}
-            data={section.data}
-            editMode={section.editMode}
-            setEditMode={section.setEditMode}
-            onSave={onSaveDetails}
-            setFieldState={section.setFieldState}
-            title={section.title}
-            buttonTitle={section.buttonTitle}
-            state={section.state}
-            loading={section.loading}
-          />
+          <View ref={section.ref} key={index}>
+            <FirmSection
+              key={index}
+              data={section.data}
+              editMode={section.editMode}
+              setEditMode={section.setEditMode}
+              onSave={onSaveDetails}
+              setFieldState={section.setFieldState}
+              title={section.title}
+              buttonTitle={section.buttonTitle}
+              state={section.state}
+              loading={section.loading}
+              onValidateError={onValidateError}
+              errors={errors}
+            />
+          </View>
         ))}
       </ScrollView>
     </View>

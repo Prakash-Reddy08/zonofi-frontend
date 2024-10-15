@@ -1,9 +1,9 @@
+import { Conversation } from '@zonofi/chats-native';
 import {
-  Conversation,
   useCreateIssueThread,
   useGetChannelDetails,
   useGetCurrentChannelData,
-} from '@zonofi/chats-native';
+} from '@zonofi/chats-common';
 import { ChatActionType, MessageEnvelope } from '@zonofi/common';
 import {
   ChannelTypeEnum,
@@ -22,9 +22,8 @@ import {
   getCurrentChannel,
   store,
   getWorkspaceId,
-  updateSelectedAssignedCustomer,
+  updateCheckinCustomer,
   useCartSummaryMutation,
-  CustomerAssignedDetail,
 } from '@zonofi/seller-rtk-store';
 import {
   CartCountButton,
@@ -100,14 +99,13 @@ export const ConversationScreen: React.FC<
   const onCheckin = () => {
     ref.current?.onCheckin();
     dispatch(
-      updateSelectedAssignedCustomer({
+      updateCheckinCustomer({
         id: channel?.customerId || '',
         name: channel?.channelName,
-        physicalAddress: {
-          address1: '',
-          address2: '',
-        },
-      } as CustomerAssignedDetail)
+        physicalAddress: JSON.parse(
+          channel?.customerInfo?.physicalAddress || '{}'
+        ),
+      })
     );
   };
 
@@ -186,6 +184,9 @@ export const ConversationScreen: React.FC<
             screen: ZONOAPPROUTES.SEND_CAMPAIGN_LIST_SCREEN,
           });
           break;
+        case ChatActionType.COLLECT_PAYMENT:
+          ref?.current?.onCollectPayment();
+          break;
         default:
           break;
       }
@@ -235,11 +236,7 @@ export const ConversationScreen: React.FC<
         onGoBack={onGoBack}
         onOpenDetails={() => {
           dispatch(closeChatActionDrawer());
-          if (type === ChannelTypeEnum.CUSTOMERTHREAD) {
-            navigation.navigate(ZONOAPPROUTES.CUSTOMER_DETAILS_SCREEN);
-          } else {
-            navigation.navigate(ZONOAPPROUTES.THREAD_DETAILS);
-          }
+          navigation.navigate(ZONOAPPROUTES.THREAD_DETAILS);
         }}
         onCheckin={isSales && onCheckin}
         navigateToIssueThread={(threadId) =>

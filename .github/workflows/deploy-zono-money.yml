@@ -1,0 +1,86 @@
+name: Build and Publish Zono Money Web App
+
+on:
+  workflow_dispatch:
+    inputs:
+      pod:
+        description: 'Pod for deployment'
+        type: choice
+        required: true
+        options:
+          - zono-digital
+          - pharmconnect
+        default: zono-digital
+      env:
+        description: 'Environment for deployment'
+        type: choice
+        required: true
+        options:
+          - qa
+          - prod
+        default: qa
+
+jobs:
+  build-and-publish:
+    name: ${{inputs.pod}}-Zono-Money-${{inputs.env}}
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.pod }}-${{ github.event.inputs.env}}
+
+    steps:
+      - name: Print Environment
+        run: echo ${{ github.event.inputs.env }}
+
+      - name: Check Branch for PROD Deployment
+        if: github.event.inputs.env == 'prod' && startsWith(github.event_name, 'push') && !startsWith(github.ref, 'refs/tags/')
+        run: exit 1
+
+      - name: Check out code
+        uses: actions/checkout@v2
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v1
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID_RELEASE_AGENT }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY_RELEASE_AGENT }}
+          aws-region: ap-south-1
+
+      - name: Use Node.js
+        uses: actions/setup-node@v2
+        with:
+          node-version: '18.20.0'
+
+      - name: Get yarn cache directory path
+        id: yarn-cache-dir-path
+        run: echo "::set-output name=dir::$(yarn cache dir)"
+
+      - name: Cache dependencies
+        uses: actions/cache@v2
+        with:
+          path: ${{ steps.yarn-cache-dir-path.outputs.dir }}
+          key: ${{ runner.os }}-yarn-${{ hashFiles('**/yarn.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-yarn-
+
+      - name: Install node modules
+        run: |
+          yarn install
+        env:
+          NODE_OPTIONS: '--max_old_space_size=4096'
+
+      - name: ADD project.json files
+        run: |
+          node scripts/run-${{ github.event.inputs.env }}-project-configuration-script.js ${{ github.event.inputs.pod }}
+        env:
+          NODE_OPTIONS: '--max_old_space_size=4096'
+
+      - name: Build Zono Money
+        run: |
+          yarn nx reset
+          yarn build-zono-money-web:${{ github.event.inputs.env }}
+        env:
+          NODE_OPTIONS: '--max_old_space_size=4096'
+
+      - name: Publish Zono Money
+        if: github.event.inputs.pod == 'zono-digital'
+        run: |
+          yarn publish-web:${{ github.event.inputs.env }}

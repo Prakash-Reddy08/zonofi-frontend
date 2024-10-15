@@ -33,6 +33,7 @@ import {
 import { ZONOAPPROUTES } from '../constants';
 import { TopHeader, TopHeaderProps } from './top-header';
 import { BelowTabHeader } from '..';
+import { isUndefined } from 'lodash';
 
 interface TabViewProps {
   SceneList: Route[];
@@ -71,6 +72,7 @@ interface TabViewProps {
   headerTransparentOnScroll?: RNAnimated.Value;
   headerProps?: headerProp;
   initialPagePosition?: number;
+  routedPagePositon?: number;
   scrollEnabled?: boolean;
 }
 
@@ -110,6 +112,7 @@ export const TabView: React.FC<TabViewProps> = ({
   initialPagePosition = 0,
   scrollEnabled = true,
   showBelowTabHeader = false,
+  routedPagePositon,
 }) => {
   const scrollAnimatedSharedValue = useSharedValue(initialPagePosition);
   const [height, setHeight] = React.useState(10);
@@ -168,6 +171,13 @@ export const TabView: React.FC<TabViewProps> = ({
   const SchemeFilterComponent = React.memo(() =>
     tabBarConfig?.SchemeFilterComponent?.()
   );
+
+  React.useLayoutEffect(() => {
+    if (!isUndefined(routedPagePositon)) {
+      activeTabHandle(routedPagePositon);
+      pagerRef?.current?.setPage(routedPagePositon);
+    }
+  }, [routedPagePositon]);
 
   const goBack = () => {
     dispatch(updateSelectedFilterChip('All'));

@@ -16,6 +16,7 @@ import SidebarReportsIcon from './svgs/sidebar-reports-icon.svg';
 import SidebarSalesIcon from './svgs/sidebar-sales-icon.svg';
 import SidebarSettingsIcon from './svgs/sidebar-settings-icon.svg';
 import SidebarHomeIcon from './svgs/sidebar-home-icon.svg';
+import { ReactComponent as RejectCross } from './svgs/reject.svg';
 import { ReactComponent as SidebarHomeIconComponent } from './svgs/sidebar-home-icon.svg';
 import { ReactComponent as sidebarGstPortalIcon } from './svgs/sidebar-gst-portal-icon.svg';
 import { ReactComponent as sidebarImportIcon } from './svgs/sidebar-import-icon.svg';
@@ -62,7 +63,7 @@ import { ReactComponent as SearchProperty } from './svgs/search_property.svg';
 import Bot from './svgs/bot.svg';
 import ViewDetailsIcon from './svgs/view-details-icon.svg';
 import InviteLinkIcon from './svgs/invite-link-icon.svg';
-import {ReactComponent as InviteLinkIconComponent} from './svgs/invite-link-icon.svg';
+import { ReactComponent as InviteLinkIconComponent } from './svgs/invite-link-icon.svg';
 import MoveChannelIcon from './svgs/move-channel-icon.svg';
 import CheckBoxDefault from './svgs/DefaultCheck.svg';
 import Neutral from './svgs/Neutral.svg';
@@ -124,6 +125,7 @@ import ArrowRight from './svgs/arrow-right.svg';
 import ArrowLeft from './svgs/arrow-left.svg';
 import ArrowDown from './svgs/arrow-up.svg';
 import ArrowUp from './svgs/arrow-down.svg';
+import {ReactComponent as WarningIconComponent} from './svgs/warning-icon.svg'
 import Warning from './svgs/warning-icon.svg';
 import AddCircle from './svgs/add-circle.svg';
 import UncheckedBox from './svgs/unchecked_checkbox.svg';
@@ -213,18 +215,36 @@ import DriverIcon from './svgs/driver.svg';
 import City from './svgs/city.svg';
 import Pincode from './svgs/pincode.svg';
 import UploadIconBlue from './svgs/upload-icon-blue.svg';
+import DownloadBlue from './svgs/download-blue.svg';
+import ClockIn from './svgs/clock-in.svg';
+import ClockOut from './svgs/clock-out.svg';
+import CheckIn from './svgs/check-in.svg';
+import TimelineLocation from './svgs/timeline-location.svg';
+import TimelineClockInOut from './svgs/timeline-clock-in-out.svg';
+import LocationCheckIn from './svgs/location-check-in.svg';
+import OrderPlaced from './svgs/order-placed.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
 };
 
 export const SHARED_SVGS = {
+  WarningIconComponent: WarningIconComponent,
+  LocationCheckIn: LocationCheckIn,
+  OrderPlaced: OrderPlaced,
+  TimelineClockInOut: TimelineClockInOut,
+  TimelineLocation: TimelineLocation,
+  ClockIn: ClockIn,
+  ClockOut: ClockOut,
+  CheckIn: CheckIn,
+  DownloadBlue: DownloadBlue,
   UploadIconBlue: UploadIconBlue,
   Pincode: Pincode,
   CityIcon: City,
   Truck: Truck,
   Steering: Steering,
   DriverIcon: DriverIcon,
+  RejectCross: RejectCross,
   Weight: Weight,
   Assets: Assets,
   orderTagIcon: orderTagIcon,

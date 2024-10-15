@@ -5,7 +5,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 34px;
-  background-color: #2ABB7F;
+  background-color: #2abb7f;
   .button-text {
     color: #fff;
     font-size: 12px;
@@ -13,17 +13,17 @@
 }
 
 .conversation-pn-header-right-action-button2 {
-    height: 32px;
-    width: 101px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 34px;
-    border: 1px solid #2ABB7F;
-    .button-text {
-      color: #2ABB7F ;
-      font-size: 12px;
-    }
+  height: 32px;
+  width: 101px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 34px;
+  border: 1px solid #2abb7f;
+  .button-text {
+    color: #2abb7f;
+    font-size: 12px;
+  }
 }
 
 .conversation-icon-hover-view {
@@ -37,9 +37,23 @@
   margin-right: 8px;
   border-width: 1px;
   border-color: transparent;
+  position: relative;
   // &:hover {
   //   border-width: 1px;
   //   background-color: #E8F4FA;
   //   border-color: #32A7E8;
   // }
+}
+
+.conversation-view-unread-dot {
+  height: 12px;
+  width: 12px;
+  border-radius: 10px;
+  background-color: rgb(255, 0, 0);
+  color: #fff;
+  position: absolute;
+  z-index: 1;
+  top: 0px;
+  right: 0px;
+  text-align: center;
 }

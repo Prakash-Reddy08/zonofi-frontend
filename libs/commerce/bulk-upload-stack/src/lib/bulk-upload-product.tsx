@@ -46,7 +46,7 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { useNavigate } from 'react-router-dom';
 import { ProductAddDrawer } from '@zonofi/commerce-products-stack';
-import { isArray, isObject, isUndefined } from 'lodash';
+import { isArray, isObject, isString, isUndefined } from 'lodash';
 import dayjs from 'dayjs';
 
 interface BulkUploadProductProps {
@@ -125,11 +125,18 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
             });
           }
         } else {
-          divisionCFACodes = item?.cfa?.map((i: any) => {
+          divisionCFACodes = item?.cfa?.map((i: any, index: number) => {
+            let cfaMoq = null;
+            if (isArray(item?.minOrderQuantity)) {
+              cfaMoq = item?.minOrderQuantity?.[index];
+            } else {
+              cfaMoq = item?.minOrderQuantity;
+            }
             return {
               cfaCode: i?.fulfillmentLocationCode,
               divisionCode: item?.divisionCode?.[0]?.divisionCode,
               isActive: item?.divisionCode?.[0]?.isActive,
+              ...(cfaMoq ? { minOrderQty: cfaMoq } : {}),
             };
           });
         }
@@ -515,6 +522,12 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
             reformedItem?.expiryDate?.length > 8 ? 'DD/MM/YYYY' : 'DD/MM/YY'
           ).format('DD/MM/YYYY')
         : reformedItem?.expiryDate;
+      const cfaMOQs = isString(reformedItem?.minOrderQuantity)
+        ? reformedItem?.minOrderQuantity
+            ?.split(',')
+            ?.map((i: string) => i?.trim())
+        : reformedItem?.minOrderQuantity;
+
       if (
         divisions ||
         cfas ||
@@ -537,6 +550,7 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
           taxCategory: taxCategory?.label ?? '',
           expiryPeriod: expiryPeriod?.label ?? '',
           cfa: isArray(cfas) ? cfas : [],
+          minOrderQuantity: isArray(cfaMOQs) ? cfaMOQs : [],
           divisionCode: [
             { ...divisions?.[0], headDivision: { ...headDivisions?.[0] } },
           ],
@@ -553,15 +567,16 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
         taxCategory: '',
         expiryPeriod: '',
         cfa: [],
+        minOrderQuantity: [],
         country: 'IN',
       };
     });
   };
 
   useEffect(() => {
-    parseData(convertedData, startRecord, endRecord).then((res) =>
-      setEditableData(res)
-    );
+    parseData(convertedData, startRecord, endRecord).then((res) => {
+      setEditableData(res);
+    });
   }, [
     convertedData,
     divisionDropdownOptions?.length,
@@ -591,7 +606,9 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
         sellerPrice: item?.sellerPrice,
         mrp: item?.mrp,
         taxCategory: item?.taxCategory,
-        minOrderQuantity: item?.minOrderQuantity,
+        minOrderQuantity: isArray(item?.minOrderQuantity)
+          ? item?.minOrderQuantity?.map((i: any) => i)?.join(',')
+          : item?.minOrderQuantity,
         maxOrderQuantity: item?.maxOrderQuantity,
         baseUnitOfMeasurement: item?.baseUnitOfMeasurement,
         quantity: item?.quantity,

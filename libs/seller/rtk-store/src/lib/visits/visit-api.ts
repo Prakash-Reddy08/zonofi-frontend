@@ -4,6 +4,8 @@ import {
   VisitRequestParams,
   RecordCheckInResponse,
   RecordCheckInRequest,
+  VisitCustomerRes,
+  VisitCustomerReq,
 } from './visit-model';
 
 export const visitApi = Api.injectEndpoints({
@@ -26,6 +28,16 @@ export const visitApi = Api.injectEndpoints({
         };
       },
     }),
+    customerVisit: builder.query<VisitCustomerRes, VisitCustomerReq>({
+      query: (args) => {
+        const newArgs = { ...args, random: Math.random() };
+        return {
+          url: 'hub/orgs/api/visit',
+          method: 'GET',
+          params: newArgs,
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -34,4 +46,5 @@ export const {
   useLazyGetVisitsQuery,
   useGetVisitsQuery,
   useRecordVisitMutation,
+  useLazyCustomerVisitQuery,
 } = visitApi;

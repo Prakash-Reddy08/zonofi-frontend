@@ -1677,11 +1677,12 @@ export interface UpdateOrderRequest {
 export interface UpdatedLine {
   productVariantId?: number;
   poFileLineId?: string;
-  quantity: string;
+  quantity: number;
   orderLineId?: number;
   unitPrice?: number;
   discount?: number;
   discountType?: DiscountType;
+  operator?: 'minus' | 'add';
 }
 
 export interface UpdateOrderResponse {
@@ -1960,16 +1961,20 @@ export interface OrderLogsResponse {
 
 export interface Audit {
   date: string;
+  orderId:string;
+  orderLineId:string;
   time: string;
-  updatedFields: UpdatedFields;
+  changes: any;
   timestamp: string;
   action: OrderLogsTypes;
   productName: string;
-  oldProductName?: string;
-  oldSku: string;
-  sequence: number;
+  oldProductName:string;
+  productVariantName:string;
+  quantity:string;
   sku: string;
-  updatedBy: string;
+  unitPrice:string;
+  userName:string
+  createdDate:string
 }
 
 interface UpdatePoFileLine {

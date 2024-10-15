@@ -233,12 +233,7 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
       {tab === 0 ? (
         <>
           {renderThreadHeader()}
-          <ThreadSummary
-            customer={channel?.customerInfo}
-            isCustomerLoading={
-              channel?.customerIsLoading || _.isUndefined(channel?.customerInfo)
-            }
-          />
+          <ThreadSummary />
         </>
       ) : (
         returnDetailsItems()

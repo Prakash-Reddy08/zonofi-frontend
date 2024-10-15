@@ -10,7 +10,6 @@ export interface workspaceState {
   workspaces: Workspace[];
   userInviteId: string;
   selectedPrincipal: Principal | undefined;
-  browseProducts: boolean;
 }
 
 export const initialWorkspaceState: workspaceState = {
@@ -28,7 +27,6 @@ export const initialWorkspaceState: workspaceState = {
     isoLanguageCode: '',
     isoCountryCode: '',
     workspaceMembers: [],
-    channels: [],
     client: [],
     principal: [],
     role: '',
@@ -47,12 +45,10 @@ export const initialWorkspaceState: workspaceState = {
     address: '',
     createdDate: '',
     updatedDate: '',
-    channels: [],
     inviteId: '',
     dlNumber: '',
     dlExpiry: '',
   },
-  browseProducts: false,
 };
 
 export const workspaceSlice = createSlice({
@@ -97,9 +93,6 @@ export const workspaceSlice = createSlice({
     updateIsPaymentInvoicesAvailable(state, action: PayloadAction<boolean>) {
       state.workspace.isPaymentInvoicesAvailable = action.payload;
     },
-    updateBrowseProducts(state, action: PayloadAction<boolean>) {
-      state.browseProducts = action.payload;
-    },
     updateUserInviteId(state, action: PayloadAction<string>) {
       state.userInviteId = action.payload;
     },
@@ -107,7 +100,6 @@ export const workspaceSlice = createSlice({
       state.workspace = initialWorkspaceState.workspace;
       state.workspaces = initialWorkspaceState.workspaces;
       state.selectedPrincipal = initialWorkspaceState.selectedPrincipal;
-      state.browseProducts = initialWorkspaceState.browseProducts;
     },
   },
 });
@@ -118,11 +110,10 @@ export const {
   addWorkspace,
   selectPrincipal,
   selectWorkspace,
-  updateBrowseProducts,
   clearWorkspaceData,
   updateSpaceName,
   updateWorkspaceBusinessDetails,
-  updateUserInviteId
+  updateUserInviteId,
 } = workspaceSlice.actions;
 
 const getWorkspaceState = (rootState: RootState): workspaceState =>
@@ -144,11 +135,6 @@ export const getLinkedWorkspaces = createSelector(getWorkspaceState, (state) =>
   )
 );
 
-export const getChannels = createSelector(
-  getWorkspaceState,
-  (state) => state.workspace.channels
-);
-
 export const getWorkspace = createSelector(
   getWorkspaceState,
   (state) => state.workspace
@@ -159,11 +145,6 @@ export const getWorkspaces = createSelector(
   (state) => state?.workspaces
 );
 
-export const getBrowseProductsStatus = createSelector(
-  getWorkspaceState,
-  (state) => state.browseProducts
-);
-
 export const getWorkspaceTimezone = createSelector(
   getWorkspaceState,
   (state) => state.workspace?.timeZone
@@ -172,4 +153,4 @@ export const getWorkspaceTimezone = createSelector(
 export const getUserInviteId = createSelector(
   getWorkspaceState,
   (state) => state.userInviteId
-)
+);

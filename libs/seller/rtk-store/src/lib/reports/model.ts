@@ -1,5 +1,5 @@
-import { FilterScreenEnum } from '../filter';
-import { OrderStatusEnum } from '../helpers';
+import { SiftScreenEnum } from '../filter';
+import { InvoiceStatusEnum, OrderStatusEnum } from '../helpers';
 
 export interface ReportsLoginResponse {
   status: boolean;
@@ -159,7 +159,7 @@ export interface CustomerByOrderValuee {
   totalValue: string;
   totalOrders?: string;
   companyName: string;
-
+  creditLimit?: string;
   totalInvoices?: string;
   totalInvoicesValue?: string;
   totalPendingInvoices?: string;
@@ -205,7 +205,7 @@ export interface ProductsByQuantitySoldRequest {
 
 export interface ProductsByQuantitySoldResponse {
   data: ProductsByQuantitySoldResponseData[];
-  totalSKUs: number;
+  totalSkus: number;
   totalOrders: number;
   totalQuantitySold: number;
   totalCategories: number;
@@ -289,7 +289,7 @@ export interface SalesLeaderboardRequest {
 }
 
 export interface SalesLeaderBoardResponse {
-  leaderboard: SalesLeaderboard[];
+  data: SalesLeaderboardReport[];
   teamMember: TeamMember;
 }
 
@@ -373,6 +373,7 @@ export interface CustomerCfaReportRequest {
   endDate: string;
   startDate: string;
   sellerWorkspaceId: string;
+  isSeller: boolean;
   pageNumber?: number;
   sortBy?: string;
   sortDirection?: string;
@@ -384,6 +385,10 @@ export interface CustomerCfaReportRequest {
   };
   searchKey?: string;
   dispatchFilters?: boolean;
+  orderBy?: {
+    column?: string;
+    order?: string;
+  }[];
 }
 
 export interface DateSelectionRange {
@@ -451,7 +456,7 @@ export interface CustomerCfaReportResponse {
   startRecord: number;
   totalOrderCount: number;
   totalOrderValue: number;
-  lastUpdatedAt: string;
+  updatedAt: string;
   totalQuantity: number;
   totalRecords: number;
   totalSku: number;
@@ -571,12 +576,13 @@ export interface OrderDetailsReportResponse {
   totalCustomers: number;
   totalOrderValue: number;
   totalOrders: number;
-  lastUpdatedAt: string;
+  updatedAt: string;
   startDate: string;
   endDate: string;
   endRecord: number;
   startRecord: number;
   totalRecords: number;
+  totalSalesMember: number;
   reportId: string;
 }
 
@@ -663,6 +669,9 @@ export interface SalesLeaderboardReportDownloadRequest {
     column?: string;
     order?: string;
   }[];
+  pageNo: number;
+  pageSize: number;
+  format: string;
   filters: {
     range: number;
   }[];
@@ -673,7 +682,7 @@ export interface InvoiceReport {
   customerName: string;
   docNumber: string;
   invoiceId: string;
-  status: string;
+  invoicestatus: string;
   invoiceDate: string;
   totalValue: string;
   inviteId: string;
@@ -715,12 +724,12 @@ export interface InvoiceReportRequest {
   customerId?: string;
   searchKey?: string;
   filters?: {
-    customerName: never[];
-    invoiceStatus: never[];
-    orderNumber: never[];
-    dueDate: never[];
-    dispatchDate: never[];
-    paymentStatus: never[];
+    customerName?: string[];
+    invoiceStatus?: string[];
+    orderNumber?: string[];
+    dueDate?: string[];
+    dispatchDate?: string[];
+    paymentStatus?: string[];
   };
   orderBy?: {
     column: string;
@@ -744,8 +753,36 @@ export interface CustomerReportDownloadRequest {
     order?: string;
   }[];
   filters?: {
-    range: number;
+    range?: number;
   }[];
+}
+
+export interface PaymentsReportDownloadRequest {
+  endDate?: string;
+  startDate?: string;
+  sellerWorkspaceId?: string;
+  orderBy?: {
+    column?: string;
+    order?: string;
+  }[];
+  searchKey?: string;
+  pageNo: number;
+  filters?: any;
+  pageSize?: number;
+}
+
+export interface invoicesReportDownloadRequest {
+  endDate?: string;
+  startDate?: string;
+  sellerWorkspaceId?: string;
+  orderBy?: {
+    column?: string;
+    order?: string;
+  }[];
+  searchKey?: string;
+  pageNo: number;
+  filters?: any;
+  pageSize?: number;
 }
 
 export interface ProductReportDownloadRequest {
@@ -756,9 +793,11 @@ export interface ProductReportDownloadRequest {
     column?: string;
     order?: string;
   }[];
-  filters?: {
-    range?: number;
-  }[];
+  filters?: any;
+  format: string;
+  sortDirection: string;
+  pageNo: number;
+  pageSize: number;
 }
 
 export interface ProductPerformanceReportFilterRequest {
@@ -768,7 +807,76 @@ export interface ProductPerformanceReportFilterRequest {
     sellerWorkspaceId: string;
     cfaId?: string;
   };
-  filterScreen: FilterScreenEnum;
+  filterScreen: SiftScreenEnum;
+}
+
+export interface ProductPerformanceReportFilterResponse {
+  division: {
+    division: any;
+    divisionId: any;
+  }[];
+  category: {
+    category?: string;
+    categoryId?: string;
+  }[];
+}
+export interface InviceReportFilterRequest {
+  body: {
+    startDate: string;
+    endDate: string;
+    pageNo?: number;
+    pageSize?: number;
+    sellerWorkspaceId: string;
+    searchKey?: string;
+  };
+  filterScreen: SiftScreenEnum;
+}
+
+export interface InviceReportFilterResponse {
+  customerName: string[];
+  invoiceStatus: InvoiceStatusEnum[];
+  orderNumber: string[];
+  dueDate: string[];
+  dispatchDate: string[];
+}
+
+export interface SalesTeamCheckinsReportFilterRequest {
+  body: {
+    startDate: string;
+    endDate: string;
+    sellerWorkspaceId: string;
+    filters: any[];
+  };
+  filterScreen: SiftScreenEnum;
+}
+
+export interface SalesTeamCheckinsReportFilterResponse {
+  customers: {
+    customerId: string;
+    customerName: string;
+  }[];
+}
+export interface CustomerPerformanceReportFilterRequest {
+  body: {
+    startDate: string;
+    endDate: string;
+    sellerWorkspaceId: string;
+    cfaId?: string;
+  };
+  filterScreen: SiftScreenEnum;
+}
+
+export interface CustomerPerformanceReportFilterResponse {
+  district: {
+    district: any;
+  }[];
+  state: {
+    state?: string;
+    stateId?: string;
+  }[];
+  pinCode: {
+    inviteId?: string;
+  }[];
 }
 
 export interface salesTeamCheckReport {
@@ -843,6 +951,7 @@ export interface PaymentsReport {
   referenceNumber: string;
   bankTransactionId: string;
   paymentMode: string;
+  paymentDate: string;
   transactionType: string;
   transactionValue: string;
   status: string;
@@ -858,5 +967,66 @@ export interface PaymentsReportResponse {
   startRecord: number;
   endRecord: number;
   totalRecords: number;
-  lastUpdatedAt: string;
+  updatedAt: string;
+}
+
+export interface PaymentReportFilterRequest {
+  body: {
+    startDate: string;
+    endDate: string;
+    pageNo: number;
+    pageSize: number;
+    sellerWorkspaceId: string;
+    searchKey?: string;
+  };
+  filterScreen: SiftScreenEnum;
+}
+
+export interface PaymentReportFilterResponse {
+  customer: { customerId: string; customerName: string }[];
+  paymentStatus: string[];
+  orderNumber: string[];
+}
+
+export interface SupplyTrackerReportFilterRequest {
+  body: {
+    startDate: string;
+    endDate: string;
+    sellerWorkspaceId: string;
+    isSeller: boolean;
+    cfaIds?: any[];
+    slot?: string[];
+  };
+  filterScreen: SiftScreenEnum;
+}
+
+export interface SupplyTrackerReportFilterResponse {
+  fulfillments: {
+    cfaId: string;
+    cfaName: string;
+  }[];
+}
+
+export interface OrderDetailsReportFilterResponse {
+  fulfillments: {
+    cfaId: string;
+    cfaName: string;
+  }[];
+  customers: {
+    inviteId: string;
+    customerName: string;
+  }[];
+  salesmen: {
+    salesmenId: string;
+    salesTeamMemberName: string;
+  }[];
+}
+
+export interface OrderDetailsReportFilterRequest {
+  body: {
+    startDate: string;
+    endDate: string;
+    sellerWorkspaceId: string;
+  };
+  filterScreen: SiftScreenEnum;
 }

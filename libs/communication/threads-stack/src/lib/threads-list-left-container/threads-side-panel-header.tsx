@@ -22,9 +22,12 @@ import {
   OrderAction,
   getThreadTabNavigationValue,
   ChannelTypeEnum,
-  getAllThreads,
+  getIssueThreads,
   IssueStatus,
   ChannelDetails,
+  getCustomerThreads,
+  getGroupThreads,
+  ThreadsAppliedFitlers,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -38,17 +41,22 @@ import {
 import { getConfigValue } from '@zonofi/common';
 import { AssignTeamMembersThreadsDrawer } from '../assign-team-members-threads-drawer/assign-team-members-threads-drawer';
 import { isEmpty, isUndefined, uniqBy } from 'lodash';
+import { ThreadsFilter } from '../threads-filter/threads-filter';
 
 interface ThreadsSidePanelHeaderProps {
   setSelectedIds: React.Dispatch<React.SetStateAction<string[]>>;
   selectedIds: string[];
   orderTags: OrderAction[];
+  onApplyFilter: (appliedFilters: ThreadsAppliedFitlers) => any;
+  applyingFilter: boolean;
 }
 
 export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
   selectedIds,
   setSelectedIds,
   orderTags,
+  onApplyFilter,
+  applyingFilter,
 }) => {
   const { theme } = useContext(ThemeContext);
   const [openModal, setOpenModal] = useState(false);
@@ -65,10 +73,13 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
   const [fetchTeamMember, teamMemberResponse] = useLazyTeamsSearchQuery();
   const loggedInUserType = useGetLoggedInUserType();
   const selectedThreadTabValue = useAppSelector(getThreadTabNavigationValue);
-  const allThreads = Object.values(useAppSelector(getAllThreads));
-  const allIssueThreads = Object.values(useAppSelector(getAllThreads))?.filter(
-    (i) => i?.type === ChannelTypeEnum.ISSUETHREAD
+  const customerThreads = Object.values(useAppSelector(getCustomerThreads));
+  const allIssueThreads = Object.values(useAppSelector(getIssueThreads));
+  const issueThreads = allIssueThreads.filter(
+    (thread) =>
+      thread.issueStatus !== IssueStatus.CLOSED || (thread.unreadCount || 0) > 0
   );
+  const groupThreads = Object.values(useAppSelector(getGroupThreads));
   const [open, setOpen] = useState(false);
   const anchorRef = useRef<HTMLButtonElement>(null);
 
@@ -145,7 +156,7 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
     }
   }, [selectedTab, selectedThreadTabValue, tagsList, teamsList]);
 
-  const [trackEventAPI, trackEventAPIResponse] = useTrackEventMutation();
+  const [trackEventAPI] = useTrackEventMutation();
 
   const wapp_platform_number = getConfigValue('WAPP_PLATFORM_NUMBER');
   // const invite_url = `${client_base_url}/wa-invite?wa=${encodeURIComponent(
@@ -174,30 +185,35 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
     return false;
   }, [selectedTab, selectedThreadTabValue]);
 
+  const threadsData: Partial<Record<ChannelTypeEnum, ChannelDetails[]>> =
+    useMemo(
+      () => ({
+        [ChannelTypeEnum.CUSTOMERTHREAD]: customerThreads,
+        [ChannelTypeEnum.ISSUETHREAD]: issueThreads,
+        [ChannelTypeEnum.GROUPTHREAD]: groupThreads,
+      }),
+      [customerThreads, groupThreads, issueThreads]
+    );
+
   const activeTabThreads: ChannelDetails[] = useMemo(
     () =>
-      allThreads
-        ?.filter(
-          (thread) =>
-            thread.type === selectedThreadTabValue &&
-            thread?.issueStatus !== IssueStatus.CLOSED
-        )
-        .map((thread) => ({
+      threadsData?.[selectedThreadTabValue]
+        ?.map((thread) => ({
           ...thread,
           hasPriceListEnquiry: thread.hasPriceListEnquiry,
           action: thread.action,
         }))
-        .sort(
+        ?.sort(
           (a, b) =>
             Number(b.latestMessageTimeToken || '0') -
             Number(a.latestMessageTimeToken || '0')
-        ),
-    [allThreads]
+        ) || [],
+    [selectedThreadTabValue, threadsData]
   );
 
   useEffect(() => {
     if (activeTabThreads) {
-      let allCustomers = activeTabThreads
+      const allCustomers = activeTabThreads
         ?.filter((i) => !isUndefined(i?.customerId))
         ?.map((i) => {
           return {
@@ -218,7 +234,7 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
 
   useEffect(() => {
     if (activeTabThreads) {
-      let allTransactionTypes = activeTabThreads
+      const allTransactionTypes = activeTabThreads
         ?.filter(
           (i) => !isUndefined(i?.customerId) && !isEmpty(i?.transactionType)
         )
@@ -241,7 +257,7 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
 
   useEffect(() => {
     if (selectedThreadTabValue === ChannelTypeEnum.CUSTOMERTHREAD) {
-      let allTagTypes = activeTabThreads
+      const allTagTypes = activeTabThreads
         ?.filter((i) => !isUndefined(i?.customerId) && !isEmpty(i?.action))
         ?.map((i) => {
           return {
@@ -314,31 +330,36 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
         style={{
           ...globalStyles.displayFlex,
           ...globalStyles.alignItemsCenter,
+          gap: 8,
         }}
       >
         {(loggedInUserType === 'principal' || loggedInUserType === 'cfa') && (
-          <CustomFilters
-            multiSelection={true}
-            options={CustomFiltersActiveOptions}
-            setSelectedIds={setSelectedIds}
-            selectedIds={selectedIds}
-            searchInput={{
-              isSearchIncludes: filterShowTextWithImage,
-              placeholderText: filterShowTextWithImage
-                ? 'Search team member'
-                : '',
-            }}
-            textWithImage={filterShowTextWithImage}
-            tabs={{
-              tabButtonStyle: {
-                minWidth: 130,
-                marginLeft: 5,
-                marginRight: 5,
-              },
-              tabItems: tabItems,
-              selectedTab,
-              setSelectedTab,
-            }}
+          // <CustomFilters
+          //   multiSelection={true}
+          //   options={CustomFiltersActiveOptions}
+          //   setSelectedIds={setSelectedIds}
+          //   selectedIds={selectedIds}
+          //   searchInput={{
+          //     isSearchIncludes: filterShowTextWithImage,
+          //     placeholderText: filterShowTextWithImage
+          //       ? 'Search team member'
+          //       : '',
+          //   }}
+          //   textWithImage={filterShowTextWithImage}
+          //   tabs={{
+          //     tabButtonStyle: {
+          //       minWidth: 130,
+          //       marginLeft: 5,
+          //       marginRight: 5,
+          //     },
+          //     tabItems: tabItems,
+          //     selectedTab,
+          //     setSelectedTab,
+          //   }}
+          // />
+          <ThreadsFilter
+            onApplyFilter={onApplyFilter}
+            applyingFilter={applyingFilter}
           />
         )}
 
@@ -348,7 +369,7 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
               className="thread-left-panel-zoey-btn comms-font-size-regular"
               variant="contained"
               onClick={onClick}
-              style={{ ...theme.fontConfig.medium, ...globalStyles.mL16 }}
+              style={{ ...theme.fontConfig.medium }}
             >
               <COMMS_SVGS.ZoeyIcon className="thread-left-panel-zoey-icon" />
               ZöAI
@@ -376,7 +397,6 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
                       padding: '0px 0px',
 
                       minWidth: '32px',
-                      marginRight: '12px',
                     }
                   : {
                       '&.MuiButton-root:hover': {
@@ -384,7 +404,6 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
                       },
                       padding: '0px 0px',
                       minWidth: '32px',
-                      marginRight: '12px',
                     }
               }
             >
@@ -483,6 +502,8 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
           //   <img src={SHARED_SVGS.WhatsAppIcon} width={27} height={27} />
           // </div>
         )}
+
+        <div />
       </div>
       <AssignTeamMembersThreadsDrawer
         open={assignTeamMembersDrawerOpen}

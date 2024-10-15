@@ -4,7 +4,7 @@ import {
   getSelectedPrincipalAccount,
   getUserData,
   store,
-  updateSelectedAssignedCustomer,
+  updateCheckinCustomer,
   updateSelectedPrincipal,
   updateSellerCustomerDetails,
   useCartSummaryMutation,
@@ -32,7 +32,6 @@ import { InviteUserType } from '../types';
 interface Props {
   index?: number;
   data: CustomerAssignedDetail;
-  onOpenCheckInModal: () => void;
   onPressHandle?: () => void;
   navigationScreen?: string;
   containerStyle?: StyleProp<ViewStyle>;
@@ -42,7 +41,6 @@ interface Props {
 export const CustomerCard: React.FC<Props> = ({
   index,
   data,
-  onOpenCheckInModal,
   onPressHandle,
   containerStyle,
   navigationScreen,
@@ -69,7 +67,13 @@ export const CustomerCard: React.FC<Props> = ({
   };
 
   const handleUpdateAndNavigate = () => {
-    dispatch(updateSelectedAssignedCustomer(data));
+    dispatch(
+      updateCheckinCustomer({
+        id: data?.id,
+        name: data?.name,
+        physicalAddress: data?.physicalAddress,
+      })
+    );
     dispatch(
       updateSelectedPrincipal({
         ...selectedPrincipal,

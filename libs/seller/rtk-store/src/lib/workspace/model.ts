@@ -16,7 +16,6 @@ export interface Workspace {
   isoCountryCode: string;
   businessDetails?: WorkSpaceBusinessDetails;
   workspaceMembers: WorkspaceMember[];
-  channels: any[];
   client: Client[];
   principal: Principal[];
   role: string;
@@ -122,7 +121,6 @@ export interface Principal {
   address: string;
   createdDate: string;
   updatedDate: string;
-  channels: any[];
   inviteId: string;
   dlNumber: string;
   dlExpiry: string;
@@ -177,6 +175,9 @@ export interface UploadWorkspaceDocumentRequest {
   mimeType?: string;
   subType?: string;
   sequenceNo?: string;
+  defaultQr?: string;
+  cfaId?: string;
+  userName?: string;
 }
 
 export interface DocumentResponse {
@@ -204,12 +205,18 @@ export interface SignedUrlResponse {
   filename: string;
   file: string;
   type: string;
+  defaultQr: string;
+  userName: string;
+  userType: string;
+  id?: string;
+  selected?: string;
 }
 
 export interface SignedUrlRequest {
   id: string;
   destination: string;
   path: string;
+  customerId?: string;
 }
 
 export interface CreatePrincipalWorkspaceResponse {

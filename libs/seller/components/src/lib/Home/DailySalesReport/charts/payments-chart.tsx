@@ -1,5 +1,6 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { HomeCard } from '../../HomeCard/HomeCard';
+import { useNavigate } from 'react-router-dom';
 import {
   VictoryAxis,
   VictoryBar,
@@ -25,7 +26,7 @@ export const PaymentsChart: React.FC<{
 }> = ({ startDate, endDate }) => {
   const { theme } = useContext(ThemeContext);
   const loggedInUserType = useGetLoggedInUserType();
-
+  const navigate = useNavigate();
   const cfaId = useAppSelector(getUserData).cfaIDs?.[0];
   const workspaceId = useAppSelector(getWorkspaceId);
 
@@ -76,7 +77,13 @@ export const PaymentsChart: React.FC<{
   }, [startDate, endDate]);
 
   return (
-    <HomeCard title="Payments">
+    <HomeCard
+      title="Payments"
+      headerBtnText="View Full Report"
+      onClickTitleBtn={() => {
+        navigate('/admin/payment-reports');
+      }}
+    >
       {fetchDailyPaymentsResponse?.isLoading ? (
         <div className="daily-sales-skeleton-loader">
           <ChartSkeleton />

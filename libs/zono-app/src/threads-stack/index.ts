@@ -16,5 +16,10 @@ export * from './show-message-counter';
 export * from './useChannelDetails';
 export * from './useThreadApiCalls';
 export * from './closed-thread-action-header';
-export * from './useThreadApiCalls'
-export * from './customer-thread-details'
+export * from './customer-thread-details';
+export * from './issue-thread-info';
+export * from './threads-view';
+export * from './thread-action-modal';
+export * from './issue-thread-details';
+export * from './group-thread-details';
+export * from './thread-screen-details';

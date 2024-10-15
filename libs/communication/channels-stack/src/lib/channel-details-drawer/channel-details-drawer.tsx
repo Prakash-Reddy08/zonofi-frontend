@@ -66,7 +66,7 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
       setSelectedTab(ChannelDetailsTabs.ABOUT);
     }
     return actions;
-  }, [currentChannel]);
+  }, [currentChannel?.id]);
 
   const onActionSuccess = () => {
     setWarningModal((prev) => ({ ...prev, open: false }));

@@ -6,15 +6,17 @@ import { ThreadSidePanelClearFilter } from './threads-side-panel-clear-filter';
 import {
   OrderAction,
   dispatch,
-  getAllThreads,
   resetUpdateChannelListForUnread,
   updateChannelListSearchQuery,
   useAppSelector,
   getThreadTabNavigationValue,
   ChannelTypeEnum,
   IssueStatus,
-  ChannelDetails,
+  getIssueThreads,
   updateCurrentChannel,
+  useApplyThreadsFilterMutation,
+  getWorkspaceId,
+  ThreadsAppliedFitlers,
 } from '@zonofi/seller-rtk-store';
 import { ThreadSideArchivedHeader } from './threads-side-archived-header';
 import ThreadsTabNavigator from '../threads-tab-navigator/threads-tab-navigator';
@@ -31,8 +33,10 @@ const orderTags = [
 export const ThreadsListLeftContainer: React.FC<{
   showOrderDrawer: boolean;
 }> = ({ showOrderDrawer }) => {
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const allThreads = Object.values(useAppSelector(getAllThreads));
+
+  const issueThreads = Object.values(useAppSelector(getIssueThreads));
   const threadTabNavigationValue = useAppSelector(getThreadTabNavigationValue);
   const isUUID = (str: string) => {
     const uuidPattern =
@@ -42,7 +46,12 @@ export const ThreadsListLeftContainer: React.FC<{
 
   const [isArchivedShow, setIsArchivedShow] = useState(false);
 
-  const isTagsApplied = selectedIds?.some((x: any) => orderTags?.includes(x));
+  const [applyThreadFilter, applyThreadFilterResponse] =
+    useApplyThreadsFilterMutation();
+
+  const isTagsApplied = selectedIds?.some((x) =>
+    (orderTags as string[])?.includes(x)
+  );
   const isTeamMemberApplied = selectedIds?.some((x) => isUUID(x));
   const isTransactionFilterApplied =
     selectedIds?.filter((i) => i !== 'all')?.length > 0 &&
@@ -51,10 +60,9 @@ export const ThreadsListLeftContainer: React.FC<{
 
   const issueThreadArchivedCount = useMemo(
     () =>
-      allThreads
-        ?.filter((thread) => thread?.type === ChannelTypeEnum.ISSUETHREAD)
-        ?.filter((x) => x?.issueStatus === IssueStatus.CLOSED)?.length,
-    [allThreads]
+      issueThreads?.filter((x) => x?.issueStatus === IssueStatus.CLOSED)
+        ?.length,
+    [issueThreads]
   );
 
   const appliedFiltersCount = [
@@ -62,6 +70,45 @@ export const ThreadsListLeftContainer: React.FC<{
     isTeamMemberApplied,
     isTransactionFilterApplied,
   ].filter(Boolean).length;
+
+  const onApplyFilter = (appliedFilters: ThreadsAppliedFitlers) => {
+    let channelType =
+      threadTabNavigationValue === ChannelTypeEnum.CUSTOMERTHREAD
+        ? 'C'
+        : threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD
+        ? 'THT'
+        : 'THG';
+    const statusList =
+      threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD
+        ? appliedFilters?.issueThreadTransaction
+        : appliedFilters?.transactionStatus;
+    applyThreadFilter({
+      workspaceId,
+      body: {
+        channelType,
+        teamMemberIds: appliedFilters?.teamMember,
+        divisionIds: [],
+        cfaIds: [],
+        status: statusList,
+        customers: appliedFilters?.customer,
+      },
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+    });
+  };
+
+  const filteredThreadsList = useMemo(() => {
+    if (applyThreadFilterResponse?.isSuccess) {
+      if ((applyThreadFilterResponse?.data as any)?.error) {
+        return;
+      }
+      if (applyThreadFilterResponse?.data) {
+        return applyThreadFilterResponse?.data?.map((i) => i?.id);
+      }
+    }
+    return [];
+  }, [applyThreadFilterResponse]);
 
   useEffect(() => {
     return () => {
@@ -98,6 +145,8 @@ export const ThreadsListLeftContainer: React.FC<{
             setSelectedIds={setSelectedIds}
             selectedIds={selectedIds}
             orderTags={orderTags}
+            onApplyFilter={onApplyFilter}
+            applyingFilter={applyThreadFilterResponse?.isLoading}
           />
           <ThreadsTabNavigator />
           {selectedIds?.length > 0 && appliedFiltersCount > 0 && (
@@ -112,6 +161,7 @@ export const ThreadsListLeftContainer: React.FC<{
             selectedIds={selectedIds}
             isArchivedShow={isArchivedShow}
             orderTags={orderTags}
+            filteredThreadsList={filteredThreadsList}
           />
           {threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD &&
             issueThreadArchivedCount > 0 && (

@@ -60,7 +60,7 @@ export interface ProductFormDetails {
   sortOrder: string;
   minOrderQty: string;
   maxOrderQty: string;
-  qtyMultiplier: DropdownInputProps;
+  qtyMultiplier: string;
   conditions: string;
   zins: boolean;
   shelfLife: string;
@@ -764,14 +764,14 @@ export interface GeneratedProductListEventResponse {
 }
 
 export interface PriceProductListItem {
-  productId: number;
+  productId?: number;
   productVariantId: number;
   name: string;
   ptr: number;
   pts: number;
-  cfas: Cfa[];
+  cfas?: Cfa[];
   sku?: string;
-  oldPtr?: number;
+  oldPts?: number;
 }
 
 export type PriceListMobileState = {

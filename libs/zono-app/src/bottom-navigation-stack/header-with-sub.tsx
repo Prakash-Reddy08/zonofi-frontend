@@ -27,6 +27,7 @@ interface HeaderWithSubProps {
   toolTipIcon?: React.ReactNode;
   isAmount?: boolean;
   isIcon?: boolean;
+  isIconLeft?: boolean;
   icon?: JSX.Element;
 }
 export const HeaderWithSub: React.FC<HeaderWithSubProps> = ({
@@ -45,6 +46,7 @@ export const HeaderWithSub: React.FC<HeaderWithSubProps> = ({
   isAmount = false,
   amountFontStyle = globalStyles.ttHovesMedium12,
   isIcon = false,
+  isIconLeft = false,
   icon,
 }) => {
   const [tooltipOpen, setTooltipOpen] = React.useState(false);
@@ -71,6 +73,7 @@ export const HeaderWithSub: React.FC<HeaderWithSubProps> = ({
         {header}
       </Text>
       <View style={[globalStyles.flexRowAlCenter, subContainerStyle]}>
+        {isIcon && isIconLeft && icon}
         <Text
           style={[
             subFontStyle,
@@ -104,7 +107,7 @@ export const HeaderWithSub: React.FC<HeaderWithSubProps> = ({
             </Tooltip>
           </View>
         )}
-        {isIcon && icon}
+        {isIcon && !isIconLeft && icon}
       </View>
     </View>
   );

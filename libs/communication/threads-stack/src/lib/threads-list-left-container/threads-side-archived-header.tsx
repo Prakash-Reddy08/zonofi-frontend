@@ -3,7 +3,7 @@ import { ThemeContext, colors } from '@zonofi/shared';
 import './styles.scss';
 
 interface ThreadSideArchivedHeaderProps {
-  onClickView: () => any;
+  onClickView: () => void;
 }
 
 export const ThreadSideArchivedHeader: React.FC<
@@ -14,7 +14,7 @@ export const ThreadSideArchivedHeader: React.FC<
   return (
     <div className="thread-archived-header">
       <span
-        style={{ ...theme.fontConfig.regular }}
+        style={{ ...theme.fontConfig.semiBold }}
         className="comms-font-size-regular"
       >
         View Closed Issues

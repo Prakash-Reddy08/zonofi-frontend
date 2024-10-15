@@ -1,4 +1,4 @@
-import { getFormattedAmount } from '@zonofi/common';
+import { convertUTCToIST, getFormattedAmount } from '@zonofi/common';
 import {
   EpochScreenType,
   getConfigByTableKey,
@@ -7,6 +7,9 @@ import {
   getWorkspaceId,
   useAppSelector,
   useInvoiceReportMutation,
+  useInvoiceReportFilterMutation,
+  SiftScreenEnum,
+  getAppliedFiltersByScreen,
 } from '@zonofi/seller-rtk-store';
 
 import { ThemeContext, renderFooterContentItem, colors } from '@zonofi/shared';
@@ -15,7 +18,7 @@ import {
   useReportCore,
 } from '@zonofi/commerce-reports-stack';
 import moment from 'moment';
-import { useContext } from 'react';
+import { useContext, useEffect } from 'react';
 
 export const useInvoiceReport = () => {
   const { theme } = useContext(ThemeContext);
@@ -26,6 +29,10 @@ export const useInvoiceReport = () => {
   const searchText = useAppSelector(getSearchKey);
   const reportColumnConfig = useAppSelector(
     getConfigByTableKey('invoiceReport')
+  );
+
+  const appliedSiftFilters = useAppSelector(
+    getAppliedFiltersByScreen(SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS)
   );
 
   const [invoicePerformanceReportAPI, invoicePerformanceReportAPIResponse] =
@@ -39,7 +46,10 @@ export const useInvoiceReport = () => {
     invoicePerformanceReportEnterAPIResponse,
   ] = useInvoiceReportMutation();
 
+  const [invoiceReportFilterApi] = useInvoiceReportFilterMutation();
+
   const fetchReport = (type?: string) => {
+    const invoiceStatus = appliedSiftFilters?.invoiceStatus;
     const fetchApi =
       type === 'search'
         ? invoicePerformanceReportSearchAPI
@@ -56,6 +66,9 @@ export const useInvoiceReport = () => {
       ...(type === 'search' || type === 'enter'
         ? { searchKey: searchText }
         : {}),
+      filters: {
+        invoiceStatus: invoiceStatus,
+      },
       orderBy: [],
     };
     fetchApi(payload);
@@ -64,7 +77,6 @@ export const useInvoiceReport = () => {
   const {
     showSearchedResults,
     showSearchCard,
-    renderSearchCard,
     pageNo,
     pageSize,
     onSelectPage,
@@ -84,7 +96,22 @@ export const useInvoiceReport = () => {
     setToastMsg,
     toastMsg,
     handleKeyEnter,
-  } = useReportCore({ fetchReport, initialSortValue: 'invoiceDate' });
+  } = useReportCore({
+    fetchReport,
+    initialSortValue: 'invoiceDate',
+    SiftScreenType: SiftScreenEnum.INVOICE_REPORTS,
+  });
+
+  useEffect(() => {
+    invoiceReportFilterApi({
+      body: {
+        startDate: moment(startDate).format('YYYY-MM-DD').toString(),
+        endDate: moment(endDate).format('YYYY-MM-DD').toString(),
+        sellerWorkspaceId: workspaceId,
+      },
+      filterScreen: SiftScreenEnum.INVOICE_REPORTS,
+    });
+  }, [startDate, endDate]);
 
   const reportData = {
     reportSearchData: invoicePerformanceReportSearchAPIResponse?.data?.data,
@@ -176,7 +203,9 @@ export const useInvoiceReport = () => {
     },
   ];
 
-  const lastUpdatedAt = invoicePerformanceReportAPIResponse?.data?.updatedAt;
+  const lastUpdatedAt = invoicePerformanceReportAPIResponse?.data?.updatedAt
+    ? convertUTCToIST(invoicePerformanceReportAPIResponse?.data?.updatedAt)
+    : ''
 
   const reportId = '';
 
@@ -280,7 +309,6 @@ export const useInvoiceReport = () => {
     pageSize,
     onSelectPage,
     setPageNo,
-    renderSearchCard,
     handleKeyEnter,
     showSearchCard,
     reportData,

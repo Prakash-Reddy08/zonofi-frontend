@@ -54,12 +54,29 @@ export default function ChannelMemberDetails(
   >([]);
   const { theme } = React.useContext(ThemeContext);
 
-  const customersConfig = useAppSelector(
+  const customersListConfig = useAppSelector(
     getConfigByTableKey('commsDetailsCustomers')
   );
-  const teamConfig = useAppSelector(
+  const { action, ...restCustomerColumns } = customersListConfig || {};
+  const customersConfig = React.useMemo(() => {
+    if (channelData?.channelSubType === ChannelTypeEnum.ISSUETHREAD) {
+      return restCustomerColumns;
+    }
+    return customersListConfig;
+  }, [channelData]);
+
+  const teamsTableConfig = useAppSelector(
     getConfigByTableKey('commsDetailsTeamMembers')
   );
+
+  const { roleInThread, ...restTeamColumns } = teamsTableConfig || {};
+
+  const teamConfig = React.useMemo(() => {
+    if (channelData?.channelSubType === ChannelTypeEnum.ISSUETHREAD) {
+      return teamsTableConfig;
+    }
+    return restTeamColumns;
+  }, []);
 
   const { customers, teamMembers } = channelData || {};
 
@@ -83,8 +100,6 @@ export default function ChannelMemberDetails(
       ?.includes(searchTerm?.toLowerCase()?.replace(/\s/g, '') || '') ??
       false);
 
-  const { role, ...restTeamConfig } = teamConfig || {};
-
   const allTabs: Tabs = React.useMemo(
     () => ({
       customer: {
@@ -104,9 +119,7 @@ export default function ChannelMemberDetails(
       teamMember: {
         title: 'Team Members',
         tabText: `${teamMembers?.length || ''} Team Members`,
-        tableConfig: channelData.type.includes('TH')
-          ? restTeamConfig
-          : teamConfig,
+        tableConfig: teamConfig,
         addMoreText: 'Add/Modify Team',
         addMoreFunction: () => onOpenAddChannelMembers('teamMembers'),
         searchPlaceholder: 'Search by Name, and Mobile Number',
@@ -124,7 +137,7 @@ export default function ChannelMemberDetails(
     return Object.fromEntries(
       Object.entries(allTabs).filter(([key]) => tabs.includes(key))
     );
-  }, [allTabs, channelData?.type]);
+  }, []);
 
   React.useEffect(() => {
     return () => {
