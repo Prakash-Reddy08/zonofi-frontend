@@ -187,7 +187,27 @@ export const ReportList: React.FC<ReportListProps> = ({
         ) : (
           item?.salesPersonsName ?? '-'
         ),
-      customers: item?.customers ?? '-',
+      customers:
+        reportType === ReportType.SALES_LEADERBOARD_REPORT ? (
+          <TexWithTruncate
+            textWithHyperLink={true}
+            onClickAction={() => {
+              navigate(
+                `${PRINCIPAL_COMMERCE_APP_ROUTES?.CUSTOMER_PERFORMACE_REPORTS}?salesTeamMemberId=${item?.salesTeamMemberId}`
+              );
+              dispatch(
+                updateAppliedFiltersByScreenAndValue({
+                  screen: SiftScreenEnum?.INVOICE_REPORTS,
+                  value: { salesTeamMemberId: [item?.salesTeamMemberId] },
+                })
+              );
+            }}
+            title={item?.customers ?? '0'}
+            truncateValue={20}
+          />
+        ) : (
+          item?.totalInvoices ?? '-'
+        ),
       checkIns: item?.checkins ?? '-',
       numberOfOrders: item?.noOfOrders ?? '-',
       totalSKU: item?.totalSku ?? '-',
@@ -280,7 +300,27 @@ export const ReportList: React.FC<ReportListProps> = ({
         ) : (
           item?.totalOrders ?? item?.noOfOrders ?? '-'
         ),
-      noOfInvoices: item?.totalInvoices ?? '-',
+      noOfInvoices:
+        reportType === ReportType.CUSTOMER_PERFORMANCE_REPORT ? (
+          <TexWithTruncate
+            textWithHyperLink={true}
+            onClickAction={() => {
+              navigate(
+                `${PRINCIPAL_COMMERCE_APP_ROUTES?.INVOICE_REPORTS}?customerId=${item?.customerId}`
+              );
+              dispatch(
+                updateAppliedFiltersByScreenAndValue({
+                  screen: SiftScreenEnum?.INVOICE_REPORTS,
+                  value: { customerId: [item?.customerId] },
+                })
+              );
+            }}
+            title={item?.totalOrders ?? '0'}
+            truncateValue={20}
+          />
+        ) : (
+          item?.totalInvoices ?? '-'
+        ),
       invoicesValue: item?.totalInvoicesValue
         ? typeof item?.totalInvoicesValue === 'string'
           ? getFormattedAmount(Number(item?.totalInvoicesValue ?? 0) / 100)
