@@ -85,7 +85,6 @@ export const SalesLeaderboardReportScreen: React.FC<
         sortBy={sortBy}
         sortDirection={sortDirection}
         pageSize={pageSize}
-
       />
       <div
         style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
@@ -173,6 +172,7 @@ export const SalesLeaderboardReportScreen: React.FC<
               fetchTeamMember={fetchTeamMember}
               setOpenTeamDetailsDrawer={setOpenTeamDetailsDrawer}
               startRecord={pagination?.startRecord}
+              reportType={ReportType.SALES_LEADERBOARD_REPORT}
             />
           )}
         </div>
