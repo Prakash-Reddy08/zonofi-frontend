@@ -23,6 +23,11 @@ import {
   ChannelTypeEnum,
 } from '../channel';
 import { isWeb } from '@zonofi/common';
+import {
+  addListInputItems,
+  ListInputItemOptions,
+  mapDataToInputItemsFromAppliedFilter,
+} from '../filter';
 
 export const threadApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -190,6 +195,65 @@ export const threadApi = Api.injectEndpoints({
           body: arg?.body,
           params: arg?.params,
         };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then((response) => {
+            const { data } = response;
+            const customerInputItems = mapDataToInputItemsFromAppliedFilter(
+              data?.customers,
+              'inviteId',
+              'name',
+              ListInputItemOptions.customers
+            )?.filter((x: any) => x.value);
+
+            const cfasInputItems = mapDataToInputItemsFromAppliedFilter(
+              data?.cfas,
+              'id',
+              'cfaCode',
+              ListInputItemOptions.cfa
+            )?.filter((x: any) => x.value);
+
+            const memberInputItems = mapDataToInputItemsFromAppliedFilter(
+              data?.members,
+              'inviteId',
+              'employeeName',
+              ListInputItemOptions.teamMembers
+            )?.filter((x: any) => x.value);
+
+            const divisionInputItems = mapDataToInputItemsFromAppliedFilter(
+              data?.divisions,
+              'id',
+              'code',
+              ListInputItemOptions.divisions
+            );
+
+            dispatch(
+              addListInputItems({
+                inputItems: customerInputItems,
+                key: ListInputItemOptions.customers,
+              })
+            );
+            dispatch(
+              addListInputItems({
+                inputItems: cfasInputItems,
+                key: ListInputItemOptions.cfa,
+              })
+            );
+            dispatch(
+              addListInputItems({
+                inputItems: memberInputItems,
+                key: ListInputItemOptions.teamMembers,
+              })
+            );
+            dispatch(
+              addListInputItems({
+                inputItems: divisionInputItems,
+                key: ListInputItemOptions.divisions,
+              })
+            );
+          })
+          .catch((error) => console.log(error));
       },
     }),
 

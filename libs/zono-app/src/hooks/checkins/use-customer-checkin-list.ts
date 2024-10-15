@@ -16,13 +16,11 @@ export const useCustomerCheckinList = (
 ) => {
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const isSeller = useGetLoggedInUserType() === 'principal';
-  const teamMemberId = useAppSelector(getUserData)?.inviteId;
   const [fetch, response] = useLazyCustomerVisitQuery();
 
   const getData = () => {
     fetch({
       ...(customerId ? { customerId } : {}),
-      ...(isSeller ? {} : { teamMemberId }),
       sellerWorkspaceId,
       isSeller,
       startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),

@@ -4,6 +4,7 @@ import { ThreadScreenModalRef } from '../types';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   BooleanInputItemOptions,
+  ChannelTypeEnum,
   EntityType,
   InputItem,
   ListInputItemOptions,
@@ -12,6 +13,7 @@ import {
   getWorkspaceId,
   store,
   updateSearchListInputItem,
+  useGetThreadFiltersMutation,
   useLazyGetCustomerListSearchQuery,
 } from '@zonofi/seller-rtk-store';
 import { RNSmartFilter } from '../smart-filter';
@@ -31,6 +33,7 @@ export const ThreadsModalGroup = forwardRef(
     const filterRef = React.useRef<BottomSheetModal>(null);
 
     const [fetchCustomers] = useLazyGetCustomerListSearchQuery();
+    const [fetchThreadFilters] = useGetThreadFiltersMutation();
     const workspaceId = getWorkspaceId(store.getState());
 
     const getCustomerFilterData = async (searchKey?: string) => {
@@ -63,6 +66,20 @@ export const ThreadsModalGroup = forwardRef(
       });
     }, []);
 
+    useEffect(() => {
+      const channelType =
+        selectedTab === 0 ? 'C' : selectedTab === 1 ? 'THT' : 'THG';
+      fetchThreadFilters({
+        workspaceId,
+        body: {
+          channelType,
+        },
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+      });
+    }, [selectedTab]);
+
     const onSearchFilter = (searchKey: string) => {
       if (searchKey?.length > 2)
         getCustomerFilterData(searchKey).then((customers) => {
@@ -91,9 +108,18 @@ export const ThreadsModalGroup = forwardRef(
 
     const listInputItemOptions =
       selectedTab === 0
-        ? [ListInputItemOptions.threadActionsTags]
+        ? [
+            ListInputItemOptions.threadActionsTags,
+            ListInputItemOptions.customers,
+            ListInputItemOptions.teamMembers,
+            ListInputItemOptions.cfa,
+            ListInputItemOptions.divisions,
+          ]
         : selectedTab === 1
-        ? [ListInputItemOptions.issueTransactionType]
+        ? [
+            ListInputItemOptions.issueTransactionType,
+            ListInputItemOptions.teamMembers,
+          ]
         : [];
 
     return (
