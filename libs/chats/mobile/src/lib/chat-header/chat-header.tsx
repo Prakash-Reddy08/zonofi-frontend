@@ -10,15 +10,11 @@ import {
   getVisitedCustomers,
   IssueStatus as IssueStatusEnum,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { camelCase, startCase } from 'lodash';
 import React from 'react';
-import {
-  StatusBar,
-  StyleSheet,
-  TouchableOpacity,
-  View
-} from 'react-native';
+import { StatusBar, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { ACTUAL_WIDTH, conversationStyles } from '../styles';
 import { Text } from '../text';
 import { CheckinTooltipContent, Tooltip, useTooltip } from '../tooltip';
@@ -47,13 +43,16 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
 }) => {
   const { channelName, channelMembersCount, locked, type, customerId } =
     useGetCurrentChannelData();
+  const isSales = useGetLoggedInUserType() === 'sales';
+  const isShowCheckinToolTip =
+    isSales && type === ChannelTypeEnum.CUSTOMERTHREAD;
   const {
     ref: checkinRef,
     onLayout: onCheckInLayout,
     onClose: onToolTipClose,
     showToolTip,
     tooltipPosition,
-  } = useTooltip();
+  } = useTooltip(isShowCheckinToolTip);
   const title = isIssueThread ? issueThreadData?.channelName : channelName;
 
   const visitedCustomers = useAppSelector(getVisitedCustomers);
@@ -143,7 +142,10 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
         left={tooltipPosition.left / 2}
         containerstyle={styles.tooltipContainer}
       >
-        <CheckinTooltipContent position={tooltipPosition} onPress={onToolTipClose} />
+        <CheckinTooltipContent
+          position={tooltipPosition}
+          onPress={onToolTipClose}
+        />
       </Tooltip>
     </>
   );
