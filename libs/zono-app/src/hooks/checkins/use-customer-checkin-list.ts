@@ -22,7 +22,7 @@ export const useCustomerCheckinList = (
   const getData = () => {
     fetch({
       ...(customerId ? { customerId } : {}),
-      // ...(isSeller ? {} : { teamMemberId }),
+      ...(isSeller ? {} : { teamMemberId }),
       sellerWorkspaceId,
       isSeller,
       startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
