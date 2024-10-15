@@ -53,12 +53,11 @@ export const useSalesTeamCheckinReport = () => {
       sellerWorkspaceId: workspaceId,
       pageSize: pageSize,
       pageNo: pageNo,
-      filters: [
-        {
-          customerIds: customer,
-          teamMemberIds: teamMemberIds,
-        },
-      ],
+      filters: {
+        customerIds: customer,
+        teamMemberIds: teamMemberIds,
+      },
+
       ...(type === 'search' || type === 'enter'
         ? { searchKey: searchText }
         : {}),

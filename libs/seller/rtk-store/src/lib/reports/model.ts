@@ -925,7 +925,7 @@ export interface salesTeamCheckinReportRequest {
   filters: {
     customerIds?: string[];
     teamMemberIds?: string[];
-  }[];
+  };
 }
 
 export interface PaymentsReportRequest {

@@ -201,7 +201,7 @@ export const ReportList: React.FC<ReportListProps> = ({
               );
               dispatch(
                 updateAppliedFiltersByScreenAndValue({
-                  screen: SiftScreenEnum?.INVOICE_REPORTS,
+                  screen: SiftScreenEnum?.CUSTOMER_PERFORMANCE_REPORTS,
                   value: { salesTeamMemberId: [item?.salesTeamMemberId] },
                 })
               );
