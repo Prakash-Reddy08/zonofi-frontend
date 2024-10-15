@@ -9,6 +9,7 @@ import {
   Theme,
   colors,
   PRINCIPAL_COMMERCE_APP_ROUTES,
+  ALL_ROUTES,
 } from '@zonofi/shared';
 import {
   ColumnConfig,
@@ -180,8 +181,11 @@ export const ReportList: React.FC<ReportListProps> = ({
             textWithHyperLink={true}
             color={colors.vividSkyBlue.color}
             onClickAction={() => {
-              fetchTeamMember && fetchTeamMember(item?.salesTeamMemberId ?? '');
-              setOpenTeamDetailsDrawer && setOpenTeamDetailsDrawer(true);
+              navigate(
+                `${ALL_ROUTES.SALES_TEAM_SCREEN.path}?id=${item.salesTeamMemberId}`
+              );
+              // fetchTeamMember && fetchTeamMember(item?.salesTeamMemberId ?? '');
+              // setOpenTeamDetailsDrawer && setOpenTeamDetailsDrawer(true);
             }}
           />
         ) : (
@@ -335,7 +339,7 @@ export const ReportList: React.FC<ReportListProps> = ({
                 })
               );
             }}
-            title={item?.totalOrders ?? '0'}
+            title={item?.totalInvoices ?? '0'}
             truncateValue={20}
           />
         ) : (
