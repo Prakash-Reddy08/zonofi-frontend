@@ -15,6 +15,7 @@ import {
   ThemeContext,
 } from '@zonofi/shared';
 import WeekList from '../week-list/week-list';
+import moment from 'moment';
 
 interface SelectedDate {
   label: DateFilter;
@@ -92,7 +93,9 @@ export const ReportHeaderDateDropdown: React.FC = () => {
               color: '#091E42',
             }}
           >
-            {selectedDate?.label}
+            {`${moment(startDate).format('DD MMM YY')} to ${moment(
+              endDate
+            ).format('DD MMM YY')}`}
           </span>
           <img
             alt=""
