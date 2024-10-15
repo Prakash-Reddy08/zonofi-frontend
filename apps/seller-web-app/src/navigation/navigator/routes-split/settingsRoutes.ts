@@ -4,8 +4,8 @@ import {
   SettingsLayout,
   ImportSettingsLayout,
   WhatsAppOnboardingScreen,
-  SalesTeamScreen,
 } from '../../../screens';
+import { SalesTeamScreen } from '@zonofi/seller-components';
 
 const settingsRoutes = [
   {

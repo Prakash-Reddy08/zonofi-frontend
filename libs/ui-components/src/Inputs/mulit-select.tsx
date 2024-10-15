@@ -66,6 +66,10 @@ interface MultiSelectProps {
    * Disabled multi-select or select. By defaut false is given
    */
   disabled?: boolean;
+  /**
+   * Callback function to be called on click of multiselect
+   */
+  onclick?: () => void;
 }
 
 const uncheckedIcon = (
@@ -106,6 +110,7 @@ export function MultiSelect(props: MultiSelectProps) {
     singleSelect = false,
     endAdornment = null,
     disabled = false,
+    onclick,
   } = props;
   const { theme } = useContext(ThemeContext);
   const [borderColor, setBorderColor] = useState('#626F86');
@@ -135,9 +140,10 @@ export function MultiSelect(props: MultiSelectProps) {
         disableCloseOnSelect={!singleSelect}
         limitTags={4}
         options={options}
-        readOnly = {disabled}
+        readOnly={disabled}
         className="autocomplete-search-location"
         sx={{
+
           '& fieldset': {
             border: 'none',
           },
@@ -154,7 +160,7 @@ export function MultiSelect(props: MultiSelectProps) {
             },
           },
         }}
-        style={{ width: '400px', ...customMultiSelectStyle }}
+        style={{ width: '400px', backgroundColor:'white', ...customMultiSelectStyle }}
         clearIcon={null}
         onChange={(event, newValue) => {
           if (!singleSelect) {
@@ -230,6 +236,7 @@ export function MultiSelect(props: MultiSelectProps) {
             InputProps={{
               ...params.InputProps,
               endAdornment: endAdornment,
+              onClick :() => onclick && onclick(),
               onFocus: () => setBorderColor('#33A7E8'),
               onBlur: () => setBorderColor('#626F86'),
               sx: {

@@ -1,19 +1,19 @@
 import {
-  getSearchKey,
   getWorkspace,
   Permission,
   useAppSelector,
   useGetRoleByIDsMutation,
 } from '@zonofi/seller-rtk-store';
 import { SalesManData } from './useSalesManagementTabs';
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { InputText, SHARED_SVGS } from '@zonofi/shared';
 interface UseRolesAccessProps {
   salesManData?: SalesManData;
 }
 export const useRolesAndAccess = (props: UseRolesAccessProps) => {
   const { salesManData } = props;
   const workSpace = useAppSelector(getWorkspace);
-  const searchKey = useAppSelector(getSearchKey);
+  const [searchKey, setSearchKey] = useState('');
   const [userPermissions, setUserPermissions] = useState<Permission[]>([]);
   const [getPermissions, permissionsResponse] = useGetRoleByIDsMutation();
 
@@ -39,6 +39,26 @@ export const useRolesAndAccess = (props: UseRolesAccessProps) => {
     return { data, readAccess, writeAccess };
   };
 
+  const InputSearch = () => {
+    return (
+      <InputText
+        name={'search'}
+        onBlur={() => {}}
+        placeholder="Search Roles And Access"
+        inputFieldProps={{
+          style: {
+            padding: '6px 12px',
+          },
+          onChange: (e) => {
+            setSearchKey(e.target.value);
+          },
+        }}
+        textFeildStyleProps={{ minWidth: '400px', height: '32px' }}
+        endAdornment={<img alt="search-glass" src={SHARED_SVGS.searchIcon} />}
+      />
+    );
+  };
+
   useEffect(() => {
     getPermissions({
       isSeller: workSpace.isSeller,
@@ -54,8 +74,8 @@ export const useRolesAndAccess = (props: UseRolesAccessProps) => {
 
   useEffect(() => {
     if (searchKey) {
-      const data = permissionsResponse?.data?.permissions?.filter((permission) =>
-        permission.code.includes(searchKey)
+      const data = permissionsResponse?.data?.permissions?.filter(
+        (permission) => permission.code.includes(searchKey)
       );
       setUserPermissions(data);
     } else {
@@ -65,5 +85,6 @@ export const useRolesAndAccess = (props: UseRolesAccessProps) => {
 
   return {
     columnData,
+    InputSearch,
   };
 };
