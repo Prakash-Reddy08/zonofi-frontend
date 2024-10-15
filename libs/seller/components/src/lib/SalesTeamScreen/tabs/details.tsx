@@ -5,11 +5,11 @@ import { DualButton, MultiSelect, GetString } from '@zonofi/ui-components';
 import { SalesManData } from '../hooks/useSalesManagementTabs';
 import { isEmpty } from 'lodash';
 import { Toast } from '@zonofi/seller-design-system';
-import { SHARED_SVGS } from '@zonofi/shared';
-import { Image } from 'react-native';
+import { SHARED_SVGS,Avatar } from '@zonofi/shared';
+
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import Clipboard from '@react-native-clipboard/clipboard';
-import { is } from 'date-fns/locale';
+
 interface DetailsProps {
   salesManData?: SalesManData;
 }
@@ -59,6 +59,7 @@ export const Details = (props: DetailsProps) => {
   return (
     <>
       <div className="detail-tab">
+        <Avatar cfa={true} title={userName} size={130} />
         <div style={{ display: 'flex', gap: 6 }}>
           <span
             style={{
@@ -72,9 +73,14 @@ export const Details = (props: DetailsProps) => {
 
           {!editPhnEmail && (
             <span
-              onClick={() =>
-                editPhnEmail ? updateUserPhnEmail() : setEditPhnEmail(true)
-              }
+              onClick={() => {
+                if (editPhnEmail) {
+                  updateUserPhnEmail();
+                } else {
+                  setEditPhnEmail(true);
+                  setEditDetails(false);
+                }
+              }}
             >
               <img
                 src={SHARED_SVGS.EditIcon}
@@ -268,9 +274,14 @@ export const Details = (props: DetailsProps) => {
 
           {!editDetails && (
             <span
-              onClick={() =>
-                editDetails ? updateUserTypeRoleAndName() : setEditDetails(true)
-              }
+              onClick={() => {
+                if (editDetails) {
+                  updateUserTypeRoleAndName();
+                } else {
+                  setEditDetails(true);
+                  setEditPhnEmail(false);
+                }
+              }}
             >
               <img
                 src={SHARED_SVGS.EditIcon}
@@ -445,17 +456,63 @@ export const Details = (props: DetailsProps) => {
           </span>
         )}
         {salesManData.userType === 'CFA' && (
-          <MultiSelect
-            title="Select CFA"
-            disabled={!editDivision}
-            hideAvatar={true}
-            options={cfaOption}
-            value={selectedCfa}
-            singleSelect={true}
-            onSelectValue={(val) => setSelectedCfa(val)}
-            placeholder={selectedCfa.name !== '' ? '' : 'Select CFA'}
-            customInputStyle={{ minHeight: '44px' }}
-          />
+          <div>
+            <GetString
+              text={'Select CFA'}
+              fontColor="rgba(0, 0, 0, 0.85)"
+              fontSize="12px"
+              style={{ marginBottom: 4 }}
+              fontStyle="semibold"
+            />
+            {!editDivision ? (
+              <span>
+                <span
+                  style={{
+                    marginRight: 3,
+                    paddingLeft: 0,
+                    ...inputLabelStyle,
+                  }}
+                >
+                  {selectedCfa?.name}
+                </span>
+                <button
+                  onClick={() => handleCopy(selectedCfa?.name)}
+                  style={{
+                    height: 20,
+                    width: 20,
+                    marginTop: -6,
+                    backgroundColor: 'transparent',
+                    border: 'none',
+                    padding: 0,
+                  }}
+                >
+                  <img
+                    src={Z_SVGS.Copy}
+                    alt="copy"
+                    style={{
+                      height: 16,
+                      width: 14,
+                      marginTop: -6,
+                      backgroundColor: 'transparent',
+                      border: 'none',
+                      padding: 0,
+                    }}
+                  />
+                </button>
+              </span>
+            ) : (
+              <MultiSelect
+                disabled={!editDivision}
+                hideAvatar={true}
+                options={cfaOption}
+                value={selectedCfa}
+                singleSelect={true}
+                onSelectValue={(val) => setSelectedCfa(val)}
+                placeholder={selectedCfa.name !== '' ? '' : 'Select CFA'}
+                customInputStyle={{ minHeight: '44px' }}
+              />
+            )}
+          </div>
         )}
         {salesManData.userType === 'Sales' && (
           <MultiSelect
