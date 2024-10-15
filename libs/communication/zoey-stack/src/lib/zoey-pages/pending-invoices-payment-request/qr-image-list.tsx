@@ -138,14 +138,14 @@ export const QrImageList: React.FC<QrImageListProps> = ({
     }
   };
 
-  const handleDelete = () => {
+  const handleDelete =async () => {
     setWarningModal(false);
-    deleteFile({
+    await deleteFile({
       workspaceId,
-      documentType: 'payment',
+      documentType: 'payment/qr_code',
       entityId: deleteFileName.substring(0, deleteFileName.lastIndexOf('.')),
-      subType: 'qr_code',
     });
+    fetchUploadedFiles()
   };
 
   const onUploadFile = async (presignedUrl: string) => {
@@ -169,11 +169,12 @@ export const QrImageList: React.FC<QrImageListProps> = ({
   };
 
   useEffect(() => {
-    if (deleteResponse?.isSuccess && deleteResponse?.data) {
-      const { url } = (deleteResponse?.data || [])[0];
+    if (deleteResponse?.isSuccess && Array.isArray(deleteResponse?.data)) {
+      const { url } = deleteResponse?.data[0] || {};
       if (url) onDeleteFile(url);
     }
   }, [deleteResponse]);
+  
 
   const uploadCard = () => {
     return (
