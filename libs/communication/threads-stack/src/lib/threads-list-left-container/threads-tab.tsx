@@ -74,8 +74,8 @@ const MoreThreadsTags: React.FC<{ tags: ThreadTagListItem[] }> = ({
           {`+ ${tags.length}`}
         </div>
       }
-      on={['click']}
-      closeOnDocumentClick
+      on={['hover']}
+      closeOnEscape
       arrow={false}
       arrowStyle={{ display: 'none' }}
       position={['bottom left', 'top left']}
