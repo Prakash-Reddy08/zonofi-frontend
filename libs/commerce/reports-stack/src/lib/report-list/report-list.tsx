@@ -85,6 +85,8 @@ export const ReportList: React.FC<ReportListProps> = ({
     ''
   );
 
+  console.log(reportsData, 'data from backend');
+
   const getTableData = (data: any[]) => {
     return data?.map((item, index) => ({
       sNo: item?.isFooter ? '' : startRecord + index,
@@ -217,19 +219,60 @@ export const ReportList: React.FC<ReportListProps> = ({
           : item?.paymentCollectedByCheque
         : '-',
       noOfOrders:
-        reportType === ReportType.CUSTOMER_PERFORMANCE_REPORT ? (
+        reportType &&
+        [
+          ReportType.CUSTOMER_PERFORMANCE_REPORT,
+          ReportType.PRODUCT_PERFORMANCE_REPORT,
+          ReportType.SALES_LEADERBOARD_REPORT,
+          ReportType.SALES_LEADERBOARD_REPORT,
+        ].includes(reportType) ? (
           <TexWithTruncate
             textWithHyperLink={true}
             onClickAction={() => {
-              navigate(
-                `${PRINCIPAL_COMMERCE_APP_ROUTES?.ORDER_REPORTS}?customer=${item?.customerId}`
-              );
-              dispatch(
-                updateAppliedFiltersByScreenAndValue({
-                  screen: SiftScreenEnum?.ORDER_DETAILS_REPORT,
-                  value: { customer: [item?.customerId] },
-                })
-              );
+              if (
+                reportType === ReportType.CUSTOMER_PERFORMANCE_REPORT &&
+                item?.customerId
+              ) {
+                navigate(
+                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.ORDER_REPORTS}?customer=${item?.customerId}`
+                );
+                dispatch(
+                  updateAppliedFiltersByScreenAndValue({
+                    screen: SiftScreenEnum?.ORDER_DETAILS_REPORT,
+                    value: { customer: [item?.customerId] },
+                  })
+                );
+              } else if (
+                reportType === ReportType.PRODUCT_PERFORMANCE_REPORT &&
+                item?.productvariantid
+              ) {
+                navigate(
+                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.ORDER_REPORTS}?productVariantIds=${item?.productvariantid}`
+                );
+                dispatch(
+                  updateAppliedFiltersByScreenAndValue({
+                    screen: SiftScreenEnum?.ORDER_DETAILS_REPORT,
+                    value: { productVariantIds: [item?.productvariantid] },
+                  })
+                );
+              } else if (
+                reportType === ReportType.SALES_LEADERBOARD_REPORT &&
+                (item?.salesTeamMemberId || item?.id)
+              ) {
+                navigate(
+                  `${
+                    PRINCIPAL_COMMERCE_APP_ROUTES?.ORDER_REPORTS
+                  }?salesTeamMemberIds=${item?.salesTeamMemberId || item?.id}`
+                );
+                dispatch(
+                  updateAppliedFiltersByScreenAndValue({
+                    screen: SiftScreenEnum?.ORDER_DETAILS_REPORT,
+                    value: {
+                      salesTeamMemberIds: [item?.salesTeamMemberId || item?.id],
+                    },
+                  })
+                );
+              }
             }}
             title={item?.totalOrders ?? item?.noOfOrders ?? '-'}
             truncateValue={20}
