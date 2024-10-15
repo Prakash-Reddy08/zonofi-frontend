@@ -1,0 +1,234 @@
+.sales-detail-screen {
+  margin: 8px 12px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+
+  &-header {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 18px;
+    padding: 18px 16px;
+    background-color: white;
+    border-radius: 4px;
+  }
+
+  &-management-tabs {
+    flex: 1;
+    border-radius: 4px;
+    background-color: white;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  &-tabs {
+    display: flex;
+    padding-top: 12px;
+    border-bottom: 1px solid #EEEFF2;
+  }
+
+  &-activity-tab {
+    flex: 1;
+    display: flex;
+    overflow: scroll;
+  }
+
+  &-map-view {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    // margin: 8px 0px 8px 8px;
+    flex: 0.6;
+  }
+
+  &-activity-view {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 0.4;
+    box-shadow: 0px 0px 5px #00000029;
+    border-radius: 4px;
+    background-color: #F1F2F4;
+  }
+
+  &-activity-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 16px;
+    background-color: white;
+    border-radius: 4px;
+  }
+
+  &-date-activity {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+
+  &-download-activity {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  &-timeline-wrapper {
+    flex: 1;
+    overflow: scroll;
+    display: flex;
+    flex-direction: column;
+  }
+
+  &-timeline {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+}
+
+.user-activity {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow: scroll;
+}
+
+.clockin-clockout {
+  padding: 12px 16px;
+  background-color: white;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  border-radius: 8px;
+  border: 1px solid #F1F2F4;
+}
+
+.detail-tab {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  gap: 14px;
+  flex: 1;
+  overflow: scroll;
+
+  &-personal-details {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  &-role-and-types {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+}
+
+.visited-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #F1F2F4;
+  border-radius: 8px;
+  background-color: white;
+
+  &-user-avatar {
+    display: flex;
+    gap: 12px;
+  }
+
+  &-user-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &-loaction {
+    display: flex;
+    gap: 12px;
+    margin: -8px;
+    padding: 8px;
+
+    &:hover {
+      border-radius: 4px;
+      background-color: #F7F8F9;
+    }
+  }
+
+  &-location-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &-update-user {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    margin-bottom: 16px;
+  }
+
+  &-status {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+
+  &-address-suggestion {
+    padding: 10px 8px;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    border: 1px solid #DCDFE4;
+    border-radius: 4px;
+    background-color: white;
+  }
+
+  &-date {
+    padding: 4px 16px;
+    display: flex;
+    align-items: center;
+  }
+
+  &-empty-view {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+  }
+}
+
+.role-access {
+  padding: 0px 16px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+
+  &-wrapper {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    overflow: scroll;
+  }
+
+  &-divider {
+    flex: 0.5;
+    display: flex;
+    flex-direction: column;
+  }
+
+  &-check-box-wrapper {
+    width: 49%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+}

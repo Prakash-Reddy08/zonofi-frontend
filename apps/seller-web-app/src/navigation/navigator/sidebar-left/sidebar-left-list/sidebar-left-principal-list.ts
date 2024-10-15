@@ -66,6 +66,7 @@ export const getSidebarLeftPrincipalList = (isPharmConnect: boolean) => {
       iconHighlightPaths: [
         ALL_ROUTES.FIRM_DETAILS.path,
         ALL_ROUTES.TEAM_INVITES_LIST.path,
+        ALL_ROUTES.SALES_TEAM_SCREEN.path,
         ALL_ROUTES.CREDENTIALS.path,
         ALL_ROUTES.PAYMENTS.path,
         ALL_ROUTES.CONFIGURATIONS.path,

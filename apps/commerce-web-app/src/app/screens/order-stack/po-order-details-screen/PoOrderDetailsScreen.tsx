@@ -774,6 +774,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
           quantity: selectedProduct?.minOrderQty,
           productVariantId: selectedProduct?.productVariantId,
           unitPrice: selectedProduct?.unitPrice * 100,
+          operator: 'add',
         },
       ],
       orderId: orderId,
@@ -790,6 +791,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
         quantity: line?.minOrderQty,
         productVariantId: line?.productVariantId,
         unitPrice: line?.unitPrice * 100,
+        operator: 'add',
       };
     });
 
