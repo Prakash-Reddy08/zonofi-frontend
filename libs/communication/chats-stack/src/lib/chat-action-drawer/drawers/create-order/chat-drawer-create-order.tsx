@@ -57,7 +57,10 @@ export const ChatDrawerForCreateOrder: React.FC<
 
   return (
     <DrawerWrapper open={isOpen} onClose={onCloseDrawer} width={'62%'}>
-      <div className="chat-drawer-main" style={{ background: 'white' }}>
+      <div
+        className="chat-drawer-main create-order-product-list-section"
+        style={{ background: 'white' }}
+      >
         <DrawerHeader
           onCloseActionDrawer={onCloseDrawer}
           action={actionDrawer?.type || ''}

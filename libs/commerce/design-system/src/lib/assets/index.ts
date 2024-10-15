@@ -54,6 +54,8 @@ import Disable from './svgs/Disabled.svg';
 import Neutral from './svgs/Neutral.svg';
 import DefaultCheck from './svgs/DefaultCheck.svg';
 import Checked from './svgs/Checked.svg';
+import { ReactComponent as DefaultCheckComponent } from './svgs/DefaultCheck.svg';
+import { ReactComponent as CheckedComponent } from './svgs/Checked.svg';
 import New from './svgs/New.svg';
 import offer from './svgs/offer.svg';
 import Special from './svgs/Special.svg';
@@ -204,7 +206,7 @@ export const SVGS = {
   Neutral: Neutral,
   DefaultCheck: DefaultCheck,
   Checked: Checked,
-  
+
   New: New,
   offer: offer,
   Special: Special,
@@ -293,6 +295,8 @@ export const SVGS = {
   SchemeDiscount,
   SchemeFreeProduct,
   CfaDivision,
+  DefaultCheckComponent,
+  CheckedComponent,
 };
 
 export const PNGS = {

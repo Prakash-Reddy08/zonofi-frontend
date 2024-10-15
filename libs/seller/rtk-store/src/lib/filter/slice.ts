@@ -64,6 +64,10 @@ const initialState: FiltersState = {
     sortField: { field: '', direction: SortDirection.ASCENDING },
   },
   epoch: {
+    [EpochScreenType.SALES_TEAM_ACTIVITY]: {
+      startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+      endDate: new Date(moment().format('YYYY-MM-DD')),
+    },
     [EpochScreenType.REPORT]: {
       startDate: new Date(moment().subtract(30, 'days').format()),
       endDate: new Date(moment().format('YYYY-MM-DD')),
