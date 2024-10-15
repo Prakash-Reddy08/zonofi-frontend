@@ -122,8 +122,15 @@
     flex-wrap: wrap;
   }
 
-  &-role-and-types {
+  &-role{
     display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  &-types {
+    display: flex;
+    
     gap: 12px;
     flex-wrap: wrap;
   }

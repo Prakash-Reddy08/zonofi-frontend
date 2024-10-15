@@ -5,7 +5,7 @@ import { DualButton, MultiSelect, GetString } from '@zonofi/ui-components';
 import { SalesManData } from '../hooks/useSalesManagementTabs';
 import { isEmpty } from 'lodash';
 import { Toast } from '@zonofi/seller-design-system';
-import { SHARED_SVGS,Avatar } from '@zonofi/shared';
+import { SHARED_SVGS, Avatar } from '@zonofi/shared';
 
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import Clipboard from '@react-native-clipboard/clipboard';
@@ -59,7 +59,7 @@ export const Details = (props: DetailsProps) => {
   return (
     <>
       <div className="detail-tab">
-        <Avatar cfa={true} title={userName} size={130} />
+        <Avatar cfa={true} title={userName} size={120} />
         <div style={{ display: 'flex', gap: 6 }}>
           <span
             style={{
@@ -91,7 +91,7 @@ export const Details = (props: DetailsProps) => {
                   marginTop: '4px',
                   marginRight: '7px',
                   filter:
-                    'brightness(0) saturate(100%) invert(38%) sepia(0%) saturate(0%) hue-rotate(204deg) brightness(94%) contrast(90%)', // Equivalent to tintColor in React Native
+                    'brightness(0) saturate(100%) invert(38%) sepia(0%) saturate(0%) hue-rotate(204deg) brightness(94%) contrast(90%)',
                 }}
               />
             </span>
@@ -117,6 +117,7 @@ export const Details = (props: DetailsProps) => {
                   paddingTop: 0,
                   marginTop: -6,
                   paddingLeft: 0,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
                 }}
               >
                 {`${
@@ -133,6 +134,7 @@ export const Details = (props: DetailsProps) => {
                     marginRight: 3,
                     paddingLeft: 0,
                     ...inputLabelStyle,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
                   }}
                 >
                   {userMobile}
@@ -195,6 +197,7 @@ export const Details = (props: DetailsProps) => {
                     marginRight: 3,
                     paddingLeft: 0,
                     ...inputLabelStyle,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
                   }}
                 >
                   {userEmail}
@@ -267,6 +270,7 @@ export const Details = (props: DetailsProps) => {
               ...theme.fontConfig.semiBold,
               fontSize: '16px',
               color: '#1D1D22',
+              fontFamily: theme.fontConfig.regular.fontFamily,
             }}
           >
             Details
@@ -298,7 +302,7 @@ export const Details = (props: DetailsProps) => {
             </span>
           )}
         </div>
-        <div className="detail-tab-role-and-types">
+        <div className="detail-tab-role">
           <div>
             <GetString
               text={'Full Name'}
@@ -314,34 +318,11 @@ export const Details = (props: DetailsProps) => {
                     marginRight: 3,
                     paddingLeft: 0,
                     ...inputLabelStyle,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
                   }}
                 >
                   {userName}
                 </span>
-                <button
-                  onClick={() => handleCopy(userName)}
-                  style={{
-                    height: 20,
-                    width: 20,
-                    marginTop: -6,
-                    backgroundColor: 'transparent',
-                    border: 'none',
-                    padding: 0,
-                  }}
-                >
-                  <img
-                    src={Z_SVGS.Copy}
-                    alt="copy"
-                    style={{
-                      height: 16,
-                      width: 14,
-                      marginTop: -6,
-                      backgroundColor: 'transparent',
-                      border: 'none',
-                      padding: 0,
-                    }}
-                  />
-                </button>
               </span>
             ) : (
               <InputText
@@ -356,82 +337,74 @@ export const Details = (props: DetailsProps) => {
                   style: inputLabelStyle,
                 }}
                 onBlur={() => {}}
-                textFeildStyleProps={{ minWidth: '400px' }}
+                textFeildStyleProps={{ minWidth: '400px', maxWidth: '400px' }}
               />
             )}
           </div>
 
-          <MultiSelect
-            title="Roles"
-            hideAvatar={true}
-            options={userRoleOption}
-            value={userRole}
-            disabled={!editDetails}
-            onSelectValue={(val) => setUserRole(val)}
-            placeholder={userRole.length !== 0 ? '' : 'User Role'}
-            customInputStyle={{ minHeight: '44px' }}
-          />
-          <div>
-            <GetString
-              text={'Type'}
-              fontColor="rgba(0, 0, 0, 0.85)"
-              fontSize="12px"
-              style={{ marginBottom: 4 }}
-              fontStyle="semibold"
-            />
+          <div style={{ display: 'flex', gap: 10 }}>
+            <div>
+              <GetString
+                text={'Role'}
+                fontColor="rgba(0, 0, 0, 0.85)"
+                fontSize="12px"
+                style={{ marginBottom: 4 }}
+                fontStyle="semibold"
+              />
 
-            {!editDetails ? (
-              <span>
-                <span
-                  style={{
-                    marginRight: 3,
-                    paddingLeft: 0,
-                    ...inputLabelStyle,
-                  }}
-                >
-                  {userType?.name}
-                </span>
-                <button
-                  onClick={() => handleCopy(userType?.name)}
-                  style={{
-                    height: 20,
-                    width: 20,
-                    marginTop: -6,
-                    backgroundColor: 'transparent',
-                    border: 'none',
-                    padding: 0,
-                  }}
-                >
-                  <img
-                    src={Z_SVGS.Copy}
-                    alt="copy"
-                    style={{
-                      height: 16,
-                      width: 14,
-                      marginTop: -6,
-                      backgroundColor: 'transparent',
-                      border: 'none',
-                      padding: 0,
-                    }}
-                  />
-                </button>
-              </span>
-            ) : (
               <MultiSelect
                 hideAvatar={true}
-                singleSelect={true}
-                options={typeOption}
-                value={userType}
+                options={userRoleOption}
+                value={userRole}
                 disabled={!editDetails}
-                onSelectValue={(val) => {
-                  isEmpty(val)
-                    ? setUserType({ id: '', name: '' })
-                    : setUserType({ id: val?.id, name: val?.name });
+                onSelectValue={(val) => setUserRole(val)}
+                placeholder={userRole.length !== 0 ? '' : 'User Role'}
+                customInputStyle={{
+                  minHeight: '44px',
+                 
+                 
                 }}
-                placeholder={userType.name !== '' ? '' : 'Select User Type'}
-                customInputStyle={{ minHeight: '44px' }}
               />
-            )}
+            </div>
+            <div>
+              <GetString
+                text={'Type'}
+                fontColor="rgba(0, 0, 0, 0.85)"
+                fontSize="12px"
+                style={{ marginBottom: 4 }}
+                fontStyle="semibold"
+              />
+
+              {!editDetails ? (
+                <span>
+                  <span
+                    style={{
+                      marginRight: 3,
+                      paddingLeft: 0,
+                      ...inputLabelStyle,
+                      fontFamily: theme.fontConfig.regular.fontFamily,
+                    }}
+                  >
+                    {userType?.name}
+                  </span>
+                </span>
+              ) : (
+                <MultiSelect
+                  hideAvatar={true}
+                  singleSelect={true}
+                  options={typeOption}
+                  value={userType}
+                  disabled={!editDetails}
+                  onSelectValue={(val) => {
+                    isEmpty(val)
+                      ? setUserType({ id: '', name: '' })
+                      : setUserType({ id: val?.id, name: val?.name });
+                  }}
+                  placeholder={userType.name !== '' ? '' : 'Select User Type'}
+                  customInputStyle={{ minHeight: '44px' }}
+                />
+              )}
+            </div>
           </div>
         </div>
         {!isEmpty(salesManData.userType) && (
@@ -471,6 +444,7 @@ export const Details = (props: DetailsProps) => {
                     marginRight: 3,
                     paddingLeft: 0,
                     ...inputLabelStyle,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
                   }}
                 >
                   {selectedCfa?.name}
@@ -537,6 +511,7 @@ export const Details = (props: DetailsProps) => {
             secondary={
               editDivision && {
                 text: 'Cancel',
+                fontColor: 'black',
                 onClick: () => setEditDivision(false),
               }
             }
