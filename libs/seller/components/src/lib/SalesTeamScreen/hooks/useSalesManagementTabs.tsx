@@ -3,13 +3,13 @@ import { ActivityTab } from '../tabs/activity';
 import { Details } from '../tabs/details';
 import { RolesAndAccess } from '../tabs/roles-and-access';
 import {
-  Cfa,
   Division,
   GetTeamMemberDetailResponse,
   getWorkspace,
   useAppSelector,
   useLazyGetTeamMemberDetailQuery,
   UserRole,
+  visitCfas,
 } from '@zonofi/seller-rtk-store';
 import { useSearchParams } from 'react-router-dom';
 
@@ -29,7 +29,7 @@ export interface SalesManData {
   userType: string;
   userRole: UserRole[];
   divisions: Division[];
-  cfas: Cfa[];
+  cfas: visitCfas[];
 }
 
 const salesManInitialState: SalesManData = {

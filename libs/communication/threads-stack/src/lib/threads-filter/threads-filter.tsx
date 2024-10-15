@@ -7,8 +7,17 @@ import { CustomSvg, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { Skeleton } from '@mui/material';
 import { useThreadsFilter } from './hooks/useThreadsFilter';
 import { isNull } from 'lodash';
+import { ThreadsAppliedFitlers } from '@zonofi/seller-rtk-store';
 
-export const ThreadsFilter: React.FC = () => {
+interface ThreadsFilterProps {
+  onApplyFilter: (appliedFilters: ThreadsAppliedFitlers) => any;
+  applyingFilter: boolean;
+}
+
+export const ThreadsFilter: React.FC<ThreadsFilterProps> = ({
+  onApplyFilter,
+  applyingFilter,
+}) => {
   const { theme } = useContext(ThemeContext);
   const {
     id,
@@ -21,6 +30,9 @@ export const ThreadsFilter: React.FC = () => {
     listThreadFiltersResponse,
     selectedFilterTab,
     handleChange,
+    onClearFilter,
+    appliedFilters,
+    initialState,
   } = useThreadsFilter();
 
   return (
@@ -62,7 +74,15 @@ export const ThreadsFilter: React.FC = () => {
             style={{ ...theme.fontConfig.semiBold }}
           >
             <span>Filters</span>
-            <span className="threads-filter-clear">Clear Filter</span>
+            <span
+              className="threads-filter-clear"
+              onClick={() => {
+                onClearFilter();
+                onApplyFilter(initialState);
+              }}
+            >
+              Clear Filter
+            </span>
           </div>
           {/* Tabs Start */}
           {listThreadFiltersResponse?.isLoading ? (
@@ -99,7 +119,7 @@ export const ThreadsFilter: React.FC = () => {
           {/* Filter List Start */}
           {listThreadFiltersResponse?.isLoading ? (
             <div className="threads-filter-tab-loading">
-              {Array.from(Array(6).keys()).map((row, index) => (
+              {Array.from(Array(8).keys()).map((row, index) => (
                 <div className="threads-filter-tab-list-item">
                   <Skeleton
                     animation="wave"
@@ -126,16 +146,23 @@ export const ThreadsFilter: React.FC = () => {
               </span>
             </div>
           ) : (
-            renderFilters()
+            <div className="threads-filter-list">{renderFilters()}</div>
           )}
           {/* Filter List End */}
           {tabs?.length !== 0 && !isNull(renderFilters()) && (
-            <div className="threads-filter-apply-btn">
+            <div
+              className={`threads-filter-apply-btn ${
+                applyingFilter ? 'threads-filter-apply-btn-loading' : ''
+              } `}
+              onClick={() => {
+                !applyingFilter ? onApplyFilter(appliedFilters) : {};
+              }}
+            >
               <span
                 className="comms-font-size-regular"
                 style={theme.fontConfig.semiBold}
               >
-                Apply Filters
+                {applyingFilter ? 'Applying...' : 'Apply Filters'}
               </span>
             </div>
           )}

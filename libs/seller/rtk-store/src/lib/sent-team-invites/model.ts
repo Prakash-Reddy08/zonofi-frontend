@@ -1,5 +1,6 @@
 import { WorkspaceRoleEntry } from '../auth';
 import { SenderWorkspace } from '../events';
+import { Cfa } from '../products';
 export interface SentTeamInvitesModel {
   id: string;
   phone: string;
@@ -455,10 +456,24 @@ export interface GetTeamMemberDetailResponse {
   createdDate: string;
   updatedDate: string;
   userType: string;
-  cfas: any[];
+  cfas: visitCfas[];
   divisions: any;
   teamCustomers: any[];
   senderWorkspace: SenderWorkspace;
+}
+
+export interface visitCfas {
+  id: string
+  isDefault: any
+  createdDate: string
+  updatedDate: string
+  supCode: any
+  isActive: boolean
+  startDate: any
+  endDate: any
+  workspaceId: string
+  fulfillmentLocationId: string
+  fulfillmentLocation: Cfa;
 }
 
 export interface UserRole {

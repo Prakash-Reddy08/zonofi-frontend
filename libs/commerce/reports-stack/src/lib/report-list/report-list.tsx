@@ -84,18 +84,11 @@ export const ReportList: React.FC<ReportListProps> = ({
     return data?.map((item, index) => ({
       sNo: item?.isFooter ? '' : startRecord + index,
       customerName:
-        (typeof item?.customerfirmname === 'string' ||
-          typeof item?.companyName === 'string' ||
-          typeof item?.customername === 'string' ||
-          typeof item?.customerName === 'string') &&
-        reportType === ReportType.CUSTOMER_PERFORMANCE_REPORT ? (
+        typeof item?.customerfirmname === 'string' ||
+        typeof item?.companyName === 'string' ||
+        typeof item?.customername === 'string' ||
+        typeof item?.customerName === 'string' ? (
           <TexWithTruncate
-            textWithHyperLink={true}
-            onClickAction={() => {
-              navigate(
-                `${PRINCIPAL_COMMERCE_APP_ROUTES?.ORDER_REPORTS}?customer=${item?.customerId}`
-              );
-            }}
             title={
               item?.customerfirmname ||
               item?.companyName ||
@@ -131,7 +124,21 @@ export const ReportList: React.FC<ReportListProps> = ({
           ? moment(item?.orderdate).format('Do MMM, YYYY')
           : item?.orderdate,
       orderQty: item?.totalqty,
-      orders: item?.totalorders ?? '0',
+      orders:
+        reportType === ReportType.CUSTOMER_PERFORMANCE_REPORT ? (
+          <TexWithTruncate
+            textWithHyperLink={true}
+            onClickAction={() => {
+              navigate(
+                `${PRINCIPAL_COMMERCE_APP_ROUTES?.ORDER_REPORTS}?customer=${item?.customerId}`
+              );
+            }}
+            title={item?.totalOrders ?? '0'}
+            truncateValue={20}
+          />
+        ) : (
+          item?.totalOrders ?? '0'
+        ),
       orderAmt: getFormattedAmount(Number(item?.totalvalue) / 100),
       orderNumber:
         item?.refordernumber ?? item?.orderNumber ?? '<Not-Available>',
@@ -204,7 +211,21 @@ export const ReportList: React.FC<ReportListProps> = ({
           ? Number(item?.paymentCollectedByCheque)?.toFixed(2)
           : item?.paymentCollectedByCheque
         : '-',
-      noOfOrders: item?.totalOrders ?? item?.noOfOrders ?? '-',
+      noOfOrders:
+        reportType === ReportType.CUSTOMER_PERFORMANCE_REPORT ? (
+          <TexWithTruncate
+            textWithHyperLink={true}
+            onClickAction={() => {
+              navigate(
+                `${PRINCIPAL_COMMERCE_APP_ROUTES?.ORDER_REPORTS}?customer=${item?.customerId}`
+              );
+            }}
+            title={item?.totalOrders ?? item?.noOfOrders ?? '-'}
+            truncateValue={20}
+          />
+        ) : (
+          item?.totalOrders ?? item?.noOfOrders ?? '-'
+        ),
       noOfInvoices: item?.totalInvoices ?? '-',
       invoicesValue: item?.totalInvoicesValue
         ? typeof item?.totalInvoicesValue === 'string'

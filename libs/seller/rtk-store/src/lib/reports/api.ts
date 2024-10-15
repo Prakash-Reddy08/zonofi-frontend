@@ -852,6 +852,27 @@ export const reportsApi = Api.injectEndpoints({
               ''
             )?.filter((x: any) => x.value);
 
+            const tags = [
+              {
+                id: '12am to 1pm',
+                name: 'Morning',
+              },
+              {
+                id: '1pm to 12am',
+                name: 'Evening',
+              },
+            ];
+            const tagsItems = mapDataToInputItems(tags, 'id', 'name')?.filter(
+              (x: any) => x.value
+            );
+
+            dispatch(
+              addListInputItems({
+                inputItems: tagsItems,
+                key: ListInputItemOptions.tags,
+              })
+            );
+
             dispatch(
               updateSiftByScreen({
                 screen: request?.filterScreen,

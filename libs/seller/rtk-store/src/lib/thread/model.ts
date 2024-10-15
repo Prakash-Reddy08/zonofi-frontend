@@ -255,12 +255,64 @@ export interface GetThreadFiltersResponse {
     employeeName?: string;
     employeeCode: string;
   }[];
-  status: {
-    invoice: string[];
-    payment: string[];
-    dispatch: string[];
-    campaign: string[];
-    priceList: string[];
-    orderStatus: string[];
+  status:
+    | {
+        invoice: string[];
+        payment: string[];
+        dispatch: string[];
+        campaign: string[];
+        priceList: string[];
+        orderStatus: string[];
+      }
+    | string[];
+  customers: {
+    inviteId: string;
+    distributorCode: string;
+    name: string;
+  }[];
+}
+
+export interface ApplyThreadsFilterRequest {
+  workspaceId: string;
+  body: ApplyThreadsFilterBodyRequest;
+  params: {
+    sellerWorkspaceId: string;
   };
+}
+
+export interface ApplyThreadsFilterBodyRequest {
+  channelType: string;
+  teamMemberIds?: any[];
+  divisionIds?: any[];
+  cfaIds?: any[];
+  status?: ApplyThreadsFilterStatusRequest | string[];
+  customers?: string[];
+}
+
+export interface ApplyThreadsFilterStatusRequest {
+  invoice: string[];
+  payment: string[];
+  campaign: string[];
+  dispatch: string[];
+  order: string[];
+  priceList: string[];
+}
+
+export interface ApplyThreadsFilterResponse {
+  id: string;
+  channelName: string;
+}
+
+export interface ThreadsAppliedFitlers {
+  transactionStatus: {
+    campaign: string[];
+    dispatch: string[];
+    invoice: string[];
+    order: string[];
+    payment: string[];
+    priceList: string[];
+  };
+  teamMember: string[];
+  customer: string[];
+  issueThreadTransaction: string[];
 }
