@@ -35,7 +35,11 @@ import {
   addAccountDetails,
   getOutstandingCustomerList,
 } from '../customers/slice';
-import { ListInputItemOptions, addListInputItems } from '../filter';
+import {
+  ListInputItemOptions,
+  addListInputItems,
+  mapDataToInputItems,
+} from '../filter';
 import { getQueryParams } from '../helpers';
 import { getConfigValue } from '@zonofi/common';
 
@@ -288,9 +292,40 @@ export const invoiceApi = Api.injectEndpoints({
     >({
       query(args) {
         return {
-          url: `/invoiceservice/dispatch/${args.workspaceId}?${getQueryParams(args.body)}`,
+          url: `/invoiceservice/dispatch/${args.workspaceId}?${getQueryParams(
+            args.body
+          )}`,
           method: 'get',
         };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((response) => {
+          const customerList = mapDataToInputItems(
+            response.data.customers,
+            'customerId',
+            'name'
+          )?.filter((x: any) => x.value);
+          dispatch(
+            addListInputItems({
+              inputItems: customerList,
+              key: ListInputItemOptions.customers,
+            })
+          );
+        });
+        const statsArray = [
+          { id: '0', name: 'Delivered' },
+          { id: '1', name: 'Dispatched' },
+        ];
+        const statusList = mapDataToInputItems(statsArray, 'id', 'name').filter(
+          (x: any) => x.value
+        );
+
+        dispatch(
+          addListInputItems({
+            inputItems: statusList,
+            key: ListInputItemOptions.dispatchStatus,
+          })
+        );
       },
     }),
     getDispatchNoteDetails: builder.query<

@@ -4,6 +4,7 @@ export interface CreateIssueThread {
   description?: string;
   message?: string;
   customerInviteIds?: string[];
+  customerId?: string;
   teamMembers?: IssueTeamMember[];
   channelId?: string;
   entityType?: string;
@@ -228,4 +229,90 @@ export enum IssueStatus {
   ASSIGNED = 'assigned',
   OPEN = 'open',
   CLOSED = 'closed',
+}
+
+export interface GetThreadFiltersRequest {
+  workspaceId: string;
+  body: {
+    channelType: string;
+  };
+  params: {
+    sellerWorkspaceId: string;
+  };
+}
+
+export interface GetThreadFiltersResponse {
+  cfas: {
+    id: string;
+    cfaCode: string;
+  }[];
+  divisions: {
+    id: string;
+    code: string;
+  }[];
+  members: {
+    inviteId: string;
+    employeeName?: string;
+    employeeCode: string;
+  }[];
+  status:
+    | {
+        invoice: string[];
+        payment: string[];
+        dispatch: string[];
+        campaign: string[];
+        priceList: string[];
+        orderStatus: string[];
+      }
+    | string[];
+  customers: {
+    inviteId: string;
+    distributorCode: string;
+    name: string;
+  }[];
+}
+
+export interface ApplyThreadsFilterRequest {
+  workspaceId: string;
+  body: ApplyThreadsFilterBodyRequest;
+  params: {
+    sellerWorkspaceId: string;
+  };
+}
+
+export interface ApplyThreadsFilterBodyRequest {
+  channelType: string;
+  teamMemberIds?: any[];
+  divisionIds?: any[];
+  cfaIds?: any[];
+  status?: ApplyThreadsFilterStatusRequest | string[];
+  customers?: string[];
+}
+
+export interface ApplyThreadsFilterStatusRequest {
+  invoice: string[];
+  payment: string[];
+  campaign: string[];
+  dispatch: string[];
+  order: string[];
+  priceList: string[];
+}
+
+export interface ApplyThreadsFilterResponse {
+  id: string;
+  channelName: string;
+}
+
+export interface ThreadsAppliedFitlers {
+  transactionStatus: {
+    campaign: string[];
+    dispatch: string[];
+    invoice: string[];
+    order: string[];
+    payment: string[];
+    priceList: string[];
+  };
+  teamMember: string[];
+  customer: string[];
+  issueThreadTransaction: string[];
 }

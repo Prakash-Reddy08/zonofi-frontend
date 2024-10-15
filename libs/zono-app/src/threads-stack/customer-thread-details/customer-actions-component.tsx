@@ -2,14 +2,21 @@ import { useNavigation } from '@react-navigation/native';
 import { SVGS } from '../../assets';
 import { Strings, ZONOAPPROUTES } from '../../constants';
 import { ThreadDetailSection } from '../thread-detail-section';
-import { dispatch, updateSelectedPrincipal } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  updateSelectedPrincipal,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-rtk-store';
 import { useChannelDetails } from '../useChannelDetails';
 
 export const CustomerActionsComponent: React.FC = () => {
   const navigation = useNavigation();
+  const loggedInUser = useGetLoggedInUserType();
+  const isSellerOrSales =
+    loggedInUser === 'sales' || loggedInUser === 'principal';
   const { channel, selectedPrincipalAccount } = useChannelDetails();
 
-  const { sellerWorkspaceId: sId, customerId, channelName } = channel || {};
+  const { sellerWorkspaceId: sId, customerId, companyName } = channel || {};
 
   const onUpdateSelectedPrincipal = () => {
     dispatch(
@@ -17,7 +24,7 @@ export const CustomerActionsComponent: React.FC = () => {
         ...selectedPrincipalAccount,
         inviteId: customerId,
         principalWorkspaceId: sId,
-        spaceName: channelName,
+        spaceName: companyName,
       })
     );
   };
@@ -41,11 +48,29 @@ export const CustomerActionsComponent: React.FC = () => {
     });
   };
 
-  const onPaymentPress = () => {};
+  const onPaymentPress = () => {
+    onUpdateSelectedPrincipal();
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      screen: ZONOAPPROUTES.PAYMENT_SCREEN,
+    });
+  };
 
-  const onLedgerPress = () => {};
+  const onLedgerPress = () => {
+    onUpdateSelectedPrincipal();
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      screen: ZONOAPPROUTES.LEDGER_SCREEN,
+    });
+  };
 
-  const onCheckInPress = () => {};
+  const onCheckInPress = () => {
+    onUpdateSelectedPrincipal();
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      screen: ZONOAPPROUTES.CUSTOMER_CHECKIN_LIST_SCREEN,
+    });
+  };
 
   const CustomerActionList = [
     {
@@ -72,12 +97,16 @@ export const CustomerActionsComponent: React.FC = () => {
       onPress: onLedgerPress,
       showRightIcon: true,
     },
-    {
-      leftIcon: <SVGS.CustomerCheckin />,
-      descText: Strings.CHECKIN_LIST,
-      onPress: onCheckInPress,
-      showRightIcon: true,
-    },
+    ...(isSellerOrSales
+      ? [
+          {
+            leftIcon: <SVGS.CustomerCheckin />,
+            descText: Strings.CHECKIN_LIST,
+            onPress: onCheckInPress,
+            showRightIcon: true,
+          },
+        ]
+      : []),
   ];
 
   return <ThreadDetailSection items={CustomerActionList} />;

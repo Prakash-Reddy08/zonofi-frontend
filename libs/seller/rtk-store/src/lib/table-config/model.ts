@@ -180,6 +180,13 @@ export type ChatActionViewProductsColumnKey =
   | 'tax'
   | 'price';
 
+export type ChatActionCreateOrderKey = 
+| 'skuCode'
+| 'productTitle'
+| 'price'
+| 'addToCart';  
+
+
 export type ChatActionViewCampaignColumnKey =
   | 'campaignName'
   | 'createdDate'
@@ -896,7 +903,7 @@ export type PrincipalReportsColumnKey =
   | 'orders'
   | 'orderAmt';
 
-  export type CustomerPerformanceReportColumnKey =
+export type CustomerPerformanceReportColumnKey =
   | 'sNo'
   | 'customerName'
   | 'noOfOrders'
@@ -932,7 +939,7 @@ export type OrderDetailsReportsColumnKey =
   | 'totalSku'
   | 'totalOrderValue';
 
-  export type PaymentReportsColumnKey =
+export type PaymentReportsColumnKey =
   | 'sNo'
   | 'trasactionDate'
   | 'referenceNumber'
@@ -960,35 +967,35 @@ export type SalesLeaderboardReportColumnKey =
   | 'paymentsCollectedByCash'
   | 'paymentsCollectedByCheque';
 
-export type SalesTeamCheckInReportColumnKey = 
+export type SalesTeamCheckInReportColumnKey =
   | 'sNo'
   | 'checkInDate'
   | 'customerName'
+  | 'salesPersonName'
   | 'noOfOrders'
   | 'totalPaymentsCollected'
   | 'paymentCollectedValue'
   | 'paymentsCollectedByUPI'
   | 'paymentsCollectedByCash'
-  | 'paymentsCollectedByCheque'
+  | 'paymentsCollectedByCheque';
 
 export type CustomerReportsColumnKey = PrincipalReportsColumnKey;
 
-export type InvoiceReportColumnKey = 
-| 'sNo'
-| 'customerName'
-| 'invoiceNumber'
-| 'status'
-| 'invoiceDate'
-| 'invoiceValue'
-| 'dueDate'
-| 'orderNumber'
-| 'orderValue'
-| 'numberOfSKUs'
-| 'dispatchDocNumber'
-| 'dispacthDate'
-| 'paymentID'
-| 'amountPaid'
-
+export type InvoiceReportColumnKey =
+  | 'sNo'
+  | 'customerName'
+  | 'invoiceNumber'
+  | 'status'
+  | 'invoiceDate'
+  | 'invoiceValue'
+  | 'dueDate'
+  | 'orderNumber'
+  | 'orderValue'
+  | 'numberOfSKUs'
+  | 'dispatchDocNumber'
+  | 'dispacthDate'
+  | 'paymentID'
+  | 'amountPaid';
 
 export type CfaAddProductToOrderConfig =
   | 'skuCodeSelection'
@@ -1130,6 +1137,7 @@ export type TableKey =
   | 'customerOrderDetailsView'
   | 'cfaCustomers'
   | 'cfaSelectCustomer'
+  | 'chatActionCreateOrder'
   | 'cfaOrders'
   | 'cfaTrackPODetailsEdit'
   | 'cfaTrackPODetailsView'
@@ -1278,6 +1286,7 @@ export type CommsDetailsTeamMembersColumnKey =
   | 'city'
   | 'state'
   | 'role'
+  | 'roleInThread'
   // | 'mobile'
   // | 'status'
   | 'action';

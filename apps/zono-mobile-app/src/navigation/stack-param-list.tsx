@@ -414,6 +414,9 @@ export type QuickLinksStackParamList = {
   HomeScreen: undefined;
   FeedsScreen: undefined;
   SalesLeaderboardScreen: undefined;
+  PaymentScreen: undefined;
+  AttendanceScreen: undefined;
+  CustomerCheckinListScreen: undefined;
 };
 
 /**
@@ -645,7 +648,7 @@ export type SideDrawerStackNavProps<T extends keyof SideDrawerStackParamList> =
  */
 export type ThreadsStackParamList = {
   ConversationScreen: {
-   // to identify issue thread
+    // to identify issue thread
     id?: string;
   };
   IssueThreadScreen: {
@@ -662,7 +665,6 @@ export type ThreadsStackParamList = {
   MmemberViewInfoScreen: {
     data: RouteDataType;
   };
-  CustomerDetailsScreen: undefined;
 };
 
 /**
@@ -694,7 +696,9 @@ export type ThreadsStackNavProps<T extends keyof ThreadsStackParamList> = {
  */
 export type CustomerStackParamList = {
   SellerCustomerDetailScreen: undefined;
-  CustomerFirmDetailsScreen: undefined;
+  CustomerFirmDetailsScreen: {
+    inviteId?: string;
+  };
   CustomerSelectionScreen: {
     headerText: string;
     navigationScreen: string;
@@ -762,6 +766,14 @@ export type SellerActionStackParamList = {
   SendLedgerScreen: undefined;
   SendCampaignScreen: undefined;
   CreateNewCampaignScreen: undefined;
+  CollectPaymentScreen: {
+    fileSource: string;
+    contentType: string;
+  };
+  PaymentConfirmationScreen: {
+    amount: string;
+    type: string;
+  };
 };
 
 /**

@@ -1,10 +1,11 @@
 import React, { useContext } from 'react';
 import {
-  AppliedSmartFilterView,
+  AppliedSiftFilterView,
   CustomHeader,
   Toast,
 } from '@zonofi/seller-design-system';
 import {
+  SiftScreenEnum,
   dispatch,
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
@@ -41,7 +42,6 @@ export const InvoiceReportScreen: React.FC = () => {
     pageSize,
     onSelectPage,
     setPageNo,
-    renderSearchCard,
     handleKeyEnter,
     showSearchCard,
     reportData,
@@ -63,8 +63,7 @@ export const InvoiceReportScreen: React.FC = () => {
     successModal,
     setToastMsg,
     toastMsg,
-    reportColumnConfig,
-    summaryFooterData,
+    reportColumnConfig,    
   } = useInvoiceReport();
 
   return (
@@ -89,7 +88,7 @@ export const InvoiceReportScreen: React.FC = () => {
         <div className="invoice-report-custom-header">
           <CustomHeader
             left={[]}
-            right={['search', 'filter', 'scheduler', 'break', 'pagination']}
+            right={['filter', 'scheduler', 'break', 'pagination']}
             pagination={{
               startRecord: showSearchedResults
                 ? onEnterPagination?.startRecord
@@ -116,18 +115,19 @@ export const InvoiceReportScreen: React.FC = () => {
               setViewSchedulersDrawerOpen(true);
             }}
             search={{
-              renderSearchCard: renderSearchCard,
+              renderSearchCard: () => null,
               handleKeyEnter: handleKeyEnter,
               showSearchCard: showSearchCard,
               searchData: reportData?.reportSearchData ?? [],
               isLoading: isReportFetching?.isSearchLoading,
               onCancelSearch: () => dispatch(updateSearchKey('')),
-              placeholderText: 'Search by Sales Person Name',
+              placeholderText: 'Search by Customer Name',
             }}
-            filter={{ listInputItemOptions: [] }}
+            filter={{}}
+            SiftScreenType={SiftScreenEnum.INVOICE_REPORTS}
           />
         </div>
-        <AppliedSmartFilterView
+        <AppliedSiftFilterView
           extraJSXElements={{
             left: [
               <div

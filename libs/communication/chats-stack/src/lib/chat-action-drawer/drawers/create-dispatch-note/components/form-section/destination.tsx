@@ -39,7 +39,7 @@ const Destination = (props: DestinationProps) => {
   //   useEffect(() => {
   //     setDestination(isDestinationDisplay);
   //   }, [dispatchNoteData]);
-  
+
   const styleInputContainer: React.CSSProperties = {
     ...theme.fontConfig.regular,
     fontSize: '14px',
@@ -56,11 +56,20 @@ const Destination = (props: DestinationProps) => {
   }, [pincode]);
 
   useEffect(() => {
-    const { city, pincode, fullAddress } = dispatchNoteData;
-    if (city || pincode || fullAddress) {
+    const { city, pincode, fullAddress, customerMaster } = dispatchNoteData;
+    if (city || pincode || fullAddress || customerMaster) {
       setDestination(true);
+    } else {
+      setDestination(false);
     }
   }, [dispatchNoteData]);
+
+  const resetData = () => {
+    onChange('city', '');
+    onChange('pincode', '');
+    onChange('fullAddress', '');
+    onChange('customerMaster', false);
+  };
   return (
     <div className="dispatch-note-from">
       <div className="dispatch-note-switch-title">
@@ -68,6 +77,7 @@ const Destination = (props: DestinationProps) => {
           checked={showDestination}
           onClick={() => {
             setDestination(!showDestination);
+            showDestination && resetData();
           }}
         />
         {getString({

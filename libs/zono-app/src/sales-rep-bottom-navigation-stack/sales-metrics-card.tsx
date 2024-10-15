@@ -18,13 +18,19 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { padStart } from 'lodash';
 import { DateRange, InviteUserType } from '../types';
 import { Text } from '../common';
+import { SalesClockInCard } from './sales-clockin-card';
 
 interface Props {
   dateRange: DateRange;
   isRefetch: boolean;
+  showClockinModal: () => void;
 }
 
-export const SalesMetricsCard: React.FC<Props> = ({ dateRange, isRefetch }) => {
+export const SalesMetricsCard: React.FC<Props> = ({
+  dateRange,
+  isRefetch,
+  showClockinModal,
+}) => {
   const navigation = useNavigation();
   const { inviteId: customerId, workspaceId } = useAppSelector(getUserData);
   const [fetchAmountCollected, amountCollectedRes] =
@@ -102,7 +108,7 @@ export const SalesMetricsCard: React.FC<Props> = ({ dateRange, isRefetch }) => {
 
   const onPressItem = (index: number) => {
     if (index === 0 || index === 1) {
-      let id = index === 0 ? 1 : 0;
+      const id = index === 0 ? 1 : 0;
       // @ts-ignore
       navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP, {
         screen: ZONOAPPROUTES.DAYBOOK_SCREEN,
@@ -114,7 +120,7 @@ export const SalesMetricsCard: React.FC<Props> = ({ dateRange, isRefetch }) => {
   return (
     <View
       style={[
-        globalStyles.p16,
+        globalStyles.pV16,
         globalStyles.gap24,
         globalStyles.borderRd16,
         globalStyles.pB20,
@@ -128,10 +134,16 @@ export const SalesMetricsCard: React.FC<Props> = ({ dateRange, isRefetch }) => {
     >
       <SalesChartHeader
         headerText={Strings.YOUR_METRICS}
-        containerStyles={[globalStyles.pH6, globalStyles.pT3]}
+        containerStyles={[
+          globalStyles.pH6,
+          globalStyles.pT3,
+          globalStyles.pH16,
+        ]}
         dateRange={dateRange}
       />
-      <View style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pH6]}>
+      <View
+        style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pH16]}
+      >
         {salesMatrics.map((data, index) => (
           <Pressable
             key={index}
@@ -157,7 +169,10 @@ export const SalesMetricsCard: React.FC<Props> = ({ dateRange, isRefetch }) => {
               {data.icon}
               <Text
                 numberOfLines={2}
-                style={[globalStyles.ttHovesMedium14, { color: '#8590A2' }]}
+                style={[
+                  globalStyles.ttHovesMedium12,
+                  { color: colors['lightTheme'].textPrimaryGrey },
+                ]}
               >
                 {data.label}
               </Text>
@@ -165,6 +180,7 @@ export const SalesMetricsCard: React.FC<Props> = ({ dateRange, isRefetch }) => {
           </Pressable>
         ))}
       </View>
+      <SalesClockInCard showClockinModal={showClockinModal} />
     </View>
   );
 };

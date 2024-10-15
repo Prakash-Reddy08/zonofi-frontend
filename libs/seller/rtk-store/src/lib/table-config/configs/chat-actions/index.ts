@@ -10,3 +10,4 @@ export * from './view-invoice-config';
 export * from './view-payment-config';
 export * from './view-products-config';
 export * from './view-campaigns-config';
+export * from './create-order-config';

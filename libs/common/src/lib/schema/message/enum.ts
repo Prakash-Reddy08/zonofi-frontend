@@ -18,6 +18,7 @@ export enum MessageType {
   CAMPAIGN = 'campaign',
   CHANNEL_UPDATE = 'CU',
   INTERACTIVE = 'interactive',
+  DISPATCH = 'dispatch',
 }
 
 export const ImageFileExtentions = [
@@ -71,6 +72,9 @@ export enum ChatActionType {
   SEND_TEMPLATE = 'Send Template',
   SEND_CAMPAIGNS = 'Send Campaigns',
   VIEW_ISSUE_THREAD = 'View Issue Thread',
+  VIEW_DISPATCH_NOTE = 'View Dispatch Note',
+  COLLECT_PAYMENT = 'Collect Payment',
+  MESSAGE_INFO = 'Message Info',
   NONE = 'None',
 }
 
@@ -83,11 +87,3 @@ export type MessageActionType =
   | 'confirm_payment'
   | 'reject_payment'
   | 'create_customer';
-
-export enum DispatchNoteEnum {
-  E_WAY_BILL = 'E Way Bill',
-  LORRY_RECEIPT = 'Lorry Receipt',
-  COURIER_RECEIPT = 'Courier Receipt',
-  INVOICE = 'Invoice',
-  DELIVERY_CHALLAN = 'Delivery Challan',
-}

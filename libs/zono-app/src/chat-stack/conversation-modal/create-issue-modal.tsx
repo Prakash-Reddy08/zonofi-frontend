@@ -20,7 +20,7 @@ import { isEmpty } from 'lodash';
 import {
   useCreateIssueThread,
   useGetChannelDetails,
-} from '@zonofi/chats-native';
+} from '@zonofi/chats-common';
 
 interface CreateIssueModalProps {
   ref: React.ForwardedRef<BottomSheetModalMethods>;

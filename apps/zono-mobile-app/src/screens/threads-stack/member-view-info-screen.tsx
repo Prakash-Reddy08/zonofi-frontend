@@ -1,5 +1,5 @@
 import { NavigationProp, RouteProp } from '@react-navigation/native';
-import { useGetChannelDetails } from '@zonofi/chats-native';
+import { useGetChannelDetails } from '@zonofi/chats-common';
 import {
   getCommonThreads,
   useAppSelector,
@@ -147,13 +147,15 @@ export const MmemberViewInfoScreen: React.FC<MmemberViewInfoScreenProps> = ({
     }
   }, [removeChannelMemberResponse.isSuccess]);
 
-  const shouldShowRemoveButton =
-    !hasValue(customerSelected) &&
-    (!hasValue(memberSelected) ||
-      (hasValue(memberSelected) &&
-        'role' in memberSelected &&
-        ![AdminType.ADMIN, AdminType.CUSTOMERADMIN].includes(role)));
+  // const shouldShowRemoveButton =
+  //   !hasValue(customerSelected) &&
+  //   (!hasValue(memberSelected) ||
+  //     (hasValue(memberSelected) &&
+  //       'role' in memberSelected &&
+  //       ![AdminType.ADMIN, AdminType.CUSTOMERADMIN].includes(role)));
 
+  const shouldShowRemoveButton = false;
+  
   return (
     <View
       style={[
@@ -242,6 +244,7 @@ export const MmemberViewInfoScreen: React.FC<MmemberViewInfoScreenProps> = ({
               style={[
                 globalStyles.ttHovesDemiBold10,
                 globalStyles.mT22,
+                globalStyles.letterSpaceOneAndtwoTenth,
                 {
                   color: colors['lightTheme'].secondaryBlack,
                 },

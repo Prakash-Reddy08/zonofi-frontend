@@ -1,6 +1,5 @@
 import { createDrawerNavigator } from '@react-navigation/drawer';
 import {
-  ChannelTypeEnum,
   dispatch,
   getUserData,
   getWorkspace,
@@ -9,7 +8,6 @@ import {
   updateUnreadMessageCount,
   upsertChannel,
   useGetLoggedInUserType,
-  ChannelMetadata,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_WIDTH,
@@ -67,29 +65,16 @@ export const SideDrawerStack: React.FC = () => {
   );
 
   React.useEffect(() => {
-    dispatch(updateUnreadMessageCount(unreadMessages));
-  }, [unreadMessages]);
-
-  React.useEffect(() => {
-    if (!isDistributor) {
-      dispatch(upsertChannel(channelMetadata));
-    } else {
-      const updatedChannelMetaData: Record<string, ChannelMetadata> = {};
-      for (const channel in channelMetadata) {
-        const currentChannel = channelMetadata[channel];
-        if (currentChannel.type === ChannelTypeEnum.CUSTOMERTHREAD) {
-          const principal = workspace?.principal?.find(
-            (x) => x.principalWorkspaceId === currentChannel.sellerWorkspaceId
-          );
-          currentChannel.channelName =
-            principal?.spaceName || currentChannel.channelName;
-          currentChannel.profilePic = principal?.profilePic;
-        }
-        updatedChannelMetaData[channel] = currentChannel;
-      }
-      dispatch(upsertChannel(updatedChannelMetaData));
+    for (const chId in unreadMessages) {
+      const channel = {
+        ...channelMetadata[chId],
+        unreadCount: unreadMessages[chId].count,
+      };
+      channelMetadata[chId] = channel;
     }
-  }, [channelMetadata]);
+    dispatch(upsertChannel(channelMetadata));
+    dispatch(updateUnreadMessageCount(unreadMessages));
+  }, [channelMetadata, unreadMessages]);
 
   return (
     <Drawer.Navigator

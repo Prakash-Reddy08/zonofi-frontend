@@ -6,6 +6,9 @@ import {
   getWorkspaceId,
   useAppSelector,
   useOrderDetailsReportMutation,
+  useOrderDetailsReportFilterMutation,
+  SiftScreenEnum,
+  getAppliedFiltersByScreen,
 } from '@zonofi/seller-rtk-store';
 import {
   reportSummaryCurrencyValue,
@@ -13,9 +16,10 @@ import {
 } from '@zonofi/commerce-reports-stack';
 import { getFormattedAmount } from '@zonofi/common';
 import moment from 'moment';
-import { useContext } from 'react';
+import { useContext, useEffect } from 'react';
 import { ThemeContext, renderFooterContentItem } from '@zonofi/shared';
 import _ from 'lodash';
+import { convertUTCToIST } from '@zonofi/common';
 
 export const useOrderDetailsReport = () => {
   const { theme } = useContext(ThemeContext);
@@ -27,13 +31,23 @@ export const useOrderDetailsReport = () => {
   const reportColumnConfig = useAppSelector(
     getConfigByTableKey('orderDetailsReport')
   );
+  const appliedSiftFilters = useAppSelector(
+    getAppliedFiltersByScreen(SiftScreenEnum.ORDER_DETAILS_REPORT)
+  );
   const [orderReportReq, orderReportResponse] = useOrderDetailsReportMutation();
   const [orderReportSearchReq, orderReportSearchResponse] =
     useOrderDetailsReportMutation();
   const [orderReportEnterReq, orderReportEnterResponse] =
     useOrderDetailsReportMutation();
 
+  const [orderReportFilterAPI] = useOrderDetailsReportFilterMutation();
+
   const fetchReport = (type?: string) => {
+    const customer = appliedSiftFilters?.customer;
+    const cfa = appliedSiftFilters?.cfa;
+    const tags = appliedSiftFilters?.tags;
+    const salesmen = appliedSiftFilters?.salesmen;
+
     const payload = {
       startDate: moment(startDate).format('YYYY-MM-DD').toString(),
       endDate: moment(endDate).format('YYYY-MM-DD').toString(),
@@ -43,6 +57,10 @@ export const useOrderDetailsReport = () => {
       sellerWorkspaceId: workspaceId,
       pageSize: pageSize,
       pageNo: pageNo,
+      inviteIds: customer,
+      salesmenIds: salesmen,
+      cfaIds: cfa,
+      tags: tags,
       orderBy: [
         {
           column: sortBy,
@@ -62,12 +80,10 @@ export const useOrderDetailsReport = () => {
   const {
     showSearchedResults,
     showSearchCard,
-    renderSearchCard,
     pageNo,
     pageSize,
     onSelectPage,
     setPageNo,
-
     sortBy,
     setSortBy,
     sortDirection,
@@ -84,7 +100,22 @@ export const useOrderDetailsReport = () => {
     toastMsg,
     isSearchShow,
     handleKeyEnter,
-  } = useReportCore({ fetchReport, initialSortValue: 'orderdate' });
+  } = useReportCore({
+    fetchReport,
+    initialSortValue: 'orderdate',
+    SiftScreenType: SiftScreenEnum.ORDER_DETAILS_REPORT,
+  });
+
+  useEffect(() => {
+    orderReportFilterAPI({
+      body: {
+        startDate: moment(startDate).format('YYYY-MM-DD').toString(),
+        endDate: moment(endDate).format('YYYY-MM-DD').toString(),
+        sellerWorkspaceId: workspaceId,
+      },
+      filterScreen: SiftScreenEnum.ORDER_DETAILS_REPORT,
+    });
+  }, [startDate, endDate]);
 
   const reportData = {
     reportSearchData: orderReportSearchResponse?.data?.data,
@@ -172,7 +203,7 @@ export const useOrderDetailsReport = () => {
       false,
       -30
     ),
-    refordernumber:  renderFooterContentItem(
+    refordernumber: renderFooterContentItem(
       {
         title: 'Total Orders',
         value: orderReportResponse?.data?.totalOrders ?? 0,
@@ -182,20 +213,22 @@ export const useOrderDetailsReport = () => {
       -30
     ),
     invoicedquantity: '',
-    salesteammembername:  renderFooterContentItem(
+    salesteammembername: renderFooterContentItem(
       {
         title: 'Total Sales Team Members',
-        value: orderReportResponse?.data?.totalOrders ?? 0,
+        value: orderReportResponse?.data?.totalSalesMember ?? 0,
       },
       theme,
-       false,
+      false,
       -30
     ),
   };
 
-  const tableData = reportsData?.length > 0 ? [...reportsData, foterData] : []
+  const tableData = reportsData?.length > 0 ? [...reportsData, foterData] : [];
 
-  const lastUpdatedAt = orderReportResponse?.data?.lastUpdatedAt;
+  const lastUpdatedAt = orderReportResponse?.data?.updatedAt
+    ? convertUTCToIST(orderReportResponse?.data?.updatedAt)
+    : '';
 
   const reportId = '';
 
@@ -229,7 +262,6 @@ export const useOrderDetailsReport = () => {
     pageSize,
     onSelectPage,
     setPageNo,
-    renderSearchCard,
     handleKeyEnter,
     showSearchCard,
     reportData,

@@ -2,6 +2,7 @@
 import React from 'react';
 import { SearchCard } from '@zonofi/seller-design-system';
 import { ThemeContext, colors } from '@zonofi/shared';
+import OrderDownloadButton from '../orders-list/order-download-button';
 import { useContext } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -20,6 +21,7 @@ import { ActivityIndicator } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { getFormattedAmount } from '@zonofi/common';
 import { OrderStatusTags } from '@zonofi/commerce-common';
+import { downloadOrder } from '../orders-list/download-order';
 
 export interface OrderSearchCardProps {
   id: string;
@@ -66,20 +68,49 @@ export const OrderSearchCard: React.FC<OrderSearchCardProps> = ({
     downloadOrderDetailsResponse.isLoading ||
     downloadOrderDetailsResponse.isFetching;
 
-  React.useEffect(() => {
-    if (downloadOrderDetailsResponse?.isSuccess) {
-      const blob = new Blob([downloadOrderDetailsResponse?.data], {
-        type: 'text/csv',
-      });
-      const filename = `${refOrderNumber}.csv`;
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = filename;
-      link.click();
-      URL.revokeObjectURL(url);
-    }
-  }, [downloadOrderDetailsResponse]);
+  // function downloadPdfFromString(pdfString, fileName) {
+  //   // Convert the PDF string to an array of bytes
+  //   const byteNumbers = new Array(pdfString.length);
+  //   for (let i = 0; i < pdfString.length; i++) {
+  //     byteNumbers[i] = pdfString.charCodeAt(i);
+  //   }
+  //   console.log('Byte numbers:', byteNumbers);
+
+  //   // Create a Uint8Array from the byte numbers
+  //   const byteArray = new Uint8Array(byteNumbers);
+  //   console.log('Uint8Array:', byteArray);
+
+  //   // Create a blob from the Uint8Array
+  //   const blob = new Blob([byteArray], { type: 'application/pdf' });
+  //   console.log('Blob:', blob);
+  //   console.log('Blob size:', blob.size);
+
+  //   // Create a link to download the PDF
+  //   const link = document.createElement('a');
+  //   const url = URL.createObjectURL(blob);
+  //   link.href = url;
+  //   link.download = fileName;
+
+  //   // Add the link to the document body and trigger the download
+  //   document.body.appendChild(link);
+  //   link.click();
+  //   document.body.removeChild(link);
+
+  //   // Revoke the URL to free up memory
+  //   URL.revokeObjectURL(url);
+  // }
+
+  // React.useEffect(() => {
+  //   if (downloadOrderDetailsResponse?.isSuccess) {
+  //     try {
+  //       const pdfString = downloadOrderDetailsResponse.data;
+  //       const fileName = `${refOrderNumber}.pdf`;
+  //       downloadPdfFromString(pdfString, fileName);
+  //     } catch (error) {
+  //       console.error('Error downloading PDF:', error);
+  //     }
+  //   }
+  // }, [downloadOrderDetailsResponse]);
 
   const getStatus = (status: string) => {
     switch (status?.toUpperCase()) {
@@ -90,6 +121,16 @@ export const OrderSearchCard: React.FC<OrderSearchCardProps> = ({
       default:
         return status;
     }
+  };
+
+  const onDownload = (type: string) => {
+    downloadOrder({
+      workspaceId: selectedPrincipal?.sellerId,
+      orderId,
+      fileName: refOrderNumber,
+      customerId: customerId || selectedPrincipal?.inviteId,
+      type: type,
+    });
   };
 
   return (
@@ -181,22 +222,11 @@ export const OrderSearchCard: React.FC<OrderSearchCardProps> = ({
           {isDownloading && (
             <ActivityIndicator color={colors.steelBlue.color} size={20} />
           )}
-          <TouchableOpacity
-            disabled={isDownloading}
-            style={{ flexDirection: 'row', height: 20, alignItems: 'center' }}
-            onPress={() => {
-              downloadOrderDetails({
-                workspaceId: selectedPrincipal?.sellerId,
-                orderId,
-                customerId: customerId || selectedPrincipal?.inviteId,
-              });
-            }}
-          >
-            <Icon
-              type={'antdesign'}
-              name={'download'}
-              color={colors.steelBlue.color}
-              size={16}
+          <TouchableOpacity disabled={isDownloading}>
+            <OrderDownloadButton
+              fromTable={true}
+              onSubmit={(type: string) => onDownload && onDownload(type)}
+              id={0}
             />
           </TouchableOpacity>
         </View>

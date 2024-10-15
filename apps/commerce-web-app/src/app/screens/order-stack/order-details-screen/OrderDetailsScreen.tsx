@@ -57,7 +57,10 @@ import {
   DiscountType,
   getSelectedPrincipalAccount,
   useUpdateQtyOrRemapOrderMutation,
+  getUserData,
+  store,
 } from '@zonofi/seller-rtk-store';
+import { downloadOrder } from 'libs/commerce/orders-stack/src/lib/orders-list/download-order';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
@@ -179,6 +182,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const [fetchSummary, summaryResponse] = useGetCustomerInvoicesMutation();
   const [editOrder, editOrderResponse] = useUpdateQtyOrRemapOrderMutation();
   const isUserPermittedToCreateOrder = useGetIsUserPermitted(['order_write']);
+  const userData = getUserData(store.getState());
 
   const [deletingLine, setDeletingLine] = useState<
     LineData | EditLineData | any
@@ -207,7 +211,7 @@ export const OrderDetailsScreen: React.FC = () => {
 
   const onSave = (updatedLineData: {
     orderId: string;
-    qty: string;
+    qty: number;
     productVariantId: number;
     price?: number;
     orderLineId?: number;
@@ -215,6 +219,9 @@ export const OrderDetailsScreen: React.FC = () => {
     discount?: number;
     discountType?: DiscountType;
   }) => {
+    const oldLineData = filteredData?.find(
+      (line) => line?.productVariant?.id === updatedLineData?.productVariantId
+    );
     setEditingLineId(updatedLineData?.productVariantId);
     let lines: UpdatedLine = {
       quantity: updatedLineData?.qty,
@@ -225,9 +232,17 @@ export const OrderDetailsScreen: React.FC = () => {
     };
     if (updatedLineData?.price) {
       lines = {
-        quantity: updatedLineData?.qty,
-        productVariantId: updatedLineData?.productVariantId,
+        ...lines,
         ...{ unitPrice: updatedLineData?.price },
+      };
+    }
+    if (oldLineData) {
+      let oldVal = oldLineData?.quantity;
+      lines = {
+        ...lines,
+        ...(oldVal < updatedLineData?.qty
+          ? { operator: 'add' }
+          : { operator: 'minus' }),
       };
     }
     let body = {
@@ -255,7 +270,7 @@ export const OrderDetailsScreen: React.FC = () => {
         customerId: response?.data?.customerId,
         lines: [
           {
-            quantity: '0',
+            quantity: 0,
             productVariantId:
               deletingLine?.productVariantId ||
               deletingLine?.productVariant?.id,
@@ -275,6 +290,7 @@ export const OrderDetailsScreen: React.FC = () => {
           quantity: selectedProduct?.minOrderQty,
           productVariantId: selectedProduct?.productVariantId,
           unitPrice: Number((selectedProduct?.unitPrice * 100)?.toFixed(2)),
+          operator: 'add',
         },
       ],
       orderId: orderId,
@@ -291,6 +307,7 @@ export const OrderDetailsScreen: React.FC = () => {
         quantity: line?.minOrderQty,
         productVariantId: line?.productVariantId,
         unitPrice: line?.unitPrice * 100,
+        operator: 'add',
       };
     });
 
@@ -391,20 +408,18 @@ export const OrderDetailsScreen: React.FC = () => {
     'sales_order_accept',
   ]);
 
+  const isUserPermittedToEditOrder = useGetIsUserPermitted(['order_write']);
+
   const showAcknowledgeBtn =
     loggedInUserType !== 'distributor' &&
     isUserPermittedToAcceptOrder &&
     BeforeConfirmedOrderStatuses.includes(
       orderDetailsSummary?.status as OrderStatusEnum
     );
-  
-  const isUserPermittedToEditPrice = useGetIsUserPermitted([
-    'sales_order_price_edit',
-  ]);
 
   const isEditable =
     loggedInUserType !== 'distributor' &&
-    isUserPermittedToEditPrice &&
+    isUserPermittedToEditOrder &&
     BeforeConfirmedOrderStatuses.includes(
       orderDetailsSummary?.status as OrderStatusEnum
     );
@@ -780,34 +795,28 @@ export const OrderDetailsScreen: React.FC = () => {
     }
   }, [searchTerm]);
 
-  const [downloadOrderDetails, downloadOrderDetailsResponse] =
-    useLazyDownloadOrderDetailsQuery();
-  useEffect(() => {
-    if (downloadOrderDetailsResponse?.status === 'fulfilled') {
-      const blob = new Blob([downloadOrderDetailsResponse?.data], {
-        type: 'text/csv',
-      });
-      const filename = `${response.data?.refOrderNumber ?? orderId}.csv`;
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = filename;
-      link.click();
-      URL.revokeObjectURL(url);
-    }
-  }, [downloadOrderDetailsResponse]);
-
   const additionalColumns = Object.keys(columnConfig)
     .filter((key) => columnConfig[key].isAdditional)
     .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
 
-  const onDownloadOrder = () => {
-    downloadOrderDetails({
+  const onDownloadOrder = (type: string) => {
+    console.log(response?.data, 'return the responsedatass');
+    downloadOrder({
       workspaceId: workspaceId,
       orderId: response?.data?.id?.toString(),
+      fileName: response?.data?.refOrderNumber,
       customerId:
         selectedCustomer?.id || selectedPrincipal?.inviteId || customerId,
+      type: type,
     });
+
+    // downloadOrderDetails({
+    //   workspaceId: workspaceId,
+    //   orderId: response?.data?.id?.toString(),
+    //   customerId:
+    //     selectedCustomer?.id || selectedPrincipal?.inviteId || customerId,
+    //   type: type,
+    // });
   };
 
   const onReorder = () => {
@@ -1370,7 +1379,7 @@ export const OrderDetailsScreen: React.FC = () => {
               lines: [
                 {
                   productVariantId: filteredData[0]?.productVariant?.id,
-                  quantity: filteredData[0]?.quantity?.toString(),
+                  quantity: filteredData[0]?.quantity,
                 },
               ],
               discount: payload.discount,
@@ -1529,7 +1538,7 @@ export const OrderDetailsScreen: React.FC = () => {
           if (actionType === 'updateLine') {
             onSave({
               orderId: '',
-              qty: updatedLineData?.newQty?.toString(),
+              qty: updatedLineData?.newQty,
               productVariantId: updatedLineData?.productVariantId,
               orderLineId: updatedLineData?.orderLineId,
             });

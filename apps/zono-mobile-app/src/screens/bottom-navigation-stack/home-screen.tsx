@@ -32,13 +32,14 @@ import {
   CheckinModalType,
   MissedCheckinButton,
   Text,
+  useCheckLocation,
 } from '@zonofi/zono-app';
 import {
   EntityType,
   dispatch,
   getCampaigns,
   getDefaultCategory,
-  getSelectedAssignedCustomer,
+  getCheckinCustomer,
   getSelectedPrincipalAccount,
   getVisitedCustomers,
   store,
@@ -58,7 +59,6 @@ import { emitter } from '../../app/App';
 import UltimateConfig from 'react-native-ultimate-config';
 import { useFocusEffect } from '@react-navigation/native';
 import { getConfigValue } from '@zonofi/common';
-
 const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.84;
 
 export const HomeScreen: React.FC<
@@ -73,21 +73,22 @@ export const HomeScreen: React.FC<
 
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const checkinBottomSheetModalRef = React.useRef<BottomSheetModal>(null);
-
   const handlePressCheckinModal = React.useCallback(() => {
     checkinBottomSheetModalRef.current?.present();
   }, []);
+  const { checkLocationPermission } = useCheckLocation({
+    onSuccess: handlePressCheckinModal,
+  });
 
   const isPharmConnect = UltimateConfig.APP == AppName.PHARMCONNECT;
-  const selectedAssignedCustomer = useAppSelector(getSelectedAssignedCustomer);
+  const checkinCustomer = useAppSelector(getCheckinCustomer);
   const visitedCustomersList = useAppSelector(getVisitedCustomers);
   const foundCurrentCustomerInVisitedList = React.useMemo(
     () =>
       visitedCustomersList.find(
-        (visitedCustomer) =>
-          visitedCustomer?.customerId === selectedAssignedCustomer?.id
+        (visitedCustomer) => visitedCustomer?.customerId === checkinCustomer?.id
       ),
-    [visitedCustomersList, selectedAssignedCustomer]
+    [visitedCustomersList, checkinCustomer]
   );
 
   const { goToNth } = useCopilot();
@@ -154,6 +155,7 @@ export const HomeScreen: React.FC<
     });
   };
   const navigateToReturns = () => {
+    //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.RETURNS_SCREEN);
   };
   const navigateToInvoice = () => {
@@ -233,7 +235,7 @@ export const HomeScreen: React.FC<
 
   const subHeaderText = () => {
     if (isSales) {
-      return selectedAssignedCustomer?.physicalAddress?.address1;
+      return checkinCustomer?.physicalAddress?.address1;
     } else if (isDistributor) {
       return SubHeader;
     } else {
@@ -274,7 +276,7 @@ export const HomeScreen: React.FC<
     if (!isDistributor) {
       dispatch(updateIsDistributorFlow(false));
     }
-    navigation?.canGoBack && navigation?.goBack();
+    navigation?.canGoBack() && navigation?.goBack();
   };
 
   return (
@@ -304,7 +306,7 @@ export const HomeScreen: React.FC<
           }}
         >
           {isSales && !foundCurrentCustomerInVisitedList && (
-            <MissedCheckinButton onPress={handlePressCheckinModal} />
+            <MissedCheckinButton onPress={checkLocationPermission} />
           )}
           <PlaceOrderBanner navigateToProducts={navigateToProducts} />
 

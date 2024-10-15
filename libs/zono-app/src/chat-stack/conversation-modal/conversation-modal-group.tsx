@@ -28,9 +28,13 @@ import { UploadMediaModal, WarningModal } from '../../common';
 import { ForwardMessageBottomModal } from '../forward-message';
 import { CreateIssueModal } from './create-issue-modal';
 import { ImageZoomModal } from './image-zoom-modal';
-import { CreateOrderModal } from '../../seller-action-stack';
+import {
+  CollectPaymentModal,
+  CreateOrderModal,
+} from '../../seller-action-stack';
 import { InvoiceDownloadModal } from '../../quick-links-stack';
 import { CheckInModal } from '../../bottom-navigation-stack';
+import { useCheckLocation } from '../../hooks';
 
 interface ConversationModalGroupProps {
   envelope: MessageEnvelope;
@@ -52,6 +56,7 @@ export const ConversationModalGroup = forwardRef(
     const uploadInvoiceModalRef = React.useRef<BottomSheetModal>(null);
     const invoiceDownloadModalRef = React.useRef<BottomSheetModal>(null);
     const checkinModalRef = React.useRef<BottomSheetModal>(null);
+    const collectPaymentModalRef = React.useRef<BottomSheetModal>(null);
     const [isOpenImageModal, setIsOpenImageModal] = React.useState(false);
     const [selectedImage, setSelectedImage] = React.useState('');
     const onCloseModal = () => {
@@ -59,6 +64,9 @@ export const ConversationModalGroup = forwardRef(
     };
     const { channelId, sellerWorkspaceId, customerId } =
       useGetCurrentChannelData();
+    const { checkLocationPermission } = useCheckLocation({
+      onSuccess: () => checkinModalRef.current?.present(),
+    });
 
     const onUploadInvoiceNavigate = (file: {
       uri: string;
@@ -74,6 +82,8 @@ export const ConversationModalGroup = forwardRef(
           file: {
             uri: file?.uri,
             type: file?.type,
+            name: file?.name,
+            size: file?.size,
           },
         },
       });
@@ -171,7 +181,8 @@ export const ConversationModalGroup = forwardRef(
         setSelectedImage(url);
         setIsOpenImageModal(true);
       },
-      onCheckin: () => checkinModalRef.current?.present(),
+      onCheckin: checkLocationPermission,
+      onCollectPayment: () => collectPaymentModalRef.current?.present(),
     }));
 
     const MODAL_CONTENT: Partial<
@@ -270,7 +281,14 @@ export const ConversationModalGroup = forwardRef(
             },
           ]}
         />
-        <CheckInModal ref={checkinModalRef} type={CheckinModalType.HOME_SCREEN} />
+        <CheckInModal
+          ref={checkinModalRef}
+          type={CheckinModalType.HOME_SCREEN}
+        />
+        <CollectPaymentModal
+          ref={collectPaymentModalRef}
+          onClose={() => collectPaymentModalRef.current?.close()}
+        />
       </React.Fragment>
     );
   }

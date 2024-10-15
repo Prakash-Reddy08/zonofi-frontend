@@ -552,7 +552,20 @@ export const ordersApi = Api.injectEndpoints({
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then((response) => {
           if (response?.data) {
-            //  for orders other than manual
+
+
+              // dispatch(
+              //   ordersApi.endpoints.listCart.initiate({
+              //     body: {
+              //       customerId: request?.body?.customerId,
+              //       includeActiveOrders: true,
+              //       includeSummary: true,
+              //     },
+              //     workspaceId: request.sellerWorkspaceId,
+              //   })
+              // )
+
+             //  for orders other than manual
             if (request.body.source && request.body.source !== 'manual') {
               dispatch(
                 ordersApi.endpoints.getTrackPODetails.initiate({
@@ -623,9 +636,20 @@ export const ordersApi = Api.injectEndpoints({
           body: arg,
         };
       },
+      invalidatesTags: ['ActiveOrder'],
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then((response) => {
           if (response.data) {
+            dispatch(
+              ordersApi.endpoints.listCart.initiate({
+                body: {
+                  customerId: request.customerId,
+                  includeActiveOrders: true,
+                  includeSummary: true,
+                },
+                workspaceId: request.sellerWorkspaceId,
+              })
+            )
             if (request.importSource && request.importSource !== 'manual') {
               dispatch(
                 ordersApi.endpoints.getTrackPODetails.initiate({
@@ -649,9 +673,8 @@ export const ordersApi = Api.injectEndpoints({
                 });
             }
           }
-        });
+        })
       },
-      invalidatesTags: ['ActiveOrder'],
     }),
     getLatestOrdersDetails: builder.query<
       LatestOrderDetailsResponse,
@@ -889,11 +912,11 @@ export const ordersApi = Api.injectEndpoints({
     }),
     downloadOrderDetails: builder.query<
       string,
-      { orderId: string; workspaceId: string; customerId: string }
+      { orderId: string; workspaceId: string; customerId: string; type: string }
     >({
       query(args) {
         return {
-          url: `order/download/${args.workspaceId}?orderId=${args.orderId}&downloadContentType=CSV&customerId=${args.customerId}&sellerWorkspaceId=${args.workspaceId}`,
+          url: `order/download/${args.workspaceId}?orderId=${args.orderId}&downloadContentType=PDF&customerId=${args.customerId}&sellerWorkspaceId=${args.workspaceId}&type=${args.type}`,
           method: 'GET',
           responseHandler: (response) => response.text(),
         };
@@ -995,7 +1018,7 @@ export const ordersApi = Api.injectEndpoints({
         method: 'POST',
         body: args,
       }),
-      transformResponse: (res: OrderLogsResponse[]) => {
+      transformResponse: (res: any[]) => {
         const formatTime = (inputDateString: string) => {
           const inputDate = new Date(inputDateString);
           const formattedTime = inputDate.toLocaleTimeString('en-US', {
@@ -1006,32 +1029,58 @@ export const ordersApi = Api.injectEndpoints({
           return formattedTime;
         };
 
+        // const audits = res
+        //   ?.map((obj) => {
+        //     const data = obj.data?.map((x) => {
+        //       if (x?.action === OrderLogsTypes.REMAPPED) {
+        //         return {
+        //           ...x,
+        //           sequence: obj.sequence,
+        //           productName: x.updatedFields?.productDetails?.name,
+        //           sku: x.updatedFields?.productDetails?.sku,
+        //           oldProductName: x.updatedFields?.oldProductDetails?.name,
+        //           oldSku: x.updatedFields?.oldProductDetails?.sku,
+        //         };
+        //       } else {
+        //         return {
+        //           ...x,
+        //           sequence: obj.sequence,
+        //           productName:
+        //             obj.productDetails?.name ?? obj?.productDetails ?? '-',
+        //           sku: obj?.productDetails?.sku ?? '-',
+        //         };
+        //       }
+        //     });
+        //     return { ...obj, data: data };
+        //   })
         const audits = res
           ?.map((obj) => {
-            const data = obj.data?.map((x) => {
-              if (x?.action === OrderLogsTypes.REMAPPED) {
-                return {
-                  ...x,
-                  sequence: obj.sequence,
-                  productName: x.updatedFields?.productDetails?.name,
-                  sku: x.updatedFields?.productDetails?.sku,
-                  oldProductName: x.updatedFields?.oldProductDetails?.name,
-                  oldSku: x.updatedFields?.oldProductDetails?.sku,
-                };
-              } else {
-                return {
-                  ...x,
-                  sequence: obj.sequence,
-                  productName:
-                    obj.productDetails?.name ?? obj?.productDetails ?? '-',
-                  sku: obj?.productDetails?.sku ?? '-',
-                };
-              }
-            });
-            return { ...obj, data: data };
+            let data;
+            if (obj?.action === OrderLogsTypes.REMAPPED) {
+              data = {
+                productName: obj?.productVariantName ?? '-',
+                oldProductName: obj.changes?.productVariantId?.oldValue,
+                quantity: '',
+                unitPrice: obj?.changes?.unitPrice?.newValue ?? '-',
+                action: obj?.action ?? '-',
+                createdDate: obj?.createdDate ?? '-',
+                userName: obj?.userName ?? '-',
+                timestamp: obj?.createdDate ?? '-',
+              };
+            } else {
+              data = {
+                productName: obj?.productVariantName ?? '-',
+                quantity: '',
+                unitPrice: obj?.changes?.unitPrice?.newValue ?? '-',
+                action: obj?.action ?? '-',
+                createdDate: obj?.createdDate ?? '-',
+                userName: obj?.userName ?? '-',
+                timestamp: obj?.createdDate ?? '-',
+              };
+            }
+
+            return { ...obj, ...data };
           })
-          ?.map((data) => data?.data)
-          ?.flat()
           ?.sort(
             (a, b) =>
               new Date(b.timestamp).getTime() -

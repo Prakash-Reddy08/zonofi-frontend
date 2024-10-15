@@ -1,17 +1,21 @@
 import { SuccessModal } from '@zonofi/commerce-common';
 import {
+  AppliedSiftFilterView,
   AppliedSmartFilterView,
   CustomHeader,
   Toast,
 } from '@zonofi/seller-design-system';
 import {
+  CustomerByOrderValuee,
   EpochScreenType,
+  SiftScreenEnum,
   dispatch,
   getEpochRangeWithScreen,
   updateSearchKey,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
+  PRINCIPAL_COMMERCE_APP_ROUTES,
   SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
@@ -21,6 +25,7 @@ import {
   EmptyReportScreen,
   ReportHeader,
   ReportList,
+  ReportSearchCard,
   ReportSummaryCard,
   ReportType,
   ReportsBaseLayout,
@@ -31,8 +36,10 @@ import {
 import React, { useContext } from 'react';
 import './customer-performance-report-screen.scss';
 import { useCustomerPerformanceReport } from './hooks/useCustomerPerformanceReport';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 export const CustomerPerformanceReportScreen: React.FC = () => {
+  const navigate = useNavigate();
   const { theme } = useContext(ThemeContext);
   const {
     lastUpdatedAt,
@@ -43,7 +50,6 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
     pageSize,
     onSelectPage,
     setPageNo,
-    renderSearchCard,
     handleKeyEnter,
     showSearchCard,
     isReportFetching,
@@ -65,7 +71,36 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
     summaryData,
     reportData,
     tableData,
+    getReportSearchResults,
+    footerData,
   } = useCustomerPerformanceReport();
+
+  console.log(reportData, 'debugging report data');
+  const newReportsData = reportData?.reportsData?.map((item) => {
+    return {
+      ...item,
+      customerName: (
+        <a
+          onClick={() => {
+            navigate(PRINCIPAL_COMMERCE_APP_ROUTES.ORDER_REPORTS);
+          }}
+        >
+          {' '}
+          {item?.customerName}
+        </a>
+      ),
+    };
+  });
+
+  const updatedReportData = {
+    reportsData: newReportsData,
+    searchData: reportData?.reportSearchData,
+    reportEnterData: reportData?.reportEnterData,
+  };
+
+  const newTableData =
+    tableData?.length > 0 ? [...newReportsData, footerData] : [];
+  console.log(newTableData, 'debugging new table data');
 
   return (
     <ReportsBaseLayout>
@@ -85,7 +120,7 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
         <div className="customer-performance-report-custom-header">
           <CustomHeader
             left={[]}
-            right={['search', 'filter', 'scheduler', 'break', 'pagination']}
+            right={['filter', 'scheduler', 'break', 'pagination']}
             pagination={{
               startRecord: showSearchedResults
                 ? onEnterPagination?.startRecord
@@ -111,19 +146,20 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
               setSelectedSchedule(undefined);
               setViewSchedulersDrawerOpen(true);
             }}
-            search={{
-              renderSearchCard: renderSearchCard,
-              handleKeyEnter: handleKeyEnter,
-              showSearchCard: showSearchCard,
-              searchData: reportData?.reportSearchData ?? [],
-              isLoading: isReportFetching?.isSearchLoading,
-              onCancelSearch: () => dispatch(updateSearchKey('')),
-              placeholderText: 'Search by Product Title, SKU Code',
-            }}
-            filter={{ listInputItemOptions: [] }}
+            // search={{
+            //   renderSearchCard: renderSearchCard,
+            //   handleKeyEnter: handleKeyEnter,
+            //   showSearchCard: showSearchCard,
+            //   searchData: reportData?.reportSearchData ?? [],
+            //   isLoading: isReportFetching?.isSearchLoading,
+            //   onCancelSearch: () => dispatch(updateSearchKey('')),
+            //   placeholderText: 'Search by Customer Name',
+            // }}
+            filter={{}}
+            SiftScreenType={SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS}
           />
         </div>
-        <AppliedSmartFilterView
+        <AppliedSiftFilterView
           extraJSXElements={{
             left: [
               <div
@@ -153,12 +189,13 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
             <EmptyReportScreen />
           ) : (
             <ReportList
-              reportsData={tableData ?? []}
+              reportsData={newTableData ?? []}
               setSortBy={setSortBy}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
               columnConfig={reportColumnConfig}
               startRecord={pagination?.startRecord}
+              reportType={ReportType.CUSTOMER_PERFORMANCE_REPORT}
             />
           )}
         </div>

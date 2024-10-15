@@ -111,7 +111,7 @@ export const getThreadInvoiceItem = (
           }}
         >
           <img
-            src={SHARED_SVGS.InvoiceIcon}
+            src={COMMS_SVGS.ChatAvatarInvoice}
             alt=""
             style={{ height: 24, width: 24, ...globalStyles.mR8 }}
           />

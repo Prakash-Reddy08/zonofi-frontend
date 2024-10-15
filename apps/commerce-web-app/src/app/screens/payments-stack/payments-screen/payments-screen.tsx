@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
+import { Text, View, Image } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   PaymentPaymentSummaryStatus,
@@ -13,7 +13,10 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import {
   CFA_COMMERCE_ROUTES_VARIABLES,
   CUSTOMER_COMMERCE_APP_ROUTES,
+  CustomPopUp,
+  CustomSvg,
   TableSkeleton,
+  colors,
 } from '@zonofi/shared';
 import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 import {
@@ -40,6 +43,9 @@ import {
 } from '@zonofi/seller-design-system';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
+import { Hoverable } from 'react-native-web-hover';
+import { TouchableOpacity } from 'react-native';
+import Icon from 'react-native-easy-icon';
 
 export const PaymentsScreen: React.FC = () => {
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -52,6 +58,8 @@ export const PaymentsScreen: React.FC = () => {
     useGetCustomerPaymentsMutation();
   const [enterPayments, enterPaymentsResponse] =
     useGetCustomerPaymentsMutation();
+  const [downloadPayments, downloadPaymentsResponse] =
+    useGetCustomerPaymentsMutation();
 
   const [fetchPaymentsSummaryData, paymentsSummaryDataResponse] =
     useLazyGetPaymentDetailsQuery();
@@ -61,6 +69,7 @@ export const PaymentsScreen: React.FC = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [pageSize, setPageSize] = useState(20);
   const [showSearchCard, setShowSearchCard] = useState(true);
+  const [popup, setPopup] = useState(false);
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -131,6 +140,23 @@ export const PaymentsScreen: React.FC = () => {
     );
   };
 
+  const downlaodCsv = (data: string, fileName: string) => {
+    const blob = new Blob([data], {
+      type: 'text/csv',
+    });
+    const filename = `${fileName}_from_${moment(
+      dateSelectionRange?.startDate
+    ).format('DD-MM-YYYY')}_to_${moment(dateSelectionRange?.endDate).format(
+      'DD-MM-YYYY'
+    )}.csv`;
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
   const inviteId = getSelectedIds(
     ListInputItemOptions.cfaPrincipalCustomers
   )[0];
@@ -145,6 +171,18 @@ export const PaymentsScreen: React.FC = () => {
       setIsSearchShow(true);
     }
   }, [enterPaymentsResponse]);
+
+  useEffect(() => {
+    console.log(
+      downloadPaymentsResponse?.data,
+      downloadPaymentsResponse,
+      'downloadPaymentsResponse'
+    );
+    if (downloadPaymentsResponse?.data && downloadPaymentsResponse?.isSuccess) {
+      const data: any = downloadPaymentsResponse?.data;
+      downlaodCsv(data, `Payments`);
+    }
+  }, [downloadPaymentsResponse]);
 
   const getPaymentsData = async (action: string) => {
     const status = getSelectedIds(ListInputItemOptions.paymentStatus)[0];
@@ -178,6 +216,12 @@ export const PaymentsScreen: React.FC = () => {
       enterPayments({
         ...requestObject,
         searchKey: searchText,
+      });
+    } else if (action === 'download') {
+      console.log('triggered');
+      downloadPayments({
+        ...requestObject,
+        isCsv: true,
       });
     }
   };
@@ -233,6 +277,136 @@ export const PaymentsScreen: React.FC = () => {
         dateSelectionRange,
       },
     });
+  };
+
+  const DownloadPaymentsDropdown = () => {
+    return (
+      <Hoverable>
+        {({ hovered }) => (
+          <CustomPopUp
+            open={popup}
+            onOpen={() => setPopup(true)}
+            onClose={() => setPopup(false)}
+            icon={
+              <View
+                style={[
+                  {
+                    flexDirection: 'row',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    height: 38,
+                    borderWidth: 1.2,
+                    borderRadius: 4,
+                    borderStyle: 'solid',
+                    width: 130,
+                    backgroundColor:
+                      hovered || popup ? '#e8f4fb' : 'transparent',
+                    borderColor: hovered || popup ? '#78c4ef' : 'transparent',
+                  },
+                ]}
+              >
+                <View
+                  style={{
+                    backgroundColor: '#33A7E8',
+                    borderRadius: 18,
+                    flexDirection: 'row',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    marginRight: 4,
+                    paddingBottom: 0.3,
+                    height: 20,
+                    width: 20,
+                  }}
+                >
+                  <CustomSvg
+                    svg={SVGS.Download}
+                    height={12.5}
+                    width={12.5}
+                    colors={{
+                      fill: '#fff',
+                    }}
+                  />
+                </View>
+                <Text
+                  style={{
+                    color: '#33A7E8',
+                    fontFamily: theme.fontConfig.medium.fontFamily,
+                    fontSize: 16,
+                    marginBottom: 3,
+                  }}
+                >
+                  Download
+                </Text>
+              </View>
+            }
+            iconStyles={{
+              padding: 10,
+              marginHorizontal: 2,
+              marginVertical: 4,
+              fontFamily: theme.fontConfig.bold.fontFamily,
+              color: colors.steelBlue.color,
+              cursor: 'pointer',
+              flexDirection: 'row',
+              alignItems: 'baseline',
+              justifyContent: 'space-between',
+              borderRadius: 4,
+              backgroundColor: 'inherit',
+            }}
+            event="click"
+            arrow={false}
+            position={['bottom left', 'bottom right']}
+            content={
+              <View
+                style={{
+                  backgroundColor: theme.dropDown.background,
+                  borderWidth: 1,
+                  borderColor: colors.chineseWhite.primary,
+                  borderRadius: 6,
+                  borderStyle: 'solid',
+                }}
+              >
+                <TouchableOpacity
+                  onPress={() => {
+                    setPopup(false);
+                    getPaymentsData('download');
+                  }}
+                  style={[
+                    {
+                      paddingHorizontal: 14,
+                      paddingVertical: 10,
+                      alignItems: 'center',
+                      flexDirection: 'row',
+                    },
+                  ]}
+                >
+                  <CustomSvg
+                    svg={SVGS.Download}
+                    height={18.5}
+                    width={18.5}
+                    colors={{
+                      fill: hovered ? '#33A7E8' : '#3E3C3C',
+                    }}
+                  />
+                  <Text
+                    style={[
+                      {
+                        paddingLeft: 8,
+                        fontSize: 16,
+                        color: theme.text.primary,
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                      },
+                    ]}
+                  >
+                    Download Payments
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            }
+          />
+        )}
+      </Hoverable>
+    );
   };
 
   const summaryData = [
@@ -349,6 +523,7 @@ export const PaymentsScreen: React.FC = () => {
               onCancelSearch: () => dispatch(updateSearchKey('')),
               placeholderText: 'Search by customer name, Invoice Number',
             }}
+            extraJSXElements={[<DownloadPaymentsDropdown />]}
             columnsFilter={{
               columns: additionalColumns,
               setColumns: (val) => {

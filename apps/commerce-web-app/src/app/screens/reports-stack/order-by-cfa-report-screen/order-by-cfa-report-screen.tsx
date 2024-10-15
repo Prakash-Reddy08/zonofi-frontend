@@ -1,9 +1,10 @@
 import {
-  AppliedSmartFilterView,
+  AppliedSiftFilterView,
   CustomHeader,
   Toast,
 } from '@zonofi/seller-design-system';
 import {
+  SiftScreenEnum,
   dispatch,
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
@@ -40,12 +41,10 @@ export const OrderByCFAReportScreen: React.FC<
     pageSize,
     onSelectPage,
     setPageNo,
-    renderSearchCard,
     handleKeyEnter,
     showSearchCard,
     reportData,
     isReportFetching,
-
     filters,
     tableData,
     setSortBy,
@@ -84,7 +83,7 @@ export const OrderByCFAReportScreen: React.FC<
         <div className="order-by-cfa-report-custom-header">
           <CustomHeader
             left={[]}
-            right={['search', 'filter', 'scheduler', 'break', 'pagination']}
+            right={['filter', 'scheduler', 'break', 'pagination']}
             pagination={{
               startRecord: isSearchShow
                 ? onEnterPagination?.startRecord
@@ -110,7 +109,7 @@ export const OrderByCFAReportScreen: React.FC<
               setViewSchedulersDrawerOpen(true);
             }}
             search={{
-              renderSearchCard: renderSearchCard,
+              renderSearchCard: () => null,
               handleKeyEnter: handleKeyEnter,
               showSearchCard: showSearchCard,
               searchData: reportData?.reportSearchData ?? [],
@@ -118,10 +117,11 @@ export const OrderByCFAReportScreen: React.FC<
               onCancelSearch: () => dispatch(updateSearchKey('')),
               placeholderText: 'Search by Product Title, SKU Code',
             }}
-            filter={{ listInputItemOptions: filters }}
+            filter={{}}
+            SiftScreenType={SiftScreenEnum.SUPPLY_TRACKER}
           />
         </div>
-        <AppliedSmartFilterView
+        <AppliedSiftFilterView
           extraJSXElements={{
             left: [
               <div

@@ -1,26 +1,24 @@
 import React from 'react';
 import { View, TouchableOpacity, Linking } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import {
-  getCartSummary,
-  getCurrentChannel,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
 import { colors, globalStyles } from '../../styles';
 import { SVGS } from '../../assets';
-import { Divider, Text } from '../../common';
-import { Strings, ZONOAPPROUTES } from '../../constants';
+import { Avatar, Divider, Text } from '../../common';
+import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
+import { formatAddress } from '../../helpers';
+import { CartCountButton } from '../../cart-stack';
+import { useChannelDetails } from '../useChannelDetails';
+import { CustomerActionsInfoScroll } from './customer-actions-info-component';
 
 export const CustomerHeaderComponent: React.FC = () => {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
-  const cartCount = useAppSelector(getCartSummary)?.totalSKUCount;
-  const channel = useAppSelector(getCurrentChannel);
-  const {
-    customerName,
-    phoneNumber,
-  } = channel || {};
+  const { channel } = useChannelDetails();
+
+  const { customerName, customerInfo } = channel || {};
+
+  const address = JSON.parse(customerInfo?.physicalAddress || '{}');
 
   const onBackPress = () => {
     navigation.canGoBack() && navigation.goBack();
@@ -34,7 +32,7 @@ export const CustomerHeaderComponent: React.FC = () => {
   };
 
   const onCallPress = () => {
-    Linking.openURL(`tel:${`+91 ${phoneNumber.slice(3)}` || ''}`);
+    Linking.openURL(`tel:${`+91 ${customerInfo?.phone?.slice(3)}` || ''}`);
   };
 
   return (
@@ -67,41 +65,7 @@ export const CustomerHeaderComponent: React.FC = () => {
         </Text>
 
         <View style={[globalStyles.flexRowAlCenter]}>
-          <TouchableOpacity
-            activeOpacity={0.7}
-            onPress={onCartPress}
-            style={[globalStyles.mR12]}
-          >
-            <SVGS.DarkBlueCartIcon />
-            {cartCount > 0 && (
-              <View
-                style={[
-                  globalStyles.borderRd100,
-                  globalStyles.alCentJcCenter,
-                  globalStyles.posAbsolute,
-                  globalStyles.posLeft15,
-                  {
-                    width: 16,
-                    height: 16,
-                    top: -4,
-                    flexWrap: 'nowrap',
-                  },
-                  { backgroundColor: colors['lightTheme'].cherryRed },
-                ]}
-              >
-                <Text
-                  style={[
-                    globalStyles.textAlignCenter,
-                    globalStyles.ttHovesMedium10,
-                    { color: colors['lightTheme'].white },
-                  ]}
-                >
-                  {cartCount}
-                </Text>
-              </View>
-            )}
-          </TouchableOpacity>
-
+          <CartCountButton onCartPress={onCartPress} />
           <TouchableOpacity
             activeOpacity={0.7}
             onPress={onCallPress}
@@ -109,7 +73,8 @@ export const CustomerHeaderComponent: React.FC = () => {
               globalStyles.WH32,
               globalStyles.borderRd100,
               globalStyles.alCentJcCenter,
-              { backgroundColor: colors['lightTheme'].grey75Opacity },
+              globalStyles.mL10,
+              { backgroundColor: '#B3B9C4' },
             ]}
           >
             <SVGS.PhoneBlack />
@@ -133,30 +98,44 @@ export const CustomerHeaderComponent: React.FC = () => {
             { backgroundColor: colors['lightTheme'].white, elevation: 3 },
           ]}
         >
-          <View style={[globalStyles.mB16]}>
-            <Text
-              style={[
-                globalStyles.ttHovesDemiBold20,
-                { color: colors['lightTheme'].black },
-              ]}
-            >
-              {customerName}
-            </Text>
-            <Text
-              style={[
-                globalStyles.ttHovesRegular14,
-                globalStyles.mT6,
-                { color: colors['lightTheme'].black },
-              ]}
-            >
-              {phoneNumber
-                ? `+91 ${phoneNumber.slice(3)} ${Strings.DOT_SEPERATOR_M}`
-                : ''}
-            </Text>
+          <View
+            style={[globalStyles.mB16, globalStyles.flexRowAlCenterJcSpaceBetn]}
+          >
+            <View style={{ maxWidth: ACTUAL_WIDTH * 0.7 }}>
+              <Text
+                style={[
+                  globalStyles.ttHovesDemiBold20,
+                  { color: colors['lightTheme'].black },
+                ]}
+              >
+                {customerName}
+              </Text>
+              <Text
+                style={[
+                  globalStyles.ttHovesRegular14,
+                  globalStyles.mT6,
+                  { color: colors['lightTheme'].black },
+                ]}
+              >
+                {`+91 ${customerInfo?.phone?.slice(3) ?? ''}`}{' '}
+                {address?.address1 || address?.address2
+                  ? `${Strings.DOT_SEPERATOR_M} ${formatAddress(address)}`
+                  : ''}
+              </Text>
+            </View>
+
+            <Avatar
+              size={40}
+              title={customerName}
+              styles={{ marginHorizontal: 0 }}
+            />
           </View>
           <Divider
             style={{ backgroundColor: colors['lightTheme'].paleIvory }}
           />
+
+          {/* Bottom info */}
+          <CustomerActionsInfoScroll />
         </View>
       </View>
     </View>

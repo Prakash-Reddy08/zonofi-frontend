@@ -1,3 +1,4 @@
+import { convertUTCToIST } from '@zonofi/common';
 import {
   ListInputItemOptions,
   getConfigByTableKey,
@@ -76,7 +77,6 @@ export const useOrderByCustomerReport = () => {
   const {
     showSearchedResults,
     showSearchCard,
-    renderSearchCard,
     pageNo,
     pageSize,
     onSelectPage,
@@ -145,7 +145,9 @@ export const useOrderByCustomerReport = () => {
 
   const summaryFooterData = [];
 
-  const lastUpdatedAt = reportResponse?.data?.lastUpdatedAt;
+  const lastUpdatedAt = reportResponse?.data?.updatedAt
+    ? convertUTCToIST(reportResponse?.data?.updatedAt)
+    : '';
 
   const reportId = '';
 
@@ -168,8 +170,9 @@ export const useOrderByCustomerReport = () => {
   };
 
   const filters = [
-    ListInputItemOptions.cfaCustomers,
-    ListInputItemOptions.tags,
+    // ListInputItemOptions.cfaCustomers,
+    // ListInputItemOptions.tags,
+    // ListInputItemOptions.salesCfa
   ];
 
   return {
@@ -182,7 +185,6 @@ export const useOrderByCustomerReport = () => {
     pageSize,
     onSelectPage,
     setPageNo,
-    renderSearchCard,
     handleKeyEnter,
     showSearchCard,
     reportData,

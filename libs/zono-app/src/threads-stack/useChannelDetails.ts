@@ -29,5 +29,6 @@ export const useChannelDetails = () => {
     isPrincipal,
     isSales,
     appliedFilters,
+    loggedInUserType,
   };
 };

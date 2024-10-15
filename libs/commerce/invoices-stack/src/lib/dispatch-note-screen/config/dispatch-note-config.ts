@@ -7,7 +7,7 @@ export const DispatchNoteConfig: Record<any, ColumnConfig> = {
   },
   date: {
     name: 'Date',
-    sortField: 'date',
+    sortField: 'dispatchDate',
   },
   transporter: {
     name: 'Transporter',
@@ -29,6 +29,10 @@ export const DispatchNoteConfig: Record<any, ColumnConfig> = {
     sortField: 'deliveryDate',
   },
   boxsWeight: {
-    name: 'Boxs/Weight',
+    name: 'Boxes/Weight',
+  },
+  download: {
+    name: '',
+    field: 'component',
   },
 };

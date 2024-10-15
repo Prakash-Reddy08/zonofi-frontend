@@ -29,8 +29,6 @@ import {
   ACTUAL_WIDTH,
   AddCustomerModal,
   AppliedFilters,
-  CheckInModal,
-  CheckinModalType,
   CustomerCard,
   CustomerSearchModal,
   EmptyStateView,
@@ -68,7 +66,6 @@ export const CustomersScreen: React.FC<
   const [showCfasDivision, setShowCfasDivision] = useState(false);
 
   // Refs
-  const checkinBottomSheetModalRef = useRef<BottomSheetModal>(null);
   const searchModalRef = useRef<BottomSheetModal>(null);
   const filterModalRef = useRef<BottomSheetModal>(null);
   const addCustomerModalRef = useRef<BottomSheetModal>(null);
@@ -94,8 +91,6 @@ export const CustomersScreen: React.FC<
   const pageSize = 20;
 
   // Handlers
-  const onCheckInModalPress = () =>
-    checkinBottomSheetModalRef.current?.present();
   const onSearchModalPress = () => searchModalRef.current?.present();
   const showFilter = () => filterModalRef.current?.present();
   const onPlusIconPress = () => addCustomerModalRef.current?.present();
@@ -422,7 +417,6 @@ export const CustomersScreen: React.FC<
                 key={index}
                 index={index}
                 data={item}
-                onOpenCheckInModal={onCheckInModalPress}
                 isLast={index === DATA?.length - 1}
               />
             )}
@@ -462,14 +456,7 @@ export const CustomersScreen: React.FC<
           />
         )}
       </View>
-      <CheckInModal
-        type={CheckinModalType.CUTOMER_SCREEN}
-        ref={checkinBottomSheetModalRef}
-      />
-      <CustomerSearchModal
-        ref={searchModalRef}
-        onCheckInModalPress={onCheckInModalPress}
-      />
+      <CustomerSearchModal ref={searchModalRef} />
       <RNSmartFilter ref={filterModalRef} listInputItemOptions={filerList} />
       <AddCustomerModal
         ref={addCustomerModalRef}
