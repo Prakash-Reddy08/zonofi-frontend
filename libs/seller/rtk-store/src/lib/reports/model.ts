@@ -147,6 +147,7 @@ export interface CustomersByOrderValueRequest {
     state?: [];
     district?: [];
     pinCode?: [];
+    salesTeamMemberId?: [];
   };
   orderBy?: {
     column: string;
