@@ -988,7 +988,7 @@
   "BILL_NUMBER": "Bill Number",
   "CHEQUE_NUMBER": "Cheque Number",
   "BANK_NAME": "Bank Name",
-  "REPHRASE_IMAGE": "Rephrase the image",
+  "REPHRASE_IMAGE": "Reparse the image",
   "SEND_FOR_CONFIRM": "Send for Confirmation",
   "PAYMENT_DOCUMENT": "PAYMENT DOCUMENT",
   "PARSED_DATA_FROM_IMAGE": "PARSED DATA FROM IMAGE",
@@ -1031,6 +1031,6 @@
   "NET_BANKING": "Net Banking",
   "CREDIT_CARD": "Credit Card",
   "CREDIT_NOTE": "Credit Note",
-  "WALLET":"Wallet",
-  "ONLINE":"Online"
+  "WALLET": "Wallet",
+  "ONLINE": "Online"
 }
