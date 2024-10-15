@@ -7,17 +7,9 @@ import { CustomSvg, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { Skeleton } from '@mui/material';
 import { useThreadsFilter } from './hooks/useThreadsFilter';
 import { isNull } from 'lodash';
-import { ThreadsAppliedFitlers } from '@zonofi/seller-rtk-store';
+import { ThreadsFitlers } from '@zonofi/seller-rtk-store';
 
-interface ThreadsFilterProps {
-  onApplyFilter: (appliedFilters: ThreadsAppliedFitlers) => any;
-  applyingFilter: boolean;
-}
-
-export const ThreadsFilter: React.FC<ThreadsFilterProps> = ({
-  onApplyFilter,
-  applyingFilter,
-}) => {
+export const ThreadsFilter: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const {
     id,
@@ -31,8 +23,8 @@ export const ThreadsFilter: React.FC<ThreadsFilterProps> = ({
     selectedFilterTab,
     handleChange,
     onClearFilter,
-    appliedFilters,
-    initialState,
+    onApplyFilter,
+    applyThreadFilterResponse,
   } = useThreadsFilter();
 
   return (
@@ -78,7 +70,6 @@ export const ThreadsFilter: React.FC<ThreadsFilterProps> = ({
               className="threads-filter-clear"
               onClick={() => {
                 onClearFilter();
-                onApplyFilter(initialState);
               }}
             >
               Clear Filter
@@ -152,17 +143,21 @@ export const ThreadsFilter: React.FC<ThreadsFilterProps> = ({
           {tabs?.length !== 0 && !isNull(renderFilters()) && (
             <div
               className={`threads-filter-apply-btn ${
-                applyingFilter ? 'threads-filter-apply-btn-loading' : ''
+                applyThreadFilterResponse?.isLoading
+                  ? 'threads-filter-apply-btn-loading'
+                  : ''
               } `}
               onClick={() => {
-                !applyingFilter ? onApplyFilter(appliedFilters) : {};
+                !applyThreadFilterResponse?.isLoading ? onApplyFilter() : {};
               }}
             >
               <span
                 className="comms-font-size-regular"
                 style={theme.fontConfig.semiBold}
               >
-                {applyingFilter ? 'Applying...' : 'Apply Filters'}
+                {applyThreadFilterResponse?.isLoading
+                  ? 'Applying...'
+                  : 'Apply Filters'}
               </span>
             </div>
           )}

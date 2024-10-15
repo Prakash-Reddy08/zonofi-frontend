@@ -1,9 +1,15 @@
 import {
   ChannelTypeEnum,
-  ThreadsAppliedFitlers,
+  ThreadsFitlers,
+  dispatch,
+  getAppliedThreadsFilter,
   getThreadTabNavigationValue,
   getWorkspaceId,
+  threadsFiltersInitialState,
+  updateAppliedThreadsFitler,
+  updateCurrentChannel,
   useAppSelector,
+  useApplyThreadsFilterMutation,
   useGetThreadFiltersMutation,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
@@ -18,7 +24,7 @@ import React, {
 import Tab from '@mui/material/Tab';
 import { ThreadFilterAccordian } from '../components/accordian';
 import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
-import { isNull } from 'lodash';
+import { isArray, isNull, isPlainObject } from 'lodash';
 import { Avatar } from '@zonofi/chats-web';
 
 const keyToTitleMap: Record<string, string> = {
@@ -31,30 +37,21 @@ const keyToTitleMap: Record<string, string> = {
 };
 
 export const useThreadsFilter = () => {
-  const initialState = {
-    transactionStatus: {
-      campaign: [],
-      dispatch: [],
-      invoice: [],
-      order: [],
-      payment: [],
-      priceList: [],
-    },
-    teamMember: [],
-    customer: [],
-    issueThreadTransaction: [],
-  };
   const { theme } = useContext(ThemeContext);
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const threadTabNavigationValue = useAppSelector(getThreadTabNavigationValue);
+  const appliedFilters = useAppSelector(getAppliedThreadsFilter);
 
   const [selectedFilterTab, setSelectedFilterTab] = useState(0);
-  const [appliedFilters, setAppliedFilters] =
-    useState<ThreadsAppliedFitlers>(initialState);
+  const [localAppliedFilters, setLocalAppliedFilters] =
+    useState<ThreadsFitlers>(threadsFiltersInitialState);
 
   const [listThreadFilters, listThreadFiltersResponse] =
     useGetThreadFiltersMutation();
+
+  const [applyThreadFilter, applyThreadFilterResponse] =
+    useApplyThreadsFilterMutation();
 
   const handleChange = (event: SyntheticEvent, newValue: number) => {
     setSelectedFilterTab(newValue);
@@ -112,7 +109,7 @@ export const useThreadsFilter = () => {
   }, [listThreadFiltersResponse, threadTabNavigationValue]);
 
   const onClickCheckboxTransaction = (item: string, key: string) => {
-    setAppliedFilters((prevState) => {
+    setLocalAppliedFilters((prevState) => {
       let selectedTransactionStatuses: string[] = [
         ...prevState?.transactionStatus?.[key],
       ];
@@ -138,7 +135,7 @@ export const useThreadsFilter = () => {
     employeeName?: string | undefined;
     employeeCode: string;
   }) => {
-    setAppliedFilters((prevState) => {
+    setLocalAppliedFilters((prevState) => {
       let teamMember: string[] = [...prevState?.teamMember];
       if (teamMember?.find((i) => i === member?.inviteId)) {
         teamMember = teamMember?.filter((i) => i !== member?.inviteId);
@@ -153,7 +150,7 @@ export const useThreadsFilter = () => {
   };
 
   const onClickCheckboxIssueThreadTransaction = (status: string) => {
-    setAppliedFilters((prevState) => {
+    setLocalAppliedFilters((prevState) => {
       let issueThreadTransaction: string[] = [
         ...prevState?.issueThreadTransaction,
       ];
@@ -176,7 +173,7 @@ export const useThreadsFilter = () => {
     distributorCode: string;
     name: string;
   }) => {
-    setAppliedFilters((prevState) => {
+    setLocalAppliedFilters((prevState) => {
       let customer: string[] = [...prevState?.customer];
       if (customer?.find((i) => i === selectedCustomer?.inviteId)) {
         customer = customer?.filter((i) => i !== selectedCustomer?.inviteId);
@@ -196,15 +193,18 @@ export const useThreadsFilter = () => {
       listThreadFiltersResponse?.isSuccess &&
       listThreadFiltersResponse?.data?.status
     ) {
-      if (threadTabNavigationValue === ChannelTypeEnum.CUSTOMERTHREAD) {
+      if (
+        threadTabNavigationValue === ChannelTypeEnum.CUSTOMERTHREAD &&
+        isPlainObject(listThreadFiltersResponse?.data?.status)
+      ) {
         let statusesObj = listThreadFiltersResponse?.data?.status;
         Object.keys(statusesObj)?.forEach((key: any) => {
           let items: string[] = statusesObj[key];
           if (items?.length !== 0) {
             const body = items?.map((item) => {
-              const isSelected = appliedFilters?.transactionStatus?.[key]?.find(
-                (i: string) => i === item
-              );
+              const isSelected = localAppliedFilters?.transactionStatus?.[
+                key
+              ]?.find((i: string) => i === item);
               return (
                 <div
                   className="thread-filter-item"
@@ -233,10 +233,13 @@ export const useThreadsFilter = () => {
             );
           }
         });
-      } else if (threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD) {
+      } else if (
+        threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD &&
+        isArray(listThreadFiltersResponse?.data?.status)
+      ) {
         let statuses = listThreadFiltersResponse?.data?.status;
         result = (statuses as string[])?.map((status) => {
-          const isSelected = appliedFilters?.issueThreadTransaction?.find(
+          const isSelected = localAppliedFilters?.issueThreadTransaction?.find(
             (i: string) => i === status
           );
           return (
@@ -267,6 +270,8 @@ export const useThreadsFilter = () => {
     return result;
   }, [
     listThreadFiltersResponse,
+    localAppliedFilters?.transactionStatus,
+    localAppliedFilters?.issueThreadTransaction,
     appliedFilters?.transactionStatus,
     appliedFilters?.issueThreadTransaction,
   ]);
@@ -281,7 +286,7 @@ export const useThreadsFilter = () => {
       result = members
         ?.filter((member) => !isNull(member?.employeeName))
         ?.map((member) => {
-          const isSelected = appliedFilters?.teamMember?.find(
+          const isSelected = localAppliedFilters?.teamMember?.find(
             (i) => i === member?.inviteId
           );
           return (
@@ -314,7 +319,11 @@ export const useThreadsFilter = () => {
         });
     }
     return result;
-  }, [listThreadFiltersResponse, appliedFilters?.teamMember]);
+  }, [
+    listThreadFiltersResponse,
+    localAppliedFilters?.teamMember,
+    appliedFilters?.teamMember,
+  ]);
 
   const getCustomersFilters = useMemo(() => {
     let result: any[] = [];
@@ -326,7 +335,7 @@ export const useThreadsFilter = () => {
       result = customers
         ?.filter((customer) => !isNull(customer?.name))
         ?.map((customer) => {
-          const isSelected = appliedFilters?.customer?.find(
+          const isSelected = localAppliedFilters?.customer?.find(
             (i) => i === customer?.inviteId
           );
           return (
@@ -359,13 +368,20 @@ export const useThreadsFilter = () => {
         });
     }
     return result;
-  }, [listThreadFiltersResponse, appliedFilters?.customer]);
+  }, [
+    listThreadFiltersResponse,
+    localAppliedFilters?.customer,
+    appliedFilters?.customer,
+  ]);
 
   const renderFilters = () => {
     if (threadTabNavigationValue === ChannelTypeEnum.CUSTOMERTHREAD) {
       switch (selectedFilterTab) {
         case 0:
-          if (listThreadFiltersResponse?.data?.status) {
+          if (
+            listThreadFiltersResponse?.data?.status &&
+            isPlainObject(listThreadFiltersResponse?.data?.status)
+          ) {
             return getTransactionFilters;
           }
           return <></>;
@@ -389,7 +405,10 @@ export const useThreadsFilter = () => {
     } else if (threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD) {
       switch (selectedFilterTab) {
         case 0:
-          if (listThreadFiltersResponse?.data?.status) {
+          if (
+            listThreadFiltersResponse?.data?.status &&
+            isArray(listThreadFiltersResponse?.data?.status)
+          ) {
             return getTransactionFilters;
           }
           return <></>;
@@ -424,8 +443,45 @@ export const useThreadsFilter = () => {
   };
 
   const onClearFilter = () => {
-    setAppliedFilters(initialState);
+    setSelectedFilterTab(0);
+    setLocalAppliedFilters(threadsFiltersInitialState);
+    dispatch(
+      updateAppliedThreadsFitler({
+        threadsFilters: threadsFiltersInitialState,
+      })
+    );
+    dispatch(updateCurrentChannel(''));
     handleClose();
+  };
+
+  const onApplyFilter = () => {
+    let channelType =
+      threadTabNavigationValue === ChannelTypeEnum.CUSTOMERTHREAD
+        ? 'C'
+        : threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD
+        ? 'THT'
+        : 'THG';
+    const statusList =
+      threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD
+        ? localAppliedFilters?.issueThreadTransaction
+        : localAppliedFilters?.transactionStatus;
+    applyThreadFilter({
+      workspaceId,
+      body: {
+        channelType,
+        teamMemberIds: localAppliedFilters?.teamMember,
+        divisionIds: [],
+        cfaIds: [],
+        status: statusList,
+        customers: localAppliedFilters?.customer,
+      },
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+    });
+    dispatch(
+      updateAppliedThreadsFitler({ threadsFilters: localAppliedFilters })
+    );
   };
 
   useEffect(() => {
@@ -450,14 +506,39 @@ export const useThreadsFilter = () => {
 
   useEffect(() => {
     setSelectedFilterTab(0);
+    setLocalAppliedFilters(threadsFiltersInitialState);
+    dispatch(
+      updateAppliedThreadsFitler({
+        threadsFilters: threadsFiltersInitialState,
+      })
+    );
   }, [threadTabNavigationValue]);
 
-  // useEffect(() => {
-  //   if (applyThreadFilterResponse?.isSuccess) {
-  //     handleClose();
-  //   }
-  // }, [applyThreadFilterResponse]);
+  useEffect(() => {
+    if (applyThreadFilterResponse?.isSuccess) {
+      handleClose();
+      dispatch(updateCurrentChannel(''));
+      if ((applyThreadFilterResponse?.data as any)?.error) {
+        return;
+      }
+      if (applyThreadFilterResponse?.data) {
+        dispatch(
+          updateAppliedThreadsFitler({
+            threadsFilters: {
+              ...appliedFilters,
+              filteredChannels: applyThreadFilterResponse?.data?.map(
+                (i) => i?.id
+              ),
+            },
+          })
+        );
+      }
+    } else if (applyThreadFilterResponse?.isError) {
+      handleClose();
+    }
+  }, [applyThreadFilterResponse]);
 
+  console.log('localAppliedFilters: ', localAppliedFilters);
   console.log('appliedFilters: ', appliedFilters);
 
   return {
@@ -468,11 +549,11 @@ export const useThreadsFilter = () => {
     renderFilters,
     handleClose,
     tabs,
-    listThreadFiltersResponse,
     selectedFilterTab,
     handleChange,
     onClearFilter,
-    appliedFilters,
-    initialState,
+    onApplyFilter,
+    listThreadFiltersResponse,
+    applyThreadFilterResponse,
   };
 };

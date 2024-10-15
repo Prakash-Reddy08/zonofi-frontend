@@ -303,7 +303,7 @@ export interface ApplyThreadsFilterResponse {
   channelName: string;
 }
 
-export interface ThreadsAppliedFitlers {
+export interface ThreadsFitlers {
   transactionStatus: {
     campaign: string[];
     dispatch: string[];
@@ -315,4 +315,20 @@ export interface ThreadsAppliedFitlers {
   teamMember: string[];
   customer: string[];
   issueThreadTransaction: string[];
+  filteredChannels: string[];
 }
+
+export const threadsFiltersInitialState = {
+  transactionStatus: {
+    campaign: [],
+    dispatch: [],
+    invoice: [],
+    order: [],
+    payment: [],
+    priceList: [],
+  },
+  teamMember: [],
+  customer: [],
+  issueThreadTransaction: [],
+  filteredChannels: [],
+};
