@@ -35,8 +35,8 @@ export const AttendanceClockInCard: React.FC<AttendanceClockInCardProps> = ({
   });
 
   const { hours, mins } = useGetWorkedHours(
-    clockinTime,
-    clockoutTime,
+    clockinTime as string,
+    clockoutTime as string,
     totalWorkingHours
   );
 

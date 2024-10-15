@@ -46,7 +46,7 @@ export const salesSlice = createSlice({
         if (foundTodayHistory) {
           const clonedTodayHistory = cloneDeep(foundTodayHistory);
           const clockInSorted = clonedTodayHistory?.dayActivity?.sort((a, b) =>
-            moment(a.clockIn, 'hh:mm:ss').diff(moment(b.clockIn, 'hh:mm:ss'))
+            moment(b.clockIn, 'hh:mm:ss').diff(moment(a.clockIn, 'hh:mm:ss'))
           );
           // agar h to take first one;
           const clockIn = clockInSorted?.[0]?.clockIn;
