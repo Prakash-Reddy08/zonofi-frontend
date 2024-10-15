@@ -1,6 +1,5 @@
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
-import { useActivityTab } from '../hooks/useActivityTab';
 import { SalesTeamDatePicker } from '../components/sales-team-date-picker';
 import { SVGS } from '@zonofi/seller-components';
 import moment from 'moment';
@@ -8,20 +7,22 @@ import TimeLine from './timeline';
 import { isEmpty } from 'lodash';
 import { GetString } from '@zonofi/ui-components';
 
-export const ActivityView = () => {
+interface ActivityViewProps {
+  activityData: any;
+  mapData: any;
+}
+export const ActivityView = (props: ActivityViewProps) => {
   const { theme } = useContext(ThemeContext);
-
+  const { activityData, mapData } = props;
   const {
     isSameDate,
     startDate,
     endDate,
     userClockInData,
-    userVisitActivity,
-    activitiydata,
     incrementDate,
     getVisitData,
     decrementDate,
-  } = useActivityTab();
+  } = activityData;
   return (
     <div className="sales-detail-screen-activity-view">
       <div className="sales-detail-screen-activity-header">
@@ -38,7 +39,7 @@ export const ActivityView = () => {
               !isSameDate ? '- ' + moment(endDate).format('DD MMM YYYY') : ''
             }`}
           </span>
-          {isSameDate && (
+          {
             <>
               <img
                 alt="left"
@@ -57,7 +58,7 @@ export const ActivityView = () => {
                 onClick={() => incrementDate()}
               />
             </>
-          )}
+          }
         </div>
 
         <div className="sales-detail-screen-download-activity">
@@ -67,7 +68,6 @@ export const ActivityView = () => {
               ...theme.fontConfig.semiBold,
               fontSize: '14px',
               color: '#32A7E8',
-              cursor: 'pointer',
             }}
           >
             Download
@@ -97,6 +97,8 @@ export const ActivityView = () => {
               </div>
               <div className="sales-detail-screen-timeline">
                 <TimeLine
+                  mapData={mapData}
+                  activityData={activityData}
                   clockinTime={
                     isEmpty(data.dayActivity[0].clockIn)
                       ? '-'
@@ -118,6 +120,7 @@ export const ActivityView = () => {
           ))
         ) : (
           <div className="visited-card-empty-view">
+            <img alt="" src={SHARED_SVGS.LocationNotAvilable} />
             <GetString
               text="No clock in or checking to show"
               fontColor="#414854"

@@ -21,7 +21,7 @@ import {
 } from './model';
 import _, { isEmpty, isUndefined } from 'lodash';
 import moment from 'moment';
-import { siftUrlWriter } from './helpers/siftUrlWriter';
+import { ThreadsFitlers } from '../thread';
 
 export const FILTER_FEATURE_KEY = 'filtersData';
 
@@ -35,6 +35,7 @@ export interface FiltersState {
   epoch: Epoch;
   sift: Sift;
   appliedFilters: FilterInputs;
+  threadsFilters: ThreadsFitlers;
   error: string | null;
   searchKey?: string;
   searchKeyList?: string[];
@@ -90,6 +91,20 @@ const initialState: FiltersState = {
     [SiftScreenEnum.PAYMENTS_REPORT]: undefined,
     [SiftScreenEnum.SUPPLY_TRACKER]: undefined,
     [SiftScreenEnum.ORDER_DETAILS_REPORT]: undefined,
+  },
+  threadsFilters: {
+    transactionStatus: {
+      campaign: [],
+      dispatch: [],
+      invoice: [],
+      order: [],
+      payment: [],
+      priceList: [],
+    },
+    teamMember: [],
+    customer: [],
+    issueThreadTransaction: [],
+    filteredChannels: [],
   },
   recentSearches: {
     products: [],
@@ -486,6 +501,12 @@ export const filtersSlice = createSlice({
         [action.payload.screen]: currentSiftValue,
       };
     },
+    updateAppliedThreadsFitler(
+      state,
+      action: PayloadAction<{ threadsFilters: ThreadsFitlers }>
+    ) {
+      state.threadsFilters = action?.payload?.threadsFilters;
+    },
   },
 });
 
@@ -521,6 +542,7 @@ export const {
   updateIndividualSiftByKeyAndScreen,
   updateAppliedFiltersByScreenAndValue,
   clearAppliedFiltersByScreen,
+  updateAppliedThreadsFitler,
 } = filtersSlice.actions;
 
 export const getFiltersSliceState = (rootState: RootState): FiltersState =>
@@ -593,3 +615,8 @@ export const getAppliedFiltersByScreen = (
     screen ? state?.sift[SiftScreenEnum.APPLIED_FILTERS][screen] : {}
   );
 };
+
+export const getAppliedThreadsFilter = createSelector(
+  getFiltersSliceState,
+  (state) => state?.threadsFilters
+);

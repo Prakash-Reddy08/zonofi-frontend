@@ -19,7 +19,7 @@ export const ProductPerformanceReportConfig: Record<
   division: {
     name: 'Division',
   },
-  totalOrders: {
+  noOfOrders: {
     name: 'Total Orders',
     alignment: 'flex-end',
   },

@@ -63,7 +63,7 @@ export const CustomersScreen: React.FC<
   const [totalCustomers, setTotalCustomers] = useState<number | null>(null);
   const [lastPageNo, setLastPageNo] = useState<number | undefined>();
   const [loading, setLoading] = useState(false);
-  const [showCfasDivision, setShowCfasDivision] = useState(false);
+  const [hasDefaultCfas, setHasDefaultCfas] = useState(false);
 
   // Refs
   const searchModalRef = useRef<BottomSheetModal>(null);
@@ -317,7 +317,15 @@ export const CustomersScreen: React.FC<
   );
 
   useFocusEffect(() => {
-    dispatch(updateSelectedPrincipal());
+    dispatch(
+      updateSelectedPrincipal({
+        principalWorkspaceId: '',
+        inviteId: '',
+        customerName: '',
+        id: '',
+        workspaceId: '',
+      })
+    );
     dispatch(updateIsDistributorFlow(false));
   });
 
@@ -327,10 +335,10 @@ export const CustomersScreen: React.FC<
       fetchCFAsLoactionResponse.data?.cfas
     ) {
       const cfasDivisionData = fetchCFAsLoactionResponse.data?.cfas;
-      let showCfasDivision = cfasDivisionData.some(
+      let hasDefaultCfas = cfasDivisionData.some(
         (item) => item.isDefault === true
       );
-      setShowCfasDivision(showCfasDivision);
+      setHasDefaultCfas(hasDefaultCfas);
     }
   }, [fetchCFAsLoactionResponse]);
 
@@ -446,12 +454,12 @@ export const CustomersScreen: React.FC<
               />
             )}
             ListFooterComponent={
-              loadingMore && (
+              loadingMore ? (
                 <ActivityIndicator
                   size="large"
                   color={colors['lightTheme'].black}
                 />
-              )
+              ) : null
             }
           />
         )}
@@ -461,7 +469,7 @@ export const CustomersScreen: React.FC<
       <AddCustomerModal
         ref={addCustomerModalRef}
         onLeftPress={() => addCustomerModalRef.current?.dismiss()}
-        showCfasDivision={showCfasDivision}
+        hasDefaultCfas={hasDefaultCfas}
         onAddCustomerPress={onAddCustomerPress}
       />
     </View>

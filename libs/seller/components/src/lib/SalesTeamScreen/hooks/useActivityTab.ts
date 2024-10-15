@@ -12,8 +12,9 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { useEffect, useState } from 'react';
-import { activitiydata } from '../dummy-data';
 import { useSearchParams } from 'react-router-dom';
+import { SHARED_SVGS } from '@zonofi/shared';
+import { VisitLocationStatus } from '@zonofi/common';
 
 export const useActivityTab = () => {
   const [params] = useSearchParams();
@@ -22,6 +23,7 @@ export const useActivityTab = () => {
     useState(false);
   const [selectedId, setSelectedId] = useState('');
   const [modifyLocation, setModifyLocation] = useState(false);
+  const [updateCustomer, setUpdateCustomer] = useState(false);
   const [userClockInData, setUserColckinData] = useState<ClockInRecord[]>([]);
   const [userVisitActivity, setUserVisitActivity] = useState<VisitResponse[]>(
     []
@@ -29,6 +31,7 @@ export const useActivityTab = () => {
   const [latLngData, setLatLngData] = useState<
     {
       id: string;
+      pinIcon: string;
       latAndLng: { lat: number; lng: number };
     }[]
   >([]);
@@ -83,6 +86,17 @@ export const useActivityTab = () => {
     return null;
   };
 
+  const getLocationStatus = (locationStatus) => {
+    switch (locationStatus) {
+      case VisitLocationStatus.UNAVAILABLE:
+        return SHARED_SVGS.ZotokPinPurple;
+      case VisitLocationStatus.INCORRECT:
+        return SHARED_SVGS.ZotokPinRed;
+      default:
+        return SHARED_SVGS.ZotokPinGreen;
+    }
+  };
+
   useEffect(() => {
     getUserColckIn({
       sellerWorkspaceId: workSpace.id,
@@ -113,6 +127,7 @@ export const useActivityTab = () => {
       setUserVisitActivity(useActivityRes?.data?.visits);
       const latlong = useActivityRes?.data?.visits?.map((visit) => ({
         id: visit.id,
+        pinIcon: getLocationStatus(visit.locationStatus),
         latAndLng: { lat: Number(visit.lat), lng: Number(visit.lng) },
       }));
       setLatLngData(latlong);
@@ -122,15 +137,15 @@ export const useActivityTab = () => {
   return {
     latLngData,
     modifyLocation,
-    activitiydata,
     isSameDate,
     popup,
     startDate,
     endDate,
     userClockInData,
-    userVisitActivity,
     isCustomerDetailsDrawerOpen,
     selectedId,
+    updateCustomer,
+    setUpdateCustomer,
     setSelectedId,
     setIsCustomerDetailsDrawerOpen,
     getVisitData,

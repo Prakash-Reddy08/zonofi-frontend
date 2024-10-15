@@ -80,7 +80,7 @@ export const useDetails = (props: UseDetailsProps) => {
     }
     if (salesManData.mobile !== userMobile) {
       updateMobile({
-        newMobile: userMobile,
+        newMobile: `091${userMobile}`,
         inviteId: params?.get('id'),
         workspaceId: workspace.id,
       });
@@ -150,9 +150,8 @@ export const useDetails = (props: UseDetailsProps) => {
     }
 
     if (salesManData.cfas) {
-      const cfaId = salesManData?.cfas[0]?.id;
-      const cfaName = cfaOption.find((option) => option.id === cfaId)?.name;
-      setSelectedCfa({ id: salesManData?.cfas[0]?.id, name: cfaName });
+      const cfa = salesManData?.cfas[0]?.fulfillmentLocation;
+      setSelectedCfa({ id: cfa?.id, name: cfa?.supplierName });
     }
 
     if (salesManData.divisions) {
@@ -259,6 +258,7 @@ export const useDetails = (props: UseDetailsProps) => {
     cfaOption,
     selectedCfa,
     toastMsg,
+    workspace,
     setToastMsg,
     setSelectedCfa,
     setUserMobile,

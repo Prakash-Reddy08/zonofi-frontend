@@ -62,3 +62,4 @@ export * from './lib/PageNotFound/pageNotFound';
 export * from './lib/KeyboardShortcutInfo';
 export * from './lib/MyAccount';
 export * from './lib/Home/ZonoDigitalHome';
+export * from './lib/SalesTeamScreen/sales-team-screen';

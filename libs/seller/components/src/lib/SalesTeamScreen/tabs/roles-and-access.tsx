@@ -9,16 +9,18 @@ interface RolesAndAccessProps {
 }
 export const RolesAndAccess = (props: RolesAndAccessProps) => {
   const { salesManData } = props;
-  const { columnData } = useRolesAndAccess({
+  const { columnData, InputSearch } = useRolesAndAccess({
     salesManData,
   });
+
+
   return (
     <div className="role-access">
       <div>
         <CustomHeader
           left={['heading']}
           customHeight={50}
-          right={['search']}
+          right={['other']}
           heading={{ text: 'Functional Access', fontSize: 16 }}
           subHeading={{
             text: `${columnData().data.length} Full Access | ${
@@ -26,9 +28,7 @@ export const RolesAndAccess = (props: RolesAndAccessProps) => {
             } Read Access | ${columnData().writeAccess} Write Access`,
             fontSize: 14,
           }}
-          search={{
-            placeholderText: 'Search Roles And Access',
-          }}
+          extraJSXElements={[InputSearch()]}
         />
       </div>
       <div className="role-access-wrapper">
