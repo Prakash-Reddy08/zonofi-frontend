@@ -10,7 +10,12 @@ import {
   colors,
   PRINCIPAL_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
-import { ColumnConfig } from '@zonofi/seller-rtk-store';
+import {
+  ColumnConfig,
+  dispatch,
+  SiftScreenEnum,
+  updateAppliedFiltersByScreenAndValue,
+} from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
 import moment from 'moment';
 import { isNaN } from 'lodash';
@@ -127,7 +132,7 @@ export const ReportList: React.FC<ReportListProps> = ({
       orders:
         reportType === ReportType.CUSTOMER_PERFORMANCE_REPORT ? (
           <TexWithTruncate
-            textWithHyperLink={true}
+            textWithHyperLink={false}
             onClickAction={() => {
               navigate(
                 `${PRINCIPAL_COMMERCE_APP_ROUTES?.ORDER_REPORTS}?customer=${item?.customerId}`
@@ -218,6 +223,12 @@ export const ReportList: React.FC<ReportListProps> = ({
             onClickAction={() => {
               navigate(
                 `${PRINCIPAL_COMMERCE_APP_ROUTES?.ORDER_REPORTS}?customer=${item?.customerId}`
+              );
+              dispatch(
+                updateAppliedFiltersByScreenAndValue({
+                  screen: SiftScreenEnum?.ORDER_DETAILS_REPORT,
+                  value: { customer: [item?.customerId] },
+                })
               );
             }}
             title={item?.totalOrders ?? item?.noOfOrders ?? '-'}
