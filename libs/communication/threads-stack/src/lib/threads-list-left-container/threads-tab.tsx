@@ -43,6 +43,7 @@ const ThreadTag: React.FC<ThreadTagListItem> = ({
   text,
   backgroundColor,
   color,
+  icon,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   return (
@@ -50,6 +51,7 @@ const ThreadTag: React.FC<ThreadTagListItem> = ({
       style={{ backgroundColor, color, ...theme.fontConfig.semiBold }}
       className="comms-font-size-mini thread-tag"
     >
+      {icon && <img src={icon} alt="tag-icon" />}
       {text}
     </div>
   );
