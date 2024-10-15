@@ -6,10 +6,11 @@ import moment from 'moment';
 import TimeLine from './timeline';
 import { isEmpty } from 'lodash';
 import { GetString } from '@zonofi/ui-components';
+import { UseActivityTabState, UseGoogleMapState } from '../hooks/modal';
 
 interface ActivityViewProps {
-  activityData: any;
-  mapData: any;
+  activityData: UseActivityTabState;
+  mapData: UseGoogleMapState;
 }
 export const ActivityView = (props: ActivityViewProps) => {
   const { theme } = useContext(ThemeContext);
@@ -107,14 +108,15 @@ export const ActivityView = (props: ActivityViewProps) => {
                         )
                   }
                   clockOutTime={
-                    isEmpty(data.dayActivity[0].clockOut)
+                    isEmpty(data.dayActivity.at(-1).clockOut)
                       ? '-'
-                      : moment(data.dayActivity[0].clockOut, 'HH:mm:ss').format(
-                          'hh:mm A'
-                        )
+                      : moment(
+                          data.dayActivity.at(-1).clockOut,
+                          'HH:mm:ss'
+                        ).format('hh:mm A')
                   }
                   visits={getVisitData(data.date)}
-                />{' '}
+                />
               </div>
             </>
           ))

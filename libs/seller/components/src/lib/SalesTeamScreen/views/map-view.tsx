@@ -1,13 +1,14 @@
 import React from 'react';
 import { GoogleMap, MarkerF } from '@react-google-maps/api';
 import { SHARED_SVGS } from '@zonofi/shared';
+import { UseActivityTabState, UseGoogleMapState } from '../hooks/modal';
 const containerStyle = {
   width: '98%',
 };
 
 interface MapViewProps {
-  activityData: any;
-  mapData: any;
+  activityData: UseActivityTabState;
+  mapData: UseGoogleMapState;
 }
 
 const MapView = (props: MapViewProps) => {

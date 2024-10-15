@@ -15,8 +15,9 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { VisitLocationStatus } from '@zonofi/common';
+import { UseActivityTabState } from './modal';
 
-export const useActivityTab = () => {
+export const useActivityTab = (): UseActivityTabState => {
   const [params] = useSearchParams();
   const [popup, setPopup] = useState(false);
   const [isCustomerDetailsDrawerOpen, setIsCustomerDetailsDrawerOpen] =
@@ -25,9 +26,9 @@ export const useActivityTab = () => {
   const [modifyLocation, setModifyLocation] = useState(false);
   const [updateCustomer, setUpdateCustomer] = useState(false);
   const [userClockInData, setUserColckinData] = useState<ClockInRecord[]>([]);
-  const [userVisitActivity, setUserVisitActivity] = useState<VisitResponse[]>(
-    []
-  );
+  const [userVisitActivity, setUserVisitActivity] = useState<{
+    [date: string]: VisitResponse[];
+  }>({});
   const [latLngData, setLatLngData] = useState<
     {
       id: string;
@@ -74,16 +75,8 @@ export const useActivityTab = () => {
 
   const userId = params?.get('id');
 
-  const getVisitData = (userDate: string): VisitResponse => {
-    for (const record of userVisitActivity) {
-      const visitedDate = moment(record.visitedDateTime);
-      const formattedDate = visitedDate.format('YYYY-MM-DD');
-
-      if (formattedDate === userDate) {
-        return record;
-      }
-    }
-    return null;
+  const getVisitData = (userDate: string) => {
+    return userVisitActivity[userDate];
   };
 
   const getLocationStatus = (locationStatus) => {
@@ -124,7 +117,18 @@ export const useActivityTab = () => {
 
   useEffect(() => {
     if (!useActivityRes.isFetching && useActivityRes.isSuccess) {
-      setUserVisitActivity(useActivityRes?.data?.visits);
+      const data = useActivityRes?.data?.visits.reduce((acc, data) => {
+        const date = moment(data.visitedDateTime).format('YYYY-MM-DD');
+        if (acc[date]) {
+          acc[date].push(data);
+        } else {
+          acc[date] = [data];
+        }
+
+        return acc;
+      }, {});
+      setUserVisitActivity(data);
+
       const latlong = useActivityRes?.data?.visits?.map((visit) => ({
         id: visit.id,
         pinIcon: getLocationStatus(visit.locationStatus),

@@ -1,16 +1,19 @@
 import React, { useContext } from 'react';
 import { Avatar, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { Button, Radio } from '@mui/material';
-import { VisitLocationStatus } from '@zonofi/common';
+import { getFormattedAmount, VisitLocationStatus } from '@zonofi/common';
 import { DualButton, GetString, MultiSelect } from '@zonofi/ui-components';
 import { SVGS } from '@zonofi/seller-components';
 import { VisitResponse } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { CustomerDetailsDrawer } from '@zonofi/commerce-customers-stack';
+import { UseActivityTabState, UseGoogleMapState } from '../hooks/modal';
+import moment from 'moment';
+import { useVisitedCard } from '../hooks/useVisitedCard';
 interface VisitedCarsProps {
   visits: VisitResponse;
-  activityData: any;
-  mapData: any;
+  activityData: UseActivityTabState;
+  mapData: UseGoogleMapState;
 }
 
 export const VisitedCard = (props: VisitedCarsProps) => {
@@ -27,6 +30,7 @@ export const VisitedCard = (props: VisitedCarsProps) => {
     setModifyLocation,
   } = activityData;
   const { geoAddressOption, getGeoLocation } = mapData;
+  const { setUpdatedLatLng, updateLoaction } = useVisitedCard();
   const getString = ({ text, color }) => {
     return (
       <span
@@ -114,47 +118,104 @@ export const VisitedCard = (props: VisitedCarsProps) => {
           </div>
         </div>
         <div style={{ border: '1px solid #EEEFF2', margin: '0 -16px' }} />
-        <div className="visited-card-user-avatar">
-          <img alt="order-add" src={SHARED_SVGS.OrderPlaced} />
-          <div className="visited-card-user-info">
-            <span
+        {visits.activities.orders.map((order) => (
+          <>
+            <div className="visited-card-user-avatar">
+              <img alt="order-add" src={SHARED_SVGS.OrderPlaced} />
+              <div className="visited-card-user-info">
+                <span
+                  style={{
+                    ...theme.fontConfig.semiBold,
+                    fontSize: '12px',
+                    color: '#151515',
+                  }}
+                >
+                  {`${moment(visits.visitedDateTime).format(
+                    'h:mm A'
+                  )} Order Placed`}
+                </span>
+                <span>
+                  {/* <span
+                        style={{
+                          ...theme.fontConfig.semiBold,
+                          fontSize: '12px',
+                          color: '#32A7E8',
+                          textDecoration: 'underline',
+                        }}
+                      >
+                        {`328238942834`}
+                      </span> */}
+                  <span
+                    style={{
+                      ...theme.fontConfig.regular,
+                      fontSize: '12px',
+                      color: '#44546F',
+                    }}
+                  >
+                    {`${order.totalLineItems} SKUs • ${getFormattedAmount(
+                      Number(order.totalWithTax)
+                    )}`}
+                  </span>
+                </span>
+              </div>
+            </div>
+            <div
               style={{
-                ...theme.fontConfig.semiBold,
-                fontSize: '12px',
-                color: '#151515',
+                border: '1px solid #EEEFF2',
+                marginLeft: '40px',
               }}
-            >
-              {`05:42PM Order Placed`}
-            </span>
-            <span>
-              <span
-                style={{
-                  ...theme.fontConfig.semiBold,
-                  fontSize: '12px',
-                  color: '#32A7E8',
-                  textDecoration: 'underline',
-                }}
-              >
-                {`328238942834`}
-              </span>
-              <span
-                style={{
-                  ...theme.fontConfig.regular,
-                  fontSize: '12px',
-                  color: '#44546F',
-                }}
-              >
-                {`  10 SKUs • ₹39,433`}
-              </span>
-            </span>
-          </div>
-        </div>
-        <div
-          style={{
-            border: '1px solid #EEEFF2',
-            marginLeft: '40px',
-          }}
-        />
+            />
+          </>
+        ))}
+        {visits.activities.payments.map((payment) => (
+          <>
+            <div className="visited-card-user-avatar">
+              <img alt="order-add" src={SHARED_SVGS.PaymentCollect} />
+              <div className="visited-card-user-info">
+                <span
+                  style={{
+                    ...theme.fontConfig.semiBold,
+                    fontSize: '12px',
+                    color: '#151515',
+                  }}
+                >
+                  {`${moment(visits.visitedDateTime).format(
+                    'h:mm A'
+                  )} Payment Collected`}
+                </span>
+                <span>
+                  {/* <span
+                        style={{
+                          ...theme.fontConfig.semiBold,
+                          fontSize: '12px',
+                          color: '#32A7E8',
+                          textDecoration: 'underline',
+                        }}
+                      >
+                        {`328238942834`}
+                      </span> */}
+                  <span
+                    style={{
+                      ...theme.fontConfig.regular,
+                      fontSize: '12px',
+                      color: '#44546F',
+                    }}
+                  >
+                    {`${getFormattedAmount(Number(payment.amountPaid))} • ${
+                      payment.paymentMode
+                    } `}
+                  </span>
+                </span>
+              </div>
+            </div>
+            <div
+              style={{
+                border: '1px solid #EEEFF2',
+                marginLeft: '40px',
+              }}
+            />
+          </>
+        ))}
         <div className="visited-card-loaction">
           <img
             alt="location"
@@ -170,7 +231,7 @@ export const VisitedCard = (props: VisitedCarsProps) => {
                 color: '#151515',
               }}
             >
-              {`05:42PM Check In`}
+              {`${moment(visits.visitedDateTime).format('h:mm A')} Check In`}
             </span>
             <span
               style={{
@@ -260,9 +321,7 @@ export const VisitedCard = (props: VisitedCarsProps) => {
                   }
                   options={geoAddressOption}
                   value={undefined}
-                  onSelectValue={(val) => {
-                    console.log(val);
-                  }}
+                  onSelectValue={(val) => setUpdatedLatLng(val?.latLng)}
                   placeholder={'Search Location'}
                   customInputStyle={{ minHeight: '36px', padding: '0px' }}
                   onclick={() => {
@@ -293,7 +352,7 @@ export const VisitedCard = (props: VisitedCarsProps) => {
                   primary={{
                     text: 'Save Location',
                     width: '130px',
-                    onClick: () => {},
+                    onClick: () => updateLoaction(),
                   }}
                   secondary={{
                     text: 'Cancel',

@@ -227,6 +227,7 @@ import ZotokPinRed from './svgs/zotok-pin-red.svg';
 import ZotokPinGreen from './svgs/zotok-pin-green.svg';
 import ZotokPinPurple from './svgs/zotok-pin-purple.svg';
 import LocationNotAvilable from './svgs/location-not-found.svg';
+import PaymentCollect from './svgs/payment-collected.svg';
 import { ReactComponent as ApprovalIcon } from './svgs/approval-icon.svg';
 import { ReactComponent as OutlineWarning } from './svgs/outlined-warning.svg';
 
@@ -235,6 +236,7 @@ export const SHARED_PNGS = {
 };
 
 export const SHARED_SVGS = {
+  PaymentCollect: PaymentCollect,
   LocationNotAvilable: LocationNotAvilable,
   ZotokPinRed: ZotokPinRed,
   ZotokPinGreen: ZotokPinGreen,
