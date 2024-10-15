@@ -16,8 +16,6 @@ export const ActivityView = () => {
     startDate,
     endDate,
     userClockInData,
-    userVisitActivity,
-    activitiydata,
     incrementDate,
     getVisitData,
     decrementDate,
@@ -67,7 +65,6 @@ export const ActivityView = () => {
               ...theme.fontConfig.semiBold,
               fontSize: '14px',
               color: '#32A7E8',
-              cursor: 'pointer',
             }}
           >
             Download
@@ -118,6 +115,7 @@ export const ActivityView = () => {
           ))
         ) : (
           <div className="visited-card-empty-view">
+            <img alt="" src={SHARED_SVGS.LocationNotAvilable} />
             <GetString
               text="No clock in or checking to show"
               fontColor="#414854"

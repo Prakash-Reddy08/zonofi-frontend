@@ -125,7 +125,7 @@ import ArrowRight from './svgs/arrow-right.svg';
 import ArrowLeft from './svgs/arrow-left.svg';
 import ArrowDown from './svgs/arrow-up.svg';
 import ArrowUp from './svgs/arrow-down.svg';
-import {ReactComponent as WarningIconComponent} from './svgs/warning-icon.svg'
+import { ReactComponent as WarningIconComponent } from './svgs/warning-icon.svg';
 import Warning from './svgs/warning-icon.svg';
 import AddCircle from './svgs/add-circle.svg';
 import UncheckedBox from './svgs/unchecked_checkbox.svg';
@@ -223,12 +223,24 @@ import TimelineLocation from './svgs/timeline-location.svg';
 import TimelineClockInOut from './svgs/timeline-clock-in-out.svg';
 import LocationCheckIn from './svgs/location-check-in.svg';
 import OrderPlaced from './svgs/order-placed.svg';
+import ZotokPinRed from './svgs/zotok-pin-red.svg';
+import ZotokPinGreen from './svgs/zotok-pin-green.svg';
+import ZotokPinPurple from './svgs/zotok-pin-purple.svg';
+import LocationNotAvilable from './svgs/location-not-found.svg';
+import { ReactComponent as ApprovalIcon } from './svgs/approval-icon.svg';
+import { ReactComponent as OutlineWarning } from './svgs/outlined-warning.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
 };
 
 export const SHARED_SVGS = {
+  LocationNotAvilable: LocationNotAvilable,
+  ZotokPinRed: ZotokPinRed,
+  ZotokPinGreen: ZotokPinGreen,
+  ZotokPinPurple: ZotokPinPurple,
+  OutlineWarning: OutlineWarning,
+  ApprovalIcon: ApprovalIcon,
   WarningIconComponent: WarningIconComponent,
   LocationCheckIn: LocationCheckIn,
   OrderPlaced: OrderPlaced,

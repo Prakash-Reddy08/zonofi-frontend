@@ -17,7 +17,6 @@ interface TimeLineProps {
 }
 const TimeLine = (props: TimeLineProps) => {
   const { clockinTime, clockOutTime, visits } = props;
-  console.log('🚀 ~ TimeLine ~ visits:', visits);
   const { theme } = React.useContext(ThemeContext);
 
   const Content = styled(TimelineContent)(
@@ -46,7 +45,7 @@ const TimeLine = (props: TimeLineProps) => {
 
   return (
     <Timeline
-      style={{ margin: '0px', padding: '0px 16px' }}
+      style={{ margin: '0px', padding: '0px 0px 0px 16px' }}
       sx={{
         [`& .${timelineItemClasses.root}:before`]: {
           flex: 0,
