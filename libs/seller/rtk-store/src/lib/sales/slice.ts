@@ -56,11 +56,7 @@ export const salesSlice = createSlice({
             (a) => !a.clockOut
           )
             ? null
-            : clonedTodayHistory?.dayActivity?.sort((a, b) =>
-                moment(a.clockOut, 'hh:mm:ss').diff(
-                  moment(b.clockOut, 'hh:mm:ss')
-                )
-              )?.[0]?.clockOut;
+            : clockInSorted?.[0]?.clockOut;
 
           const totalWorkingHours = clonedTodayHistory?.totalWorkingHours || {
             hours: 0,
