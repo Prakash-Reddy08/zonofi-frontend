@@ -30,7 +30,6 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
   allItems,
   screen,
 }) => {
-  
   const {
     QRcodeData,
     invoiceState,
@@ -175,7 +174,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
       <QRManageSelectionModal
         ref={QRManageModalRef}
         onClosePress={() => {
-          QRManageModalRef.current.close();
+          QRManageModalRef.current?.close();
         }}
         onRemovePress={onQrRemovePress}
         onEditPress={onEditQrPress}

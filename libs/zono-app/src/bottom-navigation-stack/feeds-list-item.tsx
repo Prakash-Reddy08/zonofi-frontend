@@ -67,6 +67,7 @@ export const FeedsListItem: React.FC<FeedsListItem> = ({
       onClose();
     }
   };
+
   return (
     <TouchableOpacity
       onPress={onPress}
@@ -79,6 +80,7 @@ export const FeedsListItem: React.FC<FeedsListItem> = ({
           backgroundColor: colors['lightTheme'].white,
         },
       ]}
+      activeOpacity={0.7}
     >
       <View
         style={[globalStyles.p4, globalStyles.borderRd8, globalStyles.mR16]}
@@ -105,7 +107,11 @@ export const FeedsListItem: React.FC<FeedsListItem> = ({
             },
           ]}
         >
-          <FeedsItemTitle addInfo={item.addInfo} entityType={item.entity} />
+          <FeedsItemTitle
+            item={item}
+            addInfo={item.addInfo}
+            entityType={item.entity}
+          />
         </Text>
         <Text
           style={[

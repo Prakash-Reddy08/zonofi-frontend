@@ -77,6 +77,7 @@ export const FeedsScreen: React.FC<QuickLinksStackNavProps<'FeedsScreen'>> = ({
         data={sectionListData}
         contentContainerStyle={{
           paddingTop: 10,
+          paddingBottom: 20,
         }}
         renderItem={({ item }) => {
           if (typeof item === 'string') {
