@@ -20,6 +20,7 @@ import { Avatar } from '@zonofi/chats-web';
 import { useGetChannelDetails } from '@zonofi/chats-common';
 import { isUndefined } from 'lodash';
 import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
+import Popup from 'reactjs-popup';
 
 interface IThreadsTab {
   tab: ChannelDetails;
@@ -54,6 +55,37 @@ const ThreadTag: React.FC<ThreadTagListItem> = ({
       {icon && <img src={icon} alt="tag-icon" />}
       {text}
     </div>
+  );
+};
+
+const MoreThreadsTags: React.FC<{ tags: ThreadTagListItem[] }> = ({
+  tags = [],
+}) => {
+  const { theme } = React.useContext(ThemeContext);
+
+  if (tags.length === 0) return null;
+  return (
+    <Popup
+      trigger={
+        <div
+          className="more-threads-tags-count comms-font-size-mini"
+          style={{ ...theme.fontConfig.semiBold, color: theme.text.primary }}
+        >
+          {`+ ${tags.length}`}
+        </div>
+      }
+      on={['click']}
+      closeOnDocumentClick
+      arrow={false}
+      arrowStyle={{ display: 'none' }}
+      position={['bottom left', 'top left']}
+    >
+      <div className="more-threads-tags-popup">
+        {tags.map((tag, index) => (
+          <ThreadTag {...tag} key={index} />
+        ))}
+      </div>
+    </Popup>
   );
 };
 
@@ -162,9 +194,10 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({
           </div>
           {(tab.threadTags || [])?.length > 0 && (
             <div className="tags-list">
-              {(tab.threadTags || []).slice(0, 2).map((item) => (
-                <ThreadTag {...item} />
+              {(tab.threadTags || []).slice(0, 2).map((item, index) => (
+                <ThreadTag {...item} key={index} />
               ))}
+              <MoreThreadsTags tags={(tab.threadTags || [])?.slice(2)} />
             </div>
           )}
         </div>
