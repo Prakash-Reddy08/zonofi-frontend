@@ -101,7 +101,10 @@ export const CollectPaymentScreen: FC<
         >
           <PaymentDocumentView
             uploadedFiles={uploadedFiles}
-            onRemoveFile={() => setUploadedFiles(null)}
+            onRemoveFile={() => {
+              setUploadedFiles(null);
+              collectPaymentModalRef.current?.present();
+            }}
           />
 
           <ParsedDataView
@@ -129,7 +132,12 @@ export const CollectPaymentScreen: FC<
       </View>
       <CollectPaymentModal
         ref={collectPaymentModalRef}
-        onClose={() => collectPaymentModalRef.current?.close()}
+        onClose={() => {
+          if (isNull(uploadedFiles)) {
+            navigation.goBack();
+          }
+          collectPaymentModalRef.current?.close();
+        }}
         onUploadPic={handleUploadPic}
       />
       <EditPaymentDataModal

@@ -23,7 +23,7 @@ import { useNavigation } from '@react-navigation/native';
 import { isEmpty, isNull } from 'lodash';
 import { MessagePayload, MessageType, UploadToS3 } from '@zonofi/common';
 import ReactNativeBlobUtil from 'react-native-blob-util';
-import { Encoding, Strings } from '../../constants';
+import { Encoding, Strings, ZONOAPPROUTES } from '../../constants';
 import { UploadFileToBotApi, formatToIndianCurrency } from '../../helpers';
 import { InputKeyboardType } from '../../types';
 
@@ -125,7 +125,12 @@ export const useCollectPaymentDetails = (
   };
 
   const onBackPress = () => {
-    dispatch(updateExtraData());
+    dispatch(
+      updateExtraData({
+        originalMode: '',
+        paymentType: '',
+      })
+    );
     navigation.canGoBack() && navigation.goBack();
   };
 
@@ -182,7 +187,6 @@ export const useCollectPaymentDetails = (
         isParse: true,
       };
 
-      console.log('activity------------>', activity);
       await UploadFileToBotApi(
         sellerWorkspaceId || workspaceId,
         file,
@@ -452,7 +456,7 @@ export const useCollectPaymentDetails = (
   };
 
   // Function to validate the payment payload
-  const validatePaymentPayload = (payload) => {
+  const validatePaymentPayload = (payload: ParsedPaymentDetails) => {
     const errors = [];
     if (!payload.paymentDate || payload.paymentDate === 'N.A.') {
       errors.push(`${Strings.PAYMENT_DATE} is required`);
@@ -467,7 +471,7 @@ export const useCollectPaymentDetails = (
   };
 
   // Function to show error toast
-  const showErrorToast = (errors) => {
+  const showErrorToast = (errors: any[]) => {
     setCreatPaymentLoader(false);
     dispatch(
       showToast({
@@ -482,7 +486,7 @@ export const useCollectPaymentDetails = (
   // Function to handle file upload
   const handleFileUpload = async () => {
     const fileId = uuidv4();
-    const fileName = `${uuidv4()}.${contentType.split('/')[1]}`;
+    const fileName = uuidv4();
     const fileType = contentType;
     const fileUri = uploadedFiles?.path;
 
@@ -505,13 +509,21 @@ export const useCollectPaymentDetails = (
 
     await UploadToS3(presignedUrl, {
       uri: fileData,
-      type: fileType,
+      type: String(fileType),
     });
 
     return fileInfo;
   };
 
-  const publishMessageWithMedia = async (fileInfo) => {
+  const publishMessageWithMedia = async (fileInfo: {
+    name: string;
+    _id: string;
+    cntType: string;
+    size?: number | undefined;
+    path?: string | undefined;
+    text?: string | undefined;
+    cUrl?: string | undefined;
+  }) => {
     const message = {
       _id: uuidv4(),
       text: '',
