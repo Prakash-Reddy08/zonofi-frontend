@@ -26,10 +26,14 @@ export const AttendanceHistoryCard: React.FC<AttendanceHistoryCardProps> = ({
   totalItemsCount,
   totalWorkingHours,
 }) => {
-  const { hours, mins } = useGetWorkedHours(
-    clockIn,
-    clockOut,
-    totalWorkingHours
+  const { hours, mins, isToday } = useGetWorkedHours(
+    clockIn as string,
+    clockOut as string,
+    {
+      hours: 0,
+      minutes: 0,
+    },
+    date
   );
 
   return (
@@ -67,7 +71,9 @@ export const AttendanceHistoryCard: React.FC<AttendanceHistoryCardProps> = ({
             { color: colors['lightTheme'].primaryTextBlack },
           ]}
         >
-          {`${hours}${Number(mins) > 0 ? `:${mins}h` : 'h'}`}
+          {!isToday && !clockOut
+            ? '-'
+            : `${hours}${Number(mins) > 0 ? `:${mins}h` : 'h'}`}
         </Text>
       </View>
       <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>

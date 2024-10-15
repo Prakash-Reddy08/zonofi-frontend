@@ -12,10 +12,7 @@ import { Divider } from 'react-native-paper';
 import { SVGS } from '../assets';
 import { Text } from '../common';
 import { Strings, ZONOAPPROUTES } from '../constants';
-import {
-  useGetSalesClockIn,
-  useGetWorkedHours,
-} from '../hooks';
+import { useGetSalesClockIn, useGetWorkedHours } from '../hooks';
 import { colors, globalStyles } from '../styles';
 
 interface SalesClockInCardProps {
@@ -32,10 +29,15 @@ export const SalesClockInCard: React.FC<SalesClockInCardProps> = ({
     isLoading,
     clockinTime,
     clockoutTime,
+    totalWorkingHours,
     onSalesClockinNout,
   } = useGetSalesClockIn({});
-  const { hours, mins } = useGetWorkedHours(clockinTime, clockoutTime);
-  
+  const { hours, mins } = useGetWorkedHours(
+    clockinTime as string,
+    clockoutTime as string,
+    totalWorkingHours
+  );
+
   const onCardPress = () => {
     // @ts-ignore
     navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {

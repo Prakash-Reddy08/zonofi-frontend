@@ -10,6 +10,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ChannelMetaData } from '../types';
 import { camelCase, startCase } from 'lodash';
+import { ChatSVGS } from '../assets';
 
 export const formatChannelMetaData = (
   channelMetaData: ChannelMetaData,
@@ -68,6 +69,7 @@ export const formatChannelMetaData = (
     companyName,
     sellerWorkspaceId,
     id,
+    issueStatus,
     threadTags,
   };
 };
@@ -190,11 +192,13 @@ const issueStatusMap: Partial<Record<IssueStatus, ThreadTagListItem>> = {
     text: 'Closed',
     color: '#1D8459',
     backgroundColor: '#DEF8ED',
+    icon: ChatSVGS.CheckMark,
   },
   [IssueStatus.ASSIGNED]: {
     text: 'Assigned',
     color: '#002966',
     backgroundColor: '#DBE9FF',
+    icon: ChatSVGS.VerifiedAccount,
   },
 };
 

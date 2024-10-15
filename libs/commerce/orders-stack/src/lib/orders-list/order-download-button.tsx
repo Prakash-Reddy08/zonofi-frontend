@@ -125,7 +125,7 @@ export const OrderDownloadButton: React.FC<orderDownloadButton> = ({
                 fontFamily: theme.fontConfig.semiBold.fontFamily,
               }}
             >
-              Order Bill
+              Order Receipt
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -154,7 +154,7 @@ export const OrderDownloadButton: React.FC<orderDownloadButton> = ({
                 fontFamily: theme.fontConfig.semiBold.fontFamily,
               }}
             >
-              Order Receipt
+              Order Details
             </Text>
           </TouchableOpacity>
           {!isEmpty(invoices) && (

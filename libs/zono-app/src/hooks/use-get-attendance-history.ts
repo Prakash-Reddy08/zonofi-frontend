@@ -23,7 +23,7 @@ export const useGetAttendanceHistory = ({ dateRange, isRefetch }: Params) => {
   const getData = () => {
     fetchHistory({
       sellerWorkspaceId,
-      teamMemberId: userData?.inviteId,
+      teamMemberId: userData?.inviteId || '',
       startDate: moment(dateRange.startDate).format('YYYY-MM-DD'),
       endDate: moment(dateRange.endDate).format('YYYY-MM-DD'),
     });
@@ -58,7 +58,7 @@ export const useGetAttendanceHistory = ({ dateRange, isRefetch }: Params) => {
       getData();
     }
   }, [isRefetch]);
-  console.log('data => ', data, historyRes);
+
   return {
     isLoading:
       historyRes.isUninitialized ||
