@@ -110,8 +110,8 @@ export const VisitedCard = (props: VisitedCarsProps) => {
               }}
             >
               {`+91 ${visits.customerDetails.phone.slice(3)} ${
-                !isEmpty(visits.customerDetails.location)
-                  ? '•' + visits.customerDetails.location
+                !isEmpty(visits.customerDetails.physicalAddress.address1)
+                  ? '• ' + visits.customerDetails.physicalAddress.address1
                   : ''
               }`}
             </span>
@@ -135,16 +135,18 @@ export const VisitedCard = (props: VisitedCarsProps) => {
                   )} Order Placed`}
                 </span>
                 <span>
-                  {/* <span
-                        style={{
-                          ...theme.fontConfig.semiBold,
-                          fontSize: '12px',
-                          color: '#32A7E8',
-                          textDecoration: 'underline',
-                        }}
-                      >
-                        {`328238942834`}
-                      </span> */}
+                  <span
+                    style={{
+                      ...theme.fontConfig.semiBold,
+                      fontSize: '12px',
+                      color: '#32A7E8',
+                      textDecoration: 'underline',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {order.refOrderNumber}
+                  </span>{' '}
+                  <img alt="navigation" src={SHARED_SVGS.Navigation} />{' '}
                   <span
                     style={{
                       ...theme.fontConfig.regular,
@@ -184,16 +186,6 @@ export const VisitedCard = (props: VisitedCarsProps) => {
                   )} Payment Collected`}
                 </span>
                 <span>
-                  {/* <span
-                        style={{
-                          ...theme.fontConfig.semiBold,
-                          fontSize: '12px',
-                          color: '#32A7E8',
-                          textDecoration: 'underline',
-                        }}
-                      >
-                        {`328238942834`}
-                      </span> */}
                   <span
                     style={{
                       ...theme.fontConfig.regular,
@@ -203,7 +195,8 @@ export const VisitedCard = (props: VisitedCarsProps) => {
                   >
                     {`${getFormattedAmount(Number(payment.amountPaid))} • ${
                       payment.paymentMode
-                    } `}
+                    } • ${payment.paymentRefCode} `}
+                    <img alt="navigation" src={SHARED_SVGS.Navigation} />
                   </span>
                 </span>
               </div>
@@ -240,7 +233,7 @@ export const VisitedCard = (props: VisitedCarsProps) => {
                 color: '#44546F',
               }}
             >
-              {`${visits.customerDetails.physicalAddress.address1} ${visits.customerDetails.physicalAddress.address2}`}
+              {`${visits.customerDetails.physicalAddress.address1} ${visits.customerDetails.physicalAddress.address2} Lat & Lon:${visits.lat}, ${visits.lng}`}
             </span>
             <div className="visited-card-status">
               {getLocationStatus().icon}

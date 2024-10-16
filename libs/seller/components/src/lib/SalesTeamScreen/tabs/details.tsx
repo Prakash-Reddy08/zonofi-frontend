@@ -265,17 +265,7 @@ export const Details = (props: DetailsProps) => {
         )}
         <div style={{ border: '1px solid #EEEFF2' }} />
         <div style={{ display: 'flex', gap: 6 }}>
-          <span
-            style={{
-              ...theme.fontConfig.semiBold,
-              fontSize: '16px',
-              color: '#1D1D22',
-              fontFamily: theme.fontConfig.regular.fontFamily,
-            }}
-          >
-            Details
-          </span>
-
+          <GetString text="Details" fontSize="16px" />
           {!editDetails && (
             <span
               onClick={() => {
@@ -361,8 +351,7 @@ export const Details = (props: DetailsProps) => {
                 placeholder={userRole.length !== 0 ? '' : 'User Role'}
                 customInputStyle={{
                   minHeight: '44px',
-                 
-                 
+                  ...(!editDetails && { border: 'none' }),
                 }}
               />
             </div>
@@ -428,78 +417,45 @@ export const Details = (props: DetailsProps) => {
             )}
           </span>
         )}
-        {salesManData.userType === 'CFA' && (
-          <div>
-            <GetString
-              text={'Select CFA'}
-              fontColor="rgba(0, 0, 0, 0.85)"
-              fontSize="12px"
-              style={{ marginBottom: 4 }}
-              fontStyle="semibold"
-            />
-            {!editDivision ? (
-              <span>
-                <span
-                  style={{
-                    marginRight: 3,
-                    paddingLeft: 0,
-                    ...inputLabelStyle,
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                  }}
-                >
-                  {selectedCfa?.name}
-                </span>
-                <button
-                  onClick={() => handleCopy(selectedCfa?.name)}
-                  style={{
-                    height: 20,
-                    width: 20,
-                    marginTop: -6,
-                    backgroundColor: 'transparent',
-                    border: 'none',
-                    padding: 0,
-                  }}
-                >
-                  <img
-                    src={Z_SVGS.Copy}
-                    alt="copy"
-                    style={{
-                      height: 16,
-                      width: 14,
-                      marginTop: -6,
-                      backgroundColor: 'transparent',
-                      border: 'none',
-                      padding: 0,
-                    }}
-                  />
-                </button>
-              </span>
-            ) : (
-              <MultiSelect
-                disabled={!editDivision}
-                hideAvatar={true}
-                options={cfaOption}
-                value={selectedCfa}
-                singleSelect={true}
-                onSelectValue={(val) => setSelectedCfa(val)}
-                placeholder={selectedCfa.name !== '' ? '' : 'Select CFA'}
-                customInputStyle={{ minHeight: '44px' }}
-              />
-            )}
-          </div>
-        )}
-        {salesManData.userType === 'Sales' && (
-          <MultiSelect
-            title="Select Division"
-            disabled={!editDivision}
-            hideAvatar={true}
-            options={divisionOption}
-            value={selectedDivision}
-            onSelectValue={(val) => setSelectedDivision(val)}
-            placeholder={selectedDivision.length !== 0 ? '' : 'Select Division'}
-            customInputStyle={{ minHeight: '44px' }}
+        <div>
+          <GetString
+            text={
+              salesManData.userType === 'CFA' ? 'Select Cfa' : 'Select Division'
+            }
+            fontSize="16px"
           />
-        )}
+          {salesManData.userType === 'CFA' && (
+            <MultiSelect
+              disabled={!editDivision}
+              hideAvatar={true}
+              options={cfaOption}
+              value={selectedCfa}
+              singleSelect={true}
+              onSelectValue={(val) => setSelectedCfa(val)}
+              placeholder={selectedCfa.name !== '' ? '' : 'Select CFA'}
+              customInputStyle={{
+                minHeight: '44px',
+                ...(!editDivision && { border: 'none', width: '100%' }),
+              }}
+            />
+          )}
+          {salesManData.userType === 'Sales' && (
+            <MultiSelect
+              disabled={!editDivision}
+              hideAvatar={true}
+              options={divisionOption}
+              value={selectedDivision}
+              onSelectValue={(val) => setSelectedDivision(val)}
+              placeholder={
+                selectedDivision.length !== 0 ? '' : 'Select Division'
+              }
+              customInputStyle={{
+                minHeight: '44px',
+                ...(!editDivision && { border: 'none', width: '100%' }),
+              }}
+            />
+          )}
+        </div>
         {(salesManData.userType === 'CFA' ||
           salesManData.userType === 'Sales') && (
           <DualButton

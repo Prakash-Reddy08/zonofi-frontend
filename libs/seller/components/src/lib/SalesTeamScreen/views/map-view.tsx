@@ -1,7 +1,8 @@
-import React from 'react';
-import { GoogleMap, MarkerF } from '@react-google-maps/api';
+import React, { useState, useCallback } from 'react';
+import { GoogleMap, MarkerF, InfoWindowF } from '@react-google-maps/api';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { UseActivityTabState, UseGoogleMapState } from '../hooks/modal';
+
 const containerStyle = {
   width: '98%',
 };
@@ -14,6 +15,8 @@ interface MapViewProps {
 const MapView = (props: MapViewProps) => {
   const { activityData, mapData } = props;
   const { latLngData, modifyLocation } = activityData;
+  const [activeMarker, setActiveMarker] = useState<number | null>(null);
+
   const {
     markerPosition,
     isLoaded,
@@ -24,6 +27,14 @@ const MapView = (props: MapViewProps) => {
     onDragEnd,
     onUnmount,
   } = mapData;
+
+  const handleMarkerMouseOver = useCallback((index: number) => {
+    setActiveMarker(index);
+  }, []);
+
+  const handleMarkerMouseOut = useCallback(() => {
+    setActiveMarker(null);
+  }, []);
 
   return (
     <div className="sales-detail-screen-map-view">
@@ -38,16 +49,31 @@ const MapView = (props: MapViewProps) => {
           onDragEnd={onDragEnd}
           onCenterChanged={handleMarkerDragEnd}
         >
-          {!modifyLocation ? (
-            latLngData.map((location) => (
-              <MarkerF position={location.latAndLng} icon={location.pinIcon} />
-            ))
-          ) : (
-            <MarkerF
-              position={markerPosition}
-              icon={SHARED_SVGS.ZotokPinPurple}
-            />
-          )}
+          <React.Fragment>
+            {!modifyLocation ? (
+              latLngData.map((location, index) => (
+                <React.Fragment key={index}>
+                  <MarkerF
+                    position={location.latAndLng}
+                    icon={location.pinIcon}
+                    onMouseOver={() => handleMarkerMouseOver(index)}
+                    onMouseOut={handleMarkerMouseOut}
+                  />
+                  {activeMarker === index && (
+                    <InfoWindowF position={location.latAndLng}>
+                      <div>{location.name}</div>
+                    </InfoWindowF>
+                  )}
+                </React.Fragment>
+              ))
+            ) : (
+              <MarkerF
+                position={markerPosition}
+                icon={SHARED_SVGS.ZotokPinPurple}
+              />
+            )}
+            <span></span>
+          </React.Fragment>
         </GoogleMap>
       ) : (
         'MapView'
@@ -56,4 +82,4 @@ const MapView = (props: MapViewProps) => {
   );
 };
 
-export default MapView;
+export default React.memo(MapView);

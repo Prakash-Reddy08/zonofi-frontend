@@ -33,6 +33,7 @@ export const useActivityTab = (): UseActivityTabState => {
     {
       id: string;
       pinIcon: string;
+      name: string;
       latAndLng: { lat: number; lng: number };
     }[]
   >([]);
@@ -42,7 +43,10 @@ export const useActivityTab = (): UseActivityTabState => {
   const workSpace = useAppSelector(getWorkspace);
   const [getUserColckIn, userColckInRes] = useLazyClockInHistoryQuery();
   const [getUserActivity, useActivityRes] = useLazyCustomerVisitQuery();
-  const isSameDate = startDate.getDay() === endDate.getDay();
+  const isSameDate =
+    startDate.getDate() === endDate.getDate() &&
+    startDate.getMonth() === endDate.getMonth() &&
+    startDate.getFullYear() === endDate.getFullYear();
   const setDateSelectionRange = (val: { startDate: Date; endDate: Date }) => {
     dispatch(
       updateEpochTimeWithScreen({
@@ -132,6 +136,7 @@ export const useActivityTab = (): UseActivityTabState => {
       const latlong = useActivityRes?.data?.visits?.map((visit) => ({
         id: visit.id,
         pinIcon: getLocationStatus(visit.locationStatus),
+        name: visit.customerDetails.name,
         latAndLng: { lat: Number(visit.lat), lng: Number(visit.lng) },
       }));
       setLatLngData(latlong);

@@ -3,6 +3,7 @@ import { ClockInRecord, VisitResponse } from '@zonofi/seller-rtk-store';
 interface LatLngData {
   id: string;
   pinIcon: string;
+  name: string;
   latAndLng: { lat: number; lng: number };
 }
 
