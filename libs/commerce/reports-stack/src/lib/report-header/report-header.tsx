@@ -62,7 +62,7 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
             cursor: 'pointer',
           }}
           onClick={() => {
-            navigate(-1);
+            isSalesMemberDetails && navigate(-1);
           }}
         >
           {' '}

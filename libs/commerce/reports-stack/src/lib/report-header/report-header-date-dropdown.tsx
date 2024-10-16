@@ -88,9 +88,8 @@ export const ReportHeaderDateDropdown: React.FC = () => {
         >
           <span
             style={{
-              ...theme.fontConfig.regular,
+              ...theme.fontConfig.bold,
               fontSize: '14px',
-              fontWeight: '600',
               color: 'rgb(128, 130, 133)',
             }}
           >
