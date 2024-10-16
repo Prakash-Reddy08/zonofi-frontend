@@ -254,7 +254,8 @@ export const EditPaymentDataModal = React.forwardRef(
                             dates[index] ||
                             (isUndefined(item?.value) ||
                             isEmpty(item?.value) ||
-                            item?.value === 'N.A.'
+                            item?.value === 'N.A.' ||
+                            item?.value === 'Invalid Date'
                               ? 'Select Date'
                               : item.value)
                           }
