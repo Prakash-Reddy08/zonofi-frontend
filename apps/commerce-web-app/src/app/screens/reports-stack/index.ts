@@ -7,3 +7,4 @@ export * from './product-performance-report-screen/product-performance-report-sc
 export * from './invoice-report-screen/invoice-report-screen';
 export * from './sales-team-checkin-report-screen/sales-team-checkin-report-screen';
 export * from './payment-report-screen/payment-report-screen';
+export * from './sales-member-details-from-report-screen/sales-member-details-from-report-screen';
