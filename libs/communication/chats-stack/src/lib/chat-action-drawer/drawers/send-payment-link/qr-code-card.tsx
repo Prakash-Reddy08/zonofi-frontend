@@ -36,8 +36,8 @@ export const QrCodeCard: React.FC<QrCodeCardProps> = ({
       style={{ minWidth: 165, minHeight: 250 }}
     >
       {selected && <COMMS_SVGS.TickCircle className="selected-tick" />}
-      
-      {defaultQr!=="false" && (
+
+      {defaultQr !== 'false' && (
         <div
           style={{
             position: 'absolute',
@@ -147,27 +147,31 @@ export const QrCodeCard: React.FC<QrCodeCardProps> = ({
                 View
               </span>
             </div>
-            <div
-              className="menu-item"
-              style={{ textAlign: 'center' }}
-              onClick={onDefault}
-            >
-              <span
-                className="comms-font-size-regular"
-                style={{ ...theme.fontConfig.regular }}
-              >
-                Make as Default
-              </span>
-            </div>
-            <div className="menu-item" onClick={onDelete}>
-              <COMMS_SVGS.DeleteIcon color="#EA0500" width={20} />
-              <span
-                className="comms-font-size-regular"
-                style={{ ...theme.fontConfig.regular, color: '#EA0500' }}
-              >
-                Delete
-              </span>
-            </div>
+            {defaultQr === 'false' && (
+              <>
+                <div
+                  className="menu-item"
+                  style={{ textAlign: 'center' }}
+                  onClick={onDefault}
+                >
+                  <span
+                    className="comms-font-size-regular"
+                    style={{ ...theme.fontConfig.regular }}
+                  >
+                    Make as Default
+                  </span>
+                </div>
+                <div className="menu-item" onClick={onDelete}>
+                  <COMMS_SVGS.DeleteIcon color="#EA0500" width={20} />
+                  <span
+                    className="comms-font-size-regular"
+                    style={{ ...theme.fontConfig.regular, color: '#EA0500' }}
+                  >
+                    Delete
+                  </span>
+                </div>
+              </>
+            )}
           </div>
         </Popup>
       </div>

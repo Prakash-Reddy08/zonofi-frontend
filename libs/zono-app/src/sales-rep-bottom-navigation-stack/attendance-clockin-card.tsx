@@ -1,4 +1,5 @@
 import moment from 'moment';
+import React from 'react';
 import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
@@ -9,9 +10,8 @@ import {
 } from '../bottom-navigation-stack';
 import { Text } from '../common';
 import { Strings } from '../constants';
+import { useGetClockinTime, useGetSalesClockIn } from '../hooks';
 import { colors, globalStyles } from '../styles';
-import { useGetSalesClockIn, useGetWorkedHours } from '../hooks';
-import React from 'react';
 
 interface AttendanceClockInCardProps {
   showClockinModal: () => void;
@@ -34,10 +34,11 @@ export const AttendanceClockInCard: React.FC<AttendanceClockInCardProps> = ({
     onSuccess: () => onSuccess?.(),
   });
 
-  const { hours, mins } = useGetWorkedHours(
+  const { hours, mins } = useGetClockinTime(
     clockinTime as string,
     clockoutTime as string,
-    totalWorkingHours
+    totalWorkingHours,
+    lastClockin as string
   );
 
   const onClockInNOut = () => {

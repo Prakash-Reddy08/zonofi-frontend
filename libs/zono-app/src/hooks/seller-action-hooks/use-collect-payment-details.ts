@@ -21,7 +21,7 @@ import { v4 as uuidv4 } from 'uuid';
 import moment from 'moment';
 import { useNavigation } from '@react-navigation/native';
 import { isEmpty, isNull } from 'lodash';
-import { MessagePayload, MessageType, UploadToS3 } from '@zonofi/common';
+import { Media, MessagePayload, MessageType, UploadToS3 } from '@zonofi/common';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { Encoding, Strings, ZONOAPPROUTES } from '../../constants';
 import { UploadFileToBotApi, formatToIndianCurrency } from '../../helpers';
@@ -59,20 +59,7 @@ const defaultParsedPaymentDetails: ParsedPaymentDetails = {
   amountPaid: 'N.A.',
   currencyCode: 'N.A.',
   paymentMode: 'N.A.',
-  paymentType: 'N.A.',
-  instrumentNumber: 'N.A.',
-  bankReference: 'N.A.',
-  paymentProvider: 'N.A.',
-  narration: 'N.A.',
-  upiId: 'N.A.',
   paymentRefCode: 'N.A.',
-  instrumentDate: 'N.A.',
-  bankName: 'N.A.',
-  bankAccountNumber: 'N.A.',
-  cardNumber: 'N.A.',
-  cardType: 'N.A.',
-  cardNetwork: 'N.A.',
-  clearingDate: 'N.A.',
 };
 
 export const useCollectPaymentDetails = (
@@ -219,6 +206,7 @@ export const useCollectPaymentDetails = (
 
   const onError = () => {
     setIsLoading(false);
+    setParsedPaymentDetails(defaultParsedPaymentDetails);
     dispatch(
       showToast({
         type: ErrorVariants.DANGER,
@@ -484,12 +472,11 @@ export const useCollectPaymentDetails = (
   };
 
   // Function to handle file upload
-  const handleFileUpload = async () => {
+  const handleFileUpload = async (messageId: string) => {
     const fileId = uuidv4();
     const fileName = uuidv4();
     const fileType = contentType;
     const fileUri = uploadedFiles?.path;
-
     const fileInfo = {
       _id: fileId,
       name: fileName,
@@ -498,7 +485,7 @@ export const useCollectPaymentDetails = (
 
     const presignedUrl = await getPresignedUrl(
       channelId,
-      uuidv4(),
+      messageId,
       fileInfo,
       'put'
     );
@@ -515,17 +502,12 @@ export const useCollectPaymentDetails = (
     return fileInfo;
   };
 
-  const publishMessageWithMedia = async (fileInfo: {
-    name: string;
-    _id: string;
-    cntType: string;
-    size?: number | undefined;
-    path?: string | undefined;
-    text?: string | undefined;
-    cUrl?: string | undefined;
-  }) => {
+  const publishMessageWithMedia = async (
+    fileInfo: Media,
+    messageId: string
+  ) => {
     const message = {
-      _id: uuidv4(),
+      _id: messageId,
       text: '',
       type: MessageType.MEDIA,
       sId: user.id,
@@ -549,6 +531,7 @@ export const useCollectPaymentDetails = (
   const onSendConfirmation = async () => {
     try {
       setCreatPaymentLoader(true);
+      const messageId = uuidv4() as string;
 
       // Prepare payload
       const payload = createPaymentPayload();
@@ -561,10 +544,10 @@ export const useCollectPaymentDetails = (
       }
 
       // Handle file upload
-      const fileInfo = await handleFileUpload();
+      const fileInfo = await handleFileUpload(messageId);
 
       // Publish message
-      await publishMessageWithMedia(fileInfo);
+      await publishMessageWithMedia(fileInfo, messageId);
 
       // Create payment transaction
       await createPaymentTransaction(payload);
