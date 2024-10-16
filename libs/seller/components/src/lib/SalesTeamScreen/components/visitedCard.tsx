@@ -3,13 +3,12 @@ import { Avatar, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { Button, Radio } from '@mui/material';
 import { getFormattedAmount, VisitLocationStatus } from '@zonofi/common';
 import { DualButton, GetString, MultiSelect } from '@zonofi/ui-components';
-import { SVGS } from '@zonofi/seller-components';
 import { VisitResponse } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { CustomerDetailsDrawer } from '@zonofi/commerce-customers-stack';
 import { UseActivityTabState, UseGoogleMapState } from '../hooks/modal';
 import moment from 'moment';
-import { useVisitedCard } from '../hooks/useVisitedCard';
+import { SVGS } from '../../Assets';
 interface VisitedCarsProps {
   visits: VisitResponse;
   activityData: UseActivityTabState;
@@ -28,9 +27,10 @@ export const VisitedCard = (props: VisitedCarsProps) => {
     setSelectedId,
     setIsCustomerDetailsDrawerOpen,
     setModifyLocation,
+    updateLoaction,
+    setUpdatedLatLng,
   } = activityData;
   const { geoAddressOption, getGeoLocation } = mapData;
-  const { setUpdatedLatLng, updateLoaction } = useVisitedCard();
   const getString = ({ text, color }) => {
     return (
       <span
@@ -61,8 +61,8 @@ export const VisitedCard = (props: VisitedCarsProps) => {
         return {
           icon: <SHARED_SVGS.OutlineWarning color="#DD360C" />,
           btnText: 'Modify Location',
-          onButtonClick: () => {
-            setModifyLocation(true);
+          onButtonClick: (id: string) => {
+            setModifyLocation(id);
           },
           message: getString({
             text: 'Check-in detected at an incorrect location.',
@@ -96,7 +96,7 @@ export const VisitedCard = (props: VisitedCarsProps) => {
                 cursor: 'pointer',
               }}
               onClick={() => {
-                setSelectedId(visits.customerId);
+                setSelectedId(visits.customerDetails.id);
                 setIsCustomerDetailsDrawerOpen(true);
               }}
             >
@@ -130,7 +130,7 @@ export const VisitedCard = (props: VisitedCarsProps) => {
                     color: '#151515',
                   }}
                 >
-                  {`${moment(visits.visitedDateTime).format(
+                  {`${moment(order.orderPlacedAt).format(
                     'h:mm A'
                   )} Order Placed`}
                 </span>
@@ -181,7 +181,7 @@ export const VisitedCard = (props: VisitedCarsProps) => {
                     color: '#151515',
                   }}
                 >
-                  {`${moment(visits.visitedDateTime).format(
+                  {`${moment(payment.paymentDate).format(
                     'h:mm A'
                   )} Payment Collected`}
                 </span>
@@ -241,7 +241,7 @@ export const VisitedCard = (props: VisitedCarsProps) => {
             </div>
             {getLocationStatus().btnText && !modifyLocation && (
               <Button
-                onClick={() => getLocationStatus().onButtonClick()}
+                onClick={() => getLocationStatus().onButtonClick(visits.id)}
                 style={{
                   ...theme.fontConfig.regular,
                   fontSize: '14px',
@@ -258,7 +258,7 @@ export const VisitedCard = (props: VisitedCarsProps) => {
               </Button>
             )}
             {/* here */}
-            {modifyLocation && (
+            {modifyLocation === visits.id && (
               <>
                 <div
                   style={{
@@ -327,12 +327,14 @@ export const VisitedCard = (props: VisitedCarsProps) => {
                   <img
                     alt="check-box"
                     src={
-                      updateCustomer
+                      updateCustomer === visits.id
                         ? SHARED_SVGS.CheckBoxZonoBlue
                         : SHARED_SVGS.UncheckedBox
                     }
                     onClick={() => {
-                      setUpdateCustomer(!updateCustomer);
+                      updateCustomer !== ''
+                        ? setUpdateCustomer(visits.id)
+                        : setUpdateCustomer(visits.id);
                     }}
                   />
                   <GetString
@@ -351,7 +353,7 @@ export const VisitedCard = (props: VisitedCarsProps) => {
                     text: 'Cancel',
                     width: '130px',
                     onClick: () => {
-                      setModifyLocation(false);
+                      setModifyLocation('');
                     },
                   }}
                 />
