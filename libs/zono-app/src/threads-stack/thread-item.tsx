@@ -22,7 +22,7 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import { displayDateTime, titleTruncate } from '@zonofi/common';
 import { Text } from '../common';
-import { useGetChannelDetails } from '@zonofi/chats-common';
+import { ChatSVGS, useGetChannelDetails } from '@zonofi/chats-common';
 
 interface ThreadItemProps {
   data: ChannelDetails;
@@ -49,6 +49,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
     unreadCount,
     latestMessageTimeToken = '0',
     threadTags = [],
+    optedOut = false,
   } = data || {};
 
   const isCustomerThread = type === ChannelTypeEnum.CUSTOMERTHREAD;
@@ -135,14 +136,17 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
             ]}
           >
             <View>
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium14,
-                  { color: colors['lightTheme'].primaryTextBlack },
-                ]}
-              >
-                {titleTruncate(channelTitle, 20)}
-              </Text>
+              <View style={[globalStyles.flexRowAlCenter, globalStyles.gap2]}>
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium14,
+                    { color: colors['lightTheme'].primaryTextBlack },
+                  ]}
+                >
+                  {titleTruncate(channelTitle, 20)}
+                </Text>
+                {optedOut && <ChatSVGS.Unsubscribe color="#DD360C" />}
+              </View>
               {isIssueThread && !!companyName && (
                 <Text
                   style={[

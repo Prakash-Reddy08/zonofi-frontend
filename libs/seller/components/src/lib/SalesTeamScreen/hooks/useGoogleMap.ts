@@ -1,24 +1,15 @@
 import { useJsApiLoader } from '@react-google-maps/api';
 import React, { useCallback, useState } from 'react';
+import { UseGoogleMapState } from './modal';
 
 const GOOGLE_MAP_API_KEY = 'AIzaSyDOWj9hk771hopkgxU5nf0M4hYbpFgGrYw';
 const ZotokLoacation = {
   lat: 17.452606398843564,
   lng: 78.36444865814292,
 };
-export const useGoogleMap = () => {
+export const useGoogleMap = (): UseGoogleMapState => {
   const [geoAddressOption, setGeoAddress] = useState([]);
   const [markerPosition, setMarkerPosition] = React.useState(ZotokLoacation);
-  const locations = [
-    {
-      latAndLong: { lat: 17.452606398843564, lng: 78.36444865814292 },
-      locationName: 'Zotok',
-    },
-    {
-      latAndLong: { lat: 17.4456526608194, lng: 78.36275235371289 },
-      locationName: 'Cozy Coliving Pg',
-    },
-  ];
 
   const { isLoaded } = useJsApiLoader({
     id: 'google-map-script',
@@ -87,7 +78,6 @@ export const useGoogleMap = () => {
   };
 
   return {
-    locations,
     isLoaded,
     ZotokLoacation,
     mapOptions,

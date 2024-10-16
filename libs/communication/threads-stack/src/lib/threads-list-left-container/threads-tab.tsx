@@ -17,7 +17,7 @@ import { ListItem, ListItemButton } from '@mui/material';
 import 'react-pulse-dot/dist/index.css';
 import { displayDateTime } from '@zonofi/common';
 import { Avatar } from '@zonofi/chats-web';
-import { useGetChannelDetails } from '@zonofi/chats-common';
+import { useGetChannelDetails, ChatSVGS } from '@zonofi/chats-common';
 import { isUndefined } from 'lodash';
 import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import Popup from 'reactjs-popup';
@@ -74,8 +74,8 @@ const MoreThreadsTags: React.FC<{ tags: ThreadTagListItem[] }> = ({
           {`+ ${tags.length}`}
         </div>
       }
-      on={['click']}
-      closeOnDocumentClick
+      on={['hover']}
+      closeOnEscape
       arrow={false}
       arrowStyle={{ display: 'none' }}
       position={['bottom left', 'top left']}
@@ -147,6 +147,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({
                 className="comms-font-size-regular thread-title text-ellipsis"
               >
                 {tab?.channelName || tab.description}
+                {tab?.optedOut && <ChatSVGS.Unsubscribe color="#DD360C" />}
               </div>
               {activeTheadTab === ChannelTypeEnum.ISSUETHREAD && (
                 <div

@@ -166,7 +166,7 @@ export const EditPriceList = () => {
         });
 
       const modifiedIndices =
-        priceListDetailsResponse.data.existingProductList.flatMap(
+        priceListDetailsResponse?.data?.existingProductList?.flatMap(
           (item, index) => (item.isModified ? [index] : [])
         );
       setModifiedRow(modifiedIndices);

@@ -8,7 +8,7 @@ export const CustomerOptedOut: React.FC = () => {
 
   return (
     <View style={[extraInfoStyles.extraChatInfo, extraInfoStyles.optedOut]}>
-      <ChatSVGS.MsgFailed />
+      <ChatSVGS.Unsubscribe color="#ffffff" />
       {parts.map((part, index) => {
         if (part.startsWith('*') && part.endsWith('*')) {
           return (

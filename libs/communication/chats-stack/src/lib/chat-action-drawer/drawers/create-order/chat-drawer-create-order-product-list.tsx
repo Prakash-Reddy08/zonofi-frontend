@@ -37,11 +37,10 @@ import {
   ProductVariants,
   useCheckoutOrdersMutation,
   OrderImportSourceEnum,
-  useLazyListCartQuery,
   getActivePoOrderFiles,
   updateChatActionDrawer,
-  PoFile,
   getActivePOOrderLines,
+  openCartModal
 } from '@zonofi/seller-rtk-store';
 import { ChatActionType, MessageType } from '@zonofi/common';
 
@@ -56,21 +55,17 @@ import {
 } from '@zonofi/seller-design-system';
 
 interface ChatDrawerForCreateOrderProps {
-  onCloseDrawer: () => void;
-  publishMessage: (type: MessageType, data: File, text?: string) => void;
-  setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>;
   setSelectedIds: React.Dispatch<React.SetStateAction<number[]>>;
   selectedIds: number[];
+  getCartSummary?: () => void;
 }
 
 export const ChatDrawerCreateOrderProductListTab: React.FC<
   ChatDrawerForCreateOrderProps
 > = ({
-  onCloseDrawer,
-  publishMessage,
-  setToastMsg,
   setSelectedIds,
   selectedIds,
+  getCartSummary
 }) => {
   const activePOOrder = useAppSelector(getActivePoOrderFiles);
   const { theme } = useContext(ThemeContext);
@@ -95,7 +90,6 @@ export const ChatDrawerCreateOrderProductListTab: React.FC<
   const [isViewSummary, setIsViewSummary] = useState<boolean>(false);
   const [selectedFileIds, setSelectedFileIds] = useState<string[]>([]);
   const [post, response] = useCheckoutOrdersMutation();
-  const [listCartOfCustomer] = useLazyListCartQuery();
 
   const [keyboardItemMetaData, setKeyboardItemMetaData] =
     useState<KeyboardItemMetaData>({
@@ -621,13 +615,13 @@ export const ChatDrawerCreateOrderProductListTab: React.FC<
             product?.minOrderQty ?? product?.promotions?.[0]?.minQtyASC,
           onSuccessDeletedToCart: () => {
             setSelectedCartIds([...selectedCartIds, product?.productVariantId]);
-            // fetchProductDetails()
+            getCartSummary && getCartSummary()
           },
           onSuccessAddedToCart: () => {
             setSelectedCartIds(
               selectedCartIds?.filter((x) => x !== product?.productVariantId)
             );
-            // fetchProductDetails()
+            getCartSummary && getCartSummary()
           },
         },
       };
@@ -730,6 +724,10 @@ export const ChatDrawerCreateOrderProductListTab: React.FC<
     setPageNo(1);
   }, [Object.keys(appliedFilters)?.length && appliedFilters]);
 
+  const onCartOpen = () => {
+    dispatch(openCartModal());
+  }
+
   useEffect(() => {
     if (response?.isSuccess) {
       dispatch(
@@ -745,19 +743,6 @@ export const ChatDrawerCreateOrderProductListTab: React.FC<
       );
     }
   }, [response]);
-
-  useEffect(() => {
-    listCartOfCustomer({
-      workspaceId: selectedPrincipal?.sellerId,
-      body: {
-        customerId: currentChannel?.customerId,
-        includeActiveOrders: true,
-        includeSummary: true,
-      },
-    });
-  }, []);
-
-  console.log('orderLines: ', orderLines);
 
   return (
     <>
@@ -870,15 +855,21 @@ export const ChatDrawerCreateOrderProductListTab: React.FC<
                 cursor: selectedCartIds?.length > 0 ? 'pointer' : 'default',
               }}
               onClick={() => {
-                if (isViewSummary) {
-                  checkout();
-                  setIsViewSummary(false);
-                } else {
-                  selectedCartIds?.length > 0 && setIsViewSummary(true);
-                }
+                dispatch(
+                  updateChatActionDrawer({
+                    open: false,
+                    type: ChatActionType.DETAILS,
+                    suggestions: [],
+                    // entityId: null,
+                    tab: 0,
+                    customerId: '',
+                    timetoken: '',
+                  })
+                );
+                onCartOpen()
               }}
             >
-              {isViewSummary ? 'Create Order' : 'View Summary'}
+              View Cart
             </div>
           </div>
         )}

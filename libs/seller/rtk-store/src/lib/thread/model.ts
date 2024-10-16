@@ -255,21 +255,23 @@ export interface GetThreadFiltersResponse {
     employeeName?: string;
     employeeCode: string;
   }[];
-  status:
-    | {
-        invoice: string[];
-        payment: string[];
-        dispatch: string[];
-        campaign: string[];
-        priceList: string[];
-        orderStatus: string[];
-      }
-    | string[];
+  status: CustomerThreadStatusFilter | string[];
+  issueStatus?: string[];
   customers: {
     inviteId: string;
     distributorCode: string;
     name: string;
   }[];
+  transactionType?: string[];
+}
+
+export interface CustomerThreadStatusFilter {
+  invoice: string[];
+  payment: string[];
+  dispatch: string[];
+  campaign: string[];
+  priceList: string[];
+  orderStatus: string[];
 }
 
 export interface ApplyThreadsFilterRequest {

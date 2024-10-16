@@ -2,8 +2,6 @@ import React from 'react';
 import { TouchableOpacity } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
-import UltimateConfig from 'react-native-ultimate-config';
-import { AppName } from '../types';
 
 interface DownloadButtonProps {
   onPressDownload: () => void;
@@ -27,11 +25,7 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({
       <Icon
         name="download"
         type="feather"
-        color={
-          UltimateConfig.APP === AppName.PHARMCONNECT
-            ? colors['lightTheme'].brandiesBlue
-            : colors['lightTheme'].primary
-        }
+        color={colors['lightTheme'].primary}
         size={ICON_SIZE}
       />
     </TouchableOpacity>

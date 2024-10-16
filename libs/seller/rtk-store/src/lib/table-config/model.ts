@@ -958,7 +958,7 @@ export type SalesLeaderboardReportColumnKey =
   | 'salespersonName'
   | 'customers'
   | 'checkIns'
-  | 'numberOfOrders'
+  | 'noOfOrders'
   | 'totalSKU'
   | 'orderValue'
   | 'invoices'

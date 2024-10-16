@@ -4,7 +4,6 @@ import {
   getActivePOOrderLines,
   getSelectedPrincipalAccount,
   showToast,
-  store,
   useAppSelector,
   useDeleteFromActiveOrderMutation,
   useUpdateActiveOrderItemMutation,
@@ -22,14 +21,12 @@ import { Strings } from '../constants';
 import Icon from 'react-native-easy-icon';
 import _ from 'lodash';
 import {
-  AppName,
   CartAction,
   ErrorVariants,
   ImportSourceEnum,
   InputKeyboardType,
 } from '../types';
 import { GradientButton } from './gradient-button';
-import UltimateConfig from 'react-native-ultimate-config';
 
 enum AddToCartVariant {
   CART = 'cart',

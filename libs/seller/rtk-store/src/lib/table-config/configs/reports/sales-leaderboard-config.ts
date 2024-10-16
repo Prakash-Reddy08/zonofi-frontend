@@ -6,7 +6,7 @@ export const salesLeaderboardReportConfig: Record<
 > = {
   sNo: {
     name: 'S.No',
-},
+  },
   salespersonName: {
     name: 'Salesperson Name',
   },
@@ -20,7 +20,7 @@ export const salesLeaderboardReportConfig: Record<
     sortField: 'checkins',
     alignment: 'flex-end',
   },
-  numberOfOrders: {
+  noOfOrders: {
     name: 'Number of Orders',
     sortField: 'noOfOrders',
     alignment: 'flex-end',
@@ -41,22 +41,22 @@ export const salesLeaderboardReportConfig: Record<
   paymentsCollectedByUPI: {
     name: 'Payments Collected by UPI',
     alignment: 'flex-end',
-    isComponent: true
+    isComponent: true,
   },
   paymentsCollectedByCash: {
     name: 'Payments collected by Cash',
     alignment: 'flex-end',
-    isComponent: true
+    isComponent: true,
   },
   paymentsCollectedByCheque: {
     name: 'Payments Collected by Cheque',
     alignment: 'flex-end',
-    isComponent: true
+    isComponent: true,
   },
   totalPaymentsCollected: {
     name: 'Total Payments Collected',
     sortField: 'paymentCollected',
     alignment: 'flex-end',
-    isComponent: true
+    isComponent: true,
   },
 };
