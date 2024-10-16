@@ -53,7 +53,7 @@ export const ChatDrawerForCreateOrder: React.FC<
   const tabs = [
     { tabName: 'Products' },
     { tabName: 'Upload CSV' },
-    { tabName: 'Input Product List' },
+    { tabName: 'Input Text' },
   ];
 
   return (
