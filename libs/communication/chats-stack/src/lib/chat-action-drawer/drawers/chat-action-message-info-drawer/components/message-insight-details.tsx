@@ -5,15 +5,12 @@ import {
   getCurrentChannel,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext } from '@zonofi/shared';
+import { SHARED_SVGS, ThemeContext, colors } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 
 interface MessageInsightDetailsProps {
-  selectedMsgState: {
-    id: string;
-    title: string;
-  };
+  onBack: () => any;
 }
 
 interface Member {
@@ -27,7 +24,7 @@ interface Member {
 }
 
 export const MessageInsightDetails: React.FC<MessageInsightDetailsProps> = ({
-  selectedMsgState,
+  onBack,
 }) => {
   const iconMap: Record<string, any> = {
     sent: COMMS_SVGS.MessageInfoSent,
@@ -70,7 +67,18 @@ export const MessageInsightDetails: React.FC<MessageInsightDetailsProps> = ({
 
   return (
     <div className="chat-action-message-info-insight">
-      <div>
+      <div className="chat-action-message-info-insight-header">
+        <img
+          src={SHARED_SVGS.ArrowUp}
+          color={colors.gray.primary}
+          onClick={onBack}
+          style={{
+            width: 16,
+            height: 16,
+            cursor: 'pointer',
+            rotate: '90deg',
+          }}
+        />
         <span
           className="comms-font-size-regular chat-action-message-info-insight-title"
           style={theme.fontConfig.semiBold}

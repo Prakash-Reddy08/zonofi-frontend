@@ -538,9 +538,6 @@ export const useThreadsFilter = () => {
     }
   }, [applyThreadFilterResponse]);
 
-  console.log('localAppliedFilters: ', localAppliedFilters);
-  console.log('appliedFilters: ', appliedFilters);
-
   return {
     id,
     open,

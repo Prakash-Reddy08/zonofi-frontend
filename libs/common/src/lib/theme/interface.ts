@@ -37,6 +37,7 @@ interface ChatTheme {
     background: {
       sender: string;
       receiver: string;
+      failure: string;
     };
   };
   reply: {
