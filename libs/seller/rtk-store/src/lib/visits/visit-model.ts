@@ -73,6 +73,7 @@ export interface TeamMemberDetails {
   employeeName: string;
   email: string;
   userType: string;
+  userRole: string;
 }
 
 export interface Activities {
