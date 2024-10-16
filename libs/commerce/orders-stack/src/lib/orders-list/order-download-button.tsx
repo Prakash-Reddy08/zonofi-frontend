@@ -13,7 +13,7 @@ import { isEmpty } from 'lodash';
 export interface orderDownloadButton {
   id: number;
   fromTable?: boolean;
-  onSubmit?: (type:string) => void;
+  onSubmit?: (type: string) => void;
   invoices?: { id: string; invoiceNumber: string }[];
   summaryText?: string;
 }
@@ -100,41 +100,13 @@ export const OrderDownloadButton: React.FC<orderDownloadButton> = ({
           </Text>
           <TouchableOpacity
             onPress={() => {
-              onSubmit && onSubmit("bill");
+              onSubmit && onSubmit('bill');
               // popupRef?.current?.close();
             }}
             style={{
               flexDirection: 'row',
               marginVertical: 10,
-              alignItems: 'center',
-            }}
-          >
-            <Image
-              source={{ uri: SVGS.DownloadBlue }}
-              style={{
-                width: 16,
-                height: 16,
-                marginRight: 6,
-              }}
-            />
-            <Text
-              style={{
-                color: theme.text.primary,
-                fontSize: 16,
-                fontFamily: theme.fontConfig.semiBold.fontFamily,
-              }}
-            >
-              Order Bill
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => {
-              onSubmit && onSubmit("receipt");
-              // popupRef?.current?.close();
-            }}
-            style={{
-              flexDirection: 'row',
-              marginVertical: 10,
+              marginTop: 13,
               alignItems: 'center',
             }}
           >
@@ -154,6 +126,35 @@ export const OrderDownloadButton: React.FC<orderDownloadButton> = ({
               }}
             >
               Order Receipt
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => {
+              onSubmit && onSubmit('receipt');
+              // popupRef?.current?.close();
+            }}
+            style={{
+              flexDirection: 'row',
+              marginVertical: 10,
+              alignItems: 'center',
+            }}
+          >
+            <Image
+              source={{ uri: SVGS.DownloadBlue }}
+              style={{
+                width: 16,
+                height: 16,
+                marginRight: 6,
+              }}
+            />
+            <Text
+              style={{
+                color: theme.text.primary,
+                fontSize: 16,
+                fontFamily: theme.fontConfig.semiBold.fontFamily,
+              }}
+            >
+              Order Details
             </Text>
           </TouchableOpacity>
           {!isEmpty(invoices) && (

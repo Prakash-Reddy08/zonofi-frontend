@@ -1,4 +1,4 @@
-import React, { FC } from 'react';
+import React, { FC, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import {
   ACTUAL_WIDTH,
@@ -12,6 +12,7 @@ import {
   ParsedDataView,
   EditPaymentDataModal,
   useCollectPaymentDetails,
+  CollectPaymentModal,
 } from '@zonofi/zono-app';
 import { isNull } from 'lodash';
 import { SellerActionStackNavProps } from '../../../navigation';
@@ -37,7 +38,9 @@ export const CollectPaymentScreen: FC<
     paymentModeList,
     setUploadedFiles,
     channelName,
-    createPaymentTransactionResponse,
+    createPaymentTransactionLoading,
+    collectPaymentModalRef,
+    handleUploadPic,
   } = useCollectPaymentDetails(fileSource, contentType);
 
   const documentActions = [
@@ -60,8 +63,16 @@ export const CollectPaymentScreen: FC<
       ),
       label: Strings.REPHRASE_IMAGE,
       onPress: parseImage,
-      style: [globalStyles.mL4],
+      style: [globalStyles.mL4, globalStyles.mB20],
       textStyle: [globalStyles.mL6],
+      disable: isLoading,
+    },
+    {
+      icon: <SVGS.FirmEdit />,
+      label: Strings.UPLOAD_IMAGE,
+      onPress: () => collectPaymentModalRef?.current?.present(),
+      style: [],
+      textStyle: [globalStyles.mL2],
       disable: isLoading,
     },
   ];
@@ -90,7 +101,10 @@ export const CollectPaymentScreen: FC<
         >
           <PaymentDocumentView
             uploadedFiles={uploadedFiles}
-            onRemoveFile={() => setUploadedFiles(null)}
+            onRemoveFile={() => {
+              setUploadedFiles(null);
+              collectPaymentModalRef.current?.present();
+            }}
           />
 
           <ParsedDataView
@@ -113,9 +127,19 @@ export const CollectPaymentScreen: FC<
           text={Strings.SEND_FOR_CONFIRM}
           gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
           disabled={isLoading || isNull(uploadedFiles)}
-          isLoading={createPaymentTransactionResponse.isLoading}
+          isLoading={createPaymentTransactionLoading}
         />
       </View>
+      <CollectPaymentModal
+        ref={collectPaymentModalRef}
+        onClose={() => {
+          if (isNull(uploadedFiles)) {
+            navigation.goBack();
+          }
+          collectPaymentModalRef.current?.close();
+        }}
+        onUploadPic={handleUploadPic}
+      />
       <EditPaymentDataModal
         ref={editPaymentDataModalRef}
         onLeftTextPress={backdropPress}

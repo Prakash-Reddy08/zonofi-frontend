@@ -116,7 +116,7 @@ export const SalesTeamCheckinReportScreen: React.FC<
             }}
             onScheduleOpen={() => {
               setSelectedSchedule(undefined);
-              setViewSchedulersDrawerOpen(true);  
+              setViewSchedulersDrawerOpen(true);
             }}
             filter={{}}
             search={{
@@ -167,6 +167,7 @@ export const SalesTeamCheckinReportScreen: React.FC<
               setSortDirection={setSortDirection}
               columnConfig={reportColumnConfig}
               startRecord={pagination?.startRecord}
+              reportType={ReportType.SALES_LEADERBOARD_REPORT}
             />
           )}
         </div>

@@ -22,6 +22,7 @@ import { MessageType } from '@zonofi/common';
 import './chat-drawer-create-order.scss';
 
 interface ChatDrawerForCreateOrderProps {
+  getCartSummary?: () => void;
   publishMessage: (
     type: MessageType,
     data: File | string,
@@ -31,7 +32,7 @@ interface ChatDrawerForCreateOrderProps {
 
 export const ChatDrawerForCreateOrder: React.FC<
   ChatDrawerForCreateOrderProps
-> = ({ publishMessage }) => {
+> = ({ publishMessage, getCartSummary }) => {
   const { theme } = React.useContext(ThemeContext);
   const [toastMsg, setToastMsg] = useState<TostMsg>({
     toast: false,
@@ -52,12 +53,15 @@ export const ChatDrawerForCreateOrder: React.FC<
   const tabs = [
     { tabName: 'Products' },
     { tabName: 'Upload CSV' },
-    { tabName: 'Input Product List' },
+    { tabName: 'Input Text' },
   ];
 
   return (
     <DrawerWrapper open={isOpen} onClose={onCloseDrawer} width={'62%'}>
-      <div className="chat-drawer-main" style={{ background: 'white' }}>
+      <div
+        className="chat-drawer-main create-order-product-list-section"
+        style={{ background: 'white' }}
+      >
         <DrawerHeader
           onCloseActionDrawer={onCloseDrawer}
           action={actionDrawer?.type || ''}
@@ -76,11 +80,9 @@ export const ChatDrawerForCreateOrder: React.FC<
         <div className="divider" />
         {tab === 0 ? (
           <ChatDrawerCreateOrderProductListTab
-            onCloseDrawer={onCloseDrawer}
-            publishMessage={publishMessage}
-            setToastMsg={setToastMsg}
             setSelectedIds={setSelectedIds}
             selectedIds={selectedIds}
+            getCartSummary={getCartSummary}
           />
         ) : tab === 1 ? (
           <div className="contents">

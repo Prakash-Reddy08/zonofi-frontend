@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   ErrorVariants,
@@ -16,17 +16,16 @@ import {
   useAppSelector,
   useCreatePaymentTransactionMutation,
 } from '@zonofi/seller-rtk-store';
-import { useParseFile, usePublishMessage } from '@zonofi/chats-common';
+import { getPresignedUrl, usePublishMessage } from '@zonofi/chats-common';
 import { v4 as uuidv4 } from 'uuid';
 import moment from 'moment';
-import {
-  InputKeyboardType,
-  Strings,
-  ZONOAPPROUTES,
-  formatToIndianCurrency,
-  valueRequired,
-} from '@zonofi/zono-app';
 import { useNavigation } from '@react-navigation/native';
+import { isEmpty, isNull } from 'lodash';
+import { Media, MessagePayload, MessageType, UploadToS3 } from '@zonofi/common';
+import ReactNativeBlobUtil from 'react-native-blob-util';
+import { Encoding, Strings, ZONOAPPROUTES } from '../../constants';
+import { UploadFileToBotApi, formatToIndianCurrency } from '../../helpers';
+import { InputKeyboardType } from '../../types';
 
 const paymentModeList = [
   { id: 1, name: Strings.CASH, type: 'CASH' },
@@ -41,9 +40,27 @@ const paymentModeList = [
   { id: 10, name: Strings.ONLINE, type: 'ONLINE' },
 ];
 
-const getValueOrNA = (value: string) => (value ? value : 'N.A.');
-const getValueOrEmptyDate = (dateValue: string | null | undefined) =>
-  dateValue ? moment(dateValue).format('DD/MM/YYYY') : 'N.A.';
+const getValueOrNA = (value: string | undefined) =>
+  value && value.trim() !== '' ? value : 'N.A.';
+
+const getValueOrEmptyDate = (dateValue: string | undefined) => {
+  return dateValue && dateValue.trim() !== ''
+    ? moment(dateValue).format('DD/MM/YYYY')
+    : 'N.A.';
+};
+
+const getPaymentModeName = (type: string | undefined): string => {
+  const mode = paymentModeList.find((item) => item.type === type);
+  return mode ? mode.name : 'N.A.';
+};
+
+const defaultParsedPaymentDetails: ParsedPaymentDetails = {
+  paymentDate: 'N.A.',
+  amountPaid: 'N.A.',
+  currencyCode: 'N.A.',
+  paymentMode: 'N.A.',
+  paymentRefCode: 'N.A.',
+};
 
 export const useCollectPaymentDetails = (
   fileSource: string | null,
@@ -57,24 +74,27 @@ export const useCollectPaymentDetails = (
     sellerWorkspaceId,
     customerInfo,
   } = channel;
+
   const user = getUserData(store.getState());
   const { id: userId, inviteId } = user || {};
 
   // References
   const editPaymentDataModalRef = useRef<BottomSheetModal>(null);
+  const collectPaymentModalRef = useRef<BottomSheetModal>(null);
 
   // States
+  const [mediafile, setMediafile] = useState({ fileSource, contentType });
   const [selectedPaymentMode, setSelectedPaymentMode] = useState<string>('');
   const [uploadedFiles, setUploadedFiles] = useState<any | null>(null);
   const [parsedData, setParsedData] = useState<PaymentEditableData[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [parsedPaymentDetails, setParsedPaymentDetails] =
     useState<ParsedPaymentDetails | null>(null);
+  const [creatPaymentLoader, setCreatPaymentLoader] = useState(false);
 
   // Workspace and hooks
   const workspaceId = getWorkspaceId(store.getState());
-  const { onParseFile } = useParseFile(workspaceId);
-  const { publishBotMessage } = usePublishMessage();
+  const { publishMessage } = usePublishMessage();
 
   // Original mode from the store
   const originalMode = useAppSelector(getOriginalMode) ?? '';
@@ -92,13 +112,18 @@ export const useCollectPaymentDetails = (
   };
 
   const onBackPress = () => {
-    dispatch(updateExtraData());
+    dispatch(
+      updateExtraData({
+        originalMode: '',
+        paymentType: '',
+      })
+    );
     navigation.canGoBack() && navigation.goBack();
   };
 
   useEffect(() => {
     parseImage();
-  }, [fileSource, contentType]);
+  }, [mediafile]);
 
   useEffect(() => {
     if (
@@ -113,45 +138,31 @@ export const useCollectPaymentDetails = (
         type: selectedPaymentMode,
       });
     }
+    if (createPaymentTransactionResponse.isError) {
+      dispatch(
+        showToast({
+          type: ErrorVariants.DANGER,
+          //@ts-ignore
+          message: createPaymentTransactionResponse.data?.message,
+          canDisplay: true,
+          responseStatus: 'error',
+        })
+      );
+      return;
+    }
   }, [createPaymentTransactionResponse]);
 
-  const parseImage = () => {
-    if (fileSource && contentType) {
+  const parseImage = async () => {
+    if (mediafile) {
       setIsLoading(true);
-      onParseFile(fileSource, contentType, onParseFileSuccess, onError);
       setUploadedFiles({
-        path: fileSource,
-        type: contentType,
+        path: mediafile.fileSource,
+        type: mediafile.contentType,
       });
-    }
-  };
-
-  const onSuccess = (res: any) => {
-    setIsLoading(false);
-    setParsedPaymentDetails(res);
-    setSelectedPaymentMode(res?.paymentMode);
-    dispatch(
-      updateExtraData({
-        originalMode: res?.paymentMode,
-        paymentType: res?.paymentType,
-      })
-    );
-  };
-
-  const onError = () => {
-    setIsLoading(false);
-    dispatch(
-      showToast({
-        type: ErrorVariants.DANGER,
-        message: Strings.SOMETHING_WENT_WRONG,
-        canDisplay: true,
-        responseStatus: '',
-      })
-    );
-  };
-
-  const onParseFileSuccess = useCallback(
-    (parsedText: string) => {
+      const file = {
+        fileSource: mediafile.fileSource,
+        contentType: mediafile.contentType,
+      };
       const activity = {
         type: 'upload',
         intent: 'payment',
@@ -159,22 +170,52 @@ export const useCollectPaymentDetails = (
         channelId: channelId,
         inviteId: customerId,
         workspaceId: workspaceId,
-        text: parsedText,
         sellerInviteId: inviteId,
         isParse: true,
       };
-      publishBotMessage(workspaceId, activity, onSuccess, onError);
-    },
-    [
-      channelId,
-      customerId,
-      onError,
-      onSuccess,
-      publishBotMessage,
-      inviteId,
-      workspaceId,
-    ]
-  );
+
+      await UploadFileToBotApi(
+        sellerWorkspaceId || workspaceId,
+        file,
+        activity,
+        onSuccess,
+        onError
+      );
+    }
+  };
+
+  const onSuccess = (res: any) => {
+    setIsLoading(false);
+    const isInvalidResponse = !res || isEmpty(res) || isNull(res);
+    setParsedPaymentDetails(
+      isInvalidResponse ? defaultParsedPaymentDetails : res
+    );
+
+    if (!isInvalidResponse) {
+      const { paymentMode = '', paymentType = '' } = res;
+
+      setSelectedPaymentMode(paymentMode);
+      dispatch(
+        updateExtraData({
+          originalMode: paymentMode,
+          paymentType,
+        })
+      );
+    }
+  };
+
+  const onError = () => {
+    setIsLoading(false);
+    setParsedPaymentDetails(defaultParsedPaymentDetails);
+    dispatch(
+      showToast({
+        type: ErrorVariants.DANGER,
+        message: 'Not Able To Parse, Please Provide Better Media',
+        canDisplay: true,
+        responseStatus: '',
+      })
+    );
+  };
 
   useEffect(() => {
     const modeSpecificDetails = getModeSpecificDetails(selectedPaymentMode);
@@ -189,13 +230,11 @@ export const useCollectPaymentDetails = (
   const commonPaymentDetails = [
     {
       label: Strings.PAYMENT_MODE,
-      value: getValueOrNA(String(parsedPaymentDetails?.paymentMode)),
-      validationRules: [valueRequired],
+      value: getPaymentModeName(parsedPaymentDetails?.paymentMode),
     },
     {
       label: Strings.PAYMENT_DATE,
       value: getValueOrEmptyDate(parsedPaymentDetails?.paymentDate),
-      validationRules: [valueRequired],
     },
     {
       label: Strings.AMOUNT_PAID,
@@ -203,14 +242,17 @@ export const useCollectPaymentDetails = (
         formatToIndianCurrency(String(parsedPaymentDetails?.amountPaid))
       ),
       keyboardType: InputKeyboardType.PHONE,
-      validationRules: [valueRequired],
       prefix: Strings.RUPEE_SIGN,
     },
     {
       label: Strings.CURRENCY_CODE,
       value: getValueOrNA(String(parsedPaymentDetails?.currencyCode)),
       keyboardType: InputKeyboardType.TEXT,
-      validationRules: [valueRequired],
+    },
+    {
+      label: Strings.PAYMENT_REFERENCE_CODE,
+      value: getValueOrNA(String(parsedPaymentDetails?.paymentRefCode)),
+      keyboardType: InputKeyboardType.TEXT,
     },
   ];
 
@@ -219,11 +261,6 @@ export const useCollectPaymentDetails = (
       bankReference: {
         label: Strings.BANK_REFERNCE,
         value: getValueOrNA(String(parsedPaymentDetails?.bankReference)),
-        keyboardType: InputKeyboardType.TEXT,
-      },
-      paymentRefCode: {
-        label: Strings.REFERENCE_TRANSACTION_NUMBER,
-        value: getValueOrNA(String(parsedPaymentDetails?.paymentRefCode)),
         keyboardType: InputKeyboardType.TEXT,
       },
       narration: {
@@ -284,7 +321,6 @@ export const useCollectPaymentDetails = (
           keyboardType: InputKeyboardType.TEXT,
         },
         commonModesFields.bankReference,
-        commonModesFields.paymentRefCode,
         commonModesFields.narration,
       ],
       CASH: [commonModesFields.narration],
@@ -308,19 +344,16 @@ export const useCollectPaymentDetails = (
         commonModesFields.bankName,
         commonModesFields.bankAccountNumber,
         commonModesFields.narration,
-        commonModesFields.paymentRefCode,
       ],
       ONLINE: [
         commonModesFields.paymentProvider,
         commonModesFields.bankReference,
         commonModesFields.narration,
-        commonModesFields.paymentRefCode,
       ],
       WALLET: [
         commonModesFields.paymentProvider,
         commonModesFields.bankReference,
         commonModesFields.narration,
-        commonModesFields.paymentRefCode,
       ],
       CN: [commonModesFields.bankReference, commonModesFields.narration],
       NET_BANKING: [
@@ -328,7 +361,6 @@ export const useCollectPaymentDetails = (
         commonModesFields.bankName,
         commonModesFields.bankAccountNumber,
         commonModesFields.narration,
-        commonModesFields.paymentRefCode,
       ],
       CREDIT_CARD: [
         commonModesFields.cardNumber,
@@ -337,20 +369,19 @@ export const useCollectPaymentDetails = (
         commonModesFields.paymentProvider,
         commonModesFields.bankReference,
         commonModesFields.narration,
-        commonModesFields.paymentRefCode,
       ],
     };
 
     return modeSpecificDetails[paymentMode] || [];
   };
 
-  const onSendConfirmation = () => {
+  // Function to prepare payment payload
+  const createPaymentPayload = () => {
     const payload = {
       sellerWorkspaceId: sellerWorkspaceId || workspaceId,
-      buyerWorkspaceId: customerInfo.invitedWorkspaceId,
+      buyerWorkspaceId: customerInfo?.invitedWorkspaceId,
       inviteId: customerId,
       createdBy: userId,
-
       paymentDate: '',
       amountPaid: 0,
       allocatedAmount: 0,
@@ -362,6 +393,7 @@ export const useCollectPaymentDetails = (
       bankAccountNumber: '',
       upiId: '',
       paymentType: paymentType === 'ONLINE' ? 'ONLN' : 'OFLN',
+      instrumentNumber: '',
     };
 
     parsedData.forEach((item) => {
@@ -389,7 +421,7 @@ export const useCollectPaymentDetails = (
         case Strings.BANK_REFERNCE:
           payload.bankReference = value;
           break;
-        case Strings.REFERENCE_TRANSACTION_NUMBER:
+        case Strings.PAYMENT_REFERENCE_CODE:
           payload.paymentRefCode = value;
           break;
         case Strings.BANK_NAME:
@@ -398,41 +430,148 @@ export const useCollectPaymentDetails = (
         case Strings.BANK_ACCOUNT_NUMBER:
           payload.bankAccountNumber = value;
           break;
+        case Strings.INSTRUMENT_NUMBER:
+          if (value) {
+            payload.instrumentNumber = value;
+          }
+          break;
         default:
           break;
       }
     });
 
-    // Validation before API call
+    return payload;
+  };
+
+  // Function to validate the payment payload
+  const validatePaymentPayload = (payload: ParsedPaymentDetails) => {
     const errors = [];
-    if (!payload.paymentDate) {
-      errors.push(Strings.PAYMENT_DATE + ' is required');
+    if (!payload.paymentDate || payload.paymentDate === 'N.A.') {
+      errors.push(`${Strings.PAYMENT_DATE} is required`);
     }
-    if (!payload.amountPaid) {
-      errors.push(Strings.AMOUNT_PAID + ' is required');
+    if (!payload.amountPaid || payload.amountPaid === 'N.A.') {
+      errors.push(`${Strings.AMOUNT_PAID} is required`);
     }
-    if (!payload.paymentRefCode) {
-      errors.push(Strings.REFERENCE_TRANSACTION_NUMBER + ' is required');
+    if (!payload.paymentRefCode || payload.paymentRefCode === 'N.A.') {
+      errors.push(`${Strings.PAYMENT_REFERENCE_CODE} is required`);
     }
+    return errors;
+  };
 
-    if (errors.length > 0) {
-      dispatch(
-        showToast({
-          type: ErrorVariants.DANGER,
-          message: errors.join('\n'),
-          canDisplay: true,
-          responseStatus: 'error',
-        })
-      );
-      return;
-    }
+  // Function to show error toast
+  const showErrorToast = (errors: any[]) => {
+    setCreatPaymentLoader(false);
+    dispatch(
+      showToast({
+        type: ErrorVariants.DANGER,
+        message: errors.join('\n'),
+        canDisplay: true,
+        responseStatus: 'error',
+      })
+    );
+  };
 
-    createPaymentTransaction(payload);
+  // Function to handle file upload
+  const handleFileUpload = async (messageId: string) => {
+    const fileId = uuidv4();
+    const fileName = uuidv4();
+    const fileType = contentType;
+    const fileUri = uploadedFiles?.path;
+    const fileInfo = {
+      _id: fileId,
+      name: fileName,
+      cntType: fileType,
+    };
+
+    const presignedUrl = await getPresignedUrl(
+      channelId,
+      messageId,
+      fileInfo,
+      'put'
+    );
+    const fileData = await ReactNativeBlobUtil.fs.readFile(
+      fileUri,
+      Encoding.BASE_64
+    );
+
+    await UploadToS3(presignedUrl, {
+      uri: fileData,
+      type: String(fileType),
+    });
+
+    return fileInfo;
+  };
+
+  const publishMessageWithMedia = async (
+    fileInfo: Media,
+    messageId: string
+  ) => {
+    const message = {
+      _id: messageId,
+      text: '',
+      type: MessageType.MEDIA,
+      sId: user.id,
+      cId: channel.id,
+      cAt: moment().valueOf(),
+      user: {
+        firstName: user?.firstName,
+        lastName: user?.lastName,
+        mobile: user?.mobile,
+        email: user?.email,
+        id: user?.id,
+      },
+      media: [fileInfo],
+      chnType: channel.channelType,
+      _v: 2,
+    } as MessagePayload;
+
+    await publishMessage(channelId, message);
+  };
+
+  const onSendConfirmation = async () => {
+    try {
+      setCreatPaymentLoader(true);
+      const messageId = uuidv4() as string;
+
+      // Prepare payload
+      const payload = createPaymentPayload();
+
+      // Validate required fields
+      const validationErrors = validatePaymentPayload(payload);
+      if (validationErrors.length) {
+        showErrorToast(validationErrors);
+        return;
+      }
+
+      // Handle file upload
+      const fileInfo = await handleFileUpload(messageId);
+
+      // Publish message
+      await publishMessageWithMedia(fileInfo, messageId);
+
+      // Create payment transaction
+      await createPaymentTransaction(payload);
+    } finally {
+      setCreatPaymentLoader(false);
+    }
   };
 
   const handleSave = (data: PaymentEditableData[]) => {
-    setParsedData(data);
+    const updatedData = data.map((item) => {
+      if (item.label === Strings.PAYMENT_MODE) {
+        const paymentModeName = getPaymentModeName(item.value);
+        return { ...item, value: paymentModeName };
+      }
+      return item;
+    });
+
+    setParsedData(updatedData);
     editPaymentDataModalRef.current?.close();
+  };
+
+  const handleUploadPic = (media: { path: string; mime: string }) => {
+    setMediafile({ fileSource: media.path, contentType: media.mime });
+    collectPaymentModalRef.current?.close();
   };
 
   return {
@@ -450,6 +589,8 @@ export const useCollectPaymentDetails = (
     parseImage,
     paymentModeList,
     setUploadedFiles,
-    createPaymentTransactionResponse,
+    createPaymentTransactionLoading: creatPaymentLoader,
+    collectPaymentModalRef,
+    handleUploadPic,
   };
 };

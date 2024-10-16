@@ -3,7 +3,7 @@
   flex-direction: column;
   display: flex;
   // position: relative;
-    .product-list-header {
+    .create-order-product-list-header {
       display: flex;
       flex-direction: row;
       align-items: center;
@@ -75,7 +75,7 @@
     }
 
     .footer-container {
-      height: 52px;
+      padding: 10px 0px;
       border-width: 0px;
       border-top-width: 1px;
       border-top-color: #dfe0e0;
@@ -84,10 +84,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      position: absolute;
       width: 100%;
-      top: 93.5vh;
-      z-index: 200;
       .footer-left-content {
         font-size: 14px;
         margin-left: 20px;
@@ -128,22 +125,44 @@
           font-size: 14px;
         }
       }
-      .continue-button {
-        height: 35px;
-        width: auto;
-        padding-left: 10px;
-        padding-right: 10px;
-        min-width: 98px;
+
+      .proceed-to-order-container {
         display: flex;
+        flex-direction: row;
         align-items: center;
-        justify-content: center;
-        background-color: #32a7e8;
-        color: #fff;
-        border-radius: 54px;
-        cursor: pointer;
-        margin-right: 20px;
-        font-size: 14px;
+        .cancel-button {
+          display: flex;
+          flex-direction: row;
+          height: 35px;
+          width: 85px;
+          align-items: center;
+          padding-left: 10px;
+          margin-left: 10px;
+          cursor: pointer;
+          .cancel-text {
+            font-size: 14px;
+            margin-left: 5px;
+            color: #44546F;
+          }
+        }
+        .proceed-to-order-button {
+          height: 35px;
+          width: auto;
+          padding-left: 10px;
+          padding-right: 10px;
+          min-width: 98px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          background-color: #32a7e8;
+          color: #fff;
+          border-radius: 54px;
+          cursor: pointer;
+          margin-right: 20px;
+          font-size: 14px;
+        }
       }
+     
 
     }
   }

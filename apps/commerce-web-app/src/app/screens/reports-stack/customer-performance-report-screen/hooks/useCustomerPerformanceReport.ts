@@ -56,6 +56,8 @@ export const useCustomerPerformanceReport = () => {
         ? customerPerformanceReportEnterAPI
         : customerPerformanceReportAPI;
 
+    const salesTeamMemberId = appliedSiftFilters?.salesTeamMemberId;
+
     const payload = {
       sellerWorkspaceId: workspaceId,
       sortDirection: sortDirection,
@@ -78,6 +80,7 @@ export const useCustomerPerformanceReport = () => {
         district: districts,
         pinCode: pincodes,
         state: states,
+        salesTeamMemberId: salesTeamMemberId,
       },
     });
   };
@@ -384,5 +387,6 @@ export const useCustomerPerformanceReport = () => {
     summaryData,
     isSearchShow,
     getReportSearchResults,
+    footerData,
   };
 };

@@ -3,8 +3,6 @@ import { StyleProp, TextStyle, View, ViewStyle } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
 import { SVGS } from '../assets';
-import UltimateConfig from 'react-native-ultimate-config';
-import { AppName } from '../types';
 import { Text } from '../common';
 
 interface PoweredByProps {

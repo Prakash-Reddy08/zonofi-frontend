@@ -5,7 +5,7 @@ import {
   getWorkspaceId,
   useAppSelector,
   useLazyDeleteDocumentQuery,
-  useUploadWorkspaceDocumentsMutation,
+  useQrCodeWorkspaceDocumentsMutation,
   useGetLoggedInUserType,
   getUserData,
   store,
@@ -49,12 +49,12 @@ export const QrImageList: React.FC<QrImageListProps> = ({
   const [isInvalidQR, setIsInvalidQR] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [defaultWarningModel, setDefaultWarningModel] = useState(false);
-  const [fileType, setFileType] = useState<string>('');
+  const [itemDetails, setItemDetails] = useState<any>({});
 
   const cardWidth = 165;
 
-  const [upload, uploadResponse] = useUploadWorkspaceDocumentsMutation();
-  const [updateUpload, updateResponse] = useUploadWorkspaceDocumentsMutation();
+  const [upload, uploadResponse] = useQrCodeWorkspaceDocumentsMutation();
+  const [updateUpload, updateResponse] = useQrCodeWorkspaceDocumentsMutation();
   const [deleteFile, deleteResponse] = useLazyDeleteDocumentQuery();
   const user = getUserData(store.getState());
   console.log(user, 'return the user');
@@ -169,21 +169,21 @@ export const QrImageList: React.FC<QrImageListProps> = ({
     }
   }
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     setWarningModal(false);
-    deleteFile({
+    await deleteFile({
       workspaceId,
-      documentType: 'payment',
+      documentType: 'payment/qr_code',
       entityId: deleteFileName.substring(0, deleteFileName.lastIndexOf('.')),
-      subType: 'qr_code',
     });
+    fetchUploadedFiles();
   };
 
   console.log(deleteFileName, 'return the deleteFileDetails');
 
-  const handleDefault = () => {
+  const handleDefault = async () => {
     setDefaultWarningModel(false);
-    const typeRes = getMimeType(fileType);
+    const typeRes = getMimeType(itemDetails?.type);
     const uploadData = {
       workspaceId,
       documentType: 'payment',
@@ -195,8 +195,9 @@ export const QrImageList: React.FC<QrImageListProps> = ({
       ...(loggerType === 'cfa' ? { cfaId: cfaId } : {}),
     };
 
-    updateUpload(uploadData);
-    fetchUploadedFiles()
+    await updateUpload(uploadData);
+    setSelected(itemDetails);
+    fetchUploadedFiles();
   };
 
   const onUploadFile = async (presignedUrl: string) => {
@@ -265,31 +266,36 @@ export const QrImageList: React.FC<QrImageListProps> = ({
   };
 
   const renderCards = () => {
-    let cards = qrCodes.map((item, index) => {
-      const { file, filename, id, type, defaultQr, userName } = item;
-      return (
-        <QrCodeCard
-          key={index}
-          fileName={filename}
-          url={file}
-          defaultQr={defaultQr}
-          userName={userName}
-          selected={id === selected?.id}
-          onSelect={() => setSelected(item)}
-          onDelete={() => {
-            setWarningModal(true);
-            setDeleteFileName(filename);
-          }}
-          onDefault={() => {
-            setDeleteFileName(filename);
-            setDefaultWarningModel(true);
-            setFileType(type);
-          }}
-        />
-      );
-    });
-    cards = [...cards, uploadCard()];
-    return cards;
+    const cards = qrCodes
+      .sort((a, b) => {
+        if (a.defaultQr === 'true' && b.defaultQr !== 'true') return -1;
+        if (a.defaultQr !== 'true' && b.defaultQr === 'true') return 1;
+        return 0;
+      })
+      .map((item, index) => {
+        const { file, filename, id, type, defaultQr, userName } = item;
+        return (
+          <QrCodeCard
+            key={index}
+            fileName={filename}
+            url={file}
+            defaultQr={defaultQr}
+            userName={userName}
+            selected={id === selected?.id}
+            onSelect={() => setSelected(item)}
+            onDelete={() => {
+              setWarningModal(true);
+              setDeleteFileName(filename);
+            }}
+            onDefault={() => {
+              setDeleteFileName(filename);
+              setDefaultWarningModel(true);
+              setItemDetails(item);
+            }}
+          />
+        );
+      });
+    return [...cards, uploadCard()];
   };
 
   const onLeft = () => {

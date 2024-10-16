@@ -42,7 +42,7 @@ import {
   WhatsAppInteractive,
 } from '@zonofi/common';
 import moment from 'moment';
-import { isArray, isEmpty, isUndefined } from 'lodash';
+import { isArray, isEmpty, isUndefined, template } from 'lodash';
 import { TemplateButtonKeys, TemplateKeys } from '../components';
 
 interface TemplateButtons {
@@ -777,6 +777,8 @@ const getTemplateKey = (status: string): TemplateKeys => {
       return 'payment_request_with_invoices';
     case 'requestwithoutinvoice':
       return 'payment_request_with_amount';
+    case 'snt':
+      return 'payment_received';
     case MessageType.INVOICE_LIST.toLowerCase():
       return 'invoice_list';
     case MessageType.CAMPAIGN.toLowerCase():
@@ -939,19 +941,18 @@ export const useGetTemplateFromData = (
   };
 
   const msgType = !isUndefined(msgData)
-    ? msgData?.isModified
+    ? msgData.isModified && msgData.status?.toLowerCase()?.includes('submitted')
       ? 'Modified'
-      : msgData?.status === 'sendPaymentRequest'
-      ? isArray(msgData?.invoice)
+      : msgData.status === 'sendPaymentRequest'
+      ? isArray(msgData.invoice)
         ? 'requestWithInvoice'
         : 'requestWithoutInvoice'
       : [MessageType.PAYMENT, MessageType.ORDER].includes(type)
-      ? msgData?.status
-      : type
+      ? msgData.status?.toLowerCase()
+      : type?.toLowerCase()
     : undefined;
-  const templateName = msgType ? getTemplateKey(msgType) : undefined;
 
-  // console.log(timetoken, templateName, msgType);
+  const templateName = msgType ? getTemplateKey(msgType) : undefined;
 
   if (type === MessageType.CHANNEL_UPDATE) {
     return { template: getTextTemplate(text), buttons: [] };

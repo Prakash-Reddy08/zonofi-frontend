@@ -68,7 +68,7 @@ export const useGetChatActions = (
     );
   };
 
-  const CHAT_ACTION_BUTTONS: Record<ChatActions, ChatActionOptions> = {
+  const CHAT_ACTION_BUTTONS: Partial<Record<ChatActions, ChatActionOptions>> = {
     media: {
       title: 'Upload Media',
       icon: 'UploadArrow',
@@ -175,14 +175,18 @@ export const useGetChatActions = (
       disabled: isMember,
       hide: true,
     },
-    collectPayment: {
-      title: 'Collect Payment',
-      icon: 'CollectPayment',
-      onPress: () => actionPress(ChatActionType.COLLECT_PAYMENT),
-      color: colors.sereneBlue,
-      disabled: false,
-      hide: false,
-    },
+    ...(loggedInUser === 'sales'
+      ? {
+          collectPayment: {
+            title: 'Collect Payment',
+            icon: 'CollectPayment',
+            onPress: () => actionPress(ChatActionType.COLLECT_PAYMENT),
+            color: colors.sereneBlue,
+            disabled: false,
+            hide: false,
+          },
+        }
+      : {}),
   };
 
   const MEDIA_ACTIONS = Object.entries(CHAT_ACTION_BUTTONS)
@@ -196,7 +200,7 @@ export const useGetChatActions = (
     .map(([, v]) => v);
 
   if (inputDisabled) {
-    return [CHAT_ACTION_BUTTONS['template']];
+    return [CHAT_ACTION_BUTTONS['template'] as ChatActionOptions];
   } else if (loggedInUser === 'distributor') {
     return MEDIA_ACTIONS;
   } else if (isIssue) {

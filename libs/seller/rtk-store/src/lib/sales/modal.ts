@@ -172,14 +172,42 @@ export interface SalesClockInNOutReq {
 }
 
 export interface ClockInHistory {
+  lastClockIn: string | null;
+  clockIn: string | null;
+  clockOut: string | null;
+  totalWorkingHours: TotalWorkingHours;
+}
+
+export interface AttendanceRecord {
   date: string;
-  clockIn: string;
-  clockOut: string;
+  clockIn: string | null;
+  clockOut: string | null;
+  totalWorkingHours: TotalWorkingHours,
+}
+export interface CheckinLocation {
+  lat: number;
+  lng: number;
 }
 
 export interface ClockInHistoryRes {
   totalRecords: number;
-  records: ClockInHistory[];
+  records: ClockInRecord[];
+}
+
+export interface ClockInRecord {
+  date: string;
+  totalWorkingHours: TotalWorkingHours;
+  dayActivity: DayActivity[];
+}
+
+export interface TotalWorkingHours {
+  hours: number;
+  minutes: number;
+}
+
+export interface DayActivity {
+  clockIn: string;
+  clockOut: string;
 }
 export interface ClockInHistoryReq {
   sellerWorkspaceId: string;

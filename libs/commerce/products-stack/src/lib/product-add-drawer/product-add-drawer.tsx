@@ -144,10 +144,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       sortOrder: '',
       minOrderQty: '',
       maxOrderQty: '',
-      qtyMultiplier: {
-        label: '',
-        value: '',
-      },
+      qtyMultiplier: '',
       conditions: '',
       zins: false,
       shelfLife: '',
@@ -354,7 +351,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       packSize: Number(productDetails?.packSize),
       minOrderQty: Number(productDetails?.minOrderQty),
       maxOrderQty: Number(productDetails?.maxOrderQty),
-      qtyMultiplier: Number(productDetails?.qtyMultiplier?.value),
+      qtyMultiplier: Number(productDetails?.qtyMultiplier),
       grossWeight: Number(productDetails?.grossWeight),
       netWeight: Number(productDetails?.netWeight),
       volume: Number(productDetails?.volume),
@@ -470,7 +467,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       baseUnitOfMeasurement: productDetails?.uom?.value,
       quantity: Number(productDetails?.quantity) || 0,
       packSize: Number(productDetails?.packSize),
-      quantityMultiplier: Number(productDetails?.qtyMultiplier?.value),
+      quantityMultiplier: Number(productDetails?.qtyMultiplier),
       currentStock: Number(productDetails?.currentStock),
       cfaInventory: productDetails?.cfaInventory,
       sales: Number(productDetails?.sales),
@@ -628,7 +625,6 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     tax: taxOptions,
     expiryBeforeAfter: expiryBeforeAfterOptions,
     period: periodOptions,
-    qtyMultiplier: qtyMultiplierOptions(),
     uom: uomOptions,
   };
 
@@ -919,6 +915,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       erpEAN: !productDetails?.enableErp,
       erpPriceUOM: !productDetails?.enableErp,
       erpUOM: !productDetails?.enableErp,
+      minOrderQty: true,
     },
   });
 
@@ -999,10 +996,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         sortOrder: details?.sortOrder?.toString(),
         minOrderQty: details?.minOrderQty?.toString(),
         maxOrderQty: details?.maxOrderQty?.toString(),
-        qtyMultiplier: {
-          value: details?.qtyMultiplier?.toString(),
-          label: details?.qtyMultiplier?.toString(),
-        },
+        qtyMultiplier: details?.qtyMultiplier?.toString(),
         conditions: details?.condition,
         zins: false,
         shelfLife: details?.minRemShelfLife?.toString() ?? '',
@@ -1096,7 +1090,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
   }, [createProductResponse]);
 
   const extractHeadDivisionData = (data: any) => {
-    const result: { name:string, code: string; data: any }[] = [];
+    const result: { name: string; code: string; data: any }[] = [];
 
     data.forEach((item: any) => {
       const existing = result.find(

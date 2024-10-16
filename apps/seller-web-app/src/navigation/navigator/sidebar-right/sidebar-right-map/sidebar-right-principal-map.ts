@@ -187,7 +187,7 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
       path: ALL_ROUTES.FIRM_DETAILS.path,
     },
     {
-      displayText: 'Team',
+      displayText: 'My Team',
       permissions: [],
       icon: SHARED_SVGS.sidebarTeamIcon,
       path: ALL_ROUTES.TEAM_INVITES_LIST.path,

@@ -5,6 +5,7 @@ import {
   Strings,
   ThreadScreenModalRef,
   ThreadsModalGroup,
+  ThreadsTab,
   ThreadsView,
   TopHeader,
   ZONOAPPROUTES,
@@ -32,7 +33,9 @@ export const ThreadsScreen: React.FC<
   const { subHeaderText } = useGetHeaderText();
   const loggedInUser = useGetLoggedInUserType();
   const isDistributor = loggedInUser === InviteUserType.DISTRIBUTOR;
-  const [selectedTab, setSelectedTab] = React.useState(0);
+  const [selectedTab, setSelectedTab] = React.useState<ThreadsTab>(
+    ThreadsTab.CUSTOMER
+  );
   const customerThreads = Object.values(useAppSelector(getCustomerThreads));
   const issueThreads = Object.values(useAppSelector(getIssueThreads));
 

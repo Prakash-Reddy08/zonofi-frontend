@@ -988,7 +988,7 @@
   "BILL_NUMBER": "Bill Number",
   "CHEQUE_NUMBER": "Cheque Number",
   "BANK_NAME": "Bank Name",
-  "REPHRASE_IMAGE": "Rephrase the image",
+  "REPHRASE_IMAGE": "Reparse the image",
   "SEND_FOR_CONFIRM": "Send for Confirmation",
   "PAYMENT_DOCUMENT": "PAYMENT DOCUMENT",
   "PARSED_DATA_FROM_IMAGE": "PARSED DATA FROM IMAGE",
@@ -1017,6 +1017,7 @@
   "CURRENCY_CODE": "Currency Code",
   "BANK_REFERNCE": "Bank Reference",
   "REFERENCE_TRANSACTION_NUMBER": "Reference Transaction Number",
+  "REF_NUMBER":"Ref Number",
   "NARRATION": "Narration",
   "INSTRUMENT_NUMBER": "Instrument Number",
   "INSTRUMENT_DATE": "Instrument Date",
@@ -1031,6 +1032,6 @@
   "NET_BANKING": "Net Banking",
   "CREDIT_CARD": "Credit Card",
   "CREDIT_NOTE": "Credit Note",
-  "WALLET":"Wallet",
-  "ONLINE":"Online"
+  "WALLET": "Wallet",
+  "ONLINE": "Online"
 }

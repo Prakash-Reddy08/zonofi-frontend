@@ -42,6 +42,7 @@ const colorsCommon = {
   silverBlue: '#DCDFE4',
   veryPaleOrange: '#FEE2BE',
   paleSpringBud: '#E5F9B3',
+  msgFailure: '#FDE0D9',
 };
 
 export const colors = {

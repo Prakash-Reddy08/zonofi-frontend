@@ -199,13 +199,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
 
   const isEditable = useMemo(() => {
     if (BeforeConfirmedOrderStatuses.includes(response?.data?.orderState)) {
-      if (['distributor'].includes(loggedInUserType)) {
-        return isUserPermittedToWrite;
-      } else if (['sales'].includes(loggedInUserType)) {
-        return isCFAPermittedToCreateOrder;
-      } else {
-        return isUserPermittedToWrite;
-      }
+      return isUserPermittedToWrite;
     }
     return false;
   }, [
@@ -707,7 +701,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
     discount?: number;
     discountType: DiscountType;
   }) => {
-    const oldLineData = response?.data?.lines?.find(
+    const oldLineData = filteredData?.find(
       (line) => line?.productVariantId === updatedLineData?.productVariantId
     );
     setEditingLineId(updatedLineData?.poFileLineId);
@@ -780,6 +774,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
           quantity: selectedProduct?.minOrderQty,
           productVariantId: selectedProduct?.productVariantId,
           unitPrice: selectedProduct?.unitPrice * 100,
+          operator: 'add',
         },
       ],
       orderId: orderId,
@@ -796,6 +791,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
         quantity: line?.minOrderQty,
         productVariantId: line?.productVariantId,
         unitPrice: line?.unitPrice * 100,
+        operator: 'add',
       };
     });
 

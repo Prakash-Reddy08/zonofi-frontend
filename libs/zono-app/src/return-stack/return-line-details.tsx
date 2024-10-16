@@ -3,10 +3,8 @@ import { DetailsItemList } from '../common';
 import { Strings } from '../constants';
 import { getFormattedAmount } from '@zonofi/common';
 import moment from 'moment';
-import UltimateConfig from 'react-native-ultimate-config';
-import { AllReturnTypes, AppName, CategoryEnum } from '../types';
+import { AllReturnTypes, CategoryEnum } from '../types';
 import { colors } from '../styles';
-import _ from 'lodash';
 
 interface ReturnLineDetailsProps {
   isMapped?: boolean;
@@ -29,10 +27,7 @@ export const ReturnLineDetails: React.FC<ReturnLineDetailsProps> = ({
 }) => {
   const detailsLine1 = [
     {
-      header:
-        UltimateConfig.APP === AppName.PHARMCONNECT
-          ? Strings.PTS
-          : Strings.PRICE,
+      header: Strings.PRICE,
       value: getFormattedAmount(isMapped ? pts : 0),
     },
     { header: Strings.RETURN_QTY, value: quantity.toString() },

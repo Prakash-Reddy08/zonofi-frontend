@@ -29,8 +29,6 @@ import {
   ACTUAL_WIDTH,
   AddCustomerModal,
   AppliedFilters,
-  CheckInModal,
-  CheckinModalType,
   CustomerCard,
   CustomerSearchModal,
   EmptyStateView,
@@ -65,10 +63,9 @@ export const CustomersScreen: React.FC<
   const [totalCustomers, setTotalCustomers] = useState<number | null>(null);
   const [lastPageNo, setLastPageNo] = useState<number | undefined>();
   const [loading, setLoading] = useState(false);
-  const [showCfasDivision, setShowCfasDivision] = useState(false);
+  const [hasDefaultCfas, setHasDefaultCfas] = useState(false);
 
   // Refs
-  const checkinBottomSheetModalRef = useRef<BottomSheetModal>(null);
   const searchModalRef = useRef<BottomSheetModal>(null);
   const filterModalRef = useRef<BottomSheetModal>(null);
   const addCustomerModalRef = useRef<BottomSheetModal>(null);
@@ -94,8 +91,6 @@ export const CustomersScreen: React.FC<
   const pageSize = 20;
 
   // Handlers
-  const onCheckInModalPress = () =>
-    checkinBottomSheetModalRef.current?.present();
   const onSearchModalPress = () => searchModalRef.current?.present();
   const showFilter = () => filterModalRef.current?.present();
   const onPlusIconPress = () => addCustomerModalRef.current?.present();
@@ -322,7 +317,15 @@ export const CustomersScreen: React.FC<
   );
 
   useFocusEffect(() => {
-    dispatch(updateSelectedPrincipal());
+    dispatch(
+      updateSelectedPrincipal({
+        principalWorkspaceId: '',
+        inviteId: '',
+        customerName: '',
+        id: '',
+        workspaceId: '',
+      })
+    );
     dispatch(updateIsDistributorFlow(false));
   });
 
@@ -332,10 +335,10 @@ export const CustomersScreen: React.FC<
       fetchCFAsLoactionResponse.data?.cfas
     ) {
       const cfasDivisionData = fetchCFAsLoactionResponse.data?.cfas;
-      let showCfasDivision = cfasDivisionData.some(
+      let hasDefaultCfas = cfasDivisionData.some(
         (item) => item.isDefault === true
       );
-      setShowCfasDivision(showCfasDivision);
+      setHasDefaultCfas(hasDefaultCfas);
     }
   }, [fetchCFAsLoactionResponse]);
 
@@ -422,7 +425,6 @@ export const CustomersScreen: React.FC<
                 key={index}
                 index={index}
                 data={item}
-                onOpenCheckInModal={onCheckInModalPress}
                 isLast={index === DATA?.length - 1}
               />
             )}
@@ -452,29 +454,22 @@ export const CustomersScreen: React.FC<
               />
             )}
             ListFooterComponent={
-              loadingMore && (
+              loadingMore ? (
                 <ActivityIndicator
                   size="large"
                   color={colors['lightTheme'].black}
                 />
-              )
+              ) : null
             }
           />
         )}
       </View>
-      <CheckInModal
-        type={CheckinModalType.CUTOMER_SCREEN}
-        ref={checkinBottomSheetModalRef}
-      />
-      <CustomerSearchModal
-        ref={searchModalRef}
-        onCheckInModalPress={onCheckInModalPress}
-      />
+      <CustomerSearchModal ref={searchModalRef} />
       <RNSmartFilter ref={filterModalRef} listInputItemOptions={filerList} />
       <AddCustomerModal
         ref={addCustomerModalRef}
         onLeftPress={() => addCustomerModalRef.current?.dismiss()}
-        showCfasDivision={showCfasDivision}
+        hasDefaultCfas={hasDefaultCfas}
         onAddCustomerPress={onAddCustomerPress}
       />
     </View>

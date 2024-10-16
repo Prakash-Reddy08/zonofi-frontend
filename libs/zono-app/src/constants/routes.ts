@@ -89,7 +89,9 @@ export const ZONOAPPROUTES = {
   PRICE_LIST_SEARCH_SCREEN: 'PriceListSearchScreen',
   CLOSED_THREAD_SCREEN: 'ClosedThreadScreen',
   PAYMENT_SCREEN: 'PaymentScreen',
+  ATTENDANCE_SCREEN: 'AttendanceScreen',
+  CUSTOMER_CHECKIN_LIST_SCREEN: 'CustomerCheckinListScreen',
   COLLECT_PAYMENT_SCREEN: 'CollectPaymentScreen',
   PAYMENT_CONFIRMATION_SCREEN: 'PaymentConfirmationScreen',
-  ATTENDANCE_SCREEN: 'AttendanceScreen',
+  PAYMNET_DETAILS_SCREEN: 'PaymentDetailsScreen',
 } as const;

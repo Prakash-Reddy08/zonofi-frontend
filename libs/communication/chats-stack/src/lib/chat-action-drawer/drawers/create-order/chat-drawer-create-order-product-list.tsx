@@ -1,4 +1,4 @@
-import React, { useContext, useState, useRef, useEffect } from 'react';
+import React, { useContext, useState, useRef, useEffect, useMemo } from 'react';
 import {
   ThemeContext,
   SHARED_SVGS,
@@ -32,16 +32,17 @@ import {
   useGetCfaProductsListMutation,
   ChannelTypeEnum,
   getSearchActive,
-  getActivePOOrderLines,
   useUpdateActiveOrderItemMutation,
   POLineData,
   ProductVariants,
   useCheckoutOrdersMutation,
   OrderImportSourceEnum,
-  useLazyListCartQuery,
   getActivePoOrderFiles,
+  updateChatActionDrawer,
+  getActivePOOrderLines,
+  openCartModal
 } from '@zonofi/seller-rtk-store';
-import { MessageType } from '@zonofi/common';
+import { ChatActionType, MessageType } from '@zonofi/common';
 
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { getFormattedAmount, titleTruncate } from '@zonofi/common';
@@ -54,21 +55,17 @@ import {
 } from '@zonofi/seller-design-system';
 
 interface ChatDrawerForCreateOrderProps {
-  onCloseDrawer: () => void;
-  publishMessage: (type: MessageType, data: File, text?: string) => void;
-  setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>;
   setSelectedIds: React.Dispatch<React.SetStateAction<number[]>>;
   selectedIds: number[];
+  getCartSummary?: () => void;
 }
 
 export const ChatDrawerCreateOrderProductListTab: React.FC<
   ChatDrawerForCreateOrderProps
 > = ({
-  onCloseDrawer,
-  publishMessage,
-  setToastMsg,
   setSelectedIds,
   selectedIds,
+  getCartSummary
 }) => {
   const activePOOrder = useAppSelector(getActivePoOrderFiles);
   const { theme } = useContext(ThemeContext);
@@ -93,14 +90,13 @@ export const ChatDrawerCreateOrderProductListTab: React.FC<
   const [isViewSummary, setIsViewSummary] = useState<boolean>(false);
   const [selectedFileIds, setSelectedFileIds] = useState<string[]>([]);
   const [post, response] = useCheckoutOrdersMutation();
-  const [listCart] = useLazyListCartQuery();
 
   const [keyboardItemMetaData, setKeyboardItemMetaData] =
     useState<KeyboardItemMetaData>({
       keyboardAction: KeyboardAction.null,
       keyboardCallback: () => {},
-      keyboardActiveIndex: -1,
-      itemIndex: -1,
+      keyboardActiveIndex: 0,
+      itemIndex: 0,
     });
 
   const columnConfig = useAppSelector(
@@ -116,21 +112,11 @@ export const ChatDrawerCreateOrderProductListTab: React.FC<
         lines: selectedRows.map((row) => ({
           productVariantId: row?.id,
           quantity: row?.minOrderQty,
+          operator: 'add',
         })),
       },
     });
   };
-
-  useEffect(() => {
-    listCart({
-      workspaceId: selectedPrincipal?.sellerId,
-      body: {
-        customerId: currentChannel?.customerId,
-        includeActiveOrders: true,
-        includeSummary: true,
-      },
-    });
-  }, []);
 
   React.useMemo(() => {
     const manualOrdersData = activePOOrder
@@ -253,74 +239,17 @@ export const ChatDrawerCreateOrderProductListTab: React.FC<
     }
   };
 
-  useEffect(() => {
-    if (!cartResponse?.isLoading) {
-      setSelectedIds([]);
-      setSelectedRows([]);
-    }
-  }, [cartResponse]);
-
-  useEffect(() => {
-    const productVariantIds = productsResponse?.data?.products?.map(
-      (x) => x?.productVariants?.[0]?.id
-    );
-    const tempSelectedIds = productVariantIds?.filter((productVariantId) => {
-      const productInCart = orderLines?.find(
-        (x: POLineData) =>
-          x?.productVariantId === productVariantId ||
-          x?.product?.productVariantId === productVariantId
-      )?.quantity;
-
-      return productInCart;
-    });
-
-    const tempSelectedRows = selectedRows?.filter((row) =>
-      tempSelectedIds.includes(row.id)
-    );
-    setSelectedCartIds(tempSelectedIds);
-    setSelectedRows(tempSelectedRows);
-  }, [productsResponse, orderLines]);
-
-  useEffect(() => {
-    setSelectedRows([]);
-  }, [pageNo]);
-
-  useEffect(() => {
-    fetchProductDetails();
-  }, [
-    searchKey,
-    sortBy,
-    sortDirection,
-    pageNo,
-    pageSize,
-    Object.keys(appliedFilters)?.length && appliedFilters,
-  ]);
-
-  useEffect(() => {
-    if (!isSearchActive) {
-      document.addEventListener('keydown', handleKeyDown);
-    }
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [productsResponse, keyboardItemMetaData, isSearchActive]);
-
-  React.useEffect(() => {
-    setPageNo(1);
-  }, [Object.keys(appliedFilters)?.length && appliedFilters]);
-
   const selectedData =
     productsResponse?.data?.products?.map((x) => x?.productVariants?.[0]?.id) ??
     [];
 
   const checkboxData = {
-    checkboxIcon: isViewSummary
-      ? null
-      : selectedIds?.length > 0
-      ? selectedData?.every((x) => selectedIds?.includes(x))
-        ? SHARED_SVGS.CheckBoxBlueSVG
-        : SHARED_SVGS.Neutral
-      : SHARED_SVGS.CheckBoxDefault,
+    checkboxIcon:
+      selectedIds?.length > 0
+        ? selectedData?.every((x) => selectedIds?.includes(x))
+          ? SHARED_SVGS.CheckBoxBlueSVG
+          : SHARED_SVGS.Neutral
+        : SHARED_SVGS.CheckBoxDefault,
     handleCheckboxClick: () => {
       if (selectedData?.every((x) => selectedIds?.includes(x))) {
         setSelectedIds(selectedIds?.filter((x) => !selectedData?.includes(x)));
@@ -345,16 +274,16 @@ export const ChatDrawerCreateOrderProductListTab: React.FC<
   };
 
   const renderProductListHeader = () => (
-    <div className="product-list-header">
+    <div className="create-order-product-list-header">
       <CustomHeader
         left={['heading']}
         right={['search', 'filter', 'break', 'pagination']}
         heading={{
-          text: 'Products list',
+          text: 'Products',
           fontSize: 16,
         }}
         subHeading={{
-          text: 'Search products and add to the campaign',
+          text: 'Search and Add Products',
           fontSize: 12,
           textColor: '#676769',
         }}
@@ -445,17 +374,19 @@ export const ChatDrawerCreateOrderProductListTab: React.FC<
     );
   };
 
-  const filteredDataList = isViewSummary
-    ? productsResponse?.data?.products?.filter((x) => {
-        const productInACart =
-          orderLines.find(
-            (y: POLineData) =>
-              Number(y?.productVariantId) === x?.productVariants?.[0]?.id
-          )?.quantity || 0;
+  const filteredDataList = useMemo(() => {
+    return isViewSummary
+      ? productsResponse?.data?.products?.filter((x) => {
+          const productInACart =
+            orderLines.find(
+              (y: POLineData) =>
+                Number(y?.productVariantId) === x?.productVariants?.[0]?.id
+            )?.quantity || 0;
 
-        return productInACart !== 0;
-      })
-    : productsResponse?.data?.products;
+          return productInACart !== 0;
+        })
+      : productsResponse?.data?.products;
+  }, [productsResponse, orderLines, isViewSummary]);
 
   const getRowCellDataMap = (product: Product[]) => {
     return product?.map((x, index) => {
@@ -486,7 +417,9 @@ export const ChatDrawerCreateOrderProductListTab: React.FC<
         id: product?.id,
         skuCode: {
           title: product.sku,
-          image: isViewSummary ? <div style={{paddingLeft: 9}} /> : (
+          image: isViewSummary ? (
+            <div style={{ paddingLeft: 9 }} />
+          ) : (
             <div
               onClick={() => {
                 if (productInACart === 0) {
@@ -682,13 +615,13 @@ export const ChatDrawerCreateOrderProductListTab: React.FC<
             product?.minOrderQty ?? product?.promotions?.[0]?.minQtyASC,
           onSuccessDeletedToCart: () => {
             setSelectedCartIds([...selectedCartIds, product?.productVariantId]);
-            // fetchProductDetails()
+            getCartSummary && getCartSummary()
           },
           onSuccessAddedToCart: () => {
             setSelectedCartIds(
               selectedCartIds?.filter((x) => x !== product?.productVariantId)
             );
-            // fetchProductDetails()
+            getCartSummary && getCartSummary()
           },
         },
       };
@@ -715,32 +648,127 @@ export const ChatDrawerCreateOrderProductListTab: React.FC<
     () => {},
     checkboxData
   );
+
+  const tableParams = useMemo(() => {
+    return {
+      containerRef: containerRef,
+      currentActiveIndex: keyboardItemMetaData.keyboardActiveIndex,
+      listItemRefs: listItemRefs,
+    };
+  }, [containerRef, keyboardItemMetaData, listItemRefs]);
+
+  useEffect(() => {
+    if (_.isEmpty(selectedCartIds)) {
+      setIsViewSummary(false);
+    }
+  }, [selectedCartIds]);
+
+  useEffect(() => {
+    if (_.isEmpty(selectedCartIds)) {
+      setIsViewSummary(false);
+    }
+  }, [selectedCartIds]);
+  useEffect(() => {
+    if (!cartResponse?.isLoading) {
+      setSelectedIds([]);
+      setSelectedRows([]);
+    }
+  }, [cartResponse]);
+
+  useEffect(() => {
+    const productVariantIds = productsResponse?.data?.products?.map(
+      (x) => x?.productVariants?.[0]?.id
+    );
+    const tempSelectedIds = productVariantIds?.filter((productVariantId) => {
+      const productInCart = orderLines?.find(
+        (x: POLineData) =>
+          x?.productVariantId === productVariantId ||
+          x?.product?.productVariantId === productVariantId
+      )?.quantity;
+
+      return productInCart;
+    });
+
+    const tempSelectedRows = selectedRows?.filter(
+      (row) => tempSelectedIds && tempSelectedIds.includes(row.id)
+    );
+    setSelectedCartIds(tempSelectedIds || []);
+    setSelectedRows(tempSelectedRows);
+  }, [productsResponse, orderLines]);
+
+  useEffect(() => {
+    setSelectedRows([]);
+  }, [pageNo]);
+
+  useEffect(() => {
+    fetchProductDetails();
+  }, [
+    searchKey,
+    sortBy,
+    sortDirection,
+    pageNo,
+    pageSize,
+    Object.keys(appliedFilters)?.length && appliedFilters,
+  ]);
+
+  useEffect(() => {
+    if (!isSearchActive) {
+      document.addEventListener('keydown', handleKeyDown);
+    }
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [productsResponse, keyboardItemMetaData, isSearchActive]);
+
+  useEffect(() => {
+    setPageNo(1);
+  }, [Object.keys(appliedFilters)?.length && appliedFilters]);
+
+  const onCartOpen = () => {
+    dispatch(openCartModal());
+  }
+
+  useEffect(() => {
+    if (response?.isSuccess) {
+      dispatch(
+        updateChatActionDrawer({
+          open: false,
+          type: ChatActionType.DETAILS,
+          suggestions: [],
+          // entityId: null,
+          tab: 0,
+          customerId: '',
+          timetoken: '',
+        })
+      );
+    }
+  }, [response]);
+
   return (
-    <div className="create-order-product-list-section">
+    <>
       {renderProductListHeader()}
       <AppliedSmartFilterView />
-      <div className="products-list">
-        {productsResponse?.isLoading ? (
-          <TableSkeleton columnCount={5} />
-        ) : _.isEmpty(productsResponse?.data?.products) ||
-          _.isUndefined(productsResponse?.data?.products) ? (
-          <EmptyView
-            minHeight={'69vh'}
-            image={SHARED_SVGS.NoProducts}
-            header={'No products available.'}
-            subHeader={
-              'Kindly contact your Principal or support team to enable product catalogue.'
-            }
-          />
-        ) : (
-          <AllInclusiveTable
-            columns={columns}
-            data={getRowCellDataMap(filteredDataList ?? [])}
-            headerPaddingLeft={isViewSummary ? 20 : 0}
-          />
-        )}
-      </div>
-
+      {productsResponse?.isLoading ? (
+        <TableSkeleton columnCount={5} />
+      ) : _.isEmpty(productsResponse?.data?.products) ||
+        _.isUndefined(productsResponse?.data?.products) ? (
+        <EmptyView
+          image={SHARED_SVGS.NoProducts}
+          header={'No products available.'}
+          subHeader={
+            'Kindly contact your Principal or support team to enable product catalogue.'
+          }
+        />
+      ) : (
+        <AllInclusiveTable
+          columns={columns}
+          data={getRowCellDataMap(filteredDataList ?? [])}
+          headerPaddingLeft={isViewSummary ? 20 : 0}
+          containerRef={tableParams.containerRef}
+          currentActiveIndex={tableParams.currentActiveIndex}
+          listItemRefs={tableParams.listItemRefs}
+        />
+      )}
       <div className="footer-container">
         <div
           style={{
@@ -796,26 +824,56 @@ export const ChatDrawerCreateOrderProductListTab: React.FC<
             </div>
           </div>
         ) : (
-          <div
-            className="continue-button"
-            style={{
-              ...theme.fontConfig.semiBold,
-              backgroundColor: selectedCartIds?.length > 0 ? '#32A7E8' : '#999',
-              cursor: selectedCartIds?.length > 0 ? 'pointer' : 'default',
-            }}
-            onClick={() => {
-              if (isViewSummary) {
-                checkout();
-                setIsViewSummary(false);
-              } else {
-                selectedCartIds?.length > 0 && setIsViewSummary(true);
-              }
-            }}
-          >
-            {isViewSummary ? 'Create Order' : 'View Summary'}
+          <div className="proceed-to-order-container">
+            {isViewSummary && (
+              <div
+                className="cancel-button"
+                onClick={() => {
+                  setIsViewSummary(false);
+                }}
+              >
+                <CustomSvg
+                  svg={SHARED_SVGS.RejectCross}
+                  colors={{
+                    fill: '#44546F',
+                  }}
+                  height={16}
+                  width={16}
+                />
+                <p className="cancel-text" style={theme.fontConfig.semiBold}>
+                  Cancel
+                </p>
+              </div>
+            )}
+
+            <div
+              className="proceed-to-order-button"
+              style={{
+                ...theme.fontConfig.semiBold,
+                backgroundColor:
+                  selectedCartIds?.length > 0 ? '#32A7E8' : '#999',
+                cursor: selectedCartIds?.length > 0 ? 'pointer' : 'default',
+              }}
+              onClick={() => {
+                dispatch(
+                  updateChatActionDrawer({
+                    open: false,
+                    type: ChatActionType.DETAILS,
+                    suggestions: [],
+                    // entityId: null,
+                    tab: 0,
+                    customerId: '',
+                    timetoken: '',
+                  })
+                );
+                onCartOpen()
+              }}
+            >
+              View Cart
+            </div>
           </div>
         )}
       </div>
-    </div>
+    </>
   );
 };

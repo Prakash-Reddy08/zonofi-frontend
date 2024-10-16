@@ -21,7 +21,6 @@ import Picker from '@emoji-mart/react';
 import { CircularProgress } from '@mui/material';
 import { MediaPreview } from './media-preview';
 import { useAppSelector, getCurrentChannelId } from '@zonofi/seller-rtk-store';
-import { ExtraChatInfo } from '../extra-chat-info/extra-chat-info';
 
 interface MessageInputWebProps extends MessageInputProps {
   handleUploadMedia: (onSuccess: (files: FileUploadOutput[]) => void) => void;
@@ -129,7 +128,6 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
       className={`msg-input-root ${hidden ? 'msg-input-root__hidden' : ''}`}
       style={{ background: theme.chat.input.container }}
     >
-      <ExtraChatInfo />
       <ReplyTo channelId={subChannelId} />
       <div
         className="chat-flexRowAlCenter msg-input"

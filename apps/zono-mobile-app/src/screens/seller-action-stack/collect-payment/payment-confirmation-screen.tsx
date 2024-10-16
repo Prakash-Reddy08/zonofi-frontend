@@ -6,6 +6,7 @@ import {
   globalStyles,
   GradientButton,
   Strings,
+  SVGS,
   Text,
   ZONOAPPROUTES,
 } from '@zonofi/zono-app';
@@ -45,10 +46,12 @@ export const PaymentConfirmationScreen: FC<
         },
       ]}
     >
+      <SVGS.MoneyBag />
       <Text
         style={[
           globalStyles.ttHovesDemiBold20,
           globalStyles.textAlignCenter,
+          globalStyles.mT32,
           {
             color: colors['lightTheme'].secondaryBlack,
             maxWidth: ACTUAL_WIDTH * 0.6,

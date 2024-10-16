@@ -174,6 +174,7 @@ export interface PaymentsRequest {
   includeSettlement?: boolean;
   inviteIds?: string;
   searchKey?: string;
+  isCsv?: boolean;
 }
 export interface PaymentsResponse {
   payments: PaymentList[];
@@ -1423,8 +1424,11 @@ export interface CreatePaymentTransactionRequest {
   bankName?: string;
   bankAccountNumber?: string;
   bankReference?: string;
+  bankCode?: string;
   upiId?: string;
+  paymentTransactionId?: string;
   isConfirmed?: boolean;
+  instrumentNumber?: string;
 }
 
 export interface CreatePaymentTransactionResponse {

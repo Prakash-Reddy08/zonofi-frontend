@@ -1,4 +1,3 @@
-import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 import { getCalculatedAmount } from '@zonofi/common';
 import { OrderData, OrderImportSourceEnum } from '@zonofi/seller-rtk-store';
 import { camelCase, isEmpty, startCase } from 'lodash';
@@ -12,8 +11,6 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import { Divider } from 'react-native-paper';
-import UltimateConfig from 'react-native-ultimate-config';
 import { SVGS } from '../assets';
 import { getOrderSvg, Text } from '../common';
 import { ACTUAL_WIDTH, Strings } from '../constants';
@@ -24,9 +21,6 @@ import {
   getOrderStyle,
 } from '../helpers';
 import { colors, globalStyles } from '../styles';
-import { AppName } from '../types';
-import { HeaderWithSub } from './header-with-sub';
-import { ThreeVerticalSectionsCard } from './three-vertical-sections-card';
 import Icon from 'react-native-easy-icon';
 import { OrderTagChip } from '../order-stack';
 
@@ -74,7 +68,6 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
       ? getImportSource(Strings.UPC_SALES, FileTypeEnum.ORDER)
       : getImportSource(orderItem?.poFile?.importSource, FileTypeEnum.ORDER);
 
-  const isZonoDigital = UltimateConfig.APP === AppName.ZONO_DIGITAL;
   const orderStyle = getOrderStyle(orderItem?.status);
   const orderLineText = React.useMemo(() => {
     const orderDate = moment(orderItem?.documentDate).format('Do MMM');
@@ -149,169 +142,6 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
       <ActivityIndicator />
     </View>
   ) : (
-    // <ThreeVerticalSectionsCard
-    //   containerStyles={containerStyles}
-    //   showShadow={true}
-    //   onPress={() =>
-    //     onPress(
-    //       orderItem?.poFile?.importSource !== OrderImportSourceEnum.MANUAL
-    //         ? orderItem?.poFile?.id
-    //         : String(orderItem?.id),
-    //       orderItem?.customerId
-    //     )
-    //   }
-    //   isShowDefaultContainerStyle={!isLatest}
-    //   firstSection={
-    //     <>
-
-    //       <View
-    //         style={[
-    //           globalStyles.flexRowAlCenterJcSpaceBetn,
-    //           !isLatest && globalStyles.mB4,
-    //           svgPadding,
-    //         ]}
-    //       >
-    //         <View style={[globalStyles.flexRow, globalStyles.gap12]}>
-    //           <View style={[globalStyles.flexColumn, svgTopPadding]}>
-    //             <View style={[isLatest ? globalStyles.pT1 : globalStyles.pT4]}>
-    //               <SVGS.LatestOrder />
-    //             </View>
-    //             <View
-    //               style={[
-    //                 {
-    //                   position: 'absolute',
-    //                   bottom: 0,
-    //                   right: 0,
-    //                   backgroundColor: colors['lightTheme'].white,
-    //                   width: 18,
-    //                   height: 18,
-    //                 },
-    //                 globalStyles.flexRowAlCenterJcCenter,
-    //                 globalStyles.borderRd4,
-    //               ]}
-    //             >
-    //               {getOrderSvg(importSource?.text)}
-    //             </View>
-    //           </View>
-    //           <View style={[globalStyles.flex1]}>
-    //             <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
-    //               <View style={[globalStyles.mT3]}>
-    //                 <Text
-    //                   style={[
-    //                     globalStyles.ttHovesMedium16,
-    //                     { color: colors['lightTheme'].primaryTextBlack },
-    //                   ]}
-    //                 >
-    //                   {orderItem?.orderMetaData?.refOrderNumber ||
-    //                     Strings.NOT_AVAILABLE}
-    //                 </Text>
-    //                 <Text
-    //                   style={[
-    //                     globalStyles.ttHovesMedium12,
-    //                     globalStyles.lineHeight16,
-    //                     { color: colors['lightTheme'].textSecondary },
-    //                   ]}
-    //                 >
-    //                   {isShowCustomerName
-    //                     ? startCase(
-    //                         camelCase(
-    //                           orderItem?.customerFirmName ||
-    //                             orderItem?.customerName ||
-    //                             ''
-    //                         )
-    //                       )
-    //                     : importSource.text}
-    //                 </Text>
-    //               </View>
-    //               <Text
-    //                 style={[
-    //                   globalStyles.pH8,
-    //                   globalStyles.pV2,
-    //                   globalStyles.borderRd4,
-    //                   globalStyles.flexWrap,
-    //                   globalStyles.ttHovesMedium12,
-    //                   {
-    //                     maxWidth: SCREEN_WIDTH * 0.3,
-    //                     color: orderStyle.text,
-    //                     backgroundColor: !isEmpty(orderItem?.status)
-    //                       ? orderStyle.backgroundColor
-    //                       : 'tranparent',
-    //                     position: 'absolute',
-    //                     right: 0,
-    //                     top: 14,
-    //                   },
-    //                 ]}
-    //               >
-    //                 {getOrderStatus(orderItem?.status)}
-    //               </Text>
-    //             </View>
-    //           </View>
-    //         </View>
-    //       </View>
-    //     </>
-    //   }
-    //   secondSection={
-    //     <>
-    //       <Divider
-    //         style={{
-    //           height: 1,
-    //           backgroundColor: colors['lightTheme'].background,
-    //           marginHorizontal: 0,
-    //         }}
-    //       />
-    //       <View style={[globalStyles.flexRowAlCenterJcSpaceBetn, lastSection]}>
-    //         <HeaderWithSub
-    //           headerFontStyle={
-    //             isZonoDigital
-    //               ? globalStyles.ttHovesMedium12
-    //               : globalStyles.ttHovesMedium12
-    //           }
-    //           subFontStyle={
-    //             isZonoDigital
-    //               ? globalStyles.ttHovesMedium14
-    //               : globalStyles.ttHovesMedium16
-    //           }
-    //           header={Strings.ORDERED_DATE}
-    //           sub={
-    //             moment(orderItem?.documentDate).format('MMM DD, YYYY') ?? '-'
-    //           }
-    //           alignContents="flex-start"
-    //         />
-    //         <HeaderWithSub
-    //           headerFontStyle={
-    //             isZonoDigital
-    //               ? globalStyles.ttHovesMedium12
-    //               : globalStyles.ttHovesMedium12
-    //           }
-    //           subFontStyle={
-    //             isZonoDigital
-    //               ? globalStyles.ttHovesMedium14
-    //               : globalStyles.ttHovesMedium16
-    //           }
-    //           header={Strings.SKU_COUNT}
-    //           sub={orderItem?.skucount?.toString()}
-    //           alignContents="flex-start"
-    //         />
-    //         <HeaderWithSub
-    //           headerFontStyle={
-    //             isZonoDigital
-    //               ? globalStyles.ttHovesMedium12
-    //               : globalStyles.ttHovesMedium12
-    //           }
-    //           subFontStyle={
-    //             isZonoDigital
-    //               ? globalStyles.ttHovesMedium14
-    //               : globalStyles.ttHovesMedium16
-    //           }
-    //           header={Strings.ORDER_AMOUNT}
-    //           sub={getCalculatedAmount(orderItem?.totalWithTax || '0')}
-    //           alignContents="flex-start"
-    //         />
-    //       </View>
-    //     </>
-    //   }
-    // />
-
     <View>
       {isLatest && (
         <View
@@ -348,9 +178,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
           >
             <Text
               style={[
-                isZonoDigital
-                  ? globalStyles.ttHovesDemiBold14
-                  : globalStyles.ttHovesDemiBold12,
+                globalStyles.ttHovesDemiBold14,
                 {
                   color: colors['lightTheme'].textFour,
                 },
@@ -364,11 +192,12 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
 
       <Pressable
         onPress={() =>
+          onPress &&
           onPress(
-            !isSelectable &&
-              orderItem?.poFile?.importSource !== OrderImportSourceEnum.MANUAL
+            (!isSelectable &&
+            orderItem?.poFile?.importSource !== OrderImportSourceEnum.MANUAL
               ? orderItem?.poFile?.id
-              : String(orderItem?.id),
+              : String(orderItem?.id)) || '',
             orderItem?.customerId
           )
         }

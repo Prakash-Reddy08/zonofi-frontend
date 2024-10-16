@@ -924,7 +924,7 @@ export type ProductPerformanceReportColumnKey =
   | 'productName'
   | 'category'
   | 'division'
-  | 'totalOrders'
+  | 'noOfOrders'
   | 'totalQty'
   | 'totalValue'
   | 'avgSellingPrice';
@@ -958,7 +958,7 @@ export type SalesLeaderboardReportColumnKey =
   | 'salespersonName'
   | 'customers'
   | 'checkIns'
-  | 'numberOfOrders'
+  | 'noOfOrders'
   | 'totalSKU'
   | 'orderValue'
   | 'invoices'

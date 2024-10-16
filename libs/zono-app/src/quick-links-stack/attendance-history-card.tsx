@@ -5,6 +5,7 @@ import moment from 'moment';
 import { Strings } from '../constants';
 import Icon from 'react-native-easy-icon';
 import { useGetWorkedHours } from '../hooks';
+import { TotalWorkingHours } from '@zonofi/seller-rtk-store';
 
 interface AttendanceHistoryCardProps {
   date: string;
@@ -13,6 +14,7 @@ interface AttendanceHistoryCardProps {
   clockOut?: string;
   isWeekOff?: boolean;
   totalItemsCount: number;
+  totalWorkingHours: TotalWorkingHours;
 }
 
 export const AttendanceHistoryCard: React.FC<AttendanceHistoryCardProps> = ({
@@ -22,8 +24,17 @@ export const AttendanceHistoryCard: React.FC<AttendanceHistoryCardProps> = ({
   isWeekOff = false,
   index,
   totalItemsCount,
+  totalWorkingHours,
 }) => {
-  const { hours, mins } = useGetWorkedHours(clockIn, clockOut);
+  const { hours, mins, isToday } = useGetWorkedHours(
+    clockIn as string,
+    clockOut as string,
+    {
+      hours: 0,
+      minutes: 0,
+    },
+    date
+  );
 
   return (
     <View
@@ -60,7 +71,9 @@ export const AttendanceHistoryCard: React.FC<AttendanceHistoryCardProps> = ({
             { color: colors['lightTheme'].primaryTextBlack },
           ]}
         >
-          {`${hours}${Number(mins) > 0 ? `:${mins}h` : 'h'}`}
+          {!isToday && !clockOut
+            ? '-'
+            : `${hours}${Number(mins) > 0 ? `:${mins}h` : 'h'}`}
         </Text>
       </View>
       <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>

@@ -170,8 +170,9 @@ export const useOrderByCustomerReport = () => {
   };
 
   const filters = [
-    ListInputItemOptions.cfaCustomers,
-    ListInputItemOptions.tags,
+    // ListInputItemOptions.cfaCustomers,
+    // ListInputItemOptions.tags,
+    // ListInputItemOptions.salesCfa
   ];
 
   return {

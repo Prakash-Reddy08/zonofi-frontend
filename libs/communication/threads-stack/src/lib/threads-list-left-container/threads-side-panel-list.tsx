@@ -17,6 +17,7 @@ import {
   getCustomerThreads,
   getIssueThreads,
   getGroupThreads,
+  getAppliedThreadsFilter,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import {
@@ -38,6 +39,7 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
   isArchivedShow = false,
 }) => {
   const workspaceId = useAppSelector(getWorkspaceId);
+  const appliedFilters = useAppSelector(getAppliedThreadsFilter);
   const sellerWorkspaceId = useAppSelector(
     getSelectedPrincipalAccount
   )?.principalWorkspaceId;
@@ -144,6 +146,11 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
         (x) => x.issueStatus === IssueStatus.CLOSED
       );
     }
+    if (appliedFilters?.filteredChannels?.length !== 0) {
+      return threadData?.filter((i) =>
+        appliedFilters?.filteredChannels?.includes(i?.id)
+      );
+    }
     return threadData;
   }, [
     selectedIds,
@@ -151,6 +158,7 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
     threadData,
     filteredThreadData,
     allIssueThreads,
+    appliedFilters?.filteredChannels,
   ]);
 
   useEffect(() => {
@@ -201,12 +209,7 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
             Number(a.latestMessageTimeToken || '0')
         )
         .map((tab, index) => (
-          <ThreadsTab
-            key={tab.id}
-            tab={tab}
-            index={index}
-            orderTags={orderTags}
-          />
+          <ThreadsTab key={tab.id} tab={tab} />
         ))}
     </List>
   );
