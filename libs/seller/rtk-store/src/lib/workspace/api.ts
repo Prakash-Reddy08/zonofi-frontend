@@ -139,7 +139,7 @@ export const workspaceApi = Api.injectEndpoints({
           url: `signUrl/list`,
           method: 'GET',
           params: arg,
-        };
+        };  
       },
     }),
     deleteDocument: builder.query<DocumentResponse[], DocumentRequest>({
