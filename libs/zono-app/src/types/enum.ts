@@ -308,3 +308,10 @@ export enum VisitActivity {
   ORDER = 'Order Placed',
   PAYMENT = 'Payment Collected',
 }
+
+export enum ThreadsTab {
+  CUSTOMER = 0,
+  ISSUE = 1,
+  GROUP = 2,
+  CHANNEL = 3,
+}
