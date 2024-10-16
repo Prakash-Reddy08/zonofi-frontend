@@ -2,7 +2,6 @@ import { ActivityIndicator, SafeAreaView, View } from 'react-native';
 import { AccountStackNavProps } from '../../navigation';
 import {
   AppId,
-  AppName,
   NotificationCard,
   Strings,
   colors,
@@ -17,7 +16,6 @@ import {
   useLazyGetNotificationsQuery,
   useUpdateNotificationsMutation,
 } from '@zonofi/seller-rtk-store';
-import UltimateConfig from 'react-native-ultimate-config';
 
 const NotificationSettingView: React.FC<
   AccountStackNavProps<'NotificationSettingScreen'>
@@ -39,22 +37,12 @@ const NotificationSettingView: React.FC<
     {
       appId: AppId.order,
       label: Strings.ORDER_UPDATES,
-      infoMessage:
-        Strings[
-          `ORDER_UPDATES_INFO${
-            UltimateConfig.APP === AppName.PHARMCONNECT ? '' : '_ZONO'
-          }`
-        ],
+      infoMessage: Strings.ORDER_UPDATES_INFO_ZONO,
     },
     {
       appId: AppId.claim,
       label: Strings.RETURNS_UPDATES,
-      infoMessage:
-        Strings[
-          `RETURNS_UPDATES_INFO${
-            UltimateConfig.APP === AppName.PHARMCONNECT ? '' : '_ZONO'
-          }`
-        ],
+      infoMessage: Strings.RETURNS_UPDATES_INFO_ZONO,
     },
   ];
 
