@@ -68,11 +68,11 @@ export interface VisitCustomerReq {
 
 export interface TeamMemberDetails {
   id: string;
-  inviteId: string;
   workspaceId: string;
   employeeCode: string;
   employeeName: string;
   email: string;
+  userType: string;
 }
 
 export interface Activities {
@@ -104,6 +104,7 @@ export interface OrderActivity {
 }
 
 interface CustomerDetails {
+  id: string;
   phone: string;
   name: string;
   companyName: string;
@@ -112,5 +113,5 @@ interface CustomerDetails {
     address2: string;
   };
   cityName: string;
-  location: string | null;
+  location: number[] | null;
 }
