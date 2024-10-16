@@ -66,7 +66,9 @@ export const ThreadsView: React.FC<ThreadsViewProps> = ({
       unreadCount: unReadMessagesCount?.[thread.id]?.count || 0,
     }))
     .filter((item) =>
-      data.length ? data.find((filterData) => filterData.id === item.id) : true
+      selectedTab === ThreadsTab.CUSTOMER && data.length
+        ? data.find((filterData) => filterData.id === item.id)
+        : true
     );
 
   const allIssueThreads = Object.values(useAppSelector(getIssueThreads))
@@ -75,7 +77,9 @@ export const ThreadsView: React.FC<ThreadsViewProps> = ({
       unreadCount: unReadMessagesCount?.[thread.id]?.count || 0,
     }))
     .filter((item) =>
-      data.length ? data.find((filterData) => filterData.id === item.id) : true
+      selectedTab === ThreadsTab.ISSUE && data.length
+        ? data.find((filterData) => filterData.id === item.id)
+        : true
     );
   const issueThreads = allIssueThreads.filter(
     (thread) =>
@@ -87,7 +91,9 @@ export const ThreadsView: React.FC<ThreadsViewProps> = ({
       unreadCount: unReadMessagesCount?.[thread.id]?.count || 0,
     }))
     .filter((item) =>
-      data.length ? data.find((filterData) => filterData.id === item.id) : true
+      selectedTab === ThreadsTab.GROUP && data.length
+        ? data.find((filterData) => filterData.id === item.id)
+        : true
     );
 
   const appliedFilters = useAppSelector(getAppliedFilters);
