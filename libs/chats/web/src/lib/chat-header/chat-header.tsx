@@ -2,7 +2,6 @@ import React from 'react';
 import './chat-header.scss';
 import { Avatar } from '../avatar';
 import { theme, titleTruncate } from '@zonofi/common';
-import { camelCase, startCase } from 'lodash';
 import { Tooltip } from '@mui/material';
 import {
   ChatHeaderProps,
@@ -36,6 +35,7 @@ export const ChatHeader: React.FC<ChatHeaderWebProps> = ({
     isApp,
     locked,
     transactionType,
+    optedOut,
   } = useGetCurrentChannelData();
   const activeTheadTab = useAppSelector(getThreadTabNavigationValue);
 
@@ -93,10 +93,11 @@ export const ChatHeader: React.FC<ChatHeaderWebProps> = ({
           )}
           <div>
             <div
-              className="comms-font-size-regular"
+              className="comms-font-size-regular channel-name"
               style={chatStyles.fontSemiBold14Primary}
             >
-              {titleTruncate(startCase(camelCase(channelName)), 50)}
+              {titleTruncate(channelName, 50)}
+              {optedOut && <ChatSVGS.Unsubscribe color="#DD360C" />}
             </div>
             <div
               className="comms-font-size-small"

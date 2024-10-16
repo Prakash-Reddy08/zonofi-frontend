@@ -81,7 +81,8 @@ import ChatAvatarInvoice from './chat-avatar-invoice.svg';
 import ChatAvatarPayment from './chat-avatar-payment.svg';
 
 import MsgFailed from './msg-failed.svg';
-import Unsubscribe from './unsubscribe-msg.svg';
+import { ReactComponent as UnsubscribeWeb } from './unsubscribe-msg.svg';
+import UnsubscribeNative from './unsubscribe-msg.svg';
 
 import { ReactComponent as InfoGreyWeb } from './info-grey.svg';
 import InfoGrey from './info-grey.svg';
@@ -141,6 +142,6 @@ export const ChatSVGS = {
   ChatAvatarInvoice,
   ChatAvatarPayment,
   MsgFailed,
-  Unsubscribe,
+  Unsubscribe: isWeb() ? UnsubscribeWeb : UnsubscribeNative,
   MessageInfo: isWeb() ? InfoGreyWeb : InfoGrey,
 };
