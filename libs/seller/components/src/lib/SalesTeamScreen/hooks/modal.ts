@@ -9,7 +9,7 @@ interface LatLngData {
 
 export interface UseActivityTabState {
   latLngData: LatLngData[];
-  modifyLocation: boolean;
+  modifyLocation: string;
   isSameDate: boolean;
   popup: boolean;
   startDate: Date;
@@ -17,16 +17,29 @@ export interface UseActivityTabState {
   userClockInData: ClockInRecord[];
   isCustomerDetailsDrawerOpen: boolean;
   selectedId: string;
-  updateCustomer: boolean;
-  setUpdateCustomer: React.Dispatch<React.SetStateAction<boolean>>;
+  updateCustomer: string;
+  updatedLatLng: {
+    lat: number;
+    lng: number;
+  };
+  scrollViewDate: string[];
+  setUpdatedLatLng: React.Dispatch<
+    React.SetStateAction<{
+      lat: number;
+      lng: number;
+    }>
+  >;
+  setUpdateCustomer: React.Dispatch<React.SetStateAction<string>>;
   setSelectedId: React.Dispatch<React.SetStateAction<string>>;
   setIsCustomerDetailsDrawerOpen: React.Dispatch<React.SetStateAction<boolean>>;
   getVisitData: (userDate: string) => VisitResponse[] | null;
-  setModifyLocation: React.Dispatch<React.SetStateAction<boolean>>;
+  setModifyLocation: React.Dispatch<React.SetStateAction<string>>;
   setPopup: React.Dispatch<React.SetStateAction<boolean>>;
   incrementDate: () => void;
   decrementDate: () => void;
+  updateLoaction:() => void;
   setDateSelectionRange: (val: { startDate: Date; endDate: Date }) => void;
+  setScrollViewDate: React.Dispatch<React.SetStateAction<string[]>>;
 }
 interface GeoAddressOption {
   id: string;
