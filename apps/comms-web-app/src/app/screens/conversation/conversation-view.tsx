@@ -29,7 +29,7 @@ import {
   openCartModal,
   useCartSummaryMutation,
   useLazyListCartQuery,
-  getPrincipalWorkspaceDetails
+  getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
 import { Conversation } from '@zonofi/chats-web';
 import {
@@ -51,7 +51,7 @@ import {
   ToastType,
   TostMsg,
   WarningModal,
-  colors
+  colors,
 } from '@zonofi/shared';
 import { usePubNub } from 'pubnub-react';
 import { AddThreadMembers } from '@zonofi/comms-channels-stack';
@@ -188,18 +188,16 @@ export const ConversationView: React.FC<ConversationProps> = ({
     }
   }, [action, loggedInUser, envelope, sellerWorkspaceId]);
 
-
   const getCartSummary = () => {
     fetch({
       sellerWorkspaceId: sellerWorkspaceId,
       customerId,
     });
-  }
-
+  };
 
   useEffect(() => {
     if (customerId) {
-      getCartSummary()
+      getCartSummary();
       listCartOfCustomer({
         workspaceId: selectedPrincipal?.sellerId,
         body: {
@@ -209,7 +207,6 @@ export const ConversationView: React.FC<ConversationProps> = ({
         },
       });
     }
-    
   }, [channelId]);
 
   // ChatActionType.NONE
@@ -323,7 +320,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
 
   const onCartOpen = () => {
     dispatch(openCartModal());
-  }
+  };
 
   const [toastMsg, setToastMsg] = useState<TostMsg>({
     toast: false,
@@ -351,7 +348,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
   const isActiveActivities =
     actionDrawer.subType === SelectedTabEnum.ACTIVITIES;
 
-  const cartButtonStyle = theme.headerCartButton
+  const cartButtonStyle = theme.headerCartButton;
   const cartCount = response?.data?.totalSKUCount ?? 0;
   return (
     <>
@@ -393,31 +390,41 @@ export const ConversationView: React.FC<ConversationProps> = ({
                 ...globalStyles.flexRowAlCenter,
               }}
             >
-              <Tooltip title="Cart">
-                <div className="conversation-view-cart-container" onClick={() => {
-                  onCartOpen()
-                }}>
-                  <CustomSvg
-                    svg={ChatSVGS.CartIcon}
-                    colors={{
-                      fill: '#3E3C3C',
-                    }}
-                  />
+              {loggedInUser !== 'distributor' && (
+                <Tooltip title="Cart">
                   <div
-                    className="conversation-view-cart-bubble"
-                    style={{ backgroundColor: colors.vividSkyBlue.color }}
+                    className="conversation-view-cart-container"
+                    onClick={() => {
+                      onCartOpen();
+                    }}
                   >
-                    <span
-                      className="conversation-view-cart-count"
-                      style={{
-                        color: cartButtonStyle.textColor,
+                    <CustomSvg
+                      svg={ChatSVGS.CartIcon}
+                      colors={{
+                        fill: '#3E3C3C',
                       }}
+                    />
+                    <div
+                      className="conversation-view-cart-bubble"
+                      style={{ backgroundColor: colors.vividSkyBlue.color }}
                     >
-                      {response?.isLoading ? '...' : cartCount > 999 ? '999+' : cartCount}
-                    </span>
+                      <span
+                        className="conversation-view-cart-count"
+                        style={{
+                          color: cartButtonStyle.textColor,
+                        }}
+                      >
+                        {response?.isLoading
+                          ? '...'
+                          : cartCount > 999
+                          ? '999+'
+                          : cartCount}
+                      </span>
+                    </div>
                   </div>
-                </div>
-              </Tooltip>
+                </Tooltip>
+              )}
+
               <AssignTeamMemberDropDown />
               <Tooltip title="Activities">
                 <div
