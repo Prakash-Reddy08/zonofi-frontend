@@ -924,7 +924,7 @@ export type ProductPerformanceReportColumnKey =
   | 'productName'
   | 'category'
   | 'division'
-  | 'totalOrders'
+  | 'noOfOrders'
   | 'totalQty'
   | 'totalValue'
   | 'avgSellingPrice';
