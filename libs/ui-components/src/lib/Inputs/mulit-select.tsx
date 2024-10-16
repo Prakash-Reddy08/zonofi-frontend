@@ -70,6 +70,10 @@ interface MultiSelectProps {
    * Callback function to be called on click of multiselect
    */
   onclick?: () => void;
+  /**
+   * Provide the Limit tags. by defaut 4 is given
+   */
+  limitTag?: number;
 }
 
 const uncheckedIcon = (
@@ -110,6 +114,7 @@ export function MultiSelect(props: MultiSelectProps) {
     singleSelect = false,
     endAdornment = null,
     disabled = false,
+    limitTag =4,
     onclick,
   } = props;
   const { theme } = useContext(ThemeContext);
@@ -138,7 +143,7 @@ export function MultiSelect(props: MultiSelectProps) {
         multiple={!singleSelect}
         value={value}
         disableCloseOnSelect={!singleSelect}
-        limitTags={4}
+        limitTags={limitTag}
         options={options}
         readOnly={disabled}
         className="autocomplete-search-location"

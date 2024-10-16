@@ -829,6 +829,7 @@ export interface CreateCustomerRequest {
   isActive?: string;
   customerDetails: CreateCustomerDetails;
   cfa?: CreateCustomerCfa[];
+  location?: number[];
 }
 
 export interface CreateCustomerDetails {
