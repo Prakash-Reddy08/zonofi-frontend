@@ -16,3 +16,4 @@ export * from './use-get-attendance-history';
 export * from './use-get-worked-hours';
 export * from './use-check-location';
 export * from './checkins';
+export * from './security-setup';
