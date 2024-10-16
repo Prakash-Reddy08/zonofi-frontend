@@ -115,7 +115,6 @@ export enum OrderStatus {
   DRAFT = 'Draft',
   DISPATCHED = 'Dispatched',
   DELIVERED = 'Delivered',
-  IN_CART = 'InCart',
 }
 
 export enum ClaimStatus {

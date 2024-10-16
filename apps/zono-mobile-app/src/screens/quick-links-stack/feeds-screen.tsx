@@ -65,9 +65,9 @@ export const FeedsScreen: React.FC<QuickLinksStackNavProps<'FeedsScreen'>> = ({
       ]}
     >
       <TopHeader
-        headerText={Strings.FEEDS}
+        headerText={Strings.NOTIFICATIONS}
         onMarkAsReadClick={onMarkAsReadClick}
-        onGoBack={() => {
+        onCrossPress={() => {
           dispatch(updateHomePageLastRefreshedDateTime(moment().valueOf()));
           navigation.canGoBack() && navigation.goBack();
         }}
