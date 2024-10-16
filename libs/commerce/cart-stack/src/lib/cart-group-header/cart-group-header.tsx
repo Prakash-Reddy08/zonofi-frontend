@@ -17,6 +17,7 @@ import {
   useDeleteFromActiveOrderMutation,
 } from '@zonofi/seller-rtk-store';
 import { DeleteWarningModal } from '@zonofi/commerce-common';
+import { useGetCurrentChannelData } from '@zonofi/chats-common';
 import { hash } from '@zonofi/common';
 
 /* eslint-disable-next-line */
@@ -59,6 +60,7 @@ export const CartGroupHeader: React.FC<CartGroupHeaderProps> = ({
   const { theme } = currentTheme;
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+  const selectedChannel = useGetCurrentChannelData();
 
   const [deletePoFile, deletePoFileRes] = useDeletePoFileMutation();
   const [openWarningModal, setOpenWarningModal] = useState(false);
@@ -141,7 +143,10 @@ export const CartGroupHeader: React.FC<CartGroupHeaderProps> = ({
       workspaceId: selectedPrincipal.sellerId,
       poFileLineIds: data?.map((x) => x.poFileLineId),
       poFileId: poFileId,
-      customerId: selectedPrincipal?.inviteId || selectedCustomer.id,
+      customerId:
+        selectedPrincipal?.inviteId ||
+        selectedCustomer.id ||
+        selectedChannel?.customerId,
       poFileImportSource,
     });
   };
@@ -149,7 +154,10 @@ export const CartGroupHeader: React.FC<CartGroupHeaderProps> = ({
   const onDeleteManualOrders = () => {
     deleteOrderLines({
       sellerWorkspaceId: selectedPrincipal?.sellerId,
-      customerId: selectedPrincipal?.inviteId || selectedCustomer?.id,
+      customerId:
+        selectedPrincipal?.inviteId ||
+        selectedCustomer?.id ||
+        selectedChannel?.customerId,
       lines: data.map((x) => ({
         orderId: x?.orderId,
         orderLineId: x?.orderLineId,

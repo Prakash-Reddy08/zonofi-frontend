@@ -23,6 +23,13 @@ export const useChatActionMessageInfoDrawer = () => {
     );
   };
 
+  const onBack = () => {
+    setSelectedMsgState({
+      id: '',
+      title: '',
+    });
+  };
+
   useEffect(() => {
     setSelectedMsgState({
       id: '',
@@ -30,5 +37,5 @@ export const useChatActionMessageInfoDrawer = () => {
     });
   }, [actionDrawer?.msgEnvolope]);
 
-  return { selectedMsgState, setSelectedMsgState, onCloseActionDrawer };
+  return { selectedMsgState, setSelectedMsgState, onCloseActionDrawer, onBack };
 };

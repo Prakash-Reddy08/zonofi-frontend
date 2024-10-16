@@ -57,3 +57,36 @@
   right: 0px;
   text-align: center;
 }
+
+
+.conversation-view-cart-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0 5px;
+  width: 60px;
+  position: relative;
+}
+
+.conversation-view-cart-icon {
+  font-size: 18px;
+}
+
+.conversation-view-cart-bubble {
+  height: 14px;
+  width: 24px;
+  border-radius: 10px;
+  position: absolute;
+  right: 10px;
+  top: -1px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.conversation-view-cart-count {
+  font-size: 10px;
+  line-height: 14px;
+  font-weight: bold;
+  text-align: center;
+}

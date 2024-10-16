@@ -1,4 +1,6 @@
 import { useNavigation } from '@react-navigation/native';
+import { ChatSVGS, useGetChannelDetails } from '@zonofi/chats-common';
+import { displayDateTime, titleTruncate } from '@zonofi/common';
 import {
   ChannelDetails,
   ChannelTypeEnum,
@@ -20,9 +22,7 @@ import {
 } from '@zonofi/zono-app';
 import React, { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
-import { displayDateTime, titleTruncate } from '@zonofi/common';
-import { ListShimmerLoader, Text } from '../common';
-import { useGetChannelDetails } from '@zonofi/chats-common';
+import { Text } from '../common';
 import { ThreadItemLoader } from '../loaders';
 
 interface ThreadItemProps {
@@ -54,6 +54,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
     unreadCount,
     latestMessageTimeToken = '0',
     threadTags = [],
+    optedOut = false,
   } = data || {};
 
   const isCustomerThread = type === ChannelTypeEnum.CUSTOMERTHREAD;
@@ -142,14 +143,17 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
             ]}
           >
             <View>
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium14,
-                  { color: colors['lightTheme'].primaryTextBlack },
-                ]}
-              >
-                {titleTruncate(channelTitle, 20)}
-              </Text>
+              <View style={[globalStyles.flexRowAlCenter, globalStyles.gap2]}>
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium14,
+                    { color: colors['lightTheme'].primaryTextBlack },
+                  ]}
+                >
+                  {titleTruncate(channelTitle, 20)}
+                </Text>
+                {optedOut && <ChatSVGS.Unsubscribe color="#DD360C" />}
+              </View>
               {isIssueThread && !!companyName && (
                 <Text
                   style={[

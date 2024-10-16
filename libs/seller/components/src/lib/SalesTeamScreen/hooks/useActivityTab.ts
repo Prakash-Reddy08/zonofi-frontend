@@ -15,33 +15,46 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { VisitLocationStatus } from '@zonofi/common';
+import { UseActivityTabState } from './modal';
 
-export const useActivityTab = () => {
+export const useActivityTab = (): UseActivityTabState => {
   const [params] = useSearchParams();
   const [popup, setPopup] = useState(false);
   const [isCustomerDetailsDrawerOpen, setIsCustomerDetailsDrawerOpen] =
     useState(false);
   const [selectedId, setSelectedId] = useState('');
-  const [modifyLocation, setModifyLocation] = useState(false);
-  const [updateCustomer, setUpdateCustomer] = useState(false);
+  const [modifyLocation, setModifyLocation] = useState('');
+  const [updateCustomer, setUpdateCustomer] = useState('');
   const [userClockInData, setUserColckinData] = useState<ClockInRecord[]>([]);
-  const [userVisitActivity, setUserVisitActivity] = useState<VisitResponse[]>(
-    []
-  );
+  const [updatedLatLng, setUpdatedLatLng] = useState<{
+    lat: number;
+    lng: number;
+  }>({
+    lat: null,
+    lng: null,
+  });
+  const [userVisitActivity, setUserVisitActivity] = useState<{
+    [date: string]: VisitResponse[];
+  }>({});
   const [latLngData, setLatLngData] = useState<
     {
       id: string;
       pinIcon: string;
+      name: string;
       latAndLng: { lat: number; lng: number };
     }[]
   >([]);
+  const [scrollViewDate, setScrollViewDate] = useState<string[]>([]);
   const { startDate, endDate } = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.SALES_TEAM_ACTIVITY)
   );
   const workSpace = useAppSelector(getWorkspace);
   const [getUserColckIn, userColckInRes] = useLazyClockInHistoryQuery();
   const [getUserActivity, useActivityRes] = useLazyCustomerVisitQuery();
-  const isSameDate = startDate.getDay() === endDate.getDay();
+  const isSameDate =
+    startDate.getDate() === endDate.getDate() &&
+    startDate.getMonth() === endDate.getMonth() &&
+    startDate.getFullYear() === endDate.getFullYear();
   const setDateSelectionRange = (val: { startDate: Date; endDate: Date }) => {
     dispatch(
       updateEpochTimeWithScreen({
@@ -74,16 +87,8 @@ export const useActivityTab = () => {
 
   const userId = params?.get('id');
 
-  const getVisitData = (userDate: string): VisitResponse => {
-    for (const record of userVisitActivity) {
-      const visitedDate = moment(record.visitedDateTime);
-      const formattedDate = visitedDate.format('YYYY-MM-DD');
-
-      if (formattedDate === userDate) {
-        return record;
-      }
-    }
-    return null;
+  const getVisitData = (userDate: string) => {
+    return userVisitActivity[userDate];
   };
 
   const getLocationStatus = (locationStatus) => {
@@ -94,6 +99,20 @@ export const useActivityTab = () => {
         return SHARED_SVGS.ZotokPinRed;
       default:
         return SHARED_SVGS.ZotokPinGreen;
+    }
+  };
+
+  const updateLoaction = () => {
+    console.log(updatedLatLng);
+    if (updatedLatLng.lat !== null && updatedLatLng.lng !== null) {
+      // updateLatLng({
+      //   body: {
+      //     location: [updatedLatLng.lat, updatedLatLng.lng],
+      //     senderWorkspaceId: workSpace.id,
+      //   },
+      //   workspaceId: workSpace.id,
+      //   inviteId: params?.get('id'),
+      // });
     }
   };
 
@@ -124,15 +143,29 @@ export const useActivityTab = () => {
 
   useEffect(() => {
     if (!useActivityRes.isFetching && useActivityRes.isSuccess) {
-      setUserVisitActivity(useActivityRes?.data?.visits);
+      const data = useActivityRes?.data?.visits.reduce((acc, data) => {
+        const date = moment(data.visitedDateTime).format('YYYY-MM-DD');
+        if (acc[date]) {
+          acc[date].push(data);
+        } else {
+          acc[date] = [data];
+        }
+
+        return acc;
+      }, {});
+      setUserVisitActivity(data);
+
       const latlong = useActivityRes?.data?.visits?.map((visit) => ({
         id: visit.id,
         pinIcon: getLocationStatus(visit.locationStatus),
+        name: visit.customerDetails.name,
         latAndLng: { lat: Number(visit.lat), lng: Number(visit.lng) },
       }));
       setLatLngData(latlong);
     }
   }, [useActivityRes]);
+
+  // console.log('scrollViewDate',scrollViewDate)
 
   return {
     latLngData,
@@ -145,6 +178,10 @@ export const useActivityTab = () => {
     isCustomerDetailsDrawerOpen,
     selectedId,
     updateCustomer,
+    updatedLatLng,
+    scrollViewDate,
+    setScrollViewDate,
+    setUpdatedLatLng,
     setUpdateCustomer,
     setSelectedId,
     setIsCustomerDetailsDrawerOpen,
@@ -154,5 +191,6 @@ export const useActivityTab = () => {
     incrementDate,
     decrementDate,
     setDateSelectionRange,
+    updateLoaction,
   };
 };

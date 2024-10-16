@@ -49,10 +49,10 @@ import {
   request,
   RESULTS,
 } from 'react-native-permissions';
-import UltimateConfig from 'react-native-ultimate-config';
 import { Animated } from 'react-native';
 import { BlurView } from '@react-native-community/blur';
 import _ from 'lodash';
+import { getConfigValue } from '@zonofi/common';
 
 const pickerProps = {
   width: ACTUAL_WIDTH * 0.5,
@@ -283,42 +283,30 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
 
   const firstTabSection = [
     {
-      Icon:
-        UltimateConfig.APP === AppName.PHARMCONNECT ? (
-          <SVGS.BlueAvatarIcon />
-        ) : (
-          <SVGS.SkyBlueAvatarIcon />
-        ),
+      Icon: <SVGS.SkyBlueAvatarIcon />,
       text: Strings.PERSONAL_DETAILS,
       onPress: () => {
+        // @ts-ignore
         navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
           screen: ZONOAPPROUTES.PERSONAL_DETAILS_SCREEN,
         });
       },
     },
     {
-      Icon:
-        UltimateConfig.APP === AppName.PHARMCONNECT ? (
-          <SVGS.FirmIcon />
-        ) : (
-          <SVGS.FirmSkyBlueIcon />
-        ),
+      Icon: <SVGS.FirmSkyBlueIcon />,
       text: Strings.FIRM_DETAILS,
       onPress: () => {
+        // @ts-ignore
         navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
           screen: ZONOAPPROUTES.FIRM_DETAILS_SCREEN,
         });
       },
     },
     {
-      Icon:
-        UltimateConfig.APP === AppName.PHARMCONNECT ? (
-          <SVGS.BellStraight />
-        ) : (
-          <SVGS.BellStraightSkyBlue />
-        ),
+      Icon: <SVGS.BellStraightSkyBlue />,
       text: Strings.NOTIFICATION_SETTINGS,
       onPress: () => {
+        // @ts-ignore
         navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
           screen: ZONOAPPROUTES.NOTIFICATION_SETTING_SCREEN,
         });
@@ -331,6 +319,7 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
       isArrowDiagonal: true,
       text: Strings.ABOUT,
       onPress: () => {
+        // @ts-ignore
         navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
           screen: ZONOAPPROUTES.ABOUT_SCREEN,
         });
@@ -446,9 +435,7 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
                 { color: colors['lightTheme'].textPrimary, lineHeight: 34 },
               ]}
             >
-              {`${
-                Strings.APP_VERSION
-              } (${UltimateConfig.NX_ENV.toLocaleUpperCase()})`}
+              {`${Strings.APP_VERSION} (${getConfigValue('ENV')})`}
             </Text>
           </View>
         </View>
