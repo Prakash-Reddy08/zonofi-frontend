@@ -152,8 +152,10 @@ export const ThreadsView: React.FC<ThreadsViewProps> = ({
     [threadsData]
   );
 
-  const onSelectTab = (tabIndex: number) => {
-    pagerViewRef.current?.setPage(tabIndex);
+  const onSelectTab = (tabIndex: number, isUpdateTabIndex = false) => {
+    // case of swipe tab
+    if (isUpdateTabIndex) pagerViewRef.current?.setPage(tabIndex);
+    
     setSelectedTab(tabIndex);
     const screenWidth = ACTUAL_WIDTH;
 
@@ -293,7 +295,7 @@ export const ThreadsView: React.FC<ThreadsViewProps> = ({
                         : colors['lightTheme'].textPrimaryGrey,
                   },
                 ]}
-                onPress={() => onSelectTab(index)}
+                onPress={() => onSelectTab(index, true)}
               >
                 {headerText}
               </Text>
