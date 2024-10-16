@@ -26,6 +26,10 @@ import {
   getChatActionDrawer,
   IssueStatus,
   getChannelUnreadMesssageCount,
+  openCartModal,
+  useCartSummaryMutation,
+  useLazyListCartQuery,
+  getPrincipalWorkspaceDetails
 } from '@zonofi/seller-rtk-store';
 import { Conversation } from '@zonofi/chats-web';
 import {
@@ -34,6 +38,7 @@ import {
   useCreateIssueThread,
   useGetCurrentChannelData,
   useGetIssueThreadsByCustomer,
+  ChatSVGS,
 } from '@zonofi/chats-common';
 import {
   ALL_ROUTES,
@@ -46,6 +51,7 @@ import {
   ToastType,
   TostMsg,
   WarningModal,
+  colors
 } from '@zonofi/shared';
 import { usePubNub } from 'pubnub-react';
 import { AddThreadMembers } from '@zonofi/comms-channels-stack';
@@ -74,6 +80,9 @@ export const ConversationView: React.FC<ConversationProps> = ({
   const pubnub = usePubNub();
   const { publishBotMessage } = usePublishMessage();
   const { theme } = React.useContext(ThemeContext);
+  const [fetch, response] = useCartSummaryMutation();
+  const [listCartOfCustomer] = useLazyListCartQuery();
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const navigate = useNavigate();
   const {
     channelId,
@@ -178,6 +187,30 @@ export const ConversationView: React.FC<ConversationProps> = ({
       }
     }
   }, [action, loggedInUser, envelope, sellerWorkspaceId]);
+
+
+  const getCartSummary = () => {
+    fetch({
+      sellerWorkspaceId: sellerWorkspaceId,
+      customerId,
+    });
+  }
+
+
+  useEffect(() => {
+    if (customerId) {
+      getCartSummary()
+      listCartOfCustomer({
+        workspaceId: selectedPrincipal?.sellerId,
+        body: {
+          customerId: customerId,
+          includeActiveOrders: true,
+          includeSummary: true,
+        },
+      });
+    }
+    
+  }, [channelId]);
 
   // ChatActionType.NONE
   useEffect(() => {
@@ -288,6 +321,10 @@ export const ConversationView: React.FC<ConversationProps> = ({
     setDetailsDrawer(true);
   };
 
+  const onCartOpen = () => {
+    dispatch(openCartModal());
+  }
+
   const [toastMsg, setToastMsg] = useState<TostMsg>({
     toast: false,
     toastType: ToastType.WARNING,
@@ -313,6 +350,9 @@ export const ConversationView: React.FC<ConversationProps> = ({
 
   const isActiveActivities =
     actionDrawer.subType === SelectedTabEnum.ACTIVITIES;
+
+  const cartButtonStyle = theme.headerCartButton
+  const cartCount = response?.data?.totalSKUCount ?? 0;
   return (
     <>
       <Conversation
@@ -353,6 +393,31 @@ export const ConversationView: React.FC<ConversationProps> = ({
                 ...globalStyles.flexRowAlCenter,
               }}
             >
+              <Tooltip title="Cart">
+                <div className="conversation-view-cart-container" onClick={() => {
+                  onCartOpen()
+                }}>
+                  <CustomSvg
+                    svg={ChatSVGS.CartIcon}
+                    colors={{
+                      fill: '#3E3C3C',
+                    }}
+                  />
+                  <div
+                    className="conversation-view-cart-bubble"
+                    style={{ backgroundColor: colors.vividSkyBlue.color }}
+                  >
+                    <span
+                      className="conversation-view-cart-count"
+                      style={{
+                        color: cartButtonStyle.textColor,
+                      }}
+                    >
+                      {response?.isLoading ? '...' : cartCount > 999 ? '999+' : cartCount}
+                    </span>
+                  </div>
+                </div>
+              </Tooltip>
               <AssignTeamMemberDropDown />
               <Tooltip title="Activities">
                 <div
@@ -411,7 +476,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
         handleUploadMedia={handleUploadMedia}
         onCustomerLocked={onCustomerLocked}
       />
-      <ChatActionDrawer />
+      <ChatActionDrawer getCartSummary={getCartSummary} />
       <ForwardMessage
         openModal={action === 'forward'}
         onClose={onCloseModal}

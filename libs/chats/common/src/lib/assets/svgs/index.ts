@@ -72,6 +72,7 @@ import MarketInfoIcon from './market.svg';
 import CheckIn from './check-in.svg';
 import GreenTickCheckIn from './green-tick-check-in.svg';
 import CollectPaymentNative from './collect-payment.svg';
+import { ReactComponent as CartIcon } from './cart.svg';
 
 import ChatAvatarOrder from './chat-avatar-order.svg';
 import ChatAvatarDispatch from './chat-avatar-dispatch.svg';
@@ -122,6 +123,7 @@ export const ChatSVGS = {
   CloseCircle: isWeb() ? CloseCircleWeb : CloseCircleNative,
   CollectPayment: isWeb() ? PaymentWeb : CollectPaymentNative,
   Lock,
+  CartIcon,
   CsvFile,
   PdfFile,
   XlsFile,
