@@ -46,11 +46,11 @@ export const FeedsItemTitle: React.FC<FeedsItemTitleProps> = ({
       // )} has been submitted by ${'salesman'} for ${userName} with ${'sellerName'}. Order Number: #${refOrderNumber}\n${formatOrderDate(
       //   orderDate
       // )}`,
-      [OrderStatus.CREATED]: `A new order of ${formatToIndianCurrency(
-        orderValue
-      )} has been created by ${'sellerName'} for ${userName}. Order Number: #${refOrderNumber}\n${formatOrderDate(
-        orderDate
-      )}`,
+      // [OrderStatus.CREATED]: `A new order of ${formatToIndianCurrency(
+      //   orderValue
+      // )} has been created by ${'sellerName'} for ${userName}. Order Number: #${refOrderNumber}\n${formatOrderDate(
+      //   orderDate
+      // )}`,
       [OrderStatus.CONFIRMED]: `Order #${refOrderNumber} of ${formatToIndianCurrency(
         orderValue
       )}, created by ${'salesman'}, has been confirmed by the ${userName}  at ${formatOrderDate(
@@ -85,11 +85,11 @@ export const FeedsItemTitle: React.FC<FeedsItemTitleProps> = ({
       // )} has been submitted by ${'salesman'} for ${userName} with ${'sellerName'}. Order Number: #${refOrderNumber} \n${formatOrderDate(
       //   orderDate
       // )}`,
-      [OrderStatus.CREATED]: `A new order of ${formatToIndianCurrency(
-        orderValue
-      )} has been created by ${'sellerName'} for ${userName}. Order Number: #${refOrderNumber}\n${formatOrderDate(
-        orderDate
-      )}`,
+      // [OrderStatus.CREATED]: `A new order of ${formatToIndianCurrency(
+      //   orderValue
+      // )} has been created by ${'sellerName'} for ${userName}. Order Number: #${refOrderNumber}\n${formatOrderDate(
+      //   orderDate
+      // )}`,
       [OrderStatus.BILLED]: `A new invoice ${'invoiceNumber'} for Order #${refOrderNumber} has been generated at ${formatOrderDate(
         orderDate
       )}. Amount: ${formatToIndianCurrency(orderValue)}.`,
@@ -120,11 +120,11 @@ export const FeedsItemTitle: React.FC<FeedsItemTitleProps> = ({
       // )} has been submitted by ${'salesman'} for ${userName} with ${'sellerName'}. Order Number: #${refOrderNumber} \n${formatOrderDate(
       //   orderDate
       // )}`,
-      [OrderStatus.CREATED]: `A new order of ${formatToIndianCurrency(
-        orderValue
-      )} has been created by ${'sellerName'} for ${userName}. Order Number: #${refOrderNumber}\n${formatOrderDate(
-        orderDate
-      )}`,
+      // [OrderStatus.CREATED]: `A new order of ${formatToIndianCurrency(
+      //   orderValue
+      // )} has been created by ${'sellerName'} for ${userName}. Order Number: #${refOrderNumber}\n${formatOrderDate(
+      //   orderDate
+      // )}`,
       [OrderStatus.CONFIRMED]: `Order #${refOrderNumber} of ${formatToIndianCurrency(
         orderValue
       )}, created by ${'salesman'}, has been confirmed by the ${userName}  at ${formatOrderDate(
