@@ -1,4 +1,4 @@
-import _ from 'lodash';
+import _, { camelCase, startCase } from 'lodash';
 import { Api } from '../api';
 import {
   CreateIssueThread,
@@ -15,6 +15,7 @@ import {
   GetThreadFiltersResponse,
   ApplyThreadsFilterRequest,
   ApplyThreadsFilterResponse,
+  CustomerThreadStatusFilter,
 } from './model';
 import {
   updateCurrentChannel,
@@ -227,6 +228,70 @@ export const threadApi = Api.injectEndpoints({
               'code',
               ListInputItemOptions.divisions
             );
+
+            if (request?.body?.channelType === ChannelTypeEnum.CUSTOMERTHREAD) {
+              const statusArray =
+                Object.entries(data?.status as CustomerThreadStatusFilter)?.map(
+                  ([key, value]) => {
+                    const id = `${camelCase(key)} ${value}`;
+                    return { id, value: id };
+                  }
+                ) || [];
+              const customerStatusInputItems =
+                mapDataToInputItemsFromAppliedFilter(
+                  statusArray,
+                  'id',
+                  'value',
+                  ListInputItemOptions.status
+                );
+              dispatch(
+                addListInputItems({
+                  inputItems: customerStatusInputItems,
+                  key: ListInputItemOptions.status,
+                })
+              );
+            }
+
+            if (request?.body?.channelType === ChannelTypeEnum.ISSUETHREAD) {
+              const issueStatusMap =
+                (data?.status as string[]).map((value) => {
+                  const id = camelCase(value);
+                  return { id, value: id };
+                }) || [];
+              const issueStatusInputItems =
+                mapDataToInputItemsFromAppliedFilter(
+                  issueStatusMap,
+                  'id',
+                  'value',
+                  ListInputItemOptions.issueThreadStatus
+                );
+
+              const transactionStatusMap = data?.transactionType?.map(
+                (value) => {
+                  const id = camelCase(value);
+                  return { id, value: id };
+                }
+              );
+              const transactionStatusInputItems =
+                mapDataToInputItemsFromAppliedFilter(
+                  transactionStatusMap,
+                  'id',
+                  'value',
+                  ListInputItemOptions.issueTransactionType
+                );
+              dispatch(
+                addListInputItems({
+                  inputItems: issueStatusInputItems,
+                  key: ListInputItemOptions.issueThreadStatus,
+                })
+              );
+              dispatch(
+                addListInputItems({
+                  inputItems: transactionStatusInputItems,
+                  key: ListInputItemOptions.issueTransactionType,
+                })
+              );
+            }
 
             dispatch(
               addListInputItems({

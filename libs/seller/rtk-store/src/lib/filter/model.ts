@@ -55,6 +55,7 @@ export enum ListInputItemOptions {
   categories = 'Categories',
   threadActionsTags = 'Tags ',
   issueTransactionType = 'Issue Transaction',
+  issueThreadStatus = 'Issue Status',
   principal = 'Principal',
   ledgerAmount = 'Amount',
   adminImportSource = 'Import Source',
@@ -64,7 +65,7 @@ export enum ListInputItemOptions {
   cfaReports = 'CFAs  ',
   erpCustomerName = 'Customer Firm Name',
   erpMappingStatus = 'Sync Status',
-  erpTransactionType = 'Transaction Type',
+  erpTransactionType = ' Transaction Type',
 }
 
 export enum StringInputItemOptions {
