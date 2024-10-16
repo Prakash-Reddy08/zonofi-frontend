@@ -256,6 +256,7 @@ export interface GetThreadFiltersResponse {
     employeeCode: string;
   }[];
   status: CustomerThreadStatusFilter | string[];
+  issueStatus?: string[];
   customers: {
     inviteId: string;
     distributorCode: string;

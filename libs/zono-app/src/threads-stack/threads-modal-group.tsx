@@ -32,7 +32,7 @@ export const ThreadsModalGroup = forwardRef(
     useEffect(() => {
       const channelType =
         selectedTab === ThreadsTab.CUSTOMER
-          ? ChannelTypeEnum.CUSTOMER
+          ? 'C'
           : selectedTab === ThreadsTab.ISSUE
           ? ChannelTypeEnum.ISSUETHREAD
           : ChannelTypeEnum.GROUPTHREAD;
@@ -54,23 +54,27 @@ export const ThreadsModalGroup = forwardRef(
       onShowFilterModal: () => filterRef?.current?.present(),
     }));
 
-    const listInputItemOptions =
-      selectedTab === ThreadsTab.CUSTOMER
-        ? [
-            ListInputItemOptions.threadActionsTags,
-            ListInputItemOptions.customers,
-            ListInputItemOptions.teamMembers,
-            ListInputItemOptions.cfa,
-            ListInputItemOptions.divisions,
-          ]
-        : selectedTab === ThreadsTab.ISSUE
-        ? [
-            ListInputItemOptions.issueTransactionType,
-            ListInputItemOptions.issueThreadStatus,
-            ListInputItemOptions.teamMembers,
-            ListInputItemOptions.customers,
-          ]
-        : [];
+    const listInputItemOptions = React.useMemo(
+      () =>
+        selectedTab === ThreadsTab.CUSTOMER
+          ? [
+              ListInputItemOptions.threadActionsTags,
+              ListInputItemOptions.customers,
+              ListInputItemOptions.threadTeamMembers,
+              ListInputItemOptions.cfa,
+              ListInputItemOptions.divisions,
+              ListInputItemOptions.status,
+            ]
+          : selectedTab === ThreadsTab.ISSUE
+          ? [
+              ListInputItemOptions.issueTransactionType,
+              ListInputItemOptions.issueThreadStatus,
+              ListInputItemOptions.threadTeamMembers,
+              ListInputItemOptions.customers,
+            ]
+          : [],
+      [selectedTab]
+    );
 
     return (
       <>

@@ -27,7 +27,7 @@ import { isWeb } from '@zonofi/common';
 import {
   addListInputItems,
   ListInputItemOptions,
-  mapDataToInputItemsFromAppliedFilter,
+  mapDataToInputItems,
 } from '../filter';
 
 export const threadApi = Api.injectEndpoints({
@@ -201,49 +201,55 @@ export const threadApi = Api.injectEndpoints({
         queryFulfilled
           .then((response) => {
             const { data } = response;
-            const customerInputItems = mapDataToInputItemsFromAppliedFilter(
-              data?.customers,
+            const customerInputItems = mapDataToInputItems(
+              data?.customers || [],
               'inviteId',
               'name',
               ListInputItemOptions.customers
             )?.filter((x: any) => x.value);
 
-            const cfasInputItems = mapDataToInputItemsFromAppliedFilter(
-              data?.cfas,
+            const cfasInputItems = mapDataToInputItems(
+              data?.cfas || [],
               'id',
               'cfaCode',
               ListInputItemOptions.cfa
             )?.filter((x: any) => x.value);
 
-            const memberInputItems = mapDataToInputItemsFromAppliedFilter(
-              data?.members,
+            const memberInputItems = mapDataToInputItems(
+              data?.members || [],
               'inviteId',
               'employeeName',
-              ListInputItemOptions.teamMembers
+              ListInputItemOptions.threadTeamMembers
             )?.filter((x: any) => x.value);
 
-            const divisionInputItems = mapDataToInputItemsFromAppliedFilter(
-              data?.divisions,
+            const divisionInputItems = mapDataToInputItems(
+              data?.divisions || [],
               'id',
               'code',
               ListInputItemOptions.divisions
             );
 
-            if (request?.body?.channelType === ChannelTypeEnum.CUSTOMERTHREAD) {
+            if (request?.body?.channelType === 'C') {
               const statusArray =
-                Object.entries(data?.status as CustomerThreadStatusFilter)?.map(
-                  ([key, value]) => {
-                    const id = `${camelCase(key)} ${value}`;
-                    return { id, value: id };
-                  }
-                ) || [];
-              const customerStatusInputItems =
-                mapDataToInputItemsFromAppliedFilter(
-                  statusArray,
-                  'id',
-                  'value',
-                  ListInputItemOptions.status
-                );
+                Object.entries(data?.status as CustomerThreadStatusFilter)
+                  ?.filter(([_, value]) => value.length)
+                  .flatMap(([key, value]) => {
+                    return value.map((valKey: string) => {
+                      const depKey = `${startCase(camelCase(key))} ${startCase(
+                        camelCase(valKey)
+                      )}`;
+                      return {
+                        id: depKey,
+                        value: depKey,
+                      };
+                    });
+                  }) || [];
+              const customerStatusInputItems = mapDataToInputItems(
+                statusArray,
+                'id',
+                'value',
+                ListInputItemOptions.status
+              );
               dispatch(
                 addListInputItems({
                   inputItems: customerStatusInputItems,
@@ -254,31 +260,25 @@ export const threadApi = Api.injectEndpoints({
 
             if (request?.body?.channelType === ChannelTypeEnum.ISSUETHREAD) {
               const issueStatusMap =
-                (data?.status as string[]).map((value) => {
-                  const id = camelCase(value);
+                data?.issueStatus?.map((id) => {
                   return { id, value: id };
                 }) || [];
-              const issueStatusInputItems =
-                mapDataToInputItemsFromAppliedFilter(
-                  issueStatusMap,
-                  'id',
-                  'value',
-                  ListInputItemOptions.issueThreadStatus
-                );
-
-              const transactionStatusMap = data?.transactionType?.map(
-                (value) => {
-                  const id = camelCase(value);
-                  return { id, value: id };
-                }
+              const issueStatusInputItems = mapDataToInputItems(
+                issueStatusMap,
+                'id',
+                'value',
+                ListInputItemOptions.issueThreadStatus
               );
-              const transactionStatusInputItems =
-                mapDataToInputItemsFromAppliedFilter(
-                  transactionStatusMap,
-                  'id',
-                  'value',
-                  ListInputItemOptions.issueTransactionType
-                );
+
+              const transactionStatusMap = data?.transactionType?.map((id) => {
+                return { id, value: id };
+              });
+              const transactionStatusInputItems = mapDataToInputItems(
+                transactionStatusMap,
+                'id',
+                'value',
+                ListInputItemOptions.issueTransactionType
+              );
               dispatch(
                 addListInputItems({
                   inputItems: issueStatusInputItems,
@@ -308,7 +308,7 @@ export const threadApi = Api.injectEndpoints({
             dispatch(
               addListInputItems({
                 inputItems: memberInputItems,
-                key: ListInputItemOptions.teamMembers,
+                key: ListInputItemOptions.threadTeamMembers,
               })
             );
             dispatch(
@@ -318,7 +318,7 @@ export const threadApi = Api.injectEndpoints({
               })
             );
           })
-          .catch((error) => console.log(error));
+          .catch((error) => console.log('thread filter error', error));
       },
     }),
 
