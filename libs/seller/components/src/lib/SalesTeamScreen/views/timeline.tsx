@@ -9,16 +9,17 @@ import { VisitedCard } from '../components/visitedCard';
 import { styled } from '@mui/material';
 import { VisitResponse } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
+import { UseActivityTabState, UseGoogleMapState } from '../hooks/modal';
 
 interface TimeLineProps {
   clockinTime: string;
   clockOutTime: string;
-  visits: VisitResponse;
-  activityData: any;
-  mapData: any;
+  visits: VisitResponse[];
+  activityData: UseActivityTabState;
+  mapData: UseGoogleMapState;
 }
 const TimeLine = (props: TimeLineProps) => {
-  const { clockinTime, clockOutTime, visits, activityData,mapData } = props;
+  const { clockinTime, clockOutTime, visits, activityData, mapData } = props;
   const { theme } = React.useContext(ThemeContext);
 
   const Content = styled(TimelineContent)(
@@ -72,14 +73,19 @@ const TimeLine = (props: TimeLineProps) => {
           </div>
         </Content>
       </Item>
-      {!isEmpty(visits) && (
-        <Item>
-          <SeperatorWithIcon icon={SHARED_SVGS.TimelineLocation} />
-          <Content>
-            <VisitedCard activityData={activityData} visits={visits} mapData={mapData}/>
-          </Content>
-        </Item>
-      )}
+      {!isEmpty(visits) &&
+        visits.map((visit) => (
+          <Item>
+            <SeperatorWithIcon icon={SHARED_SVGS.TimelineLocation} />
+            <Content>
+              <VisitedCard
+                activityData={activityData}
+                visits={visit}
+                mapData={mapData}
+              />
+            </Content>
+          </Item>
+        ))}
       <Item>
         <SeperatorWithIcon
           isLast={true}

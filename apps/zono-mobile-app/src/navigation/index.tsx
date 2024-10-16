@@ -34,7 +34,6 @@ import {
   NotificationEnableScreen,
   HomeScreen as SalesRepPrincipalDetailsScreen,
 } from '../screens';
-import UltimateConfig from 'react-native-ultimate-config';
 import { SideDrawerStack } from './side-drawer-stack';
 import { ThreadsStack } from './threads-stack';
 import PubNub from 'pubnub';
@@ -44,6 +43,8 @@ import moment from 'moment-timezone';
 import { CustomerStack } from './customer-stack';
 import { SellerActionStack } from './seller-action-stack';
 import NewRelic from 'newrelic-react-native-agent';
+import { getConfigValue } from '@zonofi/common';
+import { isNull } from 'lodash';
 
 const RootStack = createNativeStackNavigator<RootStackParamList>();
 
@@ -107,7 +108,7 @@ export const AppNavigator = () => {
 
 export const RootNavigator = () => {
   const linking = {
-    prefixes: [UltimateConfig.NX_APP_ENDPOINT],
+    prefixes: [getConfigValue('APP_ENDPOINT')],
   };
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const userId = useAppSelector(getUserData)?.id;
@@ -124,9 +125,9 @@ export const RootNavigator = () => {
   }, [workspace?.id]);
 
   const pubnub = new PubNub({
-    publishKey: UltimateConfig.NX_PUBNUB_PUBLISH_KEY,
-    subscribeKey: UltimateConfig.NX_PUBNUB_SUBSCRIBE_KEY,
-    secretKey: UltimateConfig.NX_PUBNUB_SECRET_KEY,
+    publishKey: getConfigValue('PUBNUB_PUBLISH_KEY'),
+    subscribeKey: getConfigValue('PUBNUB_SUBSCRIBE_KEY'),
+    secretKey: getConfigValue('PUBNUB_SECRET_KEY'),
     userId: userId || PubNub.generateUUID(),
   });
 
@@ -144,7 +145,7 @@ export const RootNavigator = () => {
         const initialUrl = await Linking.getInitialURL();
         if (initialUrl && initialUrl.includes('channels')) {
           const ids = extractIdsFromUrl(initialUrl);
-          dispatch(updateChannelMemberInvite(ids));
+          if (!isNull(ids)) dispatch(updateChannelMemberInvite(ids));
         }
       } catch (error) {
         console.error('Error retrieving initial URL:-=-=->', error);

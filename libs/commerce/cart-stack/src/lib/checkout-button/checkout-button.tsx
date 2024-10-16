@@ -13,6 +13,7 @@ import {
   useGetLoggedInUserType,
   OrderImportSourceEnum,
 } from '@zonofi/seller-rtk-store';
+import { useGetCurrentChannelData } from '@zonofi/chats-common';
 import {
   Button,
   Environment,
@@ -41,6 +42,7 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const loggedInUserType = useGetLoggedInUserType();
   const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
+  const selectedChannel = useGetCurrentChannelData();
   const orderLinesCount = useMemo(
     () =>
       orderData?.reduce(
@@ -102,7 +104,9 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
     if (selectedPrincipal) {
       const { sellerId, isCfa, inviteId } = selectedPrincipal;
       const customerId =
-        isCfa || loggedInUserType === 'sales' ? selectedCustomer?.id : inviteId;
+        isCfa || loggedInUserType === 'sales'
+          ? selectedCustomer?.id
+          : inviteId || selectedChannel?.customerId;
       post({
         sellerWorkspaceId: sellerId,
         customerId,

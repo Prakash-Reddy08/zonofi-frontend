@@ -29,7 +29,7 @@ import { Avatar } from '@zonofi/chats-web';
 
 const keyToTitleMap: Record<string, string> = {
   campaign: 'Campaign',
-  dispatch: 'Dispatchs',
+  dispatch: 'Dispatch',
   invoice: 'Invoices',
   order: 'Order Status',
   payment: 'Payments',
@@ -538,8 +538,9 @@ export const useThreadsFilter = () => {
     }
   }, [applyThreadFilterResponse]);
 
-  console.log('localAppliedFilters: ', localAppliedFilters);
-  console.log('appliedFilters: ', appliedFilters);
+  useEffect(() => {
+    setLocalAppliedFilters(appliedFilters);
+  }, [appliedFilters]);
 
   return {
     id,

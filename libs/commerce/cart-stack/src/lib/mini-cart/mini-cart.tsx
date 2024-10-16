@@ -40,6 +40,7 @@ import MiniCartAccordion from '../mini-cart-accordion/mini-cart-accordion';
 import CheckoutButton from '../checkout-button/checkout-button';
 import { ProductSearchCard } from '@zonofi/commerce-products-stack';
 import { ToastComponent } from '@zonofi/seller-design-system';
+import { useGetCurrentChannelData } from '@zonofi/chats-common';
 
 /* eslint-disable-next-line */
 export interface MiniCartProps {
@@ -79,22 +80,26 @@ export const MiniCart: React.FC<MiniCartProps> = ({
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const cfaView = selectedPrincipal?.isCfa;
+  const selectedTab = useAppSelector(getSelectedCartTab);
+  const selectedChannel = useGetCurrentChannelData();
+
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [expandedId, setExpandedId] = useState<number[]>([]);
+  const [searchKey, setSearchKey] = useState('');
   const openExtended = () => {
     fetchPOFile({
       workspaceId: selectedPrincipal.sellerId,
       body: {
-        customerId: selectedPrincipal.inviteId || selectedCustomer?.id,
+        customerId:
+          selectedPrincipal.inviteId ||
+          selectedCustomer?.id ||
+          selectedChannel?.customerId,
         includeActiveOrders: true,
         includeSummary: true,
       },
     });
     dispatch(toggleExtendedCartModal());
   };
-  const selectedTab = useAppSelector(getSelectedCartTab);
-
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [expandedId, setExpandedId] = useState<number[]>([]);
-  const [searchKey, setSearchKey] = useState('');
 
   const [selectedPoFile, setSelectedPoFile] = useState<PoFile>();
 
@@ -104,7 +109,10 @@ export const MiniCart: React.FC<MiniCartProps> = ({
       params: {
         pageNo: 1,
         pageSize: 40,
-        customerId: selectedCustomer?.id || selectedPrincipal?.inviteId,
+        customerId:
+          selectedCustomer?.id ||
+          selectedPrincipal?.inviteId ||
+          selectedChannel?.customerId,
       },
       body: {
         searchKey: searchKey,
@@ -112,7 +120,9 @@ export const MiniCart: React.FC<MiniCartProps> = ({
         includeDivisions: true,
         includeCollections: true,
         includeCFAs: true,
-        ...(cfaView ? { customerId: selectedCustomer?.id } : {}),
+        ...(cfaView
+          ? { customerId: selectedCustomer?.id || selectedChannel?.customerId }
+          : {}),
       },
       dispatchFilter: true,
     };

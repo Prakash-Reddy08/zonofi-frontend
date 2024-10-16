@@ -915,6 +915,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       erpEAN: !productDetails?.enableErp,
       erpPriceUOM: !productDetails?.enableErp,
       erpUOM: !productDetails?.enableErp,
+      minOrderQty: true,
     },
   });
 
@@ -1089,7 +1090,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
   }, [createProductResponse]);
 
   const extractHeadDivisionData = (data: any) => {
-    const result: { name:string, code: string; data: any }[] = [];
+    const result: { name: string; code: string; data: any }[] = [];
 
     data.forEach((item: any) => {
       const existing = result.find(

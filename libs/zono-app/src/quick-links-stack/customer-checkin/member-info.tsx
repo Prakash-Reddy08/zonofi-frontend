@@ -7,10 +7,7 @@ interface MemberInfoProps {
   roleType?: string;
 }
 
-export const MemberInfo: React.FC<MemberInfoProps> = ({
-  name,
-  roleType = 'Member',
-}) => (
+export const MemberInfo: React.FC<MemberInfoProps> = ({ name, roleType }) => (
   <View style={[globalStyles.flexRowAlCenter]}>
     <Avatar title={name} />
     <View>
@@ -24,16 +21,18 @@ export const MemberInfo: React.FC<MemberInfoProps> = ({
       >
         {name}
       </Text>
-      {/* <Text
-        style={[
-          globalStyles.ttHovesMedium12,
-          {
-            color: colors['lightTheme'].textSecondary,
-          },
-        ]}
-      >
-        {`${roleType} (Sales)`}
-      </Text> */}
+      {!!roleType && (
+        <Text
+          style={[
+            globalStyles.ttHovesMedium12,
+            {
+              color: colors['lightTheme'].textSecondary,
+            },
+          ]}
+        >
+          {roleType}
+        </Text>
+      )}
     </View>
   </View>
 );

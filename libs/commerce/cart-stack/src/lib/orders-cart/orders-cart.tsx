@@ -28,12 +28,8 @@ import {
   useGetLoggedInUserType,
   OrderStatusEnum,
 } from '@zonofi/seller-rtk-store';
-import {
-  CustomPopUp,
-  Tag,
-  ThemeContext,
-  colors,
-} from '@zonofi/shared';
+import { CustomPopUp, Tag, ThemeContext, colors } from '@zonofi/shared';
+import { useLocation } from 'react-router-dom';
 import _, { isArray, isEmpty, isNull } from 'lodash';
 import { AddToCart, OfferTooltip } from '@zonofi/seller-design-system';
 import { FindAndMapProduct } from '@zonofi/commerce-orders-stack';
@@ -47,12 +43,13 @@ import {
   hash,
   titleTruncate,
 } from '@zonofi/common';
+import { useGetCurrentChannelData } from '@zonofi/chats-common';
 
 export const OrdersCart: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const showModal = useAppSelector(getCartModalState);
-
+  const location = useLocation();
   const accessToken = useAppSelector(getToken);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -64,6 +61,7 @@ export const OrdersCart: React.FC = () => {
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
+  const selectedChannel = useGetCurrentChannelData();
   const [fetch] = useLazyListCartQuery();
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const activePOOrder = useAppSelector(getActivePoOrderFiles);
@@ -100,13 +98,20 @@ export const OrdersCart: React.FC = () => {
 
   const getCustomerId = () => {
     let customerId = null;
-    if ((loggedInUserType === 'cfa' || loggedInUserType === 'sales')  && selectedCustomer?.id) {
+    if (
+      (loggedInUserType === 'cfa' || loggedInUserType === 'sales') &&
+      selectedCustomer?.id
+    ) {
       customerId = selectedCustomer?.id;
     } else if (loggedInUserType !== 'cfa' && selectedPrincipal.inviteId) {
       customerId = selectedPrincipal?.inviteId;
     }
     return customerId;
   };
+
+  const customerId = location.pathname?.includes('thread')
+  ? selectedChannel?.customerId
+  : getCustomerId();
 
   const createFetchBody = (customerId: string) => ({
     customerId,
@@ -115,7 +120,6 @@ export const OrdersCart: React.FC = () => {
   });
 
   const getCartList = () => {
-    const customerId = getCustomerId();
     if (!isNull(customerId)) {
       fetch({
         workspaceId:
