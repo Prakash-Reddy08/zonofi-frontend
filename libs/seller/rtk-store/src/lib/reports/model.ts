@@ -147,6 +147,7 @@ export interface CustomersByOrderValueRequest {
     state?: [];
     district?: [];
     pinCode?: [];
+    salesTeamMemberId?: [];
   };
   orderBy?: {
     column: string;
@@ -924,7 +925,7 @@ export interface salesTeamCheckinReportRequest {
   filters: {
     customerIds?: string[];
     teamMemberIds?: string[];
-  }[];
+  };
 }
 
 export interface PaymentsReportRequest {
