@@ -10,6 +10,7 @@ import {
   getVisitedCustomers,
   IssueStatus as IssueStatusEnum,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { camelCase, startCase } from 'lodash';
 import React from 'react';
@@ -48,13 +49,18 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
     customerId,
     optedOut = false,
   } = useGetCurrentChannelData();
+
+  const isSales = useGetLoggedInUserType() === 'sales';
+  const isShowCheckinToolTip =
+    isSales && type === ChannelTypeEnum.CUSTOMERTHREAD;
+
   const {
     ref: checkinRef,
     onLayout: onCheckInLayout,
     onClose: onToolTipClose,
     showToolTip,
     tooltipPosition,
-  } = useTooltip();
+  } = useTooltip(isShowCheckinToolTip);
   const title = isIssueThread ? issueThreadData?.channelName : channelName;
 
   const visitedCustomers = useAppSelector(getVisitedCustomers);

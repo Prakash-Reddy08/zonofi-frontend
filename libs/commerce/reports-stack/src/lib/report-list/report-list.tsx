@@ -9,6 +9,7 @@ import {
   Theme,
   colors,
   PRINCIPAL_COMMERCE_APP_ROUTES,
+  ALL_ROUTES,
 } from '@zonofi/shared';
 import {
   ColumnConfig,
@@ -180,15 +181,58 @@ export const ReportList: React.FC<ReportListProps> = ({
             textWithHyperLink={true}
             color={colors.vividSkyBlue.color}
             onClickAction={() => {
-              fetchTeamMember && fetchTeamMember(item?.salesTeamMemberId ?? '');
-              setOpenTeamDetailsDrawer && setOpenTeamDetailsDrawer(true);
+              navigate(
+                `${ALL_ROUTES.SALES_TEAM_SCREEN.path}?id=${item.salesTeamMemberId}`
+              );
+              // fetchTeamMember && fetchTeamMember(item?.salesTeamMemberId ?? '');
+              // setOpenTeamDetailsDrawer && setOpenTeamDetailsDrawer(true);
             }}
           />
         ) : (
           item?.salesPersonsName ?? '-'
         ),
-      customers: item?.customers ?? '-',
-      checkIns: item?.checkins ?? '-',
+      customers:
+        reportType === ReportType.SALES_LEADERBOARD_REPORT ? (
+          <TexWithTruncate
+            textWithHyperLink={true}
+            onClickAction={() => {
+              navigate(
+                `${PRINCIPAL_COMMERCE_APP_ROUTES?.CUSTOMER_PERFORMACE_REPORTS}?salesTeamMemberId=${item?.salesTeamMemberId}`
+              );
+              dispatch(
+                updateAppliedFiltersByScreenAndValue({
+                  screen: SiftScreenEnum?.CUSTOMER_PERFORMANCE_REPORTS,
+                  value: { salesTeamMemberId: [item?.salesTeamMemberId] },
+                })
+              );
+            }}
+            title={item?.customers ?? '0'}
+            truncateValue={20}
+          />
+        ) : (
+          item?.totalInvoices ?? '-'
+        ),
+      checkIns:
+        reportType === ReportType.SALES_LEADERBOARD_REPORT ? (
+          <TexWithTruncate
+            textWithHyperLink={true}
+            onClickAction={() => {
+              navigate(
+                `${PRINCIPAL_COMMERCE_APP_ROUTES?.SALES_TEAM_CHECKIN_REPORTS}?teamMemberIds=${item?.salesTeamMemberId}`
+              );
+              dispatch(
+                updateAppliedFiltersByScreenAndValue({
+                  screen: SiftScreenEnum?.SALES_TEAM_CHECKINS_REPORT,
+                  value: { teamMemberIds: [item?.salesTeamMemberId] },
+                })
+              );
+            }}
+            title={item?.checkins ?? '0'}
+            truncateValue={20}
+          />
+        ) : (
+          item?.checkins ?? '-'
+        ),
       numberOfOrders: item?.noOfOrders ?? '-',
       totalSKU: item?.totalSku ?? '-',
       orderValue:
@@ -280,7 +324,27 @@ export const ReportList: React.FC<ReportListProps> = ({
         ) : (
           item?.totalOrders ?? item?.noOfOrders ?? '-'
         ),
-      noOfInvoices: item?.totalInvoices ?? '-',
+      noOfInvoices:
+        reportType === ReportType.CUSTOMER_PERFORMANCE_REPORT ? (
+          <TexWithTruncate
+            textWithHyperLink={true}
+            onClickAction={() => {
+              navigate(
+                `${PRINCIPAL_COMMERCE_APP_ROUTES?.INVOICE_REPORTS}?customerId=${item?.customerId}`
+              );
+              dispatch(
+                updateAppliedFiltersByScreenAndValue({
+                  screen: SiftScreenEnum?.INVOICE_REPORTS,
+                  value: { customerId: [item?.customerId] },
+                })
+              );
+            }}
+            title={item?.totalInvoices ?? '0'}
+            truncateValue={20}
+          />
+        ) : (
+          item?.totalInvoices ?? '-'
+        ),
       invoicesValue: item?.totalInvoicesValue
         ? typeof item?.totalInvoicesValue === 'string'
           ? getFormattedAmount(Number(item?.totalInvoicesValue ?? 0) / 100)
@@ -394,13 +458,13 @@ export const ReportList: React.FC<ReportListProps> = ({
       paymentMode: item?.paymentMode ?? '-',
       transactionType: item?.transactionType ?? '-',
       transactionValue:
-        typeof item?.transactionValue === 'string'
-          ? getFormattedAmount(
-              (!isNaN(Number(item?.transactionValue))
-                ? Number(item?.transactionValue)
-                : 0) / 100
-            )
-          : item?.transactionValue ?? '-',
+      typeof item?.transactionValue === 'string' || typeof item?.transactionValue === 'number'
+        ? getFormattedAmount(
+            (!isNaN(Number(item?.transactionValue))
+              ? Number(item?.transactionValue)
+              : 0) / 100
+          )
+        : item?.transactionValue ?? '-',    
       paymentStatus:
         typeof item?.status === 'string' ? (
           <PaymentStatusTags paymentStatus={item?.status} />

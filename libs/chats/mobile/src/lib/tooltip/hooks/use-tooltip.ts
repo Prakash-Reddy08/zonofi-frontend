@@ -3,7 +3,7 @@ import React, { useLayoutEffect } from 'react';
 import { View } from 'react-native';
 import { ACTUAL_WIDTH } from '../../styles';
 
-export const useTooltip = () => {
+export const useTooltip = (isShowToolTip = true) => {
   const ref = React.useRef<View>(null);
   const [showToolTip, setShowToolTip] = React.useState(false);
   const [tooltipPosition, setToolTipPosition] = React.useState<{
@@ -20,11 +20,11 @@ export const useTooltip = () => {
 
   useFocusEffect(
     React.useCallback(() => {
-      setShowToolTip(true);
+      setShowToolTip(isShowToolTip);
       setTimeout(() => {
         setShowToolTip(false);
       }, 3000);
-    }, [])
+    }, [isShowToolTip])
   );
 
   useLayoutEffect(() => {

@@ -37,6 +37,7 @@ import {
   useUpdateActiveOrderItemMutation,
   EditLineData,
 } from '@zonofi/seller-rtk-store';
+import { useGetCurrentChannelData } from '@zonofi/chats-common';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
@@ -94,10 +95,12 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   const [isEdit, setIsEdit] = useState(false);
   const [openWarningModal, setOpenWarningModal] = useState(false);
   const [loader, setLoader] = useState(false);
+  const selectedChannel = useGetCurrentChannelData();
   const warningMessage = useMemo(
     () => <Text>Are you sure you want to delete this product?</Text>,
     []
   );
+
   const [moqError, setMoqError] = useState(false);
 
   const inputRef = useRef(null) as any;
@@ -210,7 +213,10 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           isDispatchPOFile,
           body: {
             customerId:
-              selectedPrincipal?.inviteId || selectedCustomer?.id || customerId,
+              selectedPrincipal?.inviteId ||
+              selectedCustomer?.id ||
+              selectedChannel?.customerId ||
+              customerId,
             sellerWorkspaceId: selectedPrincipal?.sellerId,
             poFileId: selectedOrder.poFileId,
             source: product.importSource,
@@ -236,7 +242,10 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       deleteLine({
         sellerWorkspaceId: selectedPrincipal?.sellerId,
         customerId:
-          selectedPrincipal?.inviteId || selectedCustomer?.id || customerId,
+          selectedPrincipal?.inviteId ||
+          selectedCustomer?.id ||
+          selectedChannel?.customerId ||
+          customerId,
         importSource: product.importSource,
         poFileId: selectedOrder.poFileId,
         lines: [

@@ -26,6 +26,7 @@ import {
   ErrorVariants,
   getPaginationKey,
   mapDataToInputItems,
+  Location,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
@@ -40,8 +41,9 @@ import {
   taxOptions,
   uomOptions,
   qtyMultiplierOptions,
+  TableSkeleton,
 } from '@zonofi/shared';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { useNavigate } from 'react-router-dom';
@@ -128,7 +130,7 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
           divisionCFACodes = item?.cfa?.map((i: any, index: number) => {
             let cfaMoq = null;
             if (isArray(item?.minOrderQuantity)) {
-              cfaMoq = item?.minOrderQuantity?.[index];
+              cfaMoq = item?.minOrderQuantity?.[index] || 1;
             } else {
               cfaMoq = item?.minOrderQuantity;
             }
@@ -479,23 +481,40 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
               reformedItem?.expiryPeriod?.toLowerCase()?.trim() ===
               i?.label?.split(' ')?.[0]?.trim()?.toLowerCase()
           )[0];
-      const cfas = isArray(reformedItem?.cfa)
-        ? cfaSearchAPIResponse?.currentData?.cfas?.filter((cfa) => {
-            return reformedItem?.cfa
-              ?.map(
-                (i: any) =>
-                  i?.cfaCode?.toLowerCase() ||
-                  i?.fulfillmentLocationCode?.toLowerCase()
-              )
-              ?.includes(cfa?.fulfillmentLocationCode?.toLowerCase());
-          })
-        : cfaSearchAPIResponse?.currentData?.cfas?.filter((cfa) => {
-            return reformedItem?.cfa
-              ?.toLowerCase()
-              ?.replaceAll('"', '')
-              ?.split(',')
-              ?.includes(cfa?.fulfillmentLocationCode?.toLowerCase());
-          });
+
+      let cfas: Location[] = [];
+      const cfaArray = reformedItem?.cfa?.split(',');
+
+      cfaArray?.forEach((cfa: any) => {
+        console.log('myval: ', cfa);
+        cfaSearchAPIResponse?.currentData?.cfas?.find((i) => {
+          if (
+            i?.fulfillmentLocationCode?.toLowerCase() ===
+            cfa?.replace(/\s+/g, ' ').trim()?.toLowerCase()
+          ) {
+            cfas?.push(i);
+          }
+        });
+      });
+
+      // const cfas = isArray(reformedItem?.cfa)
+      //   ? cfaSearchAPIResponse?.currentData?.cfas?.filter((cfa) => {
+      //       return reformedItem?.cfa
+      //         ?.map(
+      //           (i: any) =>
+      //             i?.cfaCode?.toLowerCase() ||
+      //             i?.fulfillmentLocationCode?.toLowerCase()
+      //         )
+      //         ?.includes(cfa?.fulfillmentLocationCode?.toLowerCase());
+      //     })
+      //   : cfaSearchAPIResponse?.currentData?.cfas?.filter((cfa) => {
+      //       return reformedItem?.cfa
+      //         ?.toLowerCase()
+      //         ?.replaceAll('"', '')
+      //         ?.split(',')
+      //         ?.includes(cfa?.fulfillmentLocationCode?.toLowerCase());
+      //     });
+
       const mfdDate = reformedItem?.manufacturingDate?.includes('-')
         ? dayjs(
             reformedItem?.manufacturingDate,
@@ -800,6 +819,25 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
     setEndRecord(newPageSize);
     setPageSize(newPageSize);
   };
+
+  const isLoading = useMemo(() => {
+    return (
+      divisionsAPIResponse?.isFetching ||
+      divisionsAPIResponse?.isLoading ||
+      listHeadDivisionAPIResponse?.isFetching ||
+      listHeadDivisionAPIResponse?.isLoading ||
+      cfaSearchAPIResponse?.isFetching ||
+      cfaSearchAPIResponse?.isLoading
+    );
+  }, [divisionsAPIResponse, listHeadDivisionAPIResponse, cfaSearchAPIResponse]);
+
+  if (isLoading) {
+    return (
+      <div style={{ backgroundColor: '#fff', display: 'flex', flex: 1 }}>
+        <TableSkeleton columnCount={5} />
+      </div>
+    );
+  }
 
   return (
     <>
