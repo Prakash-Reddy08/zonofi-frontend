@@ -19,24 +19,11 @@
   cursor: pointer;
   flex: 1;
 
-  &__left {
-    display: var(--header__display);
-    flex-direction: var(--header__flexDirection);
-    align-items: var(--header__alignItems);
-    flex: 1;
-
-    &__text {
-      color: var(--chat--light__color--1);
-      font-size: 18px;
-      font-weight: 900;
-    }
-
-    &__about {
-      color: var(--chat--light__color--2);
-      font-size: 12px;
-      font-weight: 400;
-      margin-top: 0px;
-    }
+  .channel-name {
+    display: flex;
+    align-items: center;
+    flex-direction: row;
+    gap: 4px;
   }
 
   &__right {

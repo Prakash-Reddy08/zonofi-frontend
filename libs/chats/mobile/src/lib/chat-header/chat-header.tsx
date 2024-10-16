@@ -13,12 +13,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { camelCase, startCase } from 'lodash';
 import React from 'react';
-import {
-  StatusBar,
-  StyleSheet,
-  TouchableOpacity,
-  View
-} from 'react-native';
+import { StatusBar, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { ACTUAL_WIDTH, conversationStyles } from '../styles';
 import { Text } from '../text';
 import { CheckinTooltipContent, Tooltip, useTooltip } from '../tooltip';
@@ -45,8 +40,14 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
   isIssueThread = false,
   issueThreadData,
 }) => {
-  const { channelName, channelMembersCount, locked, type, customerId } =
-    useGetCurrentChannelData();
+  const {
+    channelName,
+    channelMembersCount,
+    locked,
+    type,
+    customerId,
+    optedOut = false,
+  } = useGetCurrentChannelData();
   const {
     ref: checkinRef,
     onLayout: onCheckInLayout,
@@ -74,18 +75,21 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
             <ChatSVGS.BackIcon />
           </TouchableOpacity>
           <View>
-            <Text
-              style={[
-                chatStyles.fontSemiBold16Primary,
-                styles.title,
-                !!rightSection?.length && {
-                  maxWidth: ACTUAL_WIDTH * 0.4,
-                },
-              ]}
-            >
-              {titleTruncate(startCase(camelCase(title)), 30)}
+            <View style={[conversationStyles.flexRowAlCenter, styles.titleGap]}>
+              <Text
+                style={[
+                  chatStyles.fontSemiBold16Primary,
+                  styles.title,
+                  !!rightSection?.length && {
+                    maxWidth: ACTUAL_WIDTH * 0.4,
+                  },
+                ]}
+              >
+                {titleTruncate(startCase(camelCase(title)), 30)}
+              </Text>
+              {optedOut && <ChatSVGS.Unsubscribe color="#DD360C" />}
               {!isIssueThread && locked && <ChatSVGS.Lock />}
-            </Text>
+            </View>
             {!isIssueThread && channelMembersCount && (
               <Text style={[chatStyles.fontRegular12Secondary]}>
                 {channelMembersCount}
@@ -143,7 +147,10 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
         left={tooltipPosition.left / 2}
         containerstyle={styles.tooltipContainer}
       >
-        <CheckinTooltipContent position={tooltipPosition} onPress={onToolTipClose} />
+        <CheckinTooltipContent
+          position={tooltipPosition}
+          onPress={onToolTipClose}
+        />
       </Tooltip>
     </>
   );
@@ -166,6 +173,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   title: { maxWidth: ACTUAL_WIDTH * 0.5 },
+  titleGap: { gap: 2 },
   tooltipContainer: {
     backgroundColor: '#589981',
     borderRadius: 8,
