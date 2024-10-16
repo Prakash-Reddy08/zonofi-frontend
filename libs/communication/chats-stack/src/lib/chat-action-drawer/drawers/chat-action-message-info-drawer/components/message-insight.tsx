@@ -24,21 +24,9 @@ export const MessageInsight: React.FC<MessageInsightProps> = ({
 
   let states = [
     {
-      id: 'EX_MESSAGE_SENT',
-      icon: COMMS_SVGS.MessageInfoSent,
-      title: 'Sent',
-      count: 0,
-    },
-    // {
-    //   id: '',
-    //   icon: COMMS_SVGS.MessageInfoNotSent,
-    //   title: 'Not Sent',
-    //   count: 200,
-    // },
-    {
-      id: 'EX_MESSAGE_DELIVERED',
-      icon: COMMS_SVGS.MessageInfoDelivered,
-      title: 'Delivered',
+      id: 'EX_MESSAGE_SEEN',
+      icon: COMMS_SVGS.MessageInfoSeen,
+      title: 'Seen',
       count: 0,
     },
     // {
@@ -48,9 +36,22 @@ export const MessageInsight: React.FC<MessageInsightProps> = ({
     //   count: 400,
     // },
     {
-      id: 'EX_MESSAGE_SEEN',
-      icon: COMMS_SVGS.MessageInfoSeen,
-      title: 'Seen',
+      id: 'EX_MESSAGE_DELIVERED',
+      icon: COMMS_SVGS.MessageInfoDelivered,
+      title: 'Delivered',
+      count: 0,
+    },
+
+    // {
+    //   id: '',
+    //   icon: COMMS_SVGS.MessageInfoNotSent,
+    //   title: 'Not Sent',
+    //   count: 200,
+    // },
+    {
+      id: 'EX_MESSAGE_SENT',
+      icon: COMMS_SVGS.MessageInfoSent,
+      title: 'Sent',
       count: 0,
     },
   ];
@@ -67,14 +68,14 @@ export const MessageInsight: React.FC<MessageInsightProps> = ({
 
   return (
     <div className="chat-action-message-info-insight">
-      <div>
+      {/* <div>
         <span
           className="comms-font-size-regular chat-action-message-info-insight-title"
           style={theme.fontConfig.semiBold}
         >
           {channel?.teamMembers?.length} MEMBERS
         </span>
-      </div>
+      </div> */}
       <div
         className="chat-action-message-info-insight-container"
         style={theme.fontConfig.regular}

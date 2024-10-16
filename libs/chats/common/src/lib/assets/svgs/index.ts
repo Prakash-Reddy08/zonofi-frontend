@@ -86,6 +86,7 @@ import UnsubscribeNative from './unsubscribe-msg.svg';
 
 import { ReactComponent as InfoGreyWeb } from './info-grey.svg';
 import InfoGrey from './info-grey.svg';
+import WarningRed from './warning.svg';
 
 export const ChatSVGS = {
   MarketInfoIcon,
@@ -144,4 +145,5 @@ export const ChatSVGS = {
   MsgFailed,
   Unsubscribe: isWeb() ? UnsubscribeWeb : UnsubscribeNative,
   MessageInfo: isWeb() ? InfoGreyWeb : InfoGrey,
+  WarningRed,
 };

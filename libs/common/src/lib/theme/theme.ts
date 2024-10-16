@@ -38,6 +38,7 @@ const themeConfig: ThemeConfig = {
         background: {
           sender: colors.cerulean,
           receiver: colors.white,
+          failure: colors.msgFailure,
         },
       },
       reply: {
