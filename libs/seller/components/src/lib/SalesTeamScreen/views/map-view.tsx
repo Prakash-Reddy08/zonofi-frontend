@@ -12,7 +12,7 @@ interface MapViewProps {
   mapData: UseGoogleMapState;
 }
 
-const MapView = (props: MapViewProps) => {
+export const MapView = (props: MapViewProps) => {
   const { activityData, mapData } = props;
   const { latLngData, modifyLocation } = activityData;
   const [activeMarker, setActiveMarker] = useState<number | null>(null);
@@ -83,3 +83,4 @@ const MapView = (props: MapViewProps) => {
 };
 
 export default React.memo(MapView);
+
