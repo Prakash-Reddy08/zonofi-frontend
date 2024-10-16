@@ -96,21 +96,7 @@ export const FeedsListItem: React.FC<FeedsListItem> = ({
         </View>
 
         <View style={[globalStyles.flexRowJcSpaceBetn]}>
-          <Text
-            style={[
-              globalStyles.ttHovesRegular12,
-              {
-                color: colors['lightTheme'].textSecondary,
-                maxWidth: ACTUAL_WIDTH * 0.74,
-              },
-            ]}
-          >
-            <FeedsItemContent
-              userName={item?.userName}
-              addInfo={item?.addInfo}
-              entityType={item?.entity}
-            />
-          </Text>
+          <FeedsItemContent userName={item?.userName} addInfo={item?.addInfo} />
           {!item.isRead && (
             <Icon
               name="dot-single"
