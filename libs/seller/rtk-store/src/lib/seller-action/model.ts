@@ -3,13 +3,13 @@ export interface ParsedPaymentDetails {
   amountPaid: string;
   currencyCode: string;
   paymentMode: string;
-  paymentType: string;
+  paymentType?: string;
   instrumentNumber?: string;
   bankReference?: string;
   paymentProvider?: string;
   narration?: string;
   upiId?: string;
-  paymentRefCode?: string;
+  paymentRefCode: string;
   instrumentDate?: string;
   bankName?: string;
   bankAccountNumber?: string;
