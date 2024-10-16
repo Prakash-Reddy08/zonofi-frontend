@@ -21,14 +21,19 @@ import {
 import React, { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import { displayDateTime, titleTruncate } from '@zonofi/common';
-import { Text } from '../common';
+import { ListShimmerLoader, Text } from '../common';
 import { useGetChannelDetails } from '@zonofi/chats-common';
+import { ThreadItemLoader } from '../loaders';
 
 interface ThreadItemProps {
   data: ChannelDetails;
+  isLoading?: boolean;
 }
 
-const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
+const ThreadItemView: React.FC<ThreadItemProps> = ({
+  data,
+  isLoading = false,
+}) => {
   const navigation = useNavigation();
 
   const [isloading, setIsloading] = useState(false);
@@ -95,7 +100,9 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
     getChannelDetails(data.id);
   }, [data.id]);
 
-  return (
+  return isLoading ? (
+    <ThreadItemLoader />
+  ) : (
     <Pressable
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,

@@ -14,6 +14,8 @@ interface Params {
 export const useApplyThreadsFilter = ({ selectedThread }: Params) => {
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const [customerThreadIds, setCustomerThreads] = React.useState<string[]>([]);
+  const [issueThreadIds, setIssueThreadIds] = React.useState<string[]>([]);
   const [post, response] = useApplyThreadsFilterMutation();
 
   React.useEffect(() => {
@@ -101,8 +103,21 @@ export const useApplyThreadsFilter = ({ selectedThread }: Params) => {
     }
   }, [appliedFilters]);
 
+  React.useEffect(() => {
+    if (response.originalArgs?.body.channelType === 'C') {
+      setCustomerThreads(response.data?.map((item) => item.id) || []);
+    }
+    if (
+      response.originalArgs?.body.channelType === ChannelTypeEnum.ISSUETHREAD
+    ) {
+      setIssueThreadIds(response.data?.map((item) => item.id) || []);
+    }
+  }, [response]);
+
   return {
     data: response.data || [],
     isLoading: response.isLoading,
+    issueThreadIds,
+    customerThreadIds,
   };
 };

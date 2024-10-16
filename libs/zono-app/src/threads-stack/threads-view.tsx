@@ -52,22 +52,23 @@ export const ThreadsView: React.FC<ThreadsViewProps> = ({
   const loggedInUser = useGetLoggedInUserType();
   const isDistributor = loggedInUser === InviteUserType.DISTRIBUTOR;
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
-  const { data, isLoading } = useApplyThreadsFilter({
-    selectedThread:
-      selectedTab === ThreadsTab.CUSTOMER
-        ? 'C'
-        : selectedTab === ThreadsTab.ISSUE
-        ? ChannelTypeEnum.ISSUETHREAD
-        : ChannelTypeEnum.GROUPTHREAD,
-  });
+  const { customerThreadIds, issueThreadIds, isLoading } =
+    useApplyThreadsFilter({
+      selectedThread:
+        selectedTab === ThreadsTab.CUSTOMER
+          ? 'C'
+          : selectedTab === ThreadsTab.ISSUE
+          ? ChannelTypeEnum.ISSUETHREAD
+          : ChannelTypeEnum.GROUPTHREAD,
+    });
   const customerThreads = Object.values(useAppSelector(getCustomerThreads))
     ?.map((thread) => ({
       ...thread,
       unreadCount: unReadMessagesCount?.[thread.id]?.count || 0,
     }))
     .filter((item) =>
-      selectedTab === ThreadsTab.CUSTOMER && data.length
-        ? data.find((filterData) => filterData.id === item.id)
+      selectedTab === ThreadsTab.CUSTOMER && customerThreadIds.length
+        ? customerThreadIds.find((id) => id === item.id)
         : true
     );
 
@@ -77,24 +78,20 @@ export const ThreadsView: React.FC<ThreadsViewProps> = ({
       unreadCount: unReadMessagesCount?.[thread.id]?.count || 0,
     }))
     .filter((item) =>
-      selectedTab === ThreadsTab.ISSUE && data.length
-        ? data.find((filterData) => filterData.id === item.id)
+      selectedTab === ThreadsTab.ISSUE && issueThreadIds.length
+        ? issueThreadIds.find((id) => id === item.id)
         : true
     );
   const issueThreads = allIssueThreads.filter(
     (thread) =>
       thread.issueStatus !== IssueStatus.CLOSED || thread.unreadCount > 0
   );
-  const groupThreads = Object.values(useAppSelector(getGroupThreads))
-    ?.map((thread) => ({
+  const groupThreads = Object.values(useAppSelector(getGroupThreads))?.map(
+    (thread) => ({
       ...thread,
       unreadCount: unReadMessagesCount?.[thread.id]?.count || 0,
-    }))
-    .filter((item) =>
-      selectedTab === ThreadsTab.GROUP && data.length
-        ? data.find((filterData) => filterData.id === item.id)
-        : true
-    );
+    })
+  );
 
   const appliedFilters = useAppSelector(getAppliedFilters);
 
@@ -342,6 +339,7 @@ export const ThreadsView: React.FC<ThreadsViewProps> = ({
             type={type as ChannelTypeEnum}
             closedIssueThreadsCount={closedIssueThreadsCount}
             onNavigateClosedThreads={onNavigateClosedThreads}
+            isLoading={isLoading}
           />
         ))}
       </PagerView>

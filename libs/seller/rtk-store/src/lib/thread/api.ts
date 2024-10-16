@@ -27,7 +27,7 @@ import { isWeb } from '@zonofi/common';
 import {
   addListInputItems,
   ListInputItemOptions,
-  mapDataToInputItems,
+  mapDataToInputItemsFromAppliedFilter,
 } from '../filter';
 
 export const threadApi = Api.injectEndpoints({
@@ -201,28 +201,28 @@ export const threadApi = Api.injectEndpoints({
         queryFulfilled
           .then((response) => {
             const { data } = response;
-            const customerInputItems = mapDataToInputItems(
+            const customerInputItems = mapDataToInputItemsFromAppliedFilter(
               data?.customers || [],
               'inviteId',
               'name',
               ListInputItemOptions.customers
             )?.filter((x: any) => x.value);
 
-            const cfasInputItems = mapDataToInputItems(
+            const cfasInputItems = mapDataToInputItemsFromAppliedFilter(
               data?.cfas || [],
               'id',
               'cfaCode',
               ListInputItemOptions.cfa
             )?.filter((x: any) => x.value);
 
-            const memberInputItems = mapDataToInputItems(
+            const memberInputItems = mapDataToInputItemsFromAppliedFilter(
               data?.members || [],
               'inviteId',
               'employeeName',
               ListInputItemOptions.threadTeamMembers
             )?.filter((x: any) => x.value);
 
-            const divisionInputItems = mapDataToInputItems(
+            const divisionInputItems = mapDataToInputItemsFromAppliedFilter(
               data?.divisions || [],
               'id',
               'code',
@@ -244,7 +244,7 @@ export const threadApi = Api.injectEndpoints({
                       };
                     });
                   }) || [];
-              const customerStatusInputItems = mapDataToInputItems(
+              const customerStatusInputItems = mapDataToInputItemsFromAppliedFilter(
                 statusArray,
                 'id',
                 'value',
@@ -263,7 +263,7 @@ export const threadApi = Api.injectEndpoints({
                 data?.issueStatus?.map((id) => {
                   return { id, value: id };
                 }) || [];
-              const issueStatusInputItems = mapDataToInputItems(
+              const issueStatusInputItems = mapDataToInputItemsFromAppliedFilter(
                 issueStatusMap,
                 'id',
                 'value',
@@ -273,7 +273,7 @@ export const threadApi = Api.injectEndpoints({
               const transactionStatusMap = data?.transactionType?.map((id) => {
                 return { id, value: id };
               });
-              const transactionStatusInputItems = mapDataToInputItems(
+              const transactionStatusInputItems = mapDataToInputItemsFromAppliedFilter(
                 transactionStatusMap,
                 'id',
                 'value',
