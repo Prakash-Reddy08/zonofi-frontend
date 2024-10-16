@@ -16,6 +16,8 @@ export const downloadOrder = async ({
 }) => {
   const accessToken = getToken(store.getState());
   const baseUrl = getConfigValue('API_ENDPOINT');
+  const textCondition=type==="bill"?'Receipt':'Details'
+  const updateFileName=`${fileName}-${textCondition}`
 
   fetch(
     `${baseUrl}order/download/${workspaceId}?orderId=${orderId}&downloadContentType=PDF&customerId=${customerId}&type=${type}`,
@@ -35,7 +37,7 @@ export const downloadOrder = async ({
     })
     .then((arrayBuffer) => {
       const blob = new Blob([arrayBuffer], { type: 'application/pdf' });
-      const filename = `${fileName}.pdf`;
+      const filename = `${updateFileName}.pdf`;
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
