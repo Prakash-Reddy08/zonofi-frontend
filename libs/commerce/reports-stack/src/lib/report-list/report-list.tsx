@@ -10,6 +10,7 @@ import {
   colors,
   PRINCIPAL_COMMERCE_APP_ROUTES,
   ALL_ROUTES,
+  DrillDownText,
 } from '@zonofi/shared';
 import {
   ColumnConfig,
@@ -182,8 +183,9 @@ export const ReportList: React.FC<ReportListProps> = ({
             color={colors.vividSkyBlue.color}
             onClickAction={() => {
               navigate(
-                `${ALL_ROUTES.SALES_TEAM_SCREEN.path}?id=${item.salesTeamMemberId}`
+                `${PRINCIPAL_COMMERCE_APP_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS}?id=${item.salesTeamMemberId}&name=${item.salesPersonsName}`
               );
+
               // fetchTeamMember && fetchTeamMember(item?.salesTeamMemberId ?? '');
               // setOpenTeamDetailsDrawer && setOpenTeamDetailsDrawer(true);
             }}
@@ -350,7 +352,30 @@ export const ReportList: React.FC<ReportListProps> = ({
           ? getFormattedAmount(Number(item?.totalInvoicesValue ?? 0) / 100)
           : item?.totalInvoicesValue
         : '-',
-      totalPendingInvoices: item?.totalPendingInvoices ?? '-',
+      totalPendingInvoices:
+        reportType === ReportType.CUSTOMER_PERFORMANCE_REPORT ? (
+          <TexWithTruncate
+            textWithHyperLink={true}
+            onClickAction={() => {
+              navigate(
+                `${PRINCIPAL_COMMERCE_APP_ROUTES?.INVOICE_REPORTS}?customerId=${item?.customerId}&invoiceStatus=P`
+              );
+              dispatch(
+                updateAppliedFiltersByScreenAndValue({
+                  screen: SiftScreenEnum?.INVOICE_REPORTS,
+                  value: {
+                    customerId: [item?.customerId],
+                    invoiceStatus: ['P'],
+                  },
+                })
+              );
+            }}
+            title={item?.totalPendingInvoices ?? '0'}
+            truncateValue={20}
+          />
+        ) : (
+          item?.totalPendingInvoices ?? '-'
+        ),
       pendingInvoicesValue:
         typeof item?.totalPendingInvoicesValue === 'string'
           ? getFormattedAmount(

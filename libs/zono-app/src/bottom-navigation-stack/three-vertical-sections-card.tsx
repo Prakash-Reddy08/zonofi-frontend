@@ -1,10 +1,7 @@
 import React from 'react';
 import { Pressable, StyleProp, ViewStyle } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { Divider } from 'react-native-paper';
 import _ from 'lodash';
-import UltimateConfig from 'react-native-ultimate-config';
-import { AppName } from '../types';
 
 interface ThreeVerticalSectionsCardProps {
   firstSection: React.ReactNode;

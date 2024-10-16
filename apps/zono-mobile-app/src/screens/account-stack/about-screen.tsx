@@ -1,5 +1,4 @@
 import {
-  AppName,
   PoweredBy,
   SVGS,
   Strings,
@@ -9,11 +8,10 @@ import {
 } from '@zonofi/zono-app';
 import { Linking, SafeAreaView, TouchableOpacity, View } from 'react-native';
 import { AccountStackNavProps } from '../../navigation';
-import UltimateConfig from 'react-native-ultimate-config';
 
-export const AboutScreen: React.FC<AccountStackNavProps<'AboutScreen'>> = ({
-  navigation,
-}) => {
+export const AboutScreen: React.FC<
+  AccountStackNavProps<'AboutScreen'>
+> = () => {
   const legalOptions = [
     {
       text: Strings.TERMS_AND_CONDITIONS,

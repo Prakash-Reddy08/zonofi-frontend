@@ -14,8 +14,7 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
-import UltimateConfig from 'react-native-ultimate-config';
-import { AppName, useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
+import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 import { RESULTS, requestNotifications } from 'react-native-permissions';
 
 const IMAGE_HEIGHT = ACTUAL_HEIGHT * 0.2;
