@@ -163,4 +163,18 @@
       }
     }
   }
+
+  .message-failure {
+    gap: 5px;
+    padding: 0px 12px;
+    padding-bottom: 8px;
+  }
+
+  .message-failure-icon {
+    width: 12px;
+  }
+
+  .message-failure-text {
+    color: #bd2d09;
+  }
 }

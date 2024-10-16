@@ -41,6 +41,7 @@ const MessageTemplateView = forwardRef(
       actionButton,
       isTextMessage,
       connectedThread,
+      failedToSend,
     } = useGetMessageData(envelope);
 
     const renderedComponents = useRenderComponent(
@@ -56,7 +57,9 @@ const MessageTemplateView = forwardRef(
         }`}
         style={{
           ...(customStyles || {}),
-          background: msgTheme.background[variant],
+          background: failedToSend
+            ? msgTheme.background.failure
+            : msgTheme.background[variant],
         }}
       >
         {variant === 'receiver' && (
@@ -111,6 +114,17 @@ const MessageTemplateView = forwardRef(
               style={{ transform: 'translateY(1px)' }}
               size={14}
             />
+          </div>
+        )}
+        {variant === 'sender' && failedToSend && (
+          <div className="chat-flexRowAlCenter message-failure">
+            <img src={ChatSVGS.WarningRed} className="message-failure-icon" />
+            <span
+              className="comms-font-size-small message-failure-text"
+              style={theme.fontConfig.regular}
+            >
+              Failed to send
+            </span>
           </div>
         )}
         <span
