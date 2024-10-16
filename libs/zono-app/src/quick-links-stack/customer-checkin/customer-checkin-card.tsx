@@ -34,6 +34,7 @@ const RightSection: React.FC<CustomerCheckinCardProps> = ({ item }) => {
     <View style={styles.rightcontainer}>
       <MemberInfo
         name={item?.teamMemberDetails?.employeeName || item?.employeeName || ''}
+        roleType={item?.teamMemberDetails?.userRole}
       />
       {sortedActivites?.map((activity, index) => {
         const activityInfo = getActivityInfo(activity.type);
