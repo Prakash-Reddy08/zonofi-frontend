@@ -1,17 +1,17 @@
 export function extractIdsFromUrl(url: string) {
-  let queryString = url.split('?')[1];
+  const queryString = url.split('?')[1];
   if (!queryString) {
     return null;
   }
 
-  let queryParams = {};
+  const queryParams: Record<string, string> = {};
   queryString.split('&').forEach((param) => {
-    let [key, value] = param.split('=');
+    const [key, value] = param.split('=');
     queryParams[key] = decodeURIComponent(value);
   });
 
-  let channelId = queryParams['channelId'];
-  let principalWorkspaceId = queryParams['principalWorkspaceId'];
+  const channelId = queryParams['channelId'];
+  const principalWorkspaceId = queryParams['principalWorkspaceId'];
 
   return {
     channelId: channelId,

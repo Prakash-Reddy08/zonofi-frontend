@@ -7,12 +7,10 @@ import {
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
-  AppName,
   AsyncStorageKeys,
   InviteUserType,
   LOTTIE,
   PoweredBy,
-  SVGS,
   ZONOAPPROUTES,
   colors,
   getDataFromAsyncStorage,
@@ -25,7 +23,6 @@ import LinearGradient from 'react-native-linear-gradient';
 import { ProgressBar } from 'react-native-paper';
 import { RootStackNavProps } from '../navigation';
 import { checkNotifications, RESULTS } from 'react-native-permissions';
-import UltimateConfig from 'react-native-ultimate-config';
 import { useFocusEffect } from '@react-navigation/native';
 
 export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
@@ -132,15 +129,7 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
           globalStyles.width100,
           globalStyles.height100,
         ]}
-      >
-        {UltimateConfig.APP === AppName.PHARMCONNECT && (
-          <SVGS.ConnectedDots
-            width={ACTUAL_WIDTH}
-            height={ACTUAL_HEIGHT}
-            viewBox={`0 0 ${ACTUAL_WIDTH} ${ACTUAL_HEIGHT}`}
-          />
-        )}
-      </View>
+      ></View>
       <View style={[globalStyles.flex50Percent]} />
 
       <View style={[globalStyles.flex1]}>
@@ -161,12 +150,7 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
             globalStyles.alignSelfCenter,
           ]}
         />
-        <View
-          style={[
-            globalStyles.mH24,
-            UltimateConfig.APP === AppName.ZONO_DIGITAL && globalStyles.mT40,
-          ]}
-        >
+        <View style={[globalStyles.mH24, globalStyles.mT40]}>
           <ProgressBar
             progress={0.5}
             indeterminate
