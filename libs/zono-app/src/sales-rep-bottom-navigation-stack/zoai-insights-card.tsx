@@ -67,7 +67,7 @@ export const ZoAiInsightsCard: React.FC<ZoAiInsightsCardProps> = ({
     [zoAiReportResponse]
   );
 
-  if (!zoAiReportResponse.isLoading) {
+  if (zoAiReportResponse.isLoading) {
     return <ZoAiInsightsSkeletonCard />;
   }
 
