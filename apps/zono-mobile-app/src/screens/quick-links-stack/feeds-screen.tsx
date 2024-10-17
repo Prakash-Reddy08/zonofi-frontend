@@ -12,7 +12,7 @@ import {
   EntityType,
   dispatch,
   Event,
-  updateHomePageLastRefreshedDateTime,
+  updateFeedsScreenLastVisitedTime,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import moment from 'moment';
@@ -54,7 +54,6 @@ export const FeedsScreen: React.FC<QuickLinksStackNavProps<'FeedsScreen'>> = ({
 
   const onMarkAsReadClick = () => {
     markAllAsRead();
-    dispatch(updateHomePageLastRefreshedDateTime(moment().valueOf()));
   };
 
   return (
@@ -68,7 +67,7 @@ export const FeedsScreen: React.FC<QuickLinksStackNavProps<'FeedsScreen'>> = ({
         headerText={Strings.NOTIFICATIONS}
         onMarkAsReadClick={onMarkAsReadClick}
         onCrossPress={() => {
-          dispatch(updateHomePageLastRefreshedDateTime(moment().valueOf()));
+          dispatch(updateFeedsScreenLastVisitedTime(moment().valueOf()));
           navigation.canGoBack() && navigation.goBack();
         }}
       />
