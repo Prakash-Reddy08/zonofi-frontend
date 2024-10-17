@@ -7,7 +7,7 @@ export enum ListInputItemOptions {
   routes = 'Routes',
   products = 'products',
   teamMembers = 'teamMembers',
-  threadTeamMembers = 'Team Members',
+  threadTeamMembers = 'Team Member',
   schemeActiveStatus = 'status ',
   schemeType = 'Scheme Type',
   divisions = 'Divisions',
@@ -55,7 +55,7 @@ export enum ListInputItemOptions {
   invoiceStatus = 'Invoice Status',
   categories = 'Categories',
   threadActionsTags = 'Tags ',
-  issueTransactionType = 'Issue Transaction',
+  issueType = 'Issue Type',
   issueThreadStatus = 'Issue Status',
   principal = 'Principal',
   ledgerAmount = 'Amount',
@@ -67,6 +67,9 @@ export enum ListInputItemOptions {
   erpCustomerName = 'Customer Firm Name',
   erpMappingStatus = 'Sync Status',
   erpTransactionType = ' Transaction Type',
+  threadCfa = 'CFA',
+  threadStatus = 'Status   ',
+  threadDivision = 'Division',
 }
 
 export enum StringInputItemOptions {
@@ -174,7 +177,7 @@ export enum EpochScreenType {
   REPORT = 'REPORT',
   ORDERLIST = 'ORDER LIST',
   INVOICELIST = 'INVOICE LIST',
-  SALES_TEAM_ACTIVITY= 'SALES TEAM ACTIVITY',
+  SALES_TEAM_ACTIVITY = 'SALES TEAM ACTIVITY',
 }
 
 export interface Epoch {
