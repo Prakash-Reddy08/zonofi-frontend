@@ -63,6 +63,16 @@ export const QrImageList: React.FC<QrImageListProps> = ({
   const userName = user?.firstName;
   const workspaceId = useAppSelector(getWorkspaceId);
 
+  React.useEffect(() => {
+    const defaultQrCode = qrCodes.find((qrCode) => qrCode.defaultQr === 'true');
+
+    if (defaultQrCode) {
+      setSelected(defaultQrCode);
+    } else if (qrCodes.length > 0) {
+      setSelected(qrCodes[0]);
+    }
+  }, [qrCodes]);
+
   const checkContainerWidth = () => {
     const container = document.querySelector('.qr-image-list') as HTMLElement;
     if (container) {
