@@ -1,5 +1,6 @@
 import React from 'react';
-import { styled, Switch } from '@mui/material';
+import { Switch } from '@mui/material';
+import { styled } from '@mui/system';
 
 interface SwitchComponentProps {
   checked: boolean;
