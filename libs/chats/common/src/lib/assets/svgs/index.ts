@@ -82,11 +82,16 @@ import ChatAvatarPayment from './chat-avatar-payment.svg';
 
 import MsgFailed from './msg-failed.svg';
 import { ReactComponent as UnsubscribeWeb } from './unsubscribe-msg.svg';
+import { ReactComponent as UnsubscribeRedWeb } from './unsubscribe-msg-red.svg';
 import UnsubscribeNative from './unsubscribe-msg.svg';
 
 import { ReactComponent as InfoGreyWeb } from './info-grey.svg';
 import InfoGrey from './info-grey.svg';
 import WarningRed from './warning.svg';
+import Share from './share.svg';
+import CopyGrey from './copy-grey.svg';
+import { ReactComponent as CopyGreyComponent } from './copy-grey.svg';
+import TickCircleGreen from './tick-circle.svg';
 
 export const ChatSVGS = {
   MarketInfoIcon,
@@ -143,7 +148,11 @@ export const ChatSVGS = {
   ChatAvatarInvoice,
   ChatAvatarPayment,
   MsgFailed,
-  Unsubscribe: isWeb() ? UnsubscribeWeb : UnsubscribeNative,
+  Unsubscribe: isWeb() ? UnsubscribeRedWeb : UnsubscribeNative,
+  UnsubscribeBlack: UnsubscribeWeb,
   MessageInfo: isWeb() ? InfoGreyWeb : InfoGrey,
   WarningRed,
+  Share,
+  CopyGreyComponent,
+  TickCircleGreen,
 };

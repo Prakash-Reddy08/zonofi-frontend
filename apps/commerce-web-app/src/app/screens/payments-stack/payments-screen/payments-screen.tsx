@@ -173,11 +173,6 @@ export const PaymentsScreen: React.FC = () => {
   }, [enterPaymentsResponse]);
 
   useEffect(() => {
-    console.log(
-      downloadPaymentsResponse?.data,
-      downloadPaymentsResponse,
-      'downloadPaymentsResponse'
-    );
     if (downloadPaymentsResponse?.data && downloadPaymentsResponse?.isSuccess) {
       const data: any = downloadPaymentsResponse?.data;
       downlaodCsv(data, `Payments`);
@@ -218,7 +213,6 @@ export const PaymentsScreen: React.FC = () => {
         searchKey: searchText,
       });
     } else if (action === 'download') {
-      console.log('triggered');
       downloadPayments({
         ...requestObject,
         isCsv: true,
