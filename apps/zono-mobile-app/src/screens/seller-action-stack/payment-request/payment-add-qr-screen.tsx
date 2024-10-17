@@ -38,8 +38,7 @@ import {
   showToast,
   store,
   useAppSelector,
-  useGetLoggedInUserType,
-  useUploadWorkspaceDocumentsMutation,
+  useQrCodeWorkspaceDocumentsMutation,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { UploadToS3 } from '@zonofi/common';
@@ -70,8 +69,7 @@ export const PaymentAddQRScreen: React.FC<
   const { channelName } = channel || {};
 
   const user = getUserData(store.getState());
-  const { firstName: userName, cfaIDs } = user || {};
-
+  const { firstName: userName, inviteId } = user || {};
   const [uploadedFiles, setUploadedFiles] = useState<UploadFile | null>(null);
   const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
 
@@ -79,11 +77,10 @@ export const PaymentAddQRScreen: React.FC<
   const [qrNameErrorMessage, setqrNameErrorMessage] = useState('');
   const validationRules = [valueRequired];
   const [uploadDocument, uploadDocumentResponse] =
-    useUploadWorkspaceDocumentsMutation();
+    useQrCodeWorkspaceDocumentsMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
   const [loader, setLoader] = useState(false);
   const [defaultState, setDefaultState] = useState(false);
-  const loggedInUserType = useGetLoggedInUserType();
 
   const handleGoBack = () => {
     navigation.navigate(ZONOAPPROUTES.PAYMENT_REQUEST_SCREEN, {
@@ -95,7 +92,7 @@ export const PaymentAddQRScreen: React.FC<
     dispatch(
       showToast({
         type: ErrorVariants.DANGER,
-        message: 'Something went wrong!',
+        message: Strings.SOMETHING_WENT_WRONG,
         canDisplay: true,
         responseStatus: '',
       })
@@ -166,8 +163,7 @@ export const PaymentAddQRScreen: React.FC<
           dispatch(
             showToast({
               canDisplay: true,
-              message:
-                'Error decoding QR code. Please make sure the image contains a valid QR code.',
+              message: Strings.ERROR_DECODING_QR,
               responseStatus: 'Error',
               type: ErrorVariants.DANGER,
             })
@@ -221,9 +217,7 @@ export const PaymentAddQRScreen: React.FC<
       subType: 'qr_code',
       userName: userName,
       defaultQr: defaultState ? 'true' : 'false',
-      ...(loggedInUserType === InviteUserType.CFA_LOWER
-        ? { cfaId: cfaIDs?.[0] }
-        : {}),
+      teamMemberId: inviteId,
     });
   };
 
@@ -317,7 +311,7 @@ export const PaymentAddQRScreen: React.FC<
                   needViewComponent={false}
                   imageWidth={ACTUAL_WIDTH * 0.55}
                   imageHeight={ACTUAL_HEIGHT * 0.25}
-                  resizeMode='cover'
+                  resizeMode="cover"
                 />
               ) : (
                 <>
