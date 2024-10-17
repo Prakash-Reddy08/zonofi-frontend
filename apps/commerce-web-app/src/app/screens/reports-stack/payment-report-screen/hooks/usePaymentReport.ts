@@ -64,7 +64,7 @@ export const usePaymentReport = () => {
         pageNo: pageNo,
         orderBy: [
           {
-            column: sortBy,
+            column: sortBy?.toLowerCase(),
             order: sortDirection,
           },
         ],
