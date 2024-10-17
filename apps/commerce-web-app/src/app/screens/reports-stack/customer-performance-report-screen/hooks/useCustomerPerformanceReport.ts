@@ -61,6 +61,7 @@ export const useCustomerPerformanceReport = () => {
     const payload = {
       sellerWorkspaceId: workspaceId,
       sortDirection: sortDirection,
+      sortBy: sortBy,
       searchKey: searchText,
       pageNo: pageNo,
       pageSize: pageSize,
