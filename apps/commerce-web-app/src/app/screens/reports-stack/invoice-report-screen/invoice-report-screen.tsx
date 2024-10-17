@@ -88,7 +88,7 @@ export const InvoiceReportScreen: React.FC = () => {
         <div className="invoice-report-custom-header">
           <CustomHeader
             left={[]}
-            right={['filter', 'scheduler', 'break', 'pagination']}
+            right={['filter', 'break', 'pagination']}
             pagination={{
               startRecord: showSearchedResults
                 ? onEnterPagination?.startRecord
