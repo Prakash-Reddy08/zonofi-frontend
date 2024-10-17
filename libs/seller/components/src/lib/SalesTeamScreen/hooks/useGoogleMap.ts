@@ -83,9 +83,9 @@ export const useGoogleMap = (): UseGoogleMapState => {
     console.log('dragged',markerPosition.lat, markerPosition.lng);
   };
 
-  useEffect(() => {
+  useEffect(()=>{
     getGeoLocation(markerPosition.lat, markerPosition.lng);
-  }, []);
+  },[])
 
   return {
     isLoaded,

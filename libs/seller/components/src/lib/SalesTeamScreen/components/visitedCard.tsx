@@ -105,9 +105,9 @@ const VisitedCard = (props: VisitedCarsProps) => {
     <>
       <div
         className="visited-card"
-        onClick={() => {
-          setMovePin({ lat: Number(visits.lat), lng: Number(visits.lng) });
-        }}
+        // onClick={() => {
+        //   setMovePin({ lat: Number(visits.lat), lng: Number(visits.lng) });
+        // }}
       >
         <div className="visited-card-user-avatar">
           <Avatar size={32} cfa={true} title="Nagarjuna Agri Tech Ltd" />
@@ -356,7 +356,6 @@ const VisitedCard = (props: VisitedCarsProps) => {
                   value={{ id: updatedLatLng.id, name: updatedLatLng.name }}
                   onSelectValue={(val) => {
                     setUpdatedLatLng(val);
-                    console.log(val);
                   }}
                   placeholder={'Search Location'}
                   customInputStyle={{ minHeight: '36px', padding: '0px' }}
