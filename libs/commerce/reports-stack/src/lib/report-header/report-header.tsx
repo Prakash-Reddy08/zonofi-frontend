@@ -6,6 +6,8 @@ import './styles.scss';
 import { ReportType } from '../../model';
 import { isEmpty } from 'lodash';
 import { ReportHeaderDateDropdown } from './report-header-date-dropdown';
+import Icon from 'react-native-easy-icon';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 interface ReportHeaderProps {
   lastUpdateAt: string;
@@ -14,6 +16,7 @@ interface ReportHeaderProps {
   sortDirection?: string;
   sortBy?: string;
   pageSize?: number;
+  isSalesMemberDetails?: boolean;
 }
 
 export const ReportHeader: React.FC<ReportHeaderProps> = ({
@@ -23,9 +26,13 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
   sortDirection,
   sortBy,
   pageSize,
+  isSalesMemberDetails,
 }) => {
   const { theme } = useContext(ThemeContext);
-
+  const location = useLocation();
+  const navigate = useNavigate();
+  const searchParams = new URLSearchParams(location.search);
+  const salesMemberName = searchParams.get('name');
   const { getFetchDownloadApi, isDownloading } = useReportDownloadHook({
     reportType,
     sortDirection,
@@ -41,9 +48,47 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
           fontSize: '20px',
           color: '#1D1D22',
           alignSelf: 'center',
+          display: 'flex',
         }}
       >
-        {reportHeadingLabel}
+        <span
+          style={{
+            ...theme.fontConfig.semiBold,
+            fontSize: '20px',
+            color: '#1D1D22',
+            alignSelf: 'center',
+            display: 'flex',
+            textDecoration: isSalesMemberDetails ? 'underline' : 'none',
+            cursor: 'pointer',
+          }}
+          onClick={() => {
+            isSalesMemberDetails && navigate(-1);
+          }}
+        >
+          {' '}
+          {reportHeadingLabel}
+        </span>
+        {isSalesMemberDetails && (
+          <div style={{ display: 'flex', alignItems: 'center' }}>
+            <Icon
+              type="entypo"
+              name="chevron-thin-right"
+              color={'#1D1D22'}
+              size={16}
+            />
+            <span
+              style={{
+                ...theme.fontConfig.semiBold,
+                fontSize: '20px',
+                color: '#1D1D22',
+                alignSelf: 'center',
+                display: 'flex',
+              }}
+            >
+              {salesMemberName}
+            </span>
+          </div>
+        )}
       </span>
       <div className="header-left">
         <div

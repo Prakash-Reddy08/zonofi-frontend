@@ -88,14 +88,14 @@ export const ReportHeaderDateDropdown: React.FC = () => {
         >
           <span
             style={{
-              ...theme.fontConfig.regular,
-              fontSize: '12px',
-              color: '#091E42',
+              ...theme.fontConfig.bold,
+              fontSize: '14px',
+              color: 'rgb(128, 130, 133)',
             }}
           >
-            {`${moment(startDate).format('DD MMM YY')} to ${moment(
+            {`${moment(startDate).format('DD-MM-YY')} to ${moment(
               endDate
-            ).format('DD MMM YY')}`}
+            ).format('DD-MM-YY')}`}
           </span>
           <img
             alt=""

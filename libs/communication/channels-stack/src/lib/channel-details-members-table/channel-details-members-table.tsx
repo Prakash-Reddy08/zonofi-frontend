@@ -24,7 +24,9 @@ import {
   IssueRole,
   useAddChannelMemberMutation,
 } from '@zonofi/seller-rtk-store';
-import { MenuItem, Select, Switch, styled } from '@mui/material';
+import { MenuItem, Select, Switch } from '@mui/material';
+import { styled } from '@mui/system';
+
 
 /* eslint-disable-next-line */
 export interface ChannelDetailsMembersTableProps {
@@ -128,6 +130,7 @@ export const ChannelDetailsMembersTable: React.FC<
       width: 12,
       height: 12,
       borderRadius: 6,
+      //@ts-ignore
       transition: theme.transitions.create(['width'], {
         duration: 200,
       }),

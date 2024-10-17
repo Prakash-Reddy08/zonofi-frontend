@@ -12,12 +12,9 @@ interface MapViewProps {
   mapData: UseGoogleMapState;
 }
 
-const MapView = (props: MapViewProps) => {
-  const { activityData, mapData } = props;
-  const { latLngData, modifyLocation } = activityData;
-  const [activeMarker, setActiveMarker] = useState<number | null>(null);
-
-  const {
+export const MapView = ({
+  activityData: { latLngData, modifyLocation },
+  mapData: {
     markerPosition,
     isLoaded,
     mapOptions,
@@ -26,7 +23,9 @@ const MapView = (props: MapViewProps) => {
     onLoad,
     onDragEnd,
     onUnmount,
-  } = mapData;
+  },
+}: MapViewProps) => {
+  const [activeMarker, setActiveMarker] = useState<number | null>(null);
 
   const handleMarkerMouseOver = useCallback((index: number) => {
     setActiveMarker(index);
@@ -83,3 +82,4 @@ const MapView = (props: MapViewProps) => {
 };
 
 export default React.memo(MapView);
+
