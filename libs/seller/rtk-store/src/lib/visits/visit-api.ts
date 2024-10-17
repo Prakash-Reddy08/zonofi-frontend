@@ -7,6 +7,8 @@ import {
   RecordCheckInRequest,
   VisitCustomerRes,
   VisitCustomerReq,
+  CustomerLocationUpdateReq,
+  CustomerLocationUpdateRes,
 } from './visit-model';
 import { updateTodayVisitedCustomerIds } from './visit-slice';
 
@@ -70,6 +72,19 @@ export const visitApi = Api.injectEndpoints({
           .catch((error) => console.log('visit error', error));
       },
     }),
+    customerLocationUpdate: builder.mutation<
+      CustomerLocationUpdateRes,
+      CustomerLocationUpdateReq
+    >({
+      query: (args) => {
+        return {
+          url: `hub/orgs/api/visit/${args.visitId}`,
+          method: 'PUT',
+          body: args.body,
+          params: { sellerWorkspaceId: args.sellerWorkspaceId },
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -79,4 +94,5 @@ export const {
   useGetVisitsQuery,
   useRecordVisitMutation,
   useLazyCustomerVisitQuery,
+  useCustomerLocationUpdateMutation,
 } = visitApi;

@@ -1,15 +1,22 @@
 import { useJsApiLoader } from '@react-google-maps/api';
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { UseGoogleMapState } from './modal';
+import { getConfigValue } from '@zonofi/common';
 
-const GOOGLE_MAP_API_KEY = 'AIzaSyDOWj9hk771hopkgxU5nf0M4hYbpFgGrYw';
-const ZotokLoacation = {
-  lat: 17.452606398843564,
-  lng: 78.36444865814292,
+
+const GOOGLE_MAP_API_KEY = getConfigValue('GOOGLE_MAP_API_KEY');
+const ZOTOK_LAT = getConfigValue('ZOTOK_LAT')
+const ZOTOK_LNG = getConfigValue('ZOTOK_LNG')
+const ZotokLocation = {
+  lat: parseFloat(ZOTOK_LAT),
+  lng: parseFloat(ZOTOK_LNG),
 };
 export const useGoogleMap = (): UseGoogleMapState => {
   const [geoAddressOption, setGeoAddress] = useState([]);
-  const [markerPosition, setMarkerPosition] = React.useState(ZotokLoacation);
+  const [movePin, setMovePin] = useState<{ lat: number; lng: number }>();
+  const [markerPosition, setMarkerPosition] = React.useState({
+    ...ZotokLocation,
+  });
 
   const { isLoaded } = useJsApiLoader({
     id: 'google-map-script',
@@ -68,7 +75,6 @@ export const useGoogleMap = (): UseGoogleMapState => {
     if (newCenter) {
       const newLat = newCenter.lat();
       const newLng = newCenter.lng();
-
       setMarkerPosition({ lat: newLat, lng: newLng });
     }
   }, [map]);
@@ -77,16 +83,25 @@ export const useGoogleMap = (): UseGoogleMapState => {
     getGeoLocation(markerPosition.lat, markerPosition.lng);
   };
 
+  useEffect(()=>{
+    getGeoLocation(markerPosition.lat, markerPosition.lng);
+  },[])
+
+  console.log("🚀 ~ useGoogleMap ~ ZotokLocation:", ZotokLocation)
+
   return {
     isLoaded,
-    ZotokLoacation,
+    ZotokLocation,
     mapOptions,
     geoAddressOption,
     markerPosition,
+    movePin,
+    setMovePin,
     handleMarkerDragEnd,
     getGeoLocation,
     onLoad,
     onUnmount,
     onDragEnd,
   };
+
 };
