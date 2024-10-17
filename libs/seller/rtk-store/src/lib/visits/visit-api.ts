@@ -6,6 +6,7 @@ import {
   RecordCheckInRequest,
   VisitCustomerRes,
   VisitCustomerReq,
+  CustomerLocationUpdateReq,
 } from './visit-model';
 
 export const visitApi = Api.injectEndpoints({
@@ -38,6 +39,15 @@ export const visitApi = Api.injectEndpoints({
         };
       },
     }),
+    customerLocationUpdate: builder.mutation<{res:any},CustomerLocationUpdateReq>({
+      query: (args) => {
+        return {
+          url: `hub/orgs/api/visit/${args.visitId}?sellerWorkspaceId=${args.sellerWorkspaceId}`,
+          method: 'PUT',
+          body: args.body,
+        }
+      }
+    })
   }),
   overrideExisting: true,
 });
@@ -47,4 +57,5 @@ export const {
   useGetVisitsQuery,
   useRecordVisitMutation,
   useLazyCustomerVisitQuery,
+  useCustomerLocationUpdateMutation,
 } = visitApi;

@@ -6,6 +6,7 @@ import {
   getWorkspace,
   updateEpochTimeWithScreen,
   useAppSelector,
+  useCustomerLocationUpdateMutation,
   useLazyClockInHistoryQuery,
   useLazyCustomerVisitQuery,
   VisitResponse,
@@ -27,11 +28,13 @@ export const useActivityTab = (): UseActivityTabState => {
   const [updateCustomer, setUpdateCustomer] = useState('');
   const [userClockInData, setUserColckinData] = useState<ClockInRecord[]>([]);
   const [updatedLatLng, setUpdatedLatLng] = useState<{
-    lat: number;
-    lng: number;
+    id: string;
+    name: string;
+    latLng: { lat: number; lng: number };
   }>({
-    lat: null,
-    lng: null,
+    name: '',
+    id: '',
+    latLng: { lat: null, lng: null },
   });
   const [userVisitActivity, setUserVisitActivity] = useState<{
     [date: string]: VisitResponse[];
@@ -50,7 +53,8 @@ export const useActivityTab = (): UseActivityTabState => {
   );
   const workSpace = useAppSelector(getWorkspace);
   const [getUserColckIn, userColckInRes] = useLazyClockInHistoryQuery();
-  const [getUserActivity, useActivityRes] = useLazyCustomerVisitQuery();
+  const [getUserActivityReq, useActivityRes] = useLazyCustomerVisitQuery();
+  const [updateLatLng] = useCustomerLocationUpdateMutation();
   const isSameDate =
     startDate.getDate() === endDate.getDate() &&
     startDate.getMonth() === endDate.getMonth() &&
@@ -102,17 +106,32 @@ export const useActivityTab = (): UseActivityTabState => {
     }
   };
 
-  const updateLoaction = () => {
-    console.log(updatedLatLng);
-    if (updatedLatLng.lat !== null && updatedLatLng.lng !== null) {
-      // updateLatLng({
-      //   body: {
-      //     location: [updatedLatLng.lat, updatedLatLng.lng],
-      //     senderWorkspaceId: workSpace.id,
-      //   },
-      //   workspaceId: workSpace.id,
-      //   inviteId: params?.get('id'),
-      // });
+  const getUserActivity = () => {
+    getUserActivityReq({
+      sellerWorkspaceId: workSpace.id,
+      isSeller: workSpace.isSeller,
+      startDate: moment(startDate).format('YYYY-MM-DD').toString(),
+      endDate: moment(endDate).format('YYYY-MM-DD').toString(),
+      teamMemberId: params?.get('id'),
+    });
+  };
+
+  const updateLoaction = (visitId: string) => {
+    if (
+      updatedLatLng.latLng.lat !== null &&
+      updatedLatLng.latLng.lng !== null
+    ) {
+      updateLatLng({
+        visitId: visitId,
+        sellerWorkspaceId: workSpace.id,
+        body: {
+          lat: updatedLatLng.latLng.lat,
+          lng: updatedLatLng.latLng.lng,
+          physicalAddress: updatedLatLng.name,
+        },
+      });
+      setModifyLocation('');
+      getUserActivity();
     }
   };
 
@@ -132,13 +151,7 @@ export const useActivityTab = (): UseActivityTabState => {
   }, [userColckInRes]);
 
   useEffect(() => {
-    getUserActivity({
-      sellerWorkspaceId: workSpace.id,
-      isSeller: workSpace.isSeller,
-      startDate: moment(startDate).format('YYYY-MM-DD').toString(),
-      endDate: moment(endDate).format('YYYY-MM-DD').toString(),
-      teamMemberId: params?.get('id'),
-    });
+    getUserActivity();
   }, [startDate, endDate]);
 
   useEffect(() => {

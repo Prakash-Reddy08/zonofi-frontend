@@ -1,7 +1,8 @@
+import { useCallback } from "react";
 
 const GOOGLE_MAP_API_KEY = 'AIzaSyDOWj9hk771hopkgxU5nf0M4hYbpFgGrYw';
 export const useGoogleAddress = () => {
-  const fetchLocation = async (lat: number, lng: number): Promise<string> => {
+  const fetchLocation = useCallback(async (lat: number, lng: number): Promise<string> => {
     let fullAddress = '';
     try {
       const response = await fetch(
@@ -17,7 +18,7 @@ export const useGoogleAddress = () => {
       console.error(error);
     }
     return fullAddress;
-  };
+  },[]);
 
   const getLocation = async (lat: number, lng: number) => {
     const address = await fetchLocation(lat, lng);

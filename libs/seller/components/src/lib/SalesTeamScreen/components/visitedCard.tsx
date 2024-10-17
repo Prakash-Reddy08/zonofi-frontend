@@ -26,6 +26,7 @@ const VisitedCard = (props: VisitedCarsProps) => {
     isCustomerDetailsDrawerOpen,
     selectedId,
     updateCustomer,
+    updatedLatLng,
     setUpdateCustomer,
     setSelectedId,
     setIsCustomerDetailsDrawerOpen,
@@ -33,7 +34,8 @@ const VisitedCard = (props: VisitedCarsProps) => {
     updateLoaction,
     setUpdatedLatLng,
   } = activityData;
-  const { geoAddressOption, getGeoLocation } = mapData;
+  // console.log('VISITED CARD RERENDERED', visits.id)
+  const { geoAddressOption, setMovePin } = mapData;
   const { getLocation } = useGoogleAddress();
   const getString = ({ text, color }) => {
     return (
@@ -101,7 +103,12 @@ const VisitedCard = (props: VisitedCarsProps) => {
   }, [visits.lat, visits.lng]);
   return (
     <>
-      <div className="visited-card">
+      <div
+        className="visited-card"
+        onClick={() => {
+          setMovePin({ lat: Number(visits.lat), lng: Number(visits.lng) });
+        }}
+      >
         <div className="visited-card-user-avatar">
           <Avatar size={32} cfa={true} title="Nagarjuna Agri Tech Ltd" />
           <div className="visited-card-user-info">
@@ -293,10 +300,16 @@ const VisitedCard = (props: VisitedCarsProps) => {
                     margin: '12px 0px',
                   }}
                 />
-                {getString({
-                  text: 'Choose the location or search and find the location from below',
-                  color: '#44546F',
-                })}
+                <GetString
+                  text={
+                    isEmpty(visits.customerDetails.physicalAddress.address1) ||
+                    isEmpty(visits.customerDetails.physicalAddress.address2)
+                      ? 'Find the location from below'
+                      : 'Choose the location or search and find the location from below'
+                  }
+                  fontColor="#44546F"
+                  fontSize="12px"
+                />
                 {(!isEmpty(visits.customerDetails.physicalAddress.address1) ||
                   !isEmpty(
                     visits.customerDetails.physicalAddress.address2
@@ -340,15 +353,13 @@ const VisitedCard = (props: VisitedCarsProps) => {
                     />
                   }
                   options={geoAddressOption}
-                  value={undefined}
-                  onSelectValue={(val) => setUpdatedLatLng(val?.latLng)}
+                  value={{ id: updatedLatLng.id, name: updatedLatLng.name }}
+                  onSelectValue={(val) => {
+                    setUpdatedLatLng(val);
+                    console.log(val);
+                  }}
                   placeholder={'Search Location'}
                   customInputStyle={{ minHeight: '36px', padding: '0px' }}
-                  onclick={() => {
-                    isEmpty(geoAddressOption) &&
-                      getGeoLocation(Number(visits.lat), Number(visits.lng));
-                    console.log('clicked');
-                  }}
                 />
                 <div className="visited-card-update-user">
                   <img
@@ -359,9 +370,9 @@ const VisitedCard = (props: VisitedCarsProps) => {
                         : SHARED_SVGS.UncheckedBox
                     }
                     onClick={() => {
-                      updateCustomer !== ''
+                      updateCustomer === ''
                         ? setUpdateCustomer(visits.id)
-                        : setUpdateCustomer(visits.id);
+                        : setUpdateCustomer('');
                     }}
                   />
                   <GetString
@@ -374,7 +385,7 @@ const VisitedCard = (props: VisitedCarsProps) => {
                   primary={{
                     text: 'Save Location',
                     width: '130px',
-                    onClick: () => updateLoaction(),
+                    onClick: () => updateLoaction(visits.id),
                   }}
                   secondary={{
                     text: 'Cancel',

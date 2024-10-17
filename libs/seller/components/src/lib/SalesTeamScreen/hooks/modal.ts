@@ -19,14 +19,16 @@ export interface UseActivityTabState {
   selectedId: string;
   updateCustomer: string;
   updatedLatLng: {
-    lat: number;
-    lng: number;
+    id: string;
+    name: string;
+    latLng: { lat: number; lng: number };
   };
   scrollViewDate: string[];
   setUpdatedLatLng: React.Dispatch<
     React.SetStateAction<{
-      lat: number;
-      lng: number;
+      id: string;
+      name: string;
+      latLng: { lat: number; lng: number };
     }>
   >;
   setUpdateCustomer: React.Dispatch<React.SetStateAction<string>>;
@@ -37,7 +39,7 @@ export interface UseActivityTabState {
   setPopup: React.Dispatch<React.SetStateAction<boolean>>;
   incrementDate: () => void;
   decrementDate: () => void;
-  updateLoaction:() => void;
+  updateLoaction: (visitId: string) => void;
   setDateSelectionRange: (val: { startDate: Date; endDate: Date }) => void;
   setScrollViewDate: React.Dispatch<React.SetStateAction<string[]>>;
 }
@@ -62,9 +64,17 @@ export interface UseGoogleMapState {
     lat: number;
     lng: number;
   };
+  movePin:{
+    lat: number;
+    lng: number;
+  },
+  setMovePin: React.Dispatch<React.SetStateAction<{
+    lat: number;
+    lng: number;
+  }>>;
   handleMarkerDragEnd: () => void;
   getGeoLocation: (lat: number, lng: number) => void;
   onLoad: (map: google.maps.Map) => void;
   onUnmount: (map: google.maps.Map) => void;
-  onDragEnd: () => void;
+  onDragEnd: (modifyLocation:boolean) => void;
 }
