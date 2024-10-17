@@ -130,6 +130,7 @@ export const ChannelDetailsMembersTable: React.FC<
       width: 12,
       height: 12,
       borderRadius: 6,
+      //@ts-ignore
       transition: theme.transitions.create(['width'], {
         duration: 200,
       }),
