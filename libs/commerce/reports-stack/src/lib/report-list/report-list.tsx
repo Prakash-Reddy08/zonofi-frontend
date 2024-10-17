@@ -249,6 +249,10 @@ export const ReportList: React.FC<ReportListProps> = ({
               Number(item?.orderValue ?? item?.totalValue) / 100
             )
           : (item?.orderValue || item?.totalValue) ?? '-',
+      invoiceOrderValue:
+        typeof item?.orderValue === 'string'
+          ? getFormattedAmount(Number(item?.orderValue) / 100)
+          : item?.orderValue ?? '-',
       invoices: item?.totalInvoices ?? '-',
       totalPaymentsCollected: item?.paymentCollected
         ? typeof item?.paymentCollected === 'string'
