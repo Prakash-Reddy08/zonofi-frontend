@@ -642,7 +642,7 @@ const getCampaignParams = (
   };
 };
 
-const getTemplateKey = (status: string): TemplateKeys => {
+const getTemplateKey = (status: string): TemplateKeys | undefined => {
   switch (status.toLowerCase()) {
     case 'addingitems':
       return 'new_order_created';
@@ -670,7 +670,7 @@ const getTemplateKey = (status: string): TemplateKeys => {
     case MessageType.ISSUE.toLowerCase():
       return 'media';
     default:
-      return 'unknown';
+      return undefined;
   }
 };
 
