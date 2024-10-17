@@ -152,7 +152,7 @@ export const QrImageList: React.FC<QrImageListProps> = ({
             mimeType: file.type,
             subType: 'qr_code',
             userName: userName,
-            ...(loggerType === 'cfa' ? { cfaId: cfaId } : {}),
+            ...(loggerType === 'cfa' ? { teamMemberId: user?.inviteId } : {}),
           });
         } else {
           setIsInvalidQR(true);
@@ -202,7 +202,7 @@ export const QrImageList: React.FC<QrImageListProps> = ({
       subType: 'qr_code',
       defaultQr: 'true',
       userName: userName,
-      ...(loggerType === 'cfa' ? { cfaId: cfaId } : {}),
+      ...(loggerType === 'cfa' ? { teamMemberId: user?.inviteId } : {}),
     };
 
     await updateUpload(uploadData);
