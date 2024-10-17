@@ -3,6 +3,7 @@ import {
   ChatActionDrawer,
   ForwardMessage,
   AssignTeamMemberDropDown,
+  OptInModal,
 } from '@zonofi/communication-chats-stack';
 import { isUndefined } from 'lodash';
 import {
@@ -91,11 +92,13 @@ export const ConversationView: React.FC<ConversationProps> = ({
     customerId,
     channelName,
     issueStatus,
+    optedOut,
   } = useGetCurrentChannelData();
   const [updateThread, updateThreadResponse] = useUpdateThreadStateMutation();
   const [downloadInvoiceAPI, downloadInvoiceAPIResponse] =
     useDownloadOrderInvoiceMutation();
   const actionDrawer = useAppSelector(getChatActionDrawer);
+  const [showOptInModal, setShowOptInModal] = useState(false);
 
   const onUpdateThread = () => {
     updateThread({
@@ -477,6 +480,21 @@ export const ConversationView: React.FC<ConversationProps> = ({
                   )}
                 </div>
               </Tooltip>
+              {loggedInUser === 'principal' && optedOut && (
+                <Tooltip title="Share">
+                  <div
+                    className="conversation-icon-hover-view"
+                    onClick={() => {
+                      setShowOptInModal(true);
+                    }}
+                  >
+                    <img
+                      src={ChatSVGS.Share}
+                      className="conversation-header-share-icon"
+                    />
+                  </div>
+                </Tooltip>
+              )}
             </div>
           ) : null
         }
@@ -516,6 +534,10 @@ export const ConversationView: React.FC<ConversationProps> = ({
         title={toastMsg.title}
         description={toastMsg.msg}
         toastType={toastMsg.toastType}
+      />
+      <OptInModal
+        open={showOptInModal}
+        onClickClose={() => setShowOptInModal(false)}
       />
     </>
   );

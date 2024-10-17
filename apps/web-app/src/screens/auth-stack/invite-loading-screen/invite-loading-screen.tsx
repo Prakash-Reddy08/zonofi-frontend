@@ -108,8 +108,21 @@ export const InviteLoadingScreen: React.FC = () => {
 
   const getRedirectUrl = () => {
     const allParams = decodeURIComponent(location.search);
+    console.log('orderId: ', orderId);
+    console.log('redirectUrl: ', redirectUrl);
+
+    console.log('allParams: ', allParams);
     const index = allParams.indexOf(redirectUrl);
-    const url = allParams.slice(index);
+    console.log('index: ', index);
+    let url = allParams.slice(index);
+    console.log('url: ', url);
+    if (orderId) {
+      if (!url?.includes('orderId')) {
+        console.log('no order id in redirect url');
+        url = url + '&orderId=' + orderId;
+        console.log('url: ', url);
+      }
+    }
     // let reqParam = {};
 
     // if (orderId) {

@@ -10,6 +10,7 @@ import {
   colors,
   PRINCIPAL_COMMERCE_APP_ROUTES,
   ALL_ROUTES,
+  DrillDownText,
 } from '@zonofi/shared';
 import {
   ColumnConfig,
@@ -182,8 +183,9 @@ export const ReportList: React.FC<ReportListProps> = ({
             color={colors.vividSkyBlue.color}
             onClickAction={() => {
               navigate(
-                `${ALL_ROUTES.SALES_TEAM_SCREEN.path}?id=${item.salesTeamMemberId}`
+                `${PRINCIPAL_COMMERCE_APP_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS}?id=${item.salesTeamMemberId}&name=${item.salesPersonsName}`
               );
+
               // fetchTeamMember && fetchTeamMember(item?.salesTeamMemberId ?? '');
               // setOpenTeamDetailsDrawer && setOpenTeamDetailsDrawer(true);
             }}
