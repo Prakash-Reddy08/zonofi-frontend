@@ -19,6 +19,7 @@ import {
   useLazyGetTeamInviteQuery,
   useLazyGetUserPermissionsQuery,
   useLazyGetWorkspaceQuery,
+  useRegenerateTokenMutation,
   useUpdateFCMTokenMutation,
   useVerifyOTPMutation,
 } from '@zonofi/seller-rtk-store';
@@ -59,6 +60,7 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
   const [acceptTeamInvite, acceptTeamInviteResponse] =
     useAcceptTeamInviteMutation();
   const [updateFCMToken] = useUpdateFCMTokenMutation();
+  const [regenerateToken] = useRegenerateTokenMutation();
 
   const customerInvite = useAppSelector(getCustomerInvite);
   const user = useAppSelector(getUserData);
@@ -248,7 +250,12 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
   useEffect(() => {
     if (acceptTeamInviteResponse?.isSuccess) {
       if (acceptTeamInviteResponse?.data?.success) {
-        fetchWorkspaces();
+        regenerateToken({
+          token: user.token,
+          refreshToken: user.refreshToken,
+        }).then(() => {
+          fetchWorkspaces();
+        });
       }
     }
   }, [acceptTeamInviteResponse]);
