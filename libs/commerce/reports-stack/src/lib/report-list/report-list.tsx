@@ -198,7 +198,7 @@ export const ReportList: React.FC<ReportListProps> = ({
           item?.salesPersonsName ?? '-'
         ),
       customers:
-        reportType === ReportType.SALES_LEADERBOARD_REPORT ? (
+        reportType === ReportType.SALES_LEADERBOARD_REPORT && false ? (
           <TexWithTruncate
             textWithHyperLink={true}
             onClickAction={() => {
@@ -220,7 +220,7 @@ export const ReportList: React.FC<ReportListProps> = ({
           item?.totalInvoices ?? '-'
         ),
       checkIns:
-        reportType === ReportType.SALES_LEADERBOARD_REPORT ? (
+        reportType === ReportType.SALES_LEADERBOARD_REPORT && false ? (
           <TexWithTruncate
             textWithHyperLink={true}
             onClickAction={() => {
@@ -275,8 +275,6 @@ export const ReportList: React.FC<ReportListProps> = ({
         [
           ReportType.CUSTOMER_PERFORMANCE_REPORT,
           ReportType.PRODUCT_PERFORMANCE_REPORT,
-          ReportType.SALES_LEADERBOARD_REPORT,
-          ReportType.SALES_LEADERBOARD_REPORT,
         ].includes(reportType) ? (
           <TexWithTruncate
             textWithHyperLink={true}
