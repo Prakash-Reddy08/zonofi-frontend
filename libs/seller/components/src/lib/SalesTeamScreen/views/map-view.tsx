@@ -19,7 +19,7 @@ export const MapView = ({
     markerPosition,
     isLoaded,
     mapOptions,
-    ZotokLoacation,
+    ZotokLocation,
     movePin,
     handleMarkerDragEnd,
     onLoad,
@@ -43,11 +43,11 @@ export const MapView = ({
         <GoogleMap
           mapContainerStyle={containerStyle}
           zoom={5}
-          center={movePin}
+          center={ZotokLocation}
           onLoad={onLoad as (mapInstance: google.maps.Map) => void}
           onUnmount={onUnmount}
           options={mapOptions}
-          onDragEnd={() => onDragEnd(!isEmpty(modifyLocation))}
+          onDragEnd={() => onDragEnd()}
           onCenterChanged={handleMarkerDragEnd}
         >
           <React.Fragment>
@@ -83,5 +83,4 @@ export const MapView = ({
   );
 };
 
-export default (MapView);
-
+export default React.memo(MapView);

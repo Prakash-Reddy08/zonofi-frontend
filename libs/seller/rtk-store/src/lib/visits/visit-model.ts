@@ -126,3 +126,8 @@ export interface CustomerLocationUpdateReq {
     physicalAddress: string;
   };
 }
+
+export interface CustomerLocationUpdateRes {
+  status: number;
+  message: string;
+}

@@ -54,7 +54,7 @@ interface GeoAddressOption {
 
 export interface UseGoogleMapState {
   isLoaded: boolean;
-  ZotokLoacation: {
+  ZotokLocation: {
     lat: number;
     lng: number;
   };
@@ -76,5 +76,5 @@ export interface UseGoogleMapState {
   getGeoLocation: (lat: number, lng: number) => void;
   onLoad: (map: google.maps.Map) => void;
   onUnmount: (map: google.maps.Map) => void;
-  onDragEnd: (modifyLocation:boolean) => void;
+  onDragEnd: () => void;
 }
