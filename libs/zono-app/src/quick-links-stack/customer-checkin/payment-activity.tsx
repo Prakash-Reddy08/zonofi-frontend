@@ -9,6 +9,7 @@ import { VisitActivity } from '../../types';
 import { SVGS } from '../../assets';
 import { StyleSheet } from 'react-native';
 import { ZONOAPPROUTES } from '../../constants';
+import { useNavigation } from '@react-navigation/native';
 
 export type PaymentActivities = ActivityProps & PaymentActivity;
 export const PaymentActivityItem: React.FC<PaymentActivities> = ({
@@ -18,6 +19,7 @@ export const PaymentActivityItem: React.FC<PaymentActivities> = ({
   paymentRefCode,
   id,
 }) => {
+  const navigation = useNavigation();
   const onNavigateToPaymentDetails = () => {
     // @ts-ignore
     navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
