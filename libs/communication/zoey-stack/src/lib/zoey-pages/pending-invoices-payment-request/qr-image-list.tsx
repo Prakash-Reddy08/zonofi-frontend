@@ -261,7 +261,7 @@ export const QrImageList: React.FC<QrImageListProps> = ({
   };
 
   const renderCards = () => {
-    let cards = qrCodes.map((item, index) => {
+    let cards = qrCodes.sort((a, b) => (b.defaultQr === 'true' ? 1 : -1)).map((item, index) => {
       const { file, filename, id, type, defaultQr, userName } = item;
       return (
         <QrCodeCard
