@@ -38,6 +38,7 @@ import {
   showToast,
   store,
   useAppSelector,
+  useGetLoggedInUserType,
   useQrCodeWorkspaceDocumentsMutation,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
@@ -81,6 +82,7 @@ export const PaymentAddQRScreen: React.FC<
   const workspaceId = useAppSelector(getWorkspaceId);
   const [loader, setLoader] = useState(false);
   const [defaultState, setDefaultState] = useState(false);
+  const loggedInUserType = useGetLoggedInUserType();
 
   const handleGoBack = () => {
     navigation.navigate(ZONOAPPROUTES.PAYMENT_REQUEST_SCREEN, {
@@ -217,7 +219,9 @@ export const PaymentAddQRScreen: React.FC<
       subType: 'qr_code',
       userName: userName,
       defaultQr: defaultState ? 'true' : 'false',
-      teamMemberId: inviteId,
+      ...(loggedInUserType !== InviteUserType.PRINCIPAL
+        ? { teamMemberId: inviteId }
+        : {}),
     });
   };
 

@@ -10,12 +10,17 @@ import {
   showToast,
   store,
   useAppSelector,
+  useGetLoggedInUserType,
   useLazyDeleteDocumentQuery,
   useLazyGetSignedUrlListQuery,
   useQrCodeWorkspaceDocumentsMutation,
   useTrackEventMutation,
 } from '@zonofi/seller-rtk-store';
-import { AnimatedTextInputRef, ErrorVariants } from '../../types';
+import {
+  AnimatedTextInputRef,
+  ErrorVariants,
+  InviteUserType,
+} from '../../types';
 import React from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import Animated, { useAnimatedRef } from 'react-native-reanimated';
@@ -70,6 +75,7 @@ export const usePaymentRequest = (allItems?: Invoice[], screen?: string) => {
     useQrCodeWorkspaceDocumentsMutation();
   const [trackEventAPI] = useTrackEventMutation();
   const { publishBotMessage } = usePublishMessage();
+  const loggedInUserType = useGetLoggedInUserType();
 
   // Refs
   const invoiceAmountRef = React.useRef<AnimatedTextInputRef>(null);
@@ -208,7 +214,9 @@ export const usePaymentRequest = (allItems?: Invoice[], screen?: string) => {
       subType: 'qr_code',
       userName: userName,
       defaultQr: 'true',
-      teamMemberId: inviteId,
+      ...(loggedInUserType !== InviteUserType.PRINCIPAL
+        ? { teamMemberId: inviteId }
+        : {}),
     });
   };
 
