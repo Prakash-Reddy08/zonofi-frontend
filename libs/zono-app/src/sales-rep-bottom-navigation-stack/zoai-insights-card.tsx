@@ -5,15 +5,14 @@ import {
   useZoaiReportMutation,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
-import { ACTUAL_WIDTH, Strings } from '../constants';
+import { Strings } from '../constants';
 import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import { HeaderWithSub } from '../bottom-navigation-stack';
 import { Text } from '../common';
 import LinearGradient from 'react-native-linear-gradient';
-import ContentLoader, { Rect } from 'react-content-loader/native';
-
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 interface ZoAiInsightsCardProps {
   isRefetch: boolean;
 }
@@ -68,7 +67,7 @@ export const ZoAiInsightsCard: React.FC<ZoAiInsightsCardProps> = ({
     [zoAiReportResponse]
   );
 
-  if (zoAiReportResponse.isLoading) {
+  if (!zoAiReportResponse.isLoading) {
     return <ZoAiInsightsSkeletonCard />;
   }
 
@@ -150,41 +149,36 @@ export const ZoAiInsightsCard: React.FC<ZoAiInsightsCardProps> = ({
 };
 
 const ZoAiInsightsSkeletonCard = () => {
+  const ShimmerView = createShimmerPlaceholder(LinearGradient);
+  const shimmerRows = Array(3).fill(null);
+
   return (
     <View
       style={[
+        globalStyles.p16,
         globalStyles.mH16,
-        globalStyles.borderRd12,
-        {
-          backgroundColor: colors['lightTheme'].brightGray,
-          overflow: 'hidden',
-        },
+        globalStyles.borderRd16,
+        { backgroundColor: '#DCDCDC' },
       ]}
     >
-      <ContentLoader
-        speed={0.6}
-        width="100%"
-        height={150}
-        viewBox={`0 0 ${ACTUAL_WIDTH} 200`}
-        backgroundColor={colors['lightTheme'].lightGray}
-        foregroundColor={colors['lightTheme'].white}
-      >
-        <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
-          <>
-            <Rect x="0" y="30" rx="5" ry="5" width="150" height="15" />
-            <Rect x="0" y="55" rx="5" ry="5" width="150" height="25" />
-            <Rect x="0" y="120" rx="5" ry="5" width="150" height="15" />
-            <Rect x="0" y="145" rx="5" ry="5" width="150" height="25" />
-          </>
-
-          <>
-            <Rect x="240" y="30" rx="5" ry="5" width="150" height="15" />
-            <Rect x="240" y="55" rx="5" ry="5" width="150" height="25" />
-            <Rect x="240" y="120" rx="5" ry="5" width="150" height="15" />
-            <Rect x="240" y="145" rx="5" ry="5" width="150" height="25" />
-          </>
+      {shimmerRows.map((_, index) => (
+        <View style={[globalStyles.flexRowJcSpaceBetn, globalStyles.mV10]}>
+          <ShimmerView
+            style={[
+              globalStyles.height20,
+              globalStyles.borderRd10,
+              { width: '45%' },
+            ]}
+          />
+          <ShimmerView
+            style={[
+              globalStyles.height20,
+              globalStyles.borderRd10,
+              { width: '45%' },
+            ]}
+          />
         </View>
-      </ContentLoader>
+      ))}
     </View>
   );
 };
