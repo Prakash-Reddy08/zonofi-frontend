@@ -202,7 +202,9 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
                       globalStyles.flex1,
                       {
                         backgroundColor:
-                          tableChips[treeIndex + index].backGroundColor,
+                        data?.purchasedValue === '-1'
+                            ? colors['lightTheme'].grey25Opacity
+                            : tableChips[treeIndex + index].backGroundColor,
                         maxHeight: parentHeight / (treeIndex + 1),
                       },
                     ]}
@@ -218,7 +220,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
                         },
                       ]}
                     >
-                      {Number(data?.purchasedValue) > 0 &&
+                      {Number(data?.purchasedValue) >= 0 &&
                         getCalculatedAmount(
                           String(Number(data?.purchasedValue) / 100)
                         )}

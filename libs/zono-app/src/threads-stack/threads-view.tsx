@@ -1,31 +1,22 @@
-import React, { useMemo } from 'react';
-import { ScrollView, View, StyleSheet } from 'react-native';
-import { Divider, EmptyStateView, SectionList, Text } from '../common';
 import {
   ChannelDetails,
   ChannelTypeEnum,
-  getCustomerThreads,
-  getGroupThreads,
-  getIssueThreads,
-  IssueStatus,
-  useAppSelector,
   useGetLoggedInUserType,
-  getUnreadMesssageCount,
-  getAppliedFilters,
-  BooleanInputItemOptions,
-  ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
-import { InviteUserType, ThreadsTab } from '../types';
-import { colors, globalStyles } from '../styles';
-import { ThreadItem } from './thread-item';
 import { upperCase } from 'lodash';
-import { SVGS } from '../assets';
-import { ACTUAL_WIDTH, Strings } from '../constants';
-import { ClosedThreadActionHeader } from './closed-thread-action-header';
+import React, { useMemo } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import PagerView from 'react-native-pager-view';
-import { MessageCounter } from './show-message-counter';
-import { ThreadsList } from './threads-list';
+import { SVGS } from '../assets';
+import { Divider, EmptyStateView, SectionList, Text } from '../common';
+import { ACTUAL_WIDTH, Strings } from '../constants';
 import { useApplyThreadsFilter } from '../hooks';
+import { colors, globalStyles } from '../styles';
+import { InviteUserType, ThreadsTab } from '../types';
+import { ClosedThreadActionHeader } from './closed-thread-action-header';
+import { MessageCounter } from './show-message-counter';
+import { ThreadItem } from './thread-item';
+import { ThreadsList } from './threads-list';
 
 const MAX_THREAD_TAB_WIDTH = 150;
 
@@ -51,8 +42,13 @@ export const ThreadsView: React.FC<ThreadsViewProps> = ({
 
   const loggedInUser = useGetLoggedInUserType();
   const isDistributor = loggedInUser === InviteUserType.DISTRIBUTOR;
-  const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
-  const { data, isLoading } = useApplyThreadsFilter({
+  const {
+    customerThreads,
+    issueThreads,
+    groupThreads,
+    closedIssueThreadsCount,
+    isLoading,
+  } = useApplyThreadsFilter({
     selectedThread:
       selectedTab === ThreadsTab.CUSTOMER
         ? 'C'
@@ -60,47 +56,10 @@ export const ThreadsView: React.FC<ThreadsViewProps> = ({
         ? ChannelTypeEnum.ISSUETHREAD
         : ChannelTypeEnum.GROUPTHREAD,
   });
-  const customerThreads = Object.values(useAppSelector(getCustomerThreads))
-    ?.map((thread) => ({
-      ...thread,
-      unreadCount: unReadMessagesCount?.[thread.id]?.count || 0,
-    }))
-    .filter((item) =>
-      data.length ? data.find((filterData) => filterData.id === item.id) : true
-    );
-
-  const allIssueThreads = Object.values(useAppSelector(getIssueThreads))
-    ?.map((thread) => ({
-      ...thread,
-      unreadCount: unReadMessagesCount?.[thread.id]?.count || 0,
-    }))
-    .filter((item) =>
-      data.length ? data.find((filterData) => filterData.id === item.id) : true
-    );
-  const issueThreads = allIssueThreads.filter(
-    (thread) =>
-      thread.issueStatus !== IssueStatus.CLOSED || thread.unreadCount > 0
-  );
-  const groupThreads = Object.values(useAppSelector(getGroupThreads))
-    ?.map((thread) => ({
-      ...thread,
-      unreadCount: unReadMessagesCount?.[thread.id]?.count || 0,
-    }))
-    .filter((item) =>
-      data.length ? data.find((filterData) => filterData.id === item.id) : true
-    );
-
-  const appliedFilters = useAppSelector(getAppliedFilters);
 
   const threads = useMemo(
     () => [...issueThreads, ...groupThreads],
     [groupThreads, issueThreads]
-  );
-  const closedIssueThreadsCount = useMemo(
-    () =>
-      allIssueThreads?.filter((th) => th?.issueStatus === IssueStatus.CLOSED)
-        ?.length || 0,
-    [allIssueThreads]
   );
 
   const distThreadsList = useMemo(() => {
@@ -195,31 +154,6 @@ export const ThreadsView: React.FC<ThreadsViewProps> = ({
         animated: true,
       });
     }
-  };
-
-  const filterThreads = (threads: ChannelDetails[]) => {
-    const unreadFilter =
-      appliedFilters?.booleanInputItem?.[
-        BooleanInputItemOptions.UnreadMessages
-      ];
-    const threadTagFilters = appliedFilters?.listInputItem?.[
-      ListInputItemOptions.threadActionsTags
-    ].find((f) => f?.selected)?.value;
-    const issueTransactionFilters = appliedFilters?.listInputItem?.[
-      ListInputItemOptions.issueTransactionType
-    ].find((f) => f?.selected)?.value;
-
-    return threads.filter((thread) => {
-      const unread = unreadFilter ? (thread.unreadCount as number) > 0 : true;
-      const tag = threadTagFilters ? threadTagFilters === thread.action : true;
-      const issueType = issueTransactionFilters
-        ? issueTransactionFilters === thread.transactionType
-        : true;
-      return (
-        unread &&
-        (selectedTab === 0 ? tag : selectedTab === 1 ? issueType : true)
-      );
-    });
   };
 
   if (isDistributor)
@@ -332,10 +266,11 @@ export const ThreadsView: React.FC<ThreadsViewProps> = ({
         {Object.entries(threadsData).map(([type, { data }], index) => (
           <ThreadsList
             key={index}
-            threads={filterThreads(data)}
+            threads={data}
             type={type as ChannelTypeEnum}
             closedIssueThreadsCount={closedIssueThreadsCount}
             onNavigateClosedThreads={onNavigateClosedThreads}
+            isLoading={isLoading}
           />
         ))}
       </PagerView>

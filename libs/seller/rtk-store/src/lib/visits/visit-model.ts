@@ -35,23 +35,27 @@ export interface VisitRequestParams {
   isSeller?: boolean;
 }
 export interface RecordCheckInResponse {
-  userId: string;
   customerId: string;
   lat: string;
   lng: string;
   visitedDateTime: string;
-  id: string;
   createdDate: string;
   updatedDate: string;
+  locationStatus: string;
+  teamMemberId: string;
+  workspaceId: string;
 }
 export interface RecordCheckInRequest {
-  userId?: string;
-  customerId: string;
-  lat: string;
-  lng: string;
-  visitedDateTime: string;
-  workspaceId: string;
-  teamMemberId?: string;
+  body: {
+    teamMemberId: string;
+    customer_Id: string;
+    lat: string;
+    lng: string;
+    visitedDateTime: string;
+  };
+  params: {
+    sellerWorkspaceId: string;
+  };
 }
 export interface VisitCustomerRes {
   visits: VisitResponse[];
