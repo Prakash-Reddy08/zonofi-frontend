@@ -216,7 +216,7 @@ export const useProductPerformanceReport = () => {
     quantity: '',
     asp: renderFooterContentItem(
       {
-        title: 'Total Value',
+        title: 'Avg Selling Price',
         value: getFormattedAmount(
           productPerformanceReportAPIResponse?.data?.averageSellingPrice
             ? Number(

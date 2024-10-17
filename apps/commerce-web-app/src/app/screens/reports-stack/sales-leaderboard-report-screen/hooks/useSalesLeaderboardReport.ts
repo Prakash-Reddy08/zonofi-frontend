@@ -52,7 +52,7 @@ export const useSalesLeaderboardReport = () => {
         : {}),
       orderBy: [
         {
-          column: sortBy,
+          column: sortBy?.toLowerCase(),
           order: sortDirection,
         },
       ],

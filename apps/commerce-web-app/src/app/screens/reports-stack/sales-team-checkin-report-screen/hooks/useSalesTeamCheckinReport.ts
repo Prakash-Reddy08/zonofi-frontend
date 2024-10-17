@@ -43,6 +43,8 @@ export const useSalesTeamCheckinReport = () => {
   const appliedSiftFilters = useAppSelector(
     getAppliedFiltersByScreen(SiftScreenEnum.SALES_TEAM_CHECKINS_REPORT)
   );
+  const [isCustomerDetailsDrawerOpen, setIsCustomerDetailsDrawerOpen] = React.useState(false);
+  const [selectedId, setSelectedId] = React.useState('');
 
   const fetchReport = (type?: string) => {
     const customer = appliedSiftFilters?.customer;
@@ -63,7 +65,7 @@ export const useSalesTeamCheckinReport = () => {
         : {}),
       orderBy: [
         {
-          column: sortBy,
+          column: sortBy?.toLowerCase(),
           order: sortDirection,
         },
       ],
@@ -336,5 +338,9 @@ export const useSalesTeamCheckinReport = () => {
     summaryFooterData,
     theme,
     isSearchShow,
+    setIsCustomerDetailsDrawerOpen,
+    isCustomerDetailsDrawerOpen,
+    selectedId,
+    setSelectedId,
   };
 };

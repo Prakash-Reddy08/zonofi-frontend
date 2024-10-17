@@ -97,7 +97,7 @@ export const SalesLeaderboardReportScreen: React.FC<
         <div className="sales-leaderboard-report-custom-header">
           <CustomHeader
             left={[]}
-            right={['filter', 'scheduler', 'break', 'pagination']}
+            right={['filter', 'break', 'pagination']}
             pagination={{
               startRecord: isSearchShow
                 ? onEnterPagination?.startRecord
