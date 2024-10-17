@@ -36,6 +36,7 @@ interface ReportListProps {
   setOpenTeamDetailsDrawer?: (val: boolean) => void;
   startRecord: number;
   reportType?: ReportType;
+  setSelectedId?: React.Dispatch<React.SetStateAction<string>>
 }
 
 export const getReportTag = (tag: string, theme: Theme) => {
@@ -75,6 +76,7 @@ export const ReportList: React.FC<ReportListProps> = ({
   setOpenTeamDetailsDrawer,
   startRecord,
   reportType,
+  setSelectedId
 }) => {
   const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
@@ -106,6 +108,11 @@ export const ReportList: React.FC<ReportListProps> = ({
               item?.customername ||
               item?.customerName
             }
+            color={colors.vividSkyBlue.color}
+            textWithHyperLink={true}
+            onClickAction={() => {
+              setSelectedId &&  setSelectedId(item?.customerId || item?.inviteid)
+            }}
             truncateValue={20}
           />
         ) : (

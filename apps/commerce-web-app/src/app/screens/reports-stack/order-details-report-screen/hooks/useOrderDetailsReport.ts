@@ -16,7 +16,7 @@ import {
 } from '@zonofi/commerce-reports-stack';
 import { getFormattedAmount } from '@zonofi/common';
 import moment from 'moment';
-import { useContext, useEffect } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { ThemeContext, renderFooterContentItem } from '@zonofi/shared';
 import _ from 'lodash';
 import { convertUTCToIST } from '@zonofi/common';
@@ -39,6 +39,8 @@ export const useOrderDetailsReport = () => {
     useOrderDetailsReportMutation();
   const [orderReportEnterReq, orderReportEnterResponse] =
     useOrderDetailsReportMutation();
+  const [isCustomerDetailsDrawerOpen, setIsCustomerDetailsDrawerOpen] = React.useState(false);
+  const [selectedId, setSelectedId] = React.useState('');
 
   const [orderReportFilterAPI] = useOrderDetailsReportFilterMutation();
 
@@ -288,5 +290,9 @@ export const useOrderDetailsReport = () => {
     theme,
     isSearchShow,
     filters,
+    setIsCustomerDetailsDrawerOpen,
+    isCustomerDetailsDrawerOpen,
+    selectedId,
+    setSelectedId,
   };
 };
