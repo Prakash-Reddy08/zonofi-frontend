@@ -971,6 +971,7 @@ export type SalesTeamCheckInReportColumnKey =
   | 'sNo'
   | 'checkInDate'
   | 'checkInTime'
+  | 'checkInStatus'
   | 'customerName'
   | 'salesPersonName'
   | 'noOfOrders'

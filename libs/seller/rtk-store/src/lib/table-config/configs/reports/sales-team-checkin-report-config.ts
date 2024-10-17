@@ -18,6 +18,9 @@ export const salesTeamCheckInReportConfig: Record<
     name: 'Check In Time:',
     // sortField: 'visiteddate',
   },
+  checkInStatus: {
+    name: 'Check In Status',
+  },
   customerName: {
     name: 'Customer',
   },
