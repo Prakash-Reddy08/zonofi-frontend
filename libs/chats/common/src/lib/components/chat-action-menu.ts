@@ -182,7 +182,7 @@ export const useGetChatActions = (
             icon: 'CollectPayment',
             onPress: () => actionPress(ChatActionType.COLLECT_PAYMENT),
             color: colors.sereneBlue,
-            disabled: false,
+            disabled: isMember,
             hide: false,
           },
         }
