@@ -18,7 +18,7 @@ export const visitSlice = createSlice({
     updateTodayVisitedCustomerIds(state, action) {
       let newList = [...state.todayVisitedCustomersIds];
       if (action.payload?.append) {
-        newList.push(action.payload.payload);
+        newList = [...newList, ...action.payload.payload];
       } else {
         newList = action.payload.payload;
       }
