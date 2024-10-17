@@ -5,8 +5,8 @@ import TimelineSeparator from '@mui/lab/TimelineSeparator';
 import TimelineConnector from '@mui/lab/TimelineConnector';
 import TimelineContent from '@mui/lab/TimelineContent';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
-import { VisitedCard } from '../components/visitedCard';
-import { styled } from '@mui/system';
+import VisitedCard from '../components/visitedCard';
+import { styled } from '@mui/material';
 import { VisitResponse } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { UseActivityTabState, UseGoogleMapState } from '../hooks/modal';
@@ -60,7 +60,7 @@ const TimeLine = (props: TimeLineProps) => {
         <SeperatorWithIcon icon={SHARED_SVGS.TimelineClockInOut} />
         <Content>
           <div className="clockin-clockout">
-            <img alt="clock-out" src={SHARED_SVGS.ClockOut} />
+            <img alt="clock-out" src={SHARED_SVGS.ClockIn} />
             <span
               style={{
                 ...theme.fontConfig.semiBold,
@@ -68,7 +68,7 @@ const TimeLine = (props: TimeLineProps) => {
                 color: '#151515',
               }}
             >
-              {clockOutTime} • Clock Out
+              {clockinTime} • Clock In
             </span>
           </div>
         </Content>
@@ -93,7 +93,7 @@ const TimeLine = (props: TimeLineProps) => {
         />
         <Content>
           <div className="clockin-clockout">
-            <img alt="clock-out" src={SHARED_SVGS.ClockIn} />
+            <img alt="clock-out" src={SHARED_SVGS.ClockOut} />
             <span
               style={{
                 ...theme.fontConfig.semiBold,
@@ -101,7 +101,7 @@ const TimeLine = (props: TimeLineProps) => {
                 color: '#151515',
               }}
             >
-              {clockinTime} • Clock In
+              {clockOutTime} • Clock Out
             </span>
           </div>
         </Content>

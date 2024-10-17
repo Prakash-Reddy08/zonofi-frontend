@@ -90,40 +90,42 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
           </div>
         )}
       </span>
-      <div className="header-left">
-        <div
-          style={{
-            ...theme.fontConfig.semiBold,
-            color: '#808285',
-            ...globalStyles.mL14,
-            ...globalStyles.font12,
-          }}
-        >
-          {!isEmpty(lastUpdateAt)
-            ? `Last updated at ${moment(lastUpdateAt?.split('.')?.[0]).format(
-                'Do MMM, YYYY hh:mm:ss a'
-              )}`
-            : ''}
-        </div>
-        <ReportHeaderDateDropdown />
-        <button
-          className="download-button"
-          onClick={() => {
-            getFetchDownloadApi();
-          }}
-        >
-          <img alt="download" src={SHARED_SVGS.Download} />
-          <span
+      {!isSalesMemberDetails && (
+        <div className="header-left">
+          <div
             style={{
               ...theme.fontConfig.semiBold,
-              fontSize: '14px',
-              color: '#FFFFFF',
+              color: '#808285',
+              ...globalStyles.mL14,
+              ...globalStyles.font12,
             }}
           >
-            {isDownloading ? 'Please Wait...' : 'Download'}
-          </span>
-        </button>
-      </div>
+            {!isEmpty(lastUpdateAt)
+              ? `Last updated at ${moment(lastUpdateAt?.split('.')?.[0]).format(
+                  'Do MMM, YYYY hh:mm:ss a'
+                )}`
+              : ''}
+          </div>
+          <ReportHeaderDateDropdown />
+          <button
+            className="download-button"
+            onClick={() => {
+              getFetchDownloadApi();
+            }}
+          >
+            <img alt="download" src={SHARED_SVGS.Download} />
+            <span
+              style={{
+                ...theme.fontConfig.semiBold,
+                fontSize: '14px',
+                color: '#FFFFFF',
+              }}
+            >
+              {isDownloading ? 'Please Wait...' : 'Download'}
+            </span>
+          </button>
+        </div>
+      )}
     </div>
   );
 };
