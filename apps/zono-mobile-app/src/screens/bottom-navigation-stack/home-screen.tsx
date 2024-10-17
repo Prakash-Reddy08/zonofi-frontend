@@ -2,7 +2,6 @@ import React from 'react';
 import { BottomNavigationStackNavProps } from '../../navigation';
 import {
   StatusBar,
-  StyleSheet,
   View,
   ScrollView,
   Image,
@@ -10,18 +9,14 @@ import {
   Linking,
 } from 'react-native';
 import {
-  AsyncStorageKeys,
-  EmitterKeys,
   FeedsModal,
   OrdersAndDashboardInfo,
   PlaceOrderBanner,
   Strings,
   ZONOAPPROUTES,
   colors,
-  getDataFromAsyncStorage,
   globalStyles,
   QuickLinksGroup,
-  AppName,
   TopHeader,
   fonts,
   LedgerInfoScroll,
@@ -54,8 +49,6 @@ import {
   useLazySearchCustomerQuery,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { useCopilot } from 'react-native-copilot';
-import { emitter } from '../../app/App';
 import { useFocusEffect } from '@react-navigation/native';
 import { getConfigValue } from '@zonofi/common';
 const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.84;
@@ -63,7 +56,6 @@ const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.84;
 export const HomeScreen: React.FC<
   BottomNavigationStackNavProps<'HomeScreen'>
 > = ({ navigation }) => {
-  const [guidedTourComplete, setGuidedTourComplete] = React.useState(true);
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
 
   const loggedInUserType = useGetLoggedInUserType();
@@ -89,7 +81,6 @@ export const HomeScreen: React.FC<
     [visitedCustomersList, checkinCustomer]
   );
 
-  const { goToNth } = useCopilot();
   const allCampaigns = getCampaigns(store.getState());
 
   const defaultAllCategory = useAppSelector(getDefaultCategory);
@@ -111,21 +102,9 @@ export const HomeScreen: React.FC<
   });
 
   React.useEffect(() => {
-    getData();
     if (!isDistributor) {
       dispatch(updateIsDistributorFlow(true));
     }
-  }, []);
-
-  React.useEffect(() => {
-    getData();
-    const listener = () => {};
-
-    emitter.on(EmitterKeys.ONLASTPAGECHANGE, listener);
-
-    return () => {
-      emitter.off(EmitterKeys.ONLASTPAGECHANGE, listener);
-    };
   }, []);
 
   const navigateToProducts = () => {
@@ -184,21 +163,6 @@ export const HomeScreen: React.FC<
     });
   };
 
-  const getData = async () => {
-    try {
-      const value = await getDataFromAsyncStorage(
-        AsyncStorageKeys.GUDIDEDTOURCOMPLETE
-      );
-      const value1 = await getDataFromAsyncStorage(
-        AsyncStorageKeys.GUIDEDTOURSKIPPED
-      );
-      if (value !== null || value1 === 'true') {
-        setGuidedTourComplete(true);
-      } else {
-        setGuidedTourComplete(true);
-      }
-    } catch (e) {}
-  };
   const SubHeader = selectedPrincipalAccount?.customerCode && (
     <View style={[globalStyles.flexRow]}>
       <Text
@@ -295,14 +259,7 @@ export const HomeScreen: React.FC<
         onshowCallClick={!isDistributor && onshowCallClick}
       />
       <ScrollView>
-        <View
-          style={[{ backgroundColor: colors['lightTheme'].blueGray }]}
-          onLayout={() => {
-            if (!guidedTourComplete) {
-              goToNth(2);
-            }
-          }}
-        >
+        <View style={[{ backgroundColor: colors['lightTheme'].blueGray }]}>
           {isSales && !foundCurrentCustomerInVisitedList && (
             <MissedCheckinButton onPress={checkLocationPermission} />
           )}
@@ -459,11 +416,3 @@ export const HomeScreen: React.FC<
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  scrollHeader: {
-    lineHeight: 24,
-    marginLeft: 10,
-    marginBottom: 8,
-  },
-});
