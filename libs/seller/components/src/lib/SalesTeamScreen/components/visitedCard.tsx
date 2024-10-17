@@ -59,6 +59,7 @@ const VisitedCard = (props: VisitedCarsProps) => {
           btnText: 'Modify Location',
           onButtonClick: (id: string) => {
             setModifyLocation(id);
+            setUpdateCustomer(id);
           },
           // btnText: 'Save Location',
           // onButtonClick: () => {},
@@ -315,7 +316,7 @@ const VisitedCard = (props: VisitedCarsProps) => {
                   fontColor="#44546F"
                   fontSize="12px"
                 />
-                {(!isEmpty(visits.customerDetails.physicalAddress.address1) ||
+                { visits.locationStatus !== VisitLocationStatus.UNAVAILABLE && (!isEmpty(visits.customerDetails.physicalAddress.address1) ||
                   !isEmpty(
                     visits.customerDetails.physicalAddress.address2
                   )) && (

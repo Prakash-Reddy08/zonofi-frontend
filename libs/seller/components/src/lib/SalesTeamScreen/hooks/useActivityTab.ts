@@ -17,14 +17,25 @@ import { useSearchParams } from 'react-router-dom';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { VisitLocationStatus } from '@zonofi/common';
 import { UseActivityTabState } from './modal';
+import { isEmpty } from 'lodash';
+import { useGoogleAddress } from './useGoogleAddress';
 
 export const useActivityTab = (): UseActivityTabState => {
   const [params] = useSearchParams();
+  const { getLocation } = useGoogleAddress();
   const [popup, setPopup] = useState(false);
   const [isCustomerDetailsDrawerOpen, setIsCustomerDetailsDrawerOpen] =
     useState(false);
   const [selectedId, setSelectedId] = useState('');
   const [modifyLocation, setModifyLocation] = useState('');
+  const [location, setLocation] = useState<string | null>(null);
+  const [updateCustomerLatLng, setUpdateCustomerLatLng] = useState<{
+    lat: number;
+    lng: number;
+  }>({
+    lat: null,
+    lng: null,
+  });
   const [updateCustomer, setUpdateCustomer] = useState('');
   const [userClockInData, setUserColckinData] = useState<ClockInRecord[]>([]);
   const [updatedLatLng, setUpdatedLatLng] = useState<{
@@ -117,6 +128,20 @@ export const useActivityTab = (): UseActivityTabState => {
   };
 
   const updateLoaction = (visitId: string) => {
+    if (!isEmpty(updateCustomer)) {
+      updateLatLng({
+        visitId: visitId,
+        sellerWorkspaceId: workSpace.id,
+        body: {
+          lat: updateCustomerLatLng.lat,
+          lng: updateCustomerLatLng.lng,
+          physicalAddress: location,
+        },
+      });
+      setModifyLocation('');
+      getUserActivity();
+    }
+
     if (
       updatedLatLng.latLng.lat !== null &&
       updatedLatLng.latLng.lng !== null
@@ -179,6 +204,21 @@ export const useActivityTab = (): UseActivityTabState => {
   }, [useActivityRes]);
 
   // console.log('scrollViewDate',scrollViewDate)
+
+  useEffect(() => {
+    const data = useActivityRes?.data?.visits
+      ?.filter((visit) => visit.id === updateCustomer)
+      .map((item) => ({ lat: Number(item.lat), lng: Number(item.lng) }))[0];
+    setUpdateCustomerLatLng(data);
+    const fetchLocation = async () => {
+      if (data?.lat && data?.lng) {
+        const loc = await getLocation(Number(data.lat), Number(data.lng));
+        setLocation(loc);
+      }
+    };
+
+    fetchLocation();
+  }, [updateCustomer]);
 
   return {
     latLngData,
