@@ -18,7 +18,7 @@ import {
   useReportCore,
 } from '@zonofi/commerce-reports-stack';
 import moment from 'moment';
-import { useContext, useEffect } from 'react';
+import { useContext, useEffect, useState } from 'react';
 
 export const useInvoiceReport = () => {
   const { theme } = useContext(ThemeContext);
@@ -45,7 +45,8 @@ export const useInvoiceReport = () => {
     invoicePerformanceReportEnterAPI,
     invoicePerformanceReportEnterAPIResponse,
   ] = useInvoiceReportMutation();
-
+  const [isCustomerDetailsDrawerOpen, setIsCustomerDetailsDrawerOpen] = useState(false);
+  const [selectedId, setSelectedId] = useState('');
   const [invoiceReportFilterApi] = useInvoiceReportFilterMutation();
 
   const fetchReport = (type?: string) => {
@@ -338,5 +339,9 @@ export const useInvoiceReport = () => {
     toastMsg,
     reportColumnConfig,
     summaryFooterData,
+    setIsCustomerDetailsDrawerOpen,
+    isCustomerDetailsDrawerOpen,
+    selectedId,
+    setSelectedId
   };
 };
