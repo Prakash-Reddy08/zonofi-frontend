@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { Avatar, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { Button, Radio } from '@mui/material';
 import { getFormattedAmount, VisitLocationStatus } from '@zonofi/common';
@@ -9,15 +9,18 @@ import { CustomerDetailsDrawer } from '@zonofi/commerce-customers-stack';
 import { UseActivityTabState, UseGoogleMapState } from '../hooks/modal';
 import moment from 'moment';
 import { SVGS } from '../../Assets';
+import { useGoogleAddress } from '../hooks/useGoogleAddress';
 interface VisitedCarsProps {
   visits: VisitResponse;
   activityData: UseActivityTabState;
   mapData: UseGoogleMapState;
 }
 
-export const VisitedCard = (props: VisitedCarsProps) => {
+const VisitedCard = (props: VisitedCarsProps) => {
   const { visits, activityData, mapData } = props;
   const { theme } = useContext(ThemeContext);
+  const [location, setLocation] = useState<string | null>(null);
+  const locationFetched = useRef(false);
   const {
     modifyLocation,
     isCustomerDetailsDrawerOpen,
@@ -31,6 +34,7 @@ export const VisitedCard = (props: VisitedCarsProps) => {
     setUpdatedLatLng,
   } = activityData;
   const { geoAddressOption, getGeoLocation } = mapData;
+  const { getLocation } = useGoogleAddress();
   const getString = ({ text, color }) => {
     return (
       <span
@@ -50,8 +54,12 @@ export const VisitedCard = (props: VisitedCarsProps) => {
       case VisitLocationStatus.UNAVAILABLE:
         return {
           icon: <SHARED_SVGS.OutlineWarning color="#8C3CFF" />,
-          btnText: 'Save Location',
-          onButtonClick: () => {},
+          btnText: 'Modify Location',
+          onButtonClick: (id: string) => {
+            setModifyLocation(id);
+          },
+          // btnText: 'Save Location',
+          // onButtonClick: () => {},
           message: getString({
             text: 'New location detected.',
             color: '#8C3CFF',
@@ -60,10 +68,10 @@ export const VisitedCard = (props: VisitedCarsProps) => {
       case VisitLocationStatus.INCORRECT:
         return {
           icon: <SHARED_SVGS.OutlineWarning color="#DD360C" />,
-          btnText: 'Modify Location',
-          onButtonClick: (id: string) => {
-            setModifyLocation(id);
-          },
+          // btnText: 'Modify Location',
+          // onButtonClick: (id: string) => {
+          //   setModifyLocation(id);
+          // },
           message: getString({
             text: 'Check-in detected at an incorrect location.',
             color: '#DD360C',
@@ -80,28 +88,38 @@ export const VisitedCard = (props: VisitedCarsProps) => {
     }
   };
 
+  useEffect(() => {
+    const fetchLocation = async () => {
+      if (visits.lat && visits.lng && !locationFetched.current) {
+        locationFetched.current = true;
+        const loc = await getLocation(Number(visits.lat), Number(visits.lng));
+        setLocation(loc);
+      }
+    };
+
+    fetchLocation();
+  }, [visits.lat, visits.lng]);
   return (
     <>
       <div className="visited-card">
         <div className="visited-card-user-avatar">
           <Avatar size={32} cfa={true} title="Nagarjuna Agri Tech Ltd" />
           <div className="visited-card-user-info">
-            <span
-              style={{
-                ...theme.fontConfig.semiBold,
-                fontSize: '14px',
-                color: '#32A7E8',
-                textTransform: 'capitalize',
-                textDecoration: 'underline',
-                cursor: 'pointer',
-              }}
+            <GetString
+              text={visits.customerDetails.name}
               onClick={() => {
                 setSelectedId(visits.customerDetails.id);
                 setIsCustomerDetailsDrawerOpen(true);
               }}
-            >
-              {visits.customerDetails.name}
-            </span>
+              fontSize="14px"
+              fontColor="#32A7E8"
+              fontStyle="semibold"
+              style={{
+                textTransform: 'capitalize',
+                textDecoration: 'underline',
+                cursor: 'pointer',
+              }}
+            />
             <span
               style={{
                 ...theme.fontConfig.regular,
@@ -115,6 +133,15 @@ export const VisitedCard = (props: VisitedCarsProps) => {
                   : ''
               }`}
             </span>
+            <GetString
+              text={
+                !isEmpty(visits.customerDetails.location)
+                  ? `Lat & Lon:${visits.customerDetails.location}`
+                  : ''
+              }
+              fontSize="12px"
+              fontColor="#758195"
+            />
           </div>
         </div>
         <div style={{ border: '1px solid #EEEFF2', margin: '0 -16px' }} />
@@ -154,7 +181,7 @@ export const VisitedCard = (props: VisitedCarsProps) => {
                       color: '#44546F',
                     }}
                   >
-                    {`${order.totalLineItems} SKUs • ${getFormattedAmount(
+                    {`${order.totalQuantity} SKUs • ${getFormattedAmount(
                       Number(order.totalWithTax)
                     )}`}
                   </span>
@@ -217,24 +244,24 @@ export const VisitedCard = (props: VisitedCarsProps) => {
             width={'24px'}
           />
           <div className="visited-card-location-detail">
-            <span
-              style={{
-                ...theme.fontConfig.semiBold,
-                fontSize: '12px',
-                color: '#151515',
-              }}
-            >
-              {`${moment(visits.visitedDateTime).format('h:mm A')} Check In`}
-            </span>
-            <span
-              style={{
-                ...theme.fontConfig.regular,
-                fontSize: '12px',
-                color: '#44546F',
-              }}
-            >
-              {`${visits.customerDetails.physicalAddress.address1} ${visits.customerDetails.physicalAddress.address2} Lat & Lon:${visits.lat}, ${visits.lng}`}
-            </span>
+            <GetString
+              text={`${moment(visits.visitedDateTime).format(
+                'h:mm A'
+              )} Check In`}
+              fontSize="12px"
+              fontColor="#151515"
+              fontStyle="semibold"
+            />
+            <GetString
+              text={isEmpty(location) ? 'Address: N/A' : location}
+              fontSize="12px"
+              fontColor="#44546F"
+            />
+            <GetString
+              text={` Lat & Lon:${visits.lat}, ${visits.lng}`}
+              fontSize="12px"
+              fontColor="#44546F"
+            />
             <div className="visited-card-status">
               {getLocationStatus().icon}
               {getLocationStatus().message}
@@ -371,3 +398,5 @@ export const VisitedCard = (props: VisitedCarsProps) => {
     </>
   );
 };
+
+export default React.memo(VisitedCard);
