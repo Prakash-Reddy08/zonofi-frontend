@@ -5,11 +5,12 @@ import {
   getWorkspaceId,
   useAppSelector,
   useLazyDeleteDocumentQuery,
-  useUploadWorkspaceDocumentsMutation,
+  useQrCodeWorkspaceDocumentsMutation,
   useGetLoggedInUserType,
   getUserData,
   store,
 } from '@zonofi/seller-rtk-store';
+
 
 import {
   LoadingSpinner,
@@ -53,8 +54,8 @@ export const QrImageList: React.FC<QrImageListProps> = ({
 
   const cardWidth = 165;
 
-  const [upload, uploadResponse] = useUploadWorkspaceDocumentsMutation();
-  const [updateUpload, updateResponse] = useUploadWorkspaceDocumentsMutation();
+  const [upload, uploadResponse] = useQrCodeWorkspaceDocumentsMutation();
+  const [updateUpload, updateResponse] = useQrCodeWorkspaceDocumentsMutation();
   const [deleteFile, deleteResponse] = useLazyDeleteDocumentQuery();
   const user = getUserData(store.getState());
   console.log(user, 'return the user');
@@ -62,6 +63,16 @@ export const QrImageList: React.FC<QrImageListProps> = ({
 
   const userName = user?.firstName;
   const workspaceId = useAppSelector(getWorkspaceId);
+
+  React.useEffect(() => {
+    const defaultQrCode = qrCodes.find((qrCode) => qrCode.defaultQr === 'true');
+
+    if (defaultQrCode) {
+      setSelected(defaultQrCode);
+    } else if (qrCodes.length > 0) {
+      setSelected(qrCodes[0]);
+    }
+  }, [qrCodes]);
 
   const checkContainerWidth = () => {
     const container = document.querySelector('.qr-image-list') as HTMLElement;
@@ -142,7 +153,7 @@ export const QrImageList: React.FC<QrImageListProps> = ({
             mimeType: file.type,
             subType: 'qr_code',
             userName: userName,
-            ...(loggerType === 'cfa' ? { cfaId: cfaId } : {}),
+            ...(loggerType === 'cfa' ? { teamMemberId: user?.inviteId } : {}),
           });
         } else {
           setIsInvalidQR(true);
@@ -192,7 +203,7 @@ export const QrImageList: React.FC<QrImageListProps> = ({
       subType: 'qr_code',
       defaultQr: 'true',
       userName: userName,
-      ...(loggerType === 'cfa' ? { cfaId: cfaId } : {}),
+      ...(loggerType === 'cfa' ? { teamMemberId: user?.inviteId  } : {}),
     };
      console.log("handleDefault")
     updateUpload(uploadData);

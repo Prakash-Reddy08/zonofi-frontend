@@ -365,14 +365,14 @@ export const ReportList: React.FC<ReportListProps> = ({
             onClickAction={() => {
               index - 1 !== reportsData.length &&
                 navigate(
-                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.INVOICE_REPORTS}?customerId=${item?.customerId}&invoiceStatus=P`
+                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.INVOICE_REPORTS}?customerId=${item?.customerId}&invoiceStatus=P&invoiceStatus=PP`
                 );
               dispatch(
                 updateAppliedFiltersByScreenAndValue({
                   screen: SiftScreenEnum?.INVOICE_REPORTS,
                   value: {
                     customerId: [item?.customerId],
-                    invoiceStatus: ['P'],
+                    invoiceStatus: ['P', 'PP'],
                   },
                 })
               );
