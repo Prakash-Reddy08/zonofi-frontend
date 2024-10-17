@@ -134,18 +134,23 @@ const VisitedCard = (props: VisitedCarsProps) => {
                 color: '#758195',
               }}
             >
-              {`+91 ${visits.customerDetails.phone.slice(3)} ${
-                !isEmpty(visits.customerDetails.physicalAddress.address1)
-                  ? '• ' + visits.customerDetails.physicalAddress.address1
-                  : ''
-              }`}
+              {`+91 ${visits.customerDetails.phone.slice(3)}`}
             </span>
             <GetString
-              text={
+              fontColor="#758195"
+              fontSize="12px"
+              text={`Address: ${
+                !isEmpty(visits.customerDetails.physicalAddress.address1)
+                  ? visits.customerDetails.physicalAddress.address1
+                  : '-'
+              }`}
+            />
+            <GetString
+              text={`Lat & Lon: ${
                 !isEmpty(visits.customerDetails.location)
-                  ? `Lat & Lon:${visits.customerDetails.location}`
-                  : ''
-              }
+                  ? `${visits.customerDetails.location}`
+                  : '-'
+              }`}
               fontSize="12px"
               fontColor="#758195"
             />
@@ -260,12 +265,12 @@ const VisitedCard = (props: VisitedCarsProps) => {
               fontStyle="semibold"
             />
             <GetString
-              text={isEmpty(location) ? 'Address: N/A' : location}
+              text={`Address: ${isEmpty(location) ? '-' : location}`}
               fontSize="12px"
               fontColor="#44546F"
             />
             <GetString
-              text={` Lat & Lon:${visits.lat}, ${visits.lng}`}
+              text={` Lat & Lon: ${visits.lat}, ${visits.lng}`}
               fontSize="12px"
               fontColor="#44546F"
             />
