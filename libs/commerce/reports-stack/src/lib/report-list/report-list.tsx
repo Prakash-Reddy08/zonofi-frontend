@@ -10,6 +10,7 @@ import {
   colors,
   PRINCIPAL_COMMERCE_APP_ROUTES,
   ALL_ROUTES,
+  DrillDownText,
 } from '@zonofi/shared';
 import {
   ColumnConfig,
@@ -91,6 +92,8 @@ export const ReportList: React.FC<ReportListProps> = ({
   const getTableData = (data: any[]) => {
     return data?.map((item, index) => ({
       sNo: item?.isFooter ? '' : startRecord + index,
+      checkInStatus: item?.checkinStatus ?? '-',
+      checkInTime: moment(item?.checkInDate).format('hh:mm A') ?? '-',
       customerName:
         typeof item?.customerfirmname === 'string' ||
         typeof item?.companyName === 'string' ||
@@ -137,9 +140,10 @@ export const ReportList: React.FC<ReportListProps> = ({
           <TexWithTruncate
             textWithHyperLink={false}
             onClickAction={() => {
-              navigate(
-                `${PRINCIPAL_COMMERCE_APP_ROUTES?.ORDER_REPORTS}?customer=${item?.customerId}`
-              );
+              index - 1 !== reportsData.length &&
+                navigate(
+                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.ORDER_REPORTS}?customer=${item?.customerId}`
+                );
             }}
             title={item?.totalOrders ?? '0'}
             truncateValue={20}
@@ -181,9 +185,11 @@ export const ReportList: React.FC<ReportListProps> = ({
             textWithHyperLink={true}
             color={colors.vividSkyBlue.color}
             onClickAction={() => {
-              navigate(
-                `${ALL_ROUTES.SALES_TEAM_SCREEN.path}?id=${item.salesTeamMemberId}`
-              );
+              index - 1 !== reportsData.length &&
+                navigate(
+                  `${PRINCIPAL_COMMERCE_APP_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS}?id=${item.salesTeamMemberId}&name=${item.salesPersonsName}`
+                );
+
               // fetchTeamMember && fetchTeamMember(item?.salesTeamMemberId ?? '');
               // setOpenTeamDetailsDrawer && setOpenTeamDetailsDrawer(true);
             }}
@@ -196,9 +202,10 @@ export const ReportList: React.FC<ReportListProps> = ({
           <TexWithTruncate
             textWithHyperLink={true}
             onClickAction={() => {
-              navigate(
-                `${PRINCIPAL_COMMERCE_APP_ROUTES?.CUSTOMER_PERFORMACE_REPORTS}?salesTeamMemberId=${item?.salesTeamMemberId}`
-              );
+              index - 1 !== reportsData.length &&
+                navigate(
+                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.CUSTOMER_PERFORMACE_REPORTS}?salesTeamMemberId=${item?.salesTeamMemberId}`
+                );
               dispatch(
                 updateAppliedFiltersByScreenAndValue({
                   screen: SiftScreenEnum?.CUSTOMER_PERFORMANCE_REPORTS,
@@ -217,9 +224,10 @@ export const ReportList: React.FC<ReportListProps> = ({
           <TexWithTruncate
             textWithHyperLink={true}
             onClickAction={() => {
-              navigate(
-                `${PRINCIPAL_COMMERCE_APP_ROUTES?.SALES_TEAM_CHECKIN_REPORTS}?teamMemberIds=${item?.salesTeamMemberId}`
-              );
+              index - 1 !== reportsData.length &&
+                navigate(
+                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.SALES_TEAM_CHECKIN_REPORTS}?teamMemberIds=${item?.salesTeamMemberId}`
+                );
               dispatch(
                 updateAppliedFiltersByScreenAndValue({
                   screen: SiftScreenEnum?.SALES_TEAM_CHECKINS_REPORT,
@@ -277,9 +285,10 @@ export const ReportList: React.FC<ReportListProps> = ({
                 reportType === ReportType.CUSTOMER_PERFORMANCE_REPORT &&
                 item?.customerId
               ) {
-                navigate(
-                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.ORDER_REPORTS}?customer=${item?.customerId}`
-                );
+                index - 1 !== reportsData.length &&
+                  navigate(
+                    `${PRINCIPAL_COMMERCE_APP_ROUTES?.ORDER_REPORTS}?customer=${item?.customerId}`
+                  );
                 dispatch(
                   updateAppliedFiltersByScreenAndValue({
                     screen: SiftScreenEnum?.ORDER_DETAILS_REPORT,
@@ -329,9 +338,10 @@ export const ReportList: React.FC<ReportListProps> = ({
           <TexWithTruncate
             textWithHyperLink={true}
             onClickAction={() => {
-              navigate(
-                `${PRINCIPAL_COMMERCE_APP_ROUTES?.INVOICE_REPORTS}?customerId=${item?.customerId}`
-              );
+              index - 1 !== reportsData.length &&
+                navigate(
+                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.INVOICE_REPORTS}?customerId=${item?.customerId}`
+                );
               dispatch(
                 updateAppliedFiltersByScreenAndValue({
                   screen: SiftScreenEnum?.INVOICE_REPORTS,
@@ -355,9 +365,10 @@ export const ReportList: React.FC<ReportListProps> = ({
           <TexWithTruncate
             textWithHyperLink={true}
             onClickAction={() => {
-              navigate(
-                `${PRINCIPAL_COMMERCE_APP_ROUTES?.INVOICE_REPORTS}?customerId=${item?.customerId}&invoiceStatus=P`
-              );
+              index - 1 !== reportsData.length &&
+                navigate(
+                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.INVOICE_REPORTS}?customerId=${item?.customerId}&invoiceStatus=P`
+                );
               dispatch(
                 updateAppliedFiltersByScreenAndValue({
                   screen: SiftScreenEnum?.INVOICE_REPORTS,
@@ -481,13 +492,14 @@ export const ReportList: React.FC<ReportListProps> = ({
       paymentMode: item?.paymentMode ?? '-',
       transactionType: item?.transactionType ?? '-',
       transactionValue:
-      typeof item?.transactionValue === 'string' || typeof item?.transactionValue === 'number'
-        ? getFormattedAmount(
-            (!isNaN(Number(item?.transactionValue))
-              ? Number(item?.transactionValue)
-              : 0) / 100
-          )
-        : item?.transactionValue ?? '-',    
+        typeof item?.transactionValue === 'string' ||
+        typeof item?.transactionValue === 'number'
+          ? getFormattedAmount(
+              (!isNaN(Number(item?.transactionValue))
+                ? Number(item?.transactionValue)
+                : 0) / 100
+            )
+          : item?.transactionValue ?? '-',
       paymentStatus:
         typeof item?.status === 'string' ? (
           <PaymentStatusTags paymentStatus={item?.status} />

@@ -6,17 +6,25 @@ export const salesTeamCheckInReportConfig: Record<
 > = {
   sNo: {
     name: 'S.No',
-},
-  checkInDate: {
-    name: 'Check In Date:',
-    sortField: 'visiteddate',
-  },
-   customerName: {
-    name: 'Customer',
   },
   salesPersonName: {
     name: 'Sales Person',
   },
+  checkInDate: {
+    name: 'Check In Date:',
+    sortField: 'visiteddate',
+  },
+  checkInTime: {
+    name: 'Check In Time:',
+    // sortField: 'visiteddate',
+  },
+  checkInStatus: {
+    name: 'Check In Status',
+  },
+  customerName: {
+    name: 'Customer',
+  },
+
   // noOfCheckins: {
   //   name: 'Number of checkins',
   //   alignment: 'flex-end',

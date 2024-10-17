@@ -23,9 +23,16 @@ export const useActivityTab = (): UseActivityTabState => {
   const [isCustomerDetailsDrawerOpen, setIsCustomerDetailsDrawerOpen] =
     useState(false);
   const [selectedId, setSelectedId] = useState('');
-  const [modifyLocation, setModifyLocation] = useState(false);
-  const [updateCustomer, setUpdateCustomer] = useState(false);
+  const [modifyLocation, setModifyLocation] = useState('');
+  const [updateCustomer, setUpdateCustomer] = useState('');
   const [userClockInData, setUserColckinData] = useState<ClockInRecord[]>([]);
+  const [updatedLatLng, setUpdatedLatLng] = useState<{
+    lat: number;
+    lng: number;
+  }>({
+    lat: null,
+    lng: null,
+  });
   const [userVisitActivity, setUserVisitActivity] = useState<{
     [date: string]: VisitResponse[];
   }>({});
@@ -37,6 +44,7 @@ export const useActivityTab = (): UseActivityTabState => {
       latAndLng: { lat: number; lng: number };
     }[]
   >([]);
+  const [scrollViewDate, setScrollViewDate] = useState<string[]>([]);
   const { startDate, endDate } = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.SALES_TEAM_ACTIVITY)
   );
@@ -94,6 +102,20 @@ export const useActivityTab = (): UseActivityTabState => {
     }
   };
 
+  const updateLoaction = () => {
+    console.log(updatedLatLng);
+    if (updatedLatLng.lat !== null && updatedLatLng.lng !== null) {
+      // updateLatLng({
+      //   body: {
+      //     location: [updatedLatLng.lat, updatedLatLng.lng],
+      //     senderWorkspaceId: workSpace.id,
+      //   },
+      //   workspaceId: workSpace.id,
+      //   inviteId: params?.get('id'),
+      // });
+    }
+  };
+
   useEffect(() => {
     getUserColckIn({
       sellerWorkspaceId: workSpace.id,
@@ -143,6 +165,8 @@ export const useActivityTab = (): UseActivityTabState => {
     }
   }, [useActivityRes]);
 
+  // console.log('scrollViewDate',scrollViewDate)
+
   return {
     latLngData,
     modifyLocation,
@@ -154,6 +178,10 @@ export const useActivityTab = (): UseActivityTabState => {
     isCustomerDetailsDrawerOpen,
     selectedId,
     updateCustomer,
+    updatedLatLng,
+    scrollViewDate,
+    setScrollViewDate,
+    setUpdatedLatLng,
     setUpdateCustomer,
     setSelectedId,
     setIsCustomerDetailsDrawerOpen,
@@ -163,5 +191,6 @@ export const useActivityTab = (): UseActivityTabState => {
     incrementDate,
     decrementDate,
     setDateSelectionRange,
+    updateLoaction,
   };
 };

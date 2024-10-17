@@ -1,7 +1,7 @@
 import React, { useContext } from 'react';
-import { styled } from '@mui/material';
 import { TextareaAutosize as BaseTextareaAutosize } from '@mui/base/TextareaAutosize';
 import { ThemeContext } from '@zonofi/shared';
+import { styled } from '@mui/system';
 
 interface InputTextAreaProps {
   /**

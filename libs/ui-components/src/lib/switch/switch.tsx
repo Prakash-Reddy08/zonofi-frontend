@@ -1,5 +1,6 @@
 import React from 'react';
-import { styled, Switch } from '@mui/material';
+import { Switch } from '@mui/material';
+import { styled } from '@mui/system';
 
 interface SwitchComponentProps {
   checked: boolean;
@@ -40,9 +41,10 @@ const SwitchComponent = (props: SwitchComponentProps) => {
       width: 12,
       height: 12,
       borderRadius: 6,
-      transition: theme.transitions.create(['width'], {
-        duration: 200,
-      }),
+      // Rework - Requires a permanent fix
+      // transition: theme.transitions.create(['width'], {
+      //   duration: 200,
+      // }),
     },
     '& .MuiSwitch-track': {
       borderRadius: '8px',
