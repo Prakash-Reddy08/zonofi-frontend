@@ -418,12 +418,44 @@ export const Details = (props: DetailsProps) => {
           </span>
         )}
         <div>
-          <GetString
-            text={
-              salesManData.userType === 'CFA' ? 'Select Cfa' : 'Select Division'
-            }
-            fontSize="16px"
-          />
+          <div style={{ display: 'flex', gap: 4 }}>
+            <GetString
+              text={
+                salesManData.userType === 'CFA'
+                  ? 'Select Cfa'
+                  : 'Select Division'
+              }
+              fontSize="16px"
+            />
+            {!editDivision && (
+              <span
+                onClick={() => {
+                  if (editDivision) {
+                    editDivision
+                      ? updateCfaOrDivision()
+                      : setEditDivision(true);
+                  } else {
+                    setEditPhnEmail(false);
+                    setEditDetails(false);
+                    setEditDivision(true);
+                  }
+                }}
+              >
+                <img
+                  src={SHARED_SVGS.EditIcon}
+                  alt="Edit Icon"
+                  style={{
+                    height: '15px',
+                    width: '15px',
+                    marginTop: '4px',
+                    marginRight: '7px',
+                    filter:
+                      'brightness(0) saturate(100%) invert(38%) sepia(0%) saturate(0%) hue-rotate(204deg) brightness(94%) contrast(90%)',
+                  }}
+                />
+              </span>
+            )}
+          </div>
           {salesManData.userType === 'CFA' && (
             <MultiSelect
               disabled={!editDivision}
@@ -435,7 +467,11 @@ export const Details = (props: DetailsProps) => {
               placeholder={selectedCfa.name !== '' ? '' : 'Select CFA'}
               customInputStyle={{
                 minHeight: '44px',
-                ...(!editDivision && { border: 'none', width: '100%' }),
+                ...(!editDivision && {
+                  border: 'none',
+                  width: '100%',
+                  marginTop: -1,
+                }),
               }}
             />
           )}
@@ -458,20 +494,26 @@ export const Details = (props: DetailsProps) => {
         </div>
         {(salesManData.userType === 'CFA' ||
           salesManData.userType === 'Sales') && (
-          <DualButton
-            primary={{
-              text: editDivision ? 'Save' : 'Change',
-              onClick: () =>
-                editDivision ? updateCfaOrDivision() : setEditDivision(true),
-            }}
-            secondary={
-              editDivision && {
-                text: 'Cancel',
-                fontColor: 'black',
-                onClick: () => setEditDivision(false),
-              }
-            }
-          />
+          <span>
+            {editDivision && (
+              <DualButton
+                primary={{
+                  text: editDivision ? 'Save' : 'Change',
+                  onClick: () =>
+                    editDivision
+                      ? updateCfaOrDivision()
+                      : setEditDivision(true),
+                }}
+                secondary={
+                  editDivision && {
+                    text: 'Cancel',
+                    fontColor: 'black',
+                    onClick: () => setEditDivision(false),
+                  }
+                }
+              />
+            )}
+          </span>
         )}
       </div>
       <Toast
