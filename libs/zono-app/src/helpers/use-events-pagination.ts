@@ -62,7 +62,7 @@ export const useEventsPagination = (entityTypes: EntityType[]) => {
     }
   }, [response]);
 
-  const applyReadNotification = (data: any) => {
+  const applyReadNotification = (data: Event[]) => {
     return data?.map((item) => {
       return {
         ...item,
