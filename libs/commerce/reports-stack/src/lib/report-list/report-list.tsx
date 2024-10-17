@@ -19,88 +19,88 @@ import Box from '@mui/material/Box';
 import { DataGrid, GridColDef } from '@mui/x-data-grid';
 import './report-list.scss';
 
-const columns: GridColDef[] = [
+const columns_: GridColDef[] = [
   {
     field: 'id',
     headerName: 'S.No',
-    width: 100,
+
     headerClassName: 'header-text-styles super-app-header-sticky-cell',
     cellClassName: 'super-app-sticky-cell table-cell-styles',
   },
   {
     field: 'SalespersonName',
     headerName: 'Salesperson Name',
-    width: 180,
+
     headerClassName: 'header-text-styles',
     cellClassName: 'table-cell-styles',
   },
   {
     field: 'Customers',
     headerName: 'Customers',
-    width: 130,
+
     headerClassName: 'header-text-styles',
     cellClassName: 'table-cell-styles',
   },
   {
     field: 'CheckIns',
     headerName: 'CheckIns',
-    width: 130,
+
     headerClassName: 'header-text-styles',
     cellClassName: 'table-cell-styles',
   },
   {
     field: 'NumberofOrders',
     headerName: 'Number of Orders',
-    width: 180,
+
     headerClassName: 'header-text-styles',
     cellClassName: 'table-cell-styles',
   },
   {
     field: 'TotalSKU',
     headerName: 'Total SKU',
-    width: 130,
+
     headerClassName: 'header-text-styles',
     cellClassName: 'table-cell-styles',
   },
   {
     field: 'Invoices',
     headerName: 'Invoices',
-    width: 130,
+
     headerClassName: 'header-text-styles',
     cellClassName: 'table-cell-styles',
   },
   {
     field: 'OrderValue',
     headerName: 'Order Value',
-    width: 150,
+
     headerClassName: 'header-text-styles',
     cellClassName: 'table-cell-styles',
   },
   {
     field: 'PaymentsCollectedbyUPI',
     headerName: 'Payments Collected by UPI',
-    width: 250,
+
     headerClassName: 'header-text-styles',
     cellClassName: 'table-cell-styles',
   },
   {
     field: 'PaymentscollectedbyCash',
     headerName: 'Payments collected by Cash',
-    width: 250,
+
     headerClassName: 'header-text-styles',
     cellClassName: 'table-cell-styles',
   },
   {
     field: 'PaymentsCollectedbyCheque',
     headerName: 'Payments Collected by Cheque',
-    width: 270,
+
     headerClassName: 'header-text-styles',
     cellClassName: 'table-cell-styles',
   },
   {
     field: 'TotalPaymentsCollected',
     headerName: 'Total Payments Collected',
-    width: 210,
+
     headerClassName: 'header-text-styles super-app-header-sticky-cell-last',
     cellClassName: 'super-app-sticky-cell-last table-cell-styles',
   },
@@ -109,7 +109,7 @@ const columns: GridColDef[] = [
 const rows = [
   {
     id: 1,
-    SalespersonName: 'Latif Khan',
+    SalespersonName:<div>nfkenfek</div>,
     Customers: 2,
     CheckIns: 4,
     NumberofOrders: 4,
@@ -593,14 +593,16 @@ export const ReportList: React.FC<ReportListProps> = ({
   startRecord,
 }) => {
   const { theme } = useContext(ThemeContext);
-  // const columns = useReactTableCell(
-  //   columnConfig,
-  //   setSortBy,
-  //   sortDirection,
-  //   setSortDirection,
-  //   SHARED_SVGS.SortIcon,
-  //   ''
-  // );
+  const columns = useReactTableCell(
+    columnConfig,
+    setSortBy,
+    sortDirection,
+    setSortDirection,
+    SHARED_SVGS.SortIcon,
+    ''
+  );
+
+  console.log('columns', columns)
 
   const getTableData = (data: any[]) => {
     return data?.map((item, index) => ({
@@ -864,24 +866,19 @@ export const ReportList: React.FC<ReportListProps> = ({
   };
 
   // Separate the last row from the main rows
-  const mainRows = rows.slice(0, -1);
+  const mainRows = rows;
   const lastRow = rows[rows.length - 1];
 
   // Function to get alternating row classes
-  const getRowClass = (params) => {
-    if (params.id === lastRow.id) {
-      return 'table-sticky-footer';
-    }
-     return ''
-  };
 
   const getCellClass = (params) => {
     if (params.id === lastRow.id) {
-      return 'sticky-footer';
+      return 'sticky-footer-cell';
     }
-    console.log('params47', params)
     return params.id % 2 === 0 ? 'alternate-row-white' : 'alternate-row-gray';
   };
+
+  console.log(getTableData(reportsData ?? []), 'reportsData')
 
   return (
     // <AllInclusiveTable
@@ -895,29 +892,35 @@ export const ReportList: React.FC<ReportListProps> = ({
       <Box  sx={{ flex: 1, width: '100%' }}>
         <DataGrid
           rows={mainRows}
-          columns={columns}
-          getRowClassName={getRowClass}
+          columns={columns_}
+          getRowClassName={(params) =>
+            params.indexRelativeToCurrentPage === mainRows.length - 1 ? 'table-sticky-footer' : ''
+          }
           getCellClassName={getCellClass}
           rowHeight={50}
           sx={{
             '& .MuiDataGrid-footerContainer': {
               display: 'none',
             },
-            
+
           }}
         />
-        {lastRow && columns.length > 1 && (
-          <Box className="table-sticky-footer" sx={{}}>
+        {/* {lastRow && columns.length > 1 && (
+          <Box className="table-sticky-footer" sx={{
+            width: '100%',
+            overflowX: 'auto',
+           }}>
             {columns.map((column) => (
-              <Box key={column.field} className="sticky-footer-cell"  sx={{ padding: '16px', flex: 1 }}>
+              <Box key={column.field} className="sticky-footer-cell"  sx={{ padding: '16px', flex: 1, minWidth: column.width || 150, }}>
                 {lastRow[column.field]}
               </Box>
             ))}
           </Box>
-        )}
+        )} */}
       </Box>
     </Box>
   );
 };
 
 export default ReportList;
+
