@@ -1,19 +1,10 @@
 import { SuccessModal } from '@zonofi/commerce-common';
 import {
   AppliedSiftFilterView,
-  AppliedSmartFilterView,
   CustomHeader,
   Toast,
 } from '@zonofi/seller-design-system';
-import {
-  CustomerByOrderValuee,
-  EpochScreenType,
-  SiftScreenEnum,
-  dispatch,
-  getEpochRangeWithScreen,
-  updateSearchKey,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
+import { SiftScreenEnum } from '@zonofi/seller-rtk-store';
 import {
   PRINCIPAL_COMMERCE_APP_ROUTES,
   SHARED_SVGS,
@@ -25,7 +16,6 @@ import {
   EmptyReportScreen,
   ReportHeader,
   ReportList,
-  ReportSearchCard,
   ReportSummaryCard,
   ReportType,
   ReportsBaseLayout,
@@ -36,7 +26,7 @@ import {
 import React, { useContext } from 'react';
 import './customer-performance-report-screen.scss';
 import { useCustomerPerformanceReport } from './hooks/useCustomerPerformanceReport';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
 export const CustomerPerformanceReportScreen: React.FC = () => {
   const navigate = useNavigate();

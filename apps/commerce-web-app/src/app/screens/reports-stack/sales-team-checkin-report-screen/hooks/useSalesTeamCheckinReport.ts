@@ -63,7 +63,7 @@ export const useSalesTeamCheckinReport = () => {
         : {}),
       orderBy: [
         {
-          column: sortBy,
+          column: sortBy?.toLowerCase(),
           order: sortDirection,
         },
       ],

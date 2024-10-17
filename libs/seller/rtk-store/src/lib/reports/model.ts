@@ -735,13 +735,6 @@ export interface InvoiceReportRequest {
   orderBy?: {
     column: string;
     order: string;
-    totalInvoicesIssued: number;
-    totalInvoiceValue: number;
-    numberOfPaidInvoices: number;
-    numberOfUnpaidInvoices: number;
-    totalOutstandingAmount: number;
-    totalAmountPaid: number;
-    totalNumberOfSKUsAcrossAllOrders: number;
   }[];
 }
 

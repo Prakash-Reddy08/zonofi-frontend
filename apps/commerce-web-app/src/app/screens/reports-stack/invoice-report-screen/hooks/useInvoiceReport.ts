@@ -71,7 +71,12 @@ export const useInvoiceReport = () => {
         invoiceStatus: invoiceStatus,
         customerId: customerId,
       },
-      orderBy: [],
+      orderBy: [
+        {
+          column: sortBy?.toLowerCase(),
+          order: sortDirection,
+        },
+      ],
     };
     fetchApi(payload);
   };
@@ -207,7 +212,7 @@ export const useInvoiceReport = () => {
 
   const lastUpdatedAt = invoicePerformanceReportAPIResponse?.data?.updatedAt
     ? convertUTCToIST(invoicePerformanceReportAPIResponse?.data?.updatedAt)
-    : ''
+    : '';
 
   const reportId = '';
 
