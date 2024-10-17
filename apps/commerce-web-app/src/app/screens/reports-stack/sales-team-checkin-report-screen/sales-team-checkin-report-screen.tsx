@@ -97,7 +97,7 @@ export const SalesTeamCheckinReportScreen: React.FC<
         <div className="sales-team-checkin-report-custom-header">
           <CustomHeader
             left={[]}
-            right={['filter', 'scheduler', 'break', 'pagination']}
+            right={['filter', 'break', 'pagination']}
             pagination={{
               startRecord: isSearchShow
                 ? onEnterPagination?.startRecord

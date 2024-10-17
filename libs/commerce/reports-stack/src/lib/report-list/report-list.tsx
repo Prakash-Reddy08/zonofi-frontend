@@ -256,25 +256,29 @@ export const ReportList: React.FC<ReportListProps> = ({
               Number(item?.orderValue ?? item?.totalValue) / 100
             )
           : (item?.orderValue || item?.totalValue) ?? '-',
+      invoiceOrderValue:
+        typeof item?.orderValue === 'string'
+          ? getFormattedAmount(Number(item?.orderValue) / 100)
+          : item?.orderValue ?? '-',
       invoices: item?.totalInvoices ?? '-',
       totalPaymentsCollected: item?.paymentCollected
         ? typeof item?.paymentCollected === 'string'
-          ? Number(item?.paymentCollected)?.toFixed(2)
+          ? (Number(item?.paymentCollected) / 100)?.toFixed(2)
           : item?.paymentCollected
         : '-',
       paymentsCollectedByUPI: item?.paymentCollectedByUpi
         ? typeof item?.paymentCollectedByUpi === 'string'
-          ? Number(item?.paymentCollectedByUpi)?.toFixed(2)
+          ? (Number(item?.paymentCollectedByUpi) / 100)?.toFixed(2)
           : item?.paymentCollectedByUpi
         : '-',
       paymentsCollectedByCash: item?.paymentCollectedByCash
         ? typeof item?.paymentCollectedByUpi === 'string'
-          ? Number(item?.paymentCollectedByCash)?.toFixed(2)
+          ? (Number(item?.paymentCollectedByCash) / 100)?.toFixed(2)
           : item?.paymentCollectedByCash
         : '-',
       paymentsCollectedByCheque: item?.paymentCollectedByCheque
         ? typeof item?.paymentCollectedByCheque === 'string'
-          ? Number(item?.paymentCollectedByCheque)?.toFixed(2)
+          ? (Number(item?.paymentCollectedByCheque) / 100)?.toFixed(2)
           : item?.paymentCollectedByCheque
         : '-',
       noOfOrders:
