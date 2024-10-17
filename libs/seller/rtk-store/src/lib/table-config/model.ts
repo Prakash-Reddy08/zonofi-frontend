@@ -970,6 +970,7 @@ export type SalesLeaderboardReportColumnKey =
 export type SalesTeamCheckInReportColumnKey =
   | 'sNo'
   | 'checkInDate'
+  | 'checkInTime'
   | 'customerName'
   | 'salesPersonName'
   | 'noOfOrders'
