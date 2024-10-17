@@ -25,6 +25,7 @@ interface QRImageViewProps {
   index: number;
   size: number;
   spacer: number;
+  uploadPermission?: boolean;
 }
 
 export const QRImageView: React.FC<QRImageViewProps> = ({
@@ -35,6 +36,7 @@ export const QRImageView: React.FC<QRImageViewProps> = ({
   spacer,
   handleSelect,
   onManagePress,
+  uploadPermission = true,
 }) => {
   const [aspectRatio, setAspectRatio] = useState(1);
   useLayoutEffect(() => {
@@ -77,7 +79,7 @@ export const QRImageView: React.FC<QRImageViewProps> = ({
         <TouchableOpacity
           key={index}
           activeOpacity={0.7}
-          onPress={() => handleSelect(item)}
+          onPress={() => handleSelect?.(item)}
         >
           <View
             style={[
@@ -164,21 +166,21 @@ export const QRImageView: React.FC<QRImageViewProps> = ({
               {item.filename}
             </Text>
 
-            <TouchableOpacity
-              activeOpacity={0.7}
-              onPress={() => onManagePress(item)}
-            >
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium16,
-                  {
-                    color: colors['lightTheme'].brandiesBlue,
-                  },
-                ]}
+            {uploadPermission && (
+              <TouchableOpacity
+                activeOpacity={0.7}
+                onPress={() => onManagePress?.(item)}
               >
-                {Strings.MANAGE}
-              </Text>
-            </TouchableOpacity>
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium16,
+                    { color: colors['lightTheme'].brandiesBlue },
+                  ]}
+                >
+                  {Strings.MANAGE}
+                </Text>
+              </TouchableOpacity>
+            )}
           </View>
 
           <Text

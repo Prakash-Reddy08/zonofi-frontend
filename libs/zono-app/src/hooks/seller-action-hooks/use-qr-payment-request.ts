@@ -13,8 +13,8 @@ import {
   useGetLoggedInUserType,
   useLazyDeleteDocumentQuery,
   useLazyGetSignedUrlListQuery,
+  useQrCodeWorkspaceDocumentsMutation,
   useTrackEventMutation,
-  useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   AnimatedTextInputRef,
@@ -65,14 +65,14 @@ export const usePaymentRequest = (allItems?: Invoice[], screen?: string) => {
   const { id: channelId, customerId, sellerWorkspaceId } = channel ?? {};
   const workspaceId = useAppSelector(getWorkspaceId);
   const user = getUserData(store.getState());
-  const { firstName: userName, cfaIDs } = user || {};
+  const { firstName: userName, inviteId } = user || {};
 
   // API Hooks
   const [fetchPaymentQRList, fetchPaymentQRListResponse] =
     useLazyGetSignedUrlListQuery();
   const [deleteQrFile, deleteQrFileResponse] = useLazyDeleteDocumentQuery();
   const [uploadDocument, uploadDocumentResponse] =
-    useUploadWorkspaceDocumentsMutation();
+    useQrCodeWorkspaceDocumentsMutation();
   const [trackEventAPI] = useTrackEventMutation();
   const { publishBotMessage } = usePublishMessage();
   const loggedInUserType = useGetLoggedInUserType();
@@ -87,10 +87,10 @@ export const usePaymentRequest = (allItems?: Invoice[], screen?: string) => {
 
   useEffect(() => {
     if (!isEmpty(allItems)) {
-      const totalInvoiceAmount = allItems.reduce((total, item) => {
+      const totalInvoiceAmount = allItems?.reduce((total, item) => {
         return total + item.invoiceAmount;
       }, 0);
-      setInvoiceState(totalInvoiceAmount.toString());
+      setInvoiceState(totalInvoiceAmount?.toString());
     }
   }, [allItems]);
 
@@ -142,14 +142,14 @@ export const usePaymentRequest = (allItems?: Invoice[], screen?: string) => {
       !isUndefined(deleteQrFileResponse.data)
     ) {
       fetchPaymentQRListApi();
-      QRManageModalRef.current.close();
+      QRManageModalRef.current?.close();
     }
     if (
       uploadDocumentResponse.isSuccess &&
       !isUndefined(uploadDocumentResponse.data)
     ) {
       fetchPaymentQRListApi();
-      QRManageModalRef.current.close();
+      QRManageModalRef.current?.close();
     }
   }, [deleteQrFileResponse, uploadDocumentResponse]);
 
@@ -164,7 +164,7 @@ export const usePaymentRequest = (allItems?: Invoice[], screen?: string) => {
   // Validation rules
   const validationRules = [valueRequired];
 
-  const onChangeText = (text) => {
+  const onChangeText = (text: React.SetStateAction<string>) => {
     setInvoiceState(text);
     text && setInvoiceErrorMessage('');
   };
@@ -180,7 +180,7 @@ export const usePaymentRequest = (allItems?: Invoice[], screen?: string) => {
 
   const onManagePress = async (item: any) => {
     setQrSelectedItem(item);
-    QRManageModalRef.current.present();
+    QRManageModalRef.current?.present();
   };
 
   const onQrRemovePress = () => {
@@ -195,7 +195,7 @@ export const usePaymentRequest = (allItems?: Invoice[], screen?: string) => {
   };
 
   const onEditQrPress = () => {
-    QRManageModalRef.current.close();
+    QRManageModalRef.current?.close();
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.PAYMENT_ADD_QR_SCREEN, {
       data: qrSelectedItem,
@@ -214,8 +214,8 @@ export const usePaymentRequest = (allItems?: Invoice[], screen?: string) => {
       subType: 'qr_code',
       userName: userName,
       defaultQr: 'true',
-      ...(loggedInUserType === InviteUserType.CFA_LOWER
-        ? { cfaId: cfaIDs?.[0] }
+      ...(loggedInUserType !== InviteUserType.PRINCIPAL
+        ? { teamMemberId: inviteId }
         : {}),
     });
   };
@@ -241,14 +241,14 @@ export const usePaymentRequest = (allItems?: Invoice[], screen?: string) => {
   const handleSelect = (selectedItem: SignedUrlResponse) => {
     const updatedQRcodeData = QRcodeData.map((item, idx) => ({
       ...item,
-      selected: item.id === selectedItem.id,
+      selected: item?.id === selectedItem.id,
     }));
     setQRcodeData(updatedQRcodeData);
   };
 
   const onSendPaymentRequest = () => {
     setLoader(true);
-    const qrCode = QRcodeData.filter((item) => item.selected);
+    const qrCode = QRcodeData.filter((item) => item?.selected);
 
     let sentPaymentRequestPayload: SentPaymentRequestPayload[];
     let sortedPaymentRequestPayload: SortedPaymentRequestPayload[];
@@ -283,7 +283,7 @@ export const usePaymentRequest = (allItems?: Invoice[], screen?: string) => {
       };
     }
 
-    if (screen === 'invoiceview' && allItems.length !== 0) {
+    if (screen === 'invoiceview' && allItems?.length !== 0) {
       //@ts-ignore
       sortedPaymentRequestPayload.invoice = allItems.map(
         ({ id, docNumber, invoiceAmount, invoiceDate, inviteId }) => ({
@@ -310,12 +310,23 @@ export const usePaymentRequest = (allItems?: Invoice[], screen?: string) => {
       note: noteState,
     };
 
-    publishBotMessage(
-      workspaceId || sellerWorkspaceId,
-      body,
-      onSuccess,
-      onError
-    );
+    if (!channel?.isLockedCustomer) {
+      publishBotMessage(
+        workspaceId || (sellerWorkspaceId as string),
+        body,
+        onSuccess,
+        onError
+      );
+    } else {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: `${channel?.channelName ?? 'customer'} is Locked`,
+          responseStatus: 'Warning',
+          type: ErrorVariants.WARNING,
+        })
+      );
+    }
   };
 
   return {

@@ -1,9 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import {
-  View,
-  TouchableOpacity,
-  useWindowDimensions,
-} from 'react-native';
+import { View, TouchableOpacity, useWindowDimensions } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import Animated, {
   useSharedValue,
@@ -17,6 +13,7 @@ import { Text } from '../../common';
 import { colors, globalStyles } from '../../styles';
 import { Strings } from '../../constants';
 import { SignedUrlResponse } from '@zonofi/seller-rtk-store';
+import { useGetIsUserPermitted } from '../../hooks';
 
 interface QRCodeListProps {
   QRcodeData: any[];
@@ -48,6 +45,7 @@ export const QRCodeList: React.FC<QRCodeListProps> = ({
   const SPACER = (width - SIZE) / 2;
   const x = useSharedValue(0);
   const offSet = useSharedValue(0);
+  const uploadPermission = useGetIsUserPermitted(['qr_upload']);
 
   useEffect(() => {
     setNewData([
@@ -124,12 +122,13 @@ export const QRCodeList: React.FC<QRCodeListProps> = ({
                   spacer={SPACER}
                   handleSelect={handleSelect}
                   onManagePress={onManagePress}
+                  uploadPermission={uploadPermission}
                 />
               </View>
             ))}
       </Animated.ScrollView>
       <Pagination data={QRcodeData} x={x} size={SIZE} />
-      {screen === 'paymentview' && <AddNewQRComponent />}
+      {uploadPermission && screen === 'paymentview' && <AddNewQRComponent />}
     </View>
   );
 };
