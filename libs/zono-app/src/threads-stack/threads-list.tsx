@@ -23,7 +23,7 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
   type,
   closedIssueThreadsCount,
   onNavigateClosedThreads,
-  isLoading
+  isLoading,
 }) => {
   const [refreshing, setRefreshing] = React.useState(false);
   const updateRefresh = (val: boolean) => {
@@ -61,7 +61,9 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
         backgroundColor: colors['lightTheme'].white,
       }}
       showsVerticalScrollIndicator={false}
-      renderItem={({ item }) => <ThreadItem key={item.id} data={item} isLoading={isLoading} />}
+      renderItem={({ item }) => (
+        <ThreadItem key={item.id} data={item} isLoading={isLoading} />
+      )}
       keyExtractor={({ id }) => id}
       ItemSeparatorComponent={() => <Divider style={[globalStyles.divider]} />}
       refreshControl={
