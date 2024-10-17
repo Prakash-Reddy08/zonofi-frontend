@@ -19,12 +19,11 @@ export const visitApi = Api.injectEndpoints({
     }),
     recordVisit: builder.mutation<RecordCheckInResponse, RecordCheckInRequest>({
       query: (args) => {
-        const { workspaceId } = args;
         return {
-          url: `visit`,
+          url: `hub/orgs/api/visit/${args.params.sellerWorkspaceId}`,
           method: 'POST',
-          params: { workspaceId },
-          body: args,
+          params: args.params,
+          body: args.body,
         };
       },
     }),
